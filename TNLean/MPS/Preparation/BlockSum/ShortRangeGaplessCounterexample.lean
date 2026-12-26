@@ -175,7 +175,7 @@ theorem hamiltonian_parentRingInteraction_shortRangeHeisenbergTensor_one_eq_zero
     (N : ℕ) [NeZero N] :
     (parentRingInteraction shortRangeHeisenbergTensor 1 N).hamiltonian = 0 := by
   simp [parentRingInteraction, parentInteraction_shortRangeHeisenbergTensor_one_eq_zero,
-    ManyBody.Interaction.hamiltonian, ManyBody.Interaction.translationInvariant,
+    ManyBody.LocalInteraction.hamiltonian, ManyBody.Interaction.translationInvariant,
     ManyBody.placeAlong_zero]
 
 /-- At range `R = 1`, the open-chain parent Hamiltonian of `shortRangeHeisenbergTensor` is
@@ -183,7 +183,7 @@ zero on every chain. -/
 theorem hamiltonian_parentChainInteraction_shortRangeHeisenbergTensor_one_eq_zero (N : ℕ) :
     (parentChainInteraction shortRangeHeisenbergTensor 1 N).hamiltonian = 0 := by
   simp [parentChainInteraction, parentInteraction_shortRangeHeisenbergTensor_one_eq_zero,
-    ManyBody.Interaction.hamiltonian, ManyBody.Interaction.chainTranslates,
+    ManyBody.LocalInteraction.hamiltonian, ManyBody.Interaction.chainTranslates,
     ManyBody.placeAlong_zero]
 
 /-- At range `R = 1`, `shortRangeHeisenbergTensor` is vacuously uniformly gapped for every
@@ -393,7 +393,7 @@ theorem toEuclideanLin_hamiltonian_parentChainInteraction_shortRangeHeisenbergTe
     Matrix.toEuclideanLin (parentChainInteraction shortRangeHeisenbergTensor 2 N).hamiltonian
         (WithLp.toLp 2 (SpinChain.oneMagnon f)) =
       WithLp.toLp 2 (SpinChain.oneMagnon (openPathLaplacian N f)) := by
-  rw [ManyBody.Interaction.hamiltonian, map_sum]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
   apply PiLp.ext
   intro σ
   simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,

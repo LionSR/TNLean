@@ -1,7 +1,6 @@
 \chapter{Peripheral channel structure and transfer-operator gaps}\label{ch:spectral}
 
-The spectral theory of finite-dimensional quantum channels and MPS transfer maps
-rests on two principal structures, following Pérez-García et
+Two structures of finite-dimensional quantum channels and MPS transfer maps are used, following Pérez-García et
 al.~\cite{PerezGarcia2007Matrix} and Wolf~\cite{Wolf2012Quantum}: the peripheral
 spectrum and the mixed transfer operator.
 
@@ -15,6 +14,13 @@ cyclic-sector decomposition (Theorem~\cite[``Cyclic decomposition for
     irreducible Schwarz maps'']{QICLean2026Blueprint}) used in the
 canonical-form reduction of Chapter~\ref{ch:canonical}.
 
+\begin{tntensors}
+    \tndeclare{A,A'}{mps, gray}
+    \tndeclare{B,B'}{mps, blue, bond[blue]}
+    \tndeclare{P,P_k^\perp}{matrix, red}
+    \tndeclare{K}{mps, gray}
+\end{tntensors}
+
 Second, the \emph{mixed transfer operator} $F_{AB}$ of two MPS tensors $A$ and
 $B$ governs the asymptotic overlap of matrix product vectors. Under
 trace-preserving normalization, the spectral radius satisfies
@@ -23,9 +29,13 @@ $\rho_{\spec}(F_{AB})\leq1$ (Lemma~\ref{thm:eigenvalue_bound}); for injective
 forces $A$ and $B$ to be gauge-phase equivalent
 (Theorem~\ref{thm:modulus_one_gauge}), while unequal bond dimensions force a
 strict gap $\rho_{\spec}(F_{AB})<1$
-(Lemma~\ref{thm:transfer_operator_gap_rect}). Because the MPV overlap
-$O_{AB}(N)$ equals the operator trace $\Tr(F_{AB}^N)$
-(Lemma~\ref{thm:overlap_trace}), these spectral gaps imply the overlap-decay
+(Lemma~\ref{thm:transfer_operator_gap_rect}). The MPV overlap
+equals an operator trace (Lemma~\ref{thm:overlap_trace}),
+\begin{tnmath}
+    \[ F_{AB}(X) = \tn{ A & X) \\ \bar B & } \qquad\qquad
+        O_{AB}(N) = \tn[trace]{ A & A & \cdots & A \\ \bar B & \bar B & \cdots & \bar B } = \Tr\bigl(F_{AB}^N\bigr) \]
+\end{tnmath}
+so these spectral gaps imply the overlap-decay
 theorems (Theorem~\ref{thm:overlap_decay} and its rectangular and
 irreducible-trace-preserving variants). For a single primitive tensor whose
 transfer map has trivial peripheral spectrum away from the fixed-point
@@ -41,15 +51,12 @@ subtracting its fixed-point projection $P$. The unqualified phrase \emph{spectra
 
 The algebraic mixed-transfer identities hold without normalization. The
 subsequent spectral-radius estimates assume the trace-preserving normalization
-\begin{align}
-    \sum_i (A^i)^\dagger A^i
-     & =\Id.
-    \label{eq:spec_tp_normalization}
-\end{align}
-Right-canonical (unital) and left-canonical (trace-preserving) gauges are
-distinct similarity transformations of a tensor (Remark~\ref{rem:gauge_conventions}),
-used according to whether the fixed point of the transfer map or that of its adjoint
-governs the transformation.
+\begin{tnmath}
+    \begin{equation}
+        \sum_i (A^i)^\dagger A^i = \tn{ ( & A \\ & \bar A } = \tn{ ( } = \Id \label{eq:spec_tp_normalization}
+    \end{equation}
+\end{tnmath}
+The unital and the trace-preserving gauges of a tensor differ (Remark~\ref{rem:gauge_conventions}).
 
 Supporting proofs for the mixed-transfer identities, operator-norm estimates,
 gauge intertwiners, and cyclic-decomposition details appear in

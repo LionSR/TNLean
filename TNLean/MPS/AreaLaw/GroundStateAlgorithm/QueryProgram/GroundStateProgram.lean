@@ -206,7 +206,6 @@ theorem groundStateProgram_spec_of_valid (hv : IsValidOracle o) {L : ℕ} (hL : 
   rw [← hψ] at hψnorm hbound hψmps
   refine ⟨hψnorm, le_trans ?_ hbound, hψmps⟩
   -- `8 L δ / Δ ≤ 4 L / (R² Δ)` since `δ ≤ 1 / (2 R²)`.
-  have hR2 : (0 : ℝ) < (R : ℝ) ^ 2 := by positivity
   have hNR : 2 * (R : ℝ) ^ 2 ≤ N := by exact_mod_cast (show 2 * R ^ 2 ≤ N from Nat.le_add_left _ _)
   have hc1 : lvvSuccessiveError (min Delta 1) ≤ 1 := (lvvSuccessiveError_min_lt_one hDelta).le
   have hδle : δ ≤ 1 / (2 * (R : ℝ) ^ 2) := by

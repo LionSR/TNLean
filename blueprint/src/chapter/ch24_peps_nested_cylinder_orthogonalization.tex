@@ -2,16 +2,17 @@
 \label{sec:peps_nested_cylinder_orthogonalization}
 
 Let $V$ be a finite set of sites, let $\mathcal H_v$ be finite-dimensional
-coordinate Hilbert spaces, and write $\mathcal H_R=\bigotimes_{v\in R}\mathcal H_v$.
-The empty tensor product is $\C$. We use the natural regrouping
-$\mathcal H_V=\mathcal H_R\otimes\mathcal H_{V\setminus R}$.
-The following construction is the orthogonalization step in the
+coordinate Hilbert spaces, and write $\mathcal H_R=\bigotimes_{v\in R}\mathcal H_v$, so that $\mathcal H_\emptyset=\C$ and
+$\mathcal H_V=\mathcal H_R\otimes\mathcal H_{V\setminus R}$. The following construction is the orthogonalization step in the
 \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L565-L593}{proof of the adaptive patch constraint}
-in the September 24, 2026 polynomial-PEPS manuscript. It applies to arbitrary
-nested regions and inside subspaces.
+in the September 24, 2026 polynomial-PEPS manuscript.
 % Source: 03-patches.tex, lines 563--603, at
-% adc7f1241b42e322a6451854ab7e4b4c146bf78a. These entries state auxiliary
-% linear-algebra results only, not the full adaptive patch constraint.
+% adc7f1241b42e322a6451854ab7e4b4c146bf78a.
+
+\begin{tntensors}
+    \tndeclare{A}{gate, gray}
+    \tndeclare{P_S}{gate, blue}
+\end{tntensors}
 
 \begin{definition}[Regional cylinders]
     \label{def:peps_regional_cylinder}
@@ -23,8 +24,7 @@ nested regions and inside subspaces.
     $\mathcal C_R(S)=S\otimes\mathcal H_{V\setminus R}$.
     Equivalently, a vector belongs to $\mathcal C_R(S)$ precisely when every
     slice at a fixed complementary coordinate belongs to $S$.
-    The \emph{inside rank} of the specified pair $(R,S)$ is $\dim S$;
-    this is distinct from the dimension of the cylinder. In particular, $\mathcal C_R(0)=0$.
+    The \emph{inside rank} of the pair $(R,S)$ is $\dim S$. In particular, $\mathcal C_R(0)=0$.
 \end{definition}
 
 \begin{lemma}[Projectors onto cylinders]
@@ -35,13 +35,14 @@ nested regions and inside subspaces.
     \uses{def:peps_regional_cylinder}
     Let $A$ act on $\mathcal H_R$, and let $P_S$ be the orthogonal projector
     onto $S\subseteq\mathcal H_R$. Then
-    \begin{align}
-        \operatorname{ran}(A\otimes I_{V\setminus R})
-                            & =\mathcal C_R(\operatorname{ran} A),
-        \label{eq:peps_cylinder_range}                             \\
-        P_{\mathcal C_R(S)} & =P_S\otimes I_{V\setminus R}.
-        \label{eq:peps_cylinder_projector}
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            \mathcal C_R(\operatorname{ran} A) & =\operatorname{ran}\; \tn[gap=1.4]{ A : up=R & | : up=V\setminus R }
+            \label{eq:peps_cylinder_range} \\
+            P_{\mathcal C_R(S)} & = \tn[gap=1.4]{ P_S : up=R & | : up=V\setminus R }
+            \label{eq:peps_cylinder_projector}
+        \end{align}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -122,16 +123,14 @@ nested regions and inside subspaces.
 \begin{proof}
     \leanok
     \uses{thm:peps_cylinder_operations,thm:peps_cylinder_projector}
-    Extend the defining sum for $W_j$ from $R_j$ to $V$.
     Equations~(\ref{eq:peps_cylinder_sum}) and
-    (\ref{eq:peps_cylinder_containing}) identify its cylinder with
+    (\ref{eq:peps_cylinder_containing}) identify the cylinder of $W_j$ with
     $\sum_{i<j}\mathcal C_i$. By~(\ref{eq:peps_cylinder_image}),
     the cylinder of $(I-P_{W_j})S_j$ is the image of $\mathcal C_j$ under
     $(I-P_{W_j})\otimes I_{V\setminus R_j}$.
     Equation~(\ref{eq:peps_cylinder_projector}) identifies this operator
     with $I_V-P_{\mathcal E_{j-1}}$.
-    Finally, if $s\in S_j\subseteq W_j$, then $P_{W_j}s=s$, so
-    $(I-P_{W_j})s=0$.
+    If $S_j\subseteq W_j$, then $I-P_{W_j}$ vanishes on $S_j$.
 \end{proof}
 
 \begin{lemma}[Orthogonal cylinders with the same prefix spans]
@@ -159,22 +158,16 @@ nested regions and inside subspaces.
 \begin{proof}
     \leanok
     \uses{thm:peps_nested_cylinder_images}
-    By~(\ref{eq:peps_cylinder_global_image}), every vector in the new
-    cylinder is obtained by subtracting its projection onto the earlier span.
     For $x\in\mathcal C_j$, decompose
-    $x=P_{\mathcal E_{j-1}}x+(I-P_{\mathcal E_{j-1}})x$. This gives
+    $x=P_{\mathcal E_{j-1}}x+(I-P_{\mathcal E_{j-1}})x$. By~(\ref{eq:peps_cylinder_global_image}) this gives
     \begin{align}
         \mathcal E_{j-1}+\mathcal C_j
-         & =\mathcal E_{j-1}\mathbin{\oplus}\widetilde{\mathcal C}_j.
+         & =\mathcal E_{j-1}\mathbin{\oplus}\widetilde{\mathcal C}_j,
         \label{eq:peps_cylinder_global_split}
     \end{align}
-    The new range is orthogonal to the earlier span because
-    $P_{\mathcal E_{j-1}}(I-P_{\mathcal E_{j-1}})=0$.
-    Induction on the index gives equality of the original and new prefix
-    spans. Every earlier new cylinder lies in the earlier original span,
-    proving pairwise orthogonality. Finally, apply the image-dimension
-    inequality to~(\ref{eq:peps_cylinder_innovation}) inside $\mathcal H_{R_j}$
-    and sum over $j$.
+    an orthogonal sum. Induction on $j$ gives~(\ref{eq:peps_cylinder_prefix}). For $i<j$ the space
+    $\widetilde{\mathcal C}_i$ lies in $\mathcal E_{j-1}$ and is therefore orthogonal to $\widetilde{\mathcal C}_j$.
+    By~(\ref{eq:peps_cylinder_innovation}), $\widetilde S_j$ is a linear image of $S_j$, whence the ranks.
 \end{proof}
 
 \begin{lemma}[Sum of the orthogonal cylinder projectors]
@@ -211,8 +204,12 @@ nested regions and inside subspaces.
         Then $(I-P_W)S=\spn\{e_2\}$, whereas $S\cap W^\perp=0$.
         The compression $(I-P_W)P_S(I-P_W)=\tfrac12 P_{\spn\{e_2\}}$
         is not idempotent, so it is not the projector onto the projected image.
-        The diagram records the restrictions of the two orthogonal projections.
-        The generator $e_1+e_2$ maps to $e_1$ and $e_2$, respectively.
-        \input{figures/peps_nested_cylinder_orthogonalization_projected_image}
+        The generator $e_1+e_2$ maps to $e_1$ and to $e_2$:
+        \begin{tntensors}
+        \end{tntensors}
+        \begin{tnmath}
+            \[ \diagram{ W=\operatorname{span}\{e_1\} & S=\operatorname{span}\{e_1+e_2\} \\ {\{0\}} & (I-P_W)S=\operatorname{span}\{e_2\} \\
+                P_W : above \wire (2,2), (1,2) \\ I-P_W : left \wire (1,2), (1,1) \\ I-P_W : right \wire (2,2), (2,1) \\ P_W : below \wire (2,1), (1,1) } \]
+        \end{tnmath}
     \end{remark}
 \end{samepage}

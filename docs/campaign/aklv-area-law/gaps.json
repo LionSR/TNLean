@@ -92,7 +92,7 @@
     {
       "id": "docs/paper-gaps/aklv13_two_block_robustness.tex",
       "kind": "local-correction",
-      "status": "resolved-pending",
+      "status": "resolved",
       "paper": "aklv",
       "result": "Theorem 6.1",
       "issue": 9837,

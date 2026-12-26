@@ -9,7 +9,9 @@ public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
 import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.Algebra.InstanceShortcuts
@@ -42,35 +44,6 @@ open scoped Topology ComplexOrder MatrixOrder
 
 namespace MPSTensor
 
-/-- A compact continuous family of positive parent interactions, given by their matrices, bounds
-the canonical parent projections below by one positive constant. Source:
-arXiv:1010.3732, Appendix A; arXiv:2011.12127, lines 2170--2172. -/
-theorem exists_uniform_pos_toMatrix'_parentInteraction_le_of_compact
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D R : ℕ}
-    (A : X → MPTensor α (Fin D))
-    (hProj : Continuous fun x => ((groundSpace (A x) R).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap).starProjection)
-    (H : X → Matrix (Fin R → α) (Fin R → α) ℂ)
-    (hH : Continuous H) (hParent : ∀ x, IsParentInteraction (A x) R (Matrix.toEuclideanLin (H x)))
-    {S : Set X} (hS : IsCompact S) :
-    ∃ κ : ℝ, 0 < κ ∧ ∀ x ∈ S,
-      (κ : ℂ) • LinearMap.toMatrix' (parentInteraction (A x) R) ≤ H x := by
-  let e := (Matrix.toEuclideanCLM : Matrix (Fin R → α) (Fin R → α) ℂ ≃⋆ₐ[ℂ] _)
-  have hH' : Continuous fun x ↦ e (H x) :=
-    e.toAlgEquiv.toLinearMap.continuous_of_finiteDimensional.comp hH
-  have hParent' : ∀ x, IsParentInteraction (A x) R (e (H x)).toLinearMap := hParent
-  have hK : Continuous fun x ↦ (LinearMap.ker (e (H x)).toLinearMap).starProjection := by
-    simpa only [(hParent' _).ker_eq] using hProj
-  obtain ⟨κ, hκ, hGap⟩ :=
-    ContinuousLinearMap.exists_uniform_norm_gap_of_compact (fun x ↦ e (H x)) hH' hK hS
-  refine ⟨κ, hκ, fun x hx ↦ ?_⟩
-  rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_smul,
-    toEuclideanLin_toMatrix'_parentInteraction]
-  have h := (hParent' x).isPositive.smul_orthogonal_ker_projection_le_of_norm_gap
-    (hGap x hx)
-  rw [(hParent' x).ker_eq] at h
-  exact h
-
 /-- A gap of the canonical parent Hamiltonians uniform on a compact parameter set transfers to
 a continuous family of positive parent interactions with the same local kernels: every eigenvalue
 other than zero of their Hamiltonians on the rings is at least one common constant.
@@ -84,13 +57,9 @@ theorem exists_uniform_hamiltonian_translationInvariant_gap_of_compact_canonical
     (hH : Continuous H) (hParent : ∀ x, IsParentInteraction (A x) R (Matrix.toEuclideanLin (H x)))
     {S : Set X} (hS : IsCompact S) {γ : ℝ} (hγ : 0 < γ)
     (hGap : ∀ x ∈ S, ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
-      ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentRingInteraction (A x) R N).hamiltonian) μ →
-          μ = 0 ∨ (γ : ℂ) ≤ μ) :
+      HasGapAboveKernel (parentRingInteraction (A x) R N).hamiltonian γ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ S, ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
-      ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (ManyBody.Interaction.translationInvariant N (H x)).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ := by
+      HasGapAboveKernel (ManyBody.Interaction.translationInvariant N (H x)).hamiltonian δ := by
   obtain ⟨κ, hκ, hLower⟩ :=
     exists_uniform_pos_toMatrix'_parentInteraction_le_of_compact A hProj H hH hParent hS
   refine ⟨κ * γ, mul_pos hκ hγ, fun x hx N _ hN ↦ ?_⟩
@@ -111,7 +80,7 @@ weights need not be continuous. Source: arXiv:1010.3732, Appendix A. -/
 theorem exists_uniform_block_parentInteraction_gap_of_compact
     {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ}
         {dim : Fin r → ℕ}
-    [Nonempty α] [∀ j, NeZero (dim j)]
+    [∀ j, NeZero (dim j)]
     (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x => A x j)
     {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
@@ -121,10 +90,8 @@ theorem exists_uniform_block_parentInteraction_gap_of_compact
     (hParent : ∀ x, IsParentInteraction
       (toTensorFromBlocks (μ := μ x) (A x)) R (Matrix.toEuclideanLin (H x)))
     {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (ManyBody.Interaction.translationInvariant N (H x)).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) [NeZero N], R ≤ N →
+      HasGapAboveKernel (ManyBody.Interaction.translationInvariant N (H x)).hamiltonian δ := by
   have hSpanR (x : X) : WordTupleSpanTop (A x) R :=
     wordTupleSpanTop_of_ge (A x) hS (hSpan x) (by omega)
   obtain ⟨γ, hγ, hGap⟩ :=
@@ -135,8 +102,6 @@ theorem exists_uniform_block_parentInteraction_gap_of_compact
       (fun x => toTensorFromBlocks (μ := μ x) (A x))
       (continuous_map_groundSpace_toTensorFromBlocks_starProjection_family μ A hμ hA R hSpanR)
       H hH hParent hK hγ fun x hx N _ hN ↦ hGap x hx N hN
-  exact ⟨δ, hδ, fun x hx N hN ↦
-    haveI : NeZero N := ⟨by omega⟩
-    h x hx N hN⟩
+  exact ⟨δ, hδ, h⟩
 
 end MPSTensor

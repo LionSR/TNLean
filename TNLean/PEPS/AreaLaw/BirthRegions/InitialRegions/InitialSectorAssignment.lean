@@ -54,8 +54,6 @@ open ManyBody (closure_dyadicCell dyadicCell dyadicCell_subset_dyadicLayer_of_me
 
 namespace TNLean.PEPS.AreaLaw.Geometry
 
-section InitialSectorAssignment
-
 /-- Density inside an open neighborhood extends an open-region containment to
 its closure, even when the containing closed set is empty.
 Auxiliary to Section 11, `geometry:initial-stars`, lines 352–370, and the actual
@@ -141,6 +139,14 @@ theorem fineScaleIndex_closed_half_radius_eq (k : ℕ) (hk : 50000000 ≤ k) :
   have h := fine_working_radius_eq k hk
   linarith
 
+variable (o : ℝ × ℝ) (k₀ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ)
+  (a b : (h : ℕ) → Fin (2 ^ (pitchScaleIndex h - fineScaleIndex h)))
+  (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
+  (k : ℕ) (z : ℤ × ℤ) (v : ℝ × ℝ) (hk₀ : k₀ ≤ k)
+  (hz : z ∈ fineLayerIndices o k (fineScaleIndex k) Z C)
+  (hv : v ∈ beltCellMarks o (fineScaleIndex k) z)
+
+include hk₀ hz hv in
 /-- The eight actual open working triangles about a fine-cell mark have a
 unique assignment to actual initial identifiers. Every initial birth region
 in the smaller concentric closed square is precisely the union of its assigned
@@ -149,13 +155,7 @@ The working and final half-sides are respectively one thirty-second and one
 sixty-fourth of the reference fine-cell side. Source: Section 11,
 `geometry:initial-stars`, lines 333–370, especially 352–370, and the actual
 initial identifiers in `prop:two-families`, lines 299–323. -/
-theorem exists_unique_initialRegion_sector_assignment
-    (o : ℝ × ℝ) (k₀ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ)
-    (a b : (h : ℕ) → Fin (2 ^ (pitchScaleIndex h - fineScaleIndex h)))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
-    (k : ℕ) (z : ℤ × ℤ) (v : ℝ × ℝ) (hk₀ : k₀ ≤ k)
-    (hz : z ∈ fineLayerIndices o k (fineScaleIndex k) Z C)
-    (hv : v ∈ beltCellMarks o (fineScaleIndex k) z) :
+theorem exists_unique_initialRegion_sector_assignment :
     let ℓ := fineScaleIndex k - 5
     let r := (2 : ℝ) ^ ℓ / 2
     let oSmall := (v.1 - r, v.2 - r)
@@ -320,21 +320,11 @@ Auxiliary to OpenAI, *A two-dimensional area law from a global spectral gap*,
 Section 11, `geometry:initial-stars`, lines 333–370, especially 352–370,
 and `prop:two-families`, lines 299–323, at
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
-noncomputable def initialSectorAssignment
-    (o : ℝ × ℝ) (k₀ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ)
-    (a b : (h : ℕ) → Fin (2 ^ (pitchScaleIndex h - fineScaleIndex h)))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
-    (k : ℕ) (z : ℤ × ℤ) (v : ℝ × ℝ) (hk₀ : k₀ ≤ k)
-    (hz : z ∈ fineLayerIndices o k (fineScaleIndex k) Z C)
-    (hv : v ∈ beltCellMarks o (fineScaleIndex k) z) :
+noncomputable def initialSectorAssignment :
     CellFanSlot (fun _ : Fin 4 ↦ true) → InitialRegionIndex o k₀ Z C a b hC h₀ :=
   Classical.choose
     (exists_unique_initialRegion_sector_assignment
       o k₀ Z C a b hC h₀ k z v hk₀ hz hv)
-
-end InitialSectorAssignment
-
-section InitialSectorColors
 
 /-!
 ## Colors of adjacent actual sectors
@@ -401,13 +391,7 @@ equality of their assigned initial identifiers. The unique assignment is
 derived from the actual initial-region family. No identification of
 nonadjacent sectors is asserted. Source: Section 11, `geometry:initial-stars`,
 lines 333–370, especially 361–370, and `prop:two-families`, lines 313–323. -/
-theorem initialRegion_sector_assignment_adjacent_colors_eq_iff
-    (o : ℝ × ℝ) (k₀ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ)
-    (a b : (h : ℕ) → Fin (2 ^ (pitchScaleIndex h - fineScaleIndex h)))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
-    (k : ℕ) (z : ℤ × ℤ) (v : ℝ × ℝ) (hk₀ : k₀ ≤ k)
-    (hz : z ∈ fineLayerIndices o k (fineScaleIndex k) Z C)
-    (hv : v ∈ beltCellMarks o (fineScaleIndex k) z) :
+theorem initialRegion_sector_assignment_adjacent_colors_eq_iff :
     let ℓ := fineScaleIndex k - 5
     let r := (2 : ℝ) ^ ℓ / 2
     let oSmall := (v.1 - r, v.2 - r)
@@ -465,12 +449,6 @@ theorem initialRegion_sector_assignment_adjacent_colors_eq_iff
   · intro hsame
     rw [hsame]
 
-end InitialSectorColors
-
-end TNLean.PEPS.AreaLaw.Geometry
-
-section InitialSectorRuns
-
 /-!
 ## Actual initial identifiers on local sector runs
 
@@ -480,8 +458,8 @@ is unique, and every actual birth region in the smaller closed square is
 exactly the union of the run regions carrying its identifier. Separated runs
 with the same identifier remain separate components.
 
-If every neighboring pair has the same assigned identifier, the proved
-connectivity of a constant-colored fan makes the assignment constant. The
+If every neighboring pair has the same assigned identifier, the assignment is
+constant along the perimeter cycle. The
 working fan lies in the corresponding birth region. Its strict margin puts
 the entire smaller closed square in one unique actual open region.
 
@@ -496,8 +474,6 @@ Manuscript file:
 `build/sections/10-geometry.tex`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
-
-namespace TNLean.PEPS.AreaLaw.Geometry
 
 /-- An identifier preserved by graph edges is preserved by reachability.
 The proof uses reflexive transitive closure, without a new walk induction.
@@ -518,13 +494,7 @@ square is exactly the union of the run regions with that identifier. The
 union includes every component bearing the identifier, without an
 injectivity assertion. Source: Section 11, `geometry:initial-stars`,
 lines 333–370, especially 361–370, and `prop:two-families`, lines 313–323. -/
-theorem exists_unique_initialRegion_sector_run_assignment
-    (o : ℝ × ℝ) (k₀ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ)
-    (a b : (h : ℕ) → Fin (2 ^ (pitchScaleIndex h - fineScaleIndex h)))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
-    (k : ℕ) (z : ℤ × ℤ) (v : ℝ × ℝ) (hk₀ : k₀ ≤ k)
-    (hz : z ∈ fineLayerIndices o k (fineScaleIndex k) Z C)
-    (hv : v ∈ beltCellMarks o (fineScaleIndex k) z) :
+theorem exists_unique_initialRegion_sector_run_assignment :
     let ℓ := fineScaleIndex k - 5
     let r := (2 : ℝ) ^ ℓ / 2
     let oSmall := (v.1 - r, v.2 - r)
@@ -541,22 +511,7 @@ theorem exists_unique_initialRegion_sector_run_assignment
           ⋃ R : {R : G.ConnectedComponent // runLabel R = i},
             cellFanRunRegion oSmall ℓ (0, 0) (fun _ ↦ true) family R.val := by
   classical
-  dsimp only
-  let ℓ := fineScaleIndex k - 5
-  let r := (2 : ℝ) ^ ℓ / 2
-  let oSmall := (v.1 - r, v.2 - r)
-  let J := CellFanSlot (fun _ : Fin 4 ↦ true)
-  let I := InitialRegionIndex o k₀ Z C a b hC h₀
-  let σ : J → I :=
-    initialSectorAssignment o k₀ Z C a b hC h₀ k z v hk₀ hz hv
-  let family : J → Fin 2 := fun s ↦ initialRegionColor o k₀ Z C a b hC h₀ (σ s)
-  let G := cellFanRunGraph oSmall ℓ (0, 0) (fun _ ↦ true) family
-  change ∃! runLabel : G.ConnectedComponent → I,
-    (∀ s : J, runLabel (G.connectedComponentMk s) = σ s) ∧
-    ∀ i : I,
-      initialBirthRegion o k₀ Z C a b hC h₀ i ∩ Metric.closedBall v r =
-        ⋃ R : {R : G.ConnectedComponent // runLabel R = i},
-          cellFanRunRegion oSmall ℓ (0, 0) (fun _ ↦ true) family R.val
+  intro ℓ r oSmall J I σ family G
   have hedge (s t : J) (h : G.Adj s t) : σ s = σ t :=
     (initialRegion_sector_assignment_adjacent_colors_eq_iff
       o k₀ Z C a b hC h₀ k z v hk₀ hz hv s t h.2.1).mp h.2.2
@@ -573,29 +528,16 @@ theorem exists_unique_initialRegion_sector_run_assignment
         o k₀ Z C a b hC h₀ k z v hk₀ hz hv)).1.2 i
   refine ⟨runLabel, ⟨hRunLabel, ?_⟩, ?_⟩
   · intro i
-    apply Set.Subset.antisymm
-    · intro x hx
-      rw [hdecomp i] at hx
-      obtain ⟨s, hxs⟩ := Set.mem_iUnion.mp hx
-      have hRi : runLabel (G.connectedComponentMk s.val) = i :=
-        (hRunLabel s.val).trans s.property
-      refine Set.mem_iUnion.mpr ⟨⟨G.connectedComponentMk s.val, hRi⟩, ?_⟩
-      change x ∈ ⋃ t ∈ (G.connectedComponentMk s.val).supp,
-        (cellFanPolygon oSmall ℓ (0, 0) (fun _ ↦ true) t).region
-      refine Set.mem_iUnion.mpr ⟨s.val, Set.mem_iUnion.mpr ⟨?_, hxs⟩⟩
-      exact (SimpleGraph.ConnectedComponent.mem_supp_iff _ _).mpr rfl
-    · intro x hx
-      obtain ⟨R, hxR⟩ := Set.mem_iUnion.mp hx
-      change x ∈ ⋃ s ∈ R.val.supp,
-        (cellFanPolygon oSmall ℓ (0, 0) (fun _ ↦ true) s).region at hxR
-      obtain ⟨s, hxs⟩ := Set.mem_iUnion.mp hxR
-      obtain ⟨hsR, hxs⟩ := Set.mem_iUnion.mp hxs
-      have hMk : G.connectedComponentMk s = R.val :=
-        (SimpleGraph.ConnectedComponent.mem_supp_iff _ _).mp hsR
-      have hsi : σ s = i := (hRunLabel s).symm.trans
-        ((congrArg runLabel hMk).trans R.property)
-      rw [hdecomp i]
-      exact Set.mem_iUnion.mpr ⟨⟨s, hsi⟩, hxs⟩
+    ext x
+    rw [hdecomp i]
+    simp only [Set.mem_iUnion]
+    constructor
+    · rintro ⟨s, hxs⟩
+      exact ⟨⟨G.connectedComponentMk s.val, (hRunLabel s.val).trans s.property⟩,
+        Set.mem_iUnion₂.mpr ⟨s.val, rfl, hxs⟩⟩
+    · rintro ⟨R, hxR⟩
+      obtain ⟨s, hsR, hxs⟩ := Set.mem_iUnion₂.mp hxR
+      exact ⟨⟨s, (congrArg runLabel hsR).trans R.property⟩, hxs⟩
   · intro μ hμ
     funext R
     obtain ⟨s, rfl⟩ := R.exists_rep
@@ -606,13 +548,7 @@ the smaller closed square lies in one unique actual initial open region.
 The working square supplies the strict margin needed at the smaller square's
 boundary. Source: Section 11, `geometry:initial-stars`, lines 333–370,
 especially 361–370, and `prop:two-families`, lines 313–323. -/
-theorem exists_unique_initialRegion_of_no_active_sector
-    (o : ℝ × ℝ) (k₀ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ)
-    (a b : (h : ℕ) → Fin (2 ^ (pitchScaleIndex h - fineScaleIndex h)))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
-    (k : ℕ) (z : ℤ × ℤ) (v : ℝ × ℝ) (hk₀ : k₀ ≤ k)
-    (hz : z ∈ fineLayerIndices o k (fineScaleIndex k) Z C)
-    (hv : v ∈ beltCellMarks o (fineScaleIndex k) z) :
+theorem exists_unique_initialRegion_of_no_active_sector :
     let ℓ := fineScaleIndex k - 5
     let r := (2 : ℝ) ^ ℓ / 2
     let oSmall := (v.1 - r, v.2 - r)
@@ -627,62 +563,25 @@ theorem exists_unique_initialRegion_of_no_active_sector
           cellFanStart oSmall ℓ (0, 0) (fun _ ↦ true) s) → σ s = σ t) →
       ∃! i : I, Metric.closedBall v r ⊆ initialOpenRegion o k₀ Z C a b hC h₀ i := by
   classical
-  dsimp only
-  let ℓ := fineScaleIndex k - 5
-  let r := (2 : ℝ) ^ ℓ / 2
-  let oSmall := (v.1 - r, v.2 - r)
+  intro ℓ r oSmall J I σ hno
   let oLarge := (v.1 - 2 * r, v.2 - 2 * r)
-  let J := CellFanSlot (fun _ : Fin 4 ↦ true)
-  let I := InitialRegionIndex o k₀ Z C a b hC h₀
-  let σ : J → I :=
-    initialSectorAssignment o k₀ Z C a b hC h₀ k z v hk₀ hz hv
-  let family : J → Fin 2 := fun s ↦ initialRegionColor o k₀ Z C a b hC h₀ (σ s)
-  let G := cellFanRunGraph oSmall ℓ (0, 0) (fun _ ↦ true) family
-  let G₀ := cellFanRunGraph oSmall ℓ (0, 0) (fun _ ↦ true) (fun _ ↦ (0 : Fin 2))
   let P : J → Set (ℝ × ℝ) := fun s ↦
     (cellFanPolygon oLarge (ℓ + 1) (0, 0) (fun _ ↦ true) s).region
   let B : I → Set (ℝ × ℝ) := initialBirthRegion o k₀ Z C a b hC h₀
   let U : I → Set (ℝ × ℝ) := initialOpenRegion o k₀ Z C a b hC h₀
-  change (∀ s t : J,
-    (cellFanEnd oSmall ℓ (0, 0) (fun _ ↦ true) s =
-        cellFanStart oSmall ℓ (0, 0) (fun _ ↦ true) t ∨
-      cellFanEnd oSmall ℓ (0, 0) (fun _ ↦ true) t =
-        cellFanStart oSmall ℓ (0, 0) (fun _ ↦ true) s) → σ s = σ t) →
-    ∃! i : I, Metric.closedBall v r ⊆ U i
-  intro hno
-  have hle : G₀ ≤ G := by
-    intro s t h
-    refine ⟨h.1, h.2.1, ?_⟩
-    change initialRegionColor o k₀ Z C a b hC h₀ (σ s) =
-      initialRegionColor o k₀ Z C a b hC h₀ (σ t)
-    rw [hno s t h.2.1]
-  have hconstant := (cellFanRun_all_equal oSmall ℓ (0, 0) (fun _ ↦ true)
-    (fun _ ↦ (0 : Fin 2)) (fun _ _ ↦ rfl)).1
-  have hconnected (s t : J) : G.connectedComponentMk s = G.connectedComponentMk t :=
-    SimpleGraph.ConnectedComponent.sound
-      ((SimpleGraph.ConnectedComponent.exact (hconstant s t)).mono hle)
-  obtain ⟨runLabel, hRunLabel, _⟩ :=
-    (exists_unique_initialRegion_sector_run_assignment
-      o k₀ Z C a b hC h₀ k z v hk₀ hz hv).exists
   let s₀ : J := ⟨0, 0⟩
   let i₀ : I := σ s₀
   have hσ (s : J) : σ s = i₀ :=
-    (hRunLabel s).symm.trans ((congrArg runLabel (hconnected s s₀)).trans (hRunLabel s₀))
-  have hworking (s : J) : interior (P s) ⊆ U (σ s) :=
-    (Classical.choose_spec
-      (exists_unique_initialRegion_sector_assignment
-        o k₀ Z C a b hC h₀ k z v hk₀ hz hv)).1.1 s
-  have hregular (s : J) : closure (interior (P s)) = P s :=
-    (cellFanPolygon_interior_nonempty_and_closure_eq
-      oLarge (ℓ + 1) (0, 0) (fun _ ↦ true) s).2
-  have hBregular : B i₀ = closure (U i₀) :=
-    initialBirthRegion_eq_closure_initialOpenRegion o k₀ Z C a b hC h₀ i₀
+    eq_of_forall_eq_cellFanNext
+      (fun u ↦ hno u _ (Or.inl (cellFanEnd_eq_cellFanStart_next oSmall ℓ (0, 0) u))) s s₀
   have hPB (s : J) : P s ⊆ B i₀ := by
-    have hs : interior (P s) ⊆ U i₀ := by
-      simpa only [hσ s] using hworking s
-    have h := closure_mono hs
-    rw [hregular s, ← hBregular] at h
-    exact h
+    have h := closure_mono ((Classical.choose_spec
+      (exists_unique_initialRegion_sector_assignment
+        o k₀ Z C a b hC h₀ k z v hk₀ hz hv)).1.1 s)
+    change closure (interior (P s)) ⊆ closure (U (σ s)) at h
+    rwa [(cellFanPolygon_interior_nonempty_and_closure_eq
+      oLarge (ℓ + 1) (0, 0) (fun _ ↦ true) s).2, hσ s,
+      ← initialBirthRegion_eq_closure_initialOpenRegion o k₀ Z C a b hC h₀ i₀] at h
   have hr : 0 < r := div_pos (pow_pos zero_lt_two ℓ) (by norm_num)
   have hR : 0 < 2 * r := mul_pos zero_lt_two hr
   have hp : (2 : ℝ) ^ (ℓ + 1) / 2 = 2 * r := by
@@ -702,17 +601,12 @@ theorem exists_unique_initialRegion_of_no_active_sector
     change interior (Metric.closedBall v (2 * r)) ⊆ U i₀ at h
     rw [interior_closedBall v hR.ne'] at h
     exact h
-  have hsmall : Metric.closedBall v r ⊆ Metric.ball v (2 * r) :=
-    Metric.closedBall_subset_ball (by linarith)
-  have hcontain : Metric.closedBall v r ⊆ U i₀ := hsmall.trans hballU
-  refine ⟨i₀, hcontain, ?_⟩
-  intro j hj
-  by_contra hji
+  have hcontain : Metric.closedBall v r ⊆ U i₀ :=
+    (Metric.closedBall_subset_ball (by linarith)).trans hballU
   have hvball : v ∈ Metric.closedBall v r := Metric.mem_closedBall_self hr.le
+  refine ⟨i₀, hcontain, fun j hj ↦ by_contra fun hji ↦ ?_⟩
   exact Set.disjoint_left.mp
     (initialOpenRegion_pairwise_disjoint o k₀ Z C a b hC h₀ hji)
     (hj hvball) (hcontain hvball)
 
 end TNLean.PEPS.AreaLaw.Geometry
-
-end InitialSectorRuns

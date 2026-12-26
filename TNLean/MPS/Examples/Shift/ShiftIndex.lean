@@ -16,10 +16,8 @@ import TNLean.MPS.MPU.Index.IdentitySourceRanks
 This module computes the source-index value of the specified right-shift,
 left-shift, identity, and three displayed shift-family tensors.
 
-**Scope restriction (specified tensors):** This module computes source-index
-values of the displayed tensors. The public, blocking-independent index values
-are proved in `TNLean.MPS.Examples.Shift.ShiftPublicIndex`, resolving
-`docs/paper-gaps/mpu_shift_specified_tensor_index_scope.tex`.
+The identification of these values with the blocking-independent MPU index, which needs a
+canonical-form-II representative, is proved in `TNLean.MPS.Examples.Shift.ShiftPublicIndex`.
 
 Source: arXiv:1703.09188, lines 2037--2041.
 -/
@@ -59,7 +57,7 @@ theorem sourceIndexValue_leftShiftTensor (d : ℕ) [NeZero d] :
 /-- The specified bond-one identity tensor has source-index value zero.
 
 Source: arXiv:1703.09188, lines 2037--2039. -/
-theorem sourceIndexValue_identityMPUTensor (d : ℕ) [NeZero d] :
+theorem sourceIndexValue_identityMPUTensor (d : ℕ) :
     sourceIndexValue (identityMPUTensor d)
       = 0 := by
   apply sourceIndexValue_eq_zero_of_rightRank_eq_leftRank
@@ -68,7 +66,7 @@ theorem sourceIndexValue_identityMPUTensor (d : ℕ) [NeZero d] :
 /-- The specified tensor for the identity family $U_1$ has source-index value zero.
 
 Source: arXiv:1703.09188, lines 2037--2039. -/
-theorem sourceIndexValue_shiftExampleU₁ (d : ℕ) [NeZero d] :
+theorem sourceIndexValue_shiftExampleU₁ (d : ℕ) :
     sourceIndexValue (shiftExampleU₁ d)
       = 0 := by
   apply sourceIndexValue_eq_zero_of_rightRank_eq_leftRank

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
+import TNLean.Algebra.PolyGrowth
 
 /-!
 # Polynomial bounds for the sampled power projector
@@ -117,86 +118,57 @@ theorem exists_sampledProjectorWordCount_polynomial_explicit_degree {q : ℕ}
         ⌈((L - E₀) / Δ) * Real.log (1 / (c / (L : ℝ) ^ s))⌉₊ : ℝ) ≤
           C * (L : ℝ) ^ sampledProjectorWordDegree s B := by
   let r := ⌈B⌉₊
-  let A := (1 / c) ^ r + 1
-  let b := Real.log 8 + Real.log q + 3
-  let C := 3 * A ^ 2 / c ^ 2 * b
   have hq' : (1 : ℝ) ≤ q := by exact_mod_cast hq
-  have hb : 0 ≤ b := by
-    dsimp only [b]
-    positivity
-  have hA : 1 ≤ A := by
-    dsimp only [A]
-    exact le_add_of_nonneg_left (pow_nonneg (by positivity) _)
-  have hC : 0 ≤ C := by dsimp only [C]; positivity
-  refine ⟨C + 2, by linarith, ?_⟩
-  intro L E₀ hL hE₀ hE₀L hEB
-  let : NeZero L := ⟨by omega⟩
-  have hL' : (1 : ℝ) ≤ L := by exact_mod_cast hL
-  have hLp : (0 : ℝ) < L := by linarith
-  have hη : 0 < c / (L : ℝ) ^ s := div_pos hc (pow_pos hLp s)
-  have hη1 : c / (L : ℝ) ^ s ≤ 1 := (div_le_one (pow_pos hLp s)).mpr (hc1.trans (one_le_pow₀ hL'))
-  let m := ⌈((L - E₀) / Δ) * Real.log (1 / (c / (L : ℝ) ^ s))⌉₊
-  let R := powerNormalization L E₀ ^ m + 1
-  have hpow : powerNormalization L E₀ ^ m ≤ (1 / c) ^ r * (L : ℝ) ^ (s * r + 1) := by
-    calc
-      _ ≤ L * (1 / (c / (L : ℝ) ^ s)) ^ (E₀ / Δ) :=
-        powerNormalization_pow_ceil_le hE₀ hE₀L hΔ hη hη1
-      _ ≤ L * (1 / (c / (L : ℝ) ^ s)) ^ (r : ℝ) := mul_le_mul_of_nonneg_left
-        (Real.rpow_le_rpow_of_exponent_le (one_le_one_div hη hη1)
-          (hEB.trans (Nat.le_ceil B))) hLp.le
-      _ = _ := by rw [Real.rpow_natCast, one_div_div, div_pow, ← pow_mul, pow_succ]; ring
-  have hR : R ≤ A * (L : ℝ) ^ (s * r + 1) := by
-    have hpow1 : (1 : ℝ) ≤ (L : ℝ) ^ (s * r + 1) := one_le_pow₀ hL'
-    dsimp only [R, A]
-    linarith only [hpow, hpow1]
-  have hR1 : 1 ≤ R := by
-    dsimp only [R]
-    have := one_le_powerNormalization hE₀ (by linarith : E₀ < L)
-    exact le_add_of_nonneg_left (pow_nonneg (by linarith) _)
-  have hlog : Real.log (8 * (q : ℝ) ^ L * L ^ 3) ≤ b * L := by
-    rw [Real.log_mul (by positivity) (by positivity),
-      Real.log_mul (by norm_num) (by positivity), Real.log_pow, Real.log_pow]
-    have h8 : Real.log 8 ≤ Real.log 8 * L :=
-      le_mul_of_one_le_right (Real.log_nonneg (by norm_num)) hL'
-    have hlogL := Real.log_le_self hLp.le
-    dsimp only [b]
-    norm_num only [Nat.cast_ofNat]
-    nlinarith only [h8, hlogL]
-  have hlog0 : 0 ≤ Real.log (8 * (q : ℝ) ^ L * L ^ 3) :=
-    Real.log_nonneg (by
-      have := one_le_pow₀ (n := L) hq'
-      have := one_le_pow₀ (n := 3) hL'
-      nlinarith)
-  have hquad : 2 * R ^ 2 + 2 * R * (c / (L : ℝ) ^ s) / 3 ≤ 3 * R ^ 2 := by
-    have := mul_le_mul_of_nonneg_left hη1 (by linarith : 0 ≤ R)
-    linarith only [this, hR1, sq_nonneg (R - 1)]
-  have hbound : (2 * R ^ 2 + 2 * R * (c / (L : ℝ) ^ s) / 3) / (c / (L : ℝ) ^ s) ^ 2 *
-      Real.log (8 * (q : ℝ) ^ L * L ^ 3) ≤ C * (L : ℝ) ^ (2 * (s * r + 1) + (2 * s + 1)) := by
-    calc
-      _ ≤ (3 * (A * (L : ℝ) ^ (s * r + 1)) ^ 2) / (c / (L : ℝ) ^ s) ^ 2 * (b * L) := by
-        apply mul_le_mul _ hlog hlog0 (by positivity)
-        apply div_le_div_of_nonneg_right _ (by positivity)
-        exact hquad.trans (mul_le_mul_of_nonneg_left
-          (pow_le_pow_left₀ (by linarith : 0 ≤ R) hR 2) (by norm_num))
-      _ = _ := by
-        have heq : (L : ℝ) ^ (2 * (s * r + 1) + (2 * s + 1)) =
-            ((L : ℝ) ^ (s * r + 1)) ^ 2 * ((L : ℝ) ^ s) ^ 2 * L := by
-          rw [pow_add (L : ℝ) (2 * (s * r + 1)) (2 * s + 1),
-            pow_add (L : ℝ) (2 * s) 1, Nat.mul_comm 2 (s * r + 1), Nat.mul_comm 2 s]
-          simp only [pow_mul, pow_one]
-          ring
-        dsimp only [C]
-        rw [div_pow, heq]
-        field_simp
-  have hceil := Nat.ceil_lt_add_one
-    (show 0 ≤ (2 * R ^ 2 + 2 * R * (c / (L : ℝ) ^ s) / 3) / (c / (L : ℝ) ^ s) ^ 2 *
-      Real.log (8 * (q : ℝ) ^ L * L ^ 3) by positivity)
-  have hLpown : (1 : ℝ) ≤ (L : ℝ) ^ (2 * (s * r + 1) + (2 * s + 1)) := one_le_pow₀ hL'
-  change ((⌈(2 * R ^ 2 + 2 * R * (c / (L : ℝ) ^ s) / 3) / (c / (L : ℝ) ^ s) ^ 2 *
-    Real.log (8 * (q : ℝ) ^ L * L ^ 3)⌉₊ + 1 : ℕ) : ℝ) ≤ _
-  unfold sampledProjectorWordDegree
-  push_cast
-  linarith only [hceil, hbound, hLpown]
+  -- All growth degrees are taken in the length, uniformly over the admissible pairs `(L, E₀)`.
+  let ι := {x : ℕ × ℝ // 1 ≤ x.1 ∧ 0 ≤ x.2 ∧ x.2 + 1 ≤ x.1 ∧ x.2 / Δ ≤ B}
+  let X : ι → ℝ := fun x ↦ x.val.1
+  let η : ι → ℝ := fun x ↦ c / X x ^ s
+  let N : ι → ℝ := fun x ↦
+    powerNormalization x.val.1 x.val.2 ^ ⌈((X x - x.val.2) / Δ) * Real.log (1 / η x)⌉₊
+  have hne (x : ι) : NeZero x.val.1 := ⟨by have := x.property.1; omega⟩
+  have hX : ∀ x, 1 ≤ X x := fun x ↦ Nat.one_le_cast.mpr x.property.1
+  have hX0 : ∀ x, 0 < X x := fun x ↦ zero_lt_one.trans_le (hX x)
+  have hη : ∀ x, 0 < η x := fun x ↦ div_pos hc (pow_pos (hX0 x) s)
+  have hη1 : ∀ x, η x ≤ 1 := fun x ↦
+    (div_le_one (pow_pos (hX0 x) s)).mpr (hc1.trans (one_le_pow₀ (hX x)))
+  have hηinv : IsPolyBigO X s fun x ↦ 1 / η x :=
+    .of_le hX (1 / c) (fun x ↦ (one_div_pos.mpr (hη x)).le) fun x ↦ le_of_eq (by
+      simp only [η, one_div_div]; ring)
+  have hN : IsPolyBigO X (s * r + 1) N :=
+    .of_le hX ((1 / c) ^ r)
+      (fun x ↦ pow_nonneg (zero_le_one.trans (one_le_powerNormalization x.property.2.1
+        (by linarith [x.property.2.2.1]))) _) fun x ↦ by
+      calc
+        _ ≤ X x * (1 / η x) ^ (x.val.2 / Δ) :=
+          powerNormalization_pow_ceil_le x.property.2.1 x.property.2.2.1 hΔ (hη x) (hη1 x)
+        _ ≤ X x * (1 / η x) ^ (r : ℝ) := mul_le_mul_of_nonneg_left
+          (Real.rpow_le_rpow_of_exponent_le (one_le_one_div (hη x) (hη1 x))
+            (x.property.2.2.2.trans (Nat.le_ceil B))) (hX0 x).le
+        _ = _ := by
+          rw [Real.rpow_natCast, one_div_div, _root_.div_pow, ← pow_mul, pow_succ]; ring
+  have hlog : IsPolyBigO X 1 fun x ↦ Real.log (8 * (q : ℝ) ^ x.val.1 * X x ^ 3) :=
+    .of_le hX (Real.log 8 + Real.log q + 3) (fun x ↦ Real.log_nonneg (by
+        have := one_le_pow₀ (n := x.val.1) hq'
+        have := one_le_pow₀ (n := 3) (hX x)
+        nlinarith)) fun x ↦ by
+      have h0 := hX0 x
+      rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by norm_num) (by positivity),
+        Real.log_pow, Real.log_pow]
+      have h8 := le_mul_of_one_le_right (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 8)) (hX x)
+      have hlogX := Real.log_le_self h0.le
+      norm_num only [Nat.cast_ofNat, pow_one]
+      linarith only [h8, hlogX]
+  have hη0 : IsPolyBigO X 0 η :=
+    (IsPolyBigO.const 1).of_abs_le fun x ↦ by simpa [abs_of_pos (hη x)] using hη1 x
+  have hcount : IsPolyBigO X (sampledProjectorWordDegree s B) fun x ↦
+      (⌈(2 * (N x + 1) ^ 2 + 2 * (N x + 1) * η x / 3) / η x ^ 2 *
+        Real.log (8 * (q : ℝ) ^ x.val.1 * X x ^ 3)⌉₊ : ℝ) + 1 := by
+    simp only [div_eq_mul_inv _ (3 : ℝ)]
+    change IsPolyBigO X (2 * (s * r + 1) + (2 * s + 1)) _
+    poly_growth
+  obtain ⟨C, hC, hbound⟩ := hcount.exists_le hX
+  refine ⟨C, hC, fun L E₀ hL hE₀ hE₀L hEB ↦ ?_⟩
+  exact (Nat.cast_succ _).trans_le (hbound ⟨(L, E₀), hL, hE₀, hE₀L, hEB⟩)
 
 /-- The simultaneous letter bound grows logarithmically in the length with
 the explicit slope `sampledProjectorLetterSlope s Δ B`. LVV13, Corollary

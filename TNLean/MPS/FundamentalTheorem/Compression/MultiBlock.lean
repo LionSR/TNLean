@@ -317,19 +317,6 @@ theorem evalWord_remainder_eq_zero (w : List α) (hw : S.card + P.z ≤ w.length
   refine conjMatrix_injective P.gauge ?_
   rw [hzero, conjMatrix_zero]
 
-/-- A compression datum of the relabelled tensors `i ↦ B (e.symm i)`, `i ↦ C s (e.symm i)` is a
-compression datum of `B` onto `C`, with the same ordering and change of coordinates. -/
-def ofReindexPhysical {β : Type*} (e : α ≃ β)
-    (Q : MultiBlockCompression (Kraus.reindexPhysical e.symm B) S
-      fun s => Kraus.reindexPhysical e.symm (C s)) :
-    MultiBlockCompression B S C where
-  z := Q.z
-  ord := Q.ord
-  gauge := Q.gauge
-  triangular i := by simpa [Kraus.reindexPhysical] using Q.triangular (e i)
-  matched i s := by simpa [Kraus.reindexPhysical] using Q.matched (e i) s
-  unmatched i t := by simpa [Kraus.reindexPhysical] using Q.unmatched (e i) t
-
 end MultiBlockCompression
 
 
@@ -731,13 +718,12 @@ gives `W_s V_s = 1` together with the intertwining of every word,
 mutual biorthogonality of distinct slots, `MultiBlockCompression.evalWord_remainder_eq_zero`
 gives the nilpotency of the remainder, and `MultiBlockCompression.dim_eq` gives the dimension
 count. -/
-theorem exists_weightedMultiBlockCompression_of_isNormal {α : Type*} [Finite α] (S : Finset ι)
+theorem exists_weightedMultiBlockCompression_of_isNormal {α : Type*} (S : Finset ι)
     (μ : ι → ℂ) (A : ∀ s, MPTensor α (Fin (D s))) (hμ : ∀ s ∈ S, μ s ≠ 0)
     (hA : ∀ s ∈ S, Kraus.IsNormal (A s)) (hD : ∀ s ∈ S, 0 < D s) (B : MPTensor α (Fin DB))
     (hmpv : ∀ N : ℕ, 0 < N → ∀ σ : Fin N → α,
       mpv B σ = ∑ s ∈ S, μ s ^ N * mpv (A s) σ) :
     Nonempty (MultiBlockCompression B S fun s => μ s • A s) := by
-  have := Fintype.ofFinite α
   refine exists_multiBlockCompression_of_isNormal S (fun s => μ s • A s)
     (fun s hs => (isNormal_smul_iff (hμ s hs) (A s)).2 (hA s hs)) hD B ?_
   intro w hw

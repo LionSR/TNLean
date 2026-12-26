@@ -11,19 +11,17 @@ public import QICLean.Kraus.MixedMap.Basic
 public import Mathlib.LinearAlgebra.FreeModule.PID
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-import Mathlib.LinearAlgebra.Vandermonde
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Zero
-import QICLean.Algebra.Polynomial.NewtonGirard
+import TNLean.Algebra.TracePowers
 
 /-!
 # Mixed transfer spectrum and continuous simple fixed points
 
 When an MPO tensor `T` fixes the periodic matrix product vectors of a tensor `A`, the
 positive powers of the rectangular mixed transfer operator `Kraus.mixedMapLM (actTensor T A) A`
-have the same traces as those of `Kraus.mapLM A`. By Newton--Girard and Vandermonde
-invertibility, equality of all power traces from degree two onward already forces identical
-nonzero characteristic-polynomial root multiplicities and equal degree-one traces.
+have the same traces as those of `Kraus.mapLM A`. Equality of all power traces from degree two
+onward already forces identical nonzero characteristic-polynomial root multiplicities and equal
+degree-one traces (`TNLean.Algebra.TracePowers`).
 
 In particular, invariance at all ring lengths `N ≥ 2` automatically upgrades to all positive
 lengths (`FixesMPV`), and any algebraically simple fixed eigenvalue one of `Kraus.mapLM A`
@@ -43,207 +41,6 @@ open Filter Topology
 open scoped Matrix BigOperators
 
 namespace TNLean.MPS.MixedTransferSpectrum
-
-section TracePowCharpoly
-
-private theorem trace_pow_eq_of_charpoly_eq {n : Type*} [Fintype n] [DecidableEq n]
-    {A B : Matrix n n ℂ} (hchar : A.charpoly = B.charpoly) :
-    ∀ k : ℕ, 0 < k → Matrix.trace (A ^ k) = Matrix.trace (B ^ k) := by
-  have hrev : A.charpolyRev = B.charpolyRev := by
-    rw [← Matrix.reverse_charpoly, ← Matrix.reverse_charpoly, hchar]
-  intro k hk
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
-    have hA := Matrix.newton_girard_charpolyRev_coeff A m
-    have hB := Matrix.newton_girard_charpolyRev_coeff B m
-    rw [hrev] at hA
-    have heq : ∑ j ∈ Finset.range (m + 1), B.charpolyRev.coeff j * Matrix.trace (A ^ (m + 1 - j)) =
-        ∑ j ∈ Finset.range (m + 1), B.charpolyRev.coeff j * Matrix.trace (B ^ (m + 1 - j)) :=
-      neg_inj.mp (hA.symm.trans hB)
-    rw [Finset.sum_range_succ', Finset.sum_range_succ'] at heq
-    have htail :
-        ∑ j ∈ Finset.range m, B.charpolyRev.coeff (j + 1) * Matrix.trace (A ^ (m + 1 - (j + 1))) =
-        ∑ j ∈ Finset.range m,
-          B.charpolyRev.coeff (j + 1) * Matrix.trace (B ^ (m + 1 - (j + 1))) := by
-      refine Finset.sum_congr rfl fun j hj ↦ ?_
-      rw [Finset.mem_range] at hj
-      rw [ih (m + 1 - (j + 1)) (by omega) (by omega)]
-    rw [htail] at heq
-    have heq0 := add_left_cancel heq
-    have hc0 : B.charpolyRev.coeff 0 = 1 := by
-      rw [Polynomial.coeff_zero_eq_eval_zero, Matrix.eval_charpolyRev]
-    simpa only [hc0, one_mul, Nat.sub_zero] using heq0
-
-theorem multiset_map_sum_eq_sum_toFinset_count (s : Multiset ℂ) (f : ℂ → ℂ) :
-    (s.map f).sum = ∑ z ∈ s.toFinset, (s.count z : ℂ) * f z := by
-  classical
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a s ih =>
-    rw [Multiset.map_cons, Multiset.sum_cons, ih]
-    by_cases ha : a ∈ s
-    · have hfin : (a ::ₘ s).toFinset = s.toFinset := by
-        ext x; simp only [Multiset.mem_toFinset, Multiset.mem_cons]
-        exact ⟨fun h ↦ h.elim (fun h' ↦ h' ▸ ha) id, Or.inr⟩
-      rw [hfin, ← Finset.add_sum_erase _ _ (Multiset.mem_toFinset.mpr ha),
-        ← Finset.add_sum_erase _ _ (Multiset.mem_toFinset.mpr ha)]
-      have hrest :
-          ∑ x ∈ s.toFinset.erase a, ((a ::ₘ s).count x : ℂ) * f x =
-          ∑ x ∈ s.toFinset.erase a, (s.count x : ℂ) * f x := by
-        refine Finset.sum_congr rfl fun x hx ↦ ?_
-        rw [Multiset.count_cons_of_ne (Finset.ne_of_mem_erase hx)]
-      rw [hrest, Multiset.count_cons_self, Nat.cast_add, Nat.cast_one]
-      ring
-    · have hfin : (a ::ₘ s).toFinset = insert a s.toFinset := by
-        ext x; simp
-      rw [hfin, Finset.sum_insert (by simp [ha]), Multiset.count_cons_self,
-        Multiset.count_eq_zero.mpr ha, Nat.zero_add, Nat.cast_one, one_mul]
-      congr 1
-      refine Finset.sum_congr rfl fun x hx ↦ ?_
-      have hxa : x ≠ a := fun h ↦ ha (h ▸ Multiset.mem_toFinset.mp hx)
-      rw [Multiset.count_cons_of_ne hxa]
-
-/-- For every complex matrix `A` and every positive exponent `k`, `tr(A^k)` equals the sum of
-the `k`-th powers of the roots of `A.charpoly` counted with multiplicity. -/
-theorem trace_pow_eq_sum_charpoly_roots {n : Type*} [Fintype n] [DecidableEq n]
-    (A : Matrix n n ℂ) {k : ℕ} (hk : 0 < k) :
-    Matrix.trace (A ^ k) = (A.charpoly.roots.map (fun z ↦ z ^ k)).sum := by
-  have hsplits := IsAlgClosed.splits A.charpoly
-  have hcard : A.charpoly.roots.card = Fintype.card n := by
-    rw [← hsplits.natDegree_eq_card_roots, Matrix.charpoly_natDegree_eq_dim]
-  let e : n ≃ Fin A.charpoly.roots.toList.length :=
-    (Fintype.equivFin n).trans (finCongr (by rw [Multiset.length_toList, hcard]))
-  let d : n → ℂ := fun i ↦ A.charpoly.roots.toList.get (e i)
-  have hmult : Finset.univ.val.map d = A.charpoly.roots := by
-    have he_val : Finset.univ.val.map e = Finset.univ.val := by
-      simpa only [Finset.map_val, Equiv.coe_toEmbedding] using
-        congrArg Finset.val (Finset.map_univ_equiv e)
-    have h1 : Finset.univ.val.map d =
-        Finset.univ.val.map (fun j : Fin A.charpoly.roots.toList.length ↦
-          A.charpoly.roots.toList.get j) := by
-      simpa only [d, Multiset.map_map, Function.comp_def] using
-        congrArg (Multiset.map (fun j ↦ A.charpoly.roots.toList.get j)) he_val
-    rw [h1]
-    have h2 : Finset.univ.val.map (fun j : Fin A.charpoly.roots.toList.length ↦
-        A.charpoly.roots.toList.get j) = (A.charpoly.roots.toList : Multiset ℂ) := by
-      rw [← List.ofFn_get A.charpoly.roots.toList]
-      simp [List.ofFn_eq_map]
-    simpa only [Multiset.coe_toList] using h2
-  have hchar : A.charpoly = (Matrix.diagonal d).charpoly := by
-    rw [hsplits.eq_prod_roots_of_monic A.charpoly_monic, Matrix.charpoly_diagonal, ← hmult,
-      Finset.prod_eq_multiset_prod, Multiset.map_map]
-    rfl
-  rw [trace_pow_eq_of_charpoly_eq hchar k hk, Matrix.diagonal_pow, Matrix.trace_diagonal,
-    ← hmult, Multiset.map_map, Finset.sum_eq_multiset_sum]
-  rfl
-
-theorem trace_pow_eq_sum_finset {p : Type*} [Fintype p] [DecidableEq p]
-    (N : Matrix p p ℂ) (S : Finset ℂ) (h0 : (0 : ℂ) ∉ S)
-    (hsub : ∀ z ∈ N.charpoly.roots.toFinset, z ≠ 0 → z ∈ S) {k : ℕ} (hk : 0 < k) :
-    Matrix.trace (N ^ k) = ∑ z ∈ S, (N.charpoly.rootMultiplicity z : ℂ) * z ^ k := by
-  classical
-  rw [trace_pow_eq_sum_charpoly_roots N hk,
-    multiset_map_sum_eq_sum_toFinset_count N.charpoly.roots (fun z ↦ z ^ k)]
-  have h2 : ∑ z ∈ N.charpoly.roots.toFinset, (N.charpoly.roots.count z : ℂ) * z ^ k =
-      ∑ z ∈ N.charpoly.roots.toFinset.erase 0, (N.charpoly.roots.count z : ℂ) * z ^ k := by
-    by_cases hmem0 : (0 : ℂ) ∈ N.charpoly.roots.toFinset
-    · rw [← Finset.add_sum_erase _ _ hmem0, zero_pow hk.ne', mul_zero, zero_add]
-    · rw [Finset.erase_eq_of_notMem hmem0]
-  rw [h2]
-  have h3 : ∑ z ∈ N.charpoly.roots.toFinset.erase 0, (N.charpoly.roots.count z : ℂ) * z ^ k =
-      ∑ z ∈ N.charpoly.roots.toFinset.erase 0, (N.charpoly.rootMultiplicity z : ℂ) * z ^ k := by
-    refine Finset.sum_congr rfl fun z _ ↦ ?_
-    rw [Polynomial.count_roots]
-  rw [h3]
-  refine Finset.sum_subset (fun z hz ↦ hsub z (Finset.mem_of_mem_erase hz)
-    (Finset.ne_of_mem_erase hz)) fun z hzS hz ↦ ?_
-  have hz0 : z ≠ 0 := fun h ↦ h0 (h ▸ hzS)
-  have hnot : z ∉ N.charpoly.roots := fun hmem ↦
-    hz (Finset.mem_erase.mpr ⟨hz0, Multiset.mem_toFinset.mpr hmem⟩)
-  have hmult0 : N.charpoly.rootMultiplicity z = 0 :=
-    Polynomial.rootMultiplicity_eq_zero_iff.mpr
-      (fun hr ↦ absurd ((Polynomial.mem_roots N.charpoly_monic.ne_zero).mpr hr) hnot)
-  simp [hmult0]
-
-/-- Equality of `tr(A^k) = tr(B^k)` for all `k ≥ 2` forces equal characteristic-polynomial
-multiplicities for every nonzero complex number, even when `A` and `B` have different sizes. -/
-theorem charpoly_rootMultiplicity_eq_of_forall_trace_pow_eq_ge_two
-    {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
-    (A : Matrix m m ℂ) (B : Matrix n n ℂ)
-    (h : ∀ k : ℕ, 2 ≤ k → Matrix.trace (A ^ k) = Matrix.trace (B ^ k)) :
-    ∀ z : ℂ, z ≠ 0 → A.charpoly.rootMultiplicity z = B.charpoly.rootMultiplicity z := by
-  classical
-  let S : Finset ℂ := (A.charpoly.roots.toFinset ∪ B.charpoly.roots.toFinset).erase 0
-  have h0S : (0 : ℂ) ∉ S := Finset.notMem_erase 0 _
-  let e : Fin S.card ≃ S := (Fintype.equivFinOfCardEq (Fintype.card_coe S)).symm
-  let v : Fin S.card → ℂ := fun i ↦ (e i).val
-  have hv_inj : Function.Injective v := fun i j hij ↦ e.injective (Subtype.ext hij)
-  let c : Fin S.card → ℂ := fun i ↦
-    ((A.charpoly.rootMultiplicity (v i) : ℂ) - B.charpoly.rootMultiplicity (v i)) * (v i) ^ 2
-  have hvm : Matrix.vecMul c (Matrix.vandermonde v) = 0 := by
-    ext j
-    simp only [Matrix.vecMul, dotProduct, Matrix.vandermonde_apply, Pi.zero_apply, c]
-    have hpow : ∀ i : Fin S.card,
-        ((A.charpoly.rootMultiplicity (v i) : ℂ) - B.charpoly.rootMultiplicity (v i)) *
-          (v i) ^ 2 * (v i) ^ j.val =
-        ((A.charpoly.rootMultiplicity (v i) : ℂ) * (v i) ^ (j.val + 2) -
-          (B.charpoly.rootMultiplicity (v i) : ℂ) * (v i) ^ (j.val + 2)) := fun i ↦ by
-      rw [pow_add]; ring
-    simp_rw [hpow, Finset.sum_sub_distrib]
-    have hAeq : ∑ i : Fin S.card, (A.charpoly.rootMultiplicity (v i) : ℂ) * (v i) ^ (j.val + 2) =
-        ∑ z ∈ S, (A.charpoly.rootMultiplicity z : ℂ) * z ^ (j.val + 2) :=
-      (Fintype.sum_equiv e _ (fun x : S ↦
-        (A.charpoly.rootMultiplicity x.val : ℂ) * x.val ^ (j.val + 2)) (fun _ ↦ rfl)).trans
-        (Finset.sum_coe_sort S (fun z ↦ (A.charpoly.rootMultiplicity z : ℂ) * z ^ (j.val + 2)))
-    have hBeq : ∑ i : Fin S.card, (B.charpoly.rootMultiplicity (v i) : ℂ) * (v i) ^ (j.val + 2) =
-        ∑ z ∈ S, (B.charpoly.rootMultiplicity z : ℂ) * z ^ (j.val + 2) :=
-      (Fintype.sum_equiv e _ (fun x : S ↦
-        (B.charpoly.rootMultiplicity x.val : ℂ) * x.val ^ (j.val + 2)) (fun _ ↦ rfl)).trans
-        (Finset.sum_coe_sort S (fun z ↦ (B.charpoly.rootMultiplicity z : ℂ) * z ^ (j.val + 2)))
-    rw [hAeq, hBeq,
-      ← trace_pow_eq_sum_finset A S h0S
-        (fun z hz hz0 ↦ Finset.mem_erase.mpr ⟨hz0, Finset.mem_union_left _ hz⟩) (by omega),
-      ← trace_pow_eq_sum_finset B S h0S
-        (fun z hz hz0 ↦ Finset.mem_erase.mpr ⟨hz0, Finset.mem_union_right _ hz⟩) (by omega),
-      h (j.val + 2) (by omega), sub_self]
-  have hc0 : c = 0 := Matrix.eq_zero_of_vecMul_eq_zero
-    (Matrix.det_vandermonde_ne_zero_iff.mpr hv_inj) hvm
-  intro z hz0
-  by_cases hzS : z ∈ S
-  · let i := e.symm ⟨z, hzS⟩
-    have hvi : v i = z := by simp [v, i]
-    have hci : c i = 0 := congrFun hc0 i
-    simp only [c, hvi, mul_eq_zero, pow_eq_zero_iff (by norm_num : 2 ≠ 0), hz0, or_false,
-      sub_eq_zero, Nat.cast_inj] at hci
-    exact hci
-  · have hnotA : z ∉ A.charpoly.roots := fun hmem ↦
-      hzS (Finset.mem_erase.mpr ⟨hz0, Finset.mem_union_left _ (Multiset.mem_toFinset.mpr hmem)⟩)
-    have hnotB : z ∉ B.charpoly.roots := fun hmem ↦
-      hzS (Finset.mem_erase.mpr ⟨hz0, Finset.mem_union_right _ (Multiset.mem_toFinset.mpr hmem)⟩)
-    rw [Polynomial.rootMultiplicity_eq_zero_iff.mpr
-        (fun hr ↦ absurd ((Polynomial.mem_roots A.charpoly_monic.ne_zero).mpr hr) hnotA),
-      Polynomial.rootMultiplicity_eq_zero_iff.mpr
-        (fun hr ↦ absurd ((Polynomial.mem_roots B.charpoly_monic.ne_zero).mpr hr) hnotB)]
-
-/-- Equality of `tr(A^k) = tr(B^k)` for all `k ≥ 2` also forces `tr(A) = tr(B)`. -/
-theorem trace_eq_of_forall_trace_pow_eq_ge_two
-    {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
-    (A : Matrix m m ℂ) (B : Matrix n n ℂ)
-    (h : ∀ k : ℕ, 2 ≤ k → Matrix.trace (A ^ k) = Matrix.trace (B ^ k)) :
-    Matrix.trace A = Matrix.trace B := by
-  classical
-  let S : Finset ℂ := (A.charpoly.roots.toFinset ∪ B.charpoly.roots.toFinset).erase 0
-  have h0S : (0 : ℂ) ∉ S := Finset.notMem_erase 0 _
-  have hmult := charpoly_rootMultiplicity_eq_of_forall_trace_pow_eq_ge_two A B h
-  have hA := trace_pow_eq_sum_finset A S h0S
-    (fun z hz hz0 ↦ Finset.mem_erase.mpr ⟨hz0, Finset.mem_union_left _ hz⟩) Nat.zero_lt_one
-  have hB := trace_pow_eq_sum_finset B S h0S
-    (fun z hz hz0 ↦ Finset.mem_erase.mpr ⟨hz0, Finset.mem_union_right _ hz⟩) Nat.zero_lt_one
-  simp only [pow_one] at hA hB
-  rw [hA, hB]
-  refine Finset.sum_congr rfl fun z hz ↦ ?_
-  rw [hmult z (Finset.ne_of_mem_erase hz)]
 
 /-- Fixing the periodic matrix product vectors at all ring lengths `N ≥ 2` automatically upgrades
 to all positive lengths, including `N = 1`. -/
@@ -268,8 +65,8 @@ theorem fixesMPV_of_forall_ge_two {α : Type*} [Fintype α] {D₁ D : ℕ}
       rw [congrFun (MPOTensor.mpo_mulVec_mpv T A k) (fun _ : Fin k ↦ a)] at hvec
       simpa only [MPTensor.mpv, MPTensor.coeff, List.ofFn_const,
         Kraus.evalWord_replicate] using hvec
-    have htr := trace_eq_of_forall_trace_pow_eq_ge_two
-      (MPOTensor.actTensor T A a) (A a) hconst
+    have htr := Matrix.trace_eq_of_forall_le_trace_pow_eq
+      (MPOTensor.actTensor T A a) (A a) 2 hconst
     have hσ : σ = fun _ : Fin 1 ↦ a := funext fun i ↦ by fin_cases i; rfl
     rw [hσ]
     simpa only [MPTensor.mpv, MPTensor.coeff, List.ofFn_succ, List.ofFn_zero,
@@ -295,7 +92,7 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq
   have hchar₂ : (Kraus.mapLM A).charpoly = M₂.charpoly :=
     (LinearMap.charpoly_toMatrix _ b₂).symm
   rw [hchar₁, hchar₂]
-  refine charpoly_rootMultiplicity_eq_of_forall_trace_pow_eq_ge_two M₁ M₂ (fun k hk ↦ ?_) z hz
+  refine Matrix.rootMultiplicity_charpoly_eq_of_forall_le_trace_pow_eq M₁ M₂ 2 (fun k hk ↦ ?_) hz
   have htr₁ : Matrix.trace (M₁ ^ k) =
       LinearMap.trace ℂ (Matrix (Fin (D₁ * D)) (Fin D) ℂ)
         ((Kraus.mixedMapLM (MPOTensor.actTensor T A) A) ^ k) := by
@@ -305,17 +102,15 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq
       LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) := by
     rw [← map_pow (LinearMap.toMatrixAlgEquiv b₂), LinearMap.trace_eq_matrix_trace ℂ b₂]
     rfl
-  rw [htr₁, htr₂, MPSTensor.trace_mixedMapLM_rect_pow_eq_mpvOverlap]
+  rw [htr₁, htr₂, MPSTensor.trace_mixedMapLM_pow_eq_mpvOverlap]
   have htrA : LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) =
       MPTensor.mpvOverlap A A k := by
     simpa only [Kraus.mixedMapLM_self] using
-      MPSTensor.trace_mixedMapLM_rect_pow_eq_mpvOverlap A A k
+      MPSTensor.trace_mixedMapLM_pow_eq_mpvOverlap A A k
   rw [htrA]
   simp only [MPTensor.mpvOverlap]
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
   rw [← congrFun (MPOTensor.mpo_mulVec_mpv T A k) σ, congrFun (hfix k (by omega)) σ]
-
-end TracePowCharpoly
 
 section SimpleFixedPointContinuity
 

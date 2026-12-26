@@ -22,19 +22,16 @@ Spectral and algebraic prerequisites for varying-bond pointwise-normal exact-MPS
 under general finite fusion-category MPO symmetries with arbitrary fusion multiplicities
 `N_{ab}^c ∈ ℕ` and arbitrary single-block action multiplicities `m_a ∈ ℕ`:
 
-1. **Length-one upgrade:** `mpo_mulVec_mpv_eq_nat_smul_of_forall_ge_two` upgrades periodic
-   eigenvalue symmetry `O_a^(N) ψ_A = m_a ψ_A` from `N ≥ 2` to all `N ≥ 1`.
-2. **Semisimple multiplicity-`m` fixed-point basis continuity:**
+1. **Semisimple multiplicity-`m` fixed-point basis continuity:**
    `tendsto_regauged_fixedBasis_of_semisimpleEigenvalue_one` and
    `tendsto_regauged_fixedBasis_matrix_entrywise` generalize the rank-one perturbation continuity
    argument of `MixedTransferSpectrum` to an arbitrary semisimple eigenvalue `1` of multiplicity
    `m`; `exists_dual_rightFixedBasis_of_leftFixedBasis` produces the dual right fixed basis of
    `Kraus.mixedMapLM P Q` from `m` linearly independent left fixed points of `mixedAdjMapLM P Q`.
-3. **Single-block `L`-symbol gauge equivalence and transport:**
+2. **Single-block `L`-symbol gauge equivalence and transport:**
    `SingleBlockLSymbols`, `singleBlockActionLMatrix`, `regaugeSingleBlockLSymbols`, and
    `SingleBlockLSymbolGaugeEquiv` package single-block `ActionLMatrixGaugeEquiv` with reflexivity,
-   symmetry, transitivity, action-regauging laws, and verbatim `GaugePhaseEquiv` transport
-   (`exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv`).
+   symmetry, transitivity, and the action-regauging laws.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, Sections 3 and 5 (lines 517–605 and
 1551); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, Section II.F.2.
@@ -54,59 +51,6 @@ namespace MPSTensor.MPOSymmetry
 attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 
 /-! ### Multiplicity-`m` mixed transfer spectrum and length-one upgrade -/
-
-section MultiplicitySpectrum
-
-private theorem trace_pow_blockDiagonal_const {D m k : ℕ} (M : Matrix (Fin D) (Fin D) ℂ) :
-    Matrix.trace ((Matrix.blockDiagonal (fun _ : Fin m ↦ M)) ^ k) =
-      (m : ℂ) * Matrix.trace (M ^ k) := by
-  have hpow : (Matrix.blockDiagonal (fun _ : Fin m ↦ M)) ^ k =
-      Matrix.blockDiagonal (fun _ : Fin m ↦ M ^ k) := by
-    induction k with
-    | zero =>
-      ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
-      simp only [pow_zero, Matrix.blockDiagonal_apply, Matrix.one_apply, Prod.mk.injEq]
-      split_ifs <;> simp_all
-    | succ n ih =>
-      rw [pow_succ, pow_succ, ih, Matrix.blockDiagonal_mul]
-  rw [hpow, Matrix.trace_blockDiagonal]
-  simp
-
-/-- Periodic symmetry `mpo T N *ᵥ mpv A = (m : ℂ) • mpv A` for all ring lengths `N ≥ 2`
-automatically upgrades to all positive lengths `N ≥ 1`, including `N = 1`.
-Source context: GLM23, `arXiv:2203.12563v3`, lines 567–568. -/
-theorem mpo_mulVec_mpv_eq_nat_smul_of_forall_ge_two {α : Type*} [Fintype α] {D₁ D : ℕ}
-    (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D)) (m : ℕ)
-    (hge : ∀ N : ℕ, 2 ≤ N →
-      mpo T N *ᵥ (fun τ : Fin N → α ↦ mpv A τ) = (m : ℂ) • fun σ ↦ mpv A σ) :
-    ∀ N : ℕ, 0 < N →
-      mpo T N *ᵥ (fun τ : Fin N → α ↦ mpv A τ) = (m : ℂ) • fun σ ↦ mpv A σ := by
-  intro N hN
-  by_cases h2 : 2 ≤ N
-  · exact hge N h2
-  · have hN1 : N = 1 := by omega
-    subst hN1
-    ext σ
-    rw [congrFun (mpo_mulVec_mpv T A 1) σ]
-    let a : α := σ 0
-    have hconst : ∀ k : ℕ, 2 ≤ k →
-        Matrix.trace ((actTensor T A a) ^ k) =
-          Matrix.trace ((Matrix.blockDiagonal (fun _ : Fin m ↦ A a)) ^ k) := fun k hk ↦ by
-      have hvec := congrFun (hge k hk) (fun _ : Fin k ↦ a)
-      rw [congrFun (mpo_mulVec_mpv T A k) (fun _ : Fin k ↦ a)] at hvec
-      rw [trace_pow_blockDiagonal_const]
-      simpa only [mpv, coeff, List.ofFn_const, Kraus.evalWord_replicate, Pi.smul_apply,
-        smul_eq_mul] using hvec
-    have htr := trace_eq_of_forall_trace_pow_eq_ge_two
-      (actTensor T A a) (Matrix.blockDiagonal (fun _ : Fin m ↦ A a)) hconst
-    rw [Matrix.trace_blockDiagonal] at htr
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at htr
-    have hσ : σ = fun _ : Fin 1 ↦ a := funext fun i ↦ by fin_cases i; rfl
-    rw [hσ]
-    simpa only [mpv, coeff, List.ofFn_succ, List.ofFn_zero, Kraus.evalWord_cons, Kraus.evalWord_nil,
-      Matrix.mul_one, Pi.smul_apply, smul_eq_mul] using htr
-
-end MultiplicitySpectrum
 
 /-! ### Semisimple multiplicity-`m` fixed-point basis continuity -/
 
@@ -656,81 +600,6 @@ theorem singleBlockActionLMatrix_regauge
   obtain rfl : z = 0 := Fin.eq_zero z
   exact actionLMatrix_actionRegauge (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
     WF (fun a _ _ ↦ VA a) (fun a _ _ ↦ WA a) (fun a _ _ ↦ G a) a b c 0 0 0 i j k μ
-
-/-- Transporting exact biorthogonal action maps across a `GaugePhaseEquiv A C` preserves both
-`IsBiorthogonalDecomposition` and `singleBlockActionLMatrix` verbatim. -/
-theorem exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv
-    {r d D : ℕ} {χ : Fin r → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
-    {O : ∀ a : Fin r, MPOTensor d (χ a)}
-    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
-    {A C : MPSTensor d D}
-    {VA : ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ}
-    {WA : ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ}
-    (hA : ∀ a, IsBiorthogonalDecomposition (actTensor (O a) A) (fun _ : Fin (m a) ↦ A)
-      (VA a) (WA a))
-    (hG : GaugePhaseEquiv A C) :
-    ∃ (VC : ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ)
-      (WC : ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ),
-      (∀ a, IsBiorthogonalDecomposition (actTensor (O a) C) (fun _ : Fin (m a) ↦ C)
-        (VC a) (WC a)) ∧
-      singleBlockActionLMatrix WF VC WC = singleBlockActionLMatrix WF VA WA := by
-  obtain ⟨X, c, _, hAC⟩ := hG
-  let Xm : Matrix (Fin D) (Fin D) ℂ := (X : Matrix _ _ ℂ)
-  let Xim : Matrix (Fin D) (Fin D) ℂ := ((X⁻¹ : GL _ ℂ) : Matrix _ _ ℂ)
-  have hXXi : Xm * Xim = 1 := Units.mul_inv X
-  have hXiX : Xim * Xm = 1 := Units.inv_mul X
-  let VC : ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ :=
-    fun a μ ↦ Xm * VA a μ * idKron (χ a) Xim
-  let WC : ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ :=
-    fun a μ ↦ idKron (χ a) Xm * WA a μ * Xim
-  refine ⟨VC, WC, fun a ↦ ⟨fun μ ↦ ?_, fun μ ν hμν ↦ ?_, fun p ↦ ?_⟩, ?_⟩
-  · simp only [VC, WC, Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (idKron (χ a) Xim), idKron_mul, hXiX, idKron_one, Matrix.one_mul,
-      ← Matrix.mul_assoc (VA a μ), (hA a).retract μ, Matrix.one_mul, hXXi]
-  · simp only [VC, WC, Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (idKron (χ a) Xim), idKron_mul, hXiX, idKron_one, Matrix.one_mul,
-      ← Matrix.mul_assoc (VA a μ), (hA a).orthogonal μ ν hμν, Matrix.zero_mul, Matrix.mul_zero]
-  · have hactC : actTensor (O a) C p =
-        c • (idKron (χ a) Xm * actTensor (O a) A p * idKron (χ a) Xim) := by
-      simp only [actTensor_apply, hAC, idKron_mul_submatrix_sum, submatrix_sum_mul_idKron]
-      rw [show (∑ x : Fin d, O a (p, x) ⊗ₖ (c • (Xm * A x * Xim))) =
-          c • ∑ x : Fin d, O a (p, x) ⊗ₖ (Xm * A x * Xim) by
-        rw [Finset.smul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ Matrix.kronecker_smul _ _ _]; rfl
-    rw [hactC, (hA a).letter p, Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun μ _ ↦ ?_
-    simp only [VC, WC, hAC p, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
-    refine congrArg _ ?_
-    rw [← Matrix.mul_assoc Xim Xm, hXiX, Matrix.one_mul,
-      ← Matrix.mul_assoc Xim Xm, hXiX, Matrix.one_mul]
-  · funext a b; ext ⟨z, i, j⟩ ⟨c', k, μ⟩; obtain rfl : z = 0 := Fin.eq_zero z
-    let S₁ := sequentialActionAnalysis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
-      (fun a _ _ ↦ VA a) a b 0 ⟨⟨0, j⟩, ⟨0, i⟩⟩
-    let S₂ := fusionThenActionSynthesis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
-      WF (fun a _ _ ↦ WA a) a b 0 ⟨⟨c', μ⟩, ⟨0, k⟩⟩
-    change (D : ℂ)⁻¹ * Matrix.trace
-        (sequentialActionAnalysis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
-            (fun a _ _ ↦ VC a) a b 0 ⟨⟨0, j⟩, ⟨0, i⟩⟩ *
-          fusionThenActionSynthesis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
-            WF (fun a _ _ ↦ WC a) a b 0 ⟨⟨c', μ⟩, ⟨0, k⟩⟩) = (D : ℂ)⁻¹ * Matrix.trace (S₁ * S₂)
-    refine congrArg _ ?_
-    have hseq : sequentialActionAnalysis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
-          (fun a _ _ ↦ VC a) a b 0 ⟨⟨0, j⟩, ⟨0, i⟩⟩ = Xm * S₁ * idKron (χ a * χ b) Xim := by
-      simp only [S₁, sequentialActionAnalysis, VC, Matrix.mul_assoc]
-      rw [← Matrix.mul_assoc (idKron (χ a) Xim), idKron_mul,
-        ← Matrix.mul_assoc Xim Xm, hXiX, Matrix.one_mul, ← idKron_mul, Matrix.mul_assoc,
-        ← assocInv_mul_idKron (χ a) (χ b) Xim]
-    have hfus : fusionThenActionSynthesis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
-          WF (fun a _ _ ↦ WC a) a b 0 ⟨⟨c', μ⟩, ⟨0, k⟩⟩ = idKron (χ a * χ b) Xm * S₂ * Xim := by
-      simp only [S₂, fusionThenActionSynthesis, WC, ← Matrix.mul_assoc,
-        ← kronId_mul_idKron (WF a b c' μ) Xm]
-    rw [hseq, hfus]
-    calc Matrix.trace ((Xm * S₁ * idKron (χ a * χ b) Xim) * (idKron (χ a * χ b) Xm * S₂ * Xim))
-        = Matrix.trace ((Xm * (S₁ * S₂)) * Xim) := by
-            congr 1; simp only [Matrix.mul_assoc]
-            rw [← Matrix.mul_assoc (idKron (χ a * χ b) Xim) (idKron (χ a * χ b) Xm), idKron_mul,
-              hXiX, idKron_one, Matrix.one_mul]
-      _ = Matrix.trace (Xim * (Xm * (S₁ * S₂))) := Matrix.trace_mul_comm _ _
-      _ = Matrix.trace (S₁ * S₂) := by rw [← Matrix.mul_assoc, hXiX, Matrix.one_mul]
 
 end SingleBlockLSymbols
 

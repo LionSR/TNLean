@@ -18,6 +18,8 @@ product-one diagonal plaquette term and a coherent group-action term.
 The latter is printed as $I-\sum_{u\in G}V_u$, with the basis indices
 implicit. The action convention is $L_u\ket z=\ket{uz}$ and
 $R_u\ket z=\ket{zu^{-1}}$, according to the arrows.
+Line 2876 prints $L_s:\ket s\mapsto\ket{sg}$; the ket on the left has to
+read $\ket g$.
 
 For this permutation representation, put $S=\sum_uV_u$. Then
 \begin{align}
@@ -45,9 +47,7 @@ blocked and which color bonds are shared. These earlier drawings are used
 only for incidence and blocking. The physical arrows and nonabelian
 multiplication order used here are fixed by Equation~(7.10) and its
 clockwise footnote; no literal agreement with each physical arrow of the
-earlier drawings is asserted or needed. The unavailable
-\path{figs6/renorm-as-diff-doubles} figure is not treated as inspected
-evidence; the coordinate assignments above and all nonabelian products
+earlier drawings is asserted or needed. The coordinate assignments above and all nonabelian products
 are stated explicitly.
 
 At an east--west bond the shared color is $q_L=s_R=x$. Replacing
@@ -61,7 +61,7 @@ $(NW.b,SW.a,SE.d,NE.c)$. Shared colors give these four spins as
 $(xy^{-1},yz^{-1},zw^{-1},wx^{-1})$, whose product is one.
 Neither identity assumes an abelian group.
 
-\section{Local assertions and full-torus resolution}
+\section{Local assertions and the Hamiltonian on the torus}
 The local tensor image is the entire span of product-one computational
 basis vectors. When $abcd=1$, an explicit preimage is
 \begin{align}
@@ -98,62 +98,33 @@ on its northern bond and with that bond's normalized average.
 The hole holonomy is conjugated by $u$, so the product-one condition
 is preserved even on the full ambient physical space.
 
-Source lines 2918--2923 describe the three families of blocked Hamiltonian
-terms. All four global obligations formerly listed here are now formalized
-on the periodic torus (for every finite group $G$, without commutativity):
+Source lines 2918--2923 describe three families of blocked Hamiltonian terms.
+On the torus with periods $w,h\geq3$, for every finite group $G$, these are the
+single-site terms, the four-site hole terms, and the bond terms
+$I-|G|^{-1}\sum_{s\in G}\widehat V_e(s)$ on all horizontal and vertical bonds,
+including the seams. The condition $w,h\geq3$ gives four distinct bonds at every
+site; see \path{rmp_peps_examples_small_torus.tex} for smaller periods. The
+following statements hold.
 \begin{enumerate}
-    \item \emph{Full-lattice placement:} on the native simple torus of periods
-          $w,h\ge 3$ (the small-torus restriction $w,h\ge 3$ ensures four
-          distinct incident bonds per site and is tracked in
-          \path{rmp_peps_examples_small_torus.tex}), all three families---the
-          single-site diagonal terms $h_v^{\mathrm{loc}}$, four-site hole
-          terms $h_v^{\mathrm{hole}}$, and normalized two-site bond terms
-          $h_e^{\mathrm{bond}}=I-|G|^{-1}\sum_{s\in G}\widehat V_e(s)$ across
-          all horizontal and vertical bonds including seams---are placed as a
-          positive-semidefinite commuting interaction
-          (\leanid{TNLean.PEPS.quantumDoubleKInteraction},
-          \leanid{TNLean.PEPS.quantumDoubleKHamiltonian}), matching the
-          regional placements of the local operators
-          (\leanid{TNLean.PEPS.quantumDoubleKLatticeLocalTerm_eq_place},
-          \leanid{TNLean.PEPS.quantumDoubleKLatticePlaquetteTerm_eq_place},
-          \leanid{TNLean.PEPS.quantumDoubleKLatticeBondTerm_right_eq_place}).
-    \item \emph{Pairwise commutation and full common kernel:} all placed terms
-          commute pairwise on the full ambient four-spin space
-          (\leanid{TNLean.PEPS.quantumDoubleKInteraction_commute}), the model
-          is frustration-free
-          (\leanid{TNLean.PEPS.isFrustrationFree_quantumDoubleKInteraction}),
-          the bond gauge group $G^E$ acts transitively on each flat holonomy
-          sector
-          (\leanid{TNLean.PEPS.exists_quantumDoubleKLatticeGauge_eq_of_holonomyClass_eq}),
-          every commuting torus closure satisfies
-          $\ket{K_R;(g,h)}=|Z_G(\{g,h\})|\psi_{[(g,h)]}$ for all $w,h\ge 1$
-          (\leanid{TNLean.PEPS.torusGClosure_quantumDoubleKTensor_eq}), and the
-          common kernel equals the span of the orthogonal sector basis and of
-          all commuting closures, with dimension
-          $|\mathcal K_G|$ ($|G|^2$ for abelian $G$)
-          (\leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonian_eq_span_commutingClosure},
-          \leanid{TNLean.PEPS.finrank_ker_quantumDoubleKHamiltonian},
-          \leanid{TNLean.PEPS.finrank_ker_quantumDoubleKHamiltonian_of_commGroup}).
-    \item \emph{Exact PEPS parent-Hamiltonian equality:} $G$-isometry and
-          $G$-injectivity are transported to $K$ (with the semi-regular
-          right-regular representation $R$) and to its virtual-color inverse
-          $K^{\mathrm L}$ (with the left-regular representation $L$), and the
-          explicit three-family common kernel equals both the generic
-          plaquette parent Hamiltonian kernel and the regional parent ground
-          space
-          (\leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonianFin_eq_torusParentKernel},
-          \leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonianFin_eq_regionParentGroundSpace},
-          \leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonianFin_eq_leftRegularParentKernel}),
-          inheriting stripe local equivalence and the simply connected
-          topological entropy formula
-          (\leanid{TNLean.PEPS.quantumDoubleKHamiltonianFin_stripe_local_equivalence},
-          \leanid{TNLean.PEPS.exists_quantumDoubleKHamiltonianFin_common_density_of_isSimplyConnected}).
-    \item \emph{Global torus $T$-to-$K$ physical renormalization:} for
-          arbitrary positive coarse periods $w,h\ge 1$ and arbitrary finite
-          groups $G$, tiling the four cyclic $90^\circ$ rotations of $T$ across
-          the $(2w)\times(2h)$ fine torus reproduces every coarse $K$-tensor
-          closure under an explicit global physical unitary, as detailed in
-          Section~4.
+    \item All terms commute on the full space of four spins per site, and the
+          Hamiltonian is
+          frustration-free.\footnote{\leanid{TNLean.PEPS.quantumDoubleKHamiltonian},
+              \leanid{TNLean.PEPS.quantumDoubleKInteraction_commute},
+              \leanid{TNLean.PEPS.isFrustrationFree_quantumDoubleKInteraction}.}
+    \item The bond gauge group $G^E$ acts transitively on the flat configurations
+          of each holonomy class. For commuting $g,h$ the torus closure satisfies
+          $\ket{K_R;(g,h)}=|Z_G(\{g,h\})|\psi_{[(g,h)]}$, where $\psi_{[(g,h)]}$
+          is the sum of the configurations of that class. The common kernel is
+          the span of these closures, and its dimension is the number of
+          simultaneous conjugacy classes of commuting pairs, $|G|^2$ for abelian
+          $G$.\footnote{\leanid{TNLean.PEPS.torusGClosure_quantumDoubleKTensor_eq},
+              \leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonian_eq_span_commutingClosure},
+              \leanid{TNLean.PEPS.finrank_ker_quantumDoubleKHamiltonian},
+              \leanid{TNLean.PEPS.finrank_ker_quantumDoubleKHamiltonian_of_commGroup}.}
+    \item The common kernel equals the kernel of the plaquette parent
+          Hamiltonian of
+          $K$.\footnote{\leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonianFin_eq_torusParentKernel},
+              \leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonianFin_eq_regionParentGroundSpace}.}
 \end{enumerate}
 
 \section{Local and global elementary-tensor renormalization}
@@ -162,14 +133,13 @@ The local construction contracts four elementary tensors
     T(r,r';s,s';x) & =\delta_{r,r'}\delta_{s,s'}\delta_{x,sr^{-1}}
 \end{align}
 from source lines 2886--2894, retaining eight boundary labels and all four
-physical spins. The available \path{tc-lattice.pdf} and
-\path{tc-2x2-renorm.pdf} were inspected. With boundary colors N,E,S,W and
+physical spins. The arrows are read from \path{tc-lattice.pdf} and
+\path{tc-2x2-renorm.pdf}. With boundary colors N,E,S,W and
 physical sites NE,SE,SW,NW, the original arrows give
 $(qp^{-1},rq^{-1},sr^{-1},ps^{-1})$. These are inverse to the printed
 clockwise coordinates of Equation (7.10). Thus the physical change of
 basis must include $J\ket g=\ket{g^{-1}}$ on each spin; it exchanges the
-left and right actions. This orientation comparison is proved, rather
-than inferred from the unavailable \path{renorm-as-diff-doubles} figure.
+left and right actions.
 
 The source pair permutation $D(a,b)=(a,b^{-1}a)$ has inverse
 $D^{-1}(a,d)=(a,ad^{-1})$, and need not be an involution.
@@ -219,5 +189,22 @@ every fine elementary closure identically to $\ket{K_R;(g,h)}$
 and for $w,h\ge 3$ the images of the commuting elementary closures span the
 entire common kernel of $H_{\mathrm{QD}}$
 (\leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonian_eq_span_renormalizedElementary}).
+
+\section{The Hamiltonian on the original spins}
+Source lines 2858--2882 define the Hamiltonian on the lattice before
+blocking, with one spin per vertex and arrows as in \path{tc-lattice.pdf}. In
+this drawing the arrows run counterclockwise around one half of the A
+plaquettes and clockwise around the other half. Take the blocks around the
+counterclockwise ones, as for the network of elementary tensors above. With the
+factor $|G|^{-1}$ in the B terms, the regrouping and inversion of the spins
+$U_{T\to K}$ takes each A term to a single-site or a hole term of the blocked
+lattice and each B term to a bond term, one by one. So the terms are commuting
+projections, and the ground space on the original spins is the span of the
+closures of the elementary network with commuting
+$g,h$.\footnote{\leanid{TNLean.PEPS.reindex_quantumDoubleSpinHamiltonian},
+    \leanid{TNLean.PEPS.commute_quantumDoubleSpinTerm},
+    \leanid{TNLean.PEPS.ker_quantumDoubleSpinHamiltonian}.}
+This is for periods $2w,2h$ with $w,h\ge3$. The two colors of the plaquettes
+require even periods; the periods two and four are not covered.
 
 \end{document}

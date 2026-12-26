@@ -35,8 +35,6 @@ statement.
   the orthogonal ground-space projectors.
 * `MPSTensor.starProjection_map_groundSpace_blockTensor_conj` — operator-level projector
   conjugacy for an arbitrary number of blocked sites.
-* `MPSTensor.starProjection_map_groundSpace_three_blockTensor_conj` — operator-level projector
-  conjugacy for three blocked sites.
 
 ## References
 
@@ -130,6 +128,18 @@ theorem map_groundSpace_blockTensor_map (A : MPTensor α (Fin D)) (p N : ℕ) :
     exact ⟨groundSpaceMapES (Kraus.block A p) N x, ⟨x, rfl⟩,
       blockedConfigLinearIsometryEquiv_groundSpaceMapES A p N x⟩
 
+omit [DecidableEq α] [Fintype α] in
+/-- Two tensors with the same ground space on `N * p` sites have, after blocking `p` sites, the
+same ground space on `N` sites. -/
+theorem groundSpace_block_congr [Finite α] {E : ℕ} {A : MPTensor α (Fin D)} {B : MPTensor α (Fin E)}
+    {p N : ℕ} (h : groundSpace A (N * p) = groundSpace B (N * p)) :
+    groundSpace (Kraus.block A p) N = groundSpace (Kraus.block B p) N := by
+  have : Fintype α := Fintype.ofFinite α
+  apply Submodule.map_injective_of_injective (WithLp.linearEquiv 2 ℂ _).symm.injective
+  apply Submodule.map_injective_of_injective (blockedConfigLinearIsometryEquiv N p).injective
+  exact (map_groundSpace_blockTensor_map A p N).trans
+    ((congrArg (Submodule.map _) h).trans (map_groundSpace_blockTensor_map B p N).symm)
+
 omit [DecidableEq α] in
 /-- Pointwise conjugacy of orthogonal ground-space projectors under physical blocking. -/
 theorem starProjection_map_groundSpace_blockTensor_map_apply
@@ -160,20 +170,5 @@ theorem starProjection_map_groundSpace_blockTensor_conj
   apply ContinuousLinearMap.ext
   intro v
   exact starProjection_map_groundSpace_blockTensor_map_apply A p N v
-
-omit [DecidableEq α] in
-/-- Three blocked sites correspond to \(3p\) original sites, with exact transport of the
-orthogonal ground-space projector.  This is the direct three-block specialization used in
-blocked overlap estimates; it does not replace a one-site spectator by one original site. -/
-theorem starProjection_map_groundSpace_three_blockTensor_conj
-    (A : MPTensor α (Fin D)) (p : ℕ) :
-    ((groundSpace A (3 * p)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection =
-      (blockedConfigLinearIsometryEquiv 3 p).toContinuousLinearEquiv.toContinuousLinearMap.comp
-        (((groundSpace (Kraus.block A p) 3).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap).starProjection.comp
-          (ContinuousLinearEquiv.toContinuousLinearMap
-            (blockedConfigLinearIsometryEquiv 3 p).symm.toContinuousLinearEquiv)) := by
-  classical
-  exact starProjection_map_groundSpace_blockTensor_conj A p 3
 
 end MPSTensor

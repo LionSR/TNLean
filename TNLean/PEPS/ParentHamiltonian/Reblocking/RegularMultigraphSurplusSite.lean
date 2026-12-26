@@ -191,8 +191,8 @@ variable {Phys : Vertex → Type*}
 registers recording every relative surplus half-edge label on an arbitrary
 directed multigraph with edge-dependent surplus sets `K e`.
 Source: SCP10, Observations 6.5–6.6, lines 1825–1909. -/
-def regularMultigraphSurplusSite [DecidableEq G] [∀ e, DecidableEq (K e)]
-    [DecidableEq Vertex] [DecidableEq Edge] [Fintype Edge]
+def regularMultigraphSurplusSite
+    [DecidableEq Vertex]
     (A : (v : Vertex) → LocalConfig tail head (fun _ => G) v → Phys v → ℂ)
     (v : Vertex) (η : LocalConfig tail head (fun e => G × (K e → G)) v)
     (s : Phys v × LocalConfig tail head (fun e => K e → G) v) : ℂ :=

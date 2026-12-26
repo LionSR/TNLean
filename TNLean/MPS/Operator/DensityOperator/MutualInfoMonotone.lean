@@ -72,7 +72,7 @@ theorem ssa_cast_ineq {d a b c : ℕ}
       + vonNeumannEntropy (Matrix.traceA_ABC (σ.submatrix (tripartiteSplitEquiv d a b c).symm
             (tripartiteSplitEquiv d a b c).symm))
           (Matrix.traceA_ABC_isHermitian (hσ.submatrix _).1) := by
-  set E := tripartiteSplitEquiv d a b c with hE
+  set E := tripartiteSplitEquiv d a b c
   have hcast : (σ.submatrix E.symm E.symm).PosSemidef ∧ (σ.submatrix E.symm E.symm).trace = 1 :=
     ⟨hσ.submatrix E.symm, by rw [Matrix.trace_submatrix_equiv]; exact htr⟩
   have ssa := strong_subadditivity_general (σ.submatrix E.symm E.symm) hcast

@@ -5,13 +5,17 @@
 
 At the end of the hierarchical construction,
 \cite[eq.~(hchy), lines 709--720]{Hastings2006Solving} bounds the energy of a
-final state from the final deficiency $b_h$. Below we first bound the energy of
-the normalized projection of the ground state from its norm deficiency
-(Section~\ref{sec:hastings05_hierarchical_projection}), and then prove
-eq.~(hchy) for every final state directly from the spectral windows, both for
-the open chain and (with one additional window on the closing link) for the
+final state from the final deficiency $b_h$. That deficiency
+(Section~\ref{sec:hastings05_hierarchical_projection}) controls the normalized projection of
+the ground state; for every final state the spectral windows give eq.~(hchy) directly, on
+the open chain and, with one additional window on the closing link, on the
 periodic chain \cite{gap:hastings05_hierarchical_energy}.
 
+\begin{tntensors}
+    \tndeclare{P_0^3}{gate, yellow, wide=8}
+    \tndeclare{P_0^2,P_1^2}{gate, yellow, wide=4}
+    \tndeclare{P_0^1,P_1^1,P_2^1,P_3^1}{gate, yellow, wide=2}
+\end{tntensors}
 \begin{lemma}[Energies of nearby unit vectors]
     \label{thm:hastings05_energy_nearby}
     \lean{Matrix.abs_re_inner_sub_re_inner_le}
@@ -46,7 +50,7 @@ periodic chain \cite{gap:hastings05_hierarchical_energy}.
     \leanok
     \uses{thm:hastings05_energy_nearby,thm:hastings05_normalization_one}
     If an orthogonal projection $Q$ and $\|\Psi\|=1$ satisfy
-    $\|Q\Psi-\Psi\|\le b<1$, then $\phi=Q\Psi/\|Q\Psi\|$ satisfies $\|\phi\|=1$,
+    $\|Q\Psi-\Psi\|\le b<1$, then there is $\phi$ with $\|\phi\|=1$,
     $Q\phi=\phi$, $\|\phi-\Psi\|\le2b$, and for every $M$,
     \begin{align}
         \operatorname{Re}\langle\phi,M\phi\rangle
@@ -61,7 +65,7 @@ periodic chain \cite{gap:hastings05_hierarchical_energy}.
 \begin{proof}
     \leanok
     \uses{thm:hastings05_energy_nearby,thm:hastings05_normalization_one}
-    Since $\|Q\Psi\|\ge1-b>0$, combine
+    Take $\phi=Q\Psi/\|Q\Psi\|$, where $\|Q\Psi\|\ge1-b>0$, and combine
     Lemmas~\ref{thm:hastings05_normalization_one}
     and~\ref{thm:hastings05_energy_nearby}.
 \end{proof}
@@ -150,8 +154,11 @@ periodic chain \cite{gap:hastings05_hierarchical_energy}.
     \cite[lines 722--730]{Hastings2006Solving}.
 \end{theorem}
 \begin{proof}\leanok
-    Combine (\ref{eq:hastings05_hchy_every_state}) with
-    Lemma~\ref{thm:hastings_final_state_count}.
+    By (\ref{eq:hastings05_hchy_every_state}) with $m=h$ and $k=0$, every unit
+    vector $\phi$ kept by $P_0^h$ has
+    $\operatorname{Re}\langle\phi,H\phi\rangle\le E_0+\Delta E/2$. By the gap,
+    each member of the family has weight at least $1/2$ in the range of $P$;
+    sum these weights as in Lemma~\ref{thm:hastings_final_state_count}.
 \end{proof}
 
 For the periodic chain of supersites, one additional spectral window controls
@@ -168,8 +175,11 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     $\|\psi-R\psi\|\le D_{h+1}$.
 \end{lemma}
 \begin{proof}\leanok
-    Apply Lemma~\ref{thm:hastings05_level_against_ground_state} to the pair of
-    commuting projections $(P_0^h,1)$ with deficiency $D_h$.
+    The projections $P_0^h$ and $1$ commute, their product is $P_0^h$, and
+    $\|\psi-P_0^h\psi\|\le D_h$ by
+    Theorem~\ref{thm:hastings05_hierarchy_levels}. Hence
+    Lemma~\ref{thm:hastings05_level_against_ground_state} applies to this pair
+    and $M=W$, and its bound is at most $D_{h+1}^2$ by the recursion for $D_m$.
 \end{proof}
 
 \begin{lemma}[Eq.~(hchy) for the periodic chain]
@@ -210,8 +220,10 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     \cite[lines 722--730]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
-    Combine (\ref{eq:hastings05_hchy_periodic}) with
-    Lemma~\ref{thm:hastings_final_state_count}.
+    By (\ref{eq:hastings05_hchy_periodic}) every unit vector $\phi$ kept by $R$
+    has $\operatorname{Re}\langle\phi,H\phi\rangle\le E_0+\Delta E/2$, and
+    Lemma~\ref{thm:hastings_final_state_count} bounds the number of such
+    orthonormal vectors.
 \end{proof}
 
 \begin{lemma}[The final states on supersites]
@@ -253,7 +265,7 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     Given Hermitian operators $M_k^m$, real centres $c_k^m$ and radii $x_m$,
     set $P_k^0=1$. Define $P_k^{m+1}$ as the spectral window of
     $M_k^m$ at $c_k^m$ and radius $x_m$, inside the range of
-    $P_{2k}^mP_{2k+1}^m$. For a closing operator $W$, let $R$ be its
+    $P_{2k}^mP_{2k+1}^m$. For a Hermitian closing operator $W$, let $R$ be its
     window at $c_W$ and radius $x_h$ inside the range of $P_0^h$.
 \end{definition}
 
@@ -287,8 +299,8 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     A vector is retained throughout a block of level zero if its projection
     keeps it. It is retained throughout a block of level $m+1$ if its
     projection keeps it and it is retained throughout both child blocks.
-    This describes membership in the nested local spectral spaces of the
-    hierarchical construction in~\cite[lines 668--704]{Hastings2006Solving}.
+    These are the nested local spectral spaces
+    of~\cite[lines 668--704]{Hastings2006Solving}.
 \end{definition}
 
 \begin{lemma}[The closing window preserves the hierarchy]
@@ -299,20 +311,23 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
         TNLean.MPS.AreaLaw.LocalSolution.isRetainedHierarchy_of_hierarchyClosingProjection}
     \leanok
     \uses{def:hastings05_retained_tree,def:hastings05_constructed_hierarchy,thm:hastings05_supersite_hierarchy}
-    For the constructed hierarchy, a vector kept by a block projection is
+    Suppose that each $M_k^m$ of the constructed hierarchy acts on its block of
+    $2^{m+1}$ supersites. Then a vector kept by a block projection is
     retained throughout that block. Every vector kept by the additional
     closing window is retained throughout the original tree.
-    Thus the periodic correction changes the retained space at the root
-    while preserving all retained spaces below it. It has the tree-shaped
-    representation called a generalized matrix product state in
-    \cite[lines 596--607 and 732--743]{Hastings2006Solving}. No bound on the
-    dimensions of the intermediate retained spaces is asserted there.
+    This is the tree-shaped representation called a generalized matrix product state in
+    \cite[lines 596--607 and 732--743]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
     If $PQ=Q$ and $Q\phi=\phi$, then $P\phi=PQ\phi=\phi$.
     The parent window is contained in the range of the product of its
     commuting child projections, so both children keep the vector.
-    Induction gives every node below the parent. The closing window is
+    Induction gives every node below the parent. For $h=3$, where
+    $P_k^0=1$, the root projection absorbs all projections below it:
+    \begin{tnmath}
+        \[ \tn{ P_0^3 & & & & & & & } = \tn{ P_0^3 & & & & & & & \\ P_0^2 & & & & P_1^2 & & & \\ P_0^1 & & P_1^1 & & P_2^1 & & P_3^1 & } . \]
+    \end{tnmath}
+    The closing window is
     contained in the final root projection, so the same induction applies.
 \end{proof}
 
@@ -322,6 +337,17 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     \leanok
     For edge operators $a_j$, where $a_j$ joins supersites $j-1$ and $j$,
     set $M_k^m=a_{(2k+1)2^m}$. Edge zero is reserved for the closing link.
+    For eight supersites the levels $m=0$, $1$ and $2$ are, from below,
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ : point, gray \at (x,1) \for x=1..8 \\
+                a_1 : span, label=above \on (1,2)..(2,2) \\
+                a_3 : span, label=above \on (3,2)..(4,2) \\
+                a_5 : span, label=above \on (5,2)..(6,2) \\
+                a_7 : span, label=above \on (7,2)..(8,2) \\
+                a_2 : span, label=above \on (2,3)..(3,3) \\
+                a_6 : span, label=above \on (6,3)..(7,3) \\
+                a_4 : span, label=above \on (4,4)..(5,4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Each internal edge occurs once]
@@ -441,7 +467,8 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     \uses{def:hastings05_periodic_projection,thm:hastings05_constructed_deficiency,thm:hastings05_physical_gap_count,thm:hastings05_supersite_final_states,thm:hastings05_explicit_projection_length}
     Let $h\ge2$, $J,\Delta,K>0$, and
     $r\ge512h^2(1+\max\{0,\log(J/\Delta)\})$.
-    Suppose the positive-index Hermitian edges satisfy the two-supersite support condition,
+    Suppose the edges $a_j$ are Hermitian, those with $j>0$ satisfy the two-supersite
+    support condition,
     $\psi$ is a unit vector, and, with
     $c_j=\operatorname{Re}\langle\psi,a_j\psi\rangle$,
     $\|(a_j-c_j)\psi\|\le K e^{-r}$ and $\|a_j-c_j\|\le K$.

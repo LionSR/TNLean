@@ -13,7 +13,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
 import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
@@ -74,8 +74,7 @@ namespace Matrix
 /-- **Word expansion for irreducible rank-`≤ 3` subspaces of `M_5(ℂ)`.**
 Combines `allSingular_rank_le_three_compressed_codim_two_or_transpose` with
 `hasWordExpansion_of_compressed_three_one` and transpose duality (`hasWordExpansion_iff_transpose`).
-Source context: arXiv:1708.00029, Theorem 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1, lines 715--818. -/
 theorem hasWordExpansion_of_irreducible_rank_le_three_fin_five
     (S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ))
     (hIrred : ∀ U : Submodule ℂ (Fin 5 → ℂ),
@@ -99,8 +98,7 @@ theorem hasWordExpansion_of_irreducible_rank_le_three_fin_five
 /-- **Word expansion for irreducible rank-`≤ 3` subspaces of `M_d(ℂ)` (`d ≤ 5`).**
 Combines unconditional `d ≤ 4` word expansion (`hasWordExpansion_of_irreducible_le_four`) with the
 `d = 5` rank-`≤ 3` theorem (`hasWordExpansion_of_irreducible_rank_le_three_fin_five`). Source
-context: arXiv:1708.00029, Theorem 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+context: arXiv:1708.00029, Theorem 4.1, lines 715--818. -/
 theorem hasWordExpansion_of_irreducible_rank_le_three_le_five {d : ℕ} (hd : d ≤ 5)
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrred : ∀ U : Submodule ℂ (Fin d → ℂ),
@@ -117,8 +115,7 @@ theorem hasWordExpansion_of_irreducible_rank_le_three_le_five {d : ℕ} (hd : d 
 An irreducible subspace `S ≤ M_5(ℂ)` satisfies `HasWordExpansion S` whenever it contains an
 invertible matrix, has dimension at most `4`, consists of matrices of rank at most `3`, is
 `(4, 1)`-, `(3, 1)`-, or `(4, 2)`-compressed, or is left-right equivalent to `Skew_5(ℂ)`. Source
-context: arXiv:1708.00029, Theorem 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+context: arXiv:1708.00029, Theorem 4.1, lines 715--818. -/
 theorem hasWordExpansion_of_irreducible_fin_five_frontier
     (S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ))
     (hIrred : ∀ U : Submodule ℂ (Fin 5 → ℂ),
@@ -153,8 +150,7 @@ namespace Channel
 /-- **`D = 5` irreducible matrix-rank-`≤ 3` operator-span root-rank bound.**
 Every irreducible finite Kraus family `K` on `M_5(ℂ)` whose operator span consists of matrices of
 rank at most `3` satisfies `choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p)` for all
-`p > 0`. Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`p > 0`. Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_irreducible_rank_le_three_fin_five
     {ι : Type*} [Fintype ι] {p : ℕ} (K : ι → Matrix (Fin 5) (Fin 5) ℂ)
     (hIrr : Kraus.IsIrreducibleFamily K)
@@ -165,8 +161,7 @@ theorem choiRank_le_pow_of_irreducible_rank_le_three_fin_five
       (isIrreducible_wordSpan_one K hIrr) hRank) hp
 
 /-- **`D = 5` irreducible `(3, 1)`-compressed operator-span root-rank bound.**
-Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_irreducible_compressed_three_one
     {ι : Type*} [Fintype ι] {p : ℕ} (K : ι → Matrix (Fin 5) (Fin 5) ℂ)
     (hIrr : Kraus.IsIrreducibleFamily K)
@@ -178,8 +173,7 @@ theorem choiRank_le_pow_of_irreducible_compressed_three_one
       (isIrreducible_wordSpan_one K hIrr) hV hW hComp) hp
 
 /-- **`D = 5` irreducible `(4, 2)`-compressed operator-span root-rank bound.**
-Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_irreducible_compressed_four_two
     {ι : Type*} [Fintype ι] {p : ℕ} (K : ι → Matrix (Fin 5) (Fin 5) ℂ)
     (hIrr : Kraus.IsIrreducibleFamily K)
@@ -193,7 +187,7 @@ theorem choiRank_le_pow_of_irreducible_compressed_four_two
 /-- **Faithful-power `D = 5` channel root-rank bound for rank-`≤ 3` operator spans (no
 irreducibility hypothesis on the root).** Combines the reducible `D = 5` resolution with
 `choiRank_le_pow_of_irreducible_rank_le_three_fin_five`. Source context: arXiv:1708.00029,
-Theorem 4.1, lines 812--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Theorem 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_pow_rank_le_three_fin_five
     {ι : Type*} [Fintype ι] {p : ℕ} (K : ι → Matrix (Fin 5) (Fin 5) ℂ)
     (hChan : IsChannel (Kraus.mapLM K)) (hp : 0 < p)
@@ -207,7 +201,7 @@ theorem choiRank_le_pow_of_faithful_pow_rank_le_three_fin_five
 
 /-- **Faithful-power `D = 5` channel root-rank bound for `(3, 1)`-compressed operator spans (no
 irreducibility hypothesis on the root).** Source context: arXiv:1708.00029, Theorem 4.1,
-lines 812--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_pow_compressed_three_one
     {ι : Type*} [Fintype ι] {p : ℕ} (K : ι → Matrix (Fin 5) (Fin 5) ℂ)
     (hChan : IsChannel (Kraus.mapLM K)) (hp : 0 < p)
@@ -222,7 +216,7 @@ theorem choiRank_le_pow_of_faithful_pow_compressed_three_one
 
 /-- **Faithful-power `D = 5` channel root-rank bound for `(4, 2)`-compressed operator spans (no
 irreducibility hypothesis on the root).** Source context: arXiv:1708.00029, Theorem 4.1,
-lines 812--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_pow_compressed_four_two
     {ι : Type*} [Fintype ι] {p : ℕ} (K : ι → Matrix (Fin 5) (Fin 5) ℂ)
     (hChan : IsChannel (Kraus.mapLM K)) (hp : 0 < p)
@@ -236,8 +230,7 @@ theorem choiRank_le_pow_of_faithful_pow_compressed_four_two
   · exact choiRank_le_pow_of_faithful_pow_not_irreducible_fin_five hChan hIrr hp hρ hFix
 
 /-- **Arbitrary-`D` multi-block lift for blocks of dimension `≤ 4` or rank-`≤ 3` dimension-`5`
-blocks.** Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+blocks.** Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_irreducible_blockDecomp_le_five_rank_le_three
     {ι : Type*} [Fintype ι] {D r : ℕ} {dim : Fin r → ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (blocks : (k : Fin r) → MPTensor ι (Fin (dim k)))
@@ -246,7 +239,6 @@ theorem choiRank_le_pow_of_irreducible_blockDecomp_le_five_rank_le_three
     (hBlock : ∀ k, dim k ≤ 4 ∨
       ∀ M ∈ Kraus.wordSpan (blocks k) 1, finrank ℂ (range M.mulVecLin) ≤ 3)
     (hiso : ∀ k, (V k)ᴴ * V k = 1) (hsum : ∑ k, V k * (V k)ᴴ = 1)
-    (horth : ∀ k l, k ≠ l → (V k)ᴴ * V l = 0)
     (hint : ∀ k i, K i * V k = V k * blocks k i) {p : ℕ} (hp : 0 < p) :
     choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p) :=
   choiRank_le_pow_of_blockDecomp_hasWordExpansion K blocks V (fun k => by
@@ -255,7 +247,7 @@ theorem choiRank_le_pow_of_irreducible_blockDecomp_le_five_rank_le_three
         (isIrreducible_wordSpan_one (blocks k) (hirr k))
     · exact Matrix.hasWordExpansion_of_irreducible_rank_le_three_le_five (hle5 k) _
         (isIrreducible_wordSpan_one (blocks k) (hirr k)) hRk3)
-    hiso hsum horth hint hp
+    hiso hsum hint hp
 
 end Channel
 
@@ -275,7 +267,7 @@ private theorem isIrreducibleFamily_of_pow_mapLM {k D p : ℕ}
 /-- **Theorem 4.1 converse for irreducible `D = 5` tensors with rank-`≤ 3` channel roots.**
 Channel `p`-divisibility yields `p`-refinability for an irreducible `D = 5` tensor `B` whenever its
 channel roots have operator spans of matrix rank at most `3`. Source context: arXiv:1708.00029,
-Theorem 4.1, lines 812--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Theorem 4.1, lines 812--818. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_rank_le_three_fin_five
     {d p : ℕ} (B : MPSTensor d 5) (hp : 0 < p) (hIrr : IsIrreducibleMap (Kraus.mapLM B))
     (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p)
@@ -293,8 +285,7 @@ theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_rank_le_three_fin_fiv
     (hpow ▸ hMap ▸ Channel.choiRank_le_pow_of_irreducible_rank_le_three_fin_five K hIrrK hRk3 hp)
 
 /-- **Theorem 4.1 periodic equivalence for `D = 5` tensors with rank-`≤ 3` channel roots.**
-Source context: arXiv:1708.00029, Theorem 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1, lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_of_irreducible_rank_le_three_fin_five
     {d m p : ℕ} (B : MPSTensor d 5) (hPer : IsPeriodic m B) (hp : 0 < p)
     (hRoot : ∀ F : Module.End ℂ (Matrix (Fin 5) (Fin 5) ℂ),
@@ -308,8 +299,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_of_irreducible_rank_le_three_fin_fi
     isPDivisibleChannel_of_isPRefinable_of_isPeriodic B hPer hp⟩
 
 /-- **Theorem 4.1 converse for irreducible `D = 5` tensors with `(3, 1)`-compressed channel
-roots.** Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+roots.** Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_compressed_three_one
     {d p : ℕ} (B : MPSTensor d 5) (hp : 0 < p) (hIrr : IsIrreducibleMap (Kraus.mapLM B))
     (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p)
@@ -329,8 +319,7 @@ theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_compressed_three_one
       hV hW hComp hp)
 
 /-- **Theorem 4.1 periodic equivalence for `D = 5` tensors with `(3, 1)`-compressed channel
-roots.** Source context: arXiv:1708.00029, Theorem 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+roots.** Source context: arXiv:1708.00029, Theorem 4.1, lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_of_irreducible_compressed_three_one
     {d m p : ℕ} (B : MPSTensor d 5) (hPer : IsPeriodic m B) (hp : 0 < p)
     (hRoot : ∀ F : Module.End ℂ (Matrix (Fin 5) (Fin 5) ℂ),
@@ -345,8 +334,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_of_irreducible_compressed_three_one
     isPDivisibleChannel_of_isPRefinable_of_isPeriodic B hPer hp⟩
 
 /-- **Theorem 4.1 converse for irreducible `D = 5` tensors with `(4, 2)`-compressed channel
-roots.** Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+roots.** Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_compressed_four_two
     {d p : ℕ} (B : MPSTensor d 5) (hp : 0 < p) (hIrr : IsIrreducibleMap (Kraus.mapLM B))
     (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p)
@@ -366,8 +354,7 @@ theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_compressed_four_two
       hV hW hComp hp)
 
 /-- **Theorem 4.1 periodic equivalence for `D = 5` tensors with `(4, 2)`-compressed channel
-roots.** Source context: arXiv:1708.00029, Theorem 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+roots.** Source context: arXiv:1708.00029, Theorem 4.1, lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_of_irreducible_compressed_four_two
     {d m p : ℕ} (B : MPSTensor d 5) (hPer : IsPeriodic m B) (hp : 0 < p)
     (hRoot : ∀ F : Module.End ℂ (Matrix (Fin 5) (Fin 5) ℂ),

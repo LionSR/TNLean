@@ -1,12 +1,17 @@
 \subsection{Restrictions with excluded registers}
 
+\begin{tntensors}
+    \tndeclare{L_p,M_p}{gate, blue}
+    \tndeclare{L_q,M_q}{gate, orange}
+    \tndeclare{L_r,M_r}{gate, gray}
+\end{tntensors}
+
 For party label sets $P,Q$, an ordered finite register list $\ell$ (each register consisting of an owner and a complex inner product space) has right-associated tensor memory $\mathcal H_\ell$ with terminal factor $\C$ ($\mathcal H_\varnothing=\C$; Definition~\ref{def:peps_party_registers}).
 For a selection $s:Q\to\{0,1\}$ with $A=\{p\in Q:s(p)=1\}$ (Definition~\ref{def:peps_party_partition}), let $\ell|_A$ be the ordered sublist with owners in $A$.
 
 A source-free composition $W:\ell\to m$ is a finite composite of local linear operations, register exchanges, and identities without pair-source preparations; write $W|_A:\mathcal H_{\ell|_A}\to\mathcal H_{m|_A}$ for its restriction to $A$ (Lemma~\ref{thm:peps_party_restriction}), and for a spectator list $\rho$ write $\widetilde W:\rho\ell\to\rho m$ for $W$ framed by $\rho$ (with list concatenation denoted by juxtaposition).
 
-
-These register-selection identities underlie \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, \texttt{04-compression.tex}, lines 233--267 and 351--381.
+See \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, \texttt{04-compression.tex}, lines 233--267 and 351--381.
 
 \begin{lemma}[Successive restrictions to nested party sets]
     \label{thm:peps_nested_party_restrictions}
@@ -18,38 +23,19 @@ These register-selection identities underlie \cite[proof of Theorem~5.2]{OpenAI2
         (W|_A)|_B=W|_B.
         \label{eq:peps_nested_party_restrictions}
     \end{align}
+    For local maps of three parties with one exchange, $A=\{p,q\}$ and $B=\{p\}$,
+    \begin{tnmath}
+        \[ W=\tn{ M_p & M_r & M_q \\ | & \times & \\ L_p & L_q & L_r }\,,\qquad W|_A=\tn{ M_p & M_q \\ | & | \\ L_p & L_q }\,,\qquad W|_B=\tn{ M_p \\ | \\ L_p }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_party_restriction}
-    Since $B\subseteq A$, $(\tau|_A)|_B=\tau|_B$ for every list $\tau$.
-    By structural induction on $W$ (using Lemma~\ref{thm:peps_party_restriction}), identities and compositions preserve (\ref{eq:peps_nested_party_restrictions}), while for a local map $\Lambda_p(M;\tau)$, exchange $S_{r,s}(\tau)$ with owners $o(r),o(s)$, and framed word $F_r(w)$ satisfying $(w|_A)|_B=w|_B$:
-    \begin{align}
-        (\Lambda_p(M;\tau)|_A)|_B
-         & =\begin{cases}
-                \Lambda_p(M;\tau|_B),        & p\in B,    \\
-                \operatorname{id}_{\tau|_B}, & p\notin B,
-            \end{cases}
-        =\Lambda_p(M;\tau)|_B, \notag                                   \\
-        (S_{r,s}(\tau)|_A)|_B
-         & =\begin{cases}
-                S_{r,s}(\tau|_B),               & o(r),o(s)\in B,           \\
-                \operatorname{id}_{r\,\tau|_B}, & o(r)\in B,\ o(s)\notin B, \\
-                \operatorname{id}_{s\,\tau|_B}, & o(r)\notin B,\ o(s)\in B, \\
-                \operatorname{id}_{\tau|_B},    & o(r),o(s)\notin B,
-            \end{cases}
-        =S_{r,s}(\tau)|_B, \notag                                       \\
-        (F_r(w)|_A)|_B
-         & =\begin{cases}
-                F_r((w|_A)|_B), & o(r)\in B,    \\
-                (w|_A)|_B,      & o(r)\notin B,
-            \end{cases}
-        =\begin{cases}
-             F_r(w|_B), & o(r)\in B,    \\
-             w|_B,      & o(r)\notin B,
-         \end{cases}
-        =F_r(w)|_B. \notag
-    \end{align}
-\end{proof}
-
+    Since $B\subseteq A$, $(\tau|_A)|_B=\tau|_B$ for every list $\tau$, and it suffices to see that the generators of $W$
+    restrict in the same way (Lemma~\ref{thm:peps_party_restriction}). A local map of $p$ stays if $p$ is selected and becomes the
+    identity otherwise. An exchange of registers of $o(r)$ and $o(s)$ stays if both are selected and otherwise becomes the
+    identity on those that are. A frame $r$ stays if $o(r)$ is selected and is dropped otherwise, while the word in it is
+    restricted, which is the induction hypothesis. An owner in $B$ is also in $A$, so selecting $A$ and then $B$ leaves what $B$
+    leaves. Compositions restrict factor by factor, which gives (\ref{eq:peps_nested_party_restrictions}).
+    \end{proof}
 

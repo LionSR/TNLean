@@ -9,28 +9,37 @@ public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.DotProduct
+import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 import Mathlib.RingTheory.FiniteLength
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
-# Rectangular rank-at-most-two compression
+# Compression of matrix spaces of bounded rank
 
-Proves the arbitrary-size rectangular rank-`≤ 1` dichotomy, left-right diagonal normalization,
-and `(n - 1, 1)`-compression for kernel-free rank-`≤ 2` subspaces of `M_{m × n}(ℂ)` (`m ≥ 3`,
-`n ≥ 4`), advancing de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1,
-lines 715--818:
+Let `S` be a space of linear maps of rank at most `r` without a common kernel vector, on a space of
+dimension at least `r + 2`. An element of rank `r` and a second element of `S` generate a pencil,
+and the rank of the second one on the kernel of the first and its rank modulo the range of the first
+add up to at most `r`. When all ranks on kernels are at most one, the kernels of all elements of
+rank `r` are mapped into one line. This gives the compression of spaces of rank at most two here and
+of rank at most three in `RectRankThreeCompression`. Source context: de las
+Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818.
 
 1. `Matrix.rank_le_one_dichotomy_linearMap` and `Matrix.rank_le_one_dichotomy_rect`: every complex
    subspace of rank-`≤ 1` linear maps (or `p × q` matrices) has either a common 1-dimensional range
    or a common codimension-1 right kernel.
-2. `Matrix.exists_units_mul_eq_diag_rect` and `Matrix.exists_units_mul_eq_diag11_rect`: left-right
-   diagonal normal form for rectangular complex matrices of given rank.
-3. `Matrix.submatrix_three_det_eq_zero_of_rank_le_two_rect`: vanishing of all `3 × 3` minors on
+2. `Matrix.exists_line_of_finrank_map_ker_le_one` and `Matrix.exists_line_of_le_finrank_range_sup`:
+   a subspace of codimension `r - 1` is mapped into a line, by a bound on the ranks on kernels or by
+   two elements whose ranges span a space of dimension at least `2 r - 1`.
+3. `Matrix.exists_units_mul_eq_diag_rect`: left-right diagonal normal form for rectangular complex
+   matrices of given rank.
+4. `Matrix.submatrix_three_det_eq_zero_of_rank_le_two_rect`: vanishing of all `3 × 3` minors on
    rank-`≤ 2` rectangular matrices.
-4. `Matrix.rank_le_two_compressed_pred_one_rect` (`m ≥ 3`, `n ≥ 4`) and
+5. `Matrix.rank_le_two_compressed_pred_one_rect` (`m ≥ 3`, `n ≥ 4`) and
    `Matrix.allSingular_rank_le_two_compressed_pred_one` (`d ≥ 4`): every kernel-free subspace of
    rank-`≤ 2` matrices is `(n - 1, 1)`-compressed.
 
@@ -57,30 +66,20 @@ namespace Matrix
 
 /-- Every complex subspace of rank-`≤ 1` linear maps `U →ₗ[ℂ] W` between finite-dimensional complex
 vector spaces has either a common 1-dimensional range `ℂ ∙ a` or a common codimension-1 kernel
-`V ≤ U` (`finrank ℂ V = finrank ℂ U - 1`). Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`V ≤ U` (`finrank ℂ V = finrank ℂ U - 1`). Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_one_dichotomy_linearMap {U W : Type*}
     [AddCommGroup U] [Module ℂ U] [FiniteDimensional ℂ U]
-    [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
+    [AddCommGroup W] [Module ℂ W]
     (S : Submodule ℂ (U →ₗ[ℂ] W))
     (hRank : ∀ f ∈ S, finrank ℂ (range f) ≤ 1) :
     (∃ a : W, a ≠ 0 ∧ ∀ f ∈ S, range f ≤ ℂ ∙ a) ∨
     (∃ V : Submodule ℂ U, finrank ℂ V = finrank ℂ U - 1 ∧
       ∀ f ∈ S, ∀ v ∈ V, f v = 0) := by
   by_cases hBot : S = ⊥
-  · right
-    by_cases hU0 : finrank ℂ U = 0
-    · exact ⟨⊥, by simp [hU0], fun f hf _ _ => by
-        rw [show f = 0 from (Submodule.mem_bot (R := ℂ)).mp (hBot ▸ hf)]; simp⟩
-    · let b := Module.finBasisOfFinrankEq ℂ U rfl
-      let i0 : Fin (finrank ℂ U) := ⟨0, Nat.pos_of_ne_zero hU0⟩
-      let φ : U →ₗ[ℂ] ℂ := b.coord i0
-      refine ⟨ker φ, ?_, fun f hf _ _ => by
-        rw [show f = 0 from (Submodule.mem_bot (R := ℂ)).mp (hBot ▸ hf)]; simp⟩
-      have hr := LinearMap.finrank_range_add_finrank_ker φ
-      have htop : range φ = ⊤ := eq_top_iff.mpr fun c _ =>
-        ⟨c • b i0, by simp [φ, map_smul, b.coord_apply, b.repr_self]⟩
-      rw [htop, finrank_top, Module.finrank_self] at hr; omega
+  · obtain ⟨V, -, -, hV⟩ := Submodule.exists_le_le_finrank_eq (V := U) (k := finrank ℂ U - 1)
+      (bot_le (a := ⊤)) (by simp) (by simp)
+    exact Or.inr ⟨V, hV, fun f hf _ _ => by
+      rw [show f = 0 from (Submodule.mem_bot (R := ℂ)).mp (hBot ▸ hf), LinearMap.zero_apply]⟩
   have hSp {f : U →ₗ[ℂ] W} (hf : f ∈ S) {u : U} (hu : f u ≠ 0) : (ℂ ∙ f u) = range f :=
     Submodule.eq_of_le_of_finrank_eq
       (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr ⟨u, rfl⟩))
@@ -125,8 +124,7 @@ theorem rank_le_one_dichotomy_linearMap {U W : Type*}
 
 /-- **Rectangular rank-`≤ 1` dichotomy.** Every complex subspace `S ≤ M_{p × q}(ℂ)` of rank-`≤ 1`
 matrices has either a common 1-dimensional column space `ℂ ∙ a` or a common codimension-1 right
-kernel `V ≤ ℂ^q` (`finrank ℂ V = q - 1`). Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+kernel `V ≤ ℂ^q` (`finrank ℂ V = q - 1`). Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_one_dichotomy_rect {p q : ℕ} (S : Submodule ℂ (Matrix (Fin p) (Fin q) ℂ))
     (hRank : ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ 1) :
     (∃ a : Fin p → ℂ, a ≠ 0 ∧ ∀ M ∈ S, range M.mulVecLin ≤ ℂ ∙ a) ∨
@@ -138,7 +136,318 @@ theorem rank_le_one_dichotomy_rect {p q : ℕ} (S : Submodule ℂ (Matrix (Fin p
   · rw [Module.finrank_fin_fun] at hV
     exact Or.inr ⟨V, hV, fun M hM v hv => hKer (e M) (mem_map_of_mem hM) v hv⟩
 
-/-! ## Section 2: Rectangular left-right diagonal normal form and `3 × 3` minors -/
+/-! ## Section 2: Compression of spaces of bounded rank -/
+
+section BoundedRank
+
+variable {E F : Type*} [AddCommGroup E] [Module ℂ E] [FiniteDimensional ℂ E]
+  [AddCommGroup F] [Module ℂ F]
+
+/-- The rank of `A + t B` drops below the rank of `A` for only finitely many `t`. -/
+private lemma finite_finrank_range_add_smul_lt (A B : E →ₗ[ℂ] F) :
+    {t : ℂ | finrank ℂ (range (A + t • B)) < finrank ℂ (range A)}.Finite := by
+  obtain ⟨s, hs⟩ := A.rangeRestrict.exists_rightInverse_of_surjective A.range_rangeRestrict
+  obtain ⟨p, hp⟩ := (range A).subtype.exists_leftInverse_of_injective (Submodule.ker_subtype _)
+  let C : Module.End ℂ (range A) := p ∘ₗ B ∘ₗ s
+  have hfin : {μ : ℂ | C.HasEigenvalue μ}.Finite := Module.End.finite_hasEigenvalue C
+  refine (hfin.preimage (f := fun t : ℂ ↦ -t⁻¹)
+    fun _ _ _ _ h ↦ inv_injective (neg_injective h)).subset fun t ht ↦ ?_
+  have hA (v : range A) : p (A (s v)) = v := by
+    have h1 : A (s v) = (range A).subtype v := congrArg Subtype.val (LinearMap.congr_fun hs v)
+    rw [h1]; exact LinearMap.congr_fun hp v
+  have hninj : ker (p ∘ₗ (A + t • B) ∘ₗ s) ≠ ⊥ := fun hbot ↦ by
+    have h1 := LinearMap.finrank_range_of_inj (LinearMap.ker_eq_bot.mp hbot)
+    have h2 : finrank ℂ (range (p ∘ₗ (A + t • B) ∘ₗ s)) ≤ finrank ℂ (range (A + t • B)) := by
+      rw [LinearMap.range_comp]
+      exact (Submodule.finrank_map_le _ _).trans (finrank_mono (LinearMap.range_comp_le_range _ _))
+    exact absurd ht (by simp only [Set.mem_ofPred_eq]; omega)
+  obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hninj
+  have hv' : v + t • C v = 0 := by simpa [C, hA] using hv
+  have ht0 : t ≠ 0 := fun h ↦ hv0 (by simpa [h] using hv')
+  refine Module.End.hasEigenvalue_of_hasEigenvector (x := v)
+    ⟨Module.End.mem_eigenspace_iff.mpr ?_, hv0⟩
+  rw [neg_smul, eq_neg_iff_add_eq_zero, ← smul_right_injective _ ht0 |>.eq_iff]
+  simpa [smul_smul, ht0, add_comm] using hv'
+
+/-- The rank of `A + t B` drops below the rank of `B` for only finitely many `t`. -/
+private lemma finite_finrank_range_add_smul_lt' (A B : E →ₗ[ℂ] F) :
+    {t : ℂ | finrank ℂ (range (A + t • B)) < finrank ℂ (range B)}.Finite := by
+  refine (((finite_finrank_range_add_smul_lt B A).preimage (f := (·⁻¹))
+    inv_injective.injOn).union (Set.finite_singleton 0)).subset fun t ht ↦ ?_
+  by_cases h0 : t = 0
+  · exact Or.inr h0
+  · refine Or.inl ?_
+    have h : A + t • B = t • (B + t⁻¹ • A) := by simp [smul_smul, h0, add_comm]
+    rw [Set.mem_ofPred_eq, h, LinearMap.range_smul _ _ h0] at ht; exact ht
+
+/-- If the rank of `X + t M` never exceeds that of `X`, a vector in the range of `X + t M` for every
+`t ≠ 0` lies in the range of `X`. -/
+private lemma mem_range_of_forall_mem_range_add_smul {X M : E →ₗ[ℂ] F}
+    (h : ∀ t : ℂ, finrank ℂ (range (X + t • M)) ≤ finrank ℂ (range X)) {z : F}
+    (hz : ∀ t : ℂ, t ≠ 0 → z ∈ range (X + t • M)) : z ∈ range X := by
+  by_contra hzX
+  let A : E × ℂ →ₗ[ℂ] F := X.coprod (LinearMap.toSpanSingleton ℂ F z)
+  let B : E × ℂ →ₗ[ℂ] F := M.coprod 0
+  obtain ⟨t, ht⟩ := ((finite_finrank_range_add_smul_lt A B).union
+    (Set.finite_singleton 0)).exists_notMem
+  simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_singleton_iff, not_or, not_lt] at ht
+  have hA : range A = range X ⊔ ℂ ∙ z := by
+    rw [LinearMap.range_coprod, LinearMap.range_toSpanSingleton]
+  have hAB : range (A + t • B) ≤ range (X + t • M) := by
+    rintro _ ⟨⟨x, c⟩, rfl⟩
+    have : (A + t • B) (x, c) = (X + t • M) x + c • z := by simp [A, B]; abel
+    exact this ▸ add_mem ⟨x, rfl⟩ (Submodule.smul_mem _ _ (hz t ht.2))
+  have hlt : finrank ℂ (range X) < finrank ℂ (range A) := hA ▸ Submodule.finrank_lt_finrank_of_lt
+    (left_lt_sup.mpr fun hle ↦ hzX (hle (Submodule.mem_span_singleton_self z)))
+  have := finrank_mono hAB; have := h t; omega
+
+/-- If the rank of `X + t M` never exceeds that of `X`, the rank of `M` on the kernel of `X` and the
+rank of `M` modulo the range of `X` add up to at most the rank of `X`. -/
+theorem finrank_map_ker_add_finrank_sup_le {X M : E →ₗ[ℂ] F}
+    (h : ∀ t : ℂ, finrank ℂ (range (X + t • M)) ≤ finrank ℂ (range X)) :
+    finrank ℂ ((ker X).map M) + finrank ℂ (range X ⊔ range M : Submodule ℂ F) ≤
+      2 * finrank ℂ (range X) := by
+  have hU : (ker X).map M ≤ range X := by
+    rintro _ ⟨n, hn, rfl⟩
+    refine mem_range_of_forall_mem_range_add_smul h fun t ht ↦ ⟨t⁻¹ • n, ?_⟩
+    simp [mem_ker.mp hn, smul_smul, ht]
+  let W := ((ker X).map M).comap X
+  have hWM : W.map M ≤ range X := by
+    rintro _ ⟨w, ⟨n, hn, hnw⟩, rfl⟩
+    refine mem_range_of_forall_mem_range_add_smul h fun t ht ↦
+      ⟨-(t⁻¹ • t⁻¹ • n) + t⁻¹ • w, ?_⟩
+    simp [mem_ker.mp hn, hnw, smul_smul, ht]
+  have hWdim : finrank ℂ W = finrank ℂ ((ker X).map M) + finrank ℂ (ker X) := by
+    have h1 := LinearMap.finrank_range_add_finrank_ker (X.domRestrict W)
+    have h2 : range (X.domRestrict W) = (ker X).map M := by
+      rw [LinearMap.range_domRestrict, Submodule.map_comap_eq, inf_eq_right.mpr hU]
+    have h3 : ker X ≤ W := fun x hx ↦ by
+      simp only [W, Submodule.mem_comap, mem_ker.mp hx, zero_mem]
+    have h4 : finrank ℂ (ker (X.domRestrict W)) = finrank ℂ (ker X) := by
+      rw [LinearMap.ker_domRestrict]
+      exact (Submodule.comapSubtypeEquivOfLe h3).finrank_eq
+    rw [h2, h4] at h1; exact h1.symm
+  obtain ⟨C, hC⟩ := W.exists_isCompl
+  have hsup : range X ⊔ range M ≤ range X ⊔ C.map M := by
+    refine sup_le le_sup_left ?_
+    rw [LinearMap.range_eq_map, ← hC.sup_eq_top, Submodule.map_sup]
+    exact sup_le_sup_right hWM _
+  have h1 := finrank_mono hsup
+  have h2 := Submodule.finrank_add_le_finrank_add_finrank (range X) (C.map M)
+  have h3 := Submodule.finrank_map_le M C
+  have h4 := Submodule.finrank_add_eq_of_isCompl hC
+  have h5 := X.finrank_range_add_finrank_ker
+  omega
+
+/-- Let `S` be a space of linear maps of rank at most `r` on a space of dimension at least `r + 2`,
+without a common kernel vector, and let `X₀ ∈ S` have rank `r`. If for all but finitely many points
+`X` of each line through `X₀` every element of `S` has rank at most one on `ker X`, then `S` maps a
+subspace of codimension `r - 1` into a line. -/
+private lemma exists_line_of_finite {S : Submodule ℂ (E →ₗ[ℂ] F)} {r : ℕ}
+    (hr : ∀ X ∈ S, finrank ℂ (range X) ≤ r) (hdim : r + 2 ≤ finrank ℂ E)
+    (hker : ∀ x, (∀ M ∈ S, M x = 0) → x = 0) {X₀ : E →ₗ[ℂ] F} (hX₀ : X₀ ∈ S)
+    (hrank : finrank ℂ (range X₀) = r)
+    (hgen : ∀ X ∈ S, {t : ℂ | ¬ ∀ M ∈ S, finrank ℂ ((ker (X₀ + t • X)).map M) ≤ 1}.Finite) :
+    ∃ (V : Submodule ℂ E) (L : Submodule ℂ F), finrank ℂ V + r = finrank ℂ E + 1 ∧
+      finrank ℂ L = 1 ∧ ∀ M ∈ S, ∀ v ∈ V, M v ∈ L := by
+  have hkerdim {X : E →ₗ[ℂ] F} (h : finrank ℂ (range X) = r) :
+      finrank ℂ (ker X) + r = finrank ℂ E := by
+    have := X.finrank_range_add_finrank_ker; omega
+  have hspan {x y : F} (h : y ∈ ℂ ∙ x) (hy : y ≠ 0) : (ℂ ∙ y) = ℂ ∙ x :=
+    Submodule.eq_of_le_of_finrank_le ((Submodule.span_singleton_le_iff_mem _ _).mpr h)
+      ((finrank_span_singleton (K := ℂ) hy).symm ▸
+        (finrank_span_le_card ({x} : Set F)).trans (by simp))
+  -- The kernel of an element of rank `r` is mapped into a line.
+  have hline {X : E →ₗ[ℂ] F} (hX : finrank ℂ (range X) = r)
+      (h1 : ∀ M ∈ S, finrank ℂ ((ker X).map M) ≤ 1) :
+      ∃ a : F, a ≠ 0 ∧ ∀ M ∈ S, ∀ v ∈ ker X, M v ∈ ℂ ∙ a := by
+    let res : (E →ₗ[ℂ] F) →ₗ[ℂ] (ker X →ₗ[ℂ] F) := LinearMap.lcomp ℂ F (ker X).subtype
+    rcases rank_le_one_dichotomy_linearMap (S.map res) (by
+      rintro _ ⟨M, hM, rfl⟩
+      rw [show res M = M ∘ₗ (ker X).subtype from rfl, LinearMap.range_comp, Submodule.range_subtype]
+      exact h1 M hM) with ⟨a, ha, hle⟩ | ⟨V, hV, hV0⟩
+    · exact ⟨a, ha, fun M hM v hv ↦ hle _ (mem_map_of_mem hM) ⟨⟨v, hv⟩, rfl⟩⟩
+    · have := hkerdim hX
+      obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := V) fun hb ↦ by
+        rw [hb, finrank_bot] at hV; omega
+      exact (hv0 (Subtype.ext (hker v fun M hM ↦ hV0 _ (mem_map_of_mem hM) v hv))).elim
+  have hgen0 : ∀ M ∈ S, finrank ℂ ((ker X₀).map M) ≤ 1 := by
+    obtain ⟨t, ht⟩ := (hgen 0 S.zero_mem).exists_notMem
+    rwa [Set.mem_ofPred_eq, not_not, smul_zero, add_zero] at ht
+  obtain ⟨a, ha, haS⟩ := hline hrank hgen0
+  let V : Submodule ℂ E := ⨅ M ∈ S, (ℂ ∙ a).comap M
+  have hVmem {v : E} : v ∈ V ↔ ∀ M ∈ S, M v ∈ ℂ ∙ a := by simp [V, Submodule.mem_iInf]
+  have hle : ker X₀ ≤ V := fun v hv ↦ hVmem.mpr fun M hM ↦ haS M hM v hv
+  have hlt : ker X₀ < V := by
+    refine hle.lt_of_ne fun heq ↦ ?_
+    obtain ⟨n, hn, hn0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := ker X₀) fun hb ↦ by
+      have := hkerdim hrank; rw [hb, finrank_bot] at this; omega
+    refine hn0 (hker n fun M hM ↦ ?_)
+    obtain ⟨t, ht⟩ := (((hgen M hM).union (finite_finrank_range_add_smul_lt X₀ M)).union
+      (Set.finite_singleton 0)).exists_notMem
+    simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_singleton_iff, not_or, not_lt,
+      not_not] at ht
+    obtain ⟨⟨hgt, hrt⟩, ht0⟩ := ht
+    set Z := X₀ + t • M
+    have hZ : Z ∈ S := S.add_mem hX₀ (S.smul_mem t hM)
+    have hZr : finrank ℂ (range Z) = r := le_antisymm (hr Z hZ) (hrank ▸ hrt)
+    obtain ⟨b, hb, hbS⟩ := hline hZr hgt
+    -- The two kernels meet, so the two lines agree.
+    obtain ⟨v, ⟨hv0, hvZ⟩, hvne⟩ : ∃ v ∈ ker X₀ ⊓ ker Z, v ≠ 0 := by
+      refine Submodule.exists_mem_ne_zero_of_ne_bot fun hbot ↦ ?_
+      have h1 := Submodule.finrank_map_add_finrank_inf_ker Z (ker X₀)
+      have h2 := hgen0 Z hZ; have h3 := hkerdim hrank
+      rw [hbot, finrank_bot] at h1; omega
+    obtain ⟨N, hN, hNv⟩ : ∃ N ∈ S, N v ≠ 0 := by
+      by_contra hcon; push Not at hcon; exact hvne (hker v hcon)
+    have hab : (ℂ ∙ b) = ℂ ∙ a := by
+      rw [← hspan (hbS N hN v hvZ) hNv, ← hspan (haS N hN v hv0) hNv]
+    have hZle : ker Z ≤ ker X₀ := fun x hx ↦
+      heq ▸ hVmem.mpr fun M' hM' ↦ hab ▸ hbS M' hM' x hx
+    have hZeq := Submodule.eq_of_le_of_finrank_eq hZle (by
+      have := hkerdim hrank; have := hkerdim hZr; omega)
+    have : Z n = 0 := mem_ker.mp (hZeq ▸ hn)
+    simpa [Z, mem_ker.mp hn, ht0] using this
+  obtain ⟨v, hvV, hv⟩ := exists_mem_notMem_of_lt hlt
+  have h1 : finrank ℂ (ker X₀) < finrank ℂ (ker X₀ ⊔ ℂ ∙ v : Submodule ℂ E) :=
+    Submodule.finrank_lt_finrank_of_lt
+      (left_lt_sup.mpr fun hle' ↦ hv (hle' (Submodule.mem_span_singleton_self v)))
+  have h2 := (Submodule.finrank_add_le_finrank_add_finrank (ker X₀) (ℂ ∙ v)).trans
+    (Nat.add_le_add_left (finrank_span_le_card {v}) _)
+  have h3 := hkerdim hrank
+  simp only [Set.toFinset_singleton, Finset.card_singleton] at h2
+  refine ⟨ker X₀ ⊔ ℂ ∙ v, ℂ ∙ a, by omega, finrank_span_singleton ha, fun M hM w hw ↦
+    hVmem.mp (sup_le hle ((Submodule.span_singleton_le_iff_mem _ _).mpr hvV) hw) M hM⟩
+
+/-- **Compression of spaces of bounded rank, rank on kernels.** Let `S` be a space of linear maps of
+rank at most `r` on a space of dimension at least `r + 2`, without a common kernel vector. If `S`
+contains an element of rank `r` and every element of `S` has rank at most one on the kernel of each
+such element, then `S` maps a subspace of codimension `r - 1` into a line. -/
+theorem exists_line_of_finrank_map_ker_le_one {S : Submodule ℂ (E →ₗ[ℂ] F)} {r : ℕ}
+    (hr : ∀ X ∈ S, finrank ℂ (range X) ≤ r) (hdim : r + 2 ≤ finrank ℂ E)
+    (hker : ∀ x, (∀ M ∈ S, M x = 0) → x = 0) {X₀ : E →ₗ[ℂ] F} (hX₀ : X₀ ∈ S)
+    (hrank : finrank ℂ (range X₀) = r)
+    (h : ∀ X ∈ S, finrank ℂ (range X) = r → ∀ M ∈ S, finrank ℂ ((ker X).map M) ≤ 1) :
+    ∃ (V : Submodule ℂ E) (L : Submodule ℂ F), finrank ℂ V + r = finrank ℂ E + 1 ∧
+      finrank ℂ L = 1 ∧ ∀ M ∈ S, ∀ v ∈ V, M v ∈ L := by
+  refine exists_line_of_finite hr hdim hker hX₀ hrank fun X hX ↦
+    (finite_finrank_range_add_smul_lt X₀ X).subset fun t ht ↦ ?_
+  by_contra hlt
+  have hmem := S.add_mem hX₀ (S.smul_mem t hX)
+  exact ht (h _ hmem (le_antisymm (hr _ hmem) (hrank ▸ not_lt.mp hlt)))
+
+/-- **Compression of spaces of bounded rank, joint range.** Let `S` be a space of linear maps of
+rank at most `r` on a space of dimension at least `r + 2`, without a common kernel vector. If the
+ranges of some `X₀ ∈ S` of rank `r` and some `M₀ ∈ S` span a space of dimension at least `2 r - 1`,
+then `S` maps a subspace of codimension `r - 1` into a line. -/
+theorem exists_line_of_le_finrank_range_sup {S : Submodule ℂ (E →ₗ[ℂ] F)} {r : ℕ}
+    (hr : ∀ X ∈ S, finrank ℂ (range X) ≤ r) (hdim : r + 2 ≤ finrank ℂ E)
+    (hker : ∀ x, (∀ M ∈ S, M x = 0) → x = 0) {X₀ M₀ : E →ₗ[ℂ] F} (hX₀ : X₀ ∈ S)
+    (hrank : finrank ℂ (range X₀) = r) (hM₀ : M₀ ∈ S)
+    (hsup : 2 * r ≤ finrank ℂ (range X₀ ⊔ range M₀ : Submodule ℂ F) + 1) :
+    ∃ (V : Submodule ℂ E) (L : Submodule ℂ F), finrank ℂ V + r = finrank ℂ E + 1 ∧
+      finrank ℂ L = 1 ∧ ∀ M ∈ S, ∀ v ∈ V, M v ∈ L := by
+  refine exists_line_of_finite hr hdim hker hX₀ hrank fun X hX ↦
+    ((finite_finrank_range_add_smul_lt (X₀.coprod M₀) (X.coprod 0)).union
+      (finite_finrank_range_add_smul_lt X₀ X)).subset fun t ht ↦ ?_
+  by_contra hbad
+  simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_lt] at hbad
+  obtain ⟨h1, h2⟩ := hbad
+  refine ht fun M hM ↦ ?_
+  set Z := X₀ + t • X
+  have hZ : Z ∈ S := S.add_mem hX₀ (S.smul_mem t hX)
+  have hZr : finrank ℂ (range Z) = r := le_antisymm (hr Z hZ) (hrank ▸ h2)
+  have hZsup : 2 * r ≤ finrank ℂ (range Z ⊔ range M₀ : Submodule ℂ F) + 1 := by
+    rw [show X₀.coprod M₀ + t • X.coprod 0 = Z.coprod M₀ by ext <;> simp [Z],
+      LinearMap.range_coprod, LinearMap.range_coprod] at h1
+    omega
+  obtain ⟨s, hs⟩ := ((finite_finrank_range_add_smul_lt (Z.coprod M₀)
+      ((0 : E →ₗ[ℂ] F).coprod M)).union (finite_finrank_range_add_smul_lt'
+        (M₀ ∘ₗ (ker Z).subtype) (M ∘ₗ (ker Z).subtype))).exists_notMem
+  simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_lt] at hs
+  obtain ⟨hs1, hs2⟩ := hs
+  rw [show Z.coprod M₀ + s • (0 : E →ₗ[ℂ] F).coprod M = Z.coprod (M₀ + s • M) by ext <;> simp,
+    LinearMap.range_coprod, LinearMap.range_coprod] at hs1
+  rw [← LinearMap.smul_comp, ← LinearMap.add_comp, LinearMap.range_comp, LinearMap.range_comp,
+    Submodule.range_subtype] at hs2
+  have hN : M₀ + s • M ∈ S := S.add_mem hM₀ (S.smul_mem s hM)
+  have := finrank_map_ker_add_finrank_sup_le (X := Z) (M := M₀ + s • M) fun u ↦
+    hZr ▸ hr _ (S.add_mem hZ (S.smul_mem u hN))
+  omega
+
+/-- **Spaces of rank at most two.** Let `S` be a space of linear maps of rank at most two on a space
+of dimension at least four, without a common kernel vector. Either the ranges of all elements of `S`
+lie in one space of dimension at most two, or `S` maps a hyperplane into a line. -/
+theorem exists_range_le_or_line_of_finrank_range_le_two {S : Submodule ℂ (E →ₗ[ℂ] F)}
+    (hr : ∀ X ∈ S, finrank ℂ (range X) ≤ 2) (hdim : 4 ≤ finrank ℂ E)
+    (hker : ∀ x, (∀ M ∈ S, M x = 0) → x = 0) :
+    (∃ W : Submodule ℂ F, finrank ℂ W ≤ 2 ∧ ∀ M ∈ S, range M ≤ W) ∨
+      ∃ (V : Submodule ℂ E) (L : Submodule ℂ F), finrank ℂ V + 1 = finrank ℂ E ∧
+        finrank ℂ L = 1 ∧ ∀ M ∈ S, ∀ v ∈ V, M v ∈ L := by
+  by_cases h1 : ∀ X ∈ S, finrank ℂ (range X) ≤ 1
+  · rcases rank_le_one_dichotomy_linearMap S h1 with ⟨a, ha, h⟩ | ⟨V, hV, h⟩
+    · exact .inl ⟨ℂ ∙ a, by rw [finrank_span_singleton ha]; norm_num, h⟩
+    · obtain ⟨x, hxV, hx⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := V) fun hb ↦ by
+        rw [hb, finrank_bot] at hV; omega
+      exact (hx (hker x fun M hM ↦ h M hM x hxV)).elim
+  · push Not at h1; obtain ⟨A, hA, hA1⟩ := h1
+    have hA2 : finrank ℂ (range A) = 2 := le_antisymm (hr A hA) hA1
+    by_cases hW : ∀ M ∈ S, range M ≤ range A
+    · exact .inl ⟨range A, hA2.le, hW⟩
+    · push Not at hW; obtain ⟨B, hB, hAB⟩ := hW
+      have hlt := Submodule.finrank_lt_finrank_of_lt (left_lt_sup.mpr hAB)
+      obtain ⟨V, L, hV, hL, h⟩ := exists_line_of_le_finrank_range_sup hr hdim hker hA hA2 hB
+        (by omega)
+      exact .inr ⟨V, L, by omega, hL, h⟩
+
+/-- **Spaces of rank at most three mapping a hyperplane into a proper subspace.** Let `S` be a space
+of linear maps of rank at most three on a space of dimension at least five, without a common kernel
+vector. Suppose `S` maps a hyperplane `H` into a subspace `I` that does not contain the range of
+some element of `S`. Then `S` maps `H` into a space of dimension at most two, or a subspace of
+codimension two into a line. -/
+theorem exists_compressed_of_hyperplane {S : Submodule ℂ (E →ₗ[ℂ] F)}
+    (hr : ∀ X ∈ S, finrank ℂ (range X) ≤ 3) (hdim : 5 ≤ finrank ℂ E)
+    (hker : ∀ x, (∀ M ∈ S, M x = 0) → x = 0) {H : Submodule ℂ E}
+    (hH : finrank ℂ H + 1 = finrank ℂ E) {I : Submodule ℂ F}
+    (hI : ∀ M ∈ S, ∀ x ∈ H, M x ∈ I) {M₀ : E →ₗ[ℂ] F} (hM₀ : M₀ ∈ S) (hM₀I : ¬ range M₀ ≤ I) :
+    (∃ W : Submodule ℂ F, finrank ℂ W ≤ 2 ∧ ∀ M ∈ S, ∀ x ∈ H, M x ∈ W) ∨
+      ∃ (V : Submodule ℂ E) (L : Submodule ℂ F), finrank ℂ V + 2 = finrank ℂ E ∧
+        finrank ℂ L = 1 ∧ ∀ M ∈ S, ∀ v ∈ V, M v ∈ L := by
+  let res : (E →ₗ[ℂ] F) →ₗ[ℂ] (H →ₗ[ℂ] F) := LinearMap.lcomp ℂ F H.subtype
+  have hres (M : E →ₗ[ℂ] F) : range (res M) = H.map M := by
+    rw [show res M = M ∘ₗ H.subtype from rfl, LinearMap.range_comp, Submodule.range_subtype]
+  -- An element whose range is not contained in `I` has rank at most two on `H`.
+  have hrank {M : E →ₗ[ℂ] F} (hM : M ∈ S) (hMI : ¬ range M ≤ I) :
+      finrank ℂ (range (res M)) ≤ 2 := by
+    have hlt : H.map M < range M := LinearMap.map_le_range.lt_of_ne fun h ↦ hMI (h ▸ by
+      rintro _ ⟨x, hx, rfl⟩; exact hI M hM x hx)
+    have := Submodule.finrank_lt_finrank_of_lt hlt; have := hr M hM
+    rw [hres]; omega
+  obtain ⟨_, ⟨x₀, rfl⟩, hx₀⟩ := not_le_iff_exists_mem_notMem.mp hM₀I
+  have hrank' : ∀ X ∈ S.map res, finrank ℂ (range X) ≤ 2 := by
+    rintro _ ⟨M, hM, rfl⟩
+    have hsub : {t : ℂ | M₀ x₀ + t • M x₀ ∈ I}.Finite := Set.Subsingleton.finite fun t ht u hu ↦ by
+      by_contra htu
+      have h1 : (t - u) • M x₀ ∈ I := by
+        have := I.sub_mem ht hu; rwa [add_sub_add_left_eq_sub, ← sub_smul] at this
+      have h2 := (I.smul_mem_iff (sub_ne_zero.mpr htu)).mp h1
+      exact hx₀ ((I.add_mem_iff_left (I.smul_mem t h2)).mp ht)
+    obtain ⟨t, ht⟩ :=
+      (hsub.union (finite_finrank_range_add_smul_lt' (res M₀) (res M))).exists_notMem
+    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_lt] at ht
+    refine ht.2.trans ?_
+    rw [← map_smul, ← map_add]
+    exact hrank (S.add_mem hM₀ (S.smul_mem t hM)) fun hle ↦ ht.1 (hle ⟨x₀, rfl⟩)
+  rcases exists_range_le_or_line_of_finrank_range_le_two hrank' (by omega) (fun x hx ↦
+      Subtype.ext (hker x fun M hM ↦ hx _ (mem_map_of_mem hM))) with ⟨W, hW, h⟩ | ⟨V, L, hV, hL, h⟩
+  · exact .inl ⟨W, hW, fun M hM x hx ↦ h _ (mem_map_of_mem hM) ⟨⟨x, hx⟩, rfl⟩⟩
+  · refine .inr ⟨V.map H.subtype, L, by rw [Submodule.finrank_map_subtype_eq]; omega, hL, ?_⟩
+    rintro M hM _ ⟨v, hv, rfl⟩
+    exact h _ (mem_map_of_mem hM) v hv
+
+end BoundedRank
+
+/-! ## Section 3: Rectangular left-right diagonal normal form and `3 × 3` minors -/
 
 private theorem isUnit_of_isCompl_cols_gen {d r s : ℕ} (hrs : r + s = d)
     {U K : Submodule ℂ (Fin d → ℂ)} (hDisj : U ⊓ K = ⊥)
@@ -167,8 +476,7 @@ private theorem isUnit_of_isCompl_cols_gen {d r s : ℕ} (hrs : r + s = d)
 
 /-- **Rectangular left-right diagonal normal form.** Any matrix `A ∈ M_{m × n}(ℂ)` of rank `r`
 satisfies `P * A * Q = diag(1, …, 1, 0, …, 0)` (`r` ones) for invertible `P ∈ M_m(ℂ)` and
-`Q ∈ M_n(ℂ)`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`Q ∈ M_n(ℂ)`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_units_mul_eq_diag_rect {m n r : ℕ} {A : Matrix (Fin m) (Fin n) ℂ}
     (hRank : finrank ℂ (range A.mulVecLin) = r) :
     ∃ (P : Matrix (Fin m) (Fin m) ℂ) (Q : Matrix (Fin n) (Fin n) ℂ),
@@ -240,20 +548,8 @@ theorem exists_units_mul_eq_diag_rect {m n r : ℕ} {A : Matrix (Fin m) (Fin n) 
         simp [hf],
     ← Matrix.mul_assoc, hP₀iP₀, Matrix.one_mul]
 
-/-- Left-right normal form `diag(1, 1, 0, …)` for a rank-2 matrix in `M_{m × n}(ℂ)`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem exists_units_mul_eq_diag11_rect {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℂ}
-    (hRank : finrank ℂ (range A.mulVecLin) = 2) :
-    ∃ (P : Matrix (Fin m) (Fin m) ℂ) (Q : Matrix (Fin n) (Fin n) ℂ),
-      IsUnit P ∧ IsUnit Q ∧
-      P * A * Q = Matrix.of fun (i : Fin m) (j : Fin n) =>
-        if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 2 then (1 : ℂ) else 0 :=
-  exists_units_mul_eq_diag_rect hRank
-
 /-- Every `3 × 3` minor of a rank-`≤ 2` rectangular complex matrix vanishes.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem submatrix_three_det_eq_zero_of_rank_le_two_rect {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
     (hRank : finrank ℂ (range M.mulVecLin) ≤ 2) (r : Fin 3 → Fin m) (c : Fin 3 → Fin n) :
     (M.submatrix r c).det = 0 := by
@@ -273,487 +569,10 @@ theorem submatrix_three_det_eq_zero_of_rank_le_two_rect {m n : ℕ} {M : Matrix 
 
 /-! ## Section 3: Rectangular rank-`≤ 2` `(n - 1, 1)`-compression (`m ≥ 3`, `n ≥ 4`) -/
 
-/-- A rectangular complex matrix whose `2 × 2` minors all vanish has rank at most `1`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem finrank_range_le_one_of_two_minor {p q : ℕ} {M : Matrix (Fin p) (Fin q) ℂ}
-    (hMin : ∀ i₁ i₂ : Fin p, ∀ j₁ j₂ : Fin q,
-      M i₁ j₁ * M i₂ j₂ - M i₁ j₂ * M i₂ j₁ = 0) :
-    finrank ℂ (range M.mulVecLin) ≤ 1 := by
-  by_cases hM0 : M = 0
-  · rw [hM0, Matrix.mulVecLin_zero, LinearMap.range_zero, finrank_bot]; exact Nat.zero_le _
-  obtain ⟨i₀, j₀, hMij⟩ : ∃ i₀ : Fin p, ∃ j₀ : Fin q, M i₀ j₀ ≠ 0 := by_contra fun h => hM0 <| by
-    push Not at h; exact Matrix.ext h
-  set w : Fin p → ℂ := M *ᵥ Pi.single j₀ 1
-  refine (finrank_mono (show range M.mulVecLin ≤ ℂ ∙ w by
-    rintro _ ⟨v, rfl⟩
-    rw [show v = ∑ j : Fin q, v j • Pi.single j (1 : ℂ) from funext fun a => by
-      simp [Finset.sum_apply, Pi.single_apply], map_sum]
-    refine Submodule.sum_mem _ fun j _ => by
-      rw [map_smul]; refine Submodule.smul_mem _ _ (Submodule.mem_span_singleton.mpr
-        ⟨M i₀ j / M i₀ j₀, funext fun i => ?_⟩)
-      change M i₀ j / M i₀ j₀ * (M *ᵥ Pi.single j₀ 1) i = (M *ᵥ Pi.single j 1) i
-      simp only [Matrix.mulVec_single_one, Matrix.col_apply]
-      exact mul_left_cancel₀ hMij (by
-        rw [mul_comm (M i₀ j₀), mul_assoc, mul_comm (M i j₀), ← mul_assoc,
-          div_mul_cancel₀ _ hMij]; linear_combination -(hMin i₀ i j₀ j)))).trans
-    (by rw [finrank_span_singleton fun h0 => hMij (by
-      simpa [w, Matrix.mulVec_single_one] using congrFun h0 i₀)])
-
-private theorem finrank_range_le_one_of_two_rows_minor_zero {k : ℕ}
-    {M : Matrix (Fin 2) (Fin k) ℂ}
-    (hMin : ∀ j₁ j₂ : Fin k, M 0 j₁ * M 1 j₂ - M 0 j₂ * M 1 j₁ = 0) :
-    finrank ℂ (range M.mulVecLin) ≤ 1 :=
-  finrank_range_le_one_of_two_minor fun i₁ i₂ j₁ j₂ => by
-    fin_cases i₁ <;> fin_cases i₂
-    · ring
-    · exact hMin j₁ j₂
-    · exact (by linear_combination hMin j₂ j₁ : M 1 j₁ * M 0 j₂ - M 1 j₂ * M 0 j₁ = 0)
-    · ring
-
-private lemma sum_fin_two_of_eq_zero_ge {d : ℕ} (hd : 2 ≤ d) (f : Fin d → ℂ)
-    (hf : ∀ l : Fin d, 2 ≤ (l : ℕ) → f l = 0) :
-    ∑ l : Fin d, f l = f ⟨0, by omega⟩ + f ⟨1, by omega⟩ := by
-  have h01 : (⟨0, by omega⟩ : Fin d) ≠ ⟨1, by omega⟩ := fun h => by simpa using congrArg Fin.val h
-  rw [← Finset.sum_subset (Finset.subset_univ ({⟨0, by omega⟩, ⟨1, by omega⟩} : Finset (Fin d)))
-    (fun l _ hl => hf l <| by
-      by_contra hlt; apply hl; simp only [Finset.mem_insert, Finset.mem_singleton]
-      rcases (by omega : (l : ℕ) = 0 ∨ (l : ℕ) = 1) with h0 | h1
-      · exact Or.inl (Fin.ext h0)
-      · exact Or.inr (Fin.ext h1)), Finset.sum_pair h01]
-
-private def blockDiag2Id (d : ℕ) (T : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
-  Matrix.of fun i j =>
-    if hi : (i : ℕ) < 2 then if hj : (j : ℕ) < 2 then T ⟨i, hi⟩ ⟨j, hj⟩ else 0
-    else if i = j then 1 else 0
-
-private lemma blockDiag2Id_apply_lt_lt {d : ℕ} (T : Matrix (Fin 2) (Fin 2) ℂ)
-    {i j : Fin d} (hi : (i : ℕ) < 2) (hj : (j : ℕ) < 2) :
-    blockDiag2Id d T i j = T ⟨i, hi⟩ ⟨j, hj⟩ := by
-  simp only [blockDiag2Id, Matrix.of_apply, hi, hj, ↓reduceDIte]
-
-private lemma blockDiag2Id_apply_lt_ge {d : ℕ} (T : Matrix (Fin 2) (Fin 2) ℂ)
-    {i j : Fin d} (hi : (i : ℕ) < 2) (hj : ¬ (j : ℕ) < 2) : blockDiag2Id d T i j = 0 := by
-  simp only [blockDiag2Id, Matrix.of_apply, hi, hj, ↓reduceDIte]
-
-private lemma blockDiag2Id_apply_ge {d : ℕ} (T : Matrix (Fin 2) (Fin 2) ℂ)
-    {i j : Fin d} (hi : ¬ (i : ℕ) < 2) : blockDiag2Id d T i j = if i = j then 1 else 0 := by
-  simp only [blockDiag2Id, Matrix.of_apply, hi, ↓reduceDIte]
-
-private theorem blockDiag2Id_mul {d : ℕ} (hd : 2 ≤ d) (A B : Matrix (Fin 2) (Fin 2) ℂ) :
-    blockDiag2Id d A * blockDiag2Id d B = blockDiag2Id d (A * B) := by
-  ext i j; rw [Matrix.mul_apply]
-  by_cases hi : (i : ℕ) < 2
-  · by_cases hj : (j : ℕ) < 2
-    · rw [blockDiag2Id_apply_lt_lt _ hi hj, sum_fin_two_of_eq_zero_ge hd _ (fun l hl => by
-        rw [blockDiag2Id_apply_lt_ge _ hi (by omega), zero_mul]),
-        blockDiag2Id_apply_lt_lt _ hi (by simp), blockDiag2Id_apply_lt_lt _ (by simp) hj,
-        blockDiag2Id_apply_lt_lt _ hi (by simp), blockDiag2Id_apply_lt_lt _ (by simp) hj]
-      simp [Matrix.mul_apply, Fin.sum_univ_two, Fin.zero_eta, Fin.mk_one]
-    · rw [blockDiag2Id_apply_lt_ge _ hi hj]
-      exact Finset.sum_eq_zero fun l _ => by
-        by_cases hl : (l : ℕ) < 2
-        · rw [blockDiag2Id_apply_lt_ge _ hl hj, mul_zero]
-        · rw [blockDiag2Id_apply_lt_ge _ hi hl, zero_mul]
-  · rw [blockDiag2Id_apply_ge _ hi, Finset.sum_eq_single i (fun l _ hli => by
-        rw [blockDiag2Id_apply_ge _ hi]; simp [hli.symm])
-      (fun h => absurd (Finset.mem_univ i) h),
-      blockDiag2Id_apply_ge _ hi, blockDiag2Id_apply_ge _ hi]; simp
-
-private theorem blockDiag2Id_one (d : ℕ) :
-    blockDiag2Id d (1 : Matrix (Fin 2) (Fin 2) ℂ) = 1 := by
-  ext i j; simp only [blockDiag2Id, Matrix.of_apply, Matrix.one_apply]
-  by_cases hi : (i : ℕ) < 2
-  · by_cases hj : (j : ℕ) < 2
-    · simp only [hi, hj, ↓reduceDIte]
-      by_cases hij : i = j
-      · subst hij; simp
-      · have hne : (⟨i, hi⟩ : Fin 2) ≠ ⟨j, hj⟩ := fun h =>
-          hij (Fin.ext (congrArg (Fin.val (n := 2)) h))
-        simp [hij, hne]
-    · simp [hi, hj, show i ≠ j from fun h => hj (h ▸ hi)]
-  · simp [hi]
-
-private def uBlkRect {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n) :
-    Matrix (Fin m) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin (n - 2)) ℂ :=
-  ⟨⟨fun B a b => B ⟨a.val, by omega⟩ ⟨2 + b.val, by omega⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-
-private def vBlkRect {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n) :
-    Matrix (Fin m) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin (m - 2)) (Fin 2) ℂ :=
-  ⟨⟨fun B a b => B ⟨2 + a.val, by omega⟩ ⟨b.val, by omega⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-
-private lemma uBlkRect_apply {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n) (B : Matrix (Fin m) (Fin n) ℂ)
-    (a : Fin 2) (b : Fin (n - 2)) :
-    uBlkRect hm hn B a b = B ⟨a.val, by omega⟩ ⟨2 + b.val, by omega⟩ := rfl
-
-private lemma vBlkRect_apply {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n) (B : Matrix (Fin m) (Fin n) ℂ)
-    (a : Fin (m - 2)) (b : Fin 2) :
-    vBlkRect hm hn B a b = B ⟨2 + a.val, by omega⟩ ⟨b.val, by omega⟩ := rfl
-
-private theorem rank_le_two_diag11_rect_factor {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n)
-    (S' : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ))
-    (hE₂ : (Matrix.of fun (i : Fin m) (j : Fin n) =>
-        if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 2 then (1 : ℂ) else 0) ∈ S')
-    (hNoR' : ∀ x : Fin n → ℂ, (∀ M ∈ S', M *ᵥ x = 0) → x = 0)
-    (hNoL' : ∀ y : Fin m → ℂ, (∀ M ∈ S', Mᵀ *ᵥ y = 0) → y = 0)
-    (hRank' : ∀ M ∈ S', finrank ℂ (range M.mulVecLin) ≤ 2) :
-    let uBlk := uBlkRect hm hn; let vBlk := vBlkRect hm hn
-    ∃ a s : Fin 2 → ℂ, s ⬝ᵥ a = 1 ∧
-      (∀ B ∈ S', ∀ (r : Fin m), 2 ≤ (r : ℕ) → ∀ (c : Fin n), 2 ≤ (c : ℕ) → B r c = 0) ∧
-      (∀ B ∈ S', ∀ r : Fin 2, ∀ j : Fin (n - 2), uBlk B r j = a r * ((uBlk B)ᵀ *ᵥ s) j) ∧
-      (∀ B ∈ S', ∀ i : Fin (m - 2), ∀ c : Fin 2,
-        vBlk B i c = (vBlk B *ᵥ ![-s 1, s 0]) i * (![-a 1, a 0] : Fin 2 → ℂ) c) ∧
-      (∃ B ∈ S', ((uBlk B)ᵀ *ᵥ s) ⟨0, by omega⟩ ≠ 0) ∧
-      (∃ B ∈ S', (vBlk B *ᵥ ![-s 1, s 0]) ⟨0, by omega⟩ ≠ 0) := by
-  intro uBlk vBlk
-  let E₂ : Matrix (Fin m) (Fin n) ℂ :=
-    Matrix.of fun (i : Fin m) (j : Fin n) => if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 2 then (1 : ℂ) else 0
-  let r0 : Fin m := ⟨0, by omega⟩; let r1 : Fin m := ⟨1, by omega⟩
-  let c0 : Fin n := ⟨0, by omega⟩; let c1 : Fin n := ⟨1, by omega⟩
-  have hMinor (B : Matrix (Fin m) (Fin n) ℂ) (hB : B ∈ S') (r : Fin 3 → Fin m) (c : Fin 3 → Fin n) :
-      (B.submatrix r c).det = 0 := submatrix_three_det_eq_zero_of_rank_le_two_rect (hRank' B hB) r c
-  have hYVU (B : Matrix (Fin m) (Fin n) ℂ) (hB : B ∈ S') {a : Fin m} {b : Fin n}
-      (ha : 2 ≤ (a : ℕ)) (hb : 2 ≤ (b : ℕ)) :
-      B a b = 0 ∧ B a c0 * B r0 b + B a c1 * B r1 b = 0 := by
-    have h0 := hMinor B hB ![r0, r1, a] ![c0, c1, b]
-    have h1 := hMinor (E₂ + B) (S'.add_mem hE₂ hB) ![r0, r1, a] ![c0, c1, b]
-    have hm1 := hMinor ((-1 : ℂ) • E₂ + B) (S'.add_mem (S'.smul_mem (-1) hE₂) hB)
-      ![r0, r1, a] ![c0, c1, b]
-    rw [Matrix.det_fin_three] at h0 h1 hm1
-    have ha0 : ¬ (a : ℕ) < 2 := by omega
-    have hr0b : (r0 : ℕ) ≠ (b : ℕ) := by dsimp [r0]; omega
-    have hr1b : (r1 : ℕ) ≠ (b : ℕ) := by dsimp [r1]; omega
-    have hac0 : (a : ℕ) ≠ (c0 : ℕ) := by dsimp [c0]; omega
-    have hac1 : (a : ℕ) ≠ (c1 : ℕ) := by dsimp [c1]; omega
-    simp only [E₂, Matrix.submatrix_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply,
-      smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons, r0, r1, c0, c1, ha0, hr0b, hr1b, hac0, hac1,
-      and_false, false_and, ↓reduceIte, zero_add, mul_zero, Nat.reduceEqDiff, Nat.reduceLT,
-      and_self, mul_one] at h0 h1 hm1
-    have h2 : ∀ z : ℂ, 2 * z = 0 → z = 0 := fun _ h => (mul_eq_zero.mp h).resolve_left two_ne_zero
-    exact ⟨h2 _ (by linear_combination h1 + hm1 - 2 * h0),
-      h2 _ (by linear_combination -(h1 - hm1) + (B r0 c0 + B r1 c1) * (h1 + hm1 - 2 * h0))⟩
-  have hY0 (B : Matrix (Fin m) (Fin n) ℂ) (hB : B ∈ S') (a : Fin m) (ha : 2 ≤ (a : ℕ))
-      (b : Fin n) (hb : 2 ≤ (b : ℕ)) : B a b = 0 := (hYVU B hB ha hb).1
-  have hVnot0 : ∃ B ∈ S', ∃ c : Fin 2, vBlk B ⟨0, by omega⟩ c ≠ 0 := by
-    by_contra h; push Not at h; let r2 : Fin m := ⟨2, by omega⟩
-    have h0 := hNoL' (Pi.single r2 1) fun B hB => funext fun j => by
-      simp only [Matrix.mulVec_single_one, Matrix.col_apply, Matrix.transpose_apply, Pi.zero_apply]
-      by_cases hj : (j : ℕ) < 2
-      · have hv := h B hB ⟨j.val, hj⟩; rw [vBlkRect_apply] at hv
-        rwa [show (⟨j.val, by omega⟩ : Fin n) = j from Fin.ext rfl,
-          show (⟨2 + (⟨0, by omega⟩ : Fin (m - 2)).val, by omega⟩ : Fin m) = r2 from
-            Fin.ext (by simp [r2])] at hv
-      · exact hY0 B hB r2 (by simp [r2]) j (by omega)
-    exact (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h0 r2)
-  have hUNoR (z : Fin (n - 2) → ℂ) (hz : ∀ B ∈ S', uBlk B *ᵥ z = 0) : z = 0 := by
-    let x : Fin n → ℂ := fun j => if hj : 2 ≤ (j : ℕ) then z ⟨j.val - 2, by omega⟩ else 0
-    have hx0 : x = 0 := hNoR' x fun B hB => funext fun r => by
-      by_cases hr : (r : ℕ) < 2
-      · have hsum : (B *ᵥ x) r = (uBlk B *ᵥ z) ⟨r.val, hr⟩ := by
-          simp only [Matrix.mulVec, dotProduct]
-          let S2 : Finset (Fin n) := Finset.univ.filter fun j : Fin n => 2 ≤ (j : ℕ)
-          rw [← Finset.sum_subset (Finset.subset_univ S2) (fun j _ hj => by
-            have hlt : ¬ 2 ≤ (j : ℕ) := fun h2 => hj (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h2⟩)
-            simp [x, hlt])]
-          refine Finset.sum_bij (fun j hj => (⟨j.val - 2, by
-              have := (Finset.mem_filter.mp hj).2; omega⟩ : Fin (n - 2)))
-            (fun _ _ => Finset.mem_univ _)
-            (fun a ha b hb hab => Fin.ext <| by
-              have := (Finset.mem_filter.mp ha).2; have := (Finset.mem_filter.mp hb).2
-              have := congrArg Fin.val hab; dsimp at this; omega)
-            (fun b _ => ⟨⟨2 + b.val, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp⟩,
-              Fin.ext (by simp)⟩)
-            (fun j hj => by
-              have hj2 := (Finset.mem_filter.mp hj).2; rw [uBlkRect_apply]
-              simp only [x, hj2, ↓reduceDIte,
-                show (⟨r.val, by omega⟩ : Fin m) = r from Fin.ext rfl,
-                show (⟨2 + (j.val - 2), by omega⟩ : Fin n) = j from Fin.ext (by dsimp; omega)])
-        simp [hsum, hz B hB]
-      · simp only [Matrix.mulVec, dotProduct, Pi.zero_apply]
-        exact Finset.sum_eq_zero fun j _ => by
-          by_cases hj : 2 ≤ (j : ℕ)
-          · rw [hY0 B hB r (by omega) j hj, zero_mul]
-          · simp [x, hj]
-    exact funext fun b => by simpa [x] using congrFun hx0 ⟨2 + b.val, by omega⟩
-  have hURank (B : Matrix (Fin m) (Fin n) ℂ) (hB : B ∈ S') :
-      finrank ℂ (range (uBlk B).mulVecLin) ≤ 1 := by
-    refine finrank_range_le_one_of_two_rows_minor_zero fun j₁ j₂ => ?_
-    obtain ⟨BV, hBVS, c, hVc⟩ := hVnot0
-    let fV : S' →ₗ[ℂ] ℂ := ⟨⟨fun M => vBlk M.val ⟨0, by omega⟩ c, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-    let q : S' → ℂ := fun M => uBlk M.val 0 j₁ * uBlk M.val 1 j₂ - uBlk M.val 0 j₂ * uBlk M.val 1 j₁
-    exact eq_zero_of_lin_mul_cubic_eq_zero fV ⟨⟨BV, hBVS⟩, hVc⟩ q
-      (fun X Y => ⟨q X,
-        uBlk X.val 0 j₁ * uBlk Y.val 1 j₂ + uBlk Y.val 0 j₁ * uBlk X.val 1 j₂ -
-          uBlk X.val 0 j₂ * uBlk Y.val 1 j₁ - uBlk Y.val 0 j₂ * uBlk X.val 1 j₁,
-        q Y, 0, fun t => by
-          simp only [q, Submodule.coe_add, SetLike.val_smul, map_add, map_smul,
-            Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring⟩)
-      (fun M => by
-        let r2 : Fin m := ⟨2, by omega⟩; let cc : Fin n := ⟨c.val, by omega⟩
-        let cj1 : Fin n := ⟨2 + j₁.val, by omega⟩; let cj2 : Fin n := ⟨2 + j₂.val, by omega⟩
-        have hm' := hMinor M.val M.property ![r0, r1, r2] ![cc, cj1, cj2]
-        rw [Matrix.det_fin_three] at hm'
-        have hz1 := hY0 M.val M.property r2 (by simp [r2]) cj1 (by simp [cj1])
-        have hz2 := hY0 M.val M.property r2 (by simp [r2]) cj2 (by simp [cj2])
-        simp only [Matrix.submatrix_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, hz1, hz2] at hm'
-        change M.val r2 cc * (M.val r0 cj1 * M.val r1 cj2 - M.val r0 cj2 * M.val r1 cj1) = 0
-        linear_combination hm') ⟨B, hB⟩
-  obtain ⟨a, ha0, haImg⟩ : ∃ a : Fin 2 → ℂ, a ≠ 0 ∧ ∀ B ∈ S', range (uBlk B).mulVecLin ≤ ℂ ∙ a := by
-    rcases rank_le_one_dichotomy_rect (S'.map uBlk)
-      (by rintro _ ⟨B, hB, rfl⟩; exact hURank B hB) with ⟨a, ha0, ha⟩ | ⟨V, hV, hKer⟩
-    · exact ⟨a, ha0, fun B hB => ha (uBlk B) (mem_map_of_mem hB)⟩
-    · exfalso
-      obtain ⟨z, hzV, hz0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := V)
-        fun hbot => by rw [hbot, finrank_bot] at hV; omega
-      exact hz0 (hUNoR z fun B hB => hKer (uBlk B) (mem_map_of_mem hB) z hzV)
-  obtain ⟨s, hsa⟩ : ∃ s : Fin 2 → ℂ, s ⬝ᵥ a = 1 := by
-    by_cases h0 : a 0 ≠ 0
-    · exact ⟨![(a 0)⁻¹, 0], by simp [dotProduct, Fin.sum_univ_two, inv_mul_cancel₀ h0]⟩
-    · push Not at h0
-      have h1 : a 1 ≠ 0 := fun h1 => ha0 (funext fun i => by fin_cases i <;> assumption)
-      exact ⟨![0, (a 1)⁻¹], by simp [dotProduct, Fin.sum_univ_two, inv_mul_cancel₀ h1]⟩
-  have hUfact (B : Matrix (Fin m) (Fin n) ℂ) (hB : B ∈ S') (r : Fin 2) (j : Fin (n - 2)) :
-      uBlk B r j = a r * ((uBlk B)ᵀ *ᵥ s) j := by
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (haImg B hB ⟨Pi.single j 1, rfl⟩)
-    change c • a = uBlk B *ᵥ Pi.single j 1 at hc
-    have hcEq : ((uBlk B)ᵀ *ᵥ s) j = c := by
-      have h1 : s ⬝ᵥ (uBlk B *ᵥ Pi.single j 1) = c := by
-        rw [← hc, dotProduct_smul, hsa, smul_eq_mul, mul_one]
-      rwa [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, dotProduct_single, mul_one] at h1
-    simpa [Matrix.mulVec_single_one, hcEq, mul_comm] using (congrFun hc r).symm
-  have hp0nz : ∃ B ∈ S', ((uBlk B)ᵀ *ᵥ s) ⟨0, by omega⟩ ≠ 0 := by
-    by_contra h; push Not at h
-    have h0 := hUNoR (Pi.single ⟨0, by omega⟩ 1) fun B hB => funext fun r => by
-      rw [Matrix.mulVec_single_one, Matrix.col_apply, hUfact B hB r ⟨0, by omega⟩, h B hB,
-        mul_zero]; rfl
-    exact (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h0 ⟨0, by omega⟩)
-  have hVa (B : Matrix (Fin m) (Fin n) ℂ) (hB : B ∈ S') (i : Fin (m - 2)) :
-      vBlk B i 0 * a 0 + vBlk B i 1 * a 1 = 0 := by
-    let fp : S' →ₗ[ℂ] ℂ :=
-      ⟨⟨fun M => ((uBlk M.val)ᵀ *ᵥ s) ⟨0, by omega⟩, fun _ _ => by simp [Matrix.add_mulVec]⟩,
-        fun _ _ => by simp [Matrix.smul_mulVec]⟩
-    let fv : S' →ₗ[ℂ] ℂ :=
-      ⟨⟨fun M => vBlk M.val i 0 * a 0 + vBlk M.val i 1 * a 1, fun _ _ => by simp; ring⟩,
-        fun _ _ => by simp; ring⟩
-    obtain ⟨B₁, hB₁, hp₁⟩ := hp0nz
-    exact mul_three_lin_force_third fp fp fv (fun M => by
-      have hvu := (hYVU M.val M.property (a := ⟨2 + i.val, by omega⟩) (b := ⟨2, by omega⟩)
-        (by dsimp; omega) (by dsimp; omega)).2
-      rw [show M.val r0 ⟨2, by omega⟩ = a 0 * fp M from hUfact M.val M.property 0 ⟨0, by omega⟩,
-        show M.val r1 ⟨2, by omega⟩ = a 1 * fp M from
-          hUfact M.val M.property 1 ⟨0, by omega⟩] at hvu
-      change fp M * fp M *
-        (M.val ⟨2 + i.val, by omega⟩ c0 * a 0 + M.val ⟨2 + i.val, by omega⟩ c1 * a 1) = 0
-      linear_combination fp M * hvu) ⟨⟨B₁, hB₁⟩, hp₁⟩ ⟨⟨B₁, hB₁⟩, hp₁⟩ ⟨B, hB⟩
-  have hVfact (B : Matrix (Fin m) (Fin n) ℂ) (hB : B ∈ S') (i : Fin (m - 2)) (c : Fin 2) :
-      vBlk B i c = (vBlk B *ᵥ ![-s 1, s 0]) i * (![-a 1, a 0] : Fin 2 → ℂ) c := by
-    have hdot := hVa B hB i
-    have hsa' : s 0 * a 0 + s 1 * a 1 = 1 := by simpa [dotProduct, Fin.sum_univ_two] using hsa
-    fin_cases c <;>
-    · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Fin.zero_eta, Fin.mk_one,
-        Matrix.cons_val_zero, Matrix.cons_val_one]
-      first | linear_combination -(vBlk B i 0) * hsa' + s 0 * hdot
-            | linear_combination -(vBlk B i 1) * hsa' + s 1 * hdot
-  have hq0nz : ∃ B ∈ S', (vBlk B *ᵥ ![-s 1, s 0]) ⟨0, by omega⟩ ≠ 0 := by
-    obtain ⟨B, hB, c, hVc⟩ := hVnot0
-    exact ⟨B, hB, fun h0 => hVc (by rw [hVfact B hB ⟨0, by omega⟩ c, h0, zero_mul])⟩
-  exact ⟨a, s, hsa, hY0, hUfact, hVfact, hp0nz, hq0nz⟩
-
-private theorem rank_le_two_diag11_rect_finish {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n)
-    (S' : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ))
-    (hRank' : ∀ M ∈ S', finrank ℂ (range M.mulVecLin) ≤ 2)
-    {a s : Fin 2 → ℂ} (hsa : s ⬝ᵥ a = 1)
-    (hY0 : ∀ B ∈ S', ∀ (r : Fin m), 2 ≤ (r : ℕ) → ∀ (c : Fin n), 2 ≤ (c : ℕ) → B r c = 0)
-    (hUfact : ∀ B ∈ S', ∀ r : Fin 2, ∀ j : Fin (n - 2),
-      uBlkRect hm hn B r j = a r * ((uBlkRect hm hn B)ᵀ *ᵥ s) j)
-    (hVfact : ∀ B ∈ S', ∀ i : Fin (m - 2), ∀ c : Fin 2,
-      vBlkRect hm hn B i c =
-        (vBlkRect hm hn B *ᵥ ![-s 1, s 0]) i * (![-a 1, a 0] : Fin 2 → ℂ) c)
-    (hp0nz : ∃ B ∈ S', ((uBlkRect hm hn B)ᵀ *ᵥ s) ⟨0, by omega⟩ ≠ 0)
-    (hq0nz : ∃ B ∈ S', (vBlkRect hm hn B *ᵥ ![-s 1, s 0]) ⟨0, by omega⟩ ≠ 0) :
-    ∃ (V : Submodule ℂ (Fin n → ℂ)) (W : Submodule ℂ (Fin m → ℂ)),
-      finrank ℂ V = n - 1 ∧ finrank ℂ W = 1 ∧ ∀ M ∈ S', ∀ v ∈ V, M *ᵥ v ∈ W := by
-  let T2 : Matrix (Fin 2) (Fin 2) ℂ := ![![s 0, s 1], ![-a 1, a 0]]
-  let T2i : Matrix (Fin 2) (Fin 2) ℂ := ![![a 0, -s 1], ![a 1, s 0]]
-  have hsa' : s 0 * a 0 + s 1 * a 1 = 1 := by simpa [dotProduct, Fin.sum_univ_two] using hsa
-  have hT2T2i : T2 * T2i = 1 := by
-    ext i j; rw [Matrix.mul_apply, Fin.sum_univ_two]; fin_cases i <;> fin_cases j <;>
-      (simp only [T2, T2i, Fin.zero_eta, Fin.mk_one, Fin.isValue, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.one_apply_eq, Matrix.one_apply_ne, ne_eq, zero_ne_one,
-        one_ne_zero, not_false_eq_true]; first | linear_combination hsa' | ring)
-  have hT2iT2 : T2i * T2 = 1 := by
-    ext i j; rw [Matrix.mul_apply, Fin.sum_univ_two]; fin_cases i <;> fin_cases j <;>
-      (simp only [T2, T2i, Fin.zero_eta, Fin.mk_one, Fin.isValue, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.one_apply_eq, Matrix.one_apply_ne, ne_eq, zero_ne_one,
-        one_ne_zero, not_false_eq_true]; first | linear_combination hsa' | ring)
-  let Tm := blockDiag2Id m T2; let Tim := blockDiag2Id m T2i
-  let Tn := blockDiag2Id n T2; let Tin := blockDiag2Id n T2i
-  have hTmTi : Tm * Tim = 1 := by rw [blockDiag2Id_mul (by omega), hT2T2i, blockDiag2Id_one]
-  have hTiTm : Tim * Tm = 1 := by rw [blockDiag2Id_mul (by omega), hT2iT2, blockDiag2Id_one]
-  have hTnTi : Tn * Tin = 1 := by rw [blockDiag2Id_mul (by omega), hT2T2i, blockDiag2Id_one]
-  let lrT : Matrix (Fin m) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin n) ℂ :=
-    ⟨⟨fun B => Tm * B * Tin, fun _ _ => by simp [Matrix.mul_add, Matrix.add_mul]⟩,
-      fun _ _ => by simp⟩
-  let S'' : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ) := S'.map lrT
-  let r0 : Fin m := ⟨0, by omega⟩; let r1 : Fin m := ⟨1, by omega⟩; let r2 : Fin m := ⟨2, by omega⟩
-  let c0 : Fin n := ⟨0, by omega⟩; let c1 : Fin n := ⟨1, by omega⟩; let c2 : Fin n := ⟨2, by omega⟩
-  have hS''form (B : Matrix (Fin m) (Fin n) ℂ) (hB : B ∈ S') : let M := Tm * B * Tin
-      (∀ c : Fin n, 2 ≤ (c : ℕ) → M r0 c = ((uBlkRect hm hn B)ᵀ *ᵥ s) ⟨c.val - 2, by omega⟩ ∧
-        M r1 c = 0 ∧ ∀ r : Fin m, 2 ≤ (r : ℕ) → M r c = 0) ∧
-      (∀ r : Fin m, 2 ≤ (r : ℕ) →
-        M r c0 = 0 ∧ M r c1 = (vBlkRect hm hn B *ᵥ ![-s 1, s 0]) ⟨r.val - 2, by omega⟩) := by
-    intro M
-    have hTinc (c : Fin n) (hc : 2 ≤ (c : ℕ)) : Tin *ᵥ Pi.single c 1 = Pi.single c 1 :=
-      funext fun l => by
-        rw [Matrix.mulVec_single_one, Matrix.col_apply]; dsimp only [Tin]
-        have hnc : ¬ (c : ℕ) < 2 := by omega
-        by_cases hl : (l : ℕ) < 2
-        · rw [blockDiag2Id_apply_lt_ge _ hl hnc, Pi.single_eq_of_ne (fun h : l = c => hnc (h ▸ hl))]
-        · rw [blockDiag2Id_apply_ge _ hl]; simp [Pi.single_apply]
-    have hTmr (r : Fin m) (hr : 2 ≤ (r : ℕ)) : Tmᵀ *ᵥ Pi.single r 1 = Pi.single r 1 :=
-      funext fun l => by
-        rw [Matrix.mulVec_single_one, Matrix.col_apply, Matrix.transpose_apply]; dsimp only [Tm]
-        rw [blockDiag2Id_apply_ge _ (by omega)]; simp [Pi.single_apply, eq_comm]
-    constructor
-    · intro c hc; let j : Fin (n - 2) := ⟨c.val - 2, by omega⟩
-      have hcj : (⟨2 + j.val, by omega⟩ : Fin n) = c := Fin.ext (by simp [j]; omega)
-      have hBc : B *ᵥ Pi.single c 1 = fun (i : Fin m) =>
-          if hi : (i : ℕ) < 2 then a ⟨i.val, hi⟩ * ((uBlkRect hm hn B)ᵀ *ᵥ s) j else 0 :=
-        funext fun i => by
-          rw [Matrix.mulVec_single_one, Matrix.col_apply]
-          by_cases hi : (i : ℕ) < 2
-          · simp only [hi, ↓reduceDIte]; simpa [uBlkRect_apply, hcj] using hUfact B hB ⟨i.val, hi⟩ j
-          · simp only [hi, ↓reduceDIte]; exact hY0 B hB i (by omega) c hc
-      have hMc (r : Fin m) : M r c = (Tm *ᵥ (B *ᵥ Pi.single c 1)) r := by
-        simpa [Matrix.mulVec_single_one] using congrFun (show M *ᵥ Pi.single c 1 =
-          Tm *ᵥ (B *ᵥ Pi.single c 1) by rw [show M = Tm * B * Tin from rfl, Matrix.mul_assoc,
-            ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hTinc c hc]) r
-      have hSum2 (r : Fin m) (hr : (r : ℕ) < 2) : (Tm *ᵥ (B *ᵥ Pi.single c 1)) r =
-          (T2 ⟨r.val, hr⟩ 0 * a 0 + T2 ⟨r.val, hr⟩ 1 * a 1) * ((uBlkRect hm hn B)ᵀ *ᵥ s) j := by
-        rw [hBc]; simp only [Matrix.mulVec, dotProduct]
-        rw [sum_fin_two_of_eq_zero_ge (by omega) _ (fun l hl => by
-          have hlt : ¬ (l : ℕ) < 2 := by omega
-          simp only [hlt, ↓reduceDIte, mul_zero])]
-        simp only [Tm, blockDiag2Id, Matrix.of_apply, hr, Nat.reduceLT, ↓reduceDIte,
-          Fin.zero_eta, Fin.mk_one]; ring
-      refine ⟨by rw [hMc r0, hSum2 r0 (by simp [r0])]; simp only [T2, r0, Fin.zero_eta,
-          Matrix.cons_val_zero, Matrix.cons_val_one, hsa', one_mul]; rfl,
-        by rw [hMc r1, hSum2 r1 (by simp [r1])]; simp only [T2, r1, Fin.mk_one,
-          Matrix.cons_val_zero, Matrix.cons_val_one]; ring,
-        fun r hr => by
-          rw [hMc r, hBc]; simp only [Matrix.mulVec, dotProduct]
-          exact Finset.sum_eq_zero fun l _ => by
-            by_cases hl : (l : ℕ) < 2
-            · dsimp only [Tm]
-              rw [blockDiag2Id_apply_ge _ (show ¬ (r : ℕ) < 2 by omega)]; simp [show r ≠ l by omega]
-            · simp only [hl, ↓reduceDIte, mul_zero]⟩
-    · intro r hr; let i : Fin (m - 2) := ⟨r.val - 2, by omega⟩
-      have hri : (⟨2 + i.val, by omega⟩ : Fin m) = r := Fin.ext (by simp [i]; omega)
-      have hBr : Bᵀ *ᵥ Pi.single r 1 = fun (j : Fin n) =>
-          if hj : (j : ℕ) < 2 then
-            (vBlkRect hm hn B *ᵥ ![-s 1, s 0]) i * (![-a 1, a 0] : Fin 2 → ℂ) ⟨j.val, hj⟩
-          else 0 := funext fun j => by
-        rw [Matrix.mulVec_single_one, Matrix.col_apply, Matrix.transpose_apply]
-        by_cases hj : (j : ℕ) < 2
-        · simp only [hj, ↓reduceDIte]; simpa [vBlkRect_apply, hri] using hVfact B hB i ⟨j.val, hj⟩
-        · simp only [hj, ↓reduceDIte]; exact hY0 B hB r hr j (by omega)
-      have hMr (c : Fin n) : M r c = (Tinᵀ *ᵥ (Bᵀ *ᵥ Pi.single r 1)) c := by
-        simpa [Matrix.mulVec_single_one, Matrix.transpose_apply] using congrFun (show
-          Mᵀ *ᵥ Pi.single r 1 = Tinᵀ *ᵥ (Bᵀ *ᵥ Pi.single r 1) by
-            rw [show Mᵀ = Tinᵀ * Bᵀ * Tmᵀ by simp [M, Matrix.transpose_mul, Matrix.mul_assoc],
-              Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hTmr r hr]) c
-      have hSum2 (c : Fin n) (hc : (c : ℕ) < 2) : (Tinᵀ *ᵥ (Bᵀ *ᵥ Pi.single r 1)) c =
-          (vBlkRect hm hn B *ᵥ ![-s 1, s 0]) i *
-            (T2i 0 ⟨c.val, hc⟩ * (-a 1) + T2i 1 ⟨c.val, hc⟩ * a 0) := by
-        rw [hBr]; simp only [Matrix.mulVec, dotProduct]
-        rw [sum_fin_two_of_eq_zero_ge (by omega) _ (fun l hl => by
-          have hlt : ¬ (l : ℕ) < 2 := by omega
-          simp only [hlt, ↓reduceDIte, mul_zero])]
-        simp only [Tin, blockDiag2Id, Matrix.transpose_apply, Matrix.of_apply, hc,
-          Nat.reduceLT, ↓reduceDIte, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero,
-          Matrix.cons_val_one]; ring
-      exact ⟨by rw [hMr c0, hSum2 c0 (by simp [c0])]; simp only [T2i, c0, Fin.zero_eta,
-          Matrix.cons_val_zero, Matrix.cons_val_one]; ring,
-        by rw [hMr c1, hSum2 c1 (by simp [c1])]; simp only [T2i, c1, Fin.mk_one,
-          Matrix.cons_val_zero, Matrix.cons_val_one]
-           linear_combination (vBlkRect hm hn B *ᵥ ![-s 1, s 0]) i * hsa'⟩
-  have hRank'' (M : Matrix (Fin m) (Fin n) ℂ) (hM : M ∈ S'') :
-      finrank ℂ (range M.mulVecLin) ≤ 2 := by
-    obtain ⟨B, hB, rfl⟩ := hM
-    exact (finrank_mono (show range (Tm * B * Tin).mulVecLin ≤ (range B.mulVecLin).map Tm.mulVecLin
-      by rintro _ ⟨v, rfl⟩; exact ⟨B *ᵥ (Tin *ᵥ v), ⟨Tin *ᵥ v, rfl⟩, by
-        simp [Matrix.mulVec_mulVec, Matrix.mul_assoc]⟩)).trans
-      ((Submodule.finrank_map_le _ _).trans (hRank' B hB))
-  have hM10 (M : S'') : M.val r1 c0 = 0 := by
-    let e02 : S'' →ₗ[ℂ] ℂ := ⟨⟨fun Z => Z.val r0 c2, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-    let e21 : S'' →ₗ[ℂ] ℂ := ⟨⟨fun Z => Z.val r2 c1, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-    let e10 : S'' →ₗ[ℂ] ℂ := ⟨⟨fun Z => Z.val r1 c0, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-    obtain ⟨Bp, hBp, hp0⟩ := hp0nz; obtain ⟨Bq, hBq, hq0⟩ := hq0nz
-    exact mul_three_lin_force_third e02 e21 e10 (fun Z => by
-      obtain ⟨B, hB, hZeq⟩ := Z.property; obtain ⟨hC, hR⟩ := hS''form B hB
-      have h12 := (hC c2 (by simp [c2])).2.1; have h20 := (hR r2 (by simp [r2])).1
-      have h22 := (hC c2 (by simp [c2])).2.2 r2 (by simp [r2])
-      have hm' := submatrix_three_det_eq_zero_of_rank_le_two_rect (hRank'' Z.val Z.property)
-        ![r0, r1, r2] ![c0, c1, c2]
-      rw [Matrix.det_fin_three] at hm'
-      simp only [Matrix.submatrix_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, ← hZeq, lrT,
-        LinearMap.coe_mk, AddHom.coe_mk] at hm'
-      change Z.val r0 c2 * Z.val r2 c1 * Z.val r1 c0 = 0; rw [← hZeq]
-      change (Tm * B * Tin) r0 c2 * (Tm * B * Tin) r2 c1 * (Tm * B * Tin) r1 c0 = 0
-      rw [h12, h20, h22] at hm'; linear_combination hm')
-      ⟨⟨Tm * Bp * Tin, ⟨Bp, hBp, rfl⟩⟩, by
-        change (Tm * Bp * Tin) r0 c2 ≠ 0; rw [((hS''form Bp hBp).1 c2 (by simp [c2])).1]; exact hp0⟩
-      ⟨⟨Tm * Bq * Tin, ⟨Bq, hBq, rfl⟩⟩, by
-        change (Tm * Bq * Tin) r2 c1 ≠ 0; rw [((hS''form Bq hBq).2 r2 (by simp [r2])).2]; exact hq0⟩
-      M
-  let V'' : Submodule ℂ (Fin n → ℂ) := ker (LinearMap.proj (R := ℂ) (φ := fun _ : Fin n => ℂ) c1)
-  let W'' : Submodule ℂ (Fin m → ℂ) := ℂ ∙ (Pi.single r0 (1 : ℂ) : Fin m → ℂ)
-  have hV'' : finrank ℂ V'' = n - 1 := by
-    have hr := LinearMap.finrank_range_add_finrank_ker
-      (LinearMap.proj (R := ℂ) (φ := fun _ : Fin n => ℂ) c1)
-    rw [LinearMap.range_eq_top.mpr fun c => ⟨Pi.single c1 c, by simp⟩,
-      finrank_top, Module.finrank_self, Module.finrank_fin_fun] at hr
-    change finrank ℂ (ker (LinearMap.proj (R := ℂ) (φ := fun _ : Fin n => ℂ) c1)) = n - 1; omega
-  have hW'' : finrank ℂ W'' = 1 :=
-    finrank_span_singleton fun h => (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h r0)
-  have hinjTin : Function.Injective Tin.mulVecLin := fun _ _ h => by
-    simpa [Matrix.mulVec_mulVec, hTnTi] using congrArg (Tn *ᵥ ·) h
-  have hinjTim : Function.Injective Tim.mulVecLin := fun _ _ h => by
-    simpa [Matrix.mulVec_mulVec, hTmTi] using congrArg (Tm *ᵥ ·) h
-  refine ⟨V''.map Tin.mulVecLin, W''.map Tim.mulVecLin,
-    (Submodule.equivMapOfInjective _ hinjTin V'').symm.finrank_eq.trans hV'',
-    (Submodule.equivMapOfInjective _ hinjTim W'').symm.finrank_eq.trans hW'', ?_⟩
-  rintro B hB _ ⟨v, hv, rfl⟩
-  refine mem_map.mpr ⟨(Tm * B * Tin) *ᵥ v, ?_, by
-    simp only [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hTiTm,
-      Matrix.one_mul]⟩
-  obtain ⟨hC, hR⟩ := hS''form B hB; have hv1 : v c1 = 0 := mem_ker.mp hv
-  have h10 : (Tm * B * Tin) r1 c0 = 0 := hM10 ⟨Tm * B * Tin, ⟨B, hB, rfl⟩⟩
-  refine Submodule.mem_span_singleton.mpr ⟨((Tm * B * Tin) *ᵥ v) r0, funext fun r => ?_⟩
-  by_cases hr0 : r = r0
-  · subst hr0; simp
-  · simp only [Pi.smul_apply, Pi.single_eq_of_ne hr0, smul_zero]; symm
-    simp only [Matrix.mulVec, dotProduct]; have hr0' : (r : ℕ) ≠ 0 := fun h => hr0 (Fin.ext h)
-    refine Finset.sum_eq_zero fun c _ => ?_
-    by_cases hc : 2 ≤ (c : ℕ)
-    · by_cases hr1 : r = r1
-      · subst hr1; rw [(hC c hc).2.1, zero_mul]
-      · rw [(hC c hc).2.2 r (by have : (r : ℕ) ≠ 1 := fun h => hr1 (Fin.ext h); omega), zero_mul]
-    · rcases (by omega : (c : ℕ) = 0 ∨ (c : ℕ) = 1) with hc0 | hc1
-      · have hceq : c = c0 := Fin.ext hc0; subst hceq
-        by_cases hr1 : r = r1
-        · subst hr1; rw [h10, zero_mul]
-        · rw [(hR r (by have : (r : ℕ) ≠ 1 := fun h => hr1 (Fin.ext h); omega)).1, zero_mul]
-      · rw [show c = c1 from Fin.ext hc1, hv1, mul_zero]
-
 /-- **Rectangular rank-`≤ 2` `(n - 1, 1)`-compression (`m ≥ 3`, `n ≥ 4`).** Every kernel-free
 complex subspace `S ≤ M_{m × n}(ℂ)` whose elements all have rank at most `2` is
 `(n - 1, 1)`-compressed: there exist `V ≤ ℂ^n` of dimension `n - 1` and `W ≤ ℂ^m` of dimension `1`
-with `M *ᵥ v ∈ W` for all `M ∈ S` and `v ∈ V`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+with `M *ᵥ v ∈ W` for all `M ∈ S` and `v ∈ V`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_two_compressed_pred_one_rect {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n)
     (S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ))
     (hNoR : ∀ x : Fin n → ℂ, (∀ M ∈ S, M *ᵥ x = 0) → x = 0)
@@ -761,71 +580,25 @@ theorem rank_le_two_compressed_pred_one_rect {m n : ℕ} (hm : 3 ≤ m) (hn : 4 
     (hRank : ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ 2) :
     ∃ (V : Submodule ℂ (Fin n → ℂ)) (W : Submodule ℂ (Fin m → ℂ)),
       finrank ℂ V = n - 1 ∧ finrank ℂ W = 1 ∧ ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W := by
-  have hNotLe1 : ¬ ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ 1 := fun h1 => by
-    rcases rank_le_one_dichotomy_rect S h1 with ⟨a, _, hImg⟩ | ⟨V, hV, hKer⟩
-    · let r0 : Fin m := ⟨0, by omega⟩; let r1 : Fin m := ⟨1, by omega⟩
-      have h01 : r0 ≠ r1 := fun h => by simpa [r0, r1] using congrArg Fin.val h
-      obtain ⟨y, hy0, hya⟩ : ∃ y : Fin m → ℂ, y ≠ 0 ∧ y ⬝ᵥ a = 0 := by
-        by_cases h0 : a r0 = 0
-        · exact ⟨Pi.single r0 1, fun h => (one_ne_zero : (1 : ℂ) ≠ 0)
-            (by simpa using congrFun h r0), by simp [h0]⟩
-        · exact ⟨(-a r1) • Pi.single r0 1 + a r0 • Pi.single r1 1,
-            fun h => h0 (by simpa [Pi.single_eq_of_ne h01.symm] using congrFun h r1),
-            by simp [add_dotProduct, smul_dotProduct]; ring⟩
-      exact hy0 (hNoL y fun M hM => funext fun j => by
-        rw [show (Mᵀ *ᵥ y) j = y ⬝ᵥ (M *ᵥ Pi.single j 1) by
-          rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, dotProduct_single, mul_one]]
-        obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hImg M hM ⟨Pi.single j 1, rfl⟩)
-        rw [show M *ᵥ Pi.single j 1 = c • a from hc.symm, dotProduct_smul, hya, smul_zero]; rfl)
-    · obtain ⟨x, hxV, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := V)
-        fun hb => by rw [hb, finrank_bot] at hV; omega
-      exact hx0 (hNoR x fun M hM => hKer M hM x hxV)
-  push Not at hNotLe1; obtain ⟨A, hAS, hAgt1⟩ := hNotLe1
-  have hA2 : finrank ℂ (range A.mulVecLin) = 2 := by have := hRank A hAS; omega
-  obtain ⟨P, Q, ⟨⟨P, Pinv, hPPi, hPiP⟩, rfl⟩, ⟨⟨Q, Qinv, hQQi, hQiQ⟩, rfl⟩, hPAQ⟩ :=
-    exists_units_mul_eq_diag11_rect hA2
-  let lr : Matrix (Fin m) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin n) ℂ :=
-    ⟨⟨fun M => P * M * Q, fun _ _ => by simp [Matrix.mul_add, Matrix.add_mul]⟩, fun _ _ => by simp⟩
-  let S' : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ) := S.map lr
-  have hNoR' (x : Fin n → ℂ) (hx : ∀ M ∈ S', M *ᵥ x = 0) : x = 0 := by
-    have hQx : Q *ᵥ x = 0 := hNoR (Q *ᵥ x) fun M hM => by
-      simpa [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hPiP] using
-        congrArg (Pinv *ᵥ ·) (hx (P * M * Q) ⟨M, hM, rfl⟩)
-    simpa [Matrix.mulVec_mulVec, hQiQ] using congrArg (Qinv *ᵥ ·) hQx
-  have hNoL' (y : Fin m → ℂ) (hy : ∀ M ∈ S', Mᵀ *ᵥ y = 0) : y = 0 := by
-    have hPy : Pᵀ *ᵥ y = 0 := hNoL (Pᵀ *ᵥ y) fun M hM => by
-      have h1 := congrArg (Qinvᵀ *ᵥ ·) (hy (P * M * Q) ⟨M, hM, rfl⟩)
-      rwa [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.mulVec_mulVec, Matrix.mulVec_zero,
-        ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.transpose_mul, hQQi,
-        Matrix.transpose_one, Matrix.one_mul, ← Matrix.mulVec_mulVec] at h1
-    simpa [Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hPPi] using congrArg (Pinvᵀ *ᵥ ·) hPy
-  have hRank' : ∀ M ∈ S', finrank ℂ (range M.mulVecLin) ≤ 2 := by
-    rintro _ ⟨B, hBS, rfl⟩
-    exact (finrank_mono (show range (P * B * Q).mulVecLin ≤ (range B.mulVecLin).map P.mulVecLin by
-      rintro _ ⟨v, rfl⟩; exact ⟨B *ᵥ (Q *ᵥ v), ⟨Q *ᵥ v, rfl⟩, by
-        simp [Matrix.mulVec_mulVec, Matrix.mul_assoc]⟩)).trans
-      ((Submodule.finrank_map_le _ _).trans (hRank B hBS))
-  obtain ⟨a, s, hsa, hY0, hUfact, hVfact, hp0nz, hq0nz⟩ :=
-    rank_le_two_diag11_rect_factor hm hn S' ⟨A, hAS, hPAQ⟩ hNoR' hNoL' hRank'
-  obtain ⟨V', W', hV', hW', hComp'⟩ :=
-    rank_le_two_diag11_rect_finish hm hn S' hRank' hsa hY0 hUfact hVfact hp0nz hq0nz
-  have hinjQ : Function.Injective Q.mulVecLin := fun _ _ h => by
-    simpa [Matrix.mulVec_mulVec, hQiQ] using congrArg (Qinv *ᵥ ·) h
-  have hinjPi : Function.Injective Pinv.mulVecLin := fun _ _ h => by
-    simpa [Matrix.mulVec_mulVec, hPPi] using congrArg (P *ᵥ ·) h
-  refine ⟨V'.map Q.mulVecLin, W'.map Pinv.mulVecLin,
-    (Submodule.equivMapOfInjective _ hinjQ V').symm.finrank_eq.trans hV',
-    (Submodule.equivMapOfInjective _ hinjPi W').symm.finrank_eq.trans hW',
-    fun M hM _ hw => by
-      obtain ⟨v, hv, rfl⟩ := hw
-      exact mem_map.mpr ⟨(P * M * Q) *ᵥ v, hComp' _ ⟨M, hM, rfl⟩ v hv, by
-        simp only [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hPiP,
-          Matrix.one_mul]⟩⟩
+  rcases exists_range_le_or_line_of_finrank_range_le_two
+      (S := S.map (Matrix.toLin' (R := ℂ)).toLinearMap)
+      (by rintro _ ⟨M, hM, rfl⟩; exact hRank M hM) (by simpa using hn)
+      (fun x hx ↦ hNoR x fun M hM ↦ hx _ (mem_map_of_mem hM))
+      with ⟨W, hW, h⟩ | ⟨V, L, hV, hL, h⟩
+  · obtain ⟨U, hU, hUdim⟩ : ∃ U : Submodule ℂ (Fin m → ℂ),
+        (∀ x, x ∈ U ↔ ∀ y ∈ W, y ⬝ᵥ x = 0) ∧ finrank ℂ U + finrank ℂ W = m :=
+      ⟨_, fun _ ↦ Iff.rfl, finrank_dotProduct_annihilator_add _⟩
+    obtain ⟨y, hy, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := U) fun hb ↦ by
+      rw [hb, finrank_bot] at hUdim; omega
+    exact (hy0 (hNoL y fun M hM ↦ dotProduct_eq_zero _ fun x ↦ by
+      rw [Matrix.mulVec_transpose, ← Matrix.dotProduct_mulVec, dotProduct_comm]
+      exact (hU y).mp hy _ (h _ (mem_map_of_mem hM) ⟨x, rfl⟩))).elim
+  · rw [Module.finrank_fin_fun] at hV
+    exact ⟨V, L, by omega, hL, fun M hM ↦ h _ (mem_map_of_mem hM)⟩
 
 /-- **Arbitrary-dimension square rank-`≤ 2` `(d - 1, 1)`-compression (`d ≥ 4`).** Every kernel-free
 complex subspace `S ≤ M_d(ℂ)` whose elements all have rank at most `2` is `(d - 1, 1)`-compressed.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem allSingular_rank_le_two_compressed_pred_one {d : ℕ} (hd : 4 ≤ d)
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hNoR : ∀ x : Fin d → ℂ, (∀ M ∈ S, M *ᵥ x = 0) → x = 0)

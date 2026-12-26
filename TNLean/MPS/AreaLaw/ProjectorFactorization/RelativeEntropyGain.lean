@@ -17,6 +17,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Complex.ExponentialBounds
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Entropy.RegionEntropy
 
@@ -233,7 +234,7 @@ end
 
 section
 
-open ManyBody (interval mem_interval)
+open ManyBody (interval interval_mono mem_interval)
 
 open Matrix
 open scoped ComplexOrder InnerProductSpace Kronecker Matrix.Norms.L2Operator MatrixOrder
@@ -314,11 +315,7 @@ theorem relent_of_projectorFactorization
   have hE1 : (1 - OBᴴ * OB).PosSemidef :=
     Matrix.le_iff.mp ((CStarAlgebra.norm_le_one_iff_of_nonneg _ hE.nonneg).mp hEn)
   have hSBh : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OBᴴ SB :=
-    ⟨fun σ τ ⟨v, hv, hne⟩ ↦ by
-      rw [conjTranspose_apply, hSB.1 τ σ ⟨v, hv, hne.symm⟩, star_zero],
-      fun σ τ σ' τ' h1 h2 h3 h4 ↦ by
-        rw [conjTranspose_apply, conjTranspose_apply,
-          hSB.2 τ σ τ' σ' h2 h1 (fun v hv ↦ (h3 v hv).symm) (fun v hv ↦ (h4 v hv).symm)]⟩
+    star_mem (show OB ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) SB from hSB)
   have hEsupp : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (OBᴴ * OB) (A ∪ B) :=
     (hSBh.mul hSB).mono (hU ▸ hSBi)
   -- the expectation of `E` in `Ω`
@@ -334,16 +331,10 @@ theorem relent_of_projectorFactorization
   -- the expectation `x` of `E` in the product state `σ`
   have hσ := cutProductState_posSemidef c Ω
   have hσ1 := trace_cutProductState c hΩ
-  have hP₀ : IsStarProjection (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) := by
-    have hunit : star (WithLp.ofLp Ω) ⬝ᵥ WithLp.ofLp Ω = 1 := by
-      have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) Ω
-      rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm, hΩ] at h
-      simpa only [Complex.coe_algebraMap, Complex.ofReal_one, one_pow] using h
-    exact ⟨by simp only [IsIdempotentElem, vecMulVec_mul_vecMulVec, hunit, one_smul],
-      (posSemidef_vecMulVec_self_star _).isHermitian⟩
   have hZEZ : ‖OL * OR * (OBᴴ * OB) * (OL * OR) -
       vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤ 2 * ε + ε ^ 2 := by
-    have h := Matrix.norm_mul_conjTranspose_mul_self_mul_sub_le hP₀ hZ hprodZ
+    have h := Matrix.norm_mul_conjTranspose_mul_self_mul_sub_le
+      (Matrix.isStarProjection_vecMulVec_of_norm_eq_one hΩ) hZ hprodZ
     rwa [Matrix.mul_assoc (OL * OR) OBᴴ OB] at h
   have hx := Matrix.re_trace_mul_le_of_projection_sandwich hσ hσ1 hE hEn hZ hZEZ
   have hy := one_sub_two_mul_sq_le_re_trace_cutProductState_mul hΩ hOL hOR
@@ -419,19 +410,9 @@ theorem relent_of_projectorFactorization_of_le_entropy (hq : 2 ≤ q)
         ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L c (c + l)) -
         (1 - 2 * ((2 * C₁) * Real.exp (-(l / ξ')))) * (l / ξ') + Real.log (2 * C₁) +
         relentConst := by
-  have hfactS : ∀ m : ℕ, c + m ≤ L → ∃ (OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-      (SB SL SR : Finset (Fin L)),
-      IsStarProjection OL ∧ IsStarProjection OR ∧ Commute OL OR ∧ ‖OB‖ ≤ 1 ∧
-      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OL SL ∧ SL ⊆ interval L 0 c ∧
-      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OR SR ∧ Disjoint SR (interval L 0 c) ∧
-      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OB SB ∧ SB ⊆ interval L (c - m) (c + m) ∧
-      ‖OB * OL * OR - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤
-        C₁ * Real.exp (-(m / ξ')) := by
-    intro m hm
-    obtain ⟨OB, OL, OR, hOL, hOR, hcomm, hOB, hSB, hSL, hSR, hprod⟩ := hfact m hm
-    exact ⟨OB, OL, OR, _, _, _, hOL, hOR, hcomm, hOB, hSL, subset_rfl, hSR, disjoint_compl_left,
-      hSB, subset_rfl, hprod⟩
-  refine relent_of_projectorFactorization hΩ hξ hC₁ (hfactS l hcl) ?_
+  obtain ⟨OB, OL, OR, hOL, hOR, hcomm, hOB, hSB, hSL, hSR, hprod⟩ := hfact l hcl
+  refine relent_of_projectorFactorization hΩ hξ hC₁ ⟨OB, OL, OR, _, _, _, hOL, hOR, hcomm, hOB, hSL,
+    subset_rfl, hSR, disjoint_compl_left, hSB, subset_rfl, hprod⟩ ?_
   obtain ⟨r, w, ψ, hw, hrank, hnorm, htr⟩ := exists_cutProductState_decomposition c hΩ
   rw [trace_cutProductState_mul_vecMulVec_eq_sum htr]
   set P := ∑ i, w i * ‖⟪ψ i, Ω⟫_ℂ‖ ^ 2 with hPdef
@@ -449,12 +430,9 @@ theorem relent_of_projectorFactorization_of_le_entropy (hq : 2 ≤ q)
       ‖OB * OL * OR - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤
         C₁ * Real.exp (-(m / ξ')) := by
     intro m hm
-    obtain ⟨OB, OL, OR, SB, SL, SR, -, -, -, -, hSL, hSLc, hSR, hSRc, hSB, hSBi, hprod⟩ :=
-      hfactS m hm
-    refine ⟨OB, OL, OR, SB, SL, SR, hSB, fun i hi ↦ ?_, hSL, hSLc, hSR, hSRc, hprod⟩
-    have := hSBi hi
-    rw [mem_interval] at this
-    exact mem_interval.mpr ⟨Nat.zero_le _, this.2⟩
+    obtain ⟨OB, OL, OR, -, -, -, -, hSB, hSL, hSR, hprod⟩ := hfact m hm
+    exact ⟨OB, OL, OR, _, _, _, hSB, ManyBody.interval_mono (Nat.zero_le _) le_rfl, hSL, subset_rfl,
+      hSR, disjoint_compl_left, hprod⟩
   have hboot := entropy_le_of_overlap_schmidtRank_mixture_of_factorization hq hΩ c hξ hC₁
     hfact' le_rfl w ψ hw hrank hnorm hP hPdef.symm
   -- `2 C₁² / P < C₁ e^{l/ξ'}`, so the bootstrap bound falls below the window condition.
@@ -462,7 +440,6 @@ theorem relent_of_projectorFactorization_of_le_entropy (hq : 2 ≤ q)
     rw [← Real.exp_add]; simp
   have hratio : 2 * C₁ ^ 2 / P < C₁ * Real.exp (l / ξ') := by
     rw [div_lt_iff₀ hP]
-    have hC : 0 < C₁ := by linarith only [hC₁]
     have hE : 0 < Real.exp (l / ξ') := Real.exp_pos _
     calc 2 * C₁ ^ 2 = C₁ * Real.exp (l / ξ') * (2 * ε) := by
           rw [hε]; linear_combination (-(2 * C₁ ^ 2)) * hexp
@@ -499,7 +476,7 @@ open ManyBody (IsGapped groundSpace)
 
 namespace TNLean.MPS.AreaLaw.Hastings
 
-/-- **Eq. `relent` of Hastings' area law.** Let `R` be a range. There is a constant `K ≥ 0`,
+/-- **Eq. `relent` of Hastings' area law.** Let `R` be a range. There is a constant `K ≥ 1`,
 depending only on `R`, with the following property. Let `h` be a chain Hamiltonian of range `R`
 and term norm at most `J ≥ 0` with a gapped ground state `Ω` and gap `ΔE > 0`, let
 `ζ = lemmaOneEndpointLength R J ΔE`, `ξ' = 6ζ` and `C₁ = K ζ³`, and let `c` be a cut and `l` a
@@ -514,7 +491,7 @@ For local dimension `q = 1` the window condition never holds, since the entropy 
 Hastings, arXiv:0705.2024v4, `law16.tex`, eq. `relent` (lines 234–242), proved at
 lines 413–503, with the constants of the module docstring. -/
 theorem exists_relent_of_isGapped (R : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ {J ΔE : ℝ}, 0 ≤ J → 0 < ΔE →
+    ∃ K : ℝ, 1 ≤ K ∧ ∀ {J ΔE : ℝ}, 0 ≤ J → 0 < ΔE →
       ∀ {L q : ℕ} [NeZero q] (h : ChainInteraction L q R) (_ : ∀ X, (h.term X).IsHermitian)
           (_ : ∀ X, ‖h.term X‖ ≤ J) {E₀ : ℝ}
       {Ω : EuclideanSpace ℂ (Fin L → Fin q)}, ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ ΔE →

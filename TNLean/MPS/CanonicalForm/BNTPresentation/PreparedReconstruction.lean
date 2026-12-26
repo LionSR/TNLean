@@ -130,7 +130,6 @@ theorem _root_.MPTensor.CanonicalFormData.exists_isLeftCanonicalBNTPresentation_
           ∀ i, A i = Uᴴ *
             ((X : Matrix _ _ ℂ) * P.toTensor i *
               (↑(X⁻¹) : Matrix _ _ ℂ)) * U := by
-  have : ∀ k, NeZero (data.dim k) := fun k => ⟨(data.dim_pos k).ne'⟩
   choose σ _ _ hTP hGauge _ _ using fun k => (data.blocks_normal k).exists_tpGauge
   obtain ⟨P, hBNT, hTotal, Y, hY⟩ :=
     exists_isLeftCanonicalBNTPresentation_exact_of_normalTensor_blocks data.weights

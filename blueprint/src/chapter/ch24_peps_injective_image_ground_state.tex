@@ -1,0 +1,58 @@
+\section{Injective images of unique ground states}
+\label{sec:peps_injective_image_ground_state}
+
+\begin{theorem}[Ground spaces under injective site maps]
+    \label{thm:peps_injective_image_ground_state}
+    \lean{TNLean.PEPS.hamiltonian_ofPlace_mulVec_eq_zero_iff_exists_piKronecker,
+        TNLean.PEPS.ker_hamiltonian_ofPlace_eq_map_piKronecker,
+        TNLean.PEPS.ker_hamiltonian_ofPlace_eq_span_piKronecker}
+    \leanok
+    Let regions $R_1,\dots,R_m$ cover a finite set of sites, let $P_v$ be an injective linear map at
+    every site $v$, and write $P_R=\bigotimes_{v\in R}P_v$. Let $h_i\ge0$ act on $R_i$, and let
+    $k_i\ge0$ act on $R_i$ after the maps, with $\ker k_i=P_{R_i}\ker h_i$. Then
+    \begin{align*}
+        \ker\sum_ik_i & =\Bigl(\bigotimes_vP_v\Bigr)\ker\sum_ih_i.
+    \end{align*}
+    In particular, if $\ket\Omega$ is the unique ground state of $\sum_ih_i$ and has energy zero,
+    then $\bigl(\bigotimes_vP_v\bigr)\ket\Omega$ is the unique ground state of $\sum_ik_i$
+    \cite[Section~IV.C]{Cirac2021Matrix}. The first identity holds for any subspaces $G_i$ in place
+    of $\ker h_i$, with the vectors that lie in $G_i\otimes\mathcal H_{R_i^c}$ for every $i$ on the
+    right.
+\end{theorem}
+\begin{proof}\leanok
+    The kernel of a sum of positive terms is the intersection of the kernels, and the image of a
+    vector of $\ker h_i\otimes\mathcal H_{R_i^c}$ under $\bigotimes_vP_v$ lies in
+    $\ker k_i\otimes\mathcal H_{R_i^c}$. Conversely, let $\psi$ be in the kernel of all $k_i$, and
+    let $L_vP_v=\Id$. Every $v$ lies in some $R_i$, so $\psi$ is in the image of $P_{R_i}$, hence of
+    $P_v$, and $P_vL_v\psi=\psi$. Therefore $\psi=\bigl(\bigotimes_vP_v\bigr)\varphi$ with
+    $\varphi=\bigl(\bigotimes_vL_v\bigr)\psi$. For every $i$, $\psi$ lies in
+    $P_{R_i}\ker h_i\otimes\mathcal H_{R_i^c}$, so $\varphi$ lies in
+    $\ker h_i\otimes\mathcal H_{R_i^c}$.
+\end{proof}
+
+\begin{theorem}[Semi-injective PEPS]
+    \label{thm:peps_semi_injective_ground_state}
+    \lean{TNLean.PEPS.SitePieces, TNLean.PEPS.plaquetteProduct, TNLean.PEPS.plaquetteSites,
+        TNLean.PEPS.mem_plaquetteSites, TNLean.PEPS.plaquetteSpace,
+        TNLean.PEPS.ker_hamiltonian_ofPlace_plaquetteProduct_eq_span}
+    \leanok
+    \uses{thm:peps_injective_image_ground_state}
+    Let every plaquette $q$ carry finitely many particles in a state $\ket{\phi_q}\ne0$. Each
+    particle belongs to one of the sites, every site holds at least one, and $P_v$ is an injective
+    map on all particles at $v$:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, gray \face p..p+(2,2) \for p={(0,0),(3,0),(6,0),(0,3),(3,3),(6,3)} \\ : face, orange \face p..p+(1.8,1.8) \for p={(1.6,1.6),(4.6,1.6)} \\ : point \at p+q \for p={(0,0),(3,0),(6,0),(0,3),(3,3),(6,3)}, q={(0,0),(2,0),(0,2),(2,2)} \\ \phi_q : text \at p+(1,1) \for p={(0,0),(3,0),(6,0),(0,3),(3,3),(6,3)} \\ P_v : text \at p+(.9,.9) \for p={(1.6,1.6),(4.6,1.6)} } \]
+    \end{tnmath}
+    Let $k_q\ge0$ act on the sites of $q$, with kernel the
+    image under the maps $P_v$ of the vectors $\ket{\phi_q}\otimes\ket\chi$, where $\ket\chi$ is a
+    state of the particles of the other plaquettes at these sites. Then the ground space of $\sum_qk_q$
+    is spanned by $\bigl(\bigotimes_vP_v\bigr)\bigotimes_q\ket{\phi_q}$
+    \cite[Section~IV.C]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_injective_image_ground_state}
+    By Theorem~\ref{thm:peps_injective_image_ground_state} it is enough to find the vectors that
+    contain the factor $\ket{\phi_q}$ for every $q$. Take a configuration $z$ of the particles with
+    $\phi_q(z)\ne0$ for all $q$. Replacing the entries of $x$ by those of $z$ on one plaquette after
+    the other gives $\psi(x)\prod_q\phi_q(z)=\psi(z)\prod_q\phi_q(x)$.
+\end{proof}

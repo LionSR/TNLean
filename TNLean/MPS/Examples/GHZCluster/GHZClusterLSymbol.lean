@@ -284,10 +284,6 @@ private theorem commPhase_stabilizerCocycle :
     Units.val_one, Units.val_inv_eq_inv_val, z4z2LSymbol_zero_sq_v.1, z4z2LSymbol_zero_sq_v.2]
   field_simp
 
-private theorem units_neg_one_ne_one : (-1 : ℂˣ) ≠ 1 := fun h ↦ by
-  have := congrArg Units.val h
-  norm_num at this
-
 /-- **The stabilizer class is nontrivial**: the class of `ψ` in `H²(H, ℂˣ)` is not zero, since
 the action tensors `X` of `(2,0)` and `Z` of `(0,1)` anticommute (arXiv:2502.20257,
 lines 4489–4490). -/
@@ -295,7 +291,7 @@ theorem z4z2StabilizerCocycle_H2π_ne_zero :
     groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
       z4z2StabilizerCocycle_isMulCocycle₂) ≠ 0 :=
   ScalarCocycle.H2π_ne_zero_of_commPhase_ne_one _ (mul_comm _ _)
-    (by rw [commPhase_stabilizerCocycle]; exact units_neg_one_ne_one)
+    (by rw [commPhase_stabilizerCocycle]; exact neg_units_ne_self _)
 
 /-- **No two-cocycle of `ℤ₄ × ℤ₂` has a commutator phase other than one at `(u², v)`**: the
 commutator phase is a bicharacter of the commutative group, so `c(u², v) = c(u, v²) = 1`. -/
@@ -318,7 +314,7 @@ theorem z4z2StabilizerCocycle_not_extends :
     at h
   have hc := commPhase_stabilizerCocycle
   rw [ScalarCocycle.commPhase] at hc
-  exact units_neg_one_ne_one (hc.symm.trans h)
+  exact neg_units_ne_self _ (hc.symm.trans h)
 
 /-- **The stabilizer class is not a restriction**: the class of `ψ` is not in the image of the
 restriction map `H²(ℤ₄ × ℤ₂, ℂˣ) → H²(H, ℂˣ)` (arXiv:2502.20257, line 4385). -/

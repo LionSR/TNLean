@@ -21,15 +21,10 @@ WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
 echo "==> Copying blueprint sources..."
-mkdir -p "$WORK_DIR/blueprint/src" "$WORK_DIR/.deps/tenkz/tex"
-rsync -a --exclude='.tenkz_svg_cache/' \
-  "$REPO_ROOT/blueprint/src/" "$WORK_DIR/blueprint/src/"
-if [ -z "${TENKZ_ROOT:-}" ]; then
-  python3 "$REPO_ROOT/scripts/tenkz/fetch_tenkz.py"
-fi
-TENKZ_TEX="$(PYTHONPATH="$REPO_ROOT/scripts" python3 -c \
-  'from tenkz_paths import tenkz_tex; print(tenkz_tex())')"
-cp -R "$TENKZ_TEX" "$WORK_DIR/.deps/tenkz/tex/tenkz"
+mkdir -p "$WORK_DIR/blueprint/src" "$WORK_DIR/.deps/tenkz/v2"
+cp -R "$REPO_ROOT/blueprint/src/." "$WORK_DIR/blueprint/src/"
+python3 "$REPO_ROOT/scripts/tenkz/fetch_tenkz.py"
+cp -R "$REPO_ROOT/.deps/tenkz/v2/tex" "$REPO_ROOT/.deps/tenkz/v2/blueprint" "$WORK_DIR/.deps/tenkz/v2/"
 
 # Verify that the dedicated router contains the exact focused-volume chapter
 # sequence, in order and without duplicates.
@@ -60,8 +55,7 @@ fi
 # the XeLaTeX route explicitly, with the same flags as the complete volume.
 echo "==> Building with latexmk (XeLaTeX)..."
 (cd "$WORK_DIR/blueprint/src" \
-  && TENKZ_ROOT="$WORK_DIR/.deps/tenkz" \
-     latexmk -pdfxe -pdfxelatex='xelatex -synctex=1 %O %S' \
+  && latexmk -pdfxe -pdfxelatex='xelatex -synctex=1 %O %S' \
        -interaction=nonstopmode print_ft_mps.tex)
 
 mkdir -p "$REPO_ROOT/blueprint/print"

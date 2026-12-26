@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import QICLean.ManyBody.Hamiltonian.Martingale.DifferenceProjections
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
 import QICLean.Analysis.Projection.CommutingProjectionProduct
@@ -110,9 +111,9 @@ theorem hamiltonian_prefix_parentChainInteraction_commute_restrict
               n).hamiltonian).comp
         (Matrix.toEuclideanLin
             ((parentChainInteraction A L N).restrict fun i ↦ i.val + L ≤ m).hamiltonian) := by
-  rw [← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul]
-  exact congrArg _ (ManyBody.Interaction.commute_hamiltonian_restrict _ _ fun i j hi hj ↦
-    commute_parentChainInteraction_term_of_add_le A (by omega)).eq
+  rw [← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same]
+  exact congrArg _ (ManyBody.LocalInteraction.commute_hamiltonian_restrict _ _ fun i j hi hj ↦
+    ManyBody.Interaction.commute_chainTranslates_term_of_add_le _ (by omega)).eq
 
 /-- Prefix and local-interval ground projections commute when their supporting
 Hamiltonians are disjoint.  Hamiltonian commutation makes both kernels and their
@@ -200,12 +201,11 @@ auxiliary two-interval consequence of the projector estimate in Nachtergaele,
 arXiv:cond-mat/9410110, Section 6, Lemma `commutation` (ii). -/
 theorem hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
     (A : MPTensor α (Fin D)) (R N n W : ℕ) {κ : ℝ} (hκ : 0 ≤ κ)
-    (hLeft : ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-      ((parentChainInteraction A R N).restrict fun i ↦ i.val + R ≤ n).hamiltonian) μ →
-        μ = 0 ∨ (κ : ℂ) ≤ μ)
-    (hRight : ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
+    (hLeft : HasGapAboveKernel
       ((parentChainInteraction A R N).restrict
-        fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian) μ → μ = 0 ∨ (κ : ℂ) ≤ μ)
+        fun i ↦ i.val + R ≤ n).hamiltonian κ)
+    (hRight : HasGapAboveKernel
+      ((parentChainInteraction A R N).restrict fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian κ)
     (hDefect : ‖(LinearMap.ker
         (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian)).starProjection -
       (LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A R N).restrict
@@ -213,9 +213,7 @@ theorem hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
         (LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A R N).restrict
           fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian)).starProjection‖ ≤
       (1 / 2 : ℝ)) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ ((κ / 16 : ℝ) : ℂ) ≤ μ := by
+    HasGapAboveKernel (parentChainInteraction A R N).hamiltonian (κ / 16) := by
   have hnn := fun i ↦ Matrix.nonneg_iff_posSemidef.mpr
     (posSemidef_parentChainInteraction_term A R N i)
   have hPL := Matrix.isPositive_toEuclideanLin_iff.mpr
@@ -224,9 +222,9 @@ theorem hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
     (posSemidef_hamiltonian_restrict_parentChainInteraction A R N
       fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N)
   have hLL := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
-    (ManyBody.Interaction.hamiltonian_restrict_le hnn fun i ↦ i.val + R ≤ n)
+    (ManyBody.LocalInteraction.hamiltonian_restrict_le hnn fun i ↦ i.val + R ≤ n)
   have hLR := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
-    (ManyBody.Interaction.hamiltonian_restrict_le hnn fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N)
+    (ManyBody.LocalInteraction.hamiltonian_restrict_le hnn fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N)
   have hWU := hPL.ker_le_of_le hLL
   have hWV := hPR.ker_le_of_le hLR
   have hLower : ((κ / 2 : ℝ) : ℂ) •

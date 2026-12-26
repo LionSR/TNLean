@@ -8,14 +8,10 @@ module
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-public import QICLean.Channel.TransferMatrix.Basic
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import QICLean.Analysis.FunctionalCalculus.SqrtHolder
 import QICLean.Analysis.Norm.NormedRingTelescoping
-import QICLean.Analysis.Norm.UnitNormalizationDistance
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
-import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 
 /-!
@@ -27,9 +23,9 @@ The pair on the bond leaving block `j` uses the reference of the following block
 
 **Scope restriction (ordered mixing):** these are quantitative sufficient conditions for
 arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS". They assume
-ordered-product estimates on a fixed square bond space; the corner extension is in
-`CornerReferenceOverlap`. They do not infer those estimates from qualitative finite
-correlation. See `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
+ordered-product estimates and do not infer them from qualitative finite correlation. The
+overlap estimates, for corner-supported references and for a fixed bond space, are in
+`CornerReferenceOverlap`. See `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
 
 ## References
 
@@ -67,24 +63,6 @@ theorem exists_norm_polarPos_sub_le_sqrt_transferMatrix_of_square (D : ℕ) :
       ≤ Real.sqrt (K * ‖transferMatrix (Kraus.mapLM A) - transferMatrix T‖) :=
         Real.sqrt_le_sqrt (hgram A T (H * H) hsq).1
     _ = _ := Real.sqrt_mul hK.le _
-
-/-- The positive-polar error has a uniform square-root bound over all positive semidefinite
-references, including singular ones. The constant depends only on the bond dimension. -/
-theorem exists_norm_polarPos_sub_le_sqrt_transferMatrix (D : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ {α : Type} [Fintype α] (A : MPTensor α (Fin D))
-      (σ : Matrix (Fin D) (Fin D) ℂ), σ.PosSemidef →
-      ‖Matrix.polarPos (physicalMatrix A) -
-          (CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤
-        K * Real.sqrt ‖transferMatrix (Kraus.mapLM A) -
-          transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ := by
-  obtain ⟨K, hK, h⟩ := exists_norm_polarPos_sub_le_sqrt_transferMatrix_of_square D
-  refine ⟨K, hK, fun {α} _ A σ hσ => h A _ _ ?_ ?_⟩
-  · exact (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg σ)).transpose.kronecker
-      Matrix.PosSemidef.one
-  · intro a b
-    rw [← Matrix.mul_kronecker_mul, Matrix.one_mul, ← Matrix.transpose_mul,
-      CFC.sqrt_mul_sqrt_self σ hσ.nonneg, transpose_kronecker_one_apply,
-      transferMap_fixedPointTensor_apply hσ]
 
 /-- Site-dependent fixed-point tensors give the nearest-neighbor pair of the *following*
 site on each outgoing bond. This cyclic shift is invisible in the constant-reference case. -/
@@ -215,146 +193,49 @@ theorem exists_uniform_reference_bounds (D : ℕ) :
     exact (Lc.le_opNorm _).trans ((mul_le_mul_of_nonneg_left hs (norm_nonneg _)).trans
       (by dsimp [c]; linarith))
 
-private theorem transferMatrix_fixedPointTensor_mul {D : ℕ}
-    {σ τ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef)
-    (hτ : τ.PosSemidef) (htr : τ.trace = 1) :
-    transferMatrix (Kraus.mapLM (fixedPointTensor σ)) *
-      transferMatrix (Kraus.mapLM (fixedPointTensor τ)) =
-        transferMatrix (Kraus.mapLM (fixedPointTensor σ)) := by
-  rw [← transferMatrix_comp]
-  congr 1
-  ext X : 1
-  simp only [LinearMap.comp_apply, transferMap_fixedPointTensor_apply hσ,
-    transferMap_fixedPointTensor_apply hτ, Matrix.trace_smul, htr, smul_eq_mul, mul_one]
-
-private theorem prod_range_transferMatrix_fixedPointTensor {D : ℕ}
-    (σ : ℕ → Matrix (Fin D) (Fin D) ℂ) (hσ : ∀ j, (σ j).PosSemidef)
-    (htr : ∀ j, (σ j).trace = 1) (n : ℕ) :
-    ((List.range (n + 1)).map (fun j =>
-      transferMatrix (Kraus.mapLM (fixedPointTensor (σ j))))).prod =
-        transferMatrix (Kraus.mapLM (fixedPointTensor (σ 0))) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.prod_append, List.map_singleton,
-      List.prod_singleton, ih]
-    exact transferMatrix_fixedPointTensor_mul (hσ _) (hσ _) (htr _)
-
-/-- Bounded reference products and square-root local errors give a uniform exponential
-trace bound. This is the ordered telescoping argument of arXiv:2103.13367, Supplemental
-Material, proof of Theorem MPS_classification, followed by the matrix trace bound. -/
-theorem exists_norm_trace_prod_sub_one_le_of_reference_bounds (D : ℕ) (c L : ℝ)
+/-- Bounded products of reference matrices and errors `‖X_j - Y_j‖ ≤ L ε` give a uniform
+exponential bound for the trace of an ordered product. This is the ordered telescoping argument
+of arXiv:2103.13367, Supplemental Material, proof of Theorem MPS_classification, followed by
+the matrix trace bound. -/
+theorem exists_norm_trace_prod_sub_trace_prod_le_of_reference_bounds (D : ℕ) (c L : ℝ)
     (hc : 1 ≤ c) (hL : 0 ≤ L) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (X Y : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)
-      {δ : ℝ}, 0 ≤ δ →
+    ∃ C : ℝ, 0 < C ∧ ∀ {M : ℕ} (X : Fin M → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)
+      (Y : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) {ε : ℝ}, 0 ≤ ε →
       (∀ a n : ℕ, ‖((List.range n).map (fun j => Y (a + j))).prod‖ ≤ c) →
-      (∀ j, ‖X j - Y j‖ ≤ L * Real.sqrt δ) → ∀ M : ℕ,
-      Matrix.trace ((List.range M).map Y).prod = 1 →
-      ‖Matrix.trace ((List.range M).map X).prod - 1‖ ≤
-        C * (M * Real.sqrt δ) * Real.exp (C * (M * Real.sqrt δ)) := by
+      (∀ j : Fin M, ‖X j - Y j‖ ≤ L * ε) →
+      ‖Matrix.trace (List.ofFn X).prod - Matrix.trace ((List.range M).map Y).prod‖ ≤
+        C * (M * ε) * Real.exp (C * (M * ε)) := by
   let trL := LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ)
   let K := c * L
   have hc0 : 0 ≤ c := by linarith
   have hK : 0 ≤ K := mul_nonneg hc0 hL
   let C := ‖trL‖ * c * K + K + 1
-  refine ⟨C, by dsimp [C]; positivity, fun X Y δ hδ hY hXY M htrace => ?_⟩
-  have ht := norm_prod_range_sub_prod_range_le_of_forall_norm_prod_le hY hXY M
-  have hgeom := one_add_pow_sub_one_le_mul_exp
-    (show 0 ≤ c * (L * Real.sqrt δ) by positivity) M
-  rw [← htrace, ← Matrix.trace_sub]
+  refine ⟨C, by dsimp [C]; positivity, fun {M} X Y ε hε hY hXY => ?_⟩
+  let X' : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := fun j =>
+    if h : j < M then X ⟨j, h⟩ else Y j
+  have hX' : ∀ j, ‖X' j - Y j‖ ≤ L * ε := fun j => by
+    dsimp only [X']
+    split_ifs with h
+    · exact hXY ⟨j, h⟩
+    · rw [sub_self, norm_zero]; positivity
+  have hprod : List.ofFn X = (List.range M).map X' := by
+    refine List.ext_getElem (by simp) fun i h _ => ?_
+    have hi : i < M := by simpa using h
+    simp [X', hi]
+  have ht := norm_prod_range_sub_prod_range_le_of_forall_norm_prod_le hY hX' M
+  have hgeom := one_add_pow_sub_one_le_mul_exp (show 0 ≤ c * (L * ε) by positivity) M
+  rw [← Matrix.trace_sub, hprod]
   change ‖trL _‖ ≤ _
-  calc ‖trL _‖ ≤ ‖trL‖ * ‖((List.range M).map X).prod - ((List.range M).map Y).prod‖ :=
+  calc ‖trL _‖ ≤ ‖trL‖ * ‖((List.range M).map X').prod - ((List.range M).map Y).prod‖ :=
         trL.le_opNorm _
-    _ ≤ ‖trL‖ * (c * ((1 + c * (L * Real.sqrt δ)) ^ M - 1)) := by gcongr
-    _ ≤ ‖trL‖ * (c * (M * (c * (L * Real.sqrt δ)) *
-        Real.exp (M * (c * (L * Real.sqrt δ))))) := by gcongr
-    _ = ‖trL‖ * c * K * (M * Real.sqrt δ) * Real.exp (K * (M * Real.sqrt δ)) := by
-        dsimp [K]; ring_nf
-    _ ≤ C * (M * Real.sqrt δ) * Real.exp (C * (M * Real.sqrt δ)) := by
+    _ ≤ ‖trL‖ * (c * ((1 + c * (L * ε)) ^ M - 1)) := by gcongr
+    _ ≤ ‖trL‖ * (c * (M * (c * (L * ε)) * Real.exp (M * (c * (L * ε))))) := by gcongr
+    _ = ‖trL‖ * c * K * (M * ε) * Real.exp (K * (M * ε)) := by dsimp [K]; ring_nf
+    _ ≤ C * (M * ε) * Real.exp (C * (M * ε)) := by
         have hKC : K ≤ C := by
           dsimp [C]
           linarith [mul_nonneg (mul_nonneg (norm_nonneg trL) hc0) hK]
         have hKC' : ‖trL‖ * c * K ≤ C := by dsimp [C]; linarith
         gcongr
-
-/-- Uniform overlap control for singular, site-dependent density references. The square-root
-loss comes from the global Hölder estimate; no minimum eigenvalue is assumed. -/
-theorem exists_norm_trace_prod_polarPos_sub_one_le_varying_reference (D : ℕ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ {M : ℕ} [NeZero M] (α : Fin M → Type) [∀ j, Fintype (α j)]
-      (A : ∀ j, MPTensor (α j) (Fin D)) (σ : Fin M → Matrix (Fin D) (Fin D) ℂ),
-      (∀ j, (σ j).PosSemidef) → (∀ j, (σ j).trace = 1) → ∀ {δ : ℝ}, 0 ≤ δ →
-      (∀ j, ‖transferMatrix (Kraus.mapLM (A j)) -
-        transferMatrix (Kraus.mapLM (fixedPointTensor (σ j)))‖ ≤ δ) →
-      ‖Matrix.trace (List.ofFn fun j => transferMatrix
-          (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor (σ j)))).prod - 1‖ ≤
-        C * (M * Real.sqrt δ) * Real.exp (C * (M * Real.sqrt δ)) := by
-  classical
-  obtain ⟨Kp, hKp, hp⟩ := exists_norm_polarPos_sub_le_sqrt_transferMatrix D
-  obtain ⟨c, hc, hb⟩ := exists_uniform_reference_bounds D
-  have hc0 : 0 ≤ c := by linarith
-  obtain ⟨C, hC, hbound⟩ := exists_norm_trace_prod_sub_one_le_of_reference_bounds D c
-    (c * Kp) hc (mul_nonneg hc0 hKp)
-  refine ⟨C, hC, fun {M} _ d _ A σ hσ htr δ hδ hA => ?_⟩
-  have := Matrix.neZero_of_trace_eq_one (htr 0)
-  let ρ : ℕ → Matrix (Fin D) (Fin D) ℂ := fun j =>
-    if h : j < M then σ ⟨j, h⟩ else σ 0
-  have hρ (j : ℕ) : (ρ j).PosSemidef := by dsimp [ρ]; split_ifs <;> apply hσ
-  have hρtr (j : ℕ) : (ρ j).trace = 1 := by dsimp [ρ]; split_ifs <;> apply htr
-  let Y : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := fun j =>
-    transferMatrix (Kraus.mapLM (fixedPointTensor (ρ j)))
-  let X : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := fun j =>
-    if h : j < M then transferMatrix
-      (Kraus.mixedMapLM (polarPosTensor (A ⟨j, h⟩)) (fixedPointTensor (σ ⟨j, h⟩))) else Y j
-  have hY (a n : ℕ) : ‖((List.range n).map (fun j => Y (a + j))).prod‖ ≤ c := by
-    cases n with
-    | zero => simpa using hc
-    | succ n =>
-      change ‖((List.range (n + 1)).map (fun j => transferMatrix
-        (Kraus.mapLM (fixedPointTensor (ρ (a + j)))))).prod‖ ≤ c
-      rw [prod_range_transferMatrix_fixedPointTensor (fun j => ρ (a + j))
-        (fun j => hρ _) (fun j => hρtr _)]
-      exact (hb _ (hρ _) (hρtr _)).1
-  have hXY : ∀ j, ‖X j - Y j‖ ≤ c * Kp * Real.sqrt δ := by
-    intro j
-    dsimp only [X]
-    split_ifs with hj
-    · let Ψ := LinearMap.toContinuousLinearMap
-        (transferMatrixLM ∘ₗ mixedMapLMLeft (fixedPointTensor (σ ⟨j, hj⟩)) ∘ₗ
-          (ofPhysicalMatrixLM (D := D)))
-      have heq : transferMatrix
-          (Kraus.mixedMapLM (polarPosTensor (A ⟨j, hj⟩)) (fixedPointTensor (σ ⟨j, hj⟩))) - Y j =
-          Ψ (Matrix.polarPos (physicalMatrix (A ⟨j, hj⟩)) -
-            (CFC.sqrt (σ ⟨j, hj⟩))ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
-        rw [map_sub]
-        congr 1
-        change Y j = transferMatrix (Kraus.mixedMapLM (ofPhysicalMatrix
-          (((CFC.sqrt (σ ⟨j, hj⟩))ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)).submatrix
-            (virtualPairEquiv D) id)) (fixedPointTensor (σ ⟨j, hj⟩)))
-        rw [ofPhysicalMatrix_sqrt_transpose_kronecker_one, Kraus.mixedMapLM_self]
-        simp [Y, ρ, hj]
-      rw [heq, mul_assoc]
-      exact (Ψ.le_opNorm _).trans (mul_le_mul (hb _ (hσ _) (htr _)).2
-        ((hp _ _ (hσ _)).trans (mul_le_mul_of_nonneg_left
-          (Real.sqrt_le_sqrt (hA _)) hKp)) (norm_nonneg _) hc0)
-    · rw [sub_self, norm_zero]; positivity
-  have htrace : Matrix.trace ((List.range M).map Y).prod = 1 := by
-    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne M)
-    rw [hm]
-    change Matrix.trace ((List.range (m + 1)).map (fun j =>
-      transferMatrix (Kraus.mapLM (fixedPointTensor (ρ j))))).prod = 1
-    rw [prod_range_transferMatrix_fixedPointTensor ρ hρ hρtr]
-    simpa only [pow_one] using
-      (trace_transferMatrix_transferMap_pow_eq_mpvOverlap (fixedPointTensor (ρ 0)) 1).trans
-        (mpvOverlap_fixedPointTensor_self (hρ 0) (hρtr 0) 1)
-  have hprod : (List.ofFn fun j => transferMatrix
-      (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor (σ j)))) =
-      (List.range M).map X := by
-    refine List.ext_getElem (by simp) fun j hj _ => ?_
-    have hjM : j < M := by simpa using hj
-    simp only [List.getElem_ofFn, List.getElem_map, List.getElem_range]
-    dsimp [X]
-    rw [dite_eq_left hjM]
-  rw [hprod]
-  exact hbound X Y hδ hY hXY M htrace
 
 end MPSPreparation

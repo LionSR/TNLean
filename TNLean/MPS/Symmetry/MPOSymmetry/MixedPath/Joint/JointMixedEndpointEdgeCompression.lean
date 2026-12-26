@@ -62,12 +62,6 @@ section SitePlacementLemmas
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-theorem toEuclideanLin_mul_rect {m k n : Type*} [Fintype k] [Fintype n]
-    [DecidableEq k] [DecidableEq n] (A : Matrix m k ℂ) (B : Matrix k n ℂ) :
-    Matrix.toEuclideanLin (A * B) = (Matrix.toEuclideanLin A).comp (Matrix.toEuclideanLin B) := by
-  ext x i
-  simp [Matrix.ofLp_toLpLin, Matrix.mulVec_mulVec]
-
 /-- The Euclidean linear map of the identity matrix is the identity linear endomorphism. -/
 theorem toEuclideanLin_one {n : Type*} [Fintype n] [DecidableEq n] :
     Matrix.toEuclideanLin (1 : Matrix n n ℂ) = LinearMap.id := by
@@ -90,12 +84,12 @@ theorem isSymmetricProjection_toEuclideanLin_iff {n : Type*} [Fintype n] [Decida
   · rintro ⟨hidem, hsym⟩
     refine ⟨?_, Matrix.isSymmetric_toEuclideanLin_iff.mp hsym⟩
     apply Matrix.toEuclideanLin.injective
-    rw [Matrix.toEuclideanLin_mul]
+    rw [Matrix.toLpLin_mul_same]
     exact hidem
   · rintro ⟨hidem, hherm⟩
     refine ⟨?_, Matrix.isSymmetric_toEuclideanLin_iff.mpr hherm⟩
     change Matrix.toEuclideanLin P ∘ₗ Matrix.toEuclideanLin P = Matrix.toEuclideanLin P
-    rw [← Matrix.toEuclideanLin_mul, hidem]
+    rw [← Matrix.toLpLin_mul_same, hidem]
 
 /-- Placing a symmetric projection matrix along an embedded window yields a symmetric projection. -/
 theorem isSymmetricProjection_toEuclideanLin_placeAlong
@@ -202,7 +196,7 @@ private theorem ker_toEuclideanLin_place_comap_piKronecker
   have hprod_mul :
       Matrix.toEuclideanLin (place D K') (Matrix.toEuclideanLin (Matrix.piKronecker F) v) =
       Matrix.toEuclideanLin (place D K' * Matrix.piKronecker F) v := by
-    rw [Matrix.toEuclideanLin_mul, LinearMap.comp_apply]
+    rw [Matrix.toLpLin_mul_same, LinearMap.comp_apply]
   rw [hprod_mul, ← U.map_eq_zero_iff, ← U.map_eq_zero_iff,
     ← Matrix.toEuclideanLin_reindex_piLpCongrLeft e,
     ← Matrix.toEuclideanLin_reindex_piLpCongrLeft e]
@@ -221,11 +215,11 @@ private theorem ker_toEuclideanLin_place_comap_piKronecker
     intro x y hxy
     have hinv := congrArg
       (Matrix.toEuclideanLin ((1 : Matrix (RegionConfig X D) (RegionConfig X D) ℂ) ⊗ₖ GC)) hxy
-    simp only [← LinearMap.comp_apply, ← Matrix.toEuclideanLin_mul, ← Matrix.mul_kronecker_mul,
+    simp only [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, ← Matrix.mul_kronecker_mul,
       Matrix.mul_one, hGCFC, Matrix.one_kronecker_one, toEuclideanLin_one,
       LinearMap.id_apply] at hinv
     exact hinv
-  rw [hsplit, Matrix.toEuclideanLin_mul, LinearMap.comp_apply]
+  rw [hsplit, Matrix.toLpLin_mul_same, LinearMap.comp_apply]
   have hzero_iff :
       Matrix.toEuclideanLin ((1 : Matrix _ _ ℂ) ⊗ₖ FC)
           (Matrix.toEuclideanLin ((K' * FD) ⊗ₖ 1) (U v)) = 0 ↔
@@ -233,7 +227,7 @@ private theorem ker_toEuclideanLin_place_comap_piKronecker
     ⟨fun h ↦ hinj (h.trans (map_zero _).symm), fun h ↦ by rw [h, map_zero]⟩
   rw [hzero_iff, hplace_zero (K' * FD), hplace_zero K]
   refine forall_congr' fun s ↦ ?_
-  rw [Matrix.toEuclideanLin_mul, LinearMap.comp_apply]
+  rw [Matrix.toLpLin_mul_same, LinearMap.comp_apply]
   exact hlocal _
 
 /-- Kernel transport for a placed operator under a left-invertible product map
@@ -284,41 +278,6 @@ theorem ker_toEuclideanLin_placeAlong_comap_piKronecker
     (fun v : {v // v ∈ Finset.univ.map w} ↦ F v.val (a v) (b v))
     fun k ↦ rfl).symm
 
-/-- A local intertwining identity across a window `w` lifts via `Matrix.piKronecker` to
-`ManyBody.placeAlong`. -/
-theorem piKronecker_mul_placeAlong
-    {X Y : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
-    [∀ v, Fintype (Y v)] [∀ v, DecidableEq (Y v)]
-    {W : Type*} [Fintype W] [DecidableEq W] (w : W ↪ V)
-    (m : (v : V) → Matrix (X v) (Y v) ℂ)
-    {K : Matrix (Config fun u ↦ X (w u)) (Config fun u ↦ X (w u)) ℂ}
-    {K' : Matrix (Config fun u ↦ Y (w u)) (Config fun u ↦ Y (w u)) ℂ}
-    (h : Matrix.piKronecker (fun u : W ↦ m (w u)) * K' =
-      K * Matrix.piKronecker (fun u : W ↦ m (w u))) :
-    Matrix.piKronecker m * placeAlong (X := Y) w K' =
-      placeAlong (X := X) w K * Matrix.piKronecker m := by
-  rw [placeAlong, placeAlong]
-  refine piKronecker_mul_place m ?_
-  let eX := windowConfigEquiv (X := X) w
-  let eY := windowConfigEquiv (X := Y) w
-  have hmD : Matrix.piKronecker (ι := fun a : {v // v ∈ Finset.univ.map w} ↦ X a.val)
-      (κ := fun a ↦ Y a.val) (fun a ↦ m a.val) =
-      Matrix.reindex eX eY (Matrix.piKronecker fun u : W ↦ m (w u)) := by
-    ext a b
-    simp only [Matrix.piKronecker_apply, Matrix.reindex_apply, Matrix.submatrix_apply]
-    convert (Fintype.prod_equiv (windowEquiv w)
-      (fun k : W ↦ m (w k) (eX.symm a k) (eY.symm b k))
-      (fun v : {v // v ∈ Finset.univ.map w} ↦ m v.val (a v) (b v))
-      fun k ↦ rfl).symm
-  convert_to Matrix.reindex eX eY (Matrix.piKronecker fun u : W ↦ m (w u)) *
-      Matrix.reindex eY eY K' =
-    Matrix.reindex eX eX K *
-      Matrix.reindex eX eY (Matrix.piKronecker fun u : W ↦ m (w u))
-  · congr 1; convert hmD
-  · congr 1; convert hmD
-  rw [Matrix.reindex_apply, Matrix.reindex_apply, Matrix.reindex_apply,
-    Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv, h]
-
 private theorem isometry_compression_eq_orthogonal_starProjection
     {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (J : Matrix ι κ ℂ) (hJ : Jᴴ * J = 1)
@@ -331,16 +290,16 @@ private theorem isometry_compression_eq_orthogonal_starProjection
   let U : EuclideanSpace ℂ κ →ₗᵢ[ℂ] EuclideanSpace ℂ ι :=
     (Matrix.toEuclideanLin J).isometryOfInner fun v w ↦ by
       rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply,
-        ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← toEuclideanLin_mul_rect,
+        ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← Matrix.toLpLin_mul_same,
         hJ, toEuclideanLin_one, LinearMap.id_apply]
   have hU_comm : Commute (U.toLinearMap ∘ₗ U.toLinearMap.adjoint) (Matrix.toEuclideanLin H) := by
     change Commute (Matrix.toEuclideanLin J ∘ₗ (Matrix.toEuclideanLin J).adjoint) _
-    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← toEuclideanLin_mul_rect]
+    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← Matrix.toLpLin_mul_same]
     exact commute_toEuclideanLin_iff_matrix.mpr hcomm
   have hcomp_eq : U.compression (Matrix.toEuclideanLin H) = Matrix.toEuclideanLin (Jᴴ * H * J) := by
     change (Matrix.toEuclideanLin J).adjoint ∘ₗ _ ∘ₗ Matrix.toEuclideanLin J = _
-    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← toEuclideanLin_mul_rect,
-      ← toEuclideanLin_mul_rect, Matrix.mul_assoc]
+    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← Matrix.toLpLin_mul_same,
+      ← Matrix.toLpLin_mul_same, Matrix.mul_assoc]
   have hproj : (Matrix.toEuclideanLin (Jᴴ * H * J)).IsSymmetricProjection := by
     refine isSymmetricProjection_toEuclideanLin_iff.mpr ⟨?_, ?_⟩
     · calc
@@ -359,6 +318,15 @@ private theorem isometry_compression_eq_orthogonal_starProjection
   rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
   exact hker
 
+private theorem kronecker_submatrix_finTwo {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (P Q : Matrix ι ι ℂ) :
+    (P ⊗ₖ Q).submatrix (finTwoArrowEquiv _) (finTwoArrowEquiv _) =
+      placeAt (X := fun _ : Fin 2 ↦ ι) (0 : Fin 2) P *
+        placeAt (X := fun _ : Fin 2 ↦ ι) (1 : Fin 2) Q := by
+  rw [placeAt_eq_piKronecker, placeAt_eq_piKronecker, Matrix.piKronecker_mul]
+  ext σ τ
+  simp [Matrix.piKronecker_apply, Fin.prod_univ_two]
+
 private theorem kronecker_submatrix_finTwo_mul_conjTranspose
     {ι κ₁ κ₂ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ₁] [Fintype κ₂]
     (A : Matrix ι κ₁ ℂ) (B : Matrix ι κ₂ ℂ) :
@@ -366,48 +334,26 @@ private theorem kronecker_submatrix_finTwo_mul_conjTranspose
         ((A ⊗ₖ B).submatrix (finTwoArrowEquiv _) id)ᴴ =
       placeAt (X := fun _ : Fin 2 ↦ ι) (0 : Fin 2) (A * Aᴴ) *
         placeAt (X := fun _ : Fin 2 ↦ ι) (1 : Fin 2) (B * Bᴴ) := by
-  ext σ τ
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.submatrix_apply,
-    Matrix.kroneckerMap_apply, id_eq, placeAt_apply]
-  rw [Fintype.sum_prod_type]
-  have hLHS : ∑ a, ∑ b,
-        (A (σ 0) a * B (σ 1) b) * star (A (τ 0) a * B (τ 1) b) =
-      (A * Aᴴ) (σ 0) (τ 0) * (B * Bᴴ) (σ 1) (τ 1) := by
-    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, star_mul, Finset.sum_mul,
-      Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun a _ ↦ by ring
-  have hRHS : (∑ x : Fin 2 → ι,
-        (if ∀ (u : Fin 2), u ≠ 0 → σ u = x u then ∑ j, A (σ 0) j * star (A (x 0) j) else 0) *
-        (if ∀ (u : Fin 2), u ≠ 1 → x u = τ u then ∑ j, B (x 1) j * star (B (τ 1) j) else 0)) =
-      (A * Aᴴ) (σ 0) (τ 0) * (B * Bᴴ) (σ 1) (τ 1) := by
-    rw [Fintype.sum_equiv (finTwoArrowEquiv ι) _
-        (fun p : ι × ι ↦
-          (if σ 1 = p.2 then (A * Aᴴ) (σ 0) p.1 else 0) *
-          (if p.1 = τ 0 then (B * Bᴴ) p.2 (τ 1) else 0))
-        (fun x ↦ by
-          have h0 : (∀ u : Fin 2, u ≠ 0 → σ u = x u) ↔ σ 1 = x 1 :=
-            ⟨fun h ↦ h 1 (by decide), fun h u hu ↦ by
-              fin_cases u
-              · exact (hu rfl).elim
-              · exact h⟩
-          have h1 : (∀ u : Fin 2, u ≠ 1 → x u = τ u) ↔ x 0 = τ 0 :=
-            ⟨fun h ↦ h 0 (by decide), fun h u hu ↦ by
-              fin_cases u
-              · exact h
-              · exact (hu rfl).elim⟩
-          simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, h0, h1]
-          rfl),
-      Fintype.sum_prod_type]
-    rw [Finset.sum_eq_single (τ 0)]
-    · rw [Finset.sum_eq_single (σ 1)]
-      · simp
-      · intro b _ hb; simp [hb.symm]
-      · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-    · intro a _ ha
-      refine Finset.sum_eq_zero fun b _ ↦ by simp [ha]
-    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-  exact hLHS.trans (by convert hRHS.symm)
+  rw [Matrix.conjTranspose_submatrix, ← Matrix.submatrix_mul _ _ _ id _ Function.bijective_id,
+    Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, kronecker_submatrix_finTwo]
+
+private theorem kronecker_submatrix_finTwo_isometry
+    {ι κ₁ κ₂ : Type*} [Fintype ι] [DecidableEq κ₁] [DecidableEq κ₂]
+    {A : Matrix ι κ₁ ℂ} {B : Matrix ι κ₂ ℂ} (hA : Aᴴ * A = 1) (hB : Bᴴ * B = 1) :
+    ((A ⊗ₖ B).submatrix (finTwoArrowEquiv _) id)ᴴ *
+      (A ⊗ₖ B).submatrix (finTwoArrowEquiv _) id = 1 := by
+  rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv, Matrix.conjTranspose_kronecker,
+    ← Matrix.mul_kronecker_mul, hA, hB, Matrix.one_kronecker_one, Matrix.submatrix_id_id]
+
+private theorem toEuclideanLin_kronecker_submatrix_conjTranspose_apply
+    {ι κ₁ κ₂ : Type*} [Fintype ι] [DecidableEq ι]
+    (A : Matrix ι κ₁ ℂ) (B : Matrix ι κ₂ ℂ) (v : EuclideanSpace ℂ (Fin 2 → ι)) (p : κ₁ × κ₂) :
+    Matrix.toEuclideanLin ((A ⊗ₖ B).submatrix (finTwoArrowEquiv _) id)ᴴ v p =
+      ∑ a, ∑ b, star (A a p.1 * B b p.2) * v ![a, b] := by
+  rw [← Fintype.sum_prod_type']
+  exact Fintype.sum_equiv (finTwoArrowEquiv ι) _ _ fun σ ↦ by
+    simp [Matrix.kroneckerMap_apply,
+      show ![σ 0, σ 1] = σ from (finTwoArrowEquiv ι).symm_apply_apply σ]
 
 end SitePlacementLemmas
 
@@ -486,17 +432,21 @@ private theorem isSymmetricProjection_jointMixedEndpointParentInteraction_zero
   exact ⟨(Submodule.isSymmetricProjection_starProjection _).isIdempotentElem.one_sub,
     LinearMap.IsSymmetric.id.sub (Submodule.isSymmetricProjection_starProjection _).isSymmetric⟩
 
-private theorem placeAt_polar_commute_and_le
+/-- An isometry `U` at one site whose range projection fixes the two-site polar frame. -/
+private theorem placeAt_polar_commute_and_le {κ : Type*} [Fintype κ] [DecidableEq κ]
     (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x))
-    (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x))
-    (P : Matrix (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2)
-      (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) ℂ)
-    (hP_idem : P * P = P) (hP_herm : P.IsHermitian)
-    (hP_frame : P * jointMixedTwoSitePolarFrame A₀ A₁ = jointMixedTwoSitePolarFrame A₀ A₁) :
+    (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x)) (site : Fin 2)
+    (U : Matrix (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) κ ℂ) (hU : Uᴴ * U = 1)
+    (hframe : placeAt (X := fun _ : Fin 2 ↦ Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) site
+      (U * Uᴴ) * jointMixedTwoSitePolarFrame A₀ A₁ = jointMixedTwoSitePolarFrame A₀ A₁) :
+    let P := placeAt (X := fun _ : Fin 2 ↦ Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) site (U * Uᴴ)
     Commute P (jointMixedEndpointParentInteraction A₀ A₁ 0) ∧
       1 - P ≤ jointMixedEndpointParentInteraction A₀ A₁ 0 := by
-  have hP_proj : (Matrix.toEuclideanLin P).IsSymmetricProjection :=
-    isSymmetricProjection_toEuclideanLin_iff.mpr ⟨hP_idem, hP_herm⟩
+  intro P
+  have hP_proj : (Matrix.toEuclideanLin P).IsSymmetricProjection := by
+    refine isSymmetricProjection_toEuclideanLin_iff.mpr
+      ⟨?_, isHermitian_placeAt (Matrix.isHermitian_mul_conjTranspose_self U)⟩
+    rw [← placeAt_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ, hU, Matrix.one_mul]
   have hP_eq_star : Matrix.toEuclideanLin P =
       (LinearMap.range (Matrix.toEuclideanLin P)).starProjection.toLinearMap :=
     hP_proj.ext (Submodule.isSymmetricProjection_starProjection _)
@@ -507,7 +457,7 @@ private theorem placeAt_polar_commute_and_le
     refine (range_blockInsertedBoundaryMap_jointMixed_le_polarFrame A₀ A₁).trans ?_
     rintro _ ⟨v, rfl⟩
     refine ⟨Matrix.toEuclideanLin (jointMixedTwoSitePolarFrame A₀ A₁) v, ?_⟩
-    rw [← LinearMap.comp_apply, ← toEuclideanLin_mul_rect, hP_frame]
+    rw [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, hframe]
   constructor
   · rw [← commute_toEuclideanLin_iff_matrix, toEuclideanLin_jointMixedEndpointParentInteraction,
       hP_eq_star]
@@ -527,44 +477,15 @@ theorem toEuclideanLin_placeAt_polarFirst_commute_and_le
       (UL * ULᴴ)
     Commute PL (jointMixedEndpointParentInteraction A₀ A₁ 0) ∧
       1 - PL ≤ jointMixedEndpointParentInteraction A₀ A₁ 0 := by
-  dsimp only
-  let UL := Matrix.polarIso (jointMixedFirstBoundaryColumns A₀ A₁)
-  let UR := Matrix.polarIso (jointMixedLastBoundaryColumns A₀ A₁)
-  let PL := placeAt (X := fun _ : Fin 2 ↦ Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) (0 : Fin 2)
-    (UL * ULᴴ)
-  have hUL : ULᴴ * UL = 1 :=
+  have hUL : (Matrix.polarIso (jointMixedFirstBoundaryColumns A₀ A₁))ᴴ *
+      Matrix.polarIso (jointMixedFirstBoundaryColumns A₀ A₁) = 1 :=
     Matrix.isIsometry_polarIso_of_injective _ (jointMixedFirstBoundaryColumns_injective A₀ A₁ h₀ h₁)
-  refine placeAt_polar_commute_and_le A₀ A₁ PL ?_ ?_ ?_
-  · rw [← placeAt_mul, show (UL * ULᴴ) * (UL * ULᴴ) = UL * ULᴴ by
-      calc UL * ULᴴ * (UL * ULᴴ) = UL * (ULᴴ * UL) * ULᴴ := by simp only [Matrix.mul_assoc]
-        _ = UL * ULᴴ := by rw [hUL, Matrix.mul_one]]
-  · exact isHermitian_placeAt (by simp [Matrix.IsHermitian, Matrix.conjTranspose_mul])
-  · ext τ ⟨p', q'⟩
-    simp only [Matrix.mul_apply, PL, placeAt_apply, jointMixedTwoSitePolarFrame,
-      Matrix.submatrix_apply, Matrix.kroneckerMap_apply, id_eq]
-    rw [Fintype.sum_equiv (finTwoArrowEquiv _) _
-        (fun x : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) × Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) ↦
-          (if τ 1 = x.2 then (UL * ULᴴ) (τ 0) x.1 else 0) * (UL x.1 p' * UR x.2 q'))
-        (fun j ↦ by
-          have hite : (∀ u : Fin 2, u ≠ 0 → τ u = j u) ↔ τ 1 = j 1 :=
-            ⟨fun h ↦ h 1 (by decide), fun h u hu ↦ by
-              fin_cases u
-              · exact (hu rfl).elim
-              · exact h⟩
-          simp only [Matrix.mul_apply, hite]
-          rfl),
-      Fintype.sum_prod_type, Finset.sum_comm, Finset.sum_eq_single (τ 1)]
-    · have hcol : ∑ a, (UL * ULᴴ) (τ 0) a * UL a p' = UL (τ 0) p' := by
-        have := congrFun (congrFun (show (UL * ULᴴ) * UL = UL by
-          rw [Matrix.mul_assoc, hUL, Matrix.mul_one]) (τ 0)) p'
-        simpa [Matrix.mul_apply] using this
-      calc
-        ∑ a, (if τ 1 = τ 1 then (UL * ULᴴ) (τ 0) a else 0) * (UL a p' * UR (τ 1) q') =
-            (∑ a, (UL * ULᴴ) (τ 0) a * UL a p') * UR (τ 1) q' := by
-          rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun a _ ↦ by simp [mul_assoc]
-        _ = UL (τ 0) p' * UR (τ 1) q' := by rw [hcol]
-    · intro b _ hb; refine Finset.sum_eq_zero fun a _ ↦ by simp [hb.symm]
-    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+  refine placeAt_polar_commute_and_le A₀ A₁ 0 _ hUL ?_
+  have h := kronecker_submatrix_finTwo (Matrix.polarIso (jointMixedFirstBoundaryColumns A₀ A₁) *
+    (Matrix.polarIso (jointMixedFirstBoundaryColumns A₀ A₁))ᴴ) 1
+  rw [placeAt_one, Matrix.mul_one] at h
+  rw [← h, jointMixedTwoSitePolarFrame, Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul,
+    Matrix.mul_assoc, hUL, Matrix.mul_one, Matrix.one_mul]
 
 /-- The right boundary polar frame projection at site `1` commutes with
 `jointMixedEndpointParentInteraction A₀ A₁ 0` and its complement is bounded above by it. -/
@@ -577,44 +498,15 @@ theorem toEuclideanLin_placeAt_polarLast_commute_and_le
       (UR * URᴴ)
     Commute PR (jointMixedEndpointParentInteraction A₀ A₁ 0) ∧
       1 - PR ≤ jointMixedEndpointParentInteraction A₀ A₁ 0 := by
-  dsimp only
-  let UL := Matrix.polarIso (jointMixedFirstBoundaryColumns A₀ A₁)
-  let UR := Matrix.polarIso (jointMixedLastBoundaryColumns A₀ A₁)
-  let PR := placeAt (X := fun _ : Fin 2 ↦ Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) (1 : Fin 2)
-    (UR * URᴴ)
-  have hUR : URᴴ * UR = 1 :=
+  have hUR : (Matrix.polarIso (jointMixedLastBoundaryColumns A₀ A₁))ᴴ *
+      Matrix.polarIso (jointMixedLastBoundaryColumns A₀ A₁) = 1 :=
     Matrix.isIsometry_polarIso_of_injective _ (jointMixedLastBoundaryColumns_injective A₀ A₁ h₀ h₁)
-  refine placeAt_polar_commute_and_le A₀ A₁ PR ?_ ?_ ?_
-  · rw [← placeAt_mul, show (UR * URᴴ) * (UR * URᴴ) = UR * URᴴ by
-      calc UR * URᴴ * (UR * URᴴ) = UR * (URᴴ * UR) * URᴴ := by simp only [Matrix.mul_assoc]
-        _ = UR * URᴴ := by rw [hUR, Matrix.mul_one]]
-  · exact isHermitian_placeAt (by simp [Matrix.IsHermitian, Matrix.conjTranspose_mul])
-  · ext τ ⟨p', q'⟩
-    simp only [Matrix.mul_apply, PR, placeAt_apply, jointMixedTwoSitePolarFrame,
-      Matrix.submatrix_apply, Matrix.kroneckerMap_apply, id_eq]
-    rw [Fintype.sum_equiv (finTwoArrowEquiv _) _
-        (fun x : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) × Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) ↦
-          (if τ 0 = x.1 then (UR * URᴴ) (τ 1) x.2 else 0) * (UL x.1 p' * UR x.2 q'))
-        (fun j ↦ by
-          have hite : (∀ u : Fin 2, u ≠ 1 → τ u = j u) ↔ τ 0 = j 0 :=
-            ⟨fun h ↦ h 0 (by decide), fun h u hu ↦ by
-              fin_cases u
-              · exact h
-              · exact (hu rfl).elim⟩
-          simp only [Matrix.mul_apply, hite]
-          rfl),
-      Fintype.sum_prod_type, Finset.sum_eq_single (τ 0)]
-    · have hcol : ∑ b, (UR * URᴴ) (τ 1) b * UR b q' = UR (τ 1) q' := by
-        have := congrFun (congrFun (show (UR * URᴴ) * UR = UR by
-          rw [Matrix.mul_assoc, hUR, Matrix.mul_one]) (τ 1)) q'
-        simpa [Matrix.mul_apply] using this
-      calc
-        ∑ b, (if τ 0 = τ 0 then (UR * URᴴ) (τ 1) b else 0) * (UL (τ 0) p' * UR b q') =
-            UL (τ 0) p' * ∑ b, (UR * URᴴ) (τ 1) b * UR b q' := by
-          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun b _ ↦ by simp; ring
-        _ = UL (τ 0) p' * UR (τ 1) q' := by rw [hcol]
-    · intro a _ ha; refine Finset.sum_eq_zero fun b _ ↦ by simp [ha.symm]
-    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+  refine placeAt_polar_commute_and_le A₀ A₁ 1 _ hUR ?_
+  have h := kronecker_submatrix_finTwo 1 (Matrix.polarIso (jointMixedLastBoundaryColumns A₀ A₁) *
+    (Matrix.polarIso (jointMixedLastBoundaryColumns A₀ A₁))ᴴ)
+  rw [placeAt_one, Matrix.one_mul] at h
+  rw [← h, jointMixedTwoSitePolarFrame, Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul,
+    Matrix.mul_assoc, hUR, Matrix.mul_one, Matrix.one_mul]
 
 /-- The first-alphabet site projection `ι₀ ι₀ᴴ` at either site of a bond commutes with
 `jointMixedEndpointParentInteraction A₀ A₁ 0`. -/
@@ -630,6 +522,46 @@ theorem toEuclideanLin_placeAt_firstPhysicalProj_commute
   exact (jointMixedRowSector_commute_parentInteraction_zero A₀ A₁ site).mul_left
     (jointMixedColumnSector_commute_parentInteraction_zero A₀ A₁ site)
 
+/-- An isometry whose range projection commutes with the interaction compresses it to the projection
+onto the complement of the compressed two-site ground space. -/
+private theorem compression_jointMixedEndpointParentInteraction_zero
+    {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x))
+    (J : Matrix (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) κ ℂ) (hJ : Jᴴ * J = 1)
+    (hcomm : Commute (J * Jᴴ) (jointMixedEndpointParentInteraction A₀ A₁ 0))
+    (T : Submodule ℂ (EuclideanSpace ℂ κ))
+    (hT : (blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
+      (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2).range.map (Matrix.toEuclideanLin Jᴴ) =
+        T) :
+    Matrix.toEuclideanLin (Jᴴ * jointMixedEndpointParentInteraction A₀ A₁ 0 * J) =
+      Tᗮ.starProjection.toLinearMap := by
+  refine isometry_compression_eq_orthogonal_starProjection J hJ _
+    (isSymmetricProjection_jointMixedEndpointParentInteraction_zero A₀ A₁) hcomm T ?_
+  rw [← hT, toEuclideanLin_jointMixedEndpointParentInteraction]
+  congr 1
+  ext v; exact mem_ker_blockInsertedParentInteraction_iff _ _ v
+
+/-- The compressed ground space is the range of the map which gives the compressed coefficients. -/
+private theorem map_range_blockInsertedBoundaryMap_eq
+    {κ : Type*}
+    (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x))
+    (C : Matrix κ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) ℂ)
+    (Φ : ((x : Fin r) → Matrix (Fin (D₀ x + D₁ x)) (Fin (D₀ x + D₁ x)) ℂ) →ₗ[ℂ] (κ → ℂ))
+    (hΦ : ∀ X p, Matrix.toEuclideanLin C
+      (blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
+        (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2 (blockBoundaryEquiv.symm X)) p =
+      Φ X p) :
+    (blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
+      (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2).range.map (Matrix.toEuclideanLin C) =
+      Φ.range.map (WithLp.linearEquiv 2 ℂ (κ → ℂ)).symm.toLinearMap := by
+  ext w
+  constructor
+  · rintro ⟨_, ⟨v, rfl⟩, rfl⟩
+    obtain ⟨X, rfl⟩ := blockBoundaryEquiv.symm.surjective v
+    exact ⟨Φ X, ⟨X, rfl⟩, PiLp.ext fun p ↦ (hΦ X p).symm⟩
+  · rintro ⟨_, ⟨X, rfl⟩, rfl⟩
+    exact ⟨_, ⟨blockBoundaryEquiv.symm X, rfl⟩, PiLp.ext fun p ↦ hΦ X p⟩
+
 /-- Compressing `jointMixedEndpointParentInteraction A₀ A₁ 0` by `U_L ⊗ ι₀` yields the orthogonal
 projection onto the complement of `jointMixedFirstEdgeCompressedSupportES A₀ A₁`. -/
 theorem jointMixedFirstEdge_compression_eq_supportProj
@@ -643,80 +575,29 @@ theorem jointMixedFirstEdge_compression_eq_supportProj
       (UL ⊗ₖ I₀).submatrix (finTwoArrowEquiv _) id
     Matrix.toEuclideanLin (Jᴴ * jointMixedEndpointParentInteraction A₀ A₁ 0 * J) =
       (jointMixedFirstEdgeCompressedSupportES A₀ A₁)ᗮ.starProjection.toLinearMap := by
-  dsimp only
-  let UL := Matrix.polarIso (jointMixedFirstBoundaryColumns A₀ A₁)
-  let I₀ := Matrix.coordinateInclusion (jointMixedFirstPhysicalEmb (d₀ := d₀) d₁ D₀ D₁)
-  let J : Matrix (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2)
-      (JointMixedFirstBoundaryIndex D₀ D₁ × Fin d₀) ℂ :=
-    (UL ⊗ₖ I₀).submatrix (finTwoArrowEquiv _) id
+  intro UL I₀ J
   have hUL : ULᴴ * UL = 1 :=
     Matrix.isIsometry_polarIso_of_injective _ (jointMixedFirstBoundaryColumns_injective A₀ A₁ h₀ h₁)
-  have hI₀ : I₀ᴴ * I₀ = 1 := Matrix.coordinateInclusion_isometry _
-  have hJ_iso : Jᴴ * J = 1 := by
-    change ((UL ⊗ₖ I₀).submatrix (finTwoArrowEquiv _) id)ᴴ *
-      (UL ⊗ₖ I₀).submatrix (finTwoArrowEquiv _) id = 1
-    rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv,
-      Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, hUL, hI₀,
-      Matrix.one_kronecker_one, Matrix.submatrix_id_id]
-  have hcomm : Commute (J * Jᴴ) (jointMixedEndpointParentInteraction A₀ A₁ 0) := by
-    rw [kronecker_submatrix_finTwo_mul_conjTranspose]
+  refine compression_jointMixedEndpointParentInteraction_zero A₀ A₁ J
+    (kronecker_submatrix_finTwo_isometry hUL (Matrix.coordinateInclusion_isometry _)) ?_ _
+    (map_range_blockInsertedBoundaryMap_eq A₀ A₁ Jᴴ (jointMixedFirstEdgeCompressedMap A₀ A₁)
+      fun X p ↦ ?_)
+  · rw [kronecker_submatrix_finTwo_mul_conjTranspose]
     exact (toEuclideanLin_placeAt_polarFirst_commute_and_le A₀ A₁ h₀ h₁).1.mul_left
       (toEuclideanLin_placeAt_firstPhysicalProj_commute A₀ A₁ 1)
-  refine isometry_compression_eq_orthogonal_starProjection J hJ_iso
-    (jointMixedEndpointParentInteraction A₀ A₁ 0)
-    (isSymmetricProjection_jointMixedEndpointParentInteraction_zero A₀ A₁) hcomm
-    (jointMixedFirstEdgeCompressedSupportES A₀ A₁) ?_
-  have hact (X : (x : Fin r) → Matrix (Fin (D₀ x + D₁ x)) (Fin (D₀ x + D₁ x)) ℂ)
-      (p : JointMixedFirstBoundaryIndex D₀ D₁) (j : Fin d₀) :
-      Matrix.toEuclideanLin Jᴴ
-        (blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
-          (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2 (blockBoundaryEquiv.symm X))
-        (p, j) =
-      (jointMixedFirstEdgeCompressedMap A₀ A₁ X) (p, j) := by
-    simp only [Matrix.ofLp_toLpLin, Matrix.mulVecLin_apply, jointMixedFirstEdgeCompressedMap,
-      LinearMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
-      Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, Matrix.one_apply,
-      Fintype.sum_prod_type, J, Matrix.submatrix_apply, id_eq]
-    rw [Fintype.sum_equiv (finTwoArrowEquiv _) _
-        (fun y : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) × Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) ↦
-          star (UL y.1 p * I₀ y.2 j) *
-            blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
-              (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2 (blockBoundaryEquiv.symm X)
-              ((finTwoArrowEquiv _).symm y))
-        (fun _ ↦ by simp only [Equiv.symm_apply_apply]),
-      Fintype.sum_prod_type]
+  · rw [toEuclideanLin_kronecker_submatrix_conjTranspose_apply]
+    simp only [jointMixedFirstEdgeCompressedMap, LinearMap.comp_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVec, dotProduct, Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun a _ ↦ ?_
-    rw [Finset.sum_eq_single (jointMixedFirstPhysicalIndex d₁ D₀ D₁ j),
-      Finset.sum_eq_single j]
-    · simp only [UL, I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, ↓reduceIte,
-        mul_one]
-      rfl
-    · intro b _ hb; simp [Ne.symm hb]
-    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-    · intro b _ hb
-      simp [I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, hb]
-    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-  have hkerS : LinearMap.ker (Matrix.toEuclideanLin (jointMixedEndpointParentInteraction A₀ A₁ 0)) =
-      (blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
-        (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2).range := by
-    rw [toEuclideanLin_jointMixedEndpointParentInteraction]
-    ext v; exact mem_ker_blockInsertedParentInteraction_iff _ _ v
-  rw [hkerS]
-  ext w
-  constructor
-  · rintro ⟨_, ⟨v, rfl⟩, rfl⟩
-    obtain ⟨X, rfl⟩ := blockBoundaryEquiv.symm.surjective v
-    refine ⟨jointMixedFirstEdgeCompressedMap A₀ A₁ X, ⟨X, rfl⟩, ?_⟩
-    apply PiLp.ext
-    rintro ⟨p, j⟩
-    exact (hact X p j).symm
-  · rintro ⟨_, ⟨X, rfl⟩, rfl⟩
-    refine ⟨blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
-      (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2 (blockBoundaryEquiv.symm X),
-      ⟨_, rfl⟩, ?_⟩
-    apply PiLp.ext
-    rintro ⟨p, j⟩
-    exact hact X p j
+    refine (Finset.sum_eq_single (jointMixedFirstPhysicalIndex d₁ D₀ D₁ p.2)
+      (fun b _ hb ↦ by simp [I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, hb])
+      (by simp)).trans ?_
+    have hX : blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
+        (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2 (blockBoundaryEquiv.symm X)
+          ![a, jointMixedFirstPhysicalIndex d₁ D₀ D₁ p.2] =
+        jointMixedFirstEdgeBoundaryMap A₀ A₁ X (a, p.2) := rfl
+    simp [UL, I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, Matrix.one_apply,
+      hX]
 
 /-- Compressing `jointMixedEndpointParentInteraction A₀ A₁ 0` by `ι₀ ⊗ U_R` yields the orthogonal
 projection onto the complement of `jointMixedLastEdgeCompressedSupportES A₀ A₁`. -/
@@ -731,81 +612,29 @@ theorem jointMixedLastEdge_compression_eq_supportProj
       (I₀ ⊗ₖ UR).submatrix (finTwoArrowEquiv _) id
     Matrix.toEuclideanLin (Jᴴ * jointMixedEndpointParentInteraction A₀ A₁ 0 * J) =
       (jointMixedLastEdgeCompressedSupportES A₀ A₁)ᗮ.starProjection.toLinearMap := by
-  dsimp only
-  let UR := Matrix.polarIso (jointMixedLastBoundaryColumns A₀ A₁)
-  let I₀ := Matrix.coordinateInclusion (jointMixedFirstPhysicalEmb (d₀ := d₀) d₁ D₀ D₁)
-  let J : Matrix (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2)
-      (Fin d₀ × JointMixedLastBoundaryIndex D₀ D₁) ℂ :=
-    (I₀ ⊗ₖ UR).submatrix (finTwoArrowEquiv _) id
+  intro UR I₀ J
   have hUR : URᴴ * UR = 1 :=
     Matrix.isIsometry_polarIso_of_injective _ (jointMixedLastBoundaryColumns_injective A₀ A₁ h₀ h₁)
-  have hI₀ : I₀ᴴ * I₀ = 1 := Matrix.coordinateInclusion_isometry _
-  have hJ_iso : Jᴴ * J = 1 := by
-    change ((I₀ ⊗ₖ UR).submatrix (finTwoArrowEquiv _) id)ᴴ *
-      (I₀ ⊗ₖ UR).submatrix (finTwoArrowEquiv _) id = 1
-    rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv,
-      Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, hI₀, hUR,
-      Matrix.one_kronecker_one, Matrix.submatrix_id_id]
-  have hcomm : Commute (J * Jᴴ) (jointMixedEndpointParentInteraction A₀ A₁ 0) := by
-    rw [kronecker_submatrix_finTwo_mul_conjTranspose]
+  refine compression_jointMixedEndpointParentInteraction_zero A₀ A₁ J
+    (kronecker_submatrix_finTwo_isometry (Matrix.coordinateInclusion_isometry _) hUR) ?_ _
+    (map_range_blockInsertedBoundaryMap_eq A₀ A₁ Jᴴ (jointMixedLastEdgeCompressedMap A₀ A₁)
+      fun X p ↦ ?_)
+  · rw [kronecker_submatrix_finTwo_mul_conjTranspose]
     exact (toEuclideanLin_placeAt_firstPhysicalProj_commute A₀ A₁ 0).mul_left
       (toEuclideanLin_placeAt_polarLast_commute_and_le A₀ A₁ h₀ h₁).1
-  refine isometry_compression_eq_orthogonal_starProjection J hJ_iso
-    (jointMixedEndpointParentInteraction A₀ A₁ 0)
-    (isSymmetricProjection_jointMixedEndpointParentInteraction_zero A₀ A₁) hcomm
-    (jointMixedLastEdgeCompressedSupportES A₀ A₁) ?_
-  have hact (X : (x : Fin r) → Matrix (Fin (D₀ x + D₁ x)) (Fin (D₀ x + D₁ x)) ℂ)
-      (j : Fin d₀) (q : JointMixedLastBoundaryIndex D₀ D₁) :
-      Matrix.toEuclideanLin Jᴴ
-        (blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
-          (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2 (blockBoundaryEquiv.symm X))
-        (j, q) =
-      (jointMixedLastEdgeCompressedMap A₀ A₁ X) (j, q) := by
-    simp only [Matrix.ofLp_toLpLin, Matrix.mulVecLin_apply, jointMixedLastEdgeCompressedMap,
-      LinearMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
-      Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, Matrix.one_apply,
-      Fintype.sum_prod_type, J, Matrix.submatrix_apply, id_eq]
-    rw [Fintype.sum_equiv (finTwoArrowEquiv _) _
-        (fun y : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) × Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) ↦
-          star (I₀ y.1 j * UR y.2 q) *
-            blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
-              (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2 (blockBoundaryEquiv.symm X)
-              ((finTwoArrowEquiv _).symm y))
-        (fun _ ↦ by simp only [Equiv.symm_apply_apply]),
-      Fintype.sum_prod_type]
-    rw [Finset.sum_eq_single (jointMixedFirstPhysicalIndex d₁ D₀ D₁ j),
-      Finset.sum_eq_single j]
-    · refine Finset.sum_congr rfl fun b _ ↦ ?_
-      simp only [UR, I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, ↓reduceIte,
-        one_mul]
-      rfl
-    · intro a _ ha; refine Finset.sum_eq_zero fun b _ ↦ by simp [Ne.symm ha]
-    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-    · intro a _ ha
-      refine Finset.sum_eq_zero fun b _ ↦ ?_
-      simp [I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, ha]
-    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-  have hkerS : LinearMap.ker (Matrix.toEuclideanLin (jointMixedEndpointParentInteraction A₀ A₁ 0)) =
-      (blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
-        (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2).range := by
-    rw [toEuclideanLin_jointMixedEndpointParentInteraction]
-    ext v; exact mem_ker_blockInsertedParentInteraction_iff _ _ v
-  rw [hkerS]
-  ext w
-  constructor
-  · rintro ⟨_, ⟨v, rfl⟩, rfl⟩
-    obtain ⟨X, rfl⟩ := blockBoundaryEquiv.symm.surjective v
-    refine ⟨jointMixedLastEdgeCompressedMap A₀ A₁ X, ⟨X, rfl⟩, ?_⟩
-    apply PiLp.ext
-    rintro ⟨j, q⟩
-    exact (hact X j q).symm
-  · rintro ⟨_, ⟨X, rfl⟩, rfl⟩
-    refine ⟨blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
-      (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2 (blockBoundaryEquiv.symm X),
-      ⟨_, rfl⟩, ?_⟩
-    apply PiLp.ext
-    rintro ⟨j, q⟩
-    exact hact X j q
+  · rw [toEuclideanLin_kronecker_submatrix_conjTranspose_apply, Finset.sum_comm]
+    simp only [jointMixedLastEdgeCompressedMap, LinearMap.comp_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVec, dotProduct, Fintype.sum_prod_type_right]
+    refine Finset.sum_congr rfl fun b _ ↦ ?_
+    refine (Finset.sum_eq_single (jointMixedFirstPhysicalIndex d₁ D₀ D₁ p.1)
+      (fun b _ hb ↦ by simp [I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, hb])
+      (by simp)).trans ?_
+    have hX : blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
+        (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2 (blockBoundaryEquiv.symm X)
+          ![jointMixedFirstPhysicalIndex d₁ D₀ D₁ p.1, b] =
+        jointMixedLastEdgeBoundaryMap A₀ A₁ X (p.1, b) := rfl
+    simp [UR, I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, Matrix.one_apply,
+      hX]
 
 /-- Compressing `jointMixedEndpointParentInteraction A₀ A₁ 0` by `ι₀ ⊗ ι₀` on any interior bond
 recovers the canonical two-site parent interaction of `toTensorFromBlocks (fun _ ↦ 1) A₀`. -/
@@ -840,9 +669,7 @@ theorem jointMixedInteriorEdge_compression_eq_parentInteraction
       (toEuclideanLin_placeAt_firstPhysicalProj_commute A₀ A₁ 1)
   apply Matrix.toEuclideanLin.injective
   rw [toEuclideanLin_toMatrix'_parentInteraction]
-  refine isometry_compression_eq_orthogonal_starProjection J hJ_iso
-    (jointMixedEndpointParentInteraction A₀ A₁ 0)
-    (isSymmetricProjection_jointMixedEndpointParentInteraction_zero A₀ A₁) hcomm _ ?_
+  refine compression_jointMixedEndpointParentInteraction_zero A₀ A₁ J hJ_iso hcomm _ ?_
   have hJ_adj_apply (v : EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2))
       (τ : Cfg d₀ 2) :
       Matrix.toEuclideanLin Jᴴ v τ = v (fun k ↦ jointMixedFirstPhysicalIndex d₁ D₀ D₁ (τ k)) := by
@@ -861,12 +688,7 @@ theorem jointMixedInteriorEdge_compression_eq_parentInteraction
       · change σ 1 ≠ jointMixedFirstPhysicalIndex d₁ D₀ D₁ (τ 1) at hk
         simp [Fin.prod_univ_two, hk]
     · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-  have hkerS : LinearMap.ker (Matrix.toEuclideanLin (jointMixedEndpointParentInteraction A₀ A₁ 0)) =
-      (blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
-        (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2).range := by
-    rw [toEuclideanLin_jointMixedEndpointParentInteraction]
-    ext v; exact mem_ker_blockInsertedParentInteraction_iff _ _ v
-  rw [hkerS, map_groundSpace_toTensorFromBlocks_eq_iSup _ _ (fun _ ↦ one_ne_zero),
+  rw [map_groundSpace_toTensorFromBlocks_eq_iSup _ _ (fun _ ↦ one_ne_zero),
     ← range_blockGroundSpaceMapES]
   let V (x : Fin r) : Matrix (Fin (D₀ x + D₁ x)) (Fin (D₀ x)) ℂ :=
     Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x) : Fin (D₀ x) ↪ Fin (D₀ x + D₁ x))

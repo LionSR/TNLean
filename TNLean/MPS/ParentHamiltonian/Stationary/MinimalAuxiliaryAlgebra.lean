@@ -10,18 +10,16 @@ public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasi
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.Algebra.OrthogonalSectors
 import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
-import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
+import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import QICLean.Algebra.Word.OrderedProduct
 import QICLean.Kraus.BlockedConfiguration
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
-import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
 import TNLean.MPS.Transfer.Primitivity.Definitions
 import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Minimal auxiliary-algebra representations of stationary MPS generators
@@ -321,7 +319,7 @@ theorem observableGeneratedAlgebra_eq_top_of_hasComplementaryFixedPointGap [NeZe
 /-- Joint blocked primitive-sector resolution of a direct sum of pairwise
 gauge-phase inequivalent left-canonical periodic tensors at the product period
 $L = \prod_j \operatorname{per}_j$. -/
-theorem exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic [NeZero d]
+theorem exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic
     {g : ℕ} {edim : Fin g → ℕ}
     (E : ∀ j, MPSTensor d (edim j)) (per : Fin g → ℕ)
     (hPer : ∀ j, IsPeriodic (per j) (E j)) (hSep : BlocksNotGaugePhaseEquiv E) :
@@ -344,10 +342,8 @@ theorem exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic [N
         (∑ i, Vflat i * (Vflat i)ᴴ = 1) ∧
         (∀ i₁ i₂, i₁ ≠ i₂ → (Vflat i₁)ᴴ * Vflat i₂ = 0) ∧
         (∀ i x, Kraus.block A' L x * Vflat i = Vflat i * Bflat i x) ∧
-        (∀ N, ((groundSpace (Kraus.block A' L) N).map
-            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N).map
-            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) := by
+        (∀ N, groundSpace (Kraus.block A' L) N =
+          groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N) := by
   classical
   intro D' A' L
   have hLpos : 0 < L := Finset.prod_pos fun j _ => (hPer j).period_pos
@@ -367,8 +363,8 @@ theorem exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic [N
     fun i => hIso _, hVSum,
     fun i₁ i₂ hij => Matrix.conjTranspose_mul_eq_zero_of_sum_eq_one (fun i => hIso _) hVSum hij,
     fun i => hInt _, fun N => ?_⟩
-  rw [map_groundSpace_toTensorFromBlocks_eq_iSup _ (fun i => B (eS i)) (fun _ => one_ne_zero)]
-  exact map_groundSpace_eq_iSup_of_isometric_sector_resolution
+  rw [groundSpace_toTensorFromBlocks_eq_iSup _ (fun i => B (eS i)) (fun _ => one_ne_zero)]
+  exact groundSpace_eq_iSup_of_isometric_sector_resolution
     (Kraus.block A' L) (fun i => B (eS i)) (fun i => V (eS i)) (fun i => hIso _) hVSum
     (fun i => hInt _) N
 
@@ -380,7 +376,7 @@ orthogonal nonzero projections, ruling out any faithful matrix representation of
 strictly smaller size.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, lines 1457--1484, and
 Section 4, lines 1724--1738. -/
-theorem isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum [NeZero d]
+theorem isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum
     {g : ℕ} {edim : Fin g → ℕ}
     (E : ∀ j, MPSTensor d (edim j)) (per : Fin g → ℕ)
     (hPer : ∀ j, IsPeriodic (per j) (E j)) (hSep : BlocksNotGaugePhaseEquiv E) :
@@ -392,7 +388,6 @@ theorem isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum [NeZer
   obtain ⟨hLpos, sCard, sdim, hsdim, _hCard, hDimSum, Bflat, ρflat, Vflat, hPflat, hρflat,
     hBsep, hVflatIso, hVflatSum, hVflatOrth, hVflatInt, _hJoint⟩ :=
     exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic E per hPer hSep
-  let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
   let : ∀ i, NeZero (sdim i) := fun i => ⟨Nat.ne_of_gt (hsdim i)⟩
   obtain ⟨q, _, hq⟩ := exists_positive_wordTupleSpanTop_of_isNormal (fun i ↦
     isNormal_of_hasComplementaryFixedPointGap_with_posDef (hPflat i) (hρflat i)) hsdim hBsep
@@ -404,89 +399,65 @@ theorem isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum [NeZer
       map_smul' := fun c M => by
         simp only [Pi.smul_apply, Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum,
           RingHom.id_apply] }
+  -- `lift` is an injective homomorphism of algebras into the span of the words of length `q L`.
+  have hLiftCorner (M) (i : Fin sCard) : (Vflat i)ᴴ * lift M = M i * (Vflat i)ᴴ := by
+    change (Vflat i)ᴴ * ∑ j, Vflat j * M j * (Vflat j)ᴴ = _
+    rw [Matrix.mul_sum, Finset.sum_eq_single i]
+    · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hVflatIso, Matrix.one_mul]
+    · intro j _ hj
+      rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hVflatOrth i j hj.symm, Matrix.zero_mul,
+        Matrix.zero_mul]
+    · exact fun h ↦ absurd (Finset.mem_univ i) h
+  have hLiftMul (M N) : lift M * lift N = lift (M * N) := by
+    change (∑ j, Vflat j * M j * (Vflat j)ᴴ) * lift N = ∑ j, Vflat j * (M j * N j) * (Vflat j)ᴴ
+    rw [Matrix.sum_mul]
+    exact Finset.sum_congr rfl fun i _ ↦ by
+      rw [Matrix.mul_assoc, hLiftCorner]; simp only [Matrix.mul_assoc]
   have hLiftMem (M : ∀ i : Fin sCard, Matrix (Fin (sdim i)) (Fin (sdim i)) ℂ) :
       lift M ∈ Submodule.span ℂ
         (Set.range (fun u : Fin (q * L) → Fin d => Kraus.evalWord A' (List.ofFn u))) := by
     have hM : M ∈ Submodule.span ℂ (Set.range (wordTuple Bflat q)) := by
       rw [show Submodule.span ℂ (Set.range (wordTuple Bflat q)) = ⊤ from hq]; trivial
-    have hmap := Submodule.apply_mem_span_image_of_mem_span lift hM
-    refine Submodule.span_mono ?_ hmap
+    refine Submodule.span_mono ?_ (Submodule.apply_mem_span_image_of_mem_span lift hM)
     rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩
     refine ⟨Kraus.blockConfigEquiv (Fin d) q L w, ?_⟩
-    have hWord (i : Fin sCard) :
-        Kraus.evalWord (Kraus.block A' L) (List.ofFn w) * Vflat i =
-          Vflat i * Kraus.evalWord (Bflat i) (List.ofFn w) :=
-      Kraus.evalWord_intertwine (Kraus.block A' L) (Bflat i) (Vflat i) (hVflatInt i) (List.ofFn w)
-    change Kraus.evalWord A' (List.ofFn (Kraus.blockConfigEquiv (Fin d) q L w)) =
-      ∑ i : Fin sCard, Vflat i * Kraus.evalWord (Bflat i) (List.ofFn w) * (Vflat i)ᴴ
-    have hblk : Kraus.evalWord A' (List.ofFn (Kraus.blockConfigEquiv (Fin d) q L w)) =
-        Kraus.evalWord (Kraus.block A' L) (List.ofFn w) := by
-      rw [Kraus.evalWord_block, ← Kraus.ofFn_blockConfigEquiv]
-    rw [hblk]
     calc
-      Kraus.evalWord (Kraus.block A' L) (List.ofFn w)
+      Kraus.evalWord A' (List.ofFn (Kraus.blockConfigEquiv (Fin d) q L w))
           = Kraus.evalWord (Kraus.block A' L) (List.ofFn w) *
-              (∑ i : Fin sCard, Vflat i * (Vflat i)ᴴ) := by rw [hVflatSum, Matrix.mul_one]
-      _ = ∑ i : Fin sCard,
-            (Kraus.evalWord (Kraus.block A' L) (List.ofFn w) * Vflat i) * (Vflat i)ᴴ := by
-            rw [Matrix.mul_sum]
-            refine Finset.sum_congr rfl fun i _ => (Matrix.mul_assoc _ _ _).symm
+              (∑ i : Fin sCard, Vflat i * (Vflat i)ᴴ) := by
+            rw [hVflatSum, Matrix.mul_one, Kraus.evalWord_block, ← Kraus.ofFn_blockConfigEquiv]
       _ = ∑ i : Fin sCard, Vflat i * Kraus.evalWord (Bflat i) (List.ofFn w) * (Vflat i)ᴴ := by
-            refine Finset.sum_congr rfl fun i _ => by rw [hWord i]
-  have hOneSpan : (1 : Matrix (Fin D') (Fin D') ℂ) ∈ Submodule.span ℂ
-      (Set.range (fun u : Fin (q * L) → Fin d => Kraus.evalWord A' (List.ofFn u))) := by
-    have h1 := hLiftMem (fun _ => 1)
-    simpa [lift, hVflatSum] using h1
+            rw [Matrix.mul_sum]
+            refine Finset.sum_congr rfl fun i _ => ?_
+            rw [← Matrix.mul_assoc, Kraus.evalWord_intertwine _ _ _ (hVflatInt i)]
   let Idx := (i : Fin sCard) × Fin (sdim i)
   let e : Idx → Matrix (Fin D') (Fin D') ℂ :=
-    fun p => Vflat p.1 * Matrix.single p.2 p.2 (1 : ℂ) * (Vflat p.1)ᴴ
+    fun p => lift (Pi.single p.1 (Matrix.single p.2 p.2 (1 : ℂ)))
   have hcard : Fintype.card Idx = D' := by
     simp only [Idx, Fintype.card_sigma, Fintype.card_fin, hDimSum, D']
-  refine isMinimalAuxiliaryDim_of_orthogonal_idempotents hcard e ?_ ?_ ?_
-  · intro p
-    let Mp : ∀ j : Fin sCard, Matrix (Fin (sdim j)) (Fin (sdim j)) ℂ :=
-      fun j => if h : j = p.1 then h ▸ Matrix.single p.2 p.2 (1 : ℂ) else 0
-    have hLiftMp : lift Mp = e p := by
-      change (∑ j : Fin sCard, Vflat j * Mp j * (Vflat j)ᴴ) = e p
-      rw [Finset.sum_eq_single p.1]
-      · simp [Mp, e]
-      · intro j _ hne; simp [Mp, hne]
-      · intro h; exact absurd (Finset.mem_univ p.1) h
-    have heSpan : e p ∈ Submodule.span ℂ
-        (Set.range (fun u : Fin (q * L) → Fin d => Kraus.evalWord A' (List.ofFn u))) := by
-      rw [← hLiftMp]; exact hLiftMem Mp
-    simpa using conjTranspose_mul_mem_observableGeneratedAlgebra hOneSpan heSpan
-  · intro p h0
-    have h1 : (Vflat p.1)ᴴ * e p * Vflat p.1 = Matrix.single p.2 p.2 (1 : ℂ) := by
-      dsimp only [e]
-      calc
-        (Vflat p.1)ᴴ * (Vflat p.1 * Matrix.single p.2 p.2 (1 : ℂ) * (Vflat p.1)ᴴ) * Vflat p.1
-            = ((Vflat p.1)ᴴ * Vflat p.1) * Matrix.single p.2 p.2 (1 : ℂ) *
-                ((Vflat p.1)ᴴ * Vflat p.1) := by simp only [Matrix.mul_assoc]
-        _ = Matrix.single p.2 p.2 (1 : ℂ) := by rw [hVflatIso p.1, Matrix.one_mul, Matrix.mul_one]
-    rw [h0, Matrix.mul_zero, Matrix.zero_mul] at h1
-    have := congrFun (congrFun h1.symm p.2) p.2
-    simp at this
-  · intro p₁ p₂
-    dsimp only [e]
-    have hprod :
-        (Vflat p₁.1 * Matrix.single p₁.2 p₁.2 (1 : ℂ) * (Vflat p₁.1)ᴴ) *
-          (Vflat p₂.1 * Matrix.single p₂.2 p₂.2 (1 : ℂ) * (Vflat p₂.1)ᴴ) =
-        Vflat p₁.1 * (Matrix.single p₁.2 p₁.2 (1 : ℂ) *
-          ((Vflat p₁.1)ᴴ * Vflat p₂.1) * Matrix.single p₂.2 p₂.2 (1 : ℂ)) * (Vflat p₂.1)ᴴ := by
-      simp only [Matrix.mul_assoc]
-    rw [hprod]
-    rcases eq_or_ne p₁.1 p₂.1 with h1 | h1
-    · cases p₁ with | mk i₁ r₁ =>
-      cases p₂ with | mk i₂ r₂ =>
-      dsimp only at h1; subst h1
-      rw [hVflatIso i₁, Matrix.mul_one, single_diag_mul_single_diag]
-      rcases eq_or_ne r₁ r₂ with h2 | h2
-      · subst h2; simp
-      · have hne : (⟨i₁, r₁⟩ : Idx) ≠ ⟨i₁, r₂⟩ := fun h => h2 (by injection h)
-        simp [hne, h2]
-    · have hne : p₁ ≠ p₂ := fun h => h1 (congrArg Sigma.fst h)
-      simp [hne, hVflatOrth p₁.1 p₂.1 h1]
+  refine isMinimalAuxiliaryDim_of_orthogonal_idempotents hcard e (fun p ↦ ?_) (fun p h0 ↦ ?_) ?_
+  · have hOne : lift 1 = 1 := by simpa [lift] using hVflatSum
+    have h := conjTranspose_mul_mem_observableGeneratedAlgebra (hLiftMem 1)
+      (hLiftMem (Pi.single p.1 (Matrix.single p.2 p.2 (1 : ℂ))))
+    rwa [hOne, Matrix.conjTranspose_one, Matrix.one_mul] at h
+  · have h1 := congrArg (· * Vflat p.1) (hLiftCorner (Pi.single p.1 (Matrix.single p.2 p.2 1)) p.1)
+    simp only [show lift _ = 0 from h0, Matrix.mul_zero, Matrix.zero_mul, Pi.single_eq_same,
+      Matrix.mul_assoc, hVflatIso, Matrix.mul_one] at h1
+    simpa using congrFun (congrFun h1 p.2) p.2
+  · rintro ⟨i₁, r₁⟩ ⟨i₂, r₂⟩
+    simp only [e, hLiftMul]
+    rcases eq_or_ne i₁ i₂ with rfl | hi
+    · rw [← Pi.single_mul, single_diag_mul_single_diag]
+      rcases eq_or_ne r₁ r₂ with rfl | hr
+      · simp
+      · have hne : (⟨i₁, r₁⟩ : Idx) ≠ ⟨i₁, r₂⟩ := fun h ↦ hr (by injection h)
+        rw [ite_eq_right hr, ite_eq_right hne, Pi.single_zero, map_zero]
+    · rw [ite_eq_right fun h ↦ hi (congrArg Sigma.fst h)]
+      convert map_zero lift
+      funext j
+      rcases eq_or_ne j i₁ with rfl | hj
+      · simp [Pi.single_eq_of_ne hi]
+      · simp [Pi.single_eq_of_ne hj]
 
 /-! ## Minimal faithful reduction from arbitrary normalized stationary generators -/
 
@@ -496,7 +467,7 @@ triple $(D, A, \rho)$ with nonzero positive-semidefinite fixed point reduces to
 minimal faithful left-canonical stationary generating data $(D', A', \rho')$
 with $0 < D' \le D$, `IsMinimalAuxiliaryDim A'`, and exact equality of the
 generated quasi-local state. -/
-theorem exists_minimal_faithful_stationary_generators_of_leftCanonical [NeZero d] [NeZero D]
+theorem exists_minimal_faithful_stationary_generators_of_leftCanonical [NeZero d]
     (A : MPSTensor d D) (hTP : ∑ s, (A s)ᴴ * A s = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
     (hFix : Kraus.mapLM A ρ = ρ) (hTr : Matrix.trace ρ ≠ 0) :
@@ -514,77 +485,17 @@ theorem exists_minimal_faithful_stationary_generators_of_leftCanonical [NeZero d
           quasiLocalExpectation A' hTP' hρ'.posSemidef hFix'
             (by rw [hTr']; exact one_ne_zero) =
           quasiLocalExpectation A hTP hρ hFix hTr := by
-  obtain ⟨E₁, hE₁pos, V₁, A₁, ρ₁, hTP₁, hρ₁, hFix₁, hV₁iso, _hV₁rng, _hCorner₁, _hρ₁eq,
-    _hInt₁, _hTr₁, hEq₁⟩ :=
-    exists_faithful_quasiLocalExpectation_supportCompression_of_leftCanonical A hTP hρ hTr hFix
-  have hE₁le : E₁ ≤ D := by
-    have hPproj : (1 - V₁ * V₁ᴴ).PosSemidef := by
-      have hidem : (1 - V₁ * V₁ᴴ) * (1 - V₁ * V₁ᴴ)ᴴ = 1 - V₁ * V₁ᴴ := by
-        have hh : (1 - V₁ * V₁ᴴ)ᴴ = 1 - V₁ * V₁ᴴ := by
-          simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
-            Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-        have hsq : (V₁ * V₁ᴴ) * (V₁ * V₁ᴴ) = V₁ * V₁ᴴ := by
-          calc
-            (V₁ * V₁ᴴ) * (V₁ * V₁ᴴ) = V₁ * ((V₁ᴴ * V₁) * V₁ᴴ) := by
-              simp only [Matrix.mul_assoc]
-            _ = V₁ * V₁ᴴ := by rw [hV₁iso, Matrix.one_mul]
-        rw [hh, Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul, Matrix.one_mul, hsq,
-          sub_self, sub_zero]
-      rw [← hidem]
-      exact Matrix.posSemidef_self_mul_conjTranspose (1 - V₁ * V₁ᴴ)
-    have htrNN : 0 ≤ (Matrix.trace (1 - V₁ * V₁ᴴ)).re :=
-      (Complex.le_def.mp hPproj.trace_nonneg).1
-    have htr : Matrix.trace (1 - V₁ * V₁ᴴ) = (D : ℂ) - (E₁ : ℂ) := by
-      rw [Matrix.trace_sub, Matrix.trace_one, Fintype.card_fin, Matrix.trace_mul_comm, hV₁iso,
-        Matrix.trace_one, Fintype.card_fin]
-    rw [htr] at htrNN
-    have hreal : (E₁ : ℝ) ≤ (D : ℝ) := by
-      simp only [Complex.sub_re, Complex.natCast_re] at htrNN
-      linarith only [htrNN]
-    exact Nat.cast_le.mp hreal
-  let : NeZero E₁ := ⟨Nat.ne_of_gt hE₁pos⟩
-  obtain ⟨r, _hr, bdim, hbdimPos, C, V, perC, hPerC, hIso, hSum, _hOrth, _hInt, _hCoInt, _hCorner,
-    hGS⟩ := exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint
-      A₁ hTP₁ hρ₁ hFix₁
-  have hbdimSum : (∑ j, bdim j) = E₁ := by
-    have htr := congrArg Matrix.trace hSum
-    rw [Matrix.trace_sum, Matrix.trace_one, Fintype.card_fin] at htr
-    have hterm (j : Fin r) : Matrix.trace (V j * (V j)ᴴ) = (bdim j : ℂ) := by
-      rw [Matrix.trace_mul_comm, hIso j, Matrix.trace_one, Fintype.card_fin]
-    simp_rw [hterm] at htr
-    exact Nat.cast_injective (R := ℂ) (by simpa only [Nat.cast_sum] using htr)
-  have hTP₁' : ∑ s, (A₁ s)ᴴ * A₁ s = 1 := hTP₁
-  let ω := quasiLocalExpectation A₁ hTP₁' hρ₁.posSemidef hFix₁ (ne_of_gt hρ₁.trace_pos)
-  have hState : ω ∈ quasiLocalStateSpace (Fin d) :=
-    quasiLocalExpectation_isState A₁ hTP₁' hρ₁.posSemidef hFix₁ (ne_of_gt hρ₁.trace_pos)
-  have hTrans : ∀ (b : ℤ) (X : QuasiLocalAlgebra (Fin d)),
-      ω (quasiLocalTranslation ℤ (Fin d) b X) = ω X := fun b X =>
-    quasiLocalExpectation_quasiLocalTranslation A₁ hTP₁' hρ₁.posSemidef hFix₁
-      (ne_of_gt hρ₁.trace_pos) b X
-  have hSupp : ∀ (a : ℤ) (R : ℕ), 0 < R →
-      ω (quasiLocalIntervalObservable (Fin d) a R
-        (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := fun _ => 1) C) R)) = 1 := by
-    intro a R _hR
-    have hPeq : groundSpaceProjectionMatrix (toTensorFromBlocks (μ := fun _ => 1) C) R =
-        groundSpaceProjectionMatrix A₁ R := by
-      simp only [groundSpaceProjectionMatrix, hGS R]
-    rw [hPeq]
-    have hZero : ω (quasiLocalIntervalObservable (Fin d) a R
-        (1 - groundSpaceProjectionMatrix A₁ R)) = 0 := by
-      apply quasiLocalExpectation_interval_eq_zero_of_map_groundSpace_le_ker
-      intro v hv
-      change Matrix.toEuclideanCLM (n := Cfg d R) (𝕜 := ℂ)
-        (1 - groundSpaceProjectionMatrix A₁ R) v = 0
-      rw [map_sub, map_one]
-      simp [groundSpaceProjectionMatrix, Submodule.starProjection_eq_self_iff.mpr hv]
-    rw [map_sub, map_one, map_sub, hState.2.1] at hZero
-    exact (sub_eq_zero.mp hZero).symm
+  have hState := quasiLocalExpectation_isState A hTP hρ hFix hTr
+  have hTrans := quasiLocalExpectation_quasiLocalTranslation A hTP hρ hFix hTr
+  obtain ⟨_, _, bdim, hbdimPos, hbdimSum, C, perC, hPerC, hSupp⟩ :=
+    exists_periodic_diagonal_support_of_translationInvariant_groundSpace_support A _ hState hTrans
+      (quasiLocalExpectation_groundSpaceProjection_eq_one A hTP hρ hFix hTr)
   obtain ⟨g, hg, edim, hedimPos, hedimLe, E, per, hPer, hSep, ρ', hTP', hρ', hTr', hFix',
     hStateEq⟩ := exists_periodic_faithful_stationary_of_periodic_groundSpace_support
-      hbdimPos C perC hPerC ω hState hTrans hSupp
+      hbdimPos C perC hPerC _ hState hTrans hSupp
   have hMin : IsMinimalAuxiliaryDim (toTensorFromBlocks (μ := fun _ => 1) E) :=
     isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum E per hPer hSep
-  refine ⟨g, hg, edim, hedimPos, le_trans hedimLe (hbdimSum.le.trans hE₁le),
-    E, per, hPer, hSep, hMin, ρ', hTP', hρ', hTr', hFix', hStateEq.trans hEq₁.symm⟩
+  exact ⟨g, hg, edim, hedimPos, hedimLe.trans hbdimSum, E, per, hPer, hSep, hMin,
+    ρ', hTP', hρ', hTr', hFix', hStateEq⟩
 
 end MPSTensor

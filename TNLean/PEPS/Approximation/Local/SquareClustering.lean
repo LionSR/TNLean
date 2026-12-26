@@ -18,6 +18,7 @@ import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 import QICLean.ManyBody.Sites.Template.AmbientBoundary
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Clustering for arbitrary supports on the open square

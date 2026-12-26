@@ -18,18 +18,25 @@
     There is one function $(l,r)\mapsto p_{l,r}$ such that $E_{l,r}(p_{l,r})$
     holds on every valid interval, $E^0_{l,r}(p_{l,r})$ holds when $r-l\le w$,
     and $\mathcal R_{l,r}(p_{l,k},p_{k,r},p_{l,r})$ holds at every valid
-    long interval. The relation need not describe any particular family,
-    sampling step or compressed operator. This recursion is an auxiliary to
+    long interval. For $w=3$ and the interval $[0,11)$ the recursion assigns
+    \begin{tnmath}
+        \[ \tn[gap=1.05]{ : point, gray \at (x,1) \for x=1..11 \\
+                p_{0,2} : span, blue, label=above \on (1,2)..(2,2) \\ p_{2,5} : span, blue, label=above \on (3,2)..(5,2) \\
+                p_{5,8} : span, blue, label=above \on (6,2)..(8,2) \\ p_{8,11} : span, blue, label=above \on (9,2)..(11,2) \\
+                p_{0,5} : span, label=above \on (1,3)..(5,3) \\ p_{5,11} : span, label=above \on (6,3)..(11,3) \\
+                p_{0,11} : span, label=above \on (1,4)..(11,4) }, \]
+    \end{tnmath}
+    where the values on the intervals of the lowest level, in blue, are the exact minima, and the other three satisfy
+    $\mathcal R_{0,5}(p_{0,2},p_{2,5},p_{0,5})$, $\mathcal R_{5,11}(p_{5,8},p_{8,11},p_{5,11})$ and
+    $\mathcal R_{0,11}(p_{0,5},p_{5,11},p_{0,11})$.
+    The relation is arbitrary. This recursion is used for
     \cite[Figure~\texttt{fig:algo1}, line 1631]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    Recurse on interval length, returning the scalar together with its
-    regional-energy certificate. At a short interval choose its attained
-    minimum. At a long interval first construct the two strictly shorter
-    child estimates, then choose a parent estimate certified by the node
-    hypothesis. The recursive equation gives the relation with precisely
-    those assigned child values. Extend the function by zero to invalid
-    endpoint pairs.
+    Recurse on interval length. At a short interval take the attained
+    minimum. At a long interval first construct the estimates of the two shorter
+    children, then a parent estimate from the node hypothesis. Extend the function by
+    zero to invalid endpoint pairs.
 \end{proof}
 
 \begin{lemma}[A node relation on one balanced root subdivision]
@@ -39,7 +46,7 @@
     Retain the regional energy certificates $E_{l,r}$ and $E^0_{l,r}$
     of Lemma~\ref{thm:regional_energy_node_relation_assignment}.
     Fix a positive leaf width $w$ and a valid root $[p_0,r_0)$.
-    Let $\mathcal B$ be its actual balanced subdivision's internal intervals.
+    Let $\mathcal B$ be its balanced subdivision's internal intervals.
     Suppose each valid interval has an attained original minimum certificate.
     For every long valid interval $J=[l,r)$, let
     $\mathcal R_J(p_1,p_2,p)$ be a specified relation.
@@ -54,20 +61,15 @@
     \begin{align}
         \mathcal R_J(p_{l,k},p_{k,r},p_{l,r})
     \end{align}
-    holds at every $J\in\mathcal B$ with its actual assigned child values.
-    No node condition is imposed on overlapping intervals outside this
-    subdivision. The relation may describe variable collars and the actual
-    last untrimmed image of a repeated-sampling parent; neither is prescribed
-    by this conditional scalar auxiliary to
+    holds at every $J\in\mathcal B$.
+    No node condition is imposed on intervals outside this
+    subdivision. The lemma is used for
     \cite[Figure~\texttt{fig:algo1}, line 1631, and line 1807]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:regional_energy_node_relation_assignment}
-    Extend the relation to all long intervals by requiring an attained
-    original minimum outside $\mathcal B$. For a listed interval use the
-    given node condition; for an unlisted interval choose its original
-    minimum, independently of the two child estimates. Both choices preserve
-    the error width $49/16$. Apply the existing scalar recursion once and
-    restrict its conclusion to the root, the listed parents and their short
-    children. The node relations on $\mathcal B$ are unchanged.
+    Outside $\mathcal B$ take the relation that $p$ is the attained original minimum.
+    Then the node hypothesis holds at all long intervals. Apply
+    Lemma~\ref{thm:regional_energy_node_relation_assignment} and restrict its
+    conclusion to the root, the listed parents and their short children.
 \end{proof}

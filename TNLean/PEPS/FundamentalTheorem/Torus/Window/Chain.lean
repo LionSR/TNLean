@@ -14,9 +14,9 @@ import Mathlib.Data.ZMod.Basic
 The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 (arXiv:1804.04964, the corollary at lines 2297--2318 of
 `Papers/1804.04964/paper_normal.tex`) chains the consecutive-window comparisons of
-`TNLean/PEPS/FundamentalTheorem/Torus/Window/DeformedWindow.lean` across the staircase patch around
-a lattice edge, then strips the patch down to the two end windows by completing and inverting
-the corner block.  This file is the geometry of that chaining and stripping, scoped
+`TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/DeformedWindow.lean` across the staircase
+patch around a lattice edge, then strips the patch down to the two end windows by completing
+and inverting the corner block.  This file is the geometry of that chaining and stripping, scoped
 in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Steps 2--3.
 
 ## The staircase patch and the corner block
@@ -206,7 +206,7 @@ end NormalTorusArcWindowInjectivityHypotheses
 /-! ### The patch decomposition
 
 The patch `P` splits as the disjoint union of the end pair `S` and the corner block.
-This is the load-bearing geometry of Step 3: the corner is exactly `P \ S`, the
+This is the geometry of Step 3: the corner is exactly `P \ S`, the
 single block that must be completed and inverted to strip the patch equality down to
 the end pair.  The decomposition needs the no-wraparound bounds `2L ≤ width`,
 `2K ≤ height` so that the row and column shifts compose without crossing the seam. -/
@@ -236,7 +236,6 @@ theorem horizontalStaircasePatch_eq_endPair_union_corner {L K : ℕ} (hL : 0 < L
     zmod_val_sub_shift width v.1 s.1 L (by omega),
     zmod_val_sub_shift height v.2 s.2 (K - 1) (by omega),
     zmod_val_sub_shift height v.2 s.2 K (by omega)]
-  have hdx := ZMod.val_lt (v.1 - s.1)
   have hdy := ZMod.val_lt (v.2 - s.2)
   constructor
   · rintro (⟨hx, hy⟩ | ⟨hx, hy⟩)

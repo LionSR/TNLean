@@ -121,7 +121,6 @@ theorem sum_star_torusBondNetwork_regularClosure_mul
     split_ifs <;> simp
   simp only [hif, ← Finset.mul_sum]
   rw [sum_torusClosureCompatible_eq_sum_intertwiner]
-  have hcard : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   rw [two_mul, pow_add]
   simp only [div_eq_mul_inv, mul_assoc]
   field_simp

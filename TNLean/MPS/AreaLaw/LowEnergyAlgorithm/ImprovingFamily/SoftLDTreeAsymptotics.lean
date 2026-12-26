@@ -22,11 +22,6 @@ soft-truncated `Generate` merge-tree calibration of `SoftLDTreeCalibration.lean`
 This supports ALVV, arXiv:1602.08828v2, Theorems `t:aisgaplessefficient` (lines 1424–1437),
 `t:alg1` (lines 1777–1817), and `t:alg2` (lines 1869–1878).
 
-**Scope restriction (running time and lower-estimate convention):** computational running time is
-outside scope and soft-truncation centers satisfy the one-sided lower-estimate convention
-`e_j - 10 ≤ p_j ≤ e_j`. See `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex` and
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
-
 ## Main results
 
 * `TNLean.MPS.AreaLaw.ALVV.softLDTree_cluster_order_and_bond`: sharp truncation-order and
@@ -296,16 +291,10 @@ theorem softLDTree_window_scalar_bounds {q : ℕ} {w etaMax E mu0 cc eta R : ℝ
         (t / (4 : ℝ)) * (T / t) ^ 4) ≤ Bres
     rw [harg]
     exact hres _ _ hcc0 hcc4 (by dsimp only [eta1]; linarith only [hetaMax_le, hetaMax, hcc4, hw])
-  have hpow_nn : 0 ≤ (t / ((4 : ℕ) : ℝ)) * (T / t) ^ (4 : ℕ) := by
-    have hT0 : 0 ≤ T := by linarith only [hT_floor, hetaMax]
-    have ht0 : 0 ≤ t := by linarith only [ht_floor, hetaMax]
-    positivity
-  have hrho1_nn : 0 ≤ rho1 := mul_nonneg (by norm_num)
-    (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hcc0) (Real.exp_pos _).le) hpow_nn)
-  have hrho2_nn : 0 ≤ rho2 := mul_nonneg (by norm_num)
-    (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hcc0) (Real.exp_pos _).le) hpow_nn)
-  have hrhoH1_nn : 0 ≤ rhoH1 := mul_nonneg (by norm_num)
-    (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hcc0) (Real.exp_pos _).le) hpow_nn)
+  have hrho_nn (u : ℝ) : 0 ≤ 3 * ((8 * cc) * Real.exp u +
+      (t / ((4 : ℕ) : ℝ)) * (T / t) ^ (4 : ℕ)) := by positivity
+  have hrho1_nn : 0 ≤ rho1 := hrho_nn _
+  have hrhoH1_nn : 0 ≤ rhoH1 := hrho_nn _
   have hg2 : g ^ 2 ≤ g := by nlinarith only [hg, hg1]
   have hrho1_num : rho1 ≤ g ^ 2 / 100000000 := hrho1_le.trans hsmall_num
   have hrho1_lt : rho1 < w := by linarith only [hrho1_num, hg2, hg, hgw]
@@ -314,7 +303,7 @@ theorem softLDTree_window_scalar_bounds {q : ℕ} {w etaMax E mu0 cc eta R : ℝ
     hrhoH1_nn (hrhoH1_le.trans hsmall_win)
   have hL2 : L2 ≤ 1 / 50000 := soft_window_loss_tight_le hw
     (by dsimp only [eta2]; linarith only [h3w, hw]) (by dsimp only [eta2]; linarith only [hw])
-    hrho2_nn (hrho2_le.trans hsmall_win)
+    (hrho_nn _) (hrho2_le.trans hsmall_win)
   have hP1 : softWindowPerturbationLoss R xi w c1 ≤ 1 / 50000 :=
     softWindowPerturbationLoss_tight_le hw hetaMax hM_lo hR
       (by rw [abs_le]; constructor <;>
@@ -346,14 +335,93 @@ theorem softLDTree_window_scalar_bounds {q : ℕ} {w etaMax E mu0 cc eta R : ℝ
   clear_value L1 L2 c1 c0 rho1 rho2 rhoH1 Dsingle Dc xi Msoft hwin T Bres eta1 eta2 t
   refine ⟨hxi_pos, hhwin, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩,
     hL2_nn, hL1, hL2, hP1, hP0, hsep, hend, hstrict⟩
-  · linarith only [heta1, h3w]
-  · linarith only [heta1, hU, ht_floor, hw]
-  · linarith only [heta1, hU, hT_floor, hw]
-  · linarith only [heta1, hTorig, hw]
-  · linarith only [heta2, h3w, hw]
-  · linarith only [heta2, hU, ht_floor, hw]
-  · linarith only [heta2, hU, hT_floor, hw]
-  · linarith only [heta2, hTorig, hw]
+  all_goals linarith only [heta1, heta2, h3w, hU, ht_floor, hT_floor, hTorig, hw]
+
+/-- Elementary bounds on the logarithmic scale and the collar length of the merge-tree
+calibration, for every local dimension. Auxiliary to ALVV, arXiv:1602.08828v2, Theorems
+`t:aisefficient`, `t:aisgaplessefficient` and `t:alg2`, lines 1373–1437 and 1869–1878. -/
+theorem softLDTree_scale_bounds {q : ℕ} {w etaMax : ℝ} (hq : 1 ≤ q) (hw : 0 < w)
+    (hetaMax : 0 ≤ etaMax) :
+    let S := fourthOrderLogScale q (min w 1) etaMax
+    20 ≤ S ∧ (softLDTreeEll q w etaMax : ℝ) ≤
+      (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * S ^ 2 * (min w 1)⁻¹ := by
+  intro S
+  have hg : 0 < min w 1 := lt_min hw one_pos
+  have hS20 : 20 ≤ S := by
+    have h1 : 0 ≤ Real.log ((q : ℝ) / min w 1) := Real.log_nonneg
+      ((one_le_div hg).mpr ((min_le_right w 1).trans (by exact_mod_cast hq)))
+    have h2 : 0 ≤ Real.log (etaMax + 3) := Real.log_nonneg (by linarith only [hetaMax])
+    dsimp only [S, fourthOrderLogScale]
+    linarith only [h1, h2]
+  refine ⟨hS20, ?_⟩
+  have hbase : 1 ≤ (1000000000000 : ℝ) * (etaMax + 3) ^ 2 * S ^ 2 * (min w 1)⁻¹ := by
+    have h1 : 1 ≤ (etaMax + 3) ^ 2 := one_le_pow₀ (by linarith only [hetaMax])
+    have h2 : 1 ≤ S ^ 2 := one_le_pow₀ (by linarith only [hS20])
+    have h3 : 1 ≤ (min w 1)⁻¹ := (one_le_inv₀ hg).mpr (min_le_right w 1)
+    exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le
+      (one_le_mul_of_one_le_of_one_le (by norm_num) h1) h2) h3
+  have hceil := Nat.ceil_lt_add_one (zero_le_one.trans hbase)
+  change ((⌈(1000000000000 : ℝ) * (etaMax + 3) ^ 2 * S ^ 2 / min w 1⌉₊ : ℕ) : ℝ) ≤ _
+  rw [div_eq_mul_inv]
+  linarith only [hceil, hbase]
+
+/-- Logarithmic size of the merge-tree calibration at a buffer `w ≥ μ / (12 log(L + 2))`: the
+collar length satisfies `ℓ ≤ K (log(L + 2) / μ) S²`, and the logarithm of the member bond is of
+order `(log³(L + 2) / μ²) log q S⁵`, with `K = 2 · 10¹² (η_max + 3)² (a + 12)` for any `a ≥ 0`
+with `μ ≤ a log(L + 2)`. Auxiliary to ALVV,
+arXiv:1602.08828v2, Theorems `t:aisgaplessefficient` and `t:alg2`, lines 1424–1437 and
+1869–1878. -/
+theorem softLDTreeEll_shrinking_bounds {L q : ℕ} {μ w etaMax a : ℝ} (hL : 2 ≤ L) (hq : 1 ≤ q)
+    (hetaMax : 0 ≤ etaMax) (hμ : 0 < μ) (ha : 0 ≤ a)
+    (hμa : μ ≤ a * Real.log ((L : ℝ) + 2)) (hw : 0 < w)
+    (hwlo : μ / (12 * Real.log ((L : ℝ) + 2)) ≤ w) :
+    let K : ℝ := (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * (a + 12)
+    let S := fourthOrderLogScale q (min w 1) etaMax
+    let ell := softLDTreeEll q w etaMax
+    let LL := Real.log ((L : ℝ) + 2)
+    20 ≤ S ∧ (ell : ℝ) ≤ K * (LL / μ) * S ^ 2 ∧
+      11 * (ell : ℝ) ^ 2 * (10 * LL + 101 * S) * Real.log (q : ℝ) ≤
+        11 * K ^ 2 * 111 * (LL ^ 3 / μ ^ 2) * Real.log (q : ℝ) * S ^ 5 := by
+  intro K S ell LL
+  have hqR : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hlogq0 : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg hqR
+  have hg : 0 < min w 1 := lt_min hw one_pos
+  obtain ⟨hS20, hell_hi⟩ := softLDTree_scale_bounds hq hw hetaMax
+  change 20 ≤ S at hS20
+  have hLL1 : 1 ≤ LL := by
+    have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
+    have he4 : Real.exp 1 ≤ 4 := by linarith only [Real.exp_one_lt_d9]
+    exact (Real.le_log_iff_exp_le (by positivity)).mpr (he4.trans h4)
+  have hLL0 : 0 < LL := by linarith only [hLL1]
+  have hinvg : (min w 1)⁻¹ ≤ (a + 12) * (LL / μ) := by
+    have hpos : 0 ≤ LL / μ := by positivity
+    rcases min_choice w 1 with h | h
+    · have hwinv : w⁻¹ ≤ 12 * (LL / μ) := by
+        rw [inv_le_comm₀ hw (by positivity)]
+        exact (by field_simp : (12 * (LL / μ))⁻¹ = μ / (12 * LL)).trans_le hwlo
+      rw [h]
+      linarith only [hwinv, mul_nonneg ha hpos]
+    · have h1 : 1 ≤ a * (LL / μ) := by
+        rw [← mul_div_assoc]
+        exact (one_le_div hμ).mpr hμa
+      rw [h, inv_one]
+      linarith only [h1, hpos]
+  have hell_L : (ell : ℝ) ≤ K * (LL / μ) * S ^ 2 :=
+    calc (ell : ℝ)
+        ≤ (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * S ^ 2 * ((a + 12) * (LL / μ)) :=
+          hell_hi.trans (mul_le_mul_of_nonneg_left hinvg (by positivity))
+      _ = K * (LL / μ) * S ^ 2 := by dsimp only [K]; ring
+  refine ⟨hS20, hell_L, ?_⟩
+  have hell2 : (ell : ℝ) ^ 2 ≤ K ^ 2 * (LL ^ 2 / μ ^ 2) * S ^ 4 := by
+    have hpow := pow_le_pow_left₀ (by positivity) hell_L 2
+    simpa [mul_pow, div_pow, ← pow_mul] using hpow
+  have hlin : 10 * LL + 101 * S ≤ 111 * LL * S := by nlinarith only [hLL1, hS20]
+  have h1 := mul_le_mul hell2 hlin (by linarith only [hS20, hLL0]) (by positivity)
+  have h2 := mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left h1 (by norm_num : (0 : ℝ) ≤ 11)) hlogq0
+  linarith only [h2, show 11 * (K ^ 2 * (LL ^ 2 / μ ^ 2) * S ^ 4 * (111 * LL * S)) *
+      Real.log (q : ℝ) =
+    11 * K ^ 2 * 111 * (LL ^ 3 / μ ^ 2) * Real.log (q : ℝ) * S ^ 5 by ring]
 
 /-- **Sharp fourth-order asymptotic bounds for low-density merge-tree schedules:** for any
 declared band ceiling `η_max ≥ 0`, constants `C_D, C_B, C_M > 0` depending only on `η_max`
@@ -392,94 +460,25 @@ theorem softLDTree_shrinking_asymptotics (etaMax : ℝ) (hetaMax : 0 ≤ etaMax)
   refine ⟨1162 * K, 11 * K ^ 2 * 111, 31 * K, by positivity, by positivity, by positivity, ?_⟩
   intro L q μ w hL hq hμ hμMax hw hwlo g S ell m t k Dc Dsingle Msoft xi
     heatWeight clusterBase order bond LL
-  obtain ⟨hg, _, _, hS20, hell100, _, hell_hi, _, hM_hi, _, hxi_one, _, _, _, hlogDc, _, _⟩ :=
-    softLDTree_scalar_calibration hq hw hetaMax
-  change 20 ≤ S at hS20
-  change 100 ≤ ell at hell100
-  change (ell : ℝ) ≤ (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * S ^ 2 / g at hell_hi
-  change Msoft ≤ 30 * (ell : ℝ) at hM_hi
-  change xi ≤ 1 at hxi_one
-  change Real.log (Dc : ℝ) ≤ 581 * (ell : ℝ) * S at hlogDc
-  have hLL1 : 1 ≤ LL := by
+  have hLL1 : 1 ≤ Real.log ((L : ℝ) + 2) := by
     have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
-    have he4 : Real.exp 1 ≤ 4 := by linarith only [Real.exp_one_lt_d9]
-    calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
-      _ ≤ Real.log ((L : ℝ) + 2) := Real.log_le_log (Real.exp_pos 1) (he4.trans h4)
-  have hLL0 : 0 < LL := by linarith only [hLL1]
-  have hinvg : g⁻¹ ≤ (etaMax + 12) * (LL / μ) := by
-    rcases min_choice w 1 with h | h
-    · change (min w 1)⁻¹ ≤ (etaMax + 12) * (LL / μ)
-      rw [h]
-      have hwinv : w⁻¹ ≤ 12 * LL / μ := by
-        rw [inv_le_iff_one_le_mul₀ hw]
-        have := mul_le_mul_of_nonneg_left hwlo (by positivity : 0 ≤ 12 * LL / μ)
-        have hcancel : 12 * LL / μ * (μ / (12 * LL)) = 1 := by field_simp [hμ.ne', hLL0.ne']
-        linarith only [this, hcancel]
-      have h1 : 12 * LL / μ ≤ (etaMax + 12) * (LL / μ) := by
-        have hpos : 0 ≤ LL / μ := by positivity
-        linarith only [show 12 * LL / μ = 12 * (LL / μ) by ring, hetaMax, hpos,
-          mul_nonneg hetaMax hpos]
-      exact hwinv.trans h1
-    · change (min w 1)⁻¹ ≤ (etaMax + 12) * (LL / μ)
-      rw [h, inv_one]
-      have h1 : 1 ≤ etaMax * (LL / μ) := by
-        rw [show etaMax * (LL / μ) = (etaMax / μ) * LL by ring]
-        exact one_le_mul_of_one_le_of_one_le ((one_le_div hμ).mpr hμMax) hLL1
-      have hpos : 0 ≤ 12 * (LL / μ) := by positivity
-      linarith only [h1, hpos]
-  have hell_L : (ell : ℝ) ≤ K * (LL / μ) * S ^ 2 := by
-    calc (ell : ℝ)
-        ≤ (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * S ^ 2 * g⁻¹ := by
-          simpa [div_eq_mul_inv] using hell_hi
-      _ ≤ (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * S ^ 2 * ((etaMax + 12) * (LL / μ)) :=
-          mul_le_mul_of_nonneg_left hinvg (by positivity)
-      _ = K * (LL / μ) * S ^ 2 := by dsimp only [K]; ring
+    exact (Real.le_log_iff_exp_le (by positivity)).mpr
+      (by linarith only [Real.exp_one_lt_d9, h4])
+  obtain ⟨hS20, hell_L, hbb⟩ := softLDTreeEll_shrinking_bounds (q := q) hL (by omega) hetaMax
+    hμ hetaMax (hμMax.trans (le_mul_of_one_le_right hetaMax hLL1)) hw hwlo
+  obtain ⟨hell100, _, hDsingle2, _, hlogD, _, hM, hbond⟩ :=
+    softLDTree_parameter_summary (L := L) hq hw hetaMax
+  have hDpos : (0 : ℝ) < (Dsingle : ℝ) := by exact_mod_cast two_pos.trans_le hDsingle2
   have hlogDsingle : Real.log (Dsingle : ℝ) ≤ 1162 * K * (LL / μ) * S ^ 3 := by
-    have h1 : Real.log (Dsingle : ℝ) ≤ 1162 * (ell : ℝ) * S := by
-      dsimp only [Dsingle]; rw [Nat.cast_pow, Real.log_pow]; norm_num; linarith only [hlogDc]
     have hmul := mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left hell_L (by norm_num : (0 : ℝ) ≤ 1162)) (by linarith only [hS20])
-    linarith only [h1, hmul, show 1162 * (K * (LL / μ) * S ^ 2) * S =
-      1162 * K * (LL / μ) * S ^ 3 by ring]
-  have hDpos : (0 : ℝ) < (Dsingle : ℝ) := by
-    have hDc1 : 1 ≤ Dc := by
-      dsimp only [Dc]
-      exact Nat.mul_pos (Nat.succ_pos _) (pow_pos (by dsimp only [k]; positivity) _)
-    exact_mod_cast pow_pos hDc1 2
-  have hDexp : (Dsingle : ℝ) ≤ Real.exp (1162 * K * (LL / μ) * S ^ 3) := by
-    rw [← Real.exp_log hDpos]; exact Real.exp_le_exp.mpr hlogDsingle
-  have hMxi : Msoft + xi ≤ 31 * K * (LL / μ) * S ^ 2 := by
-    have hell100R : (100 : ℝ) ≤ (ell : ℝ) := by exact_mod_cast hell100
-    have h1 : Msoft + xi ≤ 31 * (ell : ℝ) := by linarith only [hM_hi, hxi_one, hell100R]
-    have h2 := mul_le_mul_of_nonneg_left hell_L (by norm_num : (0 : ℝ) ≤ 31)
-    linarith only [h1, h2, show 31 * (K * (LL / μ) * S ^ 2) = 31 * K * (LL / μ) * S ^ 2 by ring]
-  have hbb : (((bond + 2) ^ k : ℕ) : ℝ) ≤ Real.exp (11 * (ell : ℝ) ^ 2 *
-      (10 * Real.log (((L - 1 : ℕ) : ℝ) + 2) + 101 * S) * Real.log (q : ℝ)) :=
-    (softLDTree_cluster_order_and_bond (N := L - 1) hq hw hetaMax).2
-  have hlogLm1 : Real.log (((L - 1 : ℕ) : ℝ) + 2) ≤ LL :=
-    Real.log_le_log (by positivity) (by
-      have : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) := by exact_mod_cast Nat.sub_le L 1
-      linarith only [this])
-  clear_value bond order xi Msoft Dsingle Dc k ell S LL
-  have hbond : (((bond + 2) ^ k : ℕ) : ℝ) ≤
-      Real.exp (11 * K ^ 2 * 111 * (LL ^ 3 / μ ^ 2) * Real.log (q : ℝ) * S ^ 5) := by
-    refine hbb.trans (Real.exp_le_exp.mpr ?_)
-    have hqR : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
-    have hlogq0 : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by linarith only [hqR])
-    have hell2 : (ell : ℝ) ^ 2 ≤ K ^ 2 * (LL ^ 2 / μ ^ 2) * S ^ 4 := by
-      have hpow := pow_le_pow_left₀ (by positivity) hell_L 2
-      simpa [mul_pow, div_pow, ← pow_mul] using hpow
-    have hlin : 10 * Real.log (((L - 1 : ℕ) : ℝ) + 2) + 101 * S ≤ 111 * LL * S := by
-      have hS1 : 1 ≤ S := by linarith only [hS20]
-      nlinarith only [hlogLm1, hLL1, hS1, hS20]
-    have hlogLm1_nn : 0 ≤ Real.log (((L - 1 : ℕ) : ℝ) + 2) :=
-      Real.log_nonneg (by linarith only [Nat.cast_nonneg (α := ℝ) (L - 1)])
-    have h1 := mul_le_mul hell2 hlin (by linarith only [hS20, hlogLm1_nn]) (by positivity)
-    have h2 := mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left h1 (by norm_num : (0 : ℝ) ≤ 11)) hlogq0
-    linarith only [h2, show 11 * (K ^ 2 * (LL ^ 2 / μ ^ 2) * S ^ 4 * (111 * LL * S)) *
-        Real.log (q : ℝ) =
-      11 * K ^ 2 * 111 * (LL ^ 3 / μ ^ 2) * Real.log (q : ℝ) * S ^ 5 by ring]
-  exact ⟨hlogDsingle, hDexp, hMxi, hbond⟩
+      (mul_le_mul_of_nonneg_left hell_L (by norm_num : (0 : ℝ) ≤ 1162))
+      (by linarith only [hS20] : 0 ≤ S)
+    refine hlogD.trans (hmul.trans_eq ?_)
+    dsimp only [K, LL]; ring
+  refine ⟨hlogDsingle, (Real.log_le_iff_le_exp hDpos).mp hlogDsingle, ?_,
+    hbond.trans (Real.exp_le_exp.mpr hbb)⟩
+  have h2 := mul_le_mul_of_nonneg_left hell_L (by norm_num : (0 : ℝ) ≤ 31)
+  refine hM.trans (h2.trans_eq ?_)
+  dsimp only [K, LL]; ring
 
 end TNLean.MPS.AreaLaw.ALVV

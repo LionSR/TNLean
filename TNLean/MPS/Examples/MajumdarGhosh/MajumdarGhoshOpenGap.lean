@@ -19,6 +19,7 @@ import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
 import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SparseGroupedOpenGap
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
@@ -27,6 +28,7 @@ import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Spectral.Gap.EigenvalueGap
 import QICLean.Spectral.Gap.PositiveComparisonGap
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 
 /-!
 # Even open-chain spectral gap of the Majumdar–Ghosh parent Hamiltonian
@@ -171,14 +173,10 @@ lemma inner_cfg_eq {n : ℕ} (u v : EuclideanSpace ℂ (Cfg 2 n)) :
     ⟪u, v⟫_ℂ = ∑ σ : Cfg 2 n, v σ * conj (u σ) := by
   simp only [PiLp.inner_apply, RCLike.inner_apply]
 
-private lemma sum_cfg_succ {n : ℕ} (f : Cfg 2 (n + 1) → ℂ) :
-    ∑ σ : Cfg 2 (n + 1), f σ = ∑ a : Fin 2, ∑ τ : Cfg 2 n, f (Fin.cons a τ) := by
-  rw [← Fintype.sum_prod_type']; exact (Fintype.sum_equiv (Fin.consEquiv _) _ f fun _ => rfl).symm
-
 private lemma sum_cfg_four (f : Cfg 2 4 → ℂ) :
     ∑ σ : Cfg 2 4, f σ = ∑ a, ∑ b, ∑ c, ∑ e, f ![a, b, c, e] := by
   have h0 (g : Cfg 2 0 → ℂ) : ∑ τ : Cfg 2 0, g τ = g Fin.elim0 := Fintype.sum_unique _
-  simp only [sum_cfg_succ, h0]; rfl
+  simp only [Matrix.sum_fin_cons, h0]; rfl
 
 /-- The interior sites of a concatenated chain, listed as the interior of the left part, the two
 sites at the junction, and the interior of the right part. -/
@@ -373,21 +371,6 @@ theorem norm_starProjection_comp_sub_le_of_le_sup
     rw [mul_pow, Real.sq_sqrt hc0]; exact hVe_le.trans (mul_le_mul_of_nonneg_left he_le hc0))
   rwa [Real.sqrt_sq (mul_nonneg (Real.sqrt_nonneg c) (norm_nonneg x))] at hle
 
-/-- Adjoint identity for the projector defect of two subspaces containing `W`:
-when `W ≤ V`, `‖P_W - P_U P_V‖ = ‖P_V (P_U - P_W)‖`. -/
-theorem norm_starProjection_sub_comp {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {U V W : Submodule ℂ E} (hWV : W ≤ V) :
-    ‖W.starProjection - U.starProjection.comp V.starProjection‖ =
-      ‖V.starProjection.comp (U.starProjection - W.starProjection)‖ := by
-  rw [ContinuousLinearMap.comp_sub, show V.starProjection.comp W.starProjection = W.starProjection
-    from ContinuousLinearMap.ext fun x =>
-      V.starProjection_eq_self_iff.mpr (hWV (W.starProjection_apply_mem x))]
-  change ‖W.starProjection - U.starProjection * V.starProjection‖ =
-    ‖V.starProjection * U.starProjection - W.starProjection‖
-  rw [← norm_star (V.starProjection * U.starProjection - W.starProjection), star_sub, star_mul,
-    (isSelfAdjoint_starProjection _).star_eq, (isSelfAdjoint_starProjection _).star_eq,
-    (isSelfAdjoint_starProjection _).star_eq, norm_sub_rev]
-
 /-- Two-sub-Hamiltonian spectral gap lift: if `0 ≤ H₁, H₂ ≤ H` each have spectral gap at least
 `κ ≥ 0` and their ground projections have defect `‖P_{ker H} - P_{ker H₁} P_{ker H₂}‖ ≤ c < 1`,
 then `H` has spectral gap at least `(κ / 2)(1 - c)`. -/
@@ -515,7 +498,7 @@ theorem majumdarGhosh_parentChainInteraction_four_gap :
         Matrix.toEuclideanLin ((parentChainInteraction majumdarGhoshTensor 3 4).term 0) v
           ![a, b, c, d] +
         Matrix.toEuclideanLin ((parentChainInteraction majumdarGhoshTensor 3 4).term 1) v
-          ![a, b, c, d] := by simp [H4, ManyBody.Interaction.hamiltonian, Fin.sum_univ_two]
+          ![a, b, c, d] := by simp [H4, ManyBody.LocalInteraction.hamiltonian, Fin.sum_univ_two]
     rw [hsum, ht 0, ht 1, majumdarGhosh_parentRingInteraction_three_term_apply (by omega),
       majumdarGhosh_parentRingInteraction_three_term_apply (by omega)]
     have hsw (p q : Fin 4) (σ' : Cfg 2 4)
@@ -631,7 +614,7 @@ private lemma norm_starProjection_groundSpace_four_eq (a : Fin 2)
             tg b e * majumdarGhoshSinglet c d := by
         simpa [List.ofFn_succ, Fin.last] using hgt ![b, c, d, e]
       change conj (g.ofLp ![b, c, d, e]) = _
-      rw [h]; simp only [map_add, map_mul, majumdarGhoshSinglet, Complex.conj_invSqrtTwo, hyc]
+      rw [h]; simp only [map_add, map_mul, majumdarGhoshSinglet, Complex.conj_invSqrt, hyc]
       linear_combination (conj cg * y b c * y d e) * Complex.invSqrtTwo_mul_self
     rw [← inner_conj_symm, inner_cfg_eq, sum_cfg_four]
     have h0 : ∑ b, ∑ c, ∑ d, ∑ e,
@@ -704,7 +687,7 @@ private lemma norm_starProjection_tailFour_localW5
       2 * (∑ a, ∑ b, ∑ c, conj (t₂ a b c) * t₂ a b c) -
       ∑ a, ∑ b, ∑ c, (t₁ a b c * conj (t₂ a b c) + conj (t₁ a b c) * t₂ a b c) := by
     rw [show (‖w‖ : ℂ) ^ 2 = ⟪w, w⟫_ℂ from (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) w).symm,
-      inner_cfg_eq, sum_cfg_succ]
+      inner_cfg_eq, Matrix.sum_fin_cons]
     simp_rw [sum_cfg_four, show ∀ a b c d e : Fin 2, Fin.cons a ![b, c, d, e] = ![a, b, c, d, e]
       from fun _ _ _ _ _ => rfl]
     have hinner (d e : Fin 2) : ∑ a, ∑ b, ∑ c, w ![a, b, c, d, e] * conj (w ![a, b, c, d, e]) =

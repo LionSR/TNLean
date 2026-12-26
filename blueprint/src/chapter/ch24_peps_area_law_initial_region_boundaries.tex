@@ -9,7 +9,6 @@ $k_0\ge 50{,}000{,}000$, with arbitrary valid residue choices.
 % Source: 10-geometry.tex, prop:two-families, lines 154--177,
 % 212--218, 299--323 and 545--559,
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% These entries concern initial boundaries, without a nonempty endpoint premise.
 
 \begin{lemma}[Initial birth boundaries avoid the lattice]
     \label{thm:area_law_initial_birth_boundary_lattice}
@@ -30,14 +29,12 @@ $k_0\ge 50{,}000{,}000$, with arbitrary valid residue choices.
     have boundaries on these coordinate lines.
 
     For a fan triangle $P_e$ in a square $Q$, its boundary satisfies
-    \begin{align}
+    \begin{align*}
         \partial P_e
          & \subseteq\partial Q\cup\bigcup_{f\ne e}(P_e\cap P_f).
-    \end{align}
-    Indeed, the finite closed fan covers $\overline Q$. A boundary
-    point of $P_e$ away from $\partial Q$ and all other triangles
-    would have an open neighborhood in $\operatorname{int}(Q)$
-    contained in $P_e$, a contradiction. Each intersection with another
+    \end{align*}
+    Indeed, the closed fan covers $\overline Q$, so a point of $P_e$ away
+    from $\partial Q$ and all other triangles is interior to $P_e$. Each intersection with another
     triangle is a radial segment or the common center. At every
     layer $k\ge k_0$, the fine exponent $\ell_k$ is at least one.
     The center and elementary endpoints are marks, and the mark-mesh
@@ -50,6 +47,12 @@ $k_0\ge 50{,}000{,}000$, with arbitrary valid residue choices.
     their boundary union. This gives the four supporting-line forms for
     every initial birth boundary. At $o=(\sqrt2,\sqrt3)$, every such
     integer-translated line avoids $\mathbb Z^2$.
+    The four families of lines, with points of $\mathbb Z^2$ between them:
+    \begin{tnmath}
+        \[ \graph[gap=2.6]{ \wire (.4142+m,-.5), (.4142+m,3.5) : gray \for m=0..3 \\ \wire (-.5,.7321+m), (3.5,.7321+m) : gray \for m=-1..2 \\
+            \wire (max(-.5,s-3.5),min(3.5,s+.5)), (min(3.5,s+.5),max(-.5,s-3.5)) : red \for s=.1463..6.1463..1 \\ \wire (max(-.5,d-.5),max(-.5,-d-.5)), (min(3.5,3.5+d),min(3.5,3.5-d)) : blue \for d=-3.3179..3.6821..1 \\
+            : point, size=.25 \at (x,y) \for x=0..3, y=0..3 } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Closed and open membership agree at lattice points]
@@ -62,8 +65,5 @@ $k_0\ge 50{,}000{,}000$, with arbitrary valid residue choices.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_initial_birth_boundary_lattice,def:area_law_initial_open_regions}
-    A point in $X_i^0$ outside its boundary is an interior point.
-    Birth-boundary avoidance gives this implication at every lattice
-    point. The converse is the inclusion
-    $\operatorname{int}(X_i^0)\subseteq X_i^0$.
+    A point of $X_i^0$ is in the interior or on the boundary, and lattice points are not on the boundary.
 \end{proof}

@@ -1,6 +1,10 @@
 \subsection{Corner comparison at the minimal torus sizes}
 \label{subsec:peps_window_scalar_comparison}
 
+\begin{tntensors}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+
 \begin{lemma}[Enlarging an injective cyclic window]%
     \label{thm:peps_arc_rectangle_injective}
     \lean{TNLean.PEPS.NormalTorusArcWindowInjectivityHypotheses.arcRectangle_injective}
@@ -28,12 +32,14 @@
         \cup\mathcal R((s_1,s_2+b);a,h-b).
         \label{eq:peps_arc_complement}
     \end{align}
+    On the torus with $w=6$ and $h=5$, for $a=3$ and $b=2$,
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ \mathcal R(s;a,b) : region, orange, label=left \on (1,1)..(3,2) \\ : region, blue \on (4,1)..(6,5) \\ : region, green \on (1,3)..(3,5) \\ \sites{6}{5} } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    A vertex outside $\mathcal R(s;a,b)$ either has its first coordinate outside
-    the cyclic interval of length $a$ or has its first coordinate inside that
-    interval and its second coordinate outside the cyclic interval of length $b$,
-    giving (\ref{eq:peps_arc_complement}).
+    Outside $\mathcal R(s;a,b)$ the first coordinate lies outside its cyclic interval, or inside it with the second
+    coordinate outside.
 \end{proof}
 
 \begin{definition}[The two corner comparison regions]%
@@ -52,6 +58,11 @@
         v_0 & =(L,K).
         \label{eq:peps_window_corner_regions}
     \end{align}
+    For $L=K=2$,
+    \begin{tnmath}
+        \[ \tn[lattice]{ S : region, orange, label=right \on (3,3)..(5,5) \\ \sites{6}{6} \\ v_0 : site, dot, red, label=downleft \at (3,3) } \qquad\qquad
+            \tn[lattice]{ R : region, orange, label=right \on (4,3)..(5,5), (3,4)..(5,5) \\ \sites{6}{6} \\ v_0 : site, dot, red, label=downleft \at (3,3) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Restoring the omitted corner]%
@@ -73,8 +84,11 @@
 \begin{proof}\leanok
     \uses{def:peps_window_corner_regions}
     By (\ref{eq:peps_window_corner_regions}), $S\setminus R=\{v_0\}$ and
-    $({\lbrack 1,L+1)}\times{\lbrack 1,K+1)})\cap S=\{v_0\}$, which yields
-    $R\cup\{v_0\}=S$ and (\ref{eq:peps_window_corner_complement}).
+    $({\lbrack 1,L+1)}\times{\lbrack 1,K+1)})\cap S=\{v_0\}$, which yields $R\cup\{v_0\}=S$ and
+    (\ref{eq:peps_window_corner_complement}). For $L=K=2$,
+    \begin{tnmath}
+        \[ \tn[lattice]{ R : region, orange, label=right \on (4,3)..(5,5), (3,4)..(5,5) \\ {{\lbrack 1,3)}^2} : region, blue, label=left \on (2,2)..(3,3) \\ \sites{6}{6} \\ v_0 : site, dot, red, label=upleft \at (3,3) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Injectivity of the corner regions and their complements]%

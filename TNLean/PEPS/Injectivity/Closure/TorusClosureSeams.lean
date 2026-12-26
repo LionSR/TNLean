@@ -60,7 +60,7 @@ theorem torusVerticalClosureAt_zero (U : G →* Matrix V V ℂ) (g : G) :
       torusVerticalClosure U g := rfl
 
 /-- Group-valued gauge moving a cyclic seam to the column or row `c`. -/
-def torusSeamGauge {n : ℕ} [NeZero n] (k : G) (c x : ZMod n) : G :=
+def torusSeamGauge {n : ℕ} (k : G) (c x : ZMod n) : G :=
   if x.val < c.val then k⁻¹ else 1
 
 /-- Moving a positively oriented seam is a vertex gauge transformation. -/

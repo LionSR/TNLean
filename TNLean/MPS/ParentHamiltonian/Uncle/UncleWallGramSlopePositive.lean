@@ -15,9 +15,8 @@ import QICLean.Algebra.Matrix.MatrixAux
 The normalized Gram limit is nonnegative for a positive density.
 A wall with vanishing correlation seed has slope equal to its positive
 one-site Gram weight whenever the density is faithful and the wall is
-nonzero. A physical coefficient annihilating the right-block letters
-constructs such a wall when the physical dimension exceeds the square of
-that block's bond dimension.
+nonzero. Counting equations gives such a wall as soon as the physical
+dimension is at least two.
 
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1250–1265.
 This gives an explicit positive case for the source norm coefficient;
@@ -102,90 +101,28 @@ theorem uncleWallNormSlope_pos_of_seed_eq_zero
     (Matrix.posSemidef_sum _ fun i _ ↦ Matrix.posSemidef_self_mul_conjTranspose (R i))
     (uncleWall_oneSiteGram_ne_zero R hR)
 
-omit [DecidableEq α] in
-/-- A physical coefficient annihilating the adjoint right-block letters
-makes a rectangular scalar wall have zero correlation seed;
-arXiv:1210.6613, positive norm-coefficient construction in the proof of
-Lemma lowenergystates. -/
-theorem uncleWallSeed_smul_of_annihilator (B : MPTensor α (Fin b)) (c : α → ℂ)
-    (M : Matrix (Fin a) (Fin b) ℂ) (hc : ∑ i, c i • (B i)ᴴ = 0) :
-    uncleWallSeed B (fun i ↦ c i • M) = 0 := by
-  unfold uncleWallSeed
-  simp_rw [Matrix.smul_mul, ← Matrix.mul_smul]
-  rw [← Matrix.mul_sum, hc, Matrix.mul_zero]
+/-- The wall correlation seed as a linear map of the wall. -/
+noncomputable def uncleWallSeedLinear (B : MPTensor α (Fin b)) :
+    (α → Matrix (Fin a) (Fin b) ℂ) →ₗ[ℂ] Matrix (Fin a) (Fin b) ℂ where
+  toFun := uncleWallSeed B
+  map_add' R S := by simp [uncleWallSeed, Matrix.add_mul, Finset.sum_add_distrib]
+  map_smul' c R := by simp [uncleWallSeed, Matrix.smul_mul, Finset.smul_sum]
 
 omit [DecidableEq α] in
-/-- There is a nonzero physical coefficient annihilating the adjoint
-right-block letters when the physical dimension exceeds their matrix
-space dimension. This constructs the source positive case rather than
-assuming a nonzero asymptotic norm coefficient; arXiv:1210.6613,
-proof of Lemma lowenergystates. -/
-theorem exists_uncleWall_adjoint_annihilator (B : MPTensor α (Fin b))
-    (hd : b * b < Fintype.card α) :
-    ∃ c : α → ℂ, c ≠ 0 ∧ ∑ i, c i • (B i)ᴴ = 0 := by
-  classical
-  let f := Fintype.linearCombination ℂ (fun i : α ↦ (B i)ᴴ)
-  have hnot : ¬ Function.Injective f := by
-    intro hf
-    have hdim := LinearMap.finrank_le_finrank_of_injective hf
-    have hle : Fintype.card α ≤ b * b := by
-      simpa [Module.finrank_fintype_fun_eq_card, Module.finrank_matrix] using hdim
-    exact (Nat.not_le_of_gt hd) hle
-  obtain ⟨x, y, hxy, hne⟩ := Function.not_injective_iff.mp hnot
-  refine ⟨x - y, sub_ne_zero.mpr hne, ?_⟩
-  change f (x - y) = 0
-  rw [map_sub, hxy, sub_self]
-
-omit [DecidableEq α] in
-/-- An explicit scalar rectangular wall gives a positive value of the
-source norm coefficient whenever the physical dimension exceeds the
-right-block matrix dimension and both bond dimensions are positive.
-This proves existence of a positive value, not an almost-everywhere
-assertion; arXiv:1210.6613, proof of Lemma lowenergystates. -/
+/-- If the physical dimension is at least two, some nonzero wall has zero correlation seed and
+strictly positive limiting slope: `uncleWallSeed B R = 0` is a system of `a * b` linear equations
+in `d * a * b` unknowns. Source: arXiv:1210.6613, proof of Lemma lowenergystates, nonzero
+quadratic norm coefficients. -/
 theorem exists_uncleWallNormSlope_pos [NeZero a] [NeZero b]
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef) (hd : b * b < Fintype.card α) :
+    (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef) (hd : 1 < Fintype.card α) :
     ∃ R : α → Matrix (Fin a) (Fin b) ℂ,
       uncleWallSeed B R = 0 ∧ R ≠ 0 ∧ 0 < uncleWallNormSlope A B R ρ := by
-  classical
-  obtain ⟨c, hc, hczero⟩ := exists_uncleWall_adjoint_annihilator B hd
-  let M : Matrix (Fin a) (Fin b) ℂ := Matrix.single 0 0 1
-  have hM : M ≠ 0 := by
-    intro h
-    have he := congrFun (congrFun h 0) 0
-    simp [M] at he
-  let R : α → Matrix (Fin a) (Fin b) ℂ := fun i ↦ c i • M
-  have hR : R ≠ 0 := by
-    intro h
-    apply hc
-    funext i
-    have hi : c i • M = 0 := congrFun h i
-    exact (smul_eq_zero.mp hi).resolve_right hM
-  have hC : uncleWallSeed B R = 0 := uncleWallSeed_smul_of_annihilator B c M hczero
+  have hker : LinearMap.ker (uncleWallSeedLinear (a := a) B) ≠ ⊥ :=
+    LinearMap.ker_ne_bot_of_finrank_lt <| by
+      simpa [Module.finrank_pi_fintype, Module.finrank_matrix] using
+        lt_mul_of_one_lt_left (Nat.mul_pos (NeZero.pos a) (NeZero.pos b)) hd
+  obtain ⟨R, hC, hR⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker
   exact ⟨R, hC, hR, uncleWallNormSlope_pos_of_seed_eq_zero A B R ρ hρ hC hR⟩
-
-omit [DecidableEq α] in
-/-- The source full perturbation span supplies enough physical coefficients
-for the preceding positive wall witness. This shows that the coefficient
-has a positive value somewhere in wall space; it does not require that the
-constructed witness preserve the full perturbation span, and it does not
-assert a genericity theorem. Source: arXiv:1210.6613, proof of Lemma
-lowenergystates, nonzero quadratic norm coefficients. -/
-theorem exists_uncleWallNormSlope_pos_of_injective_perturbation [NeZero a] [NeZero b]
-    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (R₀ : α → Matrix (Fin a) (Fin b) ℂ)
-    (L₀ : α → Matrix (Fin b) (Fin a) ℂ)
-    (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R₀ L₀))
-    (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef) :
-    ∃ R : α → Matrix (Fin a) (Fin b) ℂ,
-      uncleWallSeed B R = 0 ∧ R ≠ 0 ∧ 0 < uncleWallNormSlope A B R ρ := by
-  classical
-  have hdim : (a + b) * (a + b) ≤ Fintype.card α := by
-    have h := finrank_le_of_span_eq_top hPert.span_eq_top
-    simpa [Module.finrank_matrix] using h
-  have ha : 0 < a := Nat.pos_of_ne_zero (NeZero.ne a)
-  have hd : b * b < Fintype.card α :=
-    lt_of_lt_of_le (Nat.mul_self_lt_mul_self (show b < a + b by omega)) hdim
-  exact exists_uncleWallNormSlope_pos A B ρ hρ hd
 
 end MPSTensor

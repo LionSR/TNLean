@@ -55,22 +55,6 @@ open scoped Matrix BigOperators Matrix.Norms.Operator
 
 namespace MPSTensor
 
-/-- Physical mixing commutes with a weighted direct sum, letter by letter.
-Source: arXiv:1708.00029, Section 4.2, lines 834--845. -/
-theorem toTensorFromBlocks_sum_smul {α β : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (B : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (W : Matrix β α ℂ) (τ : β) :
-    ∑ σ, W τ σ • toTensorFromBlocks μ B σ =
-      toTensorFromBlocks μ (fun k τ ↦ ∑ σ, W τ σ • B k σ) τ := by
-  classical
-  ext x y
-  simp only [toTensorFromBlocks, Matrix.sum_apply, Matrix.smul_apply,
-    Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.blockDiagonal'_apply]
-  split_ifs with h
-  · rw [Finset.smul_sum]
-    exact Finset.sum_congr rfl fun σ _ ↦ smul_comm _ _ _
-  · simp
-
 /-- Unit-modulus block scalars define a unitary on the flattened bond space.
 Source: arXiv:1708.00029, Section 4.2, lines 834--845. -/
 theorem blockScalarMatrix_mem_unitaryGroup {r : ℕ} {dim : Fin r → ℕ}
@@ -105,10 +89,12 @@ theorem exists_unitary_matching_of_periodic_block_families
         W * toTensorFromBlocks ν B i * Wᴴ := by
   let cA := mpvPhaseClassData A
   let cB := mpvPhaseClassData B
-  obtain ⟨ξA, hξA, -, hSameP, YA, hYA, hYA', -, hAz⟩ :=
-    cA.exists_unitary_sectorDecomposition μ hμ hPerA
-  obtain ⟨ξB, hξB, -, hSameQ, YB, hYB, hYB', hBQ, -⟩ :=
-    cB.exists_unitary_sectorDecomposition ν hν hPerB
+  obtain ⟨ξA, hξA, -, hSameP, YA, _, hYA, hYA', hYAu, -, hAz⟩ :=
+    cA.exists_sectorDecomposition μ hμ fun j ↦ (hPerA j).isSpectrallyPeriodic
+  obtain ⟨ξB, hξB, -, hSameQ, YB, _, hYB, hYB', hYBu, hBQ, -⟩ :=
+    cB.exists_sectorDecomposition ν hν fun k ↦ (hPerB k).isSpectrallyPeriodic
+  obtain rfl := hYAu fun j ↦ (hPerA j).leftCanonical
+  obtain rfl := hYBu fun k ↦ (hPerB k).leftCanonical
   let Q := cB.toSectorDecomposition ν ξB hν hξB
   obtain ⟨_, _, z, Y, _, _, _, hY⟩ := fundamentalTheorem_periodic_equalCase_leftCanonical
     (cA.toSectorDecomposition μ ξA hμ hξA) Q (fun j ↦ hPerA (cA.repr j))
@@ -197,8 +183,9 @@ theorem exists_blockScalar_unitary_of_periodic_physical_symmetry
 a weighted direct sum of irreducible blocks with spectral radius one and
 trace-preserving transfer maps, as in irreducible form II. If a local unitary
 `u` satisfies `|V_N(A)⟩ = u^{⊗N} |V_N(A)⟩` for every positive `N`, then there
-are a diagonal unitary `Z` with `[A^i, Z] = 0` and `V(A) = V(ZA)`, and a unitary
-`U` such that `∑_i u^{i',i} A^i = Z U A^{i'} U†` for every `i'`.
+are periods `m_j` of the blocks, a unitary `Z = ⊕_j z_j 1` with `z_j^{m_j} = 1`,
+`[A^i, Z] = 0` and `V(A) = V(ZA)`, and a unitary `U` such that
+`∑_i u^{i',i} A^i = Z U A^{i'} U†` for every `i'`.
 
 The periods of the blocks are derived, not assumed, and repeated blocks are
 allowed. The diagonality of the fixed points in irreducible form II is not used.
@@ -215,22 +202,24 @@ theorem exists_diagonal_unitary_of_irreducibleForm_physical_symmetry
     (u : Matrix α α ℂ) (hu : u ∈ Matrix.unitaryGroup α ℂ)
     (hSym : SameMPV₂Pos (toTensorFromBlocks μ A)
       (fun i ↦ ∑ j, u i j • toTensorFromBlocks μ A j)) :
-    ∃ (z : Fin (∑ j, dim j) → ℂ) (U : Matrix (Fin (∑ j, dim j)) (Fin (∑ j, dim j)) ℂ),
-      Matrix.diagonal z ∈ Matrix.unitaryGroup (Fin (∑ j, dim j)) ℂ ∧
+    ∃ (period : Fin r → ℕ) (z : Fin r → ℂ)
+      (U : Matrix (Fin (∑ j, dim j)) (Fin (∑ j, dim j)) ℂ),
+      (∀ j, IsPeriodic (period j) (A j)) ∧ (∀ j, z j ^ period j = 1) ∧
+      blockScalarMatrix dim z ∈ Matrix.unitaryGroup (Fin (∑ j, dim j)) ℂ ∧
       U ∈ Matrix.unitaryGroup (Fin (∑ j, dim j)) ℂ ∧
-      (∀ i, Matrix.diagonal z * toTensorFromBlocks μ A i =
-        toTensorFromBlocks μ A i * Matrix.diagonal z) ∧
+      (∀ i, blockScalarMatrix dim z * toTensorFromBlocks μ A i =
+        toTensorFromBlocks μ A i * blockScalarMatrix dim z) ∧
       SameMPV (toTensorFromBlocks μ A)
-        (fun i ↦ Matrix.diagonal z * toTensorFromBlocks μ A i) ∧
+        (fun i ↦ blockScalarMatrix dim z * toTensorFromBlocks μ A i) ∧
       ∀ i, ∑ j, u i j • toTensorFromBlocks μ A j =
-        Matrix.diagonal z * U * toTensorFromBlocks μ A i * Uᴴ := by
+        blockScalarMatrix dim z * U * toTensorFromBlocks μ A i * Uᴴ := by
   choose period hPer using fun j ↦
     exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one (hIrr j) (hRad j)
   have hPeriodic (j : Fin r) : IsPeriodic (period j) (A j) :=
     ⟨hIrr j, hTP j, (hPer j).period_pos, (hPer j).peripheral_eq⟩
   obtain ⟨z, U, hz, hU, hComm, hSame, hEq⟩ :=
     exists_blockScalar_unitary_of_periodic_physical_symmetry A μ hμ period hPeriodic u hu hSym
-  exact ⟨_, U, blockScalarMatrix_mem_unitaryGroup z fun j ↦
+  exact ⟨period, z, U, hPeriodic, hz, blockScalarMatrix_mem_unitaryGroup z fun j ↦
     Complex.norm_eq_one_of_pow_eq_one (hz j) (hPer j).period_pos.ne', hU, hComm, hSame, hEq⟩
 
 end MPSTensor

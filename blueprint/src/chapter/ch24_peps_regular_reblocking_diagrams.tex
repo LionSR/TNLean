@@ -1,8 +1,13 @@
-% SCP10, paper_v3.tex:1830--1909, Observations 6.5--6.6.
-% Sources inspected: figs4/renorm-gg-sym.pdf,
-% figs4/renorm-g-id-and-split.pdf, figs4/renorm-fixedpoint.pdf.
-% Diagram-only companion: declaration ownership stays in the five
-% geometric reblocking fragments. No unrestricted source label is promoted.
+\begin{tntensors}
+    \tndeclare{A,A_0,A_1,A_2,A_3}{peps, gray}
+    \tndeclare{L_q}{matrix, red}
+    \tndeclare{E}{block, yellow, tall=2, left, right}
+    \tndeclare{I}{isometry, green, wide=2}
+    \tntype{fine}{up!}[wide=2, tint=gray]
+    \tndeclare{\widehat\Psi_f}{fine}
+    \tndeclare{\widehat\Psi_c}{state, gray}
+    \tndeclare{\Omega}{state, orange}
+\end{tntensors}
 \paragraph{The four-site block and its boundary.}
 Number the corners clockwise from the upper right by $0,1,2,3$.
 The block in \cite[Observation~6.6]{Schuch2010PEPS} has four internal
@@ -10,39 +15,11 @@ bonds $x_0,x_1,x_2,x_3$, eight boundary bonds (ordered left to right on
 top/bottom and top to bottom on left/right), and four diagonal open
 physical legs $\sigma_0,\ldots,\sigma_3$. The contraction of
 Definition~\ref{def:peps_two_by_two_tensor} is
-% Formula: B(alpha;sigma)=sum_x product_i A_i(lambda_i(alpha,x);sigma_i).
-% Ink-to-index: upper left=3, upper right=0, lower right=1, lower left=2.
-% Internal incidences: x0=(3.right,0.left), x1=(0.bottom,1.top),
-% x2=(2.right,1.left), x3=(3.bottom,2.top).
-% Boundary signature: (virtual,physical)=(8,4). Internal bonds are summed;
-% the eight virtual boundary legs and four physical legs remain open.
-\begin{tenkzequation}
-    \tenkzkernel
-    $B(\alpha;\sigma)=$
-    \begin{tenkz}[rows={wire,wire,wire,wire}, cols=4, bonds=none]
-        \tn[at=(1,1), name=reblock3, skin=box,
-            ports={90:virtual:$t_0$,0:virtual,270:virtual,180:virtual:$l_0$,
-                    135:physical:$\sigma_3$}]{A_3}
-        \tn[at=3 e of reblock3, name=reblock0, skin=box,
-            ports={90:virtual:$t_1$,0:virtual:$r_0$,270:virtual,180:virtual,
-                    45:physical:$\sigma_0$}]{A_0}
-        \tn[at=3 s of reblock0, name=reblock1, skin=box,
-            ports={90:virtual,0:virtual:$r_1$,270:virtual:$b_1$,180:virtual,
-                    315:physical:$\sigma_1$}]{A_1}
-        \tn[at=3 s of reblock3, name=reblock2, skin=box,
-            ports={90:virtual,0:virtual,270:virtual:$b_0$,180:virtual:$l_1$,
-                    225:physical:$\sigma_2$}]{A_2}
-        \tnwire[name=reblockPhysical3, via={1 nw of reblock3}]{reblock3.135}{open nw}
-        \tnwire[name=reblockX0]{reblock3.0}{reblock0.180}
-        \tnwire[name=reblockX1]{reblock0.270}{reblock1.90}
-        \tnwire[name=reblockX2]{reblock2.0}{reblock1.180}
-        \tnwire[name=reblockX3]{reblock3.270}{reblock2.90}
-        \tnmark[form=label, label pos=n]{on reblockX0 0.5}{$x_0$}
-        \tnmark[form=label, label pos=e]{on reblockX1 0.5}{$x_1$}
-        \tnmark[form=label, label pos=s]{on reblockX2 0.5}{$x_2$}
-        \tnmark[form=label, label pos=w]{on reblockX3 0.5}{$x_3$}
-    \end{tenkz}
-\end{tenkzequation}
+\begin{tnmath}
+    \[ B(\alpha;\sigma) = \tn[lattice, gap=1.5]{
+        A_3 : up=\sigma_3, back=t_0, left=l_0, right=x_0, front=x_3 & A_0 : up=\sigma_0, back=t_1, right=r_0, front=x_1 \\
+        A_2 : up=\sigma_2, left=l_1, front=b_0, right=x_2 & A_1 : up=\sigma_1, right=r_1, front=b_1 } \]
+\end{tnmath}
 For arbitrary fine tensors and every positive coarse period, contracting
 these blocks around the torus gives $W\Psi_f=\Psi_B$ with scalar factor one,
 where $W$ regroups the four physical registers per block. For
@@ -54,66 +31,28 @@ $|G|$ to $c_B$ without changing $W\Psi_f=\Psi_B$).
 \paragraph{Relative coordinates separate the second bond.}
 For any finite group $G$ of order $d=|G|$, $E|a,b\rangle=|a,a^{-1}b\rangle$
 has inverse $T|a,r\rangle=|a,ar\rangle$ and satisfies
-$E(L_q\otimes L_q)E^{-1}=L_q\otimes1$ for all $q\in G$. Replacing the
+$E(L_q\otimes L_q)E^{-1}=L_q\otimes1$ for all $q\in G$:
+\begin{tnmath}
+    \[ \tn{ E & L_q & E^{-1} \\ & L_q & } = \tn{ L_q \\ - } \]
+\end{tnmath}
+Replacing the
 paired endpoints $(a,b)$ and $(c,d')$ by $(a,r)$ and $(c,s)$ gives the
 relative-coordinate step in \cite[Observation~6.5]{Schuch2010PEPS}:
-% Source: renorm-gg-sym and renorm-g-id-and-split, with all other
-% incident indices grouped outside the displayed pair. Fixing neighboring
-% averaging labels fixes the common regular matrix L_q on the two bonds.
-% Formula: (L_q)_(a,c) (L_q)_(b,d') becomes (L_q)_(a,c) delta_(r,s).
-% All four exterior indices in each panel are PHYSICAL accessible coordinates.
-% The lower right virtual contraction sums z: delta_(r,z) delta_(s,z).
-% Boundaries on both sides are (virtual,physical)=(0,4).
-\begin{tenkzequation}
-    \tenkzkernel
-    \begin{tenkz}[rows={wire,wire,wire}, cols=1, bonds=none]
-        \tn[at=(1,1), name=relativeUpper, skin=box,
-            ports={180:physical:$a$,0:physical:$c$}]{L_q}
-        \tn[at=2 s of relativeUpper, name=relativeLower, skin=box,
-            ports={180:physical:$b$,0:physical:$d'$}]{L_q}
-    \end{tenkz}
-    $\xrightarrow{\ E\text{ at both ends}\ }$
-    \begin{tenkz}[rows={wire,wire,wire}, cols=2, bonds=none]
-        \tn[at=(1,1), name=relativeCoarse, skin=box,
-            ports={180:physical:$a$,0:physical:$c$}]{L_q}
-        \tn[at=2 s of relativeCoarse, name=relativeIdentityLeft, skin=box,
-            ports={180:physical:$r$,0:virtual}]{1}
-        \tn[at=3 e of relativeIdentityLeft, name=relativeIdentityRight, skin=box,
-            ports={180:virtual,0:physical:$s$}]{1}
-        \tnwire[name=relativeBellBond]{relativeIdentityLeft.0}{relativeIdentityRight.180}
-    \end{tenkz}
-\end{tenkzequation}
+\begin{tnmath}
+    \[ \tn{ L_q : left=a, right=c \\ L_q : left=b, right=d' } \quad\xrightarrow{\ E\text{ at both ends}\ }\quad \tn[left={a,r}, right={c,s}]{ L_q \\ - } \]
+\end{tnmath}
 The lower contraction is $\sum_{r\in G}|r,r\rangle=\sqrt d\,\omega$ for
 the unit vector $\omega=d^{-1/2}\sum_{r\in G}|r,r\rangle$ on the two
-distinct endpoint registers. No commutativity of $G$ is assumed.
+distinct endpoint registers.
 
 \paragraph{The original tensor and the four surplus registers.}
 When every fine site carries the same regular $G$-isometric tensor $A$,
 writing $\eta_j=(u_j,u_jr_j)$ ($j=t,r,b,l$) on the four paired boundaries
 gives the target tensor $C(\eta;(s,\tau))=A(u;s)\prod_j\delta_{\tau_j,r_j}$:
-% Source: renorm-fixedpoint, right-hand side, original A and four I tensors.
-% The displayed boundary coordinates are E eta=(u,r), not eta itself.
-% Eight separate virtual legs (u_t,u_r,u_b,u_l,r_t,r_r,r_b,r_l);
-% five physical legs (s,tau_t,tau_r,tau_b,tau_l). No internal contraction.
-% Formula: C E^{-1}= A tensor 1 tensor 1 tensor 1 tensor 1.
-\begin{tenkzequation}
-    \tenkzkernel
-    $CE^{-1}=$
-    \begin{tenkz}[rows={wire,wire,wire}, cols=3, bonds=none]
-        \tn[at=(2,1), name=originalCoarseA, skin=box,
-            ports={90:virtual:$u_t$,0:virtual:$u_r$,270:virtual:$u_b$,
-                    180:virtual:$u_l$,135:physical:$s$}]{A}
-        \tnwire[name=originalCoarsePhysical, via={1 nw of originalCoarseA}]{originalCoarseA.135}{open nw}
-        \tn[at=4 e of 1 n of originalCoarseA, name=surplusTop, skin=box,
-            ports={90:virtual:$r_t$,270:physical:$\tau_t$}]{1}
-        \tn[at=3 e of surplusTop, name=surplusRight, skin=box,
-            ports={90:virtual:$r_r$,270:physical:$\tau_r$}]{1}
-        \tn[at=3 s of surplusTop, name=surplusBottom, skin=box,
-            ports={90:virtual:$r_b$,270:physical:$\tau_b$}]{1}
-        \tn[at=3 s of surplusRight, name=surplusLeft, skin=box,
-            ports={90:virtual:$r_l$,270:physical:$\tau_l$}]{1}
-    \end{tenkz}
-\end{tenkzequation}
+\begin{tnmath}
+    \[ CE^{-1} = \tn[lattice]{ A : up=s, back=u_t, right=u_r, front=u_b, left=u_l } \;\otimes\;
+        \tn[up={\tau_t,\tau_r,\tau_b,\tau_l}, down={r_t,r_r,r_b,r_l}]{ | & | & | & | } \]
+\end{tnmath}
 By Lemma~\ref{lem:peps_regular_multigraph_surplus_transport}, the local
 physical map $F_v$ preserves inner products on $\operatorname{ran}B_v$
 and satisfies $F_vB_v=\sqrt{c_{B,v}/c_{A,v}}\,C_v$ with unchanged
@@ -129,30 +68,9 @@ $\Omega=\bigotimes_{e\in E(\mathcal T_{w,h})}\omega_e$ and
 $R=(\prod_v\sqrt{c_{B,v}/c_{A,v}})d^{2wh/2}>0$, one has
 $I\Psi_f=R\Psi_c\otimes\Omega$. Normalizing via
 Theorem~\ref{thm:peps_two_by_two_multigraph_original_normalized} gives
-% Source: renorm-fixedpoint, global untwisted periodic specialization.
-% A state box has no virtual boundary; its entire physical alphabet is bundled.
-% Left: the one fine physical port is contracted into the support map I.
-% Right: two independent state boxes, same-original-A coarse PEPS and Bell product.
-% Both panels have boundary (virtual,physical)=(0,2), labelled sigma,tau.
-% These are aggregated complete physical registers, not microscopic site legs.
-\begin{tenkzequation}
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=2, bonds=none]
-        \tn[at=(1,1), name=fixedFine, skin=box,
-            ports={0:physical}]{\widehat\Psi_f}
-        \tn[at=3 e of fixedFine, name=fixedSupport, skin=box,
-            ports={180:physical,45:physical:$\sigma$,315:physical:$\tau$}]{I}
-        \tnwire[name=fixedSupportInput]{fixedFine.0}{fixedSupport.180}
-    \end{tenkz}
-    $=$
-    \begin{tenkz}[rows={wire,wire,wire}, cols=1, bonds=none]
-        \tn[at=(1,1), name=fixedCoarse, skin=box,
-            ports={0:physical:$\sigma$}]{\widehat\Psi_c}
-        \tn[at=2 s of fixedCoarse, name=fixedBell, skin=box,
-            ports={0:physical:$\tau$}]{\Omega}
-    \end{tenkz}
-\end{tenkzequation}
-where $\widehat\Psi_c$ uses the same original tensor $A$, $I$ is an isometry on
-$S_f$ (no surjectivity onto either ambient physical space is assumed),
-and the Bell-separation and normalization claims retain the untwisted
-$w,h\geq3$ hypotheses (whereas $W\Psi_f=\Psi_B$ also holds for $w,h\in\{1,2\}$).
+\begin{tnmath}
+    \[ \tn{ I : up={\sigma,\tau} & \\ \widehat\Psi_f & } = \tn{ \widehat\Psi_c : up=\sigma & \Omega : up=\tau } \]
+\end{tnmath}
+where $\widehat\Psi_c$ uses the same original tensor $A$;
+the Bell separation and the normalization need untwisted bonds and
+$w,h\geq3$, while $W\Psi_f=\Psi_B$ also holds for $w,h\in\{1,2\}$.

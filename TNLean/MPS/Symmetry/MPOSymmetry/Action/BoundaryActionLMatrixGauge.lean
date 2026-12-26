@@ -7,10 +7,11 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
 import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
-import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Gauge transformations of the multiplicity L and F matrices
@@ -27,10 +28,10 @@ multilinearly:
 
 These two identities are coordinate identities and hold for arbitrary
 matrices `X, Xh, Y, Yh`. Conversely, any two exact biorthogonal decompositions
-of the same tensor onto injective, positive-dimensional, scalar-gauge-separated
+of the same tensor onto normal, positive-dimensional, scalar-gauge-separated
 blocks are related by such a change of basis, with `Xh = (X⁻¹)ᵀ`; the
 existing zipper uniqueness gives this relation after multiplication by a
-letter, and injectivity of the target block removes the letter. Hence the
+letter, and normality of the target block removes the letter. Hence the
 L and F matrices of any two choices of exact fusion and action maps are
 related by the source's gauge transformation.
 
@@ -40,10 +41,10 @@ related by the source's gauge transformation.
   593--605.
 * `MPOTensor.fusionFMatrix_regauge`: the F-symbol gauge law, GLM23 lines
   415--422.
-* `MPSTensor.IsBiorthogonalDecomposition.exists_multiplicityGauge_eq_of_isInjective`:
-  two exact decompositions onto injective separated blocks differ by an
+* `MPSTensor.IsBiorthogonalDecomposition.exists_multiplicityGauge_eq_of_isNormal`:
+  two exact decompositions onto normal separated blocks differ by an
   invertible multiplicity gauge, exactly and not only on the letter support.
-* `MPOTensor.exists_actionLMatrix_fusionFMatrix_regauge_of_isInjective`: the
+* `MPOTensor.exists_actionLMatrix_fusionFMatrix_regauge_of_isNormal`: the
   L and F matrices of two choices of exact maps are related by the joint
   gauge transformation.
 
@@ -232,46 +233,37 @@ end MPOTensor
 
 namespace MPSTensor.IsBiorthogonalDecomposition
 
-/-- An analysis map that intertwines an injective target block with the
-source tensor is determined by its products with the letters. -/
-private theorem eq_of_mul_letter_eq {α : Type*} [Finite α] {DB D : ℕ} {B : MPTensor α (Fin DB)}
-    {A : MPTensor α (Fin D)}
-    (hA : Kraus.IsInjective A) {V V' : Matrix (Fin D) (Fin DB) ℂ}
-    (hV : ∀ i, V * B i = A i * V) (hV' : ∀ i, V' * B i = A i * V')
-    (h : ∀ i, V' * B i = V * B i) : V' = V := by
-  have := Fintype.ofFinite α
-  obtain ⟨coef, hα⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1
-    (hA.span_eq_top ▸ Submodule.mem_top : (1 : Matrix (Fin D) (Fin D) ℂ) ∈
-      Submodule.span ℂ (Set.range A))
-  calc V' = (∑ i, coef i • A i) * V' := by rw [hα, Matrix.one_mul]
-    _ = (∑ i, coef i • A i) * V := by
-      simp only [Matrix.sum_mul, Matrix.smul_mul, ← hV', h, hV]
-    _ = V := by rw [hα, Matrix.one_mul]
+/-- A matrix annihilated on the left by all letters of a normal tensor vanishes. -/
+private theorem eq_zero_of_letter_mul_eq_zero {α : Type*} {D E : ℕ}
+    {A : MPTensor α (Fin D)} (hA : Kraus.IsNormal A) {X : Matrix (Fin D) (Fin E) ℂ}
+    (h : ∀ i, A i * X = 0) : X = 0 := by
+  obtain ⟨L, hL, hspan⟩ := hA
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one.mpr hL
+  have h0 : mulRightLinearMap (Fin D) ℂ X = 0 := LinearMap.ext_on_range hspan.span_eq_top
+    fun σ ↦ by
+      rw [List.ofFn_succ', List.concat_eq_append, Kraus.evalWord_append]
+      simp [Kraus.evalWord_cons, Matrix.mul_assoc, h]
+  simpa using LinearMap.congr_fun h0 1
 
-/-- A synthesis map that intertwines an injective target block with the
-source tensor is determined by its products with the letters. -/
-private theorem eq_of_letter_mul_eq {α : Type*} [Finite α] {DB D : ℕ} {B : MPTensor α (Fin DB)}
-    {A : MPTensor α (Fin D)}
-    (hA : Kraus.IsInjective A) {W W' : Matrix (Fin DB) (Fin D) ℂ}
-    (hW : ∀ i, B i * W = W * A i) (hW' : ∀ i, B i * W' = W' * A i)
-    (h : ∀ i, B i * W' = B i * W) : W' = W := by
-  have := Fintype.ofFinite α
-  obtain ⟨coef, hα⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1
-    (hA.span_eq_top ▸ Submodule.mem_top : (1 : Matrix (Fin D) (Fin D) ℂ) ∈
-      Submodule.span ℂ (Set.range A))
-  calc W' = W' * (∑ i, coef i • A i) := by rw [hα, Matrix.mul_one]
-    _ = W * (∑ i, coef i • A i) := by
-      simp only [Matrix.mul_sum, Matrix.mul_smul, ← hW', h, hW]
-    _ = W := by rw [hα, Matrix.mul_one]
+/-- A matrix annihilated on the right by all letters of a normal tensor vanishes. -/
+private theorem eq_zero_of_mul_letter_eq_zero {α : Type*} {D E : ℕ}
+    {A : MPTensor α (Fin D)} (hA : Kraus.IsNormal A) {X : Matrix (Fin E) (Fin D) ℂ}
+    (h : ∀ i, X * A i = 0) : X = 0 := by
+  obtain ⟨L, hL, hspan⟩ := hA
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one.mpr hL
+  have h0 : mulLeftLinearMap (Fin D) ℂ X = 0 := LinearMap.ext_on_range hspan.span_eq_top
+    fun σ ↦ by simp [Kraus.evalWord_cons, ← Matrix.mul_assoc, h]
+  simpa using LinearMap.congr_fun h0 1
 
 /-- **Exact multiplicity gauges.** Two exact biorthogonal decompositions of
-the same tensor onto individually injective, positive-dimensional,
+the same tensor onto individually normal, positive-dimensional,
 scalar-gauge-separated blocks differ by an invertible change of basis of
 each multiplicity space: `V' = Y V` and `W' = W Y⁻¹`. The letter-support
 relation of the zipper uniqueness theorem holds before multiplication by a
-letter because each target block is injective. Source: GLM23, fusion and
-action gauge freedoms at lines 415--424 and 595--602. -/
-theorem exists_multiplicityGauge_eq_of_isInjective {α : Type*} [Finite α]
+letter because no nonzero matrix is annihilated by all letters of a normal
+block. Source: GLM23, fusion and action gauge freedoms at lines 415--424 and
+595--602. -/
+theorem exists_multiplicityGauge_eq_of_isNormal {α : Type*} [Finite α]
     {DB g : ℕ} {dim N : Fin g → ℕ} {B : MPTensor α (Fin DB)}
     {A : ∀ c, MPTensor α (Fin (dim c))}
     {V V' : ∀ c, Fin (N c) → Matrix (Fin (dim c)) (Fin DB) ℂ}
@@ -282,7 +274,7 @@ theorem exists_multiplicityGauge_eq_of_isInjective {α : Type*} [Finite α]
     (h' : IsBiorthogonalDecomposition B
       (fun q : (c : Fin g) × Fin (N c) ↦ A q.1)
       (fun q ↦ V' q.1 q.2) (fun q ↦ W' q.1 q.2))
-    (hInj : ∀ c, Kraus.IsInjective (A c)) (hD : ∀ c, 0 < dim c)
+    (hNormal : ∀ c, Kraus.IsNormal (A c)) (hD : ∀ c, 0 < dim c)
     (hne : BlocksNotGaugePhaseEquiv A) :
     ∃ Y : ∀ c, GL (Fin (N c)) ℂ,
       (∀ c μ, V' c μ =
@@ -290,20 +282,19 @@ theorem exists_multiplicityGauge_eq_of_isInjective {α : Type*} [Finite α]
       (∀ c κ, W' c κ =
         ∑ ν, (↑(Y c)⁻¹ : Matrix (Fin (N c)) (Fin (N c)) ℂ) ν κ • W c ν) := by
   have := Fintype.ofFinite α
-  obtain ⟨Y, ⟨hV, hW⟩, -⟩ := h.exists_unique_multiplicityGauge_of_isInjective h' hInj hD hne
-  refine ⟨Y, fun c μ ↦ ?_, fun c κ ↦ ?_⟩
-  · refine eq_of_mul_letter_eq (hInj c) (fun i ↦ ?_)
-      (fun i ↦ h'.analysis_mul_letter ⟨c, μ⟩ i)
-      (fun i ↦ by rw [hV, Matrix.sum_mul]; simp only [Matrix.smul_mul])
-    simp only [Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul]
-    exact Finset.sum_congr rfl fun ν _ ↦
-      congrArg (fun T ↦ _ • T) (h.analysis_mul_letter ⟨c, ν⟩ i)
-  · refine eq_of_letter_mul_eq (hInj c) (fun i ↦ ?_)
-      (fun i ↦ h'.letter_mul_synthesis ⟨c, κ⟩ i)
-      (fun i ↦ by rw [hW, Matrix.mul_sum]; simp only [Matrix.mul_smul])
-    simp only [Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul]
-    exact Finset.sum_congr rfl fun ν _ ↦
-      congrArg (fun T ↦ _ • T) (h.letter_mul_synthesis ⟨c, ν⟩ i)
+  obtain ⟨L, _, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isNormal hNormal hD hne
+  obtain ⟨Y, ⟨hV, hW⟩, -⟩ := h.toZipperDecomposition.exists_unique_multiplicityGauge
+    h'.toZipperDecomposition hNormal hD (not_isGaugeRelated_of_wordTupleSpanTop hSpan hD)
+  refine ⟨Y, fun c μ ↦ sub_eq_zero.mp (eq_zero_of_letter_mul_eq_zero (hNormal c) fun i ↦ ?_),
+    fun c κ ↦ sub_eq_zero.mp (eq_zero_of_mul_letter_eq_zero (hNormal c) fun i ↦ ?_)⟩
+  · have hV₀ : ∀ ν, V c ν * B i = A c i * V c ν := fun ν ↦ h.analysis_mul_letter ⟨c, ν⟩ i
+    have hV₁ : V' c μ * B i = A c i * V' c μ := h'.analysis_mul_letter ⟨c, μ⟩ i
+    simp only [Matrix.mul_sub, Matrix.mul_sum, Matrix.mul_smul, ← hV₀, ← hV₁]
+    exact sub_eq_zero.mpr (hV c μ i)
+  · have hW₀ : ∀ ν, B i * W c ν = W c ν * A c i := fun ν ↦ h.letter_mul_synthesis ⟨c, ν⟩ i
+    have hW₁ : B i * W' c κ = W' c κ * A c i := h'.letter_mul_synthesis ⟨c, κ⟩ i
+    simp only [Matrix.sub_mul, Matrix.sum_mul, Matrix.smul_mul, ← hW₀, ← hW₁]
+    exact sub_eq_zero.mpr (hW c κ i)
 
 end MPSTensor.IsBiorthogonalDecomposition
 
@@ -313,16 +304,16 @@ variable {d r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
   {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
 
 /-- **The joint gauge law of the L- and F-symbols.** Two choices of exact
-fusion and action maps for the same individually injective,
+fusion and action maps for the same individually normal,
 positive-dimensional, scalar-gauge-separated operator and state blocks
 differ by invertible multiplicity gauges `Y` and `X`. Their L and F matrices
 are related by the source's gauge transformation, with hatted gauges the
 transposed inverses. Source: GLM23, `REsubmission.tex`, lines 415--422 and
 593--605. -/
-theorem exists_actionLMatrix_fusionFMatrix_regauge_of_isInjective
+theorem exists_actionLMatrix_fusionFMatrix_regauge_of_isNormal
     {O : ∀ a, MPOTensor d (χ a)} {A : ∀ x, MPSTensor d (D x)}
-    (hInjO : ∀ a, Kraus.IsInjective (O a))
-    (hInjA : ∀ x, Kraus.IsInjective (A x))
+    (hNormalO : ∀ a, Kraus.IsNormal (O a))
+    (hNormalA : ∀ x, Kraus.IsNormal (A x))
     (hχ : ∀ a, 0 < χ a) (hD : ∀ x, 0 < D x)
     (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O)
     (hneA : MPSTensor.BlocksNotGaugePhaseEquiv A)
@@ -366,10 +357,11 @@ theorem exists_actionLMatrix_fusionFMatrix_regauge_of_isInjective
               (↑(Y a f d)⁻¹ : Matrix (Fin (N a f d)) (Fin (N a f d)) ℂ) sig' sig *
               fusionFMatrix VF WF a b c d ⟨e, mu', nu'⟩ ⟨f, lam', sig'⟩) := by
   choose Y hYV hYW using fun a b ↦
-    (hF a b).exists_multiplicityGauge_eq_of_isInjective (hF' a b)
-      (fun a ↦ (hInjO a)) hχ hneO
+    (hF a b).exists_multiplicityGauge_eq_of_isNormal (hF' a b)
+      hNormalO hχ hneO
   choose X hXV hXW using fun a x ↦
-    (hA a x).exists_multiplicityGauge_eq_of_isInjective (hA' a x) hInjA hD hneA
+    (hA a x).exists_multiplicityGauge_eq_of_isNormal (hA' a x)
+      hNormalA hD hneA
   refine ⟨X, Y, fun a b c x y z i j k μ ↦ ?_, fun a b c d e f mu nu lam sig ↦ ?_⟩
   · exact actionLMatrix_regauge
       (X := fun a x y ↦ (↑(X a x y) : Matrix (Fin (M a x y)) (Fin (M a x y)) ℂ))

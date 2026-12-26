@@ -52,14 +52,11 @@ stays nonzero in `ℂ`; this is what allows a matrix unit scaled by `ω - 1` to 
   in the two models.
 * `eisensteinMulRule`: the multiplication rule of `ℤ[ω]` in any commutative ring carrying a root
   of `X² + X + 1`.
-* `eisensteinToComplex_injective`, `MPSTensor.complexOfEisenstein_ne_zero`: the embedding is
-  injective, on scalars, and nonzero matrices have nonzero images.
-* `MPSTensor.complexOfEisenstein_mul`, `MPSTensor.complexOfEisenstein_one`: the embedding of
-  matrices is multiplicative and unital.
+* `eisensteinToComplex_injective`: the embedding is injective.
 
-Word evaluation and bond-space products over `ℤ[ω]` are the general `MPSTensor.evalWordR` and
-`MPSTensor.mulTensorR`, transported by `MPSTensor.evalWord_complexOfRing` and
-`MPSTensor.mulTensor_complexOfRing`.
+Matrix operations are transported by the lemmas on `Matrix.complexOfRing`. Word evaluation and
+bond-space products over `ℤ[ω]` are the general `MPSTensor.evalWordR` and `MPSTensor.mulTensorR`,
+transported by `MPSTensor.evalWord_complexOfRing` and `MPSTensor.mulTensor_complexOfRing`.
 -/
 
 @[expose] public section
@@ -72,48 +69,5 @@ namespace MPSTensor
 noncomputable abbrev complexOfEisenstein {m n : Type*} (X : Matrix m n EisensteinInt) :
     Matrix m n ℂ :=
   Matrix.complexOfRing eisensteinToComplex X
-
-@[simp] theorem complexOfEisenstein_apply {m n : Type*} (X : Matrix m n EisensteinInt) (i : m)
-    (j : n) : complexOfEisenstein X i j = eisensteinToComplex (X i j) := rfl
-
-theorem complexOfEisenstein_mul {m n o : Type*} [Fintype n] (X : Matrix m n EisensteinInt)
-    (Y : Matrix n o EisensteinInt) :
-    complexOfEisenstein (X * Y) = complexOfEisenstein X * complexOfEisenstein Y :=
-  Matrix.complexOfRing_mul eisensteinToComplex X Y
-
-theorem complexOfEisenstein_one {n : Type*} [DecidableEq n] :
-    complexOfEisenstein (1 : Matrix n n EisensteinInt) = 1 :=
-  Matrix.complexOfRing_one eisensteinToComplex
-
-theorem complexOfEisenstein_zero {m n : Type*} :
-    complexOfEisenstein (0 : Matrix m n EisensteinInt) = 0 :=
-  Matrix.complexOfRing_zero eisensteinToComplex
-
-theorem complexOfEisenstein_sub {m n : Type*} (X Y : Matrix m n EisensteinInt) :
-    complexOfEisenstein (X - Y) = complexOfEisenstein X - complexOfEisenstein Y :=
-  Matrix.complexOfRing_sub eisensteinToComplex X Y
-
-theorem complexOfEisenstein_smul {m n : Type*} (c : EisensteinInt) (X : Matrix m n EisensteinInt) :
-    complexOfEisenstein (c • X) = eisensteinToComplex c • complexOfEisenstein X :=
-  Matrix.complexOfRing_smul eisensteinToComplex c X
-
-theorem complexOfEisenstein_transpose {m n : Type*} (X : Matrix m n EisensteinInt) :
-    complexOfEisenstein Xᵀ = (complexOfEisenstein X)ᵀ :=
-  Matrix.complexOfRing_transpose eisensteinToComplex X
-
-theorem complexOfEisenstein_submatrix {m n m' n' : Type*} (X : Matrix m n EisensteinInt)
-    (f : m' → m) (g : n' → n) :
-    complexOfEisenstein (X.submatrix f g) = (complexOfEisenstein X).submatrix f g :=
-  Matrix.complexOfRing_submatrix eisensteinToComplex X f g
-
-theorem complexOfEisenstein_ne_zero {m n : Type*} {X : Matrix m n EisensteinInt} (hX : X ≠ 0) :
-    complexOfEisenstein X ≠ 0 :=
-  Matrix.complexOfRing_ne_zero eisensteinToComplex_injective hX
-
-theorem complexOfEisenstein_blockDiagonal' {o : Type*} [DecidableEq o] {m' : o → Type*}
-    (M : ∀ k, Matrix (m' k) (m' k) EisensteinInt) :
-    complexOfEisenstein (Matrix.blockDiagonal' M) =
-      Matrix.blockDiagonal' fun k => complexOfEisenstein (M k) :=
-  Matrix.complexOfRing_blockDiagonal' eisensteinToComplex M
 
 end MPSTensor

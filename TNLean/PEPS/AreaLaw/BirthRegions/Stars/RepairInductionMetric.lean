@@ -501,23 +501,6 @@ theorem repairMetricHypotheses_of_le {a₀ : ℝ} (ha₀ : 0 < a₀) (ha₀' : a
         ((initialRepairStage o Λ A C k₀ hC h₀).location q)
     nlinarith
 
-/-- For every `0 < a₀ ≤ 1/4` there is a threshold `T` such that every
-stopping scale `S_* ≥ T` satisfies the margin `d(S) ≤ (a₀ / 1000) S` for
-`S ≥ S_*`, and, for each layer width, the initial stage has scales at least
-`S_*` once the lower layer index is large. The initial separation holds with
-constant `1/4`, hence with `a₀`. The thresholds are `repairMarginThreshold a₀`
-and `fineScaleIndexThreshold S_*` (`repairMetricHypotheses_of_le`).
-Source: area-law Section 11, `geometry:trim-margins`, lines 380–394, and
-`geometry:initial-stars`, lines 336–339. -/
-theorem exists_repairMetricHypotheses {a₀ : ℝ} (ha₀ : 0 < a₀) (ha₀' : a₀ ≤ 1 / 4) :
-    ∃ T : ℝ, ∀ Sstar, T ≤ Sstar → ∀ C : ℕ, ∃ K : ℕ,
-      ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (k₀ : ℕ)
-        (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀), K ≤ k₀ →
-          RepairMetricHypotheses (o := o) (Λ := Λ) (A := A) (C := C) (k₀ := k₀)
-            (hC := hC) (h₀ := h₀) (Sstar := Sstar) a₀ :=
-  ⟨repairMarginThreshold a₀, fun _ hS _ ↦ ⟨fineScaleIndexThreshold _,
-    fun o Λ A _ hC h₀ hK ↦ repairMetricHypotheses_of_le ha₀ ha₀' hS o Λ A _ _ hC h₀ hK⟩⟩
-
 end TNLean.PEPS.AreaLaw.Geometry
 end
 

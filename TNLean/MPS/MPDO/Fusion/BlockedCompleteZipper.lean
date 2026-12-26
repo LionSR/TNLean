@@ -115,96 +115,6 @@ theorem blockedFusionAnalysis_mul_blockedFusionSynthesis
     _ = if x = y then 1 else 0 := by
       simpa only [Matrix.conjTranspose_apply] using h
 
-/-- The blocked second zipper identity in the paired product-bond
-coordinates of the complete zipper family.
-
-Source: arXiv:1511.08090, equation `zippercondition` at lines 198--200. -/
-theorem blockedFusionAnalysis_mul_pairLetter
-    {g L : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) ι)
-    (α β : Fin g) (I J : Fin L → ι)
-    (hzipper : Fam.fusionIsometry α β *
-          mulTensor ((Fam.tensor α).blockOp L)
-            ((Fam.tensor β).blockOp L) (I, J) =
-        Fam.blockedUnweightedDirectSumLetter L α β I J *
-          Fam.fusionIsometry α β) :
-    Fam.blockedFusionAnalysis α β *
-        (∑ K : Fin L → ι,
-          (Fam.tensor α).blockOp L (I, K) ⊗ₖ
-            (Fam.tensor β).blockOp L (K, J)) =
-      Fam.blockedUnweightedDirectSumLetter L α β I J *
-        Fam.blockedFusionAnalysis α β := by
-  ext x y
-  have h := congrArg (fun M ↦ M x (finProdFinEquiv y)) hzipper
-  simp only [blockedFusionAnalysis, Matrix.mul_apply]
-  calc
-    (∑ xy : Fin (Fam.bondDim α) × Fin (Fam.bondDim β),
-      Fam.fusionIsometry α β x (finProdFinEquiv xy) *
-        (∑ K : Fin L → ι,
-          (Fam.tensor α).blockOp L (I, K) ⊗ₖ
-            (Fam.tensor β).blockOp L (K, J)) xy y) =
-        ∑ q : Fin (Fam.bondDim α * Fam.bondDim β),
-          Fam.fusionIsometry α β x q *
-            mulTensor ((Fam.tensor α).blockOp L)
-              ((Fam.tensor β).blockOp L) (I, J) q
-                (finProdFinEquiv y) := by
-      simpa [mulTensor_apply] using
-        Equiv.sum_comp
-          (finProdFinEquiv :
-            (Fin (Fam.bondDim α) × Fin (Fam.bondDim β)) ≃
-              Fin (Fam.bondDim α * Fam.bondDim β))
-          (fun q ↦ Fam.fusionIsometry α β x q *
-            mulTensor ((Fam.tensor α).blockOp L)
-              ((Fam.tensor β).blockOp L) (I, J) q
-                (finProdFinEquiv y))
-    _ = ∑ z, Fam.blockedUnweightedDirectSumLetter L α β I J x z *
-          Fam.fusionIsometry α β z (finProdFinEquiv y) := by
-      simpa [Matrix.mul_apply] using h
-
-/-- The blocked first zipper identity in the paired product-bond coordinates
-of the complete zipper family.
-
-Source: arXiv:1511.08090, equation `zippercondition` at lines 193--196. -/
-theorem pairLetter_mul_blockedFusionSynthesis
-    {g L : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) ι)
-    (α β : Fin g) (I J : Fin L → ι)
-    (hzipper : mulTensor ((Fam.tensor α).blockOp L)
-          ((Fam.tensor β).blockOp L) (I, J) *
-        (Fam.fusionIsometry α β)ᴴ =
-      (Fam.fusionIsometry α β)ᴴ *
-        Fam.blockedUnweightedDirectSumLetter L α β I J) :
-    (∑ K : Fin L → ι,
-        (Fam.tensor α).blockOp L (I, K) ⊗ₖ
-          (Fam.tensor β).blockOp L (K, J)) *
-        Fam.blockedFusionSynthesis α β =
-      Fam.blockedFusionSynthesis α β *
-        Fam.blockedUnweightedDirectSumLetter L α β I J := by
-  ext x y
-  have h := congrArg (fun M ↦ M (finProdFinEquiv x) y) hzipper
-  simp only [blockedFusionSynthesis, Matrix.mul_apply]
-  calc
-    (∑ xy : Fin (Fam.bondDim α) × Fin (Fam.bondDim β),
-      (∑ K : Fin L → ι,
-        (Fam.tensor α).blockOp L (I, K) ⊗ₖ
-          (Fam.tensor β).blockOp L (K, J)) x xy *
-        (Fam.fusionIsometry α β)ᴴ (finProdFinEquiv xy) y) =
-      ∑ q : Fin (Fam.bondDim α * Fam.bondDim β),
-        mulTensor ((Fam.tensor α).blockOp L)
-            ((Fam.tensor β).blockOp L) (I, J)
-              (finProdFinEquiv x) q *
-          (Fam.fusionIsometry α β)ᴴ q y := by
-      simpa [mulTensor_apply] using
-        Equiv.sum_comp
-          (finProdFinEquiv :
-            (Fin (Fam.bondDim α) × Fin (Fam.bondDim β)) ≃
-              Fin (Fam.bondDim α * Fam.bondDim β))
-          (fun q ↦ mulTensor ((Fam.tensor α).blockOp L)
-              ((Fam.tensor β).blockOp L) (I, J)
-                (finProdFinEquiv x) q *
-            (Fam.fusionIsometry α β)ᴴ q y)
-    _ = ∑ z, (Fam.fusionIsometry α β)ᴴ (finProdFinEquiv x) z *
-          Fam.blockedUnweightedDirectSumLetter L α β I J z y := by
-      simpa [Matrix.mul_apply] using h
-
 /-- The blocked product letter is reconstructed through the fusion support in
 the paired product-bond coordinates.
 
@@ -280,14 +190,6 @@ theorem exists_blocked_completeZipperFusionFamily
       fusionAnalysis := Fam.blockedFusionAnalysis
       analysis_mul_synthesis :=
         Fam.blockedFusionAnalysis_mul_blockedFusionSynthesis hCoisometry
-      pairLetter_mul_synthesis := fun α β I J ↦ by
-        obtain ⟨_, _, hRight, _⟩ := hFusion α β I J
-        simpa [blockedUnweightedDirectSumLetter] using
-          Fam.pairLetter_mul_blockedFusionSynthesis α β I J hRight
-      analysis_mul_pairLetter := fun α β I J ↦ by
-        obtain ⟨_, hLeft, _, _⟩ := hFusion α β I J
-        simpa [blockedUnweightedDirectSumLetter] using
-          Fam.blockedFusionAnalysis_mul_pairLetter α β I J hLeft
       pairLetter_eq_synthesis_mul_directSum_mul_analysis :=
         fun α β I J ↦ by
           obtain ⟨_, _, _, hRecon⟩ := hFusion α β I J

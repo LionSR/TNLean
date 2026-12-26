@@ -8,8 +8,7 @@ module
 public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
 public import TNLean.MPS.Operator.DensityOperator.ZCL
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-import QICLean.Algebra.Combinatorics.IndexInduction
-import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import QICLean.Kraus.Transfer
 
 /-!
@@ -79,10 +78,9 @@ letters entangle bra- and ket-side labels, so no purification tensor exists.
 
 ## Completed structure and explicit vertical identification
 
-* `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS` proves that the
-  refinement and coarse-graining maps are trace-preserving completely positive,
-  establishes both local renormalization equations, and packages them as
-  `isRFPViaTS_R : IsRFPViaTS R`.
+* `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS` proves that
+  two sites are one site with a bond state inserted between its halves, and
+  deduces `isRFPViaTS_R : IsRFPViaTS R`.
 * The literal CPSV canonical form of `R` (eq. `II_CF1`) is proved in
   `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm`
   (`R_isCanonicalForm`): a single retained normal block occupying the
@@ -128,6 +126,7 @@ lemma A_trace (k : Fin 4) : Matrix.trace (A k) = if k = 0 ∨ k = 1 then (4/5 : 
 
 /-! ### The MPO tensor (undone-vertical reading) -/
 
+/-- The index `(x, y) ↦ 2 x + y` of `Fin 4`. -/
 def bondEquiv : Fin 2 × Fin 2 ≃ Fin 4 := finProdFinEquiv
 
 /-- The rescaling-stable length-dependent example.
@@ -138,22 +137,6 @@ view gives the MPO tensor `R^{pq}_{ab} = (25/32)·B^{ab}_{pq}`, i.e.
 `(p₁,p₂) = bondEquiv⁻¹ p` etc.
 
 Source: arXiv:1606.00608, lines 995--1010 (project example). -/
-@[simp] lemma bondEquiv_symm_val (k : Fin 4) : bondEquiv.symm k =
-    match k with
-    | 0 => ((0 : Fin 2), (0 : Fin 2))
-    | 1 => ((0 : Fin 2), (1 : Fin 2))
-    | 2 => ((1 : Fin 2), (0 : Fin 2))
-    | 3 => ((1 : Fin 2), (1 : Fin 2)) := by
-  fin_cases k <;> rfl
-
-lemma bondEquiv_val (x y : Fin 2) : bondEquiv (x, y) =
-    match x, y with
-    | 0, 0 => (0 : Fin 4)
-    | 0, 1 => (1 : Fin 4)
-    | 1, 0 => (2 : Fin 4)
-    | 1, 1 => (3 : Fin 4) := by
-  fin_cases x <;> fin_cases y <;> rfl
-
 def R : MPOTensor 4 4 :=
   fun (p, q) a b => (25/32 : ℂ) * (A a ⊗ₖ (A b).map (starRingEnd ℂ))
     (bondEquiv.symm p) (bondEquiv.symm q)
@@ -260,8 +243,8 @@ theorem oneLabelCoeffs_not_lengthIndependent :
 the roots $\{1, 7/25\}$ become $\{s, 7s/25\}$.
 
 Source: arXiv:1606.00608, lines 995--1010 pose the length-dependence
-question after Theorem 4.14; the rescaling-stability strengthening is a
-project-internal follow-up motivated by that question (the tensor is a
+question after Theorem 4.14; the statement for all rescalings is
+motivated by that question and is not in the source (the tensor is a
 project example). -/
 def oneLabelChiScaled (s : ℝ) : DiagonalChiFamily (Fin 1) where
   dim _ _ _ := 2
@@ -288,8 +271,8 @@ rescaled roots $\{s, 7s/25\}$ cannot both equal one, and the rescaled
 family $s^L(1 + (7/25)^L)$ is not length-independent.
 
 Source: arXiv:1606.00608, Theorem 4.14 and lines 995--1010 (the
-length-dependence question); the rescaling-stability strengthening is a
-project-internal follow-up motivated by that question (the tensor is a
+length-dependence question); the statement for all rescalings is
+motivated by that question and is not in the source (the tensor is a
 project example, not a tensor stated in CPSV16). -/
 theorem oneLabelCoeffs_rescaling_stable_not_lengthIndependent (s : ℝ)
     (hs : 0 < s) : ¬ (rescaledCoeffs s).LengthIndependent := by
@@ -404,17 +387,10 @@ noncomputable def chainIndicator (N : ℕ) : Matrix (Fin N → Fin 4) (Fin N →
 rank-one matrix `vecMulVec c (star c)` for the `ChainOK` indicator vector
 `c`. -/
 lemma chainIndicator_posSemidef (N : ℕ) : (chainIndicator N).PosSemidef := by
-  let c : (Fin N → Fin 4) → ℂ := fun p => if ChainOK N p then (1 : ℂ) else 0
-  have h_eq : chainIndicator N = Matrix.vecMulVec c (star c) := by
-    ext p q
-    dsimp [chainIndicator, c, Matrix.vecMulVec, Matrix.mul_apply, Matrix.of_apply]
-    by_cases hp : ChainOK N p <;> by_cases hq : ChainOK N q
-    · simp [hp, hq]
-    · simp [hp, hq]
-    · simp [hp, hq]
-    · simp [hp, hq]
-  rw [h_eq]
-  exact Matrix.posSemidef_vecMulVec_self_star c
+  convert Matrix.posSemidef_vecMulVec_self_star fun σ => if ChainOK N σ then (1 : ℂ) else 0
+  ext σ τ
+  by_cases hσ : ChainOK N σ <;> by_cases hτ : ChainOK N τ <;>
+    simp [chainIndicator, Matrix.vecMulVec_apply, hσ, hτ]
 
 /-- The local factor `wMat = !![16/25, 9/25; 9/25, 16/25]` of the
 Kronecker-power factorization of the closed operator. Its eigenvalues are `1`
@@ -500,17 +476,7 @@ theorem transferMap_A_single10 :
 identity is fixed (eigenvalue `1`), the traceless diagonal `diag(1, -1)` is
 scaled by `lambda = 7/25` (eigenvalue `lambda`), and the off-diagonal matrix
 units `E₀₁`, `E₁₀` are annihilated (eigenvalue `0`). Together `{1, lambda,
-0, 0}` are the eigenvalues used in the completed canonical-form analysis.
-
-**Scope restriction (transfer-map eigenvalue groundwork):** this
-characterizes the per-site map `φ`, not `transferMap R` itself.
-The primitivity, spectral-radius-one, and irreducibility lemmas needed for
-`IsNormalTensor` and the literal CPSV canonical form
-(`MPTensor.IsCanonicalForm`) are proved directly from
-`transferMap R`'s own rank-one closed form (not from a
-Kronecker-product factorization in terms of `φ`) in
-`TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm`
-(`R_isCanonicalForm`). -/
+0, 0}` are the eigenvalues of the per-site map `φ`, not of `transferMap R`. -/
 theorem transferMap_A_eigen :
     Kraus.mapLM A 1 = (1 : ℂ) • 1 ∧
       Kraus.mapLM A !![(1 : ℂ), 0; 0, -1] =
@@ -595,55 +561,15 @@ lemma dotProduct_A_col (r1 c1 r2 c2 : Fin 2) :
   fin_cases r1 <;> fin_cases c1 <;> fin_cases r2 <;> fin_cases c2 <;>
     simp [dotProduct, Fin.sum_univ_four, A, wMat] <;> norm_num
 
-/-- **Open-chain rank-one product formula.** For a length-`(n + 1)` chain of
-rank-one matrices `c • vecMulVec (u i) (v i)`, the ordinary (non-cyclic)
-matrix product telescopes to `c ^ (n + 1)` times the product of the
-intermediate pairings `v i ⬝ᵥ u i.succ`, times the outer rank-one matrix built
-from the first and last vectors of the chain.
-
-Project example; not from CPSV16. -/
-lemma prod_smul_vecMulVec_ofFn (c : ℂ) :
-    ∀ (n : ℕ) (u v : Fin (n + 1) → Fin 4 → ℂ),
-      (List.ofFn fun i : Fin (n + 1) => c • Matrix.vecMulVec (u i) (v i)).prod =
-        c ^ (n + 1) • ((∏ i : Fin n, v i.castSucc ⬝ᵥ u i.succ) •
-          Matrix.vecMulVec (u 0) (v (Fin.last n))) := by
-  intro n
-  induction n with
-  | zero => intro u v; simp
-  | succ n ih =>
-      intro u v
-      rw [List.ofFn_succ, List.prod_cons,
-        ih (fun i => u i.succ) (fun i => v i.succ)]
-      have e0 : (0 : Fin (n + 1)).castSucc = (0 : Fin (n + 2)) := Fin.ext (by simp)
-      have e1 : (Fin.last n : Fin (n + 1)).succ = Fin.last (n + 1) := Fin.ext (by simp)
-      have e2 : ∀ i : Fin n,
-          (i.castSucc : Fin (n + 1)).succ = (i.succ : Fin (n + 1)).castSucc :=
-        fun i => Fin.ext (by simp)
-      simp only [e1]
-      simp only [smul_mul_assoc, Matrix.mul_smul, smul_smul, Matrix.vecMulVec_mul_vecMulVec,
-        Matrix.vecMulVec_smul]
-      rw [Fin.prod_univ_succ (fun i : Fin (n + 1) => v i.castSucc ⬝ᵥ u i.succ), ← e0]
-      have hprod :
-          (∏ i : Fin n, v (i.castSucc : Fin (n + 1)).succ ⬝ᵥ u (i.succ : Fin (n + 1)).succ) =
-          ∏ i : Fin n, v (i.succ : Fin (n + 1)).castSucc ⬝ᵥ u (i.succ : Fin (n + 1)).succ :=
-        Finset.prod_congr rfl fun i _ => by rw [e2 i]
-      rw [hprod]
-      congr 1
-      ring
-
-/-- The cyclic-bond pairing across a single step: the dot product of the
-second-bit-indexed vector at `p n, q n` with the first-bit-indexed vector at
-`p (finRotate N n), q (finRotate N n)` collapses to `wMat` at the second bits
-when both steps of the bond chain match, and vanishes otherwise.
-
-Project example; not from CPSV16. -/
-lemma dotProduct_A_col_step {N : ℕ} (p q : Fin N → Fin 4) (n : Fin N) :
-    (fun b : Fin 4 => A b (bondBit2 (p n)) (bondBit2 (q n))) ⬝ᵥ
-        (fun b : Fin 4 => A b (bondBit1 (p (finRotate N n))) (bondBit1 (q (finRotate N n)))) =
-      if bondBit2 (p n) = bondBit1 (p (finRotate N n)) ∧
-          bondBit2 (q n) = bondBit1 (q (finRotate N n))
-        then wMat (bondBit2 (p n)) (bondBit2 (q n)) else 0 :=
-  dotProduct_A_col _ _ _ _
+/-- The trace of a closed chain of rank-one matrices is the product of the cyclic pairings. -/
+private lemma trace_prod_ofFn_vecMulVec {n : ℕ} (u v : Fin (n + 1) → Fin 4 → ℂ) :
+    (List.ofFn fun i ↦ Matrix.vecMulVec (u i) (v i)).prod.trace =
+      ∏ i, v i ⬝ᵥ u (finRotate (n + 1) i) := by
+  simp only [Matrix.trace_ofFn_prod_eq_sum_cyclic, dotProduct, Fintype.prod_sum,
+    Matrix.vecMulVec_apply, Finset.prod_mul_distrib]
+  refine Fintype.sum_equiv ((finRotate (n + 1)).symm.arrowCongr (Equiv.refl _)) _ _ fun t ↦ ?_
+  rw [mul_comm]
+  exact congrArg (_ * ·) (Equiv.prod_comp (finRotate (n + 1)) fun i ↦ u i (t i)).symm
 
 /-- **Entrywise formula for the closed MPO operator.** For a positive chain
 length `N`, the `(p, q)` matrix element of `mpo R N` is `(25/32)^N` times the
@@ -659,94 +585,17 @@ Project example; not from CPSV16. -/
 theorem mpo_R_entry_formula {N : ℕ} (hN : 0 < N) (p q : Fin N → Fin 4) :
     mpo R N p q = (25/32 : ℂ) ^ N * chainIndicator N p q * wN N (φ N p) (φ N q) := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
-  simp only [mpo_apply, mpoMatrixEntry, evalWord_ofFn]
-  have hRstep : ∀ i : Fin (n + 1), R (p i, q i) =
-      (25/32 : ℂ) • Matrix.vecMulVec (fun a => A a (bondBit1 (p i)) (bondBit1 (q i)))
-        (fun b => A b (bondBit2 (p i)) (bondBit2 (q i))) := fun i => R_eq_vecMulVec (p i) (q i)
-  simp only [hRstep]
-  rw [prod_smul_vecMulVec_ofFn (25/32 : ℂ) n
-    (fun i => fun a => A a (bondBit1 (p i)) (bondBit1 (q i)))
-    (fun i => fun b => A b (bondBit2 (p i)) (bondBit2 (q i)))]
-  rw [Matrix.trace_smul, Matrix.trace_smul, Matrix.trace_vecMulVec]
-  simp only [smul_eq_mul]
-  have hlast :
-      (fun a : Fin 4 => A a (bondBit1 (p 0)) (bondBit1 (q 0))) ⬝ᵥ
-          (fun b : Fin 4 => A b (bondBit2 (p (Fin.last n))) (bondBit2 (q (Fin.last n)))) =
-        (fun b : Fin 4 => A b (bondBit2 (p (Fin.last n))) (bondBit2 (q (Fin.last n)))) ⬝ᵥ
-          (fun a : Fin 4 => A a (bondBit1 (p 0)) (bondBit1 (q 0))) :=
-    dotProduct_comm _ _
-  rw [hlast]
-  -- combine the open-chain pairing product with the wraparound term into a
-  -- single cyclic product indexed by `Fin (n + 1)`, driven by `finRotate`.
-  set g : Fin (n + 1) → ℂ := fun i =>
-      (fun b : Fin 4 => A b (bondBit2 (p i)) (bondBit2 (q i))) ⬝ᵥ
-        (fun a : Fin 4 =>
-          A a (bondBit1 (p (finRotate (n + 1) i)))
-            (bondBit1 (q (finRotate (n + 1) i))))
-    with hg
-  have hgterm : ∀ i : Fin (n + 1), g i =
-      if bondBit2 (p i) = bondBit1 (p (finRotate (n + 1) i)) ∧
-          bondBit2 (q i) = bondBit1 (q (finRotate (n + 1) i))
-        then wMat (bondBit2 (p i)) (bondBit2 (q i)) else 0 :=
-    fun i => dotProduct_A_col_step p q i
-  have hstep : ∀ i : Fin n,
-      (fun b : Fin 4 => A b (bondBit2 (p i.castSucc)) (bondBit2 (q i.castSucc))) ⬝ᵥ
-          (fun a : Fin 4 => A a (bondBit1 (p i.succ)) (bondBit1 (q i.succ))) = g i.castSucc := by
-    intro i
-    simp only [hg, Fin.finRotate_succ_castSucc]
-  have hlaststep :
-      (fun b : Fin 4 => A b (bondBit2 (p (Fin.last n))) (bondBit2 (q (Fin.last n)))) ⬝ᵥ
-          (fun a : Fin 4 => A a (bondBit1 (p 0)) (bondBit1 (q 0))) = g (Fin.last n) := by
-    simp only [hg, finRotate_last]
-  have hcombine :
-      (∏ i : Fin n,
-        (fun b : Fin 4 => A b (bondBit2 (p i.castSucc)) (bondBit2 (q i.castSucc))) ⬝ᵥ
-          (fun a : Fin 4 => A a (bondBit1 (p i.succ)) (bondBit1 (q i.succ)))) *
-        ((fun b : Fin 4 => A b (bondBit2 (p (Fin.last n))) (bondBit2 (q (Fin.last n)))) ⬝ᵥ
-          (fun a : Fin 4 => A a (bondBit1 (p 0)) (bondBit1 (q 0)))) = ∏ i : Fin (n + 1), g i := by
-    rw [Fin.prod_univ_castSucc]
-    exact congrArg₂ (· * ·) (Finset.prod_congr rfl fun i _ => hstep i) hlaststep
-  rw [hcombine]
-  have hmain : (∏ i : Fin (n + 1), g i) =
-      chainIndicator (n + 1) p q * wN (n + 1) (φ (n + 1) p) (φ (n + 1) q) := by
-    by_cases hChain : ChainOK (n + 1) p ∧ ChainOK (n + 1) q
-    · have hall : ∀ i : Fin (n + 1), g i = wMat (bondBit2 (p i)) (bondBit2 (q i)) := fun i => by
-        rw [hgterm, ite_eq_left ⟨hChain.1 i, hChain.2 i⟩]
-      have hprodeq : (∏ i : Fin (n + 1), g i) =
-          ∏ i : Fin (n + 1), wMat (bondBit2 (p i)) (bondBit2 (q i)) :=
-        Finset.prod_congr rfl fun i _ => hall i
-      have hrotate : (∏ i : Fin (n + 1), wMat (bondBit2 (p i)) (bondBit2 (q i))) =
-          ∏ i : Fin (n + 1),
-            wMat (bondBit1 (p (finRotate (n + 1) i))) (bondBit1 (q (finRotate (n + 1) i))) :=
-        Finset.prod_congr rfl fun i _ => by rw [hChain.1 i, hChain.2 i]
-      have hreindex :
-          (∏ i : Fin (n + 1),
-              wMat (bondBit1 (p (finRotate (n + 1) i))) (bondBit1 (q (finRotate (n + 1) i)))) =
-            ∏ j : Fin (n + 1), wMat (bondBit1 (p j)) (bondBit1 (q j)) :=
-        Equiv.prod_comp (finRotate (n + 1)) (fun j => wMat (bondBit1 (p j)) (bondBit1 (q j)))
-      have hwNeq : wN (n + 1) (φ (n + 1) p) (φ (n + 1) q) =
-          ∏ j : Fin (n + 1), wMat (bondBit1 (p j)) (bondBit1 (q j)) := by
-        simp [wN, φ, Matrix.of_apply]
-      have hchainInd : chainIndicator (n + 1) p q = 1 := by
-        simp [chainIndicator, hChain.1, hChain.2]
-      rw [hprodeq, hrotate, hreindex, ← hwNeq, hchainInd, one_mul]
-    · have hchainInd : chainIndicator (n + 1) p q = 0 := by
-        simp [chainIndicator, hChain]
-      rw [hchainInd, zero_mul]
-      rw [not_and_or] at hChain
-      rcases hChain with hp | hq
-      · unfold ChainOK at hp
-        push Not at hp
-        obtain ⟨i0, hi0⟩ := hp
-        exact Finset.prod_eq_zero (Finset.mem_univ i0)
-          (by rw [hgterm, ite_eq_right (fun h => hi0 h.1)])
-      · unfold ChainOK at hq
-        push Not at hq
-        obtain ⟨i0, hi0⟩ := hq
-        exact Finset.prod_eq_zero (Finset.mem_univ i0)
-          (by rw [hgterm, ite_eq_right (fun h => hi0 h.2)])
-  rw [hmain, pow_succ]
-  ring
+  rw [mpo_apply, mpoMatrixEntry, evalWord_ofFn]
+  simp only [R_eq_vecMulVec, ← Matrix.smul_vecMulVec]
+  rw [trace_prod_ofFn_vecMulVec]
+  simp only [dotProduct_smul, dotProduct_A_col, smul_eq_mul, Finset.prod_mul_distrib,
+    Finset.prod_const, Finset.card_univ, Fintype.card_fin, Finset.prod_ite_zero, mul_assoc]
+  congr 1
+  simp only [chainIndicator, Matrix.of_apply, ite_mul, one_mul, zero_mul, Finset.mem_univ,
+    true_imp_iff, forall_and]
+  refine ite_congr rfl (fun h ↦ ?_) fun _ ↦ rfl
+  exact (Finset.prod_congr rfl fun i _ ↦ by rw [h.1 i, h.2 i]).trans
+    (Equiv.prod_comp (finRotate (n + 1)) fun i ↦ wMat (bondBit1 (p i)) (bondBit1 (q i)))
 
 /-- **`R` is an MPDO.** The closed operator `mpo R N` is positive
 semidefinite for every positive chain length `N`: it factors as
@@ -756,8 +605,7 @@ congruence), and the Hadamard product of PSD matrices is PSD by the Schur
 product theorem.
 
 Source: arXiv:1606.00608, Theorem 4.14 and lines 995--1010 (project
-example; the positivity of this MPO family is a project-internal
-verification, not a tensor stated in CPSV16). -/
+example, not a tensor stated in CPSV16). -/
 theorem R_isMPDO : IsMPDO R := by
   intro N hN
   have key : mpo R N =

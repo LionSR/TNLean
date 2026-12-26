@@ -8,7 +8,6 @@ module
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
-import QICLean.Algebra.Polynomial.ScalarPowerSumIdentity
 import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
@@ -30,6 +29,8 @@ of its representative under a gauge and a scalar, hence `∑_z c_z A^z = 0`.
 
 ## Main statements
 
+* `MPSTensor.SectorDecomposition.eq_zero_of_sum_coeff_mul_trace_eq_zero`: separation of matrices
+  on the representatives by the weighted traces.
 * `MPSTensor.SectorDecomposition.sum_smul_basis_eq_zero`: the statement for the representatives.
 * `MPTensor.IsCanonicalForm.sum_smul_eq_zero`: the statement for a tensor in canonical form.
 * `MPTensor.IsCanonicalForm.insertedTensor_eq_of_firstSiteActionAgree`: Lemma L.
@@ -66,6 +67,33 @@ def FirstSiteActionAgree {β : Type*} [Fintype β] [DecidableEq β] (A : MPTenso
     ∑ i, Y (σ 0) i * mpv A (Fin.cons i (σ ∘ Fin.succ)) =
       ∑ i, Z (σ 0) i * mpv A (Fin.cons i (σ ∘ Fin.succ))
 
+omit [Fintype α] in
+/-- Let `B_1, …, B_g` be the representatives of a sector decomposition, normal and with no two of
+them related by a gauge and a scalar, and let `s_j(N)` be the sum of the `N`-th powers of the
+weights of the copies of `B_j`. If `∑_j s_j(k + n) tr(C_j B_j^w) = 0` for all words `w` of every
+length `n > 0`, then all `C_j` vanish.
+
+The matrices `C_j` need not be products of letters. For `k = 1` and `C_j = ∑_z c_z B_j^z` this is
+Lemma L of arXiv:1606.00608, Appendix C.3, lines 1835--1858, whose argument proves it. -/
+theorem SectorDecomposition.eq_zero_of_sum_coeff_mul_trace_eq_zero [Finite α]
+    (P : SectorDecomposition α) (hNormal : ∀ j, Kraus.IsNormal (P.basis j))
+    (hdim : ∀ j, 0 < P.basisDim j)
+    (hDistinct : BlocksNotGaugePhaseEquiv P.basis) (k : ℕ)
+    {C : (j : Fin P.basisCount) → Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ}
+    (h : ∀ n, 0 < n → ∀ w : Fin n → α, ∑ j, P.coeff (k + n) j *
+      Matrix.trace (C j * Kraus.evalWord (P.basis j) (List.ofFn w)) = 0)
+    (j : Fin P.basisCount) : C j = 0 := by
+  have := Fintype.ofFinite α
+  obtain ⟨L₀, hSpan⟩ := exists_forall_ge_wordTupleSpanTop_of_isNormal hNormal hdim hDistinct
+  obtain ⟨M, hM, hcoeff⟩ : ∃ M ≥ L₀ + k + 1, P.coeff M j ≠ 0 := by
+    have := P.coeff_not_eventually_zero j
+    rw [Filter.not_eventually] at this
+    exact Filter.frequently_atTop.mp this (L₀ + k + 1)
+  obtain ⟨n, rfl⟩ : ∃ n, M = k + n := ⟨M - k, by omega⟩
+  refine (smul_eq_zero.1 (block_matrices_eq_zero_of_wordTupleSpanTop_trace P.basis
+    (hSpan n (by omega)) (fun j ↦ P.coeff (k + n) j • C j) (fun w ↦ ?_) j)).resolve_left hcoeff
+  simpa only [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul] using h n (by omega) w
+
 /-- Let `B_1, …, B_g` be the representatives of a sector decomposition, normal and with no two of
 them related by a gauge and a scalar. A linear combination of the letters which annihilates all
 matrix product vectors on at least two sites vanishes on every representative.
@@ -76,24 +104,15 @@ theorem SectorDecomposition.sum_smul_basis_eq_zero (P : SectorDecomposition α)
     (hDistinct : BlocksNotGaugePhaseEquiv P.basis) {c : α → ℂ}
     (h : ∀ L, 0 < L → ∀ w : Fin L → α, ∑ z, c z * mpv P.toTensor (Fin.cons z w) = 0)
     (j : Fin P.basisCount) : ∑ z, c z • P.basis j z = 0 := by
-  obtain ⟨L₀, hSpan⟩ := exists_forall_ge_wordTupleSpanTop_of_isNormal hNormal hdim hDistinct
-  obtain ⟨r, hr, -, hsum⟩ := Matrix.exists_sum_pow_ne_zero_of_pos_card (P.copies j)
-    (fun q ↦ P.weight j q ^ (L₀ + 2)) (P.copies_pos j) fun q ↦ pow_ne_zero _ (P.weight_ne_zero j q)
-  obtain ⟨L, hL⟩ : ∃ L, L + 1 = (L₀ + 2) * r :=
-    ⟨(L₀ + 2) * r - 1, Nat.sub_add_cancel (Nat.mul_pos (by omega) hr)⟩
-  have hL₀ : L₀ + 2 ≤ L + 1 := hL ▸ Nat.le_mul_of_pos_right _ hr
-  have hcoeff : P.coeff (L + 1) j ≠ 0 := by
-    simpa only [SectorDecomposition.coeff, SectorWeightData.coeff, hL, pow_mul] using hsum
-  refine (smul_eq_zero.1 (block_matrices_eq_zero_of_wordTupleSpanTop_trace P.basis
-    (hSpan L (by omega)) (fun j ↦ P.coeff (L + 1) j • ∑ z, c z • P.basis j z) (fun w ↦ ?_)
-    j)).resolve_left hcoeff
-  rw [← h L (by omega) w]
+  refine P.eq_zero_of_sum_coeff_mul_trace_eq_zero hNormal hdim hDistinct 1
+    (C := fun j ↦ ∑ z, c z • P.basis j z) (fun L hL w ↦ ?_) j
+  rw [← h L hL w]
   simp only [P.mpv_toTensor_eq_sum_coeff, Finset.mul_sum, Finset.sum_mul, Matrix.smul_mul,
     Matrix.trace_smul, Matrix.trace_sum, smul_eq_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   simp only [mpv, MPTensor.coeff, List.ofFn_succ, Fin.cons_zero, Fin.cons_succ,
-    Kraus.evalWord_cons]
+    Kraus.evalWord_cons, Nat.add_comm 1 L]
   ring
 
 /-- Lemma L on the representatives: if two operators on the first site act in the same way on all

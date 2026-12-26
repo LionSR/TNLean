@@ -62,7 +62,7 @@ open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-! ### Local plaquette-qubit equality around convex, straight, and concave corners -/
@@ -105,181 +105,41 @@ private theorem czx_vertical_qubits'
   rw [torusDownEdge_add_one] at hd
   exact Prod.mk.inj (czxBond.injective (hu.symm.trans hd))
 
-/-- Value of the second (head-plaquette) qubit of a clockwise-oriented crossing edge entering
-plaquette `p`. -/
-private theorem czx_oriented_head_qubit
-    (R : Finset (TorusVertex width height))
-    (ζ : Edge (torusGraph width height) → Fin 4)
-    (σ : TorusVertex width height → Fin 16)
-    (hn : ∀ v ∈ R, (czxPEPS width height).component v (fun e ↦ ζ e.val) (σ v) ≠ 0)
-    (e : Edge (torusGraph width height)) (he : ManyBody.IsRegionBoundaryEdge R e)
-    (p : TorusVertex width height) (hp : czxBoundaryHeadPlaquette R e = p) :
-    ((p.1 - 1, p.2) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R e (ζ e))).2 =
-          czxBottomRight (σ (p.1 - 1, p.2))) ∨
-    (p ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R e (ζ e))).2 =
-          czxBottomLeft (σ p)) ∨
-    ((p.1, p.2 - 1) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R e (ζ e))).2 =
-          czxTopLeft (σ (p.1, p.2 - 1))) ∨
-    ((p.1 - 1, p.2 - 1) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R e (ζ e))).2 =
-          czxTopRight (σ (p.1 - 1, p.2 - 1))) := by
-  obtain ⟨c, rfl⟩ := torusEdgeEquiv.surjective e
-  rcases c with v | v
-  · change ManyBody.IsRegionBoundaryEdge R (torusRightEdge v) at he
-    change czxBoundaryHeadPlaquette R (torusRightEdge v) = p at hp
-    change ((p.1 - 1, p.2) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusRightEdge v) (ζ (torusRightEdge v)))).2 = _) ∨
-      (p ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusRightEdge v) (ζ (torusRightEdge v)))).2 = _) ∨
-      ((p.1, p.2 - 1) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusRightEdge v) (ζ (torusRightEdge v)))).2 = _) ∨
-      ((p.1 - 1, p.2 - 1) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusRightEdge v) (ζ (torusRightEdge v)))).2 = _)
-    rw [isRegionBoundaryEdge_torusRightEdge_iff] at he
-    rw [czxBoundaryHeadPlaquette_right] at hp
-    rcases he with ⟨hv, _⟩ | ⟨hv, hw⟩
-    · simp only [hv, ↓reduceIte] at hp
-      have hv_eq : v = (p.1 - 1, p.2) := by
-        rw [← hp]; exact Prod.ext (add_sub_cancel_right _ _).symm rfl
-      rw [hv_eq] at hv ⊢
-      refine Or.inl ⟨hv, ?_⟩
-      have hc := (czx_component_constraints' ζ (p.1 - 1, p.2) (σ (p.1 - 1, p.2)) (hn _ hv)).2.1
-      simp [czxOrientBoundaryBond, hv, hc]
-    · simp only [hv, ↓reduceIte] at hp
-      have hw_eq : (v.1 + 1, v.2) = (p.1, p.2 - 1) := by
-        rw [← hp]; exact Prod.ext rfl (add_sub_cancel_right _ _).symm
-      have hv_eq : v = (p.1 - 1, p.2 - 1) := by
-        rw [← hp]; exact Prod.ext (add_sub_cancel_right _ _).symm (add_sub_cancel_right _ _).symm
-      rw [hw_eq] at hw
-      refine Or.inr (Or.inr (Or.inl ⟨hw, ?_⟩))
-      have hc := (czx_component_constraints' ζ (p.1, p.2 - 1) (σ (p.1, p.2 - 1)) (hn _ hw)).2.2.2
-      have hedge : torusRightEdge v = torusLeftEdge (p.1, p.2 - 1) := by
-        rw [hv_eq]; rfl
-      rw [czxOrientBoundaryBond, czxBoundaryNeedsSwap_right, decide_eq_true_eq.mpr hv, hedge]
-      simp [hc]
-  · change ManyBody.IsRegionBoundaryEdge R (torusUpEdge v) at he
-    change czxBoundaryHeadPlaquette R (torusUpEdge v) = p at hp
-    change ((p.1 - 1, p.2) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusUpEdge v) (ζ (torusUpEdge v)))).2 = _) ∨
-      (p ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusUpEdge v) (ζ (torusUpEdge v)))).2 = _) ∨
-      ((p.1, p.2 - 1) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusUpEdge v) (ζ (torusUpEdge v)))).2 = _) ∨
-      ((p.1 - 1, p.2 - 1) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusUpEdge v) (ζ (torusUpEdge v)))).2 = _)
-    rw [isRegionBoundaryEdge_torusUpEdge_iff] at he
-    rw [czxBoundaryHeadPlaquette_up] at hp
-    rcases he with ⟨hv, _⟩ | ⟨hv, hw⟩
-    · simp only [hv, ↓reduceIte] at hp
-      have hv_eq : v = (p.1 - 1, p.2 - 1) := by
-        rw [← hp]; exact Prod.ext (add_sub_cancel_right _ _).symm (add_sub_cancel_right _ _).symm
-      rw [hv_eq] at hv ⊢
-      refine Or.inr (Or.inr (Or.inr ⟨hv, ?_⟩))
-      have hc :=
-        (czx_component_constraints' ζ (p.1 - 1, p.2 - 1) (σ (p.1 - 1, p.2 - 1)) (hn _ hv)).1
-      simp [czxOrientBoundaryBond, hv, hc]
-    · simp only [hv, ↓reduceIte] at hp
-      have hw_eq : (v.1, v.2 + 1) = p := hp
-      have hv_eq : v = (p.1, p.2 - 1) := by
-        rw [← hp]; exact Prod.ext rfl (add_sub_cancel_right _ _).symm
-      rw [hw_eq] at hw
-      refine Or.inr (Or.inl ⟨hw, ?_⟩)
-      have hc := (czx_component_constraints' ζ p (σ p) (hn _ hw)).2.2.1
-      have hedge : torusUpEdge v = torusDownEdge p := by
-        rw [hv_eq]; rfl
-      rw [czxOrientBoundaryBond, czxBoundaryNeedsSwap_up, decide_eq_true_eq.mpr hv, hedge]
-      simp [hc]
+/-- The value `x` is the qubit at plaquette `p` of one of the sites of `R` around `p`. -/
+private def IsPlaquetteQubit (R : Finset (TorusVertex width height))
+    (σ : TorusVertex width height → Fin 16) (p : TorusVertex width height) (x : Fin 2) : Prop :=
+  ((p.1 - 1, p.2) ∈ R ∧ x = czxBottomRight (σ (p.1 - 1, p.2))) ∨
+    (p ∈ R ∧ x = czxBottomLeft (σ p)) ∨
+    ((p.1, p.2 - 1) ∈ R ∧ x = czxTopLeft (σ (p.1, p.2 - 1))) ∨
+    ((p.1 - 1, p.2 - 1) ∈ R ∧ x = czxTopRight (σ (p.1 - 1, p.2 - 1)))
 
-/-- Value of the first (tail-plaquette) qubit of a clockwise-oriented crossing edge leaving
-plaquette `p`. -/
-private theorem czx_oriented_tail_qubit
+/-- The two qubits of a clockwise-oriented crossing bond are the qubits of its inner site at the
+tail plaquette and at the head plaquette. -/
+private theorem czx_oriented_qubits
     (R : Finset (TorusVertex width height))
     (ζ : Edge (torusGraph width height) → Fin 4)
     (σ : TorusVertex width height → Fin 16)
     (hn : ∀ v ∈ R, (czxPEPS width height).component v (fun e ↦ ζ e.val) (σ v) ≠ 0)
-    (e : Edge (torusGraph width height)) (he : ManyBody.IsRegionBoundaryEdge R e)
-    (p : TorusVertex width height) (hp : czxBoundaryTailPlaquette R e = p) :
-    ((p.1 - 1, p.2) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R e (ζ e))).1 =
-          czxBottomRight (σ (p.1 - 1, p.2))) ∨
-    (p ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R e (ζ e))).1 =
-          czxBottomLeft (σ p)) ∨
-    ((p.1, p.2 - 1) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R e (ζ e))).1 =
-          czxTopLeft (σ (p.1, p.2 - 1))) ∨
-    ((p.1 - 1, p.2 - 1) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R e (ζ e))).1 =
-          czxTopRight (σ (p.1 - 1, p.2 - 1))) := by
-  obtain ⟨c, rfl⟩ := torusEdgeEquiv.surjective e
-  rcases c with v | v
-  · change ManyBody.IsRegionBoundaryEdge R (torusRightEdge v) at he
-    change czxBoundaryTailPlaquette R (torusRightEdge v) = p at hp
-    change ((p.1 - 1, p.2) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusRightEdge v) (ζ (torusRightEdge v)))).1 = _) ∨
-      (p ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusRightEdge v) (ζ (torusRightEdge v)))).1 = _) ∨
-      ((p.1, p.2 - 1) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusRightEdge v) (ζ (torusRightEdge v)))).1 = _) ∨
-      ((p.1 - 1, p.2 - 1) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusRightEdge v) (ζ (torusRightEdge v)))).1 = _)
-    rw [isRegionBoundaryEdge_torusRightEdge_iff] at he
-    rw [czxBoundaryTailPlaquette_right] at hp
-    rcases he with ⟨hv, _⟩ | ⟨hv, hw⟩
-    · simp only [hv, ↓reduceIte] at hp
-      have hv_eq : v = (p.1 - 1, p.2 - 1) := by
-        rw [← hp]; exact Prod.ext (add_sub_cancel_right _ _).symm (add_sub_cancel_right _ _).symm
-      rw [hv_eq] at hv ⊢
-      refine Or.inr (Or.inr (Or.inr ⟨hv, ?_⟩))
-      have hc :=
-        (czx_component_constraints' ζ (p.1 - 1, p.2 - 1) (σ (p.1 - 1, p.2 - 1)) (hn _ hv)).2.1
-      simp [czxOrientBoundaryBond, hv, hc]
-    · simp only [hv, ↓reduceIte] at hp
-      have hw_eq : (v.1 + 1, v.2) = p := hp
-      have hv_eq : v = (p.1 - 1, p.2) := by
-        rw [← hp]; exact Prod.ext (add_sub_cancel_right _ _).symm rfl
-      rw [hw_eq] at hw
-      refine Or.inr (Or.inl ⟨hw, ?_⟩)
-      have hc := (czx_component_constraints' ζ p (σ p) (hn _ hw)).2.2.2
-      have hedge : torusRightEdge v = torusLeftEdge p := by
-        rw [hv_eq]; rfl
-      rw [czxOrientBoundaryBond, czxBoundaryNeedsSwap_right, decide_eq_true_eq.mpr hv, hedge]
-      simp [hc]
-  · change ManyBody.IsRegionBoundaryEdge R (torusUpEdge v) at he
-    change czxBoundaryTailPlaquette R (torusUpEdge v) = p at hp
-    change ((p.1 - 1, p.2) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusUpEdge v) (ζ (torusUpEdge v)))).1 = _) ∨
-      (p ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusUpEdge v) (ζ (torusUpEdge v)))).1 = _) ∨
-      ((p.1, p.2 - 1) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusUpEdge v) (ζ (torusUpEdge v)))).1 = _) ∨
-      ((p.1 - 1, p.2 - 1) ∈ R ∧
-        (czxBond.symm (czxOrientBoundaryBond R (torusUpEdge v) (ζ (torusUpEdge v)))).1 = _)
-    rw [isRegionBoundaryEdge_torusUpEdge_iff] at he
-    rw [czxBoundaryTailPlaquette_up] at hp
-    rcases he with ⟨hv, _⟩ | ⟨hv, hw⟩
-    · simp only [hv, ↓reduceIte] at hp
-      have hv_eq : v = (p.1, p.2 - 1) := by
-        rw [← hp]; exact Prod.ext rfl (add_sub_cancel_right _ _).symm
-      rw [hv_eq] at hv ⊢
-      refine Or.inr (Or.inr (Or.inl ⟨hv, ?_⟩))
-      have hc := (czx_component_constraints' ζ (p.1, p.2 - 1) (σ (p.1, p.2 - 1)) (hn _ hv)).1
-      simp [czxOrientBoundaryBond, hv, hc]
-    · simp only [hv, ↓reduceIte] at hp
-      have hw_eq : (v.1, v.2 + 1) = (p.1 - 1, p.2) := by
-        rw [← hp]; exact Prod.ext (add_sub_cancel_right _ _).symm rfl
-      have hv_eq : v = (p.1 - 1, p.2 - 1) := by
-        rw [← hp]; exact Prod.ext (add_sub_cancel_right _ _).symm (add_sub_cancel_right _ _).symm
-      rw [hw_eq] at hw
-      refine Or.inl ⟨hw, ?_⟩
-      have hc := (czx_component_constraints' ζ (p.1 - 1, p.2) (σ (p.1 - 1, p.2)) (hn _ hw)).2.2.1
-      have hedge : torusUpEdge v = torusDownEdge (p.1 - 1, p.2) := by
-        rw [hv_eq]; rfl
-      rw [czxOrientBoundaryBond, czxBoundaryNeedsSwap_up, decide_eq_true_eq.mpr hv, hedge]
-      simp [hc]
+    (e : Edge (torusGraph width height)) (he : ManyBody.IsRegionBoundaryEdge R e) :
+    IsPlaquetteQubit R σ (czxBoundaryTailPlaquette R e)
+        (czxBond.symm (czxOrientBoundaryBond R e (ζ e))).1 ∧
+      IsPlaquetteQubit R σ (czxBoundaryHeadPlaquette R e)
+        (czxBond.symm (czxOrientBoundaryBond R e (ζ e))).2 := by
+  obtain ⟨v | v, rfl⟩ := torusEdgeEquiv.surjective e
+  · rw [show torusEdgeEquiv (Sum.inl v) = torusRightEdge v from rfl] at he ⊢
+    rcases (isRegionBoundaryEdge_torusRightEdge_iff ..).mp he with ⟨hv, _⟩ | ⟨hv, hw⟩
+    · have hc := (czx_component_constraints' ζ v (σ v) (hn _ hv)).2.1
+      simp [IsPlaquetteQubit, czxOrientBoundaryBond, hv, hc]
+    · have hc := (czx_component_constraints' ζ _ _ (hn _ hw)).2.2.2
+      rw [torusLeftEdge_add_one] at hc
+      simp [IsPlaquetteQubit, czxOrientBoundaryBond, hv, hw, hc]
+  · rw [show torusEdgeEquiv (Sum.inr v) = torusUpEdge v from rfl] at he ⊢
+    rcases (isRegionBoundaryEdge_torusUpEdge_iff ..).mp he with ⟨hv, _⟩ | ⟨hv, hw⟩
+    · have hc := (czx_component_constraints' ζ v (σ v) (hn _ hv)).1
+      simp [IsPlaquetteQubit, czxOrientBoundaryBond, hv, hc]
+    · have hc := (czx_component_constraints' ζ _ _ (hn _ hw)).2.2.1
+      rw [torusDownEdge_add_one] at hc
+      simp [IsPlaquetteQubit, czxOrientBoundaryBond, hv, hw, hc]
 
 /-- At any plaquette `p` free of checkerboard pinches, all sites of `R` incident to `p` carry the
 exact same corner qubit at `p`. Hence an incoming boundary edge and an outgoing boundary edge at
@@ -336,8 +196,8 @@ theorem czx_plaquette_qubit_eq_of_not_checkerboard
     · by_cases h3 : vBR ∈ R
       · exact (hE h3 h2).symm.trans (hS h4 h3).symm
       · exact absurd ⟨h1, h2, h3, h4⟩ hnc₂
-  have hIn := czx_oriented_head_qubit R ζ σ hn eIn heIn p hpIn
-  have hOut := czx_oriented_tail_qubit R ζ σ hn eOut heOut p hpOut
+  have hIn := hpIn ▸ (czx_oriented_qubits R ζ σ hn eIn heIn).2
+  have hOut := hpOut ▸ (czx_oriented_qubits R ζ σ hn eOut heOut).1
   rcases hIn with ⟨a1, ha⟩ | ⟨a2, ha⟩ | ⟨a3, ha⟩ | ⟨a4, ha⟩ <;>
     rcases hOut with ⟨b1, hb⟩ | ⟨b2, hb⟩ | ⟨b3, hb⟩ | ⟨b4, hb⟩ <;>
     rw [ha, hb]

@@ -110,7 +110,7 @@ theorem _root_.ManyBody.SquareInteraction.exists_nearestNeighbor_terms {L q : �
     change _ ∈ ManyBody.supportedOperators _ _
     exact hs
   · exact fun i ↦ (h.isHermitian_hermitianPart_term (e.symm i)).reindex cfg
-  · exact fun i ↦ (Matrix.l2_opNorm_reindex_equiv cfg (h.hermitianPart.term (e.symm i))).le.trans
+  · exact fun i ↦ (Matrix.l2_opNorm_reindex cfg cfg (h.hermitianPart.term (e.symm i))).le.trans
       ((h.norm_hermitianPart_term_le (e.symm i)).trans (hhJ (e.symm i)))
   · exact calc
       _ = ∑ j : SquareLatticeSiteOrEdge L L, Matrix.reindex cfg cfg (h.hermitianPart.term j) :=

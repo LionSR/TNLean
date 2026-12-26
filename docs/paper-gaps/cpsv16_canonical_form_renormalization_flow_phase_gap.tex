@@ -99,15 +99,18 @@ alternates between
     \omega^2e_{21}.
     \label{eq:cpsv16_canonical_form_renormalization_flow_phase_gap_alternating_values}
 \end{align}
-It does not converge. The unrestricted sequence $\mathcal E_A^N$ is likewise
+It does not converge
+(\leanid{MPSTensor.cubePhaseTensor_not_tendsto_dyadic_transferMap}). The unrestricted sequence $\mathcal E_A^N$ is likewise
 three-periodic.
 
-\section{Faithful boundary}
+\section{What remains true}
 
 Theorem~3.1 of Ref.~\cite{Cirac2016MPDO_arXiv} remains valid: it characterizes
 tensor classes that occur as limits and does not assert that every
-canonical-form initial tensor has a limit. Primitive-transfer convergence for
-each individual normal block also remains valid.
+canonical-form initial tensor has a limit
+(\leanid{MPSTensor.appearsAsRenormalizationFlowLimit_iff_kraus_isometry}). The flow of a
+single normal block converges; the formal statement
+\leanid{MPSTensor.rg_flow_converges_of_isInjective} is for injective tensors.
 
 For a canonical form with repeated copies, convergence requires control of
 their relative phases. A sufficient condition is that all unit-modulus weights
@@ -119,21 +122,8 @@ convergence requires convergence of every sequence
 \end{align}
 arising from two unit-modulus repeated-copy weights. Without such a condition,
 the universal convergence assertion at lines~1211--1244 of
-Ref.~\cite{Cirac2016MPDO_arXiv} is false rather than an unproved
-formalization target.
-
-\section{Conclusion}
-
-The normalization in
-Eq.~\ref{eq:cpsv16_canonical_form_renormalization_flow_phase_gap_weight_normalization}
-controls the moduli of the canonical weights but not their relative phases.
-The tensor in
-Eq.~\ref{eq:cpsv16_canonical_form_renormalization_flow_phase_gap_counterexample_tensor}
-satisfies the printed canonical-form assumptions and produces the
-nonconvergent dyadic sequence in
-Eq.~\ref{eq:cpsv16_canonical_form_renormalization_flow_phase_gap_dyadic_transfer_power}.
-Thus the universal convergence claim in Appendix~B of
-Ref.~\cite{Cirac2016MPDO_arXiv} is false as printed.
+Ref.~\cite{Cirac2016MPDO_arXiv} is false. The criterion of this paragraph for repeated
+copies is not stated in the source and has no formal counterpart.
 
 \bibliographystyle{alpha}
 \bibliography{references}

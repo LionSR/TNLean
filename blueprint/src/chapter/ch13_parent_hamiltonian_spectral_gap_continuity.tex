@@ -18,6 +18,13 @@ normal forms with several blocks; the scope of the compact-gap conclusions
 is recorded in
 \cite{gap:spc11_uniform_gap_injective_scope}.
 
+\begin{tntensors}
+    \tndeclare{A,W}{mps, gray}
+    \tndeclare{X_k,X_k^{-1}}{matrix, red}
+    \tndeclare{Q_\gamma,Q_\gamma^{-1},U_g}{gate, yellow}      % physical matrices
+    \tndeclare{h}{gate, green, wide=2}                       % an interaction on two sites
+\end{tntensors}
+
 \begin{lemma}[Continuity of finite-window parent Hamiltonians]
     \label{thm:continuous_finite_window_parent_hamiltonian}
     \lean{MPSTensor.continuous_groundSpaceMapES_family,
@@ -64,8 +71,7 @@ is recorded in
     $N$ equal $G_N^{\mathrm{ES}}(A)$, and every nonzero eigenvalue of
     $H^{\mathrm{open}}_{N,W}(A)$ is at least $\gamma$, then every nonzero
     eigenvalue of $H^{\mathrm{open}}_N(h)$ is at least
-    $\kappa\gamma/(W-R+1)$. There is no hypothesis on the kernel of $h$
-    itself. The transfer rests on the following fact for operators $P,Q$ on
+    $\kappa\gamma/(W-R+1)$.  The transfer rests on the following fact for operators $P,Q$ on
     a finite-dimensional inner-product space with $P\geq0$: if
     $\kappa P\leq mQ$ with $\kappa,m>0$, $\ker P=\ker Q$ and every
     eigenvalue of $P$ other than $0$ is at least $\gamma$, then every
@@ -126,7 +132,7 @@ is recorded in
     projections onto $\ker H_x$ are continuous in $x$. For every compact
     parameter set $S$, there is $\delta>0$ such that
     $\delta\lVert v\rVert\leq\lVert H_xv\rVert$ for every $x\in S$ and
-    $v\perp\ker H_x$. No positivity or self-adjointness is required.
+    $v\perp\ker H_x$.
 \end{lemma}
 
 \begin{proof}
@@ -151,11 +157,9 @@ is recorded in
     \uses{def:ground_space_map_es,def:ground_space_es}
     Let $A^j$ be a finite family of tensors with fixed physical dimension and
     virtual dimensions $D_j$. On the diagonal virtual boundary space define
-    \begin{align}
-        \Gamma_L^{\oplus}((X_j)_j)(\sigma)
-         & =\sum_j\tr\bigl(A^{j,\sigma_1}\cdots A^{j,\sigma_L}X_j\bigr).
-        \label{eq:block_ground_space_map}
-    \end{align}
+    \begin{tnmath}
+        \[ \Gamma_L^{\oplus}((X_j)_j)(\sigma) = \sum_j\; \tn[trace]{ A^j : up=\sigma_1 & \cdots & A^j : up=\sigma_L & X_j : matrix, orange }. \]
+    \end{tnmath}
     When the domain is equipped with the direct sum of the Hilbert--Schmidt
     inner products and the codomain with the usual configuration inner
     product, its range is $\sum_jG_L(A^j)$.
@@ -199,7 +203,7 @@ is recorded in
     block matrix algebras for every parameter, the projection onto the sum
     of the local block spaces on $L$ sites, and the projection onto the
     local space of the weighted block sum, are continuous in the parameter.
-    Suppose in addition that the physical dimension and all bond dimensions
+    Suppose in addition that all bond dimensions
     are positive, and that the word tuples span at a length $S>0$ for every
     parameter. For the weighted block sum, the periodic kernel projection
     is continuous whenever $S+1\leq R\leq N$. Nonzero block weights may
@@ -224,8 +228,7 @@ is recorded in
 
 \begin{lemma}[Compact families of several normal blocks]
     \label{thm:compact_block_parent_gap}
-    \lean{MPSTensor.eventually_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_strict_openGap,
-        MPSTensor.exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_compact,
+    \lean{MPSTensor.exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_compact,
         MPSTensor.exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths,
         MPSTensor.exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_isNormalTensor}
     \leanok
@@ -245,11 +248,11 @@ is recorded in
 
 \begin{proof}
     \leanok
-    \uses{thm:block_ground_space_continuity,thm:block_word_span_propagation,thm:parent_hamiltonian_gap_from_open_knabe_block}
-    The open-chain multiblock gap gives a strict finite-range Knabe window
-    at each parameter. Continuity preserves the strict inequality in a
-    neighborhood. A finite subcover gives a common gap for all sufficiently
-    long rings. The fixed-volume gap of
+    \uses{thm:compact_block_open_gap,thm:block_ground_space_continuity,thm:block_word_span_propagation,thm:parent_hamiltonian_gap_from_open_knabe_block}
+    By Lemma~\ref{thm:compact_block_open_gap} the open chains have a common gap $\gamma>0$ on
+    the compact set. One window length $m\geq R$ with $(R-1)^2<m\gamma$ then
+    gives, by the finite-range Knabe comparison, a common gap for all rings of
+    length at least $2m$. The fixed-volume gap of
     Lemma~\ref{thm:block_ground_space_continuity} handles the finitely
     many remaining lengths, including $N=R$. For normalized normal blocks,
     the simultaneous word-span bound yields a common length
@@ -302,7 +305,7 @@ is recorded in
     then every nonzero eigenvalue of the sums of the cyclic translates of
     $h_x$ is at least a positive constant, uniform in the same sense.
     This applies, in particular, to a compact family of finitely many blocks
-    with nonzero weights whose word products of a common length $S>0$ span the
+    of positive bond dimension with nonzero weights whose word products of a common length $S>0$ span the
     product of the full matrix algebras, at every fixed range $R\geq S+1$.
 \end{lemma}
 
@@ -325,7 +328,8 @@ is recorded in
         MPSTensor.exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_physicalAction}
     \leanok
     \uses{thm:compact_block_parent_gap}
-    Let $(A^j)_j$ have simultaneous spanning length $S>0$. An invertible
+    Let $(A^j)_j$ have positive bond dimensions and simultaneous spanning
+    length $S>0$. An invertible
     change $M$ of the physical space preserves this spanning property.
     More generally, a rectangular change with a left inverse preserves
     the joint word span. If $x\mapsto M_x$ is continuous and invertible,
@@ -362,14 +366,14 @@ is recorded in
     Following the deformation in
     \cite[lines~589--594 and~610--625, Appendix~A]{Schuch2011Phases}, on the
     retained physical space let $Q>0$ and let $(A^j)_j$ be simultaneously
-    one-site injective. Set
+    one-site injective blocks of positive bond dimension, with nonzero
+    weights. Set
     $Q_\gamma=\gamma Q+(1-\gamma)I$ for $0\leq\gamma\leq1$.
     Both the canonical two-site parent Hamiltonians of $(Q_\gamma A^j)_j$
     and the periodic Hamiltonians obtained from
-    \[
-        h_\gamma=(Q_\gamma^{-1})^{\otimes2}
-        h_0 (Q_\gamma^{-1})^{\otimes2},
-    \]
+    \begin{tnmath}
+        \[ h_\gamma = \tn{ Q_\gamma^{-1} & Q_\gamma^{-1} \\ h_0 & \\ Q_\gamma^{-1} & Q_\gamma^{-1} }, \]
+    \end{tnmath}
     where $h_0$ is the initial canonical parent projection and the positive
     factor is given on the retained physical space, have a positive gap
     uniform in $\gamma$ and every $N\geq2$.
@@ -446,8 +450,9 @@ is recorded in
     $P_{i,(j,a,b)}=A^j_i(a,b)$ and write $P=QW$ as in
     Lemma~\ref{thm:parent_left_polar_support}. Reading the columns of
     $W$ as block matrices $W^j_i$, set
-    $A^j_i(\gamma)=\sum_l(Q_\gamma)_{il}W^j_l$, where
-    $Q_\gamma=\gamma Q+(1-\gamma)I$.
+    \begin{tnmath}
+        \[ A^j_i(\gamma) = \tn{ Q_\gamma : up=i \\ W^j }, \qquad Q_\gamma=\gamma Q+(1-\gamma)I. \]
+    \end{tnmath}
     This continuous path has endpoints $W^j$ and $A^j$, preserves
     simultaneous spanning at every length, and has coisometric initial
     physical map on $\operatorname{ran}P$.
@@ -461,7 +466,7 @@ is recorded in
     ground spaces as their kernels.
 
     As in \cite[lines~575--625, Appendix~A]{Schuch2011Phases}, for pairwise
-    inequivalent normal blocks there is a positive initial blocking length $L$
+    inequivalent normalized normal blocks there is a positive initial blocking length $L$
     satisfying $L+1\leq3\max(\sum_jD_j,1)^5$, after which the constructed path
     has the canonical uniform gap just stated.
 \end{lemma}
@@ -520,8 +525,7 @@ is recorded in
     In the setting of Lemma~\ref{thm:parent_polar_unitary_covariance}, as in
     the covariance implication of \cite[lines~672--676]{Schuch2011Phases},
     the constructed physical map $P_\gamma=Q_\gamma W$ therefore obeys
-    $UP_\gamma=P_\gamma X$ throughout the path, without asserting the
-    existence of a virtual unitary from an arbitrary state symmetry.
+    $UP_\gamma=P_\gamma X$ throughout the path.
 \end{lemma}
 
 \begin{proof}
@@ -588,11 +592,7 @@ is recorded in
     \lean{MPSTensor.map_groundSpace_invariant_leftPolarBlocks,
         MPSTensor.map_groundSpace_invariant_isometricDeformationBlocks,
         MPSTensor.toMatrix'_parentInteraction_isometricDeformation_commute,
-        MPSTensor.isometricDeformationInteraction_commute,
-        MPSTensor.hamiltonian_parentRingInteraction_isometricDeformation_commute,
-        MPSTensor.hamiltonian_parentChainInteraction_isometricDeformation_commute,
-        MPSTensor.isometricDeformation_hamiltonian_translationInvariant_commute,
-        MPSTensor.isometricDeformation_hamiltonian_chainTranslates_commute}
+        MPSTensor.isometricDeformationInteraction_commute}
     \leanok
     Let $A=(A^j)_j$ be a finite block family, combined in direct sum with unit
     coefficients, and let $P=QW$ be its constructed joint left polar
@@ -606,13 +606,14 @@ is recorded in
         h_\gamma=(Q_\gamma^{-1})^{\otimes2}
         h_2(W)(Q_\gamma^{-1})^{\otimes2}
     \end{align*}
-    commute with $U^{\otimes2}$. Their open and periodic Hamiltonians
-    commute with $U^{\otimes N}$ for every $N\geq2$.
+    commute with $U^{\otimes2}$; hence, by
+    Lemmas~\ref{thm:parent_interaction_sum_on_site_symmetry}
+    and~\ref{thm:spt_interaction_hamiltonian_symmetry}, their open and
+    periodic sums commute with $U^{\otimes N}$ for every $N\geq2$.
     More generally, assumed invariance of $G_L(A)$ implies invariance
     of $G_L(W)$ and $G_L(P_\gamma)$ for any fixed $L$.
     This is the conditional parent-symmetry implication of
-    \cite[lines~672--676]{Schuch2011Phases}. The original local-space
-    invariance and commutation of $Q$ are explicit hypotheses here.
+    \cite[lines~672--676]{Schuch2011Phases}.
     Lemma~\ref{thm:block_isometric_deformation_parent_symmetry} derives
     both from symmetry up to a phase of jointly injective blocks in the
     source's standard form.
@@ -626,107 +627,6 @@ is recorded in
     $Q_\gamma$ commutes with $U$, so invariance passes from $W$ to
     $P_\gamma$. The invariant local spaces give commuting canonical
     projections, and inverse conjugation preserves this commutation.
-    The open and periodic conclusions follow by extending and summing
-    the local interactions.
-\end{proof}
-
-\begin{lemma}[Derived polar covariance for one injective unital canonical block]
-    \label{thm:injective_isometric_deformation_derived_covariance}
-    \lean{MPSTensor.exists_unitary_virtual_of_isOnSiteSymmetric,
-        MPSTensor.exists_blockPhysicalMatrix_unitary_covariance_of_isOnSiteSymmetric,
-        MPSTensor.commute_leftPolarPhysicalFactor_of_isOnSiteSymmetric,
-        MPSTensor.exists_isometricDeformationBlocks_unitary_covariance_of_isOnSiteSymmetric}
-    \leanok
-    Let $A$ be a one-site injective tensor of positive bond dimension
-    $D$, in the unital canonical orientation $\E_A(I)=I$. Let
-    $g\mapsto U_g$ be a unitary
-    representation of a monoid $G$, and suppose that the matrix product
-    vectors of $A$ are unchanged by $U_g^{\otimes N}$ for every $g$ and
-    every chain length $N$. For each $g$, there is a virtual unitary
-    $V_g$ such that
-    $\sum_l(U_g)_{il}A_l=V_gA_iV_g^\dagger$ for every $i$.
-
-    For the single-block physical map $P_{i,(a,b)}=A_i(a,b)$, the induced
-    unitary $X_g=V_g^T\otimes V_g^\dagger$ satisfies $U_gP=PX_g$.
-    Consequently, $U_g$ commutes with the extended positive polar factor
-    $Q=(PP^\dagger)^{1/2}+I-E$, and the same $X_g$ satisfies
-    $U_gP_\gamma=P_\gamma X_g$ at every $\gamma\in[0,1]$.
-    No faithful adjoint fixed point or virtual covariance is assumed
-    as an additional hypothesis.
-
-    With the displayed coordinates for $P$, unital normalization means
-    $\sum_iA_iA_i^\dagger=I$. The condition
-    $\operatorname{tr}_{\mathrm{left}}(P^\dagger P)=I$ printed in
-    \cite[line~653]{Schuch2011Phases} instead means
-    $\sum_iA_i^\dagger A_i=I$; these are the two dual canonical
-    orientations. This result treats the already-blocked, single-block
-    unital orientation of the argument in
-    \cite[lines~645--676]{Schuch2011Phases}, for exact invariance of
-    the matrix product vectors. Several blocks are treated in
-    Lemma~\ref{thm:block_isometric_deformation_covariance}.
-\end{lemma}
-
-\begin{proof}
-    \uses{lem:gauge_equiv_twisted,thm:virtual_gauge_fixes_boundary_state,thm:parent_polar_unitary_covariance,thm:isometric_deformation_unitary_covariance}
-    \leanok
-    Injectivity implies irreducibility. The adjoint transfer map is a
-    trace-preserving irreducible quantum channel, and therefore has a
-    faithful invariant density matrix. The fundamental theorem gives
-    an invertible gauge for each symmetric twist. In the stated
-    normalization this gauge is a nonzero scalar multiple of a virtual
-    unitary, by Lemma~\ref{thm:virtual_gauge_fixes_boundary_state}; the
-    scalar cancels in conjugation. Taking the induced action on matrix
-    entries gives $X_g$, which is unitary as a tensor product of
-    unitaries. The polar covariance and affine covariance theorems give
-    the remaining conclusions, including the identity extension off
-    the physical support.
-\end{proof}
-
-\begin{lemma}[Derived parent symmetry for one injective canonical block]
-    \label{thm:injective_isometric_deformation_parent_symmetry}
-    \lean{MPSTensor.map_groundSpace_singletonBlocks_invariant_of_isOnSiteSymmetric,
-        MPSTensor.toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymmetric,
-        MPSTensor.isometricDeformationInteraction_commute_of_isOnSiteSymmetric,
-        MPSTensor.hamiltonian_parentRingInteraction_isometricDeformation_commute_of_isOnSiteSymmetric,
-        MPSTensor.hamiltonian_parentChainInteraction_isometricDeformation_commute_of_isOnSiteSymmetric,
-        MPSTensor.isometricDeformation_hamiltonian_translationInvariant_commute_of_isOnSiteSymmetric,
-        MPSTensor.isometricDeformation_hamiltonian_chainTranslates_commute_of_isOnSiteSymmetric}
-    \leanok
-    Let $A$ be a one-site injective tensor of positive bond dimension,
-    in the unital canonical orientation $\E_A(I)=I$. Let
-    $g\mapsto U_g$ be a unitary
-    representation of a monoid, and suppose that $U_g^{\otimes N}$
-    fixes the matrix product vector of $A$ for every $g$ and $N$.
-    Then $U_g^{\otimes L}G_L(A)=G_L(A)$ for every $L$.
-    Along the constructed single-block polar deformation
-    $P_\gamma=Q_\gamma W$, both the canonical two-site parent projection
-    and the positive interaction
-    \begin{align*}
-        h_\gamma=(Q_\gamma^{-1})^{\otimes2}
-        h_2(W)(Q_\gamma^{-1})^{\otimes2}
-    \end{align*}
-    commute with $U_g^{\otimes2}$. Their open and periodic sums
-    commute with $U_g^{\otimes N}$ for every $N\geq2$.
-    The initial local-space invariance follows already from injectivity
-    and exact state symmetry, without the normalization assumption.
-    This proves the parent-symmetry conclusion of
-    \cite[lines~645--676]{Schuch2011Phases} for the stated single-block
-    unital case, dual to the printed partial-trace normalization as
-    explained in Lemma~\ref{thm:injective_isometric_deformation_derived_covariance}.
-    Several blocks are treated in
-    Lemma~\ref{thm:block_isometric_deformation_parent_symmetry}.
-\end{lemma}
-
-\begin{proof}
-    \uses{lem:gauge_equiv_twisted,thm:injective_isometric_deformation_derived_covariance,thm:isometric_deformation_supplied_parent_symmetry}
-    \leanok
-    The fundamental theorem gives gauge equivalence between $A$ and
-    its physical twist by each $U_g$. Gauge equivalence preserves every
-    local MPS space, so these spaces are invariant under the physical
-    action. The normalized single-block covariance theorem gives
-    $[U_g,Q]=0$. The assumed-invariance parent-symmetry theorem now
-    applies, proving the local and global conclusions throughout the
-    deformation.
 \end{proof}
 
 \begin{lemma}[Algebra automorphism from equal word traces]
@@ -841,9 +741,9 @@ is recorded in
     scalar multiple $\lambda_{g,N}\ket{\psi_N}$. Then for each $g$
     there are a scalar $c$ with $|c|=1$, a permutation $\sigma$ of the blocks
     with $D_{\sigma(k)}=D_k$ and invertible matrices $X_k$ such that
-    \begin{align*}
-        \sum_l(U_g)_{il}A^{\sigma(k)}_l=c\,X_kA^k_iX_k^{-1}
-    \end{align*}
+    \begin{tnmath}
+        \[ \tn{ U_g : up=i \\ A^{\sigma(k)} } = c\; \tn{ X_k & A^k : up=i & X_k^{-1} } \]
+    \end{tnmath}
     for every block $k$ and letter $i$. In the joint one-site spanning
     standard form of \cite[lines~325--352]{Schuch2011Phases} and the
     several-block virtual action of \cite[lines~652--660]{Schuch2011Phases},
@@ -869,6 +769,31 @@ is recorded in
     irreducibility and the normalization. The unitary replacement lemma
     then makes each conjugating matrix unitary. Multiplying by $c$ returns
     to the twist by $U_g$.
+\end{proof}
+
+\begin{theorem}[Matrix product states do not break a connected symmetry]
+    \label{thm:mps_connected_symmetry_unbroken}
+    \lean{eq_of_continuous_of_mem_lines,
+        MPSTensor.exists_unitary_rotatePhysical_of_continuous}
+    \leanok
+    \uses{thm:block_isometric_deformation_symmetry_permutation}
+    In the setting of Lemma~\ref{thm:block_isometric_deformation_symmetry_permutation}, with
+    $\sum_iA^{k\dagger}_iA^k_i=I$ for every block, let $U$ be a continuous unitary
+    representation of a connected group. Then the permutation of the blocks is trivial
+    for every $g$: there are $c$ with $|c|=1$ and unitary matrices $V_k$ such that
+    \[
+        \sum_j(U_g)_{ij}A^k_j=c\,V_kA^k_iV_k^\dagger
+    \]
+    for every block $k$ and letter $i$. This is the reason given in
+    \cite[Section~IV.D]{Schuch2011Phases} why a broken continuous symmetry is not
+    described by matrix product states.
+\end{theorem}
+\begin{proof}\leanok
+    The one-site vectors $\ket{V(A^k)}$ are linearly independent. The vector
+    $U_g\ket{V(A^k)}$ is continuous in $g$ and is, for each $g$, a nonzero multiple of
+    one of them. The set of $g$ for which it is a multiple of a given one is closed,
+    these finitely many sets are disjoint, and the group is connected. Hence the block
+    is the same for all $g$, and for $g=1$ it is $k$.
 \end{proof}
 
 \begin{lemma}[Derived polar covariance for several normal blocks]

@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\patchbonds}{ \wire (0,0), (3,0) \\ \wire (-1,1), (4,1) \\ \wire (3,2), (4,2) \\ \wire (1,-1), (2,-1) \\ \wire (1,-2), (2,-2) \\ \wire (0,0), (0,2) \\ \wire (1,1), (1,2) \\ \wire (2,-2), (2,2) \\ \wire (3,0), (3,1) \\ \wire (4,1), (4,2) }
+    \tndefine{\patchsites}{ : dot, gray \at (x,y) \for x=0..3, y=0..2 \\ : dot, gray \at (x,y) \for x=1..2, y=-2..-1 \\ : dot, gray \at (-1,y) \for y=1..2 \\ : dot, gray \at (4,y) \for y=1..2 }
+\end{tntensors}
+
 \begin{definition}[A finite vertex set for the swept-string diagram]
     \label{def:peps_torus_swept_patch_endpoint_geometry}
     \lean{TNLean.PEPS.IsSweptPatchCoordinate,
@@ -42,8 +47,11 @@
         A_2=p(-1,1),\qquad A_1=p(3,1),\qquad
         B_1=p(1,1),\qquad B_2=p(1,-2), \label{eq:swept_patch_bases}
     \end{align}
-    with their clockwise four-bond plaquette loops, the $A_2\to A_1$ connector (up once, right four times, down once), and the $B_1\to B_2$ connector (down three times).
-    A group element $s$ along a rightward or downward matrix arrow in the source figure corresponds to native directed bond value $s^{-1}$ (or its inverse if the ordered bond is reversed).
+    with their clockwise four-bond plaquette loops, the $A_2\to A_1$ connector (red), and the $B_1\to B_2$ connector (blue):
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : face, orange \face (-1,1)..(0,2) \\ : face, orange \face (3,1)..(4,2) \\ : face, orange \face (1,1)..(2,2) \\ : face, orange \face (1,-2)..(2,-1) \\ \patchbonds \\ \wire (-1,1), (-1,2), (3,2), (3,1) : red, heavy, -> \\ \wire (1,1), (1,-2) : blue, heavy, -> \\ \patchsites \\ "$A_2$" \at (-1.3,.8) \\ "$A_1$" \at (3.35,.75) \\ "$B_1$" \at (1.35,.75) \\ "$B_2$" \at (.7,-2.25) \\ "$v$" \at (-.25,-.2) } \]
+ \end{tnmath}
+ A group element $s$ along a rightward or downward matrix arrow in the source figure corresponds to native directed bond value $s^{-1}$ (or its inverse if the ordered bond is reversed).
 \end{definition}
 
 \begin{lemma}[Loop and connector containment]
@@ -56,7 +64,7 @@
         TNLean.PEPS.torusSweptPatchConnectorB_length}
     \leanok
     \uses{thm:peps_torus_swept_patch_endpoint_geometry,def:peps_torus_swept_patch_endpoint_walks}
-    All four endpoint loops at (\ref{eq:swept_patch_bases}) and both partner connectors are native walks contained in $R_v$, with connector lengths $6$ and $3$, respectively (establishing the finite four-endpoint geometry without identifying a physical braid operation or parent-Hamiltonian membership).
+    All four endpoint loops at (\ref{eq:swept_patch_bases}) and both partner connectors are native walks contained in $R_v$, with connector lengths $6$ and $3$, respectively.
 \end{lemma}
 \begin{proof}\leanok
     By Lemma~\ref{thm:peps_torus_swept_patch_endpoint_geometry}, every vertex of the four plaquette loops and of the $7$- and $4$-vertex connector sequences lies in (\ref{eq:swept_patch_region}) with unit-offset successive steps.

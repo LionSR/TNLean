@@ -61,7 +61,6 @@ theorem printedPairGate_apply {d : ℕ} (n p : ℕ) (h : p + 2 ≤ n)
       intro j hj
       have hv := congrArg Fin.val hj
       change p + j.val = i.val at hv
-      have := j.isLt
       rcases hi with hi | hi <;> omega
     · intro hxy i hi
       apply hxy i
@@ -107,7 +106,6 @@ theorem printedPairGate_commute {d n p q : ℕ} (hp : p + 2 ≤ n) (hq : q + 2 �
   rintro _ ⟨i, rfl⟩ ⟨j, hij⟩
   have hval := congrArg Fin.val hij
   change q + j.val = p + i.val at hval
-  have hi := i.isLt
   have hj := j.isLt
   rcases hdisj with hdisj | hdisj <;> omega
 
@@ -455,7 +453,6 @@ private theorem consecutive_pair_product_apply {d n p m : ℕ} (hp : p + 2 * m �
     · intro h i hi
       apply h i
       by_contra hnot
-      have hr : p ≤ i.val ∧ i.val < p + 2 * m := by omega
       exact hi ⟨(i.val - p) / 2, by omega⟩ (Finset.mem_univ _) ⟨(i.val - p) % 2, by omega⟩
         (Fin.ext (by dsimp only [e]; omega))
   by_cases hx : ∀ i : Fin n, (∀ j ∈ (Finset.univ : Finset (Fin m)), ∀ t, e j t ≠ i) →

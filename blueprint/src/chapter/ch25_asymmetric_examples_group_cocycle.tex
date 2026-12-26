@@ -12,23 +12,29 @@
 Garre-Rubio, Lootens and Molnár~\cite{GarreRubio2023MPOSym} build, from a
 finite group $G$ and a three-cocycle $\omega$, a matrix product operator
 representation of $G$ on a periodic chain whose sites carry the regular
-representation $\C[G]$. Each periodic operator acts as
-$U_g=\bigl(\bigotimes_iL_g\bigr)\prod_iW_g^{i,i+1}$
-(Lemma~\ref{thm:asymex_group_cocycle_kernel}), combining on-site left shifts
-$L_g$ with diagonal two-site phase gates $W_g$ determined by $\omega$;
-Remark~\ref{rem:mposym_group_cocycle} situates this family among matrix
-product operator symmetries and explains how the cohomology class of $\omega$
-governs the anomaly. For cyclic groups,
-Garre-Rubio and Schuch~\cite{GarreRubioSchuch2024DomainWall} give one explicit
-cocycle in each cohomology class.
+representation $\C[G]$: diagonal two-site gates $W_g$ determined by $\omega$, then a left shift
+$L_g$ on every site. The class of $\omega$
+governs the anomaly (Remark~\ref{rem:mposym_group_cocycle}). For cyclic groups,
+Garre-Rubio and Schuch~\cite{GarreRubioSchuch2024DomainWall} give one
+cocycle in each class.
 
-Although the periodic formula displayed in~\cite{GarreRubio2023MPOSym} writes a
-left shift on both sites of each nearest-neighbor bond (which would apply
-$L_g^2=L_{g^2}$ at every site), the local tensor of that construction and its
-$\Z_2$ example carry a single left shift per site, and the periodic
-operator~\cite{gap:glm23_pbc_group_mpo_single_shift} below follows the local
-tensor by applying one left shift per site.
+The periodic formula in~\cite{GarreRubio2023MPOSym} has a
+left shift on both sites of each bond, but the local tensor and the
+$\Z_2$ example there have one per site, as
+below~\cite{gap:glm23_pbc_group_mpo_single_shift}.
 
+\begin{tntensors}
+    % they serve ch25_asymmetric_examples_pbc_projector too, which is read in the middle of this file
+    \tndeclare{\hat T,T}{mpo, gray}
+    \tndeclare{\hat T_{gh},T_{gh}}{mpo, blue, bond[blue,heavy]}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A_{g\cdot x}}{mps, blue, bond[blue,heavy]}
+    \tndeclare{L_g}{gate, red}
+    \tndeclare{W_g}{gate, yellow, wide=2}
+    \tndeclare{\omega_g,P_{g,h}}{matrix, yellow}
+    \tndeclare{F^<_{g,h},F^<_{gh,k},F^<_{g,hk},F^<_{h,k},V}{split, orange, left[blue,heavy]}
+    \tndeclare{F^>_{g,h},W}{fuse, orange, right[blue,heavy]}
+\end{tntensors}
 \begin{definition}[The tensor of a three-cochain]
     \label{def:asymex_group_cocycle_tensor}
     \lean{MPOTensor.GroupCocycle.wGate,
@@ -47,80 +53,35 @@ tensor by applying one left shift per site.
     Let $G$ be a finite group and let
     $\omega\colon G^3\to\C^\times$ be a scalar three-cochain. On
     $\C[G]\otimes\C[G]$ define the diagonal gate and the left shift by
-    \begin{align}
+    \begin{align*}
         W_g\ket{k,l} & =\omega(g,l,l^{-1}k)\ket{k,l}, &
         L_g\ket{k}   & =\ket{gk}.
-        \notag
-    \end{align}
+    \end{align*}
     The tensor $\hat T_g$ has physical and bond indices in $G$, with
-    \begin{align}
+    \[
         (\hat T_g^{\,a,b})_{l,r}
-         & =\delta_{a,gb}\,\delta_{r,b}\,\omega(g,b,b^{-1}l),
-        \label{eq:asymex_group_cocycle_tensor}
-    \end{align}
+        =\delta_{a,gb}\,\delta_{r,b}\,\omega(g,b,b^{-1}l),
+    \]
     where $a$ is the output, $b$ the input, and $l,r$ the incoming and
     outgoing bonds. For a configuration $t=(t_0,\ldots,t_{N-1})\in G^N$
     on a periodic chain of $N>0$ sites, with $t_N=t_0$, write
     $gt=(gt_0,\ldots,gt_{N-1})$ and
-    \begin{align}
+    \[
         \phi_g(t)
-         & =\prod_{i=0}^{N-1}\omega(g,t_{i+1},t_{i+1}^{-1}t_i).
-        \label{eq:asymex_group_cocycle_phase}
-    \end{align}
+        =\prod_{i=0}^{N-1}\omega(g,t_{i+1},t_{i+1}^{-1}t_i).
+    \]
     The group elements are identified with the basis labels
     $\{0,\ldots,|G|-1\}$ by a fixed bijection, and $U_g=O_N(\hat T_g)$
     denotes the periodic operator.
 \end{definition}
 
-Following~\cite{GarreRubio2023MPOSym}, write
-$\omega_g(l,b)=\omega(g,b,b^{-1}l)$ for the diagonal entries of $W_g$.
-By~(\ref{eq:asymex_group_cocycle_tensor}), the tensor $\hat T_g$ copies its
-input $b$ to the outgoing bond, weights the pair formed by the incoming
-bond and the input by $\omega_g$, and applies $L_g$ to the input to give
-the output.
+With a dot for the tensor that copies a label and the diagonal entries of $W_g$ as a matrix
+$\omega_g(l,b)=\omega(g,b,b^{-1}l)$~\cite{GarreRubio2023MPOSym},
+\begin{tnmath}
+    \[ \tn{ \hat T_g : left=l, right=r, up=a, down=b } = \tn{ & L_g : up=a \\ \omega_g : left=l & \bullet : left, up, right=r, down=b }
+        \qquad\qquad \tn{ W_g } = \tn{ \bullet : right, up, down & \omega_g & \bullet : left, up, down }. \]
+\end{tnmath}
 
-\begin{center}
-    % Formula: (\hat T_g^{a,b})_{l,r}=\delta_{a,gb}\delta_{r,b}\omega(g,b,b^{-1}l),
-    % equation~(\ref{eq:asymex_group_cocycle_tensor}); compare the local tensor
-    % \hat T_g drawn in \cite{GarreRubio2023MPOSym} (arXiv:2203.12563, lines
-    % 2205--2222).
-    % Ink-to-index map: on the left, the upper leg is the output a, the lower
-    % leg the input b, the west leg the incoming bond l and the east leg the
-    % outgoing bond r. On the right, the two dots are copy tensors, whose legs
-    % all carry one label; the lower dot sends the input b to the outgoing bond
-    % r, the box \omega_g carries the weight \omega_g(l,b) of the incoming bond
-    % and the input, and the box L_g maps b to the output a=gb.
-    % Contraction set: on the right, the three internal wires (L_g to the upper
-    % dot, \omega_g to the upper dot, and the vertical wire between the dots).
-    % Boundary signature: (virtual-west=1 | virtual-east=1 | physical-up=1 |
-    % physical-down=1) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[cols=1, bonds=none]
-        \tn[at=(1,1), skin=mpo,
-            ports={90:physical:$a$, 270:physical:$b$, 180:virtual:$l$, 0:virtual:$r$}]{\hat T_g}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire,wire,wire}, cols=2, bonds=none]
-        \tn[at=(1,2), name=L, skin=box, ports={90:physical:$a$, 270:physical}]{L_g}
-        \tn[at=(2,1), name=w, skin=box, ports={180:virtual:$l$, 0:physical}]{\omega_g}
-        \tn[at=(2,2), name=c, skin=dot, ports={90:physical, 270:physical, 180:physical}]{}
-        \tn[at=(3,2), name=d, skin=dot, ports={90:physical, 270:physical:$b$, 0:virtual:$r$}]{}
-        \tnwire{L.270}{c.90}
-        \tnwire{w.0}{c.180}
-        \tnwire{c.270}{d.90}
-    \end{tenkz}
-\end{center}
-
-With the ordinary trace as boundary and no additional boundary matrix,
-Lemma~\ref{thm:asymex_group_cocycle_kernel} evaluates the periodic operator
-as a monomial kernel. From this kernel,
-Lemma~\ref{thm:asymex_group_cocycle_mul} derives the multiplication law from
-the cocycle equation and Lemma~\ref{thm:asymex_group_cocycle_unitary} derives
-unitarity from unit-modulus values. For the chosen fusion tensors,
-Lemma~\ref{thm:asymex_group_cocycle_inverse_cocycle} identifies the
-associator with $\omega^{-1}$, whereas
-Lemma~\ref{thm:asymex_group_cocycle_identity_not_normal} shows that for a
-nontrivial group and a normalized cocycle the identity tensor is not normal.
 
 \begin{lemma}[The periodic operator is monomial]
     \label{thm:asymex_group_cocycle_kernel}
@@ -131,10 +92,9 @@ nontrivial group and a normalized cocycle the identity tensor is not normal.
     \uses{def:asymex_group_cocycle_tensor}
     For every scalar three-cochain $\omega$, every $g\in G$, every $N>0$,
     and all $s,t\in G^N$,
-    \begin{align}
-        U_g(s,t) & =\delta_{s,gt}\,\phi_g(t).
-        \notag
-    \end{align}
+    \[
+        U_g(s,t) =\delta_{s,gt}\,\phi_g(t).
+    \]
     Equivalently,
     $U_g=\bigl(\bigotimes_iL_g\bigr)\prod_iW_g^{i,i+1}$, the gates acting on
     the neighboring pairs $(t_i,t_{i+1})$ before the shifts.
@@ -142,52 +102,14 @@ nontrivial group and a normalized cocycle the identity tensor is not normal.
 
 \begin{proof}
     \leanok
-    In the trace expansion over cyclic bond configurations $b$, the factor
-    $\delta_{r,b}$ in~(\ref{eq:asymex_group_cocycle_tensor}) forces
-    $b_{i+1}=t_i$, so only $b_i=t_{i-1}$ contributes. Its contribution
-    vanishes unless $s_i=gt_i$ at every site, and otherwise equals
-    $\prod_i\omega(g,t_i,t_i^{-1}t_{i-1})$, which is $\phi_g(t)$ after the
-    cyclic reindexing $i\mapsto i+1$. The gates are diagonal, so the entry
-    of $\bigl(\bigotimes_iL_g\bigr)\prod_iW_g^{i,i+1}$ at $(s,t)$ is the
-    same product.
+    In
+    \begin{tnmath}
+        \[ U_g = \tn[trace]{ \hat T_g & \hat T_g & \cdots & \hat T_g }
+            = \tn[trace]{ & L_g & & L_g & & & L_g \\ \omega_g & \bullet : left, right, up, down & \omega_g & \bullet : left, right, up, down & \cdots & \omega_g & \bullet : left, right, up, down } \]
+    \end{tnmath}
+    two neighbouring dots with $\omega_g$ between them are the
+    gate $W_g$. It contributes $\omega_g(t_{i-1},t_i)$, and the shifts give $s=gt$.
 \end{proof}
-
-The product law is the following identity of periodic operators, with
-$U_g$ applied after $U_h$.
-\begin{center}
-    % Formula: U_gU_h=U_{gh} (Lemma~\ref{thm:asymex_group_cocycle_mul}), as
-    % the entry (s,t) of both sides on a ring of N sites.
-    % Ink-to-index map: on the left, the upper row is \hat T_g with output
-    % s_i, the lower row is \hat T_h with input t_i, and the vertical wire at
-    % site i is the summed intermediate label; on the right, the single row
-    % is \hat T_{gh} with output s_i and input t_i.
-    % Contraction set: every vertical wire between the rows, every horizontal
-    % virtual bond of each row, and the periodic return bond of each ring.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 | physical-up=N |
-    % physical-down=N) on both sides; three sites are drawn and the ellipsis
-    % stands for the others.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic, bonds=none]
-        \tn[at=(1,1), name=a1, skin=mpo, ports={90:physical:$s_0$, 270:physical, 180:virtual, 0:virtual}]{\hat T_g}
-        \tn[at=(1,2), name=a2, skin=mpo, ports={90:physical:$s_1$, 270:physical, 180:virtual, 0:virtual}]{\hat T_g}
-        \tn[at=(1,3), name=a3, skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(1,4), name=a4, skin=mpo, ports={90:physical:$s_{N-1}$, 270:physical, 180:virtual, 0:virtual}]{\hat T_g}
-        \tn[at=(2,1), name=b1, skin=mpo, ports={90:physical, 270:physical:$t_0$, 180:virtual, 0:virtual}]{\hat T_h}
-        \tn[at=(2,2), name=b2, skin=mpo, ports={90:physical, 270:physical:$t_1$, 180:virtual, 0:virtual}]{\hat T_h}
-        \tn[at=(2,3), name=b3, skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(2,4), name=b4, skin=mpo, ports={90:physical, 270:physical:$t_{N-1}$, 180:virtual, 0:virtual}]{\hat T_h}
-        \tnwire{a1.0}{a2.180} \tnwire{a2.0}{a3.180} \tnwire{a3.0}{a4.180}
-        \tnwire{b1.0}{b2.180} \tnwire{b2.0}{b3.180} \tnwire{b3.0}{b4.180}
-        \tnwire{a1.270}{b1.90} \tnwire{a2.270}{b2.90} \tnwire{a4.270}{b4.90}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, size=l, ports={90:physical:$s_0$, 270:physical:$t_0$}]{\hat T_{gh}} &
-        \tn[skin=mpo, size=l, ports={90:physical:$s_1$, 270:physical:$t_1$}]{\hat T_{gh}} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, size=l, ports={90:physical:$s_{N-1}$, 270:physical:$t_{N-1}$}]{\hat T_{gh}}
-    \end{tenkz}
-\end{center}
 
 \begin{lemma}[Product law]
     \label{thm:asymex_group_cocycle_mul}
@@ -196,8 +118,12 @@ $U_g$ applied after $U_h$.
         MPOTensor.GroupCocycle.shift_mul}
     \leanok
     \uses{thm:asymex_group_cocycle_kernel,def:mpug_three_cocycle}
-    If $\omega$ is a three-cocycle, then $U_gU_h=U_{gh}$ for all
-    $g,h\in G$ and every $N>0$.
+    If $\omega$ is a three-cocycle, then, for all
+    $g,h\in G$ and every $N>0$,
+    \begin{tnmath}
+        \[ U_gU_h = \tn[trace]{ \hat T_g & \cdots & \hat T_g \\ \hat T_h & \cdots & \hat T_h }
+            = \tn[trace]{ \hat T_{gh} & \cdots & \hat T_{gh} } = U_{gh}\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -206,12 +132,11 @@ $U_g$ applied after $U_h$.
     $\phi_g(ht)\phi_h(t)=\phi_{gh}(t)$. The cocycle
     equation~(\ref{eq:mpug_three_cocycle}) at $(g,h,a,a^{-1}x)$ gives, at
     each site,
-    \begin{align}
+    \[
         \omega(g,ha,a^{-1}x)\,\omega(h,a,a^{-1}x)
-         & =\omega(gh,a,a^{-1}x)\,
+        =\omega(gh,a,a^{-1}x)\,
         \frac{\omega(g,h,x)}{\omega(g,h,a)}.
-        \notag
-    \end{align}
+    \]
     With $a=t_{i+1}$ and $x=t_i$ the correction factors telescope around
     the ring.
 \end{proof}
@@ -219,17 +144,23 @@ $U_g$ applied after $U_h$.
 \begin{lemma}[Unit law]
     \label{thm:asymex_group_cocycle_one}
     \lean{MPOTensor.GroupCocycle.mpo_tensor_one,
+        MPOTensor.GroupCocycle.mpo_tensor_one_of_isMulCocycle₃,
         MPOTensor.GroupCocycle.wGate_one,
         MPOTensor.GroupCocycle.shift_one}
     \leanok
-    \uses{thm:asymex_group_cocycle_kernel,def:mpug_scalar_cochains}
+    \uses{thm:asymex_group_cocycle_kernel,thm:asymex_group_cocycle_mul,def:mpug_scalar_cochains}
     If $\omega$ is normalized, then $W_e=1$ and $U_e=1$ for every $N>0$.
+    For a three-cocycle $\omega$, normalized or not, $U_e=1$ for every
+    $N>0$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     Normalization in the first argument makes every factor of $W_e$ and of
-    $\phi_e(t)$ equal to one, and the shift by $e$ is the identity.
+    $\phi_e(t)$ equal to one, and the shift by $e$ is the identity. For a
+    three-cocycle, the product law of the phases behind
+    Lemma~\ref{thm:asymex_group_cocycle_mul} at $g=h=e$ reads
+    $\phi_e(t)^2=\phi_e(t)$, so $\phi_e(t)=1$.
 \end{proof}
 
 \begin{lemma}[Unitarity and the adjoint law]
@@ -243,8 +174,8 @@ $U_g$ applied after $U_h$.
     \uses{thm:asymex_group_cocycle_kernel,thm:asymex_group_cocycle_mul,thm:asymex_group_cocycle_one,def:mpug_positive_mpu}
     If every value of $\omega$ has modulus one, then $U_g$ is unitary for
     every $g\in G$ and every $N>0$, so $\hat T_g$ is a matrix product
-    unitary on nonempty chains. When $\omega$ is a normalized
-    three-cocycle, $U_g^\dagger=U_{g^{-1}}$ for every $N>0$.
+    unitary on nonempty chains. If moreover $\omega$ is a
+    three-cocycle, then $U_g^\dagger=U_{g^{-1}}$ for every $N>0$.
 \end{lemma}
 
 \begin{proof}
@@ -255,9 +186,8 @@ $U_g$ applied after $U_h$.
     $U_g^\dagger=U_g^\dagger U_gU_{g^{-1}}=U_{g^{-1}}$.
 \end{proof}
 
-The single-site tensors are not injective: their $|G|^2$ physical matrices
-span a space of dimension at most $|G|$. The operator laws above are
-therefore stated directly rather than through an injective representation.
+The tensors are not injective: their $|G|^2$ physical matrices
+span a space of dimension at most $|G|$.
 
 \subsection{The arbitrary-boundary operators}
 
@@ -275,15 +205,16 @@ identified half sites carries $O_g$ to $U_g$.
         MPOTensor.GroupCocycle.conjTranspose_halfSiteEmbedding_apply}
     \leanok
     \uses{def:asymex_group_cocycle_tensor}
-    Let $\omega$ be a scalar three-cochain. The tensor $T_g$ has physical
-    indices in $G\times G$, the two half sites of a site, and bond indices in
-    $G$, with
-    \begin{align}
-        (T_g^{\,(a,a'),(k,l)})_{k',l'}
-         & =\delta_{k,k'}\delta_{l,l'}\delta_{a,gk}\delta_{a',gl}\,
-        \omega(g,l,l^{-1}k),
-        \notag
-    \end{align}
+    Let $\omega$ be a scalar three-cochain. The tensor $T_g$ has bond indices in
+    $G$ and physical
+    indices in $G\times G$, the two half sites, with
+    \begin{tnmath}
+        \begin{align*}
+            (T_g^{\,(a,a'),(k,l)})_{k',l'} &= \tn{ T_g : wide=2, left=k', right=l', up={a,a'}, down={k,l} }
+            = \tn{ L_g : up=a & & L_g : up=a' \\ \bullet : left=k', right, up, down=k & \omega_g & \bullet : left, right=l', up, down=l } \\
+            &= \delta_{k,k'}\delta_{l,l'}\delta_{a,gk}\delta_{a',gl}\,\omega(g,l,l^{-1}k),
+        \end{align*}
+    \end{tnmath}
     where $(a,a')$ is the output and $(k,l)$ the input
     \cite{GarreRubio2023MPOSym}. Write $O_g=O_N(T_g)$ for its periodic
     operator on $N>0$ sites. For a configuration $t\in G^N$, let
@@ -296,6 +227,7 @@ identified half sites carries $O_g$ to $U_g$.
         MPOTensor.GroupCocycle.exists_eq_halfSiteConfig_iff,
         MPOTensor.GroupCocycle.conjTranspose_halfSiteEmbedding_mul,
         MPOTensor.GroupCocycle.halfSiteEmbedding_mul_conjTranspose_apply,
+        MPOTensor.GroupCocycle.halfSiteEmbedding_mul_conjTranspose_mulVec,
         MPOTensor.GroupCocycle.mpo_boundaryTensor,
         MPOTensor.GroupCocycle.mpo_boundaryTensor_one_apply,
         MPOTensor.GroupCocycle.mpo_boundaryTensor_one,
@@ -314,24 +246,34 @@ identified half sites carries $O_g$ to $U_g$.
               with $\mathcal P=\sum_g\ket{g,g}\bra{g,g}$, an orthogonal
               projector;
         \item if $\omega$ is a three-cocycle, then $O_gO_h=O_{gh}$;
-        \item if $\omega$ is a normalized three-cocycle with values of unit
+        \item if $\omega$ is a three-cocycle with values of unit
               modulus, then $O_g^\dagger=O_{g^{-1}}$;
         \item $U_g=\Gamma O_g\Gamma^\dagger$.
     \end{enumerate}
-    So the operators $O_g$ form a representation of $G$ on the range of
-    $O_e$, as stated in \cite{GarreRubio2023MPOSym}, and the multiplication
-    law holds on the whole space.
+    So the operators $O_g$ represent $G$ on the range of
+    $O_e$~\cite{GarreRubio2023MPOSym}, and multiply correctly on the whole space.
 \end{lemma}
 
 \begin{proof}\leanok
     The map $t\mapsto(t_i,t_{i+1})_i$ is injective, so
     $\Gamma\Gamma^\dagger=\mathbf 1$, and its image consists of the
     configurations in which the right half of every site agrees with the
-    left half of the next, so $\Gamma^\dagger\Gamma=\bigotimes_i\mathcal P$.
-    The bond to the left of a site of $T_g$ is the left half of its input,
-    which must equal the right half of the input of the previous site; the
-    surviving bond configuration therefore exists exactly on the image of
-    $\Gamma^\dagger$, and the product of the entries along it is the entry of
+    left half of the next, so $\Gamma^\dagger\Gamma=\bigotimes_i\mathcal P$
+    with
+    \begin{tnmath}
+        \[ \mathcal P = \tn{ \bullet : right, up, down & \bullet : left, up, down }. \]
+    \end{tnmath}
+    In the ring
+    \begin{tnmath}
+        \begin{align*}
+            O_g &= \tn[trace]{ T_g : wide=2 & & \cdots & T_g : wide=2 & } \\
+            &= \tn[trace]{ L_g & & L_g & L_g & & L_g & & L_g & & L_g \\
+                \bullet : left, right, up, down & \omega_g & \bullet : left, right, up, down & \bullet : left, right, up, down & \omega_g & \bullet : left, right, up, down & \cdots
+                & \bullet : left, right, up, down & \omega_g & \bullet : left, right, up, down }
+        \end{align*}
+    \end{tnmath}
+    neighbouring dots of two sites carry the same label, so the entry vanishes outside the image of
+    $\Gamma^\dagger$ and is there the entry of
     $U_g$ in Lemma~\ref{thm:asymex_group_cocycle_kernel}. This gives
     $O_g=\Gamma^\dagger U_g\Gamma$. The remaining claims follow from
     $\Gamma\Gamma^\dagger=\mathbf 1$ and
@@ -354,10 +296,13 @@ $l$ of $\hat T_{gh}$ is $(hl,l)$.
         MPOTensor.GroupCocycle.fusionData}
     \leanok
     \uses{def:asymex_group_cocycle_tensor,def:mpug_anomaly_three_cochain}
-    For $g,h\in G$ let $F^<_{g,h}$ send the bond pair $(hl,l)$ of
-    $\hat T_g\hat T_h$ to the bond label $l$ of $\hat T_{gh}$ with the
-    factor $\omega(g,h,l)^{-1}$, and vanish on every other bond pair, and
-    let $F^>_{g,h}$ send $l$ to $(hl,l)$ with the factor $\omega(g,h,l)$.
+    For $g,h\in G$ let $F^<_{g,h}$ send the bond pairs of
+    $\hat T_g\hat T_h$ to the bond labels of $\hat T_{gh}$, and let
+    $F^>_{g,h}$ send the labels to the pairs, with the nonzero entries
+    \begin{tnmath}
+        \[ \tn{ F^<_{g,h} : left=l, right={hl,l} \\ & } = \omega(g,h,l)^{-1}, \qquad\qquad
+            \tn{ F^>_{g,h} : left={hl,l}, right=l \\ & } = \omega(g,h,l) \qquad (l\in G). \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The fusion tensors reduce the product]
@@ -370,22 +315,25 @@ $l$ of $\hat T_{gh}$ is $(hl,l)$.
         MPOTensor.GroupCocycle.isReduction_fusion}
     \leanok
     \uses{def:asymex_group_cocycle_fusion_tensors,def:mps_rectangular_reduction,def:mpdo_operator_product,thm:asymex_group_cocycle_mul}
-    If $\omega$ is a three-cocycle, then $F^<_{g,h}F^>_{g,h}=\mathbf 1$ and
-    $F^<_{g,h}\,(\hat T_g\hat T_h)^{ij}=\hat T_{gh}^{ij}\,F^<_{g,h}$ for every
-    pair of physical indices. Hence
-    $F^<_{g,h}\,(\hat T_g\hat T_h)^{\mathbf w}\,F^>_{g,h}=\hat T_{gh}^{\mathbf w}$
-    for every word $\mathbf w$, including the empty word.
+    If $\omega$ is a three-cocycle, then
+    \begin{tnmath}
+        \[ \tn{ F^<_{g,h} & F^>_{g,h} \\ & } = \tn{ - : blue, heavy }\,, \qquad\qquad
+            \tn{ F^<_{g,h} & \hat T_g \\ & \hat T_h } = \tn{ \hat T_{gh} : mid & F^<_{g,h} \\ & }\,. \]
+    \end{tnmath}
+    Hence, for every number of sites, zero included,
+    \begin{tnmath}
+        \[ \tn{ F^<_{g,h} & \hat T_g & \cdots & \hat T_g & F^>_{g,h} \\ & \hat T_h & \cdots & \hat T_h & } = \tn{ \hat T_{gh} & \cdots & \hat T_{gh} }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Both sides of the letter identity vanish unless the output bond pair is
-    $(hj,j)$ and the ket index is $ghj$. On that support the left side is
+    Both sides of the second identity vanish unless, for the input $j$, the outgoing bond pair is
+    $(hj,j)$ and the output is $ghj$. On that support the left side is
     $\omega(g,h,l)^{-1}\omega(g,hj,j^{-1}l)\,\omega(h,j,j^{-1}l)$ and the right
     side is $\omega(gh,j,j^{-1}l)\,\omega(g,h,j)^{-1}$, which agree by the
     sitewise cocycle identity in the proof of
-    Lemma~\ref{thm:asymex_group_cocycle_mul}. The word identity follows by
-    moving $F^<_{g,h}$ through the word and using $F^<_{g,h}F^>_{g,h}=\mathbf 1$.
+    Lemma~\ref{thm:asymex_group_cocycle_mul}. For the last one, move $F^<_{g,h}$ through the word to $F^>_{g,h}$.
 \end{proof}
 
 \input{chapter/ch25_asymmetric_examples_pbc_projector}
@@ -403,7 +351,11 @@ $l$ of $\hat T_{gh}$ is $(hl,l)$.
     Let $\omega$ be a three-cocycle. For the fusion tensors of
     Definition~\ref{def:asymex_group_cocycle_fusion_tensors}, the left
     boundaries of the two fusion trees of $(g,h,k)$ satisfy
-    $V^L=\omega(g,h,k)^{-1}\,V^R$, and the anomaly three-cochain of these
+    \begin{tnmath}
+        \[ V^L = \tn{ F^<_{gh,k} : tall=3 & F^<_{g,h} \\ & \\ & - } = \omega(g,h,k)^{-1}\; \tn{ F^<_{g,hk} : tall=3 & - \\ & F^<_{h,k} \\ & }
+            = \omega(g,h,k)^{-1}\,V^R, \]
+    \end{tnmath}
+    and the anomaly three-cochain of these
     fusion tensors is $\omega^{-1}$.
 \end{lemma}
 
@@ -444,9 +396,8 @@ $l$ of $\hat T_{gh}$ is $(hl,l)$.
 
 For the arbitrary-boundary tensors $T_g$ of
 Definition~\ref{def:asymex_group_cocycle_boundary_tensor}, the fusion tensors
-$F^<_{g,h},F^>_{g,h}$ of
-Definition~\ref{def:asymex_group_cocycle_fusion_tensors} factor the stacked
-product identically, with no cut projector required, and realize the same
+factor the stacked
+product without a projector and have the same
 anomaly three-cochain $\omega^{-1}$~\cite{GarreRubio2023MPOSym}.
 
 \begin{lemma}[Exact fusion and inverse cocycle on the arbitrary-boundary family]
@@ -462,16 +413,15 @@ anomaly three-cochain $\omega^{-1}$~\cite{GarreRubio2023MPOSym}.
         MPOTensor.GroupCocycle.boundaryFusionData_omega}
     \leanok
     \uses{def:asymex_group_cocycle_boundary_tensor,def:asymex_group_cocycle_fusion_tensors,def:mpo_family,def:mps_rectangular_reduction,def:mpdo_operator_product,def:mpug_anomaly_three_cochain,thm:asymex_group_cocycle_inverse_cocycle}
-    Let $\omega$ be a three-cocycle on $G$. For all $g,h\in G$ and all physical
-    pairs $(i,j)$,
-    \begin{align}
-        (T_gT_h)^{ij}
-         & =F^>_{g,h}\,T_{gh}^{ij}\,F^<_{g,h},
-        \label{eq:asymex_boundary_fusion_factorization}
-    \end{align}
-    so $F^<_{g,h}(T_gT_h)^{ij}=T_{gh}^{ij}F^<_{g,h}$,
-    $(T_gT_h)^{ij}F^>_{g,h}=F^>_{g,h}T_{gh}^{ij}$, and
-    $(F^<_{g,h},F^>_{g,h})$ reduces $T_gT_h$ onto $T_{gh}$. The two fusion
+    Let $\omega$ be a three-cocycle on $G$. For all $g,h\in G$,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ T_g \\ T_h } = \tn{ F^>_{g,h} & T_{gh} : mid & F^<_{g,h} \\ & & }\,, \\
+            \tn{ F^<_{g,h} & T_g \\ & T_h } = \tn{ T_{gh} : mid & F^<_{g,h} \\ & }\,, \qquad\qquad
+            \tn{ T_g & F^>_{g,h} \\ T_h & } = \tn{ F^>_{g,h} & T_{gh} : mid \\ & }\,,
+        \end{gather*}
+    \end{tnmath}
+    and $(F^<_{g,h},F^>_{g,h})$ reduces $T_gT_h$ onto $T_{gh}$. The two fusion
     trees of $(g,h,k)$ satisfy $V^L=\omega(g,h,k)^{-1}V^R$, every $T_g$ has
     nonvanishing words of every length, and the anomaly three-cochain of this
     family is $\omega^{-1}$.
@@ -479,13 +429,11 @@ anomaly three-cochain $\omega^{-1}$~\cite{GarreRubio2023MPOSym}.
 
 \begin{proof}
     \leanok
-    The physical contraction in $(T_gT_h)^{ij}$ forces both incoming and
-    outgoing bond pairs to have the compatible form $(hb,b)$ and $(hd,d)$,
-    with the sitewise phase identity of
-    Lemma~\ref{thm:asymex_group_cocycle_mul} matching the entries of
-    $F^>_{g,h}T_{gh}^{ij}F^<_{g,h}$ identically. Multiplying on the left by
-    $F^<_{g,h}$ or on the right by $F^>_{g,h}$ with
-    $F^<_{g,h}F^>_{g,h}=\mathbf 1$ yields the zippers and word reduction. The
+    The contraction of $T_g$ with $T_h$ forces the incoming and
+    outgoing bond pairs to have the form $(hb,b)$ and $(hd,d)$,
+    and the sitewise phase identity of
+    Lemma~\ref{thm:asymex_group_cocycle_mul} gives the first equation. The other two follow with
+    $F^<_{g,h}F^>_{g,h}=\mathbf 1$. The
     fusion-tree ratio is the same as in
     Lemma~\ref{thm:asymex_group_cocycle_inverse_cocycle}, and powers of the
     letter $((ge,ge),(e,e))$ are nonzero multiples of $E_{e,e}$, giving
@@ -495,11 +443,10 @@ anomaly three-cochain $\omega^{-1}$~\cite{GarreRubio2023MPOSym}.
 Given a finite left $G$-set $X$ and a family of compatible $L$-symbols
 $L\colon X\times G^2\to\C^\times$, Ref.~\cite{GarreRubio2023MPOSym} constructs
 an invariant family of matrix product states on $\C[G]\otimes\C[G]$ whose
-blocks are permuted by $O_g$. While the printed formula assigns each block
-virtual bond dimension $|G/H|$, that choice couples neighboring sites only at
-the coset level and fails local symmetry and invariance whenever $|H|>1$;
-assigning each block the group bond space $\C[G]$ while keeping the same
-$L$-symbol weights repairs every equation for every subgroup
+blocks are permuted by $O_g$. With the printed
+bond dimension $|G/H|$ the symmetry fails whenever $|H|>1$;
+with the bond space $\C[G]$ and the same
+$L$-symbol weights it holds for every subgroup
 $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
 
 \begin{definition}[Group-bond coset matrix product state and action tensors]
@@ -527,7 +474,7 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     For each $g\in G$ and $x\in X$, the left and right action tensors
     $V_{g,x}\colon\C[G]\otimes\C[G]\to\C[G]$ and
     $W_{g,x}\colon\C[G]\to\C[G]\otimes\C[G]$ are given by
-    \begin{align}
+    \begin{align*}
         (V_{g,x})_{a,(k_1,k_2)}
          & =\delta_{k_1,k_2}\delta_{a,gk_1}\,
         \bigl(L^{k_1^{-1}\cdot x}_{g,k_1}\bigr)^{-1},
@@ -535,8 +482,7 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
         (W_{g,x})_{(k_1,k_2),a}
          & =\delta_{k_1,k_2}\delta_{a,gk_1}\,
         L^{k_1^{-1}\cdot x}_{g,k_1}.
-        \label{eq:asymex_coset_action_tensors}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Local symmetry, periodic invariance and $L$-symbol of the coset blocks]
@@ -561,15 +507,24 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     \begin{enumerate}
         \item every block $A_x$ is injective, hence normal, and its periodic
               amplitudes vanish outside the image of $\Gamma^\dagger$;
-        \item $V_{g,x}W_{g,x}=\mathbf 1$ and
-              $(T_g\cdot A_x)^p=W_{g,x}A_{g\cdot x}^pV_{g,x}$ for all
-              $g\in G$, $x\in X$, and $p\in G\times G$, so $(V_{g,x},W_{g,x})$
+        \item for all $g\in G$ and $x\in X$,
+              \begin{tnmath}
+                  \[ \tn{ V_{g,x} & W_{g,x} \\ & } = \tn{ - : blue, heavy }\,, \qquad\qquad
+                      \tn{ T_g \\ A_x } = \tn{ W_{g,x} & A_{g\cdot x} : mid & V_{g,x} \\ & & }\,, \]
+              \end{tnmath}
+              so $(V_{g,x},W_{g,x})$
               reduces $T_g\cdot A_x$ onto $A_{g\cdot x}$;
         \item on every periodic chain of length $N>0$,
-              $O_g\ket{\psi_{A_x}}=\ket{\psi_{A_{g\cdot x}}}$, and if $\omega$
-              is normalized then $O_e\ket{\psi_{A_x}}=\ket{\psi_{A_x}}$;
+              \begin{tnmath}
+                  \[ O_g\ket{\psi_{A_x}} = \tn[trace]{ T_g & \cdots & T_g \\ A_x & \cdots & A_x }
+                      = \tn[trace]{ A_{g\cdot x} & \cdots & A_{g\cdot x} } = \ket{\psi_{A_{g\cdot x}}}, \]
+              \end{tnmath}
+              and in particular $O_e\ket{\psi_{A_x}}=\ket{\psi_{A_x}}$;
         \item the two action trees satisfy
-              $V^{\mathrm{act}}_{g,h,x}=(L^x_{g,h})^{-1}V^{\mathrm{fuse}}_{g,h,x}$
+              \begin{tnmath}
+                  \[ V^{\mathrm{act}}_{g,h,x} = \tn{ V_{g,h\cdot x} : tall=3 & - \\ & V_{h,x} \\ & }
+                      = (L^x_{g,h})^{-1}\; \tn{ V_{gh,x} : tall=3 & F^<_{g,h} \\ & \\ & - } = (L^x_{g,h})^{-1}V^{\mathrm{fuse}}_{g,h,x} \]
+              \end{tnmath}
               identically, and the $L$-symbol of the block action is $L^{-1}$.
     \end{enumerate}
 \end{lemma}
@@ -578,14 +533,9 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     \leanok
     Each letter $A_x^{(k,l)}$ is a nonzero multiple of the matrix unit
     $E_{k,l}$, giving injectivity, normality, and support inside the half-site
-    configurations of $\Gamma^\dagger$. Direct matrix multiplication gives
-    $V_{g,x}W_{g,x}=\mathbf 1$, while the compatibility equation for $L$ at
-    $(k^{-1}\cdot x,g,l,l^{-1}k)$ gives
-    $(T_g\cdot A_x)^p=W_{g,x}A_{g\cdot x}^pV_{g,x}$, from which the left and
-    right zippers, word reduction, and periodic invariance
-    $O_g\ket{\psi_{A_x}}=\ket{\psi_{A_{g\cdot x}}}$ follow by cyclicity of
-    the trace. Since $O_e$ projects onto the image of $\Gamma^\dagger$ for
-    normalized $\omega$, $O_e\ket{\psi_{A_x}}=\ket{\psi_{A_x}}$. Evaluating
+    configurations of $\Gamma^\dagger$. The first equation of item~2 is immediate, and
+    the second is the compatibility equation for $L$ at
+    $(k^{-1}\cdot x,g,l,l^{-1}k)$. On a ring they give item~3. Evaluating
     both action trees on bond triples $(a,b,c)$ restricts to $b=c$ and $a=hb$,
     where compatibility of $L$ at $(b^{-1}\cdot x,g,h,b)$ yields the scalar
     $(L^x_{g,h})^{-1}$; uniqueness of the $L$-symbol for normal blocks then
@@ -705,14 +655,13 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     For a subgroup $H\le G$ and a permutation two-cochain $L$ on $G/H$ with
     label coordinates $L^z_{g,h}$, define the permutation one-cochain $c$ in
     label coordinates $\gamma\colon G\times(G/H)\to\C^\times$ by
-    \begin{align}
+    \begin{align*}
         \gamma(g,z)
          & =L^z_{e,e}\cdot\begin{cases}
-                              2 & \text{if }z=eH,     \\
+                              2 & \text{if }z=eH, \\
                               1 & \text{if }z\neq eH,
                           \end{cases}
-        \label{eq:asymex_separating_gauge}
-    \end{align}
+    \end{align*}
     and set $L'=L-d^1c$.
 \end{definition}
 
@@ -801,14 +750,13 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     For a finite left $G$-set $X$ of size $m$, the printed tensor
     $A_x^{\mathrm{pr}}$ of~\cite{GarreRubio2023MPOSym} has virtual bond space
     $\C[X]$ and entries
-    \begin{align}
+    \[
         \bigl(A_x^{\mathrm{pr},(k,l)}\bigr)_{a,b}
-         & =\delta_{a,k^{-1}\cdot x}\delta_{b,l^{-1}\cdot x}\,
+        =\delta_{a,k^{-1}\cdot x}\delta_{b,l^{-1}\cdot x}\,
         \bigl(L^{k^{-1}\cdot x}_{l,\,l^{-1}k}\bigr)^{-1},
-        \label{eq:asymex_printed_coset_mps_tensor}
-    \end{align}
+    \]
     with printed left and right action tensors
-    \begin{align}
+    \begin{align*}
         (V_{g,x}^{\mathrm{pr}})_{a,(k,a')}
          & =\delta_{a,a'}\delta_{a,k^{-1}\cdot x}\,
         \bigl(L^{k^{-1}\cdot x}_{g,k}\bigr)^{-1},
@@ -816,8 +764,7 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
         (W_{g,x}^{\mathrm{pr}})_{(k,a'),a}
          & =\delta_{a,a'}\delta_{a,k^{-1}\cdot x}\,
         L^{k^{-1}\cdot x}_{g,k}.
-        \label{eq:asymex_printed_coset_action_tensors}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Projection, free-action equivalence, and $|H|>1$ counterexample]
@@ -841,7 +788,7 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     \uses{def:asymex_group_cocycle_printed_coset_mps,lem:asymex_group_cocycle_coset_mps_symmetry,def:gauge_equiv}
     Let $\omega$ be a three-cocycle and $L$ a compatible $L$-symbol on $X$.
     \begin{enumerate}
-        \item For normalized $\omega$ and every $N>0$, the printed state
+        \item For every $N>0$, the printed state
               projects onto the group-bond state:
               $O_e\ket{\psi_{A_x^{\mathrm{pr}}}}=\ket{\psi_{A_x}}$ and
               $O_g\ket{\psi_{A_x^{\mathrm{pr}}}}=\ket{\psi_{A_{g\cdot x}}}$.
@@ -903,10 +850,9 @@ complement of $t\in\{0,1\}^N$ and $q(s)=\sum_is_is_{i+1}$.
     For $\omega=\omega_1$ and $g=s$, the gate is
     $W_s\ket{k,l}=(-1)^{kl+l}\ket{k,l}$, which is $CZ(1\otimes Z)$. For
     every $N>0$,
-    \begin{align}
-        U_s(u,t) & =\delta_{u,\bar t}\,(-1)^{q(u)+\sum_iu_i},
-        \notag
-    \end{align}
+    \[
+        U_s(u,t) =\delta_{u,\bar t}\,(-1)^{q(u)+\sum_iu_i},
+    \]
     so that $U_s=\prod_iCZ_{i,i+1}Z_i\prod_iX_i$.
 \end{lemma}
 
@@ -1009,7 +955,6 @@ For $\lambda\neq0$ the conjugate in item~1 is
 $-\sum_jX_j-\lambda\sum_jK_j=\lambda H(\lambda^{-1})$, so $O_Z$ exchanges
 $H(\lambda)$ with a multiple of $H(\lambda^{-1})$.
 
-The review prints no formula for the cluster Hamiltonian in a critical field.
 The factors $Z_i$ of $U$ reverse the sign of the transverse field at the
 symmetric point: $O_Z$ fixes $H(1)$ and $U$ fixes $H(-1)$.
 
@@ -1030,11 +975,10 @@ labelling the cohomology classes.
     \uses{def:mpug_scalar_cochains}
     Represent residues of $\Z_n$ by $\{0,\ldots,n-1\}$ and write
     $[b+c]$ for the representative of $b+c$. Define
-    \begin{align}
+    \[
         \omega_j(a,b,c)
-         & =\exp\Bigl\{\frac{2\pi\mathrm{i}\,j}{n^2}\,a\bigl(b+c-[b+c]\bigr)\Bigr\},
-        \notag
-    \end{align}
+        =\exp\Bigl\{\frac{2\pi\mathrm{i}\,j}{n^2}\,a\bigl(b+c-[b+c]\bigr)\Bigr\},
+    \]
     and let $\zeta=e^{2\pi\mathrm{i}/n}$.
 \end{definition}
 
@@ -1052,12 +996,11 @@ labelling the cohomology classes.
     $\omega_j(a,b,c)=\zeta^{ja\lfloor(b+c)/n\rfloor}$, and $\omega_j$ is a
     normalized three-cocycle of $\Z_n$ with values of modulus one. For every
     $g\in\Z_n$, every $N>0$ and all $s,t\in\Z_n^N$,
-    \begin{align}
+    \[
         U_g(s,t)
-         & =\delta_{s,g+t}\prod_{i=0}^{N-1}
+        =\delta_{s,g+t}\prod_{i=0}^{N-1}
         \zeta^{jg\lfloor(t_{i+1}+[t_i-t_{i+1}])/n\rfloor}.
-        \notag
-    \end{align}
+    \]
     Every $\hat T_g$ is a matrix product unitary on nonempty chains, and
     $U_0=1$, $U_gU_h=U_{g+h}$ and $U_g^\dagger=U_{-g}$ for every $N>0$.
 \end{lemma}
@@ -1067,13 +1010,12 @@ labelling the cohomology classes.
     Since $b+c-[b+c]=n\lfloor(b+c)/n\rfloor$, the exponential is the stated
     power of $\zeta$. The cocycle equation reduces modulo $n$ to the carry
     identity
-    \begin{align}
+    \[
         \Bigl\lfloor\frac{k+l}{n}\Bigr\rfloor
         +\Bigl\lfloor\frac{h+[k+l]}{n}\Bigr\rfloor
-         & =\Bigl\lfloor\frac{h+k}{n}\Bigr\rfloor
+        =\Bigl\lfloor\frac{h+k}{n}\Bigr\rfloor
         +\Bigl\lfloor\frac{[h+k]+l}{n}\Bigr\rfloor,
-        \notag
-    \end{align}
+    \]
     both sides counting the multiples of $n$ in $h+k+l$. An identity
     argument makes the exponent zero, and every power of $\zeta$ has
     modulus one. Evaluating
@@ -1100,23 +1042,20 @@ class of $\omega$.
     \uses{def:mpug_cyclic_invariant}
     For a scalar three-cochain $\omega$ of a group $G$ and $g\in G$ of order
     $o(g)$, set
-    \begin{align}
-        P_g(\omega) & =\prod_{k=1}^{o(g)}\omega(g,g^k,g)^{-1}
+    \[
+        P_g(\omega) =\prod_{k=1}^{o(g)}\omega(g,g^k,g)^{-1}
         =I_{g,o(g)}(\omega)^{-1}.
-        \notag
-    \end{align}
+    \]
     This is~\cite[``The domain-wall phase'']{QICLean2026Blueprint}.
 \end{definition}
 
 \subsection{The group \texorpdfstring{$\Z_2\times\Z_2$}{Z2 x Z2}}
 
-For $\Z_2\times\Z_2$ the construction is applied to the mixed three-cocycle
-of type II whose exponent couples the first factor to the second, the
-cocycle targeted in Section~\ref{sec:asymex_z2z2}. It is the type-II
-component in the decomposition of the three-cocycles of $\Z_2\times\Z_2$
-printed in~\cite[Section~6.1]{GarreRubio2023MPOSym}, where it takes the
-value $-1$ exactly on the triples $(ab^i,a^jb,a^kb)$ with $a=(1,0)$ and
-$b=(0,1)$. That source does not apply the periodic construction to it.
+For $\Z_2\times\Z_2$ the construction is applied to the three-cocycle
+of type II of Section~\ref{sec:asymex_z2z2}, which couples the two factors. It is
+printed in~\cite[Section~6.1]{GarreRubio2023MPOSym}, with the
+value $-1$ exactly on the triples $(ab^i,a^jb,a^kb)$, $a=(1,0)$,
+$b=(0,1)$.
 
 \begin{definition}[The mixed cocycle of type II]
     \label{def:asymex_group_cocycle_klein}
@@ -1140,12 +1079,11 @@ $b=(0,1)$. That source does not apply the periodic construction to it.
     The function $\omega$ is a normalized three-cocycle with values $\pm1$.
     Write $t_i=(x_{i,1},x_{i,2})$. For every $g\in\Z_2\times\Z_2$, every
     $N>0$ and all $s,t$,
-    \begin{align}
+    \[
         U_g(s,t)
-         & =\delta_{s,g+t}\,
+        =\delta_{s,g+t}\,
         (-1)^{\sum_ig_1x_{i+1,2}(x_{i,2}-x_{i+1,2})}.
-        \notag
-    \end{align}
+    \]
     Every $\hat T_g$ is a matrix product unitary on nonempty chains, and
     $U_0=1$, $U_gU_h=U_{g+h}$ and $U_g^\dagger=U_{-g}$ for every $N>0$.
 \end{lemma}

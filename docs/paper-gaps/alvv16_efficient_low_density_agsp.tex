@@ -10,7 +10,7 @@
 \date{2026-12-01}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{false-source}{resolved}
 
 \section{The source statement}
 
@@ -77,87 +77,46 @@ the description of \textsc{Generate} at line 1348 repeats it. Following the conv
 reading of Theorem~5.9 omits the lower bound. For $\eta_1<\mu/\log n$ the
 lower window lies below $\varepsilon_0$, so $H_{[\varepsilon_0,\varepsilon_0+\eta_1-\mu/\log n]}=\{0\}$
 and the window and viability clauses (\ref{eq:alvv16_eld_agsp_windows}) hold
-trivially with $\tilde T_-=\{0\}$, $\tilde T=H_{[\varepsilon_0,\varepsilon_0+\eta_1]}$,
-and $\Delta=0$; this is now formalized unconditionally for all
-$0\leq\eta\leq\eta_{\max}$ in
-\leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_soft_family_core}.
+trivially with $\tilde T_-=\{0\}$ and
+$\tilde T=H_{[\varepsilon_0,\varepsilon_0+\eta_1]}$. The formal theorem
+therefore covers every $\eta_1\leq\eta$, without a lower bound.
 
 \section{What is formalized}
 
-The formalization constructs, without any spectral gap, a soft-truncated
-low-density improving family of middle matrix product operators
-(\leanid{TNLean.MPS.AreaLaw.ALVV.exists_efficient_soft_low_density_family}),
-together with the shrinking buffer
-$w(N)=\min\{1,\mu/(3\log(N+2))\}$
-(\leanid{TNLean.MPS.AreaLaw.ALVV.shrinkingBuffer},
-\leanid{TNLean.MPS.AreaLaw.ALVV.shrinkingBuffer_bounds}), the global
-ground-energy perturbation bound
-\leanid{TNLean.MPS.AreaLaw.ALVV.global_groundEnergy_error_of_five_region_soft_approximant},
-and the sharp fourth-order calibration:
-\begin{itemize}
-    \item \emph{Fourth-order sharp calibration ($t'=m=4$, decoupled precision).}
-          By decoupling the MPO approximation precision
-          $\xi=\min\{1,w^4/(80000(M_{\mathrm{soft}}+8))\}$ from the family count $D$,
-          setting the logarithmic scale
-          $S(q,w,\eta_{\max})=\log(q/w)+\log(\eta_{\max}+3)+20$
-          (\leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrderLogScale}) and the window scale
-          $\ell=\lceil 10^{10}(\eta_{\max}+3)^2S^2/w\rceil$
-          (\leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrderEll}) with $m=4$, $t=3\ell$, and
-          $k=\ell^2$, \leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_scalar_calibration},
-          \leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_cluster_order_and_bond}, and
-          \leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_soft_family_core} prove the
-          full window, viability, and strict contraction ($D^{12}\Delta<10^{-5}$)
-          conclusions for \emph{every} $0\leq\eta\leq\eta_{\max}$ (removing the lower
-          bound $3w\leq\eta$ via the trivial zero lower window when $\eta<3w$). At the
-          shrinking buffer $w(N)=\min\{1,\mu/(3\log(N+2))\}$ with $L=\log(N+2)$,
-          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_fourthOrder_low_density_family}
-          establishes the sharp Theorem~5.9 asymptotic exponents
-          \begin{align}
-              D                     & \leq\exp\Bigl(C_D\frac{L}{\mu}S(N)^3\Bigr),                 &
-              (D_0+2)^k             & \leq\exp\Bigl(C_B\frac{L^3}{\mu^2}\log q\cdot S(N)^5\Bigr), &
-              M_{\mathrm{soft}}+\xi & \leq C_M\frac{L}{\mu}S(N)^2,
-              \label{eq:alvv16_eld_agsp_sharp_fourth}
-          \end{align}
-          and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_fourthOrder_gapped_family}
-          establishes the corresponding polynomial-bond gapped scaling for Theorem~5.8.
-          In addition,
-          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_fourthOrder_unrestricted_regional_energy_lt_half}
-          proves the unrestricted regional energy bound
-          $|\widehat e_{\mathrm{soft}}-e_P|<1/2$ for every Hermitian operator within
-          $\xi$ of the fourth-order soft-truncated regional Hamiltonian.
-    \item \emph{Tightened $1/10000$ merge-tree calibration and prescribed long-interval
-          MPO word families.} Tightening the fourth-order calibration denominators by a
-          factor of $50$ (with $\ell_{\mathrm{tree}}=\lceil 10^{12}(\eta_{\max}+3)^2S^2/g\rceil$,
-          $g=\min\{w,1\}$, $m=4$, $t=3\ell_{\mathrm{tree}}$, $k=\ell_{\mathrm{tree}}^2$)
-          lowers the two-sided window comparison loss to $1/10000$ on the raw
-          Hamiltonian bands $G(\eta)$ and $G(\eta-3w)$ while preserving strict
-          contraction $D_{\mathrm{single}}^6\Delta=D_c^{12}\Delta<10^{-5}$ at
-          single-base count $D_{\mathrm{single}}=D_c^2$. Extending the core family to
-          any prescribed long interval $[p,r)$ ($r-p>4\ell_{\mathrm{tree}}$) via inward
-          effective cuts and common collar transport retains the exact open matrix
-          product operator bond $(D_0+2)^k\le\exp(11\ell_{\mathrm{tree}}^2(10\log(L+2)+101S)\log q)$,
-          supplies multi-round word-power viability improvement across all $a\in\mathbb N$,
-          and supplies the node families of the $Ds^2$-bounded low-density
-          canonical merge tree and single-operator raw Chebyshev root
-          refinement to deliver $>1-1/L$ orthonormal open-MPS Ritz extraction
-          with sharp $e^{\tilde O((\log^3 L/\mu^2)\log q)}$ node-operator bond
-          certificates.\footnote{Formalized in
-          \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/SoftLDTreeCalibration},
-          \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/SoftLDTreeAsymptotics},
-          \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/SoftLDTreeFamily},
-          \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/LowDensity/SoftLDPrintedNodeTree},
-          and
-          \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/LowDensity/SoftLDPrintedNodeTreeOutput}:
-          \leanid{TNLean.MPS.AreaLaw.ALVV.softLDTree_scalar_calibration},
-          \leanid{TNLean.MPS.AreaLaw.ALVV.softLDTree_cluster_order_and_bond},
-          \leanid{TNLean.MPS.AreaLaw.ALVV.soft_low_density_chebyshev_word_power_viability},
-          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_long_interval_fourthOrder_soft_ld_word_family},
-          \leanid{TNLean.MPS.AreaLaw.ALVV.softLDTree_shrinking_asymptotics},
-          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_failure_le},
-          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob},
-          and
-          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob}.}
-\end{itemize}
+The first item of the theorem is proved as stated, for every nearest-neighbour
+Hamiltonian with terms $0\le h_i\le I$ on $n\ge2$ sites, every local dimension
+$d\ge1$, every partition into three intervals, every $\mu>0$ and every
+$\eta_1\le\eta$:
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_efficient_low_density_agsp}.
+The windows are as in (\ref{eq:alvv16_eld_agsp_windows}), the $A_i$ are $D^2$
+matrix product operators chosen before $\eta_1$ and independently of the
+estimate $\varepsilon'_M$, and with
+\begin{align}
+    S & =\log\frac{d}{\min\{1,\mu/(3\log n)\}}+\log(\eta+3)+20
+    \label{eq:alvv16_eld_agsp_scale}
+\end{align}
+and a constant $C$ depending only on $\eta$ and $\mu$, bounded for bounded $\mu$,
+\begin{align}
+    \log D & \le C\,\frac{\log(n+2)}{\mu}\,S^3, &
+    \log(\text{bond of }A_i) & \le C\,\frac{\log^3(n+2)}{\mu^2}\,S^5\log d,
+    \label{eq:alvv16_eld_agsp_sharp_fourth}
+\end{align}
+together with $D^{12}\Delta<10^{-5}$ and $\Delta>0$. The soft truncation has the
+source's order four. Assumption (LD) is not used by this item. The theorem
+contains the existence statement, Theorem~4.8.
+
+The corresponding statement under a spectral gap, Theorem~5.8
+(\texttt{t:aisefficient}, lines 1360--1420), is
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_efficient_gapped_agsp}.
+Both are special cases of one theorem,
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_regional_improving_mpo_family},
+in which the width $w$ of the buffer between the two windows is free. On an
+interval of at most $4\ell$ sites the matrix units are used instead of a
+filter.
+
+The second item is false as printed, in two independent ways, and is corrected
+in the last section. The same item occurs in Theorem~5.8 and is corrected in
+the same way. The running time is treated in \path{alvv16_cost_model.tex}.
 
 \section{The norm bound requires the same energy shift as the estimate}
 
@@ -170,6 +129,7 @@ MPO. To see this, take a chain of $n$ qubits with bond terms
     h_0 &= \tfrac12\bigl(I+(I-\ket{00}\!\bra{00})\bigr),\\
     h_i &= \tfrac12\bigl(I+I\otimes\ket{1}\!\bra{1}\bigr),
         \qquad 1\le i<n-1 .
+    \label{eq:alvv16_eld_agsp_product_chain}
 \end{align}
 Each term lies between zero and the identity. The unique global ground
 state is $\ket{0^n}$ with energy $(n-1)/2$, and the gap is $1/2$.
@@ -180,7 +140,13 @@ coordinates. The ground energy of its internal bonds is $(n-3)/2$.
 A subspace admitting the stated minimum is nonzero. On any such
 subspace, the minimum of an operator of norm $\tilde O(\log n)$ has
 absolute value at most $\tilde O(\log n)$, so it cannot lie within $1/2$
-of $(n-3)/2$.
+of $(n-3)/2$. Formally: for this chain, for all $C$ and $a$, and for all large
+$n$, every operator with a unit vector of energy within $1/2$ of
+$\varepsilon_M$ has norm greater than $C\log^an$
+(\leanid{TNLean.MPS.AreaLaw.ALVV.regionalEnergyChain_spectral_properties},
+\leanid{TNLean.MPS.AreaLaw.ALVV.regionalEnergyChain_norm_gt}). Since the
+chain has a unique ground state and a gap $1/2$, this refutes the item in
+Theorem~5.8 as well.
 
 The soft truncation in Definition~\texttt{def:soft-trunc},
 lines 1178--1187, explicitly restores the regional shift. The small norm
@@ -191,9 +157,7 @@ therefore isolates a separate obstruction from the lower global window.
 
 \section{Refutation of the literal restricted-to-$\tilde T_-$ energy clause}
 
-While all window, improvement, strict-contraction, lower-band, global-energy,
-and sharp fourth-order scaling clauses of Theorem~5.9 are now proved, the
-literal restricted energy claim---that the minimal energy $\tilde\varepsilon_M$
+The literal restricted energy claim---that the minimal energy $\tilde\varepsilon_M$
 of $\tilde H_M$ \emph{restricted to $\tilde T_-$} satisfies
 $|\varepsilon_M-\tilde\varepsilon_M|<1/2$---is false for frustrated chains,
 even for exact $H_M$ and exact ground states. On four qubits with
@@ -202,6 +166,7 @@ $L=\{0\}$, $M=\{1,2\}$, $R=\{3\}$, consider the diagonal interaction
     (h_0)_{\sigma,\sigma} & =1-\delta_{(\sigma_0,\sigma_1),(0,1)},      &
     (h_1)_{\sigma,\sigma} & =\frac{4}{5}(1-\delta_{\sigma_1,\sigma_2}), &
     (h_2)_{\sigma,\sigma} & =1-\delta_{(\sigma_2,\sigma_3),(0,1)}.
+    \label{eq:alvv16_eld_agsp_frustrated_chain}
 \end{align}
 Every bond satisfies $0\le h_i\le 1$, the middle Hamiltonian $H_M=h_1$ has
 unrestricted minimum $\varepsilon_M=0$ (attained on $\ket{0000}$), and $H$ has
@@ -214,12 +179,14 @@ $\|\tilde H_M-H_M\|\le\rho\le 1/4$ and every $t\ge 2$, $m\ge 2$ the lower bounds
 \begin{align}
     \operatorname{Re}\langle\psi,\tilde H_M\psi\rangle   & \ge\frac{199}{250}-\rho>\frac{1}{2}, \\
     \operatorname{Re}\langle\psi,h_{m,t}(H_M)\psi\rangle & \ge\frac{159}{250}>\frac{1}{2}.
+    \label{eq:alvv16_eld_agsp_restricted_energy}
 \end{align}
 Conversely, for every bond interaction $0\le h_i\le 1$, every unit ground
 vector $g$ of $H$ and every $\tilde H_M$ with $\|\tilde H_M-H_M\|\le\rho$
 satisfy the sharp two-sided bound
 \begin{align}
     \varepsilon_M-\rho & \le\operatorname{Re}\langle g,\tilde H_M g\rangle\le\varepsilon_M+2+\rho.
+    \label{eq:alvv16_eld_agsp_ground_energy}
 \end{align}
 These results are formalized in
 \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/EnergyEstimate/RestrictedRegionalEnergyCounterexample}:
@@ -227,13 +194,8 @@ These results are formalized in
 \leanid{TNLean.MPS.AreaLaw.ALVV.restrictedEnergyCounterexample_approx_gt_half},
 \leanid{TNLean.MPS.AreaLaw.ALVV.restrictedEnergyCounterexample_soft_gt_half},
 and \leanid{TNLean.MPS.AreaLaw.ALVV.ground_restricted_regional_energy_bounds}.
-Accordingly, the unrestricted energy bound
-$|\widehat e_{\mathrm{soft}}-e_P|<1/2$ holds
-(\leanid{TNLean.MPS.AreaLaw.ALVV.exists_fourthOrder_unrestricted_regional_energy_lt_half}),
-whereas the literal restricted-to-$\tilde T_-$ energy clause is false as
-printed and replaced by the sharp $\varepsilon_M-\rho$ to $\varepsilon_M+2+\rho$
-bound; blueprint Lemma~\path{thm:alvv_efficient_low_density_agsp} therefore
-remains \path{notready} for the literal printed statement.
+The refutation concerns operators close to $H_M$ and the soft truncations of
+$H_M$, which are the operators that the source constructs.
 
 \section{Reading of the asymptotic bounds}
 
@@ -247,32 +209,29 @@ this reading the first item asks for a bound
     \label{eq:alvv16_eld_agsp_bond}
 \end{align}
 for all $n\geq3$, with $C$ depending only on $d$, $\eta$ and $\mu$, which is
-achieved by the fourth-order calibration
-(\ref{eq:alvv16_eld_agsp_sharp_fourth}) with $S(N)=O(\log\log N)$.
+the content of (\ref{eq:alvv16_eld_agsp_sharp_fourth}), since
+$S=O(\log\log n)$ for fixed $d$, $\eta$ and $\mu$.
 
-\section{Verdict}
+\section{The corrected energy statement}
 
-Scope restriction (with a refuted literal sub-clause), open as printed. All
-window, viability-improvement, strict-contraction ($D^{12}\Delta<10^{-5}$),
-unrestricted-lower-band ($0\leq\eta\leq\eta_{\max}$), global ground-energy
-($|E-\widehat\mu|\leq\rho+\xi$), and sharp asymptotic clauses of Theorem~5.9
-($D\leq e^{\tilde O(\frac{\log n}{\mu}\log^3 q)}$,
-$(D_0+2)^k\leq e^{\tilde O(\log^3 n)}$,
-$\|\widehat G\|=\tilde O(\log(n)/\mu)$) are now formalized at the source's
-constant fourth order $t'=4$
-(\leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_soft_family_core},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_fourthOrder_low_density_family},
-\leanid{TNLean.MPS.AreaLaw.ALVV.global_groundEnergy_error_of_five_region_soft_approximant}),
-together with the unrestricted regional energy estimate
-$|\widehat e_{\mathrm{soft}}-e_P|<1/2$. The literal restricted-to-$\tilde T_-$
-energy clause $|\varepsilon_M-\tilde\varepsilon_M|<1/2$ is refuted on a
-four-qubit gapped frustrated chain and replaced by the sharp ground-space bound
-$\varepsilon_M-\rho\leq\operatorname{Re}\langle g,\tilde H_M g\rangle\leq\varepsilon_M+2+\rho$.
-Bit-level computational running time remains out of scope; the companion note
-\path{alvv16_cost_model.tex} records the formal quasipolynomial
-$2^{\mathrm{polylog}(L)}$ declared query-cost and MPS/MPO bond-certification
-model in which these fourth-order soft-truncated families drive the
-low-density algorithm of Theorem~6.3.
+Let $M$ be any interval and let $|\varepsilon_M-\varepsilon'_M|\le10$. There is
+a Hermitian matrix product operator $Z$ on $\mathcal H_M$ of bond dimension at
+most $d^{30\log(n+2)+160}$ with
+\begin{align}
+    \|Z\|\le144,\qquad
+    \bigl|\varepsilon_M-(\varepsilon'_M-10+\lambda_{\min}(Z))\bigr|<\tfrac12 .
+    \label{eq:alvv16_eld_agsp_corrected_energy}
+\end{align}
+It lies within $\frac18$ of the soft truncation of order four and height $60$ of
+$H_M-(\varepsilon'_M-10)$, and this is part of the formal statement, since the
+multiple $(\varepsilon_M-\varepsilon'_M+10)I$ of the identity also satisfies
+(\ref{eq:alvv16_eld_agsp_corrected_energy}). The least eigenvalue is taken over all of
+$\mathcal H_M$, and the shift is restored after the estimate. The estimate is
+symmetric, as in the source, and the norm does not depend on $n$ or $\mu$. This
+is \leanid{TNLean.MPS.AreaLaw.ALVV.exists_centered_regional_energy_mpo}, and it
+is a conclusion of both corrected theorems. The accuracy that survives when the
+operator is compressed to a viable space, which is what the algorithm uses, is
+stated in \path{alvv16_soft_regional_energy_centering.tex}.
 
 \bibliographystyle{plain}
 \bibliography{references}

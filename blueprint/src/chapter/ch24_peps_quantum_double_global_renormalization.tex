@@ -1,7 +1,13 @@
 % SCP10, paper_v3.tex:2886--2923; global torus T-to-K checkerboard tiling
 % and physical renormalization for arbitrary finite groups G.
 \paragraph{Global torus renormalization of the elementary checkerboard PEPS.}
-Let $G$ be an arbitrary finite group (without commutativity) and let
+
+\begin{tntensors}
+    \tndefine{\blocks}[2]{: region, gray, label=none \on (2*x-1,2*y-1)..(2*x,2*y) \for x=1..#1, y=1..#2}
+    \tndefine{\corners}[8]{ \wire (#1,#2), (#1/4,#2/4), (#3/4,#4/4), (#3,#4) : red, heavy, smooth, start=r, end=r \\ \wire (#5,#6), (#5/4,#6/4), (#7/4,#8/4), (#7,#8) : blue, heavy, smooth, start=s, end=s }
+\end{tntensors}
+
+Let $G$ be an arbitrary finite group and let
 $W,H\geq1$ be positive coarse periods. Extending the local one-block
 renormalization of Lemma~\ref{thm:peps_qd_physical_renorm} and the periodic
 checkerboard bijection of Definition~\ref{def:peps_kitaev_periodic_tiling} to
@@ -21,15 +27,14 @@ virtual and physical register tracked explicitly.
         TNLean.PEPS.quantumDoublePhysicalBlockingEquiv}
     \leanok
     \uses{def:peps_qd_elementary_block,def:peps_kitaev_periodic_tiling,def:peps_torus_g_closure}
-    Define the four cyclic $90^\circ$ rotations of the elementary tensor $T$ of
-    Definition~\ref{def:peps_qd_elementary_block} on virtual legs $(t,r,b,l)$ by
-    \begin{align}
-        T^{(0)}(t,r,b,l;x) & =T(t,l;r,b;x),
-                           & T^{(1)}(t,r,b,l;x) & =T(r,t;b,l;x), \\
-        T^{(2)}(t,r,b,l;x) & =T(b,r;l,t;x),
-                           & T^{(3)}(t,r,b,l;x) & =T(l,b;t,r;x).
-        \label{eq:qd_global_corners}
-    \end{align}
+    The elementary tensor $T$ of Definition~\ref{def:peps_qd_elementary_block} joins its virtual legs in two pairs of
+    colors $r$ and $s$, and its spin is $x=sr^{-1}$. Its four rotations by $90^\circ$ are
+    \begin{tnmath}
+        \[ T^{(0)} = \graph[gap=2]{ \corners{0}{.6}{-.6}{0}{.6}{0}{0}{-.6} }\,,\quad
+            T^{(1)} = \graph[gap=2]{ \corners{.6}{0}{0}{.6}{0}{-.6}{-.6}{0} }\,,\quad
+            T^{(2)} = \graph[gap=2]{ \corners{0}{-.6}{.6}{0}{-.6}{0}{0}{.6} }\,,\quad
+            T^{(3)} = \graph[gap=2]{ \corners{-.6}{0}{0}{-.6}{0}{.6}{.6}{0} }\,. \]
+    \end{tnmath}
     Using the fine-to-coarse bijection
     $E:(\mathbb Z/W\mathbb Z\times\mathbb Z/H\mathbb Z)\times\mathrm{Fin}\,4
         \xrightarrow{\sim}(\mathbb Z/2W\mathbb Z)\times(\mathbb Z/2H\mathbb Z)$
@@ -65,7 +70,10 @@ virtual and physical register tracked explicitly.
     and vertical bond splits each bond pair into a retained color field
     $(c^H_v,c^V_v)$ and a surplus difference field $(d^H_v,d^V_v)$ pinned to
     $d^H_v=d^V_v=1$ everywhere, leaving one factor per coarse site matching
-    (\ref{eq:peps_qd_physical_rg}).
+    (\ref{eq:peps_qd_physical_rg}). The colors run in closed lines around every other square of the fine lattice, here those inside three by two coarse sites in gray:
+    \begin{tnmath}
+        \[ \graph[gap=1.6]{ \blocks{3}{2} \\ \wire (x+.12,y+.12), (x+.88,y+.12), (x+.88,y+.88), (x+.12,y+.88), cycle : blue, heavy \for x=1..5, y=1..3 \where mod(x+y,2)=1 \\ : dot, black \at (x,y) \for x=1..6, y=1..4 } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -153,4 +161,68 @@ virtual and physical register tracked explicitly.
 \begin{proof}\leanok
     \uses{thm:peps_qd_global_renormalization,thm:peps_qd_torus_kernel}
     Substitute (\ref{eq:qd_global_to_k}) into (\ref{eq:qd_kernel_span}).
+\end{proof}
+
+\begin{definition}[The Hamiltonian of the double model on the original spins]%
+    \label{def:peps_qd_spin_hamiltonian}
+    \lean{TNLean.PEPS.quantumDoubleArrowTail, TNLean.PEPS.quantumDoubleArrowHead,
+        TNLean.PEPS.quantumDoubleSpinHolonomy, TNLean.PEPS.quantumDoubleSpinAction,
+        TNLean.PEPS.quantumDoubleSpinTerm, TNLean.PEPS.quantumDoubleSpinHamiltonian}
+    \leanok
+    \uses{def:peps_qd_global_tiling}
+    Put a spin with basis $G$ on every vertex of the torus with periods $2W$ and
+    $2H$. The plaquettes inside the $2\times2$ blocks and those between four
+    blocks are the A plaquettes; the others are the B plaquettes. Every vertex
+    has an arrow from one of its B plaquettes to the other, counterclockwise
+    around the blocks and hence clockwise around the other A plaquettes, here with the
+    blocks in gray and an A plaquette between them in orange:
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : face, gray \face p..p+(1,1) \for p={(1,1),(3,1),(1,3),(3,3)} \\ : face, orange \face (2,2)..(3,3) \\
+                \wire (x,.4), (x,4.6) : gray \for x=1..4 \\ \wire (.4,y), (4.6,y) : gray \for y=1..4 \\
+                \wire (x-.32,y+.32), (x+.32,y-.32) : ->, blue, heavy \for x={1,3}, y={1,3} \\ \wire (x-.32,y-.32), (x+.32,y+.32) : ->, blue, heavy \for x={2,4}, y={1,3} \\
+                \wire (x+.32,y-.32), (x-.32,y+.32) : ->, blue, heavy \for x={2,4}, y={2,4} \\ \wire (x+.32,y+.32), (x-.32,y-.32) : ->, blue, heavy \for x={1,3}, y={2,4} } \]
+    \end{tnmath}
+    For an A
+    plaquette $p$ let $h_p$ be one minus the projection onto the configurations
+    whose product along the arrows is $1$. For a B plaquette $p$ let
+    \begin{align}
+        h_p=1-\frac1{|G|}\sum_{s\in G}U_p(s),
+        \notag
+    \end{align}
+    where $U_p(s)$ multiplies a spin by $s$ from the left if its arrow points
+    away from $p$, and by $s^{-1}$ from the right if its arrow points towards $p$.
+    The Hamiltonian is $H=\sum_ph_p$
+    \cite[Section~7, ``The double models'']{Schuch2010PEPS},
+    \cite{gap:scp10_quantum_double_local_hamiltonian}.
+\end{definition}
+
+\begin{theorem}[The double model on the original spins]%
+    \label{thm:peps_qd_spin_hamiltonian}
+    \lean{TNLean.PEPS.reindex_quantumDoubleSpinHamiltonian,
+        TNLean.PEPS.isStarProjection_quantumDoubleSpinTerm,
+        TNLean.PEPS.commute_quantumDoubleSpinTerm,
+        TNLean.PEPS.ker_quantumDoubleSpinHamiltonian,
+        TNLean.PEPS.quantumDoubleSpinHamiltonian_mulVec_network,
+        TNLean.PEPS.quantumDoublePeriodicElementaryClosure_ne_zero,
+        TNLean.PEPS.finrank_ker_quantumDoubleSpinHamiltonian}
+    \leanok
+    \uses{def:peps_qd_spin_hamiltonian,def:peps_qd_lattice_hamiltonian,thm:peps_qd_global_renormalization}
+    Let $W,H\geq3$. The terms $h_p$ are commuting orthogonal projections, and
+    $U_{T\to K}$ takes the Hamiltonian to $H_{\rm QD}$. Its ground space is
+    \begin{align}
+        \operatorname{span}_{\C}\{\Psi_T^{(g,h)}:gh=hg\},
+        \notag
+    \end{align}
+    where all these vectors are nonzero. In particular the network $\Psi_T^{(1,1)}$
+    of elementary tensors is a ground state. The dimension of the ground space is
+    the number of classes of commuting pairs under simultaneous conjugation.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{cor:peps_qd_global_renorm_ground_space,lem:peps_qd_lattice_hamiltonian_commute,lem:peps_qd_closure_sector_formula,thm:peps_qd_torus_kernel}
+    Group the spins of each block and invert them. The inverse of the product
+    along the arrows is the clockwise product of the inverted spins, so the A
+    terms become the single-site and the hole terms. A left multiplication
+    becomes a right multiplication by the inverse and conversely, so the B terms
+    become the bond terms. The claims follow from those for $H_{\rm QD}$.
 \end{proof}

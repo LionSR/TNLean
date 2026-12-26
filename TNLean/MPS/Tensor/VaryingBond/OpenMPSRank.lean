@@ -70,7 +70,7 @@ theorem sliceMatrix_apply (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ) 
 /-- The rank of the slice matrix is at most the rank of the cut matrix. -/
 theorem rank_sliceMatrix_le (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ) :
     (sliceMatrix ψ k).rank ≤ (cutMatrix (interval L 0 k) ψ).rank :=
-  rank_submatrix_le _ _ _
+  rank_submatrix_le_of_finite_width _ _ _
 
 /-- The space of left slices after `k` sites: the column space of the slice matrix. -/
 noncomputable def sliceSpace (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ) :

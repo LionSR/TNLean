@@ -39,8 +39,8 @@ The associated ordered contraction reverses sites when the reflection parity
 is odd, by `SymmetryParity.symmetryLetter_list_prod`.
 Algebraic form of the physical tensor action in arXiv:2011.12127,
 `Papers/2011.12127/TN-Review-main.tex`, lines 1088–1090 and 1116–1120. -/
-noncomputable def mixedTensorAction (A : MPSTensor d D)
-    (U : Matrix (Fin d) (Fin d) ℂ) (t r : SymmetryParity) : MPSTensor d D :=
+noncomputable def mixedTensorAction {α : Type*} [Fintype α] (A : MPTensor α (Fin D))
+    (U : Matrix α α ℂ) (t r : SymmetryParity) : MPTensor α (Fin D) :=
   fun i => ∑ j, U i j • symmetryLetter t r (A j)
 
 /-- Physical coefficients compose with the time-reversal conjugation, while
@@ -128,8 +128,8 @@ This predicate asserts only the displayed equality; it does not require the
 supplied matrices to be unitary.
 Algebraic symmetry relation from arXiv:2011.12127,
 `Papers/2011.12127/TN-Review-main.tex`, lines 1119–1120 and 1145. -/
-def IsMixedSymmetric {G : Type*} (A : MPSTensor d D)
-    (t r : G → SymmetryParity) (U : G → Matrix (Fin d) (Fin d) ℂ)
+def IsMixedSymmetric {α : Type*} [Fintype α] {G : Type*} (A : MPTensor α (Fin D))
+    (t r : G → SymmetryParity) (U : G → Matrix α α ℂ)
     (φ : G → ℂ) (X : G → Matrix (Fin D) (Fin D) ℂ) : Prop :=
   ∀ g i, mixedTensorAction A (U g) (t g) (r g) i = φ g • ((X g)ᴴ * A i * X g)
 

@@ -55,6 +55,12 @@ theorem sum_star_mul_self_eq_norm_sq {N : ℕ} (v : MPVSpace (Fin d) N) :
 
 /-! ### Bounded chains -/
 
+/-- A unit vector is a nonzero function of the configurations. -/
+theorem coe_ne_zero_of_norm_eq_one {d N : ℕ} {ψ : MPVSpace (Fin d) N} (hψ : ‖ψ‖ = 1) :
+    (fun x => ψ x) ≠ 0 := fun h => by
+  rw [show ψ = 0 from by ext x; exact congrFun h x, norm_zero] at hψ
+  exact zero_ne_one hψ
+
 /-- **Unit vectors on bounded chains.** For `d ≥ 1` and every bound `n₀` there is `K` such that
 every unit vector on a ring of `N` sites, `2 ≤ N ≤ n₀`, is prepared in depth at most `K` from a
 product state.

@@ -46,12 +46,6 @@ attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff I
 namespace MPOTensor
 variable {d D : ℕ} {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
 
-private lemma reindex_mul {l m n l' m' n' : Type*} [Fintype m] [Fintype m']
-    (e₁ : l ≃ l') (e₂ : m ≃ m') (e₃ : n ≃ n')
-    (A : Matrix l m ℂ) (B : Matrix m n ℂ) :
-    Matrix.reindex e₁ e₂ A * Matrix.reindex e₂ e₃ B = Matrix.reindex e₁ e₃ (A * B) :=
-  Matrix.reindexLinearEquiv_mul ℂ ℂ e₁ e₂ e₃ A B
-
 /-- A configuration of `n + 1` sites as its first label and the remaining ones. -/
 def consEquiv (d n : ℕ) : (Fin d × (Fin n → Fin d)) ≃ (Fin (n + 1) → Fin d) :=
   ⟨fun x ↦ Fin.cons x.1 x.2, fun f ↦ (f 0, Fin.tail f),
@@ -254,8 +248,8 @@ private noncomputable def SourceFactors.virtualUnitaryGauge {W : MPOTensor d D}
   have hmid : Z.transpose * ρ' * (star Z).transpose = ρ := by
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hZt, Matrix.one_mul, Matrix.mul_assoc, hZt,
       Matrix.mul_one]
-  rw [Matrix.conjTranspose_reindex, ← Matrix.reindex_refl_refl (sourceWeight _), reindex_mul,
-    reindex_mul, Matrix.conjTranspose_mul, hL₁h,
+  rw [Matrix.conjTranspose_reindex, ← Matrix.reindex_refl_refl (sourceWeight _),
+    Matrix.reindex_mul_reindex, Matrix.reindex_mul_reindex, Matrix.conjTranspose_mul, hL₁h,
     show S.X₁ᴴ * (I ⊗ₖ Z.transpose) *
         sourceWeight (α := Fin d) ρ' * (L₁ * S.X₁) = 1 from by
       calc _ = S.X₁ᴴ * ((I ⊗ₖ Z.transpose) * (I ⊗ₖ ρ') *
@@ -561,14 +555,16 @@ private lemma conj_of_twoLayer {E₁ E₂ C₁ C₂ E₃ X : Type*}
     rw [show BotR * ((1 : Matrix E₁ E₁ ℂ) ⊗ₖ O) * BotRᴴ =
         Matrix.reindex eMid.symm eMid.symm ((1 : Matrix (E₂ × E₃) _ ℂ) ⊗ₖ O) from by
       rw [Matrix.conjTranspose_reindex,
-        ← Matrix.reindex_refl_refl ((1 : Matrix E₁ _ ℂ) ⊗ₖ O), reindex_mul, reindex_mul]
+        ← Matrix.reindex_refl_refl ((1 : Matrix E₁ _ ℂ) ⊗ₖ O),
+        Matrix.reindex_mul_reindex, Matrix.reindex_mul_reindex]
       simp only [Bot, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
         ← Matrix.mul_kronecker_mul, hA, Matrix.mul_one, Matrix.one_mul]]
     ext ⟨u, z, x⟩ ⟨u', z', x'⟩
     simp only [Matrix.reindex_apply, Matrix.submatrix_apply, eMid, Equiv.symm_symm,
       Equiv.prodAssoc_symm_apply, Matrix.kroneckerMap_apply, Matrix.one_apply, Prod.mk.injEq]
     by_cases hu : u = u' <;> by_cases hz : z = z' <;> simp [hu, hz]
-  rw [hFac, Matrix.conjTranspose_reindex, reindex_mul, reindex_mul, Matrix.conjTranspose_mul]
+  rw [hFac, Matrix.conjTranspose_reindex, Matrix.reindex_mul_reindex, Matrix.reindex_mul_reindex,
+    Matrix.conjTranspose_mul]
   congr 1
   calc _ = Top * (BotR * ((1 : Matrix E₁ E₁ ℂ) ⊗ₖ O) * BotRᴴ) * Topᴴ := by
           simp only [Matrix.mul_assoc]

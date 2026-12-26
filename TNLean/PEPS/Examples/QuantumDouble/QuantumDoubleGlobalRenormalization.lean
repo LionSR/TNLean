@@ -249,17 +249,7 @@ theorem quantumDoublePeriodicElementaryClosure_eq_blocked (g h : G) (σ : FV →
     quantumDoublePeriodicElementaryClosure (width := width) (height := height) g h σ =
       quantumDoublePeriodicBlockedCoeff g h (quantumDoublePhysicalBlockingEquiv σ) := by
   unfold quantumDoublePeriodicElementaryClosure
-  rw [show torusHorizontalClosure (width := width * 2) (height := height * 2)
-        (rightRegularMatrix G) h =
-      fun p => rightRegularMatrix G
-        (torusHorizontalClosureElement (width := width * 2) (height := height * 2) h p) from
-      funext fun p => torusHorizontalClosure_eq_map_element _ h p,
-    show torusVerticalClosure (width := width * 2) (height := height * 2)
-        (rightRegularMatrix G) g =
-      fun p => rightRegularMatrix G
-        (torusVerticalClosureElement (width := width * 2) (height := height * 2) g p) from
-      funext fun p => torusVerticalClosure_eq_map_element _ g p]
-  rw [torusBondNetwork_rightRegularMatrix]
+  rw [torusBondNetwork_rightRegularMatrix_closure]
   let E := kitaevPeriodicTilingEquiv (width := width) (height := height)
   let C : (TV × Fin 4 → G) ≃ (FV → G) := E.arrowCongr (Equiv.refl G)
   rw [← Fintype.sum_prod_type', ← (C.prodCongr C).sum_comp]
@@ -340,25 +330,7 @@ theorem quantumDoublePeriodicBlockedCoeff_renormBonds (g h : G)
   refine Finset.sum_congr rfl fun vc _ => Finset.sum_congr rfl fun hd _ =>
     Finset.sum_congr rfl fun vd _ => ?_
   simp_rw [quantumDoubleElementaryBlock_apply, Fintype.prod_boole]
-  have hprod_mul :
-      (if ∀ v : TV, hd v = 1 ∧ vd v = 1 then (1 : ℂ) else 0) *
-        (if ∀ v : TV, τ v =
-          (hc v * torusHorizontalClosureElement h v * (vc v)⁻¹,
-           vc (v.1, v.2 - 1) * torusVerticalClosureElement g (v.1, v.2 - 1) *
-             (hc v * torusHorizontalClosureElement h v)⁻¹,
-           hc (v.1 - 1, v.2) *
-             (vc (v.1, v.2 - 1) * torusVerticalClosureElement g (v.1, v.2 - 1))⁻¹,
-           vc v * (hc (v.1 - 1, v.2))⁻¹) then (1 : ℂ) else 0) =
-      if (∀ v : TV, hd v = 1 ∧ vd v = 1) ∧
-        (∀ v : TV, τ v =
-          (hc v * torusHorizontalClosureElement h v * (vc v)⁻¹,
-           vc (v.1, v.2 - 1) * torusVerticalClosureElement g (v.1, v.2 - 1) *
-             (hc v * torusHorizontalClosureElement h v)⁻¹,
-           hc (v.1 - 1, v.2) *
-             (vc (v.1, v.2 - 1) * torusVerticalClosureElement g (v.1, v.2 - 1))⁻¹,
-           vc v * (hc (v.1 - 1, v.2))⁻¹)) then (1 : ℂ) else 0 := by
-    rw [ite_zero_mul_ite_zero, one_mul]
-  rw [hprod_mul]
+  rw [ite_zero_mul_ite_zero, one_mul]
   congr 1
   apply propext
   have heP (c d : TV → G) (v : TV) : ePair (c, d) v = (c v, c v * (d v)⁻¹) := rfl
@@ -462,13 +434,7 @@ theorem quantumDoubleGlobalRenormMatrix_mulVec_elementaryClosure (g h : G)
   rw [quantumDoubleGlobalRenormMatrix, Matrix.coordinateInclusion_equiv_mulVec,
     quantumDoublePeriodicElementaryClosure_eq_blocked,
     quantumDoublePeriodicBlockedCoeff_renormBonds]
-  rw [show torusHorizontalClosure (width := width) (height := height) (rightRegularMatrix G) h =
-      fun v => rightRegularMatrix G (torusHorizontalClosureElement h v) from
-        funext fun v => torusHorizontalClosure_eq_map_element _ h v,
-    show torusVerticalClosure (width := width) (height := height) (rightRegularMatrix G) g =
-      fun v => rightRegularMatrix G (torusVerticalClosureElement g v) from
-        funext fun v => torusVerticalClosure_eq_map_element _ g v]
-  rw [torusBondNetwork_rightRegularMatrix, Finset.mul_sum]
+  rw [torusBondNetwork_rightRegularMatrix_closure, Finset.mul_sum]
   refine Finset.sum_congr rfl fun hc _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun vc _ => ?_
@@ -491,23 +457,12 @@ theorem quantumDoubleGlobalRenormMatrix_mulVec_elementaryClosure (g h : G)
            hc (v.1 - 1, v.2) *
              (vc (v.1, v.2 - 1) * torusVerticalClosureElement g (v.1, v.2 - 1))⁻¹,
            vc v * (hc (v.1 - 1, v.2))⁻¹) then (1 : ℂ) else 0 := by
-    rw [Finset.sum_eq_single (1 : TV → G)]
-    · rw [Finset.sum_eq_single (1 : TV → G)]
-      · simp
-      · intro vd _ hvd
-        have hex : ∃ v, vd v ≠ 1 := by
-          by_contra hall; push Not at hall; exact hvd (funext hall)
-        obtain ⟨v, hv⟩ := hex
-        rw [Finset.prod_eq_zero (Finset.mem_univ v) (by simp [hv]), zero_mul]
-      · intro h; exact absurd (Finset.mem_univ _) h
-    · intro hd _ hhd
-      apply Finset.sum_eq_zero
-      intro vd _
-      have hex : ∃ v, hd v ≠ 1 := by
-        by_contra hall; push Not at hall; exact hhd (funext hall)
-      obtain ⟨v, hv⟩ := hex
-      rw [Finset.prod_eq_zero (Finset.mem_univ v) (by simp [hv]), zero_mul]
-    · intro h; exact absurd (Finset.mem_univ _) h
+    have hone (hd vd : TV → G) :
+        (∏ v : TV, if hd v = 1 ∧ vd v = 1 then (1 : ℂ) else 0) =
+          if hd = 1 then if vd = 1 then 1 else 0 else 0 := by
+      simp only [Fintype.prod_boole, forall_and, ← ite_and, funext_iff, Pi.one_apply]
+    simp only [hone, ite_mul, one_mul, zero_mul, Finset.sum_ite_irrel, Finset.sum_const_zero,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [hcollapse, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun v _ => ?_
   have harg : quantumDoublePhysicalBlockingEquiv (quantumDoubleGlobalRenormEquiv.symm y) v =
@@ -621,13 +576,8 @@ theorem quantumDoubleGlobalToKMatrix_mulVec_elementaryClosure (g h : G) :
   rw [quantumDoubleGlobalRenormMatrix, Matrix.coordinateInclusion_equiv_mulVec] at hstep
   rw [quantumDoubleGlobalToKMatrix, Matrix.coordinateInclusion_equiv_mulVec, hsymm, hstep]
   unfold torusGClosure
-  rw [show torusHorizontalClosure (width := width) (height := height) (rightRegularMatrix G) h =
-      fun v => rightRegularMatrix G (torusHorizontalClosureElement h v) from
-        funext fun v => torusHorizontalClosure_eq_map_element _ h v,
-    show torusVerticalClosure (width := width) (height := height) (rightRegularMatrix G) g =
-      fun v => rightRegularMatrix G (torusVerticalClosureElement g v) from
-        funext fun v => torusVerticalClosure_eq_map_element _ g v]
-  rw [torusBondNetwork_rightRegularMatrix, torusBondNetwork_rightRegularMatrix, Finset.mul_sum]
+  rw [torusBondNetwork_rightRegularMatrix_closure,
+    torusBondNetwork_rightRegularMatrix_closure, Finset.mul_sum]
   refine Finset.sum_congr rfl fun hb _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun vb _ => ?_

@@ -260,42 +260,7 @@ private lemma chiralFiducial_sq_poly {lam s r : ℝ} (hs2 : s ^ 2 = lam - lam ^ 
       Matrix.transpose_apply, Matrix.one_apply, Matrix.zero_apply, Fin.sum_univ_two,
       Fin.sum_univ_four, Matrix.of_apply, Matrix.cons_val, Fin.zero_eta, Fin.mk_one,
       Fin.reduceFinMk, Fin.reduceEq, ite_true, ite_false]
-  · linear_combination (-s^2) * hr2 + (-4) * hs2
-  · ring
-  · ring
-  · linear_combination (-s^2) * hr2 + (-4) * hs2
-  · linear_combination (-lam * s / 2) * hr2
-  · linear_combination (-lam * s / 2) * hr2
-  · ring
-  · ring
-  · linear_combination (-lam * s / 2) * hr2
-  · linear_combination (lam * s / 2) * hr2
-  · ring
-  · ring
-  · linear_combination (-lam * s / 2) * hr2
-  · linear_combination (-lam * s / 2) * hr2
-  · linear_combination (-lam * s / 2) * hr2
-  · linear_combination (lam * s / 2) * hr2
-  · ring
-  · ring
-  · ring
-  · ring
-  · linear_combination (-lam^2 / 2) * hr2 + (-2) * hs2
-  · ring
-  · linear_combination (-r) * hs2
-  · linear_combination (r) * hs2
-  · ring
-  · linear_combination (-lam^2 / 2) * hr2 + (-2) * hs2
-  · linear_combination (-r) * hs2
-  · linear_combination (-r) * hs2
-  · linear_combination (-r) * hs2
-  · linear_combination (-r) * hs2
-  · linear_combination (-lam^2/2 - s^2) * hr2 + (-2) * hs2
-  · ring
-  · linear_combination (r) * hs2
-  · linear_combination (-r) * hs2
-  · ring
-  · linear_combination (-lam^2/2 - s^2) * hr2 + (-2) * hs2
+  all_goals grind
 
 /-- For every `lam ∈ [0, 1]`, `(chiralFiducialCov lam)² = -1`.
 Source: arXiv:2011.12127, lines 2544, 2557–2573; arXiv:1405.0447, lines 179, 267, 282–297. -/
@@ -563,22 +528,7 @@ private lemma chiralWitnessPoly_mul_virtual {lam r zx zy : ℂ}
     simp only [chiralWitnessPoly, chiralDetPoly, Matrix.mul_apply, Fin.sum_univ_four,
       Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val, Fin.zero_eta, Fin.mk_one,
       Fin.reduceFinMk]
-  · linear_combination (lam * zy - lam - zy - zy⁻¹ + 2) * hx + (-lam * (lam * zx * zy - lam * zx *
-      zy⁻¹ + 2 * lam * zx - lam * zx⁻¹ * zy - lam * zx⁻¹ * zy⁻¹ + 4 * lam * zx⁻¹ + 2 * lam * zy⁻¹
-      - 6 * lam + 2 * zx * zy⁻¹ - 2 * zx + 2 * zx⁻¹ * zy⁻¹ - 2 * zx⁻¹ - 4 * zy⁻¹ + 4) / 4) * hr
-  · linear_combination (-lam * zy + lam + zy + zy⁻¹ - 2) * hx + (-lam * (lam * zx * zy + lam * zx
-      * zy⁻¹ - 4 * lam * zx - lam * zx⁻¹ * zy + lam * zx⁻¹ * zy⁻¹ - 2 * lam * zx⁻¹ - 2 * lam *
-      zy⁻¹ + 6 * lam - 2 * zx * zy⁻¹ + 2 * zx - 2 * zx⁻¹ * zy⁻¹ + 2 * zx⁻¹ + 4 * zy⁻¹ - 4) / 4) * hr
-  · linear_combination (-lam * r * (zx - zx⁻¹) / 2) * hy
-  · linear_combination (-r * (lam - 2) * (zx + zx⁻¹ - 2) / 2) * hy
-  · linear_combination (-lam * zy⁻¹ + lam + zy + zy⁻¹ - 2) * hx + (-lam * (lam * zx * zy - lam *
-      zx * zy⁻¹ - 2 * lam * zx + lam * zx⁻¹ * zy + lam * zx⁻¹ * zy⁻¹ - 4 * lam * zx⁻¹ - 2 * lam *
-      zy + 6 * lam - 2 * zx * zy + 2 * zx - 2 * zx⁻¹ * zy + 2 * zx⁻¹ + 4 * zy - 4) / 4) * hr
-  · linear_combination (-lam * zy⁻¹ + lam + zy + zy⁻¹ - 2) * hx + (-lam * (lam * zx * zy + lam *
-      zx * zy⁻¹ - 4 * lam * zx + lam * zx⁻¹ * zy - lam * zx⁻¹ * zy⁻¹ - 2 * lam * zx⁻¹ - 2 * lam *
-      zy + 6 * lam - 2 * zx * zy + 2 * zx - 2 * zx⁻¹ * zy + 2 * zx⁻¹ + 4 * zy - 4) / 4) * hr
-  · linear_combination (-r * (lam - 2) * (zx + zx⁻¹ - 2) / 2) * hy
-  · linear_combination (-lam * r * (zx - zx⁻¹) / 2) * hy
+  all_goals grind
 
 private lemma chiralWitnessPoly_mul_YBase_transpose {lam r zx zy : ℂ} (hr : r ^ 2 = 2) :
     let cx := (zx + zx⁻¹) / 2
@@ -594,12 +544,7 @@ private lemma chiralWitnessPoly_mul_YBase_transpose {lam r zx zy : ℂ} (hr : r 
     simp only [chiralWitnessPoly, chiralDetPoly, Matrix.mul_apply, Fin.sum_univ_four,
       Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val, Fin.zero_eta, Fin.mk_one,
       Matrix.add_apply, Matrix.transpose_apply, cx, cy, dz, dx, dy]
-  · linear_combination (-lam^2 * (lam - 1) * (zx - zx⁻¹) * (zy - 1) / 2) * hr
-  · linear_combination (lam * (lam - 1) * (zx + zx⁻¹ - 2) * (lam * zy⁻¹ - 3 * lam - 2 * zy⁻¹ +
-      2) / 2) * hr
-  · linear_combination (-lam * (lam - 1) * (zx + zx⁻¹ - 2) * (lam * zy - 3 * lam - 2 * zy + 2) / 2)
-      * hr
-  · linear_combination (lam^2 * (lam - 1) * (zx - zx⁻¹) * (zy⁻¹ - 1) / 2) * hr
+  all_goals grind
 
 /-- Exact closed-form Bloch-sphere representation of `chiralPhysicalCov lam kx ky` away from
 `(2πℤ)²`. Source: arXiv:2011.12127, lines 2546, 2555–2573; arXiv:1405.0447, lines 189–209,

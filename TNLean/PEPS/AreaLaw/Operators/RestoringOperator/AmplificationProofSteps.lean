@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaSites
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaTransport
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.GoodRealizationUnitary
 import QICLean.ManyBody.Entropy.MutualInformationPerturbation
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.Analysis.Norm.RootChannel
@@ -16,22 +15,15 @@ import QICLean.Analysis.Norm.RootChannel
 # Steps of the proof of Proposition 10.2 on the enlarged sites
 
 The proof of Proposition 10.2 (`prop:amplification`) works on the physical sites enlarged by
-two copies `s', e'` of the target `X`. This module states its last two steps on those sites.
-
-* The polar correction: from the estimates of a good clock realization, stated in the
-  coordinates `physical × (s', e')`, some unitary acting on `N ⊔ s'` moves the copied vector
-  `φ` to within `a + √(2a + 6ε + 9ε²)` of the restored vector `η`, when the restoring
-  operator acts on `N ⊔ s'` and the truncated product acts on the physical region `N`.
-* The entropy comparison: if such a unitary moves `φ` to within `C₁ n^(-K/2)` of `η`, then
-  every part of `X` has mutual information at most `8 √C₁ (1 + C₂) n^(-M)` in `Ω` with every
-  physical set avoiding `N`, where `|X| log q ≤ C₂ n²`.
+two copies `s', e'` of the target `X`. This module states its last step on those sites, the
+entropy comparison: if a unitary acting on `N ⊔ s'` moves the copied vector `φ` to within
+`C₁ n^(-K/2)` of the restored vector `η`, then every part of `X` has mutual information at most
+`8 √C₁ (1 + C₂) n^(-M)` in `Ω` with every physical set avoiding `N`, where `|X| log q ≤ C₂ n²`.
 
 It also records the supports of the restoring and column operators on these sites.
 
 ## Main statements
 
-* `TNLean.PEPS.AreaLaw.exists_ancilla_unitary_of_good_realization`: the polar correction on
-  the enlarged sites.
 * `TNLean.PEPS.AreaLaw.mutualInformation_le_of_ancilla_unitary`: the entropy comparison on
   the enlarged sites.
 
@@ -39,8 +31,7 @@ It also records the supports of the restoring and column operators on these site
 
 * OpenAI, *A two-dimensional area law from a global spectral gap*, September 24, 2026,
   Proposition 10.2 (`prop:amplification`), `09-amplification.tex`, lines 330–356 (the
-  enlarged sites and the restoring operator), 501–545 (the polar correction) and 547–561
-  (the entropy comparison).
+  enlarged sites and the restoring operator) and 547–561 (the entropy comparison).
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
@@ -96,94 +87,6 @@ theorem block_mem_supportedOperators_of_eq_sum {S : Finset ↥Λ} {α κ : Type*
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
   rw [hblock]
   exact sum_mem fun i _ => SMulMemClass.smul_mem _ (hP i)
-
-/-- **The polar correction on the enlarged sites.** Work in the coordinates
-`physical × (s', e')` of the enlarged sites. Let the restoring operator `R₀` act on `N ⊔ s'`
-and the truncated product `L'` act on the physical region `N`, and let `D, D_ret` be
-physical operators. For unit vectors `φ, η`, suppose that the ground component `g` of
-`ζ = R₀ φ` is fixed by `D` with `‖g‖ ≤ 1`, that `‖ζ‖ ≤ M₀`, that the excited component
-`‖D (ζ - g)‖`, the omitted events `‖(D - D_ret) ζ‖` and `M₀ ‖D_ret - L'‖` are at most `ε`,
-and that the adjoint error of `L' R₀` is at most `a`. Then some unitary acting on `N ⊔ s'`
-moves `φ` to within `a + √(2a + 6ε + 9ε²)` of `η`.
-Source: `09-amplification.tex`, lines 501–545. -/
-theorem exists_ancilla_unitary_of_good_realization {X N : Finset ↥Λ}
-    {R₀ : Matrix ((↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X))
-      ((↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X)) ℂ}
-    (hR₀ : R₀.submatrix (ancillaSplit q X) (ancillaSplit q X) ∈
-      ManyBody.supportedOperators (fun _ ↦ Fin q)
-          (N.disjSum (Finset.univ.disjSum ∅) : Finset (AncillaSites Λ X)))
-    {L' D Dret : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ}
-    (hL : L' ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) N)
-    {φ η g : (↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X) → ℂ}
-    (hφ : ‖WithLp.toLp 2 φ‖ = 1) (hη : ‖WithLp.toLp 2 η‖ = 1) {M₀ ε a : ℝ}
-    (hζ : ‖WithLp.toLp 2 (R₀ *ᵥ φ)‖ ≤ M₀)
-    (hg : (D ⊗ₖ (1 : Matrix (RegionalConfiguration q X × RegionalConfiguration q X)
-      (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)) *ᵥ g = g)
-    (hgn : ‖WithLp.toLp 2 g‖ ≤ 1)
-    (hexc : ‖WithLp.toLp 2 ((D ⊗ₖ (1 : Matrix (RegionalConfiguration q X ×
-      RegionalConfiguration q X) (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)) *ᵥ
-        (R₀ *ᵥ φ - g))‖ ≤ ε)
-    (hret : ‖WithLp.toLp 2 (((D - Dret) ⊗ₖ (1 : Matrix (RegionalConfiguration q X ×
-      RegionalConfiguration q X) (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)) *ᵥ
-        (R₀ *ᵥ φ))‖ ≤ ε)
-    (htrunc : M₀ * ‖Dret - L'‖ ≤ ε)
-    (hadj : ‖WithLp.toLp 2 (((L' ⊗ₖ (1 : Matrix (RegionalConfiguration q X ×
-      RegionalConfiguration q X) (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)) *
-        R₀)ᴴ *ᵥ η) - WithLp.toLp 2 φ‖ ≤ a) :
-    ∃ U : Matrix (AncillaSites Λ X → Fin q) (AncillaSites Λ X → Fin q) ℂ,
-      U ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-          (N.disjSum (Finset.univ.disjSum ∅) : Finset (AncillaSites Λ X)) ∧
-          Uᴴ * U = 1 ∧
-      ‖WithLp.toLp 2 (U *ᵥ (φ ∘ ancillaSplit q X)) - WithLp.toLp 2 (η ∘ ancillaSplit q X)‖ ≤
-        a + √(2 * a + 6 * ε + 9 * ε ^ 2) := by
-  set sp := ancillaSplit q X with hspdef
-  set I₂ := (1 : Matrix (RegionalConfiguration q X × RegionalConfiguration q X)
-    (RegionalConfiguration q X × RegionalConfiguration q X) ℂ) with hI₂def
-  have hT (A : Matrix ((↥Λ → Fin q) × (RegionalConfiguration q X ×
-      RegionalConfiguration q X)) ((↥Λ → Fin q) × (RegionalConfiguration q X ×
-        RegionalConfiguration q X)) ℂ)
-      (v : (↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X) → ℂ) :
-      A.submatrix sp sp *ᵥ (v ∘ sp) = (A *ᵥ v) ∘ sp := by
-    rw [submatrix_mulVec_equiv, Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
-  have hTn (v : (↥Λ → Fin q) × (RegionalConfiguration q X ×
-      RegionalConfiguration q X) → ℂ) : ‖WithLp.toLp 2 (v ∘ sp)‖ = ‖WithLp.toLp 2 v‖ :=
-    EuclideanSpace.norm_toLp_comp_equiv sp v
-  have hsubk (A B : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ) :
-      (A - B) ⊗ₖ I₂ = A ⊗ₖ I₂ - B ⊗ₖ I₂ := by
-    ext i j
-    simp only [kroneckerMap_apply, Matrix.sub_apply, sub_mul]
-  refine exists_supported_unitary_of_good_realization _ hR₀
-    (kronecker_one_submatrix_ancillaSplit_mem_supportedOperators hL)
-    (D := (D ⊗ₖ I₂).submatrix sp sp) (Dret := (Dret ⊗ₖ I₂).submatrix sp sp) (g := g ∘ sp)
-    (M₀ := M₀) (ε := ε) (a := a)
-    (by rw [hTn]; exact hφ) (by rw [hTn]; exact hη) (by rw [hT, hTn]; exact hζ)
-    (by rw [hT, hg]) (by rw [hTn]; exact hgn) ?_ ?_ ?_ ?_
-  · have hsub : R₀.submatrix sp sp *ᵥ (φ ∘ sp) - g ∘ sp = (R₀ *ᵥ φ - g) ∘ sp := by
-      rw [hT]
-      rfl
-    rw [hsub, hT, hTn]
-    exact hexc
-  · have hsub : (D ⊗ₖ I₂).submatrix sp sp - (Dret ⊗ₖ I₂).submatrix sp sp =
-        ((D - Dret) ⊗ₖ I₂).submatrix sp sp := by
-      rw [hsubk]
-      rfl
-    rw [hT, hsub, hT, hTn]
-    exact hret
-  · have hsub : (Dret ⊗ₖ I₂).submatrix sp sp - (L' ⊗ₖ I₂).submatrix sp sp =
-        ((Dret - L') ⊗ₖ I₂).submatrix sp sp := by
-      rw [hsubk]
-      rfl
-    rw [hsub]
-    exact (mul_le_mul_of_nonneg_left ((norm_submatrix_equiv_le _ _).trans
-      (l2_opNorm_kronecker_one_le _)) ((norm_nonneg _).trans hζ)).trans htrunc
-  · have hprod : (L' ⊗ₖ I₂).submatrix sp sp * R₀.submatrix sp sp =
-        ((L' ⊗ₖ I₂) * R₀).submatrix sp sp := by
-      rw [submatrix_mul_equiv]
-    rw [hprod, conjTranspose_submatrix, hT, ← WithLp.toLp_sub]
-    have hcomp : (((L' ⊗ₖ I₂) * R₀)ᴴ *ᵥ η) ∘ sp - φ ∘ sp =
-        (((L' ⊗ₖ I₂) * R₀)ᴴ *ᵥ η - φ) ∘ sp := rfl
-    rw [hcomp, hTn, WithLp.toLp_sub]
-    exact hadj
 
 /-- The copy `e'` of a part of the target is disjoint from every physical region. -/
 theorem disjoint_ancillaCopyRegion_ancillaPhysicalRegion {X : Finset ↥Λ}
@@ -314,9 +217,9 @@ theorem norm_toLp_single_eq_one {α : Type*} [Fintype α] [DecidableEq α] (a : 
 
 /-- The final scale estimate: `4ε + √(14ε + 9ε²) ≤ 9 √ε` for `0 ≤ ε ≤ 1`. -/
 theorem unitary_error_le {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :
-    (3 * ε + ε) + √(2 * (3 * ε + ε) + 6 * ε + 9 * ε ^ 2) ≤ 9 * √ε := by
+    4 * ε + √(2 * (4 * ε) + 2 * (3 * ε) + (3 * ε) ^ 2) ≤ 9 * √ε := by
   have hs : ε ≤ √ε := Real.le_sqrt_of_sq_le (by nlinarith)
-  have hsq : √(2 * (3 * ε + ε) + 6 * ε + 9 * ε ^ 2) ≤ 5 * √ε := by
+  have hsq : √(2 * (4 * ε) + 2 * (3 * ε) + (3 * ε) ^ 2) ≤ 5 * √ε := by
     rw [show (5 : ℝ) * √ε = √(25 * ε) by
       rw [Real.sqrt_mul (by norm_num), show √(25 : ℝ) = 5 by
         rw [show (25 : ℝ) = 5 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]]

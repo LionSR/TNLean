@@ -182,42 +182,6 @@ section GeneralMultigraphGauge
 variable {Vertex Edge V : Type*} [Fintype Vertex] [Fintype Edge]
 variable [DecidableEq Vertex] [DecidableEq Edge] [Fintype V]
 
-omit [DecidableEq Edge] [Fintype V] in
-private theorem endpoint_prod_gauge
-    (tail head : Edge → Vertex) (L R : Vertex → Matrix V V ℂ)
-    (β β' : EndpointConfig (fun _ : Edge => V)) :
-    (∏ e : Edge,
-      L (head e) (β (e, true)) (β' (e, true)) *
-        R (tail e) (β' (e, false)) (β (e, false))) =
-      ∏ v : Vertex, ∏ p : IncidentEndpoint tail head v,
-        if p.val.2 then
-          L v (endpointSiteEquiv tail head (fun _ => V) β v p)
-            (endpointSiteEquiv tail head (fun _ => V) β' v p)
-        else
-          R v (endpointSiteEquiv tail head (fun _ => V) β' v p)
-            (endpointSiteEquiv tail head (fun _ => V) β v p) := by
-  have h1 : (∏ e : Edge,
-      L (head e) (β (e, true)) (β' (e, true)) *
-        R (tail e) (β' (e, false)) (β (e, false))) =
-      ∏ p : Endpoint Edge,
-        if p.2 then L (endpointVertex tail head p) (β p) (β' p)
-        else R (endpointVertex tail head p) (β' p) (β p) := by
-    rw [Fintype.prod_prod_type]
-    refine Finset.prod_congr rfl fun e _ => ?_
-    rw [Fintype.prod_bool]
-    simp [endpointVertex]
-  rw [h1]
-  let E : Endpoint Edge ≃ (v : Vertex) × IncidentEndpoint tail head v :=
-    { toFun := fun p => ⟨endpointVertex tail head p, ⟨p, rfl⟩⟩
-      invFun := fun q => q.2.val
-      left_inv := fun _ => rfl
-      right_inv := fun ⟨_, ⟨_, h⟩⟩ => by subst h; rfl }
-  rw [← E.symm.prod_comp, Fintype.prod_sigma]
-  refine Finset.prod_congr rfl fun v _ => Finset.prod_congr rfl fun p _ => ?_
-  have hp : endpointVertex tail head p.val = v := p.property
-  simp only [E, Equiv.coe_fn_symm_mk, endpointSiteEquiv, Equiv.coe_fn_mk]
-  cases hb : p.val.2 <;> simp [hp]
-
 /-- Vertex-level gauge absorption on any finite directed multigraph
 `DependentBondNetwork.network`. Transforming every bond matrix by
 `L (head e) * O e * R (tail e)` leaves the full contraction unchanged whenever
@@ -235,60 +199,17 @@ theorem network_gauge_eq
         (fun e => L (head e) * O e * R (tail e)) (fun _ => PUnit.unit.{1}) =
       network tail head (fun _ => V) (fun v η (_ : PUnit.{1}) => A v η)
         O (fun _ => PUnit.unit.{1}) := by
-  unfold network bondWeight
-  have hmul (e : Edge) (a b : V) :
-      (L (head e) * O e * R (tail e)) a b =
-        ∑ p : V × V, L (head e) a p.1 * R (tail e) p.2 b * O e p.1 p.2 := by
-    rw [Matrix.mul_apply, Fintype.sum_prod_type]
-    conv_lhs =>
-      arg 2
-      ext x
-      rw [Matrix.mul_apply, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun a' _ => Finset.sum_congr rfl fun b' _ => ?_
-    ring
-  have hexp (β : EndpointConfig (fun _ : Edge => V)) :
-      (∏ e : Edge, (L (head e) * O e * R (tail e)) (β (e, true)) (β (e, false))) =
-        ∑ β' : EndpointConfig (fun _ : Edge => V),
-          (∏ e : Edge, L (head e) (β (e, true)) (β' (e, true)) *
-            R (tail e) (β' (e, false)) (β (e, false))) *
-          ∏ e : Edge, O e (β' (e, true)) (β' (e, false)) := by
-    simp_rw [hmul, Fintype.prod_sum, Finset.prod_mul_distrib]
-    let eCfg : (Edge → V × V) ≃ EndpointConfig (fun _ : Edge => V) :=
-      { toFun := fun f p => if p.2 then (f p.1).1 else (f p.1).2
-        invFun := fun β' e => (β' (e, true), β' (e, false))
-        left_inv := fun _ => rfl
-        right_inv := fun β' => by funext ⟨e, b⟩; cases b <;> rfl }
-    rw [← eCfg.sum_comp]
-    refine Finset.sum_congr rfl fun f _ => ?_
-    simp [eCfg]
-  simp_rw [hexp, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun β' _ => ?_
-  have hfactor :
-      (∑ β : EndpointConfig (fun _ : Edge => V),
-        (∏ e : Edge, L (head e) (β (e, true)) (β' (e, true)) *
-          R (tail e) (β' (e, false)) (β (e, false))) *
-        (∏ e : Edge, O e (β' (e, true)) (β' (e, false))) *
-        ∏ v : Vertex, A v (endpointSiteEquiv tail head (fun _ => V) β v)) =
-      (∏ e : Edge, O e (β' (e, true)) (β' (e, false))) *
-        ∑ β : EndpointConfig (fun _ : Edge => V),
-          (∏ e : Edge, L (head e) (β (e, true)) (β' (e, true)) *
-            R (tail e) (β' (e, false)) (β (e, false))) *
-          ∏ v : Vertex, A v (endpointSiteEquiv tail head (fun _ => V) β v) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun β _ => ?_
-    ring
-  rw [hfactor]
+  let M (p : Endpoint Edge) : Matrix V V ℂ := if p.2 then (L (head p.1))ᵀ else R (tail p.1)
+  have h := network_endpointMatrix tail head (fun _ ↦ V) M
+    (fun v η (_ : PUnit.{1}) ↦ A v η) O (fun _ ↦ PUnit.unit)
+  simp only [M, Bool.false_eq_true, ↓reduceIte, Matrix.transpose_transpose] at h
+  rw [← h]
   congr 1
-  simp_rw [endpoint_prod_gauge tail head L R _ β', ← Finset.prod_mul_distrib]
-  rw [← (endpointSiteEquiv tail head (fun _ => V)).symm.sum_comp]
-  simp only [Equiv.apply_symm_apply]
-  rw [← Fintype.prod_sum (fun v η =>
-    (∏ p : IncidentEndpoint tail head v,
-      if p.val.2 then L v (η p) (endpointSiteEquiv tail head (fun _ => V) β' v p)
-      else R v (endpointSiteEquiv tail head (fun _ => V) β' v p) (η p)) * A v η)]
-  exact Finset.prod_congr rfl fun v _ => hA v _
+  funext v η' _
+  rw [← hA v η']
+  refine Finset.sum_congr rfl fun η _ ↦ congrArg (· * _) (Finset.prod_congr rfl fun p _ ↦ ?_)
+  obtain ⟨⟨e, b⟩, rfl⟩ := p
+  cases b <;> rfl
 
 end GeneralMultigraphGauge
 
@@ -711,25 +632,12 @@ theorem squareDualPath_openCoefficient_eq
               (squareOpenBondMatrices U (squareDualFluxLabels g p)) e *
             U (kOpt (squareOpenTail e))⁻¹ := by
       funext e
-      cases e with
-      | horiz e =>
-        simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet,
-          squareOpenBondMatrices, heq, squareBondGauge, kOpt, map_mul]
-      | vert e =>
-        simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet,
-          squareOpenBondMatrices, heq, squareBondGauge, kOpt, map_mul]
-      | leftBdy y =>
-        have hk0 : k (0, y) = 1 := hk (0, y) (by simp [squareInteriorVertices])
-        simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet, kOpt, hk0]
-      | rightBdy y =>
-        have hkW : k (Fin.last W, y) = 1 := hk (Fin.last W, y) (by simp [squareInteriorVertices])
-        simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet, kOpt, hkW]
-      | topBdy x =>
-        have hkH : k (x, Fin.last H) = 1 := hk (x, Fin.last H) (by simp [squareInteriorVertices])
-        simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet, kOpt, hkH]
-      | bottomBdy x =>
-        have hk0 : k (x, 0) = 1 := hk (x, 0) (by simp [squareInteriorVertices])
-        simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet, kOpt, hk0]
+      have hl (y) : k (0, y) = 1 := hk _ (by simp [squareInteriorVertices])
+      have hr (y) : k (Fin.last W, y) = 1 := hk _ (by simp [squareInteriorVertices])
+      have ht (x) : k (x, Fin.last H) = 1 := hk _ (by simp [squareInteriorVertices])
+      have hb (x) : k (x, 0) = 1 := hk _ (by simp [squareInteriorVertices])
+      cases e <;> simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet,
+        squareOpenBondMatrices, heq, squareBondGauge, kOpt, map_mul, hl, hr, ht, hb]
     rw [hbond]
     apply network_gauge_eq squareOpenTail squareOpenHead
       (fun v η => deltaCompletedTensor squareOpenTail squareOpenHead (squareOpenSiteSet W H)

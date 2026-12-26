@@ -204,28 +204,21 @@ theorem exists_mem_facetPolygon_of_le_add {S : Set (ℤ × ℤ × ℤ)}
     set r₁ : ℝ := a * z.1 + b * z.2 - n
     set r₂ : ℝ := a' * z.1 + b' * z.2 - n'
     set D : ℝ := a * b' - a' * b
-    have hDz : ((a * b' - a' * b : ℤ) : ℝ) ≠ 0 := by exact_mod_cast hdet
-    have hD : D ≠ 0 := by simpa [D] using hDz
     have hD1 : 1 ≤ |D| := by
-      have : (1 : ℤ) ≤ |a * b' - a' * b| := Int.one_le_abs hdet
-      have : (1 : ℝ) ≤ |((a * b' - a' * b : ℤ) : ℝ)| := by
-        rw [← Int.cast_abs]; exact_mod_cast this
+      have : (1 : ℝ) ≤ ((|a * b' - a' * b| : ℤ) : ℝ) := by exact_mod_cast Int.one_le_abs hdet
       simpa [D] using this
+    have hD : D ≠ 0 := abs_pos.mp (one_pos.trans_le hD1)
     set v : ℝ × ℝ := (z.1 - (b' * r₁ - b * r₂) / D, z.2 - (a * r₂ - a' * r₁) / D)
     have hv₁ : (a : ℝ) * v.1 + b * v.2 = n := by
-      have e : (a : ℝ) * (b' * r₁ - b * r₂) + b * (a * r₂ - a' * r₁) = D * r₁ := by
-        simp only [D]; ring
-      have : (a : ℝ) * v.1 + b * v.2 =
-          a * z.1 + b * z.2 - (a * (b' * r₁ - b * r₂) + b * (a * r₂ - a' * r₁)) / D := by
-        simp only [v]; ring
-      rw [this, e, mul_div_cancel_left₀ _ hD]; simp only [r₁]; ring
+      simp only [v]
+      field_simp
+      simp only [D, r₁, r₂]
+      ring
     have hv₂ : (a' : ℝ) * v.1 + b' * v.2 = n' := by
-      have e : (a' : ℝ) * (b' * r₁ - b * r₂) + b' * (a * r₂ - a' * r₁) = D * r₂ := by
-        simp only [D]; ring
-      have : (a' : ℝ) * v.1 + b' * v.2 =
-          a' * z.1 + b' * z.2 - (a' * (b' * r₁ - b * r₂) + b' * (a * r₂ - a' * r₁)) / D := by
-        simp only [v]; ring
-      rw [this, e, mul_div_cancel_left₀ _ hD]; simp only [r₂]; ring
+      simp only [v]
+      field_simp
+      simp only [D, r₁, r₂]
+      ring
     obtain ⟨i, j, hij⟩ := exists_int_eq_of_isBeltFacet hf hg hdet hv₁ hv₂
     have hdiv {x : ℝ} : |x / D| ≤ |x| := by
       rw [abs_div]; exact div_le_self (abs_nonneg _) hD1

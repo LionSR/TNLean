@@ -7,60 +7,50 @@ normalization of the transformed Kraus operators directly.
 \section{Canonical-gauge algebra}
 \label{sec:app_qpf_gauge}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A',B}{mps, blue}
+\end{tntensors}
 For the right-canonical gauge in
-Theorem~\cite[``Right-canonical (unital) gauge'']{QICLean2026Blueprint}, each summand becomes
-\begin{align}
-    (S^{-1}A^iS)(S^{-1}A^iS)^\dagger
-     & =S^{-1}A^iSS^\dagger(A^i)^\dagger(S^\dagger)^{-1}
-    \notag                                               \\
-     & =S^{-1}A^i\rho(A^i)^\dagger(S^\dagger)^{-1}.
-    \notag
-\end{align}
-Hence
-\begin{align}
-    \sum_iA'^i(A'^i)^\dagger
-     & =S^{-1}\E_A(\rho)(S^\dagger)^{-1}
-    =S^{-1}\rho(S^\dagger)^{-1}
-    =\Id.
-    \notag
-\end{align}
+Theorem~\cite[``Right-canonical (unital) gauge'']{QICLean2026Blueprint}, the tensor is $A'^i=S^{-1}A^iS$ with
+$SS^\dagger=\rho$ and $\E_A(\rho)=\rho$. Hence
+\begin{tnmath}
+    \begin{align*}
+        \sum_iA'^i(A'^i)^\dagger = \tn{ A' & ) \\ \bar A' & }
+         & = \tn{ S^{-1} & A & S & ) \\ \bar S^{-1} & \bar A & \bar S & }
+         &  & \\
+         & = \tn{ S^{-1} & A & \rho) \\ \bar S^{-1} & \bar A & }
+         &  & (SS^\dagger=\rho) \\
+         & = \tn{ S^{-1} & \rho) \\ \bar S^{-1} & } = \tn{ ) } = \Id
+         &  & (\E_A(\rho)=\rho).
+    \end{align*}
+\end{tnmath}
 For the left-canonical gauge in Theorem~\cite[``Left-canonical (trace-preserving) gauge'']{QICLean2026Blueprint},
-\begin{align}
-    (SA^iS^{-1})^\dagger(SA^iS^{-1})
-     & =(S^\dagger)^{-1}(A^i)^\dagger S^\dagger SA^iS^{-1}
-    \notag                                                 \\
-     & =(S^\dagger)^{-1}(A^i)^\dagger\sigma A^iS^{-1},
-    \notag
-\end{align}
-and therefore
-\begin{align}
-    \sum_i(A'^i)^\dagger A'^i
-     & =(S^\dagger)^{-1}
-    \left(\sum_i(A^i)^\dagger\sigma A^i\right)S^{-1}
-    =(S^\dagger)^{-1}\sigma S^{-1}
-    =\Id.
-    \notag
-\end{align}
+the tensor is $A'^i=SA^iS^{-1}$ with $S^\dagger S=\sigma$ and $\E_A^\dagger(\sigma)=\sigma$, and
+\begin{tnmath}
+    \begin{align*}
+        \sum_i(A'^i)^\dagger A'^i = \tn{ ( & A' \\ & \bar A' }
+         & = \tn{ ( & S & A & S^{-1} \\ & \bar S & \bar A & \bar S^{-1} }
+         &  & \\
+         & = \tn{ (\sigma & A & S^{-1} \\ & \bar A & \bar S^{-1} }
+         &  & (S^\dagger S=\sigma) \\
+         & = \tn{ (\sigma & S^{-1} \\ & \bar S^{-1} } = \tn{ ( } = \Id
+         &  & (\E_A^\dagger(\sigma)=\sigma).
+    \end{align*}
+\end{tnmath}
 Finally, for the square-root gauge
-(\ref{eq:qpf_tp_gauge}), self-adjointness of $\sigma^{1/2}$ gives
-\begin{align}
-    (B^i)^\dagger B^i
-     & =\sigma^{-1/2}(A^i)^\dagger
-    \sigma^{1/2}\sigma^{1/2}A^i\sigma^{-1/2}
-    \notag                                                 \\
-     & =\sigma^{-1/2}(A^i)^\dagger\sigma A^i\sigma^{-1/2}.
-    \notag
-\end{align}
-Summing, substituting the adjoint fixed-point equation, and cancelling the
-outer square-root factors yields
-\begin{align}
-    \sum_i(B^i)^\dagger B^i
-     & =\sigma^{-1/2}
-    \left(\sum_i(A^i)^\dagger\sigma A^i\right)\sigma^{-1/2}
-    =\sigma^{-1/2}\sigma\sigma^{-1/2}
-    =\Id.
-    \notag
-\end{align}
+(\ref{eq:qpf_tp_gauge}), $\sigma^{1/2}$ is self-adjoint and $\sigma^{1/2}\sigma^{1/2}=\sigma$, so that
+\begin{tnmath}
+    \begin{align*}
+        \sum_i(B^i)^\dagger B^i = \tn{ ( & B \\ & \bar B }
+         & = \tn{ ( & \sigma^{1/2} & A & \sigma^{-1/2} \\ & \bar\sigma^{1/2} & \bar A & \bar\sigma^{-1/2} }
+         &  & \\
+         & = \tn{ (\sigma & A & \sigma^{-1/2} \\ & \bar A & \bar\sigma^{-1/2} }
+         &  & (\sigma^{1/2}\sigma^{1/2}=\sigma) \\
+         & = \tn{ (\sigma & \sigma^{-1/2} \\ & \bar\sigma^{-1/2} } = \tn{ ( } = \Id
+         &  & (\E_A^\dagger(\sigma)=\sigma).
+    \end{align*}
+\end{tnmath}
 
 
 \begin{lemma}[Square-root trace-preserving gauge is a gauge equivalence]%
@@ -69,7 +59,10 @@ outer square-root factors yields
     \leanok
     \uses{def:gauge_equiv}
     If $\sigma$ is positive definite and $B$ is defined by
-    (\ref{eq:qpf_tp_gauge}), then $A$ and $B$ are gauge equivalent.
+    (\ref{eq:qpf_tp_gauge}), then $A$ and $B$ are gauge equivalent:
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ \sigma^{1/2} & A & \sigma^{-1/2} } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

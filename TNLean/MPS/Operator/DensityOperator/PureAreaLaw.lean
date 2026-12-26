@@ -10,6 +10,7 @@ import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 import TNLean.MPS.Tensor.Words.CyclicRotation
 import QICLean.Algebra.Combinatorics.IndexInduction
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Pure states as MPDOs and the pure-state area law
@@ -216,7 +217,7 @@ theorem pureBlockEntropy_complement (A : MPSTensor d D) (N L : ℕ) (hL : L ≤ 
     rw [Matrix.smul_mul]; exact (Matrix.isHermitian_mul_conjTranspose_self W).smul hsa
   have hWcW : (Wᴴ * (c • W)).IsHermitian := by rw [Matrix.mul_smul]; exact hHWW
   have hmapH : ((c • (Wᴴ * W)).map (starRingEnd ℂ)).IsHermitian := by
-    rw [isHermitian_map_conj_eq_transpose hHWW]; exact hHWW.transpose
+    rw [← hHWW.transpose_eq_map_conj]; exact hHWW.transpose
   have e1 : MPSTensor.reducedPureBlockState A N L hL = (c • W) * Wᴴ :=
     (reducedPureBlockState_eq_gram A N L hL).trans (Matrix.smul_mul c W Wᴴ).symm
   have e2 : Wᴴ * (c • W) = c • (Wᴴ * W) := Matrix.mul_smul Wᴴ c W
@@ -368,6 +369,14 @@ theorem rank_reducedPureBlockState_le (A : MPSTensor d D) (N L : ℕ) (hL : L �
     _ ≤ Fintype.card (Fin D × Fin D) := Matrix.rank_le_card_width _
     _ = D * D := by simp [Fintype.card_prod]
 
+/-- An MPS whose vector on `N` sites is nonzero has positive bond dimension. -/
+theorem bondDim_pos_of_trace_pureState_ne_zero {N : ℕ} (A : MPSTensor d D)
+    (htr : Matrix.trace (pureState A N) ≠ 0) : 0 < D := by
+  rcases Nat.eq_zero_or_pos D with rfl | hD
+  · exact absurd (by simp [pureState, MPTensor.mpv, MPTensor.coeff, Matrix.trace,
+      Matrix.vecMulVec_apply]) htr
+  · exact hD
+
 /-- **Pure-state area-law upper bound.** The block entropy of an MPS pure state is
 bounded by twice the logarithm of the bond dimension, `S_L ≤ 2 log D`, uniformly
 in the block size `L` and the system size `N`.
@@ -377,9 +386,10 @@ two bonds cut by the block), and von Neumann entropy is bounded by the log of th
 rank.
 
 Source: arXiv:1606.00608, eq. line 599 (`S_L` bounded by a constant). -/
-theorem pureBlockEntropy_le (A : MPSTensor d D) (N L : ℕ) (hL : L ≤ N) (hD : 0 < D)
+theorem pureBlockEntropy_le (A : MPSTensor d D) (N L : ℕ) (hL : L ≤ N)
     (htr : Matrix.trace (pureState A N) ≠ 0) :
     pureBlockEntropy A N L hL ≤ 2 * Real.log D := by
+  have hD := bondDim_pos_of_trace_pureState_ne_zero A htr
   -- the reduced block state is a density matrix
   have hPSD : (reducedPureBlockState A N L hL).PosSemidef :=
     reducedPureBlockState_posSemidef A N L hL
@@ -443,12 +453,10 @@ For a pure state `I_L = 2 S_L` (the global entropy `S_N` vanishes and the block 
 its complement share the same Schmidt spectrum), so the bound follows from the
 pure-state block-entropy bound `S_L ≤ 2 log D`.
 
-For a general (mixed) MPDO the analogous bound `I_L ≤ 4 log D` is a cited external
-result (arXiv:1606.00608, line 1319, attributing it to Wolf et al.'s mutual-information
-area law); arXiv:1606.00608 itself proves only the monotonicity `I_L ≤ I_{L+1}`
-(`MPOTensor.mutualInfoChain_monotone`). -/
+The analogous bound for a general MPDO (arXiv:1606.00608, line 1319) is
+`MPOTensor.IsMPDO.mutualInfoChain_le_four_log_bondDim`. -/
 theorem mutualInfoChain_doubledTensor_le (A : MPSTensor d D) (N L : ℕ) (hL : L ≤ N)
-    (hD : 0 < D) (htr : Matrix.trace (MPSTensor.pureState A N) ≠ 0) :
+    (htr : Matrix.trace (MPSTensor.pureState A N) ≠ 0) :
     (doubledTensor A).mutualInfoChain N L hL (doubledTensor_posSemidef A N) ≤ 4 * Real.log D := by
   rw [mutualInfoChain_doubledTensor A N L hL htr]
-  linarith [MPSTensor.pureBlockEntropy_le A N L hL hD htr]
+  linarith [MPSTensor.pureBlockEntropy_le A N L hL htr]

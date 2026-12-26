@@ -123,8 +123,8 @@ end MPUCircuit
 
 namespace MPUCircuit.ArctanCircuit
 
-open Std.Sat
-open scoped Std.Sat.AIG
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 
 variable {α : Type} [Hashable α] [DecidableEq α] {aig : AIG α} {w : ℕ}
 
@@ -275,8 +275,8 @@ end MPUCircuit.ArctanCircuit
 
 namespace MPUCircuit
 
-open ManyBody QuantumCircuit Std.Sat
-open scoped Std.Sat.AIG
+open ManyBody QuantumCircuit Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 
 variable {α T : Type} [Hashable α] [DecidableEq α] [Fintype α] [Fintype T] [DecidableEq T]
 

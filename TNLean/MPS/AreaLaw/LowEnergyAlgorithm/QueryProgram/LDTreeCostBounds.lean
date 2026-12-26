@@ -6,384 +6,453 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeParameterEnvelopes
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeStep3Envelopes
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
+import QICLean.Spectral.LowEnergy.WindowExtraction
 
 /-!
-# Quasipolynomial query-cost bounds for the ALVV low-density algorithm
+# The quasipolynomial cost of the ALVV low-density algorithm
 
-This module combines the merge-tree envelopes of `LDTreeParameterEnvelopes` with the Step 3
-envelopes of `LDTreeStep3Envelopes` to prove a uniform quasipolynomial upper bound
-`exp(C * LL³ * (log(LL + 2))⁵)` (`LL = log(L + 2)`) on both the certified output MPS bond `Bout`
-and the total declared query cost `ldAlgorithmCostBound`:
+The bond dimension of the output and the declared cost of the low-density algorithm, with its energy
+estimates, are at most `exp (C Λ³ (log (Λ + 2))⁵)` for every scale `Λ` with `log (L + 2) ≤ Λ` and
+`log (L + 2) / μ ≤ Λ`, with one constant `C` for all instances (`ldAlgorithm_cost_le_quasipoly`).
 
-- `ldTree_node_bonds_le_quasipoly`: bounds `q ^ width`, `D`, `Bop`, `Bop ^ power`, `s`, `count`,
-  `ldTreeNodeBond`, `ldTreeMergeBond`, and `ldTreeWordImageBond` simultaneously by `exp(C * Q)`.
-- `ldMergeNodeCost_le_mul_pow`: elementary degree-`10` envelope `ldMergeNodeCost ≤ 11 * E ^ 10`
-  whenever every node dimension and bond is at most `E ≥ 1`.
-- `ldAlgorithmCostBound_le_quasipoly`: uniform `exp(C * LL³ * (log(LL + 2))⁵)` bound on both
-  `Bout` and `ldAlgorithmCostBound`.
+The constant is not computed. The instances form a type `LDCostData`; each parameter is shown to be
+at most `exp (O(Λ))`, `exp (O(Λ²))` or `exp (O(Λ³ (log (Λ + 2))⁵))` uniformly on it, and the cost is
+a polynomial in the parameters (`isExpBigO_ldAlgorithm_cost`).
 
-**Scope restriction (cost model, `ldMergeNodeCost_le_mul_pow` and
-`ldAlgorithmCostBound_le_quasipoly`):** these bounds apply to declared textbook polynomial query
-costs in exact arithmetic rather than to a bit-level running time or floating-point implementation;
-see `docs/paper-gaps/alvv16_cost_model.tex`.
+**Scope restriction (cost model):** the bounds are on declared costs in exact arithmetic, not on the
+running time of an implementation; see `docs/paper-gaps/alvv16_cost_model.tex`.
 
-Source: ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`, lines 1869–1878).
+Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1` and Theorem 6.3 (`t:alg2`, lines 1869–1878).
 -/
 
 @[expose] public section
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
-open TNLean.MPS.AreaLaw
+open Asymptotics TNLean.MPS.AreaLaw
 
-section NodeBondAndDeclaredCost
+/-- The data of the low-density algorithm on which the constant in its cost does not depend: the
+length `L`, the bound `r` of the number of low energy states, the margin `μ`, the buffer `w`, the
+cutoffs `c₀ < c₁`, the accuracy `δ`, and a scale `Λ` with `log (L + 2) ≤ Λ` and
+`log (L + 2) / μ ≤ Λ`. Supporting ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`, lines
+1869–1878). -/
+structure LDCostData (etaLD C_r C_δ : ℝ) (p_r p_δ : ℕ) where
+  /-- The length of the chain. -/
+  L : ℕ
+  /-- A bound of the number of eigenvalues within `etaLD` of the least one. -/
+  r : ℕ
+  /-- The margin. -/
+  μ : ℝ
+  /-- The buffer lost at each level of the tree. -/
+  w : ℝ
+  /-- The cutoff of the output. -/
+  c₀ : ℝ
+  /-- The cutoff at the root of the tree. -/
+  c₁ : ℝ
+  /-- The accuracy of the output energies. -/
+  δ : ℝ
+  /-- The scale of the cost. -/
+  Λ : ℝ
+  two_le_L : 2 ≤ L
+  μ_pos : 0 < μ
+  μ_le : μ ≤ etaLD
+  log_le : Real.log ((L : ℝ) + 2) ≤ Λ
+  log_div_le : Real.log ((L : ℝ) + 2) / μ ≤ Λ
+  one_le_r : 1 ≤ r
+  r_le : (r : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r
+  w_pos : 0 < w
+  le_w : μ / (12 * Real.log ((L : ℝ) + 2)) ≤ w
+  w_le : w ≤ μ / (3 * Real.log (L : ℝ))
+  c₀_nonneg : 0 ≤ c₀
+  c₀_lt : c₀ < c₁
+  c₁_lt : c₁ < etaLD
+  le_sub : μ / (8 * Real.log ((L : ℝ) + 2)) ≤ c₁ - c₀
+  le_top : μ / 2 ≤ etaLD - c₁
+  δ_pos : 0 < δ
+  δ_inv_le : 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ
 
-/-- A decimal lower bound for the exponential of a natural number. -/
-private theorem pow_le_exp_natCast (n : ℕ) : (2.718 : ℝ) ^ n ≤ Real.exp (n : ℝ) := by
-  rw [← mul_one (n : ℝ), Real.exp_natCast_mul]
-  exact pow_le_pow_left₀ (by norm_num) (by linarith only [Real.exp_one_gt_d9]) n
+namespace LDCostData
 
-/-- **Simultaneous quasipolynomial envelope for all merge-tree dimensions and MPS/MPO bonds.** -/
-theorem ldTree_node_bonds_le_quasipoly {K' etaLD μ C_r : ℝ} {q p_r : ℕ}
-    (hK' : 0 < K') (hq : 2 ≤ q) (hμ : 0 < μ) (hμLD : μ ≤ etaLD) (hCr : 1 ≤ C_r) :
-    ∃ C : ℝ, 0 < C ∧
-      ∀ (L rG : ℕ) (w : ℝ), 2 ≤ L → 1 ≤ rG →
-        (rG : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r →
-        0 < w → μ / (12 * Real.log ((L : ℝ) + 2)) ≤ w → w ≤ μ / (3 * Real.log (L : ℝ)) →
-        let LL := Real.log ((L : ℝ) + 2)
-        let Q := LL ^ 3 * (Real.log (LL + 2)) ^ 5
-        let width := 4 * softLDTreeEll q w etaLD
-        let D := softLDGenerateCount q w etaLD
-        let Bop := softLDGenerateMPOBond L q w etaLD
-        let Etree := uniformLDBasisLogBound K' L q rG etaLD (3 * w) (1 / 10000)
-        let Dref := rG ^ 2 * ⌊Real.exp Etree⌋₊
-        let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-        let s := Nat.ceil (4096 * (rG : ℝ) *
-          (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
-        let power := Nat.clog D s
-        let count := D ^ power * s
-        ((q ^ width : ℕ) : ℝ) ≤ Real.exp (C * Q) ∧
-          (D : ℝ) ≤ Real.exp (C * Q) ∧
-          (Bop : ℝ) ≤ Real.exp (C * Q) ∧
-          ((Bop ^ power : ℕ) : ℝ) ≤ Real.exp (C * Q) ∧
-          (s : ℝ) ≤ Real.exp (C * Q) ∧
-          (count : ℝ) ≤ Real.exp (C * Q) ∧
-          (ldTreeNodeBond q width count xi : ℝ) ≤ Real.exp (C * Q) ∧
-          (ldTreeMergeBond q width count xi : ℝ) ≤ Real.exp (C * Q) ∧
-          (ldTreeWordImageBond q width D Bop power s count xi : ℝ) ≤ Real.exp (C * Q) := by
-  have hLD : 0 < etaLD := lt_of_lt_of_le hμ hμLD
-  obtain ⟨C_s, hCs, hsoft⟩ := ldTree_softGenerate_and_sampling_le_quasipoly (etaLD := etaLD)
-    (μ := μ) (C_r := C_r) (q := q) (p_r := p_r) hq hμ hμLD hCr
-  obtain ⟨C_Et, hCEt, hEt_bound⟩ := uniformLDBasisLogBound_le_quasipoly (p_r := p_r) hK' hLD hq hCr
-    (A_v := max 1 (4 / μ)) (A_e := 10) (le_max_left _ _) (by norm_num)
-  let cR : ℝ := Real.log C_r + (p_r : ℝ)
-  let cDref : ℝ := 2 * cR + C_Et
-  let cXi : ℝ := 9 + cDref
-  let cBnode : ℝ := 1 + 2 * C_s + 2 * cXi
-  let cBmerge : ℝ := 2 * C_s + cBnode
-  let cBword : ℝ := 2 * C_s + cBmerge
-  have hcCr_nn : 0 ≤ Real.log C_r := Real.log_nonneg hCr
-  have hcR_nn : 0 ≤ cR := by positivity
-  have hcDref_nn : 0 ≤ cDref := by positivity
-  have hcXi_nn : 0 ≤ cXi := by positivity
-  have hcBnode_nn : 0 ≤ cBnode := by positivity
-  have hcBmerge_nn : 0 ≤ cBmerge := by positivity
-  refine ⟨cBword, by positivity, ?_⟩
-  intro L rG w hL hrG1 hrG hw hw_lo hw_hi LL Q width D Bop Etree Dref xi s power count
-  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
-  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_log_add_two hL
-  have hLL_le_LL2 : LL ≤ LL ^ 2 := by nlinarith only [hLL1]
-  have hLL2_le_LL3 : LL ^ 2 ≤ LL ^ 3 := by nlinarith only [hLL1, hLL_le_LL2]
-  have hQ1 : 1 ≤ Q := by
-    have h1 : 1 ≤ LL ^ 3 := one_le_pow₀ hLL1
-    have h2 : 1 ≤ (Real.log (LL + 2)) ^ 5 := one_le_pow₀ hLLL1
-    dsimp only [Q]; nlinarith only [h1, h2]
-  have hLL_le_Q : LL ≤ Q := by
-    have h1 : LL ≤ LL ^ 3 := hLL_le_LL2.trans hLL2_le_LL3
-    have h2 : (1 : ℝ) ≤ (Real.log (LL + 2)) ^ 5 := one_le_pow₀ hLLL1
-    nlinarith only [h1, h2, hLL1]
-  have hLL2LLL4_le_Q : LL ^ 2 * (Real.log (LL + 2)) ^ 4 ≤ Q := by
-    have h45 : (Real.log (LL + 2)) ^ 4 ≤ (Real.log (LL + 2)) ^ 5 := by
-      have : 1 ≤ (Real.log (LL + 2)) ^ 4 := one_le_pow₀ hLLL1
-      nlinarith only [hLLL1, this]
-    exact mul_le_mul hLL2_le_LL3 h45 (by positivity) (by positivity)
-  have hL2_exp : (L : ℝ) + 2 ≤ Real.exp (1 * Q) := by
-    rw [one_mul]
-    calc (L : ℝ) + 2 = Real.exp LL := (Real.exp_log (by positivity)).symm
-      _ ≤ Real.exp Q := Real.exp_le_exp.mpr hLL_le_Q
-  obtain ⟨hqw_s, hD_s, hBop_s, hBopPow_s, hs_s, hcnt_s⟩ :
-      ((q ^ width : ℕ) : ℝ) ≤ Real.exp (C_s * Q) ∧ (D : ℝ) ≤ Real.exp (C_s * Q) ∧
-        (Bop : ℝ) ≤ Real.exp (C_s * Q) ∧ ((Bop ^ power : ℕ) : ℝ) ≤ Real.exp (C_s * Q) ∧
-        (s : ℝ) ≤ Real.exp (C_s * Q) ∧ (count : ℝ) ≤ Real.exp (C_s * Q) :=
-    hsoft L rG w hL hrG1 hrG hw hw_lo hw_hi
-  have hcount : count = D ^ power * s := rfl
-  change μ / (12 * LL) ≤ w at hw_lo
-  have hEt_bd : Etree ≤ C_Et * LL ^ 2 * (Real.log (LL + 2)) ^ 4 := by
-    refine hEt_bound L rG (3 * w) (1 / 10000) hL (by positivity) (by norm_num) (by norm_num)
-      hrG ?_ ?_
-    · have hlo : μ / (4 * LL) ≤ 3 * w :=
-        le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_left hw_lo zero_le_three)
-      have h1 : 1 / (3 * w) ≤ (4 / μ) * LL := by
-        have := one_div_le_one_div_of_le (by positivity) hlo
-        rw [one_div_div] at this
-        linarith only [this, show 4 * LL / μ = (4 / μ) * LL by ring]
-      exact h1.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith only [hLL1]))
-    · rw [one_div_one_div]
-      have h1 : Real.log (10000 : ℝ) ≤ 10 :=
-        (Real.log_le_iff_le_exp (by norm_num)).mpr ((by norm_num : (10000 : ℝ) ≤ 2.718 ^ 10).trans
-          (by simpa only [Nat.cast_ofNat] using pow_le_exp_natCast 10))
-      exact h1.trans (by linarith only [hLL1, hLL_le_LL2])
-  clear_value count power s Bop D width Etree Q
-  have hrG_exp : (rG : ℝ) ≤ Real.exp (cR * Q) := by
-    have h1 : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
-      hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith only) p_r)
-        (by linarith only [hCr]))
-    have h2 : C_r * ((L : ℝ) + 2) ^ p_r = Real.exp (Real.log C_r + (p_r : ℝ) * LL) := by
-      rw [Real.exp_add, Real.exp_log (by linarith only [hCr]), Real.exp_natCast_mul,
-        Real.exp_log (by positivity)]
-    rw [h2] at h1
-    exact h1.trans (Real.exp_le_exp.mpr (by
-      dsimp only [cR]; nlinarith only [hcCr_nn, hLL_le_Q, hQ1, Nat.cast_nonneg (α := ℝ) p_r]))
-  have hEt_le : Etree ≤ C_Et * Q := by
-    rw [mul_assoc] at hEt_bd
-    exact hEt_bd.trans (mul_le_mul_of_nonneg_left hLL2LLL4_le_Q hCEt.le)
-  have hDref_exp : (Dref : ℝ) ≤ Real.exp (cDref * Q) := by
-    have hfl : ((⌊Real.exp Etree⌋₊ : ℕ) : ℝ) ≤ Real.exp (C_Et * Q) :=
-      (Nat.floor_le (Real.exp_pos _).le).trans (Real.exp_le_exp.mpr hEt_le)
-    have hcast : (Dref : ℝ) = (rG : ℝ) ^ 2 * ((⌊Real.exp Etree⌋₊ : ℕ) : ℝ) := by
-      dsimp only [Dref]; push_cast; rfl
-    rw [hcast]
-    have h := mul_le_exp_of_le_exp (Nat.cast_nonneg _)
-      (pow_le_exp_of_le_exp (Nat.cast_nonneg rG) hrG_exp 2) hfl
-    refine h.trans (Real.exp_le_exp.mpr ?_); dsimp only [cDref]; rw [Nat.cast_ofNat]
-  have hinvXi_exp : 1 / xi ≤ Real.exp (cXi * Q) := by
-    have h1000 : (1000 : ℝ) ≤ Real.exp (8 * Q) := by
-      have h8e : (1000 : ℝ) ≤ Real.exp 8 := (by norm_num : (1000 : ℝ) ≤ 2.718 ^ 8).trans
-        (by simpa only [Nat.cast_ofNat] using pow_le_exp_natCast 8)
-      exact h8e.trans (Real.exp_le_exp.mpr (by linarith only [hQ1]))
-    have hsq : Real.sqrt ((L : ℝ) + 1) ≤ Real.exp (1 * Q) :=
-      (Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith only [Nat.cast_nonneg (α := ℝ) L]⟩).trans
-        hL2_exp
-    rw [show 1 / xi = 1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1) by
-      dsimp only [xi]; rw [one_div_one_div]]
-    have h := mul_le_exp_of_le_exp (Real.sqrt_nonneg _)
-      (mul_le_exp_of_le_exp (Nat.cast_nonneg Dref) h1000 hDref_exp) hsq
-    refine h.trans (Real.exp_le_exp.mpr ?_); dsimp only [cXi]; linarith only []
-  have hxi0 : 0 ≤ xi := by positivity
-  clear_value xi Dref
-  have hBnode_exp : (ldTreeNodeBond q width count xi : ℝ) ≤ Real.exp (cBnode * Q) := by
-    have hdiv : (count : ℝ) / xi ^ 2 ≤ Real.exp ((C_s + 2 * cXi) * Q) := by
-      rw [div_eq_mul_one_div, ← one_div_pow]
-      have h := mul_le_exp_of_le_exp (sq_nonneg _) hcnt_s
-        (pow_le_exp_of_le_exp (one_div_nonneg.mpr hxi0) hinvXi_exp 2)
-      refine h.trans (Real.exp_le_exp.mpr ?_); rw [Nat.cast_ofNat]
-    have hceil : ((⌈(count : ℝ) / xi ^ 2⌉₊ : ℕ) : ℝ) ≤ Real.exp ((1 + C_s + 2 * cXi) * Q) := by
-      have h := ceil_le_exp_of_le_exp (by positivity) (by positivity) hQ1 hdiv
-      refine h.trans (Real.exp_le_exp.mpr ?_); rw [add_assoc]
-    have htrim : ((count * ⌈(count : ℝ) / xi ^ 2⌉₊ : ℕ) : ℝ) ≤ Real.exp (cBnode * Q) := by
-      rw [Nat.cast_mul]
-      refine (mul_le_exp_of_le_exp (Nat.cast_nonneg _) hcnt_s hceil).trans (Real.exp_le_exp.mpr ?_)
-      dsimp only [cBnode]; linarith only []
-    dsimp only [ldTreeNodeBond]
-    rw [Nat.cast_max]
-    exact max_le (hqw_s.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right
-      (by dsimp only [cBnode]; linarith only [hCs, hcXi_nn]) (by linarith only [hQ1])))) htrim
-  have hBnode1 : 1 ≤ ldTreeNodeBond q width count xi :=
-    (Nat.one_le_pow width q (by omega)).trans (le_max_left _ _)
-  have hBmerge_exp : (ldTreeMergeBond q width count xi : ℝ) ≤ Real.exp (cBmerge * Q) := by
-    dsimp only [ldTreeMergeBond]
-    rw [max_eq_right hBnode1, Nat.cast_mul, Nat.cast_mul]
-    have h := mul_le_exp_of_le_exp (Nat.cast_nonneg _)
-      (mul_le_exp_of_le_exp (Nat.cast_nonneg _) hcnt_s hcnt_s) hBnode_exp
-    refine h.trans (Real.exp_le_exp.mpr ?_); dsimp only [cBmerge]; linarith only []
-  have hBword_exp : (ldTreeWordImageBond q width D Bop power s count xi : ℝ) ≤
-      Real.exp (cBword * Q) := by
-    dsimp only [ldTreeWordImageBond]
-    rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_mul]
-    have hcnt_eq : ((D ^ power : ℕ) : ℝ) * (s : ℝ) = (count : ℝ) := by
-      rw [hcount, Nat.cast_mul]
-    rw [hcnt_eq]
-    have h := mul_le_exp_of_le_exp (by positivity) hcnt_s
-      (mul_le_exp_of_le_exp (Nat.cast_nonneg _) hBopPow_s hBmerge_exp)
-    refine h.trans (Real.exp_le_exp.mpr ?_); dsimp only [cBword]; linarith only []
-  have hmono : ∀ {x c : ℝ}, x ≤ Real.exp (c * Q) → c ≤ cBword → x ≤ Real.exp (cBword * Q) :=
-    fun hx hc ↦
-      hx.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hc (by linarith only [hQ1])))
-  have hCs_le : C_s ≤ cBword := by
-    dsimp only [cBword, cBmerge, cBnode]; linarith only [hCs, hcXi_nn]
-  have hBn_le : cBnode ≤ cBword := by dsimp only [cBword, cBmerge]; linarith only [hCs]
-  have hBm_le : cBmerge ≤ cBword := by dsimp only [cBword]; linarith only [hCs]
-  exact ⟨hmono hqw_s hCs_le, hmono hD_s hCs_le, hmono hBop_s hCs_le, hmono hBopPow_s hCs_le,
-    hmono hs_s hCs_le, hmono hcnt_s hCs_le, hmono hBnode_exp hBn_le, hmono hBmerge_exp hBm_le,
-    hBword_exp⟩
+variable {etaLD C_r C_δ : ℝ} {p_r p_δ q : ℕ}
 
-/-- **Polynomial-degree envelope for one internal merge-tree node.** Whenever a common upper bound
-`E ≥ 1` dominates `L, q, Dmax, Bop, Bop ^ power, s, count, Bnode, Bmerge, Bword` with
-`Dmax ^ power * s = count` and `1 ≤ Bnode`, the five node queries satisfy
-`ldMergeNodeCost ≤ 11 * E ^ 10`. -/
-theorem ldMergeNodeCost_le_mul_pow {L q width Dmax Bop power s count : ℕ} {xi E : ℝ}
-    (hE : 1 ≤ E) (hBnode1 : 1 ≤ ldTreeNodeBond q width count xi) (hcnt : Dmax ^ power * s = count)
-    (hL : (L : ℝ) ≤ E) (hq : (q : ℝ) ≤ E) (hD : (Dmax : ℝ) ≤ E) (hBop : (Bop : ℝ) ≤ E)
-    (hBopPow : ((Bop ^ power : ℕ) : ℝ) ≤ E) (hs : (s : ℝ) ≤ E) (hcount : (count : ℝ) ≤ E)
-    (hBnode : (ldTreeNodeBond q width count xi : ℝ) ≤ E)
-    (hBmerge : (ldTreeMergeBond q width count xi : ℝ) ≤ E)
-    (hBword : (ldTreeWordImageBond q width Dmax Bop power s count xi : ℝ) ≤ E) :
-    (ldMergeNodeCost L q width Dmax Bop power s count xi : ℝ) ≤ 11 * E ^ 10 := by
-  have hcntR : (Dmax : ℝ) ^ power * (s : ℝ) = count := by exact_mod_cast hcnt
-  have hE0 : 0 ≤ E := zero_le_one.trans hE
-  push_cast at hBopPow
-  simp only [ldMergeNodeCost, mergeSubspacesCost, sampleSubspaceCost, generateMPOCost,
-    applyWordFamilyCost, collectiveTrimCost, max_self, max_eq_right hBnode1]
+local notation "𝒫" => LDCostData etaLD C_r C_δ p_r p_δ
+
+/-- The exponent `Λ³ (log (Λ + 2))⁵` of the cost. Supporting ALVV, arXiv:1602.08828v2, Theorem 6.3
+(`t:alg2`). -/
+noncomputable def exponent (p : 𝒫) : ℝ := p.Λ ^ 3 * Real.log (p.Λ + 2) ^ 5
+
+theorem one_le_log (p : 𝒫) : 1 ≤ Real.log ((p.L : ℝ) + 2) := one_le_log_add_two p.two_le_L
+
+theorem one_le_Λ (p : 𝒫) : 1 ≤ p.Λ := p.one_le_log.trans p.log_le
+
+theorem monomial_isBigO_exponent {a b : ℕ} (ha : a ≤ 3) (hb : b ≤ 5) :
+    (fun p : 𝒫 ↦ p.Λ ^ a * Real.log (p.Λ + 2) ^ b) =O[⊤] exponent :=
+  isBigO_top_monomial one_le_Λ ha hb
+
+theorem one_le_exponent (p : 𝒫) : 1 ≤ p.exponent :=
+  one_le_mul_of_one_le_of_one_le (one_le_pow₀ p.one_le_Λ)
+    (one_le_pow₀ (one_le_log_add_two_of_one_le p.one_le_Λ))
+
+theorem sq_isBigO_exponent : (fun p : 𝒫 ↦ p.Λ ^ 2) =O[⊤] exponent := by
+  simpa using monomial_isBigO_exponent (by decide : 2 ≤ 3) (Nat.zero_le 5)
+
+theorem Λ_isBigO_sq : (fun p : 𝒫 ↦ p.Λ) =O[⊤] fun p : 𝒫 ↦ p.Λ ^ 2 := by
+  simpa using isBigO_top_monomial (one_le_Λ (etaLD := etaLD) (C_r := C_r) (C_δ := C_δ)
+    (p_r := p_r) (p_δ := p_δ)) one_le_two (le_refl 0)
+
+theorem isExpBigO_L : IsExpBigO (fun p : 𝒫 ↦ p.Λ) fun p ↦ (p.L : ℝ) :=
+  ⟨1, zero_le_one, fun p ↦ by
+    rw [Nat.abs_cast, one_mul]
+    exact (le_add_of_nonneg_right zero_le_two).trans
+      ((Real.log_le_iff_le_exp (by positivity)).mp p.log_le)⟩
+
+theorem isExpBigO_r : IsExpBigO (fun p : 𝒫 ↦ p.Λ) fun p ↦ (p.r : ℝ) :=
+  .of_le_polynomial one_le_Λ isExpBigO_L (fun p ↦ p.r.cast_nonneg) r_le
+
+/-- An inverse `1 / f` is `O(Λ)` if `f ≥ μ / (c log (L + 2))`. -/
+theorem one_div_isBigO {f : 𝒫 → ℝ} {c : ℝ} (hc : 0 < c)
+    (h : ∀ p : 𝒫, p.μ / (c * Real.log ((p.L : ℝ) + 2)) ≤ f p) :
+    (fun p ↦ 1 / f p) =O[⊤] fun p : 𝒫 ↦ p.Λ :=
+  isBigO_top_of_abs_le c fun p ↦ by
+    have hl := zero_lt_one.trans_le p.one_le_log
+    have hμ := p.μ_pos
+    have h0 : 0 < p.μ / (c * Real.log ((p.L : ℝ) + 2)) := by positivity
+    rw [abs_of_pos (one_div_pos.mpr (h0.trans_le (h p))),
+      abs_of_pos (zero_lt_one.trans_le p.one_le_Λ)]
+    calc 1 / f p ≤ 1 / (p.μ / (c * Real.log ((p.L : ℝ) + 2))) := one_div_le_one_div_of_le h0 (h p)
+      _ = c * (Real.log ((p.L : ℝ) + 2) / p.μ) := by rw [one_div_div, mul_div_assoc]
+      _ ≤ c * p.Λ := mul_le_mul_of_nonneg_left p.log_div_le hc.le
+
+/-- The family and the bond dimension of `Generate` are at most `exp (O(Λ³ (log (Λ + 2))⁵))`.
+Supporting ALVV, arXiv:1602.08828v2, Theorems `t:aisgaplessefficient` (lines 1424–1437) and 6.3
+(`t:alg2`). -/
+theorem isExpBigO_generate (hq : 2 ≤ q) (hLD : 0 < etaLD) :
+    IsExpBigO (exponent : 𝒫 → ℝ) (fun p ↦ (softLDGenerateCount q p.w etaLD : ℝ)) ∧
+      IsExpBigO (exponent : 𝒫 → ℝ) fun p ↦ (softLDGenerateMPOBond p.L q p.w etaLD : ℝ) := by
+  obtain ⟨C_D, C_B, _, hCD, hCB, _, hasymp⟩ := softLDTree_shrinking_asymptotics etaLD hLD.le
+  have hlog (p : 𝒫) := one_le_log_add_two_of_one_le p.one_le_Λ
+  let S (p : 𝒫) := fourthOrderLogScale q (min p.w 1) etaLD
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast one_le_two.trans hq
+  have hg0 (p : 𝒫) : 0 < min p.w 1 := lt_min p.w_pos one_pos
+  have hS0 (p : 𝒫) : 0 ≤ S p := by
+    linarith only [(softLDTree_scalar_calibration hq p.w_pos hLD.le).2.2.2.1]
+  have hinv : (fun p : 𝒫 ↦ (q : ℝ) / min p.w 1) =O[⊤] fun p : 𝒫 ↦ p.Λ := by
+    simp only [div_eq_mul_one_div (q : ℝ)]
+    refine IsBigO.const_mul_left ?_ _
+    refine (isBigO_top_of_abs_le 1 fun p ↦ ?_).trans
+      ((one_div_isBigO (by norm_num) le_w).add (isBigO_top_const one_le_Λ 1))
+    have h1 := one_div_pos.mpr p.w_pos
+    rw [one_mul, abs_of_pos (one_div_pos.mpr (hg0 p)), abs_of_pos (by positivity)]
+    rcases min_choice p.w 1 with h | h <;> rw [h]
+    · linarith only
+    · linarith only [h1, div_one (1 : ℝ)]
+  have hS : S =O[⊤] fun p : 𝒫 ↦ Real.log (p.Λ + 2) :=
+    (((isExpBigO_log_of_isBigO_pow one_le_Λ (n := 1) (by simpa using hinv)).log fun p ↦
+      (one_le_div (hg0 p)).mpr ((min_le_right _ _).trans hq1)).add
+        (isBigO_top_const hlog _)).add (isBigO_top_const hlog _)
+  have hΛ : (fun p : 𝒫 ↦ p.Λ) =O[⊤] fun p : 𝒫 ↦ p.Λ ^ 1 := by
+    simp only [pow_one]; exact isBigO_refl _ _
+  constructor
+  · refine (IsExpBigO.exp one_le_exponent (((hΛ.const_mul_left C_D).mul (hS.pow 3)).trans
+      (monomial_isBigO_exponent (by decide) (by decide)))).of_abs_le fun p ↦ ?_
+    rw [Nat.abs_cast, Real.abs_exp]
+    refine (hasymp p.L q p.μ p.w p.two_le_L hq p.μ_pos p.μ_le p.w_pos p.le_w).2.1.trans
+      (Real.exp_le_exp.mpr ?_)
+    have := hS0 p
+    have := p.log_div_le
+    gcongr
+  · refine (IsExpBigO.exp one_le_exponent (((((isBigO_refl (fun p : 𝒫 ↦ p.Λ ^ 3) ⊤).const_mul_left
+      C_B).mul (isBigO_refl (fun _ : 𝒫 ↦ Real.log (q : ℝ)) ⊤)).mul (hS.pow 5)).trans
+        ?_)).of_abs_le fun p ↦ ?_
+    · exact isBigO_top_of_abs_le |Real.log q| fun p ↦ by
+        simp only [exponent, abs_mul]; exact le_of_eq (by ring)
+    rw [Nat.abs_cast, Real.abs_exp]
+    refine (hasymp p.L q p.μ p.w p.two_le_L hq p.μ_pos p.μ_le p.w_pos p.le_w).2.2.2.trans
+      (Real.exp_le_exp.mpr ?_)
+    have h1 := hS0 p
+    have h2 := Real.log_nonneg hq1
+    have h3 := zero_le_one.trans p.one_le_log
+    have h4 := p.μ_pos
+    have h6 := p.log_le
+    have h7 := p.log_div_le
+    have h8 := zero_le_one.trans p.one_le_Λ
+    have h5 : Real.log ((p.L : ℝ) + 2) ^ 3 / p.μ ^ 2 ≤ p.Λ ^ 3 := by
+      calc _ = Real.log ((p.L : ℝ) + 2) * (Real.log ((p.L : ℝ) + 2) / p.μ) ^ 2 := by ring
+        _ ≤ p.Λ * p.Λ ^ 2 := by gcongr
+        _ = p.Λ ^ 3 := by ring
+    gcongr
+
+/-- The accuracy `δ'` of the refinement of Step 3. Supporting ALVV, arXiv:1602.08828v2, Theorem 6.3
+(`t:alg2`). -/
+noncomputable abbrev accuracy (p : 𝒫) : ℝ := ldOutputAccuracy p.c₀ (p.L : ℝ) p.δ
+
+theorem accuracy_pos_lt (p : 𝒫) : 0 < p.accuracy ∧ p.accuracy < 1 :=
+  let h := Matrix.low_density_output_accuracy p.c₀_nonneg (Nat.cast_nonneg p.L) p.δ_pos
+  ⟨h.2.1, h.2.2.1⟩
+
+theorem isExpBigO_accuracy_inv : IsExpBigO (fun p : 𝒫 ↦ p.Λ) fun p ↦ 1 / p.accuracy := by
+  have hL : IsExpBigO (fun p : 𝒫 ↦ p.Λ) fun p ↦ (p.L : ℝ) := isExpBigO_L
+  have hδ : IsExpBigO (fun p : 𝒫 ↦ p.Λ) fun p ↦ 1 / p.δ :=
+    .of_le_polynomial one_le_Λ isExpBigO_L (fun p ↦ (one_div_pos.mpr p.δ_pos).le) δ_inv_le
+  have hc : IsExpBigO (fun p : 𝒫 ↦ p.Λ) fun p ↦ p.c₀ :=
+    (IsExpBigO.const one_le_Λ etaLD).of_abs_le fun p ↦
+      abs_le_abs_of_nonneg p.c₀_nonneg (p.c₀_lt.trans p.c₁_lt).le
+  have h1 (p : 𝒫) : 1 ≤ p.Λ := p.one_le_Λ
+  have key : IsExpBigO (fun p : 𝒫 ↦ p.Λ) fun p ↦ 2 + 3 * ((2 * (p.L : ℝ) + p.c₀ + 1) * (1 / p.δ) +
+    3 * p.c₀ * p.L * (1 / p.δ) ^ 2 + 1) := by exp_growth
+  refine key.of_abs_le fun p ↦ ?_
+  have hδ0 := p.δ_pos
+  have hc0 := p.c₀_nonneg
+  have h2 : 3 * ((2 * (p.L : ℝ) + p.c₀ + 1) * (1 / p.δ) + 3 * p.c₀ * p.L * (1 / p.δ) ^ 2 + 1) =
+      3 * ((1 + (3 * p.c₀ / p.δ + 1)) * (p.L : ℝ) + p.c₀ + p.δ + 1) / p.δ := by
+    field_simp; ring
+  have h3 : 0 < 3 * ((1 + (3 * p.c₀ / p.δ + 1)) * (p.L : ℝ) + p.c₀ + p.δ + 1) / p.δ := by
+    positivity
+  rw [h2, abs_of_pos (one_div_pos.mpr p.accuracy_pos_lt.1), abs_of_pos (by linarith only [h3])]
+  dsimp only [accuracy, ldOutputAccuracy]
+  rcases min_choice (1 / 2 : ℝ)
+    (p.δ / (3 * ((1 + (3 * p.c₀ / p.δ + 1)) * (p.L : ℝ) + p.c₀ + p.δ + 1))) with h | h <;> rw [h]
+  · linarith only [h3, show (1 : ℝ) / (1 / 2) = 2 by norm_num]
+  · rw [one_div_div]; linarith only
+
+/-- The number of steps of the refinement is at most `exp (O(Λ))` and the inverse error per step at
+most `exp (O(Λ²))`. Supporting ALVV, arXiv:1602.08828v2, Figure `fig:algo1` (lines 1634–1640) and
+Theorem 6.3 (`t:alg2`). -/
+theorem isExpBigO_refinement (hLD : 0 < etaLD) :
+    IsExpBigO (fun p : 𝒫 ↦ p.Λ)
+        (fun p ↦ (ldAffineRefinementSteps p.L etaLD p.c₀ p.c₁ p.accuracy : ℝ)) ∧
+      IsExpBigO (fun p : 𝒫 ↦ p.Λ ^ 2)
+        fun p ↦ 1 / ldAffinePerStepBudget p.L etaLD p.c₀ p.c₁ p.accuracy := by
+  have h1 (p : 𝒫) : 1 ≤ p.Λ := p.one_le_Λ
+  have hsq (p : 𝒫) : 1 ≤ p.Λ ^ 2 := one_le_pow₀ p.one_le_Λ
+  have hL : IsExpBigO (fun p : 𝒫 ↦ p.Λ) fun p ↦ (p.L : ℝ) := isExpBigO_L
+  have hd : (fun p : 𝒫 ↦ 1 / (p.c₁ - p.c₀)) =O[⊤] fun p : 𝒫 ↦ p.Λ :=
+    one_div_isBigO (by norm_num) le_sub
+  have hacc : IsExpBigO (fun p : 𝒫 ↦ p.Λ) fun p ↦ 1 / p.accuracy := isExpBigO_accuracy_inv
+  have hlog1 (p : 𝒫) : 1 ≤ 4 * (1 / p.accuracy) := by
+    have := (one_lt_one_div p.accuracy_pos_lt.1 p.accuracy_pos_lt.2)
+    linarith only [this]
+  have hlog := ((IsExpBigO.const h1 4).mul hacc).log hlog1
+  have hd' := IsExpBigO.of_isBigO h1 hd
+  have hlog' := IsExpBigO.of_isBigO h1 hlog
+  let A (p : 𝒫) := affineFilterScale p.L etaLD
+  let y (p : 𝒫) := A p * (1 / 2) * (1 / (p.c₁ - p.c₀)) * Real.log (4 * (1 / p.accuracy))
+  have hA2 (p : 𝒫) : 2 ≤ A p := by
+    dsimp only [A, affineFilterScale]; linarith only [hLD, p.L.cast_nonneg (α := ℝ)]
+  have hy0 (p : 𝒫) : 0 ≤ y p := by
+    have h2 := hA2 p
+    have h3 := sub_pos.mpr p.c₀_lt
+    have h4 := Real.log_nonneg (hlog1 p)
+    positivity
+  have hsteps (p : 𝒫) : ldAffineRefinementSteps p.L etaLD p.c₀ p.c₁ p.accuracy = max 1 ⌈y p⌉₊ := by
+    dsimp only [ldAffineRefinementSteps, y, A]
+    congr 3
+    · rw [← div_div]; ring
+    · rw [div_eq_mul_one_div]
+  have hτ : IsExpBigO (fun p : 𝒫 ↦ p.Λ)
+      (fun p ↦ (ldAffineRefinementSteps p.L etaLD p.c₀ p.c₁ p.accuracy : ℝ)) := by
+    simp only [hsteps, y, A, affineFilterScale, Nat.cast_max, Nat.cast_one]
+    exp_growth
+  refine ⟨hτ, ?_⟩
+  have hamp : IsExpBigO (fun p : 𝒫 ↦ p.Λ ^ 2)
+      fun p ↦ ldAffineAmplificationBound p.L etaLD p.c₀ p.c₁ p.accuracy := by
+    refine IsExpBigO.exp hsq ((isBigO_top_of_abs_le 1 fun p ↦ ?_).trans
+      (((((hd.mul hlog).const_mul_left etaLD).congr_right fun p ↦ (sq p.Λ).symm)).add
+        (isBigO_top_const hsq etaLD)))
+    have h2 := hA2 p
+    have h3 := one_div_pos.mpr (sub_pos.mpr p.c₀_lt)
+    have h4 := Real.log_nonneg (hlog1 p)
+    have h5 := p.c₀_nonneg
+    have h6 := (p.c₀_lt.trans p.c₁_lt).le
+    have hx : 0 ≤ 1 / (p.c₁ - p.c₀) * Real.log (4 * (1 / p.accuracy)) := by positivity
+    have hstep : ((max 1 ⌈y p⌉₊ : ℕ) : ℝ) ≤ y p + 1 := by
+      rw [Nat.cast_max, Nat.cast_one]
+      exact max_le (by linarith only [hy0 p]) (Nat.ceil_lt_add_one (hy0 p)).le
+    rw [hsteps, one_mul, abs_of_nonneg (div_nonneg (by positivity) (by linarith only [h2])),
+      abs_of_nonneg (by positivity), div_le_iff₀ (by linarith only [h2])]
+    calc 2 * p.c₀ * ((max 1 ⌈y p⌉₊ : ℕ) : ℝ) ≤ 2 * p.c₀ * (y p + 1) := by gcongr
+      _ = p.c₀ * (1 / (p.c₁ - p.c₀) * Real.log (4 * (1 / p.accuracy))) * A p + p.c₀ * 2 := by
+        dsimp only [y]; ring
+      _ ≤ etaLD * (1 / (p.c₁ - p.c₀) * Real.log (4 * (1 / p.accuracy))) * A p + etaLD * A p := by
+        gcongr
+      _ = _ := by ring
+  have hτ2 := hτ.trans_isBigO hsq Λ_isBigO_sq
+  have hacc2 := hacc.trans_isBigO hsq Λ_isBigO_sq
+  refine (show IsExpBigO (fun p : 𝒫 ↦ p.Λ ^ 2) fun p ↦
+      256 * (ldAffineRefinementSteps p.L etaLD p.c₀ p.c₁ p.accuracy : ℝ) *
+        ldAffineAmplificationBound p.L etaLD p.c₀ p.c₁ p.accuracy * (1 / p.accuracy) by
+    exp_growth).of_abs_le fun p ↦ le_of_eq (by rw [ldAffinePerStepBudget, one_div_div, mul_one_div])
+
+theorem budget_pos_le (hLD : 0 < etaLD) (p : 𝒫) :
+    0 < ldAffinePerStepBudget p.L etaLD p.c₀ p.c₁ p.accuracy ∧
+      ldAffinePerStepBudget p.L etaLD p.c₀ p.c₁ p.accuracy ≤ 1 := by
+  obtain ⟨hd0, hd1⟩ := p.accuracy_pos_lt
+  have hτ1 : (1 : ℝ) ≤ ldAffineRefinementSteps p.L etaLD p.c₀ p.c₁ p.accuracy := by
+    exact_mod_cast le_max_left 1 _
+  have hc := p.c₀_nonneg
+  have hamp : 1 ≤ ldAffineAmplificationBound p.L etaLD p.c₀ p.c₁ p.accuracy :=
+    Real.one_le_exp (by dsimp only [affineFilterScale]; positivity)
+  have h : 1 ≤ 256 * (ldAffineRefinementSteps p.L etaLD p.c₀ p.c₁ p.accuracy : ℝ) *
+      ldAffineAmplificationBound p.L etaLD p.c₀ p.c₁ p.accuracy :=
+    one_le_mul_of_one_le_of_one_le (by linarith only [hτ1]) hamp
+  exact ⟨div_pos hd0 (zero_lt_one.trans_le h),
+    (div_le_one (zero_lt_one.trans_le h)).mpr (hd1.le.trans h)⟩
+
+/-- A trimming radius `1 / (z r² ⌊exp E⌋ √(L + 1))` has inverse at most
+`exp (O(Λ³ (log (Λ + 2))⁵))` if `E = O(Λ² (log (Λ + 2))⁴)` and `1 / z` does. -/
+theorem isExpBigO_trimRadius_inv {E z : 𝒫 → ℝ}
+    (hE : E =O[⊤] fun p ↦ p.Λ ^ 2 * Real.log (p.Λ + 2) ^ 4) (hz : IsExpBigO exponent z) :
+    IsExpBigO exponent fun p ↦
+      z p * ((p.r ^ 2 * ⌊Real.exp (E p)⌋₊ : ℕ) : ℝ) * Real.sqrt ((p.L : ℝ) + 1) := by
+  have hQ (p : 𝒫) : 1 ≤ p.exponent := p.one_le_exponent
+  have hΛQ : (fun p : 𝒫 ↦ p.Λ) =O[⊤] exponent := Λ_isBigO_sq.trans sq_isBigO_exponent
+  have hr := isExpBigO_r.trans_isBigO hQ hΛQ
+  have hE' := (IsExpBigO.exp hQ
+    (hE.trans (monomial_isBigO_exponent (by decide) (by decide)))).natFloor
+  have hL : IsExpBigO (exponent : 𝒫 → ℝ) fun p ↦ Real.sqrt ((p.L : ℝ) + 1) :=
+    ((isExpBigO_L.trans_isBigO hQ hΛQ).add hQ (.const hQ 1)).of_abs_le fun p ↦ by
+      have h0 := p.L.cast_nonneg (α := ℝ)
+      rw [abs_of_nonneg (Real.sqrt_nonneg _), abs_of_nonneg (by positivity)]
+      exact Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith only [h0]⟩
   push_cast
-  rw [hcntR]
-  have h {k : ℕ} (hk : k ≤ 10) : E ^ k ≤ E ^ 10 := pow_le_pow_right₀ hE hk
-  calc _ ≤ (1 + E * E * E * E * E ^ 2) + (1 + E * E * E ^ 2 * (E * E) ^ 3 +
-          E * E * E * E ^ 2 * (E * E)) + (1 + E * E * E ^ 2 * E ^ 2) +
-          (1 + E * E * E ^ 2 * E ^ 2 * E ^ 2) + (1 + E * E * (E * E) ^ 3) := by gcongr
-    _ = 5 * E ^ 0 + 2 * E ^ 6 + E ^ 7 + 2 * E ^ 8 + E ^ 10 := by ring
-    _ ≤ 11 * E ^ 10 := by
-      linarith only [h (k := 0) (by decide), h (k := 6) (by decide), h (k := 7) (by decide),
-        h (k := 8) (by decide)]
+  exp_growth
 
-/-- **Uniform quasipolynomial bound on `Bout` and `ldAlgorithmCostBound`.** Under polynomial low
-density `rG ≤ C_r (L + 1)^{p_r}`, polynomial inverse precision `1 / δ ≤ C_δ (L + 1)^{p_δ}`,
-`β = 1 / L²`, shrinking buffer `μ / (12 LL) ≤ w ≤ μ / (3 log L)`, and Step 3 window margins
-`μ / (8 LL) ≤ c₁ - c₀` and `μ / 2 ≤ etaLD - c₁`, a single constant `C > 0` independent of
-`(L, rG, w, c₀, c₁, δ)` bounds both the Step 3 output MPS bond `Bout` and the total declared
-query cost `ldAlgorithmCostBound` by `exp(C * LL³ * (log(LL + 2))⁵)`. ALVV, arXiv:1602.08828v2,
-Theorem 6.3 (`t:alg2`, lines 1869–1878). -/
-theorem ldAlgorithmCostBound_le_quasipoly {K' etaLD μ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
-    (hK' : 0 < K') (hq : 2 ≤ q) (hμ : 0 < μ) (hμLD : μ ≤ etaLD)
-    (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
-    ∃ C : ℝ, 0 < C ∧
-      ∀ (L rG : ℕ) (w c₀ c₁ δ : ℝ), 2 ≤ L → 1 ≤ rG →
-        (rG : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r →
-        0 < w → μ / (12 * Real.log ((L : ℝ) + 2)) ≤ w → w ≤ μ / (3 * Real.log (L : ℝ)) →
-        0 ≤ c₀ → c₀ < c₁ → c₁ < etaLD →
-        μ / (8 * Real.log ((L : ℝ) + 2)) ≤ c₁ - c₀ → μ / 2 ≤ etaLD - c₁ →
-        0 < δ → δ < 1 → 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
-        let LL := Real.log ((L : ℝ) + 2)
-        let Q := LL ^ 3 * (Real.log (LL + 2)) ^ 5
-        let width := 4 * softLDTreeEll q w etaLD
-        let D := softLDGenerateCount q w etaLD
-        let Bop := softLDGenerateMPOBond L q w etaLD
-        let Etree := uniformLDBasisLogBound K' L q rG etaLD (3 * w) (1 / 10000)
-        let Dref := rG ^ 2 * ⌊Real.exp Etree⌋₊
-        let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-        let s := Nat.ceil (4096 * (rG : ℝ) *
-          (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
-        let power := Nat.clog D s
-        let count := D ^ power * s
-        let delta' := ldOutputAccuracy c₀ (L : ℝ) δ
-        let τ := ldAffineRefinementSteps L etaLD c₀ c₁ delta'
-        let Bout := ldAffineRefinementOutputBond K' L q count rG etaLD c₀ c₁ delta'
-        (Bout : ℝ) ≤ Real.exp (C * Q) ∧
-          (ldAlgorithmCostBound L q width D Bop power s count τ xi Bout : ℝ) ≤
-            Real.exp (C * Q) := by
-  obtain ⟨C1, hC1, hnode⟩ := ldTree_node_bonds_le_quasipoly (K' := K') (etaLD := etaLD)
-    (μ := μ) (C_r := C_r) (q := q) (p_r := p_r) hK' hq hμ hμLD hCr
-  obtain ⟨C3, hC3, hstep3⟩ := ldTree_step3_parameters_le_quasipoly (K' := K') (etaLD := etaLD)
-    (μ := μ) (C_r := C_r) (C_δ := C_δ) (cCnt := C1) (q := q) (p_r := p_r) (p_δ := p_δ)
-    hK' hq hμ hμLD hCr hCδ hC1.le
-  let cQ2 : ℝ := Real.log ((q ^ 2 + 2 : ℕ) : ℝ)
-  let C0 : ℝ := max (max 1 cQ2) (max C1 C3)
-  have hC0_pos : 0 < C0 := lt_of_lt_of_le zero_lt_one ((le_max_left _ _).trans (le_max_left _ _))
-  refine ⟨3 + 12 * C0, by positivity, ?_⟩
-  intro L rG w c₀ c₁ δ hL hrG1 hrG hw hw_lo hw_hi hc₀ hc₀₁ hc₁ hsep htop hδ hδ1 hδ_hi
-    LL Q width D Bop Etree Dref xi s power count delta' τ Bout
-  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
-  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_log_add_two hL
-  have hQ1 : 1 ≤ Q := by
-    have h1 : 1 ≤ LL ^ 3 := one_le_pow₀ hLL1
-    have h2 : 1 ≤ (Real.log (LL + 2)) ^ 5 := one_le_pow₀ hLLL1
-    dsimp only [Q]; nlinarith only [h1, h2]
-  have hLL_le_Q : LL ≤ Q := by
-    have hLL2 : LL ≤ LL ^ 2 := by nlinarith only [hLL1]
-    have h1 : LL ≤ LL ^ 3 := by nlinarith only [hLL1, hLL2]
-    have h2 : (1 : ℝ) ≤ (Real.log (LL + 2)) ^ 5 := one_le_pow₀ hLLL1
-    nlinarith only [h1, h2, hLL1]
-  set E : ℝ := Real.exp (C0 * Q) with hE
-  have hE1 : 1 ≤ E := Real.one_le_exp (by positivity)
-  have hmono : ∀ {x c : ℝ}, x ≤ Real.exp (c * Q) → c ≤ C0 → x ≤ E := fun hx hc ↦
-    hx.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hc (by linarith only [hQ1])))
-  have h1_le : (1 : ℝ) ≤ C0 := (le_max_left _ _).trans (le_max_left _ _)
-  have hQ2_le : cQ2 ≤ C0 := (le_max_right _ _).trans (le_max_left _ _)
-  have hC1_le : C1 ≤ C0 := (le_max_left _ _).trans (le_max_right _ _)
-  have hC3_le : C3 ≤ C0 := (le_max_right _ _).trans (le_max_right _ _)
-  have hL_E : (L : ℝ) ≤ E := hmono ((by linarith only [hδ, hδ1] : (L : ℝ) ≤ (L : ℝ) + 2).trans (by
-    rw [one_mul]; calc (L : ℝ) + 2 = Real.exp LL := (Real.exp_log (by positivity)).symm
-      _ ≤ Real.exp Q := Real.exp_le_exp.mpr hLL_le_Q)) h1_le
-  have hQ2_E : ((q ^ 2 + 2 : ℕ) : ℝ) ≤ E := by
-    have h : ((q ^ 2 + 2 : ℕ) : ℝ) ≤ Real.exp (cQ2 * Q) := by
-      have hcQ2_nn : 0 ≤ cQ2 := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q ^ 2 + 2))
-      calc ((q ^ 2 + 2 : ℕ) : ℝ) = Real.exp cQ2 :=
-            (Real.exp_log (by exact_mod_cast (by omega : 0 < q ^ 2 + 2))).symm
-        _ ≤ Real.exp (cQ2 * Q) := Real.exp_le_exp.mpr (by nlinarith only [hcQ2_nn, hQ1])
-    exact hmono h hQ2_le
-  have hq_E : (q : ℝ) ≤ E :=
-    (by exact_mod_cast (show q ≤ q ^ 2 + 2 by nlinarith only [hq]) :
-      (q : ℝ) ≤ ((q ^ 2 + 2 : ℕ) : ℝ)).trans hQ2_E
-  obtain ⟨hqw1, hD1, hBop1, hBopPow1, hs1, hcnt1, hBnode1, hBmerge1, hBword1⟩ :=
-    hnode L rG w hL hrG1 hrG hw hw_lo hw_hi
-  obtain ⟨hτ3, hBout3⟩ := hstep3 L rG count c₀ c₁ δ hL hrG1 hrG hcnt1 hc₀ hc₀₁ hc₁ hsep htop
-    hδ hδ1 hδ_hi
-  have hqw_E : ((q ^ width : ℕ) : ℝ) ≤ E := hmono hqw1 hC1_le
-  have hD_E : (D : ℝ) ≤ E := hmono hD1 hC1_le
-  have hBop_E : (Bop : ℝ) ≤ E := hmono hBop1 hC1_le
-  have hBopPow_E : ((Bop ^ power : ℕ) : ℝ) ≤ E := hmono hBopPow1 hC1_le
-  have hs_E : (s : ℝ) ≤ E := hmono hs1 hC1_le
-  have hcnt_E : (count : ℝ) ≤ E := hmono hcnt1 hC1_le
-  have hBnode_E : (ldTreeNodeBond q width count xi : ℝ) ≤ E := hmono hBnode1 hC1_le
-  have hBmerge_E : (ldTreeMergeBond q width count xi : ℝ) ≤ E := hmono hBmerge1 hC1_le
-  have hBword_E : (ldTreeWordImageBond q width D Bop power s count xi : ℝ) ≤ E :=
-    hmono hBword1 hC1_le
-  have hτ_E : (τ : ℝ) ≤ E := hmono hτ3 hC3_le
-  have hBout_E : (Bout : ℝ) ≤ E := hmono hBout3 hC3_le
-  have hcount : D ^ power * s = count := rfl
-  clear_value E Bout τ count power s xi Bop D width Q
-  have hBref_E : ((max (ldTreeNodeBond q width count xi) Bout : ℕ) : ℝ) ≤ E := by
-    rw [Nat.cast_max]; exact max_le hBnode_E hBout_E
-  have hBn_ge1 : 1 ≤ ldTreeNodeBond q width count xi :=
-    (Nat.one_le_pow width q (by omega)).trans (le_max_left _ _)
-  have hNodeCost : (ldMergeNodeCost L q width D Bop power s count xi : ℝ) ≤ 11 * E ^ 10 :=
-    ldMergeNodeCost_le_mul_pow hE1 hBn_ge1 hcount hL_E hq_E hD_E hBop_E hBopPow_E hs_E hcnt_E
-      hBnode_E hBmerge_E hBword_E
-  have h19 : (19 : ℝ) ≤ Real.exp (3 * Q) := by
-    have h3 : (19 : ℝ) ≤ Real.exp 3 := (by norm_num : (19 : ℝ) ≤ 2.718 ^ 3).trans
-      (by simpa only [Nat.cast_ofNat] using pow_le_exp_natCast 3)
-    exact h3.trans (Real.exp_le_exp.mpr (by linarith only [hQ1]))
-  have hTotal : (ldAlgorithmCostBound L q width D Bop power s count τ xi Bout : ℝ) ≤
-      Real.exp ((3 + 12 * C0) * Q) := by
-    have h19E : (ldAlgorithmCostBound L q width D Bop power s count τ xi Bout : ℝ) ≤
-        19 * E ^ 12 := by
-      have h {k : ℕ} (hk : k ≤ 12) : E ^ k ≤ E ^ 12 := pow_le_pow_right₀ hE1 hk
-      push_cast at hqw_E hQ2_E hBref_E
-      simp only [ldAlgorithmCostBound, leafSpaceCost, applyAffineFilterCost, collectiveTrimCost,
-        ritzExtractCost, max_eq_right (by omega : 1 ≤ L), mul_comm 2 width, pow_mul]
-      push_cast
-      calc _ ≤ E * (1 + E ^ 2 + 11 * E ^ 10) +
-              E * ((1 + E * E * E ^ 2 * E ^ 2 * E ^ 2) + (1 + E * E * (E * (E * E)) ^ 3)) +
-              (1 + E * E ^ 2 * E ^ 2 * E ^ 3) := by gcongr
-        _ = E ^ 0 + 3 * E ^ 1 + E ^ 3 + E ^ 8 + E ^ 9 + 11 * E ^ 11 + E ^ 12 := by ring
-        _ ≤ 19 * E ^ 12 := by
-          linarith only [h (k := 0) (by decide), h (k := 1) (by decide), h (k := 3) (by decide),
-            h (k := 8) (by decide), h (k := 9) (by decide), h (k := 11) (by decide)]
-    calc (ldAlgorithmCostBound L q width D Bop power s count τ xi Bout : ℝ)
-        ≤ 19 * E ^ 12 := h19E
-      _ ≤ Real.exp (3 * Q) * E ^ 12 :=
-          mul_le_mul_of_nonneg_right h19 (zero_le_one.trans (one_le_pow₀ hE1))
-      _ = Real.exp ((3 + 12 * C0) * Q) := by
-          rw [hE, ← Real.exp_natCast_mul, ← Real.exp_add]; congr 1; push_cast; ring
-  have hBout_final : (Bout : ℝ) ≤ Real.exp ((3 + 12 * C0) * Q) := by
-    rw [hE] at hBout_E
-    exact hBout_E.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right
-      (by linarith only [hC0_pos]) (by linarith only [hQ1])))
-  exact ⟨hBout_final, hTotal⟩
+end LDCostData
 
-end NodeBondAndDeclaredCost
+/-- **The cost is a polynomial in the parameters**: if the numbers on which it depends are at most
+`exp (O(Q))`, so is the declared cost of the low-density algorithm with its energy estimates.
+Supporting ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`, lines 1869–1878). -/
+theorem isExpBigO_ldAlgorithm_cost {ι : Type*} {Q : ι → ℝ} (hQ : ∀ i, 1 ≤ Q i) (q : ℕ)
+    {L D Bop power s τ Bout : ι → ℕ} {xi : ι → ℝ}
+    (hlogL : (fun i ↦ Real.log ((L i : ℝ) + 2)) =O[⊤] Q)
+    (hL : IsExpBigO Q fun i ↦ (L i : ℝ)) (hD : IsExpBigO Q fun i ↦ (D i : ℝ))
+    (hBop : IsExpBigO Q fun i ↦ (Bop i : ℝ)) (hDp : IsExpBigO Q fun i ↦ (D i : ℝ) ^ power i)
+    (hBp : IsExpBigO Q fun i ↦ (Bop i : ℝ) ^ power i) (hs : IsExpBigO Q fun i ↦ (s i : ℝ))
+    (hτ : IsExpBigO Q fun i ↦ (τ i : ℝ)) (hBout : IsExpBigO Q fun i ↦ (Bout i : ℝ))
+    (hxi : IsExpBigO Q fun i ↦ 1 / xi i) :
+    IsExpBigO Q fun i ↦ ((max 1 (L i) *
+        energyEstimateCost (L i) q (D i) (Bop i) (D i ^ power i * s i)
+          (ldTreeNodeBond q 1 (D i ^ power i * s i) (xi i)) +
+      ldAlgorithmCostBound (L i) q 1 (D i) (Bop i) (power i) (s i) (D i ^ power i * s i) (τ i)
+        (xi i) (Bout i) : ℕ) : ℝ) := by
+  have hE : IsExpBigO Q fun i ↦ (regionalEnergyMPOBond (L i) q : ℝ) :=
+    (IsExpBigO.exp hQ ((((hlogL.const_mul_left 30).add (isBigO_top_const hQ 160)).const_mul_left
+      (Real.log q)).congr_left fun i ↦ mul_comm _ _)).natFloor
+  obtain ⟨node, hnode_eq⟩ : ∃ node : ι → ℕ, ∀ i,
+      ldTreeNodeBond q 1 (D i ^ power i * s i) (xi i) = node i := ⟨_, fun _ ↦ rfl⟩
+  have hnode : IsExpBigO Q fun i ↦ (node i : ℝ) := by
+    simp only [← hnode_eq]
+    simp only [ldTreeNodeBond]
+    push_cast
+    exp_growth
+  simp only [energyEstimateCost, energyEstimateBond, applyWordFamilyCost, compressedEnergyCost,
+    ldAlgorithmCostBound, ldMergeNodeCost, ldTreeWordImageBond, ldTreeMergeBond, leafSpaceCost,
+    applyAffineFilterCost, ritzExtractCost, mergeSubspacesCost, sampleSubspaceCost, generateMPOCost,
+    collectiveTrimCost, hnode_eq]
+  push_cast
+  exp_growth
+
+/-- **The bond dimension of the output and the cost of the low-density algorithm.** One constant
+`C > 0` bounds both by `exp (C Λ³ (log (Λ + 2))⁵)` for all data `p`. The cost includes the energy
+estimates; the leaves of the tree are single sites. Supporting ALVV, arXiv:1602.08828v2, Theorem 6.3
+(`t:alg2`, lines 1869–1878). -/
+theorem ldAlgorithm_cost_le_quasipoly (K : ℝ) {etaLD : ℝ} (C_r C_δ : ℝ) {q : ℕ} (p_r p_δ : ℕ)
+    (hq : 2 ≤ q) (hLD : 0 < etaLD) :
+    ∃ C : ℝ, 0 < C ∧ ∀ p : LDCostData etaLD C_r C_δ p_r p_δ,
+      let D := softLDGenerateCount q p.w etaLD
+      let Bop := softLDGenerateMPOBond p.L q p.w etaLD
+      let Dref := p.r ^ 2 *
+        ⌊Real.exp (uniformLDBasisLogBound K p.L q p.r etaLD (3 * p.w) (1 / 10000))⌋₊
+      let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((p.L : ℝ) + 1))
+      let s := ⌈4096 * (p.r : ℝ) * (1 + Real.log (p.r : ℝ) + Real.log (D : ℝ) +
+        Real.log (1 / (1 / (p.L : ℝ) ^ 2)))⌉₊
+      let power := Nat.clog D s
+      let count := D ^ power * s
+      let τ := ldAffineRefinementSteps p.L etaLD p.c₀ p.c₁ p.accuracy
+      let Bout := ldAffineRefinementOutputBond K p.L q count p.r etaLD p.c₀ p.c₁ p.accuracy
+      (Bout : ℝ) ≤ Real.exp (C * p.exponent) ∧
+        ((max 1 p.L * energyEstimateCost p.L q D Bop count (ldTreeNodeBond q 1 count xi) +
+          ldAlgorithmCostBound p.L q 1 D Bop power s count τ xi Bout : ℕ) : ℝ) ≤
+            Real.exp (C * p.exponent) := by
+  let P := LDCostData etaLD C_r C_δ p_r p_δ
+  have hQ : ∀ p : P, 1 ≤ p.exponent := LDCostData.one_le_exponent
+  have hΛ : ∀ p : P, 1 ≤ p.Λ := LDCostData.one_le_Λ
+  have hsqQ : (fun p : P ↦ p.Λ ^ 2) =O[⊤] LDCostData.exponent := LDCostData.sq_isBigO_exponent
+  have hΛQ := LDCostData.Λ_isBigO_sq.trans hsqQ
+  have hLΛ : IsExpBigO (fun p : P ↦ p.Λ) fun p ↦ (p.L : ℝ) := LDCostData.isExpBigO_L
+  have hrΛ : IsExpBigO (fun p : P ↦ p.Λ) fun p ↦ (p.r : ℝ) := LDCostData.isExpBigO_r
+  have hL := hLΛ.trans_isBigO hQ hΛQ
+  have hr := hrΛ.trans_isBigO hQ hΛQ
+  obtain ⟨hD, hBop⟩ := LDCostData.isExpBigO_generate (C_r := C_r) (C_δ := C_δ)
+    (p_r := p_r) (p_δ := p_δ) hq hLD
+  obtain ⟨hτ, hζ⟩ := LDCostData.isExpBigO_refinement (C_r := C_r) (C_δ := C_δ)
+    (p_r := p_r) (p_δ := p_δ) hLD
+  have hD2 (p : P) : 2 ≤ softLDGenerateCount q p.w etaLD :=
+    (softLDTree_parameter_summary (L := 2) hq p.w_pos hLD.le).2.2.1
+  -- the reference bond dimensions of the tree and of the refinement
+  have hE1 := uniformLDBasisLogBound_isBigO K q hLD hΛ hLΛ hrΛ
+    (fun p : P ↦ mul_pos three_pos p.w_pos)
+    (LDCostData.one_div_isBigO (c := 4) (by norm_num) fun p ↦ by
+      refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left p.le_w zero_le_three)
+      ring)
+    (fun _ ↦ by norm_num) (fun _ ↦ by norm_num)
+    (.const (fun p : P ↦ one_le_pow₀ (hΛ p)) (1 / (1 / 10000)))
+  have hE2 := uniformLDBasisLogBound_isBigO K q hLD hΛ hLΛ hrΛ
+    (fun p : P ↦ sub_pos.mpr p.c₁_lt)
+    (LDCostData.one_div_isBigO (c := 2) (by norm_num) fun p ↦ by
+      refine le_trans ?_ p.le_top
+      have := p.μ_pos
+      exact div_le_div_of_nonneg_left this.le two_pos
+        (le_mul_of_one_le_right zero_le_two p.one_le_log))
+    (fun p ↦ pow_pos (p.budget_pos_le hLD).1 2)
+    (fun p ↦ pow_le_one₀ (p.budget_pos_le hLD).1.le (p.budget_pos_le hLD).2)
+    (by simpa only [one_div_pow] using hζ.pow 2)
+  let xi (p : P) : ℝ := 1 / (1000 * ((p.r ^ 2 * ⌊Real.exp (uniformLDBasisLogBound K p.L q p.r etaLD
+    (3 * p.w) (1 / 10000))⌋₊ : ℕ) : ℝ) * Real.sqrt ((p.L : ℝ) + 1))
+  have hxi := LDCostData.isExpBigO_trimRadius_inv hE1 (.const hQ 1000)
+  have hxiR := LDCostData.isExpBigO_trimRadius_inv hE2 (hζ.trans_isBigO hQ hsqQ)
+  -- the sample size and the words
+  let s (p : P) := ⌈4096 * (p.r : ℝ) * (1 + Real.log (p.r : ℝ) +
+    Real.log (softLDGenerateCount q p.w etaLD : ℝ) + Real.log (1 / (1 / (p.L : ℝ) ^ 2)))⌉₊
+  let count (p : P) := softLDGenerateCount q p.w etaLD ^
+    Nat.clog (softLDGenerateCount q p.w etaLD) (s p) * s p
+  have hs := isExpBigO_sampleSize hQ (fun p : P ↦ one_le_two.trans p.two_le_L)
+    (fun p ↦ p.one_le_r) (fun p ↦ one_le_two.trans (hD2 p)) hL hr hD
+  obtain ⟨N, hN⟩ := clog_softLDGenerateCount_s_le hq hLD (fun p : P ↦ p.two_le_L)
+    (fun p ↦ p.w_pos) (fun p ↦ p.w_le.trans (div_le_div_of_nonneg_right p.μ_le
+      (mul_nonneg zero_le_three (Real.log_natCast_nonneg _)))) (fun p ↦ p.one_le_r) fun p ↦ p.r_le
+  have hpow {b : P → ℕ} (hb : IsExpBigO LDCostData.exponent fun p ↦ (b p : ℝ))
+      (hb1 : ∀ p, 1 ≤ b p) : IsExpBigO LDCostData.exponent fun p ↦
+        (b p : ℝ) ^ Nat.clog (softLDGenerateCount q p.w etaLD) (s p) :=
+    (hb.pow N).of_abs_le fun p ↦ by
+      simpa only [abs_pow, Nat.abs_cast] using
+        pow_le_pow_right₀ (Nat.one_le_cast.mpr (hb1 p) : (1 : ℝ) ≤ b p) (hN p)
+  have hDp := hpow hD fun p ↦ one_le_two.trans (hD2 p)
+  have hBp := hpow hBop fun p ↦ Nat.one_le_pow _ _ (Nat.succ_pos _)
+  have hcount : IsExpBigO LDCostData.exponent fun p ↦ (count p : ℝ) := by
+    simpa only [count, Nat.cast_mul, Nat.cast_pow] using hDp.mul hs
+  obtain ⟨C₁, hC₁, h1⟩ : IsExpBigO LDCostData.exponent fun p : P ↦
+      (ldAffineRefinementOutputBond K p.L q (count p) p.r etaLD p.c₀ p.c₁ p.accuracy : ℝ) := by
+    have hinv : IsExpBigO LDCostData.exponent fun p : P ↦
+        1 / ldAffineRefinementTrimRadius K p.L q p.r etaLD p.c₀ p.c₁ p.accuracy :=
+      hxiR.of_abs_le fun p ↦ le_of_eq (by
+        rw [ldAffineRefinementTrimRadius, one_div_div, mul_assoc, one_div_mul_eq_div]; rfl)
+    simp only [ldAffineRefinementOutputBond]
+    push_cast
+    exp_growth
+  obtain ⟨C₂, hC₂, h2⟩ := isExpBigO_ldAlgorithm_cost hQ q
+    ((isBigO_top_of_abs_le 1 fun p : P ↦ by
+      rw [one_mul, abs_of_pos (zero_lt_one.trans_le p.one_le_log)]
+      exact p.log_le.trans (le_abs_self _)).trans hΛQ) hL hD hBop hDp hBp hs
+    (hτ.trans_isBigO hQ hΛQ) ⟨C₁, hC₁, h1⟩ (xi := xi)
+    (by simpa only [xi, one_div_one_div] using hxi)
+  refine ⟨C₁ + C₂ + 1, by positivity, fun p ↦ ⟨?_, ?_⟩⟩
+  · refine (le_abs_self _).trans ((h1 p).trans (Real.exp_le_exp.mpr ?_))
+    exact mul_le_mul_of_nonneg_right (by linarith only [hC₂]) (zero_le_one.trans (hQ p))
+  · refine (le_abs_self _).trans ((h2 p).trans (Real.exp_le_exp.mpr ?_))
+    exact mul_le_mul_of_nonneg_right (by linarith only [hC₁]) (zero_le_one.trans (hQ p))
 
 end TNLean.MPS.AreaLaw.ALVV

@@ -345,7 +345,7 @@ end Hamiltonian
 
 section Torus
 
-variable (width height : ℕ) [NeZero width] [NeZero height]
+variable (width height : ℕ)
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Target of a horizontal or vertical positively oriented torus bond. -/
@@ -359,7 +359,6 @@ def clusterStabilizer (v : TorusVertex width height)
     (TorusVertex width height → Fin 2) → ℂ :=
   graphStabilizer (Sum.elim id id) (clusterBondTarget width height) v ψ
 
-omit [NeZero width] [NeZero height] in
 private lemma clusterBondTarget_ne (e : TorusVertex width height ⊕
     TorusVertex width height) : Sum.elim id id e ≠ clusterBondTarget width height e := by
   rcases e with ⟨x, y⟩ | ⟨x, y⟩ <;> simp [clusterBondTarget]

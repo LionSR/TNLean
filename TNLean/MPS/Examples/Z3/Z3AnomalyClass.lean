@@ -29,7 +29,7 @@ the recorded compressions `U ⊗ U → U†`, `U ⊗ U† → 1`, `U† ⊗ U �
 `U† ⊗ U† → U` otherwise, the gauge-invariant product
 `ω(g,1,g) ω(g,g,g) ω(g,g²,g)` for the generator `g ↦ U` is `ω₃²`, where `ω₃` is
 the primitive cube root of unity `eisensteinOmega`: the two fusion trees of
-`(g,g,g)` differ by `ω₃²` and those of `(g,g²,g)` agree, against every nonempty
+`(g,g,g)` differ by `ω₃²` and those of `(g,g²,g)` agree, against every long enough
 word.  The product is invariant under a change of fusion tensors because
 `g³ = 1`, so the class is nontrivial for every choice.  This is the class `j = 2`
 of the cocycles `ω_j` of arXiv:2405.00439, line 2040, in the orientation of the
@@ -155,20 +155,6 @@ def z3FusionData : family.FusionData where
 
 /-! ### The trees of the two nontrivial triples -/
 
-private theorem kronId_complexOfEisenstein {m n : ℕ}
-    (X : Matrix (Fin m) (Fin n) EisensteinInt) (D : ℕ) :
-    kronId (complexOfEisenstein X) D =
-      complexOfEisenstein ((X ⊗ₖ (1 : Matrix (Fin D) (Fin D) EisensteinInt)).submatrix
-        finProdFinEquiv.symm finProdFinEquiv.symm) :=
-  kronId_complexOfRing eisensteinToComplex X D
-
-private theorem idKron_complexOfEisenstein {m n : ℕ} (D : ℕ)
-    (X : Matrix (Fin m) (Fin n) EisensteinInt) :
-    idKron D (complexOfEisenstein X) =
-      complexOfEisenstein (((1 : Matrix (Fin D) (Fin D) EisensteinInt) ⊗ₖ X).submatrix
-        finProdFinEquiv.symm finProdFinEquiv.symm) :=
-  idKron_complexOfRing eisensteinToComplex D X
-
 private theorem mulTensor_uTensor_uTensor :
     mulTensor uTensor uTensor =
       fun ij ↦ complexOfEisenstein (mulTensorR uEis uEis ij) :=
@@ -195,7 +181,7 @@ private theorem tripleUDU_eq (a : Fin 3 × Fin 3) :
 theorem z3FusionData_leftV_gen_gen_gen :
     z3FusionData.leftV z3Gen z3Gen z3Gen = complexOfEisenstein leftUUUEis := by
   change du_compression.left oneSlotMem * kronId (uu_compression.left oneSlotMem) 2 = _
-  rw [du_left_eq, uu_left_eq, kronId_complexOfEisenstein, ← complexOfEisenstein_mul]
+  rw [du_left_eq, uu_left_eq, kronId_complexOfRing, ← Matrix.complexOfRing_mul]
   rfl
 
 theorem z3FusionData_rightV_gen_gen_gen :
@@ -207,14 +193,14 @@ theorem z3FusionData_rightV_gen_gen_gen :
   rw [GroupFamily.FusionData.rightV, hc]
   change (1 : Matrix (Fin 1) (Fin 1) ℂ) * (ud_compression.left oneSlotMem *
     idKron 2 (uu_compression.left oneSlotMem) * mulTensorAssocInvMatrix 2 2 2) = _
-  rw [ud_left_eq, uu_left_eq, assocInv_two_two_two, idKron_complexOfEisenstein, Matrix.one_mul,
-    Matrix.mul_one, ← complexOfEisenstein_mul]
+  rw [ud_left_eq, uu_left_eq, assocInv_two_two_two, idKron_complexOfRing, Matrix.one_mul,
+    Matrix.mul_one, ← Matrix.complexOfRing_mul]
   rfl
 
 theorem z3FusionData_leftV_gen_sq_gen :
     z3FusionData.leftV z3Gen (z3Gen * z3Gen) z3Gen = complexOfEisenstein leftUDUEis := by
   change (1 : Matrix (Fin 2) (Fin 2) ℂ) * kronId (ud_compression.left oneSlotMem) 2 = _
-  rw [ud_left_eq, kronId_complexOfEisenstein, Matrix.one_mul]
+  rw [ud_left_eq, kronId_complexOfRing, Matrix.one_mul]
   rfl
 
 theorem z3FusionData_rightV_gen_sq_gen :
@@ -226,11 +212,11 @@ theorem z3FusionData_rightV_gen_sq_gen :
   rw [GroupFamily.FusionData.rightV, hc]
   change (1 : Matrix (Fin 2) (Fin 2) ℂ) * ((1 : Matrix (Fin 2) (Fin 2) ℂ) *
     idKron 2 (du_compression.left oneSlotMem) * mulTensorAssocInvMatrix 2 2 2) = _
-  rw [du_left_eq, assocInv_two_two_two, idKron_complexOfEisenstein, Matrix.one_mul,
+  rw [du_left_eq, assocInv_two_two_two, idKron_complexOfRing, Matrix.one_mul,
     Matrix.one_mul, Matrix.mul_one]
   rfl
 
-/-- The two trees of `(g,g,g)` differ by `ω₃² = -1 - ω₃` against every nonempty
+/-- The two trees of `(g,g,g)` differ by `ω₃² = -1 - ω₃` against every long enough
 word. -/
 theorem z3FusionData_isAssociator_gen_gen_gen :
     z3FusionData.IsAssociator z3Gen z3Gen z3Gen (eisensteinToComplex ⟨-1, -1⟩) := by
@@ -240,16 +226,16 @@ theorem z3FusionData_isAssociator_gen_gen_gen :
     (fun a b ↦ ?_) (fun a b ↦ ?_) (fun a ↦ ?_)
   · rw [tripleUUU_eq, tripleUUU_eq,
       show identityTensor a = complexOfEisenstein (identityEis a) from rfl,
-      ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul,
-      ← complexOfEisenstein_mul, leftUUU_pair]
+      ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul,
+      ← Matrix.complexOfRing_mul, leftUUU_pair]
   · rw [tripleUUU_eq, tripleUUU_eq,
       show identityTensor a = complexOfEisenstein (identityEis a) from rfl,
-      ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul,
-      ← complexOfEisenstein_mul, rightUUU_pair]
-  · rw [tripleUUU_eq, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, UUU_letter,
-      complexOfEisenstein_smul]
+      ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul,
+      ← Matrix.complexOfRing_mul, rightUUU_pair]
+  · rw [tripleUUU_eq, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, UUU_letter,
+      Matrix.complexOfRing_smul]
 
-/-- The two trees of `(g,g²,g)` agree against every nonempty word. -/
+/-- The two trees of `(g,g²,g)` agree against every long enough word. -/
 theorem z3FusionData_isAssociator_gen_sq_gen :
     z3FusionData.IsAssociator z3Gen (z3Gen * z3Gen) z3Gen 1 := by
   unfold GroupFamily.FusionData.IsAssociator
@@ -257,12 +243,12 @@ theorem z3FusionData_isAssociator_gen_sq_gen :
   refine MPTensor.IsDressedProportional.of_forall_mul_mul (D := 8) (A := uTensor)
     (fun a b ↦ ?_) (fun a b ↦ ?_) (fun a ↦ ?_)
   · rw [tripleUDU_eq, tripleUDU_eq, show uTensor a = complexOfEisenstein (uEis a) from rfl,
-      ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul,
-      ← complexOfEisenstein_mul, leftUDU_pair]
+      ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul,
+      ← Matrix.complexOfRing_mul, leftUDU_pair]
   · rw [tripleUDU_eq, tripleUDU_eq, show uTensor a = complexOfEisenstein (uEis a) from rfl,
-      ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul,
-      ← complexOfEisenstein_mul, rightUDU_pair]
-  · rw [tripleUDU_eq, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, UDU_letter,
+      ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul,
+      ← Matrix.complexOfRing_mul, rightUDU_pair]
+  · rw [tripleUDU_eq, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, UDU_letter,
       one_smul]
 
 /-- For the fusion tensors of `z3FusionData`, `ω(g,1,g) = 1`: both trees are the

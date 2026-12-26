@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{v}{state, gray, wide=5}
+    \tndeclare{P_L,h_i,h_j}{gate, green, wide=3}      % the parent interaction, above the sites on which it acts
+    \tndefine{\sites}[1]{ : dot, gray, label=none \at (x,1) \for x=1..#1 }   % the sites of a ring, in order
+\end{tntensors}
+
 \begin{definition}[Cyclic window and complement indexing]
     \label{def:cyclic_window_complement_indexing}
     \lean{MPSTensor.cyclicWindowIndexEquiv}
@@ -7,7 +13,10 @@
     If $L\leq N$ and $i\in\Fin{N}$, identify the sites of the periodic chain
     with the disjoint union of the cyclic window
     $i,i+1,\ldots,i+L-1$ and its ordered complement
-    $i+L,i+L+1,\ldots,i+N-1$, with all indices taken modulo $N$.
+    $i+L,i+L+1,\ldots,i+N-1$, with all indices taken modulo $N$:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ i,\ldots,i+L-1 : region, blue, label=above \on (1,1)..(4,1) \\ i+L,\ldots,i+N-1 : region, gray, label=below \on (5,1)..(11,1) \\ \sites{11} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Cyclic product factorization]
@@ -63,7 +72,11 @@
     \leanok
     \uses{def:cyclic_window_support}
     Two length-$L$ cyclic windows overlap, written $i\sim_L j$, when their
-    supports meet: $S_i\cap S_j\ne\varnothing$.
+    supports meet: $S_i\cap S_j\ne\varnothing$. For $L=4$ on the left the windows overlap, on the right they do not:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ S_i : region, blue, label=above \on (2,1)..(5,1) \\ S_j : region, orange, label=below \on (4,1)..(7,1) \\ \sites{9} } \qquad\qquad
+            \tn[gap=.8]{ S_i : region, blue, label=above \on (1,1)..(4,1) \\ S_j : region, orange, label=below \on (6,1)..(9,1) \\ \sites{9} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Cyclic supports that do not meet]
@@ -80,5 +93,9 @@
     \leanok
     \uses{lem:cyclic_window_support_offsets,lem:transported_es_nonoverlap_positive}
     A site with offset $<L$ from both $i$ and $j$ lies in $S_i\cap S_j$ by
-    Lemma~\ref{lem:cyclic_window_support_offsets}.
+    Lemma~\ref{lem:cyclic_window_support_offsets}. Hence no site carries both terms:
+    \begin{tnmath}
+        \[ h_{i,\mathrm{ES}}h_{j,\mathrm{ES}} = \tn{ h_i & & & | & | & | & | \\ | & | & | & | & h_j & & }
+            = \tn{ | & | & | & | & h_j & & \\ h_i & & & | & | & | & | } = h_{j,\mathrm{ES}}h_{i,\mathrm{ES}}. \]
+    \end{tnmath}
 \end{proof}

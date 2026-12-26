@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
 import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
-import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
 
 /-!
 # Designated supports cannot meet both receiving sides
@@ -47,7 +45,7 @@ proof is copied or adapted.
 
 @[expose] public section
 
-open ManyBody (designatedSupport truncationRadius_eq_of_mem_crossingTerms)
+open ManyBody (designatedSupport)
 
 section
 
@@ -60,37 +58,6 @@ variable {V I : Type*} [Fintype V] [DecidableEq V] [Fintype I] [LinearOrder I]
 namespace CollarScan
 
 variable (S : CollarScan V I)
-
-omit [Fintype V] [DecidableEq V] [Fintype I] [LinearOrder I] in
-/-- The upper endpoint of each band lies below the original collar depth.
-Source: OpenAI area-law manuscript, `08-scanner.tex`, `scanner:fronts`,
-lines 83–124, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
-theorem upper_le {L : ℕ} (g : Fin S.K) (r : Fin S.m)
-    (hL : 8 * S.K * S.m ≤ L) : S.upper g r ≤ (L : ℤ) := by
-  have hg : g.val + 1 ≤ S.K := g.isLt
-  have hgm := Nat.mul_le_mul_right S.m (Nat.mul_le_mul_left 8 hg)
-  have hr := r.isLt
-  simp only [upper]
-  exact_mod_cast (show 8 * g.val * S.m + 5 * S.m + r.val ≤ L by linarith)
-
-/-- The actual near side remains in the truncation set at every completed history,
-including the fixed target. No row bound or good-history condition is needed. -/
-theorem state_near_subset_truncationSet {k L : ℕ} (h : History S.K S.m S.M k)
-    (g : Fin S.K) (hL : 8 * S.K * S.m ≤ L) :
-    receiving (S.state h g) false ⊆ S.truncationSet L := by
-  intro x hx
-  apply S.state_far_compl_subset_truncationSet h g hL
-  have hxnear := (Finset.mem_filter.mp hx).2
-  simp [receiving, hxnear]
-
-/-- The actual near side remains in the truncation set immediately before a charge. -/
-theorem oldChargeState_near_subset_truncationSet {k L : ℕ}
-    (h : History S.K S.m S.M k) (g : Fin S.K) (hL : 8 * S.K * S.m ≤ L) :
-    receiving (S.oldChargeState h g) false ⊆ S.truncationSet L := by
-  intro x hx
-  apply S.oldChargeState_far_compl_subset_truncationSet h g hL
-  have hxnear := (Finset.mem_filter.mp hx).2
-  simp [receiving, hxnear]
 
 omit [Fintype V] [DecidableEq V] [Fintype I] [LinearOrder I] in
 private theorem front_sum_lt_neg_lead {k : ℕ} (g r : ℕ)
@@ -109,18 +76,15 @@ private theorem front_sum_lt_neg_lead {k : ℕ} (g r : ℕ)
   omega
 
 omit [Fintype I] [LinearOrder I] in
-private theorem designatedSupport_not_near_far_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ}
-    (g r : ℕ) (σ : PhysicalPartition ↥Λ)
-    (hn : 0 < S.n) (hk : k ≤ S.n * S.m)
-    (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (hnear : receiving σ false ⊆ S.truncationSet L)
-    (hlead : ∀ side x, x ∈ S.A → σ x = some side →
-      orientedDepth S.depth side x ≤ S.front g r k side + S.D + S.r₀)
+/-- A designated support cannot meet both physical receiving sides of a status
+within the source horizon, including histories with an unusually long charge
+lead. This also excludes a direct near-to-far split with no middle incidence. -/
+theorem IsBandStatus.designatedSupport_not_near_far
+    {Λ T : Finset (ℤ × ℤ)} {hT : T.Nonempty}
+    {S : CollarScan ↥Λ I} {t L : ℕ} (hS : S.PrefixGeometry hT L) (ht : t ≤ S.n * S.m)
     (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
       ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
+    {g : Fin S.K} {r : Fin S.m} {σ : PhysicalPartition ↥Λ} (hσ : S.IsBandStatus g r t σ)
     (i : I) :
     ¬ ((designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) ∩
         receiving σ false).Nonempty ∧
@@ -131,71 +95,23 @@ private theorem designatedSupport_not_near_far_planeDomainGraph
   obtain ⟨hyD, hyF⟩ := Finset.mem_inter.mp hy
   have hxσ := (Finset.mem_filter.mp hxP).2
   have hyσ := (Finset.mem_filter.mp hyF).2
-  have hcross : () ∈ ManyBody.crossingTerms
-      (fun _ : Unit ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i))
-      (receiving σ false) := by
-    exact ManyBody.mem_crossingTerms.mpr ⟨⟨x, hxD, hxP⟩, y, hyD, by simp [receiving, hyσ]⟩
-  have heq : designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) =
-      S.ball i := by
-    exact (truncationRadius_eq_of_mem_crossingTerms hnear hcross).2.2.trans
-      (Finset.ext fun _ ↦ by simp [ball, ManyBody.mem_graphBall])
+  have heq := hσ.designatedSupport_eq_ball_of_not_constant hS.bands_le (i := i) (by
+    rintro ⟨part, hpart⟩
+    have := (hpart x hxD).trans (hpart y hyD).symm
+    simp [hxσ, hyσ] at this)
   rw [heq] at hxD hyD
-  have hxcompact := Finset.mem_filter.mp (hnear hxP)
-  have hball := ball_subset_of_mem_ball_planeDomainGraph hT S hgraph hdepth hclear hxD
+  have hxcompact := Finset.mem_filter.mp
+    (hσ.mem_truncationSet hS.bands_le (x := x) (by simp [hxσ]))
+  have hball := ball_subset_of_mem_ball_planeDomainGraph hT S hS.graph hS.depth hclear hxD
     hxcompact.1 hxcompact.2
-  have hxl := hlead false x hxcompact.1 hxσ
-  have hyl := hlead true y (hball hyD) hyσ
-  have hxv := abs_le.mp
-    (abs_depth_sub_anchor_le_planeDomainGraph_of_mem_ball hT S hgraph hdepth i x hxD)
-  have hyv := abs_le.mp
-    (abs_depth_sub_anchor_le_planeDomainGraph_of_mem_ball hT S hgraph hdepth i y hyD)
-  have hsep := S.front_sum_lt_neg_lead g r hn hk hr hDpos hD
+  have hvar := abs_depth_sub_anchor_le_planeDomainGraph_of_mem_ball hT S hS.graph hS.depth
+  have hxl := hσ.lead hvar false x hxcompact.1 hxσ
+  have hyl := hσ.lead hvar true y (hball hyD) hyσ
+  have hxv := abs_le.mp (hvar i x hxD)
+  have hyv := abs_le.mp (hvar i y hyD)
+  have hsep := S.front_sum_lt_neg_lead g r hS.n_pos ht hS.radius_le hS.one_le_D hS.width_le
   simp only [orientedDepth, Bool.false_eq_true, ↓reduceIte] at hxl hyl
   omega
-
-/-- A designated support cannot meet both physical receiving sides in any completed
-history within the source horizon. This also excludes a direct near-to-far split
-with no middle incidence. -/
-theorem state_designatedSupport_not_near_far_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ}
-    (h : History S.K S.m S.M k) (hn : 0 < S.n) (hk : k ≤ S.n * S.m)
-    (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (hL : 8 * S.K * S.m ≤ L)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
-    (g : Fin S.K) (i : I) :
-    ¬ ((designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) ∩
-        receiving (S.state h g) false).Nonempty ∧
-      (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) ∩
-        receiving (S.state h g) true).Nonempty) := by
-  apply designatedSupport_not_near_far_planeDomainGraph hT S hgraph hdepth g (h.1 g)
-    (S.state h g) hn hk hr hDpos hD (S.state_near_subset_truncationSet h g hL) _ hclear i
-  apply S.bandState_assigned_lead
-  exact abs_depth_sub_anchor_le_planeDomainGraph_of_mem_ball hT S hgraph hdepth
-
-/-- A designated support cannot meet both physical receiving sides immediately
-before an actual charge, including histories with an unusually long charge lead. -/
-theorem old_designatedSupport_not_near_far_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ}
-    (h : History S.K S.m S.M k) (hn : 0 < S.n) (hk : k + 1 ≤ S.n * S.m)
-    (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (hL : 8 * S.K * S.m ≤ L)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
-    (g : Fin S.K) (i : I) :
-    ¬ ((designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) ∩
-        receiving (S.oldChargeState h g) false).Nonempty ∧
-      (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) ∩
-        receiving (S.oldChargeState h g) true).Nonempty) := by
-  apply designatedSupport_not_near_far_planeDomainGraph hT S hgraph hdepth g (h.1 g)
-    (S.oldChargeState h g) hn hk hr hDpos hD
-    (S.oldChargeState_near_subset_truncationSet h g hL) _ hclear i
-  apply S.oldChargeState_assigned_lead
-  exact abs_depth_sub_anchor_le_planeDomainGraph_of_mem_ball hT S hgraph hdepth
 
 end CollarScan
 end TNLean.PEPS.AreaLaw.Scan

@@ -72,7 +72,7 @@ theorem prefixInputGram_eq_sum_sandwich (F : o → i → Matrix Unit m ℂ)
 
 /-- Density-weighted prefix Grams are positive semidefinite. Source:
 Section 5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
-theorem prefixInputGram_posSemidef [Finite m]
+theorem prefixInputGram_posSemidef
     (F : o → i → Matrix Unit m ℂ) {ρ : Matrix i i ℂ} (hρ : ρ.PosSemidef) :
     (prefixInputGram F ρ).PosSemidef := by
   rw [prefixInputGram_eq_sum_sandwich]
@@ -81,7 +81,7 @@ theorem prefixInputGram_posSemidef [Finite m]
 
 /-- Every physical prefix Gram is positive semidefinite. Source: Section 5
 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
-theorem posSemidef_of_mem_densityPrefixGrams [Finite m]
+theorem posSemidef_of_mem_densityPrefixGrams
     (F : o → i → Matrix Unit m ℂ) {P : Matrix m m ℂ}
     (hP : P ∈ densityPrefixGrams F) : P.PosSemidef := by
   rcases hP with ⟨ρ, hρ, _, rfl⟩
@@ -90,7 +90,7 @@ theorem posSemidef_of_mem_densityPrefixGrams [Finite m]
 /-- The entire real affine hull of physical prefix Grams is Hermitian.
 Positivity is not asserted for arbitrary points of the affine hull. Source:
 Section 5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
-theorem isHermitian_of_mem_prefixGramAffineHull [Finite m]
+theorem isHermitian_of_mem_prefixGramAffineHull
     (F : o → i → Matrix Unit m ℂ) {P : Matrix m m ℂ}
     (hP : P ∈ prefixGramAffineHull F) : P.IsHermitian := by
   exact isHermitian_of_mem_real_affineSpan

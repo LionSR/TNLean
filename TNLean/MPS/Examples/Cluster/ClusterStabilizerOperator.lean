@@ -7,13 +7,13 @@ module
 
 public import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
 public import TNLean.MPS.Examples.Spin.SpinOperator
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
 import QICLean.Algebra.Combinatorics.TupleEquiv
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Cluster state: stabilizer operator identities and exact spectral gap
@@ -115,136 +115,38 @@ theorem clusterStabilizer_eq_siteOperator :
   fin_cases a <;> fin_cases b <;> fin_cases c <;>
     simp [pauliZ, pauliX]
 
-/-- Adding `1` twice in `Fin 2` is the identity. -/
-private lemma fin2_add_one_add_one (x : Fin 2) : x + 1 + 1 = x := by
-  fin_cases x <;> rfl
-
 /-- The three-site cluster stabilizer is an involution: \(K^2 = I\). -/
 theorem clusterStabilizer_comp_self :
     clusterStabilizer ∘ₗ clusterStabilizer = LinearMap.id := by
   refine LinearMap.ext fun v => funext fun s => ?_
+  have hcfg : ![s 0, s 1 + 1 + 1, s 2] = s := by revert s; decide
   simp only [LinearMap.comp_apply, LinearMap.id_apply, clusterStabilizer_apply,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-    Matrix.tail_cons, ← mul_assoc, ← pow_add]
-  have heven : Even (((s 0).val + (s 2).val) + ((s 0).val + (s 2).val)) :=
-    ⟨(s 0).val + (s 2).val, by ring⟩
-  have hcfg : ![s 0, s 1 + 1 + 1, s 2] = s := by
-    funext k
-    fin_cases k
-    · rfl
-    · exact fin2_add_one_add_one (s 1)
-    · rfl
-  rw [heven.neg_one_pow, one_mul, hcfg]
-
-/-- The three-site bit flip at the middle qubit, as an involution on
-three-qubit configurations. -/
-private def flipMid : Equiv.Perm (Fin 3 → Fin 2) :=
-  Function.Involutive.toPerm (fun s => ![s 0, s 1 + 1, s 2]) fun s => by
-    funext k
-    fin_cases k
-    · rfl
-    · exact fin2_add_one_add_one (s 1)
-    · rfl
-
-/-- The three-site cluster stabilizer is symmetric for the \(\ell^2\) pairing
-of coefficient vectors. -/
-private lemma clusterStabilizer_l2_symm (f g : NSiteSpace (Fin 2) 3) :
-    ∑ s, conj (f s) * clusterStabilizer g s =
-      ∑ s, conj (clusterStabilizer f s) * g s := by
-  rw [← Fintype.sum_equiv flipMid _ _ (fun _ => rfl)]
-  refine Finset.sum_congr rfl fun s _ => ?_
-  have hmid : ![flipMid s 0, flipMid s 1 + 1, flipMid s 2] = s :=
-    flipMid.symm_apply_apply s
-  have h0 : flipMid s 0 = s 0 := rfl
-  have h2 : flipMid s 2 = s 2 := rfl
-  rw [clusterStabilizer_apply, clusterStabilizer_apply, hmid]
-  simp only [h0, h2, map_mul, map_pow, map_neg, map_one]
-  change conj (f (flipMid s)) * ((-1 : ℂ) ^ ((s 0).val + (s 2).val) * g s) =
-    (-1 : ℂ) ^ ((s 0).val + (s 2).val) * conj (f (flipMid s)) * g s
-  ring
+    Matrix.tail_cons, ← mul_assoc, ← pow_add, hcfg]
+  rw [Even.neg_one_pow ⟨_, rfl⟩, one_mul]
 
 /-- The three-site cluster stabilizer is self-adjoint (Hermitian in the
 computational basis). -/
 theorem clusterStabilizer_toMatrix'_isHermitian :
     (LinearMap.toMatrix' clusterStabilizer).IsHermitian := by
-  rw [← Matrix.isSymmetric_toEuclideanLin_iff]
-  intro f g
-  have hinner (u v : EuclideanSpace ℂ (Fin 3 → Fin 2)) :
-      ⟪u, v⟫_ℂ = ∑ s, conj (u s) * v s := by
-    simp only [PiLp.inner_apply, RCLike.inner_apply]
-    exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
-  have happly (u : EuclideanSpace ℂ (Fin 3 → Fin 2)) :
-      WithLp.ofLp (Matrix.toEuclideanLin (LinearMap.toMatrix' clusterStabilizer) u) =
-        clusterStabilizer (WithLp.ofLp u) := by
-    change (LinearMap.toMatrix' clusterStabilizer) *ᵥ WithLp.ofLp u = _
-    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
-  rw [hinner, hinner]
-  change (∑ s, conj (WithLp.ofLp (Matrix.toEuclideanLin
-      (LinearMap.toMatrix' clusterStabilizer) f) s) * g s) =
-    ∑ s, conj (f s) * WithLp.ofLp (Matrix.toEuclideanLin
-      (LinearMap.toMatrix' clusterStabilizer) g) s
-  rw [happly, happly]
-  exact (clusterStabilizer_l2_symm (WithLp.ofLp f) (WithLp.ofLp g)).symm
-
-/-- Shared projector identification for a tensor whose three-site ground space
-is the \(\varepsilon\)-eigenspace (\(\varepsilon \in \{1, -1\}\)) of
-`clusterStabilizer`. -/
-private lemma parentInteraction_three_eq_of_eigenspace {D : ℕ} (A : MPSTensor 2 D)
-    {ε : ℂ} (hεsq : ε * ε = 1) (hεconj : conj ε = ε)
-    (hgs : groundSpace A 3 = Module.End.eigenspace clusterStabilizer ε) :
-    parentInteraction A 3 = (1 / 2 : ℂ) • (LinearMap.id - ε • clusterStabilizer) := by
-  set Q : NSiteSpace (Fin 2) 3 →ₗ[ℂ] NSiteSpace (Fin 2) 3 :=
-    (1 / 2 : ℂ) • (LinearMap.id - ε • clusterStabilizer) with hQ
-  refine (parentInteraction_eq_of_symm_idem_ker ?_ ?_ ?_).symm
-  · intro f g
-    have hK := clusterStabilizer_l2_symm f g
-    simp only [hQ, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply, Pi.smul_apply,
-      Pi.sub_apply, smul_eq_mul, mul_sub, sub_mul, Finset.sum_sub_distrib, map_mul, map_sub,
-      map_div₀, map_one, map_ofNat, hεconj]
-    have h1 : (∑ s, conj (f s) * (1 / 2 * g s)) = (1 / 2 : ℂ) * ∑ s, conj (f s) * g s := by
-      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
-    have h2 : (∑ s, conj (f s) * (1 / 2 * (ε * clusterStabilizer g s))) =
-        (1 / 2 : ℂ) * ε * ∑ s, conj (f s) * clusterStabilizer g s := by
-      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
-    have h3 : (∑ s, 1 / 2 * conj (f s) * g s) = (1 / 2 : ℂ) * ∑ s, conj (f s) * g s := by
-      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
-    have h4 : (∑ s, 1 / 2 * (ε * conj (clusterStabilizer f s)) * g s) =
-        (1 / 2 : ℂ) * ε * ∑ s, conj (clusterStabilizer f s) * g s := by
-      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
-    rw [h1, h2, h3, h4, hK]
-  · intro v
-    have hsq : clusterStabilizer (clusterStabilizer v) = v :=
-      LinearMap.congr_fun clusterStabilizer_comp_self v
-    simp only [hQ, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply, map_smul,
-      map_sub, hsq, smul_smul]
-    ext s
-    simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
-    linear_combination ((1 / 4 : ℂ) * v s) * hεsq
-  · intro v
-    rw [hgs, Module.End.mem_eigenspace_iff, hQ]
-    constructor
-    · intro h
-      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply]
-      change (1 / 2 : ℂ) • (v - ε • clusterStabilizer v) = 0
-      rw [h, smul_smul, hεsq, one_smul, sub_self, smul_zero]
-    · intro h
-      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply] at h
-      have heq : ε • clusterStabilizer v = v :=
-        (sub_eq_zero.mp ((smul_eq_zero.mp h).resolve_left (by norm_num))).symm
-      calc
-        clusterStabilizer v = (ε * ε) • clusterStabilizer v := by rw [hεsq, one_smul]
-        _ = ε • (ε • clusterStabilizer v) := mul_smul ε ε _
-        _ = ε • v := by rw [heq]
+  ext s t
+  have hflip : t = ![s 0, s 1 + 1, s 2] ↔ s = ![t 0, t 1 + 1, t 2] := by revert s t; decide
+  simp only [Matrix.conjTranspose_apply, LinearMap.toMatrix'_apply, clusterStabilizer_apply,
+    Pi.single_apply]
+  by_cases h : t = ![s 0, s 1 + 1, s 2]
+  · rw [ite_eq_left (hflip.1 h).symm, ite_eq_left h.symm, h]
+    simp
+  · rw [ite_eq_right (Ne.symm (mt hflip.2 h)), ite_eq_right (Ne.symm h)]
+    simp
 
 /-- Bridge: the canonical three-site parent interaction of `clusterTensor` is
 the stabilizer projector \(\tfrac12(I - Z_0 X_1 Z_2)\).
 Source: arXiv:quant-ph/0608197, local TeX lines 374--387; arXiv:2011.12127,
 lines 2364--2369. -/
 theorem cluster_parentInteraction_three_eq :
-    parentInteraction clusterTensor 3 = (1 / 2 : ℂ) • (LinearMap.id - clusterStabilizer) := by
-  simpa only [one_smul] using
-    parentInteraction_three_eq_of_eigenspace clusterTensor (ε := 1) (by norm_num) (by simp)
-      cluster_groundSpace_three_eq_eigenspace
+    parentInteraction clusterTensor 3 = (1 / 2 : ℂ) • (LinearMap.id - clusterStabilizer) :=
+  parentInteraction_eq_of_isHermitian_involution clusterStabilizer_toMatrix'_isHermitian
+    clusterStabilizer_comp_self cluster_groundSpace_three_eq_eigenspace
 
 /-- Bridge: for the matrices `clusterSourceTensor` displayed in
 arXiv:quant-ph/0608197, local TeX lines 378--387, the canonical three-site
@@ -252,11 +154,15 @@ parent interaction is \(\tfrac12(I + Z_0 X_1 Z_2)\). -/
 theorem clusterSource_parentInteraction_three_eq :
     parentInteraction clusterSourceTensor 3 =
       (1 / 2 : ℂ) • (LinearMap.id + clusterStabilizer) := by
-  have h := parentInteraction_three_eq_of_eigenspace clusterSourceTensor (ε := -1)
-    (by norm_num) (by simp) clusterSource_groundSpace_three_eq_eigenspace_neg_one
-  rw [h]
-  refine LinearMap.ext fun v => ?_
-  simp
+  rw [← sub_neg_eq_add]
+  refine parentInteraction_eq_of_isHermitian_involution ?_ ?_ ?_
+  · rw [map_neg]
+    exact clusterStabilizer_toMatrix'_isHermitian.neg
+  · rw [LinearMap.neg_comp, LinearMap.comp_neg, neg_neg, clusterStabilizer_comp_self]
+  · rw [clusterSource_groundSpace_three_eq_eigenspace_neg_one]
+    ext v
+    rw [Module.End.mem_eigenspace_iff, Module.End.mem_eigenspace_iff]
+    simp [neg_eq_iff_eq_neg]
 
 /-! ### The periodic cluster stabilizer Hamiltonian -/
 
@@ -288,7 +194,7 @@ theorem clusterHamiltonian_isHermitian {N : ℕ} [NeZero N] :
 
 /-- On a ring of \(N \ge 3\) qubits, placing `clusterStabilizer` on the cyclic
 window starting at \(i\) gives the matrix of `clusterChainStabilizer i`. -/
-private lemma placeAlong_clusterStabilizer_eq {N : ℕ} [NeZero N] (hN : 3 ≤ N) (i : Fin N) :
+private lemma placeAlong_clusterStabilizer_eq {N : ℕ} (hN : 3 ≤ N) (i : Fin N) :
     ManyBody.placeAlong (X := fun _ : Fin N => Fin 2) (ManyBody.ringWindow hN i)
         (LinearMap.toMatrix' clusterStabilizer) =
       LinearMap.toMatrix' (clusterChainStabilizer i) := by
@@ -339,30 +245,19 @@ theorem clusterRingInteraction_term_eq {N : ℕ} [NeZero N] (hN : 3 ≤ N) (i : 
 \(-\sum_i K_i\). -/
 theorem clusterHamiltonian_eq_neg_sum {N : ℕ} [NeZero N] (hN : 3 ≤ N) :
     clusterHamiltonian N = -∑ i : Fin N, LinearMap.toMatrix' (clusterChainStabilizer i) := by
-  rw [clusterHamiltonian, ManyBody.Interaction.hamiltonian, ← Finset.sum_neg_distrib]
+  rw [clusterHamiltonian, ManyBody.LocalInteraction.hamiltonian, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun i _ => clusterRingInteraction_term_eq hN i
 
 /-- Bridge: on a periodic ring of \(N \ge 3\) qubits,
 \(H_{\mathrm{cluster}, N} + N I = 2 H^{(3)}_{\mathrm{parent}}(A_{\mathrm{cl}})\). -/
 theorem clusterHamiltonian_add_eq_parentHamiltonian {N : ℕ} [NeZero N] (hN : 3 ≤ N) :
     clusterHamiltonian N + (N : ℂ) • 1 =
-      (2 : ℂ) • (parentRingInteraction clusterTensor 3 N).hamiltonian := by
-  have hloc : LinearMap.toMatrix' (-clusterStabilizer) + 1 =
-      (2 : ℂ) • LinearMap.toMatrix' (parentInteraction clusterTensor 3) := by
+      (2 : ℂ) • (parentRingInteraction clusterTensor 3 N).hamiltonian :=
+  hamiltonian_translationInvariant_add_eq_smul_parentHamiltonian hN <| by
     rw [cluster_parentInteraction_three_eq, map_smul, map_sub, map_neg, LinearMap.toMatrix'_id,
       smul_smul]
     norm_num
     abel
-  have hsum :
-      (ManyBody.Interaction.translationInvariant (α := Fin 2) N
-          (LinearMap.toMatrix' (-clusterStabilizer) + 1)).hamiltonian =
-        clusterHamiltonian N + (N : ℂ) • 1 := by
-    simp only [ManyBody.Interaction.hamiltonian,
-      ManyBody.Interaction.translationInvariant_term_add,
-      ManyBody.Interaction.translationInvariant_term_one hN, Finset.sum_add_distrib,
-      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_smul_eq_nsmul]
-    rfl
-  rw [← hsum, hloc, ManyBody.Interaction.hamiltonian_translationInvariant_smul]
 
 /-- Bridge: on a periodic ring of \(N \ge 3\) qubits, the source stabilizer sum
 \(H_{ZXZ, N} = -H_{\mathrm{cluster}, N} = \sum_i Z_i X_{i+1} Z_{i+2}\) of
@@ -371,69 +266,28 @@ arXiv:quant-ph/0608197, local TeX lines 374--387, satisfies
 theorem neg_clusterHamiltonian_add_eq_source_parentHamiltonian {N : ℕ} [NeZero N] (hN : 3 ≤ N) :
     -clusterHamiltonian N + (N : ℂ) • 1 =
       (2 : ℂ) • (parentRingInteraction clusterSourceTensor 3 N).hamiltonian := by
-  have hloc : LinearMap.toMatrix' clusterStabilizer + 1 =
-      (2 : ℂ) • LinearMap.toMatrix' (parentInteraction clusterSourceTensor 3) := by
-    rw [clusterSource_parentInteraction_three_eq, map_smul, map_add, LinearMap.toMatrix'_id,
-      smul_smul]
-    norm_num
-    abel
   have hneg : -clusterHamiltonian N =
       (ManyBody.Interaction.translationInvariant (α := Fin 2) N
         (LinearMap.toMatrix' clusterStabilizer)).hamiltonian := by
     rw [clusterHamiltonian, clusterRingInteraction, map_neg, ← neg_one_smul ℂ,
       ← ManyBody.Interaction.hamiltonian_translationInvariant_smul, smul_neg, neg_one_smul,
       neg_neg]
-  have hsum :
-      (ManyBody.Interaction.translationInvariant (α := Fin 2) N
-          (LinearMap.toMatrix' clusterStabilizer + 1)).hamiltonian =
-        -clusterHamiltonian N + (N : ℂ) • 1 := by
-    rw [hneg]
-    simp only [ManyBody.Interaction.hamiltonian,
-      ManyBody.Interaction.translationInvariant_term_add,
-      ManyBody.Interaction.translationInvariant_term_one hN, Finset.sum_add_distrib,
-      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_smul_eq_nsmul]
-  rw [← hsum, hloc, ManyBody.Interaction.hamiltonian_translationInvariant_smul]
+  rw [hneg]
+  refine hamiltonian_translationInvariant_add_eq_smul_parentHamiltonian hN ?_
+  rw [clusterSource_parentInteraction_three_eq, map_smul, map_add, LinearMap.toMatrix'_id,
+    smul_smul]
+  norm_num
+  abel
 
 /-! ### Ground energy and unique one-dimensional ground space -/
-
-/-- Every eigenvalue of the periodic cluster stabilizer Hamiltonian on
-\(N \ge 3\) qubits is real and at least \(-N\). -/
-theorem clusterHamiltonian_eigenvalue_ge {N : ℕ} [NeZero N] (hN : 3 ≤ N) {μ : ℂ}
-    (hμ : Module.End.HasEigenvalue (Matrix.toEuclideanLin (clusterHamiltonian N)) μ) :
-    μ.im = 0 ∧ -(N : ℝ) ≤ μ.re := by
-  have hlin : Matrix.toLin' (clusterHamiltonian N) + (N : ℂ) • LinearMap.id =
-      (2 : ℂ) • Matrix.toLin' (parentRingInteraction clusterTensor 3 N).hamiltonian := by
-    have hone : Matrix.toLin' (1 : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) = LinearMap.id :=
-      Matrix.mulVecLin_one
-    rw [← hone, ← map_smul, ← map_add,
-      clusterHamiltonian_add_eq_parentHamiltonian hN, map_smul]
-  have hμ' : Module.End.HasEigenvalue (Matrix.toLin' (clusterHamiltonian N)) μ := by
-    obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
-    refine Module.End.hasEigenvalue_of_hasEigenvector (x := WithLp.ofLp v) ⟨?_, by
-      intro h0
-      exact hv.2 ((WithLp.ofLp_injective 2) (by simpa using h0))⟩
-    rw [Module.End.mem_eigenspace_iff]
-    exact congrArg WithLp.ofLp (Module.End.mem_eigenspace_iff.mp hv.1)
-  have h := Complex.le_def.1 (neg_le_of_hasEigenvalue_of_add_eq_smul_parentHamiltonian
-    hlin (by norm_num [Complex.le_def]) hμ')
-  simp only [Complex.neg_re, Complex.neg_im, Complex.natCast_re, Complex.natCast_im] at h
-  exact ⟨by linarith [h.2], by linarith [h.1]⟩
 
 /-- The ground space of the periodic cluster stabilizer Hamiltonian at energy
 \(-N\) is the one-dimensional line spanned by the cluster state
 \(\ket{V^{(N)}(A_{\mathrm{cl}})}\). -/
 theorem clusterHamiltonian_groundSpace_eq {N : ℕ} [NeZero N] (hN : 3 ≤ N) :
     ManyBody.groundSpace (clusterHamiltonian N) (-(N : ℝ)) = ℂ ∙ mpvState clusterTensor N := by
-  have hgs : ManyBody.groundSpace (clusterHamiltonian N) (-(N : ℝ)) =
-      ManyBody.groundSpace (parentRingInteraction clusterTensor 3 N).hamiltonian 0 := by
-    rw [← ManyBody.groundSpace_sub_smul_one_self (clusterHamiltonian N) (-(N : ℝ))]
-    have hsub : clusterHamiltonian N - ((-(N : ℝ) : ℝ) : ℂ) • (1 : Matrix _ _ ℂ) =
-        (2 : ℂ) • (parentRingInteraction clusterTensor 3 N).hamiltonian := by
-      simpa [sub_neg_eq_add] using clusterHamiltonian_add_eq_parentHamiltonian hN
-    rw [hsub]
-    simpa using ManyBody.groundSpace_smul (c := (2 : ℝ)) (by norm_num)
-      (parentRingInteraction clusterTensor 3 N).hamiltonian 0
-  rw [hgs]
+  rw [groundSpace_neg_eq_of_add_eq_smul_parentHamiltonian (c := N) (s := 2) two_ne_zero
+    (by simpa using clusterHamiltonian_add_eq_parentHamiltonian hN)]
   exact (parentHamiltonian_unique_gs cluster_isNBlkInjective_two (by norm_num)
     (by norm_num) hN).1
 
@@ -448,32 +302,17 @@ theorem clusterHamiltonian_groundSpace_finrank {N : ℕ} [NeZero N] (hN : 3 ≤ 
 
 /-- The ground energy \(-N\) is attained on every ring of \(N \ge 3\) qubits. -/
 theorem clusterHamiltonian_hasEigenvalue_ground {N : ℕ} [NeZero N] (hN : 3 ≤ N) :
-    Module.End.HasEigenvalue (Matrix.toEuclideanLin (clusterHamiltonian N)) (-(N : ℂ)) :=
-  hasEigenvalue_of_eigenspace_finrank_ne_zero <| by
-    have hdim := clusterHamiltonian_groundSpace_finrank hN
-    change Module.finrank ℂ (Module.End.eigenspace (Matrix.toEuclideanLin (clusterHamiltonian N))
-      ((-(N : ℝ) : ℝ) : ℂ)) = 1 at hdim
-    rw [Complex.ofReal_neg, Complex.ofReal_natCast] at hdim
-    omega
+    Module.End.HasEigenvalue (Matrix.toEuclideanLin (clusterHamiltonian N)) (-(N : ℂ)) := by
+  simpa using hasEigenvalue_of_eigenspace_finrank_ne_zero
+    (T := Matrix.toEuclideanLin (clusterHamiltonian N)) (μ := ((-(N : ℝ) : ℝ) : ℂ))
+    ((clusterHamiltonian_groundSpace_finrank hN).trans_ne one_ne_zero)
 
 /-! ### Commuting stabilizers, exact spectrum, and spectral gap -/
 
 /-- The cyclic forward shift by one site is injective on `Fin N`. -/
 private lemma cyclicForwardSite_one_injective {N : ℕ} :
     Function.Injective (fun k : Fin N => cyclicForwardSite k 1) := by
-  intro a b h
-  have hmod : (a.val + 1) % N = (b.val + 1) % N := congrArg Fin.val h
-  have ha := a.isLt
-  have hb := b.isLt
-  have hsub : a.val = b.val := by
-    by_cases ha1 : a.val + 1 < N <;> by_cases hb1 : b.val + 1 < N
-    · rw [Nat.mod_eq_of_lt ha1, Nat.mod_eq_of_lt hb1] at hmod; omega
-    · have hbN : b.val + 1 = N := by omega
-      rw [Nat.mod_eq_of_lt ha1, hbN, Nat.mod_self] at hmod; omega
-    · have haN : a.val + 1 = N := by omega
-      rw [haN, Nat.mod_self, Nat.mod_eq_of_lt hb1] at hmod; omega
-    · omega
-  exact Fin.ext hsub
+  simpa only [cyclicForwardSite_one_eq_finRotate] using (finRotate N).injective
 
 /-- Flipping a single qubit reverses its Pauli-\(Z\) sign and leaves all other
 qubits unchanged. -/
@@ -482,9 +321,8 @@ private lemma neg_one_pow_update_flip {N : ℕ} (σ : Fin N → Fin 2) (a k : Fi
       (-1 : ℂ) ^ (σ k).val * (if k = a then (-1 : ℂ) else 1) := by
   by_cases hka : k = a
   · subst hka
-    simp only [Function.update_self, ite_true]
     generalize σ k = x
-    fin_cases x <;> norm_num
+    fin_cases x <;> simp
   · simp [hka]
 
 /-- All translated cluster stabilizers \(K_i = Z_i X_{i+1} Z_{i+2}\) pairwise
@@ -510,27 +348,10 @@ theorem commute_clusterChainStabilizer {N : ℕ} (i j : Fin N) :
     · rw [Function.update_of_ne (Ne.symm hij), Function.update_of_ne hij,
         Function.update_comm hij]
   rw [hflip]
-  have hiff1 : j = cyclicForwardSite i 1 ↔
-      cyclicForwardSite j 1 = cyclicForwardSite i 2 := by
-    rw [← cyclicForwardSite_one_injective.eq_iff, cyclicForwardSite_forwardSite]
-  have hiff2 : cyclicForwardSite j 2 = cyclicForwardSite i 1 ↔
-      cyclicForwardSite j 1 = i := by
-    constructor
-    · intro h
-      have h' : cyclicForwardSite (cyclicForwardSite j 1) 1 = cyclicForwardSite i 1 := by
-        simpa [cyclicForwardSite_forwardSite] using h
-      exact cyclicForwardSite_one_injective h'
-    · intro h
-      have h' := congrArg (fun k => cyclicForwardSite k 1) h
-      simpa [cyclicForwardSite_forwardSite] using h'
-  simp only [pow_add, neg_one_pow_update_flip]
-  have hsign1 : (if j = cyclicForwardSite i 1 then (-1 : ℂ) else 1) =
-      (if cyclicForwardSite i 2 = cyclicForwardSite j 1 then (-1 : ℂ) else 1) :=
-    if_congr (hiff1.trans eq_comm) rfl rfl
-  have hsign2 : (if cyclicForwardSite j 2 = cyclicForwardSite i 1 then (-1 : ℂ) else 1) =
-      (if i = cyclicForwardSite j 1 then (-1 : ℂ) else 1) :=
-    if_congr (hiff2.trans eq_comm) rfl rfl
-  rw [hsign1, hsign2]
+  have hiff (i j : Fin N) : j = cyclicForwardSite i 1 ↔
+      cyclicForwardSite i 2 = cyclicForwardSite j 1 := by
+    rw [← cyclicForwardSite_one_injective.eq_iff, cyclicForwardSite_forwardSite, eq_comm]
+  simp only [pow_add, neg_one_pow_update_flip, hiff i j, ← hiff j i]
   ring
 
 /-- On a ring of \(N \ge 3\) qubits, all local projector terms of the three-site
@@ -610,11 +431,11 @@ theorem clusterHamiltonian_eigenvalue_mem {N : ℕ} [NeZero N] (hN : 3 ≤ N) {�
       clusterTensor 3 i).isIdempotentElem.eq
   have hcomm : ∀ i j, Commute (P i) (P j) := fun i j => by
     rw [Commute, SemiconjBy, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
-      ← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul]
+      ← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same]
     exact congrArg Matrix.toEuclideanLin (commute_parentRingInteraction_term_cluster hN i j)
   have hsum : (∑ i : Fin N, P i) =
       Matrix.toEuclideanLin (parentRingInteraction clusterTensor 3 N).hamiltonian := by
-    rw [ManyBody.Interaction.hamiltonian, map_sum]
+    rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
   obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
   have hHv : Matrix.toEuclideanLin (clusterHamiltonian N) v = μ • v :=
     Module.End.mem_eigenspace_iff.mp hv.1
@@ -627,17 +448,19 @@ theorem clusterHamiltonian_eigenvalue_mem {N : ℕ} [NeZero N] (hN : 3 ≤ N) {�
     have h2 : (2 : ℂ) • Matrix.toEuclideanLin
         (parentRingInteraction clusterTensor 3 N).hamiltonian v = (μ + (N : ℂ)) • v := by
       rw [← hshift, add_smul]
-    calc
-      Matrix.toEuclideanLin (parentRingInteraction clusterTensor 3 N).hamiltonian v
-          = ((1 / 2 : ℂ) * 2) • Matrix.toEuclideanLin
-              (parentRingInteraction clusterTensor 3 N).hamiltonian v := by norm_num
-      _ = (1 / 2 : ℂ) • ((2 : ℂ) • Matrix.toEuclideanLin
-              (parentRingInteraction clusterTensor 3 N).hamiltonian v) := mul_smul _ _ _
-      _ = ((μ + (N : ℂ)) / 2) • v := by rw [h2, smul_smul]; ring_nf
+    rw [div_eq_inv_mul, mul_smul, ← h2, smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul]
   obtain ⟨k, hk, hkeq⟩ := eigenvalue_sum_commuting_idempotents P hidem hcomm Finset.univ
     (Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.mpr hPv, hv.2⟩)
   refine ⟨k, by simpa using hk, ?_⟩
   linear_combination 2 * hkeq
+
+/-- Every eigenvalue of the periodic cluster stabilizer Hamiltonian on
+\(N \ge 3\) qubits is real and at least \(-N\). -/
+theorem clusterHamiltonian_eigenvalue_ge {N : ℕ} [NeZero N] (hN : 3 ≤ N) {μ : ℂ}
+    (hμ : Module.End.HasEigenvalue (Matrix.toEuclideanLin (clusterHamiltonian N)) μ) :
+    μ.im = 0 ∧ -(N : ℝ) ≤ μ.re := by
+  obtain ⟨k, -, rfl⟩ := clusterHamiltonian_eigenvalue_mem hN hμ
+  simp
 
 /-- On a periodic ring of \(N \ge 3\) qubits, the cluster stabilizer Hamiltonian
 is gapped at ground energy \(-N\) with spectral gap at least \(2\). -/
@@ -682,65 +505,28 @@ theorem clusterHamiltonian_hasEigenvalue_firstExcited {N : ℕ} [NeZero N] (hN :
     apply hψne
     ext σ
     exact (mul_eq_zero.mp (congrFun hw σ)).resolve_left (pow_ne_zero _ (by norm_num))
-  have hKw : ∀ i : Fin N, clusterChainStabilizer i w = if i = 0 then -w else w := by
-    intro i
+  have hKw (i : Fin N) :
+      clusterChainStabilizer i w = w + if i = 0 then (-2 : ℂ) • w else 0 := by
     ext σ
-    rw [clusterChainStabilizer_apply]
-    change (-1 : ℂ) ^ ((σ i).val + (σ (cyclicForwardSite i 2)).val) *
-        ((-1 : ℂ) ^ (Function.update σ (cyclicForwardSite i 1)
-            (σ (cyclicForwardSite i 1) + 1) j₀).val *
-          ψ (Function.update σ (cyclicForwardSite i 1) (σ (cyclicForwardSite i 1) + 1))) = _
-    rw [neg_one_pow_update_flip]
     have hKψ := congrFun (hψstab i) σ
-    rw [clusterChainStabilizer_apply] at hKψ
-    have heq : j₀ = cyclicForwardSite i 1 ↔ i = 0 := by
-      rw [eq_comm]
-      exact cyclicForwardSite_one_injective.eq_iff
+    rw [clusterChainStabilizer_apply] at hKψ ⊢
+    simp only [w, neg_one_pow_update_flip]
+    have heq : j₀ = cyclicForwardSite i 1 ↔ i = 0 :=
+      eq_comm.trans cyclicForwardSite_one_injective.eq_iff
     by_cases hi : i = 0
-    · simp only [hi, ite_true, heq.mpr hi, Pi.neg_apply, w]
-      calc
-        (-1 : ℂ) ^ ((σ 0).val + (σ (cyclicForwardSite 0 2)).val) *
-            ((-1 : ℂ) ^ (σ j₀).val * (-1) *
-              ψ (Function.update σ (cyclicForwardSite 0 1)
-                (σ (cyclicForwardSite 0 1) + 1)))
-            = -((-1 : ℂ) ^ (σ j₀).val *
-                ((-1 : ℂ) ^ ((σ 0).val + (σ (cyclicForwardSite 0 2)).val) *
-                  ψ (Function.update σ (cyclicForwardSite 0 1)
-                    (σ (cyclicForwardSite 0 1) + 1)))) := by ring
-        _ = -((-1 : ℂ) ^ (σ j₀).val * ψ σ) := by rw [← hi, hKψ]
-    · simp only [hi, ite_false, show ¬ (j₀ = cyclicForwardSite i 1) from fun h => hi (heq.mp h),
-        w]
-      calc
-        (-1 : ℂ) ^ ((σ i).val + (σ (cyclicForwardSite i 2)).val) *
-            ((-1 : ℂ) ^ (σ j₀).val * 1 *
-              ψ (Function.update σ (cyclicForwardSite i 1)
-                (σ (cyclicForwardSite i 1) + 1)))
-            = (-1 : ℂ) ^ (σ j₀).val *
-                ((-1 : ℂ) ^ ((σ i).val + (σ (cyclicForwardSite i 2)).val) *
-                  ψ (Function.update σ (cyclicForwardSite i 1)
-                    (σ (cyclicForwardSite i 1) + 1))) := by ring
-        _ = (-1 : ℂ) ^ (σ j₀).val * ψ σ := by rw [hKψ]
+    · rw [ite_eq_left (heq.2 hi), ite_eq_left hi]
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      linear_combination -(-1 : ℂ) ^ (σ j₀).val * hKψ
+    · rw [ite_eq_right (mt heq.1 hi), ite_eq_right hi, add_zero]
+      linear_combination (-1 : ℂ) ^ (σ j₀).val * hKψ
   have heigen : Matrix.toEuclideanLin (clusterHamiltonian N) (WithLp.toLp 2 w) =
       (-(N : ℂ) + 2) • WithLp.toLp 2 w := by
     apply WithLp.ofLp_injective 2
     rw [Matrix.toLpLin_apply, WithLp.ofLp_toLp, WithLp.ofLp_smul, clusterHamiltonian_eq_neg_sum hN,
       Matrix.neg_mulVec, Matrix.sum_mulVec]
-    have hterm (i : Fin N) :
-        LinearMap.toMatrix' (clusterChainStabilizer i) *ᵥ w = if i = 0 then -w else w := by
-      rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix', hKw i]
-    simp_rw [hterm]
-    ext σ
-    simp only [Pi.neg_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    have hsplit : (∑ i : Fin N, (if i = 0 then -w else w) σ) =
-        ∑ i : Fin N, (w σ + if i = 0 then (-2 : ℂ) * w σ else 0) := by
-      refine Finset.sum_congr rfl fun i _ => ?_
-      by_cases hi : i = 0
-      · simp [hi]; ring
-      · simp [hi]
-    rw [hsplit, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-      nsmul_eq_mul]
-    simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    ring
+    simp only [LinearMap.toMatrix'_mulVec, hKw, Finset.sum_add_distrib, Finset.sum_const,
+      Finset.card_univ, Fintype.card_fin, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    module
   exact Module.End.hasEigenvalue_of_hasEigenvector
     ⟨Module.End.mem_eigenspace_iff.mpr heigen, fun h0 =>
       hwne (by simpa using congrArg WithLp.ofLp h0)⟩
@@ -773,58 +559,31 @@ theorem neg_clusterHamiltonian_isGapped_iff {N : ℕ} [NeZero N] (hN : 3 ≤ N) 
   let p : (Fin N → Fin 2) → ℂ := fun σ => ∏ i : Fin N, (-1 : ℂ) ^ (σ i).val
   let U : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ := Matrix.diagonal p
   have hp_sq (σ : Fin N → Fin 2) : p σ * p σ = 1 := by
-    simp only [p, ← Finset.prod_mul_distrib]
-    refine Finset.prod_eq_one fun i _ => ?_
-    generalize σ i = a
-    fin_cases a <;> norm_num
-  have hp_conj (σ : Fin N → Fin 2) : star (p σ) = p σ := by
-    simp only [p, star_prod, star_pow, star_neg, star_one]
+    simp only [p, Finset.prod_pow_eq_pow_sum, ← pow_add]
+    exact Even.neg_one_pow ⟨_, rfl⟩
+  have hp_star : star p = p := by
+    funext σ
+    simp [p]
   have hU_mem : U ∈ Matrix.unitaryGroup (Fin N → Fin 2) ℂ := by
-    rw [Matrix.mem_unitaryGroup_iff]
-    change U * Uᴴ = 1
-    rw [Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
-    ext σ τ
-    by_cases hστ : σ = τ
-    · subst hστ; simp [hp_conj, hp_sq]
-    · simp [Matrix.diagonal_apply_ne _ hστ, Matrix.one_apply_ne hστ]
+    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+      hp_star, Matrix.diagonal_mul_diagonal]
+    simp [hp_sq]
   have hp_flip (j : Fin N) (σ : Fin N → Fin 2) :
       p (Function.update σ j (σ j + 1)) = -p σ := by
-    simp only [p]
-    rw [Fintype.prod_eq_prod_compl_mul j, Fintype.prod_eq_prod_compl_mul j]
-    have hcompl : (∏ i ∈ ({j} : Finset (Fin N))ᶜ,
-        (-1 : ℂ) ^ (Function.update σ j (σ j + 1) i).val) =
-        ∏ i ∈ ({j} : Finset (Fin N))ᶜ, (-1 : ℂ) ^ (σ i).val := by
-      refine Finset.prod_congr rfl fun i hi => ?_
-      have hij : i ≠ j := by simpa using hi
-      simp [hij]
-    rw [hcompl, Function.update_self]
-    generalize σ j = a
-    fin_cases a <;> norm_num
+    simp only [p, neg_one_pow_update_flip, Finset.prod_mul_distrib, Finset.prod_ite_eq',
+      Finset.mem_univ, ite_true, mul_neg_one]
   have hconj : U * clusterHamiltonian N * Uᴴ = -clusterHamiltonian N := by
-    have hUconj : Uᴴ = U := by
-      rw [Matrix.diagonal_conjTranspose]
-      congr 1; funext σ; exact hp_conj σ
-    rw [hUconj, clusterHamiltonian_eq_neg_sum hN, Matrix.mul_neg, Matrix.neg_mul, neg_neg,
-      Matrix.mul_sum, Matrix.sum_mul, ← Finset.sum_neg_distrib]
+    rw [Matrix.diagonal_conjTranspose, hp_star, clusterHamiltonian_eq_neg_sum hN, Matrix.mul_neg,
+      Matrix.neg_mul, neg_neg, Matrix.mul_sum, Matrix.sum_mul, ← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
-    apply Matrix.toLin'.injective
-    refine LinearMap.ext fun ψ => funext fun σ => ?_
-    simp only [U, map_neg, LinearMap.neg_apply, Pi.neg_apply, Matrix.toLin'_apply',
-      Matrix.mulVecLin_mul,
-      LinearMap.comp_apply, LinearMap.mulVecLin_toMatrix', Matrix.mulVecLin_apply,
-        Matrix.mulVec_diagonal,
-      clusterChainStabilizer_apply]
-    rw [hp_flip]
-    calc
-      -(p σ * ((-1 : ℂ) ^ ((σ i).val + (σ (cyclicForwardSite i 2)).val) *
-          (-p σ * ψ (Function.update σ (cyclicForwardSite i 1)
-            (σ (cyclicForwardSite i 1) + 1)))))
-          = (p σ * p σ) * ((-1 : ℂ) ^ ((σ i).val + (σ (cyclicForwardSite i 2)).val) *
-              ψ (Function.update σ (cyclicForwardSite i 1)
-                (σ (cyclicForwardSite i 1) + 1))) := by ring
-      _ = (-1 : ℂ) ^ ((σ i).val + (σ (cyclicForwardSite i 2)).val) *
-            ψ (Function.update σ (cyclicForwardSite i 1)
-              (σ (cyclicForwardSite i 1) + 1)) := by rw [hp_sq, one_mul]
+    ext σ τ
+    rw [Matrix.neg_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, LinearMap.toMatrix'_apply,
+      clusterChainStabilizer_apply, Pi.single_apply]
+    by_cases h : Function.update σ (cyclicForwardSite i 1) (σ (cyclicForwardSite i 1) + 1) = τ
+    · rw [ite_eq_left h, ← h, hp_flip]
+      linear_combination
+        (-1 : ℂ) ^ ((σ i).val + (σ (cyclicForwardSite i 2)).val) * hp_sq σ
+    · simp [ite_eq_right h]
   rw [← hconj, ManyBody.isGapped_unitary_conj_iff hU_mem, clusterHamiltonian_isGapped_iff hN]
 
 end MPSTensor

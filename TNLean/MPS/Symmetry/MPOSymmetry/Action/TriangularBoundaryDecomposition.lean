@@ -101,84 +101,23 @@ theorem isBiorthogonalDecomposition_triangularTensor
         (triangularTensor O A q.1))
       (fun q ↦ triangularFusionAnalysis VF VA a b q.1 q.2)
       (fun q ↦ triangularFusionSynthesis WF WA a b q.1 q.2) := by
-  classical
   cases a with
   | inl a =>
     cases b with
     | inl b =>
-      refine ⟨?_, ?_, ?_⟩
-      · rintro ⟨c, μ⟩
-        cases c with
-        | inl c => exact (hF a b).retract ⟨c, μ⟩
-        | inr x => exact Fin.elim0 μ
-      · rintro ⟨c, μ⟩ ⟨c', ν⟩ hne
-        cases c with
-        | inr x => exact Fin.elim0 μ
-        | inl c =>
-          cases c' with
-          | inr x => exact Fin.elim0 ν
-          | inl c' =>
-            apply (hF a b).orthogonal ⟨c, μ⟩ ⟨c', ν⟩
-            intro he
-            apply hne
-            cases he
-            rfl
-      · intro p
-        have hp : (mulTensor (operatorPhysicalPadding (O a))
-            (operatorPhysicalPadding (O b))) p =
-            ∑ q : (c : Fin r) × Fin (N a b c),
-              WF a b q.1 q.2 * (operatorPhysicalPadding (O q.1)) p *
-                VF a b q.1 q.2 := by
-          rw [mulTensor_operatorPhysicalPadding]
-          exact ((hF a b).operatorPhysicalPadding).letter p
-        rw [Fintype.sum_sigma, Fintype.sum_sum_type]
-        change (mulTensor (operatorPhysicalPadding (O a))
-            (operatorPhysicalPadding (O b))) p =
-          (∑ c : Fin r, ∑ mu : Fin (N a b c),
-            WF a b c mu * (operatorPhysicalPadding (O c)) p * VF a b c mu) +
-          ∑ x : Fin s, ∑ mu : Fin 0,
-            (Fin.elim0 mu : Matrix (Fin (χ a * χ b)) (Fin (D x)) ℂ) *
-              (statePhysicalPadding (A x)) p *
-              (Fin.elim0 mu : Matrix (Fin (D x)) (Fin (χ a * χ b)) ℂ)
-        simpa only [Fintype.sum_sigma, Finset.univ_eq_empty, Finset.sum_empty,
-          Finset.sum_const_zero, add_zero] using hp
+      have h := (hF a b).operatorPhysicalPadding
+      rw [← mulTensor_operatorPhysicalPadding] at h
+      refine .of_bijective (e := fun q : (c : Fin r) × Fin (N a b c) ↦ ⟨.inl q.1, q.2⟩) ⟨?_, ?_⟩ h
+      · rintro ⟨_, _⟩ ⟨_, _⟩ h; cases h; rfl
+      · rintro ⟨c | x, μ⟩
+        exacts [⟨⟨c, μ⟩, rfl⟩, μ.elim0]
     | inr x =>
-      refine ⟨?_, ?_, ?_⟩
-      · rintro ⟨c, μ⟩
-        cases c with
-        | inl c => exact Fin.elim0 μ
-        | inr y => exact (hA a x).retract ⟨y, μ⟩
-      · rintro ⟨c, μ⟩ ⟨c', ν⟩ hne
-        cases c with
-        | inl c => exact Fin.elim0 μ
-        | inr y =>
-          cases c' with
-          | inl c' => exact Fin.elim0 ν
-          | inr y' =>
-            apply (hA a x).orthogonal ⟨y, μ⟩ ⟨y', ν⟩
-            intro he
-            apply hne
-            cases he
-            rfl
-      · intro p
-        have hp : (mulTensor (operatorPhysicalPadding (O a))
-            (statePhysicalPadding (A x))) p =
-            ∑ q : (y : Fin s) × Fin (M a x y),
-              WA a x q.1 q.2 * (statePhysicalPadding (A q.1)) p *
-                VA a x q.1 q.2 := by
-          rw [mulTensor_operatorPhysicalPadding_statePhysicalPadding]
-          exact ((hA a x).statePhysicalPadding).letter p
-        rw [Fintype.sum_sigma, Fintype.sum_sum_type]
-        change (mulTensor (operatorPhysicalPadding (O a))
-            (statePhysicalPadding (A x))) p =
-          (∑ c : Fin r, ∑ mu : Fin 0,
-            (Fin.elim0 mu : Matrix (Fin (χ a * D x)) (Fin (χ c)) ℂ) *
-              (operatorPhysicalPadding (O c)) p *
-              (Fin.elim0 mu : Matrix (Fin (χ c)) (Fin (χ a * D x)) ℂ)) +
-          ∑ y : Fin s, ∑ mu : Fin (M a x y),
-            WA a x y mu * (statePhysicalPadding (A y)) p * VA a x y mu
-        simpa only [Fintype.sum_sigma, Finset.univ_eq_empty, Finset.sum_empty,
-          Finset.sum_const_zero, zero_add] using hp
+      have h := (hA a x).statePhysicalPadding
+      rw [← mulTensor_operatorPhysicalPadding_statePhysicalPadding] at h
+      refine .of_bijective (e := fun q : (y : Fin s) × Fin (M a x y) ↦ ⟨.inr q.1, q.2⟩) ⟨?_, ?_⟩ h
+      · rintro ⟨_, _⟩ ⟨_, _⟩ h; cases h; rfl
+      · rintro ⟨c | y, μ⟩
+        exacts [μ.elim0, ⟨⟨y, μ⟩, rfl⟩]
   | inr x =>
     have : IsEmpty ((c : Fin r ⊕ Fin s) ×
         Fin (triangularFusionMultiplicity N M (.inr x) b c)) :=

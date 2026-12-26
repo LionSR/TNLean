@@ -53,8 +53,11 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     $\operatorname{Re}\langle x,\widetilde Hx\rangle\ge\gamma/(3(\gamma+4))$.
 \end{lemma}
 \begin{proof}\leanok
-    The proof of Lemma~\ref{lem:alvv_ff_chain_comparison} uses only that the
-    collapsed sets lie in one parity class each.
+    Bonds of one parity commute, so the even and the odd bond terms form two
+    commuting families, whichever subsets $E$ and $O$ are collapsed. Each term
+    fails to commute with at most two others
+    (Lemma~\ref{lem:alvv_ff_chain_degree}), and
+    Lemma~\ref{thm:alvv_ff_collapsed_gap} with $g=2$ gives the bound.
 \end{proof}
 
 \begin{definition}[The three-region replacement]
@@ -94,7 +97,7 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     Let the terms $h_i$ be orthogonal projections supported on $[i,i+2)$ and
     let $a+2\ell\le b$ and $b+2\ell\le m$. Then $\widetilde H$ is positive,
     $\ker\widetilde H=\ker H$, and $\|\widetilde H\|\le4\ell+6$. If
-    $\gamma\|y\|^2\le\operatorname{Re}\langle y,Hy\rangle$ for all
+    $\gamma>0$ and $\gamma\|y\|^2\le\operatorname{Re}\langle y,Hy\rangle$ for all
     $y\perp\ker H$, every unit vector $x\perp\ker H$ satisfies
     \begin{align}
         \operatorname{Re}\langle x,\widetilde Hx\rangle
@@ -137,13 +140,24 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
 
 \section{Slices over the complement of an interval}
 
+\begin{tntensors}
+    \tndeclare{X}{gate, gray, wide=2}
+    \tndeclare{x}{state, down, blue}
+    \tndeclare{y}{state, blue}
+    \tndeclare{M_r}{gate, orange}
+    \tndeclare{X_{x_r,y_r}}{gate, gray}
+\end{tntensors}
+
 \begin{definition}[Slices of an operator]
     \label{def:alvv_ff_family_slice}
     \lean{TNLean.MPS.AreaLaw.regionalSlice}
     \leanok
     For an operator $X$ on the whole chain, a set of sites $J$ and two
     configurations $x,y$ of $J^c$, the slice $X_{x,y}$ is the operator on $J$
-    with matrix entries $(X_{x,y})_{\sigma\tau}=X_{(\sigma,x),(\tau,y)}$.
+    with matrix entries $(X_{x,y})_{\sigma\tau}=X_{(\sigma,x),(\tau,y)}$:
+    \begin{tnmath}
+        \[ X_{x,y} = \tn[up={J}, down={J}]{ x & | \\ X & \\ y & | } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Slice decomposition and interior ranks]
@@ -163,7 +177,11 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
 \begin{proof}\leanok
     The operator Schmidt rank is the dimension of the span of the slices, and
     a basis of a span can be chosen among the spanning vectors; expanding
-    every slice in that basis gives the decomposition. For the second
+    every slice in that basis gives the decomposition
+    \begin{tnmath}
+        \[ \tn[up={J^c,J}]{ X & } = \sum_{r<N}\tn[up={J^c,J}]{ M_r & X_{x_r,y_r} } . \]
+    \end{tnmath}
+    For the second
     statement, write $X=\sum_tA_t\otimes B_t$ across $C$ and $C^c$; fixing
     the coordinates outside $J$ to $x$ and $y$ turns each $A_t$ and $B_t$ into
     an operator on $J\cap C$ and on $J\setminus C$, with the same number of
@@ -240,8 +258,7 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     open-boundary matrix product operator at that cut. Uniqueness of the ground
     state is not needed. Frustration freeness is not assumed, but $G$ is the
     kernel of $H$; when the least eigenvalue of $H$ is positive, $G=0$ and the
-    statement says nothing about the ground states, so it concerns the ground
-    space only for chains of zero ground energy. The condition $\delta<1$ is
+    statement says nothing about the ground states. The condition $\delta<1$ is
     the boundary convention of Lemma~\ref{thm:physical_dg_viable_family}.
 \end{theorem}
 \begin{proof}\leanok
@@ -314,11 +331,9 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
 The merge tree of \cite[Theorem~\texttt{t:unique}, lines
     1829--1855]{Arad2016RigorousRG} measures the viability of a space on an
 interval $J$ against the image of $\mathbb C\Gamma$ under the splitting of the
-chain into $J$ and its complement, with $J$ placed first. The results below
-restate the products of the improving family in these coordinates and run the
-merge tree with that family, including a half-scale frustration-free family
-that attains the printed node dimension $\mathcal Ds^2$ at every round count
-without dependence on the chain length. The remaining differences from the
+chain into $J$ and its complement, with $J$ placed first. In these coordinates the
+half-scale family below attains the printed node dimension $\mathcal Ds^2$ at every
+round count. The remaining differences from the
 source are recorded in~\cite{gap:alvv16_unique_ground_state_tree}.
 
 \begin{lemma}[No integer number of rounds in the odd case]
@@ -367,7 +382,7 @@ source are recorded in~\cite{gap:alvv16_unique_ground_state_tree}.
         \label{eq:alvv_ff_printed_node_bound}
     \end{align}
     for every $c\ge1$ (both even and odd, including $c=1$), together with
-    $M^2\le\mathcal D^{12}s^6$ and $q^{4\ell}\le\mathcal D\le M$. Combining
+    $M^2\le\mathcal D^{12}s^6$ and $q^{4\ell}\le M$. Combining
     this family with the canonical merge tree and affine root refinement yields
     the query-program unique-ground-state algorithm and polynomial cost bounds
     of Section~\ref{sec:alvv_dg_ff_query_cost}

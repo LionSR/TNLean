@@ -232,7 +232,7 @@ theorem isAllowed_correctionWord
     (σ : SplittingData (fun _ : ι ↦ Fin q) (X.tSet P) (X.tSet P ∪ X.eSet P)) :
     (X.correctionWord P σ).IsAllowed := by
   intro r
-  refine (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_one_kronecker_le _).trans ?_)
+  refine (l2_opNorm_reindex _ _ _).le.trans ((l2_opNorm_one_kronecker_le _).trans ?_)
   by_cases hr : r = P
   · subst hr
     rw [Function.update_self]

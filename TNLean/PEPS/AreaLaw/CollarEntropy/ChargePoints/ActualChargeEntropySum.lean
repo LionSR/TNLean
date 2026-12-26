@@ -56,22 +56,14 @@ stage at its odd round and derives the nonnegativity of the remaining fill gains
 Only interval integrability, not continuity in the parameter, is used. -/
 theorem sum_actualCharge_integral_le_sum_actualRounds_entropyGain_planeDomainGraph
     {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x => ambientDepth T hT x.val) {L μ : ℕ}
+    (S : CollarScan ↥Λ I) {L μ : ℕ}
+    (hS : S.SamplingGeometry hT L μ)
     (hm0 : 0 < S.m) (hM : 0 < S.M)
     (n : ↥Λ ⊕ Bool → ℕ) [∀ v, NeZero (n v)]
     (E : EnergyTerms (↥Λ ⊕ Bool) n I)
     (hsupport : ∀ i, E.support i =
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).map
         ⟨Sum.inl, Sum.inl_injective⟩)
-    (hn : 2 ≤ S.n) (hm : 2 ≤ S.m) (hr : 2 * S.r₀ ≤ S.D)
-    (hD : 4 * S.D ≤ S.m) (hDpos : 1 ≤ S.D)
-    (hL : 8 * S.K * S.m ≤ L) (hC : 3 * (μ : ℝ) ≤ S.C₁)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
-    (hmult : ∀ x, (Finset.univ.filter fun i => S.anchor i = x).card ≤ μ)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
     {t : ℝ} (ht : 0 ≤ t) (k : ℕ)
     (pre : Config k (fun v => Fin (n v)) → ℂ)
     {p₀ p₁ : ℝ} (h0 : 0 ≤ p₀) (h01 : p₀ ≤ p₁) (h1 : p₁ ≤ 1) :
@@ -130,9 +122,8 @@ theorem sum_actualCharge_integral_le_sum_actualRounds_entropyGain_planeDomainGra
         apply intervalIntegral.integral_mono_on h01 (hQ.const_mul α) ((hGint (e s)).mono_set hsub)
         intro p _
         rw [heq]
-        exact S.actualChargeEntropyDefect_le_entropyGain_planeDomainGraph hT hgraph hdepth hm0 hM
-          n E hsupport hn hm (Nat.succ_le_iff.mpr s.isLt) hr hD hDpos hL hC hrows hmult
-          hclear ht k pre p
+        exact S.actualChargeEntropyDefect_le_entropyGain_planeDomainGraph hT hS hm0 hM
+          n E hsupport (Nat.succ_le_iff.mpr s.isLt) ht k pre p
       _ ≤ ∫ p in (0 : ℝ)..1, (S.actualRoundData hm0 hM (e s)).entropyGain n t k pre p :=
         intervalIntegral.integral_mono_interval h0 h01 h1
           (Filter.Eventually.of_forall (hG0 (e s))) (hGint (e s))
@@ -142,20 +133,16 @@ theorem sum_actualCharge_integral_le_sum_actualRounds_entropyGain_planeDomainGra
     (fun s _ => hstep s) (fun j _ _ =>
       intervalIntegral.integral_nonneg_of_forall zero_le_one (hG0 j))
 
-/-- The integrated bound for all actual charge stages at any constants `c₀, C_ent, e_ent, C_en,
-e_en` satisfying the finite-family transport bound, such as QICLean's universal transport
-constants, which depend on none of `q, R, J, Δ`. Source: `08-scanner.tex`, lines 442–479. -/
-theorem actualCharges_integral_bound_planeDomainGraph_of_finiteFamilyTransportBound
-    {c₀ Cent eent Cen een : ℝ} (htransport : FiniteFamilyTransportBound c₀ Cent eent Cen een) :
+/-- The integrated bound for all actual charge stages at the universal transport constants,
+which depend on none of `q, R, J, Δ`. Source: `08-scanner.tex`, lines 442–479. -/
+theorem actualCharges_integral_bound_planeDomainGraph :
     ∀ {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} {J Δ : ℝ}
       [NeZero q] [LinearOrder (AdmissibleSupport Λ R)]
       (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
-      (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-          (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
+      (h : PlaneInteraction Λ q R) (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
       (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (hT : T.Nonempty),
       S.graph = planeDomainGraph Λ →
       S.depth = (fun x => ambientDepth T hT x.val) →
-      (∀ i, S.anchor i ∈ i.val) → 0 < Δ → ‖Ω‖ = 1 →
       ∀ {L μ : ℕ} (hn : 2 ≤ S.n), 2 * S.r₀ ≤ S.D →
       ∀ (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m),
       8 * S.K * S.m ≤ L → ∀ (hCpos : 0 < S.C₁), 3 * (μ : ℝ) ≤ S.C₁ →
@@ -164,7 +151,7 @@ theorem actualCharges_integral_bound_planeDomainGraph_of_finiteFamilyTransportBo
       (∀ x, (Finset.univ.filter fun i => S.anchor i = x).card ≤ μ) →
       (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
         ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-      ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ c₀ →
+      ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ transportThreshold →
       let hm : 0 < S.m := by omega
       let hM : 0 < S.M := chargeSlotCount_pos hCpos (Nat.le_trans (by decide) hn) hDpos
       let n := augmentedDimensions (V := ↥Λ) q aux
@@ -184,22 +171,22 @@ theorem actualCharges_integral_bound_planeDomainGraph_of_finiteFamilyTransportBo
                 Real.log (Transport.filteredNormSq
                   ((S.actualFillData hm hM (S.n * S.m)).rootPath n (a / 2) k 0) pre) +
                 (2 * S.n * S.m : ℕ) *
-                  (Cent * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent + β k) := by
+                  (transportEntropyConst * k * a * S.K * a ^ (1 / 4 : ℝ) *
+                      ℓ ^ transportEntropyExponent + β k) := by
   classical
-  intro Λ T q R J Δ _ _ aux _ h hh hhJ Ω S hT hgraph hdepth hanchor hΔ hΩ
+  intro Λ T q R J Δ _ _ aux _ h Ω S hT hgraph hdepth
     L μ hn hr hDpos hD hL hCpos hC hrows hmult hclear a ha haℓ
   let hm : 0 < S.m := by omega
   let hM : 0 < S.M := chargeSlotCount_pos hCpos (Nat.le_trans (by decide) hn) hDpos
   let n := augmentedDimensions (V := ↥Λ) q aux
   let E := S.actualEnergyTerms h Ω J Δ L aux
   obtain ⟨β, Cβ, hCβ, hβ0, hβ, hround⟩ :=
-    actualRounds_entropy_integral_le_planeDomainGraph_of_finiteFamilyTransportBound
-        htransport aux S hgraph (by omega) hDpos hD hCpos ha haℓ
+    actualRounds_entropy_integral_le_planeDomainGraph aux S hgraph (by omega) hDpos hD hCpos ha haℓ
   refine ⟨β, Cβ, hCβ, hβ0, hβ, ?_⟩
   intro k pre hpre hne p₀ p₁ h0 h01 h1
   have hcharge := S.sum_actualCharge_integral_le_sum_actualRounds_entropyGain_planeDomainGraph
-    hT hgraph hdepth hm hM n E (fun _ => rfl) hn (by omega) hr hD hDpos hL hC
-    hrows hmult hclear (half_pos ha).le k pre h0 h01 h1
+    hT ⟨hgraph, hdepth, hn, hr, hD, hDpos, hL, hC, hrows, hmult, hclear⟩ hm hM n E
+    (fun _ => rfl) (half_pos ha).le k pre h0 h01 h1
   have hscaled := mul_le_mul_of_nonneg_left hcharge (mul_nonneg (Nat.cast_nonneg k) ha.le)
   rw [← _root_.mul_assoc] at hscaled
   exact hscaled.trans (hround k pre hpre hne)

@@ -1,10 +1,18 @@
 \section{Prescribed middle factors of polynomial coefficients}
 
-The algebraic statements in this section describe the ordered
-products used in \cite[Proposition~5.7]{Arad2016RigorousRG}.
-The middle operators are specified before the coefficients on the exterior
-factor. All products retain their order.
+The ordered products used in \cite[Proposition~5.7]{Arad2016RigorousRG}, with
+the middle operators specified before the coefficients on the exterior
+factor.
 An interval $\{0,\ldots,h-1\}$ is empty when $h=0$.
+
+\begin{tntensors}
+    \tndeclare{M}{gate, gray, wide=2}
+    \tndeclare{L}{gate, blue, right}
+    \tndeclare{C}{gate, orange, left}
+    \tndeclare{A^{g_0},A^{g_1},A^{g_2},D^{g_0},D^{g_1},D^{g_2}}{matrix, gray}
+    \tndeclare{U_s,U}{matrix, blue}
+    \tndeclare{V_t,V}{matrix, orange}
+\end{tntensors}
 
 For a matrix $M$ indexed by a product $m\times n$, use the right operator
 blocks and left coefficient slices
@@ -23,11 +31,14 @@ and the left slices by $m$.
     Let $\mathcal I$ be finite, let $m,n$ be arbitrary sets, and let
     $C_\alpha$ be complex matrices indexed by $n$. Suppose that
     $M^{\mathrm R}_{ab}\in\spn_{\C}\{C_\alpha:\alpha\in\mathcal I\}$ for every $a,b\in m$.
-    There are matrices $L_\alpha$ indexed by $m$ such that
-    \begin{align}
-        M=\sum_{\alpha\in\mathcal I}L_\alpha\otimes C_\alpha.
-        \label{eq:two_marker_prescribed_span}
-    \end{align}
+    There are matrices $L_\alpha$ indexed by $m$ such that, with $\alpha$ on the bond,
+    \begin{tnmath}
+        \begin{equation}
+            \tn[up={a,x}, down={b,y}]{ M & } = \tn[up={a,x}, down={b,y}]{ L & C },
+            \qquad M=\sum_{\alpha\in\mathcal I}L_\alpha\otimes C_\alpha .
+            \label{eq:two_marker_prescribed_span}
+        \end{equation}
+    \end{tnmath}
     For the opposite orientation, let $C_\alpha\in\C^{m\times m}$ for
     $\alpha\in\mathcal I$. If
     $M^{\mathrm L}_{xy}\in\spn_{\C}\{C_\alpha:\alpha\in\mathcal I\}$
@@ -74,7 +85,10 @@ and the left slices by $m$.
         \label{eq:two_marker_middle_product}
     \end{align}
     The product over $h$ is in increasing order; an empty product is the
-    identity.
+    identity. For matrices, $i=j=1$ and the word $w=(\operatorname{inl}s,\operatorname{inr}t)$,
+    \begin{tnmath}
+        \[ \Phi_{w,g}(A,U,V) = \tn{ A^{g_0} & U_s & A^{g_1} & V_t & A^{g_2} } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Two distinguished frequencies]
@@ -88,6 +102,10 @@ and the left slices by $m$.
         \label{eq:two_marker_coefficient}
     \end{align}
     The variable $x$ counts $U$ and $y$ counts $V$; the coefficients $D,U,V$
-    need not commute.
+    need not commute. For matrices and $i=j=1$, the sum running over $g_0+g_1+g_2=r-2$,
+    \begin{tnmath}
+        \[ C_{r,1,1} = \sum_{g}\Bigl( \tn{ D^{g_0} & U & D^{g_1} & V & D^{g_2} }
+            + \tn{ D^{g_0} & V & D^{g_1} & U & D^{g_2} } \Bigr) . \]
+    \end{tnmath}
 \end{definition}
 

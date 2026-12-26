@@ -34,14 +34,13 @@
     \uses{def:area_law_bootstrap_parameters}
     Under (\ref{eq:area_law_bootstrap_parameters})--(\ref{eq:area_law_bootstrap_separation}),
     $0<e_0<1$ gives $0<g_0<1/2$, $0<\ell<1$, and $\kappa>0$. For $e\le e_0<1$,
-    \begin{align}
+    \begin{align*}
         e_0-\mu+\nu & =-0.999g_0,
                     & -\frac{g_0-\ell}{4}+\nu & =-0.2489975g_0,
-        \label{eq:area_law_bootstrap_density_values}            \\
+            \\
         e-\mu+\nu   & <-0.24g_0,
                     & -\frac{g_0-\ell}{4}+\nu & <-0.24g_0,
-        \label{eq:area_law_bootstrap_density_margin}
-    \end{align}
+    \end{align*}
     and $p=\ell+2\kappa$ satisfies
     \begin{align}
         p & \le0.00003g_0, & p-\nu & <-\nu/2, & p-0.03g_0 & <-\nu/2.
@@ -67,17 +66,18 @@
     $x/0=0$), define the principal energy term of
     \cite[Section~9, lines~731--755]{OpenAI2026AreaLaw} by
     \begin{align}
-        L_n         & =\lfloor n^{1-\ell}\rfloor,                 &
-        m_n         & =\lfloor n^\mu\rfloor,                      &
-        K_n         & =\left\lfloor\frac{L_n}{8m_n}\right\rfloor, &
-        D_n         & =\lceil n^\kappa\rceil,                     & a_n & =\frac4{K_n},
+        L_n         & =\lfloor n^{1-\ell}\rfloor,
+        \quad m_n=\lfloor n^\mu\rfloor,
+        \quad K_n=\left\lfloor\frac{L_n}{8m_n}\right\rfloor,
+        \quad D_n=\lceil n^\kappa\rceil,
+        \quad a_n=\frac4{K_n},
         \label{eq:al_principal_energy_scales}                                           \\
         \delta_n(e) & =C_\delta n^\nu
         \bigl(n^{e-\mu}+a_n^{1/4}(\log n)^{\gamma_\delta}\bigr),
-        \label{eq:al_principal_energy_density}                                          \\
+ \notag                                          \\
         A_n(e)      & =16C n^\ell D_n^2(\log n)^\gamma
         \bigl(\delta_n(e)^{1/8}+n^{-\nu}+n^{-100}\bigr).
-        \label{eq:al_principal_energy_term}
+ \notag
     \end{align}
     There is $N\ge2$ (depending only on the fixed constants and $e_0$) such
     that $A_n(e)\le n^{-\nu/2}$ for all $n\ge N$ and $e\le e_0$.
@@ -86,23 +86,22 @@
     \uses{lem:al_scanner_scale_facts,thm:area_law_bootstrap_margins}
     By Lemma~\ref{lem:al_scanner_scale_facts}, there is $C_1\ge1$ such that for
     large $n$,
-    \begin{align}
+    \begin{align*}
         n   & \le C_1n^\ell m_nK_n\le C_1n^{\ell+\mu}K_n, &
         a_n & \le4C_1n^{-(g_0-\ell)}.
-        \label{eq:al_principal_energy_band}
-    \end{align}
+    \end{align*}
     For $n$ large enough that $\max\{4C_1,2C_\delta,(\log n)^{\gamma_\delta}\}\le n^\nu$
     and $192C(\log n)^\gamma\le n^{\nu/4}$, the uniform bounds $g_0-\ell\ge45\nu$
     and $e-\mu\le-10\nu$ ($e\le e_0$) give $a_n\le n^{-44\nu}$,
     $n^{e-\mu}+a_n^{1/4}(\log n)^{\gamma_\delta}\le2n^{-10\nu}$, and
     $\delta_n(e)\le n^{-8\nu}$. Since $\nu<100$ and $D_n\le2n^\kappa$,
     (\ref{eq:area_law_bootstrap_energy_margin}) yields
-    \begin{align}
+    \begin{align*}
         A_n(e)
          & \le192C(\log n)^\gamma n^{\ell+2\kappa-\nu}
         \le n^{\ell+2\kappa-3\nu/4}
-        \le n^{-\nu/2}. \notag
-    \end{align}
+        \le n^{-\nu/2}.
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Binary-entropy cost of the rounded bands]
@@ -114,10 +113,10 @@
     $h(\tau)=-\tau\log|\tau|-(1-\tau)\log|1-\tau|$ ($0\log0=0$), there is
     $N\ge1$ such that for all $n\ge N$ and $\tau\in\mathbb R$
     (\cite[Proposition~9.5]{OpenAI2026AreaLaw}),
-    \begin{align}
+    \begin{align*}
         K_n                 & \ge1,                         & a_n & >0, &
-        \frac{h(\tau)}{a_n} & \le\frac{\log2}{4}\,n. \notag
-    \end{align}
+        \frac{h(\tau)}{a_n} & \le\frac{\log2}{4}\,n.
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:al_scanner_scale_facts}
@@ -137,10 +136,10 @@
     (\ref{eq:al_principal_energy_scales}). There is $N\ge1$ (depending only on
     $e_0$) such that for all $n\ge N$, $e_*<e\le e_0$, and $\tau\in\mathbb R$
     (\cite[Proposition~9.5]{OpenAI2026AreaLaw}), $K_n\ge1$, $a_n>0$, and
-    \begin{align}
+    \begin{align*}
         nL_n^e+nD_n+n^{3/5}+\frac{h(\tau)}{a_n}+1
-         & \le\left(5+\frac{\log2}{4}\right)n^{1+\eta e}. \notag
-    \end{align}
+         & \le\left(5+\frac{\log2}{4}\right)n^{1+\eta e}.
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -152,6 +151,4 @@
     $D_n\le n^\kappa+1\le2n^{\eta e}$, so $nD_n\le2P$.
 \end{proof}
 
-% This is the conditional finite iteration in the proof of Proposition 9.5.
-% Its one-step analytic implication remains a hypothesis; the source
-% proposition is not marked as proved by this entry.
+% This is the finite iteration in the proof of Proposition 9.5.

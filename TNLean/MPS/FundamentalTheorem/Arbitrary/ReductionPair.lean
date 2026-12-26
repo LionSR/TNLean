@@ -420,7 +420,6 @@ private theorem exists_compositionSeries_eq_of_covBy
   have hsucc : ((i 1 : Fin _) : ℕ) = ((i 0 : Fin _) : ℕ) + 1 := by
     by_contra hne
     have hlt' : ((i 0 : Fin _) : ℕ) + 1 < ((i 1 : Fin _) : ℕ) := by
-      have := Fin.lt_def.1 hlt
       omega
     let m : Fin (t.length + 1) := ⟨((i 0 : Fin _) : ℕ) + 1, by have := (i 1).isLt; omega⟩
     have hm1 : t (i 0) < t m := hmono (Fin.lt_def.2 (by simp [m]))
@@ -638,13 +637,6 @@ theorem exists_compositionSeries_map_eq_reachableKer_and_map_eq_reachable
   obtain ⟨s, h0, h1, k, hk0, hk1⟩ := exists_compositionSeries_eq_of_covBy hcov
   exact ⟨s, h0, h1, k, by rw [hk0, hK], by rw [hk1, hU]⟩
 
-/-- A tensor with a nonzero letter has positive bond dimension. -/
-private theorem pos_of_exists_ne_zero (h : ∃ i, C i ≠ 0) : 0 < c := by
-  obtain ⟨i, hi⟩ := h
-  refine Nat.pos_of_ne_zero fun hc => hi ?_
-  subst hc
-  exact Subsingleton.elim _ _
-
 /-- The reachable subspace does not change under a change of basis of the target. -/
 private theorem reachable_mul_eq {c' : ℕ} {E : Matrix (Fin D) (Fin c) ℂ}
     {X : Matrix (Fin c') (Fin c) ℂ} {Y : Matrix (Fin c) (Fin c') ℂ} (hYX : Y * X = 1) :
@@ -678,7 +670,7 @@ theorem exists_multiBlockCompression_left_eq_and_right_eq (h : IsReduction B C P
         (∀ j : Fin (s.length + 1), Q.flag (Fin.cast (congrArg (· + 1) hr) j) = s j) ∧
         Q.left ⟨k, hk⟩ = X * P ∧ Q.right ⟨k, hk⟩ = E * Y := by
   classical
-  have hc := pos_of_exists_ne_zero hC.2
+  have hc := MPSTensor.dim_pos_of_exists_ne_zero hC.2
   obtain ⟨K', U', hcov, hU, hK, ⟨q⟩⟩ := exists_covBy_and_map_eq h hC.1 hc
   obtain ⟨s, hs0, hs1, k, rfl, rfl⟩ := exists_compositionSeries_eq_of_covBy hcov
   obtain ⟨f⟩ := nonempty_linearEquiv_wordModule_moduleTensor (α := α) (flagStep s k)
@@ -702,7 +694,7 @@ theorem exists_multiBlockCompression_left_eq_and_right_eq (h : IsReduction B C P
     (by rw [reachable_mul_eq hYX, ← hU, ← hflag k.succ, hord k hk]; rfl)
     (by rw [hkerX, ← hK, ← hflag k.castSucc, hord k hk]; rfl)
     (fun Z hZ => exists_eq_smul_one_of_intertwines (isAdmissible_stepTensor hk).1 hZ)
-    (pos_of_exists_ne_zero (isAdmissible_stepTensor hk).2)
+    (MPSTensor.dim_pos_of_exists_ne_zero (isAdmissible_stepTensor hk).2)
   exact ⟨s, k, hk, Q₀.conjTriangular ht hμ hdiag, hr, X, Y, hXY, hYX, hK, hU,
     fun j => (MultiBlockCompression.conjTriangular_flag ..).trans (hflag j), hl, hr'⟩
 

@@ -1,10 +1,14 @@
 \section{The virtual Bell-bond ground space}%
 \label{sec:peps_virtual_bond_ground_space}
 
+
+\begin{tntensors}
+    \tndeclare{x}{block, blue, wide=3}
+\end{tntensors}
+
 The virtual part of the injective-parent uniqueness argument in
 \cite[Section~IV.C.1]{Cirac2021Matrix}, local source lines 2017--2044,
 concerns a product of independent maximally entangled bonds.
-We first establish this part without physical maps.
 
 \begin{definition}[Bell-bond slice conditions]%
     \label{def:peps_virtual_bond_ground_space}
@@ -18,13 +22,15 @@ We first establish this part without physical maps.
     \leanok
     Let $E$ be a finite set of bonds with dimensions $D_e\ge0$.
     Write $\zeta_e=(a_e,b_e)$ for their endpoint labels and put
-    \[
-        \omega_e(a_e,b_e)=\delta_{a_e,b_e},\qquad
-        \Omega(\zeta)=\prod_{e\in E}\omega_e(\zeta_e).
-    \]
-    The common virtual ground space consists of the vectors whose
-    slice on each bond, for every fixed configuration of all
-    other bonds, belongs to $\operatorname{span}\{\omega_e\}$.
+    \begin{tnmath}
+        \[ \omega_e = \tn{ \llcorner : up=a_e & \lrcorner : up=b_e } = \delta_{a_e,b_e}\,,\qquad \Omega = \bigotimes_{e\in E}\omega_e\,. \]
+    \end{tnmath}
+    The common virtual ground space consists of the vectors $x$ whose
+    slice on each bond $e$, for every fixed configuration $\zeta'$ of all
+    other bonds, belongs to $\operatorname{span}\{\omega_e\}$:
+    \begin{tnmath}
+        \[ \tn{ x : up_1=a_e, up_2=b_e, up_3[heavy]=\zeta' } = c(\zeta')\ \tn{ \llcorner : up=a_e & \lrcorner : up=b_e }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Independent virtual-bond uniqueness]%
@@ -43,22 +49,17 @@ We first establish this part without physical maps.
     $\operatorname{span}\{\Omega\}$.
     The vector $\Omega$ is nonzero exactly when every $D_e$ is
     positive; in this case the common ground space is one-dimensional.
-    If a bond dimension vanishes, the entire virtual configuration
-    space is empty and the vector space is zero.
-    The assertion also includes an empty bond collection, whose
-    product vector is the scalar vacuum.
+    If a bond dimension vanishes, the vector space is zero. For $E=\varnothing$ the
+    product vector is the scalar $1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The product vector satisfies each slice condition by separating
-    its corresponding Bell factor. Conversely, the slice condition
+    The vector $\Omega$ satisfies each slice condition. Conversely, the slice condition
     forces a coefficient to vanish whenever the two labels of some
-    bond differ. On diagonal configurations, replacing one common
-    endpoint label by another leaves the coefficient unchanged.
-    Finitely many such replacements join any two diagonal configurations.
-    Thus every common ground vector is a scalar multiple of $\Omega$.
-    Its coefficient at any diagonal configuration is one, proving
-    nonvanishing when all dimensions are positive. A zero-dimensional
-    bond makes the configuration space empty, giving the stated
-    degenerate case.
+    bond differ, and on diagonal configurations it is unchanged when the common
+    label of one bond is replaced by another.
+    Finitely many such replacements join any two diagonal configurations,
+    so every common ground vector is a multiple of $\Omega$.
+    The coefficient of $\Omega$ at a diagonal configuration is one, and there is such a configuration
+    precisely when all dimensions are positive.
 \end{proof}

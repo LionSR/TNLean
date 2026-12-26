@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Irreducible.InvariantProjection
-public import TNLean.MPS.Examples.EvenParity
-import Mathlib.Analysis.CStarAlgebra.Classes
+public import TNLean.MPS.Examples.GHZ.GHZ
 
 /-!
 # Kitaev chain: the fixed-point matrices and their bosonic contraction
@@ -36,8 +35,8 @@ a nontrivial invariant orthogonal projection exist, the tensor is neither inject
 normal, and the twisted amplitudes are the sum of two injective bond-dimension-one MPS
 (Section III.A.4).
 
-The companion module `TNLean.MPS.Examples.KitaevChain.GradedMPS` formalizes the `ℤ₂`-graded
-tensor-network setting, graded irreducibility, odd-type graded injectivity of `kitaevTensor`,
+The companion module `TNLean.MPS.Examples.KitaevChain.GradedMPS` treats the chain as a
+`ℤ₂`-graded tensor: graded irreducibility, odd-type graded injectivity of `kitaevTensor`,
 parity mixing of the bosonic summands, and the even-type graded-injective reduction of two
 stacked Kitaev chains; see `docs/paper-gaps/rmp_kitaev_chain_bosonic_scope.tex`.
 
@@ -327,6 +326,14 @@ theorem kitaevTwistedCoeff_eq_add (w : List (Fin 2)) :
     linear_combination (-2 * (-1 : ℂ) ^ m) * Complex.I_sq
 
 /-! ### Bridge to the even-parity tensor -/
+
+/-- The even-parity MPS tensor: `A⁰ = (1/√2) I` and `A¹ = (1/√2) σx`.
+
+This generates the abelian group algebra `span{I, σx} ≅ ℂ[Z₂]` inside `M₂(ℂ)`.
+On a periodic chain of `N` sites, `Tr(A^{s₁} ⋯ A^{sN}) ∝ δ(∑sᵢ ≡ 0 mod 2)`,
+giving the equal superposition of even-parity bit strings. -/
+noncomputable def evenParityTensor : MPSTensor 2 2 := fun i =>
+  (1 / Real.sqrt 2 : ℂ) • (if i = 0 then 1 else pauliX)
 
 /-- Bridge: the diagonal gauge `diag(1, i)` relating the Kitaev tensor to the even-parity
 tensor. -/

@@ -39,11 +39,9 @@ periodic chain ground space.
 Equivalently, a zero-energy vector for \(H_N(A,L)\) satisfies every cyclic
 \(L\)-site local MPS constraint. -/
 theorem ker_hamiltonian_parentRingInteraction_le_chainGroundSpace
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (A : MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N) :
     LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian) ≤
       chainGroundSpace A L N := by
-  have : NeZero N := ⟨by omega⟩
   intro ψ hψ
   rw [chainGroundSpace, ite_eq_left hLN]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
@@ -66,55 +64,48 @@ periodic parent Hamiltonian.
 Equivalently, imposing every cyclic \(L\)-site local MPS constraint makes every
 translated parent interaction vanish, and hence gives zero total energy. -/
 theorem chainGroundSpace_le_ker_hamiltonian_parentRingInteraction
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (A : MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N) :
     chainGroundSpace A L N ≤
       LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian) := by
-  have : NeZero N := ⟨by omega⟩
   intro ψ hψ
   rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact (ManyBody.Interaction.mem_zeroSpace_iff_hamiltonian_mulVec_eq_zero
     fun i ↦ posSemidef_parentRingInteraction_term A L i).mp
-    (toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace A hN hLN hψ)
+    (toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace A hLN hψ)
 
 /-- In the nondegenerate range, the finite periodic parent-Hamiltonian kernel is
 exactly the cyclic chain ground space. -/
 theorem ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (A : MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N) :
     LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian) =
       chainGroundSpace A L N :=
-  le_antisymm (ker_hamiltonian_parentRingInteraction_le_chainGroundSpace A hN hLN)
-    (chainGroundSpace_le_ker_hamiltonian_parentRingInteraction A hN hLN)
+  le_antisymm (ker_hamiltonian_parentRingInteraction_le_chainGroundSpace A hLN)
+    (chainGroundSpace_le_ker_hamiltonian_parentRingInteraction A hLN)
 
-/-- **The ground space of the parent Hamiltonian on the ring.** In the nondegenerate range
-\(0 < N\), \(L \le N\), the ground space at energy \(0\) of the Hamiltonian of the parent
+/-- **The ground space of the parent Hamiltonian on the ring.** For \(L \le N\),
+the ground space at energy \(0\) of the Hamiltonian of the parent
 interaction on the ring is the cyclic chain ground space, read in the Euclidean space. -/
 theorem groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (A : MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N) :
     ManyBody.groundSpace (parentRingInteraction A L N).hamiltonian 0 =
       (chainGroundSpace A L N).map
         (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm.toLinearMap := by
-  have : NeZero N := ⟨by omega⟩
   rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_ker,
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace A hN hLN]
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace A hLN]
 
-/-- **The zero space of the parent interaction on the ring.** In the nondegenerate range
-\(0 < N\), \(L \le N\), the vectors annihilated by every translated parent interaction are
+/-- **The zero space of the parent interaction on the ring.** For \(L \le N\),
+the vectors annihilated by every translated parent interaction are
 those of the cyclic chain ground space, read in the Euclidean space: the frustration-free
 ground space is the intersection of the local ground-space constraints. [PGVWC07]
 (quant-ph/0608197), Section 3.3. -/
 theorem zeroSpace_parentRingInteraction_eq_map_chainGroundSpace
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (A : MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N) :
     (parentRingInteraction A L N).zeroSpace =
       (chainGroundSpace A L N).map
         (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm.toLinearMap := by
-  have : NeZero N := ⟨by omega⟩
   rw [ManyBody.Interaction.zeroSpace_eq_groundSpace
     fun i ↦ posSemidef_parentRingInteraction_term A L i]
-  exact groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace A hN hLN
+  exact groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace A hLN
 
 /-! ### Unique ground state -/
 
@@ -122,18 +113,21 @@ theorem zeroSpace_parentRingInteraction_eq_map_chainGroundSpace
 range \(L₀<L\le N\): the periodic MPS vector is nonzero and the ground space at energy \(0\)
 of the parent Hamiltonian on the ring is the line through it. This strengthens the finite-size
 assumption \(N\ge 2L₀\) printed in [PGVWC07] (quant-ph/0608197), Theorem `uniqueGS`,
-`MPSarchive.tex`, lines 1272--1274, to \(N\ge L₀+1\), together with \(N\ge2\). -/
+`MPSarchive.tex`, lines 1272--1274, to \(N\ge L₀+1\), together with \(N\ge2\).
+
+This is the case of one tensor on every site of `thm:4:unique-gs-L0_plus_1` of
+arXiv:2011.12127, lines 2087--2095; for tensors varying from site to site see
+`MPSTensor.ker_hamiltonian_ringWindow_eq_span`. -/
 theorem parentHamiltonian_unique_gs {A : MPTensor α (Fin D)} [NeZero D]
     {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
-    {L N : ℕ} (hL : L₀ < L) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {L N : ℕ} [NeZero N] (hL : L₀ < L) (hLN : L ≤ N) :
     ManyBody.groundSpace (parentRingInteraction A L N).hamiltonian 0 = ℂ ∙ mpvState A N ∧
       mpvState A N ≠ 0 := by
   have hNormal : Kraus.IsNormal A := ⟨L₀, hL₀, hInj⟩
   have hNlarge : L₀ + 1 ≤ N := by omega
   refine ⟨?_, mpvState_ne_zero_of_isNBlkInjective hInj hL₀ hNlarge⟩
-  rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace A (by omega) hLN,
-    chainGroundSpace_eq_mpvSubmodule_normal hInj hL₀ (by omega) hL hLN hNlarge,
+  rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace A hLN,
+    chainGroundSpace_eq_mpvSubmodule_normal hInj hL₀ hL hLN,
     mpvSubmodule, Submodule.map_span, Set.image_singleton]
   rfl
 
@@ -142,8 +136,7 @@ theorem parentHamiltonian_unique_gs {A : MPTensor α (Fin D)} [NeZero D]
 parent Hamiltonian on the ring is the line through it. This is the case \(L₀=1\) of
 `parentHamiltonian_unique_gs`. -/
 theorem groundSpace_unique_periodic {A : MPTensor α (Fin D)} [NeZero D] (hA : Kraus.IsInjective A)
-    {L N : ℕ} (hL : 1 < L) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {L N : ℕ} [NeZero N] (hL : 1 < L) (hLN : L ≤ N) :
     ManyBody.groundSpace (parentRingInteraction A L N).hamiltonian 0 = ℂ ∙ mpvState A N ∧
       mpvState A N ≠ 0 :=
   parentHamiltonian_unique_gs (Kraus.isNBlkInjective_one_of_isInjective hA) one_pos hL hLN
@@ -154,8 +147,7 @@ on the ring. This includes the endpoint \(L₀=1,N=2\). This is the one-dimensio
 specialization of arXiv:2011.12127, Section IV.C, lines 2041--2048. -/
 theorem parentHamiltonian_unique_gs_injective {A : MPTensor α (Fin D)} [NeZero D]
     {L₀ : ℕ} (hA : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
-    {N : ℕ} (hN : 2 * L₀ ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 * L₀ ≤ N) :
     ManyBody.groundSpace (parentRingInteraction A (2 * L₀) N).hamiltonian 0 =
         ℂ ∙ mpvState A N ∧
       mpvState A N ≠ 0 :=

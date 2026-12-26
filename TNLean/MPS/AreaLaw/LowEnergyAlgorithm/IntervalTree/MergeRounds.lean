@@ -55,7 +55,6 @@ theorem merge_rounds_lt_of_odd {D s j : ℕ} (hD : 2 ≤ D) (hs : 2 ≤ s)
 Auxiliary to ALVV, arXiv:1602.08828v2, Lemma `l:rs`, lines 530–558. -/
 theorem merge_sample_overlap_lower {s Q M : ℕ} (hQ0 : 0 < Q) (hM : 1 ≤ M) (hQ : Q ≤ M * s) :
     (3 : ℝ) / (32 * M) ≤ (1 - (1 / 4 : ℝ)) * (min s Q : ℕ) / (8 * Q) := by
-  have hQR : (0 : ℝ) < Q := by exact_mod_cast hQ0
   have hMR : (1 : ℝ) ≤ M := by exact_mod_cast hM
   rcases le_total Q s with hQs | hsQ
   · rw [min_eq_right hQs]
@@ -132,7 +131,6 @@ theorem merge_single_base_power_error_le {B s k Q : ℕ} (hB : 2 ≤ B) (hk : 1 
     ring
   have hlow := merge_sample_overlap_lower hQ0 hM hQM
   have hlow0 : (0 : ℝ) < 3 / (32 * M) := by
-    have : (0 : ℝ) < M := by exact_mod_cast hM
     positivity
   refine ⟨hlow0.trans_le hlow, ?_⟩
   have hMR : ((M : ℕ) : ℝ) = (B : ℝ) ^ (2 * k) * s := by simp only [M]; push_cast; ring
@@ -154,7 +152,6 @@ theorem merge_single_base_power_error_le {B s k Q : ℕ} (hB : 2 ≤ B) (hk : 1 
         div_le_div_of_nonneg_left (pow_nonneg hDelta k) (by positivity)
           (pow_le_pow_left₀ hlow0.le hlow 2)
     _ = (1024 / 9 : ℝ) * (Delta ^ k * ((M : ℕ) : ℝ) ^ 2) := by
-        have : (0 : ℝ) < M := by exact_mod_cast hM
         field_simp
         ring
     _ ≤ (1024 / 9 : ℝ) * (Delta ^ k * (B : ℝ) ^ (6 * k)) := by

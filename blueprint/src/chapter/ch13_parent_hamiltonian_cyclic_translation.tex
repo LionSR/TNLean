@@ -4,6 +4,10 @@ A periodic ground vector satisfies the open-boundary constraints at every cut of
 ring. Translating the cut compares the boundary matrices of neighboring cuts and
 yields the intertwining relations used in the periodic closure of block sums.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+\end{tntensors}
+
 \begin{definition}[Cyclic translation of configurations]
     \label{def:parent_cyclic_translate_configuration}
     \lean{MPSTensor.cyclicTranslateCfg}
@@ -87,19 +91,17 @@ yields the intertwining relations used in the periodic closure of block sums.
     If the simultaneous block words of length $K$ span
     $\prod_j\MN{D_j}$, then, for every block $j$ and every word $\alpha$ of
     length $S$,
-    $X_jA^j_\alpha = A^j_\alpha Y_j$.
+    \begin{tnmath}
+        \[ \tn{ X_j & A^j : up[heavy]=\alpha } = \tn{ A^j : up[heavy]=\alpha & Y_j }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Evaluating the translated equality on the word $\beta\alpha$ with
-    $|\beta|=K$ and using cyclicity of the trace gives
-    \begin{align}
-        \sum_j\tr(X_jA^j_\alpha A^j_\beta)
-         & =
-        \sum_j\tr(A^j_\alpha Y_jA^j_\beta),
-        \notag
-    \end{align}
-    from which the simultaneous spanning hypothesis separates the blocks and
-    gives the asserted matrix identities.
+    Evaluate the translated equality on the word $\beta\alpha$ with $|\beta|=K$:
+    \begin{tnmath}
+        \[ \sum_j\;\tn[trace]{ X_j & A^j : up[heavy]=\alpha & A^j : up[heavy]=\beta }
+            = \sum_j\;\tn[trace]{ A^j : up[heavy]=\alpha & Y_j & A^j : up[heavy]=\beta } \]
+    \end{tnmath}
+    The words $\beta$ span $\prod_j\MN{D_j}$, so they separate the blocks and give the asserted identities.
 \end{proof}

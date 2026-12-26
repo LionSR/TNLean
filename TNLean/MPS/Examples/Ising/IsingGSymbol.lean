@@ -6,7 +6,6 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Ising.IsingDimension
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
 import TNLean.MPS.Operator.Periodic.BondSimilarity
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
@@ -44,15 +43,13 @@ rows and columns of line 1266.
 ## Main definitions
 
 * `IsingTwist.isingLoopFactor`: the closed-loop factors `v_a = √d_a`.
-* `IsingTwist.isingFSymbol`, `IsingTwist.isingGSymbol`: the complex F-symbols and G-symbols.
-* `IsingTwist.isingBondLetter`: the bond letters `(u, l)` of each block.
+* `IsingTwist.isingGSymbol`: the complex G-symbols.
 * `IsingTwist.isingStringNetTensor`: the source's tensor `G^{abc}_{def} √(v_a v_b v_c v_d)`.
 * `IsingTwist.isingStringNetGauge`: the diagonal bond gauge `(v_u / v_l)^{1/2}`.
 
 ## Main results
 
 * `IsingTwist.isingGSymbol_tetrahedral`: `G^{abc}_{def} = G^{fce}_{abd}`.
-* `IsingTwist.isingBlock_apply_eq_fSymbol`: the letters of the formal blocks are F-symbols.
 * `IsingTwist.isingStringNetTensor_conj`: the diagonal bond similarity to the formal blocks.
 * `IsingTwist.mpo_isingStringNetTensor`: equal periodic operators at every length.
 * `IsingTwist.isMPOFusionAlgebra_isingStringNetTensor`: the source's tensors form the Ising
@@ -119,26 +116,6 @@ theorem isingLoopFactor_two_sq : isingLoopFactor 2 ^ 2 = Real.sqrt 2 := by
   rw [isingLoopFactor, Real.sq_sqrt (isingDimension_pos 2).le]
   simp [isingDimension]
 
-/-- The Ising F-symbols scaled by `√2`, over `ℤ[√2]`. Source: arXiv:1511.08090,
-`AnyonsPEPS.tex` lines 1245–1250 (the selection rule `δ_{abe} δ_{cde} δ_{adf} δ_{bcf}`, with
-`δ_{ijk} = 1` when `N_{ij}^k > 0`) and lines 1314–1321 (the values): `√2 F^{σσσ}_{σef}` is `-1`
-at `e = f = ψ` and `1` otherwise, `√2 F^{ψσψ}_{σσσ} = √2 F^{σψσ}_{ψσσ} = -√2`, and every other
-admissible entry is `√2`. -/
-def isingFSymbolZ (a b c d e f : Fin 3) : ℤ√2 :=
-  if 0 < isingFusion a b e ∧ 0 < isingFusion c d e ∧ 0 < isingFusion a d f ∧
-      0 < isingFusion b c f then
-    if a = 2 ∧ b = 2 ∧ c = 2 ∧ d = 2 then
-      if e = 1 ∧ f = 1 then -1 else 1
-    else if (a = 1 ∧ b = 2 ∧ c = 1 ∧ d = 2 ∧ e = 2 ∧ f = 2) ∨
-        (a = 2 ∧ b = 1 ∧ c = 2 ∧ d = 1 ∧ e = 2 ∧ f = 2) then -sqrtd
-    else sqrtd
-  else 0
-
-/-- Source: arXiv:1511.08090, `AnyonsPEPS.tex` lines 1245–1250 and 1314–1321. The complex
-Ising F-symbols `F^{abc}_{def}`, labels in the order `1, ψ, σ`. -/
-def isingFSymbol (a b c d e f : Fin 3) : ℂ :=
-  (Real.sqrt 2 : ℂ)⁻¹ * zsqrt2ToComplex (isingFSymbolZ a b c d e f)
-
 /-- Source: arXiv:1511.08090, `AnyonsPEPS.tex` lines 1257–1260, eq. `eq:Gsymbol`, applied to the
 Ising category as prescribed at line 1323. The complex G-symbols
 `G^{abc}_{def} = F^{abc}_{def}/(v_e v_f)`. -/
@@ -176,62 +153,6 @@ theorem isingGSymbol_tetrahedral (a b c d e f : Fin 3) :
     calc _ = (Real.sqrt 2 : ℂ)⁻¹ * (zsqrt2ToComplex (isingFSymbolZ a b c d e f) *
           t ^ (isingLoopExp b + isingLoopExp d + isingLoopExp e + isingLoopExp f)) := by ring
       _ = _ := by rw [hk]; ring
-
-/-! ### The formal blocks as F-symbol tensors -/
-
-/-- Source: arXiv:1511.08090, `AnyonsPEPS.tex` line 1266. The bond letters of the block `f`: the
-pairs `(u, l)` of plaquettes above and below the operator line with `N_{ul}^f > 0`, in the bond
-order of the formal tensors `isingOneZ`, `isingPsiZ`, `isingSigmaZ`. -/
-def isingBondLetter : (f : Fin 3) → Fin (isingDim f) → Fin 3 × Fin 3
-  | 0 => ![(0, 0), (1, 1), (2, 2)]
-  | 1 => ![(1, 0), (0, 1), (2, 2)]
-  | 2 => ![(2, 0), (2, 1), (0, 2), (1, 2)]
-
-/-- The letters of the formal blocks over `ℤ[√2]`, the `σ` block stored as `√2 A_σ`. -/
-def isingBlockLetterZ :
-    (f : Fin 3) → Fin 10 × Fin 10 → Matrix (Fin (isingDim f)) (Fin (isingDim f)) (ℤ√2)
-  | 0 => isingOneZ
-  | 1 => isingPsiZ
-  | 2 => isingSigmaZ
-
-/-- The factor that puts the formal letters of `isingBlockLetterZ` on the scale `√2 F`. -/
-def isingBlockScaleZ : Fin 3 → ℤ√2 := ![sqrtd, sqrtd, 1]
-
-/-- The letters of the formal blocks are the F-symbols `√2 F^{f c e}_{a b d}` at the upper label
-`(b, e, a)` and the lower label `(c, e, d)`, with bond letters `(b, c)` and `(a, d)`. -/
-private theorem isingBlockLetterZ_eq_fSymbol : ∀ (f : Fin 3) (h h' : Fin 10)
-    (p q : Fin (isingDim f)),
-    isingBlockScaleZ f * isingBlockLetterZ f (h, h') p q =
-      if isingRho h = isingRho h' ∧ isingBondLetter f p = (isingLeft h, isingLeft h') ∧
-          isingBondLetter f q = (isingRight h, isingRight h') then
-        isingFSymbolZ f (isingLeft h') (isingRho h) (isingRight h) (isingLeft h) (isingRight h')
-      else 0 := by
-  decide +kernel
-
-/-- Bridge: every entry of the block `isingBlock f` is the F-symbol `F^{f c e}_{a b d}` at the
-upper label `h = (b, e, a)`, the lower label `h' = (c, e, d)` and the bond letters `p = (b, c)`,
-`q = (a, d)`, and zero otherwise. -/
-theorem isingBlock_apply_eq_fSymbol (f : Fin 3) (h h' : Fin 10) (p q : Fin (isingDim f)) :
-    isingBlock f (h, h') p q =
-      if isingRho h = isingRho h' ∧ isingBondLetter f p = (isingLeft h, isingLeft h') ∧
-          isingBondLetter f q = (isingRight h, isingRight h') then
-        isingFSymbol f (isingLeft h') (isingRho h) (isingRight h) (isingLeft h) (isingRight h')
-      else 0 := by
-  have hs : (Real.sqrt 2 : ℂ) ≠ 0 := by simp
-  have key : isingBlock f (h, h') p q = (Real.sqrt 2 : ℂ)⁻¹ *
-      zsqrt2ToComplex (isingBlockScaleZ f * isingBlockLetterZ f (h, h') p q) := by
-    match f, p, q with
-    | 0, p, q =>
-      simp [isingBlock, isingBlockScaleZ, isingBlockLetterZ, isingOne, hs]
-      rfl
-    | 1, p, q =>
-      simp [isingBlock, isingBlockScaleZ, isingBlockLetterZ, isingPsi, hs]
-      rfl
-    | 2, p, q =>
-      simp [isingBlock, isingBlockScaleZ, isingBlockLetterZ, isingSigma]
-      rfl
-  rw [key, isingBlockLetterZ_eq_fSymbol]
-  split_ifs <;> simp [isingFSymbol]
 
 /-! ### The source's tensor and the bond similarity -/
 

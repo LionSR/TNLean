@@ -56,7 +56,7 @@ theorem fullyApproxSDP_errors_with_coordinate_fit_lvv_margin
   simpa only [add_assoc] using
     fullyApproxSDP_errors_fit_lvv_margin hL hκ hε hεb hδω
 
-/-- Splitting the former boundary-equation precision target equally between solver
+/-- Splitting the boundary-equation precision target equally between solver
 residual and coordinate-map approximation gives explicit independent targets for all
 five losses. -/
 theorem fullyApproxSDP_errors_with_coordinate_fit_lvv_margin_of_split

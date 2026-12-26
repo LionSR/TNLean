@@ -19,10 +19,11 @@ This module specializes the split-index cohomology invariance of
 Source context: Stephen (`arXiv:2404.15883`, Sections 3.4 and 3.4.4) and Franco-Rubio
 (`arXiv:2502.20257`, lines 3970–4001).
 
-**Scope restriction (arbitrary gapped paths):** the circuit obstructions proved here apply to
-locally `combinedFamily`-symmetric bounded-range finite-depth unitary circuits. Gapped Hamiltonian
-paths are treated in `ControlledZSimpsConversePath`, for interior ground states that are exact
-matrix product states; the unrestricted case remains open as documented in
+arXiv:2404.15883 defines a symmetry-protected phase as the set of states related by finite-depth
+circuits of gates commuting with the symmetry (Section 3.4.4). The obstructions proved here are
+therefore the statement of arXiv:2502.20257, line 3970, that the controlled-Z state lies in the
+nontrivial phase of the combined symmetry. Phases defined by gapped Hamiltonian paths are treated in
+`ControlledZSimpsConversePath`; see
 `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 
 ## Main results

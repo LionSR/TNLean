@@ -212,14 +212,14 @@ theorem cost_stepProgram_le_of_valid (hv : IsValidOracle o) {L : ℕ} (hL : 0 < 
   simp only [stepProgram, FreeM.cost_bind, FreeM.eval_lift, eval_extensionProgram_of_valid hv,
     eval_sizeTrimmingProgram_of_valid hv, eval_bondTrimmingProgram_of_valid hv, FreeM.cost_lift,
     stepCostBound]
-  set chain := ManyBody.BondInteraction.toChainInteraction Φ with hchain
-  set m := bondTrimmingRadius L (lvvReferenceBond q Δ L) with hm
-  set S₁ := AreaLaw.extend (i + 1) S with hS₁
+  set chain := ManyBody.BondInteraction.toChainInteraction Φ
+  set m := bondTrimmingRadius L (lvvReferenceBond q Δ L)
+  set S₁ := AreaLaw.extend (i + 1) S
   set S₂ := chain.sizeTrimmingSelectionWith hq Δ S₁
     (oracleNets o L (i + 1) ((Δ / 169) ^ 2 / (2 * L)))
     (oracleSolver o L (i + 1) b S₁ (leftCutOperator (i + 1) (chain.partialHamiltonian
         (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 (i + 1))))
-      ((Δ / 169) ^ 2 / (2 * L))) with hS₂
+      ((Δ / 169) ^ 2 / (2 * L)))
   have hcard₁ : S₁.card ≤ q * S.card := card_extend_le (i + 1) S
   have hcard₂ : S₂.card ≤ lvvSizeTrimmingCoefficient q Δ * L ^ lvvSizeTrimmingDegree q Δ :=
     chain.card_sizeTrimmingSelectionWith_le_polynomial hL hq S₁ _
@@ -248,19 +248,8 @@ theorem isNatPolynomialBounded_stepCostBound (q : ℕ) (Δ : ℝ) {ℓ D b s : �
     ⟨(2 * ⌈2 * ((q * D' : ℕ) : ℝ) ^ 2 / c⌉₊ + 1) ^ (2 * (q * D') ^ 2), 2 * (q * D') ^ 2,
       fun L hL ↦ (boundaryNet_card_bound_le_polynomial (q := q) (D := D') hL).trans
         (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.le_succ L) _))⟩
-  have hsize : IsNatPolynomialBounded fun L ↦
-      lvvSizeTrimmingCoefficient q Δ * L ^ lvvSizeTrimmingDegree q Δ :=
-    ⟨lvvSizeTrimmingCoefficient q Δ, lvvSizeTrimmingDegree q Δ, fun L _ ↦
-      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.le_succ L) _)⟩
-  have hm : IsNatPolynomialBounded fun L ↦
-      max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L)) := by
-    obtain ⟨M, r, -, hrad⟩ := exists_bondTrimmingRadius_lvvReferenceBond_polynomial q Δ
-    refine IsNatPolynomialBounded.max_one ⟨⌈M⌉₊, r, fun L hL ↦ ?_⟩
-    have h2 : (M : ℝ) * (L : ℝ) ^ r ≤ (⌈M⌉₊ : ℝ) * ((L + 1 : ℕ) : ℝ) ^ r := by
-      gcongr
-      · exact Nat.le_ceil M
-      · exact_mod_cast Nat.le_succ L
-    exact_mod_cast (hrad L hL).trans h2
+  have hsize := isNatPolynomialBounded_lvvSizeTrimming q Δ
+  have hm := isNatPolynomialBounded_max_one_bondTrimmingRadius q Δ
   have hL : IsNatPolynomialBounded fun L ↦ L := IsNatPolynomialBounded.id
   have hone := IsNatPolynomialBounded.const 1
   have hq := IsNatPolynomialBounded.const q
@@ -342,15 +331,14 @@ theorem cost_groundStateProgram_le_of_valid (hv : IsValidOracle o) {L : ℕ} (hL
   set N := L + 2 * R ^ 2 with hN
   have hi : L ≤ N := Nat.le_add_right _ _
   let z : Fin q := ⟨0, by omega⟩
-  set e := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (leftConfigOfFinEquiv (q := q) hi) with he
+  set e := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (leftConfigOfFinEquiv (q := q) hi)
   set S := FreeM.eval o (sweepProgram hq
     (Φ.padded hi (fun _ ↦ ManyBody.siteBasisPenalty z))
     (ManyBody.BondInteraction.padded_term_nonneg (hi := hi) h0
       fun _ ↦ (ManyBody.siteBasisPenalty_posSemidef z).nonneg)
     (ManyBody.BondInteraction.padded_term_le_one (hi := hi) h1
-      fun _ ↦ ManyBody.siteBasisPenalty_le_one z) (min Delta 1) L) with hS
+      fun _ ↦ ManyBody.siteBasisPenalty_le_one z) (min Delta 1) L)
   set B := sweepStepCostBound q (min Delta 1) N (max 1 (lvvSuccessiveCardBound q (min Delta 1) N))
-    with hB
   have hsweep := cost_sweepProgram_le_of_valid hv (by omega) hq
     (Φ.padded hi (fun _ ↦ ManyBody.siteBasisPenalty z))
     (ManyBody.BondInteraction.padded_term_nonneg (hi := hi) h0

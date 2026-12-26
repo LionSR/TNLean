@@ -11,7 +11,6 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Topology.Instances.Matrix
 import TNLean.MPS.Operator.BoundaryActionTreeEntries
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointSliceAdjointDerivation
 import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
@@ -46,6 +45,21 @@ open MPOTensor MPSTensor MPTensor
 open scoped BigOperators Matrix Kronecker
 
 namespace MPSTensor.MPOSymmetry
+
+/-- Moves the innermost of three finite sums to the front. -/
+theorem sum_pull2 {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+    (f : α → β → γ → ℂ) :
+    ∑ a, ∑ b, ∑ c, f a b c = ∑ c, ∑ a, ∑ b, f a b c := by
+  simp_rw [show ∀ a, ∑ b, ∑ c, f a b c = ∑ c, ∑ b, f a b c from fun _ ↦ Finset.sum_comm]
+  exact Finset.sum_comm
+
+/-- Moves the innermost of four finite sums to the front. -/
+theorem sum_pull3 {α β γ δ : Type*} [Fintype α] [Fintype β] [Fintype γ] [Fintype δ]
+    (f : α → β → γ → δ → ℂ) :
+    ∑ a, ∑ b, ∑ c, ∑ d, f a b c d = ∑ d, ∑ a, ∑ b, ∑ c, f a b c d := by
+  simp_rw [show ∀ a, ∑ b, ∑ c, ∑ d, f a b c d = ∑ d, ∑ b, ∑ c, f a b c d
+    from fun a ↦ sum_pull2 (f a)]
+  exact Finset.sum_comm
 
 /-! ### Multi-block `L`-symbols, coupled pentagon locus, and gauge equivalence -/
 
@@ -602,18 +616,18 @@ variable {r s d : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
     (fun q ↦ VA a x q.1 q.2) (fun q ↦ WA a x q.1 q.2))
   (hNormal : ∀ y, Kraus.IsNormal (A y)) (hD : ∀ y, 0 < D y)
 
-include hF hAct hNormal hD in
+include hF hAct hD in
 /-- Every multi-block `actionLMatrix` realized by exact biorthogonal action maps on positive-bond
-normal MPS blocks with a simultaneous positive word span is invertible.
+MPS blocks with a simultaneous positive word span is invertible.
 Source: GLM23, `arXiv:2203.12563v3`, `eq:F_symbol2` and `1Fsymbol` (lines 517–552). -/
 theorem isInvertibleMultiBlockLSymbol_of_exact_action {Llen : ℕ} (hLpos : 0 < Llen)
     (hSpan : MPSTensor.WordTupleSpanTop A Llen) :
     IsInvertibleMultiBlockLSymbol (actionLMatrix WF VA WA) :=
   fun a b x y ↦
     ⟨inverseActionLMatrix VF VA WA a b x y,
-      actionLMatrix_inverse VF WF VA WA hF hAct hNormal hD a b x y hLpos hSpan⟩
+      actionLMatrix_inverse VF WF VA WA hF hAct hD a b x y hLpos hSpan⟩
 
-include hF hAct hNormal hD in
+include hF hAct hD in
 private theorem mb_seqAnalysis_mul_kronId_WF {Llen : ℕ} (hLpos : 0 < Llen)
     (hSpan : MPSTensor.WordTupleSpanTop A Llen) (a b v : Fin r) (x y z : Fin s)
     (i : Fin (M a z y)) (j : Fin (M b x z)) (η : Fin (Nf a b v))
@@ -626,7 +640,7 @@ private theorem mb_seqAnalysis_mul_kronId_WF {Llen : ℕ} (hLpos : 0 < Llen)
       actionLMatrix WF VA WA a b x y ⟨z, i, j⟩ ⟨v, n, η⟩ *
         VA v x y n u (finProdFinEquiv (yv, xx)) := by
   classical
-  have hAn := actionLMatrix_analysis VF WF VA WA hF hAct hNormal hD a b x hLpos hSpan
+  have hAn := actionLMatrix_analysis VF WF VA WA hF hAct hD a b x hLpos hSpan
   let Fq : FusionActionMultiplicity Nf M a b x y →
       Matrix (Fin (D y)) (Fin (χ a * χ b * D x)) ℂ :=
     fun q ↦ fusionThenActionAnalysis VF VA a b x ⟨⟨q.1, q.2.2⟩, ⟨y, q.2.1⟩⟩
@@ -785,7 +799,7 @@ theorem multiBlockCoupledPentagon_of_exact_action {F : FusionFSymbols Nf}
         ∑ n : Fin (M v w y),
           L' a b w y ⟨z, i, j⟩ ⟨v, n, η⟩ * L' v c x y ⟨w, n, k⟩ ⟨e, l', χ'⟩ :=
       fun η χ' ↦ sum3_mul_of_left_expansion
-        (fun yv t₂ ↦ mb_seqAnalysis_mul_kronId_WF VF WF hF hAct hNormal hD hLpos hSpan
+        (fun yv t₂ ↦ mb_seqAnalysis_mul_kronId_WF VF WF hF hAct hD hLpos hSpan
           a b v w y z i j η u₀ yv t₂)
         (fun n ↦ mb_actionLMatrix_entry_eq_sum VF WF hF hAct hNormal hD v c e x y w n k l' χ' u₀)
     simp_rw [hstep, Finset.sum_mul]
@@ -812,7 +826,7 @@ theorem multiBlockCoupledPentagon_of_exact_action {F : FusionFSymbols Nf}
       simp_rw [mul_assoc, ← Finset.mul_sum]
     rw [hS2]
     exact sum3_mul_of_right_expansion
-      (fun yf u t₁ ↦ mb_seqAnalysis_mul_kronId_WF VF WF hF hAct hNormal hD hLpos hSpan
+      (fun yf u t₁ ↦ mb_seqAnalysis_mul_kronId_WF VF WF hF hAct hD hLpos hSpan
         b c f x z w j k μ t₁ yf u)
       (fun l ↦ mb_actionLMatrix_entry_eq_sum VF WF hF hAct hNormal hD a f e x y z i l l' ν u₀)
   exact hWay1.symm.trans hWay2
@@ -826,7 +840,7 @@ theorem actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action {F : Fu
     (hFmove : SatisfiesFusionSynthesisFMove WF F) {Llen : ℕ} (hLpos : 0 < Llen)
     (hSpan : MPSTensor.WordTupleSpanTop A Llen) :
     actionLMatrix WF VA WA ∈ MultiBlockCoupledPentagonLocus F :=
-  ⟨isInvertibleMultiBlockLSymbol_of_exact_action VF WF hF hAct hNormal hD hLpos hSpan,
+  ⟨isInvertibleMultiBlockLSymbol_of_exact_action VF WF hF hAct hD hLpos hSpan,
     multiBlockCoupledPentagon_of_exact_action VF WF hF hAct hNormal hD hFmove hLpos hSpan⟩
 
 include hF hAct hNormal hD in

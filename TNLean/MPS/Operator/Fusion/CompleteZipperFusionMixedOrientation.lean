@@ -74,18 +74,10 @@ identity on the left-inner fourfold multiplicity space. This is the inverse
 direction needed to turn the ordinary pentagon into GLM23's mixed one. -/
 theorem leftAssocToLeftInner_mul_leftInnerToLeftAssocInverse (a b c d e : Λ) :
     Fus.leftAssocToLeftInnerPrintedFMatrix a b c d e *
-      Fus.leftInnerToLeftAssocInversePrintedFMatrix a b c d e = 1 := by
-  unfold leftAssocToLeftInnerPrintedFMatrix leftInnerToLeftAssocInversePrintedFMatrix
-  rw [Matrix.submatrix_mul_equiv, ← Matrix.blockDiagonal'_mul]
-  simp only [← Matrix.mul_kronecker_mul,
-    Fus.printedFMatrix_mul_inversePrintedFMatrix, Matrix.one_mul,
-    Matrix.one_kronecker_one]
-  change (Matrix.blockDiagonal'
-    (1 : (g : Λ) → Matrix
-      (Fus.RightTripleMultiplicity a b c g × Fin (Fus.fusionMultiplicity g d e))
-      (Fus.RightTripleMultiplicity a b c g × Fin (Fus.fusionMultiplicity g d e)) ℂ)).submatrix
-        _ _ = 1
-  rw [Matrix.blockDiagonal'_one, Matrix.submatrix_one_equiv]
+      Fus.leftInnerToLeftAssocInversePrintedFMatrix a b c d e = 1 :=
+  Matrix.submatrix_blockDiagonal'_mul_eq_one _ _ fun _ ↦ by
+    rw [← Matrix.mul_kronecker_mul, Fus.printedFMatrix_mul_inversePrintedFMatrix, Matrix.one_mul,
+      Matrix.one_kronecker_one]
 
 /-- The actual fourfold coordinate changes satisfy the mixed-orientation
 pentagon `E D A⁻¹ = C B`. This is obtained from the proved ordinary pentagon,
@@ -187,58 +179,16 @@ theorem printedFMatrix_mixed_pentagon
         Fus.printedFMatrix b c d i ⟨j, gamma, delta⟩ ⟨f, sigma, omega⟩ *
           Fus.printedFMatrix a f d e ⟨i, omega, kappa⟩ ⟨g, lambda, rho⟩ := by
   classical
-  -- These entry formulas are definitionally the five public lifted matrices.
-  -- Spelling out their coordinates avoids naming the private path equivalences.
-  let E : Matrix (Fus.FourfoldRightAssocMultiplicity a b c d e)
-      (Fus.FourfoldPairMultiplicity a b c d e) ℂ :=
-    fun ⟨j', i', gamma', delta', kappa'⟩ ⟨k, j'', mu, gamma'', tau⟩ =>
-      (Matrix.blockDiagonal' fun t => Fus.printedFMatrix a b t e ⊗ₖ
-        (1 : Matrix (Fin (Fus.fusionMultiplicity c d t))
-          (Fin (Fus.fusionMultiplicity c d t)) ℂ))
-        ⟨j', ⟨i', delta', kappa'⟩, gamma'⟩ ⟨j'', ⟨k, mu, tau⟩, gamma''⟩
-  let D : Matrix (Fus.FourfoldPairMultiplicity a b c d e)
-      (Fus.FourfoldLeftAssocMultiplicity a b c d e) ℂ :=
-    fun ⟨k, j', mu, gamma', tau⟩ ⟨k', g', mu', nu, rho'⟩ =>
-      (Matrix.blockDiagonal' fun t =>
-        (1 : Matrix (Fin (Fus.fusionMultiplicity a b t))
-          (Fin (Fus.fusionMultiplicity a b t)) ℂ) ⊗ₖ Fus.printedFMatrix t c d e)
-        ⟨k, mu, ⟨j', gamma', tau⟩⟩ ⟨k', mu', ⟨g', nu, rho'⟩⟩
-  let Q : Matrix (Fus.FourfoldLeftAssocMultiplicity a b c d e)
-      (Fus.FourfoldLeftInnerMultiplicity a b c d e) ℂ :=
-    fun ⟨k, g', mu, nu, rho'⟩ ⟨f', g'', sigma', lambda', rho''⟩ =>
-      (Matrix.blockDiagonal' fun t => Fus.inversePrintedFMatrix a b c t ⊗ₖ
-        (1 : Matrix (Fin (Fus.fusionMultiplicity t d e))
-          (Fin (Fus.fusionMultiplicity t d e)) ℂ))
-        ⟨g', ⟨k, mu, nu⟩, rho'⟩ ⟨g'', ⟨f', sigma', lambda'⟩, rho''⟩
-  let C : Matrix (Fus.FourfoldRightAssocMultiplicity a b c d e)
-      (Fus.FourfoldMiddleMultiplicity a b c d e) ℂ :=
-    fun ⟨j', i', gamma', delta', kappa'⟩ ⟨f', i'', sigma', omega, kappa''⟩ =>
-      (Matrix.blockDiagonal' fun t => Fus.printedFMatrix b c d t ⊗ₖ
-        (1 : Matrix (Fin (Fus.fusionMultiplicity a t e))
-          (Fin (Fus.fusionMultiplicity a t e)) ℂ))
-        ⟨i', ⟨j', gamma', delta'⟩, kappa'⟩ ⟨i'', ⟨f', sigma', omega⟩, kappa''⟩
-  let B : Matrix (Fus.FourfoldMiddleMultiplicity a b c d e)
-      (Fus.FourfoldLeftInnerMultiplicity a b c d e) ℂ :=
-    fun ⟨f', i', sigma', omega, kappa'⟩ ⟨f'', g', sigma'', lambda', rho'⟩ =>
-      (Matrix.blockDiagonal' fun t =>
-        (1 : Matrix (Fin (Fus.fusionMultiplicity b c t))
-          (Fin (Fus.fusionMultiplicity b c t)) ℂ) ⊗ₖ Fus.printedFMatrix a t d e)
-        ⟨f', sigma', ⟨i', omega, kappa'⟩⟩ ⟨f'', sigma'', ⟨g', lambda', rho'⟩⟩
   have h := congrArg
     (fun M => M ⟨j, i, gamma, delta, kappa⟩ ⟨f, g, sigma, lambda, rho⟩)
     (Fus.twoEdgePrintedFMatrix_mul_leftInnerToLeftAssocInverse a b c d e)
-  change ((E * D) * Q) ⟨j, i, gamma, delta, kappa⟩
-      ⟨f, g, sigma, lambda, rho⟩ =
-    (C * B) ⟨j, i, gamma, delta, kappa⟩ ⟨f, g, sigma, lambda, rho⟩ at h
-  rw [Matrix.mul_assoc] at h
-  change
-    (∑ y : Fus.FourfoldPairMultiplicity a b c d e,
-      E ⟨j, i, gamma, delta, kappa⟩ y *
-        ∑ x : Fus.FourfoldLeftAssocMultiplicity a b c d e,
-          D y x * Q x ⟨f, g, sigma, lambda, rho⟩) =
-      ∑ z : Fus.FourfoldMiddleMultiplicity a b c d e,
-        C ⟨j, i, gamma, delta, kappa⟩ z *
-          B z ⟨f, g, sigma, lambda, rho⟩ at h
+  let E := Fus.pairToRightAssocPrintedFMatrix a b c d e
+  let D := Fus.leftAssocToPairPrintedFMatrix a b c d e
+  let Q := Fus.leftInnerToLeftAssocInversePrintedFMatrix a b c d e
+  let C := Fus.middleToRightAssocPrintedFMatrix a b c d e
+  let B := Fus.leftInnerToMiddlePrintedFMatrix a b c d e
+  simp only [twoEdgePrintedFMatrix, Matrix.mul_assoc] at h
+  simp only [Matrix.mul_apply] at h
   have hR : (∑ omega, C ⟨j, i, gamma, delta, kappa⟩ ⟨f, i, sigma, omega, kappa⟩ *
       B ⟨f, i, sigma, omega, kappa⟩ ⟨f, g, sigma, lambda, rho⟩) = _ :=
     Fintype.sum_of_injective (fun omega : Fin (Fus.fusionMultiplicity f d i) ↦
@@ -248,7 +198,8 @@ theorem printedFMatrix_mixed_pentagon
           by_contra h0
           obtain ⟨f', i', sigma', omega, kappa'⟩ := z
           cases eq_of_blockDiagonal_kronecker_one_ne_zero (left_ne_zero_of_mul h0)
-          cases eq_of_blockDiagonal_one_kronecker_ne_zero (right_ne_zero_of_mul h0)
+          cases eq_of_blockDiagonal_one_kronecker_ne_zero
+            (G := fun t ↦ Fus.printedFMatrix a t d e) (right_ne_zero_of_mul h0)
           exact hz ⟨omega, rfl⟩) fun _ ↦ rfl
   have hD (k : Λ) (mu : Fin (Fus.fusionMultiplicity a b k))
       (tau : Fin (Fus.fusionMultiplicity k j e)) :
@@ -260,7 +211,8 @@ theorem printedFMatrix_mixed_pentagon
         Q x ⟨f, g, sigma, lambda, rho⟩) (fun x hx ↦ by
           by_contra h0
           obtain ⟨k', g', mu', nu, rho'⟩ := x
-          cases eq_of_blockDiagonal_one_kronecker_ne_zero (left_ne_zero_of_mul h0)
+          cases eq_of_blockDiagonal_one_kronecker_ne_zero
+            (G := fun t ↦ Fus.printedFMatrix t c d e) (left_ne_zero_of_mul h0)
           cases eq_of_blockDiagonal_kronecker_one_ne_zero (right_ne_zero_of_mul h0)
           exact hx ⟨nu, rfl⟩) fun _ ↦ rfl
   have hE : (∑ w : (k : Λ) × (Fin (Fus.fusionMultiplicity a b k) ×
@@ -274,7 +226,8 @@ theorem printedFMatrix_mixed_pentagon
         ∑ x, D y x * Q x ⟨f, g, sigma, lambda, rho⟩) (fun y hy ↦ by
           by_contra h0
           obtain ⟨k', j', mu', gamma', tau'⟩ := y
-          cases eq_of_blockDiagonal_kronecker_one_ne_zero (left_ne_zero_of_mul h0)
+          cases eq_of_blockDiagonal_kronecker_one_ne_zero
+            (G := fun t ↦ Fus.printedFMatrix a b t e) (left_ne_zero_of_mul h0)
           exact hy ⟨⟨k', mu', tau'⟩, rfl⟩) fun _ ↦ rfl
   refine Eq.trans ?_ (hE.trans (h.trans (hR.symm.trans ?_)))
   · rw [Fintype.sum_sigma]

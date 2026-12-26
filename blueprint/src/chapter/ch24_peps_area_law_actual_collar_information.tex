@@ -1,14 +1,11 @@
 \section{Physical information in the sharp comparison}
 \label{sec:actual-collar-information}
 
-This section identifies the entropy expression in the terminal-tree
-sharp comparison with physical collar mutual information and derives
-the uniform pre-comparison entropy bounds from the genuine positive-prefix
-input (\emph{A two-dimensional area law from a global spectral gap},
-\texttt{08-scanner.tex}, lines 868--877, 900--911 and 936--941, at revision
-\texttt{adc7f1241b42e322a6451854ab7e4b4c146bf78a}), without choosing any new
-truncated vector, spectral set, auxiliary label, selected stage, parameter,
-or terminal probability law.
+This section compares the entropies at the terminals of the scan with the
+mutual information across the collar and bounds them by the entropies of the
+positive prefixes (\cite[Section~9, lines~868--877, 900--911
+and~936--941]{OpenAI2026AreaLaw}). The positive prefix of depth $j$ is
+$\{x\in A:0<\operatorname{dist}_\infty(x,T)\leq j\}$.
 
 \begin{lemma}[The collar partition]
     \label{thm:actual-terminal-collar-geometry}
@@ -21,37 +18,41 @@ or terminal probability law.
         X=A\cap T,\quad U=\text{positive near},\quad
         Y=\text{middle},\quad V=\text{far}.
     \]
-    These four regions are pairwise disjoint and cover the physical sites.
-    The near region is $X\cup U$, the positive near-middle region is
-    $U\cup Y$, and the complement of the same truncation set is contained in $V$.
+    These four regions are pairwise disjoint and cover $\Lambda$. The near
+    region is $X\cup U$, the union of the positive near and middle regions is
+    $U\cup Y$, and $\Lambda\setminus S_0\subseteq V$ for the truncation set
+    $S_0=A\cap T_L$.
+    Up to the balls moved by charges, along the depth $d$ from $T$:
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : face, red \face (0,0)..(2,1) \\ : face, gray \face (2,0)..(5,1) \\ : face, violet \face (5,0)..(9,1) \\ : face, blue \face (9,0)..(14,1) \\
+            X : text \at (1,.5) \\ U : text \at (3.5,.5) \\ Y : text \at (7,.5) \\ V : text \at (11.5,.5) \\ S_0 : span, above, pad=0 \on (0,1.3)..(11,1.3) \\ S_0^c : span, above, pad=0 \on (11,1.3)..(14,1.3) \\
+            {X\cup U} : brace, below, pad=0 \on (0,0)..(5,0) \\ \wire (0,-1.5), (14.5,-1.5) : ->, start=0, end=d } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:al_scan_receiving_regions,thm:al_scan_nonfar_compact}
-    Independently of the terminal horizon and without any entropy premise,
-    the accepted receiving-region identities and positive-depth invariant
-    for the status evaluator give the disjoint cover and region unions, while
-    taking complements in its far-complement containment in the truncation set
-    yields the outside containment in $V$.
+    Lemma~\ref{thm:al_scan_receiving_regions} gives the disjoint cover and the
+    two unions, and Lemma~\ref{thm:al_scan_nonfar_compact} places the sites
+    outside $V$ in $S_0$.
 \end{proof}
 
 \begin{lemma}[The weighted terminal information bound]
     \label{thm:actual-terminal-information}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.two_mutualInformation_le_actualTerminal_average}
     \leanok
-    For the same physical vector, let
+    In the setting of Lemma~\ref{thm:actual-terminal-collar-geometry}, let $S$
+    denote the entropies of a vector on $\Lambda$, and let
     \[
         g_{\rm pre}=S(XU)+S(V)-S(Y),\qquad
         g_{\rm post}=S(U)+S(UY)-S(Y).
     \]
-    If $K>0$, any given terminal mean tree, with its unchanged weights
-    $w_j$, gives
+    If $K>0$, every mean tree over the terminals, with weights $w_j$, gives
     \[
         2I(X:S_0^c)\leq 2S(X)+G_{\rm pre}-G_{\rm post},\qquad
-        G_\bullet=\frac1K\sum_g\sum_jw_jg_\bullet(j,g),
+        G_\bullet=\frac1K\sum_g\sum_jw_jg_\bullet(j,g).
     \]
-    where $S_0$ is the same truncation set.
 \end{lemma}
 
 \begin{proof}
@@ -64,22 +65,23 @@ or terminal probability law.
     and over the $K$ bands.
 \end{proof}
 
-\begin{lemma}[The same selected spectrum and original vector]
+\begin{lemma}[Collar information at a charge point]
     \label{thm:actual-selected-collar-information}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharge_two_mutualInformation_le_selectedSharpExpression}
     \leanok
-    Under the preceding collar hypotheses, with $m,M,K>0$, let $\Omega_t$
-    be unit, and retain its positive-mass spectral
-    window $E$, of width $w$, with mass $z>0$.  Let $S'$ be the selected
-    auxiliary entropy, and define $G_{\rm pre},G_{\rm post}$ from the mapped
-    charge tree at the same charge stage and parameter.
+    In the setting of Lemma~\ref{thm:actual-terminal-collar-geometry} with
+    $m,M,K>0$, let $\Omega_t$ be a unit vector and let $E$ be a set of
+    eigenvalue indices of its reduced state on $X$ with mass $z>0$ whose
+    eigenvalues lie between $e^{-S_{\Omega_t}(X)-w}$ and $e^{-S_{\Omega_t}(X)+w}$.
+    Let $S'$ be the entropy of the normalized Schmidt vector restricted to $E$,
+    and form $G_{\rm pre},G_{\rm post}$ with the charge tree at any charge round
+    $s<nm$ and any real parameter $p$, projected to $[0,1]$.
     Then
     \[
         2I_{\Omega_t}(X:S_0^c)
         \leq 2S'+G_{\rm pre}-G_{\rm post}+2(w-\log z).
     \]
-    For any unit original vector $\Omega$, the same right-hand side
-    bounds $2I_\Omega(X:S_0^c)$ after adding
+    For every unit vector $\Omega$, the same right-hand side bounds $2I_\Omega(X:S_0^c)$ after adding
     \[
         16\sqrt{d_{\rm tr}(\Omega_t,\Omega)}\,
         \log\bigl(e\dim\mathcal H_X\bigr).
@@ -89,64 +91,62 @@ or terminal probability law.
 \begin{proof}
     \leanok
     \uses{thm:actual-terminal-information,thm:area_law_selected_schmidt_entropy_bounds,thm:area_law_collar_transfer}
-    The accepted selected-spectrum estimate gives
-    $|S'-S_{\Omega_t}(X)|\leq w-\log z$.  Its lower side costs
-    exactly $2(w-\log z)$.  The accepted mutual-information continuity
-    estimate has coefficient eight; multiplying by two gives sixteen.
-    Only the target dimension occurs, regardless of the far-region size.
+    Lemma~\ref{thm:area_law_selected_schmidt_entropy_bounds} gives
+    $|S'-S_{\Omega_t}(X)|\leq w-\log z$, so replacing $S_{\Omega_t}(X)$ by $S'$ in
+    Lemma~\ref{thm:actual-terminal-information} costs $2(w-\log z)$. The second
+    bound is twice that of Lemma~\ref{thm:area_law_collar_transfer}.
 \end{proof}
 
-\begin{lemma}[Terminal pre-entropy bounds]
+\begin{lemma}[Bounds for the terminal entropies]
     \label{thm:actual-terminal-pre-entropy}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.terminalPartition_positiveEntropy_le,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.terminalPartition_preEntropy_bounds,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.terminalPartition_preEntropy_max_average_bounds}
     \leanok
-    Assume the induced domain graph, ambient target depth, $n>0$,
-    $r_0\leq D$, $1\leq D$, $4D\leq m$, $8Km\leq L$, and the
-    layer-cardinality bound $n$ through depth $L$.  Suppose the same unit vector
-    obeys $S(\text{positive prefix }i)\leq B_{\rm sh}$ for every
-    $0\leq i\leq L$.  Put
+    In the setting of Lemma~\ref{thm:actual-terminal-collar-geometry}, let the
+    scanner graph be the induced graph of $\Lambda$, let $n>0$, $r_0\leq D$,
+    $1\leq D$ and $4D\leq m$, and let each set $T_j\setminus T_{j-1}$,
+    $1\leq j\leq L$, have at most $n$ points. Suppose that the positive prefixes of
+    depth $i$, $0\leq i\leq L$, have entropy at most $B_{\rm sh}$ in a unit vector.
+    Put
     \[
         B=2S(X)+2B_{\rm sh}+6nD\log q.
     \]
-    Every terminal through horizon $nm$ satisfies
+    Every terminal within the $nm$ rounds satisfies
     \[
         S(U),S(UY)\leq B_{\rm sh}+3nD\log q,
         \qquad 0\leq g_{\rm pre}\leq B.
     \]
-    For $K>0$, every terminal-tree average satisfies
-    $0\leq G_{\rm pre}\leq B$, and the maximum over all terminal/band
-    pairs, with zero inserted, satisfies $0\leq g_{\max}\leq\max(0,B)$.
+    For $K>0$, every average over a mean tree satisfies
+    $0\leq G_{\rm pre}\leq B$, and the maximum $g_{\max}$ of $0$ and all
+    $g_{\rm pre}(j,g)$ satisfies $0\leq g_{\max}\leq\max(0,B)$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:al_scan_physical_prefix_approximation,thm:actual-terminal-collar-geometry,thm:area_law_regional_state_identities}
-    The history prefix approximation gives nested matched
-    prefixes with at most $3nD$ changed sites.  The accepted disjoint-union
-    entropy cost and regional dimension bound yield the two entropy estimates.
+    By Lemma~\ref{thm:al_scan_physical_prefix_approximation}, $U$ and $U\cup Y$
+    each differ from a positive prefix in at most $3nD$ sites, which gives the two
+    entropy estimates.
     Subadditivity on $X,U$ and $X,UY$, purity on $V$, and $S(Y)\geq0$ give
     the upper pre-entropy bound.  Subadditivity on the disjoint near and far
     regions gives its lower bound.  Nonnegative tree weights summing to one and
     division by $K>0$ preserve the bound.
 \end{proof}
 
-\begin{lemma}[The original source prefix input]
+\begin{lemma}[Terminal entropies of the truncated ground vector]
     \label{thm:source-actual-terminal-pre-entropy}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.source_actualTerminal_preEntropy_bounds_of_truncationEntropyThreshold_le}
     \leanok
-    Fix $q\geq1$, a positive gap parameter $g$, and a compact volume
-    coefficient $C_{\rm vol}$.  At sufficiently large $n$, uniformly before
-    choosing the scanner, vectors, source entropy coefficient $C_e$, or
-    exponent $\eta$, the preceding bounds hold with
+    Fix $q\geq1$, $g>0$ and $C_{\rm vol}\in\mathbb R$. There is a threshold for $n$
+    beyond which, for all $C_e,\eta\in\mathbb R$, the bounds of
+    Lemma~\ref{thm:actual-terminal-pre-entropy} hold in a unit vector $\Omega_t$ with
     \[
         B_{\rm sh}=C_e(nL^\eta+n)+n^{-247}
     \]
-    whenever the original unit vector obeys
-    $S_\Omega(\text{positive prefix }i)\leq C_e(nL^\eta+n)$ for all
-    $0\leq i\leq L$, the compact prefix has volume at most
-    $C_{\rm vol}n^2$, and the unit vector $\Omega_t$ obeys
+    whenever $K>0$, $|S_0|\leq C_{\rm vol}n^2$, and some unit vector $\Omega$, in
+    which the positive prefixes of depth $i$, $0\leq i\leq L$, have entropy at most
+    $C_e(nL^\eta+n)$, satisfies
     \[
         d_{\rm tr}(\Omega_t,\Omega)
         \leq\sqrt{2\min(n^{-1000},g/4)/g}.
@@ -156,12 +156,6 @@ or terminal probability law.
 \begin{proof}
     \leanok
     \uses{thm:al_positive_prefix_entropy_transfer,thm:actual-terminal-pre-entropy}
-    Applying the accepted uniform positive-prefix entropy continuity theorem to
-    the given vectors and every fixed prefix, followed by the terminal
-    entropy bounds, establishes the inequalities without re-selecting any
-    vector or terminal point.
+    Lemma~\ref{thm:al_positive_prefix_entropy_transfer} transfers the entropy
+    bounds to $\Omega_t$, and Lemma~\ref{thm:actual-terminal-pre-entropy} applies.
 \end{proof}
-
-The original positive-prefix input remains explicit; the source safe-box
-geometry must provide it.  This section does not construct that geometric
-input or prove the final sublinear power estimate.

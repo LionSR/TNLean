@@ -24,8 +24,8 @@ of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 
 @[expose] public section
 
-open Std.Sat
-open scoped Std.Sat.AIG
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 
 namespace MPUCircuit.ArctanCircuit
 

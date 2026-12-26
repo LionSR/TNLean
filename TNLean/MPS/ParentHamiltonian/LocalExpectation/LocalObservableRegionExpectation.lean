@@ -125,13 +125,6 @@ private theorem intervalExpectation_expanded (A : MPTensor α (Fin D))
     observableInsertionExpectation_appendObservable_one A ρ hfix,
     observableInsertionExpectation_one_appendObservable A hTP]
 
-private theorem finiteChainRegion_subset_of_bounds {a a' : ℤ} {N M : ℕ}
-    (hleft : a' ≤ a) (hright : a + N ≤ a' + M) :
-    finiteChainRegion a N ⊆ finiteChainRegion a' M := by
-  intro x hx
-  simp only [finiteChainRegion, Finset.mem_Ico] at *
-  omega
-
 private theorem intervalExpectation_of_bounds (A : MPTensor α (Fin D))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hTP : ∑ i, (A i)ᴴ * A i = 1)
     (hfix : Kraus.mapLM A ρ = ρ) {a a' : ℤ} {N M : ℕ}
@@ -139,7 +132,7 @@ private theorem intervalExpectation_of_bounds (A : MPTensor α (Fin D))
     (X : LocalAlgebra α (finiteChainRegion a N)) :
     observableInsertionExpectation A ρ
       (intervalCoordinates α a' M
-        (localInclusion (finiteChainRegion_subset_of_bounds hleft hright) X)) =
+        (localInclusion (Finset.Ico_subset_Ico hleft hright) X)) =
       observableInsertionExpectation A ρ (intervalCoordinates α a N X) := by
   obtain ⟨b, ha⟩ : ∃ b : ℕ, a - b = a' := ⟨(a - a').toNat, by omega⟩
   obtain ⟨c, hM⟩ : ∃ c : ℕ, (b + N) + c = M := ⟨M - (b + N), by omega⟩

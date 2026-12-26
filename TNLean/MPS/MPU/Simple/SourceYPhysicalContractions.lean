@@ -45,7 +45,6 @@ theorem IsMPUCanonicalFormII.oneLetter_physical_contraction
     (∑ x : Fin D, ∑ a : Fin D, ∑ b : Fin D, ∑ z : α,
       star (U (z, p) x a) * U (z, q) x b * hU.ρ b a) =
         if p = q then 1 else 0 := by
-  have := hU.nonempty_phys
   let Φ : Fin (D * D) → ℂ := fun x ↦
     (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x)
   let ρ : Fin (D * D) → ℂ := fun x ↦ hU.ρ.vec (finProdFinEquiv.symm x)

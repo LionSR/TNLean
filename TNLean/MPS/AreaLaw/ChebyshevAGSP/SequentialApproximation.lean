@@ -127,26 +127,10 @@ theorem one_sub_kyFanNorm_le_of_unit_cut_rank_approximation {L q D k : ℕ}
     rw [norm_inner_symm] at hre
     change ‖y - Ω‖ ^ 2 = 1 ^ 2 - 2 * (⟪y, Ω⟫_ℂ).re + 1 ^ 2 at hdist
     linarith [sq_nonneg (‖⟪Ω, y⟫_ℂ‖ - 1)]
-  by_cases hD : D < Fintype.card (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))
-  · have h := Matrix.normSq_inner_le_kyFanNorm_mul_normSq (U Ω) (U y) hD hrank
-    rw [U.inner_map_map, U.norm_map, hy, one_pow, mul_one] at h
-    have heq : H.kyFanNorm D =
-        (posSemidef_self_mul_conjTranspose
-          (cutMatrix (interval L 0 k) Ω)).isHermitian.kyFanNorm D := by
-      congr 1
-    change ‖⟪Ω, y⟫_ℂ‖ ^ 2 ≤
-      (posSemidef_self_mul_conjTranspose
-        (cutMatrix (interval L 0 k) Ω)).isHermitian.kyFanNorm D at h
-    rw [← heq] at h
-    linarith
-  · have htrace : (ManyBody.regionState (X := fun _ ↦ Fin q)
-        Ω (interval L 0 k)).trace.re = 1 := by
-      rw [ManyBody.trace_regionState_eq_one hΩ, Complex.one_re]
-    have hmass := (ManyBody.regionState_posSemidef (X := fun _ ↦ Fin q)
-      (interval L 0 k) Ω).kyFanNorm_mono (Nat.le_of_not_gt hD)
-    rw [Matrix.IsHermitian.kyFanNorm_card_eq_trace_re, htrace] at hmass
-    have hrho : 0 ≤ rho := (sq_nonneg _).trans herror
-    linarith
+  have h := Matrix.normSq_inner_le_kyFanNorm_mul (U Ω) (U y) hrank
+  rw [U.inner_map_map, U.norm_map, hy, one_pow, mul_one] at h
+  change ‖⟪Ω, y⟫_ℂ‖ ^ 2 ≤ H.kyFanNorm D at h
+  linarith
 
 end TNLean.MPS.AreaLaw
 

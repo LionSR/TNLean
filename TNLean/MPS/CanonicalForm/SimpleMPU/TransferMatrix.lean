@@ -120,7 +120,7 @@ length-one identity is claimed. Both physical and bond dimensions are explicitly
 Source: Cirac--Perez-Garcia--Schuch--Verstraete, Proposition `prop:normal-tensor`,
 lines 344--354, using equation `UisUnitary`, lines 327--335. -/
 theorem IsMPU.trace_transferMatrix_normalizedFlattening_pow_eq_one
-    [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
+    [Fintype α] [DecidableEq α] [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {N : ℕ} (hN : 1 < N) :
     Matrix.trace (transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ N) = 1 := by

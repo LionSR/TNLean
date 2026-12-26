@@ -7,13 +7,14 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # The periodic ground line of an injective tensor
@@ -31,106 +32,40 @@ namespace MPSTensor
 
 open scoped Topology
 
-/-- The periodic MPS vector, viewed in the Euclidean configuration Hilbert
-space, varies continuously with a continuous tensor family. -/
-theorem continuous_mpvES_family
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Finite α] {D : ℕ}
-    (A : X → MPTensor α (Fin D)) (hA : Continuous A) (N : ℕ) :
-    Continuous fun x =>
-      (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv (A x)) := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  let e := EuclideanSpace.equiv (Fin N → α) ℂ
-  apply e.symm.continuous.comp
-  apply continuous_pi
-  intro σ
-  have hTrace := (continuous_evalWord_family A hA (List.ofFn σ)).matrix_trace
-  convert hTrace using 1
-  ext x
-  rfl
-
-/-- The MPS vector is the range of the scalar-to-state map. -/
-noncomputable def periodicMpvLineMap {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-    (A : MPTensor α (Fin D)) (N : ℕ) :
-    ℂ →L[ℂ] EuclideanSpace ℂ (Fin N → α) :=
-  (1 : ℂ →L[ℂ] ℂ).smulRight
-    ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv A))
-
-/-- The scalar-to-state map varies continuously with the tensor. -/
-theorem continuous_periodicMpvLineMap_family
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-    (A : X → MPTensor α (Fin D)) (hA : Continuous A) (N : ℕ) :
-    Continuous fun x => periodicMpvLineMap (A x) N := by
-  exact (ContinuousLinearMap.smulRightL ℂ ℂ ℂ ℂ (EuclideanSpace ℂ (Fin N → α))
-    (1 : ℂ →L[ℂ] ℂ)).continuous.comp (continuous_mpvES_family A hA N)
-
-/-- The line spanned by the periodic vector is nonzero when the scalar-to-state map is
-injective. -/
-theorem range_periodicMpvLineMap_ne_bot {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ}
-    {A : MPTensor α (Fin D)}
-    (h : Function.Injective (periodicMpvLineMap A N)) :
-    (periodicMpvLineMap A N).range ≠ ⊥ := by
-  intro hbot
-  have hv : periodicMpvLineMap A N 1 ∈ (periodicMpvLineMap A N).range := ⟨1, rfl⟩
-  rw [hbot] at hv
-  exact one_ne_zero (h (by simpa using hv))
-
-/-- One-site injectivity makes the scalar-to-state map injective at every
-periodic length at least two. -/
-theorem periodicMpvLineMap_injective_of_isInjective
-    {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} [NeZero D] (A : MPTensor α (Fin D))
-    (hA : Kraus.IsInjective A) (hN : 2 ≤ N) :
-    Function.Injective (periodicMpvLineMap A N) := by
-  have hψ : (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv A) ≠ 0 := by
-    intro hzero
-    have h := congrArg (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)) hzero
-    have hmpv : (mpv A : NSiteSpace α N) ≠ 0 :=
-      mpv_ne_zero_of_isNBlkInjective
-        (Kraus.isNBlkInjective_one_of_isInjective hA) (by norm_num : 0 < 1)
-        (by omega : 1 + 1 ≤ N)
-    exact hmpv (by simpa using h)
-  intro c c' hcc
-  have hsmul : (c - c') •
-      (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv A) = 0 := by
-    simpa [periodicMpvLineMap, sub_smul] using congrArg (fun v => v - periodicMpvLineMap A N c') hcc
-  exact sub_eq_zero.mp ((smul_eq_zero.mp hsmul).resolve_right hψ)
+/-- The periodic state of a tensor depends continuously on the tensor. -/
+theorem continuous_mpvState {X : Type*} [TopologicalSpace X] {α : Type*} [Finite α] {D : ℕ}
+    {A : X → MPTensor α (Fin D)} (hA : Continuous A) (N : ℕ) :
+    Continuous fun x ↦ mpvState (A x) N :=
+  (PiLp.continuous_toLp 2 _).comp <| continuous_pi fun σ ↦
+    (continuous_evalWord_family A hA (List.ofFn σ)).matrix_trace
 
 /-! ### The parent interaction on the ring -/
 
-/-- The kernel of the Hamiltonian of the two-site parent interaction on the ring is precisely
-the range of the scalar-to-state map when the tensor is one-site injective and the chain has at
+/-- The kernel of the Hamiltonian of the two-site parent interaction on the ring is the line
+spanned by the periodic vector when the tensor is one-site injective and the chain has at
 least two sites. -/
-theorem ker_hamiltonian_parentRingInteraction_two_eq_range_periodicMpvLineMap
-    {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} [NeZero D] (A : MPTensor α (Fin D))
+theorem ker_hamiltonian_parentRingInteraction_two_eq_span_mpv
+    {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} [NeZero N] [NeZero D] (A : MPTensor α (Fin D))
     (hA : Kraus.IsInjective A) (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker (Matrix.toEuclideanLin (parentRingInteraction A 2 N).hamiltonian) =
-      (periodicMpvLineMap A N).range := by
-  have : NeZero N := ⟨by omega⟩
+      ℂ ∙ (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv A) := by
   rw [← ManyBody.groundSpace_zero,
     groundSpace_hamiltonian_parentRingInteraction_eq_map_ker,
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace A (by omega : 0 < N) hN,
-    chainGroundSpace_eq_mpvSubmodule hA hN (by norm_num : 1 < 2) hN]
-  simp only [mpvSubmodule, periodicMpvLineMap]
-  rw [Submodule.map_span]
-  simp only [Set.image_singleton]
-  change (ℂ ∙ ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv A))) = _
-  exact
-    (ContinuousLinearMap.range_smulRight_apply
-      (by norm_num : (1 : ℂ →L[ℂ] ℂ) ≠ 0)
-      ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv A))).symm
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace A hN,
+    chainGroundSpace_eq_mpvSubmodule hA (by norm_num : 1 < 2) hN, mpvSubmodule,
+    Submodule.map_span, Set.image_singleton]
+  rfl
 
 /-- For a one-site injective tensor, zero is an eigenvalue of the Hamiltonian of the two-site
 parent interaction on every ring of at least two sites: the periodic vector is a nonzero
 zero-energy vector. -/
 theorem groundSpace_hamiltonian_parentRingInteraction_two_ne_bot
-    {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} [NeZero D] (A : MPTensor α (Fin D))
+    {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} [NeZero N] [NeZero D] (A : MPTensor α (Fin D))
     (hA : Kraus.IsInjective A) (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0 ≠ ⊥ := by
-  have : NeZero N := ⟨by omega⟩
-  rw [ManyBody.groundSpace_zero,
-    ker_hamiltonian_parentRingInteraction_two_eq_range_periodicMpvLineMap A hA hN]
-  exact range_periodicMpvLineMap_ne_bot (periodicMpvLineMap_injective_of_isInjective A hA hN)
+  rw [ManyBody.groundSpace_zero, ker_hamiltonian_parentRingInteraction_two_eq_span_mpv A hA hN,
+    Ne, Submodule.span_singleton_eq_bot, LinearEquiv.map_eq_zero_iff]
+  exact mpv_ne_zero_of_isNBlkInjective (Kraus.isNBlkInjective_one_of_isInjective hA)
+    one_pos (by omega)
 
 end MPSTensor

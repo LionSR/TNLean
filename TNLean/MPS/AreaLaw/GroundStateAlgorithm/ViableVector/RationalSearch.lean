@@ -11,10 +11,12 @@ public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.SpanEncodings
 import QICLean.Channel.BoundarySDP.CanonicalSearch
 import QICLean.Channel.BoundarySDP.SearchSoundness
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.ApproximateCertificates
 import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.CompressedSolutions
 import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Viability from finite rational certificate search
@@ -67,15 +69,7 @@ theorem canonical_search_rationalization_overlap_budget
         2 * (1 / 16224) ≤ 1 / 12 := by
   let repair := κ + 2 * n * ε
   let boundaryError := eη + 2 * r * εb + δ + repair
-  have hL0 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hL.ne'
-  have hcr : 2 * (Δ / 169) ^ 2 ≤ Δ / 169 := by
-    linarith only [mul_nonneg hΔ.le (sub_nonneg.mpr hΔ₄), hΔ]
-  have hbase : 2 * (6 * (Δ / 169) +
-      2 * L * (2 * (((Δ / 169) ^ 2) / (2 * L)))) ≤ 14 * (Δ / 169) := by
-    have heq : 2 * L * (2 * (((Δ / 169) ^ 2) / (2 * L))) =
-        2 * (Δ / 169) ^ 2 := by field_simp [hL0]
-    rw [heq]
-    linarith only [hcr]
+  have hbase := two_mul_deficit_add_boundary_le hL hΔ hΔ₄ le_rfl
   have herr := fullyApproxSDP_errors_with_trace_energy_slack_fit_rationalization_margin
     hL hκ hε hεb hδ heη heK
   have htotal : 2 * (6 * (Δ / 169) + (4 * L * repair + eK) +
@@ -176,33 +170,25 @@ variable {L q k : ℕ} [NeZero q] (h : ChainInteraction L q 1)
   (hBn : ‖B‖ ≤ 2 * L) {Γ : EuclideanSpace ℂ (Fin L → Fin q)}
   (hΩ : ‖Γ‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
   (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ})
+  {m n : ℕ} [Nonempty (Fin n)] [Nonempty (CutSite L q k × Fin m)]
+  (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
+  (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ) {w : EuclideanSpace ℂ (Fin L → Fin q)}
+  (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
+    ((1 : Matrix (CutLeft L q k × CutSite L q k) (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
+  (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
+  (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
+  (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤ ((Δ / 169) ^ 2) / (2 * L))
+  (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ) (hZ : Zᴴ * Z = 1)
 
-include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
+include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan hW hwx hwE hX hZ
+
 /-- A code returned by the executable rational search yields the physical LVV viable
 vector once its exact-data error budget fits the available margin.  The differences
 between the rational trace and energy thresholds and their physical targets are charged
 as `eη` and `eK`. -/
 theorem exists_viable_vector_of_rational_search_result
     {S : Set (LeftBlockVector L q k)}
-    {m n : ℕ} [Nonempty (Fin n)] [Nonempty (CutSite L q k × Fin m)]
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
-    {w : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
-      ((1 : Matrix (CutLeft L q k × CutSite L q k)
-        (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
-    (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
-    (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
-      ((Δ / 169) ^ 2) / (2 * L))
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
+    (hZZ : Z * Zᴴ = cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
     (gridη gridκ gridε gridεb gridω : ℚ)
     (QZ : RationalRectMatrixCode
       ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n))
@@ -237,31 +223,23 @@ theorem exists_viable_vector_of_rational_search_result
       ‖v‖ = 1 ∧ v ∈ leftSupportSubmodule S ∧
       (⟪v, toEuclideanLin h.hamiltonian v⟫_ℂ).re ≤ E₀ + Δ / 12 ∧
       1 - 1 / 12 ≤ ‖⟪Γ, v⟫_ℂ‖ := by
-  let K := Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z
   let Ephys := (vecMulVec x (star x) * (leftCutOperator k HL ⊗ₖ
     (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re
   let r := Fintype.card (CutSite L q k × Fin m)
   let C := approxSDPDensityEntryBound n (κ : ℝ) (ε : ℝ)
-  let eη := (η : ℝ) - ((Δ / 169) ^ 2) / (2 * L)
-  let eK := (E : ℝ) - Ephys + (n : ℝ) ^ 2 * C * θK
-  let δ' := (δ : ℝ) + (r : ℝ) ^ 2 * θX +
-    (r : ℝ) ^ 2 *
-      (Fintype.card (CutLeft L q k) * (n : ℝ) ^ 2 * θZ * C * (2 + θZ))
-  have hexact := searchRationalCertificateCodeGridOfTolerances_exact_data_sdp_sound
-    gridη gridκ gridε gridεb gridω QZ QK QX
-    εA₀ εb₀ η E κ ε εb δ ζ ζA ζP ζN hfind Z K X hZ hθZ
-    hZclose (by simpa only [K] using hKclose) hXclose
-  have hcert : IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z K X
-      (((Δ / 169) ^ 2) / (2 * L) + eη) (Ephys + eK)
-      (κ : ℝ) (ε : ℝ) (εb : ℝ) δ'
+  have hcert : IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z
+      (Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z) X
+      (((Δ / 169) ^ 2) / (2 * L) + ((η : ℝ) - ((Δ / 169) ^ 2) / (2 * L)))
+      (Ephys + ((E : ℝ) - Ephys + (n : ℝ) ^ 2 * C * θK)) (κ : ℝ) (ε : ℝ) (εb : ℝ)
+      ((δ : ℝ) + (r : ℝ) ^ 2 * θX +
+        (r : ℝ) ^ 2 * (Fintype.card (CutLeft L q k) * (n : ℝ) ^ 2 * θZ * C * (2 + θZ)))
       c.1.decode c.2.1.decode c.2.2.1.decode := by
-    convert hexact using 1 <;> dsimp [eη, eK, Ephys, δ', r, C] <;> ring
-  apply h.exists_viable_vector_of_approx_sdp_error_budget_with_trace_slack hh hhJ
-    hL hq hΔ HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ hZZ hcert
-  · exact heη
-  · simpa only [eη, eK, Ephys, δ', r, C, K] using hbudget
+    convert searchRationalCertificateCodeGridOfTolerances_exact_data_sdp_sound
+      gridη gridκ gridε gridεb gridω QZ QK QX εA₀ εb₀ η E κ ε εb δ ζ ζA ζP ζN hfind Z _ X hZ hθZ
+      hZclose hKclose hXclose using 1 <;> (try dsimp only [Ephys, r, C]) <;> ring
+  exact h.exists_viable_vector_of_approx_sdp_error_budget_with_trace_slack hh hhJ
+    hL hq hΔ HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ hZZ hcert heη hbudget
 
-include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
 /-- A code returned by the executable rational certificate search directly produces
 rational span-combination coefficients whose column family is `(1 / 12)`-viable.
 Besides the ordinary repaired-certificate margin, the sharp overlap budget reserves
@@ -269,25 +247,7 @@ Besides the ordinary repaired-certificate margin, the sharp overlap budget reser
 This is the executable rational-output step of LVV13, `algo53.tex`, lines 493--527. -/
 theorem exists_rationalSpanColumnFamily_of_rational_search_result
     (S : Finset (LeftBlockVector L q k))
-    {m n : ℕ} [Nonempty (Fin n)] [Nonempty (CutSite L q k × Fin m)]
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
-    {w : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
-      ((1 : Matrix (CutLeft L q k × CutSite L q k)
-        (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
-    (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
-    (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
-      ((Δ / 169) ^ 2) / (2 * L))
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (gridη gridκ gridε gridεb gridω : ℚ)
     (QZ : RationalRectMatrixCode
@@ -341,88 +301,69 @@ theorem exists_rationalSpanColumnFamily_of_rational_search_result
         (∀ j a s, HasRationalComplexCoordinatesOfHeight
           (rationalBoundedMatrixGridHeight R mesh) (coeff j a s)) ∧
         IsViable Γ (1 / 12) (spanColumnFamily S m coeff : Set (LeftBlockVector L q k)) := by
-  let Hleft := leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)
-  let K := Zᴴ * Hleft * Z
-  let Ephys := (vecMulVec x (star x) * Hleft).trace.re
+  let Ephys := (vecMulVec x (star x) * (leftCutOperator k HL ⊗ₖ
+    (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re
   let r := Fintype.card (CutSite L q k × Fin m)
   let C := approxSDPDensityEntryBound n (κ : ℝ) (ε : ℝ)
-  let eη := (η : ℝ) - ((Δ / 169) ^ 2) / (2 * L)
-  let eK := (E : ℝ) - Ephys + (n : ℝ) ^ 2 * C * θK
-  let δ' := (δ : ℝ) + (r : ℝ) ^ 2 * θX +
-    (r : ℝ) ^ 2 *
-      (Fintype.card (CutLeft L q k) * (n : ℝ) ^ 2 * θZ * C * (2 + θZ))
-  let repair := (κ : ℝ) + 2 * n * (ε : ℝ)
-  let boundaryError := eη + 2 * r * (εb : ℝ) + δ' + repair
-  have hexact := searchRationalCertificateCodeGridOfTolerances_exact_data_sdp_sound
-    gridη gridκ gridε gridεb gridω QZ QK QX
-    εA₀ εb₀ η E κ ε εb δ ζ ζA ζP ζN hfind Z K X hZ hθZ
-    hZclose (by simpa only [K, Hleft] using hKclose) hXclose
-  have hcert : IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z K X
-      (((Δ / 169) ^ 2) / (2 * L) + eη) (Ephys + eK)
-      (κ : ℝ) (ε : ℝ) (εb : ℝ) δ'
+  have hcert : IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z
+      (Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z) X
+      (((Δ / 169) ^ 2) / (2 * L) + ((η : ℝ) - ((Δ / 169) ^ 2) / (2 * L)))
+      (Ephys + ((E : ℝ) - Ephys + (n : ℝ) ^ 2 * C * θK)) (κ : ℝ) (ε : ℝ) (εb : ℝ)
+      ((δ : ℝ) + (r : ℝ) ^ 2 * θX +
+        (r : ℝ) ^ 2 * (Fintype.card (CutLeft L q k) * (n : ℝ) ^ 2 * θZ * C * (2 + θZ)))
       c.1.decode c.2.1.decode c.2.2.1.decode := by
-    convert hexact using 1 <;> dsimp [eη, eK, Ephys, Hleft, δ', r, C] <;> ring
-  have hrepair0 : 0 ≤ repair := by
-    dsimp only [repair]
-    exact add_nonneg ((abs_nonneg _).trans hcert.htrace)
-      (mul_nonneg (by positivity) hcert.hε)
-  have hboundaryError0 : 0 ≤ boundaryError := by
-    dsimp only [boundaryError]
-    exact add_nonneg
-      (add_nonneg
-        (add_nonneg heη (mul_nonneg (by positivity) hcert.hεb))
-        ((traceNorm_nonneg _).trans hcert.hresidual))
-      hrepair0
-  have hHleft : ‖Hleft‖ ≤ 4 * L :=
-    (h.leftObjective_norm_bounds hhJ HL B hsplit hHL hBn).2
-  have hKn : ‖K‖ ≤ 4 * L :=
-    (l2_opNorm_isometricCompression_le Z hZ Hleft).trans hHleft
-  have hleadingExact :
-      2 * ((eK + ‖K‖ * repair) + ‖B‖ * boundaryError) ≤ Δ / 2028 := by
-    calc
-      2 * ((eK + ‖K‖ * repair) + ‖B‖ * boundaryError) ≤
-          2 * ((eK + 4 * L * repair) + 2 * L * boundaryError) := by gcongr
-      _ ≤ Δ / 2028 := by
-        convert hleading using 1
-        simp only [eη, eK, Ephys, Hleft, δ', r, C, repair, boundaryError]
-        ring
-  have hrationalExact :
-      2 * (6 * (Δ / 169) + (eK + ‖K‖ * repair) + ‖B‖ *
-        (2 * (((Δ / 169) ^ 2) / (2 * L)) + boundaryError)) / Δ +
-          2 * ξrat ≤ 1 / 12 := by
-    have hinner : 6 * (Δ / 169) + (eK + ‖K‖ * repair) + ‖B‖ *
-        (2 * (((Δ / 169) ^ 2) / (2 * L)) + boundaryError) ≤
-        6 * (Δ / 169) + (eK + 4 * L * repair) +
-          2 * L * (2 * (((Δ / 169) ^ 2) / (2 * L)) + boundaryError) := by
-      gcongr
-    have hscaled := div_le_div_of_nonneg_right hinner hΔ.le
-    have hrational' :
-        2 * (6 * (Δ / 169) + (eK + 4 * L * repair) +
-          2 * L * (2 * (((Δ / 169) ^ 2) / (2 * L)) + boundaryError)) / Δ +
-            2 * ξrat ≤ 1 / 12 := by
-      simpa only [eη, eK, Ephys, Hleft, δ', r, C, repair, boundaryError] using hrational
-    calc
-      2 * (6 * (Δ / 169) + (eK + ‖K‖ * repair) + ‖B‖ *
-          (2 * (((Δ / 169) ^ 2) / (2 * L)) + boundaryError)) / Δ + 2 * ξrat =
-          2 * ((6 * (Δ / 169) + (eK + ‖K‖ * repair) + ‖B‖ *
-            (2 * (((Δ / 169) ^ 2) / (2 * L)) + boundaryError)) / Δ) +
-              2 * ξrat := by ring
-      _ ≤ 2 * ((6 * (Δ / 169) + (eK + 4 * L * repair) +
-          2 * L * (2 * (((Δ / 169) ^ 2) / (2 * L)) + boundaryError)) / Δ) +
-            2 * ξrat := by
-              exact add_le_add_left
-                (mul_le_mul_of_nonneg_left hscaled (by norm_num : (0 : ℝ) ≤ 2))
-                (2 * ξrat)
-      _ = 2 * (6 * (Δ / 169) + (eK + 4 * L * repair) +
-          2 * L * (2 * (((Δ / 169) ^ 2) / (2 * L)) + boundaryError)) / Δ +
-            2 * ξrat := by ring
-      _ ≤ 1 / 12 := hrational'
-  apply h.exists_rationalSpanColumnFamily_of_approx_sdp_error_budget_with_trace_slack hh hhJ
-    hL hq hΔ HL B hsplit hHL hBS hBn hΩ hgap hspan S W hW x hwx hwE X hX Z hZ hZZ
-    hcert hleadingExact hξrat hξrat1
-  simpa only [K, Hleft, repair, boundaryError] using hrationalExact
+    convert searchRationalCertificateCodeGridOfTolerances_exact_data_sdp_sound
+      gridη gridκ gridε gridεb gridω QZ QK QX εA₀ εb₀ η E κ ε εb δ ζ ζA ζP ζN hfind Z _ X hZ hθZ
+      hZclose hKclose hXclose using 1 <;> (try dsimp only [Ephys, r, C]) <;> ring
+  have hcost := h.compressed_certificate_error_le hhJ HL B hsplit hHL hBn X Z hZ hcert heη
+  have hBt := mul_le_mul_of_nonneg_right hBn
+    (by positivity : 0 ≤ 2 * (((Δ / 169) ^ 2) / (2 * L)))
+  refine h.exists_rationalSpanColumnFamily_of_approx_sdp_error_budget_with_trace_slack hh hhJ
+    hL hq hΔ HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ S hZZ
+    hcert ?_ hξrat hξrat1
+    ((add_le_add_left (div_le_div_of_nonneg_right ?_ hΔ.le) _).trans hrational)
+  · dsimp only at hleading hcost ⊢
+    linarith only [hleading, hcost]
+  · dsimp only at hcost ⊢
+    linarith only [hcost, hBt]
 
-include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
+variable
+  {η E κ ε εb δ ρ : ℚ} {RK RX θZ θK θX : ℝ}
+  {A : Matrix (Fin n) (Fin n) ℂ}
+  {P N : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
+  (hcert : IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z
+    (Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z) X
+    (η : ℝ) (E : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (δ : ℝ) A P N)
+  (hρ : 0 < ρ) (hRK : 0 ≤ RK) (hRX : 0 ≤ RX)
+  (hθZ : 0 < θZ) (hθK : 0 < θK) (hθX : 0 < θX)
+  (hK : ∀ i j,
+    ‖(Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z) i j‖ ≤ RK)
+  (hXle : ∀ i j, ‖X i j‖ ≤ RX)
+  (heη : 0 ≤ (((η + ρ : ℚ) : ℝ)) - ((Δ / 169) ^ 2) / (2 * L))
+  (hκfit : (((κ + ρ : ℚ) : ℝ)) ≤ Δ / (129792 * L))
+  (hεfit : 2 * n * (((ε + ρ : ℚ) : ℝ)) ≤ Δ / (129792 * L))
+  (hεbfit : 2 * Fintype.card (CutSite L q k × Fin m) *
+    (((εb + ρ : ℚ) : ℝ)) ≤ Δ / (129792 * L))
+  (heηfit : (((η + ρ : ℚ) : ℝ)) - ((Δ / 169) ^ 2) / (2 * L) ≤
+    Δ / (259584 * L))
+  (heKfit : let K := Zᴴ *
+      (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z
+    let C := approxSDPDensityEntryBound n
+      (((κ + ρ : ℚ) : ℝ)) (((ε + ρ : ℚ) : ℝ))
+    max ((E : ℝ) + ‖K‖ * (ρ : ℝ) + (n : ℝ) ^ 2 * C * θK) 0 + (ρ : ℝ) -
+      (vecMulVec x (star x) *
+        (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re +
+      (n : ℝ) ^ 2 * C * θK ≤ Δ / 16224)
+  (hδfit : let r := Fintype.card (CutSite L q k × Fin m)
+    let C := approxSDPDensityEntryBound n
+      (((κ + ρ : ℚ) : ℝ)) (((ε + ρ : ℚ) : ℝ))
+    (r : ℝ) ^ 2 * ((δ : ℝ) + 3 * (ρ : ℝ) + (((r : ℝ) ^ 2 + 1) * θX) +
+      ((r : ℝ) ^ 2 + 1) *
+        (Fintype.card (CutLeft L q k) * (n : ℝ) ^ 2 * θZ * C * (2 + θZ))) ≤
+      Δ / (259584 * L))
+
+include hcert hρ hRK hRX hθZ hθK hθX hK hXle heη hκfit hεfit hεbfit heηfit heKfit hδfit
+
 /-- Exact feasible compressed data, bounded fixed matrices, and positive rationalization
 meshes determine an executable rational search whose returned code produces the physical
 LVV viable vector.  The objective and boundary thresholds are chosen canonically, and
@@ -434,58 +375,7 @@ direct explicit bit-cost bound and canonical compressed-input bit-size bound for
 selected codes. -/
 theorem exists_viable_vector_of_canonical_rational_search
     {S : Set (LeftBlockVector L q k)}
-    {m n : ℕ} [Nonempty (Fin n)] [Nonempty (CutSite L q k × Fin m)]
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
-    {w : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
-      ((1 : Matrix (CutLeft L q k × CutSite L q k)
-        (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
-    (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
-    (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hXphysical : traceNorm
-      (partialTraceFirst (vecMulVec x (star x)) - X) ≤ ((Δ / 169) ^ 2) / (2 * L))
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
-    {η E κ ε εb δ ρ : ℚ} {RK RX θZ θK θX : ℝ}
-    {A : Matrix (Fin n) (Fin n) ℂ}
-    {P N : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
-    (hcert : IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z
-      (Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z) X
-      (η : ℝ) (E : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (δ : ℝ) A P N)
-    (hρ : 0 < ρ) (hRK : 0 ≤ RK) (hRX : 0 ≤ RX)
-    (hθZ : 0 < θZ) (hθK : 0 < θK) (hθX : 0 < θX)
-    (hK : ∀ i j,
-      ‖(Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z) i j‖ ≤ RK)
-    (hX : ∀ i j, ‖X i j‖ ≤ RX)
-    (heη : 0 ≤ (((η + ρ : ℚ) : ℝ)) - ((Δ / 169) ^ 2) / (2 * L))
-    (hκfit : (((κ + ρ : ℚ) : ℝ)) ≤ Δ / (129792 * L))
-    (hεfit : 2 * n * (((ε + ρ : ℚ) : ℝ)) ≤ Δ / (129792 * L))
-    (hεbfit : 2 * Fintype.card (CutSite L q k × Fin m) *
-      (((εb + ρ : ℚ) : ℝ)) ≤ Δ / (129792 * L))
-    (heηfit : (((η + ρ : ℚ) : ℝ)) - ((Δ / 169) ^ 2) / (2 * L) ≤
-      Δ / (259584 * L))
-    (heKfit : let K := Zᴴ *
-        (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z
-      let C := approxSDPDensityEntryBound n
-        (((κ + ρ : ℚ) : ℝ)) (((ε + ρ : ℚ) : ℝ))
-      max ((E : ℝ) + ‖K‖ * (ρ : ℝ) + (n : ℝ) ^ 2 * C * θK) 0 + (ρ : ℝ) -
-        (vecMulVec x (star x) *
-          (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re +
-        (n : ℝ) ^ 2 * C * θK ≤ Δ / 16224)
-    (hδfit : let r := Fintype.card (CutSite L q k × Fin m)
-      let C := approxSDPDensityEntryBound n
-        (((κ + ρ : ℚ) : ℝ)) (((ε + ρ : ℚ) : ℝ))
-      (r : ℝ) ^ 2 * ((δ : ℝ) + 3 * (ρ : ℝ) + (((r : ℝ) ^ 2 + 1) * θX) +
-        ((r : ℝ) ^ 2 + 1) *
-          (Fintype.card (CutLeft L q k) * (n : ℝ) ^ 2 * θZ * C * (2 + θZ))) ≤
-        Δ / (259584 * L)) :
+    (hZZ : Z * Zᴴ = cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) :
     let r := Fintype.card (CutSite L q k × Fin m)
     let K := Zᴴ * (leftCutOperator k HL ⊗ₖ
       (1 : Matrix (Fin m) (Fin m) ℂ)) * Z
@@ -565,113 +455,37 @@ theorem exists_viable_vector_of_canonical_rational_search
               ‖v‖ = 1 ∧ v ∈ leftSupportSubmodule S ∧
               (⟪v, toEuclideanLin h.hamiltonian v⟫_ℂ).re ≤ E₀ + Δ / 12 ∧
               1 - 1 / 12 ≤ ‖⟪Γ, v⟫_ℂ‖ := by
-  let r := Fintype.card (CutSite L q k × Fin m)
-  let K := Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z
-  let Et := rationalApproxDataEnergyThreshold n E κ ε ρ K θK
-  let Dt := rationalApproxDataBoundaryThreshold
-    (Fintype.card (CutLeft L q k)) n r δ κ ε ρ θZ θX
-  let θA2 := 2 * rationalUniformCertificateRoundingMesh n ρ
-  let θb2 := 2 * rationalUniformCertificateRoundingMesh r ρ
   obtain ⟨QZ, QK, QX, c, hheight, hZclose, hKclose, hXclose, hfind, hcost⟩ :=
     hcert.exists_fixed_data_codes_and_search_result_canonical_thresholds
-      hZ hρ hRK hRX hθZ hθK hθX (by simpa only [K] using hK) hX
-  have hbudget := (canonical_rational_search_lvv_margin (K := K) (η := η) (E := E) (κ := κ)
-    (ε := ε) (εb := εb) (δ := δ) (ρ := ρ) (θZ := θZ) (θK := θK) (θX := θX)
-    hL hΔ (Fintype.card (CutLeft L q k)) r
-    (vecMulVec x (star x) * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re
-    hρ hcert.hε ((traceNorm_nonneg _).trans hcert.hresidual) hθZ hθX
-    hκfit hεfit hεbfit heηfit (by simpa only [K] using heKfit) (by simpa only [r] using hδfit)).left
-  have hexact := searchRationalCertificateCodeGridOfTolerances_exact_data_sdp_sound
-    η κ ε εb ρ QZ QK QX ε εb (η + ρ) Et (κ + ρ) (ε + ρ) (εb + ρ)
-    ((r : ℚ) ^ 2 * Dt) Dt θA2 θb2 θb2 hfind Z K X hZ hθZ.le
-    hZclose (by simpa only [K] using hKclose) hXclose
-  have hbitLength := rationalCertificateOperandBitLength_mono_height
+      hZ hρ hRK hRX hθZ hθK hθX hK hXle
+  have hbudget := (canonical_rational_search_lvv_margin hL hΔ (Fintype.card (CutLeft L q k))
+    (Fintype.card (CutSite L q k × Fin m)) _ hρ hcert.hε
+    ((traceNorm_nonneg _).trans hcert.hresidual) hθZ hθX
+    hκfit hεfit hεbfit heηfit heKfit hδfit).left
+  have hmono {b b' : ℕ} (hb : b ≤ b') := uniformCertificateSearchSchoolbookBitCost_mono_operand
     (Fintype.card (CutLeft L q k)) (CutSite L q k × Fin m) n
-    (η : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (ρ : ℝ)
-    ε εb (η + ρ) Et (κ + ρ) (ε + ρ) (εb + ρ)
-    ((r : ℚ) ^ 2 * Dt) Dt θA2 θb2 θb2 hheight
-  have hactualCost := uniformCertificateSearchSchoolbookBitCost_mono_operand
-    (Fintype.card (CutLeft L q k)) (CutSite L q k × Fin m) n
-    (η : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (ρ : ℝ) hbitLength
-  have hactualBound := hactualCost.trans hcost
-  have hinputSize := compressedSDPInputBitSizeBound_mono_height
-    (Fintype.card (CutLeft L q k)) n r hheight
-  refine ⟨?_, QZ, QK, QX, c, ?_, ?_, ?_, ?_, hheight, hZclose, ?_, hXclose, ?_, ?_, ?_⟩
-  · simpa only [r, K, Et, Dt] using hcost
-  · simpa only [r, K, Et, Dt, θA2, θb2] using hbitLength
-  · simpa only [r, K, Et, Dt, θA2, θb2] using hactualCost
-  · simpa only [r, K, Et, Dt, θA2, θb2] using hactualBound
-  · simpa only [r] using hinputSize
-  · simpa only [K] using hKclose
-  · simpa only [r, K, Et, Dt, θA2, θb2] using hfind
-  · simpa only [r, K, Et, Dt, θA2, θb2] using hexact
-  apply h.exists_viable_vector_of_rational_search_result hh hhJ hL hq hΔ HL B hsplit
-    hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hXphysical Z hZ hZZ
-    η κ ε εb ρ QZ QK QX ε εb (η + ρ) Et (κ + ρ) (ε + ρ) (εb + ρ)
-    ((r : ℚ) ^ 2 * Dt) Dt θA2 θb2 θb2 hfind hθZ.le hZclose
-    (by simpa only [K] using hKclose) hXclose heη
-  simpa only [r, K, Et, Dt] using hbudget
+    (η : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (ρ : ℝ) hb
+  refine ⟨hcost, QZ, QK, QX, c, ?_, hmono ?_, (hmono ?_).trans hcost,
+    compressedSDPInputBitSizeBound_mono_height _ _ _ hheight, hheight, hZclose, hKclose, hXclose,
+    hfind,
+    searchRationalCertificateCodeGridOfTolerances_exact_data_sdp_sound
+      η κ ε εb ρ QZ QK QX ε εb (η + ρ) _ (κ + ρ) (ε + ρ) (εb + ρ) _ _ _ _ _ hfind Z _ X hZ hθZ.le
+      hZclose hKclose hXclose,
+    h.exists_viable_vector_of_rational_search_result hh hhJ hL hq hΔ HL B hsplit
+      hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ hZZ
+      η κ ε εb ρ QZ QK QX ε εb (η + ρ) _ (κ + ρ) (ε + ρ) (εb + ρ) _ _ _ _ _ hfind hθZ.le hZclose
+      hKclose hXclose heη hbudget⟩ <;>
+    exact rationalCertificateOperandBitLength_mono_height _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+      hheight
 
-include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
 /-- The canonical executable rational search directly returns rational span-combination
 coefficients whose column family is `(1 / 12)`-viable, with rationalization share
 `1 / 16224`.  This is the data-independent rational-output form of LVV13, `algo53.tex`,
 lines 493--527. -/
 theorem exists_rationalSpanColumnFamily_of_canonical_rational_search
     (S : Finset (LeftBlockVector L q k))
-    {m n : ℕ} [Nonempty (Fin n)] [Nonempty (CutSite L q k × Fin m)]
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
-    {w : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
-      ((1 : Matrix (CutLeft L q k × CutSite L q k)
-        (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
-    (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
-    (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hXphysical : traceNorm
-      (partialTraceFirst (vecMulVec x (star x)) - X) ≤ ((Δ / 169) ^ 2) / (2 * L))
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ))
-    {η E κ ε εb δ ρ : ℚ} {RK RX θZ θK θX : ℝ}
-    {A : Matrix (Fin n) (Fin n) ℂ}
-    {P N : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
-    (hcert : IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z
-      (Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z) X
-      (η : ℝ) (E : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (δ : ℝ) A P N)
-    (hρ : 0 < ρ) (hRK : 0 ≤ RK) (hRX : 0 ≤ RX)
-    (hθZ : 0 < θZ) (hθK : 0 < θK) (hθX : 0 < θX)
-    (hK : ∀ i j,
-      ‖(Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z) i j‖ ≤ RK)
-    (hX : ∀ i j, ‖X i j‖ ≤ RX)
-    (heη : 0 ≤ (((η + ρ : ℚ) : ℝ)) - ((Δ / 169) ^ 2) / (2 * L))
-    (hκfit : (((κ + ρ : ℚ) : ℝ)) ≤ Δ / (129792 * L))
-    (hεfit : 2 * n * (((ε + ρ : ℚ) : ℝ)) ≤ Δ / (129792 * L))
-    (hεbfit : 2 * Fintype.card (CutSite L q k × Fin m) *
-      (((εb + ρ : ℚ) : ℝ)) ≤ Δ / (129792 * L))
-    (heηfit : (((η + ρ : ℚ) : ℝ)) - ((Δ / 169) ^ 2) / (2 * L) ≤
-      Δ / (259584 * L))
-    (heKfit : let K := Zᴴ *
-        (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z
-      let C := approxSDPDensityEntryBound n
-        (((κ + ρ : ℚ) : ℝ)) (((ε + ρ : ℚ) : ℝ))
-      max ((E : ℝ) + ‖K‖ * (ρ : ℝ) + (n : ℝ) ^ 2 * C * θK) 0 + (ρ : ℝ) -
-        (vecMulVec x (star x) *
-          (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re +
-        (n : ℝ) ^ 2 * C * θK ≤ Δ / 16224)
-    (hδfit : let r := Fintype.card (CutSite L q k × Fin m)
-      let C := approxSDPDensityEntryBound n
-        (((κ + ρ : ℚ) : ℝ)) (((ε + ρ : ℚ) : ℝ))
-      (r : ℝ) ^ 2 * ((δ : ℝ) + 3 * (ρ : ℝ) + (((r : ℝ) ^ 2 + 1) * θX) +
-        ((r : ℝ) ^ 2 + 1) *
-          (Fintype.card (CutLeft L q k) * (n : ℝ) ^ 2 * θZ * C * (2 + θZ))) ≤
-        Δ / (259584 * L)) :
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
+        (1 : Matrix (Fin m) (Fin m) ℂ)) :
     ∃ R : ℝ, 0 ≤ R ∧
       let A₀ := Real.sqrt m * (Real.sqrt n * (S.card * R))
       let mesh := (1 / 16224 : ℝ) / (1 + A₀)
@@ -679,38 +493,21 @@ theorem exists_rationalSpanColumnFamily_of_canonical_rational_search
         (∀ j a s, HasRationalComplexCoordinatesOfHeight
           (rationalBoundedMatrixGridHeight R mesh) (coeff j a s)) ∧
         IsViable Γ (1 / 12) (spanColumnFamily S m coeff : Set (LeftBlockVector L q k)) := by
-  let r := Fintype.card (CutSite L q k × Fin m)
-  let K := Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z
-  let Et := rationalApproxDataEnergyThreshold n E κ ε ρ K θK
-  let Dt := rationalApproxDataBoundaryThreshold
-    (Fintype.card (CutLeft L q k)) n r δ κ ε ρ θZ θX
   obtain ⟨QZ, QK, QX, c, -, hZclose, hKclose, hXclose, hfind, -⟩ :=
     hcert.exists_fixed_data_codes_and_search_result_canonical_thresholds
-      hZ hρ hRK hRX hθZ hθK hθX (by simpa only [K] using hK) hX
-  obtain ⟨hleading, hrational⟩ := canonical_rational_search_lvv_margin (K := K) (η := η) (E := E)
-    (κ := κ) (ε := ε) (εb := εb) (δ := δ) (ρ := ρ) (θZ := θZ) (θK := θK) (θX := θX)
-    hL hΔ (Fintype.card (CutLeft L q k)) r
-    (vecMulVec x (star x) * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re
-    hρ hcert.hε ((traceNorm_nonneg _).trans hcert.hresidual) hθZ hθX
-    hκfit hεfit hεbfit heηfit (by simpa only [K] using heKfit) (by simpa only [r] using hδfit)
+      hZ hρ hRK hRX hθZ hθK hθX hK hXle
+  obtain ⟨hleading, hrational⟩ := canonical_rational_search_lvv_margin hL hΔ
+    (Fintype.card (CutLeft L q k)) (Fintype.card (CutSite L q k × Fin m)) _ hρ hcert.hε
+    ((traceNorm_nonneg _).trans hcert.hresidual) hθZ hθX hκfit hεfit hεbfit heηfit heKfit hδfit
   have hΔ₄ : Δ ≤ 4 := by
     simpa only [mul_one] using h.gap_le_four_mul_of_range_one hh hhJ hL hq hΩ hgap hspan
-  have hrational := hrational hΔ₄
-  apply h.exists_rationalSpanColumnFamily_of_rational_search_result hh hhJ hL hq hΔ
-    HL B hsplit hHL hBS hBn hΩ hgap hspan S W hW x hwx hwE X hXphysical Z hZ hZZ
-    η κ ε εb ρ QZ QK QX ε εb (η + ρ) Et (κ + ρ) (ε + ρ) (εb + ρ)
-    ((r : ℚ) ^ 2 * Dt) Dt
-    (2 * rationalUniformCertificateRoundingMesh n ρ)
-    (2 * rationalUniformCertificateRoundingMesh r ρ)
-    (2 * rationalUniformCertificateRoundingMesh r ρ) hfind hθZ.le hZclose
-    (by simpa only [K] using hKclose) hXclose heη
-    (by simpa only [r, K, Et, Dt] using hleading)
-    (by norm_num : (0 : ℝ) < 1 / 16224) (by norm_num : (1 : ℝ) / 16224 < 1)
-  convert hrational using 1
-  simp only [r, K, Et, Dt]
+  refine h.exists_rationalSpanColumnFamily_of_rational_search_result hh hhJ hL hq hΔ
+    HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ S hZZ
+    η κ ε εb ρ QZ QK QX ε εb (η + ρ) _ (κ + ρ) (ε + ρ) (εb + ρ) _ _ _ _ _ hfind hθZ.le hZclose
+    hKclose hXclose heη hleading (by norm_num : (0 : ℝ) < 1 / 16224) (by norm_num) ?_
+  convert hrational hΔ₄ using 1
   ring_nf
 
-include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
 /-- The canonical executable rational search transports the compact coordinate-rational
 invariant from one LVV cut to the next, with the canonical rationalization share
 `1 / 16224`.  This is the successive-iteration form of LVV13, `algo53.tex`,
@@ -718,59 +515,8 @@ lines 493--527. -/
 theorem exists_rationalCoordinateData_of_canonical_rational_search
     (S : Finset (LeftBlockVector L q k)) {s₀ b Hv : ℕ} {δin : ℝ}
     (D : RationalCoordinateViableMPSDataOfHeight Hv Γ s₀ b δin S)
-    {m n : ℕ} [Nonempty (Fin n)] [Nonempty (CutSite L q k × Fin m)]
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
-    {w : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
-      ((1 : Matrix (CutLeft L q k × CutSite L q k)
-        (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
-    (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
-    (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hXphysical : traceNorm
-      (partialTraceFirst (vecMulVec x (star x)) - X) ≤ ((Δ / 169) ^ 2) / (2 * L))
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ))
-    {η E κ ε εb δ ρ : ℚ} {RK RX θZ θK θX : ℝ}
-    {A : Matrix (Fin n) (Fin n) ℂ}
-    {P N : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
-    (hcert : IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z
-      (Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z) X
-      (η : ℝ) (E : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (δ : ℝ) A P N)
-    (hρ : 0 < ρ) (hRK : 0 ≤ RK) (hRX : 0 ≤ RX)
-    (hθZ : 0 < θZ) (hθK : 0 < θK) (hθX : 0 < θX)
-    (hK : ∀ i j,
-      ‖(Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z) i j‖ ≤ RK)
-    (hX : ∀ i j, ‖X i j‖ ≤ RX)
-    (heη : 0 ≤ (((η + ρ : ℚ) : ℝ)) - ((Δ / 169) ^ 2) / (2 * L))
-    (hκfit : (((κ + ρ : ℚ) : ℝ)) ≤ Δ / (129792 * L))
-    (hεfit : 2 * n * (((ε + ρ : ℚ) : ℝ)) ≤ Δ / (129792 * L))
-    (hεbfit : 2 * Fintype.card (CutSite L q k × Fin m) *
-      (((εb + ρ : ℚ) : ℝ)) ≤ Δ / (129792 * L))
-    (heηfit : (((η + ρ : ℚ) : ℝ)) - ((Δ / 169) ^ 2) / (2 * L) ≤
-      Δ / (259584 * L))
-    (heKfit : let K := Zᴴ *
-        (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z
-      let C := approxSDPDensityEntryBound n
-        (((κ + ρ : ℚ) : ℝ)) (((ε + ρ : ℚ) : ℝ))
-      max ((E : ℝ) + ‖K‖ * (ρ : ℝ) + (n : ℝ) ^ 2 * C * θK) 0 + (ρ : ℝ) -
-        (vecMulVec x (star x) *
-          (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re +
-        (n : ℝ) ^ 2 * C * θK ≤ Δ / 16224)
-    (hδfit : let r := Fintype.card (CutSite L q k × Fin m)
-      let C := approxSDPDensityEntryBound n
-        (((κ + ρ : ℚ) : ℝ)) (((ε + ρ : ℚ) : ℝ))
-      (r : ℝ) ^ 2 * ((δ : ℝ) + 3 * (ρ : ℝ) + (((r : ℝ) ^ 2 + 1) * θX) +
-        ((r : ℝ) ^ 2 + 1) *
-          (Fintype.card (CutLeft L q k) * (n : ℝ) ^ 2 * θZ * C * (2 + θZ))) ≤
-        Δ / (259584 * L)) :
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
+        (1 : Matrix (Fin m) (Fin m) ℂ)) :
     ∃ R : ℝ, 0 ≤ R ∧
       let A₀ := Real.sqrt m * (Real.sqrt n * (S.card * R))
       let mesh := (1 / 16224 : ℝ) / (1 + A₀)
@@ -784,8 +530,8 @@ theorem exists_rationalCoordinateData_of_canonical_rational_search
           (spanColumnFamily S m coeff)) := by
   obtain ⟨R, hR, coeff, hc, hviable⟩ :=
     h.exists_rationalSpanColumnFamily_of_canonical_rational_search hh hhJ hL hq hΔ
-      HL B hsplit hHL hBS hBn hΩ hgap hspan S W hW x hwx hwE X hXphysical Z hZ hZZ
-      hcert hρ hRK hRX hθZ hθK hθX hK hX heη hκfit hεfit hεbfit heηfit heKfit hδfit
+      HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ
+      hcert hρ hRK hRX hθZ hθK hθX hK hXle heη hκfit hεfit hεbfit heηfit heKfit hδfit S hZZ
   exact ⟨R, hR, coeff, hc,
     ⟨(rationalSpanFamilyEncodingOfCoefficients S m coeff hc).coordinateViableMPSData
       D (spanColumnFamily_card_le S m coeff) hviable⟩⟩

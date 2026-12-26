@@ -2,15 +2,15 @@
 \label{sec:actual_scan_rough_lower}
 
 The rough comparison of \cite{OpenAI2026AreaLaw} uses a fixed per-band
-weight $0<a\leq1/2$, total weight $W=aK$, and inverse exponent $s=1/4$,
-retaining the same physical vector, auxiliary labels and energy across
-every fill and charge interpolation.
+weight $0<a\leq1/2$, total weight $W=aK$, and inverse exponent $s=1/4$.
 Its terminal family consists of the completed histories through a fixed
-horizon together with the pre-charge histories before that horizon;
-writing $Q_{jg}$ and $Y_{jg}$ for the near and middle regions of terminal
-$j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
+horizon together with the pre-charge histories before that horizon. Terminal
+$j$ has in band $g$ a near, a middle and a far region; along the depth, for $g<h$ and any terminals $j,j'$,
+\begin{tnmath}
+    \[ \graph[gap=1.5]{ : face, blue \face (0,2)..(3,3) \\ : face, gray \face (3,2)..(5,3) \\ : face, violet, pale \face (5,2)..(14,3) \\ : face, blue \face (0,0)..(7,1) \\ : face, gray \face (7,0)..(9,1) \\ : face, violet, pale \face (9,0)..(14,1) \\
+        \wire (5,-.3), (5,3.3) : dashes \\ Q_{jg} : text \at (1.5,2.5) \\ Y_{jg} : text \at (4,2.5) \\ {(Q_{jg}\cup Y_{jg})^c} : text \at (9.5,2.5) \\ Q_{j'h} : text \at (3,.5) \\ Y_{j'h} : text \at (8,.5) \\ {(Q_{j'h}\cup Y_{j'h})^c} : text \at (11.5,.5) } \]
+\end{tnmath}
 
-% The following three entries concern the arbitrary-weight auxiliary estimates.
 \begin{lemma}[Scanner-root rough lower estimate at arbitrary weight]
     \label{thm:actual_scan_rough_lower_weight}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_rough_lower_norm_of_weight}
@@ -56,12 +56,11 @@ $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
     for $g<h$. Compressing via the symmetry isometry $Z$ and forming the
     ordered band product $M_k$ at $t=a/2$ (Lemma~\ref{thm:al_augmented_root_compression})
     gives
-    \begin{align}
+    \begin{align*}
         w_k & =M_k^{-1/4}Z^*\mathrm{pre}_k,
             & \mathcal N_k                  & =\|w_k\|^2,
             & v_k                           & =Z\frac{w_k}{\|w_k\|},
-        \label{eq:actual_rough_lower_coordinates}
-    \end{align}
+    \end{align*}
     with $\mu_k=\operatorname{Re}\langle v_k,\widetilde H_kv_k\rangle$
     (Lemma~\ref{thm:al_scan_actual_round_global_energy}). Since $4t=2a\leq1$,
     the Section~8 rough lower comparison divided by $k$ yields $\mathcal N_k>0$,
@@ -123,13 +122,13 @@ $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
 The weight-four statements below specialize $a=4/K$ and $W=4$ (with
 $0<a\leq1/2$ for $K\geq8$).
 
-\begin{definition}[The same-label rough lower remainder]
+\begin{definition}[The label defect]
     \label{def:actual_rough_lower_remainder}
     \lean{TensorPower.labelDimensionDefect,TensorPower.roughLowerRemainder}
     \leanok
     For a label sequence $\ell_k$ and $S'\in\mathbb R$, set
-    $\varepsilon_k=2|\log\dim\ell_k-kS'|$ in
-    (\ref{eq:actual_rough_weight_remainder}).
+    $\varepsilon_k=2|\log\dim\ell_k-kS'|$. The remainder at weight four is
+    $R_k^{(4/K)}$ of~(\ref{eq:actual_rough_weight_label_remainder}).
 \end{definition}
 
 \begin{lemma}[Label-defect entropy inequality]
@@ -144,41 +143,6 @@ $0<a\leq1/2$ for $K\geq8$).
     \uses{def:actual_rough_lower_remainder}
     Use $kS'-\log\dim\ell_k\leq|\log\dim\ell_k-kS'|$ in
     Definition~\ref{def:actual_rough_lower_remainder}.
-\end{proof}
-
-\begin{lemma}[Vanishing rough remainder and a common threshold]
-    \label{thm:actual_rough_lower_remainder_limit}
-    \lean{TensorPower.tendsto_roughLowerRemainder_of_label_dimension,
-        TensorPower.exists_roughLowerRemainder_threshold}
-    \leanok
-    If $\log\dim\ell_k-kS'=o(k)$, then $R_k\to0$ for each fixed $K,c,C_f$, so
-    for every $\epsilon_{\rm rep}>0$ there is $k_0$ (independent of the round
-    and interpolation parameter) with $R_k<\epsilon_{\rm rep}$ for all
-    $k\geq k_0$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:actual_rough_weight_remainder_limit,def:actual_rough_lower_remainder}
-    Specialize Lemma~\ref{thm:actual_rough_weight_remainder_limit} to
-    $a=4/K$.
-\end{proof}
-
-\begin{lemma}[Rough lower rate for the physical label sequence]
-    \label{thm:actual_scan_supplied_prevector_rough_lower}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_suppliedPrevector_rough_lower}
-    \leanok
-    Under the hypotheses of Lemma~\ref{thm:actual_scan_rough_lower_weight} with $K\geq8$ and $a=4/K$, so that $0<a\leq1/2$ and $W=4$, for
-    a label sequence $\ell_k$ with $\log\dim\ell_k-kS'=o(k)$ whose physical
-    prevector satisfies $0<\|\mathrm{pre}_k\|\leq1$ for all $k>0$ (with $c,C_f$
-    fixed before the scanner and physical vector), every fill and charge before
-    the full horizon satisfies (\ref{eq:actual_rough_weight_rate}) with
-    $R_k\to0$, $\|v_k\|=1$, and $\delta_k\geq0$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:actual_supplied_rough_lower_weight,def:actual_rough_lower_remainder}
-    Specialize Lemma~\ref{thm:actual_supplied_rough_lower_weight} to
-    $a=4/K\in(0,1/2]$ and $W=4$.
 \end{proof}
 
 In the physical application, $E$ and $\psi$ are chosen with $\widetilde\Omega$

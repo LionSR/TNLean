@@ -1,69 +1,28 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{U}{isometry, yellow}           % from one site to two
+    \tndeclare{O}{gate, orange}
+    \tndeclare{O_1,O_2}{gate, orange, physical[heavy]}
+    \tndeclare{\E_{O_1},\E_{O_2}}{matrix, orange, bond[heavy]}
+    \tndeclare{\E_A,\E_A^{n_1},\E_A^{n_2},\E_A^{m_1},\E_A^{m_2}}{matrix, gray, bond[heavy]}
+    \tndeclare{X,X^{-1},Y,S,S^{-1}}{matrix, red}
+\end{tntensors}
+
 \section{Renormalization flow and physical correlations}
 
 One renormalization step blocks two sites of a tensor $B$ and compresses the
-blocked physical index by an isometry $U$ with $U^\dagger U=\Id$, producing a
-tensor $A$ with
-\begin{align}
-    B^{i_1}B^{i_2} & =\sum_j U_{(i_1,i_2),j}A^j
-    \notag
-\end{align}
-\cite[lines~389--394]{Cirac2016MPDO_arXiv}. Since $U^\dagger U=\Id$, the
-isometry cancels in the doubled contraction, so the step acts on transfer maps
-as $\E_A=\E_B^2$ \cite[line~1209]{Cirac2016MPDO_arXiv}; repeated steps
-produce the dyadic powers $\E_B^{2^n}$.
-
-\begin{figure}[ht]
-    \centering
-    \begin{tenkzequation}
-        % B^{i_1} B^{i_2} = sum_j U_{(i_1,i_2),j} A^j (CPSV16, eq. RG,
-        % lines 389--394): two copies of B on physical legs i_1, i_2 are
-        % contracted along their shared virtual bond.  On the right the
-        % isometry U is a wide pill whose outer slots keep the open up legs
-        % i_1, i_2, while its centre slot carries the summed index j down
-        % into A.  Both sides carry the boundary signature
-        % (virtual-west=1 | virtual-east=1 | physical-up=2 |
-        % physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[cols=2, west=open, east=open]
-            \tn[ports={90:physical:$i_1$}]{B} & \tn[ports={90:physical:$i_2$}]{B}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={op,wire}, cols=3, bonds=none]
-            \tn[skin=pill, wide=3, name=U,
-                ports={90@1:physical:$i_1$, 90@3:physical:$i_2$,
-                        270@2:physical}]{U} \\
-            & \tn[name=A,
-                ports={180:virtual, 0:virtual, 90:physical:$j$}]{A} &
-            \tnwire{A.90}{U.270@2}
-        \end{tenkz}
-    \end{tenkzequation}
-    \begin{tenkzequation}
-        % E_B^2 = E_A (CPSV16, line 1209).  Left: two doubled columns of
-        % B and its conjugate, each rung summing one physical index, which
-        % is the transfer map of the blocked pair.  Substituting the top
-        % identity on both layers pairs U with its conjugate through
-        % (i_1,i_2), and U^dagger U = Id identifies the two copies of j,
-        % leaving the single doubled column of A on the right.  Both sides
-        % carry the boundary signature (virtual-west=2 | virtual-east=2 |
-        % physical-up=0 | physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=2, west=open, east=open]
-            \tn[label pos=n]{B} & \tn[label pos=n]{B} \\
-            \tn[label pos=s, conjugate]{\overline{B}} &
-            \tn[label pos=s, conjugate]{\overline{B}}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={ket,bra}, cols=1, west=open, east=open]
-            \tn[label pos=n]{A} \\
-            \tn[label pos=s, conjugate]{\overline{A}}
-        \end{tenkz}
-    \end{tenkzequation}
-    \caption{One renormalization step. Top: blocking two sites of $B$ and
-        compressing the pair index by the isometry $U$ gives the tensor $A$.
-        Bottom: on the doubled network the isometry cancels, so
-        $\E_B^2=\E_A$ \cite[lines~389--394 and~1209]{Cirac2016MPDO_arXiv}.}
-    \label{fig:rfp_renormalization_step}
-\end{figure}
+blocked physical index by an isometry $U$, $U^\dagger U=\Id$, to a
+tensor $A$ \cite[lines~389--394]{Cirac2016MPDO_arXiv}:
+\begin{tnmath}
+    \[ \tn{ B : up=i_1 & B : up=i_2 } = \tn{ U : up={i_1,i_2} & \\ \coarse{2} A } \]
+\end{tnmath}
+The step squares the transfer map \cite[line~1209]{Cirac2016MPDO_arXiv}, and $n$ steps give $\E_B^{2^n}$:
+\begin{tnmath}
+    \[ \E_B^2 = \tn{ B & B \\ \bar B & \bar B }
+        = \tn{ A : coarse=2 & \\ U : coisometry & \\ U^\dagger : isometry & \\ \bar A : coarse=2 & }
+        = \tn{ A \\ \bar A } = \E_A \]
+\end{tnmath}
 
 \begin{lemma}[Primitive-transfer convergence for each injective block]%
     \label{thm:rg_flow_converges_of_cf}
@@ -81,13 +40,9 @@ produce the dyadic powers $\E_B^{2^n}$.
     virtual matrix $\rho$.
 \end{lemma}
 \begin{proof}\leanok
-    The tensor is injective and left-canonical, so its transfer map is a
-    primitive channel with a unique positive-definite fixed point $\rho_0$.
-    The exponential convergence bound
-    $\lVert \E^n(X)-P(X)\rVert\le C(1-\delta)^n\lVert X\rVert$
-    (Lemma~\ref{thm:exponential_convergence_primitive}) yields pointwise
-    convergence $\E^n(X)\to P(X)$, and restricting to the dyadic subsequence
-    $2^n\to\infty$ yields the claim with idempotent projection $\E_{k,\infty}=P_k$.
+    The transfer map is a primitive channel with a unique positive-definite fixed point, and
+    $\lVert \E^n(X)-P(X)\rVert\le C(1-\delta)^n\lVert X\rVert$ with $P^2=P$
+    (Lemma~\ref{thm:exponential_convergence_primitive}). Take the subsequence $2^n$ and $\E_{k,\infty}=P$.
 \end{proof}
 
 % Source-gap record:
@@ -99,37 +54,21 @@ produce the dyadic powers $\E_B^{2^n}$.
     \lean{MPSTensor.cubePhaseTensor_not_tendsto_dyadic_transferMap}
     \leanok
     \uses{def:cpsv_canonical_form,def:transfer_map}
-    Let $\omega=e^{2\pi i/3}$ and consider the tensor with one physical
-    component
-    \begin{align}
-        A^1 & =
-        \begin{pmatrix}
-            1 & 0      \\
-            0 & \omega
-        \end{pmatrix}.
-        \notag
-    \end{align}
-    This tensor is in canonical form, with two one-dimensional normal
+    Let $\omega=e^{2\pi i/3}$. The tensor with one physical
+    component $A^1=\diag(1,\omega)$ is in canonical form, with two one-dimensional normal
     components of weights $1$ and $\omega$. For the matrix unit $e_{21}$,
-    \begin{align}
-        \E_A^{2^n}(e_{21})
-         & =\omega^{2^n}e_{21}.
-        \notag
-    \end{align}
-    The right-hand side alternates between $\omega e_{21}$ and
+    $\E_A^{2^n}(e_{21})=\omega^{2^n}e_{21}$
+    alternates between $\omega e_{21}$ and
     $\omega^2 e_{21}$, so the dyadic renormalization flow does not converge.
-    This refutes the unrestricted canonical-form convergence assertion of
-    \cite[lines~417 and 1211--1244]{Cirac2016MPDO_arXiv}, while leaving the
-    single-component convergence of Lemma~\ref{thm:rg_flow_converges_of_cf}
-    intact.
+    This refutes the convergence for all canonical forms asserted in
+    \cite[lines~417 and 1211--1244]{Cirac2016MPDO_arXiv}; a single component converges by
+    Lemma~\ref{thm:rg_flow_converges_of_cf}.
 \end{lemma}
 \begin{proof}
     \leanok
     The two one-dimensional components are normal and both weights have
-    modulus one. Direct calculation gives $\E_A(e_{21})=\omega e_{21}$. Since
-    $2^n$ is congruent alternately to $1$ and $2$ modulo $3$, the sequence
-    alternates between $\omega e_{21}$ and $\omega^2 e_{21}$, precluding
-    convergence.
+    modulus one. Direct calculation gives $\E_A(e_{21})=\omega e_{21}$, and
+    $2^n$ is congruent alternately to $1$ and $2$ modulo $3$.
 \end{proof}
 
 % Source-status record for CPSV16 Appendix D, equation `RFP-gauge`,
@@ -144,11 +83,12 @@ produce the dyadic powers $\E_B^{2^n}$.
     For an MPO tensor $M$ with one physical component, the Appendix~D blocking
     diagram holds up to virtual gauge if $M^{[2]}$ and $M$ are related by
     similarity on the virtual indices. For a pure tensor $A$, this condition is
-    imposed on the doubled tensor
-    \begin{align}
-        M & =A\otimes\overline A.
-        \notag
-    \end{align}
+    imposed on the doubled tensor $M=A\otimes\overline A$. The physical index
+    of~$A$ has one value and is not drawn:
+    \begin{tnmath}
+        \[ M = \tn{ A : op \\ \bar A : op } \qquad\qquad
+            M^{[2]} = \tn{ A : op & A : op \\ \bar A : op & \bar A : op } \]
+    \end{tnmath}
     Since the physical algebra is one-dimensional, every physical unitary
     channel in the diagram is trivial, recovering the relation in
     \cite[Appendix~D, lines~2100--2107]{Cirac2016MPDO_arXiv}.
@@ -162,10 +102,9 @@ produce the dyadic powers $\E_B^{2^n}$.
     A tensor $A$ with one physical component satisfies the one-letter MPS
     blocking relation if there exist an invertible matrix $X$ and a scalar
     $\zeta$ with $|\zeta|=1$ such that
-    \begin{align}
-        A & =\zeta X A^{[2]}X^{-1}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A : op } = \zeta\;\tn{ X & A : op & A : op & X^{-1} } \]
+    \end{tnmath}
     % This MPS-level relation is sufficient but is not the source condition itself.
 \end{definition}
 
@@ -182,12 +121,8 @@ produce the dyadic powers $\E_B^{2^n}$.
     \lean{MPSTensor.cubeSwapGauge}
     \leanok
     \uses{def:unitary_gl}
-    The permutation matrix
-    \begin{align}
-        S & =\begin{pmatrix}0&1\\1&0\end{pmatrix}
-        \notag
-    \end{align}
-    defines an invertible virtual gauge that exchanges the $1$ and $\omega$
+    The permutation matrix $S=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$
+    is an invertible virtual gauge that exchanges the $1$ and $\omega$
     coordinates of the cube-phase tensor.
 \end{definition}
 
@@ -196,20 +131,18 @@ produce the dyadic powers $\E_B^{2^n}$.
     \lean{MPSTensor.isPureOneLetterRFPViaTSUpToVirtualGauge_of_isBlockedGaugePhaseFixedPoint}
     \leanok
     \uses{def:one_letter_mpdo_virtual_gauge_rfp,def:blocked_gauge_phase_fixed_point}
-    If $A = \zeta X A^{[2]} X^{-1}$ satisfies the one-letter MPS blocking relation with $|\zeta|=1$, then the doubled tensor $M = A \otimes \overline{A}$ satisfies
-    \begin{align}
-        M & = (X \otimes \overline{X}) M^{[2]} (X \otimes \overline{X})^{-1},
-        \notag
-    \end{align}
-    satisfying the doubled-MPO virtual-gauge condition
-    (Definition~\ref{def:one_letter_mpdo_virtual_gauge_rfp}).
+    If $A = \zeta X A^{[2]} X^{-1}$ satisfies the one-letter MPS blocking relation with $|\zeta|=1$, then the doubled
+    tensor $M = A \otimes \overline{A}$ satisfies the doubled-MPO virtual-gauge condition
+    (Definition~\ref{def:one_letter_mpdo_virtual_gauge_rfp}),
+    \begin{tnmath}
+        \[ \tn{ A : op \\ \bar A : op }
+            = \tn{ X & A : op & A : op & X^{-1} \\ \bar X & \bar A : op & \bar A : op & \bar X^{-1} } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:doubled_virtual_gauge}
-    Tensoring $A=\zeta X A^{[2]}X^{-1}$ with its complex conjugate yields
-    $(X\otimes\overline X) M^{[2]} (X\otimes\overline X)^{-1}$, with scalar
-    factor $\zeta\overline\zeta=|\zeta|^2=1$.
+    The two layers have the factors $\zeta$ and $\overline\zeta$, and $\zeta\overline\zeta=1$.
 \end{proof}
 
 \begin{lemma}[The printed pure blocking-up-to-gauge equivalence is false]
@@ -225,17 +158,8 @@ produce the dyadic powers $\E_B^{2^n}$.
     \lean{MPSTensor.cpsv16_pure_rfp_gauge_equivalence_false}
     \leanok
     \uses{def:blocked_tensor,def:doubled_tensor,def:mpdo,def:one_letter_mpdo_virtual_gauge_rfp,def:cube_phase_swap_gauge,def:cpsv_canonical_form,def:mps_transfer_idempotence}
-    Let $\omega=e^{2\pi i/3}$, and set
-    \begin{align}
-        A & =\begin{pmatrix}1&0\\0&\omega\end{pmatrix},
-          & S                                           & =\begin{pmatrix}0&1\\1&0\end{pmatrix}.
-        \notag
-    \end{align}
-    Then $\omega^3=1$, $\omega\ne1$, and
-    \begin{align}
-        A & =\omega S A^2S^{-1}.
-        \notag
-    \end{align}
+    Let $\omega=e^{2\pi i/3}$, $A=\diag(1,\omega)$ and $S=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$.
+    Then $\omega^3=1$, $\omega\ne1$, and $A=\omega SA^2S^{-1}$.
     The doubled MPO tensor generates positive semidefinite operators on every
     nonempty chain, is in CPSV canonical form, and has four scalar-block weights
     satisfying the source normalization convention. It also satisfies the
@@ -249,23 +173,19 @@ produce the dyadic powers $\E_B^{2^n}$.
     \uses{def:cube_phase_swap_gauge,def:mpdo,lem:bond_dimension_one_identity_transfer_normal,def:cpsv_canonical_form,thm:blocked_gauge_phase_to_doubled_mpdo,thm:cpsv_canonical_form_flow_phase_obstruction}
     On every nonempty chain, $M=A\otimes\overline A$ generates the rank-one
     operator $\ketbra{V^{(N)}(A)}{V^{(N)}(A)}$, which is positive semidefinite.
-    In addition, $M$ is the direct sum of four bond-one scalar blocks with weights
-    $\mu_p\overline{\mu_q}$, where $\mu_0=1$ and $\mu_1=\omega$.
-    Each block is normal and every weight has modulus one, proving both the CPSV
-    canonical-form condition and its normalization.
+    Moreover, $M$ is the direct sum of four normal scalar blocks with the weights
+    $\mu_p\overline{\mu_q}$ of modulus one, where $\mu_0=1$ and $\mu_1=\omega$.
 
     Swapping the two virtual coordinates transforms
     $\operatorname{diag}(1,\omega^2)$ into
     $\operatorname{diag}(\omega^2,1)$; multiplication by $\omega$ gives $A$.
-    Writing $M=A\otimes\overline A$, doubling cancels the phase:
-    \begin{align}
-        (\omega S A^{[2]}S^{-1})\otimes
-        (\overline\omega\,\overline S\,\overline{A^{[2]}}\,\overline S^{-1})
-         & =(S\otimes\overline S)M^{[2]}(S\otimes\overline S)^{-1}.
-        \notag
-    \end{align}
-    However, idempotence $\E_A^2=\E_A$ would imply $\E_A^{2^n}=\E_A$ for all
-    $n\geq0$, contradicting the non-convergent alternating dyadic orbit of
+    The phase cancels in the doubled tensor (Lemma~\ref{thm:blocked_gauge_phase_to_doubled_mpdo}):
+    \begin{tnmath}
+        \[ \tn{ A : op \\ \bar A : op }
+            = \omega\overline\omega\;\tn{ S & A : op & A : op & S^{-1} \\ \bar S & \bar A : op & \bar A : op & \bar S^{-1} } \]
+    \end{tnmath}
+    But $\E_A^2=\E_A$ would give $\E_A^{2^n}=\E_A$ for all
+    $n\geq0$, against
     Lemma~\ref{thm:cpsv_canonical_form_flow_phase_obstruction}.
 \end{proof}
 
@@ -301,56 +221,12 @@ produce the dyadic powers $\E_B^{2^n}$.
     \leanok
     \uses{def:eval_word}
     Following \cite[lines~490--496]{Cirac2016MPDO_arXiv}, for an observable $O$
-    on a block of $L$ physical spins, define the observable transfer map on the
-    virtual matrix space by
-    \begin{align}
-        \E_O(X)
-         & =\sum_{\boldsymbol i,\boldsymbol j}
-        \bra{\boldsymbol j}O\ket{\boldsymbol i}
-        A^{\boldsymbol i}X(A^{\boldsymbol j})^\dagger.
-        \notag
-    \end{align}
-    This transfer map also depends linearly on the observable $O$.
-    Diagrammatically, $O$ is inserted between the two layers of the doubled
-    chain on its $L$ sites:
-    \begin{center}
-        % E_O(X) = sum_{i,j} <j|O|i> A^i X (A^j)^dagger (CPSV16, lines
-        % 490--496).  Top row: the L copies of A, whose physical legs
-        % i_1..i_L run down into the pill O; bottom row: the L conjugate
-        % copies, whose physical legs j_1..j_L run up into O.  The dots
-        % stand for the interior sites.  The west pair (output) and the
-        % east pair (input X) of virtual legs stay open.  Boundary
-        % signature: (virtual-west=2 | virtual-east=2 | physical-up=0 |
-        % physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,op,bra}, cols=3, bonds=none]
-            \tn[name=k1, label pos=n,
-                ports={180:virtual, 0:virtual, 270:physical}]{A} &
-            \tn[name=kd, skin=dots, ports={180:virtual, 0:virtual}]{} &
-            \tn[name=k3, label pos=n,
-                ports={180:virtual, 0:virtual, 270:physical}]{A} \\
-            \tn[name=O, skin=pill, wide=3,
-                ports={90@1:physical, 90@3:physical,
-                        270@1:physical, 270@3:physical}]{O} \\
-            \tn[name=b1, label pos=s, conjugate,
-                ports={180:virtual, 0:virtual, 90:physical}]{\overline{A}} &
-            \tn[name=bd, skin=dots, ports={180:virtual, 0:virtual}]{} &
-            \tn[name=b3, label pos=s, conjugate,
-                ports={180:virtual, 0:virtual, 90:physical}]{\overline{A}}
-            \tnwire{k1.0}{kd.180}
-            \tnwire{kd.0}{k3.180}
-            \tnwire{b1.0}{bd.180}
-            \tnwire{bd.0}{b3.180}
-            \tnwire{k1.270}{O.90@1}
-            \tnwire{k3.270}{O.90@3}
-            \tnwire{O.270@1}{b1.90}
-            \tnwire{O.270@3}{b3.90}
-            \tnwire{k1.180}{open w}
-            \tnwire{b1.180}{open w}
-            \tnwire{k3.0}{open e}
-            \tnwire{b3.0}{open e}
-        \end{tenkz}
-    \end{center}
+    on a block of $L$ physical spins, the observable transfer map on the
+    virtual matrix space, linear in $O$, is, with a thick leg for the $L$ sites,
+    \begin{tnmath}
+        \[ \E_O(X) = \tn{ A & \cdots & A & X) : tall=3 \\ O : wide=3 & & & \\ \bar A & \cdots & \bar A & \\ L : brace, above \on (1,3)..(3,3) }
+            = \tn{ A : down[heavy] & X) : tall=3 \\ O : physical[heavy] & \\ \bar A : up[heavy] & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Two-observable periodic expectation]
@@ -361,28 +237,14 @@ produce the dyadic powers $\E_B^{2^n}$.
     Let $O_1,O_2$ act on blocks of $L_1,L_2$ physical spins, separated around
     the periodic chain by complementary gaps of lengths $n_1,n_2$. Their
     two-observable expectation is
-    \begin{align}
-        \Tr_{\MN{D}}\!\left(\E_{O_2}\circ\E_A^{n_2}\circ\E_{O_1}\circ\E_A^{n_1}\right).
-        \notag
-    \end{align}
-    Diagrammatically, the four maps are composed around the ring:
-    \begin{center}
-        % Tr(E_{O_2} E_A^{n_2} E_{O_1} E_A^{n_1}) (CPSV16, eq. Corr,
-        % lines 490--496).  Each ring is a map on the doubled bond space,
-        % with its output pair on the west and its input pair on the east,
-        % so reading west to east is the order of composition.  The west
-        % and east sides are traced, closing both layers into the periodic
-        % chain; this is the operator trace on the virtual matrix space.
-        % Boundary signature: (virtual-west=0 | virtual-east=0 |
-        % physical-up=0 | physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire}, cols=4, west=trace, east=trace]
-            \tn[skin=ring, wires=2]{\E_{O_2}} &
-            \tn[skin=ring, wires=2]{\E_A^{n_2}} &
-            \tn[skin=ring, wires=2]{\E_{O_1}} &
-            \tn[skin=ring, wires=2]{\E_A^{n_1}}
-        \end{tenkz}
-    \end{center}
+    $\Tr_{\MN{D}}\!\left(\E_{O_2}\circ\E_A^{n_2}\circ\E_{O_1}\circ\E_A^{n_1}\right)$,
+    \begin{tnmath}
+        \[ \tn[trace]{ \E_{O_2} & \E_A^{n_2} & \E_{O_1} & \E_A^{n_1} }
+            = \tn[trace]{ A : down[heavy] & A & \cdots & A & A : down[heavy] & A & \cdots & A \\
+                O_2 & | & & | & O_1 & | & & | \\
+                \bar A : up[heavy] & \bar A & \cdots & \bar A & \bar A : up[heavy] & \bar A & \cdots & \bar A \\
+                n_2 : brace, below \on (2,1)..(4,1) \\ n_1 : brace, below \on (6,1)..(8,1) } \]
+    \end{tnmath}
     Here $\Tr_{\MN{D}}$ is the operator trace on the virtual matrix space
     \cite[lines~490--496]{Cirac2016MPDO_arXiv}.
 \end{definition}
@@ -396,12 +258,10 @@ produce the dyadic powers $\E_B^{2^n}$.
     $L_1,L_2\geq1$ in a periodic chain, with complementary gap lengths
     $n_1,n_2\geq0$. Physical correlations are independent of distance if, for
     all $m_1,m_2\geq0$ satisfying $n_1+n_2=m_1+m_2$,
-    \begin{align}
-        \Tr_{\MN{D}}\!\left(\E_{O_2}\circ\E_A^{n_2}\circ\E_{O_1}\circ\E_A^{n_1}\right)
-         & =
-        \Tr_{\MN{D}}\!\left(\E_{O_2}\circ\E_A^{m_2}\circ\E_{O_1}\circ\E_A^{m_1}\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ \E_{O_2} & \E_A^{n_2} & \E_{O_1} & \E_A^{n_1} }
+            = \tn[trace]{ \E_{O_2} & \E_A^{m_2} & \E_{O_1} & \E_A^{m_1} } \]
+    \end{tnmath}
     As in \cite[Definition~3.3]{Cirac2016MPDO_arXiv}, either region may be
     translated along the chain without crossing the other, including adjacent
     regions ($n_i=0$).
@@ -418,12 +278,10 @@ produce the dyadic powers $\E_B^{2^n}$.
     \emph{positive-gap physical correlations independent of distance} if for
     all positive complementary gaps $n_1,n_2,m_1,m_2>0$ satisfying
     $n_1+n_2=m_1+m_2$,
-    \begin{align}
-        \Tr_{\MN{D}}\!\left(\E_{O_2}\circ\E_A^{n_2}\circ\E_{O_1}\circ\E_A^{n_1}\right)
-         & =
-        \Tr_{\MN{D}}\!\left(\E_{O_2}\circ\E_A^{m_2}\circ\E_{O_1}\circ\E_A^{m_1}\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ \E_{O_2} & \E_A^{n_2} & \E_{O_1} & \E_A^{n_1} }
+            = \tn[trace]{ \E_{O_2} & \E_A^{m_2} & \E_{O_1} & \E_A^{m_1} } \]
+    \end{tnmath}
     This restricts Definition~\ref{def:source_physical_cid}
     (\cite[Definition~3.3]{Cirac2016MPDO_arXiv}) to strictly positive gaps,
     excluding adjacent regions.
@@ -440,8 +298,7 @@ produce the dyadic powers $\E_B^{2^n}$.
     (Definition~\ref{def:is_positive_gap_physical_cid}).
 \end{lemma}
 \begin{proof}\leanok
-    Restricting the gap lengths in Definition~\ref{def:source_physical_cid} to
-    strictly positive integers gives the positive-gap condition.
+    Positive gaps are among the gaps of Definition~\ref{def:source_physical_cid}.
 \end{proof}
 
 \begin{lemma}[Idempotent transfer implies positive-gap physical CID]%
@@ -453,18 +310,14 @@ produce the dyadic powers $\E_B^{2^n}$.
     independence (Definition~\ref{def:is_positive_gap_physical_cid}).
 \end{lemma}
 \begin{proof}\leanok
-    Idempotence yields $\E_A^n=\E_A$ for all $n\ge1$. Since
-    $n_1,n_2,m_1,m_2\ge1$, substituting $\E_A$ for each power in the periodic
-    expectation gives
-    \begin{align}
-        \Tr_{\MN{D}}\!\left(\E_{O_2}\circ\E_A^{n_2}\circ\E_{O_1}\circ\E_A^{n_1}\right)
-         & =
-        \Tr_{\MN{D}}\!\left(\E_{O_2}\circ\E_A\circ\E_{O_1}\circ\E_A\right)
-        \notag \\
-         & =
-        \Tr_{\MN{D}}\!\left(\E_{O_2}\circ\E_A^{m_2}\circ\E_{O_1}\circ\E_A^{m_1}\right).
-        \notag
-    \end{align}
+    Idempotence yields $\E_A^n=\E_A$ for all $n\ge1$, and all four gaps are positive:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ \E_{O_2} & \E_A^{n_2} & \E_{O_1} & \E_A^{n_1} }
+                & = \tn[trace]{ \E_{O_2} & \E_A & \E_{O_1} & \E_A } \\
+                & = \tn[trace]{ \E_{O_2} & \E_A^{m_2} & \E_{O_1} & \E_A^{m_1} }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Virtual-insertion distance independence implies RFP]%
@@ -472,24 +325,23 @@ produce the dyadic powers $\E_B^{2^n}$.
     \lean{MPSTensor.isVirtualCID_implies_isTransferIdempotent}
     \leanok
     \uses{def:is_cid,def:mps_transfer_idempotence,def:transfer_map}
-    If the virtual-insertion condition (Definition~\ref{def:is_cid}) holds for
-    every positive-definite right fixed point $\rho^R>0$ of the transfer map,
-    then $\E_A^2=\E_A$.
+    Let $A$ be a tensor whose transfer map has a positive-definite fixed point.
+    If $A$ satisfies virtual-insertion distance independence
+    (Definition~\ref{def:is_cid}), then $\E_A^2=\E_A$.
     % The reverse direction of Theorem 3.8 in arXiv:1606.00608 additionally
     % fails for raw repeated-copy weights. A corrected restricted theorem would
     % additionally require realizing virtual insertions by physical observables.
 \end{lemma}
 \begin{proof}\leanok
-    Let $\rho>0$ be a right fixed point. For any virtual matrix $Z$, set
+    Let $\rho>0$ be a fixed point. For any virtual matrix $Z$, set
     $X=Z\rho^{-1}$, so that $X\rho=Z$. Applying distance independence with
     virtual insertions $X$ and $Y$ at separations $n=2$ and $m=1$, the
     disconnected terms cancel, yielding
-    \begin{align}
-        \tr\!\left(Y\E_A^2(Z)\right) = \tr\!\left(Y\E_A(Z)\right)
-        \notag
-    \end{align}
-    for all $Y$. Nondegeneracy of the trace pairing gives $\E_A^2(Z)=\E_A(Z)$
-    for all $Z$, concluding $\E_A^2=\E_A$.
+    \begin{tnmath}
+        \[ \tr\!\left(Y\E_A^2(Z)\right) = \tn{ (Y & A & A & Z) \\ & \bar A & \bar A & }
+            = \tn{ (Y & A & Z) \\ & \bar A & } = \tr\!\left(Y\E_A(Z)\right) \]
+    \end{tnmath}
+    for all $Y$ and $Z$, hence $\E_A^2=\E_A$.
 \end{proof}
 
 \begin{lemma}[Transfer idempotence implies virtual-insertion distance independence]%
@@ -505,16 +357,11 @@ produce the dyadic powers $\E_B^{2^n}$.
     Idempotence gives $\E_A^n=\E_A$ for all $n\ge1$. For every
     positive-definite right fixed point $\rho^R$, all virtual matrices $X,Y$,
     and all $n\ge1$,
-    \begin{align}
-        C(X,Y;n)
-         & =\tr\!\left(Y\E_A^n(X\rho^R)\right)
-        -\tr(X\rho^R)\tr(Y\rho^R)
-        \notag                                 \\
-         & =\tr\!\left(Y\E_A(X\rho^R)\right)
-        -\tr(X\rho^R)\tr(Y\rho^R)
-        \notag                                 \\
-         & =C(X,Y;1).
-        \notag
-    \end{align}
-    Hence connected correlators are independent of distance.
+    \begin{tnmath}
+        \begin{align*}
+            C(X,Y;n) & = \tn{ (Y & A & \cdots & A & X\rho^R) \\ & \bar A & \cdots & \bar A & \\ n : brace, below \on (2,1)..(4,1) }
+                - \tr(X\rho^R)\tr(Y\rho^R) \\
+                & = \tn{ (Y & A & X\rho^R) \\ & \bar A & } - \tr(X\rho^R)\tr(Y\rho^R) = C(X,Y;1)
+        \end{align*}
+    \end{tnmath}
 \end{proof}

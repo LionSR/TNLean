@@ -46,11 +46,6 @@ shift is not a finite-depth circuit of local gates needs Theorem `IndexTh`
 and characterizes equivalence), together with index zero for one layer of
 nearest-neighbour gates. None of these is proved here.
 
-**Scope restriction (specified tensors):** This module computes source-index
-values of the displayed tensors. The public, blocking-independent index values
-are proved in `TNLean.MPS.Examples.Shift.ShiftPublicIndex`, resolving
-`docs/paper-gaps/mpu_shift_specified_tensor_index_scope.tex`.
-
 ## Main results
 * `evalWord_rightShiftTensor_ofFn`, `blockOp_rightShiftTensor_apply`: the
   blocked right shift is a matrix unit or zero.
@@ -231,7 +226,7 @@ theorem leftRank_blockOp_rightShiftTensor [NeZero d] (k : ℕ) :
       by_cases h : y' = y
       · subst h; simp
       · simp [h, Ne.symm h]
-    have hlower := Matrix.rank_submatrix_le
+    have hlower := Matrix.rank_submatrix_le_of_finite_width
       (sourceCutM₂ ((rightShiftTensor d).blockOp (k + 1))) f g
     rw [hminor, Matrix.rank_one] at hlower
     simpa [leftRank] using hlower

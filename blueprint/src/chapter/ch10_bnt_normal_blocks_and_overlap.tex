@@ -1,9 +1,5 @@
 \section{Normal blocks and overlap rigidity}
 
-Spectral normality implies eventual block injectivity, and the overlap
-dichotomy determines bond-dimension and gauge-phase matching between normal
-blocks.
-
 \begin{lemma}[Normality forces positive bond dimension]
     \label{thm:cpsv_normal_bond_dim_pos}
     \lean{MPTensor.IsNormalTensor.bondDim_ne_zero}
@@ -14,36 +10,28 @@ blocks.
 
 \begin{proof}
     \leanok
-    If the bond dimension were zero, the bond-matrix space and its endomorphism
-    algebra would each contain only zero. The transfer operator would therefore
-    have spectral radius zero, contradicting the spectral-radius-one clause in
-    the definition of a normal tensor.
+    On bond dimension zero the transfer operator is zero, with spectral radius zero instead of one.
 \end{proof}
 
 \begin{lemma}[Pure Perron normalization at spectral radius one]
     \label{thm:pure_perron_tp_gauge}
     \lean{MPSTensor.exists_tpGauge_of_irreducible_spectralRadius_one}
     \leanok
-    Let $A$ be irreducible and suppose that the spectral radius of $\E_A$ is
-    one.  There is a positive definite matrix $\sigma$ satisfying
-    \begin{align}
-        \sum_i(A^i)^\dagger\sigma A^i & =\sigma.
-    \end{align}
-    The tensor
-    \begin{align}
-        B^i & =\sigma^{1/2}A^i\sigma^{-1/2}
-    \end{align}
-    is left-canonical and irreducible, and $A$ and $B$ are related by a pure
-    invertible similarity.
+    Let $A$ be irreducible and suppose that the spectral radius of $\E_A$ is one. There are a positive definite matrix
+    $\sigma$ and a left-canonical and irreducible tensor $B$ with
+    \begin{tnmath}
+        \[ \tn{ (\sigma & A \\ & \bar A } = \tn{ (\sigma \\ } \qquad\qquad
+            \tn{ B } = \tn{ \sigma^{1/2} & A & \sigma^{-1/2} } \qquad\qquad
+            \tn{ ( & B \\ & \bar B } = \tn{ ( } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \uses{lem:trace_mul_transfer_map_adjoint,lem:irreducible_transfer_perron_pair,thm:posDef_adjoint_eigenvector,thm:tp_gauge_from_adjoint_fixed,lem:tp_gauge_equiv}
     \leanok
-    Positive-definite right and left Perron eigenvectors have the same positive
-    eigenvalue by the trace pairing.  The spectral-radius identity makes this
-    eigenvalue equal to one.  Thus the left Perron eigenvector is an adjoint
-    fixed point, so its square-root gauge is trace-preserving.  Similarity
-    preserves irreducibility.
+    Positive-definite right and left Perron eigenvectors have the same positive eigenvalue by the trace pairing, and it is one
+    since the spectral radius is one. Thus the left Perron eigenvector $\sigma$ is a fixed point of the adjoint map, and
+    Lemma~\ref{thm:tp_gauge_from_adjoint_fixed} applies.
+    A similarity preserves irreducibility.
 \end{proof}
 
 \begin{lemma}[Spectral normality gives a pure trace-preserving gauge]
@@ -60,9 +48,8 @@ blocks.
 
 \begin{proof}\leanok
     \uses{thm:pure_perron_tp_gauge,lem:perron_gauge_primitive_iff}
-    Pure Perron normalization gives a trace-preserving gauge by a pure
-    similarity. Irreducibility and primitivity are invariant under this
-    similarity.
+    The gauge of Lemma~\ref{thm:pure_perron_tp_gauge} is a pure
+    similarity, which preserves irreducibility and primitivity.
 \end{proof}
 
 \begin{lemma}[Spectral normality gives eventual block injectivity]
@@ -77,9 +64,9 @@ blocks.
 
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_tp_gauge,thm:normal_tp_primitive_irred}
-    By Lemma~\ref{thm:cpsv_normal_tp_gauge}, the trace-preserving,
-    primitive, irreducible representative is eventually block-injective, and
-    gauge invariance carries this conclusion back to the original tensor.
+    The trace-preserving,
+    primitive, irreducible representative of Lemma~\ref{thm:cpsv_normal_tp_gauge} is eventually block-injective, and
+    by gauge invariance so is the original tensor.
 \end{proof}
 
 \begin{lemma}[Left-canonical multiple of a normal tensor]
@@ -97,11 +84,15 @@ blocks.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:normalized_primitive_gauge}
-    Lemma~\ref{thm:normalized_primitive_gauge} gives $\zeta$ and a
-    left-canonical $B$ whose transfer map is primitive with a positive definite
-    fixed point. Such a tensor is irreducible, and its transfer map has spectral
-    radius one with $1$ as its only eigenvalue of modulus one.
+    \uses{thm:normal_irreducible_tensor,thm:normal_tensor_nonzero_matrix,thm:tp_data_irreducible,thm:normality_rescaling_invariance,thm:gauge_invariance_normal,thm:gauge_invariance,lem:eval_word_smul,thm:is_normal_tensor_of_is_normal_left_canonical}
+    The tensor $A$ is irreducible by Lemma~\ref{thm:normal_irreducible_tensor}
+    and has a nonzero matrix by Lemma~\ref{thm:normal_tensor_nonzero_matrix}, so
+    Lemma~\ref{thm:tp_data_irreducible} gives $r>0$ and a left-canonical tensor
+    $B$ gauge equivalent to $\zeta A$, where $\zeta=r^{-1/2}$. So $V^{(N)}(B)=\zeta^NV^{(N)}(A)$. Rescaling and gauge
+    preserve normality
+    (Lemmas~\ref{thm:normality_rescaling_invariance}
+    and~\ref{thm:gauge_invariance_normal}), so $B$ is normal, and in the spectral sense by
+    Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical}.
 \end{proof}
 
 \begin{lemma}[Non-decaying rectangular overlap determines the bond dimension]
@@ -116,9 +107,7 @@ blocks.
 
 \begin{proof}\leanok
     \uses{thm:overlap_decay_rect_irr_tp}
-    If the bond dimensions differed, the rectangular overlap-decay theorem
-    would give $O_{AB}(N)\to0$, and hence $|O_{AB}(N)|\to0$, contradicting the
-    assumed limit.
+    If the bond dimensions differed, $O_{AB}(N)\to0$ by Lemma~\ref{thm:overlap_decay_rect_irr_tp}.
 \end{proof}
 
 \begin{lemma}[A normal tensor has a nonzero letter]
@@ -132,9 +121,26 @@ blocks.
 
 \begin{proof}\leanok
     \uses{def:transfer_map}
-    If every letter vanished, then the transfer map would vanish and its
-    spectral radius would be zero, contradicting the spectral-radius-one
-    normalization of a CPSV normal tensor.
+    Otherwise the transfer map is zero, with spectral radius zero instead of one.
+\end{proof}
+
+\begin{lemma}[Unit modulus of the phase between matrix product vectors]
+    \label{lem:mpv_phase_unit_modulus}
+    \lean{MPSTensor.norm_eq_one_of_mpv_eq_pow_mul}
+    \leanok
+    \uses{def:mpv,def:mpv_overlap}
+    Let $A$ and $B$ be tensors of possibly different bond dimensions, and let
+    $\zeta\in\C$ satisfy $\ket{V^{(N)}(B)}=\zeta^N\ket{V^{(N)}(A)}$ for every
+    $N>0$. If $|O_{AA}(N)|$ and $|O_{BB}(N)|$ converge to the same nonzero
+    limit, then $|\zeta|=1$.
+\end{lemma}
+
+\begin{proof}\leanok
+    For $N>0$,
+    \begin{tnmath}
+        \[ \tn[trace]{ B & \cdots & B \\ \bar B & \cdots & \bar B } = |\zeta|^{2N}\,\tn[trace]{ A & \cdots & A \\ \bar A & \cdots & \bar A } \]
+    \end{tnmath}
+    The quotient of the two self-overlaps tends to one, so $(|\zeta|^2)^N\to1$, which forces $|\zeta|^2=1$.
 \end{proof}
 
 \begin{lemma}[Phase-equivalent normal tensors are gauge-phase equivalent]
@@ -148,23 +154,20 @@ blocks.
     As in the gauge recovery used in \cite[Appendix~A]{Cirac2016MPDO_arXiv},
     let $A$ and $B$ be normal tensors of positive, possibly different, bond
     dimensions. Suppose that, for some nonzero $\zeta\in\C$,
-    $\ket{V^{(N)}(B)}=\zeta^N\ket{V^{(N)}(A)}$ for $N\geq 0$.
+    $\ket{V^{(N)}(B)}=\zeta^N\ket{V^{(N)}(A)}$ for every $N\geq1$.
     Then the bond dimensions are equal and there is an invertible matrix $X$
     and a scalar $\eta$ of unit modulus such that
     $B^i=\eta X A^iX^{-1}$ for every physical letter $i$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:cpsv_normal_tp_gauge,thm:rect_overlap_norm_one_dim_eq,thm:nt_overlap_norm_one_gauge}
-    Applying Lemma~\ref{thm:cpsv_normal_tp_gauge} to both tensors, gauge
-    invariance of matrix product vectors preserves the phase relation, whose
-    self-overlap identities imply unit modulus for the phase. The resulting
-    rectangular cross-overlap has norm tending to one. If the bond dimensions
-    differed, Lemma~\ref{thm:rect_overlap_norm_one_dim_eq} would give a
-    contradiction. Thus the bond dimensions agree, and the
-    unit-overlap rigidity theorem gives a gauge-phase equivalence between the
-    trace-preserving representatives. Conjugating by the two Perron gauges
-    gives the asserted relation for $A$ and $B$.
+    \uses{lem:mpv_phase_unit_modulus,thm:cpsv_normal_tp_gauge,thm:rect_overlap_norm_one_dim_eq,thm:nt_overlap_norm_one_gauge}
+    In the gauges of Lemma~\ref{thm:cpsv_normal_tp_gauge} the vectors are the same, and
+    $|\zeta|=1$ by Lemma~\ref{lem:mpv_phase_unit_modulus}. So the
+    cross-overlap has norm tending to one, the bond dimensions agree by
+    Lemma~\ref{thm:rect_overlap_norm_one_dim_eq}, and
+    Lemma~\ref{thm:nt_overlap_norm_one_gauge} gives a gauge-phase equivalence between the
+    trace-preserving representatives. Conjugate by the two Perron gauges.
 \end{proof}
 
 \begin{lemma}[Normal-tensor overlap dichotomy]
@@ -173,38 +176,27 @@ blocks.
         MPTensor.IsNormalTensor.mpvOverlap_tendsto_zero}
     \leanok
     \uses{def:nt_cpsv,def:mpv_overlap,def:gauge_phase_equiv}
-    As in \cite[Lemma~A.2]{Cirac2016MPDO_arXiv}, let $A$ and $B$ be normal
-    tensors of positive, possibly different, bond dimensions. Their
-    self-overlaps satisfy
-    \begin{align}
-        O_{AA}(N) & \longrightarrow 1,
-        \notag                         \\
-        O_{BB}(N) & \longrightarrow 1.
-        \notag
-    \end{align}
-    In addition, either $O_{AB}(N)\longrightarrow 0$, or their bond dimensions
-    are equal; call the common value $D$. Then there are $X\in\GL_D(\C)$ and
-    $\zeta\in\C$, with $|\zeta|=1$, such that
-    $B^i=\zeta X A^iX^{-1}$ for every physical letter $i$, in which case
-    $|O_{AB}(N)|\to 1$.
+    As in \cite[Lemma~A.2]{Cirac2016MPDO_arXiv}, let $A$ and $B$ be normal tensors of positive, possibly different, bond
+    dimensions. Their self-overlaps satisfy $O_{AA}(N)\longrightarrow1$ and $O_{BB}(N)\longrightarrow1$. In addition, either
+    \begin{tnmath}
+        \[ O_{AB}(N) = \tn[trace]{ A & A & \cdots & A \\ \bar B & \bar B & \cdots & \bar B } \longrightarrow 0, \]
+    \end{tnmath}
+    or their bond dimensions are equal, and there are $X\in\GL_D(\C)$ and $\zeta\in\C$, with $|\zeta|=1$, such that
+    \begin{tnmath}
+        \[ \tn{ B } = \zeta\,\tn{ X & A & X^{-1} } \]
+    \end{tnmath}
+    in which case $|O_{AB}(N)|\to 1$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_tp_gauge,thm:overlap_decay_rect_irr_tp,thm:overlap_decay_irr_tp,thm:gauge_invariance,thm:gauge_phase_mpv_scaling,thm:cpsv_normal_mpv_phase_gauge}
-    In their pure trace-preserving gauges, if the bond dimensions of $A$ and
-    $B$ differ, rectangular overlap decay gives $O_{AB}(N)\to0$. If
-    their dimensions agree but they are not gauge-phase equivalent, the
-    equal-dimension overlap-decay theorem gives the same conclusion. In the
-    remaining case, $B^i=\zeta X A^iX^{-1}$. By
-    Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge}, $|\zeta|=1$. Hence
-    \begin{align}
-        O_{AB}(N)
-         & =\overline{\zeta}^{\,N}O_{AA}(N),
-        \notag                               \\
-        |O_{AB}(N)|
-         & =|O_{AA}(N)|\longrightarrow1.
-        \notag
-    \end{align}
+    In their pure trace-preserving gauges, $O_{AB}(N)\to0$ if the bond dimensions of $A$ and $B$ differ, by rectangular overlap
+    decay, and also if their dimensions agree but they are not gauge-phase equivalent. In the remaining case
+    $B^i=\zeta X A^iX^{-1}$, with $|\zeta|=1$ by Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge}, and
+    \begin{tnmath}
+        \[ \tn[trace]{ A & \cdots & A \\ \bar B & \cdots & \bar B } = \bar\zeta^N\,\tn[trace]{ A & \cdots & A \\ \bar A & \cdots & \bar A },
+            \qquad |O_{AB}(N)| = |O_{AA}(N)| \longrightarrow 1. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Exact phase alternative for normal tensors]
@@ -222,9 +214,7 @@ blocks.
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_overlap_dichotomy,thm:gauge_phase_mpv_scaling}
     In the second alternative of
-    Lemma~\ref{thm:cpsv_normal_overlap_dichotomy}, gauge-phase covariance
-    gives $V^{(N)}(B)_\sigma=\zeta^N V^{(N)}(A)_\sigma$ for every configuration
-    $\sigma$, and hence the asserted equality of vectors.
+    Lemma~\ref{thm:cpsv_normal_overlap_dichotomy}, apply Lemma~\ref{thm:gauge_phase_mpv_scaling}.
 \end{proof}
 
 \begin{theorem}[Eventual linear independence of normal tensors]
@@ -233,10 +223,11 @@ blocks.
     \leanok
     \uses{def:normal,def:mpv_state,def:blocks_not_gauge_phase_equiv}
     As in \cite[Appendix~A, lines~1121--1132]{Cirac2016MPDO_arXiv}, let
-    $A_1,\ldots,A_g$ be normal tensors of positive bond dimensions, no two of them
-    related by a gauge and a scalar; no normalization is assumed. For every
-    sufficiently large $N$ the vectors
-    $\ket{V^{(N)}(A_1)},\ldots,\ket{V^{(N)}(A_g)}$ are linearly independent.
+    $A_1,\ldots,A_g$ be tensors of positive bond dimensions, normal in the
+    sense of Definition~\ref{def:normal}, no two of them related by a gauge and
+    a scalar; no normalization is assumed. For every sufficiently large $N$ the
+    vectors $\ket{V^{(N)}(A_1)},\ldots,\ket{V^{(N)}(A_g)}$ are linearly
+    independent.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -256,10 +247,11 @@ blocks.
     \leanok
     \uses{def:normal,def:mpv,def:gauge_phase_equiv}
     As in \cite[Lemma~A.2 and Corollary~A.3]{Cirac2016MPDO_arXiv}, let $A$ and $B$
-    be normal tensors of positive, possibly different, bond dimensions; no
-    normalization is assumed. If for infinitely many $N$ the vector $V^{(N)}(B)$
-    is a multiple of $V^{(N)}(A)$, with an arbitrary factor, then $A$ and $B$ have
-    the same bond dimension and are related by a gauge and a nonzero scalar. If
+    be tensors of positive, possibly different, bond dimensions,
+    normal in the sense of Definition~\ref{def:normal}; no normalization is
+    assumed. If for infinitely many $N$ the vector $V^{(N)}(B)$ is a multiple
+    of $V^{(N)}(A)$, with an arbitrary factor, then $A$ and $B$ have the same
+    bond dimension and are related by a gauge and a nonzero scalar. If
     $V^{(N)}(B)=\zeta^NV^{(N)}(A)$ for every sufficiently large $N$, then
     $B^i=\zeta XA^iX^{-1}$ for an invertible $X$ and every physical letter $i$,
     with the same $\zeta$.
@@ -295,13 +287,8 @@ blocks.
 
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_mpv_phase_alternative,thm:cpsv_normal_mpv_phase_gauge}
-    Normality gives $O_{AA}(N)\to1$ and $O_{BB}(N)\to1$. The two vectors are
-    proportional at every large length, so
-    $|O_{AB}(N)|^2=|O_{AA}(N)||O_{BB}(N)|$ and hence
-    $|O_{AB}(N)|\to1$. The first alternative in
-    Lemma~\ref{thm:cpsv_normal_mpv_phase_alternative} gives
-    $O_{AB}(N)\to0$, hence $|O_{AB}(N)|\to0$, a contradiction. In the
-    remaining alternative,
-    $\ket{V^{(N)}(B)}=\zeta^N\ket{V^{(N)}(A)}$ with $|\zeta|=1$, so
-    $a=\zeta^{-1}$ satisfies the claim.
+    Normality gives $O_{AA}(N)\to1$ and $O_{BB}(N)\to1$. For proportional vectors
+    $|O_{AB}(N)|^2=|O_{AA}(N)||O_{BB}(N)|\to1$, which excludes the first alternative in
+    Lemma~\ref{thm:cpsv_normal_mpv_phase_alternative}. In the second,
+    $\ket{V^{(N)}(B)}=\zeta^N\ket{V^{(N)}(A)}$ with $|\zeta|=1$; take $a=\zeta^{-1}$.
 \end{proof}

@@ -14,6 +14,7 @@ import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
 import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Kramers–Wannier duality as a matrix product operator bimodule
@@ -121,8 +122,8 @@ def z2Fusion (a b c : Fin 2) : ℕ := if c = a + b then 1 else 0
 scalar `1`. -/
 theorem z2Tensor_isNormal (a : Fin 2) : Kraus.IsNormal (z2Tensor a) := by
   fin_cases a
-  · exact isNormal_of_bondOne (idTensor 2) 0 0 (by simp [idTensor])
-  · exact isNormal_of_bondOne flipTensor 1 0 (by simp [flipTensor])
+  · exact MPSTensor.isNormal_of_bondOne (A := idTensor 2) (0, 0) (by simp [idTensor])
+  · exact MPSTensor.isNormal_of_bondOne (A := flipTensor) (1, 0) (by simp [flipTensor])
 
 /-- The block labelled `0` generates the identity. -/
 theorem mpo_z2Tensor_zero : mpo (z2Tensor 0) N = 1 := mpo_idTensor 2 N
@@ -212,24 +213,14 @@ theorem kwTransposeTensor_mpo_mul_kwTensor_mpo [NeZero N] :
 /-- The kernel tensor is normal: its four one-site matrices span `M_2(ℂ)`. -/
 theorem kwTensor_isNormal : Kraus.IsNormal kwTensor := by
   refine Kraus.IsInjective.isNormal (Submodule.eq_top_of_forall_single_mem _ fun p q => ?_)
-  have hmem (i j : Fin 2) :
-      kwTensor (i, j) ∈ Submodule.span ℂ (Set.range kwTensor) :=
-    Submodule.subset_span ⟨(i, j), rfl⟩
-  have hcomb (i j i' j' : Fin 2) (c c' : ℂ)
-      (h : Matrix.single p q (1 : ℂ) = c • kwTensor (i, j) + c' • kwTensor (i', j')) :
-      Matrix.single p q (1 : ℂ) ∈ Submodule.span ℂ (Set.range kwTensor) := by
-    rw [h]
-    exact Submodule.add_mem _ (Submodule.smul_mem _ _ (hmem i j))
-      (Submodule.smul_mem _ _ (hmem i' j'))
-  fin_cases p <;> fin_cases q
-  · refine hcomb 0 0 1 0 (1 / 2) (1 / 2) ?_
-    ext a b; fin_cases a <;> fin_cases b <;> norm_num [kwTensor_apply, Matrix.single_apply]
-  · refine hcomb 0 0 1 0 (1 / 2) (-1 / 2) ?_
-    ext a b; fin_cases a <;> fin_cases b <;> norm_num [kwTensor_apply, Matrix.single_apply]
-  · refine hcomb 0 1 1 1 (1 / 2) (-1 / 2) ?_
-    ext a b; fin_cases a <;> fin_cases b <;> norm_num [kwTensor_apply, Matrix.single_apply]
-  · refine hcomb 0 1 1 1 (1 / 2) (1 / 2) ?_
-    ext a b; fin_cases a <;> fin_cases b <;> norm_num [kwTensor_apply, Matrix.single_apply]
+  have h : Matrix.single p q (1 : ℂ) = (1 / 2 : ℂ) • kwTensor (0, p) +
+      (if p = q then 1 / 2 else -1 / 2 : ℂ) • kwTensor (1, p) := by
+    ext a b
+    fin_cases p <;> fin_cases q <;> fin_cases a <;> fin_cases b <;>
+      norm_num [kwTensor_apply, Matrix.single_apply]
+  rw [h]
+  exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩))
+    (Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩))
 
 /-- A stacked tensor of bond dimension two whose periodic operators are those of the kernel is
 conjugate to the kernel tensor letter by letter. This is the single-block compression theorem

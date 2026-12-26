@@ -14,6 +14,7 @@ import QICLean.Analysis.Real.PowerExponential
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
+import TNLean.MPS.Preparation.BlockSum.BlockErrorEstimates
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
 import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
 
@@ -132,44 +133,44 @@ theorem exists_norm_relative_row_overlap_sub_ite_le_exp_sq
       have h0 : 0 ≤ C₀ * K ^ 2 := by positivity
       exact mul_mul_exp_mul_le (h0.trans hC) hy0 hC hC
 
-private lemma norm_lt_one_of_exp_neg_div_correlationLength_lt_one {lam₂ : ℂ} {γ : ℝ}
-    (hγ0 : 0 < γ) (hx1 : Real.exp (-γ / correlationLength lam₂) < 1) : ‖lam₂‖ < 1 := by
-  rw [neg_div_correlationLength, Real.exp_lt_one_iff] at hx1
-  have hlog : Real.log ‖lam₂‖ < 0 := by
-    by_contra h
-    nlinarith [not_lt.mp h]
-  rcases (norm_nonneg lam₂).lt_or_eq with hpos | h0
-  · exact (Real.log_neg_iff hpos).mp hlog
-  · rw [← h0, Real.log_zero] at hlog; exact absurd hlog (lt_irrefl 0)
+section Relative
 
-private lemma norm_sum_star_mul_sum_div_sub_one_le {b : ℕ} {β : Fin b → ℂ} {w : Fin b → Fin b → ℂ}
-    {bb : ℝ} (hbb : 0 < bb) (hbb_eq : bb = ∑ l, ‖β l‖ ^ 2)
-    (hβle : ∀ j, ‖β j‖ ≤ Real.sqrt bb) :
-    ‖(∑ j, star (β j) * ∑ j', β j' * w j j') / (bb : ℂ) - 1‖ ≤
-      ∑ p : Fin b × Fin b, ‖w p.fst p.snd - (if p.fst = p.snd then 1 else 0)‖ := by
-  have hbbC : (bb : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hbb.ne'
-  have hrw : (∑ j, star (β j) * ∑ j', β j' * w j j') / (bb : ℂ) - 1 =
-      (∑ p : Fin b × Fin b, star (β p.fst) * β p.snd *
-        (w p.fst p.snd - (if p.fst = p.snd then 1 else 0))) / (bb : ℂ) := by
-    rw [eq_div_iff hbbC, sub_mul, div_mul_cancel₀ _ hbbC, one_mul]
-    simp only [hbb_eq, Complex.ofReal_sum, Fintype.sum_prod_type, mul_sub,
-      Finset.sum_sub_distrib, Finset.mul_sum, mul_ite, mul_one, mul_zero,
-      Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-    congr 1
-    · refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun j' _ => by ring
-    · refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Complex.star_def, Complex.conj_mul']; push_cast; ring
-  rw [hrw, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hbb, div_le_iff₀ hbb]
-  refine (norm_sum_le _ _).trans ?_
-  rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun p _ => ?_
-  rw [norm_mul, norm_mul, norm_star, mul_comm _ bb]
-  gcongr
-  calc ‖β p.fst‖ * ‖β p.snd‖ ≤ Real.sqrt bb * Real.sqrt bb := by
-        gcongr
-        · exact hβle p.fst
-        · exact hβle p.snd
-    _ = bb := Real.mul_self_sqrt hbb.le
+variable (hι : ∀ j k, Function.Injective (ι j k))
+  (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' → ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
+include hι hdisj
+
+/-- The error of the corrected approximating state in terms of the overlaps and the target norm
+relative to `B = ∑ⱼ |βⱼ|²`. -/
+private lemma one_sub_norm_copyApproxOverlap_le
+    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosSemidef)
+    (htr : ∀ j, (σ j).trace = 1) (μ : CopyWeights b m) (q M : ℕ) [NeZero M]
+    (hβ : bntWeight μ (M * q) ≠ 0) :
+    1 - ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
+        (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ‖ ≤
+      1 - ‖(∑ j, star (bntWeight μ (M * q) j) * mpvOverlap (ofPhysicalMatrixLM
+          ((copyIsometry ι μ q j)ᴴ * Matrix.polarPos (physicalMatrix
+            (Kraus.block (repeatedBlockSum Aj ι μ) q)))) (fixedPointTensor (σ j)) M) /
+          ((∑ j, ‖bntWeight μ (M * q) j‖ ^ 2 : ℝ) : ℂ)‖ /
+        (‖mpvState (repeatedBlockSum Aj ι μ) (M * q)‖ /
+          Real.sqrt (∑ j, ‖bntWeight μ (M * q) j‖ ^ 2)) := by
+  set β := bntWeight μ (M * q)
+  have hB : 0 < ∑ j, ‖β j‖ ^ 2 := sum_norm_sq_pos_of_ne_zero hβ
+  refine sub_le_sub_left ?_ 1
+  rw [copyApproxOverlap_eq]
+  refine le_trans (le_of_eq ?_) (inv_mul_norm_le_norm_of_sum_norm_sq_le_one _ _
+    (sum_norm_sq_copyApproxVector_le _ q M hβ
+      (fun j => conjTranspose_copyIsometry_mul_self hι hdisj (μ.weight_fun_ne_zero j) q)
+      (fun j k h => conjTranspose_copyIsometry_mul_eq_zero hdisj μ q h) hσ htr) (norm_nonneg _))
+  rw [sum_star_copyApproxVector_mul_mpv]
+  simp only [ghzAmplitude, star_div₀, Complex.star_def, Complex.conj_ofReal, div_mul_eq_mul_div]
+  rw [← Finset.sum_div, norm_div, norm_div, Complex.norm_real, Complex.norm_real,
+    Real.norm_of_nonneg hB.le, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+  conv_lhs => rw [← Real.mul_self_sqrt hB.le]
+  have := (Real.sqrt_pos.2 hB).ne'
+  field_simp
+  rw [Real.sqrt_sq (Real.sqrt_nonneg _)]
+
+end Relative
 
 /-- **Second-order normalized-state error for at least two blocks.** Under the hypotheses
 of `exists_approximationError_le_repeatedOverlappingBlockSum`, the corrected approximating
@@ -205,162 +206,53 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
       (x ^ 2) ^ q := fun q => by
     rw [Real.exp_neg_mul_div_eq_pow, exp_neg_two_mul_div_correlationLength]
   simp_rw [hxq]
-  have htriv : ∀ (C : ℝ), 1 ≤ C → ∀ (μ : CopyWeights b m) (q M : ℕ) [NeZero M],
-      1 ≤ C * ((M : ℝ) * (x ^ 2) ^ q) →
+  obtain ⟨C₀, hC₀, Q, key⟩ : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∃ Q : ℕ, ∀ (μ : CopyWeights b m) (q M : ℕ)
+      [NeZero M], 2 ≤ M → bntWeight μ (M * q) ≠ 0 → x ^ 2 < 1 → Q ≤ q → q ≠ 0 →
+      C₀ * (M * (x ^ 2) ^ q) < 1 →
       1 - ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
           (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ‖ ≤
-        C * (M * (x ^ 2) ^ q) * Real.exp (C * (M * (x ^ 2) ^ q)) := fun C _ μ q M _ hu => by
-    have h2 : 1 ≤ Real.exp (C * (M * (x ^ 2) ^ q)) := Real.one_le_exp (by linarith only [hu])
-    nlinarith only [hu, h2,
-      norm_nonneg (copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
-        (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ)]
-  rcases le_or_gt 1 x with hx1 | hx1
-  · -- For `e^{-γ/ξ} ≥ 1` the rate is at least `1` and the bound is trivial.
-    refine ⟨1, one_pos, fun μ q M _ _ _ => htriv 1 le_rfl μ q M ?_⟩
-    have := one_le_pow₀ (one_le_pow₀ hx1 (n := 2)) (n := q)
-    have hM : (1 : ℝ) ≤ M := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne M)
-    rw [one_mul]
-    exact one_le_mul_of_one_le_of_one_le hM this
-  have hl : ‖lam₂‖ < 1 := norm_lt_one_of_exp_neg_div_correlationLength_lt_one hγ0 hx1
-  have hz := fun j j' => exists_norm_relative_row_overlap_sub_ite_le_exp_sq hι hdisj
-    hN hA hσ htr hfix hl hlam hmix hγ0 hγ hx1 j j'
-  choose C₀ hC₀ q₀ hgen using hz
-  set Q := ∑ p : Fin b × Fin b, q₀ p.1 p.2
-  have hQ : ∀ p : Fin b × Fin b, q₀ p.1 p.2 ≤ Q := fun p =>
-    Finset.single_le_sum (f := fun p : Fin b × Fin b => q₀ p.1 p.2)
-      (fun _ _ => Nat.zero_le _) (Finset.mem_univ p)
-  obtain ⟨Kt, hKt, hnorm⟩ :=
-    exists_abs_sum_norm_sq_sum_mpv_sub_le hN hA hσ htr hfix hl hlam hmix hγ0 hγ
-  set Cz : Fin b × Fin b → ℝ := fun p => C₀ p.1 p.2
-  have hCz : ∀ p, 0 < Cz p := fun p => hC₀ p.1 p.2
-  set S := ∑ p, Cz p
-  have hS : 0 ≤ S := Finset.sum_nonneg fun p _ => (hCz p).le
-  have hx2 : 0 < x ^ 2 := pow_pos hx0 2
-  have hx21 : x ^ 2 ≤ 1 := pow_le_one₀ hx0.le hx1.le
-  have hxq₀ : 0 < (x ^ 2) ^ Q := pow_pos hx2 Q
-  have hCS : ∀ p, Cz p ≤ S := fun p =>
-    Finset.single_le_sum (fun p _ => (hCz p).le) (Finset.mem_univ p)
-  have hSsum : S = ∑ p, Cz p := rfl
-  clear_value S Q
-  obtain ⟨Cf, hCf0, hCf, hCfQ⟩ : ∃ Cf : ℝ, 0 < Cf ∧ S + Kt + 1 ≤ Cf ∧ ((x ^ 2) ^ Q)⁻¹ ≤ Cf := by
-    have h := inv_pos.2 hxq₀
-    exact ⟨S + Kt + 1 + ((x ^ 2) ^ Q)⁻¹, by linarith only [hS, hKt, h], by linarith only [h],
-      by linarith only [hS, hKt]⟩
-  have hCf1 : 1 ≤ Cf := by linarith only [hS, hKt, hCf]
-  have hSC : S ≤ Cf := by linarith only [hKt, hCf]
-  refine ⟨Cf, hCf0, fun μ q M _ hM2 hβ => ?_⟩
-  have hM : (1 : ℝ) ≤ M := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne M)
-  set u := (M : ℝ) * (x ^ 2) ^ q
-  have hu : 0 ≤ u := by positivity
-  have hqu : (x ^ 2) ^ q ≤ u := le_mul_of_one_le_left (pow_nonneg hx2.le q) hM
-  -- Short blocks: the trivial bound.
-  by_cases hshort : q = 0 ∨ q < Q
-  · refine htriv Cf hCf1 μ q M ?_
-    have hxle : (x ^ 2) ^ Q ≤ (x ^ 2) ^ q := by
-      rcases hshort with h | h
-      · subst h; exact pow_le_one₀ hx2.le hx21
-      · exact pow_le_pow_of_le_one hx2.le hx21 h.le
-    have h1 : 1 ≤ ((x ^ 2) ^ Q)⁻¹ * (x ^ 2) ^ q := by
-      rw [inv_mul_eq_div, le_div_iff₀ hxq₀, one_mul]; exact hxle
-    exact h1.trans (mul_le_mul hCfQ hqu (pow_nonneg hx2.le q) hCf0.le)
-  rw [not_or, not_lt] at hshort
-  obtain ⟨hq0, hq⟩ := hshort
-  by_cases hbig : 1 ≤ Cf * u
-  · exact htriv Cf hCf1 μ q M hbig
-  have hsmall : Cf * u < 1 := lt_of_not_ge hbig
-  -- The ingredients.
-  set A := repeatedBlockSum Aj ι μ
-  set β := bntWeight μ (M * q)
-  set bb : ℝ := ∑ l, ‖β l‖ ^ 2
-  have hbb : 0 < bb := sum_norm_sq_pos_of_ne_zero hβ
-  have hsb : 0 < Real.sqrt bb := Real.sqrt_pos.2 hbb
-  have hβle : ∀ j, ‖β j‖ ≤ Real.sqrt bb := fun j =>
-    Real.le_sqrt_of_sq_le (Finset.single_le_sum (f := fun j => ‖β j‖ ^ 2)
-      (fun _ _ => by positivity) (Finset.mem_univ j))
-  set P := Matrix.polarPos (physicalMatrix (Kraus.block A q))
-  set w : Fin b → Fin b → ℂ := fun j j' =>
-    mpvOverlap (ofPhysicalMatrixLM (relativeRow A ι μ q j j')) (fixedPointTensor (σ j)) M
-  set z : Fin b → ℂ := fun j =>
-    mpvOverlap (ofPhysicalMatrixLM ((copyIsometry ι μ q j)ᴴ * P)) (fixedPointTensor (σ j)) M
-  have hzw : ∀ j, z j = ∑ j', β j' * w j j' := fun j =>
-    mpvOverlap_conjTranspose_copyIsometry_mul_polarPos hι hdisj μ hq0 j
-      _ M
-  set v := copyApproxVector A q M (ghzAmplitude β) (copyIsometry ι μ q) σ
-  set num := ∑ τ, star (v τ) * mpv A (Kraus.blockConfigEquiv (Fin d) M q τ)
-  set Sz := ∑ j, star (β j) * z j
-  have hnum : num = ((Real.sqrt bb : ℝ) : ℂ)⁻¹ * Sz := by
-    simp only [num, v, sum_star_copyApproxVector_mul_mpv, Sz, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    simp only [ghzAmplitude, star_div₀, Complex.star_def, Complex.conj_ofReal, bb]
-    ring
-  set t := ‖mpvState A (M * q)‖
-  have hov : t⁻¹ * ‖num‖ ≤
-      ‖copyApproxOverlap A q M (ghzAmplitude β) (copyIsometry ι μ q) σ‖ := by
-    rw [copyApproxOverlap_eq]
-    exact inv_mul_norm_le_norm_of_sum_norm_sq_le_one v _
-      (sum_norm_sq_copyApproxVector_le A q M hβ
-        (fun j => conjTranspose_copyIsometry_mul_self hι hdisj (μ.weight_fun_ne_zero j) q)
-        (fun j k h => conjTranspose_copyIsometry_mul_eq_zero hdisj μ q h)
-        (fun j => (hσ j).posSemidef) htr) (norm_nonneg _)
-  -- The overlaps of the blocks, relative to the weights.
-  have hwj : ∀ p : Fin b × Fin b, ‖w p.1 p.2 - (if p.1 = p.2 then 1 else 0)‖ ≤
-      Cz p * u * Real.exp (Cz p * u) := fun p => by
-    have hsmallp : Cz p * u < 1 :=
-      (mul_le_mul_of_nonneg_right ((hCS p).trans hSC) hu).trans_lt hsmall
-    have h := hgen p.1 p.2 μ q ((hQ p).trans hq) hq0 M hM2
-    simp only [hxq] at h
-    exact h hsmallp
-  -- The rescaled overlap: `∑ⱼ conj(βⱼ) zⱼ = b (1 + O(∑ |w - δ|))`.
-  set δ' := ∑ p : Fin b × Fin b, ‖w p.fst p.snd - (if p.fst = p.snd then 1 else 0)‖
-  have hSz : ‖Sz / (bb : ℂ) - 1‖ ≤ δ' := by
-    simpa only [Sz, hzw] using norm_sum_star_mul_sum_div_sub_one_le hbb rfl hβle
-  have hNq : M * q ≠ 0 := Nat.mul_ne_zero (NeZero.ne M) hq0
-  have ht2 : |(t / Real.sqrt bb) ^ 2 - 1| ≤ Kt * x ^ (M * q) := by
-    have h := hnorm (Real.sqrt bb) β hβle (M * q)
-    have hT : t ^ 2 = ∑ s : Fin (M * q) → Fin d, ‖∑ j, β j * mpv (Aj j) s‖ ^ 2 := by
-      simp only [t, EuclideanSpace.norm_sq_eq, mpvState_apply, A,
-        mpv_repeatedBlockSum hι hdisj μ hNq]
-      rfl
-    rw [← hT, Real.sq_sqrt hbb.le] at h
-    have he : (t / Real.sqrt bb) ^ 2 - 1 = (t ^ 2 - bb) / bb := by
-      rw [div_pow, Real.sq_sqrt hbb.le]
-      field_simp
-    rw [he, abs_div, abs_of_pos hbb, div_le_iff₀ hbb]
-    linarith only [h]
-  have hmain := one_sub_norm_div_le_of_norm_sub_le
-    (div_nonneg (norm_nonneg _) hsb.le) (by simpa using hSz) (by simpa using ht2)
-  rw [div_eq_inv_mul] at hmain
-  have hkey : (t / Real.sqrt bb)⁻¹ * ‖Sz / (bb : ℂ)‖ = t⁻¹ * ‖num‖ := by
-    rw [hnum, norm_mul, norm_div, norm_inv, Complex.norm_real, Complex.norm_real,
-      Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hsb, abs_of_pos hbb, inv_div]
-    rcases eq_or_ne t 0 with ht | ht
-    · simp [ht]
-    · field_simp; rw [Real.sq_sqrt hbb.le, mul_comm]
-  rw [hkey] at hmain
-  clear_value t num Sz bb β v z w P u Cz
-  -- At least two blocks make the target-norm error quadratic in x^q.
-  have hη : Kt * x ^ (M * q) ≤ Kt * u := by
-    have hpow : x ^ (M * q) ≤ (x ^ 2) ^ q := by
+        C₀ * (M * (x ^ 2) ^ q) * Real.exp (C₀ * (M * (x ^ 2) ^ q)) := by
+    rcases le_or_gt 1 x with hx1 | hx1
+    · exact ⟨0, le_rfl, 0, fun _ _ _ _ _ _ h => absurd h (one_le_pow₀ hx1).not_gt⟩
+    have hl : ‖lam₂‖ < 1 := norm_lt_one_of_exp_neg_div_correlationLength_lt_one hγ0 hx1
+    choose Cz hCz q₀ hgen using fun p : Fin b × Fin b =>
+      exists_norm_relative_row_overlap_sub_ite_le_exp_sq hι hdisj hN hA hσ htr hfix hl hlam hmix
+        hγ0 hγ hx1 p.1 p.2
+    obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_norm_div_sqrt_sq_sub_one_le hN hA hσ htr hfix hlam
+      hmix
+    replace hnorm := fun β hβ N φ hφ => (hnorm β hβ N φ hφ).trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (norm_nonneg _) (norm_le_exp_neg_div_correlationLength hγ.le hl.le) N)
+      hKt)
+    have hS (p) : Cz p ≤ ∑ p, Cz p + Kt := le_add_of_le_of_nonneg
+      (Finset.single_le_sum (fun p _ => (hCz p).le) (Finset.mem_univ p)) hKt
+    refine ⟨∑ p, Cz p + Kt, add_nonneg (Finset.sum_nonneg fun p _ => (hCz p).le) hKt, ∑ p, q₀ p,
+      fun μ q M _ hM2 hβ _ hq hq0 hsmall => ?_⟩
+    have hM : (1 : ℝ) ≤ M := by exact_mod_cast (by omega : 1 ≤ M)
+    have hu : 0 ≤ (M : ℝ) * (x ^ 2) ^ q := by positivity
+    -- The overlaps of the blocks, relative to the weights.
+    have hSz := norm_sum_star_mul_sum_div_sub_one_le (β := bntWeight μ (M * q))
+      (w := fun j j' => mpvOverlap (ofPhysicalMatrixLM (relativeRow (repeatedBlockSum Aj ι μ)
+        ι μ q j j')) (fixedPointTensor (σ j)) M) (sum_norm_sq_pos_of_ne_zero hβ) rfl
+    simp_rw [← mpvOverlap_conjTranspose_copyIsometry_mul_polarPos hι hdisj μ hq0] at hSz
+    -- At least two blocks make the target-norm error quadratic in `x ^ q`.
+    have hη : x ^ (M * q) ≤ M * (x ^ 2) ^ q := by
       rw [← pow_mul]
-      exact pow_le_pow_of_le_one hx0.le hx1.le (Nat.mul_le_mul_right q hM2)
-    exact mul_le_mul_of_nonneg_left (hpow.trans hqu) hKt
-  have hexp : 1 ≤ Real.exp (Cf * u) := Real.one_le_exp (mul_nonneg hCf0.le hu)
-  have hδ : δ' ≤ S * u * Real.exp (Cf * u) := by
-    calc
-      _ ≤ ∑ p : Fin b × Fin b, Cz p * u * Real.exp (Cf * u) := by
-        refine Finset.sum_le_sum fun p _ => (hwj p).trans ?_
-        exact mul_le_mul_of_nonneg_left
-          (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right ((hCS p).trans hSC) hu))
-          (mul_nonneg (hCz p).le hu)
-      _ = S * u * Real.exp (Cf * u) := by rw [← Finset.sum_mul, ← Finset.sum_mul, ← hSsum]
-  calc
-    _ ≤ δ' + Kt * x ^ (M * q) := by linarith only [hmain, hov]
-    _ ≤ S * u * Real.exp (Cf * u) + Kt * u * Real.exp (Cf * u) :=
-      add_le_add hδ (hη.trans (le_mul_of_one_le_right (mul_nonneg hKt hu) hexp))
-    _ = (S + Kt) * u * Real.exp (Cf * u) := by ring
-    _ ≤ Cf * u * Real.exp (Cf * u) :=
-      mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_right (by linarith only [hCf]) hu) (Real.exp_pos _).le
+      exact (pow_le_pow_of_le_one hx0.le hx1.le (Nat.mul_le_mul_right q hM2)).trans
+        (le_mul_of_one_le_left (by positivity) hM)
+    refine (one_sub_norm_copyApproxOverlap_le hι hdisj (fun j => (hσ j).posSemidef) htr μ q M
+      hβ).trans ((one_sub_norm_div_le_of_norm_sub_le (by positivity) hSz (hnorm _ hβ _ _ fun s => by
+        simp only [mpvState_apply, mpv_repeatedBlockSum hι hdisj μ
+          (Nat.mul_ne_zero (NeZero.ne M) hq0)])).trans (sum_add_le_mul_exp (fun p => (hCz p).le)
+        hKt hu (fun p => ?_) (mul_le_mul_of_nonneg_left hη hKt)))
+    have h := hgen p μ q ((Finset.single_le_sum (f := q₀) (fun _ _ => Nat.zero_le _)
+      (Finset.mem_univ p)).trans hq) hq0 M hM2
+    simp only [hxq] at h
+    exact h ((mul_le_mul_of_nonneg_right (hS p) hu).trans_lt hsmall)
+  obtain ⟨C, hC, h⟩ := exists_le_mul_exp_of_long_blocks (pow_pos hx0 2) hC₀ Q
+  refine ⟨C, hC, fun μ q M _ hM hβ => h (by linarith [norm_nonneg (copyApproxOverlap
+    (repeatedBlockSum Aj ι μ) q M (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ)])
+    (le_mul_of_one_le_left (by positivity) ?_) (key μ q M hM hβ)⟩
+  exact_mod_cast (by omega : 1 ≤ M)
 
 /-! ### One block of sites -/
 
@@ -694,136 +586,60 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_one
       (x ^ 2) ^ q := fun q => by
     rw [Real.exp_neg_mul_div_eq_pow, exp_neg_two_mul_div_correlationLength]
   simp_rw [hxq]
-  have htriv : ∀ (C : ℝ), ∀ (μ : CopyWeights b m) (q : ℕ), 1 ≤ C * (x ^ 2) ^ q →
+  obtain ⟨C₀, hC₀, Q, key⟩ : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∃ Q : ℕ, ∀ (μ : CopyWeights b m) (q : ℕ),
+      bntWeight μ q ≠ 0 → x ^ 2 < 1 → Q ≤ q → q ≠ 0 → C₀ * (x ^ 2) ^ q < 1 →
       1 - ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q 1
-          (ghzAmplitude (bntWeight μ q)) (copyIsometry ι μ q) σ‖ ≤ C * (x ^ 2) ^ q :=
-    fun C μ q hu => by
-      linarith only [hu, norm_nonneg (copyApproxOverlap (repeatedBlockSum Aj ι μ) q 1
-        (ghzAmplitude (bntWeight μ q)) (copyIsometry ι μ q) σ)]
-  rcases le_or_gt 1 x with hx1 | hx1
-  · refine ⟨1, one_pos, fun μ q _ => htriv 1 μ q ?_⟩
-    rw [one_mul]
-    exact one_le_pow₀ (one_le_pow₀ hx1 (n := 2)) (n := q)
-  have hl : ‖lam₂‖ < 1 := norm_lt_one_of_exp_neg_div_correlationLength_lt_one hγ0 hx1
-  obtain ⟨K, hK, q₀, hrow⟩ := exists_norm_relativeRow_sub_le hι hdisj hN hA hσ htr hfix
-    hl hlam hmix hγ0 hγ hx1
-  obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_sum_norm_sq_sum_mpv_sub_le hN hA hσ htr hfix
-    hl hlam hmix hγ0 hγ
-  set Dstar : ℝ := ∑ j, (Dj j : ℝ)
-  have hDstar : 0 ≤ Dstar := Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
-  have hx2 : 0 < x ^ 2 := pow_pos hx0 2
-  have hx21 : x ^ 2 ≤ 1 := pow_le_one₀ hx0.le hx1.le
-  have hxq₀ : 0 < (x ^ 2) ^ q₀ := pow_pos hx2 q₀
-  obtain ⟨Cf, hCf0, h2Cf, hle, hCf⟩ : ∃ Cf : ℝ, 0 < Cf ∧ 2 * Dstar * K ^ 2 ≤ Cf ∧
-      4 * Kt ^ 2 ≤ Cf ∧ ((x ^ 2) ^ q₀)⁻¹ ≤ Cf := by
-    have h1 : 0 ≤ 2 * Dstar * K ^ 2 := by positivity
-    have h2 : 0 ≤ 4 * Kt ^ 2 := by positivity
-    have h3 := inv_pos.2 hxq₀
-    exact ⟨2 * Dstar * K ^ 2 + 4 * Kt ^ 2 + ((x ^ 2) ^ q₀)⁻¹, by linarith only [h1, h2, h3],
-      by linarith only [h2, h3], by linarith only [h1, h3], by linarith only [h1, h2]⟩
-  refine ⟨Cf, hCf0, fun μ q hβ => ?_⟩
-  have hxq0 : 0 ≤ (x ^ 2) ^ q := pow_nonneg hx2.le q
-  by_cases hshort : q = 0 ∨ q < q₀
-  · refine htriv Cf μ q ?_
-    have hxle : (x ^ 2) ^ q₀ ≤ (x ^ 2) ^ q := by
-      rcases hshort with h | h
-      · subst h; exact pow_le_one₀ hx2.le hx21
-      · exact pow_le_pow_of_le_one hx2.le hx21 h.le
-    have h1 : 1 ≤ ((x ^ 2) ^ q₀)⁻¹ * (x ^ 2) ^ q := by
-      rw [inv_mul_eq_div, le_div_iff₀ hxq₀, one_mul]; exact hxle
-    exact h1.trans (mul_le_mul_of_nonneg_right hCf hxq0)
-  rw [not_or, not_lt] at hshort
-  obtain ⟨hq0, hq⟩ := hshort
-  by_cases hbig : 1 ≤ Cf * (x ^ 2) ^ q
-  · exact htriv Cf μ q hbig
-  have hsmall : Cf * (x ^ 2) ^ q < 1 := lt_of_not_ge hbig
-  -- Set up the unnormalized overlap and target norm at `M = 1`.
-  set A := repeatedBlockSum Aj ι μ
-  set β := bntWeight μ q
-  set bb : ℝ := ∑ l, ‖β l‖ ^ 2
-  have hbb : 0 < bb := sum_norm_sq_pos_of_ne_zero hβ
-  have hsb : 0 < Real.sqrt bb := Real.sqrt_pos.2 hbb
-  have hβle : ∀ j, ‖β j‖ ≤ Real.sqrt bb := fun j =>
-    Real.le_sqrt_of_sq_le (Finset.single_le_sum (f := fun j => ‖β j‖ ^ 2)
-      (fun _ _ => by positivity) (Finset.mem_univ j))
-  set P := Matrix.polarPos (physicalMatrix (Kraus.block A q))
-  set Sz := ∑ j, star (β j) * mpvOverlap (ofPhysicalMatrixLM ((copyIsometry ι μ q j)ᴴ * P))
-    (fixedPointTensor (σ j)) 1
-  set v := copyApproxVector A q 1 (ghzAmplitude β) (copyIsometry ι μ q) σ
-  set num := ∑ τ, star (v τ) * mpv A (Kraus.blockConfigEquiv (Fin d) 1 q τ)
-  have hnum : num = ((Real.sqrt bb : ℝ) : ℂ)⁻¹ * Sz := by
-    simp only [num, v, sum_star_copyApproxVector_mul_mpv, Sz, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    simp only [ghzAmplitude, star_div₀, Complex.star_def, Complex.conj_ofReal, bb]
-    ring
-  set t := ‖mpvState A q‖
-  have ht1 : ‖mpvState A (1 * q)‖ = t := by
-    change ‖mpvState A (1 * q)‖ = ‖mpvState A q‖
-    rw [one_mul]
-  have hov : t⁻¹ * ‖num‖ ≤
-      ‖copyApproxOverlap A q 1 (ghzAmplitude β) (copyIsometry ι μ q) σ‖ := by
-    rw [copyApproxOverlap_eq, ht1]
-    exact inv_mul_norm_le_norm_of_sum_norm_sq_le_one v _
-      (sum_norm_sq_copyApproxVector_le A q 1 hβ
-        (fun j => conjTranspose_copyIsometry_mul_self hι hdisj (μ.weight_fun_ne_zero j) q)
-        (fun j k h => conjTranspose_copyIsometry_mul_eq_zero hdisj μ q h)
-        (fun j => (hσ j).posSemidef) htr) (norm_nonneg _)
-  -- Relative target-norm lower bound `(t / √bb)² ≥ 1/2`.
-  have ht2_err : |(t / Real.sqrt bb) ^ 2 - 1| ≤ Kt * x ^ q := by
-    have h := hnorm (Real.sqrt bb) β hβle q
-    have hT : t ^ 2 = ∑ s : Fin q → Fin d, ‖∑ j, β j * mpv (Aj j) s‖ ^ 2 := by
-      simp only [t, EuclideanSpace.norm_sq_eq, mpvState_apply, A,
-        mpv_repeatedBlockSum hι hdisj μ hq0]
-      rfl
-    rw [← hT, Real.sq_sqrt hbb.le] at h
-    have he : (t / Real.sqrt bb) ^ 2 - 1 = (t ^ 2 - bb) / bb := by
-      rw [div_pow, Real.sq_sqrt hbb.le]; field_simp
-    rw [he, abs_div, abs_of_pos hbb, div_le_iff₀ hbb]
-    linarith only [h]
-  have hKt_half : Kt * x ^ q ≤ 1 / 2 := by
-    have h4 : 4 * Kt ^ 2 * (x ^ 2) ^ q < 1 :=
-      (mul_le_mul_of_nonneg_right hle hxq0).trans_lt hsmall
-    have hsq : (Kt * x ^ q) ^ 2 < (1 / 2) ^ 2 := by
-      rw [mul_pow, ← pow_mul, mul_comm q 2, pow_mul]; linarith only [h4]
-    exact ((pow_lt_pow_iff_left₀ (by positivity) (by norm_num) two_ne_zero).1 hsq).le
-  have ht2 : 1 / 2 ≤ (t / Real.sqrt bb) ^ 2 := by
-    linarith only [(abs_le.1 ht2_err).1, hKt_half]
-  -- Relative quadratic projection bound after dividing by `bb`.
-  have hproj : t ^ 2 - ‖Sz‖ ^ 2 / bb ≤
-      ‖(P - copyPosLimit ι μ q σ) * copyScaleInv ι μ q‖ ^ 2 * (Dstar * bb) :=
-    norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le (Aj := Aj) hι hdisj μ hq0
-      (fun j => (hσ j).posSemidef) htr hβ
-  have hPnorm : ‖(P - copyPosLimit ι μ q σ) * copyScaleInv ι μ q‖ ≤ K * x ^ q :=
-    (hrow μ q hq hq0).1
-  clear_value t num Sz bb v P Dstar
-  have hnum_sq : ‖num‖ ^ 2 = ‖Sz‖ ^ 2 / bb := by
-    rw [hnum, norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hsb,
-      mul_pow, inv_pow, Real.sq_sqrt hbb.le, div_eq_inv_mul]
-  have hdiff_div : (t / Real.sqrt bb) ^ 2 - (‖num‖ / Real.sqrt bb) ^ 2 ≤
-      Dstar * K ^ 2 * (x ^ 2) ^ q := by
-    have hlhs : (t / Real.sqrt bb) ^ 2 - (‖num‖ / Real.sqrt bb) ^ 2 =
-        (t ^ 2 - ‖Sz‖ ^ 2 / bb) / bb := by
-      rw [div_pow, div_pow, Real.sq_sqrt hbb.le, hnum_sq, sub_div]
-    rw [hlhs, div_le_iff₀ hbb]
-    refine hproj.trans ?_
-    have hsq : ‖(P - copyPosLimit ι μ q σ) * copyScaleInv ι μ q‖ ^ 2 ≤
-        K ^ 2 * (x ^ 2) ^ q := by
-      calc _ ≤ (K * x ^ q) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hPnorm 2
-        _ = K ^ 2 * (x ^ 2) ^ q := by rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm q 2]
-    calc _ ≤ (K ^ 2 * (x ^ 2) ^ q) * (Dstar * bb) :=
-          mul_le_mul_of_nonneg_right hsq (by positivity)
-      _ = Dstar * K ^ 2 * (x ^ 2) ^ q * bb := by ring
-  have ht0 : 0 ≤ t := ht1 ▸ norm_nonneg _
-  have hmain := one_sub_div_le_two_mul_of_sq_sub_sq_le (div_nonneg (norm_nonneg num) hsb.le)
-    (div_nonneg ht0 hsb.le) ht2 (mul_nonneg (mul_nonneg hDstar (sq_nonneg K)) hxq0) hdiff_div
-  have hratio : (‖num‖ / Real.sqrt bb) / (t / Real.sqrt bb) = t⁻¹ * ‖num‖ := by
-    rw [div_div_div_cancel_right₀ hsb.ne', div_eq_inv_mul]
-  rw [hratio] at hmain
-  calc 1 - ‖copyApproxOverlap A q 1 (ghzAmplitude β) (copyIsometry ι μ q) σ‖
-      ≤ 1 - t⁻¹ * ‖num‖ := by linarith only [hov]
-    _ ≤ 2 * (Dstar * K ^ 2 * (x ^ 2) ^ q) := hmain
-    _ = (2 * Dstar * K ^ 2) * (x ^ 2) ^ q := by ring
-    _ ≤ Cf * (x ^ 2) ^ q := mul_le_mul_of_nonneg_right h2Cf hxq0
+          (ghzAmplitude (bntWeight μ q)) (copyIsometry ι μ q) σ‖ ≤ C₀ * (x ^ 2) ^ q := by
+    rcases le_or_gt 1 x with hx1 | hx1
+    · exact ⟨0, le_rfl, 0, fun _ _ _ h => absurd h (one_le_pow₀ hx1).not_gt⟩
+    have hl : ‖lam₂‖ < 1 := norm_lt_one_of_exp_neg_div_correlationLength_lt_one hγ0 hx1
+    obtain ⟨K, hK, q₀, hrow⟩ := exists_norm_relativeRow_sub_le hι hdisj hN hA hσ htr hfix
+      hl hlam hmix hγ0 hγ hx1
+    obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_norm_div_sqrt_sq_sub_one_le hN hA hσ htr hfix hlam
+      hmix
+    replace hnorm := fun β hβ N φ hφ => (hnorm β hβ N φ hφ).trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (norm_nonneg _) (norm_le_exp_neg_div_correlationLength hγ.le hl.le) N)
+      hKt)
+    refine ⟨2 * ((∑ j, (Dj j : ℝ)) * K ^ 2) + 4 * Kt ^ 2, by positivity, q₀,
+      fun μ q hβ _ hq hq0 hsmall => ?_⟩
+    have hB : 0 < ∑ j, ‖bntWeight μ q j‖ ^ 2 := sum_norm_sq_pos_of_ne_zero hβ
+    have hsq (c : ℝ) : (c * x ^ q) ^ 2 = c ^ 2 * (x ^ 2) ^ q := by
+      rw [mul_pow, ← pow_mul, mul_comm q 2, pow_mul]
+    have hpos : 0 ≤ (∑ j, (Dj j : ℝ)) * K ^ 2 * (x ^ 2) ^ q := by positivity
+    have hpos' : 0 ≤ Kt ^ 2 * (x ^ 2) ^ q := by positivity
+    -- Relative target-norm lower bound.
+    have ht : 1 / 2 ≤ (‖mpvState (repeatedBlockSum Aj ι μ) q‖ /
+        Real.sqrt (∑ j, ‖bntWeight μ q j‖ ^ 2)) ^ 2 := by
+      have h1 : (Kt * x ^ q) ^ 2 < (1 / 2) ^ 2 := by rw [hsq]; linarith only [hsmall, hpos]
+      linarith only [(abs_le.1 (hnorm _ hβ q (mpvState (repeatedBlockSum Aj ι μ) q) fun s => by
+        simp only [mpvState_apply, mpv_repeatedBlockSum hι hdisj μ hq0])).1,
+        (abs_lt.1 (abs_lt_of_sq_lt_sq h1 (by norm_num))).2]
+    have h1 := one_sub_norm_copyApproxOverlap_le (Aj := Aj) hι hdisj
+      (fun j => (hσ j).posSemidef) htr μ q 1 (by rwa [one_mul])
+    rw [show ‖mpvState (repeatedBlockSum Aj ι μ) (1 * q)‖ = ‖mpvState (repeatedBlockSum Aj ι μ) q‖
+      by rw [one_mul]] at h1
+    simp only [one_mul] at h1
+    refine h1.trans <| (one_sub_div_le_two_mul_of_sq_sub_sq_le (norm_nonneg _) (by positivity) ht
+      hpos ?_).trans ?_
+    swap
+    · linarith only [hpos']
+    -- Quadratic projection bound divided by `B`.
+    rw [div_pow, Real.sq_sqrt hB.le, norm_div, Complex.norm_real, Real.norm_of_nonneg hB.le,
+      div_pow, sq (∑ j, ‖bntWeight μ q j‖ ^ 2), ← div_div, ← sub_div, div_le_iff₀ hB]
+    refine (norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le (Aj := Aj) hι hdisj μ hq0
+      (fun j => (hσ j).posSemidef) htr hβ).trans ?_
+    have h2 := pow_le_pow_left₀ (norm_nonneg _) (hrow μ q hq hq0).1 2
+    rw [← hx_def, hsq] at h2
+    exact (mul_le_mul_of_nonneg_right h2 (by positivity)).trans_eq (by ring)
+  obtain ⟨C, hC, h⟩ := exists_le_mul_exp_of_long_blocks (pow_pos hx0 2) hC₀ Q
+  refine ⟨C * Real.exp C + 1, by positivity, fun μ q hβ => ?_⟩
+  have h1 : 1 - ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q 1
+      (ghzAmplitude (bntWeight μ q)) (copyIsometry ι μ q) σ‖ ≤ 1 := by
+    linarith [norm_nonneg (copyApproxOverlap (repeatedBlockSum Aj ι μ) q 1
+      (ghzAmplitude (bntWeight μ q)) (copyIsometry ι μ q) σ)]
+  exact le_mul_of_le_mul_exp_of_le hC.le zero_le_one (by positivity) (h h1 le_rfl
+    fun h2 h3 h4 h5 => (key μ q hβ h2 h3 h4 h5).trans (le_mul_of_one_le_right (by positivity)
+      (Real.one_le_exp (by positivity)))) h1
 
 /-! ### The error bound for every number of blocks -/
 

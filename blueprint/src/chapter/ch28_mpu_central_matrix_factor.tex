@@ -11,35 +11,26 @@
          & =\C\mathbf 1.
         \label{eq:qca_central_star_subalgebra_scalar_centre}
     \end{align}
-    As in the single-block case of the structure theorem for
-    finite-dimensional $C^*$-algebras
+    Then there is an $r\geq1$ with $S\cong\MN{r}$ as star-algebras, and $\dim_{\C}(S)=r^2$. This is the single-block case
+    of the structure theorem for finite-dimensional $C^*$-algebras
     \cite[Proposition~\texttt{Csform}, lines~2082--2098]{SchumacherWerner2004QCA}
     for an algebra presented inside a matrix algebra
-    \cite{gap:sw04_csform_matrix_scope}, there is an $r\geq1$ with
-    \begin{align}
-        S            & \cong\MN{r}, \notag \\
-        \dim_{\C}(S) & =r^2,
-    \end{align}
-    where the first isomorphism is an isomorphism of star-algebras.
+    \cite{gap:sw04_csform_matrix_scope}.
 \end{lemma}
 
 \begin{proof}\leanok
     A star-subalgebra of a complex matrix algebra is semisimple, so it is
     isomorphic to a finite product $\prod_{k=1}^{m}\MN{d_k}$ with every
-    $d_k\geq1$.  The element that is the unit in the $k$-th coordinate and
-    zero in the others is central, hence by
-    (\ref{eq:qca_central_star_subalgebra_scalar_centre}) a multiple
-    $\lambda\mathbf 1$; comparing its $k$-th coordinate with another one gives
-    $\lambda=1$ and $\lambda=0$, so $m\leq1$.  The unit of $M_I(\C)$ is
-    nonzero because $I$ is nonempty, so $m=1$ and $S$ is a simple ring.  By the
+    $d_k\geq1$.  The unit of the $k$-th factor is central, hence by
+    (\ref{eq:qca_central_star_subalgebra_scalar_centre}) a multiple of $\mathbf 1$, which excludes a second factor.
+    Since $I$ is nonempty, $m=1$ and $S$ is a simple ring.  By the
     Wedderburn theorem over the algebraically closed field $\C$
     \cite[``A $*$-subalgebra with scalar centre is a full matrix
         algebra'']{QICLean2026Blueprint}, there are an $r\geq1$ and an
     isomorphism of $\C$-algebras $S\cong\MN{r}$, which preserves adjoints after
-    conjugation by a positive definite matrix.  Since a star-isomorphism is in
-    particular a $\C$-linear isomorphism
+    conjugation by a positive definite matrix.  The dimension is
     \cite[``Dimension of a subalgebra presented as a full matrix
-        algebra'']{QICLean2026Blueprint}, $\dim_{\C}(S)=\dim_{\C}\MN{r}=r^2$.
+        algebra'']{QICLean2026Blueprint}.
 \end{proof}
 
 Gross, Nesme, Vogts and Werner apply this conclusion to the site-indexed

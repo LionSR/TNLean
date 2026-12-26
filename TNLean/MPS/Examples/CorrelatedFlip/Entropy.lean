@@ -8,38 +8,36 @@ module
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
 public import TNLean.MPS.Examples.CorrelatedFlip.Operator
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
+import TNLean.Algebra.ClassicalMutualInformation
 import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
-import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 
 /-!
-# Finite-ring entropy obstruction for corrected CPSV16 Example 4.10
+# Entropies of corrected CPSV16 Example 4.10
 
-This module derives the four natural-logarithm block entropies of the corrected left-right
-correlated-flip tensor at flip probability one quarter from its established characteristic-
-polynomial roots. The resulting mutual-information difference is the exact positive logarithmic
-ratio certified in the correlated-flip arithmetic. Hence the corrected tensor has source zero
-correlation length but does not satisfy saturation of the area law.
+CPSV16 Example 4.10 claims `I_2 > I_1` for every flip probability `p ≠ 0, 1/2`, where `I_L` is
+the mutual information of `L` consecutive spins of the ring of four with the rest. For the
+corrected channel the difference `I_2 - I_1` is the mutual information of the labels of two
+consecutive bonds, for every `p` between zero and one. It is positive unless `p = 0`, `p = 1/2`,
+or `p = 1`.
 
 **Local fix (left-right correlated flip):** CPSV16 lines 901--902 repeat the left-qubit label. The
 tensor used here flips the left and right qubits of the same spin, as required by the Bell-pair
-network and the entropy values printed at source line 904. See
-`docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
+network and the entropy values printed at source line 904.
 
-**Scope restriction (fixed parameter and finite ring):** the spectra and exact entropy identities
-below are project-derived consequences of the corrected tensor at $p=1/4$ on the four-site ring.
-They do not assert the universal-in-$p$ statement printed in CPSV16 Example 4.10. See
-`docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
+**Local fix (the value `p = 1`):** the printed claim omits the exception `p = 1`, where the channel
+is a unitary on each spin and `I_2 = I_1`. See
+`docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex` for both corrections.
 
 ## Main results
 
-* `blockEntropy_one` through `blockEntropy_four`: the four block entropies equal the established
-  correlated-flip window entropies.
-* `mutualInfo_two_sub_one`: the exact logarithmic mutual-information difference.
-* `mutualInfo_two_sub_one_pos`: strict positivity from the certified arithmetic comparison.
-* `M_not_isSAL`: the corrected tensor does not satisfy saturation of the area law.
-* `M_isSourceZCL_and_not_isSAL`: the corrected tensor has source zero correlation length but is
-  not SAL.
+* `blockEntropy_one`, `blockEntropy_two`, `blockEntropy_three`, `blockEntropy_four`: the block
+  entropies for every `p`.
+* `mutualInfo_one_lt_two_iff`: `I_1 < I_2` if and only if `p` is none of `0`, `1/2`, `1`.
+* `mutualInfo_two_eq_one`: `I_2 = I_1` at `p = 1`, against the printed claim.
+* `M_isSourceZCL_and_not_isSAL`: zero correlation length without saturation of the area law.
+* `blockEntropy_quarter`, `mutualInfo_two_sub_one_quarter`: the values at `p = 1/4`.
 
 ## Reference
 
@@ -55,121 +53,158 @@ noncomputable section
 
 namespace MPOTensor.CPSVExample410Entropy
 
-open CPSVExample410Operator CPSVExample410Spectrum
+open CPSVExample410Operator CPSVExample410Spectrum CPSVExample410CorrelatedFlip Real
 
-/-- The one-site block entropy of the corrected $p=1/4$ tensor on the four-site ring equals the
-one-spin correlated-flip window entropy. This is a project-derived consequence of the spectrum,
-not a universal-in-$p$ claim from CPSV16. -/
+/-- An isometry preserves the entropy of a diagonal state. -/
+private lemma vonNeumannEntropy_of_eq_singleKrausMap {α β : Type*} [Fintype α] [DecidableEq α]
+    [Fintype β] [DecidableEq β] {ρ : Matrix β β ℂ} (hρ : ρ.IsHermitian) {w : α → ℝ}
+    (h : ∃ V : Matrix β α ℂ, Vᴴ * V = 1 ∧
+      ρ = singleKrausMap V (Matrix.diagonal fun x => (w x : ℂ))) :
+    vonNeumannEntropy ρ hρ = ∑ x, negMulLog (w x) := by
+  obtain ⟨V, hV, rfl⟩ := h
+  have hd : (Matrix.diagonal fun x => (w x : ℂ)).IsHermitian :=
+    Matrix.isHermitian_diagonal_of_self_adjoint _ (funext fun x => Complex.conj_ofReal (w x))
+  exact (vonNeumannEntropy_singleKraus_isometry V hV _ hd).trans
+    (Matrix.vonNeumannEntropy_diagonal w hd)
+
+variable {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+
+include hp0 hp1
+
+/-- One spin of the ring of four has entropy `2 log 2`. -/
 theorem blockEntropy_one :
-    blockEntropy M 4 1 (by omega) (M_isMPDO 4 (by omega)) =
-      CPSVExample410CorrelatedFlip.entropyOne := by
-  rw [blockEntropy_of_charpoly_roots_eq M (by omega) (M_isMPDO 4 (by omega))
-    (4 • {(1 / 4 : ℝ)})]
-  · rw [CPSVExample410CorrelatedFlip.entropyOne]
-    simp only [Multiset.map_nsmul, Multiset.map_singleton, Multiset.sum_nsmul,
-      Multiset.sum_singleton]
-    norm_num [CPSVExample410CorrelatedFlip.windowWeightOne, Fintype.sum_prod_type,
-      Fintype.sum_bool]
-  · rw [charpoly_roots_one]
-    simp only [Multiset.map_nsmul, Multiset.map_singleton]
-    norm_num
+    blockEntropy (M p) 4 1 (by omega) (M_isMPDO p 4 (by omega)) = 2 * log 2 :=
+  (vonNeumannEntropy_of_eq_singleKrausMap _
+    (exists_isometry_reducedBlockState_one hp0 hp1)).trans sum_negMulLog_windowWeightOne
 
-/-- The two-site block entropy of the corrected $p=1/4$ tensor on the four-site ring equals the
-two-spin correlated-flip window entropy. This identity is project-derived from the exact
-spectrum. -/
+/-- Two consecutive spins of the ring of four have entropy `2 log 2 + H(x₁)`, where `x₁` is the
+label of the bond between them. -/
 theorem blockEntropy_two :
-    blockEntropy M 4 2 (by omega) (M_isMPDO 4 (by omega)) =
-      CPSVExample410CorrelatedFlip.entropyTwo := by
-  rw [blockEntropy_of_charpoly_roots_eq M (by omega) (M_isMPDO 4 (by omega))
-    (8 • {(0 : ℝ)} + 4 • {(5 / 32 : ℝ)} + 4 • {(3 / 32 : ℝ)})]
-  · rw [CPSVExample410CorrelatedFlip.entropyTwo]
-    simp only [Multiset.map_add, Multiset.sum_add, Multiset.map_nsmul,
-      Multiset.sum_nsmul, Multiset.map_singleton, Multiset.sum_singleton]
-    norm_num [CPSVExample410CorrelatedFlip.windowWeightTwo,
-      CPSVExample410CorrelatedFlip.oneBondWeight_false,
-      CPSVExample410CorrelatedFlip.oneBondWeight_true, Fintype.sum_prod_type,
-      Fintype.sum_bool, Real.negMulLog]
-    ring
-  · rw [charpoly_roots_two]
-    simp only [Multiset.map_add, Multiset.map_nsmul, Multiset.map_singleton]
-    norm_num
+    blockEntropy (M p) 4 2 (by omega) (M_isMPDO p 4 (by omega)) =
+      2 * log 2 + Entropy.probabilityEntropy (oneBondWeight p) :=
+  (vonNeumannEntropy_of_eq_singleKrausMap _
+    (exists_isometry_reducedBlockState_two hp0 hp1)).trans (sum_negMulLog_windowWeightTwo p)
 
-/-- The three-site block entropy of the corrected $p=1/4$ tensor on the four-site ring equals the
-three-spin correlated-flip window entropy. This identity is project-derived from the exact
-spectrum. -/
+/-- Three consecutive spins of the ring of four have entropy `2 log 2 + H(x₁, x₂)`, where `x₁` and
+`x₂` are the labels of the two bonds between them. -/
 theorem blockEntropy_three :
-    blockEntropy M 4 3 (by omega) (M_isMPDO 4 (by omega)) =
-      CPSVExample410CorrelatedFlip.entropyThree := by
-  rw [blockEntropy_of_charpoly_roots_eq M (by omega) (M_isMPDO 4 (by omega))
-    (48 • {(0 : ℝ)} + 4 • {(7 / 64 : ℝ)} + 12 • {(3 / 64 : ℝ)})]
-  · rw [CPSVExample410CorrelatedFlip.entropyThree]
-    simp only [Multiset.map_add, Multiset.sum_add, Multiset.map_nsmul,
-      Multiset.sum_nsmul, Multiset.map_singleton, Multiset.sum_singleton]
-    norm_num [CPSVExample410CorrelatedFlip.windowWeightThree,
-      CPSVExample410CorrelatedFlip.twoBondWeight_false_false,
-      CPSVExample410CorrelatedFlip.twoBondWeight_of_pair_ne_false_false,
-      Fintype.sum_prod_type, Fintype.sum_bool, Real.negMulLog]
-    ring
-  · rw [charpoly_roots_three]
-    simp only [Multiset.map_add, Multiset.map_nsmul, Multiset.map_singleton]
-    norm_num
+    blockEntropy (M p) 4 3 (by omega) (M_isMPDO p 4 (by omega)) =
+      2 * log 2 + ∑ u, ∑ v, negMulLog (twoBondWeight p u v) :=
+  (vonNeumannEntropy_of_eq_singleKrausMap _
+    (exists_isometry_reducedBlockState_three hp0 hp1)).trans (sum_negMulLog_windowWeightThree p)
 
-/-- The four-site block entropy of the corrected $p=1/4$ tensor equals the bond-pattern entropy.
-This identity is project-derived from the exact full-state spectrum. -/
+/-- The state of the ring of four has the entropy of the distribution of the bond patterns. -/
 theorem blockEntropy_four :
-    blockEntropy M 4 4 (by omega) (M_isMPDO 4 (by omega)) =
-      CPSVExample410CorrelatedFlip.entropyFour := by
-  rw [blockEntropy_of_charpoly_roots_eq M (by omega) (M_isMPDO 4 (by omega))
-    (248 • {(0 : ℝ)} + {(41 / 128 : ℝ)} + 4 • {(15 / 128 : ℝ)} +
-      3 • {(9 / 128 : ℝ)})]
-  · rw [CPSVExample410CorrelatedFlip.entropyFour,
-      CPSVExample410CorrelatedFlip.bondWeight_eq_bondWeightValue]
-    simp only [Multiset.map_add, Multiset.sum_add, Multiset.map_nsmul,
-      Multiset.sum_nsmul, Multiset.map_singleton, Multiset.sum_singleton]
-    norm_num [CPSVExample410CorrelatedFlip.bondWeightValue, Fintype.sum_prod_type,
-      Fintype.sum_bool, Real.negMulLog]
-    ring
-  · rw [charpoly_roots_four]
-    simp only [Multiset.map_add, Multiset.map_nsmul, Multiset.map_singleton]
-    norm_num
+    blockEntropy (M p) 4 4 (by omega) (M_isMPDO p 4 (by omega)) =
+      ∑ t, negMulLog (bondWeight p t) :=
+  vonNeumannEntropy_of_eq_singleKrausMap _ (exists_isometry_reducedBlockState_four hp0 hp1)
 
-/-- On the four-site ring, the difference $I_2-I_1$ for the corrected $p=1/4$ tensor is one
-sixteenth of the logarithm of the exact project-derived rational ratio. -/
+/-- On the ring of four spins `I_2 - I_1` is the mutual information of the labels of two
+consecutive bonds. -/
 theorem mutualInfo_two_sub_one :
-    mutualInfoChain M 4 2 (by omega) (M_isMPDO 4 (by omega)) -
-        mutualInfoChain M 4 1 (by omega) (M_isMPDO 4 (by omega)) =
-      (1 / 16 : ℝ) * Real.log (((2 : ℝ) ^ 32 * 7 ^ 7) / (3 ^ 3 * 5 ^ 20)) := by
-  rw [mutualInfoChain_eq, mutualInfoChain_eq, blockEntropy_one, blockEntropy_two,
-    blockEntropy_three, blockEntropy_four]
-  simpa [CPSVExample410CorrelatedFlip.mutualInfoOne,
-    CPSVExample410CorrelatedFlip.mutualInfoTwo, two_mul] using
-    CPSVExample410CorrelatedFlip.mutualInfoTwo_sub_mutualInfoOne_eq
-
-/-- The exact mutual-information difference of the corrected $p=1/4$ tensor on the four-site
-ring is strictly positive. -/
-theorem mutualInfo_two_sub_one_pos :
-    0 < mutualInfoChain M 4 2 (by omega) (M_isMPDO 4 (by omega)) -
-      mutualInfoChain M 4 1 (by omega) (M_isMPDO 4 (by omega)) := by
-  rw [mutualInfo_two_sub_one]
-  exact mul_pos (by norm_num)
-    CPSVExamples410411Arithmetic.example410_log_ratio_pos
+    mutualInfoChain (M p) 4 2 (by omega) (M_isMPDO p 4 (by omega)) -
+        mutualInfoChain (M p) 4 1 (by omega) (M_isMPDO p 4 (by omega)) =
+      Entropy.classicalMutualInformation (twoBondWeight p) := by
+  rw [mutualInfoChain_eq, mutualInfoChain_eq, blockEntropy_one hp0 hp1, blockEntropy_two hp0 hp1,
+    blockEntropy_three hp0 hp1, Entropy.classicalMutualInformation,
+    (marginals_twoBondWeight p).1, (marginals_twoBondWeight p).2]
+  ring
 
 -- Keep `mutualInfoChain` opaque: `Real.lt` would otherwise unfold the explicit entropies.
-attribute [local irreducible] mutualInfoChain in
-/-- The corrected $p=1/4$ tensor from CPSV16 Example 4.10 does not satisfy saturation of the
-area law. -/
-theorem M_not_isSAL : ¬ IsSAL M := by
-  intro hSAL
-  have hEq := mutualInfoChain_eq_of_isSAL M hSAL (N := 4) (L := 1) (L' := 2)
-    (by omega) (by omega) (by omega) (by omega)
-  have hPos := mutualInfo_two_sub_one_pos
-  rw [hEq] at hPos
-  linarith
+attribute [local irreducible] mutualInfoChain
 
-/-- The corrected $p=1/4$ left-right correlated-flip tensor has the source zero-correlation-
-length relation but does not satisfy saturation of the area law. This fixed-parameter conclusion
-does not assert the universal-in-$p$ statement printed in CPSV16 Example 4.10. -/
-theorem M_isSourceZCL_and_not_isSAL : IsSourceZCL M ∧ ¬ IsSAL M :=
-  ⟨CPSVExample410Operator.M_isSourceZCL, M_not_isSAL⟩
+/-- **CPSV16 Example 4.10, corrected.** On the ring of four spins `I_1 < I_2` if and only if the
+flip probability `p` is none of `0`, `1/2`, `1`. The source (arXiv:1606.00608, line 904) claims
+the inequality for every `p ≠ 0, 1/2`. -/
+theorem mutualInfo_one_lt_two_iff :
+    mutualInfoChain (M p) 4 1 (by omega) (M_isMPDO p 4 (by omega)) <
+        mutualInfoChain (M p) 4 2 (by omega) (M_isMPDO p 4 (by omega)) ↔
+      p ≠ 0 ∧ p ≠ 1 / 2 ∧ p ≠ 1 := by
+  rw [← sub_pos, mutualInfo_two_sub_one hp0 hp1, twoBondWeight_mutualInformation_pos_iff hp0 hp1]
+
+omit hp0 hp1 in
+/-- The claim `I_2 > I_1` of CPSV16 Example 4.10 (arXiv:1606.00608, line 904) fails at `p = 1`. -/
+theorem mutualInfo_two_eq_one :
+    mutualInfoChain (M 1) 4 2 (by omega) (M_isMPDO 1 4 (by omega)) =
+      mutualInfoChain (M 1) 4 1 (by omega) (M_isMPDO 1 4 (by omega)) := by
+  rw [← sub_eq_zero, mutualInfo_two_sub_one zero_le_one le_rfl]
+  refine le_antisymm (not_lt.mp fun h => ?_) (Entropy.classicalMutualInformation_nonneg
+    (isJointDistribution_twoBondWeight zero_le_one le_rfl))
+  exact ((twoBondWeight_mutualInformation_pos_iff zero_le_one le_rfl).mp h).2.2 rfl
+
+/-- The corrected tensor of CPSV16 Example 4.10 does not satisfy saturation of the area law,
+unless the flip probability is `0`, `1/2`, or `1`. -/
+theorem M_not_isSAL (h0 : p ≠ 0) (h2 : p ≠ 1 / 2) (h1 : p ≠ 1) : ¬ IsSAL (M p) := by
+  intro hSAL
+  have hlt := (mutualInfo_one_lt_two_iff hp0 hp1).mpr ⟨h0, h2, h1⟩
+  exact hlt.ne (mutualInfoChain_eq_of_isSAL (M p) hSAL (N := 4) (L := 1) (L' := 2)
+    (by omega) (by omega) (by omega) (by omega))
+
+/-- **CPSV16 Example 4.10, corrected** (arXiv:1606.00608, lines 897--905): zero correlation length
+without saturation of the area law, for every flip probability other than `0`, `1/2`, and `1`. -/
+theorem M_isSourceZCL_and_not_isSAL (h0 : p ≠ 0) (h2 : p ≠ 1 / 2) (h1 : p ≠ 1) :
+    IsSourceZCL (M p) ∧ ¬ IsSAL (M p) :=
+  ⟨CPSVExample410Operator.M_isSourceZCL hp0 hp1, M_not_isSAL hp0 hp1 h0 h2 h1⟩
+
+omit hp0 hp1
+
+/-! ### The values at `p = 1/4` -/
+
+private lemma negMulLog_div_two_pow {a : ℝ} (ha : a ≠ 0) (k : ℕ) :
+    negMulLog (a / 2 ^ k) = a / 2 ^ k * (k * log 2 - log a) := by
+  rw [negMulLog, log_div ha (by positivity), log_pow]
+  ring
+
+/-- The block entropies at flip probability `1/4`. Divided by `log 2` they are the values `2`,
+`2.9544`, `3.8802`, and `2.7839` printed in CPSV16 Example 4.10 (arXiv:1606.00608, line 904); this
+confirms the correction of the channel. -/
+theorem blockEntropy_quarter :
+    blockEntropy (M (1 / 4)) 4 1 (by omega) (M_isMPDO _ 4 (by omega)) = 2 * log 2 ∧
+    blockEntropy (M (1 / 4)) 4 2 (by omega) (M_isMPDO _ 4 (by omega)) =
+      5 * log 2 - 5 / 8 * log 5 - 3 / 8 * log 3 ∧
+    blockEntropy (M (1 / 4)) 4 3 (by omega) (M_isMPDO _ 4 (by omega)) =
+      6 * log 2 - 7 / 16 * log 7 - 9 / 16 * log 3 ∧
+    blockEntropy (M (1 / 4)) 4 4 (by omega) (M_isMPDO _ 4 (by omega)) =
+      7 * log 2 - 41 / 128 * log 41 - 57 / 64 * log 3 - 15 / 32 * log 5 := by
+  have h0 : (0 : ℝ) ≤ 1 / 4 := by norm_num
+  have h1 : (1 / 4 : ℝ) ≤ 1 := by norm_num
+  have h9 : log 9 = 2 * log 3 := by
+    rw [show (9 : ℝ) = 3 ^ 2 by norm_num, log_pow]
+    norm_num
+  have h15 : log 15 = log 3 + log 5 := by
+    rw [← log_mul (by norm_num) (by norm_num)]
+    norm_num
+  have e3 := negMulLog_div_two_pow (a := 3) (by norm_num) 3
+  have e5 := negMulLog_div_two_pow (a := 5) (by norm_num) 3
+  have f3 := negMulLog_div_two_pow (a := 3) (by norm_num) 4
+  have f7 := negMulLog_div_two_pow (a := 7) (by norm_num) 4
+  have g41 := negMulLog_div_two_pow (a := 41) (by norm_num) 7
+  have g15 := negMulLog_div_two_pow (a := 15) (by norm_num) 7
+  have g9 := negMulLog_div_two_pow (a := 9) (by norm_num) 7
+  rw [h15] at g15
+  rw [h9] at g9
+  norm_num at e3 e5 f3 f7 g41 g15 g9
+  refine ⟨blockEntropy_one h0 h1, ?_, ?_, ?_⟩
+  · rw [blockEntropy_two h0 h1]
+    norm_num [Entropy.probabilityEntropy, oneBondWeight, e3, e5]
+    ring
+  · rw [blockEntropy_three h0 h1]
+    norm_num [twoBondWeight, f3, f7]
+    ring
+  · rw [blockEntropy_four h0 h1, bondWeight_eq_bondWeightValue]
+    norm_num [bondWeightValue, Fintype.sum_prod_type, g41, g15, g9]
+    ring
+
+/-- The difference `I_2 - I_1` at flip probability `1/4`. -/
+theorem mutualInfo_two_sub_one_quarter :
+    mutualInfoChain (M (1 / 4)) 4 2 (by omega) (M_isMPDO _ 4 (by omega)) -
+        mutualInfoChain (M (1 / 4)) 4 1 (by omega) (M_isMPDO _ 4 (by omega)) =
+      (1 / 16 : ℝ) * log (((2 : ℝ) ^ 32 * 7 ^ 7) / (3 ^ 3 * 5 ^ 20)) := by
+  obtain ⟨h1, h2, h3, -⟩ := blockEntropy_quarter
+  rw [mutualInfoChain_eq, mutualInfoChain_eq, h1, h2, h3,
+    log_div (by norm_num) (by norm_num), log_mul (by norm_num) (by norm_num),
+    log_mul (by norm_num) (by norm_num), log_pow, log_pow, log_pow, log_pow]
+  push_cast
+  ring
 
 end MPOTensor.CPSVExample410Entropy

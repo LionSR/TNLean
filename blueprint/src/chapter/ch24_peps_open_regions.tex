@@ -1,11 +1,18 @@
 \section{Open regions and their physical cuts}%
 \label{sec:peps_open_regions}
 
-A finite region of a PEPS contracts to an open tensor whose virtual legs are
-the bonds leaving the region. This section introduces the open tensor, cuts
-the physical vector along the boundary of a region, and defines the canonical
-regions of regular tensors, with and without group elements inserted on their
-bonds.
+\begin{tntensors}
+    \tndeclare{A,A_v}{peps, gray}
+    \tndeclare{T_R,T_{R^c}}{block, gray, up[heavy]}
+    \tndeclare{K}{matrix, gray, bond[heavy]}
+    \tndeclare{P}{matrix, paper, bond[heavy]}
+    \tndeclare{B^{\mathsf T}}{matrix, gray, bond[heavy]}
+    \tndeclare{P_v}{gate, paper, physical[heavy]}
+    \tndeclare{F,F_v}{gate, yellow}
+    \tndeclare{L}{gate, gray}
+    \tndeclare{U_g}{gate, red, physical[heavy]}
+    \tndeclare{u,u_e}{matrix, red}
+\end{tntensors}
 
 \begin{definition}[The open tensor of a finite region]%
     \label{def:peps_open_region_contraction}
@@ -20,48 +27,51 @@ bonds.
     For a region $R$ in a finite PEPS graph, let $T_R(\mu;\sigma)$ be
     the contraction of its site tensors with physical configuration
     $\sigma$, fixing the crossing-bond labels $\mu$ and summing only
-    the internal-bond labels. It defines the linear map from the
-    crossing virtual indices to the physical system of $R$.
-    No edge wholly outside $R$ enters this contraction. This is the
-    finite-region tensor used when blocking and cutting the PEPS in
+    the internal-bond labels, for a rectangle of six sites
+    \begin{tnmath}
+        \[ T_R = \tn[lattice]{ A \for x=1..3, y=1..2 } \]
+    \end{tnmath}
+    It defines the linear map from the
+    crossing virtual indices to the physical system of $R$
     \cite[Section~6, proof of Theorem~6.9]{Schuch2010PEPS}.
 \end{definition}
 
 \begin{lemma}[Exact contraction across a physical cut]%
     \label{thm:peps_open_region_cut}
-    \lean{TNLean.PEPS.regionBlockedWeight_eq_exterior_mul_openRegionWeight,
+    \lean{TNLean.PEPS.stateCoeff_eq_openRegionComplement,
+        TNLean.PEPS.regionBlockedWeight_eq_exterior_mul_openRegionWeight,
         TNLean.PEPS.regionExteriorMultiplicity_eq_prod,
         TNLean.PEPS.regionInteriorBondProd_eq_exterior_mul_exterior,
-        TNLean.PEPS.regionExteriorMultiplicity_ne_zero,
-        TNLean.PEPS.stateCoeff_eq_openRegionComplement,
-        TNLean.PEPS.stateCoeff_eq_openRegionComplement_of_regularBonds}
+        TNLean.PEPS.regionExteriorMultiplicity_ne_zero}
     \leanok
     \uses{def:peps_open_region_contraction}
-    Suppose every bond space has positive dimension. The coefficient
-    of the PEPS at physical configurations $\sigma$ on $R$ and $\tau$
-    on its complement is exactly
-    \begin{align}
-        \psi(\sigma,\tau)=\sum_\mu T_R(\mu;\sigma)T_{R^c}(\mu;\tau).
-        \label{eq:peps_open_region_cut}
-    \end{align}
-    In particular this holds for regular bonds of any finite group.
+    The coefficient of the PEPS at physical configurations $\sigma$ on $R$
+    and $\tau$ on its complement is
+    \begin{tnmath}
+        \begin{equation}
+            \psi(\sigma,\tau) = \tn{ T_R : up=\sigma & & T_{R^c} : up=\tau \\ \mu : below \wire T_R, T_{R^c} : heavy }
+            \label{eq:peps_open_region_cut}
+        \end{equation}
+    \end{tnmath}
+    for arbitrary bond dimensions, zero included.
     If the region coefficient is instead defined by summing global
     edge assignments, it equals $T_R$ multiplied by the product of
     the dimensions of all edges wholly outside $R$.
 
-    This is an exact finite-region contraction identity. For $G$-isometric tensors,
-    Lemma~\ref{thm:peps_connected_regular_region_gram} shows that its cut maps are
-    multiples of isometries on the invariant boundary space, as used in
+    For $G$-isometric tensors the cut maps $T_R$ and $T_{R^c}$ are multiples of isometries on the invariant boundary space
+    (Lemma~\ref{thm:peps_connected_regular_region_gram}), as used in
     \cite[Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    Splitting each edge assignment into its incident and exterior parts separates
-    the exterior labels, which do not occur in any tensor of $R$ and therefore sum
-    to the stated multiplicity. Applying the existing coefficient
-    identity for the globally indexed region tensors on the two sides multiplies
-    their exterior multiplicities to the product of all
-    non-crossing bond dimensions; cancelling this nonzero product
-    gives (\ref{eq:peps_open_region_cut}). Regular bond dimensions are $|G|>0$.
+    The labels of the edges wholly outside $R$ occur in no tensor of $R$, and their sum is the stated multiplicity.
+    Suppose first that every bond space has positive dimension.
+    The coefficient identity for the globally indexed region tensors on the two sides then carries the product of all
+    non-crossing bond dimensions on either side; cancelling this nonzero product
+    gives (\ref{eq:peps_open_region_cut}).
+    If some bond space is zero, there is no global virtual configuration, and $\psi=0$. Incident-edge
+    configurations on both $R$ and $R^c$ would give a global one, by taking at each edge the label
+    of an incident region. So one of $T_R,T_{R^c}$ has no virtual configuration, and both sides
+    of (\ref{eq:peps_open_region_cut}) are zero.
 \end{proof}
 
 \begin{definition}[Regular coordinates of the physical cut]%
@@ -99,7 +109,7 @@ bonds.
     Let $b\geq1$ and let $G$ act on $G^b$ by simultaneous left
     multiplication. Its invariant functions have dimension $|G|^{b-1}$.
     In the invariant-boundary calculation used in the proof of
-    \cite[Theorem~6.9]{Schuch2010PEPS}, writing $a=(a_0,\ldots,a_{b-1})$ makes the relative coordinates
+    \cite[Theorem~6.9]{Schuch2010PEPS}, with $a=(a_0,\ldots,a_{b-1})$, the relative coordinates
     $(a_0^{-1}a_i)_{i=1}^{b-1}$ label the orbits, and the equal-weight orbit
     vectors form an orthogonal basis, each of squared norm $|G|$.
 \end{lemma}
@@ -192,28 +202,24 @@ bonds.
     simultaneous left translation of all its virtual group labels.
     Then the open tensor of every region is invariant under
     simultaneous left translation of its crossing labels. Consequently
-    $AP=A$ and the physical cut satisfies
-    \begin{align}
-        K=AB^{\mathsf T}=APB^{\mathsf T},\qquad
-        ACB^{\mathsf T}=\frac{K}{\sqrt r},
-        \quad C=\frac P{\sqrt r},\quad r=|G|^n.
-        \label{eq:peps_open_region_projector_cut}
-    \end{align}
+    $AP=A$ and, with $C=P/\sqrt r$ and $r=|G|^n$, the physical cut satisfies
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ K } = \tn{ A : matrix, gray, bond[heavy] & B^{\mathsf T} } = \tn{ A : matrix, gray, bond[heavy] & P & B^{\mathsf T} }
+            = \sqrt r\; \tn{ A : matrix, gray, bond[heavy] & C : matrix, paper, bond[heavy] & B^{\mathsf T} }
+            \label{eq:peps_open_region_projector_cut}
+        \end{equation}
+    \end{tnmath}
     In the group bases of regular and dual regular legs, this is the
     inherited boundary symmetry of the proof of
-    \cite[Theorem~6.9]{Schuch2010PEPS}. It identifies the contraction
-    with evaluation on the virtual boundary state, up to the scalar
-    $\sqrt r$ in (\ref{eq:peps_open_region_projector_cut}). It does not assert isometry of $A,B$ or normalization of
-    the physical vector.
+    \cite[Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_open_region_cut}
     Translating every incident-edge assignment by the same group element
     permutes the internal summation and translates the crossing
     labels, while local invariance leaves the product of site coefficients
-    unchanged. Averaging this symmetry gives $AP=A$. The exact cut
-    identity gives $K=AB^{\mathsf T}$, and inserting $P$ and then
-    $C=P/\sqrt r$ yields the remaining formulas.
+    unchanged. Averaging this symmetry gives $AP=A$, and (\ref{eq:peps_open_region_cut}) is $K=AB^{\mathsf T}$.
 \end{proof}
 
 \begin{lemma}[Physical maps commute with the open-region contraction]%
@@ -230,30 +236,22 @@ bonds.
     \leanok
     \uses{def:peps_open_region_contraction}
     For a region $R$, let $F_v$ be a physical matrix at each vertex, allowing
-    different input and output dimensions at different vertices. Their product
-    matrix is
-    \begin{align}
-        F_R(\tau,\sigma)=\prod_{v\in R}F_v(\tau_v,\sigma_v).
-    \end{align}
-    Then $(FL)_R=F_RL_R$, $(F^\dagger)_R=F_R^\dagger$, and identity local maps
+    different input and output dimensions at different vertices. Put $F_R=\bigotimes_{v\in R}F_v$. Then $(FL)_R=F_RL_R$, $(F^\dagger)_R=F_R^\dagger$, and identity local maps
     give the identity on the physical space of the region. In particular,
     local isometries give an isometry $F_R$.
 
     For the physical operation on a block in
-    \cite[\S6.1, accessible virtual coordinates]{Schuch2010PEPS}, applying $F_R$ to the open-region tensor is the contraction of the
-    transformed site coefficients:
-    \begin{align}
-        (F_R T_R)(\tau,\mu)=
-        \sum_{\eta:\eta|_{\partial R}=\mu}
-        \prod_{v\in R}\sum_s F_v(\tau_v,s)A_v(s,\eta|_v).
-    \end{align}
+    \cite[\S6.1, accessible virtual coordinates]{Schuch2010PEPS}, $F_RT_R$ is the open-region tensor of the site tensors
+    $F_vA_v$. On a row of sites,
+    \begin{tnmath}
+        \[ \tn[gap=.5]{ F_R : gate, yellow, wide=4 & & & \\ T_R : mps, gray, wide=4, up*4 & & & }
+            = \tn[gap=.5]{ F_{v_1} : gate, yellow & F_{v_2} : gate, yellow & \cdots & F_{v_k} : gate, yellow \\ A_{v_1} : mps, gray & A_{v_2} : mps, gray & \cdots & A_{v_k} : mps, gray } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Expanding the matrix products and interchanging the finite sums over physical
-    and virtual labels factors the sum over independent physical labels at
-    each vertex. Composition follows from the same finite distributivity;
-    complex conjugation gives the adjoint identity. Applying these identities
-    to $F_v^\dagger F_v=\mathbb 1$ proves the isometry assertion.
+    The sums over the physical labels of different vertices are independent, so they may be carried out before those over the
+    virtual labels. This also gives $(FL)_R=F_RL_R$; complex conjugation gives the adjoint, and
+    $F_v^\dagger F_v=\mathbb 1$ the isometry.
 \end{proof}
 
 \begin{definition}[Local regular Gram kernel]%
@@ -289,12 +287,16 @@ bonds.
     \leanok
     \uses{def:peps_regular_site_gram}
     If $A_v$ is $G$-isometric, there is $c_v>0$ such that
-    \begin{align}
-        \sum_s\overline{a_v(\eta;s)}a_v(\theta;s)
-        =\frac{c_v}{|G|}\sum_{g\in G}
-        \mathbf 1_{\{\eta=g\theta\}}.
-        \label{eq:peps_regular_site_gram}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \sum_s\overline{a_v(\eta;s)}a_v(\theta;s)
+            = \tn{ A_v^\dagger : gate, gray, up[heavy]=\eta \\ A_v : gate, gray, down[heavy]=\theta }
+            = c_v\, \tn{ P_v : up=\eta, down=\theta }
+            =\frac{c_v}{|G|}\sum_{g\in G}
+            \mathbf 1_{\{\eta=g\theta\}}.
+            \label{eq:peps_regular_site_gram}
+        \end{equation}
+    \end{tnmath}
     Its coefficients are invariant under simultaneous left translation;
     this invariance already follows from $G$-injectivity.
     This is the group-basis form of
@@ -302,10 +304,7 @@ bonds.
     convention of \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 \begin{proof}\leanok
-    The defining adjoint identity is $A_v^\dagger A_v=c_vP_v$.
-    Evaluating both sides in the group basis gives
-    (\ref{eq:peps_regular_site_gram}).
-    The identity $A_vU_g=A_v$ gives coefficient invariance.
+    The identity $A_v^\dagger A_v=c_vP_v$ defines $G$-isometry. The identity $A_vU_g=A_v$ gives coefficient invariance.
 \end{proof}
 
 \begin{definition}[Canonical half-edge coordinates and local regular-projector site]%
@@ -337,8 +336,11 @@ bonds.
     \leanok
     \uses{def:peps_regular_projector_open_region,def:peps_g_injective}
     Let $A_v$ be a regular $G$-injective site map on $E_v$ with invariant
-    averaging projector $P_v$. Then $A_vP_v=A_v$, and there exists a local
-    matrix $F_v$ satisfying $F_vA_v=P_v$. If $A_v$ is regular $G$-isometric
+    averaging projector $P_v$. There exists a local matrix $F_v$ such that
+    \begin{tnmath}
+        \[ \tn{ A_v : gate, gray, down[heavy] \\ P_v } = \tn{ A_v : gate, gray, down[heavy] }, \qquad \tn{ F_v : up[heavy] \\ A_v : gate, gray, down[heavy] } = \tn{ P_v }. \]
+    \end{tnmath}
+    If $A_v$ is regular $G$-isometric
     with positive factor $c_v>0$, one may take $F_v=c_v^{-1}A_v^\dagger$,
     giving $c_v^{-1}A_v^\dagger A_v=P_v$.
 \end{lemma}
@@ -346,10 +348,7 @@ bonds.
 \begin{proof}\leanok
     \uses{thm:peps_regular_site_gram}
     Virtual invariance averaged over $G$ gives $A_vP_v=A_v$. A left inverse
-    on the invariant subspace supplies $F_vA_v=P_v$ for any regular
-    $G$-injective site; when $A_v$ is regular $G$-isometric with factor
-    $c_v>0$, the local Gram identity $A_v^\dagger A_v=c_vP_v$ yields
-    $c_v^{-1}A_v^\dagger A_v=P_v$.
+    on the invariant subspace supplies $F_v$; in the $G$-isometric case $A_v^\dagger A_v=c_vP_v$.
 \end{proof}
 
 \begin{definition}[Regular bonds with inserted group operators]%
@@ -370,7 +369,10 @@ bonds.
         \end{cases}
     \end{align}
     and contracting the internal bonds with a fixed crossing configuration
-    gives the open map $T_R^u$.
+    gives the open map $T_R^u$, with a $u_e$ at every dot:
+    \begin{tnmath}
+        \[ T_R^u = \tn[lattice, gap=1.3]{ A \for x=1..3, y=1..2 \\ u : matrix, red, dot, label=none \at (x+.5,y) \for x=0..3, y=1..2 \\ u : matrix, red, dot, label=none \at (x,y+.5) \for x=1..3, y=0..2 } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[The canonical projector region with bond insertions]%
@@ -415,21 +417,16 @@ bonds.
         \left(\bigotimes_{v\in R}A_v\right)B_R^u(\theta)=T_R^u(\theta).
     \end{align}
     If the sites are $G$-isometric with factors $c_v>0$, one may take
-    $F_v=c_v^{-1}A_v^\dagger$. No connectedness or global Gram formula
-    is required. These are the accessibility identities of
+    $F_v=c_v^{-1}A_v^\dagger$. These are the accessibility identities of
     \cite[Observation after Lemma~6.3]{Schuch2010PEPS}, extended
     algebraically to arbitrary bond insertions.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_open_region_accessibility,thm:peps_region_physical_maps}
-    Applying the physical product map inside the contraction preserves
-    the local identity $F_vA_v=P_v$ at the modified
-    virtual label $\eta^u|_{E_v}$, proving the forward equality.
-    In the reverse direction, $A_vP_v=A_v$ gives
-    $A_vF_vA_v=A_v$ at the modified label, and expanding the local
-    averages yields the finite-sum formula
-    (\ref{eq:peps_twisted_projector_region}) for $B_R^u$.
+    By Lemma~\ref{thm:peps_region_physical_maps} the maps act inside the contraction, at the modified virtual labels
+    $\eta^u|_{E_v}$. There $F_vA_v=P_v$ and $A_vP_v=A_v$. Expanding the averages $P_v$ gives
+    (\ref{eq:peps_twisted_projector_region}).
 \end{proof}
 
 \begin{lemma}[The torus closure as a twisted graph contraction]%
@@ -455,20 +452,21 @@ bonds.
     \uses{def:peps_torus_g_closure,def:peps_regular_twisted_region}
     On a torus of width and height at least three, the four incident
     graph edges are exactly the top, right, down and left virtual legs.
-    The closure vector $\psi_{g,h}$ equals the contraction of
-    the graph tensor with ordered-head assignment
+    The closure vector is the contraction of the graph tensor with
     \begin{align}
         u_e=
         \begin{cases}
             h^{-1}, & e\text{ is a horizontal wrap bond}, \\
             g,      & e\text{ is a vertical wrap bond},   \\
-            1,      & \text{otherwise}.
+            1,      & \text{otherwise}
         \end{cases}
     \end{align}
+    at the ordered heads:
+    \begin{tnmath}
+        \[ \psi_{g,h} = \tn[lattice, periodic=xy]{ A \for x=1..4, y=1..3 \\ h : red, label=none \along (4.5,.4), (4.5,3.6) \\ g : blue, label=none \along (.4,3.5), (4.6,3.5) \\ "$h$" : red \at (4.5,.1) \\ "$g$" : blue \at (.1,3.5) } \]
+    \end{tnmath}
     Its coefficient vector across any region cut is the twisted
-    physical cut state. No commutativity or isometry assumption is
-    required for these contraction identities. The circumference
-    restriction ensures that the simple graph distinguishes all four
+    physical cut state. At circumference three or more the simple graph distinguishes all four
     incident virtual legs \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 
@@ -479,6 +477,5 @@ bonds.
     the other endpoint gives the native head. At a vertical wrap bond,
     the ordered head is the native head, so the assignment is $g$.
     All four site labels then coincide with those of the native closure
-    contraction under a bijective change of labels, and reading the resulting
-    identity in the two sets of physical cut coordinates gives the cut statements.
+    contraction under a bijective change of labels.
 \end{proof}

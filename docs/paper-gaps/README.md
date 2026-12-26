@@ -18,10 +18,12 @@ notes, are in the QICLean repository and are published at
 ## Pérez-García, Verstraete, Wolf, Cirac, *Matrix product state representations*, arXiv:quant-ph/0608197
 
 - [`pgvwc07_direct_sum_input`](pgvwc07_direct_sum_input.tex) (local correction, resolved): The Direct-Sum Input from the Older MPS Representation Paper
+- [`pgvwc07_ground_state_dichotomy`](pgvwc07_ground_state_dichotomy.tex) (false source, resolved): The Bond Dimension of Frustration-Free Ground States Without Uniqueness
 - [`pgvwc07_half_chain_spectrum_conventions`](pgvwc07_half_chain_spectrum_conventions.tex) (scope restriction, resolved): Half-Chain Spectrum: Canonical Orientation, Normalization, and Decay
 - [`pgvwc07_intertwiner_chain_off_by_one`](pgvwc07_intertwiner_chain_off_by_one.tex) (local correction, resolved): The Intertwiner Count in the Quadratic Reconstruction Argument
 - [`pgvwc07_open_parent_domain`](pgvwc07_open_parent_domain.tex) (local correction, resolved): The Domain of the Varying-Bond Open Parent Theorem
 - [`pgvwc07_periodic_decomposition_scope`](pgvwc07_periodic_decomposition_scope.tex) (scope restriction, resolved): Scope of the Formal Periodic Decomposition Relative to PGVWC07
+- [`pgvwc07_printed_statements`](pgvwc07_printed_statements.tex) (local correction, resolved): Four Printed Statements of the Matrix Product State Representations Paper
 - [`pgvwc07_quadratic_reconstruction_phase`](pgvwc07_quadratic_reconstruction_phase.tex) (false source, resolved): Global Phase Freedom in the PGVWC07 Quadratic Reconstruction System
 - [`pgvwc07_sequential_no_ancilla_two_sites`](pgvwc07_sequential_no_ancilla_two_sites.tex) (local correction, resolved): Sequential Generation Without an Ancilla Needs Two Sites
 - [`pgvwc07_sequential_with_ancilla_positive_length`](pgvwc07_sequential_with_ancilla_positive_length.tex) (local correction, resolved): Sequential Generation With an Ancilla: Nonempty Chains and Ancillas
@@ -29,6 +31,7 @@ notes, are in the QICLean repository and are published at
 - [`pgvwc07_ti_canonical_form_positive_blocks`](pgvwc07_ti_canonical_form_positive_blocks.tex) (local correction, resolved): Positive Block Dimensions in the PGVWC07 Canonical Form
 - [`pgvwc07_ti_canonical_form_scope`](pgvwc07_ti_canonical_form_scope.tex) (scope restriction, resolved): Scope of the Formal Canonical-Form Reductions Relative to PGVWC07
 - [`pgvwc07_ti_uniqueness_scope`](pgvwc07_ti_uniqueness_scope.tex) (scope restriction, resolved): Scope of the Formal Block-Separation Lemmas Relative to PGVWC07 Uniqueness
+- [`pgvwc07_w_state_bond_dimension_two`](pgvwc07_w_state_bond_dimension_two.tex) (local correction, resolved): The W State and Translation-Invariant Matrices of Size Two
 
 ## Cirac, Pérez-García, Schuch, Verstraete, *Matrix product density operators: renormalization fixed points and boundary theories*, arXiv:1606.00608
 
@@ -47,7 +50,7 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_bnt_uniqueness_zero_coefficient`](cpsv16_bnt_uniqueness_zero_coefficient.tex) (clarification, resolved): The Nonzero-Coefficient Convention for CPSV16 Canonical Forms
 - [`cpsv16_canonical_form_renormalization_flow_phase_gap`](cpsv16_canonical_form_renormalization_flow_phase_gap.tex) (false source, resolved): A Phase Obstruction to Canonical-Form Renormalization-Flow Convergence
 - [`cpsv16_cf_normalization_and_proportional_comparison`](cpsv16_cf_normalization_and_proportional_comparison.tex) (unfaithful, resolved): Canonical-Form Weight Normalization and the Proportional MPV Comparison
-- [`cpsv16_commuting_form_to_sal`](cpsv16_commuting_form_to_sal.tex) (scope restriction, resolved): The Commuting-Form-to-SAL Implication for Simple MPDOs
+- [`cpsv16_commuting_form_to_sal`](cpsv16_commuting_form_to_sal.tex) (local correction, resolved): The Commuting-Form-to-SAL Implication for Simple MPDOs
 - [`cpsv16_decorrelation_slice_expansion_fix`](cpsv16_decorrelation_slice_expansion_fix.tex) (clarification, resolved): The marginal-support expansion in CPSV16 Appendix D.2
 - [`cpsv16_equalMPS_gauge_phase_gap`](cpsv16_equalMPS_gauge_phase_gap.tex) (unfaithful, resolved): CPSV16 Lemma `equalMPS` Gauge-Phase Components and Resolution
 - [`cpsv16_exact_arithmetic_scope`](cpsv16_exact_arithmetic_scope.tex) (scope restriction, resolved): Exact arithmetic scope for CPSV16 Examples 4.10 and 4.11
@@ -58,8 +61,8 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_fixed_block_cancellation`](cpsv16_fixed_block_cancellation.tex) (local correction, resolved): The Fixed-Block Step in the Proof of the Proportional Fundamental Theorem
 - [`cpsv16_global_vs_persector_unit_witness`](cpsv16_global_vs_persector_unit_witness.tex) (clarification, resolved): Global and Per-Sector Unit-Weight Witnesses in the CPSV16 BNT Argument
 - [`cpsv16_gsnnch_sector_decomposition`](cpsv16_gsnnch_sector_decomposition.tex) (local correction, resolved): The Sector Decomposition in the GSNNCH Definition of Cirac–Pérez-García–Schuch–Verstraete
-- [`cpsv16_mpdo_zcl_correlation_length_boundary`](cpsv16_mpdo_zcl_correlation_length_boundary.tex) (scope restriction, resolved): The Positive-Gap Boundary for Distance- and Length-Independent MPDO Correlations
-- [`cpsv16_nncph_ground_state_scope`](cpsv16_nncph_ground_state_scope.tex) (scope restriction, open): The NNCPH ground-state clause in Cirac–Perez-Garcia–Schuch–Verstraete 2016
+- [`cpsv16_mpdo_zcl_correlation_length_boundary`](cpsv16_mpdo_zcl_correlation_length_boundary.tex) (false source, resolved): The Positive-Gap Boundary for Distance- and Length-Independent MPDO Correlations
+- [`cpsv16_nncph_ground_state_scope`](cpsv16_nncph_ground_state_scope.tex) (scope restriction, resolved): The NNCPH ground-state clause in Cirac–Perez-Garcia–Schuch–Verstraete 2016
 - [`cpsv16_nonzero_proportionality_reading`](cpsv16_nonzero_proportionality_reading.tex) (clarification, resolved): Projective Reading of Proportional MPVs in CPSV16
 - [`cpsv16_parent_commuting_hamiltonian_scope`](cpsv16_parent_commuting_hamiltonian_scope.tex) (scope restriction, resolved): The parent commuting Hamiltonian condition in Cirac–Perez-Garcia–Schuch–Verstraete 2016
 - [`cpsv16_parent_hamiltonian_range_short_ring`](cpsv16_parent_hamiltonian_range_short_ring.tex) (local correction, resolved): Blocking and the Parent-Hamiltonian Range in CPSV16
@@ -68,12 +71,12 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_prop_c15_blocking_channel_false`](cpsv16_prop_c15_blocking_channel_false.tex) (false source, resolved): The SAL–ZCL Blocking-Channel Conclusion of CPSV16 Proposition C.15 Is False
 - [`cpsv16_proportional_length_scalar_gap`](cpsv16_proportional_length_scalar_gap.tex) (clarification, resolved): Length-Dependent Scalars Do Not Determine Copy Weights in the Proportional BNT Theorem
 - [`cpsv16_pure_zcl_adjacent_gap_cid_scope`](cpsv16_pure_zcl_adjacent_gap_cid_scope.tex) (false source, resolved): Adjacent regions obstruct the unrestricted CID forward implication in Cirac–Perez-Garcia–Schuch–Verstraete 2017
-- [`cpsv16_pure_zcl_local_orthogonality_scope`](cpsv16_pure_zcl_local_orthogonality_scope.tex) (scope restriction, open): Pure zero correlation length and local orthogonality in Cirac–Perez-Garcia–Schuch–Verstraete 2017
+- [`cpsv16_pure_zcl_local_orthogonality_scope`](cpsv16_pure_zcl_local_orthogonality_scope.tex) (scope restriction, resolved): Pure zero correlation length and local orthogonality in Cirac–Perez-Garcia–Schuch–Verstraete 2017
 - [`cpsv16_pure_zcl_raw_weight_counterexample`](cpsv16_pure_zcl_raw_weight_counterexample.tex) (false source, resolved): A raw-weight counterexample to the pure-state ZCL equivalence in Cirac–Perez-Garcia–Schuch–Verstraete 2017
 - [`cpsv16_purification_rfp_definition`](cpsv16_purification_rfp_definition.tex) (false source, resolved): Purification RFP in Cirac–Perez-Garcia–Schuch–Verstraete 2017
 - [`cpsv16_renormalization_flow_index_typo`](cpsv16_renormalization_flow_index_typo.tex) (local correction, resolved): The Index Typo in the Pure-State Renormalization-Flow Equation
 - [`cpsv16_rfp_gauge_pure_equivalence_false`](cpsv16_rfp_gauge_pure_equivalence_false.tex) (false source, resolved): The Pure-State Blocking-up-to-Gauge Equivalence Is False
-- [`cpsv16_rfp_isometry_scope`](cpsv16_rfp_isometry_scope.tex) (open gap, open): Per-block RFP Isometry Form and the Source Isometry Condition in CPSV16
+- [`cpsv16_rfp_isometry_scope`](cpsv16_rfp_isometry_scope.tex) (false source, resolved): Per-block RFP Isometry Form and the Source Isometry Condition in CPSV16
 - [`cpsv16_rfp_sal_data_processing`](cpsv16_rfp_sal_data_processing.tex) (clarification, resolved): Closure record for saturation of the area law from MPDO renormalization fixed points
 - [`cpsv16_simple_tensor_nilpotency`](cpsv16_simple_tensor_nilpotency.tex) (clarification, resolved): Nilpotent Basis Elements in the Simple-Tensor Definition of Cirac–Pérez-García–Schuch–Verstraete
 - [`cpsv16_ssa_equality_hayashi_markov`](cpsv16_ssa_equality_hayashi_markov.tex) (open gap, resolved): Closure Record for the Strong-Subadditivity Equality Characterization and Hayashi–Markov Decomposition
@@ -90,15 +93,23 @@ notes, are in the QICLean repository and are published at
 
 ## Cirac, Pérez-García, Schuch, Verstraete, *Matrix product states and projected entangled pair states: concepts, symmetries, theorems*, arXiv:2011.12127
 
+- [`cpgsv21_anyon_condensation_rule`](cpgsv21_anyon_condensation_rule.tex) (local correction, resolved): Confined and Condensed Anyons in the Rules of Anyon Condensation
 - [`cpgsv21_block_diagonal_parent_ground_space`](cpgsv21_block_diagonal_parent_ground_space.tex) (open gap, resolved): Block-Diagonal Boundary Conditions in the Degenerate Parent-Hamiltonian Ground Space
 - [`cpgsv21_block_parent_interaction_range`](cpgsv21_block_parent_interaction_range.tex) (scope restriction, resolved): The Interaction Range in the Block-Injective Parent-Hamiltonian Gap
+- [`cpgsv21_boundary_partial_isometry`](cpgsv21_boundary_partial_isometry.tex) (local correction, resolved): The Boundary Isometry of a PEPS Region Is a Partial Isometry
+- [`cpgsv21_commuting_parent_local_order`](cpgsv21_commuting_parent_local_order.tex) (false source, resolved): Commuting Parent Hamiltonians and Local Topological Order
 - [`cpgsv21_correlator_diagonalizable_expansion`](cpgsv21_correlator_diagonalizable_expansion.tex) (false source, resolved): Pure-Exponential Correlator Expansion and Jordan Blocks in CPGSV21
+- [`cpgsv21_ghz_type_peps_injectivity`](cpgsv21_ghz_type_peps_injectivity.tex) (local correction, resolved): Injectivity of the Blocks of a GHZ-Type PEPS
 - [`cpgsv21_injective_parent_reconstruction`](cpgsv21_injective_parent_reconstruction.tex) (local correction, resolved): Injective PEPS Parent Interactions: the Physical Reconstruction Condition
 - [`cpgsv21_martingale_overlap`](cpgsv21_martingale_overlap.tex) (false source, resolved): The Martingale Principal-Angle Estimate for MPS Parent Hamiltonians
-- [`cpgsv21_normal_range_reduction`](cpgsv21_normal_range_reduction.tex) (scope restriction, resolved): Normal Parent-Hamiltonian Range Reduction in Cirac–Perez-Garcia–Schuch–Verstraete 2021
+- [`cpgsv21_matsui_pure_ground_state`](cpgsv21_matsui_pure_ground_state.tex) (local correction, resolved): Matsui's Theorem on Frustration-Free Ground States: Purity of the State
+- [`cpgsv21_minimally_entangled_states`](cpgsv21_minimally_entangled_states.tex) (scope restriction, open): Topological Sectors and Ground States with Minimal Entanglement
+- [`cpgsv21_normal_range_reduction`](cpgsv21_normal_range_reduction.tex) (scope restriction, open): Normal Parent-Hamiltonian Range Reduction in Cirac–Perez-Garcia–Schuch–Verstraete 2021
+- [`cpgsv21_period_divides_bond_dimension`](cpgsv21_period_divides_bond_dimension.tex) (false source, resolved): The Period of an Irreducible Transfer Map and the Bond Dimension in CPGSV21
 - [`cpgsv21_physical_deformation_general_graph`](cpgsv21_physical_deformation_general_graph.tex) (clarification, resolved): Graph Physical Deformation and Its Periodic-Chain Comparison
 - [`cpgsv21_pvbs_threshold`](cpgsv21_pvbs_threshold.tex) (false source, resolved): Critical Parameters and Boundary Localization in the One-Species PVBS Chain
 - [`cpgsv21_short_range_parent_gap`](cpgsv21_short_range_parent_gap.tex) (false source, resolved): A Gapless Short-Range Parent Hamiltonian of a Canonical MPS
+- [`cpgsv21_tangent_space_dimension`](cpgsv21_tangent_space_dimension.tex) (local correction, resolved): The Dimension of the Tangent Space of the Matrix Product States
 - [`rmp_aklt_continuous_rotation_gap`](rmp_aklt_continuous_rotation_gap.tex) (scope restriction, resolved): Scope Note: Continuous $\mathrm{SO}(3)$ Lifting Obstruction of the AKLT State
 - [`rmp_aklt_pauli_basis_sign`](rmp_aklt_pauli_basis_sign.tex) (local correction, resolved): The Sign of $\sigma_y$ in the Pauli Form of the AKLT Tensor
 - [`rmp_chiral_gaussian_peps_bond_sign`](rmp_chiral_gaussian_peps_bond_sign.tex) (local correction, resolved): Chiral Gaussian Fermionic PEPS: Sign of the Momentum-Space Bond Covariance
@@ -107,12 +118,15 @@ notes, are in the QICLean repository and are published at
 - [`rmp_honeycomb_cluster_peps`](rmp_honeycomb_cluster_peps.tex) (local correction, resolved): The Honeycomb Cluster State: Sign of the Parent Hamiltonian
 - [`rmp_kitaev_chain_bosonic_scope`](rmp_kitaev_chain_bosonic_scope.tex) (scope restriction, resolved): Kitaev Chain: Fermionic $\mathbb{Z}_2$-Graded Matrix Product States and Graded Injectivity
 - [`rmp_majumdar_ghosh_tensor_gap`](rmp_majumdar_ghosh_tensor_gap.tex) (local correction, resolved): Source-Notation Gap: The Majumdar–Ghosh Example Tensor
+- [`rmp_mixed_symmetry_path_scope`](rmp_mixed_symmetry_path_scope.tex) (scope restriction, open): Time Reversal and Reflection: Invariance of the Classes along a Path of Tensors
 - [`rmp_nonperiodic_bnt_comparison_inputs`](rmp_nonperiodic_bnt_comparison_inputs.tex) (clarification, resolved): From an Arbitrary Tensor to a Basis of Normal Tensors
 - [`rmp_peps_czx_bond_orientation`](rmp_peps_czx_bond_orientation.tex) (false source, resolved): The CZX Tensor: Orientation of the Bond Labels
 - [`rmp_peps_czx_boundary_chain`](rmp_peps_czx_boundary_chain.tex) (scope restriction, resolved): The CZX PEPS: Arbitrary-Region Reduced Density, Boundary Symmetry, and Parent Completeness
 - [`rmp_peps_examples_small_torus`](rmp_peps_examples_small_torus.tex) (scope restriction, resolved): Two-Dimensional PEPS Examples: Tori of Width Two
-- [`rmp_peps_quantum_double_g_isometry`](rmp_peps_quantum_double_g_isometry.tex) (scope restriction, open): Quantum-Double PEPS: Normalization, Representations and Scope
+- [`rmp_peps_quantum_double_g_isometry`](rmp_peps_quantum_double_g_isometry.tex) (scope restriction, resolved): Quantum-Double PEPS: Normalization, Representations and Scope
 - [`rmp_peps_rvb_bond_vacuum`](rmp_peps_rvb_bond_vacuum.tex) (local correction, resolved): The RVB Tensor: the Singlet Matrix on the Vacuum
+- [`rmp_peps_transfer_fixed_points_scope`](rmp_peps_transfer_fixed_points_scope.tex) (scope restriction, open): The Number of Fixed Points of the Transfer Operator of a Topological PEPS
+- [`rmp_reflection_unitary_gauge`](rmp_reflection_unitary_gauge.tex) (local correction, resolved): Reflection Symmetry: The Gauge Is Unitary Only in the Balanced Canonical Form
 - [`rmp_spt_fixed_point_onsite_scope`](rmp_spt_fixed_point_onsite_scope.tex) (scope restriction, resolved): SPT Fixed Points with Time Reversal and Reflection
 - [`rmp_spt_fixed_point_supplied_representation`](rmp_spt_fixed_point_supplied_representation.tex) (scope restriction, resolved): SPT Fixed Points from a Supplied Projective Representation
 - [`rmp_spt_fixed_point_tensor`](rmp_spt_fixed_point_tensor.tex) (false source, resolved): SPT Fixed Points: The Printed Tensor Is Not Normal
@@ -122,6 +136,7 @@ notes, are in the QICLean repository and are published at
 ## De las Cuevas, Cirac, Schuch, Pérez-García, *Irreducible forms of matrix product states: theory and applications*, arXiv:1708.00029
 
 - [`dccsp17_blocking_peripheral_roots`](dccsp17_blocking_peripheral_roots.tex) (local correction, resolved): Peripheral Roots after Blocking a Periodic Tensor
+- [`dccsp17_errata`](dccsp17_errata.tex) (local correction, resolved): Errata for "Irreducible Forms of Matrix Product States"
 - [`dccsp17_normal_canonical_irreducible_form_weights`](dccsp17_normal_canonical_irreducible_form_weights.tex) (clarification, resolved): Phase-Normalized Weights in the Normal-Canonical Implication to Irreducible Form
 - [`dccsp17_orbit_phase_wraparound`](dccsp17_orbit_phase_wraparound.tex) (local correction, resolved): Wraparound in the Orbit-Phase Telescoping Product
 - [`dccsp17_periodic_overlap_route_alignment`](dccsp17_periodic_overlap_route_alignment.tex) (scope restriction, resolved): Proof-Route Alignment for the Periodic Overlap Dichotomy (de las Cuevas–Cirac–Schuch–Pérez-García)
@@ -145,18 +160,25 @@ notes, are in the QICLean repository and are published at
 
 ## Schuch, Cirac, Pérez-García, *PEPS as ground states: degeneracy and topology*, arXiv:1001.3807
 
+- [`scp10_bond_dependent_representations`](scp10_bond_dependent_representations.tex) (scope restriction, open): $G$-injective chains with a different representation on each bond
 - [`scp10_dual_flux_string_deformation`](scp10_dual_flux_string_deformation.tex) (scope restriction, resolved): Finite dual-path deformation of regular PEPS flux strings
 - [`scp10_g_isometric_commuting_parent_hamiltonian`](scp10_g_isometric_commuting_parent_hamiltonian.tex) (scope restriction, resolved): Commuting Parent Hamiltonians of $G$-Isometric Tensors: the Projector and the Scope
 - [`scp10_general_group_physical_blocking`](scp10_general_group_physical_blocking.tex) (scope restriction, resolved): Physical bond separation on directed multigraphs with edge-dependent surplus bundles
 - [`scp10_quantum_double_local_hamiltonian`](scp10_quantum_double_local_hamiltonian.tex) (local correction, resolved): Quantum-double Hamiltonian terms: normalization and full-torus formalization
-- [`scp10_twisted_two_by_two_regular_fixed_point`](scp10_twisted_two_by_two_regular_fixed_point.tex) (scope restriction, open): Uniform native-closure regular PEPS renormalization
-- [`scp10_two_by_two_regular_fixed_point`](scp10_two_by_two_regular_fixed_point.tex) (scope restriction, open): Two-by-two regular PEPS renormalization with the original tensor
+- [`scp10_twisted_two_by_two_regular_fixed_point`](scp10_twisted_two_by_two_regular_fixed_point.tex) (scope restriction, resolved): Uniform native-closure regular PEPS renormalization
+- [`scp10_two_by_two_regular_fixed_point`](scp10_two_by_two_regular_fixed_point.tex) (scope restriction, resolved): Two-by-two regular PEPS renormalization with the original tensor
 
 ## Schuch, Pérez-García, Cirac, *Classifying quantum phases using matrix product states and projected entangled pair states*, arXiv:1010.3732
 
+- [`spc11_faithful_power_finite_group`](spc11_faithful_power_finite_group.tex) (scope restriction, open): Tensor Powers of a Faithful Representation in Schuch–Pérez-García–Cirac: Finite Groups
+- [`spc11_gap_deformation_bound`](spc11_gap_deformation_bound.tex) (local correction, resolved): The Two-Dimensional Gap Bound of Schuch–Pérez-García–Cirac: Unstated Conditions
+- [`spc11_gapped_path_differentiable`](spc11_gapped_path_differentiable.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Phases beyond Matrix Product States: Differentiable Paths
+- [`spc11_generic_injectivity_length`](spc11_generic_injectivity_length.tex) (scope restriction, open): The typical injectivity length of a matrix product state
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path
 - [`spc11_spt_interpolation_upper_range`](spc11_spt_interpolation_upper_range.tex) (local correction, resolved): Schuch–Pérez-García–Cirac SPT Interpolation: Upper-Range Correction
+- [`spc11_critical_isometric_peps`](spc11_critical_isometric_peps.tex) (false source, open): Critical Integer Multiplicities in the Bare Isometric PEPS
+- [`spc11_unequal_multiplicity_parent_commutation`](spc11_unequal_multiplicity_parent_commutation.tex) (false source, resolved): Unequal Multiplicities and Commuting Parent Hamiltonians in Schuch–Pérez-García–Cirac
 - [`spc11_uniform_gap_injective_scope`](spc11_uniform_gap_injective_scope.tex) (scope restriction, resolved): Uniform Parent-Hamiltonian Gaps for Compact Normal Families
 
 ## Pérez-García, Wolf, Sanz, Verstraete, Cirac, *String order and symmetries in quantum spin lattices*, arXiv:0802.0447
@@ -194,7 +216,7 @@ notes, are in the QICLean repository and are published at
 - [`mpu_standard_form_parity_gap`](mpu_standard_form_parity_gap.tex) (false source, resolved): The unblocked parity reading of the Fundamental Theorem of matrix product unitaries
 - [`mpu_standard_form_path_cross_section`](mpu_standard_form_path_cross_section.tex) (clarification, resolved): Continuous Standard Forms Along a Path Without the Slice Theorem
 - [`mpu_swap_symmetry_one_sided`](mpu_swap_symmetry_one_sided.tex) (local correction, resolved): One-Sided Swap Transformation of MPU Symmetries
-- [`mpu_symmetry_ancilla_transport`](mpu_symmetry_ancilla_transport.tex) (scope restriction, open): Identity-Ancilla Transport of MPU Symmetries
+- [`mpu_symmetry_ancilla_transport`](mpu_symmetry_ancilla_transport.tex) (scope restriction, resolved): Identity-Ancilla Transport of MPU Symmetries
 - [`mpu_symmetry_path_criterion_blocking`](mpu_symmetry_path_criterion_blocking.tex) (false source, resolved): Blocking in the Symmetry-Preserving Standard-Form Path Criterion
 - [`mpu_time_reversal_blocking_parity_route`](mpu_time_reversal_blocking_parity_route.tex) (local correction, resolved): Blocking Parity of the Time-Reversal Sign Without the Unwinding
 - [`mpu_two_projection_projector_typo`](mpu_two_projection_projector_typo.tex) (local correction, resolved): Two-Projection Decomposition: Repeated-Projector Typo
@@ -213,11 +235,11 @@ notes, are in the QICLean repository and are published at
 - [`fbc25_alternating_network_nondegeneracy`](fbc25_alternating_network_nondegeneracy.tex) (local correction, resolved): Nondegeneracy in the Alternating-Network Proportionality Lemma
 - [`fbc25_boundary_dressed_l_symbols`](fbc25_boundary_dressed_l_symbols.tex) (local correction, resolved): Boundary-Dressed Gauge Scalars and L-Symbols
 - [`fbc25_complementary_truncation_shared_endpoints`](fbc25_complementary_truncation_shared_endpoints.tex) (local correction, resolved): The Length of the Complementary Truncated Symmetry
-- [`fbc25_controlled_z_split_index_class_scope`](fbc25_controlled_z_split_index_class_scope.tex) (scope restriction, open): The Combined Symmetry-Protected Phase of the Controlled-$Z$ Example
+- [`fbc25_controlled_z_split_index_class_scope`](fbc25_controlled_z_split_index_class_scope.tex) (scope restriction, resolved): The Combined Symmetry-Protected Phase of the Controlled-$Z$ Example
 - [`fbc25_czx_action_empty_word`](fbc25_czx_action_empty_word.tex) (false source, resolved): The Empty Interior Word in the Printed CZX Action Pair
 - [`fbc25_czx_defect_domains`](fbc25_czx_defect_domains.tex) (clarification, resolved): CZX Defect Domains from the Source Diagrams
 - [`fbc25_czx_fusion_coordinate_compatibility`](fbc25_czx_fusion_coordinate_compatibility.tex) (local correction, resolved): Compatibility of CZX Fusion and Action Coordinates
-- [`fbc25_gauss_law_commuting_projector_source_audit`](fbc25_gauss_law_commuting_projector_source_audit.tex) (open gap, open): Source Boundary for the MPU Gauss Laws and Their Commuting Projectors
+- [`fbc25_gauss_law_commuting_projector_source_audit`](fbc25_gauss_law_commuting_projector_source_audit.tex) (open gap, resolved): Source Boundary for the MPU Gauss Laws and Their Commuting Projectors
 - [`fbc25_inverse_compatible_comparison_matrix`](fbc25_inverse_compatible_comparison_matrix.tex) (scope restriction, resolved): The Comparison Matrix Between the Two First-Cut Factorizations
 - [`fbc25_inverse_compatible_tilde_omission`](fbc25_inverse_compatible_tilde_omission.tex) (local correction, resolved): The Missing Tilde in the Inverse-Compatible Gate Argument
 - [`fbc25_mpu_action_stabilizer_source_audit`](fbc25_mpu_action_stabilizer_source_audit.tex) (open gap, resolved): Source Boundary for MPU Action Tensors and Stabilizer Data
@@ -227,14 +249,14 @@ notes, are in the QICLean repository and are published at
 ## Garre-Rubio, Lootens, Molnár, *Classifying phases protected by matrix product operator symmetries using matrix product states*, arXiv:2203.12563
 
 - [`glm23_arbitrary_boundary_coset_mps_bond_dim`](glm23_arbitrary_boundary_coset_mps_bond_dim.tex) (local correction, resolved): Bond Dimension of the Arbitrary-Boundary Group-Cocycle Coset MPS
-- [`glm23_block_injective_mixed_path`](glm23_block_injective_mixed_path.tex) (scope restriction, open): The Block-Injective Interpolation: Action, Fusion, and the Ground Space
+- [`glm23_block_injective_mixed_path`](glm23_block_injective_mixed_path.tex) (local correction, resolved): The Block-Injective Interpolation: Action, Fusion, and the Ground Space
 - [`glm23_fibonacci_module_rank_scope`](glm23_fibonacci_module_rank_scope.tex) (false source, resolved): The Fibonacci Module: Direct-Sum Classification
 - [`glm23_klein_printed_anomaly_scope`](glm23_klein_printed_anomaly_scope.tex) (local correction, resolved): The Printed One-Qubit $\mathbb{Z}_2\times\mathbb{Z}_2$ Symmetry: Diagonal Values of the Anomaly
-- [`glm23_mixed_endpoint_adjoint`](glm23_mixed_endpoint_adjoint.tex) (scope restriction, open): Endpoint Adjoint Closure and the Mixed Operator
+- [`glm23_mixed_endpoint_adjoint`](glm23_mixed_endpoint_adjoint.tex) (false source, resolved): Endpoint Adjoint Closure and the Mixed Operator
 - [`glm23_mixed_operator_one_site_injectivity`](glm23_mixed_operator_one_site_injectivity.tex) (false source, resolved): The Mixed Interpolation Path: One-Site Injectivity of the Common Operator
-- [`glm23_mixed_path_parent_commutation`](glm23_mixed_path_parent_commutation.tex) (scope restriction, open): The Mixed Interpolation Path: Commutation of the Canonical Parent with the Symmetry
-- [`glm23_mixed_weak_hopf_realization`](glm23_mixed_weak_hopf_realization.tex) (scope restriction, open): Weak-Hopf Averaging of the Mixed Path on its Active Physical Space
-- [`glm23_mpo_symmetric_mps_scope`](glm23_mpo_symmetric_mps_scope.tex) (scope restriction, open): Matrix Product Operator Symmetric States:\newline Formalized Layers and Remaining Scope
+- [`glm23_mixed_path_parent_commutation`](glm23_mixed_path_parent_commutation.tex) (local correction, resolved): The Mixed Interpolation Path: Commutation of the Canonical Parent with the Symmetry
+- [`glm23_mixed_weak_hopf_realization`](glm23_mixed_weak_hopf_realization.tex) (clarification, resolved): Weak-Hopf Averaging and the Mixed Interpolation Path
+- [`glm23_mpo_symmetric_mps_scope`](glm23_mpo_symmetric_mps_scope.tex) (scope restriction, resolved): Matrix Product Operator Symmetric States:\newline Formalized Layers
 - [`glm23_multiplicity_l_indices`](glm23_multiplicity_l_indices.tex) (local correction, resolved): Typed Multiplicity Indices for the Coupled Pentagon
 - [`glm23_pbc_group_mpo_single_shift`](glm23_pbc_group_mpo_single_shift.tex) (local correction, resolved): One Left Shift per Site in the Periodic Group Operators
 - [`glm23_reps3_su24_module_list`](glm23_reps3_su24_module_list.tex) (scope restriction, resolved): The $\mathrm{Rep}(S_3)$ and $su(2)_4$ Phases: Completeness of the Lists
@@ -271,7 +293,7 @@ notes, are in the QICLean repository and are published at
 - [`mswc24_depth_upper_bound_divisible_length`](mswc24_depth_upper_bound_divisible_length.tex) (scope restriction, resolved): Preparation in Logarithmic Depth: Chain Lengths Divisible by the Block Length
 - [`mswc24_depth_upper_bound_nonzero_state`](mswc24_depth_upper_bound_nonzero_state.tex) (local correction, resolved): Preparation in Logarithmic Depth: the Periodic State Must Not Vanish
 - [`mswc24_ghz_form_local_orthogonality`](mswc24_ghz_form_local_orthogonality.tex) (scope restriction, resolved): GHZ Form of the Fixed-Point State: Canonical Pairs and the Finite-Block Obstruction
-- [`mswc24_inhomogeneous_long_range`](mswc24_inhomogeneous_long_range.tex) (scope restriction, open): Inhomogeneous Long-Range Preparation: Coherent Pair Products
+- [`mswc24_inhomogeneous_long_range`](mswc24_inhomogeneous_long_range.tex) (scope restriction, resolved): Inhomogeneous Long-Range Preparation: Coherent Pair Products
 - [`mswc24_inhomogeneous_scope`](mswc24_inhomogeneous_scope.tex) (scope restriction, resolved): Inhomogeneous Matrix Product States: Block Length
 - [`mswc24_measurement_preparation_scope`](mswc24_measurement_preparation_scope.tex) (scope restriction, resolved): Long-Range Matrix Product States with Measurements: Scope of the Formal Statement
 - [`mswc24_mixed_polar_injectivity_scope`](mswc24_mixed_polar_injectivity_scope.tex) (false source, resolved): The Full-Input Pseudoinverse Obstruction and Its Support Correction
@@ -281,6 +303,7 @@ notes, are in the QICLean repository and are published at
 - [`mswc24_same_phase_circuit_normal_case`](mswc24_same_phase_circuit_normal_case.tex) (scope restriction, resolved): Circuits Between States in the Same Phase: the Normal Case
 - [`mswc24_same_phase_compatible_seed`](mswc24_same_phase_compatible_seed.tex) (scope restriction, resolved): Compatible Coherent Seeds and Non-Normal State Conversion
 - [`mswc24_sequential_factorization_positive_block_length`](mswc24_sequential_factorization_positive_block_length.tex) (local correction, resolved): Sequential Factorization of the Blocked Isometry: Positive Block Length
+- [`mswc24_supplement_errata`](mswc24_supplement_errata.tex) (false source, resolved): Four Slips in the Supplemental Material of the Log-Depth Preparation Paper
 - [`mswc24_tree_measurement_scope`](mswc24_tree_measurement_scope.tex) (scope restriction, resolved): The Tree Circuit with Measurements: Rounds, Registers, and Chain Length
 - [`mswc24_tree_mera_scope`](mswc24_tree_mera_scope.tex) (scope restriction, resolved): The Tree Circuit as a Multiscale Network: Two-Site Injectivity and Chain Length
 - [`mswc24_zero_subleading_spectrum_endpoint`](mswc24_zero_subleading_spectrum_endpoint.tex) (local correction, resolved): Exact Preparation at a Zero Subleading Transfer Spectrum
@@ -288,7 +311,7 @@ notes, are in the QICLean repository and are published at
 ## Piroli, Styliaris, Cirac, *Quantum circuits assisted by local operations and classical communication: transformations and phases of matter*, arXiv:2103.13367; Schön, Solano, Verstraete, Cirac, Wolf, *Sequential generation of entangled multiqubit states*, arXiv:quant-ph/0501096
 
 - [`psc21_adaptive_channel_round_scope`](psc21_adaptive_channel_round_scope.tex) (scope restriction, resolved): Finite Adaptive Local Channels and Source Protocol Blocks
-- [`psc21_local_channel_phase_scope`](psc21_local_channel_phase_scope.tex) (scope restriction, resolved): Asymptotic Local Channel Conversion without Classical Feedforward
+- [`psc21_local_channel_phase_scope`](psc21_local_channel_phase_scope.tex) (scope restriction, resolved): Asymptotic Local Channel Conversion without Classical Feedforward; maintained in QICLean
 - [`psc21_mps_classification_scope`](psc21_mps_classification_scope.tex) (scope restriction, resolved): Translation-Invariant MPS and the Trivial Phase under Circuits with Measurements: One Direction
 - [`psc21_physical_port_simulation_scope`](psc21_physical_port_simulation_scope.tex) (scope restriction, resolved): Physical-Port Simulation of Bounded Register Channels
 - [`ssvcw05_sequential_bond_upper_bound_scope`](ssvcw05_sequential_bond_upper_bound_scope.tex) (scope restriction, resolved): Bond Dimensions of the Successive Decompositions and Minimal Resources
@@ -297,7 +320,10 @@ notes, are in the QICLean repository and are published at
 
 - [`bn12_pvbs_periodic_gap`](bn12_pvbs_periodic_gap.tex) (scope restriction, resolved): PVBS Periodic, Open-Chain, and Multi-Species Spectral Gaps
 - [`knabe88_finite_range_coefficient`](knabe88_finite_range_coefficient.tex) (clarification, resolved): Finite-Range Knabe Coefficients for Cyclic and Open Chains
+- [`nachtergaele96_critical_trial_energy`](nachtergaele96_critical_trial_energy.tex) (false source, resolved): The Trial Energy in the Critical Valence-Bond Model
+- [`nachtergaele96_helical_states`](nachtergaele96_helical_states.tex) (false source, resolved): Correlations and String Order of the Helical AKLT States
 - [`nachtergaele96_infinite_volume_ground_projection`](nachtergaele96_infinite_volume_ground_projection.tex) (open gap, resolved): Ground-Space Subtraction in the Infinite-Volume Gap Argument
+- [`nachtergaele96_reflection_criterion`](nachtergaele96_reflection_criterion.tex) (false source, resolved): Reflection-Invariant Finitely Correlated States: a Sign and a Non-Unitary Matrix
 
 ## Hastings, *Solving gapped Hamiltonians locally*, arXiv:cond-mat/0508554, and *An area law for one-dimensional quantum systems*, arXiv:0705.2024
 
@@ -305,6 +331,7 @@ notes, are in the QICLean repository and are published at
 - [`hastings05_coordinate_slices`](hastings05_coordinate_slices.tex) (scope restriction, resolved): Coordinate Slices in Hastings' Higher-Dimensional Hierarchy
 - [`hastings05_hierarchical_energy`](hastings05_hierarchical_energy.tex) (local correction, resolved): The Final State in Hastings' Energy Estimate (hchy)
 - [`hastings05_hierarchical_projection`](hastings05_hierarchical_projection.tex) (local correction, resolved): The Deficiency of a Level in Hastings' Hierarchical Projection
+- [`hastings05_majumdar_ghosh_terms`](hastings05_majumdar_ghosh_terms.tex) (local correction, resolved): The Symmetric Local Terms of the Majumdar--Ghosh Chain
 - [`hastings05_physical_periodic_pairs`](hastings05_physical_periodic_pairs.tex) (scope restriction, resolved): Physical Periodic Pair Operators in Hastings' Local Construction
 - [`hastings07_doubling_constants`](hastings07_doubling_constants.tex) (local correction, resolved): Two Factors of Two in the Doubling Iteration of Hastings' Area Law
 - [`hastings07_gaussian_average_exponent`](hastings07_gaussian_average_exponent.tex) (false source, resolved): The Exponent of Hastings' Gaussian Time Average
@@ -325,15 +352,15 @@ notes, are in the QICLean repository and are published at
 - [`alvv16_chebyshev_middle_bond`](alvv16_chebyshev_middle_bond.tex) (false source, resolved): The bond dimension of the middle factors of the efficient Chebyshev projector
 - [`alvv16_cluster_approximation`](alvv16_cluster_approximation.tex) (false source, resolved): Support Size and Negative Local Terms in the ALVV Cluster Approximation
 - [`alvv16_cost_model`](alvv16_cost_model.tex) (scope restriction, resolved): The Cost Model of the Running Time in Arad, Landau, Vazirani and Vidick
-- [`alvv16_efficient_low_density_agsp`](alvv16_efficient_low_density_agsp.tex) (scope restriction, open): The efficient approximate ground-space projector under (LD)
+- [`alvv16_efficient_low_density_agsp`](alvv16_efficient_low_density_agsp.tex) (false source, resolved): The efficient approximate ground-space projector under (LD)
 - [`alvv16_ff_rank`](alvv16_ff_rank.tex) (false source, resolved): The regional rank bound in ALVV
 - [`alvv16_ff_truncated_norm`](alvv16_ff_truncated_norm.tex) (local correction, resolved): The norm of the frustration-free three-region replacement in ALVV
-- [`alvv16_final_filter_gain`](alvv16_final_filter_gain.tex) (false source, open): Normalized error reduction in the final ALVV iteration
+- [`alvv16_final_filter_gain`](alvv16_final_filter_gain.tex) (false source, resolved): Normalized error reduction in the final ALVV iteration
 - [`alvv16_frustration_free_truncation_rank`](alvv16_frustration_free_truncation_rank.tex) (false source, resolved): Schmidt Rank of the ALVV Frustration-Free Truncation
-- [`alvv16_low_energy_family_buffers`](alvv16_low_energy_family_buffers.tex) (scope restriction, open): Buffers in the ALVV Low-Energy Improving-Family Construction
-- [`alvv16_low_energy_family_scope`](alvv16_low_energy_family_scope.tex) (scope restriction, open): The scope of the buffered low-energy filter construction
-- [`alvv16_soft_regional_energy_centering`](alvv16_soft_regional_energy_centering.tex) (scope restriction, open): Energy centers and the central soft regional operator
-- [`alvv16_soft_regional_residuals`](alvv16_soft_regional_residuals.tex) (scope restriction, open): Corrected regional soft-truncation residuals and parameter bounds
+- [`alvv16_low_energy_family_buffers`](alvv16_low_energy_family_buffers.tex) (scope restriction, resolved): Buffers in the ALVV Low-Energy Improving-Family Construction
+- [`alvv16_low_energy_family_scope`](alvv16_low_energy_family_scope.tex) (scope restriction, resolved): The scope of the buffered low-energy filter construction
+- [`alvv16_soft_regional_energy_centering`](alvv16_soft_regional_energy_centering.tex) (false source, resolved): Energy centers and the central soft regional operator
+- [`alvv16_soft_regional_residuals`](alvv16_soft_regional_residuals.tex) (scope restriction, resolved): Corrected regional soft-truncation residuals and parameter bounds
 - [`alvv16_soft_truncation_energy_estimate`](alvv16_soft_truncation_energy_estimate.tex) (false source, resolved): The First Uniform Energy Estimate for ALVV Soft Truncation
 - [`alvv16_unique_ground_state_tree`](alvv16_unique_ground_state_tree.tex) (false source, open): The ALVV Merge Tree for a Unique Frustration-Free Ground State
 - [`lvv13_bond_dimension_zero`](lvv13_bond_dimension_zero.tex) (local correction, resolved): Bond Dimension Zero in the Viable Sets of Landau, Vazirani and Vidick
@@ -382,4 +409,4 @@ notes, are in the QICLean repository and are published at
 - [`hjpw04_petz_factorization_maximally_mixed_scope`](hjpw04_petz_factorization_maximally_mixed_scope.tex) (scope restriction, resolved): Support scope of the HJPW product-reference Petz factorization
 - [`hjpw04_ssa_product_marginal_reference`](hjpw04_ssa_product_marginal_reference.tex) (clarification, resolved): The Product-Marginal Reference in the Relative-Entropy Form of Strong Subadditivity
 - [`tnlean_bnt_ft_theorem_surface`](tnlean_bnt_ft_theorem_surface.tex) (clarification, resolved): Formal Statements of the Fundamental Theorem for Canonical Forms
-- [`tnlean_ising_three_object_twist_scope`](tnlean_ising_three_object_twist_scope.tex) (scope restriction, open): The Three-Object Ising Twist: Channels and Formal Scope
+- [`tnlean_ising_three_object_twist_scope`](tnlean_ising_three_object_twist_scope.tex) (scope restriction, resolved): The Three-Object Ising Twist: Channels and Formal Scope

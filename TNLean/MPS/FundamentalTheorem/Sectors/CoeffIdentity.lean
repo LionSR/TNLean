@@ -66,7 +66,7 @@ theorem single_length_coeff_identity_of_linearIndependent [Finite α]
     (g := fun k => c * ζ k ^ N * Q.coeff N k) (h.trans (Finset.sum_congr rfl fun l _ => ?_)) k
   rw [hState, smul_smul, smul_smul, Function.comp, mul_right_comm, mul_assoc]
 
-variable [Fintype α]
+variable [Finite α]
 
 /-- **Coefficient identity for equal matrix product vectors** (arXiv:1606.00608, Appendix MPV,
 lines 1187--1188). -/

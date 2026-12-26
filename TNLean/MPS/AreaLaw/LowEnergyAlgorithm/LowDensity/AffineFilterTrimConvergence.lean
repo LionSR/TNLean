@@ -9,6 +9,8 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimC
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Nested-window convergence of iterated 2-local affine filter-and-trim
@@ -26,7 +28,7 @@ per-step leakage budget `ξ_R √((L - 1) Dref²) + √ε ≤ 2 * ldAffinePerSte
 @[expose] public section
 
 open ManyBody (interval)
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -488,6 +490,47 @@ theorem isCloseTo_fullIntervalFilterTrimIterate_affine {L q Dref : ℕ}
   have hcancel : (‖t‖ ^ 2)⁻¹ * ‖Sτ.starProjection t‖ ^ 2 * ‖t‖ ^ 2 = ‖Sτ.starProjection t‖ ^ 2 := by
     field_simp [htpos.ne']
   linarith only [hmul, hcancel]
+
+
+/-- **Trimming radius for a reference bond.** At radius `ξ = ζ / (D √(L + 1))` the trimming
+leakage of a bond-`D` reference with reference accuracy `ζ²` is at most `2 ζ`: this is the
+per-step leakage budget of `isCloseTo_fullIntervalFilterTrimIterate_affine`. ALVV,
+arXiv:1602.08828v2, Figure `fig:algo1`, lines 1634–1640. -/
+theorem trimRadius_budget_le (L : ℕ) {D : ℕ} (hD : 1 ≤ D) {ζ : ℝ} (hζ : 0 ≤ ζ) :
+    ζ / ((D : ℝ) * Real.sqrt ((L : ℝ) + 1)) * Real.sqrt (((L - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ)) +
+      Real.sqrt (ζ ^ 2) ≤ 2 * ζ := by
+  have hLle : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) + 1 := by exact_mod_cast (by omega : L - 1 ≤ L + 1)
+  have hroot : Real.sqrt (((L - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ)) ≤ (D : ℝ) * Real.sqrt ((L : ℝ) + 1) := by
+    rw [Real.sqrt_mul (Nat.cast_nonneg _), Nat.cast_pow, Real.sqrt_sq (Nat.cast_nonneg _), mul_comm]
+    exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hLle) (Nat.cast_nonneg _)
+  have hpos : 0 < (D : ℝ) * Real.sqrt ((L : ℝ) + 1) :=
+    mul_pos (by exact_mod_cast hD) (Real.sqrt_pos.mpr (by positivity))
+  rw [Real.sqrt_sq hζ, div_mul_eq_mul_div]
+  have h : ζ * Real.sqrt (((L - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ)) / ((D : ℝ) * Real.sqrt ((L : ℝ) + 1)) ≤
+      ζ := (div_le_iff₀ hpos).mpr (by linarith only [mul_le_mul_of_nonneg_left hroot hζ])
+  linarith only [h]
+
+/-- Every vector of a full-interval span with trimming rank bound `count / ξ²` is an open
+matrix product state of bond `count ⌈count / ξ²⌉`. -/
+theorem isOpenMPS_of_mem_nativeFullIntervalSpace_of_rankBound {L q count : ℕ}
+    {xiR : ℝ} (hxiR0 : 0 < xiR)
+    {R : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))}
+    (hRspan : IsIntervalSpanWithRankBound L q 0 L count xiR R) :
+    ∀ y ∈ nativeFullIntervalSpace L q R,
+      IsOpenMPS L q (count * ⌈(count : ℝ) / xiR ^ 2⌉₊) (fun z ↦ y z) := by
+  rintro _ ⟨y, hy, rfl⟩
+  obtain ⟨n, hn, vectors, hspan, hranks⟩ := hRspan
+  have hrank (k : Fin n) (j : ℕ) (hj : j < L - 1) :
+      Matrix.schmidtRank (WithLp.ofLp
+        (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) ≤
+        ⌈(count : ℝ) / xiR ^ 2⌉₊ := by
+    have hreal : (Matrix.schmidtRank (WithLp.ofLp
+        (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) : ℝ) ≤
+        (count : ℝ) / xiR ^ 2 := by
+      rw [le_div_iff₀ (sq_pos_of_pos hxiR0), mul_comm]; exact hranks j hj k
+    exact_mod_cast hreal.trans (Nat.le_ceil _)
+  exact (isOpenMPS_fullIntervalRead_of_mem_span vectors hrank (by rw [← hspan]; exact hy)).mono
+    (Nat.mul_le_mul_right _ hn)
 
 end IteratedAffineConvergence
 

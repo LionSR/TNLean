@@ -68,7 +68,7 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace KWExample
 
-open Complex (invSqrtTwo invSqrtTwo_pow_mul_self star_invSqrtTwo)
+open Complex (invSqrtTwo invSqrtTwo_pow_mul_self star_invSqrt)
 
 variable {N : ℕ}
 
@@ -166,13 +166,13 @@ Source: arXiv:1601.07185, `References/1601.07185/source/Ising-Defects.tex` lines
 (`D_σ² = 1 + D_ψ`, read with the return map `D_σᵀ = D_σ†`). -/
 theorem kwDefect_conjTranspose_mul [NeZero N] :
     (kwDefect N)ᴴ * kwDefect N = 1 + spinFlip N := by
-  rw [kwDefect, Matrix.conjTranspose_smul, star_pow, star_invSqrtTwo, kwTensor_mpo_conjTranspose]
+  rw [kwDefect, Matrix.conjTranspose_smul, star_pow, star_invSqrt, kwTensor_mpo_conjTranspose]
   exact kwDefect_transpose_mul
 
 /-- **`D_σ D_σ† = 1 + η`**, the companion on the dual lattice. -/
 theorem kwDefect_mul_conjTranspose [NeZero N] :
     kwDefect N * (kwDefect N)ᴴ = 1 + spinFlip N := by
-  rw [kwDefect, Matrix.conjTranspose_smul, star_pow, star_invSqrtTwo, kwTensor_mpo_conjTranspose]
+  rw [kwDefect, Matrix.conjTranspose_smul, star_pow, star_invSqrt, kwTensor_mpo_conjTranspose]
   exact kwDefect_mul_transpose
 
 /-- **`U† U = ½(1 + η)`** for `U = 2^{-(N+1)/2} K`: the partial-isometry normalization of
@@ -185,7 +185,7 @@ theorem kwTensor_mpo_normalized_conjTranspose_mul [NeZero N] :
     (invSqrtTwo ^ (N + 1) • MPOTensor.mpo kwTensor N)ᴴ *
         (invSqrtTwo ^ (N + 1) • MPOTensor.mpo kwTensor N) =
       (2 : ℂ)⁻¹ • (1 + spinFlip N) := by
-  rw [Matrix.conjTranspose_smul, star_pow, star_invSqrtTwo, Matrix.smul_mul, Matrix.mul_smul,
+  rw [Matrix.conjTranspose_smul, star_pow, star_invSqrt, Matrix.smul_mul, Matrix.mul_smul,
     kwTensor_mpo_conjTranspose_mul, smul_smul, smul_smul, invSqrtTwo_pow_succ_mul_self]
 
 /-- **`U U† = ½(1 + η)`**: the final projection of the partial isometry `U`.
@@ -197,7 +197,7 @@ theorem kwTensor_mpo_normalized_mul_conjTranspose [NeZero N] :
     (invSqrtTwo ^ (N + 1) • MPOTensor.mpo kwTensor N) *
         (invSqrtTwo ^ (N + 1) • MPOTensor.mpo kwTensor N)ᴴ =
       (2 : ℂ)⁻¹ • (1 + spinFlip N) := by
-  rw [Matrix.conjTranspose_smul, star_pow, star_invSqrtTwo, Matrix.smul_mul, Matrix.mul_smul,
+  rw [Matrix.conjTranspose_smul, star_pow, star_invSqrt, Matrix.smul_mul, Matrix.mul_smul,
     kwTensor_mpo_mul_conjTranspose, smul_smul, smul_smul, invSqrtTwo_pow_succ_mul_self]
 
 /-! ### Coupling exchange for the transverse-field Ising Hamiltonian -/

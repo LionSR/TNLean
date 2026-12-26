@@ -413,7 +413,6 @@ theorem exists_minimalInterval_merging_circuit {d D N : ℕ} [NeZero d]
   have hq : cutBondRegisterWidth d D N (internalCutEmbedding N c) = bondRegisterWidth d D := by
     rw [cutBondRegisterWidth, ite_eq_right]
     intro h
-    have := c.isLt
     change (c.val + 1 = 0 ∨ c.val + 1 = N) at h
     omega
   have hCost := permutedEncodedUniformMergingGateCount_le_uniform hd hN hpool hr

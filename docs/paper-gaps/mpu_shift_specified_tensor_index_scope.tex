@@ -85,9 +85,25 @@ unreduced presentations is required or asserted.
 The original numerical gap is resolved. The older specified-tensor
 calculations remain useful intermediate results, but the source's public
 index claim no longer depends on treating them as the public index itself.
-The separate assertion that shifts cannot be approximated by short-range
-time evolution~\cite{Cirac2021Matrix} is not a consequence established by
-these numerical theorems.
+The separate assertion that the shift cannot be approximated by the evolution
+of a local Hamiltonian~\cite{Cirac2021Matrix} is not a consequence of these
+numerical theorems. It is proved directly, on the ring and with a bound
+independent of its length: for every $\delta<1/4$, on every sufficiently long
+ring, the right shift $S$ satisfies
+\begin{align}
+    \lVert S-\zeta e^{itH}\rVert\ge\delta
+    \label{eq:mpu_shift_specified_tensor_index_scope_evolution}
+\end{align}
+for every phase $\zeta$, every time $|t|\le T$, and every Hamiltonian $H$ whose
+terms have range at most $R$ and total norm at most $b$ at each site. The
+required length depends only on $R$, $b$, $T$ and $\delta$. The same holds for the
+left shift. These are
+\leanid{MPOTensor.exists_forall_le_norm_rightShift_sub_evolution} and
+\leanid{MPOTensor.exists_forall_le_norm_leftShift_sub_evolution} in
+\path{TNLean/MPS/Examples/Shift/ShiftLocalEvolution.lean}. The Hamiltonian is
+independent of time, and time-dependent Hamiltonians are not treated. Nothing
+is asserted when the time or the strength of the Hamiltonian grows with the
+length of the ring.
 
 \bibliographystyle{alpha}
 \bibliography{references}

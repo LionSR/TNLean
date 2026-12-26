@@ -491,7 +491,6 @@ private noncomputable def canonicalFormII_of_normal_leftCanonical
     (hρtrace : Matrix.trace ρ = 1)
     (hρfix : Kraus.mapLM (normalizedFlattening U) ρ = ρ) :
     MPOTensor.IsMPUCanonicalFormII U := by
-  let : NeZero D := ⟨hNormal.bondDim_ne_zero⟩
   refine {
     isMPU := hU
     cfii := MPSTensor.CanonicalFormIIData.ofNormalLeftCanonical

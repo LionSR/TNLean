@@ -151,7 +151,7 @@ that configuration unchanged. -/
     replaceWindow L i σ (extractWindow L i σ) = σ := by
   funext ⟨k, hk⟩
   unfold replaceWindow extractWindow
-  set offset := (k + N - i.val) % N with hoff
+  set offset := (k + N - i.val) % N
   by_cases hoffset : offset < L
   · rw [dite_eq_left hoffset]
     have key : (i.val + offset) % N = k := add_offset_mod_eq i.isLt hk

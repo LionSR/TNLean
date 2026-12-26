@@ -117,7 +117,6 @@ theorem oneCopyWeight_of_subsingleton (μ : CopyWeights b m) (k : (j : Fin b) �
   have hc : copyNorm μ q j = ‖μ j (k j)‖ ^ q := by
     rw [copyNorm, hsumR, pow_mul', Real.sqrt_sq (by positivity)]
   rw [oneCopyWeight, bntWeight, hsum, hc]
-  have hq : μ j (k j) ^ q ≠ 0 := pow_ne_zero q hμ
   push_cast
   rw [div_pow, mul_div_assoc', ← pow_mul, mul_comm q M, ← pow_mul, mul_comm q M]
   field_simp

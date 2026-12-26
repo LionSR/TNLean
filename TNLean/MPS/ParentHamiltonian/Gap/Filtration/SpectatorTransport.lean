@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
 public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
 public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
 import QICLean.Spectral.Gap.IsometricConjugationGap
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
@@ -180,19 +180,20 @@ theorem toEuclideanLin_hamiltonian_restrict_parentChainInteraction_conj_rightSpe
           ((parentChainInteraction A L n).restrict fun i ↦ q i.val).hamiltonian))).toLinearMap := by
   apply LinearMap.ext
   intro x
-  simp only [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.comp_apply, LinearMap.sum_apply,
+  simp only [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.comp_apply,
+    LinearMap.sum_apply,
     ContinuousLinearMap.rightFiberwiseMap_sum, ContinuousLinearMap.toLinearMap_sum]
   refine Fin.sum_eq_sum_of_val_eq _ _ (fun k ha hb ↦ ?_) (fun i hi ↦ ?_) (fun i hi ↦ ?_)
   · by_cases hk : q k
-    · rw [ManyBody.Interaction.restrict_term, ManyBody.Interaction.restrict_term, ite_eq_left hk,
-        ite_eq_left hk]
+    · rw [ManyBody.LocalInteraction.restrict_term, ManyBody.LocalInteraction.restrict_term,
+        ite_eq_left hk, ite_eq_left hk]
       exact LinearMap.congr_fun
         (toEuclideanLin_parentChainInteraction_term_conj_rightSpectatorConfigLinearIsometryEquiv
           A ⟨k, hb⟩) x
-    · rw [ManyBody.Interaction.restrict_term, ManyBody.Interaction.restrict_term, ite_eq_right hk,
-        ite_eq_right hk]
+    · rw [ManyBody.LocalInteraction.restrict_term, ManyBody.LocalInteraction.restrict_term,
+        ite_eq_right hk, ite_eq_right hk]
       simp
-  · rw [ManyBody.Interaction.restrict_term, ite_eq_right fun h ↦ by have := hq _ h; omega]
+  · rw [ManyBody.LocalInteraction.restrict_term, ite_eq_right fun h ↦ by have := hq _ h; omega]
     simp
   · exact absurd i.isLt (by omega)
 
@@ -238,109 +239,75 @@ theorem hamiltonian_prefix_parentChainInteraction_self_eq_hamiltonian_parentChai
     Matrix.toEuclideanLin
         ((parentChainInteraction A L n).restrict fun i ↦ i.val + L ≤ n).hamiltonian =
             Matrix.toEuclideanLin (parentChainInteraction A L n).hamiltonian := by
-  rw [ManyBody.Interaction.hamiltonian_restrict,
-    Finset.filter_true_of_mem fun i _ ↦ by omega, ManyBody.Interaction.partialHamiltonian_univ]
+  rw [ManyBody.LocalInteraction.hamiltonian_restrict,
+    Finset.filter_true_of_mem fun i _ ↦ by omega, ManyBody.LocalInteraction.partialHamiltonian_univ]
 
 omit [DecidableEq α] in
-/-- Under the one-site right-spectator splitting, a fiber is restriction to a
-fixed final physical index. -/
-theorem rightFiber_rightSpectatorConfigLinearIsometryEquiv_one {n : ℕ}
-    (v : EuclideanSpace ℂ (Fin (n + 1) → α)) (s : (Fin 1 → α)) :
-    WithLp.linearEquiv 2 ℂ (NSiteSpace α n)
-        (ContinuousLinearMap.rightFiber
-          (rightSpectatorConfigLinearIsometryEquiv n 1 v) s) =
-      restrictLastₗ (s 0)
-        (WithLp.linearEquiv 2 ℂ (NSiteSpace α (n + 1)) v) := by
-  funext σ
-  change v (Fin.append σ s) = v (Fin.snoc σ (s 0))
-  rw [Fin.append_right_eq_snoc]
+/-- A vector lies in the extended left ground space precisely when every
+right-coordinate restriction lies in the active local ground space. -/
+theorem mem_range_leftBoundaryMapES_iff_rightFiber
+    (A : MPTensor α (Fin D)) (n r : ℕ)
+    (v : EuclideanSpace ℂ (Fin (n + r) → α)) :
+    v ∈ (leftBoundaryMapES A n r).range ↔ ∀ s : (Fin r → α),
+      ContinuousLinearMap.rightFiber
+        (rightSpectatorConfigLinearIsometryEquiv n r v) s ∈ ((groundSpace A n).map
+            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  simp only [leftBoundaryMapES, LinearMap.coe_toContinuousLinearMap,
+    LinearMap.range_comp, LinearEquiv.range, Submodule.map_top,
+    Submodule.mem_map_equiv]
+  rw [← SetLike.mem_coe, leftBoundaryMap_range_eq]
+  rfl
+
+/-- An identification of the active open-chain kernel with the local ground
+space identifies the larger-volume prefix kernel with its right extension. -/
+theorem ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES
+    (A : MPTensor α (Fin D)) {R n r : ℕ}
+    (hker : LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A R n).hamiltonian) =
+        ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
+    LinearMap.ker
+        (Matrix.toEuclideanLin
+            ((parentChainInteraction A R (n + r)).restrict fun i ↦ i.val + R ≤ n).hamiltonian) =
+      (leftBoundaryMapES A n r).range := by
+  ext v
+  have hconj : rightSpectatorConfigLinearIsometryEquiv n r
+      (Matrix.toEuclideanLin
+          ((parentChainInteraction A R (n + r)).restrict fun i ↦ i.val + R ≤ n).hamiltonian v) =
+      ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
+        (LinearMap.toContinuousLinearMap
+            (Matrix.toEuclideanLin
+                ((parentChainInteraction A R n).restrict fun i ↦ i.val + R ≤ n).hamiltonian))
+        (rightSpectatorConfigLinearIsometryEquiv n r v) := by
+    simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ContinuousLinearMap.coe_coe,
+      LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.symm_apply_apply] using
+      LinearMap.congr_fun
+        (hamiltonian_prefix_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv
+          A (n := n) (r := r) (p := n) le_rfl)
+        (rightSpectatorConfigLinearIsometryEquiv n r v)
+  rw [mem_range_leftBoundaryMapES_iff_rightFiber, LinearMap.mem_ker,
+    ← (rightSpectatorConfigLinearIsometryEquiv n r).map_eq_zero_iff, hconj]
+  change (rightSpectatorConfigLinearIsometryEquiv n r v) ∈
+    LinearMap.ker (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
+      (LinearMap.toContinuousLinearMap
+          (Matrix.toEuclideanLin
+              ((parentChainInteraction A R n).restrict fun i ↦ i.val + R ≤
+                  n).hamiltonian))).toLinearMap ↔ _
+  rw [ContinuousLinearMap.mem_ker_rightFiberwiseMap_iff,
+    LinearMap.coe_toContinuousLinearMap,
+    hamiltonian_prefix_parentChainInteraction_self_eq_hamiltonian_parentChainInteraction, hker]
 
 /-- For a block-injective tensor, the kernel of the prefix Hamiltonian in the
 one-site-larger volume is the left open-chain ground space. -/
 theorem ker_hamiltonian_prefix_parentChainInteraction_eq_openChainLeftGroundSpaceES
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ n : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ n : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hL₀n : L₀ + 1 ≤ n) :
     LinearMap.ker
         (Matrix.toEuclideanLin
             ((parentChainInteraction A (L₀ + 1) (n + 1)).restrict fun i ↦ i.val + (L₀ + 1) ≤
                 n).hamiltonian) =
-      openChainLeftGroundSpaceES A n := by
-  classical
-  ext v
-  rw [mem_openChainLeftGroundSpaceES_iff]
-  have hconj :=
-    hamiltonian_prefix_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv
-      A (L := L₀ + 1) (n := n) (r := 1) (p := n) le_rfl
-  have happly := LinearMap.congr_fun hconj
-    (rightSpectatorConfigLinearIsometryEquiv n 1 v)
-  change rightSpectatorConfigLinearIsometryEquiv n 1
-      (Matrix.toEuclideanLin
-          ((parentChainInteraction A (L₀ + 1) (n + 1)).restrict fun i ↦ i.val + (L₀ + 1) ≤
-              n).hamiltonian
-        ((rightSpectatorConfigLinearIsometryEquiv n 1).symm
-          (rightSpectatorConfigLinearIsometryEquiv n 1 v))) = _ at happly
-  rw [LinearIsometryEquiv.symm_apply_apply] at happly
-  rw [LinearMap.mem_ker]
-  have hzero :
-      Matrix.toEuclideanLin
-          ((parentChainInteraction A (L₀ + 1) (n + 1)).restrict fun i ↦ i.val + (L₀ + 1) ≤
-              n).hamiltonian v = 0 ↔
-        ContinuousLinearMap.rightFiberwiseMap (S := (Fin 1 → α))
-          (LinearMap.toContinuousLinearMap
-            (Matrix.toEuclideanLin
-                ((parentChainInteraction A (L₀ + 1) n).restrict fun i ↦ i.val + (L₀ + 1) ≤
-                    n).hamiltonian))
-          (rightSpectatorConfigLinearIsometryEquiv n 1 v) = 0 := by
-    constructor
-    · intro hv
-      calc
-        ContinuousLinearMap.rightFiberwiseMap (S := (Fin 1 → α))
-            (LinearMap.toContinuousLinearMap
-              (Matrix.toEuclideanLin
-                  ((parentChainInteraction A (L₀ + 1) n).restrict fun i ↦ i.val + (L₀ + 1) ≤
-                      n).hamiltonian))
-            (rightSpectatorConfigLinearIsometryEquiv n 1 v) =
-          rightSpectatorConfigLinearIsometryEquiv n 1
-            (Matrix.toEuclideanLin
-                ((parentChainInteraction A (L₀ + 1) (n + 1)).restrict fun i ↦ i.val + (L₀ + 1) ≤
-                    n).hamiltonian v) := happly.symm
-        _ = rightSpectatorConfigLinearIsometryEquiv n 1 0 :=
-          congrArg (rightSpectatorConfigLinearIsometryEquiv n 1) hv
-        _ = 0 := map_zero _
-    · intro hv
-      apply (rightSpectatorConfigLinearIsometryEquiv n 1).injective
-      rw [map_zero]
-      exact happly.trans hv
-  rw [hzero]
-  change rightSpectatorConfigLinearIsometryEquiv n 1 v ∈
-      LinearMap.ker
-        (ContinuousLinearMap.rightFiberwiseMap (S := (Fin 1 → α))
-          (LinearMap.toContinuousLinearMap
-            (Matrix.toEuclideanLin
-                ((parentChainInteraction A (L₀ + 1) n).restrict fun i ↦ i.val + (L₀ + 1) ≤
-                    n).hamiltonian))).toLinearMap ↔ _
-  rw [ContinuousLinearMap.mem_ker_rightFiberwiseMap_iff]
-  rw [hamiltonian_prefix_parentChainInteraction_self_eq_hamiltonian_parentChainInteraction]
-  change (∀ s : (Fin 1 → α),
-      ContinuousLinearMap.rightFiber
-          (rightSpectatorConfigLinearIsometryEquiv n 1 v) s ∈
-        LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A (L₀ + 1) n).hamiltonian)) ↔ _
-  rw [ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_isNBlkInjective
-    hInj hL₀ hL₀n]
-  constructor
-  · intro hv j
-    have hs := hv (fun _ => j)
-    rw [mem_map_groundSpace_iff] at hs
-    change WithLp.linearEquiv 2 ℂ (NSiteSpace α n)
-        (ContinuousLinearMap.rightFiber
-          (rightSpectatorConfigLinearIsometryEquiv n 1 v) (fun _ => j)) ∈
-      groundSpace A n at hs
-    rw [rightFiber_rightSpectatorConfigLinearIsometryEquiv_one] at hs
-    exact hs
-  · intro hv s
-    rw [mem_map_groundSpace_iff,
-      rightFiber_rightSpectatorConfigLinearIsometryEquiv_one]
-    exact hv (s 0)
+      openChainLeftGroundSpaceES A n :=
+  (ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES A
+    (ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_isNBlkInjective
+      hInj hL₀ hL₀n)).trans (range_leftBoundaryMapES_one A n)
 
 /-- The suffix interval equal to the full final window contains one term of the parent
 interaction, beginning after the prefix of length \(K\). -/
@@ -422,7 +389,7 @@ theorem ker_hamiltonian_restrict_parentChainInteraction_eq_openChainTailGroundSp
 /-- For a block-injective tensor, the kernel of the prefix Hamiltonian that
 fills its own volume is the whole open-chain ground space. -/
 theorem ker_hamiltonian_prefix_parentChainInteraction_self_eq_map_groundSpace
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ n : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ n : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hL₀n : L₀ + 1 ≤ n) :
     LinearMap.ker
         (Matrix.toEuclideanLin
@@ -453,84 +420,80 @@ theorem ker_starProjection_conj_of_rightFiberwiseMap {n r : ℕ}
   rw [ContinuousLinearMap.ker_starProjection_rightFiberwiseMap] at hproj
   exact hproj
 
-/-- In a fixed larger volume, the prefix ground projection is the fiberwise
-extension of the left open-chain ground projection in the active volume. -/
-theorem openPrefixGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ n r : ℕ}
-    (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hL₀n : L₀ + 1 ≤ n) :
-    (rightSpectatorConfigLinearIsometryEquiv (n + 1) r).toLinearEquiv.toLinearMap.comp
-        ((openPrefixGroundProjectionES A (L₀ + 1) ((n + 1) + r) n).comp
-          (rightSpectatorConfigLinearIsometryEquiv (n + 1) r).symm.toLinearEquiv.toLinearMap) =
+/-- Adding right spectator sites does not increase the norm of the grouped
+martingale expression. The active suffix ends at the full active volume, and
+both prefix endpoints lie within that volume. This is the fixed-volume
+extension of Nachtergaele's condition C3-prime, arXiv:cond-mat/9410110,
+lines 1095--1104. -/
+theorem norm_suffixGroundProjection_comp_prefixDifference_le_active
+    (A : MPTensor α (Fin D)) {R l n r p : ℕ} (hp : p ≤ n) :
+    ‖LinearMap.toContinuousLinearMap
+      (((LinearMap.ker
+        (Matrix.toEuclideanLin
+            ((parentChainInteraction A R (n + r)).restrict fun i ↦ n - l ≤ i.val ∧ i.val + R ≤
+                n).hamiltonian)).starProjection.toLinearMap).comp
+        (openPrefixGroundProjectionES A R (n + r) p -
+          openPrefixGroundProjectionES A R (n + r) n))‖ ≤
+      ‖LinearMap.toContinuousLinearMap
+        (((LinearMap.ker
+            (Matrix.toEuclideanLin
+                ((parentChainInteraction A R n).restrict fun i ↦ n - l ≤ i.val ∧ i.val + R ≤
+                    n).hamiltonian)).starProjection.toLinearMap).comp
+          (openPrefixGroundProjectionES A R n p - openPrefixGroundProjectionES A R n n))‖ := by
+  let U := rightSpectatorConfigLinearIsometryEquiv (α := α) n r
+  have hP (q : ℕ) (hq : q ≤ n) :
+      U.toLinearEquiv.conj
+          (LinearMap.ker
+              (Matrix.toEuclideanLin
+                  ((parentChainInteraction A R (n + r)).restrict fun i ↦ i.val + R ≤
+                      q).hamiltonian)).starProjection.toLinearMap =
+        (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
+          (LinearMap.ker
+              (Matrix.toEuclideanLin
+                  ((parentChainInteraction A R n).restrict fun i ↦ i.val + R ≤
+                      q).hamiltonian)).starProjection).toLinearMap :=
+    ker_starProjection_conj_of_rightFiberwiseMap _ _
+      (hamiltonian_prefix_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv
+        A (r := r) hq)
+  have hQ :
+      U.toLinearEquiv.conj (LinearMap.ker
+          (Matrix.toEuclideanLin
+              ((parentChainInteraction A R (n + r)).restrict fun i ↦ n - l ≤ i.val ∧ i.val + R ≤
+                  n).hamiltonian)).starProjection.toLinearMap =
+        (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
+          (LinearMap.ker
+              (Matrix.toEuclideanLin
+                  ((parentChainInteraction A R n).restrict fun i ↦ n - l ≤ i.val ∧ i.val + R ≤
+                      n).hamiltonian)).starProjection).toLinearMap :=
+    ker_starProjection_conj_of_rightFiberwiseMap _ _
+      (hamiltonian_restrict_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv
+        A (l := l) (n := n) (r := r) le_rfl)
+  have hprod : U.toLinearEquiv.conj
+      (((LinearMap.ker
+        (Matrix.toEuclideanLin
+            ((parentChainInteraction A R (n + r)).restrict fun i ↦ n - l ≤ i.val ∧ i.val + R ≤
+                n).hamiltonian)).starProjection.toLinearMap).comp
+        (openPrefixGroundProjectionES A R (n + r) p -
+          openPrefixGroundProjectionES A R (n + r) n)) =
       (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
-        (openChainLeftGroundProjectionES A n)).toLinearMap := by
-  let G := Matrix.toEuclideanLin
-      ((parentChainInteraction A (L₀ + 1) ((n + 1) + r)).restrict fun i ↦ i.val + (L₀ + 1) ≤
-          n).hamiltonian
-  let H := Matrix.toEuclideanLin
-      ((parentChainInteraction A (L₀ + 1) (n + 1)).restrict fun i ↦ i.val + (L₀ + 1) ≤
-          n).hamiltonian
-  have hHamiltonian :=
-    hamiltonian_prefix_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv
-      A (L := L₀ + 1) (n := n + 1) (r := r) (p := n) (by omega)
-  have hproj := ker_starProjection_conj_of_rightFiberwiseMap G H hHamiltonian
-  rw [ker_hamiltonian_prefix_parentChainInteraction_eq_openChainLeftGroundSpaceES
-    hInj hL₀ hL₀n] at hproj
-  exact hproj
-
-/-- In a fixed larger volume, the ground projection of the whole active prefix
-is the fiberwise extension of the whole open-chain ground projection. -/
-theorem openPrefixWholeGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ n r : ℕ}
-    (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hL₀n : L₀ + 1 ≤ n) :
-    (rightSpectatorConfigLinearIsometryEquiv n r).toLinearEquiv.toLinearMap.comp
-        ((openPrefixGroundProjectionES A (L₀ + 1) (n + r) n).comp
-          (rightSpectatorConfigLinearIsometryEquiv n r).symm.toLinearEquiv.toLinearMap) =
-      (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
-        ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap).starProjection).toLinearMap := by
-  let G := Matrix.toEuclideanLin
-      ((parentChainInteraction A (L₀ + 1) (n + r)).restrict fun i ↦ i.val + (L₀ + 1) ≤
-          n).hamiltonian
-  let H := Matrix.toEuclideanLin
-      ((parentChainInteraction A (L₀ + 1) n).restrict fun i ↦ i.val + (L₀ + 1) ≤ n).hamiltonian
-  have hHamiltonian :=
-    hamiltonian_prefix_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv
-      A (L := L₀ + 1) (n := n) (r := r) (p := n) le_rfl
-  have hproj := ker_starProjection_conj_of_rightFiberwiseMap G H hHamiltonian
-  rw [show LinearMap.ker H = ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
-      from
-    ker_hamiltonian_prefix_parentChainInteraction_self_eq_map_groundSpace hInj hL₀ hL₀n] at hproj
-  exact hproj
-
-/-- In a fixed larger volume, a full suffix-window ground projection is the
-fiberwise extension of the tail open-chain ground projection in the active
-volume. -/
-theorem openIntervalGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv
-    (A : MPTensor α (Fin D)) {K l r : ℕ} :
-    (rightSpectatorConfigLinearIsometryEquiv (K + (l + 1)) r).toLinearEquiv.toLinearMap.comp
-        ((openIntervalGroundProjectionES A (l + 1) l
-          ((K + (l + 1)) + r) (K + l)).comp
-          (rightSpectatorConfigLinearIsometryEquiv
-            (K + (l + 1)) r).symm.toLinearEquiv.toLinearMap) =
-      (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
-        (openChainTailGroundProjectionES A K (l + 1))).toLinearMap := by
-  have hKl : K + l + 1 = K + (l + 1) := by omega
-  let G := Matrix.toEuclideanLin
-      ((parentChainInteraction A (l + 1) ((K + (l + 1)) + r)).restrict fun i ↦ K + l + 1 - (l + 1) ≤
-          i.val ∧ i.val + (l + 1) ≤ K + l + 1).hamiltonian
-  let H := Matrix.toEuclideanLin
-      ((parentChainInteraction A (l + 1) (K + (l + 1))).restrict fun i ↦ K + l + 1 - (l + 1) ≤
-          i.val ∧ i.val + (l + 1) ≤ K + l + 1).hamiltonian
-  have hHamiltonian :=
-    hamiltonian_restrict_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv
-      A (L := l + 1) (l := l + 1) (n := K + (l + 1)) (r := r)
-        (p := K + l + 1) (by omega)
-  have hproj := ker_starProjection_conj_of_rightFiberwiseMap G H hHamiltonian
-  rw [show LinearMap.ker H = openChainTailGroundSpaceES A K (l + 1) by
-    simpa only [H, Nat.add_assoc] using
-      (ker_hamiltonian_restrict_parentChainInteraction_eq_openChainTailGroundSpaceES
-        A (K := K) (L := l + 1) (by omega))] at hproj
-  simpa only [openIntervalGroundProjectionES, openChainTailGroundProjectionES,
-    G, hKl] using hproj
+        ((LinearMap.ker
+            (Matrix.toEuclideanLin
+                ((parentChainInteraction A R n).restrict fun i ↦ n - l ≤ i.val ∧ i.val + R ≤
+                    n).hamiltonian)).starProjection.comp
+          ((LinearMap.ker
+              (Matrix.toEuclideanLin
+                  ((parentChainInteraction A R n).restrict fun i ↦ i.val + R ≤
+                      p).hamiltonian)).starProjection -
+            (LinearMap.ker
+              (Matrix.toEuclideanLin
+                  ((parentChainInteraction A R n).restrict fun i ↦ i.val + R ≤
+                      n).hamiltonian)).starProjection))).toLinearMap := by
+    simp only [LinearEquiv.conj_comp, map_sub, openPrefixGroundProjectionES,
+      hQ, hP p hp, hP n le_rfl]
+    rw [← ContinuousLinearMap.toLinearMap_sub, ← ContinuousLinearMap.toLinearMap_comp,
+      ← ContinuousLinearMap.rightFiberwiseMap_sub, ContinuousLinearMap.rightFiberwiseMap_comp]
+  exact (ContinuousLinearMap.norm_conj_linearIsometryEquiv U _).symm.trans_le
+    ((congrArg (fun f ↦ ‖LinearMap.toContinuousLinearMap f‖) hprod).trans_le
+      (ContinuousLinearMap.norm_rightFiberwiseMap_le _))
 
 end MPSTensor

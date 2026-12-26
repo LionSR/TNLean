@@ -357,6 +357,7 @@ local notation "TV" => TorusVertex width height
 local notation "TB" => TorusLabelledBond width height
 local notation "Γₜ" => torusGraph width height
 
+omit [NeZero width] [NeZero height] in
 /-- For `width, height ≥ 3`, `torusLabelledPlaquetteRegion q` equals `torusPlaquetteRegion q`. -/
 theorem torusLabelledPlaquetteRegion_eq_torusPlaquetteRegion (q : TV) :
     torusLabelledPlaquetteRegion q = torusPlaquetteRegion q := by
@@ -370,16 +371,6 @@ private def bondToSimpleEdge : TB ≃ ManyBody.Edge Γₜ :=
      left_inv := fun ⟨_, b⟩ ↦ by cases b <;> rfl
      right_inv := fun s ↦ by cases s <;> rfl } : TB ≃ TV ⊕ TV).trans torusEdgeEquiv
 
-private theorem zmod_sub_one_ne_add_one {n : ℕ} [NeZero n] [Fact (2 < n)] (a : ZMod n) :
-    a - 1 ≠ a + 1 := fun h ↦ by
-  have h2 : (2 : ZMod n) = 0 := by linear_combination -h
-  have := Nat.le_of_dvd (by decide : 0 < 2) ((ZMod.natCast_eq_zero_iff 2 n).mp h2)
-  have := Fact.out (p := 2 < n); omega
-
-private theorem zmod_add_two_ne {n : ℕ} [NeZero n] [Fact (2 < n)] (a : ZMod n) :
-    a + 1 + 1 ≠ a :=
-  fun h ↦ zmod_sub_one_ne_add_one (a + 1) (by rw [add_sub_cancel_right]; exact h.symm)
-
 private theorem bondToSimpleEdge_endpoints (e : TB) :
     ((bondToSimpleEdge e).val.1 = torusLabelledBondTail e ∧
       (bondToSimpleEdge e).val.2 = torusLabelledBondHead e) ∨
@@ -389,6 +380,7 @@ private theorem bondToSimpleEdge_endpoints (e : TB) :
   · exact ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right x y)
   · exact (ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up x y)).symm
 
+omit [NeZero width] [NeZero height] in
 private theorem mem_plaq_iff (qx : ZMod width) (qy : ZMod height) (u : ZMod width)
     (v : ZMod height) :
     (u, v) ∈ torusPlaquetteRegion (qx, qy) ↔
@@ -461,7 +453,7 @@ private theorem bondToSimpleEdge_boundary_iff (q : TV) (e : TB) :
     fin_cases i <;> fin_cases j <;>
       · simp only [labelledOuterBond, labelledOuterBondVal] at heq; cases heq
         simp [torusLabelledBondTail, torusLabelledBondHead, mem_plaq_iff, sub_add_cancel,
-          hx0, hy0, zmod_sub_one_ne_add_one, zmod_add_two_ne]
+          hx0, hy0, zmod_sub_one_ne_add_one, zmod_add_one_add_one_ne]
 
 private def simplePlaquetteInternalEquiv (q : TV) :
     Fin 4 ≃ {e : ManyBody.Edge Γₜ // e.val.1 ∈ torusPlaquetteRegion q ∧

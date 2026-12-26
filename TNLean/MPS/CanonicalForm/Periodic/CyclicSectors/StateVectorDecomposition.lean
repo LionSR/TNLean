@@ -13,7 +13,6 @@ import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.UnitalCanonicalSpectrum
 import QICLean.Channel.Peripheral.Irreducible.LetterShift
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.Basic
 
@@ -268,21 +267,15 @@ theorem exists_paper_cyclic_projectors_of_isPeriodic {α : Type*} [Fintype α]
       (∀ k i, Q k * A i = A i * Q (k + 1)) := by
   let : NeZero D := ⟨hA.bondDim_ne_zero⟩
   let : NeZero p := ⟨Nat.ne_of_gt hA.period_pos⟩
-  obtain ⟨_dim, _blocks, P, _φ, _V, _hLC, _hMPV, hPproj, hPsum, hCyclic,
-    _hComm, _hTrace, _hIntertwine, _hMul, _hStar, _hNondeg, _hLetter,
-    _hV_iso, _hV_range, _hEmbed⟩ :=
+  obtain ⟨-, -, P, -, -, ⟨hPproj, hPsum, hCyclic, -⟩, -⟩ :=
     exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_isPeriodic A hA
-  have hCyclic' :
-      ∀ k, Kraus.mapLM (fun i => (A i)ᴴ) (P (k + 1)) = P k := by
-    intro k
-    simpa [cyclicNextOfPos, Fin.add_def] using hCyclic k
   let Q : Fin p → MatrixAlg D := fun k => P (-k)
   refine ⟨Q, fun k => hPproj (-k), ?_, ?_, ?_⟩
   · change (∑ k, P (-k)) = 1
     (convert (Equiv.sum_comp (Equiv.neg (Fin p)) P).trans hPsum using 1; rfl)
-  · exact fun k => cyclic_projection_ne_zero_of_sum_one hPsum hCyclic' (-k)
+  · exact fun k => cyclic_projection_ne_zero_of_sum_one hPsum hCyclic (-k)
   · intro k i
-    exact negReindex_paper_shift A hA.leftCanonical hPproj hCyclic' k i
+    exact negReindex_paper_shift A hA.leftCanonical hPproj hCyclic k i
 
 /-- Adding a number of unit shifts divisible by `p` fixes every index in `Fin p`. -/
 private theorem add_nsmul_one_fin_eq_self_of_dvd [NeZero p]

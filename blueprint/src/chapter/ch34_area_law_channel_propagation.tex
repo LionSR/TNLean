@@ -9,7 +9,7 @@
 % Its two actual-channel composition theorems are read at c57fda1d.
 % This leaf covers initial support, finite-radius physical shells, and
 % one-event and finite event-family increments with exact component support.
-% It also gives uniform weighted rows of the actual finite incidence kernel.
+% It also gives uniform weighted rows of the finite incidence kernel.
 % It does not assert an infinite-radius limit or propagation under
 % retained Poisson clocks.
 
@@ -27,6 +27,10 @@ $d_y$ for the site oscillation at $y\in I$
 (Definition~\ref{def:qc_site_oscillation}). Operators $B$ on
 $\mathcal H\otimes\mathcal K$ are arbitrary complex matrices with the
 Euclidean operator norm.
+
+\begin{tntensors}
+    \tndefine{\points}[2]{ : point, gray, size=.35 \at (x,y) \for x=1..#1, y=1..#2 }   % sites of the square lattice
+\end{tntensors}
 
 \subsection{Coefficients from the localization errors}
 
@@ -54,8 +58,6 @@ Euclidean operator norm.
 \begin{proof}
     \leanok
     \uses{def:al_channel_shell_coefficient}
-    Immediate from~(\ref{eq:al_propagation_coefficient_zero})
-    and~(\ref{eq:al_propagation_coefficient_successor}) since
     $\sqrt{\varepsilon_l}\ge0$.
 \end{proof}
 
@@ -230,6 +232,12 @@ In the graph notation of Section~\ref{sec:qc_component_channel}, let $G$ be a
 simple graph on $I$, $a\in I$ an anchor with connected component $C(a)$,
 $N_l(a)=\{z\in I:d_G(a,z)\le l\}$, $R_a=\max_{z\in C(a)}d_G(a,z)$, and
 $\mathcal E_k$ the full root channel~(\ref{eq:qc_component_root_channel}).
+The regions of the shells are now balls. In the square lattice, with $d_G(a,y)=2$, the site $y$ lies in $N_l(a)$
+for $l\ge2$, and only the shells $\Delta_2,\Delta_3,\ldots$ enter the bound for $d_y$:
+\begin{tnmath}
+    \[ N_1(a)\subseteq N_2(a)\subseteq N_3(a):\qquad \graph[gap=.6]{ : violet \face (.5,4),(4,7.5),(7.5,4),(4,.5) \\ : blue \face (1.5,4),(4,6.5),(6.5,4),(4,1.5) \\
+        : orange \face (2.5,4),(4,5.5),(5.5,4),(4,2.5) \\ \points{7}{7} \\ a : point, red, size=.6, label=below left \at (4,4) \\ y : point, blue, size=.6, label=above right \at (5,5) } \]
+\end{tnmath}
 
 \begin{lemma}[Full-channel increment with an explicit finite cutoff]
     \label{thm:al_graph_channel_exp_increment}
@@ -265,6 +273,12 @@ $l\in\N$ and $y,z\in I$, set
     \label{eq:al_propagation_ball_count}
     m_l(y,z) & =\bigl|\{i\in F:y,z\in N_l(a_i)\}\bigr|.
 \end{align}
+For three anchors in the square lattice and $l=2$, two of the balls contain both $y$ and $z$, and $m_2(y,z)=2$:
+\begin{tnmath}
+    \[ \graph[gap=.6]{ : blue \face (.5,3),(3,5.5),(5.5,3),(3,.5) \\ : orange \face (3.5,4),(6,6.5),(8.5,4),(6,1.5) \\ : violet \face (6.5,3),(9,5.5),(11.5,3),(9,.5) \\ \points{11}{6} \\
+        {a_1} : point, red, size=.6, label=below left \at (3,3) \\ {a_2} : point, red, size=.6, label=above right \at (6,4) \\ {a_3} : point, red, size=.6, label=below right \at (9,3) \\
+        y : point, blue, size=.6, label=above left \at (4,4) \\ z : point, blue, size=.6, label=below left \at (5,3) } \]
+\end{tnmath}
 
 \begin{lemma}[Finite shell sums as counts of labels]
     \label{thm:al_graph_shell_sum_cardinality}
@@ -281,19 +295,9 @@ $l\in\N$ and $y,z\in I$, set
 \end{lemma}
 \begin{proof}
     \leanok
-    Interchanging the sums over $i\in F$ and $z\in I$ at each $0\le l\le n$
-    with the indicator $\mathbf1_{N_l(a_i)}$ and using
-    (\ref{eq:al_propagation_ball_count}) gives
-    \begin{align}
-        \label{eq:al_propagation_count_reorder}
-        \sum_{i\in F}\mathbf1_{N_l(a_i)}(y)
-        \sum_{z\in N_l(a_i)}v_z
-         & =\sum_{z\in I}\left(\sum_{i\in F}
-        \mathbf1_{N_l(a_i)}(y)\mathbf1_{N_l(a_i)}(z)\right)v_z
-        =\sum_{z\in I}m_l(y,z)v_z,
-    \end{align}
-    and multiplying by $w_l$ and summing over $0\le l\le n$
-    yields~(\ref{eq:al_propagation_shell_count}).
+    Interchange the sums over $i\in F$ and $z\in I$ at each $l$: by
+    (\ref{eq:al_propagation_ball_count}), $v_z$ occurs once for every $i$ with
+    $y,z\in N_l(a_i)$, that is, $m_l(y,z)$ times.
 \end{proof}
 
 \begin{lemma}[Sum of full-channel oscillation increments]
@@ -430,7 +434,8 @@ $d_G(y,z)=\infty$.
 \begin{lemma}[A uniform weighted row constant]
     \label{thm:al_graph_kernel_uniform_row}
     \uses{def:al_graph_event_kernel}
-    \lean{ManyBody.exists_graphChannelEventKernel_weighted_row_le}
+    \lean{ManyBody.sum_graphChannelEventKernel_mul_exp_le_graphChannelRowConstant,
+        ManyBody.graphChannelRowConstant_nonneg}
     \leanok
     As in \cite[Section~10]{OpenAI2026AreaLaw}, for every $D,K,\mu\ge0$ and
     $b,\alpha>0$, there exists $V\ge0$ (depending only on $D,K,\mu,b,\alpha$)
@@ -447,28 +452,11 @@ $d_G(y,z)=\infty$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_graph_kernel_finite_row,lem:al_truncation_error}
-    By Lemma~\ref{lem:al_truncation_error} with exponent $b/4$, there exist
-    $M,S\ge0$ depending only on $b,\alpha$ such that for all $u\ge0$ and
-    $N\in\N$,
-    \begin{align}
-        \label{eq:al_propagation_polynomial_bound}
-        (u+1)^2\exp\bigl(-(b/4)u^\alpha\bigr)           & \le M, \\
-        \label{eq:al_propagation_series_bound}
-        \sum_{l=0}^{N}(l+1)^2
-        \exp\bigl(-(b/4)\lfloor l/2\rfloor^\alpha\bigr) & \le S.
-    \end{align}
-    Since $\lfloor l/2\rfloor\le l$,
-    (\ref{eq:al_propagation_polynomial_bound}) gives
-    \begin{align}
-        \label{eq:al_propagation_fourth_power}
-        (l+1)^4\exp\bigl(-(b/2)l^\alpha\bigr)
-         & \le M(l+1)^2\exp\bigl(-(b/4)\lfloor l/2\rfloor^\alpha\bigr),
-    \end{align}
-    so~(\ref{eq:al_propagation_finite_row}),
-    (\ref{eq:al_propagation_series_bound}), and
-    (\ref{eq:al_propagation_fourth_power}) give
-    (\ref{eq:al_propagation_uniform_row}) with $V=D\mu K^2MS$.
+    \uses{thm:al_graph_kernel_finite_row}
+    Extend the sum in~(\ref{eq:al_propagation_finite_row}) to all $l\in\N$.
+    The series converges since $b,\alpha>0$, so
+    (\ref{eq:al_propagation_uniform_row}) holds with
+    $V=D\mu K^2\sum_{l=0}^\infty(l+1)^4\exp\bigl(-(b/2)l^\alpha\bigr)$.
 \end{proof}
 
 \subsection{Kernel bounds for root-channel families}
@@ -503,48 +491,33 @@ $d_G(y,z)=\infty$.
     (\ref{eq:al_propagation_actual_domination}).
 \end{proof}
 
-\begin{lemma}[Uniform weighted rows and root-channel increments]
+\begin{lemma}[Uniform weighted rows of the root-channel kernel]
     \label{thm:al_actual_channel_uniform_bounds}
-    \uses{def:al_graph_event_kernel,def:al_local_root_channel,def:qc_site_oscillation,def:qc_local_circuit}
-    \lean{ManyBody.exists_graphChannelEventKernel_bounds_of_component_support}
+    \uses{def:al_graph_event_kernel}
+    \lean{ManyBody.sum_graphChannelEventKernel_mul_exp_le_channelEventRowConstant,
+        ManyBody.channelEventRowConstant_nonneg}
     \leanok
-    For every $C,K,\mu\ge0$, $c>0$, and $0<\alpha\le1$, there exists $R\ge0$
-    (depending only on $C,K,\mu,c,\alpha$) such that for any finite $I,F,J$,
-    $q>0$, graph $G$ on $I$, anchors $(a_i)_{i\in F}$, and contractions
-    $0\le k_i\le\mathbb 1$ supported on $C(a_i)$ with
-    $\mathcal E_i=\mathcal E_{k_i}$ satisfying
+    For every $C,K,\mu\ge0$ and $c,\alpha>0$, there exists $V\ge0$ (depending
+    only on $C,K,\mu,c,\alpha$) such that for any finite $I,F$, graph $G$ on
+    $I$, and anchors $(a_i)_{i\in F}$ satisfying
     (\ref{eq:al_propagation_ball_growth}) and
-    (\ref{eq:al_propagation_anchor_fiber}), if $N\ge\max_{i\in F}R_{a_i}$ and
-    $\|k_i-E_{N_l(a_i)}(k_i)\|\le C\exp(-cl^\alpha)$ for all $i\in F$ and
-    $0\le l\le N$, then the kernel $\mathsf A^{(N)}$ of
+    (\ref{eq:al_propagation_anchor_fiber}), the kernel $\mathsf A^{(N)}$ of
     (\ref{eq:al_propagation_event_kernel}) with
-    $D=2(2+8\sqrt C\exp(c/2))$ and $b=c/2$ satisfies, for every $y\in I$ and
-    $B$,
+    $D=2(2+8\sqrt C\exp(c/2))$ and $b=c/2$ satisfies, for every $N\in\N$ and
+    $y\in I$,
     \begin{align}
         \label{eq:al_propagation_actual_row}
         \sum_{z\in I}\mathsf A^{(N)}_{yz}
         \exp\left(\frac{c}{4\,2^\alpha}(d_G^0(y,z))^\alpha\right)
-         & \le R,                                      \\
-        \label{eq:al_propagation_actual_increment}
-        \sum_{i\in F}\bigl(d_y(\mathcal E_i(B))-d_y(B)\bigr)
-         & \le\sum_{z\in I}\mathsf A^{(N)}_{yz}d_z(B).
+         & \le V.
     \end{align}
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_graph_kernel_uniform_row,thm:al_actual_channel_kernel_domination}
+    \uses{thm:al_graph_kernel_uniform_row}
     Apply Lemma~\ref{thm:al_graph_kernel_uniform_row} with
-    $D=2(2+8\sqrt C\exp(c/2))$ and $b=c/2$ to obtain $R$ and
-    (\ref{eq:al_propagation_actual_row}), and
-    Lemma~\ref{thm:al_actual_channel_kernel_domination} to obtain
-    (\ref{eq:al_propagation_actual_increment}).
+    $D=2(2+8\sqrt C\exp(c/2))$ and $b=c/2$.
 \end{proof}
-
-% Retained-family lattice bounds are checked at 3bf19a42, integrated at 2f65172a.
-% Source: 09-amplification.tex, lines 139--160; 03-quasilocal.tex,
-% lines 220--246; 01-preliminaries.tex, lines 82--103, at the source
-% revision recorded at the start of this leaf.
-\subsection{Positive constraints on a finite lattice domain}
 
 \begin{lemma}[Anchor fibers after retaining labels]
     \label{thm:al_retained_anchor_fibers}
@@ -562,87 +535,6 @@ $d_G(y,z)=\infty$.
     The inclusion $F_P\hookrightarrow F$ injects $\{i\in F_P:a_i=x\}$ into
     $\{i\in F:a_i=x\}$.
 \end{proof}
-
-\begin{lemma}[Uniform retained-channel bounds for lattice positive constraints]
-    \label{thm:al_lattice_channel_uniform_bounds}
-    \uses{def:area_law_hamiltonian,def:al_graph_event_kernel,def:al_local_root_channel,def:qc_site_oscillation}
-    \lean{ManyBody.exists_latticeChannelEventKernel_bounds}
-    \leanok
-    Combining \cite[Proposition~4.3 and Section~10]{OpenAI2026AreaLaw}, for
-    every $p\ge1$, $R\ge0$, $J\ge0$, and $\Delta>0$, with $\alpha=p/(p+1)$,
-    there exist $C\ge0$, $c>0$, and $v\ge0$ (depending only on
-    $p,R,J,\Delta$) with the following property. Let $q>0$, let
-    $\Lambda\subseteq\Z^2$ be finite with nearest-neighbour graph $G_\Lambda$,
-    and let $\mathcal F_{\Lambda,R}$ be the nonempty supports
-    $X\subseteq\Lambda$ of $G_\Lambda$-diameter at most $R$. For
-    $H=\sum_{X\in\mathcal F_{\Lambda,R}}h_X$ with $h_X=h_X^\dagger\in\mathcal A_X$,
-    $\|h_X\|\le J$, anchors $a_X\in X$, and unit vector $\Omega$ satisfying
-    $H\Omega=E_0\Omega$ and
-    $H-E_0\mathbb 1\ge\Delta(\mathbb 1-|\Omega\rangle\langle\Omega|)$, set
-    $f=f_{p,\Delta/2}$, $c_*=\max\{1,J(\|f\|_1+1)\}$, $k_X=c_*^{-1}|M_X|$,
-    $\mathcal E_X=\mathcal E_{k_X}$, and
-    \begin{align}
-        \label{eq:al_propagation_lattice_filter}
-        M_X & =\int_{\R}f(t)e^{itH}h_Xe^{-itH}\,dt
-        -\langle\Omega,h_X\Omega\rangle\mathbb 1.
-    \end{align}
-    For any $F_P=\{X\in\mathcal F_{\Lambda,R}:P(X)\}$, let $\mathsf A^{(N,P)}$
-    be the kernel~(\ref{eq:al_propagation_event_kernel}) on $G_\Lambda$ for
-    $F_P$, $D=2(2+8\sqrt C\exp(c/2))$, $b=c/2$, and incidence count
-    \begin{align}
-        \label{eq:al_propagation_retained_count}
-        m_l^P(y,z) & =|\{X\in F_P:y,z\in N_l(a_X)\}|.
-    \end{align}
-    Then for any finite spectator $T$, cutoff $N\ge\max_{X\in F_P}R_{a_X}$,
-    $y\in\Lambda$, and operator $B$ on $(\C^q)^{\otimes\Lambda}\otimes\C^T$,
-    \begin{align}
-        \label{eq:al_propagation_lattice_row}
-        \sum_{z\in\Lambda}\mathsf A^{(N,P)}_{yz}
-        \exp\left(\frac{c}{4\,2^\alpha}
-        (d_{G_\Lambda}^0(y,z))^\alpha\right)
-         & \le v,                                             \\
-        \label{eq:al_propagation_lattice_increment}
-        \sum_{X\in F_P}
-        \bigl(d_y(\mathcal E_X(B))-d_y(B)\bigr)
-         & \le\sum_{z\in\Lambda}\mathsf A^{(N,P)}_{yz}d_z(B).
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:al_lattice_positive_replacement,thm:al_lattice_counts,thm:al_retained_anchor_fibers,thm:al_actual_channel_uniform_bounds}
-    Theorem~\ref{thm:al_lattice_positive_replacement} gives $C,c$ such that
-    $0\le k_X\le\mathbb 1$, $k_X\in\mathcal A_{C(a_X)}$, and for all $l\in\N$,
-    \begin{align}
-        \label{eq:al_propagation_lattice_tail}
-        \|k_X-E_{N_l(a_X)}(k_X)\|
-         & \le C\exp(-cl^\alpha).
-    \end{align}
-    With $v_R=1+2R(R+1)$ and $\mu_R=2^{v_R-1}$,
-    Lemma~\ref{thm:al_lattice_counts} and
-    Lemma~\ref{thm:al_retained_anchor_fibers} give, for all $x\in\Lambda$
-    and $l\in\N$,
-    \begin{align}
-        \label{eq:al_propagation_lattice_ball}
-        |N_l(x)|                               & \le2(l+1)^2, \\
-        \label{eq:al_propagation_lattice_fiber}
-        |\{X\in\mathcal F_{\Lambda,R}:a_X=x\}| & \le\mu_R,    \\
-        \label{eq:al_propagation_lattice_retained_fiber}
-        |\{X\in F_P:a_X=x\}|                   & \le\mu_R.
-    \end{align}
-    Applying Lemma~\ref{thm:al_actual_channel_uniform_bounds} with $K=2$ and
-    $\mu=\mu_R$ to the retained family $F_P$ using
-    (\ref{eq:al_propagation_lattice_tail}),
-    (\ref{eq:al_propagation_lattice_ball}), and
-    (\ref{eq:al_propagation_lattice_retained_fiber}) yields $v$,
-    (\ref{eq:al_propagation_lattice_row}), and
-    (\ref{eq:al_propagation_lattice_increment}).
-\end{proof}
-
-For $P_{\rm all}(X)=\mathrm{true}$, $F_{P_{\rm all}}=\mathcal F_{\Lambda,R}$
-and $\mathsf A^{(N,P_{\rm all})}_{yz}=\mathsf A^{(N)}_{yz}$, while for the
-identically false predicate both sides of
-(\ref{eq:al_propagation_lattice_row}) and
-(\ref{eq:al_propagation_lattice_increment}) vanish.
 
 % GraphExtendedMetric and graphChannelEventKernel_nonneg are checked at
 % bad758200, integrated with strict checks at 2ba23cad.
@@ -720,11 +612,9 @@ For $r\in[0,\infty]$, write $r_{\R}=r$ for $r<\infty$ and $\infty_{\R}=0$.
 \begin{proof}
     \leanok
     \uses{def:al_graph_event_kernel}
-    Every term in~(\ref{eq:al_propagation_event_kernel}) satisfies
-    $D\ge0$, $\exp(-bl^\alpha)>0$, and $m_l(y,z)\ge0$.
+    Every term in~(\ref{eq:al_propagation_event_kernel}) is nonnegative.
 \end{proof}
 
 By Lemmas~\ref{thm:al_graph_extended_components}
 and~\ref{thm:al_graph_kernel_disconnected}, $\rho_G(y,z)=\infty$ implies
-$\mathsf A^{(N)}_{yz}=0$, while~(\ref{eq:al_propagation_extended_real_value})
-identifies $d_G^0(y,z)$ with $(\rho_G(y,z))_{\R}$ in the weighted-row bounds.
+$\mathsf A^{(N)}_{yz}=0$.
