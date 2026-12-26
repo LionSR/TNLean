@@ -2754,6 +2754,7 @@ public import TNLean.PEPS.AreaLaw.Ferromagnet.Boundary
 public import TNLean.PEPS.AreaLaw.Ferromagnet.Box
 public import TNLean.PEPS.AreaLaw.Ferromagnet.GroundState
 public import TNLean.PEPS.AreaLaw.Ferromagnet.Interaction
+public import TNLean.PEPS.AreaLaw.Ferromagnet.Obstructions
 public import TNLean.PEPS.AreaLaw.Ferromagnet.Spin
 public import TNLean.PEPS.AreaLaw.Ferromagnet.Torus
 public import TNLean.PEPS.AreaLaw.Ferromagnet.Transition

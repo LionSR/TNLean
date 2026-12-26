@@ -372,11 +372,17 @@ The constructors `SpinModel.ising` and `SpinModel.spinS` respectively
 use levels $-1,1$ and $-S,-S+1,\ldots,S$. The gap and uniqueness
 remain assumptions about the finite-volume Hamiltonians.
 
+The [scope examples](../../TNLean/PEPS/AreaLaw/Ferromagnet/Obstructions.lean)
+include `potts_not_supermodular` for any chain containing three distinct
+levels and `phase_violates_bound` for a normalized two-qubit state with
+uniform Born law.
+
 From the TNLean checkout, the two commands below build the entry points
 and run a numerical check with Python 3 and NumPy.
 
 ```sh
-scripts/lake_build_locked.sh TNLean.PEPS.AreaLaw.Ferromagnet.Box TNLean.PEPS.AreaLaw.Ferromagnet.Torus
+scripts/lake_build_locked.sh TNLean.PEPS.AreaLaw.Ferromagnet.Box \
+  TNLean.PEPS.AreaLaw.Ferromagnet.Torus TNLean.PEPS.AreaLaw.Ferromagnet.Obstructions
 python3 scripts/check_ferromagnetic_mtp2.py --samples 332
 ```
 

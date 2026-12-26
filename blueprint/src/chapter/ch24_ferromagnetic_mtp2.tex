@@ -109,3 +109,21 @@ and Warzel (2025), and examples showing the role of the assumptions.
     The graph proof also applies to connected polynomial-growth graphs
     with uniform locality parameters.
 \end{proof}
+
+\begin{lemma}[Limits of the spin-order argument]
+    \label{lem:transverse_ferromagnet_obstructions}
+    \lean{ManyBody.Ferromagnet.potts_not_supermodular,
+        ManyBody.Ferromagnet.phaseVector, ManyBody.Ferromagnet.phase_unit,
+        ManyBody.Ferromagnet.phase_born, ManyBody.Ferromagnet.phase_mtp2,
+        ManyBody.Ferromagnet.phase_cov_zero, ManyBody.Ferromagnet.phase_reduced,
+        ManyBody.Ferromagnet.phase_entropy, ManyBody.Ferromagnet.phase_violates_bound}
+    \leanok
+    For three or more ordered colors the ferromagnetic Potts bond
+    $J\mathbf{1}_{x=y}$ with $J>0$ fails supermodularity. Also, a joint
+    phase can violate the finite entropy bound even with a uniform Born law.
+\end{lemma}
+\begin{proof}\leanok
+    For $a<b<c$ the meet and join of $(a,c)$ and $(b,b)$ are both off
+    the diagonal. For the second assertion take the normalized amplitudes
+    $(1,1,1,-1)/2$. The covariance is zero but the reduced state is $I/2$.
+\end{proof}
