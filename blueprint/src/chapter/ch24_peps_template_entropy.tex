@@ -12,11 +12,11 @@
 \end{lemma}
 \begin{proof}\leanok
     Subadditivity gives $S_\Omega(R\cup B)\le S_\Omega(R)+S_\Omega(B)$, while applying subadditivity to $R^c=(R\cup B)^c\sqcup B$ with pure-state complement equality $S_\Omega(X)=S_\Omega(X^c)$ gives
-    \begin{align}
+    \begin{align*}
         S_\Omega(R) =S_\Omega(R^c)
         \le S_\Omega((R\cup B)^c)+S_\Omega(B)
-        =S_\Omega(R\cup B)+S_\Omega(B). \notag
-    \end{align}
+        =S_\Omega(R\cup B)+S_\Omega(B).
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Partial template row]
@@ -43,19 +43,19 @@
     \lean{ManyBody.sum_weighted_dyadic_rpow_le}
     \leanok
     For an integer $K\ge0$, $e>0$, $B\ge0$, $A,a_k\in\mathbb R$ with $2^K a_K\le A$ and $2^k a_k\le B$ ($0\le k<K$; \cite[Lemma~9.4]{OpenAI2026AreaLaw}),
-    \begin{align}
+    \begin{align*}
         \sum_{k=0}^{K} a_k(2^k)^{1+e}
-        \le \left(A+\frac{B}{2^e-1}\right)(2^K)^e. \notag
-    \end{align}
+        \le \left(A+\frac{B}{2^e-1}\right)(2^K)^e.
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Writing $a_k(2^k)^{1+e}=(2^ka_k)(2^e)^k$ and using $2^e>1$,
-    \begin{align}
+    \begin{align*}
         \sum_{k=0}^K(2^ka_k)(2^e)^k
         \le A(2^K)^e + B\sum_{k=0}^{K-1}(2^e)^k
         =A(2^K)^e + B\frac{(2^e)^K-1}{2^e-1}
-        \le\left(A+\frac{B}{2^e-1}\right)(2^K)^e. \notag
-    \end{align}
+        \le\left(A+\frac{B}{2^e-1}\right)(2^K)^e.
+    \end{align*}
 \end{proof}
 
 \section{Safe rectangles in template coverings}
@@ -72,9 +72,9 @@
 \begin{proof}\leanok
     \uses{lem:area_law_template_dyadic_clearance,thm:area_template_dyadic_rectangle,thm:area_law_capped_dyadic_partition}
     For $x\in Q\subseteq T_j$, choosing $p\in T$ with $\|p-x\|_\infty\le j\le s_0\le D_0s_0$ gives, for every cut endpoint $z$ (Lemma~\ref{lem:area_law_template_dyadic_clearance}),
-    \begin{align}
-        D_0\operatorname{size}(Q)\le D_0s_0 < 4D_0s_0-j < \|p-z\|_\infty-j \le \|x-z\|_\infty, \notag
-    \end{align}
+    \begin{align*}
+        D_0\operatorname{size}(Q)\le D_0s_0 < 4D_0s_0-j < \|p-z\|_\infty-j \le \|x-z\|_\infty,
+    \end{align*}
     and by Lemma~\ref{thm:area_template_dyadic_rectangle} and Lemma~\ref{thm:area_law_capped_dyadic_partition}, every selected square has size $2^k\le2^K\le s_0$.
 \end{proof}
 

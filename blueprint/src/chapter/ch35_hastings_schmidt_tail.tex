@@ -4,6 +4,17 @@
 % Hastings, arXiv:0705.2024v4, law16.tex, lines 540--552 (section on matrix
 % product states, equations constraint and est).
 
+\begin{tntensors}
+    \tndeclare{O_B}{gate, orange, wide=6}
+    \tndeclare{O_L}{gate, blue, wide=4}
+    \tndeclare{O_R}{gate, blue, wide=5}
+    \tndeclare{E}{gate, yellow, wide=4}
+    \tndeclare{\Omega}{state, gray, wide=9}
+    \tndeclare{\Pi_1}{gate, yellow}
+    \tndeclare{\Pi_2}{gate, yellow, wide=2}
+    \tndeclare{\Pi_3}{gate, yellow, wide=3}
+    \tndeclare{\psi}{state, gray, wide=4}
+\end{tntensors}
 \begin{lemma}[The Schmidt-tail constraint]
     \label{thm:hastings_schmidt_tail_constraint}
     \lean{TNLean.MPS.AreaLaw.Hastings.one_sub_kyFanNorm_le_of_factorization}
@@ -13,8 +24,8 @@
     $p_1\ge p_2\ge\dots$. Suppose that for every $m$ with $j+m\le L$ there
     exist $O_B,O_L,O_R$ supported on $\{0,\dots,j+m-1\}$, $\{0,\dots,j-1\}$, and
     $\{j,\dots,L-1\}$ such that
-    $\|O_BO_LO_R-|\Omega\rangle\langle\Omega|\|\le C_1e^{-m/\xi'}$. If $k\ge1$
-    and $\sum_{a=1}^kp_a\ge1/2$, then for every $m$ and every $n\ge kq^{2m}$,
+    $\|O_BO_LO_R-|\Omega\rangle\langle\Omega|\|\le C_1e^{-m/\xi'}$. If
+    $\sum_{a=1}^kp_a\ge1/2$, then for every $m$ and every $n\ge kq^{2m}$,
     \begin{align}
         \sum_{a>n}p_a & \le 4C_1^2e^{-2m/\xi'}.
         \label{eq:hastings_schmidt_tail_constraint}
@@ -28,7 +39,12 @@
     \uses{thm:hastings_bootstrap_scale,thm:hastings_mixture_tail,thm:hastings_cut_coordinates,lem:chain_sequential_truncation}
     Projecting $\{0,\dots,j-1\}$ onto the top $k$ eigenvectors of $\rho$ gives
     $\psi=E\Omega$ of Schmidt rank at most $k$ with
-    $P=\langle\psi,\Omega\rangle=\|\psi\|^2=\sum_{a=1}^kp_a\ge1/2$. Applying
+    $P=\langle\psi,\Omega\rangle=\|\psi\|^2=\sum_{a=1}^kp_a\ge1/2$. For $j=4$
+    and $m=2$ on nine sites,
+    \begin{tnmath}
+        \[ O_BO_LO_R\psi = \tn[upward]{ O_B & & & & & & & & \\ O_L & & & & O_R & & & & \\ E & & & & & & & & \\ \Omega & & & & & & & & \\ j : cut \on (4.5,.4)..(4.5,4.6) } , \]
+    \end{tnmath}
+    where only $O_B$ acts across the cut. Applying
     Lemmas~\ref{thm:hastings_bootstrap_scale}
     and~\ref{thm:hastings_mixture_tail} to $\psi/\|\psi\|$ yields
     $\sum_{a>kq^{2m}}p_a\le(2C_1^2/P)e^{-2m/\xi'}\le4C_1^2e^{-2m/\xi'}$ whenever
@@ -120,6 +136,11 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_sequential_truncation_eigen,thm:chain_sequential_truncation_sq,thm:hastings_schmidt_tail_rpow}
+    Let $\Pi_j$ project the sites left of cut $j$ onto the $k'$ leading
+    eigenvectors there. For $L=4$,
+    \begin{tnmath}
+        \[ \Phi = \tn[upward]{ \Pi_1 & & & \\ \Pi_2 & & & \\ \Pi_3 & & & \\ \psi & & & } . \]
+    \end{tnmath}
     By Lemma~\ref{thm:chain_sequential_truncation_eigen}
     and Theorem~\ref{thm:chain_sequential_truncation_sq},
     $\|\Phi-\psi\|^2\le\sum_{j=1}^{L-1}\sum_{a>k'}p_{j,a}$; apply
@@ -136,15 +157,15 @@
     Lemma~\ref{thm:hastings_schmidt_tail_constraint} and
     $k_0\ge\exp(2S_j)/2$ hold at every internal cut $j$ ($0<j<L$), then for
     every $k'\ge k_0$ sequential truncation gives an open-boundary MPS $\Phi$ of
-    bond dimension at most $k'$ with $\Phi=\Omega$ when $L<2$ or $D=1$, and for
-    $L\ge2$ (reading the exponent as $0$ at $D=1$),
+    bond dimension at most $k'$ with, for $L\ge1$ (reading the exponent as $0$ at
+    $D=1$),
     \begin{align}
         \lVert\Phi-\Omega\rVert^2
          & \le(L-1)\,4C_1^2e^{2/\xi'}\Bigl(\frac{k'}{k_0}\Bigr)^{-1/(\xi'\log D)}
         \label{eq:hastings_mps_from_entropy}
     \end{align}
     \cite{gap:hastings07_mps_entropy_stage,gap:hastings07_mps_error_measure,
-        gap:hastings07_schmidt_tail_constant}.
+        gap:hastings07_schmidt_tail_constant}. In particular $\Phi=\Omega$ for $L<2$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_schmidt_tail_constraint_entropy,thm:hastings_schmidt_tail_mps,thm:chain_sequential_truncation_eigen,thm:chain_sequential_truncation_sq}
@@ -167,42 +188,34 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_mps_from_entropy,def:hastings_factorization_at,thm:hastings_factorization_bootstrap_form}
-    Combine Lemma~\ref{thm:hastings_factorization_bootstrap_form} with
-    Lemma~\ref{thm:hastings_mps_from_entropy}.
+    By Lemma~\ref{thm:hastings_factorization_bootstrap_form} the operators
+    $O_B,O_L,O_R$ of an approximate factorization at $(j,m)$ have the supports
+    and the error assumed in Lemma~\ref{thm:hastings_mps_from_entropy}.
 \end{proof}
 
 \begin{lemma}[Matrix product state of the gapped ground state from Lemma~1]
     \label{thm:hastings_mps_ground_state}
-    \lean{TNLean.MPS.AreaLaw.Hastings.isOpenMPS_norm_sub_sq_le_of_gappedGroundState}
+    \lean{TNLean.MPS.AreaLaw.Hastings.isOpenMPS_norm_sub_sq_le_of_isFactorizationAt}
     \leanok
     \uses{thm:hastings_area_law_from_factorization}
-    Let $\Omega$ be a gapped ground vector of a finite-range chain Hamiltonian
-    on $L$ sites of local dimension $D\ge1$, and assume the approximate
+    Let $\Omega$ be a unit vector on a chain of $L$ sites of local dimension $D\ge1$, and assume the approximate
     factorization of Lemma~\ref{thm:hastings_area_law_from_factorization} with
     $\xi'>0$ and $C_1\ge1$. With $S_{\max}$ from
     Lemma~\ref{thm:hastings_area_law_from_factorization} and
     $k_0=\lceil\exp(2S_{\max})/2\rceil$, for every $k'\ge k_0$ sequential
     truncation gives an open-boundary MPS $\Phi$ of bond dimension at most $k'$
     satisfying (\ref{eq:hastings_mps_from_entropy}).
-    For $D=1$ the exponent is read as $0$; the bound then holds because
-    $\Phi=\Omega$, as in Lemma~\ref{thm:hastings_mps_from_entropy}.
-    Lemma~1 is a hypothesis here, as in
-    Lemma~\ref{thm:hastings_area_law_from_factorization}. With Lemma~1
-    supplied for the gapped ground state, this is the conclusion of the section
-    on matrix product states of \cite{Hastings2007AreaLaw}.
-    Lemma~\ref{thm:hastings_mps_gapped_chain} gives this approximation at the
-    printed rate $\xi'=6\zeta$ for the enlarged length
-    $\zeta=\tfrac54\hat\xi$, with $C_1$ polynomial in $\zeta$. The length
-    $\zeta$ is the length of the admissible physical pair in
-    Lemma~\ref{thm:hastings_source_lengths}; its velocity contains a
-    gap-dependent term. Theorem~\ref{thm:hastings_mps_source} uses instead
-    a velocity proportional to the interaction strength and the printed
-    entropy maximum at the common source length. The auxiliary threshold
-    here retains the corrected fixed-length entropy bound
-    \cite{gap:hastings07_lemma1_decay_length,gap:hastings07_doubling_constants}.
-    The error is measured in
-    the squared norm~\cite{gap:hastings07_mps_error_measure}, and the constant
-    is that of Lemma~\ref{thm:hastings_schmidt_tail_rpow}
+    For $D=1$ the exponent is read as $0$, and $\Phi=\Omega$.
+    Lemma~1 is a hypothesis here; Lemma~\ref{thm:hastings_mps_gapped_chain}
+    supplies it at the printed rate $\xi'=6\zeta$ for the enlarged length
+    $\zeta=\tfrac54\hat\xi$ of Lemma~\ref{thm:hastings_source_lengths}, whose
+    velocity contains a gap-dependent term, with $C_1$ polynomial in $\zeta$ and
+    the corrected fixed-length entropy
+    bound~\cite{gap:hastings07_lemma1_decay_length,gap:hastings07_doubling_constants}.
+    Theorem~\ref{thm:hastings_mps_source} has a velocity proportional to the
+    interaction and the printed entropy maximum. The error is a squared
+    norm~\cite{gap:hastings07_mps_error_measure}, with the constant of
+    Lemma~\ref{thm:hastings_schmidt_tail_rpow}
     \cite{gap:hastings07_schmidt_tail_constant}.
 \end{lemma}
 \begin{proof}\leanok
@@ -226,15 +239,12 @@
     $L$ sites of local dimension $D\ge1$ and every $k'\ge k_0$ admit an
     open-boundary MPS $\Phi$ of bond dimension at most $k'$ satisfying
     (\ref{eq:hastings_mps_from_entropy}).
-    For $D=1$ the exponent is read as $0$; the bound then holds because
-    $\Phi=\Omega$, as in Lemma~\ref{thm:hastings_mps_from_entropy}.
+    For $D=1$ the exponent is read as $0$, and $\Phi=\Omega$.
     The constants depend only on $R$, $J/\Delta E$ and $D$, not on $L$.
-    This is an auxiliary approximation estimate. Its physical propagation
-    velocity includes a gap-dependent term, and its entropy threshold is
-    the corrected auxiliary bound at $\zeta$.
-    Theorem~\ref{thm:hastings_mps_source} instead uses an
-    interaction-proportional velocity and the printed entropy maximum at
-    one common source length. The error here is the squared
+    The propagation velocity contains a gap-dependent term, and the entropy
+    threshold is the corrected bound at $\zeta$;
+    Theorem~\ref{thm:hastings_mps_source} has a velocity proportional to the
+    interaction and the printed entropy maximum. The error is a squared
     norm~\cite{gap:hastings07_mps_error_measure}, with the constant of
     Lemma~\ref{thm:hastings_schmidt_tail_rpow}
     \cite{gap:hastings07_schmidt_tail_constant}.
@@ -259,16 +269,13 @@
     $L$ sites of local dimension $D\ge1$ and every $k'\ge k_0$ admit an
     open-boundary MPS $\Phi$ of bond dimension at most $k'$ satisfying
     (\ref{eq:hastings_mps_from_entropy}).
-    For $D=1$ the exponent is read as $0$; the bound then holds because
-    $\Phi=\Omega$, as in Lemma~\ref{thm:hastings_mps_from_entropy}.
+    For $D=1$ the exponent is read as $0$, and $\Phi=\Omega$.
     The constants depend only on $R$, $\kappa$, $J/\Delta E$ and $D$, not on
-    $L$, and $C_1$ is polynomial in $\hat\xi$. This is the form at the length
-    $\hat\xi$, at any rate $\xi'=\kappa\hat\xi$ with $\kappa>6$; the printed
-    rate is Lemma~\ref{thm:hastings_mps_gapped_chain}. The physical pair giving $\hat\xi$ is identified in
-    Lemma~\ref{thm:hastings_source_lengths}; the fixed-length strict rate is
-    recorded in~\cite{gap:hastings07_gaussian_average_exponent}.
-    The error is measured in the squared
-    norm~\cite{gap:hastings07_mps_error_measure}, and the constant is that of
+    $L$, and $C_1$ is polynomial in $\hat\xi$. The length $\hat\xi$ is that of
+    Lemma~\ref{thm:hastings_source_lengths}, and the rate is strictly above the
+    printed one~\cite{gap:hastings07_gaussian_average_exponent}, which is
+    Lemma~\ref{thm:hastings_mps_gapped_chain}. The error is a squared
+    norm~\cite{gap:hastings07_mps_error_measure}, with the constant of
     Lemma~\ref{thm:hastings_schmidt_tail_rpow}
     \cite{gap:hastings07_schmidt_tail_constant}.
 \end{lemma}
@@ -306,7 +313,7 @@
         (k'/k_0)^{-1/(\xi'\ln q)}.
         \label{eq:hastings_mps_source_error}
     \end{align}
-    For $q=1$ the truncation is exact and the exponent is read as zero.
+    For $q=1$ the exponent is read as zero.
     The threshold is independent of the chain length and uses the printed
     entropy maximum of~\cite[lines 130--144 and 505--557]{Hastings2007AreaLaw}.
     The squared error and the numerical constant have the corrections

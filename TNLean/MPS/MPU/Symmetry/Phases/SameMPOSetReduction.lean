@@ -126,7 +126,7 @@ private theorem mpo_blockDiag {n m D : ℕ} (hnm : n + m = D)
   rw [hev _ _ (by cases N with | zero => omega | succ _ => simp [List.ofFn_succ]) (by simp),
     Matrix.trace_reindex]; simp [Matrix.trace, Matrix.diag]
 
-private theorem mpo_eq_zero_of_no_nonzero_eig [Fintype α] [Nonempty α] {D : ℕ} [NeZero D]
+private theorem mpo_eq_zero_of_no_nonzero_eig [Fintype α] [Nonempty α] {D : ℕ}
     (B : MPTensor (α × α) (Fin D))
     (hno : ∀ μ : ℂ, μ ≠ 0 →
       ¬ Module.End.HasEigenvalue (Kraus.mapLM (normalizedFlattening B)) μ)
@@ -296,7 +296,8 @@ theorem IsMPU.joinedIn_sameMPOSet_padBond_of_mpo_eq [Fintype α] [DecidableEq α
         ext a b; change Matrix.reindex eST eST (Uᴴ * P * U) _ _ = _
         rw [← Matrix.coe_reindexLinearEquiv (R := ℂ) (A := ℂ), hPdiag_std]
         simp only [Matrix.reindex_apply, Matrix.submatrix_apply]
-        cases e.symm a <;> cases e.symm b <;> simp [Matrix.one_apply]
+        rcases ha : e.symm a with a' | a' <;> rcases hb : e.symm b with b' | b' <;>
+          simp [ha, hb, Matrix.one_apply]
       let X (ij : α × α) := Matrix.reindex e.symm e.symm (V * W ij * Vᴴ)
       let W₁ : MPTensor (α × α) (Fin n) := fun ij ↦ (X ij).toBlocks₁₁
       let C (ij : α × α) := (X ij).toBlocks₁₂

@@ -1,11 +1,18 @@
+\begin{tntensors}
+    \tndeclare{A,\widetilde A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{Z_k,Z_{k+1}^{-1}}{matrix, red}
+    \tndeclare{P}{matrix, orange}
+\end{tntensors}
+
 %% ---------------------------------------------------------
 \section{Site-dependent chains at fixed length}
 \label{sec:non_ti_setup}
 %% ---------------------------------------------------------
 
-Moln\'ar et al.~\cite{Molnar2018NormalPEPS} formulate the algebraic proof for periodic chains
-whose tensors vary from site to site, whereas P\'erez-Garc\'ia et al.~\cite[Theorem~3]{PerezGarcia2007Matrix}
-begin with a varying-bond open chain. Both fixed-length constructions are defined below.
+Moln\'ar et al.~\cite{Molnar2018NormalPEPS} consider periodic chains
+whose tensors vary from site to site, P\'erez-Garc\'ia et al.~\cite[Theorem~3]{PerezGarcia2007Matrix}
+open chains with varying bonds.
 
 \begin{definition}[Periodic non-TI chain data]\label{def:non_ti_chain}
     \lean{MPSChainTensor.coeff, MPSChainTensor.IsInjective}
@@ -17,40 +24,19 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
     $A_k^i\in\MN{D}$.
     For a basis configuration
     $\sigma=(\sigma_0,\ldots,\sigma_{n-1})$, its coefficient is
-    \begin{align}
-        c_{A,\sigma}
-         & :=\tr\!\left(A_0^{\sigma_0}A_1^{\sigma_1}\cdots A_{n-1}^{\sigma_{n-1}}\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ c_{A,\sigma} := \tn[trace]{ A_0 : up=\sigma_0 & A_1 : up=\sigma_1 & \cdots & A_{n-1} : up=\sigma_{n-1} }. \]
+    \end{tnmath}
     Two such chains generate the \emph{same chain state} if these coefficients
     agree for every $\sigma$.
     The chain is \emph{injective} if each local tensor $A_k$ is injective in
     the usual single-site sense.
     Finally, two chains are \emph{cyclically gauge equivalent} if there are
     invertible bond matrices $Z_0,\ldots,Z_{n-1}$ such that, for every site
-    $k$ and physical index $i$,
-    \begin{align}
-        B_k^i
-         & =Z_kA_k^iZ_{k+1}^{-1},
-        \notag
-    \end{align}
-    with indices understood modulo $n$, so that $Z_n=Z_0$. Locally, this
-    gauge relation is represented by
-    \begin{center}
-        % B_k^i = Z_k A_k^i Z_{k+1}^{-1}: the black nodes are the
-        % site tensors, the red capsules are the two neighboring bond
-        % gauges, and the upper leg carries the free physical index i.
-        % Both sides have boundary signature (1,1,1,0), ordered as
-        % (virtual-west, virtual-east, physical-up, physical-down).
-        \tenkzkernel
-        \begin{tenkz}[cols=1, west=open, east=open]
-            \tn[ports={90:physical:$i$}]{B_k}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[west=open, east=open]
-            \tn[skin=ring]{Z_k} & \tn[ports={90:physical:$i$}]{A_k} & \tn[skin=ring]{Z_{k+1}^{-1}}
-        \end{tenkz}
-    \end{center}
+    $k$ modulo $n$,
+    \begin{tnmath}
+        \[ \tn{ B_k } = \tn{ Z_k & A_k & Z_{k+1}^{-1} }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Varying-bond open chain]
@@ -65,9 +51,7 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
     such bound.
 
     This is the open-boundary representation of
-    \cite[Section~II.B]{PerezGarcia2007Matrix}. The source takes
-    $D=\max_k D_k$; allowing an arbitrary common upper bound does not change
-    the rectangular chain.
+    \cite[Section~II.B]{PerezGarcia2007Matrix}, where $D=\max_k D_k$.
 \end{definition}
 
 \begin{definition}[Open-chain coefficient]
@@ -86,7 +70,12 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
         \label{eq:varying_bond_obc_coeff}
     \end{align}
     Since $D_0=D_N=1$, this is the scalar matrix product in
-    \cite[Section~II.B]{PerezGarcia2007Matrix}. If an intermediate dimension
+    \cite[Section~II.B]{PerezGarcia2007Matrix}, whose end legs of dimension one are not
+    drawn:
+    \begin{tnmath}
+        \[ c_A(\sigma) = \tn{ A_0 : up=\sigma_0, left=none & A_1 : up=\sigma_1 & \cdots & A_{N-1} : up=\sigma_{N-1}, right=none }. \]
+    \end{tnmath}
+    If an intermediate dimension
     vanishes, the virtual-path set is empty. For $N=0$, there is one empty
     path and its empty product is $1$.
 \end{definition}
@@ -96,14 +85,8 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
     \lean{OBCChainTensor.cyclicTranslateConfig}
     \leanok
     Let $N\geq1$. For $s\in\mathbb Z/N\mathbb Z$, the cyclic translation of
-    a physical configuration is
-    \begin{align}
-        (T_s\sigma)_k & =\sigma_{k+s}.
-        \label{eq:varying_bond_obc_translation}
-    \end{align}
-    Only the physical configuration is translated. The dimensions
-    $D_0,\ldots,D_N$, the site matrices, and the distinguished open cut remain
-    fixed. At $N=0$, there is no translation parameter.
+    a physical configuration is $(T_s\sigma)_k=\sigma_{k+s}$. The dimensions
+    $D_0,\ldots,D_N$, the site matrices, and the open cut remain fixed.
 \end{definition}
 
 \begin{definition}[Translation invariance at fixed length]
@@ -114,13 +97,11 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
     For $N\geq1$, a varying-bond open chain represents a
     translation-invariant state at length $N$ if, for every
     $s\in\mathbb Z/N\mathbb Z$ and every physical configuration $\sigma$,
-    \begin{align}
-        c_A(T_s\sigma) & =c_A(\sigma).
-        \label{eq:varying_bond_obc_ti}
-    \end{align}
-    This condition compares coefficients at one fixed length. It does not
-    rotate the bond dimensions or identify open cuts. At $N=0$, the condition
-    is vacuous.
+    \begin{tnmath}
+        \[ \tn{ A_0 : up=\sigma_{s}, left=none & A_1 : up=\sigma_{s+1} & \cdots & A_{N-1} : up=\sigma_{s-1}, right=none }
+            = \tn{ A_0 : up=\sigma_0, left=none & A_1 : up=\sigma_1 & \cdots & A_{N-1} : up=\sigma_{N-1}, right=none }. \]
+    \end{tnmath}
+    At $N=0$, the condition is vacuous.
 \end{definition}
 
 \begin{lemma}[Empty open-chain coefficient]
@@ -134,8 +115,7 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
 \begin{proof}
     \leanok
     \uses{def:varying_bond_obc_coeff}
-    The left endpoint space is one-dimensional, so there is one virtual path.
-    Its product contains no factors and therefore equals $1$.
+    There is one virtual path, with the empty product $1$.
 \end{proof}
 
 \begin{lemma}[Vanishing from a zero virtual dimension]
@@ -164,9 +144,8 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
     $\widetilde A_k^i$ and set every other entry to zero. The matrices
     $\widetilde A_k^i$ form a square site-dependent closed chain.
 
-    This square padding embeds the rectangular open chain into square matrices,
-    whereas \cite[Theorem~3]{PerezGarcia2007Matrix} places the rectangular
-    matrices into the off-diagonal blocks of an $ND\times ND$ cyclic matrix.
+    In \cite[Theorem~3]{PerezGarcia2007Matrix} the rectangular
+    matrices are instead off-diagonal blocks of an $ND\times ND$ cyclic matrix.
 \end{definition}
 
 \begin{lemma}[Empty padded-chain coefficient]
@@ -196,9 +175,8 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
 
 \begin{proof}
     \leanok
-    The coordinatewise inclusions identify the smaller Cartesian product with
-    the subset of the larger product on which every coordinate is below its
-    original bound. Split the larger sum into this subset and its complement.
+    Split the larger product into the points with every coordinate below its
+    original bound and the others.
 \end{proof}
 
 \begin{lemma}[Cyclic path expansion for a square chain]
@@ -220,8 +198,8 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
 \begin{proof}
     \leanok
     \uses{lem:eval_word_of_fn_prod,thm:trace_eval_word_eq_sum_cyclic}
-    Encode the site and physical indices as one enlarged physical index and
-    apply the cyclic trace expansion for a closed matrix product.
+    This is the cyclic trace expansion for a closed matrix product, with the site and
+    physical indices as one physical index.
 \end{proof}
 
 \begin{lemma}[Positive-length coefficient preservation]
@@ -230,26 +208,21 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
     \leanok
     \uses{def:varying_bond_obc_coeff,def:varying_bond_obc_zero_pad}
     Let $N\geq1$. For every physical configuration $\sigma$,
-    \begin{align}
-        \tr\!\left(\widetilde A_0^{\sigma_0}\cdots
-        \widetilde A_{N-1}^{\sigma_{N-1}}\right)
-         & =c_A(\sigma).
-        \label{eq:varying_bond_obc_zero_pad_coeff}
-    \end{align}
-    No positivity assumption is imposed on the intermediate dimensions. The
-    endpoint conditions already imply $D\geq1$ whenever such a chain exists.
-    The equality concerns only this fixed length.
+    \begin{tnmath}
+        \[ \tn[trace]{ \widetilde A_0 : up=\sigma_0 & \widetilde A_1 : up=\sigma_1 & \cdots & \widetilde A_{N-1} : up=\sigma_{N-1} }
+            = \tn{ A_0 : up=\sigma_0, left=none & A_1 : up=\sigma_1 & \cdots & A_{N-1} : up=\sigma_{N-1}, right=none }. \]
+    \end{tnmath}
+    The intermediate dimensions may vanish.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:chain_coeff_sum_cyclic,thm:pi_fin_sum_zero_extension,def:varying_bond_obc_coeff,def:varying_bond_obc_zero_pad}
-    Expanding the left-hand side by~(\ref{eq:chain_coeff_sum_cyclic}) and extending the
-    dependent sum in~(\ref{eq:varying_bond_obc_coeff}) to the common dimension
-    $D$ via Lemma~\ref{thm:pi_fin_sum_zero_extension} isolates the rectangular bond ranges: every extended path
-    outside those ranges has a zero matrix entry. For the
-    remaining paths, the one-dimensional endpoint spaces identify the last
-    virtual coordinate with the first, so the products agree term by term.
+    Expand the ring by~(\ref{eq:chain_coeff_sum_cyclic}) and extend the
+    sum in~(\ref{eq:varying_bond_obc_coeff}) to the common dimension
+    $D$ by Lemma~\ref{thm:pi_fin_sum_zero_extension}. A path
+    outside the rectangular ranges has a zero matrix entry, and on the others the
+    one-dimensional end spaces identify the last virtual index with the first.
 \end{proof}
 
 \begin{lemma}[Padded coefficient with a zero virtual dimension]
@@ -265,7 +238,8 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
 \begin{proof}
     \leanok
     \uses{thm:varying_bond_obc_zero_pad_coeff,thm:varying_bond_obc_zero_bond}
-    Positive-length coefficient preservation equates the padded coefficient to the open-chain contraction, which vanishes whenever a virtual dimension is zero.
+    By Lemma~\ref{thm:varying_bond_obc_zero_pad_coeff} it is the open-chain
+    coefficient, which vanishes by Lemma~\ref{thm:varying_bond_obc_zero_bond}.
 \end{proof}
 \begin{definition}[Cyclic block tensor at fixed length]
     \label{def:chain_cyclic_block_tensor}
@@ -277,16 +251,14 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
     $(A^{(k)})_j=A_{j+k}$ for the cyclic rotation by $k$ sites. Let $P$ be
     the permutation matrix on the block coordinate satisfying
     $P(e_a\otimes e_k)=e_a\otimes e_{k-1}$. For each physical index $i$, set
-    \begin{align}
-        B^i
-         & =N^{-1/N}\operatorname{diag}
-        \left(A_0^i,\ldots,A_{N-1}^i\right)P
-        \in\MN{ND}.
-        \label{eq:chain_cyclic_block_tensor}
-    \end{align}
-    Thus the $(k,k+1)$ block of $B^i$ is $N^{-1/N}A_k^i$, with block
-    indices taken modulo $N$, and every other block vanishes. The tensor $B$
-    depends on the fixed length $N$.
+    \begin{tnmath}
+        \[ \tn{ B : up=i } = N^{-1/N}\operatorname{diag}\left(A_0^i,\ldots,A_{N-1}^i\right)P
+            = N^{-1/N}\;\tn[left={,k}, right={,k+1}]{ - & A : up=i, down & - \\ - & \bullet : left, right & P }
+            \in\MN{ND}, \]
+    \end{tnmath}
+    where the lower line is the block coordinate~$k$, which selects the
+    matrix~$A_k$ at the dot and is then shifted by~$P$. The $(k,k+1)$ block of $B^i$ is
+    $N^{-1/N}A_k^i$, with $k$ modulo $N$, and every other block vanishes.
 \end{definition}
 
 \begin{lemma}[Fixed-length cyclic block average]
@@ -297,41 +269,24 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
     For every basis configuration $\sigma\in\{0,\ldots,d-1\}^N$, the
     length-$N$ coefficient of the tensor in
     Definition~\ref{def:chain_cyclic_block_tensor} is
-    \begin{align}
-        V^{(N)}(B)_\sigma
-         & =\frac{1}{N}\sum_{k=0}^{N-1}c_{A^{(k)},\sigma}.
-        \label{eq:chain_cyclic_block_average}
-    \end{align}
-    Reindexing the finite sum and cyclically permuting factors under the trace
-    identifies this with the physical-configuration rotation in
-    \cite[Theorem~3]{PerezGarcia2007Matrix}. This identity concerns only the
-    fixed length $N$.
+    \[ V^{(N)}(B)_\sigma=\frac{1}{N}\sum_{k=0}^{N-1}c_{A^{(k)},\sigma}. \]
+    This is the average over the rotations of the physical configuration in
+    \cite[Theorem~3]{PerezGarcia2007Matrix}, by cyclicity of the trace.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:chain_cyclic_block_tensor,def:non_ti_chain,lem:eval_word_smul}
-    Write $D_i=\operatorname{diag}(A_0^i,\ldots,A_{N-1}^i)$ and omit the
-    scalar normalization temporarily. Commuting the cyclic permutation through
-    a block diagonal gives
-    \begin{align}
-        P\operatorname{diag}(M_0,\ldots,M_{N-1})
-         & =\operatorname{diag}(M_1,\ldots,M_0)P.
-        \label{eq:chain_cyclic_block_commute}
-    \end{align}
-    Repeated use of~(\ref{eq:chain_cyclic_block_commute}), followed by
-    $P^N=I$, yields
-    \begin{align}
-        D_{\sigma_0}P\cdots D_{\sigma_{N-1}}P
-         & =\operatorname{diag}\left(
-        \prod_{j=0}^{N-1}A_{j+k}^{\sigma_j}
-        \right)_{k=0}^{N-1}.
-        \label{eq:chain_cyclic_block_product}
-    \end{align}
-    Taking the trace of~(\ref{eq:chain_cyclic_block_product}) sums the traces
-    of its diagonal blocks. Finally,
-    $(N^{-1/N})^N=N^{-1}$ gives
-    (\ref{eq:chain_cyclic_block_average}).
+    The block coordinate runs once around the ring and is shifted by one at every site,
+    so its value~$k$ at the first site determines all the others, and $P^N=I$:
+    \begin{tnmath}
+        \begin{align*}
+            V^{(N)}(B)_\sigma
+             & = \frac1N\;\tn[trace]{ A : up=\sigma_0, down & - & A : up=\sigma_1, down & - & \cdots & A : up=\sigma_{N-1}, down & - \\
+                \bullet : left, right & P & \bullet : left, right & P & \cdots & \bullet : left, right & P } \\
+             & = \frac1N\sum_{k=0}^{N-1}\;\tn[trace]{ A_k : up=\sigma_0 & A_{k+1} : up=\sigma_1 & \cdots & A_{k+N-1} : up=\sigma_{N-1} }.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 % Scope restriction (supplied OBC representation): PGVWC07 Theorem 3 also
@@ -356,18 +311,34 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
     \leanok
     \uses{thm:chain_coeff_sum_cyclic,thm:varying_bond_obc_zero_pad_coeff,thm:chain_cyclic_block_average}
     The cyclic rotation of the padded square chain satisfies
+    $c_{(\widetilde A)^{(k)},\sigma}=c_A(\tau_{-k}\sigma)$ with
+    $(\tau_s\sigma)_j=\sigma_{j+s}$, since rotating the matrices of a ring is rotating
+    the configuration back. By translation invariance all $N$ terms in the average of
+    Lemma~\ref{thm:chain_cyclic_block_average} are equal to $c_A(\sigma)$.
+\end{proof}
+
+\begin{theorem}[Symmetric and real matrices]
+    \label{thm:symmetric_real_matrices}
+    \lean{MPSTensor.exists_transpose_eq_of_reflection, MPSTensor.exists_real_of_im_eq_zero}
+    \leanok
+    \uses{def:mpv}
+    Let $\psi=\sum_\sigma\tr(A^{\sigma_1}\cdots A^{\sigma_N})\ket\sigma$ with $N\geq1$ and matrices of
+    size $D$. If $\psi$ does not change under the reflection $\sigma_j\mapsto\sigma_{N+1-j}$ of the
+    chain, then it has such a representation with symmetric matrices of size $2D$. If $\psi$ has real
+    amplitudes, then it has one with real matrices of size $2D$ \cite[Section~3.2]{PerezGarcia2007Matrix}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Let $\tilde A^i=(A^i)^{\mathsf T}$ in the first case and $\tilde A^i=\overline{A^i}$ in the second.
+    By hypothesis $\tilde A$ also represents $\psi$, so $c\,(A^i\oplus\tilde A^i)$ represents $\psi$ if
+    $2c^N=1$. In the basis given by the unitary
+    $\frac1{\sqrt2}\begin{pmatrix}1&i\\1&-i\end{pmatrix}$ the matrix $A^i\oplus\tilde A^i$ becomes
     \begin{align}
-        c_{(\widetilde A)^{(k)},\sigma}
-         & =c_A(\tau_{-k}\sigma),
-        \label{eq:pgvwc07_zero_pad_rotation}
+        \frac12\begin{pmatrix}A^i+\tilde A^i&i(A^i-\tilde A^i)\\-i(A^i-\tilde A^i)&A^i+\tilde A^i\end{pmatrix},
+        \notag
     \end{align}
-    where $(\tau_s\sigma)_j=\sigma_{j+s}$. To prove
-    (\ref{eq:pgvwc07_zero_pad_rotation}), expand both square-chain traces as
-    cyclic virtual-path sums and reindex the virtual path by the same rotation.
-    The inverse shift appears when the rotated matrix product is restored to
-    the distinguished open cut. Translation invariance makes every term in
-    the cyclic average equal to $c_A(\sigma)$, so the factor $1/N$ cancels the
-    sum of $N$ identical terms.
+    which is symmetric in the first case and real in the second, where $c$ is taken real.
 \end{proof}
 
 \begin{lemma}[Cyclic gauge equivalence is an equivalence relation]
@@ -383,26 +354,34 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
 
 \begin{proof}
     \leanok
-    Reflexivity uses the identity gauge on every bond.
-    Symmetry inverts each bond gauge, and transitivity multiplies the gauges
-    pointwise along the chain.
+    Take the identity gauge, the inverse gauges, and the products of the gauges on every
+    bond.
 \end{proof}
 
 %% ---------------------------------------------------------
 \input{chapter/ch23_obc_canonical}
+
+\begin{tntensors}                             % the space of dimension D^2 is a pair of lines
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A^{[j]},A^{[j+1]}}{mps, gray, tall=2}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{C}{mps, green}
+    \tndeclare{Y_j,Y_{j+1},Y'_{j+1},Y'_{j+2},Z_j,Z_{j+1},Z'_{j+1}}{matrix, red, box, tall=2}
+    \tndeclare{G_a,H_b}{matrix, red, box, tall=2}
+    \tndeclare{W,W_{j+1},W_{j+2},W_k,W_{k+1}}{matrix, violet, box, tall=2}
+    \tndeclare{R,U,U^\dagger,X_{ab}}{matrix, red}
+\end{tntensors}
 
 \section{Quadratic reconstruction of the translation-invariant canonical form}%
 \label{sec:quadratic_reconstruction}
 %% ---------------------------------------------------------
 
 A translation-invariant state whose successive reduced density operators have
-rank at most $D^2$ can be stored as an open-boundary matrix product state with
-$D^2\times D^2$ matrices. The reconstruction theorem of
-\cite[Theorem~8]{PerezGarcia2007Matrix} recovers a translation-invariant
-tensor of bond dimension $D$ from a window of $D^4$ consecutive matrices of
-the open-boundary canonical form by solving a system of quadratic equations
-whose size does not depend on the chain length. The system and its uniqueness
-criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
+rank at most $D^2$ has an open-boundary representation with
+$D^2\times D^2$ matrices. From $D^4$ consecutive matrices of its canonical form
+\cite[Theorems~7 and~8]{PerezGarcia2007Matrix} recovers a translation-invariant
+tensor of bond dimension $D$, by a system of quadratic equations
+whose size does not depend on the chain length.
 
 \begin{definition}[Solution of the quadratic reconstruction system]
     \label{def:pgvwc07_quadratic_system}
@@ -412,15 +391,17 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
     $A^{[j]}_i\in\MN{D^2}$ for $i\in\Fin{d}$ and $0\le j\le m-1$. A solution
     of the quadratic reconstruction system over this window consists of
     matrices $Y_0,\ldots,Y_{m-1}$ and $Z_0,\ldots,Z_{m-1}$ in $\MN{D^2}$
-    together with matrices $B_i\in\MN{D}$ satisfying
-    \begin{align}
-        B_i\otimes\Id           & = Y_j A^{[j]}_i Z_j &  & \forall\, i,j,
-        \label{eq:quadratic_system_gauge}                                      \\
-        Y_{j+1}Z_j              & = \Id               &  & \forall\, j\le m-2,
-        \label{eq:quadratic_system_inverse}                                    \\
-        \sum_i B_iB_i^{\dagger} & = \Id.
-        \label{eq:quadratic_system_normalization}
-    \end{align}
+    together with matrices $B_i\in\MN{D}$ satisfying, with a line for each of the two
+    factors of the doubled bond space,
+    \begin{tnmath}
+        \begin{align}
+            \tn{ B \\ - } & = \tn{ Y_j & A^{[j]} & Z_j \\ & & } && \text{for all } j, \label{eq:quadratic_system_gauge} \\
+            \tn{ Y_{j+1} & Z_j \\ & } & = \tn{ - \\ - } && \text{for all } j\le m-2, \label{eq:quadratic_system_inverse} \\
+            \tn{ B & ) \\ \bar B & } & = \tn{ ) \\ }, \label{eq:quadratic_system_normalization}
+        \end{align}
+    \end{tnmath}
+    that is, $B_i\otimes\Id=Y_jA^{[j]}_iZ_j$, $Y_{j+1}Z_j=\Id$ and
+    $\sum_iB_iB_i^\dagger=\Id$.
     In the system~(S) of \cite{PerezGarcia2007Matrix} the window consists of
     the $m=D^4$ matrices of the unique open-boundary canonical form at the
     sites $L_0+1,\ldots,L_0+D^4$; the unknown $Y_j$ above is the source
@@ -474,13 +455,12 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
     $\mu_{j+1}=x(\lambda_{j+1}+\mu_j)$, and
     (\ref{eq:chain_combination_polynomial}) states $\mu_{n-1}=1$. Applying
     $T$ termwise and using the chain relation,
-    \begin{align}
+    \[
         T(Y)
-         & =\sum_{k=0}^{n-1}\mu_k S(Y_{k+1})
+        =\sum_{k=0}^{n-1}\mu_k S(Y_{k+1})
         =S\Bigl(\sum_{k=0}^{n-2}\mu_k Y_{k+1}+Y_n\Bigr)
         =S\Bigl(\sum_{j=0}^{n-1}(\lambda_j+\mu_{j-1})Y_j\Bigr),
-        \label{eq:chain_combination_reindex}
-    \end{align}
+    \]
     with the convention $\mu_{-1}=0$, where the last equality substitutes
     (\ref{eq:chain_combination_dependence}). By the recurrence each
     coefficient equals $\mu_j/x$, so the right-hand side is
@@ -495,27 +475,31 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
         Matrix.exists_nonzero_intertwiner_of_kronecker_one_intertwines}
     \leanok
     Let $B,C\in\MN{n}$ and let $W$ act on the doubled space. Then
-    \begin{align}
-        W(C\otimes\Id) & = (B\otimes\Id)W
-        \label{eq:kronecker_intertwiner_equation}
-    \end{align}
-    holds if and only if every multiplicity slice $X_{ab}$ of $W$, with
-    entries $(X_{ab})_{pq}=W_{(p,a),(q,b)}$, satisfies $X_{ab}C=BX_{ab}$.
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ W & C : op \\ & - } = \tn{ B : op & W \\ - & } \label{eq:kronecker_intertwiner_equation}
+        \end{equation}
+    \end{tnmath}
+    holds if and only if every multiplicity slice of $W$ intertwines $C$ and $B$:
+    \begin{tnmath}
+        \[ \tn{ X_{ab} & C : op } = \tn{ B : op & X_{ab} } \quad\text{for all }a,b, \qquad\text{where}\quad
+            \tn{ X_{ab} } := \tn[left={,a}, right={,b}]{ W \\ }. \]
+    \end{tnmath}
     Consequently a nonzero simultaneous solution $W$ of the amplified
     equations for a family of pairs $(B_i,C_i)$ yields a nonzero matrix $X$
-    with $XC_i=B_iX$ for every $i$. This realizes the second auxiliary result
-    before the proof of \cite[Theorem~7]{PerezGarcia2007Matrix}, which
-    phrases the solution space of~(\ref{eq:kronecker_intertwiner_equation})
-    as $\mathcal{S}\otimes M_n$ for $\mathcal{S}$ the solution space of
-    $XC=BX$.
+    with $XC_i=B_iX$ for every $i$. This is the second auxiliary result
+    before the proof of \cite[Theorem~7]{PerezGarcia2007Matrix}: the solution space
+    of~(\ref{eq:kronecker_intertwiner_equation}) is
+    $\mathcal{S}\otimes M_n$ for the solution space $\mathcal{S}$ of $XC=BX$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Evaluating both sides of~(\ref{eq:kronecker_intertwiner_equation}) at a
-    pair of doubled indices reduces the identity factor to a Kronecker delta,
-    which collapses the double sum to the slice products $X_{ab}C$ and
-    $BX_{ab}$. For the consequence, a nonzero $W$ has a nonzero slice.
+    Fix the values $a$ and $b$ at the two ends of the lower line:
+    \begin{tnmath}
+        \[ \tn[left={,a}, right={,b}]{ W & C : op \\ & - } = \tn[left={,a}, right={,b}]{ B : op & W \\ - & } \]
+    \end{tnmath}
+    is $X_{ab}C=BX_{ab}$. A nonzero $W$ has a nonzero slice.
 \end{proof}
 
 \begin{lemma}[Chain of intertwiners between two solutions]
@@ -529,30 +513,33 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
     window be given, with row unknowns $Y_j$, $Y'_j$, column unknowns $Z_j$,
     $Z'_j$, and tensors $B_i$, $C_i$. For every window site $j$ carrying an
     inversion equation, the matrix
-    \begin{align}
-        W_{j+1} & = Y'_{j+1}Z_j = Y'_{j+1}Y_{j+1}^{-1}
-        \label{eq:solution_chain_intertwiner}
-    \end{align}
+    \[ W_{j+1} = Y'_{j+1}Z_j = Y'_{j+1}Y_{j+1}^{-1} \]
     is invertible, and whenever the neighbouring site also carries an
     inversion equation,
-    \begin{align}
-        W_{j+1}(B_i\otimes\Id) & = (C_i\otimes\Id)W_{j+2} &  & \forall\, i.
-        \label{eq:solution_chain_relation}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ W_{j+1} & B \\ & - } = \tn{ C & W_{j+2} \\ - & }. \]
+    \end{tnmath}
     Thus a window of $m$ sites gives $m-1$ internal
-    intertwiners and $m-2$ relations between consecutive internal
-    intertwiners. This yields the internal part of the chain in
-    \cite[Theorem~8]{PerezGarcia2007Matrix}; the full linear dependence required by
-    Lemma~\ref{lem:pgvwc07_chain_combination} incorporates the boundary cuts.
+    intertwiners and $m-2$ relations between consecutive ones, the internal part of the
+    chain in \cite[Theorem~8]{PerezGarcia2007Matrix}; the linear dependence required by
+    Lemma~\ref{lem:pgvwc07_chain_combination} also needs the boundary cuts.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Both solutions express $B_i\otimes\Id$ and $C_i\otimes\Id$ through the
-    same window matrix at site $j+1$; substituting one expression into the
-    other and cancelling the paired gauges with
-    (\ref{eq:quadratic_system_inverse}) gives
-    (\ref{eq:solution_chain_relation}). Invertibility follows from
+    By (\ref{eq:quadratic_system_inverse}), $Z_jY_{j+1}=\Id$ and
+    $Z'_{j+1}Y'_{j+2}=\Id$. The outer steps are
+    $W_{j+1}=Y'_{j+1}Z_j$, $W_{j+2}=Y'_{j+2}Z_{j+1}$ and (\ref{eq:quadratic_system_gauge}):
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ W_{j+1} & B \\ & - }
+             & = \tn{ Y'_{j+1} & Z_j & Y_{j+1} & A^{[j+1]} & Z_{j+1} \\ & & & & }
+            \by{\eqref{eq:quadratic_system_inverse}} \tn{ Y'_{j+1} & A^{[j+1]} & Z_{j+1} \\ & & } \\
+             & \by{\eqref{eq:quadratic_system_inverse}} \tn{ Y'_{j+1} & A^{[j+1]} & Z'_{j+1} & Y'_{j+2} & Z_{j+1} \\ & & & & }
+            = \tn{ C & W_{j+2} \\ - & }.
+        \end{align*}
+    \end{tnmath}
+    Invertibility follows from
     Lemma~\ref{lem:pgvwc07_quadratic_system_units}.
 \end{proof}
 
@@ -563,13 +550,14 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
     \uses{lem:pgvwc07_chain_combination,lem:pgvwc07_kronecker_intertwiner}
     Let $B,C\in\MN{D}^d$ and let $W_0,\ldots,W_{D^4}$ be nonzero matrices on
     the doubled bond space with
-    \begin{align}
-        W_k(C_i\otimes\Id) & =(B_i\otimes\Id)W_{k+1}
-        \qquad(0\le k\le D^4-1,\ \text{every }i).
-        \label{eq:pgvwc07_complete_chain_relation}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ W_k & C \\ & - } = \tn{ B & W_{k+1} \\ - & } \qquad(0\le k\le D^4-1). \]
+    \end{tnmath}
     Then there are a nonzero matrix $R\in\MN{D}$ and a scalar $x\neq0$ with
-    $RC_i=\tfrac1xB_iR$ for every $i$. This is the dependence step of the
+    \begin{tnmath}
+        \[ \tn{ R & C } = \tfrac1x\;\tn{ B & R }. \]
+    \end{tnmath}
+    This is the dependence step of the
     proof of \cite[Theorem~7]{PerezGarcia2007Matrix}, with the corrected
     count of $D^4+1$ cuts \cite{gap:pgvwc07_intertwiner_chain_off_by_one}.
 \end{lemma}
@@ -594,7 +582,7 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
     \lean{MPSTensor.QuadraticReconstructionSolution.exists_unitary_phase,
         MPSTensor.QuadraticReconstructionSolution.exists_rephased_solution_exact_gauge}
     \leanok
-    \uses{def:pgvwc07_quadratic_system,def:pgvwc07_ti_canonical_representation,def:l_blk_injective}
+    \uses{def:pgvwc07_quadratic_system,def:pgvwc07_ti_canonical_representation,def:l_blk_injective,lem:quadratic_original_canonical_obc_window}
     Consider a nonzero translation-invariant state on a ring of $N$ sites
     with unique open-boundary canonical form such that the rank of each
     reduced density operator of successive spins is bounded by $D^2$.
@@ -608,32 +596,30 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
     Under condition C1 the canonical form of the state has a single block.
     Its weight only rescales the state, so write $A=(A_i)_i$ for the
     canonical tensor normalized by $\sum_iA_iA_i^{\dagger}=\Id$. The
-    open-boundary canonical matrices at the $D^4$ sites after the onset
-    $L_0$ act between spaces of dimension $D^2$; form the quadratic system
+    open-boundary canonical matrices at the $D^4$ sites after $L_0$ act between spaces
+    of dimension $D^2$; take the quadratic system
     of Definition~\ref{def:pgvwc07_quadratic_system} over this window.
     \begin{enumerate}
         \item The system has a solution.
         \item Let $B=(B_i)_i$ be the tensor of any solution. Then there are
               a unitary $U$ and a scalar $\xi\in\C$ with $|\xi|=1$ such that
-              \begin{align}
-                  A_i & =\xi UB_iU^{\dagger}
-                  \qquad\text{for every }i.
-                  \label{eq:pgvwc07_quadratic_reconstruction_phase_conjugacy}
-              \end{align}
-              Consequently the rephased tensor $\widehat B_i:=\xi B_i$
+              \begin{tnmath}
+                  \begin{equation}
+                      \tn{ A } = \xi\;\tn{ U & B & U^\dagger }. \label{eq:pgvwc07_quadratic_reconstruction_phase_conjugacy}
+                  \end{equation}
+              \end{tnmath}
+              Consequently $\widehat B_i:=\xi B_i$
               represents the same length-$N$ state as $A$, and $B$ itself
-              represents that state exactly when $\xi^N=1$.
+              does exactly when $\xi^N=1$.
     \end{enumerate}
     The size condition (\ref{eq:pgvwc07_quadratic_reconstruction_size}) is
     hypothesis (iii) of \cite[Theorem~7]{PerezGarcia2007Matrix}, whose proof
     the source reuses for \cite[Theorem~8]{PerezGarcia2007Matrix}; it also
-    places the whole window, including both endpoint cuts, in the range where
-    the open-boundary matrices have size $D^2\times D^2$, as the system
-    requires. A state is a nonzero vector, and nonvanishing also follows from
-    the faithful open-boundary canonical form. The printed theorem asserts
+    places the whole window, with both endpoint cuts, where
+    the open-boundary matrices have size $D^2\times D^2$. The printed theorem asserts
     that every solution represents the state and is exactly unitarily
     conjugate to $A$. The phase symmetry of the system refutes both
-    assertions, and the unit phase $\xi$ in
+    assertions, and the phase $\xi$ in
     (\ref{eq:pgvwc07_quadratic_reconstruction_phase_conjugacy}) is the
     correction \cite{gap:pgvwc07_quadratic_reconstruction_phase}.
 \end{lemma}
@@ -641,12 +627,10 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
 \begin{proof}
     \leanok
     \uses{lem:quadratic_original_canonical_obc_window,lem:quadratic_prescribed_prefix_basis,lem:quadratic_actual_physical_window_solution,lem:pgvwc07_quadratic_system_units,lem:quadratic_window_spanning_length,lem:quadratic_gauged_endpoint,lem:quadratic_gauged_complete_chain,lem:pgvwc07_intertwiner_unitary,lem:quadratic_solution_rephasing}
-    Part~1 is Lemma~\ref{lem:quadratic_original_canonical_obc_window}. The
-    canonical equations of the open-boundary form identify its bonds with
-    the physical cut ranks, condition C1 forces rank $D^2$ at every cut of
-    the window, and the physical cut bases supply the two gauges. Neither
-    uniqueness of the open-boundary canonical form nor the rank bound is
-    needed as a hypothesis; the rank bound is derived.
+    Part~1 is Lemma~\ref{lem:quadratic_original_canonical_obc_window}: the
+    bonds of the open-boundary form are the physical cut ranks, condition C1 forces rank
+    $D^2$ at every cut of the window, and the physical cut bases supply the two gauges.
+    The rank bound is thus derived, and uniqueness of the open-boundary form is not used.
 
     For part~2, fix a solution $(B,Y_j,Z_j)$ over the window, with sites
     $0\le j\le m-1$ and $m=D^4$, and write $\lambda A$ for the canonical
@@ -663,8 +647,7 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
     \begin{align}
         B_i\otimes\Id & =G_j(A_i\otimes\Id)H_j &  & \forall\,i,j,
         \label{eq:pgvwc07_quadratic_reconstruction_gauged}             \\
-        G_{j+1}H_j    & =\Id                   &  & \forall\,j\le m-2,
-        \label{eq:pgvwc07_quadratic_reconstruction_gauged_inverse}
+        G_{j+1}H_j    & =\Id                   &  & \forall\,j\le m-2, \notag
     \end{align}
     so by Lemma~\ref{lem:pgvwc07_quadratic_system_units} the matrices
     $G_1,\ldots,G_{m-1}$ are invertible and $H_j=G_{j+1}^{-1}$ for
@@ -673,20 +656,19 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
     (\ref{eq:pgvwc07_quadratic_reconstruction_gauged}) along consecutive
     sites telescopes: a word $w$ of length $\ell$ placed at the sites
     $a,\ldots,a+\ell-1$ satisfies
-    \begin{align}
-        B_w\otimes\Id & =G_a(A_w\otimes\Id)H_{a+\ell-1}.
-        \label{eq:pgvwc07_quadratic_reconstruction_words}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ B & B & \cdots & B \\ - & - & - & - } = \tn{ G_a & A & A & \cdots & A & H_b \\ & - & - & - & - & }
+            \qquad (b=a+\ell-1). \label{eq:pgvwc07_quadratic_reconstruction_words}
+        \end{equation}
+    \end{tnmath}
 
     Suppose that the words of length $\ell$ in $A$ span $\MN{D}$ for some
     $1\le\ell\le m-2$. Choose coefficients $c_w$ with
     $\sum_wc_wA_w=\Id$ and put $X=\sum_wc_wB_w$. Placing the words at the
     sites $1,\ldots,\ell$ and at the sites $0,\ldots,\ell-1$ in
     (\ref{eq:pgvwc07_quadratic_reconstruction_words}) gives
-    \begin{align}
-        X\otimes\Id & =G_1G_{\ell+1}^{-1}=G_0G_\ell^{-1}.
-        \label{eq:pgvwc07_quadratic_reconstruction_endpoints}
-    \end{align}
+    \[ X\otimes\Id=G_1G_{\ell+1}^{-1}=G_0G_\ell^{-1}. \]
     The first expression is invertible, so $G_0$ is invertible
     (Lemma~\ref{lem:quadratic_gauged_endpoint}). Such a spanning length
     exists when $D\ge2$ by Lemma~\ref{lem:quadratic_window_spanning_length}.
@@ -707,12 +689,16 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
     (Lemma~\ref{lem:quadratic_gauged_complete_chain}).
 
     Let $\Lambda>0$ satisfy $\sum_iA_i^{\dagger}\Lambda A_i=\Lambda$. Then
-    $\sum_iB_i^{\dagger}R^{\dagger}\Lambda RB_i=|x|^{-2}R^{\dagger}\Lambda R$.
-    The normalization (\ref{eq:quadratic_system_normalization}) makes
-    $Y\mapsto\sum_iB_i^{\dagger}YB_i$ trace preserving, and
+    \begin{tnmath}
+        \[ \tn{ (\Lambda & R & B \\ & \bar R & \bar B } = \frac1{|x|^2}\;\tn{ (\Lambda & A & R \\ & \bar A & \bar R }
+            = \frac1{|x|^2}\;\tn{ (\Lambda & R \\ & \bar R }. \]
+    \end{tnmath}
+    By (\ref{eq:quadratic_system_normalization}) the map
+    $Y\mapsto\sum_iB_i^{\dagger}YB_i$ is trace preserving, and
     $\operatorname{tr}(R^{\dagger}\Lambda R)>0$, so $|x|=1$. Next
-    $\sum_iA_iRR^{\dagger}A_i^{\dagger}
-        =|x|^2R\bigl(\sum_iB_iB_i^{\dagger}\bigr)R^{\dagger}=RR^{\dagger}$,
+    \begin{tnmath}
+        \[ \tn{ A & R & ) \\ \bar A & \bar R & } = |x|^2\;\tn{ R & B & ) \\ \bar R & \bar B & } = \tn{ R & ) \\ \bar R & }, \]
+    \end{tnmath}
     and condition C1 makes the fixed-point space of
     $Y\mapsto\sum_iA_iYA_i^{\dagger}$ one-dimensional, spanned by $\Id$,
     so $RR^{\dagger}=c\Id$ with $c>0$. Thus $U=c^{-1/2}R$ is unitary and
@@ -727,14 +713,23 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
 
     When the solution tensor is known to represent the given state, the
     endpoint matrices of (\ref{eq:pgvwc07_quadratic_reconstruction_full_chain})
-    can instead be obtained by comparing the two representations at the
-    endpoint cuts, over an arbitrary window. This case, with $\xi^N=1$, is
-    Lemma~\ref{lem:quadratic_same_state_unitary_phase}.
+    also follow from comparing the two representations at the
+    endpoint cuts, over an arbitrary window; then $\xi^N=1$
+    (Lemma~\ref{lem:quadratic_same_state_unitary_phase}).
 \end{proof}
 
 %% ---------------------------------------------------------
 \input{chapter/ch23_quadratic_same_state}
 \input{chapter/ch23_quadratic_prescribed_window}
+
+\begin{tntensors}
+    \tndeclare{A,A_1,A_2}{mps, gray}
+    \tndeclare{B,B_1,B_2}{mps, blue}
+    \tndeclare{C}{mps, green}
+    \tndeclare{W,W'}{matrix, violet, box, tall=2}  % on the doubled bond space
+    \tndeclare{c,\Psi_A(X)}{state, orange}
+    \tndeclare{R,U,U^\dagger,X,Y,Z}{matrix, red}
+\end{tntensors}
 
 \section{Uniqueness of the translation-invariant canonical form at a fixed ring length}%
 \label{sec:pgvwc07_ti_uniqueness}
@@ -742,15 +737,11 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
 
 The uniqueness theorem \cite[Theorem~7]{PerezGarcia2007Matrix} compares two
 translation-invariant canonical representations of one state on a ring of
-$N$ sites. Its printed proof rewrites both representations as open-boundary
-representations on the doubled bond space, compares them with the
-open-boundary canonical form, and obtains invertible intertwiners at the
-cuts of a window of $D^4$ sites; the two auxiliary results of
-Section~\ref{sec:quadratic_reconstruction} then produce a nonzero
-intertwiner between the two local tensors. The cut-vector argument constructs
-these intertwiners directly from injectivity, yielding the fixed-length
-intertwiner and the uniqueness theorem. The printed conclusion is adjusted
-on a finite ring by an $N$th-root phase
+$N$ sites. Injectivity gives invertible intertwiners at the cuts of a window of $D^4$
+sites, and the two auxiliary results of
+Section~\ref{sec:quadratic_reconstruction} a nonzero
+intertwiner between the two local tensors. On a finite ring the printed conclusion holds
+up to an $N$th root of unity
 \cite{gap:pgvwc07_quadratic_reconstruction_phase, gap:pgvwc07_ti_uniqueness_scope}.
 
 \begin{definition}[Cut vectors]
@@ -764,24 +755,18 @@ on a finite ring by an $N$th-root phase
     $\alpha,\beta\in\Fin{D}$ the \emph{left cut vector} and the \emph{right
         cut vector} of length $L$, introduced in the proof of the proposition on
     condition C1 in \cite{PerezGarcia2007Matrix}, are the vectors
-    \begin{align}
-        \lvert\Phi_{\alpha,\beta}\rangle
-         & =\sum_{i_1,\ldots,i_L}\langle\alpha|A_{i_1}\cdots A_{i_L}|\beta\rangle
-        \,\lvert i_1\cdots i_L\rangle,
-        \label{eq:pgvwc07_left_cut_vector}                                        \\
-        \lvert\Psi_{\alpha,\beta}\rangle
-         & =\sum_{i_1,\ldots,i_L}\langle\beta|A_{i_1}\cdots A_{i_L}|\alpha\rangle
-        \,\lvert i_1\cdots i_L\rangle.
-        \label{eq:pgvwc07_right_cut_vector}
-    \end{align}
+    \begin{tnmath}
+        \[ \lvert\Phi_{\alpha,\beta}\rangle = \tn[left=\alpha, right=\beta]{ A & A & \cdots & A }, \qquad
+            \lvert\Psi_{\alpha,\beta}\rangle = \tn[left=\beta, right=\alpha]{ A & A & \cdots & A }. \]
+    \end{tnmath}
     For a word split into a left part of length $k$ and a right part of
     length $m$, the coefficient of the ring state factors across the cut as
-    \begin{align}
-        \operatorname{tr}\bigl(A_{i_1}\cdots A_{i_k}A_{j_1}\cdots A_{j_m}\bigr)
-         & =\sum_{\alpha,\beta}\Phi_{\alpha,\beta}(i_1\cdots i_k)\,
-        \Psi_{\alpha,\beta}(j_1\cdots j_m),
-        \label{eq:pgvwc07_cut_resolution}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace]{ [ A & \cdots & A ]_{k} & [ A & \cdots & A ]_{m} }
+            = \sum_{\alpha,\beta}\;\tn[left=\alpha, right=\beta]{ [ A & \cdots & A ]_{k} }\;\tn[left=\beta, right=\alpha]{ [ A & \cdots & A ]_{m} }, \label{eq:pgvwc07_cut_resolution}
+        \end{equation}
+    \end{tnmath}
     and extending the left word by one site multiplies the left cut vectors
     by the matrix of that site,
     $\Phi_{\alpha,\beta}(i_1\cdots i_k\,i)
@@ -793,26 +778,23 @@ on a finite ring by an $N$th-root phase
     \lean{MPSTensor.linearIndependent_leftCutVector,
         MPSTensor.linearIndependent_rightCutVector}
     \leanok
-    \uses{def:pgvwc07_cut_vectors,def:l_blk_injective}
+    \uses{def:pgvwc07_cut_vectors,def:l_blk_injective,thm:wordspan_blk_inj_succ}
     If $A$ is $L$-block injective, then the $D^2$ left cut vectors of length
     $L$ are linearly independent, and so are the $D^2$ right cut vectors of
-    length $L$. If $\sum_iA_iA_i^\dagger=\Id$ as well, then $A$ is
-    $L'$-block injective for every $L'\ge L$, so both statements hold at
-    every length at least $L$.
+    length $L$. If $L\ge1$, then $A$ is $L'$-block injective for every
+    $L'\ge L$, so both statements hold at every length at least $L$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    A vanishing combination $\sum_{\alpha,\beta}c_{\alpha,\beta}
-        \lvert\Phi_{\alpha,\beta}\rangle=0$ says that the linear functional
-    $M\mapsto\sum_{\alpha,\beta}c_{\alpha,\beta}M_{\alpha\beta}$ annihilates
+    If $\sum_{\alpha,\beta}c_{\alpha,\beta}\lvert\Phi_{\alpha,\beta}\rangle=0$, the
+    functional $M\mapsto\sum_{\alpha,\beta}c_{\alpha,\beta}M_{\alpha\beta}$ annihilates
     every product of $L$ matrices of $A$. These products span $M_D(\C)$, so
-    the functional vanishes on the matrix units and $c=0$. The right cut
-    vectors are treated in the same way with the transposed functional.
-    For the propagation, every matrix $M$ equals
-    $\sum_iA_i(A_i^\dagger M)$, and each $A_i^\dagger M$ is a combination of
-    products of $L'$ matrices, so $M$ is a combination of products of $L'+1$
-    matrices.
+    $c=0$. For the right cut vectors take the transposed functional.
+    For the propagation, let $S^n$ be the span of the products of $n$
+    matrices of $A$. If $S^n=\MD$ with $n\ge1$,
+    then $\MD=S^{n-1}S^1\subseteq\MD S^1$, hence
+    $S^{n+1}=\MD S^1=\MD$.
 \end{proof}
 
 \begin{lemma}[Intertwiners at the cuts]
@@ -823,25 +805,25 @@ on a finite ring by an $N$th-root phase
     Let $B$ and $C$ be tensors of bond dimension $D$ whose coefficients agree
     on every word of length $k+m$, and suppose that the left cut vectors of
     $B$ of length $k$ and the right cut vectors of $B$ of length $m$ are
-    linearly independent. Comparing the two bipartite decompositions
-    (\ref{eq:pgvwc07_cut_resolution}) directly recovers the square case of the freedom theorem for open-boundary
-    representations \cite[Theorem~2]{PerezGarcia2007Matrix} invoked in the
-    proof of \cite[Theorem~7]{PerezGarcia2007Matrix}: there is an invertible matrix $W$ on the
-    doubled bond space with
-    \begin{align}
-        \Phi^{C}_{a}
-         & =\sum_{b}W_{b,a}\,\Phi^{B}_{b}
-        \qquad\text{for every index pair }a,
-        \label{eq:pgvwc07_cut_intertwiner}
-    \end{align}
-    where the index pairs are written column first. If $W$ and $W'$ realize
+    linearly independent. As in the square case of the freedom theorem for open-boundary
+    representations \cite[Theorem~2]{PerezGarcia2007Matrix}, used in the
+    proof of \cite[Theorem~7]{PerezGarcia2007Matrix}, there is an invertible matrix $W$ on the
+    doubled bond space with, for every index pair $a$ written column first,
+    $\Phi^{C}_{a}=\sum_{b}W_{b,a}\,\Phi^{B}_{b}$. The doubled bond space
+    is the right end of the word, on the upper line, and its left
+    end, which is bent around to the lower line:
+    \begin{tnmath}
+        \begin{equation}
+            \tn[right={\beta,\alpha}]{ ( & C : up[heavy] \\ & - } = \tn[right={\beta,\alpha}]{ ( & B : up[heavy] & W \\ & - & }. \label{eq:pgvwc07_cut_intertwiner}
+        \end{equation}
+    \end{tnmath}
+    If $W$ and $W'$ realize
     (\ref{eq:pgvwc07_cut_intertwiner}) at the cuts after $k$ and after $k+1$
     sites, and the left cut vectors of $B$ of length $k$ are linearly
     independent, then
-    \begin{align}
-        W(C_i\otimes\Id) & =(B_i\otimes\Id)W' \qquad\text{for every }i.
-        \label{eq:pgvwc07_cut_chain_relation}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ W & C \\ & - } = \tn{ B & W' \\ - & }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -854,11 +836,29 @@ on a finite ring by an $N$th-root phase
     the left cut vectors of $B$ shows that no nonzero row vector annihilates
     $G$, so $G$ is invertible, and $W=(G^{-1})^{\mathsf T}$ satisfies
     (\ref{eq:pgvwc07_cut_intertwiner}). For the chain relation, extend the
-    left words by one site: the two expressions of $\Phi^{C}$ at length
-    $k+1$ through (\ref{eq:pgvwc07_cut_intertwiner}) at the two cuts are
-    combinations of the independent family $\Phi^{B}$ of length $k$, and
-    comparing coefficients gives (\ref{eq:pgvwc07_cut_chain_relation})
-    entrywise.
+    left words by one site:
+    \begin{tnmath}
+        \[ \tn{ ( & B : up[heavy] & W & C \\ & - & & - } \by{\eqref{eq:pgvwc07_cut_intertwiner}} \tn{ ( & C : up[heavy] & C \\ & - & - }
+            = \tn{ ( & B : up[heavy] & B & W' \\ & - & - & }, \]
+    \end{tnmath}
+    where the second step is (\ref{eq:pgvwc07_cut_intertwiner}) at the cut after $k+1$
+    sites, and the left cut vectors of $B$ of length $k$ are independent.
+\end{proof}
+
+\begin{lemma}[Condition C1 at longer lengths]
+    \label{lem:pgvwc07_c1_longer_lengths}
+    \lean{MPSTensor.isNBlkInjective_of_le_of_apply_ne_zero}
+    \leanok
+    \uses{def:l_blk_injective}
+    If some $A_i$ is nonzero and the words of length $L$ in $A$ span $\MN{D}$, then the words of
+    every length $m\ge L$ span $\MN{D}$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Let $L\ge1$. A word of length $L+1$ is a word of length $L$ followed by a letter, and
+    $\MN{D}\,A_i$ summed over $i$ is $\MN{D}$ because every matrix is a combination of products
+    whose last factor is a letter. For $L=0$ every matrix is scalar, so a nonzero letter is
+    invertible.
 \end{proof}
 
 \begin{lemma}[Fixed-length intertwiner]
@@ -867,32 +867,33 @@ on a finite ring by an $N$th-root phase
         MPSTensor.exists_pgvwc07_chain_root}
     \leanok
     \uses{def:l_blk_injective,def:mpv}
-    Let $B$ be a tensor of bond dimension $D\ge1$ with
-    $\sum_iB_iB_i^\dagger=\Id$ that is $L_0$-block injective, let
+    Let $B$ be an $L_0$-block injective tensor of bond dimension $D\ge1$ with a nonzero letter, let
     $N\ge2L_0+D^4$, and let $C$ be a tensor of bond dimension $D$ with the
-    same length-$N$ coefficients as $B$. Correcting the intertwiner count in the proof of
-    \cite[Theorem~7]{PerezGarcia2007Matrix} before the unitarity argument to the $D^4+1$ cuts of the window
-    \cite{gap:pgvwc07_intertwiner_chain_off_by_one} yields a nonzero matrix
+    same length-$N$ coefficients as $B$. Then there are a nonzero matrix
     $R\in\MN{D}$ and a scalar $x\neq0$ such that
-    \begin{align}
-        RC_i & =\tfrac1x\,B_iR \qquad\text{for every }i.
-        \label{eq:pgvwc07_fixed_length_intertwiner}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ R & C } = \tfrac1x\;\tn{ B & R }. \label{eq:pgvwc07_fixed_length_intertwiner}
+        \end{equation}
+    \end{tnmath}
+    This is the step before the unitarity argument in the proof of
+    \cite[Theorem~7]{PerezGarcia2007Matrix}, with the count of intertwiners corrected
+    to the $D^4+1$ cuts of the window
+    \cite{gap:pgvwc07_intertwiner_chain_off_by_one}.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{lem:pgvwc07_cut_vectors_linearIndependent,lem:pgvwc07_cut_intertwiner,lem:pgvwc07_complete_chain_intertwiner}
-    Consider the $D^4+1$ cuts after $L_0,\ldots,L_0+D^4$ sites; each leaves
-    at least $L_0$ sites on both sides, so by
+    \uses{lem:pgvwc07_c1_longer_lengths,lem:pgvwc07_cut_vectors_linearIndependent,lem:pgvwc07_cut_intertwiner,lem:pgvwc07_complete_chain_intertwiner}
+    The cuts after $L_0,\ldots,L_0+D^4$ sites leave
+    at least $L_0$ sites on both sides, and $B$ is block injective at all these lengths by
+    Lemma~\ref{lem:pgvwc07_c1_longer_lengths}. By
     Lemma~\ref{lem:pgvwc07_cut_vectors_linearIndependent} the cut vectors of
     $B$ are linearly independent there, and
     Lemma~\ref{lem:pgvwc07_cut_intertwiner} gives invertible matrices
-    $W_0,\ldots,W_{D^4}$ on the doubled bond space with
-    $W_k(C_i\otimes\Id)=(B_i\otimes\Id)W_{k+1}$.
-    Lemma~\ref{lem:pgvwc07_complete_chain_intertwiner} then gives a nonzero
-    $R$ and a scalar $x\neq0$ satisfying
-    (\ref{eq:pgvwc07_fixed_length_intertwiner}).
+    $W_0,\ldots,W_{D^4}$ with
+    $W_k(C_i\otimes\Id)=(B_i\otimes\Id)W_{k+1}$; apply
+    Lemma~\ref{lem:pgvwc07_complete_chain_intertwiner}.
 \end{proof}
 
 \begin{lemma}[Unitarity of the intertwiner]
@@ -902,38 +903,27 @@ on a finite ring by an $N$th-root phase
         MPSTensor.mpv_eq_pow_mul_mpv_of_unitaryConj}
     \leanok
     \uses{def:l_blk_injective,def:mpv}
-    Let $B$ and $C$ satisfy $\sum_iB_iB_i^\dagger=\Id$ and
-    $\sum_iC_iC_i^\dagger=\Id$, let $B$ be $L_0$-block injective, and let
+    Let $B$ and $C$ satisfy $\sum_iB_iB_i^\dagger=b\,\Id$ and
+    $\sum_iC_iC_i^\dagger=c\,\Id$ with $b,c>0$, let $B$ be $L_0$-block injective, and let
     $R\neq0$ and $x\neq0$ satisfy (\ref{eq:pgvwc07_fixed_length_intertwiner}).
-    Then $R$ is invertible, $|x|=1$, and there is a unitary $U$ with
-    \begin{align}
-        B_i & =x\,UC_iU^\dagger \qquad\text{for every }i.
-        \label{eq:pgvwc07_intertwiner_unitary_conjugacy}
-    \end{align}
-    Consequently the length-$N$ coefficients of $B$ and $C$ satisfy
-    $V^{(N)}(B)=x^NV^{(N)}(C)$ for every $N$.
+    Then $R$ is invertible, $|x|^2c=b$, and there is a unitary $U$ with
+    \begin{tnmath}
+        \[ \tn{ B } = x\;\tn{ U & C & U^\dagger }. \]
+    \end{tnmath}
+    Consequently $V^{(N)}(B)=x^NV^{(N)}(C)$ for every $N$, and $|x|=1$ when $b=c=1$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{lem:left_canonical_irreducible_same_phase_unitary_gauge}
-    The range of $R$ is invariant under every $B_i$, hence under every
-    product of $L_0$ matrices of $B$; block injectivity leaves no nontrivial
-    invariant subspace, so the range is everything and $R$ is invertible.
-    Block injectivity also makes the transfer maps of $B$ and of $C$
-    irreducible, the latter because $C_i=\tfrac1xR^{-1}B_iR$. The
-    conjugate-transposed families are therefore left-canonical irreducible
-    tensors related by the gauge $(R^\dagger)^{-1}$ and the scalar
-    $\overline{x}$, and
-    Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge}
-    replaces the gauge by a unitary and gives $|x|=1$. Taking adjoints
-    returns (\ref{eq:pgvwc07_intertwiner_unitary_conjugacy}). This is the
-    fixed-point argument of \cite[Theorem~7]{PerezGarcia2007Matrix}, which
-    derives $|x|=1$ from the dual fixed point of $B$ and $RR^\dagger=\Id$
-    from the single-block property; both follow from condition C1 through
-    the Perron--Frobenius theory of irreducible maps. The coefficient
-    relation follows from (\ref{eq:pgvwc07_intertwiner_unitary_conjugacy})
-    because conjugation by $U$ does not change traces.
+    \uses{lem:unital_irreducible_unitary_gauge}
+    The range of $R$ is invariant under every $B_i$. Block injectivity leaves no
+    nontrivial invariant subspace, so $R$ is invertible, and the transfer map of $B$ is
+    irreducible. Since
+    $B_i=x\,RC_iR^{-1}$,
+    Lemma~\ref{lem:unital_irreducible_unitary_gauge} replaces $R$ by a unitary
+    and gives $|x|^2c=b$. In \cite[Theorem~7]{PerezGarcia2007Matrix}
+    $|x|=1$ comes from the dual fixed point of $B$ and $RR^\dagger=\Id$
+    from the single-block property. Conjugation by $U$ does not change traces.
 \end{proof}
 
 \begin{definition}[Translation-invariant canonical representation]
@@ -951,10 +941,13 @@ on a finite ring by an $N$th-root phase
         \label{eq:pgvwc07_ti_canonical_representation_block_form}
     \end{align}
     such that every block satisfies the three conditions of
-    Theorem~\ref{thm:pgvwc07_ti_canonical_form}:
-    $\sum_iA_i^j(A_i^j)^\dagger=\Id$, there is a diagonal positive definite
-    $\Lambda^j$ with $\sum_i(A_i^j)^\dagger\Lambda^jA_i^j=\Lambda^j$, and
-    the identity is the only fixed point of
+    Theorem~\ref{thm:pgvwc07_ti_canonical_form}: with a diagonal positive definite
+    $\Lambda^j$,
+    \begin{tnmath}
+        \[ \tn{ A^j : mps, gray & ) \\ \bar A^j : mps, gray & } = \tn{ ) \\ }, \qquad\quad
+            \tn{ (\Lambda^j & A^j : mps, gray \\ & \bar A^j : mps, gray } = \tn{ (\Lambda^j \\ }, \]
+    \end{tnmath}
+    and the identity is the only fixed point of
     $X\mapsto\sum_iA_i^jX(A_i^j)^\dagger$ up to scalars.
 \end{definition}
 
@@ -971,8 +964,8 @@ on a finite ring by an $N$th-root phase
 
 \begin{proof}
     \leanok
-    The weights are positive reals of modulus at most one, and the block
-    conditions are those of Definition~\ref{def:pgvwc07_ti_canonical_representation}.
+    The block conditions are those of
+    Definition~\ref{def:pgvwc07_ti_canonical_representation}.
 \end{proof}
 
 \begin{lemma}[A block-injective canonical representation has one block]
@@ -1000,25 +993,20 @@ on a finite ring by an $N$th-root phase
 
 \begin{proof}
     \leanok
-    The block-diagonal form of the products follows from
-    (\ref{eq:pgvwc07_ti_canonical_representation_block_form}) by induction
-    on the length, and (\ref{eq:pgvwc07_ti_canonical_representation_sum})
-    from the first block condition. If $\alpha$ lies in one block and
+    The first two statements follow from
+    (\ref{eq:pgvwc07_ti_canonical_representation_block_form}) and the first block
+    condition. If $\alpha$ lies in one block and
     $\beta$ in another, the entry $(\alpha,\beta)$ of every product
-    vanishes while the matrix unit $\lvert\alpha\rangle\langle\beta\rvert$
-    has entry one there, so the products of any length do not span
-    $M_D(\C)$. When $D\ge1$ there is at least one block, and block
-    injectivity leaves exactly one; then
-    (\ref{eq:pgvwc07_ti_canonical_representation_sum}) is the scalar
-    $\lambda^2$ of that block.
+    vanishes, so the products of any length do not span
+    $M_D(\C)$. When $D\ge1$ there is at least one block, hence exactly one, and
+    (\ref{eq:pgvwc07_ti_canonical_representation_sum}) is its scalar $\lambda^2$.
 \end{proof}
 
 \begin{lemma}[Uniqueness for a single block]
     \label{lem:pgvwc07_ti_uniqueness_single_block}
     \lean{MPSTensor.pgvwc07_uniqueness_of_unital,
         MPSTensor.pgvwc07_uniqueness_of_weighted,
-        MPSTensor.sum_smul_mul_conjTranspose_smul,
-        MPSTensor.sum_inv_smul_mul_conjTranspose_eq_one}
+        MPSTensor.sum_smul_mul_conjTranspose_smul}
     \leanok
     \uses{def:l_blk_injective,def:mpv}
     Let $B$ and $C$ be tensors of bond dimension $D$ with
@@ -1028,55 +1016,28 @@ on a finite ring by an $N$th-root phase
     represent the same nonzero state on the ring of $N$ sites. Then
     $\lambda_B=\lambda_C$, and there are a unitary $U$ and a scalar
     $\xi\in\C$ with
-    \begin{align}
-        |\xi| & =1, & \xi^N & =1, & B_i & =\xi\,UC_iU^\dagger
-        \qquad\text{for every }i.
-        \label{eq:pgvwc07_ti_uniqueness_conclusion}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ B } = \xi\;\tn{ U & C & U^\dagger }, \qquad |\xi|=1, \qquad \xi^N=1. \label{eq:pgvwc07_ti_uniqueness_conclusion}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:pgvwc07_fixed_length_intertwiner,lem:pgvwc07_intertwiner_unitary}
-    For $\lambda_B=\lambda_C=1$,
     Lemma~\ref{thm:pgvwc07_fixed_length_intertwiner} gives $R\neq0$ and
     $x\neq0$ with $RC_i=\tfrac1xB_iR$, and
     Lemma~\ref{lem:pgvwc07_intertwiner_unitary} turns $R$ into a unitary $U$
-    with $|x|=1$ and $B_i=xUC_iU^\dagger$. The coefficients then satisfy
+    with $|x|^2\lambda_C^2=\lambda_B^2$ and $B_i=xUC_iU^\dagger$. Then
     $V^{(N)}(B)=x^NV^{(N)}(C)=x^NV^{(N)}(B)$, and since the state is nonzero,
-    $x^N=1$; take $\xi=x$. For general weights, $\lambda_B^{-1}B$ and
-    $\lambda_B^{-1}C$ represent the same state and the first is unital, so
-    Lemma~\ref{thm:pgvwc07_fixed_length_intertwiner} gives $R$ and $x$ for
-    this pair. The same $R$ satisfies
-    $R\,(\lambda_C^{-1}C_i)=y^{-1}(\lambda_B^{-1}B_i)R$ with
-    $y=x\lambda_C/\lambda_B$, and
-    Lemma~\ref{lem:pgvwc07_intertwiner_unitary} applied to the two unital
-    families gives $|y|=1$ and $B_i=xUC_iU^\dagger$. As before $x^N=1$, so
-    $|x|=1$, and $|y|=1$ forces $\lambda_B=\lambda_C$.
+    $x^N=1$. Hence $|x|=1$ and $\lambda_B=\lambda_C$; take $\xi=x$.
 \end{proof}
-
-\begin{theorem}[Uniqueness of the canonical form, as printed]
-    \label{thm:pgvwc07_ti_uniqueness_printed}
-    \notready
-    \uses{def:pgvwc07_ti_canonical_representation,def:l_blk_injective}
-    Let $\lvert\psi\rangle=\sum\operatorname{tr}(B_{i_1}\cdots B_{i_N})
-        \lvert i_1\cdots i_N\rangle$ be a translation-invariant canonical
-    $D$-MPS such that condition C1 holds at some length $L_0$, the
-    open-boundary canonical representation of $\lvert\psi\rangle$ is unique,
-    and $N>2L_0+D^4$. Then, if $\lvert\psi\rangle$ admits another
-    translation-invariant canonical $D$-MPS representation with matrices
-    $C_i$, there is a unitary $U$ with $B_i=UC_iU^\dagger$ for every $i$.
-    This is \cite[Theorem~7]{PerezGarcia2007Matrix} as printed. Its
-    conclusion is false: for $d=D=1$, $B_0=1$ and $C_0=\eta$ with $\eta\neq1$
-    an $N$th root of unity are two canonical representations of the same
-    nonzero state on $N>3$ sites, and unitary conjugation acts trivially in
-    bond dimension one \cite{gap:pgvwc07_quadratic_reconstruction_phase}.
-    The corrected statement is Lemma~\ref{thm:pgvwc07_ti_uniqueness}.
-\end{theorem}
 
 \begin{lemma}[Uniqueness of the canonical form, corrected]
     \label{thm:pgvwc07_ti_uniqueness}
     \lean{MPSTensor.pgvwc07_uniqueness_of_canonical_form,
+        MPSTensor.isNBlkInjective_of_fixedLength_mpv_eq,
         MPSTensor.pgvwc07_uniqueness_of_canonical_form_rephased,
         MPSTensor.pgvwc07_uniqueness_of_canonical_form_unitGaugePhaseEquiv}
     \leanok
@@ -1089,14 +1050,17 @@ on a finite ring by an $N$th-root phase
     are a unitary $U$ and a scalar $\xi\in\C$ satisfying
     (\ref{eq:pgvwc07_ti_uniqueness_conclusion}). The rephased
     representation $\widehat C_i:=\xi C_i$ represents the same length-$N$
-    state and satisfies $B_i=U\widehat C_iU^\dagger$ exactly; equivalently,
-    $C$ and $B$ are gauge-phase equivalent with the unitary gauge $U$ and the
-    unit-modulus phase $\xi$.
+    state and satisfies $B_i=U\widehat C_iU^\dagger$.
 
-    Uniqueness of the open-boundary canonical representation is not needed;
-    Lemma~\ref{thm:pgvwc07_fixed_length_intertwiner} obtains the intertwiners
-    directly from injectivity, yielding the conclusion recorded in
+    Uniqueness of the open-boundary canonical representation is not needed
     \cite{gap:pgvwc07_ti_uniqueness_scope}.
+
+    The conclusion $B_i=UC_iU^\dagger$ printed in
+    \cite[Theorem~7]{PerezGarcia2007Matrix} omits the phase $\xi$ and is false:
+    for $d=D=1$, $B_0=1$ and $C_0=\eta$ with $\eta\neq1$ an $N$th root of unity
+    represent the same nonzero state on $N>3$ sites, and unitary conjugation acts
+    trivially in bond dimension one
+    \cite{gap:pgvwc07_quadratic_reconstruction_phase}.
 \end{lemma}
 
 \begin{proof}
@@ -1105,10 +1069,8 @@ on a finite ring by an $N$th-root phase
     The state is nonzero, so $D\ge1$, and
     Lemma~\ref{lem:pgvwc07_ti_canonical_representation_single_block} leaves
     $B$ with a single block: $\sum_iB_iB_i^\dagger=\lambda_B^2\,\Id$ with
-    $0<\lambda_B\le1$. The tensors $\lambda_B^{-1}B$ and $\lambda_B^{-1}C$
-    represent the same state and the first is unital and $L_0$-block
-    injective, so Lemma~\ref{thm:pgvwc07_fixed_length_intertwiner} gives
-    $R\neq0$ and $x\neq0$ with $R\,(\lambda_B^{-1}C_i)=\tfrac1x(\lambda_B^{-1}B_i)R$,
+    $0<\lambda_B\le1$. By Lemma~\ref{thm:pgvwc07_fixed_length_intertwiner} there are
+    $R\neq0$ and $x\neq0$ with $RC_i=\tfrac1xB_iR$,
     and $R$ is invertible by Lemma~\ref{lem:pgvwc07_intertwiner_unitary}.
     Hence $C_i=\tfrac1xR^{-1}B_iR$ is conjugate to a nonzero multiple of
     $B_i$, so $C$ is $L_0$-block injective, and
@@ -1116,9 +1078,50 @@ on a finite ring by an $N$th-root phase
     $C$ with a single block as well:
     $\sum_iC_iC_i^\dagger=\lambda_C^2\,\Id$ with $0<\lambda_C\le1$.
     Lemma~\ref{lem:pgvwc07_ti_uniqueness_single_block} now gives $U$ and
-    $\xi$. Rephasing $C$ by $\xi$ multiplies every length-$N$ coefficient by
-    $\xi^N=1$, and $\xi\overline{\xi}=|\xi|^2=1$ makes $(U,\xi)$ a
-    unit-modulus gauge-phase equivalence.
+    $\xi$, and rephasing $C$ by $\xi$ multiplies every length-$N$ coefficient by
+    $\xi^N=1$.
+\end{proof}
+
+\begin{lemma}[Uniqueness for nondegenerate fixed points]
+    \label{thm:pgvwc07_ti_uniqueness_nondegenerate}
+    \lean{Matrix.exists_eq_monomial_of_diagonal_mul_eq,
+        MPSTensor.pgvwc07_uniqueness_of_nondegenerate}
+    \leanok
+    \uses{def:pgvwc07_ti_canonical_representation,def:l_blk_injective,def:mpv}
+    Let $B$, $C$, $L_0$ and $N$ be as in
+    Lemma~\ref{thm:pgvwc07_ti_uniqueness}, and let the diagonal positive
+    matrix $\Lambda$ of the canonical representation $B$ have distinct
+    diagonal entries. Then there are a permutation $\sigma$ of the bond
+    indices, phases $\varphi_a$, and a phase $\xi$ with $\xi^N=1$ such that
+    \[
+        (B_i)_{\sigma(a)\sigma(b)}
+        =\xi\,\varphi_a\,(C_i)_{ab}\,\overline{\varphi_b}
+        \qquad\text{for all }i,a,b.
+    \]
+    This is the last clause of \cite[Theorem~7]{PerezGarcia2007Matrix}, with
+    the factor $\xi$ of Lemma~\ref{thm:pgvwc07_ti_uniqueness}
+    \cite{gap:pgvwc07_ti_uniqueness_scope}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:pgvwc07_ti_uniqueness,lem:pgvwc07_ti_canonical_representation_single_block}
+    By Lemma~\ref{thm:pgvwc07_ti_uniqueness}, $B_i=\xi UC_iU^\dagger$ with $U$
+    unitary, and
+    $\sum_iB_iB_i^\dagger=\sum_iC_iC_i^\dagger=\lambda^2\,\Id$. Hence the
+    weights of all blocks are equal to $\lambda$, and the diagonal matrices
+    $\Lambda_B$ and $\Lambda_C$ of the two representations satisfy
+    $\sum_iB_i^\dagger\Lambda_BB_i=\lambda^2\Lambda_B$ and
+    $\sum_iC_i^\dagger\Lambda_CC_i=\lambda^2\Lambda_C$. The first equation also
+    holds for the positive definite matrix $U\Lambda_CU^\dagger$. The map
+    $X\mapsto\sum_iB_i^\dagger XB_i$ is irreducible, since $B$ is block
+    injective, so its positive eigenmatrix is unique up to a factor:
+    $\Lambda_B=c\,U\Lambda_CU^\dagger$. Therefore
+    $\Lambda_BU=U(c\Lambda_C)$, that is,
+    $\bigl((\Lambda_B)_{aa}-c(\Lambda_C)_{bb}\bigr)U_{ab}=0$. Because $B$ has one
+    block, the entries $(\Lambda_B)_{aa}$ are distinct, and each column of $U$
+    has one nonzero entry. So $U$ is a permutation matrix times a diagonal
+    unitary matrix.
 \end{proof}
 
 %% ---------------------------------------------------------
@@ -1126,11 +1129,12 @@ on a finite ring by an $N$th-root phase
 \label{sec:decomposition_map}
 %% ---------------------------------------------------------
 
-If $A$ is injective, the linear combination map
-$\Phi_A(c):=\sum_i c_iA^i\colon\C^d\to\MN{D}$
-is surjective and admits a right inverse. The resulting decomposition map
-expresses any matrix as a linear combination of the spanning family
-$\{A^i\}$.
+If $A$ is injective, the linear map
+$\Phi_A\colon\C^d\to\MN{D}$,
+\begin{tnmath}
+    \[ \Phi_A(c) := \sum_i c_iA^i = \tn{ A \\ c }, \]
+\end{tnmath}
+is surjective, and a right inverse writes any matrix as a combination of the $A^i$.
 
 \begin{lemma}[Existence of a right inverse]\label{lem:exists_rightInverse}
     \lean{Kraus.IsInjective.exists_rightInverse}
@@ -1143,15 +1147,14 @@ $\{A^i\}$.
 
 \begin{proof}
     \leanok
-    Surjectivity of $\Phi_A$ yields a linear section by choice.
+    The map $\Phi_A$ is surjective.
 \end{proof}
 
 \begin{definition}[Decomposition map]\label{def:decomposition_map}
     \lean{Kraus.decompositionMap}
     \leanok
     \uses{def:injective,lem:exists_rightInverse}
-    Let $A$ be an injective MPS tensor.
-    The \emph{decomposition map}
+    For an injective MPS tensor $A$, the \emph{decomposition map}
     $\Psi_A\colon\MN{D}\to\C^d$ is a fixed choice of right inverse of
     $\Phi_A$.
 \end{definition}
@@ -1160,24 +1163,22 @@ $\{A^i\}$.
     \lean{Kraus.IsInjective.exists_decomposition}
     \leanok
     \uses{def:decomposition_map}
-    If $A$ is injective, then for every $X\in\MN{D}$ there exist
-    coefficients $c\in\C^d$ such that
-    $X=\sum_{i=0}^{d-1}c_iA^i$.
+    If $A$ is injective, then for every $X\in\MN{D}$ there is a $c\in\C^d$ with
+    \begin{tnmath}
+        \[ \tn{ X } = \tn{ A \\ c }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Take $c=\Psi_A(X)$. Then
-    $\Phi_A(c)=\Phi_A(\Psi_A(X))=X$.
+    Take $c=\Psi_A(X)$.
 \end{proof}
 
 \begin{remark}[Non-uniqueness of the decomposition]
     \label{rem:decomposition_nonunique}
     When $d>D^2$, the map $\Phi_A$ has a nontrivial kernel, so
-    the section $\Psi_A$ is not unique.
-    The statements that follow depend only on
-    $\Phi_A\circ\Psi_A=\id_{\MN{D}}$, so the choice does not
-    affect the conclusions.
+    the section $\Psi_A$ is not unique. Only
+    $\Phi_A\circ\Psi_A=\id_{\MN{D}}$ is used.
 \end{remark}
 
 %% ---------------------------------------------------------
@@ -1185,9 +1186,8 @@ $\{A^i\}$.
 \label{sec:tensor_proportional}
 
 After the gauge matrices of the bonds are absorbed into the tensors, two chains
-with the same state agree under every insertion of a matrix on a bond.
-Lemma~2 of~\cite{Molnar2018NormalPEPS} shows that this agreement forces the
-local tensors to be proportional.
+with the same state agree under every insertion of a matrix on a bond, and then the
+local tensors are proportional.
 
 \begin{lemma}[Aligned gauges force proportionality --
         Lemma~2 of \protect\cite{Molnar2018NormalPEPS}]%
@@ -1197,121 +1197,52 @@ local tensors to be proportional.
     \uses{def:injective,def:decomposition_map,lem:center_scalar}
     Let $A_1,A_2$ and $B_1,B_2$ be injective MPS tensors with
     the same positive bond dimension $D$.
-    Suppose that, for all $X\in\MN{D}$ on the internal bond,
-    all $Y\in\MN{D}$ on the external bond, and all physical indices $i,j$,
-    \begin{align}
-        \tr\!\left(A_1^iX A_2^j\right)
-         & =\tr\!\left(B_1^iX B_2^j\right),
-        \label{eq:internal_bond}            \\
-        \tr\!\left(A_2^jY A_1^i\right)
-         & =\tr\!\left(B_2^jY B_1^i\right).
-        \label{eq:external_bond}
-    \end{align}
-    Diagrammatically, inserting $X$ on the bond between the two sites,
-    as in (\ref{eq:internal_bond}), gives
-    \begin{center}
-        % tr(A_1^i X A_2^j) = tr(B_1^i X B_2^j): X lies on the
-        % internal bond between the two site tensors, and the periodic
-        % return closes the remaining virtual ends.  The two upper legs
-        % are the free indices i,j.  Both sides have signature (0,0,2,0).
-        \tenkzkernel
-        \begin{tenkz}[boundary=periodic]
-            \tn[ports={90:physical:$i$}]{A_1} & \tn[skin=ring]{X} & \tn[ports={90:physical:$j$}]{A_2}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[boundary=periodic]
-            \tn[ports={90:physical:$i$}]{B_1} & \tn[skin=ring]{X} & \tn[ports={90:physical:$j$}]{B_2}
-        \end{tenkz}
-    \end{center}
-    while the insertion $Y$ on the outer trace bond, as
-    in (\ref{eq:external_bond}), is
-    \begin{center}
-        % tr(A_2^j Y A_1^i) = tr(B_2^j Y B_1^i): reading each periodic
-        % word from its second site encounters A_2/B_2, then Y on the
-        % outer return bond, then A_1/B_1.  Thus this is not the internal
-        % cyclic order above.  The upper legs are the free indices i,j,
-        % and both sides have signature (0,0,2,0).
-        \tenkzkernel
-        \begin{tenkz}[boundary=periodic]
-            \tn[ports={90:physical:$i$}]{A_1} & \tn[ports={90:physical:$j$}]{A_2} & \tn[skin=ring]{Y}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[boundary=periodic]
-            \tn[ports={90:physical:$i$}]{B_1} & \tn[ports={90:physical:$j$}]{B_2} & \tn[skin=ring]{Y}
-        \end{tenkz}
-    \end{center}
-    so the two hypotheses distinguish the internal and external virtual
-    loops of the two-site periodic chain.
-
-    Then there exists a nonzero scalar $\lambda\in\C^{\times}$ such
-    that, for all physical indices $i,j$,
-    \begin{align}
-        A_1^i
-         & =\lambda B_1^i,
-        \notag                 \\
-        A_2^j
-         & =\lambda^{-1}B_2^j.
-        \notag
-    \end{align}
+    Suppose that, for all matrices $X$ and $Y$ in $\MN{D}$ on the two bonds of the
+    two-site ring,
+    \begin{tnmath}
+        \begin{align}
+            \tn[trace]{ A_1 & X & A_2 } & = \tn[trace]{ B_1 & X & B_2 }, \label{eq:internal_bond} \\
+            \tn[trace]{ A_1 & A_2 & Y } & = \tn[trace]{ B_1 & B_2 & Y }. \label{eq:external_bond}
+        \end{align}
+    \end{tnmath}
+    Then there exists a nonzero scalar $\lambda\in\C^{\times}$ such that
+    \begin{tnmath}
+        \[ \tn{ A_1 } = \lambda\;\tn{ B_1 }, \qquad\qquad \tn{ A_2 } = \lambda^{-1}\;\tn{ B_2 }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:decomposition_map,lem:center_scalar}
-    By cyclicity and non-degeneracy of the trace pairing,
-    the conditions in (\ref{eq:internal_bond})
-    and (\ref{eq:external_bond}) give, for all physical indices $i,j$,
-    \begin{align}
-        A_2^jA_1^i
-         & =B_2^jB_1^i,
-        \label{eq:aft_product_identities_a} \\
-        A_1^iA_2^j
-         & =B_1^iB_2^j.
-        \label{eq:aft_product_identities_b}
-    \end{align}
-    Write $\Id_D=\sum_jc_jA_2^j$ using the decomposition map
-    $\Psi_{A_2}$, and define $Z:=\sum_jc_jB_2^j\in\MN{D}$.
-    This is the point where the two-site comparison collapses to a single
-    boundary matrix:
-    \begin{center}
-        % A_1^i = Z B_1^i = B_1^i Z: the upper leg is the free physical
-        % index i, the red capsule Z acts on the west or east virtual
-        % index, and the untouched outer virtual indices remain open.
-        % All three terms have boundary signature (1,1,1,0).
-        \tenkzkernel
-        \begin{tenkz}[cols=1, west=open, east=open]
-            \tn[ports={90:physical:$i$}]{A_1}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[cols=2, west=open, east=open]
-            \tn[skin=ring]{Z} & \tn[ports={90:physical:$i$}]{B_1}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[cols=2, west=open, east=open]
-            \tn[ports={90:physical:$i$}]{B_1} & \tn[skin=ring]{Z}
-        \end{tenkz}
-
-        % Z B_1^i = (lambda Id_D) B_1^i: after centrality identifies Z
-        % with lambda Id_D, the two red capsules act on the same west
-        % virtual index of B_1^i.  Both terms keep the east virtual index
-        % and physical index i open, hence have signature (1,1,1,0).
-        \begin{tenkz}[cols=2, west=open, east=open]
-            \tn[skin=ring]{Z} & \tn[ports={90:physical:$i$}]{B_1}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[cols=2, west=open, east=open]
-            \tn[skin=ring]{\lambda \Id_D} & \tn[ports={90:physical:$i$}]{B_1}
-        \end{tenkz}
-    \end{center}
-    The first product identity (\ref{eq:aft_product_identities_a}) gives
-    $A_1^i=ZB_1^i$, and the second
-    (\ref{eq:aft_product_identities_b}) gives $A_1^i=B_1^iZ$.
-    Hence $Z$ commutes with every $B_1^i$; since $\{B_1^i\}$ spans
-    $\MN{D}$, $Z$ is central.
-    By Lemma~\ref{lem:center_scalar}, $Z=\lambda\Id_D$ for some
-    $\lambda\in\C^{\times}$ (nonzero since the tensors are nonzero).
-    Thus $A_1^i=\lambda B_1^i$, and substituting
-    into (\ref{eq:aft_product_identities_a}) forces
+    The trace pairing is non-degenerate, so (\ref{eq:internal_bond})
+    and (\ref{eq:external_bond}) give
+    \begin{tnmath}
+        \begin{gather}
+            \tn{ A_2 & A_1 } = \tn{ B_2 & B_1 }, \label{eq:aft_product_identities_a} \\
+            \tn{ A_1 & A_2 } = \tn{ B_1 & B_2 }. \label{eq:aft_product_identities_b}
+        \end{gather}
+    \end{tnmath}
+    By Lemma~\ref{lem:exists_decomposition} some $c$ has the first property below;
+    define $Z$ by the second:
+    \begin{tnmath}
+        \begin{gather}
+            \tn{ A_2 \\ c } = \tn{ - }, \label{eq:aft_unit} \\
+            \tn{ B_2 \\ c } = \tn{ Z }. \label{eq:aft_z}
+        \end{gather}
+    \end{tnmath}
+    Then
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ A_1 } & \by{\eqref{eq:aft_unit}} \tn{ A_2 & A_1 \\ c & } \by{\eqref{eq:aft_product_identities_a}} \tn{ B_2 & B_1 \\ c & } \by{\eqref{eq:aft_z}} \tn{ Z & B_1 }, \\
+            \tn{ A_1 } & \by{\eqref{eq:aft_unit}} \tn{ A_1 & A_2 \\ & c } \by{\eqref{eq:aft_product_identities_b}} \tn{ B_1 & B_2 \\ & c } \by{\eqref{eq:aft_z}} \tn{ B_1 & Z }.
+        \end{align*}
+    \end{tnmath}
+    Hence $Z$ commutes with every $B_1^i$, and these span
+    $\MN{D}$. By Lemma~\ref{lem:center_scalar}, $Z=\lambda\Id_D$, with
+    $\lambda\ne0$ since $A_1\ne0$.
+    Thus $A_1^i=\lambda B_1^i$, and
+    (\ref{eq:aft_product_identities_a}) gives
+    $A_2^jB_1^i=\lambda^{-1}B_2^jB_1^i$ for all $i$, that is
     $A_2^j=\lambda^{-1}B_2^j$.
 \end{proof}
 

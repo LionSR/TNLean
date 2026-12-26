@@ -192,33 +192,32 @@ the local residual, in every dimension. Hastings, arXiv:cond-mat/0508554v3,
 equation `low`, lines 628–639 and 745–756. -/
 theorem residual_coordinateSliceOperator_le (z : ι → ℕ) (ℓ : ℕ) (hN : 0 < N)
     (a : ι → Matrix (ι → Fin d) (ι → Fin d) ℂ) (ψ : EuclideanSpace ℂ (ι → Fin d))
-    {ε : ℝ} (hε : 0 ≤ ε)
-    (ha : ∀ i, ‖toEuclideanLin
+    {ε : ℝ} (ha : ∀ i, ‖toEuclideanLin
       (a i - ((⟪ψ, toEuclideanLin (a i) ψ⟫_ℂ).re : ℂ) • 1) ψ‖ ≤ ε) (j : Fin N) :
     ‖toEuclideanLin (coordinateSliceOperator z ℓ hN a j -
       ((⟪ψ, toEuclideanLin (coordinateSliceOperator z ℓ hN a j) ψ⟫_ℂ).re : ℂ) • 1) ψ‖ ≤
       Fintype.card ι * ε :=
-  residual_edgePartition_le _ a ψ hε ha j
+  residual_edgePartition_le _ a ψ ha j
 
 /-- Local centred bounds give actual slice-pair bounds. -/
 theorem centeredNorm_coordinateSliceOperator_le (z : ι → ℕ) (ℓ : ℕ) (hN : 0 < N)
     (a : ι → Matrix (ι → Fin d) (ι → Fin d) ℂ) (ψ : EuclideanSpace ℂ (ι → Fin d))
-    {K : ℝ} (hK : 0 ≤ K)
+    {K : ℝ}
     (ha : ∀ i, ‖a i - ((⟪ψ, toEuclideanLin (a i) ψ⟫_ℂ).re : ℂ) • 1‖ ≤ K) (j : Fin N) :
     ‖coordinateSliceOperator z ℓ hN a j -
       ((⟪ψ, toEuclideanLin (coordinateSliceOperator z ℓ hN a j) ψ⟫_ℂ).re : ℂ) • 1‖ ≤
       Fintype.card ι * K :=
-  centeredNorm_edgePartition_le _ a ψ hK ha j
+  centeredNorm_edgePartition_le _ a ψ ha j
 
 /-- A coarse bound `2 N J` suffices for the centred norm of every actual slice pair.
 Hastings, arXiv:cond-mat/0508554v3, lines 676–695 and 745–756. -/
 theorem centeredNorm_coordinateSliceOperator_le_two_mul (z : ι → ℕ) (ℓ : ℕ) (hN : 0 < N)
     (a : ι → Matrix (ι → Fin d) (ι → Fin d) ℂ) {ψ : EuclideanSpace ℂ (ι → Fin d)}
-    (hψ : ‖ψ‖ = 1) {J : ℝ} (hJ : 0 ≤ J) (ha : ∀ i, ‖a i‖ ≤ J) (j : Fin N) :
+    (hψ : ‖ψ‖ = 1) {J : ℝ} (ha : ∀ i, ‖a i‖ ≤ J) (j : Fin N) :
     ‖coordinateSliceOperator z ℓ hN a j -
       ((⟪ψ, toEuclideanLin (coordinateSliceOperator z ℓ hN a j) ψ⟫_ℂ).re : ℂ) • 1‖ ≤
       2 * Fintype.card ι * J :=
-  centeredNorm_edgePartition_le_two_mul _ a hψ hJ ha j
+  centeredNorm_edgePartition_le_two_mul _ a hψ ha j
 
 /-- The closing slice operator acts only on the two boundary slices of the finite box. -/
 theorem coordinateSliceOperator_closing_mem_supportedOperators (z : ι → ℕ)

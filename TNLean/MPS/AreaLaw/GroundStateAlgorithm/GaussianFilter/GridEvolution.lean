@@ -53,7 +53,7 @@ theorem hermitianUnitaryPath_chainGridRetained_eq_prod (hw : 0 < w)
 
 /-- Every factor of the exact block evolution is supported on its own grid block.
 Osborne, arXiv:quant-ph/0508031v2, Figure 2. -/
-theorem chainGridBlockEvolution_mem_supported [NeZero q] (hw : 0 < w)
+theorem chainGridBlockEvolution_mem_supported (hw : 0 < w)
     (Φ : ManyBody.BondInteraction L q) (j : Fin (L / w + 1)) (t : ℝ) :
     hermitianUnitaryPath (chainGridBlockHamiltonian hw Φ j) t ∈
       ManyBody.supportedOperators (fun _ ↦ Fin q)

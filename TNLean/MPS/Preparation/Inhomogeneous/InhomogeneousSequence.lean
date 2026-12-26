@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
 import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
 import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Circuit.AccuracyScale
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 
 /-!
@@ -21,7 +21,7 @@ factor prepares the target exactly. No injectivity or spectral assumption is req
 
 This controls the short-chain branch `N < q` when an accuracy-dependent blocking length
 exceeds the whole ring. Generic finite-dimensional synthesis is used only for the fixed
-finite set `N < 3D`, not for arbitrarily long chains.
+finite set `N < 2 ⌈log_d D⌉`, not for arbitrarily long chains.
 
 Sequences whose pair-approximation errors tend to zero without a rate are treated in
 `OptimalBlockThreshold`.
@@ -57,6 +57,30 @@ theorem isPreparedInDepth_zero_one_site {d : ℕ} (ψ : Cfg d 1 → ℂ) :
   simp only [Matrix.one_mulVec, Fin.prod_univ_one]
   exact congrArg ψ (funext fun i => congrArg s (Subsingleton.elim _ _))
 
+/-- On one block covering the chain, the normalized positive-part state is the pair-family
+vector of one normalized pair. -/
+theorem exists_pairFamilyVector_eq_normalized_chainPosState {d D N : ℕ}
+    (A : MPSChainTensor (Fin d) (Fin D) N) (hA : chainState A ≠ 0) (hsum : ∑ _ : Fin 1, N = N) :
+    ∃ ω : Fin D × Fin D → ℂ, ∑ p, star (ω p) * ω p = 1 ∧
+      pairFamilyVector (fun _ : Fin 1 => ω) =
+        (‖chainState A‖ : ℂ)⁻¹ • chainPosState A hsum := by
+  set Y : MPVSpace (Fin (D * D)) 1 := (‖chainState A‖ : ℂ)⁻¹ • chainPosState A hsum
+  have hY : ‖Y‖ = 1 := by
+    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
+      ← norm_chainState_eq A hsum, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hA)]
+  let e : Fin D × Fin D ≃ Cfg (D * D) 1 :=
+    (Equiv.prodComm _ _).trans (finProdFinEquiv.trans (Equiv.funUnique (Fin 1) _).symm)
+  refine ⟨fun p => Y (e p), ?_, ?_⟩
+  · rw [e.sum_comp (fun τ => star (Y τ) * Y τ), sum_star_mul_self_eq_norm_sq, hY]
+    norm_num
+  · ext τ
+    rw [pairFamilyVector_apply]
+    simp only [pairFamilyState, Fin.prod_univ_one]
+    rw [show finRotate 1 0 = 0 from Subsingleton.elim _ _]
+    refine congrArg Y (funext fun k => ?_)
+    rw [Subsingleton.elim k 0]
+    exact Equiv.apply_symm_apply finProdFinEquiv (τ 0)
+
 /-- **Exact preparation in linear depth.** For fixed physical dimension `d ≥ 1` and bond
 bound `D`, there is `C` such that every nonzero inhomogeneous chain state on a positive ring
 of `N` sites has a normalized state prepared in depth at most `C N`. No injectivity is assumed.
@@ -72,49 +96,18 @@ theorem exists_isPreparedInDepth_normalizedChainState (d D : ℕ) (hd : 0 < d) :
   by_cases hd1 : d ≤ 1
   · exact ⟨0, fun N _ A _ => ⟨0, by simp, isPreparedInDepth_zero_of_le_one hd1 _⟩⟩
   have hd2 : 2 ≤ d := by omega
-  have hDD : D * D ≤ d ^ (3 * D) := by
-    have h : D ≤ d ^ D := Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left hd2 D)
-    calc D * D ≤ d ^ D * d ^ D := Nat.mul_le_mul h h
-      _ = d ^ (2 * D) := by rw [← pow_add]; ring_nf
-      _ ≤ d ^ (3 * D) := Nat.pow_le_pow_right (by omega) (by omega)
-  obtain ⟨C, hC⟩ := exists_isPreparedInDepth_blockMatVector d D hDD
-  obtain ⟨K, hK⟩ := exists_isPreparedInDepth_of_norm_eq_one hd (3 * D)
+  obtain ⟨C, hC⟩ := exists_isPreparedInDepth_blockMatVector d D hd2
+  obtain ⟨K, hK⟩ := exists_isPreparedInDepth_of_norm_eq_one hd (2 * Nat.clog d D)
   refine ⟨max C K, fun N _ A hA => ?_⟩
   have hunit : ‖(‖chainState A‖ : ℂ)⁻¹ • chainState A‖ = 1 := by
     rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
       inv_mul_cancel₀ (norm_ne_zero_iff.mpr hA)]
-  by_cases hN : 3 * D ≤ N
+  by_cases hN : 2 * Nat.clog d D ≤ N
   · have hsum : ∑ _ : Fin 1, N = N := by simp
-    let Y : MPVSpace (Fin (D * D)) 1 := (‖chainState A‖ : ℂ)⁻¹ • chainPosState A hsum
-    have hY : ‖Y‖ = 1 := by
-      dsimp only [Y]
-      rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-        ← norm_chainState_eq A hsum, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hA)]
-    let e : Fin D × Fin D ≃ Cfg (D * D) 1 :=
-      (Equiv.prodComm _ _).trans (finProdFinEquiv.trans (Equiv.funUnique (Fin 1) _).symm)
-    let ω : Fin D × Fin D → ℂ := fun p => Y (e p)
-    have hω : ∑ p, star (ω p) * ω p = 1 := by
-      change ∑ p, star (Y (e p)) * Y (e p) = 1
-      rw [e.sum_comp (fun τ => star (Y τ) * Y τ), sum_star_mul_self_eq_norm_sq, hY]
-      norm_num
-    have hpair : pairFamilyVector (fun _ : Fin 1 => ω) = Y := by
-      ext τ
-      rw [pairFamilyVector_apply]
-      simp only [pairFamilyState, Fin.prod_univ_one]
-      have h1 : finRotate 1 0 = 0 := Subsingleton.elim _ _
-      have he : e ((finProdFinEquiv.symm (τ 0)).2,
-          (finProdFinEquiv.symm (τ 0)).1) = τ := by
-        funext k
-        rw [Subsingleton.elim k 0]
-        change finProdFinEquiv (finProdFinEquiv.symm (τ 0)) = τ 0
-        exact Equiv.apply_symm_apply _ _
-      rw [h1]
-      exact congrArg Y he
+    obtain ⟨ω, hω, hpair⟩ := exists_pairFamilyVector_eq_normalized_chainPosState A hA hsum
     obtain ⟨W, _, hW, hprep⟩ := hC (fun _ : Fin 1 => N) hsum A (fun _ => ω)
       (fun _ => hω) N (fun _ => hN) (fun _ => le_rfl)
-    rw [hpair] at hprep
-    dsimp only [Y] at hprep
-    rw [blockMatVector_smul, ← chainState_eq_blockMatVector hsum hW] at hprep
+    rw [hpair, blockMatVector_smul, ← chainState_eq_blockMatVector hsum hW] at hprep
     exact ⟨C * N, Nat.mul_le_mul_right N (le_max_left C K), hprep⟩
   · by_cases hN1 : N = 1
     · subst hN1
@@ -180,93 +173,45 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from
       ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ C * Real.log (N / ε) ∧
         IsPreparedInDepth (Geometry.ring N) T (fun s => ψ s) ∧
         1 - ‖⟪ψ, (‖state (A N)‖ : ℂ)⁻¹ • state (A N)⟫_ℂ‖ ≤ ε := by
-  classical
   obtain ⟨Cb, hCb⟩ := exists_isPreparedInDepth_of_isPairApproximable d D
   obtain ⟨Ce, hCe⟩ := exists_isPreparedInDepth_normalizedChainState d D hd
-  let a : ℝ := max (k : ℝ) 1 / r
-  let b : ℝ := max (Real.log K) 0 / r + 3 * D + 1
-  have ha : 0 < a := by dsimp [a]; positivity
-  have hb : 1 ≤ b := by
-    have : 0 ≤ max (Real.log K) 0 / r + 3 * D := by positivity
-    dsimp [b]
-    linarith
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  let c₀ := a + b / Real.log 2
-  have hc₀ : 0 ≤ c₀ := by dsimp [c₀]; positivity
-  have hc : 0 ≤ 4 * Cb * c₀ + Ce * c₀ := by positivity
-  refine ⟨4 * Cb * c₀ + Ce * c₀, fun ε hε hε1 N _ hN₀ => ?_⟩
-  have hNpos : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hNpos' : (0 : ℝ) < N := by exact_mod_cast hNpos
-  have hn : ‖state (A N)‖ ≠ 0 := by
-    obtain ⟨M, _, ℓ, hsum, _, _, hA⟩ := hrate N N hNpos le_rfl hN₀
-    rw [state_eq_chainState, norm_chainState_eq _ hsum]
+  have hne (N : ℕ) [NeZero N] (hN₀ : N₀ ≤ N) : state (A N) ≠ 0 := by
+    obtain ⟨M, _, ℓ, hsum, _, _, hA⟩ := hrate N N (Nat.pos_of_ne_zero (NeZero.ne N)) le_rfl hN₀
+    rw [← norm_ne_zero_iff, state_eq_chainState, norm_chainState_eq _ hsum]
     exact norm_ne_zero_iff.mpr hA.1
-  have hu : ‖(‖state (A N)‖ : ℂ)⁻¹ • state (A N)‖ = 1 := by
-    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-      inv_mul_cancel₀ hn]
-  have hself : 1 - ‖⟪(‖state (A N)‖ : ℂ)⁻¹ • state (A N),
-      (‖state (A N)‖ : ℂ)⁻¹ • state (A N)⟫_ℂ‖ ≤ ε := by
-    rw [inner_self_eq_norm_sq_to_K, hu]
-    simpa using hε.le
-  by_cases hN1 : N = 1
-  · subst N
-    refine ⟨_, 0, hu, ?_, isPreparedInDepth_zero_one_site _, hself⟩
-    have hlog : 0 ≤ Real.log ((1 : ℝ) / ε) :=
-      Real.log_nonneg ((one_le_div hε).2 hε1)
-    simpa using mul_nonneg hc hlog
-  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast (show 2 ≤ N by omega)
-  have hlog : Real.log 2 ≤ Real.log (N / ε) :=
-    Real.log_le_log two_pos (hN2.trans (le_div_self (by positivity) hε hε1))
-  have hlog0 : 0 ≤ Real.log (N / ε) := hl2.le.trans hlog
-  let Q := a * Real.log (N / ε) + b
-  have hQ1 : 1 ≤ Q := by dsimp [Q]; nlinarith only [ha, hb, hlog0]
-  have hQc : Q ≤ c₀ * Real.log (N / ε) := by
-    have hbl : b ≤ b / Real.log 2 * Real.log (N / ε) := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
-      exact mul_le_mul_of_nonneg_left hlog (zero_le_one.trans hb)
-    dsimp [Q, c₀]
-    rw [add_mul]
-    linarith
-  let q := ⌈Q⌉₊
-  have hQq : Q ≤ q := Nat.le_ceil Q
-  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by linarith)
-  have hq0 : 0 < q := by exact_mod_cast (show (0 : ℝ) < q by linarith)
-  by_cases hqN : q ≤ N
-  · obtain ⟨M, hM, ℓ, hsum, hℓq, hℓ2q, happ⟩ := hrate N q hq0 hqN hN₀
-    let : NeZero M := ⟨hM.ne'⟩
-    have h3Dq : 3 * D ≤ q := by
-      have hbD : (3 * D : ℝ) ≤ b := by
-        have : 0 ≤ max (Real.log K) 0 / r := by positivity
-        dsimp [b]
-        linarith
-      have hDq : (3 * D : ℝ) ≤ q := by dsimp [Q] at hQq; nlinarith only [ha, hlog0, hQq, hbD]
-      exact_mod_cast hDq
-    obtain ⟨ψ, hψ, hprep, herr⟩ := hCb ℓ hsum (A N) (2 * q)
-      (K * ((N : ℝ) ^ k * Real.exp (-(r * q))))
-      (fun j => h3Dq.trans (hℓq j)) hℓ2q happ
-    refine ⟨ψ, Cb * (2 * q), hψ, ?_, hprep, herr.trans ?_⟩
-    · push_cast
-      have hCb0 : (0 : ℝ) ≤ Cb := Nat.cast_nonneg _
-      have hCe : 0 ≤ Ce * c₀ * Real.log (N / ε) := by positivity
-      calc (Cb : ℝ) * (2 * q) ≤ Cb * (2 * (2 * Q)) := by gcongr; linarith
-        _ = 4 * Cb * Q := by ring
-        _ ≤ 4 * Cb * (c₀ * Real.log (N / ε)) := by gcongr
-        _ ≤ (4 * Cb * c₀ + Ce * c₀) * Real.log (N / ε) := by linarith
-    · exact mul_pow_mul_exp_neg_le_of_le hK hr (by linarith) hε hε1
-        (le_refl a) (by dsimp [b]; have := Nat.cast_nonneg (α := ℝ) D; linarith) hQq
-  · obtain ⟨T, hT, hprep⟩ := hCe N (zeroPad (A N)) (by
+  have hexact (N : ℕ) [NeZero N] (hN₀ : N₀ ≤ N) : IsPreparedInDepth (Geometry.ring N) (Ce * N)
+      fun s => ((‖state (A N)‖ : ℂ)⁻¹ • state (A N)) s := by
+    obtain ⟨T, hT, hprep⟩ := hCe N (zeroPad (A N)) (by
       rw [← state_eq_chainState]
-      exact norm_ne_zero_iff.mp hn)
-    refine ⟨_, T, hu, ?_, ?_, hself⟩
-    · have hNQ : (N : ℝ) < Q := Nat.lt_ceil.mp (not_le.mp hqN)
-      have hT' : (T : ℝ) ≤ Ce * N := by exact_mod_cast hT
-      have hCe0 : (0 : ℝ) ≤ Ce := Nat.cast_nonneg _
-      have hCextra : 0 ≤ 4 * Cb * c₀ * Real.log (N / ε) := by positivity
-      calc (T : ℝ) ≤ Ce * N := hT'
-        _ ≤ Ce * Q := by gcongr
-        _ ≤ Ce * (c₀ * Real.log (N / ε)) := by gcongr
-        _ ≤ (4 * Cb * c₀ + Ce * c₀) * Real.log (N / ε) := by linarith
-    · simpa only [← state_eq_chainState] using hprep
+      exact hne N hN₀)
+    simpa only [← state_eq_chainState] using hprep.mono hT
+  obtain ⟨C, -, hC⟩ := exists_preparation_of_block_error_every_length
+    (H := fun N => MPVSpace (Fin d) N) (admissible := fun N => N ≠ 0 ∧ N₀ ≤ N)
+    (Prep := fun N T ψ => IsPreparedInDepth (Geometry.ring N) T fun s => ψ s)
+    (u := fun N => (‖state (A N)‖ : ℂ)⁻¹ • state (A N))
+    (fun N hN => by
+      have : NeZero N := ⟨hN.1⟩
+      exact norm_smul_inv_norm (hne N hN.2)) hK hr k (2 * Nat.clog d D)
+    (max (2 * Cb) Ce * (2 * Nat.clog d D)) (fun q => max (2 * Cb) Ce * q) (fun x => x)
+    (Real.log_pos one_lt_two) (monotone_id.monotoneOn _) (fun _ hx => hx)
+    (exists_linear_cost_le _) (fun _ => isPreparedInDepth_zero_one_site _)
+    (fun N q hN2 hN hLq hq0 hqN => by
+      have : NeZero N := ⟨hN.1⟩
+      obtain ⟨M, hM, ℓ, hsum, hℓq, hℓ2q, happ⟩ := hrate N q hq0 hqN hN.2
+      let : NeZero M := ⟨hM.ne'⟩
+      obtain ⟨ψ, hψ, hprep, herr⟩ := hCb ℓ hsum (A N) (2 * q) _
+        (fun j => hLq.trans (hℓq j)) hℓ2q happ
+      refine ⟨ψ, hψ, hprep.mono ?_, herr⟩
+      rw [← mul_assoc, mul_comm Cb 2]
+      exact Nat.mul_le_mul_right q (le_max_left _ _))
+    (fun N hN2 hN _ => by
+      have : NeZero N := ⟨hN.1⟩
+      exact (hexact N hN.2).mono (Nat.mul_le_mul_right N (le_max_right _ _)))
+    fun N hN2 hN hL => by
+      have : NeZero N := ⟨hN.1⟩
+      exact (hexact N hN.2).mono (Nat.mul_le_mul (le_max_right _ _) hL.le)
+  exact ⟨C, fun ε hε hε1 N _ hN₀ =>
+    hC ε hε hε1 N (Nat.pos_of_ne_zero (NeZero.ne N)) ⟨NeZero.ne N, hN₀⟩⟩
 
 /-- **Depth `O(log(N/ε))` under a uniform exponential pair-approximation rate.**
 Suppose at every scale `1 ≤ q ≤ N` one family of inhomogeneous chains has a partition

@@ -31,197 +31,81 @@ obtained by blocking $q\propto\log(N/\varepsilon)$ sites, it concludes that if
 depth is $O(\log(N/\varepsilon))$'', for all translation-invariant MPS, short-
 or long-range correlated.
 
-\section{The statements formalized}
-\paragraph{Earlier orthogonal-block stepping stone (retired).}
-Let $A^i=\bigoplus_j\operatorname{diag}(\mu_{j,1},\dots,\mu_{j,m_j})\otimes A_j^i$
-with normal blocks $A_j$ in the gauge of eq.~(5) of the source and nonzero
-weights. An earlier formal stepping stone prepared, with measurements, a unit
-vector of error at most $\varepsilon$ in depth at most $c\log(N/\varepsilon)$
-for $N\geq2$, $0<\varepsilon\leq1$, and block lengths $q$ with
-$a\log(N/\varepsilon)+b'\leq q\leq2(a\log(N/\varepsilon)+b')$ under three
-restrictions (since retired in favor of the general overlapping-block and
-arbitrary-tensor formalizations below):
+\section{The theorem}
+For every translation-invariant tensor $A$ of bond dimension $D$, with no hypothesis of
+normality, canonical form or orthogonality, there is a constant $c$ such that for every
+$N\geq2$ with $\ket{\phi_N(A)}\neq0$ and every $0<\varepsilon\leq1$, a unit vector of error at
+most $\varepsilon$ is prepared from a product vector on the original $N$ sites in depth at most
+$c\log(N/\varepsilon)$ with one round of measurements. With several rounds the depth is at most
+$c\log(1+\log(N/\varepsilon))$.\footnote{Formal declarations:
+    \leanid{MPSPreparation.exists_isOneRoundConversion_le_log_arbitrary} and
+    \leanid{MPSPreparation.exists_isMeasurementConversion_le_log_log_arbitrary}
+    in \doclink{TNLean/MPS/Preparation/Measurement/ArbitraryOriginalSitePreparation}.}
+The first statement is the source's assertion, read with the following corrections.
 \begin{enumerate}
-    \item The $q$-site states of distinct blocks are orthogonal. Without this the
-          block form of the positive part fails
-          \cite{gap:mswc24_block_form_mixed_overlap}, and the isometry $V$ of the
-          blocked direct sum is no longer the sum of the isometries $V_j$ of the
-          blocks, which is what the block unitary of that stepping stone implemented.
-    \item The block length $q$ divides $N$, so that the chain consists of
-          $N/q$ blocks of $q$ sites, as in eq.~(10) of the source. Together with
-          the window above, that statement applied only to chain lengths $N$
-          with a divisor in this window, and was vacuous for the others, for
-          instance for every large prime $N$.
-    \item The state prepared was the corrected approximating state of
-          \cite{gap:mswc24_repeated_block_corrected_state}, which agrees with
-          the state of eq.~(S7) when every multiplicity is one and every weight
-          is positive.
-\end{enumerate}
-
-\paragraph{Overlapping blocks and every chain length.}
-The second formal statement removes the three restrictions above.\footnote{Formal
-    declarations:
-    \leanid{MPSPreparation.exists_isOneRoundConversion_le_log_of_mpvState_ne_zero}
-    and
-    \leanid{MPSPreparation.exists_isOneRoundConversion_le_log}
-    in \doclink{TNLean/MPS/Preparation/Measurement/OverlappingMeasurementPreparation}.}
-For $A$ as above, with every fixed point positive definite and the mixed
-transfer maps of distinct blocks of spectral radius below one, there is $c$
-such that for every $N\geq2$ and $0<\varepsilon\leq1$ at which
-$\ket{\phi_N(A)}\neq0$, a unit vector of error at most $\varepsilon$ is prepared
-with measurements and a circuit in depth at most $c\log(N/\varepsilon)$. There
-is $N_0$ such that $\ket{\phi_N(A)}\neq0$ for every $N\geq N_0$ at which the
-weights $\beta_j=\sum_k\mu_{j,k}^N$ are not all zero. The $q$-site states of
-distinct blocks may overlap, the multiplicities and the complex weights are
-arbitrary, and the chain is cut into blocks ``all of the same size, $q_N$,
-except for the last one, which may be larger'', as in the proof of Theorem~1 of
-the source. The statement reads the construction as follows.
-\begin{enumerate}
-    \item The isometries applied on the blocks are the isometric factors
-          $V^{(\ell)}$ of the polar decompositions of the blocked maps of the
-          direct sum $\bigoplus_jA_j$ with weights one and one copy of each
-          block, not that of the blocked map of $A$, whose positive part does
-          not have the block form (S5) when the blocks overlap or repeat. For
-          large $\ell$ this blocked map is injective on the bond pairs of the
-          blocks, by the positive definiteness of the limit of its Gram matrix,
-          so $V^{(\ell)}$ is an isometry on these pairs. The state prepared is
-          \begin{align*}
-              \ket\psi=\sum_j\alpha_j\Bigl(\bigotimes_kV^{(\ell_k)}\Bigr)
+    \item \emph{The isometries.} Let $A^i=\bigoplus_j\operatorname{diag}(\mu_{j,1},\dots,\mu_{j,m_j})
+              \otimes A_j^i$ with normal $A_j$. The positive part of the blocked map of $A$ does not
+          have the block form (S5) when the blocks overlap or repeat
+          \cite{gap:mswc24_block_form_mixed_overlap,gap:mswc24_repeated_block_corrected_state}.
+          The isometries used are the isometric factors $V^{(\ell)}$ of the blocked maps of
+          $\bigoplus_jA_j$, with weights one and one copy of each block. For large $\ell$ this map is
+          injective on the bond pairs of the blocks. The state prepared is
+          \begin{align}
+              \ket\psi & =\sum_j\alpha_j\Bigl(\bigotimes_kV^{(\ell_k)}\Bigr)
               \bigotimes_k\ket{\omega_j},\qquad
-              \alpha_j=\frac{\beta_j}{(\sum_l\lvert\beta_l\rvert^2)^{1/2}},
-          \end{align*}
-          with $\omega_j$ the pair of the fixed point of block $j$. The weights
-          enter only through the amplitudes, so the overlap
-          $\braket\psi{\phi_N(A)}$ is a quadratic form
-          $\sum_{j,j'}\overline{\beta_j}\beta_{j'}z_{jj'}$ divided by
-          $(\sum_l\lvert\beta_l\rvert^2)^{1/2}$, with
-          $\lvert z_{jj'}-\delta_{jj'}\rvert\leq Cy\,e^{Cy}$ and
-          $y=Me^{-\gamma q/\xi}$. The error is therefore at most
+              \alpha_j=\frac{\beta_j}{(\sum_l\lvert\beta_l\rvert^2)^{1/2}},\qquad
+              \beta_j=\sum_k\mu_{j,k}^N .
+              \label{eq:mswc24_meas_prepared_state}
+          \end{align}
+          The error of (\ref{eq:mswc24_meas_prepared_state}) with $M$ blocks of
+          lengths $\ell_k\geq q$, for large $q$ and $0<\gamma<1$, is at most
           $CMe^{-\gamma q/\xi}$ with $C$ independent of the weights.\footnote{Formal declaration:
               \leanid{MPSTensor.exists_one_sub_norm_inner_sum_blockIsometryState_le}
               in \doclink{TNLean/MPS/Preparation/BlockSum/OverlappingBlockStates}.}
-    \item The rate is $e^{-\gamma q/\xi}$ with $\xi$ bounding the correlation
-          lengths of the blocks and of the mixed transfer maps of distinct
-          blocks \cite{gap:mswc24_block_form_mixed_overlap}.
-    \item The periodic state is assumed nonzero, as the normalization of the
-          source presupposes \cite{gap:mswc24_depth_upper_bound_nonzero_state};
-          this holds for $N\geq N_0$ when the weights $\beta_j$ are not all
-          zero.
+    \item \emph{The rate.} The length $\xi$ bounds the correlation lengths of the blocks and of the
+          mixed transfer maps of distinct blocks.
+    \item \emph{The target.} The periodic state is assumed nonzero, as its normalization
+          presupposes \cite{gap:mswc24_depth_upper_bound_nonzero_state}. In canonical form it is
+          nonzero for all large $N$ at which the $\beta_j$ are not all zero.
 \end{enumerate}
-For $N$ below the block length the normalized target itself is prepared, as
-the state of one block or, below a fixed length, by a circuit of bounded depth.
 
-\section{Two readings of the construction}
-\paragraph{The circuit after the measurement.}
-The model of preparation with measurements of~\cite{Piroli2021LOCC} applies a
-circuit, then measurements and local corrections. The construction of the
-source applies circuits after the preparation of $\ket{\chi_{N/q}}$. The formal
-statement counts such a preparation as a vector prepared with measurements in
-depth $T_1$, followed by a local circuit of depth $T_2$ that does not depend on
-the outcomes, of total depth $T_1+T_2$.
+\section{The circuit model}
+The model of preparation with measurements of~\cite{Piroli2021LOCC} applies a circuit, then
+measurements and local corrections. The source applies further circuits after the preparation of
+$\ket{\chi_{N/q}}$. The formal statement counts a preparation with measurements in depth $T_1$,
+followed by a local circuit of depth $T_2$ that does not depend on the outcomes, as total depth
+$T_1+T_2$. On-site measurements and corrections and classical communication are free. Unitaries on
+$q$ sites are not: all quantum layers act on neighbouring sites. No postselection and no additional
+sites are used.
 
-\paragraph{Constant depth on the physical chain.}
-The one-round construction uses SWAP routing and has depth $O(q)$. With
-additional measurement rounds the GHZ-type state is prepared in constant
-depth on the original chain itself, for arbitrary cyclic block lengths
-$\ell_k\ge3r_1$ and $r_1\ge2$.\footnote{Formal declarations:
+In the one-round construction the state $\ket{\chi_{N/q}}$, on registers $q$ sites apart, is
+prepared by exchanges of neighbouring sites in depth $O(q)$, not in constant depth. With additional
+rounds it is prepared in constant depth on the original chain.\footnote{Formal declaration:
     \leanid{MPSPreparation.exists_isMeasurementConversion_windowGHZState}
-    and \leanid{MPSPreparation.exists_rounds_sparseBlockShift}
     in \doclink{TNLean/MPS/Preparation/Circuit/SparseWindowGHZ}.}
-For an odd block, a unitary on its first $r_1+1$ sites moves the first
-register one site to the right, leaving an even scratch gap. The two
-registers are then joined by a teleportation-assisted controlled subtraction
-of depth at most $4r_1+K$, independent of their separation, and the padding rotation
-is undone. All stretches lie inside disjoint blocks, so they run in parallel.
-The same construction covers the singleton cyclic ring and arbitrary parity
-patterns. The original cyclic measurement and corrections finish the GHZ
-state, with an outcome scalar independent of the coherent label amplitudes.
+Both are within the stated bounds.
 
-\section{Canonical-form resolution and resource convention}
-For tensors already in canonical form, the overlapping-block result removes
-the earlier orthogonality and chain-length restrictions. The sparse-register
-construction now removes the remaining GHZ depth restriction. It restores
-all scratch sites and ancillas exactly to $\ket0$, uses no postselection or
-additional physical sites, and counts all quantum layers on neighbouring
-sites. On-site measurements, on-site corrections and global classical
-feedforward are free in the measurement-round model. Neither an arbitrary
-unitary on $q$ sites nor a hidden environment is treated as free.
-
-\section{Arbitrary tensors after fixed blocking}
-An arbitrary tensor $A$ now supplies its own fixed positive blocking length $p$,
-a finite family of gauge-phase inequivalent left-canonical normal representatives
-$B_j$, and nonzero complex copy weights $\mu_{j,k}$, where $j$ indexes the
-representatives and $k$ indexes the copies of each representative. It also supplies
-faithful stationary matrices and strict mixed-transfer gaps. No decomposition or injectivity hypothesis is
-supplied. At every positive grouped length $M$ the exact expansion is
+\section{Arbitrary tensors and chain lengths}
+The periodic blocks of $A$ have periods $p_k\leq D$, so $p_k\mid D!$. For $g=\gcd(N,D!)$ a period
+divides $N$ if and only if it divides $g$, so the blocks that contribute at length $N$ depend only
+on $g$. Blocking them by $g$ gives a finite family of pairwise inequivalent left-canonical normal
+tensors $B_j$, with positive definite fixed points and mixed transfer maps of spectral radius below
+one, and nonzero weights $\mu_{j,k}$ such that, at $N=Mg$,
 \begin{align}
-    \ket{\phi_M(A^{[p]})}
-     & =\sum_j\left(\sum_k\mu_{j,k}^{M}\right)\ket{\phi_M(B_j)}.
+    \ket{\phi_N(A)}
+     & =\sum_j\Bigl(\sum_k\mu_{j,k}^{M}\Bigr)\ket{\phi_M(B_j)}.
     \label{eq:mswc24_arbitrary_blocked_expansion}
 \end{align}
-The logarithmic and double-logarithmic preparation estimates apply to every
-nonzero target in (\ref{eq:mswc24_arbitrary_blocked_expansion}) with $M\geq2$.
-The preparation constants and $p$ are independent of $M$ and the accuracy.
-The empty family and vanishing individual power sums are allowed.\footnote{
-    Declarations:
-    \leanid{MPSTensor.exists_block_normal_sectors_fixedPoints},
-    \leanid{MPSPreparation.exists_isOneRoundConversion_block_le_log},
-    and
-    \leanid{MPSPreparation.exists_isMeasurementConversion_block_le_log_log}.}
-
-\section{Resolution on original physical sites for every chain length}
-The former grouped-site and divisibility restrictions are now resolved.\footnote{Formal
-    declarations:
-    \leanid{MPSPreparation.groupCfgEquiv},
-    \leanid{MPSPreparation.exists_unblockRing_depth_factor},
-    \leanid{MPSPreparation.exists_isOneRoundConversion_group_of_isInjectiveOn},
-    and
-    \leanid{MPSPreparation.exists_isMeasurementConversion_group_sum_blockIsometryState}
-    in \doclink{TNLean/MPS/Preparation/Circuit/RingUnblock};
-    \leanid{MPSTensor.exists_divisor_normal_sectors_fixedPoints},
-    \leanid{MPSPreparation.exists_isOneRoundConversion_divisor_le_log},
-    \leanid{MPSPreparation.exists_isMeasurementConversion_divisor_le_log_log},
-    \leanid{MPSPreparation.exists_isOneRoundConversion_le_log_arbitrary},
-    and
-    \leanid{MPSPreparation.exists_isMeasurementConversion_le_log_log_arbitrary}
-    in \doclink{TNLean/MPS/Preparation/Measurement/ArbitraryOriginalSitePreparation}.}
-First, any ring of $M$ grouped sites of dimension $d^g$ identifies contiguously with the
-physical ring of $Mg$ qudits of dimension $d$. Every depth-$T$ nearest-neighbour unitary
-circuit on the $M$-site grouped ring compiles to a nearest-neighbour unitary circuit of
-depth at most $K(T+1)$ on the $Mg$-site physical ring, with $K$ depending only on $d$ and
-$g$: consecutive depth-$0$ on-site layers are fused into a single layer of $g$-site
-unitaries, and each two-site grouped layer factors into disjoint $2g$-site arc unitaries
-followed by $g$-site block unitaries. For one-round preparation of grouped block-isometry
-states, the window GHZ stage runs directly on the $Mg$-site physical ring with register
-length $r_1 g$, and the coherent unitary stage is unblocked to the physical ring. For
-multi-round preparation, the sparse GHZ seed, pair layer, and supported polar trees with
-leaf widths divisible by $g$ are compiled directly on the $Mg$-site physical ring in depth
-$O(h+1)$, preserving every deterministic measurement branch without postselection or
-ancillary physical sites.
-
-Second, every chain length $N\geq2$ is covered with constants depending only on $A$.
-In the periodic block decomposition of an arbitrary tensor $A$ of bond dimension $D$, each
-periodic block has period $p_k\leq D$, hence $p_k\mid D!$. For any length $N>0$ with
-$g=\gcd(N,D!)$, a block period divides $N$ if and only if it divides $g$, so the surviving
-blocks depend only on $g$. Blocking those surviving blocks by $g$ yields primitive
-left-canonical blocks whose gauge-phase quotient supplies, for each divisor $g\mid D!$, a
-single finite family of inequivalent left-canonical normal sectors with faithful trace-one
-stationary matrices and strict mixed-transfer gaps matching $\ket{\phi_N(A)}$ along every
-length $N=Mg$ with $\gcd(N,D!)=g$. Each divisor class admits original-site preparation in
-depth $O(\log(M/\varepsilon))$ with one measurement round and
-$O(\log(1+\log(M/\varepsilon)))$ with measurement rounds on the $Mg$-site physical ring.
-The finitely many short chains $2\leq N<2D!$ are prepared exactly in bounded depth, while
-for every $N\geq2D!$ we have $g=\gcd(N,D!)\mid D!$ and $M=N/g\geq2$ with $M\leq N$.
-Combining the bounded short-chain depth with the finite sum of the nonnegative divisor
-constants over $g\mid D!$ gives both unrestricted original-site depth bounds,
-$O(\log(N/\varepsilon))$ with one measurement round and
-$O(\log(1+\log(N/\varepsilon)))$ with measurement rounds, for every translation-invariant
-tensor $A$, every $0<\varepsilon\leq1$, and every $N\geq2$ with $\ket{\phi_N(A)}\neq0$.
-
-The three local corrections recorded in Section~2 remain in force throughout the
-construction: block isometries belong to the unweighted direct sum of the normal
-representatives, the exponential decay rate bounds both self-transfer and mixed-transfer
-maps, and $\ket{\phi_N(A)}\neq0$ is retained explicitly so the target state is normalized.
+The preparation for normal tensors applies to (\ref{eq:mswc24_arbitrary_blocked_expansion}) on the
+ring of $M$ groups of $g$ sites. A circuit of depth $T$ on that ring is a circuit of depth at most
+$K(T+1)$ on the $Mg$ original sites, with $K$ depending only on the site dimension and
+$g$.\footnote{Formal declarations:
+    \leanid{MPSTensor.exists_divisor_normal_sectors_fixedPoints} in
+    \doclink{TNLean/MPS/Preparation/Measurement/ArbitraryOriginalSitePreparation} and
+    \leanid{MPSPreparation.exists_unblockRing_depth_factor}
+    in \doclink{TNLean/MPS/Preparation/Circuit/RingUnblock}.}
+There are finitely many $g\mid D!$, and the chains with $N<2D!$ are prepared exactly in bounded
+depth.
 
 \bibliographystyle{alpha}
 \bibliography{references}

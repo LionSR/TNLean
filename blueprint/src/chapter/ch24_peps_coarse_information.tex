@@ -5,6 +5,10 @@ bounds the mutual information of the lattice sample $T$ of a bounded union of
 rectangles by reading $T$ as a template on the cut $\Lambda$ and applying the
 sublinear collar bound (\cite[Proposition~9.6]{OpenAI2026AreaLaw}) and its
 amplification.
+For a union $T$ of two rectangles and a set $E$ at distance more than $u^\beta$ from $T$ (green),
+\begin{tnmath}
+    \[ \graph[gap=.8]{ : face, green \face (-3.1,-2.4)..(7.4,5.9) \\ : face, white \face (-1.5,-1.5)..(5.5,2.9) \\ : face, white \face (1.3,-1.5)..(5.5,4.7) \\ : face, blue \face (0,0)..(4,1.4) \\ : face, blue \face (2.8,0)..(4,3.2) \\ T : text \at (1.5,.7) \\ E : text \at (-1.7,4.2) \\ u^\beta : arrow, <->, below \on (4,2.2)..(5.5,2.2) } \]
+\end{tnmath}
 
 \begin{definition}[Bounded unions of lattice boxes]
     \label{def:peps_box_union}
@@ -33,7 +37,7 @@ amplification.
         TNLean.PEPS.Approximation.IsBoxUnion.exists_template}
     \leanok
     \uses{def:peps_box_union,def:area_law_template}
-    If $T$ is a union of at most $N_0$ boxes, so is $T+d$ for any $d\in\mathbb Z^2$. If $T\ne\varnothing$ has $\operatorname{diam}_\infty T\le D$ with $D+1\le s_0$, $D\le n$, and $\max(C_{\rm tpl},0)N_0(s_0+1)\le n$, then $T$ is an $(n,s_0)$-template (Definition~\ref{def:area_law_template}) with closed-rectangle pieces.
+    If $T$ is a union of at most $N_0$ boxes, so is $T+d$ for any $d\in\mathbb Z^2$. If $T\ne\varnothing$ has $\operatorname{diam}_\infty T\le D$ with $D+1\le s_0$, $D\le n$, and $\max(C_{\rm tpl},0)N_0(s_0+1)\le n$, then $T$ is an $(n,s_0)$-template (Definition~\ref{def:area_law_template}) made of closed rectangles.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -76,9 +80,9 @@ amplification.
     \leanok
     \uses{def:peps_box_union,def:area_law_collar_bound,def:area_law_amplification_bound,def:peps_coarse_information_constants}
     Suppose the sublinear collar bound (Definition~\ref{def:area_law_collar_bound}) holds at $(q,R,J,\Delta,D_0,C_{\rm tpl})$ with $(C,N)$, and the amplification bound (Definition~\ref{def:area_law_amplification_bound}) holds at $(\max\{C,1\},1)$ with $(C_a,N_a)$. For $u\ge u_0(C_{\rm tpl},N_0,A_0,N,C_a,N_a)$ from (\ref{eq:peps_coarse_information_constants}), any unit ground vector $\Omega$ with gap $\Delta$ of an admissible range-$R$, bound-$J$ Hamiltonian on a finite induced domain $\Lambda$, any union $T$ of at most $N_0$ boxes with $\operatorname{diam}_\infty T\le A_0u$, any $X\subseteq\Lambda\cap T$, and any $E\subseteq\Lambda$ with $\operatorname{dist}_\infty(E,T)>u^{\beta_0}$,
-    \begin{align}
-        I_\Omega(X:E) & \le \max\{C_a,0\}. \notag
-    \end{align}
+    \begin{align*}
+        I_\Omega(X:E) & \le \max\{C_a,0\}.
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -94,19 +98,6 @@ amplification.
     \uses{def:area_law_collar_bound,def:area_law_closed_constant}
     For $q,R\in\mathbb N$ and $J,\Delta\in\mathbb R$, let $C_{\rm box}(q,R,J,\Delta)$ be the safe-box constant of \cite[Proposition~9.5]{OpenAI2026AreaLaw} at range $R$ (Definition~\ref{def:area_law_closed_constant}), and let $C(q,R,J,\Delta),N(q,R,J,\Delta)$ be the resulting collar constant and threshold of \cite[Proposition~9.6]{OpenAI2026AreaLaw} at truncation factor $10$.
 \end{definition}
-
-\begin{lemma}[The sublinear collar bound at range $R$ at closed-form constants]
-    \label{thm:peps_collar_closed}
-    \lean{TNLean.PEPS.Approximation.sublinearCollarBoundAt_closed}
-    \leanok
-    \uses{def:area_law_collar_bound,def:peps_closed_collar_constants}
-    For $q,R\in\mathbb N$ with $q\ge1$, $J\ge0$, $\Delta>0$, and $D_0>2R+10$, the sublinear collar bound (Definition~\ref{def:area_law_collar_bound}) at $(R,D_0,C_{\rm tpl}=24)$ holds with $C(q,R,J,\Delta)$ and $N(q,R,J,\Delta)$ of Definition~\ref{def:peps_closed_collar_constants}.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:area_law_sublinear_collar_explicit}
-    This is Lemma~\ref{thm:area_law_sublinear_collar_explicit} at $C_{\rm tpl}=24$.
-\end{proof}
 
 \begin{definition}[Amplification constants at the collar constant]
     \label{def:peps_collar_amplification_constants}
@@ -125,7 +116,8 @@ amplification.
     \leanok
     \uses{def:area_law_amplification_bound,def:peps_collar_amplification_constants}
     For $q,R\in\mathbb N$, $J,C\in\mathbb R$, and $\Delta>0$,
-    the amplification bound at $(\max\{C,1\},1)$ holds with $(C_a(q,R,J,\Delta,C),N_a(q,R,J,\Delta,C))$.
+    the amplification bound at $(\max\{C,1\},1)$ holds with the constants
+    $C_a(q,R,J,\Delta,C)$ and $N_a(q,R,J,\Delta,C)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_amplification_explicit}
@@ -141,8 +133,8 @@ amplification.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_coarse_information_of_collar_explicit,thm:peps_collar_closed,thm:peps_collar_amplification_bound,lem:peps_coarse_exponent_lt_one}
-    Lemma~\ref{thm:peps_collar_closed} at $D_0=2R+11$ and Lemma~\ref{thm:peps_collar_amplification_bound} supply the two premises of Lemma~\ref{thm:peps_coarse_information_of_collar_explicit}, and $\beta=\beta_0<1$ by Lemma~\ref{lem:peps_coarse_exponent_lt_one}.
+    \uses{thm:peps_coarse_information_of_collar_explicit,thm:area_law_sublinear_collar_explicit,thm:peps_collar_amplification_bound,lem:peps_coarse_exponent_lt_one}
+    Lemma~\ref{thm:area_law_sublinear_collar_explicit} at $D_0=2R+11$ and $C_{\rm tpl}=24$ and Lemma~\ref{thm:peps_collar_amplification_bound} supply the two premises of Lemma~\ref{thm:peps_coarse_information_of_collar_explicit}, and $\beta=\beta_0<1$ by Lemma~\ref{lem:peps_coarse_exponent_lt_one}.
 \end{proof}
 
 \begin{lemma}[Coarse information outside a sublinear collar]
@@ -151,13 +143,13 @@ amplification.
         TNLean.PEPS.Approximation.finiteProductMutualInformation_relabel}
     \leanok
     \uses{def:peps_box_union,def:polynomial_peps_model}
-    In \cite[Proposition~3.1]{OpenAI2026PolynomialPEPS}, for every integer
-    $N_0\ge1$ and $A_0\ge1$ there exist $\beta<1$ and $C,u_0<\infty$ such that for every $u\ge u_0$, every lattice sample $T=\mathbb Z^2\cap\bigcup_{a<k}R_a$ of $k\le N_0$ axis-parallel rectangles with $\operatorname{diam}_\infty T\le A_0u$, every $X\subseteq\Lambda\cap T$, and every $E\subseteq\Lambda$ with $\operatorname{dist}_\infty(E,T)>u^\beta$,
+    Fix $q\ge1$, $J\ge0$ and $\Delta>0$. For every integer
+    $N_0\ge1$ and $A_0\ge1$ there exist $\beta<1$ and $C,u_0<\infty$ such that for every $u\ge u_0$, every $L$, every unit ground vector $\Omega$ satisfying (\ref{eq:polynomial_peps_projector_gap}) for a Hamiltonian of Definition~\ref{def:polynomial_peps_model} with bound $J$ on the open $L\times L$ square $\Lambda$, placed at any lattice translate, every lattice sample $T=\mathbb Z^2\cap\bigcup_{a<k}R_a$ of $k\le N_0$ axis-parallel rectangles with $\operatorname{diam}_\infty T\le A_0u$, every $X\subseteq\Lambda\cap T$, and every $E\subseteq\Lambda$ with $\operatorname{dist}_\infty(E,T)>u^\beta$,
     \begin{align}
         I_\Omega(X:E) & \le C,
         \label{eq:peps_coarse_information}
     \end{align}
-    including for $X=\Lambda\cap T$, and for consistently open or closed rectangle sides.
+    for open, closed or half-open rectangle sides \cite[Proposition~3.1]{OpenAI2026PolynomialPEPS}.
 \end{lemma}
 \begin{proof}
     \leanok

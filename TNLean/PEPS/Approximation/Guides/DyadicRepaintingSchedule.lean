@@ -143,7 +143,6 @@ theorem exists_edgeBand_of_notMem_centralRegion {n : ℝ} {p : ℝ × ℝ} (hp :
   push Not at this
   obtain ⟨e, he⟩ := this
   obtain ⟨s1, s2, d0⟩ := par_nor_of_mem_openSquare hp e
-  have hw := bandWidth_pos s1 s2
   exact ⟨e, ⟨s1, s2, by linarith, by linarith⟩, he⟩
 
 /-- A point of the open square outside the bands `-8 < x < 2` of all edges lies in the central
@@ -589,8 +588,7 @@ theorem dist_le_central {y z : ℝ × ℝ}
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Lemma 7.2 `lem:geometry-angular`,
 equation `eq:geometry-birth-clearance`, `06-geometry.tex:254–264, 283–286`. -/
-theorem clearance_auxStep (e : SquareEdge) {op : BandOperation ι}
-    (_hop : op ∈ auxSteps R.oldLabel R.finalLabel (R.nbrLabel e)) {y : ℝ × ℝ}
+theorem clearance_auxStep (e : SquareEdge) (op : BandOperation ι) {y : ℝ × ℝ}
     (hy : y ∈ closure {p | R.auxGuide e op.before p ≠ R.auxGuide e op.after p})
     {z : ℝ × ℝ} (hz : R.auxGuide e op.surrounding z ≠ op.label) :
     angularConstant * min R.n (edgeMarkDist R.n e y) ≤ dist y z :=
@@ -602,8 +600,7 @@ list `E`, since it uses only that these guides are band replacements of one guid
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Lemma 7.2 `lem:geometry-angular`,
 equation `eq:geometry-birth-clearance`, `06-geometry.tex:254–264, 286–293`. -/
-theorem clearance_mainStep (E : List SquareEdge) (e : SquareEdge) {op : BandOperation ι}
-    (_hop : op ∈ mainSteps R.oldLabel R.finalLabel (R.nbrLabel e)) {y : ℝ × ℝ}
+theorem clearance_mainStep (E : List SquareEdge) (e : SquareEdge) (op : BandOperation ι) {y : ℝ × ℝ}
     (hy : y ∈ closure {p | R.mainGuide E e op.before p ≠ R.mainGuide E e op.after p})
     {z : ℝ × ℝ} (hz : R.mainGuide E e op.surrounding z ≠ op.label) :
     angularConstant * min R.n (edgeMarkDist R.n e y) ≤ dist y z :=

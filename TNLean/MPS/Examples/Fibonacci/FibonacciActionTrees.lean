@@ -253,7 +253,7 @@ theorem isBiorthogonalDecomposition_fibFusion (a b : Fin 2) :
       complexOfGolden (mulGoldenTensor (fibBlockGolden a) (fibBlockGolden b) p) := by
     funext p
     rw [fibBlock_eq_complexOfGolden a, fibBlock_eq_complexOfGolden b]
-    exact mulTensor_complexOfGolden _ _ _
+    exact mulTensor_complexOfRing _ _ _ _
   have hA : (fun q : (c : Fin 2) × Fin (fibMult a b c) ↦ fibBlock q.1) =
       fun (q : (c : Fin 2) × Fin (fibMult a b c)) (p : Fin 2 × Fin 2) ↦
         complexOfGolden (fibBlockGolden q.1 p) := by

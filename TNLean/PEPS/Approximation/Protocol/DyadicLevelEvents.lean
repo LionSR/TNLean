@@ -389,7 +389,7 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
   obtain ⟨hcOld, hεOld, -⟩ := suppliedPatch_data hρ P hΩ hL hC hC' hcc
   obtain ⟨hcNew, -, -⟩ := suppliedPatch_data hρ' P hΩ hL hC hC' hcc
   obtain ⟨hcPatch, hεPatch, -⟩ := suppliedPatch_data hu P hΩ hL hC hC' hcc
-  obtain ⟨P', -, hP', w, hw, hws⟩ := H ν hν hνν' isGenericDisplacement_one_one hn
+  obtain ⟨P', -, hP', w, hw, hws⟩ := H ν hν hνν' hn
     hnt hg2 (resizeParty R₀ J) guidePlaceholder rank (fun z hz => mem_levelVertices.1 hz) hc₀
     (fun z _ hz => mem_levelVertices.2 hz) (suppliedPatch P _ hρ) (suppliedPatch P _ hρ')
     (suppliedPatch P (fun _ => ν * n) hu)

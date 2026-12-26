@@ -59,7 +59,6 @@ noncomputable def chiralStereoCoord (lam θ : ℝ) : ℝ :=
 /-- For `lam ∈ (0, 1)`, the stereographic scale factor `chiralStereoScale lam` is positive. -/
 theorem chiralStereoScale_pos {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) :
     0 < chiralStereoScale lam := by
-  have : 0 < 1 - lam := sub_pos.mpr h1
   unfold chiralStereoScale; positivity
 
 private lemma sin_half_pos {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (2 * Real.pi)) :

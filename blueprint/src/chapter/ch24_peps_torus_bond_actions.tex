@@ -1,12 +1,14 @@
 \section{Group actions on torus bonds}%
 \label{sec:peps_torus_bond_actions}
 
-The invariance of a $G$-injective tensor lets a string of $U_g$'s on the
-virtual bonds be deformed across the sites of a network
-\cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}. To
-state this on the torus, orient the horizontal edges to the right and the
-vertical edges downwards, as in the source, and let the bonds carry
-operators.
+\begin{tntensors}
+    \tndeclare{A,A_v}{peps, gray}
+    \tndeclare{a}{peps, gray}
+    \tndeclare{U,O,O^{\mathrm h},O^{\mathrm v},P,Q}{matrix, red}
+\end{tntensors}
+Horizontal edges are oriented to the right and vertical edges
+downwards, as in
+\cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}.
 
 \begin{definition}[Torus network with operators on the bonds]%
     \label{def:peps_torus_bond_network}
@@ -16,15 +18,14 @@ operators.
         TNLean.PEPS.torusLegRep_apply, TNLean.PEPS.torusDress}
     \leanok
     \uses{def:peps_torus_site_tensor}
-    Let each torus site $v$ carry a four-leg tensor $A_v=(A_v)_{t_v,r_v,d_v,\ell_v}$ (top, right, down, left), and place $D\times D$ matrices $O^{\mathrm h}_v$ on the horizontal bond $v\to v+(1,0)$ and $O^{\mathrm v}_v$ on the vertical bond $v+(0,1)\to v$. The dressed torus contraction is
-    \begin{align}
-        \mathcal N(A,O)
-         & =\sum_{t,r,d,\ell}\prod_v(A_v)_{t_v,r_v,d_v,\ell_v}
-        (O^{\mathrm h}_v)_{\ell_{v+(1,0)},r_v}
-        (O^{\mathrm v}_v)_{t_v,d_{v+(0,1)}}.
-        \label{eq:peps_torus_bond_network}
-    \end{align}
-    For a representation $g\mapsto U_g$ on $\C^D$, $U_g$ acts on the four legs of $v$ by $U_g\otimes U_g^{-1}\otimes U_g^{-1}\otimes U_g$ (incoming top/left, outgoing right/down) \cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}.
+    Let each torus site $v$ carry a four-leg tensor $A_v=(A_v)_{t_v,r_v,d_v,\ell_v}$ (top, right, down, left), and place $D\times D$ matrices $(O^{\mathrm h}_v)_{\ell_{v+(1,0)},r_v}$ on the horizontal bond $v\to v+(1,0)$ and $(O^{\mathrm v}_v)_{t_v,d_{v+(0,1)}}$ on the vertical bond $v+(0,1)\to v$. The dressed torus contraction is
+    \begin{tnmath}
+        \begin{equation} \mathcal N(A,O) = \tn[lattice, periodic=xy, gap=1.85]{ A : peps \for x=1..3, y=1..3 \\ O^{\mathrm h} : pad=0 \at (x+.5,y) \for x=1..3, y=1..3 \\ O^{\mathrm v} : pad=0 \at (x,y+.5) \for x=1..3, y=1..3 }. \label{eq:peps_torus_bond_network} \end{equation}
+    \end{tnmath}
+    For a representation $g\mapsto U_g$ on $\C^D$, $U_g$ acts on the four legs of $v$ by $U_g\otimes U_g^{-1}\otimes U_g^{-1}\otimes U_g$ (incoming top/left, outgoing right/down) \cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}:
+    \begin{tnmath}
+        \[ \tn[lattice]{ & U_g & \\ U_g & A_v : back=<, left=<, right=>, front=> & U_g^{-1} \\ & U_g^{-1} & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Diagonal operators on the bonds]%
@@ -46,7 +47,10 @@ operators.
     \lean{TNLean.PEPS.torusBondNetwork_gauge}
     \leanok
     \uses{def:peps_torus_bond_network}
-    For site matrices $P_v,Q_v$, replacing each bond operator $O_e$ ($e:u\to w$) in (\ref{eq:peps_torus_bond_network}) by $P_w O_e Q_u$ equals $\mathcal N(\widetilde A,O)$, where $\widetilde A_v$ absorbs $P_v$ on its incoming legs (top, left) and $Q_v$ on its outgoing legs (right, down).
+    For site matrices $P_v,Q_v$, replacing each bond operator $O_e$ ($e:u\to w$) in (\ref{eq:peps_torus_bond_network}) by $P_w O_e Q_u$ equals $\mathcal N(\widetilde A,O)$, where $\widetilde A_v$ absorbs $P_v$ on its incoming legs (top, left) and $Q_v$ on its outgoing legs (right, down):
+    \begin{tnmath}
+        \[ \tn[lattice]{ \widetilde A_v } = \tn[lattice]{ & P_v & \\ P_v & A_v & Q_v \\ & Q_v & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -62,16 +66,92 @@ operators.
         TNLean.PEPS.IsGInjective.torusBondNetwork_westSouthOperatorString_eq}
     \leanok
     \uses{def:peps_g_injective,lem:peps_torus_bond_network_gauge}
-    Let $a$ satisfy $\mathcal{P}(a)(U_g\otimes U_g^{-1}\otimes U_g^{-1}\otimes U_g)=\mathcal{P}(a)$ for all $g\in G$ (Definition~\ref{def:peps_torus_bond_network}), and fix an $m\times n$ site rectangle $R$ with $m<w$ and $n<h$. Place $U_g$ on vertical bonds crossed rightward and $U_g^{-1}$ on horizontal bonds crossed downward. Then the operator string $O^{\mathrm{WS}}$ along the west and south boundary of $R$ and the string $O^{\mathrm{NE}}$ along its north and east boundary satisfy
-    \begin{align}
-        \mathcal N(a,O^{\mathrm{WS}}) & =\mathcal N(a,O^{\mathrm{NE}})
-        \label{eq:peps_torus_string_deformation}
-    \end{align}
-    \cite[Section~``Two dimensions: $G$-injective PEPS'', eq.~(2d:move-strings) and Lemma~``Deformations of the string'']{Schuch2010PEPS}. Only $U_g$-invariance is used (not completeness of irreducible sectors).
+    Let $a$ satisfy $\mathcal{P}(a)(U_g\otimes U_g^{-1}\otimes U_g^{-1}\otimes U_g)=\mathcal{P}(a)$ for all $g\in G$ (Definition~\ref{def:peps_torus_bond_network}), and fix an $m\times n$ site rectangle $R$ with $m<w$ and $n<h$. Place $U_g$ on vertical bonds crossed rightward and $U_g^{-1}$ on horizontal bonds crossed downward. Then the strings $O^{\mathrm{WS}}$ and $O^{\mathrm{NE}}$ satisfy
+    \begin{tnmath}
+        \[ \mathcal N(a,O^{\mathrm{WS}})=\tn[lattice, periodic=xy]{ R : region, orange, inside \on (2,2)..(4,3) \\ a : peps, dot, label=none \for x=1..5, y=1..4 \\ U_g : red, label=none, > \along (1.5,3.5), (1.5,1.5), (4.5,1.5) }
+            = \tn[lattice, periodic=xy]{ R : region, orange, inside \on (2,2)..(4,3) \\ a : peps, dot, label=none \for x=1..5, y=1..4 \\ U_g : red, label=none, > \along (1.5,3.5), (4.5,3.5), (4.5,1.5) }=\mathcal N(a,O^{\mathrm{NE}}) \]
+    \end{tnmath}
+    \cite[Section~``Two dimensions: $G$-injective PEPS'', eq.~(2d:move-strings) and Lemma~``Deformations of the string'']{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Set $\Phi_v=g^{-1}$ for $v\in R$ and $\Phi_v=1$ for $v\notin R$, and apply Lemma~\ref{lem:peps_torus_bond_network_gauge} to $O^{\mathrm{NE}}$ with $P_v=U_{\Phi_v}$ and $Q_v=U_{\Phi_v}^{-1}$. On bonds with both endpoints in $R$ or both outside $R$, $P_w I Q_u=I$. On north/east crossing bonds, $U_g^{-1}U_g=I$ cancels $O^{\mathrm{NE}}$; on west/south crossing bonds, $P_w I Q_u$ produces $U_g^{-1}$ (vertical) and $U_g$ (horizontal), yielding $O^{\mathrm{WS}}$. Finally $\widetilde a_v=a_v$ by $U_{\Phi_v}$-invariance.
+    Set $\Phi_v=g^{-1}$ for $v\in R$ and $\Phi_v=1$ for $v\notin R$, and apply Lemma~\ref{lem:peps_torus_bond_network_gauge} to $O^{\mathrm{NE}}$ with $P_v=U_{\Phi_v}$ and $Q_v=U_{\Phi_v}^{-1}$. On bonds with both endpoints in $R$ or both outside $R$, $P_w I Q_u=I$. On north/east crossing bonds, $U_g^{-1}U_g=I$ cancels $O^{\mathrm{NE}}$; on west/south crossing bonds, $P_w I Q_u$ produces $U_g^{-1}$ (vertical) and $U_g$ (horizontal), yielding $O^{\mathrm{WS}}$. Finally $\widetilde a_v=a_v$ by $U_{\Phi_v}$-invariance:
+    \begin{tnmath}
+        \[ \tn[lattice]{ \widetilde a_v } = \tn[lattice]{ & U_{\Phi_v} & \\ U_{\Phi_v} & a_v & U_{\Phi_v}^{-1} \\ & U_{\Phi_v}^{-1} & } = \tn[lattice]{ a_v }\,. \]
+    \end{tnmath}
+\end{proof}
+
+\begin{theorem}[Global symmetry after restriction to a normal subgroup]%
+    \label{thm:peps_quotient_symmetry}
+    \lean{TNLean.PEPS.IsGInjective.exists_quotient_representation,
+        TNLean.PEPS.IsGIsometric.exists_unitary_quotient_representation,
+        TNLean.PEPS.piKronecker_mulVec_torusBondNetwork_of_comp_eq,
+        TNLean.PEPS.IsGInjective.exists_quotient_symmetry}
+    \leanok
+    \uses{def:peps_g_injective,def:peps_torus_bond_network}
+    Let $H$ be a normal subgroup of a finite group $G$ and let $\rho(g)$ be the action of $U_g$ on the four
+    legs of a site. Let $a$ be a site tensor that is $H$-injective for the restriction of $\rho$ to
+    $H$. Then there is a representation $\sigma$ of $G/H$ on the physical space of the site with
+    $\sigma(gH)\,\mathcal P(a)=\mathcal P(a)\,\rho(g)$ for $g\in G$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.4]{ a : up \\ \sigma(gH) : matrix, yellow \at a.up } = \tn[lattice, gap=1.4]{ & U_g & \\ U_g & a : up & U_g^{-1} \\ & U_g^{-1} & }\,. \]
+    \end{tnmath}
+    For every $q\in G/H$ and every torus, $\sigma(q)$ on all sites leaves the state $\mathcal N(a,I)$
+    invariant. If $\rho$ is unitary and $\mathcal P(a)$ is $H$-isometric, $\sigma$ can be chosen
+    unitary.
+
+    Hence a virtual action of $g\in H$ is absorbed by the tensor, and an action of $g\notin H$ is
+    compensated by a physical operator. Restricting a $G$-injective tensor to $H$ condenses anyons
+    and gives a state with the global symmetry $G/H$ \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_torus_bond_network_gauge}
+    Since $H$ is normal, $\rho$ acts on the $H$-invariant vectors through $G/H$, and $\mathcal P(a)$
+    maps these vectors bijectively onto its range. This defines $\sigma$ on the range; let it be
+    the identity on a complement. For $x$ with $H$-average $\bar x$, the map $\mathcal P(a)\rho(g)$ is
+    $H$-invariant because $H$ is normal, so
+    $\sigma(gH)\mathcal P(a)x=\mathcal P(a)\rho(g)\bar x=\mathcal P(a)\rho(g)x$.
+    In the isometric case, take the orthogonal complement.
+
+    On the torus, $\sigma(gH)$ on all sites is the action of $U_g$ on the incoming and of $U_g^{-1}$ on
+    the outgoing legs of every site. By Lemma~\ref{lem:peps_torus_bond_network_gauge} these
+    multiply to $U_gU_g^{-1}=I$ on every bond.
+\end{proof}
+
+\begin{theorem}[Rules of anyon condensation for abelian groups]
+    \label{thm:peps_abelian_anyon_condensation}
+    \lean{TNLean.PEPS.AbelianAnyon.spin, TNLean.PEPS.AbelianAnyon.mutualStatistics,
+        TNLean.PEPS.AbelianAnyon.spin_mul, TNLean.PEPS.AbelianAnyon.unconfined,
+        TNLean.PEPS.AbelianAnyon.restrict, TNLean.PEPS.AbelianAnyon.condensed,
+        TNLean.PEPS.AbelianAnyon.mem_condensed_iff,
+        TNLean.PEPS.AbelianAnyon.spin_eq_one_of_mem_condensed,
+        TNLean.PEPS.AbelianAnyon.notMem_unconfined_iff,
+        TNLean.PEPS.AbelianAnyon.restrict_eq_iff,
+        TNLean.PEPS.AbelianAnyon.restrict_surjective,
+        TNLean.PEPS.AbelianAnyon.spin_restrict,
+        TNLean.PEPS.AbelianAnyon.mutualStatistics_restrict}
+    \leanok
+    Let $G$ be a finite abelian group and $H$ a subgroup. The anyon $(g,\alpha)$ of an element $g$ and
+    a character $\alpha$ of $G$ has self-statistics $\alpha(g)$, and $(g,\alpha)$ and $(g',\alpha')$
+    have mutual statistics $\alpha(g')\alpha'(g)$. Call $(g,\alpha)$ confined if $g\notin H$. An
+    unconfined anyon becomes the anyon $(g,\alpha|_H)$ of $H$, and it is condensed if
+    $(g,\alpha|_H)=(1,1)$.
+    \begin{enumerate}
+        \item Condensed anyons have trivial self-statistics.
+        \item An anyon is confined if and only if it has nontrivial mutual statistics with some
+              condensed anyon.
+        \item Two unconfined anyons become the same anyon if and only if they differ by a condensed
+              one.
+    \end{enumerate}
+    The self-statistics and the mutual statistics of unconfined anyons do not change, and every anyon
+    of $H$ occurs \cite[Section~III.B]{Cirac2021Matrix}. In the source the second rule has
+    ``condensed'' in place of ``confined'' \cite{gap:cpgsv21_anyon_condensation_rule}.
+\end{theorem}
+\begin{proof}\leanok
+    The condensed anyons are the pairs $(1,\alpha)$ with $\alpha|_H=1$. Their mutual statistics with
+    $(g,\beta)$ is $\alpha(g)$, and an element $g$ with $\alpha(g)=1$ for all these $\alpha$
+    lies in $H$. Every character of $H$ extends to $G$.
 \end{proof}
 
 \begin{definition}[Torus PEPS with group closures]%
@@ -80,54 +160,14 @@ operators.
         TNLean.PEPS.torusGClosure}
     \leanok
     \uses{def:peps_torus_bond_network}
-    On a $w\times\ell$ torus let $H_v=U_h$ when $v+(1,0)$ crosses the
-    horizontal seam and $H_v=\mathbb 1$ elsewhere; let $V_v=U_g$ when
+    On a $w\times\ell$ torus let $H_v(l_{v+(1,0)},r_v)=U_h$ when $v+(1,0)$ crosses the
+    horizontal seam and $H_v=\mathbb 1$ elsewhere; let $V_v(t_v,b_{v+(0,1)})=U_g$ when
     the vertical bond crosses the vertical seam and $V_v=\mathbb 1$
-    elsewhere. Define the vector $\ket{\mathcal M(A\mid g,h)}$ by contracting
-    the site tensors with these bond operators. Its coefficient at
-    $\sigma$ is
-    \begin{align}
-        \mathcal M(A\mid g,h)_\sigma
-        =\sum_{(t_v,r_v,b_v,l_v)_v}\prod_v
-        A^{\sigma(v)}_{t_v,r_v,b_v,l_v}
-        H_v(l_{v+(1,0)},r_v)V_v(t_v,b_{v+(0,1)}).
-        \label{eq:peps_torus_closure_coeff}
-    \end{align}
+    elsewhere. The vector $\ket{\mathcal M(A\mid g,h)}$ is the contraction of
+    the site tensors with these bond operators, for three by three sites
+    \begin{tnmath}
+        \begin{equation} \ket{\mathcal M(A\mid g,h)} = \tn[lattice, periodic=xy, gap=1.5]{ A : peps \for x=1..3, y=1..3 \\ U_h : pad=0 \at (3.6,y) \for y=1..3 \\ U_g : pad=0 \at (x,3.6) \for x=1..3 }. \label{eq:peps_torus_closure_coeff} \end{equation}
+    \end{tnmath}
     This is \cite[Definition~5.6]{Schuch2010PEPS}, which uses a square
-    lattice; the same contraction defines the vector on a rectangle.
-    The four-site diagram suppresses the physical legs at fixed $\sigma$.
-    Crossings without a vertex do not denote contractions.
+    lattice.
 \end{definition}
-
-\begin{center}
-    % Source/formula: SCP10 eq:2d:peps-with-ug-uh and
-    % eq:peps_torus_closure_coeff on a 2-by-2 torus.
-    % Each A has top/right/bottom/left virtual ports 90/0/270/180.
-    % H1,H2 carry U_h on the two horizontal returns; G1,G2 carry
-    % U_g on the two vertical returns. The physical indices are fixed.
-    % Every port is contracted; resulting boundary signature is (V,P)=(0,0).
-    % Crossing curves share no index unless they meet at a tensor.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire,wire,wire,wire}, cols=4, bonds=none]
-        \tn[at=(2,2), skin=box, name=NW, ports={0:virtual,90:virtual,180:virtual,270:virtual}]{A}
-        \tn[at=(2,3), skin=box, name=NE, ports={0:virtual,90:virtual,180:virtual,270:virtual}]{A}
-        \tn[at=(3,2), skin=box, name=SW, ports={0:virtual,90:virtual,180:virtual,270:virtual}]{A}
-        \tn[at=(3,3), skin=box, name=SE, ports={0:virtual,90:virtual,180:virtual,270:virtual}]{A}
-        \tn[at=(2,1), skin=box, name=H1, ports={0:virtual,180:virtual}]{U_h}
-        \tn[at=(3,4), skin=box, name=H2, ports={0:virtual,180:virtual}]{U_h}
-        \tn[at=(1,2), skin=box, name=G1, ports={90:virtual,270:virtual}]{U_g}
-        \tn[at=(4,3), skin=box, name=G2, ports={90:virtual,270:virtual}]{U_g}
-        \tnwire{NW.0}{NE.180}
-        \tnwire{SW.0}{SE.180}
-        \tnwire{NW.270}{SW.90}
-        \tnwire{NE.270}{SE.90}
-        \tnwire{H1.0}{NW.180}
-        \tnwire[route=arc]{NE.0}{H1.180}
-        \tnwire{SE.0}{H2.180}
-        \tnwire[route=arc]{H2.0}{SW.180}
-        \tnwire{G1.270}{NW.90}
-        \tnwire[route=arc]{SW.270}{G1.90}
-        \tnwire{SE.270}{G2.90}
-        \tnwire[route=arc]{G2.270}{NE.90}
-    \end{tenkz}
-\end{center}

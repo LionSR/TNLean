@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInteraction
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedAdjoint
+import QICLean.Kraus.Transfer
 import TNLean.MPS.Operator.Boundary.BoundaryCut
 import TNLean.Tactic.MatrixReciprocalSmul
 import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
@@ -188,8 +189,8 @@ theorem exists_bondOneActionGauge_mul_eq_smul_one {A : MPSTensor d D}
   classical
   set u := physicalSlice T 0 0 with hudef
   set u' := physicalSlice T' 0 0 with hu'def
-  set Y := bondOneActionGauge (W 0) with hYdef
-  set Y' := bondOneActionGauge (W' 0) with hY'def
+  set Y := bondOneActionGauge (W 0)
+  set Y' := bondOneActionGauge (W' 0)
   set U := bondOneActionAnalysis (V 0) with hUdef
   set U' := bondOneActionAnalysis (V' 0) with hU'def
   have hUY : U * Y = 1 := bondOneActionAnalysis_mul_bondOneActionGauge (h.retract 0)
@@ -249,8 +250,8 @@ theorem exists_conjTranspose_bondOneActionGauge_eq_smul_of_mem_unitaryGroup
     exact ⟨1, one_ne_zero, Subsingleton.elim _ _⟩
   obtain ⟨c, hc, hcY⟩ := hY
   obtain ⟨κ, hκ⟩ := exists_bondOneActionGauge_mul_eq_smul_one hA hu h h'
-  set Y := bondOneActionGauge (W 0) with hYdef
-  set Y' := bondOneActionGauge (W' 0) with hY'def
+  set Y := bondOneActionGauge (W 0)
+  set Y' := bondOneActionGauge (W' 0)
   set U := bondOneActionAnalysis (V 0) with hUdef
   have hUY : U * Y = 1 := bondOneActionAnalysis_mul_bondOneActionGauge (h.retract 0)
   have hYU : Y * U = 1 := mul_eq_one_comm.mp hUY
@@ -290,7 +291,7 @@ theorem exists_smul_bondOneActionGauge_mem_unitaryGroup
     {V : Fin 1 → Matrix (Fin D) (Fin (1 * D)) ℂ} {W : Fin 1 → Matrix (Fin (1 * D)) (Fin D) ℂ}
     (h : IsBiorthogonalDecomposition (MPOTensor.actTensor T A) (fun _ : Fin 1 => A) V W) :
     ∃ c : ℂ, c ≠ 0 ∧ c • bondOneActionGauge (W 0) ∈ Matrix.unitaryGroup (Fin D) ℂ := by
-  set Y := bondOneActionGauge (W 0) with hYdef
+  set Y := bondOneActionGauge (W 0)
   set U := bondOneActionAnalysis (V 0) with hUdef
   have hUY : U * Y = 1 := bondOneActionAnalysis_mul_bondOneActionGauge (h.retract 0)
   have hYU : Y * U = 1 := mul_eq_one_comm.mp hUY
@@ -298,8 +299,9 @@ theorem exists_smul_bondOneActionGauge_mem_unitaryGroup
   have huu : physicalSlice T 0 0 * (physicalSlice T 0 0)ᴴ = 1 := by
     rw [← Matrix.star_eq_conjTranspose]
     exact Matrix.mem_unitaryGroup_iff.mp hu
-  obtain ⟨Z, -, hZZ, -, c, hc, hYc⟩ := exists_unitary_gauge_of_symmetry hA hNorm hΛpos
-    hΛfix huu (X := X) one_ne_zero fun i => by
+  obtain ⟨Z, -, hZZ, -, c, hc, hYc⟩ := exists_unitary_gauge_of_symmetry
+    (Kraus.injective_implies_irreducibleCP A hA) hNorm hΛpos hΛfix huu (X := X)
+    one_ne_zero fun i => by
       rw [one_smul, sum_smul_eq_bondOneActionGauge_mul_mul h i]; rfl
   change Y = c • Z at hYc
   refine ⟨c⁻¹, inv_ne_zero hc, ?_⟩
@@ -457,7 +459,6 @@ theorem hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_unitary
     haveI : NeZero N := ⟨by omega⟩; Commute (Interaction.translationInvariant N
         (arbitraryPhysicalMixedInteraction A₀ A₁ γ)).hamiltonian
       (mpo (arbitraryPhysicalMixedMPO A₀ A₁ (T₀ g) (T₁ g) (V₀ g) (V₁ g) (W₀ g) (W₁ g)) N) := by
-  have : NeZero N := ⟨by omega⟩
   rw [← mpoWithBoundary_one]
   exact hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpoWithBoundary_of_unitary
     A₀ A₁ T₀ T₁ V₀ V₁ W₀ W₁ hInj₀ hInj₁ u₀ u₁ hT₀ hT₁ h₀ h₁ hY₀ hY₁ hγ hN g

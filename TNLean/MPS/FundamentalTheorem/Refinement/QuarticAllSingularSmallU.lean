@@ -29,7 +29,7 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
    classification branches.
 
 **Scope restriction (algebraic `M_4(ℂ)` classification):** Supplies the 1D-border rank-3
-classification branches on `M_4(ℂ)` feeding the unconditional `D = 4` root-rank proof; see
+classification branches on `M_4(ℂ)`; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 

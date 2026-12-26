@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularPhysicalPadding
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 
 /-!
 # Scalar-gauge separation under triangular physical padding
@@ -13,7 +14,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularPhysicalPadding
 A scalar-gauge relation between two padded operators or two padded states
 restricts to the original tensors. The two kinds of padded tensors have
 disjoint physical supports and cannot be scalar-gauge equivalent when the
-target tensor is injective with positive virtual dimension.
+target tensor is normal with positive virtual dimension.
 
 These elementary restrictions supply the separation condition for the
 auxiliary operator family used with the fusion and action tensors of
@@ -43,42 +44,26 @@ theorem gaugePhaseEquiv_of_statePhysicalPadding {A B : MPSTensor d D}
   obtain ⟨X, ζ, hζ, hrel⟩ := h
   exact ⟨X, ζ, hζ, fun i ↦ by simpa using hrel (i.castSucc, Fin.last d)⟩
 
-private theorem not_isInjective_of_forall_eq_zero {α : Type*} {A : MPTensor α (Fin D)}
-    (hD : 0 < D) (hA : ∀ i, A i = 0) : ¬ Kraus.IsInjective A := by
-  intro hInj
-  have hle : Submodule.span ℂ (Set.range A) ≤
-      (⊥ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) := by
-    apply Submodule.span_le.mpr
-    rintro M ⟨i, rfl⟩
-    exact (Submodule.mem_bot ℂ).2 (hA i)
-  have hmem : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ Submodule.span ℂ (Set.range A) := by
-    rw [hInj.span_eq_top]
-    exact Submodule.mem_top
-  have hone : (1 : Matrix (Fin D) (Fin D) ℂ) = 0 := (Submodule.mem_bot ℂ).1 (hle hmem)
-  let z : Fin D := ⟨0, hD⟩
-  have hentry := congrArg (fun M : Matrix (Fin D) (Fin D) ℂ ↦ M z z) hone
-  simp at hentry
-
 /-- A padded operator cannot be scalar-gauge equivalent to a padded
-injective state of positive virtual dimension: its last column is zero. -/
+normal state of positive virtual dimension: its last column is zero. -/
 theorem not_gaugePhaseEquiv_operatorPhysicalPadding_statePhysicalPadding
     (O : MPOTensor d D) {A : MPSTensor d D} (hD : 0 < D)
-    (hA : Kraus.IsInjective A) :
+    (hA : Kraus.IsNormal A) :
     ¬ MPTensor.GaugePhaseEquiv (operatorPhysicalPadding O) (statePhysicalPadding A) := by
   rintro ⟨X, ζ, _, hrel⟩
-  apply not_isInjective_of_forall_eq_zero hD ?_ hA
-  intro i
-  simpa using hrel (i.castSucc, Fin.last d)
+  have : NeZero D := ⟨hD.ne'⟩
+  obtain ⟨i, hi⟩ := MPSTensor.exists_apply_ne_zero_of_isNormal hA
+  exact hi (by simpa using hrel (i.castSucc, Fin.last d))
 
 /-- A padded state cannot be scalar-gauge equivalent to a padded
-injective operator of positive virtual dimension: its retained corner is zero. -/
+normal operator of positive virtual dimension: its retained corner is zero. -/
 theorem not_gaugePhaseEquiv_statePhysicalPadding_operatorPhysicalPadding
     (A : MPSTensor d D) {O : MPOTensor d D} (hD : 0 < D)
-    (hO : Kraus.IsInjective O) :
+    (hO : Kraus.IsNormal O) :
     ¬ MPTensor.GaugePhaseEquiv (statePhysicalPadding A) (operatorPhysicalPadding O) := by
   rintro ⟨X, ζ, _, hrel⟩
-  apply not_isInjective_of_forall_eq_zero hD ?_ hO
-  intro q
-  simpa using hrel (q.1.castSucc, q.2.castSucc)
+  have : NeZero D := ⟨hD.ne'⟩
+  obtain ⟨q, hq⟩ := MPSTensor.exists_apply_ne_zero_of_isNormal hO
+  exact hq (by simpa using hrel (q.1.castSucc, q.2.castSucc))
 
 end MPOTensor

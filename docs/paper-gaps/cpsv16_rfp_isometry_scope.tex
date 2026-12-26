@@ -26,7 +26,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{open-gap}{open}
+\gapnote{false-source}{resolved}
 
 \section{Source statement}
 
@@ -608,12 +608,9 @@ Eq.~\ref{eq:cpsv16_source_joint_isometry}, it is part of the source isometry
 form rather than an extraneous hypothesis.
 
 This covers the distinct-block, multiplicity-one, unit-phase case of
-Eq.~\ref{eq:cpsv16_canonical_rfp_tensor}, where the inner sum over copies
-$q=1,\ldots,r_j$ is trivial and every phase $\mu_{j,q}$ equals $1$. The
-full-multiplicity converse includes repeated copies of each block with distinct
-phases and scalar weights. Treating those copies requires care with the physical
-direct sum indexed by $q$, since a naive virtual-block substitution fails the
-defining physical-isometry condition.
+Eq.~\ref{eq:cpsv16_canonical_rfp_tensor}. Repeated copies are treated in
+Sections~\ref{sec:cpsv16_fixed_letter_exclusion}
+and~\ref{sec:cpsv16_elimination_plan}.
 
 For a sector decomposition satisfying the BNT canonical-form predicate,
 explicit blockwise hypotheses are no longer required. The basis-direct-sum
@@ -648,48 +645,70 @@ virtual copies impose relations between distinct copies of the same normal
 block; testing only representative blocks misses part of the whole-tensor
 fixed-point condition.
 
-\section{Why the fixed-letter virtual-block reading is excluded}
+\section{The two readings of the printed form}
 \label{sec:cpsv16_fixed_letter_exclusion}
 
-Equation~\ref{eq:cpsv16_canonical_rfp_tensor} allows a normal tensor $j$ to
-appear in multiple copies $q$ with independent unimodular phases $\mu_{j,q}$.
-Interpreted as a standard virtual block diagonal for each fixed physical
-letter, a single physical letter with scalar representative $B^0=(1)$ and copy
-phases $1$ and $-1$ yields
+Equation~\ref{eq:cpsv16_canonical_rfp_tensor} carries a copy index $q$ with
+independent phases $\mu_{j,q}$, while the isometry condition
+Eq.~\ref{eq:cpsv16_source_joint_isometry} is indexed by $j$ alone. The text after
+the theorem adds that $j$ and $q$ connect the physical and virtual indices and
+give a direct sum in both spaces.\footnote{Local source:
+\path{Papers/1606.00608/MPDO-22-12-17-2.tex:559--563}.} There are two ways to
+read this, and the printed equivalence fails for both.
+
+\paragraph{Copies in the virtual space only.}
+Read literally, the formulas say that the copies $q$ of a basis tensor share the
+residual isometry $U_j$. This is also what the subsequent formula for the
+generated vectors requires, in which the copies contribute
+$\sum_q\mu_{j,q}^N$ to the coefficient of one vector
+$\ket{V^{(N)}(A_j)}$.\footnote{Local source:
+\path{Papers/1606.00608/MPDO-22-12-17-2.tex:564--568}, label
+\path{eq:III_MPSRFP}.} Then the ``if'' part is false: a single physical letter,
+the scalar representative $B^0=(1)$ and the copy phases $1$ and $-1$ give
 \begin{align}
     A^0
         &=
     \operatorname{diag}(1,-1),
     \label{eq:cpsv16_literal_virtual_block_example}
 \end{align}
-which satisfies neither Eq.~(\cpsvref{AA=A}) nor transfer-map idempotence.
-The transfer counterexample is formalized by
-\leanid{MPSTensor.canonicalForm_opposite_scalar_copies_not_isTransferIdempotent}.
+which has the printed form and whose transfer map is not
+idempotent.\footnote{Formal theorem:
+\leanid{MPSTensor.canonicalForm_opposite_scalar_copies_not_isTransferIdempotent}.}
+Section~\ref{sec:cpsv16_elimination_plan} gives the exact condition on the
+phases.
 
-This reading, however, does not match the source. The text following
-Equation~(\cpsvref{III_CFI_RFP}) in Ref.~\cite{Cirac2016MPDO_arXiv} explains
-that $j$ and $q$ connect the physical and virtual indices, producing a direct
-sum in both spaces up to the physical isometry.\footnote{Local source:
-\path{Papers/1606.00608/MPDO-22-12-17-2.tex:559--563}.}
-Because a single physical letter cannot host a nontrivial physical direct sum,
-Eq.~\ref{eq:cpsv16_literal_virtual_block_example} falls outside the intended
-class and does not constitute a counterexample to the source claim.
-
-Even in larger physical dimension, a common isometry preserves the Gram
-entry between scalar multiples of the same residual column. That entry cannot
-vanish if the column is normalized and the scalars are nonzero. Thus replacing
-the sum over representatives with an orthogonal sum over literal copies
-would require changing their physical tensors. This is proved by
-\leanid{MPSTensor.not_isResidualIsometryFamily_of_two_phase_copies}.
-
-What the source omits is the coordinate data for routing $q$ physically. The
-isometry display at lines~551--554 indexes $j$ without mentioning $q$, while
-lines~561--563 describe physical and virtual direct sums without defining a
-$q$-dependent isometry or stating its isometry relation. A rigorous construction
-would also need dimension bounds to embed the direct sum into the physical space,
-which the theorem does not provide. Introducing such hypotheses in \Lean{} would
-alter the source statement. Formalizing the full repeated-copy theorem therefore
-requires a corrected source formulation.
+\paragraph{A physical summand for every block.}
+If each pair $(j,q)$ has its own physical summand, the isometry condition has to
+be indexed by the pairs. A canonical form with unit weights and residual tensors
+that are jointly isometric over all its blocks is a fixed point, so the ``if''
+part holds. The ``only if'' part is false: the scalar tensor
+$A^0=\operatorname{diag}(1,1)$ is a fixed point, and its two blocks are not
+orthogonal in the physical space. More generally the residual columns of two
+nonzero multiples of one tensor are never orthogonal.\footnote{Formal theorem:
+\leanid{MPSTensor.not_isResidualIsometryFamily_of_two_phase_copies}.} The exact
+statement for a tensor in canonical form with blocks $A_k$ and weights $\mu_k$ is
+\begin{align}
+    \left.
+    \begin{aligned}
+        &|\mu_k|=1\text{ for all }k,\\
+        &A_k^i=X_k\sqrt{\Lambda_k}\,U_k^iX_k^{-1}\text{ with }(U_k)_k
+        \text{ jointly isometric over all }k
+    \end{aligned}
+    \right\}
+        &\Longleftrightarrow
+    \left\{
+    \begin{aligned}
+        &\mathcal E_A^2=\mathcal E_A,\\
+        &\text{no two blocks }A_k\text{ are gauge-phase equivalent}.
+    \end{aligned}
+    \right.
+    \label{eq:cpsv16_physical_summand_reading}
+\end{align}
+\footnote{Formal theorem:
+\leanid{MPTensor.CanonicalFormData.isTransferIdempotent_and_inequivalent_iff_block_isometry}
+in \doclink{TNLean/MPS/RFP/CPSVCanonicalForm}.}
+In this reading the printed form describes exactly the fixed points without
+repeated copies.
 
 \section{The criterion for literal copies}
 \label{sec:cpsv16_elimination_plan}
@@ -730,11 +749,6 @@ coisometric reconstruction preserves the resulting equivalence for the
 original tensor.\footnote{Formal theorem:
 \leanid{MPTensor.CanonicalFormData.BNTRefinement.isTransferIdempotent_iff_copy_isometry}
 in \path{TNLean/MPS/RFP/CPSVCanonicalForm.lean}.}
-
-A formalization of the independent-phase claim requires an erratum specifying
-the $q$-dependent physical map, its isometry relations, and the necessary
-dimension constraints. These missing data cannot be supplied as ad hoc
-hypotheses.
 
 \section{Conclusion}
 
@@ -792,14 +806,16 @@ class yields simultaneous trace-normalized square-root forms satisfying all
 diagonal and off-diagonal residual isometry equations.\footnote{Formal theorem:
 \leanid{MPTensor.CanonicalFormData.exists_residualIsometryFamily_of_isTransferIdempotent}.}
 
-The displayed isometry of Theorem~\cpsvref{thm:charact-MPS} in
-Ref.~\cite{Cirac2016MPDO_arXiv} omits $q$, while the accompanying text refers
-to a simultaneous physical direct sum. For the literal virtual direct sum,
-Eq.~\ref{eq:cpsv16_literal_virtual_block_example} shows that independent copy
-phases can violate both Eq.~(\cpsvref{AA=A}) and transfer-map idempotence.
-The exact criterion for this direct sum is now formalized. A separate
-physical embedding of the copies would require a specification of its
-domain and isometry equations.
+The equivalence printed in Theorem~\cpsvref{thm:charact-MPS} of
+Ref.~\cite{Cirac2016MPDO_arXiv} fails for repeated copies in both readings of
+its direct sum, by Section~\ref{sec:cpsv16_fixed_letter_exclusion}. The corrected
+statement for copies in the virtual space keeps the joint isometry over the
+representatives $j$, requires all weights to have modulus one, and requires the
+effective phases of the copies of each representative to agree
+(Section~\ref{sec:cpsv16_elimination_plan}). The corrected statement with a
+physical summand for every block is
+Eq.~\ref{eq:cpsv16_physical_summand_reading}. Both are proved for an arbitrary
+canonical-form decomposition.
 
 \bibliographystyle{alpha}
 \bibliography{references}

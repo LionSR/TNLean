@@ -278,7 +278,6 @@ theorem norm_givensEuler_of_words_sub_le (p : ℕ) (ar ai br bi : BitVec (2 * p 
   have ha0 : a ≠ 0 := norm_ne_zero_iff.mp (hs.trans_le hsa).ne'
   change ‖givensEuler (signedAngleValue α nai) (signedAngleValue β nbi) θ - givensPair a b‖ ≤ _
   refine (norm_givensEuler_sub_givensPair_le a b ha0 α₀ β₀ _ _ θ hα₀ hβ₀).trans ?_
-  have hα' : ‖signedAngleValue α nai - α₀‖ ≤ (1 / 2 : ℝ) ^ p := hα
   have hβ' : ‖signedAngleValue β nbi - β₀‖ ≤ (1 / 2 : ℝ) ^ p := hβ
   linarith
 

@@ -13,8 +13,8 @@ import TNLean.Algebra.InstanceShortcuts
 /-!
 # The actual finite two-wall trial has linear energy
 
-The four pinned endpoint families are restrictions of explicit globally
-pinned five-segment trials. Their actual squared norms grow at most
+At each endpoint bond the trial may be replaced by a five-segment trial with
+one wall pinned there. The squared norms of these four pinned trials grow at most
 linearly in the remaining moving-wall length, uniformly in all padding.
 The exact cyclic norm partition removes the redundant exterior-window
 labels. Together with the derived endpoint residuals this bounds the actual
@@ -36,161 +36,6 @@ open ManyBody.Interaction (translationInvariant)
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
-/-- The four actual globally pinned trials, on the original source chain.
-Their five segment lengths place the fixed wall at the indicated physical
-endpoint; every cast is the proved source length equality.
-Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1289–1296. -/
-def uncleTrialPinnedGlobalState
-    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (R : α → Matrix (Fin a) (Fin b) ℂ)
-    (L : α → Matrix (Fin b) (Fin a) ℂ)
-    (N : ℕ) (hN : 0 < N) (i : Fin (6 * N + 1)) :
-    EuclideanSpace ℂ (Fin (6 * N + 1) → α) :=
-  if i.val = N - 1 then
-    (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm fun σ ↦
-      uncleTwoWallTrial A B R L N 1 (3 * N - 1) (N + 1) N
-        (σ ∘ Fin.cast (by omega))
-  else if i.val = 2 * N then
-    (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm fun σ ↦
-      uncleTwoWallTrial A B R L (2 * N) 1 (2 * N - 1) (N + 1) N
-        (σ ∘ Fin.cast (by omega))
-  else if i.val = 4 * N - 1 then
-    (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm fun σ ↦
-      uncleTwoWallTrial A B R L N (N + 1) (2 * N - 1) 1 (2 * N)
-        (σ ∘ Fin.cast (by omega))
-  else if i.val = 5 * N then
-    (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm fun σ ↦
-      uncleTwoWallTrial A B R L N (N + 1) (3 * N - 1) 1 N
-        (σ ∘ Fin.cast (by omega))
-  else 0
-
-omit [DecidableEq α] [Fintype α] in
-/-- Restricting each actual globally pinned trial gives exactly the
-explicit local pinned endpoint vector, including every exterior word.
-Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1289–1296. -/
-theorem withLpMap_cyclicRestrictₗ_pinnedGlobalState_eq [Finite α]
-    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (R : α → Matrix (Fin a) (Fin b) ℂ)
-    (L : α → Matrix (Fin b) (Fin a) ℂ)
-    (N : ℕ) (hN : 0 < N) (i : Fin (6 * N + 1))
-    (hi : i ∈ uncleTrialEndpointBonds N hN) (τ : (Fin (6 * N + 1) → α)) :
-    LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ) (uncleTrialPinnedGlobalState A B R L N
-        hN i) =
-      uncleTrialPinnedEndpointState A B R L N hN i τ := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  have h01 : N - 1 < 2 * N := by omega
-  have h12 : 2 * N < 4 * N - 1 := by omega
-  have h23 : 4 * N - 1 < 5 * N := by omega
-  rcases (mem_uncleTrialEndpointBonds_iff N hN i).mp hi with rfl | rfl | rfl | rfl
-  · simp only [uncleTrialPinnedGlobalState, uncleTrialPinnedEndpointState]
-    ext σ
-    change uncleTwoWallTrial A B R L N 1 (3 * N - 1) (N + 1) N
-      ((replaceWindow 2 (⟨N - 1, by omega⟩ : Fin (6 * N + 1)) τ σ) ∘
-        Fin.cast (by omega)) = _
-    rw [replaceWindow_eq_contiguousCfg
-      (i := (⟨N - 1, by omega⟩ : Fin (6 * N + 1))) (L := 2)
-      (by change N - 1 + 2 ≤ 6 * N + 1; omega),
-      uncleTwoWallTrial_cast_apply_segments]
-    simp only [show N + 1 + (3 * N - 1) = 4 * N by omega,
-      show 4 * N + (N + 1) = 5 * N + 1 by omega]
-    rw [uncleConfigSegment_contiguous_end τ 0 N (N - 1) _ hN (by omega) σ,
-      uncleConfigSegment_contiguous_start τ N 1 (N - 1) _ (by omega) (by omega) σ,
-      uncleConfigSegment_contiguous_outside τ (N + 1) (3 * N - 1) (N - 1) _ σ (by omega),
-      uncleConfigSegment_contiguous_outside τ (4 * N) (N + 1) (N - 1) _ σ (by omega),
-      uncleConfigSegment_contiguous_outside τ (5 * N + 1) N (N - 1) _ σ (by omega)]
-    have hB : uncleConfigSegment τ (N + 1) (3 * N - 1) (by omega) =
-        uncleConfigSegment τ (N + 1) N (by omega) ++
-          uncleConfigSegment τ (2 * N + 1) (2 * N - 1) (by omega) := by
-      simpa only [show N + (2 * N - 1) = 3 * N - 1 by omega,
-        show N + 1 + N = 2 * N + 1 by omega] using
-          uncleConfigSegment_add τ (N + 1) N (2 * N - 1) (by omega)
-    rw [hB]
-    simp [uncleTwoWallCoefficient, uncleConfigSegment, uncleDomainWallWord,
-      Kraus.evalWord_append, Matrix.mul_assoc]
-  · simp only [uncleTrialPinnedGlobalState, uncleTrialPinnedEndpointState,
-      ite_eq_right (ne_of_gt h01)]
-    ext σ
-    change uncleTwoWallTrial A B R L (2 * N) 1 (2 * N - 1) (N + 1) N
-      ((replaceWindow 2 (⟨2 * N, by omega⟩ : Fin (6 * N + 1)) τ σ) ∘
-        Fin.cast (by omega)) = _
-    rw [replaceWindow_eq_contiguousCfg
-      (i := (⟨2 * N, by omega⟩ : Fin (6 * N + 1))) (L := 2)
-      (by change 2 * N + 2 ≤ 6 * N + 1; omega),
-      uncleTwoWallTrial_cast_apply_segments]
-    simp only [show 2 * N + 1 + (2 * N - 1) = 4 * N by omega,
-      show 4 * N + (N + 1) = 5 * N + 1 by omega]
-    rw [uncleConfigSegment_contiguous_outside τ 0 (2 * N) (2 * N) _ σ (by omega),
-      uncleConfigSegment_contiguous_end τ (2 * N) 1 (2 * N) _ (by omega) (by omega) σ,
-      uncleConfigSegment_contiguous_start τ (2 * N + 1) (2 * N - 1) (2 * N) _
-        (by omega) (by omega) σ,
-      uncleConfigSegment_contiguous_outside τ (4 * N) (N + 1) (2 * N) _ σ (by omega),
-      uncleConfigSegment_contiguous_outside τ (5 * N + 1) N (2 * N) _ σ (by omega)]
-    have hA : uncleConfigSegment τ 0 (2 * N) (by omega) =
-        uncleConfigSegment τ 0 N (by omega) ++ uncleConfigSegment τ N N (by omega) := by
-      simpa only [Nat.zero_add, show N + N = 2 * N by omega] using
-        uncleConfigSegment_add τ 0 N N (by omega)
-    rw [hA]
-    simp [uncleTwoWallCoefficient, uncleConfigSegment, uncleDomainWallWord,
-      Kraus.evalWord_append, show (2 * N - 1) - 1 = 2 * N - 2 by omega, Matrix.mul_assoc]
-  · simp only [uncleTrialPinnedGlobalState, uncleTrialPinnedEndpointState,
-      ite_eq_right (ne_of_gt (h01.trans h12)), ite_eq_right (ne_of_gt h12)]
-    ext σ
-    change uncleTwoWallTrial A B R L N (N + 1) (2 * N - 1) 1 (2 * N)
-      ((replaceWindow 2 (⟨4 * N - 1, by omega⟩ : Fin (6 * N + 1)) τ σ) ∘
-        Fin.cast (by omega)) = _
-    rw [replaceWindow_eq_contiguousCfg
-      (i := (⟨4 * N - 1, by omega⟩ : Fin (6 * N + 1))) (L := 2)
-      (by change 4 * N - 1 + 2 ≤ 6 * N + 1; omega),
-      uncleTwoWallTrial_cast_apply_segments]
-    simp only [show N + (N + 1) = 2 * N + 1 by omega,
-      show 2 * N + 1 + (2 * N - 1) = 4 * N by omega]
-    rw [uncleConfigSegment_contiguous_outside τ 0 N (4 * N - 1) _ σ (by omega),
-      uncleConfigSegment_contiguous_outside τ N (N + 1) (4 * N - 1) _ σ (by omega),
-      uncleConfigSegment_contiguous_end τ (2 * N + 1) (2 * N - 1) (4 * N - 1) _
-        (by omega) (by omega) σ,
-      uncleConfigSegment_contiguous_start τ (4 * N) 1 (4 * N - 1) _
-        (by omega) (by omega) σ,
-      uncleConfigSegment_contiguous_outside τ (4 * N + 1) (2 * N) (4 * N - 1) _ σ
-        (by omega)]
-    have hA : uncleConfigSegment τ (4 * N + 1) (2 * N) (by omega) =
-        uncleConfigSegment τ (4 * N + 1) N (by omega) ++
-          uncleConfigSegment τ (5 * N + 1) N (by omega) := by
-      simpa only [show N + N = 2 * N by omega,
-        show 4 * N + 1 + N = 5 * N + 1 by omega] using
-          uncleConfigSegment_add τ (4 * N + 1) N N (by omega)
-    rw [hA]
-    simp only [uncleTwoWallCoefficient_rotate]
-    simp [uncleConfigSegment, uncleDomainWallWord, Kraus.evalWord_append,
-      show (2 * N - 1) - 1 = 2 * N - 2 by omega, Matrix.mul_assoc]
-  · simp only [uncleTrialPinnedGlobalState, uncleTrialPinnedEndpointState,
-      ite_eq_right (ne_of_gt (h01.trans (h12.trans h23))), ite_eq_right (ne_of_gt (h12.trans h23)),
-      ite_eq_right (ne_of_gt h23)]
-    ext σ
-    change uncleTwoWallTrial A B R L N (N + 1) (3 * N - 1) 1 N
-      ((replaceWindow 2 (⟨5 * N, by omega⟩ : Fin (6 * N + 1)) τ σ) ∘
-        Fin.cast (by omega)) = _
-    rw [replaceWindow_eq_contiguousCfg
-      (i := (⟨5 * N, by omega⟩ : Fin (6 * N + 1))) (L := 2)
-      (by change 5 * N + 2 ≤ 6 * N + 1; omega),
-      uncleTwoWallTrial_cast_apply_segments]
-    simp only [show N + (N + 1) = 2 * N + 1 by omega,
-      show 2 * N + 1 + (3 * N - 1) = 5 * N by omega]
-    rw [uncleConfigSegment_contiguous_outside τ 0 N (5 * N) _ σ (by omega),
-      uncleConfigSegment_contiguous_outside τ N (N + 1) (5 * N) _ σ (by omega),
-      uncleConfigSegment_contiguous_outside τ (2 * N + 1) (3 * N - 1) (5 * N) _ σ (by omega),
-      uncleConfigSegment_contiguous_end τ (5 * N) 1 (5 * N) _ (by omega) (by omega) σ,
-      uncleConfigSegment_contiguous_start τ (5 * N + 1) N (5 * N) _ hN (by omega) σ]
-    have hB : uncleConfigSegment τ (2 * N + 1) (3 * N - 1) (by omega) =
-        uncleConfigSegment τ (2 * N + 1) (2 * N - 1) (by omega) ++
-          uncleConfigSegment τ (4 * N) N (by omega) := by
-      simpa only [show 2 * N - 1 + N = 3 * N - 1 by omega,
-        show 2 * N + 1 + (2 * N - 1) = 4 * N by omega] using
-          uncleConfigSegment_add τ (2 * N + 1) (2 * N - 1) N (by omega)
-    rw [hB]
-    simp only [uncleTwoWallCoefficient_rotate]
-    simp [uncleConfigSegment, uncleDomainWallWord, Kraus.evalWord_append, Matrix.mul_assoc]
-
 omit [DecidableEq α] in
 /-- The four actual globally pinned states have a common linear
 squared-norm bound in N+1, under precisely the normalized block inputs
@@ -204,12 +49,12 @@ theorem norm_uncleTrialPinnedGlobalState_sq_le_mul
     (ρA : Matrix (Fin a) (Fin a) ℂ) (hρA : ρA.PosDef)
     (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef)
     (hfixA : Kraus.adjointMap A ρA = ρA) (hfixB : Kraus.adjointMap B ρB = ρB)
-    (hAB : Kraus.mixedMapSpectralRadius A B < 1)
-    (hBA : Kraus.mixedMapSpectralRadius B A < 1) :
+    (hAB : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ) (hN : 0 < N) (i : Fin (6 * N + 1)),
       i ∈ uncleTrialEndpointBonds N hN →
         ‖uncleTrialPinnedGlobalState A B R L N hN i‖ ^ 2 ≤ C * ((N + 1 : ℕ) : ℝ) := by
   classical
+  have hBA := (mixedMapSpectralRadius_comm B A).trans_lt hAB
   obtain ⟨CR, hCR, hR⟩ := norm_uncleTwoWallTrial_one_wall_sq_le_mul
     A B R L hA hB ρB hρB hfixB hBA
   obtain ⟨CL, hCL, hL⟩ := norm_uncleTwoWallTrial_second_wall_sq_le_mul
@@ -264,8 +109,7 @@ theorem re_inner_hamiltonian_uncleInteraction_trial_le_mul
     (ρA : Matrix (Fin a) (Fin a) ℂ) (hρA : ρA.PosDef)
     (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef)
     (hfixA : Kraus.adjointMap A ρA = ρA) (hfixB : Kraus.adjointMap B ρB = ρB)
-    (hAB : Kraus.mixedMapSpectralRadius A B < 1)
-    (hBA : Kraus.mixedMapSpectralRadius B A < 1) :
+    (hAB : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ), 0 < N →
       let φ := (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
         (uncleTwoWallTrialSource A B R L N)
@@ -273,7 +117,7 @@ theorem re_inner_hamiltonian_uncleInteraction_trial_le_mul
           (translationInvariant (6 * N + 1) (uncleInteraction A B R L)).hamiltonian φ, φ⟫_ℂ).re ≤ C
             * N := by
   obtain ⟨C, hC, hPinned⟩ := norm_uncleTrialPinnedGlobalState_sq_le_mul A B R L hA hB
-    ρA hρA ρB hρB hfixA hfixB hAB hBA
+    ρA hρA ρB hρB hfixA hfixB hAB
   refine ⟨8 * C, by positivity, fun N hN ↦ ?_⟩
   dsimp only
   by_cases hd : Fintype.card α = 0
@@ -284,15 +128,14 @@ theorem re_inner_hamiltonian_uncleInteraction_trial_le_mul
     positivity
   calc
     _ ≤ (((Fintype.card α ^ 2 : ℕ) : ℝ)⁻¹) * ∑ i ∈ uncleTrialEndpointBonds N hN,
-        ∑ τ : (Fin (6 * N + 1) → α), ‖uncleTrialPinnedEndpointState A B R L N hN i τ‖ ^ 2 :=
-      re_inner_hamiltonian_uncleInteraction_trial_le_pinnedEndpoint_norms A B R L N hN
+        ∑ τ : (Fin (6 * N + 1) → α), ‖LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ)
+          (uncleTrialPinnedGlobalState A B R L N hN i)‖ ^ 2 :=
+      re_inner_hamiltonian_uncleInteraction_trial_le_pinned_norms A B R L N hN
     _ = ∑ i ∈ uncleTrialEndpointBonds N hN,
         ‖uncleTrialPinnedGlobalState A B R L N hN i‖ ^ 2 := by
       rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i hi
-      simp_rw [← withLpMap_cyclicRestrictₗ_pinnedGlobalState_eq A B R L N hN i hi]
-      exact inv_pow_mul_sum_norm_sq_withLpMap_cyclicRestrictₗ hd (by omega) i _
+      exact Finset.sum_congr rfl fun i _ ↦
+        inv_pow_mul_sum_norm_sq_withLpMap_cyclicRestrictₗ hd (by omega) i _
     _ ≤ ∑ _i ∈ uncleTrialEndpointBonds N hN, C * ((N + 1 : ℕ) : ℝ) :=
       Finset.sum_le_sum fun i hi ↦ hPinned N hN i hi
     _ = 4 * (C * ((N + 1 : ℕ) : ℝ)) := by

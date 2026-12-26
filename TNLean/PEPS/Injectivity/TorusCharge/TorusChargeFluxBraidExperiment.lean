@@ -113,7 +113,7 @@ private theorem sum_openRegionWeight_correlated_twisted
       ite_true, regularTwistedSite]
   · simp only [Finset.sum_const_zero]
 
-omit [DecidableEq G] in
+omit [Group G] [DecidableEq G] in
 private theorem place_mulVec_sum_stateCoeff_of_openColumns {I : Type*} [Fintype I]
     (R : Finset V) (a₀ : SiteFn Γ G d) (b₁ b₂ : I → SiteFn Γ G d) (c : ℂ)
     (M : Matrix (RegionPhysicalConfig (d := d) R) (RegionPhysicalConfig (d := d) R) ℂ)
@@ -136,7 +136,7 @@ private theorem place_mulVec_sum_stateCoeff_of_openColumns {I : Type*} [Fintype 
           openRegionWeight (groupBondTensor (b i)) R μ σ *
           openRegionWeight (groupBondTensor a₀) (Finset.univ \ R)
             (regionComplementBoundaryConfig (groupBondTensor a₀) R μ) τ := by
-      rw [stateCoeff_eq_openRegionComplement _ R (fun _ => Fintype.card_ne_zero)]
+      rw [stateCoeff_eq_openRegionComplement _ R]
       exact Finset.sum_congr rfl fun μ _ => by
         rw [openRegionWeight_groupBondTensor_congr_on (Finset.univ \ R) (b i) a₀
           (fun v hv => ho i v (Finset.mem_sdiff.mp hv).2)]; rfl
@@ -392,7 +392,7 @@ def torusChargeBraidHorizontalRegion (v : TV) (upper : Bool) : Finset TV :=
 
 /-- The initial global closed-torus flux-string state for background flux `k : G`.
 Source: SCP10, Section 6.6, lines 2560–2615. -/
-def torusChargeBraidInitialState {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
+def torusChargeBraidInitialState {G : Type*} [Group G] [Fintype G] {d : ℕ}
     (a : G → G → G → G → Fin d → ℂ) (v : TV) (k : G) : (TV → Fin d) → ℂ :=
   stateCoeff (groupBondTensor (regularTwistedSite (torusIncidentSite a)
     (torusSweptStringInitialOperators v k 1)))
@@ -460,7 +460,7 @@ private theorem pl_unitary {d : ℕ} {R : Finset TV} {W : TorusRegionOp d R}
     ← ManyBody.place_mul, ← Matrix.star_eq_conjTranspose, Matrix.mem_unitaryGroup_iff.mp hW,
     ManyBody.place_one]
 
-private theorem zmod_add_ne_add {n : ℕ} [NeZero n] (x : ZMod n) (a b : ℤ)
+private theorem zmod_add_ne_add {n : ℕ} (x : ZMod n) (a b : ℤ)
     (hab : (b - a).natAbs < n) (hne : a ≠ b) : x + a ≠ x + b :=
   fun h => hne ((ZMod.intCast_eq_intCast_iff_of_natAbs_sub_lt a b hab).mp (add_left_cancel h))
 
@@ -479,7 +479,7 @@ private theorem sweptInit_eq_one_of_snd_ne {G : Type*} [Group G] (v : TV) (k : G
       · exact h1 (by rw [he, ht, hup])
     simp [torusSweptStringInitialUp, hp]
 
-omit [NeZero width] [Fact (4 < width)] in
+omit [NeZero width] [NeZero height] [Fact (4 < width)] in
 private theorem snd_ne_add_two (v : TV) {y : ZMod height}
     (hy : y = v.2 - 1 ∨ y = v.2 ∨ y = v.2 + 1) : y ≠ v.2 + 2 := by
   have hh := Fact.out (p := 3 < height); rcases hy with rfl | rfl | rfl
@@ -487,6 +487,7 @@ private theorem snd_ne_add_two (v : TV) {y : ZMod height}
   · simpa using zmod_add_ne_add v.2 0 2 (by omega) (by decide)
   · simpa using zmod_add_ne_add v.2 1 2 (by omega) (by decide)
 
+omit [NeZero width] [NeZero height] in
 private theorem pairRegion_snd_ne_top (v : TV) :
     ∀ w ∈ torusChargeBraidPairRegion v, w.2 ≠ v.2 + 2 := fun w hw => by
   obtain ⟨i, hi⟩ := (verticalTwoPlaquetteIso (v.1 + 1, v.2 - 1)).surjective ⟨w, hw⟩
@@ -498,7 +499,7 @@ private theorem pairRegion_snd_ne_top (v : TV) :
      exact Or.inr (Or.inr (by norm_num; ring)); exact Or.inr (Or.inr (by norm_num; ring));
      exact Or.inr (Or.inl (by simp)); exact Or.inl (by simp)]
 
-omit [NeZero width] [Fact (4 < width)] in
+omit [NeZero width] [NeZero height] [Fact (4 < width)] in
 private theorem horizontalRegion_snd_ne_top (v : TV) (upper : Bool) :
     ∀ w ∈ torusChargeBraidHorizontalRegion v upper, w.2 ≠ v.2 + 2 := fun w hw => by
   apply snd_ne_add_two v
@@ -506,6 +507,7 @@ private theorem horizontalRegion_snd_ne_top (v : TV) (upper : Bool) :
     Finset.mem_insert, Finset.mem_singleton] at hw <;> rcases hw with rfl | rfl | rfl | rfl
   all_goals first | exact Or.inl rfl | exact Or.inr (Or.inr rfl)
 
+omit [NeZero width] [NeZero height] in
 private theorem plaquette_snd_ne_top (v : TV) (y : ZMod height) (hy : y = v.2 - 1 ∨ y = v.2) :
     ∀ w ∈ torusPlaquetteRegion (v.1 - 1, y), w.2 ≠ v.2 + 2 := fun w hw => by
   apply snd_ne_add_two v

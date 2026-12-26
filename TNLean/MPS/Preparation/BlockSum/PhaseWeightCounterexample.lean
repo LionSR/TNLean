@@ -196,7 +196,7 @@ theorem nonNormalApproxOverlap_phaseBlockTensor {μ : ℂ} (hμ : ‖μ‖ = 1) 
   rw [bntWeight_phaseBlockWeight, ghzAmplitude_one_vec hμN,
     nonNormalApproxOverlap_phaseBlockTensor_of_norm hμ hq hM]
   · simp only [Fin.isValue, cons_val_zero, cons_val_one, star_mul', star_pow]
-    have hs : star invSqrtTwo = invSqrtTwo := star_invSqrtTwo
+    have hs : star invSqrtTwo = invSqrtTwo := star_invSqrt 2
     rw [hs]
     linear_combination (1 + star μ ^ (M * q)) * invSqrtTwo_mul_self
   · simp [hμN, invSqrtTwo, Complex.invSqrt]
@@ -216,7 +216,7 @@ theorem nonNormalApproxOverlap_phaseBlockTensor_norm {μ : ℂ} (hμ : ‖μ‖ 
     funext j
     fin_cases j <;> simp [hμ]
   rw [hβ, ghzAmplitude_one_vec norm_one, nonNormalApproxOverlap_phaseBlockTensor_of_norm hμ hq hM]
-  · simp only [Fin.isValue, cons_val_zero, cons_val_one, mul_one, star_invSqrtTwo]
+  · simp only [Fin.isValue, cons_val_zero, cons_val_one, mul_one, star_invSqrt]
     linear_combination 2 * invSqrtTwo_mul_self
   · simp [invSqrtTwo, Complex.invSqrt]
     norm_num

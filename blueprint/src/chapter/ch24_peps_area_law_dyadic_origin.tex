@@ -7,7 +7,6 @@ nonintegral.
 
 % Source: 10-geometry.tex, prop:two-families, lines 150--154 and 545--559,
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% Actual edge containment in these four line families is a separate result.
 
 \begin{definition}[The prescribed origin]
     \label{def:area_law_dyadic_origin}
@@ -28,8 +27,7 @@ nonintegral.
     Squaring positive rational bounds gives
     $4/3<\sqrt 2<2$ and $5/3<\sqrt 3<2$; also
     $\sqrt 2<\sqrt 3$. Thus $o_1,o_2\in(1,2)$,
-    $o_1+o_2\in(3,4)$ and $o_1-o_2\in(-1,0)$,
-    and no integer lies strictly between consecutive integers.
+    $o_1+o_2\in(3,4)$ and $o_1-o_2\in(-1,0)$.
 \end{proof}
 
 \begin{lemma}[Integer-translated supporting lines avoid the lattice]
@@ -38,13 +36,17 @@ nonintegral.
     \leanok
     \uses{def:area_law_dyadic_origin}
     For every $m\in\mathbb Z$, none of the four lines
-    \begin{align}
+    \begin{align*}
         x_1     & =o_1+m,     \\
         x_2     & =o_2+m,     \\
         x_1+x_2 & =o_1+o_2+m, \\
         x_1-x_2 & =o_1-o_2+m
-    \end{align}
-    contains a point of $\mathbb Z^2$.
+    \end{align*}
+    contains a point of $\mathbb Z^2$. For $m=0$ these are the lines through $o$:
+    \begin{tnmath}
+        \[ \graph[gap=1.6]{ \wire (1.414,0), (1.414,5) : red \\ \wire (0,1.732), (5,1.732) : red \\ \wire (0,.318), (4.682,5) : red \\ \wire (0,3.146), (3.146,0) : red \\ : point, size=.3 \at (x,y) \for x=0..5, y=0..5 \\ : point, red, size=.35 \at (1.414,1.732) \\ o : text, red \at (1.72,1.4) \\
+            {x_1=o_1} : text \at (1.414,5.5) \\ {x_2=o_2} : text \at (6.3,1.732) \\ {x_1-x_2=o_1-o_2} : note, right \on (4.8,4.6) \\ {x_1+x_2=o_1+o_2} : note, left \on (.1,3.1) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_origin_nonintegral}

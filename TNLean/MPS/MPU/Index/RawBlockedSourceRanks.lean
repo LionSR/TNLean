@@ -374,7 +374,6 @@ theorem IsMPU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le [Nonempty α
     (hmpo : ∀ N, 0 < N → mpo V N = mpo U N)
     {k : ℕ} (hk : 3 * D * D ≤ k) :
     r[U.blockOp k] = r[V.blockOp k] ∧ ℓ[U.blockOp k] = ℓ[V.blockOp k] := by
-  have : NeZero D := hU.neZero_bond
   set m := D * D with hmdef
   set kM := k - 2 * m with hkMdef
   have hk3 : 3 * m ≤ k := by rw [hmdef]; linarith

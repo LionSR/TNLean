@@ -22,7 +22,7 @@ Verstraete–Cirac (arXiv:0802.0447, Lemma 1 and Theorem 2) prove that the actio
 gauge of any **unitary** on-site symmetry is a nonzero scalar multiple of a
 unitary matrix (formalized in `exists_smul_bondOneActionGauge_mem_unitaryGroup`).
 
-This module proves that unitarity of the physical representation is load-bearing
+This module proves that unitarity of the physical representation is needed
 even in doubly-unital canonical form (`E(1) = 1`, `E*(1) = 1`, `Λ = 1 > 0`):
 on the `D = 2, d = 4` matrix-unit tensor `A_{(a,b)} = (1 / √2) E_{ab}`, the
 non-unitary involutive `ℤ₂` representation `u_{(a,b),(c,d)} = Y_{ca} Y_{bd}`

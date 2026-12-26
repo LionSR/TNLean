@@ -79,7 +79,6 @@ private theorem interior_repairNormTriangle_strict {s : RepairFanSlot} {x : ℝ 
       · have : (a : ℝ) ≠ 0 := by exact_mod_cast ha
         positivity
       · have hb : b ≠ 0 := fun hb ↦ hab (by rw [ha, hb])
-        have : (b : ℝ) ≠ 0 := by exact_mod_cast hb
         positivity
     set t := ε / (2 * (|(a : ℝ)| + |(b : ℝ)| + 1))
     have ht : 0 < t := by positivity
@@ -214,7 +213,6 @@ theorem IsIsolatedStar.exists_mem_repairExteriorTrapezoid {ι : Type*} [Nonempty
     ∃ t, repairCurrentSectorAssignment R v (6 * u) t = i ∧
       u⁻¹ • (w - v) ∈ repairExteriorTrapezoid t := by
   obtain ⟨σ', hdecomp, heq⟩ := h.exists_repairCurrentSectorAssignment_eq (by positivity) h6
-  have hρ : 0 < ρ := by linarith only [h6, hnear, hout]
   have hwb : w ∈ closure (R i) ∩ Metric.closedBall v ρ :=
     ⟨subset_closure hw, by rw [Metric.mem_closedBall, dist_eq_norm]; linarith only [h6, hnear,
         hout]⟩

@@ -1,3 +1,14 @@
+\begin{tntensors}
+    \tndeclare{\mathcal K,K,\widetilde\kappa^{(k)}}{mpo, gray}
+    \tndeclare{\mathcal K^{-1},K^{-1}}{mps, down[heavy], up=none, gray}            % a heavy leg is a pair (i,j)
+    \tndeclare{R,R_4}{matrix, red}                                                 % the matrix that closes the row
+    \tndeclare{\rho}{gate, wide=3, up[heavy], down=none, orange}
+    \tndeclare{\rho_{A b_1}^{(k)},\rho_{b_2 C}^{(k)},\rho_{\mathrm L}^{(k)},\rho_{\mathrm R}^{(k)}}{gate, wide=2, up[heavy], down=none, orange}
+    \tndeclare{A,B}{state, down[heavy], up=none, violet}
+    \tndeclare{A^{(k)},l_k}{mpo, blue}
+    \tndeclare{B^{(k)},r_k}{mpo, green}
+    \tndeclare{U_B,U_B^\dagger}{gate, violet}
+\end{tntensors}
 \begin{definition}[Injective inverse map for a simple MPO tensor]
     \label{def:mpdo_injective_inverse_layer}
     \lean{MPOTensor.inverseTensor}
@@ -13,68 +24,29 @@
     \lean{MPOTensor.inverseTensor_spec}
     \leanok
     \uses{def:mpdo_injective_inverse_layer}
-    For an injective simple MPO tensor, contracting $K^{-1}$ with $K$ recovers
-    the matrix units on the virtual bond space.
+    For an injective simple MPO tensor, with a heavy leg for the pair $p=(i,j)$ of
+    a ket and a bra index, as in
+    \cite[Appendix~C.2, lines~1376--1380]{Cirac2016MPDO_arXiv},
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ K^{-1} : left=\alpha, right=\beta \\ K : down=none, left=\alpha', right=\beta' }
+            = \tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ ) & ( \\ & }. \label{eq:rfp_inverse_matrix_units}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The inverse coefficients express each matrix unit as a linear
-    combination of the physical letters.
+    The inverse coefficients express each matrix unit $E_{\alpha,\beta}$ as a
+    linear combination of the physical letters $K^p$.
 \end{proof}
 
-For an injective simple tensor, contracting $K^{-1}$ with $K$ through the
-physical index identifies the corresponding virtual legs as in
-\cite[Appendix~C.2, lines~1376--1380]{Cirac2016MPDO_arXiv}: in components,
-\begin{align}
-    \sum_p(K^{-1})^{\alpha,\beta}_p(K^p)_{\alpha',\beta'}
-     & =\delta_{\alpha,\alpha'}\delta_{\beta,\beta'},
-    \label{eq:rfp_inverse_matrix_units}
-\end{align}
-whose two Kronecker factors are the two bare cups:
-\begin{tenkzequation}
-    % The upper inverse tensor and lower tensor contract through the doubled
-    % physical index p.  Their four virtual legs remain open and are
-    % identified pairwise by the tensor product of the two cups on the right.
-    \tenkzkernel
-    \begin{tenkz}[rows={ket,bra}, cols=1]
-        \tn[skin=box, ports={180:virtual, 0:virtual}]{K^{-1}} \\
-        \tn[skin=box, ports={180:virtual, 0:virtual}]{K}
-    \end{tenkz}
-    $ = $
-    \begin{tenkz}[rows={wire,wire}, cols=1, west=open, east=cup, bonds=none]
-        \tn[skin=none]{} \\ \tn[skin=none]{}
-    \end{tenkz}
-    $ \otimes $
-    \begin{tenkz}[rows={wire,wire}, cols=1, west=cup, east=open, bonds=none]
-        \tn[skin=none]{} \\ \tn[skin=none]{}
-    \end{tenkz}
-\end{tenkzequation}
-
-As in the single-block identity of
-\cite[Appendix~C.2, lines~1671--1676]{Cirac2016MPDO_arXiv}, applying this
-inverse map to the doubled physical index and closing its virtual legs against
-a further copy of $K$ recovers $K$:
-\begin{tenkzequation}
-    % K K^{-1} K = K (arXiv:1606.00608, eq:Kidentity): the top
-    % tensor closes both virtual legs against K^{-1} and keeps its physical
-    % leg p open; K^{-1} contracts through the doubled physical index only
-    % with the bottom K, whose virtual legs remain open.
-    % Both sides have boundary signature (virtual-west=1 | virtual-east=1 |
-    % physical-up=1 | physical-down=0).
-    \tenkzkernel
-    \begin{tenkz}[rows={ket,ket,bra}, cols=1, west=cup, east=cup, bonds=none]
-        \tn[skin=box, ports={90:physical:$p$}]{K} \\
-        \tn[skin=box, name=Kinv, ports={270:physical}]{K^{-1}} \\
-        \tn[skin=box, name=Kbot,
-            ports={90:physical, 180:virtual, 0:virtual}]{K}
-        \tnwire{Kinv.270}{Kbot.90}
-    \end{tenkz}
-    $ = $
-    \begin{tenkz}[cols=1, west=open, east=open]
-        \tn[skin=box, ports={90:physical:$p$}]{K}
-    \end{tenkz}
-\end{tenkzequation}
+Closing the virtual legs of $K^{-1}$ against a further copy of $K$ recovers $K$, as
+in the single-block identity of
+\cite[Appendix~C.2, lines~1671--1676]{Cirac2016MPDO_arXiv}:
+\begin{tnmath}
+    \[ \tn{ ( & K : down=none, up[heavy]=p & ) \\ & K^{-1} & \\ & K : down=none & } = \tn{ K : down=none, up[heavy]=p } \]
+\end{tnmath}
 
 \begin{definition}[Normalized fourth-site virtual tail]
     \label{def:mpdo_normalized_four_site_tail}
@@ -84,16 +56,12 @@ a further copy of $K$ recovers $K$:
     Specializing the normalization convention and three-site marginal of
     \cite[lines~792--793 and 1343--1348]{Cirac2016MPDO_arXiv} to $N=4$, let
     $\mathcal K$ be an MPO tensor and set
-    $Z_4=\tr[\rho^{(4)}(\mathcal K)]$. Its normalized fourth-site virtual tail
-    incorporates the contraction of the fourth ket and bra indices into the
-    virtual closing matrix:
-    \begin{align}
-        R_4
-         & :=Z_4^{-1}\mathcal T_{\mathcal K}
-        =\tr[\rho^{(4)}(\mathcal K)]^{-1}
-        \sum_{i_4=0}^{d-1}\mathcal K^{i_4i_4}.
-        \label{eq:rfp_normalized_tail}
-    \end{align}
+    $Z_4=\tr[\rho^{(4)}(\mathcal K)]$. Its normalized fourth-site virtual tail is
+    \begin{tnmath}
+        \begin{equation}
+            R_4 := Z_4^{-1}\;\tn{ \mathcal K : trace } = Z_4^{-1}\mathcal T_{\mathcal K}. \label{eq:rfp_normalized_tail}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Three-site marginal closed by the normalized fourth-site tail]
@@ -102,61 +70,26 @@ a further copy of $K$ recovers $K$:
     \leanok
     \uses{def:mpdo_normalized_four_site_tail,def:mpo_eval_word}
     Let $u=(i_1,i_2,i_3)$ and $v=(j_1,j_2,j_3)$ be physical words of length
-    three. The corresponding entry of the first-three-site marginal of the
-    normalized four-site periodic operator is
-    \begin{align}
-        \sigma_3^{(4)}(\mathcal K)_{u,v}
-         & =\tr\!\left(\mathcal K^{u,v}R_4\right)
-        =\tr\!\left(\mathcal K^{i_1j_1}\mathcal K^{i_2j_2}
-        \mathcal K^{i_3j_3}R_4\right).
-        \label{eq:rfp_three_site_marginal}
-    \end{align}
+    three. The first-three-site marginal of the normalized four-site periodic
+    operator is
+    \begin{tnmath}
+        \begin{equation}
+            \sigma_3^{(4)}(\mathcal K)_{u,v}
+            = \tn[trace]{ \mathcal K : up=i_1, down=j_1 & \mathcal K : up=i_2, down=j_2 & \mathcal K : up=i_3, down=j_3 & R_4 }. \label{eq:rfp_three_site_marginal}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
-
-\begin{figure}[ht]
-    \centering
-    % Tracing the fourth physical index folds that site into R_4 and leaves
-    % the first three ket and bra legs open.  The periodic wire closes the
-    % virtual ring through the virtual-only R_4 cell.  The boundary signature
-    % is (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=3).
-    \tenkzkernel
-    \begin{tenkz}[cols=4, boundary=periodic]
-        \tn[label pos=135, ports={90:physical:$i_1$, 270:physical:$j_1$}]{\mathcal K} &
-        \tn[label pos=135, ports={90:physical:$i_2$, 270:physical:$j_2$}]{\mathcal K} &
-        \tn[label pos=135, ports={90:physical:$i_3$, 270:physical:$j_3$}]{\mathcal K} &
-        \tn[skin=ring]{R_4}
-    \end{tenkz}
-    \caption{Tracing the fourth site of the normalized four-site periodic MPO
-        leaves the physical legs of sites $1,2,3$ open and replaces the fourth site
-        by the virtual closing operator
-        $R_4=\tr[\rho^{(4)}(\mathcal K)]^{-1}
-            \sum_{i_4}\mathcal K^{i_4 i_4}$; compare the normalization convention and
-        three-site marginal in
-        \cite[lines~792--793 and 1343--1348]{Cirac2016MPDO_arXiv}.}
-    \label{fig:mpdo_normalized_four_site_tail}
-\end{figure}
 
 \begin{proof}
     \leanok
     \uses{def:mpdo_normalized_four_site_tail,lem:mpo_eval_word_append}
-    Expanding the partial trace over the fourth site and factoring each
-    length-four word at its last letter gives
-    \begin{align}
-        \sigma_3^{(4)}(\mathcal K)_{u,v}
-         & =Z_4^{-1}\sum_{i_4=0}^{d-1}
-        \tr\!\left(\mathcal K^{u,v}\mathcal K^{i_4i_4}\right).
-        \notag
-    \end{align}
-    Linearity of the trace and (\ref{eq:rfp_normalized_tail}) now yield
-    \begin{align}
-        Z_4^{-1}\sum_{i_4=0}^{d-1}
-        \tr\!\left(\mathcal K^{u,v}\mathcal K^{i_4i_4}\right)
-         & =\tr\!\left(\mathcal K^{u,v}
-        \left(Z_4^{-1}\sum_{i_4=0}^{d-1}\mathcal K^{i_4i_4}\right)\right)
-        =\tr\!\left(\mathcal K^{u,v}R_4\right).
-        \notag
-    \end{align}
+    The partial trace joins the physical legs of the fourth tensor, which with
+    $Z_4^{-1}$ is $R_4$ by (\ref{eq:rfp_normalized_tail}):
+    \begin{tnmath}
+        \[ \sigma_3^{(4)}(\mathcal K)
+            = Z_4^{-1}\;\tn[trace]{ \mathcal K & \mathcal K & \mathcal K & \mathcal K : trace }
+            = \tn[trace]{ \mathcal K & \mathcal K & \mathcal K & R_4 } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Non-vanishing of the normalized fourth-site tail]
@@ -170,10 +103,9 @@ a further copy of $K$ recovers $K$:
 \begin{proof}
     \leanok
     \uses{thm:mpdo_reduced_four_three_tail}
-    If $R_4=0$, then the tail formula makes every entry of
-    $\sigma_3^{(4)}(\mathcal K)$ vanish, so
-    $\tr[\sigma_3^{(4)}(\mathcal K)]=0$. On the other hand, $Z_4\ne0$ implies
-    $\tr[\sigma_3^{(4)}(\mathcal K)]=1$, a contradiction.
+    If $R_4=0$, then $\sigma_3^{(4)}(\mathcal K)=0$ by
+    (\ref{eq:rfp_three_site_marginal}), whereas $Z_4\ne0$ gives
+    $\tr[\sigma_3^{(4)}(\mathcal K)]=1$.
 \end{proof}
 
 \begin{lemma}[A nonzero entry of the normalized fourth-site tail]
@@ -190,8 +122,7 @@ a further copy of $K$ recovers $K$:
 \begin{proof}
     \leanok
     \uses{thm:mpdo_normalized_four_site_tail_ne_zero}
-    If every matrix entry of $R_4$ vanished, then $R_4$ would be the zero
-    matrix, contrary to the preceding theorem.
+    $R_4\ne0$ by Lemma~\ref{thm:mpdo_normalized_four_site_tail_ne_zero}.
 \end{proof}
 
 \begin{definition}[Three-site inverse-map contraction]
@@ -202,17 +133,12 @@ a further copy of $K$ recovers $K$:
     Let $\mathcal K$ be an injective simple MPO tensor, and let $R\in\MN{D}$ be
     the virtual contraction of the sites following a three-site word. Following
     \cite[Appendix~C.2, lines~1415--1438]{Cirac2016MPDO_arXiv}, for virtual
-    indices $\alpha_1,\beta_1,\alpha_3,\beta_3$, define the three-site
-    contraction
-    \begin{align}
-        C_{\alpha_1,\beta_1,\alpha_3,\beta_3}(p_2;R)
-         & :=
-        \sum_{p_1,p_3}
-        (\mathcal K^{-1})^{\alpha_1,\beta_1}_{p_1}
-        (\mathcal K^{-1})^{\alpha_3,\beta_3}_{p_3}
-        \tr\!\left(\mathcal K^{p_1}\mathcal K^{p_2}\mathcal K^{p_3}R\right).
-        \label{eq:rfp_inverse_contraction}
-    \end{align}
+    indices $\alpha_1,\beta_1,\alpha_3,\beta_3$, the three-site contraction is
+    \begin{tnmath}
+        \[ C_{\alpha_1,\beta_1,\alpha_3,\beta_3}(p_2;R)
+            := \tn[trace, gap=1.8]{ \mathcal K^{-1} : left=\alpha_1, right=\beta_1 & & \mathcal K^{-1} : left=\alpha_3, right=\beta_3 & \\
+                \mathcal K : down=none & \mathcal K : up[heavy]=p_2, down=none & \mathcal K : down=none & R }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Evaluation of the three-site inverse-map contraction]
@@ -223,90 +149,22 @@ a further copy of $K$ recovers $K$:
     % The source display following Qketc repeats alpha_3 in the tail scalar.
     % Direct matrix-unit contraction gives R_{beta_3,alpha_1}; see the paper-gap note.
     For every middle physical index $p_2$,
-    \begin{align}
-        C_{\alpha_1,\beta_1,\alpha_3,\beta_3}(p_2;R)
-         & =\mathcal K^{p_2}_{\beta_1,\alpha_3}
-        R_{\beta_3,\alpha_1}.
-        \label{eq:rfp_inverse_contraction_eval}
-    \end{align}
+    \begin{tnmath}
+        \[ C_{\alpha_1,\beta_1,\alpha_3,\beta_3}(p_2;R)
+            = \tn{ \mathcal K : left=\beta_1, up[heavy]=p_2, down=none, right=\alpha_3 }\;\tn{ R : left=\beta_3, right=\alpha_1 }. \]
+    \end{tnmath}
     % Local fix (tail index): the source display repeats the third-site left
     % index in the tail entry; direct contraction gives R_{beta_3,alpha_1} as
     % above. Recorded in
     % docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex.
 \end{lemma}
 
-\begin{figure}[ht]
-    \centering
-    % (\mathcal K^{-1} (x) Id (x) \mathcal K^{-1}) \mathcal K_3
-    %   = \mathcal K^{p_2}_{beta_1,alpha_3} R_{beta_3,alpha_1}
-    % (arXiv:1606.00608, Appendix C.2, lines 1415--1438; paper
-    % figures MPDO_Xab.png, MPDO_kappaab.png, and MPDO_mba.png).
-    %
-    % LHS: the two \mathcal K^{-1} boxes expose virtual pairs
-    % (alpha_1,beta_1) and (alpha_3,beta_3).  Their physical indices
-    % p_1,p_3 match the first and third legs of the three-site chain
-    % closed against R; p_2 remains open.  RHS: \mathcal K carries beta_1 west,
-    % p_2 up, and alpha_3 east, while R carries beta_3 west and
-    % alpha_1 east.  There is no surviving sum: the identity is
-    % pointwise in all four virtual indices.  Both sides have aggregate
-    % boundary signature (virtual-west=2 | physical-up=1 |
-    % virtual-east=2).
-    \begin{tenkzequation}
-        \tenkzkernel
-        $\Bigl($
-        \begin{tenkz}[cols=1, size=s]
-            \tn[label pos=n, ports={180:virtual:$\alpha_1$,
-                        0:virtual:$\beta_1$, 270:physical:$p_1$}]{\mathcal K^{-1}}
-        \end{tenkz}%
-        $\;\otimes\;\Id\;\otimes\;$%
-        \begin{tenkz}[cols=1, size=s]
-            \tn[label pos=n, ports={180:virtual:$\alpha_3$,
-                        0:virtual:$\beta_3$, 270:physical:$p_3$}]{\mathcal K^{-1}}
-        \end{tenkz}
-        $\Bigr)$
-        \begin{tenkz}[cols=4, boundary=periodic, size=s]
-            \tn[label pos=s, ports={90:physical:$p_1$}]{\mathcal K} &
-            \tn[label pos=s, ports={90:physical:$p_2$}]{\mathcal K} &
-            \tn[label pos=s, ports={90:physical:$p_3$}]{\mathcal K} &
-            \tn[skin=ring]{R}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[cols=1, size=s]
-            \tn[label pos=s, ports={180:virtual:$\beta_1$,
-                        0:virtual:$\alpha_3$, 90:physical:$p_2$}]{\mathcal K}
-        \end{tenkz}
-        $ \otimes $
-        \begin{tenkz}[cols=1, size=s]
-            \tn[skin=ring, ports={180:virtual:$\beta_3$,
-                        0:virtual:$\alpha_1$}]{R}
-        \end{tenkz}
-    \end{tenkzequation}
-    \caption{Applying $\mathcal K^{-1}$ at the first and third sites collapses
-        the three-site contraction to
-        $\mathcal K^{p_2}_{\beta_1,\alpha_3}R_{\beta_3,\alpha_1}$, where
-        $p_2=(i_2,j_2)$ is the doubled physical index; compare
-        \cite[Appendix~C.2, lines~1415--1438]{Cirac2016MPDO_arXiv}.}
-    \label{fig:mpdo_inverse_map_three_site_contraction}
-\end{figure}
-
 \begin{proof}\leanok
     \uses{thm:mpdo_injective_inverse_layer_spec}
-    Moving the two finite sums through the trace and using the inverse-map
-    identity
-    \begin{align}
-        \sum_p(\mathcal K^{-1})^{\alpha,\beta}_p\,\mathcal K^p
-         & =E_{\alpha,\beta},
-        \notag
-    \end{align}
-    which is the matrix form of (\ref{eq:rfp_inverse_matrix_units}), collapses
-    the double sum to
-    \begin{align}
-        \tr\!\left(E_{\alpha_1,\beta_1}\mathcal K^{p_2}
-        E_{\alpha_3,\beta_3}R\right)
-         & =\mathcal K^{p_2}_{\beta_1,\alpha_3}
-        R_{\beta_3,\alpha_1}.
-        \notag
-    \end{align}
+    By (\ref{eq:rfp_inverse_matrix_units}) the ring opens at the first and third
+    sites, where $\alpha_1$ and $\beta_1$, $\alpha_3$ and $\beta_3$ become its ends;
+    what remains is the middle tensor and the tail. Compare
+    \cite[Appendix~C.2, lines~1415--1438]{Cirac2016MPDO_arXiv}.
 \end{proof}
 
 \begin{definition}[Three-site closure against a virtual tail]
@@ -318,12 +176,11 @@ a further copy of $K$ recovers $K$:
     \cite[Appendix~C.2, lines~1422--1433]{Cirac2016MPDO_arXiv}, let
     $\mathcal K$ be an MPO tensor and let $R\in\MN{D}$. A tripartite operator
     $\rho$ is the three-site closure of $\mathcal K$ against $R$ if
-    \begin{align}
-        \rho_{i_1i_2i_3,j_1j_2j_3}
-         & =\tr\!\left(\mathcal K^{i_1j_1}\mathcal K^{i_2j_2}
-        \mathcal K^{i_3j_3}R\right).
-        \label{eq:rfp_three_site_closure}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \rho = \tn[trace]{ \mathcal K : up=i_1, down=j_1 & \mathcal K : up=i_2, down=j_2 & \mathcal K : up=i_3, down=j_3 & R }. \label{eq:rfp_three_site_closure}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Physical slice and Hayashi inverse factors]
@@ -338,20 +195,14 @@ a further copy of $K$ recovers $K$:
     Following the sectorwise inverse-map calculation of
     \cite[Appendix~C.2, lines~1407--1428]{Cirac2016MPDO_arXiv}, for a Hayashi
     sector $k$, define the two inverse factors
-    \begin{align}
-        A^{(k)}_{\alpha_1,\beta_1}(l,l')
-         & :=
-        \sum_{i_1,j_1}
-        (\mathcal K^{-1})^{\alpha_1,\beta_1}_{(i_1,j_1)}
-        (\rho_{A b_1}^{(k)})_{(i_1,l),(j_1,l')},
-        \notag \\
-        B^{(k)}_{\alpha_3,\beta_3}(r,r')
-         & :=
-        \sum_{i_3,j_3}
-        (\mathcal K^{-1})^{\alpha_3,\beta_3}_{(i_3,j_3)}
-        (\rho_{b_2 C}^{(k)})_{(r,i_3),(r',j_3)}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[
+            A^{(k)}_{\alpha_1,\beta_1}(l,l')
+            := \tn[gap=1.8]{ \mathcal K^{-1} : left=\alpha_1, right=\beta_1 & \\ \rho_{A b_1}^{(k)} : up_2=(l{,}l') & }, \qquad
+            B^{(k)}_{\alpha_3,\beta_3}(r,r')
+            := \tn[gap=1.8]{ & \mathcal K^{-1} : left=\alpha_3, right=\beta_3 \\ \rho_{b_2 C}^{(k)} : up_1=(r{,}r') & }.
+        \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Outer inverse-map contraction of a closure]
@@ -361,20 +212,12 @@ a further copy of $K$ recovers $K$:
     \leanok
     \uses{def:mpdo_three_site_closure,def:mpdo_hayashi_inverse_factors}
     Let $\mathcal K$ be injective and let $\rho$ be its three-site closure
-    against $R$. Applying the inverse tensor at the two outer sites collapses
-    the closure to one entry of the middle physical slice and one entry of the
-    tail:
-    \begin{align}
-         & \sum_{i_1,j_1,i_3,j_3}
-        (\mathcal K^{-1})^{\alpha_1,\beta_1}_{(i_1,j_1)}
-        (\mathcal K^{-1})^{\alpha_3,\beta_3}_{(i_3,j_3)}
-        \rho_{i_1i_2i_3,j_1j_2j_3}
-        \notag                    \\
-         & \qquad
-        =\mathcal K^{i_2j_2}_{\beta_1,\alpha_3}
-        R_{\beta_3,\alpha_1}.
-        \label{eq:rfp_outer_collapse}
-    \end{align}
+    against $R$. With $p_2=(i_2,j_2)$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn[gap=1.8]{ \mathcal K^{-1} : left=\alpha_1, right=\beta_1 & & \mathcal K^{-1} : left=\alpha_3, right=\beta_3 \\ \rho : up_2=p_2 & & } = \tn{ \mathcal K : left=\beta_1, up[heavy]=p_2, down=none, right=\alpha_3 }\;\tn{ R : left=\beta_3, right=\alpha_1 }. \label{eq:rfp_outer_collapse}
+        \end{equation}
+    \end{tnmath}
     Consequently, for any matrix $U$ on the middle site,
     \begin{align}
          & R_{\beta_3,\alpha_1}
@@ -394,37 +237,13 @@ a further copy of $K$ recovers $K$:
 \begin{proof}
     \leanok
     \uses{thm:mpdo_inverse_map_three_site_contraction}
-    Substituting the three-site closure relation~
-    (\ref{eq:rfp_three_site_closure}) converts the left-hand side
-    of (\ref{eq:rfp_outer_collapse}) to
-    $C_{\alpha_1,\beta_1,\alpha_3,\beta_3}((i_2,j_2);R)$.
-    Lemma~\ref{thm:mpdo_inverse_map_three_site_contraction} then gives
-    \begin{align}
-        C_{\alpha_1,\beta_1,\alpha_3,\beta_3}((i_2,j_2);R)
-         & =\mathcal K^{i_2j_2}_{\beta_1,\alpha_3}
-        R_{\beta_3,\alpha_1},
-        \notag
-    \end{align}
-    which is~(\ref{eq:rfp_outer_collapse}). Identity~(\ref{eq:rfp_conjugated_slice}) follows by
-    expanding the matrix product entrywise,
-    \begin{align}
-        (U\kappa_{\beta_1,\alpha_3}U^\dagger)_{b,b'}
-         & =\sum_{i_2,j_2}
-        U_{b,i_2} \kappa_{\beta_1,\alpha_3}(i_2,j_2)
-        \overline{U_{b',j_2}},
-        \notag
-    \end{align}
-    multiplying by $R_{\beta_3,\alpha_1}$, substituting
-    \begin{align}
-        R_{\beta_3,\alpha_1}
-        \kappa_{\beta_1,\alpha_3}(i_2,j_2)
-         & =\sum_{i_1,j_1,i_3,j_3}
-        (\mathcal K^{-1})^{\alpha_1,\beta_1}_{(i_1,j_1)}
-        (\mathcal K^{-1})^{\alpha_3,\beta_3}_{(i_3,j_3)}
-        \rho_{i_1i_2i_3,j_1j_2j_3},
-        \notag
-    \end{align}
-    and reordering the finite sums.
+    By (\ref{eq:rfp_three_site_closure}), $\rho$ is the ring of three tensors
+    $\mathcal K$ and the tail $R$, so the left-hand side of
+    (\ref{eq:rfp_outer_collapse}) is
+    $C_{\alpha_1,\beta_1,\alpha_3,\beta_3}(p_2;R)$, which
+    Lemma~\ref{thm:mpdo_inverse_map_three_site_contraction} evaluates.
+    Multiplying by $U_{b,i_2}\overline{U_{b',j_2}}$ and summing over $i_2,j_2$ gives
+    (\ref{eq:rfp_conjugated_slice}).
 \end{proof}
 
 \begin{lemma}[Quantum-Markov block factorization of an outer contraction]
@@ -437,24 +256,22 @@ a further copy of $K$ recovers $K$:
     $(U_B,\{p_k,\rho_{\mathrm L}^{(k)},\rho_{\mathrm R}^{(k)}\}_k)$, and let
     $A,B\in M_d(\C)$ be arbitrary matrices. Define the outer-contracted middle
     matrix
-    $K_{i_2,j_2}=\sum_{i_1,j_1,i_3,j_3}A_{i_1,j_1}B_{i_3,j_3}\rho_{i_1i_2i_3,j_1j_2j_3}$.
+    \begin{tnmath}
+        \[ K = \tn{ A & & B \\ \rho : up_2=(i_2{,}j_2) & & }. \]
+    \end{tnmath}
     In the middle-site Markov coordinates, the conjugated matrix
     $U_B K U_B^\dagger$ vanishes between distinct sectors $k\neq k'$, and on
     each diagonal sector $k$ it factors as
-    \begin{align}
-        \left[U_B K U_B^\dagger\right]_{(k,l,r),(k,l',r')}
-         & =p_k\Bigl(\sum_{i,j}A_{i,j}\,\rho_{\mathrm L}^{(k)}((i,l),(j,l'))\Bigr)
-        \Bigl(\sum_{i,j}B_{i,j}\,\rho_{\mathrm R}^{(k)}((r,i),(r',j))\Bigr).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \left[U_B K U_B^\dagger\right]_{(k,l,r),(k,l',r')}
+            = p_k\;\tn{ A & \\ \rho_{\mathrm L}^{(k)} : up_2=(l{,}l') & }\;\tn{ & B \\ \rho_{\mathrm R}^{(k)} : up_1=(r{,}r') & }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_hayashi_inverse_factors}
-    Moving $U_B$ and $U_B^\dagger$ inside the outer sum over
-    $(i_1,j_1,i_3,j_3)$ applies the quantum-Markov middle-site block
-    factorization to each slice $\rho(i_1,\cdot,i_3;j_1,\cdot,j_3)$, which
-    vanishes for $k\neq k'$ and splits the $(i_1,j_1)$ and $(i_3,j_3)$
-    contractions into the stated product for $k=k'$.
+    Apply the quantum-Markov middle-site block factorization to each slice
+    $\rho(i_1,\cdot,i_3;j_1,\cdot,j_3)$: it vanishes for $k\neq k'$, and for $k=k'$
+    the contractions with $A$ and with $B$ meet different factors.
 \end{proof}
 
 \begin{lemma}[Sectorwise inverse-map comparison]
@@ -464,130 +281,38 @@ a further copy of $K$ recovers $K$:
     \uses{def:mpdo_three_site_closure,def:mpdo_hayashi_inverse_factors,lem:mpdo_outer_contraction_markov_block}
     Suppose that $\mathcal K$ is injective, $\rho$ is its three-site closure
     against $R$, and a Hayashi decomposition of $\rho$ has been chosen. Write
-    \begin{align}
+    \[
         \widetilde\kappa^{(k)}_{\beta_1,\alpha_3}
         ((l,r),(l',r'))
-         & :=
+        :=
         \left[U_B\kappa_{\beta_1,\alpha_3}U_B^\dagger\right]_{(k,l,r),(k,l',r')}.
-        \notag
-    \end{align}
+    \]
     Then every diagonal sector satisfies
-    \begin{align}
-        R_{\beta_3,\alpha_1}
-        \widetilde\kappa^{(k)}_{\beta_1,\alpha_3}
-        ((l,r),(l',r'))
-         & =p_k A^{(k)}_{\alpha_1,\beta_1}(l,l')
-        B^{(k)}_{\alpha_3,\beta_3}(r,r').
-        \label{eq:rfp_sector_comparison}
-    \end{align}
-    The probability $p_k$ remains explicit because both sector density
-    operators are normalized. No zero-correlation-length or non-vanishing
-    hypothesis is used in this comparison.
+    \begin{tnmath}
+        \begin{equation}
+            R_{\beta_3,\alpha_1}\;\tn{ \widetilde\kappa^{(k)} : left=\beta_1, right=\alpha_3, up*2={l,r}, down*2={l',r'} }
+            = p_k\;\tn{ A^{(k)} : left=\alpha_1, right=\beta_1, up=l, down=l' }\;\tn{ B^{(k)} : left=\alpha_3, right=\beta_3, up=r, down=r' }. \label{eq:rfp_sector_comparison}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
-
-For fixed $k,\alpha_1,\beta_3$, the identity
-(\ref{eq:rfp_sector_comparison}) reads coefficientwise as follows.
-% Formula:
-% R_{\beta_3,\alpha_1}
-% \widetilde\kappa^{(k)}_{\beta_1,\alpha_3}((l,r),(l',r'))
-% = p_k A^{(k)}_{\alpha_1,\beta_1}(l,l')
-% B^{(k)}_{\alpha_3,\beta_3}(r,r').
-% The displayed tensor has free indices beta_1 west, alpha_3 east, (l,r)
-% north, and (l',r') south.  None is contracted, so its boundary signature is
-% (1,1,1,1).  Its square is the coefficient tensor
-% \widetilde\kappa^{(k)}; the four incident strokes carry precisely those four
-% free indices.  The fixed k, alpha_1, and beta_3 select the sector and scalar
-% coefficients.  R, A, and B remain scalar factors under ordinary
-% multiplication; they are not tensor nodes.
-% Source comparison: Papers/1606.00608/MPDO_kappaab.png, from lines 1415--1438
-% of MPDO-22-12-17-2.tex, fixes the one-tensor four-leg topology.  The
-% normalized formula is Theorem thm:mpdo_inverse_map_hayashi_sector_comparison.
-\begin{tenkzequation}
-    \tenkzkernel
-    $R_{\beta_3,\alpha_1}\,$
-    \begin{tenkz}[cols=1]
-        \tn[skin=mpo, ports={90:physical:$(l{,}r)$, 270:physical:$(l'{,}r')$,
-        180:virtual:$\beta_1$, 0:virtual:$\alpha_3$}]{\widetilde\kappa^{(k)}}
-    \end{tenkz}
-    $ = $
-    $p_k\,A^{(k)}_{\alpha_1,\beta_1}(l,l')
-        B^{(k)}_{\alpha_3,\beta_3}(r,r')$.
-\end{tenkzequation}
 
 \begin{proof}
     \leanok
     \uses{thm:mpdo_closure_outer_contraction}
-    At fixed indices $(k,l,r)$ and $(k,l',r')$, the Hayashi block equality is
-    \begin{align}
-         & \sum_{i_2,j_2}
-        [U_B]_{(k,l,r),i_2}
-        \rho_{i_1i_2i_3,j_1j_2j_3}
-        \overline{[U_B]_{(k,l',r'),j_2}}
-        \notag            \\
-         & \qquad
-        =p_k(\rho_{A b_1}^{(k)})_{(i_1,l),(j_1,l')}
-        (\rho_{b_2 C}^{(k)})_{(r,i_3),(r',j_3)}.
-        \notag
-    \end{align}
-    For each $i_2,j_2$, the preceding theorem gives
-    \begin{align}
-         & \sum_{i_1,j_1,i_3,j_3}
-        (\mathcal K^{-1})^{\alpha_1,\beta_1}_{(i_1,j_1)}
-        (\mathcal K^{-1})^{\alpha_3,\beta_3}_{(i_3,j_3)}
-        \rho_{i_1i_2i_3,j_1j_2j_3}
-        \notag                    \\
-         & \qquad
-        =\mathcal K^{i_2j_2}_{\beta_1,\alpha_3}
-        R_{\beta_3,\alpha_1}.
-        \label{eq:rfp_inverse_outer_contraction_rho}
-    \end{align}
-    Applying the linear functional
-    \begin{align}
-        \sum_{i_1,j_1,i_3,j_3}
-         & (\mathcal K^{-1})^{\alpha_1,\beta_1}_{(i_1,j_1)}
-        (\mathcal K^{-1})^{\alpha_3,\beta_3}_{(i_3,j_3)}\,(-)
-        \notag
-    \end{align}
-    to the Hayashi block equality, substituting
-    (\ref{eq:rfp_inverse_outer_contraction_rho}), and interchanging the finite
-    sums gives
-    \begin{align}
-         & \sum_{i_1,j_1,i_3,j_3}
-        (\mathcal K^{-1})^{\alpha_1,\beta_1}_{(i_1,j_1)}
-        (\mathcal K^{-1})^{\alpha_3,\beta_3}_{(i_3,j_3)}
-        \notag                                \\
-         & \qquad{}\times\left(\sum_{i_2,j_2}
-        [U_B]_{(k,l,r),i_2}
-        \rho_{i_1i_2i_3,j_1j_2j_3}
-        \overline{[U_B]_{(k,l',r'),j_2}}\right)
-        \notag                                \\
-         & \qquad
-        =\sum_{i_2,j_2}
-        [U_B]_{(k,l,r),i_2}
-        \mathcal K^{i_2j_2}_{\beta_1,\alpha_3}
-        R_{\beta_3,\alpha_1}
-        \overline{[U_B]_{(k,l',r'),j_2}}.
-        \notag
-    \end{align}
-    The right-hand side is
-    \begin{align}
-         & R_{\beta_3,\alpha_1}
+    Contract the two outer sites of the Hayashi block equality
+    \[
         \sum_{i_2,j_2}
-        [U_B]_{(k,l,r),i_2}
-        \kappa_{\beta_1,\alpha_3}(i_2,j_2)
+        [U_B]_{(k,l,r),i_2}\,
+        \rho_{i_1i_2i_3,j_1j_2j_3}\,
         \overline{[U_B]_{(k,l',r'),j_2}}
-        \notag                  \\
-         & \qquad
-        =R_{\beta_3,\alpha_1}
-        \widetilde\kappa^{(k)}_{\beta_1,\alpha_3}
-        ((l,r),(l',r')).
-        \notag
-    \end{align}
-    The contraction of the right-hand side of the Hayashi block equality is
-    $p_k A^{(k)}_{\alpha_1,\beta_1}(l,l')
-        B^{(k)}_{\alpha_3,\beta_3}(r,r')$.
-    Since the Hayashi block equality holds, equating the two contractions
-    gives (\ref{eq:rfp_sector_comparison}).
+        =p_k(\rho_{A b_1}^{(k)})_{(i_1,l),(j_1,l')}
+        (\rho_{b_2 C}^{(k)})_{(r,i_3),(r',j_3)}
+    \]
+    with two tensors $\mathcal K^{-1}$. By (\ref{eq:rfp_conjugated_slice}) the
+    left-hand side becomes
+    $R_{\beta_3,\alpha_1}\widetilde\kappa^{(k)}_{\beta_1,\alpha_3}((l,r),(l',r'))$. On
+    the right-hand side each of the two density operators meets one inverse tensor,
+    which gives $p_k A^{(k)}_{\alpha_1,\beta_1}(l,l') B^{(k)}_{\alpha_3,\beta_3}(r,r')$.
 \end{proof}
 
 \begin{lemma}[The four-site marginal is a three-site closure]
@@ -603,17 +328,9 @@ For fixed $k,\alpha_1,\beta_3$, the identity
 \begin{proof}
     \leanok
     \uses{thm:mpdo_reduced_four_three_tail}
-    The entry formula (\ref{eq:rfp_three_site_marginal}) for
-    $\sigma_3^{(4)}(\mathcal K)$, carried onto the tripartite site index
-    $(i_1,i_2,i_3)$, gives
-    \begin{align}
-        \rho_{i_1i_2i_3,j_1j_2j_3}
-         & =\tr\!\left(\mathcal K^{i_1j_1}\mathcal K^{i_2j_2}
-        \mathcal K^{i_3j_3}R_4\right),
-        \notag
-    \end{align}
-    which is the three-site closure condition
-    (\ref{eq:rfp_three_site_closure}) against $R_4$.
+    With $(i_1,i_2,i_3)$ as the tripartite site index,
+    (\ref{eq:rfp_three_site_marginal}) is (\ref{eq:rfp_three_site_closure}) with
+    $R=R_4$.
 \end{proof}
 
 \begin{lemma}[Vanishing of the off-diagonal Hayashi sectors]
@@ -630,26 +347,13 @@ For fixed $k,\alpha_1,\beta_3$, the identity
          & =0.
         \label{eq:rfp_offdiagonal_vanishing}
     \end{align}
-    Together with the diagonal comparison this gives the direct-sum structure
-    of the factorized tensor: the direct sum over sectors is inherited from
-    the splitting of the middle site.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mpdo_closure_outer_contraction}
-    For $b$ in sector $k$ and $b'$ in sector $k'$ with $k\ne k'$, the Hayashi
-    block equality at off-diagonal indices gives
-    \begin{align}
-        \sum_{i_2,j_2}(U_B)_{b,i_2}
-        \rho_{i_1i_2i_3,j_1j_2j_3}
-        \overline{(U_B)_{b',j_2}}
-         & =0.
-        \notag
-    \end{align}
-    Substituting this vanishing into the expansion of
-    Lemma~\ref{thm:mpdo_closure_outer_contraction}
-    gives (\ref{eq:rfp_offdiagonal_vanishing}).
+    By the Hayashi block equality the sum in (\ref{eq:rfp_conjugated_slice}) over
+    $i_2,j_2$ vanishes for $U=U_B$, $b=(k,l,r)$ and $b'=(k',l',r')$.
 \end{proof}
 
 \begin{definition}[Sector tensors]
@@ -665,15 +369,14 @@ For fixed $k,\alpha_1,\beta_3$, the identity
     Following the factorization displayed in
     \cite[Appendix~C.2, lines~1435--1448]{Cirac2016MPDO_arXiv}, the sector
     tensors are
-    \begin{align}
+    \begin{align*}
         (l_k)_{\beta_1}
          & :=R_{\beta_3,\alpha_1}^{-1}\,p_k
         A^{(k)}_{\alpha_1,\beta_1},
-        \notag                              \\
+                              \\
         (r_k)_{\alpha_3}
          & :=B^{(k)}_{\alpha_3,\beta_3}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Zero-weight left sector tensor]
@@ -682,15 +385,14 @@ For fixed $k,\alpha_1,\beta_3$, the identity
     \lean{MPOTensor.sectorEta_eq_zero_of_target_weight_eq_zero}
     \leanok
     \uses{def:mpdo_sector_tensors}
-    If $p_k=0$, then $(l_k)_\beta=0$ for every virtual index $\beta$.
-    Consequently, $\eta_{h,k}=0$ for every sector $h$.
+    If $p_k=0$, then $(l_k)_\beta=0$ for every virtual index $\beta$, and
+    $\eta_{h,k}=0$ for every sector $h$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The scalar weight $p_k$ is a factor of every matrix entry of
-    $(l_k)_\beta$. Each neighboring operator entering sector $k$ contains
-    $(l_k)_\beta$ as its target factor.
+    The weight $p_k$ is a factor of $(l_k)_\beta$, and $(l_k)_\beta$ is a factor of
+    $\eta_{h,k}$.
 \end{proof}
 
 \begin{lemma}[Sector factorization of an injective simple tensor]
@@ -704,49 +406,17 @@ For fixed $k,\alpha_1,\beta_3$, the identity
     displayed at \cite[Appendix~C.2, lines~1435--1448]{Cirac2016MPDO_arXiv},
     the splitting of the middle site induces a direct sum over the physical
     indices for all virtual indices $\beta_1,\alpha_3$:
-    \begin{align}
-        U_B\,\kappa_{\beta_1,\alpha_3}\,U_B^\dagger
-         & =\bigoplus_k
-        (l_k)_{\beta_1}\otimes(r_k)_{\alpha_3}.
-        \label{eq:rfp_sector_factorization}
-    \end{align}
+    \begin{tnmath}
+        \[ U_B\,\kappa_{\beta_1,\alpha_3}\,U_B^\dagger
+            = \tn{ U_B : up*2 \\ \mathcal K : left=\beta_1, right=\alpha_3 \\ U_B^\dagger : down*2 }
+            = \bigoplus_k\;\tn{ l_k : left=\beta_1, right=none & r_k : left=none, right=\alpha_3 }. \]
+    \end{tnmath}
 \end{lemma}
-
-In the middle-site basis selected by $U_B$, the same factorization
-(\ref{eq:rfp_sector_factorization}) is displayed as
-\begin{center}
-    % U_B kappa U_B^dagger = bigoplus_k l_k (x) r_k: U_B splits the
-    % physical slice kappa_{beta_1,alpha_3}'s
-    % physical space into the left sector factor l_k and right sector
-    % factor r_k.  Each factor is an operator with one ket and one bra
-    % leg.  Both sides have boundary signature
-    % (virtual-west=1 | virtual-east=1 | physical-up=2 |
-    % physical-down=2).
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op,op}, cols=2]
-        \tn[skin=pill, wide=2, ports={90@1:physical, 90@2:physical}]{U_B} \\
-        \tn[skin=box, wide=2, ports={180:virtual, 0:virtual}]{\kappa_{\beta_1,\alpha_3}} \\
-        \tn[skin=pill, wide=2, ports={270@1:physical, 270@2:physical}]{U_B^\dagger}
-    \end{tenkz}
-    $ = \bigoplus_k$
-    \begin{tenkz}[cols=1, west=open]
-        \tn[skin=box, ports={90:physical, 270:physical}]{l_k}
-    \end{tenkz}
-    $ \otimes $
-    \begin{tenkz}[cols=1, east=open]
-        \tn[skin=box, ports={90:physical, 270:physical}]{r_k}
-    \end{tenkz}
-\end{center}
 
 \begin{proof}
     \leanok
     \uses{thm:mpdo_inverse_map_hayashi_sector_comparison,thm:mpdo_inverse_map_hayashi_sector_offdiagonal}
-    On a diagonal sector, the sectorwise comparison gives
-    $R_{\beta_3,\alpha_1}\widetilde\kappa^{(k)}
-        =p_kA^{(k)}B^{(k)}$, and dividing by the nonzero entry
-    $R_{\beta_3,\alpha_1}$ produces
-    $(l_k)_{\beta_1}\otimes(r_k)_{\alpha_3}$.
-    On an off-diagonal sector, the product with $R_{\beta_3,\alpha_1}$
-    vanishes, and since $R_{\beta_3,\alpha_1}\ne0$ the sector itself
-    vanishes.
+    Divide (\ref{eq:rfp_sector_comparison}) on the diagonal sectors and
+    (\ref{eq:rfp_offdiagonal_vanishing}) on the others by
+    $R_{\beta_3,\alpha_1}\ne0$.
 \end{proof}

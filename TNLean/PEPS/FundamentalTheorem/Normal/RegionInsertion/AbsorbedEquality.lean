@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
-public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
 
 /-!
 # The region-level absorbed plain equality from the per-edge conjugation identity
@@ -14,7 +14,7 @@ public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
 This file performs the first step of the normal PEPS Fundamental Theorem's final comparison
 on a single comparison region: it turns the per-edge gauge's *conjugation*-form region-inserted
 coefficient identity into the *absorbed plain* equality the region comparison
-`regionComplement_comparison` consumes (arXiv:1804.04964, Section 3, proof of Theorem 3, lines
+`regionComplement_comparison` consumes (arXiv:1804.04964, Section 4, proof of Theorem 3, lines
 1519--1571 of `Papers/1804.04964/paper_normal.tex`).
 
 The per-edge gauge engine delivers, at a region `R` with single boundary edge `f`, the
@@ -22,7 +22,7 @@ conjugation form
 
 > `regionInsertedCoeff A R f M = regionInsertedCoeff B R f (Z · M · Z⁻¹)`
 
-(`exists_regionEdgeGauge_torus_coeff`, the witness field `EdgeCoeffIdentityWitness.hidZ`).  The
+(`exists_regionEdgeGauge_of_blockingData`, `HasConjugateEdgeInsertion`).  The
 region comparison wants instead the *absorbed* form
 
 > `regionInsertedCoeff A R f M = regionInsertedCoeff (applyGauge B X) R f M`
@@ -40,9 +40,7 @@ the conjugation `Xᵀ · orient(·) · (X⁻¹)ᵀ` from
 be the orientation-adapted transpose of the engine gauge:
 when `f`'s left endpoint lies in `R`, `X = (Zᵀ)`, so the two transposes cancel;
 otherwise `X = Z⁻¹`, so the outer transpose flips the conjugation onto the same
-form.  This is the region analogue of the edge-level absorbed equality
-`post_absorption_edge_insertion_equality`, whose absorbed gauge is likewise the
-transposed engine gauge.
+form.
 
 The absorbing matrix depends on the side of `f` on which the region lies.  One absorbing
 family for all edges of the torus is constructed in
@@ -118,12 +116,12 @@ identity at a region `R` with single boundary edge `f` --- `A` inserting `M` mat
 absorbing gauge `absorbedBoundaryGauge` at `f` (and an arbitrary invertible matrix on every other
 edge, since only the gauge on `f` enters `regionInsertedCoeff … f`).
 
-This is the region analogue of `post_absorption_edge_insertion_equality`: the conjugation-form
+The conjugation-form
 coefficient identity becomes the absorbed plain equality.  The matrix reconciliation is
 `regionEdgeOrient_absorbedBoundaryGauge`; the bond cancellation is
 `regionInsertedCoeff_applyGauge`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInsertedCoeff_eq_applyGauge_of_conjIdentity (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
@@ -189,7 +187,7 @@ of the assembled configuration with the orientation-corrected matrix; cancelling
 and running over the assembled configurations and the orientation involution gives the edge-level
 identity over the bare edge `f.1`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem edgeInsertedCoeff_eq_applyGauge_of_region (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
@@ -270,7 +268,7 @@ multiplies the edge-level identity back up by the (shared) interior multiplicity
 the two directions express the region-independence the route note records: the absorbed plain
 equality over any region follows from the single edge-level identity at the boundary edge.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInsertedCoeff_eq_applyGauge_of_edge (A B : Tensor G d)
     (hbd : A.bondDim = B.bondDim)

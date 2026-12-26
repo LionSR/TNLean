@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
 public import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
-import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
 import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked

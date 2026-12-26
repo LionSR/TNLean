@@ -10,6 +10,7 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.CanonicalForm.PhysicalReindex
 import TNLean.MPS.Operator.PairAlphabet
 import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # Physical similarities of the bond-two singleton base model
@@ -265,26 +266,16 @@ def gaugeDeformedSymbolTensor (a : Fin 4) : MPSTensor 4 1 :=
   fun p ↦ ((4 / 5 : ℂ) * gaugeDeformedSymbolCoefficient p a) •
     (1 : Matrix (Fin 1) (Fin 1) ℂ)
 
-private theorem gaugeDeformedSymbolTensor_transferMap (a : Fin 4) :
-    Kraus.mapLM (gaugeDeformedSymbolTensor a) = LinearMap.id := by
-  have hsum : ∑ p : Fin 4, star ((4 / 5 : ℂ) * gaugeDeformedSymbolCoefficient p a) *
-      ((4 / 5 : ℂ) * gaugeDeformedSymbolCoefficient p a) = 1 := by
-    obtain ⟨⟨k, l⟩, rfl⟩ := (finProdFinEquiv : I × I ≃ Fin 4).surjective a
-    rw [← (finProdFinEquiv : I × I ≃ Fin 4).sum_comp, Fintype.sum_prod_type]
-    simp only [gaugeDeformedSymbolCoefficient, Equiv.symm_apply_apply, Fin.sum_univ_two]
-    fin_cases k <;> fin_cases l <;> simp [gaugeMatrix] <;> norm_num
-  apply LinearMap.ext
-  intro X
-  simp only [Kraus.transferMap_apply, gaugeDeformedSymbolTensor, Matrix.conjTranspose_smul,
-    Matrix.conjTranspose_one, smul_mul_assoc, one_mul, mul_smul_comm, mul_one, smul_smul,
-    ← Finset.sum_smul, hsum, one_smul, LinearMap.id_apply]
-
 /-- Every displayed horizontal block of the concrete deformation is a CPSV
 normal tensor. -/
 theorem gaugeDeformedSymbolTensor_isNormalTensor (a : Fin 4) :
-    MPTensor.IsNormalTensor (gaugeDeformedSymbolTensor a) :=
-  MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id
-    (gaugeDeformedSymbolTensor a) (gaugeDeformedSymbolTensor_transferMap a)
+    MPTensor.IsNormalTensor (gaugeDeformedSymbolTensor a) := by
+  refine MPSTensor.isNormalTensor_of_dim_one _ ?_
+  obtain ⟨⟨k, l⟩, rfl⟩ := (finProdFinEquiv : I × I ≃ Fin 4).surjective a
+  rw [← (finProdFinEquiv : I × I ≃ Fin 4).sum_comp, Fintype.sum_prod_type]
+  simp only [gaugeDeformedSymbolTensor, gaugeDeformedSymbolCoefficient, Equiv.symm_apply_apply,
+    Fin.sum_univ_two]
+  fin_cases k <;> fin_cases l <;> simp [gaugeMatrix] <;> norm_num
 
 private def gaugeDeformedSymbolBlocks : (a : Fin 4) → MPSTensor 4 1 :=
   gaugeDeformedSymbolTensor

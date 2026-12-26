@@ -275,7 +275,6 @@ theorem beltNormalize_image_segment (a b : ℝ × ℝ) :
 theorem beltNormalize_cellFanCenter_add (u : ℝ × ℝ) :
     beltNormalize o ℓ z (cellFanCenter o ℓ z + ((2 : ℝ) ^ ℓ / 2) • u) =
       (2 + 2 * u.1, 2 + 2 * u.2) := by
-  have hpos : (0 : ℝ) < (2 : ℝ) ^ ℓ := by positivity
   ext
   · rw [beltNormalize_fst]
     simp only [cellFanCenter, Prod.fst_add, Prod.smul_fst, smul_eq_mul]
@@ -328,7 +327,6 @@ theorem mem_beltCellMarks_of_beltNormalize_eq {v : ℝ × ℝ} {m n : ℤ} (hm :
     (h : beltNormalize o ℓ z v = (((2 * m : ℤ) : ℝ), ((2 * n : ℤ) : ℝ))) :
     v ∈ beltCellMarks o ℓ z := by
   classical
-  have hpos : (0 : ℝ) < (2 : ℝ) ^ ℓ := by positivity
   let i : Fin 3 × Fin 3 := (⟨m.toNat, by omega⟩, ⟨n.toNat, by omega⟩)
   have hmark : beltNormalize o ℓ z
       (o.1 + (2 : ℝ) ^ ℓ * z.1 + (2 : ℝ) ^ ℓ * (i.1.val : ℝ) / 2,

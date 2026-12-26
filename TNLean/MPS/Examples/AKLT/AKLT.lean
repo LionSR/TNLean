@@ -10,7 +10,6 @@ public import QICLean.Representation.ZMod2Representation
 public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import Mathlib.Analysis.Real.Sqrt
 import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Kraus.Transfer
 
 /-!
 # AKLT state as a Matrix Product State
@@ -23,7 +22,6 @@ and proves its key properties.
 
 * `akltTensor` : the AKLT MPS tensor with `A⁰ = (1/√3) σz`,
   `A¹ = (√2/√3) σ⁺`, `A² = -(√2/√3) σ⁻`
-* `akltZ2Action` : the Z₂ on-site representation via spin-1 Rx(π) rotation
 * `akltZ2Z2Action` : the Z₂ × Z₂ on-site representation via the commuting spin-1
   rotations Rx(π) and Rz(π)
 
@@ -32,7 +30,6 @@ and proves its key properties.
 * `aklt_not_isInjective` : the AKLT tensor is not 1-block injective
 * `aklt_isNormal` : the AKLT tensor is normal (2-block injective)
 * `aklt_transferMap_one` : the identity is a fixed point of the transfer map
-* `aklt_isOnSiteSymmetric_Z2` : the AKLT tensor is on-site symmetric under Z₂
 * `aklt_isOnSiteSymmetric_Z2Z2` : the AKLT tensor is on-site symmetric under
   Z₂ × Z₂, with anticommuting virtual gauges σz and iσy
 
@@ -120,91 +117,69 @@ theorem aklt_transferMap_one :
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num
 
+/-- The single-site AKLT tensor is left-canonical: `∑ Aᵢ† Aᵢ = 1`.  Together with
+right-canonicity this makes the channel both trace preserving and unital. -/
+theorem aklt_sum_conjTranspose_mul :
+    ∑ i : Fin 3, (akltTensor i)ᴴ * akltTensor i = 1 := by
+  have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by simpa using Complex.ofReal_sqrt_sq 2 (by norm_num)
+  have h3 : ((Real.sqrt 3 : ℝ) : ℂ)⁻¹ ^ 2 = 1 / 3 := by
+    rw [inv_pow]; simpa using congrArg (·⁻¹) (Complex.ofReal_sqrt_sq 3 (by norm_num))
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Fin.sum_univ_three, akltTensor, Matrix.mul_apply, Fin.sum_univ_two, div_eq_mul_inv] <;>
+    grind
+
 /-! ### Normality (2-block injectivity) -/
 
-private lemma product_in_wordSpan (i j : Fin 3) :
-    akltTensor i * akltTensor j ∈ Kraus.wordSpan akltTensor 2 := by
-  simpa [Kraus.evalWord] using Kraus.evalWord_mem_wordSpan akltTensor [i, j]
+/-- The tensors `A⁰ = diag(a, d)`, `A¹ = b |0⟩⟨1|`, `A² = c |1⟩⟨0|`. The AKLT tensor and the
+matrices of the path from the AKLT model to a product vacuum with boundary states
+(arXiv:1212.3718, equation (wMatrices), up to transposition) are of this form. -/
+def akltFamilyTensor (a d b c : ℂ) : MPSTensor 3 2 := fun i ↦
+  match i with
+  | 0 => !![a, 0; 0, d]
+  | 1 => !![0, b; 0, 0]
+  | 2 => !![0, 0; c, 0]
 
-/-- Nonzero coefficient for the off-diagonal products. -/
-private lemma aklt_coeff_ne_zero :
-    (↑(1 / Real.sqrt 3) : ℂ) * ↑(Real.sqrt 2 / Real.sqrt 3) ≠ 0 :=
-  mul_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity))
-    (Complex.ofReal_ne_zero.mpr (by positivity))
+theorem akltTensor_eq_akltFamilyTensor : akltTensor =
+    akltFamilyTensor (↑(1 / Real.sqrt 3)) (-↑(1 / Real.sqrt 3)) (↑(Real.sqrt 2 / Real.sqrt 3))
+      (-↑(Real.sqrt 2 / Real.sqrt 3)) := by
+  funext i
+  fin_cases i <;> simp [akltTensor, akltFamilyTensor]
 
-private lemma aklt_coeff_mul_self_ne_zero :
-    -((↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) * ↑(Real.sqrt 2 / Real.sqrt 3)) ≠ 0 :=
-  neg_ne_zero.mpr (mul_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity))
-    (Complex.ofReal_ne_zero.mpr (by positivity)))
-
-private lemma single_in_wordSpan {i j : Fin 3} {a b : Fin 2} {c : ℂ} (hc : c ≠ 0)
-    (h : akltTensor i * akltTensor j = c • Matrix.single a b 1) :
-    Matrix.single a b (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 :=
-  (Submodule.smul_mem_iff _ hc).mp (h ▸ product_in_wordSpan i j)
-
-private lemma single_00_in_wordSpan :
-    Matrix.single (0 : Fin 2) (0 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 := by
-  -- A¹ * A² = -(c₁²) e₀₀ for c₁ = √2/√3
-  refine single_in_wordSpan (i := 1) (j := 2) aklt_coeff_mul_self_ne_zero ?_
-  rw [Matrix.eta_fin_two (Matrix.single _ _ _)]
-  simp [akltTensor, Matrix.single, funext_iff]
-
-private lemma single_11_in_wordSpan :
-    Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 := by
-  -- A² * A¹ = -(c₁²) e₁₁
-  refine single_in_wordSpan (i := 2) (j := 1) aklt_coeff_mul_self_ne_zero ?_
-  rw [Matrix.eta_fin_two (Matrix.single _ _ _)]
-  simp [akltTensor, Matrix.single, funext_iff]
-
-private lemma single_01_in_wordSpan :
-    Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 := by
-  -- A⁰ * A¹ = (c₀ c₁) e₀₁
-  refine single_in_wordSpan (i := 0) (j := 1) aklt_coeff_ne_zero ?_
-  rw [Matrix.eta_fin_two (Matrix.single _ _ _)]
-  simp [akltTensor, Matrix.single]
-
-private lemma single_10_in_wordSpan :
-    Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 := by
-  -- A⁰ * A² = (c₀ c₁) e₁₀ (the double negation gives positive)
-  refine single_in_wordSpan (i := 0) (j := 2) aklt_coeff_ne_zero ?_
-  rw [Matrix.eta_fin_two (Matrix.single _ _ _)]
-  simp [akltTensor, Matrix.single]
-
-/-- The AKLT tensor is 2-block injective: products of length 2 span M₂(ℂ). -/
-theorem aklt_isNBlkInjective_two : Kraus.IsNBlkInjective akltTensor 2 := by
-  rw [Kraus.IsNBlkInjective]
-  apply (Submodule.eq_top_iff_forall_basis_mem
-    (Matrix.stdBasis ℂ (Fin 2) (Fin 2))).2
+/-- If the four entries are nonzero, the products of length `2` span `M₂(ℂ)`. -/
+theorem isNBlkInjective_two_akltFamilyTensor {a d b c : ℂ} (ha : a ≠ 0) (hd : d ≠ 0)
+    (hb : b ≠ 0) (hc : c ≠ 0) : Kraus.IsNBlkInjective (akltFamilyTensor a d b c) 2 := by
+  have hword (i j : Fin 3) {k l : Fin 2} {x : ℂ} (hx : x ≠ 0)
+      (h : akltFamilyTensor a d b c i * akltFamilyTensor a d b c j = x • Matrix.single k l 1) :
+      Matrix.single k l (1 : ℂ) ∈ Kraus.wordSpan (akltFamilyTensor a d b c) 2 := by
+    refine (Submodule.smul_mem_iff _ hx).mp (h ▸ ?_)
+    simpa [Kraus.evalWord] using Kraus.evalWord_mem_wordSpan (akltFamilyTensor a d b c) [i, j]
+  refine (Submodule.eq_top_iff_forall_basis_mem (Matrix.stdBasis ℂ (Fin 2) (Fin 2))).2 ?_
   rintro ⟨i, j⟩
   rw [Matrix.stdBasis_eq_single]
   fin_cases i <;> fin_cases j
-  · exact single_00_in_wordSpan
-  · exact single_01_in_wordSpan
-  · exact single_10_in_wordSpan
-  · exact single_11_in_wordSpan
+  · refine hword 1 2 (mul_ne_zero hb hc) ?_
+    ext k l; fin_cases k <;> fin_cases l <;> simp [akltFamilyTensor, Matrix.single]
+  · refine hword 0 1 (mul_ne_zero ha hb) ?_
+    ext k l; fin_cases k <;> fin_cases l <;> simp [akltFamilyTensor, Matrix.single]
+  · refine hword 0 2 (mul_ne_zero hd hc) ?_
+    ext k l; fin_cases k <;> fin_cases l <;> simp [akltFamilyTensor, Matrix.single]
+  · refine hword 2 1 (mul_ne_zero hc hb) ?_
+    ext k l; fin_cases k <;> fin_cases l <;> simp [akltFamilyTensor, Matrix.single]
+
+/-- The AKLT tensor is 2-block injective: products of length 2 span M₂(ℂ). -/
+theorem aklt_isNBlkInjective_two : Kraus.IsNBlkInjective akltTensor 2 := by
+  have h3 : ((1 / Real.sqrt 3 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
+  have h2 : ((Real.sqrt 2 / Real.sqrt 3 : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (by positivity)
+  rw [akltTensor_eq_akltFamilyTensor]
+  exact isNBlkInjective_two_akltFamilyTensor h3 (neg_ne_zero.mpr h3) h2 (neg_ne_zero.mpr h2)
 
 /-- The AKLT tensor is normal: it is `2`-block-injective. -/
 theorem aklt_isNormal : Kraus.IsNormal akltTensor :=
   ⟨2, Nat.zero_lt_succ 1, aklt_isNBlkInjective_two⟩
 
-/-! ### Z₂ on-site symmetry -/
-
-/-- The Z₂ physical action on the spin-1 basis ${|+1\rangle, |0\rangle, |-1\rangle}$:
-the generator acts as the matrix
-$\begin{pmatrix} -1 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}$. -/
-def akltZ2Action :
-    Multiplicative (ZMod 2) →* Matrix (Fin 3) (Fin 3) ℂ where
-  toFun g := if Multiplicative.toAdd g = 0 then 1
-    else !![(-1 : ℂ), 0, 0; 0, 0, 1; 0, 1, 0]
-  map_one' := by simp [toAdd_one]
-  map_mul' a b := by
-    rcases Multiplicative.zmod2_cases a with rfl | rfl <;>
-      rcases Multiplicative.zmod2_cases b with rfl | rfl <;>
-      simp only [one_mul, mul_one, toAdd_one, toAdd_ofAdd, toAdd_mul,
-        ZMod.zmod2_one_add_one, one_ne_zero, ↓reduceIte]
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one]
+/-! ### The virtual gauge of a `π`-rotation -/
 
 /-- The real antisymmetric matrix `[[0, 1], [-1, 0]]` of the AKLT gauge. -/
 def akltGaugeMat : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -230,36 +205,9 @@ private lemma akltGaugeGL_inv_val :
   rw [Matrix.GeneralLinearGroup.coe_inv, akltGaugeGL_val]
   exact Matrix.inv_eq_right_inv (by simp [akltGaugeMat, Matrix.one_fin_two])
 
-private lemma aklt_twisted_generator_eq (i : Fin 3) :
-    twistedTensor akltTensor akltZ2Action (Multiplicative.ofAdd 1) i =
-      match i with
-      | 0 => -akltTensor 0
-      | 1 => akltTensor 2
-      | 2 => akltTensor 1 := by
-  simp only [twistedTensor, akltZ2Action, MonoidHom.coe_mk, OneHom.coe_mk,
-    toAdd_ofAdd, Fin.sum_univ_three]
-  fin_cases i <;> simp [-akltTensor_zero, -akltTensor_one, -akltTensor_two]
-
-private lemma aklt_gaugeEquiv_twisted :
-    GaugeEquiv akltTensor
-      (twistedTensor akltTensor akltZ2Action (Multiplicative.ofAdd 1)) := by
-  refine ⟨akltGaugeGL, fun i => ?_⟩
-  rw [aklt_twisted_generator_eq]
-  rw [akltGaugeGL_inv_val, akltGaugeGL_val, akltGaugeMat]
-  fin_cases i <;> simp [akltTensor]
-
-/-- The AKLT tensor is on-site symmetric under Z₂ = {1, Rx(π)}. -/
-theorem aklt_isOnSiteSymmetric_Z2 :
-    IsOnSiteSymmetric akltTensor akltZ2Action := by
-  intro g
-  rcases Multiplicative.zmod2_cases g with rfl | rfl
-  · rw [twistedTensor_one]; exact fun _ _ => rfl
-  · exact aklt_gaugeEquiv_twisted.sameMPV
-
 /-! ### Z₂ × Z₂ on-site symmetry
 
-The single Z₂ above is generated by a spin-1 `π`-rotation.  Adjoining a second,
-commuting spin-1 `π`-rotation about an orthogonal axis extends the symmetry to a
+Two commuting spin-1 `π`-rotations about orthogonal axes generate a
 `Z₂ × Z₂` subgroup of `SO(3)`.  (In the basis used here the two generators are
 the matrices below; each is real orthogonal with determinant `1` and eigenvalues
 `{1, -1, -1}`, hence a `π`-rotation, but they are not the literal x- and
@@ -371,6 +319,15 @@ private lemma aklt_gauge_anticomm' :
 
 /-! #### Twists by the second and combined generators -/
 
+private lemma aklt_twisted_P1_eq (i : Fin 3) :
+    twistedTensor akltTensor akltZ2Z2Action (Multiplicative.ofAdd ((1, 0) : ZMod 2 × ZMod 2)) i =
+      match i with
+      | 0 => -akltTensor 0
+      | 1 => akltTensor 2
+      | 2 => akltTensor 1 := by
+  simp only [twistedTensor, akltZ2Z2Action_10, akltPhysP1, Fin.sum_univ_three]
+  fin_cases i <;> simp [-akltTensor_zero, -akltTensor_one, -akltTensor_two]
+
 private lemma aklt_twisted_P2_eq (i : Fin 3) :
     twistedTensor akltTensor akltZ2Z2Action (Multiplicative.ofAdd ((0, 1) : ZMod 2 × ZMod 2)) i =
       match i with
@@ -395,12 +352,7 @@ private lemma aklt_twist_P1 (i : Fin 3) :
         (Multiplicative.ofAdd ((1, 0) : ZMod 2 × ZMod 2)) i =
       (akltGaugeGL : Matrix (Fin 2) (Fin 2) ℂ) * akltTensor i *
         ((akltGaugeGL⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) := by
-  have h : twistedTensor akltTensor akltZ2Z2Action
-      (Multiplicative.ofAdd ((1, 0) : ZMod 2 × ZMod 2)) i =
-        twistedTensor akltTensor akltZ2Action (Multiplicative.ofAdd 1) i := by
-    simp only [twistedTensor, akltZ2Z2Action_10, akltPhysP1, akltZ2Action, MonoidHom.coe_mk,
-      OneHom.coe_mk, toAdd_ofAdd, one_ne_zero, ↓reduceIte]
-  rw [h, aklt_twisted_generator_eq, akltGaugeGL_inv_val, akltGaugeGL_val, akltGaugeMat]
+  rw [aklt_twisted_P1_eq, akltGaugeGL_inv_val, akltGaugeGL_val, akltGaugeMat]
   fin_cases i <;> simp [akltTensor]
 
 private lemma aklt_twist_P2 (i : Fin 3) :

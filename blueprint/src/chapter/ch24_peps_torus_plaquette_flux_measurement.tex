@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[The native plaquette walk and its physical sites]%
     \label{def:peps_torus_plaquette_flux_geometry}
     \lean{TNLean.PEPS.torusPlaquetteWalk,
@@ -5,13 +9,9 @@
         TNLean.PEPS.torusPlaquetteRegion_card}
     \leanok
     Following \cite[proof of Theorem~6.15]{Schuch2010PEPS}, on a torus with periods $L_x,L_y\ge3$, for $v=(x,y)$ (including across either seam) define the plaquette walk $p_v$ and four-site region $R_v$ by
-    \begin{align}
-        p_v & :\ (x,y)\longrightarrow(x+1,y)
-        \longrightarrow(x+1,y+1)\longrightarrow(x,y+1)
-        \longrightarrow(x,y), \notag                              \\
-        R_v & =\{(x,y),(x+1,y),(x+1,y+1),(x,y+1)\}, & |R_v| & =4.
-        \label{eq:peps_plaquette_flux_walk}
-    \end{align}
+    \begin{tnmath}
+        \[ p_v:\ \tn[lattice]{ \sites{5}{4} \\ \wire (3,2), (4,2) : red, heavy, > \\ \wire (4,2), (4,3) : red, heavy, > \\ \wire (4,3), (3,3) : red, heavy, > \\ \wire (3,3), (3,2) : red, heavy, > \\ "$v$" \at (2.75,1.7) }\qquad R_v =\{(x,y),(x+1,y),(x+1,y+1),(x,y+1)\},\quad |R_v| =4. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[A one-bond regular flux string]%
@@ -25,6 +25,10 @@
         \operatorname{Hol}_{u^{v,g}}(p_v) & =g.
         \label{eq:peps_plaquette_flux_holonomy}
     \end{align}
+    The string goes from the plaquette of $v$ to the one below it:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : face, orange \face (3,2)..(4,3) \\ : face, orange \face (3,1)..(4,2) \\ \sites{5}{4} \\ g : red \along (3.5,1.5), (3.5,2.5) \\ "$v$" \at (2.75,1.7) } \]
+    \end{tnmath}
 \end{definition}
 \begin{proof}\leanok
     Since $L_x,L_y\ge3$, the three remaining sides of $p_v$ contain vertices at height $y+1\neq y$, so their ordered edges are distinct from $(x,y)\to(x+1,y)$ and carry $1$; the reverse-ordered product along $p_v$ (Lemma~\ref{thm:peps_regular_walk_holonomy}) is $1\cdot1\cdot1\cdot g=g$.
@@ -35,7 +39,7 @@
     \lean{TNLean.PEPS.IsGIsometric.exists_torusPlaquette_physicalMeasurement,
         TNLean.PEPS.IsGIsometric.exists_torusPlaquette_holonomy_cutMeasurement}
     \leanok
-    \uses{def:peps_torus_plaquette_flux_geometry,thm:peps_closed_walk_class_physical_measurement,thm:peps_regular_boundary_route,thm:peps_regular_torus_incident_isometry,thm:peps_regular_open_region_projector}
+    \uses{thm:peps_physical_cut_column_action,def:peps_torus_plaquette_flux_geometry,thm:peps_closed_walk_class_physical_measurement,thm:peps_regular_boundary_route,thm:peps_regular_torus_incident_isometry,thm:peps_regular_open_region_projector}
     On a torus with periods $L_x,L_y\ge3$ and a regular $G$-isometric local tensor for a finite group $G$ (\cite[proof of Theorem~6.15]{Schuch2010PEPS}; see \cite{gap:rmp_peps_quantum_double_g_isometry}), at every $v$ there exists a complete orthogonal projective measurement $\{Q_C\}_C\cup\{Q_\perp\}$ ($Q_i=Q_i^\dagger\ge0$, $Q_iQ_j=\delta_{ij}Q_i$, $\sum_CQ_C+Q_\perp=I$) on the four spins of $R_v$ such that for every bond assignment $u$, crossing configuration $\theta$, twisted open column $\psi_{u,\theta}$, and globally contracted cut matrix $M_u$ across $R_v$,
     \begin{align}
         Q_C\psi_{u,\theta}
@@ -48,7 +52,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Passing regular $G$-isometry to incident-edge coordinates via Lemma~\ref{thm:peps_regular_torus_incident_isometry} and applying Lemma~\ref{thm:peps_closed_walk_class_physical_measurement} to the connected walk $p_v$ on $R_v$ gives (\ref{eq:peps_plaquette_holonomy_measurement}); factoring $M_u$ across $\partial R_v$ via Lemma~\ref{thm:peps_regular_boundary_route} and Lemma~\ref{thm:peps_regular_open_region_projector} gives (\ref{eq:peps_plaquette_arbitrary_closed_measurement}).
+    Passing regular $G$-isometry to incident-edge coordinates via Lemma~\ref{thm:peps_regular_torus_incident_isometry} and applying Lemma~\ref{thm:peps_closed_walk_class_physical_measurement} to the connected walk $p_v$ on $R_v$ gives (\ref{eq:peps_plaquette_holonomy_measurement}); by Lemma~\ref{thm:peps_physical_cut_column_action} the same operators act on the cut matrix: factoring $M_u$ across $\partial R_v$ via Lemma~\ref{thm:peps_regular_boundary_route} and Lemma~\ref{thm:peps_regular_open_region_projector} gives (\ref{eq:peps_plaquette_arbitrary_closed_measurement}).
 \end{proof}
 
 \begin{lemma}[Detection of a native one-bond flux string]%
@@ -58,11 +62,10 @@
     \leanok
     \uses{thm:peps_torus_plaquette_holonomy_measurement,def:peps_torus_plaquette_flux_insertion,thm:peps_regular_open_region_projector}
     Under the hypotheses of Lemma~\ref{thm:peps_torus_plaquette_holonomy_measurement} (\cite[Theorem~6.15]{Schuch2010PEPS}), the measurement $\{Q_C\}_C\cup\{Q_\perp\}$ on $R_v$ satisfies, for the cut matrix $M_{v,g}=M_{u^{v,g}}$ of every one-bond flux string $u^{v,g}$,
-    \begin{align}
+    \begin{align*}
         Q_CM_{v,g}      & =\mathbf1_{\{[g]=C\}}M_{v,g}, &
         Q_\perp M_{v,g} & =0.
-        \label{eq:peps_plaquette_flux_closed_measurement}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Substitute (\ref{eq:peps_plaquette_flux_holonomy}) into (\ref{eq:peps_plaquette_arbitrary_closed_measurement}).
@@ -90,12 +93,11 @@
     \lean{TNLean.PEPS.IsGIsometric.exists_torusPlaquette_allSides_cutMeasurement}
     \leanok
     \uses{thm:peps_torus_plaquette_holonomy_measurement,def:peps_torus_plaquette_all_sides_insertion}
-    Under the hypotheses of Lemma~\ref{thm:peps_torus_plaquette_holonomy_measurement} (\cite[proof of Theorem~6.15]{Schuch2010PEPS}, without asserting parent-Hamiltonian excitation membership), the single measurement $\{Q_C\}_C\cup\{Q_\perp\}$ on $R_v$ (independent of $i,g$) satisfies, for all $i\in\{0,1,2,3\}$, $g\in G$, and $M_{v,i,g}=M_{u^{v,i,g}}$,
-    \begin{align}
+    Under the hypotheses of Lemma~\ref{thm:peps_torus_plaquette_holonomy_measurement} (\cite[proof of Theorem~6.15]{Schuch2010PEPS}), the single measurement $\{Q_C\}_C\cup\{Q_\perp\}$ on $R_v$ (independent of $i,g$) satisfies, for all $i\in\{0,1,2,3\}$, $g\in G$, and $M_{v,i,g}=M_{u^{v,i,g}}$,
+    \begin{align*}
         Q_CM_{v,i,g}      & =\mathbf1_{\{[g]=C\}}M_{v,i,g}, &
         Q_\perp M_{v,i,g} & =0.
-        \label{eq:peps_plaquette_all_sides_measurement}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Substitute (\ref{eq:peps_plaquette_all_sides_holonomy}) into (\ref{eq:peps_plaquette_arbitrary_closed_measurement}).
@@ -107,10 +109,9 @@
     \leanok
     \uses{thm:peps_torus_plaquette_holonomy_measurement}
     Under Lemma~\ref{thm:peps_torus_plaquette_holonomy_measurement} (\cite[Theorem~6.15]{Schuch2010PEPS}), if bond assignments $u,w$ satisfy $[\operatorname{Hol}_u(p_v)]\neq[\operatorname{Hol}_w(p_v)]$, then
-    \begin{align}
+    \begin{align*}
         M_u^\dagger M_w & =0.
-        \label{eq:peps_plaquette_class_orthogonality}
-    \end{align}
+    \end{align*}
 \end{corollary}
 \begin{proof}\leanok
     For $C=[\operatorname{Hol}_u(p_v)]$, (\ref{eq:peps_plaquette_arbitrary_closed_measurement}) gives $Q_CM_u=M_u$ and $Q_CM_w=0$, so $M_u^\dagger M_w=(Q_CM_u)^\dagger M_w=M_u^\dagger Q_CM_w=0$.

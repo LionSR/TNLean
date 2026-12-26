@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import TNLean.MPS.Preparation.Correlations.WindowClustering
+import TNLean.MPS.CanonicalForm.Correlation.WindowClustering
 import Mathlib.Algebra.Order.Field.GeomSum
 import TNLean.MPS.Tensor.VarianceOfAverages
 import QICLean.Analysis.Norm.MatrixToEuclidean
@@ -91,7 +91,7 @@ theorem exists_norm_sub_inner_smul_sq_le_mpv [NeZero D] {A : MPSTensor d D} {L�
     exists_norm_mpvExpectation_mul_sub_mul_le hL1 hL hA hρ hρfix hρtr hmax hr hr1.le hM
   have hr0 : 0 ≤ r := (norm_nonneg _).trans hr.le
   refine ⟨2 * M ^ 2 + C * (2 * (1 / (1 - r))), ?_, ?_⟩
-  · have : 0 < 1 - r := by linarith
+  · have := sub_pos.2 hr1
     positivity
   intro w Δ n N hw hwΔ hn hne X hX hXM c γ hc
   set χ : MPVSpace (Fin d) N := ((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N
@@ -102,10 +102,7 @@ theorem exists_norm_sub_inner_smul_sq_le_mpv [NeZero D] {A : MPSTensor d D} {L�
   have hnorm : ∀ k, ‖Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ) (Xk k)‖ ≤ M := fun k ↦
     (ManyBody.norm_placeAlong_le (X := fun _ ↦ Fin d) _ X).trans hXM
   set f : ℕ → ℝ := fun j ↦ (if j = 0 then 2 * M ^ 2 else 0) + C * (r ^ j + r ^ (n - j))
-  have hf : ∀ j, 0 ≤ f j := fun j ↦ by
-    simp only [f]
-    have : 0 ≤ (if j = 0 then 2 * M ^ 2 else 0) := by split_ifs <;> positivity
-    positivity
+  have hf : ∀ j, 0 ≤ f j := fun j ↦ by simp only [f]; split_ifs <;> positivity
   have hmain := MPSPreparation.norm_sub_inner_smul_sq_le (fun k ↦ Matrix.toEuclideanLin (Xk k))
     (fun k ↦ Matrix.isSymmetric_toEuclideanLin_iff.mpr
       (ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin d) _ hX)) hχ c hc f hf
@@ -115,75 +112,39 @@ theorem exists_norm_sub_inner_smul_sq_le_mpv [NeZero D] {A : MPSTensor d D} {L�
       have : 0 ≤ C * (r ^ 0 + r ^ n) := by positivity
       linarith)
     (fun k l hkl ↦ by
-      obtain ⟨j, hj⟩ : ∃ j, l.val = k.val + j :=
-        ⟨l.val - k.val, by have := Fin.lt_def.mp hkl; omega⟩
-      have hj1 : 1 ≤ j := by have := Fin.lt_def.mp hkl; omega
-      have hjn : j < n := by have := l.isLt; omega
-      have hjk : l.val - k.val = j := by omega
-      rw [hjk]
-      -- positions
-      set p := k.val * Δ with hp
+      have hkl' := Fin.lt_def.mp hkl
+      have hln := l.isLt
+      set j := l.val - k.val with hjdef
+      have hj : l.val = k.val + j := by omega
+      -- Both gaps between the two windows on the ring have at least as many sites as blocks.
+      have hgap : ∀ i, 1 ≤ i → i + w ≤ i * Δ := fun i hi ↦ by nlinarith
+      set p := k.val * Δ
       set q := l.val * Δ with hq
-      have hqp : q = p + j * Δ := by rw [hq, hp, hj, Nat.add_mul]
-      have hjΔ : j ≤ j * Δ := Nat.le_mul_of_pos_right j (by omega)
-      have hjΔw : j * Δ ≥ (j - 1) * Δ + Δ := by
-        rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hj1]
-      have hlast : (l.val + 1) * Δ ≤ n * Δ := Nat.mul_le_mul_right _ l.isLt
-      rw [Nat.succ_mul] at hlast
-      have hnj : (n - j) * Δ + j * Δ ≤ n * Δ := by
-        rw [← Nat.add_mul, Nat.sub_add_cancel hjn.le]
-      have hnjΔ : n - j ≤ (n - j - 1) * Δ + 1 := by
-        have : n - j - 1 ≤ (n - j - 1) * Δ := Nat.le_mul_of_pos_right _ (by omega)
-        omega
-      have hnjΔ' : (n - j - 1) * Δ + Δ = (n - j) * Δ := by
-        rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel (by omega)]
-      have hjΔ' : j - 1 ≤ (j - 1) * Δ := Nat.le_mul_of_pos_right _ (by omega)
-      set g := j * Δ - w with hg
-      set h := N - q - w with hh
+      have hqp : q = p + j * Δ := by rw [hq, hj, Nat.add_mul]
+      have hnj : (n - j) * Δ + j * Δ = n * Δ := by
+        rw [← Nat.add_mul, Nat.sub_add_cancel (by omega)]
+      have hlast := (hwin l).2
+      have hg1 := hgap j (by omega)
+      have hh1 := hgap (n - j) (by omega)
+      set g := j * Δ - w
+      set h := N - q - w
       have hN : p + (w + g + w + h) = N := by omega
-      have hg1 : 1 ≤ g := by omega
-      have hh1 : 1 ≤ h + p := by omega
       have hpos : p + (w + g) = q := by omega
-      have hcl := hclus w hw X X hXM hXM p g h N hN hg1 hh1
+      have hcl := hclus w X X hXM hXM p g h N hN (by omega) (by omega)
       simp only [hpos] at hcl
-      have hcov : ⟪χ, Matrix.toEuclideanLin (Xk k) (Matrix.toEuclideanLin (Xk l) χ)⟫_ℂ -
-          ⟪χ, Matrix.toEuclideanLin (Xk k) χ⟫_ℂ * ⟪χ, Matrix.toEuclideanLin (Xk l) χ⟫_ℂ =
-          mpvExpectation A N
-              (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow p (by omega)) X *
-                ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow q (by omega)) X) -
-            mpvExpectation A N
-                (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow p (by omega)) X) *
-              mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-                (ManyBody.chainWindow q (by omega)) X) := by
-        rw [← Matrix.toEuclideanLin_mul_apply]
-        rfl
-      rw [hcov]
+      rw [← Matrix.toEuclideanLin_mul_apply]
       refine hcl.trans ?_
-      have hg' : j ≤ g := by omega
-      have hh' : n - j ≤ h + p := by omega
-      have e1 : r ^ g ≤ r ^ j := pow_le_pow_of_le_one hr0 hr1.le hg'
-      have e2 : r ^ (h + p) ≤ r ^ (n - j) := pow_le_pow_of_le_one hr0 hr1.le hh'
-      have hj0 : j ≠ 0 := by omega
-      simp only [f, hj0, ite_false, zero_add]
+      have e1 : r ^ g ≤ r ^ j := pow_le_pow_of_le_one hr0 hr1.le (by omega)
+      have e2 : r ^ (h + p) ≤ r ^ (n - j) := pow_le_pow_of_le_one hr0 hr1.le (by omega)
+      simp only [f, show j ≠ 0 by omega, ite_false, zero_add]
       gcongr)
   refine hmain.trans ?_
   gcongr
-  have hsplit : ∑ j ∈ Finset.range n, f j =
-      ∑ j ∈ Finset.range n, (if j = 0 then 2 * M ^ 2 else 0) +
-        C * (∑ j ∈ Finset.range n, r ^ j + ∑ j ∈ Finset.range n, r ^ (n - j)) := by
-    simp only [f, Finset.sum_add_distrib, ← Finset.mul_sum]
-  rw [hsplit]
-  have h1 : ∑ j ∈ Finset.range n, (if j = 0 then 2 * M ^ 2 else 0) ≤ 2 * M ^ 2 := by
-    rw [Finset.sum_ite_eq' (Finset.range n) 0]
-    split_ifs
-    · exact le_rfl
-    · positivity
-  have h2 := sum_range_pow_le hr0 hr1 n
-  have h3 := sum_range_pow_sub_le hr0 hr1 n
-  have : C * (∑ j ∈ Finset.range n, r ^ j + ∑ j ∈ Finset.range n, r ^ (n - j)) ≤
-      C * (2 * (1 / (1 - r))) := by
-    gcongr
-    linarith
-  linarith
+  simp only [f, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq']
+  have h1 : (if 0 ∈ Finset.range n then 2 * M ^ 2 else 0) ≤ 2 * M ^ 2 := by
+    split_ifs <;> [exact le_rfl; positivity]
+  rw [two_mul (1 / (1 - r))]
+  gcongr
+  exacts [sum_range_pow_le hr0 hr1 n, sum_range_pow_sub_le hr0 hr1 n]
 
 end MPSTensor

@@ -358,7 +358,7 @@ theorem jointMixedPeriodicPhasePenalty_le_twice
     Finset.sum_add_distrib, Finset.sum_sub_distrib,
     sum_toEuclideanLin_translationInvariant_term_jointMixedRowWeight hN,
     sum_toEuclideanLin_translationInvariant_term_jointMixedColumnWeight hN] at h
-  simpa only [jointMixedPeriodicPhasePenalty, ManyBody.Interaction.hamiltonian, map_sum,
+  simpa only [jointMixedPeriodicPhasePenalty, ManyBody.LocalInteraction.hamiltonian, map_sum,
     Finset.sum_add_distrib, Finset.sum_sub_distrib, two_smul] using h
 
 /-- Every row phase commutes with every actual translated endpoint term. -/
@@ -397,8 +397,7 @@ theorem jointMixedPeriodicPhasePenalty_commute
       (Matrix.toEuclideanLin
         (translationInvariant N
           (jointMixedEndpointParentInteraction A₀ A₁ 0)).hamiltonian) := by
-  have : NeZero N := ⟨by omega⟩
-  rw [ManyBody.Interaction.hamiltonian, map_sum]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
   apply Commute.sum_right
   intro i _
   apply Commute.sum_left

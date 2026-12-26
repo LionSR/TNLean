@@ -1,6 +1,6 @@
 \section{Refinement with an accuracy-dependent window}
 
-\begin{lemma}[Refinement by an actual clipped polynomial]
+\begin{lemma}[Refinement by a clipped polynomial]
     \label{thm:aklv_variable_window_refinement}
     \lean{TNLean.MPS.AreaLaw.exists_aklv_variable_window_filtered_output}
     \leanok
@@ -15,10 +15,10 @@
     Choose any window with $s\ge6$ and $a+s+1\le L$, with central cut
     $k=a+\lfloor s/2\rfloor$, with the regional conventions recorded in
     \cite{gap:aklv13_two_block_robustness}. Then $q\ge2$ and $g\le1$.
-    The genuine three regional minima and centered ground energy
+    The three regional minima and centered ground energy
     $E_0\in[0,6]$ can be chosen before $t$ so that the following holds.
 
-    For every $t\ge1024+16\log(1/g)$, the actual two-exterior clipped
+    For every $t\ge1024+16\log(1/g)$, the two-exterior clipped
     Hamiltonian $B_t$ is positive, has norm at most $2t+s$, and has a
     unit ground vector $\phi_t$ with energy $E_t\ge0$ such that
     \begin{align*}
@@ -37,7 +37,7 @@
         \left(2\exp\left(-2\ell\sqrt{\frac{9g}{10(2t+s)}}\right)\right)^2.
     \end{align*}
     There is a real polynomial $p$ of degree exactly $\ell$, with
-    $p(E_t)=1$, such that the actual operator $K=p(B_t)$ fixes $\phi_t$,
+    $p(E_t)=1$, such that the operator $K=p(B_t)$ fixes $\phi_t$,
     has $\operatorname{OSR}_k(K)\le D_{s,\ell}$ and satisfies $Kx\ne0$.
     There is a scalar $c$ with $|c|=1$ such that
     $\psi=cKx/\|Kx\|$ satisfies

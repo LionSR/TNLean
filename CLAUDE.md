@@ -4,7 +4,7 @@ This file provides guidance to AI coding assistants working with code in this re
 
 ## Project Overview
 
-TNLean is a Lean 4 formalization of the mathematics of tensor networks: matrix product states (MPS), their canonical forms and gauge structure, and the theorems that classify them — including the **Fundamental Theorem of Matrix Product States** and **Quantum Wielandt theory**. Built on Mathlib v4.37.0-rc2. The finite-dimensional quantum-channel theory this rests on (following Wolf's *Quantum Channels & Operations*) no longer lives in this repository; it is developed in the companion library [QICLean](https://github.com/LionSR/QICLean), which TNLean depends on. Blueprint diagrams are drawn by the companion package [tenkz](https://github.com/LionSR/tenkz), pinned from `tenkz.toml` and fetched with `python3 scripts/tenkz/fetch_tenkz.py`.
+TNLean is a Lean 4 formalization of the mathematics of tensor networks: matrix product states (MPS), their canonical forms and gauge structure, and the theorems that classify them — including the **Fundamental Theorem of Matrix Product States** and **Quantum Wielandt theory**. Built on Mathlib v4.38.0-rc1. The finite-dimensional quantum-channel theory this rests on (following Wolf's *Quantum Channels & Operations*) no longer lives in this repository; it is developed in the companion library [QICLean](https://github.com/LionSR/QICLean), which TNLean depends on. Blueprint diagrams are drawn by the companion package [tenkz](https://github.com/LionSR/tenkz), pinned from `tenkz.toml` and fetched with `python3 scripts/tenkz/fetch_tenkz.py`.
 
 ## Build Commands
 
@@ -34,12 +34,12 @@ python3 scripts/tenkz/fetch_tenkz.py
 
 ## Lean Toolchain & Dependencies
 
-- **Lean**: v4.37.0-rc2 (pinned in `lean-toolchain`)
-- **Mathlib**: v4.37.0-rc2
+- **Lean**: v4.38.0-rc1 (pinned in `lean-toolchain`)
+- **Mathlib**: v4.38.0-rc1
 - **checkdecls**: Blueprint declaration checker (PatrickMassot/checkdecls)
 - **CSLib**: query-complexity framework for the running-time statements of the
   ground-state algorithm (leanprover/cslib, pinned at the commit that moved it
-  to Lean v4.37.0-rc2; only `Cslib/Algorithms/Lean/Query/` is imported; move
+  to Lean v4.38.0-rc1; only `Cslib/Algorithms/Lean/Query/` is imported; move
   the pin with the next toolchain bump)
 
 ### Lean Options (lakefile.toml)
@@ -65,7 +65,7 @@ spectral results, and channel-generic Kraus/Wielandt APIs. See
 | `Network/` | Contractions of tensors whose links carry their own virtual alphabets: on multigraphs (`DependentBond/`) and on parties (`Party/`), the distributed operator contraction (`DistributedContraction/`), the factor at one party from its incident labels (`IncidentFactor/`), and its sampled approximation (`SampledApproximation/`) |
 | `MPS/Tensor/`, `MPS/Transfer/`, `MPS/Operator/` | MPS tensors, words, gauges and blocking; transfer maps, primitivity, Wielandt bounds, spectra, overlaps; matrix product operators |
 | `MPS/CanonicalForm/`, `MPS/FundamentalTheorem/`, `MPS/ParentHamiltonian/` | Canonical forms, bases of normal tensors, periodic tensors; the fundamental theorems; parent Hamiltonians, ground spaces and gaps |
-| `MPS/Symmetry/`, `MPS/MPDO/`, `MPS/MPU/`, `MPS/Preparation/`, `MPS/AreaLaw/`, `MPS/RFP/` | Independent of one another: symmetries, density operators, matrix product unitaries, preparation circuits, the one-dimensional area law and its polynomial approximation, renormalization fixed points |
+| `MPS/Symmetry/`, `MPS/MPDO/`, `MPS/MPU/`, `MPS/Preparation/`, `MPS/AreaLaw/`, `MPS/RFP/` | Independent of one another, except that `MPS/Symmetry/` stands above `MPS/AreaLaw/`: symmetries, density operators, matrix product unitaries, preparation circuits, the one-dimensional area law and its polynomial approximation, renormalization fixed points |
 | `PEPS/Graph/`, `PEPS/Tensor/`, `PEPS/Injectivity/`, `PEPS/FundamentalTheorem/`, `PEPS/ParentHamiltonian/`, `PEPS/AreaLaw/`, `PEPS/Approximation/` | The two-dimensional theory, in this order, above `MPS/ParentHamiltonian/` |
 | `MPS/Examples/`, `PEPS/Examples/` | Named models |
 

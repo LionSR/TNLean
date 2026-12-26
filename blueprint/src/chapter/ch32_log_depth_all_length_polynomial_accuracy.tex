@@ -1,6 +1,11 @@
 \subsection{Polynomial accuracy at every sufficiently large length}
 \label{subsec:ldp_all_length_polynomial_accuracy}
 
+\begin{tntensors}
+    \tndeclare{V_1,V_2,V_M}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{\omega_\rho}{matrix, orange}
+\end{tntensors}
+
 \begin{definition}[The prescribed remainder-absorbing construction]%
     \label{def:ldp_all_length_polynomial_state}
     \lean{MPSPreparation.polynomialBlockLength,
@@ -10,23 +15,19 @@
     \uses{def:ldp_block_isometry_state,def:prep_pair_product_state}
     Let $A$ be a tensor with a positive definite transfer fixed matrix
     $\rho$ of trace one, and let $\xi,\eta>0$. For $N\geq2$, put
-    \begin{align}
-        q=\left\lceil2\xi(1+\eta)\log N\right\rceil.
-        \label{eq:ldp_all_length_polynomial_block}
-    \end{align}
+    $q=\left\lceil2\xi(1+\eta)\log N\right\rceil$.
     If $q\leq N$, put $M=\lfloor N/q\rfloor$ and take $M-1$ blocks of
-    length $q$ and one block of length $q'=q+(N\bmod q)$, following the block prescription in
+    length $q$ and one block of length $q'=q+(N\bmod q)$
     \cite[Supplemental Material, proof of Theorem~1]{Malz2024Preparation}.
     Let $V_k$ be the partial isometry in the polar decomposition of
     the tensor on the $k$th block,
     and let $\omega_\rho$ be the fixed-point pair. Define
-    \begin{align}
-        \psi_{N,\eta}=\left(\bigotimes_{k=1}^{M}V_k\right)
-        \left(\bigotimes_{k=1}^{M}\omega_\rho\right).
-        \label{eq:ldp_all_length_polynomial_state}
-    \end{align}
-    If $q>N$, let $\psi_{N,\eta}$ be the normalized periodic state itself, extending the prescription to short chains via the
-    one-block preparation theorem.
+    \begin{tnmath}
+        \[ \psi_{N,\eta}
+            = \tn[trace]{ & V_1 & & & V_2 & & & & V_M & \\
+                \omega_\rho & \lrcorner & \llcorner & \omega_\rho & \lrcorner & \llcorner & \cdots & \omega_\rho & \lrcorner & \llcorner }. \]
+    \end{tnmath}
+    If $q>N$, let $\psi_{N,\eta}$ be the normalized periodic state itself.
 \end{definition}
 
 \begin{lemma}[The blocks partition the chain]%
@@ -39,8 +40,7 @@
 \begin{proof}
     \leanok
     \uses{def:ldp_all_length_polynomial_state}
-    Writing $N=Mq+r$ with $0\leq r<q$ and $M\geq1$ gives
-    $(M-1)q+(q+r)=N$, and the final block satisfies $q\leq q'<2q$.
+    $N=Mq+r=(M-1)q+(q+r)$ with $r=N\bmod q$ and $M\geq1$.
 \end{proof}
 
 \begin{lemma}[All-length polynomial accuracy and logarithmic depth]%
@@ -58,16 +58,14 @@
     $\psi_{N,\eta}$ in Definition~\ref{def:ldp_all_length_polynomial_state}
     is a unit vector prepared from a product state by a local circuit
     of depth $T$ satisfying
-    \begin{align}
+    \begin{align*}
         1-\left|\langle\psi_{N,\eta}\mid\phi_N\rangle\right|
-          & \leq C N^{-\eta},\label{eq:ldp_all_length_polynomial_error} \\
+          & \leq C N^{-\eta}, &
         T & \leq c(1+\eta)\log N.
-        \label{eq:ldp_all_length_polynomial_depth}
-    \end{align}
-    The constants and threshold are chosen before $\eta$ and $N$.
-    As recorded in \cite{gap:mswc24_polynomial_accuracy_uniform_blocks}, this establishes the $\xi>0$ case of the polynomial accuracy asserted after
-    Lemma~1 of \cite{Malz2024Preparation} without a divisibility
-    restriction, whereas zero correlation length remains outside this construction.
+    \end{align*}
+    This is the case $\xi>0$ of the polynomial accuracy asserted after
+    Lemma~1 of \cite{Malz2024Preparation}, without a divisibility
+    restriction \cite{gap:mswc24_polynomial_accuracy_uniform_blocks}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -85,11 +83,8 @@
         \leq C N e^{-(1+\eta)\log N}=C N^{-\eta}.
     \end{align*}
     The state has unit norm, and its preparation depth is at most
-    $2C_bq$. Since $q\leq2\xi(1+\eta)\log N+1$ and
-    $(1+\eta)\log N\geq\log2$, this depth is bounded by a constant times
-    $(1+\eta)\log N$.
-
-    If $q>N$, exact preparation gives zero error and depth at most
-    $C_eN\leq C_eq$. The same ceiling estimate gives the depth bound, so the single constant
+    $2C_bq$. If $q>N$, exact preparation gives zero error and depth at most
+    $C_eN\leq C_eq$. Since $q\leq2\xi(1+\eta)\log N+1$ and
+    $(1+\eta)\log N\geq\log2$, the constant
     $c=(2C_b+C_e+1)(2\xi+1/\log2)$ works in both cases.
 \end{proof}

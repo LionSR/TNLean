@@ -27,7 +27,7 @@ open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- The canonical reference size of an arbitrary actual incidence.
@@ -130,7 +130,7 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- Absorb a common matrix on each virtual leg of a physical tensor.
@@ -212,7 +212,7 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- The leg index of a horizontal/vertical incoming/outgoing port.
@@ -397,7 +397,7 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- Uniform local scaling of the actual repeated tensor has degree equal

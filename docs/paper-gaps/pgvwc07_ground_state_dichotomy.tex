@@ -1,0 +1,79 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\title{The Bond Dimension of Frustration-Free Ground States Without Uniqueness}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{The source statement}
+
+The last theorem of \cite{PerezGarcia2007Matrix}, lines~2243--2268 of
+\path{Papers/quant-ph_0608197/MPSarchive.tex}, considers a
+translation-invariant local Hamiltonian $H_N=\sum_{i=1}^N\tau^i(h)$ that is
+frustration free for every $N$. It asserts that the bond dimension $D$ of any
+of its exact ground states is either independent of $N$ or larger than
+$O(N^{1/3})$. The ground state is not assumed to be unique.
+
+\section{A counterexample}
+
+Let $h=(\Id-\mathrm{SWAP})/2$ on two sites with $d=2$, so that $h\ge0$, and let
+$v_1,v_2,\ldots\in\C^2$ be pairwise linearly independent. Every
+$v^{\otimes N}$ has zero energy, and so has
+\begin{align}
+    \psi_{m,N} & =\sum_{j=1}^m v_j^{\otimes N}.
+    \label{eq:pgvwc07_ground_state_dichotomy_sum}
+\end{align}
+The $m$ matrices of size one that give the terms of
+(\ref{eq:pgvwc07_ground_state_dichotomy_sum}) form a representation with
+$D=m$. Conversely, the vectors $v_1^{\otimes n},\ldots,v_m^{\otimes n}$ are
+linearly independent for $m\le n+1$: for each $j$ a product of $m-1$ linear
+forms, each vanishing on one of the other vectors, separates $v_j^{\otimes n}$
+from the others. Hence for $m\le\lfloor N/2\rfloor+1$ the Schmidt rank of
+$\psi_{m,N}$ across half of the ring is $m$. A periodic representation of bond
+dimension $D$ has Schmidt rank at most $D^2$ across this cut. The least bond
+dimension therefore satisfies
+\begin{align}
+    \sqrt m & \le D_{\min}(\psi_{m,N})\le m.
+    \label{eq:pgvwc07_ground_state_dichotomy_bounds}
+\end{align}
+With $m=\lfloor\log_2N\rfloor$ and $N\ge2$ this is unbounded in $N$ and smaller
+than every power of $N$, so neither alternative holds.
+
+\section{What the proof gives}
+
+The proof starts from a representation with $N-L$ above the length at which the
+words of the canonical blocks span all block-diagonal matrices, where $L$ is
+the range of $h$, and concludes that the same matrices give a ground state for
+every larger ring. This statement is correct and does not need uniqueness. Let
+$h\ge0$ have range $L$, let $A_1,\ldots,A_r$ be tensors, and let
+$c_1,\ldots,c_r\ne0$. Suppose that the words of length $N-L$ of
+$A_1\oplus\cdots\oplus A_r$ span all block-diagonal matrices and that
+$\sum_jc_jV^{(N)}(A_j)$ has zero energy. Then $h$ annihilates every vector
+$\sum_i\tr(XA_j^{i_1}\cdots A_j^{i_L})\ket{i_1\cdots i_L}$, and each
+$V^{(N')}(A_j)$ has zero energy for every
+$N'\ge L$.\footnote{\leanid{MPSTensor.boundary_eq_zero_of_toEuclideanLin_hamiltonian_translationInvariant_eq_zero},
+    \leanid{MPSTensor.toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_of_map_groundSpace_le_ker}.}
+
+The inference from this statement to the printed theorem fails. The matrices
+for $N$ sites give one family of ground states for the larger rings, but the
+given ground states on those rings need not belong to it. In
+(\ref{eq:pgvwc07_ground_state_dichotomy_sum}) the first $m$ product states
+continue to every larger ring, while the given state there has more terms.
+
+\section{The role of uniqueness}
+
+Theorem~5 of \cite{Sanz2010Quantum} adds the hypothesis that the ground state is
+unique for every $N$. The family obtained from one ring then is the given
+one, up to scalars, on all large rings, and the dichotomy
+holds.\footnote{\leanid{MPSTensor.eventually_fixed_mps_or_prime_length_bound}.}
+Its quantifiers and constants are discussed in
+\path{docs/paper-gaps/spwc10_ground_state_dichotomy_quantifiers.tex}.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

@@ -5,7 +5,7 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Rings.EisensteinCertificates
+public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
 public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
 public import TNLean.MPS.FundamentalTheorem.Compression.FlagGauge
 import TNLean.MPS.Examples.Z3.Z3AnomalousFusion
@@ -169,7 +169,7 @@ def udRemainderEis (i : Fin 3 × Fin 3) : Matrix (Fin 4) (Fin 4) EisensteinInt :
 theorem ud_remainder_eq (i : Fin 3 × Fin 3) :
     ud_compression.remainder i = complexOfEisenstein (udRemainderEis i) := by
   rw [MultiBlockCompression.remainder_oneSlot _ oneSlotMem, ud_left_eq, ud_right_eq, udStack_eq,
-    udTarget_eq, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_sub]
+    udTarget_eq, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_sub]
   rfl
 
 /-- The three letters carrying the nonzero remainder matrices of `U ⊗ U† → δ`. -/
@@ -197,15 +197,15 @@ Theorem 7.7(vi). -/
 theorem ud_evalWord_remainder_eq_zero (w : List (Fin 3 × Fin 3)) (hw : 3 ≤ w.length) :
     Kraus.evalWord ud_compression.remainder w = 0 := by
   refine evalWord_eq_zero_of_triple_mul_eq_zero _ (fun a b c => ?_) w hw
-  rw [ud_remainder_eq, ud_remainder_eq, ud_remainder_eq, ← complexOfEisenstein_mul,
-    ← complexOfEisenstein_mul, udRemainder_triple, complexOfEisenstein_zero]
+  rw [ud_remainder_eq, ud_remainder_eq, ud_remainder_eq, ← Matrix.complexOfRing_mul,
+    ← Matrix.complexOfRing_mul, udRemainder_triple, Matrix.complexOfRing_zero]
 
 /-- The nilpotency order of the remainder of `U ⊗ U† → δ` is exactly three, as recorded in the data
 file (§2.2): the product of the remainder letters `(0, 0)` and `(1, 1)` does not vanish. -/
 theorem ud_remainder_mul_ne_zero :
     ud_compression.remainder (0, 0) * ud_compression.remainder (1, 1) ≠ 0 := by
-  rw [ud_remainder_eq, ud_remainder_eq, ← complexOfEisenstein_mul]
-  exact complexOfEisenstein_ne_zero (by decide)
+  rw [ud_remainder_eq, ud_remainder_eq, ← Matrix.complexOfRing_mul]
+  exact Matrix.complexOfRing_ne_zero eisensteinToComplex_injective (by decide)
 
 /-- The selected sitewise intertwining equations of the right certificate of `U ⊗ U† → δ`. -/
 def udRightRows : Fin 4 → (Fin 3 × Fin 3) × Fin 4 × Fin 1 :=
@@ -229,8 +229,8 @@ private theorem udRight_certificate :
 exists at the level of words but not site by site. -/
 theorem ud_right_intertwiner_eq_zero (X : Matrix (Fin 4) (Fin 1) ℂ)
     (hX : ∀ i, udStack i * X = X * identityTensor i) : X = 0 :=
-  right_intertwiner_eq_zero_of_eisenstein udStackEis udStack_eq identityEis (fun _ => rfl)
-    udRightRows _ (by decide) udRight_certificate X hX
+  right_intertwiner_eq_zero_of_ringCertificate eisensteinToComplex udStackEis udStack_eq identityEis
+    (fun _ => rfl) udRightRows _ (eisensteinToComplex_ne_zero (by decide)) udRight_certificate X hX
 
 /-- The selected sitewise intertwining equations of the left certificate of `U ⊗ U† → δ`. -/
 def udLeftRows : Fin 4 → (Fin 3 × Fin 3) × Fin 4 × Fin 1 :=
@@ -254,8 +254,8 @@ private theorem udLeft_certificate :
 /-- **No nonzero left sitewise intertwiner for `U ⊗ U† → δ`** (data file §2.2). -/
 theorem ud_left_intertwiner_eq_zero (Y : Matrix (Fin 1) (Fin 4) ℂ)
     (hY : ∀ i, Y * udStack i = identityTensor i * Y) : Y = 0 :=
-  left_intertwiner_eq_zero_of_eisenstein udStackEis udStack_eq identityEis (fun _ => rfl)
-    udLeftRows _ (by decide) udLeft_certificate Y hY
+  left_intertwiner_eq_zero_of_ringCertificate eisensteinToComplex udStackEis udStack_eq identityEis
+    (fun _ => rfl) udLeftRows _ (eisensteinToComplex_ne_zero (by decide)) udLeft_certificate Y hY
 
 /-- **The fusion rule `U ⊗ U† → δ` as an identity of periodic operators** at every positive length
 (data file §2.2). -/
@@ -336,7 +336,7 @@ def duRemainderEis (i : Fin 3 × Fin 3) : Matrix (Fin 4) (Fin 4) EisensteinInt :
 theorem du_remainder_eq (i : Fin 3 × Fin 3) :
     du_compression.remainder i = complexOfEisenstein (duRemainderEis i) := by
   rw [MultiBlockCompression.remainder_oneSlot _ oneSlotMem, du_left_eq, du_right_eq, duStack_eq,
-    duTarget_eq, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_sub]
+    duTarget_eq, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_sub]
   rfl
 
 /-- The three letters carrying the nonzero remainder matrices of `U† ⊗ U → δ`. -/
@@ -364,15 +364,15 @@ Theorem 7.7(vi). -/
 theorem du_evalWord_remainder_eq_zero (w : List (Fin 3 × Fin 3)) (hw : 3 ≤ w.length) :
     Kraus.evalWord du_compression.remainder w = 0 := by
   refine evalWord_eq_zero_of_triple_mul_eq_zero _ (fun a b c => ?_) w hw
-  rw [du_remainder_eq, du_remainder_eq, du_remainder_eq, ← complexOfEisenstein_mul,
-    ← complexOfEisenstein_mul, duRemainder_triple, complexOfEisenstein_zero]
+  rw [du_remainder_eq, du_remainder_eq, du_remainder_eq, ← Matrix.complexOfRing_mul,
+    ← Matrix.complexOfRing_mul, duRemainder_triple, Matrix.complexOfRing_zero]
 
 /-- The nilpotency order of the remainder of `U† ⊗ U → δ` is exactly three, as recorded in the data
 file (§2.3): the product of the remainder letter `(0, 0)` with itself does not vanish. -/
 theorem du_remainder_mul_ne_zero :
     du_compression.remainder (0, 0) * du_compression.remainder (0, 0) ≠ 0 := by
-  rw [du_remainder_eq, ← complexOfEisenstein_mul]
-  exact complexOfEisenstein_ne_zero (by decide)
+  rw [du_remainder_eq, ← Matrix.complexOfRing_mul]
+  exact Matrix.complexOfRing_ne_zero eisensteinToComplex_injective (by decide)
 
 /-- The selected sitewise intertwining equations of the right certificate of `U† ⊗ U → δ`. -/
 def duRightRows : Fin 4 → (Fin 3 × Fin 3) × Fin 4 × Fin 1 :=
@@ -396,8 +396,8 @@ private theorem duRight_certificate :
 exists at the level of words but not site by site. -/
 theorem du_right_intertwiner_eq_zero (X : Matrix (Fin 4) (Fin 1) ℂ)
     (hX : ∀ i, duStack i * X = X * identityTensor i) : X = 0 :=
-  right_intertwiner_eq_zero_of_eisenstein duStackEis duStack_eq identityEis (fun _ => rfl)
-    duRightRows _ (by decide) duRight_certificate X hX
+  right_intertwiner_eq_zero_of_ringCertificate eisensteinToComplex duStackEis duStack_eq identityEis
+    (fun _ => rfl) duRightRows _ (eisensteinToComplex_ne_zero (by decide)) duRight_certificate X hX
 
 /-- The selected sitewise intertwining equations of the left certificate of `U† ⊗ U → δ`. -/
 def duLeftRows : Fin 4 → (Fin 3 × Fin 3) × Fin 4 × Fin 1 :=
@@ -421,8 +421,8 @@ private theorem duLeft_certificate :
 /-- **No nonzero left sitewise intertwiner for `U† ⊗ U → δ`** (data file §2.3). -/
 theorem du_left_intertwiner_eq_zero (Y : Matrix (Fin 1) (Fin 4) ℂ)
     (hY : ∀ i, Y * duStack i = identityTensor i * Y) : Y = 0 :=
-  left_intertwiner_eq_zero_of_eisenstein duStackEis duStack_eq identityEis (fun _ => rfl)
-    duLeftRows _ (by decide) duLeft_certificate Y hY
+  left_intertwiner_eq_zero_of_ringCertificate eisensteinToComplex duStackEis duStack_eq identityEis
+    (fun _ => rfl) duLeftRows _ (eisensteinToComplex_ne_zero (by decide)) duLeft_certificate Y hY
 
 /-- **The fusion rule `U† ⊗ U → δ` as an identity of periodic operators** at every positive length
 (data file §2.3). -/

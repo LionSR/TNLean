@@ -11,7 +11,7 @@ public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 import TNLean.Algebra.ComplexOfInt
-import TNLean.MPS.Symmetry.StringOrder.StringOrder
+import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 import QICLean.Kraus.Transfer
@@ -148,62 +148,23 @@ private lemma cluster_prod_11 :
 
 /-! ### Normality (length-2 blocked injectivity) -/
 
-private lemma cluster_product_in_wordSpan (i j : Fin 2) :
-    clusterTensor i * clusterTensor j ∈ Kraus.wordSpan clusterTensor 2 := by
-  simpa [Kraus.evalWord] using Kraus.evalWord_mem_wordSpan clusterTensor [i, j]
-
-private lemma cluster_single_00_in_wordSpan :
-    Matrix.single (0 : Fin 2) (0 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan clusterTensor 2 := by
-  have h : Matrix.single (0 : Fin 2) (0 : Fin 2) (1 : ℂ) =
-      clusterTensor 0 * clusterTensor 0 + clusterTensor 1 * clusterTensor 0 := by
-    rw [cluster_prod_00, cluster_prod_10]
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [Matrix.single, Matrix.add_apply, smul_eq_mul]; norm_num
-  rw [h]
-  exact Submodule.add_mem _ (cluster_product_in_wordSpan 0 0) (cluster_product_in_wordSpan 1 0)
-
-private lemma cluster_single_10_in_wordSpan :
-    Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan clusterTensor 2 := by
-  have h : Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ) =
-      clusterTensor 0 * clusterTensor 0 - clusterTensor 1 * clusterTensor 0 := by
-    rw [cluster_prod_00, cluster_prod_10]
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [Matrix.single, Matrix.sub_apply, smul_eq_mul]; norm_num
-  rw [h]
-  exact Submodule.sub_mem _ (cluster_product_in_wordSpan 0 0) (cluster_product_in_wordSpan 1 0)
-
-private lemma cluster_single_01_in_wordSpan :
-    Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan clusterTensor 2 := by
-  have h : Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ) =
-      clusterTensor 0 * clusterTensor 1 - clusterTensor 1 * clusterTensor 1 := by
-    rw [cluster_prod_01, cluster_prod_11]
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [Matrix.single, Matrix.sub_apply, smul_eq_mul]; norm_num
-  rw [h]
-  exact Submodule.sub_mem _ (cluster_product_in_wordSpan 0 1) (cluster_product_in_wordSpan 1 1)
-
-private lemma cluster_single_11_in_wordSpan :
-    Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan clusterTensor 2 := by
-  have h : Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) =
-      clusterTensor 0 * clusterTensor 1 + clusterTensor 1 * clusterTensor 1 := by
-    rw [cluster_prod_01, cluster_prod_11]
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [Matrix.single, Matrix.add_apply, smul_eq_mul]; norm_num
-  rw [h]
-  exact Submodule.add_mem _ (cluster_product_in_wordSpan 0 1) (cluster_product_in_wordSpan 1 1)
-
 /-- The cluster tensor is `2`-block injective: products of length `2` span `M₂(ℂ)`. -/
 theorem cluster_isNBlkInjective_two : Kraus.IsNBlkInjective clusterTensor 2 := by
-  rw [Kraus.IsNBlkInjective]
-  apply (Submodule.eq_top_iff_forall_basis_mem
-    (Matrix.stdBasis ℂ (Fin 2) (Fin 2))).2
-  rintro ⟨i, j⟩
-  rw [Matrix.stdBasis_eq_single]
-  fin_cases i <;> fin_cases j
-  · exact cluster_single_00_in_wordSpan
-  · exact cluster_single_01_in_wordSpan
-  · exact cluster_single_10_in_wordSpan
-  · exact cluster_single_11_in_wordSpan
+  have hw (i j : Fin 2) : clusterTensor i * clusterTensor j ∈ Kraus.wordSpan clusterTensor 2 := by
+    simpa [Kraus.evalWord] using Kraus.evalWord_mem_wordSpan clusterTensor [i, j]
+  rw [Kraus.IsNBlkInjective, eq_top_iff]
+  intro M _
+  have hM : M = (M 0 0 + M 1 0) • (clusterTensor 0 * clusterTensor 0) +
+      (M 0 0 - M 1 0) • (clusterTensor 1 * clusterTensor 0) +
+      (M 0 1 + M 1 1) • (clusterTensor 0 * clusterTensor 1) +
+      (M 1 1 - M 0 1) • (clusterTensor 1 * clusterTensor 1) := by
+    rw [cluster_prod_00, cluster_prod_10, cluster_prod_01, cluster_prod_11]
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp <;> ring
+  rw [hM]
+  exact add_mem (add_mem (add_mem (Submodule.smul_mem _ _ (hw 0 0))
+    (Submodule.smul_mem _ _ (hw 1 0))) (Submodule.smul_mem _ _ (hw 0 1)))
+    (Submodule.smul_mem _ _ (hw 1 1))
 
 /-- The cluster tensor is normal: it is `2`-block-injective. -/
 theorem cluster_isNormal : Kraus.IsNormal clusterTensor :=
@@ -226,22 +187,17 @@ private lemma clusterBlocked_apply (i : Fin 4) :
   simp only [clusterBlocked, Kraus.block_apply]
   simp [List.ofFn_succ, List.ofFn_zero, Kraus.evalWord]
 
-private lemma finFunctionFinEquiv_symm_val (i : Fin 4) (j : Fin 2) :
-    ((finFunctionFinEquiv.symm i : Fin 2 → Fin 2) j : ℕ) =
-      i.val / 2 ^ (j : ℕ) % 2 := by
-  simp only [finFunctionFinEquiv_symm_apply_val]
-
 private lemma decode_0 : (finFunctionFinEquiv.symm (0 : Fin 4) : Fin 2 → Fin 2) = ![0, 0] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 private lemma decode_1 : (finFunctionFinEquiv.symm (1 : Fin 4) : Fin 2 → Fin 2) = ![1, 0] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 private lemma decode_2 : (finFunctionFinEquiv.symm (2 : Fin 4) : Fin 2 → Fin 2) = ![0, 1] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 private lemma decode_3 : (finFunctionFinEquiv.symm (3 : Fin 4) : Fin 2 → Fin 2) = ![1, 1] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 /-- The blocked letter `A⁰A⁰ = (1/√2)|+⟩⟨0|`. -/
 @[simp] lemma clusterBlocked_zero :
@@ -632,7 +588,7 @@ arXiv:0802.0447; see
 theorem cluster_hasStringOrder (g : Multiplicative (ZMod 2 × ZMod 2)) :
     HasStringOrder clusterBlocked (clusterZ2Z2Action g)
       ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) :=
-  hasStringOrder_of_symmetric_injective clusterBlocked clusterBlocked_isInjective
+  hasStringOrder_of_symmetric_normal clusterBlocked clusterBlocked_isInjective.isNormal
     clusterZ2Z2Action cluster_isOnSiteSymmetric_Z2Z2 clusterZ2Z2Action_unitary g
     ((1 / 2 : ℂ) • 1) maximallyMixed_posDef maximallyMixed_trace
     clusterBlocked_adjoint_fixes_maximallyMixed clusterBlocked_transferMap_one

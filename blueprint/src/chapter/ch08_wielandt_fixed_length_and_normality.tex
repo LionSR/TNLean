@@ -1,12 +1,10 @@
 \section{Fixed-length matrix spanning}\label{sec:lemma2b}
 
-Eigenvector spreading establishes the cumulative vector span
-$K_{D-1}(A,\varphi)=\C^D$ (\cite[Lemma~2(a)]{Sanz2010Quantum}).
-To obtain block injectivity, this cumulative span is promoted to an exact
-fixed-length matrix span $S_{n_0}(A)=\MN{D}$.
+The cumulative vector span
+$K_{D-1}(A,\varphi)=\C^D$ (\cite[Lemma~2(a)]{Sanz2010Quantum}) is promoted to a
+matrix span $S_{n_0}(A)=\MN{D}$ of one exact length.
 Supporting word-product results appear in
-Section~\ref{sec:app_wielandt_exact_word_support}, and the blocked fixed-length
-construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
+Section~\ref{sec:app_wielandt_exact_word_support}.
 
 \begin{lemma}[Fixed-length vector spanning implies matrix spanning]%
     \label{thm:lemma2b_assembly}
@@ -15,9 +13,7 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
     \uses{def:word_span}
     Assume:
     \begin{enumerate}
-        \item $H_n(A,\varphi)=\C^D$
-              (length-$n$ word products applied to $\varphi$
-              span all of~$\C^D$), and
+        \item $H_n(A,\varphi)=\C^D$, and
         \item for each standard basis vector $e_j$, the rank-one operator
               $\ketbra{\varphi}{e_j}$ lies in $S_m(A)$.
     \end{enumerate}
@@ -27,22 +23,12 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 \begin{proof}
     \leanok
     \uses{lem:word_span_mul}
-    Fix a matrix unit $E_{ij}$.
-    By hypothesis~(1), there exists $M_i\in S_n(A)$
-    with $M_i\varphi=e_i$.
-    By hypothesis~(2), $\ketbra{\varphi}{e_j}\in S_m(A)$.
-    Their product satisfies
-    \begin{align}
-        M_i\ketbra{\varphi}{e_j}
-         & =\ketbra{M_i\varphi}{e_j}
-        =\ketbra{e_i}{e_j}
-        =E_{ij}.
-        \notag
-    \end{align}
-    Lemma~\ref{lem:word_span_mul} therefore gives
-    $E_{ij}\in S_{n+m}(A)$.
-    Since the matrix units span $\MN{D}$,
-    $S_{n+m}(A)=\MN{D}$.
+    By~(1) there is $M_i\in S_n(A)$ with $M_i\varphi=e_i$, and $\ketbra{\varphi}{e_j}\in S_m(A)$ by~(2). Hence
+    \begin{tnmath}
+        \[ E_{ij} = \tn{ - & |e_i\rangle } \ \tn{ \langle e_j| & - }
+            = \tn{ M_i & |\varphi\rangle } \ \tn{ \langle e_j| & - } \in S_{n+m}(A) \]
+    \end{tnmath}
+    by Lemma~\ref{lem:word_span_mul}, and the matrix units span $\MN{D}$.
 \end{proof}
 
 \begin{lemma}[Block injectivity and blocked-tensor injectivity]
@@ -56,9 +42,8 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{proof}
     \leanok
-    The blocked physical alphabet is a reindexing of words of length $L$.
-    Decoding blocked indices therefore identifies the two spanning families,
-    and hence the two injectivity conditions are equivalent.
+    The two families of matrices are the same,
+    \tninline{ \tn{ A^{[L]} : up[heavy] } = \tn{ A & A & \cdots & A } }.
 \end{proof}
 
 \begin{lemma}[Blocking transfer]\label{lem:blocking_transfer}
@@ -74,14 +59,9 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 \begin{proof}
     \leanok
     \uses{lem:isNBlkInjective_iff_blockTensor_isInjective}
-    By the blocked-tensor definition (\ref{eq:mps_blocked_tensor}), each
-    length-$n$ word in the blocked alphabet
-    $\{0,\ldots,d^L-1\}$ decodes to a length-$nL$ word
-    in the original alphabet $\{0,\ldots,d-1\}$, so
-    $S_n(A^{[L]})\subseteq S_{nL}(A)$.
-    For $n=1$, the $d^L$ blocked letters are indexed by the length-$L$ words
-    of $A$, giving $S_1(A^{[L]})=S_L(A)$, which proves the stated
-    equivalence.
+    By (\ref{eq:mps_blocked_tensor}), a word of length $n$ in the letters of $A^{[L]}$ is a word of length $nL$ in
+    those of $A$, so $S_n(A^{[L]})\subseteq S_{nL}(A)$. For $n=1$ all words of length $L$ occur, and
+    $S_1(A^{[L]})=S_L(A)$.
 \end{proof}
 
 \begin{lemma}[Bounded injective blocking for left-canonical normal tensors]%
@@ -100,19 +80,12 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{proof}
     \leanok
-    Normality is eventual full Kraus rank, so
-    Lemma~\ref{thm:wielandt_proposition_three} gives paper primitivity.
-    Theorem~\ref{thm:wielandt_general} then yields
-    \begin{align}
-        \iota(A)
-         & \le(D^2-\krausrk(A)+1)D^2.
-        \notag
-    \end{align}
-    Trace preservation gives a nonzero Kraus operator, hence
-    $\krausrk(A)\ge1$ and the right-hand side is at most $D^4$.
-    Setting $L=\iota(A)$ gives $L>0$ and $S_L(A)=\MN{D}$ by definition.
-    Lemma~\ref{lem:blocking_transfer} identifies the latter equality with
-    one-site injectivity of $A^{[L]}$.
+    By
+    Lemma~\ref{thm:wielandt_proposition_three} and Theorem~\ref{thm:wielandt_general},
+    $\iota(A)\le(D^2-\krausrk(A)+1)D^2$.
+    Trace preservation gives a nonzero Kraus operator, so
+    $\krausrk(A)\ge1$ and the bound is at most $D^4$.
+    Take $L=\iota(A)$ and apply Lemma~\ref{lem:blocking_transfer}.
 \end{proof}
 
 \begin{theorem}[Exact quantum-Wielandt blocking length]
@@ -128,9 +101,59 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 \begin{proof}
     \leanok
     \uses{thm:bounded_injective_blocking_normal_left_canonical,thm:wordspan_blk_inj_succ}
-    Bounded injective blocking provides $L$ with
-    $0<L\le D^4$ and $S_L(A)=\MN{D}$. Writing $D^4=L+k$, induction on $k$ via
-    positive-length propagation at each step gives $S_{L+k}(A)=\MN{D}$.
+    Lemma~\ref{thm:bounded_injective_blocking_normal_left_canonical} provides $L$ with
+    $0<L\le D^4$ and $S_L(A)=\MN{D}$, and Lemma~\ref{thm:wordspan_blk_inj_succ} passes from $L$ to $D^4$.
+\end{proof}
+
+\begin{lemma}[Rescaling invariance of block injectivity and normality]
+    \label{thm:normality_rescaling_invariance}
+    \lean{MPSTensor.wordSpan_smul_eq, MPSTensor.isNBlkInjective_smul_iff,
+        MPSTensor.isNormal_smul_iff}
+    \leanok
+    \uses{def:word_span,def:l_blk_injective,def:normal}
+    Let $\zeta\neq0$ and let $A$ be a tensor.  For every $N$ the length-$N$
+    word spans of $A$ and of $\zeta A$ agree, so $\zeta A$ is $N$-block
+    injective exactly when $A$ is, and $\zeta A$ is normal exactly when $A$ is.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:eval_word_smul}
+    A word of length $N$ in $\zeta A$ is that of $A$ times $\zeta^{N}\neq0$.
+\end{proof}
+
+\begin{lemma}[A normal tensor has a nonzero matrix]
+    \label{thm:normal_tensor_nonzero_matrix}
+    \lean{MPSTensor.exists_apply_ne_zero_of_isNormal}
+    \leanok
+    \uses{def:normal}
+    Let $D>0$ and let $A$ be a normal tensor.  Then $A^i\neq0$ for at least
+    one $i$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:l_blk_injective}
+    If every $A^i$ vanished, so would every word of positive length, whereas those of some length $N>0$ span
+    $\MN{D}\neq0$.
+\end{proof}
+
+\begin{lemma}[Normality alone gives an irreducible tensor]
+    \label{thm:normal_irreducible_tensor}
+    \lean{MPSTensor.isIrreducibleFamily_of_isNormal}
+    \leanok
+    \uses{def:normal,def:has_inv_proj,def:irreducible_tensor}
+    Let $A$ be a normal tensor, with no normalization imposed on $A$.  Then
+    $A$ has no nontrivial invariant projection, so $A$ is
+    irreducible in the sense of Definition~\ref{def:irreducible_tensor}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:paper_primitive_of_full_kraus_rank}
+    By Lemma~\ref{thm:paper_primitive_of_full_kraus_rank}, the words of one
+    positive length $N$ applied to a nonzero $\varphi$ span $\C^D$. So an invariant subspace that contains some
+    $\varphi\neq0$ is $\C^D$.
 \end{proof}
 
 \begin{theorem}[Equivalent forms of normality]
@@ -138,7 +161,7 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
     \lean{MPSTensor.isNBlkInjective_pow_four_of_isNormal,
         MPSTensor.normality_tfae}
     \leanok
-    \uses{def:normal,def:l_blk_injective,thm:normalized_primitive_gauge,thm:exact_pow_four_block_injectivity_normal_left_canonical,thm:normality_rescaling_invariance,lem:gauge_invariance_block_injective,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
+    \uses{def:normal,def:l_blk_injective,thm:normal_irreducible_tensor,thm:normal_tensor_nonzero_matrix,thm:tp_data_irreducible,thm:gauge_invariance_normal,thm:exact_pow_four_block_injectivity_normal_left_canonical,thm:normality_rescaling_invariance,lem:gauge_invariance_block_injective,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
     Let $A$ be an MPS tensor with bond dimension $D>0$; no normalization is
     assumed. The following are equivalent:
     \begin{enumerate}
@@ -151,10 +174,13 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{proof}
     \leanok
-    \uses{thm:normalized_primitive_gauge,thm:exact_pow_four_block_injectivity_normal_left_canonical,thm:normality_rescaling_invariance,lem:gauge_invariance_block_injective,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
-    For (1)$\Rightarrow$(3), a nonzero rescaling of $A$ is gauge equivalent to a
-    left-canonical normal tensor (Lemma~\ref{thm:normalized_primitive_gauge}),
-    which is $D^4$-block injective by
+    \uses{thm:normal_irreducible_tensor,thm:normal_tensor_nonzero_matrix,thm:tp_data_irreducible,thm:gauge_invariance_normal,thm:exact_pow_four_block_injectivity_normal_left_canonical,thm:normality_rescaling_invariance,lem:gauge_invariance_block_injective,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
+    For (1)$\Rightarrow$(3), $A$ is irreducible by
+    Lemma~\ref{thm:normal_irreducible_tensor} and has a nonzero matrix by
+    Lemma~\ref{thm:normal_tensor_nonzero_matrix}, so
+    Lemma~\ref{thm:tp_data_irreducible} makes a nonzero multiple of $A$ gauge
+    equivalent to a left-canonical tensor $B$. Rescaling and gauging preserve
+    normality, so $B$ is normal, hence $D^4$-block injective by
     Theorem~\ref{thm:exact_pow_four_block_injectivity_normal_left_canonical};
     block injectivity is invariant under the gauge and the rescaling.
     Positive-length propagation gives (3)$\Rightarrow$(2), and (2)$\Rightarrow$(1)
@@ -174,29 +200,8 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 \begin{proof}
     \leanok
     \uses{def:l_blk_injective,thm:word_span_add_exact}
-    By induction on $m$, Lemma~\ref{thm:word_span_add_exact} gives
-    $S_{mN+N}(A)=S_{mN}(A)S_N(A)$, and the product of the full matrix
-    algebra with itself is again the full matrix algebra.
-\end{proof}
-
-\begin{lemma}[Common exact block-injectivity length]
-    \label{thm:common_exact_block_injectivity_normal_left_canonical}
-    \lean{MPSTensor.%
-        exists_common_isNBlkInjective_of_isNormal_leftCanonical}
-    \leanok
-    \uses{def:l_blk_injective,def:normal,thm:bounded_injective_blocking_normal_left_canonical,thm:exact_block_injectivity_positive_multiple}
-    Let $(A_j)_{j=1}^g$ be a finite family of positive-bond-dimension,
-    left-canonical normal tensors. There is a positive integer $L$ such that
-    every $A_j$ is $L$-block injective.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:exact_block_injectivity_positive_multiple}
-    Applying
-    Lemma~\ref{thm:bounded_injective_blocking_normal_left_canonical} to each
-    block yields a positive block-injectivity length per block; the product of
-    these finitely many positive lengths is a common positive multiple, and
-    exact block injectivity persists under positive multiples.
+    Induct on $m$, using that
+    $S_{mN+N}(A)=S_{mN}(A)S_N(A)$ by Lemma~\ref{thm:word_span_add_exact}.
 \end{proof}
 
 \begin{corollary}[Uniform injective blocking for finite normal families]%
@@ -213,10 +218,8 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{proof}
     \leanok
-    Each normal tensor is block injective at some positive length. The
-    product of the finitely many resulting positive lengths is a common
-    positive multiple, under which injectivity persists by positive further
-    blocking.
+    Each normal tensor is block injective at some positive length, and then at every positive multiple. Take the product
+    of these finitely many lengths.
 \end{proof}
 
 \subsection{Shitov's quadratic quantum Wielandt bound}%
@@ -229,10 +232,7 @@ library~\cite{QICLean2026Blueprint}. The results below specialize that bound to
 normal MPS tensors, improving the quartic length $D^4$ of
 Theorem~\ref{thm:normality_equivalent_forms} to $\max(1,D^2+2D-3)$ without
 left-canonical normalization or finiteness of the physical alphabet. Here
-$D^2+2D-3$ denotes the truncated natural difference $\max(0,D^2+2D-3)$, which
-equals $D^2+2D-3\ge5$ for $D\ge2$ and $0$ for $D\le1$, so
-$\max(1,D^2+2D-3)$ is positive for every $D\ge0$ and coincides with
-$D^2+2D-3$ whenever $D\ge2$.
+$D^2+2D-3$ stands for $\max(0,D^2+2D-3)$, which is $0$ for $D\le1$ and at least $5$ for $D\ge2$.
 
 \begin{lemma}[Positive full-Kraus-rank index and the Wielandt threshold]%
     \label{lem:i_index_eq_max_one_wielandt_index}
@@ -243,27 +243,19 @@ $D^2+2D-3$ whenever $D\ge2$.
     Let $A$ be a normal MPS tensor of bond dimension~$D$, and let
     $q_{\mathrm{W}}(A)=\min\{q\in\N:S_m(A)=\MN{D}\text{ for all }m\ge q\}$
     be its quantum Wielandt threshold~\cite{QICLean2026Blueprint}. Then
-    \begin{align}
-        \iota(A)
-         & =\max\bigl(1,q_{\mathrm{W}}(A)\bigr).
-        \notag
-    \end{align}
+    $\iota(A)=\max\bigl(1,q_{\mathrm{W}}(A)\bigr)$.
     If in addition $D\ge2$, then $\iota(A)=q_{\mathrm{W}}(A)$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:wordspan_blk_inj_succ,lem:wordspan_zero_ne_top}
-    Since $A$ is normal, the positive length $n=\max(1,q_{\mathrm{W}}(A))$
-    satisfies $S_n(A)=\MN{D}$, giving $\iota(A)\le\max(1,q_{\mathrm{W}}(A))$.
-    Conversely, normality makes the defining set of $\iota(A)$ nonempty, so
-    $\iota(A)\ge1$ and $S_{\iota(A)}(A)=\MN{D}$; upward propagation from a
-    positive length (Lemma~\ref{thm:wordspan_blk_inj_succ}) yields
-    $S_m(A)=\MN{D}$ for every $m\ge\iota(A)$, hence
-    $q_{\mathrm{W}}(A)\le\iota(A)$ and
-    $\max(1,q_{\mathrm{W}}(A))\le\iota(A)$. When $D\ge2$,
-    Lemma~\ref{lem:wordspan_zero_ne_top} gives $S_0(A)\neq\MN{D}$, ruling out
-    $q_{\mathrm{W}}(A)=0$ and hence giving $\iota(A)=q_{\mathrm{W}}(A)$.
+    For $n=\max(1,q_{\mathrm{W}}(A))$ one has $S_n(A)=\MN{D}$, so $\iota(A)\le n$.
+    Conversely, $\iota(A)\ge1$ and $S_{\iota(A)}(A)=\MN{D}$ by normality, so
+    $S_m(A)=\MN{D}$ for every $m\ge\iota(A)$ by Lemma~\ref{thm:wordspan_blk_inj_succ}, and
+    $q_{\mathrm{W}}(A)\le\iota(A)$. When $D\ge2$,
+    $S_0(A)\neq\MN{D}$ by Lemma~\ref{lem:wordspan_zero_ne_top}, so
+    $q_{\mathrm{W}}(A)\ge1$.
 \end{proof}
 
 \begin{theorem}[Shitov's quadratic bounds for the channel indices]%
@@ -280,26 +272,20 @@ $D^2+2D-3$ whenever $D\ge2$.
          & \le\iota(A)\le\max(1,D^2+2D-3),
         \label{eq:wielandt_shitov_indices}
     \end{align}
-    and whenever $D\ge2$ this reduces to
-    $q(\E_A)\le\iota(A)\le D^2+2D-3$. In particular, if $A$ has a finite
+    and $\max(1,D^2+2D-3)=D^2+2D-3$ whenever $D\ge2$. In particular, this bound on $q(\E_A)$ holds if $A$ has a finite
     physical alphabet, bond dimension $D>0$, satisfies
     $\sum_i(A^i)^\dagger A^i=\Id$, and has an irreducible transfer map $\E_A$
-    whose only peripheral eigenvalue is~$1$, then
-    $q(\E_A)\le\max(1,D^2+2D-3)$ (and $q(\E_A)\le D^2+2D-3$ when $D\ge2$).
+    whose only peripheral eigenvalue is~$1$.
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{lem:i_index_eq_max_one_wielandt_index,thm:q_index_le_i_index}
     Corollary~\cite[``Quadratic bound for Kraus word spans and the Wielandt
-        index'']{QICLean2026Blueprint} gives $q_{\mathrm{W}}(A)\le D^2+2D-3$.
-    Substituting this into Lemma~\ref{lem:i_index_eq_max_one_wielandt_index}
-    yields $\iota(A)\le\max(1,D^2+2D-3)$, and Lemma~\ref{thm:q_index_le_i_index}
-    then gives~(\ref{eq:wielandt_shitov_indices}). When $D\ge2$, one has
-    $D^2+2D-3\ge5\ge1$, so $\max(1,D^2+2D-3)=D^2+2D-3$. Under the primitive
-    channel hypotheses, normality holds by
-    Theorem~\cite[``Primitive irreducible channels'']{QICLean2026Blueprint},
-    reducing the final claim to the normal case.
+        index'']{QICLean2026Blueprint} gives $q_{\mathrm{W}}(A)\le D^2+2D-3$. Now
+    Lemmas~\ref{lem:i_index_eq_max_one_wielandt_index} and~\ref{thm:q_index_le_i_index} give the bounds on $\iota(A)$ and
+    $q(\E_A)$. Under the last hypotheses $A$ is normal by
+    Theorem~\cite[``Primitive irreducible channels'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{corollary}[Quadratic block injectivity of normal MPS tensors]%
@@ -329,13 +315,9 @@ $D^2+2D-3$ whenever $D\ge2$.
 \begin{proof}
     \leanok
     \uses{lem:isNBlkInjective_iff_blockTensor_isInjective}
-    The map $n\mapsto\max(0,n^2+2n-3)$ is nondecreasing on~$\N$, so $D\le K$
-    and $L\ge K^2+2K-3$ imply $L\ge D^2+2D-3$, whence
+    If $D\le K$ and $L\ge K^2+2K-3$, then $L\ge D^2+2D-3$, and
     Corollary~\cite[``Quadratic bound for Kraus word spans and the Wielandt
-        index'']{QICLean2026Blueprint} gives $S_L(A)=\MN{D}$. Setting $K=D$ and
-    using $D^2+2D-3\le\max(1,D^2+2D-3)$ gives claim~(2), with
-    $\max(1,D^2+2D-3)=D^2+2D-3$ when $D\ge2$. Claim~(3) follows from
-    $S_k(A)=\MN{D}$ by
+        index'']{QICLean2026Blueprint} gives $S_L(A)=\MN{D}$. Claim~(2) is the case $K=D$. Claim~(3) follows by
     Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective}.
 \end{proof}
 
@@ -359,13 +341,11 @@ $D^2+2D-3$ whenever $D\ge2$.
 \begin{proof}
     \leanok
     \uses{cor:shitov_quadratic_block_injectivity,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
-    Corollary~\ref{cor:shitov_quadratic_block_injectivity} yields
-    (1)$\Rightarrow$(3). Since $\max(1,D^2+2D-3)>0$,
-    Lemma~\ref{thm:wordspan_blk_inj_succ} propagates block injectivity to all
-    larger lengths, giving (3)$\Rightarrow$(2). Choosing a positive length
-    above the eventual threshold yields (2)$\Rightarrow$(1), and
+    Corollary~\ref{cor:shitov_quadratic_block_injectivity} gives
+    (1)$\Rightarrow$(3), Lemma~\ref{thm:wordspan_blk_inj_succ} gives (3)$\Rightarrow$(2), since
+    $\max(1,D^2+2D-3)>0$, and (2)$\Rightarrow$(1) is clear.
     Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective} identifies~(1)
-    with~(4). When $D\ge2$, $\max(1,D^2+2D-3)=D^2+2D-3$.
+    with~(4).
 \end{proof}
 
 \begin{corollary}[Uniform quadratic common blocking for normal families]%
@@ -386,13 +366,9 @@ $D^2+2D-3$ whenever $D\ge2$.
 \begin{proof}
     \leanok
     \uses{cor:shitov_quadratic_block_injectivity,lem:isNBlkInjective_iff_blockTensor_isInjective}
-    Applying Corollary~\ref{cor:shitov_quadratic_block_injectivity}(1) to each
-    $A_x$ with $K=D_{\max}$ gives $L$-block injectivity of every $A_x$ for all
-    $L\ge D_{\max}^2+2D_{\max}-3$. For finite~$X$, taking
-    $L=\max(1,D_{\max}^2+2D_{\max}-3)$ gives $L>0$ and simultaneous $L$-block
-    injectivity of all~$A_x$, and
-    Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective} gives one-site
-    injectivity of every $A_x^{[L]}$.
+    Apply Corollary~\ref{cor:shitov_quadratic_block_injectivity}(1) to each $A_x$ with $K=D_{\max}$. For finite~$X$, take
+    $L=\max(1,D_{\max}^2+2D_{\max}-3)$ and apply
+    Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective}.
 \end{proof}
 
 \begin{remark}[Rank-one extraction and fixed-length spanning]
@@ -400,21 +376,10 @@ $D^2+2D-3$ whenever $D\ge2$.
     The quantitative rank-one result of Sanz et al.~\cite[Lemma~2(b)]{Sanz2010Quantum}
     is Lemma~\ref{lem:rank_one_noninvertible_eigenvector}. Combined with
     fixed-length vector spreading, it yields matrix spanning via
-    Lemma~\ref{thm:lemma2b_assembly}. Alternatively, the blocked construction in
-    Lemma~\ref{thm:wielandt_lemma2b} extracts a rank-one operator directly from
-    normality without tracking explicit exponents.
+    Lemma~\ref{thm:lemma2b_assembly}. Fullness of $S_N(A)$ is equivalent to
+    injectivity of $\Gamma_N$ and to one-site injectivity of the blocked tensor
+    $A^{[N]}$ (Lemma~\ref{lem:blocking_transfer}).
 \end{remark}
-
-\begin{remark}[Exact-length spanning and block injectivity]
-    The cumulative bound $T_{D^2}(A)=\MN{D}$ (Lemma~\ref{thm:wielandt_bound})
-    yields exact-length spanning $S_N(A)=\MN{D}$ of \cite[Theorem~1]{Sanz2010Quantum}
-    under identity padding or blocked construction (Lemma~\ref{thm:wielandt_lemma2b}).
-    This exact-length spanning is equivalent to injectivity of $\Gamma_N$ and
-    one-site injectivity of the blocked tensor $A^{[N]}$ (Lemma~\ref{lem:blocking_transfer}).
-\end{remark}
-
-The blocked normality and rank-one constructions used below are proved in
-Section~\ref{sec:app_wielandt_blocking_support}.
 
 \section{Primitive MPS tensors}
 
@@ -425,23 +390,14 @@ Section~\ref{sec:app_wielandt_blocking_support}.
     Assume $D>0$.
     A tensor $A$ together with a matrix $\rho\in\MN{D}$ is
     \emph{primitive} if
-    \begin{align}
-        \sum_i(A^i)^\dagger A^i
-         & =\Id, \notag                                         \\
-        \rho
-         & \ge0,\qquad \rho\neq0,\qquad \E_A(\rho)=\rho, \notag \\
-        \rho_{\spec}(\E_A-P)
-         & <1,
-        \notag
-    \end{align}
+    \begin{align*}
+        \sum_i(A^i)^\dagger A^i=\Id,\qquad
+        \rho\ge0,\qquad \rho\neq0,\qquad \E_A(\rho)=\rho, \qquad
+        \rho_{\spec}(\E_A-P) <1,
+    \end{align*}
     where $P$ is the fixed-point projection associated to $\rho$.
     When the choice of $\rho$ is irrelevant, we simply say that $A$
     is a primitive MPS tensor.
-    This condition combines a complementary spectral gap with a nonzero
-    positive semidefinite fixed point. When $\rho>0$, this implies normality
-    by Lemma~\ref{thm:normal_from_primitive_posdef}, and hence uniform vector
-    spreading and strong irreducibility by
-    Lemma~\ref{thm:wielandt_proposition_three}.
 \end{definition}
 
 \begin{lemma}[Normalizing the primitive fixed point to unit trace]
@@ -454,13 +410,9 @@ Section~\ref{sec:app_wielandt_blocking_support}.
     \uses{def:primitive_mps}
     The fixed-point projection $P$ depends only on the ray through $\rho$: for
     every nonzero scalar $c$ with $\tr(c\rho)\neq0$, the projection associated
-    to $c\rho$ equals the projection associated to $\rho$.  Write
-    \begin{align}
-        \sigma & =\frac{\rho}{\tr(\rho)}
-        \label{eq:primitive_fixed_point_normalized}
-    \end{align}
-    for the normalized representative of the ray through a matrix of nonzero
-    trace.  Then $\tr(\sigma)=1$; if $\rho>0$ then also $\sigma>0$; and if $A$
+    to $c\rho$ equals the projection associated to $\rho$. Let $\tr(\rho)\neq0$ and
+    $\sigma=\rho/\tr(\rho)$.
+    Then $\tr(\sigma)=1$; if $\rho>0$ then also $\sigma>0$; and if $A$
     is primitive with positive-definite fixed point $\rho$, then $A$ is
     primitive with fixed point $\sigma$.
 \end{lemma}
@@ -468,35 +420,20 @@ Section~\ref{sec:app_wielandt_blocking_support}.
 \begin{proof}
     \leanok
     \uses{def:primitive_mps}
-    Both projections send $X$ to $\tr(X)\rho/\tr(\rho)$, so they agree.  The
-    trace of $\sigma$ is $\tr(\rho)/\tr(\rho)=1$, and a positive-definite
-    matrix stays positive definite under multiplication by the positive real
-    $\tr(\rho)^{-1}$.  For the gap certificate, the trace-preservation clause
-    does not involve $\rho$; positivity, nonvanishing and the fixed-point
-    equation are preserved by a positive real rescaling; and the complementary
-    spectral radius is unchanged because the two projections coincide.
+    Both projections send $X$ to $\tr(X)\rho/\tr(\rho)$, so the complementary spectral radius is the same. Positivity and
+    the fixed-point equation are preserved by the positive factor
+    $\tr(\rho)^{-1}$.
 \end{proof}
 
 \section{Primitivity and normality}
 
-Throughout this section, primitivity means the condition of
-Definition~\ref{def:primitive_mps}: the tensor is in TP gauge,
-it has a nonzero PSD fixed point, and the complementary map has
-spectral radius $<1$.
-
 \subsection{From primitivity to normality}\label{subsec:prim_to_normal}
-
-The primitivity condition of Definition~\ref{def:primitive_mps}
-combines TP normalization, a nonzero PSD fixed point, and a complementary
-transfer-map gap. It is connected to normality through the following results.
 
 \begin{remark}[Complementary gap and uniform spreading]%
     \label{rem:prim_definition_mismatch}\leanok
-    When the fixed point $\rho$ in Definition~\ref{def:primitive_mps} is strictly
-    positive definite, irreducibility holds and the peripheral spectrum is
-    $\{1\}$, so the tensor is normal
-    (Lemma~\ref{thm:normal_from_primitive_posdef}). By
-    Lemma~\ref{thm:wielandt_proposition_three}, this is equivalent to uniform
+    When $\rho>0$ in Definition~\ref{def:primitive_mps}, the tensor is normal
+    (Lemma~\ref{thm:normal_from_primitive_posdef}), which by
+    Lemma~\ref{thm:wielandt_proposition_three} is equivalent to uniform
     vector spreading and to strong irreducibility of the transfer map.
 \end{remark}
 
@@ -516,47 +453,25 @@ transfer-map gap. It is connected to normality through the following results.
 \begin{proof}
     \leanok
     \uses{def:has_inv_proj,lem:complement_pow_zero}
-    Arguing by contrapositive, suppose $A$ has a nontrivial invariant
-    projection~$P$ ($P\neq0$, $P\neq\Id$, $(\Id-P)A^iP=0$ for all~$i$), and
-    set $\sigma=P\rho P$.
-    \begin{enumerate}
-        \item \emph{Invariance of $\sigma$ under $\E_A^n$:}
-              the projection relation
-              $(\Id-P)A^iP=0$ implies
-              $(\Id-P)\E_A^n(\sigma)=0$ for all~$n$
-              (by induction on~$n$).
-        \item \emph{Convergence:}
-              By Lemma~\ref{lem:complement_pow_zero},
-              $\E_A^n(\sigma)\to\frac{\tr(\sigma)}{\tr(\rho)}\rho$.
-              Hence
-              $(\Id-P)\frac{\tr(\sigma)}{\tr(\rho)}\rho=0$.
-        \item \emph{Nonzero scalar:}
-              Since $P\neq0$ and $\rho$ is positive definite,
-              $\tr(P\rho P)>0$, so
-              $\frac{\tr(\sigma)}{\tr(\rho)}\neq0$.
-              Therefore $(\Id-P)\rho=0$.
-        \item \emph{Contradiction:}
-              Since $\rho$ is positive definite, it is a unit
-              in $\MN{D}$.
-              From $(\Id-P)\rho=0$ we get $\Id-P=0$,
-              i.e.\ $P=\Id$, contradicting $P\neq\Id$.
-    \end{enumerate}
+    Suppose that $A$ has a nontrivial invariant projection $P$, and let $P^\perp=\Id-P\neq0$. As $P^\perp A^iP=0$, the
+    projection $P$ passes through every tensor, and for all $n$
+    \begin{tnmath}
+        \[ \tn{ P^\perp & A & \cdots & A & P & \rho) \\ \bar P^\perp & \bar A & \cdots & \bar A & \bar P & }
+            = \tn{ P^\perp & P & A & \cdots & A & P & \rho) \\ \bar P^\perp & \bar P & \bar A & \cdots & \bar A & \bar P & } = 0. \]
+    \end{tnmath}
+    By Lemma~\ref{lem:complement_pow_zero}, $\E_A^n(P\rho P)\to\frac{\tr(P\rho P)}{\tr(\rho)}\,\rho$, so
+    $\tr(P\rho P)\,P^\perp\rho P^\perp=0$. But $\rho$ is positive definite and $P\neq0$, so $\tr(P\rho P)>0$ and
+    $P^\perp\rho P^\perp\neq0$, a contradiction.
 \end{proof}
 
 \subsection{From irreducibility to full spanning via Burnside's theorem}
 \label{subsec:burnside_full_span}
 
-The irreducibility condition (Definition~\ref{def:irreducible_tensor}) is formulated
-in terms of invariant \emph{projections}.
-For Burnside-style arguments it is more natural to work with invariant
-\emph{subspaces} of $\C^D$ under a finite matrix family.
-
 \begin{definition}[Algebra span]\label{def:alg_span}
     \lean{Matrix.algSpan}\leanok
-    For a finite matrix family $A$, let $\algspn(A)$ be the unital
-    $\C$-subalgebra of $\MN{D}$ generated by the matrices
-    $\{A^i\}_{i=0}^{d-1}$:
-    $\algspn(A)=\C\langle A^i:i=0,\ldots,d-1\rangle\subseteq\MN{D}$.
+    For a finite matrix family $A$, let
+    $\algspn(A)=\C\langle A^i:i=0,\ldots,d-1\rangle\subseteq\MN{D}$ be the unital
+    $\C$-subalgebra generated by the matrices $A^i$.
 \end{definition}
 
 \begin{definition}[Invariant submodule]\label{def:invariant_submodule}
@@ -581,11 +496,8 @@ For Burnside-style arguments it is more natural to work with invariant
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $W\le\C^D$ be an $A$-invariant subspace.
-    In finite dimension the orthogonal projection $P$ onto $W$ exists.
-    Invariance of $W$ implies $(\Id-P)A^iP=0$ for all~$i$.
-    Thus $P$ is a nontrivial invariant projection unless $W=0$ or
-    $W=\C^D$, contradicting irreducibility of the tensor.
+    Let $P$ be the orthogonal projection onto an $A$-invariant subspace $W\le\C^D$. Then
+    \tninline{ \tn{ P^\perp & A & P } = 0 }, so $P=0$ or $P=\Id$ by irreducibility of the tensor.
 \end{proof}
 
 \begin{lemma}[Burnside's theorem for matrix algebras]\label{thm:burnside_matrix}
@@ -598,27 +510,23 @@ For Burnside-style arguments it is more natural to work with invariant
 \end{lemma}
 
 \begin{proof}\leanok
-    Under the algebra equivalence $\MN{D}\simeq_{\C}\End_{\C}(\C^D)$, the
-    irreducible-action hypothesis makes $\C^D$ a simple module for
+    The space $\C^D$ is a simple module for
     $\algspn(A)$.
     Over the algebraically closed field $\C$, Schur's lemma identifies the
     endomorphisms commuting with the action with scalars, and Jacobson density
-    then forces the action map to be surjective onto all of
-    $\End_{\C}(\C^D)$.
+    then makes the action map surjective onto
+    $\End_{\C}(\C^D)\cong\MN{D}$.
 \end{proof}
 
 \begin{remark}\leanok
-    Burnside's theorem ensures that every irreducible subalgebra of $\MN{D}$
-    coincides with the full matrix algebra $\End_{\C}(\C^D)$, providing the
-    algebraic foundation for matrix spanning.
+    Hence $\MN{D}$ is its only irreducible subalgebra.
 \end{remark}
 
 \subsection{From primitivity to strong irreducibility and normality}%
 \label{subsec:prim_normality_connection}
 
-The complementary transfer-map gap of Definition~\ref{def:primitive_mps} implies
-normality (eventual full Kraus rank) via the convergence of transfer-map iterates
-to the fixed-point projection, without requiring an identity element in $S_1(A)$.
+The powers of the transfer map converge to the fixed-point projection, which gives normality without an identity
+element in $S_1(A)$.
 
 \begin{lemma}[Positive definiteness of the fixed point under map irreducibility]%
     \label{thm:primitive_fixed_point_posdef_of_irreducible_map}
@@ -653,15 +561,11 @@ to the fixed-point projection, without requiring an identity element in $S_1(A)$
 \begin{proof}
     \leanok
     \uses{def:irreducible_tensor,lem:blocked_irreducibility_direct_support,thm:primitive_fixed_point_posdef_of_irreducible_map}
-    Irreducibility of $\E_A$ gives irreducibility of the tensor $A$ by the
-    last clause of Lemma~\ref{lem:blocked_irreducibility_direct_support}: if
-    $P$ were a nontrivial invariant projection of $A$, then $\E_A$ would map
-    the corner $P\MN{D}P$ into itself.  Tensor irreducibility, the
-    trace-preserving normalization, and the peripheral spectrum $\{1\}$ then
-    give primitive fixed-point data $(A,\rho)$ with $\rho\ge0$ nonzero by the
-    first clause of the same lemma.  Finally,
-    Lemma~\ref{thm:primitive_fixed_point_posdef_of_irreducible_map} makes
-    $\rho$ positive definite because $\E_A$ is irreducible.
+    By the last clause of Lemma~\ref{lem:blocked_irreducibility_direct_support}, the tensor $A$ is irreducible, since a
+    nontrivial invariant projection $P$ of $A$ would give an invariant corner $P\MN{D}P$ of $\E_A$. The
+    first clause of the same lemma then
+    gives primitive fixed-point data $(A,\rho)$ with $\rho\ge0$ nonzero, and
+    Lemma~\ref{thm:primitive_fixed_point_posdef_of_irreducible_map} gives $\rho>0$.
 \end{proof}
 
 \begin{lemma}[Primitive tensors with positive-definite fixed point are strongly irreducible]%
@@ -672,17 +576,14 @@ to the fixed-point projection, without requiring an identity element in $S_1(A)$
     Corresponding to \cite[Proposition~3(c)]{Sanz2010Quantum}, with
     irreducibility recorded explicitly, if $A$ is a primitive MPS
     tensor with positive-definite fixed point~$\rho$, then $\E_A$ is
-    irreducible, the fixed point $\rho$ is positive definite, and the
-    peripheral spectrum of $\E_A$ is $\{1\}$.
+    irreducible and the peripheral spectrum of $\E_A$ is $\{1\}$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:irreducible_map_from_primitive}
-    Lemma~\ref{lem:irreducible_map_from_primitive} gives irreducibility of
-    $\E_A$, and the complementary-gap consequences in
-    Section~\ref{sec:app_wielandt_complementary_gap} give peripheral
-    primitivity directly: the only eigenvalue of modulus one is $1$.
+    Irreducibility is Lemma~\ref{lem:irreducible_map_from_primitive}; that $1$ is the only eigenvalue of modulus one is
+    shown in Section~\ref{sec:app_wielandt_complementary_gap}.
 \end{proof}
 
 \begin{lemma}[Primitive MPS with positive-definite fixed point is normal]%
@@ -698,8 +599,6 @@ to the fixed-point projection, without requiring an identity element in $S_1(A)$
     \leanok
     \uses{lem:strongly_irred_from_primitive}
     By Lemma~\ref{lem:strongly_irred_from_primitive}, $\E_A$ is irreducible
-    and $1$ is its only peripheral eigenvalue. The power-decomposition
-    argument in the proof of Lemma~\ref{thm:wielandt_proposition_three},
-    (3)$\Rightarrow$(2), then gives a positive length with full word span,
-    which is normality.
+    and $1$ is its only peripheral eigenvalue. Apply
+    Lemma~\ref{thm:wielandt_proposition_three}, (3)$\Rightarrow$(2).
 \end{proof}

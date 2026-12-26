@@ -168,8 +168,7 @@ irreducibility follows from normality, and so does the peripheral condition afte
 trace-preserving gauge. -/
 theorem isNormalTensor_iff_isNormal_and_spectralRadius_eq_one (A : MPSTensor d D) :
     IsNormalTensor A ↔ Kraus.IsNormal A ∧
-      spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.mapLM (ι := Fin d) (n := Fin D) A)) = 1 := by
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) = 1 := by
   refine ⟨fun h => ⟨h.isNormal, h.spectral_radius_one⟩, fun ⟨hN, hr⟩ => ?_⟩
   have : NeZero D := ⟨matrix_dim_ne_zero_of_spectralRadius_eq_one _ hr⟩
   obtain ⟨σ, _, _, hLeft, hGauge, _⟩ :=
@@ -225,8 +224,6 @@ theorem norm_eq_one_of_gaugePhase_cast_of_isNormalTensor
       (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) i *
       (↑(X⁻¹) : Matrix (Fin D₂) (Fin D₂) ℂ))) :
     ‖ζ‖ = 1 := by
-  have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
-  have : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
   subst D₂
   have hAA : Tendsto (fun N => ‖mpvOverlap A A N‖)
       atTop (nhds (1 : ℝ)) := by
@@ -386,17 +383,6 @@ theorem isNBlkInjective_pow_four_of_isNormal {α : Type*} [Finite α] [NeZero D]
     isNBlkInjective_pow_four_of_isNormal_leftCanonical B hP.norm hNormalB
   exact (isNBlkInjective_smul_iff hζ A (D ^ 4)).1
     (isNBlkInjective_of_gaugeEquiv hInjB hGauge.symm)
-
-/-- A bound \(K\) on the bond dimension of a normalized normal tensor gives
-the common injective length \(K^4\): products of length \(K^4\) span the full
-matrix algebra. Source: arXiv:1606.00608, lines 318–344, bounded common
-physical blocking; arXiv:0909.5347, Theorem 1. -/
-theorem _root_.MPTensor.IsNormalTensor.isNBlkInjective_of_bondDim_le
-    {α : Type*} [Fintype α] {K : ℕ} {A : MPTensor α (Fin D)} (hA : IsNormalTensor A) (hDK : D ≤ K) :
-    Kraus.IsNBlkInjective A (K ^ 4) := by
-  have : NeZero D := ⟨hA.bondDim_ne_zero⟩
-  exact Kraus.isNBlkInjective_of_le (pow_pos (NeZero.pos D) 4)
-    (isNBlkInjective_pow_four_of_isNormal A hA.isNormal) (Nat.pow_le_pow_left hDK 4)
 
 /-- **Normality, four equivalent forms.** For bond dimension `D > 0`, with no
 normalization:

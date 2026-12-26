@@ -1,15 +1,16 @@
 \chapter{Chains and local Hamiltonians}
 \label{ch:one_dimensional_preliminaries}
 
-This chapter collects the definitions and elementary facts about chains
-used by the one-dimensional chapters that follow: the chain of $L$ sites
-with local dimension $q$, its intervals, finite-range Hamiltonians with one
-bounded Hermitian term per support, counts of the supports that cross a
-cut, Lieb--Robinson bounds on a contiguous chain, and a bound on conjugation
-by a short imaginary-time evolution. The area law itself
-is proved in Chapter~\ref{ch:one_dimensional_chain}.
+The chain of $L$ sites, its intervals and finite-range Hamiltonians, counts of the
+supports that cross a cut, Lieb--Robinson bounds on a contiguous chain, and a bound
+on conjugation by a short imaginary-time evolution.
 
 \section{Chains, supports and Hamiltonians}
+
+\begin{tntensors}
+    \tndeclare{H_L,H_R}{gate, blue, wide=3}
+    \tndeclare{K,A_u,B_v}{gate, orange, wide=2}
+\end{tntensors}
 
 \begin{definition}[Chains, intervals and finite-range Hamiltonians]
     \label{def:chain_model}
@@ -69,8 +70,8 @@ is proved in Chapter~\ref{ch:one_dimensional_chain}.
     If $L=0$, there are no interaction terms and both sides vanish.
 \end{proof}
 
-The following upper bound on the gap is an auxiliary estimate for the constant
-comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
+The bound on the gap serves the comparison of constants
+in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
 
 \begin{lemma}[An upper bound on the gap of a range-one chain]
     \label{thm:chain_range_one_gap_upper}
@@ -96,14 +97,8 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
         \lVert\varphi\rVert          & =\lVert K\Omega\rVert
         =\lVert\Omega\rVert=1.\notag
     \end{align}
-    If $0\notin X$, then $h_X$ acts as the identity on site $0$, so
-    $K^\dagger h_XK=h_X$ and
-    \begin{align}
-        \langle\varphi,h_X\varphi\rangle
-        =\langle K\Omega,h_XK\Omega\rangle
-        =\langle\Omega,K^\dagger h_XK\Omega\rangle
-        =\langle\Omega,h_X\Omega\rangle.\notag
-    \end{align}
+    If $0\notin X$, then $K^\dagger h_XK=h_X$ and
+    $\langle\varphi,h_X\varphi\rangle=\langle\Omega,h_X\Omega\rangle$.
     At most two range-one supports contain $0$: the singleton $\{0\}$ and,
     when it exists, the edge $\{0,1\}$. Each expectation changes by at most
     $2J$. The gap inequality gives
@@ -142,31 +137,30 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
     decomposition
     \begin{align}
         H & =H_L+H_R+K,\notag \\
-        0 & \le K\le I.\notag
+        0 & \le K\le I,\notag
     \end{align}
     where $H_L$ is supported on $A$ and $H_R$ on its complement.
-    This gives the decomposition used for nearest-neighbour interactions
-    in~\cite[lines 283 and 409--410]{Landau2015Polynomial}; positive
-    one-site terms are also allowed here.
+    This is~\cite[lines 283 and 409--410]{Landau2015Polynomial}, with positive
+    one-site terms allowed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_range_one_crossing_support}
     Let $C$ be the set of interaction supports meeting both $A$ and $A^{\mathsf c}$.
-    Partitioning the nonempty interaction supports gives
-    \begin{align}
-        H & =\underbrace{\sum_{X\subseteq A}h_X}_{H_L}
-        +\underbrace{\sum_{X\subseteq A^{\mathsf c}}h_X}_{H_R}
-        +\underbrace{\sum_{X\in C}h_X}_{K}.\notag
-    \end{align}
-    The first two sums have the required supports. By
-    Lemma~\ref{thm:chain_range_one_crossing_support}, $|C|\le1$.
-    Thus $K$ is either zero or one positive semidefinite term of norm at
-    most one, and $0\le K\le I$.
+    With
+    $H_L=\sum_{X\subseteq A}h_X$, $H_R=\sum_{X\subseteq A^{\mathsf c}}h_X$ and
+    $K=\sum_{X\in C}h_X$,
+    \begin{tnmath}
+        \[ H = \tn{ H_L & & & | & | & | \\ k : cut \on (3.5,.4)..(3.5,1.6) }
+            + \tn{ | & | & | & H_R & & \\ k : cut \on (3.5,.4)..(3.5,1.6) }
+            + \tn{ | & | & K & & | & | \\ k : cut \on (3.5,.4)..(3.5,1.6) } . \]
+    \end{tnmath}
+    By Lemma~\ref{thm:chain_range_one_crossing_support}, $|C|\le1$, so $K$ is zero
+    or one positive semidefinite term of norm at most one.
 \end{proof}
 
 \begin{definition}[The left and boundary parts at a cut]
     \label{def:chain_gluing_hamiltonian_parts}
-    \lean{ManyBody.Interaction.partialHamiltonian_filter_add_filter_not,
+    \lean{ManyBody.LocalInteraction.partialHamiltonian_filter_add_filter_not,
         ManyBody.ChainInteraction.isSupportedOn_partialHamiltonian_not_subset,
         ManyBody.ChainInteraction.norm_partialHamiltonian_not_subset_le}
     \leanok
@@ -191,13 +185,13 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
     to the chain. There exist matrices $H_L$ and $B$ such that
     \begin{align}
         H              & =H_L+B,\notag \\
-        \lVert B\rVert & \le2L.\notag
+        \lVert B\rVert & \le2L,\notag
     \end{align}
     where $H_L$ is supported on $A$ and $B$ on $D$.
-    This supplies the decomposition $H=H_L+(H_R+H_i)$ used
-    in~\cite[lines 409--410]{Landau2015Polynomial} for the range-one model
-    of Definition~\ref{def:chain_model}, which also allows Hermitian one-site terms;
-    the parts of Definition~\ref{def:chain_gluing_hamiltonian_parts} are one such pair.
+    This is the decomposition $H=H_L+(H_R+H_i)$
+    of~\cite[lines 409--410]{Landau2015Polynomial}, for the model
+    of Definition~\ref{def:chain_model} with Hermitian one-site terms;
+    Definition~\ref{def:chain_gluing_hamiltonian_parts} is one such pair.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_range_one_support_count,def:chain_gluing_hamiltonian_parts}
@@ -220,7 +214,7 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
     \leanok
     \uses{def:chain_model}
     Let $H$ be a range-one Hamiltonian on a chain of $L$ sites, with each
-    interaction term of norm at most one. Let $E_0,\Delta$ be real and let
+    interaction term of norm at most one. Let $E_0$ be real, let $\Delta>0$, and let
     $\Omega$ be a unit vector satisfying $H\Omega=E_0\Omega$ and
     $H-E_0\ge\Delta(1-|\Omega\rangle\langle\Omega|)$.
     If $v$ is a unit vector with $|\langle\Omega,v\rangle|\ge1-\delta$, then
@@ -232,11 +226,10 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
     In particular, when $L>0$, overlap at least $1-c/L$ gives energy at
     most $E_0+8c$.
 
-    This is a general norm estimate supporting the first energy inference
-    in Lemma~l:within of~\cite[lines 509--515]{Landau2015Polynomial}.
-    The source assumes positive adjacent-pair terms; here singleton and
-    adjacent-pair terms need only be Hermitian. The correction for
-    unsquared overlap is recorded in \cite{gap:lvv13_witness_energy}.
+    This gives the first energy inference
+    in Lemma~l:within of~\cite[lines 509--515]{Landau2015Polynomial}, for terms that
+    need only be Hermitian, with the correction for the unsquared overlap
+    in \cite{gap:lvv13_witness_energy}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_range_one_support_count}
@@ -266,16 +259,11 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_model}
-    Membership in $T\cup E$ is equivalent to having coordinate less than
-    $v+1$; membership in $U$ is equivalent to having coordinate at least
-    $v+1$. Comparing the endpoints gives the four assertions for $D_u,D_v$.
-    For any other edge, either $r<u$, $u<r<v$, or $v<r$.
-    These cases give $r+2\le u+1$, the pair of inequalities
-    $u+1\le r$ and $r+2\le v+1$, or $v+1\le r$, respectively.
-    The corresponding interval containment places $D_r$ in $T$, $E$, or $U$.
-    For adjacent cuts, $E=\{u+1\}=\{v\}$. The first two assertions give
-    $D_u\cap E=\{u+1\}$ and the fourth gives $D_v\cap E=\{v\}$, so the
-    crossing supports $D_u$ and $D_v$ share the single middle site.
+    A site belongs to $T\cup E$ if and only if its coordinate is less than $v+1$.
+    For $r\ne u,v$, either $r<u$, $u<r<v$, or $v<r$, that is
+    $r+2\le u+1$, or $u+1\le r$ and $r+2\le v+1$, or $v+1\le r$, and
+    $D_r$ lies in $T$, $E$ or $U$.
+    For adjacent cuts, $E=\{u+1\}=\{v\}$, and $D_u$ and $D_v$ share this site.
 \end{proof}
 
 \begin{lemma}[Frequency vectors with two prescribed coordinates]
@@ -323,8 +311,7 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
     When $i+j\le r$, substituting $m=r-i-j$ gives~(\ref{eq:chain_fixed_frequency_count}).
 \end{proof}
 
-The following scalar estimates are auxiliaries for the two-window argument
-of \cite[Proposition~5.7]{Arad2016RigorousRG}. For natural
+For the two-window argument of \cite[Proposition~5.7]{Arad2016RigorousRG} and natural
 $k,d,\ell,b$, write
 \begin{align}
     C_{k,d,\ell,b}
@@ -346,19 +333,14 @@ windows and the three bulk labels.
         d_{P_L}(x,y)                     & =|x-y|, \\
         \bigl|\{y:d_{P_L}(x,y)=d\}\bigr| & \le2.
     \end{align}
-    Thus the sphere growth bound holds with coefficient $2$ and exponent $0$,
-    independently of $L$. This concerns the contiguous chain setting of
-    Section~1 of~\cite{TNLean2026OneDimensional}.
+    So the sphere growth bound holds with coefficient $2$ and exponent $0$,
+    for the chains of Section~1 of~\cite{TNLean2026OneDimensional}.
 \end{lemma}
 \begin{proof}
     \leanok
-    Each edge changes the coordinate by one, so the displacement of a walk is
-    at most its length. Taking the infimum over walks gives one inequality.
-    In the other direction, successive coordinates between $x$ and $y$ stay
-    inside the chain and give a walk of length $|x-y|$. A site at distance $d$
-    from $x$ has coordinate $x-d$ or $x+d$; discarding coordinates outside the
-    chain leaves at most two sites. At $d=0$ the candidates coincide. When
-    $L=0$ there are no vertices, so the assertions are vacuous.
+    A step of a walk changes the coordinate by one, and the successive coordinates
+    between $x$ and $y$ stay inside the chain, so $d_{P_L}(x,y)=|x-y|$. A site at
+    distance $d$ from $x$ has coordinate $x-d$ or $x+d$.
 \end{proof}
 
 \begin{lemma}[Regional forms of a nearest-neighbour bond array]
@@ -417,94 +399,11 @@ windows and the three bulk labels.
     Lemma~\ref{thm:peps_supported_right_factor_rank} supplies the same
     $B_v$ for its associated tensor identity and its bound
     $q^{2|D_v\cap E|}=q^2$.
-    These are~(\ref{eq:chain_two_cut_crossing_forms}), including $q=0$.
-\end{proof}
-
-\begin{lemma}[Regional forms of two windows and three bulk operators]
-    \label{thm:chain_two_window_factors}
-    \lean{TNLean.MPS.AreaLaw.exists_threeCut_two_window_factors}
-    \leanok
-    \uses{def:chain_model,lem:peps_frame_split_forms}
-    Let $L,q,\ell,a,b$ be natural numbers with $a+2\ell\le b$ and
-    $b+2\ell\le L-1$. Consider the $4\ell+3$ distinct labels
-    \begin{align}
-        \mathcal I
-         & =\{x_r:0\le r<2\ell\}\sqcup\{y_r:0\le r<2\ell\}
-        \sqcup\{\lambda,\mu,\rho\}.
-        \label{eq:chain_two_window_alphabet}
-    \end{align}
-    For each $\alpha\in\mathcal I$, let $F_\alpha$ be a complex operator
-    on the chain. Suppose that $F_{x_r}$ is supported on $[a+r,a+r+2)$
-    and $F_{y_r}$ on $[b+r,b+r+2)$, and that the three independently
-    given bulk operators satisfy
-    \begin{align}
-        F_\lambda & \text{ is supported on }[0,a+1),\notag       \\
-        F_\mu     & \text{ is supported on }[a+2\ell,b+1),\notag \\
-        F_\rho    & \text{ is supported on }[b+2\ell,L).
-        \label{eq:chain_two_window_bulk_supports}
-    \end{align}
-    The labels remain distinct when operators coincide or vanish.
-    Choose integers $0\le p,s<2\ell$, put $u=a+p$ and $v=b+s$, and set
-    \begin{align}
-        T & =[0,u+1),\notag   \\
-        E & =[u+1,v+1),\notag \\
-        U & =[v+1,L).
-        \label{eq:chain_two_window_regions}
-    \end{align}
-    Write $\widetilde F_\alpha$ for $F_\alpha$ in the three-region
-    coordinates of Lemma~\ref{lem:peps_frame_split_forms}.
-    There are families $F^{\mathrm L}_\alpha,F^{\mathrm M}_\alpha,
-        F^{\mathrm R}_\alpha$ of operators on $\mathcal H_T,\mathcal H_E,
-        \mathcal H_U$, respectively, and operators $A$ on
-    $\mathcal H_T\otimes\mathcal H_E$ and $B$ on
-    $\mathcal H_E\otimes\mathcal H_U$, chosen simultaneously, such that
-    for every $\alpha\ne x_p,y_s$,
-    \begin{align}
-        \widetilde F_\alpha
-         & =(F^{\mathrm L}_\alpha\otimes\id_E)\otimes\id_U
-        +(\id_T\otimes F^{\mathrm M}_\alpha)\otimes\id_U\notag \\
-         & \quad+\id_{TE}\otimes F^{\mathrm R}_\alpha.
-        \label{eq:chain_two_window_ordinary_forms}
-    \end{align}
-    The same $A$ and $B$ satisfy
-    \begin{align}
-        \widetilde F_{x_p}    & =A\otimes\id_U,\notag  \\
-        \operatorname{OSR}(A) & \le q^2,\notag         \\
-        \widetilde F_{y_s}    & =\id_T\otimes B,\notag \\
-        \operatorname{OSR}(B) & \le q^2.
-        \label{eq:chain_two_window_crossing_forms}
-    \end{align}
-    All tensors use the same left-associated coordinates, with canonical
-    reassociation for $\id_T\otimes B$. The local dimension may be zero.
-    When $a+2\ell=b$, the middle bulk support is the singleton $\{b\}$.
-    This is a tensor decomposition for the two-window grouping in
-    \cite[Sections~4.1 and~5.2]{Arad2016RigorousRG}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:chain_two_cut_edge_supports,lem:peps_frame_split_forms,thm:peps_supported_left_factor_rank,thm:peps_supported_right_factor_rank}
-    The hypotheses give $u<v$ and $v+1<L$.
-    Lemma~\ref{thm:chain_two_cut_edge_supports} places each window edge
-    other than $u,v$ wholly in one of $T,E,U$.
-    The three bulk supports satisfy
-    \begin{align}
-        {[0,a+1)}       & \subseteq T,\notag \\
-        {[a+2\ell,b+1)} & \subseteq E,\notag \\
-        {[b+2\ell,L)}   & \subseteq U.
-        \label{eq:chain_two_window_bulk_containments}
-    \end{align}
-    Thus every operator other than $F_{x_p},F_{y_s}$ is supported in one
-    region. Apply the corresponding single-region form of
-    Lemma~\ref{lem:peps_frame_split_forms}, putting zero in the other two
-    regional factors. Choosing these factors over $\mathcal I$ gives the
-    three families in~(\ref{eq:chain_two_window_ordinary_forms}).
-
-    The first crossing support is contained in $T\cup E$ and meets $T$
-    in the single site $u$. Lemma~\ref{thm:peps_supported_left_factor_rank}
-    supplies $A$ with both its tensor identity and the bound $q^2$.
-    The second crossing support is disjoint from $T$ and meets $E$ in
-    the single site $v$. Lemma~\ref{thm:peps_supported_right_factor_rank}
-    supplies $B$ with both its tensor identity and the bound $q^2$.
-    These are~(\ref{eq:chain_two_window_crossing_forms}), including $q=0$.
+    These are~(\ref{eq:chain_two_cut_crossing_forms}), including $q=0$:
+    \begin{tnmath}
+        \[ \widetilde H_u = \tn[up={T,E,U}]{ A_u & & | }, \qquad\qquad
+            \widetilde H_v = \tn[up={T,E,U}]{ | & B_v & } . \]
+    \end{tnmath}
 \end{proof}
 
 \section{Locality on a contiguous chain}
@@ -549,13 +448,9 @@ windows and the three bulk labels.
         \le C'|S|^2\|A\|e^{v|t|-\ell/2}.
     \end{align}
     Both estimates allow every natural local dimension $q$ and $S=\varnothing$.
-    The first is the commutator estimate of
-    Lemma~\cite[``Lieb--Robinson estimates on a one-dimensional graph'']{QICLean2026Blueprint} for the path graph on $I$.
-    This is the contiguous-chain case
-    of the lemma ``Lieb--Robinson bound on a chain'' in Part~II
-    of~\cite{TNLean2026OneDimensional}, as used for its Theorem~B;
-    the distinction from the broader finite-domain reading is recorded
-    in~\cite{gap:tnlean_one_dimensional_connected_domain_scope}.
+    This is the lemma ``Lieb--Robinson bound on a chain'' in Part~II
+    of~\cite{TNLean2026OneDimensional} for a contiguous chain; see
+    also~\cite{gap:tnlean_one_dimensional_connected_domain_scope}.
 \end{lemma}
 \begin{proof}
     \leanok

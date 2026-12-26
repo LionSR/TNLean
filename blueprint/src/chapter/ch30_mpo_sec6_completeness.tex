@@ -7,32 +7,29 @@
 This section specializes the multi-block coupled-pentagon theory of
 Section~\ref{sec:mpo_cap_multi_block_ocneanu_rigidity} to the concrete symmetry
 algebras of~\cite[Section~6.1]{GarreRubio2023MPOSym}.
-One mechanism gives most of the uniqueness statements: a solution of the
+Most of the uniqueness statements have one reason: a solution of the
 coupled pentagon equation is determined by its values on the transitions that
 start at one block, so uniqueness up to gauge depends only on the labels that
-fix this block. If only the unit does, as on the regular module of any fusion
-ring, there is at most one solution
-(Theorem~\ref{thm:mpo_sec6_trivial_stabilizer}). The same holds if one further
-label of order two fixes the block
-(Theorem~\ref{thm:mpo_sec6_order_two_stabilizer}). No condition on the
-$F$-symbols is used.
-Theorem~\ref{thm:mpo_sec6_fib_yang_lee_completeness} classifies the
-indecomposable solutions for the unitary Fibonacci and the non-unitary
-Yang--Lee $F$-symbols,
-Theorem~\ref{thm:mpo_sec6_reps3_complete_classification} those for
-$\mathrm{Rep}(S_3)$, one for each of the subgroups
-$\Z_1,\Z_2,\Z_3,S_3$ of $S_3$, and
-Theorem~\ref{thm:mpo_sec6_su24_classification} the two for $su(2)_4$.
-Three of the four $\mathrm{Rep}(S_3)$ phases are restrictions of these two
-(Theorem~\ref{thm:mpo_sec6_reps3_su24_restriction}).
-Transpose duality of the action is a consequence, not a hypothesis.
-Theorems~\ref{thm:mpo_sec6_cyclic_two_phases_and_tfim}
-and~\ref{thm:mpo_sec6_klein_phase_table} establish the exact abelian phase
-counts for $\Z_2$ (together with the transverse-field Ising model realization)
-and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
+fix this block. The numbers of phases are
+\begin{center}
+    \begin{tabular}{lll}
+        Fibonacci, Yang--Lee & $1$ each & Theorem~\ref{thm:mpo_sec6_fib_yang_lee_completeness} \\
+        $\mathrm{Rep}(S_3)$ & $4$, for the subgroups $\Z_1,\Z_2,\Z_3,S_3$ & Theorem~\ref{thm:mpo_sec6_reps3_complete_classification} \\
+        $su(2)_4$ & $2$ & Theorem~\ref{thm:mpo_sec6_su24_classification} \\
+        $\Z_2$ & $2$ or $1$ & Theorem~\ref{thm:mpo_sec6_cyclic_two_phases_and_tfim} \\
+        $\Z_2\times\Z_2$ & $6$, $3$, $2$ or $1$ & Theorem~\ref{thm:mpo_sec6_klein_phase_table}
+    \end{tabular}
+\end{center}
 
 \subsection{One block determines the solution}
 \label{subsec:mpo_sec6_base_block}
+
+For operators $a,b,c$ and blocks $x,y,z$, the $L$-symbols pass from acting twice
+to fusing first; without multiplicities,
+\begin{tnmath}
+    \[ \tree{ (a (b x)_z)_y } = \sum_c L(a,b;x,y\mid z,c)\, \tree{ ((a b)_c x)_y }, \]
+\end{tnmath}
+and in general every vertex has an index of its multiplicity space.
 
 \begin{lemma}[A solution is determined at one block]
     \label{lem:mpo_sec6_one_block}
@@ -57,12 +54,21 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     Fix $a,b,y,t$, and choose $c$ with $M_{c,x_0}^y>0$ and a basis vector of
     this multiplicity space. In the coupled pentagon equation for the
     transitions $x_0\to y\to z\to t$ under $c,b,a$, the matrix
-    $L(a,b;y,t)$ appears once and every other $L$-symbol starts at $x_0$. The
-    right-hand side is a product of two invertible matrices, so moving them to
-    the left exhibits a right inverse of $L(a,b;y,t)$ in terms of values at
-    $x_0$ and $F$. Solutions that agree at $x_0$ therefore have a common right
-    inverse, which gives~(1). Claim~(2) applies~(1) to $L$ and the transformed
-    $L'$.
+    $L(a,b;y,t)$ appears once and every other $L$-symbol starts at $x_0$,
+    \begin{tnmath}
+        \[ \diagram{ & \tree{ ((a b)_v (c x_0)_y)_t } & & \\
+                \tree{ (a (b (c x_0)_y)_z)_t } & & & \tree{ (((a b)_v c)_e x_0)_t } \\
+                & \tree{ (a ((b c)_f x_0)_z)_t } & \tree{ ((a (b c)_f)_e x_0)_t } & \\
+                L(a,b;y,t) : red, above left \wire (1,2), (2,3) \\
+                L(v,c;x_0,t) : above right \wire (2,3), (4,2) \\
+                L(b,c;x_0,z) : left \wire (1,2), (2,1) \\
+                L(a,f;x_0,t) : below \wire (2,1), (3,1) \\
+                F^{abc}_e : right \wire (4,2), (3,1) } \]
+    \end{tnmath}
+    The lower path consists of invertible matrices, so it gives a right
+    inverse of $L(a,b;y,t)$ in terms of values at $x_0$ and $F$. Solutions
+    that agree at $x_0$ have this right inverse in common, which gives~(1).
+    Claim~(2) applies~(1) to $L$ and the transformed $L'$.
 \end{proof}
 
 \begin{theorem}[Uniqueness for a trivial stabilizer]
@@ -97,7 +103,7 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
         MPSTensor.MPOSymmetry.IsOrderTwoBaseBlock.gaugeEquiv}
     \leanok
     \uses{def:mpo_cap_multi_block_coupled_pentagon}
-    Let the unit and a label $g$ with $g\times g=1$ fix the block $x_0$ with
+    Let the unit and a label $g\neq1$ with $g\times g=1$ fix the block $x_0$ with
     multiplicity one, and let $\tau$ be the involution $b\mapsto b\times g$
     of the labels. Suppose that every block is reached from $x_0$ by exactly
     one orbit of $\tau$, with multiplicity one, that $\tau$ fixes exactly one
@@ -108,8 +114,11 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \begin{proof}
     \leanok
     \uses{lem:mpo_sec6_one_block}
-    Let $V(b,y)$ be the entry of $L$ for $x_0\to x_0\to y$ under $g,b$. The
-    coupled pentagon equation for $g,g,b$ makes $V(b_0,y)^2$ the same number
+    Let $V(b,y)$ be the entry of $L$ for $x_0\to x_0\to y$ under $g,b$,
+    \begin{tnmath}
+        \[ \tree{ (b (g x_0)_{x_0})_y } = V(b,y)\, \tree{ ((b g)_{\tau b} x_0)_y }. \]
+    \end{tnmath}
+    The coupled pentagon equation for $g,g,b$ makes $V(b_0,y)^2$ the same number
     for $y=y_1$ and $y=y_2$. If $V(b_0,y_1)=V(b_0,y_2)$ also held, then for
     the dual $d$ of $b_0$ the invertible matrix $L(d,b_0;x_0,x_0)$ would have
     two proportional columns, those of the channels $1$ and $g$. Hence
@@ -138,7 +147,12 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Relabelling the blocks carries both solutions to $\mathcal P(F,M)$.
+    Relabelling the blocks by $\sigma_p^{-1}$ permutes the entries of a
+    solution in $\mathcal P(F,M_p)$. The coupled pentagon equation sums over
+    all intermediate blocks and invertibility is a condition on each matrix
+    separately, so the result lies in $\mathcal P(F,M)$. The two solutions
+    obtained in this way are $\GL$-gauge equivalent by hypothesis, and
+    composing with the two relabellings gives the claim.
 \end{proof}
 
 \begin{lemma}[Unit normalization of a multiplicity-free solution]
@@ -194,7 +208,11 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
         \label{eq:mpo_sec6_unitary_fib_f}
     \end{align}
     The regular unitary Fibonacci $L$-symbol $L^{\mathrm{Fib}}$ on $M=N^{\mathrm{Fib}}$
-    is defined by setting $L^{\mathrm{Fib}}(a,b;x,y)=F^{\mathrm{Fib}}(a,b,x;y)$.
+    is defined by setting $L^{\mathrm{Fib}}(a,b;x,y)=F^{\mathrm{Fib}}(a,b,x;y)$: the
+    blocks are the labels themselves, and both symbols compare
+    \begin{tnmath}
+        \[ \tree{ (a (b x)_z)_y } \quad\text{and}\quad \tree{ ((a b)_c x)_y }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Unitarity, coupled-pentagon membership, and local rigidity for Fibonacci]
@@ -218,14 +236,11 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \begin{proof}
     \leanok
     \uses{thm:mpo_sec6_trivial_stabilizer}
-    Entrywise agreement with Definition~\ref{def:asymex_fib_fsymbols} is a case
-    split over $\{1,\tau\}^6$. Unitarity of $L^{\mathrm{Fib}}$ reduces on the
-    only $2\times 2$ block $(\tau,\tau;\tau,\tau)$ to
-    $\phi^{-2}+\phi^{-1}=1$. Coupled-pentagon membership follows from the
-    Fibonacci pentagon identity on all valid channel-block tuples.
-    By Theorem~\ref{thm:mpo_sec6_trivial_stabilizer}, any two
-    solutions in the locus are gauge equivalent. Thus the entire
-    ambient space can serve as the open neighbourhood at each solution.
+    Claim~(1) is a finite comparison. Unitarity is $\phi^{-2}+\phi^{-1}=1$ on
+    the only $2\times 2$ block $(\tau,\tau;\tau,\tau)$, and the coupled
+    pentagon equation is the pentagon identity of $F^{\mathrm{Fib}}$.
+    By Theorem~\ref{thm:mpo_sec6_trivial_stabilizer} any two
+    solutions in the locus are gauge equivalent, which is stronger than~(3).
 \end{proof}
 
 \begin{theorem}[Complete indecomposable module-category classification for Fibonacci and Yang--Lee]
@@ -271,7 +286,6 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     \label{def:mpo_sec6_reps3_canonical_lsymbols}
     \lean{MPSTensor.MPOSymmetry.repS3FInt,
         MPSTensor.MPOSymmetry.repS3SingleToMulti,
-        MPSTensor.MPOSymmetry.repS3MultiToSingle,
         MPSTensor.MPOSymmetry.repS3Z1LSymbol,
         MPSTensor.MPOSymmetry.repS3Z2Int,
         MPSTensor.MPOSymmetry.repS3Z2LSymbol,
@@ -292,8 +306,8 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
         \item For $H=\Z_1$ ($s=1$, multiplicities $(1,2,1)$),
               $L^{(\Z_1)}$ is the transport of the canonical single-block
               solution of Definition~\ref{def:mpo_cap_reps3_symbols} along the
-              mutually inverse reindexing maps between single-block and
-              one-block multi-block $L$-symbols.
+              reindexing map from single-block to one-block multi-block
+              $L$-symbols.
         \item For $H=\Z_2$ ($s=2$), the active multiplicity-one entries of
               $L^{(\Z_2)}(a,b;x,y\mid z,c)$ are integers. The entry is $1$
               unless $a=b=\pi$. For $a=b=\pi$, using
@@ -314,7 +328,11 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
               $L^{(\Z_3)}(1,2;x,y|x,1)=L^{(\Z_3)}(2,1;x,y|y,1)=\varepsilon(x,y)$,
               $L^{(\Z_3)}(1,1;x,x|z,0)=1$,
               $L^{(\Z_3)}(1,1;x,x|z,2)=-\varepsilon(x,z)$, and
-              $L^{(\Z_3)}(1,1;x,y|z,1)=1$ for distinct $x,y,z$.
+              $L^{(\Z_3)}(1,1;x,y|z,1)=1$ for distinct $x,y,z$; every other
+              active entry is $1$. The forward edges are
+              \begin{tnmath}
+                  \[ \varepsilon=+1:\ \graph{ 0 : label=above \at (0,1.2) \\ 1 : label=below left \at (1,-.5) \\ 2 : label=below \at (-1,-.5) \\ \wire 0, 1 : > \\ \wire 1, 2 : > \\ \wire 2, 0 : > }. \]
+              \end{tnmath}
         \item For $H=S_3$ ($s=3$, regular action $M^{(S_3)}=N^{\mathrm{Rep}(S_3)}$),
               each block of $L^{(S_3)}$ is the inverse of the corresponding
               $F^{\mathrm{Rep}(S_3)}$ matrix, with rows indexed by sequential
@@ -363,15 +381,10 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \begin{proof}
     \leanok
     \uses{lem:mpo_cap_reps3_canonical_mem}
-    The fusion-ring axioms, multiplicity bounds, and exact half-integer formula
-    for $F^{\mathrm{Rep}(S_3)}$ are checked over the finite index sets. For
-    $H=\Z_1$, transport along the single/multi-block reindexing maps preserves
-    invertibility and the coupled pentagon equation, so
-    Lemma~\ref{lem:mpo_cap_reps3_canonical_mem} gives
-    $L^{(\Z_1)}\in\mathcal P(F^{\mathrm{Rep}(S_3)},M^{(\Z_1)})$. For
-    $H\in\{\Z_2,\Z_3,S_3\}$, invertibility and the coupled pentagon identities
-    reduce via clearing denominators to exact finite integer checks over all
-    block and channel tuples.
+    For $H=\Z_1$ this is Lemma~\ref{lem:mpo_cap_reps3_canonical_mem}, since the
+    reindexing preserves invertibility and the coupled pentagon equation. The
+    other claims are, after clearing denominators, finitely many identities
+    between integers.
 \end{proof}
 
 \begin{lemma}[Unique $\GL$-orbit for the $\Z_2$ phase of $\mathrm{Rep}(S_3)$]
@@ -480,13 +493,12 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     a contradiction. For~(3), invertibility of $L$ implies that $M$ is a
     nonnegative integer representation of $\mathrm{Rep}(S_3)$, and
     Theorem~\ref{thm:mpo_cap_multi_block_frobenius_reciprocity} derives
-    transpose duality $M_a^{\mathsf T}=M_a$ automatically from
-    $L\in\mathcal P(F^{\mathrm{Rep}(S_3)},M)$. Applying
+    transpose duality    $M_a^{\mathsf T}=M_a$ from
+    $L\in\mathcal P(F^{\mathrm{Rep}(S_3)},M)$.
     Lemma~\ref{lem:mposym_su24_reps3_dual_classification} identifies $M$ up to
-    block permutation with one of the four subgroup tables $M^{(H)}$, and
-    Lemma~\ref{lem:mpo_sec6_unique_transport} combined with~(1)
-    and Lemmas~\ref{lem:mpo_sec6_reps3_z2_uniqueness}--\ref{lem:mpo_sec6_reps3_z3_uniqueness}
-    concludes the proof.
+    block permutation with one of the four subgroup tables $M^{(H)}$. Conclude by
+    Lemma~\ref{lem:mpo_sec6_unique_transport} with~(1)
+    and Lemmas~\ref{lem:mpo_sec6_reps3_z2_uniqueness}--\ref{lem:mpo_sec6_reps3_z3_uniqueness}.
 \end{proof}
 
 \subsection{The two phases with \texorpdfstring{$su(2)_4$}{su(2)4} symmetry}
@@ -500,7 +512,11 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     \leanok
     \uses{thm:mposym_su24_reps3_nimreps,def:mpo_cap_multi_block_coupled_pentagon}
     Consider planar diagrams of strands modulo the Temperley--Lieb relations,
-    a closed loop having the value $\sqrt3$. Let $p_a$ be the Jones--Wenzl
+    a closed loop having the value $\sqrt3$,
+    \begin{tnmath}
+        \[ \braid{ e_1^2 } = \sqrt3\ \braid{ e_1 }, \qquad \braid{ e_1 e_2 e_1 } = \braid[strands=3]{ e_1 }. \]
+    \end{tnmath}
+    Let $p_a$ be the Jones--Wenzl
     projection on $a$ strands, for $a=0,\dots,4$; the label of $su(2)_4$ with
     spin $a/2$ is $p_a$. The $F$-symbols $F^{su(2)_4}$ are the recoupling
     coefficients of the trivalent vertices between the $p_a$, in a scale in
@@ -512,7 +528,11 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     of the $F$-symbols. The diagrams also act on paths in a graph with
     Perron--Frobenius eigenvalue $\sqrt3$. The Dynkin diagram $D_4$ is such a
     graph; its three outer vertices are the blocks $x,y,z$ of
-    $\mathcal M_{TY}$ and its centre is $s$. The multiplicity space of the
+    $\mathcal M_{TY}$ and its centre is $s$:
+    \begin{tnmath}
+        \[ D_4 = \graph{ s : label=above right \at (0,0) \\ x : label=above \at (90:1) \\ y : label=left \at (210:1) \\ z : label=right \at (330:1) \\ \wire s, x \\ \wire s, y \\ \wire s, z }. \]
+    \end{tnmath}
+    The multiplicity space of the
     label $a$ between two blocks is the image of $p_a$ on the paths of length
     $a$ between them, and expanding the concatenation of two such paths in the
     images of the trivalent vertices gives the $L$-symbols $L^{TY}$, which lie
@@ -557,8 +577,11 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
               blocks are permutation-gauge equivalent.
         \item For $F=F^{su(2)_4}$ every solution is permutation-gauge
               equivalent to exactly one of $L^{\mathrm{reg}}$ and $L^{TY}$.
-        \item Two block-injective tensors with $su(2)_4$ symmetry, the same
-              $F$-symbols and the same number of blocks are in the same phase.
+        \item Two block-injective tensors with exact actions of normal
+              $su(2)_4$ operators that are self-adjoint on every periodic chain,
+              positive bond dimensions, the same $F$-symbols and the same number
+              of blocks are in the same
+              phase.
     \end{enumerate}
     % Source anchor: arXiv:2203.12563, lines 1890--1931.
 \end{theorem}
@@ -663,24 +686,22 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \subsection{Second cohomology and exact abelian phase counts for \texorpdfstring{$\Z_2$ and $\Z_2\times\Z_2$}{Z2 and Z2 x Z2}}
 \label{subsec:mpo_sec6_abelian_counts}
 
-\begin{lemma}[Triviality of $H^2(H,\C^\times)$ for groups of order at most two]
+\begin{lemma}[Triviality of $H^2(H,\C^\times)$ for cyclic groups]
     \label{lem:mpo_sec6_h2_order_le_two}
-    \lean{MPSTensor.MPOSymmetry.isMulCoboundary₂_of_card_le_two,
+    \lean{MPSTensor.MPOSymmetry.subsingleton_H2_of_isCyclic,
         MPSTensor.MPOSymmetry.subsingleton_H2_of_card_le_two,
-        MPSTensor.MPOSymmetry.natCard_H2_eq_one_of_card_le_two}
+        MPSTensor.MPOSymmetry.natCard_H2_eq_one_of_card_le_two,
+        MPSTensor.MPOSymmetry.nonempty_mulEquiv_klein_of_nontrivial_H2}
     \leanok
-    If $H$ is a finite group with $|H|\le 2$, then every scalar $2$-cocycle
-    $\omega:H^2\to\C^\times$ is a $2$-coboundary; consequently
-    $H^2(H,\C^\times)=0$ and $|H^2(H,\C^\times)|=1$.
+    If $H$ is a finite cyclic group, then $H^2(H,\C^\times)=0$. In particular this holds for
+    $|H|\le2$. If $|H|\le4$ and $H^2(H,\C^\times)\ne0$, then $H\cong\Z_2\times\Z_2$
+    \cite[Section~III.A, local TeX line~1157]{Cirac2021Matrix}.
 \end{lemma}
 \begin{proof}
     \leanok
-    If $|H|=1$, the constant cochain $\varphi(1)=\omega(1,1)$ satisfies
-    $\delta\varphi=\omega$. Otherwise $H=\{1,g\}$ with $g^2=1$; choosing
-    $r\in\C^\times$ with $r^2=\omega(1,1)\omega(g,g)$ and setting
-    $\varphi(1)=\omega(1,1)$, $\varphi(g)=r$ satisfies
-    $\varphi(y)\varphi(xy)^{-1}\varphi(x)=\omega(x,y)$ on all four pairs via
-    the cocycle identities $\omega(1,x)=\omega(x,1)=\omega(1,1)$.
+    The periodic resolution of a cyclic group identifies $H^2(H,\C^\times)$ with the quotient of
+    $\C^\times$ by the $|H|$-th powers, and every nonzero complex number is an $|H|$-th power. A group
+    of order at most three is cyclic, and a group of order four that is not cyclic is $\Z_2\times\Z_2$.
 \end{proof}
 
 \begin{definition}[Haldane $2$-cocycle on $\Z_2\times\Z_2$]
@@ -827,7 +848,11 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     every $3$-cocycle $\omega$. Claim~(3) evaluates the cyclic $2$-cochain
     invariant identity at $g=g^{-1}$. Claim~(4) verifies commutation of
     $X^{\otimes N}$ with each $X_j$ and $Z_j Z_{j+1}$ entrywise in the
-    computational basis and evaluates $H(0,h)|+\cdots+\rangle$ and
+    computational basis, where the two signs of $XZ=-ZX$ cancel,
+    \begin{tnmath}
+        \[ \tn{ X : gate, green & X : gate, green \\ Z : gate, orange & Z : gate, orange } = \tn{ Z : gate, orange & Z : gate, orange \\ X : gate, green & X : gate, green }, \]
+    \end{tnmath}
+    and evaluates $H(0,h)|+\cdots+\rangle$ and
     $H(J,0)|0\cdots 0\rangle$, $H(J,0)|1\cdots 1\rangle$ directly.
 \end{proof}
 
@@ -861,15 +886,15 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
               $3$ for each Type~2 row $(0,0,1),(0,1,1),(1,0,1)$, and $1$ for
               $(1,1,1)$.
         \item Every $3$-cocycle $\omega$ on $K_4$ lies in the cohomology class
-              of a unique $\omega_{p,q,r}$ and satisfies
-              $|\mathrm{Phase}(K_4,\omega)|=1+[p=0]+[q=0]+[p+q+r=0]+2[p=q=r=0]$.
+              of a unique $\omega_{p,q,r}$, and $|\mathrm{Phase}(K_4,\omega)|$
+              is the number~(\ref{eq:mpo_sec6_klein_phase_formula}).
     \end{enumerate}
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{lem:mpo_sec6_h2_order_le_two, lem:mpo_sec6_klein_h2, lem:mpo_sec6_abelian_phase_torsor}
-    Case-splitting on membership of $a,b,c$ yields the five distinct subgroups
-    of $K_4$. By Lemma~\cite[``Cocycle equation and restriction signs'']{QICLean2026Blueprint}, a subgroup
+    Which of $a,b,c$ lie in a subgroup determines it, and this leaves
+    five. By Lemma~\cite[``Cocycle equation and restriction signs'']{QICLean2026Blueprint}, a subgroup
     $H\le K_4$ trivializes $\omega_{p,q,r}|_H$ if and only if
     $(a\in H\Rightarrow p=0)$, $(b\in H\Rightarrow q=0)$, and
     $(c\in H\Rightarrow p+q+r=0)$. Summing $|H^2(H,\C^\times)|$ over the
@@ -877,8 +902,7 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     four proper subgroups ($|H|\le 2$, contribution $1$ each) and
     Lemma~\ref{lem:mpo_sec6_klein_h2}(3) together with
     Lemma~\ref{lem:mpo_sec6_abelian_phase_torsor}(2) on $H=K_4$ (contribution
-    $2$) establishes~(\ref{eq:mpo_sec6_klein_phase_formula}). Specializing
-    $(p,q,r)$ gives the four row families, and combining
+    $2$) gives~(\ref{eq:mpo_sec6_klein_phase_formula}), and
     Lemma~\cite[``Complete classification of Klein three-cocycles'']{QICLean2026Blueprint} with
     Lemma~\ref{lem:mpo_sec6_abelian_phase_torsor}(1) yields~(3).
 \end{proof}

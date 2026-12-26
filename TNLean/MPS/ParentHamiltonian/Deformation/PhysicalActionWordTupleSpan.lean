@@ -91,13 +91,13 @@ fixed simultaneously injective block tensor has a common periodic gap.
 For a jointly one-site injective tensor, this applies directly at range two.
 Source: arXiv:1010.3732, Appendix A, and the isometric path at lines 589--594. -/
 theorem exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_physicalAction
-    {X : Type*} [TopologicalSpace X] [Nonempty α] [∀ j, NeZero (dim j)]
+    {X : Type*} [TopologicalSpace X] [∀ j, NeZero (dim j)]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) {S R : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R)
     (M : X → Matrix α α ℂ) (hM : Continuous M)
     (hUnit : ∀ x, IsUnit (M x)) (μ : X → Fin r → ℂ) (hμ : ∀ x j, μ x j ≠ 0)
     {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := ⟨by omega⟩;
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) [NeZero N], R ≤ N →
       HasGapAboveKernel
         (parentRingInteraction (toTensorFromBlocks (μ := μ x) (fun j => rotatePhysical (M x) (A j)))
           R N).hamiltonian δ := by

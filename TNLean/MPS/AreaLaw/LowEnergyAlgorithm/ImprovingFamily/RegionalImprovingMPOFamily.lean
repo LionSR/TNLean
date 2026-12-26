@@ -9,11 +9,15 @@ public import QICLean.ManyBody.Entropy.Cut.RegionalViability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftRegionalEnergy
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
 import QICLean.Algebra.Module.FinSpanOfFinrank
+import QICLean.Analysis.Subspace.FamilyImage
 import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSProduct
+import Mathlib.Analysis.Complex.ExponentialBounds
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Viability-improving matrix product operators on an arbitrary interval
@@ -190,50 +194,139 @@ theorem isOpenMPS_intervalOperatorVector_single (hpr : p ≤ r) (hrL : r ≤ L)
   rw [heq]
   exact isOpenMPS_prod f
 
-/-- **Short intervals.** If `q^{2|J|} ≤ K`, the matrix units on the interval `J`, padded by zero,
-are `K` matrix product operators of bond dimension one that improve viability for every space
-with every nonnegative parameter, since they carry each nonzero subspace onto `ℋ_J`. ALVV,
+/-- If `q^{2|J|} ≤ K`, the matrix units on the interval `J`, padded by zero, are `K` matrix product
+operators of bond dimension one that carry each nonzero subspace onto `ℋ_J`. ALVV,
 arXiv:1602.08828v2, Theorems `t:ais` and `t:aisgapless`, lines 1010–1041, for blocks shorter than
 the truncation collars. -/
-theorem exists_matrixUnit_improving_family (hpr : p ≤ r) (hrL : r ≤ L)
+theorem exists_matrixUnit_spanning_family (hpr : p ≤ r) (hrL : r ≤ L)
     (hK : q ^ (2 * (interval L p r).card) ≤ K) :
     ∃ W : Fin K → Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ,
       (∀ i, IsOpenMPS (r - p) (q * q) 1 (intervalOperatorVector hpr hrL (W i))) ∧
-      ∀ (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ), 0 ≤ Delta →
-        IsViabilityImproving (interval L p r) W T T Delta := by
+      ∀ S : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)), S ≠ ⊥ →
+        ⨆ i, S.map (Matrix.toEuclideanCLM (𝕜 := ℂ)
+          (n := interval L p r → Fin q) (W i)).toLinearMap = ⊤ := by
   classical
   let mid := interval L p r → Fin q
   let U : mid × mid → Matrix mid mid ℂ := fun s ↦ Matrix.single s.1 s.2 1
   obtain ⟨W, hW, hspan⟩ := exists_matrix_family_padding (K := K) U (by
     simpa only [mid, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe,
       ← pow_add, ← two_mul] using hK)
-  refine ⟨W, fun i ↦ ?_, fun T Delta hDelta ↦ ?_⟩
+  refine ⟨W, fun i ↦ ?_, fun S hS0 ↦ ?_⟩
   · rcases hW i with h | ⟨s, h⟩
     · rw [h]; exact isOpenMPS_intervalOperatorVector_zero hpr hrL
     · rw [h]; exact isOpenMPS_intervalOperatorVector_single hpr hrL s.1 s.2
-  · intro S delta hS hdelta
-    let Tm := Entropy.regionTensorCoordinates q (interval L p r)
-    by_cases hT : T.map Tm.toLinearEquiv.toLinearMap = ⊥
-    · rw [hT]
-      refine Submodule.isCloseTo_iff.mpr fun v hv ↦ ?_
-      rw [Submodule.mem_bot] at hv
-      simp [hv]
-    · have hS0 : S ≠ ⊥ := Submodule.isViable_ne_bot_of_target_ne_bot hS hdelta hT
-      let b : Module.Basis mid ℂ (EuclideanSpace ℂ mid) := (EuclideanSpace.basisFun mid ℂ).toBasis
-      have hU (s : mid × mid) :
-          (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := mid) (U s)).toLinearMap =
-            (b.coord s.2).smulRight (b s.1) := by
-        refine b.ext fun c ↦ ?_
-        ext x
-        by_cases hc : c = s.2 <;>
-          simp [U, b, hc, Matrix.single_apply, PiLp.single_apply, eq_comm]
-      have htop : (⨆ s, S.map (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := mid) (U s)).toLinearMap) =
-          ⊤ := by
-        simp only [hU]
-        rw [iSup_prod]
-        exact Submodule.iSup_map_basis_matrixUnits_eq_top b S hS0
-      rw [hspan S, htop]
-      exact Submodule.isViable_top _ (div_nonneg hDelta (sq_nonneg _)) _
+  · let b : Module.Basis mid ℂ (EuclideanSpace ℂ mid) := (EuclideanSpace.basisFun mid ℂ).toBasis
+    have hU (s : mid × mid) :
+        (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := mid) (U s)).toLinearMap =
+          (b.coord s.2).smulRight (b s.1) := by
+      refine b.ext fun c ↦ ?_
+      ext x
+      by_cases hc : c = s.2 <;>
+        simp [U, b, hc, Matrix.single_apply, PiLp.single_apply, eq_comm]
+    rw [hspan S]
+    simp only [hU]
+    rw [iSup_prod]
+    exact Submodule.iSup_map_basis_matrixUnits_eq_top b S hS0
+
+/-- **Short intervals.** A spanning family of operators on the interval `J` improves viability for
+every space with every nonnegative parameter, for words of every length: words of positive length
+carry each nonzero subspace onto `ℋ_J`. ALVV, arXiv:1602.08828v2, Theorems `t:ais` and
+`t:aisgapless`, lines 1010–1041, for blocks shorter than the truncation collars. -/
+theorem isViable_iSup_map_words_of_spanning
+    {W : Fin K → Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ}
+    (hW : ∀ S : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)), S ≠ ⊥ →
+      ⨆ i, S.map (Matrix.toEuclideanCLM (𝕜 := ℂ)
+        (n := interval L p r → Fin q) (W i)).toLinearMap = ⊤)
+    (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) {Delta : ℝ} (hDelta : 0 ≤ Delta)
+    (pow : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q))) (delta : ℝ)
+    (hS : Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ interval L p r} → Fin q)) delta S
+      (T.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap))
+    (hdelta : delta < 1) :
+    Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ interval L p r} → Fin q))
+      (Delta ^ pow / (1 - delta) ^ 2)
+      (⨆ u : Fin pow → Fin K, S.map ((List.ofFn fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
+        (n := interval L p r → Fin q) (W (u j))).prod : _ →ₗ[ℂ] _))
+      (T.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) :=
+  Submodule.isViable_iSup_map_words_of_spanning hW _ hDelta pow S hS hdelta
+
+/-- The matrix units on an interval improve every space viable for a nonzero target, for ordered
+words of every length and for one normalized application. They serve the intervals of at most
+`4 * ell` sites in ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1621–1643. -/
+theorem exists_matrixUnit_target_word_family {D : ℕ} (hpr : p ≤ r) (hrL : r ≤ L)
+    (hK : q ^ (2 * (interval L p r).card) ≤ D) {Delta : ℝ}
+    (hDelta0 : 0 ≤ Delta) (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (hT : T ≠ ⊥) :
+    ∃ F : Fin D → EuclideanSpace ℂ (interval L p r → Fin q) →L[ℂ]
+      EuclideanSpace ℂ (interval L p r → Fin q),
+    (∀ (power : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q))) (delta : ℝ),
+      Submodule.IsViable delta S (T.map (Entropy.regionTensorCoordinates q
+        (interval L p r)).toLinearEquiv.toLinearMap) → delta < 1 →
+      let grow := ⨆ w : Fin power → Fin D,
+        S.map ((List.ofFn (fun j ↦ F (w j))).prod : _ →ₗ[ℂ] _)
+      Module.finrank ℂ grow ≤ D ^ power * Module.finrank ℂ S ∧
+        Submodule.IsViable (Delta ^ power / (1 - delta) ^ 2) grow
+          (T.map (Entropy.regionTensorCoordinates q
+            (interval L p r)).toLinearEquiv.toLinearMap)) ∧
+    ∀ delta, 0 ≤ delta → delta < 1 →
+      ∀ S : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)),
+      Submodule.IsCloseTo delta (Submodule.prodExt S ({v // v ∉ interval L p r} → Fin q))
+        (T.map (Entropy.regionConfigurationSplit q
+          (interval L p r)).toLinearEquiv.toLinearMap) →
+      Submodule.IsCloseTo (Delta * delta / (1 - delta + Delta * delta))
+        (Submodule.prodExt (⨆ i, S.map (F i).toLinearMap)
+          ({v // v ∉ interval L p r} → Fin q))
+        (T.map (Entropy.regionConfigurationSplit q
+          (interval L p r)).toLinearEquiv.toLinearMap) := by
+  classical
+  obtain ⟨W, _, hW⟩ := exists_matrixUnit_spanning_family hpr hrL hK
+  let F := fun i ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := interval L p r → Fin q) (W i)
+  refine ⟨F, fun power S delta hS hdelta1 ↦ ⟨?_,
+    isViable_iSup_map_words_of_spanning hW T hDelta0 power S delta hS hdelta1⟩,
+    fun delta hdelta0 hdelta1 S hS ↦ ?_⟩
+  · refine (Submodule.finrank_iSup_map_le_card_mul S _).trans_eq ?_
+    rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
+  · have hS0 : S ≠ ⊥ := Submodule.isViable_ne_bot_of_target_ne_bot
+      ((Entropy.isCloseTo_prodExt_region_iff_isViable (interval L p r) S T).mp hS) hdelta1
+      (fun h ↦ hT (Submodule.map_injective_of_injective (LinearEquiv.injective _)
+        (h.trans (Submodule.map_bot _).symm)))
+    refine (Entropy.isCloseTo_prodExt_region_iff_isViable (interval L p r) _ T).mpr ?_
+    rw [show ⨆ i, S.map (F i).toLinearMap = ⊤ from hW S hS0]
+    exact Submodule.isViable_top _ (div_nonneg (mul_nonneg hDelta0 hdelta0)
+      (add_nonneg (sub_nonneg.mpr hdelta1.le) (mul_nonneg hDelta0 hdelta0))) _
+
+/-- **Short intervals.** If `q^{2|J|} ≤ K`, the matrix units on the interval `J`, padded by zero,
+are `K` matrix product operators of bond dimension one that improve viability for every space
+with every nonnegative parameter. ALVV, arXiv:1602.08828v2, Theorems `t:ais` and `t:aisgapless`,
+lines 1010–1041, for blocks shorter than the truncation collars. -/
+theorem exists_matrixUnit_improving_family (hpr : p ≤ r) (hrL : r ≤ L)
+    (hK : q ^ (2 * (interval L p r).card) ≤ K) :
+    ∃ W : Fin K → Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ,
+      (∀ i, IsOpenMPS (r - p) (q * q) 1 (intervalOperatorVector hpr hrL (W i))) ∧
+      ∀ (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ), 0 ≤ Delta →
+        IsViabilityImproving (interval L p r) W T T Delta := by
+  obtain ⟨W, hWB, hW⟩ := exists_matrixUnit_spanning_family hpr hrL hK
+  refine ⟨W, hWB, fun T Delta hDelta S delta hS hdelta ↦ ?_⟩
+  have h := isViable_iSup_map_words_of_spanning hW T hDelta 1 S delta hS hdelta
+  rwa [pow_one, Submodule.iSup_map_ofFn_prod_fin_one (fun i ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
+    (n := interval L p r → Fin q) (W i)) S] at h
+
+/-- On an interval of at most `4 ℓ` sites the number `q^{2|J|}` of matrix units is at most the
+number `Dc²` of operators of the soft-truncated Chebyshev family. ALVV, arXiv:1602.08828v2,
+Theorems `t:ais` and `t:aisgapless`, first item, lines 1010–1041. -/
+theorem pow_two_mul_card_interval_le_softCount {ell : ℕ} (hq : 1 ≤ q) (hell : 1 ≤ ell)
+    (hpr : p ≤ r) (hrL : r ≤ L) (hlen : r - p ≤ 4 * ell) :
+    q ^ (2 * (interval L p r).card) ≤
+      ((4 * ell ^ 2 + 1) * (q * ell ^ 2) ^ (36 * ell + 4 * (ell ^ 2 / ell))) ^ 2 := by
+  have hcard : (interval L p r).card = r - p := by
+    rw [← Fintype.card_coe, ← Fintype.card_congr (intervalShiftOrderIso hpr hrL).toEquiv,
+      Fintype.card_fin]
+  have hk : 1 ≤ ell ^ 2 := Nat.one_le_pow _ _ (by omega)
+  rw [hcard]
+  calc q ^ (2 * (r - p)) ≤ (q * ell ^ 2) ^ (2 * (r - p)) :=
+        Nat.pow_le_pow_left (Nat.le_mul_of_pos_right q hk) _
+    _ ≤ (q * ell ^ 2) ^ ((36 * ell + 4 * (ell ^ 2 / ell)) * 2) :=
+        Nat.pow_le_pow_right (Nat.mul_pos hq hk) (by omega)
+    _ = ((q * ell ^ 2) ^ (36 * ell + 4 * (ell ^ 2 / ell))) ^ 2 := pow_mul _ _ _
+    _ ≤ _ := Nat.pow_le_pow_left (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)) 2
 
 end MatrixUnits
 
@@ -290,19 +383,9 @@ theorem exists_regional_improving_mpo_family [NeZero q] (hpr : p ≤ r) (hrL : r
   have hGmono (eta : ℝ) : G (eta - 3 * w) ≤ G eta :=
     Submodule.spectralSpanLE_mono_cutoff _ _ (by linarith only [hw])
   -- A family of matrix units serves whenever its cardinality fits.
-  have hshort (D : ℕ) (hD : 1 ≤ D) (hDlog : Real.log D ≤ 581 * (ell : ℝ) * S)
-      (hcard : q ^ (2 * (interval L p r).card) ≤ D ^ 2) :
-      ∃ (D B : ℕ) (W : Fin (D ^ 2) →
-          Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ),
-        1 ≤ D ∧ 1 ≤ B ∧ Real.log D ≤ 581 * (ell : ℝ) * S ∧
-        Real.log B ≤ 11 * (ell : ℝ) ^ 2 * (10 * Real.log ((L : ℝ) + 2) + 101 * S) * Real.log q ∧
-        (∀ i, IsOpenMPS (r - p) (q * q) B (intervalOperatorVector hpr hrL (W i))) ∧
-        ∀ eta ≤ etaMax, ∃ (Thi Tlo : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
-            (Delta : ℝ),
-          Tlo ≤ Thi ∧ Submodule.IsCloseTo (1 / 10000) (G eta) Thi ∧
-          Submodule.IsCloseTo (1 / 10000) Tlo (G (eta - 3 * w)) ∧
-          0 < Delta ∧ (D : ℝ) ^ 12 * Delta < 1 / 100000 ∧
-          IsViabilityImproving (interval L p r) W Thi Tlo Delta := by
+  by_cases hfit : ∃ D : ℕ, 1 ≤ D ∧ Real.log D ≤ 581 * (ell : ℝ) * S ∧
+      q ^ (2 * (interval L p r).card) ≤ D ^ 2
+  · obtain ⟨D, hD, hDlog, hcard⟩ := hfit
     obtain ⟨W, hWB, hWv⟩ := exists_matrixUnit_improving_family hpr hrL hcard
     obtain ⟨Delta, hDelta, -, hDD⟩ := exists_pos_contraction hD le_rfl (by norm_num)
     refine ⟨D, 1, W, hD, le_rfl, hDlog, ?_, hWB, fun eta _ ↦ ⟨G eta, G eta, Delta, le_rfl,
@@ -310,10 +393,10 @@ theorem exists_regional_improving_mpo_family [NeZero q] (hpr : p ≤ r) (hrL : r
       Submodule.isCloseTo_of_le (by norm_num) (hGmono eta), hDelta, hDD, hWv _ _ hDelta.le⟩⟩
     rw [Nat.cast_one, Real.log_one]
     positivity
-  rcases Nat.lt_or_ge 1 q with hq | hq
-  swap
-  · obtain rfl : q = 1 := le_antisymm hq hq1
-    exact hshort 1 le_rfl (by rw [Nat.cast_one, Real.log_one]; positivity) (by simp)
+  have hq : 1 < q := by
+    refine hq1.lt_of_ne fun h ↦ hfit ⟨1, le_rfl, ?_, by simp [← h]⟩
+    rw [Nat.cast_one, Real.log_one]
+    positivity
   obtain ⟨hell100, hDc2, -, -, hlogD2, -, -, hbond⟩ :=
     softLDTree_parameter_summary (L := L) hq hw hetaMax
   have hlogD : Real.log (((4 * ell ^ 2 + 1) * (q * ell ^ 2) ^
@@ -321,20 +404,9 @@ theorem exists_regional_improving_mpo_family [NeZero q] (hpr : p ≤ r) (hrL : r
     rw [Nat.cast_pow, Real.log_pow] at hlogD2
     push_cast at hlogD2 ⊢
     linarith only [hlogD2]
-  rcases Nat.lt_or_ge (4 * ell) (r - p) with hlong | hlen
-  swap
-  · refine hshort _ (one_le_two.trans hDc2) hlogD ?_
-    have hcard : (interval L p r).card = r - p := by
-      rw [← Fintype.card_coe, ← Fintype.card_congr (intervalShiftOrderIso hpr hrL).toEquiv,
-        Fintype.card_fin]
-    have hk : 1 ≤ ell ^ 2 := Nat.one_le_pow _ _ (by omega)
-    rw [hcard]
-    calc q ^ (2 * (r - p)) ≤ (q * ell ^ 2) ^ (2 * (r - p)) :=
-          Nat.pow_le_pow_left (Nat.le_mul_of_pos_right q hk) _
-      _ ≤ (q * ell ^ 2) ^ ((36 * ell + 4 * (ell ^ 2 / ell)) * 2) :=
-          Nat.pow_le_pow_right (Nat.mul_pos hq1 hk) (by omega)
-      _ = ((q * ell ^ 2) ^ (36 * ell + 4 * (ell ^ 2 / ell))) ^ 2 := pow_mul _ _ _
-      _ ≤ _ := Nat.pow_le_pow_left (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)) 2
+  have hlong : 4 * ell < r - p := lt_of_not_ge fun hlen ↦
+    hfit ⟨_, one_le_two.trans hDc2, hlogD,
+      pow_two_mul_card_interval_le_softCount hq1 (by omega) hpr hrL hlen⟩
   obtain ⟨-, -, -, -, -, -, -, n, U, hn, hUB, hU⟩ :=
     exists_long_interval_fourthOrder_soft_ld_word_family q hq w hw etaMax hetaMax L p r hpr hrL
       hlong Φ h0 h1
@@ -349,7 +421,7 @@ theorem exists_regional_improving_mpo_family [NeZero q] (hpr : p ≤ r) (hrL : r
     · rw [h]; exact hUB j
   · rcases lt_or_ge eta 0 with hneg | hpos
     · have hbot (c : ℝ) (hc : c < 0) : G c = ⊥ :=
-        spectralSpanLE_eq_bot_of_lt_minEigenvalue hH (by linarith only [hc])
+        hH.spectralSpanLE_eq_bot_of_lt_minEigenvalue (by linarith only [hc])
       obtain ⟨Delta, hDelta, -, hDD⟩ :=
         exists_pos_contraction (one_le_two.trans hDc2) le_rfl (by norm_num)
       exact ⟨⊥, ⊥, Delta, le_rfl, Submodule.isCloseTo_of_le (by norm_num) bot_le,
@@ -381,8 +453,9 @@ operators on `M` with
 * for every `η₁ ≤ η_max`, subspaces `Tlo ≤ Thi` with `H_{[ε₀, ε₀ + η₁]}` being `0.005`-close to
   `Thi` and `Tlo` being `0.005`-close to `H_{[ε₀, ε₀ + η₁ - μ / log L]}`, and a `Δ > 0` with
   `D¹² Δ < 10⁻⁵` such that the operators improve viability from `Thi` to `Tlo`;
-* for every estimate `|ε_M - ε'| ≤ 10`, a Hermitian matrix product operator `Z` on `M` of norm at
-  most `144` with `|ε_M - (ε' - 10 + λ₁(Z))| < 1 / 2`.
+* for every estimate `|ε_M - ε'| ≤ 10`, a Hermitian matrix product operator `Z` on `M` within
+  `1 / 8` of the soft truncation `h_{4,60}(H_M - (ε' - 10))`, of norm at most `144`, with
+  `|ε_M - (ε' - 10 + λ₁(Z))| < 1 / 2`.
 
 The density assumption of the source is not needed for these conclusions. -/
 theorem exists_efficient_low_density_agsp [NeZero q] (hL : 2 ≤ L) (hpr : p ≤ r) (hrL : r ≤ L)
@@ -409,11 +482,13 @@ theorem exists_efficient_low_density_agsp [NeZero q] (hL : 2 ≤ L) (hpr : p ≤
           IsViabilityImproving (interval L p r) W Thi Tlo Delta) ∧
     ∃ B : ℕ, 1 ≤ B ∧ Real.log B ≤ (30 * LL + 160) * Real.log q ∧
       ∀ epsHat : ℝ, |minEigenvalue hHM - epsHat| ≤ 10 →
-        ∃ (Z : Matrix (Fin (r - p) → Fin q) (Fin (r - p) → Fin q) ℂ) (hZ : Z.IsHermitian),
+        ∃ (Z : Matrix (Fin (r - p) → Fin q) (Fin (r - p) → Fin q) ℂ)
+          (hZ : IsRegionalEnergyOperator hpr hrL Φ epsHat Z),
           IsOpenMPS (r - p) (q * q) B (fun w ↦ Z
             (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
             (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)) ∧
-          ‖Z‖ ≤ 144 ∧ |minEigenvalue hHM - (epsHat - 10 + minEigenvalue hZ)| < 1 / 2 := by
+          ‖Z‖ ≤ 144 ∧ |minEigenvalue hHM - (epsHat - 10 + minEigenvalue hZ.isHermitian)| <
+            1 / 2 := by
   intro K S LL hH hHM G
   refine ⟨?_, exists_centered_regional_energy_mpo (by omega) hpr hrL Φ h0 h1⟩
   have hLR : (2 : ℝ) ≤ L := by exact_mod_cast hL
@@ -454,8 +529,9 @@ interval. With `g = min γ 1`, `K = 192 · 10¹²`, and `S = log (6 q / g) + log
   `exp (11 (K S² / g)² (10 log(L + 2) + 101 S) log q)`;
 * a subspace `T`, mutually `0.005`-close to the ground space, and a `Δ > 0` with
   `D¹² Δ < 10⁻⁵` such that the operators improve viability for `T`;
-* for every estimate `|ε_M - ε'| ≤ 10`, a Hermitian matrix product operator `Z` on `M` of norm at
-  most `144` with `|ε_M - (ε' - 10 + λ₁(Z))| < 1 / 2`.
+* for every estimate `|ε_M - ε'| ≤ 10`, a Hermitian matrix product operator `Z` on `M` within
+  `1 / 8` of the soft truncation `h_{4,60}(H_M - (ε' - 10))`, of norm at most `144`, with
+  `|ε_M - (ε' - 10 + λ₁(Z))| < 1 / 2`.
 
 The degeneracy of the ground space plays no role. -/
 theorem exists_efficient_gapped_agsp [NeZero q] (hL : 0 < L) (hpr : p ≤ r) (hrL : r ≤ L)
@@ -484,11 +560,13 @@ theorem exists_efficient_gapped_agsp [NeZero q] (hL : 0 < L) (hpr : p ≤ r) (hr
       IsViabilityImproving (interval L p r) W T T Delta) ∧
     ∃ B : ℕ, 1 ≤ B ∧ Real.log B ≤ (30 * LL + 160) * Real.log q ∧
       ∀ epsHat : ℝ, |minEigenvalue hHM - epsHat| ≤ 10 →
-        ∃ (Z : Matrix (Fin (r - p) → Fin q) (Fin (r - p) → Fin q) ℂ) (hZ : Z.IsHermitian),
+        ∃ (Z : Matrix (Fin (r - p) → Fin q) (Fin (r - p) → Fin q) ℂ)
+          (hZ : IsRegionalEnergyOperator hpr hrL Φ epsHat Z),
           IsOpenMPS (r - p) (q * q) B (fun w ↦ Z
             (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
             (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)) ∧
-          ‖Z‖ ≤ 144 ∧ |minEigenvalue hHM - (epsHat - 10 + minEigenvalue hZ)| < 1 / 2 := by
+          ‖Z‖ ≤ 144 ∧ |minEigenvalue hHM - (epsHat - 10 + minEigenvalue hZ.isHermitian)| <
+            1 / 2 := by
   intro g K S LL hH hHM G
   refine ⟨?_, exists_centered_regional_energy_mpo hL hpr hrL Φ h0 h1⟩
   have hg : 0 < g := lt_min hgamma one_pos

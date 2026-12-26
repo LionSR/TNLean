@@ -11,6 +11,7 @@ public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCornerSupport
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionCrossTransport
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointRightPeriodicGap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedMPOFusion
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
@@ -32,12 +33,11 @@ without any physical orthogonality or sector-separation hypothesis:
   acts on every interpolating block `jointMixedEndpointInterpolation A₀ A₁ γ x` for every real
   parameter `γ : ℝ` with the exact direct-sum analysis/synthesis maps `blockMixedMPOAnalysis` and
   `blockMixedMPOSynthesis`, requiring neither injectivity nor sector separation.
-* **Exact fusion (`isBiorthogonalDecomposition_jointMixedMPO_fusion`,
-  `isMPOFusionAlgebra_jointMixedMPO`):** under simultaneous one-site spanning
-  `WordTupleSpanTop A₀ 1` and `WordTupleSpanTop A₁ 1`, positive endpoint block dimensions, and
-  equal raw action L matrices, the common MPOs satisfy the original fusion algebra rules with the
-  original multiplicities — reusing `blockCrossEndpoint_fusion_entry` directly on arbitrary shared
-  alphabets `Fin d₀, Fin d₁`.
+* **Exact fusion (`isBiorthogonalDecomposition_jointMixedMPO_fusion`):** under simultaneous
+  one-site spanning `WordTupleSpanTop A₀ 1` and `WordTupleSpanTop A₁ 1`, positive endpoint block
+  dimensions, and equal raw action L matrices, the common MPOs satisfy the
+  original fusion algebra rules with the original multiplicities, on arbitrary shared alphabets
+  `Fin d₀, Fin d₁`.
 * **Polar-compressed variant:** combining `JointPolarSupport` with `jointMixedMPO` and
   `JointMixedEndpointRightPeriodicGap` realizes the full arbitrary-alphabet block-injective mixed
   path (support compression, action, fusion, endpoint kernels, and uniform periodic endpoint gaps)
@@ -602,8 +602,7 @@ private theorem jointMixedMPO_fusion_01 (a b : Fin r) (x y : Fin s)
       Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.mul_zero, Matrix.zero_mul, zero_mul,
       mul_zero, Finset.sum_const_zero, Matrix.of_apply]
   have hcross := blockCrossEndpoint_fusion_entry VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁
-    hF₀ hA₀ hF₁ hA₁ hSpan₀.isInjective_one
-    hSpan₁.isInjective_one hD₀ hD₁ one_pos one_pos hSpan₀ hSpan₁
+    hF₀ hA₀ hF₁ hA₁ hD₀ hD₁ one_pos one_pos hSpan₀ hSpan₁
     a b x y hL p₁ q₁ p₂ q₂ α β γ δ
   simp only [Matrix.mul_apply, Matrix.of_apply, Finset.sum_mul, Finset.mul_sum, Fintype.sum_sigma,
     Fintype.sum_prod_type] at hcross ⊢
@@ -634,8 +633,7 @@ private theorem jointMixedMPO_fusion_10 (a b : Fin r) (x y : Fin s)
       Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.mul_zero, Matrix.zero_mul, zero_mul,
       mul_zero, Finset.sum_const_zero, Matrix.of_apply]
   have hcross := blockCrossEndpoint_fusion_entry VF₁ WF₁ VA₁ WA₁ VF₀ WF₀ VA₀ WA₀
-    hF₁ hA₁ hF₀ hA₀ hSpan₁.isInjective_one
-    hSpan₀.isInjective_one hD₁ hD₀ one_pos one_pos hSpan₁ hSpan₀
+    hF₁ hA₁ hF₀ hA₀ hD₁ hD₀ one_pos one_pos hSpan₁ hSpan₀
     a b x y hL.symm p₁ q₁ p₂ q₂ α β γ δ
   simp only [Matrix.mul_apply, Matrix.of_apply, Finset.sum_mul, Finset.mul_sum, Fintype.sum_sigma,
     Fintype.sum_prod_type] at hcross ⊢

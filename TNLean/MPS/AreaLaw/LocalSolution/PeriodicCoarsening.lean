@@ -181,7 +181,6 @@ private theorem periodicCoarseEdge_zero_centre {N ℓ : ℕ}
     (he : periodicCoarseEdge i = j) :
     periodicPhysicalCoordinate i < ℓ ∨
       N * (2 * ℓ) ≤ periodicPhysicalCoordinate i + ℓ := by
-  have hs := i.2.isLt
   have hrot := finRotate_val_eq_succ_or_zero i.1
   unfold periodicCoarseEdge at he
   split_ifs at he with hhead

@@ -14,6 +14,11 @@ answer. An oracle assigns an answer to every operation; running a computation
 with an oracle produces its value, and the cost of the run is the sum of the
 declared costs of the operations performed along the way.
 
+\begin{tntensors}
+    \tndeclare{M}{mps, gray}
+    \tndeclare{A}{mpo, blue}
+    \tndeclare{k}{state, orange}
+\end{tntensors}
 \begin{definition}[The linear-algebra operations]
     \label{def:lvv_linear_algebra_query}
     \lean{TNLean.MPS.AreaLaw.LinearAlgebraQuery,
@@ -74,6 +79,14 @@ declared costs of the operations performed along the way.
     operation performed along the run is bond-bounded.
 \end{definition}
 
+For a vector $v$ with the tensors $M$, of bond dimension $b$, and a left factor
+$F$ with the tensors $A$, of bond dimension $r$, operations~1 and~7 are
+\begin{tnmath}
+    \[ v\otimes|k\rangle = \tn[left=none, right=none]{ M & M & \cdots & M & k : left=none }, \qquad
+        Fv = \tn[left=none, right=none]{ A & A & \cdots & A \\ M & M & \cdots & M } . \]
+\end{tnmath}
+At each site, $Fv$ costs the $r^2b^2$ entries on its bonds, for the $q$ values of the
+open leg and the $q$ terms of the contracted one.
 \begin{definition}[The solution of the final convex program]
     \label{def:lvv_energy_minimizer}
     \lean{Matrix.exists_energy_minimizer,
@@ -89,12 +102,10 @@ declared costs of the operations performed along the way.
     \cite{Landau2015Polynomial}.
 \end{definition}
 
-An honest oracle answers every operation with the object chosen by the
-definitions of the sweep. A solver is free to return any optimal solution of a
-convex program, any net of the required radius and any cut decomposition of
-the filters; the deterministic operations it must perform exactly. The
-computations are correct, with the same budgets and the same cost, for every
-oracle of this kind.
+An honest oracle answers every operation with the object chosen by the definitions
+of the sweep. The computations are correct, with the same budgets and cost, for any
+oracle that returns some optimal solution of a convex program, some net of the
+required radius and some cut decomposition of the filters.
 
 \begin{definition}[Admissible filter factors and valid oracles]
     \label{def:lvv_valid_oracle}
@@ -290,9 +301,8 @@ oracle of this kind.
     Under every valid oracle, every vector returned by size trimming on a $b$-bounded family $S_1$ has bond
     dimension at most $|S_1|\max\{1,b\}$. Consequently, every operation
     performed along the sweep and ground-state computations is bond-bounded;
-    in particular, every Schmidt trimming declares the span bond budget
-    $|S_1|\max\{1,b\}$, which bounds the actual bond dimension of the vector
-    being trimmed.
+    that is, the declared budget bounds the bond dimension of every vector that is
+    trimmed.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -381,12 +391,10 @@ oracle of this kind.
     trimming is at most $q|S|\max\{1,b\}$; the net of a valid oracle has the cardinality bound of
     Definition~\ref{def:chain_boundary_trace_norm_net}, the selection has the polynomial
     cardinality of Lemma~\ref{thm:lvv_size_trimmed_family_polynomial}, trimming
-    does not increase cardinality, and the filter factors of a valid oracle
-    number at most the energy count times the rank bound. The families of the
-    sweep have at most the cardinality budget members by
-    Lemma~\ref{thm:lvv_valid_oracle_correct}, which
-    bounds every step uniformly, and the number of steps is at most the padded
-    chain length.
+    does not increase cardinality, and the filter factors number at most the energy
+    count times the rank bound. By Lemma~\ref{thm:lvv_valid_oracle_correct} the
+    families of the sweep have at most the cardinality budget members, and there are
+    at most as many steps as sites of the padded chain.
 \end{proof}
 
 \begin{theorem}[Polynomial running time]
@@ -510,8 +518,7 @@ over the words, of the event on which every family is good.
 
 \begin{definition}[Good words and the sampled computations]
     \label{def:lvv_sampled_sweep}
-    \lean{TNLean.MPS.AreaLaw.IsViable.mono,
-        TNLean.MPS.AreaLaw.sampledPower,
+    \lean{TNLean.MPS.AreaLaw.sampledPower,
         TNLean.MPS.AreaLaw.sampledWordCount,
         TNLean.MPS.AreaLaw.sampledLetterBound,
         TNLean.MPS.AreaLaw.sampledRankBound,

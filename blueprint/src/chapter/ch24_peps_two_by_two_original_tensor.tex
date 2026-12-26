@@ -1,6 +1,18 @@
 % SCP10, Observation 6.6, source lines 1888--1909.
 % Original-tensor normalized corollary for untwisted coarse periods at least three.
 
+\begin{tntensors}
+    \tndeclare{A_v,C_v}{gate, gray}
+    \tndeclare{E_v}{gate, paper}
+    \tndeclare{U_{\mathrm{loc}},U_0}{block, yellow}
+    \tndeclare{W}{gate, orange}
+    \tndeclare{b}{block, blue}
+    \tndeclare{\iota}{block, blue}
+    \tndeclare{D}{block, paper}
+    \tndeclare{a_0,a_1,a_2,a_3}{mpo, gray, down[heavy]}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Isometric equivalence with the canonical physical support]%
     \label{thm:peps_g_isometric_canonical_support}
     \lean{TNLean.PEPS.IsGIsometric.exists_canonicalSupportEquiv}
@@ -10,16 +22,13 @@
     group, and put $P_\rho=|G|^{-1}\sum_g\rho(g)$. For some $c>0$, the map
     $J=c^{-1/2}T^*$ is an isometric equivalence
     $\operatorname{ran}T\cong\operatorname{ran}P_\rho$, with
-    $JT=\sqrt c\,P_\rho$. This support identification for
-    \cite[Observations~6.4 and~6.6]{Schuch2010PEPS} requires no surjectivity
-    onto either ambient coordinate space.
+    $JT=\sqrt c\,P_\rho$. This is the support identification for
+    \cite[Observations~6.4 and~6.6]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The normalized adjoint is already isometric on $\operatorname{ran}T$.
-    Its image is contained in $\operatorname{ran}P_\rho$ because
-    $JTu=\sqrt c\,P_\rho u$. Conversely, $P_\rho u=JT(c^{-1/2}u)$,
-    so it maps onto the canonical support.
+    The normalized adjoint is isometric on $\operatorname{ran}T$, and
+    $JTu=\sqrt c\,P_\rho u$ shows that its image is $\operatorname{ran}P_\rho$.
 \end{proof}
 
 \begin{lemma}[Isometric transfer between physical realizations of one symmetry]%
@@ -67,14 +76,11 @@
 
 \begin{proof}\leanok
     The squared norm of the pair-indexed coefficients is the product of
-    the two finite sums of squared absolute values. Thus
-    $\|x\|=\|Ix\|=r\|\psi\|$, and the positive scalar cancels in the
-    normalized equality.
+    the two sums of squared absolute values. Thus
+    $\|x\|=\|Ix\|=r\|\psi\|$, and the positive scalar cancels.
 \end{proof}
 
-Moving to directed multigraphs establishes both the surplus-site
-original-tensor transport and the two-by-two original-tensor fixed-point
-theorem uniformly for all positive coarse periods $w,h\ge 1$.
+Directed multigraphs, which may have self-loops and parallel edges, cover all positive coarse periods $w,h\ge 1$ at once.
 
 \begin{definition}[Directed-multigraph surplus site and output regrouping]%
     \label{def:peps_regular_multigraph_surplus_site}
@@ -88,10 +94,13 @@ theorem uniformly for all positive coarse periods $w,h\ge 1$.
     relative-coordinate bijection $(u,r)=E_v(\eta)$ of
     Definition~\ref{def:peps_regular_multigraph_blocking}, define the
     surplus-augmented site tensor on $P_v\times\mathcal X_{v,\mathrm{res}}$ by
-    \begin{align}
-        C_v\bigl(\eta;(s,t)\bigr)=A_v(u;s)\,\delta_{t,r},
-        \label{eq:peps_multigraph_surplus_site}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            C_v\bigl(\eta;(s,t)\bigr) = \tn[up={s,t}, gap=1.2]{ A_v & | \\ E_v : wide=2, down_1[heavy]=\eta, down_2=none }
+            = A_v(u;s)\,\delta_{t,r},
+            \label{eq:peps_multigraph_surplus_site}
+        \end{equation}
+    \end{tnmath}
     and define the unitary regrouping identifying
     $\bigotimes_v(\C^{P_v}\otimes\C^{\mathcal X_{v,\mathrm{res}}})$ with
     $\bigl(\bigotimes_v\C^{P_v}\bigr)\otimes\mathcal H_{\mathrm{res}}$.
@@ -130,12 +139,12 @@ theorem uniformly for all positive coarse periods $w,h\ge 1$.
 \begin{proof}\leanok
     \uses{thm:peps_g_isometric_physical_transport,lem:peps_regular_multigraph_support_tools,thm:peps_dependent_physical_contraction}
     Reindexing the endpoint sum proves alphabet invariance. On incoming and
-    outgoing incidences alike, left-regular matrices yield simultaneous left
+    outgoing incidences alike, left-regular matrices act by left
     translation, and $(ga)^{-1}(gb)=a^{-1}b$ preserves relative coordinates.
-    Combining the local support-transport maps $F_v$ of
-    Lemma~\ref{thm:peps_g_isometric_physical_transport} with
-    Lemma~\ref{lem:peps_regular_multigraph_support_tools} and commuting
-    $\bigotimes_vF_v$ through the multigraph contraction yields
+    The maps $F_v$ are those of
+    Lemma~\ref{thm:peps_g_isometric_physical_transport}. They act on the physical legs only, so
+    $\bigotimes_vF_v$ commutes with the contraction of the bonds, and
+    Lemma~\ref{lem:peps_regular_multigraph_support_tools} gives
     (\ref{eq:peps_multigraph_support_transport}).
 \end{proof}
 
@@ -241,32 +250,22 @@ theorem uniformly for all positive coarse periods $w,h\ge 1$.
     untwisted coarse state $\Psi_c$ (built from the same original tensor $A$) are
     nonzero, and there exist $c_{A,v},c_{B,v}>0$, local physical matrices $F_v$,
     and a Hilbert-space isometry $I$ on $S^{\mathrm{mg}}_A$ such that
-    \begin{align}
+    \begin{align*}
         I\Psi_f                       & =R_{w,h}\,\Psi_c\otimes\Omega_{\mathcal T_{w,h}}, &
         I\widehat\Psi_f               & =\widehat\Psi_c\otimes\Omega_{\mathcal T_{w,h}},  &
         \|\Omega_{\mathcal T_{w,h}}\| & =1.
-        \label{eq:peps_multigraph_untwisted_fixed_point}
-    \end{align}
+    \end{align*}
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_multigraph_physical_blocking,lem:peps_two_by_two_multigraph_support,thm:peps_twisted_two_by_two_multigraph_fixed_point}
-    Positivity of $R_{w,h}$ follows from positivity of every square root.
-    Applying Theorem~\ref{thm:peps_regular_multigraph_physical_blocking} to the
-    blocked tensors on $\mathcal T_{w,h}$ yields the canonical-coarse separation
-    for heterogeneous fine tensors. Specializing
-    Theorem~\ref{thm:peps_twisted_two_by_two_multigraph_fixed_point} to the
-    identity closure $(g,h)=(1,1)$ gives
-    (\ref{eq:peps_multigraph_untwisted_fixed_point}) and nonvanishing of both
-    untwisted states for all $w,h\ge1$.
+    For heterogeneous fine tensors apply Theorem~\ref{thm:peps_regular_multigraph_physical_blocking} to the
+    blocked tensors on $\mathcal T_{w,h}$. The second part is
+    Theorem~\ref{thm:peps_twisted_two_by_two_multigraph_fixed_point} for the
+    identity closure $(g,h)=(1,1)$.
 \end{proof}
 
-Theorem~\ref{thm:peps_two_by_two_multigraph_original_normalized} establishes
-the untwisted original-tensor fixed-point identity uniformly for all positive
-coarse periods $w,h\ge1$. We next remove the homogeneous-tensor hypothesis as well, proving
-site-dependent depth-1 ambient unitary $2\times2$ renormalization across closed
-twisted tori, open-boundary rectangles, and horizontally twisted cylinders,
-together with disordered-to-fixed-point ground-sector conjugation.
+From here on the tensors may differ from site to site.
 
 \begin{lemma}[Heterogeneous local $2\times2$ block Gram equalization and unitary]%
     \label{lem:peps_two_by_two_local_ambient_unitary_het}
@@ -283,7 +282,7 @@ together with disordered-to-fixed-point ground-sector conjugation.
     regular Gram identity with positive constants $c_0,c_1,c_2,c_3>0$,
     $b:G^4\to\C^P$ a coarse target tensor satisfying the regular Gram identity
     with constant $d>0$, and $\iota:G^4\hookrightarrow P^3$ an injection. Write
-    $T_B^{\mathrm{het}}(a):\C^{(G^2)^4}\to\C^{P^4}$ for the literal $2\times2$
+    $T_B^{\mathrm{het}}(a):\C^{(G^2)^4}\to\C^{P^4}$ for the $2\times2$
     blocked tensor matrix of $(a_0,a_1,a_2,a_3)$ and $T_C^{\mathrm{emb}}(b,\iota)$
     for the $r=1$ embedded coarse-plus-surplus tensor matrix
     (\ref{eq:peps_mult_reg_embedded_surplus_matrix}) built from $b$. Then
@@ -333,7 +332,12 @@ together with disordered-to-fixed-point ground-sector conjugation.
     $s^2(d/|G|)=\prod_{i=0}^3 c_i$, the matrices $T_B^{\mathrm{het}}(a)$ and
     $s\,T_C^{\mathrm{emb}}(b,\iota)$ have identical Gram matrices on $\C^{P^4}$,
     so polar-Gram unitary equivalence yields $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$
-    satisfying (\ref{eq:peps_het_local_unitary}). Local $G$-isometry supplies
+    satisfying (\ref{eq:peps_het_local_unitary}). With two outer legs of each site in one thick line and the change of coordinates
+    $D:(\alpha_i)\mapsto\bigl((\alpha_i)_1,(\alpha_i)_1^{-1}(\alpha_i)_2\bigr)$, this is
+    \begin{tnmath}
+        \[ \tn[trace]{ U_{\mathrm{loc}} : wide=4, up={,,,} \\ a_3 & a_0 & a_1 & a_2 } = s\ \tn[gap=1.4]{ b : up=\sigma_0, down[heavy] & \iota : up[heavy]={(\sigma_1,\sigma_2,\sigma_3)}, down[heavy] \\ D : wide=2, down[heavy] } \]
+    \end{tnmath}
+    Local $G$-isometry supplies
     positive constants $c_i,d>0$ and the required Gram identities.
 \end{proof}
 
@@ -528,7 +532,7 @@ together with disordered-to-fixed-point ground-sector conjugation.
                   =\dim\operatorname{Im}\Psi_c^{\mathrm{cyl}}(b,g)\cdot|G|^{2w}$.
     \end{enumerate}
     This extends \cite[Observations~6.5--6.6, Theorems~5.9 and~6.9]{Schuch2010PEPS}
-    to arbitrary site-dependent fine and coarse regular $G$-isometric tensors.
+    to site-dependent tensors.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -542,21 +546,15 @@ together with disordered-to-fixed-point ground-sector conjugation.
     $W_{b,v}b_v(\eta)=\sqrt{d_v/c_0}\,a_0(\eta)$, while
     Lemma~\ref{lem:peps_two_by_two_local_ambient_unitary_het} yields a
     reference block unitary $U_0\in\mathrm{U}(P^4)$ intertwining
-    $T_B(a_0)$ with $\sqrt{|G|c_0^3}\,T_C^{\mathrm{emb}}(a_0,\iota)$. Define
-    each site-dependent block unitary by
-    \begin{align}
-        U_{\mathrm{loc}}(v)
-        = \bigl(W_{b,v}^\dagger\otimes I_{P^3}\bigr)\,U_0
-        \left(\bigotimes_{i=0}^3 W_{a,\mathrm{tile}(v,i)}\right)\in\mathrm{U}(P^4).
-        \label{eq:peps_het_block_conj}
-    \end{align}
-    Under the four-site split $P^4\simeq P\times P^3$, the left factor
-    $W_{b,v}^\dagger\otimes I_{P^3}$ acts exclusively on the coarse spin while
-    leaving all three ancilla spins untouched. Applying the $r=1$ homogeneous
+    $T_B(a_0)$ with $\sqrt{|G|c_0^3}\,T_C^{\mathrm{emb}}(a_0,\iota)$. With $p_i=\mathrm{tile}(v,i)$, define
+    \begin{tnmath}
+        \[ U_{\mathrm{loc}}(v) = \tn[gap=1.1]{ W_{b,v}^\dagger & | & | & | \\ U_0 : gate, wide=4 \\ W_{a,p_0} & W_{a,p_1} & W_{a,p_2} & W_{a,p_3} } \in\mathrm{U}(P^4), \]
+    \end{tnmath}
+    where the first output is the coarse spin and the other three are ancilla spins. Applying the $r=1$ homogeneous
     renormalization steps of Lemma~\ref{lem:peps_mult_reg_torus_coords} (via
     Lemma~\ref{lem:peps_mult_reg_one_bridge}, with $m=2wh$, $2wh-w-h$, or
     $2wh-w$ interior coarse bonds) cancels all powers of $\sqrt{c_0}$ via
-    $c_0^{-4|V|/2}\cdot c_0^{3|V|/2}\cdot c_0^{|V|/2}=1$ and yields the exact
+    $c_0^{-4|V|/2}\cdot c_0^{3|V|/2}\cdot c_0^{|V|/2}=1$ and yields the
     scale $R_{|V|+m}(c,d)$ of (\ref{eq:peps_het_scale}). Combining with
     Lemma~\ref{thm:peps_physical_state_normalization},
     Definition~\ref{def:peps_mult_reg_open_net}, and
@@ -605,12 +603,10 @@ together with disordered-to-fixed-point ground-sector conjugation.
     $\Phi\ket{x}=R_{3wh}(c,d_0)\ket{y}$ and $\Phi\ket{\widehat x}=\ket{\widehat y}$
     for every commuting coherent superposition
     $\ket{x}=\sum_{gh=hg}z_{g,h}\ket{\Psi_f(a;g,h)}$,
-    $\ket{y}=\sum_{gh=hg}z_{g,h}\ket{\Psi_c(a_0;g,h)}$. This generalizes the
-    single-tensor ground-space theorems of
-    \cite[Theorems~5.7 and~5.9]{Schuch2010PEPS} to disordered site-dependent
-    tensors via the per-site physical unitary equivalence of
-    \cite[Observation~6.6]{Schuch2010PEPS}; SCP10 itself does not state this
-    disordered-to-fixed-point comparison
+    $\ket{y}=\sum_{gh=hg}z_{g,h}\ket{\Psi_c(a_0;g,h)}$. This generalizes
+    \cite[Theorems~5.7 and~5.9]{Schuch2010PEPS} to site-dependent
+    tensors by the per-site unitary equivalence of
+    \cite[Observation~6.6]{Schuch2010PEPS}
     (see \cite{gap:scp10_two_by_two_regular_fixed_point}).
 \end{theorem}
 
@@ -624,35 +620,22 @@ together with disordered-to-fixed-point ground-sector conjugation.
     Theorem~\ref{thm:peps_two_by_two_inhomogeneous_ambient_unitary} gives
     $U_{\mathrm{ren}}^{\mathrm{het}}\ket{\Psi_f(a;g,h)}
         =R_{3wh}(c,d_0)\ket{\Psi_c(a_0;g,h)}\otimes\ket{\Omega_{\mathrm{anc}}}$
-    with $R_{3wh}(c,d_0)>0$, mapping the commuting-closure generators of
-    $\mathcal G_f$ onto those of $\mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}}$
-    and proving the first equality of (\ref{eq:peps_disordered_ground_sector}).
-    Unitary covariance of orthogonal projections and
-    Lemma~\ref{lem:peps_product_right_projector} yield
-    $M^{\mathrm{het}}\Pi_f(M^{\mathrm{het}})^\dagger
-        =\Pi_{U_{\mathrm{ren}}^{\mathrm{het}}(\mathcal G_f)}
-        =\Pi_{\mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}}}
-        =\Pi_c(a_0)\otimes\ketbra{\Omega_{\mathrm{anc}}}{\Omega_{\mathrm{anc}}}$,
-    proving the second equality of (\ref{eq:peps_disordered_ground_sector}).
-    Composing the restriction of $U_{\mathrm{ren}}^{\mathrm{het}}$ to
-    $\mathcal G_f$ with the inverse of the right-tensor isometry of
-    Lemma~\ref{lem:peps_product_right_projector} yields the unitary
-    isomorphism $\Phi:\mathcal G_f\xrightarrow{\sim}\mathcal G_c$, which
-    transfers the commuting-closure criterion $\ket{\Psi_f(a;g,h)}\in\mathcal G_f\iff gh=hg$
-    and preserves all commuting coherent amplitudes and relative phases via
+    with $R_{3wh}(c,d_0)>0$, so the commuting closures that generate
+    $\mathcal G_f$ go to generators of $\mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}}$.
+    This is the first equality of (\ref{eq:peps_disordered_ground_sector}), and
+    the second is that of the orthogonal projectors, by
+    Lemma~\ref{lem:peps_product_right_projector}.
+    The map $\Phi$ is the restriction of $U_{\mathrm{ren}}^{\mathrm{het}}$ to
+    $\mathcal G_f$ followed by the inverse of $\ket\psi\mapsto\ket\psi\otimes\ket{\Omega_{\mathrm{anc}}}$. It
+    transfers the criterion $\ket{\Psi_f(a;g,h)}\in\mathcal G_f\iff gh=hg$,
+    and its action on superpositions is
     Lemma~\ref{thm:peps_twisted_two_by_two_fixed_point}.
 \end{proof}
 
-Theorems~\ref{thm:peps_two_by_two_inhomogeneous_ambient_unitary} and
-\ref{thm:peps_two_by_two_disordered_to_fixed_point_ground_sector} establish
-exact ground-sector and orthogonal-projector conjugation across all
-site-dependent regular $G$-isometric tensors. Turning to the full excited
-spectrum of parent Hamiltonians, literal operator conjugation of the canonical
-four-spin plaquette-projector Hamiltonians fails in general, whereas exact
-depth-0 disorder removal on the fine plaquette parent Hamiltonian and exact
-depth-1 full-spectrum conjugation onto $H_c(a_0)\otimes I+I\otimes H_{\mathrm{anc}}^{\mathrm{loc}}$
-hold for a local commuting-projector ancilla Hamiltonian and a reblocked
-finite-range parent Hamiltonian of support size at most $16$.
+For the excited states the choice of the parent Hamiltonian matters. The projectors on fine plaquettes are in general not
+conjugate to those on coarse plaquettes plus an ancilla Hamiltonian
+(Theorem~\ref{thm:peps_two_by_two_plaquette_nogo}), but a parent Hamiltonian with terms on at most $16$ sites is
+(Theorem~\ref{thm:peps_two_by_two_excited_spectrum}).
 
 \begin{lemma}[Trivial-group plaquette-energy witness and ancilla positivity]%
     \label{lem:peps_two_by_two_plaquette_nogo_witness}
@@ -687,14 +670,13 @@ finite-range parent Hamiltonian of support size at most $16$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $|G|=1$, the local Gram sum evaluates directly to $\delta_{\eta,\theta}$,
-    giving regular $G$-isometry of $a_{\mathrm{triv}}$. Every four-site open
-    plaquette contraction equals the basis indicator at the all-zero
-    configuration $\sigma=0$, so the orthogonal projector onto the orthogonal
-    complement of its span is $\operatorname{diag}(1-\delta_{\sigma,0})$.
-    Summing the placed projectors over all plaquettes $q\in\mathbb Z_w\times\mathbb Z_h$
-    yields (\ref{eq:peps_plaquette_nogo_diag}). For the ancilla-positivity
-    statement, evaluating $\bra{0}_c\otimes\bra{x}(M H_f M^\dagger)\ket{0}_c\otimes\ket{x}
+    Since $|G|=1$, the local Gram sum is $\delta_{\eta,\theta}$,
+    so $a_{\mathrm{triv}}$ is regular $G$-isometric. Every four-site open
+    plaquette contraction is the basis vector of
+    $\sigma=0$, so the projector onto the
+    complement of its span is $\operatorname{diag}(1-\delta_{\sigma,0})$, and the sum
+    over all plaquettes is (\ref{eq:peps_plaquette_nogo_diag}). For the second
+    statement, $\bra{0}_c\otimes\bra{x}(M H_f M^\dagger)\ket{0}_c\otimes\ket{x}
         =\bra{x}H_{\mathrm{anc}}\ket{x}$ proves $H_{\mathrm{anc}}\ge0$. Applying
     $M H_f M^\dagger\ket{0_f'}=0$ to $\ket{0_f'}=M\ket{0}_f$ with
     $H_c\otimes I\ge0$ and $I\otimes H_{\mathrm{anc}}\ge0$ forces both
@@ -730,13 +712,16 @@ finite-range parent Hamiltonian of support size at most $16$.
               built from $\bigotimes_{v\in\mathbb Z_w\times\mathbb Z_h}U_{\mathrm{loc}}(v)$
               never satisfies (\ref{eq:peps_plaquette_nogo_eq}).
     \end{enumerate}
-    Thus the literal operator equality (\ref{eq:peps_plaquette_nogo_eq}) for
-    the canonical $I-\Pi_{2\times2}$ plaquette projectors of
-    \cite[Section~5]{Schuch2010PEPS} fails both globally and at depth~1.
+    These are the plaquette projectors $I-\Pi_{2\times2}$ of \cite[Section~5]{Schuch2010PEPS}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:peps_two_by_two_plaquette_nogo_witness}
+    Compare the excitations of energy $4$. The fine Hamiltonian has too few of
+    them when $d\ge3$. For a circuit of depth one, single coarse excitations must
+    come from single fine excitations, and the energy of neighbouring pairs then
+    puts contradictory conditions on their positions in the block.
+
     Assume (\ref{eq:peps_plaquette_nogo_eq}). By
     Lemma~\ref{lem:peps_two_by_two_plaquette_nogo_witness}, both
     $H_f^{\mathrm{plaq}}$ and $H_c^{\mathrm{plaq}}$ are diagonal with entries
@@ -759,7 +744,10 @@ finite-range parent Hamiltonian of support size at most $16$.
     For part~(2) ($w,h\ge2$, $d\ge2$), the product structure of the depth-1
     matrix $M$ together with $M\ket{0}_f=\ket{0}_c\otimes\ket{\Omega}$ forces
     $U_{\mathrm{loc}}(v)\ket{0000}=\ket{0}\otimes\ket{\omega_v}$ with
-    $\|\ket{\omega_v}\|=1$ at every coarse site $v$. Setting
+    $\|\ket{\omega_v}\|=1$ at every coarse site $v$: choose labels at which
+    $\ket{\Omega}$ does not vanish and change them, together with the coarse
+    label, in the block $v$ only; the product of matrix elements is then zero,
+    and the factors at the other blocks are not. Setting
     $\ket{\phi_v}=U_{\mathrm{loc}}(v)^\dagger(\ket{1}\otimes\ket{\omega_v})$,
     evaluating (\ref{eq:peps_plaquette_nogo_eq}) on the single-site coarse
     excitation $\ket{e_v}\otimes\ket{\Omega}$ (which has $E_c(e_v)=4$) forces
@@ -768,12 +756,16 @@ finite-range parent Hamiltonian of support size at most $16$.
     (\ref{eq:peps_plaquette_nogo_eq}) on the horizontally adjacent two-site
     excitation $\ket{e_{u,u+\hat x}}\otimes\ket{\Omega}$. When $w=2$, one has
     $E_c(e_{u,u+\hat x})=4$ while every weight-1 pair across distinct blocks
-    hits at least $5$ fine plaquettes, an immediate contradiction. When
+    hits at least $5$ fine plaquettes, a contradiction. When
     $w\ge3$, one has $E_c(e_{u,u+\hat x})=6$, and a pair of fine single-site
     excitations in blocks $u$ and $u+\hat x$ hits at most $6$ fine plaquettes
-    only when the excitation in block $u$ lies in the right column $\{0,1\}$;
-    applying the same argument to $(u-\hat x,u)$ forces the support of the
-    nonzero unit vector $\ket{\phi_u}$ into the disjoint left column $\{2,3\}$,
+    only when they are neighbours:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.3]{ : face, orange \face (2,1)..(5,3) \\ u : region, blue, above \on (2,2)..(3,3) \\ u+\hat x : region, blue, above \on (4,2)..(5,3) \\ \sites{6}{4} \\ : site, dot, red, label=none \at (3,2), (4,2) } \]
+    \end{tnmath}
+    The excitation in block $u$ then lies in the right column $\{0,1\}$. The same argument for
+    $(u-\hat x,u)$ puts the support of the
+    unit vector $\ket{\phi_u}$ into the left column $\{2,3\}$,
     a contradiction.
 \end{proof}
 
@@ -804,6 +796,7 @@ finite-range parent Hamiltonian of support size at most $16$.
     \label{lem:peps_two_by_two_spectral_helpers}
     \lean{TNLean.PEPS.charpoly_conj_of_isUnitaryBetween,
         TNLean.PEPS.spectrum_conj_of_isUnitaryBetween,
+        TNLean.PEPS.ker_toEuclideanLin_conjTranspose_mul_mul,
         TNLean.PEPS.spectrum_kronecker_tensorSum_of_isHermitian,
         TNLean.PEPS.exists_pos_smul_le_of_posSemidef_of_ker_eq,
         TNLean.PEPS.spectralGap_kronecker_tensorSum}
@@ -814,6 +807,7 @@ finite-range parent Hamiltonian of support size at most $16$.
               preserves characteristic polynomials and complex spectra under
               conjugation: $\chi_{M A M^\dagger}=\chi_A$ and
               $\operatorname{spec}_{\C}(M A M^\dagger)=\operatorname{spec}_{\C}(A)$.
+              For every matrix $S$, $\ker(M^\dagger S M)=M^{-1}(\ker S)$.
         \item For Hermitian matrices $A,B$, the spectrum of the Kronecker sum
               $A\otimes I+I\otimes B$ equals the Minkowski sum
               $\operatorname{spec}_{\C}(A)+\operatorname{spec}_{\C}(B)$.
@@ -823,23 +817,21 @@ finite-range parent Hamiltonian of support size at most $16$.
         \item If $H_c\ge0$ and $H_{\mathrm{anc}}\ge0$ satisfy
               $H_c\ge\gamma(I-\Pi_c)$ and $H_{\mathrm{anc}}\ge\delta(I-P_\Omega)$
               for orthogonal projectors $\Pi_c,P_\Omega$, then
-              \begin{align}
+              \[
                   H_c\otimes I + I\otimes H_{\mathrm{anc}}
-                   & \ge \min(\gamma,\delta)\,\bigl(I-\Pi_c\otimes P_\Omega\bigr).
-                  \label{eq:peps_kronecker_gap}
-              \end{align}
+        \ge \min(\gamma,\delta)\,\bigl(I-\Pi_c\otimes P_\Omega\bigr).
+              \]
     \end{enumerate}
 \end{lemma}
 
 \begin{proof}\leanok
-    Part~(1) follows from linear equivalence of $A$ and $M A M^\dagger$ and
-    the ring-automorphism conjugation $X\mapsto M X M^\dagger$ on matrix
-    algebras. Part~(2) follows by diagonalizing $A=U D_A U^\dagger$ and
-    $B=V D_B V^\dagger$ via the spectral theorem so that
+    Part~(1): $A$ and $M A M^\dagger$ are similar, and $M^\dagger$ is injective. Part~(2): if $A=U D_A U^\dagger$ and
+    $B=V D_B V^\dagger$ with diagonal $D_A,D_B$, then
     $(U\otimes V)^\dagger(A\otimes I+I\otimes B)(U\otimes V)$ is diagonal with
-    entries $\lambda_i+\mu_j$. Part~(3) restricts $A$ and $B$ to their common
-    orthogonal complement $(\ker A)^\perp$ and extracts the positive minimum
-    and maximum nonzero eigenvalues from the spectral theorem. Part~(4) follows
+    entries $\lambda_i+\mu_j$. Part~(3) holds because $B\le rA$ for some $r>0$ whenever
+    $\ker A\subseteq\ker B$: on $(\ker A)^\perp$ the matrix $A$ is invertible,
+    so one may take $r$ larger than the norm of $A^{-1/2}BA^{-1/2}$ there.
+    Applying this in both directions gives $\kappa$ and $C$. Part~(4) follows
     from the identity
     $(I-\Pi_c)\otimes I + I\otimes(I-P_\Omega)
         = (I-\Pi_c\otimes P_\Omega) + (I-\Pi_c)\otimes(I-P_\Omega)$
@@ -874,9 +866,9 @@ finite-range parent Hamiltonian of support size at most $16$.
         =\operatorname{spec}_{\C}(H^{\mathrm{plaq}}(a_0))$,
     $H^{\mathrm{plaq}}(a)\ge0$, frustration-freeness of
     $\Phi^{\mathrm{plaq}}(a)$, and
-    $\ker H^{\mathrm{plaq}}(a)=\mathcal G(a)$. This makes exact the
-    per-site unitary equivalence of \cite[Observation~6.6]{Schuch2010PEPS} at
-    the level of literal $2\times2$ plaquette parent Hamiltonians.
+    $\ker H^{\mathrm{plaq}}(a)=\mathcal G(a)$. This is the
+    per-site unitary equivalence of \cite[Observation~6.6]{Schuch2010PEPS} for
+    the $2\times2$ plaquette parent Hamiltonians.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -886,13 +878,12 @@ finite-range parent Hamiltonian of support size at most $16$.
     $W_v a_v(\eta)=\sqrt{c_v/c_0}\,a_0(\eta)$. On each plaquette $P_q$, the
     four-site product $W_q=\bigotimes_{v\in P_q}W_v$ scales every open
     plaquette contraction vector by the positive constant
-    $r_q=\prod_{v\in P_q}\sqrt{c_v/c_0}>0$, mapping $\mathcal S_q(a)$ onto
-    $\mathcal S_q(a_0)$ and therefore conjugating $P_q^{\mathrm{plaq}}(a)$ onto
-    $P_q^{\mathrm{plaq}}(a_0)$. Lifting via the Kronecker-placement
-    intertwining identity gives the term-by-term and full Hamiltonian
-    identities (\ref{eq:peps_disorder_removal}). Lemma~\ref{lem:peps_two_by_two_spectral_helpers}
-    yields equality of characteristic polynomials and complex spectra;
-    positivity of each orthogonal projector gives $H^{\mathrm{plaq}}(a)\ge0$;
+    $r_q=\prod_{v\in P_q}\sqrt{c_v/c_0}>0$, so it maps $\mathcal S_q(a)$ onto
+    $\mathcal S_q(a_0)$ and conjugates $P_q^{\mathrm{plaq}}(a)$ onto
+    $P_q^{\mathrm{plaq}}(a_0)$. The factors of $W_f$ outside $P_q$ cancel, which gives
+    (\ref{eq:peps_disorder_removal}). Lemma~\ref{lem:peps_two_by_two_spectral_helpers}
+    gives equal characteristic polynomials and complex spectra;
+    a sum of projectors is positive;
     Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} identifies
     $\ker H^{\mathrm{plaq}}(a_0)=\mathcal G(a_0)\neq\{0\}$, and pulling back
     along $W_f$ establishes $\ker H^{\mathrm{plaq}}(a)=\mathcal G(a)$ and
@@ -925,14 +916,13 @@ finite-range parent Hamiltonian of support size at most $16$.
     acts by the $1$-site projector $I-E_v E_v^\dagger$ at each vertex $v$ and
     the $(\le2)$-site projector $E_{D_e}P_e^{\mathrm{Bell}}E_{D_e}^\dagger$ on
     each bond support $D_e$, with Hamiltonian
-    \begin{align}
+    \[
         H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)
-         & = \sum_{v\in\mathbb Z_w\times\mathbb Z_h}
+        = \sum_{v\in\mathbb Z_w\times\mathbb Z_h}
         \bigl(I-E_v E_v^\dagger\bigr)\otimes I_{\{v\}^c}
         + \sum_{e\in\mathcal E(\mathcal T_{w,h})}
         \bigl(E_{D_e}P_e^{\mathrm{Bell}}E_{D_e}^\dagger\bigr)\otimes I_{D_e^c},
-        \label{eq:peps_local_ancilla_ham}
-    \end{align}
+    \]
     alongside the global ancilla projector
     $H_{\mathrm{anc}}^{\mathrm{proj}}(\iota)
         =I-\ketbra{\Omega_{\mathrm{anc}}(\iota)}{\Omega_{\mathrm{anc}}(\iota)}$.
@@ -970,10 +960,9 @@ finite-range parent Hamiltonian of support size at most $16$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Orthogonal projection of each vertex term $I-E_v E_v^\dagger$ and each bond
-    term $E_{D_e}P_e^{\mathrm{Bell}}E_{D_e}^\dagger$ follows from
-    $E_D^\dagger E_D=I$ and idempotence and self-adjointness of
-    $P_e^{\mathrm{Bell}}$. Vertex terms commute pairwise because they act on
+    The vertex terms $I-E_v E_v^\dagger$ and the bond
+    terms $E_{D_e}P_e^{\mathrm{Bell}}E_{D_e}^\dagger$ are orthogonal projectors because
+    $E_D^\dagger E_D=I$. Vertex terms commute pairwise because they act on
     disjoint sites; a vertex term at $v$ annihilates a bond term on $D_e$
     whenever $v\in D_e$ via $(I-E_v E_v^\dagger)E_v=0$ and commutes trivially
     when $v\notin D_e$; two distinct bond terms $e\neq e'$ act on disjoint
@@ -981,12 +970,11 @@ finite-range parent Hamiltonian of support size at most $16$.
     therefore commute after conjugation by the isometric embedding
     $E_{D_e\cup D_{e'}}$. Expanding the product of complementary projectors
     $\prod_v(I-P_v^{\mathrm{vert}})\prod_e(I-P_e^{\mathrm{bond}})$ yields
-    $\ketbra{\Omega_{\mathrm{anc}}(\iota)}{\Omega_{\mathrm{anc}}(\iota)}$, so
-    the commuting-projector telescoping identity gives the uniform unit-gap
-    Loewner bound $H_{\mathrm{anc}}^{\mathrm{proj}}(\iota)\le
-        H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$. Positivity, annihilation of
-    $\ket{\Omega_{\mathrm{anc}}(\iota)}$, frustration-freeness, and the kernel
-    equality (\ref{eq:peps_ancilla_unit_gap}) follow immediately.
+    $\ketbra{\Omega_{\mathrm{anc}}(\iota)}{\Omega_{\mathrm{anc}}(\iota)}$. For commuting projectors
+    $I-\prod_j(I-P_j)\le\sum_jP_j$, which is
+    $H_{\mathrm{anc}}^{\mathrm{proj}}(\iota)\le
+        H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$. Every term annihilates
+    $\ket{\Omega_{\mathrm{anc}}(\iota)}$, and (\ref{eq:peps_ancilla_unit_gap}) follows.
 \end{proof}
 
 \begin{lemma}[Depth-1 support lifting and reblocked local parent Hamiltonian]%
@@ -1100,8 +1088,7 @@ finite-range parent Hamiltonian of support size at most $16$.
     semidefinite ancilla Hamiltonian $H_{\mathrm{anc}}(\iota)$ satisfying
     $\ker H_{\mathrm{anc}}(\iota)=\C\ket{\Omega_{\mathrm{anc}}(\iota)}$
     (covering both $H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$ and
-    $H_{\mathrm{anc}}^{\mathrm{proj}}(\iota)$). This resolves the
-    excited-spectrum parent-Hamiltonian counterpart of
+    $H_{\mathrm{anc}}^{\mathrm{proj}}(\iota)$). For the ground space see
     \cite[Section~5 and Observations~6.5--6.6]{Schuch2010PEPS}.
 \end{theorem}
 
@@ -1134,14 +1121,7 @@ finite-range parent Hamiltonian of support size at most $16$.
     $\dim\mathcal G_f\ge1$), and the unit ancilla gap $\delta=1$.
 \end{proof}
 
-Theorems~\ref{thm:peps_two_by_two_inhomogeneous_ambient_unitary},
-\ref{thm:peps_two_by_two_disordered_to_fixed_point_ground_sector},
-\ref{thm:peps_two_by_two_plaquette_nogo},
-\ref{thm:peps_two_by_two_disorder_removal}, and
-\ref{thm:peps_two_by_two_excited_spectrum} eliminate the coarse-period,
-ambient-unitary, boundary-condition, homogeneous-tensor, and excited-spectrum
-parent-Hamiltonian restrictions. The only remaining qualifications to
-\cite[Observation~6.6]{Schuch2010PEPS} (nonregular representations and
-approximate renormalization schemes) are recorded in
+The comparison with \cite[Observation~6.6]{Schuch2010PEPS} is
+recorded in
 \cite{gap:scp10_two_by_two_regular_fixed_point} and
 \cite{gap:scp10_twisted_two_by_two_regular_fixed_point}.

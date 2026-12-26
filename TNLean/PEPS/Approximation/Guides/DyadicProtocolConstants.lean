@@ -35,8 +35,8 @@ the source's order. With `0 < t`, the inequalities are:
   `(2 (2 R + u) / u + 1)² ≤ b`, for `R = h_N`;
 * point treatment at a level `n > K₀ t`: `2 t + 6 r + 3 u < n`, the premise of
   `exists_pointTreatment_planeConditions`, the local form
-  `max t (t + 2 r) + 3 u + 4 r < n - t` of `exists_local_planeConditions` with `ρ₀ = ρ₁ = t` and
-  `ρ₂ = n - t`, and `(2 (t + 2 r + u) / u + 1)² ≤ b`;
+  `max t (t + 2 r) + 3 u + 4 r < n - t` of the separation of untouched and
+  affected holes, and `(2 (t + 2 r + u) / u + 1)² ≤ b`;
 * `18 ≤ b` for the one patch bound `b = protocolPatchBound ε₀ ν`;
 * every hole radius and every patch radius of scale at most `K₀ t`, outer radii included, is at
   most `B₀ log L` (lines 564–567).
@@ -159,8 +159,8 @@ structure ProtocolSeparations (K₀ ε₀ ν B₀ t ℓ : ℝ) : Prop where
     (2 * (2 * holeRadius ε₀ N t + patchRadius ν N) / patchRadius ν N + 1) ^ 2 ≤
       (protocolPatchBound ε₀ ν : ℝ)
   /-- Point treatment at a level `n > K₀ t` (lines 481–505): the premise of
-  `exists_pointTreatment_planeConditions`, the separation of `exists_local_planeConditions`
-  with `ρ₀ = ρ₁ = t` and `ρ₂ = n - t`, and the patch count. -/
+  `exists_pointTreatment_planeConditions`, the separation of untouched and affected holes, and the
+  patch count. -/
   point : ∀ n, K₀ * t < n → 0 < holeRadius ε₀ n t ∧ 0 < patchRadius ν t ∧
     2 * patchRadius ν t = ν * t ∧
     2 * t + 6 * holeRadius ε₀ n t + 3 * patchRadius ν t < n ∧

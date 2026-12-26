@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-public import TNLean.MPS.Tensor.IsometricBondCompression
-public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.Tensor.IsometricBondCompression
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 
 /-!
@@ -44,18 +44,6 @@ arXiv:1010.3732, Section II.F.2, equation eq:sym:omega-gamma. -/
 def isometricBondEmbedding {d D E : ℕ}
     (V : Matrix (Fin E) (Fin D) ℂ) (A : MPSTensor d D) : MPSTensor d E :=
   fun i => V * A i * Vᴴ
-
-/-- An isometric bond inclusion preserves every positive-length periodic
-vector. Source context: arXiv:1010.3732, Section II.F.2,
-equation eq:sym:omega-gamma. -/
-theorem mpv_isometricBondEmbedding {d D E N : ℕ}
-    (V : Matrix (Fin E) (Fin D) ℂ) (hV : Vᴴ * V = 1)
-    (A : MPSTensor d D) (hN : 0 < N) (σ : Cfg d N) :
-    mpv (isometricBondEmbedding V A) σ = mpv A σ := by
-  refine mpv_eq_of_supported_isometric_bond_intertwiner
-    (isometricBondEmbedding V A) A V hV (fun i => ?_) (fun i => ?_) hN σ
-  all_goals simp only [isometricBondEmbedding, Matrix.mul_assoc,
-    ← Matrix.mul_assoc Vᴴ V, hV, Matrix.one_mul, Matrix.mul_one]
 
 /-- A fixed isometric bond inclusion acts continuously on tensor families.
 Source context: arXiv:1010.3732, Section II.F.2,
@@ -102,6 +90,15 @@ theorem supportedBondLift_rowSupport {d D E : ℕ}
     Matrix.mul_add, Matrix.mul_sub, hT, Matrix.mul_assoc,
     ← Matrix.mul_assoc Vᴴ V, hV, Matrix.one_mul]
 
+/-- An isometric bond intertwiner whose range contains the rows of the larger tensor preserves the
+periodic rays of positive length. -/
+theorem samePositiveMpvRay_of_supported_isometric_bond_intertwiner {d D E : ℕ}
+    {B : MPSTensor d E} {A : MPSTensor d D} (V : Matrix (Fin E) (Fin D) ℂ) (hV : Vᴴ * V = 1)
+    (hInt : ∀ i, B i * V = V * A i) (hSupport : ∀ i, V * Vᴴ * B i = B i) :
+    SamePositiveMpvRay B A := fun N hN ↦
+  congrArg (fun v : Cfg d N → ℂ ↦ Submodule.span ℂ {v})
+    (funext (mpv_eq_of_supported_isometric_bond_intertwiner B A V hV hInt hSupport hN))
+
 /-- A supported lift preserves every positive-length periodic vector ray.
 Source context: arXiv:1010.3732, Section II.F.2, equation eq:sym:omega-gamma. -/
 theorem supportedBondLift_samePositiveMpvRay {d D E : ℕ}
@@ -109,12 +106,10 @@ theorem supportedBondLift_samePositiveMpvRay {d D E : ℕ}
     (A : ℝ → MPSTensor d D) (T : MPSTensor d E)
     (hInt : ∀ i, T i * V = V * A 0 i)
     (hSupport : ∀ i, V * Vᴴ * T i = T i) (γ : ℝ) :
-    SamePositiveMpvRay (supportedBondLift V A T γ) (A γ) := by
-  intro N hN
-  exact congrArg (fun v : Cfg d N → ℂ => Submodule.span ℂ {v})
-    (funext (mpv_eq_of_supported_isometric_bond_intertwiner _ _ V hV
-      (supportedBondLift_intertwine V hV A T hInt γ)
-      (supportedBondLift_rowSupport V hV A T hSupport γ) hN))
+    SamePositiveMpvRay (supportedBondLift V A T γ) (A γ) :=
+  samePositiveMpvRay_of_supported_isometric_bond_intertwiner V hV
+    (supportedBondLift_intertwine V hV A T hInt γ)
+    (supportedBondLift_rowSupport V hV A T hSupport γ)
 
 /-- A fixed off-corner correction preserves continuity of a bond lift.
 Source context: arXiv:1010.3732, Section II.F.2,
@@ -146,18 +141,14 @@ noncomputable def ExactMPSGroundPath.of_supported_isometric_bond_intertwiner
   continuous := hB
   injective_representative γ hγ := by
     obtain ⟨D, hD, hle, A, hA, hRay⟩ := Q.injective_representative γ hγ
-    refine ⟨D, hD, hle.trans hDE, A, hA, ?_⟩
-    exact fun N hN => (congrArg (fun v : Cfg d N → ℂ => Submodule.span ℂ {v})
-      (funext (mpv_eq_of_supported_isometric_bond_intertwiner (B γ) (Q.tensor γ)
-        V hV (hInt γ) (hSupport γ) hN))).trans (hRay N hN)
+    exact ⟨D, hD, hle.trans hDE, A, hA, (samePositiveMpvRay_of_supported_isometric_bond_intertwiner
+      V hV (hInt γ) (hSupport γ)).trans hRay⟩
   nonzero γ hγ N hN := by
     simpa only [funext (mpv_eq_of_supported_isometric_bond_intertwiner (B γ) (Q.tensor γ)
       V hV (hInt γ) (hSupport γ) hN)]
       using Q.nonzero γ hγ N hN
-  ground_line γ hγ N hN := by
-    simpa only [funext (mpv_eq_of_supported_isometric_bond_intertwiner (B γ) (Q.tensor γ)
-      V hV (hInt γ) (hSupport γ) (by omega : 0 < N))]
-      using Q.ground_line γ hγ N hN
+  ground_line γ hγ := (Q.ground_line γ hγ).of_samePositiveMpvRay
+    (samePositiveMpvRay_of_supported_isometric_bond_intertwiner V hV (hInt γ) (hSupport γ)).symm
 
 /-- A supported bond lift realizes the same exact ground-state lines and
 has its prescribed initial tensor. Source context: arXiv:1010.3732,

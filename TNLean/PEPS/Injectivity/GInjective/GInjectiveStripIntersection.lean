@@ -138,7 +138,7 @@ theorem mem_stripLeftGroundSpace_iff (ψ : (ι × κ) × ν → ℂ) :
 
 /-- Membership in the right boundary space is an explicit family of virtual
 boundary operators. Source: SCP10, Theorem 4.8, lines 1084–1097. -/
-theorem mem_stripRightGroundSpace_iff [FiniteDimensional ℂ V] (ψ : (ι × κ) × ν → ℂ) :
+theorem mem_stripRightGroundSpace_iff (ψ : (ι × κ) × ν → ℂ) :
     ψ ∈ stripRightGroundSpace B C ↔ ∃ N : ι → Module.End ℂ V,
       ∀ i j k, ψ ((i, j), k) = LinearMap.trace ℂ V (N i * B j * C k) := by
   classical

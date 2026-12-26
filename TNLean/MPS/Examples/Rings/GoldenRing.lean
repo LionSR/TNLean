@@ -49,7 +49,8 @@ decision over `ℤ[σ]` transport to the complex matrices.
 * `MPSTensor.complexOfGolden`, `MPSTensor.mulGoldenTensor`, `MPSTensor.evalWordGolden`: the
   entrywise image of a matrix over `ℤ[σ]` in the complex matrices, the bond-space product and
   word evaluation over `ℤ[σ]`, as the instances at `goldenToComplex` of the general
-  `Matrix.complexOfRing`, `MPSTensor.mulTensorR` and `MPSTensor.evalWordR`.
+  `Matrix.complexOfRing`, `MPSTensor.mulTensorR` and `MPSTensor.evalWordR`, whose lemmas
+  (`Matrix.complexOfRing_mul`, `MPSTensor.mulTensor_complexOfRing` and so on) apply to them.
 
 ## Main results
 
@@ -59,9 +60,6 @@ decision over `ℤ[σ]` transport to the complex matrices.
   for the golden ratio `φ`.
 * `goldenMulRule`: the multiplication rule of `ℤ[σ]` in any commutative ring carrying a root of
   the quartic.
-* `MPSTensor.complexOfGolden_mul`, `MPSTensor.complexOfGolden_one`: the embedding of matrices is
-  multiplicative and unital.
-* `MPSTensor.mulTensor_complexOfGolden`: the bond-space product commutes with the embedding.
 
 ## References
 
@@ -88,22 +86,6 @@ namespace MPSTensor
 noncomputable abbrev complexOfGolden {m n : Type*} (X : Matrix m n GoldenInt) : Matrix m n ℂ :=
   Matrix.complexOfRing goldenToComplex X
 
-@[simp] theorem complexOfGolden_apply {m n : Type*} (X : Matrix m n GoldenInt) (i : m) (j : n) :
-    complexOfGolden X i j = goldenToComplex (X i j) := rfl
-
-theorem complexOfGolden_mul {m n o : Type*} [Fintype n] (X : Matrix m n GoldenInt)
-    (Y : Matrix n o GoldenInt) :
-    complexOfGolden (X * Y) = complexOfGolden X * complexOfGolden Y :=
-  Matrix.complexOfRing_mul goldenToComplex X Y
-
-theorem complexOfGolden_one {n : Type*} [DecidableEq n] :
-    complexOfGolden (1 : Matrix n n GoldenInt) = 1 :=
-  Matrix.complexOfRing_one goldenToComplex
-
-theorem complexOfGolden_zero {m n : Type*} :
-    complexOfGolden (0 : Matrix m n GoldenInt) = 0 :=
-  Matrix.complexOfRing_zero goldenToComplex
-
 variable {d D D₁ D₂ : ℕ}
 
 /-- Word evaluation of a tensor over the golden integers. -/
@@ -117,14 +99,6 @@ abbrev mulGoldenTensor (M : Fin d × Fin d → Matrix (Fin D₁) (Fin D₁) Gold
     (N : Fin d × Fin d → Matrix (Fin D₂) (Fin D₂) GoldenInt) (ik : Fin d × Fin d) :
     Matrix (Fin (D₁ * D₂)) (Fin (D₁ * D₂)) GoldenInt :=
   mulTensorR M N ik
-
-/-- The bond-space product commutes with the entrywise embedding of the golden integers. -/
-theorem mulTensor_complexOfGolden (M : Fin d × Fin d → Matrix (Fin D₁) (Fin D₁) GoldenInt)
-    (N : Fin d × Fin d → Matrix (Fin D₂) (Fin D₂) GoldenInt) (ik : Fin d × Fin d) :
-    MPOTensor.mulTensor (fun ij => complexOfGolden (M ij))
-        (fun ij => complexOfGolden (N ij)) ik =
-      complexOfGolden (mulGoldenTensor M N ik) :=
-  mulTensor_complexOfRing goldenToComplex M N ik
 
 end MPSTensor
 

@@ -3,10 +3,17 @@
 
 The norm argument in
 \cite[proof of the low-energy-state lemma]{FernandezGonzalez2015Uncle}
-contains a finite weighted mixed-transfer sum for each moving wall. The
-following identities derive that sum directly from the single-wall words.
-They require the unital and stationary normalizations used in the source,
-but require neither an asymptotic norm bound nor perturbation injectivity.
+contains a finite weighted mixed-transfer sum for each moving wall. It
+follows from the single-wall words.
+
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{R}{mps, orange, right[blue]}                 % the walls between the two blocks
+    \tndeclare{W_R}{mps, orange, right[blue]}               % one wall somewhere in a word
+    \tndeclare{X}{matrix}
+    \tndeclare{\rho}{matrix, green}
+\end{tntensors}
 
 \begin{definition}[Moving-wall Gram and correlation matrices]
     \label{def:uncle_wall_gram}
@@ -17,16 +24,21 @@ but require neither an asymptotic norm bound nor perturbation injectivity.
     \uses{def:uncle_two_wall_trial}
     Let $W_R(w)$ be the sum with one wall in the word $w$, with $A$ to
     its left and $B$ to its right. Define
-    \begin{align}
-        Z_n=\sum_{|w|=n}W_R(w)B(w)^*,\qquad
-        Y_n=\sum_{|w|=n}W_R(w)W_R(w)^*.
-    \end{align}
-    Write $F(X)=\sum_i A_iXB_i^*$,
-    $C=\sum_i R_iB_i^*$, $G=\sum_iR_iR_i^*$, and
-    $J(X)=\sum_i A_iXR_i^*$. For a left density $\rho$, put
-    $\eta_n=\operatorname{tr}(\rho Y_n)$,
-    $\ell(X)=\operatorname{tr}(\rho J(X))$, and
-    $c_0=\operatorname{tr}(\rho G)$.
+    \begin{tnmath}
+        \[ Z_n = \tn{ W_R : down[heavy] & ) \\ \bar B : up[heavy] & }, \qquad
+            Y_n = \tn{ W_R : down[heavy] & ) \\ \bar W_R : up[heavy] & }, \]
+    \end{tnmath}
+    where the heavy leg carries the words of length $n$, and
+    \begin{tnmath}
+        \[ F(X) = \tn{ A & X) \\ \bar B & }, \qquad C = \tn{ R & ) \\ \bar B & }, \qquad
+            J(X) = \tn{ A & X) \\ \bar R & }, \qquad G = \tn{ R & ) \\ \bar R & }. \]
+    \end{tnmath}
+    For a left density $\rho$, put
+    \begin{tnmath}
+        \[ \eta_n = \tn{ (\rho & W_R : down[heavy] & ) \\ & \bar W_R : up[heavy] & }, \qquad
+            \ell(X) = \tn{ (\rho & A & X) \\ & \bar R & }, \qquad
+            c_0 = \tn{ (\rho & R & ) \\ & \bar R & }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Exact finite wall recurrences]
@@ -52,10 +64,19 @@ but require neither an asymptotic norm bound nor perturbation injectivity.
 \end{lemma}
 \begin{proof}
     \leanok
-    Split each physical word into its first letter and its tail and use
-    $W_R(iw)=A_iW_R(w)+R_iB(w)$. Unitality makes the sum of
-    $B(w)B(w)^*$ equal to the identity. Expanding the two Gram factors
-    gives the two conjugate cross terms. The stationary density removes
+    Split each physical word into its first letter and its tail,
+    \begin{tnmath}
+        \[ \tn{ W_R : up[heavy]=iw } = \tn{ A : up=i & W_R : up[heavy]=w } + \tn{ R : up=i & B : up[heavy]=w }, \]
+    \end{tnmath}
+    and expand the two factors. Since $B$ is unital, the four terms are
+    $E_A(Y_n)$, $J(Z_n)$, $J(Z_n)^*$ and $G$:
+    \begin{tnmath}
+        \[ Y_{n+1} = \tn{ A & W_R : down[heavy] & ) \\ \bar A & \bar W_R : up[heavy] & }
+            + \tn{ A & W_R : down[heavy] & ) \\ \bar R & \bar B : up[heavy] & }
+            + \tn{ R & B : down[heavy] & ) \\ \bar A & \bar W_R : up[heavy] & }
+            + \tn{ R & B : down[heavy] & ) \\ \bar R & \bar B : up[heavy] & } \]
+    \end{tnmath}
+     The stationary density removes
     the diagonal transfer in the trace.
 \end{proof}
 
@@ -80,12 +101,7 @@ but require neither an asymptotic norm bound nor perturbation injectivity.
     extension of the word, hence exactly $n-k$ times.
 \end{proof}
 
-The corresponding identities for the other wall follow by exchanging
-$A,B$ and replacing $R$ by $L$. Establishing the two-wall norm asymptotic
-still requires the separating-transfer error estimate, decay of the
-mixed transfer powers, and strict positivity of the limiting coefficients
-outside the source exceptional sets. Finite nonnegativity alone does not
-supply the required positive quadratic growth.
+The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
 
 \begin{lemma}[Linear limiting wall coefficient]
     \label{thm:uncle_wall_gram_linear_limit}
@@ -105,7 +121,6 @@ supply the required positive quadratic growth.
         \frac{\eta_n}{n}\longrightarrow
         \kappa_R:=c_0+\ell(Z_\infty)+\overline{\ell(Z_\infty)}.
     \end{align}
-    Strict positivity of $\kappa_R$ is not part of this assertion.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -121,22 +136,19 @@ supply the required positive quadratic growth.
     \lean{MPSTensor.uncleWallNormSlope_nonneg,
         MPSTensor.uncleWallNormSlope_of_seed_eq_zero,
         MPSTensor.uncleWallNormSlope_pos_of_seed_eq_zero,
-        MPSTensor.uncleWallSeed_smul_of_annihilator,
-        MPSTensor.exists_uncleWall_adjoint_annihilator,
-        MPSTensor.exists_uncleWallNormSlope_pos,
-        MPSTensor.exists_uncleWallNormSlope_pos_of_injective_perturbation}
+        MPSTensor.uncleWallSeedLinear,
+        MPSTensor.exists_uncleWallNormSlope_pos}
     \leanok
     \uses{thm:uncle_wall_gram_linear_limit}
-    For a positive semidefinite stationary density, the limiting wall
-    slope is nonnegative. If $C=0$, $R\ne0$, and $\rho$ is positive
+    Under the hypotheses of Lemma~\ref{thm:uncle_wall_gram_linear_limit}, if
+    the stationary density $\rho$ is positive semidefinite, then the limiting
+    wall slope is nonnegative. If $C=0$, $R\ne0$, and $\rho$ is positive
     definite, then
     \begin{align}
         \kappa_R=c_0=\operatorname{tr}\!\left(\rho\sum_iR_iR_i^*\right)>0.
     \end{align}
-    When the physical dimension $d$ exceeds $b^2$ and both bond dimensions
-    are positive, there exists such a nonzero wall with $C=0$. The
-    dimension condition follows, in particular, from the full
-    perturbation span condition on matrices of size $a+b$.
+    When the physical dimension $d$ is at least two and both bond dimensions
+    are positive, there exists such a nonzero wall with $C=0$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -146,17 +158,11 @@ supply the required positive quadratic growth.
     nonzero positive semidefinite one-site Gram matrix, whose pairing
     with a positive definite density is strictly positive.
 
-    There is a nonzero physical coefficient vector $c$ with
-    $\sum_i c_iB_i^*=0$ when $d>b^2$. For any nonzero rectangular matrix
-    $M$, set $R_i=c_iM$. Its seed is zero and its Gram weight is positive.
-    Full perturbation span implies $d\ge(a+b)^2>b^2$ when $a>0$.
-    This witness need not itself preserve the full perturbation span;
-    it establishes a positive value somewhere in the space of walls.
+    The equation $C=\sum_iR_iB_i^*=0$ is a homogeneous linear system of $ab$
+    equations for the $dab$ entries of $R$, so it has a nonzero solution when
+    $d\ge2$.
 \end{proof}
 
-Quadratic dependence and the structure of the zero set give the generic
-conclusion below. The positive witness alone does not constitute an
-almost-everywhere statement.
 
 \begin{lemma}[The quadratic coefficient and its exceptional subspace]
     \label{thm:uncle_wall_gram_generic_positive}
@@ -174,8 +180,8 @@ almost-everywhere statement.
     \leanok
     \uses{lem:uncle_wall_gram_positive_witness,thm:uncle_wall_gram_linear_limit}
     Fix positive bond dimensions, the unital right block, a faithful
-    stationary left density, and strict mixed-transfer damping. Suppose
-    that a full perturbation span is possible for these diagonal blocks.
+    stationary left density, strict mixed-transfer damping, and physical
+    dimension $d\ge2$.
     As a function of the wall $R$, the limiting coefficient
     $\kappa_R$ is a nonnegative real quadratic form. Its zero set is its
     radical, a proper real linear subspace of the wall space. Thus positive
@@ -204,34 +210,26 @@ almost-everywhere statement.
     subspace with empty interior and zero additive Haar measure.
 \end{proof}
 
-The full perturbation span enters this statement only through the existence
-of a positive value of the quadratic coefficient. The exceptional set is
-derived for the wall coefficient, rather than supplied as a
-hypothesis. The separating-transfer estimate relating both coefficients
-to the norm of the two-wall trial remains a further step.
 
 \begin{lemma}[Simultaneous positivity for a pair of walls]
     \label{cor:uncle_wall_gram_pair_generic_positive}
-    \lean{MPSTensor.uncleWallSlopeQuadratic_ne_zero_of_bond_sq_lt,
-        MPSTensor.uncleWallNormSlope_pair_ae_pos}
+    \lean{MPSTensor.uncleWallNormSlope_pair_ae_pos}
     \leanok
-    \uses{thm:uncle_wall_gram_generic_positive}
-    Suppose both diagonal blocks have unital transfers and faithful
-    stationary dual densities, the mixed transfer spectral radius is
-    strictly below one in both orientations, and a full perturbation
-    span is possible. Then almost every pair $(R,L)$ has
-    $\kappa_R>0$ and $\kappa_L>0$, with respect to every additive Haar
-    measure on the real space of both walls. No independence condition
-    on component measures is needed.
+    \uses{thm:uncle_wall_gram_generic_positive,lem:uncle_mixed_damping_from_span}
+    Suppose both diagonal blocks have positive bond dimensions, unital
+    transfers and faithful stationary dual densities, and that a full
+    perturbation span is possible. Then
+    almost every pair $(R,L)$ has $\kappa_R>0$ and $\kappa_L>0$, with respect
+    to every additive Haar measure on the real space of both walls.
 \end{lemma}
 \begin{proof}
     \leanok
-    Full perturbation span implies that the physical dimension exceeds
-    each separate block's matrix dimension. The two zero-slope radicals
-    are therefore proper. Inside the pair space the exceptional set is
-    the union of the first radical times the whole second wall space,
-    and the whole first wall space times the second radical. These are
-    two proper real linear subspaces, each of zero additive Haar measure.
+    Full perturbation span implies strict mixed damping by
+    Lemma~\ref{lem:uncle_mixed_damping_from_span}, and $d\ge(a+b)^2\ge4$. The two
+    zero-slope radicals are therefore proper. Inside the pair space the
+    exceptional set is the union of the first radical times the whole second
+    wall space, and the whole first wall space times the second radical. These
+    are two proper real linear subspaces, each of zero additive Haar measure.
 \end{proof}
 
 \begin{lemma}[Uniform linear wall Gram bounds]
@@ -263,8 +261,7 @@ to the norm of the two-wall trial remains a further step.
 \end{lemma}
 \begin{proof}
     \leanok
-    Convergence of $\eta_n/n$ bounds the tail; increasing the constant
-    handles the finite initial segment, and $\eta_0=0$. A faithful
+    The convergent sequence $\eta_n/n$ is bounded, and $\eta_0=0$. A faithful
     density satisfies $\rho\ge cI$ for some $c>0$. Positivity of $Y_n$
     gives $\eta_n\ge c\operatorname{Re}\operatorname{tr}(Y_n)$.
     Finally, the operator norm of a positive semidefinite matrix is at

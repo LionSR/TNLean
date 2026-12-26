@@ -38,13 +38,12 @@ namespace MPSTensor.SectorDecomposition
 variable {α : Type*}
 
 /-- The common weight $\mu_j$ of the copies of sector $j$, chosen from its
-distinguished first copy. The hypothesis ensures that this choice represents
-every copy.
+distinguished first copy. When the copy weights over each sector agree, it is
+the weight of every copy (`weight_eq_commonWeight`).
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1646--1665. -/
 noncomputable def commonWeight (S : SectorDecomposition α)
-    (_hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q') (j : Fin S.basisCount) : ℂ :=
+    (j : Fin S.basisCount) : ℂ :=
   S.weight j ⟨0, S.copies_pos j⟩
 
 /-- The representative $\mathcal K_j=\mu_j A_j$ obtained by absorbing the
@@ -52,10 +51,9 @@ common copy weight into the $j$-th canonical-form representative.
 
 Source: arXiv:1606.00608, Appendix C.2, equation CFK, lines 1660--1665. -/
 noncomputable def commonWeightAbsorbedBasis (S : SectorDecomposition α)
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q') (j : Fin S.basisCount) :
+    (j : Fin S.basisCount) :
     MPTensor α (Fin (S.basisDim j)) :=
-  fun i => S.commonWeight hWeight j • S.basis j i
+  fun i => S.commonWeight j • S.basis j i
 
 /-- Every copy weight is the chosen common weight when the weights are
 copy-independent.
@@ -66,7 +64,7 @@ theorem weight_eq_commonWeight (S : SectorDecomposition α)
     (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
       S.weight j q = S.weight j q') (j : Fin S.basisCount)
     (q : Fin (S.copies j)) :
-    S.weight j q = S.commonWeight hWeight j :=
+    S.weight j q = S.commonWeight j :=
   hWeight j q ⟨0, S.copies_pos j⟩
 
 /-- The common copy weight is nonzero.
@@ -76,9 +74,8 @@ This is the coefficient nonvanishing used when the source forms
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1646--1665 and 1714--1718. -/
 theorem commonWeight_ne_zero (S : SectorDecomposition α)
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q') (j : Fin S.basisCount) :
-    S.commonWeight hWeight j ≠ 0 :=
+    (j : Fin S.basisCount) :
+    S.commonWeight j ≠ 0 :=
   S.weight_ne_zero j ⟨0, S.copies_pos j⟩
 
 /-- Once the copy weights over sector $j$ agree, its length-$N$ coefficient is
@@ -92,7 +89,7 @@ lines 1660--1665 and 1756--1759. -/
 theorem coeff_eq_copies_mul_commonWeight_pow (S : SectorDecomposition α)
     (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
       S.weight j q = S.weight j q') (N : ℕ) (j : Fin S.basisCount) :
-    S.coeff N j = (S.copies j : ℂ) * (S.commonWeight hWeight j) ^ N := by
+    S.coeff N j = (S.copies j : ℂ) * (S.commonWeight j) ^ N := by
   classical
   simp only [SectorDecomposition.coeff, SectorWeightData.coeff]
   simp_rw [S.weight_eq_commonWeight hWeight j]
@@ -116,18 +113,17 @@ theorem coeff_ne_zero_of_weight_copy_independent (S : SectorDecomposition α)
   rw [S.coeff_eq_copies_mul_commonWeight_pow hWeight N j]
   apply mul_ne_zero
   · exact_mod_cast (Nat.ne_of_gt (S.copies_pos j))
-  · exact pow_ne_zero N (S.commonWeight_ne_zero hWeight j)
+  · exact pow_ne_zero N (S.commonWeight_ne_zero j)
 
 /-- The coefficients of an absorbed representative are those of the representative scaled by
 the `N`-th power of the common weight.
 
 Source: arXiv:1606.00608, Appendix C.2, equation CFK, lines 1660--1665. -/
 theorem mpv_commonWeightAbsorbedBasis (S : SectorDecomposition α)
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q') (j : Fin S.basisCount) {N : ℕ} (σ : Fin N → α) :
-    mpv (S.commonWeightAbsorbedBasis hWeight j) σ =
-      (S.commonWeight hWeight j) ^ N * mpv (S.basis j) σ := by
-  change mpv (fun i ↦ S.commonWeight hWeight j • S.basis j i) σ = _
+    (j : Fin S.basisCount) {N : ℕ} (σ : Fin N → α) :
+    mpv (S.commonWeightAbsorbedBasis j) σ =
+      (S.commonWeight j) ^ N * mpv (S.basis j) σ := by
+  change mpv (fun i ↦ S.commonWeight j • S.basis j i) σ = _
   simp only [MPTensor.mpv, MPTensor.coeff]
   rw [Kraus.evalWord_smul]
   simp [List.length_ofFn, Matrix.trace_smul]
@@ -148,12 +144,12 @@ theorem mpv_toTensor_eq_sum_copies_mul_commonWeightAbsorbedBasis
       S.weight j q = S.weight j q') {N : ℕ} (σ : Fin N → α) :
     mpv S.toTensor σ =
       ∑ j : Fin S.basisCount,
-        (S.copies j : ℂ) * mpv (S.commonWeightAbsorbedBasis hWeight j) σ := by
+        (S.copies j : ℂ) * mpv (S.commonWeightAbsorbedBasis j) σ := by
   rw [S.mpv_toTensor_eq_sum_coeff]
   apply Finset.sum_congr rfl
   intro j _
   rw [S.coeff_eq_copies_mul_commonWeight_pow hWeight N j]
-  rw [S.mpv_commonWeightAbsorbedBasis hWeight j σ]
+  rw [S.mpv_commonWeightAbsorbedBasis j σ]
   ring
 
 end MPSTensor.SectorDecomposition

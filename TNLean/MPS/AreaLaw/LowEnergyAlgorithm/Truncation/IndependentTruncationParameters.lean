@@ -7,7 +7,7 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Analysis.Order.LowEnergyPerturbation
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
 
 /-!
 # Independent truncation and polynomial scales
@@ -124,7 +124,6 @@ theorem exists_quarter_power_truncation_filter_scale
         a ≤ (ell : ℝ) ^ 2 * sqrt (g / R) := by
   obtain ⟨ell, hell, hbound, hfilter⟩ :=
     exists_independent_truncation_filter_scale (C * a) g a hg hg1 ha (by nlinarith)
-  have hC0 : 0 ≤ C := zero_le_one.trans hC
   have hroot : (7 * (C * a) * a ^ 2 / g) ^ (1 / 4 : ℝ) =
       (7 * C) ^ (1 / 4 : ℝ) * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) := by
     have hbase : 7 * (C * a) * a ^ 2 / g = ((7 * C) * (1 / g)) * a ^ 3 := by ring
@@ -222,46 +221,8 @@ theorem exists_independent_physical_dg_cluster_parameters :
       (∀ R : ℝ, 0 < R → R ≤ 3 * t + 4 * (ell : ℝ) →
         u ≤ (ell : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / R)) ∧
       ∀ (L q a b : ℕ), 0 < q → a + 2 * ell ≤ b + 1 → b + 2 * ell ≤ L →
-      ∀ (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1)
-    (mu : ℝ),
-    let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
-    let hH : H.IsHermitian :=
-      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-    let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
-    mu ∈ spectrum ℝ H →
-    (∀ r ∈ spectrum ℝ H, r = mu ∨ mu + g ≤ r) →
-    let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
-    let A : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
-      ∑ i ∈ Finset.univ.filter
-        (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ), Φ.term i
-    let J : Finset (Fin (L - 1)) := Finset.univ.filter
-      (fun i ↦ i.val + 1 ∈
-        ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
-    let Y := ∑ i ∈ J, Φ.term i
-    ∃ (e : Fin 5 → ℝ) (E0 : ℝ),
-      let S := ∑ j, e j
-      let K : Finset (Fin 5) := {0, 2, 4}
-      let B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-        (∑ j, ((if j ∈ K then
-          cfc (fun r : ℝ ↦ min r (e j + t)) (A j) else A j) -
-            (e j : ℂ) • 1)) + Y
-      let ι := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-      (∃ x : (Fin L → Fin q) → ℂ, star x ⬝ᵥ x = 1 ∧
-        (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
-        ∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
-      E0 + S = mu ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧ ‖B‖ ≤ 3 * t + 4 * (ell : ℝ) ∧
-      ∃ (v : OrthonormalBasis (Fin L → Fin q) ℂ
-          (EuclideanSpace ℂ (Fin L → Fin q))) (lam : (Fin L → Fin q) → ℝ),
-        (∀ j, ι B (v j) = (lam j : ℂ) • v j) ∧
-        let T := Submodule.spectralSpanLE v lam (E0 + g / 10)
-        T = Submodule.spectralSpanLE v lam (E0 + 9 * g / 10) ∧
-        (∀ tau : ℝ, E0 + g / 20 ≤ tau → tau ≤ E0 + 19 * g / 20 →
-          Submodule.spectralSpanLE v lam tau = T) ∧
-        Module.finrank ℂ T = Module.finrank ℂ G ∧
-        Submodule.IsCloseTo (tau / 200 : ℝ) T G ∧
-        Submodule.IsCloseTo (tau / 200 : ℝ) G T ∧
-        ∀ j, lam j ≤ E0 + g / 10 ∨ E0 + 9 * g / 10 ≤ lam j := by
+      ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
+        (∀ i, Φ.term i ≤ 1) → ∀ mu : ℝ, HasClippedLowCluster Φ h0 a b ell t mu g tau := by
   obtain ⟨C, hC, hthreshold⟩ := Real.exists_independent_truncation_threshold_constant
   refine ⟨C, hC, ?_⟩
   intro g tau hg hg1 htau htau1 u t

@@ -334,7 +334,7 @@ theorem isClosed_fusionDataBlockFin {G : Type} [Group G] {d : ℕ}
     fd.W g h * Kraus.reindexPhysical
       (Equiv.prodCongr (blockFinEquiv d L).symm (blockFinEquiv d L).symm)
       ((F.tensor (g * h)).blockOp L) ij * fd.V g h
-  rw [mulTensor_reindexPhysical_prodCongr, mulTensor_blockOp]
+  rw [mulTensor_reindexPhysical_prodCongr, ← MPOTensor.blockOp_mulTensor]
   simp only [Kraus.reindexPhysical, Equiv.prodCongr_apply]
   have hne : (List.ofFn fun k : Fin L ↦
       ((blockFinEquiv d L).symm ij.1 k, (blockFinEquiv d L).symm ij.2 k)) ≠ [] := by

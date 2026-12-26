@@ -293,6 +293,16 @@ theorem physicalOut_foldVertex (hL : 0 < L) (x : Config (Qudits (SquareLatticeVe
   ext
   simp [physicalOut, D.physicalDimension_site, Nat.mod_eq_of_lt (x v).isLt]
 
+/-- The error constant of a protocol is nonnegative: the norm of the private vector lies between
+`1 - C_E L⁻⁵⁷` and `1`. -/
+private theorem IsDistributionProtocol.error_nonneg
+    {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
+    {C_N C_K C_E : ℝ} {b k r : ℕ} (h : D.IsDistributionProtocol Ω C_N C_K C_E b k r)
+    (hL : 0 < L) : 0 ≤ C_E := by
+  obtain ⟨Ξ, hΞ, hlower, -⟩ := h.reference_changes
+  simpa using (le_div_iff₀ (by positivity : (0 : ℝ) < (L : ℝ) ^ 57)).mp
+    (show 0 ≤ C_E / (L : ℝ) ^ 57 by linarith)
+
 open DistributedOperatorContraction TNLean.Network.DistributedOperatorContraction in
 /-- **From a compressed density to an operator party network on dyadic anchors.** Let a
 distributed operator contraction on the parties of a protocol be within `ε` of the physical
@@ -309,7 +319,7 @@ estimate `eq:protocol-density`, `07-assembly.tex:33–41`. -/
 theorem exists_partyNetwork_of_contractedOperator (hL : 0 < L)
     {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
     {C_N C_K C_E : ℝ} {b k r : ℕ} (h : D.IsDistributionProtocol Ω C_N C_K C_E b k r)
-    (hC : 0 ≤ C_E) (hΩ : ‖Ω‖ = 1) {Gate : Type} {_ : DecidableEq Gate} (gates : Finset Gate)
+    (hΩ : ‖Ω‖ = 1) {Gate : Type} {_ : DecidableEq Gate} (gates : Finset Gate)
     (participants : Gate → Finset P) (root : Gate → P)
     (hroot : ∀ g ∈ gates, root g ∈ participants g) (Label : Gate → Type)
     [∀ g, Fintype (Label g)] (m : ℕ) (c : (g : Gate) → Label g → ℂ)
@@ -375,8 +385,7 @@ theorem exists_partyNetwork_of_contractedOperator (hL : 0 < L)
     refine (Matrix.traceNorm_add_le _ _).trans (add_le_add ?_ ?_)
     · rw [Matrix.traceNorm_reindex]
       exact herr
-    · exact h.traceNorm_physicalDensity_sub_le (Nat.one_le_iff_ne_zero.mpr hL.ne')
-        hC hΩ
+    · exact h.traceNorm_physicalDensity_sub_le hL (h.error_nonneg D hL) hΩ
 
 end TNLean.PEPS.Approximation.DyadicProtocol
 
@@ -493,18 +502,10 @@ theorem dyadicOperatorNetworkAt_of_dyadicProtocolBoundsAt {q : ℕ} (hq : 2 ≤ 
   obtain ⟨_, _, _, _, _, _, _, _, _, _, T, herr, hdim, hinc, hloc⟩ := hfam i
   have hL0 : 0 < L := by omega
   have hCN : 0 ≤ C_N := by
-    have h1 : (1 : ℝ) ≤ Fintype.card P := by
-      exact_mod_cast Fintype.card_pos_iff.mpr ⟨D.site (⟨0, hL0⟩, ⟨0, hL0⟩)⟩
-    by_contra hneg
-    have := mul_nonpos_of_nonpos_of_nonneg (not_le.mp hneg).le (sq_nonneg (L : ℝ))
-    linarith [hD.card_le]
-  have hC : 0 ≤ C_E := by
-    obtain ⟨Ξ, hΞ, hlower, -⟩ := hD.reference_changes
-    by_contra hneg
-    have := div_neg_of_neg_of_pos (not_le.mp hneg) (by positivity : (0 : ℝ) < (L : ℝ) ^ 57)
-    linarith
+    exact nonneg_of_mul_nonneg_left ((Nat.cast_nonneg _).trans hD.card_le) (by positivity)
+  have hC : 0 ≤ C_E := hD.error_nonneg D hL0
   obtain ⟨Λ, _, _, N, hdeg, hsep, hdimN, hnorm⟩ :=
-    D.exists_partyNetwork_of_contractedOperator hL0 hD hC hΩ₁ _ _ _ _ _ _ _ T
+    D.exists_partyNetwork_of_contractedOperator hL0 hD hΩ₁ _ _ _ _ _ _ _ T
       (D.physicalDensity_toDistributedConstruction hL0) herr hdim hinc fun e j l hj hl ↦ by
         obtain ⟨g, hjg, hlg⟩ := hloc e j l hj hl
         obtain ⟨t, ht, g', hg'⟩ := D.exists_participants_toDistributedConstruction_circuit hL0 g

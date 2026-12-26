@@ -8,18 +8,36 @@ truncation. One construction serves both spectral assumptions. On an interval
 $J$ longer than four collars, soft truncation of the three bulk regions gives a
 Hamiltonian of norm $O(\ell)$ whose spectral windows bracket those of $H$, and
 the coefficients on $J$ of a Chebyshev polynomial of it improve viability from
-the upper window to the lower one. On a shorter interval nothing needs to be
-truncated, since the matrix units on $J$ are few enough. Low density and a
+the upper window to the lower one. On a shorter interval the matrix units on $J$ are
+few enough. Low density and a
 spectral gap enter only through the choice of the buffer between the two
-windows. The energy of $H$ on $J$ is a separate and simpler matter: a soft
-truncation of fixed height, centred at the given estimate, determines it. Along
-the merge tree the estimates obtained in this way never drift by more than the
-next step allows.
+windows. A soft truncation of fixed height, centred at a given estimate, determines the
+energy of $H$ on $J$, and along the merge tree the estimates never drift by more than
+the next step allows.
 
 The section uses the corrected cluster estimate and residuals
 of~\cite{gap:alvv16_cluster_approximation,gap:alvv16_soft_regional_residuals}.
 The operator bounding the regional energy in the source is false as printed, in
 two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_agsp}.
+
+\begin{tntensors}
+    \tndeclare{h_0,h_2}{gate, blue, wide=2}
+    \tndeclare{h_1}{gate, orange, wide=2}
+\end{tntensors}
+
+The cuts are those of Theorem~\ref{thm:uniform_physical_soft_improving_family}.
+The regions $0$, $2$ and $4$ between them are the bulks and the regions $1$ and
+$3$ the collars, and the middle operators act on $J_0=[a+\ell,b+\ell+1)$, whose
+two ends lie inside the collars. For $\ell=2$, $a=1$ and $b=9$ on fifteen sites,
+\begin{tnmath}
+    \[ \tn[gap=.8]{ : point, gray \at (x,1) \for x=1..15 \\
+            0 : region, blue, label=below \on (1,1)..(2,1) \\
+            1 : region, orange, label=below \on (3,1)..(5,1) \\
+            2 : region, blue, label=below \on (6,1)..(10,1) \\
+            3 : region, orange, label=below \on (11,1)..(13,1) \\
+            4 : region, blue, label=below \on (14,1)..(15,1) \\
+            J_0 : span, label=above \on (4,2)..(12,2) } \]
+\end{tnmath}
 
 \begin{lemma}[A polynomial family with windowed comparisons]
     \label{lem:soft_low_density_polynomial_core}
@@ -184,6 +202,10 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
         (h_2)_{\sigma,\sigma} & =1-\delta_{(\sigma_2,\sigma_3),(0,1)}.
         \label{eq:ch35_restricted_energy_ce}
     \end{align}
+    The terms $h_0$ and $h_2$ join $M$ to its two neighbours:
+    \begin{tnmath}
+        \[ H = \tn[up={L,M,M,R}]{ h_0 & & | & | } + \tn[up={L,M,M,R}]{ | & h_1 & & | } + \tn[up={L,M,M,R}]{ | & | & h_2 & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Refutation of the literal restricted regional energy clause and sharp bound]
@@ -536,15 +558,18 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
     There is an integer $B$ with $\log B\le(30\log(L+2)+160)\log q$ such that for
     every real $\varepsilon'$ with $|\varepsilon_J-\varepsilon'|\le10$ there is a
     Hermitian matrix product operator $Z$ on $\mathcal H_J$, of bond dimension at
-    most $B$, with
+    most $B$ and within $\frac18$ of the soft truncation of order $4$ and height
+    $60$ of $H_J-(\varepsilon'-10)$, with
     \begin{align}
         \|Z\| & \le144, &
         \bigl|\varepsilon_J-(\varepsilon'-10+\lambda_{\min}(Z))\bigr| & <\tfrac12.
         \label{eq:ch35_centered_regional_energy}
     \end{align}
-    Both bounds hold for every Hermitian $Z$ within $\frac18$ of the soft
-    truncation of order $4$ and height $60$ of $H_J-(\varepsilon'-10)$. Such a
-    $Z$ is said to read off the energy of $J$ from $\varepsilon'$.
+    Both bounds hold for every Hermitian $Z$ within $\frac18$ of that soft
+    truncation. Such a $Z$ is said to read off the energy of $J$ from
+    $\varepsilon'$. The closeness to the soft truncation cannot be omitted: the
+    multiple $(\varepsilon_J-\varepsilon'+10)\Id$ of the identity also satisfies
+    (\ref{eq:ch35_centered_regional_energy}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:soft_hamiltonian_mpo_scale_free_bond}
@@ -565,7 +590,8 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
         TNLean.MPS.AreaLaw.ALVV.IsMergeTreeEnergyEstimate,
         TNLean.MPS.AreaLaw.ALVV.IsMergeTreeEnergyEstimate.energy_bounds}
     \leanok
-    \uses{thm:alvv_centered_regional_energy,def:alvv_viability_improving}
+    \uses{thm:alvv_centered_regional_energy,def:alvv_viability_improving,
+        lem:placed_energy_compressed_minimum}
     Let $H$ be as in Theorem~\ref{thm:alvv_regional_improving_family}.
     \begin{enumerate}
         \item Let $|\varepsilon_J-\varepsilon'|\le10$, let $Z$ read off the
@@ -675,8 +701,8 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
     Theorem~\ref{thm:alvv_centered_regional_energy}.
 
     This is~\cite[Theorem~5.9, lines 1424--1437]{Arad2016RigorousRG}, without
-    its running time and with its energy statement corrected. Assumption (LD) is
-    not needed here. In the source the operator determining the energy is not
+    its running time and assumption (LD), and with its energy statement corrected. In the
+    source the operator determining the energy is not
     centred, which Theorem~\ref{thm:alvv_regional_energy_norm_counterexample}
     excludes, and its least energy is taken over $\mathcal T_-$, which
     Theorem~\ref{thm:restricted_regional_energy_counterexample} excludes for

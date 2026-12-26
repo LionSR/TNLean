@@ -107,25 +107,22 @@ which is the $\widetilde U_2$ endpoint in
 of the crossed labels is a local correction of the diagram; it does not alter
 the proposition's intended endpoint.
 
-The formal coordinate calculation keeps the literal printed labels and proves
-(\ref{eq:mpu_ancilla_orientation_literal_endpoint}). It asserts only this
-permutation identity and does not identify its permutation matrix with either
-ancilla-enlarged MPO or use it as a dependency of the
-$\widetilde U_1$--$\widetilde U_2$ path proposition.
+With the reversed crossed swap the proposition is proved: after one
+$d$-dimensional identity ancilla per site, $\widetilde U_1$ and
+$\widetilde U_2$ are strictly equivalent under time reversal and under
+transposition, for every $d\geq1$.
+\footnote{Formal declarations:
+    \leanid{MPOTensor.shiftExampleTildeU₁_tensorPhysicalId_strictlyEquivalentUnderSymmetry_dagger}
+    and
+    \leanid{MPOTensor.shiftExampleTildeU₁_tensorPhysicalId_strictlyEquivalentUnderSymmetry_transpose}
+    in \doclink{TNLean/MPS/Examples/Shift/ShiftAncillaSymmetricPhases}.}
+The endpoint of the literal printed labels,
+(\ref{eq:mpu_ancilla_orientation_literal_endpoint}), is proved separately as
+an identity of permutation matrices.
 \footnote{Formal declarations:
     \leanid{MPOTensor.shiftAncillaCounterShift} and
     \leanid{MPOTensor.permMatrix_shiftAncillaThreeSwap_endpoint} in
     \doclink{TNLean/MPS/Examples/Shift/ShiftSymmetryPaths}.}
-
-\section{Verdict}
-
-The three swap labels in Figure~\texttt{fig:TR-ancilla} agree with
-$\widetilde U_3$ under the shift convention stated in the same paper. They
-also agree with $\widetilde U_2$ in the degenerate cases $N\leq2$ or $d\leq1$,
-but the figure's claimed $\widetilde U_2$ endpoint is false as printed on
-nondegenerate periodic chains. Reversing the orientation of the crossed
-species--ancilla swaps gives the intended endpoint, so the discrepancy has a
-resolved local correction.
 
 \bibliographystyle{alpha}
 \bibliography{references}

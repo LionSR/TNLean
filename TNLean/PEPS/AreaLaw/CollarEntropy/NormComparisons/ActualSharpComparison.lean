@@ -129,9 +129,8 @@ The source radius smallness gives the rough estimate; the two sharp estimates
 add precisely the source marginal smallness condition. The selected rough upper
 estimate is retained separately when this theorem is applied at the selected point.
 Source: Proposition 9.2, `08-scanner.tex`, lines 349–397. -/
-theorem exists_suppliedTarget_actualCharge_norm_bounds
+theorem suppliedTarget_actualCharge_norm_bounds
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {Cr : ℝ} (hCr : 0 < Cr) :
-    ∃ CB : ℝ, 0 < CB ∧
       ∀ (Λ T : Finset (ℤ × ℤ)) [LinearOrder (AdmissibleSupport Λ R)]
         (hT : T.Nonempty) (S : CollarScan ↥Λ (AdmissibleSupport Λ R)),
         S.graph = planeDomainGraph Λ →
@@ -145,7 +144,8 @@ theorem exists_suppliedTarget_actualCharge_norm_bounds
           (ambientDilation T j \ ambientDilation T (j - 1)).card ≤ S.n) →
         (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
           ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-        let B := CB * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
+        let B := statusMarginalBudgetConstant q R Cr *
+          ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
         1 ≤ B ∧
           ∀ {J Δ : ℝ} (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
               (_ : ∀ X, ‖h.term X‖ ≤ J) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
@@ -239,11 +239,9 @@ theorem exists_suppliedTarget_actualCharge_norm_bounds
                         (rate band - defect / τ * max 0 (2 * Sent + gmax) -
                           sharpLowerRemainder a cL CfL ell Sent k)) ≤
                             -Real.log Nsq / (k : ℝ)) := by
-  obtain ⟨CB, hCB, hmoments⟩ := exists_suppliedTarget_statusMarginal_moment_bounds hq R hCr.le
-  refine ⟨CB, hCB, ?_⟩
   intro Λ T _ hT S hgraph hdepth hanchor hm hM hK L hn hradius hr hDpos hD hL hrows hclear B
-  obtain ⟨hB, hmom⟩ := hmoments Λ T hT S hgraph hdepth hanchor L hn hradius
-    hr hDpos hD hL hrows hclear
+  obtain ⟨hB, hmom⟩ := suppliedTarget_statusMarginal_moment_bounds hq R hCr.le Λ T hT S
+    hgraph hdepth hanchor L hn hradius hr hDpos hD hL hrows hclear
   refine ⟨hB, ?_⟩
   intro J Δ h hh hhJ Ω hΔ hΩ g C₀ c₀ e Ωt hΩt hgapt hspant X β E hd d z hz Sent ell
     hpre hmass hdim dims energy pre σ Q Y gpre gpost gaps gmax W hW a haradius
@@ -331,18 +329,7 @@ theorem eventually_actualCharge_suppliedPrevector_sharp_comparison
       (S.A.filter fun x ↦ x.val ∈ T)))
     [NeZero E.card]
     (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)))
-    (hmom : ∀ (s : ℕ) (hist : History S.K S.m S.M s) (g : Fin S.K),
-      (s ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.state hist g),
-        ∀ u : ℝ, |u| ≤ rMom →
-          Real.log (Entropy.surprisalMoment
-            (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-            u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2) ∧
-      (s + 1 ≤ S.n * S.m →
-        ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState hist g),
-          ∀ u : ℝ, |u| ≤ rMom →
-            Real.log (Entropy.surprisalMoment
-              (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-              u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2)) :
+    (hmom : S.HasStatusMoments Ωt Kmom rMom) :
     let X := S.A.filter fun x ↦ x.val ∈ T
     let β := fun _ : ↥Λ ↦ Fin q
     let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E

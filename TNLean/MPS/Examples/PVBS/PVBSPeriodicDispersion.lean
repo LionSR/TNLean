@@ -81,7 +81,7 @@ theorem toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_oneMagnon (q : ℂ
   let : NeZero N := ⟨by omega⟩
   have he := cyclicSuccessorEquiv_ne hN
   have hd : (1 + (‖q‖ : ℂ) ^ 2) ≠ 0 := by exact_mod_cast (by positivity : (0 : ℝ) < 1 + ‖q‖ ^ 2).ne'
-  rw [ManyBody.Interaction.hamiltonian, map_sum]; ext σ
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]; ext σ
   simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
     toEuclideanLin_parentRingInteraction_term_pvbs_apply q hN]
   by_cases hσ : ∃ j, σ = SpinChain.singleDown j
@@ -187,7 +187,6 @@ private theorem gap_le_pvbsPeriodicDispersion (q : ℂ) {N : ℕ} (hN : 2 ≤ N)
     (hgap : haveI : NeZero N := ⟨by omega⟩;
       ManyBody.IsGapped (parentRingInteraction (pvbsTensor q) 2 N).hamiltonian 0 γ) :
     γ ≤ pvbsPeriodicDispersion ‖q‖ q.arg N m := by
-  have : NeZero N := ⟨by omega⟩
   have heig := toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_fourierMode ‖q‖ q.arg hN m
   rw [Complex.norm_mul_exp_arg_mul_I q] at heig
   rcases hgap.right _ (Module.End.hasEigenvalue_of_hasEigenvector
@@ -204,7 +203,6 @@ theorem hamiltonian_parentRingInteraction_pvbs_gap_exact_of_phase_pow_eq_one
       ((‖q‖ - 1) ^ 2 / (1 + ‖q‖ ^ 2)) ∧
     ∀ γ : ℝ, ManyBody.IsGapped (parentRingInteraction (pvbsTensor q) 2 N).hamiltonian 0 γ →
       γ ≤ (‖q‖ - 1) ^ 2 / (1 + ‖q‖ ^ 2) := by
-  have : NeZero N := ⟨by omega⟩
   refine ⟨isGapped_hamiltonian_parentRingInteraction_pvbs q hN, fun γ hgap => ?_⟩
   have hexp : Complex.exp (((N : ℝ) * q.arg : ℝ) * Complex.I) = 1 := by
     have hq0 : q / (‖q‖ : ℂ) = Complex.exp ((q.arg : ℂ) * Complex.I) := by

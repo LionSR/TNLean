@@ -9,7 +9,7 @@
 \date{December 7, 2026}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \paragraph{Source and hypotheses.}
 Arad, Landau, Vazirani and Vidick,
@@ -187,8 +187,9 @@ directions to the window of its level, from the orthonormal basis
 theorem; one bond $D_{\rm ref}$ bounds all of them. The root is close
 to the window shortened by $3w\lceil\log_2L\rceil$ and consists of matrix
 product states of bond $10^6D_{\rm ref}^2(L+1)M^2$.
-The tree retains the restrictions of the gapped tree recorded
-in~\cite{gap:alvv16_approximation_parameters}: full leaves, one final trim
+The tree of this paragraph retains the restrictions of the gapped tree recorded
+in~\cite{gap:alvv16_approximation_parameters}, which the soft-truncated tree below
+removes: full leaves, one final trim
 per node, and the existence of successful samples rather than a success
 probability. The reference bond is existential; no explicit logarithmic
 bound on $D_{\rm ref}$ is asserted, and no final refinement of the root.
@@ -419,8 +420,8 @@ and
 For the independent sharp approximation scales, choosing $t=Ca+\eta_{\rm LD}$
 with a universal constant $C\ge21$ and
 $a=16+\log(1/g)+\log(c/\delta)+\log(1+\eta_{\rm LD})$ yields an integer window
-obeying $\ell\le10/g+((7C)^{1/4}+2)g^{-1/4}a^{3/4}+2\eta_{\rm LD}$ (via the
-absorption $\eta_{\rm LD}^{1/4}g^{-1/4}a^{1/2}\le\eta_{\rm LD}+g^{-1/4}a^{3/4}+1/g$).
+obeying $\ell\le10/g+((7C)^{1/4}+2)g^{-1/4}a^{3/4}+2\eta_{\rm LD}$ (via
+$\eta_{\rm LD}a^2/g\le(\eta_{\rm LD}+g^{-1/4}a^{3/4}+1/g)^4$).
 Setting $u=1+\log q+\log(1/g)+\log(1+\eta_{\rm LD})$ and
 $F_{\eta_{\rm LD}}(x)=(u^3/g+\eta_{\rm LD}u+g^{-1/4}x^{3/4}u)(1+\log x)$,
 a single universal constant $K>0$ before $\eta_{\rm LD}$ controls the strict
@@ -502,8 +503,13 @@ Inward effective cuts and common collar transport extend the core family to
 every prescribed long interval $J=[p,r_0)$ ($r_0-p>4\ell_{\mathrm{tree}}$) at
 count $N_J\le D_c^2=D$ with the exact same open bond $(D_0+2)^k$, and taking
 $a$-th powers of the Chebyshev projector gives multi-round word-power viability
-improvement across all $a\in\mathbb N$. Inserting these families into the
-single-base canonical merge tree ($c=\lceil\log_D s\rceil$, unconditional node
+improvement across all $a\in\mathbb N$. On an interval of at most
+$4\ell_{\mathrm{tree}}$ sites there are at most
+$q^{8\ell_{\mathrm{tree}}}\le D$ matrix units, and their products of any
+positive number of factors carry every nonzero subspace onto the whole regional
+space.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_matrixUnit_softLDIntervalWordFamily}.}
+Inserting these families into the
+single-base canonical merge tree, begun at single sites ($c=\lceil\log_D s\rceil$, unconditional node
 dimension at most $D^c s\le M_0=Ds^2$, uniform reference bond
 $D_{\rm ref}=r^2\lfloor\exp E_{\rm unif}\rfloor$ with $r=\dim G(\eta_{\rm LD})$)
 and composing with single-operator whole-chain raw Chebyshev root refinement
@@ -617,13 +623,38 @@ energies needed along a merge tree are estimated from the source's symmetric
 input (\leanid{TNLean.MPS.AreaLaw.ALVV.IsMergeTreeEnergyEstimate.energy_bounds}). The
 one-sided convention $e_j-10\le p_j\le e_j$ now occurs only inside proofs.
 
-What remains open is the identification of the merge tree above with the printed
-algorithm in two respects. First, the tree keeps the full space on intervals of at
-most $4\ell$ sites and trims once at the end of each long node, where the source
-starts from single sites. Second, the number of output states is
-$\dim G(\eta_{\rm LD}-\mu)$; the printed number is refuted above. The bit-level
+The soft-truncated merge tree begins, as the source does (Figure
+\texttt{fig:algo1}, lines 1621--1643), with the full space $\mathbb C^q$ of every
+single site, and applies an improving family at every interval of two or more
+sites.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.HasSoftLDPrintedNodeTree} and
+\leanid{TNLean.MPS.AreaLaw.ALVV.IsSoftLDIntervalWordFamily}.} Its bounds hold for every
+trimming radius $0\le\xi\le1/(1000D_{\rm ref}\sqrt{L+1})$. For $\xi=0$ nothing is
+trimmed, and each merge is the procedure \textsc{Merge} of lines 739--743: tensor
+product, random sample and $c$ applications of the
+family.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.canonicalSampledIntervalWordTrim_zero}.}
+This is the procedure of the source for a low-density spectrum: ``in case (LD) the
+procedure \textsc{Merge} can be used instead'' (line 1630), and ``there is no need to
+introduce \textsc{Merge}$'$'' (line 1873). For $\xi>0$ the image is trimmed once per
+merge, which is an option and not a hypothesis. On chains whose length is a power of
+two the midpoint intervals are the dyadic intervals of the source.
+
+The differences from the printed algorithm that are left add no hypothesis. The number of output states is
+$\dim G(\eta_{\rm LD}-\mu)$; the printed number is refuted above. The final step
+uses one Chebyshev polynomial of $H$ and one trim, where the source applies
+$\Id-H/\|H\|$ repeatedly with a trim after each application. In
+the construction of the tree the operator families do not depend on the energies of
+the regions. The program whose cost is bounded in~\cite{gap:alvv16_cost_model}
+is the tree begun at single sites, with an improving family requested at every
+interval of two or more sites and an energy estimate computed at every merge and
+passed on to the next, followed by the source's loop of filter and trim, with
+$\Id-H/A$ for an upper bound $A$ of the norm in place of
+$\Id-H/\|H\|$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_valid_oracle_spec}
+and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost}.}
+The bit-level
 running time is the subject of~\cite{gap:alvv16_cost_model}, where a
-quasipolynomial bound on the declared cost is proved for every valid oracle.
+quasipolynomial bound on the declared cost is proved for every valid oracle, with a
+constant that does not depend on the margin, so that the source's
+$\mu=\Omega(1/\log n)$ is included.
 Closed spectral
 cutoffs and the absence of a positivity claim for the Chebyshev polynomial
 follow the companion spectral-projector and positivity notes.

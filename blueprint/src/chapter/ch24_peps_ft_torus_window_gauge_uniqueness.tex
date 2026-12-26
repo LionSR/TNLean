@@ -1,29 +1,31 @@
 \subsection{Gauge uniqueness from injective windows}
 \label{subsec:peps_window_gauge_uniqueness}
 
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Inserted-edge identities from a normalized local gauge relation]%
     \label{thm:peps_edge_absorbed_from_local}
     \lean{TNLean.PEPS.edgeAbsorbed_of_perVertex}
     \leanok
-    Let $w,h>1$, let $A,B$ have matched bond dimensions on the torus,
+    Let $A,B$ have matched bond dimensions on a finite simple graph,
     and let $X$ be an invertible edge gauge family. If
-    $A_v=\lambda(X\cdot B)_v$ at every vertex and $\lambda^{wh}=1$, then
+    $A_v=c_v(X\cdot B)_v$ at every vertex and $\prod_vc_v=1$, then
     $C_A(e,M;\sigma)=C_{X\cdot B}(e,M;\sigma)$ for every edge,
     inserted matrix and global physical configuration, after identifying
     the equal bond dimensions.
 \end{lemma}
 \begin{proof}\leanok
-    The product of the local tensor weights in an inserted-edge coefficient
-    acquires one factor of $\lambda$ at each vertex. Thus
-    $C_A(e,M;\sigma)=\lambda^{wh}C_{X\cdot B}(e,M;\sigma)$, and the
-    volume-power hypothesis removes this factor.
+    Each term of the inserted-edge coefficient contains the tensor at every vertex
+    once, so $C_A(e,M;\sigma)=\bigl(\prod_vc_v\bigr)C_{X\cdot B}(e,M;\sigma)$.
 \end{proof}
 
 \begin{lemma}[An injective comparison region determines the edge gauge]%
     \label{thm:peps_absorbed_gauge_unique_region}
-    \lean{TNLean.PEPS.torusAbsorbedGauge_unique_scalar_of_region}
+    \lean{TNLean.PEPS.absorbedGauge_unique_scalar_of_region}
     \leanok
-    Let $w,h>1$, and let $A,B$ have matched bond dimensions, positive for $B$.
+    Let $A,B$ have matched bond dimensions on a finite simple graph, positive for $B$.
     Let $Q$ and $Q^c$ be injective for $B$, and let $e\in\partial Q$.
     Suppose two invertible edge gauge families $X,X'$ both satisfy
     $C_A(e,M;\sigma)=C_{X\cdot B}(e,M;\sigma)$ at this edge, with the
@@ -69,11 +71,14 @@
     For the punctured rectangle $R$ and omitted vertex $v_0=(L,K)$ from
     (\ref{eq:peps_window_corner_regions}), both $R$ and $R^c$ are injective.
     The rightward and upward edges from $v_0$ cross $R$: their other endpoints
-    are $(L+1,K)$ and $(L,K+1)$, respectively, both belonging to $R$.
+    are $(L+1,K)$ and $(L,K+1)$, respectively, both belonging to $R$. For $L=K=2$ on the $5\times5$ torus,
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.2]{ R : region, orange, label=right \on (4,3)..(5,5), (3,4)..(5,5) \\ \sites{5}{5} \\ \wire (3,3)--(4,3) : red, heavy \\ \wire (3,3)--(3,4) : red, heavy \\ v_0 : site, dot, red, label=downleft \at (3,3) } \]
+    \end{tnmath}
     Every horizontal or vertical edge is a translate of the corresponding
     reference edge; translating $R$ to place the chosen edge on its boundary
     preserves the two injectivity statements by translation invariance of $B$.
     Formula~(\ref{eq:peps_window_two_gauges}) gives both absorbed insertion
-    identities, and the injective-region uniqueness theorem then gives the
+    identities, since the product of the vertex scalars is $\lambda^{wh}$, and the injective-region uniqueness theorem then gives the
     required scalar $c_e$.
 \end{proof}

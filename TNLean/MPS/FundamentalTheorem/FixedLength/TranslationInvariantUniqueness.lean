@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
+public import QICLean.Kraus.IrreducibleAction
 public import TNLean.MPS.CanonicalForm.TranslationInvariant
 import QICLean.Kraus.Blocking
-import QICLean.Kraus.IrreducibleAction
 import TNLean.MPS.FundamentalTheorem.FixedLength.FixedLengthIntertwiner
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import QICLean.Channel.Irreducible.AdjointFamily
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import QICLean.Kraus.Transfer
 
@@ -48,9 +47,9 @@ provides a unitary \(U\) and a scalar \(\xi\) with \(\lvert\xi\rvert=1\),
 The module on the fixed-length intertwiner supplies, from condition C1 and
 the equality of the two length-\(N\) states, a nonzero matrix \(R\) and a
 scalar \(x\neq0\) with \(RC_i=x^{-1}B_iR\) (lines 1063-1095). Condition C1
-makes \(R\) invertible (lines 1105-1108) and both transfer maps irreducible,
-so the unitary-gauge theorem for left-canonical irreducible tensors, applied
-to the conjugate-transposed families, gives the unitary \(U\) and
+makes \(R\) invertible (lines 1105-1108) and the transfer map of \(B\)
+irreducible, so the unitary-gauge theorem for unital irreducible tensors
+gives the unitary \(U\) and
 \(\lvert x\rvert=1\); the printed proof derives these from the dual fixed
 point \(\Lambda\) and the single-block property (lines 1097-1108).
 
@@ -98,7 +97,7 @@ word of `B`, and block injectivity leaves no nontrivial invariant subspace.
 This is the use of the single-block property of `B` in the proof of Theorem 7
 of PGVWC07 (arXiv:quant-ph/0608197, MPSarchive.tex lines 1105-1108), which the
 source attributes to the proposition on condition C1. -/
-theorem isUnit_of_intertwines_of_isNBlkInjective [NeZero D] {α : Type*} [Finite α]
+theorem isUnit_of_intertwines_of_isNBlkInjective {α : Type*} [Finite α]
     {B C : MPTensor α (Fin D)}
     {L : ℕ} (hB : Kraus.IsNBlkInjective B L) {R : Matrix (Fin D) (Fin D) ℂ} {x : ℂ}
     (hR : R ≠ 0) (hx : x ≠ 0) (hrel : ∀ i, R * C i = x⁻¹ • (B i * R)) :
@@ -141,136 +140,69 @@ theorem isUnit_of_intertwines_of_isNBlkInjective [NeZero D] {α : Type*} [Finite
 
 /-! ## The unitary gauge and the unit phase -/
 
-/-- **The unitary gauge and the unit-modulus phase**, PGVWC07
-(arXiv:quant-ph/0608197, Theorem 7, MPSarchive.tex lines 1097-1108). Let `B`
-and `C` be unital, `∑ B_i B_i† = 1` and `∑ C_i C_i† = 1`, let `B` satisfy
-condition C1 at length `L₀`, and let `R ≠ 0` and `x ≠ 0` satisfy
-`R C_i = x⁻¹ B_i R` for every `i`. Then `|x| = 1` and there is a unitary `U`
-with `B_i = x U C_i U†` for every `i`.
+/-- The relation `X C_i = x⁻¹ B_i X` with `X` invertible, solved for `B_i`. -/
+private theorem eq_smul_conj_of_intertwines {α : Type*} {B C : MPTensor α (Fin D)}
+    (X : GL (Fin D) ℂ) {x : ℂ} (hx : x ≠ 0)
+    (hrel : ∀ i, (X : Matrix (Fin D) (Fin D) ℂ) * C i = x⁻¹ • (B i * X)) (i : α) :
+    B i = x • ((X : Matrix (Fin D) (Fin D) ℂ) * C i *
+      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
+  rw [hrel, Matrix.smul_mul, smul_smul, mul_inv_cancel₀ hx, one_smul, Matrix.mul_assoc,
+    Units.mul_inv, Matrix.mul_one]
 
-Condition C1 makes `R` invertible and both transfer maps irreducible, so the
-conjugate-transposed families are left-canonical irreducible tensors related
-by the gauge `(R†)⁻¹` and the scalar `conj x`; the fixed-point argument of
-lines 1097-1108 is then the unitary-gauge theorem
-`exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible`. The
+/-- Condition C1 at a length `L`, which may be zero, leaves no proper invariant subspace. -/
+theorem isIrreducibleAction_of_isNBlkInjective {α : Type*} [Finite α]
+    {B : MPTensor α (Fin D)} {L : ℕ} (hB : Kraus.IsNBlkInjective B L) :
+    Matrix.IsIrreducibleAction B := by
+  have := Fintype.ofFinite α
+  have hAct : Matrix.IsIrreducibleAction (Kraus.block B L) :=
+    Kraus.isIrreducibleAction_of_isIrreducibleFamily _
+      (Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
+        (Kraus.injective_implies_irreducibleCP _
+          ((Kraus.isNBlkInjective_iff_isInjective_block B L).mp hB)))
+  intro Wr hinv
+  refine hAct Wr fun I v hv => ?_
+  change (Kraus.evalWord B (List.ofFn I)).mulVec v ∈ Wr
+  generalize List.ofFn I = w
+  induction w with
+  | nil => simpa using hv
+  | cons i w ih =>
+    rw [Kraus.evalWord_cons, ← Matrix.mulVec_mulVec]
+    exact hinv i _ ih
+
+/-- **The unitary gauge and the modulus of the phase**, PGVWC07
+(arXiv:quant-ph/0608197, Theorem 7, MPSarchive.tex lines 1097-1108). Let
+`∑ B_i B_i† = b 1` and `∑ C_i C_i† = c 1` with `b, c > 0`, let `B` satisfy
+condition C1 at length `L₀`, and let `R ≠ 0` and `x ≠ 0` satisfy
+`R C_i = x⁻¹ B_i R` for every `i`. Then `|x|² c = b` and there is a unitary `U`
+with `B_i = x U C_i U†` for every `i`. For unital `B` and `C`, as in the source,
+`|x| = 1`.
+
+Condition C1 makes `R` invertible and the transfer map of `B` irreducible; the
+fixed-point argument of lines 1097-1108 is then the unitary-gauge theorem
+`exists_unitaryConj_of_gaugePhase_data_of_irreducible`. The
 printed proof uses the dual fixed point `Λ` of `B` for `|x| = 1` and the
 single-block property of `B` for `R R† = 1`; here both are consequences of
 condition C1 through the Perron--Frobenius theory of irreducible maps. -/
 theorem exists_unitaryConj_of_intertwines_of_isNBlkInjective {α : Type*} [Fintype α]
-    {B C : MPTensor α (Fin D)} {L₀ : ℕ}
-    (hB_unital : ∑ i, B i * (B i)ᴴ = 1)
-    (hC_unital : ∑ i, C i * (C i)ᴴ = 1)
+    {B C : MPTensor α (Fin D)} {L₀ : ℕ} {b c : ℝ} (hb : 0 < b) (hc : 0 < c)
+    (hB_sum : ∑ i, B i * (B i)ᴴ = (b : ℂ) • 1)
+    (hC_sum : ∑ i, C i * (C i)ᴴ = (c : ℂ) • 1)
     (hC1 : Kraus.IsNBlkInjective B L₀)
     {R : Matrix (Fin D) (Fin D) ℂ} {x : ℂ}
     (hR : R ≠ 0) (hx : x ≠ 0) (hrel : ∀ i, R * C i = x⁻¹ • (B i * R)) :
-    ∃ U : Matrix.unitaryGroup (Fin D) ℂ, ‖x‖ = 1 ∧
+    ∃ U : Matrix.unitaryGroup (Fin D) ℂ, ‖x‖ ^ 2 * c = b ∧
       ∀ i, B i = x • ((U : Matrix (Fin D) (Fin D) ℂ) * C i *
         (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
-  classical
   have : NeZero D := ⟨fun hD => hR (by subst hD; exact Subsingleton.elim R 0)⟩
-  have hRunit : IsUnit R := isUnit_of_intertwines_of_isNBlkInjective hC1 hR hx hrel
-  have hRdet : IsUnit R.det := (Matrix.isUnit_iff_isUnit_det R).mp hRunit
-  -- `B_i = x R C_i R⁻¹`.
-  have hBR : ∀ i, B i * R = x • (R * C i) := by
-    intro i
-    rw [hrel i, smul_smul, mul_inv_cancel₀ hx, one_smul]
-  have hBconj : ∀ i, B i = x • (R * C i * R⁻¹) := by
-    intro i
-    rw [← smul_mul_assoc, ← hBR i, Matrix.mul_assoc, Matrix.mul_nonsing_inv R hRdet,
-      Matrix.mul_one]
-  -- Pass to the conjugate-transposed families, which are left-canonical.
-  let Ba : MPTensor α (Fin D) := fun i => (B i)ᴴ
-  let Ca : MPTensor α (Fin D) := fun i => (C i)ᴴ
-  have hBa_left : IsLeftCanonical Ba := by
-    change ∑ i, (Ba i)ᴴ * Ba i = 1
-    simpa [Ba] using hB_unital
-  have hCa_left : IsLeftCanonical Ca := by
-    change ∑ i, (Ca i)ᴴ * Ca i = 1
-    simpa [Ca] using hC_unital
-  -- Irreducibility of `B` and `C` from condition C1.
-  have hBact : Matrix.IsIrreducibleAction B := by
-    have hAct : Matrix.IsIrreducibleAction (Kraus.block B L₀) :=
-      Kraus.isIrreducibleAction_of_isIrreducibleFamily _
-        (Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
-          (Kraus.injective_implies_irreducibleCP _
-            ((Kraus.isNBlkInjective_iff_isInjective_block B L₀).mp hC1)))
-    intro Wr hinv
-    refine hAct Wr fun I v hv => ?_
-    change (Kraus.evalWord B (List.ofFn I)).mulVec v ∈ Wr
-    generalize List.ofFn I = w
-    induction w with
-    | nil => simpa using hv
-    | cons i w ih =>
-      rw [Kraus.evalWord_cons, ← Matrix.mulVec_mulVec]
-      exact hinv i _ ih
-  have hCact : Matrix.IsIrreducibleAction C := by
-    intro Wr hinv
-    -- The image of `Wr` under `R` is `B`-invariant.
-    have hmap : Matrix.IsInvariantSubmodule B (Wr.map (Matrix.toLin' R)) := by
-      intro i v hv
-      obtain ⟨u, hu, rfl⟩ := Submodule.mem_map.mp hv
-      refine Submodule.mem_map.mpr ⟨x • (C i).mulVec u, Wr.smul_mem x (hinv i u hu), ?_⟩
-      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_smul,
-        Matrix.mulVec_mulVec, hBR i,
-        Matrix.smul_mulVec]
-    have hRinj : Function.Injective R.mulVec := Matrix.mulVec_injective_iff_isUnit.mpr hRunit
-    rcases hBact _ hmap with hbot | htop
-    · left
-      rw [Submodule.eq_bot_iff]
-      intro v hv
-      have hv' : Matrix.toLin' R v ∈ Wr.map (Matrix.toLin' R) := Submodule.mem_map_of_mem hv
-      rw [hbot, Submodule.mem_bot, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv'
-      exact hRinj (by rw [hv', Matrix.mulVec_zero])
-    · right
-      rw [Submodule.eq_top_iff']
-      intro v
-      have hv' : Matrix.toLin' R v ∈ Wr.map (Matrix.toLin' R) := by
-        rw [htop]
-        exact Submodule.mem_top
-      obtain ⟨u, hu, huv⟩ := Submodule.mem_map.mp hv'
-      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply] at huv
-      rwa [← hRinj huv]
-  have hBa_irr : Kraus.IsIrreducibleFamily Ba :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
-      (Kraus.isIrreducibleMap_mapLM_conjTranspose B
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B
-          (Kraus.isIrreducibleFamily_of_isIrreducibleAction B hBact)))
-  have hCa_irr : Kraus.IsIrreducibleFamily Ca :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
-      (Kraus.isIrreducibleMap_mapLM_conjTranspose C
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily C
-          (Kraus.isIrreducibleFamily_of_isIrreducibleAction C hCact)))
-  -- The gauge relation for the conjugate-transposed families: `B_i† = conj x (R†)⁻¹ C_i† R†`.
-  have hRH : IsUnit (Rᴴ)⁻¹ := by
-    rw [Matrix.isUnit_nonsing_inv_iff, Matrix.isUnit_iff_isUnit_det, Matrix.det_conjTranspose]
-    exact hRdet.star
-  let X : GL (Fin D) ℂ := hRH.unit
-  have hX : (X : Matrix (Fin D) (Fin D) ℂ) = (Rᴴ)⁻¹ := rfl
-  have hXinv : ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = Rᴴ := by
-    rw [Matrix.coe_units_inv, hX, Matrix.nonsing_inv_nonsing_inv]
-    rw [Matrix.det_conjTranspose]
-    exact hRdet.star
-  have hBa_gauge : ∀ i, Ba i = (starRingEnd ℂ x) •
-      ((X : Matrix (Fin D) (Fin D) ℂ) * Ca i *
-        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
-    intro i
-    rw [hXinv, hX]
-    simp only [Ba, Ca, hBconj i, Matrix.conjTranspose_smul, Matrix.conjTranspose_mul,
-      Matrix.conjTranspose_nonsing_inv, Matrix.mul_assoc]
-    rfl
-  have hxbar : starRingEnd ℂ x ≠ 0 := by simpa using hx
-  obtain ⟨U, hU_norm, hU⟩ :=
-    exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible X (starRingEnd ℂ x)
-      hxbar hBa_gauge hCa_left hBa_left hCa_irr hBa_irr
-  -- Return to the original families: `B_i = x U C_i U†`.
-  have hBconjU : ∀ i, B i = x • ((U : Matrix (Fin D) (Fin D) ℂ) * C i *
-      (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
-    intro i
-    have := congrArg Matrix.conjTranspose (hU i)
-    simp only [Ba, Ca, Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_smul,
-      Matrix.conjTranspose_mul, Complex.star_def, Complex.conj_conj, Matrix.mul_assoc] at this
-    rw [this, Matrix.mul_assoc]
-  exact ⟨U, by simpa using hU_norm, hBconjU⟩
+  let X : GL (Fin D) ℂ := (isUnit_of_intertwines_of_isNBlkInjective hC1 hR hx hrel).unit
+  obtain ⟨U, -, -, -, hx1, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_irreducible
+    (A := C) (B := B) X x hx (eq_smul_conj_of_intertwines X hx hrel) hc hb
+    (by simpa [Kraus.transferMap_apply] using hC_sum)
+    (by simpa [Kraus.transferMap_apply] using hB_sum)
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B
+      (Kraus.isIrreducibleFamily_of_isIrreducibleAction B
+        (isIrreducibleAction_of_isNBlkInjective hC1)))
+  exact ⟨U, hx1, hU⟩
 
 /-- The length-`N` coefficients of two tensors related by a unitary gauge and a
 scalar `x` differ by the factor `x^N`: `B_i = x U C_i U†` gives
@@ -303,19 +235,50 @@ theorem sum_smul_mul_conjTranspose_smul (A : MPSTensor d D) (c : ℂ) :
   simp only [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
     Finset.smul_sum]
 
-/-- A weighted block `λ A` of the canonical form of PGVWC07 (arXiv:quant-ph/0608197,
-Theorem 4, MPSarchive.tex lines 742-763), with `∑_i (λ A_i)(λ A_i)† = λ² 1`, has
-the unital block `A = λ⁻¹ (λ A)`. -/
-theorem sum_inv_smul_mul_conjTranspose_eq_one {A : MPSTensor d D} {lam : ℝ} (hlam : 0 < lam)
-    (hA : ∑ i, A i * (A i)ᴴ = ((lam : ℂ) ^ 2) • 1) :
-    ∑ i, ((lam : ℂ)⁻¹ • A i) * ((lam : ℂ)⁻¹ • A i)ᴴ = 1 := by
-  have hlam0 : (lam : ℂ) ≠ 0 := by exact_mod_cast hlam.ne'
-  have hstar : star ((lam : ℂ)⁻¹) = (lam : ℂ)⁻¹ := by
-    rw [star_inv₀, Complex.star_def, Complex.conj_ofReal]
-  rw [sum_smul_mul_conjTranspose_smul, hA, smul_smul, hstar,
-    show (lam : ℂ)⁻¹ * (lam : ℂ)⁻¹ * (lam : ℂ) ^ 2 = 1 by field_simp, one_smul]
-
 /-! ## The corrected uniqueness theorem for a single block -/
+
+/-- **Uniqueness for weighted single blocks.** PGVWC07 (arXiv:quant-ph/0608197,
+Theorem 7, MPSarchive.tex lines 1002-1015) for two single-block canonical
+representations `λ_B B¹` and `λ_C C¹` of Theorem 4 (lines 742-763), written
+through the identities `∑_i B_i B_i† = λ_B² 1` and `∑_i C_i C_i† = λ_C² 1`
+with `0 < λ_B, λ_C`: for two such representations of the same nonzero
+length-`N` state, with condition C1 for `B` at length `L₀` and
+`N > 2 L₀ + D⁴`, the weights agree and there are a unitary `U` and a scalar
+`ξ` with `|ξ| = 1`, `ξ^N = 1`, and `B_i = ξ U C_i U†` for every `i`.
+
+The printed proof takes both weights equal to one. The intertwiner of
+lines 1063-1095 needs no normalization, and the fixed-point argument of lines
+1097-1108 gives `B_i = x U C_i U†` with `|x|² λ_C² = λ_B²`. The two states are
+equal and nonzero, so `x^N = 1`, and the weights agree. -/
+theorem pgvwc07_uniqueness_of_weighted {B C : MPSTensor d D} {L₀ N : ℕ} {lamB lamC : ℝ}
+    (hlamB : 0 < lamB) (hlamC : 0 < lamC)
+    (hB_sum : ∑ i, B i * (B i)ᴴ = ((lamB : ℂ) ^ 2) • 1)
+    (hC_sum : ∑ i, C i * (C i)ᴴ = ((lamC : ℂ) ^ 2) • 1)
+    (hC1 : Kraus.IsNBlkInjective B L₀)
+    (hN : 2 * L₀ + D ^ 4 < N)
+    (hstate : ∀ σ : Fin N → Fin d, mpv B σ = mpv C σ)
+    (hnonzero : ∃ σ : Fin N → Fin d, mpv B σ ≠ 0) :
+    lamB = lamC ∧ ∃ (U : Matrix.unitaryGroup (Fin D) ℂ) (ξ : ℂ), ‖ξ‖ = 1 ∧ ξ ^ N = 1 ∧
+      ∀ i, B i = ξ • ((U : Matrix (Fin D) (Fin D) ℂ) * C i *
+        (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
+  have hletter := exists_apply_ne_zero_of_mpv_ne_zero B (by omega) hnonzero
+  obtain ⟨σ₀, hσ₀⟩ := hnonzero
+  have : NeZero D := ⟨fun hD => hσ₀ (by subst hD; simp [mpv, coeff, Matrix.trace])⟩
+  -- The intertwiner (lines 1063-1095) and its unitary form (lines 1097-1108).
+  obtain ⟨R, x, hR, hx, hrel⟩ :=
+    exists_intertwiner_of_fixedLength_mpv_eq hletter hC1 hN.le hstate
+  obtain ⟨U, hxsq, hconj⟩ := exists_unitaryConj_of_intertwines_of_isNBlkInjective
+    (pow_pos hlamB 2) (pow_pos hlamC 2) (by simpa using hB_sum) (by simpa using hC_sum)
+    hC1 hR hx hrel
+  -- The root-of-unity property and the equality of the weights.
+  have hxN : x ^ N = 1 := by
+    have h := mpv_eq_pow_mul_mpv_of_unitaryConj hx U hconj σ₀
+    rw [hstate σ₀] at h hσ₀
+    exact (mul_eq_right₀ hσ₀).mp h.symm
+  have hx_norm : ‖x‖ = 1 := Complex.norm_eq_one_of_pow_eq_one hxN (by omega)
+  rw [hx_norm, one_pow, one_mul] at hxsq
+  exact ⟨((pow_left_inj₀ hlamC.le hlamB.le two_ne_zero).mp hxsq).symm, U, x, hx_norm, hxN,
+    hconj⟩
 
 /-- **Uniqueness for unital single blocks.** PGVWC07 (arXiv:quant-ph/0608197,
 Theorem 7, MPSarchive.tex lines 1002-1015) in the case treated by its printed
@@ -336,7 +299,9 @@ freedom theorem invoked there. Condition C1 also supplies the invertibility of
 fixed-point argument of lines 1097-1108 in the form of
 `exists_unitaryConj_of_intertwines_of_isNBlkInjective`. The root-of-unity
 property `ξ^N = 1` follows from the equality of the two nonzero length-`N`
-states. -/
+states.
+
+This is `pgvwc07_uniqueness_of_weighted` with both weights equal to one. -/
 theorem pgvwc07_uniqueness_of_unital {B C : MPSTensor d D} {L₀ N : ℕ}
     (hB_unital : ∑ i, B i * (B i)ᴴ = 1)
     (hC_unital : ∑ i, C i * (C i)ᴴ = 1)
@@ -346,117 +311,25 @@ theorem pgvwc07_uniqueness_of_unital {B C : MPSTensor d D} {L₀ N : ℕ}
     (hnonzero : ∃ σ : Fin N → Fin d, mpv B σ ≠ 0) :
     ∃ (U : Matrix.unitaryGroup (Fin D) ℂ) (ξ : ℂ), ‖ξ‖ = 1 ∧ ξ ^ N = 1 ∧
       ∀ i, B i = ξ • ((U : Matrix (Fin D) (Fin D) ℂ) * C i *
-        (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
-  classical
-  obtain ⟨σ₀, hσ₀⟩ := hnonzero
-  -- The nonzero intertwiner `R` with `R C_i = x⁻¹ B_i R` (lines 1063-1095).
-  have : NeZero D := ⟨fun hD => hσ₀ (by subst hD; simp [mpv, coeff, Matrix.trace])⟩
-  obtain ⟨R, x, hR, hx, hrel⟩ :=
-    exists_intertwiner_of_fixedLength_mpv_eq hB_unital hC1 hN.le hstate
-  -- The unitary gauge and the unit phase (lines 1097-1108).
-  obtain ⟨U, hx_norm, hBconjU⟩ :=
-    exists_unitaryConj_of_intertwines_of_isNBlkInjective hB_unital hC_unital hC1 hR hx hrel
-  -- The root-of-unity property from the equality of the nonzero length-`N` states.
-  have hxN : x ^ N = 1 := by
-    have h := mpv_eq_pow_mul_mpv_of_unitaryConj hx U hBconjU σ₀
-    rw [hstate σ₀] at h
-    have hC0 : mpv C σ₀ ≠ 0 := by rwa [hstate σ₀] at hσ₀
-    exact (mul_eq_right₀ hC0).mp h.symm
-  exact ⟨U, x, hx_norm, hxN, hBconjU⟩
-
-/-- **Uniqueness for weighted single blocks.** PGVWC07 (arXiv:quant-ph/0608197,
-Theorem 7, MPSarchive.tex lines 1002-1015) for two single-block canonical
-representations `λ_B B¹` and `λ_C C¹` of Theorem 4 (lines 742-763), written
-through the identities `∑_i B_i B_i† = λ_B² 1` and `∑_i C_i C_i† = λ_C² 1`
-with `0 < λ_B, λ_C`: for two such representations of the same nonzero
-length-`N` state, with condition C1 for `B` at length `L₀` and
-`N > 2 L₀ + D⁴`, the weights agree and there are a unitary `U` and a scalar
-`ξ` with `|ξ| = 1`, `ξ^N = 1`, and `B_i = ξ U C_i U†` for every `i`.
-
-The printed proof takes both weights equal to one; the intertwiner of
-lines 1063-1095 is obtained for the pair `λ_B⁻¹ B`, `λ_B⁻¹ C`, which represents
-the same state, and the fixed-point argument of lines 1097-1108 is applied to
-the unital blocks `λ_B⁻¹ B` and `λ_C⁻¹ C`. The weights then agree because the
-resulting phase `x λ_C / λ_B` has modulus one while `x^N = 1`. -/
-theorem pgvwc07_uniqueness_of_weighted {B C : MPSTensor d D} {L₀ N : ℕ} {lamB lamC : ℝ}
-    (hlamB : 0 < lamB) (hlamC : 0 < lamC)
-    (hB_sum : ∑ i, B i * (B i)ᴴ = ((lamB : ℂ) ^ 2) • 1)
-    (hC_sum : ∑ i, C i * (C i)ᴴ = ((lamC : ℂ) ^ 2) • 1)
-    (hC1 : Kraus.IsNBlkInjective B L₀)
-    (hN : 2 * L₀ + D ^ 4 < N)
-    (hstate : ∀ σ : Fin N → Fin d, mpv B σ = mpv C σ)
-    (hnonzero : ∃ σ : Fin N → Fin d, mpv B σ ≠ 0) :
-    lamB = lamC ∧ ∃ (U : Matrix.unitaryGroup (Fin D) ℂ) (ξ : ℂ), ‖ξ‖ = 1 ∧ ξ ^ N = 1 ∧
-      ∀ i, B i = ξ • ((U : Matrix (Fin D) (Fin D) ℂ) * C i *
-        (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
-  classical
-  obtain ⟨σ₀, hσ₀⟩ := hnonzero
-  have : NeZero D := ⟨fun hD => hσ₀ (by subst hD; simp [mpv, coeff, Matrix.trace])⟩
-  have hlamB0 : (lamB : ℂ) ≠ 0 := by exact_mod_cast hlamB.ne'
-  have hlamC0 : (lamC : ℂ) ≠ 0 := by exact_mod_cast hlamC.ne'
-  -- The unital blocks and the common rescaling of the pair.
-  set B₁ : MPSTensor d D := fun i => (lamB : ℂ)⁻¹ • B i with hB₁
-  set C₁ : MPSTensor d D := fun i => (lamB : ℂ)⁻¹ • C i with hC₁
-  set C₂ : MPSTensor d D := fun i => (lamC : ℂ)⁻¹ • C i with hC₂
-  have hB₁_unital : ∑ i, B₁ i * (B₁ i)ᴴ = 1 := sum_inv_smul_mul_conjTranspose_eq_one hlamB hB_sum
-  have hC₂_unital : ∑ i, C₂ i * (C₂ i)ᴴ = 1 := sum_inv_smul_mul_conjTranspose_eq_one hlamC hC_sum
-  have hC1₁ : Kraus.IsNBlkInjective B₁ L₀ :=
-    (isNBlkInjective_smul_iff (inv_ne_zero hlamB0) B L₀).2 hC1
-  have hstate₁ : ∀ σ : Fin N → Fin d, mpv B₁ σ = mpv C₁ σ := by
-    intro σ
-    simp only [hB₁, hC₁, mpv_smul, hstate σ]
-  -- The intertwiner for the rescaled pair (lines 1063-1095).
-  obtain ⟨R, x, hR, hx, hrel⟩ :=
-    exists_intertwiner_of_fixedLength_mpv_eq hB₁_unital hC1₁ hN.le hstate₁
-  -- The same intertwiner relates the unital blocks with the phase `x λ_C / λ_B`.
-  set y : ℂ := x * (lamC : ℂ) / (lamB : ℂ) with hy
-  have hy0 : y ≠ 0 := by
-    rw [hy]
-    exact div_ne_zero (mul_ne_zero hx hlamC0) hlamB0
-  have hrel₂ : ∀ i, R * C₂ i = y⁻¹ • (B₁ i * R) := by
-    intro i
-    have h := hrel i
-    simp only [hC₁, Matrix.mul_smul] at h
-    have hRC : R * C i = (lamB : ℂ) • (x⁻¹ • (B₁ i * R)) := by
-      rw [← h, smul_smul, mul_inv_cancel₀ hlamB0, one_smul]
-    simp only [hC₂, Matrix.mul_smul]
-    rw [hRC, smul_smul, smul_smul, hy]
-    congr 1
-    field_simp
-  -- The unitary gauge and the unit phase (lines 1097-1108).
-  obtain ⟨U, hy_norm, hconj₁⟩ :=
-    exists_unitaryConj_of_intertwines_of_isNBlkInjective hB₁_unital hC₂_unital hC1₁ hR hy0 hrel₂
-  have hconj : ∀ i, B i = x • ((U : Matrix (Fin D) (Fin D) ℂ) * C i *
-      (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
-    intro i
-    have h := hconj₁ i
-    simp only [hB₁, hC₂, Matrix.mul_smul, Matrix.smul_mul, smul_smul] at h
-    have hB : B i = (lamB : ℂ) • ((lamB : ℂ)⁻¹ • B i) := by
-      rw [smul_smul, mul_inv_cancel₀ hlamB0, one_smul]
-    rw [hB, h, smul_smul, hy]
-    congr 1
-    field_simp
-  -- The root-of-unity property and the equality of the weights.
-  have hxN : x ^ N = 1 := by
-    have h := mpv_eq_pow_mul_mpv_of_unitaryConj hx U hconj σ₀
-    rw [hstate σ₀] at h
-    have hC0 : mpv C σ₀ ≠ 0 := by rwa [hstate σ₀] at hσ₀
-    exact (mul_eq_right₀ hC0).mp h.symm
-  have hx_norm : ‖x‖ = 1 := by
-    have h := congrArg (fun z : ℂ => ‖z‖) hxN
-    simp only [norm_pow, norm_one] at h
-    have hN0 : N ≠ 0 := by
-      have : 0 < D ^ 4 := pow_pos (NeZero.pos D) 4
-      omega
-    exact (pow_eq_one_iff_of_nonneg (norm_nonneg x) hN0).mp h
-  have hweights : lamB = lamC := by
-    rw [hy, norm_div, norm_mul, hx_norm, one_mul, Complex.norm_real, Complex.norm_real,
-      Real.norm_of_nonneg hlamC.le, Real.norm_of_nonneg hlamB.le,
-      div_eq_one_iff_eq hlamB.ne'] at hy_norm
-    exact hy_norm.symm
-  exact ⟨hweights, U, x, hx_norm, hxN, hconj⟩
+        (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) :=
+  (pgvwc07_uniqueness_of_weighted one_pos one_pos (by simpa using hB_unital)
+    (by simpa using hC_unital) hC1 hN hstate hnonzero).2
 
 /-! ## The corrected uniqueness theorem -/
+
+/-- Condition C1 passes from `B` to every tensor `C` with the same nonzero state on
+`N ≥ 2 L₀ + D⁴` sites: the intertwiner of lines 1063-1095 is invertible by condition C1
+(lines 1105-1108), so `C` is conjugate to a nonzero multiple of `B`.
+Source: PGVWC07 (arXiv:quant-ph/0608197, MPSarchive.tex lines 1063-1108). -/
+theorem isNBlkInjective_of_fixedLength_mpv_eq [NeZero D] {B C : MPSTensor d D} {L₀ N : ℕ}
+    (hB : ∃ i, B i ≠ 0) (hC1 : Kraus.IsNBlkInjective B L₀) (hN : 2 * L₀ + D ^ 4 ≤ N)
+    (hstate : ∀ σ : Fin N → Fin d, mpv B σ = mpv C σ) : Kraus.IsNBlkInjective C L₀ := by
+  obtain ⟨R, x, hR, hx, hrel⟩ := exists_intertwiner_of_fixedLength_mpv_eq hB hC1 hN hstate
+  let X : GL (Fin D) ℂ := (isUnit_of_intertwines_of_isNBlkInjective hC1 hR hx hrel).unit
+  refine (isNBlkInjective_smul_iff hx C L₀).1 (isNBlkInjective_of_gaugeEquiv hC1
+    (GaugeEquiv.symm ⟨X, fun i => ?_⟩))
+  rw [eq_smul_conj_of_intertwines X hx hrel i]
+  simp
 
 /-- **Uniqueness of the translation-invariant canonical form, corrected
 form.** PGVWC07 (arXiv:quant-ph/0608197, Theorem 7, MPSarchive.tex lines
@@ -473,10 +346,9 @@ there are a unitary `U` and a scalar `ξ` with `|ξ| = 1`, `ξ^N = 1`, and
 
 Condition C1 leaves `B` with a single block, the first assertion of the
 proposition on condition C1 (lines 911-919). The intertwiner of lines
-1063-1095 for the rescaled pair `λ_B⁻¹ B`, `λ_B⁻¹ C` is invertible by
-condition C1 (lines 1105-1108), so `C` is conjugate to a scalar multiple of
-`B` and satisfies condition C1 as well; hence `C` has a single block too, and
-the weighted single-block theorem applies. The printed hypothesis (ii),
+1063-1095 is invertible by condition C1 (lines 1105-1108), so `C` is conjugate
+to a scalar multiple of `B` and satisfies condition C1 as well; hence `C` has
+a single block too, and the weighted single-block theorem applies. The printed hypothesis (ii),
 uniqueness of the open-boundary canonical representation, is not consumed,
 as explained at `pgvwc07_uniqueness_of_unital`. -/
 theorem pgvwc07_uniqueness_of_canonical_form {B C : MPSTensor d D} {L₀ N : ℕ}
@@ -493,37 +365,11 @@ theorem pgvwc07_uniqueness_of_canonical_form {B C : MPSTensor d D} {L₀ N : ℕ
   have : NeZero D := ⟨fun hD => hσ₀ (by subst hD; simp [mpv, coeff, Matrix.trace])⟩
   obtain ⟨hB⟩ := hB
   obtain ⟨hC⟩ := hC
-  -- `B` has a single block (lines 911-919).
+  -- `B` and `C` have a single block (lines 911-919), so the weighted theorem applies.
+  have hC1_C := isNBlkInjective_of_fixedLength_mpv_eq
+    (exists_apply_ne_zero_of_mpv_ne_zero B (by omega) ⟨σ₀, hσ₀⟩) hC1 hN.le hstate
   obtain ⟨lamB, hlamB, -, hB_sum⟩ :=
     hB.exists_weight_sum_mul_conjTranspose_eq_of_isNBlkInjective hC1
-  have hlamB0 : (lamB : ℂ) ≠ 0 := by exact_mod_cast hlamB.ne'
-  -- The invertible intertwiner of the rescaled pair makes `C` block injective.
-  set B₁ : MPSTensor d D := fun i => (lamB : ℂ)⁻¹ • B i with hB₁
-  set C₁ : MPSTensor d D := fun i => (lamB : ℂ)⁻¹ • C i with hC₁
-  have hB₁_unital : ∑ i, B₁ i * (B₁ i)ᴴ = 1 := sum_inv_smul_mul_conjTranspose_eq_one hlamB hB_sum
-  have hC1₁ : Kraus.IsNBlkInjective B₁ L₀ :=
-    (isNBlkInjective_smul_iff (inv_ne_zero hlamB0) B L₀).2 hC1
-  have hstate₁ : ∀ σ : Fin N → Fin d, mpv B₁ σ = mpv C₁ σ := by
-    intro σ
-    simp only [hB₁, hC₁, mpv_smul, hstate σ]
-  obtain ⟨R, x, hR, hx, hrel⟩ :=
-    exists_intertwiner_of_fixedLength_mpv_eq hB₁_unital hC1₁ hN.le hstate₁
-  have hRunit : IsUnit R := isUnit_of_intertwines_of_isNBlkInjective hC1₁ hR hx hrel
-  have hRdet : IsUnit R.det := (Matrix.isUnit_iff_isUnit_det R).mp hRunit
-  have hgauge : GaugeEquiv B₁ (fun i => x • C₁ i) := by
-    refine ⟨hRunit.unit⁻¹, fun i => ?_⟩
-    have hBR : B₁ i * R = x • (R * C₁ i) := by
-      rw [hrel i, smul_smul, mul_inv_cancel₀ hx, one_smul]
-    rw [inv_inv, Matrix.coe_units_inv, IsUnit.unit_spec, Matrix.mul_assoc, hBR, Matrix.mul_smul,
-      ← Matrix.mul_assoc, Matrix.nonsing_inv_mul R hRdet, Matrix.one_mul]
-  have hC1_C : Kraus.IsNBlkInjective C L₀ := by
-    have h := (isNBlkInjective_smul_iff (mul_ne_zero (inv_ne_zero hx) hlamB0) _ _).2
-      (isNBlkInjective_of_gaugeEquiv hC1₁ hgauge)
-    convert h using 2
-    funext i
-    simp only [Pi.smul_apply, hC₁, smul_smul]
-    rw [show x⁻¹ * (lamB : ℂ) * (x * (lamB : ℂ)⁻¹) = 1 by field_simp, one_smul]
-  -- `C` has a single block as well, and the weighted single-block theorem applies.
   obtain ⟨lamC, hlamC, -, hC_sum⟩ :=
     hC.exists_weight_sum_mul_conjTranspose_eq_of_isNBlkInjective hC1_C
   exact (pgvwc07_uniqueness_of_weighted hlamB hlamC hB_sum hC_sum hC1 hN hstate ⟨σ₀, hσ₀⟩).2

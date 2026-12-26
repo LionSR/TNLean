@@ -104,8 +104,8 @@ convergent geometric ratio $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$.
     \leanok
     \uses{def:hastings_factorization_at}
     Let $\Omega$ be a unit vector on a chain of $L$ sites with local dimension
-    $D\ge2$, satisfying Definition~\ref{def:hastings_factorization_at} at cut
-    $j$ and every length $m$ with error $C_1e^{-m/\xi'}$ ($\xi'>0$, $C_1\ge1$).
+    $D\ge1$, satisfying Definition~\ref{def:hastings_factorization_at} at cut
+    $j$ and every length $m$ with $j+m\le L$, with error $C_1e^{-m/\xi'}$ ($\xi'>0$, $C_1\ge1$).
     Let $\rho$ be a unit-trace mixture of pure states of Schmidt rank at most
     $k\ge1$ across $j$ with $P=\langle\Omega,\rho\Omega\rangle>0$. For
     $0<\alpha<1$ with $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$,
@@ -114,7 +114,7 @@ convergent geometric ratio $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$.
         -\frac{\ln(1-r)}{1-\alpha},
         \label{eq:hastings_renyi_bootstrap}
     \end{align}
-    while for $D=1$ and $0<\alpha<1$, $S_\alpha(\rho^0_{1,j})\le0$.
+    and for $D=1$ and $0<\alpha<1$, $S_\alpha(\rho^0_{1,j})\le0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_renyi_schmidt_rank_stage,thm:hastings_bootstrap_chain_stage}
@@ -142,13 +142,12 @@ convergent geometric ratio $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$.
     $P=\langle\Psi_0,\rho\Psi_0\rangle>0$, the bound
     (\ref{eq:hastings_renyi_bootstrap}) holds.
 
-    This is an auxiliary Rényi estimate at the physical pair of
-    Lemma~\ref{thm:hastings_source_lengths}, whose velocity includes a
-    gap-dependent term. Lemma~\ref{thm:hastings_renyi_bootstrap_source}
-    gives the source form of \cite[Lemma~2, lines 392--410]{Hastings2007AreaLaw}
-    with an interaction-proportional velocity and one common length.
-    Order $1$ is Lemma~\ref{thm:hastings_bootstrap}, and orders $\alpha>1$
-    are Lemma~\ref{thm:hastings_renyi_bootstrap_above_one}
+    The velocity in Lemma~\ref{thm:hastings_source_lengths} contains a
+    gap-dependent term; Lemma~\ref{thm:hastings_renyi_bootstrap_source} is
+    \cite[Lemma~2, lines 392--410]{Hastings2007AreaLaw} with a velocity
+    proportional to the interaction and one common length. Order $1$ is
+    Lemma~\ref{thm:hastings_bootstrap}, and orders $\alpha>1$ are
+    Lemma~\ref{thm:hastings_renyi_bootstrap_above_one}
     \cite{gap:hastings07_renyi_bootstrap_orders}.
 \end{lemma}
 \begin{proof}\leanok

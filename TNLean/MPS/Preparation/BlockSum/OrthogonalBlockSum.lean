@@ -229,11 +229,18 @@ theorem mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero {α : Typ
 `(Y)ᴴ X = 0`, then the periodic states on `M ≥ 1` sites are orthogonal:
 `∑_s φ_M(X)(s) conj(φ_M(Y)(s)) = 0`, since the mixed transfer map vanishes
 (`mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero`). -/
-theorem mpvOverlap_eq_zero {α : Type*} [Fintype α] {D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂]
+theorem mpvOverlap_eq_zero {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
     {X : MPTensor α (Fin D₁)} {Y : MPTensor α (Fin D₂)}
     (h : (physicalMatrix Y)ᴴ * physicalMatrix X = 0) {M : ℕ}
     (hM : M ≠ 0) : mpvOverlap X Y M = 0 := by
-  rw [← trace_mixedMapLM_rect_pow_eq_mpvOverlap,
+  have := NeZero.mk hM
+  rcases Nat.eq_zero_or_pos D₁ with rfl | h₁
+  · simp [mpvOverlap, mpv, Matrix.trace]
+  rcases Nat.eq_zero_or_pos D₂ with rfl | h₂
+  · simp [mpvOverlap, mpv, Matrix.trace]
+  have := NeZero.of_pos h₁
+  have := NeZero.of_pos h₂
+  rw [← trace_mixedMapLM_pow_eq_mpvOverlap,
     mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero h, zero_pow hM, map_zero]
 
 end MPSTensor

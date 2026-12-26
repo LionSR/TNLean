@@ -330,6 +330,29 @@ private theorem zmod_val_lt_of_add_one_eq {w : ℕ} [NeZero w] {c : ZMod w} {m :
   rw [hc, ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt hm] at h1
   omega
 
+/-- The gauge transformation by `g⁻¹` on the interval `[0, m)` moves a factor `g⁻¹` from the
+left end of the interval to its right end, and a factor `g` from the right end to the left. -/
+private theorem interval_gauge {w : ℕ} [NeZero w] (g : G) {m : ℕ} (hm : m < w) (c : ZMod w) :
+    (if c + 1 = 0 then g⁻¹ else 1) =
+        (if (c + 1).val < m then g⁻¹ else 1) * (if c + 1 = m then g⁻¹ else 1) *
+          (if c.val < m then g⁻¹ else 1)⁻¹ ∧
+      (if c + 1 = m then g else 1) =
+        (if (c + 1).val < m then g⁻¹ else 1) * (if c + 1 = 0 then g else 1) *
+          (if c.val < m then g⁻¹ else 1)⁻¹ := by
+  by_cases h0 : c + 1 = 0
+  · have ht := zmod_not_val_lt_of_add_one_eq_zero hm h0
+    rcases Nat.eq_zero_or_pos m with rfl | hm0
+    · simp [h0]
+    · have hne : (0 : ZMod w) ≠ m := fun h =>
+        absurd (Nat.le_of_dvd hm0 ((ZMod.natCast_eq_zero_iff _ _).1 h.symm)) (by omega)
+      simp [h0, ht, hne, hm0]
+  · by_cases h1 : c + 1 = m
+    · obtain ⟨hs, ht⟩ := zmod_val_lt_of_add_one_eq hm h0 h1
+      simp only [ite_eq_right h0, ite_eq_right hs, ite_eq_left h1, ite_eq_left ht]
+      simp
+    · simp only [zmod_val_add_one_lt_iff h0 h1, ite_eq_right h0, ite_eq_right h1]
+      simp
+
 /-- Source: arXiv:1001.3807, `Papers/1001.3807/paper_v3.tex` lines 1622–1647, equation
 `eq:2d:move-strings`. The string of `U_g`'s across the rectangle of `m` columns and `n` rows
 with upper left site `v₀ = (x₀, y₀)` that runs down across the left legs of the sites
@@ -380,36 +403,16 @@ theorem torusBondNetwork_westSouthOperatorString_eq {Phys : Type*} (U : G →* M
   -- The gauge transformation by `g⁻¹` on the sites of the rectangle.
   set Φ : TorusVertex width height → G :=
     fun v => if (v.1 - v₀.1).val < m ∧ (v₀.2 - v.2).val < n then g⁻¹ else 1 with hΦ
-  have hU : U g⁻¹ * U g = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
   have h1 : (torusWestSouthOperatorString U g v₀ m n).1 =
       fun v => U (Φ (v.1 + 1, v.2)) * (torusNorthEastOperatorString U g v₀ m n).1 v *
         U (Φ v)⁻¹ := by
     funext v
     simp only [torusWestSouthOperatorString, torusNorthEastOperatorString, hΦ]
     by_cases hr : (v₀.2 - v.2).val < n
-    · set c := v.1 - v₀.1 with hc
-      have e : v.1 + 1 - v₀.1 = c + 1 := by rw [hc]; ring
-      have e0 : v.1 + 1 = v₀.1 ↔ c + 1 = 0 := by
-        rw [hc]; constructor <;> intro h <;> linear_combination h
-      have e1 : v.1 + 1 = v₀.1 + m ↔ c + 1 = m := by
-        rw [hc]; constructor <;> intro h <;> linear_combination h
-      simp only [e, e0, e1, hr, and_true]
-      by_cases h0 : c + 1 = 0
-      · have ht := zmod_not_val_lt_of_add_one_eq_zero hm h0
-        rcases Nat.eq_zero_or_pos m with rfl | hm0
-        · simp [h0]
-        · have hne : ¬c + 1 = (m : ZMod width) := by
-            rw [h0]; intro h
-            have := Nat.le_of_dvd hm0 ((ZMod.natCast_eq_zero_iff _ _).1 h.symm)
-            omega
-          simp only [eq_true h0, eq_false hne, eq_false ht, ite_true, ite_false]
-          simp [h0, hm0]
-      · by_cases h1 : c + 1 = m
-        · obtain ⟨hs, ht⟩ := zmod_val_lt_of_add_one_eq hm h0 h1
-          simp only [eq_false h0, eq_false hs, eq_true h1, eq_true ht, ite_true, ite_false]
-          simp [hU]
-        · simp only [zmod_val_add_one_lt_iff h0 h1, eq_false h0, eq_false h1, ite_false, mul_one]
-          split_ifs <;> simp [hU]
+    · have h := congrArg U (interval_gauge g hm (v.1 - v₀.1)).1
+      have e : v.1 - v₀.1 + 1 = v.1 + 1 - v₀.1 := by ring
+      rw [map_mul, map_mul, e] at h
+      simpa only [hr, and_true, apply_ite U, map_one, sub_eq_iff_eq_add', add_zero] using h
     · simp [hr]
   have h2 : (torusWestSouthOperatorString U g v₀ m n).2 =
       fun v => U (Φ v) * (torusNorthEastOperatorString U g v₀ m n).2 v *
@@ -417,29 +420,13 @@ theorem torusBondNetwork_westSouthOperatorString_eq {Phys : Type*} (U : G →* M
     funext v
     simp only [torusWestSouthOperatorString, torusNorthEastOperatorString, hΦ]
     by_cases hr : (v.1 - v₀.1).val < m
-    · set c := v₀.2 - (v.2 + 1) with hc
-      have e : v₀.2 - v.2 = c + 1 := by rw [hc]; ring
-      have e0 : v.2 = v₀.2 ↔ c + 1 = 0 := by
-        rw [hc]; constructor <;> intro h <;> linear_combination -h
-      have e1 : v.2 = v₀.2 - n ↔ c + 1 = n := by
-        rw [hc]; constructor <;> intro h <;> linear_combination -h
-      simp only [e, e0, e1, hr, true_and]
-      by_cases h0 : c + 1 = 0
-      · have ht := zmod_not_val_lt_of_add_one_eq_zero hn h0
-        rcases Nat.eq_zero_or_pos n with rfl | hn0
-        · simp [h0]
-        · have hne : ¬c + 1 = (n : ZMod height) := by
-            rw [h0]; intro h
-            have := Nat.le_of_dvd hn0 ((ZMod.natCast_eq_zero_iff _ _).1 h.symm)
-            omega
-          simp only [eq_false hne, eq_true h0, eq_false ht, ite_false]
-          simp [h0, hn0, hU]
-      · by_cases h1 : c + 1 = n
-        · obtain ⟨hs, ht⟩ := zmod_val_lt_of_add_one_eq hn h0 h1
-          simp only [eq_true h1, eq_false hs, eq_false h0, eq_true ht, ite_true, ite_false]
-          simp
-        · simp only [zmod_val_add_one_lt_iff h0 h1, eq_false h0, eq_false h1]
-          split_ifs <;> simp [hU]
+    · have h := congrArg U (interval_gauge g hn (v₀.2 - (v.2 + 1))).2
+      have e : v₀.2 - (v.2 + 1) + 1 = v₀.2 - v.2 := by ring
+      have e0 : v.2 = v₀.2 ↔ v₀.2 - v.2 = 0 := by rw [sub_eq_zero, eq_comm]
+      have e1 : v.2 = v₀.2 - n ↔ v₀.2 - v.2 = n := by
+        rw [eq_sub_iff_add_eq, sub_eq_iff_eq_add', eq_comm]
+      rw [map_mul, map_mul, e] at h
+      simpa only [hr, e0, e1, true_and, and_true, apply_ite U, map_one] using h
     · simp [hr]
   rw [h1, h2]
   refine (torusBondNetwork_gauge _ _ _ (fun v => U (Φ v)) (fun v => U (Φ v)⁻¹)).trans ?_

@@ -5,110 +5,190 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.Algebra.HasGapAboveKernel
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Topology.MatrixRankClosed
 import QICLean.ManyBody.Hamiltonian.KernelGap
-import Mathlib.Combinatorics.Matroid.Init
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
-# Compact uniform gaps on bounded open intervals
+# Stability of the gap of translates of a projection on open chains
 
-At a common positive simultaneous injectivity length, the open ground
-projections and the finite-interval parent Hamiltonians vary continuously.
-Compactness supplies a positive gap on each fixed admissible interval, and a
-finite minimum makes the bound uniform over all intervals below a fixed upper
-length. The constant is allowed to depend on that upper length.
+Let `P x` be orthogonal projections on `R` consecutive sites depending continuously on a
+parameter, and let `H_N x` be the sum of the translates of `P x` along the open chain of `N`
+sites. If `H_N x₀` has a gap above its kernel that does not depend on `N`, and near `x₀` the kernel
+of `H_N x` is, for each fixed `N`, at least as large as at `x₀`, then one positive gap serves for
+all `N ≥ R` and all `x` near `x₀`. On a compact set of parameters one gap serves for all lengths
+and all parameters.
 
-The nonzero block weights do not change the local ground spaces, and therefore
-need no continuity assumption. This is the finite-window continuity step of
-arXiv:1010.3732, Appendix A, lines 2575--2578.
+The finite-size criterion of `docs/paper-gaps/knabe88_finite_range_coefficient.tex` reduces a gap
+on all chains to a gap on finitely many of them, and each of these finitely many conditions is
+open in the parameter as long as the kernel does not shrink. The kernel is assumed nowhere to be
+given by matrix product vectors.
 
-## Continuity of gaps on finitely many open intervals
+This is the finite-window compactness argument of arXiv:1010.3732, Appendix A, lines 2475–2580.
+Bachmann and Nachtergaele, arXiv:1212.3718, use uniform gaps of this kind along paths of product
+vacua with boundary states and along a path from the AKLT model to such a model.
 
-At a common positive simultaneous injectivity length, the local ground
-projections vary continuously with the block tensors. A strict lower bound on
-the nonzero eigenvalues on one admissible open interval therefore persists
-near its parameter. A finite
-intersection of these neighborhoods treats every interval below a fixed upper
-length with the same strict lower bound.
+## Main results
 
-Nonzero block weights do not affect the local spaces, and no continuity of
-these weights is required. This is the finite-window continuity argument in
-arXiv:1010.3732, Appendix A, lines 2575--2578.
+* `ManyBody.eventually_hasGapAboveKernel_of_finrank_ker_le`: a gap persists as long as the kernel
+  does not shrink.
+* `ManyBody.Interaction.exists_eventually_hasGapAboveKernel_chainTranslates`: one gap for all
+  lengths near a parameter.
+* `ManyBody.Interaction.exists_uniform_hasGapAboveKernel_chainTranslates`: one gap for all lengths
+  on a compact set of parameters.
+
+These theorems do not mention matrix product states. They belong in QICLean, next to its results on
+spectral gaps, and are to move there together with the finite-size criterion for open chains.
 -/
 
 @[expose] public section
 
-open MPTensor
+open Matrix
+open scoped InnerProductSpace ComplexOrder MatrixOrder Topology
 
-section
+namespace ManyBody
 
-open scoped Topology ComplexOrder
+/-- **Persistence of a gap when the kernel does not shrink.** Let `H x` be positive semidefinite
+matrices continuous at `x₀`, such that near `x₀` the kernel of `H x` has at least the dimension of
+the kernel of `H x₀`. If `H x₀` has gap `γ` above its kernel, then every smaller gap `δ < γ` holds
+near `x₀`. -/
+theorem eventually_hasGapAboveKernel_of_finrank_ker_le {n X : Type*} [Fintype n] [DecidableEq n]
+    [TopologicalSpace X] {H : X → Matrix n n ℂ} {x₀ : X} (hH : ContinuousAt H x₀)
+    (hpos : ∀ x, (H x).PosSemidef)
+    (hrank : ∀ᶠ x in 𝓝 x₀, Module.finrank ℂ (LinearMap.ker (toEuclideanLin (H x₀))) ≤
+      Module.finrank ℂ (LinearMap.ker (toEuclideanLin (H x))))
+    {γ δ : ℝ} (hγ : HasGapAboveKernel (H x₀) γ) (hδ : δ < γ) :
+    ∀ᶠ x in 𝓝 x₀, HasGapAboveKernel (H x) δ := by
+  have hT : ContinuousAt (fun x ↦ toEuclideanCLM (n := n) (𝕜 := ℂ) (H x)) x₀ :=
+    ((toEuclideanCLM (n := n) (𝕜 := ℂ)).toAlgEquiv.toLinearMap.continuous_of_finiteDimensional
+      ).continuousAt.comp hH
+  have hnear := Metric.continuousAt_iff'.mp hT (γ - δ) (sub_pos.mpr hδ)
+  filter_upwards [hrank, hnear] with x hx hdist z hz
+  rw [dist_eq_norm] at hdist
+  obtain ⟨v, hv, hv0⟩ := hz.exists_hasEigenvector
+  rw [Module.End.mem_eigenspace_iff] at hv
+  have hsymm := (Matrix.isPositive_toEuclideanLin_iff.mpr (hpos x)).isSymmetric
+  have hz_nonneg : 0 ≤ z := by
+    obtain ⟨Δ, hΔ, h⟩ := exists_pos_forall_hasEigenvalue (hpos x)
+    exact (h z hz).elim (fun h ↦ h.ge) (Complex.zero_le_real.mpr hΔ.le).trans
+  refine or_iff_not_imp_left.mpr fun hz0 ↦ ?_
+  let K := LinearMap.ker (toEuclideanLin (H x))
+  let K₀ := LinearMap.ker (toEuclideanLin (H x₀))
+  have hvK (k) (hk : k ∈ K) : ⟪k, v⟫_ℂ = 0 := by
+    have h := hsymm k v
+    rw [LinearMap.mem_ker.mp hk, inner_zero_left, hv, inner_smul_right] at h
+    exact (mul_eq_zero.mp h.symm).resolve_left hz0
+  -- The span of `v` and the kernel of `H x` meets the complement of the kernel of `H x₀`.
+  have hvnot : v ∉ K := fun h ↦ hv0 (inner_self_eq_zero.mp (hvK v h))
+  have hdim : Module.finrank ℂ K < Module.finrank ℂ (K ⊔ ℂ ∙ v : Submodule ℂ _) :=
+    Submodule.finrank_lt_finrank_of_lt (left_lt_sup.mpr fun h ↦
+      hvnot (h (Submodule.mem_span_singleton_self v)))
+  obtain ⟨w, hwW, hwK₀, hw0⟩ : ∃ w ∈ K ⊔ ℂ ∙ v, w ∈ K₀ᗮ ∧ w ≠ 0 := by
+    have hsum := Submodule.finrank_sup_add_finrank_inf_eq (K ⊔ ℂ ∙ v) K₀ᗮ
+    have hK₀ := K₀.finrank_add_finrank_orthogonal
+    have hle := Submodule.finrank_le ((K ⊔ ℂ ∙ v) ⊔ K₀ᗮ)
+    have hne : (K ⊔ ℂ ∙ v) ⊓ K₀ᗮ ≠ ⊥ := fun h ↦ by
+      rw [h, finrank_bot] at hsum
+      have : Module.finrank ℂ K₀ ≤ Module.finrank ℂ K := hx
+      omega
+    obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+    exact ⟨w, hw.1, hw.2, hw0⟩
+  obtain ⟨k, hk, y, hy, rfl⟩ := Submodule.mem_sup.mp hwW
+  obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hy
+  have hupper : ‖toEuclideanLin (H x) (k + a • v)‖ ≤ ‖z‖ * ‖k + a • v‖ := by
+    rw [map_add, LinearMap.mem_ker.mp hk, zero_add, map_smul, hv, smul_comm, norm_smul]
+    refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg z)
+    have h := norm_add_sq (𝕜 := ℂ) k (a • v)
+    rw [inner_smul_right, hvK k hk, mul_zero, map_zero, mul_zero, add_zero] at h
+    exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (by nlinarith [sq_nonneg ‖k‖])
+  have hlower := (forall_hasEigenvalue_iff_norm (hpos x₀)).mp hγ _ hwK₀
+  have hdiff : ‖toEuclideanLin (H x) (k + a • v) - toEuclideanLin (H x₀) (k + a • v)‖ ≤
+      ‖toEuclideanCLM (n := n) (𝕜 := ℂ) (H x) - toEuclideanCLM (n := n) (𝕜 := ℂ) (H x₀)‖ *
+        ‖k + a • v‖ :=
+    ContinuousLinearMap.le_opNorm
+      (toEuclideanCLM (n := n) (𝕜 := ℂ) (H x) - toEuclideanCLM (n := n) (𝕜 := ℂ) (H x₀)) _
+  have hpos' : 0 < ‖k + a • v‖ := norm_pos_iff.mpr hw0
+  have htri := norm_sub_norm_le (toEuclideanLin (H x₀) (k + a • v))
+    (toEuclideanLin (H x) (k + a • v))
+  rw [norm_sub_rev] at htri
+  have hzδ : δ ≤ ‖z‖ := by
+    refine le_of_mul_le_mul_right ?_ hpos'
+    nlinarith [mul_lt_mul_of_pos_right hdist hpos']
+  rw [← Complex.norm_of_nonneg' hz_nonneg]
+  exact_mod_cast hzδ
 
-namespace MPSTensor
-variable {α : Type*} [Fintype α] [DecidableEq α]
-/-- A strict gap above the kernel of the Hamiltonian of the parent interaction on the open chain
-at a fixed admissible volume persists near its parameter when the block tensors vary
-continuously: if every eigenvalue at \(x_0\) is `0` or at least `γ`, then for every
-\(\delta<\gamma\) every eigenvalue near \(x_0\) is `0` or at least `δ`. Source:
-arXiv:1010.3732, Appendix A,
-lines 2575--2578. -/
-theorem eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_fixed_volume
-    {X : Type*} [TopologicalSpace X] {r : ℕ} {dim : Fin r → ℕ}
-    [Nonempty α] [∀ j, NeZero (dim j)]
-    (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x ↦ A x j)
-    {S R N : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
-    (hR : S + 1 ≤ R) (hRN : R ≤ N) {x₀ : X} {γ δ : ℝ} (hδ : δ < γ)
-    (hgap : HasGapAboveKernel
-      (parentChainInteraction (toTensorFromBlocks (μ x₀) (A x₀)) R N).hamiltonian γ) :
-    ∀ᶠ x in 𝓝 x₀, HasGapAboveKernel
-      (parentChainInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian δ := by
-  have hProjR := continuous_map_groundSpace_toTensorFromBlocks_starProjection_family
-    μ A hμ hA R (fun x ↦ wordTupleSpanTop_of_ge (A x) hS (hSpan x) (by omega))
-  have hProjN := continuous_map_groundSpace_toTensorFromBlocks_starProjection_family
-    μ A hμ hA N (fun x ↦ wordTupleSpanTop_of_ge (A x) hS (hSpan x) (by omega))
-  exact ManyBody.eventually_forall_hasEigenvalue
-    (H := fun x ↦ (parentChainInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian)
-    (continuous_hamiltonian_parentChainInteraction_family_of_groundProjection
-      (fun x ↦ toTensorFromBlocks (μ x) (A x)) hProjR).continuousAt
-    (Filter.Eventually.of_forall fun x ↦ posSemidef_hamiltonian_parentChainInteraction _ R N)
-    (by
-      simpa only [ManyBody.groundSpace_zero,
-        ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_of_wordTupleSpanTop
-          (μ _) (A _) (hμ _) hS (hSpan _) hR hRN] using hProjN.continuousAt)
-    hgap hδ
+namespace Interaction
 
-/-- A common strict gap above the kernels of the Hamiltonians of the parent interaction on the
-open chain on finitely many admissible volumes persists on one parameter neighborhood: every
-eigenvalue is `0` or at least the smaller gap there. Source: arXiv:1010.3732, Appendix A,
-lines 2575--2578, by a finite intersection of neighborhoods. -/
-theorem eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_bounded_volumes
-    {X : Type*} [TopologicalSpace X] {r : ℕ} {dim : Fin r → ℕ}
-    [Nonempty α] [∀ j, NeZero (dim j)]
-    (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x ↦ A x j)
-    {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
-    (hR : S + 1 ≤ R) (M : ℕ) {x₀ : X} {γ δ : ℝ} (hδ : δ < γ)
-    (hgap : ∀ N : ℕ, R ≤ N → N ≤ M → HasGapAboveKernel
-      (parentChainInteraction (toTensorFromBlocks (μ x₀) (A x₀)) R N).hamiltonian γ) :
-    ∀ᶠ x in 𝓝 x₀, ∀ N : ℕ, R ≤ N → N ≤ M → HasGapAboveKernel
-      (parentChainInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian δ := by
-  have hnear : ∀ N ∈ Finset.Icc R M, ∀ᶠ x in 𝓝 x₀, HasGapAboveKernel
-    (parentChainInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian δ := by
-    intro N hN
-    exact eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_fixed_volume
-      μ A hμ hA hS hSpan hR (Finset.mem_Icc.mp hN).1 hδ
-      (hgap N (Finset.mem_Icc.mp hN).1 (Finset.mem_Icc.mp hN).2)
-  filter_upwards [(Finset.Icc R M).eventually_all.2 hnear] with x hx
-  exact fun N hRN hNM ↦ hx N (Finset.mem_Icc.mpr ⟨hRN, hNM⟩)
+variable {α : Type*} [Fintype α] [DecidableEq α] {R : ℕ}
 
-end MPSTensor
+/-- **Stability of the gap.** Let `P x` be orthogonal projections on `R ≥ 1` consecutive sites,
+continuous at `x₀`. Suppose that the open chains at `x₀` have a gap `γ > 0` above the kernel for
+all lengths `N ≥ R`, and that for each `N` the dimension of the kernel near `x₀` is at least that
+at `x₀`. Then one positive gap serves for all lengths `N ≥ R` and all parameters near `x₀`.
+arXiv:1010.3732, Appendix A, lines 2475–2580. -/
+theorem exists_eventually_hasGapAboveKernel_chainTranslates {X : Type*} [TopologicalSpace X]
+    {P : X → Matrix (Fin R → α) (Fin R → α) ℂ} (hP : ∀ x, IsStarProjection (P x)) {x₀ : X}
+    (hcont : ContinuousAt P x₀) (hR : 1 ≤ R)
+    (hrank : ∀ N : ℕ, R ≤ N → ∀ᶠ x in 𝓝 x₀,
+      Module.finrank ℂ (LinearMap.ker (toEuclideanLin (chainTranslates R N (P x₀)).hamiltonian)) ≤
+        Module.finrank ℂ (LinearMap.ker (toEuclideanLin (chainTranslates R N (P x)).hamiltonian)))
+    {γ : ℝ} (hγ : 0 < γ)
+    (hgap : ∀ N : ℕ, R ≤ N → HasGapAboveKernel (chainTranslates R N (P x₀)).hamiltonian γ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ x in 𝓝 x₀, ∀ N : ℕ, R ≤ N →
+      HasGapAboveKernel (chainTranslates R N (P x)).hamiltonian δ := by
+  obtain ⟨n, hn⟩ := exists_lt_nsmul (half_pos hγ) (((R : ℝ) - 1) ^ 2)
+  have hnum : ((R : ℝ) - 1) ^ 2 < ((n + R : ℕ) : ℝ) * (γ / 2) :=
+    hn.trans_le (by simpa only [nsmul_eq_mul] using
+      mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Nat.le_add_right n R)) (half_pos hγ).le)
+  have hnear : ∀ W ∈ Finset.Icc R (n + R + R - 1), ∀ᶠ x in 𝓝 x₀,
+      HasGapAboveKernel (chainTranslates R W (P x)).hamiltonian (γ / 2) := fun W hW ↦
+    have hRW := (Finset.mem_Icc.mp hW).1
+    eventually_hasGapAboveKernel_of_finrank_ker_le
+      ((continuous_hamiltonian_chainTranslates R W).continuousAt.comp hcont)
+      (fun x ↦ posSemidef_hamiltonian_chainTranslates
+        (Matrix.nonneg_iff_posSemidef.mp (hP x).nonneg) W)
+      (hrank W hRW) (hgap W hRW) (half_lt_self hγ)
+  have hcrit (x : X) := hamiltonian_chainTranslates_gap_of_finite_open_gaps (hP x) hR
+    (Nat.le_add_left R n) hnum
+  have hden : (0 : ℝ) < ((n + R : ℕ) : ℝ) - R + 1 := by
+    push_cast
+    linarith [Nat.cast_nonneg (α := ℝ) n]
+  refine ⟨_, div_pos (sub_pos.mpr hnum) hden, ?_⟩
+  filter_upwards [(Finset.Icc R (n + R + R - 1)).eventually_all.2 hnear] with x hx
+  exact (hcrit x fun W h₁ h₂ ↦ hx W (Finset.mem_Icc.mpr ⟨h₁, h₂⟩)).2
 
-end
+/-- **A uniform gap on a compact set of parameters.** Let `P` be a continuous family of
+orthogonal projections on `R ≥ 1` consecutive sites over a compact set `S`, such that the kernel
+dimension of each open chain is constant on `S`. If at every parameter of `S` the open chains have
+a positive gap independent of the length, then one positive gap serves for all parameters and all
+lengths `N ≥ R`. arXiv:1010.3732, Appendix A, lines 2475–2580. -/
+theorem exists_uniform_hasGapAboveKernel_chainTranslates {X : Type*} [TopologicalSpace X]
+    {S : Set X} (hS : IsCompact S) {P : X → Matrix (Fin R → α) (Fin R → α) ℂ}
+    (hP : ∀ x ∈ S, IsStarProjection (P x)) (hcont : ContinuousOn P S) (hR : 1 ≤ R)
+    (hrank : ∀ N : ℕ, R ≤ N → ∀ x ∈ S, ∀ y ∈ S,
+      Module.finrank ℂ (LinearMap.ker (toEuclideanLin (chainTranslates R N (P x)).hamiltonian)) =
+        Module.finrank ℂ (LinearMap.ker (toEuclideanLin (chainTranslates R N (P y)).hamiltonian)))
+    (hgap : ∀ x ∈ S, ∃ γ : ℝ, 0 < γ ∧ ∀ N : ℕ, R ≤ N →
+      HasGapAboveKernel (chainTranslates R N (P x)).hamiltonian γ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ S, ∀ N : ℕ, R ≤ N →
+      HasGapAboveKernel (chainTranslates R N (P x)).hamiltonian δ := by
+  have := isCompact_iff_compactSpace.mp hS
+  obtain ⟨δ, hδ, -, h⟩ := (isCompact_univ (X := S)).exists_uniform_pos_nat_bounds
+    (fun δ _ x ↦ ∀ N : ℕ, R ≤ N → HasGapAboveKernel (chainTranslates R N (P x)).hamiltonian δ)
+    (fun {_ _ _ _} hle h N hN ↦ forall_hasEigenvalue_mono hle (h N hN))
+    (fun {_ _ _ _} _ h ↦ h) fun x _ ↦ by
+      obtain ⟨γ, hγ, h⟩ := hgap x x.property
+      obtain ⟨δ, hδ, hev⟩ := exists_eventually_hasGapAboveKernel_chainTranslates
+        (P := fun y : S ↦ P y) (fun y ↦ hP y y.property)
+        (continuousOn_iff_continuous_domRestrict.mp hcont).continuousAt hR
+        (fun N hN ↦ .of_forall fun y ↦ (hrank N hN x x.property y y.property).le) hγ h
+      exact ⟨δ, hδ, 0, hev⟩
+  exact ⟨δ, hδ, fun x hx ↦ h ⟨x, hx⟩ (Set.mem_univ _)⟩
+
+end Interaction
+
+end ManyBody

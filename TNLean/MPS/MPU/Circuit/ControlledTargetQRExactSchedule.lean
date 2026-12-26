@@ -72,7 +72,6 @@ theorem qrSweepRecordedEntries_correct {q w f : ℕ} (hq : 0 < q)
       let z' := (roundedQRPrefix f B q a a).decode f
       c ≤ ‖z‖ ∧ z' ≠ 0 ∧ ‖z'‖ ≤ 2 ∧ ‖z' - z‖ ≤ E := by
   intro s C E hstart hprec hround hsmall
-  have hq₀ : (0 : ℝ) < q := by exact_mod_cast hq
   have hs : 0 < s := div_pos hc (by positivity)
   have hC : 1 ≤ C := by dsimp [C]; linarith [div_nonneg (by norm_num : (0 : ℝ) ≤ 6) hs.le]
   let E' (n : ℕ) := C ^ (q * n) * u

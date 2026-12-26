@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
 public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 import TNLean.PEPS.Injectivity.Regular.RegularBoundaryRegisterTransport
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
@@ -92,20 +93,6 @@ private theorem joiningBoundary_swap (L S R : Finset V) (hd : Disjoint L S)
       · rfl
       · rfl
 
-private theorem kronecker_mulVec_product {A B : Type*} [Fintype A] [Fintype B]
-    (M : Matrix A A ℂ) (N : Matrix B B ℂ) (x : A → ℂ) (y : B → ℂ) :
-    (M ⊗ₖ N) *ᵥ (fun s => x s.1 * y s.2) =
-      fun s => (M *ᵥ x) s.1 * (N *ᵥ y) s.2 := by
-  funext s
-  change (∑ t : A × B, M s.1 t.1 * N s.2 t.2 * (x t.1 * y t.2)) =
-    (∑ a : A, M s.1 a * x a) * (∑ b : B, N s.2 b * y b)
-  simp only [Fintype.sum_prod_type]
-  have hm (a : A) (b : B) :
-      M s.1 a * N s.2 b * (x a * y b) = (M s.1 a * x a) * (N s.2 b * y b) := by ring
-  simp_rw [hm]
-  exact (Finset.sum_mul_sum Finset.univ Finset.univ
-    (fun a => M s.1 a * x a) (fun b => N s.2 b * y b)).symm
-
 omit [Group G] [DecidableEq G] in
 private theorem transport_graphOpen {d : ℕ}
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V)
@@ -175,7 +162,7 @@ theorem exists_unitary_regularTwoPartChargeMotion {d : ℕ}
     rw [hl, hr]
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   rw [hglue e, Matrix.mulVec_sum]
-  simp_rw [Matrix.mulVec_smul, kronecker_mulVec_product]
+  simp_rw [Matrix.mulVec_smul, Matrix.kronecker_mulVec_mul]
   simp_rw [transport_graphOpen a L Wₗ τL hactL, transport_graphOpen a S Wᵣ τS hactS]
   have hβL (μ : RegionJoiningEdge (Γ := Γ) L S → G) :
       (fun b => regionGluingBoundary L S L μ θ (τL b)) =
@@ -204,7 +191,7 @@ open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix Kronecker
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
@@ -215,7 +202,7 @@ def torusChargeMotionColumn (v : X) (right : Bool) : Finset X :=
   let x := if right then v.1 + 1 else v.1
   {(x,v.2),(x,v.2 + 1)}
 
-omit [NeZero width] [NeZero height] [Fact (2 < width)] in
+omit [Fact (2 < width)] in
 /-- Each column is a genuine two-spin region, including at a seam.
 Source: SCP10, independent column blocking, lines 2489–2507. -/
 theorem torusChargeMotionColumn_card (v : X) (right : Bool) :
@@ -223,7 +210,7 @@ theorem torusChargeMotionColumn_card (v : X) (right : Bool) :
   have hy : v.2 + 1 ≠ v.2 := by simp
   simp [torusChargeMotionColumn, Prod.mk.injEq, Ne.symm hy]
 
-omit [NeZero width] [NeZero height] [Fact (2 < height)] in
+omit [Fact (2 < height)] in
 /-- The two column regions are disjoint.
 Source: SCP10, independent column blocking, lines 2489–2507. -/
 theorem torusChargeMotionColumn_disjoint (v : X) :

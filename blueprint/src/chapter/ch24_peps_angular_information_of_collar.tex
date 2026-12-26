@@ -38,7 +38,7 @@ The proof of \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} adds grid cells to
 \begin{proof}
     \leanok
     \uses{thm:peps_cell_partition_constants_bounds}
-    By Lemma~\ref{thm:peps_cell_partition_constants_bounds}, $C(\beta_0,u_{\rm cell})>0$ and $K(\beta_0,u_{\rm cell})>0$, while $\max\{1,2\log q,\max\{C_a,0\}\}\ge1$.
+    By Lemma~\ref{thm:peps_cell_partition_constants_bounds}, $C(\beta_0,u_{\rm cell})$ and $K(\beta_0,u_{\rm cell})$ are positive, and the remaining factor is at least $1$.
 \end{proof}
 
 \begin{lemma}[Cell information with explicit constants]
@@ -57,21 +57,17 @@ The proof of \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} adds grid cells to
     $i_0\notin A\subseteq\mathbb Z^2$, a finite integer domain $\Lambda$, a range-$R$ Hamiltonian $H$ with bound $J$, and a unit vector $\Omega$ satisfying (\ref{eq:area_law_projector_gap}),
     set $G=\Lambda\cap Q_{i_0}$ and $B=\Lambda\cap\bigcup_{i\in A}Q_i$.
     If $E\subseteq\Lambda\setminus(G\cup B)$ satisfies $\operatorname{dist}_\infty(\overline{Q_{i_0}},E)\ge cs$, then
-    \begin{align}
-        I_\Omega(G:E\mid B) & \le C_{\rm cell}(1+\log s)^{K_{\rm cell}}.
-        \label{eq:peps_cell_cmi_explicit}
-    \end{align}
+    \[ I_\Omega(G:E\mid B) \le C_{\rm cell}(1+\log s)^{K_{\rm cell}}. \]
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_cell_information_constants,thm:peps_coarse_information_of_collar_explicit,thm:peps_cell_two_family_partition_explicit,def:peps_cell_partition_constants,thm:peps_cell_generation_count,lem:peps_coarse_exponent_lt_one,thm:peps_cell_partition_constants_bounds,thm:peps_two_family_partition_inverse_image,cor:peps_cell_information_counting_form}
-    Lemma~\ref{thm:peps_coarse_information_of_collar_explicit} (for at most $66^2$ boxes of diameter $\le u$) bounds each tile by $C_2=\max\{C_a,0\}$ for $u\ge u_0$ and separation $u^{\beta_0}$. The partition of Lemma~\ref{thm:peps_cell_two_family_partition_explicit} at $(\beta_0,u_{\rm cell})$ has all tile scales $u\ge u_{\rm cell}$, so $u\ge u_0$ and $2u^{\beta_0}\le cu$ (giving $u^{\beta_0}<cs\le\operatorname{dist}_\infty(\overline{Q_{i_0}},E)$). Restricting to $\Lambda$ via Lemma~\ref{thm:peps_two_family_partition_inverse_image} and applying Lemma~\ref{cor:peps_cell_information_counting_form} with $N_{\rm t}$ tiles, residual $D$, and $M=\max\{1,2\log q,C_2\}$ yields
-    \begin{align}
+    Lemma~\ref{thm:peps_coarse_information_of_collar_explicit} (for at most $66^2$ boxes of diameter $\le u$) bounds each tile by $C_2=\max\{C_a,0\}$ for $u\ge u_0$ and separation $u^{\beta_0}$. The partition of Lemma~\ref{thm:peps_cell_two_family_partition_explicit} at $(\beta_0,u_{\rm cell})$ has all tile scales $u\ge u_{\rm cell}$, so $u\ge u_0$ and $2u^{\beta_0}\le cu$ (giving $u^{\beta_0}<cs\le\operatorname{dist}_\infty(\overline{Q_{i_0}},E)$). Restrict to $\Lambda$ by Lemma~\ref{thm:peps_two_family_partition_inverse_image}; then Lemma~\ref{cor:peps_cell_information_counting_form} with $N_{\rm t}$ tiles, residual $D$, and $M=\max\{1,2\log q,C_2\}$ gives
+    \[
         I_\Omega(G:E\mid B)
-         & \le 2|D|\log q+N_{\rm t}C_2
+        \le 2|D|\log q+N_{\rm t}C_2
         \le M(N_{\rm t}+|D|)
         \le MC(\beta_0,u_{\rm cell})(1+\log s)^{K(\beta_0,u_{\rm cell})}.
-        \notag
-    \end{align}
+    \]
 \end{proof}
 
 \begin{lemma}[Information gained by adjoining selected cells]
@@ -83,14 +79,15 @@ The proof of \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} adds grid cells to
     For $A_{\rm old}\subseteq A\subseteq\mathbb R^2$, let $S$ be the finite set of cells meeting $A^{+r}$ but not $A_{\rm old}^{+r}$, and write $R_{\rm old},R$ for the physical samples of $U_{s,r}(A_{\rm old}),U_{s,r}(A)$ and $G_i$ for that of $Q_i$.
     Let $\Omega$ be a vector on $\Lambda_L$ and $E\subseteq\Lambda_L$ satisfy $\operatorname{dist}_\infty(U_{s,r}(A),E)\ge cs$.
     If $I_\Omega(G_i:E\mid B)\le k$ whenever $i\in S$, $B$ is a union of $G_j$ ($j\ne i$), $E\subseteq(G_i\cup B)^c$, and $\operatorname{dist}_\infty(\overline{Q_i},E)\ge cs$, then $I_\Omega(R_{\rm old}:E)\le b_0$ implies
-    \begin{align}
-        I_\Omega(R:E) & \le b_0+|S|k.
-        \label{eq:peps_selected_region_information}
-    \end{align}
+    \[ I_\Omega(R:E) \le b_0+|S|k. \]
+    For $R_{\rm old}$ in blue and the cells of $S$ in orange:
+    \begin{tnmath}
+        \[ \graph[gap=2.1]{ : face, blue \face (0,0)..(2,3) \\ : face, orange \face (2,0)..(3,3) \\ : face, orange \face (3,0)..(4,2) \\ : face, green \face (5.3,0)..(7,3) \\ \wire (x,0), (x,3) : gray \for x=0..7 \\ \wire (0,y), (7,y) : gray \for y=0..3 \\ R_{\rm old} : text \at (.5,1.5) \\ G_1 : text \at (2.5,2.5) \\ G_2 : text \at (2.5,1.5) \\ G_3 : text \at (2.5,.5) \\ G_4 : text \at (3.5,1.5) \\ G_5 : text \at (3.5,.5) \\ E : text \at (6.5,1.5) \\ \ge cs : arrow, <->, below \on (4,1.4)..(5.3,1.4) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_selected_cell_owner,thm:peps_selected_cell_closure_clearance}
-    Here $R=R_{\rm old}\cup\bigcup_{i\in S}G_i$. By Lemmas~\ref{thm:peps_selected_cell_owner} and~\ref{thm:peps_selected_cell_closure_clearance}, each intermediate conditioning set is a union of cells $G_j$ ($j\ne i$) disjoint from $E$, with $\operatorname{dist}_\infty(\overline{Q_i},E)\ge cs$. Applying the chain rule for mutual information across $i\in S$ adds at most $|S|k$.
+    Add the cells of $S$ to $R_{\rm old}$ one after the other. By Lemmas~\ref{thm:peps_selected_cell_owner} and~\ref{thm:peps_selected_cell_closure_clearance}, each intermediate conditioning set is a union of cells $G_j$ ($j\ne i$) disjoint from $E$, with $\operatorname{dist}_\infty(\overline{Q_i},E)\ge cs$, so the chain rule for mutual information adds at most $k$ for each cell.
 \end{proof}
 
 \begin{definition}[Slope and threshold of the cell reset]
@@ -119,15 +116,11 @@ The proof of \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} adds grid cells to
     \uses{def:peps_angular_cell_reset_constants}
     Fix $a',C_p,C_1,p>0$, $0<d\le1$, $N,K\ge0$, and $D\ge D_{\rm cell}(C_p,a',d)$.
     For all $L\ge L_{\rm cell}(a',d,C_p,C_1,N,K)$ and $s\ge D\log L$, one has $ds\ge1$ and
-    \begin{align}
-        C_p\left(1+L^{-p}+NC_1(1+\log(ds))^K+\log L\right)
-         & <a's/3.
-        \label{eq:peps_angular_reset_width_explicit}
-    \end{align}
+    \[ C_p\left(1+L^{-p}+NC_1(1+\log(ds))^K+\log L\right) <a's/3. \]
 \end{lemma}
 \begin{proof}\leanok
     \uses{cor:peps_angular_reset_width_fits_explicit,def:peps_angular_reset_width_constants,def:peps_angular_cell_reset_constants}
-    Since $L\ge e$ and $D\ge D_{\rm cell}\ge\max\{1,1/d,12C_p/a'\}$, one has $\log L\ge1$, $ds\ge1$, $L^{-p}\le1$, and $(1+\log(ds))^K\le(1+\log s)^K$. Thus the left side of (\ref{eq:peps_angular_reset_width_explicit}) is at most $C_p(2+NC_1)(1+\log s)^K+C_p\log L<a's/3$ by Corollary~\ref{cor:peps_angular_reset_width_fits_explicit}.
+    Since $L\ge e$ and $D\ge D_{\rm cell}\ge\max\{1,1/d,12C_p/a'\}$, one has $\log L\ge1$, $ds\ge1$, $L^{-p}\le1$, and, as $d\le1$, $(1+\log(ds))^K\le(1+\log s)^K$. Thus the left side is at most $C_p(2+NC_1)(1+\log s)^K+C_p\log L<a's/3$ by Corollary~\ref{cor:peps_angular_reset_width_fits_explicit}.
 \end{proof}
 
 \begin{lemma}[Finite annular information induction]
@@ -140,11 +133,10 @@ The proof of \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} adds grid cells to
     $0<a'<a/100$, and $0<d<a'/4$. Suppose $\operatorname{diam}_\infty X\le A_0n$, $|\mathcal V|\le m_0$, and angular separation holds with $(n,t,a)$ (Definition~\ref{def:peps_angular_separation}).
     Let $m\in\mathbb N$ satisfy $t\le s_m<2t$ with $s_j=2^{-j}n$,
     let $A_j$ be the cumulative annular layers (Definition~\ref{def:peps_annular_layers}, with $A_0=X$ when $m=0$), and set
-    \begin{align}
-        N & =(m_0+1)\left(2\left\lceil
+    \[
+        N =(m_0+1)\left(2\left\lceil
         \frac{\max\{A_0,2\}+3a'/2}{d}\right\rceil_++3\right)^2.
-        \label{eq:peps_annular_induction_cell_budget}
-    \end{align}
+    \]
     Using the origin-$0$ grid at each scale, suppose that for every $j\le m$ and $A_{\mathrm{old}}\subseteq A_j$ whose new selected cell set $S$ (meeting $A_j^{+3a's_j/2}$ but not $A_{\mathrm{old}}^{+3a's_j/2}$) satisfies $|S|\le N$,
     $I_\Omega(\Lambda\cap U_{ds_j,3a's_j/2}(A_{\mathrm{old}}):\Lambda\cap E^{+3a's_j/2})\le\varepsilon$ implies
     \begin{align}
@@ -163,7 +155,7 @@ The proof of \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} adds grid cells to
     \label{def:peps_angular_single_scale_constants}
     \lean{TNLean.PEPS.Approximation.angularClearance}
     \leanok
-    For $a,a',d\in\mathbb R$, set $c_{\rm ang}(a,a',d)=(a/2-3a'-d)/d$. This is the distance between a selected cell of side $ds$ and the enlarged exterior at scale $s$, in units of $ds$.
+    For $a,a',d\in\mathbb R$, set $c_{\rm ang}(a,a',d)=(a/2-3a'-d)/d$, the distance between a selected cell of side $ds$ and the enlarged exterior at scale $s$, in units of $ds$.
 \end{definition}
 
 \begin{definition}[Geometric ratios and slope of angular information]
@@ -178,17 +170,13 @@ The proof of \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} adds grid cells to
     \leanok
     \uses{def:peps_reset_width,def:peps_angular_cell_reset_constants}
     For $a,A_0\in\mathbb R$ and $m_0\in\mathbb N$, set
-    \begin{align}
-        a'(a)                   & =\frac{\min\{a,1\}}{200}, \qquad d(a)=\frac{a'(a)}8, \notag \\
+    \begin{align*}
+        a'(a)                   & =\frac{\min\{a,1\}}{200}, \qquad d(a)=\frac{a'(a)}8, \\
         N_{\rm cell}(a,A_0,m_0) & =(m_0+1)\left(2\left\lceil
         \frac{\max\{A_0,2\}+3a'(a)/2}{d(a)}\right\rceil_++3\right)^2,
-        \notag
-    \end{align}
+    \end{align*}
     and define the slope of \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} via (\ref{eq:peps_angular_cell_reset_constants}) by
-    \begin{align}
-        D_{\rm ang}(J,\Delta,a,p) & =D_{\rm cell}\bigl(C_p(J,\Delta,p),a'(a),d(a)\bigr).
-        \label{eq:peps_angular_information_constants}
-    \end{align}
+    \[ D_{\rm ang}(J,\Delta,a,p) =D_{\rm cell}\bigl(C_p(J,\Delta,p),a'(a),d(a)\bigr). \]
     Then $D_{\rm ang}\ge1$, and for $a>0$ one has $0<a'(a)<a/100$, $0<d(a)<a'(a)/4$ and $d(a)\le1$.
 \end{definition}
 

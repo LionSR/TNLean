@@ -1,677 +1,88 @@
 \documentclass{article}
 \usepackage{amsmath,amssymb}
-\usepackage[margin=1in]{geometry}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{2em}
 \input{command}
 \title{Uniform native-closure regular PEPS renormalization}
 \author{}
-\date{2026-12-07}
+\date{2026-12-24}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
-\section{Source and proved specialization}
-The source is Schuch, Cirac, and P\'erez-Garc\'ia~\cite{Schuch2010PEPS},
-Definition~5.6, Theorem~5.9, and Observation~6.6.\footnote{Source
-    traceability: \path{Papers/1001.3807/paper_v3.tex}, local source lines
-    1515--1525, 1582--1621, and 1888--1909.}
+\section{What the source states}
+Observation~6.6 of Schuch, Cirac and P\'erez-Garc\'ia~\cite{Schuch2010PEPS} says that
+local unitaries on $2\times2$ blocks renormalize the PEPS of a $G$-isometric tensor
+$A$ to the PEPS of $A$ on the coarse lattice and maximally entangled pairs. The
+ground space of the parent Hamiltonian on a torus is spanned by the closures
+$\Psi(g,h)$ with $gh=hg$, where $g$ and $h$ are inserted along the two
+seams.\footnote{Source traceability: \path{Papers/1001.3807/paper_v3.tex}, lines
+    1515--1525 (closures), 1582--1621 (ground space), and 1888--1909 (renormalization).}
+The observation describes the ground space, and not only the closure with $g=h=1$, if
+one local unitary serves all closures. This note records that it does.
 
-Let $G$ be an arbitrary finite group (not necessarily abelian) and let $A$ be
-a homogeneous regular $G$-isometric four-leg tensor with an arbitrary finite
-physical alphabet $P$. For \emph{all positive coarse periods} $w,h\ge 1$
-(including self-loop periods $w=1$ or $h=1$ and parallel-bond periods $w=2$ or
-$h=2$), one Hilbert-space isometry $I$ on the full product block physical
-support $S^{\mathrm{mg}}_A$ satisfies, for every native closure pair
-$(g_0,h_0)\in G\times G$,
+The unitary, its derivation, the other boundary conditions, site-dependent tensors
+and other representations are described in
+\path{docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex}.
+
+\section{One unitary for all closures}
+A closure multiplies both bonds $(a,b)$ between two neighbouring blocks by the same
+group element. In the coordinates $(a,a^{-1}b)$ it acts on the first label only, as
+the same closure of the coarse network, and the entangled pair formed by the second
+label does not see it.\footnote{Results:
+    \leanid{TNLean.PEPS.torusGClosure_leftRegular_eq_twoByTwoBlocked},
+    \leanid{TNLean.PEPS.torusGClosure_leftRegular_eq_twoByTwoBundledLabelledSite}.}
+Since the local unitary depends only on $A$, all $w,h\geq1$ give
 \begin{align}
-    I\Psi_f(g_0,h_0)
-        & = R_{w,h}\,\Psi_c(g_0,h_0)\otimes\Omega_{\mathcal T_{w,h}},
-        \label{eq:scp10_twisted_unnorm}\\
-    I\widehat\Psi_f(g_0,h_0)
-        & = \widehat\Psi_c(g_0,h_0)\otimes\Omega_{\mathcal T_{w,h}},
-        \qquad \|\Omega_{\mathcal T_{w,h}}\|=1.
-        \label{eq:scp10_twisted_norm}
+    U_{\mathrm{ren}}\Psi_f(g,h)
+        & = \bigl(\sqrt{|G|c}\bigr)^{3wh}\,\Psi_c(g,h)\otimes\Omega
+        \qquad\text{for all }g,h\in G ,
+        \label{eq:scp10_twisted_closures}
 \end{align}
-Here the fine periods are $2w,2h$, the coarse tensor is literally $A$ on the
-$w\times h$ labelled torus multigraph $\mathcal T_{w,h}$ (which retains all
-$2wh$ coarse bonds), $\Omega_{\mathcal T_{w,h}}$ is a fixed unit Bell product
-with one maximally entangled pair on $G$ per coarse bond, and
-\begin{align}
-    R_{w,h}
-        = \left(\prod_{v\in\mathbb Z_w\times\mathbb Z_h}
-          \frac{\sqrt{c_{B,v}}}{\sqrt{c_{C,v}}}\right)
-          \bigl(\sqrt{|G|}\bigr)^{2wh} > 0.
-        \label{eq:scp10_twisted_scale}
-\end{align}
-Neither $I$, its local physical matrices, $R_{w,h}$, nor
-$\Omega_{\mathcal T_{w,h}}$ depends on the closure $(g_0,h_0)$. The positive
-local factors are derived from the $G$-isometry of the actual four-site block
-and of the original tensor with surplus identity registers; the four-site Gram
-result retains its internal-cycle group-order factor. Every fine and coarse
-native closure is proved nonzero for all $w,h\ge 1$ rather than assumed
-nonzero.
+with $U_{\mathrm{ren}}$, the scale and $\Omega$ independent of $(g,h)$. All closures
+are nonzero. By linearity the same holds for every superposition, so relative
+amplitudes and phases are preserved.\footnote{Results:
+    \leanid{TNLean.PEPS.multRegTwoByTwoRenormUnitary_torus},
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_torus}, and for tensors
+    that depend on the site
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_torus} and
+    \leanid{TNLean.PEPS.torusGClosureHet_ne_zero}. The form with an isometry on the
+    physical support is
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoMultigraphTwistedTensorIsometry}, from
+    \leanid{TNLean.PEPS.exists_multigraphGIsometricPhysicalSupportTransport}.}
 
-The horizontal seam carries $h_0$ on the receiving left legs, and the vertical
-seam carries $g_0$ in the native downward orientation. Because every edge of
-the labelled torus multigraph $\mathcal T_{w,h}$ is already oriented in this
-native convention (retaining distinct incidences even on self-loops at
-period~$1$ and distinct parallel edges at period~$2$), no orientation reversal
-or transpose is required. Both paired bond labels receive the same insertion
-before the relative-coordinate change $(a,b)\mapsto(a,a^{-1}b)$, and the
-identity $(ua)^{-1}(ub)=a^{-1}b$ leaves every surplus label untwisted and
-independent of $(g_0,h_0)$.\footnote{All-period declarations ($w,h\ge 1$):
-    scalar-one native geometric identity
-    \leanid{TNLean.PEPS.torusGClosure_leftRegular_eq_twoByTwoBlocked};
-    native-to-labelled bundled contraction comparison
-    \leanid{TNLean.PEPS.torusGClosure_leftRegular_eq_twoByTwoBundledLabelledSite};
-    uniform directed-multigraph physical-support transport
-    \leanid{TNLean.PEPS.exists_multigraphGIsometricPhysicalSupportTransport};
-    directed-multigraph surplus-site factorization and original-tensor
-    transport \leanid{TNLean.PEPS.network_regularMultigraphSurplusSite} and
-    \leanid{TNLean.PEPS.exists_regularMultigraphInsertedOriginalTensorIsometry};
-    and the all-period uniform twisted and coherent theorem
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoMultigraphTwistedTensorIsometry}.
-    The earlier $w,h\ge 3$ simple-graph specialization has been retired.}
-
-\section{Coherent vectors and ground-state scope}
-For arbitrary complex coefficients $z_{g_0,h_0}\in\mathbb C$, the same
-closure-independent isometry $I$ and positive scale $R_{w,h}$ give
+\section{The ground space}
+For $w,h\geq2$ let $H_f$ and $H_c$ be parent Hamiltonians of the fine and the coarse
+network whose terms are positive operators on the four spins of a plaquette with the
+local PEPS space as kernel. Their kernels are the spans of the commuting closures, so
 \begin{align}
-    I\left(\sum_{g_0,h_0\in G} z_{g_0,h_0}\Psi_f(g_0,h_0)\right)
-        = R_{w,h}\left(\sum_{g_0,h_0\in G} z_{g_0,h_0}\Psi_c(g_0,h_0)\right)
-          \otimes\Omega_{\mathcal T_{w,h}}.
-        \label{eq:scp10_twisted_coherent}
+    U_{\mathrm{ren}}\ker H_f & = \ker H_c\otimes\C\Omega,
+    &
+    U_{\mathrm{ren}}\Pi_fU_{\mathrm{ren}}^\dagger
+        & = \Pi_c\otimes\ketbra{\Omega}{\Omega}
+    \label{eq:scp10_twisted_ground}
 \end{align}
-Fine and coarse sums vanish simultaneously, and whenever the sum is nonzero
-their normalized vectors satisfy the corresponding exact identity
-\begin{align}
-    I\left(\frac{\sum_{g_0,h_0} z_{g_0,h_0}\Psi_f(g_0,h_0)}
-        {\left\|\sum_{g_0,h_0} z_{g_0,h_0}\Psi_f(g_0,h_0)\right\|}\right)
-        = \frac{\sum_{g_0,h_0} z_{g_0,h_0}\Psi_c(g_0,h_0)}
-          {\left\|\sum_{g_0,h_0} z_{g_0,h_0}\Psi_c(g_0,h_0)\right\|}
-          \otimes\Omega_{\mathcal T_{w,h}}.
-        \label{eq:scp10_twisted_coherent_norm}
-\end{align}
-Thus all relative coefficients and phases are preserved across all coarse
-periods $w,h\ge 1$. Restricting the coefficients to commuting pairs
-$g_0h_0=h_0g_0$ establishes~(\ref{eq:scp10_twisted_coherent}) and
-(\ref{eq:scp10_twisted_coherent_norm}) for arbitrary coherent vectors in the
-commuting-closure span. For all coarse periods $w,h\ge 2$ (including
-parallel-bond tori $2\times 2$, $2\times h$, and $w\times 2$), a separate
-labelled-bond parent-Hamiltonian theorem identifies that commuting-closure
-span with the full kernel of any complete positive four-spin labelled
-plaquette parent Hamiltonian.\footnote{Parent-ground-space identification for
-    all $w,h\ge 2$:
-    \leanid{TNLean.PEPS.IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan}.}
-The algebraic identities~(\ref{eq:scp10_twisted_unnorm}),
-(\ref{eq:scp10_twisted_norm}), and~(\ref{eq:scp10_twisted_coherent}) also
-cover noncommuting pairs and period $1$, without making any parent-kernel
-claim for noncommuting pairs or self-loop tori where four-spin plaquettes are
-degenerate.
-
-\section{Full ambient unitary and parent ground-space conjugation}
-The support-restricted isometry $I$ above now lifts to a full ambient depth-1
-blockwise unitary on the entire fine physical Hilbert space $\C^{P^{(2w)(2h)}}$.
-Local regular $G$-isometry of $A:G^4\to\C^P$ with constant $c>0$ forces
-$|G|^3\le|P|$ and hence $|G|^4\le|G|^9=(|G|^3)^3\le|P|^3$, providing an
-injection $\iota:G^4\hookrightarrow P^3$ that embeds all four surplus Bell
-half-edge registers per $2\times2$ block into the three ancilla spins under
-$P^4\simeq P\times P^3$. Equalizing the Gram matrices of the literal $2\times2$
-block tensor and the embedded coarse-plus-surplus tensor on $\C^{P^4}$ yields
-one translation-invariant square unitary $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$
-(independent of block position, torus periods $w,h\ge1$, and closures
-$(g_0,h_0)$).
-
-Conjugating $\bigotimes_{v\in\mathbb Z_w\times\mathbb Z_h}U_{\mathrm{loc}}$ by
-four-site grouping yields the full ambient torus unitary $U_{\mathrm{tor}}$ on
-$\C^{P^{(2w)(2h)}}$ ($U_{\mathrm{tor}}^\dagger U_{\mathrm{tor}}=I$,
-$U_{\mathrm{tor}}U_{\mathrm{tor}}^\dagger=I$), and composing with the spin
-split $P^{(2w)(2h)}\simeq P^{wh}\times(P^3)^{wh}$ yields the ambient
-renormalization unitary
-$U_{\mathrm{ren}}:\C^{P^{(2w)(2h)}}\xrightarrow{\sim}\C^{P^{wh}\times(P^3)^{wh}}$
-(with matrix $M$ satisfying $M^\dagger M=I$ and $MM^\dagger=I$) and fixed unit
-ancilla Bell state $\ket{\Omega_{\mathrm{anc}}}\in\C^{(P^3)^{wh}}$
-($\|\ket{\Omega_{\mathrm{anc}}}\|=1$). With the closed-form positive scale
-$R_{w,h}(c)=(\sqrt{|G|c^3})^{wh}(\sqrt{|G|})^{2wh}=(\sqrt{|G|c})^{3wh}>0$,
-every native closure $(g_0,h_0)\in G\times G$ and every coherent linear
-combination $\ket{x}=\sum_{g_0,h_0}z_{g_0,h_0}\ket{\Psi_f(g_0,h_0)}$,
-$\ket{y}=\sum_{g_0,h_0}z_{g_0,h_0}\ket{\Psi_c(g_0,h_0)}$ satisfy (for all
-$w,h\ge1$)
-\begin{align}
-    U_{\mathrm{ren}}\ket{\Psi_f(g_0,h_0)}
-        & = R_{w,h}(c)\,\ket{\Psi_c(g_0,h_0)}\otimes\ket{\Omega_{\mathrm{anc}}},
-        \label{eq:scp10_twisted_ambient_fwd}\\
-    U_{\mathrm{ren}}^\dagger\bigl(\ket{\Psi_c(g_0,h_0)}\otimes\ket{\Omega_{\mathrm{anc}}}\bigr)
-        & = R_{w,h}(c)^{-1}\ket{\Psi_f(g_0,h_0)},
-        \label{eq:scp10_twisted_ambient_inv}\\
-    U_{\mathrm{ren}}\ket{\widehat\Psi_f(g_0,h_0)}
-        & = \ket{\widehat\Psi_c(g_0,h_0)}\otimes\ket{\Omega_{\mathrm{anc}}},
-        \label{eq:scp10_twisted_ambient_norm_fwd}\\
-    U_{\mathrm{ren}}^\dagger\bigl(\ket{\widehat\Psi_c(g_0,h_0)}\otimes\ket{\Omega_{\mathrm{anc}}}\bigr)
-        & = \ket{\widehat\Psi_f(g_0,h_0)},
-        \label{eq:scp10_twisted_ambient_norm_inv}\\
-    U_{\mathrm{ren}}\ket{x}
-        & = R_{w,h}(c)\,\ket{y}\otimes\ket{\Omega_{\mathrm{anc}}},
-        \label{eq:scp10_twisted_ambient_coh_fwd}\\
-    U_{\mathrm{ren}}^\dagger\bigl(\ket{y}\otimes\ket{\Omega_{\mathrm{anc}}}\bigr)
-        & = R_{w,h}(c)^{-1}\ket{x}.
-        \label{eq:scp10_twisted_ambient_coh_inv}
-\end{align}
-
-For all coarse periods $w,h\ge2$ and $P=\operatorname{Fin}d$, combining
-(\ref{eq:scp10_twisted_ambient_fwd})--(\ref{eq:scp10_twisted_ambient_coh_inv})
-with the labelled plaquette parent-ground-space identification gives exact
-parent ground-space and orthogonal-projector conjugation for arbitrary complete
-positive four-spin labelled plaquette parent Hamiltonians $H_f$ on
-$(2w)\times(2h)$ and $H_c$ on $w\times h$ (including the canonical
-plaquette-projector Hamiltonians). Writing $\mathcal G_f=\ker H_f$,
-$\mathcal G_c=\ker H_c$, and $\Pi_f,\Pi_c$ for their orthogonal ground-space
-projectors, the same depth-1 ambient unitary $U_{\mathrm{ren}}$ (matrix $M$)
-satisfies
-\begin{align}
-    U_{\mathrm{ren}}(\mathcal G_f)
-        & = \mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}},
-        \label{eq:scp10_twisted_ambient_gs}\\
-    M H_f M^\dagger
-        & \ge 0,
-        \label{eq:scp10_twisted_ambient_psd}\\
-    \ker(M H_f M^\dagger)
-        & = \mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}},
-        \label{eq:scp10_twisted_ambient_conj_ker}\\
-    M\Pi_f M^\dagger
-        & = \Pi_c\otimes\ketbra{\Omega_{\mathrm{anc}}}{\Omega_{\mathrm{anc}}},
-        \label{eq:scp10_twisted_ambient_proj}
-\end{align}
-and induces a Hilbert-space unitary isomorphism
-$\Phi:\mathcal G_f\xrightarrow{\sim}\mathcal G_c$ with
-$U_{\mathrm{ren}}\ket{\psi}=\ket{\Phi\psi}\otimes\ket{\Omega_{\mathrm{anc}}}$,
-preserving exact ground-space dimension (the number of simultaneous conjugacy
-classes of commuting pairs in $G\times G$), inner products, normalized
-commuting closures $\Phi\ket{\widehat\Psi_f(g_0,h_0)}=\ket{\widehat\Psi_c(g_0,h_0)}$,
-and the commuting-closure ground-state criterion $g_0h_0=h_0g_0$.\footnote{Ambient
-    unitary and parent-ground-space declarations (proved uniformly for all
-    $r\ge1$ and specialized at $r=1$): local unitary and dimension bounds
-    \leanid{TNLean.PEPS.IsGIsometric.card_multRegFourLeg_le},
-    \leanid{TNLean.PEPS.IsGIsometric.card_multRegSurplus_le_ancilla}, and
-    \leanid{TNLean.PEPS.exists_localMultRegTwoByTwoAmbientUnitary}; depth-1
-    ambient unitary and embedded Bell state
-    \leanid{TNLean.PEPS.openNetAmbientMatrix_mem_unitaryGroup},
-    \leanid{TNLean.PEPS.openNetRenormUnitary},
-    \leanid{TNLean.PEPS.twoByTwoDepthOneRenormMatrix_isUnitaryBetween}, and
-    \leanid{TNLean.PEPS.norm_twoByTwoEmbeddedBellState}; all-period ($w,h\ge1$)
-    twisted and coherent ambient unitary theorem
-    \leanid{TNLean.PEPS.multRegTwoByTwoRenormUnitary_torus} and
-    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_torus};
-    tensored-subspace projector
-    \leanid{TNLean.PEPS.toMatrix_starProjection_map_physicalStateProductRight};
-    and the $w,h\ge2$ parent ground-space and projector conjugation theorems
-    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_parentGroundSpace}
-    and
+for the orthogonal projectors $\Pi_f$ and $\Pi_c$ onto the two
+kernels.\footnote{Results:
+    \leanid{TNLean.PEPS.IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan},
+    \leanid{TNLean.PEPS.toMatrix_starProjection_map_physicalStateProductRight},
+    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_parentGroundSpace},
     \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_plaquetteProjectorGroundSpace}.}
+At period one the four spins of a plaquette are not distinct, and there is no such
+parent Hamiltonian.
 
-\section{Open-boundary rectangles and twisted cylinders}
-The exact same translation-invariant local block unitary
-$U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ and surplus injection
-$\iota:G^4\hookrightarrow P^3$ also realize exact depth-1 ambient unitary
-renormalization for open-boundary $(2w)\times(2h)$ rectangles and
-periodic-horizontal / open-vertical $(2w)\times(2h)$ twisted cylinders across
-all $w,h\ge 1$.
-
-On an open $(2w)\times(2h)$ rectangle ($w,h\ge 1$), the coarse $w\times h$
-network carries $2wh-w-h$ interior bonds and $2(w+h)$ open boundary legs
-$B_{w,h}^{\mathrm{open}}$. With positive scale
-$R_{w,h}^{\mathrm{open}}(c)=(\sqrt{|G|c^3})^{wh}(\sqrt{|G|})^{2wh-w-h}>0$,
-the depth-1 ambient unitary $U_{\mathrm{ren}}^{\mathrm{open}}$ formed from
-$\bigotimes_v U_{\mathrm{loc}}$ and the $|G|^{2(w+h)}$ orthonormal embedded
-ancilla states $\ket{\Omega^{\mathrm{open}}(\delta)}$ ($2wh-w-h$ interior Bell
-pairs and $2(w+h)$ boundary surplus basis states with globally $G$-invariant
-$\delta_e=\beta_{e,1}^{-1}\beta_{e,2}$), spanning the $|G|^{2(w+h)}$-dimensional
-ancilla subspace
-$\mathcal L_{\mathrm{anc}}^{\mathrm{open}}
-=\operatorname{span}\{\ket{\Omega^{\mathrm{open}}(\delta)}\}$, map every fine
-open-boundary state
-$\ket{\Psi_f^{\mathrm{open}}(\beta)}$ (forward, inverse, normalized, and
-arbitrary coherent boundary superpositions) and the full boundary-to-bulk
-physical image isometrically onto the tensored coarse-and-ancilla subspace:
-\begin{align}
-    U_{\mathrm{ren}}^{\mathrm{open}}\ket{\Psi_f^{\mathrm{open}}(\beta)}
-        & = R_{w,h}^{\mathrm{open}}(c)\,\ket{\Psi_c^{\mathrm{open}}(\beta_1)}
-            \otimes\ket{\Omega^{\mathrm{open}}(\delta)},
-        \label{eq:scp10_twisted_open_rect_fwd}\\
-    U_{\mathrm{ren}}^{\mathrm{open}}\bigl(\operatorname{Im}\Psi_f^{\mathrm{open}}\bigr)
-        & = \operatorname{Im}\Psi_c^{\mathrm{open}}
-            \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{open}},
-        \qquad
-        |G|^{4(w+h)-1} = |G|^{2(w+h)-1}\cdot|G|^{2(w+h)}.
-        \label{eq:scp10_twisted_open_rect_subspace}
-\end{align}
-
-On a periodic-horizontal / open-vertical $(2w)\times(2h)$ cylinder ($w,h\ge 1$)
-with $2wh-w$ interior bonds, $2w$ open top/bottom boundary legs
-$B_w^{\mathrm{cyl}}$, and an arbitrary horizontal seam flux twist $g\in G$,
-the exact same $U_{\mathrm{loc}}$ and $\iota$ yield a twist-independent depth-1
-ambient unitary $U_{\mathrm{ren}}^{\mathrm{cyl}}$, positive scale
-$R_{w,h}^{\mathrm{cyl}}(c)=(\sqrt{|G|c^3})^{wh}(\sqrt{|G|})^{2wh-w}>0$, and
-twist-independent orthonormal $|G|^{2w}$-dimensional ancilla subspace
-$\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}
-=\operatorname{span}\{\ket{\Omega^{\mathrm{cyl}}(\delta)}\}$. For every
-$g\in G$ and every fine boundary configuration
-$\beta:B_w^{\mathrm{cyl}}\to G^2$, the fine and coarse twisted-cylinder states
-are nonzero, satisfy forward, inverse, unit-normalized, and coherent-superposition
-renormalization preserving $g$, and induce an isometric subspace factorization:
-\begin{align}
-    U_{\mathrm{ren}}^{\mathrm{cyl}}\ket{\Psi_f^{\mathrm{cyl}}(g,\beta)}
-        & = R_{w,h}^{\mathrm{cyl}}(c)\,\ket{\Psi_c^{\mathrm{cyl}}(g,\beta_1)}
-            \otimes\ket{\Omega^{\mathrm{cyl}}(\delta)},
-        \label{eq:scp10_twisted_cyl_fwd}\\
-    U_{\mathrm{ren}}^{\mathrm{cyl}}\bigl(\operatorname{Im}\Psi_f^{\mathrm{cyl}}(g)\bigr)
-        & = \operatorname{Im}\Psi_c^{\mathrm{cyl}}(g)
-            \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}},
-        \qquad
-        \dim\operatorname{Im}\bigl(\Psi_f^{\mathrm{cyl}}(g)\bigr)
-        = \dim\operatorname{Im}\bigl(\Psi_c^{\mathrm{cyl}}(g)\bigr)\cdot|G|^{2w}.
-        \label{eq:scp10_twisted_cyl_subspace}
-\end{align}
-For a general (possibly non-abelian) finite group $G$, interior-bond Gram
-compatibility across the horizontal seam reduces the residual global boundary
-translation symmetry from $G$ to the centralizer
-$Z_G(g)=\{k\in G:gk=kg\}$, yielding the exact non-abelian dimension laws
-\begin{align}
-    \dim\operatorname{Im}\bigl(\Psi_c^{\mathrm{cyl}}(g)\bigr)\cdot|Z_G(g)|
-        & = |G|^{2w},
-        &
-    \dim\operatorname{Im}\bigl(\Psi_f^{\mathrm{cyl}}(g)\bigr)\cdot|Z_G(g)|
-        & = |G|^{4w},
-        \label{eq:scp10_twisted_cyl_centralizer}
-\end{align}
-which specialize at $g=1$ to $|G|^{2w-1}$ and $|G|^{4w-1}$ while maintaining
-the exact renormalization factor $|G|^{2w}$ in
-(\ref{eq:scp10_twisted_cyl_subspace}) for every $g\in G$ and all
-$w,h\ge 1$.\footnote{Open-rectangle and twisted-cylinder declarations
-    ($w,h\ge 1$, proved uniformly for all $r\ge1$ and specialized at $r=1$):
-    open four-valent network formalism
-    \leanid{TNLean.PEPS.finrank_physicalSubspaceProduct},
-    \leanid{TNLean.PEPS.multRegOpenNetEmbeddedAncilla_inner},
-    \leanid{TNLean.PEPS.multRegOpenNet_renorm}, and
-    \leanid{TNLean.PEPS.multRegOpenNet_subgroup_gram_dim}; open-rectangle
-    renormalization and subspace theorem
-    \leanid{TNLean.PEPS.multRegOpenRect_renorm},
-    \leanid{TNLean.PEPS.finrank_multRegOpenRectBoundaryImage}, and
-    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_openRect};
-    and twisted-cylinder renormalization, non-abelian centralizer dimension,
-    and theorem
-    \leanid{TNLean.PEPS.multRegCyl_renorm},
-    \leanid{TNLean.PEPS.finrank_multRegCylBoundaryImage_mul_centralizer},
-    \leanid{TNLean.PEPS.finrank_multRegCylBoundaryImage_one}, and
-    \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_cylinder}.}
-
-\section{Site-dependent depth-1 ambient unitary renormalization and disordered-to-fixed-point ground-sector equivalence}
-The homogeneous-tensor assumption of the preceding sections has now been
-completely eliminated across all three boundary geometries and for
-ground-sector conjugation. Let $G$ be any finite group (not necessarily
-abelian) and $P$ any finite physical alphabet. On a single $2\times2$ block,
-for any four site-dependent regular $G$-isometric tensors
-$a_0,a_1,a_2,a_3:G^4\to\C^P$ with local regular Gram constants
-$c_0,c_1,c_2,c_3>0$, any coarse regular $G$-isometric target tensor
-$b:G^4\to\C^P$ with local regular Gram constant $d>0$, and any surplus
-injection $\iota:G^4\hookrightarrow P^3$, comparing the Gram matrix of the
-literal $2\times2$ blocked tensor $T_B^{\mathrm{het}}(a):\C^{(G^2)^4}\to\C^{P^4}$
-with that of the embedded coarse-plus-surplus tensor
-$T_C^{\mathrm{emb}}(b,\iota)$ gives
-\begin{align}
-    \bigl(T_B^{\mathrm{het}}(a)\bigr)^\dagger T_B^{\mathrm{het}}(a)
-        & = \left(\prod_{i=0}^3 c_i\right)\left(\sum_{g\in G}\delta_{\alpha,g\cdot\beta}\right)_{\alpha,\beta},
-        \label{eq:scp10_twisted_het_block_gram}\\
-    \bigl(T_C^{\mathrm{emb}}(b,\iota)\bigr)^\dagger T_C^{\mathrm{emb}}(b,\iota)
-        & = \frac{d}{|G|}\left(\sum_{g\in G}\delta_{\alpha,g\cdot\beta}\right)_{\alpha,\beta},
-        \label{eq:scp10_twisted_het_surplus_gram}
-\end{align}
-so $s=\sqrt{|G|\bigl(\prod_{i=0}^3 c_i\bigr)/d}>0$ yields a block-local square
-unitary $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ intertwining
-$U_{\mathrm{loc}}T_B^{\mathrm{het}}(a)=s\,T_C^{\mathrm{emb}}(b,\iota)$ and
-$U_{\mathrm{loc}}^\dagger(s\,T_C^{\mathrm{emb}}(b,\iota))=T_B^{\mathrm{het}}(a)$.
-
-For arbitrary coarse periods $w,h\ge1$ and arbitrary site-dependent regular
-$G$-isometric families $a=(a_p)_{p\in V_f}$ (local Gram constants $c_p>0$) and
-$b=(b_v)_{v\in V}$ (local Gram constants $d_v>0$), form the site-dependent
-depth-1 ambient renormalization unitary $U_{\mathrm{ren}}^{\mathrm{het}}$
-(unitary matrix $M^{\mathrm{het}}$) from $\bigotimes_{v\in V}U_{\mathrm{loc}}(v)$
-and define the closed-form positive scale
-\begin{align}
-    R_k(c,d)
-        = \left(\prod_{p\in V_f}\sqrt{c_p}\right)
-          \left(\prod_{v\in V}\sqrt{d_v}\right)^{-1}
-          \bigl(\sqrt{|G|}\bigr)^k > 0.
-        \label{eq:scp10_twisted_het_scale}
-\end{align}
-Then for every $w,h\ge1$:
-\begin{enumerate}
-    \item \emph{Closed twisted torus ($k=3wh$):} with the unit-normalized
-          embedded Bell state $\ket{\Omega_{\mathrm{anc}}}\in\C^{(P^3)^{wh}}$
-          ($\|\ket{\Omega_{\mathrm{anc}}}\|=1$), every native closure
-          $(g,h)\in G\times G$ is nonzero on both scales and every coherent
-          superposition $\ket{x}=\sum_{g,h}z_{g,h}\ket{\Psi_f(a;g,h)}$,
-          $\ket{y}=\sum_{g,h}z_{g,h}\ket{\Psi_c(b;g,h)}$ obeys
-          \begin{align}
-              U_{\mathrm{ren}}^{\mathrm{het}}\ket{\Psi_f(a;g,h)}
-                  & = R_{3wh}(c,d)\,\ket{\Psi_c(b;g,h)}\otimes\ket{\Omega_{\mathrm{anc}}},
-                  &
-              U_{\mathrm{ren}}^{\mathrm{het}}\ket{x}
-                  & = R_{3wh}(c,d)\,\ket{y}\otimes\ket{\Omega_{\mathrm{anc}}},
-                  \label{eq:scp10_twisted_het_torus}
-          \end{align}
-          together with exact inverse, simultaneous nonvanishing
-          ($\ket{x}\neq0\iff\ket{y}\neq0$), and unit-normalized identities.
-    \item \emph{Open-boundary $(2w)\times(2h)$ rectangle ($k=3wh-w-h$):} with
-          the orthonormal $|G|^{2(w+h)}$-dimensional ancilla subspace
-          $\mathcal L_{\mathrm{anc}}^{\mathrm{open}}
-              =\operatorname{span}\{\ket{\Omega^{\mathrm{open}}(\delta)}\}$
-          ($\delta_e=\beta_{e,1}^{-1}\beta_{e,2}$), every boundary state and
-          coherent boundary superposition renormalizes with scale
-          $R_{3wh-w-h}(c,d)$ and
-          $U_{\mathrm{ren}}^{\mathrm{het}}(\operatorname{Im}\Psi_f^{\mathrm{open}}(a))
-              =\operatorname{Im}\Psi_c^{\mathrm{open}}(b)
-              \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{open}}$
-          ($|G|^{4(w+h)-1}=|G|^{2(w+h)-1}\cdot|G|^{2(w+h)}$).
-    \item \emph{Horizontally twisted $(2w)\times(2h)$ cylinder ($k=3wh-w$):}
-          with the twist-independent orthonormal $|G|^{2w}$-dimensional ancilla
-          subspace
-          $\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}
-              =\operatorname{span}\{\ket{\Omega^{\mathrm{cyl}}(\delta)}\}$,
-          every horizontal twist $g\in G$ obeys twist-preserving state
-          renormalization with scale $R_{3wh-w}(c,d)$ and
-          $U_{\mathrm{ren}}^{\mathrm{het}}(\operatorname{Im}\Psi_f^{\mathrm{cyl}}(a,g))
-              =\operatorname{Im}\Psi_c^{\mathrm{cyl}}(b,g)
-              \otimes\mathcal L_{\mathrm{anc}}^{\mathrm{cyl}}$,
-          satisfying the non-abelian centralizer dimension laws
-          $\dim\operatorname{Im}(\Psi_c^{\mathrm{cyl}}(b,g))\cdot|Z_G(g)|=|G|^{2w}$
-          and
-          $\dim\operatorname{Im}(\Psi_f^{\mathrm{cyl}}(a,g))\cdot|Z_G(g)|=|G|^{4w}$,
-          where $Z_G(g)=\{k\in G:gk=kg\}$ denotes the centralizer of $g$ in $G$.
-\end{enumerate}
-
-For all $w,h\ge2$ and $P=\operatorname{Fin}d$, specializing $b_v=a_0$ to any
-single homogeneous regular $G$-isometric fixed-point tensor $a_0$ with complete
-positive four-spin labelled plaquette parent Hamiltonian $H_c(a_0)$ proves that
-the commuting-closure subspace
-$\mathcal G_f=\operatorname{span}\{\ket{\Psi_f(a;g,h)}:gh=hg\}$ of \emph{every}
-site-dependent (disordered) regular $G$-isometric PEPS $a$ on $(2w)\times(2h)$
-is depth-1 unitarily conjugated onto
-$\mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}}$, where
-$\mathcal G_c=\ker H_c(a_0)$, with exact orthogonal-projector conjugation
-\begin{align}
-    U_{\mathrm{ren}}^{\mathrm{het}}(\mathcal G_f)
-        & = \mathcal G_c\otimes\C\ket{\Omega_{\mathrm{anc}}},
-        &
-    M^{\mathrm{het}}\Pi_f(M^{\mathrm{het}})^\dagger
-        & = \Pi_c(a_0)\otimes\ketbra{\Omega_{\mathrm{anc}}}{\Omega_{\mathrm{anc}}},
-        \label{eq:scp10_twisted_disordered_gs}
-\end{align}
-where $\Pi_f$ and $\Pi_c(a_0)$ denote the orthogonal projectors onto
-$\mathcal G_f$ and $\mathcal G_c$. The induced Hilbert-space unitary
-isomorphism $\Phi:\mathcal G_f\xrightarrow{\sim}\mathcal G_c$ preserves exact
-ground-space degeneracy (the number of simultaneous conjugacy classes of
-commuting pairs in $G\times G$), the commuting-closure membership criterion
-$gh=hg$, and all commuting coherent amplitudes and relative phases. In SCP10,
-Theorems~5.7 (\texttt{thm:2d:parent-ham}) and~5.9 (\texttt{thm:2d:gs-struct})
-apply only to a single homogeneous tensor $A$ and do not compare a
-site-dependent PEPS with a separate fixed-point tensor; this
-disordered-to-fixed-point universality result is an original synthesis of the
-formalization, combining those single-tensor parent-Hamiltonian theorems with
-the per-site physical unitary equivalence of Observation~6.6
-(\texttt{obs:iso:accessible-virt}).\footnote{Site-dependent
-    and disordered-to-fixed-point declarations: heterogeneous local block Gram
-    equalization and unitary
-    \leanid{TNLean.PEPS.twoByTwoBlockMatrixHet_conjTranspose_mul},
-    \leanid{TNLean.PEPS.twoByTwoEmbeddedSurplusMatrix_conjTranspose_mul},
-    \leanid{TNLean.PEPS.exists_localTwoByTwoAmbientUnitary_het_of_gram}, and
-    \leanid{TNLean.PEPS.exists_localTwoByTwoAmbientUnitary_het}; site-dependent
-    depth-1 unitary, matrix, and scale
-    \leanid{TNLean.PEPS.twoByTwoDepthOneAmbientMatrix_mem_unitaryGroup},
-    \leanid{TNLean.PEPS.twoByTwoDepthOneRenormUnitary},
-    \leanid{TNLean.PEPS.twoByTwoDepthOneRenormMatrix_isUnitaryBetween}, and
-    \leanid{TNLean.PEPS.twoByTwoInhomogeneousScale_pos}; inhomogeneous closure
-    nonvanishing and boundary-image dimensions
-    \leanid{TNLean.PEPS.torusGClosureHet_ne_zero},
-    \leanid{TNLean.PEPS.finrank_openRectBoundaryImageHet}, and
-    \leanid{TNLean.PEPS.finrank_cylBoundaryImageHet_mul_centralizer};
-    all-period ($w,h\ge1$) inhomogeneous theorems
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_torus},
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_openRect},
-    and
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoInhomogeneousUnitary_cylinder};
-    and the $w,h\ge2$ disordered-to-fixed-point ground-sector theorem
+Two consequences go beyond the source. The commuting closures of any site-dependent
+regular $G$-isometric network are carried to the ground space of any homogeneous
+$G$-isometric tensor.\footnote{Result:
     \leanid{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_groundSector}.}
+On one lattice, unitaries on the single spins carry its plaquette Hamiltonian, term by
+term, to the one of the homogeneous tensor.\footnote{Result:
+    \leanid{TNLean.PEPS.exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet}.}
 
-\section{Excited-spectrum parent-Hamiltonian operator analysis}
-The excited-spectrum parent-Hamiltonian question
-$M H_f M^\dagger = H_c\otimes I + I\otimes H_{\mathrm{anc}}$ left open in
-earlier revisions has now been settled sharply in both directions for all
-$w,h\ge2$.
-
-First, literal operator equality for the canonical $I-\Pi_{2\times2}$
-plaquette-projector parent Hamiltonians of \cite[Section~5]{Schuch2010PEPS} is
-false even for the trivial group $G=\{1\}$ and the regular $G$-isometric
-product-state tensor $a_{\mathrm{triv}}(\eta,s)=\delta_{s,0}$:
-\begin{itemize}
-    \item \emph{Arbitrary-unitary obstruction ($w=h=2$, all $d\ge3$):} no
-          unitary $M$ of any circuit depth and no $H_{\mathrm{anc}}$ satisfies
-          $M H_f^{\mathrm{plaq}} M^\dagger
-          = H_c^{\mathrm{plaq}}\otimes I + I\otimes H_{\mathrm{anc}}$, because
-          $\dim\ker(H_c^{\mathrm{plaq}}-4I)=d^4-1>16(d-1)
-          =\dim\ker(H_f^{\mathrm{plaq}}-4I)$.
-    \item \emph{Universal depth-1 obstruction (all $w,h\ge2$, all $d\ge2$):} no
-          site-dependent blockwise unitary family
-          $U_{\mathrm{loc}}(v)\in\mathrm{U}(\C^{d^4})$ and no $H_{\mathrm{anc}}$
-          satisfies
-          $M H_f^{\mathrm{plaq}} M^\dagger
-          = H_c^{\mathrm{plaq}}\otimes I + I\otimes H_{\mathrm{anc}}$.
-\end{itemize}
-
-Second, three exact positive operator-level theorems hold for all $w,h\ge2$,
-every finite group $G$, every disordered regular $G$-isometric PEPS $a$, and
-every homogeneous fixed-point tensor $a_0$:
-\begin{enumerate}
-    \item \emph{Exact depth-0 disorder removal:} a depth-0 tensor product of
-          on-site unitaries $W_f=\bigotimes_v W_v$ conjugates the heterogeneous
-          literal $2\times2$ plaquette parent Hamiltonian $H^{\mathrm{plaq}}(a)$
-          term-by-term and globally onto $H^{\mathrm{plaq}}(a_0)$, preserving
-          exact characteristic polynomials and complex spectra and establishing
-          $H^{\mathrm{plaq}}(a)\ge0$, frustration-freeness, and
-          $\ker H^{\mathrm{plaq}}(a)=\mathcal G(a)$.
-    \item \emph{Local commuting-projector ancilla Hamiltonian:} on coarse sites
-          $\mathbb Z_w\times\mathbb Z_h$ ($w,h\ge1$), the interaction
-          $\Phi_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$ placing $1$-site
-          embedding projectors $I-E_v E_v^\dagger$ and $(\le2)$-site Bell
-          projectors $E_{D_e}P_e^{\mathrm{Bell}}E_{D_e}^\dagger$ consists of
-          pairwise commuting orthogonal projectors with
-          $H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)\ge0$, frustration-freeness,
-          $\ker H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)
-          =\C\ket{\Omega_{\mathrm{anc}}(\iota)}$, and uniform unit spectral gap
-          $I-\ketbra{\Omega_{\mathrm{anc}}(\iota)}{\Omega_{\mathrm{anc}}(\iota)}
-          \le H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$.
-    \item \emph{Reblocked local finite-range parent Hamiltonian:} pulling
-          $H_c(a_0)\otimes I+I\otimes H_{\mathrm{anc}}^{\mathrm{loc}}(\iota)$
-          back through $M^{\mathrm{het}}$ produces a genuine local
-          interaction $\Phi_f^{\mathrm{ren}}(a)$ on $(2w)\times(2h)$ with all
-          support cardinalities at most~$16$ ($4\times4$ fine super-plaquettes,
-          $2\times2$ blocks, and $4\times2$/$2\times4$ block pairs) satisfying
-          \begin{align}
-              M^{\mathrm{het}} H_f^{\mathrm{ren}}(a) (M^{\mathrm{het}})^\dagger
-                  & = H_c(a_0)\otimes I + I\otimes H_{\mathrm{anc}}^{\mathrm{loc}}(\iota),
-              \label{eq:scp10_twisted_reblocked_full_spec}
-          \end{align}
-          positivity, frustration-freeness, exact common ground space
-          $\ker H_f^{\mathrm{ren}}(a)=\mathcal G_f=\ker H_f^{\mathrm{plaq}}(a)$,
-          exact characteristic-polynomial equality and Minkowski-sum complex
-          spectrum, uniform spectral-gap inheritance
-          $H_c(a_0)\ge\gamma(I-\Pi_c)\implies
-          H_f^{\mathrm{ren}}(a)\ge\min(\gamma,1)(I-\Pi_f)$, and finite-size
-          two-sided Loewner equivalence
-          $\kappa H_f^{\mathrm{ren}}(a)\le H_f^{\mathrm{plaq}}(a)
-          \le C H_f^{\mathrm{ren}}(a)$ ($\kappa,C>0$).\footnote{Excited-spectrum
-              declarations: canonical plaquette no-go theorems
-              \leanid{TNLean.PEPS.not_exists_unitary_conj_plaquetteProjector_two_by_two}
-              and
-              \leanid{TNLean.PEPS.not_exists_depthOne_conj_plaquetteProjector};
-              exact depth-0 disorder removal
-              \leanid{TNLean.PEPS.exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet};
-              local commuting-projector ancilla Hamiltonian
-              \leanid{TNLean.PEPS.twoByTwoLocalAncillaHamiltonian},
-              \leanid{TNLean.PEPS.commute_twoByTwoLocalAncillaInteraction_term},
-              \leanid{TNLean.PEPS.twoByTwoGlobalAncillaProjector_le_localAncillaHamiltonian},
-              and
-              \leanid{TNLean.PEPS.ker_twoByTwoLocalAncillaHamiltonian};
-              depth-1 support lifting and reblocked local parent Hamiltonian
-              \leanid{TNLean.PEPS.mem_supportedOperators_fineBlockLift},
-              \leanid{TNLean.PEPS.card_twoByTwoReblockedParentSupport_le_sixteen},
-              \leanid{TNLean.PEPS.twoByTwoReblockedParentHamiltonian_conj},
-              \leanid{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla},
-              and
-              \leanid{TNLean.PEPS.exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum}.}
-\end{enumerate}
-
-\section{Nonregular representations, character rigidity, and semi-regular RG}
-The nonregular-representation scope restriction recorded in earlier revisions
-of this note has now been completely resolved for twisted closures, coherent
-superpositions, open/cylindrical boundaries, and parent ground spaces, matching
-the footnote to \cite[Observation~6.6]{Schuch2010PEPS} and
-\cite[Section~7]{Schuch2010PEPS}:
-\begin{enumerate}
-    \item \emph{Character rigidity and non-abelian no-go:} for any finite
-          group $G$, finite-dimensional complex representation $\rho$ on $V$
-          ($n=\dim_{\C}V>0$), and $m\in\mathbb{N}$ (writing $\Id_m$ for the
-          $m$-dimensional trivial representation of $G$ on $\C^m$),
-          \begin{align}
-              \rho\otimes\rho \cong \rho\otimes\Id_m
-              \iff m=n\ \text{and}\ \exists r\ge 1,\
-              n = r\,[G:N],\
-              \rho \cong \operatorname{Infl}_{G/N}^G(L_{G/N})^{\oplus r},
-              \label{eq:scp10_twisted_char_rigidity}
-          \end{align}
-          where $N=\ker\rho\trianglelefteq G$ (with a unitary intertwiner when
-          $\rho$ is unitary). Faithful fixed points are precisely
-          $L_G^{\oplus r}$ ($r\ge 1$), so any faithful representation with
-          $|G|\nmid\dim_{\C} V$---in particular the minimal unitary
-          semi-regular representation $U_{\min}=\bigoplus_{i=1}^K D_i$ built
-          from unitary irreducible representations $\{D_i\}_{i=1}^K$ of
-          positive dimensions $d_i>0$ of any non-abelian finite group
-          ($0<\sum_{i=1}^K d_i<|G|$)---cannot satisfy
-          $\rho\otimes\rho\cong\rho\otimes\Id_m$ for any $m$.\footnote{Character
-              rigidity and no-go declarations:
-              \leanid{TNLean.PEPS.tensorSelf_equiv_tensorTrivial_iff},
-              \leanid{TNLean.PEPS.unitary_tensorSelf_equiv_tensorTrivial_iff},
-              \leanid{TNLean.PEPS.tensorSelf_equiv_tensorTrivial_iff_of_faithful},
-              \leanid{TNLean.PEPS.not_tensorSelf_equiv_tensorTrivial_of_faithful_not_dvd},
-              and
-              \leanid{TNLean.PEPS.not_tensorSelf_equiv_tensorTrivial_minimalSemiRegular_of_not_comm}.}
-    \item \emph{Multiplicity-$r$ regular ambient unitary RG ($r\ge 1$):} for
-          every $L_G^{\oplus r}$-isometric four-leg tensor $A$ on a finite
-          physical space $P$, $|G|^3 r^4\le|P|$ forces
-          $|G|^4 r^4\le|P|^3$, supplying a closure- and boundary-independent
-          local unitary $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$ extracting
-          $(r|G|)$-dimensional Bell pairs on all coarse bonds. The depth-1
-          ambient unitary $\bigotimes_v U_{\mathrm{loc}}$ renormalizes all
-          twisted torus closures and coherent superpositions ($w,h\ge 1$),
-          conjugates arbitrary complete positive four-spin labelled plaquette
-          parent ground spaces and orthogonal projectors on tori ($w,h\ge 2$),
-          and renormalizes all open-rectangle and horizontally twisted-cylinder
-          boundary states ($w,h\ge 1$).\footnote{Multiplicity-$r$ regular
-              declarations:
-              \leanid{TNLean.PEPS.exists_localMultRegTwoByTwoAmbientUnitary},
-              \leanid{TNLean.PEPS.multRegOpenNet_renorm},
-              \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_torus},
-              \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_parentGroundSpace},
-              \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_openRect},
-              and
-              \leanid{TNLean.PEPS.exists_multRegTwoByTwoAmbientUnitary_cylinder}.}
-    \item \emph{Exact three-layer constant-depth local RG for arbitrary unitary
-          semi-regular PEPS:} for every finite group $G$ and every
-          finite-dimensional unitary semi-regular representation
-          $U:G\to\mathrm{U}(X)$ with fourth-root site weight $\Theta$,
-          composing the all-period ($w,h\ge 1$) bondwise partial isometries
-          $L_f,L_c$ of \cite[Section~7]{Schuch2010PEPS} with the depth-1 regular
-          ambient unitary $M_{\mathrm{reg}}$ gives a closure-independent
-          contraction
-          $M_{w,h}=(L_c^\dagger\otimes I_{\mathrm{anc}})M_{\mathrm{reg}} L_f$
-          ($\|M_{w,h}\|\le 1$, $\|M_{w,h}^\dagger\|\le 1$) and unit Bell
-          ancilla $\ket{\Omega}$ ($\|\Omega\|=1$) obeying, for all $w,h\ge 1$
-          and all $(g,h')\in G^2$ with exact scale $R_{w,h}=(\sqrt{|G|})^{3wh}$,
-          \begin{align}
-              M_{w,h}\ket{\Psi_f^U(g,h')}
-                  & = R_{w,h}\,\ket{\Psi_c^U(g,h')}\otimes\ket{\Omega},
-              \label{eq:scp10_twisted_semireg_fwd}\\
-              M_{w,h}^\dagger\bigl(\ket{\Psi_c^U(g,h')}\otimes\ket{\Omega}\bigr)
-                  & = R_{w,h}^{-1}\,\ket{\Psi_f^U(g,h')},
-              \label{eq:scp10_twisted_semireg_inv}
-          \end{align}
-          together with normalized transport, arbitrary coherent
-          superpositions, and exact inner-product preservation on the closure
-          span. For all $w,h\ge 2$ and arbitrary complete positive four-spin
-          labelled plaquette parent Hamiltonians $H_f,H_c$ (including canonical
-          plaquette projectors), let $P_f,P_c$ denote the orthogonal projectors
-          onto $\ker H_f,\ker H_c$ and let $M$ denote the reindexed three-layer
-          contraction corresponding to $M_{w,h}$; then $M$ conjugates
-          $\ker H_f$ onto $(\ker H_c)\otimes\C\ket{\Omega}$ and satisfies both
-          two-sided orthogonal-projector identities
-          \begin{align}
-              M P_f M^\dagger
-                  & = P_c\otimes\ketbra{\Omega}{\Omega}, &
-              M^\dagger\bigl(P_c\otimes\ketbra{\Omega}{\Omega}\bigr)M
-                  & = P_f,
-              \label{eq:scp10_twisted_semireg_proj}
-          \end{align}
-          inducing a Hilbert-space unitary isomorphism
-          $\Phi:\ker H_f\xrightarrow{\sim}\ker H_c$ of dimension equal to the
-          number of commuting pair-conjugacy classes of $G$. Together with
-          (\ref{eq:scp10_twisted_char_rigidity}), this yields the sharp
-          non-abelian dichotomy for $U_{\min}$.\footnote{Semi-regular $2\times 2$
-              RG and dichotomy declarations:
-              \leanid{TNLean.PEPS.exists_semiRegularSingleBondPartialIsometry},
-              \leanid{TNLean.PEPS.torusBondLiftMatrix_closure_transport},
-              \leanid{TNLean.PEPS.semiRegularTwoByTwoRenormMatrix},
-              \leanid{TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_torus},
-              \leanid{TNLean.PEPS.twoSided_projector_conj_of_mutual_isometry},
-              \leanid{TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_parentGroundSpace},
-              \leanid{TNLean.PEPS.exists_semiRegularTwoByTwoRenormalization_plaquetteProjectorGroundSpace},
-              and
-              \leanid{TNLean.PEPS.exists_nonAbelian_minimalSemiRegular_rgDichotomy}.}
-\end{enumerate}
-
-\section{Remaining restrictions}
-This note's earlier coarse-period restriction ($w,h\ge 3$), its ambient-space
-unitary extension restriction, its open-boundary rectangle and twisted-cylinder
-boundary-condition restriction, its homogeneous-tensor restriction, its
-excited-spectrum parent-Hamiltonian restriction, and its
-nonregular-representation restriction have all been \emph{completely resolved}:
-uniform twisted and coherent-superposition renormalization holds via a full
-depth-1 ambient physical unitary on the entire fine physical space for
-arbitrary site-dependent fine and coarse regular $G$-isometric tensors across
-all $w,h\ge 1$ on periodic tori (\ref{eq:scp10_twisted_het_torus}), open
-rectangles
-(\ref{eq:scp10_twisted_open_rect_fwd})--(\ref{eq:scp10_twisted_open_rect_subspace}),
-and horizontally twisted cylinders
-(\ref{eq:scp10_twisted_cyl_fwd})--(\ref{eq:scp10_twisted_cyl_centralizer}),
-while on tori ($w,h\ge 2$) exact ground-space and orthogonal-projector
-conjugation
-(\ref{eq:scp10_twisted_ambient_gs})--(\ref{eq:scp10_twisted_ambient_proj}) and
-(\ref{eq:scp10_twisted_disordered_gs}) are complemented by sharp canonical
-plaquette-projector no-go theorems, exact depth-0 disorder removal, and exact
-full-spectrum operator conjugation (\ref{eq:scp10_twisted_reblocked_full_spec})
-for the reblocked local finite-range parent Hamiltonian. In addition,
-(\ref{eq:scp10_twisted_char_rigidity}) classifies all exact virtual fixed
-points, depth-1 ambient unitary renormalization covers all faithful fixed
-points $L_G^{\oplus r}$ ($r\ge 1$) across all geometries, and exact three-layer
-constant-depth local renormalization
-(\ref{eq:scp10_twisted_semireg_fwd})--(\ref{eq:scp10_twisted_semireg_proj})
-covers arbitrary unitary semi-regular $\Theta$-weighted PEPS across all
-$w,h\ge 1$ and parent ground spaces for $w,h\ge 2$.
-
-The sole remaining qualification relative to the speculative outlook remark
-following \cite[Observation~6.6]{Schuch2010PEPS} keeps this note open:
-approximate renormalization schemes remain outside scope.
+\section{Verdict}
+Observation~6.6 holds for the whole ground space, with one unitary for all closures and
+no hypothesis beyond the source.
 
 \bibliographystyle{alpha}
 \bibliography{references}

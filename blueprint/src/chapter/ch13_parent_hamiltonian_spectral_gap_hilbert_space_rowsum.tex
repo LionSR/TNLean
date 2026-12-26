@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{v}{state, gray, wide=5}
+    \tndeclare{P_L,h_i,h_j}{gate, green, wide=3}      % the parent interaction, above the sites on which it acts
+\end{tntensors}
+
 \begin{lemma}[Kernel under the canonical $\ell^2$ identification]
     \label{thm:parent_ring_ground_space_kernel}
     \lean{MPSTensor.groundSpace_hamiltonian_parentRingInteraction_eq_map_ker}
@@ -10,10 +15,7 @@
 
 \begin{proof}
     \leanok
-    Both constructions are obtained from the same parent Hamiltonian by
-    conjugating with the coordinate identification between the site space and
-    the $\ell^2$ space, so the ground space is the kernel after this
-    identification.
+    The coordinate identification carries one Hamiltonian to the other, and hence one kernel to the other.
 \end{proof}
 
 \begin{remark}[Local projectors under the canonical $\ell^2$ identification]
@@ -27,7 +29,12 @@
     $\tau$, the map $R_{i,\tau}$ restricts an $N$-site vector to that
     length-$L$ cyclic window with the outside configuration fixed by $\tau$.
     The local term $h_{i,\mathrm{ES}}$ is the corresponding $N$-site local
-    projector.
+    projector. With the ring opened outside the window, and $\tau_1,\tau_2$
+    for the letters of $\tau$ on the two sides of it,
+    \begin{tnmath}
+        \[ R_{i,\tau}v = \tn{ \langle\tau_1| & | & | & | & \langle\tau_2| \\ v & & & & }, \qquad\quad
+            R_{i,\tau}h_{i,\mathrm{ES}}v = P_L^{\mathrm{ES}}(A)\,R_{i,\tau}v = \tn{ \langle\tau_1| & P_L & & & \langle\tau_2| \\ v & & & & }. \]
+    \end{tnmath}
 \end{remark}
 
 \begin{lemma}[Cyclic averaging for the Hilbert-space local terms]
@@ -116,9 +123,7 @@
 
 \begin{proof}
     \leanok
-    Since $P_L^{\mathrm{ES}}(A)$ is the orthogonal projector onto
-    $(G_L^{\mathrm{ES}}(A))^\perp$, its kernel is the original subspace
-    $G_L^{\mathrm{ES}}(A)$.
+    $P_L^{\mathrm{ES}}(A)$ is the orthogonal projector onto $(G_L^{\mathrm{ES}}(A))^\perp$.
 \end{proof}
 
 \begin{lemma}[Local-term kernel via cyclic restrictions]
@@ -163,17 +168,13 @@
         R^{\mathrm{first}}_{\tau_0}(\iota_{L+1}^{-1}v)
          & =\iota_L^{-1}R^{\mathrm{cyc}}_{1,\tau}v.
     \end{align}
-    No hypothesis on the physical or virtual dimension is required.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:restrict_last,def:restrict_first,rem:euclidean_local_projector_ingredients}
-    Expanding the restriction maps on a configuration shows that at site $0$,
-    cyclic order is ordinary order and fixing the complement fixes the final
-    coordinate. If $L>0$, cyclic restriction beginning at site $1$ fixes
-    the first coordinate and preserves the order of the remaining $L$
-    coordinates.
+    At site $0$ cyclic order is ordinary order, and the fixed site is the last one. For $L>0$, the
+    window beginning at site $1$ leaves the first site fixed and keeps the order of the others.
 \end{proof}
 
 \begin{remark}[Sums of orthogonal projections]
@@ -237,9 +238,7 @@
 
 \begin{proof}
     \leanok
-    If $\psi\in G_L^{(N)}(A)$, then every local parent interaction annihilates
-    $\psi$, for every site $i$: $h_i(A,L)\psi=0$. Summing over all sites gives
-    $H_N(A,L)\psi=\sum_i h_i(A,L)\psi=0$.
+    Every local parent interaction annihilates $\psi\in G_L^{(N)}(A)$, and so does their sum.
 \end{proof}
 
 \begin{lemma}[The finite-volume kernel is the cyclic constraint space]
@@ -258,12 +257,9 @@
 
 \begin{proof}
     \leanok
-    The inclusion $\ker H_N(A,L)\subseteq G_L^{(N)}(A)$ is
-    Lemma~\ref{thm:parent_hamiltonian_kernel_le_chain_ground_space}. For
-    the converse, a vector in $G_L^{(N)}(A)$ satisfies all local equations
-    $h_i(A,L)\psi=0$. Therefore
-    $H_N(A,L)\psi=\sum_i h_i(A,L)\psi=0$.
-    The Hilbert-space statement is the same equality under $e_N^{-1}$.
+    These are the inclusions of Lemmas~\ref{thm:parent_hamiltonian_kernel_le_chain_ground_space}
+    and~\ref{lem:chain_ground_space_le_parent_hamiltonian_kernel}. The Hilbert-space statement is their image
+    under $e_N^{-1}$.
 \end{proof}
 
 \begin{lemma}[Intersection property for two adjacent local kernels]
@@ -286,13 +282,10 @@
 \begin{proof}
     \leanok
     \uses{thm:ground_space_intersection,lem:local_term_es_kernel_restrictions,lem:mem_ground_space_es}
-    Lemma~\ref{lem:local_term_es_kernel_restrictions} translates the two local
-    kernel assumptions into the left and right $L$-site ground conditions. The
-    open-chain intersection property,
-    Lemma~\ref{thm:ground_space_intersection}, then grows back the shared
-    $(L-1)$-site overlap to the $(L+1)$-site ground space. The converse uses
-    the forward restriction lemmas for ground-space vectors and the same
-    kernel--restriction characterization.
+    Lemma~\ref{lem:local_term_es_kernel_restrictions} turns the two local
+    equations into the left and right $L$-site ground conditions, and
+    Lemma~\ref{thm:ground_space_intersection} gives the $(L+1)$-site ground space. The converse is the
+    restriction of ground-space vectors.
 \end{proof}
 
 \begin{lemma}[Local terms on disjoint cyclic windows commute]
@@ -316,10 +309,12 @@
     \leanok
     \uses{lem:transported_es_local_projections}
     In coordinates, $h_{i,\mathrm{ES}}$ applies $P_L^{\mathrm{ES}}(A)$ only to
-    the $i$-window variables and leaves the complementary variables fixed. Site
-    disjointness gives two replacement identities: replacing the $i$-window
-    does not change the extracted $j$-window, and the $i$- and $j$-window
-    replacements commute. Therefore the two embedded local operators commute.
+    the $i$-window variables and leaves the complementary variables fixed. When
+    the windows have no site in common, both products are therefore the same
+    operator,
+    \begin{tnmath}
+        \[ \tn{ h_i & & & | & | & | & | \\ | & | & | & | & h_j & & } = \tn{ h_i & & & | & h_j & & } = \tn{ | & | & | & | & h_j & & \\ h_i & & & | & | & | & | }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Quadratic form to norm bound]
@@ -332,9 +327,7 @@
     i.e., $H^2\ge\gamma H$ as a quadratic form, for some $\gamma>0$.
     Then, for every $v$ in the orthogonal complement of $\ker H$,
     $\gamma\|v\|\le\|Hv\|$. In particular, every positive eigenvalue of $H$ is
-    at least $\gamma$. The positive-semidefiniteness hypothesis is essential:
-    without it, $H=-\Id$ with $\gamma=2$ satisfies the quadratic-form
-    inequality vacuously but violates the norm bound.
+    at least $\gamma$. Positivity is needed: $H=-\Id$ with $\gamma=2$ satisfies the hypothesis but not the norm bound.
 \end{lemma}
 
 \begin{proof}

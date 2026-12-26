@@ -7,10 +7,10 @@ module
 
 public import TNLean.MPS.Examples.MultiBlock.Multiplicity
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # The worked example
@@ -84,14 +84,11 @@ private theorem intCast_vecCons {n : ℕ} (x : ℤ) (r : Fin n → ℤ) :
   ext j
   refine Fin.cases ?_ (fun i => ?_) j <;> rfl
 
-private theorem intCast_vecEmpty : (fun j => ((![] : Fin 0 → ℤ) j : ℂ)) = ![] :=
-  Subsingleton.elim _ _
-
 theorem tensorB_eq_complexOfRing (i : Fin 2) :
     tensorB i = Matrix.complexOfRing (Int.castRingHom ℂ) (tensorBInt i) := by
   revert i
   simp only [Fin.forall_fin_two, tensorB, tensorBInt, Matrix.cons_val_zero, Matrix.cons_val_one,
-    complexOfRing_of_vecCons, complexOfRing_of_vecEmpty, intCast_vecCons, intCast_vecEmpty,
+    complexOfRing_of_vecCons, complexOfRing_of_vecEmpty, intCast_vecCons, Matrix.empty_eq,
     Int.cast_neg, Int.cast_ofNat, Int.cast_one, Int.cast_zero]
   exact ⟨rfl, rfl⟩
 
@@ -167,7 +164,7 @@ theorem blocks_eq_complexOfRing (s : Fin 2) (i : Fin 2) :
   revert s i
   simp only [Fin.forall_fin_two, blocks, blocksInt, tensorC₁_eq, tensorC₂, Matrix.cons_val_zero,
     Matrix.cons_val_one, complexOfRing_of_vecCons, complexOfRing_of_vecEmpty, intCast_vecCons,
-    intCast_vecEmpty, Int.cast_ofNat, Int.cast_one, Int.cast_zero]
+    Matrix.empty_eq, Int.cast_ofNat, Int.cast_one, Int.cast_zero]
   exact ⟨⟨rfl, rfl⟩, rfl, rfl⟩
 
 theorem blocks'_eq_complexOfRing (s : Fin 2) (i : Fin 2) :
@@ -175,7 +172,7 @@ theorem blocks'_eq_complexOfRing (s : Fin 2) (i : Fin 2) :
   revert s i
   simp only [Fin.forall_fin_two, blocks', blocksInt', tensorC₁', tensorC₂, Matrix.cons_val_zero,
     Matrix.cons_val_one, complexOfRing_of_vecCons, complexOfRing_of_vecEmpty, intCast_vecCons,
-    intCast_vecEmpty, Int.cast_neg, Int.cast_ofNat, Int.cast_one, Int.cast_zero]
+    Matrix.empty_eq, Int.cast_neg, Int.cast_ofNat, Int.cast_one, Int.cast_zero]
   exact ⟨⟨rfl, rfl⟩, rfl, rfl⟩
 
 /-- The slot of `C₁` (or `C₁'`). -/
@@ -437,17 +434,8 @@ theorem tensorC₁'_eq (i : Fin 2) : tensorC₁' i = matY * tensorC₁ i * !![1,
   rw [tensorC₁_eq]
   fin_cases i <;> simp [tensorC₁', matY]
 
-theorem isNormal_tensorC₂ : Kraus.IsNormal tensorC₂ := by
-  refine Kraus.IsInjective.isNormal (Submodule.eq_top_of_forall_single_mem _ fun x y => ?_)
-  obtain rfl : x = 0 := Subsingleton.elim x 0
-  obtain rfl : y = 0 := Subsingleton.elim y 0
-  have h1 : Matrix.single (0 : Fin 1) (0 : Fin 1) (1 : ℂ) = tensorC₂ 0 := by
-    ext i j
-    obtain rfl : i = 0 := Subsingleton.elim i 0
-    obtain rfl : j = 0 := Subsingleton.elim j 0
-    simp [tensorC₂]
-  rw [h1]
-  exact Submodule.subset_span ⟨0, rfl⟩
+theorem isNormal_tensorC₂ : Kraus.IsNormal tensorC₂ :=
+  isNormal_of_bondOne 0 (by simp [tensorC₂])
 
 theorem isNormal_tensorC₁' : Kraus.IsNormal tensorC₁' := by
   refine isNormal_of_gaugeEquiv Multiplicity.isNormal_tensorC
@@ -541,7 +529,6 @@ theorem positionMatching_ord_slotC1 :
     intro h; have := congrFun h 0; simp at this
   · intro j hj v hv1 hv2
     have hj : j.val = 0 ∨ j.val = 1 := by
-      have := Fin.lt_def.1 hj
       have h2 : (redGt.ord (Sum.inl slotC1)).val = 2 := rfl
       omega
     rw [mem_flagVec_redG_one _ rfl] at hv1
@@ -562,7 +549,6 @@ theorem positionMatching_ord_zeroSlot :
   · rw [mem_flagVec_redG_one _ rfl]; norm_num
   · intro j hj
     exfalso
-    have := Fin.lt_def.1 hj
     have h0 : (redGt.ord zeroSlot).val = 0 := rfl
     omega
 
@@ -574,7 +560,6 @@ theorem positionMatching_ord_slotC2 :
   · rw [mem_flagVec_redG_two _ rfl]; norm_num
   · intro j hj v _ hv2
     have hj0 : j.val = 0 := by
-      have := Fin.lt_def.1 hj
       have h1 : (redGt.ord (Sum.inl slotC2)).val = 1 := rfl
       omega
     rw [mem_flagVec_redGt_one _ (by rw [Fin.val_succ, hj0])] at hv2
@@ -607,10 +592,8 @@ theorem flagVec_redG_redGt_and_matching :
     rw [mem_flagVec_redG_one k hk, Submodule.mem_span_pair]
     constructor
     · rintro ⟨h2, h3⟩
-      have e3 : v 3 = v 1 := by linear_combination h3
-      have e2 : v 2 = -v 0 - 2 * v 1 := by linear_combination h2 - h3
       refine ⟨2 * v 0 + 2 * v 1 + v 2 + v 3, v 3, ?_⟩
-      ext i; fin_cases i <;> simp [e2, e3] <;> ring
+      ext i; fin_cases i <;> simp <;> grind
     · rintro ⟨a, b, rfl⟩
       constructor <;> simp
   · ext v
@@ -618,31 +601,24 @@ theorem flagVec_redG_redGt_and_matching :
     simp_rw [Submodule.mem_span_pair]
     constructor
     · intro h3
-      have e3 : v 3 = v 1 := by linear_combination h3
       refine ⟨2 * v 0 + 2 * v 1 + v 2 + v 3, _, ⟨v 3, v 0 + v 1 + v 2 + v 3, rfl⟩, ?_⟩
-      ext i; fin_cases i <;> simp [e3] <;> ring
+      ext i; fin_cases i <;> simp <;> grind
     · rintro ⟨a, z, ⟨b, c, rfl⟩, rfl⟩
       simp
   · ext v
     rw [mem_flagVec_redGt_one k hk, Submodule.mem_span_singleton]
     constructor
     · rintro ⟨h1, h2, h3⟩
-      have e3 : v 3 = 0 := h3
-      have e1 : v 1 = 0 := by linear_combination -h1 - h2 + 3 * h3
-      have e2 : v 2 = -2 * v 0 := by linear_combination h2 - 2 * e1 - 2 * h3
       refine ⟨-v 0, ?_⟩
-      ext i; fin_cases i <;> simp [e1, e2, e3]
-      ring
+      ext i; fin_cases i <;> simp <;> grind
     · rintro ⟨a, rfl⟩
       refine ⟨?_, ?_, ?_⟩ <;> simp <;> ring
   · ext v
     rw [mem_flagVec_redGt_two k hk, Submodule.mem_span_pair]
     constructor
     · rintro ⟨h2, h3⟩
-      have e3 : v 3 = 0 := h3
-      have e2 : v 2 = -2 * v 0 - 2 * v 1 := by linear_combination h2 - 2 * h3
       refine ⟨3 * v 0 + 2 * v 1 + 2 * v 2 + 3 * v 3, -2 * v 0 - 3 * v 1 - v 2 + v 3, ?_⟩
-      ext i; fin_cases i <;> simp [e2, e3] <;> ring
+      ext i; fin_cases i <;> simp <;> grind
     · rintro ⟨a, b, rfl⟩
       constructor <;> simp
       ring
@@ -682,12 +658,9 @@ theorem flagVec_redG_two_inf_flagVec_redGt_two :
     Submodule.mem_span_singleton]
   constructor
   · rintro ⟨h3', h2, h3⟩
-    have e1 : v 1 = 0 := by linear_combination -h3' + h3
-    have e2 : v 2 = -2 * v 0 := by linear_combination h2 - 2 * e1 - 2 * h3
     refine ⟨-v 0, ?_⟩
     ext i
-    fin_cases i <;> simp [e1, e2, h3]
-    ring
+    fin_cases i <;> simp <;> grind
   · rintro ⟨a, rfl⟩
     refine ⟨?_, ?_, ?_⟩ <;> simp
     ring
@@ -764,10 +737,8 @@ theorem inf_sup_intertwiner_redG_redGt :
     rw [mem_flagVec_redG_one _ rfl, Submodule.mem_span_pair]
     constructor
     · rintro ⟨h2, h3⟩
-      have e3 : v 3 = v 1 := by linear_combination h3
-      have e2 : v 2 = -v 0 - 2 * v 1 := by linear_combination h2 - h3
       refine ⟨v 0 + 2 * v 1, v 1, ?_⟩
-      ext i; fin_cases i <;> simp [e2, e3] <;> ring
+      ext i; fin_cases i <;> simp <;> grind
     · rintro ⟨a, b, rfl⟩
       constructor <;> simp
       ring
@@ -792,22 +763,17 @@ theorem inf_sup_intertwiner_redG_redGt :
     rw [hU0] at hv
     obtain ⟨hv1, -⟩ := Submodule.mem_inf.1 hv
     rw [mem_flagVec_redGt_one _ rfl] at hv1
-    obtain ⟨h1, h2, h3⟩ := hv1
-    have e1 : v 1 = 0 := by linear_combination -h1 - h2 + 3 * h3
-    have e2 : v 2 = -2 * v 0 := by linear_combination h2 - 2 * e1 - 2 * h3
     rw [hWGt0, hWG0]
     ext i; fin_cases i
-    simp [toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four, e1, e2, h3]
-    ring
+    simp [toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+    grind
   · rw [hK0, flagVec_redG_one_inf_flagVec_redGt_one, finrank_bot]
   · intro v hv
     rw [hU2, mem_flagVec_redGt_two _ rfl] at hv
-    obtain ⟨h2, h3⟩ := hv
-    have e2 : v 2 = -2 * v 0 - 2 * v 1 := by linear_combination h2 - 2 * h3
     rw [hWGt2, hWG2]
     ext i; fin_cases i
-    simp [toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four, e2, h3]
-    ring
+    simp [toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+    grind
   · rw [hK2, flagVec_redG_two_inf_flagVec_redGt_two, finrank_span_singleton]
     intro h
     have := congrFun h 0

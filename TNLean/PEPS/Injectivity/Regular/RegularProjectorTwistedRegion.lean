@@ -217,7 +217,7 @@ theorem regularProjectorTwistedRegionMatrix_apply (R : Finset V) (u : Edge Γ �
 
 variable {d : ℕ}
 
-omit [Fintype V] [DecidableEq G] in
+omit [Fintype V] [DecidableEq G] [Group G] in
 /-- Encoding the group labels does not alter the prescribed boundary condition. -/
 theorem regionIncidentBoundaryLabel_regularGroup_iff
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)

@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[Updating one directed torus bond]%
     \label{def:peps_torus_directed_bond_update}
     \lean{TNLean.PEPS.torusDirectedBondTransport,
@@ -10,8 +14,11 @@
     For $a\in\{0,1\}$, define $u[a,p,t]$ by replacing the ordered coefficient
     of the corresponding bond by $t$ when its positive direction agrees
     with the ordering, and by $t^{-1}$ otherwise. Every other coefficient
-    is retained. These auxiliary coordinates include bonds crossing either
-    periodic seam; they support the string operations in
+    is retained. For $a=0$, with the values of $u$ in orange and the new one in red,
+    \begin{tnmath}
+        \[ u[0,p,t]\ =\ \tn[lattice, periodic=xy, gap=1.5]{ \sites{4}{3} \\ : matrix, dot, orange, label=none \at (x+.5,y) \for x=1..4, y=1..3 \\ : matrix, dot, orange, label=none \at (x,y+.5) \for x=1..4, y=1..3 \\ t : matrix, dot, red, label=above \at (2.5,2) \\ "$p$" \at (1.72,1.7) } \]
+    \end{tnmath}
+    Bonds crossing either periodic seam are included; see
     \cite[\S6.6]{Schuch2010PEPS}.
 \end{definition}
 
@@ -24,14 +31,12 @@
     \leanok
     \uses{def:peps_torus_directed_bond_update}
     For either axis $b$ and every native vertex $q$,
-    \begin{align}
+    \begin{align*}
         D_b(u[a,p,t];q)
          & =\begin{cases}t, & b=a\text{ and }q=p, \\D_b(u;q),&\text{otherwise}.
             \end{cases}
-    \end{align}
+    \end{align*}
     In particular, only the selected ordered coefficient changes.
-    This is a coefficient identity, not an assertion that an arbitrary
-    single-bond update is physically implementable.
 \end{lemma}
 
 \begin{proof}\leanok

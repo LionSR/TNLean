@@ -36,7 +36,7 @@ open ManyBody (Edge)
 
 noncomputable section
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (4 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
@@ -100,7 +100,7 @@ theorem torusThreePlaquetteFluxAssignment_eq_treeCycleAssignment (v : X) (t : Fi
       funext e
       simp [c, k, translatedThreePlaquetteCycleBond_eq_up, torusThreePlaquetteFluxAssignment]
 
-omit [NeZero width] [NeZero height] [Fact (2 < height)] in
+omit [Fact (2 < height)] in
 private theorem offset_injective (v : X) :
     Function.Injective (fun i : Fin 4 => v.1 + (i.val : ZMod width)) := by
   intro i j h

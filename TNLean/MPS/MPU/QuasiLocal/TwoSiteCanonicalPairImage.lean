@@ -97,7 +97,8 @@ private theorem bipartite_output_eq_interval (d k : ℕ) [NeZero d]
   change quasiLocalObservable (Fin k → Fin d) (leftPair 0 ∪ rightPair 0) _ = _
   apply congrArg (quasiLocalObservable (Fin k → Fin d) (leftPair 0 ∪ rightPair 0))
   apply EquivLike.injective (bipartiteLocalAlgebraEquiv (disjoint_leftPair_rightPair 0))
-  erw [StarAlgEquiv.apply_symm_apply]
+  rw [RingHom.coe_coe, StarAlgHom.coe_toAlgHom, StarAlgEquiv.toStarAlgHom_apply,
+    StarAlgEquiv.apply_symm_apply]
   ext row col
   have hcomp :
       (Config.splitEquiv intervalFourSubsetPairUnion

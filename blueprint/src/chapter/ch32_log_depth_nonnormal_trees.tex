@@ -1,14 +1,18 @@
 \section{Non-normal canonical states in double-logarithmic depth}
 \label{sec:ldp_nonnormal_trees}
 
-The paragraph ``Tree-RG circuit with measurements'' of
-\cite{Malz2024Preparation} gives double-logarithmic depth for short-range
-correlated states. Its paragraph ``Long-range MPS using measurements''
-prepares coherent sector labels before the blocked isometries. Combining
-these constructions on their common virtual support extends the
-measurement-assisted depth bound to the canonical non-normal class below.
-This is an enhancement of those constructions, not a claim that the source
-already proves the all-length statement in this form.
+\begin{tntensors}
+    \tndeclare{V_{\ell_1},V_{\ell_2},V_{\ell_M}}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{\omega_j}{matrix, orange}
+    \tndeclare{\widehat\phi_N}{state, gray, up[heavy]}
+    \tndeclare{\widehat V_N}{gate, yellow, up[heavy]}          % a whole tree of isometries
+    \tndeclare{\eta_N}{state, orange}
+\end{tntensors}
+The paragraphs ``Tree-RG circuit with measurements'' and ``Long-range MPS using
+measurements'' of \cite{Malz2024Preparation} give double-logarithmic depth for
+short-range correlated states, and coherent sector labels prepared before the
+blocked isometries. Both together, on their common virtual support, give
+double-logarithmic depth for the non-normal states below, which extends the source.
 
 \begin{lemma}[Inequivalence gives the mixed eigenvalue gap]
     \label{thm:ldp_inequivalent_mixed_gap}
@@ -46,10 +50,10 @@ already proves the all-length statement in this form.
     Let the pairs $\omega_j$ be orthonormal and $\sum_j|\alpha_j|^2=1$.
     Assume that, for the number $M$ of blocks, each product of the
     cyclic pairs $\omega_j$ is supported on $S^M$. Then
-    \begin{align*}
-        \sum_j\alpha_j\Bigl(\bigotimes_kV_{\ell_k}\Bigr)
-        \bigotimes_k\ket{\omega_j}_{R_kL_{k+1}}
-    \end{align*}
+    \begin{tnmath}
+        \[ \sum_j\alpha_j\;\tn[trace]{ & V_{\ell_1} & & & V_{\ell_2} & & & & V_{\ell_M} & \\
+                \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner } \]
+    \end{tnmath}
     is prepared in quantum depth at most $C(h+1)$.
 \end{lemma}
 \begin{proof}
@@ -60,10 +64,10 @@ already proves the all-length statement in this form.
     a final zero site. Thus their full physical configurations agree exactly
     with the tree-root windows even when an odd block leaves one terminal
     site outside the even leaf cutoff. The pair layer leaves all tree
-    interior scratch sites zero, so the supported compiler applies.
-    Compose the rounds and add their depths. For a fixed outcome
-    history, its scalar is common to all inputs in the zero-scratch
-    subspace. The endpoint specifies every physical site.
+    interior scratch sites zero, so the supported trees of
+    Lemma~\ref{thm:ldp_supported_tree_rounds} apply, and the depths add. For a
+    fixed outcome history, the scalar is common to all inputs in the zero-scratch
+    subspace, so the superposition over $j$ is preserved.
 \end{proof}
 
 \begin{lemma}[All-length compilation of exponential block approximations]
@@ -72,7 +76,7 @@ already proves the all-length statement in this form.
         MPSPreparation.natCast_mul_succ_le_mul_log,
         MPSPreparation.exists_two_pow_le}
     \leanok
-    \uses{thm:ldp_coherent_supported_blocks,lem:ldp_block_length_threshold_error}
+    \uses{thm:ldp_coherent_supported_blocks,lem:ldp_block_length_choice}
     Under the fixed tensor, support and eventual support-injectivity
     assumptions of Lemma~\ref{thm:ldp_coherent_supported_blocks},
     suppose a normalized target family has coherent supported block
@@ -101,32 +105,13 @@ already proves the all-length statement in this form.
     depth $C(h+1)$ has the required bound. For $N<4s$, exact synthesis
     on finitely many possible lengths is absorbed into the constant,
     since $\log(1+\log(N/\varepsilon))\ge\log(1+\log2)>0$.
-
-    % Formula: normalized target = Vhat_N eta_N on the one-block support.
-    % Source: supported polar factorization and the exact one-block pair.
-    % Boundary signature on each side: no input and one H_N physical output.
-    % Internal contraction: a chi-dimensional supported root state into Vhat_N.
-    % Vhat_N is the entire bounded-leaf tree, never a free N-site gate.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkzequation}
-            \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-                \tn[skin=box, ports={90:physical:$\mathcal H_N$}]{\widehat\phi_N}
-            \end{tenkz}
-            =
-            \begin{tenkz}[rows={wire,wire}, cols=1, bonds=none]
-                \tn[at=(1,1), skin=box, name=tree,
-                    ports={90:physical:$\mathcal H_N$,270:virtual}]{\widehat V_N}
-                \tn[at=(2,1), skin=box, name=root,
-                    ports={90:virtual:$\C^\chi$}]{\eta_N}
-                \tnwire{root.90}{tree.270}
-            \end{tenkz}
-        \end{tenkzequation}
-    \end{center}
-    Here $\widehat\phi_N=\phi_N/\|\phi_N\|$, and $\eta_N$ is the
-    normalized supported one-block input, including
-    the cyclic ordering of the two virtual legs. The box $\widehat V_N$
-    denotes the entire bounded-leaf tree, not one free $N$-site gate.
+    The normalized target of the one-block case is
+    \begin{tnmath}
+        \[ \tn{ \widehat\phi_N : up=\mathcal H_N } = \tn{ \widehat V_N : up=\mathcal H_N \\ \eta_N } \]
+    \end{tnmath}
+    Here $\widehat\phi_N=\phi_N/\|\phi_N\|$, $\eta_N\in\C^\chi$ is the
+    normalized supported one-block input, with the two virtual legs in cyclic
+    order, and $\widehat V_N$ is the entire bounded-leaf tree.
 \end{proof}
 
 \begin{lemma}[Non-normal canonical preparation in double-logarithmic depth]
@@ -135,7 +120,7 @@ already proves the all-length statement in this form.
         MPSPreparation.exists_isMeasurementConversion_repeatedBlockSum_le_log_log,
         MPSPreparation.exists_isMeasurementConversion_repeatedBlockSum_le_log_log_of_inequivalent}
     \leanok
-    \uses{thm:ldp_inequivalent_mixed_gap,thm:ldp_supported_loglog_compilation,def:ldp_repeated_block_sum,lem:ldp_common_mixed_gap,lem:ldp_overlapping_block_injectivity,thm:ldp_overlapping_unequal_blocks_error,lem:ldp_overlapping_one_block_chain}
+    \uses{thm:ldp_inequivalent_mixed_gap,def:ldp_repeated_block_sum,lem:ldp_normal_sectors_preparation}
     Let
     \begin{align*}
         A^i=\bigoplus_j\operatorname{diag}(\mu_{j,1},\ldots,\mu_{j,m_j})
@@ -158,25 +143,12 @@ already proves the all-length statement in this form.
 \end{lemma}
 \begin{proof}
     \leanok
-    For the unweighted direct sum $B=\bigoplus_jA_j$ and its
-    diagonal sector-pair support, the mixed gap gives eventual support
-    injectivity and the amplitude-uniform overlap estimate. With
-    $\alpha_j=\beta_j/(\sum_l|\beta_l|^2)^{1/2}$, nonvanishing of the
-    target implies that the coefficient vector is nonzero, without
-    requiring each coefficient to be nonzero. The embedded fixed-point
-    pairs are orthonormal, their cyclic products have the required
-    support, and the exact one-block pair gives the short accuracy branch,
-    so Lemma~\ref{thm:ldp_supported_loglog_compilation} applies.
-
-    The intermediate theorem accepts any identity
-    $\phi_N(A)=\sum_j\beta_j(N)\phi_N(A_j)$, so the coefficients need not
-    be powers for that interface. For the repeated-block form the trace
-    identity gives precisely the power sums above.
+    This is Lemma~\ref{lem:ldp_normal_sectors_preparation} for measurement
+    rounds and $f(x)=\log(x+1)$, applied to
+    $\phi_N(A)=\sum_j\beta_j(N)\phi_N(A_j)$ with the power sums $\beta_j(N)$ above.
+    Since $\phi_N(A)\ne0$, the vector $\beta(N)$ is nonzero.
 \end{proof}
 
 Only nearest-neighbour unitary layers contribute to $T$. Measurements,
 classical communication and on-site corrections are free, the number of
 rounds may grow with the tree height, and no outcome is postselected.
-The theorem concerns the given canonical block class. Passing from
-an arbitrary original tensor, including its periodicity and blocking data,
-is a separate statement.

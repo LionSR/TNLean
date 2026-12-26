@@ -58,8 +58,7 @@ theorem hamiltonian_parentRingInteraction_gap_ge_one_sub_of_open_gap
     (hmη : 2 * ((R : ℝ) - 1) ^ 2 ≤ (m : ℝ) * η)
     (hOpen : HasGapAboveKernel
       (parentChainInteraction A R (m + R - 1)).hamiltonian ((1 - η / 2 : ℝ)))
-    (N : ℕ) (hN : 2 * m ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (N : ℕ) [NeZero N] (hN : 2 * m ≤ N) :
     HasGapAboveKernel (parentRingInteraction A R N).hamiltonian (1 - η) := by
   have hR' : (1 : ℝ) ≤ R := by exact_mod_cast hR
   have hmR' : (R : ℝ) ≤ m := by exact_mod_cast hmR
@@ -85,9 +84,9 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_parentRingInteract
     [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) {η : ℝ}
     (hη : 0 < η) (hηone : η < 1) :
-    ∀ᶠ l : ℕ in atTop, ∀ (m : ℕ) (hm : l + 1 ≤ m),
+    ∀ᶠ l : ℕ in atTop, ∀ m : ℕ, l + 1 ≤ m →
       2 * (l : ℝ) ^ 2 ≤ (m : ℝ) * η →
-      ∀ (N : ℕ) (hN : 2 * m ≤ N), haveI : NeZero N := ⟨by omega⟩;
+      ∀ (N : ℕ) [NeZero N], 2 * m ≤ N →
       HasGapAboveKernel (parentRingInteraction A (l + 1) N).hamiltonian (1 - η) := by
   filter_upwards [hP.eventually_openChain_groundProjection_defect_mul_sqrt_lt hρ
     (div_pos hη (by norm_num : (0 : ℝ) < 4))] with l hl
@@ -104,7 +103,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_parentRingInteract
     intro K hK
     rw [openChainTailGroundProjection_comp_martingaleDifference]
     exact hDefect K
-  intro m hm hmη N hN
+  intro m hm hmη N _ hN
   refine hamiltonian_parentRingInteraction_gap_ge_one_sub_of_open_gap A (by omega) hm hη hηone
     (by simpa using hmη) ?_ N hN
   exact ManyBody.forall_hasEigenvalue_mono hcoef
@@ -118,16 +117,15 @@ Hamiltonian exactly, so the same interaction and chain-length bounds apply. -/
 theorem eventually_hamiltonian_parentRingInteraction_gap_ge_one_sub_of_isNormal
     [NeZero D] {A : MPTensor α (Fin D)} (hA : Kraus.IsNormal A)
     {η : ℝ} (hη : 0 < η) (hηone : η < 1) :
-    ∀ᶠ l : ℕ in atTop, ∀ (m : ℕ) (hm : l + 1 ≤ m),
+    ∀ᶠ l : ℕ in atTop, ∀ m : ℕ, l + 1 ≤ m →
       2 * (l : ℝ) ^ 2 ≤ (m : ℝ) * η →
-      ∀ (N : ℕ) (hN : 2 * m ≤ N), haveI : NeZero N := ⟨by omega⟩;
+      ∀ (N : ℕ) [NeZero N], 2 * m ≤ N →
       HasGapAboveKernel (parentRingInteraction A (l + 1) N).hamiltonian (1 - η) := by
   obtain ⟨B, _, ρ, _, _, _, hP, hρ, hGS, _, _⟩ :=
     exists_hasComplementaryFixedPointGap_gauge_of_isNormal hA
   filter_upwards [hP.eventually_parentRingInteraction_gap_ge_one_sub hρ hη hηone]
     with l hl
-  intro m hm hmη N hN
-  have : NeZero N := ⟨by omega⟩
+  intro m hm hmη N _ hN
   rw [hamiltonian_parentRingInteraction_eq_of_groundSpace_eq (hGS (l + 1)) N]
   exact hl m hm hmη N hN
 
@@ -138,7 +136,7 @@ orthogonal projectors with coefficient one, and the blocks need no normalization
 gap is at least \(1-\eta/2\), and a sufficiently long comparison window loses at most
 \(\eta/2\). -/
 theorem eventually_toTensorFromBlocks_hamiltonian_parentRingInteraction_gap_ge_one_sub_of_isNormal
-    {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+    {r : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) (hNormal : ∀ j, Kraus.IsNormal (A j))
     (hDistinct : BlocksNotGaugePhaseEquiv A)

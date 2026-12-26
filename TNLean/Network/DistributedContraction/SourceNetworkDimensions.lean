@@ -50,26 +50,6 @@ theorem card_alphabet_source_density (w : SourceCircuit X Y) (k : ℕ)
       (fun g ↦ w.branchLabels g.val × w.branchLabels g.val) k e
 
 open Classical in
-/-- A supplied uniform bound on the original branch counts bounds every
-constructed density link by the maximum of its square and the sample size.
-Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 565–579. -/
-theorem card_alphabet_source_density_le (w : SourceCircuit X Y) (k M : ℕ)
-    (hM : ∀ g : w.nonemptyGateLocations, Fintype.card (w.branchLabels g.val) ≤ M)
-    (e : DistributedOperatorContraction.Link
-      (Finset.univ : Finset w.nonemptyGateLocations)
-      (fun g ↦ w.participants g.val) (sourceGateRoot w)) :
-    Fintype.card (DistributedOperatorContraction.alphabet
-      (Finset.univ : Finset w.nonemptyGateLocations)
-      (fun g ↦ w.participants g.val) (sourceGateRoot w)
-      (fun g ↦ w.branchLabels g.val × w.branchLabels g.val) k e) ≤ max (M ^ 2) k := by
-  exact DistributedOperatorContraction.card_alphabet_le
-    (Finset.univ : Finset w.nonemptyGateLocations)
-    (fun g ↦ w.participants g.val) (sourceGateRoot w)
-    (fun g ↦ w.branchLabels g.val × w.branchLabels g.val) k (M ^ 2)
-    (fun g _ ↦ by
-      simpa only [Fintype.card_prod, pow_two] using mul_le_mul' (hM g) (hM g)) e
-
-open Classical in
 /-- Both endpoints of each density-network link belong to its original gate's
 participant set. Root membership is derived from the recorded nonempty gate.
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 581–588. -/

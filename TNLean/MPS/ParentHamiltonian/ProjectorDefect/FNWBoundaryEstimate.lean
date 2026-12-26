@@ -102,69 +102,6 @@ theorem fnwBoundaryMapCLM_eq_physicalSiteReverseES_comp
   simpa using hraw
 
 omit [DecidableEq α] in
-private theorem sum_tracePairing_evalWord
-    (K : α → Mat) (N : ℕ) (B C : Mat) :
-    ∑ σ : (Fin N → α),
-        Matrix.trace (Bᴴ * Kraus.evalWord K (List.ofFn σ)) *
-          star (Matrix.trace (Cᴴ * Kraus.evalWord K (List.ofFn σ))) =
-      ∑ i : Fin D, ∑ k : Fin D,
-        (Bᴴ * (Kraus.mapLM K ^ N) (Matrix.single i k 1) * C) i k := by
-  simp only [Kraus.mapLM_pow_apply]
-  have hpush : ∀ (i k : Fin D),
-      (Bᴴ * (∑ σ : (Fin N → α),
-        Kraus.evalWord K (List.ofFn σ) * Matrix.single i k (1 : ℂ) *
-          (Kraus.evalWord K (List.ofFn σ))ᴴ) * C) i k =
-      ∑ σ : (Fin N → α),
-        (Bᴴ * Kraus.evalWord K (List.ofFn σ)) i i *
-          ((Kraus.evalWord K (List.ofFn σ))ᴴ * C) k k := by
-    intro i k
-    have hdist : Bᴴ * (∑ σ : (Fin N → α),
-        Kraus.evalWord K (List.ofFn σ) * Matrix.single i k (1 : ℂ) *
-          (Kraus.evalWord K (List.ofFn σ))ᴴ) * C =
-        ∑ σ : (Fin N → α),
-          Bᴴ * Kraus.evalWord K (List.ofFn σ) * Matrix.single i k (1 : ℂ) *
-            ((Kraus.evalWord K (List.ofFn σ))ᴴ * C) := by
-      rw [Matrix.mul_sum, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun σ _ => ?_
-      simp only [Matrix.mul_assoc]
-    rw [hdist, Matrix.sum_apply]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    exact Matrix.entry_mul_single_mul
-      (Bᴴ * Kraus.evalWord K (List.ofFn σ))
-      ((Kraus.evalWord K (List.ofFn σ))ᴴ * C) i k
-  simp_rw [hpush]
-  rw [show (∑ i : Fin D, ∑ k : Fin D, ∑ σ : (Fin N → α),
-        (Bᴴ * Kraus.evalWord K (List.ofFn σ)) i i *
-          ((Kraus.evalWord K (List.ofFn σ))ᴴ * C) k k) =
-      ∑ σ : (Fin N → α), ∑ i : Fin D, ∑ k : Fin D,
-        (Bᴴ * Kraus.evalWord K (List.ofFn σ)) i i *
-          ((Kraus.evalWord K (List.ofFn σ))ᴴ * C) k k from by
-    simpa using Finset.sum_comm_cycle
-      (s := (Finset.univ : Finset (Fin D)))
-      (t := (Finset.univ : Finset (Fin D)))
-      (u := (Finset.univ : Finset (Fin N → α)))
-      (f := fun i k σ =>
-        (Bᴴ * Kraus.evalWord K (List.ofFn σ)) i i *
-          ((Kraus.evalWord K (List.ofFn σ))ᴴ * C) k k)]
-  congr 1
-  ext σ
-  rw [show (∑ i : Fin D, ∑ k : Fin D,
-        (Bᴴ * Kraus.evalWord K (List.ofFn σ)) i i *
-          ((Kraus.evalWord K (List.ofFn σ))ᴴ * C) k k) =
-      (∑ i, (Bᴴ * Kraus.evalWord K (List.ofFn σ)) i i) *
-        (∑ k, ((Kraus.evalWord K (List.ofFn σ))ᴴ * C) k k) from by
-    simpa using (Fintype.sum_mul_sum
-      (f := fun i : Fin D => (Bᴴ * Kraus.evalWord K (List.ofFn σ)) i i)
-      (g := fun k : Fin D => ((Kraus.evalWord K (List.ofFn σ))ᴴ * C) k k)).symm]
-  change Matrix.trace (Bᴴ * Kraus.evalWord K (List.ofFn σ)) *
-      star (Matrix.trace (Cᴴ * Kraus.evalWord K (List.ofFn σ))) =
-    Matrix.trace (Bᴴ * Kraus.evalWord K (List.ofFn σ)) *
-      Matrix.trace ((Kraus.evalWord K (List.ofFn σ))ᴴ * C)
-  congr 1
-  rw [← Matrix.trace_conjTranspose (Cᴴ * Kraus.evalWord K (List.ofFn σ))]
-  simp [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-
-omit [DecidableEq α] in
 private theorem sum_tracePairing_evalWord_source
     (K : α → Mat) (N : ℕ) (B C : Mat) :
     ∑ σ : (Fin N → α),
@@ -173,55 +110,16 @@ private theorem sum_tracePairing_evalWord_source
       ∑ i : Fin D, ∑ k : Fin D,
         ((Kraus.mapLM K ^ N)
           (Bᴴ * Matrix.single i k (1 : ℂ) * C)) i k := by
-  simp only [Kraus.mapLM_pow_apply]
-  have hpush : ∀ (i k : Fin D),
-      (∑ σ : (Fin N → α), Kraus.evalWord K (List.ofFn σ) *
-          (Bᴴ * Matrix.single i k (1 : ℂ) * C) *
-            (Kraus.evalWord K (List.ofFn σ))ᴴ) i k =
-        ∑ σ : (Fin N → α),
-          (Kraus.evalWord K (List.ofFn σ) * Bᴴ) i i *
-            (C * (Kraus.evalWord K (List.ofFn σ))ᴴ) k k := by
-    intro i k
-    rw [Matrix.sum_apply]
-    apply Finset.sum_congr rfl
-    intro σ _
-    let V : Mat := Kraus.evalWord K (List.ofFn σ)
-    change (V * (Bᴴ * Matrix.single i k (1 : ℂ) * C) * Vᴴ) i k =
-      (V * Bᴴ) i i * (C * Vᴴ) k k
-    have hmul : V * (Bᴴ * Matrix.single i k 1 * C) * Vᴴ =
-        (V * Bᴴ) * Matrix.single i k 1 * (C * Vᴴ) := by
-      simp only [Matrix.mul_assoc]
-    rw [hmul]
-    exact Matrix.entry_mul_single_mul (V * Bᴴ) (C * Vᴴ) i k
-  simp_rw [hpush]
-  rw [show (∑ i : Fin D, ∑ k : Fin D, ∑ σ : (Fin N → α),
-        (Kraus.evalWord K (List.ofFn σ) * Bᴴ) i i *
-          (C * (Kraus.evalWord K (List.ofFn σ))ᴴ) k k) =
-      ∑ σ : (Fin N → α), ∑ i : Fin D, ∑ k : Fin D,
-        (Kraus.evalWord K (List.ofFn σ) * Bᴴ) i i *
-          (C * (Kraus.evalWord K (List.ofFn σ))ᴴ) k k from by
-    simpa using Finset.sum_comm_cycle
-      (s := (Finset.univ : Finset (Fin D)))
-      (t := (Finset.univ : Finset (Fin D)))
-      (u := (Finset.univ : Finset (Fin N → α)))
-      (f := fun i k σ =>
-        (Kraus.evalWord K (List.ofFn σ) * Bᴴ) i i *
-          (C * (Kraus.evalWord K (List.ofFn σ))ᴴ) k k)]
-  congr 1
-  ext σ
-  rw [show (∑ i : Fin D, ∑ k : Fin D,
-        (Kraus.evalWord K (List.ofFn σ) * Bᴴ) i i *
-          (C * (Kraus.evalWord K (List.ofFn σ))ᴴ) k k) =
-      Matrix.trace (Kraus.evalWord K (List.ofFn σ) * Bᴴ) *
-        Matrix.trace (C * (Kraus.evalWord K (List.ofFn σ))ᴴ) from by
-    simpa [Matrix.trace] using (Fintype.sum_mul_sum
-      (f := fun i : Fin D => (Kraus.evalWord K (List.ofFn σ) * Bᴴ) i i)
-      (g := fun k : Fin D => (C * (Kraus.evalWord K (List.ofFn σ))ᴴ) k k)).symm]
-  rw [Matrix.trace_mul_comm (Kraus.evalWord K (List.ofFn σ)) Bᴴ]
-  congr 1
-  rw [← Matrix.trace_conjTranspose (Cᴴ * Kraus.evalWord K (List.ofFn σ))]
-  simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-  exact Matrix.trace_mul_comm (Kraus.evalWord K (List.ofFn σ))ᴴ C
+  have hentry (V : Mat) (i k : Fin D) :
+      (V * (Bᴴ * Matrix.single i k (1 : ℂ) * C) * Vᴴ) i k = (V * Bᴴ) i i * (C * Vᴴ) k k := by
+    rw [← Matrix.entry_mul_single_mul]
+    simp only [Matrix.mul_assoc]
+  simp only [Kraus.mapLM_pow_apply, Matrix.sum_apply, hentry]
+  rw [Finset.sum_comm_cycle]
+  refine Finset.sum_congr rfl fun σ _ ↦ ?_
+  rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+    Matrix.trace_mul_comm Bᴴ, Matrix.trace_mul_comm _ C]
+  exact Fintype.sum_mul_sum _ _
 
 omit [DecidableEq α] [Fintype α] in
 private theorem boundary_term_eq [Finite α]
@@ -245,21 +143,6 @@ private theorem boundary_term_eq [Finite α]
   exact congrArg₂ (· * ·) hB hC
 
 omit [DecidableEq α] in
-private theorem boundary_scalarProduct_formula
-    (A : MPTensor α (Fin D)) (N : ℕ) (B C : Mat) :
-    ∑ σ : (Fin N → α),
-        star (fnwBoundaryMap (fun μ => (A μ)ᴴ) N B σ) *
-          fnwBoundaryMap (fun μ => (A μ)ᴴ) N C σ =
-      ∑ i : Fin D, ∑ k : Fin D,
-        (Bᴴ * (fnwTransferMap A ^ N) (Matrix.single i k 1) * C) i k := by
-  classical
-  rw [show fnwTransferMap A = Kraus.mapLM (fun μ => (A μ)ᴴ) by rfl]
-  rw [← sum_tracePairing_evalWord (fun μ => (A μ)ᴴ) N B C]
-  congr 1
-  ext σ
-  exact boundary_term_eq A N B C σ
-
-omit [DecidableEq α] in
 private theorem boundary_scalarProduct_formula_source
     (A : MPTensor α (Fin D)) (N : ℕ) (B C : Mat) :
     ∑ σ : (Fin N → α),
@@ -274,21 +157,6 @@ private theorem boundary_scalarProduct_formula_source
   congr 1
   ext σ
   exact boundary_term_eq A N B C σ
-
-omit [DecidableEq α] in
-/-- Exact scalar-product formula from FNW 1992, equation (5.8), in TNLean
-coordinates \(A^\mu=v(\mu)^\dagger\), in Choi-reshuffled form. -/
-theorem inner_fnwBoundaryMapCLM
-    (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) (B C : Mat) :
-    weighted_matrix_norm_instances (Fin D) ρ hρ in
-    inner ℂ (fnwBoundaryMapCLM ρ hρ A N B)
-        (fnwBoundaryMapCLM ρ hρ A N C) =
-      ∑ i : Fin D, ∑ k : Fin D,
-        (Bᴴ * (fnwTransferMap A ^ N) (Matrix.single i k 1) * C) i k := by
-  classical
-  rw [PiLp.inner_apply]
-  simpa only [RCLike.inner_apply, starRingEnd_apply, fnwBoundaryMapCLM_apply,
-    mul_comm] using boundary_scalarProduct_formula A N B C
 
 omit [DecidableEq α] in
 /-- The source form of FNW 1992, equation (5.8).  The transfer power acts on
@@ -306,6 +174,23 @@ theorem inner_fnwBoundaryMapCLM_eq_sum_fnwTransferMap
   rw [PiLp.inner_apply]
   simpa only [RCLike.inner_apply, starRingEnd_apply, fnwBoundaryMapCLM_apply,
     mul_comm] using boundary_scalarProduct_formula_source A N B C
+
+omit [DecidableEq α] in
+/-- Exact scalar-product formula from FNW 1992, equation (5.8), in TNLean
+coordinates \(A^\mu=v(\mu)^\dagger\), in Choi-reshuffled form. -/
+theorem inner_fnwBoundaryMapCLM
+    (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) (B C : Mat) :
+    weighted_matrix_norm_instances (Fin D) ρ hρ in
+    inner ℂ (fnwBoundaryMapCLM ρ hρ A N B)
+        (fnwBoundaryMapCLM ρ hρ A N C) =
+      ∑ i : Fin D, ∑ k : Fin D,
+        (Bᴴ * (fnwTransferMap A ^ N) (Matrix.single i k 1) * C) i k := by
+  rw [inner_fnwBoundaryMapCLM_eq_sum_fnwTransferMap]
+  have h := LinearMap.trace_comp_comm' (R := ℂ)
+    ((LinearMap.mulLeft ℂ Bᴴ).comp (LinearMap.mulRight ℂ C)) (fnwTransferMap A ^ N)
+  rw [Matrix.linearMap_trace_eq_sum_apply_single, Matrix.linearMap_trace_eq_sum_apply_single] at h
+  simpa only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
+    Matrix.mul_assoc] using h
 
 private theorem sum_fnwLimitMap_rankOne
     (ρ : Mat) (htr : Matrix.trace ρ = 1) (B C : Mat) :

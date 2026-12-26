@@ -10,6 +10,13 @@ For the fusion and action equations of
 expresses operator multiplication and operator action as products in a
 single physical alphabet.
 
+\begin{tntensors}
+    \tndeclare{O,P,T_c,E(O),E(P),E(O P),E(T_c)}{mpo, orange, bond[orange]}
+    \tndeclare{A,B,A_c}{mps, gray}
+    \tndeclare{J(A),J(B),J(O\cdot A),J(A_c)}{mpo, gray}
+    \tndeclare{V_c}{matrix, taper-left, violet}
+    \tndeclare{W_c,W_b}{matrix, taper-right, violet}
+\end{tntensors}
 \begin{definition}[Corner and column padding]
     \leanok
     \label{def:glm_triangular_padding}
@@ -24,17 +31,13 @@ single physical alphabet.
     \uses{def:mpo_tensor,def:mps_tensor}
     Let $I=\{0,\ldots,d-1\}$ and adjoin a letter $\bullet$.
     For an operator tensor $O$ and a state tensor $A$, define operator
-    tensors $E(O)$ and $J(A)$ on $I\sqcup\{\bullet\}$ by
-    \begin{align}
-        E(O)^{ij}
-         & =\begin{cases}O^{ij},&i,j\in I,\\0,&\text{otherwise},\end{cases}
-        \label{eq:glm_padding_corner}                                              \\
-        J(A)^{ij}
-         & =\begin{cases}A^i,&i\in I,\ j=\bullet,\\0,&\text{otherwise}.\end{cases}
-        \label{eq:glm_padding_column}
-    \end{align}
-    The virtual bond spaces are unchanged. Both last physical rows vanish;
-    the last column of $E(O)$ and every original column of $J(A)$ vanish.
+    tensors $E(O)$ and $J(A)$ on $I\sqcup\{\bullet\}$, with the same bond
+    spaces, by their physical blocks. The rows are the output $i\in I$,
+    $i=\bullet$ and the columns the input $j\in I$, $j=\bullet$:
+    \begin{tnmath}
+        \[ \tn{ E(O) } = \begin{pmatrix} \tn{ O } & 0 \\ 0 & 0 \end{pmatrix}, \qquad
+            \tn{ J(A) } = \begin{pmatrix} 0 & \tn{ A } \\ 0 & 0 \end{pmatrix}. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Products of padded tensors]
@@ -47,44 +50,37 @@ single physical alphabet.
     \uses{def:glm_triangular_padding,def:mpdo_operator_product,def:mpug_action_tensor}
     For operator tensors $O,P$ and state tensors $A,B$ on the same original
     physical alphabet, the products obey
-    \begin{align}
-        E(O)E(P) & =E(OP),
-        \label{eq:glm_padding_operator_product} \\
-        E(O)J(A) & =J(O\cdot A),
-        \label{eq:glm_padding_action_product}   \\
-        J(A)E(O) & =0,
-        \label{eq:glm_padding_state_operator}   \\
-        J(A)J(B) & =0.
-        \label{eq:glm_padding_state_state}
-    \end{align}
-    Every equality retains the original ordered tensor product of virtual
-    bond spaces. No positivity of physical or virtual dimensions is needed.
+    \begin{tnmath}
+        \[ \tn{ E(O) \\ E(P) } = \tn{ E(O P) }, \qquad \tn{ E(O) \\ J(A) } = \tn{ J(O\cdot A) }, \qquad
+            \tn{ J(A) \\ E(O) } = 0 = \tn{ J(A) \\ J(B) }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:glm_triangular_padding,def:mpdo_operator_product,def:mpug_action_tensor}
-    Splitting the contracted physical index into $j\in I$ and $j=\bullet$
-    eliminates the last-index summand in the first two products, leaving
-    $\sum_j O^{ij}\otimes P^{jk}$ and $\sum_j O^{ij}\otimes A^j$ in their
-    retained corner or column. With $J(A)$ on the left, only $j=\bullet$
-    can contribute, and the last row of the right factor is zero.
+    Multiply the physical blocks:
+    \begin{tnmath}
+        \[ \tn{ E(O) \\ E(P) } = \begin{pmatrix} \tn{ O \\ P } & 0 \\ 0 & 0 \end{pmatrix}, \qquad
+            \tn{ E(O) \\ J(A) } = \begin{pmatrix} 0 & \tn{ O \\ A } \\ 0 & 0 \end{pmatrix}. \]
+    \end{tnmath}
+    On the left, $J(A)$ meets only the last row of the right factor, which is
+    zero.
 \end{proof}
 
-\begin{lemma}[Injectivity under physical padding]
+\begin{lemma}[Normality under physical padding]
     \leanok
-    \label{thm:glm_triangular_padding_injectivity}
-    \lean{MPOTensor.isInjective_operatorPhysicalPadding,
-        MPOTensor.isInjective_statePhysicalPadding}
-    \uses{def:glm_triangular_padding,def:injective}
-    If the matrices $O^{ij}$ span the full virtual matrix algebra, then
-    the matrices $E(O)^{ij}$ do so. If the matrices $A^i$ span that algebra,
-    then the matrices $J(A)^{ij}$ do so.
+    \label{thm:glm_triangular_padding_normality}
+    \lean{MPOTensor.isNormal_operatorPhysicalPadding,
+        MPOTensor.isNormal_statePhysicalPadding}
+    \uses{def:glm_triangular_padding,def:normal}
+    If $O$ is normal on its doubled physical alphabet, then so is $E(O)$.
+    If $A$ is normal, then so is $J(A)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:glm_triangular_padding,def:injective}
-    Every original letter is a retained padded letter, so the original
-    matrix span is contained in the padded matrix span.
+    \uses{def:glm_triangular_padding,def:normal}
+    Every original letter is a padded letter, so at each length the
+    span of the original words is contained in the span of the padded words.
 \end{proof}
 
 \begin{lemma}[Padding exact decompositions]
@@ -94,27 +90,19 @@ single physical alphabet.
         MPSTensor.IsBiorthogonalDecomposition.statePhysicalPadding}
     \uses{def:glm_triangular_padding,def:glm_boundary_decomposition}
     Let $c$ range over any finite set, possibly empty. Suppose rectangular
-    matrices satisfy $V_cW_c=\Id$ and $V_cW_b=0$ for $c\ne b$.
-    If $O^{ij}=\sum_c W_cT_c^{ij}V_c$, then
-    \begin{align}
-        E(O)^{ij} & =\sum_c W_cE(T_c)^{ij}V_c.
-        \label{eq:glm_padding_operator_decomposition}
-    \end{align}
-    If $B^i=\sum_c W_cA_c^iV_c$, then
-    \begin{align}
-        J(B)^{ij} & =\sum_c W_cJ(A_c)^{ij}V_c.
-        \label{eq:glm_padding_state_decomposition}
-    \end{align}
-    Thus both padded decompositions use the same target indices and the
-    same analysis and synthesis matrices, with no ambient completeness
-    requirement.
+    matrices satisfy $V_cW_c=\Id$ and $V_cW_b=0$ for $c\ne b$. Then
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ O } & = \sum_c\, \tn{ W_c & T_c & V_c } & & \Longrightarrow & \tn{ E(O) } & = \sum_c\, \tn{ W_c & E(T_c) & V_c }, \\
+            \tn{ B } & = \sum_c\, \tn{ W_c & A_c & V_c } & & \Longrightarrow & \tn{ J(B) } & = \sum_c\, \tn{ W_c & J(A_c) & V_c }.
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:glm_triangular_padding,def:glm_boundary_decomposition}
-    The equations for $V_cW_b$ are unchanged. At each retained physical
-    coordinate, reconstruction is the original letter identity; at every
-    other coordinate both sides are zero.
+    The one nonzero physical block is the hypothesis; in the others both sides
+    are zero.
 \end{proof}
 
 \begin{lemma}[Restriction of padded scalar gauges]
@@ -132,9 +120,7 @@ single physical alphabet.
 \begin{proof}
     \leanok
     \uses{def:glm_triangular_padding,def:gauge_phase_equiv}
-    Evaluating the scalar-gauge identity at the retained corner for
-    operators, or at the retained last-column entries for states, recovers
-    the original relation.
+    Take the nonzero physical block of the relation.
 \end{proof}
 
 \begin{lemma}[Separation of padded operators and states]
@@ -142,19 +128,19 @@ single physical alphabet.
     \label{thm:glm_triangular_padding_gauge_separation}
     \lean{MPOTensor.not_gaugePhaseEquiv_operatorPhysicalPadding_statePhysicalPadding,
         MPOTensor.not_gaugePhaseEquiv_statePhysicalPadding_operatorPhysicalPadding}
-    \uses{def:glm_triangular_padding,def:gauge_phase_equiv,def:injective}
+    \uses{def:glm_triangular_padding,def:gauge_phase_equiv,def:normal}
     Let the common virtual dimension be $D>0$.
-    If $A$ is injective, no invertible $X$ and nonzero scalar $\zeta$
+    If $A$ is normal, no invertible $X$ and nonzero scalar $\zeta$
     satisfy $J(A)^{ij}=\zeta X E(O)^{ij}X^{-1}$ for every physical pair.
-    If $O$ is injective on its doubled physical alphabet, no such $X,\zeta$
+    If $O$ is normal on its doubled physical alphabet, no such $X,\zeta$
     satisfy $E(O)^{ij}=\zeta X J(A)^{ij}X^{-1}$ for every physical pair.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:glm_triangular_padding,def:injective}
+    \uses{def:glm_triangular_padding,def:normal}
     In the first direction, the last column gives $A^i=0$ for every $i$.
     In the second direction, the retained corner gives $O^{ij}=0$ for
-    every $i,j$. Each conclusion makes the target letter span zero,
-    contradicting injectivity since the identity matrix has a nonzero
+    every $i,j$. Each conclusion makes every word of positive length in the
+    target zero, contradicting normality since the identity matrix has a nonzero
     diagonal entry when $D>0$.
 \end{proof}

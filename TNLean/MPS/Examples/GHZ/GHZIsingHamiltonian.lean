@@ -13,6 +13,7 @@ import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
 import TNLean.Algebra.CyclicSuccessor
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # GHZ state: the ferromagnetic Ising parent Hamiltonian and spectral gap
@@ -73,6 +74,11 @@ lines 432--455.
   `MPSTensor.isingHamiltonian_hasEigenvalue_firstExcited`,
   `MPSTensor.isingHamiltonian_isGapped_iff` :
   exact periodic spectral gap \(4\)
+* `MPSTensor.isingHamiltonian_add_field_unstable` : an arbitrarily weak field
+  \(\varepsilon\sum_i Z_i\) splits the two ground states by \(2\varepsilon N\); the gap is
+  exactly \(\min(2\varepsilon N, 4 + 2\varepsilon)\)
+* `MPSTensor.eventually_not_exists_isingHamiltonian_add_field_patch` : the conclusion of the
+  stability theorem fails for every \(\varepsilon > 0\)
 
 ## References
 * [arXiv:2011.12127](https://arxiv.org/abs/2011.12127) -- Cirac, Pérez-García,
@@ -166,72 +172,22 @@ of \(Z \otimes Z\). Source: arXiv:1210.6613, lines 449--455, and
 arXiv:2011.12127, lines 1194--1196. -/
 theorem ghz_groundSpace_two_eq_eigenspace :
     groundSpace ghzTensor 2 = Module.End.eigenspace isingZZ 1 := by
-  rw [ghz_groundSpace_two_eq_span]
-  apply le_antisymm
-  · refine Submodule.span_le.mpr fun v hv => ?_
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hv
-    rw [SetLike.mem_coe, Module.End.mem_eigenspace_iff, one_smul]
-    ext s
-    rw [Matrix.eq_vecCons_fin_two s, isingZZ_apply]
-    generalize s 0 = a
-    generalize s 1 = b
-    rcases hv with rfl | rfl <;> fin_cases a <;> fin_cases b <;> simp [twoSiteKet_apply_vec]
-  · intro v hv
-    rw [Module.End.mem_eigenspace_iff, one_smul] at hv
-    have h01 : v ![0, 1] = 0 := by
-      have h := congrFun hv ![0, 1]
-      simp only [isingZZ_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-        Fin.val_zero, Fin.val_one, zero_add, pow_one, neg_mul, one_mul] at h
-      linear_combination -h / 2
-    have h10 : v ![1, 0] = 0 := by
-      have h := congrFun hv ![1, 0]
-      simp only [isingZZ_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-        Fin.val_one, Fin.val_zero, add_zero, pow_one, neg_mul, one_mul] at h
-      linear_combination -h / 2
-    have hdecomp : v = v ![0, 0] • twoSiteKet 0 0 + v ![1, 1] • twoSiteKet 1 1 := by
-      ext s
-      rw [Matrix.eq_vecCons_fin_two s]
-      generalize s 0 = a
-      generalize s 1 = b
-      fin_cases a <;> fin_cases b <;>
-        simp [twoSiteKet_apply_vec, h01, h10]
-    rw [hdecomp]
-    exact Submodule.add_mem _
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+  ext v
+  rw [mem_ghz_groundSpace_two_iff, Module.End.mem_eigenspace_iff, one_smul, funext_iff]
+  refine forall_congr' fun s => ?_
+  rw [isingZZ_apply]
+  generalize s 0 = a
+  generalize s 1 = b
+  fin_cases a <;> fin_cases b <;> simp [neg_eq_self]
 
 /-- The two-site parent interaction of `ghzTensor` is \(\tfrac12(I - Z \otimes Z)\),
 the orthogonal projector onto the \(-1\) eigenspace of \(Z \otimes Z\).
 Source: arXiv:2011.12127, lines 1194--1196 and line 2205; arXiv:1210.6613,
 lines 449--455. -/
 theorem ghz_parentInteraction_two_eq :
-    parentInteraction ghzTensor 2 = (1 / 2 : ℂ) • (LinearMap.id - isingZZ) := by
-  set Q : NSiteSpace (Fin 2) 2 →ₗ[ℂ] NSiteSpace (Fin 2) 2 :=
-    (1 / 2 : ℂ) • (LinearMap.id - isingZZ) with hQ
-  refine (parentInteraction_eq_of_symm_idem_ker ?_ ?_ ?_).symm
-  · intro f g
-    refine Finset.sum_congr rfl fun s _ => ?_
-    simp only [hQ, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply, isingZZ_apply,
-      Pi.smul_apply, Pi.sub_apply, smul_eq_mul, map_mul, map_sub, map_div₀, map_one, map_ofNat,
-      map_pow, map_neg]
-    ring
-  · intro v
-    have hsq : isingZZ (isingZZ v) = v := LinearMap.congr_fun isingZZ_comp_self v
-    simp only [hQ, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply, map_smul,
-      map_sub, hsq]
-    module
-  · intro v
-    rw [ghz_groundSpace_two_eq_eigenspace, Module.End.mem_eigenspace_iff, one_smul, hQ]
-    constructor
-    · intro h
-      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply]
-      change (1 / 2 : ℂ) • (v - isingZZ v) = 0
-      rw [h, sub_self, smul_zero]
-    · intro h
-      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply] at h
-      have hsub : v - isingZZ v = 0 :=
-        (smul_eq_zero.mp h).resolve_left (by norm_num)
-      exact (sub_eq_zero.mp hsub).symm
+    parentInteraction ghzTensor 2 = (1 / 2 : ℂ) • (LinearMap.id - isingZZ) :=
+  parentInteraction_eq_of_isHermitian_involution isingZZ_toMatrix'_isHermitian isingZZ_comp_self
+    ghz_groundSpace_two_eq_eigenspace
 
 /-- Bridge: shifting the two-site Ising interaction \(-(Z \otimes Z)\) by the
 identity and halving gives the canonical two-site GHZ parent interaction:
@@ -312,7 +268,7 @@ theorem isingHamiltonian_eq_diagonal {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
       ext
       simp [Fin.val_add, Nat.mod_eq_of_lt (by omega : 1 < N)]
     rw [h0, h1]
-  rw [isingHamiltonian, ManyBody.Interaction.hamiltonian]
+  rw [isingHamiltonian, ManyBody.LocalInteraction.hamiltonian]
   simp_rw [hterm]
   ext σ τ
   by_cases hστ : σ = τ
@@ -325,22 +281,11 @@ theorem isingHamiltonian_eq_diagonal {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
 Source: arXiv:2011.12127, lines 1194--1196 and line 2205. -/
 theorem isingHamiltonian_add_eq_parentHamiltonian {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     isingHamiltonian N + (N : ℂ) • 1 =
-      (2 : ℂ) • (parentRingInteraction ghzTensor 2 N).hamiltonian := by
-  have hloc : LinearMap.toMatrix' isingTwoSite + 1 =
-      (2 : ℂ) • LinearMap.toMatrix' (parentInteraction ghzTensor 2) := by
+      (2 : ℂ) • (parentRingInteraction ghzTensor 2 N).hamiltonian :=
+  hamiltonian_translationInvariant_add_eq_smul_parentHamiltonian hN <| by
     rw [← isingTwoSite_shift_eq_parentInteraction, map_smul, map_add, LinearMap.toMatrix'_id,
       smul_smul]
     norm_num
-  have hsum :
-      (ManyBody.Interaction.translationInvariant (α := Fin 2) N
-          (LinearMap.toMatrix' isingTwoSite + 1)).hamiltonian =
-        isingHamiltonian N + (N : ℂ) • 1 := by
-    simp only [ManyBody.Interaction.hamiltonian,
-      ManyBody.Interaction.translationInvariant_term_add,
-      ManyBody.Interaction.translationInvariant_term_one hN, Finset.sum_add_distrib,
-      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_smul_eq_nsmul]
-    rfl
-  rw [← hsum, hloc, ManyBody.Interaction.hamiltonian_translationInvariant_smul]
 
 /-! ### Ground energy and twofold-degenerate ground space -/
 
@@ -353,17 +298,10 @@ theorem isingHamiltonian_groundSpace_eq {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
       Submodule.span ℂ
         ({WithLp.toLp 2 (constantKet 0 N), WithLp.toLp 2 (constantKet 1 N)} :
           Set (EuclideanSpace ℂ (Fin N → Fin 2))) := by
-  have hgs : ManyBody.groundSpace (isingHamiltonian N) (-(N : ℝ)) =
-      ManyBody.groundSpace (parentRingInteraction ghzTensor 2 N).hamiltonian 0 := by
-    rw [← ManyBody.groundSpace_sub_smul_one_self (isingHamiltonian N) (-(N : ℝ))]
-    have hsub : isingHamiltonian N - ((-(N : ℝ) : ℝ) : ℂ) • (1 : Matrix _ _ ℂ) =
-        (2 : ℂ) • (parentRingInteraction ghzTensor 2 N).hamiltonian := by
-      simpa [sub_neg_eq_add] using isingHamiltonian_add_eq_parentHamiltonian hN
-    rw [hsub]
-    simpa using ManyBody.groundSpace_smul (c := (2 : ℝ)) (by norm_num)
-      (parentRingInteraction ghzTensor 2 N).hamiltonian 0
-  rw [hgs, groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace ghzTensor
-    (by omega) hN, ghz_chainGroundSpace_two_eq_constant_span hN, Submodule.map_span]
+  have hgs := groundSpace_neg_eq_of_add_eq_smul_parentHamiltonian (c := N) (s := 2) two_ne_zero
+    (by simpa using isingHamiltonian_add_eq_parentHamiltonian hN)
+  rw [hgs, groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace ghzTensor hN,
+    ghz_chainGroundSpace_two_eq_constant_span hN, Submodule.map_span]
   rw [Set.image_insert_eq, Set.image_singleton]
   rfl
 
@@ -376,7 +314,7 @@ theorem isingHamiltonian_ker_add_eq_span {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
         ({constantKet 0 N, constantKet 1 N} : Set (NSiteSpace (Fin 2) N)) := by
   rw [isingHamiltonian_add_eq_parentHamiltonian hN, map_smul,
     LinearMap.ker_smul _ _ (by norm_num : (2 : ℂ) ≠ 0),
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace ghzTensor (by omega) hN,
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace ghzTensor hN,
     ghz_chainGroundSpace_two_eq_constant_span hN]
 
 /-- The ground space of the periodic ferromagnetic Ising Hamiltonian on
@@ -406,13 +344,10 @@ theorem isingHamiltonian_groundSpace_finrank {N : ℕ} [NeZero N] (hN : 2 ≤ N)
 
 /-- The ground energy \(-N\) is attained on every ring of \(N \ge 2\) qubits. -/
 theorem isingHamiltonian_hasEigenvalue_ground {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
-    Module.End.HasEigenvalue (Matrix.toEuclideanLin (isingHamiltonian N)) (-(N : ℂ)) :=
-  hasEigenvalue_of_eigenspace_finrank_ne_zero <| by
-    have hdim := isingHamiltonian_groundSpace_finrank hN
-    change Module.finrank ℂ (Module.End.eigenspace (Matrix.toEuclideanLin (isingHamiltonian N))
-      ((-(N : ℝ) : ℝ) : ℂ)) = 2 at hdim
-    rw [Complex.ofReal_neg, Complex.ofReal_natCast] at hdim
-    omega
+    Module.End.HasEigenvalue (Matrix.toEuclideanLin (isingHamiltonian N)) (-(N : ℂ)) := by
+  simpa using hasEigenvalue_of_eigenspace_finrank_ne_zero
+    (T := Matrix.toEuclideanLin (isingHamiltonian N)) (μ := ((-(N : ℝ) : ℝ) : ℂ))
+    ((isingHamiltonian_groundSpace_finrank hN).trans_ne two_ne_zero)
 
 /-! ### Exact periodic spectral gap -/
 
@@ -483,11 +418,11 @@ private lemma isingHamiltonian_eq_diagonal_domainWalls {N : ℕ} [NeZero N] (hN 
   push_cast
   rfl
 
-/-- The single-spin-flip configuration \(\ket{1 0 \cdots 0}\) has exactly two
-domain walls on a ring of \(N \ge 2\) qubits. -/
-private lemma exists_card_domainWalls_eq_two {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
-    ∃ σ : Fin N → Fin 2, (domainWalls σ).card = 2 := by
-  let σ₁ : Fin N → Fin 2 := Function.update (fun _ => 0) 0 1
+/-- A constant configuration with one flipped spin has exactly two domain walls on a ring of
+\(N \ge 2\) qubits. -/
+private lemma card_domainWalls_update {N : ℕ} [NeZero N] (hN : 2 ≤ N) {a b : Fin 2}
+    (hab : a ≠ b) : (domainWalls (Function.update (fun _ : Fin N ↦ a) 0 b)).card = 2 := by
+  let σ₁ : Fin N → Fin 2 := Function.update (fun _ => a) 0 b
   have h1ne0 : (1 : Fin N) ≠ 0 := Fin.one_ne_zero_of_two_le hN
   have hneg1ne0 : (-1 : Fin N) ≠ 0 := by
     intro h
@@ -498,13 +433,13 @@ private lemma exists_card_domainWalls_eq_two {N : ℕ} [NeZero N] (hN : 2 ≤ N)
       Finset.mem_singleton]
     by_cases hi0 : i = 0
     · subst hi0
-      simp [σ₁, h1ne0]
+      simp [σ₁, h1ne0, hab.symm]
     · by_cases hi1 : i + 1 = 0
       · have heq : i = -1 := eq_neg_of_add_eq_zero_left hi1
-        simp [σ₁, heq, hneg1ne0]
+        simp [σ₁, heq, hneg1ne0, hab]
       · have hne : i ≠ -1 := fun h => hi1 (by rw [h, neg_add_cancel])
         simp [σ₁, hi0, hi1, hne]
-  exact ⟨σ₁, by rw [hdw, Finset.card_pair hneg1ne0.symm]⟩
+  exact hdw ▸ Finset.card_pair hneg1ne0.symm
 
 /-- Every eigenvalue of the periodic ferromagnetic Ising Hamiltonian on
 \(N \ge 2\) qubits is real and at least \(-N\). -/
@@ -522,8 +457,8 @@ theorem isingHamiltonian_hasEigenvalue_firstExcited {N : ℕ} [NeZero N] (hN : 2
     Module.End.HasEigenvalue (Matrix.toEuclideanLin (isingHamiltonian N)) (-(N : ℂ) + 4) := by
   rw [isingHamiltonian_eq_diagonal_domainWalls hN,
     ManyBody.hasEigenvalue_toEuclideanLin_diagonal_iff]
-  obtain ⟨σ, hσ⟩ := exists_card_domainWalls_eq_two hN
-  exact ⟨σ, by rw [hσ]; norm_num⟩
+  have hσ := card_domainWalls_update hN zero_ne_one
+  exact ⟨_, by rw [hσ]; norm_num⟩
 
 /-- On a periodic ring of \(N \ge 2\) qubits, the exact spectral gap of the
 ferromagnetic Ising Hamiltonian above its ground energy \(-N\) is \(4\):
@@ -534,8 +469,8 @@ theorem isingHamiltonian_isGapped_iff {N : ℕ} [NeZero N] (hN : 2 ≤ N) {Δ : 
   rw [isingHamiltonian_eq_diagonal_domainWalls hN, ManyBody.isGapped_diagonal_iff]
   constructor
   · rintro ⟨-, h⟩
-    obtain ⟨σ, hσ⟩ := exists_card_domainWalls_eq_two hN
-    have h1 := h σ
+    have hσ := card_domainWalls_update hN zero_ne_one
+    have h1 := h (Function.update (fun _ => 0) 0 1)
     rw [hσ] at h1
     rcases h1 with h1 | h1 <;> push_cast at h1 <;> linarith
   · refine fun hΔ => ⟨⟨fun _ => 0, by simp [domainWalls]⟩, fun σ => ?_⟩
@@ -550,6 +485,217 @@ is gapped at ground energy \(-N\) with spectral gap at least \(4\). -/
 theorem isingHamiltonian_isGapped {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     ManyBody.IsGapped (isingHamiltonian N) (-(N : ℝ)) 4 :=
   (isingHamiltonian_isGapped_iff hN).mpr le_rfl
+
+/-! ### Instability under a longitudinal field -/
+
+/-- The matrix of \(Z\) at site \(i\) is diagonal with entries \((-1)^{\sigma_i}\). -/
+private lemma siteOperator_pauliZ_toMatrix'_eq_diagonal {N : ℕ} (i : Fin N) :
+    LinearMap.toMatrix' (siteOperator (N := N) pauliZ i) =
+      Matrix.diagonal fun σ : Fin N → Fin 2 => (-1 : ℂ) ^ (σ i).val := by
+  apply Matrix.toLin'.injective
+  refine LinearMap.ext fun v => funext fun σ => ?_
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix',
+    Matrix.mulVecLin_apply, Matrix.mulVec_diagonal, siteOperator_apply, Fin.sum_univ_two]
+  have h (a : Fin 2) (ha : σ i = a) : Function.update σ i a = σ := by
+    rw [← ha, Function.update_eq_self]
+  rcases Fin.exists_fin_two.mp ⟨σ i, rfl⟩ with h0 | h1
+  · simp [h0, h 0 h0, pauliZ]
+  · simp [h1, h 1 h1, pauliZ]
+
+/-- In a longitudinal field the Ising Hamiltonian is diagonal; the energy of \(\sigma\) exceeds
+that of \(1\cdots1\) by twice the number of domain walls plus \(2\varepsilon\) for each
+zero of \(\sigma\). -/
+private lemma isingHamiltonian_add_field_eq_diagonal {N : ℕ} [NeZero N] (hN : 2 ≤ N) (ε : ℝ) :
+    isingHamiltonian N + (ε : ℂ) • ∑ i, LinearMap.toMatrix' (siteOperator (N := N) pauliZ i) =
+      Matrix.diagonal fun σ => ((-(N * (1 + ε)) + 2 * ((domainWalls σ).card : ℝ) +
+        2 * ε * ((Finset.univ.filter fun i => σ i = 0).card : ℝ) : ℝ) : ℂ) := by
+  simp_rw [isingHamiltonian_eq_diagonal_domainWalls hN, siteOperator_pauliZ_toMatrix'_eq_diagonal]
+  have hsum (σ : Fin N → Fin 2) : ∑ i, (-1 : ℂ) ^ (σ i).val =
+      -(N : ℂ) + 2 * ((Finset.univ.filter fun i => σ i = 0).card : ℂ) := by
+    have hterm i : (-1 : ℂ) ^ (σ i).val = -1 + if σ i = 0 then 2 else 0 := by
+      generalize σ i = a
+      fin_cases a <;> norm_num
+    simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_ite]
+    simp [mul_comm]
+  ext σ τ
+  simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sum_apply, Matrix.diagonal_apply]
+  split_ifs with h
+  · rw [hsum, smul_eq_mul]
+    push_cast
+    ring
+  · simp
+
+/-- In the field \(\varepsilon\sum_iZ_i\), \(\varepsilon>0\), every configuration other than
+\(1\cdots1\) has an excitation energy of at least \(\min(2\varepsilon N, 4+2\varepsilon)\). -/
+private lemma min_le_field_excitation {N : ℕ} [NeZero N] {ε : ℝ} (hε : 0 < ε)
+    {σ : Fin N → Fin 2} (hσ : σ ≠ fun _ => 1) :
+    min (2 * ε * N) (4 + 2 * ε) ≤ 2 * ((domainWalls σ).card : ℝ) +
+      2 * ε * ((Finset.univ.filter fun i => σ i = 0).card : ℝ) := by
+  obtain ⟨j, hj⟩ : ∃ j, σ j = 0 := by
+    by_contra! h
+    exact hσ (funext fun i => (Fin.exists_fin_two.mp ⟨σ i, rfl⟩).resolve_left (h i))
+  obtain ⟨k, hk⟩ := even_card_domainWalls σ
+  rcases k.eq_zero_or_pos with h0 | hpos
+  · have hconst i : σ (i + 1) = σ i := by
+      have : i ∉ domainWalls σ := by
+        rw [Finset.card_eq_zero.mp (by omega : (domainWalls σ).card = 0)]
+        exact Finset.notMem_empty i
+      simpa [domainWalls, eq_comm] using this
+    have hall i : σ i = σ 0 := by
+      have hnat (n : ℕ) (hn : n < N) : σ ⟨n, hn⟩ = σ 0 := by
+        induction n with
+        | zero => rfl
+        | succ n ih =>
+          rw [← ih (by omega), ← hconst ⟨n, by omega⟩]
+          exact congrArg σ (Fin.ext (Fin.val_add_one_of_lt' (i := ⟨n, by omega⟩) hn).symm)
+      exact hnat i.val i.isLt
+    refine (min_le_left _ _).trans ?_
+    simp [hall, (hall j).symm.trans hj, hk, h0]
+  · refine (min_le_right _ _).trans ?_
+    have hwalls : (2 : ℝ) ≤ (domainWalls σ).card := by exact_mod_cast (by omega)
+    have hzeros : (1 : ℝ) ≤ (Finset.univ.filter fun i => σ i = 0).card := by
+      exact_mod_cast Finset.card_pos.mpr ⟨j, by simp [hj]⟩
+    nlinarith
+
+/-- **The parent Hamiltonian of the GHZ state is not stable.** In an arbitrarily weak field
+\(\varepsilon \sum_i Z_i\), \(\varepsilon > 0\), the two ground states of the Ising ring split:
+the ground space is spanned by \(\ket{1}^{\otimes N}\) alone, the gap is exactly
+\(\min(2\varepsilon N, 4 + 2\varepsilon)\), and \(\ket{0}^{\otimes N}\) has energy
+\(2\varepsilon N\) above the ground energy, which is unbounded in \(N\). Source:
+arXiv:2011.12127, line 2205 ("whose two-fold degenerate ground space is susceptible to small
+perturbations"). -/
+theorem isingHamiltonian_add_field_unstable {N : ℕ} [NeZero N] (hN : 2 ≤ N) {ε : ℝ}
+    (hε : 0 < ε) :
+    let H := isingHamiltonian N +
+      (ε : ℂ) • ∑ i, LinearMap.toMatrix' (siteOperator (N := N) pauliZ i)
+    let E₀ : ℝ := -(N * (1 + ε))
+    (∀ Δ : ℝ, ManyBody.IsGapped H E₀ Δ ↔ Δ ≤ min (2 * ε * N) (4 + 2 * ε)) ∧
+      ManyBody.groundSpace H E₀ = Submodule.span ℂ {WithLp.toLp 2 (constantKet 1 N)} ∧
+      WithLp.toLp 2 (constantKet 0 N) ∈ ManyBody.groundSpace H (E₀ + 2 * ε * N) := by
+  dsimp only
+  rw [isingHamiltonian_add_field_eq_diagonal hN]
+  have hwall (a : Fin 2) : (domainWalls fun _ : Fin N => a).card = 0 := by simp [domainWalls]
+  have hN0 : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
+  have hmin : 0 < min (2 * ε * N) (4 + 2 * ε) := lt_min (by positivity) (by positivity)
+  refine ⟨fun Δ => ?_, ?_, ?_⟩
+  · rw [ManyBody.isGapped_diagonal_iff]
+    refine ⟨fun ⟨_, h⟩ => le_min ?_ ?_, fun hΔ => ⟨⟨fun _ => 1, by simp [hwall]⟩, fun σ => ?_⟩⟩
+    · have h1 := h fun _ => 0
+      simp only [hwall, Finset.filter_true, Finset.card_univ, Fintype.card_fin] at h1
+      have : 0 < 2 * ε * N := by positivity
+      rcases h1 with h1 | h1 <;> push_cast at h1 <;> linarith
+    · have h1 := h (Function.update (fun _ => 1) 0 0)
+      have hzero : (Finset.univ.filter fun i : Fin N =>
+          Function.update (fun _ => (1 : Fin 2)) 0 0 i = 0) = {0} := by
+        ext i
+        by_cases hi : i = 0 <;> simp [hi]
+      rw [card_domainWalls_update hN one_ne_zero, hzero, Finset.card_singleton] at h1
+      rcases h1 with h1 | h1 <;> push_cast at h1 <;> linarith
+    · by_cases hσ : σ = fun _ => 1
+      · exact .inl (by simp [hσ, hwall])
+      · exact .inr (by linarith [min_le_field_excitation hε hσ])
+  · ext ψ
+    rw [ManyBody.mem_groundSpace_diagonal_iff, Submodule.mem_span_singleton]
+    constructor
+    · refine fun h => ⟨ψ fun _ => 1, ?_⟩
+      ext σ
+      by_cases hσ : σ = fun _ => 1
+      · simp [hσ, constantKet]
+      · rw [h σ (by
+          rw [Ne, Complex.ofReal_inj]
+          linarith [min_le_field_excitation hε hσ])]
+        simp [constantKet, hσ]
+    · rintro ⟨c, rfl⟩ σ hσ
+      have hne : σ ≠ fun _ => 1 := by
+        rintro rfl
+        exact hσ (by simp [hwall])
+      simp [constantKet, hne]
+  · rw [ManyBody.mem_groundSpace_diagonal_iff]
+    intro σ hσ
+    have hne : σ ≠ fun _ => 0 := by
+      rintro rfl
+      exact hσ (by simp [hwall])
+    simp [constantKet, hne]
+
+open scoped Matrix.Norms.L2Operator MatrixOrder
+
+/-- Let a projection of rank two commute with a diagonal matrix. If the energies on its range are
+within `ε` of `e` and those on its kernel are at least `e + γ` with `ε < γ`, the two lowest
+energies differ by at most `2 ε`. -/
+private lemma le_two_mul_of_patch {n : Type*} [Fintype n] [DecidableEq n] {d : n → ℝ} {k₀ : n}
+    {Δ e ε γ : ℝ} (hd : ∀ k, k ≠ k₀ → d k₀ + Δ ≤ d k) (hΔ : 0 ≤ Δ) (hεγ : ε < γ)
+    {P : Matrix n n ℂ} (hP : IsStarProjection P) (hc : Commute (diagonal fun k ↦ (d k : ℂ)) P)
+    (htr : P.trace = 2) (hnorm : ‖(diagonal (fun k ↦ (d k : ℂ)) - (e : ℂ) • 1) * P‖ ≤ ε)
+    (hrest : ((e + γ : ℝ) : ℂ) • (1 - P) ≤ diagonal (fun k ↦ (d k : ℂ)) * (1 - P)) :
+    Δ ≤ 2 * ε := by
+  -- a basis vector that is not in the kernel of the projection has an energy near `e`
+  have hnear (k : n) (hk : P k k ≠ 0) : |d k - e| ≤ ε := by
+    have hcol : 0 < ‖WithLp.toLp 2 (P.col k)‖ := norm_pos_iff.mpr fun h0 ↦ hk <| by
+      simpa using congrArg (fun v : EuclideanSpace ℂ n ↦ v k) h0
+    have hPP : P *ᵥ P.col k = P.col k := by
+      ext j
+      simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using
+        congrFun (congrFun hP.isIdempotentElem.eq j) k
+    have hmul : ((diagonal (fun k ↦ (d k : ℂ)) - (e : ℂ) • 1) * P) *ᵥ P.col k =
+        ((d k - e : ℝ) : ℂ) • P.col k := by
+      rw [← Matrix.mulVec_mulVec, hPP]
+      ext j
+      have := congrFun (congrFun hc.eq j) k
+      rw [diagonal_mul, mul_diagonal] at this
+      simp [Matrix.sub_mulVec, mulVec_diagonal, Matrix.smul_mulVec, this]
+      ring
+    have h : ‖WithLp.toLp 2 (((diagonal (fun k ↦ (d k : ℂ)) - (e : ℂ) • 1) * P) *ᵥ P.col k)‖ ≤ _ :=
+      Matrix.l2_opNorm_mulVec ((diagonal (fun k ↦ (d k : ℂ)) - (e : ℂ) • 1) * P)
+      (WithLp.toLp 2 (P.col k))
+    rw [hmul, WithLp.toLp_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs] at h
+    exact le_of_mul_le_mul_right (h.trans (by gcongr)) hcol
+  have hdiag {A B : Matrix n n ℂ} (h : A ≤ B) (k : n) : A k k ≤ B k k := by
+    simpa using (Matrix.le_iff.mp h).diag_nonneg (i := k)
+  have h1 (k : n) : 0 ≤ 1 - P k k := by simpa using hdiag hP.one_sub.nonneg k
+  obtain ⟨k, hk, hkP⟩ : ∃ k, k ≠ k₀ ∧ P k k ≠ 0 := by
+    by_contra! H
+    have : P k₀ k₀ = 2 := by
+      rw [← htr]
+      exact (Finset.sum_eq_single (f := fun k ↦ P k k) k₀ (fun k _ hk ↦ H k hk) (by simp)).symm
+    have h2 := h1 k₀
+    rw [this, Complex.le_def] at h2
+    norm_num at h2
+  have h2 := abs_le.mp (hnear k hkP)
+  have h3 : P k₀ k₀ ≠ 0 := by
+    intro h0
+    have h4 := hdiag hrest k₀
+    rw [diagonal_mul, Matrix.smul_apply, Matrix.sub_apply, h0] at h4
+    simp only [Matrix.one_apply_eq, sub_zero, smul_eq_mul, mul_one, Complex.real_le_real] at h4
+    linarith [hd k hk]
+  linarith [hd k hk, abs_le.mp (hnear k₀ h3)]
+
+/-- **The conclusion of the stability theorem fails for the GHZ parent Hamiltonian.** For every
+field strength \(\varepsilon>0\) and all long rings there is no patch of the spectrum of dimension
+two, the dimension of the ground space at \(\varepsilon=0\), whose width tends to zero with the
+length and which is separated from the rest of the spectrum by a gap independent of the length.
+Such a patch is the conclusion of Michalakis and Zwolak, arXiv:1109.1588, Theorem
+`thm:main_result` (`ManyBody.exists_gap_stability`). Source: arXiv:2011.12127, line 2205. -/
+theorem eventually_not_exists_isingHamiltonian_add_field_patch {ε : ℝ} (hε : 0 < ε) {γ : ℝ}
+    (hγ : 0 < γ) {w : ℕ → ℝ} (hw : Filter.Tendsto w Filter.atTop (nhds 0)) :
+    ∀ᶠ N : ℕ in Filter.atTop, ∀ [NeZero N],
+      let H := isingHamiltonian N +
+        (ε : ℂ) • ∑ i, LinearMap.toMatrix' (siteOperator (N := N) pauliZ i)
+      ¬ ∃ (P : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) (e : ℝ), IsStarProjection P ∧
+        Commute H P ∧ P.trace = 2 ∧ ‖(H - (e : ℂ) • 1) * P‖ ≤ w N ∧
+        ((e + γ : ℝ) : ℂ) • (1 - P) ≤ H * (1 - P) := by
+  filter_upwards [hw.eventually_lt_const hγ, hw.eventually_lt_const hε,
+    hw.eventually_lt_const one_pos, Filter.eventually_ge_atTop 2] with N h1 h2 h3 hN _
+  dsimp only
+  rintro ⟨P, e, hP, hc, htr, hnorm, hrest⟩
+  rw [isingHamiltonian_add_field_eq_diagonal hN] at hc hnorm hrest
+  have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have hmin : 0 < min (2 * ε * N) (4 + 2 * ε) := lt_min (by positivity) (by positivity)
+  have := le_two_mul_of_patch (k₀ := fun _ ↦ 1) (Δ := min (2 * ε * N) (4 + 2 * ε)) (fun σ hσ ↦ by
+    have h0 : (domainWalls fun _ : Fin N => (1 : Fin 2)).card = 0 := by simp [domainWalls]
+    simp only [h0, one_ne_zero, Finset.filter_false, Finset.card_empty]
+    push_cast
+    linarith [min_le_field_excitation hε hσ]) hmin.le h1 hP hc htr hnorm hrest
+  rcases min_le_iff.mp this with h | h <;> nlinarith
 
 end MPSTensor
 

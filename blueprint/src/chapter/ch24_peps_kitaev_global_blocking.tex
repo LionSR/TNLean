@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{K}{peps, gray}
+    \tndeclare{T_0}{peps, gray}
+    \tndeclare{T_1}{peps, blue}
+    \tndeclare{B}{block, yellow, wide=2, tall=2}
+\end{tntensors}
+
 \begin{definition}[Periodic checkerboard tiling]%
     \label{def:peps_kitaev_periodic_tiling}
     \lean{TNLean.PEPS.kitaevCornerEquiv,
@@ -17,7 +24,10 @@
     The site correspondence is $E(v,i)=2v+c_i$.
     Place $T_1$ at corners $0,2$ and $T_0$ at corners $1,3$.
     Contract every periodic bond with the identity and denote the resulting
-    untwisted PEPS coefficient by $\Psi_T(\sigma)$.
+    untwisted PEPS coefficient by $\Psi_T(\sigma)$; for $w=h=2$,
+    \begin{tnmath}
+        \[ \Psi_T(\sigma) = \tn[lattice, periodic=xy]{ : region, orange, label=none \on (2*x-1,2*y-1)..(2*x,2*y) \for x=1..2, y=1..2 \\ T_0 & T_1 & T_0 & T_1 \\ T_1 & T_0 & T_1 & T_0 \\ T_0 & T_1 & T_0 & T_1 \\ T_1 & T_0 & T_1 & T_0 }\,. \]
+    \end{tnmath}
     This is the periodic version of the elementary tensor in
     \cite[Section~7, ``Kitaev's code state'']{Schuch2010PEPS}.
 \end{definition}
@@ -50,51 +60,6 @@
     orientations alternate in both cases.
 \end{proof}
 
-\begin{center}
-    % Source: SCP10 Section 7.1, actual neighboring 2x2 checkerboard blocks.
-    % All eight physical indices are fixed. Every tensor has virtual ports
-    % top/right/bottom/left = 90/0/270/180. Ten internal bonds and twelve
-    % open virtual ports give boundary signature (V,P)=(12,0).
-    % The long horizontal bonds are the two labels crossing between blocks.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire,wire},cols=5,bonds=none]
-        \tn[at=(1,1),skin=box,name=A,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_0}
-        \tn[at=(1,2),skin=box,name=B,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_1}
-        \tn[at=(2,1),skin=box,name=C,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_1}
-        \tn[at=(2,2),skin=box,name=D,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_0}
-        \tn[at=(1,4),skin=box,name=E,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_0}
-        \tn[at=(1,5),skin=box,name=F,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_1}
-        \tn[at=(2,4),skin=box,name=G,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_1}
-        \tn[at=(2,5),skin=box,name=H,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_0}
-        \tnwire{A.0}{B.180}
-        \tnwire{C.0}{D.180}
-        \tnwire{A.270}{C.90}
-        \tnwire{B.270}{D.90}
-        \tnwire{E.0}{F.180}
-        \tnwire{G.0}{H.180}
-        \tnwire{E.270}{G.90}
-        \tnwire{F.270}{H.90}
-        \tnwire{B.0}{E.180}
-        \tnwire{D.0}{G.180}
-        \tnwire{open n}{A.90}
-        \tnwire{open n}{B.90}
-        \tnwire{open n}{E.90}
-        \tnwire{open n}{F.90}
-        \tnwire{C.270}{open s}
-        \tnwire{D.270}{open s}
-        \tnwire{G.270}{open s}
-        \tnwire{H.270}{open s}
-        \tnwire{open w}{A.180}
-        \tnwire{open w}{C.180}
-        \tnwire{F.0}{open e}
-        \tnwire{H.0}{open e}
-    \end{tenkz}
-\end{center}
-The eight physical indices are fixed. The two long bonds connect neighboring blocks. Their labels are read
-from top to bottom on the eastern boundary of the left block and from
-bottom to top on the western boundary of the right block. The vertical
-pairs obey the corresponding reversed-order convention.
-
 \begin{definition}[Periodic contraction of the four-site blocks]%
     \label{def:peps_kitaev_periodic_block_contraction}
     \lean{TNLean.PEPS.kitaevPeriodicBlockBoundary,
@@ -103,8 +68,16 @@ pairs obey the corresponding reversed-order convention.
         TNLean.PEPS.kitaevPeriodicFineCoeff}
     \leanok
     \uses{def:peps_kitaev_checkerboard_block,def:peps_kitaev_periodic_tiling}
-    Let $H_v,V_v\in\mathbb Z_2^2$ be the horizontal and vertical crossing
-    pairs of a block $v$. Its clockwise boundary is
+    Let $H_v=(H_0,H_1)$ and $V_v=(V_0,V_1)$ in $\mathbb Z_2^2$ be the labels of the two bonds from the block $v$ to
+    $v+e_x$ and to $v+e_y$, read clockwise around~$v$:
+    \begin{tnmath}
+        \[ \graph[gap=2.8]{ : region, orange, label=none, pad=.2 \on (0,0)..(1,1) \\ : region, orange, label=none, pad=.2 \on (2,0)..(3,1) \\ : region, orange, label=none, pad=.2 \on (0,2)..(1,3) \\
+            \wire (0,0), (1,0), (1,1), (0,1), (0,0) \\ \wire (2,0), (3,0), (3,1), (2,1), (2,0) \\ \wire (0,2), (1,2), (1,3), (0,3), (0,2) \\
+            H_0 : above, red, heavy \wire (1,1), (2,1) \\ H_1 : below, red, heavy \wire (1,0), (2,0) \\ V_0 : left, red, heavy \wire (0,1), (0,2) \\ V_1 : right, red, heavy \wire (1,1), (1,2) \\
+            : dot, gray \at (x,y) \for x=0..1, y=0..3 \\ : dot, gray \at (x,y) \for x=2..3, y=0..1 \\
+            "$v$" \at (.5,.5) \\ "$v+e_x$" \at (2.5,.5) \\ "$v+e_y$" \at (.5,2.5) } \]
+    \end{tnmath}
+    The neighbors read them in the opposite order, so the clockwise boundary of $v$ is
     $\alpha_v=(V_v,H_v,\operatorname{swap}V_{v-e_y},
         \operatorname{swap}H_{v-e_x})$.
     The periodic blocked coefficient is
@@ -127,36 +100,26 @@ pairs obey the corresponding reversed-order convention.
     For every fine physical configuration $\sigma$, put
     $\sigma_v=(\sigma(E(v,0)),\ldots,\sigma(E(v,3)))$.
     Let $K(t,r,d,l;\tau)=\delta_{\tau,F(t,r,d,l)}$ be the
-    color-difference tensor. Then
-    \begin{align}
-        \Psi_T(\sigma)
-         & =\sum_{a,b:\,\mathbb Z_w\times\mathbb Z_h\to\mathbb Z_2}
-        \prod_v K(b_v,a_v,b_{v-e_y},a_{v-e_x};\sigma_v).
-        \label{eq:peps_kitaev_global_blocking}
-    \end{align}
-    Thus the full fine-lattice state is the coarse color-difference PEPS
-    under physical regrouping. The tensor $K$ is the dual toric-code tensor
+    color-difference tensor. Then $\Psi_T$ is the periodic contraction of $K$ on $\mathbb Z_w\times\mathbb Z_h$, without
+    a scalar factor; for $w=h=2$,
+    \begin{tnmath}
+        \begin{equation} \tn[lattice, periodic=xy]{ : region, orange, label=none \on (2*x-1,2*y-1)..(2*x,2*y) \for x=1..2, y=1..2 \\ T_0 & T_1 & T_0 & T_1 \\ T_1 & T_0 & T_1 & T_0 \\ T_0 & T_1 & T_0 & T_1 \\ T_1 & T_0 & T_1 & T_0 }
+            = \tn[lattice, periodic=xy, coarse=2]{ K & K \\ K & K } \label{eq:peps_kitaev_global_blocking} \end{equation}
+    \end{tnmath}
+    The tensor $K$ is the dual toric-code tensor
     with physical order $(\sigma_3,\sigma_0,\sigma_1,\sigma_2)$.
-    There is no additional scalar factor.
 \end{lemma}
 
 \begin{proof}\leanok
     The fine horizontal and vertical bonds partition into four internal
     bonds and four crossing bonds per block. Regroup the product by its
     four corners and distribute the independent internal sums to obtain
-    one factor $B$ per coarse site. Write the horizontal crossing pair
-    as $H_v$ and the vertical crossing pair as $V_v$. The clockwise
-    boundary at $v$ is
-    $(V_v,H_v,\operatorname{swap}V_{v-e_y},
-        \operatorname{swap}H_{v-e_x})$.
+    one factor $B$ per coarse site.
     Lemma~\ref{thm:peps_kitaev_checkerboard_blocking} forces the two
-    labels of every crossing pair to agree. Every pair with unequal
-    labels makes the product zero. The surviving global bond assignments
-    are therefore in bijection with $(a,b)$ through
-    $H_v=(a_v,a_v)$ and $V_v=(b_v,b_v)$.
-    Each contributes exactly the product in
-    (\ref{eq:peps_kitaev_global_blocking}). The local color-difference
-    identity identifies $K$ with the dual toric-code tensor.
+    labels of every crossing pair to agree, $H_v=(a_v,a_v)$ and $V_v=(b_v,b_v)$, and gives the factors
+    $K(b_v,a_v,b_{v-e_y},a_{v-e_x};\sigma_v)$, that is, (\ref{eq:peps_kitaev_global_blocking}).
+    Lemma~\ref{thm:peps_kitaev_checkerboard_map_identity}
+    identifies $K$ with the dual toric-code tensor.
 \end{proof}
 
 \begin{lemma}[Unitary physical regrouping of the global checkerboard state]%

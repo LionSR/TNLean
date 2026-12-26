@@ -51,8 +51,7 @@ theorem bandState_has_chargeAncestry_planeDomainGraph
   apply S.bandState_has_chargeAncestry g r choices _ k side x hxA hx
   intro t i _ hmeet
   let h : History S.K S.m S.M t := (fun _ ↦ r, fun j _ ↦ choices j)
-  exact ball_subset_of_oldChargeState_middle_planeDomainGraph hT S hgraph hdepth hclear h g hL i
-    hmeet
+  exact (S.isBandStatus_oldChargeState h g).ball_subset hT hgraph hdepth hclear hL hmeet
 
 /-- Possible bad endpoints lie in the actual initial collar of the chosen color.
 No cardinality of the ambient physical domain or its far exterior enters this set. -/
@@ -73,8 +72,6 @@ theorem bad_bandState_mem_collar {V : Type*} [Fintype V] [DecidableEq V]
       _ ≤ L := hL
   refine ⟨hxA, ?_⟩
   simp only [initialFront, orientedDepth, upper, ↓reduceIte] at hupper
-  have hboundZ : ((8 * g.val * S.m + 5 * S.m + r.val : ℕ) : ℤ) ≤ L := by
-    exact_mod_cast hbound
   omega
 
 end CollarScan

@@ -226,7 +226,7 @@ theorem leftRank_blockOp_rightShiftTensor [NeZero d] (k : ℕ) :
       by_cases h : y' = y
       · subst h; simp
       · simp [h, Ne.symm h]
-    have hlower := Matrix.rank_submatrix_le
+    have hlower := Matrix.rank_submatrix_le_of_finite_width
       (sourceCutM₂ ((rightShiftTensor d).blockOp (k + 1))) f g
     rw [hminor, Matrix.rank_one] at hlower
     simpa [leftRank] using hlower

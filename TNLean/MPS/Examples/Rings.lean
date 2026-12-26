@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Rings.EisensteinCertificates
 public import TNLean.MPS.Examples.Rings.EisensteinRing
 public import TNLean.MPS.Examples.Rings.GoldenRing
 public import TNLean.MPS.Examples.Rings.Zsqrt2Ring
