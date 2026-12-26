@@ -1747,6 +1747,7 @@ public import TNLean.MPS.ParentHamiltonian.Deformation.ContinuousSymmetryUnbroke
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
+public import TNLean.MPS.ParentHamiltonian.Deformation.LocalOrderResponse
 public import TNLean.MPS.ParentHamiltonian.Deformation.OpenIsometricDeformationGap
 public import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
 public import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
@@ -3324,6 +3325,7 @@ public import TNLean.PEPS.ParentHamiltonian.GInjective.MixedPhysicalProductMap
 public import TNLean.PEPS.ParentHamiltonian.GInjective.NonIsometricGroundProjector
 public import TNLean.PEPS.ParentHamiltonian.GInjective.RegularRegionBoundaryHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.Gap.AnticommutatorBound
+public import TNLean.PEPS.ParentHamiltonian.Gap.IsometricNeighborhoodGap
 public import TNLean.PEPS.ParentHamiltonian.Gap.TorusPlaquetteGap
 public import TNLean.PEPS.ParentHamiltonian.Injective.DirectSumParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Injective.GInjectiveParentTransport
