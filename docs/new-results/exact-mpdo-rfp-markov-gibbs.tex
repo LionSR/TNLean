@@ -39,7 +39,8 @@ around longer rings forces each such ratio to equal one. This gives a fixed
 commuting interaction and a uniform matrix product representation of
 the spectral projections. The three-site argument gives at most $d^3$
 positive coefficients. An exterior contraction reduces this to $d$, the
-single-site dimension, and includes the two-site ring. The main statement
+single-site dimension, and includes the two-site ring. A weighted copy
+family makes the bound sharp. The main statement
 including these refinements and the uniform projection bound is also
 proved in Lean.
 \end{abstract}
@@ -75,6 +76,7 @@ such that for each $N\ge2$, with cyclically ordered edges,
  P_{a,N}^{*}&=P_{a,N},&
  P_{a,N}P_{b,N}&=\delta_{ab}P_{a,N}.
 \end{align*}
+The universal upper bound $d$ is optimal, even on arbitrarily long rings.
 The projections sum to the support projection of $\rho_N$. The numbers
 $\tr(\rho_N P_{a,N})$ are strictly positive and independent of $N$.
 Each projection family has a fixed matrix product operator (MPO) tensor
@@ -278,6 +280,15 @@ outcomes gives the same closed state by $X\mapsto KXK^*$, since
 $K_{ab}D_{ab}K_{ab}^*=B_{ba}$. The two maps need agree only on the open
 states. This also shows why trace preservation of the closing map
 would be an unnecessary restriction.
+
+There is also a direct check in the matrix coordinates of \eqref{eq:scale}.
+First multiply on the right by $K_L\otimes K_R$ on the endpoints and
+then by the closing bond in the order (last, first). In each step $X$
+and $XA$ are Hermitian with $A\ge0$. Taking adjoints gives $XA=AX$,
+so $XA=\sqrt A X\sqrt A$. Here $A$ includes an identity on the interior.
+Composing these two conjugations gives the one-Kraus operation above
+on the occupied subspace. This argument also applies to the open
+two-site state when the two directed edges are used.
 
 Each directed two-site marginal of $\rho_N$, including $(N,1)$, equals
 $\omega_2$ because $N\ge3$. Its support is the support of $B$ by the
@@ -586,7 +597,8 @@ which keeps $e^h$ in the same tensor product of commuting algebras.
 Its cyclic product is $e^{H_N}$ and gives the same $Q_N$ after
 multiplication by $\rho_N$.
 \end{proof}
-This completes the proof of Theorem~\ref{thm:main}.
+This proves the existence assertions of Theorem~\ref{thm:main}.
+Proposition~\ref{prop:sharp} below proves optimality.
 
 \section{Examples and tests of the hypotheses}
 
@@ -625,10 +637,28 @@ with nonnegative entries and strictly positive diagonal. The same
 isometry gives both channels. The normalized state on the copy space is
 $m/\tr m$ and $G_N$ is the identity on that space. For
 $m=\left(\begin{smallmatrix}2&1\\1&1\end{smallmatrix}\right)$,
-the two coefficients are $(3\pm\sqrt5)/6$. More generally a diagonal
-$m$ with $d$ distinct positive integers realizes $d$ distinct values
-for this reference. This tests the counting argument for the chosen
-reference, without asserting a minimum over other interactions.
+the two coefficients are $(3\pm\sqrt5)/6$.
+
+\begin{proposition}[Sharpness for every choice of interaction]\label{prop:sharp}
+For classical copies with $d$ distinct positive integer multiplicities,
+every decomposition of the form in Theorem~\ref{thm:main}, even one
+required only for sufficiently large $N$, uses at least $d$ coefficients.
+\end{proposition}
+\begin{proof}
+Write $\Lambda'$ for any finite coefficient set and $h'$ for the fixed
+interaction, with total Hamiltonian $H'_N$. The decomposition implies
+$[H'_N,\rho_N]=0$. The eigenvalue $p_a$ of $\rho_N$ is simple, so
+$\ket{a^N}$ is an eigenvector of $H'_N$ with eigenvalue
+$N e_a$, where $e_a=\bra{aa}h'\ket{aa}$. Therefore
+\[
+  p_a e^{N e_a}\in\Lambda'
+\]
+because the nonzero spectrum of $e^{H'_N}\rho_N$ is contained in
+$\Lambda'$ by orthogonality of the projections. If $e_a\ne0$ these
+values are all distinct, a contradiction. Thus $e_a=0$ and every
+$p_a$ belongs to $\Lambda'$. This also proves optimality when the
+interaction terms need not commute with each other.
+\end{proof}
 
 \paragraph{Weighted dimers.}
 For a normalized state $\sigma$ on $R\otimes L$ put one copy on every

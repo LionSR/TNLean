@@ -72,6 +72,14 @@ noncomputable def onEndpoints (n : ℕ) (J : Ends →ₗ[ℂ] Ends) :
   Matrix.equivReindexMap (interiorEndsEquiv d n).symm ∘ₗ Matrix.idTensorMapLM J ∘ₗ
     Matrix.equivReindexMap (interiorEndsEquiv d n)
 
+/-- Successive endpoint operations compose without changing the interior. -/
+theorem onEndpoints_comp (n : ℕ) (J K : Ends →ₗ[ℂ] Ends) (X : Op (n + 2)) :
+    onEndpoints n (K.comp J) X = onEndpoints n K (onEndpoints n J X) := by
+  simp only [onEndpoints, Matrix.idTensorMapLM_comp, LinearMap.comp_apply]
+  rw [show ∀ Y, Matrix.equivReindexMap (interiorEndsEquiv d n)
+      (Matrix.equivReindexMap (interiorEndsEquiv d n).symm Y) = Y from
+    undo_reindex (interiorEndsEquiv d n).symm]
+
 private noncomputable def onInterior {n m : ℕ} (T : Op n →ₗ[ℂ] Op m) :
     Op (n + 2) →ₗ[ℂ] Op (m + 2) :=
   Matrix.equivReindexMap (interiorEndsEquiv d m).symm ∘ₗ Matrix.tensorMapIdLM T ∘ₗ

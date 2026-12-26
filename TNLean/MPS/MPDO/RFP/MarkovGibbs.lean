@@ -147,6 +147,14 @@ theorem exists_channels_three (n : ℕ) :
     · rw [← he n, ← he 0]
       exact hrG
 
+include b h in
+/-- The closed reference can be unnormalized, but its trace is independent
+of the ring size, including the two-site ring. -/
+theorem trace_product_eq_three (n : ℕ) :
+    trace (B.product (by omega : 2 ≤ n + 2)) = trace (B.product (by decide : 2 ≤ 3)) := by
+  obtain ⟨C, _, hc, _, _, _, hcG, _⟩ := b.exists_channels_three h n
+  rw [← hcG, hc.tp]
+
 include b h hM in
 /-- The state is supported on the reference also at length two.
 Transport the inclusion on three sites through the common channel. -/

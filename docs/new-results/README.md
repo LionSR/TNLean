@@ -14,7 +14,8 @@ interaction and the same positive coefficients work on every ring of
 length at least two. The translates commute. The three-site argument
 gives at most $d^3$ coefficients for $N\ge3$. Contracting two exterior
 sites includes the two-site ring and improves
-the bound to **$d$**, the single-site dimension. Each spectral projection
+the bound to **$d$**, the single-site dimension. This bound is optimal
+over all choices of the fixed interaction. Each spectral projection
 has a fixed MPO tensor and insertion of dimension at most
 $\sum_{j=1}^r (Dd^2)^j$ for $r$ coefficients and input bond dimension $D$.
 
@@ -47,8 +48,10 @@ The channel equations make the trace constant at all positive lengths.
   [open recurrence](../../TNLean/MPS/MPDO/RFP/OpenRecurrence.lean)
   propagates it to [all lengths](../../TNLean/MPS/MPDO/RFP/OpenWeights.lean).
 * [Interior channels](../../TNLean/MPS/MPDO/RFP/EndpointRecovery.lean)
-  work for the state and every linear endpoint operation. Lean closes the
-  open state by right multiplication. The note also gives CP closures.
+  work for the state and every linear endpoint operation. A
+  [single Kraus operator](../../TNLean/MPS/MPDO/RFP/ExactMarkovGibbs.lean)
+  closes all the open states. The proof also gives a length-independent
+  reference trace, which need not equal one.
   [Exterior contraction](../../TNLean/MPS/MPDO/CommutingForm/ExteriorClosure.lean)
   gives a [single insertion](../../TNLean/MPS/MPDO/RFP/ReferenceInsertion.lean)
   for the ring reference and hence the
@@ -68,6 +71,13 @@ The channel equations make the trace constant at all positive lengths.
   handle singular bonds. [Interpolation](../../TNLean/MPS/Operator/Boundary/ProjectionBoundary.lean)
   produces each projection from a finite sum of positive powers with
   coefficients inserted once.
+
+The [classical copy family](../../TNLean/MPS/Examples/GHZ/WeightedCopyMPDO.lean)
+gives distinct probabilities by assigning letter $i$ exactly $i+1$ virtual
+copies, starting with letter zero. The
+[sharpness proof](../../TNLean/MPS/Examples/GHZ/WeightedCopySharpness.lean)
+shows that every uniform decomposition must include all $d$ probabilities
+among its coefficients, even if required only for sufficiently large lengths.
 
 For examples with varying vertical coefficients see the
 [singleton](../../TNLean/MPS/Examples/BondTwoSingleton/LengthDependentRFPExample.lean),
