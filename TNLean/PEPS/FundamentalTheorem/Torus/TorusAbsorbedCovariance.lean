@@ -46,7 +46,7 @@ open scoped BigOperators Matrix
 namespace TNLean
 namespace PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-! ### Composition of torus translations on edges -/

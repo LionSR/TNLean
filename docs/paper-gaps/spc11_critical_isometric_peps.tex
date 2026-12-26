@@ -1,0 +1,253 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+
+\title{Critical Integer Multiplicities in the Bare Isometric PEPS}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{open}
+
+\section{The assertion and the counterexample}
+Equation~(20) and Section~III.C.2 of Ref.~\cite{Schuch2011Phases} assert
+that the isometric PEPS built from two representations containing all irreducible
+representations of a fixed finite group belong to the same gapped phase.
+The adjacent-block noncommutation counterexample in
+\path{spc11_unequal_multiplicity_parent_commutation.tex} does not by itself
+exclude a different gapped Hamiltonian with the same ground space.
+Here we give such an exclusion at an explicit anisotropic critical point.
+
+For integers $m>n\geq1$ let the horizontal even/odd multiplicities be
+$(m,n)$ and the vertical ones $(m+n,m-n)$. Write $U_h$ and $U_v$ for the
+corresponding diagonal sign representations. The local map
+\begin{align}
+ P&=\tfrac12(I+U_v\otimes U_v\otimes U_h\otimes U_h)
+ \label{eq:spc11_critical_projector}
+\end{align}
+is an orthogonal projector, not a positive deformation of one.
+Both irreducible representations occur on both axes. For $m=2,n=1$
+the horizontal and vertical bond dimensions are $3$ and $4$, and the
+rank of $P$ is $(144+4)/2=74$. If equal bond dimensions are desired,
+the multiplicities $(8,4)$ and $(9,3)$ give dimension $12$ on both axes,
+with the same parity ratios.
+
+Let $L\geq3$ and use an $L\times L$ torus. The canonical parent formed
+from all translated $2\times2$ block images has four ground vectors
+$\Psi_h$, indexed by winding $h\in\mathbb F_2^2$, as described below.
+For every family of Hermitian Hamiltonians $H_L$ whose ground space is
+exactly their span, with at most $C L^2$ local terms each of uniformly
+bounded norm and support diameter, we prove
+\begin{align}
+ \Delta(H_L)&\leq C'/\log L
+ \label{eq:spc11_critical_bound}
+\end{align}
+for sufficiently large $L$, with $C'$ independent of $L$. Thus there can
+be no uniformly gapped endpoint with this ground space. Commutation,
+frustration-freeness and translation invariance of $H_L$ are unnecessary.
+Fixed finite blocking and product ancillary embeddings preserve these
+hypotheses. The claim does not concern Hamiltonians with larger ground
+spaces.
+
+\section{Ground space and Ising weights}
+A basis at a site consists of the four half-edge label registers:
+each label has a parity and a color within that parity. The group
+average in (\ref{eq:spc11_critical_projector}) projects onto even parity
+at the site. The contraction of maximally entangled bonds gives the
+same amplitude on each matched colored configuration satisfying this
+condition, and vanishes otherwise. Consequently the allowed edge parities
+are cycles. For each winding class $h$ let $\Psi_h$ be the uniform sum
+over its colored configurations; the four vectors are nonzero and have
+disjoint supports. They are the Fourier transforms of the four PEPS
+obtained by inserting the two possible virtual signs across each of the
+two fundamental cuts.
+
+For an open $2\times2$ block, the image with fixed boundary half-edge
+labels is a single line: the uniform sum over legal internal assignments
+compatible with those labels. Empty fibers contribute nothing, and
+different boundary labels have disjoint supports. Intersecting the block
+images on all translates forces every site to be even and every edge
+to match, since each site and edge is interior to some block. For each
+fixed exterior and boundary assignment, the global coefficients must
+be constant on the internal fiber. In particular one can change the
+color of a single interior edge at fixed parity, or toggle the four
+parities of a plaquette and choose legal colors, with the boundary
+fixed. Such moves preserve winding. They connect all configurations
+within a winding class: the mod-two cycle space has dimension
+$E-V+1=L^2+1$, and the face boundaries span a subspace of dimension
+$L^2-1$ (the only relation among plaquette boundaries is their total,
+by connectedness of the dual graph). The two wrap cycles generate the
+quotient. Conversely any block fiber lies in one winding class.
+Thus
+\begin{align}
+ \ker H_{\rm par}&=\operatorname{span}\{\Psi_h:h\in\mathbb F_2^2\}.
+ \label{eq:spc11_critical_kernel}
+\end{align}
+
+Set $a=n/m$, $b=(1-a)/(1+a)$, and let $N_h,N_v$ denote the numbers
+of occupied horizontal and vertical edges. In the normalized
+zero-winding vector $\psi=\Psi_0/\|\Psi_0\|$, counting the colors gives
+the probability of a parity configuration proportional to
+\begin{align}
+ w&=a^{N_h}b^{N_v}.
+ \label{eq:spc11_critical_weight}
+\end{align}
+The constant multiplicity factor is independent of the configuration.
+Zero-winding cycles are the domain walls of periodic dual Ising spins,
+with exactly two preimages. Put $e^{-2K_\parallel}=a$ and
+$e^{-2K_\perp}=b$, using the crossing bond orientations. Then
+$\sinh(2K_\parallel)\sinh(2K_\perp)=1$. This is precisely the anisotropic
+critical line. The ordinary untwisted PEPS sums all four windings,
+and must not be identified with the periodic dual Ising partition
+function; it is the zero-winding vector that is used here.
+
+\section{A finite-volume variance estimate}
+We use the exact anisotropic torus product of
+Ref.~\cite{Hobrecht2019Anisotropic}, Eqs.~(2.3), (2.24), (3.19),
+(4.2), (4.8)--(4.9). Set
+\begin{align}
+ t(s)&=a e^s,\qquad z(s)=a e^{-s},\qquad
+ z^*=\frac{1-z}{1+z},\qquad
+ c=\frac{2a}{1-a^2},\qquad c_2=\frac{2a(1+a^2)}{(1-a^2)^2}.
+ \label{eq:spc11_critical_direction}
+\end{align}
+The loop partition function $Z_{\rm loop}(s)$ of the zero-winding sector
+has weights $t^{N_h}(z^*)^{N_v}$. Their first logarithmic derivatives
+at $s=0$ are $1,c$ and second derivatives are $0,-c_2$, respectively.
+For the physical diagonal observable $A=N_h+cN_v$, using one outgoing-leg
+parity projector per edge, differentiation gives
+\begin{align}
+ (\log Z_{\rm loop})''(0)&=\operatorname{Var}_{\psi}(A)
+   -c_2\langle N_v\rangle_\psi .
+ \label{eq:spc11_critical_moment}
+\end{align}
+
+Write $k=(1-a^2)/(2a)>0$, $\theta_j=\pi j/L$ for $0\leq j<2L$.
+The dispersion in the cited formula is
+\begin{align}
+ \cosh\gamma_j(s)&=\cosh(2s)+
+ \frac{a^2+a^{-2}-2\cosh(2s)}4(1-\cos\theta_j).
+ \label{eq:spc11_critical_dispersion}
+\end{align}
+For $j\ne0$, its derivatives at zero are
+\begin{align}
+ \gamma_j(0)&=2\operatorname{arsinh}(k\sin(\theta_j/2)),\qquad
+ \gamma'_j(0)=0,\qquad
+ \gamma_j''(0)=\frac{2+2\cos\theta_j}{\sinh\gamma_j(0)} .
+ \label{eq:spc11_critical_derivatives}
+\end{align}
+The zero mode is $\gamma_0(s)=2|s|$. For odd $j$ let $F_o^+$ and
+$F_o^-$ be the products of $2\cosh(L\gamma_j/2)$ and
+$2\sinh(L\gamma_j/2)$, respectively. Define $F_e^+$ analogously on even
+$j$ with zero-mode factor $2\cosh(Ls)$, and the signed $F_e^-$ with
+zero-mode factor $2\sinh(Ls)$; the latter absorbs the printed sign
+$\operatorname{sgn}(t-z)$. With
+$F=F_o^++F_o^-+F_e^+-F_e^-$, the product formula and the two-to-one
+wall map yield
+\begin{align}
+ Z_{\rm loop}(s)&=\tfrac14
+     \left(\frac{2a}{1+z(s)}\right)^{L^2} F(s).
+ \label{eq:spc11_critical_torus}
+\end{align}
+Indeed $Z_{\rm Ising}=2e^{L^2(K_\perp+K_\parallel)}Z_{\rm loop}$;
+the prefactor in Eq.~(4.9) simplifies using
+$\cosh K_\perp\,e^{-K_\perp}=1/(1+z)$ and
+$\cosh K_\parallel/(1+t_+)^{1/2}=1/\sqrt2$,
+where $t_+=(t+t^{-1})/2$.
+
+At zero the first three products are positive, with zero first
+derivative. The signed fourth product vanishes there, has second
+derivative zero, and its first derivative has absolute value at most
+$L F_e^+(0)$, by $\sinh x\leq\cosh x$ for $x\geq0$.
+Hence $|F'(0)/F(0)|\leq L$. The logarithmic second derivative of each
+positive product is the sum of $(L/2)\gamma''_j(0)$ times
+$\tanh(L\gamma_j(0)/2)$ or $\coth(L\gamma_j(0)/2)$, as appropriate,
+plus $L^2$ for the even plus zero mode.
+All summands are nonnegative. For $1\leq j\leq L/2$,
+$\gamma''_j(0)\geq c_0 L/j$ and $L\gamma_j(0)\geq c_1 j$
+for constants $c_0,c_1>0$ depending only on $a$.
+The harmonic sum over either parity gives a lower bound proportional
+to $L^2\log L$ for each positive product.
+The weighted second derivative in $\log F$ retains this bound;
+subtracting $(F'/F)^2$ costs at most $L^2$.
+
+More precisely, as $\delta=\operatorname{dist}(\theta,2\pi\mathbb Z)$
+tends to zero, $\gamma''=4/(k\delta)+O(\delta)$.
+Summation at both endpoints of either parity gives
+$(L/2)\sum_{j\ne0}\gamma''_j(0)
+=(2/(\pi k))L^2\log L+O(L^2)$, where the sum is over the
+chosen parity. The hyperbolic factors differ from $1$ by at most
+$C e^{-c_3\min(j,2L-j)}$ and contribute only $O(L^2)$ to this sum.
+The positive weighted mean has the same leading coefficient.
+In (\ref{eq:spc11_critical_torus}) the logarithmic prefactor contributes
+$-L^2 a/(1+a)^2$ to the second derivative; in
+(\ref{eq:spc11_critical_moment}), $\langle N_v\rangle_\psi\leq L^2$.
+We obtain
+\begin{align}
+ \operatorname{Var}_{\psi} A
+ &=\frac{4a}{\pi(1-a^2)}L^2\log L+O(L^2).
+ \label{eq:spc11_critical_variance}
+\end{align}
+This argument uses the anisotropic finite-torus product, not an
+isotropic specific-heat extrapolation.
+
+\section{Variational gap obstruction}
+Let $E_0$ be the ground energy of $H_L$ and put
+$\phi=(A-\langle A\rangle_\psi)\psi$. The observable is diagonal in the
+physical edge-label basis, so $\phi$ has winding zero and is orthogonal
+to all four ground vectors. We have
+\begin{align}
+ \|\phi\|^2&=\operatorname{Var}_{\psi} A,
+ \label{eq:spc11_critical_norm}\\
+ \langle\phi,(H_L-E_0)\phi\rangle
+ &=\tfrac12\langle\psi,[A,[H_L,A]]\psi\rangle .
+ \label{eq:spc11_critical_commutator}
+\end{align}
+For a term supported on $X$ only the bounded number of one-site
+summands of $A$ meeting $X$ contribute to the double commutator.
+Writing their sum as $A_X$, the term is bounded in norm by
+$4\|A_X\|^2\|H_X\|$. Summing over $O(L^2)$ terms bounds
+(\ref{eq:spc11_critical_commutator}) by $O(L^2)$. Dividing by
+(\ref{eq:spc11_critical_norm}) and using
+(\ref{eq:spc11_critical_variance}) proves
+(\ref{eq:spc11_critical_bound}).
+
+\section{Relation to the literature and formal status}
+The underlying loop physics is the known deformation of the toric code
+\cite{Castelnovo2008Transition}. In each parity sector a local two-leg
+unitary can map the normalized color Bell pair to a fixed color pair
+while preserving the parity. Consequently the multiplicities generate
+the familiar string-tension amplitudes $\sqrt{w}$ in
+(\ref{eq:spc11_critical_weight}) even though the original tensor is a
+bare orthogonal projector. We make no claim of a new universality class
+or of priority for this observation.
+
+The later semi-regular construction of Ref.~\cite{Schwarz2013PreparingTopological}
+uses explicit reweighting $\Delta_\alpha=(d_\alpha/r_\alpha)^{1/4}$.
+For $\mathbb Z_2$ the norm weight of a sector on a bond is then
+$r_\alpha\Delta_\alpha^4=1$, not $r_\alpha$. Thus this construction and
+the regular-representation commuting parent are not counterexamples
+to our conclusion and are not refuted by it.
+
+The checker \path{checks/spc11_critical_isometric_peps.js} reproduces
+the signed product and finite partition-function/moment comparisons
+for five rational critical pairs on $L=3,4$ (165,120 configurations,
+integer weights and moments, floating comparison with the derivatives).
+The asymptotic estimate is analytic, not inferred from these checks.
+
+Issue~\href{https://github.com/LionSR/TNLean/issues/11654}{\#11654}
+tracks formalization of the four-sector kernel,
+the partition-function identities and variance-to-gap argument.
+The new gap obstruction has not been checked in Lean; the earlier
+formal noncommutation theorem in the adjacent-block note is unchanged.
+The exact gap endpoint assertion is refuted by the mathematical argument
+above under the stated four-sector convention, while its formal proof
+remains open. No blueprint entry is marked as formally proved by this note.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

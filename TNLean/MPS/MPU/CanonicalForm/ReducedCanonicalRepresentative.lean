@@ -86,7 +86,7 @@ normalized flattening.
 Source: arXiv:1703.09188, lines 344--356. -/
 private theorem trace_transferMatrix_pow_eq_one_of_sameMPV₂Pos
     [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
-    {E : ℕ} [NeZero E] {A : MPSTensor (Fintype.card (α × α)) E}
+    {E : ℕ} {A : MPSTensor (Fintype.card (α × α)) E}
     (hSame : MPTensor.SameMPV₂Pos (flat U) A)
     (N : ℕ) (hN : 1 < N) :
     Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) = 1 := by

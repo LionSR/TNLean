@@ -33,7 +33,7 @@ open ManyBody (Edge)
 noncomputable section
 open scoped Matrix
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (4 < width)] [Fact (3 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
@@ -144,85 +144,40 @@ private theorem source_path_transport (v : X) (k : G) (i : Fin 7) :
       (show (Γₜ).Adj (E v i.castSucc).val (E v i.succ).val from
         translatedThreePlaquetteTree_le (base v) (path_step v i)) =
       ![1,1,1,k,1,1,1] i := by
+  have hcoord (i : Fin 7) {x y : X} (h : (Γₜ).Adj x y) (hx : (E v i.castSucc).val = x)
+      (hy : (E v i.succ).val = y) :=
+    regularDirectedTransport_eq_of_endpoints (torusSweptStringInitialOperators v k 1)
+      (translatedThreePlaquetteTree_le (base v) (path_step v i)) h hx hy
   fin_cases i
-  · let q : X := (v.1-1,v.2+1)
-    have hcoord := regularDirectedTransport_eq_of_endpoints
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (0 : Fin 7).castSucc).val
-          (E v (0 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 0))
-      (torusGraph_adj_right q.1 q.2)
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    exact (source_horizontal_one v q k).1
-  · let q : X := (v.1,v.2+1)
-    have hcoord := regularDirectedTransport_eq_of_endpoints
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (1 : Fin 7).castSucc).val
-          (E v (1 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 1))
-      (torusGraph_adj_right q.1 q.2)
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    exact (source_horizontal_one v q k).1
-  · let q : X := (v.1+1,v.2+1)
-    have hcoord := regularDirectedTransport_eq_of_endpoints
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (2 : Fin 7).castSucc).val
-          (E v (2 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 2))
-      (torusGraph_adj_right q.1 q.2)
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    exact (source_horizontal_one v q k).1
-  · let q : X := (v.1+2,v.2+1)
-    have hcoord := regularDirectedTransport_eq_of_endpoints
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (3 : Fin 7).castSucc).val
-          (E v (3 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 3))
-      (torusGraph_adj_up q.1 q.2)
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    have ht := torusSweptStringInitialOperators_up_transport v q k (1 : G)
-    simpa [q, torusSweptStringInitialUp] using ht
-  · let q : X := (v.1+1,v.2+2)
-    have hcoord := regularDirectedTransport_eq_of_endpoints
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (4 : Fin 7).castSucc).val
-          (E v (4 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 4))
-      (torusGraph_adj_right q.1 q.2).symm
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    exact (source_horizontal_one v q k).2
-  · let q : X := (v.1,v.2+2)
-    have hcoord := regularDirectedTransport_eq_of_endpoints
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (5 : Fin 7).castSucc).val
-          (E v (5 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 5))
-      (torusGraph_adj_right q.1 q.2).symm
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    exact (source_horizontal_one v q k).2
-  · let q : X := (v.1-1,v.2+2)
-    have hcoord := regularDirectedTransport_eq_of_endpoints
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (6 : Fin 7).castSucc).val
-          (E v (6 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 6))
-      (torusGraph_adj_right q.1 q.2).symm
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    exact (source_horizontal_one v q k).2
+  · exact (hcoord 0 (torusGraph_adj_right (v.1-1) (v.2+1))
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans
+      (source_horizontal_one v (v.1-1,v.2+1) k).1
+  · exact (hcoord 1 (torusGraph_adj_right v.1 (v.2+1))
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans
+      (source_horizontal_one v (v.1,v.2+1) k).1
+  · exact (hcoord 2 (torusGraph_adj_right (v.1+1) (v.2+1))
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans
+      (source_horizontal_one v (v.1+1,v.2+1) k).1
+  · refine (hcoord 3 (torusGraph_adj_up (v.1+2) (v.2+1))
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans ?_
+    simpa [torusSweptStringInitialUp] using
+      torusSweptStringInitialOperators_up_transport v (v.1+2,v.2+1) k (1 : G)
+  · exact (hcoord 4 (torusGraph_adj_right (v.1+1) (v.2+2)).symm
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans
+      (source_horizontal_one v (v.1+1,v.2+2) k).2
+  · exact (hcoord 5 (torusGraph_adj_right v.1 (v.2+2)).symm
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans
+      (source_horizontal_one v (v.1,v.2+2) k).2
+  · exact (hcoord 6 (torusGraph_adj_right (v.1-1) (v.2+2)).symm
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans
+      (source_horizontal_one v (v.1-1,v.2+2) k).2
 
 private theorem source_treeGauge_vertex (v : X) (k : G) (i : Fin 8) :
     (regularRegionTreeGauge (R v) (T v)

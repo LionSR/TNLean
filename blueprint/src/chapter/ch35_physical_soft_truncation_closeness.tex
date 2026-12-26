@@ -13,8 +13,8 @@
         \frac{16}{3}\log(80/\rho)\right\rceil,
         \qquad t=3m.
     \end{align*}
-    This order is chosen before every physical chain and interval.
-    The actual soft replacement has $0\leq E_0-E_s\leq\rho$.
+    This order is chosen before every chain and interval.
+    The soft replacement has $0\leq E_0-E_s\leq\rho$.
     Its window below $E_s+\eta+w$ is $\delta$-close to the original
     window below $E_0+\eta$, and the original window below
     $E_0+\eta+w$ is $\delta$-close to its window below $E_s+\eta$.
@@ -22,39 +22,106 @@
 \begin{proof}\leanok
     \uses{thm:interval_physical_scaled_soft_residuals}
     The chosen order ensures $\alpha\leq3/4$, the reverse cutoff,
-    and both residuals at most $\rho$. The existing finite-window
+    and both residuals at most $\rho$. The finite-window
     perturbation theorem applies in both directions because
     $2(\eta+2)\rho\leq\delta w^2$ and $\rho\leq w/2$.
 \end{proof}
 
-\begin{theorem}[The same physical soft Hamiltonian has windows and tensors]
-    \label{thm:physical_soft_windows_and_mpo}
-    \lean{TNLean.MPS.AreaLaw.exists_interval_physical_soft_closeness_and_mpo}
+At this scale Theorem~\ref{thm:soft_hamiltonian_mpo_accuracy} applies to the
+same soft Hamiltonian and gives, for every $\xi>0$, operator tensors of the
+dimension stated there within norm $\xi$; the cluster order depends only on
+$N,m,\xi$.
+
+These one-interval results use a scale of three times the order, the
+exponential-moment residual and the cluster estimate in interaction labels. The
+printed uniform energy and physical-support cluster claims are
+false~\cite{gap:alvv16_soft_truncation_energy_estimate,gap:alvv16_cluster_approximation}.
+
+
+\section{The spectral gap after soft truncation}
+
+\begin{lemma}[Eigenvalue count under a truncation]
+    \label{lem:truncation_eigenvalue_count}
+    \lean{Submodule.finrank_spectralSpanLE_le_of_truncation,
+        Submodule.finrank_le_finrank_spectralSpanLE,
+        TNLean.MPS.AreaLaw.finrank_spectralSpanLE_softTruncation_le}
     \leanok
-    \uses{thm:interval_physical_scaled_soft_windows,thm:soft_hamiltonian_mpo_accuracy}
-    For the preceding uniformly chosen $m$ and $t=3m$, the same
-    actual physical $\widetilde H$ has both directed window
-    comparisons and, for every $\xi>0$, actual operator tensors
-    of the dimension $D$ specified in
-    Theorem~\ref{thm:soft_hamiltonian_mpo_accuracy}, with error
-    $\|\widetilde H-T\|\leq\xi$.
-    The regional minima and original ground data are constructed
-    before $\epsilon$, and the soft ground energy is its actual
-    minimum. The cluster order depends only on $N,m,\xi$.
-\end{theorem}
+    Let $K$, $K'\ge0$ and $0\le B\le\beta$ be operators on a finite-dimensional Hilbert
+    space, and let $U$ be a subspace whose orthogonal projection commutes with $K'$.
+    Suppose that $\langle v,K'v\rangle\ge\tau\|v\|^2$ for $v\in U^\perp$ and
+    $\langle u,(K-K')u\rangle\le\kappa\|K'u\|^2$ for $u\in U$, with $\kappa\ge0$. If
+    $0\le w$, $c\le w$ and $\tau\ge2(w+\beta)$, $\tau>0$, then the number of eigenvalues
+    of $K'+B$ up to $c$ is at most the number of eigenvalues of $K+B$ up to
+    \begin{align*}
+        c+2\left(\frac{2\beta^2}\tau+\kappa(w+\beta)^2\right).
+    \end{align*}
+    In particular, let $X,R\ge0$ commute, let $m\ge2$ and $t\ge4(w+\beta)$, $t>0$. The
+    number of eigenvalues of $h_{t,m}(X)+R+B$ up to $c$ is at most the number of
+    eigenvalues of $X+R+B$ up to $c+(8\beta^2+4(w+\beta)^2)/t$.
+\end{lemma}
 \begin{proof}\leanok
-    \uses{thm:interval_physical_scaled_soft_windows,thm:soft_hamiltonian_mpo_accuracy}
-    Use the constructed window theorem and retain its literal
-    soft Hamiltonian. Its regional lower bound and
-    $\epsilon\leq\epsilon_J$ supply the lower energy for the heat
-    construction. Mask the actual internal bonds of the interval,
-    derive the original support and norm bounds, and apply the
-    full soft-Hamiltonian tensor construction.
+    Let $\varphi$ be a unit vector in the spectral space of $K'+B$ up to $c$, with components $u\in U$ and $v\in U^\perp$. As
+    $\|K'\varphi\|\le w+\beta$, $\|v\|\le(w+\beta)/\tau\le1/2$, so $\|u\|^2\ge3/4$ and $\varphi\mapsto u$ is injective. Passing to
+    $u$ changes the energy of $B$ by at most $2\beta\|v\|$ and does not increase that of $K'$; replacing $K'$ by $K$ costs
+    $\kappa(w+\beta)^2$.
+
+    For the soft truncation, let $U$ be the spectral space of $X$ below $t$, where
+    $x-h_{t,m}(x)\le2h_{t,m}(x)^2/t$; above, $h_{t,m}\ge t/2$.
 \end{proof}
 
-These are corrected one-interval results, using scale three times order,
-the proved exponential-moment residual and the interaction-label cluster
-estimate. The false printed uniform energy and physical-support cluster
-claims remain unmarked and their counterexamples remain in
-\cite{gap:alvv16_soft_truncation_energy_estimate,gap:alvv16_cluster_approximation}.
+\begin{theorem}[Spectral gap after soft truncation]
+    \label{thm:soft_hamiltonian_spectral_gap}
+    \lean{TNLean.MPS.AreaLaw.exists_softHamiltonian_spectral_gap,
+        TNLean.MPS.AreaLaw.exists_softHamiltonian_cluster_gap,
+        TNLean.MPS.AreaLaw.finrank_spectralSpanLE_softHamiltonian}
+    \leanok
+    \uses{lem:truncation_eigenvalue_count}
+    There is a constant $C$ with the following property. Let $H=\sum_ih_i$ be a finite open
+    chain with $0\le h_i\le1$, with a unique ground state of energy $\mu$ and spectral gap
+    $\gamma>0$. Let $A_J$ be the sum of the terms inside an interval $J$, with ground energy
+    $e_J$, let $e_J-10\le\varepsilon'_J\le e_J$ and $m\ge2$, and put
+    \begin{align*}
+        \widetilde H=H-A_J+\varepsilon'_J\Id+h_{t,m}(A_J-\varepsilon'_J\Id).
+    \end{align*}
+    If $t\ge C/\gamma$, then $\widetilde H$ has a unique ground state and a spectral gap
+    between $\gamma/2$ and $2\gamma$.
 
+    If the ground energy $\mu$ has multiplicity $r$ and $t\ge C(\gamma+1/\gamma)$, then
+    $\widetilde H$ has $r$ eigenvalues in $[\mu-\gamma/4,\mu]$, its other eigenvalues are at
+    least $\mu+3\gamma/4$, and one of them is at most $\mu+\gamma$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:truncation_eigenvalue_count}
+    Subtract $\varepsilon'_J$ and the ground energies beside $J$: $H=X+R+B$ with $X=A_J-\varepsilon'_J\ge0$, $R\ge0$ commuting
+    with $X$, and $0\le B\le2$ from the terms across the ends of $J$,
+    \begin{tnmath}
+        \[ \tn[gap=.85]{ : point, gray \at (x,1) \for x=1..14 \\ R : region, orange, label=below \on (1,1)..(4,1) \\ X : region, blue, label=below \on (5,1)..(10,1) \\
+                R : region, orange, label=below \on (11,1)..(14,1) \\ B : cut \on (4.5,.4)..(4.5,1.6) \\ B : cut \on (10.5,.4)..(10.5,1.6) }, \]
+    \end{tnmath}
+    and the ground energy lies in $[0,12]$. By Lemma~\ref{lem:truncation_eigenvalue_count} with $\beta=2$ and
+    $w=\gamma+12$, $\widetilde H$ has at most as many eigenvalues up to $c\le\mu+\gamma$ as $H$ up to
+    $c+\gamma/4$, and as $\widetilde H\le H$, at least as many as $H$ up to $c$. For $r=1$, $\gamma\le1$, so
+    $\gamma+1/\gamma\le2/\gamma$.
+\end{proof}
+
+This is the assertion on the gap in~\cite[lines 1195--1201]{Arad2016RigorousRG}. The
+energy estimate from which it is derived there is false
+\cite{gap:alvv16_soft_truncation_energy_estimate} and is not used.
+
+\begin{lemma}[Failure of the energy estimate for soft truncation]
+    \label{lem:soft_truncation_energy_defect}
+    \lean{TNLean.MPS.AreaLaw.exists_softTruncation_energy_defect_gt}
+    \leanok
+    For all integers $t\ge m\ge2$ and every $C\in\R$ there are nearest-neighbour terms
+    $0\le h_1,h_2\le1$ on three qubits, each with ground energy zero, and a normalized
+    eigenvector $\psi$ of $h_1+h_2$ with eigenvalue $\lambda>0$ such that
+    \begin{align*}
+        \lambda-\langle\psi,(h_{t,m}(h_1)+h_2)\psi\rangle>\frac{C\lambda^m}{mt^{m-1}}.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Let $h_1=|0\rangle\langle0|$ and $h_2=|v\rangle\langle v|$ on the middle qubit, with a real unit vector $v$,
+    $\langle0,v\rangle=1-\lambda$, $0<\lambda<1$. The ground energy of $h_1+h_2$ is $\lambda$, and
+    $\langle\psi,h_1\psi\rangle=\lambda/2$ for a ground vector $\psi$. As $h_{t,m}(1)<1$, the left side
+    $(1-h_{t,m}(1))\lambda/2$ exceeds any multiple of $\lambda^m$ as $\lambda\to0$.
+\end{proof}

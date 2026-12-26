@@ -62,8 +62,9 @@ theorem hamiltonian_restrict_parentChainInteraction_eq_zero_of_lt
     (A : MPTensor α (Fin D)) {L N n : ℕ} (hnL : n < L) :
     ((parentChainInteraction A L N).restrict
       fun i ↦ n - L ≤ i.val ∧ i.val + L ≤ n).hamiltonian = 0 := by
-  rw [ManyBody.Interaction.hamiltonian_restrict,
-    Finset.filter_false_of_mem fun i _ ↦ by omega, ManyBody.Interaction.partialHamiltonian_empty]
+  rw [ManyBody.LocalInteraction.hamiltonian_restrict,
+    Finset.filter_false_of_mem fun i _ ↦ by omega,
+    ManyBody.LocalInteraction.partialHamiltonian_empty]
 
 /-- Shifting the full filtration range by one gives the C1 sum over intervals. Terms
 before the first complete length-\(L\) window are zero. -/

@@ -8,9 +8,8 @@ a window on which every interval adjacent to a fixed cut carries large
 entropy. Let $S_l$ be the largest entropy of an interval of $l$ sites in a
 window of length $l_0$. The argument uses only $0\le S_l\le l\ln D$ and the
 strengthened doubling inequality, and iterates it from a starting length.
-The printed iteration loses two factors of two, recorded
-in~\cite{gap:hastings07_doubling_constants}; the statements below carry the
-corrected constants.
+The printed iteration loses two factors of two, corrected
+here~\cite{gap:hastings07_doubling_constants}.
 
 \begin{definition}[Starting length and number of doublings]
     \label{def:hastings_doubling_constants}
@@ -50,13 +49,9 @@ corrected constants.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Put $x=2C_1$ and $r=e^{-l_1/\xi'}$. Since $l_1/\xi'\ge2\ln x$, we have
-    $rx^2\le1$, so $r<1$. From $n+1\le2^n$ we get
-    $e^{-2^nl_1/\xi'}\le r^{n+1}$, and the geometric series gives the sum
-    bound $r/(1-r)$. The first inequality reduces to
-    $r(1+x\ln x)\le1$, which follows from $rx^2\le1$ and
-    $x\ln x\le x(x-1)\le x^2-1$. The second inequality is the geometric
-    sum $\sum_{n}2^{-n}\le2$ together with $l_1\ge\xi_0$.
+    Put $x=2C_1$ and $r=e^{-l_1/\xi'}$, so $rx^2\le1$ as $l_1/\xi'\ge2\ln x$. As $n+1\le2^n$,
+    $\sum_ne^{-2^nl_1/\xi'}\le\sum_nr^{n+1}=r/(1-r)$, and the first inequality reduces to $r(1+x\ln x)\le1$, which
+    holds by $x\ln x\le x(x-1)\le x^2-1$. The second is $\sum_{n}2^{-n}\le2$ with $l_1\ge\xi_0$.
 \end{proof}
 
 \begin{lemma}[Iterated doubling bound]
@@ -84,13 +79,10 @@ corrected constants.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:hastings_doubling_error_sums}
-    Dividing~(\ref{eq:hastings_doubling_claim}) by $2l$ shows that one
-    doubling lowers $S_l/l$ by $1/(2\xi')$, up to the errors
-    $C_1e^{-l/\xi'}/\xi'$ and $(\ln C_1+C_2)/(2l)$. By induction on $N$,
-    starting from $S_{l_1}\le l_1\ln D$, the quotient $S_l/l$ is at most
-    $\ln D-N/(2\xi')$ plus the two error sums along $2^nl_1$ for $n<N$.
-    Lemma~\ref{lem:hastings_doubling_error_sums} bounds these sums by
-    $1/\xi_0$ and $(\ln C_1+C_2)/\xi_0$.
+    By~(\ref{eq:hastings_doubling_claim}) one doubling lowers $S_l/l$ by $1/(2\xi')$, up to the errors
+    $C_1e^{-l/\xi'}/\xi'$ and $(\ln C_1+C_2)/(2l)$. Start from $S_{l_1}\le l_1\ln D$; along $2^nl_1$, $n<N$, the
+    errors add up to at most $1/\xi_0$ and $(\ln C_1+C_2)/\xi_0$
+    (Lemma~\ref{lem:hastings_doubling_error_sums}).
 \end{proof}
 
 \begin{lemma}[Length of the window]

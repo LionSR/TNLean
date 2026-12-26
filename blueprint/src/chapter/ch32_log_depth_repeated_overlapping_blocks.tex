@@ -12,8 +12,13 @@
 
 \subsection{Repeated blocks whose states overlap}\label{sec:ldp_repeated_overlapping_blocks}
 
-The two corrections of the preceding subsections combine: for blocks with
-multiplicities whose states on $q$ sites overlap, the corrected approximating state
+\begin{tntensors}
+    \tndeclare{H_{jj},H_{jj'}}{mps, red}           % the blocks of the positive part relative to the weights
+    \tndeclare{F_j}{mps, orange}                   % the fixed-point tensor of the block j
+    \tndeclare{\sigma_j}{matrix, orange}
+\end{tntensors}
+
+For blocks with multiplicities whose states on $q$ sites overlap, the corrected approximating state
 of Definition~\ref{def:ldp_repeated_block_state} converges at the rate set by the
 correlation lengths of the blocks and of their mixed transfer maps
 \cite{gap:mswc24_repeated_block_corrected_state,gap:mswc24_block_form_mixed_overlap}.
@@ -82,26 +87,19 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
               $Ke^{-\gamma q/\xi}$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ldp_common_lower_bound}
-    (1) The positive part satisfies $P^2=\mathcal B^\dagger\mathcal B
-        =C\widetilde{\mathcal B}^\dagger\widetilde{\mathcal B}C\geq(\lambda/2)C^2$, because
-    $\widetilde{\mathcal B}^\dagger\widetilde{\mathcal B}\geq\sum_jL_jg_jL_j^\dagger
-        -(\lambda/2)\Id$ and $g_j\geq\lambda\Id$. The matrix $X=(P-S)C^{-1}$ solves
-    $PX+XS=C\Delta\Pi$ with $\Pi=CC^{-1}$, since $S^2=C\bigl(\sum_jL_jg_jL_j^\dagger\bigr)C$
-    and $S$ commutes with $C^{-1}$. It has the form $PW_1+W_2S$ with $W_1=C^{-1}$ and
-    $W_2=-C^{-1}$, and $\lVert\Pi\rVert\leq1$; Lemma~\cite[``A Sylvester equation with positive coefficients'']{QICLean2026Blueprint}
-    applies with $R=C$ and $Z=\Delta\Pi$. (2) follows from the orthogonality of the ranges of the $L_j$ and
-    the form of $P_\infty$ in Lemma~\ref{lem:ldp_repeated_overlapping_overlaps}. (3) By
-    Lemma~\ref{thm:ldp_repeated_block_polar} the blocked map is
-    $\mathcal B=\widetilde{\mathcal B}C$ with $\widetilde{\mathcal B}=\sum_j\mathcal B_jL_j^\dagger$,
-    and Lemma~\ref{lem:ldp_shared_overlap_estimates}(4) with unit coefficients gives
-    $\lVert\Delta\rVert\leq Ke^{-\gamma q/\xi}$ for
-    $g_j=\rho_j^{\mathsf T}\otimes\Id$ and $h_j=\sqrt{\rho_j}^{\,\mathsf T}\otimes\Id$, which
-    is at most $\lambda/2$ for $q\geq q_0$, where $\lambda>0$ is a common lower bound of
-    the $\rho_j^{\mathsf T}\otimes\Id$ from Lemma~\ref{lem:ldp_common_lower_bound}. Part~(1) gives the first bound, and the
-    blocks follow from part~(2) since the $L_j$ have norm one.
+    (1) As $\widetilde{\mathcal B}^\dagger\widetilde{\mathcal B}\geq\sum_jL_jg_jL_j^\dagger-(\lambda/2)\Id$ and
+    $g_j\geq\lambda\Id$, $P^2=C\widetilde{\mathcal B}^\dagger\widetilde{\mathcal B}C\geq(\lambda/2)C^2$. As
+    $S^2=C\bigl(\sum_jL_jg_jL_j^\dagger\bigr)C$ and $S$ commutes with $C^{-1}$, $X=(P-S)C^{-1}$ solves
+    $PX+XS=C\Delta\Pi$ with $\Pi=CC^{-1}$. Apply
+    Lemma~\cite[``A Sylvester equation with positive coefficients'']{QICLean2026Blueprint} with $W_1=C^{-1}$,
+    $W_2=-C^{-1}$, $R=C$ and $Z=\Delta\Pi$. (2) Use the form of $P_\infty$ in
+    Lemma~\ref{lem:ldp_repeated_overlapping_overlaps}. (3) Here
+    $\widetilde{\mathcal B}=\sum_j\mathcal B_jL_j^\dagger$ (Lemma~\ref{thm:ldp_repeated_block_polar}), and
+    $g_j=\rho_j^{\mathsf T}\otimes\Id\geq\lambda\Id$ (Lemma~\ref{lem:ldp_common_lower_bound}).
+    Lemma~\ref{lem:ldp_shared_overlap_estimates}(4) with unit coefficients gives
+    $\lVert\Delta\rVert\leq Ke^{-\gamma q/\xi}\leq\lambda/2$ for $q\geq q_0$. Use (1) and (2).
 \end{proof}
 
 \begin{lemma}[Overlaps relative to the block weights]
@@ -132,12 +130,10 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
               with $\beta_{j'}=\sum_k\mu_{j',k}^N$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    (1) is a computation of entries. (2) $P$ vanishes off the ranges of the $L_j$, so
-    $L_j^\dagger P=\sum_{j'}L_j^\dagger PL_{j'}L_{j'}^\dagger$, and
-    $c_{j'}L_{j'}^\dagger=\sum_k\mu_{j',k}^qK_{j',k}^\dagger$; part~(1) gives the direct sum.
-    (3) The state of a direct sum of copies with weights $\mu_{j',k}^q$ on $M$ sites is
+\begin{proof}\leanok
+    (1) Compare entries. (2) $P$ vanishes off the ranges of the $L_j$, so
+    $L_j^\dagger P=\sum_{j'}L_j^\dagger PL_{j'}L_{j'}^\dagger$ with
+    $c_{j'}L_{j'}^\dagger=\sum_k\mu_{j',k}^qK_{j',k}^\dagger$; use~(1). (3) On $M$ sites this direct sum has the state
     $\sum_{j'}(\sum_k\mu_{j',k}^{qM})$ times the state of block $j'$.
 \end{proof}
 
@@ -154,7 +150,9 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     semidefinite $\sigma$ let $\lVert X\rVert_\sigma^2=\Tr\sum_iX^i\sigma(X^i)^\dagger$
     for a tensor $X$ read from a matrix. Let $\sigma_j$ be a positive semidefinite fixed
     point of $\E_{A_j}$ of trace one, $F_j$ its fixed-point tensor, and
-    $\alpha_j=\Tr\E_{H_{jj}F_j}(\sigma_j)$.
+    \begin{tnmath}
+        \[ \alpha_j = \tn{ ( & H_{jj} & \sigma_j) \\ & \bar F_j & }. \]
+    \end{tnmath}
     \begin{enumerate}
         \item $\sum_kH_{kj}^\dagger H_{kj}=\mathcal B_j^\dagger\mathcal B_j$, where
               $\mathcal B_j$ is the physical matrix of the $q$-blocked tensor $A_j$, and
@@ -172,18 +170,13 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
               $\lvert1-\alpha_j\rvert\leq Ce^{-2\gamma q/\xi}$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    (1) $P$ vanishes off the ranges of the $L_k$, which are orthogonal, so
-    $\sum_kH_{kj}^\dagger H_{kj}=c_j^{-2}L_j^\dagger P^2L_j=\mathcal B_j^\dagger\mathcal B_j$.
-    The squared $\sigma_j$-norms of the $H_{kj}$ add up to
-    $\Tr\E_{A_j}^q(\sigma_j)=\Tr\sigma_j=1$. (2) The coefficient is the inner product of
-    the vectors $(H_{jj}^i\sqrt{\sigma_j})_i$ and $(F_j^i\sqrt{\sigma_j})_i$; both have
-    norm at most one, and $\lVert F_j\rVert_{\sigma_j}=1$. It is nonnegative since $P\geq0$.
-    Expanding $\lVert H_{jj}-F_j\rVert_{\sigma_j}^2$ and using (1) gives the identity.
-    (3) Each $\sigma_j$-norm is bounded by a dimensional constant times the operator norm;
-    the off-diagonal limits vanish. (4) Combining (3) with
-    Lemma~\ref{lem:ldp_relative_positive_part}(3) gives the exponential bound.
+\begin{proof}\leanok
+    (1) $P$ vanishes off the orthogonal ranges of the $L_k$, so
+    $\sum_kH_{kj}^\dagger H_{kj}=c_j^{-2}L_j^\dagger P^2L_j=\mathcal B_j^\dagger\mathcal B_j$ and
+    $\sum_k\lVert H_{kj}\rVert_{\sigma_j}^2=\Tr\E_{A_j}^q(\sigma_j)=1$. (2) $\alpha_j$ is the inner product of
+    $(H_{jj}^i\sqrt{\sigma_j})_i$, of norm at most one, and the unit vector $(F_j^i\sqrt{\sigma_j})_i$, nonnegative since
+    $P\geq0$. Expand $\lVert H_{jj}-F_j\rVert_{\sigma_j}^2$ and use~(1). (3) The $\sigma_j$-norm is $O(\lVert\cdot\rVert)$,
+    and off-diagonal limits vanish. (4) Use (3) and Lemma~\ref{lem:ldp_relative_positive_part}(3).
 \end{proof}
 
 \begin{lemma}[Second-order overlaps of the relative rows]
@@ -200,16 +193,17 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     $F_j$ on $M$ sites is $\delta_{jj'}$ up to $CM\delta^2e^{CM\delta^2}$. No quadratic
     bound is asserted for $M=1$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    For $j=j'$ the mixed transfer map of $H_{jj}$ and $F_j$ is within $O(\delta)$ of the
-    idempotent $X\mapsto\Tr(X)\sigma_j$, and its trace against $\sigma_j$ is $\alpha_j$,
-    which is $1$ up to $O(\delta^2)$ by
-    Lemma~\ref{lem:ldp_relative_diagonal_deficit}(3);
-    Lemma~\cite[``Powers of an element compressed by an idempotent'']{QICLean2026Blueprint} gives the bound. For $j\neq j'$ the
-    limit of $H_{jj'}$ is zero, so the mixed transfer map has norm $O(\delta)$ and its
-    $M$-th power has norm $O(\delta^M)$, which is $O(M\delta^2)$ for $M\geq2$ under the
-    smallness condition.
+\begin{proof}\leanok
+    The overlap is
+    \begin{tnmath}
+        \[ \braket{\phi_M(F_j)}{\phi_M(H_{jj'})}
+            = \tn[trace]{ H_{jj'} & H_{jj'} & \cdots & H_{jj'} \\ \bar F_j & \bar F_j & \cdots & \bar F_j }
+            = \Tr\E_{H_{jj'}F_j}^{\,M}. \]
+    \end{tnmath}
+    For $j=j'$ the mixed transfer map is within $O(\delta)$ of the idempotent $X\mapsto\Tr(X)\sigma_j$, with trace
+    $\alpha_j=1+O(\delta^2)$ against $\sigma_j$ (Lemma~\ref{lem:ldp_relative_diagonal_deficit}(3)); use
+    Lemma~\cite[``Powers of an element compressed by an idempotent'']{QICLean2026Blueprint}. For $j\neq j'$ the limit of
+    $H_{jj'}$ is zero, so the $M$-th power is $O(\delta^M)=O(M\delta^2)$ for $M\geq2$ and $CM\delta^2<1$.
 \end{proof}
 
 \begin{lemma}[Spectral rate of the relative-row overlaps]
@@ -228,15 +222,12 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     Here $H_{jj'}=L_j^\dagger PC^{-1}L_{j'}$ and $F_j$ is the fixed-point tensor
     of $\rho_j$. The constants do not depend on the copy weights.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ldp_relative_positive_part, lem:ldp_relative_overlaps_second_order}
-    Lemma~\ref{lem:ldp_relative_positive_part}(3) bounds every relative block by
-    $\delta=Ke^{-\gamma q/\xi}$, uniformly in the weights beyond a threshold $q_0$.
-    If $C_0$ is the constant in Lemma~\ref{lem:ldp_relative_overlaps_second_order},
-    choose $C_*=C_0K^2+1$. Then $M\delta^2=K^2y$ and
-    $C_0M\delta^2\leq C_*y<1$. Applying that lemma and increasing the coefficient
-    from $C_0K^2$ to $C_*$ gives the asserted estimate.
+    By Lemma~\ref{lem:ldp_relative_positive_part}(3) all relative blocks are within $\delta=Ke^{-\gamma q/\xi}$ of their
+    limits for $q\geq q_0$, uniformly in the weights. With $C_0$ from
+    Lemma~\ref{lem:ldp_relative_overlaps_second_order} let $C_*=C_0K^2+1$; then
+    $C_0M\delta^2=C_0K^2y\leq C_*y<1$, and that lemma applies.
 \end{proof}
 
 \begin{lemma}[One-block quadratic projection for repeated overlapping blocks]
@@ -274,41 +265,25 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
               The constant does not depend on the copy weights or on $B>0$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ldp_relative_positive_part, lem:ldp_relative_overlaps,
         lem:ldp_repeated_overlapping_overlaps, lem:ldp_shared_overlap_estimates}
-    For part~(1), work in pair coordinates and set $e=\sum_a\ket{a,a}$ on the full bond space and
-    $e_j=\sum_a\ket{a,a}$ on block $j$. From the definition of the copy isometries,
-    $L_j^\dagger e=(\beta_j/c_j)e_j$. Put $\eta=\sum_j\beta_jL_je_j$,
-    $f_j=(\sqrt{\rho_j}^{\,\mathsf T}\otimes\Id)e_j$, $W=\sum_j\beta_jL_jf_j$, and $u=Pe$. Because
-    the $L_j$ are isometries with orthogonal ranges, $\lVert e_j\rVert^2=D_j$ gives
-    $\lVert\eta\rVert^2=\sum_j D_j\lvert\beta_j\rvert^2\leq(\sum_j D_j)B$, while $\lVert f_j\rVert=1$
-    gives $\lVert W\rVert^2=B$. Since $C^{-1}L_j=c_j^{-1}L_j$ by
-    Lemma~\ref{lem:ldp_relative_positive_part}(2), we have $C^{-1}\eta=\Pi e$ with
-    $\Pi=\sum_jL_jL_j^\dagger$. Together with $P\Pi=P$ from Lemma~\ref{lem:ldp_relative_overlaps}(2)
-    and $P_\infty C^{-1}L_j=L_j(\sqrt{\rho_j}^{\,\mathsf T}\otimes\Id)$, this yields
-    \begin{align*}
-        (P-P_\infty)C^{-1}\eta=Pe-W=u-W.
-    \end{align*}
-    Further, $\lVert u\rVert=\lVert\phi_1(P)\rVert=\lVert\phi_q(A)\rVert$ and
-    $\braket{W}{u}=\sum_j\overline{\beta_j}\braket{\phi_1(F_j)}{\phi_1(L_j^\dagger P)}$.
-    Since $\lVert W\rVert^2=B>0$, the identity
-    $\lVert u-W\rVert^2-(\lVert u\rVert^2-\lvert\braket Wu\rvert^2/B)
-        =\lvert B-\braket Wu\rvert^2/B\geq0$ gives
-    $\lVert u\rVert^2-\lvert\braket{W}{u}\rvert^2/B\leq\lVert u-W\rVert^2
-        \leq\lVert(P-P_\infty)C^{-1}\rVert^2\lVert\eta\rVert^2$, proving part~(1).
+    (1) Let $e=\sum_a\ket{a,a}$ on the full bond space, $e_j=\sum_a\ket{a,a}$ on block $j$, $u=Pe$,
+    $W=\sum_j\beta_jL_j(\sqrt{\rho_j}^{\,\mathsf T}\otimes\Id)e_j$ and $\eta=\sum_j\beta_jL_je_j$. Then $\lVert W\rVert^2=B$ and
+    $\lVert\eta\rVert^2=\sum_j D_j\lvert\beta_j\rvert^2\leq(\sum_j D_j)B$. As $L_j^\dagger e=(\beta_j/c_j)e_j$,
+    $C^{-1}\eta=\sum_jL_jL_j^\dagger e$, so $(P-P_\infty)C^{-1}\eta=u-W$ by
+    Lemmas~\ref{lem:ldp_relative_positive_part}(2) and~\ref{lem:ldp_relative_overlaps}(2). With
+    $\lVert u\rVert=\lVert\phi_q(A)\rVert$ and
+    $\braket{W}{u}=\sum_j\overline{\beta_j}\braket{\phi_1(F_j)}{\phi_1(L_j^\dagger P)}$, the assertion follows from
+    $\lVert u\rVert^2-\lvert\braket Wu\rvert^2/B=\lVert u-W\rVert^2-\lvert B-\braket Wu\rvert^2/B\leq\lVert u-W\rVert^2$.
 
-    For part~(2), put $x=e^{-\gamma/\xi}$. When $x\geq1$, or $q<\max(q_0,1)$, or $Cx^{2q}\geq1$,
-    the trivial bound $\varepsilon\leq1$ suffices. Otherwise Lemma~\ref{lem:ldp_relative_positive_part}(3)
-    bounds $\lVert(P-P_\infty)C^{-1}\rVert\leq Kx^q$, Lemma~\ref{lem:ldp_repeated_overlapping_overlaps}
-    gives $\varepsilon\leq1-\lvert\braket{W}{u}\rvert/(\sqrt B\lVert\phi_q(A)\rVert)$, and
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(5) with $R=\sqrt B$ gives
-    $\bigl\lvert\lVert\phi_q(A)\rVert^2/B-1\bigr\rvert\leq K_tx^q\leq1/2$ once $4K_t^2\leq C$, so
-    $\lVert\phi_q(A)\rVert^2/B\geq1/2$. Dividing part~(1) by $B$ and applying the elementary
-    inequality $1-s/t\leq2(t^2-s^2)$ for $s\geq0$, $t^2\geq1/2$ (immediate for $s\geq t$, and
-    $1-s/t\leq1-s^2/t^2=(t^2-s^2)/t^2\leq2(t^2-s^2)$ for $0\leq s<t$) yields
-    $\varepsilon\leq2(\sum_j D_j)K^2x^{2q}\leq Cx^{2q}$.
+    (2) Put $x=e^{-\gamma/\xi}$. If $x\geq1$, $q<\max(q_0,1)$ or $Cx^{2q}\geq1$, use $\varepsilon\leq1$. Otherwise
+    $\lVert(P-P_\infty)C^{-1}\rVert\leq Kx^q$ (Lemma~\ref{lem:ldp_relative_positive_part}(3)),
+    $\varepsilon\leq1-\lvert\braket{W}{u}\rvert/(\sqrt B\lVert\phi_q(A)\rVert)$
+    (Lemma~\ref{lem:ldp_repeated_overlapping_overlaps}) and
+    $\bigl\lvert\lVert\phi_q(A)\rVert^2/B-1\bigr\rvert\leq K_tx^q\leq1/2$, once $4K_t^2\leq C$
+    (Lemma~\ref{lem:ldp_shared_overlap_estimates}(5) with $R=\sqrt B$). As $1-s/t\leq2(t^2-s^2)$ for
+    $0\leq s\leq t$, $t^2\geq1/2$, and $\lvert\braket Wu\rvert\leq\sqrt B\lVert u\rVert$, (1) gives $\varepsilon\leq2(\sum_j D_j)K^2x^{2q}\leq Cx^{2q}$.
 \end{proof}
 
 \begin{lemma}[Approximation error for repeated overlapping blocks]
@@ -348,38 +323,24 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     transfer map and $\lambda_2=3/5$ admissible, so $\gamma$ cannot be replaced by a number
     larger than $2$ \cite{gap:mswc24_block_form_mixed_overlap}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ldp_repeated_one_block_second_order,
         lem:ldp_relative_overlap_spectral_second_order,
         lem:ldp_repeated_overlapping_overlaps, lem:ldp_relative_overlaps,
         lem:ldp_shared_overlap_estimates}
-    Write $\gamma=2\gamma'$ with $0<\gamma'<1$ and $B=\sum_j\lvert\beta_j\rvert^2$.
-    For $M=1$, Lemma~\ref{lem:ldp_repeated_one_block_second_order}(2) for $\gamma'$ gives
-    $\varepsilon(\widetilde\phi_q,\phi_q)\leq C_1y\leq C_1ye^{C_1y}$. For $M\geq2$, put
-    $w_{jj'}=\braket{\phi_M(F_j)}{\phi_M(H_{jj'})}$, with
-    $H_{jj'}=L_j^\dagger PC^{-1}L_{j'}$ and $F_j$ the fixed-point tensor of $\rho_j$, and
-    $z_j=\sum_{j'}\beta_{j'}w_{jj'}$. By
-    Lemma~\ref{lem:ldp_relative_overlaps}(3) and
-    Lemma~\ref{lem:ldp_repeated_overlapping_overlaps}, the unnormalized overlap is
-    $B^{-1/2}\sum_j\overline{\beta_j}z_j$, while the approximating vector has norm
-    at most one. By Lemma~\ref{lem:ldp_shared_overlap_estimates}(8),
-    \begin{align*}
-        \left|\frac{\sum_j\overline{\beta_j}z_j}{B}-1\right|
-        \leq\sum_{j,j'}\lvert w_{jj'}-\delta_{jj'}\rvert.
-    \end{align*}
-    Choose a common block-length threshold for the finitely many pairs. Beyond it,
-    Lemma~\ref{lem:ldp_relative_overlap_spectral_second_order} for $\gamma'$ makes the
-    right side $O(ye^{O(y)})$ when $C_2y<1$. For $t=\lVert\phi_N\rVert/\sqrt B$, the relative
-    target-norm estimate of Lemma~\ref{lem:ldp_shared_overlap_estimates}(5) gives
-    $\lvert t^2-1\rvert\leq K e^{-\gamma'Mq/\xi}$, at most $K e^{-2\gamma'q/\xi}\leq Ky$ because
-    $M\geq2$. If $\lvert S-1\rvert\leq\delta$ and $\lvert t^2-1\rvert\leq\eta$ with
-    $t\geq0$, then $1-\lvert S\rvert/t\leq\delta+\eta$: this is trivial when
-    $\delta+\eta\geq1$, and otherwise $t>0$, $\lvert S\rvert\geq1-\delta$ and
-    $t\leq(1+t^2)/2\leq1+\eta/2$. This combines the two
-    relative errors, and Lemma~\ref{lem:ldp_shared_overlap_estimates}(9) removes the
-    conditions on $q$, $\xi$ and $C_2y$. Taking $C=\max(C_1,C_2)$ yields
-    $\varepsilon\leq Cy\,e^{Cy}$ for every $M\geq1$,
-    and the trivial bound $\varepsilon\leq1$ removes the exponential factor after increasing the
-    constant to $C'=Ce^C+1$.
+    Let $\gamma=2\gamma'$ and $B=\sum_j\lvert\beta_j\rvert^2$. For $M=1$ use
+    Lemma~\ref{lem:ldp_repeated_one_block_second_order}(2) for $\gamma'$. For $M\geq2$ put
+    $w_{jj'}=\braket{\phi_M(F_j)}{\phi_M(L_j^\dagger PC^{-1}L_{j'})}$ and
+    $S=B^{-1}\sum_{j,j'}\overline{\beta_j}\beta_{j'}w_{jj'}$. By
+    Lemmas~\ref{lem:ldp_relative_overlaps}(3) and~\ref{lem:ldp_repeated_overlapping_overlaps}, with
+    $t=\lVert\phi_N\rVert/\sqrt B$,
+    \[
+    \varepsilon\leq1-\lvert S\rvert/t\leq\lvert S-1\rvert+\lvert t^2-1\rvert,
+    \]
+    as $t\leq(1+t^2)/2$. For $\gamma'$, large $q$ and $C_2y<1$
+    Lemmas~\ref{lem:ldp_shared_overlap_estimates}(8) and~\ref{lem:ldp_relative_overlap_spectral_second_order} give
+    $\lvert S-1\rvert\leq\sum_{j,j'}\lvert w_{jj'}-\delta_{jj'}\rvert=O(ye^{O(y)})$, and
+    Lemma~\ref{lem:ldp_shared_overlap_estimates}(5)
+    $\lvert t^2-1\rvert\leq K e^{-\gamma'Mq/\xi}\leq Ky$. Lemma~\ref{lem:ldp_shared_overlap_estimates}(9) removes the
+    conditions on $q$, $\xi$ and $C_2y$, and $\varepsilon\leq1$ gives $C'=Ce^C+1$.
 \end{proof}

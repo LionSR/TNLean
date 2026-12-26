@@ -134,7 +134,7 @@ theorem mixedTransfer_pow_tendsto_zero_of_irreducible_TP
       hA_left hB_left hK X
 
 /-- Overlap decay for distinct irreducible left-canonical blocks of the same bond dimension. -/
-theorem mpvOverlap_tendsto_zero_of_irreducible_TP [NeZero D]
+theorem mpvOverlap_tendsto_zero_of_irreducible_TP
     (A B : MPTensor α (Fin D))
     (hA_irr : Kraus.IsIrreducibleFamily A) (hB_irr : Kraus.IsIrreducibleFamily B)
     (hA_left : ∑ i : α, (A i)ᴴ * A i = 1)

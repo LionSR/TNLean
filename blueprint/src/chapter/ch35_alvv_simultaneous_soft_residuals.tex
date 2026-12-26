@@ -1,11 +1,6 @@
 \section{Simultaneous soft replacements with estimated energies}
 \label{sec:alvv_simultaneous_soft_residuals}
 
-The following estimates use one common interior after several regional
-replacements. The number of crossing bonds is retained throughout the
-argument. In particular, replacing three separated regions requires no
-nearest-neighbour representation of any already softened term.
-
 \begin{lemma}[Residuals for a common regional interior]
     \label{lem:alvv_soft_family_residuals}
     \lean{TNLean.MPS.AreaLaw.ALVV.norm_simultaneous_soft_original_residual,
@@ -13,7 +8,7 @@ nearest-neighbour representation of any already softened term.
     \leanok
     \uses{lem:regional_barrier_soft_residual}
     Let consecutive site intervals have internal bond sums $A_j$, and
-    let $Y=\sum_{i\in J}h_i$ be a sum of actual boundary bonds, where
+    let $Y=\sum_{i\in J}h_i$ be a sum of boundary bonds, where
     $C=|J|$. Suppose $0\leq h_i\leq I$ with their designated
     nearest-neighbour supports. Let $e_jI\leq A_j$, and choose
     $e_j-10\leq p_j\leq e_j$ on a finite selected set $S$.
@@ -24,7 +19,7 @@ nearest-neighbour representation of any already softened term.
         (p_jI+h_{m,t}(A_j-p_jI))+
         \mathbf1_{j\notin S}A_j-e_jI\bigr)+Y.
     \end{align}
-    Fix orthonormal eigenbases with real eigenvalues for the actual
+    Fix orthonormal eigenbases with real eigenvalues for the
     matrices whose spectral spaces occur below. If $E\leq C$,
     $\eta\geq0$ and $T\geq\eta+3C+12$, then
     \begin{align}
@@ -42,28 +37,21 @@ nearest-neighbour representation of any already softened term.
     The first inequality also holds at order $m=1$.
 \end{lemma}
 \begin{proof}\leanok
-    The raw centered interior is positive and commutes with each
-    regional sum. The estimated-center soft inequalities give the
-    same commutation for the soft interior and restore positivity
-    after the correction $DI$. Apply
-    Lemma~\ref{lem:regional_barrier_soft_residual} separately to each
-    selected region, using the actual boundary $J$ throughout.
-    In the first case use the projection floor
-    $u=\eta+3C+2$ above $e_j+u$; in the second case use the soft floor
-    $U-(t/m)(U/t)^m$ above $p_j+U$, after shifting the spectral
-    coordinates and cutoff by $D$. The respective denominators are
-    at least two. The equality $H_0-G=\sum_{j\in S}(A_j-F_j)$
-    and the triangle inequality give the factor $|S|$.
+    The raw centered interior is positive and commutes with the regional sums; by the estimated-center soft
+    inequalities so does the soft one after adding $DI$. For each selected region apply
+    Lemma~\ref{lem:regional_barrier_soft_residual} twice, with the projection floor
+    $u=\eta+3C+2$ above $e_j+u$, and with the soft floor $U-(t/m)(U/t)^m$ above $p_j+U$, shifted by $D$.
+    The denominators are at least two. Sum over $S$.
 \end{proof}
 
-\begin{lemma}[The actual common soft interior]
+\begin{lemma}[The common soft interior]
     \label{lem:alvv_five_soft_structure}
     \lean{TNLean.MPS.AreaLaw.ALVV.exists_five_region_soft_structure}
     \leanok
     Let $q\geq1$, let four ordered cuts divide an $L$-site chain into
     five consecutive regions, and let $0\leq h_i\leq I$ have their
     designated nearest-neighbour supports. Write $A_j$ for the five
-    internal regional sums, $J$ for the actual crossing set, $Y$ for
+    internal regional sums, $J$ for the crossing set, $Y$ for
     its sum and $C=|J|\leq4$.
     There are attained regional minima $e_j$, with a common unit
     ground vector, and an attained ground energy $0\leq E\leq C$ of
@@ -77,8 +65,17 @@ nearest-neighbour representation of any already softened term.
         \mathbf1_{j\notin S}A_j-e_jI\bigr),  \\
         D   & =10|S|,\qquad G=B+Y.
     \end{align}
+    For $S=\{0,2,4\}$ and cuts at the sites $4,6,11,13$ the terms of $G$ are, up to scalars,
+    \begin{tnmath}
+        \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..15 \\
+                F_0 : region, blue, label=below \on (1,1)..(4,1) \\ A_1 : region, orange, label=below \on (5,1)..(6,1) \\
+                F_2 : region, blue, label=below \on (7,1)..(11,1) \\ A_3 : region, orange, label=below \on (12,1)..(13,1) \\
+                F_4 : region, blue, label=below \on (14,1)..(15,1) \\
+                h_3 : span, label=above \on (4,1)..(5,1) \\ h_5 : span, label=above \on (6,1)..(7,1) \\
+                h_{10} : span, label=above \on (11,1)..(12,1) \\ h_{12} : span, label=above \on (13,1)..(14,1) }. \]
+    \end{tnmath}
     Then $B+DI\geq0$, $G\leq H$, and $B$ commutes with every $A_j$.
-    The actual ground energy $\mu$ of $G$ is attained and satisfies
+    The ground energy $\mu$ of $G$ is attained and satisfies
     $-D\leq\mu\leq E\leq C$. For $j\in S$ and $U\geq0$,
     \begin{align}
         \left(U-\frac{t}{m}\left(\frac Ut\right)^m\right)
@@ -86,17 +83,10 @@ nearest-neighbour representation of any already softened term.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Disjoint regional supports give a common unit vector attaining
-    every regional minimum. The raw centered interior is positive
-    and annihilates this vector. Testing the original sum with this
-    vector bounds its ground energy by $C$.
-    Apply the estimated-center soft order inequalities to each
-    selected block and sum their ten-unit positive corrections.
-    Functions of the commuting regional matrices still commute with
-    all those matrices. The single-block projection floor lies below
-    the common corrected interior. Finally, construct a unit ground
-    vector of $G$. Positivity of $G+DI$ and testing $G\leq H$ on an
-    original ground vector give $-D\leq\mu\leq E$.
+    Disjoint supports give a common unit vector for the minima. The raw centered interior is positive and
+    annihilates it, so $0\le E\le C$. The estimated-center soft inequalities, with a correction of ten for each
+    selected block, give $B+DI\ge0$, $G\le H$ and the projection bound; $B$
+    is a function of the commuting $A_j$. As $G+DI\geq0$ and $G\leq H$, $-D\leq\mu\leq E$.
 \end{proof}
 
 \begin{lemma}[Two residuals for the same simultaneous soft operator]
@@ -123,33 +113,21 @@ nearest-neighbour representation of any already softened term.
     repeated cuts, an empty selected set and $L=0$ are included.
 \end{lemma}
 \begin{proof}\leanok
-    For the original-side estimate, use the raw centered interior
-    and the floor $u=\eta+3C+2$ above $e_j+u$.
-    Since $E\leq C$, the weighted restriction denominator is at
-    least two. The center estimate gives
-    $e_j+u\leq p_j+T$ and
+    Apply Lemma~\ref{lem:regional_barrier_soft_residual} to each selected region, first with the raw centered
+    interior and the floor $u=\eta+3C+2$ above $e_j+u$. As $E\leq C$, the denominator is at least two, and
     $p_j+T-e_j-u\geq T-\eta-3C-12$.
 
-    For the reverse estimate, shift the same soft Hamiltonian by
-    $DI$ and use its actual shifted eigenvalues and cutoff.
-    At order at least two and scale $t\geq U$, the projection floor
-    is at least $U/2=\eta+D+3C+2$. Therefore
+    For the second estimate shift $G$ and its energies by $D$. As $m\ge2$ and $t\geq U$, the projection
+    floor is at least $U/2=\eta+D+3C+2$, so
     \begin{align}
         U-\frac{t}{m}\left(\frac Ut\right)^m
         -(\mu+\eta+D)-2C\geq2.
     \end{align}
-    Lemma~\ref{lem:regional_barrier_soft_residual} applies to the
-    original local boundary in both cases. Each denominator is at
-    least two, so the exponential coefficient is at most $8C$.
-    The discrepancy $H-G$ is the sum of the selected residuals;
-    summing their restricted norms gives the factor $|S|$.
+    In both cases the exponential coefficient is at most $8C$.
 \end{proof}
 
-The estimates are corrected auxiliary bounds for
-\cite[lines 1178--1255 and 1373--1392]{Arad2016RigorousRG}.
-They do not assert the printed uniform energy estimate or the printed
-spectral enlargement. The same-operator spectral comparison and MPO representation are proved
-in Lemma~\ref{lem:alvv_same_soft_representation}. Final filter parameter
-choices require further arguments. The false printed
-cluster estimate and its counterexamples remain recorded in
-\cite{gap:alvv16_cluster_approximation}.
+These bounds correct
+\cite[lines 1178--1255 and 1373--1392]{Arad2016RigorousRG}, whose printed
+cluster estimate is false \cite{gap:alvv16_cluster_approximation}. For the spectral
+comparison and the matrix product operator of the same $G$ see
+Lemma~\ref{lem:alvv_same_soft_representation}.

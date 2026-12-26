@@ -1,9 +1,14 @@
 \section{Natural coordinates for physical interval operators}
 
-The following identities give the coordinate and placement steps supporting
-\cite[Proposition~5.7]{Arad2016RigorousRG}. All endpoints and dimensions below
-are nonnegative integers. Intervals are half-open and intersected with the
-finite chain. Subtraction of natural numbers is truncated at zero.
+Coordinates and placements for \cite[Proposition~5.7]{Arad2016RigorousRG}. All
+endpoints and dimensions are nonnegative integers. Intervals are half-open and
+intersected with the finite chain. Subtraction of natural numbers is truncated at
+zero.
+
+\begin{tntensors}
+    \tndeclare{A_0,A_1,A_{L-1}}{mpo, gray}
+    \tndeclare{C}{matrix, red}
+\end{tntensors}
 
 \begin{definition}[Increasing coordinates on an interval]
     \label{def:physical_interval_increasing_coordinates}
@@ -85,7 +90,12 @@ finite chain. Subtraction of natural numbers is truncated at zero.
         \end{cases}
         \label{eq:physical_interval_identity_extension}
     \end{align}
-    The virtual space remains the supplied $B$-dimensional space.
+    The virtual space remains $B$-dimensional. Outside
+    $[a,a+L)$ the bond passes the sites; for $a=2$ and $T=L+3$, closed by a
+    matrix $C$,
+    \begin{tnmath}
+        \[ \tn[trace]{ C & + & + & A_0 & A_1 & \cdots & A_{L-1} & + } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Reading a nested physical interval in natural coordinates]
@@ -109,13 +119,8 @@ finite chain. Subtraction of natural numbers is truncated at zero.
     Empty intervals and zero physical or virtual dimension are included.
 \end{lemma}
 \begin{proof}\leanok
-    When the two physical configurations agree outside the core interval,
-    all exterior letters are identities, and the ordered product is the
-    original core product. Otherwise one exterior letter is zero. This
-    is exactly the canonical extension of the core operator. Composition
-    of the increasing interval inclusions gives the stated physical
-    placement, and reading along the inverse increasing coordinates
-    recovers its natural matrix.
+    If the two configurations agree outside $K$, all exterior letters are identities. Otherwise one is zero.
+    This is the extension by the identity.
 \end{proof}
 
 \begin{lemma}[A physical complement operator as a retained matrix]
@@ -135,17 +140,11 @@ finite chain. Subtraction of natural numbers is truncated at zero.
         K_{\rm ret}\otimes I_{q^L}.
         \label{eq:physical_interval_retained_matrix}
     \end{align}
-    The retained matrix is obtained from the supplied regional matrix
-    by this coordinate identification. No interior operator is required.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:retained_interval_coordinates}
-    Relabel the canonical extension along $e$ using covariance of the
-    regional lift. The resulting natural complement matrix is reindexed
-    by the complement configuration bijection. Splitting a full
-    configuration into its complement and interval parts leaves the
-    complement entry unchanged and contributes an identity entry on the
-    interval.
+    Relabel the extension along $e$, by covariance of the regional lift. In split coordinates its entries are
+    those of the complement times those of the identity.
 \end{proof}
 
 \begin{lemma}[A trace-chain representation on a supported interval]
@@ -159,13 +158,10 @@ finite chain. Subtraction of natural numbers is truncated at zero.
     transported by $i\mapsto c+i$ and extended by the identity outside $J$,
     equals $A$. Empty intervals and zero local dimension are included.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:finite_matrix_trace_chain,def:physical_interval_increasing_coordinates}
-    The support hypothesis supplies a matrix on the interval coordinates.
-    Pull it back along the increasing identification, represent that finite
-    matrix by a trace chain, and transport the representation to its sites.
-    This supplies no efficient bond bound.
+    The support gives a matrix on the interval. Represent it by a trace chain and transport this along
+    $i\mapsto c+i$.
 \end{proof}
 
 \begin{lemma}[Inward effective cuts with a bounded collar]
@@ -186,10 +182,7 @@ finite chain. Subtraction of natural numbers is truncated at zero.
     $J_0=\{p',\ldots,r'-1\}$ and $J=\{p,\ldots,r-1\}$,
     $J_0\subseteq J$ and $|J\setminus J_0|\le2\ell$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The long-interval assumption allows moving each endpoint inward by at
-    most $\ell$ while retaining length at least $2\ell+1$.
-    Substitute the definitions in the endpoint inequalities. The removed
-    collar has $(p'-p)+(r-r')$ sites, giving its cardinal bound.
+\begin{proof}\leanok
+    As $r-p>4\ell$, moving each endpoint inward by at most $\ell$ leaves length at least $2\ell+1$ and removes
+    $(p'-p)+(r-r')$ sites.
 \end{proof}

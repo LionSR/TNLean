@@ -95,7 +95,7 @@ end Generic
 
 section Torus
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- The boundary configuration of a translation-invariant tensor transported to the translated
@@ -406,7 +406,7 @@ open scoped Matrix
 -- Comparing `(applyGauge B X).bondDim` with `B.bondDim` must not unfold the site tensors.
 attribute [local irreducible] gaugeVertex
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- A translated comparison on a region and its one-site extension gives the same scalar

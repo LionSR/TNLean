@@ -149,14 +149,14 @@ theorem coarse_mutualInformation_le_of_sublinearCollarBoundAt {q R : ℕ}
   have hε1 : ε ≤ 1 := by norm_num [hε, Exponents.amplificationEpsilon]
   have hβ₀0 : 0 ≤ β₀ := by norm_num [hβ₀, Exponents.beta, Exponents.boxError]
   have hβ₀1 : β₀ < 1 := by norm_num [hβ₀, Exponents.beta, Exponents.boxError]
-  set A : ℝ := max A₀ 1 with hA
+  set A : ℝ := max A₀ 1
   have hA1 : 1 ≤ A := le_max_right _ _
   set c₁ : ℝ := (max Ctpl 0 + 1) * (N₀ + 1) with hc₁
   have hc₁1 : 1 ≤ c₁ := by
     have h1 : 1 ≤ max Ctpl 0 + 1 := by linarith only [le_max_right Ctpl 0]
     have h2 : (1 : ℝ) ≤ N₀ + 1 := by linarith only [(Nat.cast_nonneg N₀ : (0 : ℝ) ≤ N₀)]
     exact one_le_mul_of_one_le_of_one_le h1 h2
-  set K : ℝ := c₁ * (A + 4) with hK
+  set K : ℝ := c₁ * (A + 4)
   have hK1 : 1 ≤ K := one_le_mul_of_one_le_of_one_le hc₁1 (by linarith only [hA1])
   have hK0 : 0 < K := by linarith only [hK1]
   set η : ℝ := (K ^ β₀)⁻¹ with hη

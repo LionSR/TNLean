@@ -197,7 +197,7 @@ its own cyclic neighbour and the graph is loopless.
 Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1500 of
 `Papers/1804.04964/paper_normal.tex`, where the translationally invariant theorem
 is set on a periodic lattice. -/
-def torusGraph (width height : ℕ) [NeZero width] [NeZero height]
+def torusGraph (width height : ℕ)
     [Fact (1 < width)] [Fact (1 < height)] : SimpleGraph (TorusVertex width height) where
   Adj v w := torusHorizontalNeighbor v w ∨ torusVerticalNeighbor v w
   symm := ⟨by
@@ -411,6 +411,14 @@ theorem zmod_not_add_one_eq_and_add_one_eq {n : ℕ} [Fact (2 < n)] (x y : ZMod 
       _ = 0 := by rw [← h1, h2, sub_self]
   have := Nat.le_of_dvd two_pos ((ZMod.natCast_eq_zero_iff 2 n).mp h)
   exact absurd (Fact.out : 2 < n) (not_lt.mpr this)
+
+/-- In `ZMod n` with `2 < n`, two steps do not return to the starting point. -/
+theorem zmod_add_one_add_one_ne {n : ℕ} [Fact (2 < n)] (x : ZMod n) : x + 1 + 1 ≠ x :=
+  fun h ↦ zmod_not_add_one_eq_and_add_one_eq (x + 1) x ⟨rfl, h⟩
+
+/-- In `ZMod n` with `2 < n`, the two neighbors of a point differ. -/
+theorem zmod_sub_one_ne_add_one {n : ℕ} [Fact (2 < n)] (x : ZMod n) : x - 1 ≠ x + 1 :=
+  fun h ↦ zmod_add_one_add_one_ne x (by rw [← h, sub_add_cancel])
 
 /-- On a torus of width at least three, distinct vertices have distinct right edges. -/
 theorem torusRightEdge_injective [Fact (2 < width)] :

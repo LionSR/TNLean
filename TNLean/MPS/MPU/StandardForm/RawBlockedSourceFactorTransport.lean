@@ -9,6 +9,7 @@ public import TNLean.MPS.MPU.StandardForm.TwoSidedSourceFactors
 public import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
 public import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
 public import TNLean.MPS.MPU.StandardForm.RawBlockedReducedCFII
+public import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
@@ -375,7 +376,9 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
     (finCongr (source_rank_virtual_unitary_sandwich B z).1).symm
   let elBV : Fin ℓ[B] ≃ Fin ℓ[V] :=
     (finCongr (source_rank_virtual_unitary_sandwich B z).2).symm
-  have hfactors := hB.exists_selected_source_factor_unitary_gauges hSimpleB z hV hSimpleV
+  have hfactors := exists_source_factor_unitary_gauges_of_virtualSandwich B z SB SV
+    (hB.sourceFactors_sourceU_isUnitaryBetween hSimpleB _)
+    (hV.sourceFactors_sourceU_isUnitaryBetween hSimpleV _)
   let W₁V : Matrix.unitaryGroup (Fin r[V]) ℂ := Classical.choose hfactors
   have hfactors₁ := Classical.choose_spec hfactors
   let W₂V : Matrix.unitaryGroup (Fin ℓ[V]) ℂ := Classical.choose hfactors₁

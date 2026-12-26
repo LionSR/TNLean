@@ -17,6 +17,13 @@
     \cite{OpenAI2026PolynomialPEPS}.
 \end{definition}
 
+\begin{tntensors}
+
+    \tndeclare[circuit]{e^{-itA}}{op, gray, tall=8}
+    \tndeclare[circuit]{U(t)}{op, green}
+    \tndeclare[circuit]{E_{B_o}(\tau_t(W))}{op, red}
+\end{tntensors}
+
 \begin{definition}[The projected propagators on disjoint regions]
     \label{def:qc_disjoint_projected_propagator}
     \lean{ManyBody.disjointProjectedPropagator,
@@ -32,6 +39,10 @@
         \bigl\|e^{-it(A-\sum_jB_j)}-e^{-itA}U_0(t)\cdots U_{m-1}(t)\bigr\|
         \le |t|\sum_j\varepsilon_j.
     \end{align*}
+    For three regions of two sites, read from left to right, the product is
+    \begin{tnmath}
+        \[ \circuit{ & U_0(t) : op, green, tall=2 & e^{-itA} & \\ & & & \\ & & & \\ & U_1(t) : op, green, tall=2 & & \\ & & & \\ & & & \\ & U_2(t) : op, green, tall=2 & & \\ & & & } \]
+    \end{tnmath}
     This is~\cite[``Products of evolutions on disjoint regions'']{QICLean2026Blueprint},
     the assembly of localized evolutions
     of~\cite{Osborne2006Dynamics,Huang2015GroundState}.
@@ -74,21 +85,18 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:qc_projected_relative_evolution}
-    The projected relative-evolution theorem constructs $U$ from $H',H,B_g$.
-    Its comparison bound gives
-    $\|e^{itH'}e^{-itH}-U(t)\|\le\varepsilon_g|t|$ for $|t|\le T$.
-    The identity
-    $\tau_t(W)e^{itH'}e^{-itH}=e^{itH'}We^{-itH}$, unitarity and the two
-    projection estimates therefore give
+    The projected relative-evolution theorem constructs $U$ from $H',H,B_g$, with
+    $\|e^{itH'}e^{-itH}-U(t)\|\le\varepsilon_g|t|$ for $|t|\le T$. As
+    $\tau_t(W)e^{itH'}e^{-itH}=e^{itH'}We^{-itH}$,
     \begin{align}
         \|E_{B_o}(\tau_t(W))U(t)-e^{itH'}We^{-itH}\|
          & \le\|W\|(\varepsilon_o+|t|\varepsilon_g)\notag \\
          & \le\|W\|(\varepsilon_o+T\varepsilon_g).\notag
     \end{align}
-    Each localized integrand acts on $B$ and has norm at most $\|W\|$.
-    Continuity and this bound imply Gaussian integrability. The expectation
-    onto $B$ commutes with integration and fixes the integrand, proving
-    support of $M$. Integrate the norm and error bounds and use
-    $\gamma_\eta([-T,T])\le1$ to obtain
-    (\ref{eq:qc_gaussian_projection_error}). This also includes $\eta=0$ and $T=0$.
+    The integrand has norm at most $\|W\|$ and acts on $B$: read from left to right, on $B_g\setminus B_o$,
+    $B_g\cap B_o$, $B_o\setminus B_g$ and the other sites, from top to bottom, it is
+    \begin{tnmath}
+        \[ \circuit{ & U(t) : tall=2 & & \\ & & E_{B_o}(\tau_t(W)) : tall=2 & \\ & & & \\ & & & } \]
+    \end{tnmath}
+    It is continuous, so $M$ acts on $B$. Integrate the bounds with $\gamma_\eta([-T,T])\le1$.
 \end{proof}

@@ -13,20 +13,20 @@ import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
 import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.Transfer.Primitivity.Definitions
+import TNLean.MPS.Transfer.Primitivity.Equivalence
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.Algebra.OrthogonalSectors
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
 import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
 import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
 import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
 import TNLean.Tactic.MatrixReciprocalSmul
-import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Exact purity characterization and minimal GVBS generators
@@ -41,6 +41,8 @@ GVBS boundary-limit presentation:
   for faithful left-canonical stationary generating data $(D, A, \rho)$ with
   `IsMinimalAuxiliaryDim A`, the generated quasi-local state is pure if and
   only if $(A, \rho)$ is primitive (`Kraus.HasComplementaryFixedPointGap A ρ`).
+* `MPSTensor.isPureQuasiLocalState_iff_exists_isNormal_generators`: without
+  minimality, the state is pure if and only if a normal tensor generates it.
 * `MPSTensor.exists_minimal_faithful_generators_of_isGVBSBoundaryLimit`:
   every raw translation-invariant GVBS boundary-limit state of bond dimension
   $k$ admits minimal faithful left-canonical stationary generating data
@@ -190,9 +192,7 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
     (hρflat : ∀ i, (ρflat i).PosDef)
     (hBsep : BlocksNotGaugePhaseEquiv Bflat)
     (hJointA : ∀ N : ℕ,
-      ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
+      groundSpace (Kraus.block A L) N = groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N)
     {i₀ : Fin sCard}
     (hi₀ : quasiLocalExpectation A hTP hρ.posSemidef hFix (by rw [hTr]; exact one_ne_zero) =
       quasiLocalBlockingFunctional (Fin d) L
@@ -203,9 +203,9 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
   have hSub : ∀ i₁ : Fin sCard, i₁ = i₀ := by
     intro i₁
     by_contra hne
-    have hLeGS (N : ℕ) :
-        ((groundSpace (Bflat i₁) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
-        ((groundSpace (Bflat i₀) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+    have hLeGS (N : ℕ) : groundSpace (Bflat i₁) N ≤ groundSpace (Bflat i₀) N := by
+      refine (Submodule.map_le_map_iff_of_injective
+        (WithLp.linearEquiv 2 ℂ _).symm.injective _ _).1 ?_
       let X := 1 - groundSpaceProjectionMatrix (Bflat i₀) N
       have hXproj : IsStarProjection X :=
         (isStarProjection_groundSpaceProjectionMatrix (Bflat i₀) N).one_sub
@@ -240,39 +240,17 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
         rw [← observableInsertionExpectation_conjTranspose_mul_self_eq_zero_iff
           (Kraus.block A L) hρ X, hXsq, hExpEq, hExp0]
       have hI1LeBlk :
-          ((groundSpace (Bflat i₁) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
-          ((groundSpace (Kraus.block A L) N).map
-              (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-        rw [hJointA N, map_groundSpace_toTensorFromBlocks_eq_iSup _ Bflat (fun _ => one_ne_zero)]
-        exact le_iSup (fun j => (groundSpace (Bflat j) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) i₁
+          groundSpace (Bflat i₁) N ≤ groundSpace (Kraus.block A L) N := by
+        rw [hJointA N]
+        exact groundSpace_block_le_toTensorFromBlocks _ Bflat one_ne_zero N
       exact fun v hv =>
         (toEuclideanLin_one_sub_groundSpaceProjectionMatrix_eq_zero_iff (Bflat i₀) N v).mp
-          (hBlkLeKer (hI1LeBlk hv))
+          (hBlkLeKer (Submodule.map_mono hI1LeBlk hv))
     have hEv := (hPflat i₁).eventually_norm_inner_map_groundSpace_le_of_inequivalent
       (hPflat i₀) (hρflat i₁) (hρflat i₀) (hBsep.forall_ne_transport i₁ i₀ hne)
       (by norm_num : (0 : ℝ) < 1 / 2)
     obtain ⟨N, hN⟩ := hEv.exists
-    obtain ⟨σ, _hσpsd, hσtr, _hσrep, hσrange⟩ :=
-      exists_local_density_range_eq_map_groundSpace (Bflat i₁) (hPflat i₁).norm (hρflat i₁) N
-    have hNonBot : ((groundSpace (Bflat i₁) N).map
-        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≠ ⊥ := by
-      intro hbot
-      rw [← hσrange] at hbot
-      have hσ0 : σ = 0 := by
-        apply (Matrix.toEuclideanLin (n := Fin N → Fin L → Fin d) (𝕜 := ℂ)).injective
-        apply LinearMap.ext; intro x
-        have hx : Matrix.toEuclideanLin σ x ∈ LinearMap.range (Matrix.toEuclideanLin σ) := ⟨x, rfl⟩
-        rw [hbot] at hx
-        simpa only [map_zero, LinearMap.zero_apply, Submodule.mem_bot] using hx
-      rw [hσ0, Matrix.trace_zero] at hσtr
-      exact zero_ne_one hσtr
-    obtain ⟨v, hvMem, hvNe⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hNonBot
-    have hbound := hN v hvMem v (hLeGS N hvMem)
-    have hnormPos : 0 < ‖v‖ := norm_pos_iff.mpr hvNe
-    have hinnerEq : ‖inner ℂ v v‖ = ‖v‖ * ‖v‖ := by simp [inner_self_eq_norm_sq_to_K, sq]
-    rw [hinnerEq] at hbound
-    nlinarith only [hbound, hnormPos]
+    exact not_groundSpace_le_of_forall_norm_inner_le (hPflat i₁).norm (by norm_num) hN (hLeGS N)
   simpa using Fintype.card_eq_one_iff.mpr ⟨i₀, hSub⟩
 
 /-- A tensor of minimal auxiliary dimension does not split into several copies of one tensor
@@ -373,6 +351,17 @@ private theorem single_block_proj_eq_one_of_common_isometries
   have : Subsingleton (Fin r) := Fin.subsingleton_iff_le_one.mpr hr1
   rwa [Fintype.sum_subsingleton _ s₀] at hWsum
 
+/-- A tensor with a gap above a positive definite fixed point \(\sigma\) has it above the fixed
+point \(\rho\) of trace one, which is a multiple of \(\sigma\). -/
+private lemma hasComplementaryFixedPointGap_of_trace_eq_one [NeZero D] {A : MPSTensor d D}
+    {σ ρ : Matrix (Fin D) (Fin D) ℂ} (hP : Kraus.HasComplementaryFixedPointGap A σ)
+    (hσ : σ.PosDef) (hTr : Matrix.trace ρ = 1) (hFix : Kraus.mapLM A ρ = ρ) :
+    Kraus.HasComplementaryFixedPointGap A ρ := by
+  have h := hP.fixedPoint_unique ρ hFix
+  rw [hTr, one_div] at h
+  rw [h]
+  exact hP.smul_inv_trace hσ
+
 /-- **Exact purity characterization under minimal auxiliary dimension
 (Nachtergaele96 §3 lines 1469--1484; FNW92 Prop 5.9).** Let $(D, A, \rho)$ be
 faithful left-canonical stationary generating data ($\rho > 0$,
@@ -402,10 +391,6 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
     let E₀ : ∀ j : Fin g₀, MPSTensor d (dim₀ j) := fun j => B (sel j)
     let per₀ : Fin g₀ → ℕ := fun j => perB (sel j)
     let A₀ : MPSTensor d (∑ j, dim₀ j) := toTensorFromBlocks (μ := fun _ => 1) E₀
-    have hGS_AE (N : ℕ) :
-        ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ((groundSpace A₀ N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
-      (hGS_AB N).trans (hGS_BE N)
     obtain ⟨hLpos, sCard, sdim, hsdim, hCardEq, _hDimSum, Bflat, ρflat, _Vflat, hPflat, hρflat,
       hBsep, _hVflatIso, _hVflatSum, _hVflatOrth, _hVflatInt, hJoint₀⟩ :=
       exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic
@@ -414,16 +399,9 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
     let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
     let : ∀ i, NeZero (sdim i) := fun i => ⟨Nat.ne_of_gt (hsdim i)⟩
     have hJointA (N : ℕ) :
-        ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N).map
-            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-      have hBlkEq :
-          ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ((groundSpace (Kraus.block A₀ L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-        apply Submodule.map_injective_of_injective
-          (blockedConfigLinearIsometryEquiv (α := Fin d) N L).injective
-        rw [map_groundSpace_blockTensor_map, map_groundSpace_blockTensor_map, hGS_AE (N * L)]
-      exact hBlkEq.trans (hJoint₀ N)
+        groundSpace (Kraus.block A L) N =
+          groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N :=
+      (groundSpace_block_congr ((hGS_AB _).trans (hGS_BE _))).trans (hJoint₀ N)
     have hState : ω ∈ quasiLocalStateSpace (Fin d) :=
       quasiLocalExpectation_isState A hTP hρ.posSemidef hFix (by rw [hTr]; exact one_ne_zero)
     obtain ⟨i₀, hi₀⟩ :=
@@ -473,14 +451,46 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
     have hAper1 : IsPeriodic 1 A :=
       isPeriodic_one_of_unitary_intertwine hTP hB₀per1 (V s₀) (hIso s₀) hV0sum (hInt s₀)
     obtain ⟨σ, hPσ, hσpd⟩ := exists_hasComplementaryFixedPointGap_of_isPeriodic_one hAper1
-    have hPnorm := hPσ.smul_inv_trace hσpd
-    have hρEq : ρ = (Matrix.trace σ)⁻¹ • σ := by
-      have h := hPσ.fixedPoint_unique ρ hFix
-      rw [hTr, one_div] at h
-      exact h
-    rwa [hρEq]
+    exact hasComplementaryFixedPointGap_of_trace_eq_one hPσ hσpd hTr hFix
   · intro hP
     exact TNLean.MPS.ParentHamiltonian.isPureQuasiLocalState_quasiLocalExpectation hP hρ
+
+/-- **Purity of a finitely correlated state generated by a tensor.** Let \(\sum_sA_s^\dagger A_s=1\)
+and let \(\rho\ge0\), \(\rho\ne0\), satisfy \(\sum_sA_s\rho A_s^\dagger=\rho\). The state of the
+infinite chain generated by \(A\) and \(\rho\) is pure if and only if it is generated by a normal
+tensor \(B\) with \(\sum_sB_s^\dagger B_s=1\) and a positive definite fixed point of trace one. Then
+\(B\) can be taken of bond dimension at most that of \(A\). No minimality or faithfulness of \(A\)
+is assumed.
+Source: arXiv:quant-ph/0608197, lines 299--301; Fannes--Nachtergaele--Werner (1992),
+Proposition 5.9. -/
+theorem isPureQuasiLocalState_iff_exists_isNormal_generators [NeZero d]
+    (A : MPSTensor d D) (hTP : ∑ s, (A s)ᴴ * A s = 1)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
+    (hFix : Kraus.mapLM A ρ = ρ) (hTr : Matrix.trace ρ ≠ 0) :
+    IsPureQuasiLocalState (Fin d) (quasiLocalExpectation A hTP hρ hFix hTr) ↔
+      ∃ (D₀ : ℕ) (_ : 0 < D₀) (_ : D₀ ≤ D) (B : MPSTensor d D₀)
+        (σ : Matrix (Fin D₀) (Fin D₀) ℂ) (hTP' : ∑ s, (B s)ᴴ * B s = 1) (hσ : σ.PosDef)
+        (hTr' : Matrix.trace σ = 1) (hFix' : Kraus.mapLM B σ = σ),
+        Kraus.IsNormal B ∧
+        quasiLocalExpectation B hTP' hσ.posSemidef hFix' (by rw [hTr']; exact one_ne_zero) =
+          quasiLocalExpectation A hTP hρ hFix hTr := by
+  constructor
+  · intro hPure
+    obtain ⟨g, hg, edim, hedim, hle, E, per, -, -, hMin, σ, hTP', hσ, hTr', hFix', hEq⟩ :=
+      exists_minimal_faithful_stationary_generators_of_leftCanonical A hTP hρ hFix hTr
+    have hD : 0 < ∑ j, edim j := (hedim ⟨0, hg⟩).trans_le
+      (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ _))
+    have : NeZero (∑ j, edim j) := ⟨hD.ne'⟩
+    have hgap := (isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxiliaryDim
+      _ hTP' hσ hTr' hFix' hMin).1 (by rwa [hEq])
+    exact ⟨_, hD, hle, _, σ, hTP', hσ, hTr', hFix',
+      isNormal_of_hasComplementaryFixedPointGap_with_posDef hgap hσ, hEq⟩
+  · rintro ⟨D₀, hD, -, B, σ, hTP', hσ, hTr', hFix', hB, hEq⟩
+    have : NeZero D₀ := ⟨hD.ne'⟩
+    obtain ⟨τ, hP, hτ⟩ := exists_hasComplementaryFixedPointGap_posDef_of_isNormal B hTP' hB
+    rw [← hEq]
+    exact TNLean.MPS.ParentHamiltonian.isPureQuasiLocalState_quasiLocalExpectation
+      (hasComplementaryFixedPointGap_of_trace_eq_one hP hτ hTr' hFix') hσ
 
 /-! ## Minimal faithful GVBS generators -/
 

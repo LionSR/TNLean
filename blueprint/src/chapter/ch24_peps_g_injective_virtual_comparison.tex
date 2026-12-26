@@ -11,12 +11,12 @@
     Let $T:\mathcal V\to\mathcal P$ be $G$-injective and let
     $S:\mathcal W\to\mathcal P$ be $H$-injective, with
     $\operatorname{im}T=\operatorname{im}S$.
-    The virtual comparison is the linear isomorphism
-    \begin{align}
-        \Phi=(S|_{\mathcal W^H})^{-1}\circ T|_{\mathcal V^G}
-        :\mathcal V^G\longrightarrow\mathcal W^H.
-    \end{align}
-    Both restrictions are isomorphisms onto the common physical range.
+    The virtual comparison $\Phi=(S|_{\mathcal W^H})^{-1}\circ T|_{\mathcal V^G}$ is the linear isomorphism in the
+    commutative diagram of isomorphisms
+    \begin{tnmath}
+        \[ \diagram{ \mathcal V^G & & \mathcal W^H \\ & \operatorname{im}T=\operatorname{im}S & \\
+            \Phi \wire (1,2), (3,2) \\ T : below \wire (1,2), (2,1) \\ S : below \wire (3,2), (2,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Uniqueness of virtual comparison]%
@@ -41,10 +41,7 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_invariants_range}
-    The defining composition gives $S(\Phi x)=Tx$.
+    $S(\Phi x)=Tx$ by definition.
     If $S(Fx)=Tx$, then $S(Fx)=S(\Phi x)$, and injectivity of
-    $S|_{\mathcal W^H}$ gives $Fx=\Phi x$.
-    Applying the same characterization with the two maps reversed
-    identifies the inverse. The dimension equality follows from the
-    linear isomorphism.
+    $S|_{\mathcal W^H}$ gives $Fx=\Phi x$. The diagram is symmetric in $T$ and $S$.
 \end{proof}

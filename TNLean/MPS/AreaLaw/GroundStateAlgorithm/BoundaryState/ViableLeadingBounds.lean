@@ -15,6 +15,7 @@ import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Every minimizing boundary state and its top eigenvector
@@ -155,6 +156,17 @@ theorem _root_.ManyBody.ChainInteraction.nearby_glued_vector_viable_bounds
   · linarith only [henergy]
   · linarith only [hoverlap]
 
+/-- At boundary tolerance `(Δ / 169)² / (2 L)`, the energy deficit of the witness and twice the
+boundary error, weighted by an operator norm `b ≤ 2 L`, amount to at most `14 (Δ / 169)`.  This is
+the numerical part of LVV13, `algo53.tex`, Lemma `l:leading`, lines 493–505. -/
+theorem two_mul_deficit_add_boundary_le {L : ℕ} (hL : 0 < L) {Δ b : ℝ} (hΔ : 0 < Δ) (hΔ₄ : Δ ≤ 4)
+    (hb : b ≤ 2 * L) :
+    2 * (6 * (Δ / 169) + b * (2 * (((Δ / 169) ^ 2) / (2 * L)))) ≤ 14 * (Δ / 169) := by
+  have hL0 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hL.ne'
+  have hbτ : b * (2 * (((Δ / 169) ^ 2) / (2 * L))) ≤ 2 * (Δ / 169) ^ 2 :=
+    (mul_le_mul_of_nonneg_right hb (by positivity)).trans_eq (by field_simp)
+  linarith only [hbτ, mul_nonneg hΔ.le (sub_nonneg.mpr hΔ₄), hΔ]
+
 /-- A numerically feasible boundary density gives the same LVV viable-vector bounds provided
 the combined objective and boundary errors fit in the unused constant margin.  Here `ξ` is
 the additive left-energy error and `δ` is the enlargement of the boundary tolerance.  The
@@ -215,11 +227,6 @@ theorem _root_.ManyBody.ChainInteraction.leading_bounds_of_approximate_boundary_
   change traceNorm (partialTraceFirst ρx - X) ≤ η at hX
   change traceNorm (partialTraceFirst σ - X) ≤ η + δ at hσX
   change (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * σ = σ at hσP
-  have hneg : traceNorm (X - partialTraceFirst ρx) =
-      traceNorm (partialTraceFirst ρx - X) := by
-    rw [show X - partialTraceFirst ρx = (-1 : ℂ) • (partialTraceFirst ρx - X) by
-      simp, traceNorm_smul]
-    norm_num
   have hτ : traceNorm (partialTraceFirst σ - partialTraceFirst ρx) ≤
       2 * η + δ := by
     calc
@@ -228,24 +235,13 @@ theorem _root_.ManyBody.ChainInteraction.leading_bounds_of_approximate_boundary_
             (X - partialTraceFirst ρx)) := by rw [sub_add_sub_cancel]
       _ ≤ traceNorm (partialTraceFirst σ - X) +
           traceNorm (X - partialTraceFirst ρx) := traceNorm_add_le _ _
-      _ ≤ 2 * η + δ := by rw [hneg]; linarith only [hσX, hX]
+      _ ≤ 2 * η + δ := by
+        rw [traceNorm_sub_comm X]; linarith only [hσX, hX]
   have hΔ4 : Δ ≤ 4 := by
     simpa only [mul_one] using h.gap_le_four_mul_of_range_one hh hhJ hL hq hΩ hgap hspan
   have hsqrt : √c = Δ / 169 := Real.sqrt_sq (div_nonneg hΔ.le (by norm_num))
-  have hcr : 2 * c ≤ √c := by
-    rw [hsqrt]
-    dsimp only [c]
-    linarith only [mul_nonneg hΔ.le (sub_nonneg.mpr hΔ4), hΔ]
-  have hL0 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hL.ne'
-  have hηeq : 2 * η = c / L := by dsimp only [η]; field_simp [hL0]
-  have hBτ : ‖B‖ * (2 * η) ≤ 2 * c := by
-    rw [hηeq]
-    calc
-      ‖B‖ * (c / L) ≤ (2 * L) * (c / L) :=
-        mul_le_mul_of_nonneg_right hBn (div_nonneg (sq_nonneg _) (Nat.cast_nonneg _))
-      _ = 2 * c := by field_simp [hL0]
   have hbase : 2 * (6 * √c + ‖B‖ * (2 * η)) ≤ 14 * √c := by
-    linarith only [hBτ, hcr]
+    simpa only [hsqrt] using two_mul_deficit_add_boundary_le hL hΔ hΔ4 hBn
   have htotal : 2 * (6 * √c + ξ + ‖B‖ * (2 * η + δ)) ≤ Δ / 12 := by
     calc
       2 * (6 * √c + ξ + ‖B‖ * (2 * η + δ)) =
@@ -363,9 +359,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_uniform_leading_bounds_of_isViab
   refine ⟨w, m, W, x, hw, hwS, hwD, hwE, hW, hmD, hwx, hxnorm, hxP, ?_⟩
   intro X hX σ hσ htr hσP hσX hmin u μ hu huσ hmax
   have hρxt : (vecMulVec x (star x)).trace = 1 := by
-    rw [trace_vecMulVec, ← EuclideanSpace.inner_eq_star_dotProduct (WithLp.toLp 2 x),
-      inner_self_eq_norm_sq_to_K, hxnorm]
-    norm_num
+    simpa [hxnorm] using trace_vecMulVec_self_star (WithLp.toLp 2 x)
   have hopt := hmin _ (posSemidef_vecMulVec_self_star x) hρxt (by rw [mul_vecMulVec, hxP]) hX
   obtain ⟨hμ, hQu, hv, hvS, hE, hov, -⟩ :=
     h.leading_bounds_of_approximate_boundary_solution (δ := 0) (ξ := 0) hh hhJ hL hq hΔ HL B

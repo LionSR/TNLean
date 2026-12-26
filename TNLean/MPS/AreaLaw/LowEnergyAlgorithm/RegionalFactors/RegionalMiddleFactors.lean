@@ -95,30 +95,6 @@ private theorem regionalSum_reindex_exteriorMiddle {V : Type*} [Fintype V] [Deci
     Matrix.kroneckerMap_apply]
   ring
 
-/-- A ring homomorphism commutes with extracting the two marked coefficients.
-The order of every noncommutative product is retained.
-ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
-private theorem map_twoMarkerCoefficient
-    {R S : Type*} [Semiring R] [Semiring S]
-    (f : R →+* S) (D U V : R) (r i j : ℕ) :
-    f (twoMarkerCoefficient D U V r i j) =
-      twoMarkerCoefficient (f D) (f U) (f V) r i j := by
-  let F : Polynomial (Polynomial R) :=
-    Polynomial.C (Polynomial.C D + Polynomial.C V * Polynomial.X) +
-      Polynomial.C (Polynomial.C U) * Polynomial.X
-  let G : Polynomial (Polynomial S) :=
-    Polynomial.C (Polynomial.C (f D) + Polynomial.C (f V) * Polynomial.X) +
-      Polynomial.C (Polynomial.C (f U)) * Polynomial.X
-  have hFG : F.map (Polynomial.mapRingHom f) = G := by
-    simp only [F, G, Polynomial.map_add, Polynomial.map_C,
-      Polynomial.coe_mapRingHom, Polynomial.map_mul, Polynomial.map_X]
-  have hpow : (F ^ r).map (Polynomial.mapRingHom f) = G ^ r := by
-    rw [Polynomial.map_pow, hFG]
-  have hcoeff := congrArg
-    (fun P : Polynomial (Polynomial S) ↦ (P.coeff i).coeff j) hpow
-  simpa only [Polynomial.coeff_map, Polynomial.coe_mapRingHom, F, G,
-    twoMarkerCoefficient] using hcoeff
-
 /-- One physical middle family works for all supported exterior bulk terms
 and all scalar polynomial coefficients. The ordinary interpolation weights
 are retained, while the two selected crossings are unweighted, as in QICLean's
@@ -227,7 +203,7 @@ theorem exists_physical_twoMarkerCoefficient_prescribed_middle_decomposition
   refine ⟨B, Eq.trans ?_ hB⟩
   rw [← hD, ← hU, ← hV]
   refine (map_sum f _ _).trans (Finset.sum_congr rfl fun r _ ↦ (map_smul f _ _).trans ?_)
-  exact congrArg (c r • ·) (map_twoMarkerCoefficient f.toRingHom _ _ _ r.val i j)
+  exact congrArg (c r • ·) (WordMultiplicity.map_twoMarkerCoefficient f.toRingHom _ _ _ r.val i j)
 
 end TNLean.MPS.AreaLaw
 

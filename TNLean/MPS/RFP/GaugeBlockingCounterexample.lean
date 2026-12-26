@@ -111,6 +111,16 @@ private noncomputable def cubePhaseDoubledWeight (q : Fin 4) : ℂ :=
   cubePhaseWeight (finSigmaFinEquiv.symm pair.1).1 *
     star (cubePhaseWeight (finSigmaFinEquiv.symm pair.2).1)
 
+/-- A direct sum of multiples of the scalar tensor is diagonal. -/
+private theorem toTensorFromBlocks_scalarUnitTensor {α : Type*} {r : ℕ} (μ : Fin r → ℂ) (i : α) :
+    toTensorFromBlocks μ (fun _ : Fin r => scalarUnitTensor (α := α)) i =
+      Matrix.diagonal fun a => μ (finSigmaFinEquiv.symm a).1 := by
+  change (Matrix.blockDiagonal' fun k => μ k • (1 : Matrix (Fin 1) (Fin 1) ℂ)).submatrix
+    finSigmaFinEquiv.symm finSigmaFinEquiv.symm = _
+  simp only [Matrix.smul_one_eq_diagonal, Matrix.blockDiagonal'_diagonal,
+    Matrix.submatrix_diagonal_equiv]
+  rfl
+
 /-- The doubled cube-phase tensor decomposes into four bond-one normal blocks.
 
 Source: arXiv:1606.00608, equation `II_CF1` and canonical-form data at lines 219--246. -/
@@ -118,108 +128,25 @@ private theorem cubePhaseDoubledTensor_eq_toTensorFromBlocks :
     doubledTensor cubePhaseTensor =
       toTensorFromBlocks cubePhaseDoubledWeight
         (fun _ : Fin 4 => scalarUnitTensor (α := Fin 1 × Fin 1)) := by
-  have hflat_symm (q : Fin 4) :
-      (finSigmaFinEquiv : (Σ _q : Fin 4, Fin 1) ≃ Fin 4).symm q = ⟨q, 0⟩ := by
+  have hflat (q : Fin 4) :
+      ((finSigmaFinEquiv : (Σ _q : Fin 4, Fin 1) ≃ Fin 4).symm q).1 = q := by
     fin_cases q <;> rfl
-  have hcoord (k₁ k₂ l₁ l₂ : Fin 2) :
-      finProdFinEquiv
-          (finSigmaFinEquiv ⟨k₁, (0 : Fin (cubePhaseBondDim k₁))⟩,
-            finSigmaFinEquiv ⟨k₂, (0 : Fin (cubePhaseBondDim k₂))⟩) =
-        finProdFinEquiv
-          (finSigmaFinEquiv ⟨l₁, (0 : Fin (cubePhaseBondDim l₁))⟩,
-            finSigmaFinEquiv ⟨l₂, (0 : Fin (cubePhaseBondDim l₂))⟩) ↔
-          k₁ = l₁ ∧ k₂ = l₂ := by
-    constructor
-    · intro h
-      have hp := finProdFinEquiv.injective h
-      exact ⟨congrArg Sigma.fst (finSigmaFinEquiv.injective (congrArg Prod.fst hp)),
-        congrArg Sigma.fst (finSigmaFinEquiv.injective (congrArg Prod.snd hp))⟩
-    · rintro ⟨rfl, rfl⟩
-      rfl
-  have hdoubled (k₁ k₂ : Fin 2) :
-      cubePhaseDoubledWeight
-          (finProdFinEquiv
-            (finSigmaFinEquiv ⟨k₁, (0 : Fin (cubePhaseBondDim k₁))⟩,
-              finSigmaFinEquiv ⟨k₂, (0 : Fin (cubePhaseBondDim k₂))⟩)) =
-        cubePhaseWeight k₁ * star (cubePhaseWeight k₂) := by
-    simp [cubePhaseDoubledWeight]
-  have hblocks (p : Fin 1 × Fin 1) (q r : Fin 4) :
-      toTensorFromBlocks cubePhaseDoubledWeight
-          (fun _ : Fin 4 => scalarUnitTensor (α := Fin 1 × Fin 1)) p q r =
-        if q = r then cubePhaseDoubledWeight q else 0 := by
-    change Matrix.blockDiagonal' (fun k : Fin 4 =>
-      cubePhaseDoubledWeight k • scalarUnitTensor p)
-        (finSigmaFinEquiv.symm q) (finSigmaFinEquiv.symm r) = _
-    rw [hflat_symm q, hflat_symm r, Matrix.blockDiagonal'_apply]
-    simp [scalarUnitTensor]
-  have hbase (p : Fin 1) (q r : Fin 2) :
-      toTensorFromBlocks cubePhaseWeight (fun _ : Fin 2 => scalarUnitTensor) p
-          (finSigmaFinEquiv ⟨q, (0 : Fin (cubePhaseBondDim q))⟩)
-          (finSigmaFinEquiv ⟨r, (0 : Fin (cubePhaseBondDim r))⟩) =
-        if q = r then cubePhaseWeight q else 0 := by
-    change Matrix.blockDiagonal' (fun k : Fin 2 => cubePhaseWeight k • scalarUnitTensor p)
-      (finSigmaFinEquiv.symm (finSigmaFinEquiv ⟨q, 0⟩))
-      (finSigmaFinEquiv.symm (finSigmaFinEquiv ⟨r, 0⟩)) = _
-    rw [finSigmaFinEquiv.symm_apply_apply, finSigmaFinEquiv.symm_apply_apply,
-      Matrix.blockDiagonal'_apply]
-    simp [scalarUnitTensor]
-  ext p a b
-  apply Eq.trans ?_ (hblocks p a b).symm
-  obtain ⟨⟨a₁, a₂⟩, rfl⟩ := (finProdFinEquiv :
-    Fin (∑ k : Fin 2, cubePhaseBondDim k) ×
-      Fin (∑ k : Fin 2, cubePhaseBondDim k) ≃
-        Fin ((∑ k : Fin 2, cubePhaseBondDim k) *
-          ∑ k : Fin 2, cubePhaseBondDim k)).surjective a
-  obtain ⟨⟨b₁, b₂⟩, rfl⟩ := (finProdFinEquiv :
-    Fin (∑ k : Fin 2, cubePhaseBondDim k) ×
-      Fin (∑ k : Fin 2, cubePhaseBondDim k) ≃
-        Fin ((∑ k : Fin 2, cubePhaseBondDim k) *
-          ∑ k : Fin 2, cubePhaseBondDim k)).surjective b
-  obtain ⟨⟨ka₁, ua₁⟩, rfl⟩ := (finSigmaFinEquiv :
-    (Σ k : Fin 2, Fin (cubePhaseBondDim k)) ≃
-      Fin (∑ k : Fin 2, cubePhaseBondDim k)).surjective a₁
-  obtain ⟨⟨ka₂, ua₂⟩, rfl⟩ := (finSigmaFinEquiv :
-    (Σ k : Fin 2, Fin (cubePhaseBondDim k)) ≃
-      Fin (∑ k : Fin 2, cubePhaseBondDim k)).surjective a₂
-  obtain ⟨⟨kb₁, ub₁⟩, rfl⟩ := (finSigmaFinEquiv :
-    (Σ k : Fin 2, Fin (cubePhaseBondDim k)) ≃
-      Fin (∑ k : Fin 2, cubePhaseBondDim k)).surjective b₁
-  obtain ⟨⟨kb₂, ub₂⟩, rfl⟩ := (finSigmaFinEquiv :
-    (Σ k : Fin 2, Fin (cubePhaseBondDim k)) ≃
-      Fin (∑ k : Fin 2, cubePhaseBondDim k)).surjective b₂
-  fin_cases p
-  fin_cases ka₁ <;> fin_cases ka₂ <;> fin_cases kb₁ <;> fin_cases kb₂ <;>
-    simp only [cubePhaseBondDim] at ua₁ ua₂ ub₁ ub₂ <;>
-    fin_cases ua₁ <;> fin_cases ua₂ <;> fin_cases ub₁ <;> fin_cases ub₂ <;>
-    simp only [doubledTensor, cubePhaseTensor,
-      cubePhaseWeight, Fin.zero_eta, Fin.isValue, Fin.mk_one, Matrix.submatrix_apply,
-      finProdFinEquiv.symm_apply_apply, Matrix.kroneckerMap_apply, zero_ne_one,
-      one_ne_zero, Matrix.map_apply, map_zero, map_one, mul_zero, zero_mul,
-      mul_one, one_mul, hbase, hdoubled, RCLike.star_def, right_eq_ite_iff,
-      imp_false, ite_true, ite_false] <;>
-    first
-    | exact (ite_eq_left ((hcoord _ _ _ _).mpr ⟨rfl, rfl⟩)).symm
-    | (intro h; have := (hcoord _ _ _ _).mp h; omega)
+  funext p
+  rw [toTensorFromBlocks_scalarUnitTensor]
+  change (cubePhaseTensor p.1 ⊗ₖ (cubePhaseTensor p.2).map (starRingEnd ℂ)).submatrix _ _ = _
+  rw [cubePhaseTensor, toTensorFromBlocks_scalarUnitTensor, toTensorFromBlocks_scalarUnitTensor,
+    Matrix.diagonal_map (map_zero _), Matrix.diagonal_kronecker_diagonal,
+    Matrix.submatrix_diagonal_equiv]
+  exact congrArg Matrix.diagonal (funext fun q => congrArg cubePhaseDoubledWeight (hflat q).symm)
 
 /-- Every scalar-block weight in the doubled decomposition has modulus one.
 
 Source: arXiv:1606.00608, canonical-form normalization at line 246. -/
 private theorem norm_cubePhaseDoubledWeight (q : Fin 4) :
     ‖cubePhaseDoubledWeight q‖ = 1 := by
-  obtain ⟨⟨q₁, q₂⟩, rfl⟩ := (finProdFinEquiv :
-    Fin (∑ k : Fin 2, cubePhaseBondDim k) ×
-      Fin (∑ k : Fin 2, cubePhaseBondDim k) ≃ Fin 4).surjective q
-  obtain ⟨⟨k₁, u₁⟩, rfl⟩ := (finSigmaFinEquiv :
-    (Σ k : Fin 2, Fin (cubePhaseBondDim k)) ≃
-      Fin (∑ k : Fin 2, cubePhaseBondDim k)).surjective q₁
-  obtain ⟨⟨k₂, u₂⟩, rfl⟩ := (finSigmaFinEquiv :
-    (Σ k : Fin 2, Fin (cubePhaseBondDim k)) ≃
-      Fin (∑ k : Fin 2, cubePhaseBondDim k)).surjective q₂
-  fin_cases k₁ <;> fin_cases k₂ <;>
-    simp only [cubePhaseBondDim] at u₁ u₂ <;>
-    fin_cases u₁ <;> fin_cases u₂ <;>
-    simp [cubePhaseDoubledWeight, cubePhaseWeight, norm_primitiveCubeRoot,
-      finProdFinEquiv.symm_apply_apply, finSigmaFinEquiv.symm_apply_apply]
+  have h (k : Fin 2) : ‖cubePhaseWeight k‖ = 1 := by
+    fin_cases k <;> simp [cubePhaseWeight, norm_primitiveCubeRoot]
+  rw [cubePhaseDoubledWeight, norm_mul, norm_star, h, h, one_mul]
 
 /-- Canonical-form data for the four scalar normal blocks of the doubled cube-phase tensor. -/
 private noncomputable def cubePhaseDoubledCanonicalData :
@@ -269,36 +196,6 @@ theorem cubePhaseDoubledTensor_exists_weightNormalized :
     intro _
     exact ⟨0, norm_cubePhaseDoubledWeight 0⟩
 
-private lemma block_cubePhaseTensor_two (i : Fin 1) :
-    Kraus.reindexPhysical (fun a _ ↦ a) (Kraus.block cubePhaseTensor 2) i =
-      Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv
-        (Matrix.blockDiagonal' fun k =>
-          (cubePhaseWeight k • (1 : Matrix (Fin 1) (Fin 1) ℂ)) *
-            (cubePhaseWeight k • (1 : Matrix (Fin 1) (Fin 1) ℂ))) := by
-  obtain rfl : i = 0 := Subsingleton.elim _ _
-  change cubePhaseTensor 0 * (cubePhaseTensor 0 * 1) = _
-  rw [Matrix.mul_one]
-  change Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv
-      (Matrix.blockDiagonal' fun k =>
-        cubePhaseWeight k • (1 : Matrix (Fin 1) (Fin 1) ℂ)) *
-    Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv
-      (Matrix.blockDiagonal' fun k =>
-        cubePhaseWeight k • (1 : Matrix (Fin 1) (Fin 1) ℂ)) = _
-  let B := Matrix.blockDiagonal' fun k =>
-    cubePhaseWeight k • (1 : Matrix (Fin 1) (Fin 1) ℂ)
-  calc
-    Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv B *
-        Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv B =
-      Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv (B * B) :=
-        Matrix.reindexLinearEquiv_mul ℂ ℂ finSigmaFinEquiv finSigmaFinEquiv
-          finSigmaFinEquiv B B
-    _ = Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv
-        (Matrix.blockDiagonal' fun k =>
-          (cubePhaseWeight k • (1 : Matrix (Fin 1) (Fin 1) ℂ)) *
-            (cubePhaseWeight k • (1 : Matrix (Fin 1) (Fin 1) ℂ))) := by
-      apply congrArg (Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv)
-      exact (Matrix.blockDiagonal'_mul _ _).symm
-
 /-- The blocked gauge-phase identity with the orientation of equation `RFP-gauge` in
 arXiv:1606.00608, lines 2100--2107:
 $A=\omega S A^{[2]}S^{-1}$. -/
@@ -308,26 +205,20 @@ theorem cube_phase_blocked_gauge_identity (i : Fin 1) :
           Kraus.reindexPhysical (fun a _ ↦ a) (Kraus.block cubePhaseTensor 2) i *
         ((cubeSwapGauge⁻¹ : GL (Fin (∑ k : Fin 2, cubePhaseBondDim k)) ℂ) :
           Matrix _ _ ℂ)) := by
-  have hi : i = 0 := Subsingleton.elim _ _
-  subst i
-  rw [block_cubePhaseTensor_two]
-  ext a b
-  rw [cubeSwapGauge, unitaryGL_val, unitaryGL_inv_val, permMatrix_mul_mul_conjTranspose]
-  simp only [Matrix.smul_apply, smul_eq_mul, Matrix.submatrix_apply]
-  rcases ha : finSigmaFinEquiv.symm a with ⟨ka, aa⟩
-  rcases hb : finSigmaFinEquiv.symm b with ⟨kb, bb⟩
-  have hcube : primitiveCubeRoot * (primitiveCubeRoot * primitiveCubeRoot) = 1 := by
-    calc
-      primitiveCubeRoot * (primitiveCubeRoot * primitiveCubeRoot) =
-          primitiveCubeRoot ^ 3 := by ring
-      _ = 1 := primitiveCubeRoot_pow_three
-  fin_cases ka <;> fin_cases aa <;> fin_cases kb <;> fin_cases bb <;>
-    simp [cubeCoordinateSwap, Equiv.sigmaCongr,
-      Equiv.sigmaCongrRight, Equiv.sigmaCongrLeft, cubePhaseTensor,
-      toTensorFromBlocks, Matrix.reindex_apply, Matrix.blockDiagonal'_apply,
-      cubePhaseWeight, cubePhaseBondDim,
-      scalarUnitTensor, ha, hb, hcube]
-
+  obtain rfl : i = 0 := Subsingleton.elim _ _
+  change _ = primitiveCubeRoot • (_ * (cubePhaseTensor 0 * (cubePhaseTensor 0 * 1)) * _)
+  rw [Matrix.mul_one, cubeSwapGauge, unitaryGL_val, unitaryGL_inv_val,
+    permMatrix_mul_mul_conjTranspose, cubePhaseTensor, toTensorFromBlocks_scalarUnitTensor,
+    Matrix.diagonal_mul_diagonal, Matrix.submatrix_diagonal_equiv, ← Matrix.diagonal_smul]
+  refine congrArg Matrix.diagonal (funext fun a => ?_)
+  have hswap : (finSigmaFinEquiv.symm (cubeCoordinateSwap a)).1 =
+      Equiv.swap 0 1 (finSigmaFinEquiv.symm a).1 :=
+    congrArg Sigma.fst (finSigmaFinEquiv.symm_apply_apply _)
+  have hcube : 1 = primitiveCubeRoot * (primitiveCubeRoot * primitiveCubeRoot) := by
+    rw [← primitiveCubeRoot_pow_three]; ring
+  simp only [Function.comp_apply, Pi.smul_apply, smul_eq_mul, hswap]
+  generalize (finSigmaFinEquiv.symm a).1 = k
+  fin_cases k <;> simp [cubePhaseWeight, ← hcube]
 
 /-- A stronger one-letter MPS-level witness for the doubled-MPDO virtual-gauge
 condition in Appendix D, equation `RFP-gauge`, of arXiv:1606.00608, lines 2091--2110.

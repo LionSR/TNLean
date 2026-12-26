@@ -1,28 +1,38 @@
 \section{Matrix product ground lines along gapped paths}
 
+\begin{tntensors}
+    \tndeclare{A,A_n}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{C}{mps, gray, bond[red]}                                   % the compression of B to a support
+    \tndeclare{R}{mps, orange}                                            % the complementary corner
+    \tndeclare{K}{matrix, taper-right, right[red]}                        % an isometry onto the support of a density
+    \tndeclare{K^\dagger}{matrix, taper-left, left[red]}
+    \tndeclare{P,P^\perp}{matrix}
+    \tndeclare{X,X^{-1}}{matrix, red}
+\end{tntensors}
+
 \subsection{Compact limits and transient periodic components}
 
-The following auxiliary results apply when a uniform bound below one on
-nonunit transfer eigenvalues is given. They permit a limiting stationary
-density to lose rank, and control the periodic contribution of the
-complementary corner. A physical Hamiltonian gap gives this transfer bound by
-Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
+The lemmas below assume a uniform bound below one on the nonunit transfer
+eigenvalues, which a physical Hamiltonian gap gives by
+Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}. The limiting
+stationary density may lose rank.
 
 \begin{lemma}[Compactness of unital tensors]
     \label{thm:spc_aux_compact_unital_tensors}
     \lean{MPSTensor.isCompact_setOf_isUnital}
     \leanok
     \uses{def:mps_tensor}
-    For fixed $d,D\geq 0$, the set of tensors $A=(A^i)_{i=1}^d$ satisfying
-    $\sum_i A^i(A^i)^\dagger=I_D$ is compact in the topology of their
-    matrix entries. No injectivity or stationary-density assumption is needed.
+    For fixed $d,D\geq 0$, the set of tensors $A=(A^i)_{i=1}^d$ of bond
+    dimension $D$ satisfying
+    \begin{tnmath}
+        \[ \tn{ A & ) \\ \bar A & } = \tn{ ) } \]
+    \end{tnmath}
+    is compact in the topology of their matrix entries.
 \end{lemma}
 
 \begin{proof}\leanok
-    The normalization condition is closed. Its diagonal entries give
-    $\sum_{i,c}|A^i_{ac}|^2=1$, so every matrix entry has modulus at most
-    one. The set is therefore a closed subset of a finite product of
-    compact complex unit discs.
+    The condition is closed, and its diagonal entries $\sum_{i,c}|A^i_{ac}|^2=1$ bound every matrix entry by one.
 \end{proof}
 
 \begin{lemma}[A common stationary subsequence]
@@ -32,8 +42,9 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     \uses{def:transfer_map}
     Let $A_n$ be unital tensors of fixed physical dimension $d$ and bond
     dimension $D$. Suppose that $\sigma_n\geq 0$, $\tr\sigma_n=1$, and
-    $\mathcal E_{A_n}^*(\sigma_n)=\sigma_n$, where
-    $\mathcal E_A^*(X)=\sum_i(A^i)^\dagger X A^i$.
+    \begin{tnmath}
+        \[ \mathcal E_{A_n}^*(\sigma_n) = \tn{ (\sigma_n & A_n \\ & \bar A_n } = \tn{ (\sigma_n } \]
+    \end{tnmath}
     There exist a strictly increasing sequence of indices $n_k$, a unital
     tensor $B$, and a density matrix $\tau$ such that
     $A_{n_k}\to B$, $\sigma_{n_k}\to\tau$, and
@@ -43,10 +54,8 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
 
 \begin{proof}\leanok
     \uses{thm:spc_aux_compact_unital_tensors}
-    Take a convergent subsequence in the product of the compact set of
-    unital tensors and the compact set of density matrices. Matrix
-    multiplication and adjoints are continuous, so stationarity passes
-    to the limit.
+    The unital tensors and the density matrices form compact sets, and
+    stationarity is a continuous condition.
 \end{proof}
 
 \begin{lemma}[Convergence on a fixed invariant quotient]
@@ -61,10 +70,7 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Choose a representative in $V$ of each quotient basis vector. Each
-    matrix entry is a fixed linear functional applied to the image of
-    one representative under the operator. These functionals are
-    continuous in finite dimension, so their values converge.
+    Each matrix entry is a fixed linear functional of the image of a fixed representative, hence continuous.
 \end{proof}
 
 \begin{lemma}[Stability of a fixed line under spectral contraction]
@@ -77,25 +83,18 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     If there exists $q<1$ such that every eigenvalue $\lambda\neq 1$ of
     every $f_n$ satisfies $|\lambda|\leq q$, then
     $\ker(f_\infty-I)=\spn_{\C}\{v\}$.
-    The common spectral bound is an assumption of this statement.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:spc_aux_quotient_operator_limit}
-    Continuity gives $f_\infty v=v$. Put $W=\spn_{\C}\{v\}$ and let
-    $Q_n,Q_\infty$ denote the induced operators on $V/W$, in one fixed
-    basis. Algebraic simplicity removes exactly the eigenvalue $1$
-    when passing from $f_n$ to $Q_n$. Thus all eigenvalues of $Q_n$ have
-    modulus at most $q$. If $m=\dim(V/W)$, the characteristic polynomial
-    gives
+    In the limit $f_\infty v=v$. As $1$ is algebraically simple, the operators $Q_n$ induced on $V/\spn_{\C}\{v\}$, of dimension
+    $m$, have all eigenvalues of modulus at most $q$, so
     \begin{align}
         |\det(I-Q_n)|
          & =\prod_{j=1}^m|1-\lambda_j(Q_n)|
         \geq(1-q)^m>0.\notag
     \end{align}
-    Quotient coordinates and determinants converge, so $I-Q_\infty$ is
-    invertible. Every fixed vector of $f_\infty$ therefore has zero
-    image in $V/W$, proving the assertion. No diagonalizability is used.
+    Hence $I-Q_\infty$ is invertible, and fixed vectors of $f_\infty$ vanish in the quotient.
 \end{proof}
 
 \begin{lemma}[A nontrivial spectral bound in the limit]
@@ -108,22 +107,15 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     Let $q\in\mathbb R$ satisfy $|\lambda|\leq q$ for every eigenvalue
     $\lambda\neq 1$ of every $f_n$. Then every eigenvalue
     $\lambda\neq 1$ of $f_\infty$ also satisfies $|\lambda|\leq q$.
-    Neither $q<1$ nor algebraic simplicity of $1$ at the limit is required.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spc_aux_quotient_operator_limit}
-    Pass to the fixed quotient by $\spn_{\C}\{v\}$, as in the preceding
-    fixed-line argument. Its operators $Q_n$ have all eigenvalues in
-    the closed disc of radius $q$. For $|z|>q$, their characteristic
-    polynomials give
+    \uses{thm:spc_aux_quotient_operator_limit, thm:spc_aux_fixed_line_limit}
+    As in Lemma~\ref{thm:spc_aux_fixed_line_limit} the $Q_n$ have all eigenvalues in the disc of radius $q$, so for $|z|>q$
     \begin{align}
         |\det(zI-Q_n)|\geq(|z|-q)^{\dim(V/\spn_{\C}\{v\})}>0.\notag
     \end{align}
-    This lower bound survives the limit, so $z$ is absent from the
-    quotient spectrum of $f_\infty$. An eigenvector of $f_\infty$ with
-    eigenvalue different from $1$ has nonzero image in this quotient.
-    Its eigenvalue therefore lies in the closed disc as asserted.
+    This survives the limit. An eigenvector of $f_\infty$ with eigenvalue $\lambda\neq1$ is nonzero in the quotient.
 \end{proof}
 
 \begin{lemma}[Deviation of the periodic MPS norm]
@@ -142,17 +134,12 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:overlap_trace}
-    The peripheral Jordan-block theorem for positive unital maps
-    \cite[Proposition~6.2]{Wolf2012Quantum} makes the characteristic root
-    $1$ algebraically simple. Set $W=\MN{D}/\C\Id$ and let
-    $\overline{\E}_A$ be the induced endomorphism. Its spectrum is contained
-    in $\operatorname{spec}(\E_A)\setminus\{1\}$, and
-    $\operatorname{Tr}(\E_A^N)=1+\operatorname{Tr}(\overline{\E}_A^N)$.
-    Spectral mapping and the characteristic-polynomial trace identity give
-    $|\operatorname{Tr}(\overline{\E}_A^N)|\leq(\dim W)q^N$,
-    with eigenvalues counted according to algebraic multiplicity.
-    The periodic overlap identity gives
-    $\|\ket{V^{(N)}(A)}\|^2=\operatorname{Tr}(\E_A^N)$.
+    By \cite[Proposition~6.2]{Wolf2012Quantum} the eigenvalue $1$ is algebraically simple, so
+    $\operatorname{Tr}(\E_A^N)=1+\operatorname{Tr}(\overline{\E}_A^N)$ for the induced map $\overline{\E}_A$ on
+    $\MN{D}/\C\Id$, whose $D^2-1$ eigenvalues have modulus at most $q$, and
+    \begin{tnmath}
+        \[ \|\ket{V^{(N)}(A)}\|^2 = \tn[trace]{ A & \cdots & A \\ \bar A & \cdots & \bar A } = \operatorname{Tr}(\E_A^N) \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Lower bound for the periodic MPS norm]
@@ -166,8 +153,7 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spt_compact_periodic_norm_deviation}
-    Take the lower half of the absolute-value bound
-    (\ref{eq:spt_compact_norm_deviation}).
+    This is the lower half of (\ref{eq:spt_compact_norm_deviation}).
 \end{proof}
 
 \begin{lemma}[A uniform lower bound on sufficiently long rings]
@@ -200,10 +186,8 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spt_compact_uniform_long_norm}
-    Physical blocking gives $\E_{A_t^{[L]}}=\E_{A_t}^L$, hence the
-    transfer-trace identity identifies the squared blocked norm at length
-    $N$ with the original squared norm at length $LN\geq L$.
-    Its positive lower bound implies nonvanishing.
+    Since $\E_{A_t^{[L]}}=\E_{A_t}^L$, the squared blocked norm at length $N$
+    is the original squared norm at length $LN\geq L$.
 \end{proof}
 
 \begin{lemma}[Transfer spectrum of a complementary diagonal corner]
@@ -211,21 +195,18 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     \lean{MPSTensor.spectrum_transferMap_transientCorner_norm_le}
     \leanok
     Let $A$ have dimensions $d$ and $D>0$, with $\E_A$ unital and
-    $\dim\ker(\E_A-\Id)=1$. Let $P$ be a nonzero orthogonal projection
-    such that $P A^i(\Id-P)=0$ for each physical index $i$.
-    Put $R^i=(\Id-P)A^i(\Id-P)$. Suppose that $q\geq0$ and that
+    $\dim\ker(\E_A-\Id)=1$. Let $P$ be a nonzero orthogonal projection and
+    $P^\perp=\Id-P$, with
+    \begin{tnmath}
+        \[ \tn{ P & A & P^\perp } = 0, \qquad \tn{ R } = \tn{ P^\perp & A & P^\perp } \]
+    \end{tnmath}
+    Suppose that $q\geq0$ and that
     every eigenvalue of $\E_A$ other than $1$ has modulus at most $q$.
     Then every eigenvalue of $\E_R$ has modulus at most $q$.
 \end{lemma}
 \begin{proof}\leanok
-    Set $Q=\Id-P$. If $\E_R(X)=\lambda X$ with $\lambda\ne0$,
-    then $QXQ=X$, since the range of $\E_R$ lies in the $Q$-corner.
-    The triangular condition gives $\E_A(X)=\E_R(X)$, so $\lambda$
-    belongs to the ambient transfer spectrum. If $\lambda=1$, then
-    $X=c\Id$ because the ambient fixed space is one-dimensional.
-    The support identity forces $cQ=c\Id$, contradicting $P\ne0$
-    and $X\ne0$. Thus $\lambda\ne1$; the zero eigenvalue obeys the
-    bound because $q\geq0$. The corner decomposition is the one used in
+    Let $\E_R(X)=\lambda X$ with $\lambda\ne0$. Then $X=P^\perp XP^\perp$, so $\E_A(X)=\lambda X$ by the triangular condition.
+    If $\lambda=1$, $X$ would be a multiple of $\Id$, against $P\ne0$. The decomposition is that of
     \cite[proof of the TI canonical-form theorem]{PerezGarcia2007Matrix}.
 \end{proof}
 
@@ -257,8 +238,8 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     $\ket{V^{(N)}(B)}=\ket{V^{(N)}(C)}+\ket{V^{(N)}(R)}$ for all sufficiently large $N$.
     If $\|\ket{V^{(N)}(R)}\|\to0$, then
     $O_{AB}(N)-O_{AC}(N)\to0$.
-    This is an auxiliary asymptotic statement for the varying-support
-    argument of \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
+    This serves the varying-support argument of
+    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -271,8 +252,6 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
          & \leq \|\ket{V^{(N)}(A)}\|\,\|\ket{V^{(N)}(R)}\|
         \leq M\|\ket{V^{(N)}(R)}\|.\notag
     \end{align}
-    The last expression tends to zero. The squeeze theorem proves the
-    asserted complex limit.
 \end{proof}
 
 \begin{lemma}[Preservation of a unit overlap modulus]
@@ -286,8 +265,6 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     $\ket{V^{(N)}(B)}=\ket{V^{(N)}(C)}+\ket{V^{(N)}(R)}$ eventually.
     Assume $\|\ket{V^{(N)}(R)}\|\to0$.
     Convergence $|O_{AB}(N)|\to1$ then implies $|O_{AC}(N)|\to1$.
-    Neither positivity nor a relation between the bond dimensions is
-    required; the decomposition need not hold at length zero.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -309,31 +286,23 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     Let $B$ be a tensor with bond dimension $k$, and suppose
     $\sigma\geq0$, $\tr\sigma=1$, and $\mathcal E_B^*(\sigma)=\sigma$.
     Suppose $\sigma$ is the unique trace-one matrix fixed by
-    $\mathcal E_B^*$, with uniqueness among all such complex matrices,
-    not merely positive semidefinite ones.
+    $\mathcal E_B^*$ among all complex matrices.
     Let $K:\C^D\to\C^k$ be an isometry with $D>0$ and
     $KK^\dagger=\operatorname{supp}\sigma$, and put
-    $A^i=K^\dagger B^iK$. If $A$ is unital, then its primal transfer
+    \begin{tnmath}
+        \[ \tn{ A : bond[red] } = \tn{ K^\dagger & B & K } \]
+    \end{tnmath}
+    If $A$ is unital, then its primal transfer
     map $\mathcal E_A$ is irreducible.
-    This is an auxiliary preparation result for
-    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, using the
-    channel criterion of \cite[Theorem~6.3]{Wolf2012Quantum}.
+    This prepares \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, using
+    the channel criterion of \cite[Theorem~6.3]{Wolf2012Quantum}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:spt_stationary_density_compression}
-    Compression to the entire support makes
-    $\rho=K^\dagger\sigma K$ positive definite. Stationary support
-    compression preserves its fixed-point equation, trace one, and
-    uniqueness among all trace-one fixed matrices.
-    Unitality of $A$ makes $\mathcal E_A^*$ a quantum channel.
-    If $Z$ is any fixed matrix of that channel, then
-    $Z+(1-\tr Z)\rho$ is a trace-one fixed matrix. Uniqueness gives
-    $Z+(1-\tr Z)\rho=\rho$, hence $Z=(\tr Z)\rho$.
-    A channel with a faithful fixed point and a one-dimensional fixed
-    space is irreducible. Finally, irreducibility of a positive matrix
-    map is equivalent to irreducibility of its trace adjoint, so
-    $\mathcal E_A$ is irreducible as well.
+    On the support, $\rho=K^\dagger\sigma K>0$ is the unique trace-one fixed matrix of the channel $\mathcal E_A^*$. For any fixed
+    $Z$ uniqueness gives $Z+(1-\tr Z)\rho=\rho$, so $\C\rho$ is the fixed space. As $\rho$ is faithful, the channel is irreducible,
+    and so is its adjoint.
 \end{proof}
 
 \subsection{Reduction to the stationary support}
@@ -347,19 +316,17 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     $\mathcal E_B^*(\sigma)=\sigma$. Let $K:\C^D\to\C^k$ be an isometry
     onto the support of $\sigma$, and put $A^i=K^\dagger B^iK$.
     Then, for every $D\times D$ matrix $Z$,
-    \begin{align}
-        \mathcal E_B^*(KZK^\dagger)
-         & =K\mathcal E_A^*(Z)K^\dagger.\notag
-    \end{align}
-    Neither unitality nor normalization of $\sigma$ is required.
+    $\mathcal E_B^*(KZK^\dagger)=K\mathcal E_A^*(Z)K^\dagger$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:transfer_map}
-    Stationarity makes the support invariant under every adjoint letter.
-    Thus the adjoint transfer of $KZK^\dagger$ remains supported there.
-    Compression gives $\mathcal E_A^*(Z)$, and expansion along the
-    isometry recovers the original supported matrix.
+    Stationarity makes the support invariant under every adjoint letter, so
+    $K^\dagger B^i=K^\dagger B^iKK^\dagger=A^iK^\dagger$, and $K^\dagger$ passes the letters in both rows:
+    \begin{tnmath}
+        \[ \mathcal E_B^*(KZK^\dagger) = \tn{ (Z & K^\dagger & B \\ & \bar K^\dagger & \bar B }
+            = \tn{ (Z & A : bond[red] & K^\dagger \\ & \bar A : bond[red] & \bar K^\dagger } = K\mathcal E_A^*(Z)K^\dagger \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Preparation on the full stationary support]
@@ -376,25 +343,19 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     Then $A$ is unital, $\mathcal E_A$ is irreducible, and
     $\rho>0$, $\tr\rho=1$, and $\mathcal E_A^*(\rho)=\rho$.
     In particular, $D>0$ follows from these hypotheses.
-    This is an auxiliary preparation result for
-    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, using
+    This prepares \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, using
     \cite[Lemma~6.4 and Theorem~6.3]{Wolf2012Quantum}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:spt_stationary_density_compression,thm:spc_aux_supported_compression_irreducible}
-    Write $P=KK^\dagger$. Stationarity gives
-    $(I-P)(B^i)^\dagger P=0$, hence $PB^i(I-P)=0$.
-    Thus $K^\dagger B^iP=K^\dagger B^i$, and
-    \begin{align}
-        \sum_i A^i(A^i)^\dagger
-         & =K^\dagger\Bigl(\sum_i B^iP(B^i)^\dagger\Bigr)K
-        =K^\dagger\Bigl(\sum_i B^i(B^i)^\dagger\Bigr)K=I.\notag
-    \end{align}
-    Compression to the full support makes $\rho$ positive definite;
-    stationary support compression gives its trace and fixed-point equation.
-    The irreducibility criterion for a uniquely stationary support compression
-    now applies. The trace-one condition excludes an empty support.
+    Let $P=KK^\dagger$. Stationarity gives $(I-P)(B^i)^\dagger P=0$, so $K^\dagger B^iP=K^\dagger B^i$ and
+    \begin{tnmath}
+        \[ \tn{ A : bond[red] & ) \\ \bar A : bond[red] & } = \tn{ K^\dagger & B & K & ) \\ \bar K^\dagger & \bar B & \bar K & }
+            = \tn{ K^\dagger & B & ) \\ \bar K^\dagger & \bar B & } = \tn{ K^\dagger & ) \\ \bar K^\dagger & } = \tn{ ) } \]
+    \end{tnmath}
+    Compression to the full support makes $\rho>0$ and preserves trace and stationarity. Irreducibility is
+    Lemma~\ref{thm:spc_aux_supported_compression_irreducible}.
 \end{proof}
 
 \begin{lemma}[Normality from an ambient transfer bound]
@@ -409,33 +370,18 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     $\lambda\neq1$ satisfies $|\lambda|\leq q$.
     Then $A$ is a normal tensor: its Kraus family is irreducible,
     $r(\mathcal E_A)=1$, and its unit-modulus spectrum is $\{1\}$.
-    The transfer bound is an explicit hypothesis.
-    This auxiliary consequence uses the normal-tensor definition of
-    \cite[lines~231--235]{Cirac2016MPDO_arXiv} in the support setting of
+    The normal-tensor definition is that of
+    \cite[lines~231--235]{Cirac2016MPDO_arXiv}, the support setting that of
     \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:spc_aux_stationary_support_preparation,thm:spc_aux_adjoint_support_intertwining}
-    Preparation gives unitality and irreducibility. Positivity and
-    $\mathcal E_A(I)=I$ give spectral radius one by
-    \cite[Proposition~6.1]{Wolf2012Quantum}.
-    Stationary support invariance gives
-    \begin{align}
-        \mathcal E_B^*(KZK^\dagger)
-         & =K\mathcal E_A^*(Z)K^\dagger.\notag
-    \end{align}
-    The expansion $Z\mapsto KZK^\dagger$ is injective, since compression
-    recovers $Z$. Therefore every eigenvalue of $\mathcal E_A^*$ is an
-    eigenvalue of $\mathcal E_B^*$. The bilinear trace adjoint has the
-    same characteristic polynomial as the original endomorphism, so
-    $\sigma(\mathcal E_A)\subseteq\sigma(\mathcal E_B)$.
-    The bound $q<1$ excludes every peripheral eigenvalue other than one,
-    while the identity has eigenvalue one.
+    By Lemma~\ref{thm:spc_aux_stationary_support_preparation} $A$ is unital and irreducible, so $r(\mathcal E_A)=1$
+    \cite[Proposition~6.1]{Wolf2012Quantum}. As $\mathcal E_B^*(KZK^\dagger)=K\mathcal E_A^*(Z)K^\dagger$ by invariance of
+    the support, $\sigma(\mathcal E_A)=\sigma(\mathcal E_A^*)\subseteq\sigma(\mathcal E_B)$, and $q<1$ leaves only the
+    peripheral eigenvalue $1$.
 \end{proof}
-
-% Finite-dimensional auxiliaries for the stationary-support reduction.
-% These entries do not identify a physical Hamiltonian gap with transfer contraction.
 
 \begin{lemma}[Equality of transfer and adjoint fixed-space dimensions]
     \label{thm:spc_aux_adjoint_fixed_dimension}
@@ -445,17 +391,12 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     For any finite-dimensional tensor $B$, the complex dimensions of the
     fixed spaces of $\E_B$ and its trace adjoint $\E_B^*$ agree:
     $\dim_{\C}\ker(\Id-\E_B^*)=\dim_{\C}\ker(\E_B-\Id)$.
-    Positivity, normalization, irreducibility and positive bond dimension
-    are not required. This is a finite-dimensional auxiliary identity for
+    This identity serves
     \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    In the matrix-unit basis and the corresponding transposed basis,
-    the matrix of the trace adjoint of $\Id-\E_B$ is the transpose of
-    the matrix of $\Id-\E_B$. Transposition preserves rank.
-    The rank--nullity identity therefore gives equal kernel dimensions;
-    replacing $\Id-\E_B$ by its negative does not change its kernel.
+    In transposed matrix-unit bases the matrix of $\Id-\E_B^*$ is the transpose of that of $\Id-\E_B$.
 \end{proof}
 
 \begin{lemma}[Positive-length decomposition along a triangular support]
@@ -464,11 +405,15 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     \leanok
     \uses{def:mpv_state}
     Let $K:\C^D\to\C^k$ be an isometry, put $P=KK^\dagger$ and
-    $Q=\Id-P$, and let $C^i=K^\dagger B^iK$.
-    Suppose $PB^iQ=0$ for every physical letter $i$.
-    With $R^i=QB^iQ$, every $N>0$ satisfies
-    $\ket{V^{(N)}(B)}=\ket{V^{(N)}(C)}+\ket{V^{(N)}(R)}$.
-    No normalization or nonzero bond dimension is required.
+    $P^\perp=\Id-P$, and suppose
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ P & B & P^\perp } = 0, \qquad \tn{ C } = \tn{ K^\dagger & B & K },
+            \qquad \tn{ R } = \tn{ P^\perp & B & P^\perp } \\
+            \text{Then for every $N>0$}\qquad
+            \tn[trace]{ B & \cdots & B } = \tn[trace]{ C & \cdots & C } + \tn[trace]{ R & \cdots & R }
+        \end{gather*}
+    \end{tnmath}
     This is the triangular trace decomposition used in
     \cite[proof of Theorem~TIcanonical, lines~785--815]{PerezGarcia2007Matrix},
     and in \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
@@ -476,14 +421,8 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
 
 \begin{proof}\leanok
     \uses{thm:spt_isometric_bond_restriction}
-    Put $L^i=PB^iP$. Then $L^iK=KC^i$ and $PL^i=L^i$,
-    so the supported isometric restriction gives
-    $\tr(L^w)=\tr(C^w)$ for every nonempty word $w$.
-    The triangular condition shows that removing the off-diagonal block
-    does not change word traces. Since $L^iR^j=R^iL^j=0$, induction on
-    the nonempty word gives $(L+R)^w=L^w+R^w$.
-    Taking the trace proves the asserted decomposition.
-    Length zero is excluded because its coefficient is the bond dimension.
+    Put $L^i=PB^iP$. As $L^iK=KC^i$, $\tr(L^w)=\tr(C^w)$ for every nonempty word $w$. By triangularity the off-diagonal block
+    does not change word traces, and $L^iR^j=R^iL^j=0$ gives $(L+R)^w=L^w+R^w$.
 \end{proof}
 
 \begin{lemma}[Identification after removal of a vanishing periodic remainder]
@@ -500,22 +439,17 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     If $\|\ket{V^{(N)}(R)}\|\to0$ and $|O_{AB}(N)|\to1$, then $D=E$.
     After this identification there exist $X\in\GL_D(\C)$ and
     $\zeta\in\C\setminus\{0\}$ such that
-    $C^i=\zeta XA^iX^{-1}$ for every $i$.
-    This is a conditional auxiliary reduction for
-    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, using
+    \begin{tnmath}
+        \[ \tn{ C : bond[black] } = \zeta\, \tn{ X & A & X^{-1} } \]
+    \end{tnmath}
+    This serves \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, using
     \cite[Lemma~equalMPS]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:spc_aux_retained_overlap_one,thm:tp_gauge_from_adjoint_fixed,thm:rect_overlap_norm_one_dim_eq,thm:nt_overlap_norm_one_gauge}
-    Removing the vanishing remainder gives $|O_{AC}(N)|\to1$.
-    The pure bond gauges defined by $\sigma^{1/2}$ and $\tau^{1/2}$
-    make $A,C$ trace-preserving, preserve irreducibility, and leave
-    all periodic coefficients unchanged.
-    The rectangular overlap theorem first gives $D=E$.
-    Its equal-dimension counterpart then gives gauge equivalence up to a
-    nonzero scalar. Composing with the inverse normalization gauges
-    proves the statement for the original tensors.
+    Without the vanishing remainder $|O_{AC}(N)|\to1$. The gauges by $\sigma^{1/2}$ and $\tau^{1/2}$ make $A,C$
+    trace-preserving, so the rectangular overlap theorem gives $D=E$ and its equal-dimension counterpart $X$ and $\zeta$.
 \end{proof}
 
 \begin{lemma}[Identification of a stationary support by its limiting overlap]
@@ -536,33 +470,21 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     $|O_{AB}(N)|\to1$, then $C$ is normal and $D=E$.
     After identifying the bond dimensions, there exist $X\in\GL_D(\C)$ and
     $\zeta\in\C\setminus\{0\}$ with $C^i=\zeta XA^iX^{-1}$ for every $i$.
-    The spectral bound and overlap limit are explicit assumptions in this
-    auxiliary reduction for
-    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
+    This serves \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spc_aux_adjoint_fixed_dimension,thm:spc_aux_stationary_support_preparation,thm:spc_aux_stationary_support_normality,thm:spc_aux_supported_periodic_split,thm:spt_compact_transient_mpv_decay,thm:spc_aux_retained_dimension_gauge}
-    Trace duality makes the adjoint fixed space one-dimensional.
-    Since $\tr\sigma=1$, that space is $\C\sigma$.
-    Every trace-one adjoint fixed matrix is therefore $\sigma$.
-    Preparation on the full stationary support yields an irreducible unital
-    tensor $C$ with faithful adjoint stationary matrix $K^\dagger\sigma K$;
-    the strict spectral bound makes $C$ normal.
-    Put $P=KK^\dagger$ and $R^i=(\Id-P)B^i(\Id-P)$.
-    Stationarity gives $PB^i(\Id-P)=0$, hence
-    $\ket{V^{(N)}(B)}=\ket{V^{(N)}(C)}+\ket{V^{(N)}(R)}$ for every $N>0$.
-    The complementary-corner spectral estimate gives
-    $\|\ket{V^{(N)}(R)}\|\to0$.
-    Identification after removal of this vanishing remainder gives
-    $D=E$ and the asserted bond gauge and scalar.
+    \uses{thm:spc_aux_adjoint_fixed_dimension,thm:spc_aux_stationary_support_preparation,thm:spc_aux_stationary_support_normality,thm:spc_aux_supported_periodic_split,thm:spt_compact_transient_mpv_decay,thm:spc_aux_retained_dimension_gauge, thm:spt_compact_transient_corner_spectrum}
+    By trace duality the adjoint fixed space is $\C\sigma$, so $C$ is normal and has a faithful stationary matrix by
+    Lemmas~\ref{thm:spc_aux_stationary_support_preparation} and~\ref{thm:spc_aux_stationary_support_normality}. With
+    $P=KK^\dagger$ and $R^i=(\Id-P)B^i(\Id-P)$, stationarity gives $PB^i(\Id-P)=0$, so
+    $\ket{V^{(N)}(B)}=\ket{V^{(N)}(C)}+\ket{V^{(N)}(R)}$ for $N>0$, and $\|\ket{V^{(N)}(R)}\|\to0$ by
+    Lemma~\ref{thm:spt_compact_transient_corner_spectrum}. Apply Lemma~\ref{thm:spc_aux_retained_dimension_gauge}.
 \end{proof}
 
 \subsection{Propagation on finite periodic chains}
 
-% Auxiliary finite-volume results. These do not assert exponential clustering.
 % Source context: Hastings--Koma, arXiv:math-ph/0507008, Appendix A, Theorem A.2.
-% The unrestricted interaction theorem is not identified with these specializations.
 
 \paragraph{Finite periodic chains.}
 Let $\Lambda=\mathbb Z/N\mathbb Z$, with $N\geq1$, and let
@@ -576,27 +498,12 @@ local recursion, and the weighted integral comparison are stated for an
 arbitrary finite set of sites in~\cite[``Local commutator recursion'' and
     ``Weighted Volterra comparison'']{QICLean2026Blueprint}.
 
-\begin{definition}[Zero-padded matrix product tensor]
-    \label{def:spt_pad_zero_tensor}
-    \lean{MPSTensor.padZeroTensor,
-        MPSTensor.mpv_padZeroTensor,
-        MPSTensor.samePositiveMpvRay_padZeroTensor}
-    \leanok
-    Given a tensor $A$ of bond dimension $D\le M$, its zero-padded tensor of
-    bond dimension $M$ places each matrix $A^i$ in the top-left $D\times D$
-    block and sets all remaining entries to zero. For every positive ring
-    length $N\ge 1$, zero-padding preserves the periodic matrix product vector
-    verbatim and hence preserves the positive-length periodic ray family.
-\end{definition}
-
 \begin{lemma}[Uniform Gaussian ground estimates along an exact MPS path]
     \label{lem:spt_exact_ground_gaussian_bounds}
     \lean{MPSTensor.GappedMPSGroundLinePath,
         MPSTensor.ExactMPSGroundPath.toGappedMPSGroundLinePath,
         MPSTensor.GappedMPSGroundLinePath.exists_uniform_ground_line_spectral_gap,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_ground_line_spectral_gap,
-        MPSTensor.GappedMPSGroundLinePath.exists_uniform_gaussian_ground_bounds,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_gaussian_ground_bounds}
+        MPSTensor.GappedMPSGroundLinePath.exists_uniform_gaussian_ground_bounds}
     \leanok
     \discussion{9879}
     \uses{def:spt_exact_mps_gapped_phase}
@@ -626,33 +533,26 @@ arbitrary finite set of sites in~\cite[``Local commutator recursion'' and
     with a constant supplied by the physical path.
 \end{lemma}
 \begin{proof}\leanok
-    The least energies in the gap condition and the unique-ground-line
-    condition agree: each is at most the other. Thus every eigenvalue is
-    either the ground energy or at least $\Delta$ above it, and the ground
-    eigenspace is $\mathbb C\psi_N$. Apply the Gaussian spectral estimate
-    to obtain (\ref{eq:spt_gaussian_excited_ground}). For centered $W$,
-    $W\psi_N$ is orthogonal to that whole line; the commutator estimate gives
-    (\ref{eq:spt_gaussian_centered_ground}). No normalization of $\psi_N$
-    is needed.
+    The ground eigenspace is $\mathbb C\psi_N$ and every other eigenvalue at least $\Delta$ higher. The Gaussian spectral estimate gives
+    (\ref{eq:spt_gaussian_excited_ground}), and, as $W\psi_N\perp\psi_N$ for centered $W$, the commutator estimate
+    (\ref{eq:spt_gaussian_centered_ground}).
 \end{proof}
 
 \begin{lemma}[Negative-frequency identity along the actual MPS path]
     \label{cor:spt_exact_ground_negative_frequency_identity}
-    \lean{MPSTensor.ExactMPSGroundPath.negativeFrequency_connected_identity}
+    \lean{MPSTensor.GappedMPSGroundLinePath.negativeFrequency_connected_identity}
     \leanok
     \discussion{9879}
     \uses{lem:spt_exact_ground_gaussian_bounds}
     At each parameter and every ring length $N\ge2$ of an exact MPS
-    ground path, the ordinary connected correlation of its actual
+    ground path, the ordinary connected correlation of its
     periodic vector equals the negative-frequency commutator of
-    Lemma~\cite[``Exact separation of the connected correlation'']{QICLean2026Blueprint}. No transfer, correlation-decay or continuous-gauge input is
-    required.
+    Lemma~\cite[``Exact separation of the connected correlation'']{QICLean2026Blueprint}.
 \end{lemma}
 \begin{proof}\leanok
-    The physical path supplies the least ground energy and the actual
+    The physical path supplies the least ground energy and the
     full ground line. Apply
-    Lemma~\cite[``Exact separation of the connected correlation'']{QICLean2026Blueprint} to its Hamiltonian
-    and periodic MPS vector.
+    Lemma~\cite[``Exact separation of the connected correlation'']{QICLean2026Blueprint}.
 \end{proof}
 
 The sharp energy-lowering part need not be local. Replacing it by a Gaussian
@@ -664,9 +564,7 @@ gives ordinary exponential clustering.
 \begin{lemma}[Ordinary connected Gaussian bound for the physical path]
     \label{cor:spt_exact_ground_connected_gaussian_bound}
     \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_centered_correlation_gaussian_bound,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_centered_correlation_gaussian_bound,
-        MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_correlation_gaussian_bound,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_connected_correlation_gaussian_bound}
+        MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_correlation_gaussian_bound}
     \leanok
     \discussion{9879}
     \uses{lem:spt_exact_ground_gaussian_bounds}
@@ -685,17 +583,13 @@ gives ordinary exponential clustering.
     where $q,T>0$, $a\ge0$, $h=q/\Delta^2$, and $v=8e^a$.
 \end{lemma}
 \begin{proof}\leanok
-    The actual physical gap supplies the full ground line and the common
-    spectral gap. The actual finite-ring propagation estimate supplies
-    the time increment. Center the first observable at the actual
-    nonzero periodic MPS vector, preserve its support, and divide the
-    preceding estimate by the squared vector norm.
+    Center the first observable at $\psi_N$, which keeps its support, and divide the preceding estimate, with the finite-ring propagation
+    estimate, by $\|\psi_N\|^2$.
 \end{proof}
 
 \begin{lemma}[Ordinary connected exponential clustering along the physical path]
     \label{thm:spt_exact_ground_connected_exponential_clustering}
-    \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_exponential_clustering,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_connected_exponential_clustering}
+    \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_exponential_clustering}
     \leanok
     \discussion{9879}
     \uses{cor:spt_exact_ground_connected_gaussian_bound}
@@ -731,37 +625,36 @@ gives ordinary exponential clustering.
     scalar normalizations may differ.
 \end{lemma}
 \begin{proof}\leanok
-    Equal singleton spans differ by an invertible scalar, including when
-    both vectors vanish. The scalar and its complex conjugate cancel in
-    the ratio defining the normalized expectation. Apply this identity
-    to the three expectations defining the connected correlator; the centered form of the
-    correlator is~\cite[``Centering an observable at an unnormalized
-        vector'']{QICLean2026Blueprint}.
+    The vectors differ by a nonzero scalar, which cancels in every normalized expectation, hence in the connected
+    correlator~\cite[``Centering an observable at an unnormalized vector'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Physical clustering for the actual two-window correlator]
     \label{cor:spt_physical_window_clustering}
     \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_window_correlation_bound,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_window_correlation_bound,
-        MPSTensor.GappedMPSGroundLinePath.exists_uniform_ray_window_correlation_bound,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_ray_window_correlation_bound}
+        MPSTensor.GappedMPSGroundLinePath.exists_uniform_ray_window_correlation_bound}
     \leanok
     \discussion{9879}
     \uses{thm:spt_exact_ground_connected_exponential_clustering,lem:spt_positive_ray_expectations}
-    There are common $K,\kappa>0$ such that for any tensor representing
+    There are common $K,\kappa>0$ such that for any tensor $A$ representing
     a periodic ray family along the physical path, length-$L$ observables
     $X,Y$ with $L>0$, and $n\ge t\ge1$, their connected correlator on
-    the ring of length $L+t+L+n$ satisfies
+    the ring of length $L+t+L+n$,
+    \begin{tnmath}
+        \[ \tn[trace]{ X : gate, green, wide=3 & & & | & & | & Y : gate, green, wide=3 & & & | & & | \\
+                A & \cdots & A & A & \cdots & A & A & \cdots & A & A & \cdots & A \\
+                L : brace, below \on (1,2)..(3,2) \\ t : brace, below \on (4,2)..(6,2) \\
+                L : brace, below \on (7,2)..(9,2) \\ n : brace, below \on (10,2)..(12,2) } \]
+    \end{tnmath}
+    satisfies
     \[
         |G_{L+t+L+n}(X,Y;L+t+1)|
         \le K(L+1)\|X\|\|Y\|e^{-\kappa t}.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The two windows have at least $t$ sites between them in both cyclic
-    directions, so their shortest-path distance is greater than $t$.
-    Window embeddings are contractive and the first support has at most
-    $L$ sites. Apply physical clustering and the preceding ray identity.
+    The windows have distance greater than $t$ in both cyclic directions, and their embeddings are contractive. Apply physical
+    clustering and Lemma~\ref{lem:spt_positive_ray_expectations}.
 \end{proof}
 
 \begin{lemma}[Actual finite-ring correlations converge to the limiting contraction]
@@ -774,7 +667,7 @@ gives ordinary exponential clustering.
     \uses{def:physical_connected_correlator,lem:spt_transfer_rate_from_correlations}
     Let $A$ be trace preserving and injective after blocking $L>0$ sites,
     with a faithful stationary density $\rho$ of trace one. For fixed
-    $t\ge1$ and length-$L$ observables $X,Y$, the actual finite connected
+    $t\ge1$ and length-$L$ observables $X,Y$, the finite connected
     correlator on $L+t+L+n$ sites converges, as $n\to\infty$, to the
     limiting fixed-point contraction. Every eventual bound on the
     finite correlator therefore bounds this contraction. In particular,
@@ -782,13 +675,8 @@ gives ordinary exponential clustering.
     transfer eigenvalue different from one by $r$.
 \end{lemma}
 \begin{proof}\leanok
-    Block injectivity gives pointwise primitivity. The complementary
-    transfer operator has spectral radius less than one, so its powers
-    tend to zero. Substitute this in the exact finite-ring contraction
-    formula; its denominator tends to one. Pass the finite bound through
-    the norm limit and use the transfer eigenvalue observables.
-    The auxiliary decay rate may depend on the tensor; no common transfer
-    bound is used to prove convergence.
+    By primitivity some $s<1$ bounds the transfer eigenvalues different from one. For $s<r<1$ the correlator is within $Cr^n$ of the
+    limiting contraction. The transfer eigenvalue observables give the last claim.
 \end{proof}
 
 \begin{lemma}[A common transfer bound for trace-preserving representatives]
@@ -804,9 +692,8 @@ gives ordinary exponential clustering.
     at most $r$.
 \end{lemma}
 \begin{proof}\leanok
-    Take $r=e^{-\kappa}$ from the physical window bound. For each pair
-    of observables the estimate holds for all return lengths $n\ge t$.
-    Pass to the limiting contraction and then to the transfer spectrum.
+    Take $r=e^{-\kappa}$ from Lemma~\ref{cor:spt_physical_window_clustering}, which holds for all $n\ge t$, and pass to the limit
+    by Lemma~\ref{lem:spt_actual_finite_ring_correlation_limit}.
 \end{proof}
 
 \begin{lemma}[An actual trace-preserving gauge with faithful fixed density]
@@ -825,14 +712,13 @@ gives ordinary exponential clustering.
     density.
 \end{lemma}
 \begin{proof}\leanok
-    Primitive Perron--Frobenius theory supplies the positive-definite
-    stationary density, which is normalized by its positive trace.
-    For the gauge, derive the faithful adjoint fixed point $\Lambda$ of
-    the unital transfer map and set
-    $B^i=\Lambda^{1/2}A^i\Lambda^{-1/2}$.
-    The adjoint fixed-point identity gives trace preservation. Invertible
-    bond conjugation preserves injectivity, the periodic vectors, and
-    the transfer spectrum.
+    For the stationary density use Perron--Frobenius theory. For unital $A$ let $\Lambda$ be the faithful adjoint fixed point and
+    $B^i=\Lambda^{1/2}A^i\Lambda^{-1/2}$:
+    \begin{tnmath}
+        \[ \tn{ ( & B \\ & \bar B } = \tn{ (\Lambda & A & \Lambda^{-1/2} \\ & \bar A & \bar\Lambda^{-1/2} }
+            = \tn{ (\Lambda & \Lambda^{-1/2} \\ & \bar\Lambda^{-1/2} } = \tn{ ( } \]
+    \end{tnmath}
+    Bond conjugation preserves injectivity, periodic vectors and transfer spectrum.
 \end{proof}
 
 \begin{lemma}[A common unital transfer bound from the physical gap]
@@ -845,13 +731,11 @@ gives ordinary exponential clustering.
     Along an exact physical MPS ground-state path there is a common
     $0<r<1$ bounding the modulus of every transfer eigenvalue different
     from one of every unital injective representative of a periodic ray
-    family on the path. No transfer bound or canonical gauge is an
-    additional hypothesis.
+    family on the path.
 \end{lemma}
 \begin{proof}\leanok
-    Derive a trace-preserving gauge and its faithful fixed density.
-    Apply the preceding physical transfer bound at blocking length one,
-    and transport the spectrum back through the bond gauge.
+    Apply Lemma~\ref{thm:spt_physical_gap_tp_transfer_bound} at blocking length one to the gauge of
+    Lemma~\ref{lem:spt_injective_tp_gauge}, which preserves the spectrum.
 \end{proof}
 
 \begin{lemma}[Transfer spectral rate from limiting correlations]
@@ -869,10 +753,8 @@ gives ordinary exponential clustering.
 \end{lemma}
 \begin{proof}\leanok
     The eigenvalue observables give $C_{\mathrm{phys}}(X,Y;n)=\lambda^n$. If
-    $|\lambda|>r$, the ratio $|\lambda|/r$ is greater than one and its
-    powers are unbounded. The assumed estimate at $n+n_0$ bounds these
-    powers by $C$, a contradiction. The prefactors and starting
-    separations need not be uniform over the observables.
+    $|\lambda|>r$, the powers of $|\lambda|/r$ are unbounded, while the
+    assumed estimate at $n+n_0$ bounds them by $C$.
 \end{proof}
 
 \subsection{Normalization and overlaps at a compact limit}
@@ -886,9 +768,7 @@ gives ordinary exponential clustering.
     one.
 \end{lemma}
 \begin{proof}\leanok
-    A positive unital map has no nontrivial Jordan block on the unit circle.
-    Hence its generalized fixed space is its fixed space, and the algebraic
-    multiplicity equals that space's dimension.
+    A positive unital map has no nontrivial Jordan block on the unit circle, so the two multiplicities agree.
 \end{proof}
 
 \begin{lemma}[Uniqueness of a normalized adjoint stationary matrix]
@@ -896,12 +776,11 @@ gives ordinary exponential clustering.
     \lean{MPSTensor.normalized_adjoint_fixed_unique_of_transfer_fixed_finrank_one}
     \leanok
     \uses{def:transfer_map}
-    As an auxiliary identity for
-    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, let $B$ have
+    Let $B$ have
     arbitrary finite bond dimension and $\dim_{\C}\ker(\E_B-\Id)=1$.
     If $\E_B^*(\sigma)=\sigma$, $\E_B^*(Z)=Z$, and
-    $\tr\sigma=\tr Z=1$, then $Z=\sigma$, without requiring positivity or
-    unitality.
+    $\tr\sigma=\tr Z=1$, then $Z=\sigma$. This serves
+    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spc_aux_adjoint_fixed_dimension}
@@ -939,15 +818,12 @@ gives ordinary exponential clustering.
     Suppose $0\leq q<1$ and $|z|\leq q$ for every
     $z\in\operatorname{spec}(\E_A)$ with $z\ne1$.
     Then $\|\ket{V^{(N)}(A)}\|\to1$.
-    The spectral bound is an explicit auxiliary assumption in the setting
-    of \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
+    This serves \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spt_compact_periodic_norm_deviation}
-    The periodic norm estimate gives
-    $|\|\ket{V^{(N)}(A)}\|^2-1|\leq(D^2-1)q^N$.
-    Since $q^N\to0$, the squared norms tend to one. Continuity of the square
-    root and nonnegativity of the norms finish the proof.
+    By Lemma~\ref{thm:spt_compact_periodic_norm_deviation},
+    $|\|\ket{V^{(N)}(A)}\|^2-1|\leq(D^2-1)q^N\to0$.
 \end{proof}
 
 \begin{lemma}[Unit overlap limit from eventual periodic-line equality]
@@ -963,8 +839,6 @@ gives ordinary exponential clustering.
 \begin{proof}\leanok
     \uses{thm:spc_aux_periodic_span_overlap}
     Eventually the overlap modulus is the product of the two state norms.
-    That product tends to one. No proportionality scalars are chosen
-    simultaneously across the chain lengths.
 \end{proof}
 
 \begin{lemma}[Locally constant cohomology classes]

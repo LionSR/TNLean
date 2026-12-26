@@ -5,13 +5,19 @@ Distributed compression of a dyadic protocol composes its stage changes in
 chronological order while tracking each nonprivate occurrence and its local
 monomial expansion \cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}.
 
+\begin{tntensors}
+\end{tntensors}
+
 \begin{definition}[Chronological composite]
     \label{def:peps_original_chronology_composite}
     \leanok
     \lean{QuantumCircuit.Party.OriginalCircuit.sequence}
     For original distributed circuits
     $W_t:\mathcal H_{A_t}\to\mathcal H_{A_{t+1}}$, define
-    $W^{[0]}=1$ and $W^{[t+1]}=W_tW^{[t]}$.
+    $W^{[0]}=1$ and $W^{[t+1]}=W_tW^{[t]}$:
+    \begin{tnmath}
+        \[ W^{[T]} = \circuit{ W_0 : left=\mathcal H_{A_0} & W_1 & \cdots & W_{T-1} : right=\mathcal H_{A_T} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Chronological composition]
@@ -41,10 +47,8 @@ monomial expansion \cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}.
     $W_t$ also holds for $W^{[T]}$.
 \end{lemma}
 \begin{proof}\leanok
-    By induction on $T$, $W^{[t+1]}=W_tW^{[t]}$ (Definition~\ref{def:peps_original_chronology_composite})
-    has occurrences equal to the disjoint union of those of $W^{[t]}$ and $W_t$
-    with unchanged participating sets and monomial lists, giving~(\ref{eq:peps_original_chronology_counts})
-    and preserving all occurrence-wise bounds.
+    Induct on $T$: the occurrences of $W^{[t+1]}=W_tW^{[t]}$ (Definition~\ref{def:peps_original_chronology_composite}) are the disjoint
+    union of those of $W^{[t]}$ and $W_t$.
 \end{proof}
 
 \begin{lemma}[Original monomial and expansion bounds]
@@ -57,6 +61,5 @@ monomial expansion \cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}.
     coefficient-sum bound $S$, then any $r'\ge r$ and $S'\ge S$ also bound $W$.
 \end{lemma}
 \begin{proof}\leanok
-    Each produced occurrence retains its original list $L$ (so $|L|\le K$), and
-    transitivity of $\le$ extends $(r,S)$ to $(r',S')$ across all monomials.
+    Each produced occurrence retains its original list $L$, and the bounds are monotone in $(r,S)$.
 \end{proof}

@@ -240,7 +240,7 @@ theorem mpvOverlap_eq_zero {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
   · simp [mpvOverlap, mpv, Matrix.trace]
   have := NeZero.of_pos h₁
   have := NeZero.of_pos h₂
-  rw [← trace_mixedMapLM_rect_pow_eq_mpvOverlap,
+  rw [← trace_mixedMapLM_pow_eq_mpvOverlap,
     mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero h, zero_pow hM, map_zero]
 
 end MPSTensor

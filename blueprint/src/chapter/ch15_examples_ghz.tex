@@ -7,6 +7,15 @@ the prototypical non-injective, renormalization-fixed-point MPS;
 following~\cite[Appendix~A, ``The GHZ state'']{Cirac2021Matrix}, on a $d$-level
 system it is represented with bond dimension $d$.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{U_\pi}{gate, yellow}                   % a permutation of the levels, on a site
+    \tndeclare{\sigma_z,\sigma_x}{matrix, red}
+    \tndeclare{L_g,L_g^\dagger}{matrix, red}          % the left regular representation
+    \tndeclare{T,S}{mpo, orange}                      % a unitary representation, summed over the group
+    \tndeclare{U_h}{gate, yellow}
+\end{tntensors}
+
 \begin{definition}[GHZ tensor on a $d$-level system]\label{def:ghz_tensor_d}
     \lean{MPSTensor.ghzTensorD,
         MPSTensor.ghzTensorD_apply,
@@ -15,35 +24,19 @@ system it is represented with bond dimension $d$.
     \uses{def:mps_tensor}
     Following~\cite[Appendix~A, ``The GHZ
         state'']{Cirac2021Matrix}, set $D = d$. The GHZ tensor on a $d$-level
-    system is the family
-    $\{A^i\}_{i=0}^{d-1}\subset\MN{d}$ with entries
-    \begin{align}
-        A^{i}_{\alpha\beta} & = \delta_{i=\alpha=\beta},
-        \notag
-    \end{align}
-    that is, $A^i=\ketbra{i}{i}$.
+    system is a copy dot, which is $1$ if all its legs have the same index and $0$
+    otherwise:
+    \begin{tnmath}
+        \[ \tn{ A : up=i } = \tn{ - & \bullet : up=i, down=none & - } = \ketbra{i}{i}. \]
+    \end{tnmath}
 \end{definition}
-
-Closing the virtual indices by the ordinary trace produces a periodic
-vector that Lemma~\ref{thm:ghz_d_mpv} identifies as the $d$-level GHZ
-state. Lemmas~\ref{thm:ghz_d_transfer}--\ref{thm:ghz_d_symmetric}
-establish the idempotent transfer map, non-injectivity for $d\ge2$, and
-on-site permutation symmetry. For the qubit specialization ($d=2$),
-Lemmas~\ref{thm:ghz_virtual_z2} and \ref{thm:ghz_zcl} establish the
-virtual $\Z_2$ symmetry and zero correlation length, while
-Lemma~\ref{thm:ghz_chain_ground_space_two} characterizes the
-two-dimensional periodic ground space of its nearest-neighbour parent
-Hamiltonian.
-
 
 \begin{definition}[GHZ state]\label{def:ghz_state_d}
     \lean{MPSTensor.ghzStateD}
     \leanok
     The (unnormalized) GHZ state on $N$ sites of a $d$-level system is
-    \begin{align}
-        \ket{\mathrm{GHZ}} & = \sum_{i=0}^{d-1}\ket{i,i,\ldots,i}.
-        \notag
-    \end{align}
+    $\ket{\mathrm{GHZ}}=\sum_{i=0}^{d-1}\ket{i,i,\ldots,i}$, one copy dot with
+    $N$ legs.
 \end{definition}
 
 \begin{lemma}[The GHZ state is an MPS]\label{thm:ghz_d_mpv}
@@ -52,16 +45,17 @@ Hamiltonian.
     \uses{def:ghz_tensor_d,def:ghz_state_d,def:mpv}
     As in~\cite[Appendix~A, ``The GHZ
         state'']{Cirac2021Matrix}, for every $N$ the matrix product vector of
-    the tensor of Definition~\ref{def:ghz_tensor_d} on $N$ sites equals the GHZ
-    state $\sum_{i=0}^{d-1}\ket{i,\ldots,i}$, with both sides equal to $d$ at
-    $N=0$.
+    the tensor of Definition~\ref{def:ghz_tensor_d} on $N$ sites is the GHZ
+    state; for $N=0$ both are $d$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    A product $A^{\sigma_1}\cdots A^{\sigma_N}$ is the diagonal matrix whose
-    $x$-th entry is $1$ if $\sigma_1=\cdots=\sigma_N=x$ and $0$ otherwise; its
-    trace counts the $x$ with this property.
+    Joined copy dots have the same index:
+    \begin{tnmath}
+        \[ \tn[trace]{ \bullet : left, right, up, down=none & \bullet : left, right, up, down=none & \cdots & \bullet : left, right, up, down=none } = \sum_{x=0}^{d-1}\ket{x,x,\ldots,x}. \]
+    \end{tnmath}
+    For $N=0$ the trace is $\tr\Id=d$.
 \end{proof}
 
 \begin{lemma}[GHZ transfer map on a $d$-level system]\label{thm:ghz_d_transfer}
@@ -71,13 +65,16 @@ Hamiltonian.
     \uses{def:ghz_tensor_d,def:transfer_map,def:mps_transfer_idempotence}
     The transfer map of the GHZ tensor on a $d$-level system extracts the
     diagonal, $\E_A(X)_{\alpha\beta}=\delta_{\alpha\beta}X_{\alpha\alpha}$. In
-    particular $\E_A^2=\E_A$, so the tensor is a renormalization fixed point.
+    particular $\E_A^2=\E_A$,
+    \begin{tnmath}
+        \[ \tn{ - & \bullet : left, right, down, up=none & \bullet : left, right, down, up=none & - \\ - & \bullet : left, right, up, down=none & \bullet : left, right, up, down=none & - } = \tn{ - & \bullet : down, up=none & - \\ - & \bullet : up, down=none & - }, \]
+    \end{tnmath}
+    so the tensor is a renormalization fixed point.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Since $A^i=\ketbra{i}{i}$, the term $A^iX(A^i)^\dagger$ is
-    $X_{ii}\ketbra{i}{i}$. Extracting the diagonal is idempotent.
+    $A^iX(A^i)^\dagger=X_{ii}\ketbra{i}{i}$, and all four dots have the same index.
 \end{proof}
 
 \begin{lemma}[GHZ tensor is not injective for $d\ge2$]\label{thm:ghz_d_not_injective}
@@ -108,14 +105,14 @@ Hamiltonian.
 \begin{proof}
     \leanok
     \uses{thm:ghz_d_mpv}
-    The twisted tensor of a permutation $\pi$ is the relabelling
-    $i\mapsto A^{\pi^{-1}(i)}$, so its matrix product vector is the GHZ state
-    evaluated on the relabelled configuration, which equals the GHZ state.
+    Let $U_\pi\ket{i}=\ket{\pi(i)}$. A permutation moves through a copy dot:
+    \begin{tnmath}
+        \[ \tn{ & U_\pi : up=i & \\ - & \bullet : up, down=none & - } = \tn{ U_\pi^{-1} : matrix, red & \bullet : up=i, down=none & U_\pi : matrix, red }. \]
+    \end{tnmath}
+    The matrices cancel around the ring.
 \end{proof}
 
-For $d=2$ the tensor of Definition~\ref{def:ghz_tensor_d} specializes to the
-two-level GHZ tensor of Definition~\ref{def:ghz_tensor}, which serves as the
-representative in the remainder of this section.
+The rest of this section is about two levels.
 
 \begin{definition}[Two-level GHZ tensor]\label{def:ghz_tensor}
     \lean{MPSTensor.ghzTensor,
@@ -142,9 +139,8 @@ representative in the remainder of this section.
     \lean{MPSTensor.ghzTensorD_two}
     \leanok
     \uses{def:ghz_tensor_d,def:ghz_tensor}
-    At $d=2$, the $d$-level GHZ tensor coincides with the two-level GHZ tensor of
-    Definition~\ref{def:ghz_tensor}: both have $A^0=\ketbra{0}{0}$ and
-    $A^1=\ketbra{1}{1}$.
+    At $d=2$, the $d$-level GHZ tensor is the two-level GHZ tensor of
+    Definition~\ref{def:ghz_tensor}.
 \end{lemma}
 
 \begin{proof}
@@ -164,15 +160,14 @@ representative in the remainder of this section.
     \lean{MPSTensor.constantKet}
     \leanok
     For $a\in\{0,1\}$ and $N\ge0$,
-    \begin{align}
+    \begin{align*}
         \ket{a}^{\otimes N}(\sigma_1,\ldots,\sigma_N)
          & =
         \begin{cases}
             1, & (\sigma_1,\ldots,\sigma_N)=(a,\ldots,a), \\
             0, & \text{otherwise}.
         \end{cases}
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[GHZ transfer map is idempotent]\label{thm:ghz_transfer_idempotent}
@@ -184,8 +179,7 @@ representative in the remainder of this section.
 
 \begin{proof}
     \leanok
-    The transfer map acts by $\E_A(X)_{ij} = \delta_{ij} X_{ij}$
-    (extraction of the diagonal). This operation is idempotent.
+    It extracts the diagonal, $\E_A(X)_{ij} = \delta_{ij} X_{ij}$.
 \end{proof}
 
 \begin{lemma}[GHZ tensor is a renormalization fixed point]\label{thm:ghz_is_rfp}
@@ -198,8 +192,7 @@ representative in the remainder of this section.
 \begin{proof}
     \leanok
     \uses{thm:ghz_transfer_idempotent}
-    By Lemma~\ref{thm:ghz_transfer_idempotent}, the transfer map satisfies
-    $\E_A^2=\E_A$, which is the renormalization fixed-point condition.
+    The condition is $\E_A^2=\E_A$, Lemma~\ref{thm:ghz_transfer_idempotent}.
 \end{proof}
 
 \begin{lemma}[GHZ tensor is not injective]\label{thm:ghz_not_injective}
@@ -213,9 +206,7 @@ representative in the remainder of this section.
 
 \begin{proof}
     \leanok
-    Every element of $\spn_{\C}\{A^0, A^1\}$ has zero off-diagonal
-    entries, so the matrix with all entries equal to~$1$ is not in the
-    span.
+    $A^0=\ketbra00$ and $A^1=\ketbra11$ span the diagonal matrices.
 \end{proof}
 
 \begin{lemma}[$\Z_2$ on-site symmetry of the GHZ tensor]\label{thm:ghz_z2_symmetric}
@@ -224,18 +215,17 @@ representative in the remainder of this section.
     \uses{def:ghz_tensor,def:on_site_symmetric}
     Let $\Z_2 = \{1, \sigma_x\}$ act on $\C^2$ by the Pauli-$X$
     matrix~$\sigma_x$. The GHZ tensor is on-site symmetric under this
-    action: for each $g \in \Z_2$, the twisted tensor $\widetilde A_g$
-    defines the same MPV family as $A$, i.e.\
-    $\mc V(A)=\mc V(\widetilde A_g)$.
+    action: $\mc V(A)=\mc V(\widetilde A_g)$ for the twisted tensor
+    $\widetilde A_g$ of each $g \in \Z_2$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The identity element is trivial. For the generator
-    $g = \sigma_x$, the twisted tensor satisfies
-    $\widetilde A_g^i = A^{1-i}$, i.e.\ the two matrices are swapped.
-    Conjugation by $\sigma_x$ implements the same swap, giving
-    gauge equivalence and hence the same MPV family.
+    For $g = \sigma_x$ the two matrices are exchanged, $\widetilde A_g^i = A^{1-i}$, which is a
+    gauge transformation:
+    \begin{tnmath}
+        \[ \tn{ & \sigma_x : gate, yellow, up & \\ - & \bullet : up, down=none & - } = \tn{ \sigma_x & \bullet : up, down=none & \sigma_x }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Virtual $\Z_2$ representation of the GHZ tensor]\label{def:ghz_virtual_z2_action}
@@ -261,8 +251,10 @@ representative in the remainder of this section.
 
 \begin{proof}
     \leanok
-    Both $A^0$ and $A^1$ are diagonal, so each commutes with the diagonal
-    matrix $\sigma_z$.
+    A diagonal matrix may stand on any leg of a copy dot:
+    \begin{tnmath}
+        \[ \tn{ \sigma_z & \bullet : up, down=none & - } = \tn{ - & \bullet : up, down=none & \sigma_z }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[GHZ order parameter is a transfer-map fixed point]\label{thm:ghz_order_param}
@@ -275,16 +267,14 @@ representative in the remainder of this section.
 
 \begin{proof}
     \leanok
-    Since $\E_A(X) = \sum_i A^i X (A^i)^{\dagger}$ and both $A^i$ are diagonal,
-    the claim is the entrywise computation $\E_A(\sigma_z) = \sigma_z$.
+    $\E_A$ extracts the diagonal, and $\sigma_z$ is diagonal.
 \end{proof}
 
 \begin{remark}
-    A primitive (injective) tensor has a one-dimensional transfer-map
-    fixed-point space, spanned by a positive matrix that equals the identity only
-    in a normalized gauge. That the GHZ transfer map fixes the additional
-    non-scalar operator $\sigma_z$ is the transfer-matrix signature of the extra
-    non-decaying mode behind its long-range ferromagnetic correlations.
+    The transfer map of a primitive (injective) tensor has a one-dimensional space of fixed points.
+    The second fixed
+    point $\sigma_z$ of the GHZ tensor is the mode of its long-range ferromagnetic correlations,
+    which does not decay.
 \end{remark}
 
 \begin{lemma}[GHZ virtual-insertion distance independence]\label{thm:ghz_zcl}
@@ -292,20 +282,15 @@ representative in the remainder of this section.
     \leanok
     \uses{def:is_cid,thm:ghz_is_rfp,thm:isTransferIdempotent_isVirtualCID}
     The GHZ tensor satisfies virtual-insertion correlator independence of
-    distance, because its transfer map is idempotent
-    (Lemma~\ref{thm:ghz_is_rfp}). This contrasts with the AKLT state
-    (Lemma~\ref{thm:aklt_correlation_length}), whose subleading eigenvalue
-    $-\tfrac13$ produces a finite correlation length $1/\log 3$.
+    distance. The AKLT state has the correlation length $1/\log 3$ (Lemma~\ref{thm:aklt_correlation_length}).
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:isTransferIdempotent_isVirtualCID,thm:ghz_is_rfp}
-    By Lemma~\ref{thm:isTransferIdempotent_isVirtualCID}, transfer-map
-    idempotence implies virtual-insertion correlator independence of distance,
-    so the idempotence of the GHZ transfer map yields the claim.
+    The transfer map is idempotent (Lemma~\ref{thm:ghz_is_rfp}), and this suffices
+    (Lemma~\ref{thm:isTransferIdempotent_isVirtualCID}).
 \end{proof}
-
 
 \subsection{The $G$-injective fixed-point tensor}
 
@@ -322,11 +307,9 @@ GHZ state to arbitrary groups.
     As in \cite[Section~III.A, ``Virtual symmetries'']{Cirac2021Matrix}, the
     tensor with physical index $(i,j)\in G\times G$ and bond dimension $|G|$
     is
-    \begin{align}
-        A^{ij} & =\frac{1}{|G|}\sum_{g\in G}\sum_{\alpha,\beta}
-        (L_g)_{\alpha i}(\bar L_g)_{\beta j}\,\ketbra{\alpha}{\beta}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ A^{ij} = \frac{1}{|G|}\sum_{g\in G}\; \tn[up={i,j}]{ L_g & \lrcorner & \llcorner & L_g^\dagger }. \]
+    \end{tnmath}
     Only $g=\alpha i^{-1}$ contributes, so $A^{ij}_{\alpha\beta}=|G|^{-1}$ if
     $\beta=\alpha i^{-1}j$ and $0$ otherwise.
 \end{definition}
@@ -346,10 +329,8 @@ GHZ state to arbitrary groups.
 
 \begin{proof}\leanok
     \uses{thm:transfer_idempotent_eigenvalue_eq_one}
-    The term $A^{ij}X(A^{ij})^\dagger$ has entries
-    $|G|^{-2}X_{\alpha i^{-1}j,\beta i^{-1}j}$; summing over $j$ and then $i$
-    gives the formula. Applying it twice averages over $k$ and then over
-    $k'$, and the substitution $k'\mapsto kk'$ returns the single average.
+    Sum the entries $|G|^{-2}X_{\alpha i^{-1}j,\beta i^{-1}j}$ of $A^{ij}X(A^{ij})^\dagger$ over $i$, $j$. An average
+    over $G$ is idempotent.
 \end{proof}
 
 \begin{lemma}[$G$-injectivity]\label{thm:ghz_g_injective}
@@ -367,7 +348,8 @@ GHZ state to arbitrary groups.
     its invariant subspace, so the tensor is $G$-injective.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     The condition $\beta=\alpha i^{-1}j$ is unchanged by
     $(\alpha,\beta)\mapsto(h\alpha,h\beta)$. An invariant vector satisfies
     $x_{\alpha\beta}=x_{1,\alpha^{-1}\beta}$, and the component of
@@ -388,7 +370,8 @@ GHZ state to arbitrary groups.
     under the regular representation.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     $(gi)^{-1}(gj)=i^{-1}j$.
 \end{proof}
 
@@ -408,7 +391,8 @@ GHZ state to arbitrary groups.
     two-level GHZ tensor blocked over two sites.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     The transformed tensor at $(a,b)$ is
     $\tfrac14\sum_{ij}(-1)^{ai+bj}\sigma_x^{i+j}$, and conjugation by $H$ turns
     $\sigma_x$ into $\sigma_z$, giving
@@ -417,3 +401,36 @@ GHZ state to arbitrary groups.
 \end{proof}
 
 %% ===================================================================
+
+\begin{theorem}[The projector of a group as an operator network]
+    \label{thm:group_projector_mpo}
+    \lean{MPOTensor.groupProjectorTensor,
+        MPOTensor.mpo_groupProjectorTensor,
+        MPOTensor.piKronecker_mul_mpo_groupProjectorTensor,
+        MPOTensor.isIdempotentElem_mpo_groupProjectorTensor,
+        MPOTensor.piKronecker_kronecker_one_mul_sum}
+    \leanok
+    Let $U$ be a representation of a finite group $G$ by matrices on one site. The operator tensor
+    $\sum_g|g)(g|\otimes U_g$, with bond dimension $|G|$, generates $\sum_gU_g^{\otimes N}$ on $N$
+    sites. The operator $P_N=\frac1{|G|}\sum_gU_g^{\otimes N}$ satisfies $P_N^2=P_N$ and
+    $U_h^{\otimes N}P_N=P_N$ for every $h$. Moreover, for all $N,M$ and $h$,
+    with $T=\sum_g|g)(g|\otimes U_g$ on the first $N$ sites and $S=\sum_g|g)(g|\otimes U_{g^{-1}}$ on the other $M$,
+    \begin{tnmath}
+        \begin{align}
+            (U_h^{\otimes N}\otimes\Id)\sum_gU_g^{\otimes N}\otimes U_{g^{-1}}^{\otimes M}
+             & = \tn[trace]{ U_h & \cdots & U_h & | & & | \\ T & \cdots & T & S & \cdots & S } \notag \\
+             & = \tn[trace]{ T & \cdots & T & S & \cdots & S \\ | & & | & U_h & \cdots & U_h } \notag \\
+             & = \Bigl(\sum_gU_g^{\otimes N}\otimes U_{g^{-1}}^{\otimes M}\Bigr)(\Id\otimes U_h^{\otimes M}).
+            \label{eq:group_pulling_through}
+        \end{align}
+    \end{tnmath}
+    For the regular representation $P_N$ is the $G$-injective operator of
+    \cite[Section~III.B]{Cirac2021Matrix}, which prints~(\ref{eq:group_pulling_through}) for
+    $N=M=2$. By Lemma~\ref{thm:peps_regular_fourier_matrix} the regular representation is unitarily
+    equivalent to the sum of the irreducible representations, each as many times as its dimension, so
+    its operator tensor is that of the irreducible blocks up to a unitary on the physical space.
+\end{theorem}
+
+\begin{proof}\leanok
+    The tensor has the blocks $U_g$, so the trace is a sum over $g$. For the rest substitute $g\mapsto hg$.
+\end{proof}

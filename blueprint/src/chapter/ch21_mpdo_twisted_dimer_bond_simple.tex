@@ -6,7 +6,10 @@
     \leanok
     \uses{def:mpdo_twisted_dimer_bond_tensor}
     For the mixed-Bell tensor $Q$, put $c=4\sqrt2/5$ and
-    $A=cQ$, viewed as a tensor over the sixteen-letter ket-bra alphabet.
+    $A=cQ$, viewed as a tensor over the sixteen-letter ket-bra alphabet:
+    \begin{tnmath}
+        \[ \tn{ A : mps, blue, up=ij } = c\; \tn{ Q : up=i, down=j }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[One-site injectivity of the mixed-Bell factor]%
@@ -18,14 +21,10 @@
     The sixteen matrices $Q^{ij}$ span $\MN{4}$ and satisfy
     $\sum_{i,j}(Q^{ij})^\dagger Q^{ij}=(25/32)\Id$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpdo_twisted_dimer_bond_tensor}
-    Each matrix unit $E_{(l,l'),(r,r')}$ is a nonzero scalar multiple
-    of $Q^{(l,r),(l',r')}$, since every entry of $C$ is nonzero.
-    Summing the adjoint squares gives the stated scalar identity:
-    the coefficient at each diagonal matrix unit is
-    $2(1/2)^2+2(3/8)^2=25/32$.
+    No entry of $C$ vanishes, so $E_{(l,l'),(r,r')}$ is a multiple of $Q^{(l,r),(l',r')}$. The diagonal
+    coefficients of the sum are $2(1/2)^2+2(3/8)^2=25/32$.
 \end{proof}
 
 \begin{lemma}[Normality and trace of the mixed-Bell representative]%
@@ -42,11 +41,16 @@
 \begin{proof}
     \leanok
     \uses{def:mpdo_dimer_bond_normal_rep,thm:mpdo_dimer_bond_injective,thm:mpdo_twisted_dimer_bond_product,thm:is_normal_tensor_of_is_normal_left_canonical}
-    The adjoint-square sum of $A$ is $c^2(25/32)\Id=\Id$.
-    Nonzero scalar multiplication preserves injectivity, so
+    By Lemma~\ref{thm:mpdo_dimer_bond_injective},
+    \begin{tnmath}
+        \[ \tn{ ( & A : mps, blue \\ & \bar A : mps, blue } = c^2\sum_{i,j}(Q^{ij})^\dagger Q^{ij} = c^2\,\tfrac{25}{32}\Id = \tn{ ( \\ }. \]
+    \end{tnmath}
+    The tensor $A$ is injective with $Q$, so
     Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical}
-    gives normality. The one-site density operator of $Q$ has trace one;
-    hence $\tr\mathcal B_A=c\tr\mathcal B_Q=c$.
+    gives normality. The one-site density operator of $Q$ has trace one, so
+    \begin{tnmath}
+        \[ \tr\mathcal B_A = c\; \tn[trace]{ Q : trace } = c. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Simplicity of the exact mixed-Bell factor]%
@@ -57,15 +61,9 @@
     The tensor $Q$ is simple in the sense of
     \cite[Definition~4.7]{Cirac2016MPDO_arXiv}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpdo_dimer_bond_normal_rep,lem:mpdo_dimer_bond_normal_rep,thm:mpdo_twisted_dimer_bond_product}
-    After one-site blocking, relabeling the ket-bra alphabet with the
-    single representative $A$ and one copy of weight $c^{-1}$ recovers the
-    positive-length matrix product vectors of $Q$ via the scalar word law.
-    The singleton normal family is eventually linearly independent by
-    Theorem~\ref{thm:cpsv_normal_separated_eventually_li}.
-    A nilpotent complex matrix has zero trace, whereas
-    $\tr\mathcal B_A=c\ne0$, so the only representative has
-    nonnilpotent physical-trace transfer, as required.
+    After one-site blocking a single representative $A$ of weight $c^{-1}$ generates the vectors of $Q$. It is
+    eventually independent by Theorem~\ref{thm:cpsv_normal_separated_eventually_li}, and its transfer is not
+    nilpotent, as $\tr\mathcal B_A=c\ne0$.
 \end{proof}

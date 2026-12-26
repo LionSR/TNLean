@@ -121,7 +121,7 @@ theorem sum_prod_classicalSiteTensor {width height : ℕ} [NeZero width] [NeZero
     exact Finset.sum_eq_zero fun vb _ =>
       Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h => hv h.2)
 
-variable (width height : ℕ) [NeZero width] [NeZero height]
+variable (width height : ℕ)
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2491–2493.

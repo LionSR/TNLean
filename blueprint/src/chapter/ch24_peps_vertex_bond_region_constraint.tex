@@ -1,11 +1,14 @@
 \section{Internal Bell constraints from regional contractions}%
 \label{sec:peps_vertex_bond_region_constraint}
 
+\begin{tntensors}
+    \tndeclare{y}{state, orange, wide=3, up_1[heavy]}
+    \tndeclare{\pi}{gate, red}
+\end{tntensors}
+
 The virtual-pair argument of
 \cite[Section~IV.C.1]{Cirac2021Matrix}, local source lines 2017--2044,
-uses the Bell condition on each original graph edge. Here this condition
-is derived from the regional virtual bond maps, before any
-physical injectivity assumption is imposed.
+uses the Bell condition on each edge. It follows from the regional virtual bond maps, without injectivity.
 
 \begin{lemma}[Internal endpoint consistency and label symmetry]%
     \label{thm:peps_region_virtual_internal_bond}
@@ -21,18 +24,13 @@ physical injectivity assumption is imposed.
     Every vector in the regional virtual bond range vanishes
     when the two half-edge labels of $e$ differ. Its coefficients
     are unchanged when the same permutation of the bond alphabet
-    is applied to both labels. The assertion includes arbitrary
-    boundary coefficients and vanishing bond dimensions.
+    is applied to both labels. Boundary
+    coefficients are arbitrary and bond dimensions may vanish.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each incident-edge assignment uses one common label at the two
-    endpoints of $e$, so no assignment contributes to a coefficient
-    with unequal labels. A permutation of this common internal label
-    is a bijection of the incident assignments, leaves every boundary
-    label fixed, and permutes the two endpoint labels together.
-    The resulting identities extend by linearity to the
-    regional virtual map.
+    Every assignment has one label at both ends of $e$. Permuting this internal label is a bijection of the
+    assignments that fixes the boundary labels.
 \end{proof}
 
 \begin{lemma}[An internal edge satisfies every Bell slice condition]%
@@ -50,26 +48,38 @@ physical injectivity assumption is imposed.
     Suppose that, for every fixed complementary virtual configuration,
     its slice on $R$ belongs to the regional virtual bond range.
     Reorganize $x$ into its original edge-pair coordinates, obtaining $y$.
-    For every internal edge $e$ of $R$ and every fixed configuration
-    $\zeta$ of the other endpoint pairs, one has
-    \begin{align*}
-        y(\zeta[e\mapsto(a,b)])
-        =c_\zeta\,\delta_{a,b}.
-    \end{align*}
-    Thus the corresponding one-bond slice belongs to the Bell line.
-    In particular, the assertion applies to the two-vertex region
-    formed by the endpoints of $e$. No bond dimension is assumed
-    positive.
+    For every internal edge $e$ of $R$, with endpoint labels $a,b$, and every fixed configuration
+    $\zeta$ of the other endpoint pairs, the slice of $y$ belongs to the Bell line:
+    \begin{tnmath}
+        \[ \tn{ y : up={\zeta,a,b} } = c_\zeta\ \tn{ \cup : up={a,b} }\,. \]
+    \end{tnmath}
+    In particular, $R$ may consist of the endpoints of $e$. Bond dimensions may vanish.
 \end{lemma}
 
 \begin{proof}\leanok
-    Restrict a global configuration to $R$ and its complement.
-    The regional support condition gives vanishing off the diagonal.
-    Jointly permuting the two endpoint labels leaves the complementary
-    configuration fixed because both endpoints belong to $R$.
+    By Lemma~\ref{thm:peps_region_virtual_internal_bond} the coefficients vanish off the diagonal, and every
+    permutation $\pi$ of the bond alphabet satisfies
+    \begin{tnmath}
+        \[ \tn{ | : heavy & \pi & \pi \\ y & & } = \tn{ y }\,. \]
+    \end{tnmath}
     Transpositions therefore identify all diagonal coefficients.
-    A coefficient function that vanishes off the diagonal and is
-    constant on it is a scalar multiple of the Bell vector.
+\end{proof}
+
+\begin{lemma}[The conditions of one edge]%
+    \label{lem:peps_edge_bell_iff_region}
+    \lean{TNLean.PEPS.dependentRegionSlice_edgePairRegion_mem_range_iff}
+    \leanok
+    \uses{thm:peps_region_virtual_bell_slice,def:peps_injective_nearest_neighbor_regions}
+    Let the graph be simple and let no bond space be zero. Let $x$ and $y$ be as in
+    Lemma~\ref{thm:peps_region_virtual_bell_slice}, and let $R$ be the set of the two endpoints of an
+    edge $e$. Every slice of $x$ on $R$ belongs to the regional virtual bond range if and only if every
+    slice of $y$ on $e$ belongs to the Bell line.
+\end{lemma}
+
+\begin{proof}\leanok
+    For the converse of Lemma~\ref{thm:peps_region_virtual_bell_slice}, $e$ is the only edge inside $R$. So
+    a slice of $x$ is $\delta_{ab}$, for the labels $a,b$ of $e$, times a function of the labels leaving
+    $R$, which is a contraction over $e$.
 \end{proof}
 
 \begin{lemma}[Regional virtual conditions imply all bond conditions]%
@@ -85,7 +95,5 @@ physical injectivity assumption is imposed.
 \end{lemma}
 
 \begin{proof}\leanok
-    For each edge choose a region containing both endpoints and apply
-    the Bell-slice theorem. This gives every defining condition of
-    the common Bell-bond space.
+    For each edge apply Lemma~\ref{thm:peps_region_virtual_bell_slice} to a region containing both endpoints.
 \end{proof}

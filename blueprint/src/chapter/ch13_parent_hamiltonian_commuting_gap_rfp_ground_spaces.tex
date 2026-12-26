@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{A,B}{mps, gray}
+    \tndeclare{X,X^{-1}}{matrix, red}
+    \tndeclare{U}{gate, orange, up*2}                       % one site as two
+\end{tntensors}
+
 \begin{lemma}[Zero-energy BNT vectors lie in the parent-Hamiltonian kernel]
     \label{lem:bnt_span_le_parent_hamiltonian_kernel}
     \lean{MPSTensor.bntMPSVectorSpan_le_ker_parentHamiltonian_of_forall_annihilates}
@@ -22,19 +28,10 @@
     each local space $G_L(A_j)$ is contained in $G_L(B)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Because the kernel is a linear subspace, it suffices to check the
-    generators $V^{(N)}(A_j)$, which follows directly from the first hypothesis
-    or, under the local frustration-free equations, from
-    \begin{align}
-        H_L^{(N)}(B)V^{(N)}(A_j)
-         & =\sum_i h_iV^{(N)}(A_j) =0. \notag
-    \end{align}
-    For a block-diagonal tensor, the cyclic length-$L$ restriction $R_{i,\tau}$
-    at site $i$ with the outside configuration fixed by $\tau$ satisfies
-    $R_{i,\tau}V^{(N)}(A_j) \in G_L(A_j)\subseteq G_L(B)$, so the preceding
-    theorem gives $h_i(B,L)V^{(N)}(A_j)=0$ for every $i$.
+\begin{proof}\leanok
+    The kernel is linear, and under the local equations $H_L^{(N)}(B)V^{(N)}(A_j)=\sum_i h_iV^{(N)}(A_j)=0$. In the block-diagonal case
+    the cyclic restrictions satisfy $R_{i,\tau}V^{(N)}(A_j) \in G_L(A_j)\subseteq G_L(B)$, so $h_i(B,L)V^{(N)}(A_j)=0$ by the preceding
+    theorem.
 \end{proof}
 
 \begin{lemma}[Gauge invariance of fixed points and parent interactions]
@@ -43,19 +40,18 @@
     \lean{MPTensor.GaugeEquiv.parentInteraction_eq}
     \leanok
     \uses{def:gauge_equiv,def:mps_transfer_idempotence,def:parent_interaction}
-    A virtual similarity preserves transfer idempotence. It also preserves
-    every local MPS space, so the canonical parent interaction is unchanged.
+    A gauge transformation preserves transfer idempotence, every local MPS space, and the canonical parent
+    interaction.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:kraus_isometry_iff_transfer_idempotence}
-    Suppose $B^i=XA^iX^{-1}$ for every physical letter. If the blocking
-    relation for $A$ is
-    $A^{i_1}A^{i_2} =\sum_j U^{j}_{i_1,i_2}A^j$,
-    then conjugation by $X$ gives the same relation for $B$. Hence transfer
-    idempotence is invariant under the similarity. At every length $L$, the
-    two tensors have the same local MPS space, so $G_L(A)=G_L(B)$ and
-    the projectors onto the orthogonal complements agree.
+    If $B^i=XA^iX^{-1}$ and $A^{i_1}A^{i_2} =\sum_j U^{j}_{i_1,i_2}A^j$, then
+    \begin{tnmath}
+        \[ \tn{ B : up=i_1 & B : up=i_2 } = \tn{ X & A : up=i_1 & A : up=i_2 & X^{-1} }
+            = \tn{ & U : up={i_1,i_2} & \\ X & A & X^{-1} } = \tn{ U : up={i_1,i_2} \\ B } \]
+    \end{tnmath}
+    so idempotence is preserved. The local MPS spaces agree, hence the projectors onto their orthogonal complements agree.
 \end{proof}
 
 \begin{lemma}[Commuting nearest-neighbor terms for distinct multiplicity-one RFP sectors]%
@@ -72,14 +68,10 @@
 
 \begin{proof}\leanok
     \uses{thm:appendixB_physical_isometry_left_inverse,thm:appendixB_overlapping_two_site_commutation,thm:appendixB_adjacent_chain_commutation}
-    By Lemma~\ref{thm:appendixB_physical_isometry_left_inverse}, the $A_j$ have
-    structural forms whose residual tensors form one isometry. The two-site
-    ground space of a direct sum is the sum of those of its summands, so
-    $G_2(B)=\sum_jG_2(A_j)$. By
-    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation}, the two placements
-    of $q_2(B)$ on three sites commute, and
-    Lemma~\ref{thm:appendixB_adjacent_chain_commutation} gives pairwise
-    commutation on every chain with $N>2$.
+    By Lemma~\ref{thm:appendixB_physical_isometry_left_inverse} the residual tensors of the $A_j$ form one isometry, and
+    $G_2(B)=\sum_jG_2(A_j)$. So the placements of $q_2(B)$ on three sites commute
+    (Lemma~\ref{thm:appendixB_overlapping_two_site_commutation}); for longer chains use
+    Lemma~\ref{thm:appendixB_adjacent_chain_commutation}.
 \end{proof}
 
 \begin{lemma}[Nearest-neighbor parent ground spaces for distinct multiplicity-one RFP sectors]%
@@ -99,20 +91,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The residual isometry equations imply that the simultaneous one-site
-    matrices $(A_j^i)_j$ span the product of the block matrix algebras. Hence
-    the same is true for every positive word length. The one-step restriction
-    intersection therefore gives
-    $\mathcal G_{N,2}(B) \subseteq \bigvee_j G_N(A_j)$.
-    Comparing this block decomposition before and after moving the periodic
-    cut by one site shows that every block boundary matrix commutes with the
-    corresponding one-site matrices. Thus each block component lies in
-    $\mathcal G_{N,2}(A_j)$, and
-    $\mathcal G_{N,2}(B) =\bigvee_j\mathcal G_{N,2}(A_j)$.
-    Each block is a normal renormalization fixed point, so one-site
-    injectivity and the injective periodic-chain theorem identify its chain
-    space with the line spanned by $V^{(N)}(A_j)$. The finite-volume kernel
-    identity completes the proof.
+    By the residual isometry equations the words of the tuples $(A_j^i)_j$ span at every positive length, so the one-step
+    intersection gives $\mathcal G_{N,2}(B) \subseteq \bigvee_j G_N(A_j)$. Moving the cut by one site, block boundary matrices commute
+    with the one-site matrices, so $\mathcal G_{N,2}(B) =\bigvee_j\mathcal G_{N,2}(A_j)$. To the $A_j$ apply the injective
+    periodic-chain theorem.
 \end{proof}
 
 \begin{lemma}[Forward NNCPH ground spaces for distinct multiplicity-one RFP sectors]%
@@ -137,10 +119,7 @@
 
 \begin{proof}\leanok
     \uses{thm:rfp_multiplicity_one_bnt_nncph,thm:rfp_multiplicity_one_bnt_parent_ground_spaces,rem:nncph_ground_spaces_decomposition}
-    Lemma~\ref{thm:rfp_multiplicity_one_bnt_nncph} gives pairwise
-    commutation of the translated two-site interactions for every $N>2$.
-    The parent-Hamiltonian construction gives the zero-energy equation.
-    Lemma~\ref{thm:rfp_multiplicity_one_bnt_parent_ground_spaces} identifies
-    its kernel with the span of the periodic matrix product vectors of the
-    distinct sectors. These are the three clauses of the all-chain condition.
+    Lemma~\ref{thm:rfp_multiplicity_one_bnt_nncph} gives commutation, the construction of the parent
+    Hamiltonian the zero-energy equation, and
+    Lemma~\ref{thm:rfp_multiplicity_one_bnt_parent_ground_spaces} the kernel.
 \end{proof}

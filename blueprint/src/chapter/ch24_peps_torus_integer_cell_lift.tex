@@ -14,19 +14,20 @@
         \cap X_R & =\varnothing.
         \label{eq:peps_integer_lift_collar}
     \end{align}
-    Both conclusions hold for the same integer lift. This is an
-    auxiliary geometric consequence for the block decomposition in
+    Both conclusions hold for the same integer lift. For four sites that meet the vertical
+    seam of a $5\times4$ torus, with the collar in blue,
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.2]{ : gray \face (.5,1.5)..(2.5,2.5) \\ : gray \face (4.5,1.5)..(5.5,3.5) \\ : site, dot, gray, label=none \for x=1..5, y=1..4 }
+            \qquad\xrightarrow{\ L\ }\qquad
+            \graph[gap=1.2]{ : region, blue, sharp, pad=0, label=none \on (3.75,.75)..(8.25,3.25), (3.75,.75)..(6.25,4.25) \\ : gray \face (4.5,1.5)..(7.5,2.5) \\ : gray \face (4.5,2.5)..(5.5,3.5) \\ : dot, gray \at (5,2), (6,2), (7,2), (5,3) } \]
+    \end{tnmath}
+    See
     \cite[Theorem~6.9]{Schuch2010PEPS}, local source lines 1935--1990.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_torus_region_planar_lift,thm:peps_torus_region_exterior_collar}
-    Simple connectedness gives a continuous lift of the covering
-    projection over $X_R$. Its image is homeomorphic to $X_R$ and is
-    precisely $P_A$, so $P_A$ is simply connected. Distinct period
-    copies of the lifted cells are disjoint. The separation of
-    integer centers implies that the enlargement by
-    $[-\tfrac34,\tfrac34]^2$ misses every other period copy.
-    A point in the exterior collar also misses $P_A$ itself; hence it
-    cannot project to $X_R$, proving (\ref{eq:peps_integer_lift_collar}).
+    Simple connectedness gives a continuous lift of $X_R$, a homeomorphism onto $P_A$. Distinct period copies are
+    disjoint with integer centers, so the enlargement by $[-\tfrac34,\tfrac34]^2$ misses the others. A collar point misses
+    $P_A$ too, so it does not project to $X_R$.
 \end{proof}

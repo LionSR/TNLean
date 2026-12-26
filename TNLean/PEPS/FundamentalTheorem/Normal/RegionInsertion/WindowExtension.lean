@@ -17,7 +17,7 @@ The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 `TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/DeformedWindow.lean` across the staircase
 patch around a lattice edge. The chaining needs to read a single window's deformed state as the
 deformed state of a larger region carrying the genuine network block on the added vertices: the
-*corner-extended* insert. This file builds that extension and the load-bearing identity, following
+*corner-extended* insert. This file builds that extension and proves its identity, following
 the filled-in derivation (`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Steps 2--3).
 
 ## The extension identity

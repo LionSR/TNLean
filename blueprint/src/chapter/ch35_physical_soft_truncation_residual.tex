@@ -8,7 +8,7 @@
     \uses{thm:interval_regional_exponential_moment,lem:regional_exp_low_of_barrier}
     Let $H=\sum_i h_i$ be a finite open chain with local dimension $q\ge1$
     and supported positive unit nearest-neighbour terms. Fix any interval
-    $J=[p,r)\subseteq[0,L)$, and let $A_J$ be its actual internal sum.
+    $J=[p,r)\subseteq[0,L)$, and let $A_J$ be its internal sum.
     The attained regional minima, the common regional minimizing vector,
     and the centered original ground data can be chosen as in
     Lemma~\ref{thm:interval_regional_exponential_moment}, before every
@@ -24,7 +24,7 @@
         +h_{t,m}(A_J-\varepsilon'_J\Id).
     \end{align*}
     It is Hermitian and satisfies $\widetilde H\le H$. For every $\eta\ge0$
-    the actual original spectral window
+    the original spectral window
     $G_\eta=\mathbf1_{(-\infty,E_0+\eta]}(H-S\Id)\mathcal H$ satisfies
     \begin{align}
         \left\|(H-\widetilde H)|_{G_\eta}\right\|
@@ -34,7 +34,7 @@
     If $t/2\ge10$, the attained ground energy $E_s$ of
     $\widetilde H-S\Id$, chosen before the bandwidth, satisfies
     $-\alpha\le E_s\le E_0$. For every $\eta\ge0$ with
-    $17+\eta+\alpha\le t/2$ the actual soft spectral window
+    $17+\eta+\alpha\le t/2$ the soft spectral window
     $\widetilde G_\eta=\mathbf1_{(-\infty,E_s+\eta]}
         (\widetilde H-S\Id)\mathcal H$ satisfies
     \begin{align}
@@ -42,50 +42,33 @@
         \le80\exp\left(\frac{17+\eta+\alpha}{8}-\frac t{16}\right).
         \label{eq:physical_soft_reverse_residual}
     \end{align}
-    Both estimates use the same regional minima and the same soft
+    Both estimates use the same regional minima and soft
     Hamiltonian. No spectral gap or ground-space dimension is assumed.
-    Empty and endpoint intervals are included. These estimates are
-    auxiliary to the physical soft truncation of \cite{Arad2016RigorousRG};
-    they do not assert the first printed uniform energy estimate discussed
-    in \cite{gap:alvv16_soft_truncation_energy_estimate}.
+    Intervals may be empty or at an end. The estimates serve the
+    soft truncation of \cite{Arad2016RigorousRG}, whose first printed uniform energy
+    estimate is discussed in \cite{gap:alvv16_soft_truncation_energy_estimate}.
 \end{lemma}
 \begin{proof}\leanok
-    Write $U=A_J-\varepsilon'_J\Id\ge0$ and $d(x)=x-h_{t,m}(x)$. The scalar
-    weighted remainder bound of \cite{QICLean2026Blueprint} gives
-    $0\le d(x)e^{-x/8}\le16e^{-t/16}$ for $x\ge0$, so that the functional
-    calculus of this same positive regional matrix gives
+    Put $U=A_J-\varepsilon'_J\Id\ge0$ and $d(x)=x-h_{t,m}(x)$. The weighted remainder bound of
+    \cite{QICLean2026Blueprint}, $0\le d(x)e^{-x/8}\le16e^{-t/16}$ for $x\ge0$, gives
     \begin{align*}
         d(U) & =Be^{U/8},     &
         B    & =d(U)e^{-U/8}, & \|B\| & \le16e^{-t/16}.
     \end{align*}
-    Since $H-\widetilde H=d(U)$, a bound $\|e^{U/8}|_G\|\le5e^{c/8}$ on a
-    subspace $G$ gives $\|(H-\widetilde H)|_G\|\le80e^{c/8-t/16}$. The
-    scalar order $h_{t,m}(x)\le x$ also gives $\widetilde H\le H$ and
-    Hermiticity.
+    As $H-\widetilde H=d(U)\ge0$, $\|e^{U/8}|_G\|\le5e^{c/8}$ gives
+    $\|(H-\widetilde H)|_G\|\le80e^{c/8-t/16}$. On $G_\eta$,
+    Lemma~\ref{thm:interval_regional_exponential_moment} has $c=17+\eta$.
 
-    On $G_\eta$ the regional moment theorem supplies the bound with
-    $c=17+\eta$, which is~(\ref{eq:physical_soft_original_residual}).
-
-    For the soft window write $\widetilde H-S\Id=X_s+Y$, where $Y$ contains
-    the actual crossing bonds. There are at most two such bonds. The
+    For the soft window write $\widetilde H-S\Id=X_s+Y$, with the at most two crossing bonds in $Y\ge0$. The
     shifted soft/hard comparison of \cite{QICLean2026Blueprint} gives
     \begin{align*}
         X_s+\alpha\Id                     & \ge0,             &
         u\,\mathbf1_{[e_J+u,\infty)}(A_J) & \le X_s+\alpha\Id
         \qquad(0\le u\le t/2-10).
     \end{align*}
-    Positivity of $Y$ gives $E_s\ge-\alpha$. The variational principle
-    and $\widetilde H\le H$ give $E_s\le E_0$.
-    Put $C=2|\partial J|\le4$ and
-    $u=E_s+\alpha+\eta+C+1$. Then
-    $0\le u\le7+\eta+\alpha\le t/2-10$ and
-    $u-(E_s+\alpha+\eta)-C=1$. The actual disconnected regional terms
-    commute with $A_J$, including the soft function of $A_J$. Shifting the
-    eigenvalues of $\widetilde H-S\Id$ by $\alpha$ does not change
-    $\widetilde G_\eta$. Lemma~\ref{lem:regional_exp_low_of_barrier} with
-    $X=X_s+\alpha\Id$, $r=e_J$ and $e=E_s+\alpha+\eta$, together with
-    $e_J-\varepsilon'_J\le10$ gives the exponential bound with
-    $c=17+\eta+\alpha$, which is~(\ref{eq:physical_soft_reverse_residual}).
+    So $-\alpha\le E_s\le E_0$. Lemma~\ref{lem:regional_exp_low_of_barrier} with $X=X_s+\alpha\Id$, $r=e_J$,
+    $e=E_s+\alpha+\eta$, $C=2|\partial J|\le4$ and $u=e+C+1\le7+\eta+\alpha\le t/2-10$ gives $c=17+\eta+\alpha$, as
+    $e_J-\varepsilon'_J\le10$.
 \end{proof}
 
 \begin{lemma}[Directed soft spectral comparisons at prescribed accuracy]
@@ -103,15 +86,13 @@
     below $E_s+\eta+w$ is $\delta$-close to the original spectral space
     below $E_0+\eta$, and the original spectral space below $E_0+\eta+w$
     is $\delta$-close to the soft spectral space below $E_s+\eta$.
-    This is an equal-order-and-scale auxiliary to the soft truncation of
-    \cite{Arad2016RigorousRG}; the printed first uniform energy estimate
-    and its gap prescription are not asserted, see
+    This is the soft truncation of
+    \cite{Arad2016RigorousRG} with equal order and scale, in place of the printed first
+    uniform energy estimate and its gap prescription, see
     \cite{gap:alvv16_soft_truncation_energy_estimate}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:interval_physical_scaled_soft_residuals}
-    At this order both residuals are at most $\rho$. They bound the
-    displacement of the ground energies, and the residual on each spectral
-    window, together with the separation $w$, gives each directed
-    closeness.
+    Both residuals are at most $\rho$. They bound the shift of the ground energy and, with the separation $w$,
+    each directed closeness.
 \end{proof}

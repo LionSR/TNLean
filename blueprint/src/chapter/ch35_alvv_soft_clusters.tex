@@ -1,10 +1,8 @@
 \section{The low cluster of the physical soft matrix and its approximant}
 
-The following auxiliary retains the actual five-region minima and both
-restricted residual estimates. It first derives a soft low cluster from
-the original gap, then identifies the invariant target of a Hermitian
-approximating matrix. The two stages have distinct errors; see
-\cite[lines 1195--1255 and 1373--1420]{Arad2016RigorousRG} and
+The original gap gives a low cluster of the soft matrix, and that one a low cluster of
+every Hermitian matrix nearby
+\cite[lines 1195--1255 and 1373--1420]{Arad2016RigorousRG},
 \cite{gap:alvv16_soft_regional_residuals,gap:alvv16_cluster_approximation}.
 
 \begin{lemma}[Physical soft and approximating spectral clusters]
@@ -15,7 +13,7 @@ approximating matrix. The two stages have distinct errors; see
     five-region minima and simultaneous estimated-center soft matrix
     $G$ of Lemma~\ref{lem:alvv_five_soft_residuals}. Retain all its
     ground data, eigenbases and both residual conclusions. Write
-    $C\le4$ for its actual number of crossing bonds and
+    $C\le4$ for its number of crossing bonds and
     $d=10|S|$ for its selected-region correction. The original centered
     matrix has ground energy $E$ and the soft matrix has its attained
     ground energy $\mu$. Suppose the original full ground space $T_0$
@@ -57,27 +55,20 @@ approximating matrix. The two stages have distinct errors; see
     \end{align}
     The space $\widehat T$ is $2(\delta_-+\tau/200)$-close to $T_0$,
     while $T_0$ is $2(\delta_++\tau/200)$-close to $\widehat T$.
-    The actual minima are chosen before the auxiliary cutoffs.
-    No gap or target comparison for either softened matrix is assumed.
-
-    The estimates retain the one-sided ten-unit centers, order $m\ge2$
-    and explicit numerical precision conditions. They do not assert a
-    uniform parameter choice, measurable adaptive centers or running time.
+    The energies of $G$ and $\widehat G$ near $E$ are
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ "$G$" \at (-.6,1) \\ "$\widehat G$" \at (-.6,2) \\ "$T_s$" \at (1.2,1) \\ "$\widehat T$" \at (1.2,2) \\ : point, blue \at (2.6,1), (3.1,1), (3.7,1) \\ : point, gray \at (22.4,1), (23,1), (23.8,1) \\
+                : point, blue \at (2.3,2), (3.3,2), (4.5,2) \\ : point, gray \at (21.6,2), (22.8,2), (23.5,2) \\
+                E+\tfrac{g}{20} : cut \on (4,.4)..(4,2.6) \\ E+\tfrac{g}{4} : cut \on (8,.4)..(8,2.6) \\
+                E+\tfrac{3g}{4} : cut \on (18,.4)..(18,2.6) \\ E+\tfrac{19g}{20} : cut \on (22,.4)..(22,2.6) }. \]
+    \end{tnmath}
+    The minima are chosen before the auxiliary cutoffs.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv_five_soft_residuals}
-    Select the physical residual data once. The attained centered ground
-    vector identifies the original energy shift and the full ground space
-    independently of the eigenbasis. The forward residual is evaluated at
-    width $g/40$. The reverse width is exactly $E-\mu+19g/20$, so its
-    cutoff is $E+19g/20$. Apply the scaled restricted-residual cluster
-    comparison, giving $T_s$ and both errors $\tau/200$.
-
-    Apply low-cluster norm stability to $G,\widehat G$ at the four
-    cutoffs $E+g/20,E+g/4,E+3g/4,E+19g/20$. Both inward buffers are
-    $g/5$. It gives the approximant's own cluster and the two directed
-    losses $\delta_-,\delta_+$. Compose each with the corresponding
-    comparison to the original ground space, using equal weights in the
-    projection-distance estimate. No residual on a new spectral space
-    is inferred from one on a different space.
+    The attained ground vector gives the energy shift and the full ground space. The scaled
+    restricted-residual cluster comparison, with the forward residual at width $g/40$ and the reverse one at
+    cutoff $E+19g/20$, gives $T_s$ and both errors $\tau/200$. Low-cluster norm
+    stability at the cutoffs $E+g/20,E+g/4,E+3g/4,E+19g/20$, with inward buffers $g/5$, gives $\widehat T$ and
+    the losses $\delta_-,\delta_+$. Compose them with the first comparison, with equal weights.
 \end{proof}

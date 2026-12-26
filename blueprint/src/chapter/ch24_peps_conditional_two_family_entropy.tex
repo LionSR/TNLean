@@ -8,8 +8,13 @@
     Let $\Omega$ be a normalized pure state on a finite domain, and let $G,B,C$
     be pairwise-disjoint regions. Suppose an ordered two-family partition
     (Definition~\ref{def:area_law_two_family_partition}) of $G$ has remainder $D$,
-    pieces $X_i$, family labels $f_i\in\{0,1\}$, and preceding family unions
-    $P_i=\bigcup_{j<i,\,f_j=f_i}X_j$.
+    subsets $X_i$, family labels $f_i\in\{0,1\}$, and preceding family unions
+    $P_i=\bigcup_{j<i,\,f_j=f_i}X_j$, for instance with $f=(0,1,0,1)$, $P_3=X_1$ and $P_4=X_2$:
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : face, blue \face (0,2)..(3,4) \\ : face, blue \face (0,0)..(2,2) \\ : face, orange \face (3,2)..(5,4) \\ : face, orange \face (2,0)..(5,1) \\ : face, gray \face (2,1)..(5,2) \\
+            : face, green, pale \face (5,0)..(7,4) \\ : face, violet, pale \face (7,0)..(9,4) \\ X_1 : text \at (1.5,3) \\ X_2 : text \at (4,3) \\ X_3 : text \at (1,1) \\ X_4 : text \at (3.5,.5) \\ D : text \at (3.5,1.5) \\
+            B : text \at (6,2) \\ C : text \at (8,2) \\ G : brace, above, pad=0 \on (0,4)..(5,4) } \]
+    \end{tnmath}
     If $I_\Omega(X_i:C\cup B\cup P_i)\le\varepsilon_i$ when $f_i=0$ and
     $I_\Omega(X_i:(G\cup B)^c\cup P_i)\le\varepsilon_i$ when $f_i=1$, then
     (\cite[Lemma~3.2]{OpenAI2026PolynomialPEPS})
@@ -20,13 +25,9 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Filtering the common order by $f_i\in\{0,1\}$ identifies each family's
-    preceding union with $P_i$. Since $C\cap(G\cup B)=\varnothing$,
-    $C\cup(G\cup B\cup C)^c=(G\cup B)^c$, giving the $f_i=1$ hypothesis
-    the complementary-exterior form; the generic pure-state
-    conditional two-family bound and disjoint index sums then yield
-    (\ref{eq:peps_labelled_conditional_entropy}), as finite-domain regional entropies
-    (Definition~\ref{def:area_law_ground_entropy}) agree with generic reduced-state entropies.
+    In the common order the preceding union of each family is $P_i$. As $C\cap(G\cup B)=\varnothing$,
+    $C\cup(G\cup B\cup C)^c=(G\cup B)^c$, the complementary exterior for $f_i=1$. Apply the pure-state conditional two-family
+    bound to the entropies of Definition~\ref{def:area_law_ground_entropy}.
 \end{proof}
 
 % Source: OpenAI2026PolynomialPEPS, Lemma 3.2 (lem:cell-cmi), 02-information.tex,
@@ -37,13 +38,12 @@
     \leanok
     \uses{thm:peps_labelled_conditional_entropy}
     In the setting of Lemma~\ref{thm:peps_labelled_conditional_entropy}, if
-    the local dimension is $q$, the partition has $N$ pieces, and
+    the local dimension is $q$, the partition has $N$ subsets $X_i$, and
     $\varepsilon_i=C_2$ for all $i$, then
-    \begin{align}
+    \begin{align*}
         S_\Omega(G\cup B)+S_\Omega(C\cup B)-S_\Omega(B)-S_\Omega(G\cup C\cup B)
         \le 2\lvert D\rvert\log q+NC_2.
-        \label{eq:peps_cell_information_counting_form}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Substitute $\sum_{i=1}^N\varepsilon_i=NC_2$ and $S_\Omega(D)\le\lvert D\rvert\log q$
@@ -122,17 +122,20 @@
         \item each reserved square, with lines at offsets $0,\pm t,\pm4t$ from its centre,
               satisfies the same hypothesis with side $8t$ once each $T_i$ is relabelled with colour $i$.
     \end{enumerate}
+    Near one line intersection, with the points above the horizontal line forbidden of colours $0$
+    and $1$ and the points below it allowed, the tiles and the reserved square of side $8t$ are
+    \begin{tnmath}
+        \[ \graph[gap=.62]{ : face, gray \face (-9,0)..(0,8) \\ : face, gray \face (0,0)..(9,8) \\ : face, orange \face (-9,-1)..(-4,0) \\ : face, blue \face (-9,-8), (9,-8), (9,0), (4,0), (4,-4), (-4,-4), (-4,-1), (-9,-1) \\
+            \wire (-9,0), (9,0) : heavy \\ \wire (0,0), (0,8) : heavy \\ \wire (-4,-4)..(4,4) : heavy, red \\ 0 : text \at (-6.5,5) \\ 1 : text \at (6.5,5) \\ T_1 : note, left \on (-9,-.5) \\ T_0 : text \at (0,-6) \\
+            t : arrow, <->, right \on (9.6,-1)..(9.6,0) \\ 8t : arrow, <->, below \on (-4,-8.6)..(4,-8.6) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    A label change within distance $t$ of $p\in Q^\circ$ requires a line within distance $t$ of $p$.
-    Two distinct parallel lines within $t$ of $p$ would be $\le 2t<u/8$ apart, while orthogonal lines
-    would intersect within $t$ of $p$, placing $p$ inside a radius-$4t$ reserved square. Thus at most one
-    line lies within $t$ of $p$, proving (1) and hence (2). Clamping a point near $p$ into the
-    $t$-ball of $q$ preserves chambers whenever $p,q$ share a chamber of the lines shifted by $\pm t$;
-    hence the distance test in (2) is constant on chambers of the old lines, their $\pm t$-shifts,
-    and reserved-square sides, yielding (3). Within $12t$ of a reserved square, only the two lines
-    through its centre and no other reserved square appear, so the updated labels are constant on
-    chambers of the lines at offsets $0,\pm t,\pm4t$, proving (4).
+    Within $t$ of $p\in Q^\circ$ there is at most one line: two parallel ones would be $\le 2t<u/8$ apart, and two orthogonal ones
+    would put $p$ into the reserved square about their intersection. This gives (1) and (2). As labels are constant on chambers,
+    the lines shifted by $\pm t$ bound the $t$-neighbourhood of colour $0$, so $T_0$ and $T_1$ are unions of chambers of the lines,
+    these shifts, and the sides of reserved squares: (3). Within $12t$ of a reserved square there are only the two lines through its
+    centre: (4).
 \end{proof}
 
 % Source: OpenAI2026PolynomialPEPS, Lemma 3.2 (lem:cell-cmi), 02-information.tex,
@@ -155,15 +158,21 @@
     and taking the reserved squares as active squares of side $u'=8u^{\gamma}$ produces
     a valid next generation. Ordered by generation and then by active square, the tiles
     are pairwise disjoint, and every $p\in T_i$ has distance $>u^{\gamma}$ from every
-    earlier tile of family $i$.
+    earlier tile of family $i$. A cell of side $s$ between exterior cells of colours $0$ and $1$ has two tiles and four
+    active squares of the next generation (not to scale):
+    \begin{tnmath}
+        \[ \graph[gap=.3]{ : face, gray \face (-8,-8)..(24,32) \\ : face, gray, pale \face (24,-8)..(32,32) \\ : face, gray, pale \face (0,24)..(32,32) \\ : face, blue \face (0,0)..(24,24) \\
+            : face, orange \face (0,4)..(1.2,20) \\ : face, orange \face (4,0)..(20,1.2) \\ : face, white, full \face (0,0)..(4,4) \\ : face, white, full \face (20,0)..(24,4) \\ : face, white, full \face (0,20)..(4,24) \\ : face, white, full \face (20,20)..(24,24) \\
+            \wire (0,0)..(24,24) : heavy \\ \wire p-(4,4)..p+(4,4) : red \for p={(0,0),(24,0),(0,24),(24,24)} \\
+            T_0 : text \at (12,12) \\ T_1 : note, left \on (0,12) \\ 0 : text \at (12,-4) \\ 1 : text \at (28,12) \\ 1 : text \at (12,28) \\
+            {s} : span, above, pad=0 \on (0,33)..(24,33) \\ {8s^\gamma} : span, below, pad=0 \on (-4,-9)..(4,-9) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Children of one parent have centres $\ge u/8>80u^{\gamma}$ apart, while children of distinct
-    parents lie within $14u^{\gamma}$ of parents $>10u$ apart, so child separation exceeds $10u'=80u^{\gamma}$.
-    Lemma~\ref{lem:peps_cell_active_square}(4) preserves the chamber invariant since only a parent's own tiles
-    change labels near it, and remaining allowed points lie in reserved squares. Once coloured $i$,
-    a tile $T_i$ is avoided by later family-$i$ tiles by Lemma~\ref{lem:peps_cell_active_square}(2),
-    while same-generation tiles in distinct active squares are $>10u>u^{\gamma}$ apart.
+    Children of one parent have centres $\ge u/8>80u^{\gamma}=10u'$ apart; those of distinct parents lie within $14u^{\gamma}$
+    of parents $>10u$ apart. By Lemma~\ref{lem:peps_cell_active_square}(4) the hypothesis persists, as near a parent only its own
+    tiles change labels. By~(2) there, a tile of family $i$ keeps its distance from colour $i$, and active squares of one generation
+    are $>10u>u^{\gamma}$ apart.
 \end{proof}
 
 % Source: OpenAI2026PolynomialPEPS, Lemma 3.2 (lem:cell-cmi), 02-information.tex,
@@ -180,10 +189,9 @@
     tile-count constant be as in Lemma~\ref{thm:peps_cell_generation_count}.
     The intermediate exponent is $\gamma'=(\max\{\gamma,0\}+1)/2$. The stopping
     scale is
-    \begin{align}
+    \begin{align*}
         u_*(\gamma,u_0) & =\max\{U(1000,\gamma,1),U(8,\gamma,\gamma'),u_0,2\}.
-        \notag
-    \end{align}
+    \end{align*}
     The partition exponent $K(\gamma,u_0)$ is the tile-count constant for the
     exponent $\gamma'$, the stopping threshold $u_*(\gamma,u_0)$ and branching
     bound $25$, and the partition prefactor is
@@ -204,13 +212,10 @@
     If $\gamma<1$, then $\gamma<\gamma'$ and $0<\gamma'<1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_cell_generation_count}
-    The scale bounds hold because $u_*$ is a maximum containing $u_0$ and $2$.
-    The tile-count constant of Lemma~\ref{thm:peps_cell_generation_count} is
-    positive, hence so are $K$ and $C$. For $\gamma<1$, $\gamma'$ is the midpoint
-    of $\max\{\gamma,0\}$ and $1$.
+    The maximum $u_*$ is at least $u_0$ and $2$; the tile-count constant of Lemma~\ref{thm:peps_cell_generation_count} is
+    positive, hence $K,C>0$; $\gamma'$ is the midpoint of $\max\{\gamma,0\}$ and $1$.
 \end{proof}
 
 % Source: OpenAI2026PolynomialPEPS, Lemma 3.2 (lem:cell-cmi), 02-information.tex,
@@ -225,25 +230,19 @@
     Definition~\ref{def:peps_cell_partition_constants}. Tile the plane by an
     axis-parallel grid of squares of side $s\ge1$, choose one cell, and give
     every other cell a forbidden colour $0$ or $1$. The lattice sample of the
-    chosen cell has an ordered two-family partition in which every piece has a
-    scale $u\in[u_*,s]$ such that the piece is a union of at most $66^2$ closed
-    lattice rectangles of sup diameter at most $u$, and every point of the
-    piece is at sup distance greater than $u^{\gamma}$ from every lattice point
-    of an exterior cell whose colour is the family of the piece and from every
-    earlier piece of the same family. The pieces and the remainder sites
+    chosen cell has an ordered two-family partition in which every subset $X_i$ has a
+    scale $u\in[u_*,s]$ such that $X_i$ is a union of at most $66^2$ closed
+    lattice rectangles of sup diameter at most $u$, and every point of
+    $X_i$ is at sup distance greater than $u^{\gamma}$ from every lattice point
+    of an exterior cell whose colour is the family of $X_i$ and from every
+    earlier subset of the same family. The subsets $X_i$ and the remainder sites
     number at most $C(1+\log s)^{K}$ in total.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_cell_partition_constants,lem:peps_cell_generation_invariant,thm:peps_cell_generation_count,thm:peps_cell_partition_constants_bounds}
-    Iterating the recursion of Lemma~\ref{lem:peps_cell_generation_invariant}
-    from the chosen cell until the side drops below $u_*$ (for which
-    $1000u^{\gamma}\le u$ and $8u^{\gamma}\le u^{\gamma'}$ hold for $u\ge u_*$,
-    by the choice of the two power thresholds) terminates after finitely
-    many generations by Lemma~\ref{thm:peps_cell_generation_count}. The tiles of all generations are the pieces, and the
-    sites still allowed are the remainder. Each active square has at most
-    $25$ children, so there are at most $25^{g}$ active squares in generation
-    $g$, two tiles per active square, and at most $(u_*+1)^2$ lattice points
-    in a terminal square. Lemma~\ref{thm:peps_cell_generation_count} with
-    branching bound $25$ bounds the total.
+    Iterate Lemma~\ref{lem:peps_cell_generation_invariant} while $u\ge u_*$, where $1000u^{\gamma}\le u$ and
+    $8u^{\gamma}\le u^{\gamma'}$. The tiles are the $X_i$, the sites still allowed the remainder. Generation $g$ has $\le25^{g}$
+    active squares, with two tiles each and, if terminal, $\le(u_*+1)^2$ lattice points. Lemma~\ref{thm:peps_cell_generation_count}
+    with branching bound $25$ bounds the number of generations and the sum.
 \end{proof}
 

@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{X_i}{matrix, gray}
+    \tndeclare{J}{gate, yellow}
+\end{tntensors}
+
 \begin{lemma}[The matching-sector bond inclusion]%
     \label{lem:peps_matching_sector_bond_inclusion}
     \lean{TNLean.PEPS.blockBondInclusion,
@@ -9,10 +14,10 @@
     By Definition~\ref{def:spt_coordinate_inclusions}, any injective
     relabelling of orthonormal endpoint coordinates defines an isometric
     coordinate inclusion. In particular, the natural inclusion
-    \begin{align}
+    \begin{align*}
         E_V:\bigoplus_{i\in I}(V_i\otimes V_i)
         \longrightarrow V\otimes V
-    \end{align}
+    \end{align*}
     is an isometry. If a bond vector is obtained by arranging the entries
     of matrices $X_i$ in their respective summands, its image under $E_V$
     is the vector of entries of $\bigoplus_i X_i$.
@@ -33,12 +38,15 @@
     \uses{def:peps_multiplicity_bond_coefficients}
     Choose nonempty finite multiplicity sets $M_i$, with $m_i=|M_i|$.
     In paired endpoint coordinates the bond isometry is
-    \begin{align}
+    \begin{align*}
         J\ket{i,a,b}=\frac{1}{\sqrt{m_i}}
         \sum_{u\in M_i}\ket{i,(a,u),(b,u)}.
-    \end{align}
+    \end{align*}
     Thus $J$ carries the vector of entries of $\sqrt{m_i}X_i$ to the
-    vector of entries of $X_i\otimes I_{M_i}$, block by block.
+    vector of entries of $X_i\otimes I_{M_i}$, block by block:
+    \begin{tnmath}
+        \[ \sqrt{m_i}\ \tn{ J : wide=3, up_{1,3}[heavy], up_2=none, down_2=none \\ \llcorner & X_i & \lrcorner } = \tn{ \llcorner & X_i & \lrcorner }\ \tn{ \cup } \]
+    \end{tnmath}
     This is the bond transformation of
     \cite[Section~7]{Schuch2010PEPS}.
 \end{definition}
@@ -57,15 +65,15 @@
     \leanok
     \uses{lem:peps_matching_sector_bond_inclusion,def:peps_multiplicity_block_bond_matrix}
     Put $V'=\bigoplus_i(V_i\otimes\mathbb C^{M_i})$ and define
-    \begin{align}
+    \begin{align*}
         F=E_{V'}JE_V^\dagger:V\otimes V\longrightarrow V'\otimes V'.
-    \end{align}
+    \end{align*}
     Then $F^\dagger F=E_VE_V^\dagger$, so $F$ preserves inner products
     on the matching-sector subspace. More precisely, whenever
     $E_VE_V^\dagger\phi=\phi$,
-    \begin{align}
+    \begin{align*}
         \langle F\psi,F\phi\rangle=\langle\psi,\phi\rangle.
-    \end{align}
+    \end{align*}
     It sends the full endpoint vector of
     $\bigoplus_i\sqrt{m_i}X_i$ to that of
     $\bigoplus_i(X_i\otimes I_{M_i})$.
@@ -74,10 +82,6 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Both inclusions and $J$ are isometries. Cancelling their Gram
-    operators gives $F^\dagger F=E_VE_V^\dagger$. The overlap identity
-    follows by moving $F$ to the other side of the inner product.
-    On a block-diagonal bond vector, $E_V^\dagger$ recovers its
-    matching-sector coordinates, to which the preceding action of $J$
-    applies.
+    As $E_{V'}$ and $J$ are isometries, $F^\dagger F=E_VE_V^\dagger$, which fixes $\phi$. On block-diagonal
+    vectors $E_V^\dagger$ recovers the matching-sector coordinates, on which $J$ acts as above.
 \end{proof}

@@ -568,7 +568,7 @@ lemma piTensorProduct_eq_smul_of_corner_cyclic_products
   apply (Basis.piTensorProduct b).repr.injective
   ext p
   simp only [Basis.piTensorProduct_repr_tprod_apply, map_smul,
-    Finsupp.smul_apply, smul_eq_mul]
+    _root_.smul_apply, smul_eq_mul]
   let X : Fin m → MatrixAlg D :=
     fun k => Matrix.single (p k).2 (p (k + 1)).1 1
   let Xc : Fin m → MatrixAlg D :=

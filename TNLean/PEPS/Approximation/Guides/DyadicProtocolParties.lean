@@ -343,7 +343,6 @@ theorem near_of_eventUses_repaint {k : ℕ} {S : DyadicSquare k} {p : ProtocolPa
       Nat.dist ((protocolPlacement k).anchor p).1 (dyadicAnchor S.1 S.2.1) < 6 * 2 ^ (S.1 : ℕ) ∧
       Nat.dist ((protocolPlacement k).anchor p).2 (dyadicAnchor S.1 S.2.2) <
         6 * 2 ^ (S.1 : ℕ) := by
-  have hP : 3 * 2 ^ ((S.1 : ℕ) + 1) = 6 * 2 ^ (S.1 : ℕ) := by rw [pow_succ]; ring
   rcases p with Q | ⟨Q, hQ⟩
   · obtain ⟨q, t, hq1, hq2, ht1, ht2, hown⟩ := h
     have hj := hown.scale
@@ -371,7 +370,6 @@ private theorem near_of_eventUses_resize {k : ℕ} {J : DyadicJunction k} {p : P
         6 * 2 ^ (J.1 : ℕ) ∧
       Nat.dist ((protocolPlacement k).anchor p).2 (dyadicAnchor J.1 (J.2.2 - 1)) <
         6 * 2 ^ (J.1 : ℕ) := by
-  have hP : 3 * 2 ^ ((J.1 : ℕ) + 1) = 6 * 2 ^ (J.1 : ℕ) := by rw [pow_succ]; ring
   rcases p with Q | S
   · obtain ⟨hj, h1, h2, h3, h4⟩ := h
     simp only [DyadicSquare.toTriple] at hj h1 h2 h3 h4

@@ -8,18 +8,19 @@
     $b+m\leq h$, and let $R$ be the native rectangle with coordinate ranges
     $a\leq x<a+\ell$ and $b\leq y<b+m$.
     Then the closed-cell realization of $R$ is simply connected.
+    On the torus with $w=7$ and $h=5$, whose opposite sides are identified, the realization is blue for $a=2$, $b=1$, $\ell=3$, $m=2$. For
+    $\ell=w$, which is excluded, the band on the right goes round the torus:
+    \begin{tnmath}
+        \[ \graph[gap=1]{ : face, blue \face (1.5,.5)..(4.5,2.5) \\ \wire (-.5,-.5), (6.5,-.5) : > \\ \wire (-.5,4.5), (6.5,4.5) : > \\ \wire (-.5,-.5), (-.5,4.5) : > \\ \wire (6.5,-.5), (6.5,4.5) : > \\ : point, size=.3 \at (x,y) \for x=0..6, y=0..4 \\ \ell : span, above, pad=0 \on (1.5,2.5)..(4.5,2.5) \\ m : note, right \on (4.5,1.5) } \qquad\qquad
+        \graph[gap=1]{ : face, orange \face (-.5,.5)..(6.5,2.5) \\ \wire (-.5,-.5), (6.5,-.5) : > \\ \wire (-.5,4.5), (6.5,4.5) : > \\ \wire (-.5,-.5), (-.5,4.5) : > \\ \wire (6.5,-.5), (6.5,4.5) : > \\ : point, size=.3 \at (x,y) \for x=0..6, y=0..4 } \]
+    \end{tnmath}
     This is auxiliary geometry for the stripe reduction in
     \cite[Theorem~6.7]{Schuch2010PEPS}, local source lines 1995--2011.
 \end{lemma}
 
 \begin{proof}\leanok
-    The torus projection maps the planar rectangle
-    $[a-1/2,a+\ell-1/2]\times[b-1/2,b+m-1/2]$ onto the closed-cell
-    realization of $R$. To verify surjectivity, choose in each coordinate
-    an integer center in the indicated range at distance at most $1/2$;
-    conversely, every cell centered in $R$ lies in this planar rectangle.
-    Since its side lengths are smaller than the periods, projection is
-    injective there. The continuous bijection from this compact rectangle
-    to its Hausdorff image is a homeomorphism. The planar rectangle is
-    nonempty and convex, hence contractible and simply connected.
+    The torus projection maps
+    $[a-1/2,a+\ell-1/2]\times[b-1/2,b+m-1/2]$ onto the closed-cell realization of $R$. The sides are shorter
+    than the periods, so it is injective there, hence a homeomorphism from this compact convex rectangle
+    onto its Hausdorff image.
 \end{proof}

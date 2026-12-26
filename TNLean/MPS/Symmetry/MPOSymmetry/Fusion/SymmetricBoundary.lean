@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Normed.Algebra.Spectrum
 import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
 import QICLean.Spectral.Radius.NonnegativeSpectralRadius
 import Mathlib.Analysis.Matrix.Spectrum
-import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPartition
 
 /-!
@@ -275,8 +275,9 @@ under the matrix product operator algebra of a fusion category, there are positi
 The algebra is a matrix product operator fusion algebra whose structure constants form a fusion
 ring (`MPOTensor.IsFusionRing`), the fusion-ring content of the source's fusion category
 (line 1236); the unit acts on the blocks as the identity, the unit constraint of the source's
-module category; and the blocks are normal with linearly independent periodic vectors at one
-positive length, the source's standing assumption of injective blocks (line 317). The eigenvalue
+module category; and the blocks are irreducible with a nonzero letter and have linearly independent
+periodic vectors at one length, which the source's standing assumption of injective, asymptotically
+orthogonal blocks (line 317) implies. The eigenvalue
 `r_a` is the Perron–Frobenius dimension `d_a`, which is also the spectral radius of the
 multiplicity matrix (`MPOTensor.IsNIMRep.spectralRadius_eq_perronFrobeniusDim`). The family is
 nonempty, and the state `ψ` is nonzero at the length `L₀`. -/
@@ -284,8 +285,7 @@ theorem exists_pos_symmetric_boundary_state [Nonempty κ] {O : ∀ a, MPOTensor 
     {N : ι → ι → ι → ℕ} (hfus : IsMPOFusionAlgebra O N) {e : ι} {dual : ι → ι}
     (hN : IsFusionRing N e dual) {A : ∀ x, MPSTensor d (D x)} {M : ι → κ → κ → ℂ}
     (hsym : IsMPOSymmetricFamily O A M)
-    (hunit : ∀ x y, M e x y = if x = y then 1 else 0) (hA : ∀ x, Kraus.IsNormal (A x))
-    (hD : ∀ x, 0 < D x) {L₀ : ℕ}
+    (hunit : ∀ x y, M e x y = if x = y then 1 else 0) (hA : ∀ x, IsAdmissible (A x)) {L₀ : ℕ}
     (hli : LinearIndependent ℂ fun x => fun σ : Fin L₀ → Fin d => mpv (A x) σ) :
     ∃ v : κ → ℝ, (∀ x, 0 < v x) ∧
       (fun σ : Fin L₀ → Fin d => ∑ x, (v x : ℂ) * mpv (A x) σ) ≠ 0 ∧
@@ -293,8 +293,7 @@ theorem exists_pos_symmetric_boundary_state [Nonempty κ] {O : ∀ a, MPOTensor 
       ∀ L : ℕ, 0 < L →
         mpo (O a) L *ᵥ (fun σ : Fin L → Fin d => ∑ x, (v x : ℂ) * mpv (A x) σ) =
           (perronFrobeniusDim N a : ℂ) • fun σ : Fin L → Fin d => ∑ x, (v x : ℂ) * mpv (A x) σ := by
-  obtain ⟨M', hMM', hM'⟩ := exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym
-    (fun x => .of_isNormal (hA x) (hD x))
+  obtain ⟨M', hMM', hM'⟩ := exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym hA
     (pairwise_not_isGaugeRelated_of_linearIndependent hli)
   have hunit' : ∀ x y, M' e x y = if x = y then 1 else 0 := by
     intro x y

@@ -98,25 +98,6 @@ namespace MPSPreparation
 
 section ProductToBasis
 
-private theorem vecMulVec_single_eq_single {α : Type*} [DecidableEq α] (x₀ : α) :
-    vecMulVec (Pi.single x₀ (1 : ℂ)) (star (Pi.single x₀ (1 : ℂ))) = Matrix.single x₀ x₀ 1 := by
-  have hstar : star (Pi.single x₀ (1 : ℂ) : α → ℂ) = Pi.single x₀ 1 := by
-    funext x
-    by_cases hx : x = x₀ <;> simp [hx]
-  rw [hstar, ← Matrix.single_eq_single_vecMulVec_single]
-
-private theorem pi_single_eq_prod_single {S : Type} [Fintype S]
-    {X : S → Type} [∀ s, DecidableEq (X s)] (x₀ : Config X) :
-    (Pi.single x₀ (1 : ℂ) : Config X → ℂ) =
-      fun σ ↦ ∏ s, (Pi.single (x₀ s) (1 : ℂ) : X s → ℂ) (σ s) := by
-  funext σ
-  by_cases h : σ = x₀
-  · subst h
-    simp
-  · rw [Pi.single_eq_of_ne h]
-    obtain ⟨s, hs⟩ := Function.ne_iff.mp h
-    exact (Finset.prod_eq_zero (Finset.mem_univ s) (by simp [Pi.single_eq_of_ne hs])).symm
-
 private theorem norm_toLp_pi_single {α : Type*} [Fintype α] [DecidableEq α] (x₀ : α) :
     ‖(WithLp.toLp 2 (Pi.single x₀ (1 : ℂ) : α → ℂ) : EuclideanSpace ℂ α)‖ = 1 := by
   rw [show (WithLp.toLp 2 (Pi.single x₀ (1 : ℂ) : α → ℂ) : EuclideanSpace ℂ α) =
@@ -138,7 +119,7 @@ theorem isOneRoundConversion_single_of_prod {S : Type} [Fintype S] [DecidableEq 
     IsOneRoundConversion Γ T₁ T₂ (Pi.single x₀ 1) ψ := by
   obtain ⟨hφ, U, U', M, V, hU, hU', hV, hact⟩ := h
   obtain ⟨u, hu, c, hc⟩ := exists_prod_eq_smul_piKronecker_mulVec x₀ hφ
-  rw [← pi_single_eq_prod_single x₀] at hc
+  rw [← Matrix.piSingle_eq_prod x₀] at hc
   have hc0 : c ≠ 0 := fun h0 ↦ hφ (by rw [hc, h0, zero_smul])
   have hx0 : (Pi.single x₀ (1 : ℂ) : Config X → ℂ) ≠ 0 := fun h0 ↦ by
     simpa using congrFun h0 x₀
@@ -173,29 +154,6 @@ section ResetBlock
 
 variable {S : Type} [Fintype S] [DecidableEq S]
 
-/-- Onsite transposition matrix on `α × Unit` swapping `(a, ())` and `(b, ())`. -/
-private def swapUnitMatrix {α : Type} [DecidableEq α] (a b : α) :
-    Matrix (α × Unit) (α × Unit) ℂ :=
-  Matrix.reindex (Equiv.prodPUnit _).symm (Equiv.prodPUnit _).symm
-    (Equiv.Perm.permMatrix ℂ (Equiv.swap a b))
-
-private theorem swapUnitMatrix_apply {α : Type} [DecidableEq α] (a b : α) (y x : α × Unit) :
-    swapUnitMatrix a b y x = if Equiv.swap a b y.1 = x.1 then 1 else 0 := by
-  simp [swapUnitMatrix, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-
-private theorem swapUnitMatrix_mem_unitaryGroup {α : Type} [Fintype α] [DecidableEq α] (a b : α) :
-    swapUnitMatrix a b ∈ unitaryGroup (α × Unit) ℂ :=
-  submatrix_equiv_mem_unitary.mpr (Equiv.Perm.permMatrix_mem_unitaryGroup (Equiv.swap a b))
-
-private theorem single_mul_mul_single_conj {α : Type*} [Fintype α] [DecidableEq α]
-    (x₀ x : α) (ρ : Matrix α α ℂ) :
-    Matrix.single x₀ x (1 : ℂ) * ρ * (Matrix.single x₀ x (1 : ℂ))ᴴ =
-      ((Matrix.single x₀ x (1 : ℂ))ᴴ * Matrix.single x₀ x (1 : ℂ) * ρ).trace •
-        Matrix.single x₀ x₀ 1 := by
-  rw [conjTranspose_single, star_one, single_mul_mul_single, single_mul_single_same,
-    Matrix.trace_single_mul, smul_single]
-  simp
-
 /-- **Depth-`0`, `1`-block `QCcc` reset channel on any finite geometry.** Given any finite geometry
 `Γ`, environment site set `D`, dimension bound `B` bounding `X s` outside `D`, and target basis
 configuration `x₀ : Config X`, there is a single depth-`0` `QCcc` block `Φ` (using trivial
@@ -217,134 +175,39 @@ theorem exists_isQCccBlock_reset_basis (Γ : Geometry S) (D : Finset S) (B : ℕ
       ∀ ρ : Matrix (Config X) (Config X) ℂ,
         Φ ρ = ρ.trace • vecMulVec (Pi.single x₀ 1) (star (Pi.single x₀ 1)) := by
   classical
-  let sites : List S := Finset.univ.toList
-  have hnodup : sites.Nodup := Finset.univ.nodup_toList
-  let corr : ((s : S) → s ∈ sites → X s × Unit) →
-      (s : S) → Matrix (X s × Unit) (X s × Unit) ℂ := fun f s ↦
-    swapUnitMatrix (f s (Finset.mem_toList.mpr (Finset.mem_univ s))).1 (x₀ s)
-  have hcorr : ∀ f s, corr f s ∈ unitaryGroup (X s × Unit) ℂ := fun f s ↦
-    swapUnitMatrix_mem_unitaryGroup _ _
-  let cLocc : Circuit Γ KrausGate (fun s ↦ X s × Unit) (fun s ↦ X s × Unit) :=
-    seqMeasureCircuit (Γ := Γ) sites corr
-  have hcLocc : IsSequentialSiteLOCC Γ sites cLocc :=
-    isSequentialSiteLOCC_seqMeasureCircuit sites hnodup corr hcorr
-  let u : Circuit Γ KrausGate (fun s ↦ X s × Unit) (fun s ↦ X s × Unit) :=
-    Circuit.done (fun s ↦ X s × Unit)
-  let Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config X) (Config X) ℂ :=
-    (Circuit.ofLayer (qcccTraceLayer Γ X (fun _ ↦ Unit))).map KrausGate.ev ∘ₗ
-      cLocc.map KrausGate.ev ∘ₗ u.map KrausGate.ev ∘ₗ
-      (Circuit.ofLayer (qcccPrepareLayer Γ fun _ ↦ ())).map KrausGate.ev
-  have hblock : IsQCccBlock Γ D B 0 Φ :=
-    ⟨fun _ ↦ Unit, fun _ ↦ Unit, inferInstance, inferInstance, inferInstance, inferInstance,
-      fun _ ↦ (), u, sites, cLocc, fun _ _ ↦ ⟨inferInstance, inferInstance⟩,
-      fun s hs ↦ by simpa only [Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_unique,
-        mul_one] using hX s hs, trivial, trivial, le_rfl, hnodup,
-      hcLocc, rfl⟩
-  refine ⟨Φ, hblock, fun ρ ↦ ?_⟩
-  rw [vecMulVec_single_eq_single]
-  let cTot := ((Circuit.ofLayer (qcccPrepareLayer (X := X) Γ fun _ ↦ ())).comp u).comp
-    (cLocc.comp (Circuit.ofLayer (qcccTraceLayer Γ X (fun _ ↦ Unit))))
-  have hΦ_eq : Φ = cTot.map KrausGate.ev := by
-    simp only [Φ, cTot, Circuit.map_comp, LinearMap.comp_assoc]
-  have hcTotTP : cTot.Forall KrausGate.ev KrausFamily.IsTP :=
-    Circuit.Forall.comp KrausGate.ev
-      (Circuit.Forall.comp KrausGate.ev ⟨forall_qcccPrepareLayer (fun _ ↦ ()), fun _ ↦ trivial⟩
-        trivial)
-      (Circuit.Forall.comp KrausGate.ev hcLocc.forall_isTP
-        ⟨forall_qcccTraceLayer X (fun _ ↦ Unit), fun _ ↦ trivial⟩)
-  let e : Config (fun s ↦ X s × Unit) ≃ Config X :=
-    Equiv.piCongrRight fun _ ↦ Equiv.prodPUnit _
-  have hprep_kr : ∀ q : (Circuit.ofLayer (qcccPrepareLayer (X := X) Γ fun _ ↦ ())).Index,
-      (Circuit.ofLayer (qcccPrepareLayer (X := X) Γ fun _ ↦ ())).kraus KrausGate.ev q =
-        basisInclusion e.symm.toEmbedding := fun q ↦ by
-    ext w x
-    dsimp only [qcccPrepareLayer] at q ⊢
-    rw [Circuit.kraus_ofLayer, Layer.kraus_ofOnsite, piKronecker_apply]
-    simp only [KrausFamily.embed, basisInclusion, Matrix.submatrix_apply, Matrix.one_apply, id_eq,
-      Equiv.toEmbedding_apply]
-    by_cases h : w = e.symm x
-    · rw [ite_eq_left h]
-      exact Finset.prod_eq_one fun s _ ↦ ite_eq_left (congrFun h s)
-    · rw [ite_eq_right h]
-      obtain ⟨s, hs⟩ := Function.ne_iff.mp h
-      exact Finset.prod_eq_zero (Finset.mem_univ s) (ite_eq_right hs)
-  have htrace_kr : ∀ q : (Circuit.ofLayer (qcccTraceLayer Γ X (fun _ ↦ Unit))).Index,
-      (Circuit.ofLayer (qcccTraceLayer Γ X (fun _ ↦ Unit))).kraus KrausGate.ev q =
-        (basisInclusion e.symm.toEmbedding)ᴴ := fun q ↦ by
-    ext x w
-    dsimp only [qcccTraceLayer] at q ⊢
-    rw [Circuit.kraus_ofLayer, Layer.kraus_ofOnsite, piKronecker_apply]
-    simp only [Matrix.conjTranspose_apply, basisInclusion, Matrix.submatrix_apply, Matrix.one_apply,
-      id_eq, Equiv.toEmbedding_apply]
-    by_cases h : w = e.symm x
-    · rw [ite_eq_left h, star_one]
-      refine Finset.prod_eq_one fun s _ ↦ ?_
-      have hs : w s = (x s, ()) := congrFun h s
-      have hu : q.fst.2 ⟨s, by simp [Layer.ofOnsite]⟩ = () := Subsingleton.elim _ ()
-      simp [Function.Embedding.sectL_apply, hs, hu]
-    · rw [ite_eq_right h, star_zero]
-      obtain ⟨s, hs⟩ := Function.ne_iff.mp h
-      refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
-      have hne : w s ≠ (x s, ()) := hs
-      have hu : q.fst.2 ⟨s, by simp [Layer.ofOnsite]⟩ = () := Subsingleton.elim _ ()
-      simp [Function.Embedding.sectL_apply, hne, hu]
-  have hkraus : ∀ p : cTot.Index, ∃ x : Config X,
-      cTot.kraus KrausGate.ev p = Matrix.single x₀ x 1 := fun p ↦ by
-    rw [Circuit.kraus_comp, Circuit.kraus_comp, Circuit.kraus_comp, hprep_kr, htrace_kr,
-      Circuit.kraus_done, Matrix.one_mul]
-    obtain ⟨f, hf⟩ := exists_outcome_kraus_seqMeasureCircuit sites hnodup corr _
-    rw [hf]
-    let x : Config X := fun s ↦ (f s (Finset.mem_toList.mpr (Finset.mem_univ s))).1
-    refine ⟨x, ?_⟩
-    have hproj : (Matrix.of fun y w : Config (fun s ↦ X s × Unit) ↦
-        if y = w ∧ ∀ s (hs : s ∈ sites), w s = f s hs then (1 : ℂ) else 0) =
-          Matrix.single (e.symm x) (e.symm x) 1 := by
-      ext y w
-      have hiff : (∀ s (hs : s ∈ sites), w s = f s hs) ↔ e.symm x = w :=
-        ⟨fun hall ↦ funext fun s ↦ (hall s (Finset.mem_toList.mpr (Finset.mem_univ s))).symm,
-          fun hw s _ ↦ (congrFun hw s).symm⟩
-      rw [Matrix.of_apply, Matrix.single_apply]
-      refine if_congr ⟨fun h ↦ ?_, fun h ↦ ⟨h.1.symm.trans h.2, hiff.mpr h.2⟩⟩ rfl rfl
-      exact ⟨(hiff.mp h.2).trans h.1.symm, hiff.mp h.2⟩
-    -- The correction carries the measured outcome to `x₀`.
-    have hcol : ∀ y, piKronecker (corr f) y (e.symm x) = if y = e.symm x₀ then 1 else 0 := by
-      intro y
-      have hs : ∀ s, corr f s (y s) (e.symm x s) = if y s = e.symm x₀ s then 1 else 0 := fun s ↦ by
-        refine (swapUnitMatrix_apply _ _ _ _).trans (if_congr ?_ rfl rfl)
-        change Equiv.swap (x s) (x₀ s) (y s).1 = x s ↔ y s = (x₀ s, ())
-        rw [Equiv.swap_apply_eq_iff, Equiv.swap_apply_left, Prod.ext_iff]
-        simp
-      simp only [piKronecker_apply, hs, Finset.prod_ite_zero, Finset.prod_const_one,
-        Finset.mem_univ, true_imp_iff, funext_iff]
-    rw [hproj]
-    ext y z
-    rw [mul_basisInclusion_apply, conjTranspose_basisInclusion_mul_apply]
-    by_cases hz : z = x
-    · subst hz
-      refine (Matrix.mul_single_apply_same _ _ _ _ _).trans ?_
-      rw [mul_one]
-      refine (hcol _).trans ?_
-      simp [Matrix.single_apply, eq_comm]
-    · simp [Ne.symm hz, Matrix.mul_apply]
-  choose x hx using hkraus
-  have heff : ∑ p : cTot.Index, (cTot.kraus KrausGate.ev p)ᴴ * cTot.kraus KrausGate.ev p = 1 :=
-    KrausFamily.isTP_iff_effect_eq_one.mp (cTot.isTP_krausFamily KrausGate.ev hcTotTP)
-  rw [hΦ_eq, Circuit.map, KrausFamily.map_apply]
-  calc
-    ∑ p : cTot.Index, cTot.kraus KrausGate.ev p * ρ * (cTot.kraus KrausGate.ev p)ᴴ
-      = ∑ p : cTot.Index,
-          ((cTot.kraus KrausGate.ev p)ᴴ * cTot.kraus KrausGate.ev p * ρ).trace •
-            Matrix.single x₀ x₀ 1 :=
-        Finset.sum_congr rfl fun p _ ↦ by
-          rw [hx p]
-          exact single_mul_mul_single_conj x₀ (x p) ρ
-    _ = (∑ p : cTot.Index,
-          ((cTot.kraus KrausGate.ev p)ᴴ * cTot.kraus KrausGate.ev p * ρ).trace) •
-            Matrix.single x₀ x₀ 1 := Finset.sum_smul.symm
-    _ = ((∑ p : cTot.Index,
-          (cTot.kraus KrausGate.ev p)ᴴ * cTot.kraus KrausGate.ev p) * ρ).trace •
-            Matrix.single x₀ x₀ 1 := by rw [← Matrix.trace_sum, ← Matrix.sum_mul]
-    _ = ρ.trace • Matrix.single x₀ x₀ 1 := by rw [heff, Matrix.one_mul]
+  let V (m : RegionConfig X Finset.univ) (s : S) : Matrix (X s) (X s) ℂ :=
+    (Equiv.swap (x₀ s) (m ⟨s, Finset.mem_univ s⟩)).permMatrix ℂ
+  obtain ⟨Φ, hΦ, ι, _, K, hK, hKm⟩ := exists_isQCccBlock_measure_correct (Γ := Γ) hX
+    (IsUnitaryCircuit.one _ _ 0) Finset.univ (V := V)
+    fun _ _ ↦ Equiv.Perm.permMatrix_mem_unitaryGroup _
+  have htp := hΦ.isQCccProtocol.isChannel.tp
+  -- After outcome `m` the corrected vector is supported on `x₀`.
+  have hbranch (v : Config X → ℂ) (p : ι) : ∃ z : ℂ, K p *ᵥ v = z • Pi.single x₀ 1 := by
+    obtain ⟨m, z, hz⟩ := hKm p
+    refine ⟨z * v fun s ↦ m ⟨s, Finset.mem_univ s⟩, funext fun x ↦ ?_⟩
+    rw [hz, Matrix.mul_one, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
+      piKronecker_permMatrix_mulVec, Pi.smul_apply, place_single_self_mulVec_apply, Pi.smul_apply]
+    by_cases hx : x = x₀
+    · subst hx; simp
+    · obtain ⟨s, hs⟩ := Function.ne_iff.mp hx
+      rw [ite_eq_right fun h ↦ hs ?_, Pi.single_eq_of_ne hx, smul_zero, smul_zero]
+      rw [← Equiv.apply_eq_iff_eq (Equiv.swap (x₀ s) (m ⟨s, Finset.mem_univ s⟩)),
+        h s (Finset.mem_univ s), Equiv.swap_apply_left]
+  have hpure (v : Config X → ℂ) : Φ (vecMulVec v (star v)) =
+      (vecMulVec v (star v)).trace • vecMulVec (Pi.single x₀ 1) (star (Pi.single x₀ 1)) := by
+    choose z hz using hbranch v
+    have hsum : Φ (vecMulVec v (star v)) =
+        (∑ p, z p * star (z p)) • vecMulVec (Pi.single x₀ 1) (star (Pi.single x₀ 1)) := by
+      rw [hK, Finset.sum_smul]
+      exact Finset.sum_congr rfl fun p _ ↦ by
+        rw [hz p, star_smul, smul_vecMulVec, vecMulVec_smul, smul_smul]
+    rw [← htp, hsum, Matrix.trace_smul, trace_vecMulVec]
+    simp
+  refine ⟨Φ, hΦ, fun ρ ↦ LinearMap.congr_fun (g := (Matrix.traceLinearMap _ ℂ ℂ).smulRight _)
+    (Matrix.linearMap_ext_of_posSemidef fun A hA ↦ ?_) ρ⟩
+  obtain ⟨r, v, rfl⟩ := Matrix.posSemidef_iff_eq_sum_vecMulVec.mp hA
+  rw [map_sum, map_sum]
+  exact Finset.sum_congr rfl fun i _ ↦ hpure (v i)
 
 /-- **Every eventually trace-one sequence converts to the trivial product state in depth `0`.**
 On `Geometry.ring N` with local qudit dimension `d ≥ 1`, fixed non-environment dimension bound `d`,

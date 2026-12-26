@@ -317,7 +317,6 @@ theorem activeSectorTraceMatrix_eq_one_of_literal_ZCL
     (hinactive : ∀ k, p k = 0 → ∀ beta, F.leftTensor k beta = 0)
     (hK_normal : MPTensor.IsNormalTensor K) [Nonempty (F.ActiveSector p)] :
     Subsingleton (F.ActiveSector p) ∧ ∀ k h, F.activeSectorTraceMatrix p k h = 1 := by
-  have : NeZero D := ⟨hK_normal.bondDim_ne_zero⟩
   have hT23 : F.activeSectorTraceMatrix p ^ 2 = F.activeSectorTraceMatrix p ^ 3 := by
     simpa using (F.activeSectorTraceMatrix_smul_relations p
       (fun k hk beta _ ↦ by rw [hinactive k hk beta, Matrix.trace_zero, zero_mul]) hpos 1

@@ -5,8 +5,7 @@ The patch energy estimate has the form
 $\langle\phi,H\phi\rangle-E_0\le C_E\kappa^2$, where
 $C_E=36q^2J$ depends only on the fixed physical parameters.
 The following scalar choice depends only on $q$, $J$ and $\Delta$, and is
-made before the regions, radius and minimizing densities are chosen. It does
-not establish the energy estimate itself.
+made before the regions, radius and minimizing densities are chosen.
 
 \begin{definition}[The filter exponent]
     \label{def:peps_patch_filter_exponent}
@@ -39,12 +38,8 @@ not establish the energy estimate itself.
     If $C_E>0$ and $\Delta>0$, in particular if $q\ge1$ and $J,\Delta>0$, then
     $\kappa>0$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The first entry of the minimum gives $\kappa\le1/2$. If $C_E=0$, the
-    energy bound reads $0\le\Delta/1024$. If $C_E>0$, then
-    $\kappa'^2\le\kappa^2\le\Delta/(1024C_E)$ by the second entry. Both
-    entries are positive when $C_E,\Delta>0$.
+\begin{proof}\leanok
+    The minimum has first entry $1/2$, and its second gives $\kappa^2\le\Delta/(1024C_E)$ if $C_E>0$.
 \end{proof}
 
 For interactions of range $R$, an extension beyond the source, the same
@@ -84,5 +79,3 @@ Definition~\ref{def:peps_range_patch_energy_constant} in place of $36q^2J$.
 
 This is the parameter choice in
 \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L339-L365}{the patch construction}.
-The conversion of a proved excess-energy bound into marginal trace-norm
-bounds uses the original full-system gap and is a separate result.

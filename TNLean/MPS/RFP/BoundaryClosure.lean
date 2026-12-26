@@ -253,7 +253,7 @@ theorem WordTupleSpanTop.exists_physicalObservableTransfer_rankOne
         Matrix.trace (l * ((blockInclusion dim j)ᴴ * X * blockInclusion dim j)) •
           (blockInclusion dim j * R * (blockInclusion dim j)ᴴ) := by
   classical
-  set V := blockInclusion dim j with hV
+  set V := blockInclusion dim j
   have hmem (M : Matrix (Fin (dim j)) (Fin (dim j)) ℂ) : V * M * Vᴴ ∈ Submodule.span ℂ
       (Set.range fun σ : Fin L → Fin d ↦ Kraus.evalWord (directSumTensor B) (List.ofFn σ)) := by
     let Φ : ((k : Fin r) → Matrix (Fin (dim k)) (Fin (dim k)) ℂ) →ₗ[ℂ]

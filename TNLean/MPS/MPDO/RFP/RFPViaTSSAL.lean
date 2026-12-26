@@ -16,8 +16,7 @@ import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 This file proves Proposition `propsimple` under the explicit normalization
 condition that every positive-length MPO has nonzero trace.  This condition is
 implicit in the source's density-operator language.  A BNT-refined
-horizontal form supplies it as a corollary, yielding the previously exposed
-horizontal-form specialization.
+horizontal form supplies it as a corollary.
 
 The SAL proof first establishes the two exact finite-chain identities obtained
 by transferring one site across a bipartition and applies mutual-information data
@@ -318,7 +317,7 @@ theorem mutualInformation_bipartition_eq_of_local_transfers
             (bipartitionedNormalizedMPO M N (a + 1) (b + 2) hIn))
           ((refineFirstBlock_isChannel hT a).tensorMapBoth_posSemidef
             (coarsenFirstBlock_isChannel hS b) hρ).isHermitian :=
-        (Entropy.mutualInformation_congr hforward _ _).symm
+        by simp only [hforward]
       _ ≤ _ := hforward_le
   have hρσ :
       mutualInformation
@@ -331,7 +330,7 @@ theorem mutualInformation_bipartition_eq_of_local_transfers
             (bipartitionedNormalizedMPO M N (a + 2) (b + 1) hOut))
           ((coarsenFirstBlock_isChannel hS a).tensorMapBoth_posSemidef
             (refineFirstBlock_isChannel hT b) hσ).isHermitian :=
-        (Entropy.mutualInformation_congr hbackward _ _).symm
+        by simp only [hbackward]
       _ ≤ _ := hbackward_le
   exact le_antisymm hρσ hσρ
 

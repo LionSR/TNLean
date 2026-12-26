@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
@@ -79,7 +80,7 @@ If two periodic tensors (same bond dimension) are gauge-phase equivalent,
 they must have the same period.
 
 arXiv:0909.5347, via eigenvalue uniqueness (Wolf Theorem 6.3). This is the
-load-bearing step of the substitute proof route for different-period decay — the
+main step of the substitute proof route for different-period decay — the
 peripheral spectrum in place of the paper's lcm-blocking and one-site translation
 argument — documented in docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex. -/
 private theorem period_eq_of_gaugePhaseEquiv_of_isPeriodic
@@ -260,9 +261,9 @@ private theorem gaugePhaseEquiv_blockTensor
 
 /-- A periodic tensor has nonzero blocked self-overlap limit after blocking by
 its period; the limit is the period itself. This restates
-`periodicSelfOverlap_tendsto` for the blocked tensor. -/
+`IsSpectrallyPeriodic.tendsto_mpvOverlap_self` for the blocked tensor. -/
 private theorem blockTensor_selfOverlap_tendsto_of_isPeriodic
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
+    (A : MPTensor α (Fin D)) {m : ℕ}
     (hP : IsPeriodic m A) :
     Tendsto
       (fun N => mpvOverlap (α := (Fin m → α))
@@ -271,7 +272,7 @@ private theorem blockTensor_selfOverlap_tendsto_of_isPeriodic
       atTop (nhds (m : ℂ)) := by
   have : NeZero D := ⟨hP.bondDim_ne_zero⟩
   have hSelf : Tendsto (fun N => mpvOverlap A A (m * N)) atTop (nhds (m : ℂ)) :=
-    periodicSelfOverlap_tendsto A hP
+    hP.isSpectrallyPeriodic.tendsto_mpvOverlap_self
   refine hSelf.congr' ?_
   filter_upwards with N
   rw [mpvOverlap_block_self_eq]

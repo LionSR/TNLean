@@ -13,10 +13,10 @@ The replica limit is taken at a fixed physical size, before the size varies.
     amplified gap. At a charge round $s$ and a charge probability $p$, let $\mu$ be the mean
     energy, $\mathcal E$ the energy error, and
     $E_{\rm def}=(\mu-e)/(g/2)$, where $e,r\in\mathbb R$. If
-    \begin{align}
+    \begin{align*}
         E_{\rm def} & \leq\frac{e+C_{\rm en}a^2\ell_q^{e_{\rm en}}\mathcal E+r}{g/2},
-                    & |C_{\rm en}|a^2\ell_q^{e_{\rm en}}\mathcal E & \leq\mathrm{cap},\notag
-    \end{align}
+                    & |C_{\rm en}|a^2\ell_q^{e_{\rm en}}\mathcal E & \leq\mathrm{cap},
+    \end{align*}
     where $\mathrm{cap}$ is the right-hand side of
     (\ref{eq:al_scan_actual_charge_energy_coefficients}), then
     \begin{align}
@@ -24,11 +24,9 @@ The replica limit is taken at a fixed physical size, before the size varies.
         \label{eq:arealaw-generic-selected-energy}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since the energy-error integral is nonnegative, replacing the signed round-energy
-    coefficient by its absolute value increases the numerator; substituting $\mathrm{cap}$
-    and dividing by $g/2>0$ gives (\ref{eq:arealaw-generic-selected-energy}).
+\begin{proof}\leanok
+    Since $\mathcal E\ge0$, $C_{\rm en}a^2\ell_q^{e_{\rm en}}\mathcal E\le|C_{\rm en}|a^2\ell_q^{e_{\rm en}}\mathcal E
+    \le\mathrm{cap}$; divide by $g/2>0$.
 \end{proof}
 
 
@@ -48,27 +46,23 @@ The replica limit is taken at a fixed physical size, before the size varies.
     round $s_k$ and $p_k\in[p_0,p_1]$ satisfy (\ref{eq:arealaw-charge-selection}), the
     defect $E_{{\rm def},k}=(\mu_k-e_t)/(g/2)$ is nonnegative, and for every
     $0<\tau\leq\frac12$,
-    \begin{align}
+    \begin{align*}
         -\frac{\log N_k^2}{k}
          & \geq4S'-6\left(\tau\log d+\frac{h(\tau)}a\right)
         -\frac{3E_{{\rm def},k}}{\tau}\max\{0,2S'\}-R_k^{(4/K)}.
-        \label{eq:arealaw-source-rough-lower}
-    \end{align}
+    \end{align*}
     Here $R_k^{(4/K)}\to0$ is the remainder
     (\ref{eq:actual_rough_weight_label_remainder}) with constants $c_L,C_f$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_scan_target_typical_window,thm:al_global_schmidt_bell_prevector,thm:al_positive_prefix_entropy_transfer,thm:al_scan_actual_rough_upper,thm:arealaw-physical-endpoint-loss,thm:arealaw-actual-selected-energy,thm:actual_supplied_rough_lower_weight,thm:al_scan_actual_charge_energy_coefficients,thm:arealaw-generic-selected-energy}
-    Constructing one truncated ground vector and typical window
-    (Lemma~\ref{thm:al_scan_target_typical_window}) and one global Schmidt--Bell prevector
-    (Lemma~\ref{thm:al_global_schmidt_bell_prevector}) transfers the prefix entropy bounds via
-    Lemma~\ref{thm:al_positive_prefix_entropy_transfer}, giving the rough upper
-    (Lemma~\ref{thm:al_scan_actual_rough_upper}), endpoint (Lemma~\ref{thm:arealaw-physical-endpoint-loss}),
-    and rough lower (Lemma~\ref{thm:actual_supplied_rough_lower_weight}) bounds with vanishing
-    replica remainders. Charge selection on $[p_0,p_1]$ (Lemma~\ref{thm:arealaw-actual-selected-energy})
-    combined with Lemmas~\ref{thm:al_scan_actual_charge_energy_coefficients} and \ref{thm:arealaw-generic-selected-energy}
-    then yields all conclusions at the same selected point.
+    Take one truncated ground vector (Lemma~\ref{thm:al_scan_target_typical_window}) and one Schmidt--Bell prevector
+    (Lemma~\ref{thm:al_global_schmidt_bell_prevector}). With the prefix entropies of
+    Lemma~\ref{thm:al_positive_prefix_entropy_transfer}, Lemmas~\ref{thm:al_scan_actual_rough_upper},
+    \ref{thm:arealaw-physical-endpoint-loss}, and~\ref{thm:actual_supplied_rough_lower_weight} give the rough upper,
+    endpoint, and rough lower bounds with vanishing remainders. Select the charge on $[p_0,p_1]$ by
+    Lemma~\ref{thm:arealaw-actual-selected-energy}, and there use
+    Lemmas~\ref{thm:al_scan_actual_charge_energy_coefficients} and \ref{thm:arealaw-generic-selected-energy}.
 \end{proof}
 
 
@@ -84,14 +78,13 @@ The replica limit is taken at a fixed physical size, before the size varies.
     $G\leq C_t(\log n)^{C_l}$, and put
     $B_{\rm rough}=2\log d-\log z+4(B_{\rm sh}/z+1+3nD\log q)$. For every real sequence
     $R_k\to0$ and all sufficiently large $k$,
-    \begin{align}
+    \begin{align*}
         \frac{2(C_1+1)}{4nm\epsilon}
         \bigl(B_{\rm rough}+8nm\,Ga^{1/4}+R_k\bigr)
                & \leq\delta,
                & \delta      & =C_\delta\epsilon^{-1}
         \left(n^{e-\mu}+a^{1/4}(\log n)^{C_l}\right),
-        \label{eq:arealaw-rough-principal-density}
-    \end{align}
+    \end{align*}
     where $a=4/K$ and $\epsilon=n^{-\nu}$.
 \end{lemma}
 \begin{proof}
@@ -114,11 +107,11 @@ The replica limit is taken at a fixed physical size, before the size varies.
     $\delta=C_\delta\epsilon^{-1}\bigl(n^{e-\mu}+a_n^{1/4}(\log n)^{C_l'}\bigr)$.
     If $0\leq\rho\leq\delta$, $\epsilon\leq p\leq\min\{2\epsilon,1\}$ and
     $e_{\rm tr}\le n^{-1000}$, then
-    \begin{align}
+    \begin{align*}
         \frac1\gamma\Bigl(e_{\rm tr}+16C n^{\ell}D_n^2(\log n)^{C_l}
         \bigl((1-p)\rho^{1/8}+(1-p)n^{-100}+p\bigr)\Bigr)
-         & \leq(1+\gamma^{-1})n^{-\nu/2}.\notag
-    \end{align}
+         & \leq(1+\gamma^{-1})n^{-\nu/2}.
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -139,13 +132,13 @@ The replica limit is taken at a fixed physical size, before the size varies.
     $C=(8C_e+12\log q+30)\bigl(5+\tfrac14\log2\bigr)$. There is $N$ such that, for all
     $n\geq N$, $e_*<e\leq e_0$, $0\leq\tau\leq1$ and $z>0$ with $z\geq1-n^{-100}$, with
     $L_n,K_n,D_n,a_n$ as in (\ref{eq:al_principal_energy_scales}),
-    \begin{align}
+    \begin{align*}
          & 7(n^{3/5}-\log z)-\log z
         +\frac4z\bigl(C_e(nL_n^e+n)+n^{-247}\bigr)
-        +4(1+3nD_n\log q)\notag                                      \\
+        +4(1+3nD_n\log q)                                      \\
          & \qquad+\frac{6h(\tau)}{a_n}+n^{-247}
-        \leq Cn^{1+(1-\ell)e}.\notag
-    \end{align}
+        \leq Cn^{1+(1-\ell)e}.
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -180,18 +173,14 @@ The replica limit is taken at a fixed physical size, before the size varies.
         \label{eq:arealaw-source-bootstrap-improvement}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:fixed_weight_four_transport_smallness,thm:scanner_rounded_admissibility,thm:arealaw-source-rough-comparison,thm:arealaw-rough-selected-density,thm:arealaw-bootstrap-selected-energy,thm:arealaw-bootstrap-restored-budget,thm:arealaw-target-entropy-transfer,thm:area_law_selected_schmidt_entropy_bounds,thm:area_law_rough_typical_entropy_absorption}
-    By Lemmas~\ref{thm:fixed_weight_four_transport_smallness} and \ref{thm:scanner_rounded_admissibility},
     Lemmas~\ref{thm:arealaw-source-rough-comparison}, \ref{thm:arealaw-rough-selected-density},
-    and \ref{thm:arealaw-bootstrap-selected-energy} apply at the selected point. Setting
-    $\tau=n^{-\nu/4}$ in the rough comparisons gives relative loss $6(\tau+E_{\rm def}/\tau)$ with
-    vanishing replica remainders; substituting the Schmidt entropy bound
-    (Lemma~\ref{thm:area_law_selected_schmidt_entropy_bounds}), absorbing typical errors
-    (Lemma~\ref{thm:area_law_rough_typical_entropy_absorption}), restoring $\Omega$ via
-    Lemma~\ref{thm:arealaw-target-entropy-transfer}, and applying
-    Lemma~\ref{thm:arealaw-bootstrap-restored-budget} yields (\ref{eq:arealaw-source-bootstrap-improvement}).
+    and~\ref{thm:arealaw-bootstrap-selected-energy} hold at the selected point
+    (Lemmas~\ref{thm:fixed_weight_four_transport_smallness}, \ref{thm:scanner_rounded_admissibility}); $\tau=n^{-\nu/4}$
+    gives relative loss $6(\tau+E_{\rm def}/\tau)$. Insert Lemma~\ref{thm:area_law_selected_schmidt_entropy_bounds}, absorb
+    typical errors (Lemma~\ref{thm:area_law_rough_typical_entropy_absorption}), restore $\Omega$
+    (Lemma~\ref{thm:arealaw-target-entropy-transfer}), and apply Lemma~\ref{thm:arealaw-bootstrap-restored-budget}.
 \end{proof}
 
 \begin{lemma}[Entropy of a safe rectangle and its shells]
@@ -205,10 +194,10 @@ The replica limit is taken at a fixed physical size, before the size varies.
     $Q$ a safe rectangle of size $s$, $n\geq s$, $1\leq L\leq s$ with
     $(D_0+1)L\leq D_0s$, and $e\geq b$. If every safe rectangle $Q'$ satisfies
     $S_\Omega(A\cap Q')\leq C_{\rm box}\operatorname{size}(Q')^{1+e}$, then
-    \begin{align}
-        S_\Omega(A\cap Q)                  & \leq C_en^{1+e},                         \notag \\
-        S_\Omega\bigl(A\cap(Q^{+j}\setminus Q)\bigr) & \leq C_e(nL^e+n)\qquad(0\leq j\leq L).\notag
-    \end{align}
+    \begin{align*}
+        S_\Omega(A\cap Q)                  & \leq C_en^{1+e}, \\
+        S_\Omega\bigl(A\cap(Q^{+j}\setminus Q)\bigr) & \leq C_e(nL^e+n)\qquad(0\leq j\leq L).
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -261,15 +250,12 @@ The replica limit is taken at a fixed physical size, before the size varies.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_box_children,thm:arealaw-box-supremum-small-sizes}
-    For any $D$-safe rectangle $Q$ of size $s\geq2$, Lemma~\ref{thm:area_law_box_children} ($M=2$)
-    partitions $Q$ into at most $4$ child rectangles $Q_i$ of size $\le r=\lceil s/2\rceil$.
-    Since $D\ge3$ and $s\ge2$ imply $(D+1)r\le Ds$, each $Q_i\subseteq Q$ has distance $>Ds\ge(D+1)\operatorname{size}(Q_i)$
-    from $Z$ and is $(D+1)$-safe. Subadditivity gives
-    \begin{align}
-        S_\Omega(A\cap Q) & \leq \sum_i S_\Omega(A\cap Q_i) \leq 4Cr^p \leq 4Cs^p,
-        \notag
-    \end{align}
-    and Lemma~\ref{thm:arealaw-box-supremum-small-sizes} with $N=2$ yields (\ref{eq:arealaw-box-clearance-comparison}).
+    Lemma~\ref{thm:area_law_box_children} ($M=2$) partitions a $D$-safe $Q$ of size $s\ge2$ into at most $4$ rectangles
+    $Q_i$ of size $\le r=\lceil s/2\rceil$. As $D\ge3$, $(D+1)r\le Ds$, so each $Q_i$ is $(D+1)$-safe, and
+    \begin{align*}
+        S_\Omega(A\cap Q) & \leq \sum_i S_\Omega(A\cap Q_i) \leq 4Cr^p \leq 4Cs^p.
+    \end{align*}
+    Use Lemma~\ref{thm:arealaw-box-supremum-small-sizes} with $N=2$.
 \end{proof}
 
 \begin{lemma}[Uniform physical one-step improvement]
@@ -288,16 +274,12 @@ The replica limit is taken at a fixed physical size, before the size varies.
         \label{eq:arealaw-physical-box-step}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:bootstrap_scanner_exponents,thm:arealaw-source-bootstrap-entropy,thm:arealaw-weak-rectangle-source-entropy,thm:arealaw-box-supremum-powers,thm:arealaw-box-supremum-small-sizes,thm:rectangle_bootstrap_scanner_geometry}
-    Applying Lemmas~\ref{thm:arealaw-box-supremum-powers},
-    \ref{thm:arealaw-weak-rectangle-source-entropy} ($b=e_*$), and
-    \ref{thm:arealaw-source-bootstrap-entropy} to the rectangle scanner of
-    Lemma~\ref{thm:rectangle_bootstrap_scanner_geometry} with $n=24s$ and exponents from
-    Definition~\ref{def:bootstrap_scanner_exponents} bounds $S_\Omega(A\cap Q)$ for large $s$
-    (converting $n$ to $s$ with factor $\le24^2$), and Lemma~\ref{thm:arealaw-box-supremum-small-sizes}
-    extends the bound to all $r\ge1$.
+    Apply Lemmas~\ref{thm:arealaw-box-supremum-powers}, \ref{thm:arealaw-weak-rectangle-source-entropy} ($b=e_*$), and
+    \ref{thm:arealaw-source-bootstrap-entropy} to the scanner of Lemma~\ref{thm:rectangle_bootstrap_scanner_geometry} with
+    $n=24s$ and the exponents of Definition~\ref{def:bootstrap_scanner_exponents}; passing from $n$ to $s$ costs a factor
+    $\le24^2$. For small $s$ use Lemma~\ref{thm:arealaw-box-supremum-small-sizes}.
 \end{proof}
 
 \begin{theorem}[Physical safe-box bound at the fixed exponent]
@@ -306,19 +288,15 @@ The replica limit is taken at a fixed physical size, before the size varies.
     \leanok
     For $q\geq1$, $R\in\mathbb N$, $J\geq0$, and $\Delta>0$, there exists $C>0$
     uniform in integers $D_0>2R+10$ and $r\ge1$ such that
-    \begin{align}
+    \begin{align*}
         F_{\rm box}(r) & \leq Cr^{1+e_*}, & e_* & =2\cdot10^{-6}.
-        \label{eq:arealaw-physical-box-fixed-exponent}
-    \end{align}
+    \end{align*}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_law_initial_box,thm:area_law_box_entropy_bounds,thm:arealaw-physical-box-step}
-    Combine the uniform initial exponent $e_0\in(0,1)$ of Theorem~\ref{thm:area_law_initial_box},
-    the quadratic volume bound of Lemma~\ref{thm:area_law_box_entropy_bounds}, and the one-step
-    improvement (\ref{eq:arealaw-physical-box-step}) of Lemma~\ref{thm:arealaw-physical-box-step}
-    and iterate it finitely many times: each step multiplies the exponent error by
-    $1-\ell<1$, so the error falls to $e_*$.
+    Start from $e_0\in(0,1)$ of Theorem~\ref{thm:area_law_initial_box} (and
+    Lemma~\ref{thm:area_law_box_entropy_bounds}). Each use of Lemma~\ref{thm:arealaw-physical-box-step} multiplies the
+    exponent error by $1-\ell<1$, so finitely many reach $e_*$.
 \end{proof}
 
 For real $D_0>2R+10$, write $F_{\mathrm{box},D_0}(r)$ for the safe-box supremum

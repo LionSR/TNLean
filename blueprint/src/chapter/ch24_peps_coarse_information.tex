@@ -5,6 +5,10 @@ bounds the mutual information of the lattice sample $T$ of a bounded union of
 rectangles by reading $T$ as a template on the cut $\Lambda$ and applying the
 sublinear collar bound (\cite[Proposition~9.6]{OpenAI2026AreaLaw}) and its
 amplification.
+For a union $T$ of two rectangles and a set $E$ at distance more than $u^\beta$ from $T$ (green),
+\begin{tnmath}
+    \[ \graph[gap=.8]{ : face, green \face (-3.1,-2.4)..(7.4,5.9) \\ : face, white \face (-1.5,-1.5)..(5.5,2.9) \\ : face, white \face (1.3,-1.5)..(5.5,4.7) \\ : face, blue \face (0,0)..(4,1.4) \\ : face, blue \face (2.8,0)..(4,3.2) \\ T : text \at (1.5,.7) \\ E : text \at (-1.7,4.2) \\ u^\beta : arrow, <->, below \on (4,2.2)..(5.5,2.2) } \]
+\end{tnmath}
 
 \begin{definition}[Bounded unions of lattice boxes]
     \label{def:peps_box_union}
@@ -33,7 +37,7 @@ amplification.
         TNLean.PEPS.Approximation.IsBoxUnion.exists_template}
     \leanok
     \uses{def:peps_box_union,def:area_law_template}
-    If $T$ is a union of at most $N_0$ boxes, so is $T+d$ for any $d\in\mathbb Z^2$. If $T\ne\varnothing$ has $\operatorname{diam}_\infty T\le D$ with $D+1\le s_0$, $D\le n$, and $\max(C_{\rm tpl},0)N_0(s_0+1)\le n$, then $T$ is an $(n,s_0)$-template (Definition~\ref{def:area_law_template}) with closed-rectangle pieces.
+    If $T$ is a union of at most $N_0$ boxes, so is $T+d$ for any $d\in\mathbb Z^2$. If $T\ne\varnothing$ has $\operatorname{diam}_\infty T\le D$ with $D+1\le s_0$, $D\le n$, and $\max(C_{\rm tpl},0)N_0(s_0+1)\le n$, then $T$ is an $(n,s_0)$-template (Definition~\ref{def:area_law_template}) made of closed rectangles.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -76,14 +80,19 @@ amplification.
     \leanok
     \uses{def:peps_box_union,def:area_law_collar_bound,def:area_law_amplification_bound,def:peps_coarse_information_constants}
     Suppose the sublinear collar bound (Definition~\ref{def:area_law_collar_bound}) holds at $(q,R,J,\Delta,D_0,C_{\rm tpl})$ with $(C,N)$, and the amplification bound (Definition~\ref{def:area_law_amplification_bound}) holds at $(\max\{C,1\},1)$ with $(C_a,N_a)$. For $u\ge u_0(C_{\rm tpl},N_0,A_0,N,C_a,N_a)$ from (\ref{eq:peps_coarse_information_constants}), any unit ground vector $\Omega$ with gap $\Delta$ of an admissible range-$R$, bound-$J$ Hamiltonian on a finite induced domain $\Lambda$, any union $T$ of at most $N_0$ boxes with $\operatorname{diam}_\infty T\le A_0u$, any $X\subseteq\Lambda\cap T$, and any $E\subseteq\Lambda$ with $\operatorname{dist}_\infty(E,T)>u^{\beta_0}$,
-    \begin{align}
-        I_\Omega(X:E) & \le \max\{C_a,0\}. \notag
-    \end{align}
+    \begin{align*}
+        I_\Omega(X:E) & \le \max\{C_a,0\}.
+    \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:peps_box_union_template,def:peps_coarse_information_constants,thm:area_law_uniform_collar_threshold}
-    For $T\ne\varnothing$, set $A=\max(A_0,1)$, $c_1=(\max(C_{\rm tpl},0)+1)(N_0+1)$, $s_0=\lceil Au\rceil+1$, and $n=\lceil c_1(Au+3)\rceil$. Since $u\ge u_0\ge\max\{2,K_{\rm c}^{1/\varepsilon}\}$, Lemma~\ref{lem:peps_box_union_template} makes $T$ an $(n,s_0)$-template separated from the empty boundary of the cut $\Lambda$, with $u\le n\le K_{\rm c}u$ and $n^{1-\varepsilon}\le K_{\rm c}^{1-\varepsilon}u^{1-\varepsilon}\le u\le s_0$. Applying the collar bound and the amplification bound at $(\max(C,1),1)$ with $n\ge u\ge N_r$ gives $\lfloor n^{1-\varepsilon}\rfloor+2r<K_{\rm c}^{-\beta_0}n^{\beta_0}\le u^{\beta_0}$ by Lemma~\ref{thm:area_law_uniform_collar_threshold}, so $E\cap N_{2r}(S_0)=\varnothing$ and $I_\Omega(X:E)\le C_an^{-1}\le\max(C_a,0)$.
+    Let $T\ne\varnothing$, $A=\max(A_0,1)$, $c_1=(\max(C_{\rm tpl},0)+1)(N_0+1)$, $s_0=\lceil Au\rceil+1$, and
+    $n=\lceil c_1(Au+3)\rceil$. As $u\ge u_0\ge\max\{2,K_{\rm c}^{1/\varepsilon}\}$, $T$ is an $(n,s_0)$-template separated from
+    the empty boundary of the cut $\Lambda$ (Lemma~\ref{lem:peps_box_union_template}), $u\le n\le K_{\rm c}u$, and
+    $n^{1-\varepsilon}\le K_{\rm c}^{1-\varepsilon}u^{1-\varepsilon}\le u\le s_0$. By the collar bound and the amplification bound
+    at $(\max(C,1),1)$, as $n\ge u\ge N_r$, $\lfloor n^{1-\varepsilon}\rfloor+2r<K_{\rm c}^{-\beta_0}n^{\beta_0}\le u^{\beta_0}$
+    (Lemma~\ref{thm:area_law_uniform_collar_threshold}), so $E\cap N_{2r}(S_0)=\varnothing$ and
+    $I_\Omega(X:E)\le C_an^{-1}\le\max(C_a,0)$.
 \end{proof}
 
 \begin{definition}[Closed-form collar constants at range $R$]
@@ -112,7 +121,8 @@ amplification.
     \leanok
     \uses{def:area_law_amplification_bound,def:peps_collar_amplification_constants}
     For $q,R\in\mathbb N$, $J,C\in\mathbb R$, and $\Delta>0$,
-    the amplification bound at $(\max\{C,1\},1)$ holds with $(C_a(q,R,J,\Delta,C),N_a(q,R,J,\Delta,C))$.
+    the amplification bound at $(\max\{C,1\},1)$ holds with the constants
+    $C_a(q,R,J,\Delta,C)$ and $N_a(q,R,J,\Delta,C)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_amplification_explicit}
@@ -146,9 +156,11 @@ amplification.
     \end{align}
     for open, closed or half-open rectangle sides \cite[Proposition~3.1]{OpenAI2026PolynomialPEPS}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_coarse_information_finite_domain,lem:peps_box_union_of_intervals,lem:peps_box_union_template,thm:rectangular_domain_hamiltonian,thm:finite_product_entropy_relabel}
-    Lemma~\ref{lem:peps_box_union_of_intervals} shows that $T$ is a union of at most $N_0$ boxes. A translation of the lattice carries the open square to a finite induced domain and the Hamiltonian to one of range $1$ (Lemma~\ref{thm:rectangular_domain_hamiltonian}). It preserves box unions (Lemma~\ref{lem:peps_box_union_template}), diameters, distances and regional entropies (Lemma~\ref{thm:finite_product_entropy_relabel}), so Lemma~\ref{thm:peps_coarse_information_finite_domain} at $R=1$ gives (\ref{eq:peps_coarse_information}).
+    By Lemma~\ref{lem:peps_box_union_of_intervals} $T$ is a union of at most $N_0$ boxes. A translation gives a finite induced
+    domain and range $1$ (Lemma~\ref{thm:rectangular_domain_hamiltonian}), preserving box unions
+    (Lemma~\ref{lem:peps_box_union_template}), distances, and entropies (Lemma~\ref{thm:finite_product_entropy_relabel}). Apply
+    Lemma~\ref{thm:peps_coarse_information_finite_domain} at $R=1$.
 \end{proof}
 

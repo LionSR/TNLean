@@ -16,6 +16,7 @@ import TNLean.Algebra.InstanceShortcuts
 import QICLean.Analysis.TraceInequality.TraceMulBound
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.RussoDye
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # The exact finite transfer contraction of a two-wall trial
@@ -430,7 +431,6 @@ theorem uncleTwoWallTrialSource_normalized_norm_sq_tendsto
         (uncleTwoWallTrialSource A B R L N)‖ ^ 2 / ((N + 1 : ℕ) : ℝ) ^ 2) atTop
       (𝓝 ((uncleWallNormSlope A B R ρA * uncleWallNormSlope B A L ρB).re)) := by
   classical
-  have : NeZero a := Matrix.neZero_of_trace_eq_one htrA
   have : NeZero b := Matrix.neZero_of_trace_eq_one htrB
   have hBA := (mixedMapSpectralRadius_comm B A).trans_lt hAB
   obtain ⟨C, z, _, hz, hz1, hbound⟩ := uncleTwoWallTransfer_factorization_bound

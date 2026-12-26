@@ -1,12 +1,10 @@
 \subsection{Fixed points with time reversal and reflection}
 \label{sec:spt_mixed_fixed_points}
 
-The two conjugation actions in the classification have different origins
-\cite[Section~III.A, local TeX lines~1120--1130]{Cirac2021Matrix}.
-With $t,r:G\to\mathbb Z_2$ denoting the time-reversal and reflection parities
-and $C_p$ denoting complex conjugation at odd parity and the identity at even
-parity, scalar phases transform with $\beta=t$, whereas virtual matrices
-transform with $\alpha=t+r$.
+Let $t,r:G\to\mathbb Z_2$ be the time-reversal and reflection parities,
+and let $C_p$ be complex conjugation at odd parity and the identity at even
+parity. Scalar phases transform with $\beta=t$, whereas virtual matrices
+transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cirac2021Matrix}.
 
 \begin{definition}[Mixed symmetry of tensor letters]
     \label{def:spt_mixed_tensor_symmetry}
@@ -24,8 +22,10 @@ transform with $\alpha=t+r$.
         S_g(A)^i & =\sum_j U(g)_{ij}T_{t(g),r(g)}(A^j).
         \label{eq:spt_mixed_tensor_action}
     \end{align}
-    A tensor has mixed symmetry with phase $\phi(g)$ and virtual gauge $X_g$
-    when $S_g(A)^i=\phi(g)X_g^\dagger A^iX_g$.
+    A tensor has mixed symmetry with phase $\phi(g)$ and virtual gauge $X_g$ when
+    \begin{tnmath}
+        \[ \tn{ S_g(A) } = \phi(g)\,\tn{ X_g^\dagger & A & X_g }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The two symmetry parities]
@@ -79,11 +79,213 @@ transform with $\alpha=t+r$.
     when $t(g)=1$ and reversal of the physical site order when $r(g)=1$.
 \end{lemma}
 \begin{proof}\leanok
-    Conjugation commutes with transpose. Transpose reverses the two outer
-    factors of $X^\dagger M X$, giving the additional virtual conjugation.
-    Expanding the finite physical sums proves the composition law. Applying
-    the ordered-product identity and taking the trace gives the chain action.
+    Transposition exchanges the outer factors of $X^\dagger M X$ and so conjugates them once more. For the chain, take the trace of
+    the reversed product.
 \end{proof}
+
+\begin{definition}[Balanced tensor]
+    \label{def:balanced_tensor}
+    \lean{MPSTensor.IsBalanced}
+    \leanok
+    A tensor $A$ is balanced if there is a positive definite $\sigma$ with
+    \begin{tnmath}
+        \[ \sum_iA^i\sigma A^{i\dagger} = \tn{ A & \sigma) \\ \bar A & } = \tn{ \sigma) \\ } \qquad\qquad
+            \sum_iA^{i\dagger}\sigma A^i = \tn{ (\sigma & A \\ & \bar A } = \tn{ (\sigma \\ }. \]
+    \end{tnmath}
+\end{definition}
+
+\begin{theorem}[Balanced gauge]
+    \label{thm:balanced_gauge}
+    \lean{MPSTensor.exists_isBalanced_gauge_of_isNormal,
+        MPSTensor.IsBalanced.exists_unitary_gauge,
+        MPSTensor.IsBalanced.mixedTensorAction}
+    \leanok
+    \uses{def:balanced_tensor,def:spt_mixed_tensor_symmetry}
+    \begin{enumerate}
+        \item Every normal tensor of positive bond dimension has a nonzero multiple that is gauge
+              equivalent to a balanced tensor.
+        \item Let $A$ be normal, let $A$ and $B$ be balanced, and let \tninline{ \tn{ B } = c\,\tn{ X^{-1} & A & X } }. Then
+              $|c|=1$, and $X$ can be replaced by a unitary matrix.
+        \item If $A$ is balanced and $U(g)$ is unitary, then $S_g(A)$ is balanced.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:posDef_eigenvectors_gauge}
+    For~(1), if $\sum_iB^{i\dagger}B^i=\Id$ and $\sum_iB^i\rho B^{i\dagger}=\rho>0$, then $\rho^{-1/4}B^i\rho^{1/4}$ is balanced
+    with $\sigma=\rho^{1/2}$. For~(2), let $\tau$ belong to $B$. As positive eigenvectors for $|c|^{-2}$ of the transfer map of $A$
+    and its adjoint, $X\tau X^\dagger$ and $X^{-1\dagger}\tau X^{-1}$ are multiples of $\sigma$ and $|c|=1$
+    (Lemma~\ref{lem:posDef_eigenvectors_gauge}). So $P=XX^\dagger$ has $P\sigma P=s^2\sigma$, $s>0$,
+    $(\sigma^{1/2}P\sigma^{1/2})^2=(s\sigma)^2$ and $P=s\Id$. For~(3), transposition exchanges the equations, with
+    $\sigma^{\mathsf T}$; conjugation gives $\overline\sigma$.
+\end{proof}
+
+\begin{theorem}[Cocycles of a state with time reversal and reflection]
+    \label{thm:mixed_symmetry_cocycles}
+    \lean{MPSTensor.IsMixedSymmetricState,
+        MPSTensor.IsMixedSymmetricState.of_mpv_eq_smul,
+        MPSTensor.IsMixedSymmetricState.exists_gauge,
+        MPSTensor.IsMixedSymmetricState.exists_unitary_gauge,
+        MPSTensor.IsMixedSymmetricState.exists_cocycles,
+        MPSTensor.IsMixedSymmetricState.exists_isBalanced_cocycles,
+        MPSTensor.parityUnitaryClass_eq_of_mpv_eq_smul}
+    \leanok
+    \uses{thm:balanced_gauge,lem:spt_mixed_parity_composition}
+    Let $G$ be a group with parities $t,r$, let the matrices $U(g)$ be unitary with
+    $U(gh)=U(g)C_{t(g)}(U(h))$, and let $A$ be a normal tensor of positive bond dimension such that for
+    every $g$ and every $N\ge1$ the periodic vector of $S_g(A)$ is a multiple of the periodic vector of
+    $A$. Then a nonzero multiple of $A$ is gauge equivalent to a balanced tensor $B$ with
+    \begin{tnmath}
+        \[ \tn{ S_g(B) } = \phi(g)\,\tn{ X_g^\dagger & B & X_g }, \qquad\qquad
+            X_gC_{t(g)+r(g)}(X_h) = \omega(g,h)X_{gh}, \]
+    \end{tnmath}
+    where the $X_g$ are unitary, $\phi$ is a one-cocycle with values in $\mathrm U(1)$ for the action
+    $C_t$, and $\omega$ is a two-cocycle for the action $C_{t+r}$. The classes
+    $[\phi]\in H^1_t(G,\mathrm U(1))$ and $[\omega]\in H^2_{t+r}(G,\mathrm U(1))$ are the same for all
+    balanced normal tensors of the same bond dimension with proportional periodic vectors, and for all
+    choices of $\phi$ and $X$.
+
+    This is the classification of \cite[Section~III.A]{Cirac2021Matrix}. The source takes the gauges
+    to be unitary in every canonical form; for reflections this needs the balanced gauge
+    \cite{gap:rmp_reflection_unitary_gauge}.
+\end{theorem}
+\begin{proof}\leanok
+    By the fundamental theorem and Theorem~\ref{thm:balanced_gauge} $S_g(B)^i=c\,X^{-1}B^iX$ with a phase $c$ and $X$ unitary. By
+    Lemma~\ref{lem:spt_mixed_parity_composition}
+    \begin{tnmath}
+        \[ \tn{ S_{gh}(B) : mps, blue } = \phi(g)\,C_{t(g)}(\phi(h))\,\tn{ Y^\dagger & B & Y }, \qquad\qquad Y = X_gC_{t(g)+r(g)}(X_h). \]
+    \end{tnmath}
+    $B$ determines the phase, and the gauge up to a scalar $\omega(g,h)$, whose equation is associativity.
+
+    For another such tensor $B'^i=c\,W^\dagger B^iW$ one has $\phi'(g)=\phi(g)\,C_{t(g)}(c)/c$, and
+    $WX'_gC_{t(g)+r(g)}(W)^\dagger$, a multiple of $X_g$, has factor system $\omega'$.
+\end{proof}
+
+\begin{theorem}[Blocking of the classes]
+    \label{thm:mixed_symmetry_blocking}
+    \lean{MPSTensor.blockMixedMatrix, MPSTensor.mixedTensorAction_block,
+        MPSTensor.IsMixedSymmetric.block, MPSTensor.IsMixedSymmetric.exists_smul_block}
+    \leanok
+    \uses{def:spt_mixed_tensor_symmetry}
+    Let the symmetries act on $A$ with phases $\phi(g)$ and unitary gauges $X_g$. Then they act on the
+    tensor of a block of $L$ sites with phases $\phi(g)^L$ and the same gauges. Here a symmetry with
+    reflection acts on the block by the tensor power of the on-site matrix and the reversal of the
+    sites. If $G$ is finite, $\phi$ is a one-cocycle and $|G|$ divides $L$, then a multiple of modulus
+    one of the tensor of the block has the phases $1$ and the gauges $X_g$.
+
+    So the class in $H^2$ is unchanged by blocking, and the class in $H^1$ is not
+    \cite[Section~III.A]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    Transposition reverses products, so the actions on the letters multiply:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ S_g(A) & \cdots & S_g(A) } & = \phi(g)^L\,\tn{ X_g^\dagger & A & X_g & \cdots & X_g^\dagger & A & X_g } \\
+             & = \phi(g)^L\,\tn{ X_g^\dagger & A & \cdots & A & X_g }.
+        \end{align*}
+    \end{tnmath}
+    The product of $\phi(gh)=\phi(g)\,C_{t(g)}(\phi(h))$ over all $h$ gives $\phi(g)^{|G|}=C_{t(g)}(z)/z$. With $L=|G|m$ the
+    factor $z^{-m}$ removes the phases.
+\end{proof}
+
+\begin{definition}[Time reversal and reflection on invertible gauges]
+    \label{def:gauge_action}
+    \lean{SymmetryParity.scalarAct, SymmetryParity.gaugeAct,
+        SymmetryParity.conjGL, SymmetryParity.invTranspose}
+    \leanok
+    For parities $t,r$ let $\theta_{t,r}$ be the automorphism of $\GL_D(\C)$ which is the composition
+    of $Z\mapsto\bar Z$ if $t$ is odd and of $Z\mapsto(Z^{-1})^{\mathsf T}$ if $r$ is odd. On nonzero
+    scalars it is the composition of $z\mapsto\bar z$ and $z\mapsto z^{-1}$. On unitary matrices and
+    on scalars of modulus one it is $C_{t+r}$.
+\end{definition}
+
+\begin{lemma}[Twisted factor systems along a path]
+    \label{thm:twisted_path_classes}
+    \lean{SymmetryParity.exists_factor_eq_of_continuous_path,
+        SymmetryParity.exists_eq_of_continuous_path, SymmetryParity.gaugeAct_smul,
+        SymmetryParity.gaugeAct_comp, SymmetryParity.det_gaugeAct,
+        SymmetryParity.gaugeAct_of_unitary, SymmetryParity.symmetryLetter_gauge,
+        SymmetryParity.continuous_scalarAct, SymmetryParity.continuous_gaugeAct,
+        SymmetryParity.conjGL_val, SymmetryParity.conjGL_inv_val}
+    \leanok
+    \uses{def:gauge_action}
+    Let $G$ be a group with parities $t,r$ and write $\theta_g=\theta_{t(g),r(g)}$.
+    \begin{enumerate}
+        \item Let $V_s(g)\in\GL_D(\C)$, $D\ge1$, depend continuously on $s\in[0,1]$, and let
+              $V_s(g)\,\theta_g(V_s(h))=\omega_s(g,h)V_s(gh)$. Then there is
+              $\xi\colon G\to\C^\times$ with
+              $\omega_1(g,h)=\xi(g)\,\theta_g(\xi(h))\,\xi(gh)^{-1}\omega_0(g,h)$.
+        \item Let $G$ be finite, let $\varphi_s(g)\in\C^\times$ depend continuously on $s$, and let
+              $\varphi_s(gh)=\theta_g(\varphi_s(h))\varphi_s(g)$. Then there is $c\in\C^\times$ with
+              $\varphi_1(g)\,\theta_g(c)=c\,\varphi_0(g)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    With a continuous $D$th root $\beta_s(g)$ of $\det V_s(g)$,
+    \[ \omega_s(g,h)\,\beta_s(gh)\,\bigl[\beta_s(g)\,\theta_g(\beta_s(h))\bigr]^{-1} \]
+    is a $D$th root of unity, hence constant, and $\xi=\beta_1/\beta_0$. For~(2), with a continuous root $\gamma_s$ of order
+    $|G|$ of $P_s=\prod_k\varphi_s(k)=\theta_g(P_s)\varphi_s(g)^{|G|}$, also $\theta_g(\gamma_s)\varphi_s(g)\gamma_s^{-1}$ is
+    constant, and $c=\gamma_1/\gamma_0$.
+\end{proof}
+
+\begin{theorem}[The classes with time reversal and reflection along a path]
+    \label{thm:mixed_symmetry_path}
+    \lean{MPSTensor.parityUnitaryClass_eq_of_continuous_path,
+        MPSTensor.mixedTensorAction_gauge}
+    \leanok
+    \uses{thm:mixed_symmetry_cocycles,thm:continuous_gauge_path,thm:twisted_path_classes}
+    Let $G$ be finite, and let $A_s$, $s\in[0,1]$, be a continuous path of normal tensors of one bond
+    dimension $D\ge1$ whose periodic vectors are all invariant up to factors under $G$, as in
+    Theorem~\ref{thm:mixed_symmetry_cocycles}. Then the classes
+    $[\phi]\in H^1_t(G,\mathrm U(1))$ and $[\omega]\in H^2_{t+r}(G,\mathrm U(1))$ of the state of
+    $A_0$ are equal to those of the state of $A_1$.
+\end{theorem}
+\begin{proof}\leanok
+    By the fundamental theorem and Lemma~\ref{thm:continuous_gauge_path}, with $\varphi_s$ and $V_s$ continuous,
+    \begin{tnmath}
+        \[ \tn{ S_g(A_s) : mps, gray } = \varphi_s(g)\,\tn{ V_s(g)^{-1} : matrix, orange & A_s : mps, gray & V_s(g) : matrix, orange }. \]
+    \end{tnmath}
+    As $S_g$ takes a gauge $Z$ to $\theta_g(Z)$ and gauges are unique up to scalars, Lemma~\ref{thm:twisted_path_classes}
+    applies. For $B^i=c\,Z^{-1}A_0^iZ$ with phases $\phi$ and gauges $X_g$, $\phi(g)\,c=C_{t(g)}(c)\varphi_0(g)$ and
+    $ZX_g\in\C^\times V_0(g)\theta_g(Z)$. Divide the coboundaries by their moduli.
+\end{proof}
+
+\begin{theorem}[The signs of reflection and time reversal along a path]
+    \label{thm:index_path}
+    \lean{MPSTensor.timeReversal_index_eq_of_continuous_path,
+        MPSTensor.reflection_index_eq_of_continuous_path,
+        MPSTensor.exists_mul_map_star_eq_smul_of_timeReversal_gauge,
+        MPSTensor.transpose_eq_or_eq_neg_of_reflection_gauge,
+        MPSTensor.aklt_timeReversal_index_of_continuous_path,
+        MPSTensor.aklt_reflection_index_of_continuous_path}
+    \leanok
+    \uses{thm:time_reversal_index,thm:reflection_index}
+    Let $A_s$, $s\in[0,1]$, be a continuous path of normal tensors of one bond dimension $D\ge1$.
+    Suppose that for every $s$ the reflected tensor, or the time-reversed tensor with $P\bar P=\Id$, is
+    gauge equivalent to $A_s$ up to a factor $\zeta\ne0$:
+    \begin{tnmath}
+        \[ \tn{ A_s^{T} : mps, gray } = \zeta\,\tn{ V^{-1} : matrix, orange & A_s : mps, gray & V : matrix, orange } \qquad\text{or}\qquad
+            \tn{ P : gate, yellow \\ \bar A_s : mps, gray } = \zeta\,\tn{ V^{-1} : matrix, orange & A_s : mps, gray & V : matrix, orange }. \]
+    \end{tnmath}
+    If $X$ and $Y$ are unitary matrices $V$ with this property at $s=0$ and at $s=1$,
+    then $X\bar X=Y\bar Y$.
+
+    In particular a path of this kind that starts at the AKLT tensor ends at a tensor with
+    $Y\bar Y=-\Id$. This is the separation of phases by the sign in
+    \cite[Section~IV.C, lines~2013--2055]{Schuch2011Phases}, for a fixed bond dimension
+    \cite{gap:rmp_mixed_symmetry_path_scope}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:continuous_gauge_path,thm:aklt_time_reversal_reflection}
+    Take $V_s$ continuous (Lemma~\ref{thm:continuous_gauge_path}). Time reversal applied twice gives $V_s\bar V_s=c_s\Id$ with
+    $c_s$ real, as $V_s$ and $\bar V_s$ commute; reflection applied twice gives $V_s^{\mathsf T}=c_sV_s$ with $c_s=\pm1$. The sign
+    of $c_s$, which is that of $X\bar X$, is constant.
+\end{proof}
+
+Theorem~\ref{thm:mixed_symmetry_path} is the invariance half of the classification in
+\cite[Section~III.A]{Cirac2021Matrix}, for paths of tensors of a fixed bond dimension. For on-site
+symmetries Theorem~\ref{thm:spt_gapped_path_class} treats gapped paths of Hamiltonians. The converse,
+that two states with the same classes are joined by a symmetric path, is not proved here for
+symmetries containing time reversal or reflection \cite{gap:rmp_mixed_symmetry_path_scope}.
 
 \begin{lemma}[Mixed-symmetry dimer fixed points]
     \label{thm:spt_mixed_fixed_point}
@@ -109,10 +311,7 @@ transform with $\alpha=t+r$.
     $A^{(a,b)}=D^{-1/2}\ket a\bra b$ is injective and has a rank-one
     idempotent transfer map. Let $P$ swap the two physical dimer factors and
     define
-    \begin{align}
-        U(g) & =\phi(g)(\overline{X_g}\otimes X_g)P^{r(g)}.
-        \label{eq:spt_mixed_fixed_point_action}
-    \end{align}
+    $U(g)=\phi(g)(\overline{X_g}\otimes X_g)P^{r(g)}$.
     Then every $U(g)$ is unitary, $U(1)=\Id$, and
     $U(gh)=U(g)C_{t(g)}(U(h))$. The tensor has the mixed symmetry
     $S_g(A)^i=\phi(g)X_g^\dagger A^iX_g$. Its periodic $N$-site vector
@@ -123,15 +322,46 @@ transform with $\alpha=t+r$.
     character has the same class $[\omega]\in H^2_{t+r}(G,\mathrm U(1))$.
 \end{lemma}
 \begin{proof}\leanok
-    The coefficient of $E_{xy}$ in $X_g^\dagger E_{ab}X_g$ is
-    $\overline{(X_g)_{ax}}(X_g)_{by}$. Swapping the two column indices of
-    $U(g)$ compensates for transposition of the tensor letter. This proves
-    the local symmetry directly. The matrix-unit letters are linearly
-    independent, so composing local symmetries proves the physical group law:
-    the virtual factor $\omega(g,h)$ cancels with its conjugate.
-    Unitarity follows from the tensor product and permutation factors.
-    The gauges cancel around a periodic chain, leaving $\phi(g)^N$.
-    Finally injectivity makes two implementing gauges scalar multiples of
-    each other. Unitarity makes those scalars phases, and their twisted
-    coboundary identifies the circle-coefficient cohomology classes.
+    For $r(g)=1$
+    \begin{tnmath}
+        \[ S_g(A) = \frac{\phi(g)}{\sqrt D}\,\tn{ \bar X_g : gate & X_g : gate \\ \times & \\ \times & \\ \lrcorner & \llcorner }
+            = \frac{\phi(g)}{\sqrt D}\,\tn{ \bar X_g : gate & X_g : gate \\ \lrcorner & \llcorner }
+            = \frac{\phi(g)}{\sqrt D}\,\tn{ X_g^\dagger & \lrcorner & \llcorner & X_g } \]
+    \end{tnmath}
+    where the upper crossing is $P$ and the lower one transposes the letter. The $U(g)$ compose to the group law, as
+    $\omega(g,h)$ cancels with its conjugate. By injectivity unitary gauges differ by phases, whose twisted coboundary
+    relates their factor systems.
+\end{proof}
+
+\begin{theorem}[Cohomology of elementary abelian 2-groups with a parity]
+    \label{thm:parity_cohomology_elementary_abelian}
+    \lean{ParityCohomology.nonempty_H2_addEquiv,
+        ParityCohomology.nonempty_H1_addEquiv,
+        ParityCohomology.card_H2_mul_card_H1_eq}
+    \leanok
+    Let $G$ be a group of order $2^n$ in which every element squares to one, and let
+    $\varepsilon\colon G\to\Z_2$ be a nontrivial homomorphism. Let $g$ act on $\mathrm U(1)$ by complex
+    conjugation if $\varepsilon(g)=1$ and trivially otherwise. Then
+    \begin{align}
+        H^2_\varepsilon(G,\mathrm U(1)) & \cong\Z_2^{\,n(n-1)/2+1}, &
+        H^1_\varepsilon(G,\mathrm U(1)) & \cong\Z_2^{\,n-1}.\notag
+    \end{align}
+    For $G=\Z_2\times\Z_2\times\Z_2^T\times\Z_2^R$ these are
+    $H^2_{t+r}(G,\mathrm U(1))\cong\Z_2^{7}$ and $H^1_t(G,\mathrm U(1))\cong\Z_2^{3}$, which gives the
+    $1024$ pairs of classes in \cite[Section~III.A]{Cirac2021Matrix}. For
+    $G=\Z_2\times\Z_2^T$ they are $\Z_2^2$ and $\Z_2$. By
+    Lemma~\ref{thm:spt_mixed_fixed_point} every pair of classes is realized by a dimer fixed point.
+\end{theorem}
+
+\begin{proof}\leanok
+    If $\varepsilon(g)=1$, every element above $g$ in the extension of $G$ by $\mathrm U(1)$ has the square
+    $q(g)=\omega(g,g)\,\omega(1,1)$, which is real, hence $\pm1$, by the cocycle equation at $(g,g,g)$.
+
+    Let $\varepsilon(t)=1$, let $e_1,\dots,e_{n-1}$ be a basis of $\ker\varepsilon$, and let $q=1$ at the $1+\binom n2$ elements
+    $t$, $te_i$, $te_ie_j$, $i<j$. For $T$ above $t$ and $V_i$ above $e_i$ with $V_i^2=1$,
+    $T^2=(TV_i)^2=(TV_iV_j)^2=1$, so all commute and split the extension. Conversely, $(-1)^{b(g,h)}$ with $b$ bilinear and
+    triangular has $q(g)=(-1)^{b(g,g)}$, with any values at these elements.
+
+    A one-cocycle $\varphi$ has signs $\varphi(e_i)=\pm1$, all realized by characters; if they are $1$, it is the coboundary of
+    $y$ with $y^2=\overline{\varphi(t)}$.
 \end{proof}

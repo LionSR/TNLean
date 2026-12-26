@@ -13,6 +13,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundRefe
 import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 import QICLean.Spectral.LowEnergy.Coordinates
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Complex.ExponentialBounds
 import QICLean.Analysis.Projection.ProjectedPositiveEnergy
@@ -48,7 +49,7 @@ Theorem 6.2 (`t:unique`):
 @[expose] public section
 
 open ManyBody (interval)
-open scoped MatrixOrder Matrix.Norms.L2Operator
+open scoped MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -189,17 +190,6 @@ theorem exists_dg_isOpenMPS_reference_subspace_of_gap :
   exact ⟨hDref1, U, hdimU, hUG, hGU, fun v hv ↦
     (hUMPS v hv).mono (Nat.mul_le_mul_left (r ^ 2) hB_le)⟩
 
-/-- A nearest-neighbour Hamiltonian with terms `0 ≤ hᵢ ≤ 1` has norm at most `L`. -/
-private theorem norm_bond_hamiltonian_le {L q : ℕ} (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) : ‖Φ.hamiltonian‖ ≤ (L : ℝ) := by
-  calc ‖Φ.hamiltonian‖ = ‖∑ i : Fin (L - 1), Φ.term i‖ := rfl
-    _ ≤ ∑ i : Fin (L - 1), ‖Φ.term i‖ := norm_sum_le _ _
-    _ ≤ ∑ _i : Fin (L - 1), (1 : ℝ) := Finset.sum_le_sum fun i _ ↦
-          (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i)
-    _ = ((L - 1 : ℕ) : ℝ) := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-        nsmul_eq_mul, mul_one]
-    _ ≤ (L : ℝ) := by exact_mod_cast Nat.sub_le L 1
-
 /-- The trial energy `(‖H‖ - μ) δ' / (1 - δ')` is at most `2 min (δγ/4, δ/4)` once
 `‖H‖ - μ ≤ L + 1` and `δ' ≤ min (δγ/4, δ/4) / (L + 1)`, `δ' ≤ 1/2`. -/
 private theorem dg_eps_trial_le {N mu delta' δ γ : ℝ} {L : ℕ}
@@ -334,10 +324,7 @@ theorem exists_dg_affine_filter_trim_ritz_output :
     hi0 ▸ hRaw.eigenvalues_mem_spectrum_real i0
   have hlow : ∀ z ∈ spectrum ℝ Φ.hamiltonian, minEigenvalue hRaw ≤ z := fun z hz ↦
     (hgap z hz).elim (fun h ↦ h.symm.le) (fun h ↦ by linarith only [h, hγ])
-  obtain ⟨hE0, _, heigL⟩ := bond_hamiltonian_eigenvalues_bounds hq Φ h0 h1
-  have hHnorm_le : ‖Φ.hamiltonian‖ ≤ (L : ℝ) := norm_bond_hamiltonian_le Φ h0 h1
-  have hHsub : ‖Φ.hamiltonian‖ - minEigenvalue hRaw ≤ (L : ℝ) + 1 := by
-    linarith only [hHnorm_le, hE0]
+  have hHsub := (nonneg_and_norm_hamiltonian_sub_le_of_mem_spectrum Φ h0 h1 hmu).2
   have hHsub_nn : 0 ≤ ‖Φ.hamiltonian‖ - minEigenvalue hRaw :=
     sub_nonneg.mpr ((Real.le_norm_self _).trans (spectrum.norm_le_norm_of_mem hmu))
   set eps_trial : ℝ := (‖Φ.hamiltonian‖ - minEigenvalue hRaw) * delta' / (1 - delta')
@@ -410,20 +397,6 @@ end GroundReferenceAndRefinement
 
 section SubpolynomialReferenceBound
 
-private lemma rpow_one_eighth_seven_eighths_le_add {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    x ^ (1 / 8 : ℝ) * y ^ (7 / 8 : ℝ) ≤ x + y := by
-  have hm : 0 ≤ max x y := le_trans hx (le_max_left x y)
-  calc x ^ (1 / 8 : ℝ) * y ^ (7 / 8 : ℝ)
-      ≤ (max x y) ^ (1 / 8 : ℝ) * (max x y) ^ (7 / 8 : ℝ) :=
-        mul_le_mul (Real.rpow_le_rpow hx (le_max_left x y) (by norm_num))
-          (Real.rpow_le_rpow hy (le_max_right x y) (by norm_num))
-          (Real.rpow_nonneg hy _) (Real.rpow_nonneg hm _)
-    _ = max x y := by
-        by_cases h0 : max x y = 0
-        · simp [h0]
-        · rw [← Real.rpow_add (lt_of_le_of_ne hm (Ne.symm h0))]; norm_num
-    _ ≤ x + y := max_le (by linarith only [hy]) (by linarith only [hx])
-
 private lemma one_add_log_le_nine_rpow_one_eighth {x : ℝ} (hx : 1 ≤ x) :
     1 + Real.log x ≤ 9 * x ^ (1 / 8 : ℝ) := by
   have hxpos : 0 < x := by linarith only [hx]
@@ -444,7 +417,9 @@ private lemma mul_rpow_seven_eighths_le {M η x : ℝ} (hM : 0 ≤ M) (hη : 0 <
     have hηp : η ^ (7 / 8 : ℝ) ≠ 0 := (Real.rpow_pos_of_pos hη _).ne'
     field_simp [hηp]
   rw [← hEq]
-  exact rpow_one_eighth_seven_eighths_le_add hA hB
+  have h := Real.geom_mean_le_arith_mean2_weighted (w₁ := 1 / 8) (w₂ := 7 / 8) (by norm_num)
+    (by norm_num) hA hB (by norm_num)
+  linarith only [h, hA, hB]
 
 /-- **Subpolynomial open-MPS reference bond bound with `(q, γ)`-independent exponent.**
 For fixed `K > 0`, `q ≥ 1`, `γ > 0`, polynomial envelopes `r ≤ C_r (L + 2)^{p_r}` and

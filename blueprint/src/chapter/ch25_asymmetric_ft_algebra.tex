@@ -1,8 +1,22 @@
 \section{Triangular word products}%
 \label{sec:asym_triangular}
 
-The distinction between a word-level compression and a sitewise
-intertwiner is already visible in elementary block matrix multiplication.
+
+\begin{tntensors}
+    \tndeclare{B,T}{mps, gray}                                            % T is block triangular
+    \tndeclare{T_{kk},T_{11},T_{rr}}{mps, blue, bond[blue,heavy]}         % its diagonal blocks
+    \tndeclare{P}{matrix, taper-right, right[blue,heavy], label[scale=.75]}    % coordinate embeddings and projections
+    \tndeclare{Q}{matrix, taper-left, left[blue,heavy], label[scale=.75]}
+    \tndeclare{G}{matrix}
+    \tndeclare{C,A}{mps, blue, bond[blue,heavy]}                          % the blocks
+    \tndeclare{R}{mps, violet}                                            % the remainder
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}           % from D_s to D_B
+    \tndeclare{W}{matrix, taper-left, blue, left[blue,heavy]}             % from D_B to D_s
+    \tndeclare{V_{k,q}}{matrix, taper-right, blue, right[blue,heavy], label[scale=.75]}
+    \tndeclare{W_{k,q}}{matrix, taper-left, blue, left[blue,heavy], label[scale=.75]}
+    \tndeclare{X}{matrix, bond[blue,heavy]}
+    \tndeclare{\Pi}{matrix, red}
+\end{tntensors}
 
 \begin{lemma}[Diagonal blocks of block-triangular products]
     \label{lem:asym_triangular}
@@ -14,49 +28,40 @@ intertwiner is already visible in elementary block matrix multiplication.
     Let $o$ be a finite index set with block sizes $n_k$, $k\in o$, and let
     $T^1,\ldots,T^d$ be block upper triangular for the resulting
     decomposition of $\MN{\sum_k n_k}$. Write $T^i_{kk}$ for the $k$-th
-    diagonal block of $T^i$. Then $T^w$ is block upper triangular for every
-    word $w$, and its $k$-th diagonal block is the word evaluation of the
-    diagonal blocks,
-    \begin{align}
-        (T^w)_{kk} & =T^{i_1}_{kk}T^{i_2}_{kk}\cdots T^{i_N}_{kk}
-        \label{eq:asym_triangular_word}
-    \end{align}
-    for $w=(i_1,\ldots,i_N)$. If $P_k$ is the coordinate embedding of the
-    $k$-th block and $Q_k$ the coordinate projection onto it, then for every
-    matrix $M$ on the same space, $Q_kMP_k=M_{kk}$, and
-    \begin{align}
-        Q_kP_l & =\begin{cases}\id, & k=l,\\0, & k\ne l.\end{cases}
-        \label{eq:asym_block_biorthogonality}
-    \end{align}
+    diagonal block of $T^i$:
+    \begin{tnmath}
+        \[ \tn{ T } = \begin{pmatrix} \tn{ T_{11} } & * & * \\ & \ddots & * \\ & & \tn{ T_{rr} } \end{pmatrix} \]
+    \end{tnmath}
+    Then $T^w$ is block upper triangular for every
+    word $w$. If $P_k$ is the coordinate embedding of the
+    $k$-th block and $Q_k$ the coordinate projection onto it, then
+    $Q_kMP_k=M_{kk}$ for every
+    matrix $M$ on the same space, and
+    \begin{tnmath}
+        \begin{gather}
+            \tn{ Q_k & P_l } = \delta_{kl}\,\tn{ - : blue, heavy }\,, \label{eq:asym_block_biorthogonality} \\
+            \tn{ Q_k & T : up=i_1 & \cdots & T : up=i_N & P_k } = \tn{ T_{kk} : up=i_1 & \cdots & T_{kk} : up=i_N }\,. \label{eq:asym_triangular_word}
+        \end{gather}
+    \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    This is~\cite[``Diagonal blocks of block-triangular
-        products'']{QICLean2026Blueprint}.
-    For two block upper-triangular matrices $X,Y$,
-    $(XY)_{kk}=\sum_l X_{kl}Y_{lk}$; the terms with $l<k$ vanish because
-    $X_{kl}=0$, and those with $l>k$ vanish because $Y_{lk}=0$, leaving
-    $(XY)_{kk}=X_{kk}Y_{kk}$. Inducting on the word length preserves block
-    triangularity and extends this diagonal-block factorization to
-    (\ref{eq:asym_triangular_word}). Since $P_k$ embeds the $k$-th coordinate
-    block and $Q_k=P_k^{\mathsf T}$ projects onto it, direct coordinate
-    multiplication gives $Q_kMP_k=M_{kk}$ and
-    (\ref{eq:asym_block_biorthogonality}).
+\begin{proof}\leanok
+    This is~\cite[``Diagonal blocks of block-triangular products'']{QICLean2026Blueprint}. For block
+    upper triangular $X,Y$ only $l=k$ contributes to $(XY)_{kk}=\sum_l X_{kl}Y_{lk}$; induct on the
+    word. The rest is coordinate multiplication with $Q_k=P_k^{\mathsf T}$.
 \end{proof}
 
 \begin{remark}[Periodic equality does not imply a sitewise intertwiner]
     \label{rem:asym_zipper}
     Take the one-dimensional normal tensor $A^1=(1)$, $A^2=(2)$, and the
     bond-dimension-three tensor
-    \begin{align}
+    \begin{align*}
         B^1
          & =\begin{pmatrix}0&1&0\\0&1&0\\0&0&0\end{pmatrix},
          &
         B^2
          & =\begin{pmatrix}0&0&0\\0&2&1\\0&0&0\end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
     Both matrices are upper triangular with diagonal blocks $0$, $A^i$, $0$.
     With $P=e_2$ and $Q=e_2^{\mathsf T}$, Lemma~\ref{lem:asym_triangular}
     gives $QB^wP=A^w$ and $QP=1$ for every nonempty word $w$, so
@@ -123,12 +128,10 @@ intertwiner is already visible in elementary block matrix multiplication.
     the periodic coefficient $\tr(C^w)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:asym_word_module}
-    The action of $w$ is conjugate to the matrix $C^w$ under the
-    identification of the module with $\C^D$, and the trace of a linear
-    map is the trace of its matrix.
+    Under the identification of the module with $\C^D$ the action of $w$ is conjugate to the matrix
+    $C^w$.
 \end{proof}
 
 \begin{lemma}[Normal tensors define simple modules]
@@ -140,14 +143,9 @@ intertwiner is already visible in elementary block matrix multiplication.
     simple.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Let $K\subseteq\C^D$ be a nonzero invariant subspace and $u\in K$
-    nonzero. Normality gives a length $L$ for which the span of the
-    length-$L$ word evaluations is all of $\MN{D}$; since $K$ is invariant
-    under every such word and hence under their span, $Xu\in K$ for every
-    $X\in\MN{D}$. Since $u\neq0$, the matrices $X\in\MN{D}$ carry $u$ to
-    every vector of $\C^D$, forcing $K=\C^D$.
+\begin{proof}\leanok
+    Let $K$ be an invariant subspace and $0\neq u\in K$. By normality the words of some length $L$ span
+    $\MN{D}$, so $Xu\in K$ for every $X\in\MN{D}$, and $K=\C^D$.
 \end{proof}
 
 Multiplying every matrix of a tensor by a nonzero scalar does not change its
@@ -217,37 +215,16 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     decomposition.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asym_covering_chain_matching, lem:asym_zero_module, thm:asym_trace_counts,
         lem:asym_trace_additivity, lem:asym_word_traces_tensor}
-    Because $U$ and $V$ are finite-dimensional over $\C$, their $F$-submodule
-    lattices are both Noetherian and Artinian, so each module admits a
-    composition series from $0$ to the whole space; its semisimplification
-    $U^{\mathrm{ss}}$ is the direct sum of the simple composition factors,
-    which is unique up to $F$-module isomorphism (and gives well-defined
-    composition multiplicities) by the covering-chain matching of
-    Lemma~\ref{lem:asym_covering_chain_matching}. Repeated application of trace
-    additivity (Lemma~\ref{lem:asym_trace_additivity}) along a composition
-    series and linearity on $F$ give
-    $\tr(\rho_U(p))=\tr(\rho_{U^{\mathrm{ss}}}(p))$ as the sum of the trace
-    characters of the composition factors, for every $p\in F$, and likewise
-    for $V$.
-
-    A simple $F$-module is isomorphic to $\mathbf0$ exactly when every generator
-    acts on it as zero (Lemma~\ref{lem:asym_zero_module}). By
-    Lemma~\ref{thm:asym_trace_counts} every other simple module occurs equally
-    often among the composition factors of $U$ and of $V$, and a bijection pairs
-    isomorphic non-$\mathbf0$ factors. Let $a$ and $b$ be the numbers of factors
-    isomorphic to $\mathbf0$.
-    Setting $M$ to be the direct sum of the non-$\mathbf0$ factors of $U$
-    produces a finite-dimensional semisimple $F$-module with
-    $U^{\mathrm{ss}}\cong M\oplus\mathbf0^{\oplus a}$ and
-    $V^{\mathrm{ss}}\cong M\oplus\mathbf0^{\oplus b}$; Schur's lemma on each
-    coordinate projection rules out any submodule of $M$ isomorphic to
-    $\mathbf0$. The nonempty-word form follows from
-    Lemma~\cite[``Positive-ideal separation of linear functionals'']{QICLean2026Blueprint}, and the tensor specialization
-    follows from Lemma~\ref{lem:asym_word_traces_tensor}.
+    The semisimplification is the direct sum of the factors of a composition series, unique by
+    Lemma~\ref{lem:asym_covering_chain_matching}, and has the traces of the module
+    (Lemma~\ref{lem:asym_trace_additivity}). On each simple module other than $\mathbf0$ some generator acts nontrivially
+    (Lemma~\ref{lem:asym_zero_module}), so each of these modules occurs equally often in $U$ and in $V$
+    (Lemma~\ref{thm:asym_trace_counts}). Take for $M$ the sum of the non-$\mathbf0$ factors of $U$. For
+    nonempty words use Lemma~\cite[``Positive-ideal separation of linear functionals'']{QICLean2026Blueprint},
+    for tensors Lemma~\ref{lem:asym_word_traces_tensor}.
 \end{proof}
 
 \begin{lemma}[The zero module is the only simple module with trivial
@@ -261,15 +238,9 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     Definition~\ref{def:asym_zero_module}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    If every generator acts as zero, $F$ acts through the augmentation, so
-    the $F$-submodules and the $\C$-subspaces coincide; simplicity as a
-    $\C$-vector space forces dimension one. Any $\C$-linear isomorphism onto
-    the one-dimensional module $\mathbf0$ (on which $F$ acts through the
-    augmentation) then commutes with every generator and therefore gives an
-    isomorphism of $F$-modules; conversely, an isomorphism onto $\mathbf0$
-    forces every generator to act as zero.
+\begin{proof}\leanok
+    $F$ acts through the augmentation, so its submodules are the $\C$-subspaces, and simplicity forces
+    dimension one. A $\C$-linear isomorphism onto $\mathbf0$ commutes with every generator.
 \end{proof}
 
 \begin{lemma}[Burnside's theorem at module level]
@@ -281,12 +252,9 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     $F$-module $Q$ is the action of some element of $F$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    By Schur's lemma over the algebraically closed field $\C$, the
-    commutant $\End_F(Q)$ consists of scalars, so $Q$ is finite-dimensional
-    over its commutant. The Jacobson density theorem then makes the action
-    map $F\to\End_{\C}(Q)$ surjective.
+\begin{proof}\leanok
+    By Schur's lemma the commutant $\End_F(Q)$ consists of scalars, so $Q$ is finite-dimensional over
+    it, and the Jacobson density theorem makes $F\to\End_{\C}(Q)$ surjective.
 \end{proof}
 
 \begin{lemma}[Separating a simple module from a finite non-isomorphic
@@ -307,22 +275,13 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     identity on $Q$ and as zero on every $T_s$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_burnside}
-    For the first claim, Burnside's theorem realizes, for a basis
-    $\{b_j\}$ of $Q$ and a nonzero vector $x_i\cdot q_0$, the maps sending
-    $x_i\cdot q_0\mapsto b_j$ and $q\mapsto(\text{coordinate }j\text{ of
-        }q)\cdot q_0$; combining them into
-    $u=\sum_j\alpha_jx_i\beta_j$ gives an element of $F_+$ acting as the
-    identity on $Q$. For the pairwise separation, Schur's lemma shows every
-    $F$-linear endomorphism of $Q\times T$ preserves the two
-    non-isomorphic simple factors, so $Q\times T$ is finite-dimensional
-    over its (scalar) commutant; Jacobson density on $Q\times T$ produces
-    $a\in F$ acting as the identity on the first factor and zero on the
-    second, and $p=au$ acts as the identity on $Q$ and as zero on $T$. The
-    finite-family statement follows by induction on $S$, multiplying the
-    separators for the successive members.
+    Let $\{b_j\}$ be a basis of $Q$ and $x_i\cdot q_0\neq0$. By Burnside's theorem some $\alpha_j\in F$
+    maps $x_i\cdot q_0$ to $b_j$ and some $\beta_j\in F$ maps $q$ to $(\text{coordinate }j\text{ of
+    }q)\cdot q_0$, so $u=\sum_j\alpha_jx_i\beta_j\in F_+$ is the identity on $Q$. As $Q\not\cong T$, Jacobson density for
+    $Q\times T$ gives $a\in F$ that is the identity on $Q$ and zero on $T$; take $p=au$. For a finite family multiply the
+    separators.
 \end{proof}
 
 \begin{lemma}[Trace additivity over an invariant submodule]
@@ -334,11 +293,8 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     word trace of $M$ is the sum of the word traces of $K$ and of $M/K$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Each word $w$ acts on $M$ as a linear endomorphism preserving $K$, and the
-    ordinary trace of an endomorphism is additive over an invariant subspace
-    and its quotient.
+\begin{proof}\leanok
+    Each word preserves $K$, and traces are additive over an invariant subspace and its quotient.
 \end{proof}
 
 \begin{lemma}[Word traces along an invariant flag]
@@ -368,12 +324,10 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     positive length.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The pairs $(B^w,B'^w)$ lie in $\MN{D_1}\oplus\MN{D_2}$, of dimension $D_1^2+D_2^2$. The spans of
-    these pairs over the words with $1\leq|w|\leq n$ increase with $n$, and once two consecutive
-    ones agree they stay constant. So the words of length at most $D_1^2+D_2^2$ already span all of
-    them, and the functional $(Y,Y')\mapsto\tr Y-\tr Y'$ vanishes on this span.
+\begin{proof}\leanok
+    The spans of the pairs $(B^w,B'^w)$ over the words with $1\leq|w|\leq n$ increase with $n$, and stay
+    constant once two consecutive ones agree. In $\MN{D_1}\oplus\MN{D_2}$ this happens by
+    $n=D_1^2+D_2^2$, and $(Y,Y')\mapsto\tr Y-\tr Y'$ vanishes on that span.
 \end{proof}
 
 \begin{lemma}[Word traces count simple modules]
@@ -399,17 +353,11 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     isomorphic to $Q$ sum to zero.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_separation}
-    Lemma~\ref{thm:asym_separation} gives $p\in F_+$ that acts as the identity
-    on $Q$ and as zero on the members of both families not isomorphic to $Q$; it
-    is the product of a separating element for each family. Its trace is
-    $\dim Q$ on a member isomorphic to $Q$ and $0$ on the others. The two sums of
-    traces agree at $p$, because $p$ is a combination of nonempty words. Hence
-    $\dim Q$ times the first number equals $\dim Q$ times the second, and
-    $\dim Q>0$. The weighted statement is the same computation. For the
-    bijection, apply the first claim to each isomorphism class.
+    By Lemma~\ref{thm:asym_separation} some $p\in F_+$ is the identity on $Q$ and zero on all members of both
+    families not isomorphic to $Q$. At $p$ the two sums are $\dim Q>0$ times the two numbers; the weighted
+    statement is the same. For~(2) apply~(1) to each isomorphism class.
 \end{proof}
 
 \section{The composition-series flag}%
@@ -426,16 +374,16 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     $T^i=GB^iG^{-1}$ is block upper triangular for the resulting
     decomposition into $r$ blocks, and the $k$-th diagonal block of $T^i$
     is the action induced by $B^i$ on the simple subquotient
-    $H_k/H_{k-1}$.
+    $H_k/H_{k-1}$:
+    \begin{tnmath}
+        \[ \tn{ T } = \tn{ G & B & G^{-1} }
+            = \begin{pmatrix} \tn{ T_{11} } & * & * \\ & \ddots & * \\ & & \tn{ T_{rr} } \end{pmatrix} \]
+    \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Choose a basis of $H_1$ and extend it successively to bases of
-    $H_2,\ldots,H_r$. In the resulting basis, every $H_k$ is a coordinate
-    initial segment; since every $H_k$ is invariant under every $B^i$, all
-    matrices $B^i$ are block upper triangular in this basis, with $k$-th
-    diagonal block the induced action on $H_k/H_{k-1}$.
+\begin{proof}\leanok
+    Extend a basis of $H_1$ successively to bases of $H_2,\ldots,H_r$. Every $H_k$ is then an initial
+    coordinate segment, invariant under every $B^i$.
 \end{proof}
 
 \begin{definition}[Labelled invariant flag]
@@ -466,17 +414,12 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     carries a labelled invariant flag over $(S,C)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_trace_counts,lem:asym_zero_module,lem:asym_trace_additivity}
-    Take any composition series of $M$. By
-    Lemma~\ref{lem:asym_trace_additivity} the word traces of $M$ are the sums of
-    the word traces of its simple steps, and on nonempty words only the steps on
-    which some generator acts nontrivially contribute. By
-    Lemma~\ref{thm:asym_trace_counts} a bijection pairs these steps with
-    isomorphic blocks $C_s$, $s\in S$; this labels them. By
-    Lemma~\ref{lem:asym_zero_module} the remaining steps are one-dimensional
-    with zero action, and they are numbered $1,\ldots,z$.
+    By Lemma~\ref{lem:asym_trace_additivity} the word traces of $M$ are sums over the simple steps of a
+    composition series. Lemma~\ref{thm:asym_trace_counts} pairs the steps with a nonzero generator with
+    isomorphic blocks $C_s$, and by Lemma~\ref{lem:asym_zero_module} the others are one-dimensional with
+    zero action.
 \end{proof}
 
 \begin{lemma}[The flag theorem]
@@ -491,13 +434,10 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     $(S,C)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_flag_theorem_simple,lem:asym_normal_simple}
-    Every normal tensor of positive bond dimension has a simple word-algebra
-    module (Lemma~\ref{lem:asym_normal_simple}) and at least one nonzero
-    letter, hence a nontrivial generator action; the claim therefore follows
-    from Lemma~\ref{thm:asym_flag_theorem_simple}.
+    A normal tensor of positive bond dimension has a simple module (Lemma~\ref{lem:asym_normal_simple})
+    and a nonzero letter; apply Lemma~\ref{thm:asym_flag_theorem_simple}.
 \end{proof}
 
 \section{The multi-block asymmetric compression theorem}%
@@ -534,92 +474,53 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
               $\bigl(GB^iG^{-1}\bigr)_{j(s),j(s)}=X_sC_s^iX_s^{-1}$.
         \item[(iii)] The remaining $z$ diagonal slots are one-dimensional zero
               tensors.
-        \item[(iv)] The compression pairs are mutually biorthogonal: $W_sV_t=
-                  \id_{D_s}$ if $s=t$ and $0$ otherwise.
-        \item[(v)] For every nonempty word $w$, $W_sB^wV_s=C_s^w$.
-        \item[(vi)] Writing $\widehat C^i=\sum_{s\in S}V_sC_s^iW_s$ and
-              $R^i=B^i-\widehat C^i$, every product
-              $R^{i_1}R^{i_2}\cdots R^{i_r}=0$: the non-unital algebra generated
-              by the $R^i$ is nilpotent.
+        \item[(iv)] The compression pairs are mutually biorthogonal,
+              $W_sV_t=\delta_{st}\id_{D_s}$:
+              \begin{tnmath}
+                  \[ \tn{ W_s & V_t } = \delta_{st}\,\tn{ - : blue, heavy }\,. \]
+              \end{tnmath}
+        \item[(v)] For every nonempty word $w=(i_1,\ldots,i_N)$, $W_sB^wV_s=C_s^w$:
+              \begin{tnmath}
+                  \[ \tn{ W_s & B : up=i_1 & \cdots & B : up=i_N & V_s } = \tn{ C_s : up=i_1 & \cdots & C_s : up=i_N }\,. \]
+              \end{tnmath}
+        \item[(vi)] The remainder $R$ defined by
+              \begin{tnmath}
+                  \[ \tn{ B } = \sum_{s\in S} \tn{ V_s & C_s & W_s } + \tn{ R } \]
+              \end{tnmath}
+              generates a nilpotent non-unital algebra: for all $i_1,\ldots,i_r$,
+              \begin{tnmath}
+                  \[ \tn{ R : up=i_1 & R : up=i_2 & \cdots & R : up=i_r } = 0. \]
+              \end{tnmath}
         \item[(vii)] $D_B=\sum_{s\in S}D_s+z$.
     \end{enumerate}
 \end{theorem}
 
-\begin{center}
-    % Formula: clause (v), W_sB^wV_s=C_s^w for every nonempty word w.
-    % Source: clauses (iv)-(v) of Theorem~\ref{thm:asym_multiblock}.
-    % Ink-to-index map: the two end rings are the compression maps $W_s$
-    % (left) and $V_s$ (right); the interior nodes are copies of $B$,
-    % with upper legs carrying the letters of $w$.
-    % Contraction set: every horizontal virtual bond between consecutive
-    % copies of $B$ and between each $B$ and its adjacent ring is
-    % contracted; the physical legs and the two outer virtual legs (the
-    % $D_s$-dimensional indices of the matrix $C_s^w$) remain open.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 |
-    % physical-up=2 | physical-down=0) for the finite schematic shown,
-    % with the two explicit lettered nodes carrying the drawn physical
-    % ports.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=5, west=open, east=open]
-        \tn[skin=ring]{W_s} &
-        \tn[label pos=s, ports={90:physical:$i_1$}]{B} &
-        \tn[skin=dots]{} &
-        \tn[label pos=s, ports={90:physical:$i_N$}]{B} &
-        \tn[skin=ring]{V_s}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=3, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$i_1$}]{C_s} &
-        \tn[skin=dots]{} &
-        \tn[label pos=s, ports={90:physical:$i_N$}]{C_s}
-    \end{tenkz}
-    \\[2ex]
-    % Formula: clause (iv), W_sV_t=\id_{D_s} if s=t and 0 otherwise.
-    % Source: clause (iv) of Theorem~\ref{thm:asym_multiblock}.
-    % Ink-to-index map: the two rings are the compression maps $W_s$ and
-    % $V_t$, joined with no intervening tensor; the two outer virtual
-    % legs are the $D_s$- and $D_t$-dimensional indices of the matrix
-    % $W_sV_t$.
-    % Contraction set: the single virtual bond between the two rings.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 |
-    % physical-up=0 | physical-down=0).
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{W_s} & \tn[skin=ring]{V_t}
-    \end{tenkz}
-    \quad $=\;\delta_{st}\,\id$
-\end{center}
-
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_flag_theorem,lem:asym_composition_gauge,lem:asym_triangular}
-    By Lemma~\ref{thm:asym_flag_theorem}, applied with $M$ the
-    word-algebra module of $B$, whose word traces agree with the sum of
-    those of the $C_s$ by hypothesis, $\C^{D_B}$ carries a labelled
-    invariant flag over $(S,C)$: an invariant chain $0=H_0\leq\cdots\leq
-        H_r=\C^{D_B}$ whose subquotients are, in some order, the $C_s$ (each
-    once) and $z=r-|S|$ copies of the zero module. This chain is in
-    particular a composition series, so Lemma~\ref{lem:asym_composition_gauge}
-    gives $G\in\GL_{D_B}(\C)$ for which $T^i=GB^iG^{-1}$ is block upper
-    triangular with these subquotients as diagonal blocks, proving (i)--(iii).
+    By Lemma~\ref{thm:asym_flag_theorem} for the word-algebra module of $B$, $\C^{D_B}$ carries a
+    labelled invariant flag whose subquotients are the $C_s$, each once, and $z=r-|S|$ copies of the
+    zero module. Lemma~\ref{lem:asym_composition_gauge} gives $G$ with $T^i=GB^iG^{-1}$ block upper
+    triangular and these diagonal blocks. This is (i)--(iii) and (vii).
 
-    Let $P_{j(s)}$, $Q_{j(s)}$ be the coordinate embedding and projection
-    of the matched slot and set $V_s=G^{-1}P_{j(s)}X_s$,
-    $W_s=X_s^{-1}Q_{j(s)}G$. Then $W_sV_t=X_s^{-1}Q_{j(s)}P_{j(t)}X_t$, and
-    (\ref{eq:asym_block_biorthogonality}) gives (iv). For a nonempty word
-    $w$, $B^w=G^{-1}T^wG$, and Lemma~\ref{lem:asym_triangular} gives
-    $Q_{j(s)}T^wP_{j(s)}=X_sC_s^wX_s^{-1}$, so
-    $W_sB^wV_s=X_s^{-1}Q_{j(s)}T^wP_{j(s)}X_s=C_s^w$, proving (v).
+    Let $P_{j(s)}$, $Q_{j(s)}$ be the coordinate embedding and projection of the matched slot,
+    $V_s=G^{-1}P_{j(s)}X_s$ and $W_s=X_s^{-1}Q_{j(s)}G$. Then (\ref{eq:asym_block_biorthogonality})
+    gives (iv),
+    \begin{tnmath}
+        \[ \tn{ W_s & V_t } = \tn{ X_s^{-1} & Q_{j(s)} & G & G^{-1} & P_{j(t)} & X_t }
+            = \delta_{st}\,\tn{ X_s^{-1} & X_s } = \delta_{st}\,\tn{ - : blue, heavy } \]
+    \end{tnmath}
+    and Lemma~\ref{lem:asym_triangular} gives $Q_{j(s)}T^wP_{j(s)}=X_sC_s^wX_s^{-1}$ for nonempty $w$,
+    hence (v),
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ W_s & B : up[heavy]=w & V_s } &= \tn{ X_s^{-1} & Q_{j(s)} & T : up[heavy]=w & P_{j(s)} & X_s } \\
+            &= \tn{ X_s^{-1} & X_s & C_s : up[heavy]=w & X_s^{-1} & X_s } = \tn{ C_s : up[heavy]=w }
+        \end{align*}
+    \end{tnmath}
 
-    For the remainder, $G\widehat C^iG^{-1}=\sum_{s\in S}P_{j(s)}X_sC_s^iX_s^{-1}Q_{j(s)}$
-    is the block-diagonal matrix agreeing with $T^i$ on every matched
-    diagonal block; every unmatched diagonal block of $T^i$ is already
-    zero, so $GR^iG^{-1}=T^i-G\widehat C^iG^{-1}$ is strictly block upper
-    triangular for the $r$-block decomposition. A nonzero entry of a
-    product of $r$ strictly block upper-triangular $r$-block matrices would
-    need a strictly increasing chain of $r+1$ block indices, which does not
-    exist among $r$ positions; hence $GR^{i_1}\cdots R^{i_r}G^{-1}=0$,
-    proving (vi). Finally, dimensions add along the composition series, and
-    each zero-module step contributes dimension one, giving (vii).
+    For (vi), $GR^iG^{-1}$ is
+    $T^i$ without its matched diagonal blocks. The others are zero, so it is strictly block upper
+    triangular with $r$ blocks, and products of $r$ of these vanish.
 \end{proof}
 
 \begin{lemma}[Weighted canonical-form compression]
@@ -636,11 +537,12 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     $q\in\{1,\ldots,n_k\}$, there are maps
     $V_{k,q}:\C^{D_k}\to\C^{D_B}$ and $W_{k,q}:\C^{D_B}\to\C^{D_k}$,
     mutually biorthogonal, with
-    \begin{align}
-        W_{k,q}B^{i_1}\cdots B^{i_N}V_{k,q}
-         & =\mu_k^NA_{(k)}^{i_1}\cdots A_{(k)}^{i_N}
-        \label{eq:asym_weighted_compression}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ W_{k,q} & B : up=i_1 & \cdots & B : up=i_N & V_{k,q} } = \mu_k^N\, \tn{ A_{(k)} : up=i_1 & \cdots & A_{(k)} : up=i_N }
+            \label{eq:asym_weighted_compression}
+        \end{equation}
+    \end{tnmath}
     for every $N\geq1$ and every word.
 \end{lemma}
 
@@ -655,13 +557,6 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     (\ref{eq:asym_weighted_compression}).
 \end{proof}
 
-% The Lean formalization of Theorem~\ref{thm:asym_multiblock} takes the
-% hypothesis in the word-trace form $\tr(B^w)=\tr(A^w)$, and its conclusion
-% chooses every matching isomorphism $X_s$ in clause (ii) to be the identity,
-% which is stronger than the printed clause above; the underlying
-% construction already produces this normalization because the composition
-% series identifies each matched subquotient with the block's own
-% word-algebra module, not merely with an isomorphic copy.
 
 \begin{lemma}[Periodic data of a compression]
     \label{prop:asym_compression_trace}
@@ -672,22 +567,20 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     \uses{thm:asym_multiblock,lem:asym_triangular}
     Conversely, whenever a tensor $B$ admits the block triangular form of
     Theorem~\ref{thm:asym_multiblock}, clauses (i)--(iii), for a family
-    $(C_s)_{s\in S}$, its periodic data are those of the direct sum:
-    $\tr(B^w)=\sum_{s\in S}\tr(C_s^w)$ for every nonempty word $w$, that
-    is, $\ket{V^{(N)}(B)}=\ket{V^{(N)}(\bigoplus_sC_s)}$ for every $N\geq1$.
+    $(C_s)_{s\in S}$, its periodic data are those of the direct sum: for
+    every length $N\geq1$ and all physical indices,
+    \begin{tnmath}
+        \[ \tn[trace]{ B & \cdots & B } = \sum_{s\in S} \tn[trace]{ C_s & \cdots & C_s } \]
+    \end{tnmath}
     When the blocks are rescaled tensors $C_s=\mu_sA_s$, this reads
     $\tr(B^w)=\sum_{s\in S}\mu_s^{|w|}\tr(A_s^w)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asym_triangular}
-    The trace is invariant under the change of basis and is the sum of the
-    traces of the diagonal blocks; by Lemma~\ref{lem:asym_triangular} the
-    diagonal blocks of $B^w$ are the words of the diagonal blocks, which are
-    the $C_s^w$ on the matched slots and $0$ on the one-dimensional zero
-    slots. For $C_s=\mu_sA_s$ a word of length $|w|$ gives
-    $C_s^w=\mu_s^{|w|}A_s^w$.
+    The trace of $B^w$ is the sum of the traces of its diagonal blocks, which by
+    Lemma~\ref{lem:asym_triangular} are the $C_s^w$ on the matched slots and $0$ on the others. For
+    $C_s=\mu_sA_s$, $C_s^w=\mu_s^{|w|}A_s^w$.
 \end{proof}
 
 \begin{corollary}[A vanishing remainder gives sitewise intertwiners]
@@ -699,18 +592,22 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     In the setting of Theorem~\ref{thm:asym_multiblock}, suppose that the
     remainder vanishes, $R^i=0$ for every physical index $i$. Then for
     every $i$ and every $s\in S$,
-    \begin{align}
-        B^iV_s & =V_sC_s^i, &
-        W_sB^i & =C_s^iW_s.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B & V_s } = \tn{ V_s & C_s } \qquad\qquad \tn{ W_s & B } = \tn{ C_s & W_s } \]
+    \end{tnmath}
 \end{corollary}
 
 \begin{proof}
     \leanok
-    Since $R^i=0$, $B^i=\sum_{t\in S}V_tC_t^iW_t$. Multiplying on the
-    right by $V_s$, or on the left by $W_s$, and using the
-    biorthogonality $W_tV_s=\delta_{ts}\id_{D_s}$ of clause (iv) leaves
-    only the term $t=s$.
+    Since $R^i=0$, $B$ is the sum of its blocks. The biorthogonality $W_tV_s=\delta_{ts}\id_{D_s}$ of clause (iv) leaves only
+    the term $t=s$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ B } &= \sum_{t\in S} \tn{ V_t & C_t & W_t } \\
+            \tn{ B & V_s } &= \sum_{t\in S} \tn{ V_t & C_t & W_t & V_s } = \tn{ V_s & C_s } \\
+            \tn{ W_s & B } &= \sum_{t\in S} \tn{ W_s & V_t & C_t & W_t } = \tn{ C_s & W_s }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{corollary}[Projector-weighted direct sums]
@@ -723,22 +620,20 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     be mutually orthogonal rank-one idempotents of $\C^m$ cut out by an
     invertible matrix $U$ (the idempotents $U^{-1}E_{jj}U$). If every
     letter has the form
-    $B^i=\sum_{s\in S}\mu_s\,\Pi_{j(s)}\otimes C_s^i$ with distinct
-    positions $j(s)$, then $B$ admits the block triangular form of
+    \begin{tnmath}
+        \[ \tn{ B : down, up=none } = \sum_{s\in S} \mu_s\, \tn{ \Pi_{j(s)} \\ C_s : down, up=none } \]
+    \end{tnmath}
+    with distinct positions $j(s)$, then $B$ admits the block triangular form of
     Theorem~\ref{thm:asym_multiblock} onto the weighted blocks $\mu_sC_s$,
     with $z=(m-|S|)D$ zero factors, the remainder $R^i=0$, and sitewise
     intertwiners $B^iV_s=V_s\,\mu_sC_s^i$ and $W_sB^i=\mu_sC_s^iW_s$ for
     every slot: the extension splits.
 \end{corollary}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asym_triangular,prop:asym_split_intertwiners}
-    Conjugating by $U\otimes\id$ turns each $\Pi_{j(s)}$ into a matrix
-    unit, so every letter becomes block diagonal with the blocks
-    $\mu_sC_s^i$ at the positions $j(s)$ and zero blocks elsewhere; block
-    diagonality gives the triangular form and the vanishing remainder, and
-    Corollary~\ref{prop:asym_split_intertwiners} gives the intertwining
-    relations.
+    Conjugation by $U\otimes\id$ turns the $\Pi_{j(s)}$ into matrix units, so every letter is block
+    diagonal with the $\mu_sC_s^i$ at the positions $j(s)$. Apply
+    Corollary~\ref{prop:asym_split_intertwiners}.
 \end{proof}
 

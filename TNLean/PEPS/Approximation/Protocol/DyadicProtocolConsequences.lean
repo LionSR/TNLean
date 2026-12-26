@@ -315,7 +315,7 @@ theorem largeSizeDyadicProtocol_of_angularScale {q : ℕ} (hq : 2 ≤ q)
   set K₀ : ℝ := 20 with hK₀_def
   have H₁ := exists_isDistributionProtocol_of_largeRepaintings_of_le hε hε16
   have H₂ := pointTreatment_hasSourceBoundedChange_of_le hε hε16
-  set ν := protocolMeshRatio with hν_def
+  set ν := protocolMeshRatio
   have hν : 0 < ν := protocolMeshRatio_pos
   have hνν₁ : ν ≤ resizeRatio ε₀ := protocolMeshRatio_le_resizeRatio
   have hνν₂ : ν ≤ pointTreatmentRatio ε₀ := protocolMeshRatio_le_pointTreatmentRatio
@@ -338,7 +338,7 @@ theorem largeSizeDyadicProtocol_of_angularScale {q : ℕ} (hq : 2 ≤ q)
       D_pos := hDpos
       B₀_ge := le_rfl }
   intro L hL hL₁ Ω hΩ
-  set b := protocolPatchBound ε₀ ν with hb_def
+  set b := protocolPatchBound ε₀ ν
   have hb : 18 ≤ b := eighteen_le_protocolPatchBound ε₀ ν
   set C' := ⌈C⌉₊ with hC'_def
   set c' := ⌈c⌉₊ with hc'_def

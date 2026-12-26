@@ -6,10 +6,7 @@ and the copies of $\Omega$ not yet in use. Every copy of $\Omega$, including the
 main copy at the root, is initialized privately at its future owner, and the
 reference vector at every stage is the tensor product of the reference vectors
 of the encoded frames of the sheets, every factor of norm at most one
-(\texttt{06-geometry.tex}, lines 653--681). This section collects the
-bookkeeping of this memory: the initial private maps, the reorderings of the
-sheets, the changes that leave a frame unchanged, and the norm of the reference
-vector. The initialization assumes that the product of the reference vectors of the
+(\texttt{06-geometry.tex}, lines 653--681). The initialization assumes that the product of the reference vectors of the
 frames of each party has norm one; for the raw frames of the initial memory, which have
 no holes, this is the normalization of $\Omega$.
 
@@ -30,15 +27,16 @@ no holes, this is the normalization of $\Omega$.
     \leanok
     \uses{def:peps_sheet_stack}
     For any permutation $\mathcal F'_1,\dots,\mathcal F'_m$ of $\mathcal F_1,\dots,\mathcal F_m$, a word of tensor-factor exchanges (with $0$ nonprivate gates as an original circuit) maps the sheet memory of $\mathcal F_1,\dots,\mathcal F_m,\ell$ to that of $\mathcal F'_1,\dots,\mathcal F'_m,\ell$ and sends
-    \begin{align}
+    \begin{align*}
         \Omega_{\mathcal F_1}\otimes\cdots\otimes\Omega_{\mathcal F_m}\otimes\xi
-         & \mapsto \Omega_{\mathcal F'_1}\otimes\cdots\otimes\Omega_{\mathcal F'_m}\otimes\xi \quad (\forall \xi). \notag
-    \end{align}
+         & \mapsto \Omega_{\mathcal F'_1}\otimes\cdots\otimes\Omega_{\mathcal F'_m}\otimes\xi \quad (\forall \xi).
+    \end{align*}
     In particular, an auxiliary sheet can be moved adjacent to the main sheet before a lens exchange.
 \end{lemma}
 
 \begin{proof}\leanok
-    Induct on the permutation: prepending a common frame tensored on the left frames the word by its registers, and two adjacent frames are swapped by exchanging their register blocks.
+    Induct on the permutation: a common first frame only frames the word, and exchanging register blocks swaps
+    adjacent frames.
 \end{proof}
 
 \begin{lemma}[The initial private maps]
@@ -51,7 +49,8 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_sheet_reordering}
-    Each private map identifies a party's memory with the tensor product of its frames' memories. Concatenating the per-party frame lists yields a permutation of $\mathcal F_1,\dots,\mathcal F_m$, which Lemma~\ref{thm:peps_sheet_reordering} reorders.
+    Each private map identifies a party's memory with that of its frames;
+    Lemma~\ref{thm:peps_sheet_reordering} reorders the concatenated lists.
 \end{proof}
 
 \begin{lemma}[Norm of a hole-free frame]
@@ -78,9 +77,7 @@ no holes, this is the normalization of $\Omega$.
 \end{lemma}
 
 \begin{proof}\leanok
-    No site lies in $\varnothing$, so no owner changes. The empty circuit acts as the
-    identity on the registers of the frame, so it takes $\Omega_{\mathcal F}$ to itself
-    without any gate.
+    No site lies in $\varnothing$, so no owner changes.
 \end{proof}
 
 \begin{lemma}[The norm of the reference vector of several sheets]
@@ -90,11 +87,11 @@ no holes, this is the normalization of $\Omega$.
     \leanok
     \uses{def:peps_sheet_stack,thm:peps_frame_norm}
     If $\lVert\Omega\rVert=1$ and the $r$ total holes across $\mathcal F_1,\dots,\mathcal F_m$ each satisfy $\lVert(\id-P)\Omega\rVert\le\varepsilon$, then
-    \begin{align}
+    \begin{align*}
         (1-r\varepsilon)\lVert\xi\rVert
          & \le\lVert\Omega_{\mathcal F_1}\otimes\cdots\otimes
-        \Omega_{\mathcal F_m}\otimes\xi\rVert\le\lVert\xi\rVert. \notag
-    \end{align}
+        \Omega_{\mathcal F_m}\otimes\xi\rVert\le\lVert\xi\rVert.
+    \end{align*}
     In particular, for $\varepsilon=L^{-60}$, $r\le CL^3$, and $\lVert\xi\rVert=1$, the norm lies in $[1-CL^{-57},1]$. Here $r\le CL^3$ is assumed as a hypothesis (in the source it bounds the frozen auxiliary holes; \texttt{06-geometry.tex}, lines 653--656 and 674--678).
 \end{lemma}
 
@@ -130,15 +127,17 @@ no holes, this is the normalization of $\Omega$.
     \leanok
     \uses{def:peps_final_regrouping,def:peps_dyadic_protocol}
     The final regrouping (Definition~\ref{def:peps_final_regrouping}) has $0$ nonprivate gates. If $\mathcal M$ has injective raw owner and empty physical outer sample at every hole, and the physical dimension is $q$ at site parties and $1$ elsewhere, then for any $\Omega$ and idle vector $\xi$ the regrouped reference vector $\Omega_{\mathcal M}\otimes\Omega_{\mathcal F_1}\otimes\cdots\otimes\Omega_{\mathcal F_m}\otimes\xi$ has physical-private coordinates $\Omega\otimes\Xi$ with
-    \begin{align}
-        \lVert\Xi\rVert & = \lVert\Omega_{\mathcal F_1}\otimes\cdots\otimes\Omega_{\mathcal F_m}\otimes\xi\rVert. \notag
-    \end{align}
+    \begin{align*}
+        \lVert\Xi\rVert & = \lVert\Omega_{\mathcal F_1}\otimes\cdots\otimes\Omega_{\mathcal F_m}\otimes\xi\rVert.
+    \end{align*}
     If $\lVert\Omega\rVert=\lVert\xi\rVert=1$ and the $r\le CL^3$ holes of $\mathcal F_1,\dots,\mathcal F_m$ satisfy $\lVert(\id-P)\Omega\rVert\le L^{-60}$, then $1-CL^{-57}\le\lVert\Xi\rVert\le1$ and the protocol readout (Definition~\ref{def:peps_dyadic_protocol}) is $\Omega\otimes\Xi$ (\texttt{06-geometry.tex}, lines 43--51 and 669--681).
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_sheet_stack_norm}
-    Each empty-outer-sample hole has only the identity tag $\tau_0$ with identity raw operator, so $\Omega_{\mathcal M}=\sum_c\Omega(c)\,\lvert\tau_0\rangle\otimes\lvert c\rangle$. Moving $\lvert c\rangle$ to the front, renaming it to the site physical basis vector, and appending the $1$-dimensional nonsite basis vectors maps $\Omega_{\mathcal M}\otimes\Omega_{\mathcal F_1}\otimes\cdots\otimes\Omega_{\mathcal F_m}\otimes\xi$ by linearity to $\sum_c\Omega(c)\,\lvert c\rangle\otimes\Xi=\Omega\otimes\Xi$. Lemma~\ref{thm:peps_sheet_stack_norm} gives the norm bound on $\Xi$.
+    Holes with empty outer sample have only the identity tag $\tau_0$, so
+    $\Omega_{\mathcal M}=\sum_c\Omega(c)\,\lvert\tau_0\rangle\otimes\lvert c\rangle$; move $\lvert c\rangle$ to
+    the front. For the norm see Lemma~\ref{thm:peps_sheet_stack_norm}.
 \end{proof}
 
 \begin{lemma}[The initial step of the dyadic protocol]
@@ -155,7 +154,8 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_sheet_raw_initialization,thm:peps_sheet_initialization,thm:peps_dyadic_protocol_schedule_counts}
-    Every initial sheet is hole-free and held by a single party, so its reference vector has norm one by Lemma~\ref{thm:peps_sheet_raw_initialization} and Lemma~\ref{thm:peps_sheet_initialization} applies; Theorem~\ref{thm:peps_dyadic_protocol_schedule_counts} bounds the auxiliary initializations by $4(\#\text{squares}+\#\text{junctions})$.
+    By Lemma~\ref{thm:peps_sheet_raw_initialization} the reference vectors have norm one. Apply
+    Lemma~\ref{thm:peps_sheet_initialization} and Theorem~\ref{thm:peps_dyadic_protocol_schedule_counts}.
 \end{proof}
 
 \begin{lemma}[The final step of the dyadic protocol]
@@ -179,13 +179,10 @@ no holes, this is the normalization of $\Omega$.
     $\Omega\otimes\Xi$ with $1-C\,L^{-57}\le\lVert\Xi\rVert\le1$
     (\texttt{06-geometry.tex}, lines 43--51, 653--656 and 669--681).
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_final_reference}
-    The unit square of a site is determined by its address. The holes of the main frame act
-    trivially, and each of the at most $CL^3$ other holes changes the reference vector by at
-    most $L^{-60}$, so Lemma~\ref{thm:peps_final_reference} yields the readout and the norm
-    bound.
+    Apply Lemma~\ref{thm:peps_final_reference}: the holes of the main frame act as the identity, each of the at
+    most $CL^3$ others changes the reference vector by at most $L^{-60}$.
 \end{proof}
 
 \begin{lemma}[Operations that preserve bounded changes]
@@ -203,7 +200,9 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_sheet_reordering,thm:peps_original_produced_resource_bounds}
-    Sheet permutations are exact exchange words with $0$ nonprivate gates (Lemma~\ref{thm:peps_sheet_reordering}), and original circuits are contractions. Spectator frames have reference vectors of norm $\le\lVert\Omega\rVert\le1$. Allowed words and chains convert to original circuits with one two-party single-monomial gate per pair source or pair effect (Lemma~\ref{thm:peps_original_produced_resource_bounds}).
+    Permutations are exchange words (Lemma~\ref{thm:peps_sheet_reordering}), circuits contractions, and
+    spectators have norm $\le1$. By Lemma~\ref{thm:peps_original_produced_resource_bounds} each pair source or
+    effect costs one single-monomial gate.
 \end{proof}
 
 \begin{lemma}[Frames under maps agreeing off the placeholder]
@@ -216,7 +215,8 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{def:peps_guide_frame,lem:peps_guide_frame_tags,lem:peps_dyadic_tags}
-    Site labels are non-placeholder, so raw owners agree; canonical tag holders on $V$ are also valid non-placeholder labels by Lemmas~\ref{lem:peps_guide_frame_tags} and~\ref{lem:peps_dyadic_tags}, so tag owners and hole lists agree as well.
+    Site labels and, by Lemmas~\ref{lem:peps_guide_frame_tags} and~\ref{lem:peps_dyadic_tags}, tag holders on $V$
+    are valid non-placeholder labels, so all owners agree.
 \end{proof}
 
 \begin{lemma}[Switching the party map between repaintings]
@@ -237,7 +237,10 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_guide_frame_owner_agreement,thm:peps_dyadic_guide_owners,lem:peps_dyadic_sampled_guides,thm:peps_bounded_change_closure}
-    Every hierarchy block label is mapped to its block party by every repainting's party map, and tag holders at true vertices are non-placeholder incident labels, so Lemma~\ref{thm:peps_guide_frame_owner_agreement} and Lemma~\ref{thm:peps_bounded_change_closure} apply. Every point of $(0,2^k)^2$ has a neighborhood in $(0,2^k)^2$ where the level block guide takes block labels, which displaced readings preserve (Lemma~\ref{lem:peps_dyadic_sampled_guides}).
+    All party maps agree on block labels, and tag holders at true vertices are not placeholders, so
+    Lemmas~\ref{thm:peps_guide_frame_owner_agreement} and~\ref{thm:peps_bounded_change_closure} apply. Near points of
+    $(0,2^k)^2$ also the displaced level guide takes block labels
+    (Lemma~\ref{lem:peps_dyadic_sampled_guides}).
 \end{proof}
 
 \begin{lemma}[The parties of a repainting and the lens exchange]
@@ -259,7 +262,10 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_dyadic_direct_repainting_constants,thm:peps_dyadic_protocol_parties,thm:peps_dyadic_repainting_valid_labels,thm:peps_dyadic_active_label_parties,def:peps_dyadic_used_parties,def:peps_dyadic_protocol_parties,thm:peps_dyadic_block_ratio,thm:peps_guide_frame_resize_treatment_gates,lem:peps_dyadic_active_labels,thm:peps_bounded_change_closure,thm:peps_protocol_constants,def:peps_sheet_stack,def:peps_dyadic_block_guide}
-    The root-index bound follows from Definition~\ref{def:peps_dyadic_hierarchy}, and $2\epsilon_0(a_0+1)\le a_0/2$ with $a_0=1/5000$ gives $\epsilon_0\le 1/20004<1/4000$ (Lemma~\ref{thm:peps_protocol_constants}). By Lemma~\ref{lem:peps_dyadic_active_labels} and Lemma~\ref{thm:peps_dyadic_active_label_parties}, labels in the $3\times3$ window around $R$ map to parties used by $R$ (Definition~\ref{def:peps_dyadic_used_parties}). A lens exchange uses no pair source, so by Lemma~\ref{thm:peps_bounded_change_closure} it is a bounded change without nonprivate gate.
+    For the index see Definition~\ref{def:peps_dyadic_hierarchy}. As $2\epsilon_0(a_0+1)\le a_0/2$ with
+    $a_0=1/5000$ (Lemma~\ref{thm:peps_protocol_constants}), $\epsilon_0\le1/20004$. Window labels map to used
+    parties by Lemmas~\ref{lem:peps_dyadic_active_labels} and~\ref{thm:peps_dyadic_active_label_parties}. A lens
+    exchange has no pair source, so it is a bounded change by Lemma~\ref{thm:peps_bounded_change_closure}.
 \end{proof}
 
 \begin{lemma}[The parties of a junction resize]
@@ -274,7 +280,8 @@ no holes, this is the normalization of $\Omega$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each root-square block in the window carries its scale-$j$ block party with indices in $[u-2,u]\times[v-2,v]$, which belongs to the resize's used parties by Definition~\ref{def:peps_dyadic_used_parties}.
+    Such a block has its scale-$j$ party, with index in $[u-2,u]\times[v-2,v]$
+    (Definition~\ref{def:peps_dyadic_used_parties}).
 \end{proof}
 
 \begin{lemma}[A protocol from a bounded trajectory of sheets]
@@ -313,7 +320,11 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_sheet_raw_initialization,thm:peps_dyadic_protocol_lifetime,thm:peps_dyadic_protocol_schedule_counts,thm:peps_original_produced_resource_bounds}
-    A square repainting uses $\le 18$ neighbor block parties plus its placeholder ($19$ total); a junction resize uses $\le 9$. Combining exact private initialization (Lemma~\ref{thm:peps_dyadic_protocol_initial_step}), the $\le 5040L^3$ schedule changes (Lemmas~\ref{thm:peps_dyadic_protocol_lifetime} and~\ref{thm:peps_dyadic_protocol_locality} and Theorem~\ref{thm:peps_dyadic_protocol_schedule_counts}), and the exact final regrouping (Lemma~\ref{thm:peps_dyadic_protocol_final_step}) yields all bounds of Definition~\ref{def:peps_dyadic_protocol}.
+    A square repainting uses $\le18$ neighbor parties and its placeholder, a resize $\le9$. Combine
+    Lemma~\ref{thm:peps_dyadic_protocol_initial_step}, the $\le5040L^3$ changes
+    (Lemmas~\ref{thm:peps_dyadic_protocol_lifetime} and~\ref{thm:peps_dyadic_protocol_locality},
+    Theorem~\ref{thm:peps_dyadic_protocol_schedule_counts}) and
+    Lemma~\ref{thm:peps_dyadic_protocol_final_step}.
 \end{proof}
 
 \begin{lemma}[Joining the changes of the events]
@@ -330,7 +341,9 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_bounded_change_closure,thm:peps_sheet_reordering,lem:peps_circuit_source_bound_monomials,thm:peps_protocol_from_bounded_trajectory}
-    By Lemma~\ref{thm:peps_bounded_change_closure} and Lemma~\ref{lem:peps_circuit_source_bound_monomials}, tensoring with untouched spectator registers adds no pair sources and does not increase the error when $\lVert\Omega\rVert,\lVert\xi\rVert\le1$. Inducting along the event list concatenates the segments, and Lemma~\ref{thm:peps_protocol_from_bounded_trajectory} concludes.
+    Spectators add neither pair sources nor error (Lemmas~\ref{thm:peps_bounded_change_closure}
+    and~\ref{lem:peps_circuit_source_bound_monomials}). Concatenate and apply
+    Lemma~\ref{thm:peps_protocol_from_bounded_trajectory}.
 \end{proof}
 
 \begin{definition}[The main frame between repaintings]
@@ -342,6 +355,12 @@ no holes, this is the normalization of $\Omega$.
     \leanok
     \uses{def:peps_guide_frame,def:peps_dyadic_protocol_parties,def:peps_adaptive_patch_constraint,lem:peps_level_true_vertices,def:peps_dyadic_block_guide,thm:peps_dyadic_repainting_valid_labels,thm:peps_guide_frame_supplied_gates,def:peps_frame}
     For a plane labelling $G$, its sampled guide at $p$ is $\lim_{\varepsilon\to0^+}G(p+\varepsilon(1,1))$ when eventually constant, and $G(p)$ otherwise. Given hierarchy depth $k$, level $0\le j\le k$, repainted blocks $\mathcal D$, a label rank, a reference repainting party map, an adaptive patch supply $P$ with parameters $(B_0,C,c,60,L)$, and a radius function $0<\rho(z)\le B_0\log L$, the level guide is the sampled level-$j$ block guide; its true vertices form a finite set of grid corners in $[0,2^k]^2$. The level frame is the guide frame (Definition~\ref{def:peps_guide_frame}) with the patches of $P$ of radius $\rho(z)$ at those true vertices if their outer physical samples are pairwise disjoint, and the root-owned raw frame otherwise (\texttt{06-geometry.tex}, lines 69--125).
+    At a common corner $p$ of four blocks with the labels $A$, $B$, $C$, $D$ the sampled guide has the value $D$, and at the point $p'$ of an edge
+    the value $B$:
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : face, blue \face (0,0)..(3,2.5) \\ : face, orange \face (3,0)..(6,2.5) \\ : face, violet \face (0,2.5)..(3,5) \\ : face, green \face (3,2.5)..(6,5) \\ \wire (3,0), (3,5) \\ \wire (0,2.5), (6,2.5) \\ \wire (3,2.5), (4,3.5) : red, -> \\ \wire (3,1), (4,2) : red, -> \\ : point, size=.35 \at p \for p={(3,2.5),(3,1)} \\
+            p : text \at (2.6,2.9) \\ p' : text \at (2.5,1) \\ A : text \at (1,1) \\ B : text \at (5,1) \\ C : text \at (1,4) \\ D : text \at (5,4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Properties of the main frame between repaintings]
@@ -372,7 +391,10 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{def:peps_protocol_level_frame,def:peps_guide_frame,thm:peps_guide_frame_patch_congruence,lem:peps_dyadic_readings_exist,thm:peps_protocol_event_segments,lem:peps_level_true_vertices,lem:peps_dyadic_choice_K0,thm:peps_guide_frame_norm,thm:peps_guide_frame_supplied_gates,def:peps_dyadic_block_guide,lem:peps_dyadic_direct_repainting,lem:peps_dyadic_incident_change,lem:peps_dyadic_sampled_guides,thm:peps_dyadic_temporary_holes,lem:peps_dyadic_active_labels,def:peps_dyadic_incident_labels,thm:peps_dyadic_repainting_valid_labels}
-    Ray-constancy of block guides (Lemma~\ref{lem:peps_dyadic_readings_exist}) gives (1), and Lemma~\ref{thm:peps_protocol_event_segments} gives (2). For (3), Lemma~\ref{lem:peps_level_true_vertices} and Lemma~\ref{thm:peps_guide_frame_patch_congruence} identify the true vertices and frames; grid corners at level $j$ have spacing $\ge 2^j>4r$, so outer samples of radius $2r$ are disjoint; and outside the four corners of a repainted block the block guide is locally unchanged or interior to the block, preserving true-vertex status.
+    (1) is ray-constancy (Lemma~\ref{lem:peps_dyadic_readings_exist}) and (2)
+    Lemma~\ref{thm:peps_protocol_event_segments}. For (3) use Lemmas~\ref{lem:peps_level_true_vertices}
+    and~\ref{thm:peps_guide_frame_patch_congruence}. Corners have spacing $\ge2^j>4r$, so outer samples are
+    disjoint. Repainting a block changes nothing near the other grid corners.
 \end{proof}
 
 \begin{lemma}[Direct repaintings and resizes as changes of the protocol]
@@ -391,7 +413,7 @@ no holes, this is the normalization of $\Omega$.
         TNLean.PEPS.Approximation.resize_hasSourceBoundedChange_of_le}
     \leanok
     \uses{def:peps_protocol_level_frame,thm:peps_protocol_constants,def:peps_dyadic_protocol_parties,thm:peps_protocol_event_segments,def:peps_dyadic_hierarchy,def:peps_adaptive_patch_constraint,thm:peps_dyadic_direct_repainting_constants,def:peps_circuit_source_bound,def:peps_sheet_stack}
-    Let $2\le L\le 2^k$, $q\ge1$, $\lVert\Omega\rVert=1$, protocol constants $(K_0,\epsilon_0,\nu,a,D,B_0)$ as in Lemma~\ref{thm:peps_protocol_constants} with patch bound $b$, and let $P$ be an adaptive patch supply for $\Omega$ with parameters $(B_0,C,c,60,L)$. Fix a label rank, reference party map, spectator frames, and integers $C'\ge\max(C,1)$, $c'\ge c$. Then $t=D\log L$ and $h_n=\epsilon_0\min(n,t)$ satisfy $0<h_n\le B_0\log L$ for all $n>0$, and with
+    Let $2\le L\le 2^k$, $q\ge1$, $\lVert\Omega\rVert=1$, protocol constants $(K_0,\epsilon_0,\nu,a,D,B_0)$ as in Lemma~\ref{thm:peps_protocol_constants} with patch bound $b$, and let $P$ be an adaptive patch supply for $\Omega$ with parameters $(B_0,C,c,60,L)$. Fix a label rank, reference party map, spectator frames, and integers $C'\ge\max(C,1)$, $c'\ge c$. Then $t=D\log L$ and $h_n=\epsilon_0\min(n,t)$ satisfy $0<h_n\le B_0\log L$ for all $n>0$. Put
     \begin{align}
         K_{\mathrm{rw}} & =(C'+1)^{3b}
         \bigl(16b^2(C'+1)^{6b}+1\bigr)^{2b}
@@ -416,8 +438,7 @@ no holes, this is the normalization of $\Omega$.
     end of the pass to level $2^j$, give the holes radius $h_n$ at points of $A$ and
     radius $h_{2n}$ elsewhere. Replace $A$ by $A\cup\{z_J\}$, where $z_J$ is the corner
     of $J$. This change has the stated bounds with the same spectators and uses only
-    participants used by the resize. No direct-repainting ratio condition is required
-    for this resize assertion. If the two radii agree, or the corner is not a true
+    participants used by the resize. If the two radii agree, or the corner is not a true
     vertex, the frame is unchanged. The root-level guide has no true vertex.
     If $Q_J$ is the junction index, its chosen offset $\delta_J$ belongs
     to $\{-1,0,1\}^2$, and $\delta_J+Q_J-(1,1)$ indexes a block inside the root
@@ -428,7 +449,11 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_protocol_party_map_switch,thm:peps_guide_frame_owner_agreement,thm:peps_protocol_level_frame_facts,thm:peps_protocol_bounded_changes,thm:peps_guide_frame_supplied_gates,lem:peps_protocol_junction_resize_parties,thm:peps_protocol_event_segments,thm:peps_protocol_constants,thm:peps_dyadic_guide_owners,def:peps_dyadic_chamber_sampling,lem:peps_dyadic_incident_change,def:peps_dyadic_block_guide,thm:peps_dyadic_repainting_valid_labels,thm:peps_dyadic_protocol_parties,lem:peps_dyadic_floor,thm:peps_dyadic_block_ratio}
-    Since $0<\epsilon_0<1\le K_0$ and $K_0D\le B_0$, we have $0<h_n\le\epsilon_0D\log L\le B_0\log L$, and $4\epsilon_0<1$ ensures disjoint outer physical samples at spacing $s$ (Lemma~\ref{thm:peps_protocol_level_frame_facts}). Switching to the event's party map via Lemma~\ref{thm:peps_protocol_party_map_switch} (and Lemma~\ref{lem:peps_protocol_junction_resize_parties} for the junction placeholder), the supplied-gate bounds of Lemmas~\ref{thm:peps_guide_frame_supplied_gates} and~\ref{thm:peps_protocol_bounded_changes} lifted by Lemma~\ref{thm:peps_protocol_level_frame_facts} yield both claims.
+    $0<h_n\le\epsilon_0D\log L\le B_0\log L$, and outer samples are disjoint as $4\epsilon_0<1$. Switch the party
+    map (Lemmas~\ref{thm:peps_protocol_party_map_switch}
+    and~\ref{lem:peps_protocol_junction_resize_parties}) and lift the gates of
+    Lemmas~\ref{thm:peps_guide_frame_supplied_gates} and~\ref{thm:peps_protocol_bounded_changes} by
+    Lemma~\ref{thm:peps_protocol_level_frame_facts}.
 \end{proof}
 
 \begin{lemma}[The main frame along the schedule]
@@ -490,7 +515,11 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_dyadic_protocol_schedule_counts,lem:peps_dyadic_direct_repainting,lem:peps_dyadic_unmodified_vertices,thm:peps_dyadic_temporary_holes,lem:peps_dyadic_active_labels,thm:peps_protocol_level_events,thm:peps_protocol_party_map_switch,thm:peps_dyadic_protocol_parties,thm:peps_dyadic_protocol_final_step,thm:peps_guide_frame_norm,thm:peps_guide_frame_supplied_gates,lem:peps_dyadic_sampled_guides,thm:peps_protocol_level_frame_facts,def:peps_protocol_level_frame,def:peps_dyadic_block_guide,thm:peps_dyadic_repainting_valid_labels,def:peps_guide_frame,def:peps_dyadic_protocol_schedule,def:peps_dyadic_used_parties,lem:peps_adaptive_patch_supply,lem:peps_level_true_vertices,thm:peps_protocol_bounded_changes,lem:peps_protocol_junction_resize_parties,def:peps_frame}
-    Rank monotonicity and coverage follow from Theorem~\ref{thm:peps_dyadic_protocol_schedule_counts}, and when the rank increases the completed block guide of level $j$ equals the starting guide of level $j-1$ (Lemma~\ref{lem:peps_dyadic_active_labels}). Frame congruence (Lemma~\ref{thm:peps_protocol_level_frame_facts}) identifies the transitions across rank boundaries. The root guide has no true vertices (Lemma~\ref{thm:peps_protocol_level_events}) and cell centers lie in $(0,2^k)^2$ (Lemma~\ref{thm:peps_protocol_party_map_switch}), giving the initial raw frame; at the unit level, $2h_1\le 2\epsilon_0<1/2$ gives empty outer physical squares by Lemmas~\ref{thm:peps_guide_frame_norm} and~\ref{thm:peps_dyadic_protocol_final_step}.
+    For the ranks see Theorem~\ref{thm:peps_dyadic_protocol_schedule_counts}. The completed guide of level $j$
+    starts level $j-1$ (Lemma~\ref{lem:peps_dyadic_active_labels}), so the frames agree
+    (Lemma~\ref{thm:peps_protocol_level_frame_facts}). The root guide has no true vertices
+    (Lemma~\ref{thm:peps_protocol_level_events}). At unit level $2h_1\le2\epsilon_0<1/2$, so outer squares are
+    empty (Lemmas~\ref{thm:peps_guide_frame_norm}, \ref{thm:peps_dyadic_protocol_final_step}).
 \end{proof}
 
 \begin{lemma}[The dyadic protocol from its large-scale repaintings]
@@ -516,11 +545,10 @@ no holes, this is the normalization of $\Omega$.
     Lemma~\ref{thm:peps_protocol_constants}. The protocol constants and $L\ge2$
     give $t>0$ and $\epsilon_0t\le B_0\log L$. Let $C',c',k'\in\N$ with
     $C\le C'$, $1\le C'$ and $c\le c'$, and set
-    \begin{align}
+    \begin{align*}
         K & =(C'+1)^{3b}\bigl(16b^2(C'+1)^{6b}+1\bigr)^{2b}
         L^{3bc'+4b(3bc'+30)}.
-        \label{eq:peps_protocol_rewrite_bound}
-    \end{align}
+    \end{align*}
     Let the memory before each event be the main frame followed by one frame for
     each auxiliary sheet of the schedule, frozen if its repainting is done and
     an idle raw copy held by its future owner otherwise. Each auxiliary index
@@ -543,7 +571,10 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_protocol_main_frame_schedule,thm:peps_protocol_level_events,thm:peps_protocol_event_segments,thm:peps_dyadic_protocol_schedule_counts,def:peps_dyadic_protocol_schedule,def:peps_frame,thm:peps_protocol_constants}
-    By Lemma~\ref{thm:peps_protocol_main_frame_schedule}, the main frame follows the schedule transitions from the initial raw copy to the final unit-square frame. Resizes and direct repaintings ($2^j\le K_0t$) act on the main frame by a single rewrite of Lemma~\ref{thm:peps_protocol_level_events} and freeze no auxiliary sheet, while large repaintings ($2^j>K_0t$) use the assumed $189$-step segments (matching the operation count of Theorem~\ref{thm:peps_dyadic_protocol_schedule_counts}). Lemma~\ref{thm:peps_protocol_event_segments} joins all segments into the protocol.
+    The main frame follows the schedule by Lemma~\ref{thm:peps_protocol_main_frame_schedule}. Resizes and direct
+    repaintings ($2^j\le K_0t$) rewrite it once by Lemma~\ref{thm:peps_protocol_level_events}; large ones are the
+    assumed $189$-step segments (Theorem~\ref{thm:peps_dyadic_protocol_schedule_counts}). Join by
+    Lemma~\ref{thm:peps_protocol_event_segments}.
 \end{proof}
 
 \begin{lemma}[The side of a non-root dyadic square]
@@ -569,6 +600,10 @@ no holes, this is the normalization of $\Omega$.
     Given level $j\in\N$, square index $S\in\Z^2$, $t\in\R$, a finite mark set $M$ of grid corners, homogenizing label $L_0$, and a local guide $g$, the treated guide places $g$ on the block $nS+[0,n]^2$ ($n=2^j$), homogenizes it to $L_0$ on $\bigcup_{Q\in M}B_\infty(nQ,t)$, and samples along $(1,1)$ as in Definition~\ref{def:peps_protocol_level_frame}. Its treated vertex set is the set of true vertices among the grid corners in $[0,N+1]^2$ ($N=2^{k-j}$) and the finite rim patterns of radius $t$ about $M$.
 
     Given an adaptive patch supply $P$ for $\Omega$ with parameters $(B_0,C,c,60,L)$, a label rank, a repaintable square $R$ at level $j<k$, and $0<\epsilon_0t\le B_0\log L$, the treated frame $F_M^{L_0}(g)$ is the encoded guide frame (Definition~\ref{def:peps_guide_frame}) with the patches of $P$ of radius $\epsilon_0t$ at the treated vertex set when their outer physical samples are pairwise disjoint, and the raw frame owned by $R$ otherwise.
+    For the marks $M=\{S,S+(1,0)\}$ of the lower edge the treated guide has the label $L_0$ on the two blue squares:
+    \begin{tnmath}
+        \[ \graph[gap=1]{ \wire (0,0)..(8,8) \\ : face, blue \face (-1,-1)..(1,1) \\ : face, blue \face (7,-1)..(9,1) \\ : point, red, size=.35 \at (8*x,0) \for x=0..1 \\ L_0 : note, left \on (-1,.4) \\ L_0 : note, right \on (9,.4) \\ g : text \at (4,4) \\ n : span, above, pad=0 \on (0,8)..(8,8) \\ t : span, below, pad=0 \on (0,-1)..(1,-1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{proof}\leanok
@@ -606,7 +641,10 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_block_guide,def:peps_protocol_treated_frame,lem:peps_dyadic_chamber_sampling,lem:peps_dyadic_readings_exist,lem:peps_treated_true_vertices,thm:peps_dyadic_repainting_valid_labels,thm:peps_dyadic_temporary_holes,thm:peps_guide_frame_norm,thm:peps_guide_frame_supplied_gates,thm:peps_protocol_bounded_changes,thm:peps_protocol_level_frame_facts,thm:peps_treated_radius_bounds}
-    Ray-constancy (Lemma~\ref{lem:peps_dyadic_readings_exist}) gives the $(1,1)$-reading, Lemma~\ref{lem:peps_treated_true_vertices} and Lemma~\ref{thm:peps_dyadic_temporary_holes} identify the true vertices and their separation $>4\epsilon_0t$, and disjointness selects the encoded guide-frame branch of Definition~\ref{def:peps_protocol_treated_frame}.
+    The reading exists by ray-constancy (Lemma~\ref{lem:peps_dyadic_readings_exist}). Its true vertices are
+    separated by $>4\epsilon_0t$ (Lemmas~\ref{lem:peps_treated_true_vertices},
+    \ref{thm:peps_dyadic_temporary_holes}), so Definition~\ref{def:peps_protocol_treated_frame} takes the guide
+    frame.
 \end{proof}
 
 \begin{lemma}[A lower bound for the protocol patch count]
@@ -648,7 +686,11 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_chamber_sampling,lem:peps_treated_true_vertices,thm:peps_guide_frame_supplied_gates,thm:peps_protocol_bounded_changes,thm:peps_protocol_patch_bound_lower,thm:peps_treated_frame_spec,thm:peps_treated_radius_bounds}
-    The $(1,1)$-readings of the two homogenized guides agree outside $\overline B_\infty(Q_0,t)$ and their frames equal the encoded guide frames by Lemma~\ref{thm:peps_treated_frame_spec}. Rewriting the radius-$\epsilon_0t$ patches via auxiliary patches of radius $u=\nu t/2\le B_0\log L$ (Lemma~\ref{thm:peps_guide_frame_supplied_gates}) uses a square net of size $\le((4+8\epsilon_0+2\nu)/\nu+1)^2\le b$ with $b\ge53$ (Lemma~\ref{thm:peps_protocol_patch_bound_lower}), yielding the bounds $(2b,K_{\mathrm{rw}},2b,(2b+1)L^{-20})$ and participants used by $R$ (Lemma~\ref{thm:peps_protocol_bounded_changes}).
+    These are guide frames of readings that agree outside $\overline B_\infty(Q_0,t)$
+    (Lemma~\ref{thm:peps_treated_frame_spec}). Rewrite the radius-$\epsilon_0t$ patches by patches of radius
+    $u=\nu t/2\le B_0\log L$ (Lemma~\ref{thm:peps_guide_frame_supplied_gates}), at most
+    $((4+8\epsilon_0+2\nu)/\nu+1)^2\le b$ in number, $b\ge53$ (Lemma~\ref{thm:peps_protocol_patch_bound_lower}).
+    The participants are those of Lemma~\ref{thm:peps_protocol_bounded_changes}.
 \end{proof}
 
 \section{The changes of a large repainting}
@@ -702,7 +744,8 @@ stated.
 
 \begin{proof}\leanok
     \uses{def:peps_guide_frame,lem:peps_guide_frame_tags,thm:peps_protocol_main_frame_schedule}
-    Site owners match $F[T\mapsto Q]$ everywhere and the ordered tagged holes on $V$ are identical (Definition~\ref{def:peps_guide_frame}); in the corollary, equal incident label sets on $V$ yield equal canonical tag holders (Lemma~\ref{lem:peps_guide_frame_tags}).
+    Site owners and tagged holes are those of $F[T\mapsto Q]$; equal incident labels give equal tag holders
+    (Lemma~\ref{lem:peps_guide_frame_tags}).
 \end{proof}
 
 \begin{lemma}[Values where two readings differ]
@@ -766,7 +809,10 @@ stated.
 
 \begin{proof}\leanok
     \uses{lem:peps_dyadic_band_disjoint,lem:peps_dyadic_sampled_guides,lem:peps_dyadic_translation,thm:peps_bulk_steps_treated_frames,thm:peps_dyadic_no_changed_vertex,thm:peps_dyadic_temporary_holes,thm:peps_readings_far_change,thm:peps_treated_band_support}
-    By Lemma~\ref{thm:peps_dyadic_no_changed_vertex}, the treated guides share the same true vertices at distance $\ge a_0t>2\epsilon_0t$ from the closure of their difference, so Lemma~\ref{thm:peps_readings_far_change} gives equal reading vertices, incident labels, and clearance $>2\epsilon_0t$. Lemma~\ref{thm:peps_treated_band_support} places $\{f_b\ne f_a\}$ inside the closed edge band of diameter $\le n$ (Lemma~\ref{thm:peps_bulk_steps_treated_frames}).
+    The treated guides share true vertices at distance $\ge a_0t>2\epsilon_0t$ from their difference
+    (Lemma~\ref{thm:peps_dyadic_no_changed_vertex}), and the readings inherit this with $>2\epsilon_0t$
+    (Lemma~\ref{thm:peps_readings_far_change}). They differ in the edge band, of diameter $\le n$
+    (Lemmas~\ref{thm:peps_treated_band_support}, \ref{thm:peps_bulk_steps_treated_frames}).
 \end{proof}
 
 \begin{lemma}[A birth or death along an edge as a change of a treated sheet]
@@ -787,7 +833,12 @@ stated.
 
 \begin{proof}\leanok
     \uses{def:peps_frame_change,lem:peps_guide_frame_outer_holes_disjoint,lem:peps_adaptive_patch_supply,lem:peps_circuit_source_bound_monomials,thm:peps_bounded_change_closure,thm:peps_bulk_steps_treated_frames,thm:peps_guide_frame_change_owner,thm:peps_guide_frame_supplied_gates,thm:peps_repainted_square_side_bound,thm:peps_treated_band_frame_facts,thm:peps_treated_band_readings,thm:peps_treated_frame_spec,thm:peps_treated_radius_bounds}
-    By Lemmas~\ref{thm:peps_treated_frame_spec}, \ref{thm:peps_treated_band_readings}, and~\ref{thm:peps_treated_band_frame_facts}, the before and after readings share the same true vertices and incident labels, and the changed site set $T$ avoids all outer holes ($d_\infty(p,z)>2\epsilon_0t$), has diameter $\le n\le L$ (Lemma~\ref{thm:peps_repainted_square_side_bound}), and switches labels from $P_\circ$ to $Q$. Thus $F_a=F_b[T\mapsto Q_\circ]$ by Lemma~\ref{thm:peps_guide_frame_change_owner}, and the bulk birth of Lemma~\ref{thm:peps_bulk_steps_treated_frames} (converted via Lemma~\ref{thm:peps_bounded_change_closure}) gives the bounded frame change with $\le1$ pair source and error $L^{-30}$. Read backwards, a death is a birth of $Q$, so $F_b=F_a[T\mapsto Q_\circ]$, and the bulk death of the same lemma, which uses one pair effect, gives the change.
+    By Lemmas~\ref{thm:peps_treated_frame_spec}, \ref{thm:peps_treated_band_readings}
+    and~\ref{thm:peps_treated_band_frame_facts} the readings share true vertices and incident labels, and the
+    changed sites $T$ avoid all outer holes. So the frames $F_b$ before and $F_a$ after a birth satisfy
+    $F_a=F_b[T\mapsto Q_\circ]$ (Lemma~\ref{thm:peps_guide_frame_change_owner}); for a death exchange them. $T$ has
+    diameter $\le n\le L$ (Lemma~\ref{thm:peps_repainted_square_side_bound}). Apply the bulk birth or the bulk death of
+    Lemma~\ref{thm:peps_bulk_steps_treated_frames}, converted by Lemma~\ref{thm:peps_bounded_change_closure}.
 \end{proof}
 
 \begin{lemma}[The support of a treated central birth]
@@ -799,7 +850,8 @@ stated.
 \end{lemma}
 
 \begin{proof}\leanok
-    The two guides agree on the four corner squares by homogenization, and outside the central region (which lies in $[0,n]^2$) the central guide equals the starting guide.
+    Homogenized, the guides agree on the corner squares; elsewhere they differ only on the central region, in
+    $[0,n]^2$.
 \end{proof}
 
 \begin{lemma}[The central birth as a change of the main sheet]
@@ -821,7 +873,11 @@ stated.
 
 \begin{proof}\leanok
     \uses{def:peps_frame_change,lem:peps_guide_frame_outer_holes_disjoint,lem:peps_adaptive_patch_supply,lem:peps_circuit_source_bound_monomials,lem:peps_dyadic_sampled_guides,lem:peps_dyadic_translation,thm:peps_bounded_change_closure,thm:peps_bulk_steps_treated_frames,thm:peps_central_treated_support,thm:peps_dyadic_no_changed_vertex,thm:peps_dyadic_temporary_holes,thm:peps_guide_frame_change_owner,thm:peps_guide_frame_supplied_gates,thm:peps_reading_changed_values,thm:peps_readings_far_change,thm:peps_repainted_square_side_bound,thm:peps_treated_frame_spec,thm:peps_treated_radius_bounds}
-    By Lemmas~\ref{thm:peps_dyadic_no_changed_vertex}, \ref{thm:peps_readings_far_change}, and~\ref{thm:peps_reading_changed_values}, the two readings share the same true vertices and incident labels, and the changed site set $T$ switches from $A$ to $B$, avoids all outer holes ($d_\infty(p,z)>2\epsilon_0t$), and has diameter $\le n\le L$ (Lemmas~\ref{thm:peps_central_treated_support} and~\ref{thm:peps_repainted_square_side_bound}). Lemma~\ref{thm:peps_guide_frame_change_owner} and the bulk birth of Lemma~\ref{thm:peps_bulk_steps_treated_frames} conclude.
+    By Lemmas~\ref{thm:peps_dyadic_no_changed_vertex}, \ref{thm:peps_readings_far_change}
+    and~\ref{thm:peps_reading_changed_values} the readings share true vertices and incident labels, and the sites
+    $T$ that switch from $A$ to $B$ avoid all outer holes; $\operatorname{diam}T\le n\le L$
+    (Lemmas~\ref{thm:peps_central_treated_support}, \ref{thm:peps_repainted_square_side_bound}). Apply
+    Lemmas~\ref{thm:peps_guide_frame_change_owner} and~\ref{thm:peps_bulk_steps_treated_frames}.
 \end{proof}
 
 \begin{lemma}[Reading a guide pieced across an open region]
@@ -906,7 +962,13 @@ stated.
 
 \begin{proof}\leanok
     \uses{def:peps_frame_exchange_data,def:peps_protocol_pair_change,lem:peps_adaptive_patch_supply,lem:peps_circuit_source_bound_monomials,lem:peps_dyadic_floor,lem:peps_dyadic_frozen_hole_count,lem:peps_dyadic_lens_sides,lem:peps_dyadic_schedule_guides,thm:peps_bounded_change_closure,thm:peps_bulk_steps_treated_frames,thm:peps_dyadic_angular_separation,thm:peps_dyadic_no_changed_vertex,thm:peps_exchange_holes_perm,thm:peps_guide_frame_norm,thm:peps_guide_frame_supplied_gates,thm:peps_pair_change_reorder,thm:peps_reading_constant_open,thm:peps_reading_piecewise,thm:peps_repainted_square_side_bound,thm:peps_treated_frame_spec,thm:peps_treated_radius_bounds}
-    Let $Y$ be the local lens and $Y'=d+Y$ its translate to $R$. Both treated before-guides equal $C_e$ on the open $a_0t$-neighborhood of $\partial Y$, so the after-readings are pieced along $Y'$ (Lemmas~\ref{thm:peps_reading_piecewise} and~\ref{thm:peps_reading_constant_open}), every outer hole $\overline B_\infty(z,2\epsilon_0t)$ lies wholly in $Y'$ or $(Y')^c$ (Lemma~\ref{lem:peps_dyadic_lens_sides}), and $Y'$ has diameter $\le n\le L$ (Lemma~\ref{thm:peps_repainted_square_side_bound}). Applying the bulk exchange of Lemma~\ref{thm:peps_bulk_steps_treated_frames} on $Y'$ and reordering the permuted hole lists via Lemmas~\ref{thm:peps_exchange_holes_perm} and~\ref{thm:peps_pair_change_reorder} yields the pair change with $0$ nonprivate gates and error $4L^{-30}$.
+    Let $Y'=d+Y$ be the translate of the lens $Y$ to $R$. Before, both guides equal $C_e$ on the open
+    $a_0t$-neighborhood of $\partial Y$, so the after-readings are pieced along $Y'$
+    (Lemmas~\ref{thm:peps_reading_piecewise}, \ref{thm:peps_reading_constant_open}). Every outer hole lies in $Y'$
+    or $(Y')^c$ (Lemma~\ref{lem:peps_dyadic_lens_sides}), and $\operatorname{diam}Y'\le n\le L$
+    (Lemma~\ref{thm:peps_repainted_square_side_bound}). Exchange by
+    Lemma~\ref{thm:peps_bulk_steps_treated_frames} and reorder the holes
+    (Lemmas~\ref{thm:peps_exchange_holes_perm}, \ref{thm:peps_pair_change_reorder}).
 \end{proof}
 
 \begin{lemma}[Avoiding a value by a small perturbation]
@@ -984,7 +1046,10 @@ stated.
 
 \begin{proof}\leanok
     \uses{def:peps_protocol_treated_frame,def:peps_protocol_level_frame,def:peps_protocol_repaint_baseline,def:peps_dyadic_block_guide,lem:peps_dyadic_floor,thm:peps_protocol_reading_congruence,thm:peps_protocol_square_boundary_avoidance,thm:peps_protocol_block_coordinates,lem:peps_dyadic_schedule_guides,lem:peps_dyadic_active_labels,thm:peps_dyadic_repainting_valid_labels,thm:peps_protocol_level_frame_facts,thm:peps_protocol_bounded_changes}
-    At $M=\varnothing$ the homogenized region is empty. Once all four edges are in $E$, $g_{\mathrm{done}}(E)$ takes the fresh label of $R$ on $(0,n)^2$ and the starting label on $([0,n]^2)^c$ (Lemma~\ref{lem:peps_dyadic_schedule_guides}); Lemmas~\ref{thm:peps_protocol_square_boundary_avoidance}, \ref{thm:peps_protocol_block_coordinates}, and~\ref{thm:peps_protocol_reading_congruence} identify its sampled translate with the level-$j$ guide at $\mathcal D\cup\{S\}$.
+    At $M=\varnothing$ nothing is homogenized. $g_{\mathrm{done}}(E)$ has the fresh label on $(0,n)^2$ and the
+    starting one off $[0,n]^2$ (Lemma~\ref{lem:peps_dyadic_schedule_guides}). Apply
+    Lemmas~\ref{thm:peps_protocol_square_boundary_avoidance}, \ref{thm:peps_protocol_block_coordinates}
+    and~\ref{thm:peps_protocol_reading_congruence}.
 \end{proof}
 
 \begin{lemma}[Treated frames of equal treated guides]
@@ -1019,7 +1084,12 @@ stated.
 
 \begin{proof}\leanok
     \uses{thm:peps_protocol_unmarked_guides,def:peps_protocol_repaint_baseline,thm:peps_protocol_treated_frame_congruence,thm:peps_protocol_reading_congruence,thm:peps_protocol_band_interface_avoidance,thm:peps_protocol_party_map_switch,thm:peps_protocol_level_frame_facts,lem:peps_dyadic_schedule_guides,thm:peps_guide_frame_supplied_gates,lem:peps_dyadic_floor,lem:peps_dyadic_sampled_guides,lem:peps_dyadic_incident_change,def:peps_protocol_treated_frame,thm:peps_protocol_level_events,thm:peps_protocol_constants,def:peps_dyadic_block_guide,def:peps_dyadic_edge_band,def:peps_dyadic_schedule,def:peps_dyadic_normal_words,def:peps_guide_frame,def:peps_frame,def:peps_protocol_level_frame,thm:peps_treated_radius_bounds,thm:peps_treated_frame_spec}
-    The uniform guide at $C_e$ has no true vertices, giving (1). For (2), $g_{\mathrm{done}}(E)$ and $g_{\mathrm{main}}(E,e,w_{\mathrm{start}})$ agree off the interface of $e$ (Lemma~\ref{lem:peps_dyadic_schedule_guides}), so Lemmas~\ref{thm:peps_protocol_band_interface_avoidance}, \ref{thm:peps_protocol_reading_congruence}, and~\ref{thm:peps_protocol_treated_frame_congruence} identify their unmarked frames. For (3), Lemma~\ref{thm:peps_protocol_unmarked_guides} identifies the sampled guides with the level-$j$ guides at $\mathcal D$ and $\mathcal D\cup\{S\}$, $h_n=\epsilon_0\min(n,t)=\epsilon_0t$ matches the patch radii, and Lemma~\ref{thm:peps_protocol_party_map_switch} switches the party map to $R_0$.
+    (1) The uniform guide has no true vertices. (2) The guides agree off the interface of $e$
+    (Lemma~\ref{lem:peps_dyadic_schedule_guides}), so
+    Lemmas~\ref{thm:peps_protocol_band_interface_avoidance}, \ref{thm:peps_protocol_reading_congruence}
+    and~\ref{thm:peps_protocol_treated_frame_congruence} apply. (3) Use
+    Lemma~\ref{thm:peps_protocol_unmarked_guides}, $h_n=\epsilon_0\min(n,t)=\epsilon_0t$, and
+    Lemma~\ref{thm:peps_protocol_party_map_switch} for the party map.
 \end{proof}
 
 \begin{definition}[A chain of a prescribed number of steps]
@@ -1027,10 +1097,10 @@ stated.
     \lean{TNLean.PEPS.Approximation.IsStepChain}
     \leanok
     For a binary relation $\mathcal R$ on $X$ and $n\in\mathbb N$, a chain of $n$ steps from $a\in X$ to $b\in X$ is the existence of $s\colon\mathbb N\to X$ with
-    \begin{align}
+    \begin{align*}
         s_0 & = a,\qquad s_n=b,\qquad
-        \forall j<n,\quad \mathcal R(s_j,s_{j+1}). \notag
-    \end{align}
+        \forall j<n,\quad \mathcal R(s_j,s_{j+1}).
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Chains of changes]
@@ -1054,7 +1124,10 @@ stated.
 
 \begin{proof}\leanok
     \uses{def:peps_protocol_step_chain,thm:peps_protocol_level_frame_facts,def:peps_frame_change,def:peps_protocol_pair_change}
-    Induction along the mark list gives $m$-step treatment and untreatment chains, which concatenate with the middle step to length $m+1+m=2m+1$; the memory lifts follow from Lemma~\ref{thm:peps_protocol_level_frame_facts}.
+    \begin{tnmath}
+        \[ \diagram{ T(M_*) & T'(M_*) \\ T(\varnothing) & T'(\varnothing) \\ 1 \wire (1,2), (2,2) \\ m : label=left \wire (1,1), (1,2) \\ m : label=right \wire (2,2), (2,1) } \]
+    \end{tnmath}
+    The memory lifts follow from Lemma~\ref{thm:peps_protocol_level_frame_facts}.
 \end{proof}
 
 \begin{lemma}[Enlarging the bounds of frame changes]
@@ -1069,7 +1142,7 @@ stated.
 
 \begin{proof}\leanok
     \uses{def:peps_frame_change,def:peps_protocol_pair_change,thm:peps_bounded_change_closure}
-    The same circuit serves. Its error is at most $\varepsilon\le\varepsilon'$, and parties in $S$ lie in every set containing $S$; the counts of the expansion do not change (Lemma~\ref{thm:peps_bounded_change_closure}).
+    The same circuit serves, with the same counts (Lemma~\ref{thm:peps_bounded_change_closure}).
 \end{proof}
 
 \begin{definition}[The corner and edge-endpoint lists]
@@ -1083,11 +1156,15 @@ stated.
     \leanok
     \uses{def:peps_dyadic_edge_band,lem:peps_dyadic_direct_repainting,thm:peps_bulk_steps_treated_frames}
     For a block index $S\in\mathbb Z^2$, its ordered corner list is $[S,S+(1,0),S+(0,1),S+(1,1)]$, and its bottom, right, top, and left edge endpoint lists are respectively
-    \begin{align}
+    \begin{align*}
          & [S,S+(1,0)],\quad [S+(1,0),S+(1,1)],\quad
-        [S+(0,1),S+(1,1)],\quad [S,S+(0,1)], \notag
-    \end{align}
+        [S+(0,1),S+(1,1)],\quad [S,S+(0,1)],
+    \end{align*}
     whose underlying finite sets are the $4$-corner set of $S$ and the $2$-endpoint sets of each edge.
+    The numbers at the corners give their order, and an arrow goes from the first to the second endpoint of each edge:
+    \begin{tnmath}
+        \[ \graph[gap=1]{ \wire (0,0), (5,0) : > \\ \wire (5,0), (5,5) : > \\ \wire (0,5), (5,5) : > \\ \wire (0,0), (0,5) : > \\ : point \at (5*x,5*y) \for x=0..1, y=0..1 \\ 1 : text \at (-.6,-.4) \\ 2 : text \at (5.6,-.4) \\ 3 : text \at (-.6,5.4) \\ 4 : text \at (5.6,5.4) \\ "bottom" : note, below \on (2.5,0) \\ "right" : note, right \on (5,2.5) \\ "top" : note, above \on (2.5,5) \\ "left" : note, left \on (0,2.5) \\ S : text \at (2.5,2.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{proof}\leanok
@@ -1141,7 +1218,8 @@ stated.
 
 \begin{proof}\leanok
     \uses{def:peps_protocol_local_point_treatments,def:peps_protocol_treated_frame,lem:peps_protocol_change_chains}
-    Adding or removing one listed corner changes mark membership only at that corner, which Definition~\ref{def:peps_protocol_local_point_treatments} implements; Lemma~\ref{lem:peps_protocol_change_chains} combines the $m$ treatments, the bulk step on $M$, and the $m$ untreatments into $2m+1$ steps.
+    Marking and unmarking corners are treatments of Definition~\ref{def:peps_protocol_local_point_treatments};
+    Lemma~\ref{lem:peps_protocol_change_chains} joins $m$ of each to the change on $M$.
 \end{proof}
 
 \begin{lemma}[The party of a local label participates]
@@ -1154,7 +1232,8 @@ stated.
 
 \begin{proof}\leanok
     \uses{def:peps_protocol_local_labels,thm:peps_protocol_bounded_changes}
-    A local label is the new label of $R$ or the label of a block in the $3\times3$ window around $R$. Lemma~\ref{thm:peps_protocol_bounded_changes} shows that the parties of these labels are used by the repainting of $R$.
+    $\lambda$ is the new label of $R$ or a label of the $3\times3$ window; apply
+    Lemma~\ref{thm:peps_protocol_bounded_changes}.
 \end{proof}
 
 For the chains of changes of a large repainting, assume in addition to the setting of
@@ -1162,11 +1241,10 @@ Section~\ref{sec:peps_large_repainting} that $b\ge2$ and $K\ge1$ are integers, a
 repainting has bounded point treatments
 (Definition~\ref{def:peps_protocol_local_point_treatments}) with participants the parties
 $S_R$ used by the repainting of $R$ and bounds
-\begin{align}
+\begin{align*}
     (r,K,r_s,\varepsilon)
      & =\bigl(2b,K,2b,(2b+1)L^{-20}\bigr).
-    \label{eq:peps_large_repainting_change_bounds}
-\end{align}
+\end{align*}
 Every step of the chains below has participants in $S_R$ and these bounds. The memory consists
 of the main frame followed by frames $\mathcal A(y)$, for $y$ in a duplicate-free list, with no
 further registers.
@@ -1183,7 +1261,10 @@ further registers.
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_protocol_parties,def:peps_protocol_bulk_operation_marks,def:peps_protocol_local_labels,lem:peps_protocol_frame_change_error_mono,thm:peps_protocol_bounded_changes,thm:peps_protocol_central_birth_change,thm:peps_protocol_local_label_event_uses,thm:peps_protocol_sheet_operation_chains,thm:peps_protocol_small_patch_error_bounds}
-    By Definition~\ref{def:peps_protocol_local_labels} and Lemma~\ref{thm:peps_protocol_local_label_event_uses}, the parties of $A$ and $B$ belong to $S$. Enlarging the central-birth error $L^{-30}\le\delta_b$ via Lemma~\ref{thm:peps_protocol_small_patch_error_bounds} and Lemma~\ref{lem:peps_protocol_frame_change_error_mono}, Lemma~\ref{thm:peps_protocol_sheet_operation_chains} applied to the $4$-corner list of Definition~\ref{def:peps_protocol_bulk_operation_marks} yields the $9$-step chain.
+    The parties of $A$ and $B$ lie in $S$ (Lemma~\ref{thm:peps_protocol_local_label_event_uses}), and
+    $L^{-30}\le\delta_b$ (Lemmas~\ref{thm:peps_protocol_small_patch_error_bounds},
+    \ref{lem:peps_protocol_frame_change_error_mono}). Apply
+    Lemma~\ref{thm:peps_protocol_sheet_operation_chains} to the four corners.
 \end{proof}
 
 \begin{lemma}[An elementary band operation with its point treatments]
@@ -1201,7 +1282,11 @@ further registers.
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_edge_band,def:peps_dyadic_protocol_parties,def:peps_dyadic_schedule,def:peps_frame_change,def:peps_protocol_bulk_operation_marks,def:peps_protocol_treated_frame,lem:peps_protocol_change_chains,lem:peps_protocol_frame_change_error_mono,thm:peps_bulk_steps_treated_frames,thm:peps_protocol_band_step_changes,thm:peps_protocol_bounded_changes,thm:peps_protocol_local_label_event_uses,thm:peps_protocol_sheet_operation_chains,thm:peps_protocol_small_patch_error_bounds}
-    Lemma~\ref{thm:peps_protocol_band_step_changes} gives the endpoint-treated frame change with error $L^{-30}\le\delta_b$ (Lemma~\ref{thm:peps_protocol_small_patch_error_bounds} and Lemma~\ref{lem:peps_protocol_frame_change_error_mono}) and participants in $S$ (Lemma~\ref{thm:peps_protocol_local_label_event_uses}); Lemma~\ref{thm:peps_protocol_sheet_operation_chains} applied to the $2$-endpoint list of $e$ (Definition~\ref{def:peps_protocol_bulk_operation_marks}) gives $2\cdot2+1=5$ steps.
+    Lemma~\ref{thm:peps_protocol_band_step_changes} gives the treated operation, with error
+    $L^{-30}\le\delta_b$ (Lemmas~\ref{thm:peps_protocol_small_patch_error_bounds},
+    \ref{lem:peps_protocol_frame_change_error_mono}) and participants in $S$
+    (Lemma~\ref{thm:peps_protocol_local_label_event_uses}). Apply
+    Lemma~\ref{thm:peps_protocol_sheet_operation_chains} to the two endpoints.
 \end{proof}
 
 \begin{lemma}[The three auxiliary births]
@@ -1216,7 +1301,10 @@ further registers.
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_schedule,def:peps_protocol_local_labels,def:peps_protocol_repaint_baseline,lem:peps_dyadic_unmodified_vertices,lem:peps_protocol_change_chains,thm:peps_dyadic_no_changed_vertex,thm:peps_protocol_band_operation_chain,thm:peps_protocol_treated_frame_congruence}
-    The labels $A,B,C_e$ are local (Definition~\ref{def:peps_protocol_local_labels}) and all intermediate auxiliary words produce unmodified guides (Lemma~\ref{lem:peps_dyadic_unmodified_vertices}). Applying Lemma~\ref{thm:peps_protocol_band_operation_chain} to each of the $3$ auxiliary births and switching the unmarked homogenizing label to $\lambda$ via Lemma~\ref{thm:peps_protocol_treated_frame_congruence} gives $3\cdot 5=15$ steps (Lemma~\ref{lem:peps_protocol_change_chains}).
+    $A,B,C_e$ are local, and the intermediate guides are unmodified
+    (Lemma~\ref{lem:peps_dyadic_unmodified_vertices}). Each birth takes $5$ steps
+    (Lemma~\ref{thm:peps_protocol_band_operation_chain}); unmarked frames allow any $\lambda$
+    (Lemma~\ref{thm:peps_protocol_treated_frame_congruence}).
 \end{proof}
 
 \begin{lemma}[The four main-sheet operations]
@@ -1232,7 +1320,9 @@ further registers.
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_schedule,def:peps_protocol_local_labels,def:peps_protocol_repaint_baseline,lem:peps_dyadic_unmodified_vertices,lem:peps_protocol_change_chains,thm:peps_dyadic_no_changed_vertex,thm:peps_protocol_band_operation_chain,thm:peps_protocol_treated_frame_congruence}
-    Applying Lemma~\ref{thm:peps_protocol_band_operation_chain} to the $4$ elementary band operations on the main sheet (first death, second death, birth, final death) and replacing the unmarked homogenizing labels by $\lambda$ via Lemma~\ref{thm:peps_protocol_treated_frame_congruence} yields $4\cdot 5=20$ steps (Lemma~\ref{lem:peps_protocol_change_chains}).
+    Two deaths, a birth and the final death take $5$ steps each
+    (Lemma~\ref{thm:peps_protocol_band_operation_chain}); unmarked frames allow any $\lambda$
+    (Lemma~\ref{thm:peps_protocol_treated_frame_congruence}).
 \end{proof}
 
 \begin{lemma}[The lens exchange with both sheets treated]
@@ -1251,9 +1341,19 @@ further registers.
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_edge_band,def:peps_dyadic_normal_words,def:peps_dyadic_protocol_parties,def:peps_dyadic_schedule,def:peps_frame,def:peps_frame_change,def:peps_protocol_bulk_operation_marks,def:peps_protocol_local_labels,def:peps_protocol_local_point_treatments,def:peps_protocol_step_chain,def:peps_protocol_treated_frame,def:polynomial_peps_model,lem:peps_adaptive_patch_supply,lem:peps_dyadic_direct_repainting,lem:peps_dyadic_unmodified_vertices,lem:peps_protocol_change_chains,lem:peps_protocol_frame_change_error_mono,thm:peps_protocol_bounded_changes,thm:peps_protocol_event_segments,thm:peps_protocol_lens_exchange_change,thm:peps_protocol_local_label_event_uses,thm:peps_protocol_small_patch_error_bounds}
-    Treat the main sheet ($2$ steps) and $x$-auxiliary sheet ($2$ steps) at the endpoints of $e$, apply the lifted two-sheet lens exchange of Lemma~\ref{thm:peps_protocol_lens_exchange_change} (with error $4L^{-30}\le\delta_b$ by Lemma~\ref{thm:peps_protocol_small_patch_error_bounds} since $b\ge2$), and untreat both sheets ($2+2$ steps) via Lemma~\ref{lem:peps_protocol_change_chains}, giving $2+2+1+2+2=9$ steps.
+    Treat both sheets at the endpoints ($2+2$ steps), exchange by
+    Lemma~\ref{thm:peps_protocol_lens_exchange_change}, with $4L^{-30}\le\delta_b$ as $b\ge2$
+    (Lemma~\ref{thm:peps_protocol_small_patch_error_bounds}), and untreat both ($2+2$ steps).
 \end{proof}
 
+\begin{tntensors}
+    \tndefine{\band}[4]{ : face, #4 \face (#1,-2*#3)..(#2,1-2*#3) }
+    \tndefine{\inA}[3]{ \band{#1}{#2}{#3}{orange} \\ A : text \at ((#1+#2)/2,.5-2*#3) }
+    \tndefine{\inB}[3]{ \band{#1}{#2}{#3}{blue} \\ B : text \at ((#1+#2)/2,.5-2*#3) }
+    \tndefine{\inC}[3]{ \band{#1}{#2}{#3}{gray} \\ C : text \at ((#1+#2)/2,.5-2*#3) }
+    \tnset{let={p(k)=(2*cos(90*k+45)*1.4142,2*sin(90*k+45)*1.4142), q(k)=(1.2*cos(90*k),1.2*sin(90*k))}}
+    \tndefine{\stage}[5]{ : face, #1 \face p(2), p(3), q(3) \\ : face, #2 \face p(3), p(0), q(0) \\ : face, #3 \face p(0), p(1), q(1) \\ : face, #4 \face p(1), p(2), q(2) \\ : face, #5 \face p(0), q(1), p(1), q(2), p(2), q(3), p(3), q(0) \\ \wire p(0), p(1), p(2), p(3), p(0) }
+\end{tntensors}
 \begin{lemma}[The complete edge construction in memory]
     \label{thm:peps_protocol_edge_construction_chain}
     \lean{TNLean.PEPS.Approximation.isStepChain_edgeConstruction}
@@ -1266,11 +1366,24 @@ further registers.
     $F_\varnothing^{\lambda_2}(g_{\mathrm{done}}(E\cup\{e\}))$ and the frame at $x$ from
     $\mathcal A(x)$ to $F_\varnothing^{C_e}(g_{\mathrm{aux}}(e,w_{\mathrm{exch}}))$, and leaves
     the other auxiliary frames unchanged.
+    In the notation of Definition~\ref{def:peps_dyadic_normal_words}, over $-8\le x\le2$ across the edge $e$ and with $C=C_e$, the words of the two sheets at
+    the start, after the first $1+15$ changes, after the next $9$ and after the last $20$ are:
+    \begin{tnmath}
+        \[ \graph[gap=1.05]{ "main sheet" : text \at (-3,1.6) \\ "auxiliary sheet at $x$" : text \at (10,1.6) \\
+            \inC{-8}{0}{0} \\ \inA{0}{1}{0} \\ \inB{1}{2}{0} \\ \inC{5}{15}{0} \\ 1+15 : text \at (3.5,-.5) \\
+            \inC{-8}{0}{1} \\ \inA{0}{1}{1} \\ \inB{1}{2}{1} \\ \inC{5}{7}{1} \\ \inB{7}{8}{1} \\ \inA{8}{9}{1} \\ \inC{9}{10}{1} \\ \inA{10}{11}{1} \\ \inB{11}{12}{1} \\ \inC{12}{15}{1} \\ 9 : text \at (3.5,-2.5) \\
+            \inC{-8}{-6}{2} \\ \inB{-6}{-5}{2} \\ \inA{-5}{-4}{2} \\ \inC{-4}{0}{2} \\ \inA{0}{1}{2} \\ \inB{1}{2}{2} \\ \inC{5}{10}{2} \\ \inA{10}{11}{2} \\ \inB{11}{12}{2} \\ \inC{12}{15}{2} \\ 20 : text \at (3.5,-4.5) \\
+            \inC{-8}{0}{3} \\ \inB{0}{2}{3} \\ \inC{5}{10}{3} \\ \inA{10}{11}{3} \\ \inB{11}{12}{3} \\ \inC{12}{15}{3} \\ Y : brace, red, below, pad=0 \on (-7,-2)..(-3.5,-2) \\ Y : brace, red, below, pad=0 \on (6,-2)..(9.5,-2) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_normal_words,def:peps_dyadic_protocol_parties,def:peps_dyadic_schedule,def:peps_protocol_step_chain,def:peps_protocol_treated_frame,def:polynomial_peps_model,lem:peps_dyadic_unmodified_vertices,lem:peps_protocol_change_chains,thm:peps_protocol_auxiliary_birth_chain,thm:peps_protocol_event_segments,thm:peps_protocol_lens_exchange_chain,thm:peps_protocol_main_steps_chain,thm:peps_protocol_treated_frame_congruence,thm:peps_protocol_treated_frame_ends}
-    By Lemma~\ref{thm:peps_protocol_treated_frame_ends}, $\mathcal A(x)=F_\varnothing^{C_e}(g_{\mathrm{aux}}(e,\varnothing))$ ($1$ identity step) and $F_\varnothing^{\lambda_1}(g_{\mathrm{done}}(E))=F_\varnothing^{C_e}(g_{\mathrm{main}}(E,e,w_{\mathrm{start}}))$ since $e\notin E$. Concatenating with the lifted $15$-step auxiliary birth chain (Lemma~\ref{thm:peps_protocol_auxiliary_birth_chain}), the $9$-step lens exchange chain (Lemma~\ref{thm:peps_protocol_lens_exchange_chain}), and the lifted $20$-step main-sheet chain (Lemma~\ref{thm:peps_protocol_main_steps_chain}) gives $1+15+9+20=45$ steps.
+    By Lemma~\ref{thm:peps_protocol_treated_frame_ends},
+    $\mathcal A(x)=F_\varnothing^{C_e}(g_{\mathrm{aux}}(e,\varnothing))$ (one identity step) and
+    $F_\varnothing^{\lambda_1}(g_{\mathrm{done}}(E))=F_\varnothing^{C_e}(g_{\mathrm{main}}(E,e,w_{\mathrm{start}}))$.
+    Continue with the chains of Lemmas~\ref{thm:peps_protocol_auxiliary_birth_chain},
+    \ref{thm:peps_protocol_lens_exchange_chain} and~\ref{thm:peps_protocol_main_steps_chain}: $1+15+9+20=45$.
 \end{proof}
 
 \begin{definition}[The final auxiliary frame of an edge]
@@ -1324,11 +1437,12 @@ further registers.
 
 \begin{proof}\leanok
     \uses{def:peps_protocol_auxiliary_final_frame,def:peps_protocol_repaint_baseline,def:polynomial_peps_model,lem:peps_protocol_change_chains,thm:peps_protocol_central_birth_chain,thm:peps_protocol_edge_construction_chain,thm:peps_protocol_treated_frame_congruence}
-    Since $\|\Omega\|=1$, the central birth lifts to the memory.
-    Concatenate its $9$ changes with the $45$ changes on each edge, in the
-    order bottom, right, top, left. The distinct auxiliary indices ensure
-    that each previous update leaves the next idle copy unchanged. Thus
-    $9+4\cdot45=189$, with the same bounds at every step.
+    As $\|\Omega\|=1$, the central birth lifts to the memory. Its $9$ changes and $45$ per edge (bottom, right,
+    top, left) are $9+4\cdot45=189$; distinct indices keep later idle copies unchanged. With $A$ orange, $B$ blue,
+    bands magnified, the main sheet is
+    \begin{tnmath}
+        \[ \graph[gap=.55]{ \stage{orange}{orange}{orange}{orange}{orange} } \;\xrightarrow{9}\; \graph[gap=.55]{ \stage{orange}{orange}{orange}{orange}{blue} } \;\xrightarrow{45}\; \graph[gap=.55]{ \stage{blue}{orange}{orange}{orange}{blue} } \;\xrightarrow{45}\; \graph[gap=.55]{ \stage{blue}{blue}{orange}{orange}{blue} } \;\xrightarrow{45}\; \graph[gap=.55]{ \stage{blue}{blue}{blue}{orange}{blue} } \;\xrightarrow{45}\; \graph[gap=.55]{ \stage{blue}{blue}{blue}{blue}{blue} }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The memory through a large repainting]
@@ -1349,7 +1463,10 @@ further registers.
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_protocol_parties,def:peps_dyadic_protocol_schedule,def:peps_frame,thm:peps_protocol_auxiliary_index_facts,thm:peps_protocol_constants,thm:peps_protocol_from_large_repaintings,thm:peps_protocol_large_repainting_chain,thm:peps_protocol_main_frame_schedule,thm:peps_protocol_treated_frame_ends}
-    By Lemmas~\ref{thm:peps_protocol_main_frame_schedule}, \ref{thm:peps_protocol_treated_frame_ends}, and~\ref{thm:peps_protocol_auxiliary_index_facts}, the starting and completed unmarked main frames match the main frames at indices $i$ and $i+1$, and the four auxiliary slots $(S,\alpha_e)$ transition from idle raw copies to $A_e$ while all other auxiliary slots remain fixed; Lemma~\ref{thm:peps_protocol_large_repainting_chain} gives the $189$-step chain.
+    By Lemmas~\ref{thm:peps_protocol_main_frame_schedule} and~\ref{thm:peps_protocol_treated_frame_ends} the
+    unmarked end frames are the main frames at $i$ and $i+1$. Only the slots $(S,\alpha_e)$ change, from idle to
+    $A_e$ (Lemma~\ref{thm:peps_protocol_auxiliary_index_facts}). Apply
+    Lemma~\ref{thm:peps_protocol_large_repainting_chain}.
 \end{proof}
 
 \begin{definition}[The frozen auxiliary frames]
@@ -1381,7 +1498,9 @@ further registers.
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_block_guide,def:peps_dyadic_edge_band,def:peps_dyadic_protocol_parties,def:peps_dyadic_schedule,def:peps_frame,def:peps_protocol_frozen_frames,def:peps_protocol_repaint_baseline,def:peps_protocol_treated_frame,lem:peps_adaptive_patch_supply,lem:peps_dyadic_floor,lem:peps_dyadic_frozen_hole_count,lem:peps_dyadic_unmodified_vertices,thm:peps_bulk_steps_treated_frames,thm:peps_dyadic_temporary_holes,thm:peps_guide_frame_norm,thm:peps_protocol_auxiliary_index_facts,thm:peps_protocol_bounded_changes,thm:peps_protocol_from_large_repaintings,thm:peps_protocol_main_frame_schedule,thm:peps_treated_frame_spec}
-    Each hole uses a patch of radius $\epsilon_0t\le B_0\log L$, giving $\|\Pi_h\Omega-\Omega\|\le L^{-60}$ (Lemma~\ref{lem:peps_adaptive_patch_supply}). By Lemma~\ref{thm:peps_bulk_steps_treated_frames} and Lemma~\ref{lem:peps_dyadic_frozen_hole_count}, the unmarked exchanged auxiliary guide of an edge $e$ has true vertices only at the translates of the two endpoints of $e$, hence at most $2$ holes.
+    As $\epsilon_0t\le B_0\log L$, Lemma~\ref{lem:peps_adaptive_patch_supply} applies. The exchanged guide of $e$
+    has true vertices only at the translated endpoints of $e$ (Lemmas~\ref{thm:peps_bulk_steps_treated_frames},
+    \ref{lem:peps_dyadic_frozen_hole_count}).
 \end{proof}
 
 \begin{lemma}[Enlarging an angular scale]
@@ -1444,40 +1563,18 @@ further registers.
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_protocol_parties,def:peps_protocol_frozen_frames,def:polynomial_peps_model,lem:peps_adaptive_patch_supply,thm:peps_angular_information_from_gap,thm:peps_angular_scale_exists,thm:peps_angular_scale_monotonicity,thm:peps_dyadic_direct_repainting_constants,lem:peps_dyadic_protocol_mesh_ratio,thm:peps_dyadic_padding_bounds,thm:peps_dyadic_protocol_schedule_counts,thm:peps_protocol_constants,thm:peps_protocol_from_large_repaintings,thm:peps_protocol_frozen_frame_bounds,thm:peps_protocol_large_repainting_segment,thm:peps_protocol_level_events,thm:peps_protocol_point_treatment_change}
-    The angular information bound of Proposition~3.4 holds by
-    Theorem~\ref{thm:peps_angular_information_from_gap}. Fix the constants in
-    the order of the source: $K_0=20$, a small $\epsilon_0$, the mesh ratio
-    $\nu$ of Lemma~\ref{lem:peps_dyadic_protocol_mesh_ratio}, below the
-    thresholds of the resizes, the point treatments and the direct repaintings, the clearance $a=a_0/2$, the information scale $D$
-    of Proposition~3.4 at that clearance, enlarged to at least $1$, and
-    $B_0=K_0D$; Proposition~4.1 then supplies the patch constants. Choose
-    the count constant $C_N\ge5042$, the expansion constant $C_K\ge G$, the
-    prefactor of the small-patch rewrites, the error constant
-    $C_E\ge\max\{10080,2b_{\rm pat}+1\}$, where $b_{\rm pat}$ bounds the patches
-    of one rewrite, and $\kappa,r,L_0$ from these constants, before $L$ and the
-    Hamiltonian. For $L\ge\max(2,L_0)$ take the dyadic depth
-    $d=\lceil\log_2L\rceil$ and padded side $N=2^d$, so that $L\le N<2L$.
-    Every aligned square of $[0,N]^2$ of side $2^j$, including the root
-    square, then has $j\le d$ and block indices below $2^{d-j}$, so it is a
-    square of the hierarchy of depth $d$ and its block party is a different
-    party for each square, at the scale and address of that square. Every
-    other party is the placeholder of a non-root square $S$, placed at $S$;
-    each change is recorded as belonging to the repainting of $S$ when its
-    scheduled event is that repainting, and the placeholder of $S$ takes part
-    only in gates of that repainting. The initial encoded frames are the raw
-    copies of $\Omega$, each held by its designated party, and every
-    intermediate reference vector is that of the frames of its stage, with
-    factors of norm at most $\lVert\Omega\rVert=1$. Every change of the schedule
-    keeps the main sheet, so every intermediate list of frames is nonempty. The
-    events are listed without repetition
-    and each contributes its changes in one block, so the changes of the
-    repainting of $S$ form one segment; a party used by that repainting has the
-    scale of $S$ or the next one and an address within $6\cdot2^j$ of the
-    address of $S$, for $S$ of side $2^j$. The
-    large repaintings pass the memory from one state to the next by
-    Lemma~\ref{thm:peps_protocol_large_repainting_segment}, with the
-    frozen frames and owners of Definition~\ref{def:peps_protocol_frozen_frames}.
-    Lemma~\ref{thm:peps_protocol_frozen_frame_bounds} and the schedule
-    count bound give at most $2\cdot5040L^3$ holes, and
-    Lemma~\ref{thm:peps_protocol_from_large_repaintings} assembles the protocol.
+    Proposition~3.4 is Theorem~\ref{thm:peps_angular_information_from_gap}. Fix in this order $K_0=20$, a
+    small $\epsilon_0$, the mesh ratio $\nu$ of Lemma~\ref{lem:peps_dyadic_protocol_mesh_ratio}, $a=a_0/2$, the scale
+    $D\ge1$ of Proposition~3.4 at clearance $a$, $B_0=K_0D$, the constants of Proposition~4.1, and $C_N\ge5042$, $C_K\ge G$
+    (the prefactor of small-patch rewrites), $C_E\ge\max\{10080,2b_{\rm pat}+1\}$ with $b_{\rm pat}$ patches per
+    rewrite, $\kappa,r,L_0$.
+
+    For $L\ge\max(2,L_0)$ take $d=\lceil\log_2L\rceil$ and $N=2^d$, so $L\le N<2L$. The aligned squares of
+    $[0,N]^2$ form the hierarchy of depth $d$, each with its own block party. Every other party belongs to a non-root square $S$
+    and acts only in the repainting of $S$, which is one segment. For $S$ of side $2^j$ the parties used by this repainting have the
+    scale of $S$ or the next and addresses within $6\cdot2^j$ of that of $S$.
+
+    Large repaintings follow Lemma~\ref{thm:peps_protocol_large_repainting_segment}. The frozen frames
+    (Definition~\ref{def:peps_protocol_frozen_frames}) have at most $2\cdot5040L^3$ holes
+    (Lemma~\ref{thm:peps_protocol_frozen_frame_bounds}), so Lemma~\ref{thm:peps_protocol_from_large_repaintings} applies.
 \end{proof}

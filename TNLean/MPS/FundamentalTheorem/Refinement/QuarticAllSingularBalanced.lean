@@ -43,11 +43,6 @@ private abbrev Vec4 := Fin 4 → ℂ
 private abbrev Mat3 := Matrix (Fin 3) (Fin 3) ℂ
 private abbrev Vec3 := Fin 3 → ℂ
 
-private theorem isUnit_transpose_four {P : Mat4} (hP : IsUnit P) : IsUnit Pᵀ := by
-  obtain ⟨⟨P, Pinv, h1, h2⟩, rfl⟩ := hP
-  exact ⟨⟨Pᵀ, Pinvᵀ, by rw [← Matrix.transpose_mul, h2, Matrix.transpose_one],
-    by rw [← Matrix.transpose_mul, h1, Matrix.transpose_one]⟩, rfl⟩
-
 private theorem map_mul_left_right_transpose (S : Submodule ℂ Mat4) (P Q : Mat4) :
     (S.map ((LinearMap.mulRight ℂ Q).comp (LinearMap.mulLeft ℂ P))).map
       (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap =
@@ -72,7 +67,8 @@ theorem isRowBorderedSkewThree_transpose_of_mul_left_right
     IsRowBorderedSkewThree
       (S.map (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap) := by
   rw [map_mul_left_right_transpose] at h
-  exact h.of_mul_left_right (isUnit_transpose_four hQ) (isUnit_transpose_four hP)
+  exact h.of_mul_left_right ((Matrix.isUnit_transpose _).mpr hQ)
+    ((Matrix.isUnit_transpose _).mpr hP)
 
 /-- Pullback of `IsKoszulSubspace Sᵀ` along an invertible left-right transformation
 `M ↦ P * M * Q`. -/
@@ -85,7 +81,8 @@ theorem isKoszulSubspace_transpose_of_mul_left_right
     IsKoszulSubspace
       (S.map (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap) := by
   rw [map_mul_left_right_transpose] at h
-  exact h.of_mul_left_right (isUnit_transpose_four hQ) (isUnit_transpose_four hP)
+  exact h.of_mul_left_right ((Matrix.isUnit_transpose _).mpr hQ)
+    ((Matrix.isUnit_transpose _).mpr hP)
 
 private theorem swap_mul_shear (s z : ℂ) (M : Mat4) :
     (Matrix.of ![![0, 1, 0, 0], ![-1, 0, 0, 0], ![0, 0, 0, s], ![0, 0, 1, 0]] : Mat4) * M *
@@ -515,36 +512,6 @@ private theorem balanced_normalized (S1 : Submodule ℂ Mat4)
     rw [b33, hM1u.1, hM1u.2.1, mul_zero, mul_zero, add_zero, add_zero]
     exact ⟨rfl, rfl⟩
   exact balanced_finish S2 hES2 hDet2 hS2form hN0S hN1S hN0u hN1u
-
-private theorem mul_blockDiag31One_apply_three (M : Mat4) (B : Mat3) (i : Fin 4) :
-    (M * blockDiag31One B) i 3 = M i 3 := by
-  rw [Matrix.mul_apply, Fin.sum_univ_four]
-  change M i 0 * 0 + M i 1 * 0 + M i 2 * 0 + M i 3 * 1 = _; ring
-
-private theorem blockDiag31One_mul_apply_three (A : Mat3) (M : Mat4) (j : Fin 4) :
-    (blockDiag31One A * M) 3 j = M 3 j := by
-  rw [Matrix.mul_apply, Fin.sum_univ_four]
-  change 0 * M 0 j + 0 * M 1 j + 0 * M 2 j + 1 * M 3 j = _; ring
-
-private theorem blockDiag31One_conj_col (A B : Mat3) (M : Mat4) (i : Fin 3) :
-    (blockDiag31One A * M * blockDiag31One B) i.castSucc 3 =
-      (A *ᵥ fun k : Fin 3 => M k.castSucc 3) i := by
-  rw [mul_blockDiag31One_apply_three, Matrix.mul_apply, Fin.sum_univ_four, Matrix.mulVec,
-    dotProduct, Fin.sum_univ_three]
-  match i with
-  | 0 => exact (congrArg _ (zero_mul (M 3 3))).trans (add_zero _)
-  | 1 => exact (congrArg _ (zero_mul (M 3 3))).trans (add_zero _)
-  | 2 => exact (congrArg _ (zero_mul (M 3 3))).trans (add_zero _)
-
-private theorem blockDiag31One_conj_row (A B : Mat3) (M : Mat4) (j : Fin 3) :
-    (blockDiag31One A * M * blockDiag31One B) 3 j.castSucc =
-      (Bᵀ *ᵥ fun k : Fin 3 => M 3 k.castSucc) j := by
-  rw [Matrix.mul_assoc, blockDiag31One_mul_apply_three, Matrix.mul_apply, Fin.sum_univ_four,
-    Matrix.mulVec_transpose, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
-  match j with
-  | 0 => exact (congrArg _ (mul_zero (M 3 3))).trans (add_zero _)
-  | 1 => exact (congrArg _ (mul_zero (M 3 3))).trans (add_zero _)
-  | 2 => exact (congrArg _ (mul_zero (M 3 3))).trans (add_zero _)
 
 /-- For an all-singular subspace `S ⊆ M_4(ℂ)` containing `diag(1, 1, 1, 0)` whose border column
 and border row both span 2-dimensional subspaces of `ℂ³`, either `S` or `Sᵀ` satisfies

@@ -1,14 +1,20 @@
+\begin{tntensors}
+    \tndeclare{D_i(g)}{matrix, red}
+    \tndeclare{U_{\mathrm{reg}}(g)}{matrix, red}
+    \tndeclare{Q_i}{split, gray}
+\end{tntensors}
+
 \begin{lemma}[Positive sector dimensions]%
     \label{lem:peps_positive_dimension_bounds}
     \lean{TNLean.PEPS.positive_dimension_bounds}
     \leanok
     For any finite family of positive integers $d_i$, the single-copy index
     space has cardinality $\sum_i d_i$, and
-    \begin{align}
+    \begin{align*}
         \sum_i d_i\leq\sum_i d_i^2,
         \qquad
         \sum_i d_i<\sum_i d_i^2\ \Longleftrightarrow\ \exists i,\ d_i>1.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Each positive integer satisfies $d_i\leq d_i^2$, with equality exactly
@@ -24,29 +30,21 @@
     \uses{thm:peps_regular_minimal_representation,lem:peps_positive_dimension_bounds}
     For every finite group $G$, there are positive dimensions $d_i$,
     pairwise inequivalent irreducible unitary matrix representations $D_i$,
-    and an isometric matrix $Q$ such that
-    \begin{align}
-        U_{\mathrm{reg}}(g)
-        =Q\left(\bigoplus_i D_i(g)\otimes I_{d_i}\right)Q^\dagger
-        \qquad(g\in G).
-    \end{align}
+    and an isometric matrix $Q$ such that, with $Q_i$ the columns of $Q$ that belong to $i$, whose index is a row index of $D_i$ (above) and a multiplicity index (below),
+    \begin{tnmath}
+        \[ \tn{ U_{\mathrm{reg}}(g) } = Q\Bigl(\bigoplus_i D_i(g)\otimes I_{d_i}\Bigr)Q^\dagger = \sum_i\ \tn{ Q_i & D_i(g) & Q_i^\dagger : fuse \\ & - & }\qquad(g\in G). \]
+    \end{tnmath}
     The same matrices give a unitary semi-regular representation
     $U_{\min}=\bigoplus_iD_i$ with character multiplicity one in each sector.
     The dimensions satisfy $|G|=\sum_i d_i^2$ and
     $\sum_i d_i\leq |G|$, with strict inequality exactly when some $d_i>1$.
-    In this matrix form of the Fourier decomposition of
-    \cite[Section~7]{Schuch2010PEPS}, the representation and coordinate matrix
-    depend only on $G$.
+    The representation and the coordinate matrix depend only on $G$; see
+    \cite[Section~7]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
-    With $Q$ formed by the columns of the orthonormal Fourier basis of the
-    regular representation in the original group basis, orthonormality of both
-    bases gives $Q^\dagger Q=I$, so $Q^\dagger$ is the inverse change of
-    coordinates. Applying the change-of-basis identity
-    to each group matrix gives the displayed formula. The single-copy sum
-    has the unitary, semi-regular, and multiplicity properties already proved.
-    The identity group element also gives $QQ^\dagger=I$, so the two index
-    spaces have the same dimension. Counting the repeated indices gives
-    $|G|=\sum_i d_i^2$; the preceding numerical lemma gives the comparison.
+    \uses{thm:peps_regular_unitary_fourier}
+    The columns of $Q$ are the Fourier basis of Lemma~\ref{thm:peps_regular_unitary_fourier} in the group
+    basis, so $Q^\dagger Q=I$ and the formula is its change of basis. At $g=1$ it gives $QQ^\dagger=I$, so
+    $|G|=\sum_id_i^2$. Compare $d_i$ with $d_i^2$.
 \end{proof}

@@ -41,7 +41,6 @@ assembled tensor with a displayed tensor, coordinate by coordinate.
   `MPSTensor.tendsto_mpvOverlap_self_of_dim_one` — the clauses of eq. (S2) for a normalized
   one-dimensional block, whose transfer map is the identity
   (`MPSTensor.transferMap_eq_id_of_dim_one`).
-* `MPSTensor.mpv_of_dim_one` — its coefficients are products of its entries.
 * `MPSTensor.SectorDecomposition.toTensor_copyCoord_of_ne` — the assembled tensor is block
   diagonal in the coordinates of the copies.
 * `MPSTensor.SectorDecomposition.sigma_eq_of_copyCoord_eq` — distinct copies occupy distinct
@@ -85,20 +84,6 @@ theorem tendsto_mpvOverlap_self_of_dim_one (A : MPSTensor d 1)
   overlap_tendsto_one_of_peripheralPrimitive_of_irreducible A
     (isIrreducibleFamily_of_bondDim_one A) (isLeftCanonical_of_dim_one A hA)
     (isNormalTensor_of_dim_one A hA).primitive_transfer
-
-/-- The coefficients of a one-dimensional tensor are the products of its entries along the
-configuration: `⟨i₁⋯i_N|v⟩ = a_{i₁} ⋯ a_{i_N}` (arXiv:2307.01696, eq. `eq:TI-MPS2` for `D = 1`). -/
-theorem mpv_of_dim_one (A : MPSTensor d 1) {N : ℕ} (σ : Fin N → Fin d) :
-    mpv A σ = ∏ k, A (σ k) 0 0 := by
-  have hA : A = fun i => diagonal (fun _ : Fin 1 => A i 0 0) := by
-    funext i
-    ext a c
-    obtain rfl : a = 0 := Subsingleton.elim _ _
-    obtain rfl : c = 0 := Subsingleton.elim _ _
-    simp
-  rw [mpv_eq, coeff_eq, hA, evalWord_diagonal, trace_diagonal, Fin.sum_univ_one,
-    List.map_ofFn, List.prod_ofFn]
-  rfl
 
 /-! ## The coordinates of the copies in a sector decomposition -/
 

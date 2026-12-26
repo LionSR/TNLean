@@ -102,6 +102,7 @@ private theorem eq_or_eq_add_one_of_two (i j : ZMod 2) : j = i ∨ j = i + 1 := 
   revert i j
   decide
 
+omit [NeZero width] [NeZero height] in
 private theorem const_of_connected {α : Type*} (R : Finset X)
     (hR : ((Γₜ).induce (R : Set X)).Connected) (f : X → α)
     (hf : ∀ v ∈ R, ∀ w ∈ R, (Γₜ).Adj v w → f v = f w) {v w : X} (hv : v ∈ R) (hw : w ∈ R) :

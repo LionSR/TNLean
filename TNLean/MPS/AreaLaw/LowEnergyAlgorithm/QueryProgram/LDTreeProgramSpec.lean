@@ -13,6 +13,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyTreeSpec
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Specification of `ldAlgorithmProgram`
@@ -44,7 +45,7 @@ Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, `fig:merge-prime`, Theorem
 
 open ManyBody (interval)
 open Cslib Matrix MeasureTheory
-open scoped ENNReal MatrixOrder
+open scoped ENNReal MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -106,7 +107,8 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {etaLD w beta : ℝ} {Dref : 
   have hxi : 0 < xi := (Real.viable_node_trimming_radius_budget (L := L) (cuts := 0)
     (Nat.zero_le L) hDref).1
   have hrG : 1 ≤ rG :=
-    (Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)).trans hrG_le
+    (Submodule.one_le_finrank_iff.mpr
+      (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)).trans hrG_le
   obtain ⟨hcount1, hcountPrinted, hleaf⟩ :=
     soft_ld_node_count_bounds (width := 1) hLD.le hq hw hrG hbeta hbeta1 (by omega)
   have hdim (U : IntervalSamplingChoices L q) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :

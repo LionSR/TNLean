@@ -12,16 +12,18 @@
     gives exponential decay whenever $r<1$.
 \end{lemma}
 \begin{proof}\leanok
-    With $Y=\E_y(\Id)$ and $\ell(X)=\tr(\Lambda\E_x(X))$, the correlator
-    takes the form $S_N=\ell(\E_u^N(Y))$.
-    Gelfand's formula gives $\|\E_u^N\|\leq Mr^N$ for a constant $M>0$.
+    With $Y=\E_y(\Id)$ and $\ell(X)=\tr(\Lambda\E_x(X))$, $S_N=\ell(\E_u^N(Y))$, and
+    $\|\E_u^N\|\leq Mr^N$ for a constant $M>0$ by Gelfand's formula.
     Thus $|S_N|\leq\|\ell\|M\|Y\|r^N$, including $N=0$.
 \end{proof}
 
 Assume $D>0$, $\E_A(\Id)=\Id$, $\Lambda>0$,
 $\tr\Lambda=1$, and $\E_A^*(\Lambda)=\Lambda$, with
-$\E_A$ irreducible and peripheral-primitive, and let
-$P(X)=\tr(\Lambda X)\Id$.
+$\E_A$ irreducible and peripheral-primitive:
+\begin{tnmath}
+    \[ \tn{ A & ) \\ \bar A & } = \tn{ ) } \qquad\qquad \tn{ (\Lambda & A \\ & \bar A } = \tn{ (\Lambda \\ } \qquad\qquad
+        P(X) = \tn{ ) & (\Lambda & X) \\ & & } \]
+\end{tnmath}
 
 \begin{lemma}[Canonical geometric remainder]
     \label{thm:canonical_string_geometric_remainder}
@@ -30,10 +32,13 @@ $P(X)=\tr(\Lambda X)\Id$.
     \leanok
     \uses{lem:canonical_fixed_space_irreducible}
     There are $C>0$ and $0<r<1$ such that
-    $\|\E_A^N-P\|\leq Cr^N$ for every $N\geq1$.
-    The norm is the operator norm induced by the row-sum matrix norm.
-    The same rate satisfies the following assertion: for every linear
-    insertion $F$ there is $C_F>0$ such that every $N\geq1$ obeys
+    \begin{tnmath}
+        \[ \|\E_A^N-P\| = \Biggl\|\ \tn{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } - \tn{ ) & (\Lambda \\ & }\ \Biggr\|
+            \leq Cr^N \qquad\text{for every } N\geq1, \]
+    \end{tnmath}
+    in the operator norm induced by the row-sum matrix norm.
+    With the same rate, for every linear
+    insertion $F$ there is $C_F>0$ such that for every $N\geq1$
     \begin{align}
         \big|\operatorname{Tr}(F\E_A^N)-\tr(\Lambda F(\Id))\big|
          & \leq C_F r^N.
@@ -41,13 +46,12 @@ $P(X)=\tr(\Lambda X)\Id$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Applying the complementary-remainder argument to the adjoint Kraus family
-    gives $\rho(\E_A-P)<1$. Unitality and stationarity give
+    As in Lemma~\ref{lem:canonical_transfer_stationary_trace_limit}, $\rho(\E_A-P)<1$ and
     $(\E_A-P)^N=\E_A^N-P$ at positive lengths, so Gelfand's formula
-    proves the operator estimate. Applying the bounded linear functional
-    $G\mapsto\operatorname{Tr}(FG)$ and using
-    $\operatorname{Tr}(FP)=\tr(\Lambda F(\Id))$ then yields
-    (\ref{eq:string_geometric_trace}) without assuming diagonalizability.
+    gives the operator estimate. The functional
+    $G\mapsto\operatorname{Tr}(FG)$ is bounded and
+    $\operatorname{Tr}(FP)=\tr(\Lambda F(\Id))$, which gives
+    (\ref{eq:string_geometric_trace}).
 \end{proof}
 
 \begin{lemma}[Geometric physical endpoint error]
@@ -56,25 +60,25 @@ $P(X)=\tr(\Lambda X)\Id$.
     \leanok
     \uses{thm:canonical_string_geometric_remainder,thm:physical_string_phase_retaining_asymptotics}
     Under the preceding canonical assumptions, let a unitary $V$ and
-    $|\mu|=1$ satisfy $\sum_j u_{ij}A_j=\mu V A_iV^\dagger$.
-    In the quantitative, phase-retaining form of
+    $|\mu|=1$ satisfy
+    \begin{tnmath}
+        \[ \tn{ u \\ A } = \mu\,\tn{ V & A & V^\dagger }. \]
+    \end{tnmath}
+    In the quantitative form of
     \cite[lines~249--255]{PerezGarcia2008StringOrder}, there is $0<r<1$ such
     that, for every pair of fixed physical endpoints $x,y$, some $C_{x,y}>0$
     bounds all positive middle lengths by
-    \begin{align}
+    \begin{align*}
         \big|\mu^{-N}S_N(x,y,u)-\alpha_y\beta_x\big|
-                 & \leq C_{x,y}r^N,                  &
-        \alpha_y & =\tr(\Lambda V^\dagger\E_y(\Id)), &
-        \beta_x  & =\tr(\Lambda\E_x(V)).
-        \label{eq:string_geometric_phase_error}
-    \end{align}
+          & \leq C_{x,y}r^N,
+    \end{align*}
+    with $\alpha_y$ and $\beta_x$ as in Lemma~\ref{thm:physical_string_phase_retaining_asymptotics}.
 \end{lemma}
 \begin{proof}\leanok
-    The exact identity $\mu^{-N}\E_u^N(Y)=V\E_A^N(V^\dagger Y)$
-    expresses the error as
-    $\ell((\E_A^N-P)(V^\dagger\E_y(\Id)))$, with
-    $\ell(X)=\tr(\Lambda\E_x(VX))$, so
-    Lemma~\ref{thm:canonical_string_geometric_remainder} yields the bound.
+    As $\mu^{-N}\E_u^N(Y)=V\E_A^N(V^\dagger Y)$, the error is
+    $\ell((\E_A^N-P)(V^\dagger\E_y(\Id)))$ with
+    $\ell(X)=\tr(\Lambda\E_x(VX))$. Apply
+    Lemma~\ref{thm:canonical_string_geometric_remainder}.
 \end{proof}
 
 \begin{lemma}[Normalized periodic finite-size error]
@@ -90,25 +94,23 @@ $P(X)=\tr(\Lambda X)\Id$.
     and $|Z_L-1|\leq C_0r^L$.
     For each fixed support $k$ and physical matrix $O$ there is $C_O>0$
     such that every exterior length $n\geq N_0$ satisfies
-    \begin{align}
-        \big|\langle O\otimes\Id^{\otimes n}\rangle_{k+n}
-        -\tr(\Lambda\E_O(\Id))\big|
-         & \leq C_O r^n.
-        \label{eq:periodic_string_geometric_error}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \Biggl|\,\frac1{Z_{k+n}}\;\tn[trace]{ A^{[k]} & A & \cdots & A \\ O & | & & | \\ \bar A^{[k]} & \bar A & \cdots & \bar A \\
+                n : brace, below \on (2,1)..(4,1) }
+            - \tn{ (\Lambda : tall=3 & A^{[k]} & ) : tall=3 \\ & O & \\ & \bar A^{[k]} & }\,\Biggr|
+            \leq C_O r^n. \label{eq:periodic_string_geometric_error}
+        \end{equation}
+    \end{tnmath}
     In addition, for every $q>\rho(\E_u)$ there are $C_u>0$ and
     $L_0$ such that $|\langle u^{\otimes L}\rangle_L|\leq C_u q^L$
-    whenever $L\geq L_0$; it decays when $q<1$.
-    No prefactor uniform over growing supports is asserted.
+    whenever $L\geq L_0$.
 \end{lemma}
 \begin{proof}\leanok
-    Applying (\ref{eq:string_geometric_trace}) to the identity insertion
-    and to $F=\E_O$ provides a tail on which $|Z_L|\geq1/2$.
-    For $s=\tr(\Lambda\E_O(\Id))$ and
-    $a_n=\operatorname{Tr}(\E_O\E_A^n)$, division gives
-    $|a_n/Z_{k+n}-s|\leq2(|a_n-s|+|s|\,|Z_{k+n}-1|)$.
-    Since $r^{k+n}\leq r^n$, this proves
-    (\ref{eq:periodic_string_geometric_error}). For the full ring, Gelfand's
-    bound applied to $\E_u^L$, followed by taking the trace and dividing by
-    the same denominator bounded away from zero, gives the geometric estimate.
+    (\ref{eq:string_geometric_trace}) for the identity and $F=\E_O$ gives $|Z_L|\geq1/2$ for large $L$ and, with
+    $s=\tr(\Lambda\E_O(\Id))$ and $a_n=\operatorname{Tr}(\E_O\E_A^n)$,
+    \begin{align*}
+        |a_n/Z_{k+n}-s|\leq2(|a_n-s|+|s|\,|Z_{k+n}-1|),
+    \end{align*}
+    where $r^{k+n}\leq r^n$. For the full ring divide Gelfand's bound for $\operatorname{Tr}\E_u^L$ by $|Z_L|$.
 \end{proof}

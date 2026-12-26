@@ -22,8 +22,8 @@ Source: Proposition `prop:controlled-approx` of
 
 @[expose] public section
 
-open Matrix ManyBody QuantumCircuit Std.Sat
-open scoped Std.Sat.AIG
+open Matrix ManyBody QuantumCircuit Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 
 namespace MPUCircuit
 

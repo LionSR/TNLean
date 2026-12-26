@@ -408,7 +408,7 @@ theorem exists_pow_eq_pow_of_pairwise {g : ℕ} (per : Fin g → ℕ) (hper : �
     intro i _ j _
     set L := Nat.lcm (per i) (per j) with hLdef
     have hLpos : 0 < L := Nat.lcm_pos (hper i) (hper j)
-    set c := Nat.gcd (M / per i) (M / per j) with hcdef
+    set c := Nat.gcd (M / per i) (M / per j)
     have h1 : per i * c ∣ M := Nat.mul_dvd_of_dvd_div (hdM i) (Nat.gcd_dvd_left _ _)
     have h2 : per j * c ∣ M := Nat.mul_dvd_of_dvd_div (hdM j) (Nat.gcd_dvd_right _ _)
     have h3 : c * L ∣ M := by

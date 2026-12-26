@@ -34,11 +34,10 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    The first identity follows by induction on the number of factors, moving the
-    factor of $T$ past the product over $S$. For two projections,
+    By induction, move the factor of $T$ past the product over $S$. For two projections,
     $I-Q_1Q_2=(I-Q_1)+Q_1(I-Q_2)$, and
     $\langle x,Q_1(I-Q_2)x\rangle=\|Q_1(I-Q_2)x\|^2\le\|(I-Q_2)x\|^2$.
-    Apply this twice, with $Q_2Q_3$ in place of $Q_2$ the first time.
+    Apply this twice, first with $Q_2Q_3$ for $Q_2$.
 \end{proof}
 
 \begin{lemma}[Gap for collapsed parity sets]
@@ -53,11 +52,9 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     $\operatorname{Re}\langle x,\widetilde Hx\rangle\ge\gamma/(3(\gamma+4))$.
 \end{lemma}
 \begin{proof}\leanok
-    Bonds of one parity commute, so the even and the odd bond terms form two
-    commuting families, whichever subsets $E$ and $O$ are collapsed. Each term
-    fails to commute with at most two others
-    (Lemma~\ref{lem:alvv_ff_chain_degree}), and
-    Lemma~\ref{thm:alvv_ff_collapsed_gap} with $g=2$ gives the bound.
+    Bonds of one parity commute, whichever of them are collapsed. By Lemma~\ref{lem:alvv_ff_chain_degree}
+    each term fails to commute with at most two others; apply Lemma~\ref{thm:alvv_ff_collapsed_gap} with
+    $g=2$.
 \end{proof}
 
 \begin{definition}[The three-region replacement]
@@ -106,21 +103,11 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Each term of (\ref{eq:alvv_ff_family_three_region}) is a projection or a
-    sum of two, so $\widetilde H$ is positive, and $\widetilde Hx=0$ exactly
-    when every term annihilates $x$; by
-    Lemma~\ref{lem:alvv_ff_common_kernel_layers} this happens exactly when
-    $h_ix=0$ for every bond, since every bond lies in a window or a region. The
-    norm bound is the triangle inequality over $4\ell$ projections and six
-    layer terms. Let $E$ and $O$ be the unions of the even and odd bonds of the
-    three regions. Then $P_E$ and $P_O$ are products of the three regional
-    products by Lemma~\ref{lem:alvv_ff_family_union_bound}, and
-    (\ref{eq:alvv_ff_family_union_bound}) bounds the replacement with the
-    collapsed sets $E,O$ by $\widetilde H$ in quadratic form; the windows are
-    exactly the bonds outside $E\cup O$. Lemma~\ref{lem:alvv_ff_family_parity_gap}
-    gives (\ref{eq:alvv_ff_family_gap}). Iterating the one-region theorem
-    instead is not possible, since after one replacement the terms are no
-    longer two-site projections.
+    As every bond lies in a window or a region, $\ker\widetilde H=\ker H$ by
+    Lemma~\ref{lem:alvv_ff_common_kernel_layers}. The norm is at most that of $4\ell$ projections and six
+    layer terms. For the gap, by
+    (\ref{eq:alvv_ff_family_union_bound}) the replacement that collapses the even and the odd bonds of all regions together
+    is at most $\widetilde H$; apply Lemma~\ref{lem:alvv_ff_family_parity_gap} to it.
 \end{proof}
 
 \begin{lemma}[Rank of a regional term at a cut]
@@ -132,13 +119,19 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     term $R_{[x,y)}$ has operator Schmidt rank at most $q^2+2$.
 \end{lemma}
 \begin{proof}\leanok
-    Write $R_{[x,y)}=2I-P_E-P_O$. The identity has rank one; the parity layer
-    containing the bond $c-1$ has rank at most $q^2$ and the other layer, with no
-    bond crossing the cut, has rank one, by
-    Lemma~\ref{lem:alvv_ff_matrix_product_rank}.
+    In $R_{[x,y)}=2I-P_E-P_O$ the layer containing the bond $c-1$ has rank at most $q^2$ by
+    Lemma~\ref{lem:alvv_ff_matrix_product_rank}, the identity and the other layer have rank one.
 \end{proof}
 
 \section{Slices over the complement of an interval}
+
+\begin{tntensors}
+    \tndeclare{X}{gate, gray, wide=2}
+    \tndeclare{x}{state, down, blue}
+    \tndeclare{y}{state, blue}
+    \tndeclare{M_r}{gate, orange}
+    \tndeclare{X_{x_r,y_r}}{gate, gray}
+\end{tntensors}
 
 \begin{definition}[Slices of an operator]
     \label{def:alvv_ff_family_slice}
@@ -146,7 +139,10 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     \leanok
     For an operator $X$ on the whole chain, a set of sites $J$ and two
     configurations $x,y$ of $J^c$, the slice $X_{x,y}$ is the operator on $J$
-    with matrix entries $(X_{x,y})_{\sigma\tau}=X_{(\sigma,x),(\tau,y)}$.
+    with matrix entries $(X_{x,y})_{\sigma\tau}=X_{(\sigma,x),(\tau,y)}$:
+    \begin{tnmath}
+        \[ X_{x,y} = \tn[up={J}, down={J}]{ x & | \\ X & \\ y & | } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Slice decomposition and interior ranks]
@@ -164,13 +160,12 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     operator Schmidt rank at most the square of the dimension of either factor.
 \end{lemma}
 \begin{proof}\leanok
-    The operator Schmidt rank is the dimension of the span of the slices, and
-    a basis of a span can be chosen among the spanning vectors; expanding
-    every slice in that basis gives the decomposition. For the second
-    statement, write $X=\sum_tA_t\otimes B_t$ across $C$ and $C^c$; fixing
-    the coordinates outside $J$ to $x$ and $y$ turns each $A_t$ and $B_t$ into
-    an operator on $J\cap C$ and on $J\setminus C$, with the same number of
-    terms.
+    The rank is the dimension of the span of the slices, and a basis chosen among them gives
+    \begin{tnmath}
+        \[ \tn[up={J^c,J}]{ X & } = \sum_{r<N}\tn[up={J^c,J}]{ M_r & X_{x_r,y_r} } . \]
+    \end{tnmath}
+    If $X=\sum_tA_t\otimes B_t$ across $C$ and $C^c$, fixing the coordinates outside $J$ turns $A_t$ and
+    $B_t$ into operators on $J\cap C$ and $J\setminus C$.
 \end{proof}
 
 \section{Ranks of the filter}
@@ -185,11 +180,10 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     $(q^2+4)^{k+1}$.
 \end{lemma}
 \begin{proof}\leanok
-    At a cut inside a region, Lemma~\ref{thm:alvv_two_window_interior_cut_rank}
-    applies with the rank $q^2+2$ of Lemma~\ref{lem:alvv_ff_family_region_rank}.
-    At a cut inside a window, the crossing bond has rank at most $q^2$ and every
-    other term lies on one side, so
-    Lemma~\ref{thm:alvv_bulk_cut_polynomial_rank} gives $(q^2+2)^{k+1}$.
+    At a cut inside a region apply Lemma~\ref{thm:alvv_two_window_interior_cut_rank} with the rank $q^2+2$ of
+    Lemma~\ref{lem:alvv_ff_family_region_rank}. At a cut inside a window only the crossing bond, of rank at
+    most $q^2$, is not on one side, and Lemma~\ref{thm:alvv_bulk_cut_polynomial_rank} gives
+    $(q^2+2)^{k+1}$.
 \end{proof}
 
 \begin{lemma}[Rank of the filter across the interval]
@@ -243,40 +237,29 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     open-boundary matrix product operator at that cut. Uniqueness of the ground
     state is not needed. Frustration freeness is not assumed, but $G$ is the
     kernel of $H$; when the least eigenvalue of $H$ is positive, $G=0$ and the
-    statement says nothing about the ground states, so it concerns the ground
-    space only for chains of zero ground energy. The condition $\delta<1$ is
+    statement says nothing about the ground states. The condition $\delta<1$ is
     the boundary convention of Lemma~\ref{thm:physical_dg_viable_family}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:alvv_ff_family_three_region,lem:alvv_ff_family_slices,lem:alvv_ff_family_cut_rank,lem:alvv_ff_family_region_rank_filter,thm:chain_polynomial_filter_parameters}
-    Replace every $h_i$ by its range projection; this keeps the supports and the
-    kernel and can only raise the quadratic form, as in the proof of the source.
-    Choose $A$ by the scalar budget of
-    Lemma~\ref{thm:chain_polynomial_filter_parameters}. If $q\le1$, the space of
-    $J$ has dimension at most one and the identity improves every viable
-    subspace. If $J$ has at most $4\ell$ sites, the configuration matrix units of
-    $J$, at most $d^{8\ell}\le\mathcal D^2$ of them, map every nonzero viable
-    subspace onto the whole space of $J$, and every operator on $J$ has rank at
-    most $(q^{4\ell})^2\le(q^2+4)^{\ell^2+1}$ at each cut.
+    Range projections in place of the $h_i$ keep the supports and the kernel and only raise the quadratic form.
+    Choose $A$ by the scalar budget of Lemma~\ref{thm:chain_polynomial_filter_parameters}. For $q\le1$ take the
+    identity, for $|J|\le4\ell$ the matrix units of $J$: at most $d^{8\ell}\le\mathcal D^2$, of rank at most
+    $(q^{4\ell})^2\le(q^2+4)^{\ell^2+1}$, they map every nonzero subspace onto the whole space.
 
-    Otherwise move the two cuts of $J$ inward by at most $\ell$ to obtain $a,b$
-    with $a+2\ell\le b$, $b+2\ell\le L-1$ and a collar of at most $2\ell$ sites,
-    and let $\widetilde H$ be the three-region replacement. By
-    Lemma~\ref{lem:alvv_ff_family_three_region} its eigenvalues are $0$ on
-    $G$ and at least $g/15$ on $G^\perp$, and at most $4\ell+6\le10\ell$.
-    The Chebyshev filter $K=P(\widetilde H)$ of degree $\ell^2$ with endpoints
-    $0$ and $g/20$ fixes $G$, expands it, and satisfies
-    $\|Kx\|^2\le\Delta\|x\|^2$ for $x\perp G$, with
+    Otherwise move the cuts of $J$ inward by at most $\ell$, to $a,b$ with $a+2\ell\le b$ and
+    $b+2\ell\le L-1$. By Lemma~\ref{lem:alvv_ff_family_three_region} $\widetilde H$ is $0$
+    on $G$ and between $g/15$ and $4\ell+6\le10\ell$ on $G^\perp$. Its Chebyshev filter $K$ of degree
+    $\ell^2$ with endpoints $0$ and $g/20$ expands $G$ and has $\|Kx\|^2\le\Delta\|x\|^2$ on
+    $G^\perp$ with
     \begin{align}
         \Delta & =4\exp\Bigl(-4\ell^2\sqrt{\tfrac{g}{200\ell}}\Bigr),
         \label{eq:alvv_ff_family_contraction}
     \end{align}
-    and $\mathcal D^{12}\Delta\le10^{-5}$ by the scalar budget. The slices of $K$
-    over $J^c$ given by Lemma~\ref{lem:alvv_ff_family_slices} number at most
-    $\mathcal D^2$ by Lemma~\ref{lem:alvv_ff_family_region_rank_filter}, and they
-    improve viability by the two-factor form of error reduction by a spectral
-    projector. Their ranks at the cuts of $J$ are at most those of $K$, which
-    Lemma~\ref{lem:alvv_ff_family_cut_rank} bounds by $(q^2+4)^{\ell^2+1}$.
+    so $\mathcal D^{12}\Delta\le10^{-5}$ by the budget. Its slices over $J^c$
+    (Lemma~\ref{lem:alvv_ff_family_slices}), at most $\mathcal D^2$ (Lemma~\ref{lem:alvv_ff_family_region_rank_filter}) and
+    of rank at most $(q^2+4)^{\ell^2+1}$ (Lemma~\ref{lem:alvv_ff_family_cut_rank}), improve viability by two-factor error
+    reduction.
 \end{proof}
 
 \begin{lemma}[Products of the improving family]
@@ -299,17 +282,11 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:alvv_ff_improving_family}
-    If $q\le1$, the identity alone serves, since the space of $J$ has dimension
-    at most one. If $J$ has at most $4\ell$ sites, take the configuration matrix
-    units of $J$: their images of a nonzero viable subspace, and of the whole
-    space, span the whole space, so by induction on $k$ so do the images under
-    their products of every positive length, while $k=0$ leaves $S$ unchanged and
-    $\delta\le1/(1-\delta)^2$. Otherwise take the slices of the filter $K$ in the
-    proof of Theorem~\ref{thm:alvv_ff_improving_family}, without extension by
-    zero. Their products of length $k$ are the slices of $K^k$, which preserves
-    $G$ and $G^\perp$, does not shrink vectors of $G$, and satisfies
-    $\|K^kx\|^2\le\Delta^k\|x\|^2$ for $x\perp G$. The two-factor form of error
-    reduction applied to $K^k$ gives the improvement $\Delta^k/(1-\delta)^2$.
+    Take the operators of Theorem~\ref{thm:alvv_ff_improving_family}. For $q\le1$ or $|J|\le4\ell$ their products still map a
+    nonzero viable subspace onto the whole space, and for $k=0$,
+    $\delta\le1/(1-\delta)^2$. Otherwise the products are the slices of $K^k$, for the filter $K$ there, which preserves $G$
+    and $G^\perp$, does not shrink $G$, and has $\|K^kx\|^2\le\Delta^k\|x\|^2$ for $x\perp G$; the same
+    error reduction gives $\Delta^k/(1-\delta)^2$.
 \end{proof}
 
 \section{The merge tree for a unique ground state}
@@ -317,11 +294,9 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
 The merge tree of \cite[Theorem~\texttt{t:unique}, lines
     1829--1855]{Arad2016RigorousRG} measures the viability of a space on an
 interval $J$ against the image of $\mathbb C\Gamma$ under the splitting of the
-chain into $J$ and its complement, with $J$ placed first. The results below
-restate the products of the improving family in these coordinates and run the
-merge tree with that family, including a half-scale frustration-free family
-that attains the printed node dimension $\mathcal Ds^2$ at every round count
-without dependence on the chain length. The remaining differences from the
+chain into $J$ and its complement, with $J$ placed first. In these coordinates the
+half-scale family below attains the printed node dimension $\mathcal Ds^2$ at every
+round count. The remaining differences from the
 source are recorded in~\cite{gap:alvv16_unique_ground_state_tree}.
 
 \begin{lemma}[Merge round bounds and sample overlap]
@@ -392,15 +367,11 @@ source are recorded in~\cite{gap:alvv16_unique_ground_state_tree}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:chain_polynomial_filter_parameters,lem:alvv_ff_improving_family_words,lem:merge_single_base_rounds}
-    Choose $A_0\ge21$ from
-    Lemma~\ref{thm:chain_polynomial_filter_parameters} at cut-width factor
-    $C_H=720$ and set $A=2A_0+2$, $\ell'=\lceil A_0u^2/g\rceil$, and
-    $\mathcal D'=(d\ell'^2)^{22\ell'}$. Then $2\ell'\le\ell\le3\ell'$, whence
-    every interval longer than $4\ell$ is longer than $4\ell'$,
-    $\mathcal D'^2\le\mathcal D$, and $\mathcal D^6\le\mathcal D'^{36}$ (since
-    $d\ell'^2\ge 2\cdot 21^2\ge 9$, giving
-    $d\ell^2\le 9d\ell'^2\le(d\ell'^2)^2$). Evaluating the half-scale Chebyshev
-    budget at $1440\ell'=2\cdot 720\ell'$ shows that
+    Take $A_0\ge21$ from Lemma~\ref{thm:chain_polynomial_filter_parameters} at cut-width factor $C_H=720$,
+    $A=2A_0+2$, $\ell'=\lceil A_0u^2/g\rceil$ and $\mathcal D'=(d\ell'^2)^{22\ell'}$. Then
+    $2\ell'\le\ell\le3\ell'$, so $4\ell\ge4\ell'$, $\mathcal D'^2\le\mathcal D$, and
+    $\mathcal D^6\le\mathcal D'^{36}$ as $d\ell^2\le9d\ell'^2\le(d\ell'^2)^2$. By the half-scale Chebyshev
+    budget at $1440\ell'=2\cdot720\ell'$,
     $\Delta'=4\exp\bigl(-4\ell'^2\sqrt{(4g/5)/(160\ell')}\bigr)$ satisfies
     \begin{align}
         \mathcal D^6\Delta'
@@ -409,16 +380,9 @@ source are recorded in~\cite{gap:alvv16_unique_ground_state_tree}.
         \le 10^{-15}\le 10^{-5}.
         \label{eq:alvv_ff_half_scale_budget}
     \end{align}
-    The kernel of $H$ is $\mathbb C\Gamma$, and on its orthogonal complement
-    every spectral value is at least $\gamma$. Applying
-    Lemma~\ref{lem:alvv_ff_improving_family_words} at scale $\ell'$ and
-    transporting from complement-first to region-first coordinates via the
-    canonical factor swap produces at most $\mathcal D'^2\le\mathcal D$
-    operators of cutwise operator Schmidt rank at most
-    $(d^2+4)^{\ell'^2+1}\le(d^2+4)^{\ell^2+1}$ with word-power contraction
-    $\Delta'$. For $c=\lceil\log_{\mathcal D}s\rceil$,
-    Lemma~\ref{lem:merge_single_base_rounds} yields
-    $1\le c$, $s\le\mathcal D^c\le\mathcal Ds$,
-    (\ref{eq:alvv_ff_printed_node_bound}), $M^2\le\mathcal D^{12}s^6$, and
-    $q^{4\ell}\le\mathcal D\le M$.
+    As $\ker H=\mathbb C\Gamma$ has gap $\gamma$, Lemma~\ref{lem:alvv_ff_improving_family_words} at scale
+    $\ell'$, in region-first coordinates, gives at most $\mathcal D'^2\le\mathcal D$ operators of rank at
+    most $(d^2+4)^{\ell'^2+1}\le(d^2+4)^{\ell^2+1}$ with word-power contraction $\Delta'$. By
+    Lemma~\ref{lem:merge_single_base_rounds} $1\le c$, $s\le\mathcal D^c\le\mathcal Ds$,
+    (\ref{eq:alvv_ff_printed_node_bound}), $M^2\le\mathcal D^{12}s^6$ and $q^{4\ell}\le\mathcal D\le M$.
 \end{proof}

@@ -1,6 +1,12 @@
 \section{Vertex gauges and holonomy}%
 \label{sec:peps_regular_gauges_holonomy}
 
+\begin{tntensors}
+    \tndeclare{a_v}{peps, gray}
+    \tndeclare{k_s,k_t^{-1},u_e,u_e'}{matrix, red}
+    \tndeclare{k_v}{matrix, red}
+\end{tntensors}
+
 Group elements inserted on the internal bonds of a region can be moved by
 gauge transformations at its vertices. Along a spanning tree they can be
 removed, and what remains is the holonomy of the inserted elements along
@@ -26,31 +32,16 @@ closed walks.
         \label{eq:peps_twisted_projector_coordinates}
     \end{align}
     The reference labels $a$ and rooted vertex labels $r$ do not affect
-    the coefficient. Operators on crossing bonds are allowed, and no
-    condition is imposed on the internal residuals or the size of the
-    boundary. This is a finite-contraction form of the regular
+    the coefficient. These are the regular
     coordinate changes in \cite[\S6.2--6.3]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    Expanding the original contraction into its internal bond labels
-    $\eta$ and local translations $q$, and setting
-    $q'_v=q_vk_v$ and $\eta'_e=k_s^{-1}\eta_e$ on the tree,
-    rewrites the endpoint equations as
-    $r_sa_e=q'_s\eta'_e$ and $r_ta_e=q'_t\eta'_e$.
-    Rooted tree-gradient uniqueness yields $q'_v=r_vx$, with $x=q_o$.
-    Thus $q_v=r_vxk_v^{-1}$, and internal references are uniquely fixed
-    as $\eta_e=k_sx^{-1}a_e$. On each remaining internal edge the
-    head equation is equivalent to $z_e=x\omega_ex^{-1}$.
-
-    At a crossing edge, the unique reference equals
-    $k_sx^{-1}y_e$ when $s\in R$, and
-    $u_e^{-1}k_tx^{-1}y_e$ when $t\in R$.
-    Fixing these references to $\theta$ is exactly $y=x\theta'$.
-    Conversely, these boundary and cycle equations reconstruct a
-    compatible pair $(\eta,q)$. Hence the compatible pairs are in
-    bijection with the surviving $x\in G$, and the original local
-    averages contribute the factor $|G|^{-|R|}$ in
-    (\ref{eq:peps_twisted_projector_coordinates}).
+    Expand over the bond labels $\eta$ and local translations $q$. With $q'_v=q_vk_v$ and
+    $\eta'_e=k_s^{-1}\eta_e$, compatibility on the tree reads $r_sa_e=q'_s\eta'_e$ and
+    $r_ta_e=q'_t\eta'_e$. This forces $q'_v=r_vx$ with $x=q_o$, so
+    $q_v=r_vxk_v^{-1}$ and $\eta_e=k_sx^{-1}a_e$. On the other internal edges the head equation is
+    $z_e=x\omega_ex^{-1}$. On a crossing edge the reference $k_sx^{-1}y_e$ or $u_e^{-1}k_tx^{-1}y_e$ equals
+    $\theta$ when $y=x\theta'$. So each surviving $x$ comes from one pair $(\eta,q)$, of weight $|G|^{-|R|}$.
 \end{proof}
 
 \begin{lemma}[Mixed Gram matrices of twisted canonical blocks]%
@@ -73,24 +64,15 @@ closed walks.
     \end{align}
     In particular, if no $s\in G$ satisfies
     $\omega^u=s\omega^ws^{-1}$ coordinatewise, then
-    $(M_R^u)^\dagger M_R^w=0$. Thus these two blocks have
-    orthogonal physical ranges. The boundary may be empty; neither
-    flatness nor a mixed Gram identity is assumed.
-    This is a finite-region comparison supporting the coherent closure
-    arguments in \cite[\S6.3--6.4]{Schuch2010PEPS}.
+    $(M_R^u)^\dagger M_R^w=0$: these two blocks have
+    orthogonal physical ranges. See
+    \cite[\S6.3--6.4]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_twisted_projector_coordinates}
-    Reindexing the physical row sum by the reversible spanning-tree
-    coordinates and substituting
-    (\ref{eq:peps_twisted_projector_coordinates}) for each coefficient
-    leaves the factors indexed by $(a,r)$ constant, contributing $N$.
-    Summing over the shared boundary and cycle coordinates pairs the
-    two indicators, leaving precisely the equalities in
-    (\ref{eq:peps_twisted_projector_cross_gram}).
-    Any surviving cycle equality implies
+    Substitute (\ref{eq:peps_twisted_projector_coordinates}) in the spanning-tree coordinates. The labels
+    $(a,r)$ contribute $N$, and summing over $y,z$ pairs the indicators. A surviving cycle equality gives
     $\omega^u=(x^{-1}t)\omega^w(x^{-1}t)^{-1}$.
-    If simultaneous conjugacy fails, every summand vanishes.
 \end{proof}
 
 \begin{lemma}[Vertex gauges in a regular-region contraction]%
@@ -111,26 +93,19 @@ closed walks.
     and put $\widetilde u_e=1$ on all other edges. With the transformed
     crossing configuration $\theta'$ of
     (\ref{eq:peps_tree_boundary_transport}), the physical columns satisfy
-    \begin{align}
+    \begin{align*}
         T_R^u(\theta) & =T_R^{\widetilde u}(\theta').
-    \end{align}
+    \end{align*}
     If every internal residual is the identity, this reduces to
     $T_R^u(\theta)=T_R(\theta')$ for the original untwisted region.
-    No connectedness or Gram identity is required. These identities
-    implement the regular-coordinate changes in
-    \cite[\S6.2--6.3]{Schuch2010PEPS} inside the original finite contraction.
+    See \cite[\S6.2--6.3]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_region_tree_gauge}
-    Reindexing the sum over incident edge references multiplies the reference
-    by $k_s^{-1}$ on an internal edge and applies
-    the map in (\ref{eq:peps_tree_boundary_transport}) on a crossing edge. Each change
-    is a bijection. Its boundary restriction is exactly $\theta\mapsto\theta'$.
-    At every region vertex, the resulting twisted half-edge labels are
-    $k_v^{-1}$ times the original twisted labels. Local simultaneous
-    invariance therefore leaves each site coefficient unchanged, and
-    hence leaves their product and the contracted sum unchanged.
+    Reindex the references by $k_s^{-1}$ on internal edges and by (\ref{eq:peps_tree_boundary_transport}) on
+    crossing ones. This multiplies the twisted labels at $v$ by $k_v^{-1}$ and leaves the site coefficients
+    unchanged.
 \end{proof}
 
 \begin{lemma}[The transformed boundary projector]%
@@ -148,22 +123,17 @@ closed walks.
     $F$ be the resulting permutation of boundary configurations induced
     by the vertex gauge and the crossing operators. The pulled-back
     averaging projector is
-    \begin{align}
+    \begin{align*}
         \Pi_{\partial R}^{k,u}(x,y)=\Pi_{\partial R}(F(x),F(y)).
-    \end{align}
+    \end{align*}
     It is idempotent. If $b\geq1$, it is self-adjoint, has rank
-    $|G|^{b-1}$, and has trace $|G|^{b-1}$. This coordinate change is
-    part of the boundary disentangling argument of
-    \cite[Theorem~6.9]{Schuch2010PEPS}; it imposes no condition on
-    internal twists.
+    $|G|^{b-1}$, and has trace $|G|^{b-1}$. See
+    \cite[Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Reindexing the common summation variable in the square of the matrix
-    by $F$ derives idempotence from that of the original averaging
-    projector. Taking the adjoint commutes with applying the same
-    permutation to both indices. Finally, a basis permutation preserves
-    rank, and reindexing the diagonal sum preserves trace.
+    The matrix is $\Pi_{\partial R}$ conjugated by the permutation matrix
+    of $F$.
 \end{proof}
 
 \begin{lemma}[The Gram matrix with removable internal operators]%
@@ -177,19 +147,18 @@ closed walks.
     induced by an arbitrary vertex gauge $k$ and inserted operators $u$.
     If the original sites have simultaneous regular invariance, the
     ordered coefficient matrices satisfy
-    \begin{align}
+    \begin{align*}
         M_R^u(\sigma,x) & =M_R^{\widetilde u}(\sigma,F(x)).
-    \end{align}
+    \end{align*}
     Suppose further that $R$ is connected, the sites are $G$-isometric,
     and every internal residual $k_t^{-1}u_ek_s$ is the identity.
     Then $M_R^u(\sigma,x)=M_R(\sigma,F(x))$ and there is a positive
     scalar $c_R$ such that
-    \begin{align}
+    \begin{align*}
         (M_R^u)^\dagger M_R^u & =c_R\Pi_{\partial R}^{k,u}.
-    \end{align}
+    \end{align*}
     If the boundary contains $b>0$ bonds, the matrix has rank
-    $|G|^{b-1}$. The Gram statement allows an empty boundary and derives the block Gram
-    identity from the local sites. It is the removable-operator case of
+    $|G|^{b-1}$. The boundary may be empty in the Gram statement. This is the removable-operator case of
     the boundary-isometry argument in \cite[Theorem~6.9]{Schuch2010PEPS},
     not that theorem itself, which is
     Theorem~\ref{thm:peps_torus_topological_entropy}.
@@ -197,15 +166,9 @@ closed walks.
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_region_gauge_contraction,thm:peps_regular_region_gauge_boundary,thm:peps_connected_regular_region_isometry}
-    The ordered coefficient identities follow from the contraction
-    identity in Lemma~\ref{thm:peps_regular_region_gauge_contraction}.
-    With identity internal residuals, the matrix is the untwisted block
-    with its columns permuted by $F$. Local regular isometry and
-    connectedness give $M_R^\dagger M_R=c_R\Pi_{\partial R}$ with $c_R>0$.
-    Pulling both boundary indices back along $F$ therefore gives the
-    claimed Gram matrix. Its rank equals the rank of the matrix
-    because $\operatorname{rank}(M^\dagger M)=\operatorname{rank}(M)$;
-    the positive scalar does not change the rank of the boundary projector.
+    By Lemma~\ref{thm:peps_regular_region_gauge_contraction}, $M_R^u$ with identity residuals is $M_R$ with
+    columns permuted by $F$. Local isometry and connectedness give
+    $M_R^\dagger M_R=c_R\Pi_{\partial R}$ with $c_R>0$; pull both indices back along $F$.
 \end{proof}
 
 \begin{lemma}[Vertex gauges of a closed regular PEPS]%
@@ -215,15 +178,18 @@ closed walks.
     \leanok
     \uses{thm:peps_regular_region_gauge_contraction}
     Suppose the site coefficients $a_v$ are invariant under simultaneous left translation of their incident group labels. For vertex gauges $k_v\in G$, replacing the bond operators $u_e$ on $e=(s,t)$ by
-    \begin{align}
-        u_e' & = k_t^{-1}u_e k_s
-        \label{eq:peps_regular_closed_gauge}
-    \end{align}
-    leaves every closed physical PEPS coefficient unchanged (without requiring connectedness or isometry \cite[\S5.3]{Schuch2010PEPS}).
+    \begin{tnmath}
+        \[ \tn{ u_e' } = \tn{ k_t^{-1} & u_e & k_s } \]
+    \end{tnmath}
+    leaves every closed physical PEPS coefficient unchanged \cite[\S5.3]{Schuch2010PEPS}, since
+    \begin{tnmath}
+        \[ \tn[lattice]{ a_v \\ k_v : red \around a_v } = \tn[lattice]{ a_v }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Reindexing each bond label $\eta_e\mapsto k_s^{-1}\eta_e$ on $e=(s,t)$ sends the tail half-edge label to $k_s^{-1}\eta_e$ and the head half-edge label to $u_e'k_s^{-1}\eta_e=k_t^{-1}u_e\eta_e$, left-translating all incident labels at each vertex $v$ by $k_v^{-1}$.
+    Under $\eta_e\mapsto k_s^{-1}\eta_e$ the head label becomes $u_e'k_s^{-1}\eta_e=k_t^{-1}u_e\eta_e$, so all
+    labels at $v$ are translated by $k_v^{-1}$.
 \end{proof}
 
 \begin{lemma}[Nonabelian holonomy along native walks]%
@@ -250,27 +216,20 @@ closed walks.
     traversal order; the empty walk has product one. If $p:v\to w$
     and $q:w\to z$, and if $u'_e=k_t^{-1}u_ek_s$, then
     \begin{align}
-        H(u,pq)     & =H(u,q)H(u,p),      \\
-        H(u,p^{-1}) & =H(u,p)^{-1},       \\
+        H(u,pq)     & =H(u,q)H(u,p), \notag      \\
+        H(u,p^{-1}) & =H(u,p)^{-1}, \notag       \\
         H(u',p)     & =k_w^{-1}H(u,p)k_v.
         \label{eq:peps_walk_gauge}
     \end{align}
     In particular a closed-walk holonomy transforms by conjugation at
     its base vertex. A gradient assignment $u_e=k_tk_s^{-1}$ has
     $H(u,p)=k_wk_v^{-1}$ and hence identity holonomy on closed walks.
-    These are group identities underlying the seam deformation and
-    accessible complement cycle calculations in
-    \cite[\S5.3 and Theorem~6.9]{Schuch2010PEPS}; no boundary-word
-    relation or tensor factorization is assumed.
+    See \cite[\S5.3 and Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Reversing a directed edge takes its inverse. The concatenation and
-    reversal formulas follow by induction on the walk. The directed
-    gauged operator from $v$ to $w$ is $k_w^{-1}u_{v\to w}k_v$.
-    In the reverse-ordered product, adjacent endpoint gauges cancel,
-    leaving (\ref{eq:peps_walk_gauge}). For a gradient, the factors
-    telescope directly to $k_wk_v^{-1}$.
+    Concatenation and reversal hold by induction on the walk. The gauged step from $v$ to $w$ is
+    $k_w^{-1}u_{v\to w}k_v$, and adjacent gauges cancel. For a gradient the factors telescope.
 \end{proof}
 
 \begin{lemma}[Closure holonomy from oriented seam crossing numbers]%
@@ -306,15 +265,9 @@ closed walks.
 \end{lemma}
 
 \begin{proof}\leanok
-    Both native seam orientations are opposite to their ordered-edge
-    orientations. Thus the rightward seam operator is $h$ and the
-    upward seam operator is $g^{-1}$. Reversing a directed step
-    negates its crossing numbers and inverts its operator. Every step
-    therefore satisfies~(\ref{eq:peps_winding_holonomy}). Induction on
-    the walk adds the integer exponents; commutativity of $g$ and $h$
-    permits the two powers to be grouped. The addition and reversal
-    rules for $N$ follow by induction from the corresponding rules for
-    directed steps.
+    Both seam orientations are opposite to the ordered-edge orientations, so the rightward seam operator is
+    $h$ and the upward one $g^{-1}$. Reversing a step negates its crossing numbers and inverts its operator.
+    Induct on the walk; $g$ and $h$ commute.
 \end{proof}
 
 \begin{lemma}[Walk words in the region cycle labels]%
@@ -348,28 +301,22 @@ closed walks.
     root-normalized tree gauge and $\omega$ its cycle residual tuple.
     Its reduced assignment is precisely identity on the tree and
     $\omega_e$ on $C$. For $p:v\to w$ one therefore has
-    \begin{align}
+    \begin{align*}
         \operatorname{ev}_{\omega}W_T(p) & =k_w^{-1}H(u,p)k_v,                           \\
         H(u,p)                           & =k_w\operatorname{ev}_{\omega}W_T(p)k_v^{-1}, \\
         \operatorname{ev}_{xzx^{-1}}W_T(p)
                                          & =x\operatorname{ev}_zW_T(p)x^{-1}.
-    \end{align}
+    \end{align*}
     For a loop based at $o$, normalization gives
     $\operatorname{ev}_{\omega}W_T(p)=H(u,p)$.
-    Word construction and conjugation require no finiteness or
-    commutativity; the existing normalized tree gauge is used for finite $G$.
-    These are walk-word identities for the accessible complement
-    cycle argument in \cite[Theorem~6.9]{Schuch2010PEPS}. They do not
-    assert existence of walks representing a prescribed boundary map.
+    The tree gauge is used for finite $G$ only.
+    See the accessible complement
+    cycle argument in \cite[Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_walk_holonomy,thm:peps_regular_region_tree_gauge}
-    Applying the native walk product to the free generators and using the fact that evaluation
-    commutes with each product and inverse yields the residual holonomy.
-    The tree gauge removes each tree operator and retains exactly the
-    prescribed cycle residual on every other edge. Endpoint gauge
-    covariance gives the first two identities. Conjugating every
-    residual operator conjugates the whole ordered product. At the
-    normalized root the endpoint gauges are both the identity.
+    Evaluation takes the walk product in the free generators to the residual holonomy. The tree gauge leaves
+    $\omega_e$ off the tree and the identity on it, so~(\ref{eq:peps_walk_gauge}) gives the first two
+    identities. Conjugating every residual conjugates the product.
 \end{proof}

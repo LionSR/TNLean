@@ -22,6 +22,7 @@ See arXiv:cond-mat/9410110, condition C3′, lines 1095--1107.
 
 It also contains the following results.
 
+* `MPSTensor.norm_starProjection_sub_comp`: `‖P_W - P_U P_V‖ = ‖P_V (P_U - P_W)‖` for `W ≤ V`.
 * `MPSTensor.grouped_martingaleDifference_norm_le_of_projector_defect`: grouped C3 from
   whole-interval projector errors.
 -/
@@ -30,23 +31,22 @@ It also contains the following results.
 
 section WholeIncrementSpectatorTransport
 
-private theorem norm_projection_difference
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [FiniteDimensional ℂ E] (U V W : Submodule ℂ E) (hWV : W ≤ V) :
-    ‖V.starProjection.comp (U.starProjection - W.starProjection)‖ =
-      ‖W.starProjection - U.starProjection.comp V.starProjection‖ := by
-  have hVW : V.starProjection.comp W.starProjection = W.starProjection := by
-    ext x
-    exact V.starProjection_eq_self_iff.mpr (hWV (Submodule.starProjection_apply_mem W x))
-  rw [ContinuousLinearMap.comp_sub, hVW]
-  change ‖V.starProjection * U.starProjection - W.starProjection‖ =
-    ‖W.starProjection - U.starProjection * V.starProjection‖
-  rw [← norm_star (V.starProjection * U.starProjection - W.starProjection),
-    star_sub, star_mul, (isSelfAdjoint_starProjection U).star_eq,
-    (isSelfAdjoint_starProjection V).star_eq, (isSelfAdjoint_starProjection W).star_eq,
-    norm_sub_rev]
-
 namespace MPSTensor
+
+/-- Adjoint identity for the projector defect of two subspaces containing `W`:
+when `W ≤ V`, `‖P_W - P_U P_V‖ = ‖P_V (P_U - P_W)‖`. -/
+theorem norm_starProjection_sub_comp {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {U V W : Submodule ℂ E} (hWV : W ≤ V) :
+    ‖W.starProjection - U.starProjection.comp V.starProjection‖ =
+      ‖V.starProjection.comp (U.starProjection - W.starProjection)‖ := by
+  rw [ContinuousLinearMap.comp_sub, show V.starProjection.comp W.starProjection = W.starProjection
+    from ContinuousLinearMap.ext fun x =>
+      V.starProjection_eq_self_iff.mpr (hWV (W.starProjection_apply_mem x))]
+  change ‖W.starProjection - U.starProjection * V.starProjection‖ =
+    ‖V.starProjection * U.starProjection - W.starProjection‖
+  rw [← norm_star (V.starProjection * U.starProjection - W.starProjection), star_sub, star_mul,
+    (isSelfAdjoint_starProjection _).star_eq, (isSelfAdjoint_starProjection _).star_eq,
+    (isSelfAdjoint_starProjection _).star_eq, norm_sub_rev]
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
@@ -116,7 +116,7 @@ theorem norm_suffixProjection_comp_prefixDifference_eq_projector_defect
     ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES A hleft,
     hamiltonian_prefix_parentChainInteraction_self_eq_hamiltonian_parentChainInteraction, hfull,
     ← range_reassocTailBoundaryMapES_eq_ker_hamiltonian_restrict_parentChainInteraction A hR]
-  exact norm_projection_difference _ _ _ hWV
+  exact (norm_starProjection_sub_comp hWV).symm
 
 end MPSTensor
 

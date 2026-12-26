@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{A_1,A_2,A_3,A_4}{peps, gray}
+\end{tntensors}
+
 \begin{definition}[Open graph coefficients]%
     \label{def:peps_graph_open_region_contraction}
     \lean{TNLean.PEPS.graphRegionIncidentConfigEquiv,
@@ -24,21 +28,20 @@
     \uses{def:peps_graph_open_region_contraction,def:peps_open_region_contraction}
     The two factors of the incident-label bijection read exactly the original
     internal and crossing labels. Prescribing $\theta$ therefore gives
-    \begin{align}
+    \begin{align*}
         A_R(\theta,\sigma)
         =\sum_{\xi\text{ internal}}\prod_{v\in R}
         A_v\bigl((\xi,\theta)|_v,\sigma_v\bigr),
-    \end{align}
+    \end{align*}
+    that is, for four sites in a square,
+    \begin{tnmath}
+        \[ A_R(\theta,\sigma)=\tn[lattice, gap=2]{ A_1 : up=\sigma_1, left=\theta_1, back=\theta_2 & A_2 : up=\sigma_2, back=\theta_3, right=\theta_4 \\ A_3 : up=\sigma_3, left=\theta_8, front=\theta_7 & A_4 : up=\sigma_4, front=\theta_6, right=\theta_5 }\,, \]
+    \end{tnmath}
     with each internal assignment counted once. When the physical alphabet
     is uniformly numbered, enumerating $X$ into finite indices gives exactly
-    the original numbered open-region coefficient of the same site tensors.
-    No boundary-state equality or Gram identity is a hypothesis.
+    the numbered open-region coefficient of the same site tensors.
 \end{lemma}
 
 \begin{proof}\leanok
-    Partition incident edges into internal and crossing edges and reindex
-    their labels along the resulting bijection. The prescribed crossing
-    condition removes the crossing-label sum. For numbered coefficients,
-    reindex each incident virtual label by the same finite enumeration;
-    the site products and boundary condition are unchanged.
+    Split the incident labels into internal and crossing ones; $\theta$ fixes the latter. Enumerating $X$ changes nothing.
 \end{proof}

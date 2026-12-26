@@ -1,5 +1,10 @@
 \section{The initial vector in augmented site coordinates}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, gray}
+    \tndeclare{\Pi_\lambda}{gate, red, wide=3}
+\end{tntensors}
+
 Let $V$ be a finite set of physical sites, let $q,d,k\ge0$ be integers,
 and put $X=\{0,\ldots,q-1\}^V$ and $D=\{0,\ldots,d-1\}$.
 The augmented site set is $J=V\sqcup\{\mathrm{false},\mathrm{true}\}$, with
@@ -10,14 +15,17 @@ Let
     E_k:\mathcal X_J^k\longrightarrow X^k\times(D^k\times D^k)
 \end{align*}
 be the coordinate bijection of Definition~\ref{def:al_scan_auxiliary_coordinates}
-identifying the auxiliary sites $\mathrm{false}$ and $\mathrm{true}$ with the registers $C$ and $R$.
+in which the auxiliary sites $\mathrm{false}$ and $\mathrm{true}$ are the registers $C$ and $R$.
 For $\Omega\in\mathbb C^X$ and an irreducible representation $\lambda$ of $S_k$, put
 \begin{align*}
     v_{k,\lambda}               & =\Omega^{\otimes k}\otimes
     (I_C\otimes\Pi_\lambda)U_k, &
     \xi_{k,\lambda}             & =v_{k,\lambda}\circ E_k,
 \end{align*}
-where $U_k$ is the $k$-fold tensor power of the unnormalized maximally entangled pair on $D\times D$, following the conventions of \cite[Section~7]{OpenAI2026AreaLaw}.
+where $U_k$ is the $k$-fold tensor power of the unnormalized maximally entangled pair on $D\times D$ \cite[Section~7]{OpenAI2026AreaLaw}. For $k=3$, with the registers $C_j,R_j$ of the pair of copy $j$,
+\begin{tnmath}
+    \[ v_{3,\lambda} = \tn[up={V,V,V,C_3,C_2,C_1,R_1,R_2,R_3}]{ | & | & | & | & | & | & \Pi_\lambda & & \\ \Omega & \Omega & \Omega & \cup : wide=6 & & & & & }\,. \]
+\end{tnmath}
 
 \begin{lemma}[Norm and nonvanishing under the site identification]
     \label{thm:al_augmented_prevector_norm}
@@ -34,12 +42,9 @@ where $U_k$ is the $k$-fold tensor power of the unnormalized maximally entangled
 \end{lemma}
 \begin{proof}
     \leanok
-    Because the site identification is a bijection, reindexing the sum of
-    squared absolute values gives $\|\xi_{k,\lambda}\|_2=\|\zeta_{k,\lambda}\|_2$,
-    which in turn implies that $\xi_{k,\lambda}\ne0$ if and only if
-    $\zeta_{k,\lambda}\ne0$.
+    A bijection reindexes the sum of squared absolute values, so the norms agree,
+    and with them the nonvanishing.
 \end{proof}
-
 
 \begin{lemma}[Full copy symmetry of the augmented initial vector]
     \label{thm:al_augmented_prevector_symmetry}
@@ -48,17 +53,9 @@ where $U_k$ is the $k$-fold tensor power of the unnormalized maximally entangled
     \uses{def:al_scan_auxiliary_coordinates}
     Let $P_{\mathrm{sym}}$ be the average over simultaneous permutations of the
     $k$ copies of $\mathcal X_J$. Then
-    \begin{align*}
-        P_{\mathrm{sym}}\xi_{k,\lambda}=\xi_{k,\lambda}.
-    \end{align*}
+    $P_{\mathrm{sym}}\xi_{k,\lambda}=\xi_{k,\lambda}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Simultaneous permutation of the $k$ copies fixes $\Omega^{\otimes k}$ and $U_k$,
-    and commutes with the central projection $\Pi_\lambda$ on the $R$ factor.
-    Thus $v_{k,\lambda}$ is invariant under the diagonal $S_k$-action.
-    Because $E_k$ is equivariant with respect to copy permutations,
-    $\xi_{k,\lambda}$ is invariant under every permutation of the $k$ copies,
-    and averaging over $S_k$ gives $P_{\mathrm{sym}}\xi_{k,\lambda}=\xi_{k,\lambda}$.
+\begin{proof}\leanok
+    Simultaneous permutations fix $\Omega^{\otimes k}$ and $U_k$ and commute with $\Pi_\lambda$ and $E_k$.
 \end{proof}
 

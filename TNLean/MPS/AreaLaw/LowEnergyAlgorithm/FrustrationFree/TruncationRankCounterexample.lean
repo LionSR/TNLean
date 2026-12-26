@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalParityProductRank
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
 
 /-!
 # Rank-seven counterexample for the ALVV frustration-free truncation
@@ -204,13 +204,13 @@ private theorem physicalParityProduct_ffRankCounterexample :
       then T ((ffRankCounterexample.restrict fun i ↦ 1 ≤ i.val ∧ i.val + 1 < 7).term ⟨j, hj⟩)
       else 0 else 0) 7) = evenParityProj
     simp only [ContinuousLinearMap.complementProd_succ, ContinuousLinearMap.complementProd_zero,
-      ManyBody.Interaction.restrict_term]
+      ManyBody.LocalInteraction.restrict_term]
     norm_num [evenParityProj]
   · change (T).symm (ContinuousLinearMap.complementProd (fun j ↦ if hj : j < 7 then if j % 2 = 1
       then T ((ffRankCounterexample.restrict fun i ↦ 1 ≤ i.val ∧ i.val + 1 < 7).term ⟨j, hj⟩)
       else 0 else 0) 7) = oddParityProj
     simp only [ContinuousLinearMap.complementProd_succ, ContinuousLinearMap.complementProd_zero,
-      ManyBody.Interaction.restrict_term]
+      ManyBody.LocalInteraction.restrict_term]
     norm_num [oddParityProj, Matrix.mul_assoc]
 
 /-- Explicit formula `H'_J = h_0 + h_6 + (I - Q_e) + (I - Q_o)` on `J = [1, 7)`
@@ -295,7 +295,6 @@ private theorem ffRankCounterexample_term_mulVec_firstSiteFlipped (i : Fin 7) :
       simp only [Fin.val_zero, ↓reduceIte, Pi.single_apply]
       by_cases hσ : σ = firstSiteFlippedConfig <;> simp_all [firstSiteFlippedConfig]
     · rw [ite_eq_right hi0]; simp only [Pi.zero_apply]
-      have hne0 : (⟨i.val, by omega⟩ : Fin 8) ≠ 0 := fun h ↦ hi0 (congrArg Fin.val h)
       have hne1 : (⟨i.val + 1, by omega⟩ : Fin 8) ≠ 0 :=
         fun h ↦ Nat.succ_ne_zero i.val (congrArg Fin.val h)
       by_cases hσ : σ = firstSiteFlippedConfig <;> simp_all [firstSiteFlippedConfig]

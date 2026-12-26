@@ -12,6 +12,7 @@ public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Spectral.LowEnergy.WindowExtraction
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Bandwidth-uniform Step 3 affine filter-and-trim root refinement and Ritz extraction
@@ -34,7 +35,7 @@ and uses explicit formalization constants for `τ`, `ξ_R`, and `Dref1`. See
 @[expose] public section
 
 open ManyBody (interval)
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -148,7 +149,8 @@ theorem exists_affine_filter_trim_root_refinement_orthonormal_ritz_output :
   have hζsq0 : 0 < ζ ^ 2 := sq_pos_of_pos hζ0
   have hζsq1 : ζ ^ 2 < 1 := by nlinarith only [hζ0, hζ1]
   have hrG : 1 ≤ rG :=
-    (Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)).trans hrG_le
+    (Submodule.one_le_finrank_iff.mpr
+      (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)).trans hrG_le
   have hEref1_nn : 0 ≤ uniformLDBasisLogBound K' L q rG etaLD (etaLD - c₁) (ζ ^ 2) :=
     uniformLDBasisLogBound_nonneg (lt_of_lt_of_le hK hKK') hLD hv1 hq hζsq0 hζsq1.le
   obtain ⟨hBref1, _⟩ := one_le_floor_exp_and_log_le hEref1_nn

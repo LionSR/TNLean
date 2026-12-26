@@ -1,9 +1,8 @@
 \section{Parent Hamiltonians on finite PEPS graphs}%
 \label{sec:peps_region_parent_hamiltonian}
 
-The construction of \cite[Section~IV.C.1]{Cirac2021Matrix}, local source
-lines 2003--2011, applies to arbitrary finite graphs and site-dependent
-tensors. Different interaction terms may act on different regions.
+The construction is that of \cite[Section~IV.C.1]{Cirac2021Matrix}, local source
+lines 2003--2011.
 
 \begin{definition}[Regional parent interaction]%
     \label{def:peps_region_parent_interaction}
@@ -12,7 +11,10 @@ tensors. Different interaction terms may act on different regions.
     \uses{def:peps_region_ground_space}
     A parent interaction on a region $R$ is a positive semidefinite
     operator $h_R$ on its physical space satisfying
-    $\ker h_R=\mathcal G_R$. It need not be an orthogonal projector.
+    $\ker h_R=\mathcal G_R$. In particular, for the tensor $T_R$ of the region and every boundary condition $x$,
+    \begin{tnmath}
+        \[ \tn{ h_R : gate, orange, up[heavy], down[heavy] & & \\ T_R : up[heavy] & - : heavy & x } = 0. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Canonical regional parent interaction]%
@@ -61,6 +63,12 @@ tensors. Different interaction terms may act on different regions.
         \text{ and every complementary configuration }\tau\}.
         \label{eq:peps_parent_common_kernel}
     \end{align}
+    The regions may overlap:
+    \begin{tnmath}
+        \[ \code[gap=1.2]{ R_1 : region, blue, label=above, pad=.42 \on (1,2)..(3,4) \\ R_2 : region, orange, label=right, pad=.36 \on (3,1)..(6,2) \\
+                R_3 : region, green, label=above, pad=.36 \on (5,3)..(6,4) \\
+                \wire (1,y), (6,y) \for y=1..4 \\ \wire (x,1), (x,4) \for x=1..6 \\ : point \at (x,y) \for x=1..6, y=1..4 } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Positivity and the common kernel]%
@@ -74,23 +82,15 @@ tensors. Different interaction terms may act on different regions.
     \leanok
     \uses{def:peps_region_parent_hamiltonian}
     The parent Hamiltonian is positive semidefinite and satisfies
-    \begin{align}
+    \begin{align*}
         \ker H & =\bigcap_{i\in I}\ker\widetilde h_i=\mathcal K.
-        \label{eq:peps_parent_kernel}
-    \end{align}
-    Thus its kernel depends only on the regional PEPS spaces, rather
-    than on the choice of positive interactions with those kernels.
+    \end{align*}
+    Thus its kernel depends only on the spaces $\mathcal G_{R_i}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Positivity is preserved by tensoring with the identity and by
-    finite sums. For each fixed complementary configuration $\tau$,
-    (\ref{eq:peps_parent_extension}) acts on the slice
-    $\phi(\cdot,\tau)$ as $h_i$. Finally,
-    $\langle\phi,H\phi\rangle=\sum_i
-        \langle\phi,\widetilde h_i\phi\rangle$ is a sum of nonnegative
-    numbers. If $H\phi=0$, each summand is zero, and positivity gives
-    $\widetilde h_i\phi=0$. The converse follows by summing.
+    On each slice $\phi(\cdot,\tau)$ the positive $\widetilde h_i$ acts as $h_i$. If $H\phi=0$, every
+    summand of $\sum_i\langle\phi,\widetilde h_i\phi\rangle$ vanishes, so $\widetilde h_i\phi=0$.
 \end{proof}
 
 \begin{theorem}[Frustration freeness of the represented PEPS]%
@@ -100,10 +100,8 @@ tensors. Different interaction terms may act on different regions.
     \leanok
     \uses{def:peps_region_parent_hamiltonian,thm:peps_region_ground_space_slice}
     The closed PEPS vector $\psi$ satisfies every regional ground-space
-    condition, and $\widetilde h_i\psi=0$ for every $i\in I$: it lies in the
-    zero space of the family of extended interactions. Since the terms are
-    positive, the zero space is the kernel of $H$; whenever $\psi\ne0$, it
-    is a ground state of this positive Hamiltonian, and it minimizes every
+    condition, and $\widetilde h_i\psi=0$ for every $i\in I$. Whenever
+    $\psi\ne0$, it is a ground state of $H$ and minimizes every
     local term simultaneously.
 \end{theorem}
 

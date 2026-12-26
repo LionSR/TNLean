@@ -5,6 +5,11 @@ each Hamming weight $0\le m\le a+b$. Across a cut, a left word of weight $i$
 and a right word of weight $j$ have joint amplitude $s_{i+j}$. A local
 constraint on the tensor restricts the rectangular matrix of these amplitudes.
 
+\begin{tntensors}
+    \tndeclare{s}{state, gray, wide=3}
+    \tndeclare{f}{state, orange, down, wide=2}
+\end{tntensors}
+
 \begin{definition}[Weight and contraction matrices]\label{def:symmetric_qubit_weight_matrices}
     \lean{TNLean.FiniteHankel.weightHankel,
         TNLean.FiniteHankel.contractionMatrix,
@@ -12,12 +17,16 @@ constraint on the tensor restricts the rectangular matrix of these amplitudes.
         TNLean.SymmetricQubit.pairContraction}
     \leanok
     For a sequence $s$ over a field, put $M_{ij}=s_{i+j}$ for
-    $0\le i\le a$ and $0\le j\le b$. The physical coefficient matrix has
-    entries $s_{|x|+|y|}$ on binary words $x,y$, where $|x|$ is the number
-    of ones in $x$. For $p=(p_0,\ldots,p_k)$ define the matrix with rows
+    $0\le i\le a$ and $0\le j\le b$. For $p=(p_0,\ldots,p_k)$ define the matrix with rows
     $i=0,\ldots,n$ by placing $p_d$ in column $i+d$ and zeros outside the
-    shifted window. For a two-site bra $f$, its contraction at a
-    spectator word $x$ is $\sum_{i,j=0}^1f_{ij}s_{|x|+i+j}$.
+    shifted window. With $|x|$ the number of ones in a binary word $x$, the entries of the physical
+    coefficient
+    matrix on words $x,y$ and the contraction with a two-site bra $f$ at a spectator word $x$ are,
+    here for $a=2$ and $b=1$,
+    \begin{tnmath}
+        \[ s_{|x|+|y|} = \tn[up={x_1,x_2,y_1}]{ s & & \\ a : cut \on (2.5,.4)..(2.5,1.6) }, \qquad\qquad
+            \sum_{i,j=0}^1f_{ij}s_{|x|+i+j} = \tn[up=x_1]{ | & f & \\ s & & }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Rank of shifted windows]\label{lem:symmetric_qubit_shifted_windows}
@@ -44,19 +53,14 @@ constraint on the tensor restricts the rectangular matrix of these amplitudes.
     In particular a two-site bra annihilating the tensor gives rank at
     most two whenever $(f_{00},f_{01}+f_{10},f_{11})\ne0$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:symmetric_qubit_shifted_windows}
-    For $a<k$ the number of weight rows suffices. For $a\ge k$ the
-    shifted-window matrix $C$ with $a-k+1$ rows satisfies
+    For $a<k$ there are at most $k$ rows. For $a\ge k$ the shifted-window matrix $C$ has full rank
+    $a-k+1$ and
     \[
         (CM)_{ij}=\sum_{d=0}^k p_d s_{i+j+d}=0,\qquad
-        \operatorname{rank}C+\operatorname{rank}M\le a+1 .
+        \operatorname{rank}C+\operatorname{rank}M\le a+1 ,
     \]
-    Since $\operatorname{rank}C=a-k+1$, it follows that
-    $\operatorname{rank}M\le k$.
-    Pulling back the row and column indices along the Hamming weights
-    preserves the upper bound. Every admissible spectator weight occurs
-    in a binary word, so the two-site equation supplies the required
-    three-term recurrence.
+    so $\operatorname{rank}M\le k$. The physical matrix repeats rows and columns of $M$. The two-site
+    equation is a three-term recurrence, as every spectator weight occurs in a word.
 \end{proof}

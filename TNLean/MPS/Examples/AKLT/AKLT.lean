@@ -117,68 +117,63 @@ theorem aklt_transferMap_one :
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num
 
+/-- The single-site AKLT tensor is left-canonical: `∑ Aᵢ† Aᵢ = 1`.  Together with
+right-canonicity this makes the channel both trace preserving and unital. -/
+theorem aklt_sum_conjTranspose_mul :
+    ∑ i : Fin 3, (akltTensor i)ᴴ * akltTensor i = 1 := by
+  have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by simpa using Complex.ofReal_sqrt_sq 2 (by norm_num)
+  have h3 : ((Real.sqrt 3 : ℝ) : ℂ)⁻¹ ^ 2 = 1 / 3 := by
+    rw [inv_pow]; simpa using congrArg (·⁻¹) (Complex.ofReal_sqrt_sq 3 (by norm_num))
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Fin.sum_univ_three, akltTensor, Matrix.mul_apply, Fin.sum_univ_two, div_eq_mul_inv] <;>
+    grind
+
 /-! ### Normality (2-block injectivity) -/
 
-private lemma product_in_wordSpan (i j : Fin 3) :
-    akltTensor i * akltTensor j ∈ Kraus.wordSpan akltTensor 2 := by
-  simpa [Kraus.evalWord] using Kraus.evalWord_mem_wordSpan akltTensor [i, j]
+/-- The tensors `A⁰ = diag(a, d)`, `A¹ = b |0⟩⟨1|`, `A² = c |1⟩⟨0|`. The AKLT tensor and the
+matrices of the path from the AKLT model to a product vacuum with boundary states
+(arXiv:1212.3718, equation (wMatrices), up to transposition) are of this form. -/
+def akltFamilyTensor (a d b c : ℂ) : MPSTensor 3 2 := fun i ↦
+  match i with
+  | 0 => !![a, 0; 0, d]
+  | 1 => !![0, b; 0, 0]
+  | 2 => !![0, 0; c, 0]
 
-/-- Nonzero coefficient for the off-diagonal products. -/
-private lemma aklt_coeff_ne_zero :
-    (↑(1 / Real.sqrt 3) : ℂ) * ↑(Real.sqrt 2 / Real.sqrt 3) ≠ 0 :=
-  mul_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity))
-    (Complex.ofReal_ne_zero.mpr (by positivity))
+theorem akltTensor_eq_akltFamilyTensor : akltTensor =
+    akltFamilyTensor (↑(1 / Real.sqrt 3)) (-↑(1 / Real.sqrt 3)) (↑(Real.sqrt 2 / Real.sqrt 3))
+      (-↑(Real.sqrt 2 / Real.sqrt 3)) := by
+  funext i
+  fin_cases i <;> simp [akltTensor, akltFamilyTensor]
 
-private lemma aklt_coeff_mul_self_ne_zero :
-    -((↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) * ↑(Real.sqrt 2 / Real.sqrt 3)) ≠ 0 :=
-  neg_ne_zero.mpr (mul_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity))
-    (Complex.ofReal_ne_zero.mpr (by positivity)))
-
-private lemma single_in_wordSpan {i j : Fin 3} {a b : Fin 2} {c : ℂ} (hc : c ≠ 0)
-    (h : akltTensor i * akltTensor j = c • Matrix.single a b 1) :
-    Matrix.single a b (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 :=
-  (Submodule.smul_mem_iff _ hc).mp (h ▸ product_in_wordSpan i j)
-
-private lemma single_00_in_wordSpan :
-    Matrix.single (0 : Fin 2) (0 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 := by
-  -- A¹ * A² = -(c₁²) e₀₀ for c₁ = √2/√3
-  refine single_in_wordSpan (i := 1) (j := 2) aklt_coeff_mul_self_ne_zero ?_
-  rw [Matrix.eta_fin_two (Matrix.single _ _ _)]
-  simp [akltTensor, Matrix.single, funext_iff]
-
-private lemma single_11_in_wordSpan :
-    Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 := by
-  -- A² * A¹ = -(c₁²) e₁₁
-  refine single_in_wordSpan (i := 2) (j := 1) aklt_coeff_mul_self_ne_zero ?_
-  rw [Matrix.eta_fin_two (Matrix.single _ _ _)]
-  simp [akltTensor, Matrix.single, funext_iff]
-
-private lemma single_01_in_wordSpan :
-    Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 := by
-  -- A⁰ * A¹ = (c₀ c₁) e₀₁
-  refine single_in_wordSpan (i := 0) (j := 1) aklt_coeff_ne_zero ?_
-  rw [Matrix.eta_fin_two (Matrix.single _ _ _)]
-  simp [akltTensor, Matrix.single]
-
-private lemma single_10_in_wordSpan :
-    Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 := by
-  -- A⁰ * A² = (c₀ c₁) e₁₀ (the double negation gives positive)
-  refine single_in_wordSpan (i := 0) (j := 2) aklt_coeff_ne_zero ?_
-  rw [Matrix.eta_fin_two (Matrix.single _ _ _)]
-  simp [akltTensor, Matrix.single]
-
-/-- The AKLT tensor is 2-block injective: products of length 2 span M₂(ℂ). -/
-theorem aklt_isNBlkInjective_two : Kraus.IsNBlkInjective akltTensor 2 := by
-  rw [Kraus.IsNBlkInjective]
-  apply (Submodule.eq_top_iff_forall_basis_mem
-    (Matrix.stdBasis ℂ (Fin 2) (Fin 2))).2
+/-- If the four entries are nonzero, the products of length `2` span `M₂(ℂ)`. -/
+theorem isNBlkInjective_two_akltFamilyTensor {a d b c : ℂ} (ha : a ≠ 0) (hd : d ≠ 0)
+    (hb : b ≠ 0) (hc : c ≠ 0) : Kraus.IsNBlkInjective (akltFamilyTensor a d b c) 2 := by
+  have hword (i j : Fin 3) {k l : Fin 2} {x : ℂ} (hx : x ≠ 0)
+      (h : akltFamilyTensor a d b c i * akltFamilyTensor a d b c j = x • Matrix.single k l 1) :
+      Matrix.single k l (1 : ℂ) ∈ Kraus.wordSpan (akltFamilyTensor a d b c) 2 := by
+    refine (Submodule.smul_mem_iff _ hx).mp (h ▸ ?_)
+    simpa [Kraus.evalWord] using Kraus.evalWord_mem_wordSpan (akltFamilyTensor a d b c) [i, j]
+  refine (Submodule.eq_top_iff_forall_basis_mem (Matrix.stdBasis ℂ (Fin 2) (Fin 2))).2 ?_
   rintro ⟨i, j⟩
   rw [Matrix.stdBasis_eq_single]
   fin_cases i <;> fin_cases j
-  · exact single_00_in_wordSpan
-  · exact single_01_in_wordSpan
-  · exact single_10_in_wordSpan
-  · exact single_11_in_wordSpan
+  · refine hword 1 2 (mul_ne_zero hb hc) ?_
+    ext k l; fin_cases k <;> fin_cases l <;> simp [akltFamilyTensor, Matrix.single]
+  · refine hword 0 1 (mul_ne_zero ha hb) ?_
+    ext k l; fin_cases k <;> fin_cases l <;> simp [akltFamilyTensor, Matrix.single]
+  · refine hword 0 2 (mul_ne_zero hd hc) ?_
+    ext k l; fin_cases k <;> fin_cases l <;> simp [akltFamilyTensor, Matrix.single]
+  · refine hword 2 1 (mul_ne_zero hc hb) ?_
+    ext k l; fin_cases k <;> fin_cases l <;> simp [akltFamilyTensor, Matrix.single]
+
+/-- The AKLT tensor is 2-block injective: products of length 2 span M₂(ℂ). -/
+theorem aklt_isNBlkInjective_two : Kraus.IsNBlkInjective akltTensor 2 := by
+  have h3 : ((1 / Real.sqrt 3 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
+  have h2 : ((Real.sqrt 2 / Real.sqrt 3 : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (by positivity)
+  rw [akltTensor_eq_akltFamilyTensor]
+  exact isNBlkInjective_two_akltFamilyTensor h3 (neg_ne_zero.mpr h3) h2 (neg_ne_zero.mpr h2)
 
 /-- The AKLT tensor is normal: it is `2`-block-injective. -/
 theorem aklt_isNormal : Kraus.IsNormal akltTensor :=

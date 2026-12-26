@@ -2,6 +2,59 @@
 
 \subsection{Local characterization of symmetries}
 
+Outputs stand above and inputs below. The gate $u$ of a
+standard form maps two spins to $\mathbb C^\ell\otimes\mathbb C^r$ and the gate $v$ maps $\mathbb C^r\otimes\mathbb C^\ell$ to two
+spins; lines of dimension $\ell$ are orange, lines of dimension $r$ are blue. For square gates, with $r=\ell=d$, all lines are
+black.
+
+\begin{tntensors}
+    \tntype{outputright}{up, right, down}[tri-right]
+    \tntype{outputleft}{up, left, down}[tri-left]
+    \tntype{pairmpo}{left, right, up, down}
+    % square gates on two spins
+    \tndeclare{u,v,v^\dagger,v^T,u_t,u',v'}{gate, wide=2, violet}
+    \tndefine{\ons}[1]{#1 : gate, green}
+    \tndefine{\onpair}[1]{#1 : gate, wide=2, green}
+    % gates A, B on two pairs of spins: a heavy line is a pair
+    \tndeclare{A,A^\dagger,A^T,B,B^\dagger,B^T,\widetilde A,\widetilde B^\dagger,\widetilde B^T}{gate, wide=2, violet, physical[heavy]}
+    \tndeclare{X,X^\dagger,Y,Y^\dagger,\overline X,\overline Y,z,z^\dagger,z^T}{gate, green, physical[heavy]}
+    % the gates with their coloured lines
+    \tndefine{\gateu}{u : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gateubar}{\overline u : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gatev}{v : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\gatevbar}{\overline v : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\guT}{u_T : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gvT}{v_T : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\onl}[1]{#1 : gate, green, up[orange, heavy], down[orange, heavy]}
+    \tndefine{\onr}[1]{#1 : gate, green, up[blue, heavy], down[blue, heavy]}
+    \tndefine{\xld}{x : gate, wide=2, green, up_1[orange, heavy], down_1[orange, heavy]}
+    \tndefine{\xlddag}{x^\dagger : gate, wide=2, green, up_1[orange, heavy], down_1[orange, heavy]}
+    \tndefine{\ydr}{y : gate, wide=2, green, up_2[blue, heavy], down_2[blue, heavy]}
+    \tndefine{\ydrdag}{y^\dagger : gate, wide=2, green, up_2[blue, heavy], down_2[blue, heavy]}
+    \tndefine{\liner}{| : up[blue, heavy], down[blue, heavy]}
+    \tndefine{\linel}{| : up[orange, heavy], down[orange, heavy]}
+    % the factors of the two source cuts
+    \tndeclare{X_1,X_1'}{outputright, blue, down[blue, heavy]}
+    \tndeclare{X_2,X_2'}{outputleft, orange, down[orange, heavy]}
+    \tndeclare{Y_1,Y_1'}{outputleft, blue, up[blue, heavy]}
+    \tndeclare{Y_1^\dagger}{outputleft, blue, down[blue, heavy]}
+    \tndeclare{Y_2,Y_2'}{outputright, orange, up[orange, heavy]}
+    \tndeclare{Y_2^\dagger}{outputright, orange, down[orange, heavy]}
+    \tndefine{\halfA}[1]{#1 : outputleft, wide=1, orange, up[thin], down[orange, heavy]}
+    \tndefine{\halfB}[1]{#1 : outputright, wide=1, blue, up[thin], down[blue, heavy]}
+    \tndeclare{\rho}{matrix, red}
+    \tndefine{\onq}[1]{#1 : gate, green, wide=1, physical[heavy]}
+    \tndefine{\bond}[1]{#1 : matrix, green}
+    % diagonal and commutator tensors on the pairs of lines
+    \tndefine{\onring}[1]{#1 : pairmpo, wide=2, gray, up_1[orange, heavy], up_2[blue, heavy], down_1[orange, heavy], down_2[blue, heavy]}
+    \tndefine{\onlr}[1]{#1 : gate, wide=2, green, up_1[orange, heavy], up_2[blue, heavy], down_1[orange, heavy], down_2[blue, heavy]}
+    \tndefine{\onrl}[1]{#1 : gate, wide=2, green, up_1[blue, heavy], up_2[orange, heavy], down_1[blue, heavy], down_2[orange, heavy]}
+    \tndeclare{T}{mpo, gray, physical[heavy]}
+    \tndeclare{\gamma_M,\gamma_M^\dagger}{gate, green, physical[heavy]}
+    \tndeclare{U,\mathcal U,\overline{\mathcal U},\mathcal W,\overline{\mathcal W}}{mpo, gray}
+    \tndeclare{V}{mpo, blue}
+\end{tntensors}
+
 \begin{lemma}[Conjugation symmetry]
     \label{prop1conj}
     \lean{MPOTensor.IsMPUCanonicalFormII.standardForm_conjugation_iff}
@@ -11,10 +64,12 @@
     An MPU in standard form is invariant under complex conjugation if and only
     if there are unitaries $x$ and $y$ such that either
     $x=x^T$ and $y=y^T$, or $x=-x^T$ and $y=-y^T$, and
-    \begin{align}
-        \overline u & =(x\otimes y)u,                 &
-        \overline v & =v(y^\dagger\otimes x^\dagger).
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ \gateubar & } = \tn{ \onl{x} & \onr{y} \\ \gateu & }, \qquad
+            \tn{ \gatevbar & } = \tn{ \gatev & \\ \onr{y^\dagger} & \onl{x^\dagger} }. \label{eq:mpu_conjugation_gates}
+        \end{equation}
+    \end{tnmath}
     Here the standard form is that of the two-site block $\mathcal V_2$ of a
     simple tensor $\mathcal V$ in canonical form II, and the invariance is
     $U^{(N)}=\overline{U^{(N)}}$ at every length $N\ge1$ of the two-spin chain,
@@ -25,14 +80,11 @@
     % Source lines: paper_v2.tex 1008--1039.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_standard_form_conjugation_sufficiency,lem:mpu_source_local_conjugation_forward_even,lem:mpu_local_conjugation_sign}
-    The sufficiency is Lemma~\ref{lem:mpu_standard_form_conjugation_sufficiency}.
-    Conversely, invariance at every length of the two-spin chain is invariance
-    of $U^{(N)}(\mathcal V)$ at every even $N>1$. Lemma~\ref{lem:mpu_source_local_conjugation_forward_even}
-    gives the local equations, and Lemma~\ref{lem:mpu_local_conjugation_sign}
-    the common transpose sign.
+    Sufficiency is Lemma~\ref{lem:mpu_standard_form_conjugation_sufficiency}. Conversely, the invariance is that
+    of $U^{(N)}(\mathcal V)$ at every even $N>1$, so Lemma~\ref{lem:mpu_source_local_conjugation_forward_even}
+    gives the local equations and Lemma~\ref{lem:mpu_local_conjugation_sign} the common sign.
 \end{proof}
 
 \begin{lemma}[Local sufficiency for conjugation symmetry in standard form]
@@ -41,11 +93,7 @@
     \leanok
     \uses{lem:mpu_local_conjugation_contract}
     Let $u,v$ be the gates of a standard form of the two-site block
-    $\mathcal V_2$ of a tensor $\mathcal V$. If there are unitaries $x,y$ with
-    \begin{align}
-        \overline u & =(x\otimes y)u,                 &
-        \overline v & =v(y^\dagger\otimes x^\dagger),
-    \end{align}
+    $\mathcal V_2$ of a tensor $\mathcal V$. If there are unitaries $x,y$ with~\eqref{eq:mpu_conjugation_gates},
     then the MPU generated by the standard form satisfies
     $U^{(N)}=\overline{U^{(N)}}$ at every length $N\ge1$ of the two-spin chain.
     This is the sufficiency direction of
@@ -82,15 +130,10 @@
     \cite[Proposition~V.1, lines~1030--1033]{Cirac2017MPU}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpu_physical_adjoint_cfii_data}
-    Conjugate both factorizations, both normalization identities and both
-    right-inverse identities. Products, sums, adjoints and traces commute
-    with conjugation. The singular-value matrices and the diagonal positive
-    fixed matrix are real. Conjugating the gate contractions therefore gives
-    exactly the conjugate gates. The canonical blocks and ambient coisometry
-    conjugate coefficient by coefficient, retaining dimensions and full support.
+    Conjugate factorizations, normalizations, right inverses, gates, canonical blocks and ambient coisometry
+    entrywise. The singular values and the diagonal fixed matrix are real.
 \end{proof}
 
 \begin{lemma}[Forward conjugation equations in a reduced canonical presentation]
@@ -98,51 +141,42 @@
     \lean{MPOTensor.supplied_source_factor_gate_relations, MPOTensor.IsMPUCanonicalFormII.exists_supplied_source_gate_unitary_gauges_of_mpo_eq, MPOTensor.IsMPUCanonicalFormII.exists_local_conjugation_gauges, MPOTensor.IsMPUCanonicalFormII.exists_local_conjugation_gauges_common_transpose_case}
     \leanok
     \uses{def:mpu_canonical_form_ii,def:mpu_weighted_source_factors}
-    Let $\mathcal U$ be in reduced canonical form II, with supplied source
+    Let $\mathcal U$ be in reduced canonical form II, with given source
     factors whose unshifted gate $u$ is unitary between its physical-pair and
     source-rank coordinate spaces. If
     $U^{(N)}=\overline{U^{(N)}}$ at every length $N>1$, there are unitaries
-    $x,y$ such that either both are symmetric or both are skew-symmetric, and
-    \begin{align}
-        \overline u & =(x\otimes y)u,                 &
-        \overline v & =v(y^\dagger\otimes x^\dagger).
-    \end{align}
-    The gates $u,v$ are the supplied gates. This is the forward argument of
+    $x,y$, either both symmetric or both skew-symmetric, with~\eqref{eq:mpu_conjugation_gates} for the gates $u,v$ of these factors.
+    This is the forward argument of
     \cite[Proposition~V.1, lines~1030--1038]{Cirac2017MPU} for a reduced
     canonical presentation, with the full-support restriction recorded in
     \cite{gap:mpu_canonical_form_full_support}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_source_conjugation_transport,thm:mpu_fundamental_letters,thm:mpu_gate_statements_any_svd,lem:mpu_local_conjugation_sign,thm:mpu_source_factorizations}
-    Apply the letter-level Fundamental Theorem to $\mathcal U$ and
-    $\overline{\mathcal U}$. Compare the actual conjugated source factors
-    with those transported by the resulting bond unitary. Normalized factor
-    comparison gives two unitary changes $W_1,W_2$ of source-rank
-    coordinates. With the bond unitary $z$, the source factors $X_i',Y_i'$
-    of $\overline{\mathcal U}$ satisfy
-    \begin{align}
-        X_1' & =(\Id\otimes\overline z)X_1W_1,         &
-        Y_1' & =W_1^\dagger Y_1(z^T\otimes\Id),          \\
-        X_2' & =(z\otimes\Id)X_2W_2,                   &
-        Y_2' & =W_2^\dagger Y_2(\Id\otimes z^\dagger).
-    \end{align}
-    The gate $u$ is contracted from $Y_1,Y_2$ and the gate $v$ from
-    $X_1,X_2$. In both contractions $z^T$ meets $\overline z$ and $z$ meets
-    $z^\dagger$ on the internal bond, so
-    \begin{align}
-        \overline u & =(W_2^\dagger\otimes W_1^\dagger)u, &
-        \overline v & =v(W_1\otimes W_2).
-    \end{align}
-    Thus $x=W_2^\dagger$ and $y=W_1^\dagger$, after transport back through
-    the canonical rank identifications. The unshifted equation gives the
-    common transpose sign.
+    The letter-level Fundamental Theorem for $\mathcal U$ and $\overline{\mathcal U}$, with bond unitary $z$, and
+    factor comparison, with unitaries $W_1,W_2$, give the source factors of $\overline{\mathcal U}$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ X_1' } & = \tn{ X_1 & \bond{z^\dagger} \\ \onr{W_1} & }, & \tn{ Y_1' } & = \tn{ & \onr{W_1^\dagger} \\ \bond{z} & Y_1 }, \\
+            \tn{ X_2' } & = \tn{ \bond{z} & X_2 \\ & \onl{W_2} }, & \tn{ Y_2' } & = \tn{ \onl{W_2^\dagger} & \\ Y_2 & \bond{z^\dagger} }.
+        \end{align*}
+    \end{tnmath}
+    As $z^\dagger z=\Id$ on the bond,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ \gateubar & } & = \tn{ \onl{W_2^\dagger} & & & \onr{W_1^\dagger} \\ Y_2 & \bond{z^\dagger} & \bond{z} & Y_1 }
+                = \tn{ \onl{W_2^\dagger} & \onr{W_1^\dagger} \\ \gateu & }, \\
+            \tn{ \gatevbar & } & = \tn{ X_1 & \bond{z^\dagger} & \bond{z} & X_2 \\ \onr{W_1} & & & \onl{W_2} }
+                = \tn{ \gatev & \\ \onr{W_1} & \onl{W_2} }.
+        \end{align*}
+    \end{tnmath}
+    So $x=W_2^\dagger$, $y=W_1^\dagger$; the equation for $u$ gives the common transpose sign.
 \end{proof}
 
 \begin{lemma}[Forward conjugation equations from even chains]
     \label{lem:mpu_source_local_conjugation_forward_even}
-    \lean{MPOTensor.mpo_even_eq_of_blockOp_two_mpo_eq, MPOTensor.blockOp_two_mapStar,
+    \lean{MPOTensor.mpo_even_eq_of_blockOp_two_mpo_eq,
         MPOTensor.mpo_even_eq_map_star_of_blockOp_two,
         MPOTensor.SourceFactors.sourceU_mapStar_isUnitaryBetween,
         MPOTensor.SourceFactors.exists_local_conjugation_gauges_of_gate_gauges,
@@ -152,26 +186,18 @@
     \uses{def:mpu_canonical_form_ii,def:mpu_weighted_source_factors,def:mpdo_two_site_blocking}
     Equal MPUs of two two-site blocks at every positive length are equal MPUs of
     the tensors at every even length $N>1$. Let $\mathcal U$ be in canonical
-    form II, with supplied source factors whose gate $u$ is unitary. If
+    form II, with given source factors whose gate $u$ is unitary. If
     $U^{(N)}=\overline{U^{(N)}}$ at every even $N>1$, there are unitaries $x,y$
-    with
-    \begin{align}
-        \overline u & =(x\otimes y)u,                 &
-        \overline v & =v(y^\dagger\otimes x^\dagger).
-    \end{align}
+    with~\eqref{eq:mpu_conjugation_gates}.
     This is the forward argument of \cite[Proposition~V.1, lines~1030--1038]{Cirac2017MPU}
     on the two-spin chain of \cite{gap:mpu_standard_form_canonical_convention}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_source_conjugation_transport,lem:mpu_even_family_supplied_source_gauges}
-    The two-site blocks close into rings of even length. Apply
-    Lemma~\ref{lem:mpu_even_family_supplied_source_gauges} to $\mathcal U$ and
-    $\overline{\mathcal U}$, with the conjugated source factors of
-    Lemma~\ref{lem:mpu_source_conjugation_transport}. Its possible sign cancels
-    in both gates. Transport the two unitary gauges back through the canonical
-    rank identifications, as in Lemma~\ref{lem:mpu_source_local_conjugation_forward}.
+    Two-site blocks close into rings of even length. Apply Lemma~\ref{lem:mpu_even_family_supplied_source_gauges}
+    with the conjugated factors of Lemma~\ref{lem:mpu_source_conjugation_transport}; the possible sign cancels in
+    both gates. The gauges go back as in Lemma~\ref{lem:mpu_source_local_conjugation_forward}.
 \end{proof}
 
 \begin{lemma}[Transpose signs from the unshifted conjugation equation]
@@ -182,20 +208,21 @@
     $u:\mathbb C^P\to\mathbb C^L\otimes\mathbb C^R$ satisfy
     $uu^\dagger=\Id$, and let $x,y$ be unitaries on $L,R$. If
     $\overline u=(x\otimes y)u$, then
-    \begin{align}
+    \begin{align*}
         (\overline xx)\otimes(\overline yy) & =\Id.
-    \end{align}
+    \end{align*}
     Consequently either $x^T=x$ and $y^T=y$, or $x^T=-x$ and $y^T=-y$.
     This is the step in \cite[lines~1033--1038]{Cirac2017MPU} starting from
     the local gate equation.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Conjugating the gate equation gives
-    $u=(\overline x\otimes\overline y)(x\otimes y)u$.
-    Multiplication by $u^\dagger$ cancels $uu^\dagger=\Id$ and yields the
-    Kronecker identity. Its two factors have one common transpose sign.
+\begin{proof}\leanok
+    Inserting the conjugate equation gives
+    \begin{tnmath}
+        \[ \tn{ \gateu & } = \tn{ \onl{\overline x} & \onr{\overline y} \\ \gateubar & }
+            = \tn{ \onl{\overline x} & \onr{\overline y} \\ \onl{x} & \onr{y} \\ \gateu & }. \]
+    \end{tnmath}
+    Multiply by $u^\dagger$ on the right. The two Kronecker factors have one common transpose sign.
 \end{proof}
 
 \begin{lemma}[Contraction of the local conjugation equations]
@@ -203,12 +230,8 @@
     \lean{Matrix.IsUnitaryBetween.map_star, MPOTensor.mapStar, MPOTensor.mpo_map_star, MPOTensor.TwoSiteStandardFormData.mapStar, MPOTensor.twoSiteUnshiftedLayer_map_star, MPOTensor.twoSiteShiftedLayer_map_star, MPOTensor.TwoSiteStandardFormData.map_star_mpo_eq_of_gate_conjugation}
     \leanok
     \uses{def:mpu_supplied_two_site_standard_form}
-    Let $W$ have a supplied two-site standard form with unitary gates $u,v$,
-    and let $x,y$ be unitaries satisfying
-    \begin{align}
-        \overline u & =(x\otimes y)u,                 &
-        \overline v & =v(y^\dagger\otimes x^\dagger).
-    \end{align}
+    Let $W$ have a given two-site standard form with unitary gates $u,v$,
+    and let $x,y$ be unitaries satisfying~\eqref{eq:mpu_conjugation_gates}.
     Conjugation of all coefficients gives a standard form of $\overline W$
     with gates $\overline u,\overline v$, and
     $\overline{W^{(N)}}=W^{(N)}$ at every positive blocked length $N$.
@@ -216,24 +239,16 @@
     \cite[Proposition~V.1, lines~1029--1030]{Cirac2017MPU}, on blocked rings.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpu_supplied_two_site_periodic_circuit,def:mpu_two_site_circuit_layers}
-    Conjugation preserves the two open contractions and their unitary
-    identities. It also conjugates every factor of each circuit layer.
-    Let $\Gamma_N$ act on the intermediate labels by $x$ on every first
-    component $h_{s,1}$ and by $y$ on every second component $h_{s,2}$.
-    The two local equations give $C_{\overline u,N}=\Gamma_NC_{u,N}$ and,
-    regrouping the same legs along the shifted pairs,
-    $C_{\overline v,N}=C_{v,N}\Gamma_N^\dagger$. Hence
-    \begin{align}
-        \overline{U^{(N)}(W)}
-         & =C_{\overline v,N}C_{\overline u,N}
-        =C_{v,N}\Gamma_N^\dagger\Gamma_NC_{u,N}
-        =C_{v,N}C_{u,N}
-        =U^{(N)}(W).
-        \label{eq:mpu_local_conjugation_contract_circuit}
-    \end{align}
+    Conjugation preserves the open contractions with their unitary identities and acts on every layer. On a
+    stretch of the ring $\overline{U^{(N)}(W)}$ is
+    \begin{tnmath}
+        \[ \tn{ \cdots & \gatevbar & & \gatevbar & & \cdots \\ \gateubar & & \gateubar & & \gateubar & }
+            \by{\eqref{eq:mpu_conjugation_gates}} \tn{ \cdots & \gatev & & \gatev & & \cdots \\ \onl{x^\dagger} & \onr{y^\dagger} & \onl{x^\dagger} & \onr{y^\dagger} & \onl{x^\dagger} & \onr{y^\dagger}
+                \\ \onl{x} & \onr{y} & \onl{x} & \onr{y} & \onl{x} & \onr{y} \\ \gateu & & \gateu & & \gateu & }
+            = \tn{ \cdots & \gatev & & \gatev & & \cdots \\ \gateu & & \gateu & & \gateu & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Odd-dimensional skew-symmetric determinant]
@@ -242,22 +257,13 @@
     \leanok
     Let $I$ be a finite set of odd cardinality and let
     $A\in\operatorname{Mat}_I(\mathbb C)$ satisfy $A^T=-A$. Then
-    \begin{align}
+    \begin{align*}
         \det A & =0.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
-    Transpose invariance, skew symmetry, and the determinant of a negated
-    matrix give
-    \begin{align}
-        \det A
-         & =\det(A^T)
-        =\det(-A)
-        =(-1)^{|I|}\det A
-        =-\det A.
-    \end{align}
-    Since the complex numbers have characteristic zero, $\det A=0$.
+    $\det A=\det(A^T)=\det(-A)=(-1)^{|I|}\det A=-\det A$.
 \end{proof}
 
 \begin{lemma}[Parity of a nonsingular skew-symmetric matrix]
@@ -270,8 +276,8 @@
 
 \begin{proof}\leanok
     \uses{lem:mpu_skew_symmetric_det_zero}
-    If $|I|$ were odd, Lemma~\ref{lem:mpu_skew_symmetric_det_zero} would give
-    $\det A=0$. Hence $|I|$ is not odd and is therefore even.
+    For odd $|I|$, Lemma~\ref{lem:mpu_skew_symmetric_det_zero} would give
+    $\det A=0$.
 \end{proof}
 
 \begin{lemma}[Even dimension of a skew-symmetric unitary]
@@ -286,8 +292,8 @@
 
 \begin{proof}\leanok
     \uses{lem:mpu_skew_symmetric_even_card}
-    The determinant of a unitary matrix is a unit and hence nonzero, so
-    Lemma~\ref{lem:mpu_skew_symmetric_even_card} applied to $U$ shows that $d$ is even.
+    A unitary matrix has nonzero determinant; apply
+    Lemma~\ref{lem:mpu_skew_symmetric_even_card}.
 \end{proof}
 
 \begin{definition}[Rank change of supplied source factors]
@@ -300,14 +306,17 @@
     Let $X_i,Y_i,Z_i$ be supplied source factors of $\mathcal U$ at the weight
     $\rho$, with gates $u,v$, and let $a,b$ be unitaries on the left and
     right source ranks. The factors
-    \begin{align}
+    \begin{align*}
         X_1b^\dagger,\ bY_1,\ Z_1b^\dagger,\qquad
         X_2a^\dagger,\ aY_2,\ Z_2a^\dagger
-    \end{align}
+    \end{align*}
     are again source factors of $\mathcal U$ at the weight $\rho$, and their
-    gates are $(a\otimes b)u$ and $v(b^\dagger\otimes a^\dagger)$. This is the
-    change of standard form $u'=(U\otimes V)u$,
-    $v'=v(V^\dagger\otimes U^\dagger)$ in the proof of
+    gates are
+    \begin{tnmath}
+        \[ (a\otimes b)u = \tn{ \onl{a} & \onr{b} \\ \gateu & }, \qquad v(b^\dagger\otimes a^\dagger) = \tn{ \gatev & \\ \onr{b^\dagger} & \onl{a^\dagger} }. \]
+    \end{tnmath}
+    This is the
+    change of standard form in the proof of
     \cite[Proposition~V.2]{Cirac2017MPU}.
     % Source lines: paper_v2.tex 1142--1145.
 \end{definition}
@@ -325,27 +334,28 @@
     Let an MPU in standard form be invariant under complex conjugation, and let
     $x,y$ be as in Lemma~\ref{prop1conj}. The standard form can be chosen with
     unitaries $u',v'$ as follows. In Case I, if $x=x^T$ and $y=y^T$, then
-    \begin{align}
+    \begin{align*}
         \overline{u'} & =u', & \overline{v'} & =v',
-    \end{align}
+    \end{align*}
     and the choice is unique up to local orthogonal transformations: if
     $u'',v''$ are orthogonal and generate the same MPU, then
     $u''=(O_\ell\otimes O_r)u'$ and $v''=v'(O_r^T\otimes O_\ell^T)$ with
     $O_\ell,O_r$ orthogonal. In Case II, if $x=-x^T$ and $y=-y^T$, then
-    \begin{align}
-        \overline{u'} & =(\Sigma_\ell\otimes\Sigma_r)u', &
-        \overline{v'} & =v'(\Sigma_r\otimes\Sigma_\ell),
-    \end{align}
+    \begin{tnmath}
+        \[ \overline{u'} = \tn{ \onl{\Sigma_\ell} & \onr{\Sigma_r} \\ u' : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy] & }, \qquad
+            \overline{v'} = \tn{ v' : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy] & \\ \onr{\Sigma_r} & \onl{\Sigma_\ell} }, \]
+    \end{tnmath}
     where
-    \begin{align}
+    \begin{align*}
         \Sigma_x & =\Id_{x/2}\otimes Y,                    &
         Y        & =\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
-    \end{align}
+    \end{align*}
     The choice is unique up to local symplectic transformations: if $u'',v''$
     satisfy the same equations and generate the same MPU, then
     $u''=(S_\ell\otimes S_r)u'$ and $v''=v'(S_r^\dagger\otimes S_\ell^\dagger)$
     with $S_x$ unitary and $S_x^T\Sigma_xS_x=\Sigma_x$. Case II can occur only
-    when $r$ and $\ell$ are even. The standard forms are read as in
+    when $r$ and $\ell$ are even. Two standard forms of the same MPU are in the
+    same case. The standard forms are read as in
     \cite{gap:mpu_standard_form_canonical_convention}. The source prints
     $S_r^T\otimes S_\ell^T$ in the last relation, corrected in
     \cite{gap:mpu_conjugation_symplectic_uniqueness_transpose}.
@@ -353,24 +363,37 @@
     % Source lines: paper_v2.tex 1098--1163.
 \end{lemma}
 
+\begin{proof}\leanok
+    \uses{prop1conj, def:mpu_source_factor_rank_gauge, lem:mpu_even_family_supplied_source_gauges}
+    Take $x,y$ of Lemma~\ref{prop1conj}. By \cite[``Orthogonal and symplectic gauges of conjugation-covariant
+    unitaries'']{QICLean2026Blueprint} unitaries $U,V$ put $(U\otimes V)u$ and $v(V^\dagger\otimes U^\dagger)$, again gates
+    (Definition~\ref{def:mpu_source_factor_rank_gauge}), in the corresponding case.
+
+    Let $u'',v''$ be standard-form gates \cite[lines~1100--1104, 1151--1153]{Cirac2017MPU} of the same MPU. By
+    Lemma~\ref{lem:mpu_even_family_supplied_source_gauges} $u''=(a\otimes b)u'$ and $v''=v'(b^\dagger\otimes a^\dagger)$ with
+    unitary $a,b$, rephased by the cited lemma. This replaces $x,y$ by $\overline a\,x\,a^\dagger$ and
+    $\overline b\,y\,b^\dagger$, of the same symmetry, so the case is that of the MPU.
+\end{proof}
+
+\begin{lemma}[The case is determined by the operator]
+    \label{lem:mpu_conjugation_case_invariant}
+    \lean{MPOTensor.TwoSiteStandardFormData.isConjugationCase_iff}
+    \leanok
+    \uses{corconj,lem:mpu_even_family_supplied_source_gauges}
+    Let two standard forms with gates $u,v$ and $u',v'$ of the same ranks
+    $r,\ell$ generate the same MPU on every ring of more than one site. Then
+    $u,v$ are in Case I of Lemma~\ref{corconj} exactly when $u',v'$ are, and
+    likewise for Case II.
+    % Source lines: paper_v2.tex 1098--1120, with 640--652.
+\end{lemma}
+
 \begin{proof}
     \leanok
-    \uses{prop1conj, def:mpu_source_factor_rank_gauge, lem:mpu_even_family_supplied_source_gauges}
-    Lemma~\ref{prop1conj} gives $x,y$. Lemma~\cite[``Orthogonal and symplectic gauges of conjugation-covariant unitaries'']{QICLean2026Blueprint}
-    gives unitaries $U,V$ that put $(U\otimes V)u$ and
-    $v(V^\dagger\otimes U^\dagger)$ in the corresponding case. These are the
-    gates of the rank-changed source factors of
-    Definition~\ref{def:mpu_source_factor_rank_gauge}. In the uniqueness
-    clauses, $u'',v''$ are again standard-form gates: the source speaks of the
-    choice of $u'$ and $v'$ \cite[lines~1100--1104]{Cirac2017MPU}, and its proof
-    relates $u''$ to $u'$ by the Fundamental Theorem, which is stated for
-    tensors in standard form \cite[lines~1151--1153]{Cirac2017MPU}. For
-    uniqueness, equal
-    MPUs of the two standard forms are equal MPUs at every even length, and
-    Lemma~\ref{lem:mpu_even_family_supplied_source_gauges} gives
-    $u''=(a\otimes b)u'$ and $v''=v'(b^\dagger\otimes a^\dagger)$ with $a,b$
-    unitary. The converse part of Lemma~\cite[``Orthogonal and symplectic gauges of conjugation-covariant unitaries'']{QICLean2026Blueprint}
-    rephases $a,b$.
+    Lemma~\ref{lem:mpu_even_family_supplied_source_gauges} gives unitaries
+    $a,b$ with $u'=(a\otimes b)u$ and $v'=v(b^\dagger\otimes a^\dagger)$. If
+    $\overline u=(x\otimes y)u$, then
+    $\overline{u'}=(\overline a xa^\dagger\otimes\overline byb^\dagger)u'$, and
+    $\overline axa^\dagger$ is symmetric or skew exactly when $x$ is.
 \end{proof}
 
 \begin{lemma}[Local characterization of time reversal]
@@ -391,49 +414,28 @@
     canonical form II, following the standing convention of
     \cite[line~326]{Cirac2017MPU}; see
     \cite{gap:mpu_standard_form_canonical_convention}. The MPU satisfies
-    $U^{(N)}=U^{(N)\dagger}$ for every even $N$ if and only if there is a
-    unitary $x$ such that
-    \begin{align}
-        (\Id_1\otimes v_{23}\otimes\Id_4)(u_{12}\otimes u_{34})
-         & =\pm(x_{12}\otimes x_{34}^\dagger)
-        (\Id_1\otimes v_{23}^\dagger\otimes\Id_4).
-    \end{align}
+    $U^{(N)}=U^{(N)\dagger}$ for every even $N$ if and only if there are a
+    unitary $x$ and a sign $\sigma\in\{1,-1\}$ such that
+    \begin{tnmath}
+        \begin{equation} \tn{ | & v & & | \\ u & & u & } = \sigma\,\tn{ \onpair{x} & & \onpair{x^\dagger} & \\ | & v^\dagger & & | }. \label{eq:mpu_time_reversal_gates} \end{equation}
+    \end{tnmath}
     % Source lines: paper_v2.tex 1201--1252.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:mpu_supplied_forward_local_time_reversal,lem:mpu_supplied_standard_form_source_cuts,def:index,thm:mpu_physical_adjoint_source_ranks}
-    The standard form is that of the two-site block $\mathcal U_2$ of a
-    simple tensor $\mathcal U$ in canonical form II, and $\mathcal U_2$ is
-    again in canonical form II. Hence the criterion for an arbitrary choice of
-    standard-form gates in a canonical tensor,
-    Lemma~\ref{lem:mpu_supplied_forward_local_time_reversal}, applies to
-    $\mathcal U_2$; it also derives $r=\ell=d_0$.
+    The two-site block $\mathcal U_2$ of a simple tensor in canonical form II is again one, so
+    Lemma~\ref{lem:mpu_supplied_forward_local_time_reversal} applies to it for any standard-form gates, with $r=\ell=d_0$.
+    The gauge equations for $\mathcal U_2$ and $\mathcal U_2^\sharp$, inserted into each other, give
+    \begin{tnmath}
+        \[ \tn{ \onpair{x} & & \onpair{y} & \\ \onpair{y} & & \onpair{x} & } = \tn{ | & | & | & | }, \]
+    \end{tnmath}
+    so $y=\pm x^\dagger$. Conversely, contract~\eqref{eq:mpu_time_reversal_gates} and its adjoint alternately around an even
+    ring.
 
-    Under time reversal, the two-site block $\mathcal U_2$ and its
-    physical-adjoint comparison tensor $\mathcal U_2^\sharp$ generate the
-    same MPU. The fundamental theorem identifies their source spaces,
-    so their corresponding source-cut ranks agree. Physical adjunction exchanges
-    the two cuts by Lemma~\ref{thm:mpu_physical_adjoint_source_ranks}. Hence
-    \begin{align}
-        r(\mathcal U_2)
-         & =r(\mathcal U_2^\sharp)
-        =\ell(\mathcal U_2).
-    \end{align}
-    Definition~\ref{def:index} therefore gives
-    $\operatorname{ind}(\mathcal U_2)=0$, and blocking independence gives
-    $\operatorname{ind}(\mathcal U)=0$.
-
-    Applying the two gauge equations of the fundamental theorem to the standard
-    forms of $\mathcal U_2$ and $\mathcal U_2^\sharp$ and substituting the second
-    equation into the first gives
-    \begin{align}
-        x_{12}y_{12}\otimes y_{34}x_{34} & =\Id.
-    \end{align}
-    Therefore $y=\pm x^\dagger$, which yields the displayed local relation.
-    Conversely, contract that relation and its adjoint alternately around an
-    even periodic chain.
-    % Source lines: paper_v2.tex 1201--1252.
+    As $\mathcal U_2$ and $\mathcal U_2^\sharp$ generate the same MPU, their source-cut ranks agree, and adjunction exchanges
+    them (Lemma~\ref{thm:mpu_physical_adjoint_source_ranks}). So
+    $\operatorname{ind}(\mathcal U)=\operatorname{ind}(\mathcal U_2)=0$ (Definition~\ref{def:index}).
 \end{proof}
 
 \begin{lemma}[Source cuts of a supplied square standard form]
@@ -447,26 +449,31 @@
     The two source cuts of $W$ itself admit factors through
     $\mathbb C^d\otimes\mathbb C^r$ and
     $\mathbb C^\ell\otimes\mathbb C^d$, respectively, given by
-    \begin{align}
-        \widehat X_1((i_1,i_2),\gamma;a,s)
-         & =\delta_{i_1,a}X_1(i_2,\gamma;s), \\
-        \widehat Y_1(a,s;\alpha,j)
-         & =\sum_t X_2(\alpha,a;t)u(t,s;j),  \\
-        \widehat X_2(\alpha,(i_1,i_2);t,b)
-         & =X_2(\alpha,i_1;t)\delta_{i_2,b}, \\
-        \widehat Y_2(t,b;j,\gamma)
-         & =\sum_s u(t,s;j)X_1(b,\gamma;s).
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \widehat X_1((i_1,i_2),\gamma;a,s)
+             & = \tn{ | : up=i_1, down=a & X_1 : up=i_2, right=\gamma, down=s }, &
+            \widehat Y_1(a,s;\alpha,j) & = \tn{ X_2 : up=a, left=\alpha & \liner : up=s \\ \gateu : down*2={j} & }, \\
+            \widehat X_2(\alpha,(i_1,i_2);t,b)
+             & = \tn{ X_2 : up=i_1, left=\alpha, down=t & | : up=i_2, down=b }, &
+            \widehat Y_2(t,b;j,\gamma) & = \tn{ \linel : up=t & X_1 : up=b, right=\gamma \\ \gateu : down*2={j} & }.
+        \end{align*}
+    \end{tnmath}
     Thus $\mathcal M_a(W)=\widehat X_a\widehat Y_a$ for $a=1,2$.
     Contracting $\widehat Y_2$ with $\widehat Y_1$ gives
     $v_{23}(u_{12}\otimes u_{34})$; contracting $\widehat X_1$ with
-    $\widehat X_2$ gives $v_{23}$. These are the four-original-spin
+    $\widehat X_2$ gives $v_{23}$:
+    \begin{tnmath}
+        \[ \tn{ \linel & X_1 & X_2 & \liner \\ \gateu & & \gateu & } = \tn{ \linel & \gatev & & \liner \\ \gateu & & \gateu & }, \qquad
+            \tn{ | & X_1 & X_2 & | } = \tn{ | & \gatev & & | }. \]
+    \end{tnmath}
+    These are the four-original-spin
     matrices in \cite[lines~1237--1252]{Cirac2017MPU}, without first
     blocking $W$ again. When this standard form is constructed from a simple
     canonical tensor with boundary $\rho$, its coarse left factors satisfy
     $\widehat X_1^\dagger(\Id_{d^2}\otimes\rho)\widehat X_1=\Id$ and
     $\widehat X_2^\dagger\widehat X_2=\Id$. In this canonical construction,
-    the actual cut ranks are $d r$ and $\ell d$. The right factors have
+    the cut ranks are $d r$ and $\ell d$. The right factors have
     full row rank, hence right inverses; together these give normalized
     source factors at the same boundary $\rho$. If the original canonical
     tensor $U$ is simple and its standard-form tensor $W$ satisfies
@@ -476,22 +483,12 @@
 
 \begin{proof}\leanok
     \uses{SF}
-    Substitute the open standard-form contraction in each source cut.
-    Sum the two spectator Kronecker deltas. In the right-factor contraction,
-    the virtual sum of $X_1$ and $X_2$ is $v$; the two remaining factors are
-    $u$. The left-factor contraction uses the same virtual sum and leaves
-    the first and fourth spins fixed. The first coarse left factor is
-    $\Id_d\otimes X_1$ and the second is $X_2\otimes\Id_d$, after
-    the stated coordinate regroupings. Their normalizations follow from
-    those of the original source factors by taking these tensor products.
-    Simplicity persists under blocking; the rank-product saturation argument
-    gives the ranks $dr$ and $\ell d$. Each cut factors through its displayed
-    pair space, so its right factor has full row rank and a right inverse.
-    For the last assertion, adjoint invariance at even standard-form lengths
-    identifies the even periodic families of the two-site block and its
-    adjoint. Their cut ranks agree by the sign-sensitive virtual comparison, while
-    adjunction exchanges the two cuts. Thus $dr(U)=\ell(U)d$, so
-    $r(U)=\ell(U)$. Simplicity gives $r(U)\ell(U)=d^2$, hence both equal $d$.
+    In both products the virtual sum of $X_1$ and $X_2$ is $v$, and the right factors add $u\otimes u$. The left factors
+    $\Id_d\otimes X_1$ and $X_2\otimes\Id_d$ inherit the normalizations. Rank-product saturation for the simple block gives
+    the ranks $dr$ and $\ell d$, the dimensions of the pair spaces, so the right factors have full row rank.
+
+    Adjoint invariance at even lengths gives the two-site block and its adjoint equal cut ranks, by the sign-sensitive virtual
+    comparison, and adjunction exchanges them. So $dr(U)=\ell(U)d$, and $r(U)\ell(U)=d^2$ by simplicity.
 \end{proof}
 
 \begin{lemma}[Minimality of the supplied standard-form cuts]
@@ -503,59 +500,37 @@
     unitary and positive physical, bond, and intermediate dimensions.
     The half factors $X_1,X_2$ have independent columns and left inverses.
     The displayed cut factors satisfy
-    \begin{align}
+    \begin{align*}
         \operatorname{rank}\widehat X_1
-        =\operatorname{rank}\widehat Y_1 & =dr,     \\
+        =\operatorname{rank}\widehat Y_1 & =dr, \\
         \operatorname{rank}\widehat X_2
         =\operatorname{rank}\widehat Y_2 & =\ell d.
-    \end{align}
+    \end{align*}
     The four-spin matrix $v_{23}(u_{12}\otimes u_{34})$ is unitary.
     There are matrices $Z_1,Z_2$ with
     $\widehat Y_1Z_1=\Id_{dr}$ and $\widehat Y_2Z_2=\Id_{\ell d}$.
-    Consequently the actual source ranks are $r(W)=dr$ and
-    $\ell(W)=\ell d$. Neither a canonical presentation nor a normalization
-    of the half factors is required. These are consequences of the supplied
+    Consequently the source ranks are $r(W)=dr$ and
+    $\ell(W)=\ell d$. These are consequences of the supplied
     contraction in \cite[lines~532--543, 603--617 and
         1237--1244]{Cirac2017MPU}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:mpu_supplied_standard_form_source_cuts}
-    The supplied contraction of the half factors is
-    \begin{align}
-        v(i,j;s,t) & =\sum_\beta X_1(i,\beta;s)X_2(\beta,j;t).
-        \label{eq:mpu_supplied_half_factor_minimality_v}
-    \end{align}
-    Let $X_1z=0$, fix an intermediate coordinate $t_0$, and put
-    $w(s,t)=z(s)\delta_{t,t_0}$. By
-    \eqref{eq:mpu_supplied_half_factor_minimality_v},
-    \begin{align}
-        (vw)(i,j) & =\sum_\beta X_2(\beta,j;t_0)
-        \sum_sX_1(i,\beta;s)z(s)=0.
-    \end{align}
-    Since $v^\dagger v=\Id$, this gives $w=v^\dagger vw=0$, hence $z=0$:
-    $X_1$ is injective. Exchanging the two physical and intermediate legs
-    of \eqref{eq:mpu_supplied_half_factor_minimality_v} proves the same
-    assertion for $X_2$. By the formulas of
-    Lemma~\ref{lem:mpu_supplied_standard_form_source_cuts},
-    $\widehat X_1=\Id_d\otimes X_1$ and $\widehat X_2=X_2\otimes\Id_d$
-    up to the order of the tensor factors, so both are injective.
-
-    Write $A=v_{23}(u_{12}\otimes u_{34})$. It is unitary, and by
-    Lemma~\ref{lem:mpu_supplied_standard_form_source_cuts}
-    \begin{align}
-        A^\dagger(j,j';(t,b),(a,s))
-         & =\sum_\gamma\overline{\widehat Y_2(t,b;j,\gamma)}\,
-        \overline{\widehat Y_1(a,s;\gamma,j')}.
-    \end{align}
-    This is \eqref{eq:mpu_supplied_half_factor_minimality_v} for the
-    isometry $A^\dagger$, with half factors $\widehat Y_2^\dagger$ and
-    $\widehat Y_1^\dagger$. The kernel argument above therefore makes
-    $\widehat Y_1^\dagger$ and $\widehat Y_2^\dagger$ injective.
-    Their left inverses, after taking adjoints, give the asserted right
-    inverses. All four factor ranks follow. Multiplying each source cut
-    by its right-factor inverse recovers its left factor, so the source
-    cut and its left factor have equal rank.
+    The half factors contract to the gate:
+    \begin{tnmath}
+        \begin{equation} \tn{ \gatev & } = \tn{ X_1 & X_2 }. \label{eq:mpu_supplied_half_factor_minimality_v} \end{equation}
+    \end{tnmath}
+    If $X_1z=0$, then for every basis vector $t_0$
+    \begin{tnmath}
+        \[ \tn{ \gatev : up={i,j} & \\ z : green, up[blue, heavy], down=none & t_0 : white, up[orange, heavy], down=none }
+            = \tn{ X_1 : up=i & X_2 : up=j \\ z : green, up[blue, heavy], down=none & t_0 : white, up[orange, heavy], down=none } = 0, \]
+    \end{tnmath}
+    so $z=0$; likewise for $X_2$. By Lemma~\ref{lem:mpu_supplied_standard_form_source_cuts},
+    $\widehat X_1=\Id_d\otimes X_1$ and $\widehat X_2=X_2\otimes\Id_d$ up to the order of the factors, and
+    the unitary $A=v_{23}(u_{12}\otimes u_{34})$ is the contraction of $\widehat Y_2$ with $\widehat Y_1$.
+    So the argument for $A^\dagger$ gives left inverses $Z_2^\dagger$, $Z_1^\dagger$ of
+    $\widehat Y_2^\dagger$, $\widehat Y_1^\dagger$.
 \end{proof}
 
 \begin{lemma}[Supplied four-spin gates and normalized source factorizations]
@@ -565,84 +540,64 @@
     Let $W$ have any supplied two-site standard form with unitary gates
     $u,v$ and positive dimensions. Write
     $A=v_{23}(u_{12}\otimes u_{34})$ and $B=v_{23}$.
-    Take another compact factorization of each actual source cut, normalized
+    Take another compact factorization of each source cut, normalized
     at a boundary matrix $\rho$ by
     $\widetilde X_1^\dagger(I\otimes\rho)\widetilde X_1=I$ and
     $\widetilde X_2^\dagger\widetilde X_2=I$, with right inverses of both
     right factors. Suppose its unshifted gate $\widetilde u$ is unitary.
-    Then there are unitaries $x,y$ on the actual left and right source
+    Then there are unitaries $x,y$ on the left and right source
     spaces such that, under the canonical finite-dimensional coordinate
     identifications of Lemma~\ref{lem:mpu_supplied_half_factor_minimality},
-    \begin{align}
-        \widetilde u & =(x\otimes y)A,                 &
-        \widetilde v & =B(y^\dagger\otimes x^\dagger).
-    \end{align}
+    \begin{tnmath}
+        \[ \widetilde u = (x\otimes y)A = \tn{ \xld & & \ydr & \\ \linel & \gatev & & \liner \\ \gateu & & \gateu & }, \qquad
+            \widetilde v = B(y^\dagger\otimes x^\dagger) = \tn{ | & \gatev & & | \\ \ydrdag & & \xlddag & }. \]
+    \end{tnmath}
     In particular, when $W$ is explicitly given in reduced canonical
     form II, it is simple and its selected normalized source factors
-    satisfy these equations. No normalization of the supplied half factors
-    is required. The ambient canonical presentation in this last assertion
-    is an assumption, not a consequence of the displayed cut ranks.
-    These are the actual four-spin contractions of
+    satisfy these equations. These are the four-spin contractions of
     \cite[lines~1237--1252]{Cirac2017MPU}, compared by the raw factorization
     uniqueness lemma in \cite{FrancoRubio2025MPUGauging}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:mpu_supplied_half_factor_minimality}
-    The two supplied cut factorizations have full intermediate rank and
-    right inverses. Compare them with the normalized factors by the raw
-    decomposition uniqueness theorem. Its reciprocal positive scalars
-    cancel in both contractions. The remaining two unitary factors give
-    the displayed equations. If the ambient tensor is in canonical form II,
-    the actual cut ranks and $\ell r=d^2$ give the simplicity criterion.
-    Its selected source gates are therefore unitary and the comparison
-    applies to that normalized compact factorization.
+    Raw decomposition uniqueness compares the factorizations, which have full rank and right inverses; its
+    reciprocal positive scalars cancel in both contractions. In canonical form II the cut ranks and
+    $\ell r=d^2$ give simplicity, hence unitary source gates.
 \end{proof}
 
 \begin{lemma}[Square intermediate dimensions for any supplied adjoint-symmetric standard form]
     \label{lem:mpu_supplied_standard_form_adjoint_zero_index}
     \lean{MPOTensor.TwoSiteStandardFormData.intermediateRanks_eq_phys_of_even_mpo_eq_adjoint}
     \leanok
-    Let $W$ have any supplied standard form with unitary gates on pairs
+    Let $W$ have a given standard form with unitary gates on pairs
     of $d$-dimensional sites and intermediate dimensions $\ell,r>0$.
-    Suppose the ambient tensor $W$ is explicitly in reduced canonical
+    Suppose the ambient tensor $W$ is in reduced canonical
     form II and $W^{(N)}=W^{(N)\dagger}$ for every even $N>1$.
-    Then $r=\ell=d$. Only the stated even standard-form lengths are used.
+    Then $r=\ell=d$.
     This is the zero-index comparison of
-    \cite[lines~1201--1252]{Cirac2017MPU}. Canonicality of $W$ is no extra
-    hypothesis there: a standard form in the sense of the source is that of a
-    canonical tensor, which is again canonical
+    \cite[lines~1201--1252]{Cirac2017MPU}. In the source $W$ is canonical because a standard form is that of a
+    canonical tensor
     \cite{gap:mpu_standard_form_canonical_convention}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:mpu_supplied_half_factor_minimality}
-    The even periodic families of $W$ and its actual adjoint agree.
-    Their actual source ranks agree by the sign-sensitive virtual
-    comparison, while adjunction exchanges the cuts. Thus
-    $\ell d=\ell(W)=r(W)=dr$. Positivity of $d$ gives $\ell=r$.
-    The unitary gate $u$ also gives $\ell r=d^2$, so both intermediate
-    dimensions equal $d$.
+    The even families of $W$ and its adjoint agree, so the sign-sensitive virtual comparison equates their
+    source ranks, which adjunction exchanges: $\ell d=\ell(W)=r(W)=dr$. The gate $u$ gives $\ell r=d^2$.
 \end{proof}
 
 \begin{lemma}[Local time reversal for any supplied standard form in a canonical ambient tensor]
     \label{lem:mpu_supplied_forward_local_time_reversal}
     \lean{MPOTensor.TwoSiteStandardFormData.exists_timeReversal_certificate_of_square_ranks, MPOTensor.TwoSiteStandardFormData.exists_timeReversal_certificate, MPOTensor.TwoSiteStandardFormData.mpo_even_eq_adjoint_of_timeReversal_certificate, MPOTensor.TwoSiteStandardFormData.even_timeReversal_iff_exists_certificate}
     \leanok
-    Let $W$ be explicitly in reduced canonical form II and let $u,v$
-    be any supplied standard-form gates on pairs of $d$-dimensional sites.
-    Suppose $W^{(N)}=W^{(N)\dagger}$ for every even $N>1$.
-    Then the intermediate dimensions satisfy $r=\ell=d$.
-    Under these derived coordinate identifications there exist a unitary
-    $x$ on $\mathbb C^d\otimes\mathbb C^d$ and $\sigma\in\{1,-1\}$ such that
-    \begin{align}
-        v_{23}(u\otimes u) & =\sigma(x\otimes x^\dagger)v_{23}^\dagger.
-    \end{align}
-    Conversely, these derived-rank and local-equation conditions imply
-    $W^{(N)}=W^{(N)\dagger}$ at every even $N>1$; this direction needs no
-    canonical form (Lemma~\ref{lem:mpu_local_time_reversal_certificate}).
-    Thus the two conditions are equivalent. No normalization of the supplied
-    half factors is assumed. Every standard form in the sense of
+    Let $W$ be in reduced canonical form II and let $u,v$
+    be any given standard-form gates on pairs of $d$-dimensional sites.
+    Then $W^{(N)}=W^{(N)\dagger}$ for every even $N>1$ if and only if the intermediate dimensions satisfy $r=\ell=d$ and,
+    in these coordinates, there exist a unitary
+    $x$ on $\mathbb C^d\otimes\mathbb C^d$ and $\sigma\in\{1,-1\}$ with~\eqref{eq:mpu_time_reversal_gates}.
+    The converse direction needs no
+    canonical form (Lemma~\ref{lem:mpu_local_time_reversal_certificate}). Every standard form in the sense of
     \cite[Definition~III.9]{Cirac2017MPU} is of this kind, because the source
     takes standard forms of canonical tensors
     \cite{gap:mpu_standard_form_canonical_convention}; the source criterion
@@ -651,22 +606,16 @@
 
 \begin{proof}\leanok
     \uses{lem:mpu_supplied_standard_form_adjoint_zero_index,lem:mpu_supplied_four_spin_source_comparison,lem:mpu_normalized_source_forward_adjoint_certificate,lem:mpu_local_time_reversal_certificate}
-    Derive $r=\ell=d$ and choose the actual normalized source factors of $W$.
-    Write $A=v_{23}(u\otimes u)$ and $B=v_{23}$.
-    Their normalized gates satisfy
-    $\widetilde A=(X\otimes Y)A$ and
-    $\widetilde B=B(Y^\dagger\otimes X^\dagger)$.
-    The normalized source certificate gives
-    $\widetilde A=\sigma(z\otimes z^\dagger)\widetilde B^\dagger$.
-    Multiply by $X^\dagger\otimes Y^\dagger$ to obtain the displayed equation
-    with $x=X^\dagger zY$. All coordinate changes are the actual source-rank
-    and physical-pair identifications, and no further blocking is used.
-    For the converse, the two-site block of $W$ has the doubled standard
-    form with gates $A$ and $B$, so the displayed equation is the local
-    equation of Lemma~\ref{lem:mpu_local_time_reversal_certificate} for
-    that block. That lemma gives adjoint symmetry of the block on every ring,
-    which is adjoint symmetry of $W$ on every even ring; canonical form is
-    not used.
+    By Lemma~\ref{lem:mpu_supplied_standard_form_adjoint_zero_index}, $r=\ell=d$. Let $A=v_{23}(u\otimes u)$
+    and $B=v_{23}$. Normalized source factors have gates $\widetilde A=(X\otimes Y)A$ and
+    $\widetilde B=B(Y^\dagger\otimes X^\dagger)$ with
+    $\widetilde A=\sigma(z\otimes z^\dagger)\widetilde B^\dagger$. With a heavy line for a pair of spins,
+    \begin{tnmath}
+        \[ \tn{ A & } = \tn{ X^\dagger & Y^\dagger \\ \widetilde A & } = \sigma\,\tn{ X^\dagger & Y^\dagger \\ z & z^\dagger \\ \widetilde B^\dagger & }
+            = \sigma\,\tn{ X^\dagger & Y^\dagger \\ z & z^\dagger \\ Y & X \\ B^\dagger & }, \]
+    \end{tnmath}
+    which is~\eqref{eq:mpu_time_reversal_gates} with $x=X^\dagger zY$. Conversely,
+    Lemma~\ref{lem:mpu_local_time_reversal_certificate} applies to the two-site block of $W$, with gates $A,B$.
 \end{proof}
 
 \begin{lemma}[Local certificate for time reversal without canonical form]
@@ -684,16 +633,13 @@
     \uses{def:mpu_tensor_from_two_gates,thm:mpu_supplied_two_site_periodic_circuit}
     Let $V$ be a tensor whose two-site block has a standard form with gates
     $A,B$ of equal intermediate dimensions $q$, and suppose
-    \begin{align}
-        A & =\sigma(x\otimes x^\dagger)B^\dagger
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A & } = \sigma\,\tn{ \onq{x} & \onq{x^\dagger} \\ B^\dagger & } \]
+    \end{tnmath}
     for a unitary $x$ and $\sigma\in\{1,-1\}$. Then the operators of the
     two-site block of $V$ are self-adjoint on every ring, so the operators of
-    $V$ are self-adjoint on every ring of an even number of sites. No canonical
-    form of $V$ is assumed. In particular, if square unitary gates $u,v$ satisfy
-    \begin{align}
-        v_{23}(u\otimes u) & =\sigma(x\otimes x^\dagger)v_{23}^\dagger,
-    \end{align}
+    $V$ are self-adjoint on every ring of an even number of sites. In particular, if square unitary gates $u,v$
+    satisfy~\eqref{eq:mpu_time_reversal_gates},
     then the tensor in standard form built from $u$ and $v$ generates
     self-adjoint operators on every ring of an even number of standard-form
     sites.
@@ -702,16 +648,17 @@
 
 \begin{proof}\leanok
     \uses{thm:mpu_supplied_two_site_periodic_circuit}
-    The operator of the two-site block on $N$ sites is the circuit
-    $C(A,B)$ of the unshifted layer of $A$ followed by the shifted layer of
-    $B$. Its adjoint is the circuit $C(B^\dagger,A^\dagger)$ read on the chain
-    translated by one site of $V$. The local equation gives unitaries $X,Y$ with
-    $B^\dagger=(X\otimes Y)A$ and $A^\dagger=B(Y^\dagger\otimes X^\dagger)$, a
-    gauge of the gates, so $C(B^\dagger,A^\dagger)=C(A,B)$. The operator of a
-    two-site block is the operator of $V$ on $2N$ sites, which is invariant under
-    the translation by one site, and hence $C(A,B)^\dagger=C(A,B)$. For gates
-    $u,v$, the two-site block of the tensor in standard form has the doubled
-    standard form with gates $v_{23}(u\otimes u)$ and $v_{23}$.
+    The two-site block gives the circuit $C(A,B)$ of a layer of $A$ and a shifted layer of $B$, with adjoint
+    $C(B^\dagger,A^\dagger)$ on the chain translated by one site of $V$. The local equation gives unitaries
+    $X,Y$ with $B^\dagger=(X\otimes Y)A$ and $A^\dagger=B(Y^\dagger\otimes X^\dagger)$, so
+    \begin{tnmath}
+        \[ \tn{ \cdots & A^\dagger & & A^\dagger & & \cdots \\ B^\dagger & & B^\dagger & & B^\dagger & }
+            = \tn{ \cdots & B & & B & & \cdots \\ X^\dagger & Y^\dagger & X^\dagger & Y^\dagger & X^\dagger & Y^\dagger \\
+                X & Y & X & Y & X & Y \\ A & & A & & A & }
+            = \tn{ \cdots & B & & B & & \cdots \\ A & & A & & A & } \]
+    \end{tnmath}
+    and translation invariance of $V$ gives $C(A,B)^\dagger=C(A,B)$. For $u,v$ the block has gates
+    $v_{23}(u\otimes u)$ and $v_{23}$.
 \end{proof}
 
 \begin{lemma}[Normalized physical-adjoint source factors]
@@ -723,23 +670,22 @@
     diagonal boundary $\rho$. Bijective physical relabeling preserves this
     presentation and boundary. Physical adjunction preserves simplicity.
     For every normalized source factorization at this same boundary,
-    \begin{align}
-        Y_1Y_1^\dagger                   & =(d/r)\Id,    &
-        Y_2(\Id_d\otimes\rho)Y_2^\dagger & =(d/\ell)\Id.
-    \end{align}
+    \begin{tnmath}
+        \[ Y_1Y_1^\dagger = \tn{ ( & Y_1 \\ & Y_1^\dagger } = \frac dr\,\tn{ \liner }, \qquad
+            Y_2(\Id_d\otimes\rho)Y_2^\dagger = \tn{ Y_2 & \rho) \\ Y_2^\dagger & } = \frac d\ell\,\tn{ \linel }. \]
+    \end{tnmath}
     Its unshifted gate is unitary. If $r=\ell=d$, source factors for the
     physical adjoint at the same boundary are
-    \begin{align}
+    \begin{align*}
         (X_1',Y_1',Z_1') & =(Y_2^\dagger,X_2^\dagger,X_2), \\
         (X_2',Y_2',Z_2') & =(Y_1^\dagger,X_1^\dagger,
         (\Id_d\otimes\rho)X_1),
-    \end{align}
+    \end{align*}
     after the canonical identifications of the exchanged cut ranks.
-    Their gates are exactly $u'=v^\dagger$ and $v'=u^\dagger$ in these
-    coordinates. For the actual coarse record of
+    Their gates are $u'=v^\dagger$ and $v'=u^\dagger$ in these
+    coordinates. For the coarse factors of
     Lemma~\ref{lem:mpu_supplied_standard_form_source_cuts}, adjoint symmetry
-    at even standard-form lengths derives all these prerequisites, giving an
-    actual adjoint coarse record without extra normalization witnesses.
+    at even standard-form lengths implies all these hypotheses.
     These are the normalized cut constructions underlying
     \cite[lines~1237--1252]{Cirac2017MPU}; the Gram formulas are
     \cite[lines~1326--1398]{FrancoRubio2025MPUGauging}.
@@ -747,15 +693,9 @@
 
 \begin{proof}\leanok
     \uses{lem:mpu_supplied_standard_form_source_cuts}
-    Simplicity is the equality $r\ell=d^2$ and adjunction exchanges $r,\ell$.
-    For the Gram formulas, compare a supplied cut factorization $XY$ with
-    the selected normalized one. The right inverse makes their left-factor
-    ranges equal. Their common weighted normalization gives a coisometry
-    $A$ with $Y'=AY$, so each scalar Gram matrix is unchanged.
-    At $r=\ell=d$ both Grams are identities. Taking adjoints exchanges the
-    two cut factorizations. The displayed old left-factor normalizations
-    give the new right inverses, and their old Gram identities give the new
-    left-factor normalizations. Direct contraction gives the two adjoint gates.
+    Simplicity is $r\ell=d^2$, and adjunction exchanges $r,\ell$. Any normalized factorization and the
+    selected one have left factors of equal range and normalization, so $Y'=AY$ with a coisometry $A$ and the
+    Gram matrices agree. At $r=\ell=d$ these are identities; adjoints turn them into the new normalizations.
 \end{proof}
 
 \begin{lemma}[Scalar transport of normalized source factors]
@@ -773,11 +713,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    A nonzero scalar does not change matrix rank. The two cut products acquire
-    the scalar, the two left-factor normalizations stay unchanged, and the
-    right-inverse products acquire $cc^{-1}=1$. The unshifted gate contracts
-    two right factors, so it acquires $c^2$; the shifted gate contracts the
-    unchanged left factors.
+    The cut products acquire $c$ and the right-inverse products $cc^{-1}=1$. The gate $u$ contracts two right
+    factors, the gate $v$ the unchanged left ones.
 \end{proof}
 
 \begin{lemma}[Even-family virtual rigidity up to a sign]
@@ -787,8 +724,11 @@
     Let $U,V$ be reduced canonical-form-II MPU tensors with equal periodic
     operators at every even length greater than one. Their bond dimensions
     agree, and there are a virtual unitary $z$ and a sign $\eta\in\{1,-1\}$
-    such that $V^{ij}=\eta zU^{ij}z^\dagger$ for every physical pair $i,j$.
-    No equality at odd lengths is inferred. This is the virtual comparison
+    such that
+    \begin{tnmath}
+        \[ \tn{ V } = \eta\,\tn{ \bond{z} & U & \bond{z^\dagger} }. \]
+    \end{tnmath}
+    This is the virtual comparison
     needed in the even-length setting of
     \cite[lines~1209--1252]{Cirac2017MPU}. The presentation restriction is recorded
     in \cite{gap:mpu_canonical_form_full_support}.
@@ -796,13 +736,9 @@
 
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_overlap_dichotomy}
-    Equality along the even subsequence makes the cross-overlap equal the
-    self-overlap there, whose limit is one. The normal-tensor overlap
-    dichotomy therefore rules out vanishing cross-overlap and gives an
-    unblocked invertible gauge with a unit phase $\eta$. The nonzero periodic
-    vector at length two forces $\eta^2=1$. Left canonical normalization and
-    irreducibility replace the invertible gauge by a unitary without changing
-    the phase.
+    At even lengths the cross-overlap equals the self-overlap, which tends to one, so the overlap dichotomy
+    gives a gauge with a unit phase $\eta$, and $\eta^2=1$ by the nonzero vector at length two. Left canonical
+    normalization and irreducibility make the gauge unitary.
 \end{proof}
 
 \begin{lemma}[Supplied source gates from even-family equality]
@@ -811,32 +747,28 @@
     \leanok
     Let $U,V$ be reduced canonical-form-II MPU tensors with the same bond
     dimension and equal periodic operators at every even length greater than
-    one. For any supplied normalized source factors whose unshifted gates
-    are unitary, their source ranks agree and their actual gates satisfy
+    one. For any given normalized source factors whose unshifted gates
+    are unitary, their source ranks agree and their gates satisfy
     $u_V=(x\otimes y)u_U$ and $v_V=v_U(y^\dagger\otimes x^\dagger)$
     for unitary rank-coordinate transformations $x,y$, in the canonical
-    identifications of equal ranks. The signed target is a virtual unitary
-    conjugate of the original tensor. This is the even-family source
+    identifications of equal ranks. This is the even-family source
     comparison used in \cite[lines~1237--1252]{Cirac2017MPU}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:mpu_even_family_virtual_sign_gauge,lem:mpu_source_factors_scalar_transport,thm:mpu_gate_statements_any_svd}
-    Write $\eta V=zUz^\dagger$ with $\eta^2=1$. Transport the supplied
-    factors of $V$ to those of $\eta V$. Their gates are unchanged since
-    the unshifted gate acquires $\eta^2$ and the shifted gate acquires no
-    scalar. Apply the normalized factor comparison under the actual virtual
-    sandwich, then transport the rank-coordinate unitaries back. Nonzero
-    scaling and unitary virtual conjugation preserve both source ranks.
+    \uses{lem:mpu_even_family_virtual_sign_gauge,lem:mpu_source_factors_scalar_transport,FundamentalMPU}
+    Write $\eta V=zUz^\dagger$ with $\eta^2=1$; the source ranks agree. Theorem~\ref{FundamentalMPU} gives the
+    relation for $u$, and contracting $X_1(V)=(I\otimes\bar z)X_1(U)y^\dagger$ with
+    $X_2(V)=(z\otimes I)X_2(U)x^\dagger$ that for $v$.
 \end{proof}
 
-\begin{lemma}[Forward adjoint certificate for actual normalized source factors]
+\begin{lemma}[Forward adjoint certificate for normalized source factors]
     \label{lem:mpu_normalized_source_forward_adjoint_certificate}
     \lean{MPOTensor.IsMPUCanonicalFormII.exists_supplied_source_adjoint_certificate, Matrix.reindex_adjoint_certificate}
     \leanok
-    Let $W$ be simple and explicitly in reduced canonical form II, with
+    Let $W$ be simple and in reduced canonical form II, with
     $r(W)=\ell(W)=q$, where $q$ is its physical dimension.
-    Take any actual normalized source factorization at its recorded boundary.
+    Take any normalized source factorization at its recorded boundary.
     If $W^{(N)}=W^{(N)\dagger}$ for every even $N>1$, then, in these rank
     identifications, its gates obey
     $A=\sigma(x\otimes x^\dagger)B^\dagger$ for a unitary $x$ and
@@ -848,8 +780,8 @@
 
 \begin{proof}\leanok
     \uses{lem:mpu_normalized_physical_adjoint_source_factors,lem:mpu_even_family_supplied_source_gauges}
-    Construct the actual physical-adjoint factors and compare the even
-    periodic families. The two resulting unitary gate equations imply
+    Compare the even
+    periodic families of $W$ and its physical adjoint, with the adjoint factors. The two unitary gate equations imply
     $YX\otimes XY=I$, hence $Y=\sigma X^\dagger$ with $\sigma^2=1$.
 \end{proof}
 
@@ -857,26 +789,18 @@
     \label{lem:mpu_canonical_forward_local_time_reversal}
     \lean{MPOTensor.IsMPUCanonicalFormII.exists_coarse_timeReversal_certificate, MPOTensor.IsMPUCanonicalFormII.exists_local_timeReversal_certificate, MPOTensor.IsMPUCanonicalFormII.exists_twoSiteStandardFormData_timeReversal_certificate, MPOTensor.coarse_gates_eq_four_spin_gates}
     \leanok
-    Let $U$ be a simple reduced canonical-form-II tensor. Construct its actual
+    Let $U$ be a simple reduced canonical-form-II tensor. Construct its
     source standard form $W$ with gates $u,v$, and suppose that
     $W^{(N)}=W^{(N)\dagger}$ at every even length $N>1$. Its source
-    ranks equal the physical dimension $d$. In the canonical identifications
-    of both rank spaces with $\mathbb C^d$, write these same gates as $u_0,v_0$.
-    There exist a unitary $x$ on $\mathbb C^d\otimes\mathbb C^d$ and
-    $\sigma\in\{1,-1\}$ such that
-    \begin{align}
-        (v_0)_{23}(u_0\otimes u_0)
-         & =\sigma(x\otimes x^\dagger)(v_0)_{23}^\dagger.
-    \end{align}
+    ranks equal the physical dimension $d$, and in the canonical identifications
+    of both rank spaces with $\mathbb C^d$ there exist a unitary $x$ on $\mathbb C^d\otimes\mathbb C^d$ and
+    $\sigma\in\{1,-1\}$ with~\eqref{eq:mpu_time_reversal_gates}.
     This gives the four-original-spin equation of
     \cite[lines~1237--1252]{Cirac2017MPU} for the standard form constructed
-    from the chosen reduced canonical source. Its length hypothesis is exactly
-    at even standard-form lengths, hence original lengths divisible by four.
-    The intermediate virtual comparison retains the possible sign phase
-    discussed in \cite{gap:mpu_standard_form_parity_gap}. No gauge or local-equation
-    witness is assumed. The actual square standard-form data are supplied
-    together with the certificate by relabeling the existing half factors.
-    No continuity of any such choice is needed. Arbitrary supplied standard
+    from the chosen reduced canonical source. The hypothesis is
+    at even standard-form lengths, hence original lengths divisible by four;
+    the virtual comparison retains the possible sign phase
+    discussed in \cite{gap:mpu_standard_form_parity_gap}. Arbitrary standard
     forms in a canonical ambient tensor are handled in
     Lemma~\ref{lem:mpu_supplied_forward_local_time_reversal}, which gives the
     source proposition, Lemma~\ref{PropChiral}; see
@@ -885,21 +809,14 @@
 
 \begin{proof}\leanok
     \uses{lem:mpu_supplied_standard_form_source_cuts,lem:mpu_normalized_physical_adjoint_source_factors,lem:mpu_even_family_supplied_source_gauges}
-    The actual coarse source factors have gates
-    $A=v_{23}(u\otimes u)$ and $B=v_{23}$. Adjoint symmetry identifies
-    the even periodic families of the standard-form tensor and its adjoint.
-    The unblocked virtual comparison supplies a possible sign, which cancels
-    in the two-letter source gate. Apply the supplied-factor comparison to
-    the actual normalized records. In physical-block coordinates its unitary
-    gauges $X,Y$ satisfy $B^\dagger=(X\otimes Y)A$ and
-    $A^\dagger=B(Y^\dagger\otimes X^\dagger)$. Taking the adjoint of the
-    second equation and substituting the first gives
-    $A=(YX\otimes XY)A$. Cancel $A$ to obtain $YX\otimes XY=\Id$.
-    Thus $YX=c\Id$ and $XY=c^{-1}\Id$. Unitarity gives $Y=cX^\dagger$,
-    whence also $XY=c\Id$ and $c=c^{-1}$. Therefore $c=\pm1$.
-    The explicit physical-pair and rank identifications transport this
-    relation back to the displayed four-spin equation, with $x=X^\dagger$.
-    Only one two-site blocking has been used; no odd-length symmetry follows.
+    The sign of the virtual comparison of $W$ with its adjoint cancels in the two-letter source gate. So the
+    coarse gates $A=v_{23}(u\otimes u)$ and $B=v_{23}$ satisfy $B^\dagger=(X\otimes Y)A$ and
+    $A^\dagger=B(Y^\dagger\otimes X^\dagger)$ with unitaries $X,Y$. Hence
+    \begin{tnmath}
+        \[ \tn{ A & } = \tn{ Y & X \\ B^\dagger & } = \tn{ Y & X \\ X & Y \\ A & } \]
+    \end{tnmath}
+    and $YX\otimes XY=\Id$, so $YX=c\Id$ and $XY=c^{-1}\Id$. Unitarity gives $Y=cX^\dagger$, whence
+    $c=c^{-1}=\pm1$ and~\eqref{eq:mpu_time_reversal_gates} with $x=X^\dagger$.
 \end{proof}
 
 \begin{lemma}[Standard forms from supplied normalized factors]
@@ -907,18 +824,16 @@
     \lean{MPOTensor.IsMPUCanonicalFormII.exists_twoSiteStandardFormData_sourceFactors}
     \leanok
     Let $U$ be a simple reduced canonical-form-II MPU with recorded weight
-    $\rho$. Every normalized supplied source factorization at this weight
-    provides actual standard-form data for its own gates on the two-site
-    block of $U$. No new compact decomposition is assumed. These are the
+    $\rho$. Every normalized source factorization at this weight
+    provides standard-form data for its own gates on the two-site
+    block of $U$. These are the
     standard forms of \cite[lines~603--648]{Cirac2017MPU}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{SF,thm:mpu_source_factors_change_of_svd}
-    Compare the supplied factors with the selected factors of the same tensor.
-    The normalized factor comparison gives two unitary rank transformations.
-    Apply them to the existing open standard-form contraction. Its gates are
-    exactly those of the supplied factors.
+    Comparison with the selected normalized factors gives two unitary rank transformations, which carry the
+    gates of the open standard-form contraction to those of the given factors.
 \end{proof}
 
 \begin{lemma}[Even-ring converse for the constructed canonical standard form]
@@ -926,21 +841,16 @@
     \lean{MPOTensor.IsMPUCanonicalFormII.mpo_even_eq_adjoint_of_source_local_certificate, MPOTensor.IsMPUCanonicalFormII.mpo_standardForm_even_eq_adjoint_of_local_certificate, MPOTensor.IsMPUCanonicalFormII.standardForm_even_timeReversal_iff_exists_local_certificate}
     \leanok
     Let $U$ be a simple reduced canonical-form-II tensor, and construct its
-    actual standard form $W$ with gates $u,v$. Then $W^{(N)}$ is self-adjoint
+    standard form $W$ with gates $u,v$. Then $W^{(N)}$ is self-adjoint
     at every even length $N>1$ if and only if $r(U)=\ell(U)=d$ and, in
     these canonical rank identifications, there are a unitary $x$ on
-    $\mathbb C^d\otimes\mathbb C^d$ and a sign $\sigma$ satisfying
-    \begin{align}
-        v_{23}(u\otimes u)
-         & =\sigma(x\otimes x^\dagger)v_{23}^\dagger.
-    \end{align}
-    More generally, a normalized supplied source record of a simple reduced
+    $\mathbb C^d\otimes\mathbb C^d$ and a sign $\sigma$ satisfying~\eqref{eq:mpu_time_reversal_gates}.
+    More generally, normalized source factors of a simple reduced
     canonical tensor, with both source ranks equal to its physical dimension,
-    gives self-adjoint periodic operators on even rings whenever its two
-    gates satisfy the corresponding sign equation. No extra gate, factor,
-    or transform witness is assumed in this implication. This is the
+    give self-adjoint periodic operators on even rings whenever their two
+    gates satisfy the corresponding sign equation. This is the
     even-ring contraction in \cite[lines~1214--1236]{Cirac2017MPU}.
-    Arbitrary supplied standard forms are treated in
+    Arbitrary standard forms are treated in
     Lemma~\ref{lem:mpu_supplied_forward_local_time_reversal}; the reduced presentation
     restriction is recorded in
     \cite{gap:mpu_canonical_form_full_support}.
@@ -948,15 +858,9 @@
 
 \begin{proof}\leanok
     \uses{lem:mpu_canonical_forward_local_time_reversal,lem:mpu_standard_form_from_normalized_source_factors,lem:mpu_local_time_reversal_certificate}
-    The forward implication is the preceding construction. For the converse,
-    the normalized source factors give a standard form of the two-site block
-    with gates $A=v_{23}(u\otimes u)$ and $B=v_{23}$, and the local equation
-    reads $A=\sigma(x\otimes x^\dagger)B^\dagger$.
-    Lemma~\ref{lem:mpu_local_time_reversal_certificate} turns this into
-    adjoint symmetry of the two-site block on every ring, which is adjoint
-    symmetry of $W$ on every even ring. The explicit coordinate dictionary
-    transports the given four-original-spin equation without enlarging its
-    local antecedent.
+    Forward, this is Lemma~\ref{lem:mpu_canonical_forward_local_time_reversal}. Conversely, the source factors
+    give the two-site block gates $A=v_{23}(u\otimes u)$ and $B=v_{23}$ with
+    $A=\sigma(x\otimes x^\dagger)B^\dagger$; apply Lemma~\ref{lem:mpu_local_time_reversal_certificate}.
 \end{proof}
 
 \begin{lemma}[Physical transposition of normalized source factors]
@@ -974,51 +878,42 @@
     For a simple tensor in this presentation, take any normalized source
     factorization at $\rho$. If $r=\ell=d$, normalized factors for the
     physical transpose are
-    \begin{align}
+    \begin{align*}
         (X_1',Y_1',Z_1') & =(Y_2^T,X_2^T,\overline{X_2}), \\
         (X_2',Y_2',Z_2') & =(Y_1^T,X_1^T,
         (\Id_d\otimes\rho)\overline{X_1}),
-    \end{align}
-    in the canonical exchanged-rank coordinates. Their actual gates are
+    \end{align*}
+    in the canonical exchanged-rank coordinates. Their gates are
     $u'=v^T$ and $v'=u^T$. Symmetry
-    $U^{(N)}=(U^{(N)})^T$ at every even length $N>1$ forces $r=\ell=d$,
-    so under this symmetry no square-rank or normalization hypothesis is added
-    to the factor construction. These are the physical and factor
-    comparisons in \cite[lines~1258--1288]{Cirac2017MPU}.
-    This does not establish the local equivalence criterion below. The reduced
+    $U^{(N)}=(U^{(N)})^T$ at every even length $N>1$ forces $r=\ell=d$. These are the physical and factor
+    comparisons in \cite[lines~1258--1288]{Cirac2017MPU}. The reduced
     presentation restriction is recorded in
     \cite{gap:mpu_canonical_form_full_support}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:mpu_normalized_physical_adjoint_source_factors,lem:mpu_even_family_supplied_source_gauges}
-    Compose physical adjunction with entrywise conjugation. The real diagonal
-    weight is fixed under conjugation, so the actual adjoint factor
-    normalizations give the displayed transpose factors and gates. Under
-    even-chain symmetry the even-family virtual comparison preserves the
-    source ranks. Since transposition exchanges them, they agree. Simplicity
-    gives $r\ell=d^2$, hence both equal $d$.
+    Entrywise conjugation, which fixes the real weight, turns the adjoint factors into the displayed transpose factors and gates.
+    Under even-chain symmetry the virtual comparison gives $r=\ell$, and $r\ell=d^2$ by simplicity.
 \end{proof}
 
-\begin{lemma}[Forward transposition phase for actual canonical source factors]
+\begin{lemma}[Forward transposition phase for canonical source factors]
     \label{lem:mpu_canonical_source_transposition_phase}
     \lean{MPOTensor.IsMPUCanonicalFormII.exists_source_transposition_phase_certificate, MPOTensor.IsMPUCanonicalFormII.exists_source_transposition_exponential_certificate, MPOTensor.IsMPUCanonicalFormII.exists_local_transposition_certificate, MPOTensor.IsMPUCanonicalFormII.exists_local_transposition_exponential_certificate}
     \leanok
-    Let $U$ be a simple reduced canonical tensor and construct its actual
+    Let $U$ be a simple reduced canonical tensor and construct its
     standard form $W$ with gates $u,v$. If
     $W^{(N)}=(W^{(N)})^T$ at every even length $N>1$, then $r(U)=\ell(U)=d$.
     In the corresponding canonical rank identifications there are a unitary
-    $x$ on $\mathbb C^d\otimes\mathbb C^d$ and a phase $c$, $|c|=1$, such that
-    \begin{align}
-        v_{23}(u\otimes u) & =c(x\otimes x^T)v_{23}^T.
-    \end{align}
-    The scalar can equivalently be written as $c=e^{i\phi}$ with real $\phi$.
+    $x$ on $\mathbb C^d\otimes\mathbb C^d$ and a phase $c=e^{i\phi}$, $\phi\in\mathbb R$, such that
+    \begin{tnmath}
+        \begin{equation} \tn{ | & v & & | \\ u & & u & } = c\,\tn{ \onpair{x} & & \onpair{x^T} & \\ | & v^T & & | }. \label{eq:mpu_transposition_gates} \end{equation}
+    \end{tnmath}
     More generally, even-chain transpose symmetry of a simple reduced canonical
     tensor gives the corresponding phase equation for any normalized source
-    factors at its specified canonical weight. All comparison gauges are
-    derived from the actual periodic family. These are forward consequences
+    factors at its specified canonical weight. These are forward consequences
     of \cite[lines~1258--1288]{Cirac2017MPU}, under the presentation restriction
-    in \cite{gap:mpu_canonical_form_full_support}. Supplied standard forms and the
+    in \cite{gap:mpu_canonical_form_full_support}. Arbitrary standard forms and the
     converse are treated in Lemma~\ref{lem:mpu_supplied_even_transposition_criterion},
     and the deformation of the phase in
     Lemma~\ref{lem:mpu_transposition_phase_deformation}.
@@ -1026,52 +921,39 @@
 
 \begin{proof}\leanok
     \uses{lem:mpu_physical_transpose_source_factors,lem:mpu_even_family_supplied_source_gauges,lem:mpu_canonical_forward_local_time_reversal}
-    The actual transpose factors have gates $B^T,A^T$. Their two gauge
-    equations are $B^T=(X\otimes Y)A$ and
-    $A^T=B(Y^\dagger\otimes X^\dagger)$. Transpose the second and substitute
-    the first, then cancel $A$, to obtain
-    $(\overline YX)\otimes(\overline XY)=\Id$.
-    Therefore $\overline YX=c\Id$. Unitarity forces $|c|=1$ and
-    $\overline Y=cX^\dagger$. Substitution gives
-    $A=c(X^\dagger\otimes\overline X)B^T$. Take $x=X^\dagger$ and use
-    the explicit four-spin coordinate dictionary. The principal argument of
-    $c$ supplies the pointwise exponential form; no continuity of that choice
-    is asserted.
+    The transpose factors have gates $B^T,A^T$, with $B^T=(X\otimes Y)A$ and
+    $A^T=B(Y^\dagger\otimes X^\dagger)$. Hence
+    \begin{tnmath}
+        \[ \tn{ A & } = \tn{ \overline Y & \overline X \\ B^T & } = \tn{ \overline Y & \overline X \\ X & Y \\ A & }, \]
+    \end{tnmath}
+    and $(\overline YX)\otimes(\overline XY)=\Id$. So $\overline YX=c\Id$ with $|c|=1$, and
+    $A=c(X^\dagger\otimes\overline X)B^T$, which is~\eqref{eq:mpu_transposition_gates} with $x=X^\dagger$.
 \end{proof}
 
 \begin{lemma}[Even-ring converse for the canonical transposition phase]
     \label{lem:mpu_canonical_even_transposition_iff}
     \lean{MPOTensor.IsMPUCanonicalFormII.mpo_even_eq_transpose_of_source_local_certificate, MPOTensor.IsMPUCanonicalFormII.mpo_standardForm_even_eq_transpose_of_local_certificate, MPOTensor.IsMPUCanonicalFormII.standardForm_even_transposition_iff_exists_local_certificate}
     \leanok
-    Let $U$ be a simple reduced canonical tensor, and construct its actual
+    Let $U$ be a simple reduced canonical tensor, and construct its
     standard form $W$ with gates $u,v$. Then $W^{(N)}=(W^{(N)})^T$ at every
     even length $N>1$ if and only if $r(U)=\ell(U)=d$ and, in the canonical
     rank identifications, there are a unitary $x$ on
-    $\mathbb C^d\otimes\mathbb C^d$ and a phase $c$, $|c|=1$, satisfying
-    \begin{align}
-        v_{23}(u\otimes u) & =c(x\otimes x^T)v_{23}^T.
-    \end{align}
-    A phase is equivalently $e^{i\phi}$ with real $\phi$. More generally,
+    $\mathbb C^d\otimes\mathbb C^d$ and a phase $c=e^{i\phi}$, $\phi\in\mathbb R$, satisfying~\eqref{eq:mpu_transposition_gates}.
+    More generally,
     the corresponding local phase equation for any normalized source
     factorization of a simple reduced canonical tensor, with square source
     ranks, implies transpose symmetry on its even periodic rings.
     These are the two implications in \cite[lines~1266--1288]{Cirac2017MPU}
-    for the constructed canonical source form. Arbitrary supplied standard forms are
+    for the constructed canonical source form. Arbitrary standard forms are
     treated in Lemma~\ref{lem:mpu_supplied_even_transposition_criterion}; see
     \cite{gap:mpu_canonical_form_full_support}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:mpu_canonical_source_transposition_phase,lem:mpu_standard_form_from_normalized_source_factors,lem:mpu_local_transposition_certificate}
-    The forward direction is
-    Lemma~\ref{lem:mpu_canonical_source_transposition_phase}. For the
-    converse, the normalized source factors give a standard form of the
-    two-site block with gates $A,B$, and the local equation reads
-    $A=c(x\otimes x^T)B^T$. Lemma~\ref{lem:mpu_local_transposition_certificate}
-    turns this into transpose symmetry of the two-site block on every ring,
-    which is transpose symmetry of the original tensor on every even ring.
-    The four-spin dictionary transports the given local equation without
-    enlarging its antecedent.
+    Forward, this is Lemma~\ref{lem:mpu_canonical_source_transposition_phase}. Conversely, the source factors
+    give the two-site block gates $A,B$ with $A=c(x\otimes x^T)B^T$; apply
+    Lemma~\ref{lem:mpu_local_transposition_certificate}.
 \end{proof}
 
 \begin{lemma}[Local transposition for any supplied standard form in a canonical ambient tensor]
@@ -1084,19 +966,14 @@
         MPOTensor.TwoSiteStandardFormData.exists_transposition_exponential_certificate,
         Matrix.reindex_transposition_certificate}
     \leanok
-    Let $W$ be explicitly in reduced canonical form II and let $u,v$ be
-    any supplied standard-form gates on pairs of $d$-dimensional sites.
+    Let $W$ be in reduced canonical form II and let $u,v$ be
+    any given standard-form gates on pairs of $d$-dimensional sites.
     Then $W^{(N)}=W^{(N)T}$ for every even $N>1$ if and only if the
     intermediate dimensions satisfy $r=\ell=d$ and, under these coordinate
     identifications, there are a unitary $x$ on
-    $\mathbb C^d\otimes\mathbb C^d$ and $|c|=1$ such that
-    \[
-        v_{23}(u\otimes u)=c(x\otimes x^T)v_{23}^T.
-    \]
-    The phase can be written $c=e^{i\phi}$ with a pointwise chosen real
-    $\phi$. The local equation is preserved under any common coordinate
-    relabeling of the pair spaces. No normalization of the supplied half
-    factors is required. The converse direction needs no canonical form
+    $\mathbb C^d\otimes\mathbb C^d$ and a phase $c=e^{i\phi}$, $\phi\in\mathbb R$, with~\eqref{eq:mpu_transposition_gates}.
+    The local equation is preserved under any common coordinate
+    relabeling of the pair spaces. The converse direction needs no canonical form
     (Lemma~\ref{lem:mpu_local_transposition_certificate}). Every standard form
     in the sense of
     \cite[Definition~III.9]{Cirac2017MPU} is of this kind
@@ -1106,21 +983,15 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpu_supplied_four_spin_source_comparison,lem:mpu_canonical_source_transposition_phase,lem:mpu_local_transposition_certificate}
-    Even-family comparison with the actual transposed tensor exchanges
-    the actual source ranks. The supplied cut-rank identities therefore
-    give $r=\ell=d$. Choose the actual normalized source factors and
-    compare their gates with $A=v_{23}(u\otimes u)$ and $B=v_{23}$:
-    $\widetilde A=(X\otimes Y)A$ and
-    $\widetilde B=B(Y^\dagger\otimes X^\dagger)$.
-    The normalized transpose certificate with unitary $z$ transports to
-    the displayed equation with $x=X^\dagger z\overline Y$, and the
-    argument of the resulting unit complex phase gives its displayed
-    exponential form. Conversely, the two-site block of $W$ has the doubled
-    standard form with gates $v_{23}(u\otimes u)$ and $v_{23}$, so the
-    displayed equation is the local equation of
-    Lemma~\ref{lem:mpu_local_transposition_certificate} for that block.
-    That lemma gives transpose symmetry of the block on every ring, which is
-    transpose symmetry of $W$ on every even ring; canonical form is not used.
+    Even-family comparison with the transposed tensor gives $r=\ell=d$. Let $A=v_{23}(u\otimes u)$ and
+    $B=v_{23}$. Normalized source factors have gates $\widetilde A=(X\otimes Y)A$ and
+    $\widetilde B=B(Y^\dagger\otimes X^\dagger)$, and the transpose certificate with unitary $z$ gives
+    \begin{tnmath}
+        \[ \tn{ A & } = \tn{ X^\dagger & Y^\dagger \\ \widetilde A & } = c\,\tn{ X^\dagger & Y^\dagger \\ z & z^T \\ \widetilde B^T & }
+            = c\,\tn{ X^\dagger & Y^\dagger \\ z & z^T \\ \overline Y & \overline X \\ B^T & }, \]
+    \end{tnmath}
+    which is~\eqref{eq:mpu_transposition_gates} with $x=X^\dagger z\overline Y$. Conversely,
+    Lemma~\ref{lem:mpu_local_transposition_certificate} applies to the two-site block of $W$, with gates $A,B$.
 \end{proof}
 
 \begin{lemma}[Local certificate for transposition without canonical form]
@@ -1135,17 +1006,13 @@
     \uses{def:mpu_tensor_from_two_gates,thm:mpu_supplied_two_site_periodic_circuit,lem:mpu_local_time_reversal_certificate}
     Let $V$ be a tensor whose two-site block has a standard form with gates
     $A,B$ of equal intermediate dimensions $q$, and suppose
-    \begin{align}
-        A & =c(x\otimes x^T)B^T
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A & } = c\,\tn{ \onq{x} & \onq{x^T} \\ B^T & } \]
+    \end{tnmath}
     for a unitary $x$ and $|c|=1$. Then the operators of the two-site block of
     $V$ equal their transposes on every ring, so the operators of $V$ equal
-    their transposes on every ring of an even number of sites. No canonical
-    form of $V$ is assumed. In particular, if square unitary gates $u,v$
-    satisfy
-    \begin{align}
-        v_{23}(u\otimes u) & =c(x\otimes x^T)v_{23}^T,
-    \end{align}
+    their transposes on every ring of an even number of sites. In particular, if square unitary gates $u,v$
+    satisfy~\eqref{eq:mpu_transposition_gates},
     then the tensor in standard form built from $u$ and $v$ generates
     transpose-invariant operators on every ring of an even number of
     standard-form sites.
@@ -1154,15 +1021,10 @@
 
 \begin{proof}\leanok
     \uses{thm:mpu_supplied_two_site_periodic_circuit,lem:mpu_local_time_reversal_certificate}
-    As in Lemma~\ref{lem:mpu_local_time_reversal_certificate}, the operator of
-    the two-site block on $N$ sites is the circuit $C(A,B)$. Its transpose is
-    the circuit $C(B^T,A^T)$ read on the chain translated by one site of $V$.
-    The local equation gives unitaries $X=x^\dagger$ and $Y=\overline c\,\overline x$
-    with $B^T=(X\otimes Y)A$ and $A^T=B(Y^\dagger\otimes X^\dagger)$, a gauge of
-    the gates, so $C(B^T,A^T)=C(A,B)$. Invariance of the operator of a two-site
-    block under the translation by one site gives $C(A,B)^T=C(A,B)$. For gates
-    $u,v$, the two-site block of the tensor in standard form has the doubled
-    standard form with gates $v_{23}(u\otimes u)$ and $v_{23}$.
+    As in Lemma~\ref{lem:mpu_local_time_reversal_certificate}, with $T$ in place of $\dagger$: the transpose of
+    $C(A,B)$ is $C(B^T,A^T)$ on the chain translated by one site of $V$. With $X=x^\dagger$ and
+    $Y=\overline c\,\overline x$ the local equation gives $B^T=(X\otimes Y)A$ and
+    $A^T=B(Y^\dagger\otimes X^\dagger)$, so $C(B^T,A^T)=C(A,B)$.
 \end{proof}
 
 \begin{lemma}[Continuous removal of the local transposition phase]
@@ -1176,33 +1038,26 @@
         MPOTensor.transposition_local_phase_deformation,
         MPOTensor.transposition_local_phase_deformation_one}
     \leanok
-    Let $W$ have supplied two-site standard-form gates $u,v$ and half factors
+    Let $W$ have two-site standard-form gates $u,v$ and half factors
     $X_1,X_2$, and let $\phi\in\mathbb R$. Set
     $\delta_t=e^{-it\phi/2}$, $W_t=\delta_t W$ and $u_t=\delta_t u$.
-    Then $(u_t,v,X_1,X_2)$ is an actual standard form of $W_t$, and both
+    Then $(u_t,v,X_1,X_2)$ is a standard form of $W_t$, and both
     $t\mapsto W_t$ and $t\mapsto u_t$ are continuous, starting at $W,u$.
     At every chain length where $W^{(N)}$ is transpose invariant, so is
-    $W_t^{(N)}$. If the square gates satisfy
-    $v_{23}(u\otimes u)=e^{i\phi}(x\otimes x^T)v_{23}^T$, then
-    \begin{align}
-        v_{23}(u_t\otimes u_t)
-         & =e^{i(1-t)\phi}(x\otimes x^T)v_{23}^T.
-    \end{align}
+    $W_t^{(N)}$. If the square gates satisfy~\eqref{eq:mpu_transposition_gates} with $c=e^{i\phi}$, then
+    \begin{tnmath}
+        \[ \tn{ | & v & & | \\ u_t & & u_t & } = e^{i(1-t)\phi}\,\tn{ \onpair{x} & & \onpair{x^T} & \\ | & v^T & & | }. \]
+    \end{tnmath}
     In particular the endpoint $t=1$ has local phase one, with the same
     shifted gate and virtual unitary. This is the explicit deformation in
-    \cite[lines~1285--1288]{Cirac2017MPU}, without a continuous choice of
-    arguments for a varying family of phases.
+    \cite[lines~1285--1288]{Cirac2017MPU}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{SF}
-    Since $|\delta_t|=1$, multiplying the unshifted gate by $\delta_t$
-    preserves its two unitary identities. The open contraction is linear in
-    that gate, giving exactly $W_t$. The periodic operators obey
-    $W_t^{(N)}=\delta_t^N W^{(N)}$, which preserves transpose symmetry.
-    The two unshifted gates in the local equation contribute $\delta_t^2$,
-    and $\delta_t^2e^{i\phi}=e^{i(1-t)\phi}$. The complex exponential and
-    scalar multiplication give continuity.
+    As $|\delta_t|=1$, $u_t$ is unitary; the open contraction is linear in $u$ and gives $W_t$, with
+    $W_t^{(N)}=\delta_t^N W^{(N)}$. The two unshifted gates contribute $\delta_t^2$, and
+    $\delta_t^2e^{i\phi}=e^{i(1-t)\phi}$.
 \end{proof}
 
 \begin{lemma}[Local characterization of transposition]
@@ -1217,46 +1072,18 @@
     $\operatorname{ind}(\mathcal U)=0$. As in Lemma~\ref{PropChiral}, $N$
     counts sites of the two-spin standard-form chain. The MPU satisfies
     $U^{(N)}=U^{(N)T}$ for every even $N$ if and only if there are a unitary
-    $x$ and a phase $e^{i\phi}$ such that
-    \begin{align}
-        (\Id_1\otimes v_{23}\otimes\Id_4)(u_{12}\otimes u_{34})
-         & =e^{i\phi}(x_{12}\otimes x_{34}^T)
-        (\Id_1\otimes v_{23}^T\otimes\Id_4).
-    \end{align}
+    $x$ and a phase $c=e^{i\phi}$ with~\eqref{eq:mpu_transposition_gates}.
     % Source lines: paper_v2.tex 1257--1288.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:mpu_supplied_even_transposition_criterion,lem:mpu_transposition_phase_deformation,lem:mpu_supplied_standard_form_source_cuts,def:index,def:mpu_source_matrix_one,def:mpu_source_matrix_two,def:mpu_right_rank,def:mpu_left_rank}
-    As for Lemma~\ref{PropChiral}, the two-site block $\mathcal U_2$ is in
-    canonical form II, so
-    Lemma~\ref{lem:mpu_supplied_even_transposition_criterion} applies to any
-    choice of its standard-form gates. A unit complex number is $e^{i\phi}$
-    for a real $\phi$. By
-    Lemma~\ref{lem:mpu_transposition_phase_deformation}, the phase can be
-    removed continuously while preserving transposition symmetry, so it is not
-    an invariant of the phase.
-
-    Under transposition, the two-site block $\mathcal U_2$ and its transposed
-    comparison tensor $\mathcal U_2^{\mathsf T}$ generate the same MPU. The
-    fundamental theorem identifies their source spaces, so their corresponding
-    source-cut ranks agree. Swapping the physical input and output indices
-    transposes the first source matrix into the second and therefore exchanges
-    the two ranks. Hence
-    \begin{align}
-        r(\mathcal U_2)
-         & =r(\mathcal U_2^{\mathsf T})
-        =\ell(\mathcal U_2).
-    \end{align}
-    Thus $\operatorname{ind}(\mathcal U_2)=0$ by
-    Definition~\ref{def:index}, and blocking independence gives
-    $\operatorname{ind}(\mathcal U)=0$.
-
-    Applying the two gauge equations of the fundamental theorem to the standard
-    forms of $\mathcal U_2$ and $\mathcal U_2^{\mathsf T}$ shows that their compatibility
-    gives $y=e^{i\phi}x^T$ for some phase $e^{i\phi}$, which yields the
-    displayed local relation. Conversely, contract that relation around an
-    even periodic chain; the phases cancel pairwise.
+    As for Lemma~\ref{PropChiral}, the two-site block $\mathcal U_2$ is in canonical form II, so
+    Lemma~\ref{lem:mpu_supplied_even_transposition_criterion} gives the criterion; by
+    Lemma~\ref{lem:mpu_transposition_phase_deformation} the phase $c$ is not an invariant. As $\mathcal U_2$ and
+    $\mathcal U_2^{\mathsf T}$ generate the same MPU, the fundamental theorem gives
+    $r(\mathcal U_2)=r(\mathcal U_2^{\mathsf T})=\ell(\mathcal U_2)$, so $\operatorname{ind}(\mathcal U_2)=0$
+    by Definition~\ref{def:index} and $\operatorname{ind}(\mathcal U)=0$ by blocking independence.
     % Source lines: paper_v2.tex 1257--1288.
 \end{proof}
 
@@ -1269,17 +1096,10 @@
     \leanok
     At physical dimension $d$, a finite-chain operator symmetry $\mathcal S$
     specifies a set $A$ of applicable chain lengths and, for every length $N$,
-    a map
-    \begin{align}
-        \mathcal S_{d,N}\colon
-        \operatorname{Mat}_{d^N}(\mathbb C)
-         & \longrightarrow \operatorname{Mat}_{d^N}(\mathbb C).
-    \end{align}
+    a map $\mathcal S_{d,N}\colon
+        \operatorname{Mat}_{d^N}(\mathbb C)\to\operatorname{Mat}_{d^N}(\mathbb C)$.
     An MPO tensor $\mathcal W$ is invariant under $\mathcal S$ if
-    \begin{align}
-        \mathcal S_{d,N}[W^{(N)}] & =W^{(N)}
-    \end{align}
-    for every $N\in A$.
+    $\mathcal S_{d,N}[W^{(N)}]=W^{(N)}$ for every $N\in A$.
     % Source lines: paper_v2.tex 1345--1354.
 \end{definition}
 
@@ -1293,18 +1113,21 @@
     A coherent symmetry family specifies an action $\mathcal S_{d,N}$ for every
     physical dimension $d$, with one common set $A$ of applicable lengths. For
     an ancilla dimension $x$, let
-    \begin{align}
+    \begin{align*}
         \iota_x(X)
          & = R_{d,x,N}\bigl(X\otimes I_{x^N}\bigr)R_{d,x,N}^{-1},
-    \end{align}
+    \end{align*}
     where $R_{d,x,N}$ is the canonical sitewise identification of the
     $d$-dimensional and $x$-dimensional configurations. Coherence means
-    \begin{align}
+    \begin{align*}
         \iota_x\bigl(\mathcal S_{d,N}(X)\bigr)
          & = \mathcal S_{dx,N}\bigl(\iota_x(X)\bigr).
-    \end{align}
-    Thus the action on the full enlarged operator algebra is part of the given data; it
-    is not obtained by extending its values on operators $X\otimes I$.
+    \end{align*}
+    The action on the full enlarged operator algebra is part of the given data; it
+    is not obtained by extending its values on operators $X\otimes I$. Coherence
+    is not part of Definition~\ref{def:equivalent-symmetry}; it is what lets an
+    invariant tensor stay invariant when an ancilla is attached. Conjugation,
+    adjunction and transposition satisfy it.
     % Source lines: paper_v2.tex 1356--1364.
 \end{definition}
 
@@ -1319,13 +1142,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The finite-chain operator of $\mathcal U^{(x)}$ is $\iota_x(U^{(N)})$.
-    Semiconjugacy and invariance of $U^{(N)}$ give
-    \begin{align}
-        \mathcal S_{dx,N}\bigl(\iota_x(U^{(N)})\bigr)
-         & = \iota_x\bigl(\mathcal S_{d,N}(U^{(N)})\bigr)
-        = \iota_x(U^{(N)}).
-    \end{align}
+    The finite-chain operator of $\mathcal U^{(x)}$ is $\iota_x(U^{(N)})$, and
+    $\mathcal S_{dx,N}\bigl(\iota_x(U^{(N)})\bigr)
+        =\iota_x\bigl(\mathcal S_{d,N}(U^{(N)})\bigr)
+        =\iota_x(U^{(N)})$.
 \end{proof}
 
 \begin{definition}[Blocked finite-chain symmetry]
@@ -1335,9 +1155,7 @@
     \leanok
     \uses{def:mpu_finite_chain_operator_symmetry,lem:eval_word_block}
     For a blocking length $k$, the blocked symmetry has applicable lengths
-    \begin{align}
-        A_k & = \{N\mid Nk\in A\}.
-    \end{align}
+    $A_k=\{N\mid Nk\in A\}$.
     Its action is obtained by conjugating $\mathcal S_{d,Nk}$ along the
     standard identification
     $(\mathbb C^{d^k})^{\otimes N}\cong(\mathbb C^d)^{\otimes Nk}$.
@@ -1354,22 +1172,15 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $R_{d,N,k}$ be the standard identification from blocked length-$N$
-    configurations to unblocked length-$Nk$ configurations. For $N\in A_k$,
-    one has $Nk\in A$ and
-    \begin{align}
+    Let $R$ be the standard identification of blocked length-$N$
+    configurations with unblocked length-$Nk$ configurations. For $N\in A_k$, that is $Nk\in A$,
+    \[
         \mathcal S_{k,N}\bigl[U_k^{(N)}\bigr]
-         & = R_{d,N,k}^{-1}\!\left(
-        \mathcal S_{d,Nk}\!\left[
-                R_{d,N,k}\bigl(U_k^{(N)}\bigr)
-        \right]\right)                               \\
-         & = R_{d,N,k}^{-1}\!\left(
-        \mathcal S_{d,Nk}\bigl[U^{(Nk)}\bigr]\right) \\
-         & = R_{d,N,k}^{-1}\bigl(U^{(Nk)}\bigr)      \\
-         & = U_k^{(N)}.
-    \end{align}
-    The second and final equalities are the inverse reindexing identities, and
-    the third is invariance of $U^{(Nk)}$ because $Nk\in A$.
+        = R^{-1}\bigl(\mathcal S_{d,Nk}\bigl[R(U_k^{(N)})\bigr]\bigr)
+        = R^{-1}\bigl(\mathcal S_{d,Nk}\bigl[U^{(Nk)}\bigr]\bigr)
+        = R^{-1}\bigl(U^{(Nk)}\bigr)
+        = U_k^{(N)}.
+    \]
 \end{proof}
 
 \begin{definition}[Strict equivalence under a symmetry]
@@ -1389,9 +1200,9 @@
     continuous path $\mathcal W(p)$ of MPU tensors of bond dimension $D'$ from
     $\mathcal U_{\uparrow D'}$ to $\mathcal V_{\uparrow D'}$,
     not necessarily in canonical form, such that
-    \begin{align}
+    \begin{align*}
         \mathcal S[W^{(N)}(p)] & =W^{(N)}(p)
-    \end{align}
+    \end{align*}
     for every $p\in[0,1]$ and every applicable chain length $N$. When
     $\mathcal U$ and $\mathcal V$ have one bond dimension $D$, such a path of
     bond dimension $D$ from $\mathcal U$ to $\mathcal V$ realizes the relation
@@ -1408,92 +1219,77 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The same path lies in the larger locus obtained by forgetting invariance
-    under $\mathcal S$.
+    Take the same path.
 \end{proof}
 
 \begin{definition}[Equivalence under a symmetry]
     \label{def:equivalent-symmetry}
-    \notready
+    \lean{MPOTensor.EquivalentUnderSymmetry}
+    \leanok
     \discussion{6017}
-    \uses{def:strictly-equivalent-symmetry,def:equivalent-tensors}
-    Let $\mathcal U$ and $\mathcal V$ have physical dimensions $d_a$ and
-    $d_b$. They are equivalent under a symmetry $\mathcal S$ if there are a
-    positive blocking length $k$ and coprime positive ancilla dimensions
+    \uses{def:strictly-equivalent-symmetry,def:equivalent-tensors,def:mpu_blocked_finite_chain_symmetry}
+    Let $\mathcal S$ be a symmetry acting on the operators of every physical
+    dimension, that is, a finite-chain operator symmetry $\mathcal S_d$ for
+    every $d$. Let $\mathcal U$ and $\mathcal V$ be MPU tensors of physical
+    dimensions $d_a$ and $d_b$. They are equivalent under $\mathcal S$ if there
+    are a positive blocking length $k$ and coprime positive ancilla dimensions
     $p_a,p_b$ with $p_ad_a=p_bd_b$ such that $(\mathcal U^{(p_a)})_k$ and
-    $(\mathcal V^{(p_b)})_k$ are strictly equivalent under $\mathcal S$.
+    $(\mathcal V^{(p_b)})_k$ are strictly equivalent under $\mathcal S$ at
+    physical dimension $p_bd_b$ blocked $k$ sites. The ancillas are attached
+    before the blocking. No relation between the actions at different
+    dimensions is assumed; see \cite{gap:mpu_symmetry_ancilla_transport}.
     % Source lines: paper_v2.tex 1356--1366.
 \end{definition}
 
-\begin{definition}[Coherent-family equivalence under a symmetry]
-    \label{def:mpu_coherent_family_equivalent_symmetry}
-    \lean{MPOTensor.EquivalentUnderSymmetry}
-    \leanok
-    \discussion{7015}
-    \uses{def:strictly-equivalent-symmetry,def:equivalent-tensors,def:mpu_coherent_symmetry_family,def:mpu_blocked_finite_chain_symmetry}
-    % **Scope restriction (coherent family):** the symmetry is
-    % supplied at every physical dimension and semiconjugates the canonical
-    % identity-ancilla embeddings. Documented in
-    % docs/paper-gaps/mpu_symmetry_ancilla_transport.tex.
-    Let $\mathcal U$ and $\mathcal V$
-    have physical dimensions $d_a$ and $d_b$. They are coherently equivalent
-    under a dimension-indexed symmetry family $\mathcal S$ if they are MPUs and
-    there are a positive blocking length $k$ and coprime positive ancilla
-    dimensions $p_a,p_b$ with $p_ad_a=p_bd_b$ such that
-    $(\mathcal U^{(p_a)})_k$ and
-    $(\mathcal V^{(p_b)})_k$ are strictly equivalent under the $k$-site
-    blocking of the given enlarged-dimension symmetry. The family obeys the
-    identity-ancilla semiconjugacy law, and its applicable blocked lengths are
-    precisely the lengths $N$ for which $Nk\in A$. The ancillas are attached
-    before the common blocking.
-    % Source lines: paper_v2.tex 1356--1366, under the stated restrictions.
-\end{definition}
-
-\begin{lemma}[Forgetting symmetry from coherent stabilized equivalence]
+\begin{lemma}[Forgetting symmetry from stabilized equivalence]
     \label{thm:mpu_symmetry_equivalence_forget}
     \lean{MPOTensor.EquivalentUnderSymmetry.toEquivalent}
     \leanok
-    \uses{def:mpu_coherent_family_equivalent_symmetry,def:equivalent-tensors,lem:mpu_strict_symmetry_equivalence_forget}
-    Equivalence under a coherent symmetry family implies ordinary
-    equivalence after the same ancillas and blocking.
+    \uses{def:equivalent-symmetry,def:equivalent-tensors,lem:mpu_strict_symmetry_equivalence_forget}
+    Equivalence under a symmetry implies ordinary equivalence after the same
+    ancillas and blocking.
 \end{lemma}
 
 \begin{proof}\leanok
-    Retain the MPU hypotheses, positive coprime ancilla dimensions, common
-    positive blocking length, and physical-dimension equality from the
-    symmetry-preserving equivalence data. Forgetting invariance from its final strict
-    path gives the required ordinary stabilized equivalence.
+    Keep the ancillas, the blocking length and the path, and forget its invariance.
 \end{proof}
 
 \begin{lemma}[Standard-form path criterion]
     \label{lem:equivalent-symmetry}
-    \notready
+    \lean{MPOTensor.exists_strictlyEquivalentUnderSymmetry_blockOp_iff_exists_gate_path,
+        MPOTensor.TwoSiteStandardFormData.reindexPhysical}
+    \leanok
     \discussion{6017}
-    \uses{def:strictly-equivalent-symmetry,coruvSF,FundamentalMPU,lem:mpu_symmetry_path_criterion_reverse,lem:mpu_symmetry_path_criterion_forward}
-    Two MPUs described by simple tensors are strictly equivalent under
-    $\mathcal S$ if and only if their standard-form unitaries are joined by
-    continuous families $\widetilde u(p)$ and $\widetilde v(p)$ whose generated
-    MPU is invariant under $\mathcal S$ for every $p\in[0,1]$. The reverse
-    direction is Lemma~\ref{lem:mpu_symmetry_path_criterion_reverse} with $k=1$.
-    The proof of the forward direction through Corollary~\ref{coruvSF} yields
-    gates only after blocking further sites, which is
-    Lemma~\ref{lem:mpu_symmetry_path_criterion_forward}. For general
-    finite-chain symmetries (even continuous, unitary-preserving actions at
-    all positive lengths) the unblocked forward direction is false
-    (Lemma~\ref{lem:mpu_symmetry_path_criterion_counterexample}); it holds
-    without blocking for any positive-length symmetry on paths remaining in
-    the pointwise-standard-form or pointwise-simple locus
-    (Lemmas~\ref{lem:mpu_unblocked_coruvSF_pointwise_standard_form}
-    and~\ref{lem:mpu_symmetry_path_criterion_pointwise_standard_form}), and
-    for complex conjugation without locus restriction when one rank is odd
-    (Lemma~\ref{lem:mpu_conjugation_odd_rank_unblocked_path_criterion}), while
-    for complex conjugation with both ranks even the unrestricted unblocked
-    forward direction is false
-    (Corollary~\ref{cor:mpu_conjugation_unrestricted_refutations}); see
-    \cite{gap:mpu_symmetry_path_criterion_blocking}. This is
-    \cite[Lemma~VI.3]{Cirac2017MPU}.
+    \uses{def:strictly-equivalent-symmetry,def:mpu_finite_chain_operator_symmetry,def:mpu_canonical_form_ii,SF}
+    Let $\mathcal U_1,\mathcal U_2$ be simple tensors in canonical form II and
+    let $\mathcal S$ be a symmetry imposed at positive chain lengths. The
+    following are equivalent.
+    \begin{enumerate}
+        \item For some $m\geq1$ the blocks of $m$ sites of $\mathcal U_1$ and
+              $\mathcal U_2$ are strictly equivalent under $\mathcal S$.
+        \item For some $k\geq1$ there are continuous families of unitaries
+              $\widetilde u(p),\widetilde v(p)$, $p\in[0,1]$, on blocks of $k$
+              sites, which are standard-form unitaries of the $k$-site block
+              of $\mathcal U_1$ at $p=0$ and of $\mathcal U_2$ at $p=1$, and
+              which generate MPUs invariant under $\mathcal S$ for every $p$.
+    \end{enumerate}
+    The blocking cannot be dropped. In
+    \cite[Lemma~VI.3]{Cirac2017MPU} both statements are made for the original
+    sites, and then the second need not follow from the first: along a
+    continuous path of MPUs the range of the interaction may exceed one site
+    even though both ends are simple
+    (Lemma~\ref{lem:mpu_symmetry_path_criterion_counterexample} and
+    Corollary~\ref{cor:mpu_conjugation_unrestricted_refutations}); see
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
     % Source lines: paper_v2.tex 1366--1380.
 \end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:mpu_symmetry_path_criterion_reverse,lem:mpu_symmetry_path_criterion_forward}
+    Lemma~\ref{lem:mpu_symmetry_path_criterion_forward} applies to the blocks of $m$ sites, which are again
+    simple and in canonical form II. Conversely, gates on blocks of $k$ sites give strict equivalence of the
+    blocks of $2k$ sites by Lemma~\ref{lem:mpu_symmetry_path_criterion_reverse}.
+\end{proof}
 
 \begin{lemma}[Standard-form path criterion, reverse direction]
     \label{lem:mpu_symmetry_path_criterion_reverse}
@@ -1516,28 +1312,17 @@
     under $\mathcal S$ blocked $2k$ sites. For $k=1$, with the lengths of $U^{(N)}$ counted on the
     standard-form chain as in \cite{gap:mpu_standard_form_canonical_convention}
     and \cite{gap:mpu_standard_form_parity_gap}, this is the reverse direction
-    of Lemma~\ref{lem:equivalent-symmetry}.
+    of \cite[Lemma~VI.3]{Cirac2017MPU}.
     % Source lines: paper_v2.tex 1369--1376.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpu_stacked_half_factors,lem:mpu_standard_form_interpolation}
-    The tensors built from $\widetilde u(p),\widetilde v(p)$ form a continuous
-    path of tensors on blocks of $2k$ sites whose MPUs are invariant. At each
-    endpoint, the tensor $W_1$ built from the gates and the block $W_2$ of
-    $\mathcal U_i$ are standard forms with the same gates $u,v$. With the half
-    factors of Definition~\ref{def:mpu_stacked_half_factors} and
-    $c=\cos\theta$, $s=\sin\theta$, $\theta\in[0,\pi/2]$, every
-    $W(\cos\theta,\sin\theta)$ is in standard form with the gates $u,v$, so
-    its periodic operators on $N\geq1$ blocks are those of the gates,
-    \begin{align}
-        U^{(N)}\bigl(W(\cos\theta,\sin\theta)\bigr) & =U^{(N)}(W_1).
-    \end{align}
-    As in Lemma~\ref{lem:mpu_standard_form_interpolation}, this joins $W_1$
-    and $W_2$, after adjoining unused bond directions, through tensors with
-    the same periodic operators at every positive length, hence through
-    invariant MPUs.
+    The tensors built from $\widetilde u(p),\widetilde v(p)$ form a continuous path with invariant MPUs. At
+    either end this tensor $W_1$, the block $W_2$ of $\mathcal U_i$ and all
+    $W(\cos\theta,\sin\theta)$, $\theta\in[0,\pi/2]$, of Definition~\ref{def:mpu_stacked_half_factors} have the
+    same gates, hence the same $U^{(N)}$, $N\geq1$. As in Lemma~\ref{lem:mpu_standard_form_interpolation}, this
+    joins $W_1$ and $W_2$ after adjoining unused bond directions.
 \end{proof}
 
 \begin{lemma}[Standard-form path criterion, blocked forward direction]
@@ -1556,31 +1341,19 @@
     standard-form unitaries of the two-site blocks of the $k$-site blocks of
     $\mathcal U_1$ and $\mathcal U_2$, and the MPU generated by
     $\widetilde u(p),\widetilde v(p)$ is invariant under $\mathcal S$ blocked
-    $2k$ sites for every $p$. The forward direction of
-    Lemma~\ref{lem:equivalent-symmetry} asks for this with $k=1$; see
+    $2k$ sites for every $p$. In
+    \cite[Lemma~VI.3]{Cirac2017MPU} this is asserted with $k=1$; see
     \cite{gap:mpu_symmetry_path_criterion_blocking}.
     % Source lines: paper_v2.tex 1369--1379.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{coruvSF,thm:mpu_gate_statements_any_svd,def:index}
-    Apply Corollary~\ref{coruvSF} to the symmetric path $\mathcal W(p)$ of the
-    strict equivalence. Its gates on blocks of $k$ sites have ranks $\ell,r$
-    independent of $p$, with
-    \begin{align}
-        \operatorname{ind}\mathcal W(0) & =\log_2\frac{r}{d^k}.
-    \end{align}
-    The index is constant along the path and equals that of $\mathcal U_1$ at
-    $p=0$ and of $\mathcal U_2$ at $p=1$. The block of $\mathcal U_i$ has a
-    standard form whose right rank $r_i$ satisfies
-    $\operatorname{ind}\mathcal U_i=\log_2(r_i/d^k)$, so $r_i=r$, and
-    $\ell_ir_i=d^{2k}=\ell r$ gives $\ell_i=\ell$. By
-    Lemma~\ref{thm:mpu_gate_statements_any_svd} the endpoint gates are therefore
-    standard-form unitaries of the blocks of $\mathcal U_1$ and
-    $\mathcal U_2$. At every point the tensor built from the gates and the
-    block of the path are standard forms with the same gates, so they
-    generate the same MPUs, and the blocks of the path are invariant.
+    Corollary~\ref{coruvSF} gives gates on blocks of $k$ sites along the path $\mathcal W(p)$, of ranks
+    $\ell,r$ with $\operatorname{ind}\mathcal W(0)=\log_2(r/d^k)$, which generate its MPUs. The block of
+    $\mathcal U_i$ has right rank $r_i$ with $\operatorname{ind}\mathcal U_i=\log_2(r_i/d^k)$. The index is
+    constant, so $r_i=r$, and $\ell_ir_i=d^{2k}=\ell r$ gives $\ell_i=\ell$. By
+    Lemma~\ref{thm:mpu_gate_statements_any_svd} the endpoint gates are standard-form unitaries of both blocks.
 \end{proof}
 
 \begin{definition}[Range-three diagonal path and path-image symmetry]
@@ -1630,38 +1403,27 @@
     % Source context: paper_v2.tex 1369--1379.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpu_range_three_path_symmetry,def:strictly-equivalent-symmetry,SF}
-    Take the bond-one identity tensor $\mathcal U_1$ ($I$) and Pauli-$Z$
-    tensor $\mathcal U_2$ ($Z$), which are both simple and in canonical form
-    II. Join them through the continuous bond-eight diagonal range-three MPU
-    path $\mathcal W(p)$ of Definition~\ref{def:mpu_range_three_path_symmetry},
-    whose length-$N$ periodic operator is diagonal with entries
-    \begin{align}
+    Join the bond-one tensors $\mathcal U_1$ ($I$) and $\mathcal U_2$ ($Z$) through the path $\mathcal W(p)$ of
+    Definition~\ref{def:mpu_range_three_path_symmetry}:
+    \begin{align*}
         U^{(N)}(p)_{\sigma,\sigma}
          & =\prod_{x\in\mathbb Z_N}
         \exp\!\Bigl(i\pi p\,\mathbf 1_{\sigma_x=1}
         +i\frac{\pi}{2}\sin(\pi p)\,\mathbf 1_{\sigma_{x-3}=1\wedge\sigma_x=1}\Bigr).
-    \end{align}
-    At $p\in\{0,1\}$ the distance-three phase vanishes, and conjugating the
-    resulting three-bit shift register by the $8\times8$ Walsh--Hadamard
-    matrix makes it level-triangular with level-diagonal part equal to
-    $\mathcal U_1$ or $\mathcal U_2$ padded to bond dimension~$8$, joining
-    each endpoint through tensors with identical positive-length operators.
-    The path-image symmetry $\mathcal S$ of
-    Definition~\ref{def:mpu_range_three_path_symmetry} is continuous, preserves
-    unitarity, and fixes a nonzero operator if and only if it belongs to
-    $P_N$, giving strict equivalence.
+    \end{align*}
+    At $p\in\{0,1\}$ the distance-three phase vanishes, and the $8\times8$ Walsh--Hadamard matrix makes the
+    shift register level-triangular with padded $\mathcal U_1$ or $\mathcal U_2$ as diagonal part. As the nonzero
+    $\mathcal S$-invariant operators are those in $P_N$, this is a strict equivalence.
 
-    On five two-site blocks ($10$ qubits), any unblocked two-layer
-    standard-form circuit $U=V_{\mathrm{shift}}U_{\mathrm{unshift}}$
-    propagates site~$0$ only into $\{9,0,1,2\}$, disjoint from site~$3$. Thus
-    $(UX_0U^\dagger)_{\ket{000b0\dots0},\ket{100b0\dots0}}$ is independent
-    of $b\in\{0,1\}$. Evaluating this identity on $U^{(10)}(q)$ forces
-    $\exp(-i\frac{\pi}{2}\sin(\pi q))=1$, hence $q\in\{0,1\}$. By
-    connectedness of $[0,1]$, no continuous unblocked symmetric gate path can
-    join $U^{(10)}(0)=I$ to $U^{(10)}(1)=Z^{\otimes 10}$.
+    A standard-form circuit $U$ on five two-site blocks takes site~$0$ only into $\{9,0,1,2\}$:
+    \begin{tnmath}
+        \[ \tn{ | : up=8 & v : up_1=9, up_2=0 & & v : up_1=1, up_2=2 & & | : up=3 \\ u & & u & & u & \\ | & | & X_0 : gate, green & | & | & | \\ : region, green \on (2,3)..(5,3), (3,2)..(4,2), (3,1) }. \]
+    \end{tnmath}
+    So $(UX_0U^\dagger)_{\ket{000b0\dots0},\ket{100b0\dots0}}$ is independent of $b$. For $U^{(10)}(q)$ this means
+    $\exp(-i\frac{\pi}{2}\sin(\pi q))=1$, so $q\in\{0,1\}$. An $\mathcal S$-invariant gate path stays in $P_{10}$, so none
+    joins $I$ to $Z^{\otimes 10}$.
 \end{proof}
 
 \begin{lemma}[Index of a two-site standard form]
@@ -1676,31 +1438,17 @@
     be unitaries with $\ell,r>0$ (so $\ell r=d^2$). Then the MPU generated by
     the standard-form tensor built from $(u,v)$, and any tensor on pairs of
     sites equipped with two-site standard-form data with gates $(u,v)$, has
-    exact index
-    \begin{align}
-        \operatorname{ind} & =\log_2\frac{r}{d}.
-    \end{align}
+    index $\operatorname{ind}=\log_2(r/d)$.
     % Source lines: paper_v2.tex 603--622 and 681--688.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:index,lem:mpu_standard_form_cfii_and_block_obstruction,lem:mpu_supplied_half_factor_minimality,lem:mpu_supplied_four_spin_source_comparison}
-    By Lemma~\ref{lem:mpu_standard_form_cfii_and_block_obstruction} there is a
-    canonical-form-II representative $W_0$ on pairs of sites carrying
-    two-site standard-form data for $(u,v)$ with the same positive-length
-    periodic operators. By
-    Lemma~\ref{lem:mpu_supplied_four_spin_source_comparison}, $W_0$ is simple
-    on the pair-site chain, and by
-    Lemma~\ref{lem:mpu_supplied_half_factor_minimality} its right source rank
-    equals $r[W_0]=dr$. Evaluating the canonical-form-II index formula on
-    $W_0$ at blocking length one yields
-    \begin{align}
-        \operatorname{ind}(W_0) & =\log_2\frac{r[W_0]}{d^2}
-        =\log_2\frac{dr}{d^2}=\log_2\frac{r}{d},
-    \end{align}
-    which agrees with the index of any tensor generating the same periodic
-    operators at all positive lengths.
+    By Lemma~\ref{lem:mpu_standard_form_cfii_and_block_obstruction} some canonical-form-II tensor $W_0$ has
+    gates $(u,v)$ and the same periodic operators, hence the same index. By
+    Lemmas~\ref{lem:mpu_supplied_four_spin_source_comparison}
+    and~\ref{lem:mpu_supplied_half_factor_minimality} it is simple with right source rank $dr$, so
+    $\operatorname{ind}(W_0)=\log_2(dr/d^2)=\log_2(r/d)$.
 \end{proof}
 
 \begin{definition}[Pointwise-standard-form locus]
@@ -1762,52 +1510,32 @@
     % Source context: paper_v2.tex 867--950, at k_0 = 1.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_standard_form_gate_rank_index, thm:mpu_path_index_constant,
         lem:mpu_standard_form_gates_continuous_mod_local, thm:mpu_fundamental_gates_supplied,
         lem:mpu_simple_reduced_literal_standard_form}
-    The four locus closure properties follow immediately from unitarity of
-    two-site standard forms and
-    Lemma~\ref{lem:mpu_simple_reduced_literal_standard_form} for simple MPUs.
+    The locus has these properties by unitarity of two-site standard forms and
+    Lemma~\ref{lem:mpu_simple_reduced_literal_standard_form}.
 
-    For a continuous path $W(p)$ in the pointwise-standard-form locus, each
-    $W(p)$ has pointwise gates $u_0(p),v_0(p)$ of positive ranks
-    $\ell(p),r(p)$ with $\ell(p)r(p)=d^2$. By
-    Lemma~\ref{lem:mpu_standard_form_gate_rank_index} and
-    Theorem~\ref{thm:mpu_path_index_constant},
-    \begin{align}
-        \log_2\frac{r(p)}{d} & =\operatorname{ind}W(p)
-        =\operatorname{ind}W(0)=\log_2\frac{r(0)}{d},
-    \end{align}
-    so $r(p)=r$ and $\ell(p)=\ell$ are constant on $[0,1]$. At lengths
-    $N=2,3$, the two-layer circuits
-    $V_{\mathrm{shift}}^{(N)}(v_0(p))U_{\mathrm{unshift}}^{(N)}(u_0(p))$ equal
-    the reindexed periodic operators $U_{\mathrm{reidx}}^{(N)}(W(p))$ obtained
-    from $U^{(N)}(W(p))$ by a fixed coordinate reindexing, and therefore depend
-    continuously on $p$. By
-    Lemma~\ref{lem:mpu_standard_form_gates_continuous_mod_local}, $u_0$ is
-    continuous modulo local unitaries $x\otimes y\in U(\ell)\otimes U(r)$.
-    Lemma~\cite[``Lifting paths continuous modulo local unitaries'']{QICLean2026Blueprint} produces a continuous unitary lift
-    $u(p)=(x(p)\otimes y(p))u_0(p)$, and setting
-    $v(p)=v_0(p)(y(p)^\dagger\otimes x(p)^\dagger)$ preserves every
-    positive-length periodic operator. Since
-    $U_{\mathrm{unshift}}^{(N)}(u(p))$ is unitary and continuous,
-    \begin{align}
+    The gates $u_0(p),v_0(p)$ of $W(p)$ have constant ranks, as $\ell(p)r(p)=d^2$ and
+    $\log_2(r(p)/d)=\operatorname{ind}W(p)=\operatorname{ind}W(0)$
+    (Lemma~\ref{lem:mpu_standard_form_gate_rank_index}, Theorem~\ref{thm:mpu_path_index_constant}). At $N=2,3$
+    \[
+        V_{\mathrm{shift}}^{(N)}(v_0(p))\,U_{\mathrm{unshift}}^{(N)}(u_0(p))=U_{\mathrm{reidx}}^{(N)}(W(p))
+    \]
+    is continuous, hence $u_0$ modulo $U(\ell)\otimes U(r)$
+    (Lemma~\ref{lem:mpu_standard_form_gates_continuous_mod_local}), and some $u(p)=(x(p)\otimes y(p))u_0(p)$ is continuous
+    \cite[``Lifting paths continuous modulo local unitaries'']{QICLean2026Blueprint}. So is
+    $v(p)=v_0(p)(y(p)^\dagger\otimes x(p)^\dagger)$, which keeps all periodic operators, since $v(p)\neq0$ and at $N=2,3$
+    \begin{align*}
         V_{\mathrm{shift}}^{(N)}(v(p))
          & =U_{\mathrm{reidx}}^{(N)}(W(p))\,
-        U_{\mathrm{unshift}}^{(N)}(u(p))^\dagger
-    \end{align}
-    is continuous at $N=2,3$; since $v(p)\neq0$, this implies continuity of
-    $v(p)$.
+        U_{\mathrm{unshift}}^{(N)}(u(p))^\dagger.
+    \end{align*}
 
-    For a continuous path $\mathcal U(p)$ of simple MPUs, apply the result to
-    the continuous blocked path $\mathcal U(p)_2$. At each $p$,
-    Lemma~\ref{lem:mpu_simple_reduced_literal_standard_form} provides a
-    reduced representative $\mathcal V(p)$ with the same positive-length
-    operators and two-site standard-form data on $\mathcal V(p)_2$; equality
-    of indices matches the ranks and Theorem~\ref{thm:mpu_fundamental_gates_supplied}
-    gauges those data onto $(u(p),v(p))$.
+    For simple $\mathcal U(p)$, apply this to $\mathcal U(p)_2$ and take $\mathcal V(p)$ from
+    Lemma~\ref{lem:mpu_simple_reduced_literal_standard_form}. Its ranks agree, as the indices do, and
+    Theorem~\ref{thm:mpu_fundamental_gates_supplied} gauges its gates onto $(u(p),v(p))$.
 \end{proof}
 
 \begin{definition}[Pointwise-standard-form strict equivalence and symmetric gate paths]
@@ -1855,42 +1583,22 @@
               unblocked symmetric gate path of ranks $(\ell,r)$ between $W_1$
               and $W_2$.
     \end{enumerate}
-    This establishes Lemma~\ref{lem:equivalent-symmetry} without extra
-    blocking ($k=1$) for arbitrary finite-chain symmetries when the path
+    This is the criterion of Lemma~\ref{lem:equivalent-symmetry} without
+    blocking for arbitrary finite-chain symmetries when the path
     remains in the pointwise-standard-form locus; see
     \cite{gap:mpu_symmetry_path_criterion_blocking}.
     % Source context: paper_v2.tex 1369--1379.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_unblocked_coruvSF_pointwise_standard_form,lem:mpu_standard_form_gate_rank_index,thm:mpu_fundamental_gates_supplied,lem:mpu_symmetry_path_criterion_reverse}
-    Since every tensor in the pointwise-standard-form locus is an MPU,
-    forgetting the pointwise standard-form constraint yields ordinary strict
-    equivalence.
+    Lemma~\ref{lem:mpu_unblocked_coruvSF_pointwise_standard_form} gives continuous unitary gates of fixed ranks
+    $(\ell',r')$ for $\gamma$. At the ends equal indices (Lemma~\ref{lem:mpu_standard_form_gate_rank_index}) and
+    $\ell'r'=d^2=\ell r=\ell_2r_2$ give $(\ell',r')=(\ell,r)=(\ell_2,r_2)$, and
+    Theorem~\ref{thm:mpu_fundamental_gates_supplied} gauges the data of $W_1$ and $W_2$ onto these gates.
 
-    For the forward direction,
-    Lemma~\ref{lem:mpu_unblocked_coruvSF_pointwise_standard_form} produces
-    fixed ranks $(\ell',r')$ and continuous unitary gates $u(p),v(p)$ whose
-    two-site standard forms match $U^{(N)}(\gamma(p))$ at every $N\geq1$. At
-    $p=0$ and $p=1$, equality of indices
-    (Lemma~\ref{lem:mpu_standard_form_gate_rank_index}) together with
-    $\ell'r'=d^2=\ell r=\ell_2r_2$ forces $(\ell',r')=(\ell,r)=(\ell_2,r_2)$,
-    and Theorem~\ref{thm:mpu_fundamental_gates_supplied} gauges the supplied
-    standard-form data of $W_1$ and $W_2$ onto $(u(0),v(0))$ and
-    $(u(1),v(1))$. Because $\mathcal S$ acts at positive lengths, matching
-    periodic operators transfers $\mathcal S$-invariance from $\gamma(p)$ to
-    the gate-built tensors.
-
-    Conversely, given an unblocked symmetric gate path $(u(p),v(p))$, pad to
-    bond dimension $D'=D_1+dr+D_2$ and concatenate the three continuous legs
-    of Lemma~\ref{lem:mpu_symmetry_path_criterion_reverse}: the half-factor
-    interpolation from $W_1$ to the gate-built tensor at $p=0$, the
-    gate-built path for $p\in[0,1]$, and the half-factor interpolation at
-    $p=1$ to $W_2$. Every point of all three legs generates the same
-    positive-length operators as the gate-built tensor at some $p\in[0,1]$,
-    hence stays inside both the pointwise-standard-form locus and the
-    $\mathcal S$-invariant set.
+    Conversely, pad to bond dimension $D'=D_1+dr+D_2$ and join the gate-built path to both ends by
+    Lemma~\ref{lem:mpu_symmetry_path_criterion_reverse}, through tensors with the operators of gate-built ones.
 \end{proof}
 
 \begin{lemma}[Continuous reduction to a padded canonical-form tensor at fixed periodic operators]
@@ -1908,27 +1616,19 @@
     \cite{gap:mpu_symmetry_path_criterion_blocking}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpu_canonical_form_ii}
-    Proceed by strong induction on the bond dimension $D$. If $W$ is
-    irreducible, normalizing both $W$ and $R$ to canonical form~II yields
-    invertible virtual gauges $X_1,X_2\in\mathrm{GL}_D(\C)$ and fundamental
-    uniqueness supplies a unitary virtual gauge $z\in U(D)$ with
-    $z(X_1 W X_1^{-1})z^\dagger=X_2 R X_2^{-1}$. Setting
-    $G=X_2^{-1}z X_1\in\mathrm{GL}_D(\C)$ gives $G W G^{-1}=R$, and
-    connecting $G$ to $\Id$ along a continuous path in $\mathrm{GL}_D(\C)$
-    joins $W$ to $R$ without changing any periodic operator. If $W$ is
-    reducible, a nontrivial invariant orthogonal projection splits $W$ by a
-    unitary gauge into block-upper-triangular form with diagonal blocks
-    $W_1,W_2$ and off-diagonal block $C$. Linearly scaling $(1-t)C\to 0$
-    preserves all periodic operators and produces $W_1\oplus W_2$. Because
-    the transfer map of the normalized flattening of an MPU cannot have
-    nonzero eigenvalues on two orthogonal blocks simultaneously, one diagonal
-    block generates zero periodic operators at every $N\ge 1$. Linearly
-    scaling that zero-operator block to $0$ (after swapping blocks by a
-    unitary gauge if necessary) reduces to a smaller-bond MPU matching
-    $U^{(N)}(R)$, to which the induction hypothesis applies.
+    Induct on $D$. If $W$ is irreducible, gauges to canonical form~II and fundamental uniqueness give $R=GWG^{-1}$, and a path
+    in $\mathrm{GL}_D(\C)$ joins $G$ to $\Id$. If $W$ is reducible, a unitary gauge gives the first form of
+    \[
+        \begin{pmatrix} W_1 & C \\ 0 & W_2 \end{pmatrix}
+        \rightsquigarrow
+        \begin{pmatrix} W_1 & 0 \\ 0 & W_2 \end{pmatrix}
+        \rightsquigarrow
+        \begin{pmatrix} W_1 & 0 \\ 0 & 0 \end{pmatrix}.
+    \]
+    One block, say $W_2$, has zero periodic operators, as the normalized transfer map of an MPU cannot have
+    nonzero eigenvalues on two orthogonal blocks. Scale $C$ and $W_2$ to $0$ and induct on $W_1$.
 \end{proof}
 
 \begin{lemma}[Strict equivalence from a symmetric MPU path and equivalence-relation properties]
@@ -1954,18 +1654,11 @@
     See \cite{gap:mpu_symmetry_path_criterion_blocking}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_same_mpo_set_pad_bond}
-    Pad $W_1$, $W_2$, and $\gamma(p)$ to bond dimension $M=\max(D_1,D_2,D)$.
-    Applying Lemma~\ref{lem:mpu_same_mpo_set_pad_bond} at $p=0$ and $p=1$
-    joins the padded tensors $W_1\oplus 0_{M-D_1}$ to $\gamma(0)\oplus 0_{M-D}$
-    and $\gamma(1)\oplus 0_{M-D}$ to $W_2\oplus 0_{M-D_2}$ without changing any
-    positive-length periodic operator, hence preserving both unitarity and
-    $\mathcal S$-invariance; concatenating the three paths yields strict
-    equivalence. Transitivity pads two witnessing paths to the common maximum
-    bond dimension, concatenates them, and applies the first item; symmetry
-    reverses the path parameter $p\mapsto 1-p$.
+    After padding to bond dimension $M=\max(D_1,D_2,D)$, Lemma~\ref{lem:mpu_same_mpo_set_pad_bond} joins $W_1$
+    to $\gamma(0)$ and $\gamma(1)$ to $W_2$ at fixed periodic operators. Transitivity follows by concatenating
+    two padded paths, symmetry by reversal.
 \end{proof}
 
 \begin{lemma}[Unconditional invariance of the conjugation case under strict equivalence]
@@ -1982,18 +1675,12 @@
     \cite{gap:mpu_symmetry_path_criterion_blocking}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_strict_equiv_of_mpo_path,lem:mpu_symmetry_path_criterion_forward,cor:equiv-under-conjugation}
-    Replace $W_1,W_2$ by reduced canonical-form-II representatives via
-    Lemma~\ref{lem:mpu_strict_equiv_of_mpo_path}, and extract a blocked
-    continuous conjugation-invariant gate path from
-    Lemma~\ref{lem:mpu_symmetry_path_criterion_forward}. Because the
-    conjugation gauge sign $X\overline X\in\{1,-1\}$ is preserved under
-    blocking and determines the Case~I/II branch of any standard form
-    (Lemma~\ref{cor:equiv-under-conjugation}), connectedness of the Case~I/II
-    partition along continuous gate paths forces $(u_1,v_1)$ and $(u_2,v_2)$
-    into the same case.
+    The case is given by the sign $X\overline X\in\{1,-1\}$ (Lemma~\ref{cor:equiv-under-conjugation}), which
+    blocking preserves. It is constant along the gate path of
+    Lemma~\ref{lem:mpu_symmetry_path_criterion_forward} between reduced canonical-form-II representatives
+    (Lemma~\ref{lem:mpu_strict_equiv_of_mpo_path}).
 \end{proof}
 
 \begin{lemma}[Unblocked path criterion for conjugation when one rank is odd]
@@ -2019,12 +1706,9 @@
     \leanok
     \uses{conjphs,lem:mpu_symmetry_path_criterion_reverse,thm:mpu_conjugation_odd_rank_if}
     The ``if'' direction is Lemma~\ref{lem:mpu_symmetry_path_criterion_reverse}.
-    Conversely, strict equivalence under conjugation fixes the one-site
-    determinant and hence $\det(u_1v_1)=\det(u_2v_2)$ by Theorem~\ref{conjphs}.
-    As in Lemma~\ref{thm:mpu_conjugation_odd_rank_if}, gauging both standard
-    forms to real gates and matching the individual gate determinants produces
-    continuous families of real unitary gates joining standard forms of $W_1$
-    and $W_2$ through conjugation-invariant MPUs.
+    Conversely, $\det(u_1v_1)=\det(u_2v_2)$ by Theorem~\ref{conjphs}.
+    As in Lemma~\ref{thm:mpu_conjugation_odd_rank_if}, a gauge makes both standard
+    forms real with matching gate determinants, and real unitary gates join them.
 \end{proof}
 
 \begin{lemma}[The determinant on one standard-form site]
@@ -2049,25 +1733,17 @@
     % Source lines: paper_v2.tex 319--335, 603--617, 1406--1424.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Write $W^{ij}=\sum_k\overline{\mathcal U}^{ki}\otimes\mathcal U^{kj}$ for
-    the letters of the double layer, whose MPU on $N$ sites is
-    $U^{(N)\dagger}U^{(N)}$. For $N\geq2$ this is the identity, so
-    $\operatorname{tr}[(W^{ij})^N]=\delta_{ij}$. For $i\neq j$ a matrix whose
-    powers of exponent at least two are traceless is nilpotent, so
-    $\operatorname{tr}W^{ij}=0$. For $i=j$ the same applies to
-    $W^{ii}-(W^{ii})^2$, whose $N$-th power has trace
-    $\sum_m\binom Nm(-1)^m=0$, so
-    $\operatorname{tr}W^{ii}=\operatorname{tr}(W^{ii})^2=1$. Hence
-    $U^{(1)\dagger}U^{(1)}=\Id$.
-
-    On one standard-form site the shifted layer of $v$ closes on the same
-    site, so $U^{(1)}$ is $v$, conjugated by the exchanges of the two factors,
-    times $u$; taking determinants and exchanging the two rectangular factors
-    gives $\varepsilon\det(uv)$. Along a path of MPUs invariant under
-    conjugation, $U^{(1)}(p)$ is real and unitary, so $\det U^{(1)}(p)$ is a
-    continuous function with values $\pm1$, hence constant.
+\begin{proof}\leanok
+    Let $W^{ij}=\sum_k\overline{\mathcal U}^{ki}\otimes\mathcal U^{kj}$. For $N\geq2$, $U^{(N)}$ is unitary, so
+    $\operatorname{tr}[(W^{ij})^N]=\delta_{ij}$. For $i\neq j$ this makes $W^{ij}$ nilpotent, so
+    $\operatorname{tr}W^{ij}=0$. Also $W^{ii}-(W^{ii})^2$ is nilpotent, as its $N$-th power has trace
+    $\sum_m\binom Nm(-1)^m=0$, so $\operatorname{tr}W^{ii}=\operatorname{tr}(W^{ii})^2=1$. Hence
+    $U^{(1)\dagger}U^{(1)}=\Id$. On one standard-form site,
+    \begin{tnmath}
+        \[ U^{(1)} = \tn{ \times & \\ \gatev & \\ \times & \\ \gateu & }, \qquad \det U^{(1)} = \varepsilon\det(uv). \]
+    \end{tnmath}
+    Along a path of conjugation-invariant MPUs $\det U^{(1)}(p)$ is continuous with values $\pm1$, hence
+    constant.
 \end{proof}
 
 \begin{theorem}[Conjugation symmetry when one source rank is odd]
@@ -2080,27 +1756,18 @@
     \uses{prop1conj,corconj,thm:mpu_conjugation_odd_rank_if,lem:mpu_conjugation_one_site_determinant}
     Suppose that either $r$ or $\ell$ is odd. Two conjugation-invariant MPUs
     $\mathcal U_1$ and $\mathcal U_2$ are strictly equivalent under
-    conjugation if and only if
-    \begin{align}
-        \det(u_1v_1) & =\det(u_2v_2).
-    \end{align}
+    conjugation if and only if $\det(u_1v_1)=\det(u_2v_2)$.
     The ``only if'' direction does not use that one rank is odd. The MPUs are
     given by tensors in canonical form on pairs of sites with standard forms
-    $u_i,v_i$; no canonical form II is assumed.
+    $u_i,v_i$.
     % Source lines: paper_v2.tex 1401--1446.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The ``if'' direction is Lemma~\ref{thm:mpu_conjugation_odd_rank_if}.
-    Conversely, by Lemma~\ref{lem:mpu_conjugation_one_site_determinant} a
-    strict equivalence under conjugation preserves the determinant
-    $\varepsilon\det(u_iv_i)$ of the MPU on one standard-form site, and
-    $\varepsilon$ depends only on the physical dimension. The source derives
-    this direction from continuous standard-form unitaries along the path,
-    which are available only after blocking, where the invariant is trivial;
-    reading the determinant off the MPU avoids them, see
-    \cite{gap:mpu_symmetry_path_criterion_blocking}.
+\begin{proof}\leanok
+    The ``if'' direction is Lemma~\ref{thm:mpu_conjugation_odd_rank_if}. Conversely, strict equivalence preserves
+    $\varepsilon\det(u_iv_i)$ by Lemma~\ref{lem:mpu_conjugation_one_site_determinant}, where $\varepsilon$ depends
+    only on $d$. The gate path of the source exists only after blocking, where the invariant is
+    trivial~\cite{gap:mpu_symmetry_path_criterion_blocking}.
 \end{proof}
 
 \begin{lemma}[Conjugation symmetry when one source rank is odd, the ``if'' direction]
@@ -2120,27 +1787,19 @@
         \mathbb C^r$ as an operator on $\mathbb C^\ell\otimes\mathbb C^r$ through
     the swap of the two factors, its determinant is invariant under the gauge
     $u\mapsto(x\otimes y)u$, $v\mapsto v(y^\dagger\otimes x^\dagger)$. If
-    either $r$ or $\ell$ is odd and
-    \begin{align}
-        \det(u_1v_1) & =\det(u_2v_2),
-    \end{align}
+    either $r$ or $\ell$ is odd and $\det(u_1v_1)=\det(u_2v_2)$,
     then $\mathcal U_1$ and $\mathcal U_2$ are strictly equivalent under
     conjugation. This is the ``if'' direction of
     Theorem~\ref{conjphs}.
     % Source lines: paper_v2.tex 1406--1446.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Since one rank is odd, only Case I of Lemma~\ref{corconj} occurs, and a
-    gauge makes $u_i,v_i$ real. The determinants of real unitary gates are
-    $\pm1$, and $\det(u_iv_i)$ is their product. If $\det u_1=-\det u_2$, a
-    gauge $O_\ell\otimes\Id_r$ with $r$ odd, or $\Id_\ell\otimes O_r$ with
-    $\ell$ odd, where $O$ flips one coordinate, changes the signs of both
-    determinants of $u_2,v_2$. Lemma~\cite[``Paths of orthogonal matrices'']{QICLean2026Blueprint}
-    joins the gates by real unitary gates, whose MPUs are invariant under
-    conjugation by Lemma~\ref{prop1conj}, and
-    Lemma~\ref{lem:mpu_symmetry_path_criterion_reverse} concludes.
+\begin{proof}\leanok
+    Only Case I of Lemma~\ref{corconj} occurs, so a gauge makes $u_i,v_i$ real. If $\det u_1=-\det u_2$, a
+    gauge $O_\ell\otimes\Id_r$ with $r$ odd, or $\Id_\ell\otimes O_r$ with $\ell$ odd, where $O$ flips one
+    coordinate, changes the signs of both $\det u_2$ and $\det v_2$. By
+    Lemma~\cite[``Paths of orthogonal matrices'']{QICLean2026Blueprint} real unitary gates join them, with
+    invariant MPUs by Lemma~\ref{prop1conj}; apply Lemma~\ref{lem:mpu_symmetry_path_criterion_reverse}.
 \end{proof}
 
 \begin{corollary}[Equivalence of conjugation-symmetric MPUs after blocking]
@@ -2153,7 +1812,7 @@
         MPOTensor.det_doubledV_submatrix}
     \leanok
     \discussion{5713}
-    \uses{thm:mpu_conjugation_odd_rank_if,thm:mpu_conjugation_even_rank_if,corconj,def:mpu_coherent_family_equivalent_symmetry}
+    \uses{thm:mpu_conjugation_odd_rank_if,thm:mpu_conjugation_even_rank_if,corconj,def:equivalent-symmetry}
     Let $\mathcal U_1$ and $\mathcal U_2$ be conjugation-invariant tensors in
     canonical form II on the same physical dimension $d$, whose standard forms
     have the same ranks $r$ and $\ell$. If either $r$ or $\ell$ is odd, then
@@ -2163,25 +1822,16 @@
     % Source lines: paper_v2.tex 1450--1460.
 \end{corollary}
 
-\begin{proof}
-    \leanok
-    Since one rank is odd, a gauge makes both standard forms real
-    (Lemma~\ref{corconj}). The two-site block has the standard form
-    \begin{align}
-        u^{(2)}_{11',22'} & =v_{1'2}u_{11'}u_{22'},
-                          & v^{(2)}_{11',22'}       & =v_{1'2},
-    \end{align}
-    with ranks $\ell d$ and $dr$. Through fixed identifications of the
-    coordinate spaces, $\det u^{(2)}=(\det v)^{r\ell}(\det u)^{2r\ell}$ and
-    $\det v^{(2)}=c(\det v)^{d^2}$, where the sign $c$ depends only on the
-    identifications. As $\det u,\det v=\pm1$ and $r\ell=d^2$, the product
-    $\det(u^{(2)}v^{(2)})$ equals $c$ for both tensors. If $d$ is odd, one of
-    $\ell d$ and $dr$ is odd and
-    Lemma~\ref{thm:mpu_conjugation_odd_rank_if} applies to the two-site
-    blocks. If $d$ is even, both new ranks are even, $\det u^{(2)}=1$ and
-    $\det v^{(2)}=c$ for both tensors, and
-    Lemma~\ref{thm:mpu_conjugation_even_rank_if} applies in Case I. Either way
-    the blocks of four sites are strictly equivalent under conjugation.
+\begin{proof}\leanok
+    By Lemma~\ref{corconj} a gauge makes both standard forms real. The two-site block has the gates
+    \begin{tnmath}
+        \begin{equation} u^{(2)} = \tn{ \linel & \gatev & & \liner \\ \gateu & & \gateu & }, \qquad v^{(2)} = \tn{ | & \gatev & & | } \label{eq:mpu_two_site_gates} \end{equation}
+    \end{tnmath}
+    of ranks $\ell d$ and $dr$, with $\det u^{(2)}=(\det v)^{r\ell}(\det u)^{2r\ell}$ and
+    $\det v^{(2)}=c(\det v)^{d^2}$ for a common sign $c$. As $\det u,\det v=\pm1$ and $r\ell=d^2$,
+    $\det(u^{(2)}v^{(2)})=c$. If $d$ is odd, so is $\ell d$ or $dr$, and
+    Lemma~\ref{thm:mpu_conjugation_odd_rank_if} applies. If $d$ is even, $\det u^{(2)}=1$ and
+    $\det v^{(2)}=c$, and Lemma~\ref{thm:mpu_conjugation_even_rank_if} applies in Case I.
 \end{proof}
 
 \begin{lemma}[Determinants of orthogonal Kronecker products]
@@ -2194,18 +1844,15 @@
     indexed by finite sets of cardinalities $m$ and $n$. For every even
     integer $k\geq0$, $\det(O)^k=1$. Over an integral domain one also has
     $\det(O)\in\{1,-1\}$. If $m$ and $n$ are even, then
-    \begin{align}
-        \det(O\otimes O') & =\det(O)^n\det(O')^m=1.
-    \end{align}
+    $\det(O\otimes O')=\det(O)^n\det(O')^m=1$.
     In \cite{Cirac2017MPU}, these identities give the orthogonal determinant
     calculation.
     % Source: paper_v2.tex lines 1464--1477.
 \end{lemma}
 
 \begin{proof}\leanok
-    Taking determinants in $OO^T=\Id$ gives $\det(O)^2=1$, and the same holds
-    for $O'$. The determinant of a Kronecker product is
-    $\det(O)^n\det(O')^m$; both powers are one when $m$ and $n$ are even.
+    $OO^T=\Id$ gives $\det(O)^2=1$, and the same holds
+    for $O'$. Insert this in $\det(O\otimes O')=\det(O)^n\det(O')^m$.
 \end{proof}
 
 \begin{lemma}[Determinant of a symplectic Kronecker product]
@@ -2214,56 +1861,15 @@
     \leanok
     Let $S$ and $S'$ preserve the standard symplectic forms on spaces of
     dimensions $2p$ and $2q$ over a commutative ring. Then
-    \begin{align}
-        \det(S\otimes S') & =\det(S)^{2q}\det(S')^{2p}=1.
-    \end{align}
-    No positivity assumption on either dimension is needed. This theorem
-    uses the standard symplectic form; the interleaved form in
-    \cite{Cirac2017MPU} requires a separate change of coordinates before
-    this calculation applies to its matrices.
+    $\det(S\otimes S')=\det(S)^{2q}\det(S')^{2p}=1$.
+    The interleaved form in
+    \cite{Cirac2017MPU} becomes the standard symplectic form by a change of coordinates.
     % Source: paper_v2.tex lines 1464--1477.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since each symplectic determinant equals one, the Kronecker determinant
-    formula gives both identities.
+    Symplectic matrices have determinant one.
 \end{proof}
-
-\begin{theorem}[Strict conjugation equivalence for even source ranks]
-    \label{prop:conjsym-strict-equiv}
-    \notready
-    \discussion{5713}
-    \uses{prop1conj, corconj, lem:equivalent-symmetry, thm:mpu_conjugation_even_rank_if}
-    Suppose $r$ and $\ell$ are even. Two conjugation-invariant MPUs in the
-    standard forms of Lemma~\ref{corconj} are strictly equivalent under
-    conjugation if and only if they belong to the same case and
-    \begin{align}
-        \det(u_1) & =\det(u_2), &
-        \det(v_1) & =\det(v_2).
-    \end{align}
-    The ``if'' direction is
-    Lemma~\ref{thm:mpu_conjugation_even_rank_if}. For the ``only if''
-    direction, strict equivalence of two-site blocks unconditionally preserves
-    the Case~I/II class and the product $\det(u_i)\det(v_i)$
-    (Lemmas~\ref{lem:mpu_conjugation_one_site_determinant}
-    and~\ref{lem:mpu_conjugation_even_rank_gate_path_iff}), while the separate
-    determinants $\det(u_i)$ and $\det(v_i)$ are equivalent to the existence
-    of an unblocked conjugation-invariant gate path
-    (Lemma~\ref{lem:mpu_conjugation_even_rank_gate_path_iff}) and,
-    equivalently, to the existence of a conjugation-invariant path remaining
-    in the pointwise-standard-form locus
-    (Lemma~\ref{lem:mpu_conjugation_even_rank_pointwise_standard_form_iff},
-    with the identity versus brickwork controlled-$Z$ obstruction in
-    Corollary~\ref{cor:mpu_conjugation_id_cz_pointwise_standard_form_obstruction});
-    for unrestricted continuous conjugation-invariant paths the
-    separate-determinant obstruction is false
-    (Corollary~\ref{cor:mpu_conjugation_unrestricted_refutations}), and strict
-    conjugation equivalence is classified instead by the case and total
-    determinant $\det(u_1 v_1)=\det(u_2 v_2)$
-    (Theorem~\ref{thm:mpu_conjugation_even_rank_unrestricted}), see
-    \cite{gap:mpu_symmetry_path_criterion_blocking}.
-    % Source lines: paper_v2.tex 1464--1546.
-\end{theorem}
 
 \begin{lemma}[Determinants along a conjugation-invariant gate path]
     \label{lem:mpu_conjugation_gate_path_determinants}
@@ -2278,29 +1884,25 @@
     continuous families of unitaries whose MPUs are invariant under conjugation.
     Let $x(p),y(p)$ be the unitaries of Lemma~\ref{prop1conj}, so that
     $\overline{u}u^\dagger=x\otimes y$. Then
-    \begin{align}
+    \begin{align*}
         J(u) & =\det(x)^{r/2}\det(y)^{\ell/2}\det(u)
-    \end{align}
+    \end{align*}
     does not depend on the choice of $x,y$, equals $\pm1$, and is the
     determinant of $u$ after the orthogonal or symplectic gauge fixing of
     Lemma~\ref{corconj}; similarly for $v$ with the conjugate weight. Both are
     constant in $p$. In particular, if $u(0),v(0)$ and $u(1),v(1)$ are both in
     the orthogonal form, or both in the symplectic form, then
-    $\det u(0)=\det u(1)$ and $\det v(0)=\det v(1)$. This is the step of the
-    ``only if'' direction of Theorem~\ref{prop:conjsym-strict-equiv} that
-    follows the symmetry path criterion.
+    $\det u(0)=\det u(1)$ and $\det v(0)=\det v(1)$. These are the invariants
+    of \cite[Theorem~VI.6]{Cirac2017MPU}, which hold along paths of gates and
+    not along every path of MPUs.
     % Source lines: paper_v2.tex 1500--1534.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Writing $x=U^T\Lambda U$, $y=V^T\Lambda'V$ with $U,V$ unitary and
-    $\Lambda,\Lambda'$ equal to $\Id$ or $\Sigma$, the gate $(U\otimes V)u$ is in
-    the normal form and $\det\big((U\otimes V)u\big)=\det(U)^r\det(V)^\ell\det
-        u=J(u)$, since $\det x=\det(U)^2$. Its determinant is real and unimodular, so
-    $J(u)=\pm1$. Locally, $x$ and $y$ are read off continuously from entries of
-    $\overline uu^\dagger$, so $J(u(p))$ is continuous in $p$, hence constant.
-    No continuous choice of $x(p),y(p)$ along the whole path is needed.
+\begin{proof}\leanok
+    Let $x=U^T\Lambda U$ and $y=V^T\Lambda'V$ with $U,V$ unitary and $\Lambda,\Lambda'$ equal to $\Id$ or
+    $\Sigma$. Then $(U\otimes V)u$ is in the normal form, with real unimodular determinant
+    $\det(U)^r\det(V)^\ell\det u=J(u)$, since $\det x=\det(U)^2$. Locally $x$ and $y$ are read off continuously
+    from $\overline uu^\dagger$, so $J(u(p))$ is continuous, hence constant.
 \end{proof}
 
 \begin{lemma}[Gate-path characterization and strict case invariance for even ranks]
@@ -2324,21 +1926,12 @@
     % Source context: paper_v2.tex 1480--1546.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_conjugation_gate_path_determinants,thm:mpu_conjugation_even_rank_if,cor:equiv-under-conjugation}
-    Strict equivalence of the two-site blocks under conjugation yields
-    equivalence under the conjugation symmetry family with blocking length two
-    and trivial ancillas, so Lemma~\ref{cor:equiv-under-conjugation} forces
-    the same case. For the gate-path equivalence, the ``if'' direction
-    interpolates the real or symplectic gates as in
-    Lemma~\ref{thm:mpu_conjugation_even_rank_if}. Conversely, along any
-    continuous conjugation-invariant gate path joining standard forms
-    $(u(0),v(0))$ and $(u(1),v(1))$ of $W_1$ and $W_2$, the endpoint gates are
-    related to $(u_i,v_i)$ by local unitary gauges $a_i\otimes b_i$. Those
-    gauges preserve both the Case~I/II branch and the gauge-invariant
-    quantities $J(u(0))=\det(u_1)$, $J(u(1))=\det(u_2)$, $J'(v(0))=\det(v_1)$,
-    and $J'(v(1))=\det(v_2)$, which are constant along the path by
+    The first claim is Lemma~\ref{cor:equiv-under-conjugation} with blocking length two and trivial ancillas. For
+    ``if'', interpolate as in Lemma~\ref{thm:mpu_conjugation_even_rank_if}. Conversely, local gauges $a_i\otimes b_i$
+    relate the ends of a gate path to $(u_i,v_i)$ and preserve the case and $J(u(0))=\det(u_1)$, $J(u(1))=\det(u_2)$,
+    $J'(v(0))=\det(v_1)$, $J'(v(1))=\det(v_2)$, constant by
     Lemma~\ref{lem:mpu_conjugation_gate_path_determinants}.
 \end{proof}
 
@@ -2362,10 +1955,10 @@
     whose endpoints generate the same positive-length periodic operators as
     $W_1$ and $W_2$ if and only if
     $(u_1,v_1)$ and $(u_2,v_2)$ lie in the same normal-form case and satisfy
-    \begin{align}
+    \begin{align*}
         \det(u_1) & =\det(u_2), &
         \det(v_1) & =\det(v_2).
-    \end{align}
+    \end{align*}
     Consequently, whenever $\det(u_1)\neq\det(u_2)$ or
     $\det(v_1)\neq\det(v_2)$, every continuous conjugation-invariant path
     joining $W_1$ and $W_2$ must leave the pointwise-standard-form locus at
@@ -2374,21 +1967,11 @@
     % Source context: paper_v2.tex 1480--1546.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_symmetry_path_criterion_pointwise_standard_form,lem:mpu_conjugation_even_rank_gate_path_iff}
-    By Lemma~\ref{lem:mpu_symmetry_path_criterion_pointwise_standard_form},
-    any continuous conjugation-invariant path in the pointwise-standard-form
-    locus joining $W_1$ and $W_2$ yields an unblocked conjugation-invariant
-    gate path; conversely, building the standard-form tensors along an
-    unblocked conjugation-invariant gate path produces a continuous
-    conjugation-invariant path inside the pointwise-standard-form locus.
-    Combining this equivalence with
-    Lemma~\ref{lem:mpu_conjugation_even_rank_gate_path_iff} proves the
-    biconditional. If $\det(u_1)\neq\det(u_2)$ or $\det(v_1)\neq\det(v_2)$,
-    the endpoints $p=0,1$ already belong to the pointwise-standard-form locus,
-    so any continuous conjugation-invariant path between them must violate
-    membership at some $p\in(0,1)$.
+    By Lemma~\ref{lem:mpu_symmetry_path_criterion_pointwise_standard_form}, invariant paths in the locus give and
+    come from invariant gate paths; apply Lemma~\ref{lem:mpu_conjugation_even_rank_gate_path_iff}. The endpoints lie
+    in the locus.
 \end{proof}
 
 \begin{corollary}[Pointwise-standard-form obstruction between identity and brickwork controlled-$Z$]
@@ -2413,17 +1996,9 @@
 \begin{proof}
     \leanok
     \uses{lem:mpu_conjugation_even_rank_pointwise_standard_form_iff}
-    Both $(\Id,\Id)$ and $(\mathrm{CZ},\mathrm{CZ})$ are real orthogonal
-    unitaries on $\mathbb C^2\otimes\mathbb C^2$ with even ranks
-    $\ell=r=2$, so both lie in Case~I. The two-site standard form with
-    $u=v=\Id$ generates the identity operator at every positive length, while
-    \begin{align}
-        \det(\Id) & =1\neq-1=\det(\mathrm{CZ}).
-    \end{align}
-    Applying
-    Lemma~\ref{lem:mpu_conjugation_even_rank_pointwise_standard_form_iff}
-    yields $p\in(0,1)$ at which $\gamma(p)$ leaves the pointwise-standard-form
-    locus.
+    $(\Id,\Id)$ and $(\mathrm{CZ},\mathrm{CZ})$ are real, so both lie in Case~I, with $\ell=r=2$, and
+    $\det(\Id)=1\neq-1=\det(\mathrm{CZ})$. Apply
+    Lemma~\ref{lem:mpu_conjugation_even_rank_pointwise_standard_form_iff}.
 \end{proof}
 
 \begin{corollary}[Strict conjugation classification on the pointwise-standard-form locus at even ranks]
@@ -2485,7 +2060,7 @@
 
 \begin{lemma}[Algebraic, continuity, and real-unitarity properties of diagonal and sandwich MPOs]
     \label{lem:mpu_sandwich_and_commutator_toolkit}
-    \lean{MPOTensor.mpo_braRightMul_piKronecker,
+    \lean{MPOTensor.mpo_braRightMul,
         MPOTensor.continuous_mulTensor,
         MPOTensor.mpo_diagBondTensor,
         MPOTensor.continuous_twoSiteSandwich,
@@ -2513,11 +2088,11 @@
               \end{align}
         \item The two-site sandwich tensor depends continuously on $(v,Z)$,
               satisfies
-              \begin{align}
-                  U^{(N)}(\mathcal S_{e,u,v}(Z))
-                   & =V_{\mathrm{shift}}(v)\,U^{(N)}(Z)\,U_{\mathrm{unshift}}(u)
-                  \label{eq:mpu_two_site_sandwich_eval}
-              \end{align}
+              \begin{tnmath}
+                  \begin{equation} U^{(N)}(\mathcal S_{e,u,v}(Z)) = V_{\mathrm{shift}}(v)\,U^{(N)}(Z)\,U_{\mathrm{unshift}}(u)
+                      = \tn{ \cdots & \gatev & & \cdots \\ \onring{Z} & & \onring{Z} & \\ \gateu & & \gateu & }
+                      \label{eq:mpu_two_site_sandwich_eval} \end{equation}
+              \end{tnmath}
               under the two-site configuration pairing whenever $v$ is unitary,
               and defines a conjugation-invariant MPU whenever $u,v$ are real
               unitaries and every $U^{(N)}(Z)$ ($N\ge 1$) is real and unitary.
@@ -2541,24 +2116,14 @@
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpu_diag_bond_and_sandwich}
-    Transposing right physical multiplication reduces it to left physical
-    multiplication. Continuity of tensor composition follows from finite
-    polynomial entry formulas. Expanding the cyclic trace of
-    $T_{\iota,w}$ collapses the bond sum onto
-    $g_x=\iota(\sigma_x)$, giving (\ref{eq:mpu_diag_bond_eval}).
-    Composing the standard-form evaluation for $(e_*,v)$ with reindexing and
-    right physical multiplication yields (\ref{eq:mpu_two_site_sandwich_eval}),
-    from which unitarity and entrywise reality follow by closure under
-    products. Permutation conjugation and layer factor extraction hold
-    entrywise. Finally, $\overline U=U P_\pi$ transforms
-    entrywise conjugation of
-    $U^{\otimes N}\operatorname{diag}(d)(U^{\otimes N})^\dagger$ into
-    conjugation of $\operatorname{diag}(\overline d)$ by
-    $P_\pi^{\otimes N}$, establishing real unitarity under the
-    given weight symmetry.
+    The cyclic trace of $T_{\iota,w}$ forces $g_x=\iota(\sigma_x)$, which is (\ref{eq:mpu_diag_bond_eval}), and the
+    standard-form evaluation for $(e_*,v)$ gives (\ref{eq:mpu_two_site_sandwich_eval}). Permutation conjugation
+    and the factors of a layer are read off entrywise. As $\overline U=U P_\pi$, complex conjugation of
+    $U^{\otimes N}\operatorname{diag}(d)(U^{\otimes N})^\dagger$ replaces $\operatorname{diag}(d)$ by
+    $P_\pi^{\otimes N}\operatorname{diag}(\overline d)(P_\pi^{\otimes N})^\dagger$, which is $\operatorname{diag}(d)$ by
+    the weight symmetry.
 \end{proof}
 
 \begin{definition}[Case~I single-entry diagonal sign-flip gates]
@@ -2590,12 +2155,11 @@
               $X:[0,1]\to\mathcal M_{\ell^2}$ of bond-dimension-$\ell^2$ real
               unitary MPO tensors on $I_\ell\times I_r$
               satisfying $U^{(N)}(X(0))=\Id$ and
-              \begin{align}
-                  U^{(N)}(X(1))
-                   & =\bigl(\tau_{\mathrm{shift}}^* D_V^{\otimes N}\bigr)
-                  D_U^{\otimes N}
-                  \label{eq:mpu_case_i_sign_flip_target}
-              \end{align}
+              \begin{tnmath}
+                  \begin{equation} U^{(N)}(X(1)) = \bigl(\tau_{\mathrm{shift}}^* D_V^{\otimes N}\bigr) D_U^{\otimes N}
+                      = \tn{ \cdots & \onrl{D_V} & & \cdots \\ \onlr{D_U} & & \onlr{D_U} & }
+                      \label{eq:mpu_case_i_sign_flip_target} \end{equation}
+              \end{tnmath}
               for every $N\ge 1$.
         \item Consequently, for any canonical-form tensors $W_1,W_2$ on pairs
               of sites carrying real two-site standard forms $(u,v)$ and
@@ -2605,32 +2169,27 @@
     See \cite{gap:mpu_symmetry_path_criterion_blocking}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_sandwich_and_commutator_toolkit, lem:mpu_strict_equiv_of_mpo_path}
-    Real unitarity and determinant $-1$ for $D_U,D_V$ are immediate from their
-    single $-1$ diagonal entries. Define the bond-$\ell$ diagonal bond tensor
-    $T$ with index map $(a,b)\mapsto a$ and weight $-1$ when $a<\beta$ and
-    $b=0$ (and $1$ otherwise), and let
-    $M=P_{(a\mapsto a+1\bmod\ell)}\otimes\Id_r$. Since $r$ is even,
-    $\det(M)=(\operatorname{sgn}\pi)^r=1$, so
-    Lemma~\cite[``Paths of orthogonal matrices'']{QICLean2026Blueprint} gives a continuous path
-    $\gamma_M:[0,1]\to SO(\ell r)$ from $\Id$ to $M$. Set
-    $X(t)=(T\cdot\gamma_M(t))(T\cdot\gamma_M(t)^\dagger)$. By
-    Lemma~\ref{lem:mpu_sandwich_and_commutator_toolkit}, $X(t)$ is continuous,
-    real, and unitary with $U^{(N)}(X(0))=U^{(N)}(T)^2=\Id$, and at $t=1$ the
-    mod-$2$ wraparound identity
-    \begin{align}
+    Let $T$ be the bond-$\ell$ diagonal tensor with index map $(a,b)\mapsto a$ and weight $-1$ when $a<\beta$
+    and $b=0$, else $1$, and let $M=P_{(a\mapsto a+1\bmod\ell)}\otimes\Id_r$. As $r$ is even,
+    $\det(M)=(\operatorname{sgn}\pi)^r=1$, so a path $\gamma_M$ joins $\Id$ to $M$ in $SO(\ell r)$
+    \cite[``Paths of orthogonal matrices'']{QICLean2026Blueprint}. Set
+    $X(t)=(T\cdot\gamma_M(t))(T\cdot\gamma_M(t)^\dagger)$:
+    \begin{tnmath}
+        \[ U^{(N)}(X(t)) = \tn[trace]{ T & T & \cdots & T \\ \gamma_M & \gamma_M & \cdots & \gamma_M \\ T & T & \cdots & T \\
+                \gamma_M^\dagger & \gamma_M^\dagger & \cdots & \gamma_M^\dagger }. \]
+    \end{tnmath}
+    By Lemma~\ref{lem:mpu_sandwich_and_commutator_toolkit}, $X(t)$ is real and unitary with
+    $U^{(N)}(X(0))=U^{(N)}(T)^2=\Id$; at $t=1$
+    \begin{align*}
         \mathbf 1_{a<\beta\wedge b=0}
         +\mathbf 1_{(a+1)\bmod\ell<(\beta+1)\bmod\ell\wedge b=0}
          & \equiv \mathbf 1_{a=\ell-1\wedge b=0}
         +\mathbf 1_{\beta=\ell-1\wedge b=0} \pmod 2
-    \end{align}
-    evaluates $U^{(N)}(X(1))$ to (\ref{eq:mpu_case_i_sign_flip_target}).
-    Sandwiching $X(t)$ between $v$ and $u$ via
-    Lemma~\ref{lem:mpu_sandwich_and_commutator_toolkit} joins $W_1$ to $W_2$
-    through conjugation-invariant MPUs, giving strict equivalence by
-    Lemma~\ref{lem:mpu_strict_equiv_of_mpo_path}.
+    \end{align*}
+    gives (\ref{eq:mpu_case_i_sign_flip_target}). The sandwich~(\ref{eq:mpu_two_site_sandwich_eval}) of $X(t)$
+    joins $W_1$ to $W_2$ (Lemma~\ref{lem:mpu_strict_equiv_of_mpo_path}).
 \end{proof}
 
 \begin{definition}[Case~II symplectic intertwiner, block-swap reflections, and bond-$2$ tensor]
@@ -2680,34 +2239,23 @@
               $\det(R_{\ell,r})\in\{1,-1\}$.
         \item $S_U$ is a real self-adjoint involutive unitary of determinant
               $-1$ commuting with both $R_{\ell,r}$ and $J_\ell\otimes J_r$.
-        \item $U^{(N)}(W_0)$ is real and unitary and satisfies
-              \begin{align}
-                  \bigl(\tau_{\mathrm{shift}}^* R_{r,\ell}^{\otimes N}\bigr)
-                  R_{\ell,r}^{\otimes N}
-                   & =U^{(N)}(W_0).
-                  \label{eq:mpu_case_ii_w0_factorization}
-              \end{align}
+        \item $U^{(N)}(W_0)$ is real and unitary and equals $(\tau_{\mathrm{shift}}^* R_{r,\ell}^{\otimes N})R_{\ell,r}^{\otimes N}$,
+              \begin{tnmath}
+                  \begin{equation} \tn{ \cdots & \onrl{R_{r,\ell}} & & \cdots \\ \onlr{R_{\ell,r}} & & \onlr{R_{\ell,r}} & }
+                      = \tn{ \onring{W_0} & & \onring{W_0} & }. \label{eq:mpu_case_ii_w0_factorization} \end{equation}
+              \end{tnmath}
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_sandwich_and_commutator_toolkit}
-    The identities for $R_{\ell,r}$ lift entrywise from the $4\times 4$
-    symplectic intertwiner $R$ (whose eigenvalues in the $U_y\otimes U_y$
-    basis are $r(a,b)$, giving $\det(R)=-1$ and hence
-    $\det(R_{\ell,r})=(-1)^{\ell r/4}\in\{1,-1\}$). Because $S_U$ acts as the
-    $2$-qubit swap inside block $(0,0)$ and as $\Id_4$ on all other blocks,
-    and the $2$-qubit swap commutes with both $R$ and $Y\otimes Y$, $S_U$ is a
-    real self-adjoint involution of determinant $-1$ commuting with $R_{\ell,r}$
-    and $J_\ell\otimes J_r$. Since $U_y^\dagger\overline{U_y}=X$ and
-    $\overline{r(\bar a,\bar b)}=-(-1)^{a+b}r(a,b)$, the cyclic sign factors
-    telescope around $\mathbb Z_N$, so
-    Lemma~\ref{lem:mpu_sandwich_and_commutator_toolkit} shows that
-    $U^{(N)}(W_0)$ is real and unitary. Diagonalizing both factors of the
-    left-hand side of (\ref{eq:mpu_case_ii_w0_factorization}) by
-    $U_{\mathrm{site}}^{\otimes N}$ and shifting the single-qubit $U_y$
-    factors by one site matches $U^{(N)}(W_0)$.
+    The identities for $R_{\ell,r}$ lift from the $4\times 4$ matrix $R$, with eigenvalues $r(a,b)$ in the
+    $U_y\otimes U_y$ basis; so $\det(R)=-1$ and $\det(R_{\ell,r})=(-1)^{\ell r/4}$. $S_U$ is the two-qubit
+    swap, which commutes with $R$ and $Y\otimes Y$, in one block and $\Id_4$ elsewhere. By
+    $U_y^\dagger\overline{U_y}=X$ and $\overline{r(\bar a,\bar b)}=-(-1)^{a+b}r(a,b)$ the cyclic signs telescope, so
+    $U^{(N)}(W_0)$ is real and unitary
+    (Lemma~\ref{lem:mpu_sandwich_and_commutator_toolkit}). For~(\ref{eq:mpu_case_ii_w0_factorization}), diagonalize
+    both factors by $U_{\mathrm{site}}^{\otimes N}$ and shift the $U_y$ by one site.
 \end{proof}
 
 \begin{lemma}[Case~II bond-$16$ real commutator sign-flip path]
@@ -2738,104 +2286,82 @@
     See \cite{gap:mpu_symmetry_path_criterion_blocking}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_case_ii_sign_flip_building_blocks, lem:mpu_case_i_sign_flip,
         lem:mpu_sandwich_and_commutator_toolkit, lem:mpu_strict_equiv_of_mpo_path}
-    Let $M_1=\Id_{\ell r/4}\otimes(Z\otimes Z)\in SO(\ell r)$ and let $\pi$
-    be the involution flipping both bits $(a,b)\mapsto(\bar a,\bar b)$ in each
-    block, so that $U_{\mathrm{site}}^\dagger M_1 U_{\mathrm{site}}=P_\pi$;
-    connect $\Id$ to $M_1$ by a continuous path $\gamma_{M_1}$ in
-    $SO(\ell r)$ via Lemma~\cite[``Paths of orthogonal matrices'']{QICLean2026Blueprint}. Let
-    $A$ be the bond-$4$ tensor obtained by conjugating the diagonal bond
-    tensor with index $\iota(p)=(a,\tilde a)\in I_2^2$
-    (where $(\tilde a,\tilde b)$ is the image of $(a,b)$ under $S_U$) and
-    fourth-root-of-unity weights $w(p,(a',\tilde a'))$ satisfying
-    $\overline{w(\pi(p),(\bar a',\bar{\tilde a'}))}=w(p,(a',\tilde a'))$ and
-    \begin{align}
+    Let $\pi$ flip both bits of $(a,b)$ in each block, so $P_\pi=U_{\mathrm{site}}^\dagger M_1 U_{\mathrm{site}}$ with
+    $M_1=\Id_{\ell r/4}\otimes(Z\otimes Z)$, and join $\Id$ to $M_1$ by $\gamma_{M_1}$ in $SO(\ell r)$
+    (Lemma~\cite[``Paths of orthogonal matrices'']{QICLean2026Blueprint}). Let $A$ be the conjugated bond-$4$
+    diagonal tensor with index $\iota(p)=(a,\tilde a)$, where $S_U$ maps $(a,b)$ to $(\tilde a,\tilde b)$, and
+    fourth-root-of-unity weights with $\overline{w(\pi(p),(\bar a',\bar{\tilde a'}))}=w(p,(a',\tilde a'))$ and
+    \begin{align*}
         w(p,(a',\tilde a'))\,\overline{w(\pi(p),(\bar a',\bar{\tilde a'}))}
          & =r(b,a')\,\overline{r(\tilde b,\tilde a')}\,
         \overline{\phi(a,\tilde a)}\,\phi(a',\tilde a')
-    \end{align}
-    with $\phi(a,s)=1$ if $a=s$ and $i$ otherwise. By
-    Lemma~\ref{lem:mpu_sandwich_and_commutator_toolkit}, $A$ and its conjugate
-    weight tensor $\overline A$ generate real unitary MPOs, so the
-    bond-dimension-$16$ commutator path
-    $C(t)=(A\cdot\gamma_{M_1}(t))(\overline A\cdot\gamma_{M_1}(t)^\dagger)$ is
-    continuous, real, and unitary, equals $\Id$ at $t=0$, and telescopes at
-    $t=1$ (since $U_{\mathrm{site}}$ commutes with $S_U$ and the $\phi$
-    factors cancel around $\mathbb Z_N$) to
-    (\ref{eq:mpu_case_ii_commutator_target}).
+    \end{align*}
+    where $\phi(a,s)=1$ if $a=s$, else $i$; $\overline A$ has weights $\overline w$. By
+    Lemma~\ref{lem:mpu_sandwich_and_commutator_toolkit},
+    $C(t)=(A\cdot\gamma_{M_1}(t))(\overline A\cdot\gamma_{M_1}(t)^\dagger)$ is real and unitary, with
+    $U^{(N)}(C(0))=\Id$. As $U_{\mathrm{site}}$ commutes with $S_U$ and the $\phi$ cancel around $\mathbb Z_N$, $C(1)$
+    gives (\ref{eq:mpu_case_ii_commutator_target}).
 
-    For the strict equivalence, factor $u=R_{\ell,r}u_T$ and
-    $v=v_T R_{r,\ell}$ with real unitaries $u_T,v_T$ by
-    Lemma~\cite[``Reduction of the symplectic case to real matrices'']{QICLean2026Blueprint}, so that
-    $V_{\mathrm{shift}}(v)U_{\mathrm{unshift}}(u)
-        =V_{\mathrm{shift}}(v_T)U^{(N)}(W_0)U_{\mathrm{unshift}}(u_T)$ by
-    (\ref{eq:mpu_case_ii_w0_factorization}). Concatenate three continuous
-    conjugation-invariant sandwich paths via
-    Lemmas~\ref{lem:mpu_sandwich_and_commutator_toolkit}
-    and~\ref{lem:mpu_strict_equiv_of_mpo_path}: first insert $X(t)$ from
-    Lemma~\ref{lem:mpu_case_i_sign_flip} on the left of $W_0$ to reach
-    $V_{\mathrm{shift}}(v_T D_V)D_U^{\otimes N}U^{(N)}(W_0)U_{\mathrm{unshift}}(u_T)$;
-    second deform $(D_U,D_V)$ to $(S_U,S_V)$ inside the determinant-$-1$
-    component of the orthogonal group by
-    Lemma~\cite[``Paths of orthogonal matrices'']{QICLean2026Blueprint}; third insert $C(t)$ on
-    the left of $S_U^{\otimes N}U^{(N)}(W_0)$ to commute $S_U^{\otimes N}$
-    past $W_0$, yielding
-    $V_{\mathrm{shift}}(v_T S_V)U^{(N)}(W_0)U_{\mathrm{unshift}}(S_U u_T)
-        =V_{\mathrm{shift}}(v S_V)U_{\mathrm{unshift}}(S_U u)$ since $S_U$ and
-    $S_V$ commute with $R_{\ell,r}$ and $R_{r,\ell}$ by
-    Lemma~\ref{lem:mpu_case_ii_sign_flip_building_blocks}.
+    With $u=R_{\ell,r}u_T$ and $v=v_T R_{r,\ell}$, $u_T,v_T$ real unitary
+    (Lemma~\cite[``Reduction of the symplectic case to real matrices'']{QICLean2026Blueprint}),
+    (\ref{eq:mpu_case_ii_w0_factorization}) gives the first operator below. Insert $X(t)$ from
+    Lemma~\ref{lem:mpu_case_i_sign_flip}, deform $(D_U,D_V)$ to $(S_U,S_V)$ in determinant $-1$, and commute
+    $S_U^{\otimes N}$ past $W_0$ by $C(t)$:
+    \begin{tnmath}
+        \[ \tn{ \cdots & \gvT & & \cdots \\ \onring{W_0} & & \onring{W_0} & \\ \guT & & \guT & }
+            \rightsquigarrow \tn{ \cdots & \gvT & & \cdots \\ \linel & \onrl{D_V} & & \liner \\ \onlr{D_U} & & \onlr{D_U} & \\ \onring{W_0} & & \onring{W_0} & \\ \guT & & \guT & }
+            \rightsquigarrow \tn{ \cdots & \gvT & & \cdots \\ \linel & \onrl{S_V} & & \liner \\ \onlr{S_U} & & \onlr{S_U} & \\ \onring{W_0} & & \onring{W_0} & \\ \guT & & \guT & }
+            \rightsquigarrow \tn{ \cdots & \gvT & & \cdots \\ \linel & \onrl{S_V} & & \liner \\ \onring{W_0} & & \onring{W_0} & \\ \onlr{S_U} & & \onlr{S_U} & \\ \guT & & \guT & }. \]
+    \end{tnmath}
+    The last is the circuit of $(S_Uu,vS_V)$ (Lemma~\ref{lem:mpu_case_ii_sign_flip_building_blocks}); apply
+    Lemma~\ref{lem:mpu_strict_equiv_of_mpo_path}.
 \end{proof}
 
-\begin{theorem}[Unrestricted strict conjugation classification for even source ranks]
-    \label{thm:mpu_conjugation_even_rank_unrestricted}
+\begin{theorem}[Strict conjugation equivalence for even source ranks]
+    \label{prop:conjsym-strict-equiv}
     \lean{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq_of_even}
     \leanok
-    \discussion{7019}
+    \discussion{5713}
     \uses{corconj,def:strictly-equivalent-symmetry}
     Suppose $\ell$ and $r$ are even, and let $W_1,W_2$ be canonical-form
-    conjugation-invariant tensors on pairs of sites admitting two-site
-    standard forms $(u_1,v_1)$ and $(u_2,v_2)$ of ranks $(\ell,r)$. Then $W_1$
-    and $W_2$ are strictly equivalent under complex conjugation if and only if
-    $(u_1,v_1)$ and $(u_2,v_2)$ belong to the same case of
-    Lemma~\ref{corconj} and
+    conjugation-invariant tensors on pairs of sites with two-site standard
+    forms $(u_1,v_1)$ and $(u_2,v_2)$ of ranks $(\ell,r)$. Then $W_1$ and $W_2$
+    are strictly equivalent under conjugation if and only if they belong to the
+    same case of Lemma~\ref{corconj} and
     \begin{align}
-        \det(u_1 v_1) & =\det(u_2 v_2),
-        \label{eq:mpu_conjugation_even_rank_unrestricted_det}
+        \det(u_1)\det(v_1) & =\det(u_2)\det(v_2),
+        \label{eq:mpu_conjsym_strict_equiv_det}
     \end{align}
-    where each product $u_i v_i$ is square-indexed via the factor exchange
-    $I_\ell\times I_r\simeq I_r\times I_\ell$.
-    This supersedes the separate-determinant criterion printed in
-    Theorem~\ref{prop:conjsym-strict-equiv}; see
+    where $\det(u_i)\det(v_i)$ is the determinant of the square matrix
+    $u_iv_i$, formed with the exchange $\C^\ell\otimes\C^r\simeq\C^r\otimes\C^\ell$.
+
+    In \cite[Theorem~VI.6]{Cirac2017MPU} the two determinants are required to
+    agree separately. That condition is sufficient but not necessary: a path
+    through MPUs of longer range changes the signs of $\det(u)$ and $\det(v)$
+    together (Lemmas~\ref{lem:mpu_case_i_sign_flip}
+    and~\ref{lem:mpu_case_ii_sign_flip}), and
+    Corollary~\ref{cor:mpu_conjugation_unrestricted_refutations} exhibits it
+    between the identity and the brickwork circuit of controlled-$Z$ gates. The
+    separate determinants are invariants of paths of gates
+    (Lemma~\ref{lem:mpu_conjugation_even_rank_gate_path_iff}); see
     \cite{gap:mpu_symmetry_path_criterion_blocking}.
-    % Source context: paper_v2.tex 1480--1546.
+    % Source lines: paper_v2.tex 1464--1546.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_same_case_of_strict_conjugation_equiv,lem:mpu_conjugation_one_site_determinant,corconj,thm:mpu_conjugation_even_rank_if,lem:mpu_case_i_sign_flip,lem:mpu_case_ii_sign_flip,lem:mpu_strict_equiv_of_mpo_path,lem:mpu_conjugation_gate_path_determinants,thm:mpu_standard_form_canonical_representative}
-    Necessity of the same Case~I/II branch is
-    Lemma~\ref{lem:mpu_same_case_of_strict_conjugation_equiv}, and necessity
-    of (\ref{eq:mpu_conjugation_even_rank_unrestricted_det}) is
-    Lemma~\ref{lem:mpu_conjugation_one_site_determinant}. Conversely, gauge
-    both standard forms into the orthogonal (Case~I) or symplectic (Case~II)
-    normal form $(u_1',v_1')$ and $(u_2',v_2')$ by Lemma~\ref{corconj}. In
-    both cases $\det(u_i'),\det(v_i')\in\{1,-1\}$
-    (Lemma~\ref{lem:mpu_conjugation_gate_path_determinants}), and
-    $\det(u_1')\det(v_1')=\det(u_2')\det(v_2')$ by
-    (\ref{eq:mpu_conjugation_even_rank_unrestricted_det}). If
-    $\det(u_1')=\det(u_2')$, then $\det(v_1')=\det(v_2')$ and
-    Lemma~\ref{thm:mpu_conjugation_even_rank_if} gives strict equivalence. If
-    $\det(u_1')=-\det(u_2')$, then also $\det(v_1')=-\det(v_2')$; applying
-    Lemma~\ref{lem:mpu_case_i_sign_flip} in Case~I or
-    Lemma~\ref{lem:mpu_case_ii_sign_flip} in Case~II (with canonical-form
-    midpoint from Lemma~\ref{thm:mpu_standard_form_canonical_representative})
-    strictly connects $W_1$ to a tensor with flipped signs
-    $(-\det(u_1'),-\det(v_1'))=(\det(u_2'),\det(v_2'))$, and
-    Lemma~\ref{thm:mpu_conjugation_even_rank_if} together with transitivity
-    (Lemma~\ref{lem:mpu_strict_equiv_of_mpo_path}) completes the path to $W_2$.
+    Necessity is Lemmas~\ref{lem:mpu_same_case_of_strict_conjugation_equiv}
+    and~\ref{lem:mpu_conjugation_one_site_determinant}. Conversely, gauge to the normal forms $(u_i',v_i')$ of
+    Lemma~\ref{corconj}, with $\det(u_i'),\det(v_i')\in\{1,-1\}$
+    (Lemma~\ref{lem:mpu_conjugation_gate_path_determinants}) and
+    $\det(u_1')\det(v_1')=\det(u_2')\det(v_2')$. If $\det(u_1')\ne\det(u_2')$,
+    Lemma~\ref{lem:mpu_case_i_sign_flip} in Case~I or Lemma~\ref{lem:mpu_case_ii_sign_flip} in Case~II joins $W_1$ to a
+    canonical-form tensor (Lemma~\ref{thm:mpu_standard_form_canonical_representative}) with determinants
+    $\det(u_2'),\det(v_2')$. Now apply Lemma~\ref{thm:mpu_conjugation_even_rank_if} and transitivity
+    (Lemma~\ref{lem:mpu_strict_equiv_of_mpo_path}).
 \end{proof}
 
 \begin{corollary}[Strict conjugation equivalence of identity and brickwork controlled-$Z$, and refutations]
@@ -2845,19 +2371,17 @@
         MPOTensor.not_unblocked_symmetry_path_criterion_conjugation}
     \leanok
     \discussion{7019}
-    \uses{thm:mpu_conjugation_even_rank_unrestricted,cor:mpu_conjugation_id_cz_pointwise_standard_form_obstruction,lem:mpu_conjugation_even_rank_gate_path_iff}
+    \uses{prop:conjsym-strict-equiv,cor:mpu_conjugation_id_cz_pointwise_standard_form_obstruction,lem:mpu_conjugation_even_rank_gate_path_iff}
     On $\mathbb C^2\otimes\mathbb C^2$:
     \begin{enumerate}
         \item Any two canonical-form tensors carrying the real two-site
               standard forms $(\Id,\Id)$ and $(\mathrm{CZ},\mathrm{CZ})$ are
               strictly equivalent under complex conjugation.
         \item The separate-determinant necessity
-              $\det(u_1)=\det(u_2)$ and $\det(v_1)=\det(v_2)$ printed in
-              Theorem~\ref{prop:conjsym-strict-equiv} is false for
-              unrestricted conjugation-invariant paths.
-        \item The unblocked forward direction of
-              Lemma~\ref{lem:equivalent-symmetry} fails for complex
-              conjugation: there exist canonical-form conjugation-invariant
+              $\det(u_1)=\det(u_2)$ and $\det(v_1)=\det(v_2)$ stated in
+              \cite[Theorem~VI.6]{Cirac2017MPU} is false.
+        \item The forward direction of Lemma~\ref{lem:equivalent-symmetry}
+              with $m=k=1$ fails for complex conjugation: there exist canonical-form conjugation-invariant
               tensors on $\mathbb C^2\otimes\mathbb C^2$ that are strictly
               equivalent under complex conjugation while admitting no
               continuous conjugation-invariant unblocked gate path joining
@@ -2867,18 +2391,12 @@
     % Source context: paper_v2.tex 1369--1379 and 1480--1546.
 \end{corollary}
 
-\begin{proof}
-    \leanok
-    \uses{thm:mpu_conjugation_even_rank_unrestricted,lem:mpu_conjugation_even_rank_gate_path_iff,thm:mpu_standard_form_canonical_representative}
-    Both $(\Id,\Id)$ and $(\mathrm{CZ},\mathrm{CZ})$ are real (Case~I) with
-    $\det(\Id\cdot\Id)=1=\det(\mathrm{CZ}\cdot\mathrm{CZ})$, so
-    Theorem~\ref{thm:mpu_conjugation_even_rank_unrestricted} proves strict
-    conjugation equivalence. Constructing canonical-form representatives via
-    Lemma~\ref{thm:mpu_standard_form_canonical_representative}, the mismatch
-    $\det(\Id)=1\neq-1=\det(\mathrm{CZ})$ refutes the printed
-    separate-determinant claim, and by
-    Lemma~\ref{lem:mpu_conjugation_even_rank_gate_path_iff} rules out any
-    continuous unblocked conjugation-invariant gate path between them.
+\begin{proof}\leanok
+    \uses{prop:conjsym-strict-equiv,lem:mpu_conjugation_even_rank_gate_path_iff,thm:mpu_standard_form_canonical_representative}
+    The gates are real and $\det(\Id\cdot\Id)=1=\det(\mathrm{CZ}\cdot\mathrm{CZ})$, so
+    Theorem~\ref{prop:conjsym-strict-equiv} applies to canonical-form representatives
+    (Lemma~\ref{thm:mpu_standard_form_canonical_representative}). But $\det(\Id)=1\neq-1=\det(\mathrm{CZ})$, which
+    proves~(2) and, by Lemma~\ref{lem:mpu_conjugation_even_rank_gate_path_iff}, excludes an unblocked gate path.
 \end{proof}
 
 \begin{lemma}[Strict conjugation equivalence for even source ranks, the ``if'' direction]
@@ -2897,28 +2415,24 @@
     this applies to their two-site blocks. Read the determinants of $u_i$ and $v_i$ through one
     identification of $\mathbb C^\ell\otimes\mathbb C^r$ with
     $\mathbb C^d\otimes\mathbb C^d$. If
-    \begin{align}
+    \begin{align*}
         \det(u_1) & =\det(u_2), &
         \det(v_1) & =\det(v_2),
-    \end{align}
+    \end{align*}
     then $\mathcal U_1$ and $\mathcal U_2$ are strictly equivalent under
     conjugation. This is the ``if'' direction of
-    Theorem~\ref{prop:conjsym-strict-equiv}; the ``only if'' direction is false for
-    unrestricted paths (Theorem~\ref{thm:mpu_conjugation_even_rank_unrestricted}), see
-    \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    \cite[Theorem~VI.6]{Cirac2017MPU}; by
+    Theorem~\ref{prop:conjsym-strict-equiv} the product of the two determinants
+    already suffices.
     % Source lines: paper_v2.tex 1480--1546.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    In Case I, Lemma~\cite[``Paths of orthogonal matrices'']{QICLean2026Blueprint} joins the real
-    gates. In Case II, Lemma~\cite[``Reduction of the symplectic case to real matrices'']{QICLean2026Blueprint} writes
-    $u_i=(\Id_{r\ell/4}\otimes R)\widetilde u_i$ and
-    $v_i=\widetilde v_i(\Id_{r\ell/4}\otimes R)$ with $\widetilde u_i,
-        \widetilde v_i$ real and of equal determinants. Joining them by real gates
-    keeps the symplectic form along the path. In both cases the gates
-    generate MPUs invariant under conjugation by Lemma~\ref{prop1conj}, and
-    Lemma~\ref{lem:mpu_symmetry_path_criterion_reverse} concludes.
+\begin{proof}\leanok
+    In Case I, Lemma~\cite[``Paths of orthogonal matrices'']{QICLean2026Blueprint} joins the real gates. In Case
+    II, Lemma~\cite[``Reduction of the symplectic case to real matrices'']{QICLean2026Blueprint} writes
+    $u_i=(\Id_{r\ell/4}\otimes R)\widetilde u_i$ and $v_i=\widetilde v_i(\Id_{r\ell/4}\otimes R)$; join the real
+    $\widetilde u_i,\widetilde v_i$, of equal determinants. The MPUs are invariant by Lemma~\ref{prop1conj}; apply
+    Lemma~\ref{lem:mpu_symmetry_path_criterion_reverse}.
 \end{proof}
 
 \begin{lemma}[Equivalence under conjugation]
@@ -2934,7 +2448,7 @@
     % direction; the "only if" direction uses the preservation of the case
     % under blocking. Documented in
     % docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex.
-    \uses{corconj,def:mpu_coherent_family_equivalent_symmetry,thm:mpu_conjugation_same_case_equiv_if,lem:mpu_symmetry_path_criterion_forward}
+    \uses{corconj,def:equivalent-symmetry,thm:mpu_conjugation_same_case_equiv_if,lem:mpu_symmetry_path_criterion_forward}
     Let $\mathcal U_1$ and $\mathcal U_2$ be simple conjugation-invariant
     tensors in canonical form II on the same physical dimension, whose standard
     forms have the same even ranks $r$ and $\ell$. Then $\mathcal U_1$ and
@@ -2946,22 +2460,11 @@
     % Source lines: paper_v2.tex 1548--1567.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The two cases exclude each other: $\overline uu^\dagger=x\otimes y$
-    determines $x$ up to a phase, and its partial transpose on the first factor
-    is $x^T\otimes y=\pm\,x\otimes y$ according to the case. For the ``only
-    if'' direction, equivalence with equal physical dimensions gives strict
-    equivalence of the blocks of $k$ sites with trivial ancillas. The forward
-    direction of the path criterion after blocking gives a continuous path of
-    gates on longer blocks, each generating a conjugation-invariant MPU and so
-    lying in one of the two cases. Along the path the partial transpose of the
-    continuous matrix $\overline uu^\dagger$ is either $+\overline uu^\dagger$
-    or $-\overline uu^\dagger$, so the case is constant. Finally, a unitary
-    $X$ with $\overline{\mathcal U_i^{jk}}=X^\dagger\mathcal U_i^{jk}X$ is a
-    conjugation gauge of every block, and the case of every standard form of
-    every block is the sign $X\overline X=\pm1$. So the original tensors are
-    in the same case.
+\begin{proof}\leanok
+    The partial transpose of $\overline uu^\dagger=x\otimes y$ on the first factor is $x^T\otimes y=\pm\,x\otimes y$. This
+    sign, the case, is constant along paths of invariant gates, which the forward path criterion gives between blocks of
+    equivalent tensors. The case of every block is the sign $X\overline X=\pm1$ of one unitary $X$ with
+    $\overline{\mathcal U_i^{jk}}=X^\dagger\mathcal U_i^{jk}X$, so the original tensors agree too.
 \end{proof}
 
 \begin{lemma}[Equivalence under conjugation, the ``if'' direction]
@@ -2972,7 +2475,7 @@
         MPOTensor.det_doubled_of_sign}
     \leanok
     \discussion{5713}
-    \uses{corconj,thm:mpu_conjugation_even_rank_if,def:mpu_coherent_family_equivalent_symmetry,cor:all-equivalent-under-conjugation}
+    \uses{corconj,thm:mpu_conjugation_even_rank_if,def:equivalent-symmetry,cor:all-equivalent-under-conjugation}
     Let $\mathcal U_1$ and $\mathcal U_2$ be tensors in canonical form II on
     the same physical dimension $d$, whose standard forms have the same even
     ranks $r$ and $\ell$. If both standard forms lie in Case I, or both in
@@ -2981,32 +2484,22 @@
     % Source lines: paper_v2.tex 1548--1567.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Gauge both standard forms into the normal form of their case. The
-    two-site block has the standard form
-    \begin{align}
-        u^{(2)}_{11',22'} & =v_{1'2}u_{11'}u_{22'},
-                          & v^{(2)}_{11',22'}       & =v_{1'2},
-    \end{align}
-    of ranks $\ell d$ and $dr$, which are even since $r\ell=d^2$ forces $d$
-    to be even. In Case I the gates $u^{(2)},v^{(2)}$ are real. In Case II,
-    using $\Sigma_\ell^2=-\Id$ and $\Sigma_r^2=-\Id$,
-    \begin{align}
-        \overline{u^{(2)}} & =\bigl((\Sigma_\ell\otimes\Id_d)\otimes
-        (\Id_d\otimes\Sigma_r)\bigr)u^{(2)},
-                           & \overline{v^{(2)}}                      & =v^{(2)}\bigl((\Id_d\otimes\Sigma_r)\otimes
-        (\Sigma_\ell\otimes\Id_d)\bigr),
-    \end{align}
-    and a relabelling of the coordinates of $\mathbb C^{\ell d}$ and
-    $\mathbb C^{dr}$ turns $\Sigma_\ell\otimes\Id_d$ and $\Id_d\otimes\Sigma_r$
-    into $\Sigma_{\ell d}$ and $\Sigma_{dr}$. In both cases
-    $\det u,\det v=\pm1$, so $\det u^{(2)}=(\det v)^{r\ell}(\det u)^{2r\ell}=1$,
-    and $\det v^{(2)}=c(\det v)^{d^2}=c$, where the sign $c$ depends only on
-    the fixed identifications of the coordinate spaces. Hence
-    Lemma~\ref{thm:mpu_conjugation_even_rank_if} applies to the two-site
-    blocks, and the blocks of four sites are strictly equivalent under
-    conjugation.
+\begin{proof}\leanok
+    For normal forms the two-site block has the gates~(\ref{eq:mpu_two_site_gates}) of ranks $\ell d$ and $dr$, even
+    since $r\ell=d^2$ makes $d$ even. In Case I they are real. In Case II, as $\Sigma_\ell^2=\Sigma_r^2=-\Id$,
+    \begin{tnmath}
+        \begin{align*}
+            \overline{u^{(2)}} & = \tn{ \linel & \gatevbar & & \liner \\ \gateubar & & \gateubar & }
+                = \tn{ \linel & \gatev & & \liner \\ \linel & \onr{\Sigma_r} & \onl{\Sigma_\ell} & \liner \\
+                    \onl{\Sigma_\ell} & \onr{\Sigma_r} & \onl{\Sigma_\ell} & \onr{\Sigma_r} \\ \gateu & & \gateu & }
+                = \tn{ \onl{\Sigma_\ell} & | & | & \onr{\Sigma_r} \\ \linel & \gatev & & \liner \\ \gateu & & \gateu & }, \\
+            \overline{v^{(2)}} & = \tn{ | & \gatevbar & & | } = \tn{ | & \gatev & & | \\ | & \onr{\Sigma_r} & \onl{\Sigma_\ell} & | },
+        \end{align*}
+    \end{tnmath}
+    and a relabelling turns $\Sigma_\ell\otimes\Id_d$ and $\Id_d\otimes\Sigma_r$ into $\Sigma_{\ell d}$ and
+    $\Sigma_{dr}$. As $\det u,\det v=\pm1$, $\det u^{(2)}=(\det v)^{r\ell}(\det u)^{2r\ell}=1$ and
+    $\det v^{(2)}=c(\det v)^{d^2}=c$ for a common sign $c$. Apply
+    Lemma~\ref{thm:mpu_conjugation_even_rank_if}.
 \end{proof}
 
 \begin{lemma}[Trace formula for the time-reversal sign]
@@ -3017,19 +2510,16 @@
     \uses{PropChiral}
     For a time-reversal-invariant MPU in standard form, the sign $\sigma$ of
     Lemma~\ref{PropChiral} is
-    \begin{align}
-        \sigma & =\frac1{d^2}\tr\!\left[\mathbb S_{12,34}
-            v_{23}u_{12}u_{34}v_{23}\right],
-    \end{align}
-    where $\mathbb S_{12,34}$ exchanges the pairs of sites $12$ and $34$.
+    \begin{tnmath}
+        \[ \sigma = \frac1{d^2}\,\tn[trace=y]{ : perm={3,4,1,2} & & & \\ | & v & & | \\ u & & u & \\ | & v & & | }. \]
+    \end{tnmath}
     % Source lines: paper_v2.tex 1588--1611.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{PropChiral,lem:mpu_supplied_time_reversal_sign}
-    Lemma~\ref{PropChiral} gives $r=\ell=d_0$, a unitary $x$ and a sign
-    $\sigma$ with
-    $v_{23}(u_{12}\otimes u_{34})=\sigma(x_{12}\otimes x_{34}^\dagger)v_{23}^\dagger$.
+    Lemma~\ref{PropChiral} gives $r=\ell=d_0$, a unitary $x$ and the sign
+    $\sigma$ of~\eqref{eq:mpu_time_reversal_gates}, and
     Lemma~\ref{lem:mpu_supplied_time_reversal_sign} identifies $\sigma$ with
     the normalized trace.
 \end{proof}
@@ -3039,38 +2529,24 @@
     \lean{MPOTensor.timeReversalTrace_gauge}
     \leanok
     Let $u,v\in\operatorname{End}(\C^d\otimes\C^d)$ and let
-    $x,y\in U(d)$. Set
-    \begin{align}
-        u' & =(x\otimes y)u,                 &
-        v' & =v(y^\dagger\otimes x^\dagger).
-    \end{align}
-    The four-site trace is unchanged:
-    \begin{align}
-        \tr\!\left[\mathbb S_{12,34}v'_{23}u'_{12}u'_{34}v'_{23}\right]
-         & =\tr\!\left[\mathbb S_{12,34}v_{23}u_{12}u_{34}v_{23}\right].
-    \end{align}
-    In particular, the trace expression in~(\ref{eq:sigma-from-trace}) is
+    $x,y\in U(d)$. For $u'=(x\otimes y)u$ and
+    $v'=v(y^\dagger\otimes x^\dagger)$,
+    \begin{tnmath}
+        \[ \tn[trace=y]{ : perm={3,4,1,2} & & & \\ | & v' & & | \\ u' & & u' & \\ | & v' & & | } = \tn[trace=y]{ : perm={3,4,1,2} & & & \\ | & v & & | \\ u & & u & \\ | & v & & | }, \]
+    \end{tnmath}
+    so the trace expression in~(\ref{eq:sigma-from-trace}) is
     invariant under the standard-form gauge.
     % Source proof: paper_v2.tex 1624--1630.
 \end{lemma}
 
 \begin{proof}\leanok
-    With $x_i$ and $y_i$ denoting the unitaries acting on site $i$, the gated factors are
-    $u'_{12}=x_1y_2u_{12}$, $u'_{34}=x_3y_4u_{34}$, and
-    $v'_{23}=v_{23}y_2^\dagger x_3^\dagger$.
-    Cancellation of $y_2^\dagger y_2$ and $x_3^\dagger x_3$ gives
-    $v'_{23}u'_{12}u'_{34}v'_{23}
-        =x_1y_4v_{23}u_{12}u_{34}v_{23}y_2^\dagger x_3^\dagger$,
-    since the outer-leg operators commute with $v_{23}$. The identity
-    $\mathbb S_{12,34}x_1y_4=x_3y_2\mathbb S_{12,34}$ then gives
-    \begin{align}
-        \tr\!\left[\mathbb S_{12,34}v'_{23}u'_{12}u'_{34}v'_{23}\right]
-         & =\tr\!\left[x_3y_2\mathbb S_{12,34}
-        v_{23}u_{12}u_{34}v_{23}y_2^\dagger x_3^\dagger\right]           \\
-         & =\tr\!\left[\mathbb S_{12,34}v_{23}u_{12}u_{34}v_{23}\right].
-    \end{align}
-    The last equality follows from cyclicity of the trace and unitarity of
-    $x$ and $y$.
+    Cancel the inner unitaries, move the outer ones through the exchange, and use the trace:
+    \begin{tnmath}
+        \[ \tn[trace=y, gap=.5]{ : perm={3,4,1,2} & & & \\ | & v & & | \\ | & \ons{y^\dagger} & \ons{x^\dagger} & | \\ \ons{x} & \ons{y} & \ons{x} & \ons{y} \\ u & & u & \\ | & v & & | \\ | & \ons{y^\dagger} & \ons{x^\dagger} & | }
+            = \tn[trace=y, gap=.5]{ : perm={3,4,1,2} & & & \\ \ons{x} & | & | & \ons{y} \\ | & v & & | \\ u & & u & \\ | & v & & | \\ | & \ons{y^\dagger} & \ons{x^\dagger} & | }
+            = \tn[trace=y, gap=.5]{ | & \ons{y} & \ons{x} & | \\ : perm={3,4,1,2} & & & \\ | & v & & | \\ u & & u & \\ | & v & & | \\ | & \ons{y^\dagger} & \ons{x^\dagger} & | }
+            = \tn[trace=y, gap=.5]{ : perm={3,4,1,2} & & & \\ | & v & & | \\ u & & u & \\ | & v & & | }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Well-definedness of the time-reversal sign]
@@ -3091,31 +2567,13 @@
 
 \begin{proof}\leanok
     \uses{eq:sigma-from-trace,lem:mpu_sigma_gauge_invariant,lem:mpu_source_time_reversal_sign_independent,SF}
-    Let $P$ exchange the two physical blocks. By
-    Lemma~\ref{lem:mpu_source_time_reversal_sign_independent}, the trace
-    expression of any standard form of a tensor $\mathcal W$ equals
-    $s(\mathcal W)=d^{-2}\tr[PW^{(2)}]$, which depends only on the MPU. It is
-    therefore unchanged by the gauge of Lemma~\ref{lem:mpu_sigma_gauge_invariant}
-    and by the choice of standard form. Let $\mathcal U$ be an MPU in standard
-    form, that is, with a simple canonical representative $\mathcal V$
-    generating the same operators; $\mathcal U$ itself need be neither simple
-    nor canonical. If its standard form is time-reversal invariant, apply
-    Lemma~\ref{eq:sigma-from-trace} to the standard form of $\mathcal V_2$; since
-    $\mathcal U_2$ and $\mathcal V_2$ generate the same MPU, this gives
-    $s(\mathcal U_2)=\sigma\in\{1,-1\}$.
-
-    Let $t\mapsto\mathcal U_t$, $t\in[0,1]$, be a continuous path of tensors,
-    not necessarily canonical, that stay in standard form and whose standard
-    forms remain time-reversal invariant. Blocking and
-    the periodic contraction are polynomial in the entries, so
-    $t\mapsto s(\mathcal U_{t,2})$ is continuous. It takes values in $\{1,-1\}$
-    on the connected interval, hence is constant. No continuous choice of
-    representatives or standard forms along the path is needed. Staying in
-    standard form is the source's requirement on the deformation: the standard
-    form is defined only through a simple tensor
-    \cite[lines~619--622]{Cirac2017MPU},
-    and the sign depends on the blocking level
-    \cite[lines~1633--1641]{Cirac2017MPU}.
+    The sign of any standard form of $\mathcal W$ is $s(\mathcal W)=d^{-2}\tr[PW^{(2)}]$ with the block exchange $P$
+    (Lemma~\ref{lem:mpu_source_time_reversal_sign_independent}), which depends only on the MPU, not on the gauge of
+    Lemma~\ref{lem:mpu_sigma_gauge_invariant}. For a simple canonical representative $\mathcal V$ of $\mathcal U$
+    Lemma~\ref{eq:sigma-from-trace} gives
+    $s(\mathcal U_2)=s(\mathcal V_2)=\sigma\in\{1,-1\}$. Along a path of time-reversal-invariant standard forms $s$ is
+    polynomial in the entries with values $\pm1$, hence constant. The path must keep the standard form
+    \cite[lines~619--622]{Cirac2017MPU}, as the sign depends on the blocking level \cite[lines~1633--1641]{Cirac2017MPU}.
 \end{proof}
 
 \begin{lemma}[Extraction of the sign from a supplied local equation]
@@ -3123,23 +2581,20 @@
     \lean{MPOTensor.timeReversalSign, MPOTensor.TwoSiteStandardFormData.timeReversalSign_eq_of_local_relation}
     \leanok
     \uses{def:mpu_supplied_two_site_standard_form}
-    Let $d>0$ and let $W$ have a supplied two-site standard form with square
+    Let $d>0$ and let $W$ have a given two-site standard form with square
     gates $u,v$ on $\mathbb C^d\otimes\mathbb C^d$. Define
-    $s(u,v)=d^{-2}\tr[\mathbb S_{12,34}v_{23}(u_{12}\otimes u_{34})v_{23}]$.
-    If a unitary $x$ and a scalar $\sigma$ satisfy
-    \begin{align}
-        v_{23}(u_{12}\otimes u_{34})
-         & =\sigma(x\otimes x^\dagger)v_{23}^\dagger,
-    \end{align}
-    then $s(u,v)=\sigma$. This is the local-equation extraction in
-    \cite[lines~1595--1610]{Cirac2017MPU} for the supplied standard form.
+    $s(u,v)=d^{-2}\tr[\mathbb S_{12,34}v_{23}(u_{12}\otimes u_{34})v_{23}]$, where $\mathbb S_{12,34}$ exchanges the pairs of sites $12$ and $34$.
+    If a unitary $x$ and a scalar $\sigma$ satisfy~\eqref{eq:mpu_time_reversal_gates},
+    then $s(u,v)=\sigma$. This is the extraction in
+    \cite[lines~1595--1610]{Cirac2017MPU} for the given standard form.
 \end{lemma}
 
 \begin{proof}\leanok
-    Multiply the local equation by $v_{23}$ and cancel
-    $v_{23}^\dagger v_{23}=\Id$. Exchange of the two physical pairs gives
-    $\tr[\mathbb S(x\otimes x^\dagger)]=\tr[xx^\dagger]=d^2$.
-    Division by the nonzero scalar $d^2$ gives the result.
+    Multiply the local equation by $v_{23}$ and use $v_{23}^\dagger v_{23}=\Id$ and $xx^\dagger=\Id$:
+    \begin{tnmath}
+        \[ \tn[trace=y]{ : perm={3,4,1,2} & & & \\ | & v & & | \\ u & & u & \\ | & v & & | } = \sigma\,\tn[trace=y]{ : perm={3,4,1,2} & & & \\ \onpair{x} & & \onpair{x^\dagger} & }
+            = \sigma\,\tn[trace=y]{ \onpair{x} & \\ \onpair{x^\dagger} & } = \sigma d^2. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Intrinsic trace and independence of standard-form representatives]
@@ -3147,28 +2602,25 @@
     \lean{MPOTensor.timeReversalPeriodicTrace, MPOTensor.intrinsicTimeReversalSign, MPOTensor.TwoSiteStandardFormData.timeReversalTrace_eq_periodicTrace, MPOTensor.TwoSiteStandardFormData.timeReversalSign_eq_intrinsic, MPOTensor.TwoSiteStandardFormData.timeReversalSign_eq_of_mpo_two_eq}
     \leanok
     \uses{def:mpu_supplied_two_site_standard_form}
-    Let $W$ have a supplied two-site standard form with square gates $u,v$
+    Let $W$ have a given two-site standard form with square gates $u,v$
     on $\mathbb C^d\otimes\mathbb C^d$. For exchange $P$ of the two physical
     blocks, define $s(W)=d^{-2}\tr[P U_W^{(2)}]$. Then $s(u,v)=s(W)$.
-    Consequently two supplied standard forms whose two-block
+    Consequently two standard forms whose two-block
     periodic operators agree have the same normalized sign expression,
-    including representatives in different bond dimensions. No canonical
-    source-factor comparison is required. This gives the independence
-    assertion of \cite[lines~1613--1627]{Cirac2017MPU} for the supplied
+    also in different bond dimensions. This is the independence
+    assertion of \cite[lines~1613--1627]{Cirac2017MPU} for
     square standard forms.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpu_supplied_two_site_periodic_circuit}
-    The shifted layer on two blocks is $P v_{23}P v_{23}$, so
-    $U_W^{(2)}=P v_{23}P v_{23}(u\otimes u)$. Since $P^2=\Id$,
+    The shifted layer on two blocks is $P v_{23}P v_{23}$. Since $P^2=\Id$,
     cyclicity gives
-    \begin{align}
-        \tr[P U_W^{(2)}]
-         & =\tr[v_{23}P v_{23}(u\otimes u)]  \\
-         & =\tr[P v_{23}(u\otimes u)v_{23}].
-    \end{align}
-    Division by $d^2$ gives the identity and independence.
+    \begin{tnmath}
+        \[ \tr[P U_W^{(2)}] = \tn[trace=y]{ : perm={3,4,1,2} & & & \\ : perm={3,4,1,2} & & & \\ | & v & & | \\ : perm={3,4,1,2} & & & \\ | & v & & | \\ u & & u & }
+            = \tn[trace=y]{ | & v & & | \\ : perm={3,4,1,2} & & & \\ | & v & & | \\ u & & u & }
+            = \tn[trace=y]{ : perm={3,4,1,2} & & & \\ | & v & & | \\ u & & u & \\ | & v & & | }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Constancy along tensor paths with pointwise local certificates]
@@ -3177,24 +2629,21 @@
     \leanok
     \uses{lem:mpu_supplied_time_reversal_sign,def:mpu_supplied_two_site_standard_form}
     Let $W(t)$ be a continuous path of tensors for $t\in[0,1]$.
-    At each $t$, suppose there is a supplied square two-site standard form
-    and a local time-reversal certificate as in
+    At each $t$, suppose there is a square two-site standard form
+    and a local time-reversal equation as in
     Lemma~\ref{lem:mpu_supplied_time_reversal_sign}, with
-    $\sigma(t)\in\{1,-1\}$. These choices are pointwise; no continuity
-    of the gates, source factors, unitary or sign witnesses is required.
+    $\sigma(t)\in\{1,-1\}$; the
+    gates, source factors, unitaries and signs need not be continuous in $t$.
     Then $s(W(t))=s(W(0))$ throughout the interval.
     This is the intrinsic-trace argument for
-    \cite[lines~1628--1630]{Cirac2017MPU}. Deducing the pointwise local
-    certificate from global time reversal remains the separate local
-    characterization.
+    \cite[lines~1628--1630]{Cirac2017MPU}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:mpu_supplied_time_reversal_sign,lem:mpu_source_time_reversal_sign_independent}
-    The finite-chain operator is polynomial in the tensor entries,
-    so $s(W(t))$ is continuous. At each point the local equation and
-    intrinsic identity give $s(W(t))\in\{1,-1\}$. A continuous function
-    from the connected interval to this two-point set is constant.
+    $s(W(t))$ is polynomial in the tensor entries,
+    hence continuous, and has values in $\{1,-1\}$ by
+    Lemmas~\ref{lem:mpu_supplied_time_reversal_sign} and~\ref{lem:mpu_source_time_reversal_sign_independent}.
 \end{proof}
 
 \begin{theorem}[Blocking parity of the time-reversal sign]
@@ -3208,34 +2657,15 @@
     described by $u,v$, and let the blocked MPU $\mathcal U_k$ be described by
     $u^{(k)},v^{(k)}$, the gates of any standard form of its two-site block.
     Let $\sigma^{(k)}$ be the sign obtained from $u^{(k)}$ and $v^{(k)}$. Then
-    \begin{align}
-        \sigma^{(k)}
-         & =\begin{cases}
-                \sigma^{(1)}, & k\text{ odd},  \\
-                \sigma^{(2)}, & k\text{ even}.
-            \end{cases}
-    \end{align}
+    $\sigma^{(k)}=\sigma^{(1)}$ for odd $k$ and $\sigma^{(k)}=\sigma^{(2)}$ for even $k$.
     % Source lines: paper_v2.tex 1633--1733.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:mpu_source_time_reversal_sign_independent,PropChiral,lem:mpu_blocking,lem:mpu_intrinsic_blocking_parity}
-    The source chooses the blocked gates
-    $u^{(k)}=(\Id\otimes v^{\otimes(k-1)}\otimes\Id)u^{\otimes k}$ and
-    $v^{(k)}=\Id^{\otimes(k-1)}\otimes v\otimes\Id^{\otimes(k-1)}$ and unwinds
-    the local relations to $\sigma^{(k)}=\sigma^{(1)}\zeta^{k-1}$ with
-    $\zeta=\sigma^{(1)}\sigma^{(2)}$. The formal proof takes another route,
-    recorded in \cite{gap:mpu_time_reversal_blocking_parity_route}. The sign of
-    any standard form of a two-site tensor is the normalized trace of the
-    exchange of its two sites against its operator on a ring of two sites,
-    and this trace is unchanged by relabelling each physical index. Hence
-    $\sigma^{(k)}$ is this trace for the blocking of $\mathcal U$ by $2k$
-    sites, for any choice of $u^{(k)},v^{(k)}$. Time reversal makes the
-    operators of $\mathcal U_2$ self-adjoint on rings of even length, and for
-    such an MPU the trace of the $k$-fold blocking is constant on odd $k$ and
-    constant on even $k$. Applied to $\mathcal U_2$ this gives
-    $\sigma^{(k)}=\sigma^{(1)}$ for odd $k$ and $\sigma^{(k)}=\sigma^{(2)}$
-    for even $k$.
+    The sign of a standard form is the normalized trace of the site exchange against the operator on a ring of two, so
+    $\sigma^{(k)}$ is this trace for $\mathcal U$ blocked by $2k$ sites. As the operators of $\mathcal U_2$ are self-adjoint on
+    even rings, it depends only on the parity of $k$. The source differs~\cite{gap:mpu_time_reversal_blocking_parity_route}.
     % Source lines: paper_v2.tex 1657--1732.
 \end{proof}
 
@@ -3258,7 +2688,7 @@
         MPOTensor.mpo_blockOp_selfAdjoint}
     \leanok
     \discussion{5714}
-    \uses{prop:sigma1-and-sigma2-equal,def:strictly-equivalent-symmetry,def:mpu_coherent_family_equivalent_symmetry}
+    \uses{prop:sigma1-and-sigma2-equal,def:strictly-equivalent-symmetry,def:equivalent-symmetry}
     Strictly equivalent time-reversal-invariant MPUs have the same
     $\sigma^{(1)}$ and $\sigma^{(2)}$. Equivalent time-reversal-invariant MPUs
     have the same $\sigma^{(2)}$.
@@ -3268,7 +2698,7 @@
     two-site block of the blocking by two sites, and time reversal is
     self-adjointness on the rings of an even number of standard-form sites
     \cite{gap:mpu_standard_form_parity_gap}. Equivalence is
-    Definition~\ref{def:mpu_coherent_family_equivalent_symmetry}, with time reversal acting by the
+    Definition~\ref{def:equivalent-symmetry}, with time reversal acting by the
     adjoint at the enlarged physical dimension; the adjoint commutes with
     adjoining identity ancillas, so the coherence required in
     \cite{gap:mpu_symmetry_ancilla_transport} holds for it. The ancilla
@@ -3279,24 +2709,13 @@
 
 \begin{proof}\leanok
     \uses{prop:sigma-well-defined,lem:mpu_source_time_reversal_sign_independent,lem:mpu_intrinsic_blocking_parity,lem:mpu_canonical_intrinsic_blocking_parity}
-    Every MPU whose operators are self-adjoint on the rings of even length has
-    intrinsic trace sign $\pm1$: for a canonical representative the blocked
-    traces are $\eta^kC$ with $\eta=\pm1$, and at the even length $2D^4$ the
-    blocked tensor is simple, so its trace is a standard-form sign and
-    $C=\pm1$. Along a path of strict equivalence the operators of the
-    two-site blocks, and of the two-site blocks of the blockings by two sites,
-    are self-adjoint on the rings of even length; the two intrinsic signs are
-    continuous with values $\pm1$, hence constant, and at the endpoints they
-    are $\sigma^{(1)}$ and $\sigma^{(2)}$. This proves the first sentence.
+    For operators self-adjoint on even rings the trace sign is $\pm1$: the blocked traces of a canonical representative
+    are $\eta^kC$ with $\eta=\pm1$, and $C=\pm1$, as blocking to length $2D^4$ gives a simple tensor. So along a strict
+    equivalence the signs of the blockings by two and four sites, $\sigma^{(1)}$ and $\sigma^{(2)}$ at the ends, are constant.
 
-    For the second, strict equivalence of
-    $(\mathcal U_1^{(p_a)})_k$ and $(\mathcal U_2^{(p_b)})_k$ gives equality of
-    their second signs. The trace sign is multiplicative under independent
-    tensor products and an identity ancilla has sign $1$, so the second sign of
-    $(\mathcal U^{(p)})_k$ is the sign of the blocking of $\mathcal U$ by $4k$
-    sites. By Theorem~\ref{prop:sigma1-and-sigma2-equal}, applied to the
-    two-site block, this is the sign of the blocking by four sites, namely
-    $\sigma^{(2)}(\mathcal U)$.
+    Strict equivalence of $(\mathcal U_1^{(p_a)})_k$ and $(\mathcal U_2^{(p_b)})_k$ equates their second signs. As identity
+    ancillas have sign $1$, these are the signs of $\mathcal U_i$ blocked by $4k$ sites, $\sigma^{(2)}(\mathcal U_i)$ by
+    Theorem~\ref{prop:sigma1-and-sigma2-equal}.
 \end{proof}
 
 \begin{lemma}[Local comparison of the conjugation signs]
@@ -3313,17 +2732,21 @@
     % Source lines: paper_v2.tex 1791--1797.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Since $u$ is unitary, contracting with $\overline u$ strips the gate:
-    $\overline A x\otimes y^T\overline B=G^\dagger A\otimes\zeta BG$ as tensor
-    products. Both factors are nonzero because the shifted gate $v=BA$ is
-    unitary, so $\overline Ax=cG^\dagger A$ for a nonzero scalar $c$.
-    Conjugating once more gives
-    \begin{align}
-        A & =|c|^2\,(G^TG^\dagger)\,A\,(x^\dagger x^T)=|c|^2ss'\,A,
-    \end{align}
-    using $G^T=s'G$ and $x^T=sx$. Since $A\neq0$, $|c|^2ss'=1$, hence $s=s'$.
+\begin{proof}\leanok
+    Cancel the unitary $u$ in
+    \begin{tnmath}
+        \[ \tn{ \halfA{\overline A} & \halfB{\overline B} \\ \onl{x} & \onr{y} \\ \gateu & }
+            = \zeta\,\tn{ \bond{G^\dagger} & \halfA{A} & \halfB{B} & \bond{G} \\ & \gateu & & }. \]
+    \end{tnmath}
+    Both factors are nonzero, as $v=BA$ is unitary, so for some $c\neq0$
+    \begin{tnmath}
+        \[ \tn{ \halfA{\overline A} \\ \onl{x} } = c\,\tn{ \bond{G^\dagger} & \halfA{A} }. \]
+    \end{tnmath}
+    Conjugate again, with $G^T=s'G$ and $x^T=sx$:
+    \begin{tnmath}
+        \[ \tn{ \halfA{A} } = |c|^2\,\tn{ \bond{G^T} & \bond{G^\dagger} & \halfA{A} \\ & & \onl{x^\dagger} \\ & & \onl{x^T} } = |c|^2ss'\,\tn{ \halfA{A} }. \]
+    \end{tnmath}
+    Since $A\neq0$, $|c|^2ss'=1$, hence $s=s'$.
 \end{proof}
 
 \begin{lemma}[Conjugation class and the MPS sign]
@@ -3353,18 +2776,11 @@
     % Source lines: paper_v2.tex 1791--1805.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Since $\mathcal U$ and $\overline{\mathcal U}$ generate the same MPU and are
-    in canonical form II, they differ by a unitary gauge $G$. By
-    Lemma~\ref{prop1conj}, $x=\pm x^T$, and the tensor is normal, so
-    $G\overline G=\pm\Id$. Lemma~\ref{lem:mpu_conjugation_mps_sign_local},
-    applied to the two-site block, shows that the two signs agree; a gauge of
-    the one-site tensor is a gauge of its two-site block with phase $\zeta^2$.
-    The same $G$ is a gauge of every block. If both
-    ranks are even, Lemma~\ref{cor:equiv-under-conjugation} identifies the
-    phases with the cases. If one rank is odd, only Case I occurs, so both
-    signs are $\Id$, and all such MPUs are equivalent by
+\begin{proof}\leanok
+    $\mathcal U$ and $\overline{\mathcal U}$ generate the same MPU, so a unitary gauge $G$ relates them and all their blocks.
+    Normality gives $G\overline G=\pm\Id$, Lemma~\ref{prop1conj} $x=\pm x^T$, and
+    Lemma~\ref{lem:mpu_conjugation_mps_sign_local} for the two-site block equates the signs. For even ranks apply
+    Lemma~\ref{cor:equiv-under-conjugation}. If a rank is odd, only Case I occurs; apply
     Corollary~\ref{cor:all-equivalent-under-conjugation}.
 \end{proof}
 
@@ -3383,8 +2799,13 @@
 
 \begin{proof}
     \leanok
-    Summing the second simplicity identity over the diagonal letters gives
-    $\mathbb E^2=\mathbb E|\rho)(\Id|\mathbb E$. Since $\rho$ is a fixed point,
+    The second simplicity identity, summed over the diagonal letters, gives $\mathbb E^2=\mathbb E|\rho)(\Id|\mathbb E$:
+    \begin{tnmath}
+        \[ \frac1{d^2}\,\tn[trace=y]{ \overline{\mathcal U} & \overline{\mathcal U} \\ \mathcal U & \mathcal U }
+            = \frac1{d^2}\,\tn[trace=y]{ \overline{\mathcal U} & \rho) & ( & \overline{\mathcal U} \\ \mathcal U & & & \mathcal U }
+            = \tn{ \rho) & ( \\ & }. \]
+    \end{tnmath}
+ Since $\rho$ is a fixed point,
     $\mathbb E|\rho)(\Id|=|\rho)(\Id|$, and since $\mathbb E$ commutes with
     its stabilized power $|\rho)(\Id|$, also $|\rho)(\Id|\mathbb E=|\rho)(\Id|$.
 \end{proof}
@@ -3395,18 +2816,20 @@
     \leanok
     Let $\mathcal W$ have $d$ physical values and normalized double-layer
     transfer matrix $|\rho)(\Id|$. Then for all matrices $M,M'$,
-    \begin{align}
+    \begin{align*}
         \sum_{a,b}\tr\bigl(M\,\overline{\mathcal W^{ab}}\,M'\,\mathcal W^{ab}\bigr)
          & =d\,\tr\bigl(M^TM'\rho\bigr).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
     \leanok
     The entries of the double layer give
-    $\sum_{a,b}\overline{\mathcal W^{ab}_{pq}}\mathcal W^{ab}_{\beta\alpha}
-        =d\,\rho_{\beta p}\delta_{\alpha q}$; expanding the trace and summing
-    gives the identity.
+    \begin{tnmath}
+        \[ \tn[trace=y]{ \overline{\mathcal W} : left=p, right=q \\ \mathcal W : left=\beta, right=\alpha }
+            = d\,\tn[left={p,\beta}, right={q,\alpha}]{ \rho) & ( \\ & } = d\,\rho_{\beta p}\delta_{\alpha q}; \]
+    \end{tnmath}
+    insert this in the trace.
 \end{proof}
 
 \begin{lemma}[Time-reversal class and the MPS sign]
@@ -3432,22 +2855,17 @@
     % Source lines: paper_v2.tex 1808--1829.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_double_layer_square_fixed_pair,lem:mpu_twisted_trace_rank_one}
-    Write $\mathcal W_2$ for the two-site block of the standard form; its
-    double layer is $|\rho)(\Id|$ by
-    Lemma~\ref{lem:mpu_double_layer_square_fixed_pair}. The gauge relation
-    gives $\mathcal W_2^{ba}=\overline\zeta\,G^T\overline{\mathcal W_2^{ab}}\,\overline G$,
-    so by Lemma~\ref{lem:mpu_twisted_trace_rank_one}
-    \begin{align}
+    The two-site block $\mathcal W_2$ of the standard form has double layer $|\rho)(\Id|$ by
+    Lemma~\ref{lem:mpu_double_layer_square_fixed_pair}, and
+    $\mathcal W_2^{ba}=\overline\zeta\,G^T\overline{\mathcal W_2^{ab}}\,\overline G$, so by
+    Lemma~\ref{lem:mpu_twisted_trace_rank_one}
+    \begin{align*}
         \tr(\mathbb S\,U^{(2)}(\mathcal W_2))
          & =\overline\zeta\sum_{a,b}\tr\bigl(G^T\overline{\mathcal W_2^{ab}}\,\overline G\,\mathcal W_2^{ab}\bigr)
         =\overline\zeta\,d\,\tr(G\overline G\rho).
-    \end{align}
-    Invariance at length two forces $\zeta=1$. Applying the gauge relation
-    twice and using normality gives $G\overline G=\pm\Id$, and $\tr\rho=1$, so
-    $\sigma^{(2)}=d^{-1}\tr(\mathbb S\,U^{(2)}(\mathcal W_2))$ is the MPS sign.
-    Unlike the source, the argument does not contract the four gates of the
-    blocked standard form.
+    \end{align*}
+    Invariance at length two gives $\zeta=1$, normality $G\overline G=\pm\Id$, and $\tr\rho=1$, so
+    $\sigma^{(2)}\Id=d^{-1}\tr(\mathbb S\,U^{(2)}(\mathcal W_2))\Id=G\overline G$.
 \end{proof}

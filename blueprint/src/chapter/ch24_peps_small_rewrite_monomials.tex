@@ -1,23 +1,23 @@
 \section{Small-patch rewrites as allowed monomials}
 \label{sec:peps_small_rewrite_monomials}
-The statements below formalize the last step of the proof of the second
+This is the last step of the proof of the second
 assertion of Lemma~6.3 of \cite{OpenAI2026PolynomialPEPS}, September 24, 2026,
 \texttt{05-frames.tex}, lines 262--273 and 306--316: every product term of the
 truncated branch expansion
 (Lemma~\ref{thm:peps_frame_small_rewrite_product_terms}) is a monomial
 allowed by \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS} on the registers of the
 frames, one register per site and per tag
-(Definition~\ref{def:peps_frame_registers}). The number of monomials is bounded
-by the number of branches times $k^{2m}$; it is polynomial in $L$ once the
-number of cylinder terms of each patch and each affected hole is polynomial in $L$ and $m$,
-$r_{\rm old}$, $r_{\rm new}$ and the specified list of parties are bounded,
-as shown in
+(Definition~\ref{def:peps_frame_registers}). Their number is polynomial in $L$ under the conditions of
 Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}.
 
 Throughout, $\Lambda$ is a finite set of sites, each with a site register
 $\C^q$, and operators on $\mathcal H_\Lambda$ are written in the
 coordinates of Lemma~\ref{lem:peps_frame_registers_coordinates}.
 
+\begin{tntensors}
+    \tndeclare{v}{block, blue, tall=2, left*2, right=none}
+    \tndeclare{\bar w}{block, orange, tall=2, right*2, left=none}
+\end{tntensors}
 \begin{lemma}[A rank-one map on two registers with a change of owners]
     \label{lem:peps_rank_one_chain}
     \lean{TNLean.PEPS.EncodedFrame.privateBra,
@@ -34,7 +34,11 @@ coordinates of Lemma~\ref{lem:peps_frame_registers_coordinates}.
     monomial on $S$ whose pair-source and pair-effect counts add.
     For unit vectors $v,w\in\C^\alpha\otimes\C^\beta$, the map $\ket v\bra w$ from a register
     $\C^\alpha$ of $p_A$ and a register $\C^\beta$ of $p_B$ to output registers held by $p_A'$ and $p_B'$
-    (tensored with $\id$ elsewhere) is an allowed monomial using only
+    (tensored with $\id$ elsewhere),
+    \begin{tnmath}
+        \[ \ket v\bra w\otimes\id = \tn[left={p_A',p_B',},right={p_A,p_B,}]{ v & \bar w \\ & \\ - & - }\,, \]
+    \end{tnmath}
+    is an allowed monomial using only
     $\{p_A,p_B,p_A',p_B'\}$: $\bra w$ is a normalized pair effect if
     $p_A\ne p_B$ and a private contraction at $p_A$ if $p_A=p_B$, while
     $\ket v$ is a normalized pair source if $p_A'\ne p_B'$ and a private
@@ -42,8 +46,9 @@ coordinates of Lemma~\ref{lem:peps_frame_registers_coordinates}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Composing two monomials appends the second to the last
-    source-only segment of the first (Lemma~\ref{thm:peps_monomial_composition_counts}). Since $\bra w(y\otimes t)=\langle w,y\rangle t$ and $\ket v(t)=v\otimes t$, their composite is $\langle w,y\rangle v\otimes t=(\ket v\bra w\,y)\otimes t$, and $\lVert v\rVert=\lVert w\rVert=1$ ensures contractive private maps when $p_A=p_B$ or $p_A'=p_B'$.
+    Append the second monomial to the last source-only segment of the first
+    (Lemma~\ref{thm:peps_monomial_composition_counts}). $\bra w$, then $\ket v$, map $y\otimes t$ to
+    $\langle w,y\rangle v\otimes t$, contractively as $\lVert v\rVert=\lVert w\rVert=1$.
 \end{proof}
 
 \begin{definition}[Rank-one blocks]
@@ -125,8 +130,9 @@ coordinates of Lemma~\ref{lem:peps_frame_registers_coordinates}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Applying Lemma~\ref{lem:peps_rank_one_chain} on the sites of $T$ and $U$, read in the
-    configurations of the frame registers, proves the main claim; item~1 follows by partitioning $O=T\cup U$ by owner and setting $E=\Lambda\setminus O$, item~2 by contracting with $\bra0$ at the old owner and preparing $\ket0$ at the new owner at each $x_i$, and item~3 by Lemma~\ref{lem:peps_rank_one_chain}.
+    Apply Lemma~\ref{lem:peps_rank_one_chain} to the sites of $T$ and $U$. In item~1 split $O=T\cup U$ by owner,
+    $E=\Lambda\setminus O$; in item~2 contract with $\bra0$ at the old and prepare $\ket0$ at the new owner of each
+    $x_i$.
 \end{proof}
 
 \begin{lemma}[A product term as a product of blocks]
@@ -147,10 +153,9 @@ coordinates of Lemma~\ref{lem:peps_frame_registers_coordinates}.
     In the network of $L_0\cdots L_{n-1}$ from Lemma~\ref{lem:peps_frame_chain_network} with $W=\bigcup_{j=0}^{n-1}S_j$,
     an open input leg at $x\in W$ belongs to the first applied bra containing $x$, an open output
     leg to the last applied ket containing $x$, and a leg at $x\in W$ is fixed if and only if it is not open. For any choice of truncation vectors on the open-leg groups in Lemma~\ref{lem:peps_frame_chain_truncation}, the resulting product term $T$ satisfies
-    \begin{align}
+    \begin{align*}
         T=\sigma\,K_1\cdots K_n\,Z\,B_1\cdots B_n,
-        \label{eq:peps_product_term_blocks}
-    \end{align}
+    \end{align*}
     where $B_j$ is the block $(\ket0\bra{w_j})_{O^{\rm in}_j}\otimes\id$ on the open input legs $O^{\rm in}_j$ of the $j$-th bra, $K_j$ is $(\ket{v_j}\bra0)_{O^{\rm out}_j}\otimes\id$ on the open output legs $O^{\rm out}_j$ of the $j$-th ket, $Z$ is the product of the one-site zero
     blocks on $W$, and $\sigma$ is the product of the scalar values at vertices without open legs.
 \end{lemma}
@@ -198,10 +203,11 @@ coordinates of Lemma~\ref{lem:peps_frame_registers_coordinates}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Factor $T=\sigma\,K_1\cdots K_n\,Z\,B_1\cdots B_n$ by
-    Lemma~\ref{lem:peps_product_term_blocks}. By Lemma~\ref{lem:peps_frame_branch_network}, only the at most $2m$ patch vertices have open legs, each $O^{\rm in}_j$ has at most two old owners in the specified list, and each $O^{\rm out}_j$ has at most two new owners in the specified list; by Lemma~\ref{lem:peps_frame_wires}, all old and new owners on $W$ lie in the specified list and owners agree outside $W$. Applying
-    Lemma~\ref{lem:peps_rank_one_block_monomial} to $B_1\cdots B_n$, $Z$, and $K_1\cdots K_n$, and composing with the tag monomial of
-    Lemma~\ref{lem:peps_frame_tag_change}, yields $M_{\beta,T}$.
+    By Lemma~\ref{lem:peps_product_term_blocks} $T=\sigma\,K_1\cdots K_n\,Z\,B_1\cdots B_n$. At most $2m$ patch
+    vertices have open legs, with at most two old and two new owners each, all specified
+    (Lemma~\ref{lem:peps_frame_branch_network}); so are the owners on $W$, and off $W$ they agree
+    (Lemma~\ref{lem:peps_frame_wires}). Apply Lemmas~\ref{lem:peps_rank_one_block_monomial}
+    and~\ref{lem:peps_frame_tag_change}.
 \end{proof}
 
 \begin{lemma}[Small-patch rewrite: expansion into allowed monomials]

@@ -11,6 +11,7 @@ public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.Tensor.GHZ
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 
 /-!
 # GHZ and product states: the upper-triangular sources generate the review's states
@@ -65,18 +66,6 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-private theorem scalar_mpv_product (A : MPSTensor 2 1) {N : ℕ}
-    (σ : Fin N → Fin 2) : mpv A σ = ∏ n, A (σ n) 0 0 := by
-  have h : ∀ {N : ℕ} (σ : Fin N → Fin 2),
-      Kraus.evalWord A (List.ofFn σ) 0 0 = ∏ n, A (σ n) 0 0 := by
-    intro N σ
-    induction N with
-    | zero => simp
-    | succ N ih =>
-      simp [List.ofFn_succ, Kraus.evalWord_cons, Matrix.mul_apply,
-        Fin.prod_univ_succ, ih]
-  simpa [mpv, coeff, Matrix.trace] using h σ
-
 /-- Each scalar GHZ block is the corresponding standard GHZ sector. -/
 theorem ghzC_eq_ghzSectorTensor (x : Fin 2) : ghzC x = ghzSectorTensor x := by
   funext i
@@ -88,7 +77,7 @@ theorem ghzC_eq_ghzSectorTensor (x : Fin 2) : ghzC x = ghzSectorTensor x := by
 theorem ghzC_mpv {N : ℕ} (x : Fin 2) (σ : Fin N → Fin 2) :
     mpv (ghzC x) σ = if ∀ n, σ n = x then 1 else 0 := by
   classical
-  rw [scalar_mpv_product, ghzC_eq_ghzSectorTensor]
+  rw [mpv_apply_of_bondOne, ghzC_eq_ghzSectorTensor]
   simp only [ghzSectorTensor, Matrix.ite_apply, Matrix.one_apply_eq, Matrix.zero_apply]
   rw [Fintype.prod_boole]
   split_ifs <;> rfl
@@ -142,7 +131,7 @@ theorem ghzB_not_sameMPV_ghzTensor : ¬ SameMPV ghzB ghzTensor := by
 /-- The scalar tensor `repA` generates $(|0\rangle+2|1\rangle)^{\otimes N}$. -/
 theorem repA_mpv {N : ℕ} (σ : Fin N → Fin 2) :
     mpv repA σ = ∏ n, (![1, 2] : Fin 2 → ℂ) (σ n) := by
-  rw [scalar_mpv_product]
+  rw [mpv_apply_of_bondOne]
   apply Finset.prod_congr rfl
   intro n _
   have hi : σ n = 0 ∨ σ n = 1 := by omega

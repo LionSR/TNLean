@@ -302,7 +302,7 @@ theorem pi_energyIntervalTree_joint_failure_le
     exact hleaf a b hab hbL h
   · obtain ⟨⟨a, b⟩, hab, hbL, hlong⟩ := J
     dsimp only at hab hbL hlong
-    set J : LongIntervalIndex L width := ⟨(a, b), hab, hbL, hlong⟩ with hJ
+    set J : LongIntervalIndex L width := ⟨(a, b), hab, hbL, hlong⟩
     let k := a + (b - a) / 2
     have hchild (c d : ℕ) (hcd : c ≤ d) (hdL : d ≤ L) (hlt : d - c < b - a)
         (v : Ω J.coordinate) : T (Function.update U J.coordinate v) c d = T U c d :=

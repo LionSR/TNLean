@@ -163,7 +163,6 @@ theorem trace_mpo_sectorCoordinateTensor_pos_of_isSourceZCL
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
     (hZCL : IsSourceZCL K) {N : ℕ} (hN : 0 < N) :
     0 < Matrix.trace (mpo F.sectorCoordinateTensor N) := by
-  have : NeZero D := ⟨hZCL.bondDim_ne_zero⟩
   let : NeZero N := ⟨ne_of_gt hN⟩
   have hpsd := F.mpo_sectorCoordinateTensor_posSemidef hpos (N := N)
   have htrace : Matrix.trace (mpo F.sectorCoordinateTensor N) ≠ 0 := by
@@ -628,7 +627,6 @@ theorem isSAL_of_isSourceZCL (F : PhysicalSectorFactorization K)
     (hK : Kraus.IsInjective K)
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
     (hZCL : IsSourceZCL K) : IsSAL K := by
-  have : NeZero D := ⟨hZCL.bondDim_ne_zero⟩
   have hMpdo : IsMPDO F.sectorCoordinateTensor := by
     intro N hN
     let : NeZero N := ⟨ne_of_gt hN⟩

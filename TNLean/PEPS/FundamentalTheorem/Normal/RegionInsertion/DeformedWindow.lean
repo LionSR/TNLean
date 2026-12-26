@@ -16,7 +16,7 @@ The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 (arXiv:1804.04964, the corollary at lines 2297--2318 of
 `Papers/1804.04964/paper_normal.tex`) compares the closed-torus states produced
 by deforming a single window of the overlapping-window chain.  This file builds
-the vocabulary for those deformed states and the load-bearing comparison engine
+the vocabulary for those deformed states and the comparison lemma
 that strips a closed-state equality to an open-boundary equality on a region,
 following the filled-in derivation
 (`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 1).
@@ -143,7 +143,7 @@ theorem deformedRegionState_eq_complementMap (A : Tensor G d) (R : Finset V)
 
 /-! ### The complement-inversion engine
 
-The load-bearing comparison lemma.  Two inserts on the same region producing equal
+The comparison lemma.  Two inserts on the same region producing equal
 deformed states are equal when the complement is blocked-tensor injective: the
 complement tensor map is then injective, so equal deformed states (at each fixed
 region physical configuration) force equal reindexed inserts, hence equal

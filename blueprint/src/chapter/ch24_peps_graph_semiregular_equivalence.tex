@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndeclare{U(q_hq_t^{-1}),L(q_hq_t^{-1})}{matrix, red}
+    \tndeclare{W^2U(g)}{matrix, orange}
+    \tndeclare{L(g)}{matrix, red}
+    \tndeclare{Q,\overline Q}{gate, blue}
+    \tndeclare{Q^\dagger}{matrix, blue}
+    \tndeclare{T}{gate, yellow, wide=3, up_{1,3}[heavy], up_2=none, down_2=none}
+\end{tntensors}
+
 \begin{lemma}[Fourier coordinate change for graph contractions]%
     \label{thm:peps_graph_bond_coordinate_transport}
     \lean{TNLean.PEPS.physicalProductMap_bondCoordinateMatrix_graphAveragingSite}
@@ -10,10 +19,11 @@
     contraction for $L$, after regrouping physical coordinates by edges.
 \end{lemma}
 \begin{proof}\leanok
-    Each bond coefficient is the vectorization of
-    $U(q_hq_t^{-1})$, which the two-endpoint operation sends to the
-    vectorization of $QU(q_hq_t^{-1})Q^\dagger=L(q_hq_t^{-1})$;
-    the coherent-product transformation lemma then gives the global equality.
+    Each bond coefficient is the vectorization of $U(q_hq_t^{-1})$, and
+    \begin{tnmath}
+        \[ \tn{ Q & & \overline Q \\ \llcorner & U(q_hq_t^{-1}) & \lrcorner } = \tn{ \llcorner & Q : matrix, blue & U(q_hq_t^{-1}) & Q^\dagger & \lrcorner } = \tn{ \llcorner & L(q_hq_t^{-1}) & \lrcorner }\,. \]
+    \end{tnmath}
+    Use the coherent-product transformation lemma.
 \end{proof}
 
 \begin{theorem}[Smallest semi-regular states on finite simple graphs]%
@@ -32,30 +42,24 @@
     averaging contraction $\Psi$ is nonzero. The product of
     $(Q\otimes\overline Q)T$ over the disjoint physical bond pairs sends
     $\Psi$ to the regular averaging contraction and preserves every
-    physical inner product. In addition,
-    \begin{align}
+    physical inner product. On one bond, with $W=\bigoplus_id_i^{1/4}I_{d_i}$ and $g=q_hq_t^{-1}$,
+    \begin{tnmath}
+        \[ \tn{ Q & & \overline Q \\ T & & \\ \llcorner & W^2U(g) & \lrcorner } = \tn{ \llcorner & L(g) & \lrcorner }\,. \]
+    \end{tnmath}
+    In addition,
+    \begin{align*}
         |G|=\sum_i d_i^2,\qquad \dim U=\sum_i d_i\leq |G|,
-    \end{align}
+    \end{align*}
     with strict inequality exactly when some $d_i>1$, equivalently when $G$
     is noncommutative. For every
     finite-dimensional complex semi-regular representation $\sigma$,
     $\sum_i d_i\leq\dim\sigma$; $\sigma$ need not be unitary.
 
-    Every virtual leg is contracted along an edge, and the site has one
-    virtual and one physical coordinate for each incident edge. In degree
-    four this is the construction of \cite[Section~7]{Schuch2010PEPS}.
-    Disconnected graphs, isolated vertices, and the empty graph are allowed.
-    Open virtual boundary legs, parallel bonds, self-loops, and infinite
-    contractions are outside this statement.
+    In degree four this is the construction of \cite[Section~7]{Schuch2010PEPS}.
 \end{theorem}
 \begin{proof}\leanok
-    Deriving the representations and Fourier coordinates from the regular
-    representation gives a weighted contraction with matching-sector
-    bond support; extending the multiplicity map isometrically to the full
-    physical bond space leaves its action on the derived support unchanged.
-    The coordinate-change theorem gives the regular contraction, and
-    both product operations are isometries on their full domains.
-    Maschke's theorem gives the universal dimension comparison. The regular
-    contraction has a positive all-identity coefficient, and hence is
-    nonzero; its isometric preimage is therefore nonzero as well.
+    Take $D_i$ and $Q$ from the regular representation. By Lemma~\ref{thm:peps_graph_multiplicity_bond_state} the weighted
+    contraction has matching-sector support; let $T$ extend the multiplicity map isometrically and use
+    Lemma~\ref{thm:peps_graph_bond_coordinate_transport}. The regular contraction is nonzero by
+    Lemma~\ref{thm:peps_graph_regular_averaging_nonzero}. For the dimensions use Maschke's theorem.
 \end{proof}

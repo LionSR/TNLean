@@ -107,8 +107,6 @@ private theorem gapFn_min_self_inv {r : ℝ} (hr : 0 ≤ r) :
 private theorem gapFn_anti {r s : ℝ} (hr : 0 ≤ r) (hrs : r ≤ s) (hs : s ≤ 1) :
     (1 - s) ^ 2 / (1 + s ^ 2) ≤ (1 - r) ^ 2 / (1 + r ^ 2) := by
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
-  have hdiff : (1 - r) ^ 2 * (1 + s ^ 2) - (1 - s) ^ 2 * (1 + r ^ 2) =
-      2 * (s - r) * (1 - r * s) := by ring
   have hprod : r * s ≤ 1 := by nlinarith only [hr, hrs, hs]
   nlinarith only [hrs, hprod]
 
@@ -296,7 +294,7 @@ private theorem re_inner_ring_term_eq_norm_sq {q : Fin n → ℂ} {η : Fin n �
   have hsym := Matrix.isSymmetric_toEuclideanLin_iff.mpr hP.isSelfAdjoint
   have hid : toEuclideanLin ((Hring q η N).term k) (toEuclideanLin ((Hring q η N).term k) v) =
       toEuclideanLin ((Hring q η N).term k) v := by
-    rw [← LinearMap.comp_apply, ← Matrix.toEuclideanLin_mul, hP.isIdempotentElem.eq]
+    rw [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, hP.isIdempotentElem.eq]
   have hinner : ⟪v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ =
       ⟪toEuclideanLin ((Hring q η N).term k) v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ :=
     (by rw [hid] : ⟪v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ =
@@ -727,7 +725,6 @@ theorem pvbsMultiRing_gap_le_periodicMinDispersion (q : Fin n → ℂ) {η : Fin
     (hη : IsPVBSExchangePhase η) {N : ℕ} (hN : 2 ≤ N) (i : Fin n) (hqi : ‖q i‖ ≠ 1) {γ : ℝ}
     (hgap : haveI : NeZero N := ⟨by omega⟩; ManyBody.IsGapped (Hring q η N).hamiltonian 0 γ) :
     γ ≤ pvbsPeriodicMinDispersion ‖q i‖ (q i).arg N := by
-  let : NeZero N := ⟨by omega⟩
   rw [pvbsPeriodicMinDispersion, dite_eq_left (by omega : 0 < N), Finset.le_inf'_iff]; intro m _
   obtain ⟨hne, heig⟩ := toEuclideanLin_pvbsMultiRingInteraction_fourierMode q hη hN i m
   have hpos : 0 < pvbsPeriodicDispersion ‖q i‖ (q i).arg N m := by
@@ -785,7 +782,6 @@ theorem pvbsMultiRing_thermodynamic_gap_exact {q : Fin n → ℂ} {η : Fin n �
     (gt_mem_nhds (by linarith only [hn,
       hε] : pvbsMultiConjecturedGap q hn < pvbsMultiConjecturedGap q hn + ε)))
   refine ⟨max N₀ N₂, hN₀ge.trans (le_max_left _ _), fun N hN hNN₁ => ?_⟩
-  let : NeZero N := ⟨by omega⟩
   refine ⟨hN₀ N hN ((le_max_left _ _).trans hNN₁), fun hgap => ?_⟩
   linarith only [pvbsMultiRing_gap_le_periodicMinDispersion q hη hN i₀ (hq i₀) hgap,
     hN₂ N ((le_max_right _ _).trans hNN₁), hn, hq, hη, hN₂, hN, hNN₁, hgap]
@@ -797,7 +793,6 @@ theorem pvbsMultiRing_gap_le_of_resonance (q : Fin n → ℂ) {η : Fin n → Fi
     (hres : q i = 0 ∨ (q i / (‖q i‖ : ℂ)) ^ N = 1) {γ : ℝ}
     (hgap : haveI : NeZero N := ⟨by omega⟩; ManyBody.IsGapped (Hring q η N).hamiltonian 0 γ) :
     γ ≤ (1 - ‖q i‖) ^ 2 / (1 + ‖q i‖ ^ 2) := by
-  let : NeZero N := ⟨by omega⟩
   have hmin := pvbsMultiRing_gap_le_periodicMinDispersion q hη hN i hqi hgap
   rw [pvbsPeriodicMinDispersion, dite_eq_left (by omega : 0 < N)] at hmin
   rcases hres with h0 | hpow

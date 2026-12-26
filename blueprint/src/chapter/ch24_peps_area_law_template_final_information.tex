@@ -2,10 +2,8 @@
 \label{sec:template-final-information}
 
 The bound of Lemma~\ref{thm:source-final-information} is applied to a scanner
-constructed from the finite domain, the cut and a separated template. The only
-analytic hypothesis left is one uniform safe-box estimate at the exponent
-$1+2\cdot10^{-6}$, which Theorem~\ref{thm:arealaw-physical-box-fixed-exponent}
-proves.
+constructed from the finite domain, the cut and a separated template. The uniform safe-box estimate at the exponent
+$1+2\cdot10^{-6}$ is Theorem~\ref{thm:arealaw-physical-box-fixed-exponent}.
 
 \begin{definition}[The final template scanner]
     \label{def:final-template-scanner}
@@ -30,19 +28,19 @@ proves.
     \label{thm:final-template-scanner-truncation}
     \lean{TNLean.PEPS.AreaLaw.Scan.finalTemplateScanner_truncationSet}
     \leanok
-    For every nonnegative integer $L$, the truncation set of the
-    constructed scanner is exactly
-    \[
-        S_0=A\cap T_L.
-    \]
+    For every nonnegative integer $L$, the truncation set of this scanner is $S_0=A\cap T_L$. For a template $T$ that is the union of a square and a triangle, with
+    $X=A\cap T$,
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, gray \face (-1.6,-1.6), (7.6,-1.6), (7.6,1.6), (4.6,4.6), (-1.6,4.6) \\ : face, red \face (0,0)..(3,3) \\ : face, red \face (3,0), (6,0), (3,3) \\
+            X : text \at (1.5,1.5) \\ X : text \at (4,1) \\ "$S_0\setminus X$" : text \at (1.6,3.8) \\ S_0^c : text \at (9.5,3.6) \\
+            L : arrow, <->, below \on (6,-1.9)..(7.6,-1.9) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:final-template-scanner,thm:al_scan_ambient_rows}
-    The truncation set contains the sites of $A$ at ambient depth
-    at most $L$.  The ambient-depth sublevel theorem identifies
-    these sites with the radius-$L$ dilation of $T$.
+    The sites of ambient depth at most $L$ are those of $T_L$ (Lemma~\ref{thm:al_scan_ambient_rows}).
 \end{proof}
 
 \begin{theorem}[Information across the collar of a separated template]
@@ -71,33 +69,16 @@ proves.
     \]
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:final-scanner-admissibility,thm:source-final-information,thm:final-template-scanner-truncation,thm:template-final-source-entropy,thm:al_lattice_counts}
-    With the original interaction multiplicity
-    $\mu_R=2^{(1+2R(R+1))-1}$ and $C_1=3\mu_R$ fixed independently of all
-    entropy coefficients and physical instances, the anchor-fiber
-    bound applies to the support-member anchors of the constructed scanner.
-    For the radius coefficient from the physical source theorem, the
-    uniform safe-box-to-template entropy theorem gives a single $C_e$
-    before the domain, Hamiltonian, ground vector, cut, target, and collar.
-
-    The template scale inequality gives $s_0\leq n$, and its
-    cardinality bound gives $|T|\leq9ns_0\leq9n^2$.  The
-    template layer bound gives at most $n$ sites in every positive layer
-    through $L$.  The final rounded-scale theorem gives
-    $2r_0\leq D$, $4D\leq m$, $K\geq1$ and $8Km\leq L$.
-    Therefore $8m\leq L$ and $5r_0\leq L$, so
+    Put $C_1=3\mu_R$; at most $\mu_R=2^{(1+2R(R+1))-1}$ supports share an anchor (Lemma~\ref{thm:al_lattice_counts}). The
+    template has $s_0\leq n$, $|T|\leq9ns_0\leq9n^2$, and at most $n$ sites in each positive layer through $L$. As
+    $2r_0\leq D$, $4D\leq m$, $K\geq1$, and $8Km\leq L$ (Lemma~\ref{thm:final-scanner-admissibility}), $5r_0\leq L$ and
     \[
-        2L+10r_0\leq4L\leq4s_0\leq4D_0s_0.
+        2L+10r_0\leq4L\leq4s_0\leq4D_0s_0
     \]
-    The strict template separation consequently yields the scanner's
-    strict cut-clearance condition.  One maximum threshold precedes all
-    physical instances.
-
-    Lemma~\ref{thm:source-final-information}, applied to this scanner with the
-    two entropy bounds of Lemma~\ref{thm:template-final-source-entropy}, and
-    Lemma~\ref{thm:final-template-scanner-truncation} give the claim.
+    so the separation of the template gives the cut clearance. Apply Lemma~\ref{thm:source-final-information}, with the
+    entropies of Lemma~\ref{thm:template-final-source-entropy}, and Lemma~\ref{thm:final-template-scanner-truncation}.
 \end{proof}
 
 The source is \emph{A two-dimensional area law from a global spectral gap},

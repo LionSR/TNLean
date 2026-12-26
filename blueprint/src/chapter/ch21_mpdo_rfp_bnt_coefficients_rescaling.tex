@@ -1,3 +1,11 @@
+\begin{tntensors}
+    \tndeclare{R}{mpo, gray}
+    \tndeclare{X}{matrix, red}                  % closes a chain
+    \tndeclare{\omega}{gate, orange}
+    \tndeclare{A}{mps, red, bond[red]}          % vertical tensors
+    \tndeclare{M_0}{mpo, red, bond[red]}
+\end{tntensors}
+
 \begin{lemma}[Positivity of the rescaling-stable MPDO]%
     \label{thm:mpdo_bnt_label_rescaling_stable_ismpdo}
     \lean{MPOTensor.RescalingStableLengthDependentRFP.mpo_R_entry_formula}
@@ -15,33 +23,26 @@
         \prod_n W(\sigma_n,\tau_n),
         \notag
     \end{align}
-    where the indicator is one exactly when both $\sigma$ and $\tau$
-    satisfy the cyclic bond-matching condition: consecutive letters share
-    their bond bit around the ring. In the product, $W$ is evaluated on
-    the corresponding bond bits. It is the local factor from
-    Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_length_dependence},
-    with eigenvalues $\{1,7/25\}$. Thus $\rho^{(N)}(R)$ is $(25/32)^N$ times
+    where the indicator is one exactly when, in both $\sigma$ and $\tau$, consecutive letters share
+    their bond bit around the ring, and $W$ is evaluated on
+    the first bits of $\sigma_n$ and $\tau_n$. Here
+    $W=\frac1{25}\begin{pmatrix}16&9\\9&16\end{pmatrix}$, that is,
+    $W(u,u')=\sum_a|A^a_{uu'}|^2$ with the matrices $A^a$ of
+    Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_length_dependence}; its
+    eigenvalues are $1$ and $7/25$. Thus $\rho^{(N)}(R)$ is $(25/32)^N$ times
     the Hadamard product of the rank-one bond-matching indicator with the
     pullback of the $N$-fold Kronecker power of $W$.
 \end{lemma}
 \begin{proof}\leanok
-    The entrywise factorization follows from the rank-one contraction
-    identity
+    The bond matrices have rank one, so
     \begin{align}
         \tr((u_1v_1^{\mathsf T})\cdots(u_Nv_N^{\mathsf T}))
          & =(v_N^{\mathsf T}u_1)\prod_{n=1}^{N-1}(v_n^{\mathsf T}u_{n+1}),
         \notag
     \end{align}
-    where $u_n,v_n$ are the column vectors in the rank-one factorization
-    of the $n$-th bond matrix. The identity is the expansion of the trace as
-    a sum over closed paths of bond indices, grouped by site. Each pairing
-    $v_n^{\mathsf T}u_{n+1}$, with $u_{N+1}=u_1$, is a bond weight when the
-    neighboring letters match and zero otherwise, which gives the cyclic
-    bond-matching condition. The bond-matching indicator is positive
-    semidefinite because it is an outer product. The pullback of the
-    Kronecker power of $W$ is positive semidefinite by congruence.
-    The Schur product theorem and the positive scalar $(25/32)^N$
-    therefore give positivity.
+    where a pairing $v_n^{\mathsf T}u_{n+1}$, $u_{N+1}=u_1$, is a bond weight if the neighboring letters match, else
+    zero. The matching indicator is an outer product, and the pullback of $W^{\otimes N}$ is positive. Apply
+    the Schur product theorem.
 \end{proof}
 
 \begin{lemma}[Unitality of the transfer map]%
@@ -54,9 +55,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Evaluating the four matrix entries of $\E_A(\Id)$ from the
-    matrices $A^a$ shows that the diagonal entries are one and the
-    off-diagonal entries vanish.
+    $\sum_aA^a(A^a)^\dagger=\frac{16}{25}\Id+\frac9{25}\Id$.
 \end{proof}
 
 \begin{lemma}[Traceless diagonal eigenvector of the transfer map]%
@@ -69,9 +68,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Evaluating $\sum_a A^aZ(A^a)^\dagger$ entrywise shows that its
-    off-diagonal entries vanish, while its diagonal entries are $7/25$ and
-    $-7/25$.
+    $\sum_aA^aZ(A^a)^\dagger=\frac{16}{25}Z-\frac9{25}Z$.
 \end{proof}
 
 \begin{lemma}[Annihilation of the first off-diagonal matrix unit]%
@@ -84,8 +81,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Substitution of the four matrices $A^a$ shows that every entry of
-    $\sum_a A^aE_{01}(A^a)^\dagger$ is zero.
+    $A^aE_{01}(A^a)^\dagger=0$ for every $a$.
 \end{proof}
 
 \begin{lemma}[Annihilation of the second off-diagonal matrix unit]%
@@ -98,8 +94,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Substitution of the four matrices $A^a$ shows that every entry of
-    $\sum_a A^aE_{10}(A^a)^\dagger$ is zero.
+    $A^aE_{10}(A^a)^\dagger=0$ for every $a$.
 \end{proof}
 
 \begin{lemma}[Spectrum of the transfer map]%
@@ -119,18 +114,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_rescaling_transfer_unital,thm:mpdo_rescaling_transfer_diag_alt,thm:mpdo_rescaling_transfer_single_zero_one,thm:mpdo_rescaling_transfer_single_one_zero}
-    Direct expansion of the letter matrices gives the action on a basis
-    of $\MN{2}$:
-    \begin{align}
-        \E_A(\Id)         & =\Id,
-        \notag                                        \\
-        \E_A(\diag(1,-1)) & =\frac{7}{25}\diag(1,-1),
-        \notag                                        \\
-        \E_A(E_{01})      & =0,
-        \notag                                        \\
-        \E_A(E_{10})      & =0.
-        \notag
-    \end{align}
+    $\Id$, $\diag(1,-1)$, $E_{01}$ and $E_{10}$ are a basis of $\MN{2}$.
 \end{proof}
 
 \begin{lemma}[Injectivity of \texorpdfstring{$R^{\bullet\bullet}$}{the doubled-index tensor}]%
@@ -144,11 +128,9 @@
 
 \begin{proof}\leanok
     Each letter $R^{pq}$ is, up to a nonzero scalar, one of the $16$
-    matrix units of $\MN{4}$. Indeed, the outer-product
-    structure of $R^{pq}$ gives a single matrix unit because
-    each factor $A^a$, $A^b$ of the vertical letters
-    $B^{ab}=A^a\otimes\overline{A^b}$ is a scaled matrix unit of $\MN{2}$.
-    Hence the standard matrix-unit basis lies in the span of the letters.
+    matrix units of $\MN{4}$, since
+    $A^a$ and $A^b$ in
+    $B^{ab}=A^a\otimes\overline{A^b}$ are multiples of matrix units of $\MN{2}$.
 \end{proof}
 
 \begin{lemma}[Canonical form of \texorpdfstring{$R$}{R}]%
@@ -171,22 +153,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpdo_bnt_label_rescaling_stable_injective}
-    By Lemma~\ref{lem:mpdo_bnt_label_rescaling_stable_injective}, the $16$
-    letters span the full bond matrix algebra. Thus
-    $R^{\bullet\bullet}$ is injective, and no nontrivial invariant orthogonal
-    projection exists.
-
-    The transfer map
-    $\E_{R^{\bullet\bullet}}(X)=\sum_{p,q}R^{pq}X(R^{pq})^\dagger$
-    has rank one: every image is a scalar multiple of a fixed diagonal
-    matrix, and the scalar evaluated at that matrix is $337/512$.
-    Rescaling the tensor by $\mu^{-1}=\sqrt{512/337}$ makes its transfer map
-    idempotent. Together with injectivity, this gives a primitive transfer
-    map with spectral radius one; all its other eigenvalues are zero.
-    Thus $\mu^{-1}R^{\bullet\bullet}$ is a normal tensor with the required
-    normalization. The equality
-    $R^{\bullet\bullet}=\mu(\mu^{-1}R^{\bullet\bullet})$ gives exact
-    reconstruction with the identity coisometry.
+    By Lemma~\ref{lem:mpdo_bnt_label_rescaling_stable_injective} $R^{\bullet\bullet}$ is injective, so it has
+    no nontrivial invariant projection. The transfer map
+    $\E_{R^{\bullet\bullet}}(X)=\sum_{p,q}R^{pq}X(R^{pq})^\dagger$ has rank one and the eigenvalue $337/512$, so
+    that of $\mu^{-1}R^{\bullet\bullet}$ is idempotent and, by injectivity, primitive with spectral radius one.
 \end{proof}
 
 \begin{lemma}[Non-nilpotency of the retained horizontal block]%
@@ -223,11 +193,7 @@
         =\frac12,
         \notag
     \end{align}
-    so $\mathcal T_R$ is not nilpotent. The diagonal physical contraction is
-    linear in the tensor, which gives
-    $\mathcal T_{\widehat R}=\mu^{-1}\mathcal T_R$. Since $\mu>0$, a
-    nilpotent $\mathcal T_{\widehat R}$ would remain nilpotent after
-    multiplication by $\mu$, forcing $\mathcal T_R$ to be nilpotent.
+    so $\mathcal T_R$ is not nilpotent, and neither is its multiple $\mathcal T_{\widehat R}$.
 \end{proof}
 
 \begin{lemma}[Simplicity of the rescaling-stable dimer]
@@ -245,12 +211,9 @@
 
 \begin{proof}\leanok
     \uses{thm:cpsv_representative_sector_decomposition,thm:mpdo_bnt_label_rescaling_stable_ismpdo,thm:mpdo_bnt_label_rescaling_stable_cf,thm:mpdo_bnt_label_rescaling_stable_non_nilpotent}
-    Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_ismpdo} gives the MPDO
-    condition. For the one-site blocking, the doubled-index tensor is the
-    canonical physical relabeling of $R^{\bullet\bullet}$, and refining the
-    canonical form from Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_cf}
-    to its basis-of-normal-tensors sector presentation leaves $\widehat R$ as
-    the sole representative, whose physical-trace transfer is non-nilpotent by
+    The MPDO condition is Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_ismpdo}. The canonical form of
+    Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_cf} has the sole representative $\widehat R$, whose
+    physical-trace transfer is non-nilpotent by
     Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_non_nilpotent}.
 \end{proof}
 
@@ -278,19 +241,15 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_rfp_bond_insertion}
-    Up to the factor $25/32$, the operator $\omega$ is the entrywise product of
-    the positive rank-one matrix $\mathbb{1}[u=v]\,\mathbb{1}[u'=v']$ and the
-    positive matrix $W(u,u')$, so it is positive by the Schur product theorem. Its trace is
-    $\frac{25}{32}(W(0,0)+W(1,1))=1$. For $M=R$ the letters are rank-one
-    matrices whose inner pairings are $W(u,u')$ when $u=v$ and $u'=v'$, and
-    zero otherwise. Hence
-    \begin{align}
-        M_2(X)_{(l,u)(v,r),\,(l',u')(v',r')}
-         & =M_1(X)_{(l,r),(l',r')}\,\omega_{(u,v),(u',v')},
-        \notag
-    \end{align}
-    and Lemma~\ref{thm:mpdo_rfp_bond_insertion} applies: one channel inserts
-    $\omega$, and the other traces out the two inner bits.
+    Up to $25/32$, $\omega$ is the entrywise product of the positive $\mathbb{1}[u=v]\,\mathbb{1}[u'=v']$ and
+    $W(u,u')$, hence positive by the Schur product theorem, with trace $\frac{25}{32}(W(0,0)+W(1,1))=1$. The
+    letters of $R$ have rank one, with inner pairings $\mathbb{1}[u=v]\,\mathbb{1}[u'=v']\,W(u,u')$, so
+    \begin{tnmath}
+        \[ \tn[trace]{ X & R : up*2={l,u}, down*2={l',u'} & R : up*2={v,r}, down*2={v',r'} }
+            = \tn[trace]{ X & R : up*2={l,r}, down*2={l',r'} }\;
+            \tn{ \omega : up*2={u,v}, down*2={u',v'} }. \]
+    \end{tnmath}
+    Apply Lemma~\ref{thm:mpdo_rfp_bond_insertion}: one channel inserts $\omega$, and the other traces out the two inner bits.
 \end{proof}
 
 % Source: arXiv:1606.00608, Theorem 4.14(ii), lines 972--985,
@@ -303,39 +262,9 @@
     \uses{def:mpdo_bnt_algebra_tensor_clause,thm:mpdo_bnt_label_rescaling_stable_length_dependence}
     The tensor $R$ has a vertical basis of normal tensors with one element $M_0$.
     This component has $16$ physical letters, bond dimension $4$, and
-    \begin{align}
-        M_0^{(a,b)} & =A^a\otimes\overline{A^b}.
-        \notag
-    \end{align}
-    Each letter of $M_0$ is a ket copy of $A$ over a bra copy of
-    $\overline A$ that share no index:
-    \begin{tenkzequation}
-        % Formula: M_0^{(a,b)}=A^a (x) conj(A^b), the display above; the
-        % doubled layer of arXiv:1606.00608, eq. (Psipuri), line 747
-        % (figure MPDO_M=AA), without the ancilla contraction drawn there.
-        % Ink-to-index map: left, the letter of M_0 with the pair (a,b) as
-        % its north and south legs and the doubled bond space on its west
-        % and east legs; right, the ket copy A with physical leg a and the
-        % bra copy conj(A) with physical leg b, each carrying one factor of
-        % the doubled bond on its west and east legs.
-        % Contraction set: none; the two copies are tensored.
-        % Boundary signature: left (virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=1); right, the same with each
-        % virtual side split into its two tensor factors.
-        \tenkzkernel
-        \begin{tenkz}[cols=1, west=open, east=open]
-            \tn[skin=mpo, size=l,
-                ports={90:physical:$a$, 270:physical:$b$}]{M_0}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={ket,bra}, cols=1, west=open, east=open,
-                bonds=none, size=l]
-            \tn[skin=box, ports={90:physical:$a$, 180:virtual,
-                        0:virtual}]{A} \\
-            \tn[skin=box, ports={270:physical:$b$, 180:virtual,
-                        0:virtual}]{\overline A}
-        \end{tenkz}
-    \end{tenkzequation}
+    \begin{tnmath}
+        \[ \tn{ M_0 : up=a, down=b } = \tn{ A : up=a \\ \bar A : down=b } = A^a\otimes\overline{A^b}. \]
+    \end{tnmath}
     The positive diagonal multiplicity and coefficient matrices are
     \begin{align}
         \mu_0        & =\begin{pmatrix}\frac{25}{32}\end{pmatrix},
@@ -368,97 +297,21 @@
 
 \begin{proof}\leanok
     \uses{thm:is_normal_tensor_of_is_normal_left_canonical,lem:mpo_doubled,thm:mpdo_bnt_label_rescaling_stable_length_dependence,thm:mpdo_bnt_label_rescaling_stable_chi_uniform}
-    Each letter of $M_0$ is a nonzero multiple of a matrix unit, so the letters
-    span $\MN{4}$. The tensor $A$ is left-canonical; hence $M_0$ is
-    left-canonical and algebraically normal, and therefore is a normal tensor.
-    The identity coisometry gives both the vertical decomposition and
-    its exact reconstruction.
-
-    The vertical operator of $M_0=A\otimes\overline A$ is
-    $\ketbra{V^{(L)}(A)}{V^{(L)}(A)}$. Its square is its self-overlap times
-    itself. A direct transfer-map computation gives
-    $\braket{V^{(L)}(A)}{V^{(L)}(A)}=\tr(W^L)$, while
-    Walsh--Hadamard diagonalization gives
-    $\tr(W^L)=\tr(\chi_{0,0,0}^L)=1+(7/25)^L$.
-    Finally, $c^{(1)}_{0,0,0}m_0^2=(32/25)(25/32)^2=m_0$.
+    The letters of $M_0$ are nonzero multiples of the matrix units, and $M_0$ is left-canonical, as $A$ is; so
+    it is normal. Its vertical operator is $\ketbra{V^{(L)}(A)}{V^{(L)}(A)}$, so
+    \begin{tnmath}
+        \[ O_L(M_0)^2 = \tn[trace]{ A : up=a_1 & A : up=a_2 & \cdots & A : up=a_L \\
+                \bar A & \bar A & \cdots & \bar A \\ A & A & \cdots & A \\
+                \bar A : down=b_1 & \bar A : down=b_2 & \cdots & \bar A : down=b_L }
+            = \tr\bigl(\chi_{0,0,0}^L\bigr)\;
+            \tn[trace]{ A : up=a_1 & A : up=a_2 & \cdots & A : up=a_L \\
+                \bar A : down=b_1 & \bar A : down=b_2 & \cdots & \bar A : down=b_L }, \]
+    \end{tnmath}
+    where the middle rings are
+    $\braket{V^{(L)}(A)}{V^{(L)}(A)}=\tr(W^L)=\tr(\chi_{0,0,0}^L)=1+(7/25)^L$, by Walsh--Hadamard
+    diagonalization.
 \end{proof}
 
-The square computed in this proof is the following contraction. The two
-middle rings form the self-overlap of the periodic vector of $A$, a closed
-network equal to $\tr(W^L)=\tr(\chi_{0,0,0}^L)$:
-\begin{tenkzequation}
-    % Formula: O_L(M_0)^2=tr(chi_{0,0,0}^L) O_L(M_0), with
-    % O_L(M_0)=|V^{(L)}(A)><V^{(L)}(A)|, from the proof above; the product
-    % law of arXiv:1606.00608, Theorem 4.14(ii), lines 972--985, for the
-    % single label 0.
-    % Ink-to-index map: rows alternate ket copies A and bra copies conj(A);
-    % the open north legs a_r and south legs b_r are the letters (a_r,b_r)
-    % of M_0.  Left, rows 1 and 2 form the first O_L(M_0), rows 3 and 4 the
-    % second; right, one O_L(M_0).
-    % Contraction set: every row is closed by its own periodic return; on
-    % the left, the vertical wires between rows 2 and 3 are the operator
-    % product, which pairs the bra copy of the first factor with the ket
-    % copy of the second.  No index joins rows 1 and 2, or rows 3 and 4.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=3) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={ket,bra,ket,bra}, cols=4, boundary=periodic,
-            bonds=none, size=l]
-        \tn[skin=box, name=k1, ports={90:physical:$a_1$, 180:virtual,
-                    0:virtual}]{A} &
-        \tn[skin=box, name=k2, ports={90:physical:$a_2$, 180:virtual,
-                    0:virtual}]{A} &
-        \tn[skin=dots, name=kd, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=box, name=kL, ports={90:physical:$a_L$, 180:virtual,
-                    0:virtual}]{A} \\
-        \tn[skin=box, name=p1, ports={270:physical, 180:virtual,
-                    0:virtual}]{\overline A} &
-        \tn[skin=box, name=p2, ports={270:physical, 180:virtual,
-                    0:virtual}]{\overline A} &
-        \tn[skin=dots, name=pd, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=box, name=pL, ports={270:physical, 180:virtual,
-                    0:virtual}]{\overline A} \\
-        \tn[skin=box, name=q1, ports={90:physical, 180:virtual,
-                    0:virtual}]{A} &
-        \tn[skin=box, name=q2, ports={90:physical, 180:virtual,
-                    0:virtual}]{A} &
-        \tn[skin=dots, name=qd, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=box, name=qL, ports={90:physical, 180:virtual,
-                    0:virtual}]{A} \\
-        \tn[skin=box, name=b1, ports={270:physical:$b_1$, 180:virtual,
-                    0:virtual}]{\overline A} &
-        \tn[skin=box, name=b2, ports={270:physical:$b_2$, 180:virtual,
-                    0:virtual}]{\overline A} &
-        \tn[skin=dots, name=bd, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=box, name=bL, ports={270:physical:$b_L$, 180:virtual,
-                    0:virtual}]{\overline A}
-        \tnwire{k1.0}{k2.180} \tnwire{k2.0}{kd.180} \tnwire{kd.0}{kL.180}
-        \tnwire{p1.0}{p2.180} \tnwire{p2.0}{pd.180} \tnwire{pd.0}{pL.180}
-        \tnwire{q1.0}{q2.180} \tnwire{q2.0}{qd.180} \tnwire{qd.0}{qL.180}
-        \tnwire{b1.0}{b2.180} \tnwire{b2.0}{bd.180} \tnwire{bd.0}{bL.180}
-        \tnwire{p1.270}{q1.90} \tnwire{p2.270}{q2.90} \tnwire{pL.270}{qL.90}
-    \end{tenkz}
-    \quad $=\tr\bigl(\chi_{0,0,0}^{L}\bigr)$ \quad
-    \begin{tenkz}[rows={ket,bra}, cols=4, boundary=periodic, bonds=none,
-            size=l]
-        \tn[skin=box, name=k1, ports={90:physical:$a_1$, 180:virtual,
-                    0:virtual}]{A} &
-        \tn[skin=box, name=k2, ports={90:physical:$a_2$, 180:virtual,
-                    0:virtual}]{A} &
-        \tn[skin=dots, name=kd, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=box, name=kL, ports={90:physical:$a_L$, 180:virtual,
-                    0:virtual}]{A} \\
-        \tn[skin=box, name=b1, ports={270:physical:$b_1$, 180:virtual,
-                    0:virtual}]{\overline A} &
-        \tn[skin=box, name=b2, ports={270:physical:$b_2$, 180:virtual,
-                    0:virtual}]{\overline A} &
-        \tn[skin=dots, name=bd, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=box, name=bL, ports={270:physical:$b_L$, 180:virtual,
-                    0:virtual}]{\overline A}
-        \tnwire{k1.0}{k2.180} \tnwire{k2.0}{kd.180} \tnwire{kd.0}{kL.180}
-        \tnwire{b1.0}{b2.180} \tnwire{b2.0}{bd.180} \tnwire{bd.0}{bL.180}
-    \end{tenkz}
-\end{tenkzequation}
 
 \begin{remark}[Vertical and horizontal contractions]
     Let $\operatorname{rot}(\operatorname{vertical}(R))$ denote the MPO obtained
@@ -469,11 +322,8 @@ network equal to $\tr(W^L)=\tr(\chi_{0,0,0}^L)$:
          & =\left(\frac{25}{32}\right)^L O_L(M_0).
         \notag
     \end{align}
-    This is a rotated vertical contraction, not the original horizontal tensor
-    $R$, even though both physical and bond dimensions equal $4$. At length one,
-    $\rho^{(1)}(R)$ has rank two, whereas $O_1(M_0)$ has rank one, so these
-    operators are not proportional. In particular, no identity
-    $\rho^{(L)}(R)=(25/32)^L O_L(M_0)$ is asserted.
+    This is not the operator $\rho^{(L)}(R)$: at length one,
+    $\rho^{(1)}(R)$ has rank two and $O_1(M_0)$ has rank one.
 \end{remark}
 
 \begin{lemma}[Closed-operator factorization and local diagonalization for \texorpdfstring{$R$}{R}]%
@@ -505,15 +355,10 @@ network equal to $\tr(W^L)=\tr(\chi_{0,0,0}^L)$:
     $\chi_{0,0,0}$ of a vertical basis of normal tensors with one element.
 \end{lemma}
 \begin{proof}\leanok
-    Let $\phi$ read the first bits of a cyclic-bond-matching string.
-    Given a bit string $a$, each adjacent pair of entries of $a$ determines
-    one physical index around the ring. This gives the unique matching
-    string whose image under $\phi$ is $a$, and defines $B$.
-    Injectivity gives $B^{\mathsf T}B=\Id$. Rewriting the entrywise formula
-    of Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_ismpdo} through this
-    embedding gives
+    The adjacent pairs of entries of a bit string $a$ determine the physical indices of the unique matching
+    string with first bits $a$. This defines $B$, with $B^{\mathsf T}B=\Id$, and
+    Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_ismpdo} reads
     $\rho^{(N)}(R)=(25/32)^N B W_N B^{\mathsf T}$.
-    The identity $H\chi H=2W$ follows by direct $2\times2$ computation.
 \end{proof}
 
 \begin{lemma}[Trace-power formula for the structure coefficients]%
@@ -534,8 +379,6 @@ network equal to $\tr(W^L)=\tr(\chi_{0,0,0}^L)$:
         c^{(L)}_{0,0,0} & =\tr(\chi^L)=\tr(W^L)=1+(7/25)^L.
         \notag
     \end{align}
-    The equality of traces follows from the diagonalization in
-    Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_chi_attachment}.
     Here $W^L$ is the ordinary matrix power of the fixed $2\times2$
     matrix $W$, not the Kronecker power $W_L$ in $\rho^{(L)}(R)$.
     Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_bnt_algebra_clause}
@@ -543,12 +386,8 @@ network equal to $\tr(W^L)=\tr(\chi_{0,0,0}^L)$:
     vertical basis of normal tensors $\{M_0\}$.
 \end{lemma}
 \begin{proof}\leanok
-    The coefficients are defined by the diagonal entries of $\chi$.
-    Since these entries are positive,
-    Lemma~\ref{lem:mpdo_positive_bnt_label_chi_eq_trace_matrix_pow}
-    gives $c^{(L)}_{0,0,0}=\tr(\chi^L)$ for every $L>0$.
-    The Walsh--Hadamard identity $H\chi H=2W$ and $HH=2\Id$ give
-    $H\chi=WH$. Induction then gives $H\chi^L=W^L H$.
-    Conjugating by $H$, whose inverse is $H/2$, and using cyclicity
-    of the trace yields $\tr(W^L)=\tr(\chi^L)$ for every $L$.
+    The first equality is
+    Lemma~\ref{lem:mpdo_positive_bnt_label_chi_eq_trace_matrix_pow}. By
+    Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_chi_attachment}, $W=H\chi H/2$ with $H^{-1}=H/2$, so
+    $\tr(W^L)=\tr(\chi^L)$.
 \end{proof}

@@ -13,8 +13,8 @@
         t   & =21+\eta+8\log(C_*/z_*).
         \label{eq:physical_low_energy_threshold}
     \end{align}
-    There are genuine original regional ground energies $e_j$, attained
-    simultaneously by a common unit vector. Form the partially clipped
+    The regional sums have attained ground energies $e_j$, with a common unit vector
+    that attains them all. Form the partially clipped
     centered matrices $B_T$ as in
     (\ref{eq:five_region_independent_clipping}), with $K=\{0,2,4\}$.
     The original centered matrix $B_\varnothing=H-(\sum_j e_j)\Id$ has a
@@ -25,25 +25,16 @@
     $V_T(c)=\mathbf1_{(-\infty,E_0+c]}(B_T)\mathcal H$.
     Then $V_K(\eta+w)$ is $\delta$-close to $V_\varnothing(\eta)$, and
     $V_\varnothing(\eta+w)$ is $\delta$-close to $V_K(\eta)$.
-    No spectral gap is assumed. These are one-sided comparisons at
-    different cutoffs, supporting the hard-truncation step in
+    No spectral gap is assumed. This is used for the hard-truncation step in
     \cite[Lemma~4.5 and Theorem~4.8]{Arad2016RigorousRG}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:five_region_independent_residual}
-    The threshold in (\ref{eq:physical_low_energy_threshold}) satisfies
-    $t\ge21$, $19+\eta\le t$, and the physical residual
-    $\xi=C_*e^{-(t-\eta)/8}$ obeys $0<\xi\le z_*\le1$.
-    In particular, $2(6+\eta)\xi\le\delta w^2$.
-    Each partially clipped centered matrix is positive semidefinite.
-    The finite spectral-window perturbation estimate of
-    \cite[``Closeness of the low-energy subspaces'']{QICLean2026Blueprint}
-    applies to the original and clipped matrices in both orders, with
-    lower spectral bound zero and window half-width $\xi$.
-    Its number of windows is
-    $N=\lceil(E_0+\eta)/(2\xi)\rceil$, and
+    As $t\ge19+\eta$, Lemma~\ref{lem:five_region_independent_residual} gives the residual $\xi=C_*e^{-(t-\eta)/8}$, and
+    $0<\xi\le z_*\le1$ by the choice of $t$. Apply
+    \cite[``Closeness of the low-energy subspaces'']{QICLean2026Blueprint} in both orders, with lower bound zero,
+    half-width $\xi$ and $N=\lceil(E_0+\eta)/(2\xi)\rceil$ windows:
     \begin{align*}
         N(2\xi)^2
          & \le2(E_0+\eta)\xi+4\xi^2
@@ -51,7 +42,4 @@
         \le\delta w^2
         \le\delta(w+\xi)^2.
     \end{align*}
-    The two shifted-cutoff comparisons follow. The original and regional
-    ground vectors and their attained lower bounds come from the actual
-    physical truncation construction.
 \end{proof}

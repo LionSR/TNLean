@@ -103,7 +103,7 @@ theorem ne_zero_of_pow_three_eq_omega (hα : α ^ 3 = omega) : α ≠ 0 := by
   exact omega_ne_zero (by simpa using hα.symm)
 
 theorem phaseChar_ne_zero (a : Fin 3) : phaseChar a ≠ 0 :=
-  norm_ne_zero_iff.mp (by rw [norm_phaseChar]; exact one_ne_zero)
+  norm_ne_zero_iff.mp (by rw [AddChar.norm_apply]; exact one_ne_zero)
 
 theorem phaseChar_two : phaseChar 2 = omega ^ 2 := by
   simp [phaseChar_apply]

@@ -188,7 +188,6 @@ theorem exists_blockShiftUnitary (hr₁ : 1 ≤ r₁) :
       IsGateProduct (Geometry.graph (SimpleGraph.pathGraph q)) (C * q) Y ∧
         ∀ v, Y *ᵥ v = v ∘ blockShift r₁ q := by
   classical
-  have : NeZero (r₁ + r₁) := ⟨by omega⟩
   obtain ⟨K₀, hK₀⟩ : ∃ K₀, ∀ X : Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ,
       X ∈ unitary (Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (r₁ + r₁))) K₀ X :=
@@ -629,8 +628,6 @@ theorem exists_isOneRoundConversion_windowGHZState (hr₁ : 2 ≤ r₁) :
         ∃ v : Fin N → Fin d → ℂ, IsOneRoundConversion (Geometry.ring N) (C * L) 0
           (fun σ ↦ ∏ s, v s (σ s)) (windowGHZState hN hr α) := by
   classical
-  have : NeZero r₁ := ⟨by omega⟩
-  have : NeZero (r₁ + r₁) := ⟨by omega⟩
   obtain ⟨KS, hKS⟩ : ∃ KS, ∀ X : Matrix (Cfg d r₁) (Cfg d r₁) ℂ,
       X ∈ unitary (Matrix (Cfg d r₁) (Cfg d r₁) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph r₁)) KS X :=

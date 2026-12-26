@@ -215,7 +215,6 @@ theorem multRegCyl_renorm [Fintype P] [DecidableEq P]
         physicalStateProduct
           (multRegOpenNetState (cylLegEquiv w h) (cylTwist w h g) a (Prod.fst ∘ β))
           (multRegOpenNetEmbeddedAncilla (cylLegEquiv w h) ι (multRegBoundarySurplus β)) := by
-  have hh := NeZero.pos h
   have hc0 : kitaevCornerEquiv 0 = (1, 1) := rfl; have hc1 : kitaevCornerEquiv 1 = (1, 0) := rfl
   have hc2 : kitaevCornerEquiv 2 = (0, 0) := rfl; have hc3 : kitaevCornerEquiv 3 = (0, 1) := rfl
   refine multRegOpenNet_renorm (cylLegEquiv w h) (cylLegEquiv (w * 2) (h * 2))

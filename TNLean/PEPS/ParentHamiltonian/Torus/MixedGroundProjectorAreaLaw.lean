@@ -25,8 +25,8 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.Support.InverseSandwich
 import QICLean.Analysis.Support.ProjectionOrder
-import QICLean.Channel.Twirl.ComplementaryWeylTwirl
 import QICLean.Analysis.Subspace.FamilyImage
+import QICLean.Channel.Twirl.ComplementaryWeylTwirl
 
 /-!
 # Mixed ground-projector area laws and exact Gram-inverse projector
@@ -398,20 +398,6 @@ theorem range_partialTraceRight_coordinateRangeProjector_eq_iSup_span
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp φ.property
   rw [← hc]; exact range_schmidtCoeffMatrix_sum_le c ψ
 
-private theorem finrank_iSup_le_sum {E κ : Type*} [AddCommGroup E] [Module ℂ E]
-    [FiniteDimensional ℂ E] [Fintype κ] (W : κ → Submodule ℂ E) :
-    Module.finrank ℂ (⨆ i : κ, W i : Submodule ℂ E) ≤
-      ∑ i : κ, Module.finrank ℂ (W i) := by
-  classical
-  rw [← Finset.sup_univ_eq_iSup]
-  suffices h : ∀ s : Finset κ,
-      Module.finrank ℂ ↑(s.sup W) ≤ ∑ i ∈ s, Module.finrank ℂ (W i) from h _
-  intro s; induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sup_insert]
-    have := Submodule.finrank_sup_add_finrank_inf_eq (W a) (s.sup W); omega
-
 private theorem range_partialTraceRight_regionCut_normalizedSubspaceProjector
     {V : Type*} [Fintype V] [LinearOrder V] {d : ℕ} (R : Finset V)
     (S : Submodule ℂ ((V → Fin d) → ℂ)) (hS : S ≠ ⊥) :
@@ -474,7 +460,7 @@ private theorem finrank_iSup_regionReducedDensity_le
         Submodule ℂ _) ≤
       Fintype.card κ * ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, D e.val := by
   classical
-  refine (finrank_iSup_le_sum _).trans <|
+  refine (Submodule.finrank_iSup_le_sum _).trans <|
     (Finset.sum_le_sum fun i _ => ((Matrix.finrank_range_mulVecLin _).trans_le
       (rank_regionReducedDensity_le_boundary (A i) R)).trans
       (Finset.prod_le_prod fun e _ => hD i e.val)).trans_eq (by simp [Finset.sum_const])
@@ -615,7 +601,7 @@ end SubspaceProjectorSupport
 
 section RegularTorusInteriorRectangle
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 local notation "X" => TorusVertex width height

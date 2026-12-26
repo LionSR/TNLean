@@ -30,21 +30,14 @@
     $1-\delta$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ld_unif_probability_entropy,lem:spectral_gap_window}
-    The spectral assumptions imply $q\ge2$. Put $\eta=v=g/2$. Since $\mu$ is an
-    eigenvalue and every eigenvalue is $\mu$ or at least $\mu+\gamma$, $\mu$ is the
-    least eigenvalue, and by Lemma~\ref{lem:spectral_gap_window} the low-energy
-    spans $G(0)$ and $G(\eta)$ both equal $G$. In particular $G(0)\ne0$, and the
-    tail hypothesis for $G$ is the tail hypothesis for $G(0)$. The entropy bound of
+    Put $\eta=v=g/2$. As $\mu$ is the least eigenvalue, $G(0)=G(\eta)=G$ by
+    Lemma~\ref{lem:spectral_gap_window}. The spectrum forces $q\ge2$, so
     Lemma~\ref{lem:ld_unif_probability_entropy} at window $\eta$ and deficit $v$ gives
-    $H(p)\le\log r+K\bigl((1+1/v)V^3+\eta V\bigr)$ with
-    $V=1+\log q+\log(1+1/v)+\log(1+\eta)$. Here $1+1/v\le3/g$,
-    $\log(1+2/g)\le2+\log(1/g)$ and $\log(1+\eta)\le1$, so $V\le4u$ with
-    $u=1+\log q+\log(1/g)$, and $(1+1/v)V^3+\eta V\le196u^3/g$. The source proves
-    the entropy bound of Theorem~4.9 directly; this proof derives it from the
-    low-density theorem instead.
+    $H(p)\le\log r+K\bigl((1+1/v)V^3+\eta V\bigr)$ with $V=1+\log q+\log(1+1/v)+\log(1+\eta)$. Here
+    $1+1/v\le3/g$ and $V\le4u$ for $u=1+\log q+\log(1/g)$, so $(1+1/v)V^3+\eta V\le196u^3/g$. The source proves
+    Theorem~4.9 directly.
 \end{proof}
 
 \begin{theorem}[Interval entropy bound for a degenerate ground space]
@@ -74,23 +67,16 @@
     Here $S(\rho)=-\tr(\rho\log\rho)$, with $0\log0=0$, and logarithms are natural.
     This is an interval version of the entropy conclusion in
     \cite[Theorem~4.9]{Arad2016RigorousRG}.
-    The full ground space is retained at the closed spectral cutoff, as in
-    \cite{gap:alvv16_spectral_projector_boundary}; the bootstrap constants are
-    taken as in \cite{gap:alvv16_bootstrap_constants}.
+    The full ground space is retained at the closed spectral cutoff, see
+    \cite{gap:alvv16_spectral_projector_boundary}, with the bootstrap constants
+    of \cite{gap:alvv16_bootstrap_constants}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:physical_dg_probability_entropy}
-    Let $C$ be the constant of Lemma~\ref{lem:physical_dg_probability_entropy}.
-    Fix $J$ and a unit vector $\psi\in G$, and let $p_0,\ldots,p_{M-1}$ be the
-    eigenvalues of its actual reduced state $\rho_J$, in decreasing order.
-    By \cite[``The actual regional marginal in tensor coordinates'']{QICLean2026Blueprint},
-    these are the eigenvalues of $XX^\dagger$ for the coefficient matrix $X$
-    of $\psi$ in the fixed regional tensor coordinates.
-    By \cite[``One spectral distribution for all viable approximations'']{QICLean2026Blueprint},
-    this one distribution satisfies (\ref{eq:physical_dg_viable_tails}) for
-    every subspace which is viable for $G$.
-    Since $S(\rho_J)=-\sum_ap_a\log p_a$, the lemma is
-    (\ref{eq:physical_dg_interval_entropy}).
+    Let $p_0,\ldots,p_{M-1}$ be the eigenvalues of $\rho_J$ in decreasing order. By
+    \cite[``The actual regional marginal in tensor coordinates'']{QICLean2026Blueprint} they are those of
+    $XX^\dagger$ for the regional coefficient matrix $X$ of $\psi$, so by
+    \cite[``One spectral distribution for all viable approximations'']{QICLean2026Blueprint} they satisfy
+    (\ref{eq:physical_dg_viable_tails}). Apply Lemma~\ref{lem:physical_dg_probability_entropy}.
 \end{proof}

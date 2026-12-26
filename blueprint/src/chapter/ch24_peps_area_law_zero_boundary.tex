@@ -14,14 +14,17 @@ no crossing edge and treats the degenerate cases recorded before that lemma.
     component of the domain graph. If $\partial_\Lambda A=\varnothing$, every
     such support lies in $A$ or in $\Lambda\setminus A$. The set of sites of any
     union of connected components has no crossing edge.
+    For $A$ the union of two of three components, with some supports in violet:
+    \begin{tnmath}
+        \[ \graph[gap=1.6]{ : face, blue, pale \face (.6,.6)..(3.4,3.4) \\ : face, blue, pale \face (8.6,.6)..(10.4,3.4) \\ : face, violet \face (1.7,1.7)..(3.3,2.3) \\ : face, violet \face (4.7,1.7)..(6.3,3.3) \\ : face, violet \face (8.7,.7)..(9.3,2.3) \\ \wire (x,1), (x,3) : gray \for x=1..3 \\ \wire (1,y), (3,y) : gray \for y=1..3 \\ \wire (x,1), (x,3) : gray \for x=5..7 \\ \wire (5,y), (7,y) : gray \for y=1..3 \\ \wire (x,1), (x,3) : gray \for x=9..10 \\ \wire (9,y), (10,y) : gray \for y=1..3 \\
+            : point, size=.35 \at (x,y) \for x=1..10, y=1..3 \where x!=4 and x!=8 \\ A : note, above \on (2,3.4) \\ "$\Lambda\setminus A$" : note, above \on (6,3.4) \\ A : note, above \on (9.5,3.4) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    A walk inside the domain cannot pass from $A$ to its complement without
-    traversing an edge of $\partial_\Lambda A$, and any two sites of a support
-    are joined by such a walk. Adjacent sites lie in the same component.
+    Two sites of a support are joined by a walk in the domain, which leaves $A$ only through an edge of $\partial_\Lambda A$.
+    Adjacent sites lie in one component.
 \end{proof}
-
 
 \begin{lemma}[A cut with no crossing edge]
     \label{thm:area_law_zero_boundary}
@@ -55,11 +58,7 @@ no crossing edge and treats the degenerate cases recorded before that lemma.
 
 \begin{proof}\leanok
     \uses{lem:zero_entropy_cut,thm:area_law_zero_boundary,thm:area_law_support_components,thm:chain_entropy_dim_one}
-    For $R=0$ every support is a single site and so is never split by a cut,
-    so Lemma~\ref{lem:zero_entropy_cut} applies.
-    For $q=1$ or $\Lambda=\varnothing$ the regional Hilbert space is
-    one-dimensional, and a unit-trace state on it has zero entropy. A union of
-    connected components has no crossing edge by
-    Lemma~\ref{thm:area_law_support_components}, so
-    Lemma~\ref{thm:area_law_zero_boundary} applies.
+    For $R=0$ supports are single sites, never split (Lemma~\ref{lem:zero_entropy_cut}). For $q=1$ or $\Lambda=\varnothing$ the
+    regional Hilbert space is one-dimensional. For components use Lemmas~\ref{thm:area_law_support_components}
+    and~\ref{thm:area_law_zero_boundary}.
 \end{proof}

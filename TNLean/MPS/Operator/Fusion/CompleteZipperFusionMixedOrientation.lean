@@ -74,18 +74,10 @@ identity on the left-inner fourfold multiplicity space. This is the inverse
 direction needed to turn the ordinary pentagon into GLM23's mixed one. -/
 theorem leftAssocToLeftInner_mul_leftInnerToLeftAssocInverse (a b c d e : Λ) :
     Fus.leftAssocToLeftInnerPrintedFMatrix a b c d e *
-      Fus.leftInnerToLeftAssocInversePrintedFMatrix a b c d e = 1 := by
-  unfold leftAssocToLeftInnerPrintedFMatrix leftInnerToLeftAssocInversePrintedFMatrix
-  rw [Matrix.submatrix_mul_equiv, ← Matrix.blockDiagonal'_mul]
-  simp only [← Matrix.mul_kronecker_mul,
-    Fus.printedFMatrix_mul_inversePrintedFMatrix, Matrix.one_mul,
-    Matrix.one_kronecker_one]
-  change (Matrix.blockDiagonal'
-    (1 : (g : Λ) → Matrix
-      (Fus.RightTripleMultiplicity a b c g × Fin (Fus.fusionMultiplicity g d e))
-      (Fus.RightTripleMultiplicity a b c g × Fin (Fus.fusionMultiplicity g d e)) ℂ)).submatrix
-        _ _ = 1
-  rw [Matrix.blockDiagonal'_one, Matrix.submatrix_one_equiv]
+      Fus.leftInnerToLeftAssocInversePrintedFMatrix a b c d e = 1 :=
+  Matrix.submatrix_blockDiagonal'_mul_eq_one _ _ fun _ ↦ by
+    rw [← Matrix.mul_kronecker_mul, Fus.printedFMatrix_mul_inversePrintedFMatrix, Matrix.one_mul,
+      Matrix.one_kronecker_one]
 
 /-- The actual fourfold coordinate changes satisfy the mixed-orientation
 pentagon `E D A⁻¹ = C B`. This is obtained from the proved ordinary pentagon,

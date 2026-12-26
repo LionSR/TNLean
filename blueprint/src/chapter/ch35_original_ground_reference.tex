@@ -1,13 +1,12 @@
 \section{An original-ground reference and one common trimming radius}
 \label{sec:original_ground_reference}
 
-Corollary~\ref{cor:original_ground_reference_trimming_profile} constructs
-one reference from the original ground space and chooses one radius for all
-interval trims. Its loss bound retains the whole exterior and is independent
-of the candidate dimension. These are auxiliaries to the reference argument
-in \cite[lines 1801--1805]{Arad2016RigorousRG}; the polynomial dependence
-below is at fixed local dimension and gap. The weighted loss is the corrected
-collective-trimming estimate in~\cite{gap:alvv16_trimming_constant}.
+One reference for the original ground space and one radius serve all interval trims
+(Corollary~\ref{cor:original_ground_reference_trimming_profile}). The loss does not
+depend on the candidate dimension. This supports the reference argument
+in \cite[lines 1801--1805]{Arad2016RigorousRG}, with polynomial dependence at fixed
+local dimension and gap and with the corrected weighted loss
+of~\cite{gap:alvv16_trimming_constant}.
 
 \begin{lemma}[A reference including flat spectra]
     \label{lem:original_ground_reference}
@@ -28,25 +27,17 @@ collective-trimming estimate in~\cite{gap:alvv16_trimming_constant}.
         \log B\le K\bigl(u^3/g+g^{-1/4}b^{3/4}u\bigr)(1+\log b).
         \label{eq:original_reference_log_profile}
     \end{align}
-    No distinct excited spectral value is required. The gap convention
-    in this estimate is recorded in
+    No distinct excited spectral value is required. The gap enters as in
     \cite{gap:alvv16_approximation_parameters}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ld_unif_mps_basis,lem:spectral_gap_window,lem:low_density_rate_in_gap}
-    Put $\eta=v=g/2$. By Lemma~\ref{lem:spectral_gap_window} the low-energy
-    spans $G(0)$ and $G(\eta)$ both equal $G$, so both have dimension $r$; this
-    needs only $\mu\in\operatorname{spec}H$ and the gap, and covers a flat
-    spectrum. Theorem~\ref{thm:ld_unif_mps_basis} at window $\eta$, deficit $v$
-    and accuracy $\varepsilon$ gives $B\ge1$ and a subspace $U$ of dimension $r$,
-    mutually $\varepsilon$-close to $G$, whose vectors have bond at most
-    $r\cdot r\cdot B=r^2B$. Its logarithmic accuracy variable
-    $a=16+\log(24/g)+\log(1024(N+1)(r+1)/\varepsilon)+\log(1+g/2)$ satisfies
-    $a\le b+12\le2b$, because $r+1\le2r$, $\log24\le5$, $\log64\le6$,
-    $\log(1+g/2)\le1$ and $b\ge16$. Lemma~\ref{lem:low_density_rate_in_gap}
-    then gives (\ref{eq:original_reference_log_profile}). The source spans the
-    reference directly by matrix product approximations of a basis of $G$; this
-    proof takes the approximate basis of the low-density theorem instead.
+    Put $\eta=v=g/2$. By Lemma~\ref{lem:spectral_gap_window}, $G(0)=G(\eta)=G$, also for a flat spectrum.
+    Theorem~\ref{thm:ld_unif_mps_basis} at window $\eta$, deficit $v$ and accuracy $\varepsilon$ gives $B$
+    and $U$. Its accuracy variable
+    $a=16+\log(24/g)+\log(1024(N+1)(r+1)/\varepsilon)+\log(1+g/2)$ is at most $b+12\le2b$, so
+    Lemma~\ref{lem:low_density_rate_in_gap} gives (\ref{eq:original_reference_log_profile}). The source
+    approximates a basis of $G$ directly.
 \end{proof}
 
 \begin{lemma}[A polynomial bound for the reference rank]
@@ -77,7 +68,6 @@ collective-trimming estimate in~\cite{gap:alvv16_trimming_constant}.
           & p_0              & =\lceil K(a_0+5a_1)\rceil.
     \end{align*}
     Since $r\le Z$, one may take $C=1+C_0^2$ and $P=4+2p_0$.
-    These choices also cover the exact flat-spectrum reference.
 \end{proof}
 
 \begin{corollary}[One reference and radius for all interval trims]
@@ -109,18 +99,10 @@ collective-trimming estimate in~\cite{gap:alvv16_trimming_constant}.
         B_{\rm out}(M)\le10^6 C Z^{P+1}M^2.
         \label{eq:original_reference_output_profile}
     \end{align}
-    The loss in (\ref{eq:original_reference_radius_budget}) has no factor
-    depending on $M$. Empty intervals and intervals without internal
-    cuts are included.
+    The loss in (\ref{eq:original_reference_radius_budget}) does not depend on $M$.
 \end{corollary}
 \begin{proof}\leanok
     \uses{lem:original_ground_reference_polynomial,lem:alvv-interval-reference-weighted}
-    An internal interval prefix has at most two boundaries against the
-    full chain. Its reference rank is therefore at most $d^2$.
-    The interval/exterior coefficient isometry preserves both closeness
-    estimates. Since $k_{\rm cuts}\le N$, substitution into
-    (\ref{eq:original_reference_radius}) gives the first bound in
-    (\ref{eq:original_reference_radius_budget}). Finally
-    $\xi^{-2}=10^6b_{\rm ref}(N+1)$ and $N+1\le Z$ give the remaining
-    polynomial bounds.
+    A prefix of an interval has at most two boundaries in the full chain, so its reference rank is at most
+    $d^2$. The bounds follow from $k_{\rm cuts}\le N$ and $\xi^{-2}=10^6b_{\rm ref}(N+1)$ with $N+1\le Z$.
 \end{proof}

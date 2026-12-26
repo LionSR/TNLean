@@ -4,7 +4,7 @@
 The blueprint links the mathematics to its Lean formalization. A reader should be able to read a blueprint entry and immediately understand the corresponding Lean declaration. Conversely, someone reading the Lean code should find the blueprint proof sketch faithful to what the code actually does.
 
 ## General Principles
-1. **Blueprint ↔ Lean must match.** Every `\lean{X}` tag must correspond to an actual Lean declaration. Every proof sketch must match what the Lean proof actually does — not a hand-wavy version of it.
+1. **Blueprint ↔ Lean must match.** Every `\lean{X}` tag must correspond to an actual Lean declaration. Every proof agrees with the Lean proof and says its idea in a few words; it does not retell the verification ([below](#proofs-are-short-and-agree-with-lean)).
 2. **Standalone document.** `blueprint/` carries its own preamble, prose
    macros, bibliography, and build entry points, using the companion
    [tenkz](https://github.com/LionSR/tenkz) package pinned from `tenkz.toml`.
@@ -88,13 +88,28 @@ The blueprint links the mathematics to its Lean formalization. A reader should b
       independently cited. References to a different earlier display must use
       its label.
 
-## Proof Sketches Must Match Lean
-This is the most important rule. Every proof in the blueprint must faithfully describe what the Lean proof does:
+## Proofs Are Short and Agree With Lean
+The complete proof is one click away: every statement links to its declaration in Lean. The proof in the blueprint is for the
+reader who wants to know **why** the statement is true. It gives the idea, the decisive formula or estimate, and the lemmas
+that it uses, and nothing else. Beside its formulas and pictures most proofs need no more than 25 words. Above 60, the text
+retells the verification: cut it, draw it, or state a step as a lemma of its own.
 
-- **Reference the actual lemmas used.** If the Lean proof calls `evalWord_gauge`, the blueprint proof should say "By Lemma X.Y (word evaluation under conjugation)..." and list it in `\uses`.
-- **Describe the actual proof structure.** If Lean does induction on `w`, say "By induction on the word $w$." If Lean uses a specific decomposition, name it.
-- **Don't hand-wave where Lean is specific.** "Standard argument" is not acceptable if Lean uses three specific lemmas. Name them.
-- **Don't be more specific than Lean.** If Lean uses `simp` to close a goal, a one-line sketch is fine.
+What does not go into a proof:
+
+- the statement once more, the plan of the proof, "this proves the lemma";
+- a formula told in words, before or after the formula;
+- what the reader does in the head: linearity, cyclicity of the trace, the unfolding of a definition, a finite sum in another
+  order, the base case or the converse when nothing happens in it, positivity of a denominator, nonempty index sets;
+- "Lemma A gives $X$. Lemma B gives $Y$. Combining these, $Z$." It is "By Lemmas A and B, $Z$."
+
+What it says agrees with Lean:
+
+- **Name the lemmas used**, by `\ref`, and list them in `\uses`. "Standard argument" is not a reason; nor are "clearly",
+  "routine" and "straightforward".
+- **Say the real idea.** If Lean does induction on the word `w`, the text does too. A step that Lean closes with `simp` is not
+  mentioned.
+- **Keep the numbers.** Constants, exponents, the choice of a parameter and the cases stand in the text, for they are the proof
+  of an estimate.
 - **`\uses` in proofs must be accurate.** Only list what the proof actually uses, not what the statement mentions. If the proof uses `lem:eval_word_gauge` but the statement mentions `def:gauge_equiv`, the proof's `\uses` should list the lemma, not the definition (unless the proof also directly unfolds the definition).
 - **Do not present local auxiliary routes as source mathematics.** If a proof uses
   a formal auxiliary lemma not stated in the cited source, name the mathematical
@@ -159,8 +174,8 @@ That document covers:
    naming, and definitions-vs-theorems.
 
 These rules apply to ALL reader-facing text — blueprint `.tex` files AND Lean
-docstrings, sectioning comments, and `section`/`namespace` names — and are
-part of the pull-request review (`.github/prompts/review.md`).
+docstrings, sectioning comments, and `section`/`namespace` names. No CI workflow
+checks them.
 
 ## `\uses` Dependency Guidelines
 - **Statement `\uses`**: list only what's needed to *state* the result (typically definitions of the objects involved). Keep minimal — transitive deps are automatic.
@@ -199,10 +214,8 @@ supporting results in appendices at the end of the document.
    mathematical results introduced by the project also remain there.
 2. Each retained result has a genuine mathematical proof or proof sketch. A
    proof consisting only of “see Appendix” is not acceptable.
-3. A proof sketch states the central construction, the main implication or
-   equations, the order of the argument, and why the hypotheses suffice. It
-   identifies the precise technical points deferred to the appendices and cites
-   their labels.
+3. A proof gives the central construction, the decisive equation, and the labels
+   of the technical points deferred to the appendices.
 4. Definitions and notation needed to understand a result appear before their
    first use. They are not deferred merely because their formal definitions are
    verbose.
@@ -210,23 +223,18 @@ supporting results in appendices at the end of the document.
    when it is not named in the source. Reader comprehension, not only the
    explicit `\uses` graph, determines whether a result belongs to the narrative.
 
-A suitable main-text proof sketch has the following form:
+A suitable main-text proof has the following form:
 
 ```latex
 \begin{proof}
-    Normalize the faithful fixed point and decompose its support into minimal
-    invariant components. Perron--Frobenius theory gives a positive gauge on
-    each component, and a common blocking length removes the residual periods.
-    The resulting tensor is therefore a weighted direct sum of primitive
-    left-canonical blocks. Lemma~\ref{lem:app_support_compression} proves that
-    the support reduction preserves the matrix product vectors, while
-    Proposition~\ref{prop:app_common_blocking} supplies the common blocking
-    length.
+    Decompose the support of the faithful fixed point into minimal invariant
+    components (Lemma~\ref{lem:app_support_compression}). Perron--Frobenius
+    theory gives a positive gauge on each, and a common blocking length removes
+    the periods (Proposition~\ref{prop:app_common_blocking}).
 \end{proof}
 ```
 
-This sketch explains why the result is true and tells the reader exactly what
-is verified later. Do not replace it by a vague reference to an entire appendix.
+It says why the result is true and what is verified later. Do not replace it by a vague reference to an entire appendix.
 
 #### What may move to a supporting appendix
 
@@ -266,9 +274,9 @@ file. It must read like an appendix written by a mathematician:
 4. State results at their natural mathematical level. Group immediate
    projections, equivalent formulations, and bookkeeping variants under the
    substantive parent entry according to the display hierarchy below.
-5. Give complete mathematical proofs with the important equations visible.
-   Explain the reason for a support restriction, reindexing, or preservation
-   step; do not narrate tactics or type-checking operations.
+5. Give the proofs as short as in a main chapter, with the important equations
+   visible. Say the reason for a support restriction, reindexing, or preservation
+   step; do not narrate the verification.
 6. End a technical chain by stating explicitly which step of the main theorem it
    supplies. Use exact theorem and lemma references in both directions.
 7. Preserve useful existing labels when moving material. Labels are global, so
@@ -358,12 +366,109 @@ label. Redirect genuine dependencies to the retained parent result, and keep
 all declaration links on that result so that formalization coverage remains
 visible.
 
-Tensor-network diagram conventions are recorded in the
-[tenkz](https://github.com/LionSR/tenkz) manual. The blueprint loads `tenkz`
-directly after `python3 scripts/tenkz/fetch_tenkz.py`. Chapter sources write
-native picture bodies beside the mathematics they depict; there is no
-central figure catalogue. The generic web bridge captures those same bodies
-verbatim and compiles them against the pinned package.
+The pictures are formulas in the language of [tenkz](https://github.com/LionSR/tenkz) 2
+(`.deps/tenkz/v2/README.md` after `python3 scripts/tenkz/fetch_tenkz.py`), written
+beside the mathematics they depict; there is no central figure catalogue. Print and
+web set the same formulas (`.deps/tenkz/v2/blueprint/README.md`).
+
+### Draw it instead of describing it
+
+The blueprint is read by people. Where a tensor network or a circuit can be drawn, the picture is the statement, and
+nothing repeats it. The rules are those of Edward Tufte.
+
+1. **The picture replaces the formula.** A sum over indices, a product of traces or a list of gates that a picture shows is
+   deleted, and its label moves to the picture. `\label{eq:...}` within a `tnmath` is an equation of the text like any other.
+   Only `ch02_mps.tex` keeps both, where the pictures are explained.
+2. **Names stand in the picture**, at the tensor, leg, wire or region that has them. No sentence tells what is red.
+3. **A picture as small as a word stands in the sentence**: "the tensor `\tninline{\tn{ A }}` is normal". So do a row, a gate,
+   a product. Where a letter says as much, the letter stays.
+4. **What is compared stands side by side**, drawn alike, and colour marks only what changes. A proof is a chain of such
+   pictures with its reason over the equality sign.
+5. **Every sentence earns its place.** Left are the hypotheses, the choices, the estimates, the theorem that a step cites,
+   and one line that says why the result is true. What goes: the formula in words, the plan of a proof that the proof then
+   repeats, "note that", "in other words", "is a conclusion rather than an assumption", three adjectives where a number would do.
+6. **No picture is decoration.** Each says exactly one formula or one geometry.
+
+The statement keeps every hypothesis, `\label`, `\lean`, `\leanok`, `\uses`, source citation and paper-gap note.
+
+Before:
+
+```tex
+The \emph{transfer map} of $A$ is the linear map $\E_A:\MN{D}\to\MN{D}$ defined by
+\begin{align} \E_A(X) = \sum_{i=0}^{d-1} A^i X (A^i)^\dagger. \label{eq:mps_transfer_map} \end{align}
+In pictures, the two copies of $A$ are joined by their physical legs, and $X$ closes the bonds on the right:
+\begin{tnmath} \[ \E_A(X) = \tn{ A & X) \\ \bar A & } \] \end{tnmath}
+```
+
+After:
+
+```tex
+The \emph{transfer map} of $A$ is the linear map on $\MN{D}$
+\begin{tnmath}
+    \begin{equation} \E_A(X) = \tn{ A & X) \\ \bar A & } \label{eq:mps_transfer_map} \end{equation}
+\end{tnmath}
+```
+
+The first section of the chapter on the Fundamental Theorem for arbitrary tensors (`chapter/ch25_asymmetric_ft_pictures.tex`)
+is the model of a proof in pictures.
+
+Pictures are symbols in formulas, in the language of tenkz 2:
+
+```tex
+\begin{tntensors}                       % the tensors of the formulas that follow; equations are counted anew
+    \tndeclare{B}{mps, gray}
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}
+\end{tntensors}
+\begin{tnmath}                          % displays and proofs
+    \begin{tnproof}
+        \tn{ B & V } \by{\eqref{one}} \tn{ V & W & B & V } + \tn{ V' & W' & B & V } \by{\eqref{block}} \tn{ V & C }
+    \end{tnproof}
+\end{tnmath}
+```
+
+A `tnmath` stands on its own line and holds displays; `\tninline{ \tn{ A } }` is a formula within a sentence. A label `eq:...`
+in either is an equation of the blueprint, with its number, and both the text and the pictures cite it. Any other label is a
+letter, (a), for the steps of a proof, known up to the next `tntensors`. Print and web set the same source with LuaLaTeX,
+and the web build fails if a step does not follow from the equations it cites. Check a chapter before committing it:
+
+```bash
+texlua .deps/tenkz/v2/tex/tn.lua check --strict blueprint/src/chapter/ch25_asymmetric_ft_pictures.tex
+```
+
+The words used most, in the order of a chapter on matrix product states:
+
+| Formula | Picture |
+|---|---|
+| $A^i$, $A^w$ for a word $w$ | `\tn{ A }`, `\tn{ A : up[heavy]=w }` |
+| $\sum_\sigma\tr(A^{\sigma_1}\cdots A^{\sigma_N})\ket\sigma$ | `\tn[trace]{ A & A & \cdots & A }` |
+| $\sum_i A^i X (A^i)^\dagger$, $\sum_i (A^i)^\dagger X A^i$ | `\tn{ A & X) \\ \bar A & }`, `\tn{ (X & A \\ & \bar A }` |
+| $\sum_i (A^i)^\dagger A^i=\Id$, $\sum_i A^i(A^i)^\dagger=\Id$ | `\tn{ ( & A \\ & \bar A } = \tn{ ( }`, `\tn{ A & ) \\ \bar A & } = \tn{ ) }` |
+| $\E(\rho)=\rho$ | `\tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ }` |
+| $\tr(XY)$ | `\tn[trace]{ X & Y }` |
+| $\tr_2\rho$ | `\tn[trace=y_2]{ \rho : gate, wide=2 & }` |
+| an isometry $V:\C^{D_k}\to\C^D$, $V^\dagger V=\Id$ | `\tndeclare{V}{matrix, taper-right, right[blue]}`, `\tn{ V^\dagger & V } = \tn[bond[blue]]{ - }` |
+| $B^i=XA^iX^{-1}$ | `\tn{ B } = \tn{ X & A & X^{-1} }` |
+| $\sum_j u_{ij}A^j$ | `\tn{ u \\ A }` with `\tndeclare{u}{gate, yellow}` |
+| a vector at the end of a chain | `\tn{ A & \|\varphi\rangle }` |
+
+* A `tntensors` begins anew: the declarations of an earlier one are not known in the formulas after it.
+* A name declared by `\tndeclare` keeps its look under indices, `\bar`, `\tilde` and `^\dagger`: declare `P`, not `P_k`.
+* Where nobody cites a formula, use `\[ \]`, `gather*` and `align*`, which have no number.
+* A formula wider than the text is an error: leave out a tensor of a long row, or take two lines.
+* A proof that is a computation is a chain of pictures. A proof that chooses, counts or estimates stays in words.
+
+Two scripts of tenkz help:
+
+```bash
+python3 .deps/tenkz/v2/blueprint/check_pictures.py                   # labels, and formulas within formulas
+.deps/tenkz/v2/blueprint/typeset_chapter.sh /tmp/out ch03_single     # a chapter as in print: /tmp/out/chapter.pdf
+```
+
+One tensor has one look within a section: the same colour for a block and for the bonds that belong to it. Use the
+standard terms: *irreducible block*, *invariant subspace*, *gauge transformation*. Do not call blocks "pieces", and do
+not call the passage to an invariant subspace "cutting".
+
+### Other diagrams
 
 Quantum circuit diagrams are drawn with quantikz (the TikZ library
 `quantikz2`, loaded in `blueprint/src/macros/diagrams.tex`): write a

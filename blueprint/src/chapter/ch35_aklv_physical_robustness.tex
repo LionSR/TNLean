@@ -20,13 +20,13 @@
     \uses{def:aklv_normalization_regions,def:aklv_two_block_truncation,def:aklv_logarithmic_threshold}
     Let $s\ge3$, $a+s+1\le L$, and let $0\le h_i\le\Id$ act on
     $\{i,i+1\}$. Suppose the unit ground vector $\Omega$ of
-    $H'=\sum_i h_i$ has energy $\mu$, actual first excited energy
+    $H'=\sum_i h_i$ has energy $\mu$, first excited energy
     $\mu+g$, and
     $H'-\mu\Id\ge g(\Id-|\Omega\rangle\langle\Omega|)$, where $g>0$.
     Then $q\ge2$ and $g\le1$.
-    The genuine reference minima can be chosen before $t$, with
+    The reference minima can be chosen before $t$, with
     $E_0+\sum_j e_j=\mu$ and $0\le E_0\le6$.
-    For every $t\ge T(g)$, the actual two-exterior truncation at
+    For every $t\ge T(g)$, the two-exterior truncation at
     $a+2,a+s-1$ has a phase-aligned unit ground vector $\phi$,
     gap at least $9g/10$, and
     \begin{align*}
@@ -35,23 +35,17 @@
     This strengthens the sufficient threshold in
     \cite[Theorem~6.1]{Arad2013AreaLaw} within the stated window range.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:aklv_two_block_scaled_low_cluster,thm:chain_positive_nearest_neighbor_gap_upper}
-    The ground eigenvalue belongs to the spectrum because its unit
-    eigenvector is nonzero. The two distinct spectral values force $q\ge2$,
-    and the endpoint trial vector gives $g\le1$.
-    Set $C_1=10^6\cdot64e^{3/4}$ and $\tau=e^{-t/16}$.
-    The inequalities $\log C_1\le61$ and $t\ge1024-16\log g$ give
+    Two distinct spectral values force $q\ge2$, the endpoint trial vector $g\le1$. Let $C_1=10^6\cdot64e^{3/4}$ and
+    $\tau=e^{-t/16}$. As $\log C_1\le61$ and $t\ge1024-16\log g$,
     \begin{align*}
         g+11 & \le t,                               &
         g+8\log\frac{C_1}{\tau g}
-             & =\frac t2+g+8(\log C_1-\log g)\le t.
+             & =\frac t2+g+8(\log C_1-\log g)\le t,
     \end{align*}
-    Hence $0<\tau\le1$ and $t\ge\Theta(g,\tau)$.
-    The actual spectral comparison supplies the required gap and squared
-    phase error at most $\tau/100$. Multiplication by the inverse phase
-    preserves the norm and eigenvalue and gives the asserted vector.
+    so $0<\tau\le1$ and $t\ge\Theta(g,\tau)$. The spectral comparison gives the gap and squared phase error $\tau/100$;
+    absorb the phase in $\phi$.
 \end{proof}
 
 \begin{lemma}[Robustness for a window with at least three interactions]
@@ -61,18 +55,18 @@
     \uses{def:aklv_normalization_regions,def:aklv_two_block_truncation}
     Let $s\ge3$, $a+s+1\le L$, and let $0\le h_i\le\Id$ be supported on
     $\{i,i+1\}$. Suppose $\Omega$ is a unit ground vector of
-    $H'=\sum_i h_i$ with energy $\mu$ and actual first excited energy
+    $H'=\sum_i h_i$ with energy $\mu$ and first excited energy
     $\mu+g$, where $g>0$, and suppose
     $H'-\mu\Id\ge g(\Id-|\Omega\rangle\langle\Omega|)$.
-    The genuine reference minima $e_j$ can be chosen before $t$, with
+    The reference minima $e_j$ can be chosen before $t$, with
     $E_0+\sum_j e_j=\mu$ and $0\le E_0\le6$.
     For every
     \begin{align}
         t\ge\frac{1024}{g}\left(\frac{E_0}{g}+1\right),
         \label{eq:aklv_physical_polynomial_threshold}
     \end{align}
-    form the actual two-exterior truncation $B$ at cuts $a+2,a+s-1$
-    with those same minima. It has an actual phase-aligned unit ground
+    form the two-exterior truncation $B$ at cuts $a+2,a+s-1$
+    with those same minima. It has a phase-aligned unit ground
     vector $\phi$, its gap is at least $9g/10$, and
     \begin{align}
         \|\phi-\Omega\|^2\le\frac{e^{-t/16}}{100}.
@@ -87,7 +81,7 @@
     \leanok
     \uses{thm:aklv_logarithmic_robustness}
     Lemma~\ref{thm:aklv_logarithmic_robustness} gives $g\le1$ and
-    the actual truncated ground vector above $T(g)$.
+    the truncated ground vector above $T(g)$.
     Since $E_0\ge0$, the polynomial threshold implies
     $t\ge1024/g\ge T(g)$, so the conclusion follows.
 \end{proof}
@@ -99,7 +93,7 @@
     \leanok
     \uses{def:aklv_normalization_regions,def:aklv_two_block_truncation,def:aklv_logarithmic_threshold}
     Let $s\ge1$ and keep the remaining hypotheses of
-    Lemma~\ref{thm:aklv_logarithmic_robustness}. Form the actual
+    Lemma~\ref{thm:aklv_logarithmic_robustness}. Form the
     truncation $B$ at the cuts $a+1,a+s$, which clips the two reference sums
     $A_0$ and $A_2$ and retains all $s$ window interactions. Then $q\ge2$ and
     $g\le1$, the minima satisfy $E_0+\sum_je_j=\mu$ and $0\le E_0\le6$, and for
@@ -112,16 +106,12 @@
     gives the same conclusions for those windows. The choice is recorded in
     \cite{gap:aklv13_two_block_robustness}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:aklv_reference_scaled_low_cluster,thm:chain_positive_nearest_neighbor_gap_upper}
-    As in the proof of Lemma~\ref{thm:aklv_logarithmic_robustness}, $q\ge2$ and
-    $g\le1$, and for $t\ge T(g)$ and $\tau=e^{-t/16}$ one has $0<\tau\le1$ and
-    $t\ge\Theta(g,\tau)$. Lemma~\ref{thm:aklv_reference_scaled_low_cluster} at
-    the cuts $a+1,a+s$ then gives the gap $9g/10$ and squared phase error
-    $\tau/100$. Since $E_0\ge0$, the threshold
-    (\ref{eq:aklv_physical_polynomial_threshold}) is at least
-    $1024/g\ge T(g)$.
+    As for Lemma~\ref{thm:aklv_logarithmic_robustness}, $q\ge2$, $g\le1$, and for $t\ge T(g)$ and $\tau=e^{-t/16}$,
+    $0<\tau\le1$ and
+    $t\ge\Theta(g,\tau)$. Apply Lemma~\ref{thm:aklv_reference_scaled_low_cluster} at the cuts $a+1,a+s$. As $E_0\ge0$, the
+    threshold (\ref{eq:aklv_physical_polynomial_threshold}) is at least $1024/g\ge T(g)$.
 \end{proof}
 
 % The original nearest-neighbour/norm-one context is retained from source

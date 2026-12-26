@@ -356,7 +356,6 @@ theorem IsSymmetricCircuit.exists_isSymmetricCutFactorization
     obtain ⟨L₀, L₁, L₂, La, Lb, hL₀, hL₁, hL₂, hLa, hLb, e₀, s₁, s₂, sa, sb, eL⟩ :=
       hL.exists_cut a b
     obtain ⟨L₀', hL₀', e₀'⟩ := hL₀.exists_star
-    have hVs := hL₀'
     set P := (L₁.map Prod.snd).prod
     set P' := (L₂.map Prod.snd).prod
     set Sa := (La.map Prod.snd).prod

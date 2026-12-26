@@ -71,91 +71,38 @@ theorem finalSelectedEnergyCap_le {C Cl P : ℝ} (hC : 0 ≤ C)
   have hnpos : (0 : ℝ) < n := zero_lt_one.trans_le hn1
   have hlog0 : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg hn1
   have hp0 : 0 ≤ p := (Real.rpow_nonneg (Nat.cast_nonneg n) _).trans hp.1
-  have hroot0 : 0 ≤ x ^ (1 / 8 : ℝ) := Real.rpow_nonneg hx _
-  have hroot : x ^ (1 / 8 : ℝ) ≤
-      (n : ℝ) ^ (-(Exponents.scannerNu : ℝ)) := by
-    calc
-      x ^ (1 / 8 : ℝ) ≤
-          ((n : ℝ) ^ (-(8 * (Exponents.scannerNu : ℝ)))) ^ (1 / 8 : ℝ) :=
-        Real.rpow_le_rpow hx hxupper (by norm_num)
-      _ = _ := by
-        rw [← Real.rpow_mul hnpos.le]
-        congr 1
-        ring
-  have hfirst : (1 - p) * x ^ (1 / 8 : ℝ) ≤
-      (n : ℝ) ^ (-(Exponents.scannerNu : ℝ)) := by
-    calc
-      (1 - p) * x ^ (1 / 8 : ℝ) ≤ x ^ (1 / 8 : ℝ) := by
-        linarith [mul_nonneg hp0 hroot0]
-      _ ≤ _ := hroot
-  have htail : (1 - p) * (n : ℝ) ^ (-P) ≤
-      (n : ℝ) ^ (-(Exponents.scannerNu : ℝ)) := by
-    calc
-      (1 - p) * (n : ℝ) ^ (-P) ≤ (n : ℝ) ^ (-P) := by
-        linarith [mul_nonneg hp0 (Real.rpow_nonneg (Nat.cast_nonneg n) (-P))]
-      _ ≤ _ := Real.rpow_le_rpow_of_exponent_le hn1 (by linarith)
-  have hbracket : (1 - p) * x ^ (1 / 8 : ℝ) +
-      (1 - p) * (n : ℝ) ^ (-P) + p ≤
-        4 * (n : ℝ) ^ (-(Exponents.scannerNu : ℝ)) := by
-    linarith [hp.2]
-  have hκ : (1 : ℝ) ≤ (n : ℝ) ^ (Exponents.scannerKappa : ℝ) :=
-    Real.one_le_rpow hn1 (by norm_num [Exponents.scannerKappa])
+  have hroot : x ^ (1 / 8 : ℝ) ≤ (n : ℝ) ^ (-(Exponents.scannerNu : ℝ)) :=
+    (Real.rpow_le_rpow hx hxupper (by norm_num)).trans_eq (by
+      rw [← Real.rpow_mul hnpos.le]
+      ring_nf)
+  have htail : (n : ℝ) ^ (-P) ≤ (n : ℝ) ^ (-(Exponents.scannerNu : ℝ)) :=
+    Real.rpow_le_rpow_of_exponent_le hn1 (neg_le_neg hP)
+  have hbracket : (1 - p) * x ^ (1 / 8 : ℝ) + (1 - p) * (n : ℝ) ^ (-P) + p ≤
+      4 * (n : ℝ) ^ (-(Exponents.scannerNu : ℝ)) := by
+    linarith [hp.2, mul_nonneg hp0 (Real.rpow_nonneg hx (1 / 8)),
+      mul_nonneg hp0 (Real.rpow_nonneg hnpos.le (-P))]
   have hD : (Nat.ceil ((n : ℝ) ^ (Exponents.scannerKappa : ℝ)) : ℝ) ≤
       2 * (n : ℝ) ^ (Exponents.scannerKappa : ℝ) := by
-    have hceil := Nat.ceil_lt_add_one
-      (Real.rpow_nonneg (Nat.cast_nonneg n) (Exponents.scannerKappa : ℝ))
-    linarith
-  have hWsq : W ^ 2 ≤ (n : ℝ) ^ (2 * (Exponents.scannerOmega : ℝ)) := by
-    calc
-      W ^ 2 ≤ ((n : ℝ) ^ (Exponents.scannerOmega : ℝ)) ^ 2 :=
-        pow_le_pow_left₀ (zero_le_one.trans hW) hWupper 2
-      _ = _ := by
-        rw [← Real.rpow_mul_natCast hnpos.le]
-        congr 1
-        ring
-  have hDsq : (Nat.ceil ((n : ℝ) ^ (Exponents.scannerKappa : ℝ)) : ℝ) ^ 2 ≤
-      4 * (n : ℝ) ^ (2 * (Exponents.scannerKappa : ℝ)) := by
-    calc
-      _ ≤ (2 * (n : ℝ) ^ (Exponents.scannerKappa : ℝ)) ^ 2 :=
-        pow_le_pow_left₀ (Nat.cast_nonneg _) hD 2
-      _ = _ := by
-        rw [mul_pow, ← Real.rpow_mul_natCast hnpos.le]
-        norm_num [mul_comm]
-  have hpowers :
-      (n : ℝ) ^ (2 * (Exponents.scannerOmega : ℝ)) *
-        (n : ℝ) ^ (Exponents.scannerEll : ℝ) *
-        (n : ℝ) ^ (2 * (Exponents.scannerKappa : ℝ)) *
-        (n : ℝ) ^ (-(Exponents.scannerNu : ℝ)) =
-      (n : ℝ) ^ (-111 / 125000 : ℝ) := by
-    rw [← Real.rpow_add hnpos, ← Real.rpow_add hnpos, ← Real.rpow_add hnpos]
-    congr 1
+    linarith [Nat.ceil_lt_add_one (Real.rpow_nonneg hnpos.le (Exponents.scannerKappa : ℝ)),
+      Real.one_le_rpow hn1 (show (0 : ℝ) ≤ Exponents.scannerKappa by
+        norm_num [Exponents.scannerKappa])]
+  have hpowers : ((n : ℝ) ^ (Exponents.scannerOmega : ℝ)) ^ 2 *
+      (n : ℝ) ^ (Exponents.scannerEll : ℝ) * ((n : ℝ) ^ (Exponents.scannerKappa : ℝ)) ^ 2 *
+        (n : ℝ) ^ (-(Exponents.scannerNu : ℝ)) = (n : ℝ) ^ (-111 / 125000 : ℝ) := by
+    simp only [← Real.rpow_mul_natCast hnpos.le, ← Real.rpow_add hnpos]
     norm_num [Exponents.scannerOmega, Exponents.scannerEll,
       Exponents.scannerKappa, Exponents.scannerNu]
-  unfold finalSelectedEnergyCap
-  calc
-    _ ≤ C * W ^ 2 * (n : ℝ) ^ (Exponents.scannerEll : ℝ) *
-        (Nat.ceil ((n : ℝ) ^ (Exponents.scannerKappa : ℝ)) : ℝ) ^ 2 *
-          Real.log (n : ℝ) ^ Cl *
-            (4 * (n : ℝ) ^ (-(Exponents.scannerNu : ℝ))) :=
-      mul_le_mul_of_nonneg_left hbracket (by positivity)
-    _ ≤ C * (n : ℝ) ^ (2 * (Exponents.scannerOmega : ℝ)) *
-        (n : ℝ) ^ (Exponents.scannerEll : ℝ) *
-        (4 * (n : ℝ) ^ (2 * (Exponents.scannerKappa : ℝ))) *
-          Real.log (n : ℝ) ^ Cl *
-            (4 * (n : ℝ) ^ (-(Exponents.scannerNu : ℝ))) := by
-      apply mul_le_mul_of_nonneg_right _ (by positivity)
-      apply mul_le_mul_of_nonneg_right _ (Real.rpow_nonneg hlog0 Cl)
-      exact mul_le_mul
-        (mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_left hWsq hC) (by positivity))
-        hDsq (sq_nonneg _) (by positivity)
-    _ = (16 * C) *
-        ((n : ℝ) ^ (2 * (Exponents.scannerOmega : ℝ)) *
-          (n : ℝ) ^ (Exponents.scannerEll : ℝ) *
-          (n : ℝ) ^ (2 * (Exponents.scannerKappa : ℝ)) *
-          (n : ℝ) ^ (-(Exponents.scannerNu : ℝ))) *
-            Real.log (n : ℝ) ^ Cl := by ring
-    _ = _ := by rw [hpowers]
+  calc finalSelectedEnergyCap C Cl P n W x p
+      ≤ C * W ^ 2 * (n : ℝ) ^ (Exponents.scannerEll : ℝ) *
+        (Nat.ceil ((n : ℝ) ^ (Exponents.scannerKappa : ℝ)) : ℝ) ^ 2 * Real.log (n : ℝ) ^ Cl *
+          (4 * (n : ℝ) ^ (-(Exponents.scannerNu : ℝ))) :=
+        mul_le_mul_of_nonneg_left hbracket (by positivity)
+    _ ≤ C * ((n : ℝ) ^ (Exponents.scannerOmega : ℝ)) ^ 2 * (n : ℝ) ^ (Exponents.scannerEll : ℝ) *
+        (2 * (n : ℝ) ^ (Exponents.scannerKappa : ℝ)) ^ 2 * Real.log (n : ℝ) ^ Cl *
+          (4 * (n : ℝ) ^ (-(Exponents.scannerNu : ℝ))) := by gcongr
+    _ = _ := by
+        rw [← hpowers]
+        ring
 
 /-- The explicit threshold of the final selected-energy bound: the thresholds for
 `16 C n^(-111/125000) (log n)^Cl ≤ (g/4) n^(-1/2000)` and

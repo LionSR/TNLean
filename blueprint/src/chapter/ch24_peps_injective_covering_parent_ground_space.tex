@@ -9,7 +9,10 @@
     Let the site tensors $A_v$ on a finite graph $\Gamma=(V,E)$ be injective,
     and let $\mathcal R=(R_i)_i$ be a region family such that
     $\forall v\in V,\ \exists i,\ v\in R_i$ and
-    $\forall e=\{u,v\}\in E,\ \exists i,\ \{u,v\}\subseteq R_i$.
+    $\forall e=\{u,v\}\in E,\ \exists i,\ \{u,v\}\subseteq R_i$, for example
+    \begin{tnmath}
+        \[ \graph[gap=1.5]{ : region, blue, label=none, pad=.22 \on (0,0)..(1,1) \\ : region, orange, label=none, pad=.3 \on (1,0)..(2,1) \\ : region, green, label=none, pad=.22 \on (2,0)..(3,0) \\ : region, red, label=none, pad=.22 \on (4,1)..(4,1) \\ \wire (0,0), (1,0), (1,1), (0,1), (0,0) \\ \wire (1,1), (2,1), (2,0), (1,0) \\ \wire (2,0), (3,0) \\ : dot, gray \at (0,0), (1,0), (1,1), (0,1), (2,1), (2,0), (3,0), (4,1) }\,. \]
+    \end{tnmath}
     Then the common parent space and the kernel of any finite parent
     Hamiltonian $H=\sum_i h_{R_i}^{\mathrm{global}}$ with $h_{R_i}\ge 0$ and
     $\ker h_{R_i}=\mathcal G_{R_i}(A)$ satisfy
@@ -23,21 +26,15 @@
     also holds when some $D_e=0$, in which case $\spn\{\Psi(A)\}=\{0\}$.
 
     This is the covering-region form of the virtual-pair argument in
-    \cite[Section IV.C.1]{Cirac2021Matrix}. Vertex coverage is explicit,
-    including for isolated vertices. The physical reconstruction
-    correction is recorded in
-    \cite{gap:cpgsv21_injective_parent_reconstruction}.
+    \cite[Section IV.C.1]{Cirac2021Matrix}, with the correction of
+    \cite{gap:cpgsv21_injective_parent_reconstruction}; isolated vertices must be covered too.
 \end{theorem}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_covering_parent_virtual_image}, vertex coverage
-    gives $\mathcal P_{\mathcal R}(A)=(\bigotimes_{v\in V}A_v)(\mathcal V_{\mathcal R})$,
-    where $\mathcal V_{\mathcal R}$ is the common virtual regional subspace.
-    By Lemma~\ref{thm:peps_regional_virtual_conditions_bell}, edge coverage
-    reduces $\mathcal V_{\mathcal R}$ to $\spn\{\bigotimes_{e\in E}\ket{\Phi_e}\}$,
-    and Lemma~\ref{thm:peps_bell_product_physical_image} gives
-    $(\bigotimes_{v\in V}A_v)(\bigotimes_{e\in E}\ket{\Phi_e})=\Psi(A)$, proving~(\ref{eq:peps_injective_covering_parent_span})
-    since $\Psi(A)\in\mathcal P_{\mathcal R}(A)$ and $h_{R_i}\ge 0\implies\ker H=\mathcal P_{\mathcal R}(A)$.
-    When all $D_e>0$, $\bigotimes_{e\in E}\ket{\Phi_e}\ne 0$, so injectivity
-    of $\bigotimes_{v\in V}A_v$ gives $\Psi(A)\ne 0$ and $\dim\mathcal P_{\mathcal R}(A)=1$.
+    By vertex coverage $\mathcal P_{\mathcal R}(A)=(\bigotimes_{v\in V}A_v)(\mathcal V_{\mathcal R})$ with $\mathcal V_{\mathcal R}$
+    the common virtual subspace (Lemma~\ref{thm:peps_covering_parent_virtual_image}); by edge coverage
+    $\mathcal V_{\mathcal R}=\spn\{\bigotimes_{e\in E}\ket{\Phi_e}\}$ (Lemma~\ref{thm:peps_regional_virtual_conditions_bell}). By
+    Lemma~\ref{thm:peps_bell_product_physical_image} $(\bigotimes_{v\in V}A_v)(\bigotimes_{e\in E}\ket{\Phi_e})=\Psi(A)$, and
+    $\mathcal P_{\mathcal R}(A)=\ker H$, as $h_{R_i}\ge 0$. If all $D_e>0$, then $\bigotimes_{e\in E}\ket{\Phi_e}\ne 0$ and
+    $\Psi(A)\ne 0$ by injectivity.
 \end{proof}

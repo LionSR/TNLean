@@ -15,6 +15,7 @@ import QICLean.Algebra.OperatorSchmidt.Bounds
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.Kernel.Composition.CompProd
 import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Ground-energy counterexample and ground-line extensions for the sampled projector
@@ -467,8 +468,6 @@ theorem integral_counterexampleWordEigenvalue (r m : ℕ) :
   have hbase : (((2 * r + 1 : ℕ) : ℝ))⁻¹ * ((1 - counterexampleOddRate r / 2)⁻¹ *
       ((r : ℝ) * (1 / 2) + ((r + 1 : ℕ) : ℝ) * 1)) = 1 := by
     rw [h1p]; push_cast
-    have : (2 : ℝ) * r + 1 ≠ 0 := by positivity
-    have : (3 : ℝ) * r + 2 ≠ 0 := by positivity
     field_simp; ring
   rw [hbase, one_pow]
 
@@ -567,7 +566,7 @@ theorem measureReal_norm_sampledProjector_sub_le_counterexample (r ℓ m : ℕ) 
         rw [← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs],
         ← hinner]
       exact (norm_inner_le_norm _ _).trans ((mul_le_mul_of_nonneg_left
-        (Entropy.norm_toEuclideanLin_le M _) (norm_nonneg _)).trans_eq
+        (Matrix.norm_toEuclideanLin_apply_le M _) (norm_nonneg _)).trans_eq
         (by rw [norm_counterexampleGroundVector]; ring))
     have hhalf : 1 / ((2 * r + 1 : ℕ) : ℝ) ≤ 1 / 2 :=
       one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast (show 2 ≤ 2 * r + 1 by omega))

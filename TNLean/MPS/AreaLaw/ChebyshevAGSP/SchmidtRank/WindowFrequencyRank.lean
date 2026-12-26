@@ -261,41 +261,16 @@ theorem operatorSchmidtRank_aklv_window_one_marker_le {L q a s : ℕ}
     | inr j => fin_cases j <;> assumption
   have hside (j : I) : X j.val ⊆ interval L 0 (a + u.val + 1) ∨
       Disjoint (X j.val) (interval L 0 (a + u.val + 1)) := by
-    obtain ⟨j, hne⟩ := j
-    cases j with
-    | inl j =>
-      have hju : j ≠ u := fun h ↦ hne (congrArg Sum.inl h)
-      rcases lt_or_gt_of_ne hju with hlt | hgt
-      · left
-        intro v hv
-        change v ∈ interval L (a + j.val) (a + j.val + 2) at hv
-        rw [mem_interval] at hv
-        rw [mem_interval]
-        have hj := Fin.lt_def.mp hlt
-        omega
-      · right
-        apply Finset.disjoint_left.mpr
-        intro v hv hcut
-        change v ∈ interval L (a + j.val) (a + j.val + 2) at hv
-        rw [mem_interval] at hv
-        rw [mem_interval] at hcut
-        have hj := Fin.lt_def.mp hgt
-        omega
-    | inr j =>
-      fin_cases j
-      · left
-        intro v hv
-        change v ∈ interval L 0 (a + 1) at hv
-        rw [mem_interval] at hv
-        rw [mem_interval]
-        omega
-      · right
-        apply Finset.disjoint_left.mpr
-        intro v hv hcut
-        change v ∈ interval L (a + s) L at hv
-        rw [mem_interval] at hv
-        rw [mem_interval] at hcut
-        omega
+    simp only [Finset.subset_iff, Finset.disjoint_left]
+    obtain ⟨j | j, hne⟩ := j
+    · have hju : j.val ≠ u.val := fun h ↦ hne (congrArg Sum.inl (Fin.ext h))
+      simp only [X, Sum.elim_inl, mem_interval]
+      rcases lt_or_gt_of_ne hju with h | h
+      · exact .inl fun v hv ↦ by omega
+      · exact .inr fun v hv ↦ by omega
+    · fin_cases j
+      · exact .inl fun v hv ↦ by simp [X, mem_interval] at hv ⊢; omega
+      · exact .inr fun v hv ↦ by simp [X, mem_interval] at hv ⊢; omega
   have hT : ManyBody.IsSupportedOn (H u)
       (interval L ((a + u.val + 1) - 1) ((a + u.val + 1) + 1)) := by
     have hlo : a + u.val + 1 - 1 = a + u.val := by omega

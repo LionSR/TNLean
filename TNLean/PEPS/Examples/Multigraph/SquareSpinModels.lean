@@ -7,8 +7,9 @@ module
 
 public import TNLean.PEPS.Examples.AKLT
 public import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
-public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePrimalState
 public import TNLean.PEPS.Examples.RVB
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Small-torus multigraph PEPS: AKLT, RVB, and dual quantum-double models
@@ -327,7 +328,6 @@ share one edge, eliminating all horizontal dimers; since a 3-cycle admits no ver
 covering, `rvbPEPS 2 3` vanishes identically for every spin configuration `σ`. -/
 theorem stateCoeff_rvbPEPS_two_three_eq_zero (σ : TorusVertex 2 3 → Fin 2) :
     stateCoeff (rvbPEPS 2 3) σ = 0 := by
-  have : Fact (1 < (2 : ℕ)) := ⟨by decide⟩
   have : Fact (1 < (3 : ℕ)) := ⟨by decide⟩
   rw [rvbPEPS, stateCoeff_torusSiteTensor_eq_sum_edge]
   refine Finset.sum_eq_zero fun η _ => ?_
@@ -356,9 +356,6 @@ private theorem rvbSingletY_antisymm (a b : Fin 2) :
     rvbSingletY a.castSucc b.castSucc = -rvbSingletY b.castSucc a.castSucc := by
   revert a b
   decide
-
-theorem zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x; decide
 
 private theorem zmod2_sub_one (x : ZMod 2) : x - 1 = x + 1 := by
   revert x; decide
@@ -538,7 +535,7 @@ theorem labelledTorusOrientedRVBCoeff_two_three_witness :
                 cases a <;> cases b <;> simp_all
               have h0 : ∀ b : Bool, decide ((0 : ZMod 2) = if b then 1 else 0) = !b := by decide
               have h1 : ∀ b : Bool, decide ((1 : ZMod 2) = if b then 1 else 0) = b := by decide
-              rcases zmod2_eq_zero_or_one x with rfl | rfl
+              rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl
               · simp only [horizCov, f, hne, Bool.not_false, Bool.true_and, h0]
               · simp only [horizCov, f, Bool.not_false, Bool.true_and, h1]
             · simp [horizCov, hvert0]
@@ -587,6 +584,46 @@ theorem labelledTorusStateCoeff_quantumDoubleDual_eq_stateCoeff {G : Type*} [Gro
   rw [labelledTorusStateCoeff_quantumDoubleDual, stateCoeff_quantumDoubleDualPEPS]
 
 end QuantumDoubleDual
+
+/-! ### Primal quantum-double state on the labelled torus multigraph -/
+
+section QuantumDoublePrimal
+
+variable {G : Type*} [Group G] [DecidableEq G] [Fintype G]
+
+open Classical in
+/-- **The primal network is the equal-weight superposition of the Gauss-law configurations**, for
+every finite group and all positive periods. Source: arXiv:2011.12127, Appendix A,
+`Papers/2011.12127/TN-Review-main.tex` lines 2451–2457. -/
+theorem labelledTorusStateCoeff_quantumDoublePrimal
+    (s : TorusVertex width height → G × G × G × G) :
+    labelledTorusStateCoeff (quantumDoublePrimalTensor G) s =
+      if IsQuantumDoublePrimalGaussLaw s then 1 else 0 := by
+  rw [labelledTorusStateCoeff_eq_torusBondNetwork, torusBondNetwork_quantumDoublePrimalTensor,
+    isQuantumDoublePrimalGaussLaw_iff]
+  simp only [Pi.one_apply, Matrix.one_apply, ite_zero_mul_ite_zero, mul_one, Finset.prod_ite_zero,
+    Finset.prod_const_one, Finset.mem_univ, true_imp_iff,
+    eq_comm (a := (quantumDoublePrimalLabels G (s _)).1)]
+  congr
+
+open Classical in
+/-- For `width, height ≥ 3`, the coefficients of `quantumDoublePrimalPEPS` are `1` on the
+configurations that satisfy Gauss' law at every vertex and `0` elsewhere. -/
+theorem stateCoeff_quantumDoublePrimalPEPS [Fact (1 < width)] [Fact (1 < height)]
+    [Fact (2 < width)] [Fact (2 < height)] (s : TorusVertex width height → G × G × G × G) :
+    stateCoeff (quantumDoublePrimalPEPS G width height)
+        (fun v => Fintype.equivFin (G × G × G × G) (s v)) =
+      if IsQuantumDoublePrimalGaussLaw s then 1 else 0 := by
+  rw [← labelledTorusStateCoeff_quantumDoublePrimal, labelledTorusStateCoeff_eq_sum,
+    quantumDoublePrimalPEPS, stateCoeff_torusSiteTensor]
+  let e : (TorusVertex width height → G) ≃ (TorusVertex width height → Fin (Fintype.card G)) :=
+    Equiv.arrowCongr (Equiv.refl _) (Fintype.equivFin G)
+  rw [← Equiv.sum_comp e]
+  refine Fintype.sum_congr _ _ fun hb => ?_
+  rw [← Equiv.sum_comp e]
+  simp [e, quantumDoublePrimalSiteTensor]
+
+end QuantumDoublePrimal
 
 end PEPS
 end TNLean

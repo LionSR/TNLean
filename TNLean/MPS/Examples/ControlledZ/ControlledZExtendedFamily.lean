@@ -12,6 +12,7 @@ import QICLean.Algebra.Combinatorics.ZModIntCast
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The extended `ℤ₂ × ℤ₂` symmetry family on a common physical space
@@ -22,8 +23,8 @@ Constructs the extended common-space `ℤ₂ × ℤ₂` MPO representation (`ext
 The predicate of an isometric MPO-intertwining embedding is in `MPOIntertwiningEmbedding`.
 
 ## References
-* Stephen, arXiv:2404.15883, §§3.4, 6.3; Franco Rubio–Bochniak–Cirac, arXiv:2502.20257,
-  line 3970.
+* Stephen, arXiv:2404.15883, §3.4; Franco Rubio–Bochniak–Cirac, arXiv:2502.20257,
+  line 3970. The extended family itself is not in arXiv:2404.15883; it is this library's own.
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, §§4–5.
 -/
 
@@ -225,7 +226,7 @@ def extEdgeDataOf {m n : ℕ} {E₁ E₂ : Matrix (Fin m) (Fin n) ℂ}
     rw [extOp_mul hE₁ hE₂ horth, extOp_mul hE₁ hE₂ horth, ed.hC1, mul_zero, zero_mul]
 
 /-- Extended `EdgeMPUData m` lifting `blockQ₀`, `blockQ₁`, `blockΦ` across
-`im E₁ ⊕ im E₂` (`arXiv:2404.15883`, §6.3). -/
+`im E₁ ⊕ im E₂`. -/
 def extEdgeData {m L₀ : ℕ} (hL₀ : 0 < L₀) {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0) :
     EdgeMPUData m := extEdgeDataOf hE₁ hE₂ horth (blockEdgeData hL₀)
@@ -276,8 +277,6 @@ private lemma extCommLaws {m L₀ : ℕ} (hL₀ : 0 < L₀)
   exact extOp_conj_U hE₁ hE₂ horth (U g).property (onsiteZ2SqBlock L₀ g).property
     (hCov₁ g) (hCov₂ g) 1 hc.2.2.2.2.2.2.2.2.2
 
-private lemma zmod2_eq_zero_or_one (q : ZMod 2) : q = 0 ∨ q = 1 := by
-  fin_cases q <;> [exact Or.inl rfl; exact Or.inr rfl]
 private lemma combinedFamily_bondDim_eq (g : Multiplicative (ZMod 2 × ZMod 2)) :
     combinedFamily.bondDim g = if g.toAdd.2 = 0 then 1 else 2 := by
   revert g; refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_ <;> decide
@@ -323,7 +322,7 @@ def extMat {m L₀ : ℕ} (hL₀ : 0 < L₀)
 
 /-- Extended `ℤ₂ × ℤ₂` MPO family on `Fin m` with the same virtual bond dimensions as
 `combinedFamily`, obtained by conjugating the common-space on-site action `U` by
-`edgeMPU (extEdgeData ...)` (`arXiv:2404.15883`, §6.3). -/
+`edgeMPU (extEdgeData ...)`. -/
 def extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀) (E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ)
     (U : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin m) ℂ) :
     GroupFamily (Multiplicative (ZMod 2 × ZMod 2)) (Fin m) where
@@ -332,7 +331,7 @@ def extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀) (E₁ E₂ : Matrix (Fin m) (Fin
   tensor g p := Matrix.of fun l r ↦ extMat hL₀ E₁ E₂ U g l r p.1 p.2
 
 /-- Explicit fusion reductions for `extFamily` reusing `combinedFusionData.V` and
-`combinedFusionData.W` (`arXiv:2404.15883`, §6.3). -/
+`combinedFusionData.W`. -/
 def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
     {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
@@ -468,8 +467,8 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
     · obtain ⟨hV1, hW1⟩ := (combinedFusion_entries g h).2 h11
       have hdim : combinedFamily.bondDim g * combinedFamily.bondDim h =
           combinedFamily.bondDim (g * h) := by
-        rcases zmod2_eq_zero_or_one g.toAdd.2 with hg | hg <;>
-          rcases zmod2_eq_zero_or_one h.toAdd.2 with hh | hh <;>
+        rcases Hypercube.zmod_two_eq_zero_or_one g.toAdd.2 with hg | hg <;>
+          rcases Hypercube.zmod_two_eq_zero_or_one h.toAdd.2 with hh | hh <;>
           first | exact (h11 ⟨hg, hh⟩).elim | simp [combinedFamily_bondDim_eq, hg, hh]
       have hB_eq (p : Fin m × Fin m)
           (x y : Fin (combinedFamily.bondDim g * combinedFamily.bondDim h)) :
@@ -478,8 +477,8 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
         obtain ⟨⟨l₁, l₂⟩, rfl⟩ := finProdFinEquiv.surjective x
         obtain ⟨⟨r₁, r₂⟩, rfl⟩ := finProdFinEquiv.surjective y
         rw [hmul_e]; simp only [extFamily, Matrix.of_apply, extMat]
-        rcases zmod2_eq_zero_or_one g.toAdd.2 with hg | hg <;>
-          rcases zmod2_eq_zero_or_one h.toAdd.2 with hh | hh
+        rcases Hypercube.zmod_two_eq_zero_or_one g.toAdd.2 with hg | hg <;>
+          rcases Hypercube.zmod_two_eq_zero_or_one h.toAdd.2 with hh | hh
         · simp only [hg, hh, hgh, add_zero, ite_true]; rw [hU_mul]
         · have hbdg : combinedFamily.bondDim g = 1 := by rw [combinedFamily_bondDim_eq, hg]; rfl
           have hl : (Fin.cast hdim (finProdFinEquiv (l₁, l₂))).val = l₂.val := by
@@ -534,7 +533,7 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
         rw [Matrix.mul_assoc _ (combinedFusionData.W g h), hWV, Matrix.mul_one]
 
 /-- On every ring `N ≥ 2`, `mpo (extFamily.tensor g) N` equals the `edgeMPU`-conjugate of
-`(U g)^{⊗ N}` (`arXiv:2404.15883`, §6.3). -/
+`(U g)^{⊗ N}`. -/
 theorem mpo_extFamily_eq_conj {m L₀ N : ℕ} [NeZero N] (hL₀ : 0 < L₀) (h2N : 2 ≤ N)
     {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
@@ -702,8 +701,7 @@ private lemma sum_smul_matrix_apply {α : Type*} [Fintype α] {n : ℕ} (c : α 
     (∑ k, c k • M k) l r = ∑ k, c k * M k l r := by simp [Matrix.sum_apply]
 
 /-- Each branch `E_a * (blockTint L₀ * blockKronFin L₀ ancEmbed)` (`a ∈ {1, 2}`) is an
-MPO-intertwining embedding of `groupFamilyBlockFin combinedFamily L₀` into `extFamily`
-(`arXiv:2404.15883`, §6.3). -/
+MPO-intertwining embedding of `groupFamilyBlockFin combinedFamily L₀` into `extFamily`. -/
 theorem isMPOIntertwiningEmbedding_extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀)
     {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
@@ -803,8 +801,7 @@ theorem isMPOIntertwiningEmbedding_extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀)
           rw [groupFamilyBlockFin_combinedFamily_entry g j' j l r, ite_eq_right hj', mul_zero],
           hsum]
 
-/-- `extFamily` is a normal `ℤ₂ × ℤ₂` MPO representation on `Fin m` (`arXiv:2404.15883`,
-§6.3). -/
+/-- `extFamily` is a normal `ℤ₂ × ℤ₂` MPO representation on `Fin m`. -/
 theorem extFamily_isNormalRepresentation {m L₀ : ℕ} (hL₀ : 0 < L₀)
     {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
@@ -896,8 +893,8 @@ theorem extFamily_isNormalRepresentation {m L₀ : ℕ} (hL₀ : 0 < L₀)
       rw [hm1 g, hm1 h, hm1 (g * h), Matrix.submatrix_mul_equiv]; congr 1
       have hne1 : (1 : ZMod 2) ≠ 0 := by decide
       have hgh : (g * h).toAdd.2 = g.toAdd.2 + h.toAdd.2 := rfl
-      rcases zmod2_eq_zero_or_one g.toAdd.2 with hg | hg <;>
-        rcases zmod2_eq_zero_or_one h.toAdd.2 with hh | hh
+      rcases Hypercube.zmod_two_eq_zero_or_one g.toAdd.2 with hg | hg <;>
+        rcases Hypercube.zmod_two_eq_zero_or_one h.toAdd.2 with hh | hh
       · simp only [hg, hh, hgh, add_zero, ite_true, Matrix.one_mul, hU_mul]
       · simp only [hg, hh, hgh, zero_add, ite_true, hne1, ite_false, Matrix.one_mul]
         rw [← Matrix.mul_assoc, ← hW_comm g, Matrix.mul_assoc, hU_mul]

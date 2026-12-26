@@ -5,8 +5,7 @@
 % of the proof of Lemma 1).
 
 The last two steps of the proof of Lemma~1 of \cite{Hastings2007AreaLaw} turn
-the Gaussian time average of the Hamiltonian, which is close to the
-ground-state projector on the range of the cut-offs $O_L$ and $O_R$, into an
+the Gaussian time average of the Hamiltonian into an
 operator $O_B$ supported near the cut. Write $P_\eta(H)=\int e^{iHt}\,d\gamma_\eta(t)$
 for the Gaussian time average of variance $\eta$, and let $a$ and $v$ be the
 constants of the chain Lieb--Robinson bound for terms of range $R$ and norm at
@@ -43,18 +42,11 @@ most $J$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:hastings_interaction_average,thm:hastings_interaction_average_last}
-    Put $A=H_0$ and $B=H'-H_0$, so that $A+B=H'$, and let
-    $P_B=\int e^{iH't}e^{-iH_0t}\,d\gamma_\eta(t)$ be the Gaussian average of
-    the interaction-picture propagator. Shifting $H_0$ by $E_0$ changes neither
-    $P_B$, since the two phases cancel, nor $H'-H_0$, and with the shifted
-    operator $A+B=H$. Replacing $P_\eta(H')$ by $P_B$ in front
-    of $O_LO_R$ costs at most $\sqrt\eta\,\|H_0O_LO_R\|$, so
-    $\|P_BO_LO_R-P\|\le\varepsilon_0+\sqrt\eta\,\theta$. The Lieb--Robinson
-    bound for $H$ localizes the generator $e^{iHs}(H'-H_0)e^{-iHs}$ of the propagator
-    onto the $\ell'$-neighbourhood of $Z$, which gives $O_B$ with $\|O_B\|\le1$
-    and $\|P_B-O_B\|$ at most the last two terms
-    of~(\ref{eq:hastings_boundary_factorization}). Since
-    $\|O_LO_R\|\le1$,
+    Let $P_B=\int e^{iH't}e^{-iH_0t}\,d\gamma_\eta(t)$; a shift of $H'$ and $H_0$ by $E_0$ does not change it.
+    Replacing $P_\eta(H')$ by $P_B$ in front of $O_LO_R$ costs at most $\sqrt\eta\,\|H_0O_LO_R\|$, so
+    $\|P_BO_LO_R-P\|\le\varepsilon_0+\sqrt\eta\,\theta$. The Lieb--Robinson bound for $H$ localizes the generator
+    $e^{iHs}(H'-H_0)e^{-iHs}$ onto the $\ell'$-neighbourhood of $Z$ and gives $O_B$ with $\|O_B\|\le1$ and
+    $\|P_B-O_B\|$ at most the last two terms of~(\ref{eq:hastings_boundary_factorization}). As $\|O_LO_R\|\le1$,
     \begin{align}
         \|O_BO_LO_R-P\| & \le\|O_B-P_B\|+\|P_BO_LO_R-P\|.
         \notag

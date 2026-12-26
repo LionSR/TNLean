@@ -1,14 +1,18 @@
 \section{A finite family of ground filters}
 \label{sec:huang_filter_family}
 
-The ground energy need not be known when the filters are chosen. For a
-positive nearest-neighbour chain, every eigenvalue has modulus at most the
-chain length. A mesh on this fixed interval therefore contains a sufficiently
-accurate estimate of the ground energy. Applying the Gaussian construction at
-every mesh point gives one finite family, chosen before the ground vector.
-The estimates below use the conservative parameters of
-Section~\ref{sec:huang_filter_parameters}; no sharper printed dependence on
-the inverse gap is asserted.
+The ground energy need not be known when the filters are chosen: for a positive
+nearest-neighbour chain it lies in $[-L,L]$, and a mesh on this interval contains
+an estimate that is accurate enough. The Gaussian filters at all mesh points are
+one finite family, chosen before the ground vector, with the conservative
+parameters of Section~\ref{sec:huang_filter_parameters}.
+
+\begin{tntensors}
+    \tndeclare{Q_e}{gate, yellow, wide=5}
+    \tndeclare{A_\alpha}{gate, yellow, wide=2}
+    \tndeclare{B_\alpha}{gate, yellow, wide=3}
+    \tndeclare{u}{state, gray, wide=2}
+\end{tntensors}
 
 \begin{lemma}[An energy window determined by the chain length]
     \label{lem:huang_positive_chain_energy_window}
@@ -56,12 +60,9 @@ the inverse gap is asserted.
         \exp\!\left(-\frac h2(H-eI)^2\right)\right\|\le3\eta.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Apply the finite Gaussian approximation at each mesh point.
-    The bound $|e|\le L$ gives a common sample count. The time tail,
-    quadrature error and propagation error are each at most $\eta$.
-    The simultaneous rank bound is therefore uniform over the family.
+\begin{proof}\leanok
+    Apply the finite Gaussian approximation at each mesh point, with time tail, quadrature and propagation errors at
+    most $\eta$ each. As $|e|\le L$, the sample count, hence the rank bound, is uniform.
 \end{proof}
 
 \begin{lemma}[A member close to the ground projection]
@@ -79,13 +80,11 @@ the inverse gap is asserted.
         \|Q_e-a|\Gamma\rangle\langle\Gamma|\|\le4\eta.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Choose a mesh point within the prescribed energy accuracy of $E_0$.
-    The spectral Gaussian estimate gives error at most $\eta$ from
-    $a|\Gamma\rangle\langle\Gamma|$, where
-    $a=\exp(-h(E_0-e)^2/2)\in[\exp(-1/2),1]$.
-    Since $\exp(-1/2)\ge1/2$, the triangle inequality gives the claim.
+\begin{proof}\leanok
+    For a mesh point $e$ within the energy accuracy of $E_0$ the spectral Gaussian estimate puts
+    $\exp(-\tfrac h2(H-eI)^2)$ at distance at most $\eta$ from $a|\Gamma\rangle\langle\Gamma|$ with
+    $a=\exp(-h(E_0-e)^2/2)\in[\exp(-1/2),1]\subseteq[1/2,1]$. As $Q_e$ is within $3\eta$ of this filter, the triangle
+    inequality gives $4\eta$.
 \end{proof}
 
 \begin{definition}[The left factors of a finite family of operators]
@@ -113,11 +112,12 @@ the inverse gap is asserted.
     can be drawn from one set $F$ of cardinality at most $MR$. Each member
     of $F$ has operator-Schmidt rank at most $R$ at every internal left cut.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Decompose each operator using at most $R$ product terms, with the left
-    factors retaining the earlier cut-rank bounds. Take the union of the
-    $M$ resulting sets of left factors.
+\begin{proof}\leanok
+    Take the left factors of decompositions of the $M$ operators into at most $R$ products, which keep the cut-rank
+    bounds; for a member $Q_e$ of the family above on five sites with $i=2$,
+    \begin{tnmath}
+        \[ \tn[gap=1.25]{ Q_e & & & & \\ i : cut \on (2.5,.4)..(2.5,1.6) } = \sum_{\alpha=1}^{R} \tn{ A_\alpha & & B_\alpha & & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[The Gaussian filter factors]
@@ -157,14 +157,13 @@ the inverse gap is asserted.
     set has at most $|F||S|$ members, and its members have bond bound
     $R\max\{1,b\}$ when the members of $S$ have bond bound $b$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Given a ground pair, one Gaussian approximant is within $4\eta$ of
-    $a|\Gamma\rangle\langle\Gamma|$ with $a\ge1/2$, and its chosen left
-    factors lie in $F$. The deterministic error-reduction step applied to that
-    member gives a viable witness supported on the span of its factors
-    applied to $S$, which is contained in the span of the larger set. The
-    cardinality and bond bounds are those of the error-reduced set.
+\begin{proof}\leanok
+    One Gaussian approximant is within $4\eta$ of $a|\Gamma\rangle\langle\Gamma|$, $a\ge1/2$, with left factors in $F$.
+    The error-reduction step gives a viable witness in the span of these factors applied to $S$, for $i=2$
+    \begin{tnmath}
+        \[ A_\alpha u = \tn{ A_\alpha & \\ u & }, \qquad A_\alpha\in F,\ u\in S \]
+    \end{tnmath}
+    and the cardinality and bond bounds.
 \end{proof}
 
 \begin{lemma}[Error reduction chosen before the ground pair]
@@ -184,8 +183,7 @@ the inverse gap is asserted.
     rank bound. Whenever $S$ is half-viable for a unit ground vector
     satisfying the gap assumption, $T$ is $(i,c/L)$-viable for that vector.
     This is the existence form of
-    Lemma~\ref{thm:huang_positive_chain_error_reduction_factors}, with the
-    set $\{Au : A\in F,\ u\in S\}$ left unnamed.
+    Lemma~\ref{thm:huang_positive_chain_error_reduction_factors}.
 \end{lemma}
 \begin{proof}
     \leanok

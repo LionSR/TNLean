@@ -1,12 +1,18 @@
 \subsection{Contractions with independently sized bonds}
 \label{sec:peps_dependent_networks}
 
+\begin{tntensors}
+    \tndeclare{A_1,A_2}{mps, gray}
+    \tndeclare{B_e,B_f}{matrix, red}
+    \tndeclare{M}{block, yellow}
+    \tndeclare{M_{e,+}^{T},M_{e,-}}{matrix, yellow}
+\end{tntensors}
+
 Let $\mathcal V$ and $\mathcal E$ be finite sets of vertices and labelled
 oriented bonds, with tail and head maps $t,h:\mathcal E\to\mathcal V$.
 Each bond $e$ has its own finite alphabet $X_e$, and each vertex $v$ has its
 own physical alphabet $Y_v$. Parallel bonds remain distinct; a bond with
-$t(e)=h(e)$ has two distinct incidences. These conventions express the
-linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
+$t(e)=h(e)$ has two distinct incidences. Compare \cite[Definition~5.1]{Schuch2010PEPS}.
 % Source: Papers/1001.3807/paper_v3.tex:1310--1316; the generic finite
 % multigraph notation below is auxiliary to thm:2d:closure.
 
@@ -27,7 +33,11 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     and $+$ the head. Put $I_v=\{(e,\epsilon):v(e,\epsilon)=v\}$ and
     $\mathcal X_v=\prod_{(e,\epsilon)\in I_v}X_e$.
     An incidence configuration $\beta$ assigns $\beta_{e,\epsilon}\in X_e$
-    independently. Restriction to $I_v$ defines a bijection
+    independently,
+    \begin{tnmath}
+        \[ \tn[gap=2]{ t(e) : box, gray, left=none, right=\beta_{e,-} & & & h(e) : box, gray, left=\beta_{e,+}, right=none }\,. \]
+    \end{tnmath}
+    Restriction to $I_v$ defines a bijection
     $R:\prod_{e,\epsilon}X_e\to\prod_v\mathcal X_v$ with
     $(R\beta)_v(e,\epsilon)=\beta_{e,\epsilon}$; its inverse reads the
     coordinate in the unique incident vertex. The bond-pair bijection is
@@ -36,8 +46,7 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
 
 \begin{lemma}[Incidence products and sums]%
     \label{thm:peps_dependent_incidence_sums}
-    \lean{TNLean.Network.DependentBondNetwork.prod_incident_eq_prod_endpoint,
-        TNLean.Network.DependentBondNetwork.prod_endpoint_eq_prod_edge,
+    \lean{TNLean.Network.DependentBondNetwork.prod_endpoint_eq_prod_edge,
         TNLean.Network.DependentBondNetwork.prod_incident_eq_prod_edge,
         TNLean.Network.DependentBondNetwork.sum_endpoint_prod_eq_prod_sum}
     \leanok
@@ -53,9 +62,8 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    The sets $I_v$ partition the incidence set. Regroup first by this
-    partition and then by the two signs of each bond. For the sum, change
-    coordinates by $S$ and apply finite distributivity.
+    The sets $I_v$ and the signs of the bonds both partition the incidences. The sum is
+    distributivity in the coordinates of $S$.
 \end{proof}
 
 \begin{definition}[Contraction and arbitrary cut boundary]%
@@ -69,15 +77,19 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     configuration $\eta\in\mathcal X_v$ and physical index $s\in Y_v$.
     For matrices $B_e\in\operatorname{Mat}_{X_e}(\C)$ define
     $w_B(\beta)=\prod_e B_e(\beta_{e,+},\beta_{e,-})$ and
-    \begin{align}
+    \begin{align*}
         \mathcal N_A(B)(\sigma)
          & =\sum_\beta w_B(\beta)\prod_v A_v((R\beta)_v,\sigma_v)
-        \label{eq:peps_dependent_network}                         \\
+                         \\
          & =\sum_{\eta\in\prod_v\mathcal X_v}
-        w_B(R^{-1}\eta)\prod_v A_v(\eta_v,\sigma_v).\nonumber
-    \end{align}
+        w_B(R^{-1}\eta)\prod_v A_v(\eta_v,\sigma_v).
+    \end{align*}
     Thus every matrix has its head index as row and tail index as column.
-    The second expression is the change of coordinates by $R$.
+    The second expression is the change of coordinates by $R$. For two vertices joined by two bonds $e$ and $f$ around
+    a ring, with $h(e)=t(f)=1$ and $t(e)=h(f)=2$,
+    \begin{tnmath}
+        \[ \mathcal N_A(B)=\tn[trace]{ A_1 & B_e & A_2 & B_f }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Moving matrices from the sites to the bonds]%
@@ -89,18 +101,14 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     $p=(e,\epsilon)$, and put
     $A_v^M(\eta,s)=\sum_{\zeta\in\mathcal X_v}
         \bigl(\prod_{p\in I_v}M_p(\eta_p,\zeta_p)\bigr)A_v(\zeta,s)$. Then
-    \begin{align}
-        \mathcal N_{A^M}(B)=\mathcal N_A(B^M),\qquad
-        B^M_e=M_{e,+}^{T}B_eM_{e,-}.
-        \label{eq:peps_dependent_endpoint_matrix}
-    \end{align}
+    \begin{tnmath}
+    \[ \mathcal N_{A^M}(B)=\mathcal N_A(B^M),\qquad B^M_e = \tn{ M_{e,+}^{T} & B_e & M_{e,-} }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_incidence_sums}
-    Expand the product over sites, exchange the two sums, and regroup the
-    factors $M_p$ by bonds. For fixed $\zeta$ the sum over the outer labels
-    factors by~(\ref{eq:peps_dependent_incidence_sum}), and its factor at $e$ is
-    the entry of $M_{e,+}^{T}B_eM_{e,-}$.
+    For fixed $\zeta$ the sum over the outer labels factors by~(\ref{eq:peps_dependent_incidence_sum}) into
+    the entries of $M_{e,+}^{T}B_eM_{e,-}$.
 \end{proof}
 
 \begin{definition}[The full cut range]%
@@ -121,16 +129,17 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     Write $r_C\beta=\beta|_{\partial C}$ and
     $w_C(\beta)=\prod_{e\notin C}\delta_{\beta_{e,+},\beta_{e,-}}$.
     The linear cut map is
-    \begin{align}
+    \begin{align*}
         \mathcal C_{A,C}(M)(\sigma)
         =\sum_\beta M(r_C\beta)w_C(\beta)
         \prod_v A_v((R\beta)_v,\sigma_v),
         \qquad M\in\C^{\mathcal X_{\partial C}}.
-        \label{eq:peps_dependent_cut}
-    \end{align}
+    \end{align*}
+    On the same ring, with $C=\{f\}$, it is
+    \begin{tnmath}
+        \[ \mathcal C_{A,C}(M)=\tn{ A_1 : block, up, down & - & A_2 : block, up, down \\ M : wide=3 }\,. \]
+    \end{tnmath}
     Its range is $\mathcal S_{A,C}=\operatorname{im}\mathcal C_{A,C}$.
-    Equivalently, $\psi\in\mathcal S_{A,C}$ if and only if one $M$ satisfies
-    $\mathcal C_{A,C}(M)(\sigma)=\psi(\sigma)$ for every $\sigma$.
     The function $M$ may correlate all cut indices.
 \end{definition}
 
@@ -148,12 +157,11 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     \uses{def:peps_dependent_cut}
     Let $\delta_\eta$ denote a coordinate vector on $\mathcal X_{\partial C}$.
     Then
-    \begin{align}
+    \begin{align*}
         \mathcal C_{A,C}(M) & =\sum_\eta M(\eta)\mathcal C_{A,C}(\delta_\eta),
-        \label{eq:peps_dependent_cut_basis}                                     \\
+                                     \\
         \mathcal S_{A,C}    & =\spn_{\C}\{\mathcal C_{A,C}(\delta_\eta):\eta\}.
-        \nonumber
-    \end{align}
+    \end{align*}
     A matrix family determines the particular boundary
     $M_B(\eta)=\prod_{e\in C}B_e(\eta_{e,+},\eta_{e,-})$.
     Its value at $r_C\beta$ is the product of these same cut-bond factors,
@@ -165,11 +173,8 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_dependent_cut,def:peps_dependent_network}
-    Expand $M=\sum_\eta M(\eta)\delta_\eta$ and use linearity.
-    In the contraction with $M_B$, the factors on $C$ are the entries of
-    $B_e$, and the remaining factors are identity entries. Products of
-    matrix-unit entries equal one exactly when all cut coordinates equal
-    $\eta$, proving the last assertions without factoring a general $M$.
+    In the contraction with $M_B$ the factors off $C$ are entries of $I$. A product of matrix-unit entries is
+    one exactly at $\eta$.
 \end{proof}
 
 \begin{definition}[Products of independently sized physical maps]%
@@ -181,10 +186,9 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     matrices $F_v: \C^{J_v}\to\C^{K_v}$, put
     $(\bigotimes_v F_v)_{\tau,\sigma}=\prod_v F_v(\tau_v,\sigma_v)$.
     The associated linear map $\mathcal F$ satisfies
-    \begin{align}
+    \begin{align*}
         \mathcal F\psi(\tau)=\sum_\sigma\prod_vF_v(\tau_v,\sigma_v)\psi(\sigma).
-        \label{eq:peps_dependent_physical_product}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Products, single-coordinate actions, and fixed slices]%
@@ -201,11 +205,8 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     then $\bigotimes_vP_v$ fixes $\psi$; the $P_v$ need not be projections.
 \end{lemma}
 \begin{proof}\leanok
-    Finite distributivity separates the intermediate sum in a matrix product
-    into one sum at each coordinate. Identity entries force equality of
-    the remaining coordinates. For the fixed-vector assertion, induct on
-    the finite set of coordinates at which $P_v$ replaces the identity,
-    using the one-coordinate formula and coordinatewise composition.
+    Matrix products distribute over the coordinates. For the fixed vector, replace the identities by the
+    $P_v$ one coordinate at a time.
 \end{proof}
 
 \begin{lemma}[A product range is determined by its slices]%
@@ -216,22 +217,18 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     Every one-coordinate slice of $\mathcal F\chi$ lies in
     $\operatorname{im}F_v$. If all input and output alphabets are finite,
     the converse holds:
-    \begin{align}
+    \begin{align*}
         \psi\in\operatorname{im}\mathcal F
         \quad\Longleftrightarrow\quad
         \forall v,\tau,\quad
         \bigl(s\mapsto\psi(\tau[v\leftarrow s])\bigr)\in\operatorname{im}F_v.
-        \label{eq:peps_dependent_product_range}
-    \end{align}
+    \end{align*}
     Empty alphabets, an empty vertex set, zero matrices, and different local
     ranks are allowed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_product_calculus}
-    For the forward implication, expand a slice as a sum of columns of
-    $F_v$, with coefficients obtained by contracting all other coordinates.
-    For each $v$, choose a linear right inverse on $\operatorname{im}F_v$
-    and extend it to a map $L_v$ on the output space. Thus $F_vL_v$ fixes
-    every slice. The preceding theorem gives
-    $(\bigotimes_vF_vL_v)\psi=\psi$, so $(\bigotimes_vL_v)\psi$ is a preimage.
+    Slices of $\mathcal F\chi$ combine columns of $F_v$. Conversely, extend a right inverse of $F_v$ on
+    $\operatorname{im}F_v$ to a map $L_v$. Then $F_vL_v$ fixes every slice, so
+    $(\bigotimes_vF_vL_v)\psi=\psi$ by Lemma~\ref{thm:peps_dependent_product_calculus}.
 \end{proof}

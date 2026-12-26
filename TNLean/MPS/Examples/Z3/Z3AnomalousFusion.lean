@@ -6,7 +6,7 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
-public import TNLean.MPS.Examples.Rings.EisensteinCertificates
+public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
 public import TNLean.MPS.FundamentalTheorem.Compression.FlagGauge
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
@@ -174,8 +174,8 @@ file (§2.1): the product of the remainder letters `(0, 1)` and `(1, 2)` does no
 theorem uu_remainder_mul_ne_zero :
     uu_compression.remainder (0, 1) * uu_compression.remainder (1, 2) ≠ 0 := by
   rw [uu_compression, MultiBlockCompression.remainder_ofRingFlag,
-    MultiBlockCompression.remainder_ofRingFlag, ← complexOfEisenstein_mul]
-  exact complexOfEisenstein_ne_zero (by decide +kernel)
+    MultiBlockCompression.remainder_ofRingFlag, ← Matrix.complexOfRing_mul]
+  exact Matrix.complexOfRing_ne_zero eisensteinToComplex_injective (by decide +kernel)
 
 /-- The selected sitewise intertwining equations of the right certificate of `U ⊗ U → U†`. -/
 def uuRightRows : Fin 8 → (Fin 3 × Fin 3) × Fin 4 × Fin 2 :=
@@ -204,8 +204,8 @@ private theorem uuRight_certificate :
 exists at the level of words but not site by site. -/
 theorem uu_right_intertwiner_eq_zero (X : Matrix (Fin 4) (Fin 2) ℂ)
     (hX : ∀ i, uuStack i * X = X * uDagTensor i) : X = 0 :=
-  right_intertwiner_eq_zero_of_eisenstein uuStackEis uuStack_eq uDagEis (fun _ => rfl)
-    uuRightRows _ (by decide) uuRight_certificate X hX
+  right_intertwiner_eq_zero_of_ringCertificate eisensteinToComplex uuStackEis uuStack_eq uDagEis
+    (fun _ => rfl) uuRightRows _ (eisensteinToComplex_ne_zero (by decide)) uuRight_certificate X hX
 
 /-- The selected sitewise intertwining equations of the left certificate of `U ⊗ U → U†`. -/
 def uuLeftRows : Fin 8 → (Fin 3 × Fin 3) × Fin 4 × Fin 2 :=
@@ -234,8 +234,8 @@ private theorem uuLeft_certificate :
 /-- **No nonzero left sitewise intertwiner for `U ⊗ U → U†`** (data file §2.1). -/
 theorem uu_left_intertwiner_eq_zero (Y : Matrix (Fin 2) (Fin 4) ℂ)
     (hY : ∀ i, Y * uuStack i = uDagTensor i * Y) : Y = 0 :=
-  left_intertwiner_eq_zero_of_eisenstein uuStackEis uuStack_eq uDagEis (fun _ => rfl)
-    uuLeftRows _ (by decide) uuLeft_certificate Y hY
+  left_intertwiner_eq_zero_of_ringCertificate eisensteinToComplex uuStackEis uuStack_eq uDagEis
+    (fun _ => rfl) uuLeftRows _ (eisensteinToComplex_ne_zero (by decide)) uuLeft_certificate Y hY
 
 /-- **The fusion rule `U ⊗ U → U†` as an identity of periodic operators** at every positive length
 (data file §2.1). -/
@@ -320,8 +320,8 @@ file (§2.4): the product of the remainder letter `(0, 2)` with itself does not 
 theorem dd_remainder_mul_ne_zero :
     dd_compression.remainder (0, 2) * dd_compression.remainder (0, 2) ≠ 0 := by
   rw [dd_compression, MultiBlockCompression.remainder_ofRingFlag,
-    ← complexOfEisenstein_mul]
-  exact complexOfEisenstein_ne_zero (by decide +kernel)
+    ← Matrix.complexOfRing_mul]
+  exact Matrix.complexOfRing_ne_zero eisensteinToComplex_injective (by decide +kernel)
 
 /-- The selected sitewise intertwining equations of the right certificate of `U† ⊗ U† → U`. -/
 def ddRightRows : Fin 8 → (Fin 3 × Fin 3) × Fin 4 × Fin 2 :=
@@ -350,8 +350,8 @@ private theorem ddRight_certificate :
 exists at the level of words but not site by site. -/
 theorem dd_right_intertwiner_eq_zero (X : Matrix (Fin 4) (Fin 2) ℂ)
     (hX : ∀ i, ddStack i * X = X * uTensor i) : X = 0 :=
-  right_intertwiner_eq_zero_of_eisenstein ddStackEis ddStack_eq uEis (fun _ => rfl)
-    ddRightRows _ (by decide) ddRight_certificate X hX
+  right_intertwiner_eq_zero_of_ringCertificate eisensteinToComplex ddStackEis ddStack_eq uEis
+    (fun _ => rfl) ddRightRows _ (eisensteinToComplex_ne_zero (by decide)) ddRight_certificate X hX
 
 /-- The selected sitewise intertwining equations of the left certificate of `U† ⊗ U† → U`. -/
 def ddLeftRows : Fin 8 → (Fin 3 × Fin 3) × Fin 4 × Fin 2 :=
@@ -380,8 +380,8 @@ private theorem ddLeft_certificate :
 /-- **No nonzero left sitewise intertwiner for `U† ⊗ U† → U`** (data file §2.4). -/
 theorem dd_left_intertwiner_eq_zero (Y : Matrix (Fin 2) (Fin 4) ℂ)
     (hY : ∀ i, Y * ddStack i = uTensor i * Y) : Y = 0 :=
-  left_intertwiner_eq_zero_of_eisenstein ddStackEis ddStack_eq uEis (fun _ => rfl)
-    ddLeftRows _ (by decide) ddLeft_certificate Y hY
+  left_intertwiner_eq_zero_of_ringCertificate eisensteinToComplex ddStackEis ddStack_eq uEis
+    (fun _ => rfl) ddLeftRows _ (eisensteinToComplex_ne_zero (by decide)) ddLeft_certificate Y hY
 
 /-- **The fusion rule `U† ⊗ U† → U` as an identity of periodic operators** at every positive length
 (data file §2.4). -/

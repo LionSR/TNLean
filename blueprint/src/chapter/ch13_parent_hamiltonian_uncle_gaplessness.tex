@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{R}{mps, orange, right[blue]}                 % the walls between the two blocks
+    \tndeclare{L}{mps, orange, left[blue]}
+\end{tntensors}
+
 \section{Generic finite-volume uncle gaplessness}
 \label{sec:uncle_finite_gaplessness}
 
@@ -13,13 +20,9 @@
     span of the two periodic block states. Then
     $\|P_N\varphi_N\|^2\longrightarrow0$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The two periodic squared norms tend to one and their cross inner
-    product tends to zero. Eventually the Gram bounds of
-    Lemma~\ref{lem:uncle_periodic_sector_projection_bound} hold.
-    That estimate bounds the projected squared norm by four times
-    the sum of the squared ground-state overlaps, which tends to zero.
+\begin{proof}\leanok
+    The Gram matrix tends to the identity, so Lemma~\ref{lem:uncle_periodic_sector_projection_bound} eventually
+    bounds $\|P_N\varphi_N\|^2$ by four times the sum of the squared overlaps, which tends to zero.
 \end{proof}
 
 \begin{lemma}[The asymptotic variational inequality]
@@ -55,33 +58,23 @@
     Let $A,B$ be two blocks whose transfer maps are unital and whose
     dual transfer maps have faithful stationary density matrices of
     trace one. For almost every pair of walls $(R,L)$, if
-    \begin{align}
-        \operatorname{span}\left\{
-        \begin{pmatrix}A_i&R_i\\L_i&B_i\end{pmatrix}:i
-        \right\}
-        =\operatorname{Mat}_{a+b}(\mathbb C),
-    \end{align}
+    \begin{tnmath}
+        \[ \operatorname{span}\left\{
+            \begin{pmatrix} \tn{ A : up=i } & \tn{ R : up=i } \\[1ex] \tn{ L : up=i } & \tn{ B : up=i } \end{pmatrix} : i \right\}
+            = \operatorname{Mat}_{a+b}(\mathbb C), \]
+    \end{tnmath}
     then, for every $\varepsilon>0$, the actual periodic uncle
     Hamiltonian on $6N+1$ sites eventually has an eigenvalue
     $0<\lambda<\varepsilon$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    If no pair of walls satisfies the stated full-span condition,
-    the implication holds for every pair. Otherwise fix one such
-    pair. It supplies diagonal injectivity, primitive transfer decay
-    and strict mixed damping. The quadratic norm coefficients are
-    simultaneously positive outside a null set in the pair space.
-    For each pair outside that set which satisfies full span, the
-    actual kernel is exactly the span of the two periodic block
-    states. The derived norm, energy and projection estimates now
-    satisfy Lemma~\ref{lem:uncle_asymptotic_variational_inequality}.
+\begin{proof}\leanok
+    \uses{lem:uncle_diagonal_injectivity, lem:uncle_injective_transfer_decay, lem:uncle_mixed_damping_from_span}
+    One pair with full span already gives injectivity, transfer decay and mixed damping by
+    Lemmas~\ref{lem:uncle_diagonal_injectivity}, \ref{lem:uncle_injective_transfer_decay}
+    and~\ref{lem:uncle_mixed_damping_from_span}, so both slopes are positive outside a null set. For a full-span
+    pair outside it Theorem~\ref{thm:uncle_periodic_ground_space} gives the kernel, and the norm, energy and
+    projection estimates enter Lemma~\ref{lem:uncle_asymptotic_variational_inequality}.
 \end{proof}
 
 The full-span condition is the standing injective-perturbation assumption
 of \cite[proof of the gaplessness theorem]{FernandezGonzalez2015Uncle}.
-The quantifier concerns pairs satisfying that condition; no assertion
-that almost every arbitrary wall pair satisfies it is needed here.
-This is the finite-volume spectral conclusion. Construction of an
-infinite-volume operator and determination of its full spectrum are
-separate questions.

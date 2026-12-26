@@ -202,6 +202,7 @@ theorem quantumDoubleKLatticePlaquetteTerm_posSemidef (v : TV) :
   intro x
   split_ifs <;> simp
 
+omit [NeZero width] [NeZero height] in
 private theorem mem_torusPlaquetteRegion_corners (v : TV) :
     v ∈ torusPlaquetteRegion v ∧
       (v.1 + 1, v.2) ∈ torusPlaquetteRegion v ∧
@@ -209,6 +210,7 @@ private theorem mem_torusPlaquetteRegion_corners (v : TV) :
       (v.1, v.2 + 1) ∈ torusPlaquetteRegion v := by
   simp [torusPlaquetteRegion, torusPlaquetteWalk, SimpleGraph.Walk.support]
 
+omit [NeZero width] [NeZero height] in
 private theorem mem_torusPlaquetteRegion_iff (v w : TV) :
     w ∈ torusPlaquetteRegion v ↔
       w = v ∨ w = (v.1 + 1, v.2) ∨ w = (v.1 + 1, v.2 + 1) ∨ w = (v.1, v.2 + 1) := by
@@ -385,26 +387,28 @@ private theorem bondPermutation_apply_site_eq (e : E) (u : G)
   simp [quantumDoubleKLatticeBondPermutation, quantumDoubleKLatticeGaugePermutation,
     quantumDoubleKLatticeGauge, h]
 
+private theorem bondMatrix_apply (e : E) (u : G)
+    (σ τ : QuantumDoubleKLatticeConfig width height G) :
+    quantumDoubleKLatticeBondMatrix e u σ τ =
+      if quantumDoubleKLatticeBondPermutation e u⁻¹ σ = τ then 1 else 0 := by
+  change ((quantumDoubleKLatticeBondPermutation e u)⁻¹.permMatrix ℂ) σ τ = _
+  rw [← map_inv]
+  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
+
 theorem quantumDoubleKLatticeBondMatrix_mem_supportedOperators (e : E) (u : G) :
     quantumDoubleKLatticeBondMatrix (G := G) e u ∈
       ManyBody.supportedOperators (fun _ : TV => G × G × G × G)
         (quantumDoubleKBondSupport e) := by
-  have hentry (σ τ : QuantumDoubleKLatticeConfig width height G) :
-      quantumDoubleKLatticeBondMatrix e u σ τ =
-        if quantumDoubleKLatticeBondPermutation e u⁻¹ σ = τ then 1 else 0 := by
-    change ((quantumDoubleKLatticeBondPermutation e u)⁻¹.permMatrix ℂ) σ τ = _
-    rw [← map_inv]
-    simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
   rw [ManyBody.mem_supportedOperators_iff]
   refine ⟨fun σ τ ⟨v, hv, hne⟩ => ?_, fun σ τ σ' τ' h1 h2 h3 h4 => ?_⟩
-  · rw [hentry]
+  · rw [bondMatrix_apply]
     have hneq : quantumDoubleKLatticeBondPermutation e u⁻¹ σ ≠ τ := by
       intro heq
       have hv' := congrFun heq v
       rw [bondPermutation_eq_self_of_not_mem e u⁻¹ σ hv] at hv'
       exact hne hv'
     exact ite_eq_right hneq
-  · rw [hentry, hentry]
+  · rw [bondMatrix_apply, bondMatrix_apply]
     have hiff : quantumDoubleKLatticeBondPermutation e u⁻¹ σ = τ ↔
         quantumDoubleKLatticeBondPermutation e u⁻¹ σ' = τ' := by
       constructor <;> intro heq <;> funext v
@@ -430,12 +434,12 @@ theorem quantumDoubleKLatticeBondTerm_mem_supportedOperators (e : E) :
         (quantumDoubleKBondSupport e) :=
   Subalgebra.sub_mem _ (one_mem _) (quantumDoubleKLatticeBondAverage_mem_supportedOperators e)
 
-private theorem right_mem_bondSupport (v : TV) :
-    (v.1 + 1, v.2) ∈ quantumDoubleKBondSupport (torusRightEdge v) := by
-  simp only [quantumDoubleKBondSupport, Finset.mem_insert, Finset.mem_singleton]
-  rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with ⟨_, h2⟩ | ⟨h1, _⟩
-  · exact Or.inr h2.symm
-  · exact Or.inl h1.symm
+private theorem mem_bondSupport_right {v w : TV} :
+    w ∈ quantumDoubleKBondSupport (torusRightEdge v) ↔ w = v ∨ w = (v.1 + 1, v.2) := by
+  simp only [quantumDoubleKBondSupport, Finset.mem_insert, Finset.mem_singleton, torusRightEdge]
+  rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · rw [h1, h2]
+  · rw [h1, h2, or_comm]
 
 /-- Coordinate identification of a horizontal bond's two endpoints `{v, v+(1,0)}`
 with the ordered pair `(left, right)`. -/
@@ -444,21 +448,13 @@ def quantumDoubleKHorizontalBondEquiv (v : TV) :
         (quantumDoubleKBondSupport (torusRightEdge v)) ≃
       (G × G × G × G) × (G × G × G × G) where
   toFun σ :=
-    (σ ⟨v, by
-        have hi := torusRightEdge_incident v
-        simp only [quantumDoubleKBondSupport, Finset.mem_insert, Finset.mem_singleton]
-        tauto⟩,
-     σ ⟨(v.1 + 1, v.2), by exact right_mem_bondSupport v⟩)
+    (σ ⟨v, by exact mem_bondSupport_right.mpr (.inl rfl)⟩,
+     σ ⟨(v.1 + 1, v.2), by exact mem_bondSupport_right.mpr (.inr rfl)⟩)
   invFun s w := if w.val = v then s.1 else s.2
   left_inv σ := by
     funext ⟨w, hw⟩
     have h1x : (1 : ZMod width) ≠ 0 := one_ne_zero
-    have hmem : w = v ∨ w = (v.1 + 1, v.2) := by
-      simp only [quantumDoubleKBondSupport, Finset.mem_insert, Finset.mem_singleton] at hw
-      rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · simp only [torusRightEdge, h1, h2] at hw; exact hw
-      · simp only [torusRightEdge, h1, h2] at hw; exact hw.symm
-    rcases hmem with hw' | hw'
+    rcases mem_bondSupport_right.mp hw with hw' | hw'
     · subst hw'; simp
     · subst hw'
       have hne : (v.1 + 1, v.2) ≠ v := fun h => h1x (by simpa using congrArg Prod.fst h)
@@ -486,19 +482,13 @@ theorem quantumDoubleKLatticeBondTerm_right_eq_place (v : TV) :
             (quantumDoubleKBondMatrix (G := G) u)) := by
     ext σ τ
     rw [ManyBody.place_apply]
-    have hL (a b : QuantumDoubleKLatticeConfig width height G) :
-        quantumDoubleKLatticeBondMatrix (G := G) (torusRightEdge v) u a b =
-          if quantumDoubleKLatticeBondPermutation (torusRightEdge v) u⁻¹ a = b then 1 else 0 := by
-      change ((quantumDoubleKLatticeBondPermutation (torusRightEdge v) u)⁻¹.permMatrix ℂ) a b = _
-      rw [← map_inv]
-      simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
     have hR (a b : (G × G × G × G) × (G × G × G × G)) :
         quantumDoubleKBondMatrix (G := G) u a b =
           if quantumDoubleKBondPermutation u⁻¹ a = b then 1 else 0 := by
       change ((quantumDoubleKBondPermutation u)⁻¹.permMatrix ℂ) a b = _
       rw [← map_inv]
       simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-    rw [hL]
+    rw [bondMatrix_apply]
     simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, hR]
     by_cases hcompl : ∀ w ∉ quantumDoubleKBondSupport (torusRightEdge v), σ w = τ w
     · rw [ite_eq_left hcompl]
@@ -517,14 +507,7 @@ theorem quantumDoubleKLatticeBondTerm_right_eq_place (v : TV) :
         · rintro ⟨hL', hR'⟩
           funext w
           by_cases hw : w ∈ quantumDoubleKBondSupport (torusRightEdge v)
-          · have hmem : w = v ∨ w = (v.1 + 1, v.2) := by
-              simp only [quantumDoubleKBondSupport, Finset.mem_insert,
-                Finset.mem_singleton] at hw
-              rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with
-                ⟨h1, h2⟩ | ⟨h1, h2⟩
-              · simp only [torusRightEdge, h1, h2] at hw; exact hw
-              · simp only [torusRightEdge, h1, h2] at hw; exact hw.symm
-            rcases hmem with hw' | hw'
+          · rcases mem_bondSupport_right.mp hw with hw' | hw'
             · subst w; rw [quantumDoubleKLatticeBondPermutation_right_at_left]; exact hL'
             · subst w; rw [quantumDoubleKLatticeBondPermutation_right_at_right]; exact hR'
           · rw [bondPermutation_eq_self_of_not_mem _ _ _ hw, hcompl w hw]

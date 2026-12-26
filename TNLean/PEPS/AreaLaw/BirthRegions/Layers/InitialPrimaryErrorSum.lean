@@ -68,7 +68,6 @@ theorem primaryPitchIndices_error_sum_le {C_P : ℝ} (hC_P : 0 < C_P)
   unfold primaryErrorSumConstant
   intro n
   set B := polynomialDyadicBudget 0
-  have hBpos : 0 < B := polynomialDyadicBudget_pos 0
   have hB := sum_le_polynomialDyadicBudget 0
   have hn (k : ℕ) : C_P * (2 : ℝ) ^ k ≤ (n k : ℝ) :=
     (mul_le_mul_of_nonneg_left

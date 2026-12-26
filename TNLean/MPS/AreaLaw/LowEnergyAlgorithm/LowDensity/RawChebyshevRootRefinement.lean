@@ -14,6 +14,8 @@ import QICLean.Spectral.Filter.ChebyshevSpectralProjector
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Whole-chain raw Chebyshev root refinement with zero generator blowup
@@ -306,17 +308,8 @@ theorem rawChebyshev_single_operator_root_closeness
   have hua : u - a = max c₁ (L : ℝ) - c₀ := by dsimp only [a, u]; ring
   rw [hba, hua] at hclose_raw
   have hmap : nativeFullIntervalSpace L q (S0.map Kfull.toLinearMap) =
-      (nativeFullIntervalSpace L q S0).map K.toLinearMap := by
-    ext y
-    simp only [nativeFullIntervalSpace, Submodule.mem_map, LinearEquiv.coe_toLinearMap,
-      LinearIsometryEquiv.coe_toLinearEquiv]
-    constructor
-    · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-      refine ⟨fullIntervalEquiv L q x, ⟨x, hx, rfl⟩, ?_⟩
-      simp [Kfull]
-    · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-      refine ⟨Kfull x, ⟨x, hx, rfl⟩, ?_⟩
-      simp [Kfull]
+      (nativeFullIntervalSpace L q S0).map K.toLinearMap :=
+    nativeFullIntervalSpace_filter_image K S0
   refine ⟨p, hdeg, hpa, Submodule.finrank_map_le _ _, ?_⟩
   rw [hmap]
   exact hclose_raw.of_le (rawChebyshev_suppression_le hsep hdelta)
@@ -343,7 +336,6 @@ private theorem raw_trimming_budget {L cuts D : ℕ} {delta : ℝ} (hdelta : 0 <
 private theorem le_ceil_of_scaled_mul_le {r n D L : ℕ} {δ : ℝ} (hδ : δ ≠ 0) (hD : 1 ≤ D)
     (h : δ ^ 2 / (256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1)) * (r : ℝ) ≤ n) :
     r ≤ ⌈256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) * (n : ℝ) / δ ^ 2⌉₊ := by
-  have hD0 : (0 : ℝ) < D := Nat.cast_pos.mpr hD
   have hc : (0 : ℝ) < 256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) := by positivity
   have hreal : (r : ℝ) ≤ 256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) * (n : ℝ) / δ ^ 2 := by
     rw [le_div_iff₀ (by positivity)]
@@ -412,8 +404,9 @@ theorem exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_
       (Φ.hamiltonian - (minEigenvalue hRaw : ℂ) • 1))) hδ
   change 0 < delta' at hd0; change delta' < 1 at hd1
   have hrInner : 1 ≤ rInner :=
-    Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hc₀)
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+    Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hc₀)
+  have hrG : 1 ≤ rG :=
+    Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)
   obtain ⟨hBref, hlogBref⟩ := one_le_floor_exp_and_log_le (show 0 ≤ Eref from
     uniformLDBasisLogBound_nonneg (lt_of_lt_of_le hK hKK') hLD hv hq
       (by positivity) (by linarith only [hd1]))

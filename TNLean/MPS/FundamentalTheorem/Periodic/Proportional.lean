@@ -163,16 +163,10 @@ theorem fundamentalTheorem_periodic_proportional_irreducibleForm
     (P Q : SectorDecomposition α)
     (hIrrP : ∀ j, Kraus.IsIrreducibleFamily (P.basis j))
     (hRadP : ∀ j,
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap
-            (Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin (P.basisDim j)) (P.basis j))) = 1)
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM (P.basis j))) = 1)
     (hIrrQ : ∀ k, Kraus.IsIrreducibleFamily (Q.basis k))
     (hRadQ : ∀ k,
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap
-            (Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin (Q.basisDim k)) (Q.basis k))) = 1)
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM (Q.basis k))) = 1)
     (hNonRepP : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j))
     (hNonRepQ : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (Q.basis i) (Q.basis j))
     (hProp : EventuallyNonzeroProportionalMPV₂ P.toTensor Q.toTensor) :

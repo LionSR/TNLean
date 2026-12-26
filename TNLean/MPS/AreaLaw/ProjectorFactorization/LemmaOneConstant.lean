@@ -95,7 +95,6 @@ theorem sixteen_le_lemmaOneLength_and_le (R : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     have h1 : x ≤ ((2 ^ (2 * R + 1) : ℕ) : ℝ) * x := le_mul_of_one_le_left hx hb
     have h2 : ((2 ^ (2 * R + 1) : ℕ) : ℝ) * x ≤
         2 * (R + 1) * (((2 ^ (2 * R + 1) : ℕ) : ℝ) * x) * exp (2 * R) := by
-      have h0 : 0 ≤ ((2 ^ (2 * R + 1) : ℕ) : ℝ) * x := by positivity
       have : (1 : ℝ) ≤ 2 * (R + 1) * exp (2 * R) := by
         have : (1 : ℝ) ≤ 2 * (R + 1) := by have := (Nat.cast_nonneg R : (0 : ℝ) ≤ R); linarith only
         nlinarith only [he]
@@ -181,6 +180,26 @@ theorem lemmaOneConst_le_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
   rw [Real.norm_of_nonneg (pow_nonneg (zero_le_one.trans (hℓ hx).1) 3)] at h
   exact (le_norm_self _).trans h
 
+/-- Dividing a gapped chain Hamiltonian by its gap `ΔE` gives a Hamiltonian of gap one with the
+same ground space and term norm at most `ΔE⁻¹ J`. -/
+private theorem _root_.ManyBody.ChainInteraction.unit_gap_rescaling {R L q : ℕ} {J ΔE E₀ : ℝ}
+    (hΔ : 0 < ΔE) (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
+    (hhJ : ∀ X, ‖h.term X‖ ≤ J) (hgap : IsGapped h.hamiltonian E₀ ΔE)
+    {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
+    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) :
+    (∀ X, ((ΔE⁻¹ • h).term X).IsHermitian) ∧ (∀ X, ‖(ΔE⁻¹ • h).term X‖ ≤ ΔE⁻¹ * J) ∧
+      IsGapped (ΔE⁻¹ • h).hamiltonian (ΔE⁻¹ * E₀) 1 ∧
+      groundSpace (ΔE⁻¹ • h).hamiltonian (ΔE⁻¹ * E₀) = Submodule.span ℂ {Ω} := by
+  have hsmul : (ΔE⁻¹ • h).hamiltonian = ((ΔE⁻¹ : ℝ) : ℂ) • h.hamiltonian := by
+    rw [ManyBody.LocalInteraction.hamiltonian_smul]
+    exact (Complex.coe_smul _ _).symm
+  refine ⟨fun X ↦ ManyBody.LocalInteraction.isHermitian_smul_term ΔE⁻¹ (hh X), fun X ↦ ?_, ?_, ?_⟩
+  · rw [ManyBody.LocalInteraction.norm_smul_term, abs_of_nonneg (inv_nonneg.mpr hΔ.le)]
+    exact mul_le_mul_of_nonneg_left (hhJ X) (inv_nonneg.mpr hΔ.le)
+  · simpa only [hsmul, inv_mul_cancel₀ hΔ.ne'] using hgap.smul (inv_pos.mpr hΔ)
+  · rw [hsmul]
+    exact (ManyBody.groundSpace_smul (inv_ne_zero hΔ.ne') h.hamiltonian E₀).trans hspan
+
 /-- **Lemma 1 of Hastings' area law, with a polynomial constant.** For `κ > 6` there is a
 constant `K ≥ 0`, depending only on `R` and `κ`, with the following property. Let `h` be a chain
 Hamiltonian of range `R` and term norm at most `J ≥ 0` with a gapped ground state `Ω` and gap
@@ -201,20 +220,10 @@ theorem exists_projectorFactorization_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
   refine ⟨K, hK0, fun {J ΔE} hJ hΔ {L q} _ h hh hhJ E₀ Ω hΩ hgap hspan c l ↦ ?_⟩
   have hx : 0 ≤ ΔE⁻¹ * J := mul_nonneg (inv_nonneg.mpr hΔ.le) hJ
   have hξ0 := lemmaOneLength_pos R (ΔE⁻¹ * J) 1
-  have hgap' := hgap.smul (inv_pos.mpr hΔ)
-  have hspan' := (ManyBody.groundSpace_smul (inv_ne_zero hΔ.ne') h.hamiltonian E₀).trans hspan
-  have hsmul : (ΔE⁻¹ • h).hamiltonian = ((ΔE⁻¹ : ℝ) : ℂ) • h.hamiltonian := by
-    rw [ManyBody.Interaction.hamiltonian_smul]
-    exact (Complex.coe_smul _ _).symm
-  rw [inv_mul_cancel₀ hΔ.ne', ← hsmul] at hgap'
-  rw [← hsmul] at hspan'
+  obtain ⟨hh', hhJ', hgap', hspan'⟩ := h.unit_gap_rescaling hΔ hh hhJ hgap hspan
   obtain ⟨OB, OL, OR, hF⟩ := exists_isFactorizationAt_lemmaOneConst R hx one_pos
     (ξ' := κ * lemmaOneLength R (ΔE⁻¹ * J) 1) (by nlinarith only [hκ, hξ0])
-    (ΔE⁻¹ • h) (fun X ↦ ManyBody.Interaction.isHermitian_smul_term ΔE⁻¹ (hh X))
-      (fun X ↦ by
-        rw [ManyBody.Interaction.norm_smul_term, abs_of_nonneg (inv_nonneg.mpr hΔ.le)]
-        exact mul_le_mul_of_nonneg_left (hhJ X) (inv_nonneg.mpr hΔ.le))
-      hΩ hgap' hspan' c l
+    (ΔE⁻¹ • h) hh' hhJ' hΩ hgap' hspan' c l
   rw [div_eq_inv_mul]
   exact ⟨OB, OL, OR, hF.mono (mul_le_mul_of_nonneg_right (hK hx) (exp_pos _).le)⟩
 
@@ -239,22 +248,12 @@ theorem exists_projectorFactorization_posSemidef_pow (R : ℕ) {κ : ℝ} (hκ :
       fun {J ΔE} hJ hΔ {L q} _ h hh hhJ E₀ Ω hΩ hgap hspan c l ↦ ?_⟩
   have hx : 0 ≤ ΔE⁻¹ * J := mul_nonneg (inv_nonneg.mpr hΔ.le) hJ
   have hξ0 := lemmaOneLength_pos R (ΔE⁻¹ * J) 1
-  have hgap' := hgap.smul (inv_pos.mpr hΔ)
-  have hspan' := (ManyBody.groundSpace_smul (inv_ne_zero hΔ.ne') h.hamiltonian E₀).trans hspan
-  have hsmul : (ΔE⁻¹ • h).hamiltonian = ((ΔE⁻¹ : ℝ) : ℂ) • h.hamiltonian := by
-    rw [ManyBody.Interaction.hamiltonian_smul]
-    exact (Complex.coe_smul _ _).symm
-  rw [inv_mul_cancel₀ hΔ.ne', ← hsmul] at hgap'
-  rw [← hsmul] at hspan'
+  obtain ⟨hh', hhJ', hgap', hspan'⟩ := h.unit_gap_rescaling hΔ hh hhJ hgap hspan
   obtain ⟨OB, OL, OR, hOB, hF⟩ := exists_posSemidef_isFactorizationAt_of_sqrt_decay hΩ hξ0
     (ξ' := κ * lemmaOneLength R (ΔE⁻¹ * J) 1) (by nlinarith only [hκ, hξ0])
     (le_max_of_le_right (exp_pos _).le) (lemmaOneBudgetB_nonneg one_pos (by positivity))
     (exists_isFactorizationAt_sqrt_decay R hx one_pos
-      (ΔE⁻¹ • h) (fun X ↦ ManyBody.Interaction.isHermitian_smul_term ΔE⁻¹ (hh X))
-          (fun X ↦ by
-            rw [ManyBody.Interaction.norm_smul_term, abs_of_nonneg (inv_nonneg.mpr hΔ.le)]
-            exact mul_le_mul_of_nonneg_left (hhJ X) (inv_nonneg.mpr hΔ.le))
-          hΩ hgap' hspan' c l)
+      (ΔE⁻¹ • h) hh' hhJ' hΩ hgap' hspan' c l)
   rw [div_eq_inv_mul]
   refine ⟨OB, OL, OR, hOB, hF.mono (mul_le_mul_of_nonneg_right ?_ (exp_pos _).le)⟩
   -- `√C₁ ≤ C₁ + 1 ≤ (K + 1) ξ̂³`

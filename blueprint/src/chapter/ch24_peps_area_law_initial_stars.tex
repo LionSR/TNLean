@@ -13,6 +13,9 @@ $\{-1,0,1\}$, that is, the axis and diagonal directions.
 % Source: 10-geometry.tex, geometry:initial-stars, lines 332--349;
 % geometry:repair-induction, lines 471--485.
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
+\begin{tntensors}
+    \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
+\end{tntensors}
 \begin{definition}[Isolated star]
     \label{def:area_law_isolated_star}
     \lean{TNLean.PEPS.AreaLaw.Geometry.repairFanDirection,
@@ -47,6 +50,13 @@ $\{-1,0,1\}$, that is, the axis and diagonal directions.
     $\operatorname{dist}(v_p,v_q)\ge a_0\max(S_p,S_q)$ for distinct
     occurrences $p\ne q$, and $Q_{a_0S_p}(v_p)$ is an isolated star of
     the current regions for every occurrence $p$.
+    An isolated star with four active rays (heavy) and regions $R_1,\dots,R_4$, color $0$ blue and color $1$ orange:
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : face, blue, pale \face (0,0), (4,0), (4,4), (0,4) \\ : face, orange, pale \face (0,0), (0,4), (-4,4), (-4,-4) \\ : face, blue, pale \face (0,0), (-4,-4), (0,-4) \\ : face, orange, pale \face (0,0), (0,-4), (4,-4), (4,0) \\
+            : face, blue \face (0,0), 2*u(k-1), 2*u(k) \for k=1,2,6 \\ : face, orange \face (0,0), 2*u(k-1), 2*u(k) \for k=3,4,5,7,8 \\ \wire (0,0), 2*u(k) : dashes \for k=1,3,4,7 \\ \wire (2,0), (2,2), (-2,2), (-2,-2), (2,-2), (2,0) \\
+            \wire (0,0), 2*u(k) : heavy \for k=0,2,5,6 \\ \wire (2,0), (4,0) : gray \\ \wire (0,2), (0,4) : gray \\ \wire (-2,-2), (-4,-4) : gray \\ \wire (0,-2), (0,-4) : gray \\ : point, red, size=.35 \at (0,0) \\
+            R_1 : text \at (3,3) \\ R_2 : text \at (-3,1) \\ R_3 : text \at (-1.2,-3.1) \\ R_4 : text \at (3,-3) \\ Q_\rho(v) : text \at (3,1.4) \\ v : text \at (.7,.35) } \]
+    \end{tnmath}
 \end{definition}
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 340--349;
@@ -60,6 +70,11 @@ $\{-1,0,1\}$, that is, the axis and diagonal directions.
     The closed triangle of the fan of half-side $\rho$ centered at $v$
     with slot $s$ is $W_s(v,\rho)$. For $0<\rho'\le\rho$ one has
     $W_s(v,\rho)\cap Q_{\rho'}(v)=W_s(v,\rho')$.
+    For $\rho'=\frac25\rho$, with $W_s(v,\rho')$ darker:
+    \begin{tnmath}
+        \[ \graph[gap=1]{ : face, orange \face (0,0), 5*u(1), 5*u(2) \\ : face, orange, strong \face (0,0), 2*u(1), 2*u(2) \\ \wire (-5,-5)..(5,5) \\ \wire (-2,-2)..(2,2) \\ \wire (0,0), 5*u(1) \\ \wire (0,0), 5*u(2) \\ : point, red, size=.35 \at (0,0) \\ v : text \at (-.6,-.4) \\
+            W_s(v,\rho) : text \at (1.7,3.8) \\ Q_{\rho'}(v) : text \at (0,-2.8) \\ Q_\rho(v) : note, right \on (5,0) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     A point of $T_s$ is $ux$ with $u\in[0,1]$ and $x$ on the outer side,
@@ -81,17 +96,9 @@ $\{-1,0,1\}$, that is, the axis and diagonal directions.
     isolated star of the initial open regions with their colors.
 \end{lemma}
 \begin{proof}\leanok
-    Put $r=t_k/64$, so that $t_k/128=r/2$. Take $\sigma$ to be the
-    sector assignment. Each scaled triangle $W_s(v,r/2)$ lies in
-    the working triangle of half-side $2r$, which lies in its assigned
-    open region. Each birth region is the closure of its open region and
-    meets $Q_r(v)$ in its assigned triangles $W_s(v,r)$, hence meets
-    $Q_{r/2}(v)$ in the triangles $W_s(v,r/2)$. Birth and open regions
-    have the same frontier. In the closed square $Q_{r/2}(v)$ these
-    frontiers are exactly the directed rays at changes of identifier.
-    Neighboring sectors have equal colors exactly when their identifiers
-    agree. Without a change, the whole square $Q_r(v)$ lies in one open
-    region.
+    Let $r=t_k/64$. Each $W_s(v,r/2)$ lies in the working triangle of half-side $2r$, hence in its assigned open region, so a
+    birth region meets $Q_{r/2}(v)$ in its triangles $W_s(v,r/2)$. The common frontiers are the rays at changes of identifier,
+    and neighboring sectors have equal colors only for equal identifiers. Without a change, $Q_r(v)$ lies in one open region.
 \end{proof}
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 325--349, with
@@ -120,9 +127,6 @@ $\{-1,0,1\}$, that is, the axis and diagonal directions.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_initial_mark_isolated_star,thm:area_law_fine_layer_mark_separation,thm:area_law_uniform_separated_initial_marks}
-    Let $S_v=t_k$ be realized by a selected belt cell of layer $k$. The
-    star is given by Lemma~\ref{thm:area_law_initial_mark_isolated_star} for that cell, since
-    $a_0S_v=t_k/128$. For the separation, distinct marks of fine
-    cells satisfy $\operatorname{dist}(v,w)\ge\max(S_v,S_w)/4$, which
-    exceeds $a_0\max(S_v,S_w)$.
+    Apply Lemma~\ref{thm:area_law_initial_mark_isolated_star} to a belt cell of side $S_v=t_k$, as $a_0S_v=t_k/128$.
+    Distinct marks have $\operatorname{dist}(v,w)\ge\max(S_v,S_w)/4$.
 \end{proof}

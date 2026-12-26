@@ -120,6 +120,46 @@ $\sum_s A_s=mH$ gives
 The coefficient is positive if $(R-1)^2<m\gamma$. For $R=2$ it is
 (\ref{eq:knabe88_finite_range_coefficient_nearest_neighbor_coefficient}).
 
+\section{Translation-invariant projections}
+
+The review states the criterion for an arbitrary translation-invariant,
+frustration-free nearest-neighbor projection Hamiltonian, not only for parent
+Hamiltonians \cite[lines~2194--2197]{Cirac2021Matrix}. Let $P$ be an orthogonal
+projection on $R$ consecutive sites of an arbitrary finite-dimensional local
+space. The window operators $A_s$ of its translates on the ring are the open
+Hamiltonian on $m+R-1$ sites tensored with the identity, so
+(\ref{eq:knabe88_finite_range_coefficient_finite_range_bound}) applies whenever
+the nonzero eigenvalues of that open Hamiltonian are at least $\gamma$. If
+$(R-1)^2<m\gamma$, all rings with $N\geq2m$ sites have the gap
+$(m\gamma-(R-1)^2)/(m-R+1)$ above the kernel, and all rings have one common
+positive gap. For $R=2$ and an open chain of $n=m+1>2$ sites the condition is
+$\gamma>1/(n-1)$, as printed. Frustration freeness is used only to identify the
+kernel with the ground space. The statements for parent Hamiltonians are the
+case in which $P$ is the projection onto the complement of the local ground
+space.
+
+\section{The improved threshold}
+
+The review also quotes the threshold $6/(n(n+1))$ of
+Ref.~\cite{Gosset2016Local}. It is proved with the printed coefficient: if the
+open chain of $n>2$ sites has the gap $\gamma$, every ring of $N\geq2(n-1)$ sites
+has the gap
+\begin{align}
+    \frac56\,\frac{n^2+n}{n^2-4}\left(\gamma-\frac{6}{n(n+1)}\right).
+    \label{eq:knabe_improved_gap}
+\end{align}
+The source assumes $N>2n$. Its estimate of the deformed window sums $B_s$ uses a
+common eigenvector of the Hamiltonian and of the translation. The formal proof
+replaces it by an inequality for every vector $v$. If $A_s$ is the undeformed
+window sum and $t$ is real, then
+\begin{align}
+    \|B_sv\|^2
+        &\geq2t\langle B_sv,v\rangle-\frac{t^2}{\gamma}\langle A_sv,v\rangle,
+    \label{eq:knabe_improved_window}
+\end{align}
+because $B_s$ vanishes on $\ker A_s$. Summing over $s$ and choosing $t$ gives the
+estimate of the source.
+
 \section{Open chains by zero padding}
 
 Let $R\geq1$, $m\geq R$, and $N\geq R$. On the Hilbert space of the
@@ -217,12 +257,21 @@ The threshold (\ref{eq:knabe88_finite_range_coefficient_knabe_threshold}) is due
 to Ref.~\cite{Knabe1988Energy}. The finite-range coefficient
 (\ref{eq:knabe88_finite_range_coefficient_finite_range_bound}) is derived here
 and proved in
-\leanid{ProjectionGeometry.quadraticForm_sum_projections_of_cyclic_knabe}. It
+\leanid{ProjectionGeometry.quadraticForm_sum_projections_of_cyclic_knabe}. The
+gap for translation-invariant projections is
+\leanid{ManyBody.Interaction.exists_hasGapAboveKernel_translationInvariant_of_chainTranslates},
+and Knabe's criterion as printed in the review is
+\leanid{ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor}.
+The bound~(\ref{eq:knabe_improved_gap}) is
+\leanid{ManyBody.Interaction.hasGapAboveKernel_translationInvariant_of_gosset_mozgunov}.
+The coefficient
+(\ref{eq:knabe88_finite_range_coefficient_finite_range_bound})
 should not be attributed to Knabe, to the martingale argument of
 Ref.~\cite{Nachtergaele1996Spectral}, or to
 Refs.~\cite{PerezGarcia2007Matrix,Cirac2021Matrix}. The open-chain bound
 (\ref{eq:knabe_open_gap}) is
-\leanid{MPSTensor.hamiltonian_parentChainInteraction_gap_of_finite_open_gaps}.
+\leanid{ManyBody.Interaction.hamiltonian_chainTranslates_gap_of_finite_open_gaps},
+for the translates of any orthogonal projection on $R$ consecutive sites.
 It requires the gaps of the finitely many open volumes
 $R\leq W\leq m+R-1$, the clipped boundary volumes included.
 

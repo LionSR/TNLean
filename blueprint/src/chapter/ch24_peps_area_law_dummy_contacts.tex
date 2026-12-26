@@ -1,10 +1,8 @@
 \section{The dummy neighborhood meets only the initial layer}
 \label{sec:area_law_dummy_contacts}
 
-The dummy tile is the initial neighborhood $N_{k_0}$. Its distance
-bound distinguishes it from the later layers; see
-\cite[Section~11]{OpenAI2026AreaLaw}. The conclusions below concern
-closures, with distances measured in the sup metric.
+The dummy tile is the initial neighborhood $N_{k_0}$ (\cite[Section~11]{OpenAI2026AreaLaw}). Distances are measured in
+the sup metric.
 
 % Source: 10-geometry.tex, lines 160--191 and 299--306.
 
@@ -16,15 +14,14 @@ closures, with distances measured in the sup metric.
     For any origin, finite endpoint set $Z$, integer width $C_0\ge 0$,
     and layer index $k$, every $x\in\overline{N_k}$ admits
     an endpoint $z\in Z$ with
-    \begin{align}
+    \begin{align*}
         d_\infty(x,z)\le(C_0+1)2^k.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_closures,thm:area_law_dyadic_indices,thm:area_law_dyadic_cell_distance}
-    The point lies in a closed scale-$k$ cell whose index is within
-    $C_0$ of an occupied index in each coordinate. Choose an endpoint
-    in that occupied cell and apply the closed-cell distance bound.
+    The point lies in a closed scale-$k$ cell whose index is within $C_0$ of an occupied one in each coordinate; take
+    $z$ in the occupied cell.
 \end{proof}
 
 \begin{lemma}[Separation from subsequent layers]
@@ -34,10 +31,17 @@ closures, with distances measured in the sup metric.
     \uses{def:area_law_dyadic_layers}
     For any origin, finite endpoint set $Z$ and integer width $C_0\ge0$, let $k\ge k_0+1$,
     $x\in\overline{N_{k_0}}$, and $y\in\overline{D_k}$. Then
-    \begin{align}
+    \begin{align*}
         (C_0-1)2^{k_0}\le d_\infty(x,y).
-    \end{align}
+    \end{align*}
     In particular, this is a positive separation when $C_0\ge2$.
+    For one endpoint $z$ and $C_0=2$,
+    \begin{tnmath}
+        \[ \graph[gap=.5]{ : face, violet \face (-8,-8)..(12,12) \\ : face, blue \face (-4,-4)..(6,6) \\ : face, red \face (-2,-2)..(3,3) \\ \wire (x,-2), (x,3) : gray \for x=-2..3 \\ \wire (-2,y), (3,y) : gray \for y=-2..3 \\
+            \wire (-4,-4)..(6,6) \\ \wire (-8,-8)..(12,12) \\ : point, size=.35 \at (.5,.5) \\ z : note, right \on (.5,.5) \\
+            N_{k_0} : note, left \on (-2,1.5) \\ D_{k_0} : text \at (4.6,4.6) \\ D_{k_0+1} : text \at (9,9) \\
+            2^{k_0} : span, above, pad=0 \on (0,3)..(1,3) \\ 2\cdot2^{k_0} : span, below, pad=0 \on (-4,-4)..(-2,-4) \\ 3\cdot2^{k_0} : span, below, pad=0 \on (3,-4)..(6,-4) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_neighborhood_endpoint_distance,thm:area_law_dyadic_layer_distance}
@@ -45,10 +49,10 @@ closures, with distances measured in the sup metric.
     $d_\infty(x,z)\le(C_0+1)2^{k_0}$. The layer bound gives
     $C_0 2^k\le d_\infty(y,z)$, while $2^k\ge2\cdot2^{k_0}$.
     The triangle inequality now yields
-    \begin{align}
+    \begin{align*}
         d_\infty(x,y) & \ge C_0 2^k-(C_0+1)2^{k_0}
         \ge(C_0-1)2^{k_0}.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Only the initial layer can meet the dummy]

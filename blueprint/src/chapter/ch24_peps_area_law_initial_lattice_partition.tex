@@ -6,6 +6,9 @@
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 % This is the initial lattice partition before stars and recursive repairs.
 
+\begin{tntensors}
+    \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
+\end{tntensors}
 \begin{lemma}[Unique initial region at each lattice point]
     \label{thm:area_law_initial_lattice_partition}
     \lean{TNLean.PEPS.AreaLaw.Geometry.exists_unique_initialOpenRegion_integerPoint}
@@ -17,11 +20,15 @@
     $v\in\mathbb Z^2$ belongs to a unique initial open region
     $\operatorname{int}(X_i^0)$ of
     \cite[Section~11]{OpenAI2026AreaLaw}.
+    Since $\sqrt2$, $\sqrt3$ and $\sqrt2\pm\sqrt3$ are irrational, no point of $\mathbb Z^2$ lies on a side or a
+    radial edge of a cell. For a cell of side $4$ with lower left corner $o$,
+    \begin{tnmath}
+        \[ \graph[gap=1.8]{ : face, blue \face (3.4142,3.7321), (3.4142,3.7321)+2*u(k), (3.4142,3.7321)+2*u(k+1) \for k=0,1,5,6,7 \\ : face, orange \face (3.4142,3.7321), (3.4142,3.7321)+2*u(k), (3.4142,3.7321)+2*u(k+1) \for k=2,3,4 \\ \wire (3.4142,3.7321)+2*u(k), (3.4142,3.7321)+2*u(k+1) \for k=0..7 \\ \wire (3.4142,3.7321), (3.4142,3.7321)+2*u(k) \for k=0..7 \\
+            : point, size=.22 \at (x,y) \for x=1..6, y=1..6 \\ : point, red, size=.3 \at (1.4142,1.7321) \\ o : text, red \at (1,1.45) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_initial_closed_cover,thm:area_law_initial_lattice_membership,thm:area_law_initial_open_disjoint}
-    Since the closed birth regions cover the plane, $v\in X_i^0$ for some
-    $i\in\mathcal I$. Because $v\in\mathbb Z^2$, membership in $X_i^0$
-    implies $v\in\operatorname{int}(X_i^0)$. Pairwise disjointness of the
-    initial open regions gives uniqueness of $i$.
+    The birth regions cover the plane, so $v\in X_i^0$ for some $i$, hence $v\in\operatorname{int}(X_i^0)$ as
+    $v\in\mathbb Z^2$. The initial open regions are disjoint.
 \end{proof}

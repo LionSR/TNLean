@@ -104,7 +104,7 @@ convergent geometric ratio $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$.
     \leanok
     \uses{def:hastings_factorization_at}
     Let $\Omega$ be a unit vector on a chain of $L$ sites with local dimension
-    $D\ge2$, satisfying Definition~\ref{def:hastings_factorization_at} at cut
+    $D\ge1$, satisfying Definition~\ref{def:hastings_factorization_at} at cut
     $j$ and every length $m$ with $j+m\le L$, with error $C_1e^{-m/\xi'}$ ($\xi'>0$, $C_1\ge1$).
     Let $\rho$ be a unit-trace mixture of pure states of Schmidt rank at most
     $k\ge1$ across $j$ with $P=\langle\Omega,\rho\Omega\rangle>0$. For
@@ -114,16 +114,13 @@ convergent geometric ratio $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$.
         -\frac{\ln(1-r)}{1-\alpha},
         \label{eq:hastings_renyi_bootstrap}
     \end{align}
-    while for $D=1$ and $0<\alpha<1$, $S_\alpha(\rho^0_{1,j})\le0$.
+    and for $D=1$ and $0<\alpha<1$, $S_\alpha(\rho^0_{1,j})\le0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_renyi_schmidt_rank_stage,thm:hastings_bootstrap_chain_stage}
-    As in Lemma~\ref{thm:hastings_bootstrap_chain_stage}, the factorization
-    gives mixtures of Schmidt rank at most $kD^{2s}$ with normalized overlap at
-    least $1-ce^{-2s/\xi'}$ for $c=2C_1^2/P\ge1$, so
-    Lemma~\ref{thm:hastings_renyi_schmidt_rank_stage} gives
-    (\ref{eq:hastings_renyi_bootstrap}). For $D=1$, $\rho^0_{1,j}$ has
-    single eigenvalue $1$, so $S_\alpha(\rho^0_{1,j})=0$.
+    As in Lemma~\ref{thm:hastings_bootstrap_chain_stage}, the factorization gives mixtures of rank at most $kD^{2s}$
+    with normalized overlap at least $1-ce^{-2s/\xi'}$, $c=2C_1^2/P\ge1$; apply
+    Lemma~\ref{thm:hastings_renyi_schmidt_rank_stage}. For $D=1$ the only eigenvalue is $1$.
 \end{proof}
 
 \begin{lemma}[The Rényi form of the bootstrap lemma]
@@ -142,24 +139,19 @@ convergent geometric ratio $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$.
     $P=\langle\Psi_0,\rho\Psi_0\rangle>0$, the bound
     (\ref{eq:hastings_renyi_bootstrap}) holds.
 
-    This is an auxiliary Rényi estimate at the physical pair of
-    Lemma~\ref{thm:hastings_source_lengths}, whose velocity includes a
-    gap-dependent term. Lemma~\ref{thm:hastings_renyi_bootstrap_source}
-    gives the source form of \cite[Lemma~2, lines 392--410]{Hastings2007AreaLaw}
-    with an interaction-proportional velocity and one common length.
-    Order $1$ is Lemma~\ref{thm:hastings_bootstrap}, and orders $\alpha>1$
-    are Lemma~\ref{thm:hastings_renyi_bootstrap_above_one}
+    The velocity in Lemma~\ref{thm:hastings_source_lengths} contains a
+    gap-dependent term; Lemma~\ref{thm:hastings_renyi_bootstrap_source} is
+    \cite[Lemma~2, lines 392--410]{Hastings2007AreaLaw} with a velocity
+    proportional to the interaction and one common length. Order $1$ is
+    Lemma~\ref{thm:hastings_bootstrap}, and orders $\alpha>1$ are
+    Lemma~\ref{thm:hastings_renyi_bootstrap_above_one}
     \cite{gap:hastings07_renyi_bootstrap_orders}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_lemma1_endpoint,thm:hastings_renyi_bootstrap_factorization_at,thm:hastings_factorization_mono}
-    Lemma~\ref{thm:hastings_lemma1_endpoint} and
-    Lemma~\ref{thm:hastings_factorization_mono} provide the factorization at
-    every $(j,m)$ with $K=\max(K_0,1)$ and $C_1=K\tilde\xi^3\ge1$ (as
-    $\tilde\xi\ge20$). Lemma~\ref{thm:hastings_renyi_bootstrap_factorization_at}
-    then yields~(\ref{eq:hastings_renyi_bootstrap}) for $D\ge2$, and
-    $S_\alpha(\rho^0_{1,j})\le0$ (while the right-hand side is nonnegative) for
-    $D=1$.
+    Lemmas~\ref{thm:hastings_lemma1_endpoint} and~\ref{thm:hastings_factorization_mono} give the factorization at
+    every $(j,m)$ with $K=\max(K_0,1)$ and $C_1=K\tilde\xi^3\ge1$, as $\tilde\xi\ge20$. Apply
+    Lemma~\ref{thm:hastings_renyi_bootstrap_factorization_at}; for $D=1$ the right side is nonnegative.
 \end{proof}
 
 \begin{lemma}[The Rényi form of the bootstrap lemma, orders above one]
@@ -213,8 +205,5 @@ convergent geometric ratio $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_source_factorization,thm:hastings_bootstrap_source,thm:hastings_renyi_bootstrap_factorization_at,thm:hastings_renyi_bootstrap_above_one}
-    For $0<\alpha<1$, apply the factorization form of the Rényi
-    inequality with $C_1=Ks^3\ge1$. For $\alpha>1$, use $S_\alpha\le S$
-    and Lemma~\ref{thm:hastings_bootstrap_source}. For $q=1$ the Rényi
-    entropy is zero and both bounds follow directly.
+    For $0<\alpha<1$ apply the factorization form of the Rényi inequality with $C_1=Ks^3\ge1$, for $\alpha>1$ use $S_\alpha\le S$ and Lemma~\ref{thm:hastings_bootstrap_source}. For $q=1$ the entropy is zero.
 \end{proof}

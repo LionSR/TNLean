@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[The two-plaquette block at an arbitrary torus position]%
     \label{def:peps_translated_two_plaquette_geometry}
     \lean{TNLean.PEPS.translatedTwoPlaquetteVertex,
@@ -14,8 +18,7 @@
     their periods. Let $R_v$ be the resulting set of sites. Its induced graph
     is identified with the fixed two-plaquette graph. Transfer the fixed
     spanning path and its two remaining bonds through that identification.
-    These constructions permit either periodic seam to pass through the block.
-    They describe the local geometry in
+    Either periodic seam may pass through the block. This is the local geometry in
     \cite[Theorem~6.16]{Schuch2010PEPS}.
 \end{definition}
 
@@ -36,23 +39,21 @@
     $v+\bigl(\{0,1,2\}\times\{0,1\}\bigr)$, with six sites and seven internal bonds.
     Its induced graph is connected and the image of the path is a spanning tree.
     The two distinct selected non-tree bonds are the native upward steps
-    \begin{align}
+    \[
         v\longrightarrow v+(0,1),\qquad
         v+(1,0)\longrightarrow v+(1,1).
-    \end{align}
+    \]
+    For example, on a torus of five by four sites, with the spanning path in thick lines:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.6]{ R_v : region, orange, right \on (1,2)..(2,3), (5,2)..(5,3) \\ \sites{5}{4} \\ \wire (5,2)--(5.6,2) : heavy \\ \wire (.4,2)--(1,2), (1,2)--(2,2)--(2,3)--(1,3)--(.4,3) : heavy \\ \wire (5.6,3)--(5,3) : heavy \\ \wire (5,2)--(5,3) : red, heavy, > \\ \wire (1,2)--(1,3) : red, heavy, > \\ "$v$" \at (4.72,1.75) } \]
+    \end{tnmath}
     Their endpoint pairs retain the ordered-edge convention, which may
     reverse the displayed direction at the vertical seam.
-    This is the arbitrary-position finite-torus geometry for
-    \cite[Theorem~6.16]{Schuch2010PEPS}; the operation on arbitrary finite
+    The operation of \cite[Theorem~6.16]{Schuch2010PEPS} on arbitrary finite
     graphs is Lemma~\ref{thm:peps_regular_two_cycle_global_flux_move}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Torus translation is a graph automorphism. Restricting it to the six-site
-    set gives the induced graph identification, so it preserves
-    the spanning tree, connectedness, and both cardinalities.
-    Applying it to the original site coordinates yields the cyclic rectangle.
-    The two remaining edges are the translated vertical steps. Sorting their
-    endpoint pairs gives exactly the native upward bonds, even at a seam;
-    the edge bijection preserves their distinctness.
+    Torus translation is a graph automorphism, so it preserves the tree and the two remaining edges.
+    Sorting their endpoints gives the native upward bonds, even at a seam.
 \end{proof}

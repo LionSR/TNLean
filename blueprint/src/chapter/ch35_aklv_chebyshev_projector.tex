@@ -2,9 +2,13 @@
 
 The Chebyshev construction of \cite[Section~4]{Arad2013AreaLaw}
 gives an approximate ground-state projector for a separately truncated
-chain. The rank estimate below follows from the two-window polynomial
-bound by adding sites with zero interactions and then fixing their
-configurations. The spectral argument takes place on the original chain.
+chain. Its rank follows from the two-window polynomial
+bound: add sites with zero interactions and then fix their configurations.
+
+\begin{tntensors}
+    \tndeclare{K}{gate, yellow, wide=3}
+    \tndeclare{s_1,s_2}{state, orange}
+\end{tntensors}
 
 \begin{lemma}[A Chebyshev filter for a unique ground vector]
     \label{lem:aklv_chebyshev_ground_filter}
@@ -27,11 +31,9 @@ configurations. The spectral argument takes place on the original chain.
     $K\psi\perp\Omega$ and $\|K\psi\|^2\le r^2$.
 \end{lemma}
 \begin{proof}\leanok
-    The gap inequality puts the spectrum in $\{e\}\cup[e+g,u]$.
-    Apply the normalized Chebyshev polynomial of
-    \cite[Lemma~4.1]{Arad2013AreaLaw}. The spectral projection at $e$
-    is $|\Omega\rangle\langle\Omega|$. Hermiticity and the fixed-vector
-    equation give invariance of its orthogonal complement.
+    The spectrum lies in $\{e\}\cup[e+g,u]$, with projection $|\Omega\rangle\langle\Omega|$ at $e$; apply the normalized
+    Chebyshev polynomial of \cite[Lemma~4.1]{Arad2013AreaLaw}. As $K$ is Hermitian and fixes $\Omega$, it preserves
+    $\Omega^\perp$.
 \end{proof}
 
 \begin{lemma}[Restriction of spectator configurations]
@@ -46,10 +48,11 @@ configurations. The spectral argument takes place on the original chain.
     $K$ across $A$.
 \end{lemma}
 \begin{proof}\leanok
-    Fix the same spectator configuration in every row and column.
-    The two local restrictions at the cut recover $K$.
-    Restricting each factor of a product decomposition cannot increase
-    its number of summands.
+    Fixing the spectators in rows and columns recovers $K$; for two spectators in $(s_1,s_2)$ and $K$ on three sites
+    \begin{tnmath}
+        \[ \tn[gap=1.2]{ s_1 : down & s_2 : down & | & | & | \\ | & | & K & & \\ s_1 & s_2 & | & | & | \\ B : cut \on (3.5,.4)..(3.5,3.6) } = \tn[gap=1.2]{ K & & \\ A : cut \on (1.5,.4)..(1.5,1.6) }. \]
+    \end{tnmath}
+    This does not increase the number of product terms.
 \end{proof}
 
 \begin{lemma}[A single-window polynomial rank bound]
@@ -66,20 +69,22 @@ configurations. The spectral argument takes place on the original chain.
     \begin{align}
         D & =(qk)^{17(w+\lfloor k/(2w)\rfloor)}\notag
     \end{align}
-    across $[0,c+w+1)$.
+    across $[0,c+w+1)$, for $w=2$
+    \begin{tnmath}
+        \[ \tn[gap=1.1]{ : point, gray \at (x,1) \for x=1..12 \\
+                P_L : region, blue, label=below \on (1,1)..(4,1) \\ P_R : region, blue, label=below \on (8,1)..(12,1) \\
+                W_0 : span, label=above \on (4,2)..(5,2) \\ W_1 : span, label=above \on (5,1)..(6,1) \\
+                W_2 : span, label=above \on (6,2)..(7,2) \\ W_3 : span, label=above \on (7,1)..(8,1) \\
+                c+w+1 : cut \on (6.5,.4)..(6.5,1.25) } \]
+    \end{tnmath}
     This applies in particular when the exterior operators are clipped
     normalized sums of the original nearest-neighbour terms.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:aklv_spectator_cut_rank}
-    Prepend $2w+1$ spectator sites with zero interactions.
-    Use a zero first window starting at zero and put the original active
-    window at $2w+1+c$. The left exterior is the middle bulk operator of
-    the two-window estimate, and its right exterior is unchanged.
-    The selected region pulls back to $[0,c+w+1)$.
-    Apply the two-window rank estimate and restrict the spectators.
-    The supported extension is unital, so it commutes with polynomial
-    evaluation, including the constant coefficient.
+    Prepend $2w+1$ spectators with zero interactions, apply the two-window rank estimate with a zero first window at zero,
+    the active one at $2w+1+c$, middle bulk $P_L$ and right exterior $P_R$, and restrict the spectators. The supported
+    extension commutes with $p$.
 \end{proof}
 
 \begin{lemma}[The norm of a separately clipped normalized chain]
@@ -140,12 +145,8 @@ configurations. The spectral argument takes place on the original chain.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:aklv_inverse_gap_robustness,lem:aklv_chebyshev_ground_filter,lem:aklv_single_window_polynomial_rank,lem:aklv_clipped_chain_norm}
-    Theorem~\ref{thm:aklv_inverse_gap_robustness} gives the unit ground vector
-    and the gap $g/2$ for the actual exterior clipping at this cutoff.
-    The preceding norm bound gives its spectral ceiling.
-    Apply Lemma~\ref{lem:aklv_chebyshev_ground_filter} to the resulting
-    ground vector and gap, and then apply the single-window rank bound
-    to that same polynomial and that same clipped Hamiltonian.
+    Theorem~\ref{thm:aklv_inverse_gap_robustness} gives the ground vector and the gap $g/2$, the norm bound the ceiling. Apply
+    Lemma~\ref{lem:aklv_chebyshev_ground_filter} and the single-window rank bound to the same polynomial.
 \end{proof}
 
 \begin{lemma}[Exact retention in a frustration-free chain]
@@ -167,10 +168,9 @@ configurations. The spectral argument takes place on the original chain.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:aklv_normalized_chain_chebyshev}
-    The original regional sums are positive.
-    The inequalities $0\le H_t\le H$ and $H\Omega=0$ imply
-    $H_t\Omega=0$. The unique clipped ground line is therefore
-    $\mathbb C\Omega$, so the ground projection is unchanged.
+    The regional sums are positive, so $0\le H_t\le H$, and $H\Omega=0$ implies $H_t\Omega=0$. The unique clipped
+    ground line is
+    therefore $\mathbb C\Omega$.
 \end{proof}
 
 % The explicit rank estimate retains log(qk). No favorable parameter

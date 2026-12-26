@@ -1,3 +1,16 @@
+\begin{tntensors}
+    \tndeclare{A,A_j,A_k,B}{mps, gray}
+    \tndeclare{A_{j'}}{mps, blue, bond[blue]}
+    \tndeclare{O,O_1,O_2}{gate, orange}
+    \tndeclare{C_j}{mps, orange}
+    \tndeclare{c,\bar e}{state, orange}
+    \tndeclare{X}{matrix, red}
+    \tndeclare{Z,C,C_N}{matrix, violet}
+    \tndeclare{x,x^\dagger}{matrix, green}
+    \tndeclare{u,v,\hat R,\hat l}{matrix, yellow}
+    \tndeclare{\Lambda}{matrix, green}
+\end{tntensors}
+
 \section{Zero-correlation-length conditions}
 
 \begin{definition}[BNT local orthogonality]%
@@ -9,27 +22,9 @@
     \cite[Definition~3.5]{Cirac2016MPDO_arXiv}, a basis of normal tensors
     $(A_j)_j$ is \emph{locally orthogonal} if for every pair of distinct
     components $j\ne j'$,
-    \begin{align}
-        \E_{j,j'}
-         & =\sum_i A_j^i\otimes\overline{A_{j'}^i}=0.
-        \notag
-    \end{align}
-    Diagrammatically,
-    \begin{center}
-        % E_{j,j'} = sum_i A_j^i (x) conj(A_{j'}^i) = 0 for j != j'
-        % (CPSV16 Definition 3.5, lines 470--474).  The upper node is
-        % A_j, the lower node is the conjugate of A_{j'}, and the rung sums
-        % the shared physical index i.  The two west and two east virtual
-        % legs stay open.  Boundary signature of the picture:
-        % (virtual-west=2 | virtual-east=2 | physical-up=0 |
-        % physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=1, west=open, east=open]
-            \tn[label pos=n]{A_j} \\
-            \tn[label pos=s, conjugate]{\overline{A_{j'}}}
-        \end{tenkz}
-        $ = 0.$
-    \end{center}
+    \begin{tnmath}
+        \[ \E_{j,j'} = \tn{ A_j \\ \bar A_{j'} } = 0 \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Positive-gap restriction of BNT zero correlation length]%
@@ -71,56 +66,18 @@
     \uses{def:source_bnt_zcl,def:mps_transfer_idempotence,def:sector_bnt_cf,def:same_mpv}
     Let $P$ be the auxiliary BNT sector decomposition with one scalar basis
     tensor $C^0=(1)$, two one-dimensional copies, and weights $1$ and $1/2$.
-    Let $A=\mathcal A(P)$, so
-    \begin{align}
-        A^0
-         & =
-        \begin{pmatrix}
-            1 & 0        \\
-            0 & \tfrac12
-        \end{pmatrix}.
-        \notag
-    \end{align}
-    Then $P$ satisfies the auxiliary BNT sector hypotheses,
-    $A=\mathcal A(P)$, and $A$ and $\mathcal A(P)$ generate the same
-    matrix-product vectors. The singleton family $(C)$ is a physical
-    BNT zero-correlation-length family for $A$, while
-    \begin{align}
-        \E_A^2 & \neq\E_A.
-        \notag
-    \end{align}
-    Its length-$N$ matrix-product-vector coefficient is
-    $V^{(N)}(A)=1+2^{-N}$.
+    Let $A=\mathcal A(P)$, so $A^0=\diag(1,\tfrac12)$.
+    Then $P$ satisfies the auxiliary BNT sector hypotheses, and $A$ and $\mathcal A(P)$ generate the same
+    matrix-product vectors, $V^{(N)}(A)=1+2^{-N}$. The singleton family $(C)$ is a physical
+    BNT zero-correlation-length family for $A$, while $\E_A^2\neq\E_A$.
 \end{lemma}
 % The theorem above is implemented through the auxiliary
 % `IsLeftCanonicalBNTPresentation` interface; a duplicate `CanonicalFormData` package
 % for these matrices has not been added.
 \begin{proof}\leanok
-    The unique basis block has bond dimension one. It is irreducible and
-    left-canonical, its self-overlap is identically $1$, and its singleton MPV
-    family is linearly independent. Pairwise distinctness is vacuous. The two
-    weights have moduli at most $1$, and the first has modulus $1$; hence $P$
-    satisfies the auxiliary BNT sector hypotheses.
-
-    The two one-dimensional weighted copies yield
-    $A^0=\diag(1,1/2)$. This equality gives equality of the generated
-    matrix-product vectors at every length, and therefore at every positive
-    length. The sector power sum is
-    \begin{align}
-        1^N+\left(\tfrac12\right)^N
-         & =1+2^{-N}.
-        \notag
-    \end{align}
-    The scalar block is a normal tensor, the displayed coefficient spans the
-    MPV of $A$, and the singleton family is eventually linearly independent.
-    Since $d=1$, every physical observable is scalar and each two-point
-    expectation depends only on the total gap length. Thus physical
-    correlations are independent of distance, while local orthogonality is
-    vacuous for the singleton BNT family.
-
-    Finally, if $\E_A$ were idempotent, the trace of $\E_A^N$ would not depend
-    on $N\geq1$. This trace is the squared norm $(1+2^{-N})^2$ of the vector on
-    $N$ sites, which equals $9/4$ for $N=1$ and $25/16$ for $N=2$.
+    The block $C^0=(1)$ and the weights $1$, $\tfrac12$ satisfy the sector hypotheses. As $d=1$, observables are
+    scalars, so expectations depend only on the total gap length, and local orthogonality is vacuous. But
+    $\tr\E_A=\tfrac94\neq\tfrac{25}{16}=\tr(\E_A^2)$, by $\tr(\E_A^N)=(1+2^{-N})^2$.
 \end{proof}
 
 \begin{lemma}[Adjacent regions obstruct the RFP--CID forward implication]%
@@ -136,82 +93,50 @@
     \uses{def:physical_two_point_expectation,def:source_physical_cid,def:mps_transfer_idempotence,def:nt_cpsv}
     Let $A$ be the tensor with physical index pairs
     $(\alpha,\beta)\in\{0,1\}^{2}$ and letters
-    \begin{align}
-        A^{(\alpha,\beta)}_{\gamma,\delta}
-         & =\delta_{\gamma,\alpha}\,\delta_{\delta,\beta}\,\sqrt{\tfrac12},
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A : up*2={\alpha,\beta}, left=\gamma, right=\delta }
+            = \sqrt{\tfrac12}\;\tn[up={\alpha,\beta}, left=\gamma, right=\delta]{ \lrcorner & \llcorner } \]
+    \end{tnmath}
     the canonical normal-tensor renormalization fixed point with maximally
     mixed spectrum $\Lambda=(1/2,1/2)$: each node carries two spins, and the
     pair $(\ket{00}+\ket{11})/\sqrt 2$ is shared between the second spin of
-    one node and the first spin of the next. The transfer map is
-    \begin{align}
-        \E_A(X) & =\tr(X)\operatorname{diag}(\Lambda)
-        =\tfrac12\tr(X)\,\Id,
-        \notag
-    \end{align}
-    Diagrammatically, the transfer map is the rank-one map whose output legs
-    carry $\operatorname{diag}(\Lambda)$ and whose input legs are traced:
-    \begin{tenkzequation}
-        % E_A(X) = tr(X) diag(Lambda) (CPSV16, lines 1295--1298: an RFP
-        % normal tensor has E = |R)(L| with |R) = sum_a Lambda_a |a,a) and
-        % (L| = sum_a (a,a|).  Left: the doubled column of A and its
-        % conjugate with the physical pair (alpha,beta) summed on the
-        % rung.  Right: the west output pair closes on a cup carrying the
-        % diagonal matrix diag(Lambda), written Lambda on the bead, and the
-        % east input pair closes on a bare cup, which is the trace of X.
-        % Both sides carry the boundary signature (virtual-west=2 |
-        % virtual-east=2 | physical-up=0 | physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=1, west=open, east=open]
-            \tn[label pos=n]{A} \\
-            \tn[label pos=s, conjugate]{\overline{A}}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={wire,wire}, cols=1, west=open,
-                east={cup=$\Lambda$}, bonds=none]
-            \tn[skin=none]{} \\ \tn[skin=none]{}
-        \end{tenkz}
-        $\;\otimes\;$
-        \begin{tenkz}[rows={wire,wire}, cols=1, west=cup, east=open,
-                bonds=none]
-            \tn[skin=none]{} \\ \tn[skin=none]{}
-        \end{tenkz}
-    \end{tenkzequation}
-    which is idempotent since $\tr\operatorname{diag}(\Lambda)=1$, and $A$ is
+    one node and the first spin of the next. Its transfer map
+    \begin{tnmath}
+        \[ \E_A(X) = \tn{ A & X) \\ \bar A & } = \tn{ \Lambda) & ( & X) \\ & & } = \tfrac12\tr(X)\,\Id \]
+    \end{tnmath}
+    is idempotent since $\tr\operatorname{diag}(\Lambda)=1$, and $A$ is
     a single normal tensor, so no copy weights are involved. With the Pauli
     matrix $Z$ on the second spin of one node and on the first spin of the
-    next node, the two regions are adjacent, and the two-region expectation is
-    \begin{align}
+    next node, the two regions are adjacent. The two-region expectation, and the one after a shift by one site, which
+    leaves one free site on each complementary arc, are
+    \begin{align*}
         \Tr_{\MN{2}}\!\left(
         \E_{I\otimes Z}\circ\E_A^{0}\circ\E_{Z\otimes I}\circ\E_A^{2}\right)
-         & =1,
-        \notag
-    \end{align}
-    while after a shift by one site, which leaves one free site on each
-    complementary arc, it is
-    \begin{align}
+         & =1, &
         \Tr_{\MN{2}}\!\left(
         \E_{I\otimes Z}\circ\E_A^{1}\circ\E_{Z\otimes I}\circ\E_A^{1}\right)
          & =0.
-        \notag
-    \end{align}
+    \end{align*}
     Thus $A$ is a renormalization fixed point whose correlations are not
     independent of distance in the unrestricted sense of
     Definition~\ref{def:source_physical_cid}. The block $\E_A^{0}=1$ between
     adjacent observables is not governed by idempotence.
 \end{lemma}
 \begin{proof}\leanok
-    The letters are the rescaled matrix units
-    $A^{(\alpha,\beta)}=\sqrt{1/2}\,\ketbra{\alpha}{\beta}$, so a conjugated
-    letter product collapses to a diagonal matrix unit and the transfer map
-    sums to $\E_A(X)=\frac12\tr(X)\,\Id$. Idempotence follows from
-    $\frac12\tr(\Id)=1$. The one-letter observable transfer maps are
-    $\E_{Z\otimes I}(X)=\frac12\tr(X)\,Z$ and
-    $\E_{I\otimes Z}(X)=\frac12\tr(ZX)\,\Id$. With zero middle gap the
-    composition reduces by $\tr(Z^{2})=2$ to the transfer map itself, whose
-    operator trace is $1$; with one idempotent block on each side the
-    composition is the zero map, since $\tr(Z)=0$.
+    As $A^{(\alpha,\beta)}=\sqrt{1/2}\,\ketbra{\alpha}{\beta}$,
+    \begin{tnmath}
+        \[ \E_A = \tfrac12\,\tn{ ) & ( \\ & } \qquad\quad
+            \E_{Z\otimes I} = \tfrac12\,\tn{ Z) & ( \\ & } \qquad\quad
+            \E_{I\otimes Z} = \tfrac12\,\tn{ ) & (Z \\ & } \]
+    \end{tnmath}
+    Without a gap the closed loop is $\tr(Z^2)=2$ and $\E_A$, of trace~$1$, remains; with a free site on each side
+    both loops are $\tr(Z)=0$:
+    \begin{tnmath}
+        \begin{align*}
+            \E_{I\otimes Z}\circ\E_{Z\otimes I} & = \tfrac14\,\tn{ ) & (Z & Z) & ( \\ & & & } = \tfrac12\,\tn{ ) & ( \\ & } = \E_A, \\
+            \E_{I\otimes Z}\circ\E_A\circ\E_{Z\otimes I} & = \tfrac18\,\tn{ ) & (Z & ) & ( & Z) & ( \\ & & & & & } = 0
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Source BNT zero correlation length implies its positive-gap form]%
@@ -220,18 +145,11 @@
     \leanok
     \uses{def:source_bnt_zcl,def:is_positive_gap_bnt_zcl}
     If a BNT family $(A_j)_j$ for $A$ has zero correlation length for all
-    disjoint physical regions ($\mathrm{ZCL}_{\mathrm{phys}}$), then it satisfies
-    the positive-gap zero correlation length condition ($\mathrm{ZCL}_+$):
-    \begin{align}
-        \mathrm{ZCL}_{\mathrm{phys}}((A_j)_j, A) \implies \mathrm{ZCL}_+((A_j)_j, A).
-        \notag
-    \end{align}
+    disjoint physical regions, then it has positive-gap zero correlation length.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:is_positive_gap_physical_cid_of_physical_cid}
-    Lemma~\ref{lem:is_positive_gap_physical_cid_of_physical_cid} yields the
-    implication by restricting the physical distance-independence condition to
-    positive complementary gaps.
+    This is Lemma~\ref{lem:is_positive_gap_physical_cid_of_physical_cid}: positive gaps are a special case.
 \end{proof}
 
 \begin{lemma}[Expectations in a chain closed by a boundary matrix]
@@ -247,27 +165,24 @@
     $V^{(N)}(A)_\sigma=\tr(B^\sigma C)$ for all configurations $\sigma$ of the
     whole chain of $N=L_1+n_1+L_2+n_2$ sites. Then the expectation of
     \cite[lines~490--496]{Cirac2016MPDO_arXiv} for $A$ is
-    \begin{align}
-        \Tr\!\left(\E^{A}_{O_2}\E_A^{n_2}\E^{A}_{O_1}\E_A^{n_1}\right)
-         & =\Tr\!\left(\E^{B}_{O_2}\E_B^{n_2}\E^{B}_{O_1}\E_B^{n_1}
-        \circ\operatorname{Ad}_C\right),
-        \qquad \operatorname{Ad}_C(X)=CXC^\dagger.
-        \label{eq:zcl_boundary_closure}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \Tr\!\left(\E^{A}_{O_2}\E_A^{n_2}\E^{A}_{O_1}\E_A^{n_1}\right)
+            = \tn[trace, gap=.6]{ B : down[heavy] & B & \cdots & B & B : down[heavy] & B & \cdots & B & C \\
+            O_2 : physical[heavy] & | & & | & O_1 : physical[heavy] & | & & | & \\
+            \bar B : up[heavy] & \bar B & \cdots & \bar B & \bar B : up[heavy] & \bar B & \cdots & \bar B & \bar C \\
+            n_2 : brace, below \on (2,1)..(4,1) \\ n_1 : brace, below \on (6,1)..(8,1) }
+            \label{eq:zcl_boundary_closure}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Let $O$ be the observable $O_2\otimes\Id\otimes O_1\otimes\Id$ on the whole
-    chain. Its inserted transfer map is the composition
-    $\E_{O_2}\E^{n_2}\E_{O_1}\E^{n_1}$, and for every observable $O$ on $N$ sites
-    \begin{align}
-        \Tr\!\left(\E^{B}_{O}\circ\operatorname{Ad}_C\right)
-         & =\sum_{\sigma,\tau}O_{\tau,\sigma}\,
-        \tr(B^\sigma C)\,\overline{\tr(B^\tau C)}.
-        \notag
-    \end{align}
-    The right-hand side is the expectation of $O$ in the vector
-    $\sigma\mapsto\tr(B^\sigma C)$. Both sides of
-    (\ref{eq:zcl_boundary_closure}) are therefore the same expectation.
+    The observable $O=O_2\otimes\Id\otimes O_1\otimes\Id$ has the transfer map $\E_{O_2}\E^{n_2}\E_{O_1}\E^{n_1}$, and
+    \begin{tnmath}
+        \[ \tn[trace]{ B : down[heavy] & C \\ O : physical[heavy] & \\ \bar B : up[heavy] & \bar C }
+            = \sum_{\sigma,\tau}O_{\tau,\sigma}\, \tr(B^\sigma C)\,\overline{\tr(B^\tau C)} \]
+    \end{tnmath}
+    is its expectation in the vector $\sigma\mapsto\tr(B^\sigma C)$, which is $V^{(N)}(A)$.
 \end{proof}
 
 \begin{lemma}[Commuting letters give distance independence]
@@ -283,7 +198,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:zcl_boundary_closure}
-    When the letters commute, so do $\E_B$ and every $\E^{B}_O$. The right-hand
+    When the letters commute, so do $\E_B$ and every $\E^{B}_O$:
+    \begin{tnmath}
+        \[ \tn{ B & B : down[heavy] \\ | & O : physical[heavy] \\ \bar B & \bar B : up[heavy] }
+            = \tn{ B : down[heavy] & B \\ O : physical[heavy] & | \\ \bar B : up[heavy] & \bar B }\,. \]
+    \end{tnmath}
+    The right-hand
     side of (\ref{eq:zcl_boundary_closure}) then depends on $n_1$ and $n_2$ only
     through $n_1+n_2$.
 \end{proof}
@@ -299,11 +219,10 @@
     $\mu_{j,q}$, and set $B=\bigoplus_jA_j$ and
     $c_j(N)=\sum_q\mu_{j,q}^N$. By the expansion
     \cite[lines~281--301]{Cirac2016MPDO_arXiv}, for every $N>0$,
-    \begin{align}
-        V^{(N)}(A)_\sigma & =\tr(B^\sigma C_N),
-        \qquad C_N=\bigoplus_jc_j(N)\,\Id_{D_j}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ V^{(N)}(A) = \tn[trace]{ B & \cdots & B & C_N } = \sum_jc_j(N)\;\tn[trace]{ A_j & \cdots & A_j }\,,
+            \quad C_N=\bigoplus_jc_j(N)\,\Id_{D_j}. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:paper_decomp_formula}
@@ -318,18 +237,15 @@
     \uses{def:blockwise_product_word_span}
     Suppose the simultaneous length-$L$ word evaluations of $(A_j)_j$ span
     $\bigoplus_j\MN{D_j}$. There are coefficients
-    $C_{(j,a,b),w}$ such that, for every sector $k$,
-    \begin{align}
-        \sum_{|w|=L} C_{(j,a,b),w}(A_k^w)_{x,y}
-         & =\delta_{j,k}\delta_{a,x}\delta_{b,y}.
-        \notag
-    \end{align}
+    $C_{(j,a,b),w}$ such that, for every sector $k$, summed over the words $w$ of length $L$,
+    \begin{tnmath}
+        \[ \tn[left={a,x}, right={b,y}]{ C_j : down[heavy] \\ A_k : up[heavy] }
+            = \delta_{j,k}\;\tn[left={a,x}, right={b,y}]{ ) & ( \\ & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The tuple whose $j$-th component is the matrix unit
-    $\ketbra{a}{b}$ and whose other components vanish belongs to the full
-    simultaneous word span. Reading its $(k,x,y)$ entry gives the displayed
-    identity.
+    The word span contains the tuple with $j$-th component $\ketbra{a}{b}$ and all others zero; read its
+    $(k,x,y)$ entry.
 \end{proof}
 
 \begin{lemma}[Two-sided virtual multiplication by physical observables]%
@@ -342,16 +258,19 @@
     used in the observable choices of
     \cite[Appendix~C]{Cirac2017MPDO_AnnPhys} and
     \cite[Lemma~2]{Malz2024Preparation}, there is an operator $O$ on $L$
-    physical sites whose inserted transfer map implements the two-sided
-    multiplication $\E_O(X)=MXN^\dagger$ for every virtual matrix $X$.
+    physical sites with, for every virtual matrix $X$,
+    \begin{tnmath}
+        \[ \tn{ A : down[heavy] & X) : tall=3 \\ O : physical[heavy] & \\ \bar A : up[heavy] & } = \tn{ M & X) \\ \bar N & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Write $M=\sum_\sigma c_\sigma A^\sigma$ and
     $N=\sum_\tau e_\tau A^\tau$. Set
-    $O_{\tau,\sigma}=c_\sigma\overline{e_\tau}$. Expanding the inserted
-    transfer map gives
-    $\E_O(X)=\sum_{\sigma,\tau}c_\sigma\overline{e_\tau}
-        A^\sigma X(A^\tau)^\dagger=MXN^\dagger$.
+    $O_{\tau,\sigma}=c_\sigma\overline{e_\tau}$. Then
+    \begin{tnmath}
+        \[ \E_O(X) = \tn{ A : down[heavy] & X) : tall=4 \\ c : up[heavy] & \\ \bar e : down[heavy] & \\ \bar A : up[heavy] & }
+            = \tn{ M & X) \\ \bar N & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Rank-one insertions on one sector]%
@@ -363,21 +282,20 @@
     space, and suppose that the simultaneous length-$L$ word evaluations of
     $(A_k)_k$ span $\bigoplus_k\MN{D_k}$. For every sector $j$ and all
     $R,l\in\MN{D_j}$ there is an observable $O$ on $L$ sites with
-    \begin{align}
-        \E^{B}_O(X)
-         & =\tr\!\left(l\,\iota_j^\dagger X\iota_j\right)
-        \iota_jR\,\iota_j^\dagger
-        \qquad\text{for all }X.
-        \label{eq:zcl_sector_rank_one}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ B : down[heavy] & X) : tall=3 \\ O : physical[heavy] & \\ \bar B : up[heavy] & }
+            = \tn{ \hat R) & (\hat l & X) \\ & & }\,, \qquad \hat R=\iota_jR\,\iota_j^\dagger,\quad \hat l=\iota_jl\,\iota_j^\dagger,
+            \label{eq:zcl_sector_rank_one}
+        \end{equation}
+    \end{tnmath}
+    for all $X$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_observable_word_span_mul}
-    Every matrix $\iota_jM\iota_j^\dagger$ is a combination of the words
-    $B^w$ with $|w|=L$. Lemma~\ref{thm:physical_observable_word_span_mul}
-    realizes $X\mapsto MXN^\dagger$ for such matrices, and the map in
-    (\ref{eq:zcl_sector_rank_one}) is a sum of maps of this form, since $O$
-    enters linearly.
+    Every $\iota_jM\iota_j^\dagger$ is a combination of the $B^w$ with $|w|=L$. For such matrices
+    Lemma~\ref{thm:physical_observable_word_span_mul} realizes $X\mapsto MXN^\dagger$, and
+    (\ref{eq:zcl_sector_rank_one}) is a sum of these maps, linear in $O$.
 \end{proof}
 
 \begin{lemma}[Probing one basis tensor]
@@ -391,30 +309,31 @@
     arbitrary nonzero weights and multiplicities. For every sector $j$ and all
     $u,v\in\MN{D_j}$ there are a length $L>0$, observables $O_1,O_2$ on $L$
     sites, a total gap $m\geq3$ and a number $\kappa\neq0$ such that
-    \begin{align}
-        \Tr\!\left(\E_{O_2}\E_A^{n_2}\E_{O_1}\E_A^{n_1}\right)
-         & =\kappa\,\tr\!\left(u\,\E_j^{n_1}(v)\right)
-        \qquad\text{whenever }n_1+n_2=m.
-        \label{eq:zcl_probe}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \Tr\!\left(\E_{O_2}\E_A^{n_2}\E_{O_1}\E_A^{n_1}\right)
+            = \kappa\;\tn{ (u & A_j & \cdots & A_j & v) \\ & \bar A_j & \cdots & \bar A_j & \\ n_1 : brace, below \on (2,1)..(4,1) }
+            \qquad\text{whenever }n_1+n_2=m.
+            \label{eq:zcl_probe}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:zcl_boundary_closure,lem:zcl_sector_closure,lem:zcl_rank_one_insertion,thm:cpsv_bnt_blocked_simultaneous_span}
-    Choose $L$ such that the words of length $L$ span the product of the matrix
-    algebras. The normal tensor $A_j$ has an eigenvector $x\neq0$ with
-    $\E_j(x)=x$. Lemma~\ref{lem:zcl_rank_one_insertion} gives observables
-    acting on sector $j$ as $\E_{O_1}=\ket{x}\bra{u}$ and
-    $\E_{O_2}=\ket{v}\bra{x^\dagger}$, where $\bra{l}$ denotes
-    $X\mapsto\tr(lX)$. The closing matrix $C_N$ acts on sector $j$ as the
-    scalar $c_j(N)$. Hence the expectation equals
-    \begin{align}
-        |c_j(N)|^2\,\tr\!\left(x^\dagger\E_j^{n_2}(x)\right)
-        \tr\!\left(u\,\E_j^{n_1}(v)\right)
-         & =|c_j(N)|^2\,\tr(x^\dagger x)\,\tr\!\left(u\,\E_j^{n_1}(v)\right).
-        \notag
-    \end{align}
-    A power sum of nonzero numbers does not vanish for all large $N$, so the
-    chain length $N=2L+m$ can be chosen with $m\geq3$ and $c_j(N)\neq0$.
+    Let the words of length $L$ span $\prod_k\MN{D_k}$ and let $\E_j(x)=x\neq0$. By
+    Lemma~\ref{lem:zcl_rank_one_insertion} there are observables with
+    \begin{tnmath}
+        \[ \E_{O_1} = \tn{ x) & (u \\ & } \qquad\qquad \E_{O_2} = \tn{ v) & (x^\dagger \\ & } \]
+    \end{tnmath}
+    on sector $j$, where the closing matrix $C_N$ is a scalar $c_j(N)$, so the expectation is
+    \begin{tnmath}
+        \begin{gather*}
+            |c_j(N)|^2\;\tn{ (x^\dagger & A_j & \cdots & A_j & x) \\ & \bar A_j & \cdots & \bar A_j & \\ n_2 : brace, below \on (2,1)..(4,1) }
+            \;\cdot\;\tn{ (u & A_j & \cdots & A_j & v) \\ & \bar A_j & \cdots & \bar A_j & \\ n_1 : brace, below \on (2,1)..(4,1) } \\
+            {} = |c_j(N)|^2\,\tr(x^\dagger x)\,\tr\!\left(u\,\E_j^{n_1}(v)\right).
+        \end{gather*}
+    \end{tnmath}
+    A power sum of nonzero numbers is not zero for all large $N$: choose $N=2L+m$ with $m\geq3$ and $c_j(N)\neq0$.
 \end{proof}
 
 % CPSV16 Theorem 3.8 (`TheoremZCLPure`), lines 498--503 and 1248--1268.
@@ -427,12 +346,8 @@
     \uses{def:cpsv_bnt_sector_presentation,def:is_positive_gap_bnt_zcl,def:mps_transfer_idempotence}
     Let $A$ be presented by the basis of normal tensors $(A_j)_j$, with
     arbitrary nonzero weights and multiplicities. Then
-    \begin{align}
-        A\text{ has positive-gap BNT zero correlation length}
-        \quad\Longleftrightarrow\quad
-        \textstyle\bigoplus_jA_j\text{ is a renormalization fixed point}.
-        \notag
-    \end{align}
+    $A$ has positive-gap BNT zero correlation length if and only if
+    $\bigoplus_jA_j$ is a renormalization fixed point.
 
     \textbf{Local fix:}
     The printed statement \cite[Theorem~3.8]{Cirac2016MPDO_arXiv} has $A$ in
@@ -445,25 +360,19 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:zcl_boundary_closure,lem:zcl_sector_closure,lem:zcl_probe,thm:direct_sum_transfer_idempotent_iff_pairwise_mixed}
-    Set $B=\bigoplus_jA_j$. If $\E_B^2=\E_B$, then every positive power of
-    $\E_B$ is $\E_B$. By Lemmas~\ref{lem:zcl_boundary_closure}
-    and~\ref{lem:zcl_sector_closure} the expectation is
-    $\Tr(\E^{B}_{O_2}\E_B\E^{B}_{O_1}\E_B\circ\operatorname{Ad}_{C_N})$ for all
-    positive gaps, and $N$ depends only on their sum. For $j\neq k$ the mixed
-    map $\E_{j,k}$ is idempotent, so its rank is
-    $\Tr(\E_{j,k}^N)=\langle V^{(N)}(A_k)|V^{(N)}(A_j)\rangle$ for all
-    $N\geq1$. This overlap tends to zero for inequivalent normal tensors, and
-    therefore $\E_{j,k}=0$.
+    If $\E_B^2=\E_B$ for $B=\bigoplus_jA_j$, then by Lemmas~\ref{lem:zcl_boundary_closure}
+    and~\ref{lem:zcl_sector_closure} the expectation at positive gaps is
+    $\Tr(\E^{B}_{O_2}\E_B\E^{B}_{O_1}\E_B\circ\operatorname{Ad}_{C_N})$ with
+    $\operatorname{Ad}_C(X)=CXC^\dagger$, where $N$ depends only on their sum. For $j\neq k$ the idempotent
+    $\E_{j,k}$ has rank $\Tr(\E_{j,k}^N)=\langle V^{(N)}(A_k)|V^{(N)}(A_j)\rangle\to0$, so $\E_{j,k}=0$.
 
-    Conversely, compare the gaps $(n_1,n_2)=(1,m-1)$ and $(2,m-2)$ in
-    (\ref{eq:zcl_probe}). They give
-    $\tr(u\,\E_j(v))=\tr(u\,\E_j^2(v))$ for all $u,v$, that is
-    $\E_j^2=\E_j$. Local orthogonality gives $\E_{j,k}=0$ for $j\neq k$. All
-    mixed maps are idempotent, and so is $\E_B$.
+    Conversely, the gaps $(1,m-1)$ and $(2,m-2)$ in (\ref{eq:zcl_probe}) give
+    \begin{tnmath}
+        \[ \tn{ A_j & A_j \\ \bar A_j & \bar A_j } = \tn{ A_j \\ \bar A_j }\, \]
+    \end{tnmath}
+    and local orthogonality $\E_{j,k}=0$ for $j\neq k$.
 
-    The printed argument \cite[line~1250]{Cirac2016MPDO_arXiv} takes from
-    $\E_j^2\neq\E_j$ an eigenvalue $\lambda$ with $0<|\lambda|<1$. It misses a
-    nilpotent part at the eigenvalue zero, which the comparison above covers.
+    The printed argument \cite[line~1250]{Cirac2016MPDO_arXiv} misses a nilpotent part of $\E_j$ at zero.
 \end{proof}
 
 \begin{theorem}[Distance independence including adjacent regions]
@@ -484,11 +393,12 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:zcl_probe,lem:zcl_commuting_letters,lem:zcl_sector_closure}
-    Compare the gaps $(0,m)$ and $(1,m-1)$ in (\ref{eq:zcl_probe}). They give
-    $\E_j=\id$. Then $\|V^{(N)}(A_j)\|^2=\Tr(\E_j^N)=D_j^2$ for every $N$, while
-    the squared norms of the vectors of a normal tensor tend to one; hence
-    $D_j=1$. If all $D_j=1$, the letters of $\bigoplus_jA_j$ are diagonal, and
-    Lemma~\ref{lem:zcl_commuting_letters} applies.
+    The gaps $(0,m)$ and $(1,m-1)$ in (\ref{eq:zcl_probe}) give
+    \begin{tnmath}
+        \[ \tn{ - \\ - } = \tn{ A_j \\ \bar A_j }\,, \]
+    \end{tnmath}
+    so $D_j^2=\Tr(\E_j^N)=\|V^{(N)}(A_j)\|^2\to1$, as $A_j$ is normal. Conversely, the letters of $\bigoplus_jA_j$ are
+    diagonal; use Lemma~\ref{lem:zcl_commuting_letters}.
 \end{proof}
 
 % CPSV16 Theorem 3.10 (`thm:main-MPS`), lines 532--541.

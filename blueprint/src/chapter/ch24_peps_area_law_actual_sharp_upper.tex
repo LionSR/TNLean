@@ -25,12 +25,18 @@
     \end{align}
     For each terminal $j$ and band $g$ with positive-depth near region $U_{jg}$
     and middle region $Y_{jg}$, put
-    \begin{align}
+    \begin{align*}
         G_{jg}
          & =S_{\Omega_t}(U_{jg})+S_{\Omega_t}(U_{jg}\cup Y_{jg})
         -S_{\Omega_t}(Y_{jg}).
-        \label{eq:al_actual_sharp_terminal_entropy}
-    \end{align}
+    \end{align*}
+    For one $j$ and $g=0,1$, for example,
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ : face, gray \face (-6,-4.5)..(6,4.5) \\ : face, blue \face (-5,-3.5)..(5,3.5) \\ : face, gray \face (-3.5,-2.5)..(3.5,2.5) \\
+            : face, blue \face (-2.5,-1.5)..(2.5,1.5) \\ : face, red \face (-1.2,-.6)..(1.2,.6) \\ X : text \at (0,0) \\
+            U_{j0} : span, above, pad=.3 \on (1.2,4.5)..(2.5,4.5) \\ Y_{j0} : span, above, pad=.3 \on (2.5,4.5)..(3.5,4.5) \\
+            U_{j1} : span, below, pad=.3 \on (1.2,-4.5)..(5,-4.5) \\ Y_{j1} : span, below, pad=.3 \on (5,-4.5)..(6,-4.5) } \]
+    \end{tnmath}
     Let $T_p$ be the weighted mean tree and $N_{k,p}$ the squared filtered norm
     of the original prevector (at metric parameter $a/2$, with $p$ projected
     onto $[0,1]$). There is $c\geq0$ and a threshold in $k$ (chosen before the
@@ -48,16 +54,11 @@
         \label{eq:al_actual_sharp_remainder}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_scan_band_nesting,thm:al_scan_receiving_regions,thm:al_augmented_root_compression,thm:al_scan_nested_band_metrics,thm:al_scan_actual_fill_admission,thm:al_scan_actual_charge_admissible}
-    Combine all completed and pre-charge partitions up to $nm$ into one finite
-    family; terminal maps preserve the partitions and mean-tree weights, and
-    Lemma~\ref{thm:al_scan_band_nesting} provides the common band order.
-    Applying the sharp upper comparison of
-    \cite[Section~8, lines~383--418]{OpenAI2026AreaLaw} in symmetric
-    coordinates with exponent $1/4$ gives the prefactors $2(1/4)a=a/2$,
-    $24(1/4)K K_{\mathrm{mom}}a^2=6K K_{\mathrm{mom}}a^2$, and $2(1/4)K=K/2$ in
-    (\ref{eq:al_actual_sharp_rate})--(\ref{eq:al_actual_sharp_remainder}).
+    Combine all partitions up to $nm$ into one finite family, with the band order of
+    Lemma~\ref{thm:al_scan_band_nesting}. The comparison of
+    \cite[Section~8, lines~383--418]{OpenAI2026AreaLaw} in symmetric coordinates with exponent $1/4$ has the
+    prefactors $2(1/4)a=a/2$, $24(1/4)K K_{\mathrm{mom}}a^2=6K K_{\mathrm{mom}}a^2$, $2(1/4)K=K/2$.
 \end{proof}
 

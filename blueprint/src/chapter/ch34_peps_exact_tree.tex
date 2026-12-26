@@ -6,6 +6,11 @@ The finite-size argument in~\cite[Section~8]{OpenAI2026PolynomialPEPS}
 every vector exactly. Let $G=(V,E)$ be a finite connected graph, $q\ge 1$,
 $\Sigma=\{0,\ldots,q-1\}^{V}$, and $N=|\Sigma|=q^{|V|}$.
 
+\begin{tntensors}
+    \tndeclare{\psi}{block, red}
+    \tndeclare{A_r}{mps, red}
+    \tndeclare{A_2,A_3}{mps, gray}
+\end{tntensors}
 \begin{definition}[Configuration-copy tensors]
     \label{def:peps_configuration_copy}
     \lean{TNLean.PEPS.ExactTreeRepresentation.configurationEquiv,TNLean.PEPS.ExactTreeRepresentation.bondDim,TNLean.PEPS.ExactTreeRepresentation.decode,TNLean.PEPS.ExactTreeRepresentation.encode,TNLean.PEPS.ExactTreeRepresentation.Ports,TNLean.PEPS.ExactTreeRepresentation.Ports.ofConnected,TNLean.PEPS.ExactTreeRepresentation.localLabel,TNLean.PEPS.ExactTreeRepresentation.IsConsistent,TNLean.PEPS.ExactTreeRepresentation.tensor}
@@ -27,10 +32,12 @@ $\Sigma=\{0,\ldots,q-1\}^{V}$, and $N=|\Sigma|=q^{|V|}$.
     \end{align}
 \end{definition}
 
-\input{figures/peps_configuration_copy}
-For a three-vertex path, $\tau_{r2},\tau_{23}\in\Sigma$ are the contracted
-configuration indices, $i_r,i_2,i_3$ are the open physical indices, and only
-$A_r$ carries $\psi$.
+For a three-vertex path with contracted indices $\tau_{r2},\tau_{23}\in\Sigma$ and
+physical indices $i_r,i_2,i_3$, only $A_r$ carries $\psi$; $A_2$ and $A_3$ have
+entries $0$ and $1$:
+\begin{tnmath}
+    \[ \tn{ A_r : up=i_r, left=none, right=\tau_{r2} & A_2 : up=i_2, right=\tau_{23} & A_3 : up=i_3, right=none } = \tn{ \psi : wide=3, up={i_r,i_2,i_3} }\,. \]
+\end{tnmath}
 
 \begin{lemma}[Uniqueness of the contributing configuration]
     \label{thm:peps_copy_unique}
@@ -102,11 +109,9 @@ $A_r$ carries $\psi$.
     $P_w\square P_h$ of path graphs; it is connected if and only if $w,h>0$,
     and $|V|\ge2$ when $w=h=L\ge2$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Adjacent vertices in $P_w\square P_h$ agree in one coordinate and differ
-    by $1$ in the other. Each path graph is preconnected, so $P_w\square P_h$
-    is connected if and only if $w,h>0$; for $L\ge2$, $(0,0)\ne(1,0)$.
+\begin{proof}\leanok
+    Adjacent vertices agree in one coordinate and differ by $1$ in the other. A product of paths is connected if and only if
+    $w,h>0$; for $L\ge2$, $(0,0)\ne(1,0)$.
 \end{proof}
 
 \begin{lemma}[Exact square-grid tensors and normalization]

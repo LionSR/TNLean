@@ -11,18 +11,15 @@ public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.Algebra.OrthogonalSectors
 import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
 import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import QICLean.Algebra.Word.OrderedProduct
 import QICLean.Kraus.BlockedConfiguration
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
-import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
 import TNLean.MPS.Transfer.Primitivity.Definitions
 import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Minimal auxiliary-algebra representations of stationary MPS generators
@@ -345,10 +342,8 @@ theorem exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic
         (∑ i, Vflat i * (Vflat i)ᴴ = 1) ∧
         (∀ i₁ i₂, i₁ ≠ i₂ → (Vflat i₁)ᴴ * Vflat i₂ = 0) ∧
         (∀ i x, Kraus.block A' L x * Vflat i = Vflat i * Bflat i x) ∧
-        (∀ N, ((groundSpace (Kraus.block A' L) N).map
-            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N).map
-            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) := by
+        (∀ N, groundSpace (Kraus.block A' L) N =
+          groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N) := by
   classical
   intro D' A' L
   have hLpos : 0 < L := Finset.prod_pos fun j _ => (hPer j).period_pos
@@ -368,8 +363,8 @@ theorem exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic
     fun i => hIso _, hVSum,
     fun i₁ i₂ hij => Matrix.conjTranspose_mul_eq_zero_of_sum_eq_one (fun i => hIso _) hVSum hij,
     fun i => hInt _, fun N => ?_⟩
-  rw [map_groundSpace_toTensorFromBlocks_eq_iSup _ (fun i => B (eS i)) (fun _ => one_ne_zero)]
-  exact map_groundSpace_eq_iSup_of_isometric_sector_resolution
+  rw [groundSpace_toTensorFromBlocks_eq_iSup _ (fun i => B (eS i)) (fun _ => one_ne_zero)]
+  exact groundSpace_eq_iSup_of_isometric_sector_resolution
     (Kraus.block A' L) (fun i => B (eS i)) (fun i => V (eS i)) (fun i => hIso _) hVSum
     (fun i => hInt _) N
 
@@ -381,7 +376,7 @@ orthogonal nonzero projections, ruling out any faithful matrix representation of
 strictly smaller size.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, lines 1457--1484, and
 Section 4, lines 1724--1738. -/
-theorem isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum [NeZero d]
+theorem isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum
     {g : ℕ} {edim : Fin g → ℕ}
     (E : ∀ j, MPSTensor d (edim j)) (per : Fin g → ℕ)
     (hPer : ∀ j, IsPeriodic (per j) (E j)) (hSep : BlocksNotGaugePhaseEquiv E) :
@@ -393,7 +388,6 @@ theorem isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum [NeZer
   obtain ⟨hLpos, sCard, sdim, hsdim, _hCard, hDimSum, Bflat, ρflat, Vflat, hPflat, hρflat,
     hBsep, hVflatIso, hVflatSum, hVflatOrth, hVflatInt, _hJoint⟩ :=
     exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic E per hPer hSep
-  let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
   let : ∀ i, NeZero (sdim i) := fun i => ⟨Nat.ne_of_gt (hsdim i)⟩
   obtain ⟨q, _, hq⟩ := exists_positive_wordTupleSpanTop_of_isNormal (fun i ↦
     isNormal_of_hasComplementaryFixedPointGap_with_posDef (hPflat i) (hρflat i)) hsdim hBsep

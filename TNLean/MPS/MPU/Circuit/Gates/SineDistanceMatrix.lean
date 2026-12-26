@@ -256,7 +256,7 @@ theorem operatorSchmidtRank_diagonal_cosineDifference (n : ℕ) {h : ℝ} (hs : 
     push_cast; rfl
   have hB : IsUnit B := (Matrix.isUnit_iff_isUnit_det B).mpr
     (isUnit_iff_ne_zero.mpr (hdet ▸ pow_ne_zero 2 (Complex.ofReal_ne_zero.mpr hs)))
-  have hB_le := Matrix.rank_submatrix_le C e e
+  have hB_le := Matrix.rank_submatrix_le_of_finite_width C e e
   change B.rank ≤ C.rank at hB_le
   rwa [Matrix.rank_of_isUnit B hB, Fintype.card_fin] at hB_le
 

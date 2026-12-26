@@ -1,15 +1,19 @@
 \section{One physical soft improving family before all energy estimates}
 \label{sec:uniform_physical_soft_improving_family}
 
-Theorem~\ref{thm:uniform_physical_soft_improving_family} combines the
-uniform regional comparison with fixed middle tensors and a common
-polynomial family. It constructs an improving operator for the very
-same represented soft Hamiltonian, uniformly over the three estimated
-regional energies. The numerical residual conditions remain explicit.
-This is a corrected auxiliary to
-\cite[Proposition~5.7 and Theorem~5.8]{Arad2016RigorousRG}; the source
-qualifications remain those of
+Theorem~\ref{thm:uniform_physical_soft_improving_family} constructs, for a represented
+soft Hamiltonian, an improving operator with fixed middle tensors and a common
+polynomial family, uniformly over the three estimated
+regional energies.
+This is a corrected form of
+\cite[Proposition~5.7 and Theorem~5.8]{Arad2016RigorousRG}; see
 \cite{gap:alvv16_soft_regional_residuals,gap:alvv16_cluster_approximation}.
+
+\begin{tntensors}
+    \tndeclare{W}{gate, blue, right, up[heavy], down[heavy]}
+    \tndeclare{R_p}{gate, green, left, up[heavy], down[heavy]}
+    \tndeclare{v}{state, gray, wide=2, up[heavy]}
+\end{tntensors}
 
 \begin{theorem}[A common physical family for all lower regional estimates]
     \label{thm:uniform_physical_soft_improving_family}
@@ -39,7 +43,15 @@ qualifications remain those of
     interactions on $N+1$ sites of dimension $q$. Choose
     $a+2\ell\le b$ and $b+2\ell\le N$, and cut the chain at
     $0,a+1,a+2\ell,b+1,b+2\ell,N+1$. Denote the five internal
-    Hamiltonians by $A_j$ and their crossing sum by $Y$.
+    Hamiltonians by $A_j$ and their crossing sum by $Y$. For $\ell=2$, $a=0$, $b=5$ and $N=10$,
+    with the interval $J=[a+\ell,b+\ell+1)$ used below,
+    \begin{tnmath}
+        \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..11 \\
+                A_0 : region, blue, label=below \on (1,1)..(1,1) \\ A_1 : region, orange, label=below \on (2,1)..(4,1) \\
+                A_2 : region, blue, label=below \on (5,1)..(6,1) \\ A_3 : region, orange, label=below \on (7,1)..(9,1) \\
+                A_4 : region, blue, label=below \on (10,1)..(11,1) \\
+                J : span, label=above \on (3,2)..(8,2) } . \]
+    \end{tnmath}
 
     One can choose their minima $e_j$, a common unit minimizing vector
     $x$, and $E\in[0,4]$. They satisfy $A_jx=e_jx$ and $A_j-e_jI\ge0$.
@@ -97,51 +109,38 @@ qualifications remain those of
 
     Let $\mathcal U$ be the canonical isometry placing $J$ first and
     put $T_p^c=\mathcal U T_p$. There are complementary operators
-    $R_{p,i}$ and an actual operator
+    $R_{p,i}$ and an operator
     $K_p=\sum_{i=0}^{n-1}W_i\otimes R_{p,i}$ that preserve
     $T_p^c$ and its orthogonal complement. They satisfy
     $\|K_pv\|\ge\|v\|$ on $T_p^c$ and
     $\|K_pv\|^2\le\Delta\|v\|^2$ on $(T_p^c)^\perp$.
     For every $r\ge0$ and every $\delta$-viable subspace $S$ for
-    $T_p^c$, where $\delta<1$, the literal ordered-word image
+    $T_p^c$, where $\delta<1$, the ordered-word image
     \begin{align}
         S_r & =\sum_{w\in\{0,\ldots,n-1\}^r}
         W_{w_0}\cdots W_{w_{r-1}}S
         \label{eq:uniform_soft_word_image}
     \end{align}
     has dimension at most $D^r\dim S$ and is
-    $\Delta^r/(1-\delta)^2$-viable for $T_p^c$.
+    $\Delta^r/(1-\delta)^2$-viable for $T_p^c$. For $r=2$ and $v\in S\otimes\mathcal H_{J^c}$ the products
+    $W_{w_0}W_{w_1}$ act on the factor of $J$ in
+    \begin{tnmath}
+        \[ K_p^2v = \tn[upward, up={J,J^c}]{ W & R_p \\ W & R_p \\ v & } , \]
+    \end{tnmath}
+    where the bonds carry $w_0$ and $w_1$, and $K_p^2v\in S_2\otimes\mathcal H_{J^c}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:alvv_five_soft_uniform_clusters,lem:uniform_native_soft_middle,thm:common_closing_polynomial_family}
-    Choose the regional minima once by the uniform physical comparison.
-    At the true lower center $e_2$, construct the fixed heat atoms and
-    native tensors of Lemma~\ref{lem:uniform_native_soft_middle}.
-    Their closing matrix is polynomial in $z$.
-    Lemma~\ref{thm:common_closing_polynomial_family} chooses one left
-    family before $z$, the supported exterior pair, and the polynomial.
+    Take the minima of the uniform physical comparison, the native tensors of
+    Lemma~\ref{lem:uniform_native_soft_middle} at $e_2$, and by Lemma~\ref{thm:common_closing_polynomial_family} one left family
+    before $z$, the exterior pair and the polynomial. The exact windows, $P_L=F_0+(p_2-\sum_je_j)I$, $\iota(Z(z_p))$ and $P_R=F_4$
+    add up to $\widehat G_p$. Cancellation gives~(\ref{eq:uniform_soft_same_error}), the
+    comparison~(\ref{eq:uniform_soft_own_cluster}).
 
-    Keep the two windows exact. With exterior terms
-    $P_L=F_0+(p_2-\sum_j e_j)I$ and $P_R=F_4$, their alphabet sums
-    exactly to $\widehat G_p$ in~(\ref{eq:uniform_soft_same_approximant}).
-    Cancellation gives~(\ref{eq:uniform_soft_same_error}); the uniform
-    comparison gives the cluster of this very same approximant in
-    (\ref{eq:uniform_soft_own_cluster}).
-
-    Apply the actual-cluster Chebyshev construction with lower cutoff
-    $E+\gamma/4$, upper cutoff $E+3\gamma/4$, and spectrum ceiling $U$.
-    Its polynomial decomposition uses the unchanged left family.
-    Since $E\ge0$, the denominator $U-E-\gamma/4$ is at most $U$;
-    monotonicity of the square root and exponential yields the
-    contraction bound in~(\ref{eq:uniform_soft_family_budgets}).
-    The minimum gain and complementary contraction give the ordered-word
-    estimate in~(\ref{eq:uniform_soft_word_image}); its dimension is
-    bounded by $n^r\dim S\le D^r\dim S$.
+    The Chebyshev construction with cutoffs $E+\gamma/4$, $E+3\gamma/4$ and ceiling $U$ gives $\Delta$, as
+    $U-E-\gamma/4\le U$, and the ordered-word estimate, where $\dim S_r\le n^r\dim S\le D^r\dim S$.
 \end{proof}
 
-The parameters in~(\ref{eq:uniform_soft_family_budgets}) precede the
-chain length; the tensors and left family precede all three estimated
-centers. The statement retains explicit residual conditions and does
-not identify the source's fixed fourth-order choice. Adaptive selection
-of centers, the complete generating algorithm and its running time
-are separate conclusions.
+The parameters in~(\ref{eq:uniform_soft_family_budgets}) are chosen before the
+chain length, and the tensors and the left family before the three estimated
+centers.

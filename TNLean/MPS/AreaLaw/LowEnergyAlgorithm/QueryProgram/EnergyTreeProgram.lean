@@ -46,7 +46,7 @@ is stronger than required there, and the estimates are rounded to integers; see
 
 open ManyBody (interval)
 open Cslib
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -310,6 +310,37 @@ theorem forallQueries_isBondBounded_energyMergeTreeProgram_of_valid
       · rw [heval]; exact hdimS
       · rw [heval]; exact hBS
 
+/-- A quantity attached to the intervals of a chain which is at most `Cleaf` on intervals of length
+at most `width`, and otherwise at most the sum over the two halves plus `Cnode`, is at most
+`max 1 (r - p) * (Cleaf + Cnode)` on `[p, r)`. Supporting ALVV, arXiv:1602.08828v2,
+Theorem 6.1 (`t:alg1`). -/
+theorem le_of_interval_halving (C : ∀ p r : ℕ, p ≤ r → r ≤ L → ℕ) {width Cleaf Cnode : ℕ}
+    (hwidth : 1 ≤ width)
+    (hleaf : ∀ p r (hpr : p ≤ r) (hrL : r ≤ L), r - p ≤ width → C p r hpr hrL ≤ Cleaf)
+    (hnode : ∀ p r (hpr : p ≤ r) (hrL : r ≤ L), width < r - p →
+      C p r hpr hrL ≤ C p (p + (r - p) / 2) (by omega) (by omega) +
+        C (p + (r - p) / 2) r (by omega) hrL + Cnode)
+    (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
+    C p r hpr hrL ≤ max 1 (r - p) * (Cleaf + Cnode) := by
+  suffices hstrong : ∀ n p r (hpr : p ≤ r) (hrL : r ≤ L), r - p = n →
+      C p r hpr hrL + Cnode ≤ max 1 (r - p) * (Cleaf + Cnode) from
+    Nat.le_of_add_right_le (hstrong (r - p) p r hpr hrL rfl)
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro p r hpr hrL hlen
+    by_cases hshort : r - p ≤ width
+    · exact (Nat.add_le_add_right (hleaf p r hpr hrL hshort) _).trans
+        ((one_mul _).symm.trans_le (Nat.mul_le_mul_right _ (le_max_left 1 _)))
+    · have h1 := ih (p + (r - p) / 2 - p) (by omega) p (p + (r - p) / 2) (by omega) (by omega) rfl
+      have h2 := ih (r - (p + (r - p) / 2)) (by omega) (p + (r - p) / 2) r (by omega) hrL rfl
+      have h3 := hnode p r hpr hrL (by omega)
+      rw [show max 1 (p + (r - p) / 2 - p) = p + (r - p) / 2 - p by omega] at h1
+      rw [show max 1 (r - (p + (r - p) / 2)) = r - (p + (r - p) / 2) by omega] at h2
+      rw [show max 1 (r - p) = (p + (r - p) / 2 - p) + (r - (p + (r - p) / 2)) by omega,
+        Nat.add_mul]
+      omega
+
 /-- **Declared cost of the merge tree with energy estimates**, under every oracle. -/
 theorem cost_energyMergeTreeProgram_le (o : {ι : Type} → ALVVQuery L q ι → ι) (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (w etaLD : ℝ)
@@ -323,12 +354,6 @@ theorem cost_energyMergeTreeProgram_le (o : {ι : Type} → ALVVQuery L q ι →
         (energyMergeTreeProgram hq Φ h0 w etaLD D Bop d b step width hwidth p r hpr hrL) ≤
       max 1 (r - p) * (leafSpaceCost q width + Cnode) := by
   intro Cnode
-  suffices hstrong : ∀ n p r (hpr : p ≤ r) (hrL : r ≤ L), r - p = n →
-      FreeM.cost o ALVVQuery.queryCost
-          (energyMergeTreeProgram hq Φ h0 w etaLD D Bop d b step width hwidth p r hpr hrL) +
-          Cnode ≤
-        max 1 (r - p) * (leafSpaceCost q width + Cnode) from
-    Nat.le_of_add_right_le (hstrong (r - p) p r hpr hrL rfl)
   have hnode (p k r : ℕ) (hpk : p ≤ k) (hkr : k ≤ r) (hrL : r ≤ L) (X₁ X₂) :
       FreeM.cost o ALVVQuery.queryCost
         (energyNodeProgram hq Φ h0 w etaLD D Bop d b step p k r hpk hkr hrL X₁ X₂) ≤ Cnode := by
@@ -337,28 +362,15 @@ theorem cost_energyMergeTreeProgram_le (o : {ι : Type} → ALVVQuery L q ι →
     dsimp only [Cnode, energyEstimateCost]
     grw [hstep]
     omega
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    intro p r hpr hrL hlen
-    rw [energyMergeTreeProgram]
-    split_ifs with hshort
-    · rw [FreeM.cost_bind, FreeM.cost_lift, FreeM.cost_pure, add_zero]
-      exact (one_mul _).symm.trans_le (Nat.mul_le_mul_right _ (le_max_left 1 _))
-    · have hpk : p ≤ p + (r - p) / 2 := by omega
-      have hkr : p + (r - p) / 2 ≤ r := by omega
-      have h1 := ih (p + (r - p) / 2 - p) (by omega) p (p + (r - p) / 2) hpk (hkr.trans hrL) rfl
-      have h2 := ih (r - (p + (r - p) / 2)) (by omega) (p + (r - p) / 2) r hkr hrL rfl
-      have hm1 : max 1 (p + (r - p) / 2 - p) = p + (r - p) / 2 - p := by omega
-      have hm2 : max 1 (r - (p + (r - p) / 2)) = r - (p + (r - p) / 2) := by omega
-      have hm : max 1 (r - p) = (p + (r - p) / 2 - p) + (r - (p + (r - p) / 2)) := by omega
-      rw [hm1] at h1; rw [hm2] at h2; rw [hm, Nat.add_mul, FreeM.cost_bind, FreeM.cost_bind]
-      have h3 := hnode p (p + (r - p) / 2) r hpk hkr hrL
-        (FreeM.eval o (energyMergeTreeProgram hq Φ h0 w etaLD D Bop d b step width hwidth p
-          (p + (r - p) / 2) hpk (hkr.trans hrL)))
-        (FreeM.eval o (energyMergeTreeProgram hq Φ h0 w etaLD D Bop d b step width hwidth
-          (p + (r - p) / 2) r hkr hrL))
-      omega
+  refine le_of_interval_halving (fun p r hpr hrL ↦ FreeM.cost o ALVVQuery.queryCost
+    (energyMergeTreeProgram hq Φ h0 w etaLD D Bop d b step width hwidth p r hpr hrL)) hwidth
+    (fun p r hpr hrL hshort ↦ ?_) (fun p r hpr hrL hlong ↦ ?_) p r hpr hrL
+  · rw [energyMergeTreeProgram, dite_eq_left_of_eq_true (eq_true hshort), FreeM.cost_bind,
+      FreeM.cost_lift, FreeM.cost_pure]
+    exact le_rfl
+  · rw [energyMergeTreeProgram, dite_eq_right_of_eq_false (eq_false hlong.not_ge),
+      FreeM.cost_bind, FreeM.cost_bind, ← Nat.add_assoc]
+    exact Nat.add_le_add_left (hnode _ _ _ _ _ _ _ _) _
 
 end BondsAndCost
 

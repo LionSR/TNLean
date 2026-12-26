@@ -133,8 +133,6 @@ theorem sourceIndexValue_blockOp_eq_of_products (U : MPTensor (α × α) (Fin D)
         =
       sourceIndexValue (U.blockOp k₀)
         := by
-  have hr : 0 < r[U.blockOp k] :=
-    Nat.pos_of_mul_pos_right (hprod.symm ▸ Nat.pow_pos hd)
   have hℓ : 0 < ℓ[U.blockOp k] :=
     Nat.pos_of_mul_pos_left (hprod.symm ▸ Nat.pow_pos hd)
   have hr₀ : 0 < r[U.blockOp k₀] :=

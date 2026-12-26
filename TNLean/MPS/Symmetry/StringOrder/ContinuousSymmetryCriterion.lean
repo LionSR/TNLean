@@ -8,7 +8,7 @@ module
 public import QICLean.Algebra.Kronecker.PiKronecker
 public import TNLean.MPS.Symmetry.StringOrder.InfinitesimalPhysicalCovariance
 public import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
-import QICLean.Probability.Haar.UnitaryHaar
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import TNLean.MPS.Symmetry.StringOrder.ContinuousStringEndpoints
 import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
 
@@ -302,23 +302,15 @@ theorem IsPureCanonical.exists_generator_iff_continuous_symmetry {A : MPSTensor 
     choose V μ hV hμ hInter using hvirt
     -- The parameters at which `u` acts on the tensor by a phase.
     let S : Set ℝ := {t | ∃ ν : ℂ, ‖ν‖ = 1 ∧ ∀ i, ∑ j, u t i j • A j = ν • A i}
-    -- Two virtual unitaries of the same `u t` agree up to a scalar.
-    have huniq : ∀ t (W : Mat) (ν : ℂ), W * Wᴴ = 1 → ‖ν‖ = 1 →
-        (∀ i, ∑ j, u t i j • A j = ν • (W * A i * Wᴴ)) →
-        ∀ (W' : Mat) (ν' : ℂ), W' * W'ᴴ = 1 → ‖ν'‖ = 1 →
-        (∀ i, ∑ j, u t i j • A j = ν' • (W' * A i * W'ᴴ)) → ∃ c : ℂ, W' = c • W := by
-      intro t W ν hW hν hWi W' ν' hW' hν' hW'i
-      have hne : W' ≠ 0 := by rintro rfl; simp at hW'
-      have hfix : twistedTransferMap A (u t) W' = ν' • W' := by
-        rw [twistedTransfer_eq_phase_mul_transfer A (u t) W' ν' hW'i, mul_eq_one_comm.mp hW',
-          h.unital, Matrix.mul_one]
-      obtain ⟨-, c, -, hc⟩ := twistedTransfer_peripheral_eq_of_primitive A hIrr hPrim h.unital
-        (u t) W ν hW hν hWi ν' W' hne hν' hfix
-      exact ⟨c, hc⟩
+    -- For such a parameter every virtual unitary is a scalar.
     have hSscalar : ∀ t ∈ S, ∀ (W : Mat) (ν : ℂ), W * Wᴴ = 1 → ‖ν‖ = 1 →
         (∀ i, ∑ j, u t i j • A j = ν • (W * A i * Wᴴ)) → ∃ c : ℂ, W = c • 1 := by
       rintro t ⟨ν₀, hν₀, ht⟩ W ν hW hν hWi
-      exact huniq t 1 ν₀ (by simp) hν₀ (by simpa using ht) W ν hW hν hWi
+      obtain ⟨-, c, -, hc⟩ := twistedTransfer_peripheral_eq_of_primitive A hIrr hPrim h.unital
+        (u t) 1 ν₀ (by simp) hν₀ (by simpa using ht) ν W (by rintro rfl; simp at hW) hν
+        (by rw [twistedTransfer_eq_phase_mul_transfer A (u t) W ν hWi, mul_eq_one_comm.mp hW,
+          h.unital, Matrix.mul_one])
+      exact ⟨c, hc⟩
     have hSclosed : IsClosed S := by
       have hS : S = Prod.snd '' {p : Metric.sphere (0 : ℂ) 1 × ℝ |
           ∀ i, ∑ j, u p.2 i j • A j = (p.1 : ℂ) • A i} := by
@@ -348,7 +340,7 @@ theorem IsPureCanonical.exists_generator_iff_continuous_symmetry {A : MPSTensor 
     have hFS : ∀ᶠ t in (F : Filter ℝ), t ∈ Sᶜ :=
       ((Ultrafilter.of_le _).trans inf_le_right) (mem_principal_self _)
     -- Limits of the virtual unitaries and phases at the boundary point `t₀`.
-    obtain ⟨V₀, hV₀U, hV₀⟩ := (Matrix.isCompact_unitaryGroup (Fin D)).ultrafilter_le_nhds'
+    obtain ⟨V₀, hV₀U, hV₀⟩ := (Matrix.isCompact_unitary (n := Fin D) (𝕜 := ℂ)).ultrafilter_le_nhds'
       (F.map V) (Ultrafilter.mem_map.mpr
         (univ_mem' fun t => Matrix.mem_unitaryGroup_iff.mpr (hV t)))
     obtain ⟨μ₀, hμ₀U, hμ₀⟩ := (isCompact_sphere (0 : ℂ) 1).ultrafilter_le_nhds'

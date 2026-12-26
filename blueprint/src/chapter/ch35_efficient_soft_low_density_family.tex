@@ -8,18 +8,36 @@ truncation. One construction serves both spectral assumptions. On an interval
 $J$ longer than four collars, soft truncation of the three bulk regions gives a
 Hamiltonian of norm $O(\ell)$ whose spectral windows bracket those of $H$, and
 the coefficients on $J$ of a Chebyshev polynomial of it improve viability from
-the upper window to the lower one. On a shorter interval nothing needs to be
-truncated, since the matrix units on $J$ are few enough. Low density and a
+the upper window to the lower one. On a shorter interval the matrix units on $J$ are
+few enough. Low density and a
 spectral gap enter only through the choice of the buffer between the two
-windows. The energy of $H$ on $J$ is a separate and simpler matter: a soft
-truncation of fixed height, centred at the given estimate, determines it. Along
-the merge tree the estimates obtained in this way never drift by more than the
-next step allows.
+windows. A soft truncation of fixed height, centred at a given estimate, determines the
+energy of $H$ on $J$, and along the merge tree the estimates never drift by more than
+the next step allows.
 
 The section uses the corrected cluster estimate and residuals
 of~\cite{gap:alvv16_cluster_approximation,gap:alvv16_soft_regional_residuals}.
 The operator bounding the regional energy in the source is false as printed, in
 two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_agsp}.
+
+\begin{tntensors}
+    \tndeclare{h_0,h_2}{gate, blue, wide=2}
+    \tndeclare{h_1}{gate, orange, wide=2}
+\end{tntensors}
+
+The cuts are those of Theorem~\ref{thm:uniform_physical_soft_improving_family}.
+The regions $0$, $2$ and $4$ between them are the bulks and the regions $1$ and
+$3$ the collars, and the middle operators act on $J_0=[a+\ell,b+\ell+1)$, whose
+two ends lie inside the collars. For $\ell=2$, $a=1$ and $b=9$ on fifteen sites,
+\begin{tnmath}
+    \[ \tn[gap=.8]{ : point, gray \at (x,1) \for x=1..15 \\
+            0 : region, blue, label=below \on (1,1)..(2,1) \\
+            1 : region, orange, label=below \on (3,1)..(5,1) \\
+            2 : region, blue, label=below \on (6,1)..(10,1) \\
+            3 : region, orange, label=below \on (11,1)..(13,1) \\
+            4 : region, blue, label=below \on (14,1)..(15,1) \\
+            J_0 : span, label=above \on (4,2)..(12,2) } \]
+\end{tnmath}
 
 \begin{lemma}[A polynomial family with windowed comparisons]
     \label{lem:soft_low_density_polynomial_core}
@@ -56,14 +74,10 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:uniform_physical_soft_improving_family,lem:alvv_same_soft_representation}
-    Construct the regional data and the windowed comparisons for $G$ by
-    Lemma~\ref{lem:alvv_same_soft_representation} at the three bulks. From
-    the same lower regional minimum construct the native soft middle operator
-    and its common polynomial closing family, as in the proof of
-    Theorem~\ref{thm:uniform_physical_soft_improving_family}. The two-window
-    alphabet sums to $\widehat G$, which gives the polynomial decomposition.
-    The norm bound for $G$ is the three-bulk bound, and the windows do not
-    depend on the eigenbasis of $G$.
+    Lemma~\ref{lem:alvv_same_soft_representation} at the three bulks gives the regional data and the
+    comparisons. Construct the soft middle operator and its common closing family as for
+    Theorem~\ref{thm:uniform_physical_soft_improving_family}. The two-window alphabet sums to $\widehat G$, which
+    gives the decomposition; the norm bound is that of three bulks.
 \end{proof}
 
 \begin{lemma}[Bracketing the original bands by windows of the approximant]
@@ -89,10 +103,8 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
     $E+\eta-3w$.
 \end{lemma}
 \begin{proof}\leanok
-    The buffered norm perturbation with buffer $w/2$ compares the windows of
-    $G$ and $\widehat G$ in both directions with loss $\delta_{\|G\|}$.
-    Compose each perturbation with the given comparison; composition of
-    closeness doubles the sum of the losses.
+    The buffered norm perturbation with buffer $w/2$ compares the windows of $G$ and $\widehat G$ in both
+    directions with loss $\delta_{\|G\|}$. Composition with the given comparisons doubles the sum of the losses.
 \end{proof}
 
 \begin{definition}[Logarithmic scale of the fourth-order calibration]
@@ -155,18 +167,13 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:fourth_order_sharp_soft_scale}
-    Since $2C_\ell\le 2\cdot 10^{12}\le 20^{10}$, we have
-    $\log(2C_\ell)\le 30\le\frac{3}{2}S$, whence multiplying $\ell$ by $q$ and
-    taking logarithms gives $\log(q\ell)\le 7S$. For item~2,
-    $C_\ell\ge 10^{10}$ gives $\ell\ge 100$, $M_{\mathrm{soft}}\le 30\ell$,
-    and $K_\xi(M_{\mathrm{soft}}+8)\ge g^4$, while $t=3\ell$ makes the
-    fourth-order error $(t/4)(T/t)^4=T^4/(108\ell^3)$ and exponential tail
-    $8Ce^{-(T-V)/8}$ jointly at most $B_{\mathrm{res}}/3$ for all
-    $K_{\mathrm{res}}\le 10^8$; similarly $g\ell\ge 10^{10}S^2$ ensures the
-    Chebyshev exponent dominates $12\log D_c+\log(4\cdot 10^5)$. For item~3,
-    $K_\xi\le 4\cdot 10^6$ bounds $2(32t)/\xi\le 2.5\cdot 10^{10}\ell^2/g^4$,
-    giving $-\log\log(1+\xi/(32t))\le 20S$ and hence
-    $o\le 10\log(N+2)+101S$ and the claimed bond inequality.
+    As $2C_\ell\le 2\cdot 10^{12}\le 20^{10}$, $\log(2C_\ell)\le 30\le\frac{3}{2}S$, so $\log(q\ell)\le 7S$. For
+    item~2, $C_\ell\ge 10^{10}$ gives $\ell\ge 100$, $M_{\mathrm{soft}}\le 30\ell$ and
+    $K_\xi(M_{\mathrm{soft}}+8)\ge g^4$. As $t=3\ell$, the error $(t/4)(T/t)^4=T^4/(108\ell^3)$ and the tail
+    $8Ce^{-(T-V)/8}$ add up to at most $B_{\mathrm{res}}/3$ for $K_{\mathrm{res}}\le 10^8$; by
+    $g\ell\ge 10^{10}S^2$ the Chebyshev exponent dominates $12\log D_c+\log(4\cdot 10^5)$. For item~3,
+    $K_\xi\le 4\cdot 10^6$ gives $2(32t)/\xi\le 2.5\cdot 10^{10}\ell^2/g^4$, so
+    $-\log\log(1+\xi/(32t))\le 20S$ and $o\le 10\log(N+2)+101S$, which bounds the bond.
 \end{proof}
 
 \begin{definition}[Four-qubit counterexample for restricted regional energy]
@@ -184,6 +191,10 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
         (h_2)_{\sigma,\sigma} & =1-\delta_{(\sigma_2,\sigma_3),(0,1)}.
         \label{eq:ch35_restricted_energy_ce}
     \end{align}
+    The terms $h_0$ and $h_2$ join $M$ to its two neighbours:
+    \begin{tnmath}
+        \[ H = \tn[up={L,M,M,R}]{ h_0 & & | & | } + \tn[up={L,M,M,R}]{ | & h_1 & & | } + \tn[up={L,M,M,R}]{ | & | & h_2 & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Refutation of the literal restricted regional energy clause and sharp bound]
@@ -229,20 +240,12 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:restricted_regional_energy_counterexample}
-    Direct evaluation on the $16$ basis configurations verifies
-    $0\le h_i\le 1$, $\varepsilon_M=0$ (attained on $\ket{0000}$), unique
-    ground state $\ket{0101}$ with energy $4/5$, and every other configuration
-    having energy at least $1$. Since $\C\ket{0101}$ is $\delta$-close to
-    $\widetilde T$, every unit vector $\psi\in\widetilde T_-\subseteq\widetilde T$
-    has $|\psi_{0101}|^2\ge 1-\delta\ge 199/200$, giving
-    $\langle\psi,H_M\psi\rangle\ge(4/5)(199/200)=199/250$. Subtracting $\rho\le 1/4$
-    yields $>1/2$; for $h_{m,t}(H_M)$ with $t,m\ge 2$, the soft-truncation
-    error on $[0,4/5]$ is at most $(4/5)^2/(2t)\le 4/25$, leaving at least
-    $199/250-4/25=159/250>1/2$. For item~2, positivity of $H_M-\varepsilon_M I$
-    gives $\varepsilon_M\le\langle g,H_M g\rangle$, while the two crossing
-    bonds bound $\langle g,(H_M-\varepsilon_M I)g\rangle\le 2$; perturbing by
-    $\|\widetilde H_M-H_M\|\le\rho$ gives
-    (\ref{eq:ch35_sharp_restricted_energy_bounds}).
+    Evaluate on the $16$ basis configurations: $\ket{0000}$ attains $\varepsilon_M=0$, $\ket{0101}$ has energy
+    $4/5$ and every other configuration at least $1$. As $\C\ket{0101}$ is $\delta$-close to $\widetilde T$, a
+    unit $\psi\in\widetilde T_-$ has $|\psi_{0101}|^2\ge 1-\delta\ge 199/200$, so
+    $\langle\psi,H_M\psi\rangle\ge(4/5)(199/200)=199/250$; subtract $\rho\le 1/4$. For $t,m\ge 2$ the soft
+    truncation errs on $[0,4/5]$ by at most $(4/5)^2/(2t)\le 4/25$, which leaves $159/250$. For item~2, the two
+    crossing bonds give $0\le\langle g,(H_M-\varepsilon_M I)g\rangle\le 2$; perturb by $\rho$.
 \end{proof}
 
 \begin{definition}[Tightened merge-tree soft scale and long-interval word-family certificate]
@@ -357,23 +360,15 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    Increasing the prefactor of $\ell_{\mathrm{tree}}$ from $10^{10}$ to
-    $10^{12}$ preserves $\log(q\ell_{\mathrm{tree}})\le 7S$ (via $20\le e^3$)
-    and $\log D_c\le 581\ell_{\mathrm{tree}}S$, while shrinking the
-    fourth-order remainder $T^4/(36\ell_{\mathrm{tree}}^3)$ by $10^6$ so it
-    lies below $B_{\mathrm{res}}/2$ with $T\le 14(\eta_{\max}+3)S$,
-    establishing~(\ref{eq:ch35_soft_ld_tree_res}). Since
-    $g\ell_{\mathrm{tree}}\ge(10^6S)^2$, the Chebyshev exponent
-    $4k\sqrt{(c_1-c_0)/(M_{\mathrm{soft}}+\xi-c_0)}$ dominates
-    $12\log D_c+\log 4+12$, giving $D_c^{12}\Delta\le e^{-12}<10^{-5}$.
-    The cluster-order denominator satisfies $-\log(2(e^{1/3}-1))\ge 1/5$, and
-    bounding $-\log\log(1+\xi/(96\ell_{\mathrm{tree}}))\le 20S$ yields
-    $o\le 10\log(N+2)+101S$ and~(\ref{eq:ch35_soft_ld_tree_bond}). The
-    $50$-fold smaller denominators in $h$ and $\xi$ lower both the windowed
-    loss and $\delta_R(c)$ from $1/1000$ to $1/50000$, and combining these
-    bounds at $c_1=\mu_0+\eta-w$ and $c_0=\mu_0+\eta-2w+\rho_1$ gives the
-    simultaneous window and contraction inequalities for
-    $3w\le\eta\le\eta_{\max}$.
+    The prefactor $10^{12}$ in place of $10^{10}$ keeps $\log(q\ell_{\mathrm{tree}})\le 7S$ (as $20\le e^3$) and
+    $\log D_c\le 581\ell_{\mathrm{tree}}S$, and lowers $T^4/(36\ell_{\mathrm{tree}}^3)$ by $10^6$,
+    below $B_{\mathrm{res}}/2$ with $T\le 14(\eta_{\max}+3)S$; this is~(\ref{eq:ch35_soft_ld_tree_res}). As
+    $g\ell_{\mathrm{tree}}\ge(10^6S)^2$, the exponent $4k\sqrt{(c_1-c_0)/(M_{\mathrm{soft}}+\xi-c_0)}$ exceeds
+    $12\log D_c+\log 4+12$, so $D_c^{12}\Delta\le e^{-12}<10^{-5}$. As $-\log(2(e^{1/3}-1))\ge 1/5$ and
+    $-\log\log(1+\xi/(96\ell_{\mathrm{tree}}))\le 20S$, $o\le 10\log(N+2)+101S$, which
+    gives~(\ref{eq:ch35_soft_ld_tree_bond}). The $50$-fold smaller denominators in $h$ and $\xi$ lower the
+    windowed loss and $\delta_R(c)$ from $1/1000$ to $1/50000$. At the end take
+    $c_1=\mu_0+\eta-w$ and $c_0=\mu_0+\eta-2w+\rho_1$.
 \end{proof}
 
 \begin{theorem}[Long-interval fourth-order soft word family and merge-tree asymptotics]
@@ -440,32 +435,22 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:soft_ld_tree_calibration,lem:soft_low_density_polynomial_core,lem:soft_low_density_window_closeness,thm:inward_effective_cuts,thm:common_collar_mpo_tensor_family,thm:precenter_collar_count}
-    For part~1, take the $a$-th power of the degree-$k$ Chebyshev spectral
-    projector $p(\widehat G)$ in middle-first tensor coordinates; expanding
-    $(\sum_i W_i\otimes M_i)^a$ as a sum over ordered words of length $a$ and
-    applying nested Chebyshev viability to $p(\widehat G)^a$ yields the
-    dimension and $\Delta^a/(1-\delta)^2$-viability bounds. For part~2,
-    Lemma~\ref{thm:inward_effective_cuts} yields five-region cuts $a,b$ with
-    native interval $J_0=[a+\ell,b+\ell+1)\subseteq J$ and
-    $|J\setminus J_0|\le 2\ell$. Lemma~\ref{lem:soft_low_density_polynomial_core}
-    supplies a core family of at most $D_c$ operators on $J_0$ of open bond
-    $(D_0+2)^k$, which Lemma~\ref{thm:common_collar_mpo_tensor_family} and
-    Lemma~\ref{thm:precenter_collar_count} extend to $n\le D_c^2=D_{\mathrm{single}}$
-    operators on $J$ retaining the exact open bond $(D_0+2)^k$. Shifted
-    low-energy coordinates identify the windows of the centered Hamiltonian
-    with those of the raw Hamiltonian. When $3w\le\eta$, combining
-    Lemma~\ref{lem:soft_low_density_window_closeness} with
-    Lemma~\ref{lem:soft_ld_tree_calibration}(1),(3) gives closeness
-    $2(1/50000+1/50000)=1/12500\le 1/10000$, strict contraction
-    $D_{\mathrm{single}}^6\Delta=D_c^{12}\Delta<10^{-5}$, and part~1 gives the
-    word-power improvement; when $\eta<3w$, $G(\eta-3w)=\{0\}$ and taking
-    $T_{\mathrm{lo}}=\{0\}$, $T_{\mathrm{hi}}=G(\eta)$, $\Delta=0$ discharges
-    every clause. For part~3, $w\ge\mu/(12\log(L+2))$ and $\mu\le\eta_{\max}$
-    give $g^{-1}\le(\eta_{\max}+12)\log(L+2)/\mu$, hence with
-    $K=2\cdot 10^{12}(\eta_{\max}+3)^2(\eta_{\max}+12)$ one has
-    $\ell\le K(\log(L+2)/\mu)S^2$, and substituting into
-    Lemma~\ref{lem:soft_ld_tree_calibration}(1),(2) yields
-    (\ref{eq:ch35_soft_ld_tree_asymptotics}).
+    (1) Expand the $a$-th power of the degree-$k$ Chebyshev projector $p(\widehat G)=\sum_i W_i\otimes M_i$ over
+    words of length $a$ and apply nested Chebyshev viability.
+
+    (2) Lemma~\ref{thm:inward_effective_cuts} gives five-region cuts with
+    $J_0=[a+\ell,b+\ell+1)\subseteq J$ and $|J\setminus J_0|\le 2\ell$, and
+    Lemma~\ref{lem:soft_low_density_polynomial_core} at most $D_c$ operators on $J_0$ of bond
+    $(D_0+2)^k$. By Lemmas~\ref{thm:common_collar_mpo_tensor_family} and~\ref{thm:precenter_collar_count} they
+    extend to $n\le D_c^2=D_{\mathrm{single}}$ on $J$ of the same bond. For $3w\le\eta$
+    Lemmas~\ref{lem:soft_low_density_window_closeness} and~\ref{lem:soft_ld_tree_calibration}(1),(3) give
+    closeness $2(1/50000+1/50000)=1/12500\le 1/10000$ and
+    $D_{\mathrm{single}}^6\Delta=D_c^{12}\Delta<10^{-5}$; use~(1). For $\eta<3w$ take
+    $T_{\mathrm{lo}}=G(\eta-3w)=\{0\}$, $T_{\mathrm{hi}}=G(\eta)$ and $\Delta=0$.
+
+    (3) As $g^{-1}\le(\eta_{\max}+12)\log(L+2)/\mu$,
+    $\ell\le K(\log(L+2)/\mu)S^2$ with $K=2\cdot 10^{12}(\eta_{\max}+3)^2(\eta_{\max}+12)$. Insert this in
+    Lemma~\ref{lem:soft_ld_tree_calibration}(1),(2).
 \end{proof}
 
 \begin{definition}[Viability-improving operators on an interval]
@@ -511,15 +496,10 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:soft_ld_tree_word_family,lem:soft_ld_tree_calibration}
-    If $q\ge2$ and $J$ has more than $4\ell$ sites, take the family of
-    Theorem~\ref{thm:soft_ld_tree_word_family} at the exact regional minima and
-    use words of length one. Otherwise $q^{2|J|}\le D^2$, and the matrix units on
-    $J$, padded by zeros, are matrix product operators of bond dimension one.
-    They carry every nonzero subspace onto $\mathcal H_J$, which is viable for
-    every space without error; and if the zero subspace is $\delta$-viable for
-    $G(\eta)$ with $\delta<1$, then $G(\eta)=0$. So
-    $\mathcal T_{\mathrm{hi}}=G(\eta)$ and $\mathcal T_{\mathrm{lo}}=G(\eta-3w)$
-    serve. When $\eta<0$ all the spaces vanish.
+    For $q\ge2$ and $|J|>4\ell$ take the words of length one of Theorem~\ref{thm:soft_ld_tree_word_family} at the
+    exact regional minima. Otherwise $q^{2|J|}\le D^2$; take the matrix units on $J$, padded by zeros, of bond
+    one, $\mathcal T_{\mathrm{hi}}=G(\eta)$ and $\mathcal T_{\mathrm{lo}}=G(\eta-3w)$. They carry every nonzero
+    subspace onto $\mathcal H_J$. The zero subspace is $\delta$-viable with $\delta<1$ only for $G(\eta)=0$. For $\eta<0$ all the spaces vanish.
 \end{proof}
 
 \begin{theorem}[The energy of an interval from an estimate accurate to ten]
@@ -551,12 +531,10 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:soft_hamiltonian_mpo_scale_free_bond}
-    Put $p=\varepsilon'-10$, so that $0\le\varepsilon_J-p\le20$, and let $h$ be
-    the soft truncation of order $4$ and height $60$. It is monotone, so
-    $h(H_J-p)$ has least eigenvalue $h(\varepsilon_J-p)$, and
-    $|h(x)-x|\le\frac14$ on $[0,20]$. Its norm is bounded independently of $H$
-    and $J$. The cluster expansion approximates it by a matrix product operator
-    of the stated bond dimension to within $\frac18$, and the least eigenvalue moves by no more than the error in norm.
+    Put $p=\varepsilon'-10$, so $0\le\varepsilon_J-p\le20$. The soft truncation $h$ is monotone with
+    $|h(x)-x|\le\frac14$ on $[0,20]$, so $\lambda_{\min}(h(H_J-p))=h(\varepsilon_J-p)$, and its norm is bounded
+    independently of $H$ and $J$. The cluster expansion gives $Z$ within $\frac18$ of it, which moves the least
+    eigenvalue by at most $\frac18$.
 \end{proof}
 
 \begin{theorem}[The energy estimates along the merge tree]
@@ -604,25 +582,17 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:alvv_centered_regional_energy,thm:alvv_regional_improving_family}
-    Let $z$ be the least eigenvalue of $Z$ and $x=\varepsilon_J-(\varepsilon'-10)-z$,
-    so $|x|<\frac12$. In a ground state $g$ of $H$ the energy of $J$ is at most
-    $\varepsilon_J+2$, since only two bonds leave $J$, and
-    $Z\le H_J-(\varepsilon'-10)+\frac18$. So $Z-z\ge0$ has expectation at most
-    $x+\frac{17}8$ in $g$ and norm at most $288$. Projecting $g$ to the vectors
-    whose component in $J$ lies in $V$ removes at most the fraction $\delta$ of
-    its norm squared, and the projected vector has expectation at most
-    $\frac{1}{1-\delta}\bigl(\frac43(x+\frac{17}8)+1152\,\delta\bigr)<x+\frac92$.
-    This bounds $\lambda-z$ and gives the upper bound; the lower one follows
-    from $\lambda\ge z$.
-
-    Item~2 composes the two comparisons with the improvement:
-    $2(\frac15+10^{-4})<1$ is the viability for $\mathcal T_{\mathrm{hi}}$, and
-    $\Delta<10^{-5}$. For item~3, the energies satisfy
-    $\varepsilon_{J_1}+\varepsilon_{J_2}\le\varepsilon_{J_1\cup J_2}
-    \le\varepsilon_{J_1}+\varepsilon_{J_2}+1$. If both estimates lie in their
-    intervals, then
-    $-9<\varepsilon_{J_1\cup J_2}-(\varepsilon'_1+\varepsilon'_2)<2$,
-    so item~1 applies to the union.
+    (1) Let $z=\lambda_{\min}(Z)$ and $x=\varepsilon_J-(\varepsilon'-10)-z$, so $|x|<\frac12$. As two bonds leave
+    $J$, a ground state $g$ of $H$ has energy at most $\varepsilon_J+2$ on $J$. As
+    $Z\le H_J-(\varepsilon'-10)+\frac18$, $Z-z\ge0$ has expectation at most $x+\frac{17}8$ in $g$, and norm at
+    most $288$. Projecting the $J$ component of $g$ to $V$ removes at most $\delta$ of its squared norm, so
+    \[
+    0\le\lambda-z\le\tfrac{1}{1-\delta}\bigl(\tfrac43(x+\tfrac{17}8)+1152\,\delta\bigr)<x+\tfrac92 .
+    \]
+    (2) Compose the two comparisons with the improvement, as $2(\frac15+10^{-4})<1$ and $\Delta<10^{-5}$.
+    (3) As $\varepsilon_{J_1}+\varepsilon_{J_2}\le\varepsilon_{J_1\cup J_2}
+    \le\varepsilon_{J_1}+\varepsilon_{J_2}+1$, estimates in their intervals give
+    $-9<\varepsilon_{J_1\cup J_2}-(\varepsilon'_1+\varepsilon'_2)<2$; use~(1).
 \end{proof}
 
 \begin{theorem}[An operator of small norm cannot have the energy of an interval]
@@ -640,12 +610,9 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
     satisfies $\|X\|>C(\log n)^a$.
 \end{theorem}
 \begin{proof}\leanok
-    Let each term have eigenvalue $\frac12$ when its right site (for the first
-    term, both sites) is in state $0$, and eigenvalue $1$ otherwise. Every site
-    not in state $0$ costs at least $\frac12$, and the $n-3$ terms inside the
-    interval each contribute $\frac12$ to $\varepsilon_J$. Finally
-    $\|X\|\ge|\langle\psi,X\psi\rangle|>(n-4)/2$, which exceeds every power of
-    $\log n$.
+    Let each term be $\frac12$ when its right site (for the first term, both sites) is in state $0$, and $1$
+    otherwise. A site not in state $0$ costs at least $\frac12$, and the $n-3$ terms in the interval give
+    $\varepsilon_J$. Moreover $\|X\|\ge|\langle\psi,X\psi\rangle|>(n-4)/2$.
 \end{proof}
 
 \begin{theorem}[Efficient approximate ground-space projectors, low density]
@@ -679,8 +646,8 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
     Theorem~\ref{thm:alvv_centered_regional_energy}.
 
     This is~\cite[Theorem~5.9, lines 1424--1437]{Arad2016RigorousRG}, without
-    its running time and with its energy statement corrected. Assumption (LD) is
-    not needed here. In the source the operator determining the energy is not
+    its running time and assumption (LD), and with its energy statement corrected. In the
+    source the operator determining the energy is not
     centred, which Theorem~\ref{thm:alvv_regional_energy_norm_counterexample}
     excludes, and its least energy is taken over $\mathcal T_-$, which
     Theorem~\ref{thm:restricted_regional_energy_counterexample} excludes for
@@ -730,12 +697,8 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:alvv_regional_improving_family,thm:alvv_centered_regional_energy}
-    Apply Theorem~\ref{thm:alvv_regional_improving_family} with $\eta_{\max}=1$,
-    buffer $w=g/6$ and cutoff $\eta=g/2$. Since $g/2<\gamma$, both $G(\eta)$ and
-    $G(\eta-3w)=G(0)$ are the ground space. It is close to
-    $\mathcal T_{\mathrm{hi}}$ with loss less than one, so
-    $\dim\mathcal T_{\mathrm{hi}}\le\dim G(0)$, and likewise
-    $\dim G(0)\le\dim\mathcal T_{\mathrm{lo}}$. As
-    $\mathcal T_{\mathrm{lo}}\subseteq\mathcal T_{\mathrm{hi}}$, the two windows
-    coincide, and $\mathcal T$ is their common value.
+    Apply Theorem~\ref{thm:alvv_regional_improving_family} with $\eta_{\max}=1$, $w=g/6$ and $\eta=g/2<\gamma$, so
+    $G(\eta)=G(\eta-3w)=G(0)$ is the ground space. Closeness with loss less than one gives
+    $\dim\mathcal T_{\mathrm{hi}}\le\dim G(0)\le\dim\mathcal T_{\mathrm{lo}}$. As
+    $\mathcal T_{\mathrm{lo}}\subseteq\mathcal T_{\mathrm{hi}}$, both are one space $\mathcal T$.
 \end{proof}

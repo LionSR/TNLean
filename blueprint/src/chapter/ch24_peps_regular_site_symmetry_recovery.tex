@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{a}{peps, gray}
+    \tndeclare{e}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Equality of virtual images under a $G$-injective map]%
     \label{thm:peps_g_injective_image_equality}
     \lean{TNLean.PEPS.IsGInjective.averageMap_eq_iff_apply_eq}
@@ -27,20 +32,14 @@
     configuration $\eta\in G^I$, and suppose that the corresponding
     site map is $G$-injective for simultaneous left translation.
     Then $a(\eta)=a(\theta)$ if and only if
-    $\eta=g\theta$ for some $g\in G$. This is an auxiliary
-    reconstruction consequence of
+    $\eta=g\theta$ for some $g\in G$. See
     \cite[Definition~5.1]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_image_equality,def:peps_regular_site_gram,thm:peps_regular_site_gram}
-    Write $\delta_\eta$ for the coordinate vector at $\eta$.
-    Equality of the physical vectors gives
-    $\Pi\delta_\eta=\Pi\delta_\theta$. The matrix entry
-    $\Pi_{\eta,\eta}=|G|^{-1}$ is nonzero, whereas
-    $\Pi_{\eta,\theta}=0$ if $\eta$ and $\theta$ lie in distinct
-    translation orbits. Thus the configurations lie in the same
-    orbit. The converse is the virtual invariance of the site map.
+    If $a(\eta)=a(\theta)$, then $\Pi\delta_\eta=\Pi\delta_\theta$; but $\Pi_{\eta,\eta}=|G|^{-1}$, and
+    $\Pi_{\eta,\theta}=0$ for distinct orbits. The converse is virtual invariance.
 \end{proof}
 
 \begin{lemma}[Recovering the group of simultaneous virtual relabellings]%
@@ -52,18 +51,15 @@
     suppose that $I$ has at least two elements. A map $e:G\to G$
     satisfies $a(e\circ\eta)=a(\eta)$ for every configuration $\eta$
     if and only if there exists $g\in G$ with $e(h)=gh$ for every
-    $h\in G$. In particular, the simultaneous permutations of
-    group labels that preserve the site tensor are exactly the
-    left translations.
+    $h\in G$. For four legs the condition reads
+    \begin{tnmath}
+        \[ \tn[lattice]{ & e & \\ e & a : up & e \\ & e & } = \tn[lattice]{ a }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_site_orbit_detection,thm:peps_regular_site_gram}
-    Choose distinct $i,j\in I$ and fix $h\in G$. Let $\eta_j=h$
-    and $\eta_k=1$ for $k\ne j$. By
-    Lemma~\ref{thm:peps_regular_site_orbit_detection}, there exists
-    $g_h\in G$ with $e\circ\eta=g_h\eta$. Evaluation at $i$ gives
-    $g_h=e(1)$, and evaluation at $j$ gives $e(h)=e(1)h$.
-    Conversely, each left translation preserves the site tensor by
-    its virtual invariance.
+    For $i\ne j$ let $\eta_j=h$ and $\eta_k=1$ for $k\ne j$.
+    Lemma~\ref{thm:peps_regular_site_orbit_detection} gives $e\circ\eta=g_h\eta$, so $g_h=e(1)$ at $i$ and
+    $e(h)=e(1)h$ at $j$.
 \end{proof}

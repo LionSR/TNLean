@@ -356,13 +356,11 @@ theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
       1 - ‖mpvOverlap (polarPosTensor (Kraus.block A q)) (fixedPointTensor σ) M‖ ≤
         C * (M * (Real.exp (-γ / correlationLength lam₂) ^ 2) ^ q) *
           Real.exp (C * (M * (Real.exp (-γ / correlationLength lam₂) ^ 2) ^ q)) := by
-  have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨Kt, hKt, hT⟩ := exists_norm_map_polarPosTensor_sub_le A hN hA hσ htr hfix hlam hγ0 hγ
     (transferMatrixLM ∘ₗ mixedMapLMLeft (fixedPointTensor σ))
   obtain ⟨Kι, hKι, hι⟩ := exists_norm_map_polarPosTensor_sub_le A hN hA hσ htr hfix hlam hγ0 hγ
     (sqrtWeightLM (n := D * D) σ)
   set x := Real.exp (-γ / correlationLength lam₂)
-  have hx0 : 0 ≤ x := (Real.exp_pos _).le
   set trL := LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ)
   obtain ⟨C, hC, hG⟩ := IsIdempotentElem.exists_norm_trace_pow_sub_one_le_sq
     (isIdempotentElem_transferMatrix_fixedPointTensor hσ.posSemidef htr)
@@ -410,7 +408,6 @@ theorem exists_norm_mpvState_sq_sub_norm_mpvOverlap_sq_le (A : MPSTensor d D)
       ‖mpvState (polarPosTensor (Kraus.block A q)) 1‖ ^ 2 -
           ‖mpvOverlap (polarPosTensor (Kraus.block A q)) (fixedPointTensor σ) 1‖ ^ 2 ≤
         K * (Real.exp (-γ / correlationLength lam₂) ^ 2) ^ q := by
-  have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨Kμ, hKμ, hμ⟩ := exists_norm_map_polarPosTensor_sub_le A hN hA hσ htr hfix hlam hγ0 hγ
     (mpvStateOneLM (n := D * D) (D := D))
   refine ⟨Kμ ^ 2, by positivity, fun q => ?_⟩

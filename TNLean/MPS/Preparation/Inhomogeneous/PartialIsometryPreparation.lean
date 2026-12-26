@@ -31,7 +31,7 @@ turns the range into the span of the first inputs, the sequential factorization 
 inputs gives a staircase, and a gate on the input pair undoes the change of basis
 (`MPSPreparation.exists_blockUnitary_of_equiv_mul`). Since `B_k = W_k P_k` with `W_k` an
 isometry, `|φ_N⟩ = (⊗ₖ W_k) |φ_pos⟩` and the isometries preserve the overlap
-(`MPSPreparation.inner_blockMatVector_chainState_normalize`), so the prepared state
+(`MPSPreparation.inner_blockMatVector_normalizedChainState`), so the prepared state
 `(⊗ₖ W_k) |Ω⟩` has error exactly `ε(Ω, φ_pos)` against `|φ_N⟩`, with no injectivity
 (`MPSPreparation.exists_isPreparedInDepth_inhomogeneous_isometricExtension`,
 `MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable`). Since `W_k Π_k = V_k`,
@@ -44,7 +44,7 @@ and the state is a product vector. See `docs/paper-gaps/mswc24_inhomogeneous_sco
 
 ## Main results
 
-* `MPSPreparation.inner_blockMatVector_chainState_normalize` — isometric extensions preserve the
+* `MPSPreparation.inner_blockMatVector_normalizedChainState` — isometric extensions preserve the
   overlap.
 * `MPSPreparation.exists_isPreparedInDepth_blockMatVector_of_bondDim_one` — depth `0` for `D = 1`.
 * `MPSPreparation.exists_isPreparedInDepth_blockMatVector` — preparation in depth `O(L)` for chains
@@ -157,9 +157,9 @@ theorem exists_blockUnitary_isometricExtension (hd : 0 < d)
   obtain ⟨C, hC⟩ := exists_blockUnitary_of_equiv_mul hd hr₁ hdig hD (virtualPairEquiv D)
   refine ⟨C, fun q hq A => ?_⟩
   obtain ⟨n, rfl⟩ : ∃ n, q = n + 1 := ⟨q - 1, by omega⟩
-  set B := MPSChainTensor.eval A with hBdef
+  set B := MPSChainTensor.eval A
   set V := polarIsoMatrix B with hV
-  set E := polarSupportMatrix B with hEdef
+  set E := polarSupportMatrix B
   obtain ⟨r, T, hr, hT, hET⟩ := Matrix.exists_unitary_mul_diagonal_of_isHermitian
     (isHermitian_polarSupportMatrix B) (polarSupportMatrix_mul_self B)
   set Λ : Matrix (Fin (D * D)) (Fin (D * D)) ℂ := diagonal fun y => if y.val < r then 1 else 0
@@ -281,21 +281,23 @@ theorem chainState_eq_blockMatVector {A : MPSChainTensor (Fin d) (Fin D) N} (hN 
   simp only [chainPosState_apply]
 
 /-- **Isometric extensions preserve the overlap.** If every `W_k` is an isometry with
-`W_k Π_k = V_k`, then for every family of pairs, `⟨(⊗ₖ W_k) Ω, φ_N⟩ = ⟨Ω, φ_pos⟩`, where `φ_N`
-and `φ_pos` are the normalized states. The identity holds for every chain, with the convention
+`W_k Π_k = V_k`, then `⟨(⊗ₖ W_k) Ω, φ_N⟩ = ⟨Ω, φ_pos⟩` for every vector `Ω`, where `φ_N` and
+`φ_pos` are the normalized states. The identity holds for every chain, with the convention
 `0⁻¹ = 0`; it is an identity of overlaps with normalized states when `φ_pos ≠ 0`, equivalently
 `φ_N ≠ 0`. No injectivity is assumed.
 
-arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS": the scheme has "error
-`ε(Ω, φ_pos)`"; Supplemental Material, "Proof of Lemma 1 and extension to non-normal tensors",
-`V†V = Π`. -/
-theorem inner_blockMatVector_chainState_normalize {A : MPSChainTensor (Fin d) (Fin D) N}
+For a product of pairs `Ω` this is arXiv:2307.01696, paragraph "Inhomogeneous short-range
+correlated MPS": the scheme has "error `ε(Ω, φ_pos)`"; Supplemental Material, "Proof of Lemma 1
+and extension to non-normal tensors", `V†V = Π`. For coherent sums of site-dependent pair
+products: eqs. (18), (19), and the concluding inhomogeneous remark in "Long-range MPS using
+measurements". -/
+theorem inner_blockMatVector_normalizedChainState (A : MPSChainTensor (Fin d) (Fin D) N)
     (hN : ∑ k, ℓ k = N) {W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ}
     (hWi : ∀ k, (W k).IsIsometry)
     (hW : ∀ k, W k * polarSupportMatrix (chainBlockTensor A hN k) =
-      polarIsoMatrix (chainBlockTensor A hN k)) (ω : Fin M → Fin D × Fin D → ℂ) :
-    ⟪blockMatVector W hN (pairFamilyVector ω), (‖chainState A‖ : ℂ)⁻¹ • chainState A⟫_ℂ =
-      ⟪pairFamilyVector ω, (‖chainPosState A hN‖ : ℂ)⁻¹ • chainPosState A hN⟫_ℂ := by
+      polarIsoMatrix (chainBlockTensor A hN k)) (Ω : MPVSpace (Fin (D * D)) M) :
+    ⟪blockMatVector W hN Ω, (‖chainState A‖ : ℂ)⁻¹ • chainState A⟫_ℂ =
+      ⟪Ω, (‖chainPosState A hN‖ : ℂ)⁻¹ • chainPosState A hN⟫_ℂ := by
   rw [norm_chainState_eq A hN, chainState_eq_blockMatVector hN hW, ← blockMatVector_smul,
     inner_blockMatVector hN hWi]
 
@@ -329,12 +331,7 @@ private theorem exists_product_isometricExtension_of_bondDim_one (hd : 0 < d) {q
     · exact h
     · intro j _ hj; exact absurd (h1 j) hj
     · simp
-  have h01 : E 0 0 = 0 ∨ E 0 0 = 1 := by
-    have hfac : E 0 0 * (E 0 0 - 1) = 0 := by linear_combination hEE
-    rcases mul_eq_zero.mp hfac with h | h
-    · exact Or.inl h
-    · exact Or.inr (sub_eq_zero.mp h)
-  rcases h01 with hE0 | hE1
+  rcases IsIdempotentElem.eq_zero_or_one hEE with hE0 | hE1
   · have hEzero : E = 0 := by
       ext i j
       rw [h1 i, h1 j]
@@ -486,7 +483,6 @@ theorem exists_isPreparedInDepth_blockMatVector (d D : ℕ) (hd : 2 ≤ d) :
     have hdig : Function.Injective dig := dig.injective
     obtain ⟨Cb, hCb⟩ :=
       exists_blockUnitary_isometricExtension hd0 hr₁ hdig (by omega : 0 < D)
-    have : NeZero (r₁ + r₁) := ⟨by omega⟩
     obtain ⟨Kw, hKw⟩ : ∃ Kw, ∀ X : Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ,
         X ∈ unitary (Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ) →
           IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (r₁ + r₁))) Kw X :=
@@ -543,7 +539,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_isometricExtension (d D : ℕ)
     (sum_star_padPairs_mul_self A ℓ hω) L hℓ hL
   refine ⟨W, hWi, hW, ?_, hprep, ?_⟩
   · rw [norm_blockMatVector hN hWi, norm_pairFamilyVector (sum_star_padPairs_mul_self A ℓ hω)]
-  · rw [state_eq_chainState, inner_blockMatVector_chainState_normalize hN hWi hW]
+  · rw [state_eq_chainState, inner_blockMatVector_normalizedChainState _ hN hWi hW]
 
 open VaryingBondChain in
 /-- From pair approximability with error `δ`, the normalized state of the chain has unit norm and

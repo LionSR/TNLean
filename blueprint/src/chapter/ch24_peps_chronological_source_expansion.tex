@@ -1,12 +1,13 @@
 \section{Chronological partial source expansions}
 
-We follow the chronological expansion in
-\cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS},
-\texttt{04-compression.tex}, lines 342--434. Each gate has its own
-participating parties and the common source data constructed above.
-This section establishes the exact partial expansion and
-its scalar cost. The estimate for corrected source operators requires
-the subsequent separation and second-moment arguments.
+\begin{tntensors}
+    \tndeclare{G_1}{gate, blue, wide=2}
+    \tndeclare{G_2,G_3}{gate, gray, wide=2}
+    \tndeclare{M_{1,\xi}}{gate, orange, wide=2}
+\end{tntensors}
+
+The exact partial expansion and its scalar cost follow \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS},
+\texttt{04-compression.tex}, lines 342--434.
 
 \begin{definition}[A chronological composition]
     \label{def:peps_source_circuit}
@@ -81,6 +82,11 @@ the subsequent separation and second-moment arguments.
     and grouping exterior owners via Definition~\ref{def:peps_affected_owner})
     with coefficient $c_\xi=\prod_{g\in\mathcal G_{\mathcal A}}c_{g,\xi_g}$ and
     weighted sum $\sum_{\xi\in\Xi_{\mathcal A}}c_\xi W_\xi$.
+    For four parties, gates $G_1$ on $\{1,2\}$, $G_2$ on $\{3,4\}$ and $G_3$ on $\{2,3\}$ in this order, read from below upwards, and $\mathcal A=\{1\}$,
+    only $G_1=\sum_{\xi}c_{1,\xi}M_{1,\xi}$ is replaced, and the three exterior parties have one owner:
+    \begin{tnmath}
+        \[ W=\tn{ | & G_3 & & | \\ G_1 & & G_2 & }\,,\qquad W_\xi=\tn{ : region, blue, label=none \on (2,1)..(4,2) \\ | & G_3 & & | \\ M_{1,\xi} & & G_2 & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Allowed partial branches and their retained sources]
@@ -98,14 +104,11 @@ the subsequent separation and second-moment arguments.
     vectors preserved).
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_affected_source_occurrences,thm:peps_prepared_gate_properties,thm:peps_grouped_block_map,thm:peps_grouped_gate_sum}
-    Induct on the composition using Lemmas~\ref{thm:peps_prepared_gate_properties},
-    \ref{thm:peps_grouped_gate_sum}, \ref{thm:peps_grouped_block_map}, and
-    \ref{thm:peps_affected_source_occurrences}: untouched gates are contractions
-    on exterior memory, and exterior-endpoint pairs become local normalized
-    preparations under owner grouping.
+    Induct on the composition (Lemmas~\ref{thm:peps_prepared_gate_properties}, \ref{thm:peps_grouped_gate_sum},
+    \ref{thm:peps_grouped_block_map}, \ref{thm:peps_affected_source_occurrences}): untouched gates are contractions on
+    exterior memory, and owner grouping makes exterior-endpoint pairs local normalized preparations.
 \end{proof}
 
 \begin{lemma}[Exact chronological operator identity]
@@ -117,22 +120,18 @@ the subsequent separation and second-moment arguments.
     \leanok
     \uses{def:peps_partial_source_choices}
     With $I_a,I_b$ the isometries identifying the input and output memories with
-    their grouped-owner memories,
-    \begin{align}
-        \left(\sum_{\xi\in\Xi_{\mathcal A}}c_\xi W_\xi\right)I_a
-         & = I_bW.
-        \label{eq:peps_partial_source_evaluation}
-    \end{align}
+    their grouped-owner memories $\widetilde{\mathcal H}_a$ and $\widetilde{\mathcal H}_b$, the diagram commutes:
+    \begin{tnmath}
+        \[ \diagram[gap=2.4]{ \mathcal H_a & \mathcal H_b \\ \widetilde{\mathcal H}_a & \widetilde{\mathcal H}_b \\ W : above \wire (1,2), (2,2) \\ I_a : left \wire (1,2), (1,1) \\ I_b : right \wire (2,2), (2,1) \\
+            {\sum_{\xi\in\Xi_{\mathcal A}}c_\xi W_\xi} : below \wire (1,1), (2,1) } \]
+    \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_grouped_gate_sum,thm:peps_grouped_block_map,def:peps_source_circuit}
-    By Lemma~\ref{thm:peps_grouped_gate_sum}, summing $\xi_g\in\Xi_g$ at
-    $g\in\mathcal G_{\mathcal A}$ recovers the gate operator, while
-    $g\notin\mathcal G_{\mathcal A}$ already carries its aggregate operator;
-    inducting over consecutive compositions and idle-register extensions gives
-    (\ref{eq:peps_partial_source_evaluation}).
+    Summing over $\xi_g\in\Xi_g$ recovers the gate at $g\in\mathcal G_{\mathcal A}$ (Lemma~\ref{thm:peps_grouped_gate_sum});
+    $g\notin\mathcal G_{\mathcal A}$ carries its aggregate operator. Such squares compose, and idle registers tensor them with
+    the identity.
 \end{proof}
 
 \begin{lemma}[Local contributions to the scalar cost]
@@ -211,11 +210,9 @@ the subsequent separation and second-moment arguments.
     vector; hence the surviving source-register layout is independent of $\xi$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_partial_source_inventory,thm:peps_affected_source_occurrences}
-    Induct on the composition using Lemmas~\ref{thm:peps_partial_source_inventory}
-    and \ref{thm:peps_affected_source_occurrences}: disjoint occurrence sets
-    preserve duplicate-freeness under concatenation, and owner grouping drops a
-    slot $e\in\mathcal E$ precisely when both endpoints lie outside $\mathcal A$.
+    Induct on the composition (Lemmas~\ref{thm:peps_partial_source_inventory},
+    \ref{thm:peps_affected_source_occurrences}): occurrence sets are disjoint, so concatenation creates no duplicates, and owner
+    grouping drops $e\in\mathcal E$ precisely when both endpoints lie outside $\mathcal A$.
 \end{proof}

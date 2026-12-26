@@ -5,16 +5,15 @@
 \label{sec:mpo_crossing_metric}
 
 Two block-injective tensors with the same $L$-symbols are joined by the
-mixed interpolation of~\cite[Section~5]{GarreRubio2023MPOSym}. Common
-operators act on it exactly. For the parent Hamiltonian to commute with
-them, their adjoints must act as well, and for the printed crossing letters
-they need not~\cite{gap:glm23_mixed_path_parent_commutation}. This section
-corrects the path by a change of basis of the crossing letters. The idea has
-three steps. The transfer eigenvectors of the endpoints convert action maps
-into action maps of the adjoint operators. In the inner product on the
-crossing letters given by the same eigenvectors, the adjoint of the common
-operator is again a common operator. An operator that acts together with its
-adjoint commutes with the parent interaction.
+mixed interpolation of~\cite[Section~5]{GarreRubio2023MPOSym}, on which common
+operators act exactly. An operator that acts together with its adjoint
+commutes with the parent interaction, but for the printed crossing letters the
+adjoints of the common operators need not
+act~\cite{gap:glm23_mixed_path_parent_commutation}. This section corrects the
+path by a change of basis of the crossing letters. The transfer eigenvectors of
+the endpoints convert action maps into action maps of the adjoint operators,
+and in the inner product they define on the crossing letters the adjoint of
+the common operator is again a common operator.
 
 Throughout, the letters of $A=\bigoplus_xA_x$, $x\in\Fin s$, span
 $\prod_x\MN{D_x}$ and $D_x>0$. The operator tensors $T_a$ have action
@@ -43,13 +42,14 @@ whose operators with arbitrary boundary are the adjoints of those of $T_a$.
     number of sites the canonical parent interaction of $\bigoplus_xA_x$ commutes with
     $T_a$ closed by any boundary matrix.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The operators and their adjoints preserve the local ground space. Hence
-    they preserve its orthogonal complement and commute with the projection
-    onto it.
+\begin{proof}\leanok
+    The operators and their adjoints preserve the local ground space, so they commute with its projection.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A_x}{mps, gray}
+    \tndeclare{\rho_x,\Lambda_x}{matrix, yellow}
+\end{tntensors}
 \begin{lemma}[Transfer eigenvectors]
     \label{lem:mpo_transfer_metric}
     \lean{MPSTensor.MPOSymmetry.exists_transferMetric,
@@ -59,27 +59,24 @@ whose operators with arbitrary boundary are the adjoints of those of $T_a$.
     \uses{def:mpo_acts_with_adjoint,def:mposym_fusion_ring}
     There are $r_x>0$ and positive definite $\rho_x,\Lambda_x$ with
     $\tr(\Lambda_x\rho_x)=1$ and
-    \begin{align}
-        \sum_iA_x^i\rho_x(A_x^i)^\dagger    & =r_x\rho_x, &
-        \sum_i(A_x^i)^\dagger\Lambda_xA_x^i & =r_x\Lambda_x.
-        \label{eq:mpo_transfer_metric}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ A_x & \rho_x) \\ \bar A_x & } = r_x\, \tn{ - & \rho_x) \\ - & }, \qquad
+            \tn{ (\Lambda_x & A_x \\ & \bar A_x } = r_x\, \tn{ (\Lambda_x & - \\ & - }.
+            \label{eq:mpo_transfer_metric}
+        \end{equation}
+    \end{tnmath}
     If $T$ acts with adjoints, then $r_x=r_y$ whenever $M_{a,x}^y>0$ for
     some $a$. The same holds if the $T_a$ are normal tensors of positive bond
     dimension that act exactly, the $M_a$ represent a fusion ring whose unit
     fixes every block, and the periodic adjoint of each operator is the
     operator of the dual label.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mposym_nimrep_pos_eigenvector}
-    The first claim is the Perron--Frobenius theorem for the transfer map of
-    an injective tensor. An intertwiner between the transfer maps of $x$ and
-    $y$ gives $r_x\leq r_y$, and the adjoint action gives the reverse. Over a
-    fusion ring the relation ``some label takes $x$ to $y$'' is symmetric.
-    Indeed, the module has positive common left and right eigenvectors, and
-    pairing them on the set of blocks reached from $y$ leaves no transition
-    that enters this set from outside.
+    The first claim is Perron--Frobenius. An intertwiner between transfer maps gives $r_x\leq r_y$, the adjoint
+    action the reverse. Over a fusion ring ``some label takes $x$ to $y$'' is symmetric, because the module has positive common left
+    and right eigenvectors: no transition enters the set of blocks reached from $y$.
 \end{proof}
 
 \begin{theorem}[The adjoint action maps]
@@ -100,16 +97,11 @@ whose operators with arbitrary boundary are the adjoints of those of $T_a$.
     for a single block $x$ would destroy
     $\widehat V_{yx\mu}\widehat W_{yx\mu}=\Id$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Evaluate $\sum_i(T_aA_x)^iY(A_y^i)^\dagger$ in two ways: let $T_a$ act on
-    $A_x$, or let $T_a^\ast$ act on $A_y$. This gives an intertwiner of
-    transfer maps. Since the eigenvalues agree and the eigenvector
-    in~(\ref{eq:mpo_transfer_metric}) is unique, it carries $\rho_y$ to a
-    combination of the synthesis maps times $\rho_x$. The biorthogonality of
-    the given maps identifies the synthesis maps of the adjoint action, up to
-    a change of basis in the multiplicity space, with $\widehat W$. The same
-    argument for transposed letters gives $\widehat V$.
+\begin{proof}\leanok
+    Evaluating $\sum_i(T_aA_x)^iY(A_y^i)^\dagger$ with $T_a$ on $A_x$ and with $T_a^\ast$ on $A_y$ gives an
+    intertwiner of transfer maps with equal eigenvalues. By uniqueness in~(\ref{eq:mpo_transfer_metric}) it
+    carries $\rho_y$ to a combination of the synthesis maps times $\rho_x$, so by biorthogonality the adjoint
+    synthesis maps are $\widehat W$ up to a multiplicity gauge. Transposed letters give $\widehat V$.
 \end{proof}
 
 \subsection{The crossing metric}
@@ -164,24 +156,19 @@ $\mathbb C^{d_1}$.
               $\gamma\in[0,1]$, for every boundary matrix.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_metric_adjoint_maps,lem:mpo_adjoint_action_commutes,lem:mpo_joint_mixed_mpo}
-    On a crossing sector the common operator is
-    $\sum_\mu W_{0,xy\mu}\otimes V_{1,xy\mu}$ in the two bond indices of the
-    letter. Its adjoint, conjugated by
-    $\rho_0^{\mathsf T}\otimes\Lambda_1$, is
-    $\sum_\mu\widehat W_{0,yx\mu}\otimes\widehat V_{1,yx\mu}$
-    by~(\ref{eq:mpo_metric_adjoint_maps}). This is~(1). Both the common
-    operator and $T_a^\sharp$ act exactly on the mixed interpolation, so
-    Lemma~\ref{lem:mpo_adjoint_action_commutes} gives~(2) for
-    $0<\gamma<1$. Continuity gives the endpoints.
+    On a crossing sector the common operator is $\sum_\mu W_{0,xy\mu}\otimes V_{1,xy\mu}$. Its adjoint,
+    conjugated by $\rho_0^{\mathsf T}\otimes\Lambda_1$, is
+    $\sum_\mu\widehat W_{0,yx\mu}\otimes\widehat V_{1,yx\mu}$ by~(\ref{eq:mpo_metric_adjoint_maps}): this is~(1).
+    Both act exactly on the mixed interpolation, so Lemma~\ref{lem:mpo_adjoint_action_commutes}
+    gives~(2), by continuity also at the endpoints.
 \end{proof}
 
 \begin{theorem}[Gap of the rotated path]
     \label{thm:mpo_rotated_path_gap}
     \lean{MPSTensor.MPOSymmetry.ker_hamiltonian_translationInvariant_rotatedJointMixedInteraction,
-        MPSTensor.MPOSymmetry.linearIndependent_mpv_rotatedJointMixedInterpolation,
+        MPSTensor.MPOSymmetry.blockPeriodicMpvMapES_rotatedJointMixedInterpolation_injective,
         MPSTensor.MPOSymmetry.continuous_rotatedJointMixedInteraction,
         MPSTensor.MPOSymmetry.exists_uniform_rotatedJointMixedInteraction_gap}
     \leanok
@@ -192,16 +179,11 @@ $\mathbb C^{d_1}$.
     $RA(\gamma)$, and one $\delta>0$ bounds the gap from below for all
     $\gamma\in[0,1]$ and all ring lengths.
 \end{theorem}
-\begin{proof}
-    \leanok
-    In the interior $RA(\gamma)$ is block injective. At an endpoint, a
-    configuration without locally excited pairs has crossing letters at most
-    at the two ends of an open interval. On these configurations $R^{\otimes N}$
-    differs from the identity at two sites at most, so the known gap for
-    $R=\mathbb 1$ passes to $R$ with a constant that does not depend on
-    $N$; all other configurations cost at least a fixed energy. The gap of
-    long open intervals implies the gap of the rings, and compactness of
-    $[0,1]$ makes it uniform.
+\begin{proof}\leanok
+    In the interior $RA(\gamma)$ is block injective. At an endpoint, locally excited pairs cost a fixed energy; without them crossing
+    letters occur only at the ends of an open interval, so $R^{\otimes N}$ differs from the identity
+    at two sites at most, and the gap for $R=\mathbb 1$ passes to $R$ uniformly in $N$. Long intervals give the rings,
+    compactness uniformity in $\gamma$.
 \end{proof}
 
 \subsection{Classification}
@@ -226,18 +208,12 @@ $\mathbb C^{d_1}$.
     $L$-symbols agree up to a permutation of the blocks and a change of basis
     in the multiplicity spaces.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_mb_embedded_invariance_and_necessity,thm:mpo_rotated_path_symmetric,thm:mpo_rotated_path_gap,lem:mpo_joint_mixed_mpo,lem:mpo_adjoint_action_commutes,lem:mpo_mb_fusion_endpoint_embedding_props,lem:mpo_common_operator_normal}
-    Necessity is Lemma~\ref{lem:mpo_mb_embedded_invariance_and_necessity}. For
-    the converse, a permutation of the blocks and a change of the action maps
-    make the $L$-symbols equal. Then the common operators fuse with the
-    original multiplicities and satisfy the $F$-move, and they are normal. The
-    path is the segment from the canonical parent of $A_0$ to $h_R(0)$, then
-    $h_R$, then the segment from $h_R(1)$ to the canonical parent of $A_1$.
-    The two interactions at the ends of a segment are positive and have the
-    same ground space on every ring, so the smaller of their gaps bounds the
-    gap along the segment. All pieces commute with the common operators.
+    Necessity is Lemma~\ref{lem:mpo_mb_embedded_invariance_and_necessity}. Conversely, permute blocks and change action maps to make
+    the $L$-symbols equal. The common operators are then normal, fuse with the original
+    multiplicities, satisfy the $F$-move and commute with the path: $h_R$, joined by segments to the canonical parents of $A_0$ and
+    $A_1$. The ends of a segment are positive with equal ground spaces, so the smaller gap bounds it.
 \end{proof}
 
 \begin{corollary}[Phases with an anomalous finite-group symmetry]

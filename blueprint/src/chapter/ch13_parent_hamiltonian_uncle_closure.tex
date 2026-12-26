@@ -1,3 +1,14 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{R}{mps, orange, right[blue]}                 % the walls between the two blocks
+    \tndeclare{L}{mps, orange, left[blue]}
+    \tndeclare{X_{11}}{matrix}                              % the blocks of a boundary matrix
+    \tndeclare{X_{22}}{matrix, bond[blue]}
+    \tndeclare{X_{12}}{matrix, right[blue]}
+    \tndeclare{X_{21}}{matrix, left[blue]}
+\end{tntensors}
+
 \subsection{Periodic closure of the single-wall spaces}
 
 \begin{lemma}[Cyclic boundary trace coefficients]
@@ -16,23 +27,15 @@
     $\alpha,\beta$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Taking $M=I$ gives $X=Y$ by nondegeneracy of the ordinary trace
-    pairing. Let $P_1=\operatorname{diag}(I,0)$ be the first sector
-    identity and $E_R=(0,R,0,0)$ an off-diagonal block. Then
-    \begin{align}
-        P_1\star E_R & =E_R, & E_R\star P_1 & =0,
-        \label{eq:uncle_cyclic_offdiagonal_products}
-    \end{align}
-    so cyclicity of the pairing gives $\operatorname{tr}(E_RX)=0$ for every
-    $R$. Trace nondegeneracy therefore kills the lower off-diagonal block
-    of $X$; the second sector identity treats the upper block in the same
-    way.
-    On either diagonal sector, cyclicity says
-    $\operatorname{tr}(PQX)=\operatorname{tr}(QPX)$. Trace
-    nondegeneracy makes $X$ commute with every sector matrix, so each
-    diagonal block is scalar.
+\begin{proof}\leanok
+    Taking $M=I$ gives $X=Y$. For $P_1=\operatorname{diag}(I,0)$ and $E_R=(0,R,0,0)$, $P_1\star E_R=E_R$ and
+    $E_R\star P_1=0$, so $\operatorname{tr}(E_RX)=0$ for every $R$. With the second sector both off-diagonal blocks
+    of $X$ vanish. On either diagonal sector
+    \begin{tnmath}
+        \[ \tn[trace]{ P & Q & X } = \tn[trace]{ Q & P & X } \quad\text{for all } Q
+            \qquad\Longrightarrow\qquad \tn{ X & P } = \tn{ P & X }, \]
+    \end{tnmath}
+    so the block is scalar.
 \end{proof}
 
 \begin{lemma}[Scalar boundaries are the periodic sector vectors]
@@ -42,15 +45,25 @@
     \uses{def:two_block_uncle_tensor,def:uncle_boundary_space,def:mpv}
     For the single-wall boundary map $\Gamma_N$, the boundary
     $\operatorname{diag}(\alpha I,\beta I)$ gives
-    $\Gamma_N(\operatorname{diag}(\alpha I,\beta I))
-        =\alpha\ket{V^{(N)}(A)}+\beta\ket{V^{(N)}(B)}$.
+    \begin{tnmath}
+        \begin{align*}
+            \Gamma_N(\operatorname{diag}(\alpha I,\beta I)) & = \alpha\,\tn[trace]{ A & A & \cdots & A } + \beta\,\tn[trace]{ B & B & \cdots & B } \\
+                & = \alpha\ket{V^{(N)}(A)}+\beta\ket{V^{(N)}(B)}.
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The diagonal blocks of the single-wall coefficient word are the
-    pure $A$ and $B$ words. Scalar diagonal boundaries remove the two
-    off-diagonal contributions, leaving their two traces.
+    The boundary map is
+    \begin{tnmath}
+        \begin{align*}
+            \Gamma_N(X) = {} & \tn[trace]{ A & A & \cdots & A & X_{11} } + \tn[trace]{ B & B & \cdots & B & X_{22} } \\
+                & + \sum_{k=1}^N\;\tn[trace]{ A & \cdots & A & R : note=k & B & \cdots & B & X_{21} } \\
+                & + \sum_{k=1}^N\;\tn[trace]{ B & \cdots & B & L : note=k & A & \cdots & A & X_{12} }.
+        \end{align*}
+    \end{tnmath}
+    For the scalar boundary the first two terms remain.
 \end{proof}
 
 \begin{lemma}[Periodic uncle boundary closure]
@@ -68,21 +81,13 @@
     used after the two-site uncle interaction.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    \uses{thm:uncle_cyclic_boundary_coefficients,thm:uncle_scalar_boundaries}
-    Represent a vector in the intersection by boundaries $X$ and $Y$
-    at the two cuts. A word with first letter $i$ and remaining
-    coefficient $W$ gives
-    $\operatorname{tr}((C_i\star W)X)
-        =\operatorname{tr}((W\star C_i)Y)$.
-    Full perturbation injectivity makes both the one-letter
-    coefficients and the positive-length remaining words span all
-    coefficient matrices. Extend the identity linearly in each
-    variable. The cyclic boundary theorem makes $X=Y$ scalar on
-    each diagonal sector, giving the asserted span. Conversely,
-    each periodic sector vector belongs to $S_n$ and is fixed by
-    cyclic translation of its trace.
+\begin{proof}\leanok
+    \uses{thm:uncle_cyclic_boundary_coefficients,thm:uncle_scalar_boundaries, lem:uncle_boundary_intersection}
+    If $X$ and $Y$ are the boundaries at the two cuts, then
+    $\operatorname{tr}((C_i\star W)X)=\operatorname{tr}((W\star C_i)Y)$ for every letter $C_i$ and remaining word $W$.
+    Both span all matrices by Lemma~\ref{lem:uncle_boundary_intersection}; apply
+    Lemma~\ref{thm:uncle_cyclic_boundary_coefficients}. Conversely, periodic sector vectors are translation
+    invariant.
 \end{proof}
 
 \begin{theorem}[Ground space of the actual periodic uncle Hamiltonian]
@@ -98,22 +103,15 @@
     $R,L$. Suppose the full letter family
     $\left(\begin{smallmatrix}A&R\\L&B\end{smallmatrix}\right)$ is injective.
     Then at every periodic length $N\ge2$,
-    \begin{align}
-        \ker H'_P
-         & =\operatorname{span}\{\ket{V^{(N)}(A)},\ket{V^{(N)}(B)}\}.
-    \end{align}
+    \begin{tnmath}
+        \[ \ker H'_P = \operatorname{span}\Bigl\{\;\tn[trace]{ A & A & \cdots & A }\,,\;\tn[trace]{ B & B & \cdots & B }\;\Bigr\}. \]
+    \end{tnmath}
     This is the finite periodic ground-space theorem
-    of~\cite{FernandezGonzalez2015Uncle}; no intersection or closure identity
-    is imposed as an additional hypothesis.
+    of~\cite{FernandezGonzalez2015Uncle}.
 \end{theorem}
 \begin{proof}\leanok
-    The two-site coefficient word is the explicit uncle tensor, so the
-    actual local projector kernel is $S_2$. A vector in $\ker H'_P$
-    satisfies every cyclic $S_2$ constraint by
-    Lemma~\ref{lem:uncle_kernel_local_conditions}. Keeping the nonwrapping
-    constraints and iterating Lemma~\ref{lem:uncle_boundary_intersection}
-    puts it in $S_N$. The same argument applied to its inverse cyclic
-    translate puts it in the one-site translate of $S_N$. Periodic closure
-    therefore places it in the two-sector span. The reverse inclusion is
-    Lemma~\ref{lem:uncle_parent_sector_containment}.
+    The local kernel is $S_2$, so a vector in $\ker H'_P$ satisfies every cyclic $S_2$ constraint by
+    Lemma~\ref{lem:uncle_kernel_local_conditions}. Iterating Lemma~\ref{lem:uncle_boundary_intersection} puts
+    it and its inverse translate in $S_N$; apply Lemma~\ref{thm:uncle_periodic_boundary_closure}. The reverse
+    inclusion is Lemma~\ref{lem:uncle_parent_sector_containment}.
 \end{proof}

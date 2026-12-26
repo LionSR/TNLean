@@ -219,8 +219,10 @@ supplied by those same block assumptions.\footnote{
     \leanid{MPOTensor.actionLMatrix_analysis}, in
     \doclink{TNLean/MPS/FundamentalTheorem/Zipper/BoundaryActionLMatrix}.}
 
-The current draft \ghpr{8695} derives the multiplicity coupled pentagon
-for these actual coefficients from exact tree comparisons. Its source
+The multiplicity coupled pentagon for these actual coefficients is derived
+from exact tree comparisons, for any exact fusion and action maps of
+individually normal, positive-dimensional, scalar-gauge-separated operator
+and state blocks. The source
 existence theorem uses the uniform arbitrary-boundary closedness and
 compatibility conditions above, unweighted block assemblies, and the
 individual injectivity, positive dimensions, and scalar-gauge separation
@@ -241,18 +243,19 @@ Changing the analysis maps by $V^i\mapsto\sum_{i'}X_{ii'}V^{i'}$ and the
 synthesis maps by $W^i\mapsto\sum_{i'}\hat X_{ii'}W^{i'}$ changes the L and
 F coefficients by the multilinear formulas of source lines 415--422 and
 593--605, for arbitrary matrices $X,\hat X,Y,\hat Y$. Conversely, two exact
-biorthogonal decompositions of the same tensor onto individually injective,
+biorthogonal decompositions of the same tensor onto individually normal,
 positive-dimensional, scalar-gauge-separated blocks differ by invertible
 multiplicity gauges with $\hat X=(X^{-1})^{T}$, exactly and not only after
-multiplication by a letter: injectivity of the target block writes the
-identity as a combination of its letters. Hence the L and F coefficients
+multiplication by a letter: some power of the letters of a normal target
+block spans the matrix algebra, so no nonzero matrix is annihilated by all
+letters. Hence the L and F coefficients
 of any two choices of exact fusion and action maps are related by the
 source's joint gauge transformation.\footnote{
     \leanid{MPOTensor.actionLMatrix_regauge},
     \leanid{MPOTensor.fusionFMatrix_regauge},
-    \leanid{MPSTensor.IsBiorthogonalDecomposition.exists_multiplicityGauge_eq_of_isInjective},
+    \leanid{MPSTensor.IsBiorthogonalDecomposition.exists_multiplicityGauge_eq_of_isNormal},
     and
-    \leanid{MPOTensor.exists_actionLMatrix_fusionFMatrix_regauge_of_isInjective}, in
+    \leanid{MPOTensor.exists_actionLMatrix_fusionFMatrix_regauge_of_isNormal}, in
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryActionLMatrixGauge}.}
 
 \paragraph{First-order invariance of the L-symbols along a path.}
@@ -293,8 +296,8 @@ relation of being related by an invertible change of basis is an
 equivalence relation with open classes, so on a connected open parameter
 set it has one class. The L matrices at two parameters are then related by
 the gauge law with the analysis gauge $G$, the synthesis gauge
-$(G^{-1})^{\mathsf T}$, and the trivial fusion gauge. The hypotheses are the
-source's, imposed at every point of a connected open parameter set: the
+$(G^{-1})^{\mathsf T}$, and the trivial fusion gauge. The hypotheses are those
+of the first-order law, imposed at every point of a connected open parameter set: the
 source's argument at a point $\gamma$ uses a two-sided environment
 $\gamma+d\gamma$ (line 1361). No continuity of the generators is
 assumed.\footnote{
@@ -330,8 +333,40 @@ obstruction of lines 607--636 for general fusion data; the operator
 hypotheses are those of the coupled pentagon.\footnote{
     \leanid{MPOTensor.sum_fusionMultiplicity_eq_one_of_singleBlock},
     \leanid{MPOTensor.fusionFMatrix_eq_singleBlockLambda}, and
-    \leanid{MPOTensor.exists_fusionFMatrix_eq_one_of_singleBlock}, in
+    \leanid{MPOTensor.fusionFMatrix_rescale_eq_one_of_singleBlock}, in
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundarySingleBlockObstruction}.}
+
+\emph{The hypothesis on the action multiplicities.} The review
+\cite{Cirac2021Matrix} states the obstruction for every nontrivial solution of
+the pentagon equations with $N_{ab}^c\le1$, without a condition on the
+action.\footnote{Source traceability:
+    \path{Papers/2011.12127/TN-Review-main.tex}, lines 1399--1417.}
+This is false. The diagonal operators $O_a^{g,h}=\delta_{g,h}\rho_a(g)$ of the
+irreducible representations of $S_3$ have $N_{ab}^c\le1$, and
+$O_a\ket{e\cdots e}=d_a\ket{e\cdots e}$ with $(d_a)=(1,2,1)$ for every length.
+The matrix $F_{\sigma\sigma\sigma}^{\sigma}$ is an invertible $3\times3$ matrix
+for every choice of exact fusion maps, so its entries are never all one.
+
+The triviality that the review asks for is this entrywise one: its last
+display writes $F$ as $\lambda\lambda/(\lambda\lambda)$, so that rescaling the
+fusion maps makes every coefficient equal to one. This is stronger than
+triviality in the categorical sense. The category $\mathrm{Rep}(S_3)$ has a
+fibre functor, and the state $\ket{e\cdots e}$ realizes it: with
+multiplicities $M_{a,x}^x=d_a$ the coupled pentagon expresses $F$ through
+matrices $L$ instead of scalars, and nontrivial entries of $F$ are no
+obstruction. The argument of the review uses one intertwiner for each $O_a$, that is
+$M_{a,x}^x=1$; here $M_{\sigma,x}^x=2$. The correct statement is the
+single-block obstruction above: if $M_{a,x}^x=1$ for all $a$, then
+$\sum_cN_{ab}^c=1$ and the $F$-symbols are gauge equivalent to one. For
+arbitrary action multiplicities what remains is that $a\mapsto M_{a,x}^x$ is a
+one-dimensional representation of the fusion ring with values in $\mathbb N$,
+which excludes the Fibonacci rules but not $\mathrm{Rep}(S_3)$.\footnote{%
+    \leanid{MPSTensor.MPOSymmetry.repS3MPO_isMPOSymmetric_repS3UnitState} and
+    \leanid{MPSTensor.MPOSymmetry.exists_fusionFMatrix_ne_one_repS3MPO}, in
+    \doclink{TNLean/MPS/Examples/RepS3/RepS3ProductState};
+    \leanid{MPOTensor.exists_isFusionCharacter_of_isMPOSymmetric}, in
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Fusion/Character}.}
+
 For group fusion and action multiplicities, every multiplicity space has
 one element; the scalar L and F entries form a permutation two-cochain
 whose second differential equals the constant scalar three-cochain, and a

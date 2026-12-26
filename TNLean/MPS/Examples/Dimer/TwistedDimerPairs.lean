@@ -134,7 +134,7 @@ theorem dimerFusion_letter_int (f f' : Fin 2) (a : Fin 8 × Fin 8) :
 
 /-- **The multi-block asymmetric compression datum of every fusion of two sectors** (P5 note,
 Theorem 7.7(i)–(iii)): the stacked product of the sectors `f` and `f'` compresses onto the two
-normal sectors `f + f'` and `f + f' + 1` (not gauge equivalent by `dimerBlocks_not_gaugeEquiv`)
+normal sectors `f + f'` and `f + f' + 1` (not gauge equivalent by `dimerM_not_gaugeEquiv`)
 with the weights `7/16` and `1/16`, with eight zero slots. -/
 noncomputable def dimerFusionCompression (f f' : Fin 2) :
     MultiBlockCompression (D := fun _ : Fin 2 => 4) (dimerStacked f f') pairSlots

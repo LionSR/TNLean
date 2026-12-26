@@ -7,10 +7,7 @@
 
 In \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}, the structure coefficients
 of the length-$L$ operator algebra are traces of powers of positive diagonal
-matrices $\chi_{\alpha,\beta,\gamma}$. In
-Definition~\ref{def:mpdo_diagonal_chi_family}, arbitrary complex diagonal
-entries are permitted to separate the scalar trace-power identity from
-positivity and operator multiplication.
+matrices $\chi_{\alpha,\beta,\gamma}$. The definition below permits complex entries.
 
 \begin{definition}[Diagonal \texorpdfstring{$\chi$}{chi} matrices]%
     \label{def:mpdo_diagonal_chi_family}
@@ -28,7 +25,6 @@ positivity and operator multiplication.
         \bigr).
         \notag
     \end{align}
-    A size of zero gives the empty diagonal matrix.
     The matrices $\chi_{\alpha,\beta,\gamma}$ in
     \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv} additionally have positive
     diagonal entries.
@@ -44,14 +40,10 @@ positivity and operator multiplication.
         \tr(\chi_{\alpha,\beta,\gamma}^{L})
          & =
         \sum_{0\le k<r_{\alpha,\beta,\gamma}}
-        \chi_{\alpha,\beta,\gamma,k}^{L},
+        \chi_{\alpha,\beta,\gamma,k}^{L}.
         \notag
     \end{align}
-    where $r_{\alpha,\beta,\gamma}$ is the size of
-    $\chi_{\alpha,\beta,\gamma}$ and $\chi_{\alpha,\beta,\gamma,k}$ are its
-    diagonal entries.
 \end{lemma}
 \begin{proof}\leanok
-    Diagonal matrices raise to powers entrywise and the trace of a diagonal matrix
-    is the sum of its entries.
+    Powers of diagonal matrices are taken entrywise.
 \end{proof}

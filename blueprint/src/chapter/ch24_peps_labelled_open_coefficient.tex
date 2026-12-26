@@ -1,4 +1,10 @@
 % SCP10 arXiv1001.3807v3, Lemma 6.14: finite-coordinate identities only.
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndeclare{A_1,A_2,A_3,A_4}{peps, gray}
+    \tndeclare{O_1,O_2,O_3,O_4}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Open coefficients on labelled bonds]
     \label{def:peps_labelled_open_coefficient}
     \lean{TNLean.PEPS.DependentBondNetwork.RegionBoundaryEndpoint,
@@ -26,7 +32,10 @@
         \label{eq:peps_open_coefficient}
     \end{align}
     and pair $c(\theta)$ with any joint boundary tensor $B$ by
-    $\sum_\theta B(\theta)c(\theta)$.
+    $\sum_\theta B(\theta)c(\theta)$. For four sites, with the values of $\theta$ on the outer legs,
+    \begin{tnmath}
+        \[ c(\theta) = \tn[lattice]{ A_3 : up & O_3 & A_4 : up \\ O_4 & & O_2 \\ A_1 : up & O_1 & A_2 : up }\,. \]
+    \end{tnmath}
 \end{definition}
 \begin{lemma}[Exact delta-exterior completion]
     \label{thm:peps_labelled_open_delta}
@@ -55,20 +64,15 @@
     with no scalar factor.
 \end{lemma}
 \begin{proof}\leanok
-    For $\beta^\delta=(\eta,\xi^\delta)$, the exterior deltas in
-    (\ref{eq:peps_delta_completed_data}) collapse the $\xi$-sum to
-    \begin{align}
+    With $\beta^\delta=(\eta,\xi^\delta)$ the exterior deltas give
+    \begin{align*}
         \sum_{\eta,\xi}\prod_e(O^{\rm int}_e)_{\beta_{h(e)},\beta_{t(e)}}
         \prod_v\Delta_v(\beta_v)
          & =\sum_\eta\prod_e(O^{\rm int}_e)_{\beta^\delta_{h(e)},\beta^\delta_{t(e)}}
         \prod_{v\in R}A_v(\eta_v).
-        \notag
-    \end{align}
-    Each factor $(O^{\rm int}_e)_{\beta^\delta_{h(e)},\beta^\delta_{t(e)}}$
-    equals $f_e(\eta,\theta)$ of (\ref{eq:peps_open_bond_factor}) (giving
-    $I_{\theta_{t(e)},\eta_{t(e)}}=[\eta_{t(e)}=\theta_{t(e)}]$ or
-    $[\eta_{h(e)}=\theta_{h(e)}]$ on crossing bonds and $I_{v_0,v_0}=1$ on
-    exterior bonds), leaving (\ref{eq:peps_open_coefficient}).
+    \end{align*}
+    Each factor $(O^{\rm int}_e)_{\beta^\delta_{h(e)},\beta^\delta_{t(e)}}$ equals $f_e(\eta,\theta)$ of
+    (\ref{eq:peps_open_bond_factor}), with $I_{v_0,v_0}=1$ on exterior bonds.
 \end{proof}
 
 \begin{definition}[Native coordinates and an embedded one-site collar]
@@ -112,20 +116,13 @@
     $V=\emptyset$, the open coefficient of any nonempty region is zero.
 \end{lemma}
 \begin{proof}\leanok
-    Regrouping the four anchored bond endpoints at each vertex gives the
-    native contraction identity by Lemma~\ref{thm:peps_labelled_open_delta}.
-    By (\ref{eq:peps_dual_collar_sets}), $\kappa(0,0)\in Y$, and
-    Lemma~\ref{thm:peps_dual_rectangle_injective} with $W+1<w$, $H+1<h$
-    gives injectivity on $Y$. For $\kappa(i+1,j+1)\in R$ ($0\leq i<W$,
-    $0\leq j<H$), its four neighbors $\kappa(i+1\pm1,j+1)$ and
-    $\kappa(i+1,j+1\pm1)$ satisfy
-    \begin{align}
-        0 & \leq i\leq i+2\leq W+1, & 0 & \leq j\leq j+2\leq H+1,
-        \notag
-    \end{align}
-    so every bond incident to $R$ is internal to $Y$. If $V=\emptyset$, any
-    vertex in a nonempty region has an incidence with no label, making the
-    sum (\ref{eq:peps_open_coefficient}) empty.
+    Regroup the bond ends at each vertex in Lemma~\ref{thm:peps_labelled_open_delta}. By
+    Lemma~\ref{thm:peps_dual_rectangle_injective} with $W+1<w$, $H+1<h$, $\kappa$ is injective on $Y$. The neighbors of
+    $\kappa(i+1,j+1)\in R$ ($0\leq i<W$, $0\leq j<H$) lie in $Y$, as
+    \begin{align*}
+        0 & \leq i\leq i+2\leq W+1, & 0 & \leq j\leq j+2\leq H+1.
+    \end{align*}
+    If $V=\emptyset$, the sum (\ref{eq:peps_open_coefficient}) is empty.
 \end{proof}
 % This is conditional on a generated homotopy, not a completeness or avoidance theorem.
 \begin{lemma}[Supported open deformation with a joint boundary]
@@ -139,8 +136,7 @@
     Let $R,Y\subseteq X$ on a labelled torus of positive periods, and
     suppose that every bond incident to $R$ has both endpoints in $Y$.
     Let $p\sim_R q$ be a generated homotopy of dual paths, and let the
-    site tensors be virtually $G$-invariant on $R$. No rectangularity or
-    connectedness is required of $Y$. For the inserted matrices $O^p,O^q$
+    site tensors be virtually $G$-invariant on $R$. For the inserted matrices $O^p,O^q$
     and any physical configuration on $Y$, the open coefficients satisfy
     $c_q(\theta)=c_p(\theta)$ for every boundary assignment $\theta$.
     For every joint boundary tensor $B$,
@@ -154,31 +150,17 @@
 \begin{proof}\leanok
     \uses{thm:peps_dual_flux_deformation,thm:peps_dual_flux_gauge_absorption,
         thm:peps_dual_collar_geometry,thm:peps_torus_operator_string_deformation}
-    The homotopy derives $k:X\to G$ with $k=1$ outside $R$ and
-    $O^q_e=U_{k(h(e))}O^p_eU_{k(t(e))^{-1}}$. Every noninternal bond has
-    both endpoints outside $R$, so its two endpoint gauges are identity.
-    Consequently the same equation holds for $O^{q,\rm int},O^{p,\rm int}$.
-    If the virtual alphabet is nonempty, choose a label $v_0$ and apply
-    delta completion. At every vertex with $k(v)\ne1$, the internal-star
-    hypothesis gives $v\in Y$, so
-    \begin{align}
-        \Delta^{\rm nat}_v(\cdot)=A_v(\cdot)(\sigma_v).
-        \label{eq:peps_supported_open_completed_tensor}
-    \end{align}
-    This tensor is $k(v)$-invariant by
-    Lemma~\ref{thm:peps_torus_operator_string_deformation}.
-    Gauge absorption therefore gives
-    \begin{align}
+    The homotopy gives $k:X\to G$ with $k=1$ outside $R$ and $O^q_e=U_{k(h(e))}O^p_eU_{k(t(e))^{-1}}$, also for
+    $O^{q,\rm int},O^{p,\rm int}$, as noninternal bonds have both ends outside $R$. For an empty virtual alphabet all bond matrices agree. Otherwise complete by deltas. Where $k(v)\ne1$, $v$ lies in $Y$, and the
+    tensor $\Delta^{\rm nat}_v(\cdot)=A_v(\cdot)(\sigma_v)$ absorbs the gauge by
+    Lemma~\ref{thm:peps_torus_operator_string_deformation}:
+    \begin{align*}
         c_q(\theta)
         =\Psi(\Delta^{\rm nat},O^{q,\rm int})
         =\Psi(\Delta^{\rm nat},O^{p,\rm int})
         =c_p(\theta).
-        \label{eq:peps_supported_open_delta}
-    \end{align}
-    If the virtual alphabet is empty, all bond matrices are equal as
-    functions on the empty set, so the two open sums are identical,
-    including for an empty region. Summing the coefficient equality
-    against $B$ gives (\ref{eq:peps_supported_open_boundary}).
+    \end{align*}
+    Sum against $B$ for (\ref{eq:peps_supported_open_boundary}).
 \end{proof}
 
 \begin{lemma}[Collared open deformation with a correlated boundary]
@@ -203,16 +185,17 @@
     on every bond $e$. If the site tensors are virtually invariant on $R$,
     then $c^{\rm nat}_p(\theta)=c^{\rm nat}_q(\theta)$ for every fixed
     physical configuration on $Y$ and arbitrary $(G,U)$, and equality
-    persists after contraction with any joint boundary tensor $B(\theta)$
-    (without assuming factorization or $V\neq\emptyset$).
+    persists after contraction with any joint boundary tensor $B(\theta)$,
+    also for $V=\emptyset$. On the sites of $Y$, with $\theta$ on the open legs:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ p : red, label=none \along (1.5,1.5), (4.5,1.5), (4.5,3.5) \\ "$R$" : blue \at (2.5,2.5) \\ "$p$" : red \at (3.5,1.3) }
+            \;=\;
+            \tn[lattice]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ q : red, label=none \along (1.5,1.5), (1.5,3.5), (4.5,3.5) \\ "$R$" : blue \at (2.5,2.5) \\ "$q$" : red \at (2.5,3.7) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_supported_open_deformation,thm:peps_dual_rectangle,
         thm:peps_dual_collar_geometry}
-    Lemma~\ref{thm:peps_dual_rectangle} gives $\bar p\sim_R\bar q$.
-    By Lemma~\ref{thm:peps_dual_collar_geometry}, each bond incident to $R$
-    is internal to $Y$. Applying
-    Lemma~\ref{lem:peps_supported_open_deformation} to these sets gives
-    (\ref{eq:peps_collar_internal_gauge}) and both coefficient and boundary
-    equalities.
+    By Lemma~\ref{thm:peps_dual_rectangle} $\bar p\sim_R\bar q$, and by Lemma~\ref{thm:peps_dual_collar_geometry} bonds incident to $R$
+    are internal to $Y$. Apply Lemma~\ref{lem:peps_supported_open_deformation}.
 \end{proof}

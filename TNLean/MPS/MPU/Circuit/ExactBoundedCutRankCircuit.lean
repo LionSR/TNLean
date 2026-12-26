@@ -261,7 +261,6 @@ theorem exists_clean_operatorNorm_approximate_circuit_of_bounded_cutRank
           (completePhysicalConfigEmbedding (d := d) (D := D) (N := N)) -
         basisInclusion
           (completePhysicalConfigEmbedding (d := d) (D := D) (N := N)) * U‖ ≤ ε := by
-  let : NeZero d := ⟨by omega⟩
   obtain ⟨C, hC, hcolumns⟩ :=
     exists_clean_exact_circuit_of_bounded_cutRank hd hN U hU hbound
   refine ⟨C, hC, hcolumns, ?_⟩

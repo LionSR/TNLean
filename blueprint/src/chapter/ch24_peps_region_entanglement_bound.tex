@@ -1,6 +1,14 @@
 \section{Entanglement bounds on finite graphs}%
 \label{sec:peps_region_entanglement_bound}
 
+\begin{tntensors}
+    \tndeclare{V}{gate, blue, up, down}
+    \tndeclare{G_0^{-1}}{gate, orange}
+    \tndeclare{V^\dagger}{gate, blue, up, down}
+    \tndeclare{X_R}{mps, blue, left=none}
+    \tndeclare{X_{R^c}}{mps, gray, right=none}
+\end{tntensors}
+
 \begin{lemma}[Crossing-bond rank and entropy bounds]%
     \label{thm:peps_region_boundary_entanglement_bound}
     \lean{TNLean.PEPS.bondDim_pos_of_stateCoeff_ne_zero,
@@ -11,8 +19,11 @@
     \leanok
     \uses{def:peps_normalized_region_reduced_density}
     Let a PEPS on a finite graph have virtual dimension $D_e$ on
-    edge $e$, and let $R$ be any region. Its unnormalized reduced
-    density satisfies
+    edge $e$, and let $R$ be any region, such as the blue one, with $\partial R$ in red:
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : region, blue, label=none, pad=.3 \on (0,0)..(1,1) \\ \wire (0,0), (1,0), (1,1), (0,1), (0,0) \\ \wire (1,1), (0,0) \\ \wire (2,1.4), (3,1), (3,0), (2,-.4) \\ \wire (2,1.4), (3,0) \\ \wire (1,1), (2,1.4) : red, heavy \\ \wire (1,0), (3,1) : red, heavy \\ \wire (1,0), (2,-.4) : red, heavy \\ : dot, gray \at (0,0), (1,0), (1,1), (0,1), (2,1.4), (2,-.4), (3,1), (3,0) \\ R : text \at (-.75,.5) } \]
+    \end{tnmath}
+    Its unnormalized reduced density satisfies
     \[
         \operatorname{rank}\rho_R\leq
         \prod_{e\in\partial R}D_e.
@@ -31,15 +42,40 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The reduced-density range lies in the span of the open-region
-    tensors, indexed by the crossing-bond configurations. That
-    span has dimension at most $\prod_{e\in\partial R}D_e$.
-    Normalization preserves the range when the vector is nonzero.
-    The entropy of a trace-one positive operator is at most the
-    logarithm of its rank. Monotonicity of the logarithm and
-    the logarithm-of-product identity yield the entropy bound.
-    If any bond dimension vanished, every virtual contraction
-    would be an empty sum, contradicting nonvanishing.
+    Only the crossing bonds join $R$ to $R^c$:
+    \begin{tnmath}
+        \[ \ket\psi=\tn[gap=2.2, bond[red,heavy]]{ X_R : up[heavy]=R & X_{R^c} : up[heavy]=R^c \\ \partial R \wire X_R, X_{R^c} } \]
+    \end{tnmath}
+    so the range of $\rho_R$ is spanned by $\prod_{e\in\partial R}D_e$ vectors, and its entropy is at most
+    the logarithm of its rank. If a $D_e$ vanished, so would the vector.
+\end{proof}
+
+\begin{theorem}[The area law for mixed PEPS]
+    \label{thm:mixed_peps_mutual_information_area_law}
+    \lean{ManyBody.stateMutualInformation_ancillaryTrace_le,
+        TNLean.PEPS.stateMutualInformation_mixedDensity_le_boundary}
+    \leanok
+    \uses{thm:peps_region_boundary_entanglement_bound}
+    Let the site tensors of a PEPS on a finite graph be completely positive maps from the
+    virtual to the physical space; that is, let the state be obtained from a pure PEPS,
+    with bond dimensions $D_e$, by tracing out one ancilla at every site. If the pure
+    vector is nonzero, the normalized state satisfies, for every region $R$ with
+    complement $R^c$,
+    \[
+        I(R:R^c)\leq2\sum_{e\in\partial R}\log D_e.
+    \]
+    For a common bond dimension $D$ this is the bound $2|\partial R|\log D$ of
+    \cite[Equation~(4)]{Wolf2008AreaLaws}.
+\end{theorem}
+
+\begin{proof}\leanok
+    The state is
+    \begin{tnmath}
+        \[ \tn[gap=2, bond[red,heavy]]{ X_R : up[heavy]=R, down & X_{R^c} : up[heavy]=R^c, down \\ \bar X_R : mps, blue, up, down[heavy]=R, left=none & \bar X_{R^c} : mps, gray, up, down[heavy]=R^c, right=none }\,. \]
+    \end{tnmath}
+    Tracing out the ancillas is a product of channels on $R$ and $R^c$, so the mutual information is at most
+    that of the pure state, $2S(\widehat\rho_R)$. Apply
+    Lemma~\ref{thm:peps_region_boundary_entanglement_bound}.
 \end{proof}
 
 \begin{lemma}[Physical-dimension bounds and trivial cuts]%
@@ -59,11 +95,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The reduced-density rank equals the rank of the physical
-    coefficient matrix across the cut. Its row and column
-    dimensions are $d^{|R|}$ and $d^{|R^c|}$. If all crossing
-    dimensions are one, the preceding entropy upper bound is zero;
-    nonnegativity gives equality.
+    $\rho_R$ has the rank of the $d^{|R|}\times d^{|R^c|}$ coefficient matrix. For trivial crossing bonds
+    the bound of Lemma~\ref{thm:peps_region_boundary_entanglement_bound} is zero.
 \end{proof}
 
 \subsection{Mixed ground-projector area laws and exact Gram-inverse projector}%
@@ -78,19 +111,17 @@
     on $\C^{A\times B}$ with marginals $\rho_A=\Tr_B(\rho)$ and
     $\rho_B=\Tr_A(\rho)$. The fixed-marginal max-information of $\rho$
     in bits is
-    \begin{align}
+    \begin{align*}
         I_{\max}(A:B)_\rho
          & =\inf\bigl\{\log_2\re\Tr(Y_B)
         : Y_B\ge0,\;\rho\le\rho_A\otimes Y_B\bigr\}.
-        \notag
-    \end{align}
+    \end{align*}
     When $\rho$ is Hermitian, the quantum mutual information of $\rho$
     in nats is (\cite[Chapter~8]{Wolf2012Quantum})
-    \begin{align}
+    \begin{align*}
         I(A:B)_\rho
          & =S(\rho_A)+S(\rho_B)-S(\rho).
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[Weyl-twirl domination and bipartite correlation bounds]%
@@ -117,32 +148,14 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    If $s=0$, then $\rho_A=0$, so $\Tr(\rho)=\Tr(\rho_A)=0$ forces
-    $\rho=0$ and $Y_B=0$ satisfies the claim. Assume $s>0$, let $P$
-    be the orthogonal support projector of $\rho_A$, let
-    $K=\rho_A^{-1/2}$ be its pseudoinverse square root on
-    $\supp(\rho_A)$, and choose an isometry $V:\C^s\to\C^A$ with
-    $V^\dagger V=\Id_s$ and $VV^\dagger=P$. Set
-    $X=(K\otimes\Id_B)\rho(K\otimes\Id_B)$ and
-    $X_c=(V^\dagger\otimes\Id_B)X(V\otimes\Id_B)\ge0$. Averaging
-    $X_c$ over the $s^2$ discrete Weyl unitaries on $\C^s$ yields
-    $s^{-1}\Id_s\otimes\Tr_1(X_c)$; discarding the $s^2-1$
-    non-identity positive summands gives
-    $X_c\le s\,\Id_s\otimes\Tr_1(X_c)$. Putting
-    $Y_B=s\Tr_1(X_c)\ge0$ and conjugating by
-    $\rho_A^{1/2}V\otimes\Id_B$, marginal support absorption
-    $(P\otimes\Id_B)\rho(P\otimes\Id_B)=\rho$ recovers
-    $\rho\le\rho_A\otimes Y_B$. Since $\Tr_B(X)=P$, we also have
-    $\Tr(Y_B)=s\Tr(X_c)=s\Tr(X)=s\Tr(P)=s^2$.
+    If $s=0$, take $Y_B=0$. Otherwise let $V:\C^s\to\C^A$ be an isometry onto $\supp(\rho_A)$ and
+    $X_c=(V^\dagger\rho_A^{-1/2}\otimes\Id)\rho(\rho_A^{-1/2}V\otimes\Id)$. The average of $X_c$ over the $s^2$
+    Weyl unitaries on $\C^s$ is $s^{-1}\Id_s\otimes\Tr_1(X_c)$, so $X_c\le s\,\Id_s\otimes\Tr_1(X_c)$.
+    Conjugating by $\rho_A^{1/2}V\otimes\Id$ gives $\rho\le\rho_A\otimes Y_B$ with $Y_B=s\Tr_1(X_c)$ and
+    $\Tr(Y_B)=s\Tr(X_c)=s^2$.
 
-    When $\Tr(\rho)=1$, every positive semidefinite $Z_B$ with
-    $\rho\le\rho_A\otimes Z_B$ satisfies
-    $1=\Tr(\rho)\le\Tr(\rho_A)\Tr(Z_B)=\Tr(Z_B)$, so
-    $\log_2\re\Tr(Z_B)\ge0$, while $Y_B$ gives the upper bound
-    $\log_2(s^2)=2\log_2 s$ in (\ref{eq:peps_imax_rank_bound}).
-    Subadditivity and the Araki--Lieb triangle inequality yield
-    $0\le I(A:B)_\rho\le2 S(\rho_A)$, and $S(\rho_A)\le\log s$
-    completes (\ref{eq:peps_mi_rank_bound}).
+    If $\Tr(\rho)=1$ and $\rho\le\rho_A\otimes Z_B$, then $\Tr(Z_B)\ge1$, so $I_{\max}\ge0$; $Y_B$ gives the
+    upper bound. Subadditivity and the Araki--Lieb inequality give (\ref{eq:peps_mi_rank_bound}).
 \end{proof}
 
 \begin{definition}[Normalized subspace projector and regional cut operator]%
@@ -175,11 +188,10 @@
         \item For any subspace $S\subseteq\C^{A\times B}$, writing
               $M_\phi:\C^B\to\C^A$ for the bipartite coefficient
               matrix of $\phi\in\C^{A\times B}$,
-              \begin{align}
+              \begin{align*}
                   \ran\bigl(\Tr_B(P_S)\bigr)
                    & =\sum_{\phi\in S}\ran(M_\phi).
-                  \notag
-              \end{align}
+              \end{align*}
         \item If $S=\spn\{\psi_i : i\in\kappa\}$ for a finite family
               $\{\psi_i\}_{i\in\kappa}\subset\C^{A\times B}$, then
               $\ran(\Tr_B(P_S))=\sum_{i\in\kappa}\ran(M_{\psi_i})$.
@@ -187,23 +199,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $P_S$ is an orthogonal projector onto $S$, it is positive
-    semidefinite with $\Tr(P_S)=\rank(P_S)=\dim S>0$, so
-    $\rho_S=(\dim S)^{-1}P_S$ is positive semidefinite of trace one
-    and retains range $S$. For~(2), pick an isometric matrix
-    $Z:\C^k\to\C^{A\times B}$ with $Z^\dagger Z=\Id_k$ and
-    $ZZ^\dagger=P_S$, whose columns $z_j$ form an orthonormal basis
-    of $S$. Then
-    $\Tr_B(P_S)=\sum_{j=1}^k\Tr_B(\ketbra{z_j}{z_j})$. The range of
-    a finite sum of positive semidefinite operators equals the sum of
-    their ranges, and
-    $\ran(\Tr_B(\ketbra{\phi}{\phi}))=\ran(M_\phi M_\phi^\dagger)=\ran(M_\phi)$,
-    giving $\ran(\Tr_B(P_S))=\sum_{j=1}^k\ran(M_{z_j})$. Because
-    each $z_j$ lies in $S$ and every $\phi\in S$ satisfies
-    $\phi=ZZ^\dagger\phi=\sum_{j=1}^k(Z^\dagger\phi)_j z_j$, the
-    linear dependence of $M_\phi$ on $\phi$ equates this sum with
-    $\sum_{\phi\in S}\ran(M_\phi)$. Expanding every $\phi\in S$ in
-    the spanning family $\{\psi_i\}$ gives~(3).
+    (1) holds as $\Tr(P_S)=\dim S$. For an orthonormal basis $z_1,\dots,z_k$ of $S$,
+    $\Tr_B(P_S)=\sum_jM_{z_j}M_{z_j}^\dagger$. The range of a sum of positive semidefinite operators is the
+    sum of their ranges, here $\sum_j\ran(M_{z_j})$. As $M_\phi$ is linear in $\phi$, every spanning family of
+    $S$ gives this sum, which is (2) and~(3).
 \end{proof}
 
 \begin{theorem}[Mixed area law and coherent-superposition bound from a finite PEPS spanning family]%
@@ -241,41 +240,25 @@
         \item Every nonzero coherent superposition $\psi\in S$ has
               normalized reduced density $\widehat\rho_{\psi,R}$
               satisfying
-              \begin{align}
+              \begin{align*}
                   0 & \le S(\widehat\rho_{\psi,R})
-                  \le\log|\kappa|+\sum_{e\in\partial R}\log D_e,
-                  \notag                           \\
+                  \le\log|\kappa|+\sum_{e\in\partial R}\log D_e,                           \\
                   \frac{S(\widehat\rho_{\psi,R})}{\log2}
                     & \le\log_2|\kappa|
                   +\sum_{e\in\partial R}\log_2 D_e.
-                  \notag
-              \end{align}
+              \end{align*}
     \end{enumerate}
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:peps_region_boundary_entanglement_bound,thm:peps_weyl_twirl_correlation_bounds,lem:peps_subspace_projector_reduced_support}
-    Reindexing $P_S$ across $R:R^c$ yields the orthogonal projector
-    onto the reindexed span of $\{\ket{\psi_i}\}$, and positive
-    scaling by $(\dim S)^{-1}$ preserves the reduced-density range.
-    Lemma~\ref{lem:peps_subspace_projector_reduced_support} therefore
-    gives $\ran(\rho_R)=\sum_{i\in\kappa}\ran(M_{\psi_i})$, and each
-    cut-matrix range coincides with $\ran(\rho_{A_i,R})$. By
-    subadditivity of subspace dimension and
-    Lemma~\ref{thm:peps_region_boundary_entanglement_bound}, each
-    summand has dimension at most $\prod_{e\in\partial R}D_e$,
-    proving~(\ref{eq:peps_spanning_family_rank}). Because $S\ne0$,
-    some $\ket{\psi_i}$ is nonzero, so $|\kappa|>0$ and every
-    $D_e>0$ by Lemma~\ref{thm:peps_region_boundary_entanglement_bound}.
-    Taking logarithms in~(\ref{eq:peps_spanning_family_rank}) and
-    combining with Theorem~\ref{thm:peps_weyl_twirl_correlation_bounds}
-    establishes~(\ref{eq:peps_spanning_family_imax})
-    and~(\ref{eq:peps_spanning_family_mi}). For any nonzero
-    $\psi=\sum_i c_i\ket{\psi_i}\in S$, linearity of the cut matrix
-    gives $\ran(\widehat\rho_{\psi,R})\subseteq\sum_i\ran(\rho_{A_i,R})$,
-    so $\rank(\widehat\rho_{\psi,R})\le|\kappa|\prod_{e\in\partial R}D_e$,
-    and $S(\widehat\rho_{\psi,R})\le\log\rank(\widehat\rho_{\psi,R})$
-    yields both entropy bounds.
+    Lemma~\ref{lem:peps_subspace_projector_reduced_support} gives
+    $\ran(\rho_R)=\sum_i\ran(M_{\psi_i})=\sum_i\ran(\rho_{A_i,R})$, with summands of dimension at most
+    $\prod_{e\in\partial R}D_e$ by Lemma~\ref{thm:peps_region_boundary_entanglement_bound}. This is
+    (\ref{eq:peps_spanning_family_rank}); insert it into
+    Theorem~\ref{thm:peps_weyl_twirl_correlation_bounds}. As
+    $\ran(\widehat\rho_{\psi,R})\subseteq\sum_i\ran(\rho_{A_i,R})$, the rank of $\widehat\rho_{\psi,R}$ has the
+    same bound.
 \end{proof}
 
 \begin{theorem}[Degeneracy-free mixed area law on regular torus strict interior rectangles]%
@@ -292,18 +275,14 @@
     below $W$ and $H$). Writing $\rho=\rho_{\ker H}^{(R)}$ for the
     cut reindexing of $(\dim\ker H)^{-1}P_{\ker H}$ and
     $\rho_R=\Tr_{R^c}(\rho)$,
-    \begin{align}
+    \begin{align*}
         \ran(\rho_R) & =\mc G_R,
-                     & \rank(\rho_R)                                   & =|G|^{2w+2h-1},
-        \notag                                                                              \\
-        0            & \le I_{\max}(R:R^c)_\rho\le2(2w+2h-1)\log_2|G|,
-        \notag                                                                              \\
-        0            & \le I(R:R^c)_\rho\le2(2w+2h-1)\log|G|,
-        \notag                                                                              \\
+                     & \rank(\rho_R)                                   & =|G|^{2w+2h-1},                                                                              \\
+        0            & \le I_{\max}(R:R^c)_\rho\le2(2w+2h-1)\log_2|G|,                                                                              \\
+        0            & \le I(R:R^c)_\rho\le2(2w+2h-1)\log|G|,                                                                              \\
         0            & \le S(\rho_R)\le(2w+2h-1)\log|G|,
                      & S_0(\rho_R)                                     & =(2w+2h-1)\log|G|.
-        \notag
-    \end{align}
+    \end{align*}
     Neither $G$-isometry nor spectral flatness is assumed. This
     combines the ground-space classification of
     \cite[Theorems~5.7 and~5.9]{Schuch2010PEPS} with the interior
@@ -316,26 +295,13 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_torus_parent_ground_space,thm:peps_regular_torus_sector_interior_support,thm:peps_torus_rectangle_cut_connectivity,lem:peps_torus_rectangle_boundary_card,thm:peps_regular_region_dimension,lem:peps_subspace_projector_reduced_support,thm:peps_weyl_twirl_correlation_bounds}
-    By Lemma~\ref{thm:peps_regular_torus_parent_ground_space},
-    $\ker H$ is the span of the commuting torus closures and has
-    positive dimension because the pair $(1,1)$ commutes. By
-    Lemma~\ref{thm:peps_regular_torus_sector_interior_support}, every
-    nonzero vector in $\ker H$ has cut-matrix range equal to
-    $\mc G_R$. Applying
-    Lemma~\ref{lem:peps_subspace_projector_reduced_support} to the
-    cut reindexing of $\rho_{\ker H}$ therefore gives
-    $\ran(\rho_R)=\mc G_R$. Since $R$ is connected with
-    $|\partial R|=2w+2h$ crossing bonds by
-    Lemmas~\ref{thm:peps_torus_rectangle_cut_connectivity}
-    and~\ref{lem:peps_torus_rectangle_boundary_card},
-    Lemma~\ref{thm:peps_regular_region_dimension} gives
-    $\rank(\rho_R)=\dim\mc G_R=|G|^{2w+2h-1}$. By
-    Lemma~\ref{lem:peps_subspace_projector_reduced_support}, $\rho$
-    is positive semidefinite of trace one, so
-    Theorem~\ref{thm:peps_weyl_twirl_correlation_bounds} yields the
-    max-information and mutual-information bounds, and
-    $0\le S(\rho_R)\le\log\rank(\rho_R)=S_0(\rho_R)$ gives the
-    entropy relations.
+    By Lemmas~\ref{thm:peps_regular_torus_parent_ground_space}
+    and~\ref{thm:peps_regular_torus_sector_interior_support}, $\ker H\ne0$ and its nonzero vectors have
+    cut-matrix range $\mc G_R$, so $\ran(\rho_R)=\mc G_R$ by
+    Lemma~\ref{lem:peps_subspace_projector_reduced_support}. $R$ is connected with $2w+2h$ crossing bonds
+    (Lemmas~\ref{thm:peps_torus_rectangle_cut_connectivity}, \ref{lem:peps_torus_rectangle_boundary_card}),
+    so Lemma~\ref{thm:peps_regular_region_dimension} gives the rank,
+    Theorem~\ref{thm:peps_weyl_twirl_correlation_bounds} the information bounds.
 \end{proof}
 
 \begin{theorem}[Exact Gram-inverse projector and outer-product expansion]%
@@ -351,33 +317,23 @@
     $V_{x,i}=\psi_i(x)$ and span $S=\spn\{\psi_i:i\in\kappa\}$.
     \begin{enumerate}
         \item The Gram matrix $G_0=V^\dagger V$ is positive definite.
-        \item The orthogonal projector onto $S$ satisfies
-              $P_S=V G_0^{-1}V^\dagger$.
+        \item The orthogonal projector onto $S$ is, with $\C^\kappa$ on the inner lines,
+              \begin{tnmath}
+                  \[ P_S=\tn{ V \\ G_0^{-1} \\ V^\dagger }\,. \]
+              \end{tnmath}
         \item The normalized subspace projector admits the
               outer-product expansion
-              \begin{align}
+              \begin{align*}
                   \rho_S
                    & =\frac{1}{|\kappa|}\sum_{i,j\in\kappa}
                   (G_0^{-1})_{ij}\ketbra{\psi_i}{\psi_j}.
-                  \notag
-              \end{align}
+              \end{align*}
     \end{enumerate}
     In particular, both identities hold for any linearly independent
     finite-graph PEPS basis $\{A_i\}_{i\in\kappa}$.
 \end{theorem}
 
 \begin{proof}\leanok
-    For any nonzero $c\in\C^\kappa$, linear independence implies
-    $Vc\ne0$, so
-    $\braket{c}{V^\dagger V c}=\braket{Vc}{Vc}>0$, proving $G_0>0$
-    and invertibility of $G_0$. Set $Q=V G_0^{-1}V^\dagger$. Then
-    $QV=V(G_0^{-1}G_0)=V$, hence $Q^2=(QV)G_0^{-1}V^\dagger=Q$, and
-    Hermiticity of $G_0$ implies $Q^\dagger=Q$; thus $Q$ is an
-    orthogonal projector. Its range is contained in $\ran(V)=S$, and
-    $QV=V$ gives the reverse inclusion, so $Q=P_S$. Expanding matrix
-    multiplication entrywise yields
-    $(V G_0^{-1}V^\dagger)_{x,y}=\sum_{i,j}(G_0^{-1})_{ij}\psi_i(x)\overline{\psi_j(y)}$,
-    and dividing by $\dim S=|\kappa|$ proves~(3). Specializing to
-    the physical state vectors of a linearly independent PEPS basis
-    gives the final statement.
+    $\braket{c}{V^\dagger Vc}=\lVert Vc\rVert^2>0$ for $c\ne0$. The Hermitian $Q=VG_0^{-1}V^\dagger$
+    satisfies $QV=V$, so $Q^2=Q$ and $\ran Q=\ran V=S$. Expand it entrywise and divide by $\dim S=|\kappa|$.
 \end{proof}

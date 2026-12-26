@@ -175,7 +175,7 @@ end RegionPhysicalOperation
 
 section Torus
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d L K : ℕ}
 
@@ -189,7 +189,7 @@ noncomputable def regionPhysicalOperationCongr
   subst S
   exact O
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 private theorem regionPhysicalOperationCongr_mul
     {R S : Finset (TorusVertex width height)} (h : R = S)
     (O P : Module.End ℂ
@@ -220,13 +220,14 @@ theorem regionInsertOfPhysicalOp_congr
   subst S
   rfl
 
-private theorem extendInsert_congr_region
+private theorem extendInsert_regionPhysicalOperationCongr
     (B : Tensor (torusGraph width height) d)
-    {R S P : Finset (TorusVertex width height)} (h : R = S)
-    (hRP : R ⊆ P) (hSP : S ⊆ P)
-    (C : RegionInsert (G := torusGraph width height) (d := d) B R) :
-    extendInsert (G := torusGraph width height) hRP C =
-      extendInsert (G := torusGraph width height) hSP (regionInsertCongr B h C) := by
+    {R S P : Finset (TorusVertex width height)} (h : R = S) (hRP : R ⊆ P) (hSP : S ⊆ P)
+    (O : Module.End ℂ
+      (RegionPhysicalConfig (V := TorusVertex width height) (d := d) R → ℂ)) :
+    extendInsert (G := torusGraph width height) hSP
+        (fun μ ↦ regionPhysicalOperationCongr h O (regionBlockedWeight B S μ)) =
+      extendInsert hRP (regionInsertOfPhysicalOp B R O) := by
   subst S
   rfl
 
@@ -401,88 +402,20 @@ theorem existsUnique_crossTensorVirtualOperation_of_staircasePhysicalOp_sameStat
             regionBlockedWeight (G := torusGraph width height) B Wright
               ((regionBoundaryConfigSplitAt B Wright h.symm.bond).symm (k, etaRight)))
           (staircaseO3PhysicalOp A hA (by omega) (by omega) haw (by omega) X) Y := by
-  classical
-  dsimp only
   let s : TorusVertex width height := ((a : ZMod width), (b : ZMod height))
-  let O₁ := staircaseO1PhysicalOp A hA (by omega) (by omega) haw (by omega) X
-  let O₃ := staircaseO3PhysicalOp A hA (by omega) (by omega) haw (by omega) X
-  let C : ∀ j, RegionInsert (G := torusGraph width height) (d := d) B
-      (staircaseWindow s L K j) :=
-    fun j ↦ regionInsertOfPhysicalOp (G := torusGraph width height) B
-      (staircaseWindow s L K j)
-      (staircaseVirtualOperationPhysicalOp (B := A) hA
-        (by omega) (by omega) haw (by omega) X j)
-  let common := deformedRegionStateAssembled (G := torusGraph width height) B
-    (staircaseWindow s L K 0) (C 0)
-  have hagree : ∀ j, j < L + K →
-      deformedRegionStateAssembled (G := torusGraph width height) B
-        (staircaseWindow s L K j) (C j) = common := by
-    intro j _
-    exact deformedRegionStateAssembled_staircasePhysicalOp_sameState
-      (L := L) (K := K) (a := a) (b := b) (j := j) (j' := 0)
-      hA hATI hBTI hAB hposA (by omega) (by omega) haw (by omega) X
-  have hend := staircasePair_insert_eq_open hB hposB hL hK hxw hyh s C common hagree
-  have hleftInjective : RegionBlockedTensorInjective (G := torusGraph width height) B
-      (horizontalStaircaseLeftWindow s L K) :=
-    hB.horizontalStaircaseLeftWindow_injective s
-  have hrightInjective : RegionBlockedTensorInjective (G := torusGraph width height) B
-      (horizontalStaircaseRightWindow s L K) :=
-    hB.horizontalStaircaseRightWindow_injective s
-  have hLpos : 0 < L := by omega
-  have hKpos : 0 < K := by omega
-  have hlast := staircaseWindow_last s hLpos hKpos
-  have hzero := staircaseWindow_zero s L K
-  have hCleft :
-      regionInsertCongr B hlast (C (L + K - 1)) =
-        regionInsertOfPhysicalOp (G := torusGraph width height) B
-          (horizontalStaircaseLeftWindow s L K) O₁ := by
-    simpa only [C, O₁, s, staircaseO1PhysicalOp] using
-      regionInsertOfPhysicalOp_congr B hlast
-        (staircaseVirtualOperationPhysicalOp (B := A) hA hLpos hKpos haw (by omega) X
-          (L + K - 1))
-  have hCright :
-      regionInsertCongr B hzero (C 0) =
-        regionInsertOfPhysicalOp (G := torusGraph width height) B
-          (horizontalStaircaseRightWindow s L K) O₃ := by
-    simpa only [C, O₃, s, staircaseO3PhysicalOp] using
-      regionInsertOfPhysicalOp_congr B hzero
-        (staircaseVirtualOperationPhysicalOp (B := A) hA hLpos hKpos haw (by omega) X 0)
-  have heq :
-      extendInsert (G := torusGraph width height)
-          (horizontalStaircaseLeftWindow_subset_endPair s)
-          (fun μ ↦ O₁ (regionBlockedWeight (G := torusGraph width height) B
-            (horizontalStaircaseLeftWindow s L K) μ)) =
-        extendInsert (G := torusGraph width height)
-          (horizontalStaircaseRightWindow_subset_endPair s)
-          (fun μ ↦ O₃ (regionBlockedWeight (G := torusGraph width height) B
-            (horizontalStaircaseRightWindow s L K) μ)) := by
-    calc
-      _ = extendInsert (G := torusGraph width height)
-          (horizontalStaircaseLeftWindow_subset_endPair s)
-          (regionInsertCongr B hlast (C (L + K - 1))) := by
-            exact congrArg
-              (extendInsert (G := torusGraph width height)
-                (horizontalStaircaseLeftWindow_subset_endPair s)) hCleft.symm
-      _ = extendInsert (G := torusGraph width height)
-          (staircaseWindow_last_subset_endPair hLpos hKpos s) (C (L + K - 1)) :=
-            (extendInsert_congr_region B hlast
-              (staircaseWindow_last_subset_endPair hLpos hKpos s)
-              (horizontalStaircaseLeftWindow_subset_endPair s) (C (L + K - 1))).symm
-      _ = extendInsert (G := torusGraph width height)
-          (staircaseWindow_zero_subset_endPair s L K) (C 0) := hend.symm
-      _ = extendInsert (G := torusGraph width height)
-          (horizontalStaircaseRightWindow_subset_endPair s)
-          (regionInsertCongr B hzero (C 0)) :=
-            extendInsert_congr_region B hzero
-              (staircaseWindow_zero_subset_endPair s L K)
-              (horizontalStaircaseRightWindow_subset_endPair s) (C 0)
-      _ = _ := by
-        exact congrArg
-          (extendInsert (G := torusGraph width height)
-            (horizontalStaircaseRightWindow_subset_endPair s)) hCright
-  simpa only [s, O₁, O₃] using
-    existsUnique_virtualOperation_of_horizontalStaircaseEndPhysicalOperations
-      B hBTI (by omega) (by omega) ha0 haw hbh hposB hleftInjective hrightInjective O₁ O₃ heq
+  have hyh' : 2 * K ≤ height := by omega
+  have hend := staircasePair_insert_eq_open hB hposB hL hK hxw hyh s
+    (fun j ↦ regionInsertOfPhysicalOp B (staircaseWindow s L K j)
+      (staircaseVirtualOperationPhysicalOp hA hL hK haw hyh' X j)) _
+    fun _ _ ↦ deformedRegionStateAssembled_staircasePhysicalOp_sameState (j' := 0)
+      hA hATI hBTI hAB hposA hL hK haw hyh' X
+  exact existsUnique_virtualOperation_of_horizontalStaircaseEndPhysicalOperations
+    B hBTI hL hK ha0 haw hbh hposB (hB.horizontalStaircaseLeftWindow_injective s)
+    (hB.horizontalStaircaseRightWindow_injective s) _ _
+    ((extendInsert_regionPhysicalOperationCongr B (staircaseWindow_last s hL hK)
+      (staircaseWindow_last_subset_endPair hL hK s) _ _).trans
+      (hend.symm.trans (extendInsert_regionPhysicalOperationCongr B (staircaseWindow_zero s L K)
+        (staircaseWindow_zero_subset_endPair s L K) _ _).symm))
 
 /-- The canonical cross-tensor matrix assignment on the highlighted staircase edge.
 

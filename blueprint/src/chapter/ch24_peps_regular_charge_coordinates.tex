@@ -14,7 +14,7 @@
     This is the accessible-coordinate matrix in
     \cite[charge-detection proof]{Schuch2010PEPS}, lines 2470--2486.
     Here $p$ is the internal translation, and $x,y$ are the unknown vertex
-    translations. No original-spin measurement is asserted.
+    translations.
 \end{definition}
 
 \begin{lemma}[Matrix units and the exact support-overlap pairing]
@@ -30,19 +30,16 @@
     \]
     For another function $\psi$ and translations $q,x',y'$, its exact
     Hilbert--Schmidt pairing is
-    \begin{align}
+    \begin{align*}
          & \langle A_\chi(p;x,y),A_\psi(q;x',y')\rangle \\
          & \quad=\mathbf1_{yx^{-1}=y'(x')^{-1}}
         \sum_{r\in G}\overline{\chi(px^{-1}r)}\psi(q(x')^{-1}r).
-    \end{align}
+    \end{align*}
     Thus different relative translations have disjoint matrix support.
 \end{lemma}
 \begin{proof}\leanok
-    At a row $r$, only $g=x^{-1}r$ contributes to the matrix-unit sum.
-    The surviving column is $yx^{-1}r$. Different relative translations
-    give distinct surviving columns at every row, so their support pairing
-    vanishes; when they agree, summing the surviving entries gives the
-    displayed formula.
+    At row $r$ only $g=x^{-1}r$ contributes, in the column $yx^{-1}r$. These columns differ for different
+    relative translations; otherwise sum the entries.
 \end{proof}
 
 \begin{lemma}[Orthogonality and norm of the accessible charge matrices]
@@ -59,16 +56,12 @@
         A_{\chi_\tau}(q;x',y')\rangle=0.
     \]
     Every matrix of a unitary irreducible character has squared norm $|G|$,
-    for every $p,x,y$. These are auxiliary accessible-coordinate identities
-    in \cite[charge-detection proof]{Schuch2010PEPS}, lines 2470--2486. The detector on
+    for every $p,x,y$. See \cite[charge-detection proof]{Schuch2010PEPS}, lines 2470--2486. The detector on
     the original spins is Lemma~\ref{thm:peps_torus_edge_physical_charge_measurement}.
 \end{lemma}
 \begin{proof}\leanok
-    For equal relative translations, translated character orthogonality
-    with parameters $px^{-1}$ and $q(x')^{-1}$ gives the vanishing inner
-    product. For the norm,
-    the same character appears on both sides and its translated squared norm
-    is $|G|$.
+    Apply translated character orthogonality with parameters $px^{-1}$ and $q(x')^{-1}$; the translated
+    squared norm is $|G|$.
 \end{proof}
 
 \begin{lemma}[The internal label is absorbed by unknown vertex translations]
@@ -80,11 +73,8 @@
     \[
         A_\chi(q;xp^{-1}q,yp^{-1}q)=A_\chi(p;x,y).
     \]
-    Thus changing the internal label can be absorbed by changing the two
-    unknown vertex translations. This is the exact family-level identity
-    underlying the final sentence of
+    This is the identity underlying the final sentence of
     \cite[charge-detection proof]{Schuch2010PEPS}, lines 2483--2486.
-    It is not a probabilistic or original-spin information-theoretic assertion.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -105,8 +95,7 @@
     \]
     Thus the two unknown translations act by their row and column
     permutations. If $\chi$ is a unitary irreducible character, then every
-    matrix $A_\chi(p;x,y)$ is nonzero. These are auxiliary identities from
-    the accessible charge coordinates of
+    matrix $A_\chi(p;x,y)$ is nonzero. See
     \cite[charge detection]{Schuch2010PEPS}, lines 2470--2486.
 \end{lemma}
 \begin{proof}\leanok

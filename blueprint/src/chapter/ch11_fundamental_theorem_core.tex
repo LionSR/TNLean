@@ -14,21 +14,20 @@ sectors then determine the numbers of copies and the copy weights.
     $P$ and $Q$ be sector decompositions whose total tensors have the same MPV
     family at every positive length, and let the vectors $\ket{V^{(N)}(P_j)}$ be
     linearly independent for all sufficiently large $N$. Suppose that there are a bijection $\beta:J(Q)\simeq J(P)$ and scalars $\zeta_k\in\C$
-    such that, for every $k$, every positive length $N$, and every spin
-    configuration $\sigma$ of length $N$,
-    \begin{align}
-        V^{(N)}(Q_k)_\sigma
-         & = \zeta_k^N\,V^{(N)}(P_{\beta(k)})_\sigma.
-        \label{eq:ft_phase_relation_hyp}
-    \end{align}
+    such that, for every $k$ and every positive length $N$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace]{ Q_k & \cdots & Q_k } = \zeta_k^N\,\tn[trace]{ P_{\beta(k)} & \cdots & P_{\beta(k)} }
+            \label{eq:ft_phase_relation_hyp}
+        \end{equation}
+    \end{tnmath}
     Then $c_N^{(\beta(k))}(P)=\zeta_k^N\,c_N^{(k)}(Q)$ for every $k$ and all
     sufficiently large $N$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:sector_bnt_single_witness_comparison}
-    Lemma~\ref{lem:sector_bnt_single_witness_comparison} applies with the scalar
-    $1$ at every large length.
+    Apply Lemma~\ref{lem:sector_bnt_single_witness_comparison} with $c=1$ at every large length.
 \end{proof}
 
 \begin{lemma}[Copy weights from coefficient identities]%
@@ -47,28 +46,25 @@ sectors then determine the numbers of copies and the copy weights.
 
 \begin{proof}\leanok
     \uses{lem:sector_bnt_matched_sector_weight_equiv}
-    Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} applies to each
-    matched pair of sectors.
+    Apply Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} to each matched pair of sectors.
 \end{proof}
 
 \section{The equal-MPV global gauge}
 \label{sec:ft_equal_global_gauge}
 
-In the equal case, each sector phase occurs in the relation between the matched
-basis tensors, and its inverse in the relation between the matched copy weights.
-The phases cancel, and the block gauges combine into one similarity of the total
-tensors.
-
 \begin{definition}[Flattened block-diagonal gauge]%
     \label{def:global_gauge_of_blocks}
-    \lean{MPSTensor.blockDiagonalGL, MPSTensor.globalGaugeOfBlocks}
+    \lean{MPSTensor.blockDiagonalGL, MPSTensor.globalGaugeOfBlocks,
+        MPSTensor.SectorDecomposition.gaugedTensor}
     \leanok
     \uses{def:block_diagonal_tensor}
     For per-block gauges $X_k \in \GL_{D_k}(\C)$, the flattened block-diagonal
-    gauge is the element of $\GL_{\sum_k D_k}(\C)$ obtained by forming the
-    block-diagonal element $\bigoplus_k X_k$ and reindexing the dependent
-    block-coordinate space with the standard bond index
-    $\{0,\ldots,\sum_k D_k-1\}$ of the combined tensor.
+    gauge is $X=\bigoplus_k X_k$ as an element of $\GL_{\sum_k D_k}(\C)$, with the bond index
+    $\{0,\ldots,\sum_k D_k-1\}$ of the combined tensor. The gauged tensor of a sector
+    decomposition with total tensor $A=\bigoplus_k\mu_kA_k$ is
+    \begin{tnmath}
+        \[ \tn{ X : matrix, red & A : mps, gray & X^{-1} : matrix, red }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Global similarity between matched block sums]
@@ -78,18 +74,14 @@ tensors.
     \uses{def:block_diagonal_tensor}
     Let $e$ be a bijection between the blocks of $\bigoplus_k\mu_kA_k$ and of
     $\bigoplus_t\mu'_tB_t$ with $D_k=D'_{e(k)}$, and suppose
-    $\mu_kA_k^i=\mu'_{e(k)}X_{e(k)}B_{e(k)}^iX_{e(k)}^{-1}$ for invertible
-    $X_t$. Then there are matrices $Y$ and $Y'$ with $YY'=\Id$, $Y'Y=\Id$, and
-    \begin{align}
-        \bigoplus_k\mu_kA_k^i & =Y\Bigl(\bigoplus_t\mu'_tB_t^i\Bigr)Y'. \notag
-    \end{align}
+    \tninline{ \mu_k\,\tn{ A_k } = \mu'_{e(k)}\,\tn{ X_{e(k)} & B_{e(k)} & X_{e(k)}^{-1} } } for invertible
+    $X_t$. Then there are matrices $Y$ and $Y'$ with $YY'=\Id$, $Y'Y=\Id$, and, for all scalars $c_k$,
+    \begin{align*}
+        \bigoplus_kc_k\mu_kA_k^i & =Y\Bigl(\bigoplus_tc_{e^{-1}(t)}\mu'_tB_t^i\Bigr)Y'.
+    \end{align*}
     If every $X_t$ is unitary, then $Y'=Y^\dagger$. This is the matrix
     $Y=\bigoplus_jT_j\otimes Y_j$ of
-    \cite[line~690]{DeLasCuevas2017Irreducible}. The matrices $Y$ and $Y'$
-    do not depend on the weights: for all scalars $c_k$,
-    \begin{align}
-        \bigoplus_kc_k\mu_kA_k^i & =Y\Bigl(\bigoplus_tc_{e^{-1}(t)}\mu'_tB_t^i\Bigr)Y'. \notag
-    \end{align}
+    \cite[line~690]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 
 \begin{proof}
@@ -98,15 +90,12 @@ tensors.
     $\bigoplus_t$ to the summand $k$ of $\bigoplus_k$, and set
     $Y=\Pi\bigl(\bigoplus_tX_t\bigr)$ and
     $Y'=\bigl(\bigoplus_tX_t^{-1}\bigr)\Pi^\dagger$. Then $YY'=Y'Y=\Id$, and
-    \begin{align}
-        Y\Bigl(\bigoplus_t\mu'_tB_t^i\Bigr)Y'
-         & =\Pi\Bigl(\bigoplus_t\mu'_tX_tB_t^iX_t^{-1}\Bigr)\Pi^\dagger
-        =\bigoplus_k\mu_kA_k^i. \notag
-    \end{align}
+    \begin{align*}
+        Y\Bigl(\bigoplus_tc_{e^{-1}(t)}\mu'_tB_t^i\Bigr)Y'
+         & =\Pi\Bigl(\bigoplus_tc_{e^{-1}(t)}\mu'_tX_tB_t^iX_t^{-1}\Bigr)\Pi^\dagger
+        =\bigoplus_kc_k\mu_kA_k^i.
+    \end{align*}
     For unitary $X_t$, $X_t^{-1}=X_t^\dagger$, so $Y'=Y^\dagger$.
-    Multiplying the blockwise relation for $k$ by $c_k$ gives the same
-    relation for the weights $c_k\mu_k$ and $c_{e^{-1}(t)}\mu'_t$, with the
-    same $X_t$, hence the same $Y$ and $Y'$.
 \end{proof}
 
 \begin{lemma}[Global gauge from matched sectors and copy weights]%
@@ -118,75 +107,50 @@ tensors.
     the sectors of two sector decompositions $P$ and $Q$ be matched by a
     bijection $\beta:J(Q)\simeq J(P)$ with $\dim P_{\beta(k)}=\dim Q_k$, nonzero
     scalars $\zeta_k$, invertible matrices $X_k$, and bijections $\tau_k$ of the
-    copies such that, for all $k$, $q$ and $i$,
-    \begin{align}
-        Q_k^i     & =\zeta_kX_kP_{\beta(k)}^iX_k^{-1},
-        \notag                                         \\
-        \nu_{k,q} & =\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}.
-        \label{eq:ft_equal_sector_data}
-    \end{align}
+    copies such that, for all $k$ and $q$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ Q_k } = \zeta_k\,\tn{ X_k & P_{\beta(k)} & X_k^{-1} }, \qquad
+            \nu_{k,q} =\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}. \label{eq:ft_equal_sector_data}
+        \end{equation}
+    \end{tnmath}
     Then $P_{\mathrm{tot}}$
     and $Q_{\mathrm{tot}}$ have the same bond dimension $D$, and there is
-    $Y\in\GL_D(\C)$ such that $Q_{\mathrm{tot}}^i=YP_{\mathrm{tot}}^iY^{-1}$ for
-    every physical index $i$. If every $X_k$ is unitary, then so is $Y$.
+    $Y\in\GL_D(\C)$ with \tninline{ \tn{ Q_{\mathrm{tot}} } = \tn{ Y & P_{\mathrm{tot}} & Y^{-1} } }.
+    If every $X_k$ is unitary, then so is $Y$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:periodic_matched_blocks_global_similarity}
-    For each matched copy,
-    \begin{align}
-        \nu_{k,q}Q_k^i
-         & = (\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)})
-        (\zeta_kX_kP_{\beta(k)}^iX_k^{-1})
-        = \mu_{\beta(k),\tau_k(q)}X_kP_{\beta(k)}^iX_k^{-1}.
-        \notag
-    \end{align}
-    Lemma~\ref{thm:periodic_matched_blocks_global_similarity}, applied to the
-    bijection $(k,q)\mapsto(\beta(k),\tau_k(q))$ of the blocks, combines these
-    relations into one similarity: the product of
-    $\bigoplus_k(\mathbf{1}_{r_k}\otimes X_k)$ and the permutation matrix that
-    reorders the blocks of $P_{\mathrm{tot}}$.
+    The phases cancel:
+    \begin{tnmath}
+        \[ \nu_{k,q}\,\tn{ Q_k } = \zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}\,\zeta_k\,\tn{ X_k & P_{\beta(k)} & X_k^{-1} }
+            = \mu_{\beta(k),\tau_k(q)}\,\tn{ X_k & P_{\beta(k)} & X_k^{-1} } \]
+    \end{tnmath}
+    By Lemma~\ref{thm:periodic_matched_blocks_global_similarity} for the bijection
+    $(k,q)\mapsto(\beta(k),\tau_k(q))$, $Y$ is $\bigoplus_k(\mathbf{1}_{r_k}\otimes X_k)$ times the permutation matrix
+    of the blocks.
 \end{proof}
 
 \begin{remark}[Proportional sector matching does not determine copy weights]%
     \label{rem:proportional_length_scalar_gap}
     % Correction documented in
     % docs/paper-gaps/cpsv16_proportional_length_scalar_gap.tex.
-    The proportional theorem determines the normal sectors, but it does not
-    determine the copy weights or imply conjugacy of the total tensors. For a
-    normalized normal tensor $C$, the one-sector BNT forms
-    \begin{align}
-        P
-         & =C\oplus \tfrac12 C,
-         &
-        Q
-         & =C\oplus \tfrac13 C,
-        \notag
-    \end{align}
-    have positive-length MPV families
-    \begin{align}
-        V^{(N)}(P)
-         & =(1+2^{-N})V^{(N)}(C),
-         &
-        V^{(N)}(Q)
-         & =(1+3^{-N})V^{(N)}(C),
-        \notag
-    \end{align}
-    which are nonzero and proportional with
-    \begin{align}
-        c_N
-         & =\frac{1+2^{-N}}{1+3^{-N}},
-        \notag
-    \end{align}
-    yet $(c_N)_N$ is not a geometric sequence $\xi^N$. For a one-dimensional
-    choice of $C$, the total matrices have eigenvalue multisets
+    For a
+    normalized normal tensor $C$, the one-sector BNT forms $P=C\oplus \tfrac12 C$ and $Q=C\oplus \tfrac13 C$
+    have
+    \begin{align*}
+        V^{(N)}(P) =(1+2^{-N})V^{(N)}(C),\qquad
+        V^{(N)}(Q) =(1+3^{-N})V^{(N)}(C),\qquad
+        c_N =\frac{1+2^{-N}}{1+3^{-N}},
+    \end{align*}
+    and $(c_N)_N$ is not a geometric sequence. For a one-dimensional
+    $C$, the total matrices have the eigenvalues
     $\{1,\tfrac12\}$ and $\{1,\tfrac13\}$, so they are not conjugate, even
     after multiplication by a common phase.
 
-    Thus the scalar-free coefficient identity used in copy-weight recovery is
-    an additional hypothesis in the proportional setting, not a consequence
-    awaiting an analytic estimate. CPSV16 Theorem~2.10 asserts the sector
-    matching proved in Theorem~\ref{thm:cpgsv_multiblock_ft_source}. The
-    copy-weight recovery and global block gauge belong to the equal-MPV
-    Corollary~2.11, where the proportionality scalar is identically $1$.
+    So CPSV16 Theorem~2.10 asserts only the sector
+    matching of Theorem~\ref{thm:cpgsv_multiblock_ft_source}; the
+    copy weights and the global gauge belong to the equal-MPV
+    Corollary~2.11.
 \end{remark}

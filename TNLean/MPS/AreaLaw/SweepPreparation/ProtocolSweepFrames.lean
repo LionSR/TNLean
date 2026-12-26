@@ -122,25 +122,15 @@ Source: Part II, `con:sweep`, move (4), lines 339–340. -/
 def afterRightTransfer (L w : ℕ) (k : Fin (stageCount L w)) : Sheet (Fin L) (Party L w) :=
   (afterLeftTransfer L w k).changeOwner (rightBandTarget L w k) (.inl k.succ)
 
-/-- A site in the kth half-open block has quotient k.
-Source: Part II, `eq:blocks`, lines 247–255. -/
-private theorem div_eq_of_mem_block (hw : 1 ≤ w) {x k : ℕ}
-    (hlo : k * (20 * w) ≤ x) (hhi : x < (k + 1) * (20 * w)) :
-    x / (20 * w) = k := by
-  have ht : 0 < 20 * w := by omega
-  have h₁ : k ≤ x / (20 * w) := (Nat.le_div_iff_mul_le ht).2 hlo
-  have h₂ : x / (20 * w) < k + 1 := (Nat.div_lt_iff_lt_mul ht).2 hhi
-  omega
-
 /-- A completed block keeps its actual finite party label at a later stage.
 Source: Part II, `con:sweep`, lines 331–332. -/
-private theorem stageOwner_at_block (hw : 1 ≤ w)
+private theorem stageOwner_at_block
     (k : Fin (stageCount L w + 1)) (j : Fin (stageCount L w)) (x : Fin L)
     (hjk : j.val < k.val) (hlo : j.val * (20 * w) ≤ x.val)
     (hhi : x.val < (j.val + 1) * (20 * w)) : stageOwner L w k x = Sum.inr j := by
   have hmul := Nat.mul_le_mul_right (20 * w) (show j.val + 1 ≤ k.val by omega)
   have hx : x.val < k.val * (20 * w) := hhi.trans_le hmul
-  have hdiv := div_eq_of_mem_block hw hlo hhi
+  have hdiv := Nat.div_eq_of_lt_le hlo hhi
   unfold stageOwner
   rw [dite_eq_left hx]
   exact congrArg Sum.inr (Fin.ext hdiv)
@@ -227,7 +217,7 @@ theorem birth_environments (k : Fin (stageCount L w)) :
 /-- At a positive stage the completed block supplies the left flank of the
 left band, while the new block supplies its right flank.
 Source: Part II, `prop:sweep`, lines 370–374. -/
-theorem left_band_owners (hw : 1 ≤ w) (k : Fin (stageCount L w)) (hk : 0 < k.val) :
+theorem left_band_owners (k : Fin (stageCount L w)) (hk : 0 < k.val) :
     let a := k.val * (20 * w)
     (∀ x ∈ interval L (a - 8 * w) a,
       (afterBlockBirth L w k).owner x =
@@ -248,7 +238,7 @@ theorem left_band_owners (hw : 1 ≤ w) (k : Fin (stageCount L w)) (hk : 0 < k.v
         x.val < k.val * (20 * w) := by simpa only [mem_interval] using hx
     have hlo : (k.val - 1) * (20 * w) ≤ x.val := by omega
     have hhi : x.val < (k.val - 1 + 1) * (20 * w) := by simpa only [hp] using hx'.2
-    have howner := stageOwner_at_block (L := L) hw k.castSucc
+    have howner := stageOwner_at_block (L := L) k.castSucc
       (⟨k.val - 1, by omega⟩ : Fin (stageCount L w)) x
       (by change k.val - 1 < k.val; omega) hlo hhi
     obtain ⟨hR, hB⟩ := unused_births_of_lt k x (by omega)
@@ -327,7 +317,6 @@ theorem right_band_owners (k : Fin (stageCount L w)) :
           x.val < (k.val + 1) * (20 * w) + 2 * w := by simpa only [mem_interval] using hx
       have hR : x ∈ remainderBirthTarget L w k := by
         simp only [remainderBirthTarget, mem_interval]
-        have hxL := x.isLt
         omega
       obtain ⟨hB, hleft⟩ := passed_targets_of_le k x (by omega)
       simp [afterLeftTransfer, afterBlockBirth, afterRemainderBirth,
@@ -355,11 +344,8 @@ theorem afterRightTransfer_eq_stageFrame (hw : 1 ≤ w) (k : Fin (stageCount L w
         hR, hB, hleft, hright, hx, hnext]
     · by_cases hmid : x.val < (k.val + 1) * (20 * w)
       · have hnext : stageOwner L w k.succ x = Sum.inr k :=
-          stageOwner_at_block hw k.succ k x (by simp) (by omega) hmid
+          stageOwner_at_block k.succ k x (by simp) (by omega) hmid
         rw [hnext]
-        have hR : x ∉ remainderBirthTarget L w k := by
-          simp only [remainderBirthTarget, mem_interval]
-          omega
         have hright : x ∉ rightBandTarget L w k := by
           simp only [rightBandTarget, mem_interval]
           omega
@@ -386,7 +372,6 @@ theorem afterRightTransfer_eq_stageFrame (hw : 1 ≤ w) (k : Fin (stageCount L w
           simp [afterRightTransfer, Sheet.changeOwner, hright]
         · have hR : x ∈ remainderBirthTarget L w k := by
             simp only [remainderBirthTarget, mem_interval]
-            have hxL := x.isLt
             omega
           obtain ⟨hB, hleft⟩ := passed_targets_of_le k x (by omega)
           have hright : x ∉ rightBandTarget L w k := by
@@ -423,7 +408,7 @@ theorem leftBandMain_eq_afterLeftTransfer (hw : 1 ≤ w) (k : Fin (stageCount L 
   split_ifs with hk
   · rfl
   · have hkpos : 0 < k.val := by omega
-    have hC := (left_band_owners hw k hkpos).1
+    have hC := (left_band_owners k hkpos).1
     have hleft : 8 * w ≤ k.val * (20 * w) := stage_left_margin w k.val (by omega)
     have he := OneBand.main₈_eq_changeOwner
       (afterBlockBirth L w k).owner

@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{\widehat M_\alpha,\widehat M_\beta,\widehat M_\gamma}{mpo, red, bond[red]}   % the elements of the algebra
+\end{tntensors}
+
 \subsection{From the algebra conditions to a renormalization fixed point}
 
 \begin{lemma}[Idempotence in terms of the diagonal matrices]%
@@ -18,14 +22,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The trace-power representation at length one gives
     $c^{(1)}_{\alpha,\beta,\gamma}
-        =\tr(\chi_{\alpha,\beta,\gamma})$.
-    Substitution into the idempotent law
-    $m_\gamma
-        =\sum_{\alpha,\beta}
-        c^{(1)}_{\alpha,\beta,\gamma}m_\alpha m_\beta$
-    gives the stated identity.
+        =\tr(\chi_{\alpha,\beta,\gamma})$ in the idempotent law.
 \end{proof}
 
 \begin{lemma}[Closed operators of two blocked sites]
@@ -49,13 +47,13 @@
         O_L(\widetilde{M^{[2]}})
          & =O_L(\widetilde M)^2
         =\sum_\gamma C_L(\gamma)\,O_L(M_\gamma),
-        \label{eq:mpdo_blocked_vertical_op_product}      \\
+        \notag      \\
         C_L(\gamma)
          & =\sum_{\alpha,\beta}\tr(\chi_{\alpha,\beta,\gamma}^L)
         \tr(\mu_\alpha^L)\tr(\mu_\beta^L).
         \notag
     \end{align}
-    Thus $C_L(\gamma)$ is the sum of the $L$-th powers of all products of one
+    So $C_L(\gamma)$ is a sum of $L$-th powers, of all products of one
     diagonal entry each of $\mu_\alpha$, $\mu_\beta$ and
     $\chi_{\alpha,\beta,\gamma}$
     \cite[Appendix~C.4, lines~2011--2018 and 2030--2042]{Cirac2016MPDO_arXiv}.
@@ -65,9 +63,12 @@
     \uses{lem:vertical_decomposition_sectors,thm:mpdo_blocked_vertical_operator_representations,thm:mpdo_operator_product_mpo}
     The first identity is (\ref{eq:mpdo_vertical_vectors}). By
     Lemma~\ref{thm:mpdo_blocked_vertical_operator_representations} the vertical
-    tensor of $M^{[2]}$ is the product of two copies of $\widetilde M$, so its
-    closed operators are the squares of those of $\widetilde M$. Expand and
-    insert the product law.
+    tensor of $M^{[2]}$ is the product of two copies of $\widetilde M$, so by the product law
+    \begin{tnmath}
+        \[ O_L(\widetilde M)^2 = \sum_{\alpha,\beta}\tr(\mu_\alpha^L)\tr(\mu_\beta^L)\;
+            \tn[trace]{ \widehat M_\alpha & \cdots & \widehat M_\alpha \\ \widehat M_\beta & \cdots & \widehat M_\beta }
+            = \sum_\gamma C_L(\gamma)\;\tn[trace]{ \widehat M_\gamma & \cdots & \widehat M_\gamma } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[The algebra conditions give a matching]
@@ -86,25 +87,17 @@
 
 \begin{proof}\leanok
     \uses{lem:mpdo_blocked_product_spectrum,lem:mpdo_bnt_idempotent_coefficient_form_of_chi,lem:sector_matching_by_coefficients,thm:vertical_normal_compressions_unitary,lem:vertical_decomposition_compressions,thm:cpsv_normal_separated_eventually_li,thm:mpdo_literal_cpsv_positive_blocking,thm:mpdo_closed_chain_physical_blocking}
-    Let $(\nu_k\otimes B_k)_k$ be the decomposition of $M^{[2]}$. By
-    Lemma~\ref{lem:mpdo_blocked_product_spectrum},
+    For the decomposition $(\nu_k\otimes B_k)_k$ of $M^{[2]}$, by Lemma~\ref{lem:mpdo_blocked_product_spectrum}
     \begin{align}
         \sum_k\tr(\nu_k^L)\,O_L(B_k)
          & =\sum_\gamma C_L(\gamma)\,O_L(M_\gamma)\qquad(L>0). \notag
     \end{align}
-    The $B_k$ are normal, no two of them are related by a gauge and a scalar, and
-    the same holds for the $M_\gamma$. By
-    Lemma~\ref{lem:sector_matching_by_coefficients} every $B_k$ generates the
-    vectors of some $M_{g(k)}$ up to the powers of a scalar, and $g$ is
-    injective. Both tensors are slice positive for $M^{[2]}$, so
-    Lemma~\ref{thm:vertical_normal_compressions_unitary} gives a unitary
-    equivalence of $B_k$ and $M_{g(k)}$. In particular they generate the same
-    vectors, and linear independence at large lengths yields
-    $C_L(g(k))=\tr(\nu_k^L)$ and $C_L(\gamma)=0$ for $\gamma$ outside the range
-    of $g$. These are equalities of power sums of positive numbers for all large
-    $L$, hence for all $L\geq1$. At $L=1$ the idempotent law reads
-    $C_1(\gamma)=m_\gamma=\tr\mu_\gamma>0$. Therefore $g$ is surjective and
-    $\tr\mu_{g(k)}=\tr\nu_k$.
+    By Lemma~\ref{lem:sector_matching_by_coefficients}, $B_k$ generates the vectors of some $M_{g(k)}$ up to
+    the powers of a scalar, $g$ injective. Both are slice positive for $M^{[2]}$, hence unitarily equivalent
+    by Lemma~\ref{thm:vertical_normal_compressions_unitary}. Linear independence at large $L$ gives
+    $C_L(g(k))=\tr(\nu_k^L)$ and $C_L(\gamma)=0$ outside the range of $g$, and these power sums of positive
+    numbers agree for all $L\geq1$. As $C_1(\gamma)=\tr\mu_\gamma>0$ by the idempotent law, $g$ is surjective
+    and $\tr\mu_{g(k)}=\tr\nu_k$.
 \end{proof}
 
 \begin{lemma}[The algebra conditions imply a renormalization fixed point]
@@ -122,9 +115,7 @@
 
 \begin{proof}\leanok
     \uses{thm:vertical_cf_of_cpsv_canonical_form,thm:mpdo_bnt_algebra_matched,thm:rfp_iff_matched_decompositions,thm:mpdo_literal_cpsv_positive_blocking,thm:mpdo_closed_chain_physical_blocking}
-    The tensor $M^{[2]}$ is in canonical form and generates matrix product
-    density operators, so it has a vertical canonical decomposition by
-    Theorem~\ref{thm:vertical_cf_of_cpsv_canonical_form}. It is matched with the
-    given decomposition of $M$ by Theorem~\ref{thm:mpdo_bnt_algebra_matched}, and
-    Theorem~\ref{thm:rfp_iff_matched_decompositions} applies.
+    By Theorem~\ref{thm:vertical_cf_of_cpsv_canonical_form} $M^{[2]}$ has a vertical canonical
+    decomposition, matched with the given one by Theorem~\ref{thm:mpdo_bnt_algebra_matched}. Apply
+    Theorem~\ref{thm:rfp_iff_matched_decompositions}.
 \end{proof}

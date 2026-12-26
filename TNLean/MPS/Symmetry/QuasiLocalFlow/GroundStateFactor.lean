@@ -11,6 +11,7 @@ public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateFlow
 import QICLean.Analysis.Metric.ShortChains
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
+import TNLean.Algebra.UniqueGroundState
 import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateEdgeOperators
 
 /-!
@@ -102,14 +103,9 @@ theorem IsGappedRingState.exists_symmetry_apply_eq_smul [NeZero N] {J δ : ℝ}
   obtain ⟨E, -, hline⟩ := hψ.gapped
   have h1 : ψ ∈ ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian E :=
     hline ▸ Submodule.mem_span_singleton_self ψ
-  have h2 : toEuclideanLin V ψ ∈
-      ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian E := by
-    rw [mem_groundSpace_iff_mulVec] at h1 ⊢
-    change _ *ᵥ (V *ᵥ WithLp.ofLp ψ) = _ • (V *ᵥ WithLp.ofLp ψ)
-    rw [mulVec_mulVec, hV.eq, ← mulVec_mulVec, h1, mulVec_smul]
-  rw [hline] at h2
-  obtain ⟨χ, hχ⟩ := Submodule.mem_span_singleton.mp h2
-  exact ⟨χ, hχ.symm⟩
+  refine exists_apply_eq_smul_of_finrank_groundSpace_eq_one ?_ hV h1
+  rw [hline]
+  exact finrank_span_singleton fun h0 => by simpa [h0] using hψ.norm_eq_one
 
 /-- The unit vectors that span the ground space of the same Hamiltonian differ by a phase. -/
 theorem IsGappedRingState.exists_eq_smul [NeZero N] {J δ : ℝ} (hδ : 0 ≤ δ)
@@ -287,21 +283,12 @@ private theorem IsEdgeFactor.transport {u : G →* unitaryGroup (Fin d) ℂ}
         ‖toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ) (U * U') * X *
           star (toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ) (U * U')) - X'‖ ≤ 2 * β := by
     intro x hx X hX hX1
-    obtain ⟨P, hP, rfl⟩ := mem_ballAlgebra.mp hX
-    obtain ⟨O, hO, hPO⟩ := hx P hP
-    rw [norm_toEuclideanCLM] at hX1
-    have hn := CStarRing.norm_le_one_of_mem_unitary hUU
-    refine exists_contraction_norm_sub_le (A := (ballAlgebra d x (2 * r)).toSubmodule)
-      (Y := toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ) O) ?_
-      (toEuclideanCLM_mem_ballAlgebra hO) ?_
-    · rw [← map_star, ← map_mul, ← map_mul, norm_toEuclideanCLM]
-      have hn' := CStarRing.norm_le_one_of_mem_unitary (Unitary.star_mem hUU)
-      calc _ ≤ ‖U * U'‖ * ‖P‖ * ‖star (U * U')‖ :=
-            (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-        _ ≤ 1 * 1 * 1 := by gcongr
-        _ = 1 := by ring
-    · rw [← map_star, ← map_mul, ← map_mul, ← map_sub, norm_toEuclideanCLM]
-      exact hPO.trans (mul_le_of_le_one_right hβ hX1)
+    obtain ⟨Y, hY, hXY⟩ := exists_mem_ballAlgebra_norm_conj_sub_le hx hX
+    have hV := toEuclideanCLM_mem_unitary hUU
+    refine exists_contraction_norm_sub_le (A := (ballAlgebra d x (2 * r)).toSubmodule) ?_ hY
+      (hXY.trans (mul_le_of_le_one_right hβ hX1))
+    rwa [CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem hV),
+      CStarRing.norm_mem_unitary_mul _ hV]
   obtain ⟨L', R', hfam⟩ := hLR.transport (φ := ψ') (β := 2 * β) (θ := θ)
     (K₁ := toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ) K₁)
     (K₂ := toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ) K₂)

@@ -1,6 +1,13 @@
 \section{Physical covariance of the common parent ground space}%
 \label{sec:peps_region_physical_ground_space_transport}
 
+\begin{tntensors}
+    \tndeclare{F_1,F_2,F_N,F_R,F_{R^c}}{gate, yellow}
+    \tndeclare{A_1,A_2,A_N}{mps, gray, left=none, right=none, down[heavy]}
+    \tndeclare{\psi}{state, gray, wide=2}
+    \tndeclare{\Psi(A)}{state, gray, wide=4}
+\end{tntensors}
+
 \begin{definition}[Product physical map on the full graph]%
     \label{def:peps_global_physical_map}
     \lean{TNLean.PEPS.fullRegionConfigEquiv,
@@ -10,11 +17,7 @@
     \leanok
     \uses{def:peps_physical_deformation}
     For physical maps $F_v:\C^d\to\C^e$ at the vertices of a finite
-    graph, their product map $F_V=\bigotimes_{v\in V}F_v$ acts by
-    \begin{align}
-        (F_V\psi)(\tau)=\sum_{\sigma:V\to\{0,\ldots,d-1\}}
-        \left(\prod_{v\in V}(F_v)_{\tau_v\sigma_v}\right)\psi(\sigma).
-    \end{align}
+    graph, write $F_V=\bigotimes_{v\in V}F_v$ for their product map.
     If each $F_v$ is invertible, then $F_V$ is a linear isomorphism.
 \end{definition}
 
@@ -28,10 +31,11 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Expand both coefficients as finite sums over virtual labels and
-    physical configurations. Interchange the two sums and distribute
-    the product of physical coefficients at the vertices. This gives
-    the defining local physical sums of $A^F$.
+    With $N=|V|$,
+    \begin{tnmath}
+        \[ F_V\ket{\Psi(A)}=\tn{ F_1 & F_2 & \cdots & F_N \\ \Psi(A) & & & }=\ket{\Psi(A^F)}, \]
+    \end{tnmath}
+    since each $F_v$ stands on the physical leg of $A_v$ alone.
 \end{proof}
 
 \begin{lemma}[Slices under a product physical map]%
@@ -44,17 +48,18 @@
     For a complementary physical configuration $\beta$, let
     $\psi_\beta(\alpha)=\psi(\alpha,\beta)$.
     Every complementary output configuration $\tau$ satisfies
-    \begin{align}
+    \begin{align*}
         (F_V\psi)_\tau
         =\sum_\beta\left(\prod_{v\in R^c}(F_v)_{\tau_v\beta_v}\right)
         F_R\psi_\beta.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
-    Split each input configuration into its restrictions to $R$ and
-    $R^c$. The coefficient product factors over these two sets.
-    Interchanging the two finite sums gives the stated identity.
+    The label $\beta$ is summed on the inner leg over $R^c$:
+    \begin{tnmath}
+        \[ (F_V\psi)_\tau=\tn[gap=1.4]{ F_R : up[heavy], down[heavy] & F_{R^c} : up[heavy]=\tau, down[heavy]=\beta \\ \psi & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Covariance of the common parent ground space]%
@@ -83,13 +88,7 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_global_physical_map_slice,thm:peps_region_physical_deformation,thm:peps_deformed_region_interaction,thm:peps_region_parent_common_kernel}
-    If every slice $\psi_\beta$ lies in $\mathcal G_{R_i}(A)$,
-    then $F_{R_i}\psi_\beta$ lies in
-    $\mathcal G_{R_i}(A^F)$. The slice identity and closure under
-    finite linear combinations give $F_V\mathcal G(A)\subseteq
-        \mathcal G(A^F)$. Applying the inverse physical maps gives the
-    reverse inclusion. Restriction of $F_V$ is therefore a linear
-    isomorphism. The full Hamiltonian kernel is the common regional
-    ground space for every choice of positive interactions with the
-    specified local kernels, giving the final identity.
+    By the slice identity, $F_V$ maps vectors with slices in $\mathcal G_{R_i}(A)$ to vectors with slices in
+    $F_{R_i}\mathcal G_{R_i}(A)=\mathcal G_{R_i}(A^F)$, and the inverse maps back. For the kernels use
+    Lemma~\ref{thm:peps_region_parent_common_kernel}.
 \end{proof}

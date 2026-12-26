@@ -17,7 +17,8 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Channel.OperatorMean.PowerDerivative
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Order.LoewnerInverse
 
 /-!
 # The positive part of a direct sum of blocks with overlapping states
@@ -160,27 +161,18 @@ theorem exists_norm_gram_block_mixed_le {D₁ D₂ : ℕ} [NeZero D₁] [NeZero 
         K * Real.exp (-γ / correlationLength lam₂) ^ q := by
   classical
   obtain ⟨C, hC, hpow⟩ := exists_norm_mixedMapLM_pow_apply_le Y X hl hlam hγ0 hγ
-  obtain ⟨K₂, hK₂, hent⟩ := Matrix.exists_norm_entry_le_mul_l2_opNorm (m := Fin D₂) (n := Fin D₁)
   set x := Real.exp (-γ / correlationLength lam₂)
-  refine ⟨∑ a : Fin D₁ × Fin D₁, ∑ c : Fin D₂ × Fin D₂,
-    K₂ * C * ‖(Matrix.single c.2 a.2 1 : Matrix (Fin D₂) (Fin D₁) ℂ)‖ *
-      ‖(Matrix.single a c 1 : Matrix (Fin D₁ × Fin D₁) (Fin D₂ × Fin D₂) ℂ)‖,
-    by positivity, fun q => ?_⟩
+  refine ⟨∑ _a : Fin D₁ × Fin D₁, ∑ _c : Fin D₂ × Fin D₂, C, by positivity, fun q => ?_⟩
   refine (Matrix.l2_opNorm_le_sum_norm_entry _).trans ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun a _ => ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun c _ => ?_
   rw [conjTranspose_physicalMatrix_mul_physicalMatrix_apply, mixedMapLM_block_apply]
-  calc ‖(Kraus.mixedMapLM Y X ^ q) (Matrix.single c.2 a.2 1) c.1 a.1‖ *
-        ‖(Matrix.single a c 1 : Matrix (Fin D₁ × Fin D₁) (Fin D₂ × Fin D₂) ℂ)‖
-      ≤ (K₂ * (C * x ^ q * ‖(Matrix.single c.2 a.2 1 : Matrix (Fin D₂) (Fin D₁) ℂ)‖)) *
-          ‖(Matrix.single a c 1 : Matrix (Fin D₁ × Fin D₁) (Fin D₂ × Fin D₂) ℂ)‖ := by
-        gcongr
-        exact (hent _ _ _).trans (by gcongr; exact hpow q _)
-    _ = K₂ * C * ‖(Matrix.single c.2 a.2 1 : Matrix (Fin D₂) (Fin D₁) ℂ)‖ *
-          ‖(Matrix.single a c 1 : Matrix (Fin D₁ × Fin D₁) (Fin D₂ × Fin D₂) ℂ)‖ * x ^ q := by
-        ring
+  calc ‖(Kraus.mixedMapLM Y X ^ q) (Matrix.single c.2 a.2 1) c.1 a.1‖
+      ≤ C * x ^ q * ‖(Matrix.single c.2 a.2 1 : Matrix (Fin D₂) (Fin D₁) ℂ)‖ :=
+        (Matrix.norm_apply_le_l2_opNorm _ _ _).trans (hpow q _)
+    _ = C * x ^ q := by rw [Matrix.l2_opNorm_single_one, mul_one]
 
 /-! ### The limits of the Gram matrix and of the positive part -/
 
@@ -629,7 +621,6 @@ theorem exists_norm_polarPos_block_blockSum_sub_le (hι : ∀ j, Function.Inject
         K * Real.exp (-γ / correlationLength lam₂) ^ q := fun q hq => by
     simpa using hG₀ (fun _ => 1) (fun _ => norm_one.le) q hq
   obtain ⟨c, hc, hcb⟩ := exists_pos_algebraMap_le_blockSumGramLimit_add hι hdisj hσ
-  have hsc : 0 < Real.sqrt c := Real.sqrt_pos.2 hc
   refine ⟨K / Real.sqrt c, by positivity, fun q hq => ?_⟩
   set B := physicalMatrix (Kraus.block (blockSum Aj ι fun _ => 1) q)
   set P := Matrix.polarPos B

@@ -1,6 +1,9 @@
 \section{Holonomy and winding of walks in a region}%
 \label{sec:peps_torus_cut_boundary_factors}
 
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
 \begin{lemma}[Holonomy of tree walks]%
     \label{thm:peps_regular_boundary_route}
     \lean{TNLean.PEPS.regularWalkHolonomy_inducedWalk,
@@ -9,13 +12,19 @@
     \leanok
     \uses{thm:peps_regular_walk_holonomy,thm:peps_regular_region_cycle_holonomy,thm:peps_regular_region_tree_gauge}
     Choose a rooted spanning tree in a region $R$ and let $k$ be its normalized gauge for the bond operators $u$. The walk $p$ from $v$ to $w$ along the tree, regarded as a walk of the ambient graph, has holonomy
-    \begin{align}
+    \begin{align*}
         H(u,p) & =k_wk_v^{-1}.
-    \end{align}
+    \end{align*}
+    With the tree in heavy lines, the root red and $p$ orange,
+    \begin{tnmath}
+        \[ \tn[lattice]{ R : region, blue, right \on (2,2)..(5,4) \\ \sites{6}{5} \\ \wire (2,4), (2,3), (2,2), (3,2) : black, heavy \\ \wire (4,2), (4,3), (4,4) : black, heavy \\ \wire (5,3), (5,4) : black, heavy \\
+            \wire (3,4), (3,3), (3,2), (4,2), (5,2), (5,3) : orange, heavy \\ : site, dot, red, label=none \at (2,2) \\ "$v$" \at (2.65,4.35) \\ "$w$" \at (5.35,3.35) } \]
+    \end{tnmath}
     The inclusion of any walk of the induced graph of $R$ in the ambient graph preserves its holonomy.
 \end{lemma}
 \begin{proof}\leanok
-    Inclusion retains each ordered edge and hence each directed factor. On a tree edge from $v$ to $w$ the directed bond operator is $k_wk_v^{-1}$, and the product along the walk telescopes.
+    Inclusion keeps each directed factor. On a tree edge from $v$ to $w$ it is $k_wk_v^{-1}$, and the product
+    telescopes.
 \end{proof}
 
 \begin{lemma}[Region walk crossing numbers from geometric lifts]%
@@ -37,24 +46,16 @@
         \right).
         \label{eq:peps_region_deck_winding}
     \end{align}
-    As auxiliary interior-walk identities for the path argument
-    in \cite[proof of Theorem~6.9]{Schuch2010PEPS}, if the closed-cell realization of $R$ is simply connected,
+    If the closed-cell realization of $R$ is simply connected,
     any two induced-region walks with the same endpoints have equal
-    seam crossing numbers; no integer lift is assumed in this case.
+    seam crossing numbers; no integer lift is assumed in this case. See
+    \cite[proof of Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
-    In the additive group $\mathbb Z^2$, written
-    multiplicatively with the universal commuting closure elements
-    $g=(0,-1)$ and $h=(1,0)$, the walk holonomy is $N(p)$ by
-    Lemma~\ref{thm:peps_torus_walk_winding}. The lift gauge is the pair
-    of integer deck coordinates. Its native gradient is the
-    closure assignment on every internal edge, so its walk holonomy
-    is the difference of the endpoint deck coordinates. Inclusion of
-    the induced walk preserves the native holonomy, giving
-    (\ref{eq:peps_region_deck_winding}). In the simply connected case,
-    Lemma~\ref{thm:peps_torus_region_realization} gives the lift;
-    applying (\ref{eq:peps_region_deck_winding}) to both walks gives
-    equality.
+    $N(p)$ is the holonomy of $p$ in $\mathbb Z^2$ for the closure elements $g=(0,-1)$ and $h=(1,0)$
+    (Lemma~\ref{thm:peps_torus_walk_winding}). On internal edges this closure assignment is the gradient of
+    $(\lfloor L_1/W\rfloor,\lfloor L_2/H\rfloor)$, so the holonomy is the difference at the endpoints. Simply connected regions
+    have a lift by Lemma~\ref{thm:peps_torus_region_realization}.
 \end{proof}
 

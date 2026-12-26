@@ -136,7 +136,6 @@ theorem geom_sum_le_of_lt_one {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) (L : ℕ) 
 private theorem sum_mul_pow_le {a b : ℝ} (ha : 1 < a) (hb0 : 0 ≤ b) (hb : b < 1) (k l : ℕ) :
     ∑ x : Fin l, a ^ x.val * b ^ x.val ≤
       a ^ k * (1 - b)⁻¹ + b ^ k * (a ^ l / (a - 1)) := by
-  have ha0 : 0 ≤ a := zero_le_one.trans ha.le
   calc _ ≤ ∑ x : Fin l, (a ^ k * b ^ x.val + b ^ k * a ^ x.val) := Finset.sum_le_sum fun x _ => by
         rcases le_total x.val k with h | h
         · exact le_add_of_le_of_nonneg (mul_le_mul_of_nonneg_right

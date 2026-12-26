@@ -1,3 +1,14 @@
+\begin{tntensors}
+    \tndeclare{X}{matrix, red}                                       % the matrix that closes a row
+    \tndeclare{K,A,\widetilde A}{mpo, gray}
+    \tndeclare{B}{mps, gray}
+    \tndeclare{A_s}{mps, blue, bond[blue]}
+    \tndeclare{X_s}{matrix, red, bond[blue]}
+    \tndeclare{G}{matrix, red}
+    \tndeclare{P_s}{gate, red}
+    \tndeclare{V}{gate, violet, taper-down}                          % from the smaller physical space into the larger one
+    \tndeclare{V^\dagger}{gate, violet, taper-up}
+\end{tntensors}
 % **False source result; proof-path drift:** Positivity, SAL, and literal ZCL
 % descend to every common-weight absorbed BNT representative.  The completed
 % ambient counterexample thm:mpdo_sal_zcl_bnt_sector_structure refutes the
@@ -20,27 +31,23 @@
     the arbitrary-boundary form of the block calculation used in
     \cite[lines~186--195 and Appendix~C.2, lines~1646--1665 and 1810--1825]
     {Cirac2016MPDO_arXiv}, for an arbitrary virtual boundary $X$ and an
-    arbitrary word $w$, its closure is the sum of the component closures with
-    boundaries given by the diagonal blocks of $G^{-1}XG$:
-    \begin{align}
-        \tr\bigl(B^wX\bigr)
-         & =\sum_s \mu_s^{|w|}\tr\bigl(A_s^w(G^{-1}XG)_{ss}\bigr),
-        \notag
-    \end{align}
-    where the conjugated boundary $G^{-1}XG$ is independent of the word length.
+    arbitrary word $w$, with $X_s=(G^{-1}XG)_{ss}$, which does not depend on the
+    word length,
+    \begin{tnmath}
+        \[ \tn[trace]{ B : up[heavy]=w & X } = \sum_s\mu_s^{|w|}\;\tn[trace]{ A_s : up[heavy]=w & X_s }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    A word of length $|w|$ in the block-sum tensor is block diagonal. Its
-    $s$-th diagonal block is $\mu_s^{|w|}A_s^w$. On multiplying by an
-    arbitrary boundary matrix, only the diagonal boundary blocks contribute
-    to the trace, which gives the asserted sum before the gauge change.
-
-    Under the gauge $G$, the word $A^w$ is conjugated to $GA^wG^{-1}$.
-    Cyclicity of the trace moves the two gauge factors to the boundary and
-    replaces $X$ by $G^{-1}XG$. Combining these two identities proves the
-    formula. Since this conjugation depends only on $G$ and $X$, the
-    transformed boundary is the same at every word length.
+    The gauge matrices between two letters cancel, those at the ends move to the
+    boundary, and the block sum is block diagonal:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ B & \cdots & B & X }
+             & = \tn[trace]{ \bigoplus_s\mu_sA_s : mps, blue & \cdots & \bigoplus_s\mu_sA_s : mps, blue & G^{-1} & X & G } \\
+             & = \sum_s\mu_s^{|w|}\;\tn[trace]{ A_s & \cdots & A_s & X_s }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Absorbed-representative boundary decomposition]
@@ -66,29 +73,20 @@
     the physical closure of the complete tensor is the sum of the
     absorbed-representative closures, with the boundary of a representative
     given by the sum of the diagonal copy blocks of $G^{-1}XG$ lying over it:
-    \begin{align}
+    \[
         B_N(X)
-         & =
+        =
         \sum_{j=1}^g (\mathcal K_j)_N\Bigl(\sum_{q=1}^{r_j}
-            (G^{-1}XG)_{(j,q),(j,q)}\Bigr).
-        \notag
-    \end{align}
-    Neither the conjugation $X\mapsto G^{-1}XG$ nor the subsequent sum of
-    diagonal copy blocks depends on $N$. In particular, the same
-    representative boundary map applies at the two lengths entering the two
+        (G^{-1}XG)_{(j,q),(j,q)}\Bigr).
+    \]
+    The conjugation $X\mapsto G^{-1}XG$ and the sum of diagonal copy blocks do not
+    depend on $N$, so the same boundary map applies at the two lengths in the
     channel equations of Definition~\ref{def:is_rfp_via_ts}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Applying Lemma~\ref{thm:mpdo_canonical_block_sum_arbitrary_boundary} to
-    the block sum indexed by the individual copies and reindexing this finite
-    sum by a representative $j$ and a copy label $q$ isolates each basis block.
-    For fixed $j$, all copy weights are equal, so their common $N$-th power may
-    be absorbed into the length-$N$ word of the representative tensor. The
-    remaining dependence on $q$ is linear in the diagonal boundary block.
-    Summing over $q$ therefore replaces these blocks by their sum, which is the
-    stated representative boundary. Neither the conjugation $X\mapsto G^{-1}XG$
-    nor the subsequent sum of diagonal copy blocks depends on $N$.
+    Apply Lemma~\ref{thm:mpdo_canonical_block_sum_arbitrary_boundary} to the copies $(j,q)$; the common weight
+    is absorbed into $\mathcal K_j$, and by linearity the sum over $q$ goes into the boundary.
 \end{proof}
 
 \begin{lemma}[Channels on orthogonal sectors]
@@ -100,23 +98,17 @@
     positive maps from the operators on $H$ to those on a nonzero
     finite-dimensional space $H'$. There is a trace-preserving completely positive
     map $E$ such that
-    \begin{align}
+    \[
         E\Bigl(\sum_sc_s\Bigr)=\sum_sF_s(c_s)
         \qquad\text{whenever}\qquad
         p_sc_s=c_s=c_sp_s\quad\text{for all }s.
-        \notag
-    \end{align}
+    \]
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $p_0=\Id-\sum_sp_s$, let $\rho$ be a density matrix on $H'$, and put
-    \begin{align}
-        E(Z)=\tr(p_0Zp_0)\,\rho+\sum_sF_s(p_sZp_s).
-        \notag
-    \end{align}
-    The projections $p_0$ and $p_s$ resolve the identity, so $E$ is
-    trace-preserving and completely positive. For $Z=\sum_tc_t$ orthogonality
-    gives $p_sZ=p_sc_s=c_s$, hence $p_0Z=0$ and $p_sZp_s=c_s$.
+    For $p_0=\Id-\sum_sp_s$ and a density matrix $\rho$ on $H'$ let
+    \[ E(Z)=\tr(p_0Zp_0)\,\rho+\sum_sF_s(p_sZp_s). \]
+    For $Z=\sum_tc_t$ orthogonality gives $p_sZp_s=c_s$ and $p_0Z=0$.
 \end{proof}
 
 \begin{lemma}[Channels between closures, sector by sector]
@@ -167,33 +159,19 @@
     orthogonality identities. If every $\mathcal K_s$ carries a
     physical-sector factorization with positive semidefinite neighboring
     operators $\eta^s_{k,h}$ and real families $(a^s_k)_k,(b^s_k)_k$ with
-    \begin{align}
-        \tr(\eta^s_{k,h}) & =a^s_kb^s_h,
-                          &
-        \sum_ka^s_kb^s_k  & =1,
-        \notag
-    \end{align}
+    \[ \tr(\eta^s_{k,h})=a^s_kb^s_h, \qquad \sum_ka^s_kb^s_k=1, \]
     then $M^{[2]}$ is a renormalization fixed point via trace-preserving
-    completely positive maps. The
-    factorizations are assumed here. They cannot in general be derived from
-    saturation of the area law and zero correlation length:
-    Lemma~\ref{thm:mpdo_sal_zcl_bnt_sector_structure} refutes that
-    representativewise assertion under the complete standing hypotheses; see
-    \cite{gap:cpgsv17_pf_rank_one}. Thus this conditional result neither proves
-    Lemma~\ref{thm:mpdo_sal_zcl_blocking_channels} nor itself excludes a
-    different construction of its two channel maps. The independent
-    trace-norm argument in that theorem refutes the source conclusion.
+    completely positive maps. The factorizations are assumed here: saturation of the area law and
+    zero correlation length do not supply them in general, by
+    Lemma~\ref{thm:mpdo_sal_zcl_bnt_sector_structure} \cite{gap:cpgsv17_pf_rank_one}, and the
+    source conclusion is refuted in Lemma~\ref{thm:mpdo_sal_zcl_blocking_channels}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{cor:mpdo_common_weight_bnt_layer_supports,thm:mpdo_proposition_c7,thm:mpdo_blocked_rfp_iff_channels,thm:mpdo_absorbed_bnt_channel_support_completion}
-    Positivity of the neighboring operators makes every absorbed
-    representative generate positive semidefinite periodic operators, and
-    one-site spanning makes it injective. With the unstarred layer
-    identities, Corollary~\ref{cor:mpdo_common_weight_bnt_layer_supports}
-    gives pairwise orthogonal two-sided outer physical supports, realizing
-    the projection onto each local subspace in the closing proof of the
-    source. Lemma~\ref{thm:mpdo_proposition_c7} gives channels between two and four sites for every
+    The $\mathcal K_s$ generate positive periodic operators and are injective by one-site spanning, so
+    Corollary~\ref{cor:mpdo_common_weight_bnt_layer_supports} gives orthogonal two-sided supports.
+    Lemma~\ref{thm:mpdo_proposition_c7} gives channels between two and four sites for every
     representative, Lemma~\ref{thm:mpdo_absorbed_bnt_channel_support_completion} combines them, and
     Lemma~\ref{thm:mpdo_blocked_rfp_iff_channels} concludes.
 \end{proof}
@@ -231,26 +209,19 @@
     \end{align}
     In particular, if $\widetilde A$ is obtained from an MPO tensor $A$ by the
     one-site physical isometry $V$, then
-    \begin{align}
-        \mathcal R_N\bigl(\mathcal K_N^{\widetilde A}(X)\bigr)
-         & =\mathcal K_N^A(X)
-        \notag
-    \end{align}
-    for every virtual boundary $X$. This is a general conditional recovery
-    construction: it applies after an isometric physical embedding has been
-    given. It neither constructs nor implies the refinement channel asserted
-    in Proposition~C.15.
+    $\mathcal R_N\bigl(\mathcal K_N^{\widetilde A}(X)\bigr)=\mathcal K_N^A(X)$
+    for every virtual boundary $X$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $W_N^\dagger W_N=I$, the first term of
-    (\ref{eq:mpdo_sitewise_physical_recovery}) has trace
-    $\tr(P_NY)$. The second is completely positive and has trace
-    $\tr((I-P_N)Y)$. Their sum is therefore a channel. On matrices supported by
-    $P_N$, the second term vanishes and conjugation by $W_N^\dagger$ proves
-    (\ref{eq:mpdo_sitewise_physical_recovery_inverse}). The closure identity
-    follows because a sitewise physical change sends every $N$-site closure to
-    $W_N\mathcal K_N^A(X)W_N^\dagger$.
+    In (\ref{eq:mpdo_sitewise_physical_recovery}) the first term has trace $\tr(P_NY)$, the second is completely
+    positive with trace $\tr((I-P_N)Y)$ and vanishes for $Y=W_NZW_N^\dagger$, so $W_N^\dagger W_N=I$ gives
+    (\ref{eq:mpdo_sitewise_physical_recovery_inverse}). Finally
+    \begin{tnmath}
+        \[ \tn[trace]{ \widetilde A & \cdots & \widetilde A & X }
+            = \tn[trace]{ V & \cdots & V & \\ A & \cdots & A & X \\ V^\dagger & \cdots & V^\dagger & }
+            = W_N\mathcal K_N^A(X)W_N^\dagger \]
+    \end{tnmath}
 \end{proof}
 
 % **False source result:** CPSV16 Proposition C.15 asserts the two blocking
@@ -271,14 +242,11 @@
     Its two normal representatives occur once with coefficients $\mu$ and $1$,
     where $0<|\mu|<1$, so the paper's global normalization convention holds.
     The tensor saturates the area law and has unscaled zero correlation length,
-    \begin{align}
-        \mathcal T_K^2 & =\mathcal T_K.
-        \notag
-    \end{align}
+    $\mathcal T_K^2=\mathcal T_K$.
     Nevertheless, no trace-preserving completely positive map sends every
     two-site closure of $K$ to the corresponding three-site closure with the
-    same virtual boundary. Nor does such a map exist from two sites to four
-    sites. Consequently the two-site blocking $K^{[2]}$ is not a
+    same virtual boundary, nor every two-site closure to the four-site one.
+    Consequently the two-site blocking $K^{[2]}$ is not a
     renormalization fixed point in the sense of Definition~4.1. Thus
     Proposition~C.15 and its twice-applied contribution to the condition-(ii)
     route to Theorem~4.9(v) are false as printed
@@ -287,27 +255,19 @@
 
 \begin{proof}\leanok
     \uses{lem:mpdo_sitewise_physical_recovery,thm:mpdo_neighboring_trace_obstruction_ambient_properties}
-    Let $A$ be the four-letter rank-one tensor underlying the ambient
-    construction, and choose the virtual boundary $X$ displayed in the
-    paper-gap note \cite{gap:cpsv16_prop_c15_blocking_channel_false}. The
-    resulting physical closures are real diagonal Hermitian matrices, and
-    direct finite summation gives
-    \begin{align}
-        \lVert\mathcal K_2^A(X)\rVert_1
-         & =\frac{337}{250},
-         & \lVert\mathcal K_3^A(X)\rVert_1
-         & =\lVert\mathcal K_4^A(X)\rVert_1=\frac{27}{20}.
-        \notag
-    \end{align}
-    A trace-preserving positive map contracts the trace norm on Hermitian
-    matrices, but the latter value exceeds the former by $1/500$. Hence the
-    two-to-three and two-to-four refinement maps do not exist for this tensor.
+    For the tensor $A$ and the boundary $X$ of \cite{gap:cpsv16_prop_c15_blocking_channel_false}, whose
+    closures are real diagonal,
+    \[
+        \lVert\mathcal K_2^A(X)\rVert_1=\frac{337}{250},
+        \qquad
+        \lVert\mathcal K_3^A(X)\rVert_1
+        =\lVert\mathcal K_4^A(X)\rVert_1=\frac{27}{20}.
+    \]
+    Trace-preserving positive maps contract the trace norm of Hermitian matrices, so $A$ has no two-to-three
+    or two-to-four refinement map.
 
-    Let $V$ embed its four physical letters into the first four letters of the
-    ambient tensor, let $\widetilde A$ be the resulting embedded tensor, and let
-    $Y_X$ be the ambient virtual boundary supported on its obstruction block.
-    Moving the virtual gauge to the boundary, discarding the zero terminal
-    block, and applying the physical embedding give, for every $N$,
+    The tensor $K$ contains $A$, embedded by an isometry $V$ as $\widetilde A$: for the boundary $Y_X$ on its
+    block,
     \begin{align}
         \mathcal K_N^K(Y_X)
          & =\mathcal K_N^{\widetilde A}(X),
@@ -316,12 +276,9 @@
          & =V^{\otimes N}\mathcal K_N^A(X)(V^{\otimes N})^\dagger.
         \label{eq:mpdo_counterexample_embedded_physical}
     \end{align}
-    Lemma~\ref{lem:mpdo_sitewise_physical_recovery} gives a
-    trace-preserving completely positive left inverse to (\ref{eq:mpdo_counterexample_embedded_physical}).
-    Therefore a refinement map for the ambient tensor would descend to one of
-    the two forbidden maps above. Finally, the refinement map of an RFP
-    structure for $K^{[2]}$, rewritten from blocked coordinates, would give
-    the forbidden two-to-four map for $K$.
+    By Lemma~\ref{lem:mpdo_sitewise_physical_recovery} this embedding has a trace-preserving completely
+    positive left inverse, so a refinement map for $K$ would give one for $A$. If $K^{[2]}$ were a fixed
+    point, $K$ would have a two-to-four map.
 \end{proof}
 
 % **Local fix (chain length):** the source asserts the channels for (m,n)=(2,3)

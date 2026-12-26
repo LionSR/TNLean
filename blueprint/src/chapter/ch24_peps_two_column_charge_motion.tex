@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{\Psi_L,\Psi_S}{block, gray}
+    \tndeclare{D}{matrix, yellow}
+    \tndeclare{W_L,W_S}{gate, yellow}
+\end{tntensors}
+
 \begin{definition}[Joining labels of two open regions]
     \label{def:peps_open_region_joining_labels}
     \lean{TNLean.PEPS.RegionJoiningEdge,
@@ -16,14 +22,17 @@
     \leanok
     \uses{def:peps_open_region_joining_labels}
     Writing $\Psi_R(\theta)$ for the open tensor contraction on $R$, for disjoint $L,S$ under Definition~\ref{def:peps_open_region_joining_labels},
-    \begin{align}
-        \Psi_{L\cup S}(\theta)
-        =\sum_\mu \Psi_L(\beta_L(\mu,\theta))
-        \otimes\Psi_S(\beta_S(\mu,\theta)). \label{eq:open_region_gluing}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \Psi_{L\cup S}(\theta)
+            = \tn{ \Psi_L : up[heavy], left[heavy]=\theta|_L & & \Psi_S : up[heavy], right[heavy]=\theta|_S \\ \mu : above \wire \Psi_L.right, \Psi_S.left : heavy }
+            = \sum_\mu \Psi_L(\beta_L(\mu,\theta)) \otimes\Psi_S(\beta_S(\mu,\theta)).
+            \label{eq:open_region_gluing}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Partitioning $E(L\cup S)=E(L)\sqcup E(S)\sqcup E(L,S)$ factors $\prod_{v\in L\cup S}A_v$ across $L$ and $S$, and summing over internal labels on $E(L)$ and $E(S)$ yields (\ref{eq:open_region_gluing}).
+    By definition $E(L\cup S)=E(L)\sqcup E(S)\sqcup E(L,S)$. Sum first over the labels on $E(L)$ and $E(S)$.
 \end{proof}
 
 \begin{definition}[Permuting accessible boundary registers]
@@ -55,13 +64,15 @@
         TNLean.PEPS.graphOpenRegionNetwork_regularEdgeCharacterSite_union}
     \leanok
     \uses{thm:peps_graph_open_region_gluing}
-    Inserting $\operatorname{diag}\chi(p\cdot)$ on a joining bond $e\in E(L,S)$ (\cite{Schuch2010PEPS}, Section~6.6, lines 2432--2453) yields the weighted open contraction
-    \begin{align}
-        \Psi_{L\cup S}^{e,\chi,p}(\theta)
-        =\sum_\mu\chi(p\mu_e)
-        \Psi_L(\beta_L(\mu,\theta))\otimes
-        \Psi_S(\beta_S(\mu,\theta)). \label{eq:boundary_charge_contraction}
-    \end{align}
+    Inserting $D=\operatorname{diag}\chi(p\,\cdot)$ on a joining bond $e\in E(L,S)$ (\cite{Schuch2010PEPS}, Section~6.6, lines 2432--2453) yields the weighted open contraction
+    \begin{tnmath}
+        \begin{equation}
+            \Psi_{L\cup S}^{e,\chi,p}(\theta)
+            = \tn{ \Psi_L : tall=2, up[heavy], left[heavy]=\theta|_L & D : note=e & \Psi_S : tall=2, up[heavy], right[heavy]=\theta|_S \\ & - : heavy & }
+            = \sum_\mu\chi(p\mu_e) \Psi_L(\beta_L(\mu,\theta))\otimes \Psi_S(\beta_S(\mu,\theta)).
+            \label{eq:boundary_charge_contraction}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Since the tail $t(e)$ lies in exactly one of $L$ or $S$, its diagonal factor evaluates to $\chi(p\mu_e)$ on the shared joining label $\mu_e$, and (\ref{eq:open_region_gluing}) gives (\ref{eq:boundary_charge_contraction}).
@@ -79,14 +90,25 @@
     \lean{TNLean.PEPS.exists_unitary_regularTwoPartChargeMotion}
     \leanok
     \uses{def:peps_joining_boundary_edge,thm:peps_regular_boundary_register_transport,thm:peps_regular_boundary_charge_contraction}
-    For disjoint connected regions $L,S$ with regular $G$-isometric site tensors and joining bonds $e,f\in E(L,S)$, there exist independent regional unitaries $W_L,W_S$ (chosen before $\chi,p,\theta$) such that
-    \begin{align}
-        (W_L\otimes W_S)\Psi_{L\cup S}^{e,\chi,p}(\theta)
-        =\Psi_{L\cup S}^{f,\chi,p}(\theta). \label{eq:two_part_charge_motion}
-    \end{align}
+    For disjoint connected regions $L,S$ with regular $G$-isometric site tensors and joining bonds $e,f\in E(L,S)$, there exist independent regional unitaries $W_L,W_S$ (chosen before $\chi,p,\theta$) such that, with $\theta$ and the other joining bonds not drawn,
+    \begin{tnmath}
+        \begin{equation}
+            (W_L\otimes W_S)\Psi_{L\cup S}^{e,\chi,p}(\theta)
+            = \tn{ W_L : wide=1 & & W_S \\ \Psi_L : tall=2, up & D : note=e & \Psi_S : tall=2, up \\ & & \\ f : above \wire \Psi_L.right_2, \Psi_S.left_2 }
+            = \tn{ \Psi_L : tall=2, up & - & \Psi_S : tall=2, up \\ & D & }
+            = \Psi_{L\cup S}^{f,\chi,p}(\theta).
+            \label{eq:two_part_charge_motion}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Applying Lemma~\ref{thm:peps_regular_boundary_register_transport} to the transposition $\tau=(e\;f)$ on both $\partial L$ and $\partial S$ gives unitaries $W_L,W_S$ that transpose $\mu_e\leftrightarrow\mu_f$ in (\ref{eq:boundary_charge_contraction}), and relabeling $\mu\mapsto\mu\circ\tau$ yields (\ref{eq:two_part_charge_motion}).
+    Lemma~\ref{thm:peps_regular_boundary_register_transport} for $\tau=(e\;f)$ on both boundaries gives
+    $W_L,W_S$ that transpose $\mu_e\leftrightarrow\mu_f$ in (\ref{eq:boundary_charge_contraction}):
+    \begin{tnmath}
+        \[ \tn{ W_L : wide=1 & & W_S \\ \Psi_L : tall=2, up & D & \Psi_S : tall=2, up \\ & - & }
+            = \tn{ \Psi_L : tall=2, up & \times : tall=2 & D & \times : tall=2 & \Psi_S : tall=2, up \\ & & - & & }
+            = \tn{ \Psi_L : tall=2, up & - & \Psi_S : tall=2, up \\ & D & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[The two-column torus square]
@@ -95,7 +117,10 @@
         TNLean.PEPS.torusColumnChargeMotionBond,
         TNLean.PEPS.torusColumnChargeMotionBond_val}
     \leanok
-    At $v=(x,y)$ on a torus (including across either seam), define the two columns $L_v=\{(x,y),(x,y+1)\}$ and $S_v=\{(x+1,y),(x+1,y+1)\}$, joined by the upper and lower horizontal bonds $e_{\mathrm{up}},e_{\mathrm{low}}\in E(L_v,S_v)$.
+    At $v=(x,y)$ on a torus (including across either seam), the columns $L_v=\{v,v+(0,1)\}$ and $S_v=L_v+(1,0)$ are joined by the bonds $e_{\mathrm{up}},e_{\mathrm{low}}\in E(L_v,S_v)$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=2.2]{ L_v : region, blue, left \on (1,1)..(1,2) \\ S_v : region, orange, right \on (2,1)..(2,2) \\ : site, dot, gray, label=none \for x=1..2, y=1..2 \\ "$e_{\mathrm{up}}$" \at (1.5,2.15) \\ "$e_{\mathrm{low}}$" \at (1.5,1.15) \\ "$v$" \at (1.24,.74) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Derived native column geometry]

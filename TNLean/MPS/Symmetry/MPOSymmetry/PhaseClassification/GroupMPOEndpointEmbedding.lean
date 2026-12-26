@@ -328,24 +328,4 @@ theorem EndpointFusionEmbedding.exists_actionData_lSymbol_eq {G : Type} [Group G
 
 /-! ### Left and right endpoint embeddings into `arbitraryPhysicalMixedMPO` -/
 
-section
-variable {D₀ D₁ χ₀ χ₁ m : ℕ} {T₀ : MPOTensor (D₀ * D₀) χ₀} {T₁ : MPOTensor (D₁ * D₁) χ₁}
-  {V₀ : Fin m → Matrix (Fin D₀) (Fin (χ₀ * D₀)) ℂ} {V₁ : Fin m → Matrix (Fin D₁) (Fin (χ₁ * D₁)) ℂ}
-  {W₀ : Fin m → Matrix (Fin (χ₀ * D₀)) (Fin D₀) ℂ} {W₁ : Fin m → Matrix (Fin (χ₁ * D₁)) (Fin D₁) ℂ}
-
-end
-
-section MixedEndpointEmbeddings
-
-variable {r : ℕ} {G : Type} [Group G] {eG : G ≃ Fin r}
-  {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ} (E₀ E₁ : ExactGroupMPOEndpoint eG Nf m)
-  (hN : ∀ g h c, Nf (eG g) (eG h) c = if c = eG (g * h) then 1 else 0)
-  (hInj₀ : Kraus.IsInjective E₀.A) (hInj₁ : Kraus.IsInjective E₁.A)
-  (hL : ∀ a b,
-    actionLMatrix (D := fun _ : Fin 1 => E₀.D) (M := fun c _ _ => m c) E₀.WF
-        (fun c _ _ => E₀.VA c) (fun c _ _ => E₀.WA c) a b 0 0 =
-      actionLMatrix (D := fun _ : Fin 1 => E₁.D) (M := fun c _ _ => m c) E₁.WF
-        (fun c _ _ => E₁.VA c) (fun c _ _ => E₁.WA c) a b 0 0)
-
-end MixedEndpointEmbeddings
 end MPSTensor.MPOSymmetry

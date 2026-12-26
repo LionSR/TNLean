@@ -218,7 +218,7 @@ expresses the actual perturbation FĤF† − Ĥ as a sum of the two replica
 terms over these crossing supports, with at most N_R|∂D| labelled terms.
 Each difference is Hermitian, remains supported on its original support,
 and has norm at most 2J by
-`ManyBody.ChainInteraction.partialSwap_term_difference_spec`.
+`ManyBody.Interaction.partialSwap_term_difference_spec`.
 The theorem `ManyBody.ChainInteraction.partialSwap_boundary_spec` places
 the perturbation on the actual union of crossing supports, within distance
 R of the boundary positions, and bounds its norm by 2J N_R|∂D|.

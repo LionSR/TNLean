@@ -1,11 +1,14 @@
 \section{Boundary support and Gibbs operators}%
 \label{sec:peps_regular_boundary_gibbs_support}
 
+\begin{tntensors}
+    \tndeclare{L_g}{gate, red}
+\end{tntensors}
+
 The bulk--boundary conjecture in \cite{Cirac2019OpenProblems} asks
 whether a gap of the parent Hamiltonian is equivalent to a short-range
-Gibbs representation of the virtual boundary states. The following
-finite-dimensional results concern the support of such states. They
-do not assert locality or a uniform gap.
+Gibbs representation of the virtual boundary states. The results below
+concern the support of such states.
 
 \begin{lemma}[Full-space obstruction for a regular boundary]%
     \label{thm:peps_regular_boundary_gibbs_obstruction}
@@ -17,8 +20,11 @@ do not assert locality or a uniform gap.
     \leanok
     \uses{thm:peps_g_injective_invariants_range}
     Let $G$ be a finite group with $|G|>1$, and let a regular
-    virtual boundary have $b\geq1$ legs. Its normalized density
-    $\rho=P_G/|G|^{b-1}$ has rank $|G|^{b-1}<|G|^b$.
+    virtual boundary have $b\geq1$ legs. Its normalized density, with the left translation $L_g$ on every leg,
+    \begin{tnmath}
+        \[ \rho=\frac{P_G}{|G|^{b-1}}=\frac1{|G|^{b}}\sum_{g\in G}\ \tn{ L_g & L_g & \cdots & L_g } \]
+    \end{tnmath}
+    has rank $|G|^{b-1}<|G|^b$.
     In particular, it is not invertible and cannot equal $e^H$
     for any finite matrix $H$ on the full boundary space.
     More generally, if $T$ is a regular $G$-injective open map,
@@ -27,12 +33,8 @@ do not assert locality or a uniform gap.
 \end{lemma}
 
 \begin{proof}\leanok
-    The rank of $\rho$ is the dimension of the invariant boundary
-    space. The rank of $T^\dagger T$ equals the rank of $T$,
-    which is also that dimension by $G$-injectivity. Since
-    $|G|>1$, both ranks are strictly smaller than the full
-    boundary dimension. Every matrix exponential is invertible,
-    its inverse being the exponential of the negative matrix.
+    The rank of $\rho$, and of $T^\dagger T$ by $G$-injectivity, is the dimension of the invariant boundary
+    space, smaller than the full dimension as $|G|>1$. Matrix exponentials are invertible.
 \end{proof}
 
 \begin{lemma}[Gibbs representation on the invariant support]%
@@ -45,18 +47,14 @@ do not assert locality or a uniform gap.
     \uses{thm:peps_regular_boundary_gibbs_obstruction}
     In relative boundary coordinates the restriction of $\rho$
     to its invariant support is
-    \begin{align}
+    \begin{align*}
         \rho_{\mathrm{supp}}=|G|^{-(b-1)}I=e^{-H_{\mathrm{supp}}},
         \qquad H_{\mathrm{supp}}=\log(|G|^{b-1})I.
-    \end{align}
-    This is a statement on the invariant support, whose dimension
-    is $|G|^{b-1}$. It imposes no interaction decomposition on the
-    original $b$ virtual legs.
+    \end{align*}
+    The support has dimension $|G|^{b-1}$.
 \end{lemma}
 
 \begin{proof}\leanok
     The averaging projector fixes invariant vectors, so the
-    density acts on this space by $|G|^{-(b-1)}$. The exponential
-    of the scalar diagonal matrix $-\log(|G|^{b-1})I$ has precisely
-    that scalar on each diagonal entry.
+    density acts on this space by $|G|^{-(b-1)}$.
 \end{proof}

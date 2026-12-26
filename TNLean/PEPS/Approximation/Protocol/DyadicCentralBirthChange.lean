@@ -141,6 +141,8 @@ theorem centralBirth_hasFrameChange_of (hD : IsAngularScale q G a A₀ m₀ 60 D
   have hVV : Va = Vb := Finset.ext fun z => by rw [hma, hmb, hV]
   set T : Finset (SquareLatticeVertex L L) :=
     Finset.univ.filter fun x => fb (cellCenterPos L x) ≠ fa (cellCenterPos L x)
+  have hT : ∀ x ∈ T, fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := fun x hx =>
+    (Finset.mem_filter.1 hx).2
   have hafter : guideFrame (cellCenterPos L) q fa own guidePlaceholder rank Va
       (suppliedPatch P _ hr) hda =
       (guideFrame (cellCenterPos L) q fb own guidePlaceholder rank Vb
@@ -156,19 +158,14 @@ theorem centralBirth_hasFrameChange_of (hD : IsAngularScale q G a A₀ m₀ 60 D
     ((1 : ℝ), (1 : ℝ)) ht.le htn hnL hε2 hfb hfa (fun z hz => (hmb z).1 hz)
     (fun z _ => ⟨suppliedPatch_center P hr z, by simp⟩) (T := T)
     (Q := own Bl.finalLabel)
-    (fun x hx => by
-      have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
-      rw [(hkey _ hx').1])
+    (fun x hx => by rw [(hkey _ (hT x hx)).1])
     (disjoint_outerHoles_guideFrame (g := fb) (V := Vb) (hV := hdb)
       (T := T) fun z hz x hx => by
-      have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
       simpa only [suppliedPatch_center, suppliedPatch_scale, mul_assoc] using
-        hTfar z ((hmb z).1 hz) _ hx')
-    (fun x hx y hy => by
-      have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
-      have hy' : fb (cellCenterPos L y) ≠ fa (cellCenterPos L y) := by simpa [T] using hy
-      exact (hTdiam _ _ hx' hy').trans (le_mul_of_one_le_left (ht.le.trans htn) hA₀))
-    (fun x hx => by simpa [T] using hx)
+        hTfar z ((hmb z).1 hz) _ (hT x hx))
+    (fun x hx y hy => (hTdiam _ _ (hT x hx) (hT y hy)).trans
+      (le_mul_of_one_le_left (ht.le.trans htn) hA₀))
+    hT
   refine ⟨w.toOriginalCircuit hw, (Word.isBoundedChange_toOriginalCircuit hw hu hs hK
     (by exact herr)).mono ?_ le_rfl le_rfl le_rfl,
     w.isSourceBounded_toOriginalCircuit_of_one_le hw hrs⟩

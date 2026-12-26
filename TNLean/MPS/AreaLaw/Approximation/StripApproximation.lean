@@ -292,7 +292,6 @@ theorem exists_stripMPS_norm_sub_le {L w q R : ℕ} {J Δ : ℝ}
     positivity
   have hs : 0 < s := by
     apply Real.sqrt_pos.mpr
-    have hw' : (1 : ℝ) ≤ w := by exact_mod_cast hw
     have : 0 < 1 + J / Δ := by linarith only [hθ]
     positivity
   have hN : 1 ≤ L * w := (Nat.mul_le_mul hL hw)

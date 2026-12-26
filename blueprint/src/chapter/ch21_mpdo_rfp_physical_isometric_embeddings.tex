@@ -1,4 +1,9 @@
 \section{Isometric enlargements of the physical space}
+\begin{tntensors}
+    \tndeclare{\mathcal K,\mathcal K_V}{mpo, gray}
+    \tndeclare{V}{gate, violet, taper-down}            % from the smaller physical space into the larger one
+    \tndeclare{V^\dagger}{gate, violet, taper-up}
+\end{tntensors}
 
 % The results in this section are project-derived coordinate statements.  The
 % cited CPSV16 passages are construction context, not source statements of the
@@ -51,7 +56,9 @@
     arbitrary physical mixing preserves a common virtual gauge.
     Let $\mathcal K=\{\mathcal K^{pq}\}_{p,q=0}^{d-1}$ be an MPO tensor and
     set
-    $\mathcal K_V^{ij}=\sum_{p,q}V_{i,p}\overline{V_{j,q}}\mathcal K^{pq}$.
+    \begin{tnmath}
+        \[ \tn{ \mathcal K_V } = \tn{ V \\ \mathcal K \\ V^\dagger }. \]
+    \end{tnmath}
     Write $A^{(p,q)}=\mathcal K^{pq}$ and
     $A_V^{(i,j)}=\mathcal K_V^{ij}$ for the associated doubled-index MPS
     tensors.  For every $V$, the matrix in
@@ -88,35 +95,19 @@
     applying the same $V$ to their physical indices preserves that gauge.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The $(\sigma,\rho)$ entry of $W^\dagger W$ factors into the product of
-    the corresponding ket and bra entries of $V^\dagger V$, which gives
-    (\ref{eq:mpdo_embedding_w_isometry}).  Isometric mixing of
-    a Kraus family then yields (\ref{eq:mpdo_embedding_transfer}).  Conversely, each
-    original matrix is recovered from the mixed family by
-    $A^\sigma=\sum_\tau\overline{W_{\tau,\sigma}}A_V^\tau$; this proves the
-    injectivity equivalence.  The transfer-map identity and the equivalence
-    between irreducibility of a Kraus family and its transfer map preserve
-    normality without requiring a separate spectral argument.
-
-    At length $N$, the periodic operator of $\mathcal K_V$ is
-    $V^{\otimes N}\rho^{(N)}(\mathcal K)(V^{\otimes N})^\dagger$.
-    This proves positivity for arbitrary $V$.  Under the isometry hypothesis,
-    traces and the mutual informations of every contiguous block agree in the
-    two physical spaces, which gives the MPDO and area-law equivalences in
-    (\ref{eq:mpdo_embedding_trace_support}).  Contracting the two physical
-    indices and using $V^\dagger V=\Id$ gives the equality of the matrices
-    $\mathcal T$.
-
-    Finally, let $Z_{\mathcal K}$ stack all columns of all physical slices.
-    Directly from the definition,
-    $Z_{\mathcal K_V}=VZ_{\mathcal K}R$, where $R$ is the blockwise copy of
-    $V^\dagger$ and $RR^\dagger=\Id$.  Hence
-    $Z_{\mathcal K_V}Z_{\mathcal K_V}^\dagger
-        =VZ_{\mathcal K}Z_{\mathcal K}^\dagger V^\dagger$,
-    and taking column-support projections proves the last identity in
-    (\ref{eq:mpdo_embedding_trace_support}).  A common virtual similarity
-    distributes termwise through the physical sums, proving the gauge
-    assertion.
+\begin{proof}\leanok
+    As $V^\dagger V=\Id$, also $W^\dagger W=\Id$. This isometric mixing of the matrices preserves their transfer
+    map, hence normality, and injectivity by $A^\sigma=\sum_\tau\overline{W_{\tau,\sigma}}A_V^\tau$. The periodic operators are
+    \begin{tnmath}
+        \[ \tn[trace]{ \mathcal K_V & \cdots & \mathcal K_V }
+            = \tn[trace]{ V & \cdots & V \\ \mathcal K & \cdots & \mathcal K \\ V^\dagger & \cdots & V^\dagger }. \]
+    \end{tnmath}
+    So positivity holds for every $V$, and an isometry preserves traces and mutual informations. Also
+    \begin{tnmath}
+        \[ \tn{ \mathcal K_V : trace } = \tn[trace=y]{ V \\ \mathcal K \\ V^\dagger } = \tn{ \mathcal K : trace } \]
+    \end{tnmath}
+    Let $Z_{\mathcal K}$ stack all columns of the physical slices. Then $Z_{\mathcal K_V}=VZ_{\mathcal K}R$ with
+    $RR^\dagger=\Id$, so
+    $Z_{\mathcal K_V}Z_{\mathcal K_V}^\dagger=VZ_{\mathcal K}Z_{\mathcal K}^\dagger V^\dagger$; take column
+    supports.
 \end{proof}

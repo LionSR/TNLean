@@ -49,7 +49,7 @@ namespace MPSTensor
 section PiSingleOne
 
 variable {ι : Type*} [Finite ι] [DecidableEq ι]
-variable {R : ι → Type*} [∀ i, Ring (R i)] [∀ i, IsSimpleRing (R i)]
+variable {R : ι → Type*} [∀ i, Ring (R i)]
 
 /-- A ring automorphism maps `Pi.single i 1` to `Pi.single (σ i) 1`. -/
 theorem ringEquiv_single_one_eq
@@ -81,9 +81,9 @@ end PiSingleOne
 section ComponentMap
 
 variable {ι : Type*} [Finite ι] [DecidableEq ι]
-variable {D : ι → ℕ} [∀ i, NeZero (D i)]
+variable {D : ι → ℕ}
 
-noncomputable instance instSimple (i : ι) :
+noncomputable instance instSimple [∀ i, NeZero (D i)] (i : ι) :
     IsSimpleRing (Matrix (Fin (D i)) (Fin (D i)) ℂ) := by
   have : Nonempty (Fin (D i)) := Fin.pos_iff_nonempty.mp (NeZero.pos (D i))
   exact IsSimpleRing.matrix (Fin (D i)) ℂ
@@ -98,20 +98,20 @@ noncomputable def componentMap
     Matrix (Fin (D (σ i))) (Fin (D (σ i))) ℂ :=
   blockComponentMap T σ i M
 
-omit [Finite ι] [∀ i, NeZero (D i)] in
+omit [Finite ι] in
 private theorem componentMap_map_zero
     {T : (∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ) ≃+* _} {σ : ι ≃ ι} {i : ι} :
     componentMap T σ i 0 = 0 := by
   simp [componentMap, blockComponentMap, Pi.single_zero, map_zero]
 
-omit [Finite ι] [∀ i, NeZero (D i)] in
+omit [Finite ι] in
 private theorem componentMap_map_add
     {T : (∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ) ≃+* _} {σ : ι ≃ ι} {i : ι}
     (M N : Matrix (Fin (D i)) (Fin (D i)) ℂ) :
     componentMap T σ i (M + N) = componentMap T σ i M + componentMap T σ i N := by
   simp [componentMap, blockComponentMap, Pi.single_add, map_add, Pi.add_apply]
 
-omit [Finite ι] [∀ i, NeZero (D i)] in
+omit [Finite ι] in
 theorem componentMap_map_mul
     {T : (∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ) ≃+* _} {σ : ι ≃ ι} {i : ι}
     (M N : Matrix (Fin (D i)) (Fin (D i)) ℂ) :
@@ -128,7 +128,7 @@ theorem componentMap_map_one
   simp only [componentMap, blockComponentMap, ringEquiv_single_one_eq T σ hσ i,
     Pi.single_eq_same]
 
-omit [Finite ι] [∀ i, NeZero (D i)] in
+omit [Finite ι] in
 /-- The component map commutes with ℂ-scalar multiplication when T is a ℂ-algebra map. -/
 theorem componentMap_map_smul_of_algEquiv
     {T : (∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ) ≃ₐ[ℂ] _} {σ : ι ≃ ι} {i : ι}
@@ -143,7 +143,7 @@ end ComponentMap
 section DimPreservation
 
 variable {ι : Type*} [Finite ι] [DecidableEq ι]
-variable {D : ι → ℕ} [∀ i, NeZero (D i)]
+variable {D : ι → ℕ}
 
 /-- The permutation preserves block dimensions. -/
 theorem dim_preserved

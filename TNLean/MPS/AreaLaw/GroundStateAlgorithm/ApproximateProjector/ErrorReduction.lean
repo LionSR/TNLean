@@ -256,7 +256,7 @@ theorem isViable_errorReductionSet_of_witness {J : Finset ι} {A : ι → LeftBl
     have h1 : y - x = toEuclideanLin (K - A₀) v := by
       rw [hx, hy, map_sub, LinearMap.sub_apply]
     rw [h1]
-    calc ‖toEuclideanLin (K - A₀) v‖ ≤ ‖K - A₀‖ * ‖v‖ := Entropy.norm_toEuclideanLin_le _ _
+    calc ‖toEuclideanLin (K - A₀) v‖ ≤ ‖K - A₀‖ * ‖v‖ := Matrix.norm_toEuclideanLin_apply_le _ _
       _ ≤ η := by rw [hv1, mul_one]; exact hKA
   have hη0 : 0 ≤ η := (norm_nonneg _).trans hKA
   have hy0 : 0 < ‖y‖ := by

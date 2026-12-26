@@ -146,14 +146,7 @@ theorem placeAlong_ringWindow_commute_mpoWithBoundary (T : MPOTensor d D)
   let e := windowComplementEquiv (d := d) L N hLN i
   apply (commute_iff_eq _ _).2
   apply (Matrix.reindex e e).injective
-  change (Matrix.reindexLinearEquiv ℂ ℂ e e)
-      (placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K * mpoWithBoundary T X N) =
-    (Matrix.reindexLinearEquiv ℂ ℂ e e)
-      (mpoWithBoundary T X N * placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K)
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ e e e,
-    ← Matrix.reindexLinearEquiv_mul ℂ ℂ e e e]
-  simp only [Matrix.coe_reindexLinearEquiv, e]
-  rw [reindex_placeAlong_ringWindow_windowComplement,
+  rw [Matrix.reindex_mul, Matrix.reindex_mul, reindex_placeAlong_ringWindow_windowComplement,
     mpoWithBoundary_reindex_windowComplement T hX]
   simp only [Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_congr₂ fun a _ b _ ↦ ?_

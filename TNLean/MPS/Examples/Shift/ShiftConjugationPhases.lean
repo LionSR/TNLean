@@ -78,7 +78,7 @@ private theorem mapStar_identityMPUTensor :
 private theorem mpo_blockOp_two_map_star_of_mapStar {q D : ℕ} {U : MPOTensor q D}
     (h : mapStar U = U) (N : ℕ) :
     mpo (U.blockOp 2) N = (mpo (U.blockOp 2) N).map (starRingEnd ℂ) := by
-  rw [← mpo_map_star, ← blockOp_two_mapStar, h]
+  rw [← mpo_map_star, mapStar_blockOp, h]
 
 /-- `U₁` is real. -/
 theorem shiftExampleU₁_mapStar : mapStar (shiftExampleU₁ d) = shiftExampleU₁ d := by

@@ -1,4 +1,3 @@
 {
-  "review": "Read,Glob,Grep,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh pr review:*),Bash(gh api graphql:*),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(lake build),Bash(lake build *),Bash(lake exe cache get),Bash(lake env lean *),Bash(grep *),Bash(rg *),mcp__github__*",
   "nightly-fix": "Edit,Write,Read,Glob,Grep,Bash(lake build),Bash(lake build *),Bash(lake exe cache get),Bash(lake exe checkdecls *),Bash(lake env *),Bash(lean *),Bash(python3 scripts/*),Bash(./scripts/blueprint/build_blueprint_ch01_12.sh),Bash(./scripts/blueprint/generate_paper_aux.sh *),Bash(leanblueprint *),Bash(cd blueprint && leanblueprint *),Bash(texra-blueprint *),Bash(cd blueprint && texra-blueprint *),Bash(grep *),Bash(rg *),Bash(git add *),Bash(git commit *),Bash(git diff *),Bash(git status),Bash(git log *),Bash(git show *),Bash(scripts/*)"
 }

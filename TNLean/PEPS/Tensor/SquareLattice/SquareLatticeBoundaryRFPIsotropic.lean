@@ -590,8 +590,6 @@ theorem exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint :
         A m r u'₂ b'₂ s₂ * Uᴴ (b'₁, b'₂) (b₁, b₂) =
         (∑ s, V (s₁, s₂) s * A l r u₁ b₁ s) * B u₂ b₂ := by
     intro l r u₁ u₂ b₁ b₂ s₁ s₂
-    have hUh (x y : Fin 2 × Fin 2) : Uᴴ x y = if x = (y.1 + y.2, y.2) then 1 else 0 := by
-      simp only [Matrix.conjTranspose_apply, U, Matrix.of_apply]; split_ifs <;> simp
     rw [show (∑ u'₁, ∑ u'₂, ∑ b'₁, ∑ b'₂, ∑ m, U (u₁, u₂) (u'₁, u'₂) * A l m u'₁ b'₁ s₁ *
         A m r u'₂ b'₂ s₂ * Uᴴ (b'₁, b'₂) (b₁, b₂)) =
         ∑ m : Fin 2, A l m (u₁ + u₂) (b₁ + b₂) s₁ * A m r u₂ b₂ s₂ by
@@ -655,7 +653,7 @@ theorem exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
   let B : Matrix (Fin 2) (Fin 2) ℂ := Complex.invSqrtTwo • (1 : Matrix (Fin 2) (Fin 2) ℂ)
   have hswap : IsAxisSwapInvariantPEPS A := fun l r u b _ ↦ by simp [A, and_comm]
   have hB_tr : (B * Bᴴ).trace = 1 := by
-    simp only [B, Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Complex.star_invSqrtTwo,
+    simp only [B, Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Complex.star_invSqrt,
       Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul, Complex.invSqrtTwo_mul_self,
       Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]; norm_num
   have hblock : ∀ (l r u₁ u₂ b₁ b₂ : Fin 2) (s₁ s₂ : Fin 1),

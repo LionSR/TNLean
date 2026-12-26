@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndefine{\regionwith}{ \wire (0,0), (2,0), (2,2), (0,2), (0,0) \\ \wire (1,0), (1,2) \\ \wire (0,1), (2,1) \\ \wire (x,2), (x,2.5) \for x=0..2 \\ \wire (x,0), (x,-.5) \for x=0..2 \\ \wire (2,y), (2.5,y) \for y=0..2 \\ \wire (0,y), (-.5,y) \for y=0..2 }
+    \tndefine{\walk}{ \wire (0,0), (1,0) : red, heavy, > \\ \wire (1,0), (2,0) : red, heavy, > \\ \wire (2,0), (2,1) : red, heavy, > \\ \wire (2,1), (1,1) : red, heavy, > \\ \wire (1,1), (1,2) : red, heavy, > \\ \wire (1,2), (0,2) : red, heavy, > \\ \wire (0,2), (0,1) : red, heavy, > \\ \wire (0,1), (0,0) : red, heavy, > }
+    \tndefine{\ninesites}{ : dot, gray \at (x,y) \for x=0..2, y=0..2 }
+    \tndefine{\inserted}{ : dot, orange \at (x+.5,y) \for x=0..1, y=0..2 \\ : dot, orange \at (x,y+.5) \for x=0..2, y=0..1 }
+\end{tntensors}
+
 \begin{lemma}[Linear identity-holonomy filter]%
     \label{lem:peps_regular_region_holonomy_filter}
     \lean{TNLean.PEPS.exists_regularClosedWalkIdentityFilter,
@@ -9,29 +16,22 @@
     is a physical linear operator $Q$ on $R$ which fixes the
     original regional ground space. On a regional ground vector
     with inserted bonds $u$, it acts as the identity if the
-    holonomy around $p$ is the identity, and as zero otherwise.
+    holonomy around $p$ is the identity, and as zero otherwise. For nine sites, with $u$ on the points and $p$ in red,
+    \begin{tnmath}
+        \[ Q\ \graph[gap=2.1]{ \wire (1,0), (1,1) \\ \wire (0,1), (1,1) \\ \wire (1,2), (2,2) \\ \wire (2,1), (2,2) \\ \wire (x,2), (x,2.5) \for x=0..2 \\ \wire (x,0), (x,-.5) \for x=0..2 \\ \wire (2,y), (2.5,y) \for y=0..2 \\ \wire (0,y), (-.5,y) \for y=0..2 \\ \walk \\ \ninesites \\ \inserted }
+            \;=\;\mathbf1_{\operatorname{hol}_u(p)=1}\ \graph[gap=2.1]{ \wire (1,0), (1,1) \\ \wire (0,1), (1,1) \\ \wire (1,2), (2,2) \\ \wire (2,1), (2,2) \\ \wire (x,2), (x,2.5) \for x=0..2 \\ \wire (x,0), (x,-.5) \for x=0..2 \\ \wire (2,y), (2.5,y) \for y=0..2 \\ \wire (0,y), (-.5,y) \for y=0..2 \\ \walk \\ \ninesites \\ \inserted }\,. \]
+    \end{tnmath}
 
     Extended by the identity outside $R$, the same operator fixes
     every global vector satisfying the original regional parent
     condition and has the corresponding scalar action on every
-    inserted closed PEPS. No $G$-isometry is assumed.
-    This is a linear operator; Hermiticity and positivity are
-    not asserted. It is an auxiliary consequence of the closure
-    and accessible-coordinate calculations in
-    \cite[Theorem~5.5]{Schuch2010PEPS}.
-    These auxiliary regular filters do not establish global closure spanning; see
+    inserted closed PEPS. See
+    \cite[Theorem~5.5]{Schuch2010PEPS} and, on the scope,
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Choose a spanning tree of $R$. The exposed cycle labels of an
-    inserted block are simultaneous conjugates of its cycle
-    residuals. Evaluation of the closed-walk word commutes with
-    simultaneous conjugation. Thus the diagonal detector of
-    identity word value acts on each inserted block column by the
-    stated scalar. Passing this detector through a local
-    $G$-injective inverse and the original physical maps recovers every regional
-    ground vector and preserves the scalar action. Since an uninserted closed
-    walk has identity holonomy, applying the regional statements to each
-    complementary physical slice yields the global statements.
+    In spanning-tree coordinates the word of $p$ in the cycle labels of an inserted block is conjugate to the holonomy. So the
+    diagonal projector onto the words with value $1$ acts by the stated scalar, and local $G$-injective inverses and the physical maps
+    turn it into $Q$. For the global statements apply $Q$ to each complementary slice.
 \end{proof}

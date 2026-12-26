@@ -328,7 +328,7 @@ theorem mutualInfoChain_le_of_bipartitioned_channel_image
             (Matrix.tensorMapBoth S T
               (bipartitionedNormalizedMPO
                 (doubledTensor A) N L (N - L) (by omega))) _ := by
-          apply Entropy.mutualInformation_congr himage
+          simp only [himage]
     mutualInformation
           (Matrix.tensorMapBoth S T
             (bipartitionedNormalizedMPO (doubledTensor A) N L (N - L) (by omega))) _

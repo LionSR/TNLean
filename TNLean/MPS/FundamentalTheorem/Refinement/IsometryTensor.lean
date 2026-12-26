@@ -76,24 +76,9 @@ theorem sameMPV_sum_smul_ofFn
     SameMPV
       (fun τ : ι => ∑ σ : α, W τ σ • A σ)
       (fun τ : ι => ∑ σ : α, W τ σ • B σ) := by
-  have : Fintype ι := Fintype.ofFinite ι
   intro N τ
-  calc
-    mpv (fun τ' : ι => ∑ σ' : α, W τ' σ' • A σ') τ =
-        ∑ σ : Fin N → α,
-          (∏ k : Fin N, W (τ k) (σ k)) * coeff A (List.ofFn σ) := by
-          exact mpv_sum_smul_ofFn A W N τ
-    _ = ∑ σ : Fin N → α,
-          (∏ k : Fin N, W (τ k) (σ k)) * coeff B (List.ofFn σ) := by
-          refine Finset.sum_congr rfl ?_
-          intro σ _
-          simpa [mpv_eq, coeff_eq] using
-            congrArg
-              (fun z : ℂ => (∏ k : Fin N, W (τ k) (σ k)) * z)
-              (hAB N σ)
-    _ = mpv (fun τ' : ι => ∑ σ' : α, W τ' σ' • B σ') τ := by
-          symm
-          exact mpv_sum_smul_ofFn B W N τ
+  rw [mpv_sum_smul_ofFn, mpv_sum_smul_ofFn]
+  exact Finset.sum_congr rfl fun σ _ => congrArg _ (hAB N σ)
 
 /-- A physical-index isometry preserves periodicity and its period. -/
 theorem isPeriodic_kraus_isometry [DecidableEq α]
@@ -113,76 +98,21 @@ theorem isPeriodic_kraus_isometry [DecidableEq α]
     hB.period_pos, ?_⟩
   simpa [C, hEq] using hB.peripheral_eq
 
-private theorem sameMPV_toTensorFromBlocks_sum_smul_ofFn
-    {ι : Type*} [Finite ι] {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ)
-    (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (W : Matrix ι α ℂ) :
-    SameMPV
-      (fun τ : ι => ∑ σ : α, W τ σ •
-        toTensorFromBlocks (μ := μ) blocks σ)
-      (toTensorFromBlocks (α := ι) (μ := μ)
-        (fun k : Fin r => fun τ : ι => ∑ σ : α, W τ σ • blocks k σ)) := by
-  have : Fintype ι := Fintype.ofFinite ι
-  intro N τ
-  calc
-    mpv (fun τ' : ι => ∑ σ' : α, W τ' σ' •
-        toTensorFromBlocks (μ := μ) blocks σ') τ =
-        ∑ σ : Fin N → α,
-          (∏ k : Fin N, W (τ k) (σ k)) *
-            mpv (toTensorFromBlocks (μ := μ) blocks) σ := by
-          simpa [mpv_eq, coeff_eq] using
-            mpv_sum_smul_ofFn (B := toTensorFromBlocks (μ := μ) blocks) W N τ
-    _ = ∑ σ : Fin N → α,
-          (∏ k : Fin N, W (τ k) (σ k)) *
-            ∑ j : Fin r, (μ j) ^ N * mpv (blocks j) σ := by
-          refine Finset.sum_congr rfl ?_
-          intro σ _
-          rw [mpv_toTensorFromBlocks_eq_sum]
-          simp only [smul_eq_mul]
-    _ = ∑ σ : Fin N → α,
-          ∑ j : Fin r,
-            (∏ k : Fin N, W (τ k) (σ k)) *
-              ((μ j) ^ N * mpv (blocks j) σ) := by
-          simp_rw [Finset.mul_sum]
-    _ = ∑ j : Fin r,
-          ∑ σ : Fin N → α,
-            (∏ k : Fin N, W (τ k) (σ k)) *
-              ((μ j) ^ N * mpv (blocks j) σ) := by
-          rw [Finset.sum_comm]
-    _ = ∑ j : Fin r,
-          (μ j) ^ N *
-            ∑ σ : Fin N → α,
-              (∏ k : Fin N, W (τ k) (σ k)) * mpv (blocks j) σ := by
-          refine Finset.sum_congr rfl ?_
-          intro j _
-          calc
-            ∑ σ : Fin N → α,
-                (∏ k : Fin N, W (τ k) (σ k)) *
-                  ((μ j) ^ N * mpv (blocks j) σ)
-                = ∑ σ : Fin N → α,
-                    (μ j) ^ N *
-                      ((∏ k : Fin N, W (τ k) (σ k)) * mpv (blocks j) σ) := by
-                    refine Finset.sum_congr rfl ?_
-                    intro σ _
-                    simp [mul_assoc, mul_comm]
-            _ = (μ j) ^ N *
-                  ∑ σ : Fin N → α,
-                    (∏ k : Fin N, W (τ k) (σ k)) * mpv (blocks j) σ := by
-                    rw [← Finset.mul_sum]
-    _ = ∑ j : Fin r,
-          (μ j) ^ N *
-            mpv (fun τ' : ι => ∑ σ' : α, W τ' σ' • blocks j σ') τ := by
-          refine Finset.sum_congr rfl ?_
-          intro j _
-          congr 1
-          symm
-          simpa [mpv_eq, coeff_eq] using mpv_sum_smul_ofFn (B := blocks j) W N τ
-    _ = mpv (toTensorFromBlocks (α := ι) (μ := μ)
-          (fun k : Fin r => fun τ' : ι => ∑ σ : α, W τ' σ • blocks k σ)) τ := by
-          symm
-          rw [mpv_toTensorFromBlocks_eq_sum]
-          simp only [smul_eq_mul]
+/-- Physical mixing commutes with a weighted direct sum, letter by letter.
+Source: arXiv:1708.00029, Section 4.2, lines 834--845. -/
+theorem toTensorFromBlocks_sum_smul {α β : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ}
+    (μ : Fin r → ℂ) (B : (k : Fin r) → MPTensor α (Fin (dim k)))
+    (W : Matrix β α ℂ) (τ : β) :
+    ∑ σ, W τ σ • toTensorFromBlocks μ B σ =
+      toTensorFromBlocks μ (fun k τ ↦ ∑ σ, W τ σ • B k σ) τ := by
+  classical
+  ext x y
+  simp only [toTensorFromBlocks, Matrix.sum_apply, Matrix.smul_apply,
+    Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.blockDiagonal'_apply]
+  split_ifs with h
+  · rw [Finset.smul_sum]
+    exact Finset.sum_congr rfl fun σ _ ↦ smul_comm _ _ _
+  · simp
 
 /-- A physical-index isometry preserves irreducible form II. -/
 noncomputable def isIrreducibleForm_kraus_isometry [DecidableEq α]
@@ -199,7 +129,7 @@ noncomputable def isIrreducibleForm_kraus_isometry [DecidableEq α]
   weight_pos := hB.weight_pos
   sameMPV N τ :=
     (sameMPV_sum_smul_ofFn B (toTensorFromBlocks (μ := hB.μ) hB.blocks) W hB.sameMPV N τ).trans
-      (by exact sameMPV_toTensorFromBlocks_sum_smul_ofFn hB.μ hB.blocks W N τ)
+      (by rw [funext (toTensorFromBlocks_sum_smul hB.μ hB.blocks W)])
 
 section Refinable
 
@@ -230,13 +160,8 @@ theorem pRefinementCanonicalization_pullback
   rcases hRefine with ⟨D', A, W, hW, hCoeff⟩
   refine ⟨D', A, W, hW, transferMap_kraus_isometry B W hW, ?_⟩
   intro N hN τ
-  calc
-    mpv (fun τ' : Fin p → Fin d => ∑ σ' : Fin d, W τ' σ' • B σ') τ =
-        ∑ σ : Fin N → Fin d,
-          (∏ k : Fin N, W (τ k) (σ k)) * coeff B (List.ofFn σ) := by
-          simp [mpv_eq, coeff_eq, evalWord_sum_smul_ofFn, Matrix.trace_sum, Matrix.trace_smul]
-    _ = mpv (Kraus.block A p) τ := by
-          simpa [mpv_eq] using (hCoeff N hN τ).symm
+  rw [mpv_sum_smul_ofFn]
+  simpa [mpv_eq] using (hCoeff N hN τ).symm
 
 /-- **The tensor \(C\) is still in irreducible form II.**
 

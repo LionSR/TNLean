@@ -11,6 +11,7 @@ import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
 import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
 import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Compile.UnblockPortRouting
 import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
@@ -75,10 +76,6 @@ private abbrev unblockSiteDepth (d g : ℕ) := unitaryGateCount (Fin g) (fun _ �
 private abbrev unblockCellDepth (d g : ℕ) :=
   unitaryGateCount (Fin (2 * g)) (fun _ ↦ Fin d) * (2 * (2 * g))
 
-private theorem finRotate_ne_self_of_two_le {M : ℕ} (hM : 2 ≤ M) (b : Fin M) :
-    finRotate M b ≠ b := fun h ↦ by
-  have hv := congrArg Fin.val h; rw [finRotate_val] at hv; split_ifs at hv <;> omega
-
 private def cellArcFun {M : ℕ} (g : ℕ) (b : Fin M) (i : Fin (2 * g)) : Fin (M * g) :=
   if h : i.val < g then finProdFinEquiv (b, ⟨i.val, h⟩)
   else finProdFinEquiv (finRotate M b, ⟨i.val - g, by omega⟩)
@@ -88,8 +85,9 @@ private theorem cellArcFun_injective {M : ℕ} (g : ℕ) (hM : 2 ≤ M) (b : Fin
   dsimp only [cellArcFun] at hij; split_ifs at hij with hi hj hj
   · exact Fin.ext (by simpa using congrArg Fin.val (Prod.mk.inj (finProdFinEquiv.injective hij)).2)
   · exact absurd (Prod.mk.inj (finProdFinEquiv.injective hij)).1.symm
-      (finRotate_ne_self_of_two_le hM b)
-  · exact absurd (Prod.mk.inj (finProdFinEquiv.injective hij)).1 (finRotate_ne_self_of_two_le hM b)
+      (QuantumCircuit.UnblockPort.ring_finRotate_ne hM b).symm
+  · exact absurd (Prod.mk.inj (finProdFinEquiv.injective hij)).1
+      (QuantumCircuit.UnblockPort.ring_finRotate_ne hM b).symm
   · have := congrArg Fin.val (Prod.mk.inj (finProdFinEquiv.injective hij)).2
     exact Fin.ext (by simp at this; omega)
 
@@ -111,12 +109,13 @@ private def cellConfigEquiv (d M g : ℕ) (hM : 2 ≤ M) (b : Fin M) :
   left_inv a := funext fun ⟨k, hk⟩ ↦ funext fun r ↦ by
     rcases (by simpa [Geometry.ring] using hk : k = b ∨ k = finRotate M b) with rfl | rfl
     · simp [r.isLt]
-    · simp only [ite_eq_right (finRotate_ne_self_of_two_le hM b),
+    · simp only [ite_eq_right (QuantumCircuit.UnblockPort.ring_finRotate_ne hM b).symm,
         show ¬ g + r.val < g by omega, ↓reduceDIte]; congr 1; ext; simp
   right_inv c := funext fun i ↦ by
     by_cases hi : i.val < g
     · simp [hi]
-    · simp only [dite_eq_right hi, ite_eq_right (finRotate_ne_self_of_two_le hM b)]
+    · simp only [dite_eq_right hi,
+        ite_eq_right (QuantumCircuit.UnblockPort.ring_finRotate_ne hM b).symm]
       congr 1; ext; simp only; omega
 
 private theorem cellConfigEquiv_apply_symm {d M g : ℕ} (hM : 2 ≤ M) (b : Fin M)
@@ -143,109 +142,87 @@ private theorem isUnitaryCircuit_unblock_piKronecker {d g M : ℕ} [NeZero g] [N
   exact (isUnitaryCircuitOn_blockLayerOp hMg fun k ↦
     isGateProduct_pathGraph_unitaryGateCount (hu k)).isUnitaryCircuit
 
-private theorem exists_unblock_layer_factor {d g M : ℕ} [NeZero g] [NeZero M] (hM : 2 ≤ M)
+/-- **Unblocking a layer.** The gates and the on-site operations of a layer act on pairwise
+disjoint sets of consecutive sites of the ring of `M * g` sites, so that their product is one
+circuit whose matrix elements are those of the layer. -/
+private theorem isUnitaryCircuit_unblock_layer {d g M : ℕ} [NeZero g] [NeZero M] (hM : 2 ≤ M)
     (L : Layer (Geometry.ring M) KrausGate (fun _ ↦ Cfg d g) (fun _ ↦ Cfg d g))
     (hL : L.Forall KrausGate.ev KrausFamily.IsUnitary) (i : L.Index) :
-    ∃ (Uc : Matrix (Cfg d (M * g)) (Cfg d (M * g)) ℂ)
-      (v : Fin M → Matrix (Cfg d g) (Cfg d g) ℂ),
-      IsUnitaryCircuit (Geometry.ring (M * g)) (unblockCellDepth d g) Uc ∧
-      (∀ k, v k ∈ unitaryGroup (Cfg d g) ℂ) ∧
-      Matrix.reindex (blkEqv d M g) (blkEqv d M g) (L.kraus KrausGate.ev i) =
-        Uc * Matrix.reindex (blkEqv d M g) (blkEqv d M g) (Matrix.piKronecker v) := by
+    IsUnitaryCircuit (Geometry.ring (M * g)) (unblockCellDepth d g + unblockSiteDepth d g)
+      (Matrix.reindex (blkEqv d M g) (blkEqv d M g) (L.kraus KrausGate.ev i)) := by
   classical
   have : NeZero (M * g) := ⟨Nat.mul_ne_zero (NeZero.ne M) (NeZero.ne g)⟩
-  let cov := L.cells.biUnion (Geometry.ring M).cell
-  let v : Fin M → Matrix (Cfg d g) (Cfg d g) ℂ := fun k ↦
-    if hk : k ∈ cov then 1 else (L.onsite ⟨k, hk⟩).op (i.2 ⟨k, hk⟩)
-  let G : L.cells → Matrix (Cfg d (2 * g)) (Cfg d (2 * g)) ℂ := fun b ↦
-    Matrix.reindex (cellConfigEquiv d M g hM b.val) (cellConfigEquiv d M g hM b.val)
-      ((L.gate b).op (i.1 b))
-  let arc : L.cells → Fin (2 * g) ↪ Fin (M * g) :=
-    fun b ↦ ⟨cellArcFun g b.val, cellArcFun_injective g hM b.val⟩
-  have hcell_mem : ∀ (b : L.cells) (p : Fin (2 * g)),
-      (finProdFinEquiv.symm (cellArcFun g b.val p)).1 ∈ (Geometry.ring M).cell b.val := fun b p ↦ by
-    dsimp only [cellArcFun]; split_ifs <;> simp [Equiv.symm_apply_apply]
-  have hmem_iff : ∀ u : Fin (M * g), (∃ b : L.cells, ∃ p : Fin (2 * g), cellArcFun g b.val p = u) ↔
-      (finProdFinEquiv.symm u).1 ∈ cov := fun u ↦ by
-    refine ⟨fun ⟨b, p, hp⟩ ↦ hp ▸ Finset.mem_biUnion.mpr ⟨b.val, b.property, hcell_mem b p⟩,
-      fun hu ↦ ?_⟩
-    obtain ⟨⟨k, r⟩, rfl⟩ := finProdFinEquiv.surjective u; rw [Equiv.symm_apply_apply] at hu
-    obtain ⟨b, hb, hkb⟩ := Finset.mem_biUnion.mp hu
-    rcases (by simpa [Geometry.ring] using hkb : k = b ∨ k = finRotate M b) with h | h
-    · exact ⟨⟨b, hb⟩, ⟨r.val, by omega⟩, by simp [cellArcFun, r.isLt, h]⟩
-    · exact ⟨⟨b, hb⟩, ⟨g + r.val, by omega⟩, by
-        simp only [cellArcFun, show ¬ g + r.val < g by omega, ↓reduceDIte, h]; congr 2; ext; simp⟩
-  have hdisj : ((Finset.univ : Finset L.cells) : Set L.cells).PairwiseDisjoint
-      fun b ↦ Finset.univ.map (arc b) := fun b _ b' _ hne ↦
-    Finset.disjoint_left.mpr fun u hu hu' ↦ by
-      obtain ⟨p, -, rfl⟩ := Finset.mem_map.mp hu; obtain ⟨p', -, hp'⟩ := Finset.mem_map.mp hu'
-      exact Finset.disjoint_left.mp (L.pairwiseDisjoint b.property b'.property fun h ↦
-        hne (Subtype.ext h))
-        (hcell_mem b p)
-        ((show cellArcFun g b'.val p' = cellArcFun g b.val p from hp') ▸ hcell_mem b' p')
-  have hcomm : ((Finset.univ : Finset L.cells) : Set L.cells).Pairwise (Function.onFun Commute
-      fun b ↦ placeAlong (X := fun _ : Fin (M * g) ↦ Fin d) (arc b) (G b)) :=
-    fun b hb b' hb' hne ↦ commute_placeAlong_of_disjoint _ (hdisj hb hb' hne) _ _
-  let Uc : Matrix (Cfg d (M * g)) (Cfg d (M * g)) ℂ := Finset.univ.noncommProd
-    (fun b : L.cells ↦ placeAlong (X := fun _ : Fin (M * g) ↦ Fin d) (arc b) (G b)) hcomm
-  refine ⟨Uc, v, (IsUnitaryCircuitOn.finset_noncommProd Geometry.ring_cell_nonempty Finset.univ
-    (fun b ↦ Finset.univ.map (arc b)) hdisj _ (fun b _ ↦ IsGateProduct.isUnitaryCircuitOn_ring
-      (windowEquiv (arc b)) (fun p p' h ↦ cellArcFun_succ b.val p p' h)
-      (isGateProduct_pathGraph_unitaryGateCount (submatrix_equiv_mem_unitary.mpr ((hL.1 b).2 _))))
-    hcomm).isUnitaryCircuit, fun k ↦ if hk : k ∈ cov then by
-        simp only [v, dite_eq_left hk]; exact one_mem _
-      else by simp only [v, dite_eq_right hk]; exact (hL.2 ⟨k, hk⟩).2 _, ?_⟩
-  have hUc_app : ∀ x y : Cfg d (M * g), Uc x y =
-      if ∀ u, (∀ b : L.cells, ∀ p, cellArcFun g b.val p ≠ u) → x u = y u then
-        ∏ b : L.cells, G b (x ∘ cellArcFun g b.val) (y ∘ cellArcFun g b.val) else 0 := fun x y ↦ by
-    simpa only [Finset.mem_univ, true_implies] using noncommProd_placeAlong_apply
-      (fun b : L.cells ↦ cellArcFun g b.val) (fun b ↦ cellArcFun_injective g hM b.val) G Finset.univ
-      (fun b hb b' hb' hne ↦ by
-        simpa [arc, Finset.coe_map, Set.image_univ] using
-          Finset.disjoint_coe.mpr (hdisj hb hb' hne)) hcomm x y
-  ext x y; rw [Matrix.mul_apply]
-  let z₀ : Cfg d (M * g) := fun u ↦ if (finProdFinEquiv.symm u).1 ∈ cov then y u else x u
-  have hzb : ∀ k, (blkEqv d M g).symm z₀ k =
-      if k ∈ cov then (blkEqv d M g).symm y k else (blkEqv d M g).symm x k := fun k ↦ funext fun r ↦
-    by simp only [blkEqv_symm_apply, z₀, Equiv.symm_apply_apply]; split_ifs <;> rfl
-  rw [Finset.sum_eq_single z₀]
-  · have h1 : Uc x z₀ = ∏ b : L.cells, G b (x ∘ cellArcFun g b.val) (y ∘ cellArcFun g b.val) := by
-      rw [hUc_app, ite_eq_left fun u hu ↦ by
-        dsimp only [z₀]; rw [ite_eq_right fun hc ↦ by
-          obtain ⟨b, p, hp⟩ := (hmem_iff u).mpr hc; exact hu b p hp]]
-      exact Finset.prod_congr rfl fun b _ ↦ congrArg _ (funext fun p ↦ by
-        dsimp only [Function.comp_apply, z₀]
-        rw [ite_eq_left (Finset.mem_biUnion.mpr ⟨b.val, b.property, hcell_mem b p⟩)])
-    have h2 : Matrix.reindex (blkEqv d M g) (blkEqv d M g) (Matrix.piKronecker v) z₀ y =
-        ∏ s : L.Free, (L.onsite s).op (i.2 s) ((blkEqv d M g).symm x s.val)
-          ((blkEqv d M g).symm y s.val) := by
-      rw [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.piKronecker_apply,
-        ← Finset.prod_filter_mul_prod_filter_not Finset.univ (· ∈ cov),
-        Finset.prod_eq_one fun k hk ↦ by
-          have hk' := (Finset.mem_filter.mp hk).2; simp [v, hk', hzb k],
-        one_mul, ← Finset.prod_coe_sort]
-      exact Fintype.prod_equiv (Equiv.subtypeEquivRight fun k ↦ by simp [cov]) _ _ fun s ↦ by
-        have hns := (Finset.mem_filter.mp s.property).2
-        simp only [v, dite_eq_right hns, hzb s.val, ite_eq_right hns]; rfl
-    rw [h1, h2, Matrix.reindex_apply, Matrix.submatrix_apply, Layer.kraus_apply]
-    exact congrArg (· * _) (Finset.prod_congr rfl fun b _ ↦ by
-      simp only [G, Matrix.reindex_apply, Matrix.submatrix_apply,
-        ← cellConfigEquiv_apply_symm hM b.val, Equiv.symm_apply_apply]; rfl)
-  · intro z _ hne; obtain ⟨u, hu⟩ := Function.ne_iff.mp hne
-    by_cases hc : (finProdFinEquiv.symm u).1 ∈ cov
-    · rw [show Matrix.reindex (blkEqv d M g) (blkEqv d M g) (Matrix.piKronecker v) z y = 0 by
-        rw [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.piKronecker_apply]
-        obtain ⟨⟨k, r⟩, rfl⟩ := finProdFinEquiv.surjective u; rw [Equiv.symm_apply_apply] at hc
-        exact Finset.prod_eq_zero (Finset.mem_univ k) (by simp [v, hc, show (blkEqv d M g).symm z k
-          ≠ (blkEqv d M g).symm y k from fun h ↦ hu (by
-            have h' := congrFun h r; rw [blkEqv_symm_apply, blkEqv_symm_apply] at h'
-            exact h'.trans (by dsimp only [z₀]; rw [Equiv.symm_apply_apply, ite_eq_left hc]))]),
-        mul_zero]
-    · rw [show Uc x z = 0 by
-        rw [hUc_app, ite_eq_right]
-        exact fun hall ↦ hu ((hall u fun b p hp ↦ hc ((hmem_iff u).mp ⟨b, p, hp⟩)).symm.trans
-          (by dsimp only [z₀]; rw [ite_eq_right hc])), zero_mul]
-  · simp
+  have hMg : ∑ _ : Fin M, g = M * g := by simp
+  -- The blocks `B c` and the sites `e c` of a gate or of an on-site operation `c`.
+  let B : L.cells ⊕ L.Free → Finset (Fin M) := Sum.elim (fun b ↦ (Geometry.ring M).cell b) ({·.val})
+  let n : L.cells ⊕ L.Free → ℕ := Sum.elim (fun _ ↦ 2 * g) fun _ ↦ g
+  let e : ∀ c, Fin (n c) → Fin (M * g) := Sum.rec (fun b ↦ cellArcFun g b.val)
+    fun k r ↦ finProdFinEquiv (k.val, r)
+  let G : ∀ c, Matrix (Cfg d (n c)) (Cfg d (n c)) ℂ := Sum.rec
+    (fun b ↦ Matrix.reindex (cellConfigEquiv d M g hM b.val) (cellConfigEquiv d M g hM b.val)
+      ((L.gate b).op (i.1 b))) fun k ↦ (L.onsite k).op (i.2 k)
+  have he : ∀ c, Function.Injective (e c) := by
+    rintro (b | k)
+    · exact cellArcFun_injective g hM b.val
+    · exact finProdFinEquiv.injective.comp (Prod.mk_right_injective k.val)
+  have heB : ∀ c p, (finProdFinEquiv.symm (e c p)).1 ∈ B c := by
+    rintro (b | k) p
+    · simp only [e, B, cellArcFun, Sum.elim_inl]; split_ifs <;> simp
+    · simp [e, B]
+  have hsucc : ∀ c (p p' : Fin (n c)), p'.val = p.val + 1 → e c p' = e c p + 1 := by
+    rintro (b | k) p p' h
+    · exact cellArcFun_succ b.val p p' h
+    · exact (blockSite_const g hMg k.val p').symm.trans
+        ((blockSite_succ hMg k.val p p' h).trans (congrArg (· + 1) (blockSite_const g hMg k.val p)))
+  have hcover : ∀ u, ∃ c p, e c p = u := fun u ↦ by
+    obtain ⟨⟨k, r⟩, rfl⟩ := finProdFinEquiv.surjective u
+    by_cases hk : k ∈ L.cells.biUnion (Geometry.ring M).cell
+    · obtain ⟨b, hb, hkb⟩ := Finset.mem_biUnion.mp hk
+      rcases (by simpa [Geometry.ring] using hkb : k = b ∨ k = finRotate M b) with h | h
+      · exact ⟨.inl ⟨b, hb⟩, ⟨r.val, by simp only [n, Sum.elim_inl]; omega⟩,
+          by simp [e, cellArcFun, r.isLt, h]⟩
+      · exact ⟨.inl ⟨b, hb⟩, ⟨g + r.val, by simp only [n, Sum.elim_inl]; omega⟩, by
+          simp only [e, cellArcFun, show ¬ g + r.val < g by omega, ↓reduceDIte, h]
+          congr 2; ext; simp⟩
+    · exact ⟨.inr ⟨k, hk⟩, r, rfl⟩
+  have hBdisj : ∀ c c', c ≠ c' → Disjoint (B c) (B c') := by
+    rintro (b | k) (b' | k') hne
+    · exact L.pairwiseDisjoint b.property b'.property fun h ↦ hne (congrArg _ (Subtype.ext h))
+    · exact Finset.disjoint_singleton_right.mpr fun h ↦
+        k'.property (Finset.mem_biUnion.mpr ⟨b.val, b.property, h⟩)
+    · exact Finset.disjoint_singleton_left.mpr fun h ↦
+        k.property (Finset.mem_biUnion.mpr ⟨b'.val, b'.property, h⟩)
+    · exact Finset.disjoint_singleton.mpr fun h ↦ hne (congrArg _ (Subtype.ext h))
+  have hrange : ((Finset.univ : Finset (L.cells ⊕ L.Free)) : Set _).PairwiseDisjoint
+      fun c ↦ Set.range (e c) := fun c _ c' _ hne ↦ Set.disjoint_left.mpr fun _ ⟨p, hp⟩ ⟨p', hp'⟩ ↦
+    Finset.disjoint_left.mp (hBdisj c c' hne) (hp ▸ heB c p) (hp' ▸ heB c' p')
+  have hdisj : ((Finset.univ : Finset (L.cells ⊕ L.Free)) : Set _).PairwiseDisjoint
+      fun c ↦ Finset.univ.map ⟨e c, he c⟩ := fun c hc c' hc' hne ↦ by
+    simpa [Function.onFun, ← Finset.disjoint_coe] using hrange hc hc' hne
+  have hcomm : ((Finset.univ : Finset (L.cells ⊕ L.Free)) : Set _).Pairwise (Function.onFun Commute
+      fun c ↦ placeAlong (X := fun _ : Fin (M * g) ↦ Fin d) ⟨e c, he c⟩ (G c)) :=
+    fun c hc c' hc' hne ↦ commute_placeAlong_of_disjoint _ (hdisj hc hc' hne) _ _
+  have hgate : ∀ c, IsUnitaryCircuitOn (Geometry.ring (M * g)) (Finset.univ.map ⟨e c, he c⟩)
+      (unblockCellDepth d g + unblockSiteDepth d g)
+      (placeAlong (X := fun _ : Fin (M * g) ↦ Fin d) ⟨e c, he c⟩ (G c)) := fun c ↦ by
+    have hGc : G c ∈ unitaryGroup (Cfg d (n c)) ℂ := match c with
+      | .inl b => submatrix_equiv_mem_unitary.mpr ((hL.1 b).2 _)
+      | .inr k => (hL.2 k).2 _
+    refine (IsGateProduct.isUnitaryCircuitOn_ring (windowEquiv ⟨e c, he c⟩) (hsucc c)
+      (isGateProduct_pathGraph_unitaryGateCount hGc)).mono ?_
+    rcases c with b | k
+    · exact Nat.le_add_right _ _
+    · exact Nat.le_add_left _ _
+  convert (IsUnitaryCircuitOn.finset_noncommProd Geometry.ring_cell_nonempty Finset.univ _ hdisj _
+    (fun c _ ↦ hgate c) hcomm).isUnitaryCircuit using 1
+  ext x y
+  rw [noncommProd_placeAlong_apply e he G Finset.univ hrange hcomm x y, ite_eq_left fun u hu ↦ by
+      obtain ⟨c, p, hp⟩ := hcover u; exact absurd hp (hu c (Finset.mem_univ c) p),
+    Fintype.prod_sum_type, Matrix.reindex_apply, Matrix.submatrix_apply, Layer.kraus_apply]
+  refine congrArg₂ _ (Finset.prod_congr rfl fun b _ ↦ ?_) (Finset.prod_congr rfl fun k _ ↦ ?_)
+  · refine (congrArg₂ ((L.gate b).op (i.1 b)) ?_ ?_).symm <;>
+      exact (Equiv.symm_apply_eq _).mpr (cellConfigEquiv_apply_symm hM b.val _).symm
+  · simp only [G, e]; congr 1
 
 private theorem isUnitaryCircuit_unblock_circuit_mul_piKronecker
     {d g M : ℕ} [NeZero g] [NeZero M] (hM : 2 ≤ M) :
@@ -253,7 +230,7 @@ private theorem isUnitaryCircuit_unblock_circuit_mul_piKronecker
       (c : UnitaryCircuit (Geometry.ring M) (fun _ ↦ Cfg d g)), c.layers = Ls →
       ∀ (u : Fin M → Matrix (Cfg d g) (Cfg d g) ℂ), (∀ k, u k ∈ unitaryGroup (Cfg d g) ℂ) →
         IsUnitaryCircuit (Geometry.ring (M * g))
-          ((unblockCellDepth d g + unblockSiteDepth d g) * c.depth + unblockSiteDepth d g)
+          ((unblockCellDepth d g + 2 * unblockSiteDepth d g) * c.depth + unblockSiteDepth d g)
           (Matrix.reindex (blkEqv d M g) (blkEqv d M g) (c.op * Matrix.piKronecker u))
   | [], c, hc, u, hu => by
     have : NeZero (M * g) := ⟨Nat.mul_ne_zero (NeZero.ne M) (NeZero.ne g)⟩
@@ -287,14 +264,12 @@ private theorem isUnitaryCircuit_unblock_circuit_mul_piKronecker
     · have hLd : L.depth = 1 := by
         obtain ⟨b, hb⟩ := Finset.ne_empty_iff_nonempty.mp hcells
         exact ite_eq_left ⟨b, Finset.mem_filter.mpr ⟨hb, Geometry.ring_cost_pos b⟩⟩
-      obtain ⟨Uc, v, hUc, hv, hfac⟩ := exists_unblock_layer_factor hM L hLu i
       have hih := isUnitaryCircuit_unblock_circuit_mul_piKronecker hM Ls c.tail
         (congrArg List.tail hc) (fun _ ↦ 1) (fun _ ↦ one_mem _)
       rw [Matrix.piKronecker_one, Matrix.mul_one] at hih
-      rw [hop, Matrix.mul_assoc, Matrix.reindex_mul, Matrix.reindex_mul, hfac, Matrix.mul_assoc Uc,
-        ← Matrix.reindex_mul, Matrix.piKronecker_mul, ← Matrix.mul_assoc]
-      exact ((hih.mul hUc).mul (isUnitaryCircuit_unblock_piKronecker (fun k ↦ v k * u k)
-        fun k ↦ Submonoid.mul_mem _ (hv k) (hu k))).mono (by rw [hdepth, hLd]; linarith only [])
+      rw [hop, Matrix.reindex_mul, Matrix.reindex_mul]
+      exact ((hih.mul (isUnitaryCircuit_unblock_layer hM L hLu i)).mul
+        (isUnitaryCircuit_unblock_piKronecker u hu)).mono (by rw [hdepth, hLd]; linarith only [])
 
 /-- **Unitary-circuit unblocking on the ring.** Every depth-`T` unitary circuit on `Geometry.ring M`
 with grouped dimension `d ^ g` compiles to a depth-`K (T + 1)` unitary circuit on
@@ -308,7 +283,7 @@ theorem exists_unblockRing_depth_factor (d g : ℕ) [NeZero g] :
       IsUnitaryCircuit (Geometry.ring (M * g)) (K * (T + 1))
         (Matrix.reindex (Kraus.blockConfigEquiv (Fin d) M g)
           (Kraus.blockConfigEquiv (Fin d) M g) U) := by
-  refine ⟨unblockCellDepth d g + unblockSiteDepth d g, fun M _ T U hU ↦ ?_⟩
+  refine ⟨unblockCellDepth d g + 2 * unblockSiteDepth d g, fun M _ T U hU ↦ ?_⟩
   rcases Nat.lt_or_ge M 2 with hM1 | hM2
   · obtain rfl : M = 1 := by have := NeZero.pos M; omega
     let u : Fin 1 → Matrix (Cfg d g) (Cfg d g) ℂ := fun _ ↦
@@ -319,12 +294,12 @@ theorem exists_unblockRing_depth_factor (d g : ℕ) [NeZero g] :
       congr 1 <;> funext k <;> rw [Subsingleton.elim k 0] <;> rfl]
     exact (isUnitaryCircuit_unblock_piKronecker u fun _ ↦
       submatrix_equiv_mem_unitary.mpr hU.mem_unitaryGroup).mono
-      ((Nat.le_add_left _ _).trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos T)))
+      ((by omega : _ ≤ _).trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos T)))
   · obtain ⟨c, hcd, rfl⟩ := hU
     have h := isUnitaryCircuit_unblock_circuit_mul_piKronecker hM2 c.layers c rfl
       (fun _ ↦ 1) (fun _ ↦ one_mem _)
     rw [Matrix.piKronecker_one, Matrix.mul_one] at h
-    have := Nat.mul_le_mul_left (unblockCellDepth d g + unblockSiteDepth d g) hcd
+    have := Nat.mul_le_mul_left (unblockCellDepth d g + 2 * unblockSiteDepth d g) hcd
     exact h.mono (by rw [Nat.mul_succ]; omega)
 
 /-! ### One-round original-site preparation for grouped tensors -/

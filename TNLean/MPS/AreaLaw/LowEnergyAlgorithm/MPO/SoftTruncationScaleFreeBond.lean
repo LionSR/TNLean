@@ -48,7 +48,7 @@ lines 1262–1268. -/
 theorem softHeat_base_le_sqrt_two_mul_div {m t : ℝ} (hm : 0 ≤ m) (ht : 0 < t)
     (hscale : m < Real.log 2 / 2 * t) :
     2 * (Real.exp (m / t) - 1) ≤ 2 * Real.sqrt 2 * (m / t) := by
-  set x := m / t with hxdef
+  set x := m / t
   have hx0 : 0 ≤ x := div_nonneg hm ht.le
   have hx : x ≤ Real.log 2 / 2 := ((div_lt_iff₀ ht).mpr hscale).le
   have he : Real.exp x ≤ Real.sqrt 2 := by
@@ -132,7 +132,6 @@ theorem softClusterOrder_le_scaleFree {N m : ℕ} {t xi : ℝ} (hm : 0 < m)
       nlinarith only [hxi, hxi2, hB, hs2, hM]
     have h4 : 2 * max 1 ((N : ℝ) ^ 2) * (2 : ℝ) ^ (m + 1) ≤
         2 * max 1 ((N : ℝ) ^ 2) * (2 : ℝ) ^ (m + 1) * (2 * Real.sqrt 2 * m) := by
-      have : 0 ≤ 2 * max 1 ((N : ℝ) ^ 2) * (2 : ℝ) ^ (m + 1) := by positivity
       nlinarith only [hxi, hxi2, hB, hs2, hM, hk, h2, h3]
     linarith only [hxi2, h3, h4]
   refine ⟨hc0, hE0, ?_⟩

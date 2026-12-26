@@ -152,18 +152,6 @@ end TwoBlock
 
 /-! ## Block-diagonal evaluation / trace lemmas -/
 
-section BlockDiagAux
-
-variable {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
-
-/-- Trace of a block-diagonal `2×2` matrix is the sum of its diagonal-block traces. -/
-lemma trace_fromBlocks_diag (X : Matrix ι₁ ι₁ ℂ) (Z : Matrix ι₂ ι₂ ℂ) :
-    Matrix.trace (Matrix.fromBlocks X 0 0 Z) = Matrix.trace X + Matrix.trace Z := by
-  classical
-  simp [Matrix.trace, Fintype.sum_sum_type]
-
-end BlockDiagAux
-
 /-! ## Unitary conjugation preserves MPVs -/
 
 /-- Conjugating all letters by a unitary matrix does not change the MPV family. -/

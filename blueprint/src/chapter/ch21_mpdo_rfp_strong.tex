@@ -1,9 +1,14 @@
 \section{The unnormalized strong fixed-point relation}
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{X}{matrix, red}                         % the matrix that closes the row
+    \tndeclare{P}{gate, orange}                        % the matrix that is put beside one site
+    \tndeclare{U,U^\dagger}{gate, wide=2, yellow}
+\end{tntensors}
 
 In the Strong-RFP condition \cite[Appendix~D, lines~2109--2116]{Cirac2016MPDO_arXiv},
-the two-site tensor is obtained by coupling a positive physical matrix to one
-site followed by a two-site unitary change of basis, without requiring unit
-trace.
+a positive physical matrix, not necessarily of unit trace, is coupled to one site,
+and a unitary turns the two sites.
 
 \begin{definition}[Strong renormalization fixed-point relation]
     \label{def:mpdo_strong_rfp}
@@ -12,17 +17,14 @@ trace.
     \uses{def:mpo_tensor}
     An MPO tensor $M$ satisfies the strong renormalization fixed-point relation
     if it admits a matrix $P\geq0$ on the physical space and a unitary $U$ on
-    the two-site physical space such that, for all two-site physical indices
-    $i=(i_1,i_2)$ and $j=(j_1,j_2)$,
-    \begin{align}
-        M^{i_1j_1}M^{i_2j_2}
-         & =\sum_{a,b}
-        U_{i,a}P_{a_2b_2}\overline{U_{j,b}}\,M^{a_1b_1}.
-        \label{eq:mpdo_strong_rfp_tensor}
-    \end{align}
-    This identity expresses $M_2=U(M_1\otimes P)U^\dagger$ with $M$ on the left
-    site and $P$ on the right, with no virtual change of basis or scalar
-    proportionality, labelled \emph{Strong-RFP} in
+    the two-site physical space such that
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ M & M } = \tn{ U & \\ M & + \\ | & P \\ U^\dagger & }, \label{eq:mpdo_strong_rfp_tensor}
+        \end{equation}
+    \end{tnmath}
+    with no virtual change of basis or scalar proportionality, labelled
+    \emph{Strong-RFP} in
     \cite[Appendix~D, lines~2109--2113]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
@@ -47,19 +49,12 @@ trace.
 
 \begin{proof}
     \leanok
-    Multiplying (\ref{eq:mpdo_strong_rfp_tensor}) on the right by $X$ and
-    taking the virtual trace gives, entrywise,
-    \begin{align}
-        \tr\!\left(M^{i_1j_1}M^{i_2j_2}X\right)
-         & =\sum_{a,b}U_{i,a}P_{a_2b_2}\overline{U_{j,b}}
-        \tr\!\left(M^{a_1b_1}X\right),
-        \notag
-    \end{align}
-    which is (\ref{eq:mpdo_strong_rfp_closure}). Conversely, subtract the
-    right-hand side of (\ref{eq:mpdo_strong_rfp_tensor}). By
-    (\ref{eq:mpdo_strong_rfp_closure}), the trace of the product with every
-    $X$ vanishes, so nondegeneracy of the trace pairing makes the difference
-    zero.
+    Close the bonds of (\ref{eq:mpdo_strong_rfp_tensor}) with $X$:
+    \begin{tnmath}
+        \[ \tn[trace]{ M & M & X } = \tn[trace]{ U & & \\ M & + & X \\ | & P & \\ U^\dagger & & } \]
+    \end{tnmath}
+    Conversely, if this holds for every $X$, the two sides of
+    (\ref{eq:mpdo_strong_rfp_tensor}) agree by nondegeneracy of the trace pairing.
 \end{proof}
 
 \begin{definition}[First-site preparation shuffle]
@@ -69,18 +64,13 @@ trace.
     \uses{def:finite_tuple_regroupings}
     After $R_1$ separates the first physical coordinate from the $N$
     spectator coordinates, define
-    \begin{align}
-        \Sigma_N:\bigl((i,u),p\bigr) & \longmapsto\bigl((i,p),u\bigr),
-        \label{eq:mpdo_first_site_preparation_shuffle}
-    \end{align}
+    \[ \Sigma_N:\bigl((i,u),p\bigr) \longmapsto\bigl((i,p),u\bigr), \]
     where $i,p\in\{0,\ldots,d-1\}$ and
-    $u\in\{0,\ldots,d-1\}^N$. Thus, for a matrix $Z$ indexed by
-    $((i,u),p)$,
-    \begin{align}
+    $u\in\{0,\ldots,d-1\}^N$, and for a matrix $Z$ indexed by $((i,u),p)$,
+    \[
         \bigl(\Sigma_N[Z]\bigr)_{((i,p),u),((j,q),v)}
-         & =Z_{((i,u),p),((j,v),q)}.
-        \label{eq:mpdo_first_site_preparation_shuffle_matrix}
-    \end{align}
+        =Z_{((i,u),p),((j,v),q)}.
+    \]
 \end{definition}
 
 \begin{lemma}[Localized first-site preparation]
@@ -89,11 +79,7 @@ trace.
     \leanok
     \uses{def:mpdo_first_site_preparation_shuffle}
     Localizing the preparation $Y\mapsto Y\otimes P$ at the first site gives
-    \begin{align}
-        (\operatorname{prep}_P\otimes\id)[Y]
-         & =\Sigma_N[Y\otimes P].
-        \label{eq:mpdo_localized_preparation_shuffle}
-    \end{align}
+    \[ (\operatorname{prep}_P\otimes\id)[Y] =\Sigma_N[Y\otimes P]. \]
 \end{lemma}
 
 \begin{proof}
@@ -119,24 +105,23 @@ trace.
         R_2[M_{N+2}(X)]
          & =(U\otimes\Id)\,
         \Sigma_N\!\left(R_1[M_{N+1}(X)]\otimes P\right)
-        (U^\dagger\otimes\Id).
+        (U^\dagger\otimes\Id),
         \label{eq:mpdo_strong_rfp_global_closure}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ M & M & M & \cdots & M & X }
+            = \tn[trace]{ U & & & & & \\ M & + & M & \cdots & M & X \\ | & P & & & & \\ U^\dagger & & & & & }. \]
+    \end{tnmath}
     Closing the virtual indices with the identity yields the corresponding
     formula for the periodic operators $\rho^{(k)}(M)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_global_renormalization_maps,def:finite_tuple_regroupings,lem:mpdo_localized_first_site_preparation,lem:phys_close_identity}
-    Applying Lemma~\ref{thm:mpdo_global_renormalization_maps} to the local map
-    $Y\mapsto U(Y\otimes P)U^\dagger$ and the identity
-    (\ref{eq:mpdo_strong_rfp_closure}) gives the localized closure
-    equality. Expanding the regroupings $R_1$ and $R_2$, localized unitary
-    conjugation is conjugation by $U\otimes\Id$, while
-    Lemma~\ref{lem:mpdo_localized_first_site_preparation} gives the middle
-    factor $\Sigma_N\!\left(R_1[M_{N+1}(X)]\otimes P\right)$. The identity closure from
-    Lemma~\ref{lem:phys_close_identity} gives the periodic formula.
+    Apply Lemma~\ref{thm:mpdo_global_renormalization_maps} to $Y\mapsto U(Y\otimes P)U^\dagger$ and
+    (\ref{eq:mpdo_strong_rfp_closure}); the regroupings give $U\otimes\Id$ and, by
+    Lemma~\ref{lem:mpdo_localized_first_site_preparation}, the middle factor. For the periodic formula use
+    Lemma~\ref{lem:phys_close_identity}.
 \end{proof}
 
 \begin{lemma}[Rank invariance under unitary conjugation]
@@ -144,10 +129,7 @@ trace.
     \lean{Matrix.rank_singleKrausMap_of_mem_unitaryGroup}
     \leanok
     If $V$ is unitary, then
-    \begin{align}
-        \operatorname{rank}(VAV^\dagger) & =\operatorname{rank}A.
-        \label{eq:unitary_single_kraus_rank}
-    \end{align}
+    $\operatorname{rank}(VAV^\dagger)=\operatorname{rank}A$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -162,30 +144,21 @@ trace.
     \leanok
     \uses{def:mpdo_strong_rfp,thm:mpdo_strong_rfp_phys_close,thm:mpdo_strong_rfp_global_operator_identity,thm:unitary_single_kraus_rank}
     Fix operators $P\geq0$ and $U$ satisfying the strong fixed-point relation. For
-    every $N\geq0$, the ordinary full periodic MPO matrix ranks satisfy
-    \begin{align}
+    every $N\geq0$, the periodic operators satisfy
+    \begin{align*}
         \operatorname{rank}\rho^{(N+2)}(M)
          & =\operatorname{rank}\rho^{(N+1)}(M)\,
-        \operatorname{rank}P,
-        \label{eq:mpdo_strong_rfp_rank_recurrence} \\
+        \operatorname{rank}P, \\
         \operatorname{rank}\rho^{(N+1)}(M)
          & =\operatorname{rank}\rho^{(1)}(M)\,
         (\operatorname{rank}P)^N.
-        \label{eq:mpdo_strong_rfp_rank_geometric}
-    \end{align}
+    \end{align*}
     Consequently every strong fixed point admits a single positive operator
-    $P$ whose matrix rank is the factor in both formulas, without assuming
-    normalization of $P$ or positivity of the periodic operators.
+    $P$ whose matrix rank is the factor in both formulas.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_strong_rfp_phys_close,thm:mpdo_strong_rfp_global_operator_identity,lem:mpdo_localized_first_site_preparation,thm:mpu_kronecker_rank}
-    Unitary conjugation and relabelling of matrix coordinates preserve rank,
-    while rank is multiplicative under Kronecker products. Applying these
-    facts to (\ref{eq:mpdo_strong_rfp_global_closure}) gives the recurrence.
-    Induction from chain length one gives the geometric formula. Finally,
-    Lemma~\ref{thm:mpdo_strong_rfp_phys_close} provides the same positive
-    operator $P$ for any tensor satisfying the existential strong fixed-point
-    relation.
+    By (\ref{eq:mpdo_strong_rfp_global_closure}), as rank is multiplicative under Kronecker products. The
+    operator $P$ is that of Lemma~\ref{thm:mpdo_strong_rfp_phys_close}.
 \end{proof}

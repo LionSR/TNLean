@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{W_R}{mps, orange, right[blue]}               % one wall somewhere in a word
+    \tndeclare{W_L}{mps, orange, left[blue]}
+\end{tntensors}
+
 \section{Linear energy of the finite uncle trial}
 \label{sec:uncle_pinned_trial_linear_norm}
 
@@ -25,23 +32,19 @@
     radius is below one, the trial with lengths $p,r,q,1,t$ has squared
     norm at most $C'r$ for some $C'>0$, uniformly in all lengths.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     By Lemma~\ref{lem:uncle_trial_norm_transfer},
-    \begin{align}
-        \|\varphi_{p,r,q,s,t}\|^2
-        =\operatorname{Re}\operatorname{Tr}\bigl(E_A^p\circ\mathcal G_R^{(r)}
-        \circ E_B^q\circ\mathcal G_L^{(s)}\circ E_A^t\bigr).
-        \label{eq:uncle_pinned_trial_norm_trace}
-    \end{align}
-    By Lemma~\ref{lem:uncle_wall_gram_linear_bounds} the wall maps satisfy
-    $\|\mathcal G_R^{(r)}(X)\|\le\operatorname{Re}\operatorname{tr}(Y^R_r)\|X\|$
-    and $\|\mathcal G_L^{(s)}(X)\|\le\operatorname{Re}\operatorname{tr}(Y^L_s)\|X\|$,
-    and unital complete positivity gives $\|E_A^n(X)\|\le\|X\|$ and
-    $\|E_B^n(X)\|\le\|X\|$. Expanding the trace on the $a^2$ matrix units
-    gives \eqref{eq:uncle_trial_norm_gram_traces}. For $r=1$ the first trace
-    is a constant, and the second is at most $Cs$ by the same lemma.
-    The bound for $s=1$ is the same with the roles of the two walls exchanged.
+    \begin{tnmath}
+        \[ \|\varphi_{p,r,q,s,t}\|^2
+                = \operatorname{Re}\;\tn[trace]{ A : down[heavy] & W_R : down[heavy] & B : down[heavy] & W_L : down[heavy] & A : down[heavy] \\
+                    \bar A : up[heavy] & \bar W_R : up[heavy] & \bar B : up[heavy] & \bar W_L : up[heavy] & \bar A : up[heavy] \\
+                    "$p$" : below \on (1,1) \\ "$r$" : below \on (2,1) \\ "$q$" : below \on (3,1) \\ "$s$" : below \on (4,1) \\ "$t$" : below \on (5,1) }. \]
+    \end{tnmath}
+    Expand the trace on the $a^2$ matrix units. By Lemma~\ref{lem:uncle_wall_gram_linear_bounds}
+    $\|\mathcal G_R^{(r)}\|\le\operatorname{Re}\operatorname{tr}(Y^R_r)$ and
+    $\|\mathcal G_L^{(s)}\|\le\operatorname{Re}\operatorname{tr}(Y^L_s)$, and $E_A^n$, $E_B^n$ are contractions, which
+    is \eqref{eq:uncle_trial_norm_gram_traces}. For $r=1$ the first trace is constant and the second at most
+    $Cs$; $s=1$ is symmetric.
 \end{proof}
 
 \begin{lemma}[Linear energy of the source trial]
@@ -61,17 +64,11 @@
         \operatorname{Re}\langle H'_P\phi_N,\phi_N\rangle\le CN
         \qquad (N>0).
     \end{align}
-    No perturbation injectivity or generic nonvanishing is needed for
-    this upper bound alone.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Let $\Phi_i$, $i\in E_N$, be the four pinned trials of
-    Lemma~\ref{lem:uncle_trial_pinned_endpoint_residuals}. By
-    Lemma~\ref{lem:uncle_pinned_trial_linear_norm} each has squared norm at most
-    $K(N+1)$. By Lemma~\ref{lem:uncle_trial_pinned_endpoint_residuals} and the
-    cyclic restriction norm partition of
-    Lemma~\ref{lem:cyclic_restriction_norm_partition},
+\begin{proof}\leanok
+    The four pinned trials $\Phi_i$, $i\in E_N$, of
+    Lemma~\ref{lem:uncle_trial_pinned_endpoint_residuals} have squared norm at most $K(N+1)$ by
+    Lemma~\ref{lem:uncle_pinned_trial_linear_norm}. With Lemma~\ref{lem:cyclic_restriction_norm_partition}
     \begin{align}
         \operatorname{Re}\langle H'_P\phi_N,\phi_N\rangle
         \le d^{-2}\sum_{i\in E_N}\sum_\tau\|R_{i,\tau}\Phi_i\|^2
@@ -81,5 +78,3 @@
     \end{align}
 \end{proof}
 
-The two-wall norm lower bound, its ground-sector overlaps and the final
-variational argument are established in the following sections.

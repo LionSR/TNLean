@@ -86,12 +86,6 @@ def exactGroupFusionIdx
     (g h : G) : Fin (N (eG g) (eG h) (eG (g * h))) :=
   ⟨0, by rw [hN]; simp⟩
 
-private theorem subsingleton_exactGroupFusion
-    (hN : ∀ g h c, N (eG g) (eG h) c = if c = eG (g * h) then 1 else 0)
-    (a b c : Fin r) : Subsingleton (Fin (N a b c)) := by
-  rw [Fin.subsingleton_iff_le_one, ← eG.apply_symm_apply a, ← eG.apply_symm_apply b, hN]
-  split_ifs <;> omega
-
 /-- Exact closed letterwise factorization extracted from a biorthogonal group fusion
 decomposition. Source: GLM23, `fusiontensorG`, lines 641–656. -/
 theorem mulTensor_eq_of_groupBiorthogonal
@@ -107,7 +101,7 @@ theorem mulTensor_eq_of_groupBiorthogonal
       WF (eG g) (eG h) (eG (g * h)) (exactGroupFusionIdx eG hN g h) *
         O (eG (g * h)) ij *
         VF (eG g) (eG h) (eG (g * h)) (exactGroupFusionIdx eG hN g h) := by
-  have := subsingleton_exactGroupFusion eG hN
+  have := subsingleton_fin_fusion_of_group eG hN
   rw [(hF (eG g) (eG h)).letter ij, Fintype.sum_sigma, Finset.sum_eq_single (eG (g * h))]
   · exact Fintype.sum_subsingleton _ (exactGroupFusionIdx eG hN g h)
   · intro c _ hc
@@ -328,7 +322,7 @@ private theorem mul_castMat_apply_exactGroup
         (groupFamilyOfEquiv eG hχ O).castMat he.symm) p z =
       WF (eG a) (eG b) (eG c₂) ν₂ p z := by
   subst he
-  have hsub := subsingleton_exactGroupFusion eG hN (eG a) (eG b) (eG c₁)
+  have hsub := subsingleton_fin_fusion_of_group eG hN (eG a) (eG b) (eG c₁)
   have hν : ν₁ = ν₂ := Subsingleton.elim _ _
   subst hν
   simp [castMat, castIndex_rfl]
@@ -360,35 +354,11 @@ theorem fusionFMatrix_eq_fusionData_omega
   have hcl : fd.IsClosed := isClosed_fusionDataOfGroupBiorthogonal eG hχ O hN VF WF hF
   have hRep : F.IsNormalRepresentation :=
     isNormalRepresentation_of_groupBiorthogonal eG hχ O hNorm hN VF WF hF
-  have hsub := subsingleton_exactGroupFusion eG hN
+  have hsub := subsingleton_fin_fusion_of_group eG hN
   -- Step 1: `fd.leftV g h k * fd.rightW g h k = ω(g,h,k) • 1`.
   have hprod : fd.leftV g h k * fd.rightW g h k = (fd.omega (g, h, k) : ℂ) • 1 := by
-    obtain ⟨L₀, hL₀⟩ := fd.isAssociator_omega hRep g h k
-    obtain ⟨L₁, hL₁, hSpan⟩ := hNorm (eG (g * h * k))
-    let L := max L₀ L₁
-    have hSpanL : Kraus.wordSpan (F.tensor (g * h * k)) L = ⊤ :=
-      Kraus.isNBlkInjective_of_le hL₁ hSpan (le_max_right L₀ L₁)
-    have hcomm (w : List (Fin d × Fin d)) (hw : w.length = L) :
-        (fd.leftV g h k * fd.rightW g h k) * Kraus.evalWord (F.tensor (g * h * k)) w =
-          ((fd.omega (g, h, k) : ℂ) • (1 : Matrix _ _ ℂ)) *
-            Kraus.evalWord (F.tensor (g * h * k)) w := by
-      rw [Matrix.mul_assoc, ← evalWord_tripleTensor_mul_rightW hcl g h k w, ← Matrix.mul_assoc,
-        hL₀ w (hw ▸ le_max_left L₀ L₁), Matrix.smul_mul,
-        (fd.isReduction_right g h k).evalWord w, Matrix.smul_mul, Matrix.one_mul]
-    have h1 : (1 : Matrix (Fin (F.bondDim (g * h * k))) (Fin (F.bondDim (g * h * k))) ℂ) ∈
-        Kraus.wordSpan (F.tensor (g * h * k)) L := hSpanL ▸ Submodule.mem_top
-    have hall : ∀ X ∈ Kraus.wordSpan (F.tensor (g * h * k)) L,
-        (fd.leftV g h k * fd.rightW g h k) * X =
-          ((fd.omega (g, h, k) : ℂ) • (1 : Matrix _ _ ℂ)) * X := by
-      intro X hX
-      induction hX using Submodule.span_induction with
-      | mem Y hY =>
-        obtain ⟨w, rfl⟩ := hY
-        exact hcomm (List.ofFn w) List.length_ofFn
-      | zero => simp
-      | add X₁ X₂ _ _ ih₁ ih₂ => rw [Matrix.mul_add, Matrix.mul_add, ih₁, ih₂]
-      | smul c X₁ _ ih₁ => rw [Matrix.mul_smul, Matrix.mul_smul, ih₁]
-    simpa only [Matrix.mul_one] using hall 1 h1
+    rw [(fd.isAssociator_omega hRep g h k).mul_eq_smul_mul (hNorm (eG (g * h * k)))
+      (evalWord_tripleTensor_mul_rightW hcl g h k), (fd.isReduction_right g h k).mul_eq_one]
   -- Step 2: `fusionFMatrix` trace matches `(χ (g*h*k))⁻¹ * trace (fd.leftV * fd.rightW)`.
   have htrace :
       fusionFMatrix VF WF (eG g) (eG h) (eG k) (eG (g * h * k))
@@ -482,12 +452,6 @@ def exactGroupActionIdx
     (g : G) (x : X) : Fin (M (eG g) (eX x) (eX (g • x))) :=
   ⟨0, by rw [hM]; simp⟩
 
-private theorem subsingleton_exactGroupAction
-    (hM : ∀ g x y, M (eG g) (eX x) y = if y = eX (g • x) then 1 else 0)
-    (a : Fin r) (x y : Fin s) : Subsingleton (Fin (M a x y)) := by
-  rw [Fin.subsingleton_iff_le_one, ← eG.apply_symm_apply a, ← eX.apply_symm_apply x, hM]
-  split_ifs <;> omega
-
 /-- Exact letterwise group action equation extracted from a biorthogonal group action
 decomposition. Source: GLM23, `MPOsymG`, lines 660–683. -/
 theorem actTensor_eq_of_groupBiorthogonal
@@ -503,7 +467,7 @@ theorem actTensor_eq_of_groupBiorthogonal
       WA (eG g) (eX x) (eX (g • x)) (exactGroupActionIdx eG eX hM g x) *
         A (eX (g • x)) p *
         VA (eG g) (eX x) (eX (g • x)) (exactGroupActionIdx eG eX hM g x) := by
-  have := subsingleton_exactGroupAction eG eX hM
+  have := subsingleton_fin_action_of_group eG eX hM
   rw [(hA (eG g) (eX x)).letter p, Fintype.sum_sigma, Finset.sum_eq_single (eX (g • x))]
   · exact Fintype.sum_subsingleton _ (exactGroupActionIdx eG eX hM g x)
   · intro y _ hy
@@ -640,7 +604,7 @@ private theorem sequentialActionAnalysis_eq_castIndex_actV
       castIndex (fun u : X ↦ D (eX u)) hy.symm *
         (blockActionDataOfGroupBiorthogonal eG eX hχ O A hM VA WA hA).actV g h x := by
   subst hy
-  have hsubM := subsingleton_exactGroupAction eG eX hM (eG g) (eX (h • x)) (eX (g • h • x))
+  have hsubM := subsingleton_fin_action_of_group eG eX hM (eG g) (eX (h • x)) (eX (g • h • x))
   have hi : i = exactGroupActionIdx eG eX hM g (h • x) := Subsingleton.elim _ _
   subst hi
   simp only [castIndex_rfl, Matrix.one_mul]
@@ -701,35 +665,13 @@ theorem actionLMatrix_eq_blockActionData_lSymbol
       (mul_smul g h x)
   have hprod : ad.actV g h x * fuseW =
       ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ) • 1 := by
-    obtain ⟨L₀, hL₀⟩ := ad.isDressedProportional_lSymbol (fd := fd)
-      (fun y ↦ hNormA (eX y)) (carriesMPV_of_groupBiorthogonal eG eX O A hM VA WA hA) x g h
-    obtain ⟨L₁, hL₁, hSpan⟩ := hNormA (eX (g • h • x))
-    let L := max L₀ L₁
-    have hSpanL : Kraus.wordSpan (A (eX (g • h • x))) L = ⊤ :=
-      Kraus.isNBlkInjective_of_le hL₁ hSpan (le_max_right L₀ L₁)
-    have hcomm (w : List (Fin d)) (hw : w.length = L) :
-        (ad.actV g h x * fuseW) * Kraus.evalWord (A (eX (g • h • x))) w =
-          (((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ) •
-            (1 : Matrix _ _ ℂ)) * Kraus.evalWord (A (eX (g • h • x))) w := by
-      rw [Matrix.mul_assoc,
-        ← evalWord_actTensor_mul_fuseW eG eX hχ O A hN hM VF WF VA WA hF hA g h x w,
-        ← Matrix.mul_assoc, hL₀ w (hw ▸ le_max_left L₀ L₁), Matrix.smul_mul,
-        hredFuse.evalWord w, Matrix.smul_mul, Matrix.one_mul]
-    have h1 : (1 : Matrix (Fin (D (eX (g • h • x)))) (Fin (D (eX (g • h • x)))) ℂ) ∈
-        Kraus.wordSpan (A (eX (g • h • x))) L := hSpanL ▸ Submodule.mem_top
-    have hall : ∀ Z ∈ Kraus.wordSpan (A (eX (g • h • x))) L,
-        (ad.actV g h x * fuseW) * Z =
-          (((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ) •
-            (1 : Matrix _ _ ℂ)) * Z := by
-      intro Z hZ
-      induction hZ using Submodule.span_induction with
-      | mem Y hY => obtain ⟨w, rfl⟩ := hY; exact hcomm (List.ofFn w) List.length_ofFn
-      | zero => simp
-      | add Z₁ Z₂ _ _ ih₁ ih₂ => rw [Matrix.mul_add, Matrix.mul_add, ih₁, ih₂]
-      | smul c Z₁ _ ih₁ => rw [Matrix.mul_smul, Matrix.mul_smul, ih₁]
-    simpa only [Matrix.mul_one] using hall 1 h1
-  have hsubN := subsingleton_exactGroupFusion eG hN
-  have hsubM := subsingleton_exactGroupAction eG eX hM
+    rw [(ad.isDressedProportional_lSymbol (fd := fd) (fun y ↦ hNormA (eX y))
+        (carriesMPV_of_groupBiorthogonal eG eX O A hM VA WA hA) x g h).mul_eq_smul_mul
+      (hNormA (eX (g • h • x)))
+      (evalWord_actTensor_mul_fuseW eG eX hχ O A hN hM VF WF VA WA hF hA g h x),
+      hredFuse.mul_eq_one]
+  have hsubN := subsingleton_fin_fusion_of_group eG hN
+  have hsubM := subsingleton_fin_action_of_group eG eX hM
   have hj : j = exactGroupActionIdx eG eX hM h x := Subsingleton.elim _ _
   have hk : k = exactGroupActionIdx eG eX hM (g * h) x := Subsingleton.elim _ _
   have hμ : μ = exactGroupFusionIdx eG hN g h := Subsingleton.elim _ _
@@ -771,10 +713,11 @@ include hD in
 From arbitrary-boundary closedness (`IsBoundaryClosed T`) and compatibility
 (`IsBoundaryCompatible T B`) of unweighted block sums with normal, positive-dimensional,
 gauge-phase-separated blocks obeying periodic group fusion `O_g O_h = O_{gh}` and periodic
-block permutation `CarriesMPV`, constructs exact closed `FusionData` and exact
-`BlockActionData`, proves `d₂₃ (ad.lSymbol fd) = constCochain fd.omega`, trivializes
-`fd.omega` on every subgroup fixing a block, and (for a transitive action) gives the
-`H²(Stab_G(x₀), ℂˣ)`-torsor bijection on action-gauge solution classes.
+block permutation `CarriesMPV`, constructs exact closed `FusionData` and exact biorthogonal
+action maps `VA, WA` with multiplicities `δ_{y, g • x}`. The `BlockActionData` that they define
+satisfies `d₂₃ (ad.lSymbol fd) = constCochain fd.omega`, and `fd.omega` is trivial on every
+subgroup fixing a block. For a transitive action, `exactGroup_h2EquivSolutionClasses` then
+classifies the solutions.
 Source: GLM23, `arXiv:2203.12563v3`, lines 640–761 and Appendix A. -/
 theorem exists_closed_fusion_and_exact_lSymbol_of_isBoundaryCompatible_group
     {T : MPOTensor d (∑ a : Fin r, χ a)} {B : MPSTensor d (∑ x : Fin s, D x)}
@@ -786,7 +729,15 @@ theorem exists_closed_fusion_and_exact_lSymbol_of_isBoundaryCompatible_group
     (hmul : ∀ g h L, 0 < L → mpo (O (eG g)) L * mpo (O (eG h)) L = mpo (O (eG (g * h))) L)
     (hperm : ∀ g x, CarriesMPV (O (eG g)) (A (eX x)) (A (eX (g • x)))) :
     ∃ (fd : (groupFamilyOfEquiv eG hχ O).FusionData)
-      (ad : BlockActionData (groupFamilyOfEquiv eG hχ O) (fun x : X ↦ A (eX x))),
+      (M : Fin r → Fin s → Fin s → ℕ)
+      (hM : ∀ g x y, M (eG g) (eX x) y = if y = eX (g • x) then 1 else 0)
+      (VA : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ)
+      (WA : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ)
+      (hA : ∀ a x,
+        MPSTensor.IsBiorthogonalDecomposition (actTensor (O a) (A x))
+          (fun q : (y : Fin s) × Fin (M a x y) ↦ A q.1)
+          (fun q ↦ VA a x q.1 q.2) (fun q ↦ WA a x q.1 q.2)),
+      let ad := blockActionDataOfGroupBiorthogonal eG eX hχ O A hM VA WA hA
       fd.IsClosed ∧
       groupCohomology.IsMulCocycle₃ fd.omega ∧
       groupCohomology.d₂₃ (PermutationCochains.representation G X ℂˣ) (ad.lSymbol fd) =
@@ -819,7 +770,7 @@ theorem exists_closed_fusion_and_exact_lSymbol_of_isBoundaryCompatible_group
       · intro hmem; exact (hmem (Finset.mem_univ _)).elim
     exact_mod_cast Fintype.linearIndependent_iffₛ.1 hliA _ _ heq y
   let ad := blockActionDataOfGroupBiorthogonal eG eX hχ O A hM_eq VA WA hA
-  refine ⟨fd, ad, hcl, fd.isMulCocycle₃_omega hRep,
+  refine ⟨fd, M, hM_eq, VA, WA, hA, hcl, fd.isMulCocycle₃_omega hRep,
     ad.d₂₃_lSymbol hRep (fun x ↦ hNormalA (eX x)) (fun x ↦ hD (eX x)) hperm,
     fun x₀ H hfix ↦ ?_⟩
   exact hRep.isMulCoboundary₃_comap_omega_of_fixed fd

@@ -1,4 +1,9 @@
 
+\begin{tntensors}
+    \tndefine{\block}{ \wire (0,0), (0,2), (1,2), (1,0) : heavy \\ e_0 : below \wire (0,0), (1,0) \\ e_1 : above \wire (0,1), (1,1) \\ : dot, gray \at (x,y) \for x=0..1, y=0..2 }
+    \tndefine{\chargepair}{ \wire (.5,0), (.5,1) : yellow, wavy \\ : dot, yellow \at (.5,y) \for y=0..1 }
+\end{tntensors}
+
 \begin{lemma}[Support of the original product site map]
     \label{thm:peps_original_region_projector_absorption}
     \lean{TNLean.PEPS.regionPhysicalProductMatrix_mul_regularLocalProjector}
@@ -32,24 +37,23 @@
         Q_0\psi_{k,\theta} & =\psi_{k,\theta}
         -\frac{\chi(k^{-1})}{d}\psi_{1,\theta}.\notag
     \end{align}
-    No decomposition of a global physical state is assumed. This is an
-    auxiliary finite-region return operation for
+    For six sites, with the tree heavy and the weight a wavy line,
+    \begin{tnmath}
+        \[ Q_1\ \graph[gap=1.8]{ \block \\ \chargepair \\ k : dot, red, label=right \at (.5,.5) }
+            \;=\; \frac{\chi(k^{-1})}{d}\ \graph[gap=1.8]{ \block \\ \chargepair }\,. \]
+    \end{tnmath}
+    This is a finite-region return operation for
     \cite[Section~6.6]{Schuch2010PEPS}, source lines 2582--2615; see
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_reference_return_actual_column, thm:peps_original_region_projector_absorption,
         thm:peps_reference_projection_extension, thm:peps_regular_physical_unitary_transport,
         thm:peps_regular_physical_charge_pair_creation, thm:peps_literal_pair_return_projection,
         thm:peps_regular_weighted_open_recovery, thm:peps_regular_correlated_charge_coordinates}
-    The local $G$-isometries give $A^\dagger A=cP$ with $c>0$, while
-    regular invariance gives $AP=A$. The extended reference return
-    projector is Hermitian and idempotent and commutes with $P$.
-    The operator $c^{-1}ADA^\dagger$ and its physical complement form a
-    complete binary measurement; applying its intertwining identity to the
-    already derived canonical correlated column and recovering the
-    original weighted contraction yields the stated action.
+    Local $G$-isometry gives $A^\dagger A=cP$ with $c>0$, and regular invariance $AP=A$. The reference
+    return projector $D$ commutes with $P$, so $Q_1=c^{-1}ADA^\dagger$ is a projection. Apply its
+    intertwining identity to the canonical correlated column.
 \end{proof}
 
 \begin{theorem}[Return measurement on six translated torus spins]
@@ -61,15 +65,11 @@
     tree and root are derived from the native geometry. The same measurement
     precedes every $k$ and $\theta$, including patches crossing either seam.
     The horizontal period is at least three and the vertical period at least
-    four. This proves the local return operation on the correlated bond sum. The
-    charge--flux braid on the torus is
+    four. The charge--flux braid on the torus is
     Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_original_charge_pair_return_measurement,thm:peps_torus_physical_charge_pair_creation}
-    Applying the finite-region theorem to the six-site path tree and its
-    two distinct horizontal chords, while native coordinate sorting retains the
-    original boundary labels through both seams, yields the six-spin return
-    measurement.
+    Apply the finite-region theorem to the six-site path tree and its two horizontal chords; coordinate
+    sorting retains the boundary labels through both seams.
 \end{proof}

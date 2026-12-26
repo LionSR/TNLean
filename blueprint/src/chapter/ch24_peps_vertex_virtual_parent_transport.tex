@@ -1,6 +1,11 @@
 \section{Exact image of the common virtual conditions}%
 \label{sec:peps_vertex_virtual_parent_transport}
 
+\begin{tntensors}
+    \tndeclare{A_R,A_{R^c}}{gate, gray, down[heavy]}
+    \tndeclare{x}{state, blue, wide=2, up[heavy]}
+\end{tntensors}
+
 \begin{lemma}[Contraction preserves the common regional conditions]%
     \label{thm:peps_vertex_virtual_parent_forward}
     \lean{ManyBody.dependentRegionConfigEquiv,
@@ -22,17 +27,14 @@
         T_A(\mathcal K_{\mathrm{virt}})
         \subseteq\mathcal K_{\mathrm{phys}}.
     \]
-    This implication requires no injectivity of the site maps.
-\end{lemma}
+    \end{lemma}
 
 \begin{proof}\leanok
-    Split an independent virtual configuration into its coordinates
-    inside and outside a region. A physical regional slice of
-    $T_Ax$ is a linear combination of the regional product site map
-    applied to virtual regional slices of $x$.
-    The regional product site map sends the virtual bond
-    range onto the physical regional PEPS space, so each
-    summand satisfies the physical regional condition.
+    With $A_R=\bigotimes_{v\in R}A_v$ and $\beta$ running over the virtual configurations outside $R$,
+    \begin{tnmath}
+        \[ \tn[gap=1.2]{ A_R & A_{R^c} : up=\tau \\ x & } = \sum_\beta\ \tn[gap=1.2]{ A_{R^c} : up=\tau, down[heavy]=\beta }\ \ \tn[gap=1.2]{ A_R & \\ x : up_2=\beta & }\, \]
+    \end{tnmath}
+    and $A_R$ maps the virtual bond range onto the regional PEPS space.
 \end{proof}
 
 \begin{lemma}[Exact physical image of the common virtual conditions]%
@@ -45,20 +47,17 @@
         T_A(\mathcal K_{\mathrm{virt}})
         =\mathcal K_A\cap\mathcal K_{\mathrm{phys}},
     \]
-    where $\mathcal K_A$ is the common singleton site-image space.
-    These singleton conditions are explicit, and no reconstruction
-    condition is a hypothesis.
+    where $\mathcal K_A$ is the common one-site image space.
     This is the physical-to-virtual correspondence in the
     virtual-pair argument of
     \cite[Section~IV.C.1]{Cirac2021Matrix}.
-
 \end{lemma}
 
 \begin{proof}\leanok
-    The forward inclusion follows from the preceding theorem and
-    the singleton-image property of the product site map.
+    The forward inclusion is
+    Lemma~\ref{thm:peps_vertex_virtual_parent_forward} with $\operatorname{ran}T_A=\mathcal K_A$.
     Conversely, let $\psi\in\mathcal K_A\cap\mathcal K_{\mathrm{phys}}$.
-    Its product inverse $x=L_A\psi$ belongs to
-    $\mathcal K_{\mathrm{virt}}$ by the regional inverse theorem.
-    The singleton-image theorem gives $T_Ax=\psi$.
+    Then $x=L_A\psi$ belongs to
+    $\mathcal K_{\mathrm{virt}}$ by Lemma~\ref{thm:peps_vertex_inverse_region_slice}, and
+    $T_Ax=\psi$ by Lemma~\ref{thm:peps_vertex_image_ground_space}.
 \end{proof}

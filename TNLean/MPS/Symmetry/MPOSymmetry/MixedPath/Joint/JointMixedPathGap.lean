@@ -256,12 +256,5 @@ theorem exists_uniform_jointMixedEndpointParentInteraction_gap
 
 end ClosedIntervalUniformGap
 
-section JointPolarHeadline
-
-variable {s : ℕ} {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s → ℕ}
-variable {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
-
-end JointPolarHeadline
-
 end
 end MPSTensor.MPOSymmetry

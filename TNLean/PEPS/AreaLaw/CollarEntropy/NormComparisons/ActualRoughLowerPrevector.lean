@@ -286,26 +286,20 @@ theorem actualScan_root_compressed_bandProduct
     have hP (j : Σ hist, Option (Choice hist)) (g : Fin S.K) :
         (D.leafPart j g).P.image augmentedSiteEquiv.symm =
           insert (some none) ((QP (f j) g).image fun x => some (some x)) := by
-      rw [hparts, augmentedPartition_eq_images]
-      simp only [Finset.image_insert, Finset.image_image]
-      change insert (some none)
-        ((receiving (terminalPartition S Horizon (f j) g) false).image fun x => some (some x)) = _
-      rw [hQP]
+      simp only [hparts, augmentedPartition_eq_images, Finset.image_insert, Finset.image_image,
+        ← hQP]
+      rfl
     have hF (j : Σ hist, Option (Choice hist)) (g : Fin S.K) :
         (D.leafPart j g).F.image augmentedSiteEquiv.symm =
           insert none ((QF (f j) g).image fun x => some (some x)) := by
-      rw [hparts, augmentedPartition_eq_images]
-      simp only [Finset.image_insert, Finset.image_image]
-      change insert none
-        ((receiving (terminalPartition S Horizon (f j) g) true).image fun x => some (some x)) = _
-      rw [hQF]
+      simp only [hparts, augmentedPartition_eq_images, Finset.image_insert, Finset.image_image,
+        ← hQF]
+      rfl
     have hY (j : Σ hist, Option (Choice hist)) (g : Fin S.K) :
         (D.leafPart j g).Y.image augmentedSiteEquiv.symm =
           (QY (f j) g).image (fun x => some (some x)) := by
-      rw [hparts, augmentedPartition_eq_images]
-      simp only [Finset.image_image]
-      change (middle (terminalPartition S Horizon (f j) g)).image (fun x => some (some x)) = _
-      rw [hQY]
+      simp only [hparts, augmentedPartition_eq_images, Finset.image_image, ← hQY]
+      rfl
     obtain ⟨_, _, _, hrNorm, hrVec⟩ := rootPath_augmented_compressed_bandProduct q d D hD
       (div_pos ha zero_lt_two).le k N hcomm ZS hZS hZSZS pre hsym p
     have hnormEq : Transport.filteredNormSq (D.rootPath n (a / 2) k p) pre = ‖w T‖ ^ 2 := by

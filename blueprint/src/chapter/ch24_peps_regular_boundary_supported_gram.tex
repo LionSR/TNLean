@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndeclare{T}{mps, up=none, gray, left[heavy], right[heavy]}
+    \tndeclare{U}{mps, up=none, taper-right, blue, left[heavy]}
+    \tndeclare{e^{-H}}{matrix, orange}
+    \tndeclare{P_G}{matrix, red, bond[heavy]}
+    
+    \tndeclare{L_g}{gate, red}
+\end{tntensors}
+
 \begin{definition}[Normalized invariant boundary coordinates]%
     \label{def:peps_regular_boundary_support_embedding}
     \lean{TNLean.PEPS.regularBoundarySupportEmbedding,
@@ -7,19 +16,16 @@
         TNLean.PEPS.regularBoundaryGramHamiltonian}
     \leanok
     For $b=n+1$ regular boundary legs, let $r\in G^n$ denote
-    relative coordinates. Define the boundary embedding
-    \[
-        U|r\rangle=|G|^{-1/2}
-        \sum_{g\in G}|g,gr_1,\ldots,gr_n\rangle.
-    \]
+    relative coordinates. With $L_g$ the left translation by $g$, define the boundary embedding
+    \begin{tnmath}
+        \[ U|r_1,\ldots,r_n\rangle=\frac1{\sqrt{|G|}}\sum_{g\in G}\ \tn{ L_g : down=1 & L_g : down=r_1 & \cdots & L_g : down=r_n }\,. \]
+    \end{tnmath}
     For an open map $T$, write $C=TU$ and
     $Q=C^\dagger C$. Its supported boundary Hamiltonian is
     $H=-\log Q$, with the logarithm defined by spectral calculus
     and the value at a zero eigenvalue set to zero. For
     $G$-injective $T$, the operator $Q$ is positive definite
     and this is the usual spectral logarithm.
-    The logarithm gives the inverse relation below when $T$ is
-    $G$-injective.
 \end{definition}
 
 \begin{lemma}[The invariant boundary support]%
@@ -29,20 +35,18 @@
         TNLean.PEPS.regularBoundarySupportEmbedding_mul_conjTranspose}
     \leanok
     \uses{def:peps_regular_boundary_support_embedding}
-    The embedding $U$ is an isometry onto the invariant boundary:
-    \[
-        U^\dagger U=I,\qquad UU^\dagger=P_G.
-    \]
+    The embedding $U$ is an isometry onto the invariant boundary, with
+    the relative labels on the thin line and the boundary legs on the thick one:
+    \begin{tnmath}
+        \[ \tn{ U^\dagger & U } = \tn{ - }\,,\qquad \tn{ U & U^\dagger } = \tn{ P_G }\,. \]
+    \end{tnmath}
     The restriction to the regular invariant boundary is recorded in
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Distinct relative configurations give disjoint translation
-    orbits, each of cardinality $|G|$. Their normalized orbit sums
-    are therefore orthonormal. The matrix entries of $UU^\dagger$
-    are $|G|^{-1}$ for configurations in the same orbit and zero
-    otherwise, which are precisely the entries of $P_G$.
+    Relative configurations label disjoint translation orbits of size $|G|$, whose normalized sums are
+    orthonormal. $UU^\dagger$ and $P_G$ both have entries $|G|^{-1}$ within an orbit and zero otherwise.
 \end{proof}
 
 \begin{lemma}[A finite supported Gibbs representation]%
@@ -59,19 +63,12 @@
     If $T$ is regular $G$-injective, then $C=TU$ is injective,
     $Q=C^\dagger C$ is positive definite, and the supported
     boundary Hamiltonian is Hermitian with
-    \[
-        Q=e^{-H},\qquad T^\dagger T=Ue^{-H}U^\dagger.
-    \]
-    This establishes a finite Gibbs representation on the invariant
-    support. It does not assert short-range interactions among
-    the original virtual legs.
+    \begin{tnmath}
+        \[ Q=e^{-H},\qquad \tn{ T^\dagger & T } = \tn{ U & e^{-H} & U^\dagger } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    The embedding takes values in the invariant subspace, where
-    $T$ is injective. Hence $C$ is injective, and
-    $\langle x,Qx\rangle=\|Cx\|^2>0$ for $x\ne0$.
-    The spectral logarithm of a positive definite Hermitian
-    operator is Hermitian, and its exponential equals the
-    original operator.
+    $U$ maps into the invariant subspace, where $T$ is injective, so $\langle x,Qx\rangle=\|Cx\|^2>0$ for
+    $x\ne0$. Take the spectral logarithm.
 \end{proof}

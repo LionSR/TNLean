@@ -1,13 +1,15 @@
 \section{Quadratic norm growth of the two-wall trial}
 \label{sec:uncle_trial_norm_growth}
 
-The norm calculation of
-\cite[low-energy-state lemma]{FernandezGonzalez2015Uncle}
-uses unital diagonal blocks and their faithful stationary dual trace-one
-densities. Full perturbation span implies diagonal injectivity and strict
-mixed-transfer damping. The exact finite transfer
-contraction and the moving-wall bounds then give the normalized squared-norm
-limit and its generic quadratic growth.
+In this section, as in
+\cite[low-energy-state lemma]{FernandezGonzalez2015Uncle}, the diagonal blocks
+are unital with faithful stationary dual trace-one densities.
+
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{\rho_A}{matrix, green}
+\end{tntensors}
 
 \begin{lemma}[Diagonal injectivity from perturbation span]
     \label{lem:uncle_diagonal_injectivity}
@@ -17,11 +19,9 @@ limit and its generic quadratic growth.
     Full span of the one-site perturbation letters implies injectivity
     of each diagonal block separately.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The two diagonal block projections are surjective linear maps. Their
-    images of the perturbation letters are precisely the letters of the
-    two diagonal blocks, so their spans are the entire block algebras.
+\begin{proof}\leanok
+    Projection onto a diagonal block is surjective and maps the perturbation letters to those of the
+    block.
 \end{proof}
 
 \begin{lemma}[Mixed damping from perturbation span]
@@ -35,29 +35,18 @@ limit and its generic quadratic growth.
     stationary dual densities. Both mixed transfers have spectral radius
     strictly below one. The two spectral radii are equal, for any two tensors.
 \end{lemma}
-\begin{proof}
-    \leanok
-    If one of the block dimensions is zero, the mixed transfers act on
-    the zero space, so their spectral radii vanish. Otherwise, embed a
-    mixed eigenvector as the upper off-diagonal block of the
-    block-diagonal channel. Unital contractivity bounds its eigenvalue
-    modulus by one. If equality holds, the faithful stationary density
-    forces equality in the Schwarz inequality and hence an intertwining
-    identity for every adjoint Kraus letter: for the mixed eigenvector $X$
-    with eigenvalue $\mu$,
+\begin{proof}\leanok
+    A mixed eigenvector $X$ with eigenvalue $\mu$ is an off-diagonal block for the block-diagonal unital channel, so
+    $|\mu|\leq1$. If $|\mu|=1$, the faithful stationary density forces equality in the Schwarz inequality, hence
     \begin{align}
         XB_i^*=\mu A_i^*X\qquad\text{for every }i.
         \label{eq:uncle_mixed_damping_intertwining}
     \end{align}
-    Full perturbation span supplies coefficients $c_i$ with
-    $\sum_ic_iA_i^*=0$ and $\sum_ic_iB_i^*=I$. Contracting
-    (\ref{eq:uncle_mixed_damping_intertwining}) with them gives
+    By the full span some $c_i$ have $\sum_ic_iA_i^*=0$ and $\sum_ic_iB_i^*=I$, so
     \begin{align}
         X=X\sum_ic_iB_i^*=\mu\Bigl(\sum_ic_iA_i^*\Bigr)X=0,
     \end{align}
-    contradicting $X\ne0$. Conjugate transposition maps the eigenvectors of
-    one mixed transfer to those of the other with conjugate eigenvalues, so
-    the two spectral radii are equal.
+    a contradiction. Conjugate transposition exchanges the mixed transfers.
 \end{proof}
 
 \begin{lemma}[Geometric convergence of a normalized injective block]
@@ -77,14 +66,10 @@ limit and its generic quadratic growth.
     \end{align}
     for every positive integer $n$ and every matrix $X$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The adjoint letter family is injective and trace preserving, hence
-    primitive, and peripheral primitivity transports back to the original
-    family. Irreducibility makes each fixed matrix a scalar multiple of
-    the identity. The stationary trace functional then shows that every
-    eigenvalue of $E-P$ has modulus strictly below one. Finally
-    $E^n=P+(E-P)^n$ for $n\ge1$, and geometric power decay gives the bound.
+\begin{proof}\leanok
+    The adjoint family is injective and trace preserving, hence primitive, and with it $E$. Its fixed matrices
+    are scalar, so by the stationary trace every eigenvalue of $E-P$ has modulus below one, and
+    $E^n-P=(E-P)^n$ decays geometrically.
 \end{proof}
 
 \begin{lemma}[Quantitative factorization error]
@@ -102,25 +87,17 @@ limit and its generic quadratic growth.
         \le C(N+1)^2z^N.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Write $M_R=\mathcal G_R^{(N+1)}$ and $M_L=\mathcal G_L^{(N+1)}$, so that
-    $T_N=E_A^{2N}\circ M_R\circ E_B^{2N-1}\circ M_L$. Replacing the first
-    long transfer power by its canonical projection, and then the second,
-    gives
+\begin{proof}\leanok
+    With $M_R=\mathcal G_R^{(N+1)}$ and $M_L=\mathcal G_L^{(N+1)}$, $T_N=E_A^{2N}\circ M_R\circ E_B^{2N-1}\circ M_L$ and
     \begin{align}
         T_N-P_A\circ M_R\circ P_B\circ M_L
          & =(E_A^{2N}-P_A)\circ M_R\circ E_B^{2N-1}\circ M_L
         +P_A\circ M_R\circ(E_B^{2N-1}-P_B)\circ M_L.
         \label{eq:uncle_trial_factorization_split}
     \end{align}
-    The two differences are bounded by geometric sequences, and the two
-    moving-wall maps by multiples of $N+1$. The remaining pure transfer is
-    contractive, as is the normalized canonical projection. The operator trace is a continuous linear functional on
-    the finite-dimensional space of endomorphisms. The two rank-one
-    contractions give exactly the product of the finite wall weights,
-    $\operatorname{Tr}(P_A\circ M_R\circ P_B\circ M_L)
-        =\eta_R(N+1)\eta_L(N+1)$.
+    The two differences decay geometrically, $M_R$ and $M_L$ are bounded by multiples of $N+1$, and
+    $E_B^{2N-1}$ and $P_A$ are contractions. Finally
+    $\operatorname{Tr}(P_A\circ M_R\circ P_B\circ M_L)=\eta_R(N+1)\eta_L(N+1)$.
 \end{proof}
 
 \begin{lemma}[Normalized norm limit and generic quadratic growth]
@@ -147,17 +124,11 @@ limit and its generic quadratic growth.
     The measure is an arbitrary additive Haar measure on the real space
     of both walls.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Divide the quantitative error by $(N+1)^2$. Its geometric upper bound
-    tends to zero, while the normalized wall weights converge to their
-    slopes. A full perturbation span implies injectivity of the diagonal
-    blocks and the strict mixed damping, by
-    Lemmas~\ref{lem:uncle_diagonal_injectivity}
-    and~\ref{lem:uncle_mixed_damping_from_span}, and then
-    almost every pair has both slopes positive, so their
-    product has positive real part. Convergence then bounds the normalized
-    squared norm above and below by positive constants.
+\begin{proof}\leanok
+    Divide the estimate of Lemma~\ref{lem:uncle_trial_norm_factorization_error} by $(N+1)^2$; the wall weights
+    converge to their slopes. Full span gives diagonal injectivity and mixed damping by
+    Lemmas~\ref{lem:uncle_diagonal_injectivity} and~\ref{lem:uncle_mixed_damping_from_span}, and
+    Lemma~\ref{cor:uncle_wall_gram_pair_generic_positive} positive slopes for almost every pair.
 \end{proof}
 
 \begin{lemma}[Gram limits of the two periodic ground vectors]
@@ -173,21 +144,15 @@ limit and its generic quadratic growth.
         \langle\psi_A^N,\psi_B^N\rangle\longrightarrow0.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The pure transfer powers converge in operator norm to their
-    canonical rank-one contractions, so
-    $\operatorname{Tr}(E_A^N)\to\operatorname{Tr}(P_A)
-        =\operatorname{tr}(\rho_A)=1$, and likewise for $B$. With the mixed
-    transfer $E_{AB}(X)=\sum_iA_iXB_i^*$, the exact transfer trace
-    identities give
-    \begin{align}
-        \lVert\psi_A^N\rVert^2=\operatorname{Tr}(E_A^N),\qquad
-        \lVert\psi_B^N\rVert^2=\operatorname{Tr}(E_B^N),\qquad
-        \lvert\langle\psi_A^N,\psi_B^N\rangle\rvert
-        =\lvert\operatorname{Tr}(E_{AB}^N)\rvert.
-        \label{eq:uncle_ground_gram_traces}
-    \end{align}
-    Strict mixed damping makes $\operatorname{Tr}(E_{AB}^N)$ tend to zero,
-    and hence the periodic inner product does also. All transfer conditions were derived from the stated source data.
+\begin{proof}\leanok
+    The pure transfer powers converge to their rank-one contractions, so
+    \begin{tnmath}
+        \[ \lVert\psi_A^N\rVert^2 = \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A }
+            \;\longrightarrow\; \tn{ (\rho_A & ) \\ & } = 1 \]
+    \end{tnmath}
+    and likewise for $B$. The mixed transfer is strictly damped, so
+    \begin{tnmath}
+        \[ \lvert\langle\psi_A^N,\psi_B^N\rangle\rvert
+            = \Bigl|\;\tn[trace]{ A & A & \cdots & A \\ \bar B & \bar B & \cdots & \bar B }\;\Bigr| \;\longrightarrow\; 0. \]
+    \end{tnmath}
 \end{proof}

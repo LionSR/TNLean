@@ -397,7 +397,6 @@ theorem jointMixedPeriodicPhasePenalty_commute
       (Matrix.toEuclideanLin
         (translationInvariant N
           (jointMixedEndpointParentInteraction A₀ A₁ 0)).hamiltonian) := by
-  have : NeZero N := ⟨by omega⟩
   rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
   apply Commute.sum_right
   intro i _

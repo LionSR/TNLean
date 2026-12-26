@@ -441,7 +441,7 @@ noncomputable def commonPhysicalNormalizedBondGappedPath
     (commonPhysicalNormalizedBondInteraction_isStarProjection
       hD₀ hD₁ d₀ d₁ γ).isSelfAdjoint.isHermitian
   norm_le_one γ _ :=
-    (commonPhysicalNormalizedBondInteraction_isStarProjection hD₀ hD₁ d₀ d₁ γ).norm_le _
+    (commonPhysicalNormalizedBondInteraction_isStarProjection hD₀ hD₁ d₀ d₁ γ).norm_le
   continuous := (continuous_commonPhysicalNormalizedBondInteraction hD₀ hD₁ d₀ d₁).continuousOn
   gap := ⟨1, zero_lt_one, fun γ _ _ hN ↦
     ⟨0, isGapped_commonPhysicalNormalizedBondInteraction hD₀ hD₁ d₀ d₁ γ hN⟩⟩
@@ -487,7 +487,7 @@ noncomputable def commonPhysicalBondCanonicalParentComparisonPath
     (Matrix.nonneg_iff_posSemidef.mp hA.nonneg)
     (Matrix.nonneg_iff_posSemidef.mp hC.nonneg)
     (commonPhysicalNormalizedBondInteraction_le_parent d₀ d₁ γ B horder)
-    (hA.norm_le _) (parentInteraction_toMatrix'_norm_le_one C 2)
+    (hA.norm_le) (parentInteraction_toMatrix'_norm_le_one C 2)
     ?_ ⟨1, zero_lt_one, fun N hN ↦
       isGapped_commonPhysicalNormalizedBondInteraction hD₀ hD₁ d₀ d₁ γ hN⟩
     (fun N hN g =>

@@ -188,13 +188,13 @@ private theorem mapDomain_eq_iff [Finite V] {u v : V} (huv : u ≠ v) (s t : V �
   have hval (s : V →₀ ℕ) (w : V) : s.mapDomain (fun w ↦ if w = u then v else w) w =
       if w = u then 0 else if w = v then s u + s v else s w := by
     have := Fintype.ofFinite V
-    rw [Finsupp.mapDomain, Finsupp.sum_fintype _ _ (by simp), Finset.sum_apply']
+    rw [Finsupp.mapDomain, Finsupp.sum_fintype _ _ (by simp), sum_apply]
     simp only [Finsupp.single_apply]
     split_ifs with h₁ h₂
     · subst h₁
       exact Finset.sum_eq_zero fun x _ ↦ by split_ifs <;> simp_all
     · subst h₂
-      rw [Finset.sum_eq_add u w huv (fun x _ hx ↦ by simp [hx.1, hx.2]) (by simp) (by simp)]
+      rw [Finset.sum_eq_add u w huv (fun x _ hx ↦ by simp [hx.1, hx.2.symm]) (by simp) (by simp)]
       simp [huv.symm]
     · rw [Finset.sum_eq_single w (fun x _ hx ↦ by split_ifs <;> simp_all) (by simp)]
       simp [h₁]
@@ -222,7 +222,7 @@ theorem bondProjector_mulVec_eq_zero_iff {u v : V} (huv : u ≠ v) (ψ : (∀ v,
       ∑ τ, if (e τ).mapDomain (fun w ↦ if w = u then v else w) = m then ψ τ * ∏ w, r τ w
         else 0 := by
     simp [polynomial, Fintype.linearCombination_apply, rename_monomial, coeff_monomial,
-      e, r]
+      e, r, eq_comm]
   let S : Finset V := (Finset.univ.erase u).erase v
   have hprod (σ) : ∏ w, r σ w = r σ u * r σ v * ∏ w ∈ S, r σ w := by
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ u),
@@ -337,7 +337,7 @@ private theorem coeff_polynomial (ψ : (∀ v, Fin (n v + 1)) → ℂ) (m : V �
     (polynomial n ψ).coeff m = ∑ σ, if (Finsupp.equivFunOnFinite.symm fun v ↦ (σ v).val) = m then
       ψ σ * ∏ v, (√((n v).choose (σ v)) : ℂ) else 0 := by
   classical
-  simp [polynomial, Fintype.linearCombination_apply, coeff_monomial]
+  simp [polynomial, Fintype.linearCombination_apply, coeff_monomial, eq_comm]
 
 private theorem coeff_polynomial_config (ψ : (∀ v, Fin (n v + 1)) → ℂ) (σ : ∀ v, Fin (n v + 1)) :
     (polynomial n ψ).coeff (Finsupp.equivFunOnFinite.symm fun v ↦ (σ v).val) =

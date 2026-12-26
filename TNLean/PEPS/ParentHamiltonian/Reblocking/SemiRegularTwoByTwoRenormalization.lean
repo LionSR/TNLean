@@ -54,7 +54,7 @@ variable {G X : Type*} [Group G] [Fintype G] [Fintype X] [DecidableEq X]
 
 /-- Group element carried by oriented torus bond `e : TorusVertex w h × Bool` under vertex gauge
 `q` and seam twists `(g, h')`. Source: SCP10, §7, lines 2977–3019. -/
-def torusTwistedBondElement {w h : ℕ} [NeZero w] [NeZero h]
+def torusTwistedBondElement {w h : ℕ}
     (q : TorusVertex w h → G) (g h' : G) : TorusVertex w h × Bool → G
   | (v, false) => q (v.1 + 1, v.2) * (if v.1 + 1 = 0 then h' else 1) * (q v)⁻¹
   | (v, true) => q v * (if v.2 + 1 = 0 then g else 1) * (q (v.1, v.2 + 1))⁻¹
@@ -511,13 +511,13 @@ private theorem norm_semiRegularTwoByTwoRenormMatrix_le_one {w h : ℕ} [NeZero 
     Matrix.l2_opNorm_le_of_forall zero_le_one fun v ↦ (hc (WithLp.toLp 2 v)).trans (one_mul _).ge
   rw [semiRegularTwoByTwoRenormMatrix]
   refine (Matrix.l2_opNorm_mul _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
-    ((Matrix.l2_opNorm_reindex_le _ _ _).trans hf')).trans
+    ((Matrix.l2_opNorm_reindex _ _ _).le.trans hf')).trans
       ((Matrix.l2_opNorm_mul _ _).trans ((mul_le_of_le_one_right (norm_nonneg _) ?_).trans ?_)))
   · exact Matrix.IsIsometry.l2_opNorm_le_one (twoByTwoDepthOneRenormMatrix_isUnitaryBetween _ _).1
   · refine Matrix.l2_opNorm_le_of_forall zero_le_one fun v ↦
       (Matrix.l2_opNorm_kronecker_one_mulVec_le _ (WithLp.toLp 2 v)).trans
         (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-    exact (Matrix.l2_opNorm_reindex_le _ _ _).trans
+    exact (Matrix.l2_opNorm_reindex _ _ _).le.trans
       ((Matrix.l2_opNorm_conjTranspose _).trans_le hc')
 
 open scoped Matrix.Norms.L2Operator in

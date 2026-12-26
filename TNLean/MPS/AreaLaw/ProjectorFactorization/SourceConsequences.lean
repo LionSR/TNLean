@@ -79,22 +79,12 @@ theorem exists_entropy_le_of_overlap_schmidtRank_mixture_source (R : ℕ) :
   have hξ : 0 < 6 * s := by linarith only [hs0]
   have hC₁ : 1 ≤ max K 1 * s ^ 3 :=
     one_le_mul_of_one_le_of_one_le (le_max_right _ _) (one_le_pow₀ (by linarith only [hs]))
-  rcases lt_or_ge q 2 with hq | hq
-  · -- For `q ≤ 1` the entropy vanishes and the right side is nonnegative.
-    have hq1 : q = 1 := by have := NeZero.one_le (n := q); omega
-    subst hq1
-    refine (ManyBody.regionEntropy_le_card_mul_log hΩ _).trans ?_
-    have hk0 : 0 ≤ Real.log k := Real.log_nonneg (by exact_mod_cast hk)
-    have hξ0 : 0 ≤ Real.log (6 * s / 2 + 1) := Real.log_nonneg (by linarith only [hs0])
-    simp only [Nat.cast_one, Real.log_one, mul_zero, add_zero, Entropy.tailEntropyRemainder,
-      one_pow, sub_self, Real.log_zero, zero_add]
-    linarith only [hk0, hξ0]
-  · refine entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hq hΩ j hξ hC₁
-      (fun m _ ↦ ?_) hk w ψ hw hrank hnorm hP hPdef
-    obtain ⟨OB, OL, OR, hFm⟩ := hF' m
-    exact ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos hs0 3).le)
-      (Real.exp_pos _).le)⟩
+  refine entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hΩ j hξ hC₁
+    (fun m _ ↦ ?_) hk w ψ hw hrank hnorm hP hPdef
+  obtain ⟨OB, OL, OR, hFm⟩ := hF' m
+  exact ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos hs0 3).le)
+    (Real.exp_pos _).le)⟩
 
 /-- The Rényi bootstrap bound for `0 < α < 1` at the same source pair.
 Hastings, arXiv:0705.2024v4, lines 392–410. -/
@@ -134,26 +124,12 @@ theorem exists_renyiEntropy_le_of_overlap_schmidtRank_mixture_source (R : ℕ) :
   have hξ : 0 < 6 * s := by linarith only [hs0]
   have hC₁ : 1 ≤ max K 1 * s ^ 3 :=
     one_le_mul_of_one_le_of_one_le (le_max_right _ _) (one_le_pow₀ (by linarith only [hs]))
-  rcases lt_or_ge q 2 with hq | hq
-  · -- For `q = 1` the Rényi entropy is at most zero and the right side is nonnegative.
-    have hq1 : q = 1 := by have := NeZero.one_le (n := q); omega
-    subst hq1
-    refine (renyiEntropy_cutMatrix_nonpos_of_one hΩ j hα0 hα1).trans ?_
-    have hk0 : 0 ≤ Real.log k := Real.log_nonneg (by exact_mod_cast hk)
-    simp only [Nat.cast_one, one_pow, Real.one_rpow, one_mul, Real.log_one, mul_zero,
-      add_zero] at hconv ⊢
-    have hx0 := Real.exp_pos (-(2 * α / (6 * s)))
-    have hlog : Real.log (1 - Real.exp (-(2 * α / (6 * s)))) ≤ 0 :=
-      Real.log_nonpos (by linarith only [hconv]) (by linarith only [hx0])
-    have h2 : Real.log (1 - Real.exp (-(2 * α / (6 * s)))) / (1 - α) ≤ 0 :=
-      div_nonpos_of_nonpos_of_nonneg hlog (by linarith only [hα1])
-    linarith only [hk0, h2]
-  · exact renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hq hΩ j hξ hC₁
-      hα0 hα1 hconv (fun m _ ↦ by
-        obtain ⟨OB, OL, OR, hFm⟩ := hF' m
-        exact ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos hs0 3).le)
-          (Real.exp_pos _).le)⟩) hk w ψ hw hrank hnorm hP hPdef
+  exact renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hΩ j hξ hC₁
+    hα0 hα1 hconv (fun m _ ↦ by
+      obtain ⟨OB, OL, OR, hFm⟩ := hF' m
+      exact ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos hs0 3).le)
+        (Real.exp_pos _).le)⟩) hk w ψ hw hrank hnorm hP hPdef
 
 /-- The Rényi bootstrap bound for `α > 1` at the same source pair.
 Hastings, arXiv:0705.2024v4, lines 392–410. -/

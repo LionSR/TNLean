@@ -19,6 +19,7 @@ import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.RussoDye
 import QICLean.Kraus.Transfer
 import QICLean.Spectral.Radius.PowerDecay
+import TNLean.Algebra.PowerConvergence
 
 /-!
 # Exponential transfer convergence for the normalized uncle blocks
@@ -100,7 +101,7 @@ theorem uncleTransfer_complement_spectralRadius_lt_one
     (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A) (hU : Kraus.mapLM A 1 = 1)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (htr : Matrix.trace ρ = 1)
     (hfix : Kraus.adjointMap A ρ = ρ) :
-    spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _
       (Kraus.mapLM A - uncleDensityProjection ρ)) < 1 := by
   classical
   have : NeZero D := Matrix.neZero_of_trace_eq_one htr
@@ -114,8 +115,7 @@ theorem uncleTransfer_complement_spectralRadius_lt_one
   have hPos : IsPositiveMap E := Kraus.isPositiveMap_mapLM A
   have hIrr : IsIrreducibleMap E := Kraus.injective_implies_irreducibleCP A hA
   have hPrim := uncleTransfer_isPrimitive_of_injective_unital A hA hU
-  change spectralRadius ℂ ((Module.End.toContinuousLinearMap
-    (Matrix (Fin D) (Fin D) ℂ)) (E - P)) < 1
+  change spectralRadius ℂ (Module.End.toContinuousLinearMap _ (E - P)) < 1
   apply spectralRadius_lt_one_of_eigenvalues_lt_one
   intro ν hν
   obtain ⟨X, hX⟩ := hν.exists_hasEigenvector
@@ -144,46 +144,6 @@ theorem uncleTransfer_complement_spectralRadius_lt_one
     simp [hν0]
 
 omit [DecidableEq α] in
-private theorem uncleTransfer_pow_decomposition
-    (A : MPTensor α (Fin D)) (hU : Kraus.mapLM A 1 = 1)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (htr : Matrix.trace ρ = 1)
-    (hfix : Kraus.adjointMap A ρ = ρ) (n : ℕ) :
-    Kraus.mapLM A ^ (n + 1) = uncleDensityProjection ρ +
-      (Kraus.mapLM A - uncleDensityProjection ρ) ^ (n + 1) := by
-  classical
-  let E := Kraus.mapLM A
-  let P := uncleDensityProjection ρ
-  let N := E - P
-  have hf1 := uncleDensityFunctional_one ρ htr
-  have hPP : P * P = P := by
-    ext X
-    simp [P, uncleDensityProjection, hf1]
-  have hPE : P * E = P := by
-    apply LinearMap.ext
-    intro X
-    change uncleDensityFunctional ρ (Kraus.mapLM A X) •
-      (1 : Matrix (Fin D) (Fin D) ℂ) = uncleDensityFunctional ρ X • 1
-    rw [uncleDensityFunctional_map A ρ hfix]
-  have hEP : E * P = P := by
-    ext X
-    simp [P, E, uncleDensityProjection, hU]
-  have hPN : P * N = 0 := by
-    change P * (E - P) = 0
-    rw [mul_sub, hPE, hPP, sub_self]
-  have hNP : N * P = 0 := by
-    change (E - P) * P = 0
-    rw [sub_mul, hEP, hPP, sub_self]
-  change E ^ (n + 1) = P + N ^ (n + 1)
-  induction n with
-  | zero => simp [N]
-  | succ n ih =>
-      have hpowP : N ^ (n + 1) * P = 0 := by
-        rw [pow_succ, mul_assoc, hNP, mul_zero]
-      rw [pow_succ, ih]
-      conv_lhs => rhs; rw [show E = P + N by dsimp [N]; abel]
-      simp only [add_mul, mul_add, hPP, hPN, hpowP, add_zero, zero_add, ← pow_succ]
-
-omit [DecidableEq α] in
 /-- Source transfer powers converge geometrically to their
 canonical weighted trace contraction. The strict complementary gap and
 peripheral primitivity are derived from block injectivity and unitality,
@@ -195,24 +155,14 @@ theorem uncleTransfer_pow_sub_projection_bound
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧
       ∀ n : ℕ, 0 < n → ∀ X : Matrix (Fin D) (Fin D) ℂ,
         ‖((Kraus.mapLM A) ^ n) X - Matrix.trace (ρ * X) • 1‖ ≤ C * r ^ n * ‖X‖ := by
-  classical
-  let V := Matrix (Fin D) (Fin D) ℂ
   let P := uncleDensityProjection ρ
-  let N := Kraus.mapLM A - P
-  let Φ : (V →ₗ[ℂ] V) ≃ₐ[ℂ] (V →L[ℂ] V) := Module.End.toContinuousLinearMap V
-  have hgap : spectralRadius ℂ (Φ N) < 1 :=
-    uncleTransfer_complement_spectralRadius_lt_one A hA hU ρ htr hfix
-  obtain ⟨C, r, hC, hr, hr1, hgeom⟩ :=
-    geometric_apply_bound_of_spectralRadius_lt_one (Φ N) hgap
-  refine ⟨C, r, hC, hr, hr1, fun n hn X ↦ ?_⟩
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-  have hdecomp := uncleTransfer_pow_decomposition A hU ρ htr hfix m
-  have hpow : ((Φ N) ^ (m + 1)) X = (N ^ (m + 1)) X :=
-    congrArg (fun F : V →L[ℂ] V ↦ F X) (map_pow Φ N (m + 1)).symm
-  have hbound := hgeom (m + 1) X
-  rw [hpow] at hbound
-  simpa only [hdecomp, LinearMap.add_apply, P, N, uncleDensityProjection,
-    LinearMap.smulRight_apply, uncleDensityFunctional, LinearMap.comp_apply,
-    Matrix.traceLinearMap_apply, mulLeftLinearMap_apply, add_sub_cancel_left] using hbound
+  have hEP : Kraus.mapLM A * P = P := LinearMap.ext fun X ↦ by simp [P, uncleDensityProjection, hU]
+  have hPE : P * Kraus.mapLM A = P := LinearMap.ext fun X ↦
+    congrArg (· • (1 : Matrix (Fin D) (Fin D) ℂ)) (uncleDensityFunctional_map A ρ hfix X)
+  have hPP : P * P = P := LinearMap.ext fun X ↦ by
+    simp [P, uncleDensityProjection, uncleDensityFunctional_one ρ htr]
+  obtain ⟨C, r, hC, hr, hr1, hbound⟩ := exists_norm_pow_sub_le_of_spectralRadius_lt_one hEP hPE hPP
+    (uncleTransfer_complement_spectralRadius_lt_one A hA hU ρ htr hfix)
+  exact ⟨C, r, hC, hr, hr1, fun n _ X ↦ ContinuousLinearMap.le_of_opNorm_le _ (hbound n) X⟩
 
 end MPSTensor

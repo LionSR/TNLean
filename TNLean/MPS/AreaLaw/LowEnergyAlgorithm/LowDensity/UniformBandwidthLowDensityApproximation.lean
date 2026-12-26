@@ -21,6 +21,7 @@ import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
 import QICLean.Probability.Sampling.ViableSubspaceMinimum
 import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LogScale
 
 /-!
 # Bandwidth-uniform sharp low-density fixed-cut and MPS approximation
@@ -82,10 +83,7 @@ private theorem uniform_fixed_cut_log_rank_le {Kc b0 etaLD b g g' u u' a : ℝ}
           (1 + Real.log a) := by
   have hg : 0 < g := hgdef ▸ lt_min (by positivity) zero_lt_one
   have hg1 : g ≤ 1 := hgdef ▸ min_le_right _ _
-  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr hg1)
-  have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
-  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
-  have hu1 : 1 ≤ u := by rw [hu]; linarith only [hlogq, hlogg, hlogeta]
+  have hu1 : 1 ≤ u := hu ▸ Real.one_le_log_scale (by exact_mod_cast hq) hg hg1 hLD.le
   have hP : 1 ≤ 1 + Real.log a := by linarith only [Real.log_nonneg ha1]
   have hlogb0 : 0 ≤ Real.log (12 + b0) := Real.log_nonneg (by linarith only [hb0])
   set X : ℝ := u ^ 3 / g + etaLD * u with hX
@@ -158,7 +156,6 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
   refine ⟨K, hK, ?_⟩
   intro etaLD hLD L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw
     J G e b g u delta hdelta hdelta1 a ψ hψG hψ
-  let : Nonempty (Fin L → Fin q) := config
   have hb : 0 < b := lt_min hv (by positivity)
   have hbcap : b ≤ etaLD / 2 := min_le_right _ _
   have hbv : b ≤ v := min_le_left _ _
@@ -231,14 +228,8 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
         have hspec := exists_sharp_regional_family_of_scalar_budgets ell t etaLD (b / 6) eps g
           hell hw heps hgw ht0 ht hxi1 hsmall hfilter
           L q q aCut cCut hq2 le_rfl hac hcL J hcost Φ h0 h1
-        refine hspec.elim fun energies hspec ↦ hspec.elim fun E0 hspec ↦
-          hspec.elim fun _x hspec ↦ hspec.elim fun z hspec ↦ hspec.elim fun hO hspec ↦
-          hspec.elim fun hC' hspec ↦ ?_
-        have hcenter := hspec.2.2.2.1
-        have hzunit := hspec.2.2.2.2.1
-        have hz := hspec.2.2.2.2.2.1
-        have hE0low := hspec.2.2.2.2.2.2.1
-        have hfamilies := hspec.2.2.2.2.2.2.2.2.2.2
+        obtain ⟨energies, E0, _x, z, hO, hC', -, -, -, hcenter, hzunit, hz, hE0low, -, -, -,
+          hfamilies⟩ := hspec
         obtain ⟨_hminimum, hidentity⟩ :=
           hRaw.spectralSpanLE_centered_ground_of_eq hO (∑ j, energies j) E0 z
             hcenter hzunit hz hE0low
@@ -251,21 +242,18 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
           (E0 + eta1 - 2 * (b / 6))
         let Thi := Submodule.spectralSpanLE hC'.eigenvectorBasis hC'.eigenvalues
           (E0 + eta1 - b / 6)
-        have hupperRaw : Submodule.IsCloseTo (eps / 100) (G eta1) Thi :=
-          Eq.mp (congrArg (fun T ↦ Submodule.IsCloseTo (eps / 100) T Thi) (hidentity eta1)) hupper
-        have hleft : E0 + (etaLD - b) = E0 + eta1 - 3 * (b / 6) := by dsimp only [eta1]; ring
-        have hsource : Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues
-            (E0 + eta1 - 3 * (b / 6)) = G (etaLD - b) :=
-          (congrArg (fun c ↦ Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues c)
-            hleft.symm).trans (hidentity (etaLD - b))
-        have hlowerRaw : Submodule.IsCloseTo (eps / 100) Tlo (G (etaLD - b)) :=
-          Eq.mp (congrArg (fun T ↦ Submodule.IsCloseTo (eps / 100) Tlo T) hsource) hlower
+        have hupperRaw : Submodule.IsCloseTo (eps / 100) (G eta1) Thi := by
+          simpa only [hidentity eta1] using hupper
+        have hlowerRaw : Submodule.IsCloseTo (eps / 100) Tlo (G (etaLD - b)) := by
+          rwa [show E0 + eta1 - 3 * (b / 6) = E0 + (etaLD - b) by dsimp only [eta1]; ring,
+            hidentity] at hlower
         let Aops : Fin N → EM →L[ℂ] EM := fun j ↦
           Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W j)
         let V : Submodule ℂ EM := ⨆ j : Fin N, W0.map (Aops j).toLinearMap
         obtain ⟨hdim, hVinner⟩ := Submodule.viable_enlargement_of_close_nested_targets
           _ (G eta1) (G (etaLD - b)) (G (etaLD - v)) Tlo Thi W0 Aops eps _
-          heps heps1 (hG (by linarith only [hbv])) hW0 hupperRaw hlowerRaw hDelta himprove
+          heps heps1 (hG (by linarith only [hbv])) hW0 hupperRaw hlowerRaw hDelta
+          fun S δ hS hδ ↦ (himprove S δ hS hδ).2
         obtain ⟨φ, hφ, _hφV, hoverlap, hrank⟩ :=
           Submodule.IsViable.exists_unit_schmidtRank_le_of_equiv e hVinner
             (by linarith only [heps1]) hψG hψ
@@ -288,8 +276,6 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
         (by omega) hell hLD hg hg1 ha1 hb0 hwindowRaw)
   · have hq1 : q = 1 := by omega
     subst q
-    have hu : 0 ≤ u := by
-      simp only [u, Nat.cast_one, Real.log_one, add_zero]; linarith only [hlogg, hlogeta]
     have hcost : 0 ≤ K *
         (u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) *
           (1 + Real.log a) := by positivity

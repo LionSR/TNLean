@@ -287,7 +287,6 @@ theorem exists_isPreparedInDepth_approximationError_le_of_slope (d D : ℕ) :
   refine ⟨approximatingMPVState B σ q M, norm_approximatingMPVState B hB hσ.posSemidef htr M,
     hC B σ hσ.posSemidef htr q h3D hB M, herr ε hε q M hq1 ?_⟩
   push_cast at hq
-  have : (0 : ℝ) ≤ L + 3 * D + 1 := by positivity
   linarith
 
 /-- **Error `ε` in depth `O(q)` with `q ∝ log(N/ε)`.** There is `C`, depending only on `d` and

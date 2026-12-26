@@ -147,7 +147,6 @@ theorem log_q_mul_softLDTreeEll_le {q : ℕ} {w etaMax : ℝ}
       7 * fourthOrderLogScale q (min w 1) etaMax := by
   have hg : 0 < min w 1 := lt_min hw zero_lt_one
   have hell0 : (0 : ℝ) < (softLDTreeEll q w etaMax : ℝ) := by
-    have hS0 : 0 < fourthOrderLogScale q (min w 1) etaMax := by linarith only [hS20]
     exact_mod_cast Nat.ceil_pos.mpr (by positivity :
       0 < (1000000000000 : ℝ) * (etaMax + 3) ^ 2 *
         (fourthOrderLogScale q (min w 1) etaMax) ^ 2 / min w 1)
@@ -253,12 +252,10 @@ private lemma fourthOrder_residual_le_of_scale {q ell : ℕ} {g etaMax C_ell K_r
     have hT4 : T ^ 4 ≤ (14 * (etaMax + 3) * S) ^ 4 := pow_le_pow_left₀ hT0 hT_hi 4
     have hT4' : T ^ 4 * (K_res * (8 * etaMax + 24) * 2) ≤
         (10 ^ 14 : ℝ) * (etaMax + 3) ^ 5 * S ^ 4 := by
-      calc T ^ 4 * (K_res * (8 * etaMax + 24) * 2)
-          ≤ (14 * (etaMax + 3) * S) ^ 4 * (K_res * (8 * etaMax + 24) * 2) :=
-            mul_le_mul_of_nonneg_right hT4 (by positivity)
-        _ = (614656 * K_res) * (etaMax + 3) ^ 5 * S ^ 4 := by ring
-        _ ≤ (10 ^ 14 : ℝ) * (etaMax + 3) ^ 5 * S ^ 4 := by
-            gcongr; linarith only [hK_hi, (by norm_num : (61465600000000 : ℝ) ≤ (10 ^ 14 : ℝ))]
+      linarith only [mul_le_mul_of_nonneg_right hT4
+          (by positivity : (0 : ℝ) ≤ K_res * (8 * etaMax + 24) * 2),
+        mul_le_mul_of_nonneg_right hK_hi (by positivity : (0 : ℝ) ≤ (etaMax + 3) ^ 5 * S ^ 4),
+        (by positivity : (0 : ℝ) ≤ (etaMax + 3) ^ 5 * S ^ 4)]
     have hell3 : C_ell ^ 3 * (etaMax + 3) ^ 6 * S ^ 6 / g ^ 3 ≤ (ell : ℝ) ^ 3 := by
       simpa only [div_pow, mul_pow, ← pow_mul,
         Nat.reduceMul] using pow_le_pow_left₀ (by positivity) hell_lo 3
@@ -269,10 +266,7 @@ private lemma fourthOrder_residual_le_of_scale {q ell : ℕ} {g etaMax C_ell K_r
       have hprod : (1 : ℝ) ≤ (etaMax + 3) * S ^ 2 :=
         one_le_mul_of_one_le_of_one_le (by linarith only [hE3])
           (one_le_pow₀ (by linarith only [hS20]))
-      calc (etaMax + 3) ^ 5 * S ^ 4 = (etaMax + 3) ^ 5 * S ^ 4 * 1 := (mul_one _).symm
-        _ ≤ (etaMax + 3) ^ 5 * S ^ 4 * ((etaMax + 3) * S ^ 2) :=
-          mul_le_mul_of_nonneg_left hprod (by positivity)
-        _ = (etaMax + 3) ^ 6 * S ^ 6 := by ring
+      exact (le_mul_of_one_le_right (by positivity) hprod).trans_eq (by ring)
     have hRHS : (10 ^ 14 : ℝ) * (etaMax + 3) ^ 5 * S ^ 4 ≤ g ^ 2 * (36 * (ell : ℝ) ^ 3) := by
       have hmul := mul_le_mul_of_nonneg_left hell3 (by positivity : (0 : ℝ) ≤ 36 * g ^ 2)
       have hsimpR : 36 * g ^ 2 * (C_ell ^ 3 * (etaMax + 3) ^ 6 * S ^ 6 / g ^ 3) =
@@ -280,13 +274,9 @@ private lemma fourthOrder_residual_le_of_scale {q ell : ℕ} {g etaMax C_ell K_r
       have h1 : (10 ^ 14 : ℝ) * (etaMax + 3) ^ 5 * S ^ 4 ≤
           36 * C_ell ^ 3 * (etaMax + 3) ^ 6 * S ^ 6 / g := by
         rw [le_div_iff₀ hg]
-        calc (10 ^ 14 : ℝ) * (etaMax + 3) ^ 5 * S ^ 4 * g
-            ≤ (10 ^ 14 : ℝ) * (etaMax + 3) ^ 5 * S ^ 4 * 1 :=
-              mul_le_mul_of_nonneg_left hg1 (by positivity)
-          _ = (10 ^ 14 : ℝ) * ((etaMax + 3) ^ 5 * S ^ 4) := by ring
-          _ ≤ (36 * C_ell ^ 3) * ((etaMax + 3) ^ 6 * S ^ 6) :=
-              mul_le_mul hC3 hES (by positivity) (by positivity)
-          _ = 36 * C_ell ^ 3 * (etaMax + 3) ^ 6 * S ^ 6 := by ring
+        linarith only [mul_le_mul_of_nonneg_left hg1
+          (by positivity : (0 : ℝ) ≤ 10 ^ 14 * (etaMax + 3) ^ 5 * S ^ 4),
+          mul_le_mul hC3 hES (by positivity) (by positivity)]
       linarith only [h1, hmul, hsimpR]
     exact hT4'.trans hRHS
   linarith only [hpart1, hpart2]
@@ -532,14 +522,9 @@ theorem fourthOrder_cluster_order_and_bond_of_scale {q N : ℕ} {g etaMax C_ell 
   have hx : 0 < xi / (t * (2 : ℝ) ^ 5) := div_pos hxi_pos (by rw [hhw]; positivity)
   have hx1 : xi / (t * (2 : ℝ) ^ 5) ≤ 1 := by
     rw [div_le_one (by rw [hhw]; positivity), hhw]; linarith only [hxi_one, hell100R]
-  have hhalf_log : (xi / (t * (2 : ℝ) ^ 5)) / 2 ≤ Real.log (1 + xi / (t * (2 : ℝ) ^ 5)) := by
-    have h1x : 0 < 1 + xi / (t * (2 : ℝ) ^ 5) := by linarith only [hx]
-    have h := Real.log_le_sub_one_of_pos (inv_pos.mpr h1x)
-    rw [Real.log_inv] at h
-    have hfrac : (xi / (t * (2 : ℝ) ^ 5)) / 2 ≤ 1 - (1 + xi / (t * (2 : ℝ) ^ 5))⁻¹ := by
-      rw [le_sub_iff_add_le, ← le_sub_iff_add_le', inv_le_iff_one_le_mul₀' h1x]
-      nlinarith only [hx, hx1]
-    linarith only [h, hfrac]
+  have hhalf_log : (xi / (t * (2 : ℝ) ^ 5)) / 2 ≤ Real.log (1 + xi / (t * (2 : ℝ) ^ 5)) :=
+    le_trans (by rw [le_div_iff₀ (by linarith only [hx])]; nlinarith only [hx, hx1])
+      (Real.le_log_one_add_of_nonneg hx.le)
   have hratio_le : 2 * (t * (2 : ℝ) ^ 5) / xi ≤ (25000000000 : ℝ) * (ell : ℝ) ^ 2 / g ^ 4 := by
     rw [hhw, hxi_eq]
     have hsimp : 2 * (96 * (ell : ℝ)) / (g ^ 4 / (K_xi * (Msoft + 8))) =

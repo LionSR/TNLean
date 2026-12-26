@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{A}{block, gray}
+    \tndeclare{M_R(u_\omega),M_R(u_{\phi\omega})}{block, blue}
+    \tndeclare{Q_\phi}{block, red}
+    \tndeclare{W_\phi}{block, yellow}
+\end{tntensors}
+
 \begin{definition}[Equivariant permutations of cycle coordinates]%
     \label{def:peps_regular_cycle_permutation}
     \lean{TNLean.PEPS.regularRegionCyclePermutation,
@@ -25,20 +32,17 @@
     on all other bonds. For every coordinate tuple $c$, residual assignment
     $\omega$ and boundary configuration $\theta$, the canonical
     contractions satisfy
-    \begin{align}
+    \begin{align*}
         M_R(u_{\phi\omega})_{E^{-1}C_\phi c,\theta}
          & =M_R(u_\omega)_{E^{-1}c,\theta},     \\
         Q_\phi M_R(u_\omega)_{\cdot,\theta}
          & =M_R(u_{\phi\omega})_{\cdot,\theta}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     In tree coordinates the coefficient is
-    $|G|^{-|R|}\sum_x\mathbf 1_{y=x\theta,\ z=x\omega x^{-1}}$.
-    Equivariance and injectivity of $\phi$ preserve each indicator.
-    The permutation matrix acts on coefficient functions by
-    $\psi\mapsto\psi\circ P_\phi^{-1}$, giving the column identity in the
-    stated direction.
+    $|G|^{-|R|}\sum_x\mathbf 1_{y=x\theta,\ z=x\omega x^{-1}}$, and the equivariant injective $\phi$ preserves
+    each indicator. $Q_\phi$ acts by $\psi\mapsto\psi\circ P_\phi^{-1}$.
 \end{proof}
 
 \begin{lemma}[Cycle permutations preserve the invariant support]%
@@ -54,11 +58,8 @@
     product of local regular invariant projectors.
 \end{lemma}
 \begin{proof}\leanok
-    A vertex translation acts on every cycle by conjugation at the root.
-    Its action on $y,a,r$ is independent of the cycle labels, so equivariance
-    gives commutation in coordinates. Conjugation by $E$ gives commutation
-    on the original half-edge labels. Averaging the vertex translations gives
-    the product projector.
+    A vertex translation conjugates the cycle labels at the root and acts on $y,a,r$ independently of them,
+    so it commutes with $C_\phi$. Conjugate by $E$ and average.
 \end{proof}
 
 \begin{lemma}[One original-spin unitary for every cycle assignment]%
@@ -70,18 +71,19 @@
     incident-edge action. For every conjugation-equivariant $\phi$, there is
     one unitary $W_\phi$ on the original spins of $R$, chosen before every
     $\omega$ and $\theta$, such that
-    \begin{align}
+    \begin{align*}
         W_\phi\Psi_R(u_\omega,\theta)
         =\Psi_R(u_{\phi\omega},\theta).
-    \end{align}
-    These are open contractions. This is an auxiliary consequence of the
-    accessible-coordinate argument in \cite[Sections 6.2--6.3]{Schuch2010PEPS}; it
-    does not identify $\phi$ with a prescribed string deformation or braid.
+    \end{align*}
+    See \cite[Sections 6.2--6.3]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    The product original physical map $A$ has $A^\dagger A=cP$ for a derived
-    $c>0$ and the genuine product projector $P$. The permutation matrix is
-    unitary and commutes with $P$, so $A$ and $AQ_\phi$ have equal Gram
-    matrices. Their physical unitary extension gives $W_\phi A=AQ_\phi$.
-    Apply this identity to each canonical column.
+    The product physical map has $A^\dagger A=cP$ with $c>0$, and $Q_\phi$ commutes with $P$. So $A$ and
+    $AQ_\phi$ have equal Gram matrices, and $W_\phi A=AQ_\phi$ for a unitary $W_\phi$. With lines for all
+    half-edges or spins of $R$,
+    \begin{tnmath}
+        \[ \tn{ W_\phi : up[heavy] \\ A : up[heavy], down[heavy] \\ M_R(u_\omega) : up[heavy], down[heavy]=\theta }
+            = \tn{ A : up[heavy] \\ Q_\phi : up[heavy], down[heavy] \\ M_R(u_\omega) : up[heavy], down[heavy]=\theta }
+            = \tn{ A : up[heavy] \\ M_R(u_{\phi\omega}) : up[heavy], down[heavy]=\theta }\,. \]
+    \end{tnmath}
 \end{proof}

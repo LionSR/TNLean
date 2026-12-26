@@ -243,8 +243,8 @@ theorem oneLabelCoeffs_not_lengthIndependent :
 the roots $\{1, 7/25\}$ become $\{s, 7s/25\}$.
 
 Source: arXiv:1606.00608, lines 995--1010 pose the length-dependence
-question after Theorem 4.14; the rescaling-stability strengthening is a
-project-internal follow-up motivated by that question (the tensor is a
+question after Theorem 4.14; the statement for all rescalings is
+motivated by that question and is not in the source (the tensor is a
 project example). -/
 def oneLabelChiScaled (s : ℝ) : DiagonalChiFamily (Fin 1) where
   dim _ _ _ := 2
@@ -271,8 +271,8 @@ rescaled roots $\{s, 7s/25\}$ cannot both equal one, and the rescaled
 family $s^L(1 + (7/25)^L)$ is not length-independent.
 
 Source: arXiv:1606.00608, Theorem 4.14 and lines 995--1010 (the
-length-dependence question); the rescaling-stability strengthening is a
-project-internal follow-up motivated by that question (the tensor is a
+length-dependence question); the statement for all rescalings is
+motivated by that question and is not in the source (the tensor is a
 project example, not a tensor stated in CPSV16). -/
 theorem oneLabelCoeffs_rescaling_stable_not_lengthIndependent (s : ℝ)
     (hs : 0 < s) : ¬ (rescaledCoeffs s).LengthIndependent := by
@@ -605,8 +605,7 @@ congruence), and the Hadamard product of PSD matrices is PSD by the Schur
 product theorem.
 
 Source: arXiv:1606.00608, Theorem 4.14 and lines 995--1010 (project
-example; the positivity of this MPO family is a project-internal
-verification, not a tensor stated in CPSV16). -/
+example, not a tensor stated in CPSV16). -/
 theorem R_isMPDO : IsMPDO R := by
   intro N hN
   have key : mpo R N =

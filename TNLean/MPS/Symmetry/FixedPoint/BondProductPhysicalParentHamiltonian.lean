@@ -188,13 +188,3 @@ theorem physicalBondProductParentHamiltonian_groundSpace
 end MPSTensor
 
 end
-
-section
-
-open scoped Matrix BigOperators Kronecker
-
-namespace MPSTensor
-
-end MPSTensor
-
-end

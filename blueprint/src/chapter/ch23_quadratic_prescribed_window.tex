@@ -1,6 +1,13 @@
 \subsection{The prescribed bounded open-boundary window}
 \label{sec:quadratic_prescribed_obc_window}
 
+\begin{tntensors}                             % the space of dimension D^2 is a pair of lines
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A^{[j]}}{mps, gray, tall=2}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{X,X^{-1},R}{matrix, red}
+    \tndeclare{Y_j,Z_j,\widehat Y_j,\widehat Z_j,G_a,H_b,H_a,G_{a+1},H_{a+1},G_0,G_1,H_\ell,H_{\ell-1}}{matrix, red, box, tall=2}
+\end{tntensors}
 \begin{lemma}[Physical prefix bases of the prescribed minimal representation]
     \label{lem:quadratic_prescribed_prefix_basis}
     \lean{OBCChainTensor.linearIndependent_physicalPrefixMatrix,
@@ -9,20 +16,19 @@
         OBCChainTensor.physicalPrefixBasis_apply,
         OBCChainTensor.toMatrix_cutSlice_physicalPrefixBasis}
     \leanok
-    At a minimal bond of any prescribed OBC representation, its own
-    physical prefix columns form a basis of the actual physical cut
+    At a minimal bond of any given OBC representation, its
+    prefix columns form a basis of the physical cut
     column space. Between two minimal bonds, the matrix of physical
-    coordinate slicing in these bases is the original supplied site
-    matrix.
+    slicing in these bases is the site matrix of the representation.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The actual coefficient matrix factors through the prescribed
-    prefix and suffix factors. Its rank equals the bond dimension,
-    so the prefix columns are independent. The physical column
-    space is contained in their span, and equality of dimensions
-    gives equality of spaces. The original adjacent-prefix recursion
-    then identifies each supplied site matrix with physical slicing.
+\begin{proof}\leanok
+    The coefficient matrix factors as
+    \begin{tnmath}
+        \[ \tn[left=none, right=none]{ [ B^{[0]} : mps, blue & \cdots & B^{[k-1]} : mps, blue ] & [ B^{[k]} : mps, blue & \cdots & B^{[N-1]} : mps, blue ] \\
+                k : cut \on (3.5,.4)..(3.5,1.6) }. \]
+    \end{tnmath}
+    Its rank is the bond dimension, so the prefix columns are a basis of the column space; their recursion gives
+    the site matrices.
 \end{proof}
 
 \begin{lemma}[Derived Perron normalization inside the same physical window]
@@ -32,30 +38,29 @@
         MPSTensor.quadraticWindow_cutRank_eq_of_isNBlkInjective,
         MPSTensor.exists_quadraticSolution_physicalCutWindow_of_isNBlkInjective}
     \leanok
-    \uses{lem:quadratic_virtual_cut_slicing,lem:quadratic_actual_physical_window_solution}
+    \uses{def:pgvwc07_quadratic_system,lem:quadratic_injective_physical_cut,lem:quadratic_actual_physical_window_solution}
     Let $A$ satisfy C1 at length $L_0$ and have a nonzero letter.
     There are an invertible $X$ and a scalar $\zeta\ne0$ such that
-    $B_i=\zeta X A_iX^{-1}$ is row normalized. C1 holds for the
-    original tensor at every length at least $L_0$. Every actual
-    physical cut-basis window therefore admits a normalized quadratic
-    solution, retaining its original physical coefficient spaces and
-    local matrices. A nonzero actual vector of positive length
-    supplies the required nonzero letter.
+    \begin{tnmath}
+        \[ \tn{ B } := \zeta\,\tn{ X & A & X^{-1} } \qquad\text{satisfies}\qquad \tn{ B & ) \\ \bar B & } = \tn{ ) }. \]
+    \end{tnmath}
+    The slicing matrices of $A$
+    over every window, in any bases of the physical cut spaces, admit a normalized
+    quadratic solution. A nonzero state of positive length
+    supplies the nonzero letter.
 \end{lemma}
-\begin{proof}
-    \leanok
-    C1 gives full vector spreading, hence irreducibility, including
-    at zero C1 length. Perron normalization gives $B$, $X$ and
-    $\zeta$. Transport C1 to $B$, extend it by row normalization,
-    and transport it back to $A$. If $Y_j,Z_j$ are the derived
-    physical basis comparison matrices, use
-    \begin{align}
-        \widehat Y_j=\zeta^{-j}(X\otimes I)Y_j,\qquad
-        \widehat Z_j=\zeta^{j+1}Z_j(X^{-1}\otimes I).
-    \end{align}
-    The scalar factor at a site is $\zeta$ and the amplified
-    conjugation gives $B_i\otimes I$; at an internal inverse equation
-    both cancel. No canonical form of $A$ is assumed.
+\begin{proof}\leanok
+    C1 gives irreducibility, also for $L_0=0$; use Perron normalization. With the comparison matrices $Y_j,Z_j$ of
+    the physical bases set
+    \begin{tnmath}
+        \[ \tn{ \widehat Y_j \\ } := \zeta^{-j}\,\tn{ X & Y_j \\ - & }, \qquad\qquad
+            \tn{ \widehat Z_j \\ } := \zeta^{j+1}\,\tn{ Z_j & X^{-1} \\ & - }. \]
+    \end{tnmath}
+    The gauges cancel in the inverse equations, and
+    \begin{tnmath}
+        \[ \tn{ \widehat Y_j & A^{[j]} & \widehat Z_j \\ & & } = \zeta\;\tn{ X & Y_j & A^{[j]} & Z_j & X^{-1} \\ - & & & & - }
+            = \zeta\;\tn{ X & A & X^{-1} \\ - & - & - } = \tn{ B \\ - }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[A quadratic solution over the prescribed OBC window]
@@ -70,27 +75,17 @@
     \leanok
     \uses{lem:quadratic_prescribed_prefix_basis,lem:quadratic_injective_physical_cut,lem:quadratic_perron_normalization}
     Let $A$ be a TI tensor satisfying C1 at length $L_0$, with
-    $N>2L_0+D^4$ and a nonzero actual length-$N$ vector. Let $B$ be any
-    prescribed OBC representation of its actual length-$N$ state,
-    with all bonds bounded by $D^2$. Then every bond at the
+    $N>2L_0+D^4$ and a nonzero length-$N$ vector. Let $B$ be any
+    OBC representation of this state
+    with all bonds bounded by $D^2$, canonical or not. Then every bond at the
     $D^4+1$ cuts of the reconstruction window has dimension exactly
-    $D^2$. The original site matrices of $B$ in this window, expressed
-    in the resulting doubled coordinates, admit a solution of the
-    quadratic system. No solution, comparison gauge, or bond equality
-    is supplied. The prescribed representation may in particular
-    be the canonical one; uniqueness is unnecessary.
+    $D^2$, and the site matrices of $B$ in this window, with bond spaces identified with
+    $\C^D\otimes\C^D$, admit a solution of the quadratic system.
 \end{lemma}
-\begin{proof}
-    \leanok
-    At each window cut, C1 forces physical rank $D^2$. This rank is
-    at most the original bond dimension, which is at most $D^2$.
-    Hence the bond is minimal. The preceding lemma derives physical
-    cut bases from the original prefix columns and identifies the
-    original sites with physical slicing. The solution construction
-    for any physical cut-basis window, with internally derived
-    Perron normalization, therefore applies to this very
-    prescribed representation. Only the forced coordinate
-    identification is made; the representation is not replaced.
+\begin{proof}\leanok
+    By C1 the window cuts have physical rank $D^2$, so the bonds are minimal, and by
+    Lemma~\ref{lem:quadratic_prescribed_prefix_basis} the site matrices of $B$ are slicing matrices. Apply
+    Lemma~\ref{lem:quadratic_perron_normalization}.
 \end{proof}
 
 \begin{lemma}[The original canonical OBC bonds are physical cut ranks]
@@ -109,28 +104,22 @@
         OBCChainTensor.withBondBound_coeff}
     \leanok
     \uses{lem:quadratic_prescribed_prefix_basis}
-    Let $B$ be the prescribed OBC tensor, with arbitrary common bond
-    bound. Assume its source canonical equations
-    \begin{align}
-        \sum_i B_i^{[j]}B_i^{[j]\dagger}=I,\qquad
-        \sum_i B_i^{[j]\dagger}\Lambda_j B_i^{[j]}=\Lambda_{j+1},
-        \qquad\Lambda_0=I,\quad\Lambda_j>0.
-    \end{align}
-    At every cut, its actual prefix Gram is $\Lambda_j$ and its
-    actual suffix Gram is the identity. Its original bond dimension
-    is therefore exactly the physical cut rank. The represented
-    vector is nonzero. Replacing only a verified common upper bound
-    retains every original bond space, site matrix and coefficient.
+    Let $B$ be a given OBC tensor with any common bound on its bonds,
+    satisfying the canonical equations
+    \begin{tnmath}
+        \[ \tn{ B^{[j]} : mps, blue & ) \\ \bar B^{[j]} : mps, blue & } = \tn{ ) }, \qquad
+            \tn{ (\Lambda_j & B^{[j]} : mps, blue \\ & \bar B^{[j]} : mps, blue } = \tn{ (\Lambda_{j+1} \\ }, \qquad
+            \Lambda_0=I,\quad\Lambda_j>0. \]
+    \end{tnmath}
+    At every cut, the Gram matrix of the prefix is $\Lambda_j$ and that of the
+    suffix is the identity. The bond dimension is therefore exactly the physical cut
+    rank, and the represented vector is nonzero. Replacing the common upper bound by
+    another one changes no bond space, site matrix or coefficient.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The physical extension bijections give the forward prefix and
-    backward suffix Gram recursions. Induct from the two scalar
-    boundaries. Faithfulness makes the prefix columns independent.
-    If the physical coefficient matrix is $M=FG$, the suffix identity
-    $GG^\dagger=I$ gives $MG^\dagger=F$, hence equality of the physical
-    rank and the original bond dimension. Faithfulness at the last
-    scalar bond also excludes a zero represented vector.
+\begin{proof}\leanok
+    The Gram matrices follow by induction from the boundaries. In $M=FG$ the columns of $F$ are independent, as
+    $\Lambda_j>0$, and $GG^\dagger=I$ gives $MG^\dagger=F$: the physical rank is the bond dimension. The squared
+    norm of the vector is $\Lambda_N>0$.
 \end{proof}
 
 \begin{lemma}[Quadratic existence for the original canonical OBC window]
@@ -142,24 +131,16 @@
         MPSTensor.exists_quadraticSolution_canonicalOBCWindow}
     \leanok
     \uses{lem:quadratic_canonical_obc_physical_ranks,lem:quadratic_prescribed_obc_window_solution}
-    Let the original canonical OBC tensor represent the actual
+    Let the canonical OBC tensor of
+    Lemma~\ref{lem:quadratic_canonical_obc_physical_ranks} represent the
     length-$N$ state of a TI tensor $A$ satisfying C1 at $L_0$, with
-    $N>2L_0+D^4$. Its original window admits a solution of the
-    quadratic system. No common bond bound by $D^2$, nonzero-state
-    premise, canonical TI representative, comparison gauge, window
-    identity or quadratic solution is supplied. OBC uniqueness is
-    unnecessary; the source canonical equations above suffice.
+    $N>2L_0+D^4$. Its window admits a solution of the
+    quadratic system.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The preceding lemma identifies the original bond dimensions
-    with physical cut ranks. Opening a periodic trace contraction
-    gives the bound $D^2$ for every such rank. This changes only the
-    common upper bound recorded for the original rectangular tensors.
-    The state is nonzero by faithfulness. Apply the prescribed-window
-    theorem, with its internally derived Perron normalization and
-    window gauges. The resulting window entries are the original
-    supplied site entries in the proved doubled coordinates.
+\begin{proof}\leanok
+    By Lemma~\ref{lem:quadratic_canonical_obc_physical_ranks} the state is nonzero and the bond dimensions are the
+    physical cut ranks, at most $D^2$, as a cut of the ring opens two bonds. Apply
+    Lemma~\ref{lem:quadratic_prescribed_obc_window_solution}.
 \end{proof}
 
 \subsection{Endpoint gauges of an arbitrary solution}
@@ -168,25 +149,18 @@
 \begin{lemma}[A spanning length inside the window]
     \label{lem:quadratic_window_spanning_length}
     \lean{MPSTensor.finrank_wordSpan_le_one_of_krausRank_le_one,
-        MPSTensor.exists_isNBlkInjective_le_of_canonical}
+        MPSTensor.exists_isNBlkInjective_le}
     \leanok
-    \uses{def:pgvwc07_ti_canonical_representation,def:l_blk_injective}
-    Let $A$ be a canonical tensor of bond dimension $D\ge2$ satisfying
+    \uses{def:l_blk_injective}
+    Let $A$ be a tensor of bond dimension $D\ge2$ satisfying
     condition C1. Then the words of some length $\ell$ with
     $1\le\ell\le D^4-2$ in $A$ span $\MN{D}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Condition C1 leaves one block of weight $\lambda>0$, and the unital
-    block $\lambda^{-1}A$ has the same word spans as $A$. Its adjoint
-    family is trace preserving and satisfies condition C1, hence is
-    primitive. If its letters spanned a space of dimension at most one,
-    every word of length $n$ would be a multiple of the $n$th power of a
-    single matrix, and no word span could be the $D^2$-dimensional
-    algebra $\MN{D}$. So the letters span a space of dimension $d'\ge2$,
-    and the quantum Wielandt inequality bounds the least spanning length
-    by $(D^2-d'+1)D^2\le D^4-D^2\le D^4-2$. Conjugate transposition
-    reverses words, so the same length serves for $A$.
+\begin{proof}\leanok
+    \uses{lem:pgvwc07_c1_longer_lengths}
+    The letters span a space of dimension $d'\ge2$; otherwise all words of one length would be multiples of one
+    matrix. C1 holds at a positive length (Lemma~\ref{lem:pgvwc07_c1_longer_lengths}), and the quantum Wielandt
+    inequality bounds the least one by $(D^2-d'+1)D^2\le D^4-D^2\le D^4-2$.
 \end{proof}
 
 \begin{lemma}[Invertibility of the left endpoint gauge]
@@ -203,21 +177,27 @@
         G_{j+1}H_j    & =\Id \qquad(0\le j\le m-2).
         \label{eq:quadratic_gauged_endpoint_inverse}
     \end{align}
-    A nonempty word $w$ placed at the sites $a,\ldots,a+|w|-1$ of the
-    window satisfies $B_w\otimes\Id=G_a(A_w\otimes\Id)H_{a+|w|-1}$. If the
+    A nonempty word $w$ placed at the sites $a,\ldots,b$ of the
+    window, $b=a+|w|-1$, satisfies
+    \begin{tnmath}
+        \[ \tn{ B & B & \cdots & B \\ - & - & - & - } = \tn{ G_a & A & A & \cdots & A & H_b \\ & - & - & - & - & }. \]
+    \end{tnmath}
+    If the
     words of some length $1\le\ell\le m-2$ in $A$ span $\MN{D}$, then $G_0$
     is invertible.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The word identity follows by induction on the word, cancelling
-    $H_aG_{a+1}=\Id$ between consecutive letters. Choose $c_w$ with
-    $\sum_wc_wA_w=\Id$ over the words of length $\ell$ and put
-    $X=\sum_wc_wB_w$. Placing these words at the sites $1,\ldots,\ell$ and
-    at the sites $0,\ldots,\ell-1$ gives
-    $X\otimes\Id=G_1H_\ell=G_0H_{\ell-1}$. Both $G_1$ and $H_\ell$ have
-    one-sided inverses by (\ref{eq:quadratic_gauged_endpoint_inverse}),
-    since $\ell+1\le m-1$, so $G_0H_{\ell-1}$ is invertible and so is $G_0$.
+\begin{proof}\leanok
+    The factors $H_aG_{a+1}=\Id$ cancel:
+    \begin{tnmath}
+        \[ \tn{ B & B \\ - & - } = \tn{ G_a & A & H_a & G_{a+1} & A & H_{a+1} \\ & - & & & - & }
+            = \tn{ G_a & A & A & H_{a+1} \\ & - & - & }. \]
+    \end{tnmath}
+    With $\sum_wc_wA_w=\Id$ over $|w|=\ell$ and $X=\sum_wc_wB_w$, at the sites $1,\ldots,\ell$ and
+    $0,\ldots,\ell-1$,
+    \begin{tnmath}
+        \[ \tn{ X \\ - } = \tn{ G_1 & H_\ell \\ & } = \tn{ G_0 & H_{\ell-1} \\ & }. \]
+    \end{tnmath}
+    By (\ref{eq:quadratic_gauged_endpoint_inverse}) $G_1$ and $H_\ell$ are invertible, since $\ell+1\le m-1$.
 \end{proof}
 
 \begin{lemma}[The complete chain for an arbitrary solution]
@@ -229,27 +209,21 @@
     In the setting of Lemma~\ref{lem:quadratic_gauged_endpoint} with
     $m=D^4$, let $G_0$ be invertible and let some $B_i$ be nonzero. Then
     there are a nonzero $R\in\MN{D}$ and a scalar $x\ne0$ with
-    $RB_i=\tfrac1xA_iR$ for every $i$. In particular, let $A$ be a canonical
-    tensor satisfying condition C1 at $L_0$, let $N>2L_0+D^4$, and let the
+    \begin{tnmath}
+        \[ \tn{ R & B } = \tfrac1x\;\tn{ A & R }. \]
+    \end{tnmath}
+    In particular, let $A$ have a nonzero letter and satisfy condition C1 at $L_0$, let $N>2L_0+D^4$, and let the
     window consist of the physical slicing matrices in any bases of the
     actual cut spaces of the length-$N$ state. Then every solution of the
     quadratic system over this window has such an intertwiner between its
     tensor and $A$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Each $H_j$ is nonzero, since otherwise every $B_i$ would vanish. The
-    matrices $G_0^{-1},H_0,\ldots,H_{D^4-1}$ at the $D^4+1$ cuts satisfy
-    the chain relations, the first from
-    (\ref{eq:quadratic_gauged_endpoint_system}) at $j=0$ and the others from
-    $H_jG_{j+1}=\Id$, so Lemma~\ref{lem:pgvwc07_complete_chain_intertwiner}
-    applies. For the physical window, write the window matrices as
-    $P_j^{-1}(A_i\otimes\Id)P_{j+1}$ by
-    Lemma~\ref{lem:quadratic_actual_physical_window_solution} and put
-    $G_j=Y_jP_j^{-1}$ and $H_j=P_{j+1}Z_j$ for a solution $(B,Y_j,Z_j)$.
-    The normalization equation makes some $B_i$ nonzero. If $D\ge2$,
-    Lemmas~\ref{lem:quadratic_window_spanning_length}
-    and~\ref{lem:quadratic_gauged_endpoint} make $G_0$ invertible. If $D=1$,
-    the gauge equation at the single site expresses a nonzero $B_i$ through
-    the scalar $G_0$, which is therefore invertible.
+\begin{proof}\leanok
+    Every $H_j\ne0$, since some $B_i\ne0$. The matrices $G_0^{-1},H_0,\ldots,H_{D^4-1}$ satisfy the hypotheses of
+    Lemma~\ref{lem:pgvwc07_complete_chain_intertwiner}, by (\ref{eq:quadratic_gauged_endpoint_system}) at $j=0$ and
+    $H_jG_{j+1}=\Id$. The physical window matrices are $P_j^{-1}(A_i\otimes\Id)P_{j+1}$
+    (Lemma~\ref{lem:quadratic_actual_physical_window_solution}); for a solution $(B,Y_j,Z_j)$, where some
+    $B_i\ne0$ by normalization, put $G_j=Y_jP_j^{-1}$ and $H_j=P_{j+1}Z_j$. Then $G_0$ is invertible, for $D\ge2$
+    by Lemmas~\ref{lem:quadratic_window_spanning_length} and~\ref{lem:quadratic_gauged_endpoint}, for $D=1$ as a
+    factor of $B_i\ne0$.
 \end{proof}

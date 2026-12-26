@@ -1,5 +1,11 @@
 \section{Minimal faithful generators from general GVBS boundary limits}
 
+\begin{tntensors}
+    \tndeclare{T,A,\bar A,\bar W}{mps, gray}
+    \tndeclare{M_\phi}{matrix}
+    \tndeclare{X}{gate, orange}                       % an observable
+\end{tntensors}
+
 \begin{definition}[Raw GVBS data and boundary-limit presentations]
     \label{def:gvbs_boundary_presentation}
     \lean{MPSTensor.GVBSData,
@@ -25,8 +31,11 @@
     one-site Heisenberg map is
     $\mathbb{E}_A(B)=(\operatorname{id}_{M_k}\otimes\Phi)(W A W^*\otimes B)
         =\sum_{s,t}A_{st}K_s^* B K_t$ with Heisenberg tensor
-    $K_s=M_\phi^\top W_s^*$ and forward tensor $T_s=K_s^\top$, and its dual
-    normalization matrix is
+    $K_s=M_\phi^\top W_s^*$ and forward tensor
+    \begin{tnmath}
+        \[ T_s = K_s^\top = \tn{ T : up=s } = \tn{ \bar W : up=s & M_\phi }, \]
+    \end{tnmath}
+    and its dual normalization matrix is
     $\mathcal{D}=(\Phi\otimes\operatorname{id}_{M_k})(I_k\otimes W I_d W^*)
         =\sum_s W_s^\top (M_\phi^* M_\phi)(W_s^\top)^*$. Writing
     $\mathbb{E}_X^{(n)}$ for the $n$-site Heisenberg observable insertion built
@@ -70,14 +79,9 @@
     (\ref{eq:gvbs_finite_expectation}) with $P=Q=I$ and denominator $1$.
 \end{lemma}
 \begin{proof}\leanok
-    For any $X$ annihilating $G_T(n)$, writing the numerator of
-    (\ref{eq:gvbs_finite_expectation}) in forward-word form gives
-    $\eta_{P,Q}^{\ell,r}(X^*X)=0$, so the complement projection
-    $I-P_{G_T(n)}$ has expectation zero at every finite volume and hence in the
-    boundary limit. Conversely, choosing the bond vector from
-    $(\rho')^{1/2}$ and site slices from the transposed Heisenberg dual of $A'$
-    directly verifies the two normalization identities and the finite-chain
-    expectation formula.
+    If $X$ annihilates $G_T(n)$, then $\eta_{P,Q}^{\ell,r}(X^*X)=0$ by the forward-word form of (\ref{eq:gvbs_finite_expectation}). Take
+    $X=I-P_{G_T(n)}$ and the limit. Conversely take the bond vector from $(\rho')^{1/2}$ and the slices from the transposed Heisenberg dual
+    of $A'$.
 \end{proof}
 
 \begin{lemma}[Counting bound for commuting projections]
@@ -90,12 +94,8 @@
     $\lVert\sum_{i\in T}P_iv\rVert\le m\lVert v\rVert$.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on $m$; for $m=0$ the hypothesis says $v=0$. Let
-    $N=\sum_{i\in T}P_i$. The products of $m-1$ distinct projections other than
-    $P_i$ annihilate $P_iv$, so the induction hypothesis bounds
-    $\lVert\sum_{j\ne i}P_jP_iv\rVert$ by $(m-1)\lVert P_iv\rVert$, and hence
-    $\lVert NP_iv\rVert\le m\lVert P_iv\rVert$. Since $N$ commutes with each
-    $P_i$,
+    Induct on $m$; for $m=0$, $v=0$. Let $N=\sum_{i\in T}P_i$. The products of $m-1$ distinct projections other than $P_i$ annihilate $P_iv$,
+    so $\lVert\sum_{j\ne i}P_jP_iv\rVert\le(m-1)\lVert P_iv\rVert$ and $\lVert NP_iv\rVert\le m\lVert P_iv\rVert$. As $N$ commutes with $P_i$,
     $\lVert Nv\rVert^2=\sum_{i\in T}\langle P_iv,NP_iv\rangle
     \le m\sum_{i\in T}\lVert P_iv\rVert^2=m\langle Nv,v\rangle
     \le m\lVert Nv\rVert\lVert v\rVert$.
@@ -118,39 +118,31 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:commuting_projections_counting_bound}
-    Induct on the bond dimension $k$, splitting along a nontrivial invariant
-    orthogonal projection whenever the family is reducible. Passing to the
-    nonzero diagonal blocks and rescaling each into left-canonical periodic
-    form yields $D_{\mathrm{diag}}$. Let
-    $h=I-P_{G_{D_{\mathrm{diag}}}(R)}$ and consider $q$ consecutive intervals
-    of length $R$. The words $T^w$ with $|w|=R$ are block upper triangular with
-    diagonal blocks $B_j^w$, and $h$ annihilates $G_{B_j}(R)$ for every $j$, so
-    each matrix $\sum_{w'}h_{w,w'}T^{w'}$ is strictly block upper triangular.
-    Applying $h$ on $m$ distinct intervals to a vector of $G_T(qR)$ replaces the
-    words on these intervals by such matrices. Since there are $m$ blocks, a
-    product of block-upper-triangular matrices with $m$ strictly
-    block-upper-triangular factors is zero. Every product of $m$ distinct
-    projections among $P_i=\tau_{iR}(h)$ thus annihilates $G_T(qR)$, and these
-    commuting projections satisfy
-    $\sum_{i=0}^{q-1}P_{G_T(qR)}P_iP_{G_T(qR)}\le m\,P_{G_T(qR)}$ by
-    Lemma~\ref{lem:commuting_projections_counting_bound}. Evaluating
-    $\omega$ and using translation invariance yields
-    $q\,\omega(h)\le m$ for all $q\ge 1$, forcing $\omega(h)=0$.
+    Splitting along invariant projections gives the blocks $B_j$; rescale the nonzero ones into left-canonical periodic form. As
+    $h=I-P_{G_{D_{\mathrm{diag}}}(R)}$ annihilates every $G_{B_j}(R)$, the matrices $\sum_{w'}h_{w,w'}T^{w'}$ are strictly block upper
+    triangular. So products of $m$ distinct projections among $P_i=\tau_{iR}(h)$ annihilate $G_T(qR)$, and
+    $\sum_{i=0}^{q-1}P_{G_T(qR)}P_iP_{G_T(qR)}\le m\,P_{G_T(qR)}$ (Lemma~\ref{lem:commuting_projections_counting_bound}). Under $\omega$ this
+    is $q\,\omega(h)\le m$ for all $q\ge 1$, so $\omega(h)=0$.
 \end{proof}
 
 \begin{lemma}[Cyclic translation averaging of periodic primitive sectors]
     \label{lem:periodic_cyclic_sector_shift_average}
     \lean{MPSTensor.IsPeriodic.exists_unique_posDef_trace_one_fixedPoint,
-        MPSTensor.periodic_cyclic_sector_shift_and_average,
+        MPSTensor.periodic_cyclic_sector_shift,
+        MPSTensor.average_translates_blockedState,
         MPSTensor.directSum_faithful_stationary_of_periodic_weights}
     \leanok
     Let $A$ be a left-canonical periodic tensor of period $m>0$. Then $A$ has a
     unique trace-one positive-definite stationary density $\rho_0$. For any
     positive multiple $L$ of $m$, the $m$ cyclic primitive sectors
     $(B_j,\rho_j)$ of $A^{[L]}$ define transported quasi-local states
-    $\omega_j$ satisfying $\omega_j\circ\tau_1=\omega_{j-1}$ and
+    $\omega_j$ satisfying $\omega_j\circ\tau_1=\omega_{j-1}$.
+
+    For every $L\geq1$, not necessarily a multiple of $m$, every isometry $V$
+    with $(A^{[L]})^IV=VB^I$ and every stationary density $\rho$ of $B$, the
+    transported state $\omega_{B,\rho}$ satisfies
     \begin{align}
-        \frac{1}{L}\sum_{t=0}^{L-1}\omega_j\circ\tau_t
+        \frac{1}{L}\sum_{t=0}^{L-1}\omega_{B,\rho}\circ\tau_t
          & = \omega_{A,\rho_0}.
         \label{eq:gvbs_cyclic_average}
     \end{align}
@@ -161,15 +153,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:powered_cyclic_primitive_resolution}
-    Irreducibility and trace preservation yield the unique faithful fixed point
-    $\rho_0$ and show that the cyclic corner projections satisfy
-    $E_A(P_j\rho_0P_j)=P_{j+1}\rho_0P_{j+1}$ with constant trace $m^{-1}$.
-    Comparing aligned $L$-blocked interval expectations via bulk observable
-    insertions gives $\omega_j\circ\tau_1=\omega_{j-1}$ and
-    $m^{-1}\sum_{u=0}^{m-1}\omega_u=\omega_{A,\rho_0}$; grouping the sum over
-    $\operatorname{Fin} L$ into residue classes modulo $m$ yields
-    (\ref{eq:gvbs_cyclic_average}). Direct-sum block inclusion intertwining
-    identifies the weighted state sum with the direct-sum tensor.
+    Let $\operatorname{tr}\rho=1$ and $X=V\rho V^\dagger$, so $E_A^L(X)=X$. On unions of blocks $\omega_{B,\rho}\circ\tau_t$ is the state of
+    $A$ with density $E_A^{L-t}(X)$. The average over $0\leq t<L$ is fixed by $E_A$, so it is $\rho_0$, unique and faithful by
+    irreducibility. The densities of the sectors satisfy $E_A(X_{j-1})=X_j$, so $E_A^{L-1}(X_j)=X_{j-1}$ and
+    $\omega_j\circ\tau_1=\omega_{j-1}$. For the direct sum use the block inclusions.
 \end{proof}
 
 \begin{theorem}[Boundary-limit normalization of general GVBS presentations]
@@ -194,20 +181,11 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:gvbs_boundary_support_and_normalized_form,lem:upper_triangular_diagonal_periodic_support,thm:gauge_phase_representatives_exact_support,thm:powered_cyclic_primitive_resolution,thm:isometric_sector_ground_space_resolution,thm:blocked_primitive_supported_state_classification,lem:periodic_cyclic_sector_shift_average}
-    By Lemma~\ref{lem:gvbs_boundary_support_and_normalized_form} and
-    Lemma~\ref{lem:upper_triangular_diagonal_periodic_support}, $\omega$ is
-    supported on every positive-length interval in the ground space of a direct
-    sum of left-canonical periodic tensors of total dimension at most $k$.
-    Selecting pairwise gauge-phase inequivalent representatives and resolving
-    them into primitive cyclic sectors at their product period $L$ writes
-    $\omega$ as a convex combination of the transported blocked sector states.
-    Averaging both sides over $\operatorname{Fin} L$ using translation
-    invariance of $\omega$ and Lemma~\ref{lem:periodic_cyclic_sector_shift_average}
-    expresses $\omega$ as a convex combination of stationary states
-    $\omega_{E_a,\rho_a}$. Dropping zero-weight terms yields the faithful
-    direct-sum triple $(A',\rho')$, and
-    Lemma~\ref{lem:gvbs_boundary_support_and_normalized_form} produces the
-    normalized GVBS datum $G'$.
+    By Lemmas~\ref{lem:gvbs_boundary_support_and_normalized_form} and~\ref{lem:upper_triangular_diagonal_periodic_support} $\omega$ is
+    supported on the ground spaces of a direct sum of inequivalent left-canonical periodic tensors of total dimension at most $k$, so it
+    is a convex combination of states of their primitive cyclic sectors. Averaged over the product of the periods
+    (Lemma~\ref{lem:periodic_cyclic_sector_shift_average}) it is one of stationary states $\omega_{E_a,\rho_a}$. The nonzero terms make
+    up $(A',\rho')$ and then $G'$.
 \end{proof}
 
 \begin{definition}[Observable-generated auxiliary algebra and minimal auxiliary dimension]
@@ -217,8 +195,10 @@
         MPSTensor.IsMinimalAuxiliaryDim}
     \leanok
     For an MPS tensor $A:\operatorname{Fin} d\to M_D(\mathbb{C})$, let
-    $\mathbb{E}_X(B)=\sum_{s,t}X_{st}A_s^* B A_t$ be its one-site Heisenberg
-    insertion. The \emph{observable-generated auxiliary $C^*$-subalgebra}
+    \begin{tnmath}
+        \[ \mathbb{E}_X(B) = \tn{ (B & A : down \\ & X \\ & \bar A : up } \]
+    \end{tnmath}
+    be its one-site Heisenberg insertion. The \emph{observable-generated auxiliary $C^*$-subalgebra}
     $\mathcal{A}(A)\subseteq M_D(\mathbb{C})$ is the $C^*$-subalgebra
     generated by all iterated insertions
     $(\mathbb{E}_{X_1}\circ\cdots\circ\mathbb{E}_{X_n})(I)$~\cite[Section~3,
@@ -254,25 +234,14 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:powered_cyclic_primitive_resolution,thm:mps_quasi_local_translation_invariance,thm:mps_support_projection_expectation_one,lem:upper_triangular_diagonal_periodic_support,thm:gvbs_boundary_limit_normalization}
-    Inducting on word length with matrix units $X=E_{st}$ identifies the
-    iterated insertions with the span of equal-length products $A_w^*A_{w'}$.
-    If $e_1,\dots,e_D\in\mathcal{A}(A)$ are pairwise orthogonal nonzero
-    idempotents and $\pi:\mathcal{A}(A)\to M_m(\mathbb{C})$ is injective,
-    choosing nonzero vectors in $\operatorname{ran}\pi(e_i)$ yields $D$
-    linearly independent vectors in $\mathbb{C}^m$, so $D\le m$. Resolving
-    $A'=\bigoplus_a E_a$ into pairwise inequivalent primitive cyclic sectors
-    at the product period $L$ and applying eventual simultaneous word-tuple
-    span produces both $I$ and the $D'$ rank-one diagonal matrix units of the
-    sectors in the span of length-$qL$ words of $A'$; multiplying by $I^*$
-    places all $D'$ orthogonal idempotents in $\mathcal{A}(A')$. For an
-    arbitrary left-canonical stationary triple $(A,\rho)$, the state
-    $\omega_{A,\rho}$ is translation invariant and supported in the local
-    spaces of $A$ on every interval. By
-    Lemma~\ref{lem:upper_triangular_diagonal_periodic_support} it is therefore
-    supported in those of a direct sum of left-canonical periodic tensors of
-    total dimension at most $D$, and
-    Theorem~\ref{thm:gvbs_boundary_limit_normalization} yields the minimal
-    faithful reduction.
+    The iterated insertions span the products $A_w^*A_{w'}$, by induction with $X=E_{st}$. Orthogonal nonzero idempotents in
+    $M_m(\mathbb{C})$ have independent ranges, so $D\le m$ if $\mathcal{A}(A)$ embeds there.
+
+    For $A'=\bigoplus_a E_a$ the word tuples of the primitive cyclic sectors span eventually, so words of some common length span $I$ and
+    the $D'$ diagonal matrix units; multiply by $I^*$.
+
+    For a stationary triple apply Lemma~\ref{lem:upper_triangular_diagonal_periodic_support} and
+    Theorem~\ref{thm:gvbs_boundary_limit_normalization} to $\omega_{A,\rho}$.
 \end{proof}
 
 \begin{theorem}[Exact purity equivalence under minimal auxiliary dimension]
@@ -288,20 +257,28 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:faithful_periodic_ground_space_presentation,thm:gauge_phase_representatives_exact_support,thm:blocked_primitive_supported_state_classification,thm:faithful_quasi_local_state_density_support,lem:observable_algebra_minimality}
-    Primitivity implies purity directly. Conversely, if $\omega_{A,\rho}$ is
-    pure, decompose $(A,\rho)$ into irreducible periodic corners $B_1,\dots,B_r$,
-    deduplicate them to pairwise inequivalent representatives, and resolve
-    into $s$ blocked primitive sectors at the product period $L$. Purity places
-    $\omega_{A,\rho}$ on a single blocked primitive sector $i_0$. Faithfulness
-    of $\rho$ then forces every blocked sector ground space $G_{B_i}(N)$ to lie
-    inside $G_{B_{i_0}}(N)$ for all $N$, contradicting asymptotic orthogonality
-    of inequivalent primitive sectors unless $s=1$. Hence there is a single
-    gauge-phase class of period $1$, so all $r$ corners are unitarily
-    gauge-phase equivalent to one period-$1$ corner $B_0$ of dimension $D_0$.
-    Equal-length phases cancel in $A_w^*A_{w'}$, so $\mathcal{A}(A)$ embeds
-    diagonally into $M_{D_0}(\mathbb{C})$ via $M\mapsto W_0^* M W_0$.
-    Minimality forces $D\le D_0$, whence $r=1$, $A$ is unitarily equivalent to
-    $B_0$, and $(A,\rho)$ is primitive.
+    Primitivity implies purity. Conversely split $(A,\rho)$ into irreducible periodic corners, and these into blocked primitive sectors.
+    A pure state lies on one sector $B$, so by faithfulness $G_{B'}(N)\subseteq G_B(N)$ for every other $B'$, against asymptotic
+    orthogonality unless $B'$ is equivalent to $B$. So all corners are gauge-phase equivalent to one of period $1$ and dimension $D_0$.
+    The phases cancel in $A_w^*A_{w'}$, so $\mathcal{A}(A)$ embeds in $M_{D_0}(\mathbb{C})$, and by minimality $D\le D_0$: this corner is $A$.
+\end{proof}
+
+\begin{theorem}[Purity of a purely generated finitely correlated state]
+    \label{thm:purity_iff_normal_generators}
+    \lean{MPSTensor.isPureQuasiLocalState_iff_exists_isNormal_generators}
+    \leanok
+    \uses{def:normal}
+    Let $\sum_sA_s^\dagger A_s=\Id$, and let $\rho\ge0$ be nonzero with $E_A(\rho)=\rho$. The state
+    $\omega_{A,\rho}$ of the infinite chain is pure if and only if $\omega_{A,\rho}=\omega_{B,\sigma}$
+    for a normal tensor $B$ with $\sum_sB_s^\dagger B_s=\Id$ and a matrix $\sigma>0$ of trace one with
+    $E_B(\sigma)=\sigma$, where the bond dimension of $B$ is at most that of $A$
+    \cite[Section~II]{PerezGarcia2007Matrix}\cite[Proposition~5.9]{Fannes1992Finitely}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:observable_algebra_minimality,thm:purity_iff_primitive_of_minimal_dim,thm:primitive_quasi_local_purity}
+    Lemma~\ref{lem:observable_algebra_minimality} gives generators $(B,\sigma)$ of minimal auxiliary dimension. If the state is pure,
+    they are primitive (Theorem~\ref{thm:purity_iff_primitive_of_minimal_dim}), and $B$ is normal as $\sigma>0$. Conversely $(B,\sigma)$
+    with $B$ normal is primitive in this gauge, so $\omega_{B,\sigma}$ is pure.
 \end{proof}
 
 \begin{corollary}[Minimal faithful generators, local supports, pure primitivity, and parent gaps from raw GVBS limits]
@@ -335,15 +312,8 @@
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:gvbs_boundary_limit_normalization,lem:observable_algebra_minimality,thm:purity_iff_primitive_of_minimal_dim,thm:faithful_quasi_local_state_density_support,thm:faithful_generators_constructed_finite_quasi_local_gap}
-    Combine Theorem~\ref{thm:gvbs_boundary_limit_normalization} and
-    Lemma~\ref{lem:observable_algebra_minimality} to obtain minimal faithful
-    generators $(D',A',\rho')$ and normalized GVBS data $G'$. Applying
-    Lemma~\ref{thm:faithful_quasi_local_state_density_support} identifies all
-    local density ranges with $G_{A'}(n)$; applying
-    Theorem~\ref{thm:purity_iff_primitive_of_minimal_dim} and
-    Lemma~\ref{lem:observable_algebra_minimality} yields primitivity and
-    $\mathcal{A}(A')=M_{D'}(\mathbb{C})$ when $\omega$ is pure; and applying
-    Theorem~\ref{thm:faithful_generators_constructed_finite_quasi_local_gap}
-    produces the parent interaction, exact kernels, finite-volume gap, and
-    infinite-volume commutator gap.
+    Theorem~\ref{thm:gvbs_boundary_limit_normalization} and Lemma~\ref{lem:observable_algebra_minimality} give the generators and $G'$,
+    Lemma~\ref{thm:faithful_quasi_local_state_density_support} the density ranges,
+    Theorem~\ref{thm:purity_iff_primitive_of_minimal_dim} the pure case, and
+    Theorem~\ref{thm:faithful_generators_constructed_finite_quasi_local_gap} the interaction and its gaps.
 \end{proof}

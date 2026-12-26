@@ -44,7 +44,7 @@ Source: ALVV, arXiv:1602.08828v2, Theorem `t:aisff` (lines 1580–1609) and Theo
 
 open ManyBody (interval)
 open Cslib Matrix MeasureTheory
-open scoped ENNReal MatrixOrder
+open scoped ENNReal MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -107,7 +107,8 @@ private lemma minEigenvalue_eq_zero_of_ff {L q : ℕ} (hq : 2 ≤ q)
   intro config hRaw
   let : Nonempty (Fin L → Fin q) := config
   have hG0 : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues 0 = ℂ ∙ Γ :=
-    hRaw.spectralSpanLE_zero_eq_span_singleton hγ Γ hΓ huniq hgap
+    hRaw.spectralSpanLE_zero_eq_span_singleton
+      (fun z hz ↦ (hgap z hz).elim (·.ge) (hγ.le.trans ·)) Γ hΓ huniq
   have hge0 : 0 ≤ minEigenvalue hRaw := by
     obtain ⟨i0, hi0⟩ := minEigenvalue_achieved hRaw
     rcases hgap _ (hi0 ▸ hRaw.eigenvalues_mem_spectrum_real i0) with h | h
@@ -225,7 +226,8 @@ theorem valid_oracle_ff_tree_good {L q : ℕ} {γ beta : ℝ}
   have hH : Φ.hamiltonian.IsHermitian :=
     (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
   have hG0 : Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues 0 = ℂ ∙ Γ :=
-    hH.spectralSpanLE_zero_eq_span_singleton hγ Γ hΓ huniq hgap
+    hH.spectralSpanLE_zero_eq_span_singleton
+      (fun z hz ↦ (hgap z hz).elim (·.ge) (hγ.le.trans ·)) Γ hΓ huniq
   have hGne : (ℂ ∙ Γ) ≠ ⊥ := fun h ↦
     hΓ0 ((Submodule.eq_bot_iff _).mp h Γ (Submodule.mem_span_singleton_self Γ))
   have hGoodMeas : MeasurableSet Good :=
@@ -238,8 +240,8 @@ theorem valid_oracle_ff_tree_good {L q : ℕ} {γ beta : ℝ}
     obtain ⟨Delta, hDelta, htrade, himprove⟩ := hfam J
     rw [hG0] at himprove
     let RC := Entropy.regionTensorCoordinates q (interval L J.val.1 J.val.2)
-    have hbad := rankUnitaryHaar_canonical_interval_word_image_failure_le_of_base hpj hjr hD2 hs1
-      hc1 hsc (ℂ ∙ Γ) (ℂ ∙ Γ) hGne (by norm_num : (0 : ℝ) ≤ 1 / 10000)
+    have hbad := rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base hpj hjr
+      hD2 hs1 hc1 hsc (ℂ ∙ Γ) (ℂ ∙ Γ) (ℂ ∙ Γ) (ℂ ∙ Γ) hGne (by norm_num : (0 : ℝ) ≤ 1 / 10000)
       (Submodule.isCloseTo_of_le (le_refl (0 : ℝ)) le_rfl)
       (Submodule.isCloseTo_of_le (le_refl (0 : ℝ)) le_rfl)
       hDelta.le htrade (F J) himprove S1 S2 hS1 hS2 hd1 hd2
