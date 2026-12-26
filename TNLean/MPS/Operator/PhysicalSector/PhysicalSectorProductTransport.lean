@@ -314,7 +314,8 @@ noncomputable def commutingForm
     (hη : ∀ k h, (F.neighboringOperator k h).PosSemidef) :
     CommutingForm K where
   toCommutingBond := F.commutingBond hη
-  realizes_mpo _ hN := F.exists_positive_scalar_mpo_eq_product_physicalBond hN
+  realizes_mpo _ hN := ⟨1, one_pos, by simpa [CommutingBond.product, CommutingBond.bondAt,
+    commutingBond] using F.mpo_eq_product_physicalBond hN⟩
 
 end MPOTensor.PhysicalSectorFactorization
 
