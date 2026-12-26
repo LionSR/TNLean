@@ -105,31 +105,15 @@ Lemma~\ref{thm:ldp_approximation_error_one_copy}
     multiplicity one when a weight is not a nonnegative real number.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldpolar_decomposition,thm:ldp_polar_uniqueness}
-    The hypotheses are checked as in the proof of
-    Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks}: both blocks are
-    one-dimensional with $\sum_i\lvert a_i\rvert^2=1$, their states $\ket{0\cdots0}$
-    and $\ket{1\cdots1}$ are linearly independent for $N\geq1$, and
-    $A_1^1=0\neq A_2^1$. These checks hold for the blocks $A_1$ and $A_2$ with any
-    multiplicities and any nonzero weights $\lvert\mu_{j,k}\rvert\leq1$, one of modulus
-    one, and are shared with
-    Lemma~\ref{thm:ldp_approximation_error_repeated_block}.
-
-    For $q\geq1$ the Gram matrix of the blocked map on the diagonal coordinates is the
-    identity, since $\lvert\mu\rvert^{2q}=1$ and the off-diagonal entries are
-    $0^q=0$. So $P$ and the support projector both equal $JJ^\dagger$, where $J$ places
-    a coordinate $e$ on the pair $(e,e)$. As in the proof of
-    Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks}, the overlap of the
-    unnormalized approximating vector with the unnormalized target is
-    $\overline{\alpha_1}+\overline{\alpha_2}$, the vector has squared norm
-    $\lvert\alpha_1\rvert^2+\lvert\alpha_2\rvert^2=1$, and
-    $\lVert\phi_N(A)\rVert^2=2$. For $\beta=(1,\mu^N)$,
-    $\alpha=(1,\mu^N)/\sqrt2$, and for $\beta=(1,1)$, $\alpha=(1,1)/\sqrt2$, which gives
-    (\ref{eq:ldp_phase_weights_overlap}). For $\mu=-1$ and $N$ odd,
-    $1+\overline\mu^{\,N}=0$. Finally $Cy\,e^{Cy}$ with $y=Mr^M$ and
-    $r=e^{-\gamma/\xi_{\mathrm{diag}}}<1$ is eventually below one.
+    The hypotheses hold as in the proof of Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks}, since
+    $\ket{0\cdots0}$ and $\ket{1\cdots1}$ are linearly independent and $A_1^1=0\neq A_2^1$. The
+    Gram matrix of the blocked map on the diagonal coordinates is the identity, so $P$ and the support
+    projector are $JJ^\dagger$ with $J\ket e=\ket{e,e}$. The unnormalized vectors have overlap
+    $\overline{\alpha_1}+\overline{\alpha_2}$ and squared norms $1$ and $2$; with $\alpha=\beta/\sqrt2$ this
+    is (\ref{eq:ldp_phase_weights_overlap}). For $\mu=-1$ and $N$ odd the overlap is $0$, while
+    $y=Me^{-\gamma M/\xi_{\mathrm{diag}}}\to0$.
 \end{proof}
 
 %% ==================================================
@@ -220,25 +204,17 @@ of the pairs placed by $L_j$.
               $\beta_j$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    (1) From $MY=0$, $(QY)^\dagger QY=Y^\dagger M^\dagger MY=0$, so $QY=0$. The support
-    projector of $Q$ is $\Pi=QR=R^\dagger Q$ for some $R$, so $\Pi Y=0$, and
-    $(WY)^\dagger WY=Y^\dagger\Pi Y=0$.
-    (2) $L_{j'}^\dagger K_{j,k}=\sum_{k'}(\mu_{j',k'}^q/c_{j'})K_{j',k'}^\dagger K_{j,k}$,
-    and $K_{j',k'}^\dagger K_{j,k}$ is the identity for the same copy and zero otherwise.
-    (3) By Lemma~\ref{thm:ldp_repeated_block_polar} and~(2),
-    $BK_{j,k}=\sum_{j'}c_{j'}B_{j'}L_{j'}^\dagger K_{j,k}=\mu_{j,k}^qB_j$ and
-    $BL_j=c_jB_j$, so $B(K_{j,k}-(\mu_{j,k}^q/c_j)L_j)=0$, and~(1) applies.
-    (4) By~(3),
-    $V^{\otimes M}K_{j,k_j}^{\otimes M}=(VK_{j,k_j})^{\otimes M}
-        =(\mu_{j,k_j}^q/c_j)^M(VL_j)^{\otimes M}$.
-    (5) The vector after $V^{\otimes M}$ is multiplied by $t$, and the overlap is
-    normalized.
-    (6) With $\alpha'_j=\beta'_j/(\sum_l\lvert\beta'_l\rvert^2)^{1/2}$, part~(4) turns the
-    state into the corrected state with the coefficients
-    $\alpha'_j(\mu_{j,k_j}^q/c_j)^M=\beta_j/(\sum_l\lvert\beta'_l\rvert^2)^{1/2}$, a positive
-    multiple of $\beta_j$, and~(5) applies; if $\beta=0$ both states vanish.
+\begin{proof}\leanok
+    (1) As $(QY)^\dagger QY=Y^\dagger M^\dagger MY=0$, $QY=0$. With the support projector
+    $\Pi=QR=R^\dagger Q$, $(WY)^\dagger WY=Y^\dagger\Pi Y=0$.
+    (2) $L_{j'}^\dagger K_{j,k}=\sum_{k'}(\mu_{j',k'}^q/c_{j'})K_{j',k'}^\dagger K_{j,k}$, where
+    $K_{j',k'}^\dagger K_{j,k}$ is $\mathbf 1$ for the same copy and $0$ otherwise.
+    (3) By Lemma~\ref{thm:ldp_repeated_block_polar} and~(2), $BK_{j,k}=\mu_{j,k}^qB_j$ and $BL_j=c_jB_j$;
+    apply~(1) to $K_{j,k}-(\mu_{j,k}^q/c_j)L_j$.
+    (4) Take the $M$-th tensor power of~(3).
+    (5) The overlap is normalized.
+    (6) If $\beta=0$ both states vanish. Otherwise by~(4) the coefficients become
+    $\beta_j/(\sum_l\lvert\beta'_l\rvert^2)^{1/2}$; use~(5).
 \end{proof}
 
 % **False source (eq. (S7), coefficients):** beta'_j in place of beta_j;

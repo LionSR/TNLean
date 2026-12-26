@@ -20,14 +20,10 @@
     right.
 \end{theorem}
 \begin{proof}\leanok
-    The kernel of a sum of positive terms is the intersection of the kernels, and the image of a
-    vector of $\ker h_i\otimes\mathcal H_{R_i^c}$ under $\bigotimes_vP_v$ lies in
-    $\ker k_i\otimes\mathcal H_{R_i^c}$. Conversely, let $\psi$ be in the kernel of all $k_i$, and
-    let $L_vP_v=\Id$. Every $v$ lies in some $R_i$, so $\psi$ is in the image of $P_{R_i}$, hence of
-    $P_v$, and $P_vL_v\psi=\psi$. Therefore $\psi=\bigl(\bigotimes_vP_v\bigr)\varphi$ with
-    $\varphi=\bigl(\bigotimes_vL_v\bigr)\psi$. For every $i$, $\psi$ lies in
-    $P_{R_i}\ker h_i\otimes\mathcal H_{R_i^c}$, so $\varphi$ lies in
-    $\ker h_i\otimes\mathcal H_{R_i^c}$.
+    $\bigotimes_vP_v$ maps $\ker h_i\otimes\mathcal H_{R_i^c}$ into $\ker k_i\otimes\mathcal H_{R_i^c}$. Conversely, let $\psi$ be in the
+    kernel of all $k_i$ and $L_vP_v=\Id$. Every $v$ lies in some $R_i$, so $P_vL_v\psi=\psi$ and
+    $\psi=\bigl(\bigotimes_vP_v\bigr)\varphi$ with $\varphi=\bigl(\bigotimes_vL_v\bigr)\psi$. As
+    $\psi\in P_{R_i}\ker h_i\otimes\mathcal H_{R_i^c}$, $\varphi\in\ker h_i\otimes\mathcal H_{R_i^c}$.
 \end{proof}
 
 \begin{theorem}[Semi-injective PEPS]
@@ -51,8 +47,7 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_injective_image_ground_state}
-    By Theorem~\ref{thm:peps_injective_image_ground_state} it is enough to find the vectors that
-    contain the factor $\ket{\phi_q}$ for every $q$. Take a configuration $z$ of the particles with
-    $\phi_q(z)\ne0$ for all $q$. Replacing the entries of $x$ by those of $z$ on one plaquette after
-    the other gives $\psi(x)\prod_q\phi_q(z)=\psi(z)\prod_q\phi_q(x)$.
+    By Theorem~\ref{thm:peps_injective_image_ground_state} we look for the vectors $\psi$ with a factor $\ket{\phi_q}$ for every
+    $q$. Take $z$ with $\phi_q(z)\ne0$ for all $q$. Replacing $x$ by $z$ plaquette by plaquette gives
+    $\psi(x)\prod_q\phi_q(z)=\psi(z)\prod_q\phi_q(x)$.
 \end{proof}

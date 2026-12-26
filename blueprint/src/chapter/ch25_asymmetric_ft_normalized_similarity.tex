@@ -48,20 +48,19 @@ A left-normalized tensor leaves no room for unmatched zero slots: a split compre
     In particular, $D_B=\sum_sD_s$ and there are no unmatched zero slots.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_multiblock,prop:asym_split_intertwiners}
-    Let $E=\sum_sV_sW_s$. By zero remainder and biorthogonality,
+    For $E=\sum_sV_sW_s$, by zero remainder and biorthogonality,
     \begin{tnmath}
         \[ \tn{ B & E } = \sum_{s,t} \tn{ V_s & C_s & W_s & V_t & W_t } = \sum_s \tn{ V_s & C_s & W_s } = \tn{ B } \]
     \end{tnmath}
     so $B^i(\id-E)=0$, and left-normalization gives
-    $(\id-E)^\dagger(\id-E)=\sum_i\bigl(B^i(\id-E)\bigr)^\dagger B^i(\id-E)=0$. Hence $RL=E=\id$, and
-    biorthogonality is $LR=\id$. The blocks of $LB^iR$ are
+    $(\id-E)^\dagger(\id-E)=\sum_i\bigl(B^i(\id-E)\bigr)^\dagger B^i(\id-E)=0$. So $RL=E=\id$;
+    biorthogonality is $LR=\id$, and
     \begin{tnmath}
         \[ \tn{ W_s & B & V_t } = \delta_{st}\,\tn{ C_s } \]
     \end{tnmath}
-    and the invertibility of $L$ and $R$ gives $D_B=\sum_sD_s$, so $z=0$ in $D_B=\sum_sD_s+z$.
+    are the blocks of $LB^iR$. As $L$ is invertible, $D_B=\sum_sD_s$.
 \end{proof}
 
 \begin{corollary}[Faithful stationary asymmetric similarity]

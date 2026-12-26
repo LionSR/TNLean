@@ -12,9 +12,9 @@ The unitary of Lemma~\ref{thm:peps_reset_unitary_explicit} acts away from two re
             \wire (0,-.6)..(12,6.2) \\ \wire (1,1)..(5,5) : heavy \\ \wire (7,1)..(11,5) : heavy \\ R_0 : text \at (3,3) \\ C_0 : text \at (9,3) \\ R : text \at (3,5.6) \\ C : text \at (9,5.6) \\ B : text \at (6,3) \\ {>w} : arrow, <->, below \on (1,.7)..(2.1,.7) } \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    A graph walk of length $\le\ell$ changes $\ell_\infty$-distance by $\le\ell$. Every site in $(R\cup C)^c$ is at $\ell_\infty$-distance $>w$ from $R_0\cup C_0$, and every endpoint of an edge crossing $R$ is within $\ell_\infty$-distance $1$ of both $R^c$ and $R\subseteq C^c$, hence at $\ell_\infty$-distance $>w-1\ge\ell$ from $R_0\cup C_0$.
+\begin{proof}\leanok
+    Walks of length at most $\ell$ change $\ell_\infty$-distance by at most $\ell$. From $R_0\cup C_0$, sites of $(R\cup C)^c$ have distance
+    $>w$, and ends of edges crossing $R$, within $1$ of $R^c$ and of $R\subseteq C^c$, distance $>w-1\ge\ell$.
 \end{proof}
 
 \begin{lemma}[The entropy comparison of the reset on any finite set of sites]
@@ -44,10 +44,10 @@ The unitary of Lemma~\ref{thm:peps_reset_unitary_explicit} acts away from two re
         \label{eq:peps_reset_cores_entropy}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_reset_cores_entropy_sites}
-    Pulling $\Omega$, $U$, and $F_R$ back along the site bijection $e$ from the square domain to the open square preserves norms, supports, cardinalities, and mutual information, reducing (\ref{eq:peps_reset_cores_entropy}) to Lemma~\ref{thm:peps_reset_cores_entropy_sites}.
+    The site bijection $e$ from the square domain to the open square preserves norms, supports and mutual information; use
+    Lemma~\ref{thm:peps_reset_cores_entropy_sites}.
 \end{proof}
 
 \begin{definition}[Reset width and size threshold]

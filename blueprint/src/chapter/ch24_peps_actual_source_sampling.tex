@@ -43,24 +43,20 @@ This section completes the Gaussian sampling estimate for a source-only circuit 
         \label{eq:peps_actual_branch_bound}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_actual_corrected_schmidt_output,thm:peps_gaussian_separated_physical_bound,thm:peps_local_schmidt_output_coordinates,def:peps_separated_physical_density,thm:peps_gaussian_branch_density_bound}
-    By Lemmas~\ref{thm:peps_actual_corrected_schmidt_output}
-    and~\ref{thm:peps_local_schmidt_output_coordinates}, $\xi$ and $\zeta$
-    determine separated ket and bra outputs $\Psi_u$ and $\Phi_v$ as in
-    Definition~\ref{def:peps_separated_physical_density}. With centered Schmidt
-    corrections $\delta_s^{\xi_s,\zeta_s}(\omega)$ at $s\in S$ and
+    The branches $\xi$, $\zeta$ determine separated outputs $\Psi_u$, $\Phi_v$
+    (Lemmas~\ref{thm:peps_actual_corrected_schmidt_output}, \ref{thm:peps_local_schmidt_output_coordinates},
+    Definition~\ref{def:peps_separated_physical_density}). With centered Schmidt corrections
+    $\delta_s^{\xi_s,\zeta_s}(\omega)$ put
     \begin{align}
         Z^{\xi,\zeta}_{u,v}(\omega)
          & =\prod_{s\in S}
         \bigl(\delta_s^{\xi_s,\zeta_s}(\omega)\bigr)_{u_s,v_s},
         \label{eq:peps_actual_branch_coefficients}
     \end{align}
-    reindexing over $S$ and tracing out the discarded registers via
-    Lemma~\ref{thm:peps_gaussian_branch_density_bound} gives, for
-    $\Psi=\sum_u|\Psi_u\rangle\langle u|$ and $\Phi=\sum_v|\Phi_v\rangle\langle v|$,
-    with the discarded registers on the lower line,
+    $\Psi=\sum_u|\Psi_u\rangle\langle u|$ and $\Phi=\sum_v|\Phi_v\rangle\langle v|$. With the discarded registers
+    on the lower line (Lemma~\ref{thm:peps_gaussian_branch_density_bound})
     \begin{tnmath}
         \[ M_{\xi,\zeta}(\omega)
             =\operatorname{tr}_{\mathrm{disc}}
@@ -69,9 +65,7 @@ This section completes the Gaussian sampling estimate for a source-only circuit 
             =\tn{ \Psi & Z^{\xi,\zeta}(\omega) & \Phi^\dagger \\ \llcorner & - & \lrcorner }
             =M\bigl(Z^{\xi,\zeta}(\omega)\bigr). \]
     \end{tnmath}
-    Lemma~\ref{thm:peps_gaussian_separated_physical_bound} with
-    (\ref{eq:peps_actual_branch_coefficients}) gives integrability and
-    (\ref{eq:peps_actual_branch_bound}).
+    Apply Lemma~\ref{thm:peps_gaussian_separated_physical_bound}.
 \end{proof}
 
 \begin{lemma}[Expected norm of the corrected term]

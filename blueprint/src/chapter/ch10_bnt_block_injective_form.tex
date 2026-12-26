@@ -50,21 +50,17 @@ assumed.
     of words of length $3(L_0+1)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:ground_space_parent,thm:chain_ground_space_eq_mpv_normal,thm:normal_frequently_proportional_gauge_phase}
-    Put $L=L_0+1$ and suppose that (\ref{eq:pair_trace_relation}) holds at length $3L$. If $X=0$, block injectivity of $B$
-    gives $Y=0$, and conversely. Suppose that $X\neq0$ and $Y\neq0$. Split a word of length $3L$ into $v$, $t$ and $u$ of
-    length $L$:
+    Let (\ref{eq:pair_trace_relation}) hold at length $3L$, $L=L_0+1$, with $X\neq0$, so $Y\neq0$. Cut the words
+    into thirds:
     \begin{tnmath}
         \[ \tn[trace]{ X & A : up[heavy]=v & A : up[heavy]=t & A : up[heavy]=u }
             = -\,\tn[trace, bond[blue]]{ Y & B : up[heavy]=v & B : up[heavy]=t & B : up[heavy]=u } \]
     \end{tnmath}
-    Read this as a vector in $t$. Since $X\neq0$ and $A$ is block injective at length $L$, the matrices $A^uXA^v$ span
-    $\MN{D_A}$. Hence the ground space of $A$ on $L$ sites is contained in that of $B$, and exchanging the tensors shows that
-    the two are equal. Therefore the periodic ground spaces of $A$ and $B$ for the interaction range $L$ agree on every ring of
-    $N\geq L$ sites. Each of them is spanned by the matrix product vector of its tensor, so $V^{(N)}(A)$ and $V^{(N)}(B)$ are
-    proportional for every $N\geq L$, and $A$ and $B$ are related by a gauge and a scalar, a contradiction.
+    The $A^uXA^v$ span $\MN{D_A}$, so the ground space of $A$ on $L$ sites lies in that of $B$, and by symmetry
+    equals it. Then $V^{(N)}(A)$ and $V^{(N)}(B)$, which span the periodic ground spaces for $N\geq L$, are
+    proportional, against the hypothesis.
 \end{proof}
 
 \begin{lemma}[From pairs to families]
@@ -84,16 +80,10 @@ assumed.
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A word of length $L$ followed by one of length $S$ is a word of
-    length $L+S$. For the second claim, fix $k$ and
-    $X\in\MN{D_k}$. For every $j\neq k$ there is a combination of the word tuples
-    of length $S$ whose component is $X$ at $k$ and zero at $j$, and one
-    whose component is $\Id$ at $k$ and zero at $j$. The product of one
-    combination of the first kind with those of the second kind for the
-    remaining $g-2$ labels has length $(g-1)S$, component $X$ at $k$ and zero at
-    every other label. Sum over $k$.
+\begin{proof}\leanok
+    Words concatenate. For $j\neq k$ and $X\in\MN{D_k}$ some combinations of length $S$ are zero at $j$ and $X$, or
+    $\Id$, at $k$. The product of one with $X$ and of those with $\Id$ for the other $g-2$ labels has length $(g-1)S$
+    and is $X$ at $k$ and zero elsewhere.
 \end{proof}
 
 \begin{lemma}[Propagation of a simultaneous word span]
@@ -105,12 +95,9 @@ assumed.
     $A^0,\ldots,A^{r-1}$ span the product matrix algebra, then so do its word
     tuples of every length $n\geq S$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Let the span be full at a length $n\geq1$. A tuple which is a combination of
-    words of length $n$ is $\sum_i(A^{0,i}Y^0_i,\ldots,A^{r-1,i}Y^{r-1}_i)$ for
-    some tuples $Y_i$. Each $Y_i$ is a combination of words of length $n$, so the
-    given tuple is a combination of words of length $n+1$.
+\begin{proof}\leanok
+    If the span is full at $n\geq1$, every tuple is
+    $\sum_i(A^{0,i}Y^0_i,\ldots,A^{r-1,i}Y^{r-1}_i)$ with tuples $Y_i$ that are combinations of words of length $n$.
 \end{proof}
 
 \begin{lemma}[Simultaneous product span of distinct blocks]%
@@ -129,18 +116,12 @@ assumed.
     related by a gauge and a scalar.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pair_trace_separation_block_injective,lem:bnt_direct_sum_block_separation_word_span,thm:block_word_span_propagation}
-    For one tensor the assertion is block injectivity, which persists at all
-    larger lengths. For $g\geq2$,
-    Lemmas~\ref{lem:pair_trace_separation_block_injective}
-    and~\ref{lem:bnt_direct_sum_block_separation_word_span} give the span at
-    length $3(g-1)(L_0+1)$, and it persists at larger lengths by
-    Lemma~\ref{thm:block_word_span_propagation}. For the converse, a combination
-    of words of one length that vanishes on one of two tensors related by a gauge
-    and a scalar vanishes on the other, whereas the product contains the tuple
-    which is zero at one label and the identity at the other.
+    For $g\geq2$, Lemmas~\ref{lem:pair_trace_separation_block_injective}
+    and~\ref{lem:bnt_direct_sum_block_separation_word_span} give the span at length $3(g-1)(L_0+1)$, and it persists
+    by Lemma~\ref{thm:block_word_span_propagation}. Conversely, no combination of words of one length is $0$ on one
+    and $\Id$ on the other of two tensors related by a gauge and a scalar.
 \end{proof}
 
 \begin{theorem}[Simultaneous span for inequivalent normal tensors]
@@ -164,14 +145,10 @@ assumed.
     $L+1\leq3K^5$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pgvwc07_block_tuple_span,thm:normality_equivalent_forms,lem:gauge_invariance_block_injective}
-    By the quantum Wielandt inequality every $A_j$ is block injective at length
-    $D_j^4$, hence at length $K^4$. Lemma~\ref{lem:pgvwc07_block_tuple_span} with
-    $L_0=K^4$ gives (\ref{eq:normal_blocks_simultaneous_span}) for every
-    $L\geq\max(K^4,3(g-1)(K^4+1))$. Since $g\leq K$, this number is smaller than
-    $3K^5$.
+    By the quantum Wielandt inequality $A_j$ is block injective at length $D_j^4$, hence at $K^4$. Take $L_0=K^4$ in
+    Lemma~\ref{lem:pgvwc07_block_tuple_span}; as $g\leq K$, $\max(K^4,3(g-1)(K^4+1))<3K^5$.
 \end{proof}
 
 The scalar cannot be omitted from the hypothesis. The words of $A$ and of $-A$ of
@@ -195,11 +172,9 @@ although $A$ and $-A$ need not be related by a gauge.
 
 \begin{proof}\leanok
     \uses{lem:cpsv_bnt_block_dimensions_positive,thm:cpsv_bnt_blocks_not_gaugePhaseEquiv,thm:cpsv_normal_eventually_injective,thm:normal_blocks_simultaneous_span}
-    The members of a basis of normal tensors are normal, have positive bond
-    dimension, and are pairwise not gauge-phase equivalent
-    (Lemma~\ref{thm:cpsv_bnt_blocks_not_gaugePhaseEquiv}), so
-    Theorem~\ref{thm:normal_blocks_simultaneous_span} gives $L$. The words of
-    length $L$ in $A_j$ are the letters of $A_j^{[L]}$.
+    By Lemma~\ref{thm:cpsv_bnt_blocks_not_gaugePhaseEquiv}
+    Theorem~\ref{thm:normal_blocks_simultaneous_span} applies and gives $L$. The words of length $L$ in $A_j$ are the
+    letters of $A_j^{[L]}$.
 \end{proof}
 
 % Source anchors: CPSV16 lines 219--225 and 265--301.
@@ -235,13 +210,10 @@ although $A$ and $-A$ need not be related by a gauge.
     sites.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:cpsv_canonical_form_bnt_refinement,thm:cpsv_bnt_dimension_bound,thm:normal_blocks_simultaneous_span,thm:cpsv_bnt_blocked_simultaneous_span}
-    One representative from every phase class of matrix product vectors
-    gives a basis of normal tensors whose total bond dimension is at most
-    $D$ by Lemma~\ref{thm:cpsv_bnt_dimension_bound}. Apply
-    Theorem~\ref{thm:normal_blocks_simultaneous_span} with $K=D$ and
+    Representatives of the phase classes of matrix product vectors are a basis of normal tensors with $\sum_jD_j\le D$
+    by Lemma~\ref{thm:cpsv_bnt_dimension_bound}. Apply Theorem~\ref{thm:normal_blocks_simultaneous_span} with $K=D$ and
     Lemma~\ref{thm:cpsv_bnt_blocked_simultaneous_span}.
 \end{proof}
 

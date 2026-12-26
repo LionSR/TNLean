@@ -57,11 +57,9 @@ All coordinate bases in this section are finite orthonormal bases.
 
 \begin{proof}\leanok
     \uses{def:peps_partition_output_bases}
-    By Definition~\ref{def:peps_partition_output_bases} the coordinate of (\ref{eq:peps_local_schmidt_output_vector})
-    at $((x,y),(i,j))$ is that at $((x,i),(y,j))$. In each summand it is the product of
-    $\langle d_i,C_{x,V}F e_{(k,t)}\rangle$ and $\langle f_j,C_{y,W}G e_t\rangle$, where $C_{x,V}$ and $C_{y,W}$ are the
-    physical-coordinate projections of $V$ and~$W$. Owner relabellings leave the
-    register spaces and the coordinates unchanged, which gives the final claim.
+    By Definition~\ref{def:peps_partition_output_bases} the coordinate is that at $((x,i),(y,j))$. In each summand it is
+    $\langle d_i,C_{x,V}F e_{(k,t)}\rangle\langle f_j,C_{y,W}G e_t\rangle$, with $C_{x,V}$, $C_{y,W}$ the physical-coordinate projections.
+    Owner relabellings do not change it.
 \end{proof}
 
 \begin{lemma}[Original physical dimensions after the two owner maps]
@@ -80,8 +78,5 @@ All coordinate bases in this section are finite orthonormal bases.
 \end{lemma}
 
 \begin{proof}\leanok
-    Filtering registers by side after the composite owner relabelling selects
-    precisely the physical registers of parties $p\in A$. Mapping the
-    regional tensor-product basis through these isometries gives the basis and
-    dimension $\prod_{p\in A}d_p$.
+    The composite owner relabelling selects precisely the physical registers of parties $p\in A$; map the tensor-product basis.
 \end{proof}

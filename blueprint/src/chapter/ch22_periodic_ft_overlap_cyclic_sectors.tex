@@ -94,10 +94,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $P_u$ and $Q_v$ be the projections of the two decompositions. By the
-    cyclic-sector trace formula the overlaps are rings of $Nm$ sites with one pair of
-    projections. By $P_{u+1}A^i=A^iP_u$ and $Q_{v+1}B^i=B^iQ_v$ the pair moves through
-    one site, and the ring is then turned by one site:
+    By the cyclic-sector trace formula the overlaps are rings of $Nm$ sites with one pair of projections,
+    which moves through a site by $P_{u+1}A^i=A^iP_u$ and $Q_{v+1}B^i=B^iQ_v$:
     \begin{tnmath}
         \begin{align*}
             O_{A_{u+1},B_{v+1}}(N)
@@ -123,24 +121,18 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_overlap_zero_ne_dim}
-    If $D_A\ne D_B$, Lemma~\ref{thm:periodic_overlap_zero_ne_dim} gives the
-    claim. Suppose instead that $D_A=D_B$ and $A\sim_{\mathrm{gp}}B$, say
-    $B^i=\zeta XA^iX^{-1}$ with $X\in\GL_D(\C)$ and
-    $\zeta\ne0$. The transfer maps satisfy
+    For $D_A\ne D_B$ this is Lemma~\ref{thm:periodic_overlap_zero_ne_dim}. For $D_A=D_B$ suppose
+    $B^i=\zeta XA^iX^{-1}$. Then
     \[ \E_B(Y)=|\zeta|^2X\E_A(X^{-1}YX^{-*})X^*. \]
-    With $\E_A(\rho_A)=\rho_A$, put $\sigma=X\rho_AX^*$. Then
-    $\E_B(\sigma)=|\zeta|^2\sigma$, while $\E_B(\rho_B)=\rho_B$ for a
-    nonzero positive fixed point $\rho_B$. Perron--Frobenius eigenvalue
-    uniqueness \cite[Theorem~6.3]{Wolf2012Quantum} gives $|\zeta|^2=1$.
-    Hence $\E_B$ is conjugate to $\E_A$, and
+    So $\sigma=X\rho_AX^*$, with $\E_A(\rho_A)=\rho_A$, satisfies $\E_B(\sigma)=|\zeta|^2\sigma$, and $|\zeta|^2=1$ by
+    \cite[Theorem~6.3]{Wolf2012Quantum}. Hence $\E_B$ is conjugate to $\E_A$, and
     \[
         \{e^{2\pi ir/m_A}:0\le r<m_A\}
         =\spec_{\mathrm{per}}(\E_A)=\spec_{\mathrm{per}}(\E_B)
         =\{e^{2\pi ir/m_B}:0\le r<m_B\}
     \]
-    gives $m_A=m_B$, a contradiction. Thus
-    $A\not\sim_{\mathrm{gp}}B$, and the irreducible trace-preserving overlap
-    dichotomy gives $\lim_{N\to\infty}O_{AB}(N)=0$.
+    contrary to $m_A\ne m_B$. So $A\not\sim_{\mathrm{gp}}B$; apply the irreducible trace-preserving overlap
+    dichotomy.
 \end{proof}
 
 \begin{lemma}[Multiplicities of mixed transfer maps]
@@ -159,12 +151,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:multiplicities_from_trace_powers}
-    The trace of $\E_{AB}^N$ is an overlap of vectors of length $N$,
+    The trace of $\E_{AB}^N$ is
     \begin{tnmath}
         \[ \tn[trace]{ A & \cdots & A \\ \bar B & \cdots & \bar B } = \sum_{u,v}\,\tn[trace]{ C_u & \cdots & C_u \\ \bar D_v & \cdots & \bar D_v }\,. \]
     \end{tnmath}
-    Apply Lemma~\ref{lem:multiplicities_from_trace_powers}. For the second statement,
-    a fixed point $Y$ of $\E_{AA}$ gives the eigenvector $YX^\dagger$,
+    Apply Lemma~\ref{lem:multiplicities_from_trace_powers}. A fixed point $Y$ of $\E_{AA}$ gives the eigenvector
+    $YX^\dagger$,
     \begin{tnmath}
         \[ \tn{ A & - & Y) \\ \bar B & \bar X & } = \bar\zeta\,\tn{ - & A & Y) \\ \bar X & \bar A & }
             = \bar\zeta\,\tn{ - & Y) \\ \bar X & }\,, \]
@@ -187,17 +179,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peripheral_multiplicities,lem:mixed_transfer_multiplicity_sum,thm:periodic_blocking_peripheral_roots}
-    Let $\E_{uv}(X)=\sum_IC_u^IX(C_v^I)^\dagger$. By
-    Lemma~\ref{lem:mixed_transfer_multiplicity_sum} the multiplicity of every
-    $z\neq0$ in $\E_A^p$ is the sum of its multiplicities in the maps
-    $\E_{uv}$. If \tninline{ \tn{ C_v } = \zeta\,\tn{ X & C_u & X^{-1} } } with $u\neq v$ and $\zeta\neq0$,
-    then $\E_{uv}$ has the eigenvalue $\bar\zeta$ and $\E_{vu}$ the eigenvalue
-    $\bar\zeta^{-1}$, by the same lemma. Both are
-    eigenvalues of $\E_A^p$, which has spectral radius one, so $|\zeta|=1$ and
-    $\bar\zeta^{m/r}=1$ by Lemma~\ref{thm:periodic_blocking_peripheral_roots}.
-    By Lemma~\ref{thm:peripheral_multiplicities} the multiplicity of
-    $\bar\zeta$ in $\E_A^p$ is $r$, and it is one in each of the $r$ maps
-    $\E_{kk}$. Its multiplicity in $\E_{uv}$ is therefore zero, a contradiction.
+    By Lemma~\ref{lem:mixed_transfer_multiplicity_sum} multiplicities in $\E_A^p$ are the sums of those in the
+    maps $\E_{uv}(X)=\sum_IC_u^IX(C_v^I)^\dagger$. If
+    \tninline{ \tn{ C_v } = \zeta\,\tn{ X & C_u & X^{-1} } } with $u\neq v$, then $\E_{uv}$ and $\E_{vu}$ have the eigenvalues
+    $\bar\zeta$ and $\bar\zeta^{-1}$. As $\E_A^p$ has spectral radius one, $|\zeta|=1$, and $\bar\zeta^{m/r}=1$ by
+    Lemma~\ref{thm:periodic_blocking_peripheral_roots}. But $\bar\zeta$ has multiplicity $r$ in $\E_A^p$
+    (Lemma~\ref{thm:peripheral_multiplicities}), and the $r$ maps $\E_{kk}$ use it up.
 \end{proof}
 
 \begin{lemma}[Sector-block normality for periodic tensors]\label{lem:sector_blocked_normal_periodic}
@@ -208,11 +195,9 @@
     each blocked sector tensor is normal.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The $m$-step transfer restricts to each cyclic corner. The restriction
-    is irreducible, and on a nonzero corner its only peripheral eigenvalue
-    is $1$, so it is primitive.
+\begin{proof}\leanok
+    The $m$-step transfer restricts to every nonzero cyclic corner as an irreducible map with $1$ as its only
+    peripheral eigenvalue.
 \end{proof}
 
 \begin{lemma}[No sector match implies asymptotic orthogonality]%
@@ -230,33 +215,19 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:sector_blocked_normal_periodic,thm:periodic_self_overlap_tendsto,thm:overlap_decay_irr_tp,thm:overlap_decay_rect_irr_tp}
-    Without matching sectors the overlap of the blocked tensors tends to zero.
-    If $A$ and $B$ were gauge-phase equivalent, the modulus of this overlap would
-    instead be the self-overlap, which tends to $m$. Hence they are not
-    equivalent, and the overlap dichotomy applies to $A$ and $B$ themselves.
-
-    For every $N$,
+    For every $N$
     \[ O_{\bar A\bar B}(N) = \sum_{u\in\Z_m}\sum_{v\in\Z_m}O_{A_uB_v}(N). \]
-    The sectors are normal by Lemma~\ref{lem:sector_blocked_normal_periodic}.
-    Each term tends to zero: by Lemma~\ref{thm:overlap_decay_rect_irr_tp} if
-    $d_u\ne e_v$, and by Lemma~\ref{thm:overlap_decay_irr_tp} if $d_u=e_v$, since
-    then $A_u\not\sim_{\mathrm{gp}}B_v$. The sum is finite, so
-    $\lim_{N\to\infty}O_{\bar A\bar B}(N)=0$.
-
-    Suppose $A\sim_{\mathrm{gp}}B$. Then $\bar A\sim_{\mathrm{gp}}\bar B$, that is,
-    $\bar B^\alpha=\zeta X\bar A^\alpha X^{-1}$ for some $X\in\GL_D(\C)$ and
-    $\zeta\ne0$. Hence $V^{(N)}(\bar B)_\sigma=\zeta^N V^{(N)}(\bar A)_\sigma$, and
+    The sectors are normal by Lemma~\ref{lem:sector_blocked_normal_periodic}, so every term tends to zero, by
+    Lemma~\ref{thm:overlap_decay_rect_irr_tp} if $d_u\ne e_v$ and by Lemma~\ref{thm:overlap_decay_irr_tp} if
+    $d_u=e_v$. If $A\sim_{\mathrm{gp}}B$, then $\bar B^\alpha=\zeta X\bar A^\alpha X^{-1}$ and
     \[
         |O_{\bar A\bar B}(N)|=|\zeta|^{N}O_{\bar A\bar A}(N),
         \qquad
         O_{\bar B\bar B}(N)=|\zeta|^{2N}O_{\bar A\bar A}(N).
     \]
-    Both self-overlaps tend to $m>0$ by
-    Lemma~\ref{thm:periodic_self_overlap_tendsto}, so $|\zeta|^{2N}\to1$ and
-    $|\zeta|=1$. Therefore $|O_{\bar A\bar B}(N)|\to m\ne0$, a contradiction. Thus
-    $A\not\sim_{\mathrm{gp}}B$, and
-    Lemma~\ref{thm:overlap_decay_irr_tp} gives
-    $\lim_{N\to\infty}O_{AB}(N)=0$.
+    By Lemma~\ref{thm:periodic_self_overlap_tendsto} both self-overlaps tend to $m>0$, so $|\zeta|=1$ and
+    $|O_{\bar A\bar B}(N)|\to m$, a contradiction. So $A\not\sim_{\mathrm{gp}}B$; apply
+    Lemma~\ref{thm:overlap_decay_irr_tp}.
 \end{proof}
 
 \begin{lemma}[Sector-match propagation under translation]\label{lem:sector_match_propagation}
@@ -273,12 +244,9 @@
     $A_{u_0+l}\sim_{\mathrm{gp}}B_{v_0+l}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A match of nonzero sectors gives a peripheral eigenvector of their
-    mixed transfer, and cyclic transport takes it to the next
-    pair of sectors, which is again nonzero and has equivalent
-    sector tensors by the normal overlap criterion. Iterate around the cycle.
+\begin{proof}\leanok
+    A match gives a peripheral eigenvector of the mixed transfer. Cyclic transport takes it to the next pair
+    of sectors, which therefore match by the normal overlap criterion.
 \end{proof}
 
 \begin{definition}[Global gauge]
@@ -348,16 +316,13 @@
 
 \begin{proof}\leanok
     \uses{def:cyclic_sector_decomp,lem:periodic_global_gauge_eq_sum}
-    Take the global gauge of
-    Definition~\ref{def:periodic_global_gauge}, which is $U=\sum_vU_v$ by
-    Lemma~\ref{lem:periodic_global_gauge_eq_sum}. The projections are orthogonal,
-    so
+    The gauge of Definition~\ref{def:periodic_global_gauge} is $U=\sum_vU_v$ by
+    Lemma~\ref{lem:periodic_global_gauge_eq_sum}, and
     \[
         UU^\dagger=\sum_vP_{v-q}=\Id,
         \qquad U^\dagger U=\sum_vQ_v=\Id.
     \]
-    The off-diagonal structure of $B$ makes $Q_vB^iQ_w$ vanish unless
-    $w=v+1$. With $v=u+q$,
+    As $B$ is off-diagonal, with $v=u+q$
     \begin{tnmath}
         \begin{align*}
             \zeta\,\tn{ U & B & U^\dagger }

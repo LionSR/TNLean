@@ -55,14 +55,11 @@ $\{x\in A:0<\operatorname{dist}_\infty(x,T)\leq j\}$.
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:actual-terminal-collar-geometry,thm:area_law_collar_leaf_identity}
-    At every terminal, Lemma~\ref{thm:area_law_collar_leaf_identity} gives
-    $2S(X)+g_{\rm pre}-g_{\rm post}=I(X:V)+I(X:YV)$. Since $S_0^c\subseteq V$ by
-    Lemma~\ref{thm:actual-terminal-collar-geometry}, both terms on the right
-    are at least $I(X:S_0^c)$. Average over the terminals with the weights $w_j$
-    and over the $K$ bands.
+    At every terminal $2S(X)+g_{\rm pre}-g_{\rm post}=I(X:V)+I(X:YV)\ge2I(X:S_0^c)$
+    (Lemma~\ref{thm:area_law_collar_leaf_identity}), as $S_0^c\subseteq V$
+    (Lemma~\ref{thm:actual-terminal-collar-geometry}). Average over terminals and bands.
 \end{proof}
 
 \begin{lemma}[Collar information at a charge point]
@@ -122,16 +119,11 @@ $\{x\in A:0<\operatorname{dist}_\infty(x,T)\leq j\}$.
     $g_{\rm pre}(j,g)$ satisfies $0\leq g_{\max}\leq\max(0,B)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_scan_physical_prefix_approximation,thm:actual-terminal-collar-geometry,thm:area_law_regional_state_identities}
-    By Lemma~\ref{thm:al_scan_physical_prefix_approximation}, $U$ and $U\cup Y$
-    each differ from a positive prefix in at most $3nD$ sites, which gives the two
-    entropy estimates.
-    Subadditivity on $X,U$ and $X,UY$, purity on $V$, and $S(Y)\geq0$ give
-    the upper pre-entropy bound.  Subadditivity on the disjoint near and far
-    regions gives its lower bound.  Nonnegative tree weights summing to one and
-    division by $K>0$ preserve the bound.
+    By Lemma~\ref{thm:al_scan_physical_prefix_approximation}, $U$ and $U\cup Y$ differ from positive prefixes in at
+    most $3nD$ sites. For $g_{\rm pre}\le B$ use subadditivity on $X,U$ and $X,UY$, purity on $V$, and
+    $S(Y)\geq0$; for $g_{\rm pre}\ge0$ subadditivity on the near and far regions.
 \end{proof}
 
 \begin{lemma}[Terminal entropies of the truncated ground vector]

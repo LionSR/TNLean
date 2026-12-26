@@ -47,10 +47,8 @@ monomial expansion \cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}.
     $W_t$ also holds for $W^{[T]}$.
 \end{lemma}
 \begin{proof}\leanok
-    By induction on $T$, $W^{[t+1]}=W_tW^{[t]}$ (Definition~\ref{def:peps_original_chronology_composite})
-    has occurrences equal to the disjoint union of those of $W^{[t]}$ and $W_t$
-    with unchanged participating sets and monomial lists, giving~(\ref{eq:peps_original_chronology_counts})
-    and preserving all occurrence-wise bounds.
+    Induct on $T$: the occurrences of $W^{[t+1]}=W_tW^{[t]}$ (Definition~\ref{def:peps_original_chronology_composite}) are the disjoint
+    union of those of $W^{[t]}$ and $W_t$.
 \end{proof}
 
 \begin{lemma}[Original monomial and expansion bounds]

@@ -66,13 +66,9 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
     $\Pi P=P$ and $M\Pi=M$. The ranges of $\Pi$ and $P$ coincide, so $\Pi$
     is the orthogonal projector onto the range of $P$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The first three identities are the pointwise identities $\chi=\bar\chi$,
-    $\chi^2=\chi$ and $\chi(x)\sqrt x=\sqrt x$ under the functional
-    calculus. The identity $x\chi(x)=x$ gives $M^\dagger M(\Pi-\Id)=0$,
-    hence $M(\Pi-\Id)=0$. For the ranges, $\Pi=P\,g(M^\dagger M)$, because
-    $\sqrt x\,g(x)=\chi(x)$ on the nonnegative spectrum, and $P=\Pi P$.
+\begin{proof}\leanok
+    Apply the functional calculus to $\chi=\bar\chi=\chi^2$ and $\chi(x)\sqrt x=\sqrt x$. As $x\chi(x)=x$,
+    $M^\dagger M(\Pi-\Id)=0$, hence $M\Pi=M$. The ranges agree, as $P=\Pi P$ and $\Pi=P\,g(M^\dagger M)$.
 \end{proof}
 
 \begin{lemma}[Polar decomposition]
@@ -143,12 +139,9 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
     part of $KM$ is $P$, its support projector is $\Pi$, and its partial
     isometry is $KV$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    If $K^\dagger KM=M$, then $(KM)^\dagger KM=M^\dagger K^\dagger KM=M^\dagger M$.
-    The positive part and the support projector are functions of
-    $M^\dagger M$, so they do not change, and the partial isometry of $KM$ is
-    $KM\,g(M^\dagger M)=KV$.
+\begin{proof}\leanok
+    If $K^\dagger KM=M$, then $(KM)^\dagger KM=M^\dagger M$. The positive part and the support projector are
+    functions of $M^\dagger M$, and the partial isometry is $KM\,g(M^\dagger M)=KV$.
 \end{proof}
 
 \subsection{A tensor as a map on the virtual pair space}
@@ -231,11 +224,8 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
     \end{tnmath}
     Consequently, if $B_{W^\dagger W}=B$, then $\E_{B_W}=\E_B$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The product $W^\dagger W$ on the physical wire goes to the upper tensor. The case
-    $W^\dagger W=\Id$ is the unitary freedom of Kraus representations; the
-    weaker hypothesis $B_{W^\dagger W}=B$ covers partial isometries.
+\begin{proof}\leanok
+    Move $W^\dagger W$ along the physical wire to the upper tensor.
 \end{proof}
 
 \subsection{Polar factors of a tensor}
@@ -291,17 +281,11 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
             \tn{ \Pi : up=k \\ P : left=\alpha, right=\beta } = \tn{ P : up=k, left=\alpha, right=\beta } \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ldpolar_physical_matrix_bij,lem:ldpolar_physical_matrix_rotate,lem:ldpolar_pos_tensor_matrix,thm:ldpolar_pos,thm:ldpolar_support,thm:ldpolar_decomposition}
-    By Lemma~\ref{lem:ldpolar_physical_matrix_rotate}, the physical matrix
-    of $P_V$ is $VP=\widehat B$ by Lemma~\ref{thm:ldpolar_decomposition},
-    and a tensor is determined by its physical matrix. The remaining
-    identities are Lemmas~\ref{thm:ldpolar_pos},
-    \ref{thm:ldpolar_support} and~\ref{thm:ldpolar_decomposition},
-    reindexed along the identification of $\{0,\dots,D^2-1\}$ with the
-    virtual pairs; the last one is $\Pi P=P$ read through
-    Lemma~\ref{lem:ldpolar_physical_matrix_rotate}.
+    By Lemmas~\ref{lem:ldpolar_physical_matrix_rotate} and~\ref{thm:ldpolar_decomposition} the physical matrix of
+    $P_V$ is $VP=\widehat B$. The other identities are Lemmas~\ref{thm:ldpolar_pos}, \ref{thm:ldpolar_support}
+    and~\ref{thm:ldpolar_decomposition}, read on the virtual pairs.
 \end{proof}
 
 \begin{lemma}[Transfer map of the positive part]
@@ -343,20 +327,11 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
     physical index of $X$ by a bijection relabels the rows of $V$ and does not
     change $P$ or $\Pi$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ldpolar_physical_matrix_rotate,thm:ldpolar_left_product}
-    The physical matrix of $X_W$ is $W\widehat X$
-    (Lemma~\ref{lem:ldpolar_physical_matrix_rotate}), and $X_{W^\dagger W}=X$
-    reads $W^\dagger W\widehat X=\widehat X$, so
-    Lemma~\ref{thm:ldpolar_left_product} and reindexing give the polar factors
-    of $X_W$. A relabelling by a
-    bijection is the rotation by its permutation matrix, which is an isometry;
-    this gives $P$ and $\Pi$. For $V$ the relabelling is read off directly:
-    relabelling the rows of $\widehat X$ leaves $\widehat X^\dagger\widehat X$
-    unchanged, so it relabels the rows of
-    $V=\widehat X\,g(\widehat X^\dagger\widehat X)$
-    of Definition~\ref{def:ldpolar_matrix}.
+    The physical matrix of $X_W$ is $W\widehat X$ (Lemma~\ref{lem:ldpolar_physical_matrix_rotate}), and
+    $W^\dagger W\widehat X=\widehat X$; apply Lemma~\ref{thm:ldpolar_left_product}. For a relabelling, $W$ is a
+    permutation matrix.
 \end{proof}
 
 \begin{lemma}[Polar factors of an injective tensor]
@@ -385,15 +360,11 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
     $S$ vanish, and let $Mx=0$ imply $x=0$ for every vector $x$ supported on
     $S$. Then $\Pi$ is the coordinate projector $\Pi_S$ onto $S$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldpolar_support,thm:ldpolar_pos}
-    Since $M\Pi_S=M$, the matrix $Q=P(\Id-\Pi_S)$ has
-    $Q^\dagger Q=(\Id-\Pi_S)M^\dagger M(\Id-\Pi_S)=0$, so $Q=0$. As
-    $\Pi=PR$ for some $R$ by Lemma~\ref{thm:ldpolar_support}, and $\Pi$ and $P$ are
-    Hermitian, $\Pi(\Id-\Pi_S)=R^\dagger Q=0$, that is, $\Pi=\Pi\Pi_S$.
-    Conversely, $M\Pi_S(\Id-\Pi)=M(\Id-\Pi)=0$, and every column of
-    $\Pi_S(\Id-\Pi)$ is supported on $S$, so $\Pi_S(\Id-\Pi)=0$. Hence
+    As $M\Pi_S=M$, $Q=P(\Id-\Pi_S)$ has $Q^\dagger Q=(\Id-\Pi_S)M^\dagger M(\Id-\Pi_S)=0$. By
+    Lemma~\ref{thm:ldpolar_support} $\Pi=PR$ for some $R$, so $\Pi(\Id-\Pi_S)=R^\dagger Q=0$. Conversely
+    $M\Pi_S(\Id-\Pi)=M(\Id-\Pi)=0$ with columns supported on $S$, so $\Pi_S(\Id-\Pi)=0$. Hence
     $\Pi=\Pi^\dagger=\Pi_S\Pi=\Pi_S$.
 \end{proof}
 
@@ -428,17 +399,13 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
     and $P^x=0$ for every pair $x\notin S$. For every tensor $B$ there is a
     matrix $G$ on the bond pairs with $V_{ix}=\sum_aB^i_aG_{ax}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldpolar_support_diagonal,thm:ldpolar_tensor_decomposition,lem:ldp_orthogonal_sum_polar}
-    If $B$ spans all matrix units, its span is the full matrix algebra, and
-    conversely. For $x$ supported on $S$ with $\widehat Bx=0$, the functional
-    $Y\mapsto\sum_{\alpha,\beta}Y_{\alpha\beta}x_{\alpha\beta}$ vanishes on
-    every $B^i$, hence on every matrix unit in $S$, so $x=0$ on $S$. Then
-    Lemma~\ref{thm:ldpolar_support_diagonal} gives $\Pi=\Pi_S$, the column
-    identity is $V^\dagger V=\Pi_S$, and $P^x=\sum_y(\Pi_S)_{xy}P^y=0$ for
-    $x\notin S$ because $\Pi P=P$. Finally $V=\widehat BR$ for some $R$ by
-    Lemma~\ref{lem:ldp_orthogonal_sum_polar}; reindexing gives $G$.
+    If $\widehat Bx=0$ with $x$ supported on $S$, then
+    $Y\mapsto\sum_{\alpha,\beta}Y_{\alpha\beta}x_{\alpha\beta}$ vanishes on every $B^i$, hence on every matrix unit
+    in $S$, so $x=0$. Lemma~\ref{thm:ldpolar_support_diagonal} gives $V^\dagger V=\Pi=\Pi_S$, and
+    $P^x=\sum_y(\Pi_S)_{xy}P^y=0$ for $x\notin S$. By Lemma~\ref{lem:ldp_orthogonal_sum_polar} $V=\widehat BR$ for
+    some $R$, which is $G$ up to reindexing.
 \end{proof}
 
 \begin{lemma}[Transfer map of the positive part of a blocked tensor]

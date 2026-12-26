@@ -97,22 +97,13 @@
     nonzero bond dimension. If $A$ is left-canonical, so is every $C_k$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Since $\varphi_k$ is multiplicative and onto the corner of $P_k$, the element
-    $\varphi_k(\Id)$ is a left identity of that corner, which contains $P_k$; hence
-    $\varphi_k(\Id)=\varphi_k(\Id)P_k=P_k$. Summing
-    $V^{(N)}(C_k)_\sigma=\tr(P_k(A^{(m)})^\sigma)$ over $k$ and using $\sum_kP_k=\Id$
-    gives $V^{(N)}(A^{(m)})_\sigma$. The cyclic relation and $\sum_kP_k=\Id\ne0$
-    make every $P_k$ nonzero, while a sector of dimension zero would have
-    $P_k=\varphi_k(\Id)=0$. Finally, applying the intertwining identity to $\Id$
-    gives
+\begin{proof}\leanok
+    As $\varphi_k$ is multiplicative and onto the corner of $P_k$, $\varphi_k(\Id)=\varphi_k(\Id)P_k=P_k$. The
+    $V^{(N)}(C_k)_\sigma=\tr(P_k(A^{(m)})^\sigma)$ sum to $V^{(N)}(A^{(m)})_\sigma$. By the cyclic relation and
+    $\sum_kP_k=\Id\ne0$ every $P_k$ is nonzero, hence every sector. Finally
     $\varphi_k(\sum_\alpha(C_k^\alpha)^\dagger C_k^\alpha)
-        =\sum_\alpha(P_kA^{(m)}_\alpha)^\dagger P_k(P_kA^{(m)}_\alpha)
-        =\sum_\alpha(A^{(m)}_\alpha)^\dagger A^{(m)}_\alpha P_k=P_k$,
-    because the blocked letters commute with $P_k$ and $A^{(m)}$ is
-    left-canonical; injectivity of $\varphi_k$ gives
-    $\sum_\alpha(C_k^\alpha)^\dagger C_k^\alpha=\Id$.
+    =\sum_\alpha(A^{(m)}_\alpha)^\dagger A^{(m)}_\alpha P_k=P_k$, as $P_k$ commutes with the blocked letters, and
+    $\varphi_k$ is injective.
 \end{proof}
 
 \begin{lemma}[Single-site cyclic grading]
@@ -134,12 +125,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Put $K_i=(A^i)^\dagger$. The Kraus map $\Phi_K=\E_A^\dagger$ is unital, and
+    For $K_i=(A^i)^\dagger$ the map $\Phi_K=\E_A^\dagger$ is unital, and
     \[ \Phi_K(P_{k+1}^\dagger P_{k+1})=\Phi_K(P_{k+1})^\dagger\Phi_K(P_{k+1}), \]
-    because both sides are equal to $P_k$. The equality case in the
-    Kadison--Schwarz inequality gives
-    $P_{k+1}K_i^\dagger=K_i^\dagger\Phi_K(P_{k+1})$, which is
-    $P_{k+1}A^i=A^iP_k$.
+    as both sides are $P_k$. Equality in the Kadison--Schwarz inequality gives
+    $P_{k+1}K_i^\dagger=K_i^\dagger\Phi_K(P_{k+1})$.
 \end{proof}
 
 \begin{lemma}[Off-diagonal reconstruction]
@@ -243,8 +232,7 @@
 
 \begin{proof}\leanok
     \uses{lem:periodic_corner_product_append}
-    The product $F_u^W$ consists of $k$ blocks of $m$ letters. As $m\cdot1=0$ in $\mathbb Z_m$, each begins at the same
-    sector~$u$, and the hypothesis replaces one after the other:
+    All $k$ blocks of $m$ letters in $F_u^W$ begin at the sector~$u$:
     \begin{tnmath}
         \[ \tn{ F_u & \cdots & F_u } = c_u\,\tn{ \widehat F_{u+q} & F_u & \cdots & F_u } = \cdots
         = c_u^k\,\tn{ \widehat F_{u+q} & \cdots & \widehat F_{u+q} } \]

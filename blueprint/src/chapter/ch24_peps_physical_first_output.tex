@@ -56,10 +56,6 @@ coordinates $\mathcal E$, and the auxiliary registers join the discarded coordin
 \end{lemma}
 
 \begin{proof}\leanok
-    Exact source operators recover the output operator of the source-only
-    circuit. The physical density of a pure input is the partial trace of the
-    outer product of its output vector, so the physical partial trace of
-    this operator is $\rho_R$, and applying
-    Lemma~\ref{thm:peps_source_only_density_error} at the original
-    gate-count bound $M$ gives the trace-norm bound.
+    Exact source operators recover the output of the source-only circuit, whose physical partial trace is
+    $\rho_R$. Lemma~\ref{thm:peps_source_only_density_error} with gate bound $M$ gives the estimate.
 \end{proof}

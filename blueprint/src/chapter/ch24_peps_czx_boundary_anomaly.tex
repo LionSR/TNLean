@@ -38,16 +38,10 @@ identity at every blocked length and agrees with $O(A)$ on the boundary
 
 \begin{proof}\leanok
     \uses{thm:mpug_anomaly_three_cochain_spec}
-    Stacking commutes with $T\mapsto uTu^\dagger$ because $u^\dagger u=\Id$,
-    and the letters of $uTu^\dagger$ are linear combinations, with the
-    coefficients of $u\otimes\bar u$, of the letters of $T$. A reduction and a
-    dressed identity of two fusion trees persist when the letters of both
-    sides are replaced by the same linear combinations. The letters of $T$ are
-    combinations of those of $uTu^\dagger$, so normality is preserved, and the
-    operators are conjugated by $u^{\otimes N}$. For a character the stacked
-    tensors are multiplied by $\chi(g)\chi(h)=\chi(gh)$, and a reduction and a
-    dressed identity persist when every letter is multiplied by one scalar.
-    In both cases the anomaly is the unique scalar of the dressed identity.
+    Both operations change the letters linearly: by $u\otimes\bar u$, which is invertible and commutes with
+    stacking as $u^\dagger u=\Id$, and by $\chi(g)$, with $\chi(g)\chi(h)=\chi(gh)$ on stacked letters. A
+    reduction and a dressed identity persist when both sides undergo the same change, and the anomaly is
+    the scalar of the latter.
 \end{proof}
 
 \begin{lemma}[The CZX boundary symmetry carries the nontrivial three-cocycle]%
@@ -73,19 +67,11 @@ identity at every blocked length and agrees with $O(A)$ on the boundary
 
 \begin{proof}\leanok
     \uses{lem:czx_boundary_anomaly_transport,thm:mpug_czx_anomaly_class}
-    Blocking two sites identifies $O_{2n}(A)$ with $O_n(B)$ under the
-    consecutive spin pairing. Let $S=\operatorname{diag}(1,i)$.
-    The physical change of basis by $S$ multiplies the letter $A^{ij}$ by
-    $S_{ii}\overline{S_{jj}}=-i(-1)^i$ when $i\neq j$, and $A^{ij}=0$
-    otherwise, so the change of basis by $S\otimes S$ takes $B$ to $-C$, where
-    $C$ is the blocked tensor with the output Pauli $Z$ of
-    Lemma~\ref{thm:mpug_czx_anomaly_class}. The sign is the character
-    $x\mapsto(-1)^x$ of $\mathbb Z_2$. By
-    Lemma~\ref{lem:czx_boundary_anomaly_transport}, applied from the
-    representation of $C$, the family of $B$ is a normal representation, and
-    any fusion tensors of it are fusion tensors of $C$ with the same anomaly
-    three-cocycle, whose class is nonzero by
-    Lemma~\ref{thm:mpug_czx_anomaly_class}.
+    Let $S=\operatorname{diag}(1,i)$. Conjugation by $S$ multiplies $A^{ij}$, $i\neq j$, by
+    $S_{ii}\overline{S_{jj}}=-i(-1)^i$, and $A^{ii}=0$, so $S\otimes S$ takes $B$ to $-C$, where $C$ has the
+    output Pauli $Z$ in Lemma~\ref{thm:mpug_czx_anomaly_class}. The sign is the character $x\mapsto(-1)^x$ of
+    $\mathbb Z_2$. By Lemma~\ref{lem:czx_boundary_anomaly_transport}, $B$ gives a normal representation with
+    the fusion tensors and the anomaly of $C$, whose class is nonzero.
 \end{proof}
 
 The rectangle boundary analysis extends to every region $R$ on the torus whose
@@ -133,13 +119,9 @@ crossing bonds form a single closed dual cycle without repeated dual vertices.
 
 \begin{proof}\leanok
     \uses{def:czx_simple_dual_boundary}
-    Every torus vertex has degree four in the torus grid, so summing degrees
-    over $R$ gives $4|R|=2|E_{\mathrm{int}}(R)|+|\partial R|$, where
-    $E_{\mathrm{int}}(R)$ is the set of edges with both endpoints in $R$;
-    hence $|\partial R|$ is even, and so is $P=|\partial R|$. An alternating
-    checkerboard plaquette would be incident to four distinct boundary edges
-    and therefore appear twice as a tail plaquette along the cyclic boundary,
-    contradicting distinctness of the $P$ tail plaquettes.
+    In the four-regular torus grid $4|R|=2|E_{\mathrm{int}}(R)|+|\partial R|$, with
+    $E_{\mathrm{int}}(R)$ the edges inside $R$. An alternating plaquette would meet four boundary edges and
+    be a tail plaquette twice, but the $P$ tail plaquettes are distinct.
 \end{proof}
 
 \begin{lemma}[Boundary support, reduced density, and anomaly for simple dual-boundary regions]%
@@ -188,19 +170,10 @@ crossing bonds form a single closed dual cycle without repeated dual vertices.
 
 \begin{proof}\leanok
     \uses{lem:czx_simple_dual_boundary_properties,thm:czx_region_physical_pullthrough,thm:czx_boundary_anomaly}
-    By Lemma~\ref{lem:czx_simple_dual_boundary_properties}, no boundary
-    plaquette is checkerboard, so the sites of each boundary plaquette within
-    $R$ are connected through interior edges of that plaquette, forcing all of
-    its qubits inside $R$ (and therefore the two incident boundary legs) to
-    carry the same bit. Distinctness of the $P$ boundary plaquettes allows
-    arbitrary effective boundary bits $c$ to be extended to a global torus
-    plaquette assignment, whose copied physical configurations on $R$ and on
-    $R^c$ yield selector witnesses establishing injectivity of $F_R$, the
-    open-region range identity, and the reduced density range and rank $2^P$.
-    Regional pull-through cancels every internal controlled phase twice and
-    leaves the monomial operator on the $P$ oriented crossing bonds; since $P$
-    is even, this agrees with $O_P(A)$ and with the two-site-blocked operator
-    $O_{P/2}(B)$.
+    The qubits of a boundary plaquette in $R$ agree, as interior edges connect its sites
+    (Lemma~\ref{lem:czx_simple_dual_boundary_properties}). The $P$ boundary plaquettes are distinct, so any $c$ extends to the
+    torus, and the copied configurations on $R$ and $R^c$ are the selector witnesses. Regional pull-through leaves the monomial
+    operator on the $P$ crossing bonds, which is $O_P(A)$ as $P$ is even, or $O_{P/2}(B)$.
 \end{proof}
 
 \begin{lemma}[Nonrectangular L-shape witness]%
@@ -220,16 +193,12 @@ crossing bonds form a single closed dual cycle without repeated dual vertices.
 
 \begin{proof}\leanok
     \uses{lem:czx_simple_region_boundary}
-    The region $L$ (red sites) has eight boundary plaquettes,
+    The eight boundary plaquettes of $L$ (red sites) are distinct and meet head to tail,
     \begin{tnmath}
         \[ \tn[lattice]{ : blue \face (x,y)..(x+1,y+1) \for x=1..3, y=1..3 \where x+y<6 \\ \sites{4}{4} \\ \inside \at (2,2), (3,2), (2,3) } \]
     \end{tnmath}
-    Any cyclic coordinate rectangle containing $(0,0)$, $(1,0)$, and $(0,1)$
-    must also contain $(1,1)$, which lies outside $L$ on any torus of width
-    and height at least three. Enumerating the eight crossing bonds around $L$
-    exhibits eight distinct boundary plaquettes meeting head-to-tail, giving a
-    simple dual boundary of perimeter $8$, and
-    Lemma~\ref{lem:czx_simple_region_boundary} applies directly.
+    so Lemma~\ref{lem:czx_simple_region_boundary} applies. A cyclic rectangle containing $L$ contains
+    $(1,1)\notin L$.
 \end{proof}
 
 The CZX state is a product of GHZ states of the plaquettes. This determines the reduced density operator, its flat
@@ -410,28 +379,14 @@ spectrum and the effective boundary symmetry for every subset $R$ of the torus, 
 \begin{proof}\leanok
     \uses{lem:czx_plaquette_witness, def:czx_plaquette_partition, thm:peps_czx_plaquette_product,
         thm:czx_region_physical_pullthrough}
-    By Lemma~\ref{thm:peps_czx_plaquette_product}, the global state coefficient
-    is the indicator of copied torus plaquette configurations. Fixing the
-    complement configuration from a global extension of $c$ leaves precisely
-    the $2^{|I_R|}$ interior plaquette configurations on $R$, establishing the
-    entrywise indicator formula for $F_R$. Distinct pairs $(q_I,c)$ yield
-    distinct physical configurations on $R$, so the columns of $F_R$ have
-    disjoint supports of size $2^{|I_R|}$, giving (\ref{eq:czx_arb_gram}),
-    (\ref{eq:czx_arb_isom}), and the orthogonal projection properties of $P_R$.
-    Matching $I_{R^c}=E_R$ and $\partial_{\mathrm{plaq}}(R^c)=\partial_{\mathrm{plaq}} R$
-    gives the factorization of $\Psi_{\mathrm{CZX}}$ and
-    $F_{R^c}^\dagger F_{R^c}=2^{|E_R|}\Id$, hence $\rho_R=2^{|E_R|}F_RF_R^\dagger$ and $\tr(\rho_R)=2^{|I_R|+|\partial_{\mathrm{plaq}} R|+|E_R|}=2^{WH}$,
-    yielding (\ref{eq:czx_arb_rho_norm}) and the quadratic identity
-    $(\rho_R^{\mathrm{norm}})^2=2^{-|\partial_{\mathrm{plaq}} R|}\rho_R^{\mathrm{norm}}$.
-    Lemmas~\cite[``Entropy of a flat density operator'']{QICLean2026Blueprint} and
-    \cite[``All finite R\'enyi orders of a flat density'']{QICLean2026Blueprint} give the flat spectrum, the
-    multiplicity $2^{|\partial_{\mathrm{plaq}} R|}$, and (\ref{eq:czx_arb_entropy}).
-    Applying regional pull-through (Lemma~\ref{thm:czx_region_physical_pullthrough})
-    to each column $A_R(\cdot,\mu_R(c))$ cancels internal controlled phases and
-    produces the monomial action $U_{\partial R}^{\mathrm{eff}}$ on boundary
-    plaquette spins; multiplying by $2^{-|I_R|/2}$ and using
-    (\ref{eq:czx_arb_isom}) and unitarity of $U_{\partial R}^{\mathrm{eff}}$
-    gives the isometric projection and (\ref{eq:czx_arb_sym_inv}).
+    By Lemma~\ref{thm:peps_czx_plaquette_product} the coefficient is the indicator of copied plaquette configurations, so the
+    columns of $F_R$ have disjoint supports of size $2^{|I_R|}$: (\ref{eq:czx_arb_gram}), (\ref{eq:czx_arb_isom}). As
+    $I_{R^c}=E_R$ and $\partial_{\mathrm{plaq}}(R^c)=\partial_{\mathrm{plaq}} R$, $\rho_R=2^{|E_R|}F_RF_R^\dagger$,
+    $\tr(\rho_R)=2^{|I_R|+|\partial_{\mathrm{plaq}} R|+|E_R|}=2^{WH}$ and
+    $(\rho_R^{\mathrm{norm}})^2=2^{-|\partial_{\mathrm{plaq}} R|}\rho_R^{\mathrm{norm}}$, a flat density with the entropies of
+    \cite[``Entropy of a flat density operator'']{QICLean2026Blueprint} and
+    \cite[``All finite R\'enyi orders of a flat density'']{QICLean2026Blueprint}. By
+    Lemma~\ref{thm:czx_region_physical_pullthrough}, $U_R$ acts on the columns by the unitary $U_{\partial R}^{\mathrm{eff}}$.
 \end{proof}
 
 \begin{corollary}[Non-checkerboard support equality and simple dual-boundary specialization]%
@@ -457,17 +412,11 @@ spectrum and the effective boundary symmetry for every subset $R$ of the torus, 
 
 \begin{proof}\leanok
     \uses{thm:czx_arbitrary_region_density,lem:czx_simple_region_boundary}
-    The inclusion $\ran(\rho_R^{\mathrm{norm}})\subseteq\operatorname{im}A_R$
-    follows from scaling the unnormalized reduced density support inclusion.
-    When no plaquette is checkerboard for $R$, every boundary configuration
-    with nonzero open-region weight forces all qubits of each boundary
-    plaquette inside $R$ to agree by
-    Lemma~\ref{lem:czx_simple_region_boundary}, so the configuration lies in
-    the image of $\mu_R$ and $\operatorname{im}A_R\subseteq\operatorname{im}F_R$.
-    On a simple dual-boundary region, the tail-plaquette map bijects
-    $\Z/P\Z$ onto $\partial_{\mathrm{plaq}} R$, identifying the two boundary
-    matrices up to column reindexing and specializing
-    Theorem~\ref{thm:czx_arbitrary_region_density}.
+    The inclusion is that of $\rho_R$. Without checkerboard plaquettes, boundary configurations of
+    nonzero open-region weight lie in the image of $\mu_R$ by Lemma~\ref{lem:czx_simple_region_boundary}, so
+    $\operatorname{im}A_R\subseteq\operatorname{im}F_R$. For a simple dual boundary the tail plaquettes
+    biject $\Z/P\Z$ onto $\partial_{\mathrm{plaq}} R$, and
+    Theorem~\ref{thm:czx_arbitrary_region_density} applies.
 \end{proof}
 
 \begin{lemma}[Tensor factorization and entropy additivity on plaquette-disjoint unions]%
@@ -503,15 +452,10 @@ spectrum and the effective boundary symmetry for every subset $R$ of the torus, 
 
 \begin{proof}\leanok
     \uses{thm:czx_arbitrary_region_density}
-    Disjointness of $T_{R_1}$ and $T_{R_2}$ separates both sites and interior
-    and boundary plaquettes of $R_1$ and $R_2$. In the indicator formula of
-    Theorem~\ref{thm:czx_arbitrary_region_density}, existence of an interior
-    plaquette assignment on $R_1\cup R_2$ splits into independent assignments on
-    $R_1$ and $R_2$, giving $F_{R_1\cup R_2}\cong F_{R_1}\otimes F_{R_2}$.
-    Substituting this into (\ref{eq:czx_arb_rho_norm}) and adding interior and
-    boundary cardinalities yields the Kronecker factorization of
-    $\rho_{R_1\cup R_2}^{\mathrm{norm}}$, and (\ref{eq:czx_arb_entropy}) gives
-    entropy additivity.
+    As $T_{R_1}\cap T_{R_2}=\emptyset$, interior assignments in the indicator formula of
+    Theorem~\ref{thm:czx_arbitrary_region_density} are independent pairs, so
+    $F_{R_1\cup R_2}\cong F_{R_1}\otimes F_{R_2}$. The cardinalities add in (\ref{eq:czx_arb_rho_norm}) and
+    (\ref{eq:czx_arb_entropy}).
 \end{proof}
 
 \begin{theorem}[Full-width cylinder double-chain anomalous boundary symmetry]%
@@ -578,25 +522,15 @@ spectrum and the effective boundary symmetry for every subset $R$ of the torus, 
 
 \begin{proof}\leanok
     \uses{thm:czx_arbitrary_region_density,thm:czx_boundary_anomaly,thm:asymex_czx_review_square}
-    For $W=5$ and $k=3$, with $R$ red, $I_R$ orange and the two rings of $\partial_{\mathrm{plaq}}R$ blue,
+    For $W=5$ and $k=3$, $I_R$ is orange and the two rings of $\partial_{\mathrm{plaq}}R$ are blue,
     \begin{tnmath}
         \[ \tn[lattice, periodic=x]{ : orange \face (.5,2)..(5.5,4) \\ : blue \face (.5,1)..(5.5,2) \\ : blue \face (.5,4)..(5.5,5) \\ \sites{5}{5} \\ \inside \for x=1..5, y=2..4 } \]
     \end{tnmath}
-    Membership in $R$ depends only on the vertical coordinate $y$, so no
-    horizontal edge crosses $\partial R$ and no plaquette is checkerboard.
-    The boundary plaquettes are precisely the two disjoint rows $y=y_0$ and
-    $y=y_0+k$, while any simple dual boundary would keep the $y$-coordinate
-    constant along every step and could not visit both rows. Counting interior
-    and boundary plaquettes specializes
-    Theorem~\ref{thm:czx_arbitrary_region_density} to give the rank and
-    entropies. Under the bottom/top ring splitting, the vertical crossing edges
-    factor the phase product in (\ref{eq:czx_effective_boundary_sym}) into
-    independent nearest-neighbor controlled-$Z$ products on each ring, matching
-    $O_W(A)\otimes O_W(A)$ because the sign $(-1)^W\cdot(-1)^W=1$ cancels
-    between the two rings at every $W$. On $\ket{\Phi_N}$, the two ring signs
-    likewise cancel on every diagonal basis vector $\ket{c,c}$, and for even
-    $W=2m$ two-site blocking identifies $O_{2m}(A)$ with $O_m(B)$ by
-    Lemma~\ref{thm:czx_boundary_anomaly}.
+    No horizontal edge crosses $\partial R$, so no plaquette is checkerboard, and a simple dual boundary would keep $y$ constant.
+    Theorem~\ref{thm:czx_arbitrary_region_density} gives the entropies. The vertical edges split
+    (\ref{eq:czx_effective_boundary_sym}) into nearest-neighbor controlled-$Z$ products on the two rings. This is
+    $O_W(A)\otimes O_W(A)$, as the prefactors cancel, $(-1)^W\cdot(-1)^W=1$. On $\ket{c,c}$ all signs of the two rings cancel. For
+    even $W$ block by Lemma~\ref{thm:czx_boundary_anomaly}.
 \end{proof}
 
 \begin{lemma}[Strict support separation on a checkerboard corner]%
@@ -621,19 +555,12 @@ spectrum and the effective boundary symmetry for every subset $R$ of the torus, 
 
 \begin{proof}\leanok
     \uses{thm:czx_arbitrary_region_density,cor:czx_no_checkerboard_and_simple_dual_boundary}
-    Seven plaquettes touch the two red sites, and the orange one is $(1,1)$:
+    Seven plaquettes meet the red sites, and the orange one, $(1,1)$, is checkerboard,
     \begin{tnmath}
         \[ \tn[lattice]{ : blue \face (x,y)..(x+1,y+1) \for x=1..2, y=1..2 \\ : blue \face (x,y)..(x+1,y+1) \for x=2..3, y=2..3 \where x+y!=4 \\ : orange \face (2,2)..(3,3) \\ \sites{4}{4} \\ \inside \at (2,2), (3,3) } \]
     \end{tnmath}
-    By definition, $(0,0),(1,1)\in R$ while $(1,0),(0,1)\notin R$, making
-    $(1,1)$ checkerboard and excluding any simple dual boundary. Setting the two virtual legs incident to $(1,1)$ from plaquette
-    $(1,1)$ to carry bit $1$ and all other boundary bits to $0$ yields a
-    nonzero open-region column $A_R(\cdot,\mu)$ supported at a physical
-    configuration whose top-right qubit at $(0,0)$ is $0$ while its bottom-left
-    qubit at $(1,1)$ is $1$. Every vector in $\operatorname{im}F_R$ forces
-    those two qubits of plaquette $(1,1)$ to agree, so
-    $\ran(\rho_R^{\mathrm{norm}})\subsetneq\operatorname{im}A_R$, giving
-    (\ref{eq:czx_checkerboard_sep}).
+    which excludes a simple dual boundary. Put bit $1$ on its two legs at the site $(1,1)$ and $0$ elsewhere:
+    this column of $A_R$ is supported where its two qubits differ, which $\operatorname{im}F_R=\ran(\rho_R^{\mathrm{norm}})$ excludes.
 \end{proof}
 
 \begin{theorem}[Parent-Hamiltonian ground-space completeness for $2\times 2$ plaquettes]%
@@ -662,24 +589,11 @@ spectrum and the effective boundary symmetry for every subset $R$ of the torus, 
 
 \begin{proof}\leanok
     \uses{cor:czx_no_checkerboard_and_simple_dual_boundary,thm:peps_region_parent_common_kernel,thm:peps_region_parent_frustration_free}
-    By Lemma~\ref{thm:peps_region_parent_frustration_free},
-    $\ket{\Psi_{\mathrm{CZX}}}\in\mathcal G_{\{Q_p\}}$. Conversely, let
-    $\psi\in\mathcal G_{\{Q_p\}}$. Each $2\times 2$ plaquette region $Q_p$ has
-    no checkerboard plaquettes and unique interior plaquette $I_{Q_p}=\{p\}$,
-    so Corollary~\ref{cor:czx_no_checkerboard_and_simple_dual_boundary} gives
-    $\operatorname{im}A_{Q_p}=\operatorname{im}F_{Q_p}$. If a global physical
-    configuration $\eta$ is not a copied plaquette configuration, some
-    plaquette $p$ has disagreeing corner bits on $Q_p$, forcing the slice of
-    $\psi$ on $Q_p$ to lie outside the support of $F_{Q_p}$ and hence
-    $\psi(\eta)=0$. On copied plaquette configurations, every column of
-    $F_{Q_p}$ is constant with respect to flipping the single interior
-    plaquette spin $q(p)$ while holding the boundary spins fixed, so
-    $\psi$ is invariant under single-plaquette spin flips. Inducting over all
-    torus plaquettes shows $\psi$ is constant on copied plaquette
-    configurations and therefore a scalar multiple of
-    $\ket{\Psi_{\mathrm{CZX}}}$, proving (\ref{eq:czx_parent_ground_space}).
-    Since $\Psi_{\mathrm{CZX}}$ has entry $1$ on the all-zero plaquette
-    configuration, $\dim\mathcal G_{\{Q_p\}}=1$, and
-    Lemma~\ref{thm:peps_region_parent_common_kernel} identifies
-    $\ker H=\mathcal G_{\{Q_p\}}$.
+    By Lemmas~\ref{thm:peps_region_parent_frustration_free}
+    and~\ref{thm:peps_region_parent_common_kernel},
+    $\ket{\Psi_{\mathrm{CZX}}}\in\mathcal G_{\{Q_p\}}=\ker H$. As $Q_p$ has no
+    checkerboard plaquette, $\operatorname{im}A_{Q_p}=\operatorname{im}F_{Q_p}$ by
+    Corollary~\ref{cor:czx_no_checkerboard_and_simple_dual_boundary}. So $\psi\in\mathcal G_{\{Q_p\}}$
+    vanishes where the corner bits of some $p$ disagree, and is unchanged by a flip of the one interior spin
+    $q(p)$: it is constant on the copied plaquette configurations, where $\Psi_{\mathrm{CZX}}=1$.
 \end{proof}

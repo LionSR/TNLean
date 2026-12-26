@@ -122,14 +122,14 @@ sectors then determine the numbers of copies and the copy weights.
 
 \begin{proof}\leanok
     \uses{thm:periodic_matched_blocks_global_similarity}
-    For each matched copy the phases cancel:
+    The phases cancel:
     \begin{tnmath}
         \[ \nu_{k,q}\,\tn{ Q_k } = \zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}\,\zeta_k\,\tn{ X_k & P_{\beta(k)} & X_k^{-1} }
             = \mu_{\beta(k),\tau_k(q)}\,\tn{ X_k & P_{\beta(k)} & X_k^{-1} } \]
     \end{tnmath}
-    Lemma~\ref{thm:periodic_matched_blocks_global_similarity}, for the bijection $(k,q)\mapsto(\beta(k),\tau_k(q))$ of
-    the blocks, gives $Y$: the product of $\bigoplus_k(\mathbf{1}_{r_k}\otimes X_k)$ and the
-    permutation matrix that reorders the blocks of $P_{\mathrm{tot}}$.
+    By Lemma~\ref{thm:periodic_matched_blocks_global_similarity} for the bijection
+    $(k,q)\mapsto(\beta(k),\tau_k(q))$, $Y$ is $\bigoplus_k(\mathbf{1}_{r_k}\otimes X_k)$ times the permutation matrix
+    of the blocks.
 \end{proof}
 
 \begin{remark}[Proportional sector matching does not determine copy weights]%

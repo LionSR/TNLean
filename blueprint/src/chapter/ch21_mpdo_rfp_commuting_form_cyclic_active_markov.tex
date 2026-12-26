@@ -21,17 +21,13 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Write $E=\mathcal T_M$ and choose $\lambda>0$ such that
-    $E^2=\lambda E$. For physical configurations $u,v$ of length $N$, the
-    two marginal matrix elements are
-    $\tr(M^{u,v}E^2)/\tr(E^{N+2})$ and
-    $\tr(M^{u,v}E)/\tr(E^{N+1})$, where
+    Let $E=\mathcal T_M$ and $E^2=\lambda E$, $\lambda>0$. The entries of the marginals at configurations
+    $u,v$ are $\tr(M^{u,v}E^2)/\tr(E^{N+2})$ and $\tr(M^{u,v}E)/\tr(E^{N+1})$, where
     \begin{tnmath}
         \[ \tr(M^{u,v}E^2) = \tn[trace]{ M & \cdots & M & M : trace & M : trace }
             = \lambda\;\tn[trace]{ M & \cdots & M & M : trace } = \lambda\tr(M^{u,v}E). \]
     \end{tnmath}
-    Likewise $\tr(E^{N+2})=\lambda\tr(E^{N+1})$, and source zero correlation
-length makes $\tr(E^{N+1})$ nonzero.
+    Likewise $\tr(E^{N+2})=\lambda\tr(E^{N+1})\ne0$.
 \end{proof}
 
 \begin{remark}[Inactive sectors]
@@ -92,17 +88,10 @@ $\eta_{k,h}\ne0$.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_active_sector_three_step_return_and_primitivity}
-    The virtual matrices of all physical sectors span the full matrix
-    algebra. If $A=A_k^{xy}$ is nonzero, nondegeneracy of the trace pairing
-    gives a virtual matrix $B=A_q^{uv}$ such that $\tr(AB)\ne0$.
-    Hence $\eta_{k,q}\ne0$ and $\eta_{q,k}\ne0$, and $k$ lies on a directed
-two-cycle. So every virtual matrix outside $C$ vanishes, and those of $C$
-span the full algebra.
-
-    The same pairing closes every edge $k\to h$ between retained sectors
-    through a third retained sector. These are the hypotheses of
-    Lemma~\ref{thm:mpdo_active_sector_three_step_return_and_primitivity}, which
-    gives primitivity.
+    The virtual matrices span the full matrix algebra. If $A=A_k^{xy}\ne0$, then $\tr(AB)\ne0$ for some
+    $B=A_q^{uv}$, so $\eta_{k,q}\ne0$, $\eta_{q,k}\ne0$ and $k\in C$. So the sectors in $C$ span already, and
+    the same pairing closes every edge $k\to h$ through a third one.
+    Lemma~\ref{thm:mpdo_active_sector_three_step_return_and_primitivity} applies.
 \end{proof}
 
 % **Local fix (cyclic-active restriction):** CPSV16 line 1613 uses the one-step
@@ -129,16 +118,11 @@ span the full algebra.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_cyclic_active_trace_matrix_primitive,thm:mpdo_active_trace_matrix_literal_zcl_powers,lem:mpo_source_zcl_normalized_idempotent,thm:matrix_primitive_pow_two_rank_one}
-    The virtual matrices of the sectors outside $C$ vanish, so these sectors
-    do not contribute to the physical trace. Source zero correlation length
-    makes $\lambda^{-1}$ times the physical-trace transfer idempotent for some
-    $\lambda>0$, and
-    Lemma~\ref{thm:mpdo_active_trace_matrix_literal_zcl_powers} gives
+    The virtual matrices outside $C$ vanish. For some $\lambda>0$, $\lambda^{-1}$ times the physical-trace
+    transfer is idempotent, and Lemma~\ref{thm:mpdo_active_trace_matrix_literal_zcl_powers} gives
     $\widehat T^2=\widehat T^3$ and the trace identities. By
-    Lemma~\ref{thm:mpdo_cyclic_active_trace_matrix_primitive},
-    $\widehat T$ is primitive. Its square is therefore a strictly positive
-    idempotent matrix, which is the product of a positive column and a
-    positive row with scalar product one.
+    Lemma~\ref{thm:mpdo_cyclic_active_trace_matrix_primitive} $\widehat T$ is primitive, so $\widehat T^2$ is a
+    strictly positive idempotent, which has rank one.
 \end{proof}
 
 % **Local fix (cyclic-active restriction):** the boundary vectors come from the
@@ -160,26 +144,21 @@ span the full algebra.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_cyclic_active_zcl_rank_one,thm:mpdo_cyclic_active_trace_matrix_primitive,lem:mpdo_source_zcl_marginal_stability}
-    Write $E$ for the physical-trace transfer matrix, and let
-    $u_q$ and $v_q$ be the virtual vectors obtained by tracing the left and
-    the right sector tensor of $q$. Sectors outside $C$ do not contribute, so
-    $E=\sum_{q\in C}u_qv_q^{\mathsf T}$, while
-    $v_q^{\mathsf T}u_h=\tr(\eta_{q,h})=T_{q,h}$. Hence, with
-    $\lambda,a,b$ from Lemma~\ref{thm:mpdo_cyclic_active_zcl_rank_one},
+    The physical-trace transfer matrix is $E=\sum_{q\in C}u_qv_q^{\mathsf T}$ with the virtual vectors $u_q$, $v_q$ of the traced
+    left and right sector tensors, and $v_q^{\mathsf T}u_h=\tr(\eta_{q,h})=T_{q,h}$. By
+    Lemma~\ref{thm:mpdo_cyclic_active_zcl_rank_one}
     \begin{tnmath}
         \begin{align*}
             E^3 & = \sum_{q,k,h\in C}\;\tn[gap=1.4]{ l_q : trace & r_q : trace & l_k : trace & r_k : trace & l_h : trace & r_h : trace } \\
                 & = \sum_{q,h\in C}u_q\,(T^2)_{q,h}\,v_h^{\mathsf T}
-                  = \lambda^2\Bigl(\sum_{q}a_qu_q\Bigr)\Bigl(\sum_{h}b_hv_h\Bigr)^{\mathsf T}.
+                  = \lambda^2\Bigl(\sum_{q}a_qu_q\Bigr)\Bigl(\sum_{h}b_hv_h\Bigr)^{\mathsf T}
         \end{align*}
     \end{tnmath}
-    Zero correlation length makes $E$ a positive multiple of $E^3$. In sector
-    coordinates write a site as $s=(k;l,r)$. A matrix of $\mathcal K$ between
-    different sectors vanishes, and within a sector it is a column vector
-    depending on the left coordinate times a row vector depending on the right
-    coordinate. The marginal on $n+1$ sites with one traced site is therefore a
-    product of scalar products of consecutive vectors: its entry at two
-    configurations $x,y$ is
+    and $E$ is a positive multiple of $E^3$.
+
+    A letter vanishes between different sectors, and at a site
+    $s=(k;l,r)$ it is a column depending on $l$ times a row depending on $r$. So the marginal on $n+1$ sites
+    with one site traced has the entries
     \begin{align}
         c\,B_-(l_{x_0},l_{y_0})
         \prod_{i<n}\eta\bigl((r_{x_i},l_{x_{i+1}}),(r_{y_i},l_{y_{i+1}})\bigr)\,
@@ -187,29 +166,17 @@ span the full algebra.
         \qquad c\geq0,
         \notag
     \end{align}
-    where $l_s$ and $r_s$ include the sector of $s$, $\eta$ is the direct sum
-    of the neighboring operators, and
+    where $l_s$, $r_s$ include the sector, $\eta=\bigoplus\eta_{q,h}$, and
     $B_-=\bigoplus_k\sum_hb_h\tr_{\mathrm L}\eta_{h,k}$ and
-    $B_+=\bigoplus_k\sum_qa_q\tr_{\mathrm R}\eta_{k,q}$. All three are
-    positive semidefinite. With the two halves of every site side by side, the
-    marginal is
+    $B_+=\bigoplus_k\sum_qa_q\tr_{\mathrm R}\eta_{k,q}$ are positive. With the two halves of every site side by side the marginal is
     \begin{tnmath}
         \[ c\bigoplus_{k_0,\ldots,k_n}\;
             \tn[gap=1.5]{ B_-^{k_0} & \eta_{k_0,k_1} & & \eta_{k_1,k_2} & & \cdots & \eta_{k_{n-1},k_n} & & B_+^{k_n} }. \]
     \end{tnmath}
 
-    An edge depends only on
-    the right coordinate of its first site and the left coordinate of its
-    second. Hence at the middle site the product vanishes between different
-    sectors, and within a sector $j$ it is the product of a function $L_j$ of
-    the first $A$ sites and the left coordinate, and a function $R_j$ of the
-    right coordinate and the last $C$ sites. Each of $L_j$ and $R_j$ is an
-    entrywise product of matrices obtained from the positive semidefinite
-    matrices $\eta$, $B_-$, $B_+$ by repeating rows and columns, so it is positive
-    semidefinite by the Schur product theorem. Dividing $L_j$ and $R_j$ by
-    their traces, and using an arbitrary density matrix when a trace vanishes,
-    gives the Hayashi decomposition. Its weights are nonnegative, and they sum
-    to one because the reduced state has trace one.
+    At the middle site this vanishes between different sectors, and within a sector $j$ it is $L_jR_j$, with
+    $L_j$ on the first $A$ sites and the left coordinate. Both factors are entrywise products of $\eta$, $B_-$, $B_+$ with repeated
+    rows and columns, hence positive by the Schur product theorem. Normalize them; where the trace vanishes take any density matrix.
 \end{proof}
 
 \begin{lemma}[Physical-sector factorization and ZCL imply SAL]
@@ -232,13 +199,9 @@ span the full algebra.
 \end{lemma}
 
 \begin{proof}\leanok
-    Positivity of the neighboring operators makes every nonempty
-    sector-coordinate chain operator positive, and source zero correlation
-    length makes its trace nonzero. Applying
-    Lemma~\ref{thm:mpdo_cyclic_active_markov_all_cuts} with
-    $A=m-1$ and $C=N-m-1$ at every admissible cut and invoking the all-cut
-    Markov criterion gives saturation of the area law in sector coordinates,
-    which the physical isometry of $F$ carries back to $\mathcal K$.
+    In sector coordinates the chain operators are positive, with nonzero traces by zero correlation length.
+    Apply Lemma~\ref{thm:mpdo_cyclic_active_markov_all_cuts} with $A=m-1$, $C=N-m-1$ and the all-cut Markov
+    criterion; the isometry of $F$ carries the area law back.
 \end{proof}
 
 \begin{lemma}[A commuting form gives a positive sector factorization]
@@ -254,34 +217,24 @@ span the full algebra.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_eta_local_sigma_nk2,thm:mpdo_eta_cyclic_edge_weight}
-    The commuting bond splits the one-site space, up to a unitary, into
-    sectors $\bigoplus_kH_k^{\mathrm R}\otimes H_k^{\mathrm L}$ and becomes
-    a direct sum of positive matrices $\eta^0_{k,h}$ on
-    $H_k^{\mathrm R}\otimes H_h^{\mathrm L}$. In these coordinates the
-    operator of $\mathcal K$ on $N$ sites has the entries
-    $c_N\prod_nW(\alpha_n,\alpha_{n+1})$, where a letter $\alpha$ is a pair
-    of basis vectors of one site and $W$ is the direct sum of the
-    $\eta^0_{k,h}$. Since the letters span the full matrix algebra, the case
-    $N=4$ shows that the matrix of a letter between different sectors
-    vanishes and that within a sector it is a product
-    $\ell_\alpha r_\alpha^{\mathsf T}$, where $\ell_\alpha$ depends only on the
-    left and $r_\alpha$ only on the right coordinates.
+    The commuting bond splits the site unitarily into $\bigoplus_kH_k^{\mathrm R}\otimes H_k^{\mathrm L}$ and
+    becomes a direct sum $W$ of positive $\eta^0_{k,h}$ on $H_k^{\mathrm R}\otimes H_h^{\mathrm L}$. So
+    $\mathcal K$ has the entries $c_N\prod_nW(\alpha_n,\alpha_{n+1})$, a letter $\alpha$ being a pair
+    of basis vectors. As the letters span the full matrix algebra, the case $N=4$ shows that a letter
+    is $\ell_\alpha r_\alpha^{\mathsf T}$ within a sector, $\ell_\alpha$ depending on the left and $r_\alpha$ on the right
+    coordinates, and vanishes between different ones.
 
-    It remains to compare $r_\alpha^{\mathsf T}\ell_\beta$ with
-    $W(\alpha,\beta)$. Fix a letter $o$ with nonzero matrix, and in every
-    sector $k$ that has one a letter $\alpha_k$ with nonzero matrix. By the
-    spanning property there are letters $\gamma_k$ and $\gamma'_k$ such that
+    Fix a nonzero letter $o$, a nonzero $\alpha_k$ in every sector that has one, and by spanning $\gamma_k$,
+    $\gamma'_k$ with
     \begin{align}
         p_k=(r_o^{\mathsf T}\ell_{\gamma_k})(r_{\gamma_k}^{\mathsf T}\ell_{\alpha_k})\ne0,
         \qquad
         p'_k=(r_{\alpha_k}^{\mathsf T}\ell_{\gamma'_k})(r_{\gamma'_k}^{\mathsf T}\ell_o)\ne0.
         \notag
     \end{align}
-    Let $w_k$ and $w'_k$ be the corresponding products of values of $W$. The ring
-    of four sites through $o$ and $\alpha_h$ gives $p_hp'_h=c_4w_hw'_h$. For
-    letters $\alpha$ in the sector $k$ and $\beta$ in the sector $h$, exchanging
-    halves inside the sectors gives a ring of five sites
-    through $o$, $\gamma_k$, $\alpha$, $\beta$, $\gamma'_h$, and
+    Let $w_k$, $w'_k$ be the same products for $W$. The ring through $o$ and $\alpha_h$ gives
+    $p_hp'_h=c_4w_hw'_h$, and the ring $o$, $\gamma_k$, $\alpha$, $\beta$, $\gamma'_h$, with $\alpha$ in $k$, $\beta$ in $h$ and
+    halves exchanged inside the sectors,
     \begin{align}
         p_k\,(r_\alpha^{\mathsf T}\ell_\beta)\,p'_h
          & =c_5\,w_k\,W(\alpha,\beta)\,w'_h,
@@ -290,10 +243,8 @@ span the full algebra.
           =\frac{c_5}{c_4}\,\frac{p_h/w_h}{p_k/w_k}\,W(\alpha,\beta).
         \notag
     \end{align}
-    Dividing $\ell_\beta$ by $p_h/w_h$ and multiplying $r_\alpha$ by $p_k/w_k$ does
-    not change the letters. After this the neighboring operator from $k$ to $h$
-    is $(c_5/c_4)\,\eta^0_{k,h}$, or zero if one of the two sectors has no nonzero
-    letter.
+    So $\ell_\beta/(p_h/w_h)$ and $r_\alpha\,p_k/w_k$ give the same letters, with the
+    neighboring operators $(c_5/c_4)\,\eta^0_{k,h}$, or zero if a sector has no nonzero letter.
 \end{proof}
 
 \begin{lemma}[The commuting form and ZCL imply SAL]
@@ -374,10 +325,8 @@ then $\mathcal K$ saturates the area law
 \end{lemma}
 
 \begin{proof}\leanok
-    Theorem~\ref{cor:mpdo_eta_local_structure_of_is_sal} gives the
-    commuting form, whose single positive bond gives the one-sector
-    form by Lemma~\ref{thm:mpdo_eta_local_structure_has_gsnnch_form}. SAL
-    includes the nonvanishing of every positive-length trace, so
+    Theorem~\ref{cor:mpdo_eta_local_structure_of_is_sal} gives the commuting form, which is a one-sector form
+    by Lemma~\ref{thm:mpdo_eta_local_structure_has_gsnnch_form}. SAL includes nonzero traces, so
     Lemma~\ref{thm:mpdo_gsnnch_of_sector_form} applies.
 \end{proof}
 

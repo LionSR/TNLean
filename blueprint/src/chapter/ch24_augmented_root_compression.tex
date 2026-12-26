@@ -72,19 +72,9 @@ all replica metrics use the dimension of the full one-copy system.
     Here $x/\|x\|$ denotes the zero vector when $x=0$; with this convention
     the last identity also holds for $v=0$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_augmented_band_coordinates}
-    By Lemma~\ref{thm:al_augmented_band_coordinates},
-    $Z_I^*A^I_{j,g}Z_I=Z^*A^J_{j,g}Z$ and $Z_I^*v_I=Z^*v$.
-    The compressed-root identity for $Z$ and the clamped tree $T$
-    shows that $M$ is positive definite and $L(p)Z=ZM$.
-    The terminal band matrices are positive definite, hence so is $L(p)$,
-    and functional calculus gives $L(p)^rZ=ZM^r$.
-
-    Since $ZZ^*v=\Pi_kv=v$, setting $r=-1/4$ gives
-    $L(p)^{-1/4}v=Zw$. As $Z^*Z=I$,
-    $\|L(p)^{-1/4}v\|=\|w\|$; divide by this norm for
-    (\ref{eq:al_augmented_filtered_vector}), the filtering normalization of
-    \cite[Section~7]{OpenAI2026AreaLaw}.
+    By Lemma~\ref{thm:al_augmented_band_coordinates}, $Z_I^*A^I_{j,g}Z_I=Z^*A^J_{j,g}Z$ and $Z_I^*v_I=Z^*v$. The
+    compressed-root identity gives $L(p)Z=ZM$ with $M$ and $L(p)$ positive definite, so $L(p)^rZ=ZM^r$. As
+    $ZZ^*v=v$, $L(p)^{-1/4}v=Zw$ (\cite[Section~7]{OpenAI2026AreaLaw}).
 \end{proof}

@@ -388,14 +388,10 @@ length-dependence question must be posed modulo this freedom.
     If the original diagonal entries are positive real numbers and
     every $s_\alpha$ is positive real, the rescaled entries are positive.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:asymex_rescaling}
-    Expanding the trace as the sum of the $L$th powers of the diagonal
-    entries multiplies each summand by $(s_\alpha s_\beta/s_\gamma)^L$,
-    which factors out of the finite sum. For positive real scales, the
-    ratio $s_\alpha s_\beta/s_\gamma$ is positive, so multiplication by it
-    preserves positivity.
+    The trace is the sum of the $L$th powers of the diagonal entries, each multiplied by
+    $(s_\alpha s_\beta/s_\gamma)^L$, a positive factor for positive scales.
 \end{proof}
 
 \begin{lemma}[Preservation of the idempotent coefficient equation]
@@ -418,23 +414,18 @@ length-dependence question must be posed modulo this freedom.
     \end{align*}
     are equivalent when imposed for every $\gamma\in\Lambda$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:asymex_rescaling,def:mpdo_bnt_label_idempotent_coefficient_form}
-    Substituting~(\ref{eq:asymex_c_rescale})
-    and~(\ref{eq:asymex_m_rescale}) and cancelling the nonzero
-    scales in each summand gives
+    By~(\ref{eq:asymex_c_rescale}) and~(\ref{eq:asymex_m_rescale})
     \[
         \sum_{\alpha,\beta}
         c'{}_{\alpha,\beta,\gamma}^{(1)}m'_\alpha m'_\beta
         =
         \frac{1}{s_\gamma}
         \sum_{\alpha,\beta}
-        c_{\alpha,\beta,\gamma}^{(1)}m_\alpha m_\beta.
+        c_{\alpha,\beta,\gamma}^{(1)}m_\alpha m_\beta,
     \]
-    The left side of the idempotent equation is
-    $m'_\gamma=m_\gamma/s_\gamma$. Cancellation of $s_\gamma$
-    proves both implications.
+    while $m'_\gamma=m_\gamma/s_\gamma$.
 \end{proof}
 
 Scaling a normal-tensor representative by a positive factor $c \ne 1$
@@ -520,17 +511,12 @@ eigenvector of the inner bond with eigenvalue $1$, respectively $7/25$. After re
             \tn{ W_s & B : down=a } = \mu_s\, \tn{ M : down=a & W_s } \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_stacked_pair,prop:asym_projector_weighted_sum}
-    For the integer tensors, twice the stacked letter is the sum
-    of the two adapted-basis blocks with coefficients $25$ and $7$.
-    This is the integer identity of
-    Lemma~\ref{thm:asymex_stacked_pair}, verified over the sixteen
-    physical indices. The scalar identity uses weights $1,7/25$.
-    Corollary~\ref{prop:asym_projector_weighted_sum} gives the
-    compression maps, vanishing remainder, and one-site intertwiners,
-    with zero complement of dimension $2\cdot4=8$.
+    Twice the integer stacked letter is the sum of the two adapted-basis blocks with coefficients $25$ and $7$,
+    for all sixteen physical indices (Lemma~\ref{thm:asymex_stacked_pair}). Apply
+    Corollary~\ref{prop:asym_projector_weighted_sum} with weights $1,7/25$ and zero complement of dimension
+    $2\cdot4=8$.
 \end{proof}
 
 \begin{lemma}[The one-label structure coefficient]
@@ -612,13 +598,10 @@ After reordering, the inner idempotents select different outer target sectors:
     $\widehat M_f$ is the rescaled flag sector of the twisted quantum dimer
     of Definition~\ref{def:mpdo_twisted_dimer_flag_sectors}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Both tensors are supported on the bond pairs with a common label
-    $k=k'$, where both matrices are the unit $E_{pp'}\otimes E_{qq'}$ times
-    a scalar. The scalars agree, $\frac12C_k(p,p')\tau_k(f)=\frac58$ times
-    the coefficient of $\widehat M_f$, as checked over the two sectors and
-    the eight values of $(p,p',k)$.
+\begin{proof}\leanok
+    Both tensors are supported on the bond pairs with $k=k'$, with multiples of $E_{pp'}\otimes E_{qq'}$, and
+    $\frac12C_k(p,p')\tau_k(f)$ is $\frac58$ times the coefficient of $\widehat M_f$ for both sectors and all
+    eight $(p,p',k)$.
 \end{proof}
 
 \begin{lemma}[Normality and inequivalence of the sectors]
@@ -630,16 +613,11 @@ After reordering, the inner idempotents select different outer target sectors:
     Definition~\ref{def:normal}, and no invertible matrix conjugates $M_0$
     into $M_1$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asymex_dimer_flag_sector,thm:normality_rescaling_invariance,thm:mpdo_twisted_dimer_vertical_cf}
-    By Lemma~\ref{lem:asymex_dimer_flag_sector}, $M_f=\frac58\widehat M_f$.
-    Lemma~\ref{thm:mpdo_twisted_dimer_vertical_cf} shows that the rescaled
-    flag sector $\widehat M_f$ is normal, and
-    Lemma~\ref{thm:normality_rescaling_invariance} shows that normality is
-    invariant under the nonzero rescaling by $\frac58$. Conjugation preserves
-    traces, and at a letter whose bond indices carry the label $1$ the sign
-    $\tau_1(f)$ gives $M_0$ and $M_1$ different traces.
+    The tensor $M_f=\frac58\widehat M_f$ (Lemma~\ref{lem:asymex_dimer_flag_sector}) is normal by
+    Lemmas~\ref{thm:mpdo_twisted_dimer_vertical_cf} and~\ref{thm:normality_rescaling_invariance}. At a letter
+    whose bond indices carry the label $1$ the sign $\tau_1(f)$ gives $M_0$ and $M_1$ different traces.
 \end{proof}
 
 \begin{lemma}[Sign rule of the stacked product]
@@ -659,14 +637,9 @@ After reordering, the inner idempotents select different outer target sectors:
     tensors $\widetilde M_{f+f'}$ and $\widetilde M_{f+f'+1}$ of the pair
     $(f,f')$ are those of the pair $(0,f+f')$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The factor $\widetilde M_f^{ac}\otimes\widetilde M_{f'}^{cb}$ vanishes
-    unless the three indices $a,c,b$ carry a common label $k$. On a common
-    label
-    the signs multiply, $\tau_k(f)\tau_k(f')=\tau_k(0)\tau_k(f+f')$, which is
-    checked over the two values of $k$ and the four pairs of sectors. The
-    target tensors depend on $(f,f')$ only through $f+f'$.
+\begin{proof}\leanok
+    The factor $\widetilde M_f^{ac}\otimes\widetilde M_{f'}^{cb}$ vanishes unless $a,c,b$ carry a common label
+    $k$, and $\tau_k(f)\tau_k(f')=\tau_k(0)\tau_k(f+f')$ in all eight cases. The targets depend only on $f+f'$.
 \end{proof}
 
 \begin{lemma}[Split compression of the dimer fusion]
@@ -694,23 +667,12 @@ After reordering, the inner idempotents select different outer target sectors:
             \tn{ W_s & B : down=a } = \mu_s\, \tn{ M_{f+f'+s} : down=a & W_s } \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asymex_dimer_sign_rule,thm:asymex_stacked_pair,prop:asym_projector_weighted_sum}
-    Twice the integer stacked letter decomposes in the adapted basis
-    with coefficients $7,1$, the integer form
-    of~(\ref{eq:asymex_dimer_split}), giving the hypotheses of
-    Lemma~\ref{thm:asymex_stacked_pair}. By
-    Lemma~\ref{lem:asymex_dimer_sign_rule}, the identity for the pair
-    $(f,f')$ is the identity for the pair $(0,f+f')$, so it suffices to
-    treat the pairs $(0,0)$ and $(0,1)$. For each of these, a stacked
-    letter vanishes on both sides unless its outer auxiliary indices have
-    the same label $k$; for a matching label, the intermediate sum runs
-    over the four auxiliary indices with that label, and the identity is
-    checked over the sixty-four letters. The scalar identity uses
-    $7/16,1/16$.
-    Corollary~\ref{prop:asym_projector_weighted_sum} then gives the
-    compression maps, vanishing remainder, and both intertwiners.
+    By Lemma~\ref{lem:asymex_dimer_sign_rule} it suffices to treat the pairs $(0,0)$ and $(0,1)$. Both sides
+    of~(\ref{eq:asymex_dimer_split}) vanish unless the outer auxiliary indices have the same label $k$; then sum over the four
+    indices with that label, for sixty-four letters. Apply Lemma~\ref{thm:asymex_stacked_pair} and
+    Corollary~\ref{prop:asym_projector_weighted_sum} with weights $7/16,1/16$.
 \end{proof}
 
 \begin{lemma}[The dimer structure coefficients]

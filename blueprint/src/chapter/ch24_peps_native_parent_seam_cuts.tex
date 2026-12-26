@@ -63,16 +63,10 @@ plaquette constraints to boundary tensors on the original lattice.
     $\ker H\subseteq\bigcap_i\mathcal S_{A,C_{R_i}}$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $H_i\ge 0$, every $\psi\in\ker H$ has regional slices in
-    $\mathcal G_{R_i}(A)$ with virtual boundaries indexed by the exterior
-    physical configuration on $V\setminus R_i$. Closing each exterior bond
-    $e\in E_{R_i^c}\subseteq C_{R_i}$ with $\mathrm{id}_{X_e}$ multiplies the
-    original contraction by $\prod_{e\in E_{R_i^c}}D_e>0$; dividing by this
-    factor places $\psi$ in the lifted regional cut space. Since $(R_i)_i$
-    covers $V$, every single-site slice lies in $\operatorname{im}A_v$, so
-    local linear retractions on $V\setminus R_i$ absorb the exterior physical
-    indices into the joint virtual boundary on $C_{R_i}$, giving
-    $\psi\in\mathcal S_{A,C_{R_i}}$.
+    As $H_i\ge 0$, the slices of $\psi\in\ker H$ on $R_i$ lie in $\mathcal G_{R_i}(A)$. Closing each bond
+    $e\in E_{R_i^c}\subseteq C_{R_i}$ with $\mathrm{id}_{X_e}$ multiplies the contraction by $\prod_{e\in E_{R_i^c}}D_e>0$. By coverage
+    single-site slices lie in $\operatorname{im}A_v$, so linear retractions on $V\setminus R_i$ absorb the exterior physical indices into the
+    boundary on $C_{R_i}$.
 \end{proof}
 
 \begin{lemma}[Coherent coefficients from the physical parent]%
@@ -98,14 +92,10 @@ plaquette constraints to boundary tensors on the original lattice.
     inverses.
 \end{lemma}
 \begin{proof}\leanok
-    Semi-regularity forces $D_e>0$ for all $e\in E$. Applying one family of
-    local $G$-injective inverses to the cut boundaries from
-    Lemma~\ref{thm:peps_native_parent_regional_cut} produces $\xi$ with
-    $\psi=(\bigotimes_v A_v)\xi$ and places every internal bond $e\in E_{R_i}$
-    in $\spn\{\operatorname{vec}(U_e(g)):g\in G\}$. Edge coverage and the
-    product-range criterion give the expansion $\xi=\sum_p c_p(\xi)b_p$, where
-    the trace-dual functionals $c_p$ force $p_e=q_i(h(e))q_i(t(e))^{-1}$ on
-    $E_{R_i}=E\setminus C_{R_i}$ whenever $c_p(\xi)\ne 0$.
+    Semi-regularity forces $D_e>0$. Local $G$-injective inverses, applied to the cut boundaries of
+    Lemma~\ref{thm:peps_native_parent_regional_cut}, give $\xi$ with $\psi=(\bigotimes_v A_v)\xi$ and the bonds in $E_{R_i}$ in
+    $\spn\{\operatorname{vec}(U_e(g)):g\in G\}$. By edge coverage and the product-range criterion $\xi=\sum_p c_p(\xi)b_p$, and
+    $c_p(\xi)\ne 0$ forces $p_e=q_i(h(e))q_i(t(e))^{-1}$ on $E_{R_i}=E\setminus C_{R_i}$.
 \end{proof}
 
 \begin{lemma}[Relative closed-walk holonomy and physical zero-padding]%
@@ -138,12 +128,7 @@ plaquette constraints to boundary tensors on the original lattice.
     $\Psi$ in the padded regional parent ground space.
 \end{lemma}
 \begin{proof}\leanok
-    Telescoping $q_{h(e)}q_{t(e)}^{-1}$ along any walk in $R$ leaves the
-    endpoint gauge ratio (which is $1$ on closed walks). Since $R_vE_v=I$, each
-    $E_v$ is injective, $B_v=E_vA_v$ inherits $G$-injectivity, and cut contractions
-    intertwine with $\bigotimes_v E_v$ and $\bigotimes_v R_v$. When $N_e\ne 0$
-    and the nonempty family $\{R_i\}$ covers every vertex, every padded parent
-    ground vector lies in the exterior cut space of any $R_{i_0}$, hence in
-    $\bigotimes_v\operatorname{im}E_v$, where $(\bigotimes_v E_v)(\bigotimes_v R_v)$
-    acts as the identity.
+    The product telescopes along a walk. $E_v$ is injective, so $B_v=E_vA_v$ is $G$-injective, and $\bigotimes_v E_v$, $\bigotimes_v R_v$
+    intertwine the cut contractions. If $N_e\ne 0$ and $\{R_i\}$ covers every vertex, a padded ground vector lies in an exterior cut space,
+    hence in $\bigotimes_v\operatorname{im}E_v$.
 \end{proof}

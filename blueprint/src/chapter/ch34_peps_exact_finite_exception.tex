@@ -211,15 +211,11 @@ Lemma~\ref{prop:peps_dyadic_protocol} supplies
          & \le\varepsilon+(2C_NC_E+2C_E)L^{-10}. \notag
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_dyadic_protocol_consequences,thm:compression_operator_finite_coordinates}
-    Reading each unit-square party at its fold-fixed site anchor and every
-    other party at physical dimension $1$ identifies $\sigma$ with $\tau$ by
-    Lemma~\ref{thm:compression_operator_finite_coordinates}. The triangle
-    inequality and the density and separation bounds of
-    Lemma~\ref{thm:peps_dyadic_protocol_consequences} then yield the trace
-    norm and anchor-separation bounds.
+    Read every unit-square party at its fold-fixed anchor and the others at physical dimension $1$; then $\sigma$ is
+    $\tau$ (Lemma~\ref{thm:compression_operator_finite_coordinates}). Use
+    Lemma~\ref{thm:peps_dyadic_protocol_consequences} and the triangle inequality.
 \end{proof}
 
 \begin{lemma}[Bounds on the composed protocol circuit]
@@ -239,13 +235,9 @@ Lemma~\ref{prop:peps_dyadic_protocol} supplies
     nonprivate gate has at most $\lfloor C_KL^k\rfloor$ monomials, at most $r$
     pair effects per monomial, and absolute coefficient sum at most $C_KL^k$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Write $N(X)$ for the nonprivate gate count of $X$ and $n_p(X)$ for the
-    participation count of party $p$. Then
-    $N(W)=\sum_{t<T}N(W_t)\le Tb$ and $n_p(W)=\sum_{t<T}n_p(W_t)\le b$, while
-    each gate inherits its participant set, monomial count, and coefficient sum
-    from its change $W_t$.
+\begin{proof}\leanok
+    The numbers $N$ of nonprivate gates and $n_p$ of those at the party $p$ add up: $N(W)=\sum_{t<T}N(W_t)\le Tb$ and
+    $n_p(W)=\sum_{t<T}n_p(W_t)\le b$. A gate keeps its data from $W_t$.
 \end{proof}
 
 \begin{lemma}[Compressed dyadic operator networks from the protocol bounds]
@@ -264,23 +256,13 @@ Lemma~\ref{prop:peps_dyadic_protocol} supplies
     $\alpha_{\mathrm{net}}(r,b,3,0,k,k,5)$, block bound $b$, degree bound
     $2b(b-1)$, separation constant $b$, and threshold $L_0$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_separate_arity_compression,def:peps_compression_constants,lem:peps_protocol_compressed_party_network,lem:peps_protocol_circuit_bounds}
-    By Lemma~\ref{lem:peps_protocol_circuit_bounds}, the composed circuits for
-    $L\ge\max\{2,L_0\}$ and $\Omega\in\mathcal F(L)$ have at most $bC_NL^3$
-    nonprivate gates, $\le b$ parties per gate, $\le b$ gates per party,
-    physical dimensions $\le q$, and gate expansions with $\le C_KL^k$
-    monomials, coefficient sum $\le C_KL^k$, and $\le r$ pair effects per
-    monomial. Applying
-    Theorem~\ref{thm:peps_separate_arity_compression} with $a=b$,
-    $p=5$ and coefficient-sum exponent $k$ produces a contraction $\tau$ within $\varepsilon=L^{-5}$
-    of the physical density with link size $\le C_pL^\alpha$ and degree
-    $\le 2b(b-1)$, where
-    $C_p=C_\Sigma(r,b,\max\{C_N,0\}b,q,\max\{C_K,0\},C_K)$ and
-    $\alpha=\alpha_{\mathrm{net}}(r,b,3,0,k,k,5)$. Since $1\le C_NL^2$ and
-    $1-C_EL^{-57}\le\lVert\Xi\rVert\le1$ give $C_N,C_E\ge0$,
-    Lemma~\ref{lem:peps_protocol_compressed_party_network} yields
+    By Lemma~\ref{lem:peps_protocol_circuit_bounds} Theorem~\ref{thm:peps_separate_arity_compression} applies to the composed
+    circuits with $a=b$, $p=5$, coefficient-sum exponent $k$, at most $bC_NL^3$ nonprivate gates and at most $C_KL^k$
+    monomials.
+    It gives $\tau$ within $\varepsilon=L^{-5}$, with the link and degree bounds asserted. As $1\le C_NL^2$ and
+    $1-C_EL^{-57}\le\lVert\Xi\rVert\le1$, $C_N,C_E\ge0$, so Lemma~\ref{lem:peps_protocol_compressed_party_network} yields
     \begin{align}
         \bigl\lVert\sigma-|\Omega\rangle\langle\Omega|\bigr\rVert_1
          & \le L^{-5}+(2C_NC_E+2C_E)L^{-10}\le(1+2C_NC_E+2C_E)L^{-5}. \notag

@@ -177,11 +177,9 @@
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The first two identities hold for the inclusion of the $s$-th summand in the
-    direct sum, and flattening the coordinates preserves them. Block diagonality of
-    $A$ gives the last two, and with $V_s^\dagger V_s=1$ they give the third.
+\begin{proof}\leanok
+    The first two hold for the inclusion of a summand and the last two by block diagonality of $A$; with
+    $V_s^\dagger V_s=1$ they give the third.
 \end{proof}
 
 \begin{lemma}[Neighboring operators under virtual compression]
@@ -258,14 +256,12 @@
     then $XY=0$ for every $X\in\mc A_S$ and $Y\in\mc A_C$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The product of a generating matrix of sector $k$ and one of sector $h$ has
-    the entries
+\begin{proof}\leanok
+    The product of generators of sectors $k$ and $h$ has the entries
     \begin{tnmath}
         \[ \tn{ l_k : left=\beta & r_k & l_h & r_h : right=\alpha }, \]
     \end{tnmath}
-    whose middle bond is an entry of $\eta_{k,h}=0$. The product is bilinear.
+    with $\eta_{k,h}=0$ on the middle bond.
 \end{proof}
 
 \begin{definition}[Vertex rephasing of the sector tensors]%
@@ -392,11 +388,9 @@
     and \texttt{etarl}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    SAL gives the four-site neighboring decomposition, and normalization a nonzero
-    entry of the four-site tail. With them and the three-site closure, the
-    inverse-map construction applies because $K$ is injective.
+\begin{proof}\leanok
+    Apply the inverse-map construction to the four-site neighboring decomposition from SAL; by normalization
+    the tail has a nonzero entry.
 \end{proof}
 
 \begin{definition}[Finite-chain coordinates of a physical-sector factorization]
@@ -435,16 +429,13 @@
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For a fixed sector configuration $k$, the ring is a product over its bonds,
+\begin{proof}\leanok
+    The diagonal block of the sector configuration $k$ is
     \begin{tnmath}
         \[ \tn[trace]{ l_{k_0} & r_{k_0} & l_{k_1} & r_{k_1} & \cdots & l_{k_{N-1}} & r_{k_{N-1}} }
             = \tn{ r_{k_0} & l_{k_1} }\otimes\cdots\otimes\tn{ r_{k_{N-1}} & l_{k_0} }, \]
     \end{tnmath}
-    with the entry $\Omega_k(x,y)$ at $x,y\in I_k$. If the row and column
-    configurations differ, one transformed physical slice lies between distinct
-    direct summands and vanishes.
+    and if the row and column configurations differ, a physical slice between distinct summands vanishes.
 \end{proof}
 
 \begin{corollary}[SAL gives positive cyclic sector products]
@@ -460,11 +451,9 @@
     \[ \bigotimes_{n=0}^{N-1}\eta_{k_n,k_{n+1}}\geq0. \]
 \end{corollary}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{cor:mpdo_sal_raw_physical_sector_factorization,thm:mpdo_conjugated_chain_congruence,thm:mpdo_physical_sector_chain_decomposition}
-    For the factorization given by SAL, the product is a diagonal sector block of
-    the $N$-site MPO after the physical basis change, which is a positive
+    The product is a diagonal sector block of the $N$-site MPO after the physical basis change, a
     congruence.
 \end{proof}
 
@@ -621,14 +610,10 @@
     stated there).
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The two unitary identities give $d=e$. If $U$ is the physical isometry for
-    ${\cal K}$, then $UV^\dagger$ is one for ${\cal K}^V$, since
+\begin{proof}\leanok
+    By the hypotheses $d=e$. A physical isometry $U$ for ${\cal K}$ gives $UV^\dagger$ for ${\cal K}^V$, with
     $(UV^\dagger){\cal K}^V_{\beta,\alpha}(UV^\dagger)^\dagger
-        =U{\cal K}_{\beta,\alpha}U^\dagger$; conversely, an isometry $U'$ for
-    ${\cal K}^V$ gives $U'V$ for ${\cal K}$. The tensors $l_k,r_k$ are unchanged,
-    and so are $\eta_{k,h}$ and its identities.
+    =U{\cal K}_{\beta,\alpha}U^\dagger$ and the same $l_k,r_k$; conversely, $U'$ gives $U'V$.
 \end{proof}
 
 % This statement is project-derived.  CPSV16 supplies the transported data and

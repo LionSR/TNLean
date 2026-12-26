@@ -786,10 +786,8 @@ Hilbert-space adjoint of $\E_A$; the adjoint for the $\rho$-weighted inner produ
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The matrix unit sends the unit vector at $j$ to the unit vector at $i$ and
-    sends every vector to a scalar multiple of that unit vector.
+\begin{proof}\leanok
+    $E_{ij}x=x_je_i$ and $|x_j|\le\lVert x\rVert$, with equality for $x=e_j$.
 \end{proof}
 
 \begin{lemma}[Entrywise Frobenius invariance of Gram reshuffling]
@@ -863,16 +861,11 @@ Hilbert-space adjoint of $\E_A$; the adjoint for the $\rho$-weighted inner produ
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:gram_reshuffle_norm_sq_le_rectangular_choi,thm:sum_entry_norm_sq_le_card_mul_l2_operator_norm_sq,thm:l2_operator_norm_matrix_unit}
-    Expanding the Choi matrix in matrix units in
-    Lemma~\ref{thm:gram_reshuffle_norm_sq_le_rectangular_choi} produces
-    $|I|^2$ input matrix units; for each unit,
-    Lemma~\ref{thm:sum_entry_norm_sq_le_card_mul_l2_operator_norm_sq}
-    contributes a factor $|I|$.  The operator-norm estimate for $\mathcal L$
-    and Lemma~\ref{thm:l2_operator_norm_matrix_unit} bound the remaining
-    matrix norm.
+    In Lemma~\ref{thm:gram_reshuffle_norm_sq_le_rectangular_choi} the Choi matrix has $|I|^2$ input matrix units, of norm one
+    (Lemma~\ref{thm:l2_operator_norm_matrix_unit}), and for each
+    Lemma~\ref{thm:sum_entry_norm_sq_le_card_mul_l2_operator_norm_sq} gives a factor $|I|$.
 \end{proof}
 
 \begin{lemma}[Geometric power bound at a prescribed rate]
@@ -891,18 +884,13 @@ Hilbert-space adjoint of $\E_A$; the adjoint for the $\rho$-weighted inner produ
     for every $n\in\N$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Gelfand's formula gives $N\in\N$ such that
-    $\lVert a^n\rVert\leq\lambda^n$ for every $n\geq N$.  Since the spectral
-    radius is nonnegative and strictly smaller than $\lambda$, one has
-    $\lambda>0$.  With
+\begin{proof}\leanok
+    By Gelfand's formula $\lVert a^n\rVert\leq\lambda^n$ for $n\geq N$. As $\lambda>0$, take
     \begin{align}
         C_\lambda
          & =1+\sum_{j=0}^{N-1}\frac{\lVert a^j\rVert}{\lambda^j},
     \end{align}
-    the eventual estimate proves the claim for $n\geq N$, while the
-    corresponding summand in $C_\lambda$ proves it for $n<N$.
+    whose summands give the bound for $n<N$.
 \end{proof}
 
 \begin{lemma}[Pointwise geometric power bound at a prescribed rate]
@@ -945,13 +933,10 @@ Hilbert-space adjoint of $\E_A$; the adjoint for the $\rho$-weighted inner produ
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:fnw_transfer_map_trace_adjoint,thm:fnw_limit_map_trace_adjoint}
-    The remainder $R_A^\rho$ is the bilinear trace adjoint of
-    $\E_A-P_\rho$.  A linear map and its trace adjoint have the same
-    characteristic polynomial, hence the same eigenvalues.  Primitivity places
-    every eigenvalue of $\E_A-P_\rho$ strictly inside the unit disk.
+    $R_A^\rho$ is the bilinear trace adjoint of $\E_A-P_\rho$ and has the same eigenvalues, which by primitivity lie strictly inside the
+    unit disk.
 \end{proof}
 
 \begin{definition}[Trace-inverse factor]
@@ -1174,23 +1159,16 @@ $A^\mu=v(\mu)^\dagger$.
     These are the two forms of \cite[Equation~(5.8)]{Fannes1992Finitely}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:fnw_boundary_map_apply,def:fnw_transfer_map}
-    Each coefficient (\ref{eq:fnw_boundary_clm_apply}) is a ring, so their
-    product, summed over $\sigma$, is a ring of two rows:
+    Summed over $\sigma$, the product of two coefficients (\ref{eq:fnw_boundary_clm_apply}) is a ring of two rows:
     \begin{tnmath}
         \[ \langle F_N(B),F_N(C)\rangle
             = \tn[trace]{ A & \cdots & A & C \\ \bar A & \cdots & \bar A & \bar B \\ N : brace, below \on (1,1)..(3,1) }
             = \tn[trace]{ C & A & \cdots & A \\ \bar B & \bar A & \cdots & \bar A \\ N : brace, below \on (2,1)..(4,1) } \]
     \end{tnmath}
-    The bonds that close it carry the summation indices $k$ above and $i$ below.
-    On the right $E_{\mathrm{FNW},A}^N$ acts on $B^\dagger E_{ik}C$, which is
-    (\ref{eq:fnw_boundary_inner_source}), the trace of the composition of
-    $X\mapsto B^\dagger XC$ with $E_{\mathrm{FNW},A}^N$. On the left
-    $E_{\mathrm{FNW},A}^N$ acts on $E_{ik}$, and $B^\dagger$ and $C$ multiply the
-    result, which is (\ref{eq:fnw_boundary_inner_choi}), the trace of the
-    composition in the other order.
+    The closing bonds carry $k$ above and $i$ below. On the right $E_{\mathrm{FNW},A}^N$ acts on $B^\dagger E_{ik}C$, which is
+    (\ref{eq:fnw_boundary_inner_source}), on the left on $E_{ik}$, which is (\ref{eq:fnw_boundary_inner_choi}).
 \end{proof}
 
 \begin{lemma}[Exact weighted boundary defect]
@@ -1238,14 +1216,10 @@ $A^\mu=v(\mu)^\dagger$.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:fnw_boundary_defect,def:fnw_weighted_remainder_data}
-    The sum in (\ref{eq:fnw_boundary_defect}) is the trace of the
-    endomorphism obtained by composing the transfer remainder with
-    $X\mapsto B^\dagger XC$. Weighted trace duality bounds this trace by
-    $\operatorname{Re}\tr(\rho^{-1})$ times the weighted operator norm of the
-    remainder and the two weighted boundary norms.
+    The sum in (\ref{eq:fnw_boundary_defect}) is the trace of the transfer remainder composed with $X\mapsto B^\dagger XC$. Apply weighted
+    trace duality.
 \end{proof}
 
 \begin{lemma}[Right-boundary successor recursion]
@@ -1439,14 +1413,10 @@ normalization used in
     $j\in\{0,\ldots,m-1\}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:fnw_lower_boundary_spectrum}
-    The squared singular values of $F_N$ are the eigenvalues of
-    $F_N^\dagger F_N=G_N$, indexed by an orthonormal eigenbasis of the
-    finite-dimensional domain, so
-    Lemma~\ref{thm:fnw_lower_boundary_spectrum} identifies $a_-(N)$ with the
-    least squared singular value.
+    The squared singular values of $F_N$ are the eigenvalues of $F_N^\dagger F_N=G_N$, the least of which is $a_-(N)$
+    (Lemma~\ref{thm:fnw_lower_boundary_spectrum}).
 \end{proof}
 
 \begin{lemma}[Optimal quadratic lower-bound constant]
@@ -1472,14 +1442,9 @@ normalization used in
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:fnw_lower_boundary_constant}
-    For $B\neq0$, dividing the desired inequality by
-    $\lVert B\rVert_\rho^2$ and using the infimum in
-    (\ref{eq:fnw_lower_boundary_constant}) proves the bound. The zero matrix is
-    immediate. Taking the infimum over nonzero $B$ proves the reverse
-    implication in (\ref{eq:fnw_lower_boundary_optimal}).
+    For $B\neq0$ divide by $\lVert B\rVert_\rho^2$: $a_-(N)$ is the infimum (\ref{eq:fnw_lower_boundary_constant}).
 \end{proof}
 
 \begin{lemma}[FNW lower estimate and positivity]
@@ -1612,14 +1577,10 @@ projector onto the full ground space.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:overlapping_interval_projection_defect,thm:fnw_boundary_near_isometry,thm:fnw_lower_boundary_optimal,thm:fnw_lower_boundary_block_injective_pos}
-    Lemma~\ref{thm:fnw_boundary_near_isometry} and the definition of $a_-(m)$
-    are the two hypotheses (\ref{eq:middle_boundary_near_isometry}) for one
-    sector, $V=\Id$, with $a=a(m)$ and $c=a_-(m)>0$. Reversing the physical
-    sites is unitary, so the order of the words in the boundary map does not
-    matter.
+    Lemma~\ref{thm:fnw_boundary_near_isometry} and the definition of $a_-(m)$ are the hypotheses (\ref{eq:middle_boundary_near_isometry})
+    for one sector, $V=\Id$, $a=a(m)$ and $c=a_-(m)>0$. Reversing the sites is unitary, so the word order does not matter.
 \end{proof}
 
 \begin{lemma}[FNW projector defect with separate contributions]
@@ -1715,14 +1676,10 @@ and prefactor (Lemma~\ref{thm:fnw-eventual-projector-prescribed-prefactor}). See
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:fnw_projector_defect_unfactored,thm:fnw_lower_boundary_estimate,thm:fnw_mixing_quantity_nonneg}
-    The FNW coefficient is $a(m)(1+a(m))/a_-(m)$.  Equation~(5.9) gives
-    $1-a(m)\leq a_-(m)$, and $a(m)\leq c\lambda^m<1$ makes the left-hand side
-    strictly positive, so the denominator may be replaced by $1-c\lambda^m$.
-    The numerator is nondecreasing in $a(m)$ on the nonnegative reals, so it is
-    at most $c\lambda^m(1+c\lambda^m)$.
+    The FNW coefficient is $a(m)(1+a(m))/a_-(m)$. Here $a_-(m)\geq1-a(m)\geq1-c\lambda^m>0$ by Equation~(5.9), and the numerator is
+    nondecreasing in $a(m)\leq c\lambda^m$.
 \end{proof}
 
 \begin{theorem}[Geometric FNW projector defect for a primitive tensor]
@@ -1737,15 +1694,10 @@ and prefactor (Lemma~\ref{thm:fnw-eventual-projector-prescribed-prefactor}). See
     every prefix length $r$ and every $\ell\geq1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:fnw_projector_defect_geometric,thm:fnw_mixing_quantity_geometric,thm:primitive_fixed_point_trace_normalization,thm:fnw_weighted_remainder_spectral_radius_lt_one,thm:normal_from_primitive_posdef}
-    Rescaling the fixed point to unit trace changes neither the tensor nor
-    the primitivity certificate.  Because the weighted remainder has spectral
-    radius below one, there is a rate $\lambda$ strictly between that radius
-    and one, and the prescribed-rate estimate yields $c>0$ with
-    $a(m)\leq c\lambda^m$ for every $m\geq1$.  Normality yields a positive
-    injective length, so the fixed-length geometric estimate gives the bound.
+    Rescale $\rho$ to unit trace. The weighted remainder has spectral radius below one; for $\lambda$ strictly between them the
+    prescribed-rate estimate gives $a(m)\leq c\lambda^m$. Normality gives an injective length; apply the fixed-length estimate.
 \end{proof}
 
 \begin{lemma}[Open-chain form of the geometric FNW projector defect]
@@ -1771,11 +1723,9 @@ and prefactor (Lemma~\ref{thm:fnw-eventual-projector-prescribed-prefactor}). See
     This is (\ref{eq:nachtergaele_geometric_projector_defect}) for primitive matrix product states.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:primitive_fnw_projector_defect_geometric,thm:reassociated_tail_boundary_one_site,thm:spectator_boundary_hilbert_factorization}
-    The two projectors of the whole-increment display at $\ell=1$ are the two
-    projectors of the open-chain display.  Indeed
+    By (\ref{eq:reassociated_tail_boundary_one_site}) and Lemma~\ref{thm:spectator_boundary_hilbert_factorization}
     \begin{align}
         \ran\widetilde\Gamma^{\mathrm{tail}}_{K;l,1}
         =\ran\Gamma^{\mathrm{tail}}_{K,l+1}=\mathcal V_{K,l+1}(A),
@@ -1783,18 +1733,14 @@ and prefactor (Lemma~\ref{thm:fnw-eventual-projector-prescribed-prefactor}). See
         \ran\Gamma^{\mathrm{left}}_{K+l,1}=\mathcal U_{K+l}(A),
         \label{eq:openchain_defect_range_identifications}
     \end{align}
-    where $\ran\widetilde\Gamma^{\mathrm{tail}}_{K;l,1}=\ran\Gamma^{\mathrm{tail}}_{K,l+1}$ follows by
-    (\ref{eq:reassociated_tail_boundary_one_site}) and the remaining
-    subspace identifications hold by Lemma~\ref{thm:spectator_boundary_hilbert_factorization}.  Taking
-    orthogonal projectors onto the three subspaces gives
+    so
     \begin{align}
         P^{\mathrm{tail}}_{K;l,1}=P^{\mathrm{tail}}_{K,l+1}(A),
         \qquad
-        P^{\mathrm{left}}_{K+l;1}=P^{\mathrm{left}}_{K+l}(A),
+        P^{\mathrm{left}}_{K+l;1}=P^{\mathrm{left}}_{K+l}(A).
         \label{eq:openchain_defect_projector_identifications}
     \end{align}
-    so the two defect operators are equal.  Substituting $\ell=1$ in the
-    geometric estimate gives the display.
+    Put $\ell=1$ in the geometric estimate.
 \end{proof}
 
 \begin{lemma}[Geometric power bound below unit spectral radius]
@@ -1894,17 +1840,12 @@ and prefactor (Lemma~\ref{thm:fnw-eventual-projector-prescribed-prefactor}). See
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:geometric_bound_of_spectral_radius_lt_one,thm:ground_space_gram_eq_gram_reshuffle,thm:gram_reshuffle_sub,thm:gram_reshuffle_norm_sq_le_card_cube_mul_operator_norm_sq}
-    With $N=\mathcal E_A-P_\rho$, the power decomposition gives
-    $\mathcal E_A^n=P_\rho+N^n$ for $n\geq1$, while
-    Lemma~\ref{thm:geometric_bound_of_spectral_radius_lt_one} gives
-    $\lVert N^n\rVert\leq Cr^n$.  The exact Gram reshuffling identity and
-    Lemma~\ref{thm:gram_reshuffle_sub} rewrite the left-hand side as
-    $\lVert\mathscr R(N^n)\rVert^2$, so
-    Lemma~\ref{thm:gram_reshuffle_norm_sq_le_card_cube_mul_operator_norm_sq}
-    completes the estimate.
+    Let $N=\mathcal E_A-P_\rho$. Then $\mathcal E_A^n=P_\rho+N^n$ and $\lVert N^n\rVert\leq Cr^n$ for $n\geq1$
+    (Lemma~\ref{thm:geometric_bound_of_spectral_radius_lt_one}). By the Gram reshuffling identity and
+    Lemma~\ref{thm:gram_reshuffle_sub} the left-hand side is $\lVert\mathscr R(N^n)\rVert^2$; apply
+    Lemma~\ref{thm:gram_reshuffle_norm_sq_le_card_cube_mul_operator_norm_sq}.
 \end{proof}
 
 \begin{lemma}[Primitive-MPS geometric Gram convergence]
@@ -1921,14 +1862,10 @@ and prefactor (Lemma~\ref{thm:fnw-eventual-projector-prescribed-prefactor}). See
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ground_space_gram_geometric_fixed_point}
-    Positive semidefiniteness and nonvanishing of $\rho$ imply
-    $\tr(\rho)\neq0$. The trace-preserving identity, fixed-point equation, and
-    complementary spectral-radius bound are the remaining fields of the
-    primitive-MPS hypothesis, so
-    Lemma~\ref{thm:ground_space_gram_geometric_fixed_point} applies.
+    As $0\ne\rho\geq0$, $\tr(\rho)\neq0$. Primitivity contains the other hypotheses of
+    Lemma~\ref{thm:ground_space_gram_geometric_fixed_point}.
 \end{proof}
 
 \begin{lemma}[Ground-space Gram convergence]
@@ -2163,17 +2100,10 @@ It is generally not the identity, so the inverse estimates below perturb around 
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:inverse_gram}
-    By definition, $S_T$ is induced by the inverse linear equivalence of the
-    injective endomorphism $T^\dagger T$.  The inverse-equivalence identities
-    give (\ref{eq:inverse_gram_left}) and
-    (\ref{eq:inverse_gram_right}).  Together these equations characterize the
-    canonical inverse of a continuous linear endomorphism, which agrees with
-    its inverse in the endomorphism ring.  For the norm identities, the
-    $C^*$-identity and the two inverse equations determine the squares of
-    $\lVert TS_T\rVert$ and $\lVert S_TT^\dagger\rVert$.
+    $S_T$ is by definition the inverse of the injective endomorphism $T^\dagger T$. By the $C^*$-identity
+    $\lVert TS_T\rVert^2=\lVert S_T^\dagger T^\dagger TS_T\rVert=\lVert S_T\rVert$, and likewise for $S_TT^\dagger$.
 \end{proof}
 
 \begin{lemma}[Eventual inverse-Gram control in the limiting metric]
@@ -2195,18 +2125,14 @@ It is generally not the identity, so the inverse estimates below perturb around 
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:primitive_ground_space_gram_tendsto_fixed_point,thm:fixed_point_gram_metric_is_unit,thm:arbitrary_base_neumann_inverse_bound,thm:arbitrary_base_neumann_inverse_displacement}
-    The positive-definite fixed point makes
-    $\mathcal K_\infty$ invertible.  Gram convergence implies that eventually
+    As $\rho>0$, $\mathcal K_\infty$ is invertible. By Gram convergence eventually
     \begin{align}
         \bigl\lVert\mathcal K_\infty^{-1}\bigr\rVert
         \bigl\lVert\mathcal K_n-\mathcal K_\infty\bigr\rVert & \leq a.
     \end{align}
-    Factoring $\mathcal K_n$ around the invertible base
-    $\mathcal K_\infty$ and applying the arbitrary-base Neumann estimate gives
-    (\ref{eq:primitive_ground_space_gram_eventual_inverse_bound}).
+    Apply the Neumann estimate with base $\mathcal K_\infty$.
 \end{proof}
 
 \begin{lemma}[Convergence of finite-volume inverse Gram operators]
@@ -2278,14 +2204,9 @@ It is generally not the identity, so the inverse estimates below perturb around 
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:inverse_gram,thm:inverse_gram_identities}
-    The vector $Q_Tx$ lies in $\range T$. Since
-    $T^\dagger Q_Tx=(T^\dagger T)S_TT^\dagger x=T^\dagger x$, the adjoint identity
-    gives $\langle x-Q_Tx,Ty\rangle=0$ for every $y$. Thus $x-Q_Tx$ is
-    orthogonal to $\range T$, and the range--orthogonal decomposition
-    characterizing the orthogonal projector gives $Q_T=P_{\range T}$.
+    $Q_Tx\in\range T$, and $T^\dagger Q_Tx=(T^\dagger T)S_TT^\dagger x=T^\dagger x$ gives $x-Q_Tx\perp\range T$.
 \end{proof}
 
 % Maintainer note: this is the dependency-closed projector slice for issue #5752.
@@ -2325,19 +2246,14 @@ It is generally not the identity, so the inverse estimates below perturb around 
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Since $\lVert t\rVert\le a<1$, the Neumann series converges and
-    $(1-t)^{-1}=\sum_{n\ge0}t^n$.  The triangle inequality and
-    submultiplicativity give
+\begin{proof}\leanok
+    The Neumann series $(1-t)^{-1}=\sum_{n\ge0}t^n$ converges, and
     \begin{align}
         \left\lVert\sum_{n\ge0}t^n\right\rVert
          & \le \sum_{n\ge0}\lVert t\rVert^n
         =(1-\lVert t\rVert)^{-1}
-        \le(1-a)^{-1},
+        \le(1-a)^{-1}.
     \end{align}
-    where the last step uses monotonicity of the reciprocal on the positive
-    reals.
 \end{proof}
 
 \begin{lemma}[Quantitative inverse-Gram estimate]
@@ -2358,13 +2274,9 @@ It is generally not the identity, so the inverse estimates below perturb around 
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:inverse_gram_identities,thm:neumann_inverse_norm_bound}
-    If $E$ is trivial, then $S_T=0$ and the bound follows from $a<1$;
-    otherwise, identifying $S_T$ with the ring inverse of $T^\dagger T$ and
-    applying Lemma~\ref{thm:neumann_inverse_norm_bound} to
-    $t=I_E-T^\dagger T$ gives the estimate.
+    Apply Lemma~\ref{thm:neumann_inverse_norm_bound} to $t=I_E-T^\dagger T$; if $E=0$, then $S_T=0$.
 \end{proof}
 
 \begin{definition}[Canonical parent interaction]\label{def:parent_interaction}
@@ -2595,10 +2507,8 @@ Hamiltonian is its Hamiltonian, the sum of these terms.
     vector $V^{(N)}(A)$ to that window lies in $G_L(A)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Rotate the ring so that the window comes first. The $A$-matrices on the
-    complement sites, with their indices fixed, are the boundary matrix:
+\begin{proof}\leanok
+    Rotate the ring so that the window comes first. The $A$-matrices of the complement form the boundary matrix:
     \begin{tnmath}
         \[ \tn[trace]{ A : up & \cdots & A : up & A : up & \cdots & A : up \\ "$L$" : brace, below \on (1,1)..(3,1) \\ "$X$" : brace, below \on (4,1)..(6,1) }
             = \Gamma_L(X). \]
@@ -2644,12 +2554,9 @@ Hamiltonian is its Hamiltonian, the sum of these terms.
     is frustration free.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For $L\le N$ the first claim follows from
-    Lemma~\ref{lem:local_term_annihilates_mpv}; for $L>N$ the local terms
-    vanish. The local terms are positive, so a nonzero vector annihilated by
-    all of them minimizes the energy of each.
+\begin{proof}\leanok
+    For $L\le N$ use Lemma~\ref{lem:local_term_annihilates_mpv}; for $L>N$ the local terms vanish. They are positive, so a nonzero
+    common kernel vector minimizes each.
 \end{proof}
 
 \section{Intersection property and unique ground state}\label{sec:intersection_unique}

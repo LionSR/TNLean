@@ -211,10 +211,9 @@ at every nonprivate gate occurrence $g$. Only the monomial lists at the gates va
     \end{align}
     where $\rho_L$ is the unnormalized physical density of Definition~\ref{def:peps_original_gate_construction_density}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_uniform_prescribed_expansion_bounds,thm:peps_fixed_chronology_evaluation,thm:peps_fixed_chronology_participants,thm:peps_fixed_chronology_gate_count,thm:peps_fixed_chronology_lifetime,thm:peps_distributed_operator_scalar_absorption}
-    Reexpanding at precision $q$ preserves $U_{\mathcal C,G}$, $\mathcal P_g$, $N_L$, and lifetime participation by Lemmas~\ref{thm:peps_fixed_chronology_evaluation}, \ref{thm:peps_fixed_chronology_participants}, \ref{thm:peps_fixed_chronology_gate_count}, and~\ref{thm:peps_fixed_chronology_lifetime}. Apply Lemma~\ref{thm:peps_uniform_prescribed_expansion_bounds} with the constants of Definition~\ref{def:peps_compression_constants} and absorb $|\gamma|^2$ into one local tensor via Lemma~\ref{thm:peps_distributed_operator_scalar_absorption}.
+    Reexpanding at precision $q$ preserves $U_{\mathcal C,G}$, $\mathcal P_g$, $N_L$, and lifetime participation by Lemmas~\ref{thm:peps_fixed_chronology_evaluation}, \ref{thm:peps_fixed_chronology_participants}, \ref{thm:peps_fixed_chronology_gate_count}, and~\ref{thm:peps_fixed_chronology_lifetime}. Apply Lemma~\ref{thm:peps_uniform_prescribed_expansion_bounds} with the constants of Definition~\ref{def:peps_compression_constants}, and absorb $|\gamma|^2$ by Lemma~\ref{thm:peps_distributed_operator_scalar_absorption}.
 \end{proof}
 
 \begin{lemma}[Uniform operator networks from approximate original gate expansions]

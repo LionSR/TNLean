@@ -101,12 +101,9 @@ of the virtual projective representation in $H^2(G,\mathrm{U}(1))$.
 
 \begin{proof}\leanok
     \uses{thm:spt_physical_matrix_covariance}
-    Injectivity gives $V^*V=I$ and $P>0$. Every $P_\gamma$ is positive
-    definite, so $P_\gamma^{-1}V^*$ is a left inverse of $M_\gamma$, whose rows express every matrix unit in the
-    letters: $A_\gamma$ is injective. Unitary covariance gives
-    $[M^*M,K]=0$, hence $[P,K]=0$ by functional calculus. Cancelling
-    $P$ gives $UV=VK$, and hence the covariance
-    of the entire path. For bond conjugation, $K=X^T\otimes X^*$.
+    Injectivity gives $V^*V=I$ and $P>0$, so $P_\gamma>0$, and $P_\gamma^{-1}V^*$ is a left inverse of $M_\gamma$: the
+    letters of $A_\gamma$ span. Unitary covariance gives $[M^*M,K]=0$, so $[P,K]=0$ and $UV=VK$. For bond conjugation
+    $K=X^T\otimes X^*$.
 \end{proof}
 
 \begin{lemma}[Uniform parent gap along an injective polar deformation]
@@ -128,11 +125,9 @@ of the virtual projective representation in $H^2(G,\mathrm{U}(1))$.
 
 \begin{proof}\leanok
     \uses{thm:spt_polar_deformation,thm:compact_parent_gap,thm:spt_parent_hamiltonian_symmetry}
-    By Lemma~\ref{thm:spt_polar_deformation} the family is continuous and injective on the compact
-    interval $[0,1]$, so its gaps have a positive lower
-    bound\ifftmpsvolume\else\ (Theorem~\ref{thm:compact_parent_gap})\fi.
-    The periodic vector of an injective tensor is a nonzero
-    zero-energy vector.
+    By Lemma~\ref{thm:spt_polar_deformation} the family is continuous and injective on $[0,1]$, so its gaps have a
+    positive lower bound\ifftmpsvolume\else\ (Theorem~\ref{thm:compact_parent_gap})\fi. The periodic vector is a nonzero
+    zero mode.
 \end{proof}
 
 Under the unitary bond-conjugation covariance of
@@ -162,11 +157,8 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 
 \begin{proof}\leanok
     \uses{thm:compact_parent_gap,thm:spt_parent_hamiltonian_symmetry}
-    The injective local ground-space projections vary continuously, and so do their
-    complementary projections, whose norms are at most one. On the compact interval this gives the
-    uniform gap\ifftmpsvolume\else\ (Theorem~\ref{thm:compact_parent_gap})\fi. The parent Hamiltonian is nonnegative, with the nonzero
-    periodic MPS vector as a zero eigenvector, and by covariance
-    every local parent projection commutes with the physical symmetry.
+    The local ground-space projections vary continuously and commute with the symmetry. The gap is uniform on the compact
+    interval\ifftmpsvolume\else\ (Theorem~\ref{thm:compact_parent_gap})\fi, and the nonzero periodic vector has energy zero.
 \end{proof}
 
 \begin{definition}[Symmetric gapped path to the isometric parent]
@@ -237,12 +229,9 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 
 \begin{proof}\leanok
     \uses{thm:spt_embedding_covariance,thm:spt_canonical_injective_gapped_path,thm:spt_polar_deformation,thm:mpdo_isometric_physical_embedding}
-    The family $EA_\gamma$ is continuous. Because $E^\dagger E=I$,
-    every original letter is a linear combination of the embedded letters,
-    so the embedded family is injective, and
-    Lemma~\ref{thm:spt_embedding_covariance} carries over virtual covariance. Apply
-    Lemma~\ref{thm:spt_canonical_injective_gapped_path}. The second path is the case of the polar family, with its
-    endpoints.
+    The family $EA_\gamma$ is continuous, injective as $E^\dagger E=I$, and covariant by
+    Lemma~\ref{thm:spt_embedding_covariance}. Apply Lemma~\ref{thm:spt_canonical_injective_gapped_path}, also to the
+    polar family.
 \end{proof}
 
 \begin{definition}[Physical embedding replacing an occupied frame]
@@ -287,12 +276,8 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 
 \begin{proof}\leanok
     \uses{def:spt_frame_embedding,thm:spt_polar_deformation}
-    With $P=FF^\dagger$,
-    $E^\dagger E=FJ^\dagger JF^\dagger+(I-P)^2=P+I-P=I$ and $EF=(J,0)$.
-    Taking adjoints of $U_gF=FS_g$
-    gives $F^\dagger U_g=S_gF^\dagger$. Thus $U_gP=PU_g$ and
-    $V_gJF^\dagger=JF^\dagger U_g$, the two components of the
-    intertwining identity. The covariance of the polar factor is in
+    With $P=FF^\dagger$, $E^\dagger E=FJ^\dagger JF^\dagger+(I-P)^2=I$ and $EF=(J,0)$. The adjoint of $U_gF=FS_g$
+    gives $U_gP=PU_g$ and $V_gJF^\dagger=JF^\dagger U_g$. For the polar factor see
     Lemma~\ref{thm:spt_polar_deformation}.
 \end{proof}
 
@@ -355,14 +340,8 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 
 \begin{proof}\leanok
     \uses{def:spt_sector_bond_interaction}
-    Tensoring with identities, direct sums, and changes of
-    coordinates preserve orthogonal projections.
-    For each cyclic sector configuration, neighboring terms act on
-    the independent edge factors $(r_n,l_{n+1})$ and therefore commute.
-    Products of commuting orthogonal projections are positive, so
-    expanding the square of their sum gives $H_N^2\ge H_N$.
-    An eigenvalue then satisfies $\lambda^2\ge\lambda\geq0$,
-    hence is zero or at least one.
+    In each cyclic sector configuration neighboring terms act on independent edge factors $(r_n,l_{n+1})$ and commute. So
+    products of these projections are positive, $H_N^2\ge H_N$, and $\lambda^2\ge\lambda\geq0$ for every eigenvalue.
 \end{proof}
 
 \begin{definition}[Isometric extension with an unused-state penalty]
@@ -393,9 +372,8 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    In terms of the sector pairs of the two sites, the
-    included complement $I-h_B$ stands on the active pair alone. Every other sector
-    has zero complement and hence identity interaction.
+    The included complement $I-h_B$ stands on the active sector pair alone. Every other pair has zero complement, hence
+    identity interaction.
 \end{proof}
 
 \begin{lemma}[Periodic intertwining and zero modes under isometric extension]
@@ -418,9 +396,8 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 
 \begin{proof}\leanok
     \uses{def:spt_isometric_interaction_extension}
-    As $E^\dagger E=I$, the local term $ThT^\dagger$ agrees with the original one on
-    the included chain, and the penalty vanishes there.
-    Sum over all translates. Finally, $E_N^\dagger E_N=I$ preserves nonvanishing.
+    As $E^\dagger E=I$, $ThT^\dagger$ is $h$ on the included chain, where the penalty vanishes. Sum over the translates;
+    $E_N$ is an isometry.
 \end{proof}
 
 \begin{lemma}[Canonical parents and order under isometric extension]
@@ -462,12 +439,8 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_isometric_commuting_bond_product}
-    For commuting orthogonal projections, the kernel of their sum
-    is the range of the product of their complementary projections.
-    Since $I-h'=T(I-h)T^\dagger$, the complete enlarged product
-    is $E_N$ times the original product times $E_N^\dagger$.
-    An isometric conjugation maps a matrix range onto its isometric
-    image, so the two kernel identities give the claim.
+    The kernel of a sum of commuting projections is the range of the product of their complements. As
+    $I-h'=T(I-h)T^\dagger$, $E_N(\cdot)E_N^\dagger$ maps this product for $h$ to that for $h'$.
 \end{proof}
 
 \begin{lemma}[Normalized fixed-point frame and its covariance]
@@ -590,11 +563,8 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 
 \begin{proof}\leanok
     \uses{thm:spt_frame_embedding,thm:spt_fixed_point_coordinate_frames}
-    First-summand inclusion is isometric and intertwines a unitary
-    action with its direct sum. Apply Lemma~\ref{thm:spt_frame_embedding} to
-    each $F_j,J_j$, together
-    with Lemma~\ref{thm:spt_fixed_point_coordinate_frames}. For a unitary virtual matrix the two descriptions of the pair
-    action, with the adjoint and with the inverse, agree.
+    $Q$ is a first-summand inclusion. For $E_j$ use Lemmas~\ref{thm:spt_frame_embedding}
+    and~\ref{thm:spt_fixed_point_coordinate_frames}; for unitary virtual matrices adjoint and inverse agree.
 \end{proof}
 
 \begin{lemma}[Polar endpoints in the common physical space]
@@ -615,9 +585,8 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 
 \begin{proof}\leanok
     \uses{thm:spt_frame_embedding,thm:spt_normalized_fixed_point_frame}
-    The complement term vanishes on $F_j$. By Lemma~\ref{thm:spt_normalized_fixed_point_frame} the
-    embedded tensor is a nonzero multiple of the matrix-unit tensor in the frame $QJ_j$, and such a multiple has the same
-    boundary spaces.
+    The complement term vanishes on $F_j$. By Lemma~\ref{thm:spt_normalized_fixed_point_frame} the embedded tensor is a
+    nonzero multiple of the matrix-unit tensor in the frame $QJ_j$, with the same boundary spaces.
 \end{proof}
 
 \begin{definition}[The two common-space polar parent paths]
@@ -661,16 +630,12 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 \begin{proof}\leanok
     \uses{lem:trace_mul_transfer_map_adjoint, thm:virtual_gauge_fixes_boundary_state,
         lem:gauge_equiv_twisted}
-    Perron--Frobenius theory gives $\Lambda>0$ and $r>0$ with
-    $\E_A^\dagger(\Lambda)=r\Lambda$. The closed double layer, read from the right by
-    $\E_A(I)=I$ and from the left by the eigenvalue equation, is
+    By Perron--Frobenius $\E_A^\dagger(\Lambda)=r\Lambda$ with $\Lambda>0$ and $r>0$. The double layer closes to
     \begin{tnmath}
-        \[ \tr\Lambda = \tn{ (\Lambda & ) \\ & } = \tn{ (\Lambda & A & ) \\ & \bar A & } = r\,\tn{ (\Lambda & ) \\ & } = r\tr\Lambda. \]
+        \[ \tr\Lambda = \tn{ (\Lambda & ) \\ & } = \tn{ (\Lambda & A & ) \\ & \bar A & } = r\,\tn{ (\Lambda & ) \\ & } = r\tr\Lambda, \]
     \end{tnmath}
-    Since $\tr\Lambda>0$, $r=1$. By Lemma~\ref{thm:virtual_gauge_fixes_boundary_state} any
-    virtual gauge $X$ is a nonzero scalar multiple $cW$ of a unitary $W$, and
-    the scalar cancels in conjugation. On-site symmetry gives a gauge
-    for each group element by Lemma~\ref{lem:gauge_equiv_twisted}.
+    so $r=1$. By Lemma~\ref{thm:virtual_gauge_fixes_boundary_state} a virtual gauge is a scalar times a unitary, and the
+    scalar cancels. Lemma~\ref{lem:gauge_equiv_twisted} gives the gauges.
 \end{proof}
 
 \begin{lemma}[Prepared polar path from an on-site symmetric injective tensor]
@@ -697,11 +662,9 @@ parent interaction along the path commutes with $U^{\otimes L}$.
     \uses{thm:unital_data_irreducible, thm:local_ground_space_rescaling,
         thm:local_ground_space_gauge_invariance, lem:on_site_symmetric_smul_gauge,
         thm:spt_unitary_virtual_covariance_unital, def:spt_polar_gapped_interaction_path}
-    Perron normalization gives $B$ by nonzero rescaling and virtual gauge.
-    Both operations preserve the local MPS spaces, hence all canonical
-    parent interactions; they also preserve on-site symmetry and
-    injectivity. By Lemma~\ref{thm:spt_unitary_virtual_covariance_unital} the virtual covariance
-    of $B$ can be chosen unitary, and Definition~\ref{def:spt_polar_gapped_interaction_path} gives the path.
+    Perron normalization, a rescaling and a gauge, preserves the parent interactions.
+    Lemma~\ref{thm:spt_unitary_virtual_covariance_unital} makes the covariance unitary, and
+    Definition~\ref{def:spt_polar_gapped_interaction_path} gives the path.
 \end{proof}
 
 \begin{lemma}[Virtual class under gauge preparation]
@@ -789,17 +752,10 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 
 \begin{proof}\leanok
     \uses{def:spt_pointwise_exact_mps_gapped_phase,def:spt_symmetric_gapped_phase,thm:spt_exact_phase_forward,thm:spt_gapped_phase_classification}
-    If the classes agree, the paths are those of
-    Lemma~\ref{thm:spt_exact_phase_forward} when $\chi_0=\chi_1=1$. For general
-    characters, $\chi_p^{-1}U^p$ is a unitary representation under which the
-    covariance is exact, and the phase relation is unchanged by the
-    multiplication by $\chi_p^{-1}$, which is absorbed in the endpoint character
-    of the definition. Conversely, a path whose ground states are represented by
-    matrix product tensors is in particular a symmetric gapped path between the
-    parent interactions of the blocked and included tensors, which are injective.
-    The two tensors are then in the same symmetric gapped phase
-    (Definition~\ref{def:spt_symmetric_gapped_phase}), and
-    Theorem~\ref{thm:spt_gapped_phase_classification} gives equality of the classes.
+    If the classes agree, Lemma~\ref{thm:spt_exact_phase_forward} gives the paths for $\chi_0=\chi_1=1$; in general use
+    $\chi_p^{-1}U^p$ and absorb $\chi_p^{-1}$ in the endpoint character. Conversely, the path puts the blocked and
+    included tensors, which are injective, in the same symmetric gapped phase
+    (Definition~\ref{def:spt_symmetric_gapped_phase}), and Theorem~\ref{thm:spt_gapped_phase_classification} applies.
 \end{proof}
 
 \begin{remark}[Virtual-boundary nondecay does not determine the SPT label]%
@@ -913,25 +869,17 @@ virtual factor system \cite{gap:rmp_spt_fixed_point_onsite_scope}.
     If $\rho$ is unitary and $|\phi(g)|=1$ for every $g$, then $U$ is
     a unitary representation \cite[Section~III.A]{Cirac2021Matrix}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:cocycle_gauge_independence,thm:spt_fixed_point_transfer,def:on_site_symmetric_character}
-    Since $W_{gh}$ is a nonzero multiple of $W_hW_g$, its scalar factor
-    cancels in $W\mapsto W^{T}\otimes W^{-1}$. The character law then gives
-    $U(g)U(h)=U(gh)$. In the symmetry identity the two factors of $U(g)$ slide along the
-    bent wires onto the bonds:
+    The scalar between $W_{gh}$ and $W_hW_g$ cancels in $W^{T}\otimes W^{-1}$, so $U(g)U(h)=U(gh)$. The factors of
+    $U(g)$ slide along the bent wires:
     \begin{tnmath}
         \[ \tn{ U(g) \\ A } = \frac{\phi(g)}{\sqrt D}\,\tn{ W_g^{T} & W_g^{-1} : gate, yellow \\ \lrcorner & \llcorner }
             = \frac{\phi(g)}{\sqrt D}\,\tn{ W_g & \lrcorner & \llcorner & W_g^{-1} } \]
     \end{tnmath}
-
-    So $\rho$ itself realizes
-    (\ref{eq:spt_character_twist}). Any other realization gives another gauge for the action
-    $\phi(g)^{-1}U(g)$ of the injective tensor $A$, and its factor system is
-    cohomologous by
-    Lemma~\ref{thm:cocycle_gauge_independence}. When $\rho$ is unitary, so are
-    $W_g^T\otimes W_g^\dagger$ and its multiple by the unit-modulus
-    scalar $\phi(g)$.
+    So $\rho$ realizes (\ref{eq:spt_character_twist}). Another realization is another gauge for the injective $A$, with a
+    cohomologous factor system (Lemma~\ref{thm:cocycle_gauge_independence}). For unitary $\rho$, $W_g^T\otimes W_g^\dagger$ is
+    unitary.
 \end{proof}
 
 \begin{lemma}[The SPT fixed point of a character and cocycle class]
@@ -961,14 +909,9 @@ virtual factor system \cite{gap:rmp_spt_fixed_point_onsite_scope}.
 
 \begin{proof}\leanok
     \uses{thm:spt_fixed_point_class}
-    Let $\bar\omega=\omega/|\omega|$ be the pointwise phase of $\omega$, which is
-    cohomologous to $\omega$ because $G$ is finite.
-    The twisted left regular matrices $L_g$ of the inverse cocycle
-    $\bar\omega^{-1}$ are unitary and satisfy $L_gL_h=\bar\omega(g,h)L_{gh}$. Every element $g$ has finite
-    order, so $|\phi(g)|=1$, and
-    $U(g)=\phi(g)(W_g^{T}\otimes W_g^{\dagger})$ is unitary.
-    Lemma~\ref{thm:spt_fixed_point_class} gives the symmetry and shows that every virtual factor system is cohomologous to
-    $\bar\omega$, hence to $\omega$.
+    As $G$ is finite, $\bar\omega=\omega/|\omega|$ is cohomologous to $\omega$, and $|\phi(g)|=1$. The twisted left
+    regular matrices $L_g$ of $\bar\omega^{-1}$ are unitary with $L_gL_h=\bar\omega(g,h)L_{gh}$, so
+    $U(g)=\phi(g)(W_g^{T}\otimes W_g^{\dagger})$ is unitary. Apply Lemma~\ref{thm:spt_fixed_point_class}.
 \end{proof}
 
 \input{chapter/ch12_symmetry_spt_mixed_fixed_points}
@@ -1022,14 +965,10 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
     symmetry of the path acts on the two ground spaces by equivalent representations.
 \end{theorem}
 \begin{proof}\leanok
-    Let $H$ and $K$ have ground energies $E$ and $F$ and let $\|H-K\|<\Delta/2$. The
-    energy of a ground state of $K$ gives $E\le F+\|H-K\|$. A unit ground vector $v$ of
-    $H$ orthogonal to the ground space of $K$ would satisfy
-    $F+\Delta\le\langle v,Kv\rangle\le E+\|H-K\|<F+\Delta$. So the projection onto the
-    ground space of $K$ is injective on that of $H$. By symmetry the dimensions are
-    equal, so this projection is an isomorphism between the two ground spaces. It commutes
-    with every matrix that commutes with $K$. Since the parameter space is connected, any
-    two parameters are joined by finitely many such steps.
+    Let $\|H-K\|<\Delta/2$, with ground energies $E$ and $F$. A unit ground vector $v$ of $H$ orthogonal to the ground
+    space of $K$ would have $F+\Delta\le\langle v,Kv\rangle\le E+\|H-K\|\le F+2\|H-K\|$. So the projection onto the
+    ground space of $K$, which commutes with whatever $K$ does, maps that of $H$ isomorphically. Finitely many steps join
+    two parameters.
 \end{proof}
 
 \begin{definition}[Symmetric gapped phases with several ground states]
@@ -1068,19 +1007,12 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gapped_path_constant_degeneracy,thm:normal_blocks_simultaneous_span,thm:normal_block_sum_parent_gap}
-    By Theorem~\ref{thm:normal_blocks_simultaneous_span} the words of every large length
-    span the product of the matrix algebras. Then the parent Hamiltonian of a family of
-    $s$ tensors has an $s$-dimensional ground space on every ring of at least two blocked
-    sites and a uniform
-    gap\ifftmpsvolume\else\ (Theorem~\ref{thm:normal_block_sum_parent_gap})\fi. So
-    Theorem~\ref{thm:gapped_path_constant_degeneracy} gives $s_0=s_1$.
+    By Theorem~\ref{thm:normal_blocks_simultaneous_span} the parent Hamiltonian of $s$ tensors has an $s$-dimensional
+    ground space and a uniform gap\ifftmpsvolume\else\ (Theorem~\ref{thm:normal_block_sum_parent_gap})\fi, so $s_0=s_1$
+    by Theorem~\ref{thm:gapped_path_constant_degeneracy}.
 
-    Conversely let $s_0=s_1$. For each $x$ take the path of tensors with bond space
-    $\C^{D^0_x}\oplus\C^{D^1_x}$ that joins $A^0_x$ to $A^1_x$ by weights on the two bond
-    summands. Along the path the words still span the product of the matrix algebras, and
-    the parent Hamiltonians have a uniform gap up to the end points. Segments of positive
-    interactions with equal ground spaces lead from the end points to the parent
-    interactions of the two families.
+    Conversely, weights on the summands of $\C^{D^0_x}\oplus\C^{D^1_x}$ join $A^0_x$ to $A^1_x$. The words still span, with
+    a gap uniform up to the end points, where segments of positive interactions with equal ground spaces follow.
 \end{proof}
 
 \begin{theorem}[The two Ising chains are in different phases]
@@ -1100,11 +1032,9 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gapped_path_constant_degeneracy}
-    Take a ring of two blocked sites, that is, $2k$ sites. The symmetry
-    $(\sigma^x)^{\otimes2k}$ fixes $\ket{\pm\cdots\pm}$, so up to the character it acts on the
-    second ground space by a scalar. By Theorem~\ref{thm:gapped_path_constant_degeneracy} it
-    would act on the first ground space by a scalar as well. But it exchanges
-    $\ket{0\cdots0}$ and $\ket{1\cdots1}$.
+    On $2k$ sites $(\sigma^x)^{\otimes2k}$ acts on the second ground space by a scalar, so by
+    Theorem~\ref{thm:gapped_path_constant_degeneracy} it would on the first. But it exchanges $\ket{0\cdots0}$ and
+    $\ket{1\cdots1}$.
 \end{proof}
 
 \begin{theorem}[Parent interaction of product states]
@@ -1132,10 +1062,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gapped_path_constant_degeneracy}
-    On $2k$ sites $g$ multiplies the ground states of the first family by $c^{2k}$. As in
-    Theorem~\ref{thm:ising_chains_different_phases} it would multiply all ground states of the
-    second family by one scalar. Then $(U'_gw_y)^{\otimes2k}$ is a multiple of $w_y^{\otimes2k}$,
-    so $U'_gw_y$ is a multiple of $w_y$. By orthogonality it vanishes, against unitarity.
+    On $2k$ sites $g$ acts on the first family by $c^{2k}$, so as in Theorem~\ref{thm:ising_chains_different_phases} it
+    would act on the second by one scalar, and $U'_gw_y\neq0$, orthogonal to $w_y$, would be a multiple of it.
 \end{proof}
 
 \begin{theorem}[The four phases which break the half turns]
@@ -1162,11 +1090,9 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:product_families_different_phases}
-    Use $R_a$, where $a$ is the axis of the first family. It acts on this family by the scalar
-    $-1$. It maps $\ket{\pm b}$ with $b\neq a$ to an orthogonal vector. In
-    $\ket{\pm z}\otimes\ket{\pm x}$ it maps at least one of the two factors to an orthogonal one,
-    since $a\neq z$ or $a\neq x$. So Theorem~\ref{thm:product_families_different_phases}
-    applies.
+    For the axis $a$ of the first family $R_a$ acts on it by $-1$, but maps $\ket{\pm b}$, $b\neq a$, to an orthogonal vector,
+    hence also $\ket{\pm z}\otimes\ket{\pm x}$, as $a\neq z$ or $a\neq x$. Apply
+    Theorem~\ref{thm:product_families_different_phases}.
 \end{proof}
 
 \begin{definition}[Unitary equivalence up to a phase]
@@ -1199,11 +1125,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:left_canonical_irreducible_same_phase_unitary_gauge,thm:cpsv_normal_separated_eventually_li}
-    The tensor $\sum_jU(g)_{ij}A_k^j$ is again normal and has the same normalization. If it
-    were related to no $A_l$, the vectors of all these tensors would be linearly independent at
-    every large length, against the hypothesis. So it is related to some $A_l$, and by the
-    normalization the gauge can be taken unitary. The label $l=\pi_g(k)$ is unique, since no
-    two tensors of the family are related. Uniqueness also gives $\pi_1=\mathrm{id}$ and
+    The tensor $\sum_jU(g)_{ij}A_k^j$ is normal with the same normalization. If it were related to no $A_l$, all these vectors would
+    be independent at large lengths. So it is related, by a unitary gauge, to exactly one $A_l$, $l=\pi_g(k)$, and
     $\pi_{gh}=\pi_g\pi_h$.
 \end{proof}
 
@@ -1233,10 +1156,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:virtual_rep_injective,lem:projective_rep_from_virtual_covariance}
-    For $h\in H$ the tensor $\sum_jU(h)_{ij}A_{k_0}^j$ is a unitary conjugate of $A_{k_0}^i$
-    times a phase. The phase and, up to a scalar, the unitary are unique because $A_{k_0}$ is
-    normal. Hence the phases form a character and the unitaries, indexed by $h^{-1}$, a
-    projective representation. The element $h=s_{\pi_g(k)}^{-1}gs_k$ fixes $k_0$. So
+    For $h\in H$ the phase is unique, as $A_{k_0}$ is normal, and the unitary up to a scalar. This gives $\chi$ and $V$. For
+    $h=s_{\pi_g(k)}^{-1}gs_k\in H$
     \begin{tnmath}
         \[ \tn{ U(g) \\ U(s_k) \\ A_{k_0} } = \tn{ U(s_{\pi_g(k)}) \\ U(h) \\ A_{k_0} }
             = \chi(h)\,\tn{ & U(s_{\pi_g(k)}) & \\ V_{h^{-1}} & A_{k_0} & V_{h^{-1}}^{-1} }. \]
@@ -1302,10 +1223,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The first two statements keep the data, up to exchange. In the third, the
-    character $\chi_p$ contributes $\chi_p^k$ to the representation on $k$
-    sites, which is absorbed in the character of the definition. In the last,
-    the action on $k$ sites conjugates a product of $k$ matrices by $X_g$.
+    (1) and~(2) keep the data, up to exchange. In~(3) the character of the definition absorbs $\chi_p^k$. In~(4) the action
+    conjugates a product of $k$ matrices by $X_g$.
 \end{proof}
 
 \begin{definition}[Continuous matrix product realization of the ground lines]
@@ -1392,12 +1311,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Blocking raises each scalar to the blocking length and preserves
-    bond conjugation. Physical inclusion commutes with both operations.
-    Invertible bond conjugation preserves the periodic vector, while
-    nonzero scalar rescaling preserves its line and every local
-    ground space. Thus the included canonical parents agree and the
-    endpoint vector lines agree.
+    Blocking raises $c_j$ to a power and keeps the bond conjugation. Both changes commute with inclusion and preserve local ground
+    spaces and the periodic line.
 \end{proof}
 
 \begin{lemma}[Reversal of a symmetric gapped path]
@@ -1434,9 +1349,7 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Traverse the first path on the first half of the interval and
-    the second on the second half. Every interaction belongs to one of the original
-    paths.
+    Traverse the first path on half of the interval and the second on the other.
 \end{proof}
 
 \begin{lemma}[Order and interpolation of periodic Hamiltonians]
@@ -1476,9 +1389,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    A gauge transformation preserves the open-boundary MPS space, so this space is invariant under
-    $U^{\otimes L}$, and its orthogonal projection commutes with $U^{\otimes L}$. Hence each cyclic translate of the complementary
-    projection commutes with $U^{\otimes N}$.
+    A gauge transformation preserves the open-boundary MPS space, so its orthogonal projection commutes with
+    $U^{\otimes L}$.
 \end{proof}
 
 \begin{definition}[Ordered interactions with common periodic ground spaces]
@@ -1500,11 +1412,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_periodic_hamiltonian_order,thm:common_kernel_spectral_gap_interpolation}
-    In $H_N(h_\gamma)=H_N(a)+\gamma(H_N(b)-H_N(a))$ the added term is positive
-    and annihilates the ground space of $H_N(a)$, so the kernel and the
-    lower bound on its orthogonal complement are retained.
-    Convexity bounds the local norm by one, and Hermiticity, continuity and
-    symmetry are clear for an affine path.
+    In $H_N(h_\gamma)=H_N(a)+\gamma(H_N(b)-H_N(a))$ the last term is positive and annihilates the ground space, so kernel
+    and gap remain. The norm is convex.
 \end{proof}
 
 \begin{lemma}[A continuous unit bond interpolation]
@@ -1539,9 +1448,7 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The two blocks have disjoint support, so the squared norm of the
-    coefficient matrix is $D_0(1-\gamma)^2+D_1\gamma^2>0$. The entries and the
-    normalization factor are continuous in $\gamma$.
+    The two blocks have disjoint support, so the squared norm is $D_0(1-\gamma)^2+D_1\gamma^2>0$.
 \end{proof}
 
 \begin{lemma}[Symmetry of the interpolating bond]
@@ -1658,11 +1565,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Operators on distinct bonds commute, so in the square
-    of the sum each diagonal term is the projection itself and each
-    off-diagonal term is nonnegative. The product of the
-    complementary projections is the projection onto
-    $\eta^{\otimes N}$.
+    The $h_i$ commute, so $h_ih_j\ge0$ and $H_N^2=\sum_ih_i+\sum_{i\ne j}h_ih_j\ge H_N$. The product of the $1-h_i$ is the
+    projection onto $\eta^{\otimes N}$.
 \end{proof}
 
 \begin{lemma}[Spectral gap in independent-bond coordinates]
@@ -1685,12 +1589,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The penalty is an orthogonal projection, and
-    $H_N(\eta)$ is a sum of such. Its kernel contains $\eta^{\otimes N}\neq0$, and by
-    Lemma~\ref{thm:spt_bond_product_parent_gap} an eigenvalue satisfies
-    $0\leq\lambda\leq\lambda^2$. The entries of the penalty are products of a bond
-    coefficient and a conjugate coefficient, which depend continuously on
-    $\gamma$.
+    $H_N(\eta)$ is a sum of projections that annihilate $\eta^{\otimes N}$, and $0\leq\lambda\leq\lambda^2$ by
+    Lemma~\ref{thm:spt_bond_product_parent_gap}. The entries of the penalty are continuous in $\gamma$.
 \end{proof}
 
 \begin{lemma}[Spectral gap of the physical bond parent Hamiltonian]
@@ -1753,9 +1653,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:spt_bond_interpolation_symmetry} the bond vector is invariant,
-    so its projection commutes with the bond action, and
-    Lemma~\ref{thm:spt_bond_regrouping_symmetry} carries the bond action to the on-site action.
+    The bond vector is invariant by Lemma~\ref{thm:spt_bond_interpolation_symmetry};
+    Lemma~\ref{thm:spt_bond_regrouping_symmetry} carries the bond action to the sites.
 \end{proof}
 
 \begin{lemma}[The interpolating interaction of the direct-sum fixed points]
@@ -1782,10 +1681,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:spt_two_site_bond_interaction} the sum of the translates is the independent-bond parent
-    Hamiltonian in physical coordinates. Its spectrum is that of
-    Lemma~\ref{thm:spt_physical_bond_parent_spectrum}, and its symmetry is
-    Lemma~\ref{thm:spt_physical_bond_parent_symmetry}.
+    The translates sum to the independent-bond Hamiltonian (Lemma~\ref{thm:spt_two_site_bond_interaction}), with the spectrum of
+    Lemma~\ref{thm:spt_physical_bond_parent_spectrum} and the symmetry of Lemma~\ref{thm:spt_physical_bond_parent_symmetry}.
 \end{proof}
 
 \begin{lemma}[Weighted matrix-unit MPS as a product of bonds]
@@ -1811,9 +1708,7 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The trace of a cyclic product of matrix units vanishes unless each
-    column index equals the next row index, and then it is the
-    product of the diagonal weights.
+    A cyclic product of matrix units has trace zero unless adjacent indices agree; then the weights multiply.
 \end{proof}
 
 \begin{lemma}[Canonical parent interaction of the SPT fixed point]
@@ -1897,11 +1792,9 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The two-site boundary vector $(W_t)_{aa}(W_t)_{bc}X_{da}$ has $\eta_t$
-    on the middle registers, so Lemma~\ref{thm:spt_middle_bond_contraction} applies.
-    By Lemma~\ref{thm:spt_weighted_matrix_unit_bond_product} regrouping carries $\eta_t^{\otimes N}$ to
-    the periodic MPS, which spans the unique ground line of the
-    independent-bond Hamiltonian.
+    The boundary vector $(W_t)_{aa}(W_t)_{bc}X_{da}$ has $\eta_t$ on the middle registers, so
+    Lemma~\ref{thm:spt_middle_bond_contraction} applies. By Lemma~\ref{thm:spt_weighted_matrix_unit_bond_product}
+    $\eta_t^{\otimes N}$ regroups to the periodic MPS.
 \end{proof}
 
 \begin{lemma}[Canonical parents under physical isometries]
@@ -1955,10 +1848,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{definition}
 
 \begin{proof}\leanok
-    The columns of $J_e$ are distinct coordinate vectors, so multiplication
-    by $J_e$ and $J_e^\dagger$ selects columns and rows. Since
-    $E_e^\dagger E_e=I$, every original letter is a linear combination
-    of the embedded letters, which therefore span the full matrix algebra.
+    The columns of $J_e$ are distinct coordinate vectors. As $E_e^\dagger E_e=I$, the original letters are combinations of
+    the embedded ones.
 \end{proof}
 
 \begin{tntensors}
@@ -2049,11 +1940,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{definition}
 
 \begin{proof}\leanok
-    The endpoint weight is $D_j^{-1/2}$ on the occupied summand and
-    zero elsewhere, which gives the physical embeddings, and the weighted endpoint has no rows outside that summand.
-    Moreover $(\rho_0\oplus\rho_1)(g)J_{e_j}=J_{e_j}\rho_j(g)$. Now
-    Lemma~\ref{thm:spt_isometric_bond_restriction} gives the
-    periodic vectors and the covariance.
+    The endpoint weight is $D_j^{-1/2}$ on the occupied summand and zero elsewhere. As
+    $(\rho_0\oplus\rho_1)(g)J_{e_j}=J_{e_j}\rho_j(g)$, Lemma~\ref{thm:spt_isometric_bond_restriction} applies.
 \end{proof}
 
 \begin{lemma}[Bond comparison with another canonical parent]
@@ -2075,12 +1963,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Comparing orthogonal projections gives $h_t\leq p_B$.
-    In the isometric restriction case, send a boundary matrix
-    $X$ to $VXV^\dagger$ and use the weighted-tensor annihilation.
-    The bond Hamiltonian's kernel is the line spanned by the periodic
-    vector of $A_t$, hence also by that of $B$. The canonical parent
-    annihilates its own periodic vector.
+    Compare the projections; for an isometric inclusion send $X$ to $VXV^\dagger$. The periodic zero modes are the multiples of the
+    vector of $A_t$, hence of $B$, which its parent annihilates.
 \end{proof}
 
 \subsection{Degeneracy of the entanglement spectrum}
@@ -2274,14 +2158,11 @@ Lemma~\ref{lem:gauge_phase_unique_normal} \cite[Section~III.A]{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since the products $A^{i_1}\cdots A^{i_L}$ span $\MN{D}$, each matrix
-    $YA^{i_1}\cdots A^{i_L}$ is a linear combination of them, with coefficients that are the
-    entries of $O_\ell$:
+    As the products $A^{j_1}\cdots A^{j_L}$ span $\MN{D}$, the entries of $O_\ell$ are coefficients of $YA^{i_1}\cdots A^{i_L}$ in them:
     \begin{tnmath}
         \[ \tn{ O_\ell : gate, green, wide=2 & \\ A & A } = \tn{ Y & A & A }. \]
     \end{tnmath}
-    On the ring $Y$ moves through the trace to the other side of $X$. The right end is
-    treated in the same way.
+    On the ring $Y$ moves through the trace to $X$. The right end is the same.
 \end{proof}
 
 \begin{lemma}[Kramers pairs in the entanglement spectrum]
@@ -2305,22 +2186,14 @@ Lemma~\ref{lem:gauge_phase_unique_normal} \cite[Section~III.A]{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}\leanok
-    In both cases $X^{T}=-X$ and it suffices that $\Lambda X=X\Lambda^{T}$: if
-    $\Lambda\psi=\mu\psi$, then $X\bar\psi$ is an eigenvector for the same
-    eigenvalue, and it is orthogonal to $\psi$ because $X$ is antisymmetric
-    \cite{QICLean2026Blueprint}.
+    In both cases $X^{T}=-X$, so if $\Lambda X=X\Lambda^{T}$, an eigenvector $\psi$ of $\Lambda$ has the partner
+    $X\bar\psi\perp\psi$ \cite{QICLean2026Blueprint}.
 
-    For time reversal, the tensor $B^i=\sum_jP_{ij}\bar A^j$ has the adjoint fixed
-    point $\bar\Lambda=\Lambda^{T}$, since $P$ is unitary. As
-    $B^i=\zeta X^\dagger A^iX$, the matrix $X\Lambda^{T}X^\dagger$ is a fixed
-    point of $\E_A^\dagger$ with the trace of $\Lambda$, hence equals $\Lambda$.
+    For time reversal, $\sum_jP_{ij}\bar A^j=\zeta X^\dagger A^iX$ has the adjoint fixed point $\bar\Lambda=\Lambda^{T}$, so
+    $X\Lambda^{T}X^\dagger$ is a fixed point of $\E_A^\dagger$ with the trace of $\Lambda$, hence $\Lambda$.
 
-    For reflection, transposing $\sum_iA^iA^{i\dagger}=\Id$ gives
-    $\sum_i\overline{A^i}(A^i)^{T}=\Id$. Substituting the symmetry, one obtains
-    $|\zeta|^2\,\E_A^\dagger(M)=M$ for $M=(XX^\dagger)^{-1}$. The adjoint of a
-    unital map preserves the trace, so $|\zeta|=1$ and $\Lambda=aM$ for a scalar
-    $a$. Since $X$ and $X^{-1}$ are antisymmetric, both $MX$ and $XM^{T}$ equal
-    $(X^{-1})^\dagger$.
+    For reflection, the transpose of $\sum_iA^iA^{i\dagger}=\Id$ gives $|\zeta|^2\,\E_A^\dagger(M)=M$ for $M=(XX^\dagger)^{-1}$. As
+    $\E_A^\dagger$ preserves the trace, $|\zeta|=1$, $\Lambda=aM$ and $MX=XM^{T}=(X^{-1})^\dagger$.
 \end{proof}
 
 \begin{lemma}[Kramers' theorem for spin systems]
@@ -2337,11 +2210,8 @@ Lemma~\ref{lem:gauge_phase_unique_normal} \cite[Section~III.A]{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The matrix $V=v_1\otimes\cdots\otimes v_N$ is unitary and
-    $V^{T}=\prod_k\varepsilon_k\,V=-V$. The symmetry says $HV=VH^{T}$, so
-    $V\bar\psi$ is an eigenvector with the eigenvalue of $\psi$. It is
-    orthogonal to $\psi$ because $V$ is antisymmetric
-    \cite{QICLean2026Blueprint}.
+    $V=v_1\otimes\cdots\otimes v_N$ is unitary with $V^{T}=-V$ and $HV=VH^{T}$, so $V\bar\psi$ is an eigenvector with the
+    eigenvalue of $\psi$, orthogonal to $\psi$ by antisymmetry \cite{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Kramers obstruction]
@@ -2421,9 +2291,8 @@ Lemma~\ref{lem:gauge_phase_unique_normal} \cite[Section~III.A]{Cirac2021Matrix}.
     If $\lambda$ is an eigenvalue of $X\mapsto\sum_iC^iXC^{i\dagger}$, so is $-\lambda$.
 \end{theorem}
 \begin{proof}\leanok
-    The product of two matrices $C^i$ is block diagonal with the blocks $A^iB^j$ and $B^iA^j$. From
-    $C^iZ=-ZC^i$ and $Z^2=\Id$ a word of odd length has trace zero, and $ZX$ is an eigenvector with
-    eigenvalue $-\lambda$ if $X$ is one with eigenvalue $\lambda$.
+    $C^iC^j$ is block diagonal with blocks $A^iB^j$ and $B^iA^j$. As $C^iZ=-ZC^i$ and $Z^2=\Id$, words of odd length are
+    traceless, and $ZX$ has eigenvalue $-\lambda$ if $X$ has $\lambda$.
 \end{proof}
 
 \begin{theorem}[Invariant subspaces of a tensor with a two-site unit cell]
@@ -2437,16 +2306,13 @@ Lemma~\ref{lem:gauge_phase_unique_normal} \cite[Section~III.A]{Cirac2021Matrix}.
     they have none if the vectors of the two cells differ on some ring.
 \end{theorem}
 \begin{proof}\leanok
-    An invariant subspace $V\subseteq\C^D\oplus\C^D$ is invariant under the block-diagonal products
-    of two letters. The cells act irreducibly, so the two projections of $V$ and its intersections
-    with the two summands are zero or everything. If an intersection is a whole summand, a nonzero
-    letter $A^i$ or $B^i$ maps it to a nonzero subspace of the other one, and $V$ is everything. If
-    a projection is zero, $V=0$. Otherwise $V=\{(x,Xx)\}$ for an invertible $X$, and
-    $C^i(x,Xx)=(A^iXx,B^ix)$ lies in $V$ if and only if $B^i=XA^iX$. In that case
+    Products of two letters act irreducibly on each summand, and nonzero letters exchange the summands, so a nontrivial
+    invariant subspace is $\{(x,Xx)\}$ with $X$ invertible. As $C^i(x,Xx)=(A^iXx,B^ix)$, invariance means $B^i=XA^iX$, and
+    then
     \begin{tnmath}
         \[ \tn{ B & A } = \tn{ X & A & X & A } = \tn{ X & A & B & X^{-1} }, \]
     \end{tnmath}
-    so the two cells have the same vectors.
+    so the vectors of the two cells agree.
 \end{proof}
 
 The review says without a condition that~(\ref{eq:two_site_cell}) has no invariant subspace. It
@@ -2494,13 +2360,9 @@ $\{(x,x)\}$.
 
 \begin{proof}\leanok
     \uses{thm:virtual_symmetry_eq,thm:anticommuting_physical_obstruction}
-    In $\mathrm{SU}(2)$ one has
-    $(i\sigma_x)(i\sigma_z)=(-\Id)(i\sigma_z)(i\sigma_x)$, so $U(i\sigma_x)$ and
-    $U(i\sigma_z)$ anticommute.  If $A$ were invariant up to phases,
-    Lemma~\ref{thm:virtual_symmetry_eq} would give virtual gauges for both, which
-    Lemma~\ref{thm:anticommuting_physical_obstruction} rules out.  The source
-    argues instead through the alternation of integer and half-integer virtual
-    spins.
+    As $(i\sigma_x)(i\sigma_z)=(-\Id)(i\sigma_z)(i\sigma_x)$, $U(i\sigma_x)$ and $U(i\sigma_z)$ anticommute. By
+    Lemma~\ref{thm:virtual_symmetry_eq} both would have virtual gauges, which
+    Lemma~\ref{thm:anticommuting_physical_obstruction} rules out.
 \end{proof}
 
 \begin{theorem}[Integer filling of a uniform normal state]
@@ -2517,17 +2379,13 @@ $\{(x,x)\}$.
 
 \begin{proof}\leanok
     \uses{lem:gauge_phase_unique_normal}
-    Let $\zeta$ be a primitive $q$-th root of unity and $Z_q=\operatorname{diag}(\zeta^{n_i})$, so that
-    $Z_q^q=\Id$. The tensors $A^i$ and $\zeta^{n_i}A^i$ are normal
-    and have proportional vectors at infinitely many lengths. Hence there are
-    $X\in\GL_D(\C)$ and $c\ne0$ with the first equation, and $q$ applications of it give the second:
+    Let $\zeta$ be a primitive $q$-th root of unity and $Z_q=\operatorname{diag}(\zeta^{n_i})$. The normal tensors $A^i$ and
+    $\zeta^{n_i}A^i$ have proportional vectors at infinitely many lengths, so for some $X\in\GL_D(\C)$ and $c\ne0$
     \begin{tnmath}
         \[ \tn{ Z_q \\ A } = c\,\tn{ X & A & X^{-1} } \qquad\qquad \tn{ A } = c^q\,\tn{ X^q & A & X^{-q} } \]
     \end{tnmath}
-    Lemma~\ref{lem:gauge_phase_unique_normal} gives $c^q=1$. On $qM$ sites the two vectors differ by
-    the factor $\zeta^{pM}$ and also by $c^{qM}=1$. The vectors of a normal tensor are nonzero at all
-    large lengths, so $\zeta^{pM}=1$ for two consecutive values of $M$. Hence $\zeta^p=1$ and
-    $q\mid p$.
+    as $Z_q^q=\Id$, and $c^q=1$ by Lemma~\ref{lem:gauge_phase_unique_normal}. As the vectors on $qM$ sites are nonzero for all large
+    $M$, $\zeta^{pM}=c^{qM}=1$ and $\zeta^p=1$.
 \end{proof}
 
 \begin{theorem}[Alternation of integer and half-integer virtual spins]
@@ -2550,11 +2408,9 @@ $\{(x,x)\}$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Since $V(-\Id)^2=\Id$ and $-\Id$ is central, $P_\pm$ are complementary projectors that commute
-    with $V$. For $g=-\Id$ the covariance is
+    As $V(-\Id)^2=\Id$ and $-\Id$ is central, $P_\pm$ are complementary projectors that commute with $V$. For $g=-\Id$
     \begin{tnmath}
         \[ -\,\tn{ A } = \tn{ V(-\Id) & A & V(-\Id)^{-1} }, \]
     \end{tnmath}
-    so $A^i$ anticommutes with
-    $V(-\Id)$. If $P_+=0$, then $P_-=\Id$ and $A^i=A^iP_-=P_+A^i=0$; the other case is the same.
+    so $A^iP_\pm=P_\mp A^i$. If $P_\pm=0$, then $A^i=A^iP_\mp=P_\pm A^i=0$.
 \end{proof}

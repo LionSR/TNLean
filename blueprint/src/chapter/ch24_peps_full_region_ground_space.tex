@@ -49,9 +49,8 @@ A term on this region acts on the entire graph.
 
 \begin{proof}\leanok
     \uses{thm:peps_full_region_range,thm:peps_region_parent_frustration_free,thm:peps_region_parent_common_kernel}
-    The full-region condition forces a vector into
-    $\operatorname{span}\{\psi\}$, and $\psi$ satisfies every regional
-    condition. The kernel of a positive parent Hamiltonian is the common regional ground space.
+    The full region leaves only $\operatorname{span}\{\psi\}$, and $\psi$ satisfies every condition. The kernel is the common
+    ground space, as the terms are positive.
 \end{proof}
 
 \begin{lemma}[Canonical projectors and their unit gap]%
@@ -77,9 +76,6 @@ A term on this region acts on the entire graph.
 \end{lemma}
 
 \begin{proof}\leanok
-    The canonical interaction is the orthogonal projector onto
-    $\mathcal G_R^\perp$. Tensoring with the identity and
-    permuting the physical coordinates preserve idempotence
-    and positivity. The range of an orthogonal projection is
-    the orthogonal complement of its kernel, and there it is the identity.
+    $P_R$ is the orthogonal projector onto $\mathcal G_R^\perp$. Its extension by the identity is an orthogonal projector too,
+    and the identity on its range.
 \end{proof}

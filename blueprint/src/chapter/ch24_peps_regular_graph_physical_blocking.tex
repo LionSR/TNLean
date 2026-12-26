@@ -24,12 +24,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The average of the unitary representation is self-adjoint.
-    Local $G$-isometry gives $T^*T=cP_\rho$ for some $c>0$.
-    Consequently $JT=\sqrt c\,P_\rho$. For $x=Tu$ and $y=Tv$, both
-    $\langle Jx,Jy\rangle$ and $\langle x,y\rangle$ equal
-    $c\langle u,P_\rho v\rangle$. Restriction of the same linear map to the
-    range, with its induced inner product, gives the stated isometry.
+    Local $G$-isometry gives $T^*T=cP_\rho$ with $c>0$. For $x=Tu$ and $y=Tv$ both inner products are
+    $c\langle u,P_\rho v\rangle$.
 \end{proof}
 
 \begin{definition}[Regular bond bundles and relative-coordinate factorization]%
@@ -135,20 +131,11 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_dependent_projector_expansion,thm:peps_dependent_incidence_sums,def:peps_regular_graph_bond_blocking}
-    Bijectivity of each vertex-local coordinate permutation gives
-    $U_v^*U_v=I$ and $U_vU_v^*=I$, identifies $U$ with $\bigotimes_v U_v$ up to
-    regrouping, and implies inner-product preservation on the full space.
-    Changing variables via the incidence bijection and applying
-    Lemma~\ref{thm:peps_dependent_incidence_sums} evaluates
-    $\langle B_K,B_K\rangle=\prod_e|G|^{|K(e)|}$, so $\|\Omega_K\|=1$;
-    splitting each edge factor over $k\in K(e)$ gives the product of unit
-    maximally entangled vectors $\Omega_{|G|}$. Expanding $\Psi_{K,h}$ and
-    $\Psi_{0,h}$ by Lemma~\ref{thm:peps_dependent_projector_expansion} places
-    the matrix $M^{(e)}_{q_{h(e)}h_eq_{t(e)}^{-1}}$ on each edge $e$.
-    Substituting the relative-coordinate matrix identity
-    (\ref{eq:peps_bundle_entry}) on every edge extracts the $q$- and
-    $h$-independent factor $\delta_{\tau_{e,+},\tau_{e,-}}$ outside the
-    vertex-label sum, yielding (\ref{eq:peps_multigraph_canonical_sep}).
+    $U$ is up to regrouping the product of the $U_v$, which permute coordinates.
+    Lemma~\ref{thm:peps_dependent_incidence_sums} gives $\langle B_K,B_K\rangle=\prod_e|G|^{|K(e)|}$.
+    Lemma~\ref{thm:peps_dependent_projector_expansion} puts $M^{(e)}_{q_{h(e)}h_eq_{t(e)}^{-1}}$ on the edge
+    $e$, and (\ref{eq:peps_bundle_entry}) extracts $\delta_{\tau_{e,+},\tau_{e,-}}$, independent of $q$ and
+    $h$.
 \end{proof}
 
 \begin{lemma}[Unitary incident action and multigraph support transport]%
@@ -177,14 +164,9 @@
 
 \begin{proof}\leanok
     \uses{def:peps_regular_graph_bond_blocking,thm:peps_dependent_product_calculus}
-    On both head and tail incidences, simultaneous left translation yields the
-    indicator $\delta_{\sigma_p,g\eta_p}$, so multiplying over $p\in I_v$
-    permutes the local virtual basis and preserves inner products. Writing
-    $\mathcal N_A(B)=(\bigotimes_vT_v)\bigl(\sum_\beta w_B(\beta)\delta_{R\beta}\bigr)$
-    exhibits membership in $S$. By multiplicativity and adjoint compatibility
-    of the finite Kronecker product, the local Gram identities imply
-    $(\mathcal F\mathcal T)^*(\mathcal F\mathcal T)=\mathcal T^*\mathcal T$,
-    preserving all inner products on $S$.
+    At each half-edge translation gives $\delta_{\sigma_p,g\eta_p}$, so $W_v(g)$ permutes the basis. The state
+    $(\bigotimes_vT_v)\bigl(\sum_\beta w_B(\beta)\delta_{R\beta}\bigr)$ lies in $S$. The local Gram identities
+    multiply to the one for $\bigotimes_vF_vT_v$.
 \end{proof}
 
 \begin{definition}[Multigraph physical disentangler for $G$-isometric sites]%
@@ -247,26 +229,15 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_g_isometric_support_coordinates,lem:peps_regular_multigraph_support_tools,thm:peps_dependent_physical_contraction,thm:peps_dependent_projector_expansion,lem:peps_regular_multigraph_canonical_blocking}
-    Composing the Kronecker product $\bigotimes_vJ_v$ with the factorization of
-    $U$ in Lemma~\ref{lem:peps_regular_multigraph_canonical_blocking} expresses
-    $\mathcal D$ as $\bigotimes_v(U_vJ_v)$ up to regrouping. At each vertex,
-    Lemma~\ref{thm:peps_g_isometric_support_coordinates} applied with the
-    unitarity from Lemma~\ref{lem:peps_regular_multigraph_support_tools} yields
-    $c_v>0$ such that $J_vT_v=\sqrt{c_v}\,\Pi_v$ (where $\Pi_v$ is the
-    averaging projector of the incident representation) and $J_v$ preserves
-    inner products on $\operatorname{ran}T_v$. Evaluating on columns of $T_v$ gives
-    $(J_vT_v)^*(J_vT_v)=T_v^*T_v$, so
-    Lemma~\ref{lem:peps_regular_multigraph_support_tools} and unitarity of $U$
-    show that $\mathcal D$ preserves all inner products on $S$ and restricts to
-    the Hilbert-space isometry $I$. For every $h:\mathcal E\to G$,
-    Lemma~\ref{lem:peps_regular_multigraph_support_tools} places
-    $\Psi_{A,h}\in S$; commuting $\bigotimes_vJ_v$ through the multigraph
-    contraction via Lemma~\ref{thm:peps_dependent_physical_contraction} and
-    pulling out $\prod_v\sqrt{c_v}$ via
-    Lemma~\ref{thm:peps_dependent_projector_expansion} maps $\Psi_{A,h}$ to
-    $(\prod_v\sqrt{c_v})\Psi_{K,h}$, after which
-    Lemma~\ref{lem:peps_regular_multigraph_canonical_blocking} gives
-    (\ref{eq:peps_multigraph_physical_sep}).
+    $\mathcal D$ is $\bigotimes_v(U_vJ_v)$ up to regrouping by
+    Lemma~\ref{lem:peps_regular_multigraph_canonical_blocking}. By
+    Lemmas~\ref{thm:peps_g_isometric_support_coordinates}
+    and~\ref{lem:peps_regular_multigraph_support_tools}, $J_vT_v=\sqrt{c_v}\,\Pi_v$ with $c_v>0$ and the
+    averaging projector $\Pi_v$, and $(J_vT_v)^*(J_vT_v)=T_v^*T_v$. So $\mathcal D$ is isometric on $S$, which
+    contains $\Psi_{A,h}$. Lemmas~\ref{thm:peps_dependent_physical_contraction}
+    and~\ref{thm:peps_dependent_projector_expansion} give
+    $(\bigotimes_vJ_v)\Psi_{A,h}=(\prod_v\sqrt{c_v})\Psi_{K,h}$; insert this into
+    (\ref{eq:peps_multigraph_canonical_sep}).
 \end{proof}
 
 \begin{corollary}[Coherent superpositions of multigraph edge closures]%
@@ -293,12 +264,9 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_multigraph_physical_blocking,lem:peps_regular_multigraph_canonical_blocking,thm:peps_twisted_two_by_two_fixed_point}
-    Apply the coherent-superposition lemma for a uniform tensor-product
-    isometry with the positive scalar $R$, the unit-norm identity
-    $\|\Omega_K\|=1$ from
-    Lemma~\ref{lem:peps_regular_multigraph_canonical_blocking}, and the
-    closure-independent isometry $I$ of
-    Theorem~\ref{thm:peps_regular_multigraph_physical_blocking}.
+    Apply the coherent-superposition lemma for a uniform tensor-product isometry to $I$ of
+    Theorem~\ref{thm:peps_regular_multigraph_physical_blocking}, with $\|\Omega_K\|=1$
+    (Lemma~\ref{lem:peps_regular_multigraph_canonical_blocking}).
 \end{proof}
 
 On the scope of these statements see \cite{gap:scp10_general_group_physical_blocking}. The

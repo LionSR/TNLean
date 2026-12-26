@@ -49,15 +49,10 @@ The target and prefix entropy estimates of the source at exponent $e_*$ are assu
     
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The lower bound for the rounded band count gives the
-    first inequality in (\ref{eq:final_scalar_a}). For the second,
-    $n^\mu/2\leq m$ and $8Km\leq L\leq n^{1-\ell}$ give
-    $K\leq n^{1-\ell-\mu}$. The negative logarithm is bounded by
-    $z^{-1}-1\leq2n^{-100}$. Applying the same logarithmic inequality
-    to $1-t$ gives $h(t)\leq t(1-\log t)$. Substitute
-    $\tau=n^{-1/4000}$ and (\ref{eq:final_scalar_a}).
+\begin{proof}\leanok
+    The lower bound for the rounded band count gives the bound on $a$. As $n^\mu/2\leq m$ and
+    $8Km\leq L\leq n^{1-\ell}$, $K\leq n^{1-\ell-\mu}$, which bounds $a^{-1}$. Moreover
+    $-\log z\le z^{-1}-1\leq2n^{-100}$ and $h(t)\leq t(1-\log t)$; put $t=\tau$.
 \end{proof}
 
 \begin{definition}[Complete post-replica scalar error]
@@ -110,19 +105,12 @@ The target and prefix entropy estimates of the source at exponent $e_*$ are assu
     
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:arealaw-final-sharp-scales,def:arealaw-final-sharp-error}
-    The source entropy inputs give
-    $S_t\leq(C_e+1)n^{1+e_*}$ and
-    $B_{\rm sh}\leq2(C_e+1)n^{1+e_*}$.
-    Also $nD\leq2n^{1+e_*}$ since $\kappa\leq e_*$, and
-    $c\leq3n^{3/5}$. These give the first two terms.
-    The third is (\ref{eq:final_scalar_mass_binary}).
-    The marginal bound and $a$ upper bound give the fourth.
-    The quantitative mass loss gives the fifth, while $2c$
-    gives the sixth. Finally $\sqrt t\leq\sqrt{C_{\rm tr}}n^{-250}$
-    and $d_X\leq(1+C_{\dim})n^2$ give the trace correction.
+    The entropy inputs give $S_t\leq(C_e+1)n^{1+e_*}$ and $B_{\rm sh}\leq2(C_e+1)n^{1+e_*}$; with
+    $nD\leq2n^{1+e_*}$, as $\kappa\leq e_*$, and $c\leq3n^{3/5}$ these are the first two terms. The others are
+    (\ref{eq:final_scalar_mass_binary}), the marginal bound with $a\le C_an^{-0.74994}$, the mass loss, $2c$, and
+    the trace correction with $\sqrt t\leq\sqrt{C_{\rm tr}}n^{-250}$ and $d_X\leq(1+C_{\dim})n^2$.
 \end{proof}
 
 \begin{lemma}[Uniform final power absorption]

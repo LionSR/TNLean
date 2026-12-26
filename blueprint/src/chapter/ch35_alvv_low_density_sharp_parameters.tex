@@ -50,15 +50,8 @@ The parameters are chosen in Section~\ref{sec:ld_uniform_bandwidth}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:ld_buffered_targets_independent,thm:actual_clipped_polynomial_family,thm:collar_larger_count_base}
-    The scalar residual budgets supply
-    Lemma~\ref{lem:ld_buffered_targets_independent} with comparison loss
-    $\epsilon/100$. The polynomial family at degree $\ell^2$ has
-    collar-adjusted count at most $D^2$.
-    At the two clipped cutoffs, apply the nested Chebyshev construction
-    to the same matrix $B_t$ and the same regional family.
-    The spectral denominator is positive and at most $3t+4\ell$;
-    replacing its numerator $w$ by $g\le w$ weakens suppression, so the
-    supplied filter budget gives (\ref{eq:ld_sharp_actual_suppression}).
-    This retains the polynomial and tensor factors and uses no
-    original-band invariance.
+    The budgets give Lemma~\ref{lem:ld_buffered_targets_independent} with loss $\epsilon/100$. Apply the nested
+    Chebyshev construction at the two clipped cutoffs to $B_t$ and its polynomial family of degree
+    $\ell^2$, with the collar at most $D^2$ operators. The filter budget applies, as the denominator in
+    (\ref{eq:ld_sharp_actual_suppression}) lies in $(0,3t+4\ell]$ and $g\le w$.
 \end{proof}

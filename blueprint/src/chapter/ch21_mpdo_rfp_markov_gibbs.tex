@@ -48,10 +48,8 @@ representation of each spectral projection.
         \[ \tn{ M : trace & M : trace } = \tn{ M : trace }, \qquad\text{so}\qquad
             \omega_m = \frac1Z\;\tn[trace]{ M & \cdots & M & M : trace } \]
     \end{tnmath}
-    and the trace is $Z$ at every positive length. Write $s_m=S(\omega_m)$. Equality of the mutual
-    informations at cuts one and two on the ring of length $m+2$ gives
-    $s_1+s_{m+1}=s_2+s_m$ for $m\ge2$. The increments are constant from
-    length one onward, giving the asserted entropy identity.
+    with trace $Z$ at every positive length. For $s_m=S(\omega_m)$, equal mutual informations at cuts one and
+    two on the ring of length $m+2$ give $s_{m+1}-s_m=s_2-s_1$, $m\ge2$.
 \end{proof}
 
 \begin{lemma}[One commuting bond for all open intervals]
@@ -81,20 +79,15 @@ representation of each spectral projection.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_sal_three_site_eta_structure,thm:mpdo_rfp_implies_sal}
-    Split only the middle of $\omega_3$. Its slices at the two outside
-    pairs of indices have the form $P_{ij}Q_{kl}$ with every $P$ commuting
-    with every $Q$. Set $X=\sum_iP_{ii}$ and $Y=\sum_kQ_{kk}$. The pair
-    slices are $P_{ij}Y$ and $XQ_{kl}$. Take $K,L$ to invert $X,Y$
-    respectively, acting as the identity on the kernels. The support
-    projections of $X,Y$ fix the triple slices because the middle marginal
-    is $XY$. Thus $P_{ij}Q_{kl}=(P_{ij}Y)LK(XQ_{kl})$, which is
+    Split the middle of $\omega_3$: its slices at the outside index pairs are $P_{ij}Q_{kl}$, and every $P$
+    commutes with every $Q$. With $X=\sum_iP_{ii}$, $Y=\sum_kQ_{kk}$ the pair slices are $P_{ij}Y$, $XQ_{kl}$. The
+    middle marginal $XY$ supports the triple slices, so for the inverses $K,L$ of $X,Y$, extended by the
+    identity on the kernels, $P_{ij}Q_{kl}=(P_{ij}Y)LK(XQ_{kl})$:
     \begin{tnmath}
         \[ \tn{ \omega_3 : wide=3 & & } = \tn{ \omega_2 & & | \\ | & L & | \\ | & K & | \\ | & \omega_2 & }. \]
     \end{tnmath}
-    Its adjoint with
-    the indices interchanged gives the commutation on the overlap.
-    Expanding just the first site carries this identity to an arbitrary
-    prefix. Induction on the last pair gives~(\ref{eq:mpdo_open_weights}).
+    The adjoint with the indices interchanged gives the commutation. Expand the first site for any prefix and
+    induct on the last pair for~(\ref{eq:mpdo_open_weights}).
 \end{proof}
 
 \begin{lemma}[Exterior contraction and a fixed insertion]
@@ -116,18 +109,13 @@ representation of each spectral projection.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpdo_open_markov_bond}
-    In~(\ref{eq:mpdo_open_weights}) right multiplication by the missing
-    bond after removing the end weights closes the product. Each of the two
-    right multiplications by a positive matrix has Hermitian input and
-    output. Taking adjoints shows that the multiplier commutes with the
-    input, so conjugation by its positive square root has the same effect.
-    The two conjugations compose to a single Kraus operation.
-    To obtain the insertion, take $m=N+2$ and realign $B$ to
-    $A_{(i,j),(k,l)}=B_{(i,k),(j,l)}$. For $AUA=A$, contract the last
-    and first sites against $U$ in that order. The two exterior bonds
-    become the bond crossing the cut by the identity $AUA=A$. On the
-    left, every slice at the two exterior sites is a closure of the
-    interior word, so the fixed linear combination gives a single insertion.
+    For the operation, remove the end weights in~(\ref{eq:mpdo_open_weights}) and multiply by the missing bond, both from the
+    right. These positive multipliers commute with their input, as input and output are Hermitian, and act as conjugations by
+    their square roots.
+
+    For the insertion let $m=N+2$, $A_{(i,j),(k,l)}=B_{(i,k),(j,l)}$, $AUA=A$. Contracting the last and first
+    sites against $U$, in that order, turns the two exterior bonds into the bond across the cut. On the left
+    every slice at these sites is a closure of the interior word, so this is a single insertion.
 \end{proof}
 
 \begin{lemma}[Recovery of a pair of positive operators]
@@ -147,13 +135,10 @@ representation of each spectral projection.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpdo_proper_markov,lem:mpdo_exterior_contraction}
-    For $N\ge3$ keep the two ends fixed and contract the interior to one
-    site. This commutes with the closing operation, as does the reverse
-    expansion. Every directed pair has marginal $\omega_2$, supported on
-    $B$, so that each local kernel projection has zero expectation. The
-    commuting product then supports $\rho_N$. At $N=2$ use $X_*$ and the
-    identity insertion to pass through one site in both directions.
-    Complete positivity transports support inclusion from three sites.
+    For $N\ge3$ contract the interior to one site, which commutes with the closing operation, as does the
+    reverse expansion. At $N=2$ pass through one site by $X_*$ and the identity insertion. As every directed
+    pair has marginal $\omega_2$, supported on $B$, the commuting product supports $\rho_N$. Complete positivity
+    transports support inclusion from three sites.
 \end{proof}
 
 \subsection{Relative spectra and commutation}
@@ -177,20 +162,14 @@ representation of each spectral projection.
     are at most $d$ distinct positive relative eigenvalues.
 \end{lemma}
 \begin{proof}\leanok
-    Conjugating the forward channel by $G^{1/2}$ at input and $K^{-1/2}$
-    at output gives a unital completely positive map $A$ preserving
-    the faithful weights $f_G(Z)=\tr(GZ)$ and $f_K$. Do the reverse for
-    the other channel. Schwarz inequality in both directions forces
-    equality on each recovered $U$. Polarization gives $A(UZ)=A(U)A(Z)$,
-    so resolvents are transported. Interpolation gives the same conclusion
-    for spectral projections. For $V=A(U)$ put $S=GUG^{-1}$
-    and $T=KVK^{-1}$. The identity $f_K(A(Z)T)=f_G(ZS)$ with $Z=S^\dagger$
-    gives $\|A(S)-T\|_K^2\le\|T\|_K^2-\|S\|_G^2$, where
-    $\|Z\|_G^2=f_G(Z^\dagger Z)$. The reverse inequality for the reverse
-    map forces both squared distances to vanish. Applying the polynomial
-    with roots $k_a/k_b$ to the modular action now gives the ratio claim.
-    For a singular intermediate reference compress to its support before
-    counting the spectrum.
+    Conjugated by $G^{1/2}$ at input and $K^{-1/2}$ at output, the forward channel is a unital completely
+    positive map $A$ preserving the faithful weights $f_G(Z)=\tr(GZ)$ and $f_K$; similarly the other. By the
+    Schwarz inequality in both directions $A(UZ)=A(U)A(Z)$ for recovered $U$, so $A$ transports spectral projections.
+
+    For $V=A(U)$, $S=GUG^{-1}$, $T=KVK^{-1}$, the identity $f_K(A(Z)T)=f_G(ZS)$ with
+    $Z=S^\dagger$ gives $\|A(S)-T\|_K^2\le\|T\|_K^2-\|S\|_G^2$, $\|Z\|_G^2=f_G(Z^\dagger Z)$, and with the reverse
+    inequality $A(S)=T$. Apply the polynomial with roots $k_a/k_b$ to the modular action for the ratios. For
+    the count, compress a singular intermediate reference to its support.
 \end{proof}
 
 \begin{lemma}[Periodic trace bound]
@@ -205,11 +184,8 @@ representation of each spectral projection.
     ratio $a$ satisfies $a^k\in F$ for a fixed finite set $F$, then $a=1$.
 \end{lemma}
 \begin{proof}\leanok
-    For the first assertion isolate any eigenvalue $z$ in the power sum
-    by successive differences $f(n+1)-w f(n)$ over the other distinct
-    eigenvalues $w$. Boundedness gives $|z|\le1$. For the second,
-    eventual vanishing implies nilpotence by the power sums. Distinct
-    positive powers of $a$ are distinct unless $a=1$.
+    Successive differences $f(n+1)-w f(n)$ over the other eigenvalues $w$ isolate an eigenvalue $z$, so
+    $|z|\le1$. Eventually vanishing power sums imply nilpotence. The powers of $a\ne1$ are distinct.
 \end{proof}
 
 \begin{lemma}[Commutation with the ring reference]
@@ -224,22 +200,18 @@ representation of each spectral projection.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpdo_joint_recovery,lem:mpdo_reversible_weights,lem:mpdo_power_traces,thm:mpdo_commuting_bond_positive_eta_decomposition}
-    For nonnegative integers $q$, work on the reference support and form
+    On the reference support, for integers $q\ge0$, let
     \begin{align}
         m_q(N)&=\tr(G_N^q\rho_NG_N^{-q}\rho_N)
         =\sum_{i,j}(g_i/g_j)^q|(\rho_N)_{ij}|^2. \notag
     \end{align}
-    For fixed $q$ the ratios from three sites bound the moment uniformly
-    in $N$. The powers and support inverses of a commuting bond again
-    give commuting bonds. In the incoming and outgoing factors their
-    products have periodic tensors of dimension $d^2$. With those of $G_N^{\pm q}$
+    For fixed $q$ the ratios from three sites bound it uniformly in $N$. Powers and support inverses of a
+    commuting bond are commuting bonds, so
     \begin{tnmath}
         \[ Z^2m_q(N)=\tr(T_q^N), \qquad T_q = \tn[trace=y]{ G_q \\ M \\ G_{-q} \\ M }, \]
     \end{tnmath}
-    and $T_q$ has size $d^4D^2$. Lemma~\ref{lem:mpdo_power_traces} removes
-    the dependence of the bound on $q$. A nonzero entry with $g_i>g_j$
-    contradicts this as $q$ tends to infinity. Hermiticity deals with
-    the reverse order.
+    with $T_q$ of size $d^4D^2$. By Lemma~\ref{lem:mpdo_power_traces} the bound does not depend on $q$. As
+    $q\to\infty$ this excludes $(\rho_N)_{ij}\ne0$ with $g_i>g_j$, hence also with $g_i<g_j$.
 \end{proof}
 
 \begin{theorem}[Uniform Gibbs decomposition for exact fixed points]
@@ -267,29 +239,24 @@ representation of each spectral projection.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:mpdo_exterior_contraction,lem:mpdo_joint_recovery,lem:mpdo_reversible_weights,lem:mpdo_reference_commutation}
-    Take $h=-\log B$ on the support and zero on the kernel.
-    Then $e^{-H_N}$ agrees with $G_N$ on its support. By commutation,
-    $Q_N=e^{H_N}\rho_N$ is the relative operator there and vanishes on
-    the complement. Its positive spectrum is independent of length.
-    The insertion $X_*$ also gives joint recovery through one site, so
-    Lemma~\ref{lem:mpdo_reversible_weights} bounds the count by $d$.
-    For $\lambda\in\Lambda$ evaluate
+    Let $h=-\log B$ on the support and zero on the kernel, so $e^{-H_N}=G_N$ on the support of $G_N$. There
+    $Q_N=e^{H_N}\rho_N$ is the relative operator, and it vanishes on the complement. Its positive spectrum $\Lambda$ is independent
+    of $N$ and, by recovery through one site with $X_*$, has at most $d$ elements
+    (Lemma~\ref{lem:mpdo_reversible_weights}). The projections $P_{\lambda,N}=p_\lambda(Q_N)$,
     \begin{align}
         p_\lambda(t)&=\frac{t}{\lambda}
           \prod_{\nu\in\Lambda\setminus\{\lambda\}}
           \frac{t-\nu}{\lambda-\nu} \notag
     \end{align}
-    at $Q_N$. The zero at the origin removes the kernel. The projections
-    give~(\ref{eq:mpdo_markov_gibbs}) by the spectral theorem. The
-    unitalized channels carry the projections on the reference support
-    to their three-site counterparts, preserving the faithful weights.
-    Hence $\tr(\rho_N P_{\lambda,N})=\lambda\tr(G_3P_{\lambda,3})>0$.
-    The commuting product for $e^{H_N}$ has bond dimension $d^2$. With its tensor $W$
+    give~(\ref{eq:mpdo_markov_gibbs}). The unitalized channels carry them to three sites and preserve the
+    weights, so $\tr(\rho_N P_{\lambda,N})=\lambda\tr(G_3P_{\lambda,3})>0$.
+
+    The product for $e^{H_N}$ has bond dimension $d^2$; with its tensor $W$
     \begin{tnmath}
         \[ Q_N = \frac1Z\;\tn[trace]{ W : mpo, yellow & \cdots & W : mpo, yellow \\ M & \cdots & M }. \]
     \end{tnmath}
-    Take a direct sum of the first $r$ positive powers of this tensor. The boundary of each summand inserts its polynomial
-    coefficient and corresponding power of $Z^{-1}$ once.
+    So $A_\lambda$ is the direct sum of the first $r$ positive powers of this tensor, and the polynomial
+    coefficients and powers of $Z^{-1}$ go to $X_\lambda$.
 \end{proof}
 
 The $\lambda$ in~(\ref{eq:mpdo_markov_gibbs}) multiply a Gibbs operator.
@@ -312,13 +279,9 @@ decomposition and need not be constant here.
     least $d$ coefficients, even on a tail of the lengths.
 \end{lemma}
 \begin{proof}\leanok
-    Use a diagonal virtual tensor with $i+1$ copies of the symbol $(i,i)$,
-    for $0\le i<d$. Tracing out the second letter and the isometry sending
-    $|i\rangle$ to $|ii\rangle$ give the channels on every insertion.
-    The normalized state is diagonal on the constant words $i^N$ with
-    probabilities $p_i$ proportional to $i+1$. These positive eigenvalues
-    are simple. In any such decomposition $H_N$ commutes with the state,
-    so $i^N$ has energy $N e_i$, with $e_i=\langle ii|h|ii\rangle$.
-    Hence $p_i\exp(N e_i)$ belongs to the fixed finite set of coefficients.
-    This forces $e_i=0$ for every $i$, and all $p_i$ belong to the set.
+    Take a diagonal virtual tensor with $i+1$ copies of $(i,i)$, $0\le i<d$; the channels are the trace over
+    the second letter and $|i\rangle\mapsto|ii\rangle$. The normalized state has the simple eigenvalues
+    $p_i\propto i+1$ at the words $i^N$. In any decomposition it commutes with $H_N$, so $i^N$ has
+    energy $N e_i$, $e_i=\langle ii|h|ii\rangle$, and $p_i\exp(N e_i)$ is one of finitely many coefficients
+    for all $N$. So $e_i=0$, and all $p_i$ are among them.
 \end{proof}

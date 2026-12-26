@@ -118,8 +118,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    $Q_A$ is the orthogonal projector onto the complement of the local matrix product space, hence Hermitian. The
-    picture is the commutator of the two parent terms on three sites.
+    $Q_A$ is an orthogonal projector, and the picture is the commutator of the two parent terms.
 \end{proof}
 
 \begin{lemma}[Spatial block actions of the two-site parent interaction]%
@@ -204,16 +203,14 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $\widetilde B=(U\otimes U)^*B(U\otimes U)$ in the coordinates of the spatial decomposition for the two
-    overlapping placements of $B$. Its matrix entries vanish unless both the left and the right sector labels
-    agree. For sectors $q,h$ and unit vectors $l_0\in\mathcal H_{q,l}$ and $r_0\in\mathcal H_{h,r}$ put
+    In the spatial decomposition $\widetilde B=(U\otimes U)^*B(U\otimes U)$ is diagonal in the left and right sector labels. For unit
+    vectors $l_0\in\mathcal H_{q,l}$ and $r_0\in\mathcal H_{h,r}$ put
     \begin{tnmath}
         \[ \tn[down={{q,r},{h,l}}]{ \eta_{q,h} & } =
             \tn[down={{q,r},{h,l}}]{ \langle l_0| & | & | & \langle r_0| \\ \widetilde B & & & \\ |l_0\rangle & | & | & |r_0\rangle }. \]
     \end{tnmath}
-    The left block action makes the right outer factor an identity and the right block action the left one, so
-    $\eta_{q,h}$ does not depend on $l_0,r_0$ and gives the stated direct sum. As a compression of
-    $\widetilde B\geq0$ it is positive semidefinite.
+    By the two block actions the outer factors are identities, so $\eta_{q,h}$ does not depend on $l_0,r_0$ and gives the direct sum. It
+    compresses $\widetilde B\geq0$.
 \end{proof}
 
 \begin{lemma}[Sector graph of a commuting parent interaction]
@@ -234,12 +231,10 @@
 
 \begin{proof}\leanok
     \uses{thm:commuting_positive_interaction_symmetric_spatial_form}
-    The complement $\Id-Q_A$ of the parent interaction is an orthogonal projector whose overlapping placements
-    commute. Lemma~\ref{thm:commuting_positive_interaction_symmetric_spatial_form} writes
-    $(U\otimes U)^*(\Id-Q_A)(U\otimes U)$ as the direct sum of the blocks
-    $\Id_{q,l}\otimes\eta_{q,h}\otimes\Id_{h,r}$ with $\eta_{q,h}\geq0$. The sum is idempotent, so every block is,
-    and at fixed unit vectors in the two outer factors $\eta_{q,h}^2=\eta_{q,h}$. These orthogonal projectors are
-    the edge projections.
+    $\Id-Q_A$ is an orthogonal projector with commuting overlapping placements, so by
+    Lemma~\ref{thm:commuting_positive_interaction_symmetric_spatial_form} $(U\otimes U)^*(\Id-Q_A)(U\otimes U)$ is the direct sum of the
+    $\Id_{q,l}\otimes\eta_{q,h}\otimes\Id_{h,r}$ with $\eta_{q,h}\geq0$. As it is idempotent, $\eta_{q,h}^2=\eta_{q,h}$; these are the
+    edge projections.
 \end{proof}
 
 \begin{lemma}[Ordered-cycle ground-space dimension formula]
@@ -263,13 +258,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The translated parent interactions commute, so the product of their complementary projectors is the projector
-    onto $\ker H_N$. In sector coordinates it is block diagonal, and its block $(a_0,\ldots,a_{N-1})$ is
+    As the translates commute, the complementary projectors multiply to the projector onto $\ker H_N$. Its block
+    $(a_0,\ldots,a_{N-1})$ is
     \begin{tnmath}
         \[ \tn[down={{a_0,l},{a_0,r},{a_1,l},{a_1,r},{a_2,l}}]{ | & P_{a_0,a_1} & & P_{a_1,a_2} & & \cdots } \]
     \end{tnmath}
-    where the left factor of site $0$ belongs to $P_{a_{N-1},a_0}$. Its trace is the product of the ranks, which
-    is zero if an edge is missing.
+    closed by $P_{a_{N-1},a_0}$ at site $0$, with trace the product of the ranks.
 \end{proof}
 
 \begin{lemma}[Period-two ordered-cycle ground-space dimension formula]

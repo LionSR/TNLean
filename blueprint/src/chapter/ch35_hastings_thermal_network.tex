@@ -67,19 +67,11 @@ purification.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:hastings_product_form_network}
-    If some $I_{v_0}$ is empty, then both the global index sum and every term
-    of the network contraction vanish because the factor at $v_0$ is zero.
-    Otherwise, contracting the identity bond matrices equates the head and tail
-    labels of each edge $e\in E_{\mathrm{near}}$, leaving a sum over edge
-    assignments $\gamma$. Expanding the product of the local sums and
-    exchanging the two summations gives a sum over index assignments
-    $\alpha\in\prod_v I_v$ and edge assignments $\gamma$, in which a term
-    vanishes unless $\gamma(e)=\alpha(\mathrm{tail}(e))$ for every edge $e$.
-    For this $\gamma$ the incoming head labels at $v$ are the $\alpha_j$ with
-    $j\ne v$ and $\mathrm{near}(v,j)$, so that
-    $F_v(\widetilde\alpha)=F_v(\alpha)$ by locality. The sum is therefore
-    $\sum_\alpha\bigl(\prod_v F_v(\alpha)\bigr)\prod_v\rho_v(\alpha_v)_{\tau_v\sigma_v}
-        =\rho_{\tau\sigma}$.
+    If some $I_{v_0}$ is empty, both sides vanish. Otherwise the identity bond matrices leave a sum over
+    $\alpha\in\prod_v I_v$ and edge assignments $\gamma$, nonzero only for $\gamma(e)=\alpha(\mathrm{tail}(e))$. The
+    incoming labels at $v$ are then the $\alpha_j$ with $j\ne v$ and $\mathrm{near}(v,j)$, so
+    $F_v(\widetilde\alpha)=F_v(\alpha)$ by locality, and the sum is
+    $\sum_\alpha\bigl(\prod_v F_v(\alpha)\bigr)\prod_v\rho_v(\alpha_v)_{\tau_v\sigma_v}=\rho_{\tau\sigma}$.
 \end{proof}
 
 \begin{lemma}[Operator network for the truncated thermal operator]
@@ -110,12 +102,10 @@ purification.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:hastings_product_form_network_contraction}
-    Apply Lemma~\ref{lem:hastings_product_form_network_contraction} to the
-    local-index matrix product forms of $\rho_{\mathrm{trunc}}(\beta,l)^m$
-    established in the companion
-    volume~\cite[``The high-temperature cluster expansion'']{QICLean2026Blueprint},
-    whose edge bond dimensions equal the site index cardinalities at
-    $\mathrm{tail}(e)$.
+    Apply Lemma~\ref{lem:hastings_product_form_network_contraction} to the local-index matrix product forms of
+    $\rho_{\mathrm{trunc}}(\beta,l)^m$
+    in~\cite[``The high-temperature cluster expansion'']{QICLean2026Blueprint}, with index cardinalities at
+    $\mathrm{tail}(e)$ as bond dimensions.
 \end{proof}
 
 \begin{theorem}[Native operator and purification networks for the normalized thermal state]
@@ -155,24 +145,19 @@ purification.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:hastings_truncated_thermal_operator_network}
-    For the operator network, $d(c_k,j)\le R$ gives $d(a,b)\le 2R$ on each
-    support $T_k$ by the triangle inequality, so substituting
-    Lemma~\ref{lem:hastings_truncated_thermal_operator_network} at parameter
-    $\beta/m$ into the normalized trace-norm bound of the companion
-    volume~\cite[``The trace-norm bound and every temperature in Hastings' thermal expansion'']{QICLean2026Blueprint}
-    yields the claim immediately. For the purification ket network with $m=2k$,
-    set $\rho_1=\rho_{\mathrm{trunc}}(\beta/(2k),l_{\mathrm{proj}})$.
-    Applying Lemma~\ref{lem:hastings_product_form_network_contraction} to the
-    $k$-th power of the single-factor product form of $\rho_1$ yields a
-    ket network $\psi$ with edge bond bounds
-    $((2^{M_{\mathrm{tail}(e)}(l_{\mathrm{proj}})}+1)|X_{\mathrm{tail}(e)}|^2)^k$; since
-    $\rho_1$ is Hermitian,
+    As $d(c_k,j)\le R$, each $T_k$ has diameter at most $2R$. For the operator network combine
+    Lemma~\ref{lem:hastings_truncated_thermal_operator_network} at $\beta/m$ with~\cite[``The trace-norm bound and
+    every temperature in Hastings' thermal expansion'']{QICLean2026Blueprint}. For the ket network let
+    $\rho_1=\rho_{\mathrm{trunc}}(\beta/(2k),l_{\mathrm{proj}})$.
+    Lemma~\ref{lem:hastings_product_form_network_contraction} for the $k$-th power of its product form gives $\psi$
+    with bonds $((2^{M_{\mathrm{tail}(e)}(l_{\mathrm{proj}})}+1)|X_{\mathrm{tail}(e)}|^2)^k$. As $\rho_1$ is
+    Hermitian,
     \begin{tnmath}
         \[ \psi = \tn[up={\tau,s}]{ \rho_1^k & | \\ \llcorner & \lrcorner }, \qquad\qquad
             \sigma' = \tn{ | & \ulcorner & \urcorner \\ \rho_1^k & | & | \\ \llcorner & \lrcorner & | \\ \ulcorner & \urcorner & | \\ \rho_1^k & | & | \\ | & \llcorner & \lrcorner }
             = \tn{ \rho_1^k \\ \rho_1^k } = \rho_1^{2k} , \]
     \end{tnmath}
-    and the same normalized trace-norm bound applies.
+    and the same bound applies.
 \end{proof}
 
 \begin{theorem}[Exact networks for commuting terms]
@@ -203,23 +188,14 @@ purification.
 
 \begin{proof}\leanok
     \uses{lem:hastings_product_form_network_contraction}
-    Expand each operator supported on $T_k$ in matrix units of the sites of $T_k$. An ordered
-    product of one operator for each $k$ is then a matrix product form whose index at $j$ has one
-    pair of basis labels for each $k$ with $j\in T_k$, which is $d_j^{2c_j}$ values. By
-    Lemma~\ref{lem:hastings_product_form_network_contraction} the product is an operator network
-    with these bonds. Contracting the input leg of each site with the factor of $\varphi$ at that
-    site does not change the bonds.
-
-    Since the terms commute, $e^{-tH}=\prod_ke^{-th_k}$, and $e^{-th_k}$ is supported on $T_k$. For
-    nearest-neighbour terms on four sites
+    In matrix units of the sites a product of one operator on each $T_k$ is a matrix product form whose index at $j$ is
+    a pair of basis labels for each $k$ with $j\in T_k$, which is $d_j^{2c_j}$ values. By
+    Lemma~\ref{lem:hastings_product_form_network_contraction} it is a network with these bonds, also after contraction with
+    $\varphi$. This applies to $e^{-tH}=\prod_ke^{-th_k}$, for nearest-neighbour terms on four sites
     \begin{tnmath}
         \[ e^{-tH}\varphi = \tn{ e^{-th_1} & & | & | \\ | & e^{-th_2} & & | \\ | & | & e^{-th_3} & \\ \varphi_1 & \varphi_2 & \varphi_3 & \varphi_4 }
             = \tn{ A_1 : left=none & A_2 & A_3 & A_4 : right=none }. \]
     \end{tnmath}
-    If
-    $h_k\geq0$, let $P_k$ be the projection onto $\ker h_k$, which is supported on $T_k$ and
-    commutes with every $h_l$. Then $h_l\prod_kP_k=0$ for every $l$, and $\prod_kP_k$ fixes every
-    vector of $\ker H=\bigcap_k\ker h_k$. The vectors $\prod_kP_k\varphi$, with $\varphi$ a product of
-    basis vectors, therefore span $\ker H$. A multiple of a network is a network with the same
-    bonds, so a one-dimensional $\ker H$ consists of networks.
+    If $h_k\geq0$, it applies to the product of the commuting projections onto $\ker h_k$, which projects onto
+    $\ker H$; its values on products of basis vectors span $\ker H$. Multiples keep the bonds.
 \end{proof}

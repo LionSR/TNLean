@@ -33,11 +33,8 @@ construction of the matrices follows the theory of finitely correlated states
     $j(M_k(\mathbb C))=p\mathcal Bp$.
 \end{lemma}
 \begin{proof}\leanok
-    A finite-dimensional space of operators is weakly closed, and $p$ is a weak
-    limit of elements of $\mathcal B$, so $p\mathcal Bp$ is closed under
-    products. It is a finite-dimensional $C^*$-algebra with unit $p$. The
-    hypothesis on $\mathcal A$ excludes a nontrivial central projection, hence
-    $p\mathcal Bp$ is a full matrix algebra.
+    As $p$ is a weak limit from $\mathcal B$, the finite-dimensional $p\mathcal Bp$ is closed under products, a $C^*$-algebra with unit
+    $p$. By the hypothesis on $\mathcal A$ it has no nontrivial central projection, so it is a full matrix algebra.
 \end{proof}
 
 \begin{lemma}[Letters of a corner]
@@ -56,15 +53,9 @@ construction of the matrices follows the theory of finitely correlated states
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The map $X\otimes x\mapsto F(X)j'(x)$ is an injective $*$-homomorphism of
-    $M_d(\mathbb C)\otimes M_k(\mathbb C)$, and $j(I)$ is the image of a
-    projection $e$. The compression to $j(I)$ identifies the corner
-    $e\bigl(M_d(\mathbb C)\otimes M_k(\mathbb C)\bigr)e$ with $M_k(\mathbb C)$.
-    A unit vector in the range of $e$ and the matrix units of $M_k(\mathbb C)$
-    give an isometry
-    $V:\mathbb C^k\to\mathbb C^d\otimes\mathbb C^k$ with $VV^\dagger=e$ that
-    implements this identification. The components of $V$ along the basis of
-    $\mathbb C^d$ are the matrices $A_s$.
+    The map $X\otimes x\mapsto F(X)j'(x)$ is an injective $*$-homomorphism, and $j(I)$ the image of a projection $e$. Compression to
+    $j(I)$ identifies $e\bigl(M_d(\mathbb C)\otimes M_k(\mathbb C)\bigr)e$ with $M_k(\mathbb C)$ by an isometry
+    $V:\mathbb C^k\to\mathbb C^d\otimes\mathbb C^k$, $VV^\dagger=e$, whose components along the basis of $\mathbb C^d$ are the $A_s$.
 \end{proof}
 
 \begin{theorem}[Matrix product form of pure states with bounded local ranks]
@@ -86,32 +77,16 @@ construction of the matrices follows the theory of finitely correlated states
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:bounded_rank_matrix_corner,lem:bounded_rank_letters,def:mps_quasi_local_expectation,def:qca_quasi_local_translation}
-    Represent $\omega$ by a cyclic unit vector $\Omega$, and let $U$ be the
-    unitary with $U\Omega=\Omega$ that implements the translation by one site
-    to the left. Let $\mathcal B$ be the algebra of the local observables of
-    the sites $i<0$, and let $p_n\in\mathcal B$ be the support projection of
-    the density matrix on $[-n,0)$. The projections $p_n$ decrease, and
-    $Up_nU^\dagger p_{n+1}=p_{n+1}$. Their strong limit $p$ satisfies
-    $p\Omega=\Omega$ and $UpU^\dagger p=p$. The compression to $p$ of the
-    observables on $[-n,0)$ depends only on their compression to $p_n$, so it
-    is a space of dimension at most $C^2$ for infinitely many $n$. These spaces
-    increase with $n$, hence $p\mathcal Bp$ is finite-dimensional.
-
-    Purity gives the irreducibility required in
-    Lemma~\ref{lem:bounded_rank_matrix_corner}, where $\mathcal A$ is the
-    algebra of the local observables of the sites $i\ge0$. Therefore
-    $p\mathcal Bp=j(M_D(\mathbb C))$. Apply
-    Lemma~\ref{lem:bounded_rank_letters} to the observables $F$ of the site
-    $-1$ and to $j'(x)=Uj(x)U^\dagger$. By induction on $n$,
+    Let $\Omega$ be the cyclic vector of $\omega$, $U$ the unitary of the left translation, $\mathcal B$ the local observables on
+    $i<0$, and $p$ the limit of the support projections $p_n\in\mathcal B$ of the density matrices on $[-n,0)$; $p\Omega=\Omega$ and
+    $UpU^\dagger p=p$. Compressed to $p$, the observables on $[-n,0)$ factor through $p_n$, so $p\mathcal Bp$ has dimension at most
+    $C^2$. By purity $p\mathcal Bp=j(M_D(\mathbb C))$ (Lemma~\ref{lem:bounded_rank_matrix_corner}), and
+    Lemma~\ref{lem:bounded_rank_letters}, for the site $-1$ and $j'(x)=Uj(x)U^\dagger$, gives by induction
     \begin{tnmath}
         \[ p\,|\sigma\rangle\langle\tau|\,p = j\bigl(A_\sigma^\dagger A_\tau\bigr)
             = j\Bigl(\,\tn{ ( & A : up[heavy]=\tau, down=none \\ & \bar A : down[heavy]=\sigma, up=none }\,\Bigr) \]
     \end{tnmath}
-    for the matrix units of $[-n,0)$, where $A_\sigma$ is the product of the
-    letters along $\sigma$. The functional
-    $x\mapsto\langle\Omega,j(x)\Omega\rangle$ is given by a density matrix
-    $\rho$. It is stationary because $U\Omega=\Omega$, and the displayed
-    identity shows that $\omega$ and $\omega_{A,\rho}$ agree on every interval.
+    for the matrix units of $[-n,0)$. Take $\operatorname{tr}(\rho x)=\langle\Omega,j(x)\Omega\rangle$, stationary as $U\Omega=\Omega$.
 \end{proof}
 
 \begin{theorem}[Pure states with bounded local ranks have normal tensors]
@@ -127,18 +102,13 @@ construction of the matrices follows the theory of finitely correlated states
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bounded_rank_left_canonical_generators,lem:observable_algebra_minimality,thm:purity_iff_primitive_of_minimal_dim,thm:faithful_quasi_local_state_density_support,def:nt_cpsv}
-    By Lemma~\ref{lem:observable_algebra_minimality} the data of
-    Theorem~\ref{thm:bounded_rank_left_canonical_generators} can be replaced by
-    data with minimal auxiliary dimension and $\rho>0$. Since $\omega$ is pure,
-    Theorem~\ref{thm:purity_iff_primitive_of_minimal_dim} shows that $(A,\rho)$
-    is primitive, so $A$ is normal. For large $n$ the map
+    By Lemma~\ref{lem:observable_algebra_minimality} let $D$ be minimal and $\rho>0$. As $\omega$ is pure, $(A,\rho)$ is primitive
+    (Theorem~\ref{thm:purity_iff_primitive_of_minimal_dim}) and $A$ normal. For large $n$
     \begin{tnmath}
         \[ X \mapsto \tn[trace]{ A & A & \cdots & A & X : matrix } \]
     \end{tnmath}
-    is injective on $M_D(\mathbb C)$, and by
-    Lemma~\ref{thm:faithful_quasi_local_state_density_support} its range is the
-    range of the density matrix on $n$ sites. Hence that density matrix has
-    rank $D^2$ for all large $n$, and $D^2\le C$.
+    is injective, with the range of the density matrix on $n$ sites
+    (Lemma~\ref{thm:faithful_quasi_local_state_density_support}), so $D^2\le C$.
 \end{proof}
 
 \begin{theorem}[Matsui's theorem]
@@ -161,11 +131,9 @@ construction of the matrices follows the theory of finitely correlated states
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bounded_rank_normal_generators,def:quasi_local_parent_ground_state_face,thm:quasi_local_open_interaction_zero_expectation}
-    Let $\sigma_N$ be the density matrix of $\omega$ on $N\ge R$ consecutive
-    sites. By Lemma~\ref{thm:quasi_local_open_interaction_zero_expectation},
-    $\operatorname{tr}(\sigma_NH_N)=0$. Both matrices are positive
-    semidefinite, so $H_N\sigma_N=0$ and the rank of $\sigma_N$ is at most
-    $\dim\ker H_N\le C$. Apply Theorem~\ref{thm:bounded_rank_normal_generators}.
+    The density matrix $\sigma_N$ on $N\ge R$ sites has $\operatorname{tr}(\sigma_NH_N)=0$
+    (Lemma~\ref{thm:quasi_local_open_interaction_zero_expectation}). By positivity $H_N\sigma_N=0$, so
+    $\operatorname{rank}\sigma_N\le\dim\ker H_N\le C$. Apply Theorem~\ref{thm:bounded_rank_normal_generators}.
 \end{proof}
 
 \section{Finitely correlated states}
@@ -189,17 +157,13 @@ of $c$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:finite_pure_state_decomposition}
-    Let $P$ be a projection that commutes with all $X\otimes 1$, and let $\varphi(P)\ne0$. The
-    functional $X\mapsto\varphi(P(X\otimes 1))/\varphi(P)$ on the local observables is normalized,
-    compatible with inclusions of regions, and nonnegative on $X^\dagger X$, because
-    $P(X^\dagger X\otimes1)=((X\otimes1)P)^\dagger(X\otimes1)P$. So it extends to a state
-    $\omega_P$. Take $P=1$ for $\omega$.
+    A projection $P$ that commutes with all $X\otimes 1$ and has $\varphi(P)\ne0$ defines a state $\omega_P$ by
+    $X\mapsto\varphi(P(X\otimes 1))/\varphi(P)$, which is positive as
+    $P(X^\dagger X\otimes1)=((X\otimes1)P)^\dagger(X\otimes1)P$. Take $P=1$ for $\omega$.
 
-    For an interval let $P_c=1\otimes c$. These projections have the sum $1$. If
-    $\varphi(P_c)=0$, then $\varphi(P_cY)=0$ for all $Y$ by the Cauchy--Schwarz inequality.
-    Therefore $\omega=\sum_c\varphi(P_c)\,\omega_{P_c}$, where the sum runs over the $c$ with
-    $\varphi(P_c)\ne0$. By Lemma~\ref{thm:finite_pure_state_decomposition} a pure $\omega$ is equal
-    to one of the $\omega_{P_c}$, and $q=\varphi(P_c)$.
+    With $P_c=1\otimes c$ one has $\omega=\sum_c\varphi(P_c)\,\omega_{P_c}$ over the $c$ with $\varphi(P_c)\ne0$, as $\varphi(P_c)=0$
+    implies $\varphi(P_cY)=0$ (Cauchy--Schwarz). A pure $\omega$ is one of the $\omega_{P_c}$
+    (Lemma~\ref{thm:finite_pure_state_decomposition}), with $q=\varphi(P_c)$.
 \end{proof}
 
 \begin{theorem}[The state defined by a channel and a fixed point]
@@ -226,21 +190,15 @@ of $c$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:restriction_of_ancillas}
-    Let $\mathbb E(X)=\sum_{k=1}^rK_kXK_k^\dagger$, and let $A_{(s,k)}$ be the $D\times D$ matrix
-    with entries $(K_k)_{(i,s),j}$:
+    Let $\mathbb E(X)=\sum_{k=1}^rK_kXK_k^\dagger$, and let $A_{(s,k)}$ have the entries $(K_k)_{(i,s),j}$:
     \begin{tnmath}
         \[ \tn{ \mathbb E : up=s, down=t }=\tn{ A : up=s, down[green]=k \\ \bar A : up[green], down=t }\,. \]
     \end{tnmath}
-    Then $\sum_{s,k}A_{(s,k)}^\dagger A_{(s,k)}=1$ because
-    $\mathbb E$ preserves the trace, and
-    $\sum_{s,k}A_{(s,k)}\Lambda A_{(s,k)}^\dagger=\operatorname{Tr}_B\mathbb E(\Lambda)=\Lambda$.
-    Let $\varphi=\omega_{A,\Lambda}$ be the state of the chain with local dimension $dr$. By
-    induction on $n$ the block of $\mathbb E^n(\Lambda)$ at the configurations $\sigma,\tau$ is
-    $\sum_kA_{(\sigma,k)}\Lambda A_{(\tau,k)}^\dagger$, where the sum runs over the words
-    $k=(k_1,\dots,k_n)$. So $\varphi(X\otimes1)=\operatorname{Tr}(\rho_nX)$, and the restriction of
-    Lemma~\ref{lem:restriction_of_ancillas} is the state $\omega$. The observables of the intervals
-    are dense, which gives uniqueness. Since $\rho_n$ does not depend on the position of the
-    interval, $\omega$ is invariant under translations.
+    Then $\sum_{s,k}A_{(s,k)}^\dagger A_{(s,k)}=1$ and
+    $\sum_{s,k}A_{(s,k)}\Lambda A_{(s,k)}^\dagger=\operatorname{Tr}_B\mathbb E(\Lambda)=\Lambda$. For the state
+    $\varphi=\omega_{A,\Lambda}$ the block of $\mathbb E^n(\Lambda)$ at $\sigma,\tau$ is
+    $\sum_kA_{(\sigma,k)}\Lambda A_{(\tau,k)}^\dagger$ by induction, so $\varphi(X\otimes1)=\operatorname{Tr}(\rho_nX)$, and $\omega$ is
+    its restriction (Lemma~\ref{lem:restriction_of_ancillas}). Local observables are dense, and $\rho_n$ does not depend on the position.
 \end{proof}
 
 \begin{theorem}[Pure finitely correlated states are purely generated]
@@ -256,17 +214,14 @@ of $c$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:finitely_correlated_state,lem:restriction_of_ancillas,thm:bounded_rank_normal_generators,thm:purity_iff_normal_generators}
-    Let $\omega$ be pure, and let $\varphi$ and $A$ be as in the proof of
-    Theorem~\ref{thm:finitely_correlated_state}. For $n$ sites choose $c$ and $q$ as in
-    Lemma~\ref{lem:restriction_of_ancillas}. Then
+    Let $\omega$ be pure. With $\varphi$, $A$ from the proof of Theorem~\ref{thm:finitely_correlated_state} and $c$, $q$ from
+    Lemma~\ref{lem:restriction_of_ancillas}
     \begin{tnmath}
         \[ (\rho_n)_{\sigma\tau}=q^{-1}\operatorname{Tr}\bigl(A_{(\sigma,c)}\Lambda A_{(\tau,c)}^\dagger\bigr)
             =\frac1q\;\tn{ ( & A : up=\sigma_1, down[green]=c_1 & \cdots & A : up=\sigma_n, down[green]=c_n & \Lambda) \\
                 & & & & \\
                 & \bar A : up[green]=c_1, down=\tau_1 & \cdots & \bar A : up[green]=c_n, down=\tau_n & }\,. \]
     \end{tnmath}
-    Only two bonds join the two rows, so this is a product of a $d^n\times D^2$ and a
-    $D^2\times d^n$ matrix. So the rank of $\rho_n$ is
-    at most $D^2$ for every $n$, and Theorem~\ref{thm:bounded_rank_normal_generators} gives $B$ and
-    $\sigma$. The converse is Theorem~\ref{thm:purity_iff_normal_generators}.
+    Only two bonds join the rows, so $\operatorname{rank}\rho_n\le D^2$, and Theorem~\ref{thm:bounded_rank_normal_generators} gives $B$
+    and $\sigma$. The converse is Theorem~\ref{thm:purity_iff_normal_generators}.
 \end{proof}

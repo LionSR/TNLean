@@ -64,19 +64,15 @@
     with no scalar factor.
 \end{lemma}
 \begin{proof}\leanok
-    For $\beta^\delta=(\eta,\xi^\delta)$, the exterior deltas in
-    (\ref{eq:peps_delta_completed_data}) collapse the $\xi$-sum to
+    With $\beta^\delta=(\eta,\xi^\delta)$ the exterior deltas give
     \begin{align*}
         \sum_{\eta,\xi}\prod_e(O^{\rm int}_e)_{\beta_{h(e)},\beta_{t(e)}}
         \prod_v\Delta_v(\beta_v)
          & =\sum_\eta\prod_e(O^{\rm int}_e)_{\beta^\delta_{h(e)},\beta^\delta_{t(e)}}
         \prod_{v\in R}A_v(\eta_v).
     \end{align*}
-    Each factor $(O^{\rm int}_e)_{\beta^\delta_{h(e)},\beta^\delta_{t(e)}}$
-    equals $f_e(\eta,\theta)$ of (\ref{eq:peps_open_bond_factor}) (giving
-    $I_{\theta_{t(e)},\eta_{t(e)}}=[\eta_{t(e)}=\theta_{t(e)}]$ or
-    $[\eta_{h(e)}=\theta_{h(e)}]$ on crossing bonds and $I_{v_0,v_0}=1$ on
-    exterior bonds), leaving (\ref{eq:peps_open_coefficient}).
+    Each factor $(O^{\rm int}_e)_{\beta^\delta_{h(e)},\beta^\delta_{t(e)}}$ equals $f_e(\eta,\theta)$ of
+    (\ref{eq:peps_open_bond_factor}), with $I_{v_0,v_0}=1$ on exterior bonds.
 \end{proof}
 
 \begin{definition}[Native coordinates and an embedded one-site collar]
@@ -120,19 +116,13 @@
     $V=\emptyset$, the open coefficient of any nonempty region is zero.
 \end{lemma}
 \begin{proof}\leanok
-    Regrouping the four anchored bond endpoints at each vertex gives the
-    native contraction identity by Lemma~\ref{thm:peps_labelled_open_delta}.
-    By (\ref{eq:peps_dual_collar_sets}), $\kappa(0,0)\in Y$, and
-    Lemma~\ref{thm:peps_dual_rectangle_injective} with $W+1<w$, $H+1<h$
-    gives injectivity on $Y$. For $\kappa(i+1,j+1)\in R$ ($0\leq i<W$,
-    $0\leq j<H$), its four neighbors $\kappa(i+1\pm1,j+1)$ and
-    $\kappa(i+1,j+1\pm1)$ satisfy
+    Regroup the bond ends at each vertex in Lemma~\ref{thm:peps_labelled_open_delta}. By
+    Lemma~\ref{thm:peps_dual_rectangle_injective} with $W+1<w$, $H+1<h$, $\kappa$ is injective on $Y$. The neighbors of
+    $\kappa(i+1,j+1)\in R$ ($0\leq i<W$, $0\leq j<H$) lie in $Y$, as
     \begin{align*}
-        0 & \leq i\leq i+2\leq W+1, & 0 & \leq j\leq j+2\leq H+1,
+        0 & \leq i\leq i+2\leq W+1, & 0 & \leq j\leq j+2\leq H+1.
     \end{align*}
-    so every bond incident to $R$ is internal to $Y$. If $V=\emptyset$, any
-    vertex in a nonempty region has an incidence with no label, making the
-    sum (\ref{eq:peps_open_coefficient}) empty.
+    If $V=\emptyset$, the sum (\ref{eq:peps_open_coefficient}) is empty.
 \end{proof}
 % This is conditional on a generated homotopy, not a completeness or avoidance theorem.
 \begin{lemma}[Supported open deformation with a joint boundary]
@@ -160,29 +150,17 @@
 \begin{proof}\leanok
     \uses{thm:peps_dual_flux_deformation,thm:peps_dual_flux_gauge_absorption,
         thm:peps_dual_collar_geometry,thm:peps_torus_operator_string_deformation}
-    The homotopy derives $k:X\to G$ with $k=1$ outside $R$ and
-    $O^q_e=U_{k(h(e))}O^p_eU_{k(t(e))^{-1}}$. Every noninternal bond has
-    both endpoints outside $R$, so its two endpoint gauges are identity.
-    Consequently the same equation holds for $O^{q,\rm int},O^{p,\rm int}$.
-    If the virtual alphabet is nonempty, choose a label $v_0$ and apply
-    delta completion. At every vertex with $k(v)\ne1$, the internal-star
-    hypothesis gives $v\in Y$, so
-    \begin{align*}
-        \Delta^{\rm nat}_v(\cdot)=A_v(\cdot)(\sigma_v).
-    \end{align*}
-    This tensor is $k(v)$-invariant by
-    Lemma~\ref{thm:peps_torus_operator_string_deformation}.
-    Gauge absorption therefore gives
+    The homotopy gives $k:X\to G$ with $k=1$ outside $R$ and $O^q_e=U_{k(h(e))}O^p_eU_{k(t(e))^{-1}}$, also for
+    $O^{q,\rm int},O^{p,\rm int}$, as noninternal bonds have both ends outside $R$. For an empty virtual alphabet all bond matrices agree. Otherwise complete by deltas. Where $k(v)\ne1$, $v$ lies in $Y$, and the
+    tensor $\Delta^{\rm nat}_v(\cdot)=A_v(\cdot)(\sigma_v)$ absorbs the gauge by
+    Lemma~\ref{thm:peps_torus_operator_string_deformation}:
     \begin{align*}
         c_q(\theta)
         =\Psi(\Delta^{\rm nat},O^{q,\rm int})
         =\Psi(\Delta^{\rm nat},O^{p,\rm int})
         =c_p(\theta).
     \end{align*}
-    If the virtual alphabet is empty, all bond matrices are equal as
-    functions on the empty set, so the two open sums are identical,
-    including for an empty region. Summing the coefficient equality
-    against $B$ gives (\ref{eq:peps_supported_open_boundary}).
+    Sum against $B$ for (\ref{eq:peps_supported_open_boundary}).
 \end{proof}
 
 \begin{lemma}[Collared open deformation with a correlated boundary]
@@ -218,10 +196,6 @@
 \begin{proof}\leanok
     \uses{lem:peps_supported_open_deformation,thm:peps_dual_rectangle,
         thm:peps_dual_collar_geometry}
-    Lemma~\ref{thm:peps_dual_rectangle} gives $\bar p\sim_R\bar q$.
-    By Lemma~\ref{thm:peps_dual_collar_geometry}, each bond incident to $R$
-    is internal to $Y$. Applying
-    Lemma~\ref{lem:peps_supported_open_deformation} to these sets gives
-    (\ref{eq:peps_collar_internal_gauge}) and both coefficient and boundary
-    equalities.
+    By Lemma~\ref{thm:peps_dual_rectangle} $\bar p\sim_R\bar q$, and by Lemma~\ref{thm:peps_dual_collar_geometry} bonds incident to $R$
+    are internal to $Y$. Apply Lemma~\ref{lem:peps_supported_open_deformation}.
 \end{proof}

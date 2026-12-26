@@ -89,39 +89,24 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:original_ground_reference,lem:alvv_affine_filter_core,lem:full_interval_filter_trim_iterates,lem:full_interval_mps_span}
-    For~(1), Lemma~\ref{lem:original_ground_reference} (which already covers
-    flat spectra without requiring an excited eigenvalue) yields $B\ge 1$ and
-    an $r_G$-dimensional subspace $U_{\rm ref}$ mutually $\varepsilon$-close to
-    $G$ whose vectors have open matrix product bond at most $r_G^2 B$ and
-    $\log B\le E_{\rm dg}(K,L,q,r_G,\gamma,\varepsilon)$. Since
-    $E_{\rm dg}\ge 0$ is monotone in $K'\ge K$, we have
-    $B\le\lfloor\exp E_{\rm dg}(K',L,q,r_G,\gamma,\varepsilon)\rfloor$, giving
-    $1\le r_G^2 B\le D_{\rm dg}$ and bond at most $D_{\rm dg}$ on $U_{\rm ref}$.
-    For~(2), because $c_0=0$ gives $M_{\rm amp}=1$ and $G(\gamma/2)=G$ by the
-    spectral gap, applying~(1) at accuracy $\zeta^2$, with
-    $D_{\rm dg}(K',L,q,r_G,\gamma,\zeta^2)\le D_{\rm ref,1}$, satisfies the trimming
-    budget of Lemma~\ref{lem:alvv_affine_filter_convergence} and produces
-    $\delta'$-closeness of $R=S_\tau$ to $G$. Since $\tau\ge 1$,
-    Lemmas~\ref{lem:full_interval_filter_trim_iterates}
-    and~\ref{lem:full_interval_mps_span} give $\dim R\le M_0$ and bond at most
-    $B_{\rm out}$ for every vector of $R$. By
-    Lemma~\ref{lem:alvv_affine_filter_core}, $0\le E_0$, while the triangle
-    inequality on $H=\sum_{i=0}^{L-2}h_i$ with $0\le h_i\le I$ gives
-    $\|H\|\le L-1\le L$, so $0\le\|H\|-E_0\le L+1$. Since $\delta'\le 1/2$
-    implies $\delta'/(1-\delta')\le 2\delta'$, the trial energy excess
-    $\varepsilon_{\rm trial}=(\|H\|-E_0)\delta'/(1-\delta')$ obeys
-    $\varepsilon_{\rm trial}\le 2(L+1)\delta'\le 2\min\{\delta\gamma/4,\delta/4\}$,
-    giving both $\varepsilon_{\rm trial}/\gamma\le\delta/2$ and
-    $\varepsilon_{\rm trial}\le\delta$, whence compressed Ritz extraction gives
-    $\dim G\le\dim R$, mutual $\delta/2$-closeness between the Ritz span and
-    $G$, and Rayleigh quotient at most $E_0+\delta$. For~(3), since
-    $b=O(\log(L+2))$ for $L\ge 2$, Young's inequality bounds
-    $b^{3/4}(1+\log b)\le 9b^{7/8}$ and hence
-    $E_{\rm dg}\le C_0+\alpha\log(L+2)$ for any $\alpha>0$, yielding
-    $\lfloor\exp E_{\rm dg}\rfloor\le C_{\rm ref}(L+2)^\alpha$ with exponent
-    $\alpha$ independent of $\gamma$; the inverse-$\delta'$ and sample-size
-    inequalities follow directly from the definitions of $\delta'$ and the
-    ceiling.
+    (1) Lemma~\ref{lem:original_ground_reference} gives an $r_G$-dimensional $U_{\rm ref}$
+    mutually $\varepsilon$-close to $G$, of bond at most $r_G^2B\le D_{\rm dg}$, as $B\ge1$ and
+    $\log B\le E_{\rm dg}(K,L,q,r_G,\gamma,\varepsilon)\le E_{\rm dg}(K',L,q,r_G,\gamma,\varepsilon)$.
+
+    (2) As $c_0=0$, $M_{\rm amp}=1$, and the gap gives $G(\gamma/2)=G$. By~(1) at accuracy $\zeta^2$, with
+    $D_{\rm dg}(K',L,q,r_G,\gamma,\zeta^2)\le D_{\rm ref,1}$, the trimming budget of
+    Lemma~\ref{lem:alvv_affine_filter_convergence} holds, and $R=S_\tau$ is $\delta'$-close to $G$, with $\dim R\le M_0$
+    and bond at most $B_{\rm out}$ (Lemmas~\ref{lem:full_interval_filter_trim_iterates}
+    and~\ref{lem:full_interval_mps_span}). By
+    Lemma~\ref{lem:alvv_affine_filter_core} $0\le\|H\|-E_0\le L+1$, and as $\delta'\le1/2$,
+    \begin{align*}
+    \varepsilon_{\rm trial}=(\|H\|-E_0)\frac{\delta'}{1-\delta'}\le2(L+1)\delta'
+    \le2\min\{\delta\gamma/4,\delta/4\}.
+    \end{align*}
+    So $\varepsilon_{\rm trial}/\gamma\le\delta/2$ and $\varepsilon_{\rm trial}\le\delta$; use compressed Ritz extraction.
+
+    (3) As $b=O(\log(L+2))$, Young's inequality bounds $b^{3/4}(1+\log b)\le9b^{7/8}$, hence
+    $E_{\rm dg}\le C_0+\alpha\log(L+2)$ for any $\alpha>0$. The rest follows from the definitions.
 \end{proof}
 
 \begin{lemma}[Iterated factor-$D$ sample--improve--trim macro-rounds]
@@ -186,28 +171,21 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:interval_trimming_reference,lem:soft_ld_tree_calibration}
-    Part~(1) follows by induction on $m$: each collective trimming step
-    preserves dimension bounds, so $\dim W_{j+1}\le Ds_j=D^2 s_{j+1}=Q_{j+1}$
-    for $j<c$ and $\dim W_{c+1}\le Ds_c=Ds$, while measurability propagates
-    through Lemma~\ref{lem:canonical_sampled_parent}. For~(2), because
-    $\dim W\le D^2s_j$ has only a factor-$D^2$ dimension ratio rather than
-    $D^{12}s^5$, random subspace sampling via
-    Lemma~\ref{lem:canonical_sampled_parent} gives overlap
-    $\alpha\ge 3/(32D^2)$ outside an event of Haar measure at most
-    $\exp(12r\log D+2r\log s_j-s_j/16)\le\exp(-s_j/64)\le\beta'$. On the
-    complement, length-$1$ application of $F$ contracts the viability error to
-    $\Delta/\alpha^2\le(1024/9)D^4\Delta<1/3000$ relative to $T_{\rm lo}$ (via
-    $4D^4\le D^6$ and $D^6\Delta\le 10^{-5}$), hence $<1/400$ relative to $G$,
-    and collective trimming against $U_{\rm ref}$ via
-    Lemma~\ref{thm:interval_trimming_reference} restores $3/200$-viability for
-    $G$. Part~(3) integrates the one-round bound over the coordinate index set
-    $\{0,\ldots,R-1\}$ by Tonelli's theorem on the product Haar measure.
-    For~(4), Lemma~\ref{lem:soft_ld_tree_calibration} gives $\ell\ge 100$ and
-    hence $k=\ell^2\ge 10000$, $qk\ge 20$, and
-    $36\ell+4\lfloor k/\ell\rfloor\ge 20$, yielding
-    $20^{20}\le(qk)^{20}\le(qk)^{36\ell+4\lfloor k/\ell\rfloor}\le D_c\le D_c^2=D$;
-    therefore $c=\lceil\log_D s\rceil$ grows at most logarithmically in $r$ and
-    $M$, yielding $c+1\le M$ and $(c+1)\beta'\le\beta$.
+    (1) Trimming preserves dimension bounds: $\dim W_{j+1}\le Ds_j=D^2s_{j+1}=Q_{j+1}$ for $j<c$ and
+    $\dim W_{c+1}\le Ds_c=Ds$.
+
+    (2) By Lemma~\ref{lem:canonical_sampled_parent}, which also gives the measurability, a sample from
+    $\dim W\le D^2s_j$ has overlap $\alpha\ge3/(32D^2)$ outside an event of measure at most
+    $\exp(12r\log D+2r\log s_j-s_j/16)\le\exp(-s_j/64)\le\beta'$. Then $F$ leaves the error
+    $\Delta/\alpha^2\le(1024/9)D^4\Delta<1/3000$ relative to $T_{\rm lo}$, as $4D^4\le D^6$ and
+    $D^6\Delta\le10^{-5}$, hence $<1/400$ relative to $G$. Trimming against $U_{\rm ref}$ restores $3/200$
+    (Lemma~\ref{thm:interval_trimming_reference}).
+
+    (3) Integrate~(2) over the $R$ coordinates.
+
+    (4) By Lemma~\ref{lem:soft_ld_tree_calibration} $\ell\ge100$ and $k=\ell^2$, so
+    $20^{20}\le(qk)^{36\ell+4\lfloor k/\ell\rfloor}\le D_c\le D_c^2=D$. Thus
+    $c=\lceil\log_Ds\rceil$ is at most logarithmic in $r$ and $M$, and $c+1\le M$.
 \end{proof}
 
 \begin{lemma}[Multi-round degenerate-gap merge-tree and Step~3 query computations]
@@ -276,15 +254,10 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv_interval_mps_mpo_bounds,lem:alvv_affine_filter_core,lem:interval_recorded_generator_bounds,thm:actual_adjacent_interval_merge}
-    By induction on $m\le c+1$, the macro-loop computation evaluates to the
-    $m$-round factor-$D$ loop of Lemma~\ref{lem:alvv_dg_factor_d_macro_step},
-    preserves bond dimension $B_{\rm loop}$ (and drops to $B_{\rm node}$ after
-    the final round $m=c+1$ because $s_c=s$), and incurs declared cost at most
-    $m$ times the round ceiling. Strong induction on interval length $r-p$
-    transfers evaluation, bond certification, and the $\max\{1,r-p\}$
-    leaf-plus-node cost bound across the balanced merge tree, and composing
-    with Lemma~\ref{lem:alvv_ld_tree_program} for Step~3 and Ritz extraction
-    completes both claims.
+    By induction on $m\le c+1$ the macro-loop evaluates to the $m$-round loop of
+    Lemma~\ref{lem:alvv_dg_factor_d_macro_step}, has bond $B_{\rm loop}$ ($B_{\rm node}$ for $m=c+1$, as
+    $s_c=s$) and costs at most $m$ round ceilings. Induction on $r-p$ covers the merge tree,
+    Lemma~\ref{lem:alvv_ld_tree_program} Step~3 and Ritz extraction.
 \end{proof}
 
 \begin{theorem}[Valid-oracle high-probability specification of the degenerate-gap computation]
@@ -322,18 +295,12 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:alvv_dg_factor_d_macro_step,lem:alvv_energy_merge_tree,thm:precenter_collar_count}
-    Since $\eta_{\rm LD}=3\min\{1,\gamma/4\}<\gamma$, the spectral gap forces
-    $G(\eta_{\rm LD})=G(0)=G$. Combining Lemma~\ref{lem:alvv_energy_merge_tree},
-    with the target $G$ on every interval, with
-    the per-node $R\beta'\le\beta$ failure bound of
-    Lemma~\ref{lem:alvv_dg_factor_d_macro_step} yields a Borel event
-    $\mathcal G$ with $\mathbb P(\mathcal G^c)\le(L-1)\beta$ on which the root
-    subspace $S_0(U)$ is $3/200$-close to $G$ with $\dim S_0(U)\le Ds$.
-    Applying Theorem~\ref{thm:alvv_dg_affine_filter_refinement} to $S_0(U)$
-    on $\mathcal G$ yields the mutual $\delta/2$-closeness, open-MPS bond
-    $B_{\rm out}$, and energy bound $E_0+\delta$, while
-    Lemma~\ref{lem:alvv_dg_tree_program} gives unconditional bond certification
-    and the cost bound.
+    As $\eta_{\rm LD}<\gamma$, $G(\eta_{\rm LD})=G$. Lemma~\ref{lem:alvv_energy_merge_tree} for the target
+    $G$ on every interval, with failure at most $R\beta'\le\beta$ per node by
+    Lemma~\ref{lem:alvv_dg_factor_d_macro_step}, gives $\mathcal G$ with
+    $\mathbb P(\mathcal G^c)\le(L-1)\beta$, on which the root subspace is $3/200$-close to $G$, of dimension
+    at most $Ds$. There Theorem~\ref{thm:alvv_dg_affine_filter_refinement} gives~(2);
+    Lemma~\ref{lem:alvv_dg_tree_program} is~(1).
 \end{proof}
 
 \begin{lemma}[Polynomial $n^{\widetilde O(\gamma^{-2})}$ parameter, bond, and cost envelopes for the degenerate-gap computation]
@@ -371,26 +338,18 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:soft_ld_tree_calibration,lem:alvv_dg_factor_d_macro_step}
-    Because $w$ and $\eta_{\rm LD}$ are independent of $L$, both $\ell$ and
-    $D$ are constants depending only on $(q,\gamma)$, while
-    Lemma~\ref{lem:soft_ld_tree_calibration} bounds the fourth-order soft
-    open-MPO bond by $B_{\rm op}\le C_B(L+2)^{P_B}$ with
-    $P_B=O((1+4/\gamma)^2\log q\cdot S^4)$. Under $r_G\le C_r(L+1)^{p_r}$ and
-    $\beta=1/L^{m+1}$, both $1/\beta$ and $M$ are polynomial in $L$, so the sampling size
-    satisfies $s=O((L+2)^{p_r+1})$, the initial round size satisfies
-    $s_0=D^c s\le Ds^2=O((L+2)^{2p_r+2})$, and
-    Theorem~\ref{thm:alvv_dg_affine_filter_refinement}(3) bounds both reference
-    bonds at $\gamma$-independent exponent $\alpha=1$, giving
-    $B_{\rm node}=O((L+2)^{6p_r+6})$, $B_{\rm loop}=O((L+2)^{8p_r+8})$,
-    $\tau=O((L+2)^2)$, and $B_{\rm out}=O((L+2)^{6p_r+2p_\delta+12})$.
-    For the energy operators, $B_E^2\le q^{320}(L+2)^{60\log q}=O((L+2)^{P_B})$,
-    since $60\log q\le P_B$. Here every constant is uniform in $(L,r_G,\delta)$.
-    Degrees in $L+2$ add under products and take the maximum under sums, and
-    $L\,C_E+C_{\rm dg}$ is a polynomial in these parameters. With $t=p_r+1$ and
-    $F=6p_r+2p_\delta+12$, the summands of the merge tree and of the energy
-    estimates have degree at most $3P_B+40t$, and those of Step~3 have degree at
-    most $3F+10t$. Both numbers are at most $P_{\rm cost}$, whose
-    bound~(\ref{eq:alvv_dg_cost_degree}) is that of $P_B$.
+    As $\ell$ and $D$ do not depend on $L$, Lemma~\ref{lem:soft_ld_tree_calibration} gives
+    $B_{\rm op}\le C_B(L+2)^{P_B}$ with
+    $P_B=O((1+4/\gamma)^2\log q\cdot S^4)$. With constants uniform in $(L,r_G,\delta)$,
+    $s=O((L+2)^{p_r+1})$ and $s_0=D^cs\le Ds^2=O((L+2)^{2p_r+2})$, and
+    Theorem~\ref{thm:alvv_dg_affine_filter_refinement}(3) at exponent $\alpha=1$ gives
+    $B_{\rm node}=O((L+2)^{6p_r+6})$, $B_{\rm loop}=O((L+2)^{8p_r+8})$, $\tau=O((L+2)^2)$ and
+    $B_{\rm out}=O((L+2)^{6p_r+2p_\delta+12})$. For the energy operators
+    $B_E^2\le q^{320}(L+2)^{60\log q}=O((L+2)^{P_B})$.
+
+    With $t=p_r+1$ and $F=6p_r+2p_\delta+12$, the summands of the merge tree and the energy estimates have
+    degree at most $3P_B+40t$, those of Step~3 at most $3F+10t$, both at most $P_{\rm cost}$. The bound of
+    $P_B$ gives~(\ref{eq:alvv_dg_cost_degree}).
 \end{proof}
 
 \begin{definition}[The algorithm for a gapped degenerate ground space]
@@ -454,15 +413,10 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:physical_ld_canonical_tree_output}
-    Set $\beta=1/L^{m+1}$ and $M=m(L+r+10)$ for $L\ge 2$; then $0<\beta<1$ and
-    $\log(1/\beta)=(m+1)\log L\le 2mL\le 2M$. Combining
-    Theorem~\ref{thm:alvv_dg_tree_program_spec} and
-    Lemma~\ref{lem:alvv_dg_poly_cost_envelopes} at $K'=K$ supplies
-    $P_{\rm cost}$, $C_{\rm out}$, $C_{\rm cost}$, unconditional bond
-    certification, declared cost at most $C_{\rm cost}(L+2)^{P_{\rm cost}}$,
-    and a Borel event $\mathcal G$ with $\mathbb P(\mathcal G^c)\le(L-1)/L^{m+1}$;
-    Theorem~\ref{thm:physical_ld_canonical_tree_output} converts this to
-    $\mathbb P(\mathcal G)>1-1/L^m$.
+    Apply Theorem~\ref{thm:alvv_dg_tree_program_spec} and Lemma~\ref{lem:alvv_dg_poly_cost_envelopes} with
+    $K'=K$, $\beta=1/L^{m+1}$ and $M=m(L+r+10)$, where $\log(1/\beta)\le2mL\le2M$. Then
+    $\mathbb P(\mathcal G^c)\le(L-1)/L^{m+1}$, and $\mathbb P(\mathcal G)>1-1/L^m$ by
+    Theorem~\ref{thm:physical_ld_canonical_tree_output}.
 \end{proof}
 
 \begin{lemma}[Frustration-free merge-tree and Step~3 query computations]
@@ -499,11 +453,8 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv_interval_mps_mpo_bounds,lem:alvv_affine_filter_core,lem:interval_recorded_generator_bounds,thm:actual_adjacent_interval_merge}
-    Strong induction on $r-p$ establishes evaluation, bond certification, and
-    the $\max\{1,r-p\}$ leaf-plus-node cost bound for the merge tree exactly as
-    in Lemma~\ref{lem:alvv_ld_tree_program}, using the frustration-free clause
-    of Definition~\ref{def:alvv_query_model} on long nodes; composition with
-    the Step~3 loop and Ritz extraction yields the full bounds.
+    Use the induction of Lemma~\ref{lem:alvv_ld_tree_program}, with the frustration-free clause of
+    Definition~\ref{def:alvv_query_model} on long nodes, and compose with Step~3 and Ritz extraction.
 \end{proof}
 
 \begin{theorem}[Valid-oracle high-probability specification of the frustration-free computation]
@@ -539,26 +490,15 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:alvv_query_model,lem:canonical_word_trim_tree_failure,lem:ld_single_base_nested_node_failure,thm:interval_trimming_reference}
-    By Theorem~\ref{thm:alvv_unique_ground_state_printed_node_tree}, the
-    half-scale frustration-free parameters satisfy $\ell\ge 1$, $D\ge 2$,
-    $q^{4\ell}\le D$, and $B_{\rm op}\ge 1$; for every valid oracle $o$, the
-    frustration-free valid-oracle certificate of
-    Definition~\ref{def:alvv_query_model} supplies on every long interval a
-    family of at most $D$ operators of open-MPO bond at most $B_{\rm op}$
-    witnessing a contraction factor $\Delta'>0$ with $D^6\Delta'\le 10^{-5}$
-    and multi-round ordered-word viability improvement $\Delta'^k/(1-\delta)^2$.
-    Applying the canonical word-trim tree union bound of
-    Lemmas~\ref{lem:canonical_word_trim_tree_failure},
-    \ref{lem:ld_single_base_nested_node_failure},
-    and~\ref{thm:interval_trimming_reference} to $o$'s half-scale families
-    gives a Borel event $\mathcal G$ with
-    $\mathbb P(\mathcal G^c)\le(L-1)\beta$ on which the merge-tree root
-    subspace is $3/200$-close to $\mathbb C\Gamma$ with dimension at most
-    $M_0$. Applying Theorem~\ref{thm:alvv_dg_affine_filter_refinement} with
-    $r_G=1$ and $E_0=0$ gives unit norm, open-MPS bond $B_{\rm out}$, mutual
-    $\delta/2$-closeness, and energy at most $\delta$ on $\mathcal G$, while
-    Lemma~\ref{lem:alvv_ff_tree_program} gives unconditional bond certification
-    and the declared cost bound.
+    The parameters satisfy $\ell\ge1$, $D\ge2$, $q^{4\ell}\le D$
+    and $B_{\rm op}\ge1$ (Theorem~\ref{thm:alvv_unique_ground_state_printed_node_tree}). A valid oracle supplies on every
+    long interval (Definition~\ref{def:alvv_query_model}) at most $D$ operators of bond at most $B_{\rm op}$ with
+    contraction $\Delta'>0$, $D^6\Delta'\le10^{-5}$, and viability $\Delta'^k/(1-\delta)^2$ after $k$
+    rounds. Lemmas~\ref{lem:canonical_word_trim_tree_failure},
+    \ref{lem:ld_single_base_nested_node_failure} and~\ref{thm:interval_trimming_reference} and a union bound give
+    $\mathcal G$, on which the root subspace, of dimension at most $M_0$, is $3/200$-close to $\mathbb C\Gamma$. Now
+    Theorem~\ref{thm:alvv_dg_affine_filter_refinement} with $r_G=1$, $E_0=0$ is~(2) and
+    Lemma~\ref{lem:alvv_ff_tree_program}~(1).
 \end{proof}
 
 \begin{lemma}[Nearly linear bond, nearly quintic merge-tree cost, and universal-degree total cost for unique frustration-free chains]
@@ -609,23 +549,19 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:alvv_ff_tree_program_spec}
-    Using $\log x\le\theta^{-1}x^\theta$ ($x\ge 1$, $\theta>0$) and the
-    length-independent bounds of Theorem~\ref{thm:alvv_ff_tree_program_spec},
-    $s=O(\log L)$ implies $M_0\le Ds^2=O((\log L)^2)$ and
-    $B_{\rm op}^{\lceil\log_D s\rceil}\le B_{\rm op}s^{\lceil\log B_{\rm op}/\log D\rceil}=O((\log L)^{O(1)})$,
-    so all three are $O((L+2)^\alpha)$ for any $\alpha>0$. For~(2), set
-    $X=L+2$, $\alpha=\varepsilon/27$, and $Z=X^\alpha$; bounding the tree
-    reference bond at $r_G=1$ by $O(Z)$ via
-    Theorem~\ref{thm:alvv_dg_affine_filter_refinement}(3) gives
-    $B_{\rm node}=O(X Z^4)\le C_{\rm bn}X^{1+\varepsilon}$ and per-node cost
-    $O(X^4Z^{27})$, hence full merge-tree cost $O(X^{5+\varepsilon})$. For~(3),
-    keep $X=L+2$ and set $\alpha=1/44$, $Z=X^\alpha$, and $P=X^{p_\delta}$;
-    then $1/\delta'=O(PX)$, $\tau=O(XZ)$, $1/\zeta=O(PX^2Z)$, the Step~3
-    reference bond is $O(Z)$ by
-    Theorem~\ref{thm:alvv_dg_affine_filter_refinement}(3),
-    $B_{\rm out}=O(P^2X^5Z^6)=O(X^{2p_\delta+6})$, and Step~3 declared cost is
-    $O(P^6X^{18})=O(X^{6p_\delta+18})$, which dominates the $O(X^6)$ merge-tree
-    cost.
+    (1) By the length-independent bounds of Theorem~\ref{thm:alvv_ff_tree_program_spec} and
+    $\log x\le\theta^{-1}x^\theta$ for $x\ge1$, $\theta>0$: $s=O(\log L)$, $M_0\le Ds^2=O((\log L)^2)$,
+    $B_{\rm op}^{\lceil\log_D s\rceil}\le B_{\rm op}s^{\lceil\log B_{\rm op}/\log D\rceil}=O((\log L)^{O(1)})$.
+
+    (2) Put $X=L+2$, $\alpha=\varepsilon/27$, $Z=X^\alpha$. The reference bond is $O(Z)$ by
+    Theorem~\ref{thm:alvv_dg_affine_filter_refinement}(3), so
+    $B_{\rm node}=O(XZ^4)\le C_{\rm bn}X^{1+\varepsilon}$; a node costs $O(X^4Z^{27})$, the tree
+    $O(X^{5+\varepsilon})$.
+
+    (3) Put $\alpha=1/44$, $Z=X^\alpha$, $P=X^{p_\delta}$. Then $1/\delta'=O(PX)$, $\tau=O(XZ)$,
+    $1/\zeta=O(PX^2Z)$, the reference bond is again $O(Z)$, and
+    $B_{\rm out}=O(P^2X^5Z^6)=O(X^{2p_\delta+6})$. Step~3 costs $O(P^6X^{18})=O(X^{6p_\delta+18})$, which
+    dominates the tree's $O(X^6)$.
 \end{proof}
 
 \begin{theorem}[Universal-degree polynomial query complexity for unique frustration-free ground states]
@@ -673,17 +609,10 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:alvv_ff_tree_program,thm:physical_ld_canonical_tree_output}
-    Combine Theorem~\ref{thm:alvv_ff_tree_program_spec} and
-    Lemma~\ref{lem:alvv_ff_poly_cost_envelopes} at $\beta=1/L^2$ ($L\ge 2$),
-    taking $\mathcal P_{\rm tree}(U)$ to be the merge-tree subcomputation of
-    Lemma~\ref{lem:alvv_ff_tree_program} and $\mathcal P_{\rm step3}$ its
-    Step~3 affine filter-and-trim plus Ritz continuation (so bond-boundedness
-    of $\mathcal P_{\rm tree}(U)$ follows immediately from that of
-    $\mathcal P(U)$), and applying
-    Theorem~\ref{thm:physical_ld_canonical_tree_output} to deduce
-    $\mathbb P(\mathcal G)>1-1/L$. For any unit vectors $z,\Gamma$ satisfying
-    $\delta/2$-closeness of $\mathbb C z$ to $\mathbb C\Gamma$, projecting
-    $\Gamma$ onto $\mathbb C z$ gives
-    $1-\delta/2\le|\langle z,\Gamma\rangle|^2\le|\langle z,\Gamma\rangle|$ by
-    Cauchy--Schwarz, whence $1-\delta\le|\langle z,\Gamma\rangle|$.
+    Take Theorem~\ref{thm:alvv_ff_tree_program_spec} and Lemma~\ref{lem:alvv_ff_poly_cost_envelopes} at
+    $\beta=1/L^2$, with $\mathcal P_{\rm tree}(U)$ the merge tree of Lemma~\ref{lem:alvv_ff_tree_program}
+    and $\mathcal P_{\rm step3}$ its continuation;
+    Theorem~\ref{thm:physical_ld_canonical_tree_output} gives $\mathbb P(\mathcal G)>1-1/L$. Projecting
+    $\Gamma$ onto $\mathbb C z$, the $\delta/2$-closeness gives
+    $1-\delta/2\le|\langle z,\Gamma\rangle|^2\le|\langle z,\Gamma\rangle|$.
 \end{proof}

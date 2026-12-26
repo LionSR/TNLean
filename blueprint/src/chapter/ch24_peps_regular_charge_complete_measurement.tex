@@ -35,11 +35,9 @@
     \uses{def:peps_regular_charge_complete_labels,def:peps_regular_charge_coordinates,thm:peps_regular_charge_detector_matrix}
     \leanok
 \end{lemma}
-\begin{proof}
-    \leanok
-    The regular character identity gives the matrix-unit resolution entry by entry.
-    The selected and inequivalent charge actions therefore determine each product
-    of projections and their sum on a spanning family.
+\begin{proof}\leanok
+    The regular character identity gives the resolution entry by entry. So the $A_\psi(p;x,y)$ span, and
+    the actions of the $D_\chi$ on them determine products and sum.
 \end{proof}
 
 \begin{lemma}[Complete original-spin two-site charge measurement]
@@ -69,11 +67,8 @@
     \uses{thm:peps_regular_charge_complete_measurement,thm:peps_regular_two_site_physical_charge_measurement}
     \leanok
 \end{lemma}
-\begin{proof}
-    \leanok
-    Extend each shared-register projection by the identity on the remaining labels.
-    The resulting complete family commutes with both local averages. The
-    local $G$-isometry assumptions determine the product Gram matrix and its positive
-    scale, so pushing forward along the supported isometry gives the physical family. Its complement
-    annihilates every column.
+\begin{proof}\leanok
+    Extended by the identity, the shared-register projections commute with both local averages. Local
+    $G$-isometry determines the product Gram matrix and its positive scale, so they push forward along the
+    supported isometry.
 \end{proof}

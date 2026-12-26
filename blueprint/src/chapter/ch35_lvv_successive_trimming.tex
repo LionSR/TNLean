@@ -20,10 +20,8 @@ printed~\cite{gap:lvv13_trimming_radius}.
     This identification preserves the rank of the coefficient matrix at
     every cut after $j$ sites, including the endpoint cuts.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Each site goes to the site with the same index. At a cut this permutes the rows
-    and the columns of the coefficient matrix.
+\begin{proof}\leanok
+    At a cut the identification permutes the rows and the columns of the coefficient matrix.
 \end{proof}
 
 \begin{tntensors}
@@ -75,15 +73,11 @@ printed~\cite{gap:lvv13_trimming_radius}.
     dimension at most $m$. Independent column trimming does not increase
     the joint norm $\|u\|$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_trim,thm:chain_trim_cut_ranks}
-    Each trimming is an orthogonal projection and therefore contracts
-    the norm. A Schmidt trimming does not increase any cut rank. At the
-    processed cut its rank is at most $m$, and the later trimmings preserve
-    this bound. The characterization of open matrix product states by
-    internal cut ranks gives the representation. For column trimming,
-    sum $\|\widetilde u_a\|^2\le\|u_a\|^2$ over the environment index.
+    Each trimming is an orthogonal projection, increases no cut rank and leaves rank at most $m$ at its own
+    cut. Open matrix product states are characterized by internal cut ranks. For columns, sum
+    $\|\widetilde u_a\|^2\le\|u_a\|^2$.
 \end{proof}
 
 \begin{lemma}[Accumulated overlap loss]
@@ -127,14 +121,10 @@ printed~\cite{gap:lvv13_trimming_radius}.
          & \le (L-1)\|u\|\|v\|\sqrt{\frac{D}{m+1}}.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:lvv_successive_trimming_overlap}
-    The inner product is the sum of the inner products of the columns.
-    Lemma~\ref{lem:lvv_successive_trimming_overlap} bounds each summand by
-    $(L-1)\|u_a\|\|v_a\|\sqrt{D/(m+1)}$. Cauchy--Schwarz gives
-    $\sum_a\|u_a\|\|v_a\|\le\|u\|\|v\|$, since the environment coordinates
-    are orthonormal.
+    By Lemma~\ref{lem:lvv_successive_trimming_overlap}, column $a$ contributes at most
+    $(L-1)\|u_a\|\|v_a\|\sqrt{D/(m+1)}$. Sum by Cauchy--Schwarz.
 \end{proof}
 
 \begin{definition}[Bond trimming of a finite left family]
@@ -197,16 +187,12 @@ printed~\cite{gap:lvv13_trimming_radius}.
     If every column of $u$ belongs to $S$, then $w$ belongs to
     $\operatorname{Span}(\mathcal T_m(S))\otimes\mathcal H_R$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:lvv_columnwise_trimming_overlap,lem:lvv_bond_trimmed_family_bounds,thm:lvv_left_columns_right_extension,thm:alvv_collective_trim_coordinates}
-    Put $v'=(I\otimes W^*)v$. Contracting the environment and then taking a
-    column cannot increase an internal cut rank, so every column of $v'$
-    has cut rank at most $D$. Since $W$ is an isometry, $\|v'\|\le\|v\|$.
-    Apply Lemma~\ref{lem:lvv_columnwise_trimming_overlap} to
-    $\langle\phi-w,v\rangle=\langle u-\widetilde u,v'\rangle$.
-    The support assertion follows because every column of $\widetilde u$
-    belongs to $\mathcal T_m(S)$, and right extension preserves its span.
+    Put $v'=(I\otimes W^*)v$, so $\|v'\|\le\|v\|$. Contracting the environment and taking a column increase no
+    internal cut rank, so Lemma~\ref{lem:lvv_columnwise_trimming_overlap} applies to
+    $\langle\phi-w,v\rangle=\langle u-\widetilde u,v'\rangle$. The columns of $\widetilde u$ belong to
+    $\mathcal T_m(S)$.
 \end{proof}
 
 \begin{lemma}[Viability after independent bond trimming]
@@ -232,16 +218,11 @@ printed~\cite{gap:lvv13_trimming_radius}.
     of~\cite[Claim~2.10, source lines 549--559]{Landau2015Polynomial}, by
     the corrected single-cut estimate~\cite{gap:lvv13_trimming_radius}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:lvv_physical_column_trimming,lem:lvv_bond_trimmed_family_bounds}
-    For $\phi=(I\otimes W)u$, the overlap inequality through the common
-    unit vector $\Gamma$ gives $|\langle\phi,v\rangle|\ge19/24$.
-    The radius satisfies
-    $L\sqrt{D/(m+1)}\le1/48$. Thus the independently trimmed extension
-    $w$ has $|\langle w,v\rangle|\ge37/48$ and $0<\|w\|\le1$.
-    Normalize $z=w/\|w\|$. Then $|\langle z,v\rangle|\ge37/48$, and
-    the sharper overlap inequality gives
+    For $\phi=(I\otimes W)u$, the overlap inequality through $\Gamma$ gives
+    $|\langle\phi,v\rangle|\ge19/24$. As $L\sqrt{D/(m+1)}\le1/48$, the trimmed extension $w$ has
+    $|\langle w,v\rangle|\ge37/48$ and $\|w\|\le1$, and for $z=w/\|w\|$
     \[
         |\langle\Gamma,z\rangle|
         \ge\frac{47}{48}\frac{37}{48}
@@ -249,10 +230,7 @@ printed~\cite{gap:lvv13_trimming_radius}.
             (1-|\langle z,v\rangle|^2)}
         \ge\frac{7}{12}.
     \]
-    Indeed the product inside the square root is at most
-    $(1/24)(2/3)=1/36$. Also $\|w\|\ge37/48$.
-    The vector $z$ is supported on the trimmed family; its cardinality
-    and bond bounds follow from
+    The product under the root is at most $(1/24)(2/3)=1/36$. For size and bonds see
     Lemma~\ref{lem:lvv_bond_trimmed_family_bounds}.
 \end{proof}
 
@@ -338,14 +316,10 @@ printed~\cite{gap:lvv13_trimming_radius}.
     for the size-trimming selection, with the bond
     $m=(48L)^2r(L)$ in place of the printed $48L\,r(L)$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:lvv_size_trimmed_family,lem:lvv_bond_trimming_reference,lem:lvv_bond_trimmed_family_viable}
-    For each admissible ground pair, Lemma~\ref{thm:lvv_size_trimmed_family}
-    supplies a unit $u$, an isometry $W$, all columns of $u$ in $T_0$, and
-    overlap at least $11/12$ for $(I\otimes W)u$.
-    The reference theorem supplies $v$ of cut rank at most $r(L)$ and
-    overlap at least $47/48$. Apply
+    Lemma~\ref{thm:lvv_size_trimmed_family} supplies $u$ and $W$ with overlap at least $11/12$, and the
+    reference theorem $v$ of cut rank at most $r(L)$ and overlap at least $47/48$. Apply
     Lemma~\ref{lem:lvv_bond_trimmed_family_viable}.
 \end{proof}
 
@@ -397,8 +371,7 @@ printed~\cite{gap:lvv13_trimming_radius}.
     implies $(i,1/2)$-viability of $T$.
 \end{lemma}
 \begin{proof}\leanok
-    The members of the trimmed selection have norm at most one. Apply the
-    simultaneous dyadic approximation to them. The environment of each witness has
+    Apply the simultaneous dyadic approximation to the trimmed selection. A witness has an environment of
     dimension at most $D$, so its rounding mesh is at least $\theta$, and
-    Lemma~\ref{thm:lvv_subnormalized_column_rounding} gives $1/2$-viability.
+    Lemma~\ref{thm:lvv_subnormalized_column_rounding} applies.
 \end{proof}

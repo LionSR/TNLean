@@ -48,12 +48,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Both summands are positive. A vector in the kernel of their sum
-    therefore lies in the kernel of each summand. Since
-    $L_RF_R=I$, the adjoint $L_R^\dagger$ is injective, so the first
-    condition is equivalent to $HL_R\psi=0$. The kernel of the second
-    summand is the kernel of $I-F_RL_R$. Thus every physical ground
-    vector is the image of a virtual ground vector, and conversely.
-    The regional factorization $T_R=F_RB_R$ identifies the image of the
-    virtual bond range with $\mathcal G_R$.
+    Both summands are positive, so their kernels intersect in that of the sum. As $L_RF_R=I$, $L_R^\dagger$ is injective, so the conditions
+    are $HL_R\psi=0$ and $F_RL_R\psi=\psi$, that is, $\psi\in F_R(\ker H)$. By $T_R=F_RB_R$ the virtual bond range is mapped onto
+    $\mathcal G_R$.
 \end{proof}

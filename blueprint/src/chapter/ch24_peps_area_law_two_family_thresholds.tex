@@ -114,21 +114,15 @@ $T>1$, and $T\le2^k$ for all $k\ge\kappa(T)$).
     decomposition at $n_*$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_law_two_family_scale_thresholds,thm:area_law_primary_scale_limits,thm:area_law_fine_clearance,thm:area_law_belt_replacement_scale_limit,thm:area_law_repair_positive_rank_length_lower_bound,lem:area_law_two_family_primaries,lem:area_law_two_family_exceptional_sites}
-    By (\ref{eq:area_law_two_family_U_K}),
-    Lemma~\ref{thm:area_law_two_family_scale_thresholds}, and
-    Lemma~\ref{thm:area_law_repair_positive_rank_length_lower_bound},
-    $k_0\ge K_\zeta(U)$ and $S_*\ge U$ give characteristic lengths
-    $u\ge U(c_1,C_B,n_*)\ge\max\{U_1(c_1,C_B),U_2(C_B,1)\}$ for positive birth
-    rank, while $k_0\ge\max\{K_P(C_P,1/8),K_n(C_P,n_*)\}$ gives, by Lemma~\ref{thm:area_law_primary_scale_limits}, the primary
-    scale limits with $\varepsilon=1/8$ and $n_k\ge n_*$. Lemmas~\ref{thm:area_law_fine_clearance}
-    and~\ref{thm:area_law_belt_replacement_scale_limit} apply to such $u$. Applying
-    Lemma~\ref{lem:area_law_two_family_primaries} and
-    Lemma~\ref{lem:area_law_two_family_exceptional_sites} bounds the residual
-    set and error sum by the two arguments of $\max$ in
-    (\ref{eq:area_law_two_family_C_tf}).
+    By (\ref{eq:area_law_two_family_U_K}), $k_0\ge K_\zeta(U)$ and $S_*\ge U$, so at positive birth rank
+    $u\ge U(c_1,C_B,n_*)\ge\max\{U_1(c_1,C_B),U_2(C_B,1)\}$ (Lemmas~\ref{thm:area_law_two_family_scale_thresholds},
+    \ref{thm:area_law_repair_positive_rank_length_lower_bound}); use Lemmas~\ref{thm:area_law_fine_clearance}
+    and~\ref{thm:area_law_belt_replacement_scale_limit}. As $k_0\ge\max\{K_P(C_P,1/8),K_n(C_P,n_*)\}$, $n_k\ge n_*$ and
+    Lemma~\ref{thm:area_law_primary_scale_limits} holds with $\varepsilon=1/8$.
+    Lemmas~\ref{lem:area_law_two_family_primaries} and~\ref{lem:area_law_two_family_exceptional_sites} bound error sum and
+    residual set by the arguments of $\max$ in (\ref{eq:area_law_two_family_C_tf}).
 \end{proof}
 
 The remaining constants of the decomposition are also explicit.
@@ -253,17 +247,12 @@ The remaining constants of the decomposition are also explicit.
     $C_{\rm expl}(D_0,C_{\rm tpl},n_*)$ is a constant of the two-family decomposition at $n_*$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_law_two_family_named_constant,thm:area_law_repair_birth_templates,thm:area_law_repair_total_mark_prefix_count,thm:area_law_repair_retained_nonprimary_error_sum,thm:area_law_initial_primary_error_sum,lem:area_law_repair_metric_choice,thm:area_law_birth_separation}
-    By (\ref{eq:area_law_explicit_S_k0}), $S_*\ge\max\{T(1/128),T(1/4)\}$ and
-    $k_0\ge K_\zeta(S_*)$. Hence Lemma~\ref{lem:area_law_repair_metric_choice} gives the
-    metric hypotheses at $a_0=1/4$, and Lemma~\ref{thm:area_law_birth_separation} gives
-    both birth-separation properties with $c_1$.
-    Lemma~\ref{thm:area_law_repair_birth_templates} and the counting estimates listed in
-    Definition~\ref{def:area_law_two_family_counting_coefficients} then verify all
-    hypotheses of Lemma~\ref{thm:area_law_two_family_named_constant} at
-    $C_{\rm tpl}'=\max\{C_{\rm tpl},1\}$, and monotony in $C_{\rm tpl}$ via
-    $C_{\rm tpl}N_0(s_0+1)\le C_{\rm tpl}'N_0(s_0+1)\le n$ extends the
-    conclusion to all $C_{\rm tpl}\in\mathbb R$.
+    Verify Lemma~\ref{thm:area_law_two_family_named_constant} at $C_{\rm tpl}'=\max\{C_{\rm tpl},1\}$, which suffices as
+    $C_{\rm tpl}N_0(s_0+1)\le C_{\rm tpl}'N_0(s_0+1)\le n$. By (\ref{eq:area_law_explicit_S_k0})
+    $S_*\ge\max\{T(1/128),T(1/4)\}$ and $k_0\ge K_\zeta(S_*)$, so the metric hypotheses hold at $a_0=1/4$
+    (Lemma~\ref{lem:area_law_repair_metric_choice}) and birth separation with $c_1$
+    (Lemma~\ref{thm:area_law_birth_separation}). For the rest use Lemma~\ref{thm:area_law_repair_birth_templates} and
+    Definition~\ref{def:area_law_two_family_counting_coefficients}.
 \end{proof}

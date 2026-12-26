@@ -78,16 +78,11 @@ virtual and physical register tracked explicitly.
 
 \begin{proof}\leanok
     \uses{thm:peps_kitaev_periodic_tiling,lem:peps_qd_elementary_block,thm:peps_qd_physical_renorm}
-    The corner swaps follow directly from the neighbor rules of
-    Lemma~\ref{thm:peps_kitaev_periodic_tiling}. Partitioning fine horizontal
-    and vertical bonds into four internal bonds and four crossing bonds per
-    block and factoring the independent internal sums gives
-    (\ref{eq:qd_global_blocking}), because the right-regular seam operators
-    occur solely on the outer crossing edges at $x=2W-1$ and $y=2H-1$.
-    Reindexing the outer bond sum by $(c,d)\mapsto(c,cd^{-1})$ on every coarse
-    horizontal and vertical bond turns the block copy constraints
-    $d(\alpha_v^{(g,h)})=c(\alpha_v^{(g,h)})$ into $d^H_v=d^V_v=1$ at every
-    coarse site $v$, with unit Jacobian.
+    The corner swaps are the neighbor rules of Lemma~\ref{thm:peps_kitaev_periodic_tiling}. The seam
+    operators sit only on the crossing bonds at $x=2W-1$ and $y=2H-1$, so the sums over the four internal
+    bonds of each block factor, which is (\ref{eq:qd_global_blocking}). The bijection
+    $(c,d)\mapsto(c,cd^{-1})$ turns the copy constraints
+    $d(\alpha_v^{(g,h)})=c(\alpha_v^{(g,h)})$ into $d^H_v=d^V_v=1$.
 \end{proof}
 
 \begin{theorem}[Global torus $T$-to-$K$ physical renormalization]%
@@ -131,18 +126,10 @@ virtual and physical register tracked explicitly.
 
 \begin{proof}\leanok
     \uses{lem:peps_qd_global_blocking,thm:peps_qd_physical_renorm,thm:peps_qd_physical_rg_normalization}
-    Both $U_{\rm RG}$ and $U_{T\to K}$ are induced by bijections on the
-    computational basis, hence are unitary. By
-    Lemma~\ref{lem:peps_qd_global_blocking}, the surplus virtual fields
-    collapse to the unique term $d^H=d^V=1$. Applying
-    $P(O(c))=(A(c),1)$ at every coarse site separates all $WH$ fourth physical
-    registers as $\prod_v\delta_{y_{v,4},1}$ and leaves the coarse contraction
-    of $R$, giving the first equality of (\ref{eq:qd_global_rg}); substituting
-    $N=|G|^{-1/2}R$ at all $WH$ sites extracts $|G|^{WH/2}$. Applying the
-    on-site reconstruction map $Q$ of Lemma~\ref{thm:peps_qd_physical_renorm}
-    recovers $K$ at every site and cancels the holonomy extraction in $P$,
-    leaving componentwise spin inversion $U_{T\to K}$ and proving
-    (\ref{eq:qd_global_to_k}).
+    By Lemma~\ref{lem:peps_qd_global_blocking} only $d^H=d^V=1$ survives. Applying $P(O(c))=(A(c),1)$ at
+    every site splits off $\prod_v\delta_{y_{v,4},1}$ and leaves the contraction of $R=|G|^{1/2}N$, which is
+    (\ref{eq:qd_global_rg}). The map $Q$ of Lemma~\ref{thm:peps_qd_physical_renorm} recovers $K$ and cancels
+    the holonomy extraction in $P$, leaving spin inversion.
 \end{proof}
 
 \begin{corollary}[Renormalized elementary closures span the quantum-double ground space]%
@@ -220,9 +207,6 @@ virtual and physical register tracked explicitly.
 
 \begin{proof}\leanok
     \uses{cor:peps_qd_global_renorm_ground_space,lem:peps_qd_lattice_hamiltonian_commute,lem:peps_qd_closure_sector_formula,thm:peps_qd_torus_kernel}
-    Group the spins of each block and invert them. The inverse of the product
-    along the arrows is the clockwise product of the inverted spins, so the A
-    terms become the single-site and the hole terms. A left multiplication
-    becomes a right multiplication by the inverse and conversely, so the B terms
-    become the bond terms. The claims follow from those for $H_{\rm QD}$.
+    Inverting the spins inverts the products along the arrows, so the A terms become the site and hole
+    terms, and exchanges left and right multiplications, so the B terms become the bond terms of $H_{\rm QD}$.
 \end{proof}

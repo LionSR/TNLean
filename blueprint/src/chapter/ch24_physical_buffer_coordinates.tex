@@ -29,19 +29,15 @@
     argument of \cite{OpenAI2026PolynomialPEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    Comparing matrix entries at two paired configurations $z,z'$ with
-    $e^{-1}(z)=(u,x)$ and $e^{-1}(z')=(u',x')$ for $u,u'\in P\times P$ gives
+    At $z,z'$ with $e^{-1}(z)=(u,x)$ and $e^{-1}(z')=(u',x')$, $u,u'\in P\times P$,
     \begin{align*}
         (I_{P\times P}\otimes W)_{(u,x),(u',x')}
           & =[u=u']\,W_{x,x'}, &
         x & =p_Q^{-1}(z|_Q).
     \end{align*}
-    The identity factor on $P\times P$ requires equality of both copies of
-    the restrictions to $R$ and $C$. Since the finite enumerations are
-    bijective,
+    As the enumerations are bijective,
     \[
         u=u' \iff z|_{Q^c}=z'|_{Q^c}.
     \]
-    When this condition holds, both entries are the same entry of $W$ on
-    the two restrictions to $Q$; otherwise both entries vanish.
+    So both sides are the entry of $W$ at the restrictions to $Q$, or zero.
 \end{proof}

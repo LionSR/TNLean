@@ -131,28 +131,14 @@ This is a corrected form of
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:alvv_five_soft_uniform_clusters,lem:uniform_native_soft_middle,thm:common_closing_polynomial_family}
-    Choose the regional minima by the uniform physical comparison.
-    At the true lower center $e_2$, take the native tensors of
-    Lemma~\ref{lem:uniform_native_soft_middle}, with closing matrix polynomial in $z$.
-    Lemma~\ref{thm:common_closing_polynomial_family} chooses one left
-    family before $z$, the supported exterior pair, and the polynomial.
+    Take the minima of the uniform physical comparison, the native tensors of
+    Lemma~\ref{lem:uniform_native_soft_middle} at $e_2$, and by Lemma~\ref{thm:common_closing_polynomial_family} one left family
+    before $z$, the exterior pair and the polynomial. The exact windows, $P_L=F_0+(p_2-\sum_je_j)I$, $\iota(Z(z_p))$ and $P_R=F_4$
+    add up to $\widehat G_p$. Cancellation gives~(\ref{eq:uniform_soft_same_error}), the
+    comparison~(\ref{eq:uniform_soft_own_cluster}).
 
-    Keep the two windows exact. With exterior terms
-    $P_L=F_0+(p_2-\sum_j e_j)I$ and $P_R=F_4$, their sum is
-    $\widehat G_p$ in~(\ref{eq:uniform_soft_same_approximant}).
-    Cancellation gives~(\ref{eq:uniform_soft_same_error}), and the uniform
-    comparison gives its cluster
-    (\ref{eq:uniform_soft_own_cluster}).
-
-    Apply the Chebyshev construction with lower cutoff
-    $E+\gamma/4$, upper cutoff $E+3\gamma/4$, and spectrum ceiling $U$,
-    with the same left family.
-    Since $E\ge0$, the denominator $U-E-\gamma/4$ is at most $U$;
-    monotonicity of the square root and exponential yields the
-    contraction bound in~(\ref{eq:uniform_soft_family_budgets}).
-    The minimum gain and complementary contraction give the ordered-word
-    estimate in~(\ref{eq:uniform_soft_word_image}); its dimension is
-    bounded by $n^r\dim S\le D^r\dim S$.
+    The Chebyshev construction with cutoffs $E+\gamma/4$, $E+3\gamma/4$ and ceiling $U$ gives $\Delta$, as
+    $U-E-\gamma/4\le U$, and the ordered-word estimate, where $\dim S_r\le n^r\dim S\le D^r\dim S$.
 \end{proof}
 
 The parameters in~(\ref{eq:uniform_soft_family_budgets}) are chosen before the

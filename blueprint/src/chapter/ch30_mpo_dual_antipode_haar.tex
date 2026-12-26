@@ -135,32 +135,16 @@ the hypotheses.
               \end{align}
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_dual_antipode_counits,lem:mpo_prebialgebra_dual_props}
-    Writing $1_B=\sigma(\sigma(1_B))$ and using multiplicativity of $\sigma$
-    gives $\sigma(1_B)=\sigma(1_B)\sigma(\sigma(1_B))=\sigma(\sigma(1_B))=1_B$.
-    When $\Delta_A(1)=1\otimes 1$, (\ref{eq:mpo_antipode_target_counit}) and
-    (\ref{eq:mpo_antipode_source_counit}) reduce directly to
-    $\varepsilon_A(a)1_A$. Expanding $\Delta_H(1_H)$ under
-    $H\otimes H\simeq(B\otimes B)^*$ via $1_H(xy)=\varepsilon_B(xy)$ and
-    evaluating the convolution product on $x\in B$ gives
-    (\ref{eq:mpo_antipode_counit_duality}). Each equivalence in item~3 follows
-    by evaluating functionals on elements of $B$ or $B\otimes B$ and using
-    finite-dimensional double duality $B\simeq H^*$ and
-    $B\otimes B\simeq(H\otimes H)^*$; in particular, anti-multiplicativity of
-    $T$ is checked against pure tensors $u\otimes v\in B^*\otimes B^*$ via the
-    canonical dual distribution isomorphism, and the two weak-Hopf antipode
-    equivalences pair (\ref{eq:mpo_antipode_counit_duality}) with
-    (\ref{eq:mpo_active_boundary_integral}) and
-    (\ref{eq:mpo_antipode_left_conv_eval}). Evaluating
-    $m_H((T\otimes\id)(\Delta_H(\Omega)))$ on $x$ by induction on $\Delta_B(x)$
-    and $\Delta_H(\Omega)$ gives (\ref{eq:mpo_antipode_left_conv_eval}). For
-    (\ref{eq:mpo_antipode_star_conv_swap}), applying the anti-multiplicative
-    involution $*$ to $m_H((\id\otimes T)(\Delta_H(\Omega)))$ swaps tensor
-    factors and intertwines $T$ with $*$, so $\Delta_H(\Omega)^*=\Delta_H(\Omega^*)=\Delta_H(\Omega)$
-    and cocommutativity of $\Omega$ reduce the result to
-    $m_H((T\otimes\id)(\Delta_H(\Omega)))$.
+    First, $\sigma(1_B)=\sigma(1_B)\sigma(\sigma(1_B))=\sigma(\sigma(1_B))=1_B$. If $\Delta_A(1)=1\otimes 1$,
+    (\ref{eq:mpo_antipode_target_counit}) and (\ref{eq:mpo_antipode_source_counit}) are $\varepsilon_A(a)1_A$; in
+    general $1_H(xy)=\varepsilon_B(xy)$ gives (\ref{eq:mpo_antipode_counit_duality}). The equivalences are
+    evaluations on $B$ and $B\otimes B$, with $B\simeq H^*$ and $B\otimes B\simeq(H\otimes H)^*$; those of the
+    antipode pair (\ref{eq:mpo_antipode_counit_duality}) with (\ref{eq:mpo_active_boundary_integral}) and
+    (\ref{eq:mpo_antipode_left_conv_eval}), the evaluation at $\Delta_B(x)$. For
+    (\ref{eq:mpo_antipode_star_conv_swap}), $*$ swaps the tensor factors and commutes with $T$, and
+    $\Delta_H(\Omega)^*=\Delta_H(\Omega)$ is cocommutative.
 \end{proof}
 
 \begin{theorem}[Antipode axioms for the dual fusion pre-bialgebra]
@@ -225,39 +209,25 @@ the hypotheses.
               $Y=Y^\dagger\in B$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_dual_antipode_duality,lem:mpo_fusion_dual_reps}
-    Because $\sigma$ is multiplicative with $\sigma(1_B)=1_B$ and blockwise
-    conjugate transpose is anti-multiplicative and unital, $S(XY)=S(Y)S(X)$ and
-    $S(1_B)=1_B$; Lemma~\ref{lem:mpo_dual_antipode_duality} converts these into
-    the coalgebra anti-homomorphism and counit identities for $T$. Evaluating
-    $(T(g))^*(X)=\overline{g(S(\sigma(X)))}=\overline{g(X^\dagger)}$ twice uses
-    $(X^\dagger)^\dagger=X$ to give $(*\circ T)^2=\id_H$, and conjugating by
-    $*$ gives $(T\circ *)^2=\id_H$. Since $S(X)=\sigma(X)^\dagger$ and both
-    $\sigma$ and $\dagger$ are involutive, $S^2=\id_B$ and $S\circ\sigma=\sigma\circ S$
-    are each equivalent to $\sigma(X)^\dagger=\sigma(X^\dagger)$, giving the
-    four-way equivalence via Lemma~\ref{lem:mpo_dual_antipode_duality}. Under a
-    unitary bond gauge $H_c=G_c^\dagger$, using
-    $(\overline{M})^\dagger=M^\top=(\overline{M^\dagger})$ gives
-    $(\overline{G_c}\,\overline{X_{\bar c}}\,\overline{H_c})^\dagger
-        =\overline{G_c}\,\overline{X_{\bar c}^\dagger}\,\overline{H_c}$.
+    (1) As $\sigma$ is multiplicative and $\dagger$ anti-multiplicative, $S(XY)=S(Y)S(X)$; dualize by
+    Lemma~\ref{lem:mpo_dual_antipode_duality}. Applying
+    $(T(g))^*(X)=\overline{g(S(\sigma(X)))}=\overline{g(X^\dagger)}$ twice gives $(*\circ T)^2=\id_H$, and
+    conjugation by $*$ gives $(T\circ *)^2=\id_H$.
 
-    For item~3, $\sigma(T^{ik})=T^{ki}$ gives $S(T^{ik})=(T^{ki})^\dagger$.
-    Because the letters $\{T^{ik}\}$ span $B$, the dual criteria of
-    Lemma~\ref{lem:mpo_dual_antipode_duality} reduce to checking
-    $\Delta_B(S(T^{ik}))=\tau((S\otimes S)(\Delta_B(T^{ik})))$ and
-    $\varepsilon_B(S(T^{ik}))=\varepsilon_B(T^{ik})$ on letters, which yield
-    (\ref{eq:mpo_antipode_mul_iff}) and (\ref{eq:mpo_antipode_one_iff}). When
-    $W_{ab}=V_{ab}^\dagger$, the block-diagonal direct sum preserves conjugate
-    transpose, so
+    (2) $S^2=\id_B$ and $S\circ\sigma=\sigma\circ S$ both say $\sigma(X)^\dagger=\sigma(X^\dagger)$. For $H_c=G_c^\dagger$,
+    $(\overline{G_c}\,\overline{X_{\bar c}}\,\overline{H_c})^\dagger
+    =\overline{G_c}\,\overline{X_{\bar c}^\dagger}\,\overline{H_c}$.
+
+    (3) As $S(T^{ik})=(T^{ki})^\dagger$ and the letters span $B$, the dual criteria of
+    Lemma~\ref{lem:mpo_dual_antipode_duality} are (\ref{eq:mpo_antipode_mul_iff}) and
+    (\ref{eq:mpo_antipode_one_iff}). If $W_{ab}=V_{ab}^\dagger$, then
     $W_{ab}\bigl(\bigoplus_c(T_c^{ik})^\dagger\bigr)V_{ab}
-        =\bigl(W_{ab}\bigl(\bigoplus_c T_c^{ik}\bigr)V_{ab}\bigr)^\dagger
-        =\sum_j (T_a^{ij})^\dagger\otimes (T_b^{jk})^\dagger$,
-    verifying (\ref{eq:mpo_antipode_mul_iff}). When
-    $\varepsilon(X)=\sum_c\tr(Y_c X_c)$ with $Y_c^\dagger=Y_c$, cyclicity of
-    the trace gives $\varepsilon((T^{ik})^\dagger)=\overline{\varepsilon(T^{ik})}=\delta_{ik}$,
-    verifying (\ref{eq:mpo_antipode_one_iff}).
+    =\bigl(W_{ab}\bigl(\bigoplus_c T_c^{ik}\bigr)V_{ab}\bigr)^\dagger
+    =\sum_j (T_a^{ij})^\dagger\otimes (T_b^{jk})^\dagger$. If
+    $\varepsilon(X)=\sum_c\tr(Y_c X_c)$ with $Y_c^\dagger=Y_c$, then
+    $\varepsilon((T^{ik})^\dagger)=\overline{\varepsilon(T^{ik})}=\delta_{ik}$.
 \end{proof}
 
 \begin{theorem}[Second integral convolution identity and row/column orthonormality]
@@ -302,27 +272,15 @@ the hypotheses.
               implies $m_H((T\otimes\id)(\Delta_H(\Omega_{e_0})))=1_H$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_dual_antipode_duality,thm:mpo_fusion_dual_antipode}
-    Trace cyclicity $\tr(Y_{e_0}X_{e_0})=\tr(X_{e_0}Y_{e_0})$ on $B\otimes B$
-    gives cocommutativity of $\Omega_{e_0}$. Pairing the left-hand sides of
-    (\ref{eq:mpo_antipode_right_conv_iff}) and
-    (\ref{eq:mpo_antipode_left_conv_iff}) with each spanning letter $T^{ik}$ via
-    (\ref{eq:mpo_active_boundary_integral}),
-    (\ref{eq:mpo_antipode_left_conv_eval}), and $S(T^{jk})=(T^{kj})^\dagger$
-    gives the two trace sums on the right-hand sides, while $1_H(T^{ik})=\delta_{ik}$.
-    When $\chi_{e_0}=1$, the matrix $V_{ij}=\tr(T_{e_0}^{ij})\in M_d(\C)$
-    satisfies $(VV^\dagger)_{ik}=\sum_j\tr(T_{e_0}^{ij}(T_{e_0}^{kj})^\dagger)$
-    and $(V^\dagger V)_{ik}=\sum_j\tr((T_{e_0}^{ji})^\dagger T_{e_0}^{jk})$,
-    so row- and column-orthonormality are equivalent by $VV^\dagger=I\iff V^\dagger V=I$.
-    Under a gauge with $H_c G_c=I$ and $\bar e_0=e_0$, trace cyclicity cancels
-    $\overline{H_{e_0}}\,\overline{G_{e_0}}=I$ and gives
-    $\Omega_{e_0}^*=\Omega_{e_0}$. When $H_c=G_c^\dagger$,
-    Theorem~\ref{thm:mpo_fusion_dual_antipode} yields $T\circ *=*\circ T$, so
-    applying (\ref{eq:mpo_antipode_star_conv_swap}) to
-    (\ref{eq:mpo_antipode_right_conv_iff}) gives
-    $m_H((T\otimes\id)(\Delta_H(\Omega_{e_0})))=1_H^*=1_H$.
+    As a trace, $\Omega_{e_0}$ is cocommutative. On the letters the two convolutions are the trace sums,
+    by (\ref{eq:mpo_active_boundary_integral}), (\ref{eq:mpo_antipode_left_conv_eval}) and
+    $S(T^{jk})=(T^{kj})^\dagger$, and $1_H(T^{ik})=\delta_{ik}$. For $\chi_{e_0}=1$ the conditions are
+    $VV^\dagger=I$ and $V^\dagger V=I$ for $V_{ij}=\tr(T_{e_0}^{ij})$. If $H_c G_c=I$ and $\bar e_0=e_0$, then
+    $\overline{H_{e_0}}\,\overline{G_{e_0}}=I$ cancels in the trace, so $\Omega_{e_0}^*=\Omega_{e_0}$. If also
+    $H_c=G_c^\dagger$, then $T\circ *=*\circ T$ (Theorem~\ref{thm:mpo_fusion_dual_antipode}), and
+    (\ref{eq:mpo_antipode_star_conv_swap}) applies.
 \end{proof}
 
 \begin{theorem}[Two-sided Haar invariance of the unit-block integral and multi-block obstruction]
@@ -383,27 +341,17 @@ the hypotheses.
               $c\in\mathcal{I}$ and $i,k\in\Fin{d}$, and necessarily $r\le 1$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_dual_antipode_duality,lem:mpo_fusion_dual_reps}
-    Expanding the convolution product on $\Delta_B(T^{ik})=\sum_j T^{ij}\otimes T^{jk}$
-    and using $\Omega_{e_0}(T^{jk})=\tr(T_{e_0}^{jk})$ gives
-    (\ref{eq:mpo_antipode_haar_letter}). Testing both sides against the block
-    entry functionals $e_{c,\alpha,\beta}$ proves the forward directions of
-    (\ref{eq:mpo_antipode_hopf_left_haar})--(\ref{eq:mpo_antipode_wh_right_haar}),
-    using (\ref{eq:mpo_antipode_counit_duality}) for the weak-Hopf identities;
-    conversely, because $\{T^{ik}\}$ spans $B$, equality of the corresponding
-    boundary elements on every block implies the functional identities for all
-    $f\in H$.
+    Expanding on $\Delta_B(T^{ik})=\sum_j T^{ij}\otimes T^{jk}$ gives (\ref{eq:mpo_antipode_haar_letter}). The entry functionals
+    $e_{c,\alpha,\beta}$ give the forward directions of
+    (\ref{eq:mpo_antipode_hopf_left_haar})--(\ref{eq:mpo_antipode_wh_right_haar}), with
+    (\ref{eq:mpo_antipode_counit_duality}) for the weak-Hopf ones, and spanning the converses.
 
-    For item~4, when $\chi_{e_0}=1$, row-orthonormality says the scalar matrix
-    $V_{ik}=\tr(T_{e_0}^{ik})$ satisfies $\sum_k V_{ik}\overline{V_{lk}}=\delta_{il}$.
-    Multiplying the right-hand side of (\ref{eq:mpo_antipode_hopf_left_haar})
-    by $\overline{V_{lk}}$ and summing over $k$ yields
-    $T_c^{il}=\delta_{il}I_{\chi_c}$ for every block $c$. If $r\ge 2$, taking
-    two distinct blocks $c_0\neq c_1$ makes the $(0,0)$ entries of
-    $T_{c_0}^{ik}$ and $T_{c_1}^{ik}$ equal for all $i,k$, contradicting the
-    block left-inverse relation of the complete zipper fusion family.
+    For item~4, $V_{ik}=\tr(T_{e_0}^{ik})$ satisfies $\sum_k V_{ik}\overline{V_{lk}}=\delta_{il}$. Multiplying
+    (\ref{eq:mpo_antipode_hopf_left_haar}) by $\overline{V_{lk}}$ and summing over $k$ gives
+    $T_c^{il}=\delta_{il}I_{\chi_c}$. Two blocks would have equal $(0,0)$ entries,
+    contrary to the block left inverse.
 \end{proof}
 
 \begin{definition}[Iterated multiplication, comultiplication, and triple-tensor duality]
@@ -489,21 +437,13 @@ the hypotheses.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpo_dual_triple_maps,lem:mpo_dual_antipode_duality}
-    Because $B$ is finite-dimensional, $\Phi_3$ is a linear equivalence and
-    pure tensors $(x\otimes y)\otimes z$ span $(B\otimes B)\otimes B$, giving
-    item~1. Evaluating $\Phi_3$ on both sides of
-    (\ref{eq:mpo_dual_weak_unit_laws}) via convolution duality turns
-    $\Delta_H(1_H)$ into $(a,b)\mapsto\varepsilon_B(ab)$ and $\Delta_H^{(2)}(1_H)$
-    into $(x,y,z)\mapsto\varepsilon_B(xyz)$, proving item~2; on a complete zipper
-    fusion family, trilinearity reduces the identity to the spanning letters
-    $T^{ik}$, and cocommutativity of $B$ identifies the two factorizations.
-    Item~3 is the dual calculation evaluating $f\otimes g\otimes h$ on
-    $\Delta_B^{(2)}(1_B)$; when $\Delta(1)=L_0\otimes L_0+L_3\otimes L_3$ with
-    orthogonal group-like idempotents, both sides of
-    (\ref{eq:mpo_dual_weak_unit_laws}) simplify to
-    $L_0\otimes L_0\otimes L_0+L_3\otimes L_3\otimes L_3$. Item~4 evaluates the
-    dualized threefold composition on arbitrary $x\in B$, and item~5 tests
-    $\Delta_H(1_H)$ and $1_H\otimes 1_H$ against $x\otimes y$.
+    (1) $\Phi_3$ is a linear equivalence, and pure tensors span. (2) Under $\Phi_3$, $\Delta_H(1_H)$ is
+    $(a,b)\mapsto\varepsilon_B(ab)$ and $\Delta_H^{(2)}(1_H)$ is $(x,y,z)\mapsto\varepsilon_B(xyz)$ in
+    (\ref{eq:mpo_dual_weak_unit_laws}); by trilinearity letters suffice, and cocommutativity identifies the two
+    factorizations. (3) is dual, with $f\otimes g\otimes h$ on $\Delta_B^{(2)}(1_B)$; for
+    $\Delta(1)=L_0\otimes L_0+L_3\otimes L_3$ both sides are
+    $L_0\otimes L_0\otimes L_0+L_3\otimes L_3\otimes L_3$. (4) Evaluate the threefold composition at $x\in B$.
+    (5) Test $\Delta_H(1_H)$ and $1_H\otimes 1_H$ on $x\otimes y$.
 \end{proof}
 
 \begin{lemma}[Conjugated pair-groupoid model and antipode-axiom separation]
@@ -548,45 +488,26 @@ the hypotheses.
               $T(1_H)\neq 1_H$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_dual_antipode_duality,thm:mpo_fusion_dual_antipode,thm:mpo_fusion_second_convolution,thm:mpo_fusion_haar_invariance,lem:mpo_dual_weak_hopf_axioms}
-    Conjugating the canonical pair-groupoid fusion synthesis and analysis by
-    $U\otimes U$ and $V\otimes V$ preserves zipper closure, completeness, and
-    the counit $\varepsilon(T^{ik})=\delta_{ik}$, while
-    $\overline{U E_{ab} V}=G(U E_{ab} V)H$ supplies the physical-adjoint gauge.
-    At $U=V=I_2$, the fusion tensors are isometric, the counit trace-pairing
-    witness $Y=\bigl(\begin{smallmatrix}1 & 1\\1 & 1\end{smallmatrix}\bigr)$ is
-    Hermitian, and $G=H=I_2$ is unitary, so
-    Theorems~\ref{thm:mpo_fusion_dual_antipode}
-    and~\ref{thm:mpo_fusion_second_convolution} give anti-multiplicativity,
-    unitality, involution, star-commutation, and both integral convolution
-    identities. Direct letter evaluation verifies
-    $m_H((\id\otimes T)\Delta_H(f))=\varepsilon_t(f)$,
-    $m_H((T\otimes\id)\Delta_H(f))=\varepsilon_s(f)$, and the third antipode
-    axiom via Lemmas~\ref{lem:mpo_dual_antipode_duality}
-    and~\ref{lem:mpo_dual_weak_hopf_axioms}, together with two-sided weak-Hopf
-    Haar invariance via Theorem~\ref{thm:mpo_fusion_haar_invariance}. On the
-    matrix-unit letters $T^{i,i}=E_{ab}$, $\Delta_B(1_B)=E_{00}\otimes E_{00}+E_{11}\otimes E_{11}$
-    yields both weak-counit multiplication laws in $H$ via
-    Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(3); direct evaluation of
-    $\varepsilon_B(E_{ab}E_{cd}E_{ef})$ confirms the left weak-unit law in $H$,
-    and cocommutativity of $B$ on the diagonal letters $T^{i,i}$ yields the
-    right weak-unit law via Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(2); and
-    $\varepsilon_B(E_{00}E_{11})=0\neq 1=\varepsilon_B(E_{00})\varepsilon_B(E_{11})$
-    proves $\Delta_H(1_H)\neq 1_H\otimes 1_H$ via
-    Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(5). At
-    $U=\bigl(\begin{smallmatrix}1 & \mathrm{i}\\0 & 1\end{smallmatrix}\bigr)$,
-    $G=\bigl(\begin{smallmatrix}1 & -2\mathrm{i}\\0 & 1\end{smallmatrix}\bigr)$
-    is non-unitary, so evaluating $S^2$ on $E_{01}$ gives $S^2\neq\id_B$,
-    while entry $((0,0),(0,1))$ of $\Delta_B((T^{00})^\dagger)$ and
-    $\varepsilon((T^{00})^\dagger)=1+3\mathrm{i}\neq 1$ refute (\ref{eq:mpo_antipode_mul_iff})
-    and (\ref{eq:mpo_antipode_one_iff}). At
-    $U=\bigl(\begin{smallmatrix}1 & 1\\0 & 1\end{smallmatrix}\bigr)$, $U$ is
-    real so $G=H=I_2$ is unitary, giving $T^2=\id_H$ and $T\circ *=*\circ T$,
-    whereas entry $((0,0),(0,1))$ of $\Delta_B((T^{00})^\dagger)$ equals $-1\neq 0$
-    and $\varepsilon((T^{00})^\dagger)=2\neq 1$, again refuting
-    (\ref{eq:mpo_antipode_mul_iff}) and (\ref{eq:mpo_antipode_one_iff}).
+    Conjugating the pair-groupoid fusion maps by $U\otimes U$ and $V\otimes V$ gives a complete zipper family with
+    $\varepsilon(T^{ik})=\delta_{ik}$ and gauge $\overline{U E_{ab} V}=G(U E_{ab} V)H$.
+
+    (1) The fusion tensors are isometric, the counit witness
+    $Y=\bigl(\begin{smallmatrix}1 & 1\\1 & 1\end{smallmatrix}\bigr)$ is Hermitian and the gauge unitary, so
+    Theorems~\ref{thm:mpo_fusion_dual_antipode} and~\ref{thm:mpo_fusion_second_convolution} apply. The antipode
+    axioms and Haar invariance are evaluated on letters (Lemma~\ref{lem:mpo_dual_antipode_duality},
+    Theorem~\ref{thm:mpo_fusion_haar_invariance}). By Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}, the weak-counit laws follow from
+    $\Delta_B(1_B)=E_{00}\otimes E_{00}+E_{11}\otimes E_{11}$, the weak-unit laws from
+    $\varepsilon_B(E_{ab}E_{cd}E_{ef})$ and cocommutativity on $T^{i,i}=E_{ab}$, and $\Delta_H(1_H)\neq 1_H\otimes 1_H$ from
+    $\varepsilon_B(E_{00}E_{11})=0\neq 1=\varepsilon_B(E_{00})\varepsilon_B(E_{11})$.
+
+    (2) Here $G=\bigl(\begin{smallmatrix}1 & -2\mathrm{i}\\0 & 1\end{smallmatrix}\bigr)$ is not unitary and $S^2\neq\id_B$ on
+    $E_{01}$. The entry $((0,0),(0,1))$ of $\Delta_B((T^{00})^\dagger)$ and
+    $\varepsilon((T^{00})^\dagger)=1+3\mathrm{i}\neq 1$ refute (\ref{eq:mpo_antipode_mul_iff}) and
+    (\ref{eq:mpo_antipode_one_iff}).
+
+    (3) Here $G=H=I_2$, but that entry is $-1\neq 0$ and $\varepsilon((T^{00})^\dagger)=2\neq 1$.
 \end{proof}
 
 \begin{lemma}[Group-algebra Haar counterexample and higher-bond row-not-column witness]
@@ -621,33 +542,22 @@ the hypotheses.
               $\sum_j\tr((T^{j0})^\dagger T^{j0})\neq 1$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_dual_antipode_duality,thm:mpo_fusion_dual_antipode,thm:mpo_fusion_second_convolution,thm:mpo_fusion_haar_invariance}
-    For the $\Z_2$ fusion family, the fusion maps are scalar identities
-    ($W_{ab}=V_{ab}^\dagger=I_1$), the counit witness $Y_c=\delta_{c,0}I_1$ is
-    Hermitian, and $G_c=H_c=I_1$ is unitary, so
-    Theorems~\ref{thm:mpo_fusion_dual_antipode}
-    and~\ref{thm:mpo_fusion_second_convolution} verify every antipode axiom and
-    both integral convolution identities. Since
-    $\varepsilon(T^{ij}T^{kl})=\delta_{ij}\delta_{kl}$, we have
-    $\Delta_H(1_H)=1_H\otimes 1_H$, so
-    Lemma~\ref{lem:mpo_dual_antipode_duality} identifies $\varepsilon_t$ and
-    $\varepsilon_s$ with $\varepsilon_H(\cdot)1_H$. Evaluating
-    $(e_{1,0,0}\,\Omega_0)(T^{01})=1\neq 0=\varepsilon_H(e_{1,0,0})\Omega_0(T^{01})$
-    and $(\Omega_0\,e_{1,0,0})(T^{01})=1\neq 0$ via
-    (\ref{eq:mpo_antipode_haar_letter}) refutes Hopf and weak-Hopf left and
-    right Haar invariance. For item~2, defining
+    For $\Z_2$ the fusion maps and the gauge are $I_1$ and the counit witness $Y_c=\delta_{c,0}I_1$ is
+    Hermitian, so Theorems~\ref{thm:mpo_fusion_dual_antipode}
+    and~\ref{thm:mpo_fusion_second_convolution} give the antipode axioms and both convolution identities. As
+    $\varepsilon(T^{ij}T^{kl})=\delta_{ij}\delta_{kl}$, $\Delta_H(1_H)=1_H\otimes 1_H$ and
+    $\varepsilon_t=\varepsilon_s=\varepsilon_H(\cdot)1_H$ (Lemma~\ref{lem:mpo_dual_antipode_duality}). But by
+    (\ref{eq:mpo_antipode_haar_letter})
+    $(e_{1,0,0}\,\Omega_0)(T^{01})=1\neq 0=\varepsilon_H(e_{1,0,0})\Omega_0(T^{01})$ and
+    $(\Omega_0\,e_{1,0,0})(T^{01})=1\neq 0$. For item~2 let
     \begin{align*}
         T^{00} & =\tfrac{12}{13}\diag\bigl(\tfrac{1+\mathrm{i}}{2},\tfrac{1-\mathrm{i}}{2}\bigr),
                & T^{01}                                                                           & =\tfrac{5}{13}E_{01},                                                            \\
         T^{10} & =\tfrac{16}{65}E_{10},
                & T^{11}                                                                           & =\tfrac{63}{65}\diag\bigl(\tfrac{1-\mathrm{i}}{2},\tfrac{1+\mathrm{i}}{2}\bigr),
     \end{align*}
-    yields a basis of $M_2(\C)$ obeying $\overline{T^{ki}}=G T^{ik} G$ for
-    $G=\bigl(\begin{smallmatrix}0 & 5/4\\4/5 & 0\end{smallmatrix}\bigr)$ with
-    $G^2=I_2$. Direct evaluation confirms
-    $\sum_j\tr(T^{ij}(T^{kj})^\dagger)=\delta_{ik}$ for all $i,k$ (via
-    $12^2+5^2=13^2$ and $16^2+63^2=65^2$), whereas
-    $\sum_j\tr((T^{j0})^\dagger T^{j0})=\tfrac{3856}{4225}\neq 1$.
+    a basis of $M_2(\C)$ with $\overline{T^{ki}}=G T^{ik} G$ and $G^2=I_2$. Row-orthonormality is
+    $12^2+5^2=13^2$ and $16^2+63^2=65^2$, whereas $\sum_j\tr((T^{j0})^\dagger T^{j0})=\tfrac{3856}{4225}\neq 1$.
 \end{proof}

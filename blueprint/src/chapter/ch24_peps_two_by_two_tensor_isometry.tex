@@ -15,11 +15,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The map $E$ carries invariant vectors to invariant vectors, and
-    $FT'=TE$ transfers invariance and injectivity on the
-    invariant subspace. Since $E$ and $F$ permute orthonormal bases,
-    $\langle T'x,T'y\rangle=\langle TEx,TEy\rangle
-        =c\langle Ex,Ey\rangle=c\langle x,y\rangle$ for invariant $x,y$.
+    The maps $E$ and $F$ permute orthonormal bases, and $E$ preserves invariance, so for invariant $x,y$, $\langle T'x,T'y\rangle=\langle TEx,TEy\rangle=c\langle Ex,Ey\rangle=c\langle x,y\rangle$.
 \end{proof}
 
 \begin{lemma}[Translation constraints around the internal square]%
@@ -53,10 +49,8 @@
             \begin{aligned} q_0y_1 &= x_1=q_1y_1, \\ q_1y_2 &= x_2=q_2y_2, \\ q_2y_3 &= x_3=q_3y_3, \end{aligned}
             \qquad\Longrightarrow\qquad q_0=q_1=q_2=q_3. \]
     \end{tnmath}
-    With this common translation the equations say $\alpha=q_0\beta$ and $x=q_0y$, and conversely.
-    For each $y\in G^4$ and each $g$ with $\alpha=g\beta$, the
-    remaining labels are $x=gy$ and $q_i=g$. There are $|G|^4$ choices
-    of $y$.
+    Then $\alpha=q_0\beta$ and $x=q_0y$, and conversely. For each $g$ with $\alpha=g\beta$ the $|G|^4$
+    choices of $y$ are free, with $x=gy$ and $q_i=g$.
 \end{proof}
 
 \begin{lemma}[Gram operator of the contracted four-site tensor]%
@@ -83,11 +77,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The local isometries give
-    $\sum_s\overline{a_i(\eta;s)}a_i(\theta;s)
-        =(c_i/|G|)\sum_g\delta_{\eta,g\theta}$.
-    Expanding both internal contractions and summing the four independent
-    physical indices gives
+    By the local isometries
+    $\sum_s\overline{a_i(\eta;s)}a_i(\theta;s)=(c_i/|G|)\sum_g\delta_{\eta,g\theta}$, so
     \begin{align*}
         (B^*B)_{\alpha,\beta}
          & =\sum_{x,y\in G^4}\prod_{i=0}^3
@@ -99,12 +90,10 @@
         \prod_{i=0}^3
         \delta_{\ell_i(\alpha,x),q_i\ell_i(\beta,y)}.
     \end{align*}
-    Lemma~\ref{thm:peps_two_by_two_translation_compatibility} cancels the factor $|G|^{-4}$ and
-    gives (\ref{eq:peps_two_by_two_gram}). Since
-    $(P_8)_{\alpha,\beta}=|G|^{-1}\sum_g\delta_{\alpha,g\beta}$,
-    the block factor is $|G|\prod_i c_i$. The factor $|G|$, omitted from the diagrams in
-    \cite[Lemma~6.2 and Observations~6.5--6.6]{Schuch2010PEPS}, comes from
-    the internal cycle with unnormalized bonds.
+    Lemma~\ref{thm:peps_two_by_two_translation_compatibility} gives (\ref{eq:peps_two_by_two_gram}). As
+    $(P_8)_{\alpha,\beta}=|G|^{-1}\sum_g\delta_{\alpha,g\beta}$, the block factor is $|G|\prod_i c_i$; its
+    $|G|$, omitted in \cite[Lemma~6.2 and Observations~6.5--6.6]{Schuch2010PEPS}, comes from the internal
+    cycle with unnormalized bonds.
 \end{proof}
 
 \begin{lemma}[G-isometry of the explicit two-by-two contraction]%
@@ -121,12 +110,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Translate all four internal summation variables by $g$.
-    Local virtual invariance then gives $B(g\alpha;\sigma)=B(\alpha;\sigma)$.
-    The Gram identity is $B^*B=c_BP_8$ with $c_B>0$, so
-    $c_B^{-1}B^*$ is a left inverse on the invariant boundary subspace.
-    For invariant $x,y$, it also gives
-    $\langle Bx,By\rangle=c_B\langle x,y\rangle$.
+    Translating the four internal variables by $g$ gives $B(g\alpha;\sigma)=B(\alpha;\sigma)$ by local
+    invariance. As $B^*B=c_BP_8$ with $c_B>0$, $\langle Bx,By\rangle=c_B\langle x,y\rangle$ for invariant
+    $x,y$.
 \end{proof}
 
 \begin{lemma}[Nonvanishing of the original fine and coarse states]%
@@ -143,9 +129,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Indexing the four regular labels by an ordered quadruple
-    intertwines simultaneous translation, so it preserves
-    $G$-isometry (Lemma~\ref{thm:peps_g_isometry_coordinate_equiv}). The state is the closure with identities
-    on both seams, whose squared norm is positive because
-    the common centralizer contains the identity.
+    Indexing the labels by quadruples preserves $G$-isometry
+    (Lemma~\ref{thm:peps_g_isometry_coordinate_equiv}). The closure with identities has positive squared
+    norm, as the common centralizer contains the identity.
 \end{proof}

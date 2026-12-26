@@ -24,15 +24,9 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_pair_conjugacy_centralizer}
-    Assign to the class of $(g,h)$ the conjugacy class of $g$.
-    If $xgx^{-1}=g_C$, then $xhx^{-1}\in Z_G(g_C)$ and
-    $(g,h)$ is simultaneously conjugate to $(g_C,xhx^{-1})$.
-    For a fixed first element $g_C$, two such pairs have the same
-    simultaneous-conjugacy class exactly when their second elements
-    are conjugate in $Z_G(g_C)$, by
-    Lemma~\ref{thm:peps_pair_conjugacy_centralizer}.
-    This proves the stated bijection. Counting its disjoint components
-    gives (\ref{eq:peps_pair_class_count}).
+    If $xgx^{-1}=g_C$, then $(g,h)$ is conjugate to $(g_C,xhx^{-1})$ with $xhx^{-1}\in Z_G(g_C)$. Two
+    pairs with first element $g_C$ are conjugate exactly when their second elements are conjugate in
+    $Z_G(g_C)$ (Lemma~\ref{thm:peps_pair_conjugacy_centralizer}).
 \end{proof}
 
 \begin{lemma}[Dimension of the commuting torus closure span]%
@@ -58,10 +52,8 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_semiregular_g_injective_closure_independence,thm:peps_pair_centralizer_count}
-    The class-labelled vectors are linearly independent by
-    Lemma~\ref{thm:peps_semiregular_g_injective_closure_independence}.
-    They form a basis of their span, whose dimension is therefore
-    the number of commuting pair classes given by
+    The vectors are linearly independent by
+    Lemma~\ref{thm:peps_semiregular_g_injective_closure_independence}; count them by
     Lemma~\ref{thm:peps_pair_centralizer_count}.
 \end{proof}
 
@@ -86,12 +78,8 @@
         =\sum_\chi\frac{\chi(h)}{\chi(1)}P_\chi,\qquad
         P_\chi=\frac{\chi(1)}{|H|}\sum_{k\in H}\chi(k^{-1})\rho(k)\notag
     \end{align}
-    \cite{QICLean2026Blueprint}. Apply both sides to the unit of the group
-    algebra and then the linear map $k\mapsto\psi(k)$. For the count, the
-    projections $P_\chi$ are linearly independent and are images of class
-    functions under one linear map, so there are at most as many characters as
-    classes. Conversely, take for $\psi(h)$ the indicator function of the class
-    of $h$: by the formula, the sums over $k$ span all class functions.
+    \cite{QICLean2026Blueprint}. Evaluate at the unit of the group algebra and apply $k\mapsto\psi(k)$.
+    By this formula the characters span the class functions; they are independent, as the $P_\chi$ are.
 \end{proof}
 
 \begin{theorem}[Basis of topological sectors on a torus]%
@@ -120,14 +108,10 @@
 
 \begin{proof}\leanok
     \uses{lem:class_function_fourier_inversion,thm:peps_g_injective_closure_dimension,thm:peps_pair_centralizer_count}
-    Simultaneous conjugation does not change a closure. Hence
-    $h\mapsto\ket{\mathcal M(A\mid g_C,h)}$ is a class function on
-    $Z_G(g_C)$, and every closure with commuting elements is one with first
-    element some $g_C$. By Lemma~\ref{lem:class_function_fourier_inversion} the
-    vectors $\ket{C,\chi}$ span the closures. By
-    Lemma~\ref{thm:peps_g_injective_closure_dimension} the span has dimension
-    $\sum_C|\operatorname{Cl}(Z_G(g_C))|$, which is the number of pairs
-    $(C,\chi)$, so the vectors are linearly independent.
+    Closures are invariant under simultaneous conjugation, so $h\mapsto\ket{\mathcal M(A\mid g_C,h)}$ is a
+    class function on $Z_G(g_C)$ and the $\ket{C,\chi}$ span by
+    Lemma~\ref{lem:class_function_fourier_inversion}. Their number is the dimension of
+    Lemma~\ref{thm:peps_g_injective_closure_dimension}.
 \end{proof}
 
 \begin{theorem}[Orthogonality of the topological sectors]%
@@ -150,12 +134,10 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_torus_closure_overlap}
-    By Lemma~\ref{thm:peps_regular_torus_closure_overlap} the overlap of the closures $(g,h)$ and
-    $(g',h')$ is $c$ times the number of $x$ with $hx=xh'$ and $gx=xg'$. There is none if $g$ and
-    $g'$ are not conjugate. For $g=g'$ the $x$ run over $Z_G(g)$ and $h'=x^{-1}hx$. The characters
-    are class functions, so the overlap is
-    $c\,|Z_G(g)|\sum_h\overline{\chi(h^{-1})}\chi'(h^{-1})$, and the irreducible characters are
-    orthogonal.
+    By Lemma~\ref{thm:peps_regular_torus_closure_overlap} the closures $(g,h)$ and $(g',h')$ have overlap
+    $c\,|\{x:hx=xh',\,gx=xg'\}|$. For $g=g'$ the $x$ run over $Z_G(g)$, so
+    $\langle g,\chi\,|\,g,\chi'\rangle=c\,|Z_G(g)|\sum_h\overline{\chi(h^{-1})}\chi'(h^{-1})$; irreducible
+    characters are orthogonal.
 \end{proof}
 
 \begin{theorem}[States of definite charge have minimal entanglement]
@@ -178,10 +160,9 @@
     here \cite{gap:cpgsv21_minimally_entangled_states}.
 \end{theorem}
 \begin{proof}\leanok
-    Write $M_a$ for the matrix of coefficients of $\psi_a$. Then $M_aM_b^\dagger=M_aQ_aQ_bM_b^\dagger=0$
-    for $a\ne b$, so the reduced density matrix of $\psi$ is $\sum_ap_aM_aM_a^\dagger$. The summands
-    are carried by the $P_a$, whose products vanish, so their entropies add up. The last sum is
-    nonnegative, and it is zero only if one $p_a$ is $1$.
+    For the coefficient matrices, $M_aM_b^\dagger=M_aQ_aQ_bM_b^\dagger=0$ if $a\ne b$, so $\psi$ has the
+    density matrix $\sum_ap_aM_aM_a^\dagger$, whose summands have orthogonal supports as $P_aP_b=0$. The term
+    $-\sum_ap_a\log p_a\ge0$ vanishes only if one $p_a$ is $1$.
 \end{proof}
 
 \begin{definition}[Enlarged operators]%
@@ -247,24 +228,14 @@
 
 \begin{proof}\leanok
     \uses{lem:class_function_fourier_inversion}
-    Let $e_\chi=\frac{\chi(1)}{|Z_G(h)|}\sum_{g\in Z_G(h)}\chi(g^{-1})\rho(g)$.
-    These are the images of the isotypic projections of the regular
-    representation of $Z_G(h)$, so they are orthogonal idempotents with sum $1$
-    and commute with $\rho(Z_G(h))$. Hence $\rho(k)^{-1}e_\chi\rho(k)$ depends
-    only on $k^{-1}hk$, and $P_{h,\chi}$ is the diagonal operator with this entry
-    at $k^{-1}hk$ and with entry $0$ outside the class of $h$. This gives the
-    relations between the $P_{h,\chi}$, and that they commute with every
-    $T_{g,y}$.
+    The isotypic projections $e_\chi=\frac{\chi(1)}{|Z_G(h)|}\sum_{g\in Z_G(h)}\chi(g^{-1})\rho(g)$ commute
+    with $\rho(Z_G(h))$, so $\rho(k)^{-1}e_\chi\rho(k)$ depends only on $k^{-1}hk$. It is the entry of the
+    diagonal operator $P_{h,\chi}$ there; the other entries vanish.
 
-    Let $z\in\mathcal T$ commute with $\mathcal T$. By commutation with
-    $T_{1,h}$ it is diagonal, $z=\sum_h z_h\otimes\ket h\bra h$ with $z_h$ in
-    the span of $\rho(Z_G(h))$, and by commutation with $T_{g,h}$ one has
-    $z_{ghg^{-1}}\rho(g)=\rho(g)z_h$. So $z_h$ commutes with $\rho(Z_G(h))$ and
-    equals its average over conjugations. By
-    Lemma~\ref{lem:class_function_fourier_inversion} this average is a
-    combination $\sum_\chi c_{h,\chi}e_\chi$, and $z=\sum c_{h,\chi}P_{h,\chi}$.
-    In particular $zP_{h,\chi}=c_{h,\chi}P_{h,\chi}$. If $z^2=z$ and
-    $zP_{h,\chi}=z$, then $c_{h,\chi}\in\{0,1\}$ or $P_{h,\chi}=0$.
+    A central $z\in\mathcal T$ is diagonal, $z=\sum_hz_h\otimes\ket h\bra h$, by commutation with
+    $T_{1,h}$, and $z_{ghg^{-1}}\rho(g)=\rho(g)z_h$ by commutation with $T_{g,h}$. So $z_h$ is its own
+    average over $Z_G(h)$, a combination $\sum_\chi c_{h,\chi}e_\chi$ by
+    Lemma~\ref{lem:class_function_fourier_inversion}, and $zP_{h,\chi}=c_{h,\chi}P_{h,\chi}$.
 \end{proof}
 
 \begin{theorem}[Central idempotents from one generic element]

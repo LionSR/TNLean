@@ -12,14 +12,11 @@
     and $a'$, then $m=m'$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:repeated_blocks_period_eq}
-    The transfer map of $C$ is similar to that of $cC'$, which is
-    $|c|^2\E_{C'}$, so its spectral radius is $|c|^2$ times that of $\E_{C'}$.
-    In the second statement $aC$ is gauge related to $(ac/a')\,a'C'$, whose
-    factor has modulus one by the first; so $aC$ and $a'C'$ are repeated
-    blocks, and Lemma~\ref{thm:repeated_blocks_period_eq} gives $m=m'$.
+    The transfer map of $C$ is similar to $|c|^2\E_{C'}$, so $|c|=1$. In the second statement $aC$ is
+    gauge related to $(ac/a')\,a'C'$, with a factor of modulus one; apply
+    Lemma~\ref{thm:repeated_blocks_period_eq}.
 \end{proof}
 
 \begin{definition}[Gauge scalars]
@@ -54,23 +51,15 @@
     $c\in\operatorname{Sc}(R)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{cor:asym_uniq_trace_independence,lem:asym_transfer_norm_scalar}
-    If $0\cdot R$ is gauge related to $R$, every letter of $R$ vanishes. Let
-    $R$ be admissible. Its word traces are not all zero
-    (Lemma~\ref{cor:asym_uniq_trace_independence}), so $\tr(R^w)\neq0$ for some
-    nonempty word $w$, and $\tr((cR)^w)=c^{|w|}\tr(R^w)$ gives $c^{|w|}=1$ for
-    every gauge scalar $c$. Hence all gauge scalars are roots of unity of the
-    one order $|w|$, and there are finitely many. For a normal $R$ of positive
-    bond dimension, the matrices of a gauge phase equivalence of $R$ with
-    itself determine the phase, which is therefore $1$.
+    If $0\cdot R$ is gauge related to $R$, every letter vanishes. An admissible $R$ has $\tr(R^w)\neq0$
+    for some nonempty $w$ (Lemma~\ref{cor:asym_uniq_trace_independence}), and
+    $\tr((cR)^w)=c^{|w|}\tr(R^w)$ gives $c^{|w|}=1$ for every gauge scalar $c$. For normal $R$ the gauge phase is unique, so $c=1$.
 
-    Let $R$ be spectrally $m$-periodic and $cR^iX=XR^i$ with $X$ invertible.
-    Then $|c|=1$ by Lemma~\ref{lem:asym_transfer_norm_scalar}. Since $1$ is an
-    eigenvalue of the transfer map $\E_R$, take $v\neq0$ with $\E_R(v)=v$; as
-    $R^iX^{-1}=cX^{-1}R^i$, one has $\E_R(X^{-1}v)=cX^{-1}v$. So $c$ is a
-    peripheral eigenvalue, and $c^m=1$.
+    If $cR^iX=XR^i$ with $X$ invertible, $|c|=1$ by
+    Lemma~\ref{lem:asym_transfer_norm_scalar}, and $R^iX^{-1}=cX^{-1}R^i$. For $\E_R(v)=v\neq0$ this
+    gives $\E_R(X^{-1}v)=cX^{-1}v$, so $c$ is a peripheral eigenvalue and $c^m=1$ for spectrally $m$-periodic $R$.
 \end{proof}
 
 \begin{theorem}[Weighted sums over classes of tensors]
@@ -96,16 +85,11 @@
     $\mu'_{\tau(s)}=\mu_s$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_arbitrary_family_unique,lem:asym_gauge_scalars}
-    The two sides are the sums of the periodic vectors of the admissible
-    tensors $\mu_sR_{j(s)}$ and $\mu'_tR_{j'(t)}$, so by
-    Lemma~\ref{thm:asym_arbitrary_family_unique} they agree exactly when a
-    bijection pairs gauge related tensors. For nonzero $\mu'$, the tensors
-    $\mu R_j$ and $\mu'R_{j'}$ are gauge related exactly when $j=j'$ and
-    $\mu/\mu'\in\operatorname{Sc}(R_j)$. For normal tensors use
-    Lemma~\ref{lem:asym_gauge_scalars}.
+    By Lemma~\ref{thm:asym_arbitrary_family_unique} the two sides agree exactly when a bijection pairs
+    gauge related tensors among the $\mu_sR_{j(s)}$ and $\mu'_tR_{j'(t)}$, that is, with $j=j'$ and
+    $\mu/\mu'\in\operatorname{Sc}(R_j)$. For normal tensors use Lemma~\ref{lem:asym_gauge_scalars}.
 \end{proof}
 
 \subsection{Class weights}
@@ -150,18 +134,12 @@ multiplicity, so that $\tr(V^N)=p_N(\sigma(V))$ for $N\geq1$.
     tensors.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:periodic_scale_of_irreducible,thm:asym_arbitrary_reduction_exists}
-    Being gauge related up to a nonzero scalar is an equivalence relation on
-    the $C_u$. Choose one member of each class;
-    Lemma~\ref{lem:periodic_scale_of_irreducible} makes a nonzero multiple of
-    it left-canonical and periodic by a gauge. Representatives of different
-    classes are not repeated, since repeated tensors are gauge related up to a
-    scalar. For $A$ and $B$, apply this to the union of two admissible
-    families onto which they have reductions, and let $a_j$ and $b_j$ collect
-    the $\lambda_u$ of the members of class $j$ that come from $A$ and from
-    $B$.
+    Divide the $C_u$ into classes, gauge related up to a nonzero scalar. By
+    Lemma~\ref{lem:periodic_scale_of_irreducible} a multiple of one member of each is left-canonical and
+    periodic after a gauge; different classes are not repeated. For $A$ and $B$ take the union of
+    admissible families onto which they reduce, and collect the $\lambda_u$ by classes.
 \end{proof}
 
 \begin{theorem}[Relations between states in class weights]
@@ -189,32 +167,21 @@ multiplicity, so that $\tr(V^N)=p_N(\sigma(V))$ for $N\geq1$.
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_basis_nonzero_subfamily_li,thm:asym_arbitrary_weighted}
-    The vector $\ket{V^{(N)}(R_j)}$ vanishes unless $m_j\mid N$, and by
-    Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li} the vectors of the
-    $R_j$ with $m_j\mid N$ are linearly independent for large $N$.
-    Two finite multisets of nonzero numbers with $p_k(a)=p_k(b)$ for all large
-    $k$ are equal.
+    The vector $\ket{V^{(N)}(R_j)}$ vanishes unless $m_j\mid N$, and those with $m_j\mid N$ are linearly independent
+    for large $N$ (Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li}). The $p_k$ for large $k$ determine a finite multiset of
+    nonzero numbers.
 
-    For (1), comparing coefficients at $N=m_jk$ for large $k$ gives
-    $p_k((\sigma(V)a_j)^{(m_j)})=p_k((\sigma(U)b_j)^{(m_j)})$, hence equality
-    of the multisets. Conversely, that equality gives equal coefficients of
-    $\ket{V^{(N)}(R_j)}$ whenever $m_j\mid N$. Statement (2) is the case
-    $V=(1)$, $U=(\lambda)$, since by
-    Corollary~\ref{thm:asym_arbitrary_weighted} the identity for all large $N$
-    is equivalent to the one for every $N\geq1$.
+    (1) At $N=m_jk$ the coefficients are $p_k((\sigma(V)a_j)^{(m_j)})$ and
+    $p_k((\sigma(U)b_j)^{(m_j)})$. (2) Take $V=(1)$ and $U=(\lambda)$, by
+    Corollary~\ref{thm:asym_arbitrary_weighted}.
 
-    For (3), let $N=Lk$ be large and
-    $\alpha\ket{V^{(N)}(A)}=\beta\ket{V^{(N)}(B)}$ with
-    $(\alpha,\beta)\neq(0,0)$. Then $\alpha p_N(a_r)=\beta p_N(b_r)$ for
-    $r=i$ and $r=j$, so $p_N(a_i)p_N(b_j)=p_N(a_j)p_N(b_i)$, and the two
-    multisets have equal power sums for all large $k$. Conversely, these
-    equalities give $p_N(a_i)p_N(b_j)=p_N(a_j)p_N(b_i)$ whenever $m_i$ and
-    $m_j$ divide $N$. If some $j$ with $m_j\mid N$ has $p_N(b_j)\neq0$, then
-    $p_N(b_j)\ket{V^{(N)}(A)}=p_N(a_j)\ket{V^{(N)}(B)}$; otherwise
-    $\ket{V^{(N)}(B)}=0$.
+    (3) If $\alpha\ket{V^{(N)}(A)}=\beta\ket{V^{(N)}(B)}$ with $(\alpha,\beta)\neq(0,0)$ and large
+    $N=Lk$, then $\alpha p_N(a_r)=\beta p_N(b_r)$ for $r=i,j$, so $p_N(a_i)p_N(b_j)=p_N(a_j)p_N(b_i)$,
+    and the multisets agree. Conversely, these equalities hold whenever $m_i$ and $m_j$ divide $N$. If
+    $p_N(b_j)\neq0$ for some $j$ with $m_j\mid N$, then
+    $p_N(b_j)\ket{V^{(N)}(A)}=p_N(a_j)\ket{V^{(N)}(B)}$; otherwise $\ket{V^{(N)}(B)}=0$.
 \end{proof}
 
 \begin{lemma}[Compatible congruences and compatible powers]
@@ -230,20 +197,13 @@ multiplicity, so that $\tr(V^N)=p_N(\sigma(V))$ for $N\geq1$.
     every $j$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The first statement follows by induction on the index set from the case of
-    two congruences: if $y$ solves the congruences for the $n_i$ with $i\in S$,
-    it is determined modulo $\operatorname{lcm}_{i\in S}n_i$, and it is
-    compatible with the next congruence because
-    $\gcd(\operatorname{lcm}(n,n'),m)$ divides
-    $\operatorname{lcm}(\gcd(n,m),\gcd(n',m))$. For the second, let
-    $M=\prod_jm_j$ and let $\zeta$ be a primitive $M$-th root of unity. Each
-    $\rho_j/\rho_1$ is an $M$-th root of unity, $\rho_j=\rho_1\zeta^{x_j}$. The
-    hypothesis says $x_iL\equiv x_jL\pmod M$, and
-    $L\gcd(M/m_i,M/m_j)$ divides $M$, so
-    $x_i\equiv x_j\pmod{\gcd(M/m_i,M/m_j)}$. A common solution $y$ of
-    $y\equiv x_j\pmod{M/m_j}$ gives $\lambda=\rho_1\zeta^y$.
+\begin{proof}\leanok
+    Induct on the index set: a solution for $S$ is unique modulo $\operatorname{lcm}_{i\in S}n_i$, and
+    compatible with the next congruence, as $\gcd(\operatorname{lcm}(n,n'),m)$ divides
+    $\operatorname{lcm}(\gcd(n,m),\gcd(n',m))$. For the second statement let $M=\prod_jm_j$ and $\zeta$
+    a primitive $M$-th root of unity, so $\rho_j=\rho_1\zeta^{x_j}$. The hypothesis is $x_iL\equiv
+    x_jL\pmod M$, and $L\gcd(M/m_i,M/m_j)$ divides $M$, so $x_i\equiv x_j\pmod{\gcd(M/m_i,M/m_j)}$. A
+    common solution of $y\equiv x_j\pmod{M/m_j}$ gives $\lambda=\rho_1\zeta^y$.
 \end{proof}
 
 \begin{corollary}[One constant when every class occurs once]
@@ -258,17 +218,13 @@ multiplicity, so that $\tr(V^N)=p_N(\sigma(V))$ for $N\geq1$.
     $N\geq1$.
 \end{corollary}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_class_weights,lem:asym_compatible_powers}
-    Let $a_j=\{\alpha_j\}$, $b_j=\{\beta_j\}$ and $\rho_j=\alpha_j/\beta_j$.
+    For $a_j=\{\alpha_j\}$, $b_j=\{\beta_j\}$ and $\rho_j=\alpha_j/\beta_j$,
     Theorem~\ref{thm:asym_class_weights}(3) gives $\rho_i^L=\rho_j^L$ for
-    $L=\operatorname{lcm}(m_i,m_j)$, and
-    Lemma~\ref{lem:asym_compatible_powers} gives $\lambda\neq0$ with
-    $\alpha_j^{m_j}=(\lambda\beta_j)^{m_j}$ for every $j$. For $m_j\mid N$ the
-    coefficients $\alpha_j^N$ and $\lambda^N\beta_j^N$ of
-    $\ket{V^{(N)}(R_j)}$ are therefore equal, and for $m_j\nmid N$ this vector
-    vanishes.
+    $L=\operatorname{lcm}(m_i,m_j)$, and Lemma~\ref{lem:asym_compatible_powers} $\lambda\neq0$ with
+    $\alpha_j^{m_j}=(\lambda\beta_j)^{m_j}$. So $\alpha_j^N=\lambda^N\beta_j^N$ for $m_j\mid N$;
+    otherwise $\ket{V^{(N)}(R_j)}=0$.
 \end{proof}
 
 \subsection{Proportional and linearly dependent states}
@@ -291,12 +247,10 @@ multiplicity, so that $\tr(V^N)=p_N(\sigma(V))$ for $N\geq1$.
     positive length.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The trace of $X^k$ is the sum of the $k$-th powers of the eigenvalues, and
-    the power sums at all large exponents determine a finite multiset of
-    nonzero numbers. For a nonempty word $w$ apply this to $A^w$ and $B^w$,
-    whose $k$-th powers are the matrices of the repeated word $w^k$.
+\begin{proof}\leanok
+    Power sums at all large exponents determine a finite multiset of nonzero numbers, here the nonzero
+    eigenvalues. For a nonempty word $w$ take $A^w$ and $B^w$, whose $k$-th powers are the matrices of
+    $w^k$.
 \end{proof}
 
 \begin{lemma}[The constant of proportionality]
@@ -319,13 +273,10 @@ multiplicity, so that $\tr(V^N)=p_N(\sigma(V))$ for $N\geq1$.
     $c=\tr(\mathbb E_{B,A}^N)/\tr(\mathbb E_{B,B}^N)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Expanding the power gives the inner product. If $\ket{V^{(N)}(B)}\neq0$,
-    dependence means that $\ket{V^{(N)}(A)}$ is a multiple of it, and the inner
-    product with $\ket{V^{(N)}(B)}$ gives the constant. If
-    $\ket{V^{(N)}(B)}=0$, both sides of the identity vanish and the vectors are
-    dependent.
+\begin{proof}\leanok
+    Expand the power. If $\ket{V^{(N)}(B)}\neq0$, dependence means that $\ket{V^{(N)}(A)}$ is a multiple
+    of it, and the inner product with $\ket{V^{(N)}(B)}$ gives the constant. If $\ket{V^{(N)}(B)}=0$,
+    both sides vanish.
 \end{proof}
 
 \begin{theorem}[Factors of linearly dependent states]
@@ -343,27 +294,17 @@ multiplicity, so that $\tr(V^N)=p_N(\sigma(V))$ for $N\geq1$.
     multiple of some $C_s$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_arbitrary_weighted,lem:asym_proportionality_constant}
-    If $S$ and $T$ are empty there is nothing to prove. Let them be nonempty
-    and the vectors be dependent. By
-    Corollary~\ref{thm:asym_arbitrary_weighted} and
-    Lemma~\ref{lem:asym_proportionality_constant}, the weighted identity with
-    $V=\mathbb E_{B,B}$ and $U=\mathbb E_{B,A}$ holds for every $N\geq1$, so a
-    bijection between the pairs $(s,\mu)$ and $(t,\nu)$ of factors and nonzero
-    eigenvalues pairs $\mu C_s$ with a gauge related $\nu C'_t$. As $T$ is
-    nonempty, $\ket{V^{(N)}(B)}\neq0$ for some $N\geq1$, so
-    $\tr(\mathbb E_{B,B}^N)\neq0$ and $\mathbb E_{B,B}$ has a nonzero
-    eigenvalue $\mu$. The bijection sends $(s,\mu)$ to a pair $(t,\nu)$, and
-    $C_s$ is gauge related to $(\nu/\mu)C'_t$. It also provides an eigenvalue
-    $\nu$ of $\mathbb E_{B,A}$, and its inverse gives the second assertion.
+    Let $S$ and $T$ be nonempty and the vectors dependent. By
+    Lemma~\ref{lem:asym_proportionality_constant} and Corollary~\ref{thm:asym_arbitrary_weighted} with
+    $V=\mathbb E_{B,B}$ and $U=\mathbb E_{B,A}$, a bijection between the pairs $(s,\mu)$ and $(t,\nu)$
+    of factors and nonzero eigenvalues makes $\mu C_s$ gauge related to $\nu C'_t$. Some $\mu$ exists, as
+    $\tr(\mathbb E_{B,B}^N)\neq0$ for some $N$ when $T$ is nonempty. The inverse bijection gives the second assertion.
 
-    Eventually nonzero proportional vectors are dependent, and if one of $S$
-    and $T$ is empty, both vectors vanish for all large $N$. Then they are
-    equal for all large $N$, and
-    Corollary~\ref{thm:asym_arbitrary_weighted} with $\lambda=1$ gives a
-    bijection $S\to T$, so both are empty.
+    If $S$ or $T$ is empty and the vectors are eventually nonzero proportional, both vanish
+    for large $N$, and Corollary~\ref{thm:asym_arbitrary_weighted} with $\lambda=1$ makes both families
+    empty.
 \end{proof}
 
 \begin{corollary}[Irreducible forms with linearly dependent states]
@@ -384,16 +325,11 @@ multiplicity, so that $\tr(V^N)=p_N(\sigma(V))$ for $N\geq1$.
     for $C\oplus(-C)$ and $C$, where the constant is $1+(-1)^N$.
 \end{corollary}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_dependent_factors,lem:asym_transfer_norm_scalar,thm:spectral_periodic_period_existence,thm:repeated_blocks_period_eq}
-    The tensors have reductions onto the families of their weighted blocks,
-    which are admissible. By Theorem~\ref{thm:asym_dependent_factors} every
-    $A_j$ is gauge related to a nonzero multiple of some $B_k$, and conversely.
-    The multiple has modulus one by
-    Lemma~\ref{lem:asym_transfer_norm_scalar}, so the blocks are repeated. The
-    blocks within each family are pairwise not repeated, so the two choices are
-    mutually inverse bijections. The periods exist by
-    Lemma~\ref{thm:spectral_periodic_period_existence} and agree by
-    Lemma~\ref{thm:repeated_blocks_period_eq}.
+    The weighted blocks are admissible. By Theorem~\ref{thm:asym_dependent_factors} every $A_j$ is gauge
+    related to a multiple of some $B_k$, of modulus one by Lemma~\ref{lem:asym_transfer_norm_scalar}, so
+    these are repeated, and conversely. As no two blocks of one family are repeated, this is a
+    bijection. The periods are Lemmas~\ref{thm:spectral_periodic_period_existence}
+    and~\ref{thm:repeated_blocks_period_eq}.
 \end{proof}

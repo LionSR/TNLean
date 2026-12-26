@@ -59,12 +59,8 @@ $\mathcal{P}(A)X=\sum_i\tr[A^iX]\ket{i}$
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $\tr[A^iU_gXU_g^{-1}]=\tr[U_g^{-1}A^iU_gX]$, invariance of
-    $\mathcal{P}(A)$ under conjugation by $U_g$ says that $U_g^{-1}A^iU_g$
-    and $A^i$ have the same trace pairing with every operator $X$; pairing
-    with the rank-one operators $\ket{v}\bra{f}$ shows that they are equal.
-    The operators fixed by conjugation are the commutant, and a linear map
-    is injective on a subspace if and only if it has a left inverse there.
+    As $\tr[A^iU_gXU_g^{-1}]=\tr[U_g^{-1}A^iU_gX]$, invariance of $\mathcal{P}(A)$ says that $U_g^{-1}A^iU_g$ and $A^i$ have the same
+    trace pairing with every $X$, so they are equal. Injectivity on the commutant is the existence of a left inverse.
 \end{proof}
 
 \begin{lemma}[Stability under concatenation]%
@@ -91,17 +87,14 @@ $\mathcal{P}(A)X=\sum_i\tr[A^iX]\ket{i}$
 
 \begin{proof}\leanok
     \uses{thm:peps_mps_g_injective_source_form, thm:peps_g_injective_left_inverse}
-    The tensor $C$ is invariant since $U_g^{-1}U_g$ may be put between $A$ and~$B$. For the left inverse, first
-    $\sum_i\tr[A^iY]\,L_A\ket{i}=\sigma(Y)$ for every $Y$. Second, for every operator $M$,
+    $C$ is invariant, as $U_g^{-1}U_g$ may be put between $A$ and~$B$. For every $Y$, $\sum_i\tr[A^iY]\,L_A\ket{i}=\sigma(Y)$, and for
+    every $M$
     \begin{tnmath}
         \[ \tn{ L_B : up=@j & M : matrix, paper & B : up=@j }
             = \frac{1}{|G|}\sum_h\; \tn[trace]{ U_{h^{-1}} & M : matrix, paper }\;\; \tn{ U_h }\;; \]
     \end{tnmath}
-    writing $M$ in a basis $\{b_k\}$ with coordinate functionals $b^*_k$,
-    the left-hand side applied to $w$ is
-    $\sum_k\sigma\big(\ket{w}\bra{b^*_k}\big)Mb_k$, which is the right-hand
-    side applied to $w$. Taking $Y=B^jX$ in the first identity and
-    $M=\Delta U_g$ in the second,
+    as in a basis $\{b_k\}$ with coordinate functionals $b^*_k$ both sides send $w$ to
+    $\sum_k\sigma\big(\ket{w}\bra{b^*_k}\big)Mb_k$. With $Y=B^jX$ and $M=\Delta U_g$,
     \begin{tnmath}
         \begin{align*}
             L_C\mathcal{P}(C)X &= |G|\sum_j\big(L_B\ket{j}\big)\,\Delta\,\sigma(B^jX)
@@ -109,8 +102,7 @@ $\mathcal{P}(A)X=\sum_i\tr[A^iX]\ket{i}$
             &= \frac{1}{|G|}\sum_g\; \tn{ U_g & X & U_g^{-1} }\,,
         \end{align*}
     \end{tnmath}
-    the last step by the expansion
-    $\sum_h\tr[U_{h^{-1}}\Delta U_g]U_h=U_g$.
+    the last step by $\sum_h\tr[U_{h^{-1}}\Delta U_g]U_h=U_g$.
 \end{proof}
 
 \begin{lemma}[Blocking a $G$-injective tensor]%
@@ -128,9 +120,7 @@ $\mathcal{P}(A)X=\sum_i\tr[A^iX]\ket{i}$
 
 \begin{proof}\leanok
     \uses{thm:peps_mps_g_injective_concatenation}
-    Induction on $L$: the blocked tensor on $L+1$ sites is the concatenation
-    of $A$ with the blocked tensor on $L$ sites, up to relabelling the
-    physical index, and relabelling preserves $G$-injectivity.
+    Induct on $L$: up to relabelling the physical index, $L+1$ sites are the concatenation of $A$ with $L$ blocked ones.
 \end{proof}
 
 The parent-Hamiltonian argument runs as in the
@@ -193,20 +183,16 @@ theorems $A$ and $B$ are $G$-injective for the same representation $U$.
 
 \begin{proof}\leanok
     \uses{lem:peps_mps_g_injective_twirl,lem:peps_mps_g_injective_left_inverse_traces}
-    The right-hand side lies in both sets, with $M^k=A^kX$ and $N^i=XA^i$.
-    Conversely, let $\tr[A^iB^jM^k]=\tr[N^iB^jA^k]$ for all $i,j,k$. Fix
-    left inverses with $L_A\mathcal{P}(A)=L_B\mathcal{P}(B)=\sigma$, and let
-    $L_C$ be the left inverse of $C^{jk}=B^jA^k$, so that
-    $L_C\mathcal{P}(C)=\sigma$. For fixed $i$ the vector
-    $(\tr[B^jA^kN^i])_{j,k}$ equals $(\tr[B^jM^kA^i])_{j,k}$, and applying
-    $L_C$ gives, because $A^i$ commutes with every $U_g$,
+    For ``$\supseteq$'' take $M^k=A^kX$ and $N^i=XA^i$. Conversely, let $\tr[A^iB^jM^k]=\tr[N^iB^jA^k]$, let
+    $L_A\mathcal{P}(A)=L_B\mathcal{P}(B)=\sigma$, and let $L_C$ be the left inverse for $C^{jk}=B^jA^k$. Apply $L_C$ to
+    $(\tr[B^jA^kN^i])_{j,k}=(\tr[B^jM^kA^i])_{j,k}$; as $A^i$ commutes with every $U_g$,
     \begin{tnmath}
         \begin{gather*}
             \tn{ \sigma(N) : mps, yellow } = |G|\;\tn{ L_A : up=@k & \Delta & \sigma(M) : mps, yellow, up=@k & A } = \tn{ X & A }\,, \\
             \tn{ X } = |G|\;\tn{ L_A : up=@k & \Delta & \sigma(M) : mps, yellow, up=@k }\,.
         \end{gather*}
     \end{tnmath}
-    Since $C$ is invariant,
+    As $C$ is invariant,
     \begin{tnmath}
         \[ \tn[trace]{ N & B & A } = \tn[trace]{ \sigma(N) : mps, yellow & B & A } = \tn[trace]{ X & A & B & A }\,. \]
     \end{tnmath}
@@ -229,19 +215,14 @@ theorems $A$ and $B$ are $G$-injective for the same representation $U$.
 
 \begin{proof}\leanok
     \uses{lem:peps_mps_g_injective_twirl,lem:peps_mps_g_injective_left_inverse_traces}
-    The right-hand side lies in both sets, with $M=N=\sum_g\lambda_gU_g$,
-    since $U_g$ commutes with $A^j$. Conversely, let
-    $\tr[B^iA^jM]=\tr[B^iNA^j]$ for all $i,j$, and let $L_C$ be the left
-    inverse of $C^{ij}=B^iA^j$. Applying $L_C$ to the vector
-    $(\tr[B^iNA^j])_{i,j}$, and then the second identity in the proof of
-    Lemma~\ref{thm:peps_mps_g_injective_concatenation} for~$A$,
+    For ``$\supseteq$'' take $M=N=\sum_g\lambda_gU_g$. Conversely, let $\tr[B^iA^jM]=\tr[B^iNA^j]$. The left inverse for
+    $C^{ij}=B^iA^j$ and the second identity in the proof of Lemma~\ref{thm:peps_mps_g_injective_concatenation} for~$A$ give
     \begin{tnmath}
         \[ \tn{ \sigma(M) : matrix, yellow } = |G|\;\tn{ L_A : up=@j & \Delta & \sigma(N) : matrix, yellow & A : up=@j }
             = \sum_h\; \tn[trace]{ U_{h^{-1}} & \Delta & \sigma(N) : matrix, yellow }\;\; \tn{ U_h }\,. \]
     \end{tnmath}
-    Since $C$ is invariant, $\tr[B^iA^jM]=\tr[B^iA^j\sigma(M)]$, and
-    $\tr[U_{h^{-1}}\Delta\sigma(N)]=\tr[U_{h^{-1}}\sigma(N)\Delta]$ because
-    $\sigma(N)$ commutes with $U_{h^{-1}}$.
+    As $C$ is invariant, $\tr[B^iA^jM]=\tr[B^iA^j\sigma(M)]$; as $\sigma(N)$ commutes with $U_{h^{-1}}$,
+    $\tr[U_{h^{-1}}\Delta\sigma(N)]=\tr[U_{h^{-1}}\sigma(N)\Delta]$.
 \end{proof}
 
 The two properties give the parent Hamiltonian of a $G$-injective tensor, as
@@ -274,13 +255,9 @@ $G$-injective for the representation $U$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Fixing the last letter $k$ writes the vector as $\tr[A^iB^wM^k]$ and fixing
-    the first letter $i$ as $\tr[N^iB^wA^k]$, where $B$ is the tensor of $K$
-    blocked sites, which is $G$-injective by
-    Lemma~\ref{cor:peps_mps_g_injective_blocking}. The intersection
-    property gives the form $\tr[A^iB^wA^kX]$. Iterating along the
-    non-wrapping windows of the ring gives the second claim, as in the proof of
-    Theorem 3.5 of the source.
+    At fixed last letter $k$ the vector is $\tr[A^iB^wM^k]$, at fixed first letter $i$ it is $\tr[N^iB^wA^k]$, with $B$ the tensor of $K$
+    blocked sites, $G$-injective by Lemma~\ref{cor:peps_mps_g_injective_blocking}. The intersection property gives $\tr[A^iB^wA^kX]$. Iterate along the non-wrapping
+    windows, as for Theorem 3.5 of the source.
 \end{proof}
 
 \begin{lemma}[Parent Hamiltonians of $G$-injective tensors]%
@@ -302,17 +279,13 @@ $G$-injective for the representation $U$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each $U_g$ commutes with every $A^i$, so it can be moved to any bond, and
-    every window of $\ket{\mathcal M(A|U_g)}$ lies in the local ground space.
-    Conversely, by Lemma~\ref{lem:peps_mps_g_injective_open_chain} a vector
-    of $\mathcal G_{N,L}(A)$ is $\tr[A^{\sigma_1}\cdots A^{\sigma_N}X]$, and
-    its translate by one site is $\tr[A^{\sigma_1}\cdots A^{\sigma_N}Y]$. Hence, with the tensor $B$ of the last $N-1$
-    sites,
+    $U_g$ commutes with every $A^i$ and moves out of any window. Conversely, by Lemma~\ref{lem:peps_mps_g_injective_open_chain} a vector of
+    $\mathcal G_{N,L}(A)$ is $\tr[A^{\sigma_1}\cdots A^{\sigma_N}X]$, and its translate $\tr[A^{\sigma_1}\cdots A^{\sigma_N}Y]$. With $B$ the
+    tensor of the last $N-1$ sites,
     \begin{tnmath}
         \[ \tn[trace]{ A : up=a & B : up[heavy]=w & X } = \tn[trace]{ A : up=a & Y & B : up[heavy]=w }\,. \]
     \end{tnmath}
-    The closure property, applied to $A$ and $B$, writes the
-    vector as a combination of the states $\ket{\mathcal M(A|U_g)}$.
+    Apply the closure property to $A$ and $B$.
 \end{proof}
 
 \begin{theorem}[Structure of the ground space of a $G$-injective tensor]%
@@ -339,19 +312,11 @@ $G$-injective for the representation $U$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Since $A$ is invariant, $\ket{\mathcal M(A|K)}=\ket{\mathcal M(A|\sigma(K))}$
-    for every closure $K$; in particular the closures of one conjugacy class
-    give the same state. By Lemma~\cite[``Twirled representation operators'']{QICLean2026Blueprint} each
-    $\ket{\mathcal M(A|U_g)}$ is a combination of the states
-    $\ket{\mathcal M(A|P_i)}$, and conversely each $P_i$ is a combination of
-    the $U_g$, so Lemma~\ref{thm:peps_mps_g_injective_parent_hamiltonian}
-    gives the spanning claims. The tensor of $N$ blocked sites is
-    $G$-injective, so $K\mapsto\ket{\mathcal M(A|K)}$ is injective on the
-    operators commuting with every $U_g$. These contain the projectors $P_i$
-    and the twirls $\sigma(U_g)$, and
-    Lemma~\cite[``Twirled representation operators'']{QICLean2026Blueprint} gives the linear independence
-    of both families. Computing the dimension of $\mathcal G_{2,2}(A)$ in the
-    two ways gives $I$ equal to the number of conjugacy classes.
+    The $P_i$ and the $\sigma(U_g)$ are combinations of each other
+    (Lemma~\cite[``Twirled representation operators'']{QICLean2026Blueprint}), and
+    $\ket{\mathcal M(A|K)}=\ket{\mathcal M(A|\sigma(K))}$, so both families span by
+    Lemma~\ref{thm:peps_mps_g_injective_parent_hamiltonian}. The tensor of $N$ blocked sites is $G$-injective, so
+    $K\mapsto\ket{\mathcal M(A|K)}$ is injective on the commutant. The two values of $\dim\mathcal G_{2,2}(A)$ count the conjugacy classes.
 \end{proof}
 
 \begin{theorem}[A different representation on each bond]%
@@ -387,25 +352,13 @@ $G$-injective for the representation $U$.
 
 \begin{proof}\leanok
     \uses{thm:site_dependent_ring_unique_gs}
-    If every irreducible representation on the bond $a$ occurs on the bond
-    $b$, then the identity of the bond $a$ is a sum of products $SM$ with $S$
-    intertwining. Hence the products of the tensors over every window span the
-    intertwining matrices, and $\sum_xA^{[c]}_xC_x=\Id$ with intertwining
-    $C_x$. Averaging over the group makes all boundary matrices intertwining,
-    and the trace pairing of the intertwining matrices in the two directions
-    is nondegenerate. So the proof of
-    Theorem~\ref{thm:site_dependent_ring_unique_gs} applies with the
-    intertwining matrices in place of all matrices. It gives a closure $T$ at
-    the bond $0$ that commutes with the commutant of $U^{[0]}$. By the double
-    commutant theorem $T$ is a combination of the $U^{[0]}_g$. Conversely the
-    closure can be moved to any bond,
+    All bonds carry the same irreducible representations, so the identity of a bond is a sum of products of intertwining matrices
+    through any other, and the tensors over every window span the intertwining matrices. With these, and
+    boundary matrices averaged over the group, the proof of Theorem~\ref{thm:site_dependent_ring_unique_gs} applies. The closure at
+    the bond $0$ commutes with the commutant of $U^{[0]}$, so it is a combination of the $U^{[0]}_g$ (double commutant). Conversely,
     \begin{tnmath}
         \[ \tn[trace]{ U^{[0]}_g & A^{[0]} & A^{[1]} & \cdots & A^{[N-1]} }
             = \tn[trace]{ A^{[0]} & U^{[1]}_g & A^{[1]} & \cdots & A^{[N-1]} } = \cdots. \]
     \end{tnmath}
-
-    A closure can be replaced by its average over the group, and different
-    closures in the commutant give different vectors. The averages of the
-    $U^{[0]}_g$ span the same space as the projectors onto the isotypic
-    components, which are linearly independent. This gives the dimension.
+    The averages of the $U^{[0]}_g$ span the same space as the isotypic projectors, which gives the dimension.
 \end{proof}

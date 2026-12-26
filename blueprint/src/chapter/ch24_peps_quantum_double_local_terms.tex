@@ -125,7 +125,8 @@ At fixed exterior colors $(p,r,s;t,v,w)$ let
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Since $V_u$ is a unitary representation of $G$, $A_e=|G|^{-1}\sum_{u\in G}V_u$ is the orthogonal projector onto the $G$-invariant subspace. In (\ref{eq:peps_qd_bond_contraction}), $V_u$ sends the summand at $x$ to the summand at $ux$, so reindexing $x\mapsto ux$ gives (\ref{eq:peps_qd_bond_fixed}):
+    $A_e$ averages a unitary representation. In (\ref{eq:peps_qd_bond_contraction}), $V_u$ sends the summand
+    at $x$ to that at $ux$:
     \begin{tnmath}
         \begin{align*}
             V_u\Psi_{p,r,s;t,v,w} &= \tn[lattice]{ K_L : back=p, front=r, left=s, (1.4,1.4), (1.4,-1.4), (-1,-1), (-1,1) \at (0,0) \\ K_R : back=t, right=v, front=w, (1,1), (1,-1), (-1.4,-1.4), (-1.4,1.4) \at (3.2,0) \\ x \wire K_L, K_R  \\ R_u : pad=0 \at K_L.(1.4,1.4) \\ L_u : pad=0 \at K_L.(1.4,-1.4) \\ R_u : pad=0 \at K_R.(-1.4,-1.4) \\ L_u : pad=0 \at K_R.(-1.4,1.4) } \\

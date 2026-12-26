@@ -252,16 +252,11 @@ word recorded by independent rate-one clocks on $[0,t]$, one for each label.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_channel_word_expected_omission,thm:al_channel_event_error,thm:al_component_support_of_tail,thm:al_omitted_anchor_tail,thm:al_channel_poisson_graph_growth,thm:al_retained_anchor_fibers}
-    Each $k_i$ is supported on the component of $a_i$ by
-    Lemma~\ref{thm:al_component_support_of_tail}. By
-    Lemma~\ref{thm:al_channel_poisson_graph_growth}, applied to $F_P$ via
-    Lemma~\ref{thm:al_retained_anchor_fibers},
-    $\int d_z(\mathcal E_u(B))\,d\nu_{F_P,s}(u)\le 2\|B\|e^{vs}p(z)$ with
-    $\beta=c/(4\cdot2^\alpha)$. Substituting this into
-    (\ref{eq:al_channel_event_error}), summing over $\{i\in F:\neg P(i)\}$ via
-    (\ref{eq:al_omitted_anchor_tail}), and integrating over $s\in[0,t]$ in
-    (\ref{eq:al_channel_word_expected_omission}) yields
-    (\ref{eq:al_graph_channel_omission}).
+    Each $k_i$ is supported on the component of $a_i$ (Lemma~\ref{thm:al_component_support_of_tail}), so
+    $\int d_z(\mathcal E_u(B))\,d\nu_{F_P,s}(u)\le 2\|B\|e^{vs}p(z)$ with $\beta=c/(4\cdot2^\alpha)$
+    (Lemmas~\ref{thm:al_channel_poisson_graph_growth}, \ref{thm:al_retained_anchor_fibers}). Insert this into
+    (\ref{eq:al_channel_event_error}), sum over $\{i\in F:\neg P(i)\}$ by (\ref{eq:al_omitted_anchor_tail}), and
+    integrate in (\ref{eq:al_channel_word_expected_omission}).
 \end{proof}
 
 On a finite domain $\Lambda\subseteq\Z^2$ with its induced graph, the balls

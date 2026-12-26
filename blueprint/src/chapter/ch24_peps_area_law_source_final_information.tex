@@ -62,23 +62,15 @@ evaluated at the final scales.
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:source-actual-information,thm:physical-information-dimension,thm:arealaw-target-entropy-transfer,thm:arealaw-final-sharp-scales,thm:arealaw-final-sharp-source,thm:arealaw-final-sharp-power,def:arealaw-final-sharp-error}
-    Lemma~\ref{thm:source-actual-information} provides $X\subseteq S_0$,
-    $|S_0|\leq(C_T+1)n^2$ and the trace-distance bound, so
-    Lemma~\ref{thm:physical-information-dimension} applies with
-    $C_{\rm vol}=C_T+1$, and Lemma~\ref{thm:arealaw-target-entropy-transfer} gives
+    As $X\subseteq S_0$ and $|S_0|\leq(C_T+1)n^2$, Lemma~\ref{thm:physical-information-dimension} applies with
+    $C_{\rm vol}=C_T+1$, and by Lemma~\ref{thm:arealaw-target-entropy-transfer}
     \[
         S_{\Omega_t}(X)\leq C_e n^{1+e_{\rm box}}+n^{-247}.
     \]
-    Take $W=n^\omega$ and $\tau=n^{-1/4000}$.
-    Lemmas~\ref{thm:arealaw-final-sharp-scales}
-    and~\ref{thm:arealaw-final-sharp-source} give $0<\tau\leq1/2$ and
-    $a\ell_{\dim}\leq c_t$. The bound of
-    Lemma~\ref{thm:source-actual-information} is then the error of
-    Definition~\ref{def:arealaw-final-sharp-error}, which
-    Lemma~\ref{thm:arealaw-final-sharp-power} estimates, with
-    $\sqrt{2/g}$ and $(C_T+1)\log q$ as the coefficients in the bounds on $t$ and
-    $d_X$.
+    For $W=n^\omega$, $\tau=n^{-1/4000}$, $0<\tau\leq1/2$ and $a\ell_{\dim}\leq c_t$
+    (Lemmas~\ref{thm:arealaw-final-sharp-scales}, \ref{thm:arealaw-final-sharp-source}). The bound of
+    Lemma~\ref{thm:source-actual-information} is the error of Definition~\ref{def:arealaw-final-sharp-error}; use
+    Lemma~\ref{thm:arealaw-final-sharp-power}, with coefficients $\sqrt{2/g}$ for $t$ and $(C_T+1)\log q$ for $d_X$.
 \end{proof}

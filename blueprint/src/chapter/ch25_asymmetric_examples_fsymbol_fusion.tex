@@ -72,20 +72,16 @@ operators are the two cases below.
             &= \sum_c\sum_{x\in\mathcal C_{ab}^c} w_x^L\, \tn[trace]{ A_c & A_c & \cdots & A_c }.
         \end{align*}
     \end{tnmath}
-    For the second, let $J_a$ be the inclusion of $P_a$. The
-    isometries $W_{abx}=(J_a\otimes J_b)V_x$ have pairwise
-    orthogonal ranges, and with the auxiliary spaces drawn vertically,
+    For (2) let $J_a$ be the inclusion of $P_a$. The isometries $W_{abx}=(J_a\otimes J_b)V_x$ have pairwise
+    orthogonal ranges, and with vertical auxiliary spaces
     \begin{tnmath}
         \[ \tn{ K : left=h, right=k } = \sum_c\mu_c\, \tn{ J_c \\ A_c : mpo, gray, left=h, right=k, bond[black], up[blue,heavy], down[blue,heavy] \\ J_c^\dagger }, \qquad
             \tn{ K : left=h & K : right=k } = \sum_c\sum_{a,b,x}\mu_a\mu_bw_x\, \tn{ W_{abx} & \\ A_c : wideletter, wide=2, gray, left=h, right=k, up[blue,heavy], down[blue,heavy], bond[black] & \\ W_{abx}^\dagger & }. \]
     \end{tnmath}
-    By Lemma~\ref{lem:channel_on_orthogonal_sectors} there is a
-    trace-preserving completely positive map sending
-    $J_cYJ_c^\dagger$ to
-    $\mu_c^{-1}\sum_{a,b,x}\mu_a\mu_bw_xW_{abx}YW_{abx}^\dagger$, and one sending
-    $W_{abx}YW_{abx}^\dagger$ to $J_cYJ_c^\dagger$. The condition on $\mu$ says
-    that the first preserves the trace, and that the second reproduces the
-    coefficient $\mu_c$.
+    Lemma~\ref{lem:channel_on_orthogonal_sectors} gives channels
+    $J_cYJ_c^\dagger\mapsto\mu_c^{-1}\sum_{a,b,x}\mu_a\mu_bw_xW_{abx}YW_{abx}^\dagger$ and
+    $W_{abx}YW_{abx}^\dagger\mapsto J_cYJ_c^\dagger$. By the condition on $\mu$ the first preserves the
+    trace and the second reproduces $\mu_c$.
 \end{proof}
 
 \begin{lemma}[Fusion coisometries give a fusion by isometries]
@@ -191,16 +187,11 @@ operators are the two cases below.
 
 \begin{proof}\leanok
     \uses{thm:asymex_fusion_isometries_channels}
-    In $(V_{ab}^c)^\dagger V_{ab}^{c'}$ the entry between $(x,y)$ and
-    $(x',y')$ vanishes unless $(x,y)=(x',y')$, and is then the sum in the second
-    condition of Definition~\ref{def:asymex_fsymbols}; for given $w$ the bond
-    pairs $(x,w)$ and $(w,y)$ exist whenever the summand is not zero. For the
-    decomposition, both sides of (\ref{eq:asymex_fsymbol_fusion}) vanish at
-    the bond pairs $((x,w),(w_1,y))$ and $((u,w'),(w'_1,v))$ unless $w_1=w$,
-    $w'_1=w'$, $h=(x,r,u)$ and $k=(y,r,v)$. In that case only $j=(w,r,w')$
-    contributes on the left, and only the bond pairs $(x,y)$ and $(u,v)$ of
-    $P_c$ on the right, so the identity is
-    (\ref{eq:asymex_fsymbol_pentagon}). The product law is
+    The entry of $(V_{ab}^c)^\dagger V_{ab}^{c'}$ between $(x,y)$ and $(x',y')$ vanishes unless they agree,
+    and is then the sum in the second condition of Definition~\ref{def:asymex_fsymbols}. In
+    (\ref{eq:asymex_fsymbol_fusion}) only the bond pairs $((x,w),(w,y))$ and $((u,w'),(w',v))$ with
+    $h=(x,r,u)$ and $k=(y,r,v)$ matter. There only $j=(w,r,w')$ contributes on the left and only
+    $(x,y)$ and $(u,v)$ on the right, which is (\ref{eq:asymex_fsymbol_pentagon}). The product law is
     Theorem~\ref{thm:asymex_fusion_isometries_channels}.
 \end{proof}
 
@@ -224,15 +215,10 @@ operators are the two cases below.
 
 \begin{proof}\leanok
     \uses{thm:asymex_fsymbol_fusion}
-    Expand both traces over closed sequences of bond pairs. In either case a
-    nonzero term has the bond pair $(x_l,w_l)$ at the site $l$, where $x_l$ and
-    $w_l$ are the objects of $i_l$ and $j_l$; the requirement of $M_a$ on the
-    next bond pair is then satisfied, and the terms agree. The same expansion
-    shows that $\bra{\hat\imath}O_L(M_a)\ket{\eta}=0$ unless
-    $\eta=\hat\jmath$ for some $j$. So the sum over intermediate
-    configurations in $O_L(M_a)O_L(M_b)$ runs over the configurations
-    $\hat\jmath$, and Theorem~\ref{thm:asymex_fsymbol_fusion} gives
-    (\ref{eq:asymex_fsymbol_pair_fusion}).
+    Expand both traces over closed sequences of bond pairs. The nonzero terms have $(x_l,w_l)$ at the site
+    $l$, with $x_l$ and $w_l$ the objects of $i_l$ and $j_l$, and agree. Likewise
+    $\bra{\hat\imath}O_L(M_a)\ket{\eta}=0$ unless $\eta=\hat\jmath$ for some $j$, so the products agree;
+    apply Theorem~\ref{thm:asymex_fsymbol_fusion}.
 \end{proof}
 
 The stacked tensors $T_aT_b$ themselves do not decompose: the right objects of the two factors need not agree, and the

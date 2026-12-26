@@ -38,25 +38,17 @@ With rounded scales, $n^e/m$ stands in place of $n^{e-\mu}$.
     \end{align*}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:al_scanner_scale_facts,thm:al_moment_band_power}
-    The rounded scale estimates give fixed constants $C_m,C_K\geq1$
-    such that, for all sufficiently large $n$,
+    For $n$ large there are fixed $C_m,C_K\geq1$ with
     \begin{align}
         \frac{n^e}{m}  & \leq C_m n^{e-\mu}, &
-        n^{1-\ell-\mu} & \leq C_KK.
+        n^{1-\ell-\mu} & \leq C_KK,
         \label{eq:density_scale_rounded}
     \end{align}
-    The weight bound and $K>0$ imply
-    $a\leq C_Kn^{\omega-(1-\ell-\mu)}$, hence
-    $a^{1/4}\leq C_K^{1/4}n^{(\omega-(1-\ell-\mu))/4}$.
-    Every fixed logarithmic power is smaller than any positive power:
-    for $A\geq0$ and $p<q$, eventually
-    $A n^p(\log n)^{C_\ell}\leq\tfrac12 n^q$.
-    By (\ref{eq:density_scale_margins}) this applies with $q=-r-\nu$ to both terms of (\ref{eq:density_scale_rounded}), with
-    coefficients $CC_m$, $CC_K^{1/4}$ and logarithmic powers $0$, $C_\ell$. Add the two halves and divide by
-    $\varepsilon=n^{-\nu}$.
+    so $a^{1/4}\leq C_K^{1/4}n^{(\omega-(1-\ell-\mu))/4}$. For $A\geq0$, $p<q$ and real $c$, eventually
+    $A n^p(\log n)^c\leq\tfrac12 n^q$; by (\ref{eq:density_scale_margins}) this bounds both terms, with $q=-r-\nu$,
+    $A=CC_m$, $CC_K^{1/4}$ and $c=0$, $C_\ell$. Divide by $\varepsilon=n^{-\nu}$.
 \end{proof}
 
 \begin{lemma}[Final rounded principal density]

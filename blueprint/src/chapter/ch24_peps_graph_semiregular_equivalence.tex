@@ -19,13 +19,11 @@
     contraction for $L$, after regrouping physical coordinates by edges.
 \end{lemma}
 \begin{proof}\leanok
-    Each bond coefficient is the vectorization of
-    $U(q_hq_t^{-1})$, which the two-endpoint operation sends to the
-    vectorization of $QU(q_hq_t^{-1})Q^\dagger=L(q_hq_t^{-1})$:
+    Each bond coefficient is the vectorization of $U(q_hq_t^{-1})$, and
     \begin{tnmath}
         \[ \tn{ Q & & \overline Q \\ \llcorner & U(q_hq_t^{-1}) & \lrcorner } = \tn{ \llcorner & Q : matrix, blue & U(q_hq_t^{-1}) & Q^\dagger & \lrcorner } = \tn{ \llcorner & L(q_hq_t^{-1}) & \lrcorner }\,. \]
     \end{tnmath}
-    The coherent-product transformation lemma then gives the global equality.
+    Use the coherent-product transformation lemma.
 \end{proof}
 
 \begin{theorem}[Smallest semi-regular states on finite simple graphs]%
@@ -60,11 +58,8 @@
     In degree four this is the construction of \cite[Section~7]{Schuch2010PEPS}.
 \end{theorem}
 \begin{proof}\leanok
-    Take $D_i$ and $Q$ from the regular representation. By
-    Lemma~\ref{thm:peps_graph_multiplicity_bond_state} the weighted contraction has matching-sector
-    bond support; let $T$ be an isometric extension of the multiplicity map to the full
-    physical bond space. Lemma~\ref{thm:peps_graph_bond_coordinate_transport} then gives the regular contraction, and
-    both product operations are isometries.
-    Maschke's theorem gives the universal dimension comparison. The regular
-    contraction is nonzero by Lemma~\ref{thm:peps_graph_regular_averaging_nonzero}, hence so is its isometric preimage.
+    Take $D_i$ and $Q$ from the regular representation. By Lemma~\ref{thm:peps_graph_multiplicity_bond_state} the weighted
+    contraction has matching-sector support; let $T$ extend the multiplicity map isometrically and use
+    Lemma~\ref{thm:peps_graph_bond_coordinate_transport}. The regular contraction is nonzero by
+    Lemma~\ref{thm:peps_graph_regular_averaging_nonzero}. For the dimensions use Maschke's theorem.
 \end{proof}

@@ -25,13 +25,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Choose any right inverse $L_0$ of $\widetilde T$ and set
-    $L=(\mathrm{id}_W-P_{\ker T})L_0$. Since $T$ vanishes on its kernel,
-    $\widetilde TL=\mathrm{id}_{H_T}$. For any $x\in W$,
-    $x-L_0\widetilde Tx\in\ker T$. Orthogonal projection then gives
-    $L\widetilde Tx=x-P_{\ker T}x$, and the range of $L$ is
-    $(\ker T)^\perp$. Any two sections with range in this orthogonal
-    complement differ by a vector in both $\ker T$ and $(\ker T)^\perp$,
-    and hence are equal. The inclusion of a Hilbert subspace preserves
-    its inherited inner product.
+    Take $L=(\mathrm{id}_W-P_{\ker T})L_0$ for any right inverse $L_0$ of $\widetilde T$. As
+    $x-L_0\widetilde Tx\in\ker T$, projecting gives $L\widetilde Tx=x-P_{\ker T}x$. Two such sections
+    differ by vectors in $\ker T\cap(\ker T)^\perp=0$.
 \end{proof}

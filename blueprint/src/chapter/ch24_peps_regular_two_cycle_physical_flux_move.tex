@@ -31,17 +31,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    In tree coordinates, an independent vertex translation acts on all cycle
-    labels by conjugation with the root translation. Controlled multiplication
-    commutes with that conjugation and leaves the other coordinates unchanged.
-    The canonical physical permutation therefore commutes with independent
-    vertex translations, and hence with their average, the product local
-    invariant projector $P$.
-    If $A$ is the product of the original physical site maps, local
-    $G$-isometry gives $A^\dagger A=cP$ for a derived $c>0$.
-    Thus $A$ and $AQ$ have equal Gram matrices, and the unitary extension
-    theorem gives one $W$ with $WA=AQ$.
-    On each canonical twisted column, the canonical two-cycle operation
-    produces the required new column, and $WA=AQ$ recovers the original
-    contractions for every twist and boundary configuration.
+    In tree coordinates vertex translations conjugate all cycle labels by one element, so the permutation $Q$ of
+    Lemma~\ref{thm:peps_regular_two_cycle_flux_move} commutes with the product $P$ of the local invariant
+    projectors. The product $A$ of the site maps has $A^\dagger A=cP$, so $AQ$ and $A$ have equal
+    Gram matrices, and $AQ=WA$ for a unitary $W$. Apply this to the canonical columns.
 \end{proof}

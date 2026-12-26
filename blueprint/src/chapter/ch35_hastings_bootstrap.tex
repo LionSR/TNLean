@@ -125,9 +125,8 @@ maximized.
     $|\langle\varphi,\psi\rangle|^2\le\|\psi\|^2\,\|\rho_\varphi\|_{(K)}$.
 \end{lemma}
 \begin{proof}\leanok
-    Project onto the support of $B$, which has dimension at most $K$, and apply the
-    Cauchy--Schwarz inequality together with the Ky Fan variational bound for rank-$K$
-    projections; the case $B=0$ is trivial.
+    Project onto the support of $B$, of dimension at most $K$, and apply the Cauchy--Schwarz inequality and the Ky
+    Fan variational bound.
 \end{proof}
 
 \begin{lemma}[The Schmidt tail from one mixture]
@@ -168,19 +167,16 @@ maximized.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_cut_rank_growth}
-    Since
+    One-sided operators do not increase the rank, as
     \begin{align}
-        C_{(X\otimes1)\psi}=XC_\psi,\qquad C_{(1\otimes X)\psi}=C_\psi X^{\mathsf T},
+        C_{(X\otimes1)\psi}=XC_\psi,\qquad C_{(1\otimes X)\psi}=C_\psi X^{\mathsf T}.
         \label{eq:hastings_supported_cut_rank_one_sided}
     \end{align}
-    one-sided operators do not increase rank. By
-    Lemma~\ref{thm:chain_cut_rank_growth}, shifting a cut by $m$ sites changes
-    $r_k$ by at most $q^m$, and $X$ is one-sided across cut $k+m$, as for
-    $k=3$ and $m=2$ on eight sites in
+    By Lemma~\ref{thm:chain_cut_rank_growth} shifting a cut by $m$ sites costs at most $q^m$. As $X$ is one-sided
+    across cut $k+m$, for $k=3$, $m=2$ on eight sites
     \begin{tnmath}
         \[ X\psi = \tn{ X & & & & & | & | & | \\ \psi & & & & & & & \\ k : cut \on (3.5,.4)..(3.5,2.6) \\ k+m : cut \on (5.5,.4)..(5.5,2.6) } , \]
     \end{tnmath}
-    so
     \begin{align}
         r_k(X\psi)\le q^m\,r_{k+m}(X\psi)\le q^m\,r_{k+m}(\psi)
         \le q^{2m}\,r_k(\psi).
@@ -285,9 +281,8 @@ maximized.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_cut_rank_growth}
-    By Lemma~\ref{thm:chain_cut_rank_growth}, shifting cut $j\le L$ to $L$
-    (where the rank is at most $1$) changes the rank by at most
-    $q^{L-j}\le q^{2s}$; for $j>L$ the rank is already at most $1$.
+    By Lemma~\ref{thm:chain_cut_rank_growth} the rank at $j\le L$ is at most $q^{L-j}\le q^{2s}$ times that at $L$,
+    which is at most $1$, as it is for $j>L$.
 \end{proof}
 
 \begin{lemma}[One scale of the bootstrap on the chain]
@@ -310,17 +305,14 @@ maximized.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_bootstrap_overlap,thm:hastings_supported_cut_rank,thm:hastings_terminal_cut_rank}
-    For $j+s\le L$, set $O=O_BO_LO_R$ at $m=s$. Of the three factors only $O_B$
-    acts across the cut, as for $j=4$ and $s=2$ on nine sites in
+    For $j+s\le L$ let $O=O_BO_LO_R$ at $m=s$. Only $O_B$ acts across the cut, for $j=4$, $s=2$ on nine sites
     \begin{tnmath}
-        \[ O\psi_i = \tn{ O_B & & & & & & | & | & | \\ O_L & & & & O_R & & & & \\ \psi_i & & & & & & & & \\ j : cut \on (4.5,.4)..(4.5,3.6) } . \]
+        \[ O\psi_i = \tn{ O_B & & & & & & | & | & | \\ O_L & & & & O_R & & & & \\ \psi_i & & & & & & & & \\ j : cut \on (4.5,.4)..(4.5,3.6) } , \]
     \end{tnmath}
-    Each $O\psi_i$ has Schmidt rank
-    at most $kq^{2s}$ by Lemma~\ref{thm:hastings_supported_cut_rank}, and
-    Lemma~\ref{thm:hastings_bootstrap_overlap} with
-    $\epsilon=C_1e^{-s/\xi'}<\sqrt P$ gives the overlap for
-    $\sum_iw_i|O\psi_i\rangle\langle O\psi_i|$. For $j+s>L$, take $\Omega$
-    itself by Lemma~\ref{thm:hastings_terminal_cut_rank}.
+    so $O\psi_i$ has Schmidt rank at most $kq^{2s}$ by Lemma~\ref{thm:hastings_supported_cut_rank}, and
+    Lemma~\ref{thm:hastings_bootstrap_overlap} with $\epsilon=C_1e^{-s/\xi'}<\sqrt P$ bounds the overlap of
+    $\sum_iw_i|O\psi_i\rangle\langle O\psi_i|$. For $j+s>L$ take $\Omega$ itself, by
+    Lemma~\ref{thm:hastings_terminal_cut_rank}.
 \end{proof}
 
 \begin{lemma}[The bootstrap bound on the chain, stage form]
@@ -363,12 +355,10 @@ maximized.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_bootstrap_chain_stage,thm:hastings_factorization_bootstrap_form}
-    An approximate factorization has $O_B$ supported on
-    $\{j-m,\dots,j+m-1\}$, hence on the larger set $\{0,\dots,j+m-1\}$
-    (Lemma~\ref{thm:hastings_factorization_bootstrap_form}). This is
-    (\ref{eq:hastings_bootstrap_chain_stage_hyp}) for every $j+m\le L$, the
-    hypothesis of Lemma~\ref{thm:hastings_bootstrap_chain_stage} when $q\ge2$.
-    For $q=1$ the entropy is zero and the right side is nonnegative.
+    The support $\{j-m,\dots,j+m-1\}$ of $O_B$ lies in $\{0,\dots,j+m-1\}$
+    (Lemma~\ref{thm:hastings_factorization_bootstrap_form}), which is
+    (\ref{eq:hastings_bootstrap_chain_stage_hyp}); apply Lemma~\ref{thm:hastings_bootstrap_chain_stage} for
+    $q\ge2$. For $q=1$ the entropy is zero.
 \end{proof}
 
 \begin{lemma}[The bootstrap lemma]
@@ -425,9 +415,7 @@ maximized.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_source_factorization,thm:hastings_bootstrap_factorization_at}
-    Enlarge the factorization constant to $K\ge1$. Since $s\ge80$,
-    $C_1=Ks^3\ge1$. Apply
-    Lemma~\ref{thm:hastings_bootstrap_factorization_at} to the
-    factorization from Theorem~\ref{thm:hastings_source_factorization}.
-    For $q=1$ the entropy vanishes and the right side is nonnegative.
+    Apply Lemma~\ref{thm:hastings_bootstrap_factorization_at} to the factorization of
+    Theorem~\ref{thm:hastings_source_factorization}, with $K\ge1$, so $C_1\ge1$ as $s\ge80$. For $q=1$ the entropy
+    vanishes.
 \end{proof}

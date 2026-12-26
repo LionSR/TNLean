@@ -80,18 +80,16 @@ Bravyi--Vyalyi decomposition invoked at
 \end{lemma}
 
 \begin{proof}\leanok
-    In the common coordinates, a translate acts as the identity on the site
-outside its window:
-\begin{align}
-(B_{0,1})_{(i,j,k),(i',j',k')}
-& =\widehat B_{(i,j),(i',j')}\delta_{k,k'},
-&
-(B_{1,2})_{(i,j,k),(i',j',k')}
-& =\delta_{i,i'}\widehat B_{(j,k),(j',k')}.
-\notag
-\end{align}
-Positivity of $B$ gives $\widehat B^*=\widehat B$. Reindexing is
-multiplicative, so the lifts commute because the translates do.
+    A translate acts as the identity on the site outside its window:
+    \begin{align}
+    (B_{0,1})_{(i,j,k),(i',j',k')}
+    & =\widehat B_{(i,j),(i',j')}\delta_{k,k'},
+    &
+    (B_{1,2})_{(i,j,k),(i',j',k')}
+    & =\delta_{i,i'}\widehat B_{(j,k),(j',k')}.
+    \notag
+    \end{align}
+    Positivity of $B$ gives $\widehat B^*=\widehat B$, and the lifts commute because the translates do.
 \end{proof}
 
 \begin{lemma}[A commuting bond admits unitary block actions]
@@ -138,10 +136,8 @@ multiplicative, so the lifts commute because the translates do.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_eta_bond_overlapping_lifts}
-    The pair-indexed bond is Hermitian by positivity, and its two overlapping
-    lifts commute by the common three-site identification, so
-    Theorem~\cite[``Explicit unitary block actions for commuting overlaps'']{QICLean2026Blueprint}
-    gives the unitary decomposition and block actions.
+    The bond is Hermitian and its two overlapping lifts commute, so
+    Theorem~\cite[``Explicit unitary block actions for commuting overlaps'']{QICLean2026Blueprint} applies.
 \end{proof}
 
 \begin{lemma}[Positive neighboring operators from the commuting bond]
@@ -167,11 +163,8 @@ The unitary and the neighboring operators depend only on the bond.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_eta_local_pair_bond_unitary_block_actions}
-    The same unitary block decomposition at both ends of $B$ gives identity
-    action on $H_{q,l}$ through one block identity and on $H_{h,r}$ through
-    the other. For fixed basis indices
-    $\ell_q^0\in H_{q,l}$ and $r_h^0\in H_{h,r}$, let
-    $B'=(U^*\otimes U^*)B(U\otimes U)$. The neighboring operator has entries
+    $B'=(U^*\otimes U^*)B(U\otimes U)$ acts as the identity on $H_{q,l}$ and $H_{h,r}$, by the block
+    decomposition at both ends. For fixed $\ell_q^0\in H_{q,l}$ and $r_h^0\in H_{h,r}$ in the bases put
     \begin{align}
         (\eta_{q,h})_{(r,\ell),(r',\ell')}
          & =
@@ -179,7 +172,7 @@ The unitary and the neighboring operators depend only on the bond.
                 (q,r',\ell_q^0;h,r_h^0,\ell')}.
         \notag
     \end{align}
-    It is a principal compression of the positive operator $B'$.
+    This is a principal compression of $B'\ge0$.
 \end{proof}
 
 \begin{lemma}[Cyclic product of a locally decomposed bond]
@@ -213,11 +206,8 @@ The unitary and the neighboring operators depend only on the bond.
 \end{lemma}
 
 \begin{proof}\leanok
-    In a fixed sector configuration, the cyclic regrouping sends the factors
-    $(r_n,l_n)$ to the edge factors $(r_n,l_{n+1})$. The translate beginning
-    at $n$ acts by $\eta_{k_n,k_{n+1}}$ on the $n$th edge factor and by the
-    identity on every other edge factor. Different sector configurations do
-not mix.
+    In a fixed sector configuration the regrouping sends $(r_n,l_n)$ to $(r_n,l_{n+1})$, and the translate at
+    $n$ acts by $\eta_{k_n,k_{n+1}}$ on the $n$th edge factor only. Different configurations do not mix.
 \end{proof}
 
 \begin{lemma}[Periodic commuting products under an isometric inclusion]
@@ -243,13 +233,9 @@ not mix.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each lifted bond is supported on the included space at
-both ends, and by commutation it can be placed first in
-the product, so the product is supported there at
-every site. Conjugation by $E^{\otimes N}$ preserves nonempty products and
-sends $B_{n,n+1}$ to $\widetilde B_{n,n+1}$ times the full included-space
-projection, which commutes with each lifted Hermitian translate and acts as
-the identity on their complete product.
+    As the lifted bonds commute, their product is supported on the included space at every site. Conjugation
+    by $E^{\otimes N}$ sends $B_{n,n+1}$ to $\widetilde B_{n,n+1}$ times the included-space projection, which
+    commutes with the lifts and fixes the product.
 \end{proof}
 
 % **Local fix (proportionality scalar):** The converse at source lines
@@ -286,11 +272,9 @@ when invoking equation \emph{sigmaNK2}.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_commuting_bond_positive_eta_decomposition,thm:mpdo_eta_pair_bond_cyclic_product_transport,lem:mpdo_tensor_power_laws}
-    Take $U$ and $\eta_{q,h}$ from the positive $\eta$-decomposition of the
-commuting bond. By Lemma~\ref{lem:mpdo_tensor_power_laws}, conjugating
-$\sigma^{(N)}(\mathcal K)=c_N\prod_n B_{n,n+1}$ by
-$(U^*)^{\otimes N}$ conjugates each two-site bond, and the product expands
-into the displayed direct sum.
+    Take $U$ and $\eta_{q,h}$ from the positive $\eta$-decomposition of the bond, and conjugate
+    $\sigma^{(N)}(\mathcal K)=c_N\prod_n B_{n,n+1}$ by $(U^*)^{\otimes N}$ with
+    Lemma~\ref{lem:mpdo_tensor_power_laws}.
 \end{proof}
 
 \begin{remark}[An arbitrary proportional presentation need not have unit scalar]
@@ -334,11 +318,9 @@ ket--bra pair, and the outgoing pair is the following one.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The row of the matrix unit at site $n$ forces the virtual label there
-    to be $(\sigma_n,\tau_n)$, and the cyclic contraction forces the column to be
-$(\sigma_{n+1},\tau_{n+1})$.
+\begin{proof}\leanok
+    The row of the matrix unit at site $n$ forces the virtual label $(\sigma_n,\tau_n)$, and the contraction
+    forces the column $(\sigma_{n+1},\tau_{n+1})$.
 \end{proof}
 
 \begin{lemma}[Bond products from cyclic edge weights]
@@ -360,10 +342,8 @@ $(\sigma_{n+1},\tau_{n+1})$.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_cyclic_edge_weight_tensor}
-    By Lemma~\ref{thm:mpdo_cyclic_edge_weight_tensor} an entry of the closed
-    operator is the product of the weights of the consecutive edges. It vanishes
-    when the ket and bra sectors differ at some site, and otherwise each weight is
-    the entry of $\eta_{k_n,k_{n+1}}$ at the corresponding edge coordinates.
+    By Lemma~\ref{thm:mpdo_cyclic_edge_weight_tensor} an entry is the product of the edge weights. These are
+    entries of the $\eta_{k_n,k_{n+1}}$, or zero if ket and bra sectors differ.
 \end{proof}
 
 \begin{remark}[The scalar edge formula depends on the one-site coordinates]

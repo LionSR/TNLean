@@ -68,12 +68,9 @@
         \sum_{i\in\mathcal B_L}h_i=\sum_{j=0}^4A_j+Y.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    A bond either has its right endpoint at one of the four cuts or is
-    internal to exactly one of the five regions. Partition the finite sum
-    according to these alternatives. Repeated cuts contribute only once
-    to the crossing set.
+\begin{proof}\leanok
+    A bond has its right endpoint at one of the four cuts, repeated cuts counted once, or is internal to exactly
+    one of the five regions.
 \end{proof}
 
 \begin{lemma}[Original regional support and order budgets]
@@ -90,12 +87,10 @@
         |J|      & \le4,         & \sum_i h_i & =\sum_{j=0}^4A_j+Y.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:internal_bond_region_subset,thm:five_region_additive_partition}
-    Support follows term by term, and positive unit bounds add.
-    Each crossing bond is determined by its right endpoint, so there are
-    at most four. Apply the additive partition to the original operators.
+    The supports and the bounds $0\le h_i\le\Id$ add. A crossing bond is determined by its right endpoint, so
+    $|J|\le4$. The sum is Lemma~\ref{thm:five_region_additive_partition}.
 \end{proof}
 
 \begin{lemma}[The clipping budget with an independent threshold]

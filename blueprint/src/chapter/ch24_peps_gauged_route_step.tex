@@ -25,5 +25,9 @@
     \uses{thm:peps_regular_gauged_cycle_permutation,def:peps_torus_translated_flux_assignment,thm:peps_torus_vertical_flux_move,thm:peps_regular_two_cycle_flux_move}
 \end{lemma}
 \begin{proof}\leanok
-    For each vertex $v$ and axis $\alpha\in\{\mathrm{horiz},\mathrm{vert}\}$, Definition~\ref{def:peps_torus_translated_flux_assignment} and Lemma~\ref{thm:peps_torus_vertical_flux_move} express the literal single-chord and two-chord insertions as tree-cycle assignments on the six-site patch $R_{v,\alpha}$ with its spanning path and two chords, which also yields the identity-gauge recovery. Applying Lemma~\ref{thm:peps_regular_gauged_cycle_permutation} with the two-cycle extension permutation of Lemma~\ref{thm:peps_regular_two_cycle_flux_move} produces a six-spin unitary $W_{v,\alpha}$ realizing the forward move on open and closed contractions uniformly over $k$, $g$, $\theta$, and $u_{\mathrm{ext}}$; unitarity yields the reverse action via $W_{v,\alpha}^*$.
+    By Definition~\ref{def:peps_torus_translated_flux_assignment} and Lemma~\ref{thm:peps_torus_vertical_flux_move}, the
+    insertions at $k\equiv1$ are tree-cycle assignments on $R_{v,\alpha}$ with its spanning path and two chords.
+    Lemma~\ref{thm:peps_regular_gauged_cycle_permutation}, with the permutation of
+    Lemma~\ref{thm:peps_regular_two_cycle_flux_move}, gives a unitary $W_{v,\alpha}$ for the forward move, uniform in $k$,
+    $g$, $\theta$, $u_{\mathrm{ext}}$; $W_{v,\alpha}^*$ reverses it.
 \end{proof}

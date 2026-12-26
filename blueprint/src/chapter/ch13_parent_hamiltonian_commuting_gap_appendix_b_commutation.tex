@@ -26,16 +26,14 @@
     holds for every tensor $A^i=X\Lambda U^iX^{-1}$ in structural form.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    By Lemma~\ref{thm:appendixB_two_site_basic_support_projector}, the projector
-    onto $G_2(A)$ is $P=(V\otimes V)Q(V\otimes V)^*$. On the middle site of three, $V^*V=1$ cancels between the two
-    placements of $P$, and by Lemma~\ref{thm:appendixB_virtual_bond_projectors_commute} those of $Q$ commute:
+\begin{proof}\leanok
+    The projector onto $G_2(A)$ is $P=(V\otimes V)Q(V\otimes V)^*$ (Lemma~\ref{thm:appendixB_two_site_basic_support_projector}). On the
+    middle site $V^*V=1$ cancels, and the placements of $Q$ commute (Lemma~\ref{thm:appendixB_virtual_bond_projectors_commute}):
     \begin{tnmath}
         \[ P_{01}P_{12} = P_{12}P_{01} = \sum_j\;
             \tn{ V & & V & & V & \\ | & w_j & & w_j & & | \\ | & \bar w_j & & \bar w_j & & | \\ V^* & & V^* & & V^* & } \]
     \end{tnmath}
-    Hence those of $q_2(A)=1-P$ commute as well. For a single tensor take $g=1$.
+    So those of $q_2(A)=1-P$ commute.
 \end{proof}
 
 \begin{lemma}[Three-site intersection of adjacent parent kernels]
@@ -51,13 +49,9 @@
     $G_{L+1}(A)$ whenever $A$ is injective and $L>1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    By Lemma~\ref{thm:ground_space_intersection}, a three-site vector belongs
-    to $G_3(A)$ exactly when its restrictions to both adjacent pairs belong to
-    $G_2(A)$. Since $\ker q_2(A)=G_2(A)$, this is equivalent to annihilation
-    by both adjacent terms. Lemma~\ref{thm:local_term_two_three_ax_xb_lifts}
-    identifies these terms with the two displayed lifts.
+\begin{proof}\leanok
+    As $\ker q_2(A)=G_2(A)$, this is the criterion of Lemma~\ref{thm:ground_space_intersection} by adjacent restrictions, with the lifts
+    of Lemma~\ref{thm:local_term_two_three_ax_xb_lifts}.
 \end{proof}
 
 \begin{lemma}[Injectivity in structural form]
@@ -107,12 +101,10 @@
     same sites in opposite orders, so $N>2$ is needed.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:local_term_parent}
-    Restricted to the window $(i,i+1,i+2)$, with all other physical indices fixed, the two terms are
-    $h_0^{(3)}$ and $h_1^{(3)}$, which commute. As $\tau$ runs over all exterior configurations, the restrictions
-    determine the $N$-site vector.
+    On the window $(i,i+1,i+2)$, with $\tau$ fixed, the terms are $h_0^{(3)}$ and $h_1^{(3)}$, which commute. The restrictions for all
+    $\tau$ determine the vector.
 \end{proof}
 
 \begin{lemma}[Commuting terms on periodic chains]
@@ -127,16 +119,11 @@
     form.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:local_term_two_three_commute_from_ax_xb,thm:three_site_commutator_chain_transport,lem:nncph_from_adjacent_two_site_commutation}
-    Lemma~\ref{thm:local_term_two_three_commute_from_ax_xb} gives the commutator
-    of the first two terms on three sites, and
-    Lemma~\ref{thm:three_site_commutator_chain_transport} carries it to every
-    adjacent pair on the chain. By
-    Lemma~\ref{lem:nncph_from_adjacent_two_site_commutation}, commutation of
-    adjacent terms implies pairwise commutation. For a tensor in structural form,
-    apply Lemma~\ref{thm:appendixB_overlapping_two_site_commutation}.
+    By Lemmas~\ref{thm:local_term_two_three_commute_from_ax_xb} and~\ref{thm:three_site_commutator_chain_transport} adjacent terms on the
+    chain commute, hence all do (Lemma~\ref{lem:nncph_from_adjacent_two_site_commutation}). For structural form use
+    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation}.
 \end{proof}
 
 \begin{lemma}[Left-canonical RFP commutation]
@@ -201,17 +188,11 @@
     $\ker h_{AX}\cap\ker h_{XB}=\ran P_{G_3(A)}=G_3(A)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:pair_lift_kronecker_matrices,thm:three_site_ground_space_adjacent_parent_kernels}
-    Evaluating each placed matrix on a three-site vector identifies $h_{AX}$
-    and $h_{XB}$ with the left and right pair lifts of $q_2(A)$, so
-    Lemma~\ref{thm:pair_lift_kronecker_matrices} gives the displayed Kronecker
-    actions. Because placement along a site injection is a unital
-    $*$-homomorphism and $q_2(A)$ is a self-adjoint orthogonal projector, both
-    $h_{AX}$ and $h_{XB}$ are self-adjoint orthogonal projectors. For injective $A$,
-    Lemma~\ref{thm:three_site_ground_space_adjacent_parent_kernels} identifies
-    $\ker h_{AX}\cap\ker h_{XB}$ with $G_3(A)=\ran P_{G_3(A)}$.
+    The terms are the pair lifts of $q_2(A)$, with the actions of Lemma~\ref{thm:pair_lift_kronecker_matrices}, and are orthogonal
+    projectors, as placement is a unital $*$-homomorphism. For the common kernel see
+    Lemma~\ref{thm:three_site_ground_space_adjacent_parent_kernels}.
 \end{proof}
 
 \begin{lemma}[Explicit tripartite commuting parent Hamiltonian and decorrelation from overlapping commutation]
@@ -243,18 +224,13 @@
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:three_site_tripartite_parent_properties,thm:tripartite_ground_space_intersection_iff_product,thm:tripartite_parent_iff_decorrelated}
-    Lemma~\ref{lem:three_site_tripartite_parent_properties} supplies the
-    support, orthogonal-projector, and common-kernel conditions of
-    Definition~\ref{def:tripartite_parent_commuting_hamiltonian}, while the
-    overlapping commutation hypothesis gives $[h_{AX},h_{XB}]=0$.
-    Lemma~\ref{thm:tripartite_ground_space_intersection_iff_product} then
-    yields the complementary projector product identity, and
-    Theorem~\ref{thm:tripartite_parent_iff_decorrelated} yields decorrelation
-    of $\{0\}$ and $\{2\}$ in $P_{G_3(A)}$. The second picture is the first between
-    $\varphi=P_{G_3(A)}\varphi$ and $\varphi'=P_{G_3(A)}\varphi'$, as $P_{G_3(A)}^\dagger=P_{G_3(A)}$.
+    Lemma~\ref{lem:three_site_tripartite_parent_properties} gives the conditions of
+    Definition~\ref{def:tripartite_parent_commuting_hamiltonian} except the hypothesis $[h_{AX},h_{XB}]=0$. The product identity is
+    Lemma~\ref{thm:tripartite_ground_space_intersection_iff_product}, the decorrelation
+    Theorem~\ref{thm:tripartite_parent_iff_decorrelated}; in the second picture $\varphi=P_{G_3(A)}\varphi$ and
+    $\varphi'=P_{G_3(A)}\varphi'$.
 \end{proof}
 
 \begin{theorem}[Tripartite commuting parent Hamiltonian and decorrelation for Appendix B and RFP tensors]
@@ -280,27 +256,15 @@
     \cite[Definitions~D.1--D.2 and Proposition~D.3]{Cirac2016MPDO_arXiv}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:three_site_tripartite_commuting_parent_decorrelation,lem:appendixB_injective,thm:appendixB_overlapping_two_site_commutation,thm:tripartite_parent_iff_decorrelated}
-    By Lemmas~\ref{lem:appendixB_injective}
-    and~\ref{thm:appendixB_overlapping_two_site_commutation}, $A$ is one-site
-    injective and $q_2(A)$ satisfies overlapping two-site commutation on
-    $(\C^\alpha)^{\otimes 3}$.
-    Lemma~\ref{lem:three_site_tripartite_commuting_parent_decorrelation} then
-    constructs the explicit self-adjoint tripartite commuting parent
-    Hamiltonian $(h_{AX},h_{XB})$ for $P_{G_3(A)}$. For a normal
-    left-canonical renormalization fixed-point tensor, the Appendix~B
-    structural theorem supplies this decomposition directly. For an arbitrary
-    normal renormalization fixed-point tensor $A$, passing to its
-    trace-preserving Perron gauge $A'=\sigma^{1/2}A\sigma^{-1/2}$ (via the
-    invertible gauge equivalence $A'\sim A$ induced by the positive-definite
-    fixed point $\sigma>0$) preserves transfer idempotence and normality while
-    leaving the three-site parent projector invariant:
+    By Lemmas~\ref{lem:appendixB_injective} and~\ref{thm:appendixB_overlapping_two_site_commutation} the hypotheses of
+    Lemma~\ref{lem:three_site_tripartite_commuting_parent_decorrelation} hold. A normal left-canonical fixed point has the
+    decomposition by the Appendix~B structural theorem. In general the Perron gauge $A'=\sigma^{1/2}A\sigma^{-1/2}$ is normal and
+    left-canonical, with
     \begin{align*}
         \mathcal E_{A'}^2 & =\mathcal E_{A'},
                           & q_3(A')           & =q_3(A),
-                          & P_{G_3(A')}       & =\Id-q_3(A')=\Id-q_3(A)=P_{G_3(A)},
+                          & P_{G_3(A')}       & =\Id-q_3(A')=\Id-q_3(A)=P_{G_3(A)}.
     \end{align*}
-    reducing the general normal case directly to the left-canonical case.
 \end{proof}

@@ -50,12 +50,9 @@ chain length and two integers.
     $\lfloor(L-1)/w\rfloor\le L$ cut labels.
     Each enumerated cut satisfies $0<c_k<L$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The division algorithm gives
-    $\lfloor x/w\rfloor w\le x<(\lfloor x/w\rfloor+1)w$.
-    Distinct grid intervals do not intersect. The internal-cut label bound
-    gives $(k+1)w\le L-1$, and the remaining counts follow from integer division.
+\begin{proof}\leanok
+    The division algorithm gives $\lfloor x/w\rfloor w\le x<(\lfloor x/w\rfloor+1)w$ for each site, and
+    $(k+1)w\le L-1$ for each internal cut.
 \end{proof}
 
 \begin{lemma}[Exact neighborhoods and disjoint boundary buffers]
@@ -71,13 +68,9 @@ chain length and two integers.
     neighborhood is exactly $K_k$. The nominal width and cardinality of $K_k$
     are at most $2r+2$. If $2r+2\le w$, the buffers are pairwise disjoint.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Taking the closed integer-radius neighborhood expands the adjacent pair
-    by $r$ sites on either side, with clipping at the chain ends. Distinct
-    grid cuts are separated by at least $w$. When $2r+2\le w$, the right
-    endpoint of the earlier buffer is no larger than the left endpoint of
-    the later one.
+\begin{proof}\leanok
+    The neighborhood extends $S_k$ by $r$ sites on either side, clipped at the chain ends. Grid cuts are at least
+    $w\ge2r+2$ apart, so the buffers do not meet.
 \end{proof}
 
 \begin{lemma}[Classification of nearest-neighbor edges]
@@ -93,9 +86,7 @@ chain length and two integers.
     internal cut. In the second case, the edge is exactly $S_k$ and is
     contained in no single block.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Put $j=\lfloor i/w\rfloor$. If $i+1<(j+1)w$, both endpoints lie in $C_j$.
-    Otherwise $i<(j+1)w\le i+1$, so $(j+1)w=i+1$ and the cut is internal.
-    The pair on either side of a grid boundary cannot lie in one grid interval.
+\begin{proof}\leanok
+    Put $j=\lfloor i/w\rfloor$. If $i+1<(j+1)w$, both endpoints lie in $C_j$. Otherwise $i+1=(j+1)w$ is an internal
+    cut, which no grid interval crosses.
 \end{proof}

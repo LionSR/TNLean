@@ -41,15 +41,12 @@
     $H=\sum_i h_i-(e_0+e_1+e_2)\Id$ has a unit eigenvector $z$ of
     energy $E_0$ satisfying $H-E_0\Id\ge0$ and $0\le E_0\le6$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:aklv_normalization_regions}
-    The three regions in (\ref{eq:aklv_reference_regions}) are pairwise disjoint.
-    Take the lowest energy of each supported $A_j$ and form a common
-    unit ground vector on the disjoint factors. Set
-    $X=\sum_j(A_j-e_j\Id)$ and let $Y$ be the sum of the remaining at most six bonds.
-    Then $X\ge0$, $Xx=0$, $0\le Y\le6\Id$, and $H=X+Y$.
-    The variational principle gives $0\le E_0\le\langle x,Hx\rangle\le6$.
+    The regions in (\ref{eq:aklv_reference_regions}) are disjoint, so some unit $x$ attains the lowest energies $e_j$ of all
+    $A_j$. Let $X=\sum_j(A_j-e_j\Id)$ and let $Y$ be the sum of the at most six other bonds. Then $X\ge0$, $Xx=0$,
+    $0\le Y\le6\Id$ and
+    $H=X+Y$, so $0\le E_0\le\langle x,Hx\rangle\le6$.
 \end{proof}
 
 \begin{lemma}[The enlarged exterior sums and their supports]
@@ -76,15 +73,11 @@
     These are the two enlarged exterior sums clipped after (5) in
     \cite[Section~6.1]{Arad2013AreaLaw}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:aklv_normalization_regions,def:aklv_two_block_truncation}
-    The left enlarged bond set is obtained by adjoining the start $a$ to the
-    left reference bond set. The right enlarged set similarly adjoins
-    $a+s-1$. The sums therefore have the stated forms. Each bond lies in
-    the stated enlarged region, and subtracting a scalar identity preserves support.
-    For cuts in the stated ranges each reference bond set is contained in the
-    corresponding regional bond set, and the added bonds are positive.
+    The enlarged bond sets are the reference ones with $a$ or $a+s-1$ adjoined; scalars preserve support. For cuts in
+    the stated
+    ranges the regional bond sets contain the reference ones, and the added bonds are positive.
 \end{proof}
 
 \begin{lemma}[A normalized physical two-block residual]
@@ -106,14 +99,10 @@
         \label{eq:aklv_normalized_residual}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:aklv_energy_normalization,thm:aklv_two_block_truncation_low}
-    Each reference bond set is contained in the corresponding enlarged
-    regional bond set. Positivity of the remaining bonds gives
-    $e_j\Id\le C_j$. Apply Lemma~\ref{thm:aklv_two_block_truncation_low}
-    with $\varepsilon=E_0+\eta$. The bounds $0\le E_0\le6$ imply
-    $t\ge\varepsilon+5$ and
+    The regional bond sets contain the reference ones, so $e_j\Id\le C_j$ by positivity. Apply
+    Lemma~\ref{thm:aklv_two_block_truncation_low} with $\varepsilon=E_0+\eta$: as $0\le E_0\le6$, $t\ge\varepsilon+5$ and
     $64e^{-(t-E_0-\eta)/8}\le64e^{3/4}e^{-(t-\eta)/8}$.
 \end{proof}
 
@@ -133,15 +122,11 @@
     holds for this arrangement with the same minima, energy and bound
     (\ref{eq:aklv_normalized_residual}), for every $s\ge1$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:aklv_energy_normalization,thm:aklv_two_block_truncation_low}
-    The left and right regional bond sets for the cuts $a+1,a+s$ are
-    exactly the reference bond sets of $R_0$ and $R_2$. A bond inside
-    $R_1$ lies inside $[a+1,a+s)$, so positivity of the remaining bonds gives
-    $e_1\Id\le A_1\le C_1$. The residual argument of
-    Lemma~\ref{thm:aklv_normalized_two_block_residual} uses only these
-    lower bounds and $l\le r\le L$, and it applies verbatim.
+    For the cuts $a+1,a+s$ the exterior bond sets are those of $R_0$ and $R_2$, and bonds inside $R_1$ lie inside $[a+1,a+s)$,
+    so $e_1\Id\le A_1\le C_1$. The proof of Lemma~\ref{thm:aklv_normalized_two_block_residual} needs only this and
+    $l\le r\le L$.
 \end{proof}
 
 % The inclusive middle range 4,...,s-3 has s-6 terms. The source's printed

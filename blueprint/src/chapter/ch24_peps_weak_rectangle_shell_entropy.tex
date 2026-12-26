@@ -26,13 +26,10 @@
     For a finite physical domain $\Lambda$ and a region $A\subseteq\Lambda$,
     its physical region is $A\cap C_{k,z}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:area_template_dyadic_rectangle,def:area_law_lattice_dyadic_square}
-    The half-open coordinate interval from $2^kz_i$ to $2^k(z_i+1)$
-    contains exactly the integers from $2^kz_i$ to $2^kz_i+2^k-1$.
-    Each coordinate interval contains $2^k$ sites. Intersecting with
-    $A$ gives the equality of physical regions.
+    The half-open interval from $2^kz_i$ to $2^k(z_i+1)$ contains exactly the $2^k$ integers from $2^kz_i$
+    to $2^kz_i+2^k-1$.
 \end{proof}
 
 \begin{lemma}[Physical dyadic partition and subadditivity]
@@ -183,16 +180,13 @@
     This is the conditional shell entropy estimate used in
     \cite[proof of Proposition~9.5, lines~717--729]{OpenAI2026AreaLaw}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_law_capped_dyadic_entropy_cover,thm:area_law_rectangle_shell_safe_cells,thm:area_law_rectangle_shell_weighted_cover}
-    The selected squares give disjoint physical rectangle regions
-    whose union is $A\cap(Q^{+j}\setminus Q)$. Each is safe.
-    Subadditivity and the assumed safe-box estimate give
+    The selected squares are safe, and their physical regions partition $A\cap(Q^{+j}\setminus Q)$. By
+    subadditivity, the safe-box estimate and the weighted covering estimate
     \begin{align*}
         S_\Omega\bigl(A\cap(Q^{+j}\setminus Q)\bigr)
          & \le C\sum_{(k,z)\in\mathcal P_K(Q^{+j}\setminus Q)}(2^k)^{1+e} \\
          & \le C\left(24+\frac{64}{2^e-1}\right)sL^e.
     \end{align*}
-    The last step multiplies the weighted covering estimate by $C\ge0$.
 \end{proof}

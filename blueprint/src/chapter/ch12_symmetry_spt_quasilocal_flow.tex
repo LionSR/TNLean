@@ -80,20 +80,15 @@ A tensor $A$ is \emph{symmetric with virtual
 \end{lemma}
 
 \begin{proof}\leanok
-    The products $A^\sigma$ span $\MN{D}$, so every family of matrices of the
-    same size indexed by the words $\sigma$ is
-    $\sum_\tau M_{\sigma\tau}A^\tau$ for some matrix $M$. This gives $L_g$ and
-    $R_g$. On $I$ the matrices $V_g$ cancel on every inner bond, which is
-    (\ref{eq:spt_edge_action}):
+    The $A^\sigma$ span $\MN{D}$, so any matrices indexed by the words $\sigma$ are $\sum_\tau M_{\sigma\tau}A^\tau$ for some
+    $M$. This gives $L_g$, $R_g$ and (\ref{eq:spt_edge_action}):
     \begin{tnmath}
         \begin{align*}
             \tn{ u(g) & \cdots & u(g) \\ A & \cdots & A } & = \chi(g)^{|I|}\,\tn{ V_g & A & \cdots & A & V_g^{-1} } \\
              & = \chi(g)^{|I|}\,\tn{ L_g : wide=2 & & & R_g : wide=2 & \\ A & A & \cdots & A & A }
         \end{align*}
     \end{tnmath}
-    For (\ref{eq:spt_edge_law}), only the first $S$ sites matter. After $L_g$ has put $V_g$ on
-    the left, $u(g)^\dagger$ moves it to the right, $L_h$ puts $V_h$ on the left, and
-    $u(g)$ brings $V_g$ back:
+    For (\ref{eq:spt_edge_law}), on the first $S$ sites
     \begin{tnmath}
         \begin{align*}
             \tn{ u(g) & \cdots & u(g) \\ L_h : wide=3 & & \\ u(g)^\dagger & \cdots & u(g)^\dagger \\ L_g : wide=3 & & \\ A & \cdots & A }
@@ -122,25 +117,15 @@ A tensor $A$ is \emph{symmetric with virtual
 
 \begin{proof}\leanok
     \uses{lem:ldp_window_averages}
-    Multiplying $A$ by a scalar and an invertible gauge transformation change
-    neither side, so $A$ may be taken in the trace-preserving gauge. The state
-    is invariant under rotations of the ring. Rotate the ring so that the two
-    balls lie in windows of $2k+1$ sites that do not wrap around it. The
-    expectations are then
+    A scalar and a gauge make $A$ trace-preserving. Rotate the ring until the balls lie in windows of $2k+1$ sites that do not wrap
+    around it:
     \begin{tnmath}
         \[ \langle PQ\rangle = \frac1{Z_N}\,\tn[trace]{ A & A & A & \cdots & A & A & A & A & \cdots & A \\
                 P : gate, green, wide=2 & & | & & | & Q : gate, green, wide=2 & & | & & | \\
                 \bar A & \bar A & \bar A & \cdots & \bar A & \bar A & \bar A & \bar A & \cdots & \bar A }, \]
     \end{tnmath}
-    where $Z_N$ is the ring without $P$ and $Q$, and the powers of $\E_A$ between them converge exponentially
-    to the projection onto the fixed point.
-    \ifftmpsvolume
-        This gives the bound for operators of norm at most one,
-    \else
-        For operators of norm at most one the bound is
-        Lemma~\ref{lem:ldp_window_averages}(3),
-    \fi
-    and the general case follows by linearity.
+    where $Z_N$ is the ring without $P$ and $Q$. The powers of $\E_A$ converge exponentially to the projection onto the fixed
+    point\ifftmpsvolume\else\ (Lemma~\ref{lem:ldp_window_averages}(3))\fi.
 \end{proof}
 
 \begin{lemma}[Uniqueness of the factors of an approximate product]
@@ -170,16 +155,10 @@ A tensor $A$ is \emph{symmetric with virtual
 \end{lemma}
 
 \begin{proof}\leanok
-    The assumption on correlations makes
-    $\langle LR\varphi,L'R'\varphi\rangle$ equal to
-    $\langle L\varphi,L'\varphi\rangle\langle R\varphi,R'\varphi\rangle$ up to
-    $\delta C^4$, and likewise for the two norms. Since $LR\varphi$ and
-    $L'R'\varphi$ are close, the Cauchy--Schwarz inequality for them is nearly
-    an equality, and hence so is the one for $L\varphi$ and $L'\varphi$. The
-    left side is the defect in the latter. Along a sequence the norms of
-    $L\varphi$, $R\varphi$ and $R'\varphi$ are bounded below, because the
-    products are close to unit vectors, and $c$ is the limit of the bounded
-    coefficients along the ultrafilter.
+    Up to $\delta C^4$, $\langle LR\varphi,L'R'\varphi\rangle=\langle L\varphi,L'\varphi\rangle\langle R\varphi,R'\varphi\rangle$,
+    and likewise for the norms. The Cauchy--Schwarz inequality is nearly an equality for $LR\varphi$ and $L'R'\varphi$, hence for
+    $L\varphi$ and $L'\varphi$; the left side is its defect. Along a sequence $\|L\varphi\|$, $\|R\varphi\|$, $\|R'\varphi\|$ are
+    bounded below.
 \end{proof}
 
 \begin{lemma}[Rescaled factor systems have one class]
@@ -238,17 +217,14 @@ A tensor $A$ is \emph{symmetric with virtual
 \end{lemma}
 
 \begin{proof}\leanok
-    For (1), the operators of $\mc S_1$ commute with those of $\mc S_2$, so
+    For (1),
     \begin{tnmath}
         \[ u\chi = \tn{ u : gate, yellow, wide=6 & & & & & \\ K_1 & & | & | & K_2 & \\ u^\dagger : gate, yellow, wide=6 & & & & & \\ u : gate, yellow, wide=6 & & & & & \\ \psi : state, gray, wide=6 & & & & & }, \qquad
             L^{u}R^{u}\chi = \tn{ u : gate, yellow, wide=6 & & & & & \\ K_1 & & | & | & K_2 & \\ u^\dagger : gate, yellow, wide=6 & & & & & \\ L : gate, green, wide=2 & & | & | & R : gate, green, wide=2 & \\ \psi : state, gray, wide=6 & & & & & }: \]
     \end{tnmath}
-    the difference is the image of $u\psi-LR\psi$ under a unitary. In the second estimate this
-    unitary is $uvK_1(uv)^\dagger K_2$. For (2), write
-    $WX\psi-\theta X'\varphi=(WXW^\dagger-X')W\psi+X'(W\psi-\theta\varphi)$. For
-    (3), the vector on the left is the image of $u\psi-LR\psi$ under
-    $uTu^\dagger$. For (4), $\|QP\varphi\|^2$ is the expectation of
-    $P^\dagger P\,Q^\dagger Q$.
+    the difference is the image of $u\psi-LR\psi$ under a unitary, for the second estimate $uvK_1(uv)^\dagger K_2$. For (2),
+    $WX\psi-\theta X'\varphi=(WXW^\dagger-X')W\psi+X'(W\psi-\theta\varphi)$. For (3), apply $uTu^\dagger$ to $u\psi-LR\psi$. For
+    (4), $\|QP\varphi\|^2=\langle\varphi,P^\dagger P\,Q^\dagger Q\,\varphi\rangle$.
 \end{proof}
 
 \begin{definition}[Symmetric quasi-local transformation]
@@ -301,33 +277,20 @@ A tensor $A$ is \emph{symmetric with virtual
 \begin{proof}\leanok
     \uses{lem:spt_edge_operators,lem:spt_ball_clustering,lem:spt_factor_uniqueness,
         lem:spt_edge_transport_estimates}
-    Choose rings with $\varepsilon_n\to0$ and $\ell_n\to\infty$, and let
-    $L_g$, $R_g$ be the edge operators of $A$ from
-    Lemma~\ref{lem:spt_edge_operators}, with the factor $\chi_A(g)^{|I|}$, of
-    modulus one, absorbed in $L_g$. For large $n$ the balls $B_r(a)$ and
-    $B_r(b)$ contain the $S$ sites on which they act. Put
+    Take rings with $\varepsilon_n\to0$, $\ell_n\to\infty$ and the edge operators of $A$
+    (Lemma~\ref{lem:spt_edge_operators}), with $\chi_A(g)^{|I|}$ absorbed in $L_g$. Put
     \begin{align}
         L_g'' & =u_I(g)K_1u_I(g)^\dagger L_gK_1^\dagger,
               &
         R_g'' & =u_I(g)K_2u_I(g)^\dagger R_gK_2^\dagger.
         \notag
     \end{align}
-    These are operators on $B_r(a)$ and $B_r(b)$, and they satisfy
-    (\ref{eq:spt_edge_action}) and (\ref{eq:spt_edge_law}), without the
-    character, for the vector $K_1K_2\varphi_N(A)$ and the same function
-    $\omega$. The unitary $U_0$ commutes with $u_I(g)$, because $U_I$ commutes
-    with $u_I(g)u_{I^c}(g)$ and with $u_{I^c}(g)$. Conjugation by $U_0$ and
-    (\ref{eq:spt_cut_quasilocal}) therefore give uniformly bounded operators
-    $L'_g$ on $B_{r'}(a)$ and $R'_g$ on $B_{r'}(b)$ satisfying
-    (\ref{eq:spt_edge_action}) and (\ref{eq:spt_edge_law}) for $\varphi_N(B)$
-    up to errors that tend to zero, by (\ref{eq:spt_quasilocal_transform}).
+    These satisfy (\ref{eq:spt_edge_action}) and (\ref{eq:spt_edge_law}) for $K_1K_2\varphi_N(A)$ with the same $\omega$. As $U_0$
+    commutes with $u_I(g)$, it conjugates them, by (\ref{eq:spt_cut_quasilocal}) and~(\ref{eq:spt_quasilocal_transform}), to
+    bounded $L'_g$ on $B_{r'}(a)$ and $R'_g$ on $B_{r'}(b)$ that do so for $\varphi_N(B)$ in the limit.
 
-    The edge operators $L^B_g$, $R^B_g$ of $B$ satisfy the same relations with
-    the factor system $\omega_B$. By Lemma~\ref{lem:spt_ball_clustering} for
-    $B$ and Lemma~\ref{lem:spt_factor_uniqueness}, there are scalars
-    $c(g)\neq0$ with $L^B_g\varphi_N(B)-c(g)L'_g\varphi_N(B)\to0$ along an
-    ultrafilter, for all $g$ at once. Inserting this in (\ref{eq:spt_edge_law})
-    for both families gives
+    For the edge operators $L^B_g$ of $B$, with factor system $\omega_B$, Lemmas~\ref{lem:spt_ball_clustering} and~\ref{lem:spt_factor_uniqueness}
+    give $L^B_g\varphi_N(B)-c(g)L'_g\varphi_N(B)\to0$ along an ultrafilter, with $c(g)\neq0$, so
     $c(g)c(h)\,\omega_A(g,h)=\omega_B(g,h)\,c(gh)$.
 \end{proof}
 
@@ -360,14 +323,9 @@ A tensor $A$ is \emph{symmetric with virtual
 \end{lemma}
 
 \begin{proof}\leanok
-    By induction on the number of layers. In each layer collect the gates
-    inside $I$, those inside $I^c$, and the remaining ones, which lie in
-    $B_{2r}(a)$ or $B_{2r}(b)$, where $r$ is the range of the layer. The
-    first two products are multiplied to $U_I$ and $U_{I^c}$. The others are
-    moved to the right through $U_IU_{I^c}$, which enlarges their supports by
-    the range of the previous layers, and are multiplied to $K_1$ and $K_2$.
-    One-site unitaries form a layer of range zero, and a global phase is a
-    gate on the empty region.
+    Use induction on the layers. In a layer of range $r$ gates inside $I$ go to $U_I$, and those inside $I^c$ to $U_{I^c}$. The
+    others lie in $B_{2r}(a)$ or $B_{2r}(b)$ and are moved to the right, to $K_1$ and $K_2$, which enlarges their supports by the
+    range of the previous layers.
 \end{proof}
 
 \begin{corollary}[Symmetric circuits of bounded depth preserve the class]
@@ -387,10 +345,8 @@ A tensor $A$ is \emph{symmetric with virtual
 
 \begin{proof}\leanok
     \uses{lem:spt_circuit_cut,thm:spt_quasilocal_invariance}
-    By Lemma~\ref{lem:spt_circuit_cut}, on long rings the circuits are
-    symmetric unitaries factorized at the ends of an arc, with radii $2s'$ and
-    $3s'$ for every $s'\geq s$ and without error, so
-    Theorem~\ref{thm:spt_quasilocal_invariance} applies.
+    By Lemma~\ref{lem:spt_circuit_cut}, on long rings Theorem~\ref{thm:spt_quasilocal_invariance} applies with radii $2s'$, $3s'$
+    for every $s'\geq s$.
 \end{proof}
 
 \begin{lemma}[A product state close to a symmetric state is symmetric]
@@ -407,14 +363,9 @@ A tensor $A$ is \emph{symmetric with virtual
 \end{lemma}
 
 \begin{proof}\leanok
-    The vector $\varphi_N(B)$ is an eigenvector of $w^{\otimes N}$ with
-    eigenvalue $\chi^N$, and $|\chi|=1$. Since $M$ is unitary and commutes with
-    $w^{\otimes N}$, this gives
-    $\|w^{\otimes N}v^{\otimes N}-\chi^Nv^{\otimes N}\|\leq\tfrac14$, and hence
-    $|\langle v,wv\rangle^N-\chi^N|\leq\tfrac14$. If $|\langle v,wv\rangle|<1$,
-    the first term tends to zero, a contradiction. So
-    $|\langle v,wv\rangle|=1$, and the Cauchy--Schwarz inequality is an
-    equality.
+    As $w^{\otimes N}\varphi_N(B)=\chi^N\varphi_N(B)$ with $|\chi|=1$ and $M$ commutes with $w^{\otimes N}$,
+    $\|w^{\otimes N}v^{\otimes N}-\chi^Nv^{\otimes N}\|\leq\tfrac14$ and $|\langle v,wv\rangle^N-\chi^N|\leq\tfrac14$. So
+    $|\langle v,wv\rangle|=1$, with equality in the Cauchy--Schwarz inequality.
 \end{proof}
 
 \begin{corollary}[No symmetric preparation of a nontrivial class]
@@ -437,13 +388,9 @@ A tensor $A$ is \emph{symmetric with virtual
 
 \begin{proof}\leanok
     \uses{lem:spt_product_eigenvector,cor:spt_symmetric_circuit_invariance,lem:spt_circuit_cut}
-    Otherwise there are such circuits on arbitrarily long rings with
-    arbitrarily small error. By Lemma~\ref{lem:spt_product_eigenvector},
-    $u(g)v=\kappa(g)v$ for a character $\kappa$. So $v^{\otimes N}$ is the
-    periodic state of the injective tensor of bond dimension one with letters
-    $v_i$, which is symmetric with the trivial virtual representation.
-    Corollary~\ref{cor:spt_symmetric_circuit_invariance} then shows that the
-    class of $B$ is trivial.
+    Otherwise $u(g)v=\kappa(g)v$ for a character $\kappa$ (Lemma~\ref{lem:spt_product_eigenvector}). So $v^{\otimes N}$ is an
+    injective MPS of bond dimension one and trivial class, and Corollary~\ref{cor:spt_symmetric_circuit_invariance} gives a
+    contradiction.
 \end{proof}
 
 The next statements concern interactions. Let $h$ be a Hermitian two-site
@@ -500,20 +447,12 @@ of~\cite{Ogata2018Z2Index}.
 
 \begin{proof}\leanok
     \uses{thm:hastings_area_law}
-    Fold the ring in the middle of the arc, so that each site is paired with
-    its reflection. The pairs form an open chain of local dimension $d^2$ with
-    nearest-neighbour interactions, and the arc is an initial segment of it.
-    This gives (1) by \ifftmpsvolume the area law for gapped
-    chains~\cite{Hastings2007AreaLaw}\else
-        Lemma~\ref{thm:hastings_area_law}\fi. A state of entropy at
-    most $S$ has an eigenvalue at least $e^{-S}$, which is (3). For (2),
-    take the spectral projection onto the eigenvalues at least $e^{-(S+w)}$. An
-    arc is crossed by a bounded number of terms, so the weight of the
-    eigenvalues below $e^{-(s+w)}$, with $s$ the entropy, decays exponentially in
-    $w$ in the ground state of a gapped Hamiltonian~\cite[``Marginal moment and tail
-    bounds'']{QICLean2026Blueprint}.
-    Statement (4) is the decay of correlations in a gapped ground
-    state~\cite{QICLean2026Blueprint}.
+    Folded in the middle of the arc, the ring is an open chain with nearest-neighbour interactions and the arc an initial
+    segment. This gives (1)
+    \ifftmpsvolume\cite{Hastings2007AreaLaw}\else(Lemma~\ref{thm:hastings_area_law})\fi, so some eigenvalue is at
+    least $e^{-S}$, which is (3). For (2) project onto the eigenvalues at least $e^{-(S+w)}$; as boundedly many terms cross the
+    arc, the others have exponentially small weight~\cite[``Marginal moment and tail bounds'']{QICLean2026Blueprint}. For (4)
+    see~\cite{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{theorem}[Edge operators of a gapped symmetric ground state]
@@ -536,22 +475,14 @@ of~\cite{Ogata2018Z2Index}.
 
 \begin{proof}\leanok
     \uses{lem:spt_ring_area_law}
-    The complement of $B_r(a)\cup B_r(b)$ has a component $P$ inside $I$ and a
-    component $Q$ outside $I$. On $P$ the operator $v_I$ acts as $v^{\otimes N}$
-    and on $Q$ as the identity, so $\psi$ and $v_I\psi$ have the same reduced state
-    on $P$ and the same on $Q$. By the decay of correlations their expectations of
-    products $A\otimes B$ of operators on $P$ and $Q$ nearly agree. A subspace of
-    small dimension carries most of the state on $P$, by part~(2) of
-    Lemma~\ref{lem:spt_ring_area_law}, so the two reduced states on $P\cup Q$ are
-    close in trace norm. Hence Uhlmann's theorem gives a unitary on $B_r(a)\cup B_r(b)$ that
-    carries $\psi$ nearly to $v_I\psi$~\cite[``Two vectors that agree on
-    products'']{QICLean2026Blueprint}. The unitary $v_I$ is a product over the
-    sites, and the correlations between the two balls are small. Hence the
-    unitary may be replaced by a product $LR$~\cite[``Operators near two far
-    regions are products'']{QICLean2026Blueprint}, where part~(3) bounds the
-    norms of the reduced states from below; a ball that crosses the last site is
-    the complement of an arc, and the reduced states of a vector on a region and
-    on its complement have the same norm.
+    On the components $P\subseteq I$ and $Q\subseteq I^c$ of the complement of the balls, $\psi$ and $v_I\psi$ have equal reduced
+    states, and on $P\cup Q$ close ones, as correlations decay and a subspace of small dimension carries most of the state on $P$
+    (Lemma~\ref{lem:spt_ring_area_law}(2)). By Uhlmann's theorem a unitary on the balls carries $\psi$ nearly to
+    $v_I\psi$~\cite[``Two vectors that agree on products'']{QICLean2026Blueprint}.
+
+    As $v_I$ is a product and the balls are nearly uncorrelated, some $LR$ does the
+    same~\cite[``Operators near two far regions are products'']{QICLean2026Blueprint}, by the lower bound~(3), also for
+    complements of arcs.
 \end{proof}
 
 \begin{definition}[Factor systems up to an error]
@@ -601,17 +532,10 @@ of~\cite{Ogata2018Z2Index}.
 
 \begin{proof}\leanok
     \uses{thm:spt_ground_edge_operators,def:spt_quasilocal_transform,lem:spt_edge_transport_estimates}
-    The ground state is unique, so $u(g)^{\otimes N}$ acts on it by a scalar and
-    Theorem~\ref{thm:spt_ground_edge_operators} gives $L_g$ and $R_g$. Both
-    $u_I(g)L_hu_I(g)^\dagger L_g$ and $L_{gh}$, together with the corresponding
-    operators at $b$, carry $\psi$ nearly to $u_I(gh)\psi$. If
-    $LR\psi$ and $L'R'\psi$ are close to the same unit vector and the
-    correlations are small, equality nearly holds in the Cauchy--Schwarz
-    inequality for $L\psi$ and $L'\psi$, so $L'\psi$ is close to a multiple of
-    $L\psi$ by a phase. This gives $\omega$, and (2) by comparing
-    (\ref{eq:spt_edge_factor}) for the two families. For (3) proceed as in
-    Theorem~\ref{thm:spt_quasilocal_invariance}, keeping the errors of
-    Lemma~\ref{lem:spt_edge_transport_estimates}.
+    As $\psi$ is unique, Theorem~\ref{thm:spt_ground_edge_operators} gives $L_g$ and $R_g$. With their partners at $b$,
+    $u_I(g)L_hu_I(g)^\dagger L_g$ and $L_{gh}$ carry $\psi$ nearly to $u_I(gh)\psi$. By near equality in the Cauchy--Schwarz
+    inequality they agree on $\psi$ up to a phase, $\omega$; the same argument compares two families (\ref{eq:spt_edge_factor}).
+    (3) is Theorem~\ref{thm:spt_quasilocal_invariance} with the errors of Lemma~\ref{lem:spt_edge_transport_estimates}.
 \end{proof}
 
 \begin{lemma}[The flow between two nearby interactions]
@@ -633,18 +557,11 @@ of~\cite{Ogata2018Z2Index}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The Hamiltonians on the ring differ by at most $N\|h'-h\|\leq\delta/4$ in
-    norm, so the segment from $h$ to $h'$ has a unique ground state and a gap
-    $\delta/2$. The segment consists of symmetric interactions, but its elements
-    need not commute with $u(g)\otimes u(g)$. There is a linear map $S$ on
-    two-site operators such that $S(h)$ has the same ring Hamiltonians as $h$,
-    is Hermitian if $h$ is, and commutes with $u(g)\otimes u(g)$ if $h$ is
-    symmetric~\cite[``A symmetric local operator for symmetric
-    Hamiltonians'']{QICLean2026Blueprint}. Apply $S$ to the segment, and take the
-    spectral flow, which factorizes at the ends of an
-    arc~\cite[``The spectral flow on a ring, cut at the ends of an
-    arc'']{QICLean2026Blueprint}. Its generator is bounded because $h'-h$ is
-    bounded, uniformly in $N$.
+    As $N\|h'-h\|\leq\delta/4$, the segment has unique ground states and a gap $\delta/2$. A linear map on two-site operators keeps
+    the ring Hamiltonians and makes symmetric interactions commute with
+    $u(g)\otimes u(g)$~\cite[``A symmetric local operator for symmetric Hamiltonians'']{QICLean2026Blueprint}. After it the spectral
+    flow, whose generator is bounded uniformly in $N$, factorizes at the ends of an
+    arc~\cite[``The spectral flow on a ring, cut at the ends of an arc'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{theorem}[Factor systems along a continuous path on one ring]
@@ -669,17 +586,10 @@ of~\cite{Ogata2018Z2Index}.
 
 \begin{proof}\leanok
     \uses{lem:spt_factor_system_estimates,lem:spt_short_flow}
-    The path lies in a ball of a space of dimension $m$, the two-site operators.
-    So there are at most $(CN)^m$ points of the path, starting at $h_0$ and ending
-    at $h_1$, whose consecutive distances are at most
-    $\delta/4N$~\cite[``Short chains along a continuous
-    path'']{QICLean2026Blueprint}. The points need not follow the order of the
-    path. For two consecutive points apply Lemma~\ref{lem:spt_short_flow} and
-    parts (3) and (2) of Lemma~\ref{lem:spt_factor_system_estimates}: any factor
-    systems of the two ground states are cohomologous up to
-    $C\sqrt{\varepsilon+(N+1)e^{-cr^\alpha}}$. At each point choose a factor system
-    by part (1), so that the errors of the transport do not accumulate. Add the
-    errors of all steps.
+    As the two-site operators have finite dimension $m$, at most $(CN)^m$ points of the path join $h_0$ to $h_1$ in steps of at most
+    $\delta/4N$~\cite[``Short chains along a continuous path'']{QICLean2026Blueprint}. Across a step the factor systems are
+    cohomologous up to $C\sqrt{\varepsilon+(N+1)e^{-cr^\alpha}}$ (Lemmas~\ref{lem:spt_short_flow}
+    and~\ref{lem:spt_factor_system_estimates}(2),(3)). With new ones at each point, by part~(1), the errors only add.
 \end{proof}
 
 \begin{definition}[Arc sequences and the class of a sequence of states]
@@ -727,10 +637,8 @@ of~\cite{Ogata2018Z2Index}.
 
 \begin{proof}\leanok
     \uses{lem:spt_factor_system_estimates,thm:spt_factor_system_path,lem:spt_factor_uniqueness,lem:spt_ring_area_law}
-    On each ring take a factor system $\omega_n$ from
-    Lemma~\ref{lem:spt_factor_system_estimates}. The numbers $\omega_n(g,h)$
-    have modulus one and converge along the ultrafilter to $\omega(g,h)$. Put
-    $\alpha_g(T)=u_I(g)Tu_I(g)^\dagger$. Up to errors that tend to zero,
+    The phases $\omega_n(g,h)$ of Lemma~\ref{lem:spt_factor_system_estimates} converge along the ultrafilter to $\omega(g,h)$. With
+    $\alpha_g(T)=u_I(g)Tu_I(g)^\dagger$, up to errors that tend to zero,
     \begin{align}
         \alpha_{gh}(L_k)\alpha_g(L_h)L_g\psi
          & =\omega(g,h)\,\omega(gh,k)\,L_{ghk}\psi,
@@ -740,13 +648,8 @@ of~\cite{Ogata2018Z2Index}.
         =\omega(h,k)\,\omega(g,hk)\,R_gL_{ghk}\psi.
         \notag
     \end{align}
-    The left sides agree after multiplication of the first by $R_g$, and
-    $R_gL_{ghk}\psi$ does not tend to zero because the correlations between the
-    two ends do. So $\omega$ is a cocycle. Its class is unique by
-    Lemma~\ref{lem:spt_factor_uniqueness}. For (2), the bound
-    (\ref{eq:spt_factor_system_path}) tends to zero along the arc sequence, so the
-    limits of the phases $c_n(g)$ along the ultrafilter relate the two limiting
-    factor systems by a coboundary.
+    Multiply the first by $R_g$; $R_gL_{ghk}\psi\not\to0$ as the ends decorrelate. So $\omega$ is a cocycle, of unique class by
+    Lemma~\ref{lem:spt_factor_uniqueness}. For (2), (\ref{eq:spt_factor_system_path}) tends to zero.
 \end{proof}
 
 \begin{theorem}[The class is constant along a gapped symmetric path]
@@ -773,10 +676,8 @@ of~\cite{Ogata2018Z2Index}.
 
 \begin{proof}\leanok
     \uses{thm:spt_ground_state_class,lem:spt_edge_operators,lem:spt_ball_clustering}
-    The operators of Lemma~\ref{lem:spt_edge_operators} at the ends of the arcs
-    of an arc sequence satisfy (\ref{eq:spt_edge_factor}) for the periodic states
-    of $A$ with $\omega=\omega_A$, and likewise for $B$. Apply
-    Theorem~\ref{thm:spt_ground_state_class}(2).
+    The operators of Lemma~\ref{lem:spt_edge_operators} satisfy (\ref{eq:spt_edge_factor}) for $A$ with $\omega_A$ and for $B$ with
+    $\omega_B$. Apply Theorem~\ref{thm:spt_ground_state_class}(2).
 \end{proof}
 
 The converse holds as well, by the path of
@@ -817,17 +718,11 @@ virtual representations.
 
 \begin{proof}\leanok
     \uses{thm:spt_gapped_path_class,thm:spt_common_physical_injective_path,lem:spt_common_physical_relation,lem:spt_common_physical_blocking,thm:spt_exact_phase_forward,thm:spt_exact_phase_gauge_invariance,thm:spt_canonical_injective_ground_path}
-    By Lemma~\ref{lem:spt_common_physical_relation} the characters may be
-    removed from the on-site representations. Suppose the classes agree. By
-    Lemma~\ref{lem:spt_common_physical_blocking} the tensors may be replaced by
-    blocked tensors, with the same virtual representations, which are injective
-    for a suitable length. Then Lemma~\ref{thm:spt_exact_phase_forward} reduces the claim to unitary
-    virtual representations with the same factor system, which is
-    Definition~\ref{thm:spt_common_physical_injective_path}. Conversely, blocking and
-    isometric inclusion preserve the virtual representations, up to a
-    character. The lowest eigenspaces of the parent Hamiltonians on the
-    rings of $N\geq2$ sites are spanned by the periodic states of the included
-    tensors, so Theorem~\ref{thm:spt_gapped_path_class} applies to the path.
+    Remove the characters (Lemma~\ref{lem:spt_common_physical_relation}). If the classes agree, block to injective tensors
+    (Lemma~\ref{lem:spt_common_physical_blocking}); Lemma~\ref{thm:spt_exact_phase_forward} reduces the claim to
+    Definition~\ref{thm:spt_common_physical_injective_path}. Conversely, blocking and isometric inclusion keep the virtual
+    representations up to a character. The periodic states span the lowest eigenspaces for $N\geq2$, so
+    Theorem~\ref{thm:spt_gapped_path_class} applies.
 \end{proof}
 
 \begin{corollary}[A nontrivial class is not in the phase of a product state]
@@ -869,11 +764,8 @@ virtual representations.
 
 \begin{proof}\leanok
     \uses{thm:spt_gapped_phase_classification,thm:projective_tensor_power_linear}
-    Copies of a normal tensor are normal, because the products of words of length $N$
-    span a tensor product of full matrix algebras. If $V$ is the virtual
-    representation of one copy, with factor system $\omega$, then $V^{\otimes D}$ has
-    the factor system $\omega^D$, which is the coboundary of $\det V$. So both
-    classes are trivial.
+    Words of length $N$ span the tensor product of matrix algebras, so copies are normal. If $V$ has factor system $\omega$,
+    $V^{\otimes D}$ has $\omega^D$, the coboundary of $\det V$.
 \end{proof}
 
 \begin{remark}[Comparison with the classification by matrix product states]
@@ -919,24 +811,19 @@ by the following statement.
 \end{theorem}
 
 \begin{proof}\leanok
-    The eigenspaces of the finitely many $U(g)$, $g\ne1$, are proper subspaces
-    and do not cover the space. Hence there is a unit vector $\psi$ that is an
-    eigenvector of no $U(g)$, $g\ne1$, and
-    $|\langle\psi,U(g)\psi\rangle|<1$. Let $e_i$ be the basis vectors of the
-    space of $W$, let $a_i$ be distinct product basis vectors of $s$ factors, and
-    let $Xe_i=a_i\otimes\psi^{\otimes M}$. The map
+    The eigenspaces of the $U(g)$, $g\ne1$, do not cover the space, so $|\langle\psi,U(g)\psi\rangle|<1$ for some unit vector
+    $\psi$ and all $g\ne1$. With a basis $e_i$ for $W$, distinct product basis vectors $a_i$ of $s$ factors and
+    $Xe_i=a_i\otimes\psi^{\otimes M}$,
     \begin{tnmath}
         \[ J=\sum_{g\in G}\,\tn{ U(g)^{\otimes s} : up[heavy], down[heavy] & U(g) & \cdots & U(g) \\ a & \psi & \cdots & \psi \\ W(g^{-1}) & & & } \]
     \end{tnmath}
-    intertwines, and
+    intertwines, and is injective for large $M$ as
     \begin{align}
         X^\dagger J=\sum_{g\in G}\langle\psi,U(g)\psi\rangle^M\,
         \bigl(\langle a_i,U(g)^{\otimes s}a_j\rangle\bigr)_{i,j}W(g^{-1})
         \longrightarrow\mathbb 1\qquad(M\to\infty).
         \notag
     \end{align}
-    For large $M$ the determinant of $X^\dagger J$ is nonzero, so $J$ is
-    injective.
 \end{proof}
 
 \begin{lemma}[An ancilla qubit with trivial action]

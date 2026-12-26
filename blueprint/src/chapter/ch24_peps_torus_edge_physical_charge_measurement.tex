@@ -27,11 +27,8 @@
     open column on the two endpoints of a chosen right or up edge is nonzero.
 \end{lemma}
 \begin{proof}\leanok
-    At each endpoint a perpendicular incident edge differs from the shared edge,
-    so both sites have remaining boundary legs. Because native incident-edge
-    coordinates preserve regular $G$-isometry and hence $G$-injectivity, the
-    nonzero charged column theorem applies, and the contraction identity and
-    physical endpoint bijection preserve nonvanishing.
+    Each endpoint has a perpendicular edge, hence a boundary leg. Native incident-edge coordinates preserve
+    $G$-injectivity; apply the nonzero charged column theorem and the endpoint bijection.
 \end{proof}
 
 \begin{lemma}[Native complete two-spin charge detection]
@@ -56,9 +53,6 @@
     \cite[Detection of chargeons]{Schuch2010PEPS}, lines 2464--2486.
 \end{lemma}
 \begin{proof}\leanok
-    For the complete physical pair measurement in native incident-edge
-    coordinates, the indicator action holds on every original open-region
-    column. Because the region-complement contraction expresses the cut matrix
-    as the open matrix times the transpose of the complementary matrix, the
-    same indicator action holds on the cut for arbitrary exterior tensors.
+    In native coordinates the pair measurement acts by the indicator on every open-region column. The cut matrix is
+    the open matrix times a transposed complementary one, for any exterior tensors.
 \end{proof}
