@@ -22,6 +22,7 @@ import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Kraus.Transfer
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
 
 /-!
 # Anti-translation-invariant domain-wall block non-collision and bijective limit matching
@@ -48,6 +49,7 @@ Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5.
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
+open TNLean.MPS.LSymbolSequenceStability (tendsto_matrix_mul)
 open scoped BigOperators Matrix ComplexOrder MatrixOrder InnerProductSpace NNReal ENNReal
 open scoped Matrix.Norms.Operator
 
@@ -173,17 +175,6 @@ private theorem tendsto_unitalStationaryProjCLM {k : ℕ}
       ((continuous_id.matrix_trace.comp (continuous_id.mul continuous_const)).smul
         continuous_const)).continuousAt.tendsto.comp hσ
 
-private theorem tendsto_rectMatMul {p q r : ℕ}
-    {A : ℕ → Matrix (Fin p) (Fin q) ℂ} {A₀ : Matrix (Fin p) (Fin q) ℂ}
-    {B : ℕ → Matrix (Fin q) (Fin r) ℂ} {B₀ : Matrix (Fin q) (Fin r) ℂ}
-    (hA : Tendsto A atTop (𝓝 A₀)) (hB : Tendsto B atTop (𝓝 B₀)) :
-    Tendsto (fun n ↦ A n * B n) atTop (𝓝 (A₀ * B₀)) :=
-  tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ by
-    simp only [Matrix.mul_apply]
-    exact tendsto_finsetSum _ fun k _ ↦
-      (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hA i) k).mul
-        (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hB k) j)
-
 private theorem tendsto_bondTransfer_apply {d k₁ k₂ : ℕ}
     {A : ℕ → MPSTensor d k₁} {a : MPSTensor d k₁} (hA : Tendsto A atTop (𝓝 a))
     {B : ℕ → MPSTensor d k₂} {b : MPSTensor d k₂} (hB : Tendsto B atTop (𝓝 b))
@@ -195,12 +186,12 @@ private theorem tendsto_bondTransfer_apply {d k₁ k₂ : ℕ}
     AddHom.coe_mk]
   refine tendsto_finsetSum Finset.univ fun s _ ↦ tendsto_finsetSum Finset.univ fun t _ ↦ ?_
   have hhst := tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hh s) t
-  have h1 := tendsto_rectMatMul (tendsto_rectMatMul (tendsto_pi_nhds.mp hA (t 0))
+  have h1 := tendsto_matrix_mul (tendsto_matrix_mul (tendsto_pi_nhds.mp hA (t 0))
     (tendsto_const_nhds (x := M))) (tendsto_pi_nhds.mp hB (t 1))
   have h2 := continuous_id.matrix_conjTranspose.continuousAt.tendsto.comp
-    (tendsto_rectMatMul (tendsto_rectMatMul (tendsto_pi_nhds.mp hA (s 0))
+    (tendsto_matrix_mul (tendsto_matrix_mul (tendsto_pi_nhds.mp hA (s 0))
       (tendsto_const_nhds (x := M))) (tendsto_pi_nhds.mp hB (s 1)))
-  exact hhst.smul (tendsto_rectMatMul (tendsto_rectMatMul h1 (tendsto_const_nhds (x := Z))) h2)
+  exact hhst.smul (tendsto_matrix_mul (tendsto_matrix_mul h1 (tendsto_const_nhds (x := Z))) h2)
 
 private theorem trace_mul_bondTransfer_sub_smul_one_eq_zero {d k : ℕ}
     {A : MPSTensor d k} (hU : Kraus.IsUnital A)
@@ -513,10 +504,13 @@ private theorem groundEnergy_spec_and_energyDensity_eq {d s k₁ k₂ : ℕ} [Ne
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
         (isIrreducibleFamily_of_isNormal _ hN))
       zero_le_one Matrix.PosDef.one (by simpa using Kraus.map_one_of_isUnital _ hU)
-  have hDens₁ := tendsto_two_mul_energyDensity_sub_groundEnergy x₁ hk₁ B₁ hB₁eq hB₁U hσ₁Fix
-    hσ₁Tr hq0 hq1 (hDimOf B₁ hB₁Norm hB₁U) hSpec₁ En hEnRange
-  have hDens₂ := tendsto_two_mul_energyDensity_sub_groundEnergy x₂ hk₂ B₂ hB₂eq hB₂U hσ₂Fix
-    hσ₂Tr hq0 hq1 (hDimOf B₂ hB₂Norm hB₂U) hSpec₂ En hEnRange
+  subst hk₁ hk₂
+  have hDens₁ := tendsto_two_mul_energyDensity_sub_groundEnergy B₁ hB₁U hσ₁Fix hσ₁Tr hq0 hq1
+    (hDimOf B₁ hB₁Norm hB₁U) hSpec₁ En fun N hN ↦ by
+      rw [hEnRange N hN, hB₁eq]; exact mpvState_mem_range_blockPeriodicMpvMapES B x₁ N
+  have hDens₂ := tendsto_two_mul_energyDensity_sub_groundEnergy B₂ hB₂U hσ₂Fix hσ₂Tr hq0 hq1
+    (hDimOf B₂ hB₂Norm hB₂U) hSpec₂ En fun N hN ↦ by
+      rw [hEnRange N hN, hB₂eq]; exact mpvState_mem_range_blockPeriodicMpvMapES B x₂ N
   refine ⟨hEnRange, hEnGap, hDens₁, sub_eq_zero.mp (eq_zero_of_tendsto_two_mul_natCast ?_)⟩
   simpa only [sub_zero] using (hDens₁.sub hDens₂).congr fun m ↦ by ring
 

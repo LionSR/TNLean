@@ -75,7 +75,8 @@ theorem exists_tpGauge_of_isInjective_unital
   have hNorm : Kraus.mapLM A 1 = 1 := by
     simpa only [Kraus.transferMap_apply, Matrix.mul_one] using
       (show ∑ i, A i * (A i)ᴴ = 1 from hUnital)
-  obtain ⟨Λ, hΛ, hΛfix⟩ := exists_posDef_adjoint_fixedPoint_of_isInjective_unital hA hNorm
+  obtain ⟨Λ, hΛ, hΛfix⟩ := exists_posDef_adjoint_fixedPoint_of_isIrreducibleMap_unital
+    (Kraus.injective_implies_irreducibleCP A hA) hNorm
   let B := Kraus.tpGauge A Λ
   have hTP : ∑ i, (B i)ᴴ * B i = 1 :=
     Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint A Λ hΛ hΛfix

@@ -306,17 +306,13 @@ private theorem base_mul_bondProj (x : Fin s) (b : Bool)
   · cases i <;> cases j <;> cases b <;>
       simp [jointMixedEndpointLetter, jointSector, JointSector.snd]
 
-private theorem ite_zero_sum {ι E : Type*} [Fintype ι] [AddCommMonoid E] (P : Prop) [Decidable P]
-    (f : ι → E) : ∑ q, (if P then f q else 0) = if P then ∑ q, f q else 0 := by
-  split_ifs <;> simp
-
 private theorem bondProj_mul_rotatedBase (hR : IsCrossingMetric R) (x : Fin s) (b : Bool)
     (p : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
     bondProj x b * rotatedJointMixedBase R A₀ A₁ x p =
       if (physSector p).fst = b then rotatedJointMixedBase R A₀ A₁ x p else 0 := by
   simp only [rotatedJointMixedBase, rotatePhysical_apply, Matrix.mul_sum, Matrix.mul_smul,
     bondProj_mul_base]
-  rw [← ite_zero_sum]
+  rw [Finset.ite_sum_zero]
   refine Finset.sum_congr rfl fun q _ ↦ ?_
   by_cases hpq : physSector p = physSector q
   · rw [hpq]; split_ifs <;> simp
@@ -328,7 +324,7 @@ private theorem rotatedBase_mul_bondProj (hR : IsCrossingMetric R) (x : Fin s) (
       if (physSector p).snd = b then rotatedJointMixedBase R A₀ A₁ x p else 0 := by
   simp only [rotatedJointMixedBase, rotatePhysical_apply, Matrix.sum_mul, Matrix.smul_mul,
     base_mul_bondProj]
-  rw [← ite_zero_sum]
+  rw [Finset.ite_sum_zero]
   refine Finset.sum_congr rfl fun q _ ↦ ?_
   by_cases hpq : physSector p = physSector q
   · rw [hpq]; split_ifs <;> simp
@@ -443,7 +439,7 @@ theorem exists_pos_forall_endpoint_gap (hR : IsCrossingMetric R) {δ : ℝ} (hδ
           (rotatedJointMixedInteraction R A₀ A₁ (endpointParam b)))) μ →
           μ = 0 ∨ (η : ℂ) ≤ μ := by
   classical
-  refine ⟨min (δ / ((max 1 ‖R⁻¹‖ ^ 2 + 1) ^ 2 * (max 1 ‖R‖ ^ 2 + 1) ^ 2)) 1, by positivity,
+  refine ⟨min (δ / ((max 1 ‖R⁻¹‖ ^ 2) ^ 2 * (max 1 ‖R‖ ^ 2) ^ 2)) 1, by positivity,
     fun b N ι _ w hw hGap ↦ ?_⟩
   rw [← rotatedJointMixedInteraction_one] at hGap
   refine forall_hasEigenvalue_sum_placeAlong_complementMatrix physSector (ActivePair b) w
@@ -451,7 +447,7 @@ theorem exists_pos_forall_endpoint_gap (hR : IsCrossingMetric R) {δ : ℝ} (hδ
     (fun v hv ↦ rotatedJointMixedLocalSpace_graded A₀ A₁ .one b hv)
     (fun v hv ↦ rotatedJointMixedLocalSpace_graded A₀ A₁ hR b hv)
     (fun v hv σ hσ ↦ rotatedJointMixedLocalSpace_apply_eq_zero A₀ A₁ hR b hv σ hσ)
-    hR.mul_inv hR.sector hR.inv.sector (hR.endpoint b) (hR.inv.endpoint b)
+    hR.mul_inv hR.sector (hR.endpoint b)
     (fun v hv ↦ by simpa using piKronecker_mem_rotatedJointMixedLocalSpace A₀ A₁ _ (R' := R) hv)
     (fun v hv ↦ by
       simpa [hR.inv_mul] using

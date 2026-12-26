@@ -75,7 +75,7 @@ private theorem re_inner_and_norm_le_of_isStarProjection {ι : Type*} [Fintype �
     (⟪v, toEuclideanLin P v⟫_ℂ).re = ‖toEuclideanLin P v‖ ^ 2 ∧ ‖toEuclideanLin P v‖ ≤ ‖v‖ := by
   have hsym := Matrix.isSymmetric_toEuclideanLin_iff.mpr hP.isSelfAdjoint
   have hid : toEuclideanLin P (toEuclideanLin P v) = toEuclideanLin P v := by
-    rw [← LinearMap.comp_apply, ← Matrix.toEuclideanLin_mul, hP.isIdempotentElem.eq]
+    rw [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, hP.isIdempotentElem.eq]
   have hinner : ⟪v, toEuclideanLin P v⟫_ℂ = ⟪toEuclideanLin P v, toEuclideanLin P v⟫_ℂ :=
     (by rw [hid] : ⟪v, toEuclideanLin P v⟫_ℂ =
       ⟪v, toEuclideanLin P (toEuclideanLin P v)⟫_ℂ).trans (hsym v _).symm
@@ -94,7 +94,6 @@ private theorem closingBond_pointwise_lower_bound {q : Fin n → ℂ} {η : Fin 
     haveI : NeZero N := ⟨by omega⟩;
     (1 / 16 : ℝ) * ‖wt q η σ‖ ^ 2 ≤
       ‖toEuclideanLin ((Hring q η N).term ⟨N - 1, by omega⟩) (ψOpen q η N S) σ‖ ^ 2 := by
-  let : NeZero N := ⟨by omega⟩
   let eL : Fin N := ⟨N - 1, by omega⟩
   let e0 : Fin N := ⟨0, by omega⟩
   set x := σ eL

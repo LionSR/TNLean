@@ -105,7 +105,6 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
     exists_primitive_blocks_of_gcd_factorial_eq A hg
   let C : (j : Fin r) → MPSTensor n (dim j) := fun j ↦ Kraus.reindexPhysical e (B j)
   have hprim (j) := by
-    let : NeZero (dim j) := ⟨(hdim j).ne'⟩
     exact (IsPeriodic.one_iff_primitive (C j)).mp ((hperB j).reindexPhysical e)
   have hLeftC (j) : IsLeftCanonical (C j) := (hprim j).2.1
   have hNormalC (j) : IsNormalTensor (C j) := by

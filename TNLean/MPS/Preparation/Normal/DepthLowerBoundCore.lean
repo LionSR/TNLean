@@ -156,25 +156,7 @@ namespace MPSTensor
 
 variable {d D : ℕ}
 
-/-! ### Linearity and reality of normalized expectations -/
-
-theorem mpvExpectation_sub (A : MPSTensor d D) (N : ℕ) (O O' : Matrix (Cfg d N) (Cfg d N) ℂ) :
-    mpvExpectation A N (O - O') = mpvExpectation A N O - mpvExpectation A N O' := by
-  simp only [mpvExpectation, map_sub, LinearMap.sub_apply, inner_sub_right]
-
-theorem mpvExpectation_smul (A : MPSTensor d D) (N : ℕ) (c : ℂ)
-    (O : Matrix (Cfg d N) (Cfg d N) ℂ) :
-    mpvExpectation A N (c • O) = c * mpvExpectation A N O := by
-  simp only [mpvExpectation, map_smul, LinearMap.smul_apply, inner_smul_right]
-  ring
-
-/-- The normalized expectation of the identity is `1` when `φ_N(A) ≠ 0`. -/
-theorem mpvExpectation_one (A : MPSTensor d D) {N : ℕ} (h : mpvState A N ≠ 0) :
-    mpvExpectation A N 1 = 1 := by
-  have hχ : ‖((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N‖ = 1 := norm_normalizedMPVState h
-  simp only [mpvExpectation, Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply]
-  rw [inner_self_eq_norm_sq_to_K, hχ]
-  norm_num
+/-! ### Reality of normalized expectations -/
 
 /-- The normalized expectation of a Hermitian operator is real. -/
 theorem star_mpvExpectation_of_isHermitian (A : MPSTensor d D) {N : ℕ}
@@ -356,7 +338,7 @@ theorem norm_mpvConnectedCorrelator_le_of_overlap {A : MPSTensor d D} {S : ℝ}
   have hnΔ : n * Δ ≤ N := hn_def ▸ Nat.div_mul_le_self N Δ
   have hn1 : 0 < n := hn_def ▸ Nat.div_pos (by omega) (by omega)
   have hχ : ‖(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N))‖ = 1 :=
-    MPSPreparation.norm_toLp_eq_one hψ1
+    EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hψ1
   /- The centred observables. -/
   obtain ⟨e, he⟩ : ∃ e, e = mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d)
     (ManyBody.chainWindow 0 (by omega)) O) := ⟨_, rfl⟩

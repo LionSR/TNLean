@@ -91,7 +91,7 @@ theorem isNBlkInjective_of_complexOfRing_smul_single {A : α → Matrix (Fin D) 
     Kraus.IsNBlkInjective A N := by
   rw [Kraus.IsNBlkInjective, Kraus.wordSpan]
   set T := Submodule.span ℂ
-    (Set.range fun w : Fin N → α => Kraus.evalWord A (List.ofFn w)) with hT
+    (Set.range fun w : Fin N → α => Kraus.evalWord A (List.ofFn w))
   have hA' : A = fun a => Matrix.complexOfRing f (AR a) := funext hA
   refine T.eq_top_of_forall_single_mem fun i j => ?_
   have h1 := congrArg (Matrix.complexOfRing f) (h i j)

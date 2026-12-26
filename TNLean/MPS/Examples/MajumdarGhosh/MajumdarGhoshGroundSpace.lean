@@ -468,7 +468,8 @@ theorem majumdarGhosh_ker_parentHamiltonian_eq_span {N : ℕ} (hN : Even N) (hN4
     LinearMap.ker (Matrix.toLin' (parentRingInteraction majumdarGhoshTensor 3 N).hamiltonian) =
       Submodule.span ℂ {pairCoveringEven majumdarGhoshSinglet,
         pairCoveringOdd majumdarGhoshSinglet} := by
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) (by omega),
+  have : NeZero N := ⟨by omega⟩
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega),
     majumdarGhosh_chainGroundSpace_eq_span hN hN4]
 
 /-- Project result: on an even ring of \(N\ge4\) sites the two singlet coverings

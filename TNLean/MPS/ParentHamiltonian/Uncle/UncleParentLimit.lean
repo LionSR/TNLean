@@ -179,13 +179,11 @@ theorem tendsto_hamiltonian_parentRingInteraction_twoBlockPerturbation {α : Typ
     (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
-    (hU : Kraus.IsInjective (uncleTensor A B R L)) {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (hU : Kraus.IsInjective (uncleTensor A B R L)) {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Filter.Tendsto (fun ε : ℂ => Matrix.toEuclideanCLM (𝕜 := ℂ)
       (parentRingInteraction (twoBlockPerturbation A P B Q R L ε) 2 N).hamiltonian)
       (𝓝[≠] 0) (𝓝 (Matrix.toEuclideanCLM (𝕜 := ℂ)
         (ManyBody.Interaction.translationInvariant N (uncleInteraction A B R L)).hamiltonian)) := by
-  have : NeZero N := ⟨by omega⟩
   let F : Matrix (Fin 2 → α) (Fin 2 → α) ℂ →ₗ[ℂ] Matrix (Fin N → α) (Fin N → α) ℂ :=
     IsLinearMap.mk' (fun h => (ManyBody.Interaction.translationInvariant N h).hamiltonian)
       ⟨fun h h' => by
@@ -207,8 +205,7 @@ theorem tendsto_hamiltonian_parentRingInteraction_twoBlockPerturbation_real {α 
     (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
-    (hU : Kraus.IsInjective (uncleTensor A B R L)) {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (hU : Kraus.IsInjective (uncleTensor A B R L)) {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Filter.Tendsto (fun ε : ℝ => Matrix.toEuclideanCLM (𝕜 := ℂ)
       (parentRingInteraction (twoBlockPerturbation A P B Q R L (ε : ℂ)) 2 N).hamiltonian)
       (𝓝[≠] 0) (𝓝 (Matrix.toEuclideanCLM (𝕜 := ℂ)

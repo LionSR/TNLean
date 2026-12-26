@@ -55,22 +55,6 @@ open scoped Matrix BigOperators Matrix.Norms.Operator
 
 namespace MPSTensor
 
-/-- Physical mixing commutes with a weighted direct sum, letter by letter.
-Source: arXiv:1708.00029, Section 4.2, lines 834--845. -/
-theorem toTensorFromBlocks_sum_smul {α β : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (B : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (W : Matrix β α ℂ) (τ : β) :
-    ∑ σ, W τ σ • toTensorFromBlocks μ B σ =
-      toTensorFromBlocks μ (fun k τ ↦ ∑ σ, W τ σ • B k σ) τ := by
-  classical
-  ext x y
-  simp only [toTensorFromBlocks, Matrix.sum_apply, Matrix.smul_apply,
-    Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.blockDiagonal'_apply]
-  split_ifs with h
-  · rw [Finset.smul_sum]
-    exact Finset.sum_congr rfl fun σ _ ↦ smul_comm _ _ _
-  · simp
-
 /-- Unit-modulus block scalars define a unitary on the flattened bond space.
 Source: arXiv:1708.00029, Section 4.2, lines 834--845. -/
 theorem blockScalarMatrix_mem_unitaryGroup {r : ℕ} {dim : Fin r → ℕ}
@@ -105,10 +89,12 @@ theorem exists_unitary_matching_of_periodic_block_families
         W * toTensorFromBlocks ν B i * Wᴴ := by
   let cA := mpvPhaseClassData A
   let cB := mpvPhaseClassData B
-  obtain ⟨ξA, hξA, -, hSameP, YA, hYA, hYA', -, hAz⟩ :=
-    cA.exists_unitary_sectorDecomposition μ hμ hPerA
-  obtain ⟨ξB, hξB, -, hSameQ, YB, hYB, hYB', hBQ, -⟩ :=
-    cB.exists_unitary_sectorDecomposition ν hν hPerB
+  obtain ⟨ξA, hξA, -, hSameP, YA, _, hYA, hYA', hYAu, -, hAz⟩ :=
+    cA.exists_sectorDecomposition μ hμ fun j ↦ (hPerA j).isSpectrallyPeriodic
+  obtain ⟨ξB, hξB, -, hSameQ, YB, _, hYB, hYB', hYBu, hBQ, -⟩ :=
+    cB.exists_sectorDecomposition ν hν fun k ↦ (hPerB k).isSpectrallyPeriodic
+  obtain rfl := hYAu fun j ↦ (hPerA j).leftCanonical
+  obtain rfl := hYBu fun k ↦ (hPerB k).leftCanonical
   let Q := cB.toSectorDecomposition ν ξB hν hξB
   obtain ⟨_, _, z, Y, _, _, _, hY⟩ := fundamentalTheorem_periodic_equalCase_leftCanonical
     (cA.toSectorDecomposition μ ξA hμ hξA) Q (fun j ↦ hPerA (cA.repr j))

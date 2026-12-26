@@ -10,6 +10,12 @@ The following estimates concern the fixed-frequency step of
 additional $+1$ established in
 \cite{gap:aklv13_interpolation_and_word_count}.
 
+\begin{tntensors}
+    \tndeclare{T'}{gate, orange, right}
+    \tndeclare{T''}{gate, orange, left}
+    \tndeclare{H_1,H_2}{gate, blue, wide=2}
+\end{tntensors}
+
 \begin{lemma}[Weighted frequencies from physical supports]
     \label{thm:aklv_supported_frequency_rank}
     \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_one_marker_of_chain_supports_le}
@@ -24,23 +30,19 @@ additional $+1$ established in
         \le |E_t|\binom{t+2k+1}{2k+1}q^{2k}.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    A term supported on the left has the form $A_a\otimes\mathbb 1$;
-    a term supported on the right has the form $\mathbb 1\otimes B_a$.
-    Thus every ordinary term has the form
-    $A_a\otimes\mathbb 1+\mathbb 1\otimes B_a$, allowing one factor to be zero.
-    The support of $T$ meets the left side at one site, so
-    $\operatorname{OSR}_c(T)\le q^2$.
-    For scalar variables $z_a$, the generating operator is
+\begin{proof}\leanok
+    Only the factors $T=\sum_\mu T'_\mu\otimes T''_\mu$ cross the cut, with $\operatorname{OSR}_c(T)\le q^2$, as $T$ meets the left
+    side at one site; for $H_1$ on the left and $H_2$ on the right
+    \begin{tnmath}
+        \[ TH_1H_2T = \tn[gap=1.1]{ | & T' & T'' & | \\ H_1 & & H_2 & \\ | & T' & T'' & | \\ c : cut \on (2.5,.4)..(2.5,3.6) }. \]
+    \end{tnmath}
+    For scalars $z_a$
     \begin{align*}
         [X^k]\left(\sum_a z_aH_a+TX\right)^{t+k}
         =\sum_{\alpha\in E_t}\left(\prod_a z_a^{\alpha(a)}\right)C_\alpha.
     \end{align*}
-    The commuting-gap estimate bounds its rank by
-    $\binom{t+2k+1}{2k+1}q^{2k}$. Monomial recovery expresses every weighted
-    coefficient sum using the same $|E_t|$ evaluated operators. The scalar
-    and sum inequalities for operator Schmidt rank give the assertion.
+    The commuting-gap estimate bounds this rank by $\binom{t+2k+1}{2k+1}q^{2k}$, and monomial recovery expresses every weighted sum by
+    $|E_t|$ such operators.
 \end{proof}
 
 \begin{definition}[The interaction alphabet of a window]
@@ -52,7 +54,16 @@ additional $+1$ established in
     Let $H_j$ be supported on $\{a+j,a+j+1\}$ for $0\le j<s$.
     Let $H_L$ be supported on ${\lbrack 0,a+1)}$ and $H_R$ on ${\lbrack a+s,L)}$.
     The interaction alphabet consists of these $s+2$ operators; its sum is
-    $H_L+\sum_{j=0}^{s-1}H_j+H_R$.
+    $H_L+\sum_{j=0}^{s-1}H_j+H_R$. For $s=5$ they are
+    \begin{tnmath}
+        \[ \tn[gap=1.1]{ : point, gray \at (x,1) \for x=1..11 \\
+                H_L : region, blue, label=below \on (1,1)..(3,1) \\ H_R : region, blue, label=below \on (8,1)..(11,1) \\
+                H_0 : span, label=above \on (3,2)..(4,2) \\ H_1 : span, label=above \on (4,1)..(5,1) \\
+                H_2 : span, orange, label=above \on (5,2)..(6,2) \\ H_3 : span, label=above \on (6,1)..(7,1) \\
+                H_4 : span, label=above \on (7,2)..(8,2) \\
+                a+3 : cut \on (5.5,.4)..(5.5,1.25) }, \]
+    \end{tnmath}
+    where of all of them only $H_2$ crosses the cut after site $a+2$.
 \end{definition}
 
 \begin{lemma}[Window frequency count and rank]
@@ -70,14 +81,10 @@ additional $+1$ established in
     \end{align*}
     The coefficients may vanish or be linearly dependent.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:aklv_supported_frequency_rank}
-    Every ordinary middle interaction lies entirely to the left or right of
-    the cut after site $a+u$. The two exterior operators also lie on their
-    respective sides. The distinguished term crosses exactly the adjacent
-    pair at that cut. Apply Lemma~\ref{thm:aklv_supported_frequency_rank}.
-    The ordinary alphabet has $s+1$ elements, so stars and bars gives
-    $|E_t|=\binom{t+s}{s}$.
+    Only $H_u$ crosses the cut after $a+u$, on the adjacent pair. Apply Lemma~\ref{thm:aklv_supported_frequency_rank}
+    with $s+1$
+    ordinary letters, so $|E_t|=\binom{t+s}{s}$.
 \end{proof}
 

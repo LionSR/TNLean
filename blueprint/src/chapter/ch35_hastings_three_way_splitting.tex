@@ -9,6 +9,11 @@ Hamiltonian $H=\sum_Xh_X$ on the chain of $L$ sites across a cut $j$ with
 buffer half-width $m\in\N$ ($l/3$ in the source) and centers each part in the
 ground state $\Psi_0$.
 
+\begin{tntensors}
+    \tndeclare{H_L,H_R}{gate, blue, wide=3}
+    \tndeclare{H_B}{gate, orange, wide=6}
+\end{tntensors}
+
 \begin{definition}[Three-way splitting at a cut]
     \label{def:hastings_three_way_splitting}
     \lean{
@@ -16,8 +21,8 @@ ground state $\Psi_0$.
         ManyBody.cutBufferSupports,
         ManyBody.cutRightSupports,
         ManyBody.sum_eq_cutLeftSupports_add_cutBufferSupports_add_cutRightSupports,
-        ManyBody.Interaction.partialHamiltonian,
-        ManyBody.Interaction.isHermitian_partialHamiltonian,
+        ManyBody.LocalInteraction.partialHamiltonian,
+        ManyBody.LocalInteraction.isHermitian_partialHamiltonian,
         ManyBody.centeredObservable,
         ManyBody.centeredObservable_add,
         ManyBody.isHermitian_centeredObservable
@@ -86,16 +91,22 @@ ground state $\Psi_0$.
     $\lbrack j-m-R,j+m+R)\cap\lbrack0,L)$ \cite[lines 774--778]{Hastings2007AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
-    Each buffer support $X$ in~(\ref{eq:hastings_three_way_parts}) meets both
-    $\lbrack j-m,L)$ and $\lbrack0,j+m)$; since $\operatorname{diam}(X)\le R$,
-    $X\subseteq\lbrack j-m-R,j+m+R)$. Subtracting a scalar multiple of $1$ in
-    (\ref{eq:hastings_ground_centered}) preserves supports.
+    A buffer support $X$ meets $\lbrack j-m,L)$ and $\lbrack0,j+m)$ with diameter at most $R$, so
+    $X\subseteq\lbrack j-m-R,j+m+R)$. For $m=2$, $R=1$, $j=5$ on ten sites
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ H_L & & & | & | & | & | & | & | & | \\ j : cut \on (5.5,.4)..(5.5,1.6) } \qquad
+            \tn{ | & | & | & | & | & | & | & H_R & & \\ j : cut \on (5.5,.4)..(5.5,1.6) } \\
+            \tn{ | & | & H_B & & & & & & | & | \\ j : cut \on (5.5,.4)..(5.5,1.6) }
+        \end{gather*}
+    \end{tnmath}
+    Scalars preserve supports.
 \end{proof}
 
 \begin{lemma}[Norm of the buffer part]
     \label{thm:hastings_three_way_splitting_norm}
     \lean{
-        ManyBody.Interaction.norm_partialHamiltonian_le,
+        ManyBody.LocalInteraction.norm_partialHamiltonian_le,
         ManyBody.ChainSupport.card_filter_mem_le,
         ManyBody.card_cutBufferSupports_le,
         ManyBody.ChainInteraction.norm_partialHamiltonian_cutBufferSupports_le,
@@ -112,9 +123,7 @@ ground state $\Psi_0$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Each site $x$ lies in at most $2^{2R+1}$ supports $X\subseteq[x-R,x+R]$ of
-    diameter at most $R$, and by Lemma~\ref{thm:hastings_three_way_splitting_supports}
-    every buffer support meets $[j-m-R,j+m+R)$ (at most $2(m+R)$ sites), giving
-    at most $2(m+R)2^{2R+1}$ buffer terms. The triangle inequality and
-    $\|\widetilde M\|\le 2\|M\|$ conclude.
+    Each of the at most $2(m+R)$ sites of $[j-m-R,j+m+R)$, which all buffer supports meet
+    (Lemma~\ref{thm:hastings_three_way_splitting_supports}), lies in at most $2^{2R+1}$ supports $X\subseteq[x-R,x+R]$.
+    Moreover $\|\widetilde M\|\le 2\|M\|$.
 \end{proof}

@@ -18,6 +18,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
 import QICLean.Kraus.IrreducibleAction
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 import QICLean.Channel.KrausMap.KrausRepresentation
+import TNLean.Algebra.OrthogonalSectors
 
 /-!
 # Unconditional `D ≤ 4` Theorem 4.1 equivalence, multi-4-block lifting, and reducible `D = 5` roots
@@ -235,7 +236,7 @@ theorem choiRank_le_pow_of_blockDecomp_hasWordExpansion
     (hint : ∀ k i, K i * V k = V k * blocks k i) {p : ℕ} (hp : 0 < p) :
     choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p) := by
   have horth {k l : Fin r} (h : k ≠ l) : (V k)ᴴ * V l = 0 :=
-    Matrix.conjTranspose_mul_eq_zero_of_isometry_of_sum_eq_one hiso hsum h
+    Matrix.conjTranspose_mul_eq_zero_of_sum_eq_one hiso hsum h
   let emb : (∀ k : Fin r, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) →ₐ[ℂ]
       Matrix (Fin D) (Fin D) ℂ :=
     { toFun := fun X => ∑ k : Fin r, V k * X k * (V k)ᴴ, map_one' := by simpa using hsum
@@ -305,7 +306,7 @@ theorem choiRank_le_pow_of_faithful_pow_blocks_le_four {D r p : ℕ} {dim : Fin 
     (hInv : ∀ k, (1 - V k * (V k)ᴴ) * F (V k * (V k)ᴴ) * (1 - V k * (V k)ᴴ) = 0) :
     choiRank F ≤ choiRank (F ^ p) := by
   have horth {k l : Fin r} (h : k ≠ l) : (V k)ᴴ * V l = 0 :=
-    Matrix.conjTranspose_mul_eq_zero_of_isometry_of_sum_eq_one hiso hsum h
+    Matrix.conjTranspose_mul_eq_zero_of_sum_eq_one hiso hsum h
   obtain ⟨K, hK⟩ := Channel.hasKrausCard_choiRank_of_cp hF.cp
   have hMap : Kraus.mapLM K = F := LinearMap.ext fun X => (hK X).symm
   have hTP : IsLeftCanonical K := kraus_sum_conjTranspose_mul_of_tp K F hK hF.tp

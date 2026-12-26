@@ -1,9 +1,16 @@
 \section{Ground-space correspondence under an invertible on-site map}
 \label{sec:physical_deformation}
 
-An invertible map $\Lambda$ on the physical space $\C^d$ acts on a tensor by
-mixing its physical matrices, $A^i\mapsto\sum_j\Lambda_{ij}A^j$~\cite[Section~IV.C]{Cirac2021Matrix}.
-Under this action, the deformed local interaction
+\begin{tntensors}
+    \tndeclare{A,\Lambda A,EA}{mps, gray}
+    \tndeclare{\phi}{state, gray, wide=5}
+    \tndeclare{\Lambda,\Lambda^{-1},(\Lambda^{-1})^\dagger}{gate, yellow}
+    \tndeclare{E}{gate, yellow}
+    \tndeclare{h,h'}{gate, green, wide=3}             % a parent interaction, above the sites on which it acts
+\end{tntensors}
+
+An invertible map $\Lambda$ on the physical space $\C^d$ acts on a
+tensor~\cite[Section~IV.C]{Cirac2021Matrix}. The deformed local interaction
 $h'=({\Lambda^{-1}}^\dagger)^{\otimes L}h(\Lambda^{-1})^{\otimes L}$
 is a parent interaction for the deformed tensor, and the ground spaces of the two
 chain Hamiltonians correspond one-to-one through $\Lambda^{\otimes N}$.
@@ -19,10 +26,12 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 
 For $\Lambda\in\MN{d}$ and a tensor $A=(A^i)_{i=0}^{d-1}$, write $\Lambda A$ for
 the physical-index rotation $A_\Lambda$ of Definition~\ref{def:rotate_physical}:
-\begin{align}
-    (\Lambda A)^i & =\sum_{j=0}^{d-1}\Lambda_{ij}A^j.
-    \label{eq:physical_rotation}
-\end{align}
+\begin{tnmath}
+    \begin{equation}
+        \tn{ \Lambda A : up=i } = \tn{ \Lambda : up=i \\ A }, \qquad (\Lambda A)^i=\sum_{j=0}^{d-1}\Lambda_{ij}A^j.
+        \label{eq:physical_rotation}
+    \end{equation}
+\end{tnmath}
 
 \begin{lemma}[Rotation by the identity]\label{lem:physical_rotation_one}
     \lean{MPSTensor.rotatePhysical_one}
@@ -34,8 +43,7 @@ the physical-index rotation $A_\Lambda$ of Definition~\ref{def:rotate_physical}:
 \begin{proof}
     \leanok
     \uses{def:rotate_physical}
-    Since $\Id_{ij}=\delta_{ij}$, each component in (\ref{eq:physical_rotation})
-    reduces to $\sum_j\delta_{ij}A^j=A^i$.
+    $\Id_{ij}=\delta_{ij}$ in (\ref{eq:physical_rotation}).
 \end{proof}
 
 \begin{lemma}[Composition of rotations]\label{lem:physical_rotation_mul}
@@ -52,15 +60,10 @@ the physical-index rotation $A_\Lambda$ of Definition~\ref{def:rotate_physical}:
 \begin{proof}
     \leanok
     \uses{def:rotate_physical}
-    Expanding both sides of (\ref{eq:physical_rotation_mul}) by
-    (\ref{eq:physical_rotation}) and swapping the order of summation gives
-    \begin{align}
-        \big(\Lambda(\Lambda'A)\big)^i
-         & =\sum_{j}\Lambda_{ij}\sum_{k}\Lambda'_{jk}A^k
-        =\sum_{k}\Big(\sum_{j}\Lambda_{ij}\Lambda'_{jk}\Big)A^k
-        =\big((\Lambda\Lambda')A\big)^i.
-        \notag
-    \end{align}
+    Both sides of (\ref{eq:physical_rotation_mul}) are
+    \begin{tnmath}
+        \[ \big(\Lambda(\Lambda'A)\big)^i = \tn{ \Lambda : up=i \\ \Lambda' \\ A } = \big((\Lambda\Lambda')A\big)^i. \]
+    \end{tnmath}
 \end{proof}
 
 For $\Lambda\in\MN{d}$ and $L\ge0$, the tensor power $\Lambda^{\otimes L}$ is the
@@ -90,13 +93,9 @@ its Hilbert-space realization $\ell^2(\Fin{d}^{L})$ in the same way.
     inverse of $\Lambda^{\otimes L}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Reading the blocked physical index of $L$ consecutive sites as an
-    $L$-site configuration identifies $\Lambda^{\otimes L}$ with the Kronecker
-    lift of $\Lambda$ through blocking, for which multiplicativity, the
-    identity, and the conjugate transpose are known. The inverse statements follow
-    from multiplicativity applied to $\Lambda^{-1}\Lambda=\Lambda\Lambda^{-1}=\Id$.
+\begin{proof}\leanok
+    On the blocked index of $L$ sites, $\Lambda^{\otimes L}$ is the Kronecker lift of $\Lambda$, for which
+    these identities are known.
 \end{proof}
 
 \begin{lemma}[Word evaluation under a physical map]\label{thm:physical_rotation_word}
@@ -105,20 +104,19 @@ its Hilbert-space realization $\ell^2(\Fin{d}^{L})$ in the same way.
     \uses{def:rotate_physical}
     Let $\Lambda:\mathbb C^d\to\mathbb C^m$ be a linear map.
     For every word $\sigma$ of length $N$ in the $m$-letter alphabet,
-    \begin{align}
-        (\Lambda A)^{\sigma}
-         & =\sum_{\tau}\Big(\prod_{n=0}^{N-1}\Lambda_{\sigma_n\tau_n}\Big)A^{\tau},
-        \label{eq:physical_rotation_word}
-    \end{align}
-    where $\tau$ ranges over words in the $d$-letter alphabet.
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ \Lambda A : up=\sigma_0 & \Lambda A : up=\sigma_1 & \cdots & \Lambda A : up=\sigma_{N-1} }
+            = \tn{ \Lambda : up=\sigma_0 & \Lambda : up=\sigma_1 & & \Lambda : up=\sigma_{N-1} \\ A & A & \cdots & A }.
+            \label{eq:physical_rotation_word}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:rotate_physical}
-    Expanding each factor of $(\Lambda A)^{\sigma_1}\cdots(\Lambda A)^{\sigma_N}$ by
-    (\ref{eq:physical_rotation}) and collecting the coefficient of $A^{\tau}$ by
-    induction on $N$ yields the formula.
+    This is (\ref{eq:physical_rotation}) at every site.
 \end{proof}
 
 \begin{lemma}[Boundary spaces under physical embeddings]
@@ -131,9 +129,11 @@ its Hilbert-space realization $\ell^2(\Fin{d}^{L})$ in the same way.
     \leanok
     \uses{def:rotate_physical,def:ground_space_map,def:ground_space_es}
     Let $E:\mathbb C^d\to\mathbb C^m$ be a linear map and let
-    $(EA)^i=\sum_jE_{ij}A^j$. Write $T_L=E^{\otimes L}$. Then
-    $\Gamma_L^{EA}(X)=T_L\Gamma_L^A(X)$ and
-    $G_L(EA)=T_LG_L(A)$ for every boundary matrix $X$ and every $L\ge0$.
+    $(EA)^i=\sum_jE_{ij}A^j$. Write $T_L=E^{\otimes L}$. For every boundary matrix $X$ and every $L\ge0$,
+    \begin{tnmath}
+        \[ \Gamma_L^{EA}(X) = \tn[trace]{ EA & EA & \cdots & EA & X } = \tn[trace]{ E & E & & E & \\ A & A & \cdots & A & X } = T_L\Gamma_L^A(X), \]
+    \end{tnmath}
+    and hence $G_L(EA)=T_LG_L(A)$.
     If $E^\dagger E=I$, then $T_L^\dagger T_L=I$.
     More generally, adjoints distribute over finite tensor products:
     $(\bigotimes_j E_j)^\dagger=\bigotimes_j E_j^\dagger$.
@@ -143,11 +143,8 @@ its Hilbert-space realization $\ell^2(\Fin{d}^{L})$ in the same way.
 
 \begin{proof}\leanok
     \uses{thm:physical_rotation_word,def:ground_space_map}
-    Expand each rotated letter in the ordered product. Taking the trace
-    against $X$ gives the boundary-map identity. Taking its range gives
-    the boundary-space identity, including its Hilbert-space realization.
-    Multiplication and adjoints commute with tensor powers, so
-    $T_L^\dagger T_L=(E^\dagger E)^{\otimes L}=I$.
+    The first identity is (\ref{eq:physical_rotation_word}) with boundary matrix $X$. Products and adjoints
+    commute with tensor powers, so $T_L^\dagger T_L=(E^\dagger E)^{\otimes L}=I$.
 \end{proof}
 
 \begin{lemma}[State and boundary map of the rotated tensor]\label{lem:physical_rotation_state}
@@ -186,9 +183,7 @@ its Hilbert-space realization $\ell^2(\Fin{d}^{L})$ in the same way.
 \begin{proof}
     \leanok
     \uses{thm:spt_physical_embedding_boundary}
-    Applying Lemma~\ref{thm:spt_physical_embedding_boundary} to the square map
-    $\Lambda$, whose tensor power agrees with the on-site tensor power in the
-    configuration basis, yields the identity.
+    This is Lemma~\ref{thm:spt_physical_embedding_boundary} for the square map $\Lambda$.
 \end{proof}
 
 \begin{definition}[Parent interaction]\label{def:is_parent_interaction}
@@ -212,11 +207,9 @@ its Hilbert-space realization $\ell^2(\Fin{d}^{L})$ in the same way.
 \begin{proof}
     \leanok
     \uses{def:canonical_parent_interaction_matrix,lem:parent_interaction_es_kernel}
-    By Definition~\ref{def:canonical_parent_interaction_matrix}, an orthogonal
-    projector is hermitian and positive semidefinite, and by
-    Lemma~\ref{lem:parent_interaction_es_kernel} a vector is annihilated by the
-    projector onto $G_L(A)^\perp$ exactly when it lies in $G_L(A)$, so
-    $\ker P_L^{\mathrm{ES}}(A)=G_L(A)$.
+    An orthogonal projector is hermitian and positive semidefinite
+    (Definition~\ref{def:canonical_parent_interaction_matrix}), and by
+    Lemma~\ref{lem:parent_interaction_es_kernel} the kernel of this one is $G_L(A)$.
 \end{proof}
 
 \begin{definition}[Deformed interaction]\label{def:deformed_interaction}
@@ -225,14 +218,15 @@ its Hilbert-space realization $\ell^2(\Fin{d}^{L})$ in the same way.
     \uses{def:finite_kronecker_product}
     Following \cite[Section~IV.C]{Cirac2021Matrix}, which writes
     $h'=(A^{-1}\otimes A^{-1})^\dagger h(A^{-1}\otimes A^{-1})$ for the
-    two-site interaction of an isometric tensor network and
-    $h'=({\Lambda^{-1}}^\dagger)^{\otimes k}h(\Lambda^{-1})^{\otimes k}$ for a
-    general physical perturbation, the \emph{deformed interaction} for
+    two-site interaction of an isometric tensor network, the \emph{deformed interaction} for
     $\Lambda\in\MN{d}$ and an operator $h$ on $\ell^2(\Fin{d}^{L})$ is
-    \begin{align}
-        h' & =({\Lambda^{-1}}^\dagger)^{\otimes L}\,h\,(\Lambda^{-1})^{\otimes L}.
-        \label{eq:deformed_interaction}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ h' & & } = \tn{ (\Lambda^{-1})^\dagger & (\Lambda^{-1})^\dagger & (\Lambda^{-1})^\dagger \\ h & & \\ \Lambda^{-1} & \Lambda^{-1} & \Lambda^{-1} },
+            \qquad h'=({\Lambda^{-1}}^\dagger)^{\otimes L}\,h\,(\Lambda^{-1})^{\otimes L}.
+            \label{eq:deformed_interaction}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The deformed interaction is a parent interaction]\label{thm:deformed_interaction_parent}
@@ -273,49 +267,24 @@ its Hilbert-space realization $\ell^2(\Fin{d}^{L})$ in the same way.
     outside configuration. For every $\phi\colon\Fin{d}^{N}\to\C$, the restriction of
     $\Lambda^{\otimes N}\phi$ to the cyclic window $[i,i+L-1]$ with outside
     configuration $\tau$ is
-    \begin{align}
-        \big(\Lambda^{\otimes N}\phi\big)\big|_{[i,i+L-1],\tau}
-         & =\Lambda^{\otimes L}\sum_{\omega}c_{\tau}(\omega)\,
-        \phi\big|_{[i,i+L-1],\omega},
-        \label{eq:cyclic_restrict_tensor_pow}
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            \tn{ \langle\tau_{i-1}| & & & & \langle\tau_{i+L}| \\ \Lambda & \Lambda & \Lambda & \Lambda & \Lambda \\ \phi & & & & }
+            & = \sum_{\omega}c_\tau(\omega)\;\tn{ \langle\omega_{i-1}| & \Lambda & \Lambda & \Lambda & \langle\omega_{i+L}| \\ \phi & & & & } \notag \\
+            & = \Lambda^{\otimes L}\sum_{\omega}c_{\tau}(\omega)\,\phi\big|_{[i,i+L-1],\omega},
+            \label{eq:cyclic_restrict_tensor_pow}
+        \end{align}
+    \end{tnmath}
     where the sum runs over the configurations $\omega\in\Fin{d}^{N}$ that agree
     with $\tau$ on the window, and
-    $c_\tau(\omega)=\prod_{k\notin[i,i+L-1]}\Lambda_{\tau_k\omega_k}$ is the product
-    of the entries of $\Lambda$ over the sites outside the window.
+    $c_\tau(\omega)=\prod_{k\notin[i,i+L-1]}\Lambda_{\tau_k\omega_k}$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Split the sum defining $\Lambda^{\otimes N}\phi$ into the part of the
-    configuration inside the window and the part outside it.
-
-    Let $W=[i,i+L-1]$. For $\omega\in\Fin{d}^{N}$ and a window word
-    $\sigma'\in\Fin{d}^{L}$, let $\omega[\sigma']$ be the configuration that reads
-    $\sigma'$ on $W$ and agrees with $\omega$ outside it, so that
-    $(\phi|_{W,\omega})(\sigma')=\phi(\omega[\sigma'])$. At a window word $\sigma$,
-    the product in (\ref{eq:on_site_tensor_pow}) splits into the sites of $W$,
-    where $\tau[\sigma]$ reads $\sigma$, and the remaining sites, where it agrees
-    with $\tau$:
-    \begin{align}
-        \big(\Lambda^{\otimes N}\phi\big)(\tau[\sigma])
-         & =\sum_{\rho}\Big(\prod_{r=0}^{L-1}\Lambda_{\sigma_r\rho_{i+r}}\Big)
-        c_\tau(\rho)\,\phi(\rho).
-        \label{eq:cyclic_restrict_tensor_pow_left}
-    \end{align}
-    Every configuration $\rho$ is $\omega[\sigma']$ for exactly one pair
-    consisting of a window word $\sigma'$ and a configuration $\omega$ that agrees
-    with $\tau$ on $W$: here $\sigma'$ is the word of $\rho$ on $W$, and $\omega$
-    agrees with $\rho$ outside $W$. Moreover $c_\tau(\rho)=c_\tau(\omega)$, since
-    $c_\tau$ involves only the sites outside $W$. Hence the right side of
-    (\ref{eq:cyclic_restrict_tensor_pow_left}) equals
-    \begin{align}
-        \sum_{\sigma'}\Big(\prod_{r=0}^{L-1}\Lambda_{\sigma_r\sigma'_r}\Big)
-        \sum_{\omega}c_\tau(\omega)\,\phi(\omega[\sigma']),
-        \notag
-    \end{align}
-    which is the value at $\sigma$ of the right side of
-    (\ref{eq:cyclic_restrict_tensor_pow}).
+    At every site $k$ outside the window
+    $\bra{\tau_k}\Lambda=\sum_{\omega_k}\Lambda_{\tau_k\omega_k}\bra{\omega_k}$. A configuration $\omega$ that agrees
+    with $\tau$ on the window is a choice of the letters $\omega_k$ at the other sites.
 \end{proof}
 
 \begin{lemma}[Ground-space correspondence]\label{thm:chain_ground_space_physical_rotation}
@@ -340,21 +309,12 @@ its Hilbert-space realization $\ell^2(\Fin{d}^{L})$ in the same way.
     still holds.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:cyclic_restrict_tensor_pow,thm:ground_space_physical_rotation,lem:on_site_tensor_pow_mul,lem:physical_rotation_one,lem:physical_rotation_mul,thm:parent_hamiltonian_kernel_eq_chain_ground_space}
-    Let $\phi\in\mathcal G_{N,L}(A)$, so that every window restriction of $\phi$
-    lies in $G_L(A)$. By (\ref{eq:cyclic_restrict_tensor_pow}), every window
-    restriction of $\Lambda^{\otimes N}\phi$ is $\Lambda^{\otimes L}$ applied to a
-    linear combination of window restrictions of $\phi$, hence lies in
-    $\Lambda^{\otimes L}G_L(A)=G_L(\Lambda A)$ by
-    (\ref{eq:ground_space_physical_rotation}). This proves the inclusion
-    $\Lambda^{\otimes N}\mathcal G_{N,L}(A)\subseteq\mathcal G_{N,L}(\Lambda A)$
-    for every $\Lambda$. Applying it to $\Lambda^{-1}$ and $\Lambda A$ gives
-    $(\Lambda^{-1})^{\otimes N}\mathcal G_{N,L}(\Lambda A)\subseteq\mathcal G_{N,L}(A)$,
-    and composing with $\Lambda^{\otimes N}$ gives the reverse inclusion;
-    Lemma~\ref{thm:parent_hamiltonian_kernel_eq_chain_ground_space} then
-    yields the kernel equality.
+    For $\phi\in\mathcal G_{N,L}(A)$ the window restrictions of $\Lambda^{\otimes N}\phi$ lie in
+    $\Lambda^{\otimes L}G_L(A)=G_L(\Lambda A)$ by (\ref{eq:cyclic_restrict_tensor_pow}) and
+    (\ref{eq:ground_space_physical_rotation}). This is the inclusion; for $\Lambda^{-1}$ and $\Lambda A$ it is
+    the reverse one. Lemma~\ref{thm:parent_hamiltonian_kernel_eq_chain_ground_space} identifies the kernels.
 \end{proof}
 
 \begin{lemma}[Uniqueness of the ground state is preserved]\label{thm:unique_ground_state_physical_rotation}
@@ -367,11 +327,8 @@ its Hilbert-space realization $\ell^2(\Fin{d}^{L})$ in the same way.
     is the line through the nonzero vector $\Lambda^{\otimes N}\psi$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_ground_space_physical_rotation,lem:on_site_tensor_pow_mul}
-    By (\ref{eq:chain_ground_space_physical_rotation}), $\mathcal G_{N,L}(\Lambda A)$
-    is the image of $\mathcal G_{N,L}(A)$ under the linear automorphism
-    $\Lambda^{\otimes N}$, which maps the line through $\psi$ onto the line
-    through $\Lambda^{\otimes N}\psi$ and nonzero vectors to nonzero vectors.
+    By (\ref{eq:chain_ground_space_physical_rotation}), $\mathcal G_{N,L}(\Lambda A)$ is the image of
+    $\mathcal G_{N,L}(A)$ under the automorphism $\Lambda^{\otimes N}$.
 \end{proof}

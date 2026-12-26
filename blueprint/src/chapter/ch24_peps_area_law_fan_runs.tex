@@ -2,8 +2,10 @@
 \label{sec:area_law_fan_runs}
 
 Fix a fan in one dyadic square $Q$ and assign each triangle one of the
-two colors $0,1$. The merging below applies to every such assignment;
-see \cite[Section~11]{OpenAI2026AreaLaw}.
+two colors $0,1$ (\cite[Section~11]{OpenAI2026AreaLaw}).
+\begin{tntensors}
+    \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
+\end{tntensors}
 
 % Source: 10-geometry.tex, lines 313--318.
 
@@ -20,11 +22,17 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
     $b_e=a_{e'}$ or $b_{e'}=a_e$. Retain an adjacency precisely when
     the two colors agree. A run is a connected component of this
     retained graph. Its region is
-    \begin{align}
+    \begin{align*}
         T_R=\bigcup_{e\in R}P_e.
-    \end{align}
-    Distinct components define distinct runs even when
-    their colors agree.
+    \end{align*}
+    With the upper side divided, for example,
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : face, blue \face (0,0), 2*u(-1), 2*u(1) \\ : face, blue \face (0,0), 2*u(1), 2*u(2) \\ : face, orange \face (0,0), 2*u(2), 2*u(3) \\ : face, blue \face (0,0), 2*u(3), 2*u(5) \\ : face, orange \face (0,0), 2*u(5), 2*u(7) \\
+            \wire (0,2), (-2,2), (-2,-2), (2,-2), (2,2), (0,2) \\ \wire (0,0), 2*u(k) \for k=1,2,3,5,7 \\ 0 : text \at (1.3,0) \\ 0 : text \at (.6,1.4) \\ 1 : text \at (-.6,1.4) \\ 0 : text \at (-1.3,0) \\ 1 : text \at (0,-1.3) } \quad\longrightarrow\quad
+        \graph[gap=1.3]{ : face, blue \face (0,0), 2*u(-1), 2*u(1), 2*u(2) \\ : face, orange \face (0,0), 2*u(2), 2*u(3) \\ : face, blue \face (0,0), 2*u(3), 2*u(5) \\ : face, orange \face (0,0), 2*u(5), 2*u(7) \\
+            \wire (0,2), (-2,2), (-2,-2), (2,-2), (2,2), (0,2) \\ \wire (0,0), 2*u(k) \for k=2,3,5,7 \\ T_{R_1} : text \at (1.1,.6) \\ T_{R_2} : text \at (-.55,1.55) \\ T_{R_3} : text \at (-1.3,0) \\ T_{R_4} : text \at (0,-1.3) } \]
+    \end{tnmath}
+    Here $R_1\ne R_3$, although both have color $0$.
 \end{definition}
 
 % Source: 10-geometry.tex, fan runs, lines 299--318;
@@ -43,9 +51,8 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
 \begin{proof}
     \leanok
     \uses{thm:area_law_cell_fan_count,def:area_law_fan_runs}
-    The map sending a triangle to its connected run is surjective.
-    There are therefore no more runs than triangles. Each of the four
-    sides contributes one or two triangles, so there are at most eight.
+    Every run contains a triangle, and each of the four
+    sides contributes one or two triangles.
 \end{proof}
 
 \begin{lemma}[Color constancy on a run]
@@ -67,15 +74,13 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
     \leanok
     \uses{def:area_law_fan_runs}
     The run regions cover exactly the closed square:
-    \begin{align}
+    \begin{align*}
         Q=\bigcup_R T_R.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_fan_runs,thm:area_law_cell_fan_cover}
-    Every elementary segment belongs to one component. Thus the
-    union of all run regions is the union of all fan triangles, which
-    is $Q$.
+    Every elementary segment belongs to one component, so the union is that of all fan triangles.
 \end{proof}
 
 \begin{lemma}[Colors across adjacent distinct runs]
@@ -84,11 +89,9 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
     \leanok
     \uses{def:area_law_fan_runs}
     Suppose that two adjacent fan triangles belong to distinct runs.
-    Their colors are different, and hence are opposite members of
-    $\{0,1\}$.
+    Their colors are different.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_fan_runs}
-    If their colors agreed, their adjacency would be retained and
-    they would lie in the same component.
+    If their colors agreed, they would lie in the same component.
 \end{proof}

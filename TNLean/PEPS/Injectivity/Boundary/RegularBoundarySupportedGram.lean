@@ -112,7 +112,7 @@ theorem regularBoundarySupportEmbedding_mul_conjTranspose (n : ℕ) :
       (regularBoundaryRelativeEquiv n b).2
   · simp [h,
       Complex.ofReal_sqrt_inv_mul_self _ (Nat.cast_nonneg _)]
-  · simp [h,
+  · simp [h, Ne.symm h,
       mul_ite, ite_mul]
 
 variable {Phys : Type*} [Fintype Phys]

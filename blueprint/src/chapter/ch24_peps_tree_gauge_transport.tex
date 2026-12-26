@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\corners}{ k_1 : dot, green, label=below left \at (0,0) \\ k_2 : dot, green, label=below right \at (1,0) \\ k_3 : dot, green, label=above right \at (1,1) \\ k_4 : dot, green, label=above left \at (0,1) }
+\end{tntensors}
+
 \begin{lemma}[Directed tree gauge ratios and vacancy]
     \label{thm:peps_tree_gauge_transport}
     \lean{TNLean.PEPS.regularRegionTreeGauge_directedTransport,
@@ -10,13 +14,15 @@
     For any internal edge, the residual is trivial if and only if its directed
     bond value equals this endpoint ratio. Consequently, a four-step loop
     whose first three edges belong to $T$ is vacant if and only if the fourth
-    edge has trivial residual.
+    edge has trivial residual:
+    \begin{tnmath}
+        \[ \graph[gap=3.2]{ k_2k_1^{-1} : below \wire (0,0), (1,0) : heavy, > \\ k_3k_2^{-1} : right \wire (1,0), (1,1) : heavy, > \\ k_4k_3^{-1} : above \wire (1,1), (0,1) : heavy, > \\ u : left, red \wire (0,1), (0,0) : red, heavy, > \\ \corners }
+            \ \text{ is vacant}\iff u=k_1k_4^{-1}. \]
+    \end{tnmath}
     These are auxiliary coordinate identities for SCP10, lines 1765--1920
     and the proof of Theorem~6.16, lines 2271--2305.
 \end{lemma}
 \begin{proof}\leanok
-    The unique tree path between adjacent vertices is the single edge, so its
-    bond value is the endpoint ratio. Cancel the intermediate vertex gauges
-    on the three-edge path. The closing edge then has identity loop holonomy
-    precisely when its residual is the identity.
+    The tree path between the ends of a tree edge is that edge. Along the three tree edges the product is
+    $k_4k_1^{-1}$, which $u$ inverts precisely when its residual is the identity.
 \end{proof}

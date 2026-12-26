@@ -68,7 +68,7 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 -/
 
 open ManyBody (ambientDilation ambientDilation_zero edgeBoundary planeDomainGraph ambientDepth
-  ambientDepth_le_iff_mem_ambientDilation card_filter_ambientDepth_le supDist)
+  ambientDepth_le_iff_mem_ambientDilation card_filter_ambientDepth_le_quadratic supDist)
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -102,9 +102,6 @@ theorem source_target_geometry (E : ScannerExponents) (T : Finset (ℤ × ℤ))
       (edgeBoundary (planeDomainGraph Λ) (S.A.filter fun x ↦ x.val ∈ T)).card ≤ 4 * S.n := by
   classical
   obtain ⟨hLpos, hLn⟩ := E.one_le_L_le hn
-  have hcard : (S.truncationSet (E.L S.n)).card ≤ T.card + S.n * E.L S.n := by
-    simpa only [truncationSet, hdepth] using
-      card_filter_ambientDepth_le hT S.A S.n (E.L S.n) hrows
   have hprefix : depthPrefix S.A (fun x ↦ ambientDepth T hT x.val) 0 =
       S.A.filter fun x ↦ x.val ∈ T := by
     ext x
@@ -113,14 +110,8 @@ theorem source_target_geometry (E : ScannerExponents) (T : Finset (ℤ × ℤ))
     change ambientDepth T hT x.val ≤ ((0 : ℕ) : ℤ) ↔ x.val ∈ T
     rw [ambientDepth_le_iff_mem_ambientDilation, ambientDilation_zero]
   refine ⟨?_, ?_, ?_⟩
-  · have hcardR : ((S.truncationSet (E.L S.n)).card : ℝ) ≤
-        (T.card : ℝ) + (S.n : ℝ) * E.L S.n := by exact_mod_cast hcard
-    have hLnR : (E.L S.n : ℝ) ≤ S.n := by exact_mod_cast hLn
-    calc
-      _ ≤ (T.card : ℝ) + (S.n : ℝ) * E.L S.n := hcardR
-      _ ≤ C_T * (S.n : ℝ) ^ 2 + (S.n : ℝ) * S.n :=
-        add_le_add hsize (mul_le_mul_of_nonneg_left hLnR (Nat.cast_nonneg _))
-      _ = _ := by ring
+  · simpa only [truncationSet, hdepth] using
+      card_filter_ambientDepth_le_quadratic hT S.A hLn hsize hrows
   · rw [← hprefix]
     intro x hx
     obtain ⟨hxA, hxdepth⟩ := Finset.mem_filter.mp hx
@@ -241,7 +232,7 @@ noncomputable def targetTypicalWindowThreshold (q R : ℕ) (Ctr g : ℝ) : ℕ :
 and target-budget constant `C_B`: compact collar geometry, truncated ground-state closeness,
 every-cut surprisal moment and tail bounds, and target budget and tail bounds at collar depth
 `F.L n`. Source: `08-scanner.tex`, lines 400–414, and `07-comparators.tex`, lines 37–53. -/
-abbrev TargetTypicalWindowAt (q R : ℕ) [NeZero q] (J Δ C_T Ctr C_B : ℝ) (N : ℕ) : Prop :=
+abbrev TargetTypicalWindowAt (q R : ℕ) (J Δ C_T Ctr C_B : ℝ) (N : ℕ) : Prop :=
   ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
       (_ : ∀ X, ‖h.term X‖ ≤ J)
     (S : CollarScan ↥Λ (AdmissibleSupport Λ R))

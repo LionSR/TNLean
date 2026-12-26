@@ -1,0 +1,73 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\input{./command}
+
+\title{Time Reversal and Reflection: Invariance of the Classes along a Path of Tensors}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{The statements}
+
+For symmetries that may contain time reversal and reflection, the review classifies the phases of
+gapped spin chains by $H^2_\alpha(\mathcal G,\mathrm U(1))\times H^1_\beta(\mathcal G,\mathrm U(1))$
+\cite[lines~1145--1161]{Cirac2021Matrix}. Two states with the same classes are joined by an
+adiabatic path of injective matrix product states, and states with different classes are not.
+Schuch, P\'erez-Garc\'ia and Cirac state for reflection that symmetric and antisymmetric gauges
+label different phases, and that either time reversal or inversion separates the AKLT phase from
+the trivial one \cite[lines~2013--2055]{Schuch2011Phases}. There a phase is a class of Hamiltonians
+joined by a gapped path, and the ground states inside the path need not have a fixed bond dimension.
+
+\section{What is proved}
+
+Let $A_s$, $s\in[0,1]$, be a continuous path of normal tensors of one bond dimension, whose periodic
+states are invariant up to phases under a finite group of on-site unitaries combined with time
+reversal and reflection. Then the two classes at $s=0$ and at $s=1$ agree.\footnote{Formal
+    declaration \leanid{MPSTensor.parityUnitaryClass_eq_of_continuous_path} in
+    \doclink{TNLean/MPS/Symmetry/ContinuousFamily/MixedSymmetryPath}.} The sign of
+$X\bar X=\pm1$, for the unitary gauge $X$ of reflection or of time reversal, is constant along such a
+path, and it is $-1$ for every path that starts at the AKLT tensor.\footnote{Formal declarations
+    \leanid{MPSTensor.timeReversal_index_eq_of_continuous_path} and
+    \leanid{MPSTensor.reflection_index_eq_of_continuous_path} in
+    \doclink{TNLean/MPS/Symmetry/ContinuousFamily/IndexPath}, and
+    \leanid{MPSTensor.aklt_timeReversal_index_of_continuous_path},
+    \leanid{MPSTensor.aklt_reflection_index_of_continuous_path} in
+    \doclink{TNLean/MPS/Examples/AKLT/AKLTTimeReversal}.} No gap is assumed.
+
+The proof chooses the gauges continuous in $s$. The words of $A_s$ of one length, which depends
+only on the bond dimension, span the matrices for every $s$, and so conjugation by the gauge is
+continuous in $s$. The fixed bond dimension is used at this point.
+
+\section{What is missing}
+
+\begin{enumerate}
+    \item \emph{Gapped paths of Hamiltonians.} For on-site symmetries the gap gives a quasi-local
+          flow that commutes with the symmetry, and the class is read from the operators that
+          implement the symmetry on a long arc.\footnote{Formal declaration
+              \leanid{MPSTensor.cohomologousTo_of_gappedPath}.} The flow also commutes with
+          time reversal and with reflection. The index of the ground state does not carry over.
+          For time reversal the operator on an arc is antiunitary, and for reflection the symmetry
+          exchanges the two sides of a cut, so there is no operator that implements it on one side.
+          Both indices have to be defined for a state that is not a matrix product state, and their
+          invariance under a quasi-local unitary has to be proved.
+    \item \emph{The converse.} Two states with the same classes have to be joined by a path that
+          keeps time reversal and reflection. For on-site symmetries the path goes through the
+          isometric forms and a direct sum of the virtual spaces.
+\end{enumerate}
+
+Until these are proved, the formal statements about paths of tensors must not be cited as the
+classification of phases in \cite{Cirac2021Matrix} or \cite{Schuch2011Phases} for symmetries that
+contain time reversal or reflection.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

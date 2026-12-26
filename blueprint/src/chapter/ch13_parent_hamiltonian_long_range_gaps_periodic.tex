@@ -7,6 +7,18 @@ Theorem~\ref{thm:gvbs_boundary_limit_normalization}; the two steps of
 \cite{Nachtergaele1996Spectral} that need more detail than the source gives are
 described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
+\begin{tntensors}
+    \tndeclare{A,\bar A,C}{mps, gray}
+    \tndeclare{B,\bar B}{mps, blue, bond[blue]}       % a sector, or a compression
+    \tndeclare{V}{taper-right, right[blue]}           % isometries from a small bond space
+    \tndeclare{\bar V}{taper-right, right[blue]}
+    \tndeclare{Y}{matrix, bond[blue]}
+    \tndeclare{P_u,P_{u+n}}{matrix, red}              % cyclic projections
+    \tndeclare{G_N,G_{(K+M)m},G_{Mm+r},P_N,P_{\mathrm L},P_{\mathrm R}}{gate, red}   % projections onto ground spaces
+    \tndeclare{X}{gate, orange}                       % an observable
+    \tndeclare{h}{gate, yellow}                       % a term of an interaction
+\end{tntensors}
+
 \begin{lemma}[Ground-space projection observables under blocking]
     \label{thm:blocked_ground_projection_observable}
     \lean{MPSTensor.groundSpaceProjectionMatrix_blockTensor_reindex,
@@ -23,16 +35,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \bigl(j^{(d^L)}_{a,N}(P_{A^{[L]}}(N))\bigr)
         =j^{(d)}_{aL,NL}(P_A(NL)).
     \end{align}
-    No normality or translation invariance is assumed. These are coordinate
-    consequences of the site regrouping in
+    These are coordinate consequences of the site regrouping in
     \cite[lines~825--836]{Nachtergaele1996Spectral} and the blocked local
     spaces of \cite[lines~1815--1820 and 1985--1992]{Cirac2021Matrix}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:blocked_local_ground_space_transport,def:mps_ground_space_projection_matrix,thm:qca_blocking_quasi_local_interval}
-    Evaluate the finite projection conjugacy on a configuration basis vector.
-    This gives the matrix reindexing identity. Apply the interval observable
-    blocking formula to obtain the completed identity.
+    This is the finite projection conjugacy on configuration basis vectors, with the interval observable
+    blocking formula.
 \end{proof}
 
 \begin{lemma}[Expectations of aligned ground-space projections]
@@ -54,7 +64,6 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         (T_L^{-1}\varphi)\bigl(j^{(d^L)}_{a,N}(P_{A^{[L]}}(N))\bigr)
         =\varphi\bigl(j^{(d)}_{aL,NL}(P_A(NL))\bigr).
     \end{align}
-    Both identities include $N=0$ and arbitrary integer $a$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:blocked_ground_projection_observable,def:qca_blocking_functional}
@@ -81,8 +90,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \varphi\bigl(j^{(d)}_{aL,NL}(P_A(NL))\bigr)=1.
     \end{align}
     The same equivalence holds when both quantifiers over lengths are
-    restricted to $N>0$. These identities hold for every continuous
-    complex-linear functional; positivity and normalization are not required.
+    restricted to $N>0$. Here $\varphi$ is any continuous complex-linear functional.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:blocked_ground_projection_expectation}
@@ -100,18 +108,12 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     If $I\subseteq J$, the projection $P_A(I)$, extended by the identity
     outside $I$, fixes $P_A(J)$. Consequently, every positive normalized
     quasi-local state $\varphi$ with $\varphi(P_A(J))=1$ satisfies
-    $\varphi(P_A(I))=1$. Neither injectivity nor translation invariance
-    is required. This is the inclusion direction of
+    $\varphi(P_A(I))=1$. This is the inclusion direction of
     \cite[Section~3, equation~(3.10)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    Every restriction of an open-boundary MPS vector belongs to the MPS
-    space on the smaller interval. Thus the smaller interval's extended
-    ground projection absorbs the larger ground projection. Positivity
-    and Cauchy--Schwarz imply that a state supported in a projection
-    evaluates every observable through its compression to that projection.
-    Compressing the extended smaller projection therefore gives expectation
-    one.
+    Restrictions of open-boundary MPS vectors are such vectors, so $P_A(I)P_A(J)=P_A(J)$. By Cauchy--Schwarz a
+    state supported in $P_A(J)$ evaluates $P_A(I)$ as $P_A(J)P_A(I)P_A(J)=P_A(J)$.
 \end{proof}
 
 \begin{lemma}[Aligned blocked intervals determine all MPS support]
@@ -122,41 +124,41 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     normalized quasi-local state. Then $\varphi(P_A([a,a+N)))=1$ for every $a\in\mathbb Z$ and $N\geq1$
     if and only if $\varphi(P_A([aL,(a+N)L)))=1$ for every $a\in\mathbb Z$
     and $N\geq1$.
-    No primitivity, translation invariance, or spectral gap is assumed.
     This gives the support-space consequence of finite blocking in
     \cite[Section~3]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mps_support_contained_interval}
-    One implication follows by restricting the collection of intervals.
-    For the converse, Euclidean division writes an arbitrary left endpoint
-    as $a=cL+b$ with $0\leq b<L$. An aligned interval starting at $cL$
-    and containing $b+N$ blocks contains $[a,a+N)$, even when $a<0$.
-    Apply the contained-interval support lemma.
+    For the converse write $a=cL+b$ with $0\leq b<L$; the aligned interval of $b+N$ blocks from $cL$ contains
+    $[a,a+N)$, also for $a<0$. Apply Lemma~\ref{thm:mps_support_contained_interval}.
 \end{proof}
 
 \begin{lemma}[Open MPS spaces from an isometric sector resolution]
     \label{thm:isometric_sector_ground_space_resolution}
-    \lean{MPSTensor.groundSpace_eq_iSup_of_isometric_sector_resolution,
-        MPSTensor.map_groundSpace_eq_iSup_of_isometric_sector_resolution}
+    \lean{MPSTensor.groundSpace_eq_iSup_of_isometric_sector_resolution}
     \leanok
     Let $C$ be an MPS tensor of bond dimension $D$, and let
     $(B_j)_{j\in J}$ be a finite family of tensors with the same physical
     dimension and bond dimensions $D_j$. Suppose that
     $V_j:\C^{D_j}\to\C^D$ satisfy $V_j^\dagger V_j=\Id_{D_j}$,
-    $\sum_jV_jV_j^\dagger=\Id_D$, and $C^iV_j=V_jB_j^i$.
-    Then $G_N(C)=\bigvee_jG_N(B_j)$ for every $N\ge0$, both in
-    computational coordinates and in the physical Hilbert space.
+    $\sum_jV_jV_j^\dagger=\Id_D$, and
+    \begin{tnmath}
+        \[ \tn{ C & V_j } = \tn{ V_j & B_j }. \]
+    \end{tnmath}
+    Then $G_N(C)=\bigvee_jG_N(B_j)$ for every $N\ge0$.
 \end{lemma}
 \begin{proof}\leanok
-    The letterwise intertwining implies $C^wV_j=V_jB_j^w$ for every word,
-    including the empty word. Trace cyclicity gives
-    \begin{align}
-        \Gamma_N^C(V_jYV_j^\dagger) & =\Gamma_N^{B_j}(Y),\notag                      \\
-        \Gamma_N^C(X)               & =\sum_j\Gamma_N^{B_j}(V_j^\dagger XV_j).\notag
-    \end{align}
-    The first identity includes each sector space in the ambient space;
-    the second gives the reverse inclusion in their sum.
+    Since $C^wV_j=V_jB_j^w$ for every word, $V_j$ moves around the ring to $V_j^\dagger$:
+    \begin{tnmath}
+        \begin{align*}
+        \Gamma_N^C(V_jYV_j^\dagger)
+                         & = \tn[trace]{ C & \cdots & C & V_j & Y & V_j^\dagger } = \tn[trace]{ V_j & B_j & \cdots & B_j & Y & V_j^\dagger } \\
+            & = \tn[trace]{ B_j & \cdots & B_j & Y } = \Gamma_N^{B_j}(Y), \\
+                \Gamma_N^C(X)
+                 & = \sum_j\Gamma_N^C(XV_jV_j^\dagger) = \sum_j\Gamma_N^{B_j}(V_j^\dagger XV_j).
+        \end{align*}
+    \end{tnmath}
+    The first identity includes each sector space; the second is the reverse inclusion.
 \end{proof}
 
 \begin{lemma}[Open MPS spaces under prescribed periodic blocking]
@@ -186,11 +188,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_prescribed_blocking_compression,thm:isometric_sector_ground_space_resolution,thm:block_sum_local_ground_space}
-    The step-orbit projections commute with every blocked letter and resolve
-    the virtual identity. The displayed compression therefore intertwines
-    letters. Apply the isometric sector resolution to obtain
-    $G_N(A^{[p]})=\bigvee_\alpha G_N(B_\alpha)$, and identify the latter
-    with the open MPS space of the direct-sum tensor.
+    The step-orbit projections commute with the blocked letters and resolve the identity, so
+    Lemma~\ref{thm:isometric_sector_ground_space_resolution} gives
+    $G_N(A^{[p]})=\bigvee_\alpha G_N(B_\alpha)$, the space of the direct sum.
 \end{proof}
 
 \begin{lemma}[Joint support of a normalized sector state]
@@ -203,13 +203,11 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \begin{align}
         \omega_j\bigl(j_{a,N}(P_T(N))\bigr)=1
     \end{align}
-    for every $a\in\mathbb Z$ and $N\geq0$. Primitivity is unnecessary.
+    for every $a\in\mathbb Z$ and $N\geq0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:block_sum_local_ground_space,thm:mps_state_local_support}
-    The sector MPS space is contained in the joint space. Thus its vectors
-    are annihilated by $1-P_T(N)$, which has zero expectation in the sector
-    state. Normalization gives the assertion.
+    The sector MPS space lies in the joint one, so $1-P_T(N)$ has zero expectation in $\omega_j$.
 \end{proof}
 
 \begin{lemma}[All states supported in primitive joint MPS spaces]
@@ -230,18 +228,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \qquad w_j\geq0,\qquad\sum_jw_j=1.
     \end{align}
     Among these supported states, the pure states are precisely the
-    $\omega_j$. No translation invariance of $\varphi$ is assumed.
-    This is the primitive-family support classification used in
+    $\omega_j$. This is the primitive-family support classification used in
     \cite[Theorem~1.1 and Section~3]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:multiblock_supported_quasi_local_state_convex_combination,thm:sector_state_joint_mps_support,thm:finite_pure_state_decomposition,thm:primitive_quasi_local_purity}
-    Full interval support implies support on every centered interval, so
-    the centered-interval argument gives the convex coefficients.
-    Conversely, every sector state has joint support, and linearity
-    preserves this property under convex combinations. A pure state in a
-    finite convex combination equals a constituent, and every constituent
-    is pure among all states.
+    The centered-interval argument gives the convex coefficients; conversely, each $\omega_j$ has joint
+    support by Lemma~\ref{thm:sector_state_joint_mps_support}. A pure convex combination equals a constituent,
+    and every $\omega_j$ is pure among all states.
 \end{proof}
 
 \begin{lemma}[Primitive sectors after blocking by a multiple of the period]
@@ -261,7 +255,6 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \begin{align}
         G_N(A^{[p]})=G_N\left(\bigoplus_{j=0}^{r-1}B_j\right).
     \end{align}
-    No inequivalence assumption is imposed on the sector family.
     This combines the periodic blocking of
     \cite[Lemma~6]{DeLasCuevas2017Irreducible} with the primitive normalization
     used in \cite[Section~3, equations (3.1)--(3.2b)]{Nachtergaele1996Spectral}.
@@ -271,12 +264,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_blocked_ground_space,lem:periodic_scale_of_irreducible,def:primitive_mps}
-    The compressed sectors have period $m/\gcd(m,p)=1$, hence are
-    irreducible, trace preserving, and peripheral primitive.
-    Finite-dimensional Perron--Frobenius theory gives their primitive
-    fixed-point data, and irreducibility makes each invariant matrix positive
-    definite. Retain the compressed tensors themselves, so the exact
-    direct-sum support identity is unchanged at every length.
+    The tensors of Lemma~\ref{thm:periodic_blocked_ground_space} have period $m/\gcd(m,p)=1$, so they are
+    irreducible and peripherally primitive. Perron--Frobenius theory gives their positive definite fixed
+    points.
 \end{proof}
 
 \begin{lemma}[Exact open-boundary support under gauge and phase equivalence]
@@ -315,12 +305,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:primitive_representative_support_gauge}
-    Gauge-phase equivalence is an equivalence relation; select one index from
-    each class. The local space of a weighted direct sum with nonzero weights is
-    the sum of the block spaces, and by
-    Lemma~\ref{thm:primitive_representative_support_gauge} equivalent blocks
-    contribute the same space. Keeping one member of each class does not
-    change the sum.
+    Select one index from each gauge-phase class. The local space is the sum of the block spaces, and
+    equivalent blocks have the same one by Lemma~\ref{thm:primitive_representative_support_gauge}.
 \end{proof}
 
 \begin{lemma}[Expanding symmetric support determines every interval]
@@ -359,20 +345,12 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \end{align}
     These are the eventual finite-volume kernel and local support
     conditions of \cite[Theorems~1.1--1.2 and Section~3]{Nachtergaele1996Spectral}.
-    No translation invariance of $\varphi$ or injectivity bound on $R$
-    is assumed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:quasi_local_parent_ground_state_face,thm:quasi_local_zero_energy_support_eventual_kernel,thm:eventual_symmetric_mps_support_all_intervals,thm:positive_functional_support_compression,thm:quasi_local_open_interaction_zero_expectation}
-    Zero local energy first gives full support on sufficiently large
-    symmetric intervals, and hence on every nonempty interval.
-    Conversely, fix $a$ and choose $N\geq R$ with the exact kernel.
-    Set $p=p_A(N)$ and restrict $\varphi$ to this interval.
-    Since $H_N(h)p=0$ and $\varphi(j_{a,N}(p))=1$, support compression
-    gives $\varphi(j_{a,N}(H_N(h)))=0$. The finite open sum is the sum of
-    its translated interaction observables. Their expectations are all
-    nonnegative, so each is zero; its first summand gives
-    $\varphi(j_{a,R}(h))=0$.
+    Zero local energy gives support on large symmetric intervals, hence on all. Conversely, take
+    $N\geq R$ with the exact kernel and $p=p_A(N)$. As $H_N(h)p=0$ and $\varphi(j_{a,N}(p))=1$,
+    $\varphi(j_{a,N}(H_N(h)))=0$, and so are its nonnegative summands, the first of them $\varphi(j_{a,R}(h))$.
 \end{proof}
 
 \begin{lemma}[All interval support is preserved by blocking]
@@ -390,16 +368,12 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         (T_L^{-1}\varphi)(P_{G_{A^{[L]}}([a,a+N-1])})=1\bigr).
         \notag
     \end{align}
-    This statement requires neither primitivity nor translation invariance.
-    It makes the regrouping in
-    \cite[lines~825--836 and Section~3]{Nachtergaele1996Spectral}
-    explicit at the level of supported states.
+    This is the regrouping in \cite[lines~825--836 and Section~3]{Nachtergaele1996Spectral} for supported states.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:blocked_aligned_mps_support_iff,thm:blocked_ground_projection_support,def:qca_blocking_functional}
-    Support on all intervals is equivalent to support on the aligned
-    intervals. The blocked projection identity carries the latter
-    conditions to all intervals of the blocked chain.
+    The blocked projection identity gives the aligned intervals, which suffice by
+    Lemma~\ref{thm:blocked_aligned_mps_support_iff}.
 \end{proof}
 
 \begin{lemma}[An exact blocked representation preserves support]
@@ -409,7 +383,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Suppose $G_{A^{[L]}}(N)=G_C(N)$ for every $N\geq0$.
     Then a state $\varphi$ is supported on all nonempty original
     $A$-intervals if and only if $T_L^{-1}\varphi$ is supported on all
-    nonempty $C$-intervals. No primitivity assumption is made.
+    nonempty $C$-intervals.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mps_support_blocking_iff}
@@ -439,14 +413,12 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Purity and the support condition are taken among all states.
     This is the conclusion of
     \cite[Theorem~1.1, lines~854--926]{Nachtergaele1996Spectral}
-    for the specified exact representation; its existence and identification
-    with a general GVBS construction are separate assertions.
+    for a given exact representation.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:blocked_support_representation_iff,thm:primitive_joint_mps_supported_state_classification,thm:qca_blocking_state_purity}
-    Apply the primitive-family classification to $T_L^{-1}\varphi$.
-    State pullback preserves finite real convex combinations and purity,
-    so carry the resulting identities back to the original chain.
+    Apply Lemma~\ref{thm:primitive_joint_mps_supported_state_classification} to $T_L^{-1}\varphi$; $T_L$
+    preserves convex combinations and purity.
 \end{proof}
 
 \begin{lemma}[Nonwrapping windows commute with physical blocking]
@@ -467,9 +439,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:qca_blocking_quasi_local_interval,thm:quasi_local_bulk_inclusion,thm:quasi_local_interval_observable}
-    Apply the injective interval inclusion to both matrices. Their
-    quasi-local images agree by the window inclusion and interval blocking
-    identities: the blocked start $b$ becomes $bL$ and the length becomes $KL$.
+    By the window inclusion and interval blocking identities both sides have the same image under the
+    injective interval inclusion.
 \end{proof}
 
 \begin{lemma}[Blocked open sums have aligned original starts]
@@ -502,20 +473,17 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \sum_{\substack{b\geq0 \\b+K\leq N}}W_{NL,bL}(Y)
         \leq H_Y(NL).
     \end{align}
-    The coefficient is one. This is a derived positive-term counting
-    consequence of \cite[equation~(3.12)]{Nachtergaele1996Spectral}.
+    This is a counting consequence of \cite[equation~(3.12)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:finite_open_interaction_matrix}
-    The map $b\mapsto bL$ is injective because $L>0$, and every aligned
-    start satisfies $bL+KL\leq NL$. Thus the left sum is a subsum of the
-    full open sum. Each omitted term is positive, since window placement is
-    a star-algebra homomorphism.
+    The left side is a subsum of the full one, as $b\mapsto bL$ is injective and $bL+KL\leq NL$, and the
+    omitted terms are positive.
 \end{proof}
 
 \begin{lemma}[Blocking distributes over the joint boundary space]
     \label{thm:blocking_joint_boundary_space}
-    \lean{MPSTensor.map_groundSpace_blockTensor_toTensorFromBlocks_eq_iSup}
+    \lean{MPSTensor.groundSpace_blockTensor_toTensorFromBlocks_eq_iSup}
     \leanok
     Let $A_j$ be a finite family of tensors and let $\mu_j\neq0$.
     For all integers $L,N\geq0$, the open-boundary space of the blocked
@@ -524,17 +492,13 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \mathcal G_{(\bigoplus_j\mu_jA_j)^{(L)}}(N)
         =\sum_j\mathcal G_{A_j^{(L)}}(N).
     \end{align}
-    No periodicity, positivity, or nonempty-family assumption is required.
     These are the boundary spaces of
     \cite[Section~3]{Nachtergaele1996Spectral} under the blocking coordinates
     of \cite[Lemma~6]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
-    The configuration isometry identifies each blocked boundary space
-    with the original boundary space at length $NL$. Under this isometry,
-    the space of the weighted sum is the sum of the original block spaces.
-    A linear isomorphism preserves sums of subspaces, giving the asserted
-    identity in the blocked coordinates.
+    The configuration isometry identifies these with the original spaces at length $NL$, where the
+    weighted sum has the sum of the block spaces.
 \end{proof}
 
 \begin{lemma}[Primitive presentation of a finite collection of families]
@@ -555,10 +519,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:gauge_phase_representatives_exact_support}
-    Index all pairs $(j,a)$ by one finite set and apply primitive
-    representative selection. A sum over a dependent finite index set
-    is the iterated sum over its two indices, so the selected family
-    retains the asserted boundary space at every length.
+    Apply primitive representative selection to the finite family indexed by all pairs $(j,a)$.
 \end{proof}
 
 \begin{lemma}[Primitive presentation at a common period multiple]
@@ -583,13 +544,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:blocking_joint_boundary_space,thm:periodic_primitive_ground_space,thm:primitive_nested_family_presentation}
-    The cyclic-sector decomposition of $A_j^{(L)}$ has compressed period
-    $m_j/\gcd(m_j,L)=1$, so each compressed tensor is primitive and has a
-    faithful invariant matrix. Flatten these finitely many sector families.
-    The joint boundary-space identity identifies their sum with the
-    blocked original space. Selecting one representative from each
-    gauge-phase class preserves this sum at every length and inherits
-    the primitive and faithful fixed points.
+    The cyclic sectors of $A_j^{(L)}$ have period $m_j/\gcd(m_j,L)=1$, so they are primitive with faithful
+    invariant matrices, and their spaces add to the blocked one. Keep one representative of each
+    gauge-phase class.
 \end{proof}
 
 \begin{lemma}[Existence of a primitive presentation after blocking]
@@ -599,15 +556,13 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Every finite weighted family of normalized periodic tensors with
     nonzero weights admits a positive blocking length and an inequivalent
     primitive faithful family with identical open-boundary spaces at
-    every blocked length. No original inequivalence or nonempty-family
-    assumption is required. This is the common-period consequence of
+    every blocked length.  This is the common-period consequence of
     \cite[Lemma~6]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_block_family_primitive_presentation}
-    Take $L=\prod_jm_j$. Every period is positive, and every $m_j$ divides
-    this product. For an empty family, the product equals one. Apply the
-    common-multiple presentation theorem.
+    Apply Lemma~\ref{thm:periodic_block_family_primitive_presentation} with $L=\prod_jm_j$, one for an empty
+    family.
 \end{proof}
 
 \begin{definition}[Interaction obtained by grouping consecutive sites]
@@ -634,9 +589,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:finite_open_interaction_matrix,lem:open_local_interaction_sum_properties}
-    Reindexing is an equivalence. Each nonwrapping local term is positive
-    because its inclusion is a star-algebra homomorphism; finite sums and
-    matrix reindexing preserve positivity.
+    Window inclusions are $*$-homomorphisms, and sums and reindexing preserve positivity.
 \end{proof}
 
 \begin{lemma}[Expansion of the grouped open interaction sum]
@@ -656,9 +609,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:blocked_interaction_matrix,thm:blocked_open_interaction_sum}
-    Decoding sends each grouped window to the corresponding original
-    window. Inclusion is linear, and nested nonwrapping inclusions add
-    their starts, so the internal start $j$ becomes $iL+j$.
+    Decoding sends grouped windows to original ones, and nested nonwrapping inclusions add their starts.
 \end{proof}
 
 \begin{lemma}[Positive comparison and kernel equality under grouping]
@@ -672,24 +623,26 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Then
     \begin{align}
         H_h(NL)\leq\mathcal R_{N,L}\bigl(H_{h_B}(N)\bigr)
-        \leq(KL-R+1)H_h(NL).
+        \leq\Bigl(\Bigl\lfloor\frac{KL-R}L\Bigr\rfloor+1\Bigr)H_h(NL).
     \end{align}
     The decoded operators have equal kernels. Equivalently, the
     configuration isometry maps $\ker H_{h_B}(N)$ onto $\ker H_h(NL)$.
-    These are derived positive counting consequences of
-    \cite[Section~3, equations~(3.12)--(3.14)]{Nachtergaele1996Spectral};
-    no local MPS-kernel condition is required.
+    These are counting consequences of \cite[Section~3, equations~(3.12)--(3.14)]{Nachtergaele1996Spectral}.
+    For $K=2$ and $1\leq R\leq L$ the factor is $2$, as in
+    \cite[lines~1467--1480]{PerezGarcia2007Matrix}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:blocked_interaction_expansion}
-    For an original start $s$, choose
-    $i=\min(\lfloor s/L\rfloor,N-K)$ and $j=s-iL$.
-    The covering condition gives $0\leq j\leq KL-R$, and the pair
-    $(i,j)$ determines $s$, giving the lower bound by a positive subsum.
-    For each fixed $j$, the starts $iL+j$ are distinct and nonwrapping,
-    so their sum is bounded by $H_h(NL)$. Sum this bound over the
-    $KL-R+1$ internal offsets. Two-sided positive comparison gives kernel
-    equality, and the configuration isometry carries that kernel.
+    Every start $s$ is $iL+j$ for $i=\min(\lfloor s/L\rfloor,N-K)$ and $0\leq j\leq KL-R$, by the covering
+    condition, and for at most $\lfloor(KL-R)/L\rfloor+1$ values of $i$, those with $iL\leq s\leq iL+KL-R$.
+    For $L=3$, $K=2$ and $R=2$ the left term belongs to $i=0,1$, the right one only to $i=2$:
+    \begin{tnmath}
+        \[ \tn{ & & & h : wide=2 & & & & & h : wide=2 & & & \\
+            | & | & | & | & | & | & | & | & | & | & | & | \\
+            : region, blue \on (3x-2,1)..(3x,1) \for x=1..4 \\
+            "$i=0$" : brace, below \on (1,1)..(6,1) \\ "$i=1$" : brace, above \on (4,2)..(9,2) \\
+            "$i=2$" : brace, below \on (7,1)..(12,1) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Eventual MPS kernels persist under grouping]
@@ -704,17 +657,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \ker H_{h_B}(N)=\mathcal G_N(A^{[L]}).
     \end{align}
     After decoding, this is the equality with the isometric image of
-    $\mathcal G_N(A^{[L]})$. No normality or primitivity hypothesis is needed.
+    $\mathcal G_N(A^{[L]})$.
     This carries the eventual kernel hypothesis of
     \cite[Theorem~1.2]{Nachtergaele1996Spectral} through its regrouping convention.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:blocked_interaction_comparison,thm:blocked_local_ground_space_transport}
-    Since $L>0$, the original volumes $NL$ tend to infinity. Apply the
-    original eventual kernel equality and the exact isometric image
-    $\mathcal G_N(A^{[L]})\mapsto\mathcal G_{NL}(A)$.
-    Injectivity of the configuration isometry gives the equality in
-    grouped coordinates.
+    As $NL\to\infty$, the original kernel equality applies, and the configuration isometry maps
+    $\mathcal G_N(A^{[L]})$ onto $\mathcal G_{NL}(A)$.
 \end{proof}
 
 \begin{lemma}[A vanishing square annihilates left multiples]
@@ -753,16 +703,12 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \end{align}
     These are finite-dimensional positive-comparison consequences of the
     zero-energy argument in \cite[Section~6]{Nachtergaele1996Spectral}.
-    Normalization of $f$ is unnecessary.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:positive_functional_vanishing_square}
-    Factor $H=S^*S$ and apply the vanishing-square implication to obtain
-    $f(YH)=0$. Expanding the commutator proves
-    (\ref{eq:ph_zero_energy_commutator}). Positivity gives
-    $0\leq f(C)\leq c f(H)=0$, hence the same identity for $C$.
-    Conjugating $C\leq cH$ by $X$ gives $X^*CX\leq cX^*HX$;
-    monotonicity of $f$ proves (\ref{eq:ph_positive_commutator_comparison}).
+    For $H=S^*S$ the vanishing-square implication gives $f(YH)=0$, hence
+    (\ref{eq:ph_zero_energy_commutator}). As $0\leq f(C)\leq cf(H)=0$, this holds for $C$ too, and
+    $X^*CX\leq cX^*HX$ gives (\ref{eq:ph_positive_commutator_comparison}).
 \end{proof}
 
 \begin{lemma}[Configuration reindexing preserves kernels and eigenvalues]
@@ -780,13 +726,10 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     The matrices $H^e$ and $H$ have the same eigenvalues. Hence, for every
     real $\gamma$, every nonzero eigenvalue of $H^e$ is at least $\gamma$
     whenever every nonzero eigenvalue of $H$ is.
-    Positivity is unnecessary.
 \end{lemma}
 \begin{proof}\leanok
-    Change the summation index in the matrix action. The intertwining
-    identity and invertibility show that $U_e$ carries each eigenspace of
-    $H$ onto the eigenspace of $H^e$ for the same eigenvalue; the kernel
-    is the eigenspace for $0$.
+    By the intertwining identity the invertible $U_e$ carries each eigenspace of $H$ onto that of $H^e$ for
+    the same eigenvalue.
 \end{proof}
 
 \begin{lemma}[A blocked finite-chain gap gives an original gap]
@@ -797,16 +740,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Let $\widehat h$ be the interaction obtained by regrouping $H_h(KL)$.
     If every nonzero eigenvalue of $H_{\widehat h}(N)$ is at least
     $\gamma\in\mathbb R$, then every nonzero eigenvalue of $H_h(NL)$ is at least
-    $\gamma/(KL+1-R)$.
+    $\gamma/(\lfloor(KL-R)/L\rfloor+1)$.
     This is a finite-volume consequence of
     \cite[Section~3, equations~(3.12)--(3.14)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:blocked_interaction_comparison, thm:configuration_reindex_kernel_gap}
-    Carry the blocked estimate to original coordinates.
-    The two positive order comparisons give coincident kernels and
-    transfer the lower bound on the nonzero eigenvalues with the stated
-    divisor.
+    Lemma~\ref{thm:blocked_interaction_comparison} gives equal kernels and transfers the lower bound with the
+    stated divisor.
 \end{proof}
 
 \begin{lemma}[Uniform gaps at all block-divisible volumes]
@@ -825,10 +766,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:blocked_interaction_eventual_kernel,thm:blocked_finite_gap_transfer,thm:eventual_kernel_open_interaction_gap,thm:sector_separation_bond_transport,lem:positive-kernel-projection-comparison}
-    The coarse interaction is positive and has eventual joint primitive
-    kernel. Apply the primitive-family uniform gap theorem and transfer
-    its estimate for $N\geq K$. Take a positive minimum with the finitely
-    many smaller volumes, using their kernels.
+    The grouped interaction is positive with eventual joint primitive kernel. Transfer the primitive-family
+    gap for $N\geq K$; finitely many volumes remain.
 \end{proof}
 
 \begin{lemma}[Ground states of a finite periodic tensor family]
@@ -860,8 +799,6 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Here $\mathcal F_h$ is the zero-energy face of all normalized positive
     states, and purity is extremality among all states. The original
     family may be empty and no inequivalence is imposed on it.
-    No translation invariance of $\varphi$, given invariant matrices,
-    or injectivity bound on $R$ is assumed.
 
     This is the explicit periodic-tensor-family case of
     \cite[Theorems~1.1--1.2, Section~3]{Nachtergaele1996Spectral}, using
@@ -870,16 +807,10 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_block_family_primitive_presentation,thm:eventual_kernel_ground_state_support_iff,thm:blocked_primitive_supported_state_classification,thm:mps_quasi_local_expectation_state,thm:qca_blocking_state_purity,thm:sector_separation_bond_transport}
-    Blocking by a common period multiple and selecting primitive
-    representatives gives the exact boundary-space equality at every
-    length. The eventual kernel identity identifies zero local energy
-    with support on every original MPS interval. Carrying support
-    through blocking identifies these states with convex combinations
-    of the primitive sector states. Conversely, such a combination is
-    a normalized positive state with all interval supports, hence has
-    zero local energy. Blocking preserves the whole state space and
-    purity, so the pure-support classification gives the second
-    equivalence.
+    Lemma~\ref{thm:periodic_block_family_primitive_presentation} gives $(B_k)$. By
+    Lemma~\ref{thm:eventual_kernel_ground_state_support_iff}, zero energy means support on every MPS interval,
+    and Lemma~\ref{thm:blocked_primitive_supported_state_classification} classifies these states and the pure
+    ones.
 \end{proof}
 
 \begin{lemma}[Blocked stationary expectations]
@@ -903,10 +834,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:qca_quasi_local_blocking_translation,thm:qca_blocking_quasi_local_interval,thm:mps_quasi_local_translation_invariance,thm:mps_quasi_local_interval_expectation,thm:quasi_local_bulk_inclusion}
-    Translation by $bL$ original sites corresponds to translation by $b$
-    blocked sites, under which the blocked state is invariant. The interval
-    identities follow from the coordinate form of the blocking isomorphism
-    and the definition of the quasi-local state on intervals.
+    Translation by $bL$ original sites is translation by $b$ blocked sites, which preserves the blocked
+    state. The interval identities are the coordinate form of the blocking isomorphism.
 \end{proof}
 
 \begin{lemma}[Translation period of pure ground states]
@@ -918,16 +847,12 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     and let $h\geq0$ be an interaction of positive range whose open-chain
     kernels eventually equal the boundary spaces of
     $\bigoplus_j\mu_jA_j$. If $L>0$ is a common multiple of the periods, every
-    pure zero-energy state of $h$ is invariant under translation by every
-    integer multiple of $L$. No invariance under one-site translation and no
-    minimality of the period is asserted
-    \cite[Theorem~1.1]{Nachtergaele1996Spectral}.
+    pure zero-energy state of $h$ is invariant under translation by every integer multiple of $L$; see \cite[Theorem~1.1]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_block_family_ground_states,thm:blocked_stationary_expectation}
-    Every pure zero-energy state is one of the pulled-back primitive sector
-    states of the blocking by $L$, and each such state is invariant
-    under translations by multiples of $L$.
+    Such a state is a pulled-back primitive sector state by Lemma~\ref{thm:periodic_block_family_ground_states},
+    invariant by Lemma~\ref{thm:blocked_stationary_expectation}.
 \end{proof}
 
 \begin{lemma}[Every original local observable has blocked interval coordinates]
@@ -946,11 +871,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:qca_blocking_quasi_local_interval,thm:quasi_local_interval_observable}
-    Put $c=a\bmod L$, $b=\lfloor a/L\rfloor$, and $N=c+k$.
-    Since $L\geq1$, the original interval lies inside $[bL,(b+N)L)$.
-    Place $X$ at offset $c$ in this enlarged interval, adjoin identities,
-    and invert the configuration reindexing. The interval placement and
-    blocking identities give the asserted equality.
+    For $c=a\bmod L$, $b=\lfloor a/L\rfloor$ and $N=c+k$, $[a,a+k)\subseteq[bL,(b+N)L)$ as $L\geq1$. Place $X$
+    there at offset $c$, tensored with identities, and invert the reindexing.
 \end{proof}
 
 \begin{lemma}[Sector separation in identified bond spaces]
@@ -960,17 +882,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Let $(A_j)$ be a finite family of pairwise gauge-phase inequivalent
     tensors, of bond dimensions $D_j$. If $i\neq j$ and $D_j=D_i$, then
     the tensor $A_j$, carried by this bond-space identification, is
-    not gauge-phase equivalent to $A_i$. No normalization, positive
-    dimension, or nonempty-family assumption is required. This is the
+    not gauge-phase equivalent to $A_i$.  This is the
     separation condition of
     \cite[Proposition~2.7]{Cirac2016MPDO_arXiv}
     written in the bond-space orientation used by the sector support
     and gap arguments.
 \end{lemma}
 \begin{proof}\leanok
-    Apply the separation condition to the ordered pair $(j,i)$ and the
-    given dimension equality. The two descriptions of the bond-space
-    identification are identical.
+    Apply the separation condition to the pair $(j,i)$.
 \end{proof}
 
 \begin{lemma}[Uniform open-chain gap at a common period multiple]
@@ -985,21 +904,16 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     large $n$. There is $\gamma>0$ such that, for every $N\geq0$, every
     nonzero eigenvalue of $H_h(NL)$ is at least $\gamma$.
     This includes short volumes with their kernels. The original
-    family may be empty; its sectors need not be inequivalent and no
-    faithful invariant matrices are given. This is the explicit
+    family may be empty; its sectors need not be inequivalent. This is the explicit
     periodic-family, block-divisible finite-chain consequence of
     \cite[Theorem~1.2, Section~3, equations (3.12)--(3.14)]{Nachtergaele1996Spectral}
     and \cite[Lemma~6]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_block_family_primitive_presentation,thm:blocked_primitive_aligned_uniform_gap}
-    Derive an exact primitive faithful inequivalent presentation after
-    blocking by $L$. Take the coarse interaction range $K=R+1$;
-    positivity of $L$ gives $R+L\leq KL+1$. The positive window comparison
-    transfers the primitive coarse gap to every sufficiently long
-    original volume of length $NL$. Taking a finite minimum with the
-    positive gaps on the finitely many remaining kernel complements
-    gives one constant for all $N$.
+    Lemma~\ref{thm:periodic_block_family_primitive_presentation} gives a primitive presentation after blocking
+    by $L$. Apply Lemma~\ref{thm:blocked_primitive_aligned_uniform_gap} with $K=R+1$, for which
+    $R+L\leq KL+1$.
 \end{proof}
 
 \begin{lemma}[Independence of the local energy representative]
@@ -1012,9 +926,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:quasi_local_commutator_locality}
-    Place both observables in a common interval containing the interaction margins
-    on either side. The finite-volume commutator energy is the same for the two
-    representations. Locality identifies it with each stabilized representative.
+    In a common interval with margins on both sides the finite-volume commutator energies agree; by
+    locality they are the stabilized ones.
 \end{proof}
 
 \begin{lemma}[Nonnegative energy under a zero-energy positive functional]
@@ -1024,14 +937,12 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Let $\varphi$ be a continuous complex-linear functional that is nonnegative on
     squares, and let $h\geq0$ have range $R>0$. If $\varphi$ vanishes on every
     translate of $h$, then every stabilized local commutator energy has real,
-    nonnegative expectation. Normalization and translation invariance are not
-    required.
+    nonnegative expectation.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:positive_functional_commutator_comparison}
-    On the enlarged finite interval, write the interaction sum as $H\geq0$ and
-    restrict the functional to its matrix algebra. Its value on $H$ is zero, so
-    $\varphi(X^*[H,X])=\varphi(X^*HX)\geq0$.
+    On the enlarged interval the interaction sum $H\geq0$ has $\varphi(H)=0$, so
+    $\varphi(X^*[H,X])=\varphi(X^*HX)\geq0$ by Lemma~\ref{thm:positive_functional_commutator_comparison}.
 \end{proof}
 
 \begin{lemma}[Commutator-energy comparison under site grouping]
@@ -1040,7 +951,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \leanok
     Let $d,L,R,K>0$, let $h\geq0$ have range $R$, and assume $R+L\leq KL+1$.
     On the grouped chain, let $h_B$ be the original open interaction sum on $KL$
-    sites expressed in grouped coordinates, and put $M=KL+1-R$.
+    sites expressed in grouped coordinates, and put
+    $M=\lfloor(KL-R)/L\rfloor+1$.
     Let $\varphi$ be positive on squares and vanish on every original translate
     of $h$, and let $\psi=\varphi\circ\mathcal B_L$ be its functional on the grouped
     quasi-local algebra. For every grouped interval observable $Y$, with original
@@ -1053,16 +965,15 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Both commutators denote their stabilized finite-range representatives.
 \end{lemma}
 \begin{proof}\leanok
-    In a sufficiently large grouped interval, the decoded Hamiltonian $C$ satisfies
-    $0\leq C\leq MH$. The original functional has zero expectation on $H$.
-    Positive comparison therefore bounds the two finite commutator energies.
-    Locality identifies their stabilized representatives.
+    \uses{thm:positive_functional_commutator_comparison}
+    In a large grouped interval the decoded Hamiltonian $C$ satisfies $0\leq C\leq MH$, and $\varphi(H)=0$.
+    Apply Lemma~\ref{thm:positive_functional_commutator_comparison}; by locality the finite energies are
+    the stabilized ones.
 \end{proof}
 
 \begin{lemma}[Infinite-volume gap transfer under site grouping]
     \label{thm:blocked_quasi_local_gap_transport}
-    \lean{MPSTensor.quasiLocalCommutator_gap_of_blocking,
-        MPSTensor.quasiLocalCommutator_limit_gap_of_blocking}
+    \lean{MPSTensor.quasiLocalCommutator_gap_of_blocking}
     \leanok
     Under the preceding hypotheses, suppose that a real constant $\gamma$ satisfies
     $\gamma\psi(Y^*Y)\leq\psi\bigl(Y^*[H_B,Y]\bigr)$
@@ -1073,19 +984,31 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \leq\varphi\bigl(X^*[H,X]\bigr).
         \notag
     \end{align}
-    The finite-volume commutator energies also converge as both boundary
-    distances tend to infinity, along any filter, and their limit satisfies
-    the same bound. In particular, a positive grouped gap yields a positive original gap.
-    This is a conditional transfer statement; it does not assert the existence
-    of a gap for an arbitrary interaction. The argument is the site-grouping
+    In particular, a positive grouped gap yields a positive original gap.
+    The argument is the site-grouping
     reduction used in \cite[Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:blocked_commutator_energy_comparison,thm:local_commutator_energy_representation,thm:quasi_local_zero_energy_commutator_nonnegative}
-    Every original interval observable has a grouped interval representation.
-    Apply the grouped gap and the energy comparison to this representation.
-    The variance is preserved by the star-algebra isomorphism, and the local
-    energy is independent of its interval representation. Divide by $M>0$.
+    \uses{thm:blocked_commutator_energy_comparison,thm:local_commutator_energy_representation, thm:original_local_observable_blocked_interval}
+    Write $X=\mathcal B_L(Y)$ by Lemma~\ref{thm:original_local_observable_blocked_interval}, so that
+    $\varphi(X^*X)=\psi(Y^*Y)$; the energy does not depend on this choice. The grouped gap and
+    Lemma~\ref{thm:blocked_commutator_energy_comparison} give the bound.
+\end{proof}
+
+\begin{lemma}[Limit of the commutator energies]
+    \label{thm:commutator_energy_limit_lower_bound}
+    \lean{MPSTensor.exists_tendsto_quasiLocalCommutator_ge}
+    \leanok
+    Let $\varphi$ be a continuous complex-linear functional that is nonnegative on
+    squares and vanishes on every translate of an interaction $h\geq0$ of range $R>0$.
+    Let $X$ be an observable on a finite interval and $c\in\mathbb R$ with
+    $c\,\varphi(X^*X)\leq\varphi\bigl(X^*[H,X]\bigr)$ for the stabilized
+    commutator energy. Then the finite-volume commutator energies of $X$ converge as
+    both boundary distances tend to infinity, along any filter, and their limit is at
+    least $c\,\varphi(X^*X)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:quasi_local_commutator_energy_limit,thm:quasi_local_zero_energy_commutator_nonnegative}
     Locality makes the finite-volume energy eventually equal to the fixed
     representative; positivity makes both sides of the inequality real.
 \end{proof}
@@ -1132,20 +1055,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     $\ker H_h(n)=\mathcal G_n(A)$ for all sufficiently large $n$.
     Then $h$ has a commutator gap $\gamma>0$
     (Definition~\ref{def:pure_commutator_gap}).
-    No translation invariance of the states or short-range injectivity
-    bound is assumed. This is the exact-presentation version of the
+    This is the exact-presentation version of the
     blocking reduction in \cite[Theorem~1.2 and Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:blocked_interaction_eventual_kernel,thm:eventual_kernel_sector_local_gap,thm:eventual_kernel_ground_state_support_iff,thm:blocked_primitive_supported_state_classification,thm:blocked_quasi_local_gap_transport}
-    Take $K=R+L$ and group the original Hamiltonian on $KL$ sites.
-    Coverage gives $R+L\leq KL+1$, so its eventual kernel is the given
-    joint primitive space. Obtain one positive coarse gap for all sectors.
-    The eventual original kernel identifies every pure zero-energy state
-    with a pulled-back sector. Positive comparison transfers the coarse
-    inequality with divisor $KL+1-R>0$. The coarse constant is chosen
-    before any state, observable, or exhaustion. Finite-range locality
-    gives the finite-volume limit and positivity gives its reality.
+    \uses{thm:blocked_interaction_eventual_kernel,thm:eventual_kernel_sector_local_gap,thm:eventual_kernel_ground_state_support_iff,thm:blocked_primitive_supported_state_classification,thm:blocked_quasi_local_gap_transport,thm:commutator_energy_limit_lower_bound}
+    Group $KL$ sites with $K=R+L$, so that $R+L\leq KL+1$ and the eventual kernel is the given joint
+    primitive space, with one coarse gap for all sectors. Every pure zero-energy state is a pulled-back
+    sector, and positive comparison transfers the gap with divisor $\lfloor(KL-R)/L\rfloor+1$.
 \end{proof}
 
 \begin{lemma}[Original-chain commutator gaps for a finite periodic family]
@@ -1157,19 +1074,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     periodic tensors of periods $m_j$, and let $\mu_j\neq0$.
     Put $T=\bigoplus_j\mu_jA_j$. Let $h\geq0$ have arbitrary range $R>0$,
     and suppose that $\ker H_h(n)=\mathcal G_n(T)$ for every sufficiently
-    large $n$. Then $h$ has a commutator gap $\gamma>0$. The common blocking length, primitive
-    tensors, faithful invariant matrices, and sector inequivalence are
-    derived from periodicity. Competing states are not assumed translation
-    invariant.
+    large $n$. Then $h$ has a commutator gap $\gamma>0$.
     This is \cite[Theorem~1.2]{Nachtergaele1996Spectral} for a given
     periodic tensor family.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_block_family_primitive_presentation_exists,thm:sector_separation_bond_transport,thm:blocked_primitive_quasi_local_gap}
-    Block by the product of the positive periods, which equals one for an
-    empty family. Decompose the blocked sectors, remove gauge-phase repeats,
-    and obtain an exact joint primitive presentation at every length.
-    Apply the preceding theorem to the original tensor $T$ and interaction $h$.
+    Block by the product of the periods. Lemma~\ref{thm:periodic_block_family_primitive_presentation} gives the
+    presentation that Lemma~\ref{thm:blocked_primitive_quasi_local_gap} requires.
 \end{proof}
 
 \begin{definition}[Opposite cyclic boundary degree]
@@ -1192,9 +1104,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \cite[Lemma~5]{DeLasCuevas2017Irreducible}.
 \end{definition}
 \begin{proof}\leanok
-    Substitute the cyclic letter identity in each product. For the right
-    product, use the boundary relation at $u-1$. Taking adjoints
-    exchanges the two degree conventions.
+    Substitute the cyclic letter identity, for $XA_i$ with the boundary relation at $u-1$. Adjoints
+    exchange the two degrees.
 \end{proof}
 
 \begin{lemma}[Compression of a cyclic boundary]
@@ -1221,9 +1132,13 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:cyclic_boundary_degree}
-    Orthogonality gives both sides of the boundary relation for $C_n(X)$.
-    Cycle $P_u$ through the trace, use the word relation and idempotence,
-    and sum the resulting terms with $\sum_uP_u=I$.
+    The boundary relation is orthogonality. The word relation moves $P_{u+n}$ around the ring to $P_u$, so
+    $\Gamma_n(C_n(X))$ is
+    \begin{tnmath}
+        \[ \sum_u\; \tn[trace]{ P_u & A & \cdots & A & P_{u+n} & X : matrix, orange }
+            = \sum_u\; \tn[trace]{ P_u & A & \cdots & A & X : matrix, orange } = \Gamma_n(X), \]
+    \end{tnmath}
+    and the same holds for any $Y$ of word degree $n$.
 \end{proof}
 
 \begin{lemma}[Restricted injectivity of the boundary map]
@@ -1259,21 +1174,19 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     are Hermitian orthogonal projections summing to $I$, and
     the length-$n$ word span equals
     $\{Z:\ P_uZ=ZP_{u+n}\text{ for every }u\}$.
-    This is an algebraic criterion for
+    This is a criterion for
     \cite[equations (3.10)--(3.11) and Lemma~5.1]
-    {Nachtergaele1996Spectral}; eventual spanning for a periodic tensor
-    is a separate step.
+    {Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:cyclic_boundary_degree,thm:cyclic_boundary_compression,thm:boundary_injectivity_adjoint_span,thm:ground_space_restriction_overlap,thm:ground_space_grow_back}
-    Write the two sets of one-site restrictions with boundaries $Y_i,Z_j$
-    in $V_{n+1}$. Their overlap gives
-    $\Gamma_n(A_jY_i)=\Gamma_n(Z_jA_i)$.
-    Both boundaries belong to $V_n$, hence $A_jY_i=Z_jA_i$.
-    The left-canonical identity reconstructs the enlarged boundary as
-    $\sum_jA_j^*Z_j$.
-    Under the stated spanning condition, cyclic compression gives
-    the representatives, and the adjoint-span criterion gives injectivity.
+    If the one-site restrictions have boundaries $Y_i,Z_j\in V_{n+1}$,
+    $\Gamma_n(A_jY_i)=\Gamma_n(Z_jA_i)$ on their overlap,
+    \begin{tnmath}
+        \[ \tn[trace]{ Y : mps, orange, bond[black], up=i & A & \cdots & A & A : up=j } = \tn[trace]{ A : up=i & A & \cdots & A & Z : mps, orange, up=j }. \]
+    \end{tnmath}
+    As $\Gamma_n$ is injective on $V_n$, $A_jY_i=Z_jA_i$, and $\sum_jA_j^*Z_j$ is the enlarged boundary. The
+    spanning condition gives representatives by cyclic compression and injectivity by adjoint spans.
 \end{proof}
 
 \begin{definition}[Cyclic matrix degrees]
@@ -1288,7 +1201,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \notag
     \end{align}
     If $P_uA_i=A_iP_{u+1}$, every word of length $n$ belongs
-    to $W_n$. The family need not consist of projections for this conclusion.
+    to $W_n$.
     These degrees describe the cyclic sectors of
     \cite[Lemma~5]{DeLasCuevas2017Irreducible}.
 \end{definition}
@@ -1318,23 +1231,16 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     $P_uA_i=A_iP_{u+1}$, and $\sum_iA_i^*A_i=I$.
     If the words of length $q$ span $W_q$, then the words of
     length $N$ span $W_N$ for every $N\ge q$.
-    This algebraic implication gives the later lengths in the
-    intersection argument of
-    \cite[equations (3.10)--(3.11)]{Nachtergaele1996Spectral};
-    the initial spanning equality is assumed here.
+    This gives the later lengths in the intersection argument of \cite[equations (3.10)--(3.11)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:cyclic_word_degree,thm:cyclic_adjoint_degree}
-    Write $N=q+r$. The left-canonical identity implies
-    $\sum_{|w|=r}A_w^*A_w=I$. For $X\in W_{q+r}$, reconstruct
+    For $N=q+r$ the left-canonical identity gives $\sum_{|w|=r}A_w^*A_w=I$, so for $X\in W_{q+r}$
     \begin{align}
         X=\sum_{|w|=r}(XA_w^*)A_w.
         \notag
     \end{align}
-    Every coefficient $XA_w^*$ belongs to $W_q$, hence is a
-    combination of words of length $q$. The displayed sum is therefore
-    a combination of words of length $q+r$. The reverse inclusion
-    follows from the cyclic degree of each word.
+    Each $XA_w^*\in W_q$ is a combination of words of length $q$.
 \end{proof}
 
 \begin{definition}[Sector matrix embedding]
@@ -1369,15 +1275,12 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \notag
     \end{align}
     and hence belongs to that word span.
-    No positivity of the sector dimensions or tensor normalization is assumed.
     These are the embedded cyclic-sector identities of
     \cite[Lemma~5]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
-    Intertwining propagates along words. Resolve the virtual identity to
-    identify the image of every word tuple. Taking linear spans gives
-    the range inclusion. For a commuting matrix, each compressed term
-    equals $XV_jV_j^*$; summing reconstructs $X$.
+    Intertwining propagates along words, and $\sum_jV_jV_j^*=I$ identifies the image of a word tuple. For
+    commuting $X$ the compressed terms are $XV_jV_j^*$, with sum $X$.
 \end{proof}
 
 \begin{lemma}[Initial spanning of cyclic corners]
@@ -1406,10 +1309,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:embedded_sector_word_span}
-    Every original word has its length as cyclic degree. Conversely $qm$
-    is zero modulo $m$, so a matrix of this degree commutes with every
-    sector support. Apply the embedded-sector lemma, then identify the
-    length-$q$ blocked word span with the original length-$qm$ span.
+    A matrix of degree $qm\equiv0$ commutes with every $V_jV_j^*$. Apply
+    Lemma~\ref{thm:embedded_sector_word_span}; blocked words of length $q$ are original ones of length $qm$.
 \end{proof}
 
 \begin{lemma}[Faithful primitive fixed point at period one]
@@ -1424,10 +1325,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \cite[Equations~(3.1)--(3.2b)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    Period one gives a primitive trace-preserving transfer map and
-    irreducibility of its Kraus family. The primitive Perron--Frobenius
-    theorem gives an invariant matrix $\rho$; irreducibility makes it
-    positive definite.
+    Period one makes the transfer map primitive. The primitive Perron--Frobenius theorem gives $\rho$,
+    positive definite by irreducibility.
 \end{proof}
 
 \begin{lemma}[Primitive cyclic sector resolution]
@@ -1448,11 +1347,10 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \cite[Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    Take the cyclic isometric resolution of the periodic tensor.
-    Each compressed blocked sector has period one, hence admits a faithful
-    primitive invariant matrix. The cyclic sector separation theorem gives
-    pairwise inequivalence. Multiplying the corner identity by the isometry
-    and its adjoint gives the two intertwiners.
+    \uses{thm:period_one_primitive_witness}
+    The sectors of the cyclic isometric resolution have period one, so
+    Lemma~\ref{thm:period_one_primitive_witness} gives $\rho_j$, and cyclic sector separation gives
+    inequivalence. Multiply the corner identity by $V_j$ and $V_j^*$.
 \end{proof}
 
 \begin{lemma}[One-step intersection for a periodic tensor]
@@ -1466,16 +1364,13 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \forall\,n\ge n_0:\ (G_{n+1}(A)\otimes\C^d)\cap(\C^d\otimes G_{n+1}(A))=G_{n+2}(A).
         \notag
     \end{align}
-    The lengths here count original sites, with no divisibility requirement.
     This is the cyclic-sector form of the intersection argument in
     \cite[equations (3.10)--(3.11)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:periodic_cyclic_word_span,thm:cyclic_boundary_intersection}
-    By Lemma~\ref{lem:periodic_cyclic_word_span} the words of every length
-    $n\ge n_0=6D^2$ span exactly the matrices of word degree $n$ for a cyclic
-    resolution of the identity. Restricted boundary injectivity then gives the
-    intersection identity.
+    By Lemma~\ref{lem:periodic_cyclic_word_span} the words of length $n\ge n_0=6D^2$ span the matrices of word
+    degree $n$. Apply Lemma~\ref{thm:cyclic_boundary_intersection}.
 \end{proof}
 
 \begin{definition}[Matrix of the canonical parent interaction]
@@ -1490,10 +1385,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \cite[Lemma~5.1]{Nachtergaele1996Spectral}.
 \end{definition}
 \begin{proof}\leanok
-    Identify matrices with bounded operators in the configuration basis.
-    Under this identification, matrix positive semidefiniteness is equivalent
-    to positivity of the represented operator. Orthogonal projections are
-    positive.
+    In the configuration basis positive semidefinite matrices represent positive operators, such as
+    orthogonal projections.
 \end{proof}
 
 \begin{definition}[Finite Euclidean direct-sum operators]
@@ -1524,11 +1417,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \uses{def:euclidean_fiberwise_operator,lem:right-spectator-extension,thm:ph_spectator_operator_order}
 \end{lemma}
 \begin{proof}\leanok
-    The squared norm is the sum of the squared fiber norms. Applying
-    $\lVert Gx_s\rVert\leq\lVert G\rVert\lVert x_s\rVert$ to every fiber gives
-    the norm bound. The inner-product identity follows by splitting the sum
-    over $I\times S$. Apply the adjoint identity in each fiber to obtain the
-    adjoint formula. Composition, identity, and subtraction hold coordinatewise.
+    Sum $\lVert Gx_s\rVert^2\leq\lVert G\rVert^2\lVert x_s\rVert^2$ over the fibers for the norm bound. The
+    identities hold in each fiber.
 \end{proof}
 
 \begin{lemma}[Covering interval energies and kernels]
@@ -1548,12 +1438,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     exactly in $G_N$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:fixed-volume-prefix-ground-projections-nested,thm:ph_prefix_kernel_free_right_sites,thm:ph_terminal_interval_kernel,thm:open_parent_overlapping_interval_gap}
-    Each interval contains a subset of the positive local terms of $H_N$,
-    and a vector annihilated by a sum of positive terms is annihilated by
-    every term of that sum. This proves the kernel inclusion. The covering
-    condition therefore gives the kernel identity. The boundary-space identity
-    follows by the physical coordinate isometries adjoining free sites.
+    \uses{thm:fixed-volume-prefix-ground-projections-nested,thm:ph_prefix_kernel_free_right_sites,thm:ph_terminal_interval_kernel, thm:open_parent_overlapping_interval_gap}
+    A vector annihilated by a sum of positive terms is annihilated by each. The terms of $H_L$ and $H_T$ are
+    terms of $H_N$, all of them under the covering condition.
 \end{proof}
 
 \begin{lemma}[Finite residue gaps and quotient reconstruction]
@@ -1581,25 +1468,21 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     $G_N$ for every $N\ge R$. Cover $N=Km+Mm+r$ by the aligned prefix
     of length $(K+M)m$ and the terminal interval of length $Mm+r$.
     Assume that, uniformly for $K\ge K_0$ and $0\le r<m$,
-    \begin{align}
-        \|P_{G_N}-P_{G_{(K+M)m}\otimes\C^{d^r}}
-        P_{\C^{d^{Km}}\otimes G_{Mm+r}}\|\le\tfrac12.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \Bigl\| \tn{ G_N : wide=3 & & } - \tn[down={Km,Mm,r}]{ G_{(K+M)m} : wide=2 & & | \\ | & G_{Mm+r} : wide=2 & } \Bigr\|
+            \le \tfrac12, \]
+    \end{tnmath}
+    where each box is the orthogonal projection onto the space it names.
     If the aligned prefix gaps have a common bound $\gamma>0$, the full open
     Hamiltonians have a common bound $\delta>0$. Consequently all
     $N\ge(K_0+M)m$ have a common positive gap.
-    It is the finite-Hamiltonian consequence of the three-interval estimate in
+    This is the finite-Hamiltonian consequence of the three-interval estimate in
     \cite[Lemma~6.1(ii)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:open_cover_energy_kernel,thm:finite_open_residue_gaps,thm:open_interval_gap_transport,thm:open_parent_overlapping_interval_gap}
-    Adjoining free sites preserves each interval gap. Their energies sum to at
-    most twice the full energy, so the two-projection comparison gives the
-    bound $\delta=\min(\gamma,\eta)/16$, where $\eta>0$ is the minimum of the
-    terminal gaps over the residues. The terminal gaps require only finite
-    dimensionality. Writing
-    $N=Km+Mm+r$ by division with remainder covers all $N\ge(K_0+M)m$.
+    \uses{thm:open_cover_energy_kernel,thm:finite_open_residue_gaps,thm:open_interval_gap_transport, thm:open_parent_overlapping_interval_gap}
+    Lemma~\ref{thm:open_parent_overlapping_interval_gap} gives $\delta=\min(\gamma,\eta)/16$, where $\eta>0$ is
+    the minimum of the terminal gaps over the residues.
 \end{proof}
 
 \begin{lemma}[Faithful finite MPS support]
@@ -1616,45 +1499,40 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         G_A(k)\subseteq\ker X.
         \label{eq:faithful_local_mps_support}
     \end{align}
-    Tensor normalization, injectivity, and primitivity are unnecessary.
     This is the finite support characterization used for the faithful
     generators in \cite[Section~3 and the proof of the overlap lemma in
         Section~4]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:primitive_insertion_expectation}
-    Put $C_b=\sum_\sigma X_{b\sigma}A^\sigma$. Expansion and cyclicity of
-    the trace give
-    \begin{align}
-        \operatorname{tr}\rho\,\eta_A(X^*X)
-         & =\sum_b\operatorname{tr}(C_b\rho C_b^*)
-        =\operatorname{tr}\!\left(\rho\sum_b C_b^*C_b\right).
-        \label{eq:faithful_local_square_expansion}
-    \end{align}
-    The sum is positive. Faithfulness of $\rho$ implies that the final
-    trace vanishes precisely when every $C_b$ vanishes. Since
-    $(X\Gamma_k(Y))_b=\operatorname{tr}(C_bY)$ for every boundary matrix
-    $Y$, nondegeneracy of the trace pairing is equivalent to
-    $X\Gamma_k=0$. The range of $\Gamma_k$ is $G_A(k)$.
+    Put $C_b=\sum_\sigma X_{b\sigma}A^\sigma$. Then
+    \begin{tnmath}
+        \[ \tr\rho\;\eta_A(X^*X) = \tn{ ( & A : down & A : down & \rho) \\ & X : wide=2 & & \\ & X^* : gate, orange, wide=2 & & \\ & \bar A : up & \bar A : up & }
+            = \sum_b\tr(C_b\rho C_b^*) = \tr\Bigl(\rho\sum_b C_b^*C_b\Bigr). \]
+    \end{tnmath}
+    As $\rho>0$, this vanishes exactly when every $C_b$ does. Since
+    $(X\Gamma_k(Y))_b=\operatorname{tr}(C_bY)$ for every $Y$, this means $X\Gamma_k=0$, and
+    $\operatorname{ran}\Gamma_k=G_A(k)$.
 \end{proof}
 
 \begin{lemma}[Trace preservation of an isometric corner]
     \label{thm:trace_preserving_isometric_corner}
     \lean{MPTensor.IsLeftCanonical.of_isometry_intertwine}
     \leanok
-    Let $A$ be trace preserving, let $V^*V=I$, and suppose
-    $A_iV=VB_i$ for every letter $i$. Then $B$ is trace preserving.
+    Let $A$ be trace preserving, let $V^*V=I$, and suppose that
+    \begin{tnmath}
+        \[ \tn{ A & V } = \tn{ V & B }. \]
+    \end{tnmath}
+    Then $B$ is trace preserving.
     This is the normalization identity used in the compressed periodic
     sectors of \cite[Section~2.1]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:left_canonical_tensor}
-    Taking products of adjoints in $A_iV=VB_i$ and summing gives
-    \begin{align}
-        \sum_i B_i^*B_i
-        =V^*\left(\sum_i A_i^*A_i\right)V
-        =V^*V=I.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ ( & B \\ & \bar B } = \tn{ ( & V & B \\ & \bar V & \bar B } = \tn{ ( & A & V \\ & \bar A & \bar V }
+            = \tn{ ( & V \\ & \bar V } = \tn{ ( : blue \\ } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Periodic support presentation of faithful normalized generators]
@@ -1681,17 +1559,13 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \label{eq:faithful_periodic_support_presentation}
     \end{align}
     This is a consequence for given normalized faithful generating data
-    in \cite[Section~3]{Nachtergaele1996Spectral}; minimality is not imposed.
+    in \cite[Section~3]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:faithful_stationary_projector_closure,thm:projector_closure_irreducible_corners,thm:trace_preserving_isometric_corner,thm:irreducible_left_canonical_periodic,thm:isometric_sector_ground_space_resolution,thm:block_sum_local_ground_space}
-    Faithful stationarity makes every invariant projection reducing.
-    Decompose into irreducible isometric corners; the identity resolution
-    and positive ambient bond dimension imply that the family is nonempty.
-    Trace preservation passes to each corner. Each normalized irreducible
-    corner therefore has a finite period. The letterwise intertwining
-    identifies the MPS boundary spaces at every length, and the unit-weight
-    direct sum has their joint space.
+    Faithful stationarity makes invariant projections reducing, so $A$ decomposes into irreducible
+    isometric corners, trace preserving and hence of finite period.
+    Lemma~\ref{thm:isometric_sector_ground_space_resolution} gives their joint space.
 \end{proof}
 
 \begin{lemma}[Finite MPS densities and their ranges]
@@ -1709,24 +1583,16 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \label{eq:local_mps_density_support}
     \end{align}
     The trace representation holds for every observable $X$ on $k$ sites.
-    No transfer invariance of $\rho$, injectivity, or primitivity is assumed.
     These finite densities identify the supports for given faithful
     generating data as in
     \cite[Section~3 and the overlap proof in Section~4]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:left_canonical_physical_dimension,thm:primitive_insertion_local_state,thm:faithful_local_mps_support}
-    The physical alphabet is nonempty by the positive physical dimension of a
-    left-canonical tensor on a nonzero bond space. Trace preservation gives
-    $\operatorname{tr}E^k(\rho)=\operatorname{tr}\rho$, so
-    $\eta_A(I_k)=1$. Positivity and complex linearity therefore yield a
-    representing positive density matrix of trace one.
-    For positive $\sigma_k$, zero trace pairing with $X^*X$ is equivalent to
-    $(X^*X)\sigma_k=0$. Since $\ker(X^*X)=\ker X$, this is equivalent to
-    $\operatorname{ran}\sigma_k\subseteq\ker X$. The faithful support criterion
-    identifies the same condition with $G_A(k)\subseteq\ker X$.
-    Testing the two orthogonal-complement projections gives equality of
-    the two subspaces.
+    Trace preservation gives $\eta_A(I_k)=1$, so $\eta_A$ is represented by a density matrix $\sigma_k$. Now
+    $\operatorname{tr}(\sigma_kX^*X)=0$ means $\operatorname{ran}\sigma_k\subseteq\ker X$, and by
+    Lemma~\ref{thm:faithful_local_mps_support} also $G_A(k)\subseteq\ker X$. Take for $X$ the projections onto
+    the two orthogonal complements.
 \end{proof}
 
 \begin{lemma}[Independence from an overlap matrix]
@@ -1765,10 +1631,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:subspace_independence_overlap_matrix}
-    Let $C$ have zero diagonal and all off-diagonal entries equal to one.
-    Choose $\varepsilon=(1+\|C\|)^{-1}$. Then
-    $\|\varepsilon C\|<1$, and the preceding lemma applies whenever
-    the stated pairwise estimate holds.
+    Let $C$ have zero diagonal and off-diagonal entries one, and $\varepsilon=(1+\|C\|)^{-1}$. As
+    $\|\varepsilon C\|<1$, the preceding lemma applies.
 \end{proof}
 
 \begin{lemma}[Independent ambient sums and middle restrictions]
@@ -1792,12 +1656,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     by passing from the coefficient functions to their Euclidean realization.
 \end{lemma}
 \begin{proof}\leanok
-    Independence makes the decomposition into the ambient subspaces unique,
-    so the decompositions from the two sums agree term by term.
-    For the restriction assertion, apply independence after every
-    restriction, then use that the restrictions determine the original vector.
-    The first and last physical restrictions determine all coefficients.
-    The Euclidean realization is a linear isomorphism.
+    Decompositions into the $W_i$ are unique, so those from the two sums agree term by term. Independence
+    pulls back along the $f_t$, as they determine every vector, for instance the first and last physical
+    restrictions.
 \end{proof}
 
 \begin{lemma}[Joint intersection from independent middle spaces]
@@ -1816,17 +1677,13 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         =\sum_i(L_i\cap R_i).
     \end{align}
     This is the geometric step of Nachtergaele,
-    arXiv:cond-mat/9410110, the proposition and equivalence lemma of Section 4; no tensor representation
-    is assumed in this statement.
+    arXiv:cond-mat/9410110, the proposition and equivalence lemma of Section 4.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:independent_ambient_sum_intersection}
-    Both $L_i$ and $R_i$ lie in
-    $\mathbb C^d\otimes G_i\otimes\mathbb C^d$.
-    These ambient spaces are independent because the $G_i$ are.
-    Finite sums commute with adjoining an exterior physical index, as is
-    seen by decomposing each fixed-index coefficient separately.
-    Apply Lemma~\ref{thm:independent_ambient_sum_intersection}.
+    Both $L_i$ and $R_i$ lie in the independent spaces $\mathbb C^d\otimes G_i\otimes\mathbb C^d$, and adjoining
+    a physical index commutes with finite sums. Apply
+    Lemma~\ref{thm:independent_ambient_sum_intersection}.
 \end{proof}
 
 \begin{lemma}[One-step joint ground-space intersection criterion]
@@ -1847,9 +1704,6 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \cap(\mathbb C^d\otimes\mathcal G(n+1))
         =\mathcal G(n+2).
     \end{align}
-    The individual intersection identities and middle independence remain
-    explicit hypotheses. This criterion does not by itself assert the
-    unrestricted intersection theorem for periodic tensor families.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:joint_restriction_intersection_middle_independence}
@@ -1881,9 +1735,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:local_mps_density_support,thm:mps_quasi_local_interval_expectation}
-    The quasi-local state agrees on each consecutive interval with the
-    trace insertion functional. The finite-density support theorem
-    therefore gives the same matrix $\sigma_k$ at every position.
+    On every interval the state is the trace insertion functional; apply
+    Lemma~\ref{thm:local_mps_density_support}.
 \end{proof}
 
 \begin{lemma}[Positive physical dimension of a normalized tensor]
@@ -1910,21 +1763,17 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     let $\rho>0$ satisfy $E_A(\rho)=\rho$. Let $h\geq0$ have range $R>0$,
     and suppose that $\ker H_h(N)=G_A(N)$ for every sufficiently large $N$.
     Then $h$ has a commutator gap $\gamma>0$.
-    Neither irreducibility nor periodicity of $A$, nor translation
-    invariance of the zero-energy states, is assumed. This is a consequence for given
+    This is a consequence for given
     faithful normalized generating data in the setting of
     \cite[Theorem~1.2 and Sections~3,~6]{Nachtergaele1996Spectral}.
-    Constructing such data from an arbitrary GVBS boundary limit remains
-    separate; see
+    See
     \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:left_canonical_physical_dimension,thm:faithful_periodic_ground_space_presentation,thm:periodic_block_family_quasi_local_gap}
-    Normalization implies positive physical dimension. The faithful
-    stationary matrix yields a finite periodic family $B_j$ with
-    $G_A(N)=G_{\bigoplus_jB_j}(N)$ at every length. Hence the same
-    interaction has these joint spaces as its eventual kernels. Applying
-    the periodic-family gap theorem with unit weights gives the commutator gap.
+    By Lemma~\ref{thm:faithful_periodic_ground_space_presentation},
+    $G_A(N)=G_{\bigoplus_jB_j}(N)$ for every $N$ with periodic $B_j$. Apply
+    Lemma~\ref{thm:periodic_block_family_quasi_local_gap} with unit weights.
 \end{proof}
 
 \begin{lemma}[Zero energy of the generated stationary state]
@@ -1936,14 +1785,11 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     be an interaction of positive range whose open-chain kernels equal the
     MPS boundary spaces $G_N(A)$ for all sufficiently large $N$. Then the
     quasi-local state generated by $A$ and $\rho$ has zero local energy for
-    $h$. No primitivity, faithfulness of $\rho$, or purity is assumed
-    \cite[Theorems~1.1--1.2]{Nachtergaele1996Spectral}.
+    $h$. See \cite[Theorems~1.1--1.2]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:eventual_kernel_ground_state_support_iff,thm:mps_quasi_local_expectation_state,thm:mps_support_projection_expectation_one}
-    The restriction of the generated state to a long interval is supported
-    in $G_N(A)$, which is the kernel of the open Hamiltonian there; hence
-    every local interaction term has zero expectation.
+    On a long interval the state is supported in $G_N(A)$, the kernel of the open Hamiltonian.
 \end{proof}
 
 \begin{lemma}[Zero-energy states for faithful stationary generators]
@@ -1965,11 +1811,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:stationary_state_zero_local_energy,thm:faithful_periodic_ground_space_presentation,thm:periodic_block_family_ground_states}
-    The faithful fixed point gives a periodic presentation of the boundary
-    spaces; blocking by a common multiple of the periods yields primitive
-    sectors with faithful fixed points. The classification of the
-    zero-energy face for primitive sectors, carried through the
-    blocking isomorphism of quasi-local algebras, gives both assertions.
+    Lemma~\ref{thm:stationary_state_zero_local_energy} is the first assertion. By
+    Lemma~\ref{thm:faithful_periodic_ground_space_presentation} the boundary spaces belong to a periodic
+    family; apply Lemma~\ref{thm:periodic_block_family_ground_states}.
 \end{proof}
 
 \begin{lemma}[Canonical open kernels from eventual intersections]
@@ -1987,14 +1831,11 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Consequently, if the one-step identity holds at every sufficiently
     large length, there is $R_0>0$ such that the same kernel identity holds
     for every $N\ge R\ge R_0$.
-    The intersection identity is an explicit hypothesis of this criterion.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:ground_space_es,lem:open_chain_iteration_subspace_sequence,thm:open_parent_hamiltonian_window_ground_space,thm:open_ground_space_le_hamiltonian_kernel,rem:cyclic_window_operators}
-    A vector in the Hamiltonian kernel satisfies every contiguous local
-    ground-space constraint. Iterating the one-step intersections enlarges
-    these local spaces to the whole interval. Conversely, every
-    open-boundary vector satisfies every local constraint.
+    A kernel vector lies in every local ground space, hence in $\mathcal G_A(N)$ by iterated one-step
+    intersections.
 \end{proof}
 
 \begin{lemma}[Eventual joint intersection from middle independence]
@@ -2013,10 +1854,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:joint_ground_space_intersection_middle_independence}
-    Finiteness gives one eventual set on which all individual identities
-    hold. Apply the middle-independence criterion on its intersection with
-    the eventual independence set.
+    \uses{thm:joint_ground_space_intersection_middle_independence, thm:joint_restriction_intersection_middle_independence}
+    For large $n$ all identities and the independence hold; apply
+    Lemma~\ref{thm:joint_restriction_intersection_middle_independence}.
 \end{proof}
 
 \begin{lemma}[Observable insertions under a virtual intertwiner]
@@ -2033,17 +1873,18 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     If additionally $V^*V=I$, $\rho=V\sigma V^*$, and
     $\operatorname{tr}\sigma\neq0$, then $\operatorname{tr}\rho=\operatorname{tr}\sigma$ and
     $\eta_{A,\rho}(X)=\eta_{B,\sigma}(X)$.
-    No normalization, stationarity, or positivity is needed for these
-    identities. This concerns the finite insertion formula in
+    This is the finite insertion formula in
     \cite[Section~3]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:physical_observable_transfer,def:primitive_insertion_expectation}
-    Letter intertwining gives $A^\tau V=VB^\tau$ for every word $\tau$.
-    Expanding the insertion as a sum over words proves
-    (\ref{eq:observable_insertion_intertwiner}). When $V^*V=I$, cyclicity
-    gives $\operatorname{Tr}(VZV^*)=\operatorname{Tr}Z$; apply this to both
-    the inserted matrix and the normalization denominator.
+    Intertwining passes to words and, by adjoints, to conjugate words:
+    \begin{tnmath}
+        \[ E_{A,X}(V\sigma V^*) = \tn{ A : down[heavy] & V & \sigma) \\ X : physical[heavy] & & \\ \bar A : up[heavy] & \bar V & }
+            = \tn{ V & B : down[heavy] & \sigma) \\ & X : physical[heavy] & \\ \bar V & \bar B : up[heavy] & } = V E_{B,X}(\sigma)V^*, \]
+    \end{tnmath}
+    which is (\ref{eq:observable_insertion_intertwiner}). If $V^*V=I$,
+    $\operatorname{Tr}(VZV^*)=\operatorname{Tr}Z$ for numerator and denominator.
 \end{proof}
 
 \begin{lemma}[Faithful compression of stationary generating data]
@@ -2072,14 +1913,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:fp_inv_proj,thm:trace_preserving_isometric_corner,thm:observable_insertion_isometric_intertwiner}
-    The stationary support projection $P$ obeys $(I-P)A_iP=0$.
-    Choose $V$ with $V^*V=I$ and $VV^*=P$. Then $PV=V$ gives
-    $A_iV=V(V^*A_iV)$. Compression preserves trace preservation and the
-    stationary equation. Since $P\rho P=\rho$, the compressed matrix is
-    positive definite and expands as $\rho=V\sigma V^*$.
-    Cyclicity gives $\operatorname{Tr}\sigma=\operatorname{Tr}\rho$,
-    whose nonvanishing forces $E>0$. Apply the insertion intertwiner to
-    obtain all finite expectation identities.
+    The support projection $P$ obeys $(I-P)A_iP=0$. For $V^*V=I$ and $VV^*=P$ this gives $A_iV=V(V^*A_iV)$,
+    which preserves normalization and stationarity. Since $P\rho P=\rho$, $\sigma>0$ and $\rho=V\sigma V^*$.
+    Apply Lemma~\ref{thm:observable_insertion_isometric_intertwiner}.
 \end{proof}
 
 \begin{definition}[Corner boundary space]
@@ -2137,11 +1973,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:stationary_support_faithful_generators,thm:isometric_compression_corner_boundary,thm:faithful_local_mps_support,thm:local_mps_density_support}
-    Compress to the support of $\rho$. The compressed data are faithful
-    and have the same finite expectations, so the faithful support
-    theorem and the finite-density theorem apply to them. The boundary
-    space of the compressed tensor is $G_A^P(k)$ by
-    (\ref{eq:isometric_compression_corner_boundary}).
+    Compress to the support of $\rho$ by Lemma~\ref{thm:stationary_support_faithful_generators} and apply
+    Lemmas~\ref{thm:faithful_local_mps_support} and~\ref{thm:local_mps_density_support}. The boundary space is
+    $G_A^P(k)$ by (\ref{eq:isometric_compression_corner_boundary}).
 \end{proof}
 
 \begin{lemma}[Uniform boundary lifts for a periodic tensor]
@@ -2160,12 +1994,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:cyclic_primitive_sector_resolution,thm:primitive_sector_boundary_lift}
-    Write $n=Nm+r$ with $m$ the period of $A$ and $0\leq r<m$. The
-    $m$-fold blocking of $A$ has primitive cyclic sectors, so
-    Lemma~\ref{thm:primitive_sector_boundary_lift} gives a constant $C_r$
-    for each of the finitely many remainders. Take $C=\sum_rC_r$. Since
-    $N=\lfloor n/m\rfloor$ tends to infinity, the bound holds at every
-    sufficiently large $n$.
+    Write $n=Nm+r$ with $m$ the period and $0\leq r<m$. The $m$-fold blocking has primitive cyclic sectors, so
+    Lemma~\ref{thm:primitive_sector_boundary_lift} gives a constant $C_r$ for large $N$. Take $C=\sum_rC_r$.
 \end{proof}
 
 \begin{lemma}[Vanishing overlap of inequivalent periodic boundary spaces]
@@ -2178,8 +2008,6 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     For every $\varepsilon>0$, all sufficiently large $n$ satisfy
     $|\langle x,y\rangle|\leq\varepsilon\|x\|\|y\|$ for every
     $x\in\mathcal G_n(A)$ and $y\in\mathcal G_n(B)$.
-    The statement concerns boundary spaces of generating tensors and does
-    not assert purity of their associated states.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_boundary_uniform_lifts,thm:mixed_boundary_gram_decay,thm:transfer_operator_gap_irr_tp,thm:transfer_operator_gap_rect_irr_tp}
@@ -2198,7 +2026,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \leanok
     A finite family of pairwise gauge and phase inequivalent normalized
     irreducible periodic tensors has independent original-chain boundary
-    spaces at every sufficiently large length. No common period is prescribed.
+    spaces at every sufficiently large length.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_boundary_overlap_decay,thm:asymptotic_subspace_independence}
@@ -2213,23 +2041,19 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \leanok
     Let $(A_j)$ be a finite family of normalized periodic
     tensors with arbitrary periods, and let $\mu_j\ne0$.
-    Assume explicitly that their original middle ground spaces
+    Assume that their original middle ground spaces
     $(\mathcal G_{A_j}(n))_j$ are independent at every sufficiently large
     length $n$. For $T=\bigoplus_j\mu_jA_j$, there exists $R_0>0$ such that
     \begin{align}
         \forall\,N\ge R\ge R_0:\ \ker H_{R,N}^{\mathrm{open}}(T)=\mathcal G_T(N).
     \end{align}
     The family may be empty.
-    This is an independence criterion: its middle-space hypothesis remains
-    explicit and is not an unrestricted periodic-family existence theorem.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_original_intersection,thm:primitive_joint_intersection_from_overlap,thm:canonical_open_kernel_from_eventual_intersection}
-    Each periodic sector has its original one-step intersection identity
-    eventually. Finiteness and the assumed middle independence allow the
-    geometric joint-intersection criterion to combine these identities.
-    Nonzero weights preserve the sum of the sector spaces. Iterating the
-    joint intersections gives the exact canonical kernels.
+    Lemma~\ref{thm:primitive_joint_intersection_from_overlap} combines the one-step intersections of
+    Lemma~\ref{thm:periodic_original_intersection}, as nonzero weights keep the sum of the sector spaces. Apply
+    Lemma~\ref{thm:canonical_open_kernel_from_eventual_intersection}.
 \end{proof}
 
 \begin{lemma}[All-length gap from aligned estimates and residual covers]
@@ -2246,25 +2070,21 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     $M\to\infty$. Then there is $\delta>0$ such that, for every
     $N\geq0$, every nonzero eigenvalue of $H_R^{\mathrm{open}}(N)$ is at
     least $\delta$.
-    All three estimates are given hypotheses of this criterion.
     This is the covering argument of
     \cite[Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:open_residue_cover_gap_criterion, thm:finite_open_residue_gaps,
-        lem:positive-kernel-projection-comparison}
-    Convergence along every selection gives one overlap length at which
-    every exterior choice has projection defect at most $1/2$.
-    Increase that overlap length to lie beyond the aligned-gap threshold
-    and the interaction range. The two-interval comparison gives a common
-    gap at every sufficiently large original length. A positive finite
-    minimum includes the remaining lengths, with their kernels.
+        lem:positive-kernel-projection-comparison, thm:open_parent_overlapping_interval_gap}
+    As the limit holds for every selection, some $M$ beyond the aligned-gap threshold and $R$ has defect at
+    most $1/2$ for all exterior lengths. Apply Lemma~\ref{thm:open_parent_overlapping_interval_gap}; finitely
+    many lengths remain.
 \end{proof}
 
 \begin{lemma}[Canonical interactions depend only on local support]
     \label{lem:canonical_interaction_support_transport}
-    \lean{MPSTensor.toMatrix'_parentInteraction_eq_of_map_groundSpace_eq,
-        MPSTensor.hamiltonian_parentChainInteraction_eq_of_map_groundSpace_eq}
+    \lean{MPSTensor.toMatrix'_parentInteraction_eq_of_groundSpace_eq,
+        MPSTensor.hamiltonian_parentChainInteraction_eq_of_groundSpace_eq}
     \leanok
     If two tensors have the same $R$-site boundary space, their canonical
     interaction matrices agree. For $R>0$, their canonical open Hamiltonians
@@ -2272,19 +2092,16 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:canonical_parent_interaction_matrix}
-    The canonical matrix represents the orthogonal projection onto the
-    local boundary-space complement. Equality of that space therefore gives
-    equality of the matrices and of every sum of their local translates,
-    as in \cite[Lemma~5.1]{Nachtergaele1996Spectral}.
+    The local boundary space determines the projection onto its complement and its translates, as in
+    \cite[Lemma~5.1]{Nachtergaele1996Spectral}.
 \end{proof}
 
 \begin{lemma}[Boundary-space inclusion under an isometric intertwiner]
     \label{thm:isometric_cointertwiner_ground_space_inclusion}
-    \lean{MPSTensor.map_groundSpace_le_of_isometric_cointertwiner}
+    \lean{MPSTensor.groundSpace_le_of_isometric_cointertwiner}
     \leanok
     Suppose that $V^*V=I$ and $V^*A_i=B_iV^*$ for every physical letter.
     Then $\mathcal G_N(B)\subseteq\mathcal G_N(A)$ for every $N\geq0$.
-    No normalization or injectivity assumption is required.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:ground_space_es}
@@ -2305,19 +2122,12 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Suppose that $B$ is a primitive normalized tensor of positive bond
     dimension with a faithful invariant matrix. Then $B,C$ are inequivalent
     up to similarity and phase whenever their bond dimensions agree.
-    The conclusion follows from original-chain separation; separation of
-    compressed corners is not assumed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:isometric_cointertwiner_ground_space_inclusion,thm:periodic_boundary_overlap_decay,thm:blocked_local_ground_space_transport,thm:primitive_representative_support_gauge,thm:primitive_ground_space_map_eventual_inverse_gram_bound}
-    A hypothetical corner gauge relation gives
-    $\mathcal G_N(B)=\mathcal G_N(C)$ at every $N$.
-    For large $N$, primitivity and faithfulness make $\Gamma^B_N$ injective,
-    so $x=\Gamma^B_N(I)$ is nonzero. The two isometries place $x$ in both
-    blocked original spaces. The common physical blocking isometry gives a
-    nonzero $y\in\mathcal G_{NL}(A)\cap\mathcal G_{NL}(A')$.
-    Original-chain overlap decay at coefficient $1/2$ implies
-    $\|y\|^2\leq\tfrac12\|y\|^2$, a contradiction.
+    Otherwise $\mathcal G_N(B)=\mathcal G_N(C)$ for every $N$. For large $N$, $\Gamma^B_N$ is injective, so
+    $x=\Gamma^B_N(I)\neq0$. The isometries carry $x$ to a nonzero
+    $y\in\mathcal G_{NL}(A)\cap\mathcal G_{NL}(A')$, and overlap decay gives $\|y\|^2\leq\tfrac12\|y\|^2$.
 \end{proof}
 
 \begin{lemma}[Finite density supports of a stationary MPS state]
@@ -2344,21 +2154,16 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \operatorname{ran}\tau_k & =G_B(k).
         \label{eq:stationary_state_density_support}
     \end{align}
-    The physical dimension is derived from the compressed normalization.
-    No faithfulness of $\rho$ or primitivity of the generating tensor is
-    required. This concerns given stationary generating data in
+    This concerns given stationary generating data in
     \cite[Section~3]{Nachtergaele1996Spectral} and its finite support
     identification in Section~4; see
     \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:stationary_support_faithful_generators,thm:left_canonical_physical_dimension,thm:faithful_quasi_local_state_density_support,thm:mps_quasi_local_interval_expectation}
-    Support compression gives $E>0$, faithful stationary generators
-    $B,\sigma$, and $\eta_{A,\rho}(X)=\eta_{B,\sigma}(X)$ at every length.
-    Normalization of $B$ implies positive physical dimension. The faithful
-    state has a density $\tau_k$ of range $G_B(k)$ on every translated
-    interval. The interval evaluation formula for the original quasi-local
-    state identifies its restriction with $\eta_{A,\rho}$, proving
+    Lemma~\ref{thm:stationary_support_faithful_generators} gives $B$, $\sigma$ and
+    $\eta_{A,\rho}(X)=\eta_{B,\sigma}(X)$ at every length, and $\varphi$ is $\eta_{A,\rho}$ on intervals.
+    Lemma~\ref{thm:faithful_quasi_local_state_density_support} for $B,\sigma$ gives
     (\ref{eq:stationary_state_density_support}).
 \end{proof}
 
@@ -2370,13 +2175,10 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     nonzero trace and satisfy $E_A(\rho)=\rho$. For every range $R\geq0$,
     the quasi-local state defined by $A,\rho$ belongs to the zero-energy
     face of the canonical interaction determined by $G_A(R)$.
-    No faithfulness or purity is assumed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:canonical_parent_interaction_matrix,thm:mps_quasi_local_parent_ground_state_face_membership,thm:canonical_parent_interaction_is_parent_interaction}
-    The canonical interaction annihilates $G_A(R)$. The finite insertion
-    expectation of every translate of that interaction is consequently zero,
-    so the generated state is a zero-energy state, as in
+    The canonical interaction annihilates $G_A(R)$, so its translates have zero insertion expectation, as in
     \cite[Lemma~5.1]{Nachtergaele1996Spectral}.
 \end{proof}
 
@@ -2390,18 +2192,15 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \begin{align}
         \forall\,N\ge R\ge R_0:\ \ker H_{R,N}^{\mathrm{open}}(T)=\mathcal G_T(N).
     \end{align}
-    No inequivalence or independence of the given sectors is assumed.
     The finite family may be empty. This is the finite periodic-tensor
     presentation of the interaction construction in
     \cite[Section~5]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:gauge_phase_representatives_exact_support,thm:periodic_ground_space_eventual_independence,thm:periodic_family_interaction_independence_criterion,lem:canonical_interaction_support_transport}
-    Select inequivalent periodic representatives without changing any
-    finite joint ground space. Their middle ground spaces are eventually
-    independent, so the joint-intersection criterion constructs exact
-    canonical kernels. Equality of the local support spaces carries
-    the canonical interaction back to the original weighted family.
+    Lemma~\ref{thm:gauge_phase_representatives_exact_support} gives inequivalent representatives with the same
+    ground spaces, hence the same interaction. Their middle ground spaces are eventually independent; apply
+    Lemma~\ref{thm:periodic_family_interaction_independence_criterion}.
 \end{proof}
 
 \begin{lemma}[Preservation of a primitive stationary fixed point]
@@ -2417,12 +2216,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     only the original primitive fixed-point data.
 \end{lemma}
 \begin{proof}\leanok
-    Positive blocking preserves trace preservation, irreducibility, and
-    peripheral primitivity. The same $\rho$ is stationary for every
-    positive power of the transfer map. The complementary fixed-point
-    spectral gap therefore holds at this given stationary matrix.
-    Under a bijective physical relabelling, both the normalization sum
-    and the transfer map are unchanged.
+    Blocking preserves irreducibility and peripheral primitivity, and $\rho$ is stationary for all powers of
+    the transfer map. A relabelling changes neither the normalization sum nor the transfer map.
 \end{proof}
 
 \begin{lemma}[Equality of quasi-local MPS expectations]
@@ -2435,16 +2230,13 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     $\eta_{A,\rho}(X)=\eta_{B,\sigma}(X)$ for every observable at every
     finite length, then their continuous quasi-local expectation
     functionals satisfy $\omega_{A,\rho}=\omega_{B,\sigma}$.
-    Faithfulness and purity are unnecessary. This concerns the generating
+    This concerns the generating
     expectations in \cite[Section~3]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mps_finite_region_expectation,def:mps_compatible_local_state,thm:mps_quasi_local_expectation_state,thm:qca_compatible_state_extension}
-    Embed any finite region into its canonical containing interval.
-    Its expectation is the insertion value of that interval observable,
-    so the two finite-region functionals agree. Uniqueness of continuous
-    extension from the finite-region algebras gives equality on the
-    quasi-local algebra.
+    On the interval containing a finite region both functionals are insertion values and agree; continuous
+    extensions are unique.
 \end{proof}
 
 \begin{lemma}[Stationary support compression preserves the quasi-local state]
@@ -2464,17 +2256,13 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \end{align}
     The physical dimension is positive, and the continuous
     functionals agree: $\omega_{A,\rho}=\omega_{B,\sigma}$.
-    No purity or minimality is assumed. This is a consequence for given
+    This is a consequence for given
     stationary generating data in \cite[Section~3]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:stationary_support_faithful_generators,thm:left_canonical_physical_dimension,thm:quasi_local_mps_expectation_equality}
-    Compress the generators and stationary matrix to their stationary
-    support. The compressed bond dimension is positive, and normalization
-    of $B$ implies positive physical dimension. All finite insertion
-    expectations agree under compression, so
-    Lemma~\ref{thm:quasi_local_mps_expectation_equality} identifies their
-    continuous extensions.
+    Compress by Lemma~\ref{thm:stationary_support_faithful_generators}, which keeps the finite expectations,
+    and apply Lemma~\ref{thm:quasi_local_mps_expectation_equality}. As $B$ is normalized, $d>0$.
 \end{proof}
 
 \begin{lemma}[Physical residual-cover limit from primitive sectors]
@@ -2488,24 +2276,19 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         V_j^*V_j=I,\qquad \sum_jV_jV_j^*=I,\qquad
         A^{[L]}_iV_j=V_j(B_j)_i.
     \end{align}
-    For $N=KL+ML+r$, let $P_N$ project
-    onto $\mathcal G_A(N)$, let $P_{\mathrm L}$ project onto
-    $\mathcal G_A(KL+ML)\otimes\mathcal H_r$, and let
-    $P_{\mathrm R}$ project onto
-    $\mathcal H_{KL}\otimes\mathcal G_A(ML+r)$.
+    For $N=KL+ML+r$, let $P_N$, $P_{\mathrm L}$ and $P_{\mathrm R}$ be the orthogonal projections
+    onto $\mathcal G_A(N)$, onto $\mathcal G_A(KL+ML)$ on the first $KL+ML$ sites, and onto
+    $\mathcal G_A(ML+r)$ on the last $ML+r$ sites.
     Along every filter for which $M\to\infty$, with $K,r$ arbitrary,
-    \begin{align}
-        \|P_N-P_{\mathrm L}P_{\mathrm R}\|\longrightarrow0.
-    \end{align}
-    No periodicity assumption on $A$ is imposed.
+    \begin{tnmath}
+        \[ \Bigl\| \tn{ P_N : wide=3 & & } - \tn[down={KL,ML,r}]{ P_{\mathrm L} : wide=2 & & | \\ | & P_{\mathrm R} : wide=2 & } \Bigr\|
+            \longrightarrow 0. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:primitive_sector_projection_defect}
-    The words of $A$ of length $ML$ act on the sectors as the words of
-    length $M$ of the $B_j$, and the words of length $KL$ preserve the
-    sectors. This is the hypothesis of
-    Lemma~\ref{thm:primitive_sector_projection_defect}, whose bound is
-    uniform in $K$ and $r$.
+    Apply Lemma~\ref{thm:primitive_sector_projection_defect}, uniform in $K$ and $r$: words of length $ML$ act
+    as the length-$M$ words of the $B_j$, and those of length $KL$ preserve the sectors.
 \end{proof}
 
 \begin{lemma}[All-length gap criterion from a primitive resolution]
@@ -2518,16 +2301,11 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     nonzero eigenvalues at all sufficiently large lengths divisible by $L$.
     Then there is $\delta>0$ such that, for every $N$, every nonzero
     eigenvalue of $H_{R,N}^{\mathrm{open}}(A)$ is at least $\delta$.
-    Exact kernels and the aligned gap remain explicit assumptions of
-    this criterion. The conclusion uses the kernel also at
-    volumes shorter than the interaction range.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_residual_cover_limit_primitive_resolution,thm:aligned_residue_cover_gap_limit}
-    The first theorem gives the residual-cover limit uniformly along
-    all prefix and tail selections. The aligned-cover criterion gives
-    an eventual original-length gap. A positive minimum over the
-    remaining finite set of volumes gives one bound at every length.
+    Lemma~\ref{thm:physical_residual_cover_limit_primitive_resolution} gives the limit that
+    Lemma~\ref{thm:aligned_residue_cover_gap_limit} requires.
 \end{proof}
 
 \begin{lemma}[Coordinate resolution of a finite direct sum]
@@ -2549,10 +2327,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     decomposition in \cite{Cirac2016MPDO_arXiv}, Section~II.
 \end{lemma}
 \begin{proof}\leanok
-    The unflattened coordinate inclusions resolve the identity of the dependent
-    direct sum and intertwine every block diagonal matrix with its selected
-    block. Carry these identities through the common coordinate equivalence.
-    For a single summand the last identity gives
+    The inclusions resolve the identity and intertwine block diagonal matrices with their blocks. For a single summand of weight one
     $J_1^*T_iJ_1=A_1^iJ_1^*J_1=A_1^i$.
 \end{proof}
 
@@ -2576,11 +2351,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:cyclic_primitive_sector_resolution,thm:distinct_periodic_corner_separation,thm:primitive_stationary_witness_transport}
-    Write $L=mq$. Power each minimum-period primitive sector by $q$ and identify
-    the iterated physical alphabet with the $L$-site alphabet. This preserves
-    the stationary matrices and both intertwiners. Separation of the powered
-    sectors follows by applying original-chain separation to the distinct
-    period-one sectors.
+    For $L=mq$, power each sector of Lemma~\ref{thm:cyclic_primitive_sector_resolution} by $q$, which keeps the
+    stationary matrices and both intertwiners. Lemma~\ref{thm:distinct_periodic_corner_separation} for the
+    period-one sectors gives inequivalence.
 \end{proof}
 
 \begin{lemma}[The open interaction sum on short chains]
@@ -2589,7 +2362,6 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \leanok
     Let $h$ be a matrix on an $R$-site interval. Its sum over all
     nonwrapping windows vanishes when the chain length satisfies $N<R$.
-    No positivity assumption on $h$ is needed.
     This is the empty-sum convention in \cite{Nachtergaele1996Spectral},
     equation~\textup{(3.12)}.
 \end{lemma}
@@ -2619,12 +2391,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:powered_cyclic_primitive_resolution,thm:distinct_periodic_corner_separation,thm:block_inclusion_coordinate_resolution}
-    Choose the powered cyclic resolution of each original tensor and
-    compose its isometries with the coordinate inclusions of the direct sum.
-    The inclusions resolve the identity and preserve both intertwiners.
-    Within one original tensor, separation is part of the powered resolution;
-    between different original tensors, it follows from original-chain angle
-    decay.
+    Compose the isometries of Lemma~\ref{thm:powered_cyclic_primitive_resolution} for each $A_j$ with the
+    coordinate inclusions, which keeps both intertwiners. Sectors of one $A_j$ are inequivalent by that
+    lemma, those of different ones by Lemma~\ref{thm:distinct_periodic_corner_separation}.
 \end{proof}
 
 \begin{lemma}[Positive canonical interaction from exact open kernels]
@@ -2640,9 +2409,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:canonical_parent_interaction_matrix}
-    The canonical orthogonal-complement projection is positive. Its
-    configuration-basis matrix represents the same local operator,
-    hence gives the same open Hamiltonian and kernel at every volume.
+    The canonical projection is positive, and its configuration-basis matrix gives the same open
+    Hamiltonians.
 \end{proof}
 
 \begin{lemma}[Transfer of canonical gaps to an eventual-kernel interaction]
@@ -2656,18 +2424,12 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     $\ker H_h(N)=\mathcal G_A(N)$ for all sufficiently large $N$.
     Then there exists $\gamma>0$ such that, for every $N\ge0$, every
     nonzero eigenvalue of $H_h(N)$ is at least $\gamma$.
-    No local kernel condition or tensor injectivity is imposed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:positive-kernel-projection-comparison,lem:open_parent_range_comparison}
-    Choose $W\ge R$ large enough for both kernel identities and the canonical
-    gap. Positivity and finite dimensionality give
-    $H_h(W)\ge\kappa P_{\mathcal G_A(W)^\perp}$ with $\kappa>0$.
-    Sum this comparison over all $W$-site windows. Their multiplicity is at most
-    $W-R+1$, so the canonical gap $\delta_W$ gives the positive bound
-    $\kappa\delta_W/(W-R+1)$ on all $N\ge W$.
-    Take its minimum with the finitely many positive gaps at $N<W$, each
-    measured above the kernel.
+    Let $W\ge R$ be large enough for both kernel identities and the canonical gap $\delta_W$. Then
+    $H_h(W)\ge\kappa P_{\mathcal G_A(W)^\perp}$ with $\kappa>0$. Summed over the $W$-site windows, which contain a
+    term at most $W-R+1$ times, this gives the lower bound $\kappa\delta_W/(W-R+1)$ for $N\ge W$; finitely many volumes remain.
 \end{proof}
 
 \begin{definition}[Physical matrix slices of a given map]
@@ -2690,24 +2452,17 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         MPSTensor.isLeftCanonical_tensorOfPhysicalIsometry,
         MPSTensor.physicalIsometry_heisenbergInsertion}
     \leanok
-    For the preceding slices,
-    \begin{align}
-        \sum_iA_i^*A_i   & =V^*V,
-        \\
-        V^*(X\otimes B)V & =\sum_{i,j}X_{ij}A_i^*BA_j
-        \quad(X\in M_d(\mathbb C),\ B\in M_D(\mathbb C)).
-    \end{align}
-    Thus an isometry gives trace-preserving normalized tensor matrices.
-    The insertion identity holds for any given $V$, without an isometry
-    assumption. No dimension, stationarity, or faithfulness assumption is
-    needed. This identifies the one-site coordinates of
+    For the preceding slices, $X\in M_d(\mathbb C)$ and $B\in M_D(\mathbb C)$,
+    \begin{tnmath}
+        \[ \sum_iA_i^*A_i = V^*V, \qquad
+            V^*(X\otimes B)V = \tn{ (B : matrix, orange, bond[black] & A : down \\ & X \\ & \bar A : up }. \]
+    \end{tnmath}
+    Thus an isometry gives trace-preserving normalized tensor matrices. These are the one-site coordinates of
     \cite[equation~(3.5)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:supplied_physical_isometry_tensor}
-    Expand the matrix products in physical and virtual coordinates.
-    The normalization is the Gram matrix of $V$. Permuting the finite sums
-    in the insertion gives the displayed two-sided Kraus expression.
+    In coordinates the first identity is the Gram matrix of $V$, and the second permutes finite sums.
 \end{proof}
 
 \begin{lemma}[Trace duality of the one-site insertion]
@@ -2717,25 +2472,22 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \leanok
     Identify configurations on one site with their physical letter. For
     any tensor $A$, its one-site physical observable transfer is
-    \begin{align}
-        E_X(\rho) & =\sum_{i,j}X_{ij}A_j\rho A_i^*.
-    \end{align}
-    For the slices of $V$, this is trace-dual to the preceding Heisenberg
+    \begin{tnmath}
+        \[ E_X(\rho) = \tn{ A : down & \rho) \\ X & \\ \bar A : up & }. \]
+    \end{tnmath}
+    For the slices of $V$ and all matrices $X,B,\rho$, this is trace-dual to the preceding Heisenberg
     insertion:
     \begin{align}
         \operatorname{Tr}\bigl(\rho V^*(X\otimes B)V\bigr)
          & =\operatorname{Tr}\bigl(B E_X(\rho)\bigr).
     \end{align}
-    The matrices $X,B,\rho$ are arbitrary. These identities neither
-    construct a given isometry from arbitrary GVBS data nor identify
-    multi-site expectations with a particular ordering of source sites.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:supplied_isometry_heisenberg_insertion}
-    Reindex the one-site configuration sum by its unique physical letter.
-    Cyclicity of the trace turns each term
-    $X_{ij}\operatorname{Tr}(\rho A_i^*BA_j)$ into
-    $X_{ij}\operatorname{Tr}(BA_j\rho A_i^*)$.
+    Both sides are the closed contraction
+    \begin{tnmath}
+        \[ \tn{ (B : matrix, orange, bond[black] & A : down & \rho) \\ & X & \\ & \bar A : up & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Uniform open gaps for faithful stationary generators]
@@ -2757,11 +2509,10 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:faithful_periodic_ground_space_presentation,thm:periodic_family_uniform_original_open_gap,lem:canonical_interaction_support_transport}
-    Decompose the faithful stationary tensor into a finite periodic family,
-    with equality of the boundary spaces at every length. The uniform family
-    gap gives a common range threshold. Equality of the local support spaces
-    identifies the canonical interactions and all their open Hamiltonians.
-    Carry the exact kernels and the norm gap through these identities.
+    By Lemma~\ref{thm:faithful_periodic_ground_space_presentation}, $A$ has the boundary spaces of a finite
+    periodic family, hence the same canonical Hamiltonians by
+    Lemma~\ref{lem:canonical_interaction_support_transport}. Apply
+    Lemma~\ref{thm:periodic_family_uniform_original_open_gap}.
 \end{proof}
 
 \begin{lemma}[One faithful parent interaction with both gaps]
@@ -2776,16 +2527,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \forall\,N\geq0,\ v\perp\ker H_h(N):\ \delta\|v\|\leq\|H_h(N)v\|.
     \end{align}
     The generated stationary state belongs to the zero-energy face of $h$.
-    The interaction $h$ has the commutator gap $\gamma$. No purity of the generated
-    stationary state is assumed. This is the given generating-data case of
+    The interaction $h$ has the commutator gap $\gamma$. This is the given generating-data case of
     \cite{Nachtergaele1996Spectral}, Theorems~1.1--1.2 and Section~6.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:faithful_generators_uniform_open_gap,lem:positive_canonical_interaction_exact_open_kernels,thm:canonical_parent_generated_state,thm:faithful_generators_quasi_local_gap}
-    Choose the canonical interaction at the uniform threshold. The first theorem
-    gives its exact kernels and finite-volume gap. The generated state has zero
-    energy for this canonical interaction. Its eventual exact kernel identity
-    also gives the common commutator gap in every pure zero-energy state.
+    Take the canonical interaction at the threshold of Lemma~\ref{thm:faithful_generators_uniform_open_gap}.
+    The generated state has zero energy by Lemma~\ref{thm:canonical_parent_generated_state}, and
+    Lemma~\ref{thm:faithful_generators_quasi_local_gap} gives $\gamma$.
 \end{proof}
 
 \begin{lemma}[Uniform original-length open gaps for periodic families]
@@ -2802,23 +2551,18 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     and there exists $\delta_R>0$ such that, for every $N\ge0$, every
     nonzero eigenvalue of $H_{R,N}^{\mathrm{open}}(T)$ is at least
     $\delta_R$.
-    The finite family may be empty. No inequivalence, invariant matrix,
-    primitive presentation, interaction, or kernel identity is given.
+    The finite family may be empty.
     The eigenvalue bound also holds when $N<R$.
-    This is the finite periodic-tensor presentation of the gap theorem;
-    the passage from general GVBS data to such a presentation remains
-    separate.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_family_canonical_interaction,thm:gauge_phase_representatives_exact_support,thm:periodic_family_literal_primitive_resolution,thm:all_length_gap_primitive_resolution_criterion,thm:periodic_block_family_aligned_gap_of_dvd,lem:canonical_interaction_support_transport}
-    Select inequivalent representatives without changing any finite
-    ground space. If the selected family is nonempty, a common period
-    multiple gives a primitive isometric resolution and exact
-    orthogonal tail Gram projections. The aligned finite gap and the
-    residual-cover limit extend the gap to every original length.
-    For an empty selected family, the aligned theorem applies with
-    blocking length one. Equality of local supports carries the
-    canonical gap to the original weighted family.
+    Lemmas~\ref{thm:gauge_phase_representatives_exact_support}
+    and~\ref{lem:canonical_interaction_support_transport} reduce to inequivalent tensors.
+    Lemma~\ref{thm:periodic_family_canonical_interaction} gives the kernels and
+    Lemma~\ref{thm:periodic_block_family_aligned_gap_of_dvd} the gap at multiples of a common period, one for
+    an empty family. By the primitive resolution of
+    Lemma~\ref{thm:periodic_family_literal_primitive_resolution},
+    Lemma~\ref{thm:all_length_gap_primitive_resolution_criterion} extends it to every length.
 \end{proof}
 
 \begin{theorem}[A periodic-family interaction with finite and infinite gaps]
@@ -2836,11 +2580,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:periodic_family_uniform_original_open_gap,lem:positive_canonical_interaction_exact_open_kernels,thm:periodic_block_family_quasi_local_gap}
-    Choose any range at the canonical threshold and use its canonical
-    local projection matrix. The all-length canonical norm gap transfers
-    to the matrix interaction sum, including short volumes. The exact
-    kernels give the eventual-kernel hypothesis of the original-chain
-    periodic-family commutator theorem.
+    Take the canonical projection matrix at a range of
+    Lemma~\ref{thm:periodic_family_uniform_original_open_gap}, which gives the kernels and $\delta$.
+    Lemma~\ref{thm:periodic_block_family_quasi_local_gap} gives $\gamma$.
 \end{proof}
 
 \begin{theorem}[Constructed finite and infinite gaps for stationary MPS states]
@@ -2874,10 +2616,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \end{align}
     Here $\mathcal F_h$ denotes the normalized positive states with zero
     expectation of every translate of $h$, and $h$ has the commutator gap
-    $\gamma$. The generated state may be mixed;
-    neither its purity nor translation invariance of the competing
-    states is required. The finite kernels are $G_B(N)$; equality with
-    $G_A(N)$ is not asserted.
+    $\gamma$. The generated state may be mixed.
 
     This is a consequence for given stationary generating data in
     \cite[Section~3]{Nachtergaele1996Spectral}; see
@@ -2885,12 +2624,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:stationary_support_quasi_local_state_equality,thm:faithful_generators_constructed_finite_quasi_local_gap}
-    Compress the stationary matrix to its support. This gives normalized
-    faithful stationary generators for the same quasi-local state.
-    Apply the constructed parent-interaction theorem to those generators.
-    Equality of the state functionals transfers zero-energy membership
-    to the original generated state. The interaction, its exact kernels,
-    its uniform finite-volume gap, and its common commutator gap are retained.
+    Lemma~\ref{thm:stationary_support_quasi_local_state_equality} gives $B$ and $\sigma$. Apply
+    Lemma~\ref{thm:faithful_generators_constructed_finite_quasi_local_gap} to them.
 \end{proof}
 
 \begin{lemma}[Finite gaps for a given faithful parent interaction]
@@ -2909,10 +2644,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:faithful_periodic_ground_space_presentation,thm:periodic_family_given_interaction_uniform_open_gap}
-    By Lemma~\ref{thm:faithful_periodic_ground_space_presentation}, $A$ has the
-    same local spaces, at every length, as a finite sum of periodic tensors.
-    The hypothesis on $h$ is therefore the one of
-    Lemma~\ref{thm:periodic_family_given_interaction_uniform_open_gap}.
+    By Lemma~\ref{thm:faithful_periodic_ground_space_presentation}, $A$ has the local spaces of a finite sum
+    of periodic tensors. Apply Lemma~\ref{thm:periodic_family_given_interaction_uniform_open_gap}.
 \end{proof}
 
 \begin{definition}[Reversed physical product of one-site observables]
@@ -2943,23 +2676,17 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
          & =\operatorname{Tr}\bigl(E_{X_n\otimes\cdots\otimes X_1}(\rho)\bigr).
     \end{align}
     Here $E$ is the physical observable transfer with forward matrix words.
-    The equality includes $n=0$. It holds in particular for an isometry,
-    whose slices satisfy $\sum_iA_i^*A_i=I$; neither normalization,
-    positivity, nor stationarity is needed for the trace identity itself.
+    The equality includes $n=0$. If $V$ is an isometry, its slices satisfy $\sum_iA_i^*A_i=I$.
     This is the explicit order relation for the given representation in
-    \cite[equations~(3.4)--(3.5)]{Nachtergaele1996Spectral}, and makes no
-    assertion that arbitrary GVBS boundary data have this representation.
+    \cite[equations~(3.4)--(3.5)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:source_reversed_product_observable,thm:supplied_isometry_insertion_trace_duality,lem:ldp_observable_transfer_products}
-    Induct on the list, allowing an arbitrary matrix $\rho$. Trace duality
-    moves the first Heisenberg insertion to $E_{X_1}(\rho)$.
-    The induction hypothesis then gives
-    $\operatorname{Tr}(E_{O_{\mathrm{rev}}(X_2,\ldots,X_n)}
-        (E_{X_1}(\rho)))$.
-    The inserted-transfer product identity identifies this with the
-    expectation of $O_{\mathrm{rev}}(X_2,\ldots,X_n)\otimes X_1$.
-    At the empty list, both expressions are $\operatorname{Tr}\rho$.
+    As $F_{X_1}$ stands next to $\rho$ and $F_{X_n}$ next to the identity, both sides are
+    \begin{tnmath}
+        \[ \tn{ ( & A : down & \cdots & A : down & A : down & \rho) \\ & X_n & & X_2 & X_1 & \\ & \bar A : up & \cdots & \bar A : up & \bar A : up & } \]
+    \end{tnmath}
+    by Lemma~\ref{thm:supplied_isometry_insertion_trace_duality}, once for each site.
 \end{proof}
 
 \begin{lemma}[Given-interaction open gaps for a periodic family]
@@ -2973,20 +2700,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     sufficiently large $N$.
     Then there exists $\delta>0$ such that, at every original volume $N$,
     every nonzero eigenvalue of $H_N(h)$ is at least $\delta$.
-    The kernel is used also on short intervals. No local-kernel
-    identity at range $R$, lower bound on $R$, sector
-    separation, stationary matrix, or finite gap is given.
+    The range $R$ is arbitrary.
     The finite family may be empty. This is the given-interaction conclusion
     of \cite[Theorem~1.2]{Nachtergaele1996Spectral} for a given periodic
     tensor family.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_family_uniform_original_open_gap,thm:canonical_gap_to_eventual_kernel_interaction}
-    The canonical interactions have exact kernels and uniform gaps at
-    every sufficiently large range. Choose one long interval on which
-    both the canonical and given interaction kernels equal the MPS
-    space. Finite-dimensional positivity bounds the excitation projection
-    below the given Hamiltonian. The window comparison transfers the
-    canonical gap, and a positive minimum includes the remaining short
-    volumes above their kernels.
+    The canonical interactions have exact kernels and uniform gaps at all large ranges by
+    Lemma~\ref{thm:periodic_family_uniform_original_open_gap}. Apply
+    Lemma~\ref{thm:canonical_gap_to_eventual_kernel_interaction}.
 \end{proof}

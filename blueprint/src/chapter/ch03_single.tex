@@ -1,54 +1,47 @@
 \chapter{The Fundamental Theorem for injective tensors}\label{ch:single}
 
-An injective MPS tensor that generates the same matrix-product vectors as a
-second tensor of equal bond dimension is conjugate to
-it~\cite[Corollary~IV.5]{Cirac2021Matrix}: there is an invertible~$X$ with
-$B^i = X A^i X^{-1}$ for every physical index~$i$. The argument is purely
-algebraic. Equality of the matrix-product vectors gives $\tr(A^w)=\tr(B^w)$ for
-every word~$w$; the length-two and length-three traces produce a linear map~$T$
-with $T(A^i)=B^i$ that is multiplicative and nonzero; a nonzero multiplicative
-endomorphism of the simple algebra~$\MN{D}$ is a unital automorphism; and by
-Skolem--Noether every automorphism of~$\MN{D}$ is conjugation by an
-invertible~$X$. Evaluating at~$A^i$ closes the proof. The same conjugation, one
-normal block at a time, is the central step of the multi-block theorem in
-Chapter~\ref{ch:ft_proof}.
+\begin{tntensors}
+    \tndeclare{A,T(A)}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{X,M,N,T(M),T(N),T(MN)}{matrix}
+\end{tntensors}
+If an injective tensor generates the same matrix product vectors as a second tensor of equal bond dimension, then the two
+are gauge equivalent~\cite[Corollary~IV.5]{Cirac2021Matrix}:
+\begin{tnmath}
+    \[ \tn[trace]{ A & \cdots & A } = \tn[trace]{ B & \cdots & B } \quad\text{for all } N
+        \qquad\Longrightarrow\qquad \tn{ B } = \tn{ X & A & X^{-1} } \]
+\end{tnmath}
+The rings of two and of three tensors give a linear map~$T$ with $T(A^i)=B^i$ that is
+multiplicative and not zero. Such an endomorphism of the simple algebra~$\MN{D}$ is an automorphism, and by the
+Skolem--Noether theorem it is the conjugation by an invertible matrix~$X$. Chapter~\ref{ch:ft_proof} uses the same argument
+for one normal block at a time.
 
 \section{The multiplicative linear extension}
-
-Nondegeneracy of the trace pairing on $\MN{D}$ is a generic algebra fact,
-proved in the companion quantum-channel volume~\cite[``Nondegeneracy of the trace pairing'']{QICLean2026Blueprint}.
 
 \begin{lemma}[Same matrix-product vectors give trace agreement]\label{lem:same_mpv_trace}
     \lean{MPTensor.SameMPV.trace_evalWord}
     \leanok
     \uses{def:same_mpv,def:eval_word}
-    If $A$ and $B$ generate the same matrix-product vectors, then
-    $\tr(A^w) = \tr(B^w)$ for every word~$w$.
+    If $A$ and $B$ generate the same matrix product vectors, then for every word~$w$
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up[heavy]=w } = \tn[trace]{ B : up[heavy]=w } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:mpv}
-    By (\ref{eq:mps_mpv_component}), the configuration $\sigma = w$ gives
-    $V^{(|w|)}(A)_w = \tr(A^w)$. Equality of the matrix-product vectors gives
-    $V^{(N)}(A) = V^{(N)}(B)$ for all~$N$, so
-    $\tr(A^w) = \tr(B^w)$.
+    Take the configuration $\sigma = w$ in (\ref{eq:mps_mpv_component}).
 \end{proof}
-
-The trace pairing against the family $\{A^i\}$ connects word traces to the
-algebra structure of $\MN{D}$.
 
 \begin{definition}[Trace pairing map]\label{def:trace_pairing_map}
     \lean{MPSTensor.traceMulRightPi}
     \leanok
     \uses{def:mps_tensor}
-    For a tensor~$A$, the trace pairing map $\Phi_A : \MN{D} \to \C^d$ is
-    defined by
-    \begin{align}
-        \Phi_A(M)_i
-         & = \tr(M A^i).
-        \label{eq:single_trace_pairing}
-    \end{align}
+    The trace pairing map $\Phi_A:\MN{D}\to\C^d$ of a tensor~$A$ is
+    \begin{tnmath}
+        \[ \Phi_A(M)_i = \tn[trace]{ M & A : up=i } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The trace pairing map is injective for injective tensors]%
@@ -61,10 +54,12 @@ algebra structure of $\MN{D}$.
 
 \begin{proof}
     \leanok
-    If $\Phi_A(M) = 0$, then (\ref{eq:single_trace_pairing}) gives
-    $\tr(M A^i) = 0$ for every~$i$. The $\{A^i\}$ span $\MN{D}$, so
-    $\tr(M N) = 0$ for all~$N$, and $M = 0$ by
-    the corresponding theorem in the companion quantum-channel volume~\cite[``Nondegeneracy of the trace pairing'']{QICLean2026Blueprint}.
+    The $A^i$ span $\MN{D}$, so
+    \begin{tnmath}
+        \[ \tn[trace]{ M & A } = 0 \qquad\Longrightarrow\qquad \tn[trace]{ M & N } = 0 \quad\text{for all } N, \]
+    \end{tnmath}
+    and $M=0$, since the trace pairing is nondegenerate~\cite[``Nondegeneracy of the trace
+    pairing'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Injectivity transfers across a range inclusion]%
@@ -78,12 +73,8 @@ algebra structure of $\MN{D}$.
 
 \begin{proof}
     \leanok
-    By rank--nullity, $\ker \Phi = \{0\}$ gives
-    $\dim \range \Phi = \dim V$, and the range inclusion gives
-    \begin{align}
-        \dim V & = \dim \range \Phi \le \dim \range \Psi \le \dim V.
-        \notag
-    \end{align}
+    By rank--nullity,
+    $\dim V = \dim \range \Phi \le \dim \range \Psi \le \dim V$,
     so $\dim \range \Psi = \dim V$ and $\ker \Psi = \{0\}$.
 \end{proof}
 
@@ -91,66 +82,44 @@ algebra structure of $\MN{D}$.
     \lean{MPSTensor.linearExtension_exists_unique}
     \leanok
     \uses{def:injective,def:same_mpv}
-    If $A$ is injective and $A$, $B$ generate the same matrix-product vectors,
-    then there is a unique linear map $T : \MN{D} \to \MN{D}$ with
-    $T(A^i) = B^i$ for all~$i$.
+    If $A$ is injective and $A$, $B$ generate the same matrix product vectors, then there is a unique linear map
+    $T:\MN{D}\to\MN{D}$ with $T(A^i)=B^i$ for all~$i$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:trace_pairing_injective,lem:same_mpv_trace,lem:injectivity_transfer}
-    Length-two trace agreement gives $\Phi_A(A^i) = \Phi_B(B^i)$ for every~$i$.
-    The $\{A^i\}$ span $\MN{D}$, so $\range \Phi_A \subseteq
-        \range \Phi_B$. With $\ker \Phi_A = \{0\}$
-    (Lemma~\ref{thm:trace_pairing_injective}),
-    Lemma~\ref{lem:injectivity_transfer} gives $\ker \Phi_B = \{0\}$. Choosing a
-    left inverse $g$ of~$\Phi_B$ and setting $T = g \circ \Phi_A$ gives
-    \begin{align}
-        T(A^i) & = g(\Phi_A(A^i)) = g(\Phi_B(B^i)) = B^i.
-        \notag
-    \end{align}
-    Uniqueness holds because the $\{A^i\}$ span $\MN{D}$.
+    Since
+    \begin{tnmath}
+        \[ \Phi_A(A^i)_j = \tn[trace]{ A : up=i & A : up=j } = \tn[trace]{ B : up=i & B : up=j } = \Phi_B(B^i)_j \]
+    \end{tnmath}
+    and the $A^i$ span $\MN{D}$, $\range\Phi_A\subseteq\range\Phi_B$, so $\ker\Phi_B=\ker\Phi_A=\{0\}$ by
+    Lemmas~\ref{thm:trace_pairing_injective} and~\ref{lem:injectivity_transfer}. With a left inverse $g$
+    of~$\Phi_B$, $T=g\circ\Phi_A$ has $T(A^i)=g(\Phi_B(B^i))=B^i$, which determines it.
 \end{proof}
 
 \begin{lemma}[The linear extension is multiplicative]\label{thm:linear_ext_mul}
     \lean{MPSTensor.linearExtension_mul}
     \leanok
     \uses{def:injective,def:same_mpv}
-    Under the hypotheses of Lemma~\ref{thm:linear_ext}, the map~$T$ satisfies
-    $T(MN) = T(M) T(N)$ for all $M, N \in \MN{D}$.
+    Under the hypotheses of Lemma~\ref{thm:linear_ext}, for all $M,N\in\MN{D}$
+    \begin{tnmath}
+        \[ \tn{ T(MN) } = \tn{ T(M) & T(N) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:trace_pairing_injective,lem:same_mpv_trace,lem:injectivity_transfer}
-    Length-two trace agreement gives
-    $\Phi_B(T(A^i)) = \Phi_B(B^i) = \Phi_A(A^i)$; since the $\{A^i\}$ span
-    $\MN{D}$, this extends to $\Phi_B \circ T = \Phi_A$, so
-    $\range \Phi_A = \range(\Phi_B \circ T) \subseteq \range \Phi_B$. With
-    $\ker \Phi_A = \{0\}$ (Lemma~\ref{thm:trace_pairing_injective}),
-    Lemma~\ref{lem:injectivity_transfer} makes $\Phi_B$ injective. Length-three
-    trace agreement gives, for all $i$, $j$, and $k$,
-    \begin{align}
-        \Phi_B(T(A^i A^j))_k
-         & = \Phi_A(A^i A^j)_k
-        = \tr(A^i A^j A^k)
-        = \tr(B^i B^j B^k)
-        = \Phi_B(B^i B^j)_k.
-        \notag
-    \end{align}
-    Hence injectivity of $\Phi_B$ yields
-    $T(A^i A^j) = B^i B^j$. Linearity extends this relation in two stages: for
-    fixed~$j$, the maps $M \mapsto T(M A^j)$ and $M \mapsto T(M) B^j$ agree on
-    the spanning $\{A^i\}$, hence $T(M A^j) = T(M) B^j$ for all~$M$; then for
-    fixed~$M$, the maps $N \mapsto T(M N)$ and $N \mapsto T(M) T(N)$ agree on
-    the spanning $\{A^j\}$, hence $T(M N) = T(M) T(N)$ for all~$N$.
+    As in the proof of Lemma~\ref{thm:linear_ext}, $\Phi_B$ is injective and $\Phi_B\circ T=\Phi_A$. The rings of three
+    tensors agree:
+    \begin{tnmath}
+        \[ \Phi_B(T(A^iA^j))_k = \Phi_A(A^iA^j)_k = \tn[trace]{ A : up=i & A : up=j & A : up=k }
+            = \tn[trace]{ B : up=i & B : up=j & B : up=k } = \Phi_B(B^iB^j)_k \]
+    \end{tnmath}
+    Hence $T(A^iA^j)=T(A^i)\,T(A^j)$, and the $A^i$ span $\MN{D}$.
 \end{proof}
 
 \section{Inner automorphism and the single-block theorem}
-
-A nonzero multiplicative linear map on $\MN{D}$ is bijective by simplicity,
-preserves the unit by surjectivity, and is given by conjugation by an
-invertible matrix by the Skolem--Noether theorem.
 
 \begin{lemma}[A nonzero multiplicative endomorphism of $\MN{D}$ is bijective]%
     \label{thm:simplicity}
@@ -159,12 +128,8 @@ invertible matrix by the Skolem--Noether theorem.
     A nonzero multiplicative $\C$-linear endomorphism of $\MN{D}$ is bijective.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The kernel of a multiplicative linear map is a two-sided ideal. The algebra
-    $\MN{D}$ is simple, so the kernel is $\{0\}$ or all of $\MN{D}$; the latter
-    forces the map to be zero. Hence the map is injective, and surjective by
-    finite-dimensionality.
+\begin{proof}\leanok
+    The kernel is a two-sided ideal of the simple algebra $\MN{D}$, hence $\{0\}$.
 \end{proof}
 
 \begin{lemma}[A surjective multiplicative map preserves the unit]\label{lem:linear_map_to_alg}
@@ -176,12 +141,7 @@ invertible matrix by the Skolem--Noether theorem.
 
 \begin{proof}
     \leanok
-    Since $T$ is surjective, some $X \in \MN{D}$ satisfies $T(X) = \Id$, and
-    multiplicativity gives
-    \begin{align}
-        T(\Id) & = T(X)T(\Id) = T(X\Id) = T(X) = \Id.
-        \notag
-    \end{align}
+    Let $T(X) = \Id$. Then $T(\Id) = T(X)T(\Id) = T(X\Id) = T(X) = \Id$.
 \end{proof}
 
 \begin{lemma}[An injective tensor forces a nonzero partner]\label{lem:trace_ne_zero}
@@ -195,10 +155,8 @@ invertible matrix by the Skolem--Noether theorem.
 \begin{proof}
     \leanok
     \uses{lem:same_mpv_trace}
-    If $B^i = 0$ for every~$i$, then Lemma~\ref{lem:same_mpv_trace} on
-    length-one words gives $\tr(A^i) = 0$ for all~$i$. The $\{A^i\}$ span
-    $\MN{D}$, so the trace functional vanishes identically, contradicting
-    $\tr(\Id) = D \neq 0$.
+    If $B^i = 0$ for every~$i$, then $\tr(A^i) = 0$ for all~$i$ by Lemma~\ref{lem:same_mpv_trace}. The $A^i$ span
+    $\MN{D}$, so the trace vanishes, against $\tr(\Id) = D \neq 0$.
 \end{proof}
 
 
@@ -206,77 +164,73 @@ invertible matrix by the Skolem--Noether theorem.
     \lean{MPSTensor.fundamentalTheorem_singleBlock}
     \leanok
     \uses{def:injective,def:same_mpv,def:gauge_equiv}
-    Let $A$ be an injective MPS tensor and $B$ a tensor of the same bond
-    dimension. If $A$ and $B$ generate the same matrix-product vectors, then
-    there is $X \in \GL_D(\C)$ with $B^i = X A^i X^{-1}$ for all~$i$. In
-    tensor-network notation the gauge conjugates the local tensor on its virtual
-    legs, with the physical index~$i$ on the upper leg:
-    \begin{center}
-        % Formula/source: Papers/1606.00608/MPDO-22-12-17-2.tex,
-        % lines 1173--1178, states A^i = X B^i X^{-1}; the displayed orientation
-        % follows by swapping the tensors and replacing X with X^{-1}.
-        % Ink-to-index map: i labels the free physical leg, while the west
-        % and east wires carry the free virtual indices of B^i.
-        % Contraction set: exactly the two bonds X--A and A--X^{-1} are summed.
-        % Type verdict: the picture is a rank-three local tensor.
-        % Boundary signature: virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=0.
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=3, west=open, east=open]
-            \tn[skin=ring]{X} & \tn[label pos=s, ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{X^{-1}}
-        \end{tenkz}
-    \end{center}
+    Let $A$ be an injective MPS tensor and $B$ a tensor of the same bond dimension. If $A$ and $B$ generate the same matrix
+    product vectors, then there is $X\in\GL_D(\C)$ with
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ X & A & X^{-1} } \]
+    \end{tnmath}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:linear_ext,thm:linear_ext_mul,thm:simplicity,lem:trace_ne_zero,lem:linear_map_to_alg}
-    Lemma~\ref{thm:linear_ext} gives the unique linear~$T$ with
-    $T(A^i) = B^i$, and Lemma~\ref{thm:linear_ext_mul} makes it
-    multiplicative. It is nonzero: otherwise $B^i = 0$ for all~$i$, against
-    Lemma~\ref{lem:trace_ne_zero}. By Lemma~\ref{thm:simplicity}, $T$ is
-    bijective, and by Lemma~\ref{lem:linear_map_to_alg} it fixes~$\Id$, so $T$
-    is a $\C$-algebra automorphism. The Skolem--Noether theorem
-    \cite[``Skolem--Noether'']{QICLean2026Blueprint} gives
-    $X \in \GL_D(\C)$ with $T(M) = X M X^{-1}$; evaluating at $M = A^i$
-    gives $B^i = X A^i X^{-1}$.
+    By Lemmas~\ref{thm:linear_ext_mul}, \ref{lem:trace_ne_zero}, \ref{thm:simplicity}
+    and~\ref{lem:linear_map_to_alg} the map $T$ of Lemma~\ref{thm:linear_ext} is a $\C$-algebra automorphism,
+    so $T(M)=XMX^{-1}$ by the Skolem--Noether theorem \cite[``Skolem--Noether'']{QICLean2026Blueprint}.
 \end{proof}
 
-\begin{theorem}[Single-block Fundamental Theorem up to a phase]\label{thm:ft_single_phase}
-    \lean{MPSTensor.exists_eq_pow_of_mpv_eq_smul, MPSTensor.exists_gauge_phase_of_mpv_eq_smul_of_isInjective}
+\begin{theorem}[Fundamental Theorem for one normal tensor, up to a scalar]\label{thm:ft_single_phase}
+    \lean{MPSTensor.gaugeEquiv_of_isNormal_of_sameMPV₂Pos, MPSTensor.exists_gaugeEquiv_smul_of_mpv_eq_smul_of_isNormal}
     \leanok
-    \uses{thm:ft_single,def:gauge_phase_equiv}
-    As the single-block case of the Fundamental Theorem of matrix product
-    vectors \cite[Theorem~2.10]{Cirac2016MPDO_arXiv} with unimodular
-    proportionality constants, let $A$ be an injective MPS tensor with $D\ge1$
-    and $B$ a tensor of the same bond dimension. Suppose that for every $N\ge1$
-    there is $c_N\in\C$ with $|c_N|=1$ and
-    $\ket{V^{(N)}(B)}=c_N\ket{V^{(N)}(A)}$. Then there are $\lambda\in\C$ with
-    $|\lambda|=1$ and $X\in\GL_D(\C)$ with $B^i=\lambda\,XA^iX^{-1}$ for
-    all~$i$, and $c_N=\lambda^N$ for every $N\ge1$.
+    \uses{def:normal,def:gauge_equiv}
+    As in the single-block case of the Fundamental Theorem of matrix product
+    vectors \cite[Theorem~2.10]{Cirac2016MPDO_arXiv}
+    \cite[Section~III.A]{Cirac2021Matrix}, let $A$ be a normal tensor with $D\ge1$
+    and $B$ a tensor of the same bond dimension. Suppose that at every length $N\ge1$,
+    with some $c_N\in\C$,
+    \begin{tnmath}
+        \[ \ket{V^{(N)}(B)} = \tn[trace]{ B & B & \cdots & B } = c_N\,\tn[trace]{ A & A & \cdots & A }, \]
+    \end{tnmath}
+    and that this vector is not zero for some $N$. Then there are
+    $\lambda\in\C\setminus\{0\}$ and $X\in\GL_D(\C)$ with
+    \begin{tnmath}
+        \[ \tn{ B } = \lambda\,\tn{ X & A & X^{-1} } \]
+    \end{tnmath}
+    If $c_N=1$ for every $N\ge1$, one can take $\lambda=1$.
 \end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:asym_unblocked_coefficients}
+    \ifftmpsvolume
+    Expanding $B$ over the single normal tensor $A$,
+    \else
+    By Lemma~\ref{thm:asym_unblocked_coefficients},
+    \fi
+    $\ket{V^{(N)}(B)}=\left(\sum_{k=1}^n\mu_k^N\right)\ket{V^{(N)}(A)}$ with $\mu_k\ne0$ and $nD\le D$. As some vector of $B$
+    is nonzero, $n=1$; put $\lambda=\mu_1$. As $B$ and the normal tensor $\lambda A$ have the same vectors, a reduction
+    gives $V,W$ with $VW=\Id$ and
+    \begin{tnmath}
+        \[ \tn{ V & B & W } = \lambda\,\tn{ A } \]
+    \end{tnmath}
+    As the bond dimensions agree, $X=W=V^{-1}$. If every $c_N=1$, then $\lambda^N=1$ for all large $N$, where
+    $\ket{V^{(N)}(A)}\ne0$, so $\lambda=1$.
+\end{proof}
+
+\begin{lemma}[Unimodular proportionality constants are powers]\label{lem:unimodular_constants_powers}
+    \lean{MPSTensor.exists_eq_pow_of_mpv_eq_smul}
+    \leanok
+    \uses{def:injective}
+    Let $A$ be an injective tensor with $D\ge1$ and $B$ a tensor of any bond
+    dimension. If for every $N\ge1$ there is $c_N\in\C$ with $|c_N|=1$ and
+    $\ket{V^{(N)}(B)}=c_N\ket{V^{(N)}(A)}$, then there is $\lambda\in\C$ with
+    $|\lambda|=1$ and $c_N=\lambda^N$ for every $N\ge1$.
+\end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:asym_unblocked_coefficients}
-    \ifftmpsvolume
-        Expanding the coefficients of $B$ over the single normal target $A$ as a
-        power sum gives nonzero $\mu_1,\ldots,\mu_n$ with
-        $\ket{V^{(N)}(B)}=\left(\sum_k\mu_k^N\right)\ket{V^{(N)}(A)}$ for every
-        $N\ge1$. Since $\ket{V^{(N)}(A)}\neq0$, $c_N=\sum_k\mu_k^N$; a power sum of
-        modulus one at every length reduces to a single unimodular term, so
-        $c_N=\lambda^N$ with $|\lambda|=1$. Then $\lambda^{-1}B$ and $A$ generate
-        the same matrix product vectors, and Theorem~\ref{thm:ft_single} gives
-        $\lambda^{-1}B^i=XA^iX^{-1}$.
-    \else
-        Lemma~\ref{thm:asym_unblocked_coefficients}, applied to $B$ and the single
-        normal target $A$, gives nonzero $\mu_1,\ldots,\mu_n$ with
-        $\ket{V^{(N)}(B)}=\left(\sum_k\mu_k^N\right)\ket{V^{(N)}(A)}$ for every
-        $N\ge1$. Since $\ket{V^{(N)}(A)}\neq0$, $c_N=\sum_k\mu_k^N$, and
-        Lemma~\cite[``Power sums of modulus one'']{QICLean2026Blueprint} gives $c_N=\lambda^N$ with
-        $|\lambda|=1$. Then $\lambda^{-1}B$ and $A$ generate the same matrix
-        product vectors, and Theorem~\ref{thm:ft_single} gives
-        $\lambda^{-1}B^i=XA^iX^{-1}$.
-    \fi
+    As in the proof of Theorem~\ref{thm:ft_single_phase},
+    $\ket{V^{(N)}(B)}=\left(\sum_k\mu_k^N\right)\ket{V^{(N)}(A)}$ with nonzero
+    $\mu_k$. Since $\ket{V^{(N)}(A)}\neq0$, $c_N=\sum_k\mu_k^N$, and a power sum of
+    modulus one at every length has a single term
+    \cite[``Power sums of modulus one'']{QICLean2026Blueprint}.
 \end{proof}

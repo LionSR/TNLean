@@ -22,15 +22,13 @@ Spectral and algebraic prerequisites for varying-bond pointwise-normal exact-MPS
 under general finite fusion-category MPO symmetries with arbitrary fusion multiplicities
 `N_{ab}^c ∈ ℕ` and arbitrary single-block action multiplicities `m_a ∈ ℕ`:
 
-1. **Length-one upgrade:** `mpo_mulVec_mpv_eq_nat_smul_of_forall_ge_two` upgrades periodic
-   eigenvalue symmetry `O_a^(N) ψ_A = m_a ψ_A` from `N ≥ 2` to all `N ≥ 1`.
-2. **Semisimple multiplicity-`m` fixed-point basis continuity:**
+1. **Semisimple multiplicity-`m` fixed-point basis continuity:**
    `tendsto_regauged_fixedBasis_of_semisimpleEigenvalue_one` and
    `tendsto_regauged_fixedBasis_matrix_entrywise` generalize the rank-one perturbation continuity
    argument of `MixedTransferSpectrum` to an arbitrary semisimple eigenvalue `1` of multiplicity
    `m`; `exists_dual_rightFixedBasis_of_leftFixedBasis` produces the dual right fixed basis of
    `Kraus.mixedMapLM P Q` from `m` linearly independent left fixed points of `mixedAdjMapLM P Q`.
-3. **Single-block `L`-symbol gauge equivalence and transport:**
+2. **Single-block `L`-symbol gauge equivalence and transport:**
    `SingleBlockLSymbols`, `singleBlockActionLMatrix`, `regaugeSingleBlockLSymbols`, and
    `SingleBlockLSymbolGaugeEquiv` package single-block `ActionLMatrixGaugeEquiv` with reflexivity,
    symmetry, transitivity, and the action-regauging laws.
@@ -53,10 +51,6 @@ namespace MPSTensor.MPOSymmetry
 attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 
 /-! ### Multiplicity-`m` mixed transfer spectrum and length-one upgrade -/
-
-section MultiplicitySpectrum
-
-end MultiplicitySpectrum
 
 /-! ### Semisimple multiplicity-`m` fixed-point basis continuity -/
 

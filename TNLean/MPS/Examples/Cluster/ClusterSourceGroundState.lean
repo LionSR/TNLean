@@ -164,7 +164,7 @@ theorem clusterSource_hamiltonian_eigenspace_eq_mpvSubmodule {N : â„•} (hN : 3 â
       clusterHamiltonian_eq_neg_sum hN]
     simp
   rw [eigenspace_neg_eq_ker_of_add_eq_smul_parentHamiltonian h two_ne_zero,
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hN]
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN]
   exact chainGroundSpace_eq_mpvSubmodule_normal clusterSource_isNBlkInjective_two
     (by norm_num) (by norm_num) hN
 

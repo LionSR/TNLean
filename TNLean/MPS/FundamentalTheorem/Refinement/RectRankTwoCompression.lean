@@ -9,7 +9,6 @@ public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.LinearAlgebra.Dimension.Localization
 import Mathlib.LinearAlgebra.Matrix.DotProduct
@@ -36,8 +35,8 @@ Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715-
 2. `Matrix.exists_line_of_finrank_map_ker_le_one` and `Matrix.exists_line_of_le_finrank_range_sup`:
    a subspace of codimension `r - 1` is mapped into a line, by a bound on the ranks on kernels or by
    two elements whose ranges span a space of dimension at least `2 r - 1`.
-3. `Matrix.exists_units_mul_eq_diag_rect` and `Matrix.exists_units_mul_eq_diag11_rect`: left-right
-   diagonal normal form for rectangular complex matrices of given rank.
+3. `Matrix.exists_units_mul_eq_diag_rect`: left-right diagonal normal form for rectangular complex
+   matrices of given rank.
 4. `Matrix.submatrix_three_det_eq_zero_of_rank_le_two_rect`: vanishing of all `3 × 3` minors on
    rank-`≤ 2` rectangular matrices.
 5. `Matrix.rank_le_two_compressed_pred_one_rect` (`m ≥ 3`, `n ≥ 4`) and
@@ -77,19 +76,10 @@ theorem rank_le_one_dichotomy_linearMap {U W : Type*}
     (∃ V : Submodule ℂ U, finrank ℂ V = finrank ℂ U - 1 ∧
       ∀ f ∈ S, ∀ v ∈ V, f v = 0) := by
   by_cases hBot : S = ⊥
-  · right
-    by_cases hU0 : finrank ℂ U = 0
-    · exact ⟨⊥, by simp [hU0], fun f hf _ _ => by
-        rw [show f = 0 from (Submodule.mem_bot (R := ℂ)).mp (hBot ▸ hf)]; simp⟩
-    · let b := Module.finBasisOfFinrankEq ℂ U rfl
-      let i0 : Fin (finrank ℂ U) := ⟨0, Nat.pos_of_ne_zero hU0⟩
-      let φ : U →ₗ[ℂ] ℂ := b.coord i0
-      refine ⟨ker φ, ?_, fun f hf _ _ => by
-        rw [show f = 0 from (Submodule.mem_bot (R := ℂ)).mp (hBot ▸ hf)]; simp⟩
-      have hr := LinearMap.finrank_range_add_finrank_ker φ
-      have htop : range φ = ⊤ := eq_top_iff.mpr fun c _ =>
-        ⟨c • b i0, by simp [φ, map_smul, b.coord_apply, b.repr_self]⟩
-      rw [htop, finrank_top, Module.finrank_self] at hr; omega
+  · obtain ⟨V, -, -, hV⟩ := Submodule.exists_le_le_finrank_eq (V := U) (k := finrank ℂ U - 1)
+      (bot_le (a := ⊤)) (by simp) (by simp)
+    exact Or.inr ⟨V, hV, fun f hf _ _ => by
+      rw [show f = 0 from (Submodule.mem_bot (R := ℂ)).mp (hBot ▸ hf), LinearMap.zero_apply]⟩
   have hSp {f : U →ₗ[ℂ] W} (hf : f ∈ S) {u : U} (hu : f u ≠ 0) : (ℂ ∙ f u) = range f :=
     Submodule.eq_of_le_of_finrank_eq
       (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr ⟨u, rfl⟩))
@@ -557,16 +547,6 @@ theorem exists_units_mul_eq_diag_rect {m n r : ℕ} {A : Matrix (Fin m) (Fin n) 
         have hf : ¬ ((l : ℕ) = (j : ℕ) ∧ (l : ℕ) < r) := fun ⟨heq, hlt⟩ => hge (heq ▸ hlt)
         simp [hf],
     ← Matrix.mul_assoc, hP₀iP₀, Matrix.one_mul]
-
-/-- Left-right normal form `diag(1, 1, 0, …)` for a rank-2 matrix in `M_{m × n}(ℂ)`.
-Source context: arXiv:1708.00029, Theorem 4.1. -/
-theorem exists_units_mul_eq_diag11_rect {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℂ}
-    (hRank : finrank ℂ (range A.mulVecLin) = 2) :
-    ∃ (P : Matrix (Fin m) (Fin m) ℂ) (Q : Matrix (Fin n) (Fin n) ℂ),
-      IsUnit P ∧ IsUnit Q ∧
-      P * A * Q = Matrix.of fun (i : Fin m) (j : Fin n) =>
-        if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 2 then (1 : ℂ) else 0 :=
-  exists_units_mul_eq_diag_rect hRank
 
 /-- Every `3 × 3` minor of a rank-`≤ 2` rectangular complex matrix vanishes.
 Source context: arXiv:1708.00029, Theorem 4.1. -/

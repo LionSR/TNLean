@@ -1,9 +1,15 @@
 \section{Uniform approximation of distributed physical densities}
 \label{sec:peps_uniform_reduced_density}
 
-In this section, each monomial consists of private contractions, normalized
-pair sources, and normalized pair effects without message operations; the
-reduction of polynomial-dimensional messages follows in the next chapter.
+\begin{tntensors}
+    \tndeclare{U}{gate, blue, wide=4, down_4=none, up_4[gray]}
+    \tndeclare{U^\dagger}{gate, blue, wide=4, up_4=none, down_4[gray]}
+    \tndeclare{\psi_1,\psi_2,\psi_3}{state, green}
+    \tndeclare{\psi_1^\dagger,\psi_2^\dagger,\psi_3^\dagger}{block, green, down, up=none}
+\end{tntensors}
+
+In this section a monomial consists of private contractions, normalized
+pair sources, and normalized pair effects, without messages; messages follow in the next chapter.
 
 \begin{definition}[Original input and output data]
     \label{def:peps_original_construction_data}
@@ -34,18 +40,20 @@ reduction of polynomial-dimensional messages follows in the next chapter.
     \leanok
     \uses{def:peps_original_gate_construction_input,def:peps_original_gate_density}
     For the circuit evaluation $U$ of the prescribed original gate operators $G_g$ and the product input $\psi$ of Definition~\ref{def:peps_original_gate_construction_input}, the unnormalized physical density (Definition~\ref{def:peps_original_gate_density}) is
-    \begin{align}
+    \[
         \rho=\operatorname{Tr}_{\mathrm{priv}}\lvert U\psi\rangle\langle U\psi\rvert.
-    \end{align}
+    \]
+    For three parties, with all private output registers on the closed gray line,
+    \begin{tnmath}
+        \[ \rho=\tn[trace=y_4]{ U & & & \\ \psi_1 & \psi_2 & \psi_3 & \\ \psi_1^\dagger & \psi_2^\dagger & \psi_3^\dagger & \\ U^\dagger & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \section{Monomial expansions on a fixed chronology}
 \label{sec:peps_fixed_chronology_expansions}
 
 Fix a chronological circuit $\mathcal C$ and an original operator $G_g$
-at every nonprivate gate occurrence $g$, keeping the private operations,
-participant embeddings, and spectator registers fixed while allowing the
-monomial lists at the gate occurrences to vary independently.
+at every nonprivate gate occurrence $g$. Only the monomial lists at the gates vary.
 
 \begin{definition}[Monomial lists on a fixed chronology]
     \label{def:peps_fixed_chronology_lists}
@@ -77,13 +85,13 @@ monomial lists at the gate occurrences to vary independently.
     \leanok
     \uses{def:peps_fixed_chronology_original_operators}
     For circuit evaluation $U_{\mathcal C,G}$ with the original operators $G_g$ (Definition~\ref{def:peps_fixed_chronology_original_operators}),
-    \begin{align}
+    \[
         U_{\mathcal C[\mathcal L],G}=U_{\mathcal C,G}.
-    \end{align}
+    \]
 \end{lemma}
 \begin{proof}
     \leanok
-    By structural induction on $\mathcal C$: each nonprivate occurrence evaluates $G_g$, and all private operations, swaps, and spectator factors are identical in $\mathcal C[\mathcal L]$ and $\mathcal C$.
+    By induction on $\mathcal C$: each nonprivate occurrence evaluates to $G_g$, and everything else is the same in $\mathcal C[\mathcal L]$ and $\mathcal C$.
 \end{proof}
 
 \begin{definition}[Correspondence of original occurrences]
@@ -103,7 +111,7 @@ monomial lists at the gate occurrences to vary independently.
 \end{lemma}
 \begin{proof}
     \leanok
-    By structural induction on $\mathcal C$, since reexpansion preserves the owner embedding at each gate.
+    By induction on $\mathcal C$, since reexpansion preserves the owner embedding at each gate.
 \end{proof}
 
 \begin{lemma}[The original gate count is unchanged]
@@ -115,7 +123,7 @@ monomial lists at the gate occurrences to vary independently.
 \end{lemma}
 \begin{proof}
     \leanok
-    The bijection $E_{\mathcal L}$ of Definition~\ref{def:peps_fixed_chronology_occurrences} preserves the count of nonprivate occurrences.
+    The map $E_{\mathcal L}$ of Definition~\ref{def:peps_fixed_chronology_occurrences} is a bijection.
 \end{proof}
 
 \begin{lemma}[Whole-lifetime participation is unchanged]
@@ -155,17 +163,17 @@ monomial lists at the gate occurrences to vary independently.
     \uses{def:peps_sampled_network_constants}
     Fix integers $a\le b$ and $r,n,d,u,s\ge0$, reals $C_N\ge1$, $C_D$, $C_K,C_B\ge0$, and $p$. Set $t:=\max\{\lceil p\rceil,0\}$ and $q:=n+t+\lceil16C_N\rceil$, and let $C_p\ge C_{\mathrm{net}}$ and $\alpha_p\ge\alpha_{\mathrm{net}}$, with $C_{\mathrm{net}},\alpha_{\mathrm{net}}$ from (\ref{eq:peps_sampled_network_constants}).
     If $L\ge2$ and the gate count $N$, per-list monomial count $K$, per-list absolute coefficient sum $B$, and physical dimensions $D$ satisfy
-    \begin{align}
+    \begin{align*}
         N & \le C_NL^n,         &
         K & \le C_KL^u,         &
         1 & \le B \le C_BL^s,   &
         1 & \le D \le C_DL^d,
-    \end{align}
+    \end{align*}
     while each local list approximates its original gate to operator error at most $L^{-q}$, each monomial has at most $r$ pair effects, each gate has arity at most $a$, and each party has lifetime participation at most $b$, then the sampled nonempty-occurrence contraction $\Sigma$ and the unnormalized physical density $\rho$ satisfy
-    \begin{align}
+    \begin{align*}
         \bigl\lVert |\gamma|^2\Sigma-\rho\bigr\rVert_1 & \le L^{-p},          &
         \dim\mathcal V_e                               & \le C_pL^{\alpha_p},
-    \end{align}
+    \end{align*}
     with at most $2b(a-1)$ incident links per party, each joining participants of one original gate, and no bound required on private dimensions or source Schmidt ranks.
 \end{lemma}
 \begin{proof}
@@ -180,9 +188,9 @@ monomial lists at the gate occurrences to vary independently.
     \leanok
     \uses{def:peps_sampled_network_constants}
     For integers $r,b\ge0$ and reals $C_N,C_D,C_K,C_S$, write $C_+=\max\{C,0\}$ and define, via $C_{\mathrm{net}}$ of Definition~\ref{def:peps_sampled_network_constants},
-    \begin{align}
-        C_\Sigma(r,b,C_N,C_D,C_K,C_S) & := C_{\mathrm{net}}\bigl(r,b,1+(C_N)_+,1+(C_D)_+,(C_K)_+,1+(C_S)_+\bigr) > 0. \label{eq:peps_compression_constants}
-    \end{align}
+    \[
+        C_\Sigma(r,b,C_N,C_D,C_K,C_S) := C_{\mathrm{net}}\bigl(r,b,1+(C_N)_+,1+(C_D)_+,(C_K)_+,1+(C_S)_+\bigr) > 0.
+    \]
 \end{definition}
 
 \begin{lemma}[Operator networks at one precision with explicit constants]
@@ -192,10 +200,10 @@ monomial lists at the gate occurrences to vary independently.
     \leanok
     \uses{def:peps_compression_constants,def:peps_original_gate_construction}
     Let $(\mathcal C_i)_{i\in I}$ be a family of original gate constructions (Definition~\ref{def:peps_original_gate_construction}) of sizes $L=L_i\ge2$, where every nonprivate gate has $|\mathcal P_g|\ne1$ and $|\mathcal P_g|\le a$, each party participates in at most $b$ nonprivate gates over its lifetime, $a\le b$, and the gate counts $N_L$ and physical dimensions $d_{L,j}$ satisfy
-    \begin{align}
+    \begin{align*}
         N_L     & \le C_NL^n, &
-        d_{L,j} & \le C_DL^d. \label{eq:peps_uniform_operator_network_inputs}
-    \end{align}
+        d_{L,j} & \le C_DL^d.
+    \end{align*}
     Fix $p$, set $t:=\max\{\lceil p\rceil,0\}$ and $q:=n+t+\lceil16(1+(C_N)_+)\rceil$, and suppose each $\mathcal C_i$ admits allowed monomial lists at its original gate occurrences with at most $C_KL^u$ monomials per list, at most $r$ pair effects per monomial, absolute coefficient sums at most $C_SL^s$, and local operator error at most $L^{-q}$. If $C_p\ge C_\Sigma(r,b,C_N,C_D,C_K,C_S)$ and $\alpha_p\ge\alpha_{\mathrm{net}}(r,b,n,d,u,s,p)$, then each $\mathcal C_i$ admits an operator tensor network $\sigma_L$ with one node per party, physical dimensions $d_{L,j}$, at most $2b(a-1)$ incident virtual links per node (each joining participants of one original gate), and
     \begin{align}
         \lVert\sigma_L-\rho_L\rVert_1 & \le L^{-p},          &
@@ -203,10 +211,9 @@ monomial lists at the gate occurrences to vary independently.
     \end{align}
     where $\rho_L$ is the unnormalized physical density of Definition~\ref{def:peps_original_gate_construction_density}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_uniform_prescribed_expansion_bounds,thm:peps_fixed_chronology_evaluation,thm:peps_fixed_chronology_participants,thm:peps_fixed_chronology_gate_count,thm:peps_fixed_chronology_lifetime,thm:peps_distributed_operator_scalar_absorption}
-    Reexpanding at precision $q$ preserves $U_{\mathcal C,G}$, $\mathcal P_g$, $N_L$, and lifetime participation by Lemmas~\ref{thm:peps_fixed_chronology_evaluation}, \ref{thm:peps_fixed_chronology_participants}, \ref{thm:peps_fixed_chronology_gate_count}, and~\ref{thm:peps_fixed_chronology_lifetime}. Apply Lemma~\ref{thm:peps_uniform_prescribed_expansion_bounds} with the constants of Definition~\ref{def:peps_compression_constants} and absorb $|\gamma|^2$ into one local tensor via Lemma~\ref{thm:peps_distributed_operator_scalar_absorption}.
+    Reexpanding at precision $q$ preserves $U_{\mathcal C,G}$, $\mathcal P_g$, $N_L$, and lifetime participation by Lemmas~\ref{thm:peps_fixed_chronology_evaluation}, \ref{thm:peps_fixed_chronology_participants}, \ref{thm:peps_fixed_chronology_gate_count}, and~\ref{thm:peps_fixed_chronology_lifetime}. Apply Lemma~\ref{thm:peps_uniform_prescribed_expansion_bounds} with the constants of Definition~\ref{def:peps_compression_constants}, and absorb $|\gamma|^2$ by Lemma~\ref{thm:peps_distributed_operator_scalar_absorption}.
 \end{proof}
 
 \begin{lemma}[Uniform operator networks from approximate original gate expansions]

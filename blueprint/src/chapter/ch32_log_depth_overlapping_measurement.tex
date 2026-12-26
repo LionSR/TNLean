@@ -17,19 +17,25 @@
 \subsection{Overlapping blocks with measurements, for every chain length}
 \label{sec:ldp_overlapping_measurements}
 
-Applying the isometry of each block's blocked tensor separately would require
-the $q$-site states of distinct blocks to be orthogonal and equal block lengths
-dividing $N$. This subsection avoids both restrictions. It applies, on every
-block, the isometric factor $V$ of the polar decomposition of the blocked map of
-the direct sum $\bigoplus_jA_j$ with weights one and one copy of each block. For
-large block lengths this map is injective on the bond pairs of the blocks even
-when their states overlap, so $V$ is an isometry there, and the weights of the
-canonical form enter only through the amplitudes of the GHZ-type state. The
-chain is cut into blocks ``all of the same size, $q_N$, except for the last one,
-which may be larger'', as in the proof of Theorem~1 of
+\begin{tntensors}
+    \tndeclare{V^{(\ell_1)},V^{(\ell_2)},V^{(\ell_M)},V^{(N)}}{gate, yellow, up[heavy]}
+    \tndeclare{P^{(\ell_1)},P^{(\ell_2)},P^{(\ell_M)},P^{(N)}}{mps, red}
+    \tndeclare{P_\infty}{mps, orange}
+    \tndeclare{F_j}{mps, orange}                   % the fixed-point tensor of the block j
+    \tndeclare{\omega_j,\tilde\rho_j}{matrix, orange}
+    \tndeclare{\Pi_j,\Pi_{j'}}{matrix, yellow}
+\end{tntensors}
+
+Here the $q$-site states of distinct blocks need not be orthogonal, and $N$ need
+not be a multiple of the block length. On every block of sites one applies the
+isometric factor $V$ of the blocked map of the direct sum $\bigoplus_jA_j$, with
+weights one and one copy of each $A_j$. For large lengths this map is injective on
+the bond pairs of the $A_j$ even when their states overlap, so $V$ is an isometry
+there, and the weights of the canonical form enter only through the amplitudes of
+the GHZ-type state. The chain is cut into blocks ``all of the same size, $q_N$,
+except for the last one, which may be larger'', as in the proof of Theorem~1 of
 \cite{Malz2024Preparation}. The bound on the error is relative to the norm of
-the weights, so no factor $\min(1,\sum_j\lvert\beta_j\rvert^2)^{-1/2}$ enters
-\cite{gap:mswc24_measurement_preparation_scope}.
+the weights \cite{gap:mswc24_measurement_preparation_scope}.
 
 Throughout, $A_1,\dots,A_b$ are normal tensors in the gauge
 (\ref{eq:ldp_normal_gauge}) with positive definite fixed points $\rho_j$ of trace
@@ -59,28 +65,13 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
               injective on $S$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    For part~(1), if a matrix unit $\ket\alpha\bra\beta$ with $(\alpha,\beta)\in
-        S$ were not in the span of the matrices of $B$, a linear functional $f$
-    vanishing on that span but not on $\ket\alpha\bra\beta$ would give the vector
-    $x_p=f(\ket{p_1}\bra{p_2})$ for $p\in S$, and $x_p=0$ otherwise, with
-    $\mathcal Bx=0$ and $x\neq0$. For part~(2), let
-    $Q=\Id-\sum_jK_jK_j^\dagger$ and $G_\infty$ be as in
-    Lemma~\ref{lem:ldp_overlapping_positive_part}; that lemma gives $c>0$ with
-    $G_\infty+Q\geq c\Id$ and
-    $\lVert\mathcal B^\dagger\mathcal B-G_\infty\rVert\leq Ke^{-\ell/(2\xi_t)}$,
-    where $\xi_t$ is the correlation length at $t=\max(\lvert\lambda_2\rvert,1/2)$,
-    which satisfies $0<t<1$ and bounds the same eigenvalues as $\lvert\lambda_2\rvert$.
-    The matrices of the blocked tensor vanish outside $S$, and $Qx=0$ for $x$
-    supported on $S$. For $\ell$ with $Ke^{-\ell/(2\xi_t)}<c$ and such $x$ with
-    $\mathcal Bx=0$,
-    \begin{align*}
-        0=x^\dagger(\mathcal B^\dagger\mathcal B+Q)x
-        \geq\bigl(c-\lVert\mathcal B^\dagger\mathcal B-G_\infty\rVert\bigr)
-        x^\dagger x,
-    \end{align*}
-    so $x=0$, and part~(1) applies.
+\begin{proof}\leanok
+    (1) Otherwise a functional $f$ vanishes on the matrices of $B$ but not at some $\ket\alpha\bra\beta$,
+    $(\alpha,\beta)\in S$, and $x_p=f(\ket{p_1}\bra{p_2})$, $p\in S$, is a nonzero solution of $\mathcal Bx=0$.
+    (2) By Lemma~\ref{lem:ldp_overlapping_positive_part}, with $Q=\Id-\sum_jK_jK_j^\dagger$ and the correlation length
+    $\xi_t$ at $t=\max(\lvert\lambda_2\rvert,1/2)$,
+    $\mathcal B^\dagger\mathcal B+Q\geq G_\infty+Q-Ke^{-\ell/(2\xi_t)}\Id\geq(c-Ke^{-\ell/(2\xi_t)})\Id$ for some $c>0$.
+    For large $\ell$ this is positive, so $\mathcal Bx=0$ gives $x=0$ for $x$ supported on $S$, where $Qx=0$; use~(1).
 \end{proof}
 
 \begin{lemma}[The states of the blocks through the isometries of the direct sum]
@@ -95,41 +86,40 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \leanok
     \uses{lem:ldp_overlapping_block_injectivity,def:ldp_block_isometry_state,def:ldp_chain_pos_state,thm:ldp_chain_block_iso_inner,lem:ldp_overlapping_overlaps}
     Cut a ring of $N\geq1$ sites into $M\geq1$ blocks of lengths $\ell_k\geq1$,
-    and let $\omega_j$ be the pair of $\rho_j$ placed along $E_j$.
+    let $\omega_j$ be the pair of $\rho_j$ placed along $E_j$, and let
+    $\Pi_j=E_jE_j^\dagger$.
     \begin{enumerate}
         \item The $\ell$-site blocked map of $A_j$, placed along $E_j$, is
               $V^{(\ell)}P^{(\ell)}K_jK_j^\dagger$, so
-              $\ket{\phi_N(A_j)}=\bigl(\bigotimes_kV^{(\ell_k)}\bigr)
-                  \ket{\phi_M(P^{(\ell_k)}K_jK_j^\dagger)}$, where the second
-              factor is the periodic state of the family of tensors
-              $P^{(\ell_k)}K_jK_j^\dagger$ on the blocks.
+              \begin{tnmath}
+                  \[ \ket{\phi_N(A_j)}
+                      = \tn[trace]{ V^{(\ell_1)} & & V^{(\ell_2)} & & & V^{(\ell_M)} & \\
+                          P^{(\ell_1)} & \Pi_j & P^{(\ell_2)} & \Pi_j & \cdots & P^{(\ell_M)} & \Pi_j }. \]
+              \end{tnmath}
         \item If every blocked map $\mathcal B^{(\ell_k)}$ is injective on the
               bond pairs of the blocks, then the states
-              $\ket{\psi_j}=\bigl(\bigotimes_kV^{(\ell_k)}\bigr)
-                  \bigotimes_k\ket{\omega_j}$ are orthonormal, so
+              \begin{tnmath}
+                  \[ \ket{\psi_j}=\bigl(\textstyle\bigotimes_kV^{(\ell_k)}\bigr)\textstyle\bigotimes_k\ket{\omega_j}
+                      = \tn[trace]{ & V^{(\ell_1)} : wide=2, up=none, up[heavy] & & & V^{(\ell_2)} : wide=2, up=none, up[heavy] & & & & V^{(\ell_M)} : wide=2, up=none, up[heavy] & \\
+                          \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner } \]
+              \end{tnmath}
+              are orthonormal, so
               $\sum_j\alpha_j\ket{\psi_j}$ is a unit vector for every unit vector
               $\alpha$, and
-              $z_{jj'}=\braket{\psi_j}{\phi_N(A_{j'})}$ is the trace of the
-              ordered product over the blocks of the mixed transfer matrices of
-              $P^{(\ell_k)}K_{j'}K_{j'}^\dagger$ against the fixed-point tensor
-              of $E_j\rho_jE_j^\dagger$.
+              $z_{jj'}=\braket{\psi_j}{\phi_N(A_{j'})}$ is, with the fixed-point
+              tensor $F_j$ of $E_j\rho_jE_j^\dagger$,
+              \begin{tnmath}
+                  \[ z_{jj'} = \tn[trace]{ P^{(\ell_1)} & \Pi_{j'} & P^{(\ell_2)} & \Pi_{j'} & \cdots & P^{(\ell_M)} & \Pi_{j'} \\
+                          \bar F_j & - & \bar F_j & - & \cdots & \bar F_j & - }. \]
+              \end{tnmath}
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    For part~(1), the blocked map of $A_j$ placed along $E_j$ is
-    $\mathcal B_jK_j^\dagger$, and that of the direct sum is
-    $\sum_{j'}\mathcal B_{j'}K_{j'}^\dagger$; since
-    $K_{j'}^\dagger K_j=\delta_{jj'}\Id$, the first is the second followed by
-    $K_jK_j^\dagger$. Every word of length $N$ is a product of the blocked
-    words. For part~(2), the product of the pairs $\omega_j$ vanishes on every
-    configuration of bond pairs leaving the pairs of the blocks, and on these
-    $V^{(\ell_k)}$ is an isometry, so the inner products are those of the
-    products of pairs, which are $\delta_{jj'}$ because the $\omega_j$ are unit
-    vectors on disjoint coordinates. The same isometry property and part~(1)
-    give $z_{jj'}$ as the overlap of $\bigotimes_k\ket{\omega_j}$ with the
-    periodic state of the family $P^{(\ell_k)}K_{j'}K_{j'}^\dagger$, which is the
-    stated trace by Lemma~\ref{lem:ldp_overlapping_overlaps}(1).
+\begin{proof}\leanok
+    (1) As $K_{j'}^\dagger K_j=\delta_{jj'}\Id$,
+    $\mathcal B_jK_j^\dagger=\bigl(\sum_{j'}\mathcal B_{j'}K_{j'}^\dagger\bigr)K_jK_j^\dagger
+    =V^{(\ell)}P^{(\ell)}K_jK_j^\dagger$. (2) On the pairs of the blocks, where the $\omega_j$ live, $V^{(\ell_k)}$ is an
+    isometry, so the $\psi_j$ are orthonormal like the $\omega_j$. For the same reason $V^{(\ell_k)}$ cancels in
+    $\braket{\psi_j}{\phi_N(A_{j'})}$, and (1) and Lemma~\ref{lem:ldp_overlapping_overlaps}(1) give the trace.
 \end{proof}
 
 \begin{lemma}[The overlaps of the blocks near the limit]
@@ -145,10 +135,12 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
               $X_0,\dots,X_{M-1}$ within $\delta$ of $E$,
               $\lvert\Tr(X_0\cdots X_{M-1})-\Tr E^M\rvert\leq Kc^2(M\delta)
                   e^{cM\delta}$.
-        \item The mixed transfer map of $P_\infty K_{j'}K_{j'}^\dagger$ against
-              the fixed-point tensor of $E_j\rho_jE_j^\dagger$ is
-              $X\mapsto\Tr(E_jE_j^\dagger X)\,E_j\rho_jE_j^\dagger$ for $j=j'$
-              and zero for $j\neq j'$.
+        \item With $\Pi_j=E_jE_j^\dagger$, $\tilde\rho_j=E_j\rho_jE_j^\dagger$ and
+              $F_j$ the fixed-point tensor of $\tilde\rho_j$,
+              \begin{tnmath}
+                  \[ \tn{ \Pi_{j'} & P_\infty & \Pi_{j'} \\ - & \bar F_j & - }
+                      = \delta_{jj'}\;\tn{ \tilde\rho_j) & (\Pi_j \\ & }. \]
+              \end{tnmath}
         \item With $|\lambda_2|<1$ and $0<\gamma<1$, for all $j,j'$ there is
               $C>0$ such that for every cut into $M\geq1$ blocks of lengths
               $\ell_k\geq q\geq1$, with $y=Me^{-\gamma q/\xi}$, the trace
@@ -156,20 +148,13 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
               satisfies $\lvert z_{jj'}-\delta_{jj'}\rvert\leq Cy\,e^{Cy}$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Part~(1) is the telescoping estimate of
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(7) for a product of different
-    matrices, followed by the bound on the trace; it follows the argument of
-    \cite[Supplemental Material]{Piroli2021LOCC}. Part~(2) is
-    Lemma~\ref{lem:ldp_overlapping_overlaps}(2) with $t=e_{j'}$, since
-    $P_\infty K_{j'}K_{j'}^\dagger$ is the limit for these weights. For
-    part~(3), the limit $E$ of the mixed transfer matrices is, by part~(2), an
-    idempotent of trace one for $j=j'$ and zero otherwise, so its powers are
-    bounded and $\Tr E^M=\delta_{jj'}$. By
-    Lemma~\ref{lem:ldp_overlapping_positive_part},
-    $\lVert P^{(\ell_k)}-P_\infty\rVert\leq K'e^{-\gamma\ell_k/\xi}\leq
-        K'e^{-\gamma q/\xi}$, and part~(1) applies.
+\begin{proof}\leanok
+    (1) Telescope as in Lemma~\ref{lem:ldp_shared_overlap_estimates}(7), following
+    \cite[Supplemental Material]{Piroli2021LOCC}. (2) This is Lemma~\ref{lem:ldp_overlapping_overlaps}(2) with
+    $t=e_{j'}$. (3) By~(2) the limit $E$ of the mixed transfer matrices is zero for $j\neq j'$ and an idempotent
+    of trace one for $j=j'$, so $\Tr E^M=\delta_{jj'}$. Apply~(1) with
+    $\lVert P^{(\ell_k)}-P_\infty\rVert\leq K'e^{-\gamma q/\xi}$
+    (Lemma~\ref{lem:ldp_overlapping_positive_part}).
 \end{proof}
 
 \begin{lemma}[Error for overlapping blocks of unequal lengths and all weights]
@@ -189,8 +174,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
         \leq CMe^{-\gamma q/\xi}.
     \end{align*}
     Here $-\gamma q/\xi$ is read as $0$ when $\xi=0$, that is when
-    $\lambda_2=0$; the bound then gives no decay in $q$. The constant does not
-    depend on the weights. For the canonical form
+    $\lambda_2=0$. For the canonical form
     $A^i=\bigoplus_j\operatorname{diag}(\mu_{j,1},\dots,\mu_{j,m_j})\otimes A_j^i$
     of \cite[eq.~(S2)]{Malz2024Preparation}, $\ket{\phi_N(A)}$ is $\ket\phi$
     with $\beta_j=\sum_k\mu_{j,k}^N$, so this bounds the error for every
@@ -205,25 +189,16 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     The source states the bound for $0<\gamma<1/2$; the range $\gamma<1$ is a
     project result.
 \end{lemma}
-\begin{proof}
-    \leanok
-    If $\lambda_2=0$, $\lvert\lambda_2\rvert\geq1$ or $q=0$, then
-    $Me^{-\gamma q/\xi}\geq1$ and
-    the bound holds with $C=1$. Otherwise let $w=\sum_l\lvert\beta_l\rvert^2$
-    and $\ket{\psi}=\sum_j\alpha_j\ket{\psi_j}$. By
-    Lemma~\ref{lem:ldp_overlapping_block_states}(2),
-    $\braket\psi\phi=w^{-1/2}S$ with
-    $S=\sum_{j,j'}\overline{\beta_j}\beta_{j'}z_{jj'}$. By
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(8) and
-    Lemma~\ref{lem:ldp_overlapping_block_overlaps_limit}(3),
-    $\lvert S/w-1\rvert\leq\sum_{j,j'}\lvert z_{jj'}-\delta_{jj'}\rvert
-        \leq C_0y\,e^{C_0y}$, with $C_0$ the sum of the constants of the pairs and
-    $y=Me^{-\gamma q/\xi}$.
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(5) with $R=\sqrt w$ gives
-    $\lvert\lVert\phi\rVert^2/w-1\rvert\leq Ke^{-\gamma N/\xi}\leq Ky$. The second
-    statement of Lemma~\ref{lem:ldp_shared_overlap_estimates}(8) with $s=\sqrt w$ gives the
-    error bound $(C_0+K)y\,e^{(C_0+K)y}$, and the trivial bound one removes the
-    exponential factor.
+\begin{proof}\leanok
+    If $\lambda_2=0$, $\lvert\lambda_2\rvert\geq1$ or $q=0$, then $y=Me^{-\gamma q/\xi}\geq1$. Otherwise let
+    $w=\sum_l\lvert\beta_l\rvert^2$ and $\ket{\psi}=\sum_j\alpha_j\ket{\psi_j}$. By
+    Lemma~\ref{lem:ldp_overlapping_block_states}(2) $\braket\psi\phi=w^{-1/2}S$ with
+    $S=\sum_{j,j'}\overline{\beta_j}\beta_{j'}z_{jj'}$, and
+    $\lvert S/w-1\rvert\leq\sum_{j,j'}\lvert z_{jj'}-\delta_{jj'}\rvert\leq C_0y\,e^{C_0y}$ by
+    Lemmas~\ref{lem:ldp_shared_overlap_estimates}(8) and~\ref{lem:ldp_overlapping_block_overlaps_limit}(3). By
+    Lemma~\ref{lem:ldp_shared_overlap_estimates}(5) with $R=\sqrt w$,
+    $\lvert\lVert\phi\rVert^2/w-1\rvert\leq Ke^{-\gamma N/\xi}\leq Ky$. By~(8) with $s=\sqrt w$ the error is at most
+    $(C_0+K)y\,e^{(C_0+K)y}$, and it is at most one, which removes the exponential.
 \end{proof}
 
 \begin{lemma}[The state of a tensor injective on a set of bond pairs, with
@@ -247,20 +222,12 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     nonzero vector prepared by a local circuit of depth $T$ is prepared with
     measurements and a circuit in depth $T$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Encoding the labels and the bond indices in $r_1=b+D+2$ sites, preparing the
-    GHZ-type state with amplitudes $\alpha$ on the registers by
-    Lemma~\ref{thm:ldp_window_ghz_measurement}, and applying on every pair window
-    one unitary sending the encoded label $j$ to $\ket{\omega_j}$ sets up the
-    inputs. On every block,
-    the unitary of Lemma~\ref{thm:ldp_block_sum_unitary} for an ordering
-    of the bond pairs in which those of $S$ come first implements, by
-    Lemma~\ref{thm:ldp_sequential_factorization_on}, the
-    isometric factor $V^{(\ell_k)}$ on the pairs of $S$, which suffices because
-    the products of the pairs are supported there. For the second statement, the
-    measurement stage measures no site and the circuit after it is empty, by
-    Theorem~\cite[``Conversions compose'']{QICLean2026Blueprint}.
+\begin{proof}\leanok
+    Lemma~\ref{thm:ldp_window_ghz_measurement} prepares the GHZ-type state with amplitudes $\alpha$, its labels encoded in
+    $b+D+2$ sites, and a unitary on every pair window sends $j$ to $\ket{\omega_j}$. The block unitary of
+    Lemma~\ref{thm:ldp_block_sum_unitary}, with $S$ ordered first, implements $V^{(\ell_k)}$ on $S$
+    (Lemma~\ref{thm:ldp_sequential_factorization_on}). For the second statement measure no site
+    (Theorem~\cite[``Conversions compose'']{QICLean2026Blueprint}).
 \end{proof}
 
 \begin{lemma}[A chain of one block]
@@ -273,15 +240,15 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     Then $\ket\phi/\lVert\phi\rVert=V^{(N)}\ket\omega$ for a unit pair $\omega$
     supported on the bond pairs of the blocks.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     By Lemma~\ref{lem:ldp_overlapping_block_states}(1) with one block,
-    $\ket\phi=V^{(N)}\ket Y$ with
-    $Y=\sum_j\beta_j\Tr\bigl(P^{(N)}K_jK_j^\dagger\bigr)$, and the rows of
-    $P^{(N)}$ at bond pairs outside the blocks vanish by
-    Lemma~\ref{thm:ldpolar_tensor_injective_on}, so $Y$ is supported on the
-    bond pairs of the blocks. There $V^{(N)}$ is an isometry, so
-    $\lVert\phi\rVert=\lVert Y\rVert$ and $\omega=Y/\lVert Y\rVert$.
+    \begin{tnmath}
+        \[ \ket\phi = \sum_j\beta_j\;\tn[trace]{ V^{(N)} & \\ P^{(N)} & \Pi_j }
+            = V^{(N)}\ket Y, \qquad
+            \ket Y = \sum_j\beta_j\;\tn[trace]{ P^{(N)} & \Pi_j }, \]
+    \end{tnmath}
+    with $\Pi_j=E_jE_j^\dagger$. By Lemma~\ref{thm:ldpolar_tensor_injective_on} $Y$ is supported on the bond pairs
+    of the blocks, where $V^{(N)}$ is an isometry; take $\omega=Y/\lVert Y\rVert$.
 \end{proof}
 
 \begin{lemma}[A common rate for the blocks and their mixed transfer maps]
@@ -295,11 +262,9 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     moduli of the eigenvalues other than one of every $\E_{A_j}$ and of all
     eigenvalues of every $\E_{jj'}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Lemma~\ref{lem:ldp_common_gap} bounds the transfer maps. Each $\E_{jj'}$ has
-    finitely many eigenvalues, all of modulus below one, so their largest
-    modulus $t_{jj'}$ is below one; the maximum of these bounds gives $t$.
+\begin{proof}\leanok
+    Take the maximum of the bound of Lemma~\ref{lem:ldp_common_gap} for the transfer maps and the finitely many
+    moduli of eigenvalues of the $\E_{jj'}$.
 \end{proof}
 
 \begin{lemma}[The block length for a prescribed accuracy]
@@ -332,17 +297,11 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     $\kappa(q)=Cq$ and $f(x)=x$, and for
     $\kappa(q)=C(\lfloor\log_2q\rfloor+1)$ and $f(x)=\log(x+1)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Let $a=\max(k,1)/r$, $b=\max(\log K,0)/r+L+1$, $x=\log(N/\varepsilon)$ and
-    $q=\lceil ax+b\rceil$, so $q\leq ax+b+1$. If $q\leq N$, the error of (1) is
-    at most $\varepsilon$ by Lemma~\ref{lem:ldp_block_length_threshold_error}.
-    If $L\leq N<q$, use (2), where $N\leq ax+b+1$. If $N<L$, use (3), where
-    $K_s\leq(K_s/f(\log2))f(x)$ by monotonicity. For the two examples,
-    $ax+b\leq(a+b/\log2)x$ for $x\geq\log2$, and
-    $2^{\lfloor\log_2q\rfloor}\leq q$ for $q\geq1$, so that
-    $\lfloor\log_2q\rfloor\leq\log_2(a+b+1)+\log_2(x+1)$, while
-    $\log(x+1)\geq\log(1+\log2)>0$.
+\begin{proof}\leanok
+    Let $a=\max(k,1)/r$, $b=\max(\log K,0)/r+L+1$, $x=\log(N/\varepsilon)$ and $q=\lceil ax+b\rceil$. If $q\leq N$,
+    use (1) with Lemma~\ref{lem:ldp_block_length_threshold_error}; if $L\leq N<q$, use (2) with $N\leq ax+b+1$;
+    if $N<L$, use (3) with $K_s\leq(K_s/f(\log2))f(x)$. For the examples, $ax+b\leq(a+b/\log2)x$ and
+    $\lfloor\log_2q\rfloor\leq\log_2(a+b+1)+\log_2(x+1)$, while $\log(x+1)\geq\log(1+\log2)>0$.
 \end{proof}
 
 \begin{lemma}[Block approximation of a superposition of normal sectors]
@@ -359,7 +318,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     tensors of $A$ are injective on $S$ for $m\geq L$, and such that for every
     $\ket\phi=\sum_j\beta_j\ket{\phi_N(A_j)}\neq0$ the following holds.
     \begin{enumerate}
-        \item There is a unit vector $\alpha$ such that, for every cutting of
+        \item There is a unit vector $\alpha$ such that, for every partition of
             the ring into $M$ blocks of at least $q\geq L$ sites, the state
             $\sum_j\alpha_j\bigl(\bigotimes_kV^{(\ell_k)}\bigr)
                 \bigotimes_k\ket{\omega_j}$ has norm one and error at most
@@ -368,16 +327,12 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
             for a unit pair $\omega$ supported on $S$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Take $A=\bigoplus_jA_j$ with unit weights, $S$ the bond pairs of the blocks,
-    $\omega_j$ the pair of the fixed point of $A_j$, and
-    $\alpha=\beta/\lVert\beta\rVert$. With the rate $t$ of
-    Lemma~\ref{lem:ldp_common_mixed_gap}, injectivity is
-    Lemma~\ref{lem:ldp_overlapping_block_injectivity}, (1) is
-    Lemma~\ref{thm:ldp_overlapping_unequal_blocks_error} at $\gamma=1/4$ with
-    $r=-\tfrac14\log t$, and (2) is
-    Lemma~\ref{lem:ldp_overlapping_one_block_chain}.
+\begin{proof}\leanok
+    Take $A=\bigoplus_jA_j$ with unit weights, $S$ the bond pairs of the blocks, $\omega_j$ the fixed-point pair of
+    $A_j$, $\alpha=\beta/\lVert\beta\rVert$, and $t$ from Lemma~\ref{lem:ldp_common_mixed_gap}. Use
+    Lemma~\ref{lem:ldp_overlapping_block_injectivity} for the injectivity,
+    Lemma~\ref{thm:ldp_overlapping_unequal_blocks_error} at $\gamma=1/4$, $r=-\tfrac14\log t$ for (1), and
+    Lemma~\ref{lem:ldp_overlapping_one_block_chain} for (2).
 \end{proof}
 
 \begin{lemma}[Superpositions of normal sectors at a prescribed accuracy]
@@ -416,22 +371,12 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     measurements satisfy (1) with $f(x)=x$, and measurement rounds satisfy (1)
     with $f(x)=\log(x+1)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Cut the ring into blocks of length of order $\log(N/\varepsilon)$. On such
-    blocks the target is $\varepsilon$-close to a product of block isometries
-    applied to a superposition over sectors, which hypothesis (1) prepares.
-
-    For $q\leq N$ cut the ring into $\lfloor N/q\rfloor\leq N$ blocks, all of
-    $q$ sites except the last one of $q+(N\bmod q)<2q$ sites.
-    Lemma~\ref{lem:ldp_supported_block_approximation} gives the error
-    $KNe^{-rq}$, and for one block the exact state, so
-    Lemma~\ref{lem:ldp_block_length_choice} applies with $k=1$. For $b=0$ the
-    states vanish. One round of measurements prepares the states in (1) in
-    depth $2Cq$ by Lemma~\ref{thm:ldp_injective_on_measurement}. For
-    measurement rounds choose $h$ with $2^{h+2}s\leq q<2^{h+1}(4s)$; the depth is
-    $C(h+1)\leq C(\lfloor\log_2q\rfloor+1)$ by
-    Lemma~\ref{thm:ldp_coherent_supported_blocks}.
+\begin{proof}\leanok
+    Cut the ring into $\lfloor N/q\rfloor\leq N$ blocks of $q$ sites, the last of $q+(N\bmod q)<2q$.
+    Lemma~\ref{lem:ldp_supported_block_approximation} gives the error $KNe^{-rq}$, and for one block the exact
+    state; apply Lemma~\ref{lem:ldp_block_length_choice} with $k=1$. The depth in (1) is $2Cq$ for one round by
+    Lemma~\ref{thm:ldp_injective_on_measurement}, and $C(h+1)\leq C(\lfloor\log_2q\rfloor+1)$ with
+    $2^{h+2}s\leq q<2^{h+1}(4s)$ for several by Lemma~\ref{thm:ldp_coherent_supported_blocks}.
 \end{proof}
 
 \begin{lemma}[Normal tensors at a prescribed accuracy]
@@ -448,17 +393,12 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     $c\,f(\log(N/\varepsilon))$. Unitary circuits satisfy (1) for $b=1$ with
     $f(x)=x$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:normalized_primitive_gauge}
-    For $D=0$ the periodic states vanish. Otherwise bring $A$ into the
-    gauge~(\ref{eq:ldp_normal_gauge}), with a positive definite fixed point of
-    trace one. This multiplies $\ket{\phi_N(A)}$ by a nonzero scalar
-    $\beta(N)$, so $\ket{\phi_N(A)}$ is a superposition of one normal sector, and
-    the condition on mixed transfer maps is empty. For unitary circuits, the
-    state in (1) is a unit multiple of the block state of one pair, prepared in
-    depth $2Cq$ by Lemma~\ref{thm:ldp_approximating_state_depth}; the scalar is
-    absorbed by one factor of the product state.
+    The gauge~(\ref{eq:ldp_normal_gauge}) multiplies $\ket{\phi_N(A)}$ by a nonzero scalar; apply
+    Lemma~\ref{lem:ldp_normal_sectors_preparation} with one sector. For unitary circuits the state in (1) is a
+    unit multiple of the block state of one pair, prepared in depth $2Cq$ by
+    Lemma~\ref{thm:ldp_approximating_state_depth}.
 \end{proof}
 
 \begin{lemma}[Every translation-invariant MPS with measurements, in depth
@@ -482,24 +422,17 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     weights $\beta_j=\sum_k\mu_{j,k}^N$ are not all zero, so the same holds for
     these $N$. Under the readings recorded in
     \cite{gap:mswc24_measurement_preparation_scope,gap:mswc24_block_form_mixed_overlap,gap:mswc24_depth_upper_bound_nonzero_state},
-    this establishes the depth $O(\log(N/\varepsilon))$ of the paragraph
+    this is the depth $O(\log(N/\varepsilon))$ of the paragraph
     ``Long-range MPS using measurements'' of \cite{Malz2024Preparation}, with
-    measurements used only for the GHZ-type state, for blocks whose $q$-site
-    states may overlap, every multiplicity, every nonzero complex weight and
-    every chain length.
+    measurements used only for the GHZ-type state.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The periodic state of $A$ is $\sum_j\beta_j\ket{\phi_N(A_j)}$, so the first
-    statement is Lemma~\ref{lem:ldp_normal_sectors_preparation} for circuits with
-    one round of measurements and $f(x)=x$; for $d\leq1$ the target is prepared
-    in depth $0$. For the second statement,
-    $\lvert\lVert\phi_N(A)\rVert^2/w-1\rvert\leq Ke^{-N/(4\xi_t)}$, with
-    $\xi_t$ the correlation length at the rate $t$ of
-    Lemma~\ref{lem:ldp_common_mixed_gap} and
-    $w=\sum_j\lvert\beta_j\rvert^2$, by
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(5), which is below one for
-    large $N$.
+\begin{proof}\leanok
+    For $d\leq1$ the depth is $0$. Otherwise apply Lemma~\ref{lem:ldp_normal_sectors_preparation} to
+    $\sum_j\beta_j\ket{\phi_N(A_j)}$, with one round of measurements and $f(x)=x$. For the second statement let $\xi_t$
+    be the correlation length at the rate $t$ of Lemma~\ref{lem:ldp_common_mixed_gap} and
+    $w=\sum_j\lvert\beta_j\rvert^2$; then
+    $\lvert\lVert\phi_N(A)\rVert^2/w-1\rvert\leq Ke^{-N/(4\xi_t)}<1$ for large $N$ by
+    Lemma~\ref{lem:ldp_shared_overlap_estimates}(5).
 \end{proof}
 
 \begin{lemma}[Translation-invariant MPS from product states with
@@ -526,14 +459,9 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     Theorem~\ref{thm:ldp_qccc_mps_classification} below
     \cite{gap:psc21_mps_classification_scope}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Let $c$ be the constant of
-    Lemma~\ref{thm:ldp_overlapping_measurement_depth}. For $N\geq2$ with
-    $\ket{\phi_N(A)}\neq0$ and $\varepsilon=1/N$, a unit vector of error at
-    most $1/N$ is prepared with measurements and a circuit in depth at most
-    $c\log(N^2)=2c\log N$. Lemma~\cite[``Asymptotic preparation from overlap errors'']{QICLean2026Blueprint}
-    with $C=2c$ and $\varepsilon_N=1/N$ concludes.
+\begin{proof}\leanok
+    Lemma~\ref{thm:ldp_overlapping_measurement_depth} with $\varepsilon=1/N$ gives depth
+    $c\log(N^2)=2c\log N$; use Lemma~\cite[``Asymptotic preparation from overlap errors'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Depth-zero reset to a computational basis state in fixed-block protocols]
@@ -557,28 +485,15 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     state $\ketbra{0\cdots0}{0\cdots0}$ in $1$ block, depth $0$, and error $0$
     \cite[paragraph ``Phases of matter'']{Piroli2021LOCC}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Take trivial one-element environments at every site, the empty depth-$0$
-    unitary circuit, and a sequential sitewise subcircuit measuring every site
-    in $S$ once in the computational basis along a duplicate-free enumeration
-    of $S$, followed at each site $s$ by the onsite transposition unitary
-    exchanging the observed outcome with $(x_0)_s$
+\begin{proof}\leanok
+    Measure every site in the computational basis and exchange the outcome at $s$ with $(x_0)_s$ by a unitary
     (Definitions~\cite[``Sequential sitewise local operations and classical communication'']{QICLean2026Blueprint}
-    and~\cite[``Fixed-block protocols with classical communication'']{QICLean2026Blueprint}). Each branch $p$ has Kraus operator
-    $K_p=\ket{x_0}\bra{x_p}$ for its outcome configuration $x_p$, so
-    \begin{align}
-        K_p\rho K_p^\dagger
-         & =\rho_{x_p,x_p}\ketbra{x_0}{x_0}
-        =\tr(K_p^\dagger K_p\rho)\ketbra{x_0}{x_0}.\notag
-    \end{align}
-    Summing over $p$ and applying trace preservation
-    $\sum_p K_p^\dagger K_p=\Id$ (Lemmas~\cite[``Properties of elementary onsite layers'']{QICLean2026Blueprint}
-    and~\cite[``Properties of sequential sitewise local operations'']{QICLean2026Blueprint}) yields
-    $\Phi(\rho)=\tr(\rho)\ketbra{x_0}{x_0}$. Specializing to the ring of
-    $d$-dimensional qudits at $x_0=(0,\dots,0)$ produces a $1$-block depth-$0$
-    protocol of trace-norm error $0$ whenever $\tr(\rho_N)=1$
-    (Theorem~\cite[``Properties of fixed-block protocols'']{QICLean2026Blueprint}).
+    and~\cite[``Fixed-block protocols with classical communication'']{QICLean2026Blueprint}). The Kraus operators are
+    $K_p=\ket{x_0}\bra{x_p}$, so
+    $\Phi(\rho)=\sum_p\rho_{x_p,x_p}\ketbra{x_0}{x_0}=\tr(\rho)\ketbra{x_0}{x_0}$
+    (Lemmas~\cite[``Properties of elementary onsite layers'']{QICLean2026Blueprint}
+    and~\cite[``Properties of sequential sitewise local operations'']{QICLean2026Blueprint}). For the ring take
+    $x_0=(0,\dots,0)$ (Theorem~\cite[``Properties of fixed-block protocols'']{QICLean2026Blueprint}).
 \end{proof}
 
 \begin{lemma}[Asymptotic fixed-block conversion from the trivial state to an arbitrary MPS]
@@ -605,26 +520,16 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
               depth $O(\log N)$~\cite[paragraph ``Phases of matter'']{Piroli2021LOCC}.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_all_ti_measurement_source}
-    For part~(1), Theorem~\cite[``Preparation from a product basis vector'']{QICLean2026Blueprint} writes the nonzero
-    product input as $c(\bigotimes_s u_s)\ket{x_0}$ with $c\neq0$ and onsite
-    unitaries $u_s$; absorbing the depth-$0$ layer $\bigotimes_s u_s$ into the
-    pre-measurement unitary circuit $U$ preserves both depths $(T_1,T_2)$. For
-    part~(2), let $c$ be the constant of
-    Theorem~\ref{thm:ldp_all_ti_measurement_source}. For every $N\ge2$ with
-    $\ket{\phi_N(A)}\neq0$, applying
-    Theorem~\ref{thm:ldp_all_ti_measurement_source} at accuracy
-    $\varepsilon_N=1/N$ yields a unit vector $\ket{\psi_N}$ with
-    $1-|\braket{\psi_N}{\widehat{\phi}_N(A)}|\le 1/N$, prepared from a product
-    vector in one measurement round with depths $T_1+T_2\le c\log(N^2)=2c\log N$.
-    By part~(1) and Theorem~\cite[``Embedding unitary circuits and one-round conversions into fixed-block protocols'']{QICLean2026Blueprint}, there is a $2$-block
-    $\mathrm{QCcc}$ protocol $\Phi_N$ with environments in $E_N$,
-    non-environment bound $d$, and per-block depth
-    $\max(T_1,T_2)\le\max(2c,0)(1+\log(N+1))$ mapping
-    $\ketbra{0\cdots0}{0\cdots0}$ to $\ketbra{\psi_N}{\psi_N}$. By
-    Lemma~\cite[``Trace norm of a difference of pure states'']{QICLean2026Blueprint},
+    (1) By Theorem~\cite[``Preparation from a product basis vector'']{QICLean2026Blueprint} the input is
+    $c(\bigotimes_s u_s)\ket{x_0}$ with $c\neq0$ and unitaries $u_s$, which the first circuit absorbs at no depth.
+    (2) Theorem~\ref{thm:ldp_all_ti_measurement_source} at accuracy $1/N$ prepares $\ket{\psi_N}$ in one
+    measurement round with $T_1+T_2\le2c\log N$. By~(1) and Theorem~\cite[``Embedding unitary circuits and one-round
+    conversions into fixed-block protocols'']{QICLean2026Blueprint}
+    a $2$-block protocol $\Phi_N$ of depth $\max(T_1,T_2)$ per block maps $\ketbra{0\cdots0}{0\cdots0}$ to
+    $\ketbra{\psi_N}{\psi_N}$, and
+    Lemma~\cite[``Trace norm of a difference of pure states'']{QICLean2026Blueprint} gives
     \begin{align}
         \bigl\lVert\Phi_N(\ketbra{0\cdots0}{0\cdots0})
         -\ketbra{\widehat{\phi}_N(A)}{\widehat{\phi}_N(A)}\bigr\rVert_1
@@ -649,17 +554,10 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \cite[paragraph ``Phases of matter'']{Piroli2021LOCC}
     \cite{gap:psc21_mps_classification_scope}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ldp_qccc_reset_basis,lem:ldp_qccc_forward_arbitrary}
-    Whenever $\ket{\phi_N(A)}\neq0$, the normalized vector
-    $\ket{\widehat{\phi}_N(A)}$ has unit norm, so
-    $\tr\bigl(\ketbra{\widehat{\phi}_N(A)}{\widehat{\phi}_N(A)}\bigr)=1$.
-    Lemma~\ref{lem:ldp_qccc_reset_basis} gives the asymptotic conversion from
-    the MPS sequence to the trivial product sequence in $1$ block, depth $0$,
-    and error $0$, while Lemma~\ref{lem:ldp_qccc_forward_arbitrary}(2) gives
-    the asymptotic conversion from the trivial product sequence to the MPS
-    sequence in $2$ blocks and per-block depth $O(\log N)$.
+    Lemma~\ref{lem:ldp_qccc_reset_basis} converts the MPS sequence, of trace one, into the trivial one in $1$ block
+    of depth $0$, and Lemma~\ref{lem:ldp_qccc_forward_arbitrary}(2) converts back in $2$ blocks of depth $O(\log N)$.
 \end{proof}
 
 \begin{corollary}[Mutual fixed-block phase equivalence of translation-invariant MPS]

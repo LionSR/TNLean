@@ -7,6 +7,11 @@ interior regions requires correction; an eight-qubit example has rank
 seven instead of the stated bound six, as shown in
 \cite{gap:alvv16_ff_rank}.
 
+\begin{tntensors}
+    \tndeclare{e_0,e_1,e_3,e_4}{gate, yellow, wide=2}
+    \tndeclare{e_2}{gate, orange, wide=2}
+\end{tntensors}
+
 \begin{definition}[Regional parity projections and replacement]
     \label{def:alvv_ff_regional_replacement}
     \lean{ContinuousLinearMap.restrictedTerm,
@@ -42,11 +47,8 @@ seven instead of the stated bound six, as shown in
     fixes exactly its common kernel.
 \end{lemma}
 \begin{proof}\leanok
-    Products of commuting orthogonal projections are orthogonal
-    projections. If every selected term annihilates $x$, each factor
-    fixes $x$. Conversely, the detectability estimate for an individual
-    term has an empty sum of noncommuting terms, so $h_iP_Sx=0$ for
-    each selected $i<m$. Apply this identity to a fixed vector of $P_S$.
+    A common null vector is fixed by each factor. Conversely, the detectability estimate for a single term
+    has no noncommuting terms, so $h_iP_S=0$ for each selected $i<m$; apply this to $x=P_Sx$.
 \end{proof}
 
 \begin{lemma}[Preservation of the full ground space]
@@ -71,10 +73,8 @@ seven instead of the stated bound six, as shown in
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv_ff_common_kernel_layers}
-    A sum of positive operators annihilates a vector exactly when each
-    summand does. Apply this to the exterior sum and the two layer
-    complements. The layer characterization supplies precisely the
-    missing regional kernel conditions. Positivity follows by addition.
+    A sum of positive operators annihilates a vector exactly when each summand does. The layer
+    complements give the regional conditions by Lemma~\ref{lem:alvv_ff_common_kernel_layers}.
 \end{proof}
 
 \begin{lemma}[Splitting a commuting layer]
@@ -86,9 +86,8 @@ seven instead of the stated bound six, as shown in
     where the complement is taken among $0,\ldots,m-1$.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on the product length. Commute the exterior factor through
-    the regional prefix. At each index exactly one of the two masked
-    factors is nonidentity, so their product is $I-h_i$.
+    Induct on the product length, moving the exterior factor through the regional prefix. At each index
+    exactly one of the two masked factors is $I-h_i$, the other $I$.
 \end{proof}
 
 \begin{definition}[Collapsed and ordered parity families]
@@ -126,11 +125,9 @@ seven instead of the stated bound six, as shown in
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv_ff_layer_split}
-    The last complementary factor of a collapsed layer is its regional
-    projection, and the prefix is the exterior product. Apply the layer
-    splitting identity. The sum identity separates the last term.
-    For the ordered family, induction first identifies the odd prefix
-    and then appends the even factors.
+    The last complementary factor of a collapsed layer is its regional projection, the others form the
+    exterior product; apply Lemma~\ref{lem:alvv_ff_layer_split}. The ordered family lists the odd factors
+    first.
 \end{proof}
 
 \begin{lemma}[Converse after regional collapse]
@@ -237,24 +234,27 @@ seven instead of the stated bound six, as shown in
     \label{lem:alvv_ff_matrix_product_rank}
     \lean{TNLean.MPS.AreaLaw.ALVV.regionalProjectionMatrix_supported,
         TNLean.MPS.AreaLaw.ALVV.rank_regionalProjectionMatrix_le_one,
-        TNLean.MPS.AreaLaw.ALVV.rank_regionalProjectionMatrix_le_sq}
+        TNLean.MPS.AreaLaw.ALVV.rank_regionalProjectionMatrix_le_sq,
+        TNLean.MPS.AreaLaw.ALVV.operatorSchmidtRank_cutOperator_sub_le,
+        TNLean.MPS.AreaLaw.ALVV.rank_evenBonds_add_rank_oddBonds_le}
     \leanok
     \uses{def:alvv_ff_matrix_replacement}
     Suppose each $h_i$ is supported on $\lbrack i,i+2)$.
     A parity product is supported on any set containing every selected
     bond support. If no selected bond crosses a cut, its operator Schmidt
     rank at that cut is at most one. If $d\ge1$, its operator Schmidt rank
-    at each cut is at most $d^2$.
-    Projection, positivity and commutation assumptions are unnecessary
-    for these rank statements.
+    at each cut is at most $d^2$, and the ranks of the even and the odd
+    parity product of one region add up to at most $d^2+1$. The rank of a
+    difference is at most the sum of the ranks.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on the product length. A factor $I-h_i$ remains supported on
-    its bond. Across the cut after the first $k$ sites, only the bond
-    $i+1=k$ can cross. Every other factor has a one-term tensor
-    decomposition. The crossing factor has a decomposition of length
-    at most $d^2$ by expansion in matrix units on its single left site.
-    Products of these decompositions give the asserted bounds.
+    Only the bond $i+1=k$ can cross the cut after the first $k$ sites, and in matrix units of its left site its
+    factor has at most $d^2$ terms. It occurs in one parity product. For $e_i=I-h_i$, six sites and $k=3$, this is $e_2$ in
+    the even product:
+    \begin{tnmath}
+        \[ \tn{ e_0 & & e_2 & & e_4 & \\ k : cut \on (3.5,.4)..(3.5,1.6) } \qquad\qquad
+            \tn{ | & e_1 & & e_3 & & | \\ k : cut \on (3.5,.4)..(3.5,1.6) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Corrected rank bound for interval replacement]
@@ -275,18 +275,10 @@ seven instead of the stated bound six, as shown in
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:alvv_ff_matrix_product_rank}
-    At a cut inside the selected bond interval, the exterior sum is
-    $H_L\otimes I+I\otimes H_R$. Absorb one identity into each side.
-    These two one-sided summands contribute rank at most two.
-    Exactly one regional parity product can contain the crossing bond;
-    the two products together contribute at most $d^2+1$.
-    Thus their difference has rank at most $d^2+3$.
-
-    At a cut outside the region, both regional products lie on the same
-    side and can be absorbed, together with $2I$, into that side's
-    exterior sum. The other one-sided sum contributes at most one,
-    and the at most one exterior crossing term contributes at most
-    $d^2$. This gives the sharper bound $d^2+2$ in this case.
+    At a cut inside the selected interval the exterior sum $H_L\otimes I+I\otimes H_R$, with the identities
+    absorbed, has rank at most two, and the parity products, of which one crosses, add at most $d^2+1$.
+    At a cut outside, both products and $2I$ join the exterior sum of their side, and the rank is at most $2$ plus $d^2$
+    for the crossing term.
 \end{proof}
 
 \begin{lemma}[Rank bound for a prefix or suffix]
@@ -300,13 +292,8 @@ seven instead of the stated bound six, as shown in
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv_ff_matrix_product_rank}
-    At an interior cut, a prefix has no retained exterior term to the
-    left, and a suffix has none to the right. The remaining exterior
-    sum, together with $2I$, has rank at most one. Add the two parity
-    products, whose combined contribution is at most $d^2+1$.
-    At an exterior cut, absorb both regional products into their common
-    side exactly as in the proof of
-    Theorem~\ref{thm:alvv_ff_corrected_rank}.
+    At an interior cut only one side has an exterior sum, of rank at most one with $2I$; the parity
+    products add at most $d^2+1$. An exterior cut is that of Theorem~\ref{thm:alvv_ff_corrected_rank}.
 \end{proof}
 
 \begin{definition}[The chain operators]
@@ -341,13 +328,9 @@ seven instead of the stated bound six, as shown in
     family of length $2m$ consequently has commutation degree at most two.
 \end{lemma}
 \begin{proof}\leanok
-    Distinct nonadjacent bonds have disjoint supports, so their
-    matrices commute. Each active member of the ordered family has a
-    unique original bond index $p$; its position is $m+p$ for even $p$
-    and $p$ for odd $p$. Any noncommuting active member must have
-    original index $p-1$ or $p+1$. Hence the filtered set of
-    noncommuting positions is contained in a set of cardinality at most
-    two. Zero factors commute with every factor.
+    Distinct nonadjacent bonds have disjoint supports. The active member of bond index $p$, at position
+    $m+p$ for even $p$ and $p$ for odd $p$, can fail to commute only with those of $p\pm1$; the inactive ones
+    are zero.
 \end{proof}
 
 \begin{lemma}[Kernel, constraints and gap for the chain]
@@ -374,33 +357,24 @@ seven instead of the stated bound six, as shown in
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:alvv_ff_regional_kernel,lem:alvv_ff_chain_degree,thm:alvv_ff_collapsed_gap,cor:alvv_ff_gap_ratio}
-    Write $\widetilde H_J$ as the regional replacement of the bonds of
-    $\lbrack a,b-1)$ (Definition~\ref{def:alvv_ff_chain_operators}).
-    Locality gives commutation within each parity. Positivity of the
-    original terms identifies
-    the original kernel with the common kernel of the ordered family.
-    Write $P^{(c)}_S$ for the product of
-    (\ref{eq:alvv_ff_regional_replacement}) formed from the family
-    $h^{(c)}$. The two parity sums equal $H$, and masking each parity by
-    the regional bond set gives the two regional products:
+    Write $\widetilde H_J$ as the replacement of the bonds of $\lbrack a,b-1)$
+    (Definition~\ref{def:alvv_ff_chain_operators}) and $P^{(c)}_S$ for the product of
+    (\ref{eq:alvv_ff_regional_replacement}) formed from $h^{(c)}$. Masking each parity by these bonds gives
     \begin{align}
         \sum_{i<m}h_i^{(0)}+\sum_{i<m}h_i^{(1)} & =H,   &
         P^{(0)}_E                               & =P_E, &
-        P^{(1)}_O                               & =P_O.
+        P^{(1)}_O                               & =P_O
         \label{eq:alvv_ff_chain_parity_sums}
     \end{align}
-    The two exterior parity sums add to the retained exterior sum, so
-    the collapsed families reassemble the replacement:
+    and
     \begin{align}
         \sum_{i<m}\bigl(h^{(0)}\bigr)_i^{E^c}+(I-P_E)
         +\sum_{i<m}\bigl(h^{(1)}\bigr)_i^{O^c}+(I-P_O)
          & =\widetilde H.
         \label{eq:alvv_ff_chain_collapsed_sum}
     \end{align}
-    Apply the collapsed-family gap comparison with the derived degree
-    two, and substitute (\ref{eq:alvv_ff_chain_parity_sums}) and
-    (\ref{eq:alvv_ff_chain_collapsed_sum}). The scalar estimate gives
-    the normalized lower bound.
+    By positivity $\ker H$ is the common kernel. Apply Lemma~\ref{thm:alvv_ff_collapsed_gap} with the degree
+    two of Lemma~\ref{lem:alvv_ff_chain_degree}.
 \end{proof}
 
 \begin{theorem}[Regional replacement of a frustration-free chain]
@@ -424,19 +398,13 @@ seven instead of the stated bound six, as shown in
     In particular, a unique original ground state remains unique.
     This is the chain theorem of
     \cite[Theorem~5.14]{Arad2016RigorousRG} with the rank correction
-    documented in \cite{gap:alvv16_ff_rank}; the unrestricted printed
-    $d^2+2$ assertion is not claimed.
+    of \cite{gap:alvv16_ff_rank}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:physical_ff_regional_kernel,thm:physical_ff_regional_corrected_rank,lem:alvv_ff_chain_comparison,thm:alvv_ff_boundary_rank}
-    Positivity, the projection property of the regional terms, kernel
-    equality and the termwise constraints on $\Omega$ are
-    Lemma~\ref{thm:physical_ff_regional_kernel}. The bound $d^2+3$ is
-    Lemma~\ref{thm:physical_ff_regional_corrected_rank}, and the gap is
-    Lemma~\ref{lem:alvv_ff_chain_comparison}. For the improved bound,
-    identify $\widetilde H_J$ with the matrix regional replacement of the
-    bonds of $\lbrack a,b-1)$ by
-    Definition~\ref{def:alvv_ff_chain_operators}; when $a=0$ or $L\le b$
-    this region is a prefix or reaches the last bond, and
-    Lemma~\ref{thm:alvv_ff_boundary_rank} applies.
+    Combine Lemmas~\ref{thm:physical_ff_regional_kernel} (positivity, projections, kernel, constraints),
+    \ref{thm:physical_ff_regional_corrected_rank} (the bound $d^2+3$)
+    and~\ref{lem:alvv_ff_chain_comparison} (the gap). For $a=0$ or $L\le b$ the bonds of $\lbrack a,b-1)$
+    (Definition~\ref{def:alvv_ff_chain_operators}) form a prefix or reach the last bond; apply
+    Lemma~\ref{thm:alvv_ff_boundary_rank}.
 \end{proof}

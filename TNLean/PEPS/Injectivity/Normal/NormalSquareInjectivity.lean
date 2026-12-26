@@ -153,7 +153,7 @@ open ManyBody (Edge)
 namespace TNLean
 namespace PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- A normal PEPS tensor on the torus in the setting of Theorem 3: every contiguous `2 × 3`

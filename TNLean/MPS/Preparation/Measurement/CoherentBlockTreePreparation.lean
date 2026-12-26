@@ -22,7 +22,10 @@ import QICLean.Circuit.Compile.ChainUniversality
 The sparse GHZ seed, the simultaneous pair isometry, and the supported polar trees combine
 in depth proportional to the tree height. Pair-product support is required only at the actual
 ring size. The physical bond encodings end in a zero site, so their full block configurations
-agree with the even-cutoff tree-root windows also when a block length is odd.
+agree with the even-cutoff tree-root windows also when a block length is odd. The state
+`(⊗ₖ V_k) ⊗ₖ |ω⟩` of one pair `ω`
+(`MPSPreparation.exists_isMeasurementConversion_blockIsometryState`) is the case of one label and
+full support.
 
 ## References
 
@@ -105,7 +108,6 @@ theorem exists_isMeasurementConversion_sum_blockIsometryState
   classical
   have : NeZero s := ⟨by omega⟩
   obtain ⟨CG, hCG⟩ := exists_isMeasurementConversion_windowGHZState (d := d) hs
-  have : NeZero (s + s) := ⟨by omega⟩
   obtain ⟨K, hK⟩ : ∃ K, ∀ X : Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ,
       X ∈ unitary (Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (s + s))) K X :=
@@ -185,6 +187,39 @@ theorem exists_isMeasurementConversion_sum_blockIsometryState
   rw [mulVec_windowGHZState_of_registerCfg hdig₀ hj α] at hprep
   exact ⟨v, hprep.mono (by nlinarith only [])⟩
 
+/-- **The state of blocks of unequal lengths with measurements in depth `O(h)`**
+(arXiv:2307.01696, paragraph "Tree-RG circuit with measurements", with eqs. (10)–(12) and (16),
+for the blocks of unequal lengths of the Supplemental Material, proof of Theorem 1). For every
+`d ≥ 1`, `s ≥ 2` and `c` there is `C`, depending only on `d`, `s` and `c`, with the following
+property. Let `A` be a tensor whose blocked tensors over `m ≥ s` sites are injective, and `ω` a
+unit vector on the pair space. For every `h` and every cutting of a ring of `N` sites into
+`M ≥ 1` blocks of lengths `2^{h+2} s ≤ ℓ_k ≤ 2^{h+1} c`, the state `(⊗ₖ V_k) ⊗ₖ |ω⟩` is prepared
+with measurements in depth at most `C (h + 1)`: the pairs and the leaves of the trees by
+local circuits, and the depths `0, …, h` of the trees one at a time with measurements. No outcome
+is post-selected. -/
+theorem exists_isMeasurementConversion_blockIsometryState (d s c : ℕ) [NeZero d]
+    (hs : 2 ≤ s) :
+    ∃ C : ℕ, ∀ {D : ℕ} (A : MPSTensor d D), (∀ m, s ≤ m → Kraus.IsInjective (Kraus.block A m)) →
+      ∀ (ω : Fin D × Fin D → ℂ), ∑ p, star (ω p) * ω p = 1 →
+      ∀ (h : ℕ) {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ b, ℓ b = N),
+        (∀ b, 2 ^ (h + 2) * s ≤ ℓ b) → (∀ b, ℓ b ≤ 2 ^ (h + 1) * c) →
+          ∃ v : Fin N → Fin d → ℂ, IsMeasurementConversion (Geometry.ring N) (C * (h + 1))
+            (fun x ↦ ∏ i, v i (x i)) fun x => blockIsometryState A ω hN x := by
+  obtain ⟨C, hC⟩ := exists_isMeasurementConversion_sum_blockIsometryState d s c hs
+  refine ⟨C, fun {D} A hinj ω hω h M _ ℓ N _ hN hℓ₁ hℓ₂ => ?_⟩
+  have hDD := mul_self_le_pow_of_isInjective_block (hinj s le_rfl)
+  obtain ⟨dig, hdig, hdig0⟩ := exists_injective_cfg_last_eq_zero (d := d) (by omega : 0 < s)
+    (le_pow_sub_one_of_mul_self_le hs hDD)
+  obtain ⟨enc⟩ : Nonempty (Fin (D * D) ↪ Cfg d s) :=
+    Function.Embedding.nonempty_of_card_le (by simpa using hDD)
+  obtain ⟨v, hv⟩ := hC A Finset.univ (.refl _)
+    (by rw [Finset.coe_univ]; exact (virtualPairEquiv D).range_eq_univ)
+    (fun m hm => by simpa using isInjectiveOn_univ_iff.2 (hinj m hm)) dig hdig hdig0
+    (fun _ : Fin 1 => 0) (Function.injective_of_subsingleton _) enc enc.injective h ℓ hN hℓ₁ hℓ₂
+    (fun _ => ω) (fun j j' => by rw [ite_eq_left (Subsingleton.elim j j')]; exact hω)
+    (fun _ _ _ _ => Finset.mem_univ _) (fun _ => 1) (by simp)
+  exact ⟨v, by simpa using hv⟩
+
 /-- Choose all physical encodings once from the dimensions and a support-injectivity cutoff.
 The same constants apply to every number of labels at most `B`, so a canonical family and
 the one-label exact whole-ring pair use the same tree scale. -/
@@ -227,14 +262,8 @@ theorem exists_supported_block_preparation_constants {d D : ℕ} (hd : 2 ≤ d)
       rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   obtain ⟨enc⟩ : Nonempty (Fin S.card ↪ Cfg d s) :=
     Function.Embedding.nonempty_of_card_le (by simp; omega)
-  obtain ⟨dig'⟩ : Nonempty (Fin D ↪ Cfg d (s - 1)) :=
-    Function.Embedding.nonempty_of_card_le (by simp; omega)
-  let dig : Fin D → Cfg d s := fun l i =>
-    if hi : i.val < s - 1 then dig' l ⟨i.val, hi⟩ else 0
-  have hdig : Function.Injective dig := fun l l' heq => dig'.injective (funext fun i => by
-    have := congrFun heq ⟨i.val, by omega⟩
-    simpa [dig, show i.val < s - 1 from i.isLt] using this)
-  have hdig0 : ∀ l, dig l ⟨s - 1, by omega⟩ = 0 := fun l => by simp [dig]
+  obtain ⟨dig, hdig, hdig0⟩ := exists_injective_cfg_last_eq_zero (d := d) (by omega : 0 < s)
+    (by omega : D ≤ d ^ (s - 1))
   obtain ⟨C, hC⟩ := exists_isMeasurementConversion_sum_blockIsometryState
     d s (8 * s) hs
   refine ⟨s, C, hs, hLs, fun {b} hb => ?_⟩

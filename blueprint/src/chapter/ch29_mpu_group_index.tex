@@ -11,24 +11,18 @@
     assuming simplicity. As in the finite-order argument of
     \cite[line~1547]{FrancoRubio2025MPUGauging}, the physical dimension satisfies
     $d>0$ and the index obeys
-    \begin{align}
+    \begin{align*}
         \operatorname{ind}(\mathcal U_e) & =0,                                                                 \\
         \operatorname{ind}(\mathcal U_{gh})
                                          & =\operatorname{ind}(\mathcal U_g)+\operatorname{ind}(\mathcal U_h).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpu_reduced_representative_index_invariance,thm:mpu_representative_index_tensor_product,thm:mpu_identity_index,lem:mpu_index_composition}
-    Injectivity on a positive-dimensional bond space excludes an empty
-    physical alphabet, so $d>0$. On the remaining periodic operators, the
-    identity law identifies $\mathcal U_e$ with the identity tensor of zero
-    index, while the multiplication law identifies $\mathcal U_{gh}$ with the
-    composition of $\mathcal U_g$ and $\mathcal U_h$. Since the index is
-    invariant under equality of periodic operators and additive under
-    composition, these two identifications yield
-    $\operatorname{ind}(\mathcal U_e)=0$ and
-    $\operatorname{ind}(\mathcal U_{gh})=\operatorname{ind}(\mathcal U_g)+\operatorname{ind}(\mathcal U_h)$.
+    Injectivity and a positive bond dimension give $d>0$. The index is additive under composition and depends only
+    on the periodic operators: $\operatorname{ind}(\mathcal U_e)$ is that of the identity tensor, zero, and
+    $\operatorname{ind}(\mathcal U_{gh})$ that of the composition.
 \end{proof}
 
 \begin{lemma}[Vanishing of the index for a finite-group representation]
@@ -60,10 +54,10 @@
     representation by simple injective MPU tensors of physical dimension
     $d$. As in \cite[line~1547]{FrancoRubio2025MPUGauging}, every $g\in G$ has
     source-leg dimensions
-    \begin{align}
+    \begin{align*}
         d_r(g) & =d, \\
         d_l(g) & =d.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok

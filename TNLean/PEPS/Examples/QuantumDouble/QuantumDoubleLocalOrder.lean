@@ -87,6 +87,7 @@ private theorem latticeGauge_mem_regionFlat_iff (B : Finset TV) (u : E → G)
 private theorem isNear_neg_one {n : ℕ} : IsNear 1 (-1 : ZMod n) :=
   ManyBody.isNear_neg.mpr ManyBody.isNear_one
 
+omit [NeZero width] [NeZero height] in
 private theorem mem_plaquetteRegion_iff (v w : TV) :
     w ∈ torusPlaquetteRegion v ↔
       (w.1 = v.1 ∨ w.1 = v.1 + 1) ∧ (w.2 = v.2 ∨ w.2 = v.2 + 1) := by
@@ -256,6 +257,12 @@ private theorem not_isNear_add_or_sub {n r : ℕ} (hn : 2 * r + 5 ≤ n) {t : ZM
   rw [h2]
   exact ManyBody.isNear_intCast (m := b + 1) (by omega)
 
+private theorem eq_one_iff_of_eq_conj {H : Type*} [Group H] {a p q : H} (h : a = q * a * p⁻¹) :
+    p = 1 ↔ q = 1 := by
+  rw [eq_mul_inv_iff_mul_eq] at h
+  exact ⟨fun hp ↦ mul_eq_right.mp (by rw [← h, hp, mul_one]),
+    fun hq ↦ mul_eq_left.mp (by rw [h, hq, one_mul])⟩
+
 /-- **Flat configurations that agree outside a box.** Two configurations that are flat in a region
 containing the box of radius `r + 2` and agree outside the box of radius `r` differ by a change of
 the colors of the bonds in this box. -/
@@ -287,19 +294,11 @@ private theorem exists_regionGauge_eq {B : Finset TV} {x : TV} {r : ℕ} (hw : 2
       isFlatAt_of_mem_regionFlat hB hτ h1 h2 h3 h4⟩
   -- the transformation is trivial at the left bonds of all blocks outside the box
   have hg2 (v : TV) (hv : v ∉ torusBox id x r) : g v = 1 := by
-    have hrow (w : TV) (hw : w ∉ torusBox id x r) : g w = 1 ↔ g (w.1 + 1, w.2) = 1 := by
-      have h1 := (hg w).1
-      rw [hr w hw, eq_mul_inv_iff_mul_eq] at h1
-      constructor <;> intro h2 <;> rw [h2] at h1
-      · rw [mul_one] at h1; exact mul_eq_right.mp h1.symm
-      · rw [one_mul] at h1; exact mul_eq_left.mp h1
+    have hrow (w : TV) (hw : w ∉ torusBox id x r) : g w = 1 ↔ g (w.1 + 1, w.2) = 1 :=
+      eq_one_iff_of_eq_conj ((hr w hw).symm.trans (hg w).1)
     have hcol (w : TV) (hw : w ∉ torusBox id x r) (hw' : (w.1, w.2 + 1) ∉ torusBox id x r) :
-        g w = 1 ↔ g (w.1, w.2 + 1) = 1 := by
-      have h1 := (hg w).2
-      rw [hc w hw hw', eq_mul_inv_iff_mul_eq] at h1
-      constructor <;> intro h2 <;> rw [h2] at h1
-      · rw [mul_one] at h1; exact mul_eq_right.mp h1.symm
-      · rw [one_mul] at h1; exact mul_eq_left.mp h1
+        g w = 1 ↔ g (w.1, w.2 + 1) = 1 :=
+      eq_one_iff_of_eq_conj ((hc w hw hw').symm.trans (hg w).2)
     rcases not_and_or.mp ((hout v).mp hv) with h1 | h1
     · rcases not_isNear_add_or_sub hw h1 with h2 | h2
       · exact (hrow v hv).mpr (hg1 _ fun h3 => h2 (by simpa [sub_add_eq_add_sub] using h3.1))

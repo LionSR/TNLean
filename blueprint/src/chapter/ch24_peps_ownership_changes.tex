@@ -20,6 +20,18 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 
 \subsection{Splitting a sheet}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{block, gray, wide=4}
+    \tndeclare{s,s'}{state, green, wide=2}
+    \tndeclare{\bar s}{block, green, wide=2, down*2, up=none}
+    \tndeclare{V}{isometry, yellow, wide=2}
+    \tndeclare{V^\dagger}{coisometry, yellow, wide=2}
+    \tndeclare{L_\alpha}{gate, blue}
+    \tndeclare{R_\alpha}{gate, blue, wide=2}
+    \tndeclare{K_1^{\rm in},K_1^{\rm out}}{gate, blue, up[heavy]}
+    \tndeclare{K_2^{\rm in},K_2^{\rm out}}{gate, orange, up[heavy]}
+\end{tntensors}
+
 % ALVV arXiv:1602.08828v2, local_alg_arxiv_v2.tex, eq:H-mid-cut,
 % lines 810--821.
 \begin{lemma}[Support-intersection bound for an operator on two regions]
@@ -38,36 +50,25 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
         \operatorname{OSR}(B) & \le q^{2|D\cap T|}.\label{eq:peps_left_factor}
     \end{align}
     The rank in~(\ref{eq:peps_left_factor}) is taken across $\mathcal H_T:\mathcal H_E$, allowing an empty
-    sum in the operator Schmidt decomposition. The statement includes
-    $q=0$ and empty regions. In particular, $|D\cap T|=1$ gives the bound
+    sum in the operator Schmidt decomposition. In particular, $|D\cap T|=1$ gives the bound
     $q^2$. This support estimate applies to the local terms in the
     nearest-neighbour Hamiltonian decomposition of
     \cite[Section~4.1]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_frame_split_forms}
-    If there is no global configuration, then $A=0$, and take $B=0$.
-    Otherwise choose a global configuration and let $u_0$ be its restriction
-    to $U$. Take $B$ from Lemma~\ref{lem:peps_frame_split_forms}.
-    The support criterion of Definition~\cite[``Operators supported on a region'']{QICLean2026Blueprint}
-    and the matrix-unit decomposition across a cut~\cite[``Matrix-unit
-        decomposition across a cut'']{QICLean2026Blueprint} give
+    Without a global configuration $A=0$ and $B=0$. Otherwise let $u_0$ be the restriction of one to $U$, and take $B$ from
+    Lemma~\ref{lem:peps_frame_split_forms}. By Definition~\cite[``Operators supported on a region'']{QICLean2026Blueprint}
+    and~\cite[``Matrix-unit decomposition across a cut'']{QICLean2026Blueprint}, in $\mathcal H_T\otimes\mathcal H_{\Lambda\setminus T}$,
     \begin{align}
         A & =\sum_{\alpha=1}^{M}L_\alpha\otimes R_\alpha,\notag                \\
-        M & \le\bigl(q^{|D\cap T|}\bigr)^2,\label{eq:peps_left_support_decomp}
+        M & \le\bigl(q^{|D\cap T|}\bigr)^2.\label{eq:peps_left_support_decomp}
     \end{align}
-    in the coordinates
-    $\mathcal H_T\otimes\mathcal H_{\Lambda\setminus T}$.
-    For a configuration $e$ on $E$, let $\gamma(e)$ be the configuration on
-    $\Lambda\setminus T=E\sqcup U$ equal to $e$ on $E$ and to $u_0$ on $U$.
-    Restricting~(\ref{eq:peps_left_support_decomp}) at this fixed $u_0$ yields
-    \begin{align}
-        (\widehat R_\alpha)_{e,e'}
-          & =(R_\alpha)_{\gamma(e),\gamma(e')},\notag                                                   \\
-        B & =\sum_{\alpha=1}^{M}L_\alpha\otimes\widehat R_\alpha.\label{eq:peps_left_restricted_decomp}
-    \end{align}
-    The identity on $U$ has entry $1$ at $(u_0,u_0)$, so the restriction
-    in~(\ref{eq:peps_left_restricted_decomp}) gives the same $B$. Its operator Schmidt rank is at most $M$.
+    The identity on $U$ has entry $1$ at $(u_0,u_0)$, so
+    \begin{tnmath}
+        \[ B=\sum_{\alpha=1}^M \tn[up={T,E}]{ | & | & \langle u_0| \\ L_\alpha & R_\alpha & \\ | & | & |u_0\rangle }\,, \]
+    \end{tnmath}
+    of rank at most $M$.
 \end{proof}
 
 \begin{lemma}[Support-intersection bound for a complementary operator]
@@ -88,37 +89,23 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     The tensor product in~(\ref{eq:peps_right_factor}) is read after canonical reassociation into
     $(\mathcal H_T\otimes\mathcal H_E)\otimes\mathcal H_U$.
     Here the operator Schmidt rank is the least number of simple operator
-    tensors in a decomposition, allowing the empty sum. The statement
-    includes $q=0$ and empty regions. In particular, $|D\cap E|=1$ gives
+    tensors in a decomposition, allowing the empty sum. In particular, $|D\cap E|=1$ gives
     the bound $q^2$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_frame_split_forms}
-    If there is no global configuration, then $A=0$, and take $V=0$.
-    Otherwise choose a global configuration and let $t_0$ be its restriction
-    to $T$. The support criterion of
-    Definition~\cite[``Operators supported on a region'']{QICLean2026Blueprint} and the matrix-unit
-    decomposition across a cut~\cite[``Matrix-unit decomposition across a
-        cut'']{QICLean2026Blueprint} give, in the coordinates
-    $\mathcal H_E\otimes\mathcal H_{\Lambda\setminus E}$,
+    Without a global configuration $A=0$ and $V=0$. Otherwise let $t_0$ be the restriction of one to $T$, and take $V$ from
+    Lemma~\ref{lem:peps_frame_split_forms}. By Definition~\cite[``Operators supported on a region'']{QICLean2026Blueprint}
+    and~\cite[``Matrix-unit decomposition across a cut'']{QICLean2026Blueprint}, in $\mathcal H_E\otimes\mathcal H_{\Lambda\setminus E}$,
     \begin{align}
         A & =\sum_{\alpha=1}^{M}L_\alpha\otimes R_\alpha,\notag                 \\
         M & \le\bigl(q^{|D\cap E|}\bigr)^2.\label{eq:peps_right_support_decomp}
     \end{align}
-    The count in~(\ref{eq:peps_right_support_decomp}) is the square of the number of configurations on $D\cap E$;
-    no factor-norm estimate is needed.
-    Take $V$ from Lemma~\ref{lem:peps_frame_split_forms}.
-    For a configuration $u$ on $U$, let $\gamma(u)$ be the configuration
-    on $\Lambda\setminus E=T\sqcup U$ equal to $t_0$ on $T$ and to $u$ on $U$.
-    Evaluating both tensor decompositions at the same first-region
-    configuration $t_0$ gives
-    \begin{align}
-        (\widehat R_\alpha)_{u,u'}
-          & =(R_\alpha)_{\gamma(u),\gamma(u')},\notag                                                    \\
-        V & =\sum_{\alpha=1}^{M}L_\alpha\otimes\widehat R_\alpha.\label{eq:peps_right_restricted_decomp}
-    \end{align}
-    Thus~(\ref{eq:peps_right_restricted_decomp}) gives a decomposition of $V$ with the same $M$ summands and bounds its
-    operator Schmidt rank. No injectivity of $\gamma$ is required.
+    The identity on $T$ has entry $1$ at $(t_0,t_0)$, so
+    \begin{tnmath}
+        \[ V=\sum_{\alpha=1}^M \tn[up={E,U}]{ | & \langle t_0| & | \\ L_\alpha & R_\alpha & \\ | & |t_0\rangle & | }\,, \]
+    \end{tnmath}
+    of rank at most $M$.
 \end{proof}
 
 \begin{lemma}[Splitting consequence on a sheet]
@@ -139,11 +126,11 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     $V\colon\mathcal H_U\to\mathcal B_T\otimes\mathcal B_E$, and unit vectors
     $s\in\mathcal H_T\otimes\mathcal B_T$, $s'\in\mathcal H_E\otimes\mathcal B_E$
     such that
-    \begin{align}
-        \lVert(\id_{TE}\otimes V)\Omega-s\otimes s'\rVert
-        \le\sqrt{2(1-e^{-b/2})}\le\sqrt b .
-        \label{eq:peps_frame_splitting}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \left\lVert\, \tn[up={T,\mathcal B_T,\mathcal B_E,E}]{ | & V & & | \\ \Omega & & & }
+            - \tn[up={T,\mathcal B_T,\mathcal B_E,E}]{ s & & s' & } \,\right\rVert
+            \le\sqrt{2(1-e^{-b/2})}\le\sqrt b . \label{eq:peps_frame_splitting} \end{equation}
+    \end{tnmath}
     In particular, for the sheet splitting of
     \cite[Lemma~6.4]{OpenAI2026PolynomialPEPS} (\texttt{05-frames.tex},
     lines 352--368), $b\le L^{-60}$ gives an error of at most $L^{-30}$; more
@@ -174,12 +161,11 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     set $\mathcal V=\id_{TE}\otimes V$ and let
     $S\colon\mathcal H_E\otimes\mathcal B_E\to\mathcal H_{TE}\otimes\mathcal B_T\otimes\mathcal B_E$
     act by $x\mapsto s\otimes x$. The birth map is
-    \begin{align}
-        B=\mathcal V^\dagger SS^\dagger\mathcal V
-        =\mathcal V^\dagger\bigl(\ket s\bra s_{T\mathcal B_T}
-        \otimes\id_{E\mathcal B_E}\bigr)\mathcal V
-        \label{eq:peps_frame_birth_map}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} B = \mathcal V^\dagger SS^\dagger\mathcal V =
+            \tn[up={T,U,E},down={T,U,E}]{ | & V^\dagger & & | \\ s & & | & | \\ \bar s & & | & | \\ | & V & & | }
+            \label{eq:peps_frame_birth_map} \end{equation}
+    \end{tnmath}
     (\texttt{05-frames.tex}, equation (birth-map), lines 414--426).
 \end{definition}
 
@@ -216,7 +202,11 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     $(B-\id)\psi=\mathcal V^\dagger(\Pi-\id)(\mathcal V\psi-s\otimes s')$,
     giving~(\ref{eq:peps_frame_birth_map_error}). On
     $\mathcal H_E\otimes(\mathcal H_T\otimes\mathcal H_U)$,
-    $S^\dagger\mathcal V=\id_E\otimes K$, so $B=\id_E\otimes K^\dagger K$.
+    $S^\dagger\mathcal V=\id_E\otimes K$ with
+    \begin{tnmath}
+        \[ K=\tn[up=\mathcal B_E,down={T,U}]{ \bar s & & | \\ | & V & }\,, \]
+    \end{tnmath}
+    so $B=\id_E\otimes K^\dagger K$.
 \end{proof}
 
 \begin{lemma}[Operators passing through an encoding]
@@ -302,12 +292,10 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 
 \begin{proof}\leanok
     \uses{lem:peps_frame_splitting,lem:peps_frame_birth_map,lem:peps_frame_pass_encoding,def:peps_frame_birth_partition,lem:peps_frame_birth_partition_owners}
-    By Lemma~\ref{lem:peps_frame_birth_partition_owners}, $T\cap E=\varnothing$,
-    so Lemma~\ref{lem:peps_frame_splitting} provides splitting data with error
-    $\le L^{-30}$. Since $H^+(\mathcal F)\subseteq E$, every hole encoder acts
-    inside $E$ and commutes with $B$ by Lemma~\ref{lem:peps_frame_birth_map}.
-    Applying Lemma~\ref{lem:peps_frame_pass_encoding} and~(\ref{eq:peps_frame_birth_map_error})
-    with $\Omega_{\mathcal F'}=\Omega_{\mathcal F}$ yields~(\ref{eq:peps_frame_birth_bound}).
+    As $T\cap E=\varnothing$ (Lemma~\ref{lem:peps_frame_birth_partition_owners}),
+    Lemma~\ref{lem:peps_frame_splitting} splits with error $\le L^{-30}$. The hole encoders act inside
+    $E\supseteq H^+(\mathcal F)$ and commute with $B$ (Lemma~\ref{lem:peps_frame_birth_map}). Apply
+    Lemma~\ref{lem:peps_frame_pass_encoding} and~(\ref{eq:peps_frame_birth_map_error}).
 \end{proof}
 
 \begin{definition}[Parties used by a monomial]
@@ -380,20 +368,15 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \uses{def:peps_frame_birth_map,def:peps_party_monomial,lem:peps_front_registers}
     Let $K=\bra s(\id_T\otimes V)\colon\mathcal H_T\otimes\mathcal H_U\to\mathcal B_E$
     be as in Lemma~\ref{lem:peps_frame_birth_map}, with $\mathcal H_U$ at
-    $P_\circ$ and untouched spectator registers. For $Q_\circ\neq P_\circ$:
-    \begin{itemize}
-        \item the birth monomial takes $\mathcal H_T$ at $P_\circ$, applies $K$
-              at $P_\circ$ ($\mathcal H_T\otimes\mathcal H_U\to\mathcal B_E$),
-              prepares the pair source $s\in\mathcal H_T\otimes\mathcal B_T$ between
-              $Q_\circ$ and $P_\circ$, and applies $V^\dagger$ at $P_\circ$
-              ($\mathcal B_T\otimes\mathcal B_E\to\mathcal H_U$)
-              (\texttt{05-frames.tex}, lines 413--419);
-        \item the death monomial takes $\mathcal H_T$ at $Q_\circ$, applies $V$
-              at $P_\circ$ ($\mathcal H_U\to\mathcal B_T\otimes\mathcal B_E$),
-              applies the pair effect $\bra s$ on $\mathcal H_T\otimes\mathcal B_T$,
-              and applies $K^\dagger$ at $P_\circ$
-              ($\mathcal B_E\to\mathcal H_T\otimes\mathcal H_U$) (lines 439--446).
-    \end{itemize}
+    $P_\circ$ and untouched spectator registers. For $Q_\circ\neq P_\circ$ the monomials are, with $s$ the pair
+    source of the birth and $\bra s$ the pair effect of the death,
+    \begin{tnmath}
+        \[ \tn[title="birth", up={T,U}, down={T,U}]{ | & V^\dagger & \\ s & & | \\ & K : gate, yellow, wide=2, up_1=none &
+                \\ "$Q_\circ$" : region, blue, above \on (1,1)..(1,3) \\ "$P_\circ$" : region, orange, above \on (2,1)..(3,3) } \qquad\qquad
+            \tn[title="death", up={T,U}, down={T,U}]{ & K^\dagger : gate, yellow, wide=2, down_1=none & \\ \bar s & & | \\ | & V &
+                \\ "$Q_\circ$" : region, blue, above \on (1,1)..(1,3) \\ "$P_\circ$" : region, orange, above \on (2,1)..(3,3) } \]
+    \end{tnmath}
+    (\texttt{05-frames.tex}, lines 413--419 and 439--446).
     For $Q_\circ=P_\circ$, both are the single private contraction
     $K^\dagger K$ at $P_\circ$ (lines 447--449).
 \end{definition}
@@ -426,7 +409,8 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 \begin{proof}\leanok
     Since $\|s\|=1$ and $\|V\|\le 1$, $\|K\|\le 1$. On $t\otimes u$, the birth
     monomial computes $(\id_T\otimes V^\dagger)(s\otimes K(t\otimes u))=K^\dagger K(t\otimes u)$,
-    and the death monomial computes $K^\dagger(\bra s\otimes\id_{\mathcal B_E})(t\otimes Vu)=K^\dagger K(t\otimes u)$.
+    and the death monomial computes $K^\dagger(\bra s\otimes\id_{\mathcal B_E})(t\otimes Vu)=K^\dagger K(t\otimes u)$:
+    both are the picture~(\ref{eq:peps_frame_birth_map}) of $B$ without the line $E$.
 \end{proof}
 
 \begin{lemma}[Reorderings of site registers]
@@ -451,10 +435,8 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each composition is built by induction on the lists: one step of the
-    partition leaves a selected register first and moves an unselected one past
-    the selected list. Adjoining untouched registers changes none of the
-    operations, so induction on the added list preserves each property.
+    Induct on the lists: one step of the partition leaves a selected register first or moves an
+    unselected one past the selected list.
 \end{proof}
 
 \begin{lemma}[Reordering registers]
@@ -477,19 +459,16 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_register_exchange}
-    By induction on the register lists via Lemma~\ref{thm:peps_register_exchange},
-    for site lists $A,B$, spectator list $C$, and $u=\ket{c(x)}$, $a=\ket c_A$,
-    $b=\ket c_B$ with $t=J_{B,C}^{-1}(b\otimes y)$ and
-    $z=J_{A,(B,C)}^{-1}(a\otimes t)$, the single-site partition steps satisfy
+    By induction via Lemma~\ref{thm:peps_register_exchange}. For site lists $A,B$, a vector $y$ of a spectator list $C$,
+    $u=\ket{c(x)}$, $a=\ket c_A$, $b=\ket c_B$, $t=J_{B,C}^{-1}(b\otimes y)$ and $z=J_{A,(B,C)}^{-1}(a\otimes t)$, the partition
+    steps satisfy
     \begin{align}
         \Pi_+(u\otimes z) & =u\otimes z,\notag                         \\
-        \Pi_-(u\otimes z) & =J_{A,(x,B,C)}^{-1}(a\otimes(u\otimes t)),
+        \Pi_-(u\otimes z) & =J_{A,(x,B,C)}^{-1}(a\otimes(u\otimes t)).
         \label{eq:peps_register_partition_step}
     \end{align}
-    and their inverses reverse~(\ref{eq:peps_register_partition_step}). For a
-    permutation of holes with disjoint outer footprints, adjacent hole
-    transpositions swap adjacent tag registers while their sheet encoders
-    commute.
+    Sheet encoders of holes with disjoint outer footprints commute, so transpositions of adjacent holes
+    only swap tag registers.
 \end{proof}
 
 \begin{lemma}[Reconstructing a configuration from its restrictions]
@@ -541,10 +520,8 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 
 \begin{proof}\leanok
     \uses{lem:lattice_register_reorderings}
-    Group the site registers of $T\cup U$ at $P_\circ$, apply the birth or death
-    monomial on the grouped registers, and ungroup at the new owners; the
-    reorderings are exchanges of tensor factors and the grouping maps are
-    unitary.
+    Group the site registers of $T\cup U$ at $P_\circ$, apply the birth or death monomial, and ungroup at
+    the new owners.
 \end{proof}
 
 \begin{corollary}[Homogeneous birth and death: bounded change]
@@ -564,11 +541,8 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_frame_birth,lem:peps_frame_birth_partition_owners,lem:lattice_front_births}
-    By Lemma~\ref{lem:peps_frame_birth_partition_owners}, the owners of the
-    frame satisfy the hypotheses of Lemma~\ref{lem:lattice_front_births}; apply
-    that lemma with the tag registers as the block of front registers. The
-    resulting operator is $\id_{\rm tags}\otimes(\id_E\otimes K^\dagger K)=\id_{\rm tags}\otimes B$,
-    which satisfies~(\ref{eq:peps_frame_birth_bound}) by
+    Apply Lemma~\ref{lem:lattice_front_births}, whose hypotheses hold by
+    Lemma~\ref{lem:peps_frame_birth_partition_owners}, with the tags as front registers, and
     Theorem~\ref{thm:peps_frame_birth}.
 \end{proof}
 
@@ -691,11 +665,13 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_frame_split_forms} and Lemma~\ref{lem:peps_frame_commute},
-    on each tag pair the sheet encoder factors across
-    $\mathcal H_{Y\cap\Lambda}\otimes\mathcal H_{\Lambda\setminus Y}$ into
-    inside-$Y$ and outside-$Y$ hole products; conjugating by $F_{Y\cap\Lambda}$
-    swaps the inside-$Y$ factors, matching $\mathcal R$ on the tags.
+    By Lemmas~\ref{lem:peps_frame_split_forms} and~\ref{lem:peps_frame_commute},
+    $K_{\mathcal F_i}=K_i^{\rm in}\otimes K_i^{\rm out}$ factors into the hole products inside and outside
+    $Y$, so
+    \begin{tnmath}
+        \[ \mathcal RK_{\rm in} = \tn{ | & \times & & | \\ K_1^{\rm out} & K_1^{\rm in} & K_2^{\rm in} & K_2^{\rm out} }
+            = \tn{ K_1^{\rm out} & K_2^{\rm in} & K_1^{\rm in} & K_2^{\rm out} \\ | & \times & & | } = K_{\rm out}F_{Y\cap\Lambda}\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Buffer correction]
@@ -710,12 +686,13 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \uses{lem:peps_frame_splitting}
     With the splitting isometry $V\colon\mathcal H_U\to\mathcal B_T\otimes\mathcal B_E$
     of Lemma~\ref{lem:peps_frame_splitting}, define the buffer correction on
-    $\mathcal H_U^{\otimes 2}$ (extended as $\id$ on $T\cup E$) by
-    \begin{align}
-        D_U=(V^{\otimes2})^\dagger F_{\mathcal B_T}V^{\otimes2},
-        \label{eq:peps_frame_buffer_correction}
-    \end{align}
-    where $F_{\mathcal B_T}$ swaps the two copies of $\mathcal B_T$
+    $\mathcal H_U^{\otimes 2}$ (extended as $\id$ on $T\cup E$), where $F_{\mathcal B_T}$ swaps the two copies
+    of $\mathcal B_T$, by
+    \begin{tnmath}
+        \begin{equation} D_U=(V^{\otimes2})^\dagger F_{\mathcal B_T}V^{\otimes2}
+            = \tn{ V^\dagger & & V^\dagger & \\ | & \times & & | \\ V : up={\mathcal B_E,\mathcal B_T} & & V : up={\mathcal B_T,\mathcal B_E} & }
+            \label{eq:peps_frame_buffer_correction} \end{equation}
+    \end{tnmath}
     (\texttt{05-frames.tex}, equation (exchange-buffer-correction), lines 503--510).
 \end{definition}
 
@@ -922,9 +899,8 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $A\subseteq U$, the exchange $F_A$ moves only the $A$-parts of the two
-    copies of $\mathcal H_U$. Each factor of $W$ is a contraction: $V^{\otimes2}$
-    is an isometry and the two exchanges are permutation matrices.
+    As $A\subseteq U$, $F_A$ moves only the $A$-parts. $W$ is a product of contractions, as $V^{\otimes2}$
+    is an isometry.
 \end{proof}
 
 \begin{lemma}[Exchange corrections as one private contraction]
@@ -1004,10 +980,8 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Partition the site registers into $Y\cap\Lambda$ and $\Lambda\setminus Y$
-    and split the tag registers into outside-$Y$ and inside-$Y$ blocks by
-    Lemma~\ref{lem:peps_register_reorderings}, swap the inside-$Y$ site and tag
-    blocks between the two sheets, and merge back.
+    Split sites and tags into their parts inside and outside $Y$ by
+    Lemma~\ref{lem:peps_register_reorderings}, swap the inside blocks of the two sheets, and merge back.
 \end{proof}
 
 \begin{lemma}[Coordinates on two copies of a region]
@@ -1036,10 +1010,9 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_region_configuration,lem:peps_frame_registers_coordinates}
-    By Lemma~\ref{lem:peps_frame_registers_coordinates}, the product basis
-    vector on the $U$-site registers of each sheet is the basis vector of the
-    restriction $c_j|_U$, which gives~(\ref{eq:peps_two_region_basis}); use $c_j^{u_j}|_U=u_j$
-    from~(\ref{eq:peps_region_reconstruction}) for~(\ref{eq:peps_two_region_inverse}).
+    By Lemma~\ref{lem:peps_frame_registers_coordinates}, grouping sends $\ket{c_j}_{U,j}$ to
+    $\ket{c_j|_U}$; for~(\ref{eq:peps_two_region_inverse}) use $c_j^{u_j}|_U=u_j$
+    from~(\ref{eq:peps_region_reconstruction}).
 \end{proof}
 
 \begin{lemma}[Corrections on two sheets as one private contraction]
@@ -1062,9 +1035,8 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 \end{lemma}
 
 \begin{proof}\leanok
-    On a product basis vector the moved registers carry the two configurations on
-    $U$, the contraction gives the column of $W$, and moving back replaces these
-    configurations; the configurations on $T\cup E$ are unchanged.
+    On a product basis vector the moved registers carry the two configurations on $U$, and the
+    contraction gives the column of $W$.
 \end{proof}
 
 \begin{lemma}[The corrections on the registers of two frames]
@@ -1110,11 +1082,10 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_frame_exchange,thm:peps_frame_exchange_any_order,lem:peps_exchange_renaming_word,lem:peps_exchange_correction_word,lem:peps_frame_exchange_correction_monomial,lem:peps_frame_exchange_owners,lem:peps_register_reorderings}
-    Compose the tag-reordering word of Lemma~\ref{lem:peps_register_reorderings}
-    (if needed), the renaming word of Lemma~\ref{lem:peps_exchange_renaming_word},
-    and the correction word of Lemma~\ref{lem:peps_exchange_correction_word};
-    the operator and error bound follow from Theorem~\ref{thm:peps_frame_exchange}
-    and Lemma~\ref{thm:peps_frame_exchange_any_order}.
+    Compose the words of Lemmas~\ref{lem:peps_register_reorderings} (if needed),
+    \ref{lem:peps_exchange_renaming_word} and~\ref{lem:peps_exchange_correction_word}. The error bound is
+    that of Theorem~\ref{thm:peps_frame_exchange} and
+    Lemma~\ref{thm:peps_frame_exchange_any_order}.
 \end{proof}
 
 \subsection{Sheets without holes}
@@ -1174,12 +1145,8 @@ three owners meet and no encoded holes are needed.
 
 \begin{proof}\leanok
     \uses{lem:peps_frame_splitting,lem:lattice_front_births}
-    Every site outside $T\cup E$ is owned by $P_\circ$ before and after the
-    birth, and the sites of $E$ keep their owners. The monomials of
-    Lemma~\ref{lem:lattice_front_births}, placed behind the
-    empty block of registers, act in product coordinates as $B$, and
-    $\lVert(B-\id)\Omega\rVert$ is at most the splitting error, at most
-    $L^{-p}$ by Lemma~\ref{lem:peps_frame_splitting}.
+    The monomials of Lemma~\ref{lem:lattice_front_births} with an empty front block act as $B$, and
+    $\lVert(B-\id)\Omega\rVert\le L^{-p}$ by Lemma~\ref{lem:peps_frame_splitting}.
 \end{proof}
 
 \begin{lemma}[Exchange of two sheets: bounded change]
@@ -1207,11 +1174,9 @@ three owners meet and no encoded holes are needed.
 
 \begin{proof}\leanok
     \uses{lem:peps_frame_splitting,lem:lattice_block_renaming_word,lem:lattice_front_correction_word,lem:lattice_exchange_correction_matrix,lem:peps_frame_exchange_error,lem:lattice_register_reorderings}
-    The renaming of Lemma~\ref{lem:lattice_block_renaming_word} with empty
-    blocks of tags exchanges the configurations of the two sheets inside $Y$,
-    so its operator is $F_Y$; the corrections act as $D_UF_A$. Since $Y$ is
-    the disjoint union of $T$ and $A$, the product is $D_UF_T$, and
-    Lemma~\ref{lem:peps_frame_exchange_error} bounds the reference error.
+    The renaming of Lemma~\ref{lem:lattice_block_renaming_word} without tags is $F_Y$, and the corrections
+    are $D_UF_A$. As $Y=T\sqcup A$, the product is $D_UF_T$;
+    Lemma~\ref{lem:peps_frame_exchange_error} bounds the error.
 \end{proof}
 
 \begin{definition}[Bounded changes of a stack of sheets]
@@ -1249,8 +1214,7 @@ three owners meet and no encoded holes are needed.
 \end{definition}
 
 \begin{proof}\leanok
-    The norm of a tensor product of vectors is the product of their norms, and the
-    operator of an original circuit is a composition of contractions.
+    Norms of tensor products multiply, and an original circuit is a composition of contractions.
 \end{proof}
 
 \begin{lemma}[Operations that preserve bounded changes of a stack]
@@ -1322,12 +1286,9 @@ three owners meet and no encoded holes are needed.
 
 \begin{proof}\leanok
     \uses{thm:peps_original_produced_resource_bounds}
-    The spectator sheets of a lifted change have reference vectors of norm at most
-    one, so the error on the stack is the error on the acting sheets times norms at
-    most one. Composing with a circuit without nonprivate gate adds no gate and
-    keeps the bounds. A permutation of the sheets is a composition of exchanges of
-    adjacent blocks of registers. The resource bounds of the original circuit of a
-    word or a chain follow from its counts of pair sources and pair effects.
+    The spectator sheets multiply the error by norms at most one, and a permutation of sheets is a
+    composition of exchanges. The resource bounds of a word or chain are its counts of pair sources and
+    effects.
 \end{proof}
 
 \begin{lemma}[The initial private maps of a stack of sheets]
@@ -1346,9 +1307,8 @@ three owners meet and no encoded holes are needed.
 
 \begin{proof}\leanok
     \uses{thm:lattice_bounded_change_closure}
-    Each private map identifies the whole memory of a party with the memory of its
-    sheets. The concatenation, over the parties, of their lists of sheets is a
-    permutation of the list, which a reordering implements.
+    The private maps identify each party's memory with that of its sheets. Concatenated over the parties,
+    these lists are a permutation of the list.
 \end{proof}
 
 \begin{definition}[Stacks of sheets]
@@ -1382,8 +1342,8 @@ three owners meet and no encoded holes are needed.
 \end{lemma}
 
 \begin{proof}\leanok
-    The reference vector of a sheet is the image of $\Omega$ under an isometry,
-    and the norm of a tensor product of vectors is the product of their norms.
+    Each reference vector is the image of $\Omega$ under an isometry, and norms of tensor products
+    multiply.
 \end{proof}
 
 \begin{lemma}[The initial step for sheets]
@@ -1403,8 +1363,6 @@ three owners meet and no encoded holes are needed.
 
 \begin{proof}\leanok
     \uses{lem:lattice_sheet_stack_reference,thm:lattice_stack_initialization}
-    Every register of a sheet held by one party belongs to that party, and the
-    reference vector of every list of sheets has norm one by
-    Lemma~\ref{lem:lattice_sheet_stack_reference}. Apply
-    Lemma~\ref{thm:lattice_stack_initialization}.
+    Apply Lemma~\ref{thm:lattice_stack_initialization}; the reference vectors have norm one by
+    Lemma~\ref{lem:lattice_sheet_stack_reference}.
 \end{proof}

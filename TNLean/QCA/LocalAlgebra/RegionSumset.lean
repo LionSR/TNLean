@@ -26,7 +26,6 @@ observable algebras, or quantum cellular automata.
 * `SpinChain.mem_regionSumset` — membership in a finite-region sumset.
 * `SpinChain.disjoint_regionSumset_neg_iff` — reflected sumsets exchange disjointness.
 * `SpinChain.regionSumset_singleton_right` — addition by a singleton is `translateRegion`.
-* `SpinChain.regionSumset_mono` — the sumset is monotone in both regions.
 * `SpinChain.regionSumset_assoc` — finite-region sumsets are associative.
 
 ## References
@@ -103,27 +102,6 @@ lemma regionSumset_singleton_right (Λ : Finset ℤ) (a : ℤ) :
     intro hi
     rw [mem_regionSumset]
     exact ⟨i - a, hi, a, Finset.mem_singleton_self a, by simp⟩
-
-/-- The finite-region sumset is monotone in both arguments.
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-lemma regionSumset_mono {Λ Γ 𝓝 𝓜 : Finset ℤ} (hΛ : Λ ⊆ Γ) (h𝓝 : 𝓝 ⊆ 𝓜) :
-    regionSumset Λ 𝓝 ⊆ regionSumset Γ 𝓜 :=
-  Finset.add_subset_add hΛ h𝓝
-
-/-- Enlarging the first region enlarges its sumset with a fixed displacement region.
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-lemma regionSumset_mono_left {Λ Γ : Finset ℤ} (𝓝 : Finset ℤ) (h : Λ ⊆ Γ) :
-    regionSumset Λ 𝓝 ⊆ regionSumset Γ 𝓝 :=
-  Finset.add_subset_add_right h
-
-/-- Enlarging the displacement region enlarges the sumset with a fixed first region.
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-lemma regionSumset_mono_right (Λ : Finset ℤ) {𝓝 𝓜 : Finset ℤ} (h : 𝓝 ⊆ 𝓜) :
-    regionSumset Λ 𝓝 ⊆ regionSumset Λ 𝓜 :=
-  Finset.add_subset_add_left h
 
 /-- The singleton zero region is a left identity for finite-region sumsets.
 

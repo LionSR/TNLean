@@ -73,8 +73,6 @@ private theorem coneWordVec_pos (w : List ℕ) :
     simp [coneWordVec]
   | cons b w ih =>
     obtain ⟨h0, h1⟩ := ih
-    have ht : (2 : ℝ) ≤ ((4 * b + 2 : ℕ) : ℝ) := by
-      exact_mod_cast (show 2 ≤ 4 * b + 2 by omega)
     simp only [coneWordVec, Matrix.mulVec, dotProduct, Fin.sum_univ_two, coneMatrixReal,
       Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
     constructor <;> nlinarith
@@ -210,11 +208,6 @@ theorem coneMat_eq_factor_mul_conjTranspose {q : ℕ} (hq : 2 ≤ q) (b : ℕ) :
   simp only [Matrix.map_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Matrix.transpose_apply, Fin.sum_univ_two, Complex.star_def, Complex.conj_ofReal] at h ⊢
   exact_mod_cast h
-
-/-- The `(0, 0)` entry of `coneMat q b` is `(4 * b + 2) ^ 2 + 1`. -/
-theorem coneMat_apply_zero_zero {q : ℕ} (hq : 2 ≤ q) (b : ℕ) :
-    coneMat q b ⟨0, by omega⟩ ⟨0, by omega⟩ = ((4 * b + 2 : ℂ) ^ 2 + 1) := by
-  simp [coneMat, Matrix.zeroPad, coneMatrixReal]
 
 /-- Initial positive vector `|0⟩ + |1⟩` in `ℂ ^ q`. -/
 def coneInitVec (q : ℕ) : Fin q → ℂ :=

@@ -1,13 +1,15 @@
 \section{A common natural family for selected coefficients}
 
-The following results provide supporting algebra and counts for
-\cite[Proposition~5.7]{Arad2016RigorousRG}.
-The number of family members and their open-boundary bond dimensions are
-separate quantities. No running-time conclusion is included. The bound
-$(B+2)^k$ proved here matches what the printed proof of
-\cite[Proposition~5.7]{Arad2016RigorousRG} supports at cuts inside the core,
-whereas whether the printed bound $B^k$ itself holds remains open;
-see~\cite{gap:alvv16_chebyshev_middle_bond}.
+These results are used for
+\cite[Proposition~5.7]{Arad2016RigorousRG}. The bound
+$(B+2)^k$ on the bond is what the printed proof
+supports at cuts inside the core;
+for the printed bound $B^k$ see~\cite{gap:alvv16_chebyshev_middle_bond}.
+
+\begin{tntensors}
+    \tndeclare{\Psi_w}{gate, gray, wide=7}
+    \tndeclare{\Pi_{\eta_L},\Pi_{\eta_R},\Pi_{\theta_L},\Pi_{\theta_R}}{gate, yellow, wide=2}
+\end{tntensors}
 
 \begin{lemma}[Natural middle operators chosen before the exterior pair]
     \label{thm:selected_common_natural_mpo_family}
@@ -26,14 +28,24 @@ see~\cite{gap:alvv16_chebyshev_middle_bond}.
     \end{align}
     with all intervals clipped to the chain. Set $N=|E|$, and identify $E$
     with its increasing list of sites. Let $\rho$ be the number of
-    configurations on $E\setminus Z$.
+    configurations on $E\setminus Z$. For $\ell=1$, $a=1$, $b=7$, $L=11$, $p=0$ and $s=1$, with $M$ and the four window operators,
+    \begin{tnmath}
+        \[ \tn[gap=1.1]{ : point, gray \at (x,1) \for x=1..11 \\
+                T : region, blue, label=below \on (1,1)..(2,1) \\ Z : region, blue, label=below \on (5,1)..(7,1) \\
+                R : region, blue, label=below \on (10,1)..(11,1) \\
+                : region, orange \on (3,1)..(4,1) \\ : region, orange \on (8,1)..(9,1) \\
+                W^L_0 : span, red, label=above \on (2,2)..(3,2) \\ W^L_1 : span, label=above \on (3,3)..(4,3) \\
+                M : span, label=above \on (4,2)..(8,2) \\ W^R_0 : span, label=above \on (8,3)..(9,3) \\
+                W^R_1 : span, red, label=above \on (9,2)..(10,2) \\ E : span, label=above \on (3,4)..(9,4) }, \]
+    \end{tnmath}
+    where $E\setminus Z$ is orange and the two selected operators are red.
 
-    Suppose the supplied window operators $W^L_r,W^R_r$ are supported on
+    Suppose the window operators $W^L_r,W^R_r$ are supported on
     $[a+r,a+r+2)$ and
     $[b+r,b+r+2)$, respectively.
-    Supply a core operator $M$ on $[a+2\ell,b+1)$ whose paired representation
+    Let $M$ be a core operator on $[a+2\ell,b+1)$ whose paired representation
     in increasing site order has an open-boundary matrix product representation
-    with internal bond dimensions at most $B$. Let $P_M$ be its canonical
+    with internal bond dimensions at most $B$, and let $P_M$ be its canonical
     placement on the full chain.
     Use labels $L_r,R_r,B_0,B_1,B_2$, and put
     $O=\{L_r,R_r,B_0,B_1,B_2\}\setminus\{L_p,R_s\}$.
@@ -73,55 +85,28 @@ see~\cite{gap:alvv16_chebyshev_middle_bond}.
     with the matrix coefficients. The two selected crossings are unweighted;
     only the ordinary sum carries $z$.
     Zero physical or virtual dimensions, degree zero, and impossible crossing
-    frequencies are included. No factorization of each joint exterior $Q_r$
-    into separate left and right operators is asserted.
+    frequencies are included. The $Q_r$ need not factor into left and right operators.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:selected_coefficient_prescribed_middle,thm:selected_middle_fixed_physical_data,lem:operator_mpo_open_bond_and_operations,def:two_marker_middle_index,thm:two_marker_prescribed_span}
-    The middle words are products of at most $k$ sums, in which only the operator
-    $M$ acts across cuts of the core. Fixing the configurations on the two collars
-    removes all other correlations, so each resulting block has small operator
-    Schmidt rank at every cut. Counting the blocks gives the size of the family.
+    Only $M$ acts across cuts of the core, so fixing the configurations on the collars leaves blocks of small
+    operator Schmidt rank.
 
-    The prescribed-middle coefficient decomposition first gives one ordered
-    middle word $\Psi_w$ for every index $w\in\mathcal W_{k,i,j}$, before the
-    exterior pair or the scalars $c_h$ are chosen. Its ordinary factor has the
-    form $A=z_{B_1}M_E+K_L+K_R$, with $K_L$ and the left marker operators
-    supported on the left collar $C_L=E\cap[0,a+2\ell+1)$ and $K_R$ and the
-    right marker operators supported on the right collar $C_R=E\cap[b,L)$.
+    The prescribed-middle decomposition gives the words $\Psi_w$, $w\in\mathcal W_{k,i,j}$, before the exterior pair and the
+    $c_h$. Their at most $k$ factors are markers or $A=z_{B_1}M_E+K_L+K_R$, where $K_L$, $K_R$ and the markers live on the
+    collars $E\cap[0,a+2\ell+1)$ and $E\cap[b,L)$. Split $\Psi_w$ into $\rho^2$ blocks $\Pi_\eta\Psi_w\Pi_\theta$, where
+    $\Pi_\eta$ projects onto the configuration $\eta$ on $E\setminus Z$; on the seven sites of $E$ above, with a cut $c=4$
+    inside $Z$,
+    \begin{tnmath}
+        \[ \Pi_\eta\Psi_w\Pi_\theta = \tn[gap=1.3]{ \Pi_{\eta_L} & & | & | & | & \Pi_{\eta_R} & \\ \Psi_w & & & & & & \\
+                \Pi_{\theta_L} & & | & | & | & \Pi_{\theta_R} & \\ c : cut \on (4.5,.4)..(4.5,3.6) } . \]
+    \end{tnmath}
+    At a cut in a collar, $\eta$ and $\theta$ fix all sites on one side, and the rank is at most $1$. Inside $Z$,
+    $M_E$ has rank at most $B$, hence $A$ at most $B+2$ and a block at most
+    $(B+2)^k$, which bounds the bond by Lemma~\ref{lem:operator_mpo_open_bond_and_operations}.
 
-    Read each word $\Psi_w$ in the increasing natural coordinates of $E$ and
-    decompose it into its collar-projected blocks
-    $\Pi_\eta\Psi_w\Pi_\theta$, where $\eta,\theta$ range over configurations
-    on $E\setminus Z$ and $\Pi_\eta$ projects onto $\eta$ on the collar sites
-    while acting as the identity on the strict core $Z$. Each $\Psi_w$ equals
-    the sum of its $\rho^2$ blocks.
-
-    To bound the open-boundary bond dimension of a block
-    $\Pi_\eta\Psi_w\Pi_\theta$, test every internal cut $0<c<N$ of $E$ using
-    Lemma~\ref{lem:operator_mpo_open_bond_and_operations}. If the cut lies in
-    either collar region (at most the left-collar boundary or at least the
-    right-collar boundary), all sites on one side of the cut belong to
-    $E\setminus Z$, where $\Pi_\eta$ and $\Pi_\theta$ fix the row and column
-    configurations completely; the block therefore has operator Schmidt rank
-    at most $1\le(B+2)^k$ across that cut. If the cut lies strictly inside the
-    core $Z$, then $C_L$ lies wholly on the left of the cut and $C_R$ lies
-    wholly on the right. Consequently $K_L$, $K_R$, and every marker operator
-    have operator Schmidt rank at most $1$ across the cut, while $M_E$ has
-    operator Schmidt rank at most $B$ by the open-boundary hypothesis on $M$
-    and placement preservation. Thus $A$ has operator Schmidt rank at most
-    $B+2$, and submultiplicativity across the at most $k$ factors of $\Psi_w$
-    gives operator Schmidt rank at most $(B+2)^k$. Left and right
-    multiplication by the product projections $\Pi_\eta$ and $\Pi_\theta$
-    preserves this bound.
-
-    Enumerate all pairs $(w,\eta,\theta)$ to obtain the family $V_r$ of size
-    $n=|\mathcal W_{k,i,j}|\rho^2$, proving
-    (\ref{eq:selected_common_natural_count}). Every prescribed middle word lies
-    in the span of this one family. The prescribed-spanning-family
-    factorization then supplies the exterior coefficients in
-    (\ref{eq:selected_common_natural_decomposition}), without changing the
-    chosen middle operators.
+    The $n=|\mathcal W_{k,i,j}|\rho^2$ blocks span the words, so the factorization with
+    a prescribed spanning family gives (\ref{eq:selected_common_natural_decomposition}).
 \end{proof}
 
 \begin{lemma}[A polynomial-base bound for the selected family count]
@@ -137,17 +122,12 @@ see~\cite{gap:alvv16_chebyshev_middle_bond}.
         n\le\bigl(q(k+1)\bigr)^{8\ell+2(i+j)+1}
         \label{eq:selected_common_natural_cardinality}
     \end{align}
-    holds. No low-frequency restriction is required.
+    holds.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:selected_middle_collar_cardinality, def:physical_interval_complement_coordinates}
-    The collar bound gives $\rho\le q^{4\ell}$, and hence
-    $\rho^2\le q^{8\ell}$. With $m=i+j$ and $v=k+1$, the middle index count is
-    at most $2^m q^{2m}v^{m+1}$. Since $v\ge2$, it is at most
-    $q^{2m}v^{2m+1}$. Multiplication by $\rho^2$ gives
-    $q^{8\ell+2m}v^{2m+1}$.
-    Increasing both exponents to $8\ell+2m+1$ proves
-    (\ref{eq:selected_common_natural_cardinality}).
+    The collars give $\rho^2\le q^{8\ell}$. With $m=i+j$ and $v=k+1\ge2$, the index count is at most
+    $2^mq^{2m}v^{m+1}\le q^{2m}v^{2m+1}$, and $q^{8\ell+2m}v^{2m+1}\le(qv)^{8\ell+2m+1}$.
 \end{proof}
 
 \begin{lemma}[The low-frequency numerical consequence]
@@ -162,8 +142,6 @@ see~\cite{gap:alvv16_chebyshev_middle_bond}.
         n\le(qk)^{20\ell+4\lfloor k/\ell\rfloor}.
         \label{eq:selected_common_natural_low_frequency_cardinality}
     \end{align}
-    This is an arithmetic implication and supplies no further operator or
-    bond assertion.
 \end{lemma}
 \begin{proof}\leanok
     The frequency bounds give $(i+j)\ell\le k$, so

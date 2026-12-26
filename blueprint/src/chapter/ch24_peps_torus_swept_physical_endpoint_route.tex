@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\footprint}{ \wire (2,3), (5,3) \\ \wire (-1,2), (5,2) \\ \wire (-1,1), (0,1) \\ \wire (3,1), (5,1) \\ \wire (4,0), (5,0) \\ \wire (0,-1), (2,-1) \\ \wire (0,-2), (2,-2) \\ \wire (-1,1), (-1,2) \\ \wire (0,0), (0,2) \\ \wire (1,-2), (1,2) \\ \wire (2,-2), (2,1) \\ \wire (2,2), (2,3) \\ \wire (3,0), (3,3) \\ \wire (4,2), (4,3) \\ \wire (5,0), (5,3) \\ : dot, gray \at (x,y) \for x=0..5, y=0..2 \\ : dot, gray \at (x,y) \for x=0..2, y=-2..-1 \\ : dot, gray \at (x,3) \for x=2..5 \\ : dot, gray \at (-1,y) \for y=1..2 }
+\end{tntensors}
+
 \begin{definition}[A native endpoint route beside the partner plaquette]
     \label{def:peps_torus_swept_physical_endpoint_route}
     \lean{TNLean.PEPS.sweptPhysicalBRouteCoordinate,
@@ -8,16 +12,15 @@
     Let the horizontal and vertical torus periods be at least eight and seven,
     respectively. Fix any translated position $v$ and write
     $p(i,j)=(v_x+i,v_y+j)$. Consider the successive plaquette bases
-    \begin{align}
+    \begin{align*}
          & p(1,1),p(2,1),p(2,2),p(3,2),p(4,2),p(4,1),p(4,0), \\
          & p(3,0),p(2,0),p(1,0),p(0,0),p(0,-1),p(0,-2).
-    \end{align}
+    \end{align*}
     Each successive pair is joined by a unit bond of the native
     torus graph. Their ordered traversal defines a twelve-step walk $\rho_v$.
-    This chosen route passes above, to the right of, and below the $A_1$
-    plaquette before continuing towards $B_2$.
-    It is an auxiliary finite geometry for the physical movement discussed in
-    \cite[fluxon-braiding passage]{Schuch2010PEPS}, lines 2340--2423.
+    It passes above, to the right of, and below the $A_1$
+ plaquette before continuing towards $B_2$
+ (compare \cite[fluxon-braiding passage]{Schuch2010PEPS}, lines 2340--2423).
 \end{definition}
 
 \begin{lemma}[Endpoints, partner avoidance, and final adjacency]
@@ -34,13 +37,11 @@
     $B_2=p(1,-2)$. Its final base and $B_2$ are adjacent in the native graph.
     None of its thirteen bases equals $A_2=p(-1,1)$, $A_1=p(3,1)$, or $B_2$.
     These assertions hold at every translated position, including either
-    periodic seam; no extra adjacency or endpoint-avoidance hypothesis is needed.
+ periodic seam.
 \end{lemma}
 \begin{proof}\leanok
-    Evaluate the first and last coordinates and count the twelve successive
-    unit steps. The final adjacency is the native rightward bond. Distinct
-    offsets in the coordinate envelope remain distinct modulo the periods,
-    and the finite route list contains none of the three fixed partner bases.
+    Read the list of the route; distinct offsets in the coordinate envelope stay distinct modulo the
+    periods. The final adjacency is a rightward bond.
 \end{proof}
 
 \begin{definition}[The thirty-site movement footprint]
@@ -55,7 +56,11 @@
     All its vertices have offsets
     $-1\leq i\leq5$ and $-2\leq j\leq3$ from $v$.
     This seven-column, six-row envelope contains both plaquettes of every
-    successive elementary movement step.
+    successive elementary movement step. The sites of $F_v$, with the walk $\rho_v$ through the
+ lower left corners of the plaquettes in red:
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : face, orange \face (-1,1)..(0,2) \\ : face, orange \face (3,1)..(4,2) \\ : face, orange \face (1,-2)..(2,-1) \\ \footprint \\\wire (1,1)--(2,1)--(2,2)--(3,2)--(4,2)--(4,1)--(4,0)--(3,0)--(2,0)--(1,0)--(0,0)--(0,-1)--(0,-2) : red, heavy, -> \\ "$A_2$" \at (-.5,1.5) \\ "$A_1$" \at (3.5,1.5) \\ "$B_1$" \at (1.5,1.5) \\ "$B_2$" \at (1.5,-1.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Thirty distinct sites contain the full route]
@@ -73,15 +78,8 @@
     and hence $|F_v|=30$. Every corner of every route plaquette belongs to
     $F_v$, as does every vertex of the walk $\rho_v$.
     Thus the elementary movement footprints fit into one fixed finite region.
-
-    This result establishes the lattice geometry only. It does not assert the composition
-    of the physical movement operators, the resulting bond assignment,
-    a winding-number calculation, or the prescribed physical braid.
 \end{lemma}
 \begin{proof}\leanok
-    Count the union of the finite corner lists. Each offset range is shorter
-    than its period, so equality of residue classes implies equality of
-    coordinates, including after translation across either seam.
-    Each route corner belongs to the defining corner union; the route vertices
-    are its lower-left corners. The explicit walk support is the route list.
+    Count the union of the corner lists; the route vertices are lower-left corners. Each offset range is
+    shorter than its period, which gives injectivity.
 \end{proof}

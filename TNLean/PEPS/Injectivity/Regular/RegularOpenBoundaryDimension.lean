@@ -82,7 +82,7 @@ theorem not_range_le_regularOpenRegionMatrix_of_small_boundary
     M.rank_le_card_width))
 
 section Torus
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- The native two-site rectangle has six actual crossing bonds. For a group

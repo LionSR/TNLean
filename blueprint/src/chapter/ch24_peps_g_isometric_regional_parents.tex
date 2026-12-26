@@ -1,9 +1,15 @@
 \subsection{Coordinate projectors, regional extensions, and product-site transport}
 \label{sec:peps_isometric_regional_parents}
 
-This subsection collects the finite-dimensional linear-algebra and tensor-product
-lemmas used to lift local orthogonal projectors and transport commutation relations
-through rectangular product site maps onto a finite site set $V$ with local
+\begin{tntensors}
+    \tndeclare{E_X,E_C}{matrix, hollow}
+    \tndeclare{K,K'}{matrix, green}
+    \tndeclare{H}{matrix, orange}
+    \tndeclare{I_C,I'_C}{matrix, gray}
+    \tndeclare{F_R,F_{V\setminus R}}{matrix, blue}
+    \tndeclare{\xi}{matrix, yellow}
+\end{tntensors}
+Let $V$ be a finite site set with local
 coordinate spaces $\C^{X_v}$ and regular invariant projectors $E_v$ on
 $\C^{G^{\operatorname{Inc}(v)}}$.
 
@@ -67,20 +73,10 @@ $\C^{G^{\operatorname{Inc}(v)}}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_coordinate_projector,thm:peps_projection_range_unique}
-    Self-adjointness $\Pi_S^*=\Pi_S$ and idempotence $\Pi_S^2=\Pi_S$ follow
-    from Definition~\ref{def:peps_coordinate_projector}, as do the
-    identification with the orthogonal projection on $\ell^2(I)$ and its
-    coordinate conjugate on $\C^I$. Any vector orthogonal to $S$ lies in the
-    kernel of the $\ell^2(I)$ orthogonal projection, so $\Pi_S\xi=0$; for
-    $S_1\perp S_2$ and every $\xi\in\C^I$, we have
-    $\Pi_{S_2}\xi\in\operatorname{ran}\Pi_{S_2}=S_2\subseteq S_1^\perp$, hence
-    $\Pi_{S_1}(\Pi_{S_2}\xi)=0$ and therefore $\Pi_{S_1}\Pi_{S_2}=0$. Matrix
-    idempotence passes directly to the linear endomorphism on $\C^I$, while
-    orthogonal decomposition on $\ell^2(I)$ gives $\Pi_S=\Id-P_{S^\perp}$.
-    Finally, an endomorphism of $\C^I$ whose $\ell^2(I)$ conjugate is a
-    symmetric projection has a self-adjoint idempotent coordinate matrix; if
-    its range is $S$, then Lemma~\ref{thm:peps_projection_range_unique}
-    identifies that matrix with $\Pi_S$.
+    The first identities are part of Definition~\ref{def:peps_coordinate_projector}. As $\Pi_S$ annihilates $S^\perp$ and
+    $S_2\subseteq S_1^\perp$, $\Pi_{S_1}\Pi_{S_2}=0$; the decomposition of $\ell^2(I)$ gives $\Pi_S=\Id-P_{S^\perp}$. An
+    endomorphism with range $S$ and a symmetric projection as conjugate has a self-adjoint idempotent matrix, so it is
+    $\Pi_S$ by Lemma~\ref{thm:peps_projection_range_unique}.
 \end{proof}
 
 \begin{definition}[Extension of regional operators]%
@@ -92,13 +88,13 @@ $\C^{G^{\operatorname{Inc}(v)}}$.
     For finite coordinate sets $X_v$, put $X_R=\prod_{v\in R}X_v$,
     $\mathcal H_R=\C^{X_R}$, and write $(\alpha,\tau)\in X_R\times X_{V\setminus R}$.
     For $K\in\End(\mathcal H_R)$, define $\widehat K_R=K\otimes I_{V\setminus R}$ by
-    $\widehat K_R((\alpha,\tau),(\beta,\rho))=K(\alpha,\beta)\delta_{\tau,\rho}$,
+    \begin{tnmath}
+        \[ \widehat K_R((\alpha,\tau),(\beta,\rho)) = \tn{ K : left=\alpha, right=\beta \\ - : left=\tau, right=\rho }\,, \]
+    \end{tnmath}
     and for $R\subseteq U$, its extension inside $U$ by $K\otimes I_{U\setminus R}$.
 \end{definition}
 
-In the following statement and proof, $X$ denotes the region $R$ of
-Definition~\ref{def:peps_regional_operator_extension}, matching the patch
-notation below.
+In the next lemma the region is $X$, as in the patch notation below.
 
 % Supporting coordinate identities for the identity-extension and
 % partial-trace conventions of 03-patches.tex, lines 80--99, commit
@@ -121,94 +117,29 @@ notation below.
     relabelling, so $E_X\ket{(y_v)_{v\in X}}=
         \ket{(e_v(y_v))_{v\in X}}$.
     For every complex matrix $K$ on $\mathcal H_X$ and every
-    $\xi\in\mathcal H_V$,
-    \begin{align}
-        E_V\widehat K_XE_V^*
-         & =\widehat{E_XKE_X^*}_X,
-        \label{eq:peps_lift_basis_relabelling} \\
-        E_X\operatorname{Tr}_{V\setminus X}
-        \ketbra{\xi}{\xi}E_X^*
-         & =\operatorname{Tr}_{V\setminus X}
-        \ketbra{E_V\xi}{E_V\xi}.
-        \label{eq:peps_marginal_basis_relabelling}
-    \end{align}
+    $\xi\in\mathcal H_V$, with $C=V\setminus X$ and $K'=E_XKE_X^*$,
+    \begin{tnmath}
+        \begin{gather}
+            E_V\widehat K_XE_V^* = \tn{ E_X : left=X & K & E_X^* \\ E_C : left=C & - & E_C^* }
+            = \tn{ K' : left=X \\ - : left=C } = \widehat{K'}_X, \label{eq:peps_lift_basis_relabelling} \\
+            E_X\operatorname{Tr}_{C}\ketbra{\xi}{\xi}E_X^*
+            =\operatorname{Tr}_{C}\ketbra{E_V\xi}{E_V\xi}. \label{eq:peps_marginal_basis_relabelling}
+        \end{gather}
+    \end{tnmath}
     The extension on the right of~(\ref{eq:peps_lift_basis_relabelling})
-    uses the relabelled bases; equivalently,
-    $E_V(\widehat K_X\xi)=\widehat{E_XKE_X^*}_XE_V\xi$.
-    No Hermiticity or normalization is required; the identities include
-    empty regions, empty alphabets, and empty site sets.
-
-    Put $C=V\setminus X$ and $K'=E_XKE_X^*$, and write $I'_C$ for the identity
-    in the relabelled complementary basis. In product coordinates
-    $E_V=E_X\otimes E_C$, and (\ref{eq:peps_lift_basis_relabelling}) is the
-    following equality.
-    % Formula: (E_X tensor E_C)(K tensor I_C)(E_X^* tensor E_C^*)
-    % = (E_X K E_X^*) tensor I'_C = K' tensor I'_C.
-    % Ink-to-index map: upper row is H_X, lower row is H_C.
-    % E_X and E_C relabel the regional and complementary bases; starred
-    % boxes are their inverses. The middle lower box is exactly I_C.
-    % Contracted legs: two original-basis indices on each left-panel row.
-    % Open legs: i,j in the relabelled region and alpha,beta in its complement.
-    % Boundary signature in each panel: phys:w, phys:e, phys:w, phys:e.
-    % Both panels express the same operator in the same relabelled bases;
-    % this is a passive coordinate identity, not time evolution or commutation.
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire}, cols=5, bonds=none]
-            \tn[at=(1,1), name=regionbasis, skin=box,
-                ports={180:physical, 0:physical}]{E_X}
-            \tn[at=(1,3), name=regionmatrix, skin=box,
-                ports={180:physical, 0:physical}]{K}
-            \tn[at=(1,5), name=regioninverse, skin=box,
-                ports={180:physical, 0:physical}]{E_X^*}
-            \tn[at=(2,1), name=complementbasis, skin=box,
-                ports={180:physical, 0:physical}]{E_C}
-            \tn[at=(2,3), name=complementidentity, skin=box,
-                ports={180:physical, 0:physical}]{I_C}
-            \tn[at=(2,5), name=complementinverse, skin=box,
-                ports={180:physical, 0:physical}]{E_C^*}
-            \tnwire[name=regionout]{open w}{regionbasis.180}
-            \tnwire{regionbasis.0}{regionmatrix.180}
-            \tnwire{regionmatrix.0}{regioninverse.180}
-            \tnwire[name=regionin]{regioninverse.0}{open e}
-            \tnwire[name=complementout]{open w}{complementbasis.180}
-            \tnwire{complementbasis.0}{complementidentity.180}
-            \tnwire{complementidentity.0}{complementinverse.180}
-            \tnwire[name=complementin]{complementinverse.0}{open e}
-            \tnmark[form=label, label pos=n]{on regionout 0.5}{$i$}
-            \tnmark[form=label, label pos=n]{on regionin 0.5}{$j$}
-            \tnmark[form=label, label pos=s]{on complementout 0.5}{$\alpha$}
-            \tnmark[form=label, label pos=s]{on complementin 0.5}{$\beta$}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire,wire}, cols=1, bonds=none]
-            \tn[at=(1,1), name=relabelledmatrix, skin=box,
-                ports={180:physical, 0:physical}]{K'}
-            \tn[at=(2,1), name=relabelledidentity, skin=box,
-                ports={180:physical, 0:physical}]{I'_C}
-            \tnwire[name=relabelledregionout]{open w}{relabelledmatrix.180}
-            \tnwire[name=relabelledregionin]{relabelledmatrix.0}{open e}
-            \tnwire[name=relabelledcomplementout]{open w}{relabelledidentity.180}
-            \tnwire[name=relabelledcomplementin]{relabelledidentity.0}{open e}
-            \tnmark[form=label, label pos=n]{on relabelledregionout 0.5}{$i$}
-            \tnmark[form=label, label pos=n]{on relabelledregionin 0.5}{$j$}
-            \tnmark[form=label, label pos=s]{on relabelledcomplementout 0.5}{$\alpha$}
-            \tnmark[form=label, label pos=s]{on relabelledcomplementin 0.5}{$\beta$}
-        \end{tenkz}
-    \end{tenkzequation}
-    The upper and lower lines carry the region and its complement; both panels
-    represent the same operator after a change of coordinate labels.
+    uses the relabelled bases; equivalently, $E_V(\widehat K_X\xi)=\widehat{K'}_XE_V\xi$.
+    Regions, alphabets and site sets may be empty.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:peps_regional_operator_extension}
-    Since $E_V=E_X\otimes E_C$,
-    $(E_X\otimes E_C)(K\otimes I_C)(E_X^*\otimes E_C^*)=(E_XKE_X^*)\otimes I'_C$,
-    giving (\ref{eq:peps_lift_basis_relabelling}). In the partial trace,
-    $E_C$ permutes the summed index on $C$ while $E_X$ relabels the retained
-    indices on $X$, giving (\ref{eq:peps_marginal_basis_relabelling}) for the same vector $\xi$ under the
-    \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L80-L99}{identity-extension and partial-trace conventions}
-    of the regularized patch problem.
+    $E_V=E_X\otimes E_C$ and $E_CE_C^*=\Id$ give (\ref{eq:peps_lift_basis_relabelling}). In the partial trace $E_C$ permutes
+    the summed index: with $\xi$ as a matrix from $C$ to $X$ and the
+    \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L80-L99}{conventions}
+    of the patch problem,
+    \begin{tnmath}
+        \[ \tn[gap=1]{ E_X : left=X & \xi & E_C^{\mathsf T} & \overline{E_C} & \xi^* & E_X^* : right=X \\ C : above \wire E_C^{\mathsf T}, \overline{E_C} }
+            = \tn[gap=1]{ E_X : left=X & \xi & \xi^* & E_X^* : right=X \\ C : above \wire \xi, \xi^* }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Algebra and slices of regional extensions]%
@@ -236,8 +167,7 @@ notation below.
     $\widehat L_S$ are extensions from $R\cup S$.
 \end{lemma}
 \begin{proof}\leanok
-    In Definition~\ref{def:peps_regional_operator_extension}, summing
-    $\widehat K_R((\alpha,\tau),(\beta,\rho))=K(\alpha,\beta)\delta_{\tau,\rho}$
+    In $\widehat K_R((\alpha,\tau),(\beta,\rho))=K(\alpha,\beta)\delta_{\tau,\rho}$ the sum
     over intermediate coordinates leaves a single $\tau$-slice, and for
     $R\subseteq U$ we have $\delta_{\tau|_{U\setminus R},\rho|_{U\setminus R}}
         \delta_{\tau|_{V\setminus U},\rho|_{V\setminus U}}=\delta_{\tau,\rho}$.
@@ -266,8 +196,7 @@ notation below.
         =\|K\|^2\|\xi\|^2.
         \notag
     \end{align}
-    Taking square roots gives $\|\widehat K_R\xi\|\le\|K\|\,\|\xi\|$, and
-    linearity of $K\mapsto\widehat K_R$ in finite dimensions gives continuity.
+    Linearity of $K\mapsto\widehat K_R$ in finite dimensions gives continuity.
 \end{proof}
 
 \begin{lemma}[Product maps and complementary cancellation]%
@@ -285,17 +214,18 @@ notation below.
         \widehat K_RF_V & =(KF_R)\otimes F_{V\setminus R}.
         \label{eq:peps_product_split}
     \end{align}
-    Thus $HF_R=F_RK\Longrightarrow\widehat H_RF_V=F_V\widehat K_R$.
+    Thus $HF_R=F_RK$ implies $\widehat H_RF_V=F_V\widehat K_R$:
+    \begin{tnmath}
+        \[ \tn{ H & F_R } = \tn{ F_R & K } \quad\Longrightarrow\quad
+            \tn{ H & F_R \\ - & F_{V\setminus R} } = \tn{ F_R & K \\ F_{V\setminus R} & - }\,. \]
+    \end{tnmath}
     If $L\ne0$, then $M\otimes L=0\iff M=0$; hence if $F_{V\setminus R}\ne0$,
     $\widehat K_RF_V=0\iff KF_R=0$ (so $\widehat K_RF_V=0$ and $KF_R=K$ imply
     $K=0$). Moreover, $\forall v\in R,\ F_v\ne0\Longrightarrow F_R\ne0$.
 \end{lemma}
 \begin{proof}\leanok
-    Splitting the entry product over $R$ and $V\setminus R$ gives
-    (\ref{eq:peps_product_split}), and tensoring $HF_R=F_RK$ with
-    $F_{V\setminus R}$ gives $\widehat H_RF_V=F_V\widehat K_R$.
-    Cancelling a nonzero entry $L_{ij}$ from $M_{ab}L_{ij}=0$ gives $M=0$, and
-    multiplying one nonzero entry from each $F_v$ gives $F_R\ne0$.
+    Split the entry product over $R$ and $V\setminus R$, and tensor $HF_R=F_RK$ with $F_{V\setminus R}$. If $L_{ij}\ne0$,
+    $M_{ab}L_{ij}=0$ gives $M=0$. Nonzero entries of the $F_v$ multiply to one of $F_R$.
 \end{proof}
 
 \begin{lemma}[Products of commuting orthogonal projectors]%

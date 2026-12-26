@@ -226,7 +226,6 @@ private theorem explicitClusterBulkTensor_apply_cont {N q r : ℕ} (hq : 1 ≤ q
       if s₁.width = s₂.width ∧ s₂.pos = s₁.pos + 1 ∧ s₁.pos ≤ a.val then
         segmentTensor hq h hs β (a.val - s₁.pos) s₁.width s₁.pos (i, j) s₁.bond s₂.bond
       else 0 := by
-  have h₁ := s₁.valid
   have h₂ := s₂.valid
   dsimp only [explicitClusterBulkTensor, segmentTensor]
   split_ifs <;> first | rfl | omega
@@ -578,34 +577,12 @@ private theorem trace_leftBoundaryProj_mul_rightBoundaryCollapse (hq : 1 ≤ q)
     (P : Matrix (ClusterSignalState r q) (ClusterSignalState r q) ℂ) :
     Matrix.trace (leftBoundaryProj (r := r) hq * P * rightBoundaryCollapse (r := r) hq) =
       ∑ t : ClusterSignalState r q, P (ClusterSignalState.idle hq) t := by
-  have hentry : ∀ s₁ s₂,
-      (leftBoundaryProj (r := r) hq * P * rightBoundaryCollapse (r := r) hq) s₁ s₂ =
-        if s₁ = ClusterSignalState.idle hq ∧ s₂ = ClusterSignalState.idle hq then
-          ∑ t : ClusterSignalState r q, P (ClusterSignalState.idle hq) t
-        else 0 := fun s₁ s₂ ↦ by
-    rw [Matrix.mul_apply]
-    by_cases hs₂ : s₂ = ClusterSignalState.idle hq
-    · by_cases hs₁ : s₁ = ClusterSignalState.idle hq
-      · rw [ite_eq_left ⟨hs₁, hs₂⟩]
-        refine Finset.sum_congr rfl fun t _ ↦ ?_
-        rw [rightBoundaryCollapse, ite_eq_left hs₂, mul_one, Matrix.mul_apply,
-          Finset.sum_eq_single (ClusterSignalState.idle hq)]
-        · rw [leftBoundaryProj, ite_eq_left ⟨hs₁, rfl⟩, one_mul]
-        · exact fun u _ hu ↦ by rw [leftBoundaryProj, ite_eq_right (fun h ↦ hu h.2), zero_mul]
-        · exact fun h ↦ absurd (Finset.mem_univ _) h
-      · rw [ite_eq_right fun h ↦ hs₁ h.1]
-        refine Finset.sum_eq_zero fun t _ ↦ ?_
-        have h0 : (leftBoundaryProj (r := r) hq * P) s₁ t = 0 := by
-          rw [Matrix.mul_apply]
-          exact Finset.sum_eq_zero fun u _ ↦ by
-            rw [leftBoundaryProj, ite_eq_right (fun h ↦ hs₁ h.1), zero_mul]
-        rw [h0, zero_mul]
-    · rw [ite_eq_right fun h ↦ hs₂ h.2]
-      exact Finset.sum_eq_zero fun t _ ↦ by rw [rightBoundaryCollapse, ite_eq_right hs₂, mul_zero]
-  rw [Matrix.trace, Finset.sum_eq_single (ClusterSignalState.idle hq)]
-  · exact (hentry _ _).trans (ite_eq_left ⟨rfl, rfl⟩)
-  · exact fun s _ hs ↦ (hentry s s).trans (ite_eq_right fun h ↦ hs h.1)
-  · exact fun h ↦ absurd (Finset.mem_univ _) h
+  have hL : leftBoundaryProj (r := r) hq =
+      Matrix.single (ClusterSignalState.idle hq) (ClusterSignalState.idle hq) 1 := by
+    ext s₁ s₂
+    simp [leftBoundaryProj, Matrix.single_apply, eq_comm]
+  rw [hL, Matrix.mul_assoc, Matrix.trace_single_mul]
+  simp [rightBoundaryCollapse, Matrix.mul_apply]
 
 /-- **Exact trace contraction of `explicitClusterMPOTensorOnStates` (`eq:Atensor`).**
 On a chain of `N + 1` sites of local dimension `q ≥ 1`, the trace contraction of the explicit

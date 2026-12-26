@@ -15,6 +15,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensi
 import QICLean.Spectral.LowEnergy.Coordinates
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
 import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Mixed-state regional entropy and mutual-information area laws
@@ -282,7 +283,6 @@ theorem exists_uniform_bandwidth_low_density_mixed_regional_entropy :
   obtain ⟨K, hK, hbound⟩ := exists_uniform_bandwidth_low_density_probability_entropy
   refine ⟨K, hK, ?_⟩
   intro etaLD hLD L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw J G V ρ hρ hρ1 hsupp
-  let : Nonempty (Fin L → Fin q) := config
   by_cases hq2 : 2 ≤ q
   · obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
       (ManyBody.cutEquiv (fun _ ↦ Fin q) J) (Entropy.regionTensorCoordinates q J)
@@ -334,10 +334,8 @@ theorem exists_uniform_bandwidth_low_density_maximallyMixed_mutualInformation :
   refine ⟨K, hK, ?_⟩
   intro etaLD hLD L q v hq hv hveta Φ h0 h1 config H hRaw G rInner rOuter V ρIn
   let : Nonempty (Fin L → Fin q) := config
-  have hGinne : G (etaLD - v) ≠ ⊥ := by
-    obtain ⟨i, hi⟩ := minEigenvalue_achieved hRaw
-    exact hRaw.spectralSpanLE_ne_bot_of_mem_spectrum
-      (by simpa only [hi] using hRaw.eigenvalues_mem_spectrum_real i) (by linarith only [hveta])
+  have hGinne : G (etaLD - v) ≠ ⊥ :=
+    hRaw.spectralSpanLE_minEigenvalue_add_ne_bot (by linarith only [hveta])
   with_reducible_and_instances
     obtain ⟨hρIn, hρIn1, hentIn, hpref, hinter⟩ :=
       maximallyMixed_mutualInformation_of_interval_bound (G (etaLD - v)) hGinne

@@ -374,86 +374,29 @@ theorem pvbsMultiOpenGroundState_snoc_decomp (q : Fin n → ℂ) (η : Fin n →
       ∑ a ∈ S, pvbsSplitCoeff q η M (S.erase a) {a} •
         pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ := by
   classical
-  have h1empty : ψOpen q η 1 ∅ =
-      EuclideanSpace.single (fun _ : Fin 1 => (0 : Fin (n + 1))) (1 : ℂ) := by
-    ext σ; by_cases h0 : σ 0 = 0
-    · have hσ : σ = fun _ => 0 := funext fun x => by fin_cases x; exact h0
-      subst hσ
-      have hnd : NoDuplicateSpecies (fun _ : Fin 1 => (0 : Fin (n + 1))) :=
-        fun _ _ hx => absurd rfl hx
-      have hset : pvbsSpeciesSet (fun _ : Fin 1 => (0 : Fin (n + 1))) = ∅ := by
-        ext i; simp [pvbsSpeciesSet, (Fin.succ_ne_zero i).symm]
-      simp [pvbsMultiOpenGroundState, hnd, hset, pvbsMultiWeight, pvbsMultiExtParam]
-    · have hne : σ ≠ fun _ => 0 := fun h => h0 (congrFun h 0)
-      have hset : pvbsSpeciesSet σ ≠ ∅ := by
-        obtain ⟨i, hi⟩ := Fin.exists_succ_eq.mpr h0; intro he
-        have : i ∈ pvbsSpeciesSet σ := Finset.mem_filter.mpr ⟨Finset.mem_univ _, 0, hi.symm⟩
-        simp [he] at this
-      simp [pvbsMultiOpenGroundState, hset, hne]
-  have h1sing (a : Fin n) : ψOpen q η 1 {a} =
-      EuclideanSpace.single (fun _ : Fin 1 => a.succ) (1 : ℂ) := by
-    ext σ; by_cases ha : σ 0 = a.succ
-    · have hσ : σ = fun _ => a.succ := funext fun x => by fin_cases x; exact ha
-      subst hσ
-      have hnd : NoDuplicateSpecies (fun _ : Fin 1 => a.succ) :=
-        fun x y _ _ => Subsingleton.elim x y
-      have hset : pvbsSpeciesSet (fun _ : Fin 1 => a.succ) = {a} := by
-        ext i; simp [pvbsSpeciesSet, Fin.succ_inj, eq_comm]
-      simp [pvbsMultiOpenGroundState, hnd, hset, pvbsMultiWeight, pvbsMultiExtParam]
-    · have hne : σ ≠ fun _ => a.succ := fun h => ha (congrFun h 0)
-      have hset : pvbsSpeciesSet σ ≠ {a} := by
-        intro he; have : a ∈ pvbsSpeciesSet σ := he ▸ Finset.mem_singleton_self a
-        obtain ⟨x, hx⟩ := (Finset.mem_filter.mp this).2
-        rw [Subsingleton.elim x 0] at hx; exact ha hx
-      simp [pvbsMultiOpenGroundState, hset, hne]
-  have h1gt {B : Finset (Fin n)} (hB : 1 < B.card) : ψOpen q η 1 B = 0 := by
-    ext σ; simp only [pvbsMultiOpenGroundState, WithLp.ofLp_toLp, PiLp.zero_apply, ite_eq_right_iff]
-    rintro ⟨_, hset⟩
-    have hle : (pvbsSpeciesSet σ).card ≤ 1 :=
-      (Finset.card_le_card_of_injOn Fin.succ (fun i hi => by
-          obtain ⟨x, hx⟩ := (Finset.mem_filter.mp hi).2
-          exact Finset.mem_image.mpr ⟨x, Finset.mem_univ _, hx⟩)
-        (fun _ _ _ _ h => Fin.succ_injective n h)).trans
-        (by simp)
-    rw [hset] at hle; omega
-  have hmSnoc (u : MSpace n M) (c : Fin (n + 1)) :
-      pvbsMultiAppendVec u (EuclideanSpace.single (fun _ : Fin 1 => c) (1 : ℂ)) =
-        pvbsMultiSnocVec u c := by
-    ext σ; obtain ⟨⟨d, τ⟩, rfl⟩ := (Fin.snocEquiv fun _ : Fin (M + 1) => Fin (n + 1)).surjective σ
-    have h1 : Fin.snoc τ d = Fin.append τ (fun _ : Fin 1 => d) :=
-      (Fin.append_right_eq_snoc τ (fun _ : Fin 1 => d)).symm
-    change pvbsMultiAppendVec u _ (Fin.snoc τ d) = pvbsMultiSnocVec u c (Fin.snoc τ d)
-    rw [h1, pvbsMultiAppendVec_append, ← h1, pvbsMultiSnocVec_snoc]
-    have heq : (fun _ : Fin 1 => d) = (fun _ : Fin 1 => c) ↔ d = c :=
-      ⟨fun h => congrFun h 0, fun h => h ▸ rfl⟩
-    simp [heq]
+  -- A single site carries at most one species, which is read off its label.
+  have hone (B : Finset (Fin n)) (d : Fin (n + 1)) : ψOpen q η 1 B (fun _ => d) =
+      if pvbsSpeciesSet (fun _ : Fin 1 => d) = B then 1 else 0 := by
+    have hnd : NoDuplicateSpecies (fun _ : Fin 1 => d) := fun x y _ _ => Subsingleton.elim x y
+    simp [pvbsMultiOpenGroundState, hnd, pvbsMultiWeight, pvbsMultiExtParam]
+  have hset0 : pvbsSpeciesSet (fun _ : Fin 1 => (0 : Fin (n + 1))) = ∅ := by
+    ext i; simp [pvbsSpeciesSet, (Fin.succ_ne_zero i).symm]
+  have hsetS (a : Fin n) : pvbsSpeciesSet (fun _ : Fin 1 => a.succ) = {a} := by
+    ext i; simp [pvbsSpeciesSet, Fin.succ_inj, eq_comm]
+  ext σ
+  obtain ⟨⟨d, τ⟩, rfl⟩ := (Fin.snocEquiv fun _ : Fin (M + 1) => Fin (n + 1)).surjective σ
+  have h1 : Fin.append τ (fun _ : Fin 1 => d) = Fin.snoc τ d :=
+    Fin.append_right_eq_snoc τ (fun _ : Fin 1 => d)
   rw [pvbsMultiOpenGroundState_append_decomp q η M 1 S]
-  have hfilt : (∑ B ∈ S.powerset, pvbsSplitCoeff q η M (S \ B) B •
-        pvbsMultiAppendVec (ψOpen q η M (S \ B)) (ψOpen q η 1 B)) =
-      ∑ B ∈ S.powerset.filter (fun B => B.card ≤ 1), pvbsSplitCoeff q η M (S \ B) B •
-        pvbsMultiAppendVec (ψOpen q η M (S \ B)) (ψOpen q η 1 B) := by
-    symm; refine Finset.sum_subset (Finset.filter_subset _ _) fun B hB hnot => ?_
-    have hgt : 1 < B.card := by
-      simp only [Finset.mem_filter, hB, true_and, not_le] at hnot; exact hnot
-    rw [h1gt hgt]; ext σ; simp [pvbsMultiAppendVec]
-  have hpart : S.powerset.filter (fun B => B.card ≤ 1) =
-      insert ∅ (S.image fun a => ({a} : Finset (Fin n))) := by
-    ext B; simp only [Finset.mem_filter, Finset.mem_powerset, Finset.mem_insert, Finset.mem_image]
-    constructor
-    · rintro ⟨hBS, hcard⟩
-      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hcard with h0 | h1
-      · exact Or.inl (Finset.card_eq_zero.mp h0)
-      · obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp h1
-        exact Or.inr ⟨a, Finset.singleton_subset_iff.mp hBS, rfl⟩
-    · rintro (rfl | ⟨a, ha, rfl⟩)
-      · simp
-      · exact ⟨Finset.singleton_subset_iff.mpr ha, by simp⟩
-  rw [hfilt, hpart, Finset.sum_insert (by simp),
-    Finset.sum_image (fun _ _ _ _ h => Finset.singleton_injective h), Finset.sdiff_empty,
-    show pvbsSplitCoeff q η M S ∅ = 1 by simp [pvbsSplitCoeff, pvbsCrossPhase], one_smul, h1empty,
-    hmSnoc]
-  congr 1; refine Finset.sum_congr rfl fun a _ => ?_
-  rw [Finset.sdiff_singleton_eq_erase, h1sing, hmSnoc]
+  simp only [WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul]
+  change ∑ B ∈ S.powerset, _ * pvbsMultiAppendVec _ _ (Fin.snoc τ d) =
+    pvbsMultiSnocVec _ 0 (Fin.snoc τ d) +
+      ∑ a ∈ S, _ * pvbsMultiSnocVec _ a.succ (Fin.snoc τ d)
+  simp only [← h1, pvbsMultiAppendVec_append, hone]
+  simp only [h1, pvbsMultiSnocVec_snoc]
+  refine Fin.cases ?_ (fun a => ?_) d
+  · simp [hset0, (Fin.succ_ne_zero _).symm, pvbsSplitCoeff, pvbsCrossPhase]
+  · simp [hsetS, Fin.succ_inj, Finset.sdiff_singleton_eq_erase]
 
 /-- Exact self-inner-product identity `⟪ψ_L(T), ψ_L(T)⟫ = Z_L(T)`. -/
 theorem inner_pvbsMultiOpenGroundState_self (q : Fin n → ℂ) {η : Fin n → Fin n → ℂ}
@@ -668,51 +611,54 @@ theorem pvbsPartitionFn_insert_le (q : Fin n → ℂ) (L : ℕ) {A : Finset (Fin
     simp only [Fin.val_castSucc, Fin.val_last, ← hg]
     nlinarith [ih ha, mul_nonneg (pow_nonneg (sq_nonneg ‖q a‖) L) hnn]
 
-/-- Inserting a species `a` with `1 ≤ ‖q a‖` into a set `B` with fewer than `L` elements gains
-the factor `‖q a‖ ^ (2 (L - 1 - |B|))`. -/
-private theorem pow_mul_pvbsPartitionFn_le_insert_of_one_le {q : Fin n → ℂ} {a : Fin n}
-    (hqa : 1 ≤ ‖q a‖) {L : ℕ} {B : Finset (Fin n)} (ha : a ∉ B) (hB : B.card < L) :
-    (‖q a‖ ^ 2) ^ (L - 1 - B.card) * pvbsPartitionFn q L B ≤ pvbsPartitionFn q L (insert a B) := by
+/-- Insertion lower bound: with `r = ‖q a‖ ^ 2`,
+`min(1, r)^|B| (∑_{x < L - |B|} r^x) Z_L(B) ≤ Z_L(insert a B)`. The sum runs over as many sites as
+the species of `B` leave free. -/
+private theorem geom_sum_mul_pvbsPartitionFn_le_insert {q : Fin n → ℂ} {a : Fin n} {L : ℕ}
+    {B : Finset (Fin n)} (ha : a ∉ B) :
+    min 1 (‖q a‖ ^ 2) ^ B.card * (∑ x ∈ Finset.range (L - B.card), (‖q a‖ ^ 2) ^ x) *
+      pvbsPartitionFn q L B ≤ pvbsPartitionFn q L (insert a B) := by
+  have hr : 0 ≤ ‖q a‖ ^ 2 := sq_nonneg _
+  have hc0 : 0 ≤ min 1 (‖q a‖ ^ 2) := le_min zero_le_one hr
   induction L generalizing B with
-  | zero => omega
+  | zero => simpa using pvbsPartitionFn_nonneg q 0 (insert a B)
   | succ L ih =>
-    rw [pvbsPartitionFn_insert_succ q L ha, pvbsPartitionFn_succ q L B, mul_add, Finset.mul_sum]
-    refine le_add_of_nonneg_of_le (pvbsPartitionFn_nonneg q L _) (add_le_add
-      (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (one_le_pow₀ hqa) (by omega))
-        (pvbsPartitionFn_nonneg q L _)) (Finset.sum_le_sum fun b hb => ?_))
-    have hc := Finset.card_erase_of_mem hb
-    have hpos := Finset.card_pos.mpr ⟨b, hb⟩
-    rw [mul_left_comm]
-    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    convert ih (B := B.erase b) (fun h => ha (Finset.mem_of_mem_erase h)) (by omega) using 3
-    omega
-
-/-- Inserting a species `a` with `‖q a‖ ≤ 1` into a set `B` with fewer than `L` elements costs at
-most the factor `‖q a‖ ^ (2 |B|)`. -/
-private theorem pow_mul_pvbsPartitionFn_le_insert_of_le_one {q : Fin n → ℂ} {a : Fin n}
-    (hqa : ‖q a‖ ≤ 1) {L : ℕ} {B : Finset (Fin n)} (ha : a ∉ B) (hB : B.card < L) :
-    (‖q a‖ ^ 2) ^ B.card * pvbsPartitionFn q L B ≤ pvbsPartitionFn q L (insert a B) := by
-  induction L generalizing B with
-  | zero => omega
-  | succ L ih =>
-    rw [pvbsPartitionFn_insert_succ q L ha, pvbsPartitionFn_succ q L B, mul_add, Finset.mul_sum,
+    rcases Nat.lt_or_ge L B.card with h | h
+    · rw [Nat.sub_eq_zero_of_le h]
+      simpa using pvbsPartitionFn_nonneg q (L + 1) (insert a B)
+    rw [pvbsPartitionFn_insert_succ q L ha, pvbsPartitionFn_succ q L B, mul_add, Finset.mul_sum B,
       ← add_assoc]
     refine add_le_add ?_ (Finset.sum_le_sum fun b hb => ?_)
-    · rcases Nat.lt_succ_iff_lt_or_eq.mp hB with h | h
-      · exact (ih ha h).trans (le_add_of_nonneg_right
-          (mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q L _)))
-      · rw [h]
-        exact le_add_of_nonneg_left (pvbsPartitionFn_nonneg q L _)
+    · rw [Nat.succ_sub h, Finset.sum_range_succ, mul_add, add_mul]
+      refine add_le_add (ih ha) (mul_le_mul_of_nonneg_right ?_ (pvbsPartitionFn_nonneg q L _))
+      calc _ ≤ (‖q a‖ ^ 2) ^ B.card * (‖q a‖ ^ 2) ^ (L - B.card) := mul_le_mul_of_nonneg_right
+            (pow_le_pow_left₀ hc0 (min_le_right _ _) _) (by positivity)
+        _ = _ := by rw [← pow_add, Nat.add_sub_cancel' h]
     · have hc := Finset.card_erase_of_mem hb
       have hpos := Finset.card_pos.mpr ⟨b, hb⟩
       rw [mul_left_comm]
-      refine mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_right
-        (pow_le_pow_of_le_one (sq_nonneg _) (pow_le_one₀ (norm_nonneg _) hqa) (by omega))
-        (pvbsPartitionFn_nonneg q L _)).trans
-          (ih (fun h => ha (Finset.mem_of_mem_erase h)) (by omega))) (by positivity)
+      refine mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_right ?_
+        (pvbsPartitionFn_nonneg q L _)).trans (ih fun h => ha (Finset.mem_of_mem_erase h)))
+          (by positivity)
+      rw [show L - (B.erase b).card = L + 1 - B.card by omega]
+      exact mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hc0 (min_le_left _ _) (by omega))
+        (Finset.sum_nonneg fun _ _ => by positivity)
 
 private theorem card_lt_of_notMem {B : Finset (Fin n)} {a : Fin n} (ha : a ∉ B) : B.card < n := by
   simpa using Finset.card_lt_univ_of_notMem ha
+
+/-- Insertion lower bound with constants independent of the set: with `r = ‖q a‖ ^ 2`,
+`min(1, r)^n (∑_{x < L - n} r^x) Z_L(B) ≤ Z_L(insert a B)`. -/
+theorem pvbsPartitionFn_insert_ge (q : Fin n → ℂ) (L : ℕ) {B : Finset (Fin n)} {a : Fin n}
+    (ha : a ∉ B) :
+    min 1 (‖q a‖ ^ 2) ^ n * (∑ x ∈ Finset.range (L - n), (‖q a‖ ^ 2) ^ x) *
+      pvbsPartitionFn q L B ≤ pvbsPartitionFn q L (insert a B) := by
+  have hB := card_lt_of_notMem ha
+  have hc0 : 0 ≤ min 1 (‖q a‖ ^ 2) := le_min zero_le_one (sq_nonneg _)
+  refine (mul_le_mul_of_nonneg_right (mul_le_mul (pow_le_pow_of_le_one hc0 (min_le_left _ _) hB.le)
+    (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr (by omega))
+      fun _ _ _ => by positivity) (Finset.sum_nonneg fun _ _ => by positivity) (by positivity))
+    (pvbsPartitionFn_nonneg q L B)).trans (geom_sum_mul_pvbsPartitionFn_le_insert ha)
 
 /-- Right-insertion lower bound for right-localized species (`1 < ‖q a‖`, `n ≤ L`):
 `‖q a‖^{2(L - n)} * Z_L(B) ≤ Z_L(insert a B)`. -/
@@ -720,9 +666,11 @@ theorem pvbsPartitionFn_insert_ge_right {q : Fin n → ℂ} {L : ℕ} {B : Finse
     (ha : a ∉ B) (hqa : 1 < ‖q a‖) (hL : n ≤ L) :
     (‖q a‖ ^ 2) ^ (L - n) * pvbsPartitionFn q L B ≤ pvbsPartitionFn q L (insert a B) := by
   have hB := card_lt_of_notMem ha
-  exact (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (one_le_pow₀ hqa.le) (by omega))
-    (pvbsPartitionFn_nonneg q L B)).trans
-      (pow_mul_pvbsPartitionFn_le_insert_of_one_le hqa.le ha (hB.trans_le hL))
+  refine (mul_le_mul_of_nonneg_right ?_ (pvbsPartitionFn_nonneg q L B)).trans
+    (geom_sum_mul_pvbsPartitionFn_le_insert ha)
+  rw [min_eq_left (one_le_pow₀ hqa.le), one_pow, one_mul]
+  exact Finset.single_le_sum (f := fun x => (‖q a‖ ^ 2) ^ x) (fun _ _ => by positivity)
+    (Finset.mem_range.mpr (by omega))
 
 /-- Left-insertion lower bound for left-localized species (`‖q a‖ < 1`, `n ≤ L`):
 `‖q a‖^{2n} * Z_L(B) ≤ Z_L(insert a B)`. -/
@@ -730,9 +678,14 @@ theorem pvbsPartitionFn_insert_ge_left {q : Fin n → ℂ} {L : ℕ} {B : Finset
     (ha : a ∉ B) (hqa : ‖q a‖ < 1) (hL : n ≤ L) :
     (‖q a‖ ^ 2) ^ n * pvbsPartitionFn q L B ≤ pvbsPartitionFn q L (insert a B) := by
   have hB := card_lt_of_notMem ha
-  exact (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one (sq_nonneg _)
-    (pow_le_one₀ (norm_nonneg _) hqa.le) hB.le) (pvbsPartitionFn_nonneg q L B)).trans
-      (pow_mul_pvbsPartitionFn_le_insert_of_le_one hqa.le ha (hB.trans_le hL))
+  have hr : ‖q a‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg _) hqa.le
+  refine (mul_le_mul_of_nonneg_right ?_ (pvbsPartitionFn_nonneg q L B)).trans
+    (geom_sum_mul_pvbsPartitionFn_le_insert ha)
+  rw [min_eq_right hr]
+  refine (pow_le_pow_of_le_one (sq_nonneg _) hr hB.le).trans
+    (le_mul_of_one_le_right (by positivity) ?_)
+  exact (pow_zero _).ge.trans (Finset.single_le_sum (f := fun x => (‖q a‖ ^ 2) ^ x)
+    (fun _ _ => by positivity) (Finset.mem_range.mpr (by omega)))
 
 /-- Right-localized species: `Z_L(B) ≤ ‖q a‖^{2n} ‖q a‖^{-2L} Z_L(insert a B)`. -/
 theorem pvbsPartitionFn_le_mul_insert_right {q : Fin n → ℂ} {L : ℕ} {B : Finset (Fin n)}

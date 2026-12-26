@@ -21,15 +21,11 @@ The commuting-gap count uses the correction in
     This is the shorter-window regrouping in
     \cite[Lemma~4.2]{Arad2013AreaLaw}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:aklv_window_alphabet}
-    Take $H'_L=H_L+\sum_{j<b}H_j$ and
-    $H'_R=H_R+\sum_{b+m\le j<s}H_j$.
-    Each omitted interaction lies in the corresponding enlarged exterior support.
-    Finite sums preserve support. Partition the original middle labels into
-    $j<b$, $b\le j<b+m$, and $b+m\le j$; reindexing the middle part gives
-    (\ref{eq:aklv_regrouped_hamiltonian}).
+    Take $H'_L=H_L+\sum_{j<b}H_j$ and $H'_R=H_R+\sum_{b+m\le j<s}H_j$; each omitted interaction lies in the enlarged
+    exterior that
+    receives it.
 \end{proof}
 
 \begin{lemma}[A nonempty shorter window at the same cut]
@@ -50,16 +46,10 @@ The commuting-gap count uses the correction in
     \end{align*}
     For $\ell\ge1$ one may take $m=\min\{s,2\lfloor\sqrt\ell\rfloor\}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    If $\ell=0$, take $m=1$ and $b=\lfloor s/2\rfloor$.
-    Otherwise put $n=\lfloor\sqrt\ell\rfloor\ge1$.
-    If $s\le2n$, take $m=s$ and $b=0$.
-    If $2n<s$, take $m=2n$ and $b=\lfloor s/2\rfloor-n$.
-    These choices give the same central cut, including odd $s$.
-    The inequalities $n^2\le\ell\le n^2+2n$ imply
-    $m\le\ell+1$ and, in the shorter-window case,
-    $\lfloor\ell/(2n)\rfloor\le n+1$. Substitution gives the stated exponent.
+\begin{proof}\leanok
+    If $\ell=0$, take $m=1$ and $b=\lfloor s/2\rfloor$. Otherwise let $n=\lfloor\sqrt\ell\rfloor\ge1$; take $m=s$ and $b=0$ if
+    $s\le2n$, and $m=2n$ and $b=\lfloor s/2\rfloor-n$ if $2n<s$. As $n^2\le\ell\le n^2+2n$, $m\le\ell+1$, and
+    $\lfloor\ell/(2n)\rfloor\le n+1$ in the last case.
 \end{proof}
 
 \begin{lemma}[A uniform polynomial estimate in a bounded window]
@@ -74,22 +64,17 @@ The commuting-gap count uses the correction in
         \le\bigl(q(\ell+1)\bigr)^{3s+6\lfloor\ell/s\rfloor+5}.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:aklv_power_rank_sum}
-    Write $B=q(\ell+1)$. For every $0\le r\le\ell$, the binomial and power
-    inequalities give
+    Let $B=q(\ell+1)$. For $0\le r\le\ell$
     \begin{align*}
         \binom{r-k+s}{s}                 & \le B^s,       &
         \binom{r+k+1}{2k+1}              & \le B^{4k+2},  &
         q^{2k+2|u+1-\lfloor s/2\rfloor|} & \le B^{2k+2s}.
     \end{align*}
-    There are at most $B^2$ pieces and $k\le\lfloor\ell/s\rfloor$.
-    Lemma~\ref{thm:aklv_power_rank_sum} therefore bounds every $G^r$ by
-    $B^{3s+6\lfloor\ell/s\rfloor+4}$. Expand
-    $P(G)=\sum_{r=0}^{\ell}p_rG^r$.
-    Scalar multiplication does not increase rank; summing the at most
-    $\ell+1\le B$ powers gives the assertion.
+    As there are at most $B^2$ terms and $k\le\lfloor\ell/s\rfloor$, Lemma~\ref{thm:aklv_power_rank_sum} bounds the
+    rank of $G^r$ by
+    $B^{3s+6\lfloor\ell/s\rfloor+4}$. Sum the at most $\ell+1\le B$ powers in $P(G)$.
 \end{proof}
 
 \begin{theorem}[An explicit AKLV polynomial rank bound]
@@ -116,18 +101,10 @@ The commuting-gap count uses the correction in
     The constants are universal. This gives the polynomial rank estimate in
     \cite[Lemma~4.2]{Arad2013AreaLaw}; no positivity or spectral assumption is needed.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:aklv_effective_window,thm:aklv_subwindow_regrouping,thm:aklv_width_polynomial_rank}
-    Choose the shorter window from Lemma~\ref{thm:aklv_effective_window} and
-    construct its actual exterior operators by
-    Lemma~\ref{thm:aklv_subwindow_regrouping}. Both the Hamiltonian and the
-    central cut are unchanged. Apply
-    Lemma~\ref{thm:aklv_width_polynomial_rank} to that window and use its
-    exponent bound. This proves the first inequality, including zero degree.
-    For positive degree, each of the three summands in the exponent is at
-    most $\max\{\lfloor\ell/s\rfloor,\lfloor\sqrt\ell\rfloor\}$.
-    If $q\ell\ge2$, use $q(\ell+1)\le2q\ell\le(q\ell)^2$ to obtain the
-    last inequality. The remaining positive-degree case is $q=\ell=1$;
-    the Hilbert space is then one-dimensional, so every operator has rank at most one.
+    Apply Lemma~\ref{thm:aklv_width_polynomial_rank} to the window of Lemma~\ref{thm:aklv_effective_window}, regrouped by
+    Lemma~\ref{thm:aklv_subwindow_regrouping} with the same Hamiltonian and cut. For $\ell\ge1$ each summand of the exponent is at most
+    $\max\{\lfloor\ell/s\rfloor,\lfloor\sqrt\ell\rfloor\}$. For the last bound, $q(\ell+1)\le2q\ell\le(q\ell)^2$ if $q\ell\ge2$; if
+    $q=\ell=1$, the space is one-dimensional.
 \end{proof}

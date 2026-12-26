@@ -5,6 +5,11 @@ lines 330--333) trim a chain vector across a cut by keeping the Schmidt terms
 with the largest coefficients. Trimming across one cut does not increase the
 Schmidt rank across any other cut (lines 544--553).
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, gray, wide=6}
+    \tndeclare{P,Q}{gate, yellow, wide=3}
+\end{tntensors}
+
 \begin{definition}[Trimming a chain vector]
     \label{def:chain_trim}
     \lean{TNLean.MPS.AreaLaw.chainTrim}
@@ -40,15 +45,14 @@ Schmidt rank across any other cut (lines 544--553).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_supported_cut_rank}
-    The first bound holds because $PC$ has rank at most that of $P$. For
-    $j\ge i$ the operator $P\otimes1$ acts on sites to the left of the cut
-    $j$. For $j\le i$, the projection $P$ commutes with $CC^{*}$, since it
-    maximizes $\operatorname{tr}(RCC^{*})$ among orthogonal projections $R$
-    of the same trace. Hence $PC=CQ^{\mathsf T}$, where $Q^{\mathsf T}$ is the
-    support projection of $C^{*}PC$, so $(P\otimes1)\psi=(1\otimes Q)\psi$
-    with $Q$ acting on sites to the right of the cut $j$. In both cases the
-    operator acts on one side of the cut $j$ and cannot increase its rank.
-    If there are no configurations, both coefficient matrices are empty.
+    $PC$ has rank at most that of $P$. An operator on one side of a cut does not increase its rank, and $P\otimes1$ acts to
+    the left of a cut $j\ge i$. For $j\le i$ use that $P$ commutes with $CC^{*}$, as it maximizes $\operatorname{tr}(RCC^{*})$
+    among projections $R$ of its trace. Hence $PC=CQ^{\mathsf T}$ with the support projection $Q^{\mathsf T}$ of $C^{*}PC$, and
+    $(P\otimes1)\psi=(1\otimes Q)\psi$:
+    \begin{tnmath}
+        \[ \tn[upward]{ P & & & & & \\ \psi & & & & & \\ j : cut \on (2.5,.4)..(2.5,2.6) }
+            = \tn[upward]{ & & & Q & & \\ \psi & & & & & \\ j : cut \on (2.5,.4)..(2.5,2.6) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Trimming error on the chain]
@@ -71,15 +75,10 @@ Schmidt rank across any other cut (lines 544--553).
     \cite{gap:lvv13_trimming_radius}.
 \end{lemma}
 \begin{proof}\leanok
-    The cut coordinates at $i$ preserve norms and inner products, and in
-    them the trimmed vector is $(P\otimes1)$ applied to the cut vector of
-    $\psi$. The squared norm of $(P\otimes1)\psi$ is the sum of the $m$
-    largest eigenvalues of $CC^{*}$, at most their total $\|\psi\|^2$. For the
-    second bound, let $T$ be the support projection of the part of $M_i(w)$
-    orthogonal to the range of $P$. Then $P+T$ is an orthogonal projection of
-    rank at most $m+D$, so by Ky Fan's maximum principle the discarded part
-    paired with $w$ captures at most $D$ times the $(m+1)$-st eigenvalue of
-    $CC^{*}$, which is at most $\|\psi\|^2/(m+1)$.
+    Let $T$ project onto the support of the part of $M_i(w)$ orthogonal to the range of $P$, so that the left side is
+    $|\langle(T\otimes1)\psi,w\rangle|\le\|(T\otimes1)\psi\|\,\|w\|$. As $P$ captures the $m$ largest eigenvalues of
+    $CC^{*}$ and $P+T$ has rank at most $m+D$, by Ky Fan's maximum principle $\|(T\otimes1)\psi\|^2$ is at most $D$ times the
+    $(m+1)$-st eigenvalue, at most $\|\psi\|^2/(m+1)$.
 \end{proof}
 
 \subsection{Constant rank across one cut}
@@ -133,16 +132,11 @@ smaller trimming error recovers the energy bound of the source's corollary.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_prefix_spectral_bounds}
-    The reduced state $\rho$ of $\Omega$ on the first $k$ sites is $CC^{*}$
-    for the coefficient matrix $C$ at the cut. Take
-    $w=32s\log(2e^{e/2}/\delta)$ in
-    Lemma~\ref{thm:chain_prefix_spectral_bounds}: the spectral projection
-    there has rank at most $B_\delta$ and discards mass at most $\delta$. By
-    Ky Fan's maximum principle the sum of the $B_\delta$ largest eigenvalues
-    of $\rho$ is at least $1-\delta$. This sum is
-    $\|\operatorname{trim}^k_P\Omega\|^2$, and
-    $\langle v,\Omega\rangle=\|\operatorname{trim}^k_P\Omega\|\ge
-        \sqrt{1-\delta}\ge1-\delta$.
+    The reduced state of $\Omega$ is $\rho=CC^{*}$. Lemma~\ref{thm:chain_prefix_spectral_bounds} at
+    $w=32s\log(2e^{e/2}/\delta)$ gives a spectral projection of rank at most $B_\delta$ that discards mass at most
+    $\delta$. By Ky Fan's maximum principle $\|\operatorname{trim}^k_P\Omega\|^2$, the sum of the $B_\delta$
+    largest eigenvalues, is at least $1-\delta$, and
+    $\langle v,\Omega\rangle=\|\operatorname{trim}^k_P\Omega\|\ge\sqrt{1-\delta}\ge1-\delta$.
 \end{proof}
 
 \begin{lemma}[The energy after trimming]
@@ -152,6 +146,7 @@ smaller trimming error recovers the energy bound of the source's corollary.
         ManyBody.ChainInteraction.re_inner_normalized_chainTrim_le,
         TNLean.MPS.AreaLaw.rank_cutMatrix_normalized_chainTrim_le,
         TNLean.MPS.AreaLaw.norm_normalized_chainTrim_eq_one,
+        TNLean.MPS.AreaLaw.exists_cutOperator_eq_kronecker_add_kronecker,
         ManyBody.IsGapped.posSemidef_sub_ground
     }
     \leanok
@@ -159,6 +154,8 @@ smaller trimming error recovers the energy bound of the source's corollary.
     Let $H=H_L+H_R+K$ on a chain, with $H_L$ supported on the first $k$
     sites, $H_R$ on the remaining sites and $0\le K\le1$, and let $\Omega$
     be a gapped ground vector of $H$ with energy $E_0$ and gap $\Delta>0$.
+    In the coordinates of the cut $k$, $H$ has the form
+    $A\otimes1+1\otimes B'+K'$ with $K'\le1$, and is still bounded below by $E_0$.
     Let $B$ be a bond dimension and $P_\Omega$ a trimming projection of
     $\Omega$ at $B$ across the cut $k$ whose normalized trimmed vector $u$
     satisfies $\operatorname{Re}\langle u,\Omega\rangle\ge1-\delta_B$. Let
@@ -177,18 +174,11 @@ smaller trimming error recovers the energy bound of the source's corollary.
     follow from its argument \cite{gap:lvv13_trimming_energy}.
 \end{lemma}
 \begin{proof}\leanok
-    The gap gives $H\ge E_0$, so $\delta\ge0$, and
-    $|\langle\Omega,w\rangle|\ge1-\delta/\Delta$. Since $u$, $w$ and $\Omega$
-    are unit vectors, the overlap estimate for three unit vectors gives
-    $|\langle u,w\rangle|\ge1-2(\delta_B+\delta/\Delta)\ge1-\eta$. In the
-    coordinates of the cut $k$, which preserve norms and inner products,
-    $H_L$ becomes $A\otimes1$, $H_R$ becomes $1\otimes B'$, and $u$ has
-    Schmidt rank at most $B$. The bipartite energy estimate for trimmed
-    vectors then gives the bound: the trimming projection commutes with the
-    left marginal of $w$, so $A\otimes1+1\otimes B'$ has no cross terms
-    between the trimmed part and the discarded part, the cross term of $K$ is
-    at most twice the norm of the discarded part, and by the Eckart--Young
-    theorem the squared norm of the discarded part is at most $2\eta$.
+    The gap gives $|\langle\Omega,w\rangle|\ge1-\delta/\Delta$, so
+    $|\langle u,w\rangle|\ge1-2(\delta_B+\delta/\Delta)\ge1-\eta$. As $u$ has Schmidt rank at most $B$, the part of $w$ that
+    $P$ discards has squared norm at most $2\eta$, by the Eckart--Young theorem. Between the two parts
+    $A\otimes1+1\otimes B'$ has no cross terms, as $P$ commutes with the left marginal of $w$; that of $K$ is
+    at most twice the norm of the discarded one. Use the bipartite energy estimate for trimmed vectors.
 \end{proof}
 
 \begin{lemma}[A state of constant rank across one cut]
@@ -213,18 +203,15 @@ smaller trimming error recovers the energy bound of the source's corollary.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_constant_bond_overlap,thm:chain_trim_energy}
-    Take $v$ the normalized trimmed vector of $\Omega$ at $B_{\delta_0}$.
-    Lemma~\ref{thm:chain_constant_bond_overlap} gives
-    $\operatorname{Re}\langle v,\Omega\rangle\ge1-\delta_0\ge1-\delta$
-    and shows that the trimmed vector is nonzero; its rank is at most
-    $B_{\delta_0}$. Lemma~\ref{thm:chain_trim_energy} with $w=\Omega$,
-    energy excess $0$, $\delta_B=\delta_0$ and $\eta=2\delta_0$ gives
+    Let $v$ be the normalized trimming of $\Omega$ at $B_{\delta_0}$. By
+    Lemma~\ref{thm:chain_constant_bond_overlap}
+    $\operatorname{Re}\langle v,\Omega\rangle\ge1-\delta_0\ge1-\delta$. Lemma~\ref{thm:chain_trim_energy} with
+    $w=\Omega$, energy excess $0$, $\delta_B=\delta_0$ and $\eta=2\delta_0$ gives, as $\delta_0\le1/12$,
     \begin{align}
         \operatorname{Re}\langle v,Hv\rangle
         \le E_0+\frac{4\sqrt{\delta_0}}{1-4\delta_0}
-        \le E_0+6\sqrt{\delta_0}\le E_0+6\sqrt\delta, \notag
+        \le E_0+6\sqrt{\delta_0}\le E_0+6\sqrt\delta. \notag
     \end{align}
-    since $0<\delta_0\le1/12$.
 \end{proof}
 
 \subsection{Numerical estimates for trimming}

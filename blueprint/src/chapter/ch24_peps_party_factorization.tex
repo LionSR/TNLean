@@ -1,6 +1,12 @@
 \section{Collecting local operations by party}
 \label{sec:peps_party_factorization}
 
+\begin{tntensors}
+    \tndeclare{L_1,L_2}{gate, blue}
+    \tndeclare{L_1',L_2'}{gate, orange}
+    \tndeclare{B}{gate, blue}
+    \tndeclare{\eta}{state, green, wide=2}
+\end{tntensors}
 \begin{definition}[The registers of a party]
     \label{def:peps_party_registers}
     \lean{QuantumCircuit.Party.PartyCircuit.parties}
@@ -49,7 +55,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Retaining a local operation precisely when its assigned party lies in $A$ and restricting exchanges and spectator registers recursively preserves the local contraction bounds and gives $\mathcal P(F_A)=\mathcal P(F)\cap A$ by structural induction on $F$.
+    Induct on $F$, keeping a local operation precisely when its party lies in $A$ and restricting exchanges
+    and spectator registers.
 \end{proof}
 
 \begin{lemma}[Factorization across a partition of the parties]
@@ -62,11 +69,16 @@
         U_{A,\ell'}F & =(F_A\otimes F_{A^c})U_{A,\ell}.
         \label{eq:peps_party_binary_factorization}
     \end{align}
+    For local operations $L_1,L_2$ of parties in $A$ and $L_1',L_2'$ of parties in $A^c$ on registers whose owners alternate between $A$ and $A^c$, this is
+    \begin{tnmath}
+        \[ U_{A,\ell'}F = \tn{ | & \times & & | \\ L_1 & L_1' & L_2 & L_2' } = \tn{ L_1 & L_2 & L_1' & L_2' \\ | & \times & & | } = (F_A\otimes F_{A^c})U_{A,\ell}\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:peps_party_partition,thm:peps_party_restriction}
-    By induction on $F$, if $L$ acts at party $p$ on registers $a$ owned by $p$ in front of $\ell$, and $J_{a,\ell}:\mathcal H_{(a,\ell)}\xrightarrow{\cong}\mathcal H_a\otimes\mathcal H_\ell$, then for $s\in\mathcal H_a$, $x\in\mathcal H_{\ell|_A}$, and $y\in\mathcal H_{\ell|_{A^c}}$,
+    Induct on $F$. If $L$ acts at party $p$ on registers $a$ and
+    $J_{a,\ell}:\mathcal H_{(a,\ell)}\cong\mathcal H_a\otimes\mathcal H_\ell$, then
     \begin{align}
         U_{A,(a,\ell)}J_{a,\ell}^{-1}
         \bigl(s\otimes U_{A,\ell}^{-1}(x\otimes y)\bigr)
@@ -78,7 +90,8 @@
          \end{cases}
         \notag
     \end{align}
-    so $L$ acts on the $A$-factor when $p\in A$ and on the $A^c$-factor when $p\notin A$. For an exchange $S_{r,t,\ell}$ of registers $r,t$ with owners $p_r,p_t$ and $w=u\otimes(v\otimes U_{A,\ell}^{-1}(x\otimes y))$,
+    so $L$ acts on the factor of its party. For an exchange $S_{r,t,\ell}$ of registers with owners
+    $p_r,p_t$ and $w=u\otimes(v\otimes U_{A,\ell}^{-1}(x\otimes y))$,
     \begin{align}
         U_{A,(t,r,\ell)}S_{r,t,\ell}w
          & =(S_A\otimes S_{A^c})U_{A,(r,t,\ell)}w   \\
@@ -94,7 +107,7 @@
             \end{cases}
         \label{eq:peps_party_exchange}
     \end{align}
-    Since elementary tensors span and (\ref{eq:peps_party_binary_factorization}) is preserved under composition and tensoring with untouched registers, the result follows.
+    Composition and untouched registers preserve (\ref{eq:peps_party_binary_factorization}).
 \end{proof}
 
 \begin{lemma}[Tensor product of the local maps]
@@ -130,12 +143,15 @@
         U_{S,\rm in}P_{S,\mathcal H_{\rm in}},
         \label{eq:peps_prepared_party_maps}
     \end{align}
-    where $U_{S,\rm in}$ and $U_{\rm out}$ group the prepared-source plus input registers and the output registers in the order of $P$.
+    where $U_{S,\rm in}$ and $U_{\rm out}$ group the prepared-source plus input registers and the output registers in the order of $P$. For three parties and the sources $S=(\eta_{12},\eta_{23})$, with $U_{\rm in}$ grouping the input registers and up to the order of the registers of one party,
+    \begin{tnmath}
+        \[ U_{\rm out}F = \tn[gap=.5]{ B_{p_1} : wide=2, up=none, up & & B_{p_2} : wide=3, up=none, up & & & B_{p_3} : wide=2, up=none, up & \\
+            | & \eta_{12} & & | & \eta_{23} & & | }\; U_{\rm in}\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_grouped_sources,thm:peps_party_factorization}
     Lemma~\ref{thm:peps_grouped_sources} factors $F=V\circ P_{S,\mathcal H_{\rm in}}$ with $V$ allowed, source-free, and $\mathcal P(V)\subseteq P$; applying (\ref{eq:peps_party_factorization}) to $V$ yields (\ref{eq:peps_prepared_party_maps}).
 \end{proof}
-
 

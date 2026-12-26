@@ -3,9 +3,8 @@
 
 The final paragraph of the proof of
 \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS} permits approximate
-monomial expansions: we retain the original gate occurrences and rescale
-only their scalar coefficients, so the resulting operator and physical
-trace-norm estimates do not involve private dimensions.
+monomial expansions. Only the scalar coefficients of the original gate occurrences are
+rescaled, so the estimates do not involve private dimensions.
 
 \begin{definition}[Original operators on a fixed chronology]
     \label{def:peps_approximate_original_operators}
@@ -32,11 +31,9 @@ trace-norm estimates do not involve private dimensions.
     Under the hypotheses of Definition~\ref{def:peps_approximate_original_operators},
     $\|W_G\|\le1$. The same bound holds for every original contraction circuit.
 \end{lemma}
-\begin{proof}
-    \leanok
-    By induction on the chronology, composition is submultiplicative in operator
-    norm, tensoring with a spectator identity preserves the norm, and the
-    prescribed owner and register identifications are isometries.
+\begin{proof}\leanok
+    Composition and tensoring with an identity keep the bound, and the owner and register identifications are
+    isometries.
 \end{proof}
 
 \begin{definition}[Rescaling an approximate expansion]
@@ -55,9 +52,8 @@ trace-norm estimates do not involve private dimensions.
     \lean{QuantumCircuit.Party.WeightedGate.gate_toGate_rescale}
     \lean{QuantumCircuit.Party.WeightedGate.sum_norm_rescale_le}
     \lean{QuantumCircuit.Party.WeightedGate.isAllowed_rescale}
-    The ordered monomial list is unchanged, linearity gives
-    $\widetilde T_g=T_g/(1+\delta)$, and $\|T_g\|\le\|G_g\|+\delta\le1+\delta$
-    gives $\|\widetilde T_g\|\le1$. Each monomial remains allowed, while
+    The ordered monomial list is unchanged, and $\|T_g\|\le\|G_g\|+\delta\le1+\delta$
+    gives $\|\widetilde T_g\|\le1$. Each monomial remains allowed, and
     \begin{align}
         \sum_j\left|\frac{c_{g,j}}{1+\delta}\right|
         \le\sum_j|c_{g,j}|.
@@ -93,9 +89,9 @@ trace-norm estimates do not involve private dimensions.
 \begin{proof}
     \leanok
     \uses{def:peps_rescaled_original,def:peps_rescaled_occurrences}
-    The occurrence correspondence of Definition~\ref{def:peps_rescaled_occurrences}
-    preserves each participating set; the monomials and their pair effects are
-    identical, and (\ref{eq:peps_rescaled_coefficient_sum}) bounds the rescaled
+    By Definition~\ref{def:peps_rescaled_occurrences} the participating sets are the same;
+    the monomials and their pair effects are
+    identical, and (\ref{eq:peps_rescaled_coefficient_sum}) bounds the
     coefficient sums.
 \end{proof}
 
@@ -109,8 +105,7 @@ trace-norm estimates do not involve private dimensions.
 \end{lemma}
 \begin{proof}
     \leanok
-    Combine $BA-DC=B(A-C)+(B-D)C$ with the triangle inequality and
-    submultiplicativity of the operator norm.
+    Take norms in $BA-DC=B(A-C)+(B-D)C$.
 \end{proof}
 
 \begin{lemma}[Chronological operator error]
@@ -131,10 +126,10 @@ trace-norm estimates do not involve private dimensions.
         \le2\delta.
         \label{eq:peps_rescaled_local_error}
     \end{align}
-    By Lemmas~\ref{thm:peps_original_operator_contraction} and
-    \ref{thm:peps_contraction_composition_error}, private maps and register
-    permutations add no error while spectator identities preserve
-    (\ref{eq:peps_rescaled_local_error}), so induction adds $2\delta$ per gate.
+    Private maps, register permutations and spectator identities add no error, by
+    Lemmas~\ref{thm:peps_original_operator_contraction} and
+    \ref{thm:peps_contraction_composition_error}; induction adds
+    (\ref{eq:peps_rescaled_local_error}) for each gate.
 \end{proof}
 
 \begin{definition}[Physical output of the original operators]
@@ -147,6 +142,9 @@ trace-norm estimates do not involve private dimensions.
     the unnormalized physical outputs
     $\rho_G(x)=\operatorname{Tr}_{\rm discard}|KW_Gx\rangle\langle KW_Gx|$
     and $\widetilde\rho_\delta(x)=\operatorname{Tr}_{\rm discard}|K\widetilde W_\delta x\rangle\langle K\widetilde W_\delta x|$.
+    \begin{tnmath}
+        \[ \rho_G(x) = \tn[trace=y_2]{ K : gate, blue, wide=2, down_2=none & \\ W_G : gate, gray & \\ x : state, yellow & \\ x^\dagger : state, yellow, down, up=none & \\ W_G^\dagger : gate, gray & \\ K^\dagger : gate, blue, wide=2, up_2=none & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Physical error of approximate original gates]
@@ -168,17 +166,15 @@ trace-norm estimates do not involve private dimensions.
     For $u=K\widetilde W_\delta x$ and $v=KW_Gx$,
     Lemma~\ref{thm:peps_original_operator_contraction} and the isometry $K$
     give $\|u\|,\|v\|\le1$. By Lemma~\ref{thm:peps_approximate_chronological_error},
-    \begin{align}
+    \begin{align*}
         \|\widetilde\rho_\delta(x)-\rho_G(x)\|_1
          & =\bigl\|\operatorname{Tr}_{\rm discard}
         (|u\rangle\langle u|-|v\rangle\langle v|)\bigr\|_1
-        \le2\|u-v\|                                \notag \\
+        \le2\|u-v\| \\
          & \le2\|\widetilde W_\delta-W_G\|\,\|x\|
         \le4\delta N.
-        \label{eq:peps_approximate_density_error}
-    \end{align}
-    Substituting $\delta$ into (\ref{eq:peps_approximate_density_error}) yields
-    the remaining claims.
+    \end{align*}
+    Substitute $\delta$.
 \end{proof}
 
 \begin{lemma}[One fixed accuracy exponent for approximate gates]
@@ -223,8 +219,8 @@ trace-norm estimates do not involve private dimensions.
 \end{lemma}
 \begin{proof}
     \leanok
-    Summing $|c_j|\le C$ over $1\le j\le k$ gives $kC$, and multiplying
-    $k\le C_KL^u$ by $C_CL^v\ge0$ yields (\ref{eq:peps_termwise_polynomial_sum}).
+    Sum $|c_j|\le C$ over $1\le j\le k$, and multiply
+    $k\le C_KL^u$ by $C_CL^v\ge0$.
 \end{proof}
 
 \begin{lemma}[Uniform coefficient sums for the original circuit]
@@ -240,12 +236,9 @@ trace-norm estimates do not involve private dimensions.
     the termwise bounds are $(r,C_CL^v)$ with $L,C_C\ge0$, the uniform
     coefficient-sum bound is $C_KC_CL^{u+v}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:peps_original_termwise_bounds,thm:peps_gate_coefficient_sum}
-    Lemma~\ref{thm:peps_gate_coefficient_sum} bounds $\sum_j|c_{g,j}|\le KC$
-    at each nonprivate gate occurrence $g$, and (\ref{eq:peps_termwise_polynomial_sum})
-    gives $C_KC_CL^{u+v}$ under the power bounds; composition, spectator
-    registers, private operations, and register permutations preserve these
-    local bounds.
+    Use Lemma~\ref{thm:peps_gate_coefficient_sum} at each nonprivate gate, with
+    (\ref{eq:peps_termwise_polynomial_sum}) under the power bounds; the other operations preserve these local
+    bounds.
 \end{proof}

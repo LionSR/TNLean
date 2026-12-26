@@ -1,3 +1,14 @@
+\begin{tntensors}
+    \tndeclare{A,A_1,A_n}{mps, gray}
+    \tndeclare{L,R^{\mathsf T}}{mps, gray, up[heavy]}                      % the chains on the left and on the right of the centre
+    \tndeclare{G}{gate, red, wide=5, up_2=none, up_3=none, up_4=none, down=none}
+    \tndeclare{S}{matrix, red}
+    \tndeclare{V}{isometry, yellow, wide=3}
+    \tndeclare{E_L,E_R}{gate, yellow, up[heavy]}
+    \tndeclare{C}{mpo, yellow}
+    \tndeclare{Q_1,Q_2,Q_n,Q^L_1,Q^L_2,Q^L_p,Q^L_\ell,Q^R_1,Q^R_2,Q^R_p,Q^R_r}{mps, yellow}
+\end{tntensors}
+
 \begin{definition}[Matrix product with a central input]
     \label{def:ldp_central_input}
     \lean{MPSPreparation.centralInputMatrix, MPSPreparation.mixedProductMap,
@@ -7,16 +18,15 @@
     \leanok
     Let $A$ be the tensor at a chosen central site of a chain with $q=\ell+1+r$
     sites, and list the left and right subchains from their respective
-    outer boundaries inward. Thus the right product $R(\sigma_R)$ is the
-    transpose of the product in the original physical ordering. For a
+    outer boundaries inward, so that the right product $R(\sigma_R)$ is the
+    transpose of the product in the original order. Read $L$ and $R$ as
+    matrices from the virtual pairs $(\alpha,\beta)$ and $(\delta,\gamma)$ to
+    the words $\sigma_L$ and $\sigma_R$. For a
     matrix $G\colon\C^s\to\C^{D^2}$ from an arbitrary finite input to the virtual pairs, define
     \begin{align}
         F_{((\alpha,\beta),i,(\delta,\gamma)),x}
          & =A^i_{\beta\gamma}G_{(\alpha,\delta),x},
-         & V_{(\sigma_L,i,\sigma_R),x}
-         & =\sum_{\alpha,\beta,\gamma,\delta}
-        L(\sigma_L)_{\alpha\beta}R(\sigma_R)_{\delta\gamma}
-        F_{((\alpha,\beta),i,(\delta,\gamma)),x}.
+         & V & =(L\otimes\Id_d\otimes R)F.
         \label{eq:ldp_central_input}
     \end{align}
 \end{definition}
@@ -27,23 +37,22 @@
         MPSPreparation.eval_reverseTransposeChain, MPSPreparation.eval_mixedChain}
     \leanok
     \uses{def:ldp_central_input}
-    The coefficients in (\ref{eq:ldp_central_input}) satisfy
-    \begin{align}
-        V_{(\sigma_L,i,\sigma_R),x}
-         & =\sum_{\alpha,\delta}
-        \bigl(L(\sigma_L)A^iR(\sigma_R)^{\mathsf T}\bigr)_{\alpha\delta}
-        G_{(\alpha,\delta),x}.
-        \label{eq:ldp_central_coefficients}
-    \end{align}
-    Reversing the right site order and transposing each matrix gives
-    precisely the original left-to-right physical matrix product.
+    The matrix $V$ of (\ref{eq:ldp_central_input}) is
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ V : up_1=\sigma_L, up_2=i, up_3=\sigma_R, down=x & & }
+            = \tn{ \ulcorner & L : up=\sigma_L & A : up=i & R^{\mathsf T} : up=\sigma_R & \urcorner \\ G : down_3=x & & & & },
+            \label{eq:ldp_central_coefficients}
+        \end{equation}
+    \end{tnmath}
+    and $L(\sigma_L)A^iR(\sigma_R)^{\mathsf T}$ is the matrix product of the
+    chain in its original order.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:ldp_central_input}
-    Expanding the two matrix products in (\ref{eq:ldp_central_coefficients})
-    and interchanging the finite sums over $\beta,\gamma,\delta$ yields the
-    identity, since transposition reverses the order of matrix multiplication.
+    Both sides are the same contraction, and transposition reverses the order
+    of matrix multiplication.
 \end{proof}
 
 \begin{lemma}[Isometric factorization of virtual-pair coefficients]
@@ -52,22 +61,22 @@
         MPSPreparation.sequentialEvaluation_isIsometry,
         MPSPreparation.exists_chainPairMatrix_factorization}
     \leanok
-    For any subchain with positive bond dimension $D$, its coefficient
-    matrix $T_{\sigma,(\alpha,\beta)}=(A_1^{\sigma_1}\cdots
-        A_n^{\sigma_n})_{\alpha\beta}$ factors as $T=ES$.
-    Here $E_{\sigma,a}=(Q_1^{\sigma_1}\cdots Q_n^{\sigma_n})_{1a}$,
-    the outer bond has dimension one, every bond has dimension at most
+    For any subchain with positive bond dimension $D$, the matrix $T$ of its
+    coefficients, from the pairs $(\alpha,\beta)$ to the words $\sigma$,
+    factors as $T=ES$,
+    \begin{tnmath}
+        \[ \tn{ A_1 : up=\sigma_1, left=\alpha & \cdots & A_n : up=\sigma_n, right=\beta \\ "$T$" : brace, below \on (1,1)..(3,1) }
+            = \tn{ Q_1 : left=none, up=\sigma_1 & \cdots & Q_n : up=\sigma_n & S : right*2, right_1=\alpha, right_2=\beta \\
+"$E$" : brace, below \on (1,1)..(3,1) }, \]
+    \end{tnmath}
+    where the outer bond has dimension one, every bond has dimension at most
     $D^2$, and each site map $Q_p$ is an isometry from its inward bond
     to its outward bond and physical site. In particular, $E^\dagger E=\Id$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:seqanc_sweep_matrix_remainder,thm:seqanc_support_propagation,thm:ldp_sequential_factorization_general}
-    Applying successive decompositions to the initial row
-    $\sum_\alpha\bra{\alpha,\alpha}$ and the matrices $\Id_D\otimes A_p^i$,
-    and restricting the remainder to its nonzero rows, gives the factorization;
-    preservation of inner products along the isometric sites gives
-    $E^\dagger E=\Id$.
+    Decompose successively the row $\sum_\alpha\bra{\alpha,\alpha}$ and the matrices $\Id_D\otimes A_p^i$, and
+    restrict the remainder to its nonzero rows.
 \end{proof}
 
 \begin{definition}[Mixed sequential factorization]
@@ -79,18 +88,17 @@
     $V\colon\C^s\to(\C^d)^{\otimes q}$ consists of two families of local
     isometries $Q^L_p$ and $Q^R_p$, with outer bond dimensions
     $b^L_0=b^R_0=1$ and every bond dimension at most $D^2$, and an isometry
-    $C\colon\C^s\to\C^{b^L_\ell}\otimes\C^d\otimes\C^{b^R_r}$.
-    Define $(E_L)_{\sigma_L,a}=(Q^L_1(\sigma_{L,1})\cdots
-        Q^L_\ell(\sigma_{L,\ell}))_{1a}$ and define $E_R$ in the same manner
-    from the right boundary. The required contraction is
-    \begin{align}
-        V & =(E_L\otimes\Id_d\otimes E_R)C,
-          & \sum_i(Q^L_p(i))^\dagger Q^L_p(i) & =\Id_{b^L_p},
-          & \sum_i(Q^R_p(i))^\dagger Q^R_p(i) & =\Id_{b^R_p}.
-        \label{eq:ldp_mixed_factorization}
-    \end{align}
-    The input of dimension $s$ is attached to the centre, rather than to
-    either exterior boundary.
+    $C\colon\C^s\to\C^{b^L_\ell}\otimes\C^d\otimes\C^{b^R_r}$, such that, with
+    the matrices $Q^R_p$ read from the right,
+    \begin{tnmath}
+        \begin{gather}
+            \tn{ V : down=x & & } = \tn{ E_L & | & E_R \\ C : isometry, wide=3, down=x & & }
+            = \tn{ Q^L_1 : left=none & \cdots & Q^L_\ell & C : down=x & Q^R_r & \cdots & Q^R_1 : right=none
+                \\ "$E_L$" : brace, below \on (1,1)..(3,1) \\ "$E_R$" : brace, below \on (5,1)..(7,1) },
+            \label{eq:ldp_mixed_factorization} \\
+            \tn{ ( & Q^L_p \\ & \bar Q^L_p } = \tn{ ( }, \qquad\qquad \tn{ Q^R_p & ) \\ \bar Q^R_p & } = \tn{ ) }. \notag
+        \end{gather}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Two-sided factorization of a matrix product isometry]
@@ -106,11 +114,10 @@
     \uses{thm:ldp_pair_coefficient_factorization,def:ldp_central_input}
     Independent inward decompositions of the left and right virtual-pair
     coefficient matrices give $L=E_L T_L$ and $R=E_R T_R$.
-    With $C=(T_L\otimes\Id_d\otimes T_R)F$,
-    matrix multiplication gives (\ref{eq:ldp_mixed_factorization}).
-    Writing $E=E_L\otimes\Id_d\otimes E_R$, the identity
-    $C^\dagger C=C^\dagger E^\dagger EC=V^\dagger V=\Id$
-    proves that the central map is an isometry.
+    Then (\ref{eq:ldp_mixed_factorization}) holds with
+    $C=(T_L\otimes\Id_d\otimes T_R)F$. This is an isometry: for
+    $E=E_L\otimes\Id_d\otimes E_R$,
+    $C^\dagger C=C^\dagger E^\dagger EC=V^\dagger V=\Id$.
 \end{proof}
 
 \begin{lemma}[Mixed sequential factorization of a polar isometry]
@@ -124,23 +131,19 @@
     Let $A_1,\ldots,A_q$ have positive bond dimension $D$, let $q\ge1$,
     and suppose the blocked tensor $B$ is injective. Its polar isometry
     $V=BP^{-1}$ has a mixed sequential factorization about any chosen
-    physical site, including either endpoint, establishing the injective case
+    physical site, including either endpoint. This is the injective case
     of the two-sided construction in
     \cite[footnote~4 to eqs.~(13)--(15)]{Malz2024Preparation}.
-    For non-injective $B$, footnote~3 uses the pseudoinverse and
-    $V^\dagger V$ is the polar support projector, rather than the identity;
-    the full-input isometry assertion therefore fails. As recorded in
-    \cite{gap:mswc24_mixed_polar_injectivity_scope}, the corrected
-    support-restricted factorization is given below in
-    Lemma~\ref{thm:ldp_mixed_polar_support}.
+    For non-injective $B$, where footnote~3 uses the pseudoinverse,
+    $V^\dagger V$ is the polar support projector and not the
+    identity~\cite{gap:mswc24_mixed_polar_injectivity_scope}; the
+    factorization then holds on the support
+    (Lemma~\ref{thm:ldp_mixed_polar_support}).
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_mixed_sequential_general,thm:ldp_central_coefficients,thm:ldpolar_tensor_injective,lem:ldp_sequential_factorization_first_inputs}
-    By Lemma~\ref{thm:ldpolar_tensor_injective}, $V^\dagger V=\Id$.
-    Lemma~\ref{lem:ldp_sequential_factorization_first_inputs} expresses
-    $V=BP^{-1}$ in the matrix-product coefficients of the given chain.
-    Splitting the chain at the chosen site and orienting its right part inward
-    expresses these same coefficients via~(\ref{eq:ldp_central_coefficients})
-    with $G=P^{-1}$, so the two-sided factorization theorem applies.
+    By Lemma~\ref{thm:ldpolar_tensor_injective}, $V^\dagger V=\Id$. By
+    Lemma~\ref{lem:ldp_sequential_factorization_first_inputs} the entries of $V=BP^{-1}$, split at the chosen
+    site, are (\ref{eq:ldp_central_coefficients}) with $G=P^{-1}$. Apply
+    Lemma~\ref{thm:ldp_mixed_sequential_general}.
 \end{proof}

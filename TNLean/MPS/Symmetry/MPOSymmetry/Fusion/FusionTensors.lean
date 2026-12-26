@@ -55,9 +55,7 @@ periodic-boundary relation `O_a ψ_{A_x} = ∑_y M_{a,x}^y ψ_{A_y}` (lines 567-
   fusion algebra.
 * `MPOTensor.exists_actionTensors_of_mpo_mulVec_eq_sum`: action tensors with multiplicity.
 * `MPSTensor.NilpotentBiorthogonalReductions`: biorthogonal reductions onto a finite family of
-  blocks with a nilpotent remainder, and
-  `MPSTensor.MultiBlockCompression.toNilpotentBiorthogonalReductions`, which reads one off a
-  multi-block compression.
+  blocks with a nilpotent remainder.
 * `MPOTensor.FusionTensors`, `MPOTensor.ActionTensors`: the fusion tensors of a pair of labels
   and the action tensors of a label on a block, as such reductions.
 * `MPOTensor.IsMPOFusionAlgebra.nonempty_fusionTensors`: every pair of labels of a fusion
@@ -211,19 +209,6 @@ structure NilpotentBiorthogonalReductions (B : MPTensor α (Fin DB))
     Kraus.evalWord (fun i => B i - ∑ s, W s * C s i * V s) w = 0
 
 end NilpotentBiorthogonalReductions
-
-/-- **A multi-block compression gives biorthogonal reductions with a nilpotent remainder**: its
-compression pairs `(left s, right s)` (P5 note, Theorem 7.7(iv)--(vi)), with nilpotency length
-the number of blocks. -/
-noncomputable def MultiBlockCompression.toNilpotentBiorthogonalReductions {ι : Type*}
-    [DecidableEq ι] {D : ι → ℕ} {B : MPSTensor d DB} {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
-    (P : MultiBlockCompression B S C) :
-    NilpotentBiorthogonalReductions (δ := fun s : {s // s ∈ S} => D s.val) B fun s => C s.val where
-  V := P.left
-  W := P.right
-  isReduction := P.isReduction
-  orthogonal _ _ hst := P.left_mul_right_of_ne hst
-  nilpotent := ⟨S.card + P.z, P.evalWord_remainder_eq_zero⟩
 
 section IsReduction
 

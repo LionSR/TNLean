@@ -64,7 +64,6 @@ noncomputable def huangFilterRankBound (q : ℕ) (c Delta : ℝ) (L : ℕ) : ℕ
 Huang, Section 5.4, supporting precision choice for Lemmas 18--19. -/
 theorem huangFilterEta_bounds {c : ℝ} (hc : 0 < c) (L : ℕ) :
     0 < huangFilterEta c L ∧ huangFilterEta c L < 1 / 64 := by
-  have hL : 0 ≤ (L : ℝ) := Nat.cast_nonneg L
   have hden : 0 < 64 * (c + L + 1) := by positivity
   constructor
   · exact div_pos hc hden
@@ -138,7 +137,6 @@ theorem huangFilterVariance_suppression_le {c Delta : ℝ}
     Real.exp (-(huangFilterVariance c Delta L : ℝ) * Delta ^ 2 / 8) ≤
       huangFilterEta c L := by
   rw [huangFilterVariance_coe hc]
-  have hDelta2 : Delta ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos hDelta)
   have hcancel : -(huangFilterScale c L / Delta ^ 2) * Delta ^ 2 / 8 =
       -Real.log (1 / huangFilterEta c L) - 1 := by
     dsimp only [huangFilterScale]

@@ -67,7 +67,6 @@ theorem ker_hamiltonian_blockParent (hs : 0 < s) (hD : ∀ x, 0 < D x)
     LinearMap.ker (Matrix.toEuclideanLin (translationInvariant N (blockParent A)).hamiltonian) =
       (blockPeriodicMpvMapES A N).range := by
   have := nonempty_of_wordTupleSpanTop hs hD hspan
-  have : ∀ x, NeZero (D x) := fun x ↦ ⟨(hD x).ne'⟩
   exact ker_hamiltonian_parentRingInteraction_toTensorFromBlocks_eq_range_blockPeriodicMpvMapES
     (fun _ ↦ 1) A (fun _ ↦ one_ne_zero) one_pos hspan le_rfl hN
 

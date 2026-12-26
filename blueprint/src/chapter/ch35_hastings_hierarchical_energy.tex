@@ -5,13 +5,17 @@
 
 At the end of the hierarchical construction,
 \cite[eq.~(hchy), lines 709--720]{Hastings2006Solving} bounds the energy of a
-final state from the final deficiency $b_h$. Below we first bound the energy of
-the normalized projection of the ground state from its norm deficiency
-(Section~\ref{sec:hastings05_hierarchical_projection}), and then prove
-eq.~(hchy) for every final state directly from the spectral windows, both for
-the open chain and (with one additional window on the closing link) for the
+final state from the final deficiency $b_h$. That deficiency
+(Section~\ref{sec:hastings05_hierarchical_projection}) controls the normalized projection of
+the ground state; for every final state the spectral windows give eq.~(hchy) directly, on
+the open chain and, with one additional window on the closing link, on the
 periodic chain \cite{gap:hastings05_hierarchical_energy}.
 
+\begin{tntensors}
+    \tndeclare{P_0^3}{gate, yellow, wide=8}
+    \tndeclare{P_0^2,P_1^2}{gate, yellow, wide=4}
+    \tndeclare{P_0^1,P_1^1,P_2^1,P_3^1}{gate, yellow, wide=2}
+\end{tntensors}
 \begin{lemma}[Energies of nearby unit vectors]
     \label{thm:hastings05_energy_nearby}
     \lean{Matrix.abs_re_inner_sub_re_inner_le}
@@ -150,11 +154,9 @@ periodic chain \cite{gap:hastings05_hierarchical_energy}.
     \cite[lines 722--730]{Hastings2006Solving}.
 \end{theorem}
 \begin{proof}\leanok
-    By (\ref{eq:hastings05_hchy_every_state}) with $m=h$ and $k=0$, every unit
-    vector $\phi$ kept by $P_0^h$ has
-    $\operatorname{Re}\langle\phi,H\phi\rangle\le E_0+\Delta E/2$. By the gap,
-    each member of the family has weight at least $1/2$ in the range of $P$;
-    sum these weights as in Lemma~\ref{thm:hastings_final_state_count}.
+    By (\ref{eq:hastings05_hchy_every_state}) with $m=h$, $k=0$ a unit vector kept by $P_0^h$ has energy at most
+    $E_0+\Delta E/2$, hence by the gap weight at least $1/2$ in the range of $P$. Sum these weights as in
+    Lemma~\ref{thm:hastings_final_state_count}.
 \end{proof}
 
 For the periodic chain of supersites, one additional spectral window controls
@@ -171,11 +173,9 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     $\|\psi-R\psi\|\le D_{h+1}$.
 \end{lemma}
 \begin{proof}\leanok
-    The projections $P_0^h$ and $1$ commute, their product is $P_0^h$, and
-    $\|\psi-P_0^h\psi\|\le D_h$ by
-    Theorem~\ref{thm:hastings05_hierarchy_levels}. Hence
-    Lemma~\ref{thm:hastings05_level_against_ground_state} applies to this pair
-    and $M=W$, and its bound is at most $D_{h+1}^2$ by the recursion for $D_m$.
+    As $\|\psi-P_0^h\psi\|\le D_h$ (Theorem~\ref{thm:hastings05_hierarchy_levels}),
+    Lemma~\ref{thm:hastings05_level_against_ground_state} applies to the commuting pair $P_0^h$, $1$ and $M=W$;
+    its bound is at most $D_{h+1}^2$ by the recursion for $D_m$.
 \end{proof}
 
 \begin{lemma}[Eq.~(hchy) for the periodic chain]
@@ -283,8 +283,7 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     retains a unit vector $\phi$ with $\|\phi-\psi\|\le2D$.
 \end{lemma}
 \begin{proof}\leanok
-    The projections of disjoint blocks commute. Apply the deficiency
-    recurrence to the recursively defined windows, and normalize the image
+    Projections of disjoint blocks commute. Apply the deficiency recurrence to the windows and normalize the image
     of $\psi$ under the final projection.
 \end{proof}
 
@@ -295,8 +294,8 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     A vector is retained throughout a block of level zero if its projection
     keeps it. It is retained throughout a block of level $m+1$ if its
     projection keeps it and it is retained throughout both child blocks.
-    This describes membership in the nested local spectral spaces of the
-    hierarchical construction in~\cite[lines 668--704]{Hastings2006Solving}.
+    These are the nested local spectral spaces
+    of~\cite[lines 668--704]{Hastings2006Solving}.
 \end{definition}
 
 \begin{lemma}[The closing window preserves the hierarchy]
@@ -311,18 +310,16 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     $2^{m+1}$ supersites. Then a vector kept by a block projection is
     retained throughout that block. Every vector kept by the additional
     closing window is retained throughout the original tree.
-    Thus the periodic correction changes the retained space at the root
-    while preserving all retained spaces below it. It has the tree-shaped
-    representation called a generalized matrix product state in
-    \cite[lines 596--607 and 732--743]{Hastings2006Solving}. No bound on the
-    dimensions of the intermediate retained spaces is asserted there.
+    This is the tree-shaped representation called a generalized matrix product state in
+    \cite[lines 596--607 and 732--743]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
-    If $PQ=Q$ and $Q\phi=\phi$, then $P\phi=PQ\phi=\phi$.
-    The parent window is contained in the range of the product of its
-    commuting child projections, so both children keep the vector.
-    Induction gives every node below the parent. The closing window is
-    contained in the final root projection, so the same induction applies.
+    If $PQ=Q$ and $Q\phi=\phi$, then $P\phi=\phi$. The range of a parent window lies in that of the product of its
+    commuting child projections, and the closing window in the root projection; use induction. For $h=3$, where
+    $P_k^0=1$,
+    \begin{tnmath}
+        \[ \tn{ P_0^3 & & & & & & & } = \tn{ P_0^3 & & & & & & & \\ P_0^2 & & & & P_1^2 & & & \\ P_0^1 & & P_1^1 & & P_2^1 & & P_3^1 & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[The joining edge of a block]
@@ -331,6 +328,17 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     \leanok
     For edge operators $a_j$, where $a_j$ joins supersites $j-1$ and $j$,
     set $M_k^m=a_{(2k+1)2^m}$. Edge zero is reserved for the closing link.
+    For eight supersites the levels $m=0$, $1$ and $2$ are, from below,
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ : point, gray \at (x,1) \for x=1..8 \\
+                a_1 : span, label=above \on (1,2)..(2,2) \\
+                a_3 : span, label=above \on (3,2)..(4,2) \\
+                a_5 : span, label=above \on (5,2)..(6,2) \\
+                a_7 : span, label=above \on (7,2)..(8,2) \\
+                a_2 : span, label=above \on (2,3)..(3,3) \\
+                a_6 : span, label=above \on (6,3)..(7,3) \\
+                a_4 : span, label=above \on (4,4)..(5,4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Each internal edge occurs once]
@@ -347,8 +355,8 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     $M_k^m$ acts on block $k$ of level $m+1$.
 \end{lemma}
 \begin{proof}\leanok
-    Split the interval of internal edges into its two halves and their
-    joining edge. Both endpoints of that edge belong to the parent block.
+    Split the internal edges into the two halves and the edge that joins them, whose endpoints belong to the
+    parent block.
 \end{proof}
 
 \begin{lemma}[The physical Hamiltonian controls the count]
@@ -467,9 +475,7 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     has at most $2\operatorname{Re}\operatorname{tr}P_0$ members.
 \end{lemma}
 \begin{proof}\leanok
-    The chosen length makes $D_{h+1}<1$ and bounds it by
-    $(3^{h+1}-1)e^{-r/8}$. Normalize $R\psi$ for the first assertion.
-    The total radius is at most $\Delta/4$, and the truncation error is at
-    most $\Delta/8$. Apply Lemma~\ref{thm:hastings05_physical_gap_count}
-    to the energy estimate for every vector kept by $R$.
+    The length makes $D_{h+1}\le(3^{h+1}-1)e^{-r/8}<1$; normalize $R\psi$. The radii add up to at most $\Delta/4$
+    and the truncation error is at most $\Delta/8$, so Lemma~\ref{thm:hastings05_physical_gap_count} applies to the
+    vectors kept by $R$.
 \end{proof}

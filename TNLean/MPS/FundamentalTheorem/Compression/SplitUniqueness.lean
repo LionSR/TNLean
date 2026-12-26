@@ -38,7 +38,7 @@ split compressions, bare form*), for the multi-block reductions of blueprint `th
 ## Main definitions
 
 * `MPSTensor.blockEntry`: the block $X_{b'b}$ of a matrix between two graded coordinate spaces,
-  the submatrix of `X` on the coordinates of `b'` and `b` (`MPSTensor.blockEntry_eq_submatrix`).
+  the submatrix of `X` on the coordinates of `b'` and `b`.
 * `MPSTensor.MultiBlockCompression.relativeGauge`: the relative gauge $h = \tilde g g^{-1}$ of two
   reductions.
 * `MPSTensor.MultiBlockCompression.splitScalar`: the scalar $\lambda_s$ of a block slot.
@@ -53,8 +53,6 @@ split compressions, bare form*), for the multi-block reductions of blueprint `th
   `MPSTensor.MultiBlockCompression.blockEntry_inl_inr_eq_zero`,
   `MPSTensor.MultiBlockCompression.blockEntry_inr_inl_eq_zero`: the blocks vanish between blocks
   that are not gauge related and between a block slot and a zero slot.
-* `MPSTensor.MultiBlockCompression.exists_blockEntry_eq_smul_of_intertwines`: between gauge related
-  blocks the block is a scalar multiple of a fixed intertwiner.
 * `MPSTensor.MultiBlockCompression.left_eq_smul_of_split_of_pairwise_not_isGaugeRelated`,
   `MPSTensor.MultiBlockCompression.right_eq_smul_of_split_of_pairwise_not_isGaugeRelated`: without
   repeated blocks, $\widetilde W_s = \lambda_s W_s$ and $\widetilde V_s = \lambda_s^{-1} V_s$.
@@ -95,13 +93,6 @@ def blockEntry {z z' : ℕ} (X : Matrix (BlockSpace D S z') (BlockSpace D S z) �
   Matrix.blockProj (slotSize D) b' * X * Matrix.blockEmbed (slotSize D) b
 
 variable {z z' : ℕ}
-
-/-- The block $X_{b'b}$ is the submatrix of `X` on the coordinates of `b'` and of `b`. -/
-theorem blockEntry_eq_submatrix (X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ)
-    (b' : BlockIndex S z') (b : BlockIndex S z) :
-    blockEntry X b' b = X.submatrix (Sigma.mk b') (Sigma.mk b) := by
-  ext i j
-  simp [blockEntry, Matrix.mul_apply, Matrix.blockProj, Matrix.blockEmbed, ite_mul, mul_ite]
 
 /-- The rows of `X` at the slot `b'`, expanded over its blocks. -/
 theorem blockProj_mul_eq_sum (X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ)
@@ -332,32 +323,6 @@ theorem blockEntry_inr_inl_eq_zero (hP : P.remainder = 0) (hQ : Q.remainder = 0)
     blockEntry (P.relativeGauge Q) (Sum.inr t) (Sum.inl s) = 0 :=
   blockEntry_inr_inl_eq_zero_of_mul_blockDiagonal'_eq
     (relativeGauge_mul_blockDiagonal hP hQ) t s hs
-
-/-- **Between gauge related blocks the relative gauge is a scalar multiple of one intertwiner**
-(blueprint `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*, the line of
-intertwiners). If an invertible `Y` intertwines the nonzero irreducible block `C s` with `C t`,
-`C t i * Y = Y * C s i`, then the block $h_{ts}$ of the relative gauge of two split reductions is
-`μ • Y` for a scalar `μ`. -/
-theorem exists_blockEntry_eq_smul_of_intertwines (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    {t s : {s // s ∈ S}} (hs : Matrix.IsIrreducibleAction (C s.val))
-    {Y : Matrix (Fin (D t.val)) (Fin (D s.val)) ℂ}
-    {Y' : Matrix (Fin (D s.val)) (Fin (D t.val)) ℂ}
-    (hYY' : Y * Y' = 1) (hY'Y : Y' * Y = 1) (hY : ∀ i, C t.val i * Y = Y * C s.val i) :
-    ∃ μ : ℂ, blockEntry (P.relativeGauge Q) (Sum.inl t) (Sum.inl s) = μ • Y := by
-  set E : Matrix (Fin (D t.val)) (Fin (D s.val)) ℂ :=
-    blockEntry (P.relativeGauge Q) (Sum.inl t) (Sum.inl s) with hEdef
-  have hE : ∀ i, E * C s.val i = C t.val i * E := fun i =>
-    blockEntry_intertwines hP hQ i (Sum.inl t) (Sum.inl s)
-  have hY' : ∀ i, Y' * C t.val i = C s.val i * Y' := fun i => by
-    calc Y' * C t.val i = Y' * (C t.val i * Y) * Y' := by
-          rw [Matrix.mul_assoc, Matrix.mul_assoc, hYY', Matrix.mul_one]
-      _ = C s.val i * Y' := by
-          rw [hY, ← Matrix.mul_assoc, hY'Y, Matrix.one_mul]
-  obtain ⟨μ, hμ⟩ := exists_eq_smul_one_of_intertwines hs (X := Y' * E) fun i => by
-    rw [Matrix.mul_assoc, hE, ← Matrix.mul_assoc, hY', Matrix.mul_assoc]
-  refine ⟨μ, ?_⟩
-  calc E = Y * (Y' * E) := by rw [← Matrix.mul_assoc, hYY', Matrix.one_mul]
-    _ = μ • Y := by rw [hμ, Matrix.mul_smul, Matrix.mul_one]
 
 variable (P Q)
 

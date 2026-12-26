@@ -9,6 +9,7 @@ public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 import TNLean.MPS.CanonicalForm.Correlation.WindowClustering
 import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 import TNLean.MPS.Tensor.Words.CyclicRotation
 import TNLean.MPS.Tensor.Words.ScaledNormality
@@ -106,13 +107,6 @@ theorem mpvExpectation_sitePermOp_conj (A : MPSTensor d D) {N : ℕ} (s : ℕ)
     Matrix.toEuclideanLin_mul_apply, hT', ← LinearMap.adjoint_inner_left,
     ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, hT']
 
-/-- Expectations are linear in the operator. -/
-theorem mpvExpectation_smul (A : MPSTensor d D) {N : ℕ} (c : ℂ)
-    (O : Matrix (Cfg d N) (Cfg d N) ℂ) :
-    mpvExpectation A N (c • O) = c * mpvExpectation A N O := by
-  simp only [mpvExpectation, map_smul, LinearMap.smul_apply, inner_smul_right]
-  ring
-
 /-- **Clustering between two balls of the ring.** For a normal tensor there are constants
 `C` and `r < 1` such that the correlation of two operators supported on the balls of radius `k`
 about `a` and `b` is at most `C r ^ ℓ` times their norms, whenever at least `ℓ ≥ 1` sites separate
@@ -140,27 +134,10 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le_graphBall [NeZero D] {A : MPST
     rw [h]
     exact (Submodule.span_singleton_smul_eq (IsUnit.mk0 _ (pow_ne_zero N hc)) _).symm
   -- a bound below one on the other eigenvalues of the transfer map
-  obtain ⟨t, ht0, ht1, ht⟩ : ∃ t : ℝ, 0 ≤ t ∧ t < 1 ∧
-      ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM B) μ → μ ≠ 1 → ‖μ‖ ≤ t := by
-    have hprim := isPrimitive_transferMap_of_isNormal B hTP ⟨S, hS, hBn⟩
-    have hlt : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM B) μ → μ ≠ 1 → ‖μ‖ < 1 := by
-      intro μ hμ hne
-      refine lt_of_le_of_ne (IsPositiveMap.eigenvalue_norm_le_one_of_tracePreserving
-        (Kraus.isPositiveMap_mapLM B) (Kraus.isTracePreservingMap_mapLM_of_isTP B hTP) μ hμ)
-        fun h ↦ hne ?_
-      have : μ ∈ peripheralEigenvalues (Kraus.mapLM B) := ⟨hμ, h⟩
-      rwa [hprim, Set.mem_singleton_iff] at this
-    set F := (Module.End.finite_hasEigenvalue (Kraus.mapLM B)).toFinset.erase 1
-    rcases F.eq_empty_or_nonempty with h0 | hne
-    · refine ⟨0, le_rfl, one_pos, fun μ hμ hμ1 ↦ absurd (?_ : μ ∈ F) (by simp [h0])⟩
-      exact Finset.mem_erase.mpr ⟨hμ1, by simpa using hμ⟩
-    · obtain ⟨μ₀, hμ₀, hmax⟩ := F.exists_max_image (‖·‖) hne
-      have h1 := Finset.mem_erase.mp hμ₀
-      exact ⟨‖μ₀‖, norm_nonneg _, hlt μ₀ (by simpa using h1.2) h1.1, fun μ hμ hμ1 ↦
-        hmax μ (Finset.mem_erase.mpr ⟨hμ1, by simpa using hμ⟩)⟩
+  obtain ⟨t, ht0, ht1, ht⟩ := exists_eigenvalue_norm_le_of_isNormal B ⟨S, hS, hBn⟩ hTP
   obtain ⟨r, hr1, hr2⟩ := exists_between ht1
-  have hr0 : 0 < r := ht0.trans_lt hr1
-  have hnt : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_of_nonneg ht0]
+  have hr0 : 0 < r := ht0.trans hr1
+  have hnt : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_of_nonneg ht0.le]
   obtain ⟨C, hC, hcl⟩ := exists_norm_mpvExpectation_mul_sub_mul_le hS hBn hTP hρ hρfix hρtr
     (lam₂ := t) (by simpa only [hnt] using ht) (by rwa [hnt]) hr2.le zero_le_one
   have hd : Nonempty (Fin d) := (exists_apply_ne_zero_of_isNormal hB₀).nonempty

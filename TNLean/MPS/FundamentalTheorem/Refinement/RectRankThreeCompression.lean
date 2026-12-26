@@ -12,7 +12,6 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.RingTheory.FiniteLength
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 import Mathlib.Algebra.Order.Ring.Star
@@ -126,12 +125,6 @@ private lemma split3Equiv_inl {d : ℕ} (hd : 3 ≤ d) (r : Fin 3) :
 
 private lemma split3Equiv_inr {d : ℕ} (hd : 3 ≤ d) (k : Fin (d - 3)) :
     split3Equiv hd (Sum.inr k) = ⟨3 + k.val, by omega⟩ := rfl
-
-private theorem sum_ge_three_eq_sum_sub {d : ℕ} (hd : 3 ≤ d) (f : Fin d → ℂ)
-    (h0 : ∀ i : Fin d, (i : ℕ) < 3 → f i = 0) :
-    ∑ i : Fin d, f i = ∑ k : Fin (d - 3), f ⟨3 + k.val, by omega⟩ := by
-  rw [← (split3Equiv hd).sum_comp, Fintype.sum_sum_type,
-    Finset.sum_eq_zero fun r _ => h0 _ r.isLt, zero_add]; rfl
 
 /-! ## Section 2: `3 + (d - 3)` block-diagonal conjugation and basis normalizations -/
 
@@ -333,14 +326,9 @@ theorem rank_le_three_compressed_rect {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n)
   · left
     obtain ⟨V, W, hV, hW, hComp⟩ :=
       rank_le_two_compressed_pred_one_rect (by omega) (by omega) S hNoR hNoL hLe2
-    let bV := Module.finBasisOfFinrankEq ℂ V hV; let φ : V →ₗ[ℂ] ℂ := bV.coord ⟨0, by omega⟩
-    have hr := LinearMap.finrank_range_add_finrank_ker φ
-    rw [LinearMap.range_eq_top.mpr fun c => ⟨c • bV ⟨0, by omega⟩, by
-      rw [φ.map_smul, bV.coord_apply, bV.repr_self, Finsupp.single_eq_same, smul_eq_mul, mul_one]⟩,
-      finrank_top, Module.finrank_self, hV] at hr
-    exact ⟨(ker φ).map V.subtype, W,
-      (Submodule.equivMapOfInjective _ (Submodule.injective_subtype V) _).symm.finrank_eq.trans
-        (by omega), hW, fun M hM _ ⟨v, _, hv⟩ => hv ▸ hComp M hM v.val v.property⟩
+    obtain ⟨V', -, hV', hdim⟩ := Submodule.exists_le_le_finrank_eq (k := n - 2) (bot_le (a := V))
+      (by simp) (by omega)
+    exact ⟨V', W, hdim, hW, fun M hM v hv => hComp M hM v (hV' hv)⟩
   · push Not at hLe2; obtain ⟨A, hAS, hAgt2⟩ := hLe2
     let e : Matrix (Fin m) (Fin n) ℂ →ₗ[ℂ] ((Fin n → ℂ) →ₗ[ℂ] (Fin m → ℂ)) :=
       (Matrix.toLin' (R := ℂ)).toLinearMap

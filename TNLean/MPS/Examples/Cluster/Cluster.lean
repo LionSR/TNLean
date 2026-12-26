@@ -11,7 +11,7 @@ public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 import TNLean.Algebra.ComplexOfInt
-import TNLean.MPS.Symmetry.StringOrder.StringOrder
+import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 import QICLean.Kraus.Transfer
@@ -187,22 +187,17 @@ private lemma clusterBlocked_apply (i : Fin 4) :
   simp only [clusterBlocked, Kraus.block_apply]
   simp [List.ofFn_succ, List.ofFn_zero, Kraus.evalWord]
 
-private lemma finFunctionFinEquiv_symm_val (i : Fin 4) (j : Fin 2) :
-    ((finFunctionFinEquiv.symm i : Fin 2 → Fin 2) j : ℕ) =
-      i.val / 2 ^ (j : ℕ) % 2 := by
-  simp only [finFunctionFinEquiv_symm_apply_val]
-
 private lemma decode_0 : (finFunctionFinEquiv.symm (0 : Fin 4) : Fin 2 → Fin 2) = ![0, 0] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 private lemma decode_1 : (finFunctionFinEquiv.symm (1 : Fin 4) : Fin 2 → Fin 2) = ![1, 0] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 private lemma decode_2 : (finFunctionFinEquiv.symm (2 : Fin 4) : Fin 2 → Fin 2) = ![0, 1] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 private lemma decode_3 : (finFunctionFinEquiv.symm (3 : Fin 4) : Fin 2 → Fin 2) = ![1, 1] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 /-- The blocked letter `A⁰A⁰ = (1/√2)|+⟩⟨0|`. -/
 @[simp] lemma clusterBlocked_zero :
@@ -593,7 +588,7 @@ arXiv:0802.0447; see
 theorem cluster_hasStringOrder (g : Multiplicative (ZMod 2 × ZMod 2)) :
     HasStringOrder clusterBlocked (clusterZ2Z2Action g)
       ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) :=
-  hasStringOrder_of_symmetric_injective clusterBlocked clusterBlocked_isInjective
+  hasStringOrder_of_symmetric_normal clusterBlocked clusterBlocked_isInjective.isNormal
     clusterZ2Z2Action cluster_isOnSiteSymmetric_Z2Z2 clusterZ2Z2Action_unitary g
     ((1 / 2 : ℂ) • 1) maximallyMixed_posDef maximallyMixed_trace
     clusterBlocked_adjoint_fixes_maximallyMixed clusterBlocked_transferMap_one

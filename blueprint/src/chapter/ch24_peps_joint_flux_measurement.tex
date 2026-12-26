@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sixsites}{: dot, gray \at (x,y) \for x=0..2, y=0..1}
+\end{tntensors}
+
 \begin{lemma}[A uniform boundary-column action passes to the physical cut]%
     \label{thm:peps_physical_cut_column_action}
     \lean{TNLean.PEPS.mul_regularPhysicalCutMatrix_eq_smul_of_openRegion_eigen,
@@ -32,16 +36,17 @@
     \uses{thm:peps_translated_two_plaquette_geometry}
     On a torus of horizontal period at least four and vertical period at least
     three, let $R_v$ be the six-site block of two adjacent plaquettes based at
-    $v=(x,y)$. Its counterclockwise outer walk makes two rightward steps, one
-    upward step, two leftward steps, and one downward step. Its visited sites
-    are exactly $R_v$.
-
-    For $a,b\in G$, define the routed assignment $u_{a,b}$ by giving upward
-    bond label $(ab)^{-1}$ to the left vertical bond and $b^{-1}$ to the middle
-    vertical bond. Every other bond label is the identity. Each ordered bond
-    receives the specified element when its ordering agrees with the upward
-    direction, and its inverse otherwise. Thus this routed geometry for the joint flux measurement in
-    \cite[braiding passage]{Schuch2010PEPS} also applies at the vertical seam.
+    $v=(x,y)$, whose sites are those of its counterclockwise outer walk (left). For $a,b\in G$, the routed assignment
+    $u_{a,b}$ (right) has the label $1$ on every bond without a name; an ordered bond
+    receives the element shown when its ordering agrees with the upward
+    direction, and its inverse otherwise:
+    \begin{tnmath}
+        \[ \graph[gap=2]{ \wire (0,0), (1,0) : red, heavy, > \\ \wire (1,0), (2,0) : red, heavy, > \\ \wire (2,0), (2,1) : red, heavy, > \\ \wire (2,1), (1,1) : red, heavy, > \\ \wire (1,1), (0,1) : red, heavy, > \\ \wire (0,1), (0,0) : red, heavy, > \\ \wire (1,0), (1,1) \\ \sixsites \\ "$v$" \at (-.15,-.2) }
+            \qquad\qquad
+            \graph[gap=2]{ \wire (0,0), (1,0) \\ \wire (1,0), (2,0) \\ \wire (2,0), (2,1) \\ \wire (2,1), (0,1) \\ (ab)^{-1} : left \wire (0,0), (0,1) : blue, heavy, > \\ b^{-1} : left \wire (1,0), (1,1) : blue, heavy, > \\ \sixsites \\ "$a$" : red \at (.3,.5) \\ "$b$" : red \at (1.5,.5) } \]
+    \end{tnmath}
+    The plaquettes have the holonomies $a$ and $b$ by Lemma~\ref{thm:peps_torus_joint_flux_holonomy}. This is the
+    geometry of the joint flux measurement in \cite[braiding passage]{Schuch2010PEPS}, also at the vertical seam.
 \end{definition}
 
 \begin{lemma}[Individual and joint holonomies]%
@@ -55,11 +60,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    In the reverse-ordered holonomy convention the left loop gives
-    $(ab)b^{-1}=a$, the right loop gives $b$, and the outer loop gives $ab$.
-    All horizontal bond labels and the rightmost vertical bond label are the
-    identity. The ordered-edge inversion preserves these directed values
-    at the seams.
+    In the reverse-ordered convention the left loop gives $(ab)b^{-1}=a$, the right one $b$, the outer one $ab$. Ordered-edge
+    inversion preserves these values at the seams.
 \end{proof}
 
 \begin{lemma}[One physical measurement detects the joint flux]%
@@ -77,24 +79,19 @@
     This one measurement is chosen before $a,b$, every crossing configuration
     $\theta$, and every common exterior and crossing assignment $u$. For the
     routed open column and global cut matrix, it satisfies
-    \begin{align}
+    \begin{align*}
         Q_C\Psi_{R_v}(u_{a,b};u,\theta)
          & =\mathbf 1_{C=C[ab]}\Psi_{R_v}(u_{a,b};u,\theta), \\
         Q_CK_{R_v}(u_{a,b};u)
          & =\mathbf 1_{C=C[ab]}K_{R_v}(u_{a,b};u).
-    \end{align}
+    \end{align*}
     Here the internal bonds carry $u_{a,b}$ while all exterior and crossing
-    bonds retain $u$, establishing the regular finite-torus joint measurement
-    step of \cite[braiding passage]{Schuch2010PEPS} (as recorded in
-    \cite{gap:rmp_peps_quantum_double_g_isometry}, no braiding transformation,
-    energy, or parent-Hamiltonian membership is asserted).
+    bonds retain $u$. This is the regular finite-torus joint measurement
+    step of \cite[braiding passage]{Schuch2010PEPS}; see
+    \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The outer walk induces a closed walk in the connected six-site
-    block, and native four-leg $G$-isometry gives incident-edge $G$-isometry at each
-    of its sites. Applying the closed-walk class measurement to this walk,
-    whose outer holonomy is $ab$ independently of all exterior and
-    crossing assignments, gives the column identity, which then passes to the
-    cut matrix by the uniform boundary-column theorem.
+    The outer walk is closed, with holonomy $ab$ for all exterior assignments, and its sites are $G$-isometric in their incident edges. So
+    the closed-walk class measurement gives the column identity; for the cut matrix use Lemma~\ref{thm:peps_physical_cut_column_action}.
 \end{proof}

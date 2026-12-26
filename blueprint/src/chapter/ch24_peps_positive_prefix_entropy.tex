@@ -1,8 +1,7 @@
 \section{Entropy transfer on positive-depth prefixes}
 
 The scanner uses one truncated state on an entire family of comparison
-prefixes. The following consequence of entropy continuity transfers the
-original prefix bound to that same state.
+prefixes. Entropy continuity transfers the original prefix bound to that state.
 
 \begin{lemma}[Uniform entropy transfer on positive-depth prefixes]
     \label{thm:al_positive_prefix_entropy_transfer}
@@ -37,24 +36,16 @@ original prefix bound to that same state.
     \end{align}
     The threshold depends only on $q,g,C_{\mathrm{vol}}$; in particular,
     it precedes the choices of both vectors, the depth function, and
-    $C_e,e$. No sign condition on $C_e,e$ is needed for this implication.
+    $C_e,e$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:al_continuity_fixed_coefficient,thm:area_law_regional_entropy_continuity}
-    For $n\ge1$, the assumed trace-distance estimate gives
-    $\Delta\le\sqrt{2/g}\,n^{-500}$. Also $Q_j\subseteq R_L$ whenever
-    $j\le L$. Entropy continuity
-    \cite[Lemma~2.1]{OpenAI2026AreaLaw}, applied in the regional dimension
-    $q^{|Q_j|}$, therefore bounds the entropy difference by
+    Here $\Delta\le\sqrt{2/g}\,n^{-500}$ and $Q_j\subseteq R_L$, so by entropy continuity
+    \cite[Lemma~2.1]{OpenAI2026AreaLaw}, in dimension $q^{|Q_j|}$,
     \begin{align}
         |S_{\Omega_t}(Q_j)-S_\Omega(Q_j)|
          & \le4\sqrt{\Delta}\,(1+|Q_j|\log q).
     \end{align}
-    Set $C_0=\max\{4,C_{\mathrm{vol}}\}$. The volume bound and
-    $\log q\ge0$ bound the right-hand side by
-    $C_0\sqrt{\Delta}(1+C_0n^2\log q)$. The fixed-coefficient
-    continuity estimate makes this at most $n^{-247}$ for all
-    sufficiently large $n$, uniformly over all the given data.
-    Adding the original prefix entropy bound proves the assertion.
+    This is at most $C_0\sqrt{\Delta}(1+C_0n^2\log q)$ with $C_0=\max\{4,C_{\mathrm{vol}}\}$, hence at most
+    $n^{-247}$ for large $n$, uniformly in the data.
 \end{proof}

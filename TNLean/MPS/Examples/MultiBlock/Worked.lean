@@ -84,14 +84,11 @@ private theorem intCast_vecCons {n : ℕ} (x : ℤ) (r : Fin n → ℤ) :
   ext j
   refine Fin.cases ?_ (fun i => ?_) j <;> rfl
 
-private theorem intCast_vecEmpty : (fun j => ((![] : Fin 0 → ℤ) j : ℂ)) = ![] :=
-  Subsingleton.elim _ _
-
 theorem tensorB_eq_complexOfRing (i : Fin 2) :
     tensorB i = Matrix.complexOfRing (Int.castRingHom ℂ) (tensorBInt i) := by
   revert i
   simp only [Fin.forall_fin_two, tensorB, tensorBInt, Matrix.cons_val_zero, Matrix.cons_val_one,
-    complexOfRing_of_vecCons, complexOfRing_of_vecEmpty, intCast_vecCons, intCast_vecEmpty,
+    complexOfRing_of_vecCons, complexOfRing_of_vecEmpty, intCast_vecCons, Matrix.empty_eq,
     Int.cast_neg, Int.cast_ofNat, Int.cast_one, Int.cast_zero]
   exact ⟨rfl, rfl⟩
 
@@ -167,7 +164,7 @@ theorem blocks_eq_complexOfRing (s : Fin 2) (i : Fin 2) :
   revert s i
   simp only [Fin.forall_fin_two, blocks, blocksInt, tensorC₁_eq, tensorC₂, Matrix.cons_val_zero,
     Matrix.cons_val_one, complexOfRing_of_vecCons, complexOfRing_of_vecEmpty, intCast_vecCons,
-    intCast_vecEmpty, Int.cast_ofNat, Int.cast_one, Int.cast_zero]
+    Matrix.empty_eq, Int.cast_ofNat, Int.cast_one, Int.cast_zero]
   exact ⟨⟨rfl, rfl⟩, rfl, rfl⟩
 
 theorem blocks'_eq_complexOfRing (s : Fin 2) (i : Fin 2) :
@@ -175,7 +172,7 @@ theorem blocks'_eq_complexOfRing (s : Fin 2) (i : Fin 2) :
   revert s i
   simp only [Fin.forall_fin_two, blocks', blocksInt', tensorC₁', tensorC₂, Matrix.cons_val_zero,
     Matrix.cons_val_one, complexOfRing_of_vecCons, complexOfRing_of_vecEmpty, intCast_vecCons,
-    intCast_vecEmpty, Int.cast_neg, Int.cast_ofNat, Int.cast_one, Int.cast_zero]
+    Matrix.empty_eq, Int.cast_neg, Int.cast_ofNat, Int.cast_one, Int.cast_zero]
   exact ⟨⟨rfl, rfl⟩, rfl, rfl⟩
 
 /-- The slot of `C₁` (or `C₁'`). -/
@@ -532,7 +529,6 @@ theorem positionMatching_ord_slotC1 :
     intro h; have := congrFun h 0; simp at this
   · intro j hj v hv1 hv2
     have hj : j.val = 0 ∨ j.val = 1 := by
-      have := Fin.lt_def.1 hj
       have h2 : (redGt.ord (Sum.inl slotC1)).val = 2 := rfl
       omega
     rw [mem_flagVec_redG_one _ rfl] at hv1
@@ -553,7 +549,6 @@ theorem positionMatching_ord_zeroSlot :
   · rw [mem_flagVec_redG_one _ rfl]; norm_num
   · intro j hj
     exfalso
-    have := Fin.lt_def.1 hj
     have h0 : (redGt.ord zeroSlot).val = 0 := rfl
     omega
 
@@ -565,7 +560,6 @@ theorem positionMatching_ord_slotC2 :
   · rw [mem_flagVec_redG_two _ rfl]; norm_num
   · intro j hj v _ hv2
     have hj0 : j.val = 0 := by
-      have := Fin.lt_def.1 hj
       have h1 : (redGt.ord (Sum.inl slotC2)).val = 1 := rfl
       omega
     rw [mem_flagVec_redGt_one _ (by rw [Fin.val_succ, hj0])] at hv2

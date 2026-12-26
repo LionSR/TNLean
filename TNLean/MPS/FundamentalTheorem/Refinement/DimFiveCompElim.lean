@@ -26,7 +26,6 @@ elimination of the `(n - 1, 1)`, `(n - 2, 1)`, and `(n - 1, 2)` compression bran
 
 ## Main results
 
-- `Matrix.pow_map_transpose`: `(Sᵀ) ^ k = (S ^ k)ᵀ` on subspaces of `M_d(ℂ)`.
 - `Matrix.finrank_mulLeft_le_three_of_pow_four`: left multiplication `S ^ q → S ^ (q + 1)` by
   `X ∈ S` has rank at most `3`.
 - `Matrix.finrank_mulRight_le_three_of_pow_four`: right multiplication `S ^ q → S ^ (q + 1)` by
@@ -46,28 +45,7 @@ open Submodule (finrank_mono mul_mem_mul)
 
 namespace Matrix
 
-/-! ## Section 1: Transpose compatibility of subspace powers and rank-`≤ 3` multiplication bounds -/
-
-/-- Powers of a matrix subspace `S ≤ M_d(ℂ)` commute with matrix transpose:
-`(Sᵀ) ^ k = (S ^ k)ᵀ`. Source context: arXiv:1708.00029, Theorem 4.1. -/
-theorem pow_map_transpose {d : ℕ} (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) :
-    ∀ k : ℕ, (S.map (Matrix.transposeLinearEquiv (Fin d) (Fin d) ℂ ℂ).toLinearMap) ^ k =
-      (S ^ k).map (Matrix.transposeLinearEquiv (Fin d) (Fin d) ℂ ℂ).toLinearMap
-  | 0 => by rw [pow_zero, pow_zero, Submodule.one_eq_span, Submodule.map_span]; simp
-  | k + 1 => by
-      let e := (Matrix.transposeLinearEquiv (Fin d) (Fin d) ℂ ℂ).toLinearMap
-      change (S.map e) ^ (k + 1) = (S ^ (k + 1)).map e
-      rw [pow_succ, pow_succ', pow_map_transpose S k]
-      refine le_antisymm (Submodule.mul_le.mpr ?_) ?_
-      · rintro _ ⟨A, hA, rfl⟩ _ ⟨B, hB, rfl⟩
-        exact ⟨B * A, mul_mem_mul hB hA, by simp [e, Matrix.transpose_mul]⟩
-      · rintro _ ⟨Z, hZ, rfl⟩
-        have hSub : S * S ^ k ≤ ((S ^ k).map e * S.map e).comap e :=
-          Submodule.mul_le.mpr fun B hB A hA => by
-            change (B * A)ᵀ ∈ (S ^ k).map e * S.map e
-            rw [Matrix.transpose_mul]
-            exact mul_mem_mul ⟨A, hA, rfl⟩ ⟨B, hB, rfl⟩
-        exact hSub hZ
+/-! ## Section 1: Rank-`≤ 3` multiplication bounds -/
 
 /-- At a minimal dimension-five counterexample (`dim(S ^ q) ≥ 5`, `dim(S ^ (q + 1)) = 4`), left
 multiplication `S ^ q → S ^ (q + 1)` by any element `X ∈ S` has rank at most `3`.

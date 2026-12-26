@@ -72,11 +72,6 @@ private theorem mulVecLin_inj_of_left_inv {M Mi : QutritMat} (h : Mi * M = 1) :
 private theorem finrank_pos_of_ne_bot {V : Type*} [AddCommGroup V] [Module ℂ V]
     [FiniteDimensional ℂ V] {W : Submodule ℂ V} (h : W ≠ ⊥) : 0 < finrank ℂ W :=
   Nat.pos_of_ne_zero fun h0 => h (Submodule.finrank_eq_zero.mp h0)
-private theorem span_eq_of_finrank_one {V : Type*} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] {W : Submodule ℂ V} (hW : finrank ℂ W = 1)
-    {v : V} (hv : v ∈ W) (hv0 : v ≠ 0) : Submodule.span ℂ {v} = W :=
-  Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hv))
-    (by rw [finrank_span_singleton hv0, hW])
 
 /-! ## Rank-one branch via `RectRankTwoCompression` -/
 
@@ -229,7 +224,7 @@ private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
   by_cases hU1 : Module.finrank ℂ (LinearMap.range (uMap S)) = 1
   · obtain ⟨_, ⟨B₀, rfl⟩, hB₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hU0
     obtain ⟨_, ⟨Bv, rfl⟩, hBvne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hV0
-    have hUspan := span_eq_of_finrank_one hU1 ⟨B₀, rfl⟩ hB₀ne
+    have hUspan := (eq_span_singleton_of_mem_of_finrank_eq_one hU1 ⟨B₀, rfl⟩ hB₀ne).symm
     let u₀ : ℂ := B₀.val 0 2; let u₁ : ℂ := B₀.val 1 2
     obtain ⟨s₀, s₁, hδ⟩ : ∃ s₀ s₁ : ℂ, s₀ * u₀ + s₁ * u₁ ≠ 0 := by
       by_cases h0 : u₀ = 0
@@ -397,7 +392,7 @@ theorem allSingular_classification_fin_three
         hv0 ((Submodule.mem_bot (R := ℂ)).mp (hbot ▸ LinearMap.mem_ker.mpr hAv))
       have := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
       rw [Module.finrank_fin_fun] at this; omega
-    obtain ⟨P, Q, hP, hQ, hPAQ⟩ := exists_units_mul_eq_diag11_rect hA2
+    obtain ⟨P, Q, hP, hQ, hPAQ⟩ := exists_units_mul_eq_diag_rect hA2
     have hPAQ' : P * A * Q = Matrix.diagonal ![1, 1, 0] := by
       rw [hPAQ]; ext i j; fin_cases i <;> fin_cases j <;> simp
     exact allSingular_pullback hP hQ (allSingular_with_diag110 (S.map (lrMap P Q))

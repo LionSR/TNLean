@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\block}{ \wire (0,0), (0,2), (1,2), (1,0), (0,0) \\ \wire (0,1), (1,1) \\ : dot, gray \at (x,y) \for x=0..1, y=0..2 }
+    \tndefine{\chargepair}{ \chi : left \wire (.5,0), (.5,1) : yellow, wavy \\ : dot, yellow \at (.5,y) \for y=0..1 }
+\end{tntensors}
+
 \begin{definition}[Two-spin action at an internal charge bond]
     \label{def:peps_regular_charge_pair_endpoint_action}
     For an internal bond $e\in E(R)$ of a finite region $R$ and an operator $Q$ on its two endpoint spins, define the regional action of $Q$ as $Q\otimes I_{R\setminus e}$ under the endpoint-complement decomposition of $R$.
@@ -8,7 +13,7 @@
 \begin{lemma}[Two-spin readout of the correlated regional pair]
     \label{thm:peps_regular_charge_pair_endpoint_readout}
     In an auxiliary finite-region form of the charge-pair outcomes in \cite{Schuch2010PEPS}, lines 2505--2558, let all sites of a finite simple graph be regular $G$-isometric, let $e_0\ne e_1$ be internal bonds of $R$, and let $C_\chi(p;\theta)$ denote the open contraction weighted by $\chi(p\eta_{e_1}^{-1}\eta_{e_0})$.
-    There exist two complete positive orthogonal projective measurements $\{Q_{0,r}\}_r$ and $\{Q_{1,r}\}_r$ on the endpoint spins of $e_0$ and $e_1$ (chosen before $\chi$, $p\in G$, and crossing labels $\theta$, without extra tree, Gram, factorization, nonzero-state, or parent-Hamiltonian hypotheses, and with physical-image-complement projectors annihilating $C_\chi(p;\theta)$) such that
+    There exist two complete positive orthogonal projective measurements $\{Q_{0,r}\}_r$ and $\{Q_{1,r}\}_r$ on the endpoint spins of $e_0$ and $e_1$ (chosen before $\chi$, $p\in G$, and crossing labels $\theta$, and with physical-image-complement projectors annihilating $C_\chi(p;\theta)$) such that
     \begin{align}
         (Q_{0,r}\otimes I)C_\chi(p;\theta)
         =\mathbf1_{r=\chi}C_\chi(p;\theta),\qquad
@@ -20,14 +25,19 @@
     \leanok
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_regular_physical_charge_pair_slices}, factoring the bond sum at $e_0$ (resp.\ $e_1$) expresses the two endpoint factors as a shared-bond charge column with character $\chi$ (resp.\ $\chi^\vee$).
-    Applying Lemma~\ref{thm:peps_regular_two_site_all_charge_measurement} termwise and summing over the remaining bond labels yields (\ref{eq:charge_pair_endpoint_readout}).
+    By Lemma~\ref{thm:peps_regular_physical_charge_pair_slices}, the endpoint factors at $e_0$ and $e_1$ are
+    charge columns with characters $\chi$ and $\chi^\vee$. Apply
+    Lemma~\ref{thm:peps_regular_two_site_all_charge_measurement} termwise.
 \end{proof}
 
 \begin{lemma}[Two-spin outcomes of the prepared six-spin torus pair]
     \label{thm:peps_torus_physical_charge_pair_readout}
     In the regular finite-torus specialization of \cite{Schuch2010PEPS}, lines 2505--2558, let the native four-leg tensor be regular $G$-isometric on a torus with periods $L_x\ge 3$ and $L_y\ge 4$.
-    On every translated $2\times 3$ block $R$ (including across either periodic seam, with its derived five-edge tree and horizontal chords $e_0\neq e_1$, corresponding to the top and middle references of the vertically inverted source figure without parent-Hamiltonian claims), there exist two complete two-spin measurements $\{Q_{0,r}\}_r,\{Q_{1,r}\}_r$ (chosen before all regular irreducible characters $\chi$ and $p\in G$) and, for each $(\chi,p)$, a six-spin unitary $W_{\chi,p}$ preparing $C_\chi(p;\theta)=W_{\chi,p}C_{1,1}(1;\theta)$ for all $\theta$ so that (\ref{eq:charge_pair_endpoint_readout}) holds.
+    On every translated $2\times 3$ block $R$ (including across either periodic seam, with its derived five-edge tree and horizontal chords $e_0\neq e_1$, the top and middle references of the vertically inverted source figure), there exist two complete two-spin measurements $\{Q_{0,r}\}_r,\{Q_{1,r}\}_r$ (chosen before all regular irreducible characters $\chi$ and $p\in G$) and, for each $(\chi,p)$, a six-spin unitary $W_{\chi,p}$ preparing $C_\chi(p;\theta)=W_{\chi,p}C_{1,1}(1;\theta)$ for all $\theta$ so that (\ref{eq:charge_pair_endpoint_readout}) holds.
+    The two measurements act on
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : region, orange, pad=0 \face (-.25,-.3)..(1.25,.3) \\ : region, blue, pad=0 \face (-.25,.7)..(1.25,1.3) \\ \block \\ \chargepair \\ "$Q_{0,r}$" \at (1.65,0) \\ "$Q_{1,r}$" \at (1.65,1) } \]
+    \end{tnmath}
     \lean{TNLean.PEPS.IsGIsometric.exists_torusPhysicalChargePairReadout}
     \uses{thm:peps_regular_charge_pair_endpoint_readout,thm:peps_torus_physical_charge_pair_creation}
     \leanok

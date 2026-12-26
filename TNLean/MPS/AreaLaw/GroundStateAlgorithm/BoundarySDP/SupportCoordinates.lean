@@ -90,46 +90,6 @@ theorem exists_rational_boundarySupportCoordinateApproximation
   exact norm_boundarySupportCoordinate_sum_sub_le S (c j a) (qc j a) hδ.le hS
     (hclose j a)
 
-/-- Every support isometry admits rational support coordinates at any positive mesh.
-The finite bound `R` controls both the chosen exact coefficients and the retained
-vectors; the reconstructed bond slices therefore have error at most `|S| δ R`.
-
-This is the unconditional rational-approximation step behind the structured LVV input.
-A polynomial runtime statement additionally requires a polynomial bound on `R`. -/
-theorem exists_rational_boundarySupportCoordinates
-    (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ))
-    {δ : ℝ} (hδ : 0 < δ) :
-    ∃ R : ℝ, 0 ≤ R ∧ ∃ qc : Fin n → Fin m → S → ℂ,
-      (∀ j a s, HasRationalComplexCoordinatesOfHeight
-        (rationalBoundedMatrixGridHeight R δ) (qc j a s)) ∧
-      ∀ j a,
-        ‖WithLp.toLp 2 (fun x ↦
-            gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-          ∑ s : S, qc j a s • s.val‖ ≤ S.card * δ * R := by
-  classical
-  obtain ⟨c, hc⟩ := exists_boundarySupportCoordinateCoefficients S m Z hZ hZZ
-  obtain ⟨Rc, hRc⟩ :=
-    Finite.exists_le (fun x : Fin n × Fin m × S ↦ ‖c x.1 x.2.1 x.2.2‖)
-  obtain ⟨Rs, hRs⟩ := Finite.exists_le (fun s : S ↦ ‖s.val‖)
-  let R := max 0 (max Rc Rs)
-  have hR : 0 ≤ R := le_max_left _ _
-  have hcR : ∀ j a s, ‖c j a s‖ ≤ R := by
-    intro j a s
-    exact (hRc (j, a, s)).trans <| (le_max_left _ _).trans (le_max_right _ _)
-  have hSR : ∀ s : S, ‖s.val‖ ≤ R := by
-    intro s
-    exact (hRs s).trans <| (le_max_right _ _).trans (le_max_right _ _)
-  obtain ⟨qc, hqc, hclose⟩ :=
-    exists_rational_boundarySupportCoordinateApproximation S c hR hδ hcR hSR
-  refine ⟨R, hR, qc, hqc, ?_⟩
-  intro j a
-  rw [← hc j a]
-  exact hclose j a
-
 /-- The coordinate radius for a support isometry may be chosen before the rational
 mesh.  Thus one fixed finite number `R` controls rational approximations at every
 positive precision.  Polynomial control of this `R`, rather than its dependence on the
@@ -170,6 +130,28 @@ theorem exists_boundarySupportCoordinateRadius
   rw [← hc j a]
   exact hclose j a
 
+/-- Every support isometry admits rational support coordinates at any positive mesh.
+The finite bound `R` controls both the chosen exact coefficients and the retained
+vectors; the reconstructed bond slices therefore have error at most `|S| δ R`.
+
+This is the unconditional rational-approximation step behind the structured LVV input.
+A polynomial runtime statement additionally requires a polynomial bound on `R`. -/
+theorem exists_rational_boundarySupportCoordinates
+    (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
+    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
+    (hZ : Zᴴ * Z = 1)
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
+        (1 : Matrix (Fin m) (Fin m) ℂ))
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ R : ℝ, 0 ≤ R ∧ ∃ qc : Fin n → Fin m → S → ℂ,
+      (∀ j a s, HasRationalComplexCoordinatesOfHeight
+        (rationalBoundedMatrixGridHeight R δ) (qc j a s)) ∧
+      ∀ j a,
+        ‖WithLp.toLp 2 (fun x ↦
+            gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
+          ∑ s : S, qc j a s • s.val‖ ≤ S.card * δ * R :=
+  let ⟨R, hR, h⟩ := exists_boundarySupportCoordinateRadius S m Z hZ hZZ
+  ⟨R, hR, h hδ⟩
 
 /-- Decode support coefficients into the ambient matrix whose bond slices are the
 corresponding linear combinations of retained left vectors. -/

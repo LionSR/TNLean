@@ -11,6 +11,11 @@
 
 \subsection{Weights with a phase}\label{sec:ldp_complex_weights}
 
+\begin{tntensors}
+    \tndeclare{V}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{K_{j,k},L_j}{gate, yellow, wide=2, down[blue]}
+\end{tntensors}
+
 For blocks of multiplicity one write $\mu_j=\lvert\mu_j\rvert u_j$ with
 $\lvert u_j\rvert=1$. The blocked map is $B=B_0U$, where $B_0$ is the blocked map
 for the weights $\lvert\mu_j\rvert$ and the diagonal unitary $U$ multiplies the
@@ -31,11 +36,11 @@ sites. The coefficients $\beta_j=\mu_j^N$ of
 \cite[eq.~(S3)]{Malz2024Preparation} of $\ket{\phi_N}$, but under
 $V^{\otimes M}$ in \cite[eqs.~(S6) and (S7)]{Malz2024Preparation} they count the
 phase $u_j^N$ twice, and already for orthogonal blocks the approximating state
-does not converge (Lemma~\ref{thm:ldp_approximation_error_phase_weights}). As
-recorded in \cite{gap:mswc24_block_form_mixed_overlap}, for multiplicity one
-replacing $\beta_j$ by $\beta'_j=\lvert\mu_j\rvert^N$
-(Definition~\ref{def:ldp_one_copy_weight}) restores convergence as a special
-case of Lemma~\ref{thm:ldp_approximation_error_one_copy}.
+does not converge (Lemma~\ref{thm:ldp_approximation_error_phase_weights}).
+With $\beta'_j=\lvert\mu_j\rvert^N$ in place of $\beta_j$
+(Definition~\ref{def:ldp_one_copy_weight}) it does, by
+Lemma~\ref{thm:ldp_approximation_error_one_copy}
+\cite{gap:mswc24_block_form_mixed_overlap}.
 
 % **False source result:** refutes Lemma 1'(ii) of arXiv:2307.01696 for two
 % orthogonal blocks of multiplicity one with weights 1 and -1;
@@ -100,31 +105,15 @@ case of Lemma~\ref{thm:ldp_approximation_error_one_copy}.
     multiplicity one when a weight is not a nonnegative real number.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldpolar_decomposition,thm:ldp_polar_uniqueness}
-    The hypotheses are checked as in the proof of
-    Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks}: both blocks are
-    one-dimensional with $\sum_i\lvert a_i\rvert^2=1$, their states $\ket{0\cdots0}$
-    and $\ket{1\cdots1}$ are linearly independent for $N\geq1$, and
-    $A_1^1=0\neq A_2^1$. These checks hold for the blocks $A_1$ and $A_2$ with any
-    multiplicities and any nonzero weights $\lvert\mu_{j,k}\rvert\leq1$, one of modulus
-    one, and are shared with
-    Lemma~\ref{thm:ldp_approximation_error_repeated_block}.
-
-    For $q\geq1$ the Gram matrix of the blocked map on the diagonal coordinates is the
-    identity, since $\lvert\mu\rvert^{2q}=1$ and the off-diagonal entries are
-    $0^q=0$. So $P$ and the support projector both equal $JJ^\dagger$, where $J$ places
-    a coordinate $e$ on the pair $(e,e)$. As in the proof of
-    Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks}, the overlap of the
-    unnormalized approximating vector with the unnormalized target is
-    $\overline{\alpha_1}+\overline{\alpha_2}$, the vector has squared norm
-    $\lvert\alpha_1\rvert^2+\lvert\alpha_2\rvert^2=1$, and
-    $\lVert\phi_N(A)\rVert^2=2$. For $\beta=(1,\mu^N)$,
-    $\alpha=(1,\mu^N)/\sqrt2$, and for $\beta=(1,1)$, $\alpha=(1,1)/\sqrt2$, which gives
-    (\ref{eq:ldp_phase_weights_overlap}). For $\mu=-1$ and $N$ odd,
-    $1+\overline\mu^{\,N}=0$. Finally $Cy\,e^{Cy}$ with $y=Mr^M$ and
-    $r=e^{-\gamma/\xi_{\mathrm{diag}}}<1$ is eventually below one.
+    The hypotheses hold as in the proof of Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks}, since
+    $\ket{0\cdots0}$ and $\ket{1\cdots1}$ are linearly independent and $A_1^1=0\neq A_2^1$. The
+    Gram matrix of the blocked map on the diagonal coordinates is the identity, so $P$ and the support
+    projector are $JJ^\dagger$ with $J\ket e=\ket{e,e}$. The unnormalized vectors have overlap
+    $\overline{\alpha_1}+\overline{\alpha_2}$ and squared norms $1$ and $2$; with $\alpha=\beta/\sqrt2$ this
+    is (\ref{eq:ldp_phase_weights_overlap}). For $\mu=-1$ and $N$ odd the overlap is $0$, while
+    $y=Me^{-\gamma M/\xi_{\mathrm{diag}}}\to0$.
 \end{proof}
 
 %% ==================================================
@@ -148,11 +137,12 @@ Definition~\ref{def:ldp_repeated_block_state} the coefficients are those of
 isometry $L_j$ of Definition~\ref{def:ldp_repeated_block_sum} carries the phases
 $\overline{\mu_{j,k}^q}/c_j$ of the copies:
 Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping} holds for complex weights.
-As recorded in \cite{gap:mswc24_repeated_block_corrected_state}, neither
-$\sum_k\lvert\mu_{j,k}\rvert^N$ nor $c_j^M$ works in their place. The
-source's construction itself, with the pairs of each block on one of its copies,
-converges once its coefficients are changed: the partial isometry $V$ sends the
-pairs placed on one copy to a multiple of the pairs placed by $L_j$.
+Neither
+$\sum_k\lvert\mu_{j,k}\rvert^N$ nor $c_j^M$ works in their
+place~\cite{gap:mswc24_repeated_block_corrected_state}. The source's own
+construction, with the pairs of each block on one of its copies, converges with
+other coefficients, since $V$ sends the pairs placed on one copy to a multiple
+of the pairs placed by $L_j$.
 
 \begin{definition}[Coefficients for the pairs on one copy]
     \label{def:ldp_one_copy_weight}
@@ -192,7 +182,11 @@ pairs placed on one copy to a multiple of the pairs placed by $L_j$.
               projector of $Q$, then $WY=0$.
         \item $L_j^\dagger K_{j,k}=(\mu_{j,k}^q/c_j)\mathbf 1$, and
               $L_{j'}^\dagger K_{j,k}=0$ for $j'\neq j$.
-        \item $VK_{j,k}=(\mu_{j,k}^q/c_j)\,VL_j$.
+        \item Behind $V$ the two embeddings differ by a factor,
+              \begin{tnmath}
+                  \[ \tn{ V & \\ K_{j,k} & }
+= \frac{\mu_{j,k}^q}{c_j}\;\tn{ V & \\ L_j & }. \]
+              \end{tnmath}
         \item For any matrices $\sigma_j$ and coefficients $\alpha_j$, with
               $\ket{\Omega_j}$ the product of the pairs of $\sigma_j$ over $M$ sites,
               \begin{align*}
@@ -210,25 +204,17 @@ pairs placed on one copy to a multiple of the pairs placed by $L_j$.
               $\beta_j$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    (1) From $MY=0$, $(QY)^\dagger QY=Y^\dagger M^\dagger MY=0$, so $QY=0$. The support
-    projector of $Q$ is $\Pi=QR=R^\dagger Q$ for some $R$, so $\Pi Y=0$, and
-    $(WY)^\dagger WY=Y^\dagger\Pi Y=0$.
-    (2) $L_{j'}^\dagger K_{j,k}=\sum_{k'}(\mu_{j',k'}^q/c_{j'})K_{j',k'}^\dagger K_{j,k}$,
-    and $K_{j',k'}^\dagger K_{j,k}$ is the identity for the same copy and zero otherwise.
-    (3) By Lemma~\ref{thm:ldp_repeated_block_polar} and~(2),
-    $BK_{j,k}=\sum_{j'}c_{j'}B_{j'}L_{j'}^\dagger K_{j,k}=\mu_{j,k}^qB_j$ and
-    $BL_j=c_jB_j$, so $B(K_{j,k}-(\mu_{j,k}^q/c_j)L_j)=0$, and~(1) applies.
-    (4) By~(3),
-    $V^{\otimes M}K_{j,k_j}^{\otimes M}=(VK_{j,k_j})^{\otimes M}
-        =(\mu_{j,k_j}^q/c_j)^M(VL_j)^{\otimes M}$.
-    (5) The vector after $V^{\otimes M}$ is multiplied by $t$, and the overlap is
-    normalized.
-    (6) With $\alpha'_j=\beta'_j/(\sum_l\lvert\beta'_l\rvert^2)^{1/2}$, part~(4) turns the
-    state into the corrected state with the coefficients
-    $\alpha'_j(\mu_{j,k_j}^q/c_j)^M=\beta_j/(\sum_l\lvert\beta'_l\rvert^2)^{1/2}$, a positive
-    multiple of $\beta_j$, and~(5) applies; if $\beta=0$ both states vanish.
+\begin{proof}\leanok
+    (1) As $(QY)^\dagger QY=Y^\dagger M^\dagger MY=0$, $QY=0$. With the support projector
+    $\Pi=QR=R^\dagger Q$, $(WY)^\dagger WY=Y^\dagger\Pi Y=0$.
+    (2) $L_{j'}^\dagger K_{j,k}=\sum_{k'}(\mu_{j',k'}^q/c_{j'})K_{j',k'}^\dagger K_{j,k}$, where
+    $K_{j',k'}^\dagger K_{j,k}$ is $\mathbf 1$ for the same copy and $0$ otherwise.
+    (3) By Lemma~\ref{thm:ldp_repeated_block_polar} and~(2), $BK_{j,k}=\mu_{j,k}^qB_j$ and $BL_j=c_jB_j$;
+    apply~(1) to $K_{j,k}-(\mu_{j,k}^q/c_j)L_j$.
+    (4) Take the $M$-th tensor power of~(3).
+    (5) The overlap is normalized.
+    (6) If $\beta=0$ both states vanish. Otherwise by~(4) the coefficients become
+    $\beta_j/(\sum_l\lvert\beta'_l\rvert^2)^{1/2}$; use~(5).
 \end{proof}
 
 % **False source (eq. (S7), coefficients):** beta'_j in place of beta_j;
@@ -257,18 +243,16 @@ pairs placed on one copy to a multiple of the pairs placed by $L_j$.
         \varepsilon(\widetilde\phi_N,\phi_N)\leq Cy\,e^{Cy},
         \qquad\varepsilon(\widetilde\phi_N,\phi_N)\leq C'y.
     \end{align*}
-    Relative to \cite[Lemma~1$'$(ii)]{Malz2024Preparation} for the source's construction,
-    this replaces the coefficients $\beta_j$ that
+    This is \cite[Lemma~1$'$(ii)]{Malz2024Preparation} for the source's construction, in the
+    scope of Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}, with
+    $\beta'_j$ in place of the coefficients $\beta_j$ that
     \cite[eq.~(S7)]{Malz2024Preparation} takes from
-    \cite[eq.~(S4)]{Malz2024Preparation} by $\beta'_j$, for weights of any phase, in the
-    scope of Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}. For blocks of
-    multiplicity one, $\beta'_j=\lvert\mu_{j,k_j}\rvert^N$
-    (Definition~\ref{def:ldp_one_copy_weight}), and when distinct blocks have orthogonal
-    $q$-site states the mixed transfer maps are nilpotent so $\xi_{\mathrm{off\text{-}diag}}$
-    drops out. As recorded in \cite{gap:mswc24_repeated_block_corrected_state}
+    \cite[eq.~(S4)]{Malz2024Preparation}. With $\beta_j$ the bound is
+    false~\cite{gap:mswc24_repeated_block_corrected_state}
     (Lemmas~\ref{thm:ldp_approximation_error_repeated_block}
-    and~\ref{thm:ldp_approximation_error_phase_weights}), with the coefficients
-    $\beta_j$ the bound is false.
+    and~\ref{thm:ldp_approximation_error_phase_weights}). When distinct blocks have orthogonal
+    $q$-site states, the mixed transfer maps are nilpotent and $\xi_{\mathrm{off\text{-}diag}}$
+    drops out.
 \end{lemma}
 \begin{proof}
     \leanok

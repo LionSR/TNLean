@@ -85,7 +85,6 @@ private theorem interval_edge_subset {x y i : ℕ} (hx : x ≤ i) (hy : i + 2 �
     interval L i (i + 2) ⊆ interval L x y := by
   intro v hv
   simp only [mem_interval] at hv ⊢
-  have := v.isLt
   omega
 
 /-- The supports of the three-region family, in the form required by the two-window rank
@@ -495,18 +494,6 @@ theorem norm_threeRegion_le
       (add_le_add (hreg _ _) (hreg _ _))) (hreg _ _)))).trans ?_
   linarith
 
-private theorem operatorSchmidtRank_cutOperator_sub_le (B : Finset (Fin L))
-    (X Y : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) :
-    operatorSchmidtRank (ManyBody.cutOperator B (X - Y)) ≤
-      operatorSchmidtRank (ManyBody.cutOperator B X) +
-        operatorSchmidtRank (ManyBody.cutOperator B Y) := by
-  have hneg : operatorSchmidtRank (ManyBody.cutOperator B (-Y)) ≤
-      operatorSchmidtRank (ManyBody.cutOperator B Y) := by
-    simpa only [ManyBody.cutOperator, reindex_apply, Matrix.submatrix_neg, Pi.neg_apply,
-      neg_one_smul] using operatorSchmidtRank_smul_le (-1 : ℂ) (ManyBody.cutOperator B Y)
-  rw [sub_eq_add_neg]
-  exact (operatorSchmidtRank_add_le _ _).trans (Nat.add_le_add_left hneg _)
-
 /-- **Rank of a regional term at a cut.** At every cut of the chain, a regional term has operator
 Schmidt rank at most `q² + 2`: the parity layer containing the crossing bond contributes `q²`,
 the other layer `1`, and the identity `1`. Supporting ALVV, arXiv:1602.08828v2, Theorem
@@ -533,20 +520,10 @@ theorem rank_regionTermMatrix_le {h : ℕ → Matrix (Fin L → Fin q) (Fin L �
         (one_mem (ManyBody.supportedOperators (fun _ : Fin L ↦ Fin q) (∅ : Finset (Fin L))))
             (one_mem (ManyBody.supportedOperators (fun _ : Fin L ↦ Fin q) _)))
         (Or.inl (Finset.empty_subset _))
-  have hsq (s : Finset ℕ) := rank_regionalProjectionMatrix_le_sq hq hh s m c
-  refine (operatorSchmidtRank_cutOperator_sub_le _ _ _).trans ?_
-  refine (Nat.add_le_add_right (operatorSchmidtRank_cutOperator_sub_le _ _ _) _).trans ?_
-  by_cases hc : c % 2 = 0
-  · have hE := rank_regionalProjectionMatrix_le_one hh (evenBonds x y) m c fun i _ hi ↦ by
-      have := (Finset.mem_filter.mp hi).2
-      omega
-    have := hsq (oddBonds x y)
-    omega
-  · have hO := rank_regionalProjectionMatrix_le_one hh (oddBonds x y) m c fun i _ hi ↦ by
-      have := (Finset.mem_filter.mp hi).2
-      omega
-    have := hsq (evenBonds x y)
-    omega
+  refine (operatorSchmidtRank_cutOperator_sub_le _ _ _).trans
+    ((Nat.add_le_add_right (operatorSchmidtRank_cutOperator_sub_le _ _ _) _).trans ?_)
+  have := rank_evenBonds_add_rank_oddBonds_le hq hh x y m c
+  omega
 
 end Chain
 

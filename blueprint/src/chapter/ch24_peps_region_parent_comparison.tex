@@ -22,10 +22,8 @@ regions below are finite.
 \end{lemma}
 
 \begin{proof}\leanok
-    The kernel is $\mathcal G_R$ in the physical Hilbert space.
-    On its orthogonal complement, a positive operator in finite
-    dimension has a positive lower bound. Its operator norm gives
-    an upper bound. On the kernel all three operators vanish.
+    The kernel of $h_R$ is $\mathcal G_R$, and on $\mathcal G_R^\perp$ a positive operator is bounded below
+    by a positive constant and above by its norm.
 \end{proof}
 
 \begin{lemma}[Order-preserving regional extension]%
@@ -44,8 +42,7 @@ regions below are finite.
 
 \begin{proof}\leanok
     Tensoring a positive semidefinite difference with the identity
-    and reordering the physical coordinates both preserve positivity;
-    summing the resulting inequalities gives the Hamiltonian comparison.
+    preserves positivity; sum the resulting inequalities.
 \end{proof}
 
 \begin{lemma}[Comparison of finite PEPS parents]%
@@ -65,12 +62,8 @@ regions below are finite.
 
 \begin{proof}\leanok
     \uses{thm:peps_region_parent_projection_comparison,thm:peps_region_extension_order}
-    For a nonempty family take $\kappa=\min_i\kappa_i$ and
-    $C=\max_i C_i$ in (\ref{eq:peps_region_parent_bounds}).
-    The empty family gives zero Hamiltonians, so any positive
-    constants suffice. If the respective comparisons with $H_P$
-    use constants $\kappa_h,C_h$ and $\kappa_k,C_k$, take
-    $a=\kappa_h/C_k$ and $b=C_h/\kappa_k$.
+    Take $\kappa=\min_i\kappa_i$ and $C=\max_iC_i$ in (\ref{eq:peps_region_parent_bounds}), any constants
+    for the empty family, and then $a=\kappa_h/C_k$ and $b=C_h/\kappa_k$.
 \end{proof}
 
 \begin{lemma}[Transfer of the finite-volume gap]%
@@ -89,13 +82,7 @@ regions below are finite.
 
 \begin{proof}\leanok
     \uses{thm:peps_region_parent_common_kernel}
-    The common regional kernels determine $\mathcal K$.
-    For a positive operator, the spectral theorem shows that its
-    eigenvalues other than $0$ are at least a given number $c$
-    exactly when $\langle\phi,H\phi\rangle\ge c\|\phi\|^2$ for every
-    $\phi$ orthogonal to its kernel. Applied to $H_k$, this gives
-    $\langle\phi,H_k\phi\rangle\ge\gamma\|\phi\|^2$ on
-    $\mathcal K^\perp$. Loewner comparison gives
-    $\langle\phi,H_h\phi\rangle\ge\kappa\gamma\|\phi\|^2$ there,
-    and the same equivalence for $H_h$ gives the eigenvalue bound.
+    The regional kernels determine $\mathcal K$. On $\mathcal K^\perp$,
+    $\langle\phi,H_h\phi\rangle\ge\kappa\langle\phi,H_k\phi\rangle\ge\kappa\gamma\|\phi\|^2$, which for a
+    positive operator with kernel $\mathcal K$ is the eigenvalue bound.
 \end{proof}

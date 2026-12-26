@@ -1,13 +1,10 @@
 \section{Coordinate slices in arbitrary dimension}
 \label{sec:hastings05_coordinate_slices}
 
-Hastings proposes treating a higher-dimensional system as a chain by grouping
-sites according to one coordinate \cite[lines 745--756]{Hastings2006Solving}.
-The construction below carries this out for finite coordinate boxes. It
-constructs the pair operators from the physical local terms and gives an
-explicit projection length polynomial in the logarithm of the physical number
-of sites. Its coordinate setting and the corrected closing window are recorded
-in \cite{gap:hastings05_coordinate_slices,gap:hastings05_hierarchical_energy}.
+Grouping the sites by one coordinate turns a higher-dimensional system into a chain
+\cite[lines 745--756]{Hastings2006Solving}, with a projection length polynomial in the
+logarithm of the number of sites
+\cite{gap:hastings05_coordinate_slices,gap:hastings05_hierarchical_energy}.
 
 \begin{definition}[The operators assigned to coarse edges]
     \label{def:hastings05_edge_partition}
@@ -34,9 +31,8 @@ in \cite{gap:hastings05_coordinate_slices,gap:hastings05_hierarchical_energy}.
     If every term assigned to edge $j$ acts on $S_j$, so does $A_j$.
 \end{definition}
 \begin{proof}\leanok
-    The fibres of $f$ partition the physical terms, and expectation is
-    additive. Apply the triangle inequality to each fibre sum. Finally
-    $|c_j'|\le\|A_j\|$, so centring costs at most a factor of two.
+    The fibres of $f$ partition the terms; apply the triangle inequality to each fibre. As $|c_j'|\le\|A_j\|$,
+    centring costs at most a factor of two.
 \end{proof}
 
 \begin{lemma}[The geometry of coordinate slices]
@@ -64,24 +60,28 @@ in \cite{gap:hastings05_coordinate_slices,gap:hastings05_hierarchical_energy}.
     assume $M_i$ acts only where $|z(v)-z(i)|\le\ell$, with $\ell\ge1$.
     Put $b(v)=\lfloor z(v)/(2\ell)\rfloor$ and
     $b_i=\lfloor\max\{0,z(i)-\ell\}/(2\ell)\rfloor$.
-    The support of $M_i$ meets only slices $b_i$ and $b_i+1$.
+    The support of $M_i$ meets only slices $b_i$ and $b_i+1$, for $\ell=1$ in the box
+    $\{0,\ldots,7\}\times\{0,1,2\}$ with $z(v)$ the first coordinate and $z(i)=3$ the slices $1$ and $2$ (the centre $i$ red, the
+    other sites of the support orange),
+    \begin{tnmath}
+        \[ \tn[gap=.95]{ 0 : region, blue, label=below \on (1,1)..(2,3) \\ 1 : region, blue, label=below \on (3,1)..(4,3) \\
+                2 : region, blue, label=below \on (5,1)..(6,3) \\ 3 : region, blue, label=below \on (7,1)..(8,3) \\
+                : point, gray \at (x,y) \for x={1,2,6,7,8}, y=1..3 \\ : point, orange \at (x,y) \for x=3..5, y=1..3 \\ : point, red \at (4,2) }. \]
+    \end{tnmath}
     For $B$ coarse slices, assign $M_i$ to edge $b_i+1$ when $b_i+1<B$,
     and to edge zero otherwise. Every internal $A_j$ then acts only on
     slices $j-1,j$. If $z(v)<2\ell B$ for all sites, edge zero acts only
     on the last and first slices. The sum and estimates of the preceding
-    definition hold for these actual edge operators.
+    definition hold for these edge operators.
 
     On a finite coordinate box with the coordinate maximum metric,
     metric-ball locality implies the required coordinate-strip locality.
     The implication also holds for physical metrics dominating that metric.
 \end{lemma}
 \begin{proof}\leanok
-    The coordinate interval of a term lies between
-    $\max\{0,z(i)-\ell\}$ and this lower endpoint plus $2\ell$.
-    Division by $2\ell$ gives precisely the two stated slices.
-    The coordinate extent excludes a slice numbered $B$, which gives the
-    boundary assertion. Projection to one coordinate does not increase
-    maximum-metric distance.
+    The coordinates of the support of $M_i$ lie between $\max\{0,z(i)-\ell\}$ and this number plus $2\ell$; divide
+    by $2\ell$. If $z(v)<2\ell B$, no slice has number $B$. Projection to one coordinate does not increase the
+    maximum distance.
 \end{proof}
 
 \begin{lemma}[The complete coordinate-slice construction]
@@ -121,12 +121,9 @@ in \cite{gap:hastings05_coordinate_slices,gap:hastings05_hierarchical_energy}.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    The edge residual is at most $nJe^{-r}\le Ke^{-r}$ and its centred
-    norm is at most $K$. Apply the explicit finite hierarchy to these
-    constructed edges. The closing window retains all descendant spaces.
-    The physical gap gives the count after the approximation error and
-    the radius sum are included. The cubic logarithmic bound follows from
-    $B\le n$ and the effective coupling $J_{\mathrm{eff}}=2nJ$.
+    Each edge residual is at most $nJe^{-r}\le Ke^{-r}$ and each centred norm at most $K$, so the explicit finite
+    hierarchy applies; its closing window retains all descendant spaces. The physical gap gives the count,
+    $B\le n$ the cubic bound.
 \end{proof}
 
 \begin{lemma}[Full boxes in arbitrary dimension]
@@ -147,7 +144,6 @@ in \cite{gap:hastings05_coordinate_slices,gap:hastings05_hierarchical_energy}.
     bound in the physical number of sites, in every dimension.
 \end{lemma}
 \begin{proof}\leanok
-    Vary coordinate $a$ while fixing the other coordinates at zero to
-    inject its side into the full box. Also $z(v)<L_a\le2\ell L_a$.
-    The coordinate projection decreases maximum-metric distance.
+    Varying coordinate $a$ with the others at zero gives $B\le|\Lambda|$. Moreover $z(v)<L_a\le2\ell L_a$, and the
+    coordinate projection decreases the maximum distance.
 \end{proof}

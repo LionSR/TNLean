@@ -50,6 +50,7 @@ theorem torusRegionRealization_image_add (v : TorusVertex width height)
 variable [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 
+omit [NeZero width] [NeZero height] in
 /-- A native plaquette is the translate of the plaquette at the origin. -/
 theorem torusPlaquetteRegion_eq_image_add (v : TorusVertex width height) :
     torusPlaquetteRegion v = (torusPlaquetteRegion (0 : TorusVertex width height)).image

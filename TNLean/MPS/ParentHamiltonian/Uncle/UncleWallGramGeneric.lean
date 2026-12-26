@@ -39,7 +39,6 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
 private theorem wallMatrix_secondCountableTopology (a b : ℕ) :
     SecondCountableTopology (Matrix (Fin a) (Fin b) ℂ) := by
-  let : SecondCountableTopology (Fin b → ℂ) := inferInstance
   exact inferInstanceAs (SecondCountableTopology (Fin a → Fin b → ℂ))
 
 omit [DecidableEq α] [Fintype α] in
@@ -105,32 +104,26 @@ theorem uncleWallSlopeQuadratic_mem_radical_iff
     (uncleWallSlopeQuadratic_nonneg A B ρ hρ hA hB hSpect) R
 
 omit [DecidableEq α] in
-/-- The exceptional subspace of zero wall coefficients is proper in
-the source full-perturbation setting; arXiv:1210.6613, proof of Lemma
+/-- The exceptional subspace of zero wall coefficients is proper when
+the physical dimension is at least two; arXiv:1210.6613, proof of Lemma
 lowenergystates, nonzero quadratic coefficient. -/
 theorem uncleWallSlopeQuadratic_radical_ne_top [NeZero a] [NeZero b]
-    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (R₀ : α → Matrix (Fin a) (Fin b) ℂ)
-    (L₀ : α → Matrix (Fin b) (Fin a) ℂ)
-    (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R₀ L₀))
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)) (hd : 1 < Fintype.card α)
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     (uncleWallSlopeQuadratic A B ρ hSpect).radical ≠ ⊤ := by
   classical
   exact QuadraticForm.radical_ne_top_of_ne_zero _
-      (uncleWallSlopeQuadratic_ne_zero A B R₀ L₀ hPert ρ hρ hSpect)
+      (uncleWallSlopeQuadratic_ne_zero A B hd ρ hρ hSpect)
 
 omit [DecidableEq α] in
 /-- Positive wall slopes form an open dense set under the source
-canonical normalizations and full perturbation span. This assertion
+canonical normalizations. This assertion
 concerns the coefficient itself, not the full two-wall trial norm;
 arXiv:1210.6613, proof of Lemma lowenergystates. The source's footnote on
 "almost surely" (lines 491--495) asks for this besides probability one. -/
 theorem uncleWallSlopeQuadratic_positive_open_dense [NeZero a] [NeZero b]
-    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (R₀ : α → Matrix (Fin a) (Fin b) ℂ)
-    (L₀ : α → Matrix (Fin b) (Fin a) ℂ)
-    (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R₀ L₀))
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)) (hd : 1 < Fintype.card α)
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef)
     (hA : Kraus.adjointMap A ρ = ρ) (hB : Kraus.mapLM B 1 = 1)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
@@ -139,7 +132,7 @@ theorem uncleWallSlopeQuadratic_positive_open_dense [NeZero a] [NeZero b]
   classical
   let S := (uncleWallSlopeQuadratic A B ρ hSpect).radical
   have hproper : S ≠ ⊤ :=
-    uncleWallSlopeQuadratic_radical_ne_top A B R₀ L₀ hPert ρ hρ hSpect
+    uncleWallSlopeQuadratic_radical_ne_top A B hd ρ hρ hSpect
   have hset : {R | 0 < uncleWallSlopeQuadratic A B ρ hSpect R} = (S : Set _)ᶜ := by
     ext R
     exact (uncleWallSlopeQuadratic_nonneg A B ρ hρ.posSemidef hA hB hSpect R).lt_iff_ne'.trans
@@ -155,10 +148,7 @@ omit [DecidableEq α] in
 arXiv:1210.6613, proof of Lemma lowenergystates. The exceptional set is
 the derived proper linear radical of its nonnegative quadratic form. -/
 theorem uncleWallSlopeQuadratic_zero_measure [NeZero a] [NeZero b]
-    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (R₀ : α → Matrix (Fin a) (Fin b) ℂ)
-    (L₀ : α → Matrix (Fin b) (Fin a) ℂ)
-    (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R₀ L₀))
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)) (hd : 1 < Fintype.card α)
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef)
     (hA : Kraus.adjointMap A ρ = ρ) (hB : Kraus.mapLM B 1 = 1)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1)
@@ -167,21 +157,18 @@ theorem uncleWallSlopeQuadratic_zero_measure [NeZero a] [NeZero b]
   classical
   have h := ae_quadratic_comp_pos (wallFamily_borelSpace (α := α) a b) _
     (uncleWallSlopeQuadratic_nonneg A B ρ hρ.posSemidef hA hB hSpect)
-    (uncleWallSlopeQuadratic_ne_zero A B R₀ L₀ hPert ρ hρ hSpect)
+    (uncleWallSlopeQuadratic_ne_zero A B hd ρ hρ hSpect)
     LinearMap.id Function.surjective_id μ hμ
   exact measure_eq_zero_iff_ae_notMem.mpr (h.mono fun _ hR ↦ hR.ne')
 
 omit [DecidableEq α] in
 /-- Almost every wall has strictly positive limiting Gram slope
-under the source canonical normalizations and a full perturbation span.
+under the source canonical normalizations.
 This supplies the one-wall generic positivity step; the two-wall norm
 factorization estimate remains separate. Source: arXiv:1210.6613,
 proof of Lemma lowenergystates, lines 1250–1265. -/
 theorem uncleWallNormSlope_ae_pos [NeZero a] [NeZero b]
-    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (R₀ : α → Matrix (Fin a) (Fin b) ℂ)
-    (L₀ : α → Matrix (Fin b) (Fin a) ℂ)
-    (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R₀ L₀))
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)) (hd : 1 < Fintype.card α)
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef)
     (hA : Kraus.adjointMap A ρ = ρ) (hB : Kraus.mapLM B 1 = 1)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1)
@@ -189,7 +176,7 @@ theorem uncleWallNormSlope_ae_pos [NeZero a] [NeZero b]
     ∀ᵐ R ∂μ, 0 < uncleWallNormSlope A B R ρ := by
   classical
   filter_upwards [measure_eq_zero_iff_ae_notMem.mp
-    (uncleWallSlopeQuadratic_zero_measure A B R₀ L₀ hPert ρ hρ hA hB hSpect μ)] with R hR
+    (uncleWallSlopeQuadratic_zero_measure A B hd ρ hρ hA hB hSpect μ)] with R hR
   exact uncleWallNormSlope_pos_of_quadratic_pos hρ.posSemidef hA hB hSpect
     (lt_of_le_of_ne (uncleWallSlopeQuadratic_nonneg A B ρ hρ.posSemidef hA hB hSpect R)
       (Ne.symm hR))
@@ -223,13 +210,16 @@ theorem uncleWallNormSlope_pair_ae_pos [NeZero a] [NeZero b]
   let := wallFamily_borelSpace (α := α) b a
   have hV : BorelSpace ((α → Matrix (Fin a) (Fin b) ℂ) × (α → Matrix (Fin b) (Fin a) ℂ)) :=
     Prod.borelSpace
-  have hd := card_gt_bond_sq_of_injective_perturbation A B R₀ L₀ hPert
+  have hd : 1 < Fintype.card α := by
+    have hdim : (a + b) * (a + b) ≤ Fintype.card α := by
+      simpa [Module.finrank_matrix] using finrank_le_of_span_eq_top hPert.span_eq_top
+    nlinarith [NeZero.pos a, NeZero.pos b]
   filter_upwards [
     ae_quadratic_comp_pos hV _ (uncleWallSlopeQuadratic_nonneg A B ρA hρA.posSemidef hA hUB hAB)
-      (uncleWallSlopeQuadratic_ne_zero_of_bond_sq_lt A B ρA hρA hd.2 hAB)
+      (uncleWallSlopeQuadratic_ne_zero A B hd ρA hρA hAB)
       (LinearMap.fst ℝ _ _) Prod.fst_surjective μ hμ,
     ae_quadratic_comp_pos hV _ (uncleWallSlopeQuadratic_nonneg B A ρB hρB.posSemidef hB hUA hBA)
-      (uncleWallSlopeQuadratic_ne_zero_of_bond_sq_lt B A ρB hρB hd.1 hBA)
+      (uncleWallSlopeQuadratic_ne_zero B A hd ρB hρB hBA)
       (LinearMap.snd ℝ _ _) Prod.snd_surjective μ hμ] with P hP₁ hP₂
   exact ⟨uncleWallNormSlope_pos_of_quadratic_pos hρA.posSemidef hA hUB hAB hP₁,
     uncleWallNormSlope_pos_of_quadratic_pos hρB.posSemidef hB hUA hBA hP₂⟩

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Shift.ShiftSourceFactors
+import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 
 /-!
 # Unitarity of the shift-example swap matrices
@@ -34,17 +35,13 @@ private noncomputable def identitySwapIdentityKronecker (d : ℕ) :
   ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ Matrix.swapMatrix d) ⊗ₖ
     (1 : Matrix (Fin d) (Fin d) ℂ)
 
-private theorem one_isUnitaryBetween (d : ℕ) :
-    (1 : Matrix (Fin d) (Fin d) ℂ).IsUnitaryBetween :=
-  ⟨by simp [Matrix.IsIsometry], by simp [Matrix.IsCoisometry]⟩
-
 /-- The displayed matrix $\Id\otimes\mathbb S\otimes\Id$ is unitary.
 
 Source: arXiv:1703.09188, equations `eq:uv2_U2` and `eq:uv2_U3`
 (lines 2018--2034). -/
 theorem identitySwapIdentityMatrix_isUnitaryBetween (d : ℕ) :
     (identitySwapIdentityMatrix d).IsUnitaryBetween := by
-  have hOne := one_isUnitaryBetween d
+  have hOne : (1 : Matrix (Fin d) (Fin d) ℂ).IsUnitaryBetween := Matrix.isUnitaryBetween_one
   have hSwap := Matrix.swapMatrix_isUnitaryBetween d
   have hFirst :
       ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ Matrix.swapMatrix d).IsIsometry :=

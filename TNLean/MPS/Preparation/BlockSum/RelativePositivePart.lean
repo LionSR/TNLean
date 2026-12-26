@@ -170,7 +170,7 @@ theorem norm_polarPos_sub_mul_sum_le (hiso : ∀ j, (L j)ᴴ * L j = 1)
     simpa only [isoSum, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
       Finset.sum_sub_distrib, ← Finset.smul_sum] using h1
   have hPrn : ‖isoSum L fun j => (1 : Matrix (κ j) (κ j) ℂ)‖ ≤ 1 :=
-    IsStarProjection.norm_le _ ⟨by simp only [IsIdempotentElem, mul, Matrix.one_mul],
+    IsStarProjection.norm_le ⟨by simp only [IsIdempotentElem, mul, Matrix.one_mul],
       by simp only [IsSelfAdjoint, star_eq_conjTranspose, conjTranspose_isoSum, conjTranspose_one]⟩
   have hG₀h : (isoSum L g).IsHermitian :=
     (posSemidef_isoSum fun j => by
@@ -334,42 +334,6 @@ theorem relativeRowLimit_of_ne (μ : CopyWeights b m) (q : ℕ)
 
 end Multiplicities
 
-/-- Some `λ > 0` bounds every `σ_jᵀ ⊗ 1` from below when every `σ_j` is positive definite. -/
-private theorem exists_pos_transpose_kronecker_one_sub
-    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
-    (htr : ∀ j, (σ j).trace = 1) :
-    ∃ l : ℝ, 0 < l ∧ ∀ j, ((σ j)ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) -
-      (l : ℂ) • (1 : Matrix (Fin (Dj j) × Fin (Dj j)) (Fin (Dj j) × Fin (Dj j)) ℂ)).PosSemidef := by
-  have hc : ∀ j, ∃ c : ℝ, 0 < c ∧
-      algebraMap ℝ (Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) c ≤ σ j := fun j => by
-    have := Matrix.neZero_of_trace_eq_one (htr j)
-    have hsp : IsStrictlyPositive (σ j) := (hσ j).isStrictlyPositive
-    obtain ⟨c, hc, hcb⟩ := (CFC.exists_pos_algebraMap_le_iff (σ j)
-      hsp.nonneg.isSelfAdjoint).2 fun x hx => hsp.spectrum_pos hx
-    exact ⟨c, hc, hcb⟩
-  choose c hc0 hcσ using hc
-  set c₀ : ℝ := 1 / (1 + ∑ j, 1 / c j)
-  have hS : 0 ≤ ∑ j, 1 / c j := Finset.sum_nonneg fun j _ => (one_div_pos.2 (hc0 j)).le
-  have hc₀ : 0 < c₀ := by positivity
-  have hc₀j : ∀ j, c₀ ≤ c j := fun j => by
-    rw [div_le_iff₀ (by positivity)]
-    have : 1 / c j ≤ ∑ j, 1 / c j :=
-      Finset.single_le_sum (f := fun j => 1 / c j) (fun j _ => (one_div_pos.2 (hc0 j)).le)
-        (Finset.mem_univ j)
-    have h1 : c j * (1 / c j) = 1 := mul_one_div_cancel (hc0 j).ne'
-    nlinarith only [this, h1, hc0 j]
-  refine ⟨c₀, hc₀, fun j => ?_⟩
-  have hblock : (σ j - (c₀ : ℂ) • (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)).PosSemidef := by
-    have h := (algebraMap_mono (Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) (hc₀j j)).trans (hcσ j)
-    rwa [Matrix.le_iff, Algebra.algebraMap_eq_smul_one, ← Complex.coe_smul] at h
-  have hkron : (σ j)ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) - (c₀ : ℂ) • 1 =
-      (σ j - (c₀ : ℂ) • 1)ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) := by
-    rw [Matrix.transpose_sub, Matrix.transpose_smul, Matrix.transpose_one, sub_eq_add_neg,
-      sub_eq_add_neg, Matrix.add_kronecker, ← neg_smul, ← neg_smul, Matrix.smul_kronecker,
-      Matrix.one_kronecker_one]
-  rw [hkron]
-  exact (Matrix.posSemidef_transpose_iff.2 hblock).kronecker Matrix.PosSemidef.one
-
 variable {Aj : (j : Fin b) → MPSTensor d (Dj j)}
 
 open scoped Matrix.Norms.L2Operator in
@@ -406,7 +370,8 @@ theorem exists_norm_relativeRow_sub_le
           relativeRowLimit ι μ q σ j j'‖ ≤ K * Real.exp (-γ / correlationLength lam₂) ^ q := by
   obtain ⟨Kg, hKg, hG⟩ := exists_norm_gram_sum_sub_le (D := D) hN hA hσ htr hfix hl hlam hmix
     hγ0 hγ
-  obtain ⟨l, hl0, hg⟩ := exists_pos_transpose_kronecker_one_sub hσ htr
+  obtain ⟨l, hl0, -, hg⟩ := Matrix.PosDef.exists_pos_forall_sub_smul_one_posSemidef
+    fun j => (hσ j).transpose.kronecker (Matrix.PosDef.one (n := Fin (Dj j)) (R := ℂ))
   set x := Real.exp (-γ / correlationLength lam₂)
   have hx0 : 0 < x := Real.exp_pos _
   obtain ⟨q₀, hq₀⟩ := exists_pow_lt_of_lt_one (show 0 < l / 2 / (Kg + 1) by positivity) hx1

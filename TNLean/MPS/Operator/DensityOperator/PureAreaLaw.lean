@@ -10,6 +10,7 @@ import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 import TNLean.MPS.Tensor.Words.CyclicRotation
 import QICLean.Algebra.Combinatorics.IndexInduction
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Pure states as MPDOs and the pure-state area law
@@ -216,7 +217,7 @@ theorem pureBlockEntropy_complement (A : MPSTensor d D) (N L : ℕ) (hL : L ≤ 
     rw [Matrix.smul_mul]; exact (Matrix.isHermitian_mul_conjTranspose_self W).smul hsa
   have hWcW : (Wᴴ * (c • W)).IsHermitian := by rw [Matrix.mul_smul]; exact hHWW
   have hmapH : ((c • (Wᴴ * W)).map (starRingEnd ℂ)).IsHermitian := by
-    rw [isHermitian_map_conj_eq_transpose hHWW]; exact hHWW.transpose
+    rw [← hHWW.transpose_eq_map_conj]; exact hHWW.transpose
   have e1 : MPSTensor.reducedPureBlockState A N L hL = (c • W) * Wᴴ :=
     (reducedPureBlockState_eq_gram A N L hL).trans (Matrix.smul_mul c W Wᴴ).symm
   have e2 : Wᴴ * (c • W) = c • (Wᴴ * W) := Matrix.mul_smul Wᴴ c W

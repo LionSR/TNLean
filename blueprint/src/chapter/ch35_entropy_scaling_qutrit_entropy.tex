@@ -16,27 +16,17 @@ $H_2(p)=-p\log p-(1-p)\log(1-p)$, with $0\log0=0$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    The defining sum gives
-    $\ket{\psi_{2N}(p)}=\sqrt{1-p}\ket{\psi_{2N}(0)}
-        +\sqrt p\ket{\psi_{2N}(1)}$.
-    Let $C_A(p)$ be the coefficient matrix of $\ket{\psi_{2N}(p)}$ across
-    $A\mid A^c$, with rows indexed by the configurations of $A$ and columns by
-    those of $A^c$, so that $\rho_A(p)=C_A(p)C_A(p)^\dagger$ and
-    $C_A(p)=\sqrt{1-p}\,C_A(0)+\sqrt p\,C_A(1)$. The flag
-    $\ket{\psi_{2N}(0)}=\ket{2\cdots2}$ has a single nonzero entry, in the
-    column of the all-$2$ configuration of $A^c$. Choose a site outside $A$.
-    Every binary word has letter $0$ or $1$ at that site, so that column of
-    $C_A(1)$ vanishes, and
+    Let $C_A(p)$ be the coefficient matrix of
+    $\ket{\psi_{2N}(p)}=\sqrt{1-p}\ket{\psi_{2N}(0)}+\sqrt p\ket{\psi_{2N}(1)}$ across $A\mid A^c$. The only nonzero
+    entry of $C_A(0)$ is in the column $2\cdots2$ of $A^c$, which vanishes in $C_A(1)$, as every binary word has a
+    letter $0$ or $1$ at a site outside $A$. So
     \begin{align}
         C_A(0)C_A(1)^\dagger=0,
         \qquad
-        C_A(1)C_A(0)^\dagger=\bigl(C_A(0)C_A(1)^\dagger\bigr)^\dagger=0.
+        C_A(1)C_A(0)^\dagger=\bigl(C_A(0)C_A(1)^\dagger\bigr)^\dagger=0
         \label{eq:qutrit_entropy_scaling_region_cross}
     \end{align}
-    Expanding $C_A(p)C_A(p)^\dagger$, the cross terms vanish by
-    (\ref{eq:qutrit_entropy_scaling_region_cross}), and squaring the two
-    coefficients gives (\ref{eq:qutrit_entropy_scaling_region_mixture}), also
-    at $p=0,1$.
+    and the cross terms of $\rho_A(p)=C_A(p)C_A(p)^\dagger$ vanish.
 \end{proof}
 
 \begin{lemma}[Entropy bound on every region]
@@ -57,20 +47,11 @@ $H_2(p)=-p\log p-(1-p)\log(1-p)$, with $0\log0=0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:qutrit_entropy_scaling_region_mixture,thm:qutrit_entropy_scaling_normalization}
-    The marginal of the flag state has rank at most one and hence entropy
-    zero. The binary state is a sum of $2^N$ computational-basis product
-    vectors across $A\mid A^c$. Its coefficient matrix therefore factors
-    through a space of dimension $2^N$, so
-    $\operatorname{rank}\rho_A(1)\le2^N$ and
-    $S(\rho_A(1))\le\log(2^N)=N\log2$.
-    For a proper region, use (\ref{eq:qutrit_entropy_scaling_region_mixture})
-    and the entropy inequalities for positive matrices
-    $S(X+Y)\le S(X)+S(Y)$ and
-    $S(c\rho)=cS(\rho)-c\log c$ when $\operatorname{tr}\rho=1$.
-    These give (\ref{eq:qutrit_entropy_scaling_region_entropy}).
-    For the full region, purity gives entropy zero; its asserted upper bound
-    is nonnegative. For the empty region, the normalized marginal has rank
-    at most one and again entropy zero.
+    The empty and full regions have pure marginals. The flag state has a marginal of rank at most one. The binary
+    state is a sum of $2^N$ basis product vectors across $A\mid A^c$, so
+    $\operatorname{rank}\rho_A(1)\le2^N$ and $S(\rho_A(1))\le N\log2$. For a proper region insert
+    (\ref{eq:qutrit_entropy_scaling_region_mixture}) in $S(X+Y)\le S(X)+S(Y)$ for positive matrices and
+    $S(c\rho)=cS(\rho)-c\log c$ for $\operatorname{tr}\rho=1$.
 \end{proof}
 
 \begin{lemma}[Uniform regional bound for the inverse-length family]

@@ -6,26 +6,20 @@
     \uses{thm:peps_regular_fourier_matrix}
     Let $G$ be finite, let $D_i$ be irreducible complex matrix
     representations of positive dimensions $d_i$, and suppose that
-    \begin{align}
+    \begin{align*}
         U_{\mathrm{reg}}(g)
         =Q\left(\bigoplus_iD_i(g)\otimes I_{d_i}\right)Q^\dagger
         \qquad(g\in G).
-    \end{align}
+    \end{align*}
     Then some $d_i>1$ if and only if $G$ is noncommutative.
     If also $Q^\dagger Q=I$, then
-    \begin{align}
+    \begin{align*}
         \sum_i d_i<|G|
         \quad\Longleftrightarrow\quad G\text{ is noncommutative}.
-    \end{align}
-    These are mathematical consequences of the finite-group construction
-    in \cite[Section~7]{Schuch2010PEPS}; no lattice geometry is involved.
+    \end{align*}
+    See \cite[Section~7]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    If $G$ is commutative, Schur's lemma makes every irreducible
-    representation one-dimensional. Conversely, when all $d_i=1$,
-    each block commutes. The displayed identities imply that the
-    regular matrices commute, and their faithfulness gives $gh=hg$.
-    In the isometric case, $|G|=\sum_i d_i^2$; positivity of the
-    dimensions then gives the strict inequality precisely when
-    some $d_i>1$.
+    For commutative $G$ all $d_i=1$ by Schur's lemma. If all $d_i=1$, the blocks commute, and so do the
+    faithful regular matrices. For isometric $Q$, $|G|=\sum_id_i^2$.
 \end{proof}

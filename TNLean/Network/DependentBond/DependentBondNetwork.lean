@@ -94,13 +94,6 @@ theorem endpointPairEquiv_apply (β : EndpointConfig D) (e : Edge) :
 section Finite
 variable [Fintype Vertex] [Fintype Edge] [DecidableEq Vertex]
 
-/-- A product over site-local incidences is exactly the product over all endpoints. -/
-theorem prod_incident_eq_prod_endpoint {M : Type*} [CommMonoid M]
-    (f : Endpoint Edge → M) :
-    (∏ v, ∏ p : IncidentEndpoint tail head v, f p.val) = ∏ p, f p := by
-  classical
-  exact Fintype.prod_fiberwise (endpointVertex tail head) f
-
 /-- Splitting the product of endpoint factors into the two factors on each edge. -/
 theorem prod_endpoint_eq_prod_edge {M : Type*} [CommMonoid M]
     (f : Endpoint Edge → M) :
@@ -113,7 +106,8 @@ theorem prod_incident_eq_prod_edge {M : Type*} [CommMonoid M]
     (f : Endpoint Edge → M) :
     (∏ v, ∏ p : IncidentEndpoint tail head v, f p.val) =
       ∏ e, f (e, false) * f (e, true) := by
-  rw [prod_incident_eq_prod_endpoint, prod_endpoint_eq_prod_edge]
+  classical
+  exact (Fintype.prod_fiberwise (endpointVertex tail head) f).trans (prod_endpoint_eq_prod_edge f)
 
 variable [DecidableEq Edge] [∀ e, Fintype (D e)]
 /-- Independent head/tail summation separates into one double sum per edge. -/

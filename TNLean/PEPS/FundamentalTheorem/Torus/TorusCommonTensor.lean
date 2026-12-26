@@ -34,7 +34,7 @@ open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- An injective translation-invariant state has one actual invertible bond
@@ -73,23 +73,10 @@ theorem exists_torus_uniform_edge_representation
       A.component p η σ =
         ∑ ξ : LocalVirtualConfig A p,
           (∏ ie, M p ie (η ie) (ξ ie)) * F σ ((E p).symm ξ) := by
-    have href (ξ : LocalVirtualConfig A p) : F σ ((E p).symm ξ) =
-        A.component 0 (torusFourLegConfigEquiv A hU 0
-          ((torusFourLegConfigEquiv A hU p).symm ξ)) σ := by
-      let L := fourLegConfigEquivDirectionPorts
-        (A.bondDim (torusRightEdge 0)) (A.bondDim (torusUpEdge 0))
-      change A.component 0 (torusFourLegConfigEquiv A hU 0
-        (L.symm (L ((torusFourLegConfigEquiv A hU p).symm ξ)))) σ = _
-      exact congrArg
-        (fun y : (i : Fin 4) → Fin (torusFourLegBondDim A i) =>
-          A.component 0 (torusFourLegConfigEquiv A hU 0 y) σ)
-        (L.symm_apply_apply ((torusFourLegConfigEquiv A hU p).symm ξ))
-    calc
-      A.component p η σ = _ := hK p η σ
-      _ = _ := by
-        refine Finset.sum_congr rfl ?_
-        intro ξ hξ
-        rw [href]
+    refine (hK p η σ).trans (Finset.sum_congr rfl fun ξ _ => ?_)
+    exact congrArg (fun y => _ * A.component 0 (torusFourLegConfigEquiv A hU 0 y) σ)
+      ((fourLegConfigEquivDirectionPorts _ _).symm_apply_apply
+        ((torusFourLegConfigEquiv A hU p).symm ξ)).symm
   have hC : stateCoeff A = Matrix.piKronecker (fun _ : TorusVertex width height => F) *ᵥ R :=
     stateCoeff_eq_piKronecker_mulVec A E (fun x σ => F σ x) M hlocal
   have hF : Function.Injective (Matrix.mulVecLin F) :=
@@ -154,7 +141,7 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- Put the transposed directional bond matrices on right and down and
@@ -242,86 +229,21 @@ theorem stateCoeff_torusFourLegTensor_uniformBondAbsorption
             (Fin (if r then A.bondDim (torusUpEdge 0)
               else A.bondDim (torusRightEdge 0))) ℂ)) := by
   classical
-  let Xi4 := (i : Fin 4) → Fin (torusFourLegBondDim A i)
-  let XiPort := (r : Bool) → Bool → Fin (if r then A.bondDim (torusUpEdge 0)
-    else A.bondDim (torusRightEdge 0))
-  let L : Xi4 ≃ XiPort :=
-    fourLegConfigEquivDirectionPorts (A.bondDim (torusRightEdge 0))
-      (A.bondDim (torusUpEdge 0))
+  let L := fourLegConfigEquivDirectionPorts (A.bondDim (torusRightEdge 0))
+    (A.bondDim (torusUpEdge 0))
   let E := torusFourLegConfigEquiv A hU
   let P := torusUniformBondLegKernel A Q
   let K := torusIncidentKernelOfFourLeg A hU P
-  let M := fun p ie => (K p ie : Matrix (Fin (A.bondDim ie.val))
-    (Fin (A.bondDim ie.val)) ℂ)
-  let B := torusFourLegTensor A hU (fourLegKernelApply A P F)
-  let R4 : (TorusVertex width height → Xi4) → ℂ := fun x =>
-    independentLegEdgeCoefficient A M (fun p => E p (x p))
-  let Rp : (TorusVertex width height → XiPort) → ℂ := fun x =>
-    R4 (fun p => L.symm (x p))
-  let R0 : (TorusVertex width height → XiPort) → ℂ := independentPortProduct
-    torusOutgoingNeighbor (fun r (_ : TorusVertex width height) => (Q r : Matrix
-            (Fin (if r then A.bondDim (torusUpEdge 0)
-              else A.bondDim (torusRightEdge 0)))
-            (Fin (if r then A.bondDim (torusUpEdge 0)
-              else A.bondDim (torusRightEdge 0))) ℂ))
-  have hlocal (p : TorusVertex width height) (η : LocalVirtualConfig A p) (σ : Fin d) :
-      B.component p η σ =
-        ∑ ξ : LocalVirtualConfig A p,
-          (∏ ie, M p ie (η ie) (ξ ie)) * F ((E p).symm ξ) σ :=
-    fourLegKernelApply_eq_sum_incident A hU P F p η σ
-  have hC : stateCoeff B = Matrix.piKronecker
-      (fun (_ : TorusVertex width height) (σ : Fin d) x => F x σ) *ᵥ R4 :=
-    stateCoeff_eq_piKronecker_mulVec B E F M hlocal
-  have hReindex : Matrix.piKronecker
-      (fun (_ : TorusVertex width height) (σ : Fin d) x => F (L.symm x) σ) *ᵥ Rp =
-        Matrix.piKronecker
-          (fun (_ : TorusVertex width height) (σ : Fin d) x => F x σ) *ᵥ R4 :=
-    Matrix.piKronecker_mulVec_reindex_columns
-      (fun _ : TorusVertex width height => L.symm)
-      (fun (_ : TorusVertex width height) (σ : Fin d) x => F x σ) R4
-  have hRp : Rp = R0 := by
-    funext x
-    calc
-      Rp x = independentPortProduct torusOutgoingNeighbor
-          (fun r p => (torusNativeIndependentEdgeKernel A hU K (r, p) : Matrix
-            (Fin (if r then A.bondDim (torusUpEdge 0)
-              else A.bondDim (torusRightEdge 0)))
-            (Fin (if r then A.bondDim (torusUpEdge 0)
-              else A.bondDim (torusRightEdge 0))) ℂ)) x :=
-        independentLegEdgeCoefficient_eq_torusNativeProduct A hU K x
-      _ = R0 x := by
-        change (∏ z : Bool × TorusVertex width height,
-          (torusNativeIndependentEdgeKernel A hU K (z.1, z.2) : Matrix
-            (Fin (if z.1 then A.bondDim (torusUpEdge 0)
-              else A.bondDim (torusRightEdge 0)))
-            (Fin (if z.1 then A.bondDim (torusUpEdge 0)
-              else A.bondDim (torusRightEdge 0))) ℂ)
-            (x z.2 z.1 true) (x (torusOutgoingNeighbor z.1 z.2) z.1 false)) =
-          ∏ z : Bool × TorusVertex width height,
-            (Q z.1 : Matrix
-            (Fin (if z.1 then A.bondDim (torusUpEdge 0)
-              else A.bondDim (torusRightEdge 0)))
-            (Fin (if z.1 then A.bondDim (torusUpEdge 0)
-              else A.bondDim (torusRightEdge 0))) ℂ)
-              (x z.2 z.1 true) (x (torusOutgoingNeighbor z.1 z.2) z.1 false)
-        refine Finset.prod_congr rfl ?_
-        rintro ⟨r, p⟩ hz
-        exact congrArg
-          (fun Z : GL (Fin (if r then A.bondDim (torusUpEdge 0)
-              else A.bondDim (torusRightEdge 0))) ℂ =>
-            (Z : Matrix
-            (Fin (if r then A.bondDim (torusUpEdge 0)
-              else A.bondDim (torusRightEdge 0)))
-            (Fin (if r then A.bondDim (torusUpEdge 0)
-              else A.bondDim (torusRightEdge 0))) ℂ)
-            (x p r true) (x (torusOutgoingNeighbor r p) r false))
-          (torusNativeIndependentEdgeKernel_uniformBond A hU Q r p)
-  calc
-    stateCoeff B = _ := hC
-    _ = _ := hReindex.symm
-    _ = _ := congrArg
-      (Matrix.piKronecker
-        (fun (_ : TorusVertex width height) (σ : Fin d) x => F (L.symm x) σ) *ᵥ ·) hRp
+  have hC := stateCoeff_eq_piKronecker_mulVec (torusFourLegTensor A hU (fourLegKernelApply A P F))
+    E F (fun p ie => (K p ie : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ))
+    (fourLegKernelApply_eq_sum_incident A hU P F)
+  refine hC.trans ((Matrix.piKronecker_mulVec_reindex_columns (fun _ => L.symm)
+    (fun (_ : TorusVertex width height) (σ : Fin d) x => F x σ) _).symm.trans
+    (congrArg (Matrix.piKronecker _ *ᵥ ·) (funext fun x => ?_)))
+  exact (independentLegEdgeCoefficient_eq_torusNativeProduct A hU K x).trans
+    (congrArg (fun k => independentPortProduct torusOutgoingNeighbor k x)
+      (funext₂ fun r p => congrArg Units.val
+        (torusNativeIndependentEdgeKernel_uniformBond A hU Q r p)))
 
 /-- A translation-invariant injective PEPS vector on a fixed simple torus
 with both periods at least three is represented by a repeated injective tensor

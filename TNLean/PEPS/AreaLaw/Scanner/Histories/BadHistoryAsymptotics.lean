@@ -55,7 +55,6 @@ theorem badChargeRatio_le_radius_cube (S : CollarScan V I) (multiplicity : ℕ)
     (hr : 1 ≤ S.r₀) (hM : C1 * S.n * S.D ≤ S.M) :
     S.badChargeRatio multiplicity ≤
       (117 * Real.exp 1 * multiplicity / (2 * C1)) * (S.r₀ : ℝ) ^ 3 / S.D := by
-  have hnR : (0 : ℝ) < S.n := by exact_mod_cast hn
   have hDR : (0 : ℝ) < S.D := by exact_mod_cast hD
   have hrR : (1 : ℝ) ≤ S.r₀ := by exact_mod_cast hr
   have hMR : (0 : ℝ) < S.M := lt_of_lt_of_le (by positivity) hM

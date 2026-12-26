@@ -27,6 +27,13 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ}
 
+/-- Scaling every tensor letter by `c` multiplies `∑ᵢ Aᵢᴴ Aᵢ` by `‖c‖²`. -/
+private theorem sum_conjTranspose_smul_mul_smul (c : ℂ) (A : MPTensor α (Fin D)) :
+    ∑ i, (c • A i)ᴴ * (c • A i) = (‖c‖ : ℂ) ^ 2 • ∑ i, (A i)ᴴ * A i := by
+  simp only [Matrix.conjTranspose_smul, smul_mul_smul_comm, ← Finset.smul_sum]
+  rw [← Complex.conj_mul']
+  rfl
+
 /-- Scaling an MPS tensor by `c` scales the transfer map by `c * star c`. -/
 theorem transferMap_smul (c : ℂ) {α : Type*} [Fintype α] (A : MPTensor α (Fin D))
     (X : Matrix (Fin D) (Fin D) ℂ) :
@@ -40,53 +47,25 @@ map unchanged. -/
 theorem transferMap_smul_eq_of_norm_eq_one
     (A : MPTensor α (Fin D)) (c : ℂ) (hc : ‖c‖ = 1) :
     Kraus.mapLM (fun i => c • A i) = Kraus.mapLM A := by
-  apply LinearMap.ext
-  intro X
-  rw [transferMap_smul]
-  have hphase : c * starRingEnd ℂ c = 1 := by
-    simpa [Complex.normSq_eq_norm_sq, hc] using Complex.mul_conj c
-  rw [hphase, one_smul]
+  ext1 X
+  rw [transferMap_smul, Complex.mul_conj', hc, Complex.ofReal_one, one_pow, one_smul]
 
 /-- The transfer spectral radius scales by the squared modulus of the tensor scalar. -/
 theorem spectralRadius_transferMap_smul
     (c : ℂ) (A : MPTensor α (Fin D)) :
-    spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM (fun i => c • A i))) =
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM (fun i => c • A i))) =
       (ENNReal.ofNNReal ‖c‖₊) ^ 2 *
-        spectralRadius ℂ
-          ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-            (Kraus.mapLM A)) := by
-  let E := (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-    (Kraus.mapLM A)
-  have hmap :
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM (fun i => c • A i)) =
-        (c * starRingEnd ℂ c) • E := by
-    apply ContinuousLinearMap.ext
-    intro X
-    change Kraus.mapLM (fun i => c • A i) X =
-      (c * starRingEnd ℂ c) • Kraus.mapLM A X
-    exact transferMap_smul c A X
-  rw [hmap]
-  change spectralRadius ℂ ((c * starRingEnd ℂ c) • E) =
-    (ENNReal.ofNNReal ‖c‖₊) ^ 2 * spectralRadius ℂ E
-  rw [spectralRadius_smul, eNorm_eq_nnNorm]
-  rw [nnNorm_mul]
-  have hcstar : ‖starRingEnd ℂ c‖₊ = ‖c‖₊ := nnNorm_star c
-  rw [hcstar, ENNReal.coe_mul, pow_two]
+        spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) := by
+  have h : Kraus.mapLM (fun i => c • A i) = (c * starRingEnd ℂ c) • Kraus.mapLM A :=
+    LinearMap.ext (transferMap_smul c A)
+  rw [h, map_smul, spectralRadius_smul, eNorm_eq_nnNorm, nnNorm_mul, RCLike.nnNorm_conj,
+    ENNReal.coe_mul, pow_two]
 
 /-- Unit-norm scaling preserves left-canonical normalization. -/
 theorem leftCanonical_smul_of_norm_one (c : ℂ) (hc : ‖c‖ = 1)
     (A : MPTensor α (Fin D)) (hA : ∑ i : α, (A i)ᴴ * (A i) = 1) :
     ∑ i : α, (c • A i)ᴴ * (c • A i) = 1 := by
-  simp only [Matrix.conjTranspose_smul]
-  simp_rw [smul_mul_smul_comm]
-  rw [← Finset.smul_sum, hA]
-  have hsc : (star c : ℂ) * c = 1 := by
-    simpa [Complex.normSq_eq_norm_sq, hc] using
-      (Complex.normSq_eq_conj_mul_self (z := c)).symm
-  rw [hsc, one_smul]
+  rw [sum_conjTranspose_smul_mul_smul, hA, hc, Complex.ofReal_one, one_pow, one_smul]
 
 /-- If both `A` and its scalar multiple are left-canonical, then the scalar has
 unit norm.
@@ -97,27 +76,10 @@ left-canonical equations force the proportionality scalar to be a phase. -/
 theorem norm_eq_one_of_leftCanonical_smul [NeZero D] (c : ℂ) (A : MPTensor α (Fin D))
     (hA : IsLeftCanonical A) (hcA : IsLeftCanonical (fun i => c • A i)) :
     ‖c‖ = 1 := by
-  unfold IsLeftCanonical at hA hcA
-  have hscaled : (star c * c) • (1 : Matrix (Fin D) (Fin D) ℂ) = 1 := by
-    calc
-      (star c * c) • (1 : Matrix (Fin D) (Fin D) ℂ)
-          = (star c * c) • ∑ i : α, (A i)ᴴ * A i := by rw [hA]
-      _ = ∑ i : α, (c • A i)ᴴ * (c • A i) := by
-        simp only [Matrix.conjTranspose_smul]
-        simp_rw [smul_mul_smul_comm]
-        rw [← Finset.smul_sum]
-      _ = 1 := hcA
-  have hentry :=
-    congrArg (fun M : Matrix (Fin D) (Fin D) ℂ => M 0 0) hscaled
-  have hstar_mul : star c * c = 1 := by
-    simpa [Matrix.smul_apply] using hentry
-  have hnormSq : star c * c = (↑(‖c‖ ^ 2) : ℂ) := by
-    simpa [Complex.normSq_eq_norm_sq] using
-      (Complex.normSq_eq_conj_mul_self (z := c)).symm
-  have hsq_complex : ((‖c‖ ^ 2 : ℝ) : ℂ) = 1 := by
-    rw [← hnormSq, hstar_mul]
-  have hsq_real : ‖c‖ ^ 2 = 1 := Complex.ofReal_injective hsq_complex
-  nlinarith [norm_nonneg c]
+  have h : (‖c‖ : ℂ) ^ 2 = 1 := by
+    simpa using congrFun₂ ((congrArg _ hA).symm.trans
+      ((sum_conjTranspose_smul_mul_smul c A).symm.trans hcA)) 0 0
+  exact (pow_eq_one_iff_of_nonneg (norm_nonneg c) two_ne_zero).1 (by exact_mod_cast h)
 
 /-- Appendix-A scalar normalization in the form used after product-one phase
 extraction.

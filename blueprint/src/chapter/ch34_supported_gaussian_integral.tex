@@ -1,5 +1,9 @@
 \section{A supported Gaussian integral}
 
+\begin{tntensors}
+    \tndefine{\points}[2]{ : point, gray, size=.35 \at (x,y) \for x=1..#1, y=1..#2 }   % sites of the square lattice
+\end{tntensors}
+
 \begin{lemma}[Supported Gaussian approximation]
     \label{thm:area_supported_gaussian_integral}
     \lean{ManyBody.PlaneInteraction.exists_supported_gaussian_integral,
@@ -15,7 +19,11 @@
     let $H$ be any Hermitian operator on the same space.
     Suppose that $W$ acts on $Q\subseteq\Lambda$ and that $D=H'-H$
     acts on $Z\subseteq\Lambda$. For each integer $l\geq0$, put
-    $B=N_l(Q\cup Z)$, where distance is measured in the induced graph.
+    $B=N_l(Q\cup Z)$, where distance is measured in the induced graph; for $l=1$,
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ "$B$" \at (.2,4) \\ : blue \face (1.5,4),(3,5.5),(4,5.5),(5.5,4),(6,4.5),(7,4.5),(8.5,3),(7,1.5),(6,1.5),(4.5,3),(4,2.5),(3,2.5) \\ \points{9}{6} \\
+            : point, red, size=.6 \at (3,4), (4,4) \\ : point, orange, size=.6 \at (6,3), (7,3) \\ "$Q$" \at (3.5,3.5) \\ "$Z$" \at (6.5,2.5) } \]
+    \end{tnmath}
     There is a differentiable path $U$ such that
     \begin{align*}
         U(0)  & =1,                            \\
@@ -46,17 +54,15 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_region_localization,thm:qc_supported_gaussian_projection_bounds,def:area_graph_ball_localization_constants}
-    Take constants $C,v,c$ from Lemma~\ref{thm:area_region_localization}
-    with $C,v\ge0$; when $J\ge0$, take $2C_0(R)$, $v(R,J)$ and $1/2$.
-    Both $W$ and $D$ act on $Q\cup Z$. Regional localization on
-    $B=N_l(Q\cup Z)$ gives the projection estimates with
+    For $J\ge0$ take $C=2C_0(R)$, $v=v(R,J)$ and $c=1/2$ from Lemma~\ref{thm:area_region_localization}. As
+    $W$ and
+    $D$ act on $Q\cup Z$, the projection estimates hold with
     \begin{align}
         \varepsilon_o & =C|\Lambda|e^{vT-cl},\notag      \\
         \varepsilon_g & =\|D\|C|\Lambda|e^{vT-cl}.\notag
     \end{align}
-    Apply Lemma~\ref{thm:qc_supported_gaussian_projection_bounds} with all
-    three regions equal to $B$. It constructs the required path before
-    $\eta,T$, and gives the support and norm assertions. Its error bound is
+    Apply Lemma~\ref{thm:qc_supported_gaussian_projection_bounds} with all three regions $B$; its path precedes $\eta,T$, its
+    error is
     \begin{align}
         \|W\|(\varepsilon_o+T\varepsilon_g)
          & =\|W\|C|\Lambda|(1+\|D\|T)e^{vT-cl}.\notag

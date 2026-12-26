@@ -1,0 +1,122 @@
+\chapter{Ordered transverse ferromagnets in fixed dimension}
+\label{ch:ferromagnetic_mtp2_area_law}
+
+The model assumption in this chapter allows a proof in every fixed
+dimension, including three. The proof uses the order on the individual
+spin levels. It imposes a gap on the full Hamiltonian only.
+The accompanying note in \texttt{docs/new-results/ferromagnetic-mtp2-area-law.md}
+gives the finite information inequality, the comparison with Aizenman
+and Warzel (2025), and examples showing the role of the assumptions.
+
+\begin{definition}[Ordered transverse ferromagnet]
+    \label{def:transverse_ferromagnet}
+    \lean{ManyBody.Ferromagnet.Transition, ManyBody.Ferromagnet.Transition.onSite,
+        ManyBody.Ferromagnet.IsTransverseFerromagnet,
+        ManyBody.Ferromagnet.SpinModel, ManyBody.Ferromagnet.SpinModel.interaction,
+        ManyBody.Ferromagnet.SpinModel.ising, ManyBody.Ferromagnet.SpinModel.spinS}
+    \leanok
+    Each site carries a finite ordered basis. The diagonal energy $D$ is
+    submodular. Each transverse term joins adjacent levels on a single
+    site with nonpositive real matrix elements. Thus $-H$ is a diagonal
+    supermodular potential plus nonnegative tridiagonal transitions with
+    zero diagonal. For instance, take
+    \[
+        D(x)=\sum_i U_i(x_i)-\sum_k J_k f_{s_k}(x_{s_k})f_{t_k}(x_{t_k})
+    \]
+    with arbitrary $U_i$, nonnegative $J_k$ and increasing $f_i$.
+\end{definition}
+
+\begin{lemma}[From coefficients to a physical interaction]
+    \label{lem:transverse_ferromagnet_interaction}
+    \lean{ManyBody.Ferromagnet.unary_field, ManyBody.Ferromagnet.ferromagnetic_pair,
+        ManyBody.Ferromagnet.Transition.binary_matrix,
+        ManyBody.Ferromagnet.SpinModel.flip_supported,
+        ManyBody.Ferromagnet.SpinModel.hermitian,
+        ManyBody.Ferromagnet.SpinModel.isTransverseFerromagnet}
+    \leanok
+    \uses{def:transverse_ferromagnet}
+    The displayed pair potential with symmetric nonnegative rates between
+    successive levels gives a supported interaction with Hermitian terms
+    in the stated class. This includes transverse Ising and spin $S$.
+\end{lemma}
+\begin{proof}\leanok
+    One-site functions are modular. The supermodularity difference of $f(x_s)g(x_t)$, with $f$ and $g$ increasing,
+    is zero or the product of two nonnegative increments. A transition at site $i$ neither changes nor sees the other
+    spins.
+\end{proof}
+
+\begin{lemma}[Ground projection and entropy]
+    \label{lem:transverse_ferromagnet_entropy}
+    \lean{ManyBody.Ferromagnet.Transition.onSite_generates,
+        ManyBody.Ferromagnet.IsTransverseFerromagnet.generates,
+        ManyBody.Ferromagnet.IsTransverseFerromagnet.ground_mtp2,
+        ManyBody.Ferromagnet.IsTransverseFerromagnet.born_mtp2,
+        ManyBody.Ferromagnet.IsTransverseFerromagnet.outer_eq,
+        ManyBody.Ferromagnet.IsTransverseFerromagnet.entropy_le}
+    \leanok
+    \uses{def:transverse_ferromagnet}
+    For a unique gapped ground vector the Born probabilities are
+    multivariate totally positive of order two (MTP$_2$), and taking
+    entrywise absolute values leaves the ground projection unchanged.
+    If $s,t$ run through separating binary lattice homomorphisms on the
+    two registers, the entropy in nats satisfies
+    \[
+      S(\rho_A)\le 2\sqrt{2}\sum_{s,t}
+                  \sqrt{\operatorname{Cov}(s,t)} .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    A short Euler step of a tridiagonal transition has nonnegative ordered $2\times2$ minors: two crossing nonzero
+    entries exchange consecutive levels, and the diagonal entries dominate their product. MTP$_2$ passes to
+    products, Lie product limits and the ground projection, whose diagonal is the Born law and whose entries are
+    nonnegative. The bound is the one for finite MTP$_2$ laws in QICLean.
+\end{proof}
+
+\begin{theorem}[Uniform edge area law]
+    \label{thm:transverse_ferromagnet_area}
+    \lean{ManyBody.Ferromagnet.crossCov_eq,
+        ManyBody.Ferromagnet.norm_bitProjection_le,
+        ManyBody.Ferromagnet.sum_exp_cross_le,
+        ManyBody.Ferromagnet.uniform_area_law_of_observations,
+        ManyBody.Ferromagnet.cutOrderIso, ManyBody.Ferromagnet.threshold_supported,
+        ManyBody.Ferromagnet.uniform_area_law,
+        ManyBody.Ferromagnet.box_area_law, ManyBody.Ferromagnet.SpinModel.box_area_law,
+        ManyBody.Ferromagnet.torus_area_law}
+    \leanok
+    \uses{def:transverse_ferromagnet}
+    Fix the dimension, a bound on the number of levels at a site, a
+    finite range, a bound on the sum of incident term norms and a positive
+    gap lower bound. There exists $K$ such that in every nonempty open
+    box or rectangular discrete torus, for every such interaction with
+    Hermitian terms and a unique ground state with this gap, and for every
+    region $A$, the ground-state entropy in bits is at most
+    $K|\partial A|$. The boundary counts undirected edges crossing the cut.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:transverse_ferromagnet_interaction,lem:transverse_ferromagnet_entropy}
+    In Lemma~\ref{lem:transverse_ferromagnet_entropy} take the thresholds of the single sites for $s,t$. Their
+    covariances are connected correlations of one-site projections and decay exponentially by the gap. Charge each
+    crossing pair to a boundary edge: as spheres grow polynomially, the square roots have a uniformly bounded sum per
+    edge. This holds on every connected graph of polynomial growth with uniform locality parameters.
+\end{proof}
+
+\begin{lemma}[Limits of the spin-order argument]
+    \label{lem:transverse_ferromagnet_obstructions}
+    \lean{ManyBody.Ferromagnet.potts_not_supermodular,
+        ManyBody.Ferromagnet.phaseVector, ManyBody.Ferromagnet.phase_unit,
+        ManyBody.Ferromagnet.phase_born, ManyBody.Ferromagnet.phase_mtp2,
+        ManyBody.Ferromagnet.phase_cov_zero, ManyBody.Ferromagnet.phase_reduced,
+        ManyBody.Ferromagnet.phase_entropy, ManyBody.Ferromagnet.phase_violates_bound}
+    \leanok
+    For three or more ordered colors the ferromagnetic Potts bond
+    $J\mathbf{1}_{x=y}$ with $J>0$ fails supermodularity. Also, a joint
+    phase can violate the finite entropy bound even with a uniform Born law.
+\end{lemma}
+\begin{proof}\leanok
+    For $a<b<c$ the meet $(a,b)$ and the join $(b,c)$ of $(a,c)$ and $(b,b)$ are both off the diagonal. For the
+    second assertion take
+    \begin{tnmath}
+        \[ \circuit{ |+\rangle & \bullet & \\ |+\rangle & \bullet & } = \tfrac12\bigl(|00\rangle+|01\rangle+|10\rangle-|11\rangle\bigr). \]
+    \end{tnmath}
+    Its Born law is uniform, so the covariance is zero, but the reduced state is $\Id/2$.
+\end{proof}

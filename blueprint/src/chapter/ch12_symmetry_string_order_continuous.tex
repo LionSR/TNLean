@@ -3,13 +3,14 @@
 
 The infinitesimal condition in
 \cite[lines~331--359]{PerezGarcia2008StringOrder} is
-$M(H)=[E,H\otimes\Id-\Id\otimes\overline H]=0$ for Hermitian $H$.
-Every scalar Hermitian matrix belongs to this kernel. Here an effective
-generator means $H\notin\C\Id$; as suggested by
-\cite[lines~291--296]{PerezGarcia2008StringOrder},
-Lemma~\ref{thm:continuous_generator_string_order} proves that such a
-generator produces a nonscalar physical symmetry and string order with
-identity endpoints. Conversely, a continuous family of symmetries whose
+$M(H)=[E,H\otimes\Id-\Id\otimes\overline H]=0$ for Hermitian $H$:
+\begin{tnmath}
+    \[ \tn{ H & A \\ - & \bar A } - \tn{ - & A \\ \bar H & \bar A } = \tn{ A & H \\ \bar A & - } - \tn{ A & - \\ \bar A & \bar H } \]
+\end{tnmath}
+Every scalar Hermitian matrix satisfies this. A generator is effective if $H\notin\C\Id$; as suggested by
+\cite[lines~291--296]{PerezGarcia2008StringOrder}, it
+produces a nonscalar physical symmetry and string order with
+identity endpoints (Lemma~\ref{thm:continuous_generator_string_order}). Conversely, a continuous family of symmetries whose
 virtual unitaries are not all scalar yields an effective generator
 (Lemma~\ref{thm:continuous_symmetry_criterion}).
 
@@ -20,14 +21,11 @@ virtual unitaries are not all scalar yields an effective generator
     \leanok
     \uses{def:mps_tensor}
     For $A=\{A^i\}_{i=0}^{d-1}$, let $F:\C^d\to\C^{D\times D}$
-    have column $i$ equal to the row-vectorization of $A^i$:
-    \begin{align}
-        F_{(a,b),i} & =(A^i)_{ab},\notag                      \\
-        E           & =\sum_i A^i\otimes\overline{A^i},\notag \\
-        L_H         & =H\otimes\Id-\Id\otimes\overline H.
-        \label{eq:symmetry_row_generator}
-    \end{align}
-    The row-vectorization convention is $(\opvec_r X)_{(a,b)}=X_{ab}$.
+    have column $i$ equal to the row-vectorization of $A^i$, $(\opvec_r X)_{(a,b)}=X_{ab}$, and let
+    \begin{tnmath}
+        \[ F_{(a,b),i} = \tn{ A : left=a, up=i, right=b }, \qquad E = \tn{ A \\ \bar A }, \qquad
+            L_H = \tn{ H \\ - } - \tn{ - \\ \bar H }. \]
+    \end{tnmath}
     Thus $E\opvec_r X=\opvec_r\E_A(X)$.
 \end{definition}
 
@@ -40,12 +38,13 @@ virtual unitaries are not all scalar yields an effective generator
         MPSTensor.mul_rowAdjointGenerator_apply}
     \leanok
     \uses{def:row_kraus_generator}
-    The Choi Gram matrix $G=FF^\dagger$ and the transfer matrix $E$ have
-    different index pairings. For all virtual indices $a,b,c,e$,
-    \begin{align}
-        G_{(a,b),(c,e)} & =E_{(a,c),(b,e)}.
-        \label{eq:symmetry_gram_realignment}
-    \end{align}
+    The Choi Gram matrix $G=FF^\dagger$ and the transfer matrix $E$ are
+    one contraction, read from above to below or from left to right:
+    \begin{tnmath}
+        \begin{equation}
+            G_{(a,b),(c,e)} = \tn{ A : left=a, right=b \\ \bar A : left=c, right=e } = E_{(a,c),(b,e)} \label{eq:symmetry_gram_realignment}
+        \end{equation}
+    \end{tnmath}
     If $H=H^\dagger$, their commutators satisfy
     \begin{align}
         [L_H,G]_{(a,b),(c,e)} & =[L_H,E]_{(a,c),(b,e)}.
@@ -54,22 +53,11 @@ virtual unitaries are not all scalar yields an effective generator
     Consequently $[L_H,E]=0$ if and only if $[L_H,FF^\dagger]=0$.
 \end{lemma}
 \begin{proof}\leanok
-    In (\ref{eq:symmetry_gram_realignment}), expanding the Gram product gives
-    $G_{(a,b),(c,e)}=\sum_i(A^i)_{ab}\overline{(A^i)_{ce}}$.
-    For any doubled matrix $X$ and pair indices $p,q$, the two actions of
-    $L_H$ are
-    \begin{align}
-        (L_HX)_{(a,b),q}
-         & =\sum_r H_{ar}X_{(r,b),q}
-        -\sum_r\overline{H_{br}}X_{(a,r),q},\notag \\
-        (XL_H)_{p,(c,e)}
-         & =\sum_r X_{p,(r,e)}H_{rc}
-        -\sum_r X_{p,(c,r)}\overline{H_{re}}.
-        \notag
-    \end{align}
-    Substituting (\ref{eq:symmetry_gram_realignment}) and
-    $\overline{H_{br}}=H_{rb}$ into the difference of these sums yields
-    (\ref{eq:symmetry_commutator_realignment}). Realignment permutes the
+    Both sides of (\ref{eq:symmetry_commutator_realignment}) are the same four contractions, with $\overline{H_{br}}=H_{rb}$:
+    \begin{tnmath}
+        \[ \tn{ H & A \\ - & \bar A } - \tn{ A & H \\ \bar A & - } - \tn{ - & A \\ \bar H & \bar A } + \tn{ A & - \\ \bar A & \bar H } \]
+    \end{tnmath}
+    Realignment permutes the
     four indices, so the two commutators vanish simultaneously.
 \end{proof}
 
@@ -93,16 +81,14 @@ virtual unitaries are not all scalar yields an effective generator
     If $H=H^\dagger$, then $L_H=L_H^\dagger$ and
     $(L_HF)_{(a,b),i}=(HA^i-A^iH)_{ab}$.
     Hence $FK_0=L_HF$ implies
-    $\sum_j(K_0^{\top})_{ij}A^j=HA^i-A^iH$ for every $i$.
+    \begin{tnmath}
+        \[ \tn{ K_0^\top \\ A } = \tn{ H & A } - \tn{ A & H } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The first identity in (\ref{eq:symmetry_row_actions}) is matrix
-    multiplication with $(K_0^\top)_{ij}=(K_0)_{ji}$.
-    The second expands as
-    $\sum_{c,e}V_{ac}(A^i)_{ce}\overline{V_{be}}$.
-    In the second tensor-factor action,
-    $\overline{H_{be}}=H_{eb}$ yields the infinitesimal identity.
-    Taking adjoints of the tensor factors gives $L_H^\dagger=L_H$.
+    We have $(K_0^\top)_{ij}=(K_0)_{ji}$, and
+    $\sum_{c,e}V_{ac}(A^i)_{ce}\overline{V_{be}}=(VA^iV^\dagger)_{ab}$. In the action of $L_H$ on the second factor
+    $\overline{H_{be}}=H_{eb}$.
 \end{proof}
 
 \begin{lemma}[One Hermitian generator for the physical action]
@@ -112,74 +98,35 @@ virtual unitaries are not all scalar yields an effective generator
     \leanok
     \uses{def:row_kraus_generator,def:condC1}
     Let $H=H^\dagger$ and $[L_H,E]=0$. There is a Hermitian physical
-    matrix $K$ such that, for every physical index $i$ and real $t$,
-    \begin{align}
-        \sum_jK_{ij}A^j     & =HA^i-A^iH,\notag     \\
-        \sum_j u(t)_{ij}A^j & =V(t)A^iV(t)^\dagger,
-        \label{eq:symmetry_continuous_covariance}
-    \end{align}
-    where $u(t)=e^{itK}$ and $V(t)=e^{itH}$. Both paths are continuous
+    matrix $K$ such that, for every real $t$, with $u(t)=e^{itK}$ and $V(t)=e^{itH}$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ K : gate, yellow \\ A } = \tn{ H & A } - \tn{ A & H }, \qquad\qquad \tn{ u(t) \\ A } = \tn{ V(t) & A & V(t)^\dagger }
+            \label{eq:symmetry_continuous_covariance}
+        \end{equation}
+    \end{tnmath}
+    Both paths are continuous
     unitary representations of $(\R,+)$.
-    The construction allows arbitrary linear dependence among the $A^i$.
-
-    The physical operation $u(t)$ on the open physical leg equals the two
-    virtual operations $V(t)$ and $V(t)^\dagger$:
-    % Formula/source: (eq:symmetry_continuous_covariance), the exponential
-    % specialization of C1 in Papers/0802.0447/StringOrder-v10.tex,
-    % lines 331--359: sum_j u(t)_{ij} A^j = V(t) A^i V(t)^dagger.
-    % Ink-to-index map: i is open above u(t) on the left and above A on
-    % the right. The physical bond u(t)--A sums j. The west/east outer
-    % legs carry the free matrix indices a,b on each side.
-    % Contracted legs: one physical bond on the left; the two virtual
-    % gauge bonds on the right. Both sides are rank-three local tensors.
-    % Boundary signature: virtual-west=1 | virtual-east=1 |
-    % physical-up=1 | physical-down=0 on both sides.
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={op,ket}, cols=1]
-            \tn[species=operator, label pos=w, ports={90:physical:$i$}]{u(t)} \\
-            \tn[label pos=s, ports={180:virtual, 0:virtual}]{A}
-        \end{tenkz}
-        =
-        \begin{tenkz}[boundary=open]
-            \tn[skin=ring]{V(t)} & \tn[ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{V(t)^\dagger}
-        \end{tenkz}.
-    \end{tenkzequation}
+    The $A^i$ may be linearly dependent.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:row_transfer_gram_realignment,thm:row_physical_virtual_actions}
-    By Lemma~\ref{thm:row_transfer_gram_realignment}, $L_H$ commutes
-    with $G=FF^\dagger$. The Hermitian lift criterion of the companion
-    quantum-channel volume~\cite[``Hermitian intertwiners of rectangular
-        matrices'']{QICLean2026Blueprint} gives
+    As $L_H$ commutes with $G=FF^\dagger$ (Lemma~\ref{thm:row_transfer_gram_realignment}), the Hermitian lift
+    criterion~\cite[``Hermitian intertwiners of rectangular matrices'']{QICLean2026Blueprint} gives
     \begin{align}
         K_0 & =F^\dagger G^+L_HF,
             & K_0^\dagger         & =K_0,
             & FK_0                & =L_HF.
         \label{eq:symmetry_supported_generator}
     \end{align}
-    With $K=K_0^\top$, Lemma~\ref{thm:row_physical_virtual_actions}
-    gives the infinitesimal relation, and $K$ inherits Hermiticity from $K_0$.
-    Intertwining passes to powers and then to the exponential series:
-    \begin{align}
+    With $K=K_0^\top$ Lemma~\ref{thm:row_physical_virtual_actions} gives the infinitesimal relation, and the exponential
+    series~\cite[``Hermitian exponential paths'']{QICLean2026Blueprint}
+    \begin{align*}
         Fe^{itK_0}     & =e^{itL_H}F
-        =(e^{itH}\otimes\overline{e^{itH}})F,\notag \\
-        e^{itK_0^\top} & =(e^{itK_0})^\top.
-        \notag
-    \end{align}
-    By the tensor-exponential identity of
-    \cite[``Hermitian exponential paths'']{QICLean2026Blueprint},
-    applying (\ref{eq:symmetry_row_actions}) yields
-    (\ref{eq:symmetry_continuous_covariance}).
-    The same exponential identities give continuity, unitarity, and the
-    group laws for all real parameters.
-
-    The support convention in (\ref{eq:symmetry_supported_generator}) is
-    $K_0|_{\ker F}=0$. For the physical generator this becomes
-    $K|_{\overline{\ker F}}=0$: if $Fv=0$, then
-    $K\overline v=\overline{K_0v}=0$.
-    Thus $u(t)$ is the identity on $\overline{\ker F}$.
+        =(e^{itH}\otimes\overline{e^{itH}})F, &
+        e^{itK_0^\top} & =(e^{itK_0})^\top,
+    \end{align*}
+    so (\ref{eq:symmetry_row_actions}) yields (\ref{eq:symmetry_continuous_covariance}).
 \end{proof}
 
 \begin{lemma}[Scalar physical commutator rigidity]
@@ -190,18 +137,15 @@ virtual unitaries are not all scalar yields an effective generator
     Suppose $\E_A(\Id)=\Id$, $\E_A^*(\Lambda)=\Lambda$,
     $\tr\Lambda=1$, and every fixed matrix of $\E_A$ is scalar.
     If $HA^i-A^iH=cA^i$ for every $i$, then $c=0$ and $H\in\C\Id$.
-    Neither $H$ nor $\Lambda$ needs to be Hermitian for this assertion.
 \end{lemma}
 \begin{proof}\leanok
-    Multiplying each commutator by $(A^i)^\dagger$ and summing gives
-    \begin{align}
-        H-\E_A(H)
-         & =\sum_i(HA^i-A^iH)(A^i)^\dagger=c\Id.
-        \notag
-    \end{align}
-    Stationarity implies $\tr(\Lambda\E_A(H))=\tr(\Lambda H)$.
-    Taking the $\Lambda$-weighted trace therefore gives $0=c\tr\Lambda=c$.
-    Hence $H$ is fixed by $\E_A$ and is scalar by hypothesis.
+    Multiplying each commutator by $(A^i)^\dagger$ and summing gives $H-\E_A(H)=c\Id$:
+    \begin{tnmath}
+        \[ H-\E_A(H) = \tn{ H & A & ) \\ - & \bar A & } - \tn{ A & H) \\ \bar A & } = c\,\tn{ A & ) \\ \bar A & } = c\,\tn{ ) } \]
+    \end{tnmath}
+    By stationarity $\tr(\Lambda\E_A(H))=\tr(\Lambda H)$, so
+    the $\Lambda$-weighted trace gives $0=c\tr\Lambda=c$.
+    Hence $H$ is fixed by $\E_A$ and is scalar.
 \end{proof}
 
 \begin{lemma}[Complex string limit with identity endpoints]
@@ -212,7 +156,10 @@ virtual unitaries are not all scalar yields an effective generator
     Let $D>0$, let $\E_A$ be irreducible and peripheral-primitive, and
     suppose $\E_A(\Id)=\Id$, $\Lambda>0$, $\tr\Lambda=1$, and
     $\E_A^*(\Lambda)=\Lambda$.
-    If $V$ is unitary and $\sum_j u_{ij}A^j=VA^iV^\dagger$ for every $i$,
+    If $V$ is unitary and
+    \begin{tnmath}
+        \[ \tn{ u \\ A } = \tn{ V & A & V^\dagger }, \]
+    \end{tnmath}
     then the complex correlator itself converges:
     \begin{align}
         S_N(\Id,\Id,u)
@@ -221,22 +168,19 @@ virtual unitaries are not all scalar yields an effective generator
         =|\tr(\Lambda V)|^2.
         \label{eq:symmetry_identity_endpoint_limit}
     \end{align}
-    No additional invariance assumption on $\Lambda$ is required.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_string_phase_retaining_asymptotics}
-    Applying Lemma~\ref{thm:physical_string_phase_retaining_asymptotics}
-    with $x=y=\Id$ and phase $\mu=1$ gives the asymptotics. Since $\E_1=\E_A$,
-    unitality and stationarity give
-    \begin{align}
-        \alpha_{\Id} & =\tr(\Lambda V^\dagger),\notag       \\
-        \beta_{\Id}  & =\tr(\Lambda\E_A(V))=\tr(\Lambda V).
-        \notag
-    \end{align}
-    Hermiticity of $\Lambda$ and trace cyclicity imply
+    Only the virtual unitaries at the ends of the string remain:
+    \begin{tnmath}
+        \begin{align*}
+            S_N & = \tn{ (\Lambda : tall=3 & A & A & \cdots & A & A & ) : tall=3 \\ & | & u & \cdots & u & | & \\ & \bar A & \bar A & \cdots & \bar A & \bar A & } \\
+             & = \tn{ (\Lambda & A & V & A & \cdots & A & V^\dagger & A & ) \\ & \bar A & - & \bar A & \cdots & \bar A & - & \bar A & }
+                \longrightarrow \tn[trace]{ \Lambda & V }\;\tn[trace]{ \Lambda & V^\dagger }
+        \end{align*}
+    \end{tnmath}
+    by Lemma~\ref{thm:physical_string_phase_retaining_asymptotics} with $x=y=\Id$ and $\mu=1$. As $\Lambda=\Lambda^\dagger$,
     $\tr(\Lambda V^\dagger)=\overline{\tr(\Lambda V)}$.
-    The factor $\mu^N$ is identically one, so no phase adjustment occurs
-    in (\ref{eq:symmetry_identity_endpoint_limit}).
 \end{proof}
 
 \begin{lemma}[Nonvanishing trace near the identity]
@@ -248,8 +192,7 @@ virtual unitaries are not all scalar yields an effective generator
     some neighborhood of zero.
 \end{lemma}
 \begin{proof}\leanok
-    The function $t\mapsto\tr(\Lambda V(t))$ is continuous at zero and
-    has value $1$ there. The complement of $\{0\}$ is open in $\C$.
+    The function $t\mapsto\tr(\Lambda V(t))$ is continuous at zero with value $1$ there.
 \end{proof}
 
 \begin{lemma}[Effective continuous generators give physical string order]
@@ -280,26 +223,11 @@ virtual unitaries are not all scalar yields an effective generator
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:continuous_physical_generator,thm:scalar_physical_commutator_rigidity,thm:physical_block_order_pure_canonical,thm:virtual_path_trace_nonzero,thm:identity_endpoint_complex_limit}
-    Lemma~\ref{thm:continuous_physical_generator} provides the Hermitian
-    generator $K$.
-    Purity makes every fixed matrix scalar. If $K=c\Id$, the
-    infinitesimal relation in (\ref{eq:symmetry_continuous_covariance})
-    becomes $HA^i-A^iH=cA^i$ for every $i$.
-    Lemma~\ref{thm:scalar_physical_commutator_rigidity} would force
-    $H\in\C\Id$, a contradiction. Thus $K$ is nonscalar.
-
-    The nonscalar-exponential theorem in
-    \cite[``Hermitian exponential paths'']{QICLean2026Blueprint} gives
-    $u(t)\notin\C\Id$ throughout a punctured neighborhood of zero.
-    Lemma~\ref{thm:virtual_path_trace_nonzero} gives
-    $\tr(\Lambda V(t))\ne0$ in a neighborhood of zero.
-    Canonical purity implies irreducibility and peripheral primitivity,
-    as in Lemma~\ref{thm:physical_block_order_pure_canonical}.
-    Intersecting the two neighborhoods and applying
-    Lemma~\ref{thm:identity_endpoint_complex_limit} yields
-    (\ref{eq:symmetry_continuous_string_limit}). Taking absolute values
-    gives the positive limiting magnitude required for physical string
-    order, with the same fixed operators $x=y=\Id$.
+    Take $K$ from Lemma~\ref{thm:continuous_physical_generator}. If $K=c\Id$, then $HA^i-A^iH=cA^i$ and, as purity makes fixed matrices
+    scalar, $H\in\C\Id$ by Lemma~\ref{thm:scalar_physical_commutator_rigidity}, a contradiction. So for small $t\neq0$, $u(t)\notin\C\Id$
+    \cite[``Hermitian exponential paths'']{QICLean2026Blueprint} and $\tr(\Lambda V(t))\ne0$
+    (Lemma~\ref{thm:virtual_path_trace_nonzero}). Lemmas~\ref{thm:physical_block_order_pure_canonical}
+    and~\ref{thm:identity_endpoint_complex_limit} give (\ref{eq:symmetry_continuous_string_limit}).
 \end{proof}
 
 \begin{lemma}[Tangent generator of nonscalar virtual unitaries]
@@ -308,31 +236,26 @@ virtual unitaries are not all scalar yields an effective generator
         MPSTensor.commute_kronecker_rowTransferMatrix}
     \leanok
     \uses{def:row_kraus_generator}
-    If $u$ and $V$ are unitary, $|\mu|=1$, and
-    $\sum_ju_{ij}A^j=\mu VA^iV^\dagger$ for every $i$, then
-    $[V\otimes\overline V,E]=0$.
+    If $u$ and $V$ are unitary and $|\mu|=1$, then
+    \begin{tnmath}
+        \[ \tn{ u \\ A } = \mu\,\tn{ V & A & V^\dagger } \qquad\Longrightarrow\qquad
+            \tn{ V & A \\ \bar V & \bar A } = \tn{ A & V \\ \bar A & \bar V }, \]
+    \end{tnmath}
+    that is, $[V\otimes\overline V,E]=0$.
     Let $V_n\to\Id$ be nonscalar unitary matrices with
     $[V_n\otimes\overline{V_n},E]=0$. Then there is a Hermitian
     $H\notin\C\Id$ with $[L_H,E]=0$.
 \end{lemma}
 \begin{proof}\leanok
-    The first assertion holds because $\sum_i u_{ij}\overline{u_{ij'}}
-        =\delta_{jj'}$, so that $E$ is the same for the letters
-    $\sum_ju_{ij}A^j$ and $A^i$.
-    For the second, multiply $V_n$ by a phase such that $\tr V_n>0$; this
-    phase tends to $1$. Put $X_n=V_n-\Id$, which is not zero. Unitarity and
-    the commutation relation become
+    In the first claim $u$ and the phases cancel. For the second, multiply $V_n$ by phases, which tend to $1$, such that $\tr V_n>0$. For
+    $X_n=V_n-\Id\neq0$
     \begin{align}
         X_n+X_n^\dagger+X_nX_n^\dagger & =0,\notag \\
         [X_n\otimes\Id+\Id\otimes\overline{X_n}
         +X_n\otimes\overline{X_n},E]   & =0.\notag
     \end{align}
-    Let $Y$ be a limit point of $X_n/\|X_n\|$. The quadratic terms divided
-    by $\|X_n\|$ tend to zero, so $Y=-Y^\dagger$ and
-    $[Y\otimes\Id+\Id\otimes\overline Y,E]=0$. Since $\tr X_n$ is real,
-    $\tr Y$ is real; it is also imaginary, hence zero. Put $H=-iY$. It is
-    Hermitian, satisfies $[L_H,E]=0$, and is traceless and nonzero, hence
-    not scalar.
+    A limit point $Y$ of $X_n/\|X_n\|$ has $Y=-Y^\dagger$ and $[Y\otimes\Id+\Id\otimes\overline Y,E]=0$, with real, hence zero trace. So
+    $H=-iY\neq0$ is Hermitian and not scalar.
 \end{proof}
 
 \begin{lemma}[Criterion for continuous symmetries]
@@ -347,7 +270,9 @@ virtual unitaries are not all scalar yields an effective generator
               $t\in\R$, with $u(0)=\Id$, that leaves every reduced density
               matrix $\varrho_N(A,\Lambda)$ invariant under $u(t)^{\otimes N}$, and for some $t$ there are
               a unitary $V\notin\C\Id$ and $|\mu|=1$ with
-              $\sum_ju(t)_{ij}A^j=\mu VA^iV^\dagger$ for every $i$.
+              \begin{tnmath}
+                  \[ \tn{ u(t) \\ A } = \mu\,\tn{ V & A & V^\dagger }. \]
+              \end{tnmath}
     \end{enumerate}
     This is the criterion of
     \cite[lines~352--359]{PerezGarcia2008StringOrder}. The condition that $V$
@@ -357,20 +282,10 @@ virtual unitaries are not all scalar yields an effective generator
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:continuous_generator_string_order,thm:tangent_generator_of_virtual_unitaries,thm:pure_canonical_string_order_tfae,lem:pgwsvc08_twisted_spectral_radius}
-    Given $H$, take $u(t)=e^{itK}$ from
-    Lemma~\ref{thm:continuous_generator_string_order}; the virtual unitary
-    $e^{itH}$ is not scalar for small $t\neq0$, and the intertwining relation
-    gives invariance of the reduced densities.
+    Given $H$, take $u(t)=e^{itK}$ from Lemma~\ref{thm:continuous_generator_string_order}; $e^{itH}$ is not scalar for small $t\neq0$.
 
-    Conversely, by Theorem~\ref{thm:pure_canonical_string_order_tfae} invariance gives for each $t$ a unitary $V(t)$ and a phase
-    $\mu(t)$ with $\sum_ju(t)_{ij}A^j=\mu(t)V(t)A^iV(t)^\dagger$, and $V(t)$ is
-    unique up to a phase. Let $S$ be the set of $t$ for which $V(t)$ is
-    scalar, that is, $u(t)$ multiplies all letters by one phase. It is
-    closed because the phases form a compact set, it contains $0$, and it is
-    not $\R$. As $\R$ is connected, $S$ is not open, so there are
-    $t_n\notin S$ tending to some $t_0\in S$. Pass to a subsequence along
-    which $V(t_n)$ and $\mu(t_n)$ converge. The limit of $V(t_n)$ is a virtual
-    unitary at $t_0$ and hence a scalar $c$ with $|c|=1$. The matrices
-    $\overline c\,V(t_n)$ satisfy the hypotheses of
-    Lemma~\ref{thm:tangent_generator_of_virtual_unitaries}, which gives $H$.
+    Conversely, invariance gives $\sum_ju(t)_{ij}A^j=\mu(t)V(t)A^iV(t)^\dagger$ (Theorem~\ref{thm:pure_canonical_string_order_tfae}), with
+    $V(t)$ unique up to a phase. The $t$ with scalar $V(t)$ form a closed set, neither empty nor $\R$, so some $t_n$ outside tend to
+    $t_0$ in it. On a subsequence $V(t_n)$ converges, to a scalar $c$; apply Lemma~\ref{thm:tangent_generator_of_virtual_unitaries} to
+    $\overline c\,V(t_n)$.
 \end{proof}

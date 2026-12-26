@@ -1,3 +1,14 @@
+\begin{tntensors}
+    \tndeclare{U}{mps, orange}                              % its physical leg is a pair of bond indices up to an isometry
+    \tndeclare{\Lambda}{matrix, green}
+    \tndeclare{\varphi_j}{state, gray, wide=2}              % a pair on a bond
+    \tndeclare{Q_A}{gate, green, wide=2}                    % the parent interaction
+    \tndeclare{R_q,S_q,\eta_{q,h},P_{a,b},P_{a_0,a_1},P_{a_1,a_2}}{gate, wide=2}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{gate, blue, wide=2}
+    \tndeclare{\widetilde B}{gate, blue, wide=4}
+\end{tntensors}
+
 \begin{remark}[Basic-vector coefficients and nearest-neighbor local-term commutation]%
     \label{rem:product_pair_projectors}
     \lean{MPSTensor.AppendixBStructuralData}
@@ -19,120 +30,47 @@
     \lean{MPSTensor.AppendixBStructuralData.twoSiteAmplitude_eq_coreTensor_mpv}
     \leanok
     \uses{thm:trace_eval_word_eq_sum_cyclic,thm:local_term_two_three_ax_xb_lifts,thm:appendixB_overlapping_two_site_commutation,lem:nncph_from_adjacent_two_site_commutation}
-    The Appendix~B structural form gives $A^i=X\Lambda U^iX^{-1}$.
-    In the source unit pair-index convention, the residual tensor satisfies
-    \begin{align}
-        \sum_i
-        \overline{(U^i)_{\alpha,\beta}}
-        (U^i)_{\alpha',\beta'}
-         & =
-        \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
-    Therefore the residual core tensor $\Lambda U^i$ satisfies the weighted
-    pair-index relation
-    \begin{align}
-        \sum_i
-        \overline{(\Lambda U^i)_{\alpha,\beta}}
-        (\Lambda U^i)_{\alpha',\beta'}
-         & =
-        \lambda_\alpha\lambda_{\alpha'}
-        \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
-    Summing over the physical letter $i$ yields this orthogonality relation
-    rather than a coefficient identity for a fixed physical word $\sigma$.
-    The coefficient associated to the source basic-vector formula is
-    \begin{align}
-        C_L(\sigma)
-         & =
-        \sum_{\alpha_0,\ldots,\alpha_{L-1}}
-        \prod_{t=0}^{L-1}
-        \Lambda_{\alpha_t}
-        (U^{\sigma_t})_{\alpha_t,\alpha_{t+1}},
-        \qquad \alpha_L=\alpha_0.
-        \notag
-    \end{align}
-    This is the coefficient expression for the source vector
-    \begin{align}
-        \ket{V^{(L)}(A_j)}
-         & =
-        U^{\otimes L}\ket{\varphi_j}^{\otimes L},
-        \notag \\
-        \ket{\varphi_j}
-         & =
-        \sum_m\lambda_m\ket{m,m},
-        \notag
-    \end{align}
-    where $\varphi_j$ is shared by $b_t$ and $a_{t+1}$ and $U$ acts on
-    $(a_t,b_t)$.
-    At length two, this cyclic coefficient is the structural two-site amplitude:
-    $C_2(\sigma)=\phi_2(\sigma)$.
-    The change of basis does not alter either the local spaces $G_L$ or the
-    periodic MPS coefficients: $G_L(A)=G_L(\Lambda U)$.
-    It therefore also leaves the canonical parent interaction unchanged:
-    $q_L(A)=q_L(\Lambda U)$.
-    Consequently, for every chain length $L\geq1$, the original tensor has
-    the same cyclic coefficient formula:
-    $V^{(L)}(A)_\sigma=C_L(\sigma)$.
-    In particular, the corresponding two-site amplitude is
-    \begin{align}
-        \phi_2(a,b)
-         & =
-        V^{(2)}(A)(a,b) =
-        V^{(2)}(\Lambda U)(a,b).
-        \notag
-    \end{align}
-    As in \cite[equations~(3.17)--(3.18) and Appendix~B]{Cirac2016MPDO_arXiv},
-    the source places each virtual pair across neighboring sites and applies an
-    on-site physical isometry.
-    On a three-site chain, the two adjacent length-two local terms are the
-    $AX$ and $XB$ actions of the canonical two-site parent interaction.
-    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation} gives the
-    overlapping relation
-    \begin{align}
-        q_2(A)_{AX}\,q_2(A)_{XB}
-         & =
-        q_2(A)_{XB}\,q_2(A)_{AX}.
-        \notag
-    \end{align}
-    Lemma~\ref{thm:three_site_commutator_chain_transport} carries this
-    identity around a periodic chain. Consequently, for every $N>2$ and every
-    pair of sites $i,j\in\Z/N\Z$,
-    $h_i(A,2)h_j(A,2) = h_j(A,2)h_i(A,2)$.
-    Lemma~\ref{lem:nncph_from_adjacent_two_site_commutation} gives this
-    pairwise commutation directly from adjacent commutation. Together with
-    Lemma~\ref{lem:parent_hamiltonian_ff}, this gives the zero-energy equation
-    for $V^{(N)}(A)$. Neither conclusion requires a disjoint physical-pair
-    factorization. The full source implication additionally includes the
-    ground-space spanning equation.
+    In the structural form $A^i=X\Lambda U^iX^{-1}$ of Appendix~B the residual tensor $U$ is an isometry in the
+    unit pair-index convention:
+    \begin{tnmath}
+        \[ \tn{ U \\ \bar U } = \tn{ ) & ( }, \qquad\text{hence}\qquad
+            \tn{ \Lambda & U \\ \Lambda & \bar U } = \tn{ \Lambda & ) & ( \\ \Lambda & & } \]
+    \end{tnmath}
+    The gauge transformation $X$ changes neither the local spaces nor the parent interaction nor the states:
+    for every $L\geq1$, $G_L(A)=G_L(\Lambda U)$, $q_L(A)=q_L(\Lambda U)$ and
+    \begin{tnmath}
+        \[ V^{(L)}(A)_\sigma = \tn[trace]{ \Lambda & U : up=\sigma_0 & \Lambda & U : up=\sigma_1 & \cdots & \Lambda & U : up=\sigma_{L-1} } = C_L(\sigma), \]
+    \end{tnmath}
+    with $C_2=\phi_2$ the two-site amplitude. As in
+    \cite[equations~(3.17)--(3.18) and Appendix~B]{Cirac2016MPDO_arXiv}, this state is one pair
+    $\ket{\varphi_j}=\sum_m\lambda_m\ket{m,m}$ on every bond and one isometry $U$ on every site:
+    \begin{tnmath}
+        \[ \ket{V^{(L)}(A_j)} = U^{\otimes L}\ket{\varphi_j}^{\otimes L}, \qquad
+            \tn{ U : coisometry, orange, up=t-1 & & U : coisometry, orange, up=t & & U : coisometry, orange, up=t+1 & \\ & \varphi_j & & \varphi_j & & } \]
+    \end{tnmath}
+    By Lemma~\ref{thm:appendixB_overlapping_two_site_commutation} the two placements of $q_2(A)$ on three
+    sites commute, and Lemma~\ref{thm:three_site_commutator_chain_transport} carries this around the ring.
+    By Lemma~\ref{lem:nncph_from_adjacent_two_site_commutation},
+    $h_i(A,2)h_j(A,2) = h_j(A,2)h_i(A,2)$ for every $N>2$ and all $i,j\in\Z/N\Z$, and
+    Lemma~\ref{lem:parent_hamiltonian_ff} gives the zero-energy equation for $V^{(N)}(A)$. The full source
+    implication additionally includes the ground-space spanning equation.
 \end{remark}
 
 \begin{remark}[Cyclic contraction and disjoint physical pairs]
     \label{rem:cyclic_contraction_not_disjoint_pairs}
     \uses{rem:product_pair_projectors}
-    The unit pair-index isometry and cyclic coefficient formula in
-    Remark~\ref{rem:product_pair_projectors} do not imply factorization of a
-    fixed physical-word coefficient over disjoint physical pairs.
-    For virtual indices $0,1$, physical labels $(a,b)$, and
-    $U^{(a,b)}_{x,y}=\delta_{x,a}\delta_{y,b}$, with
-    $A^{(a,b)}=\lambda_a E_{a,b}$ and $\lambda_0,\lambda_1>0$,
-    the pair-index isometry holds. For the word
-    $\sigma=((0,1),(1,0),(1,0),(0,1))$, the cyclic coefficient is
-    \begin{align}
-        V^{(4)}(A)_\sigma
-         & =
-        C_4(\sigma)=0.
-        \notag
-    \end{align}
-    In contrast, the product over disjoint physical pairs is
-    \begin{align}
-        \prod_{p=0}^{1}\phi_2(\sigma_{2p},\sigma_{2p+1})
-         & =
-        (\lambda_0\lambda_1)(\lambda_1\lambda_0)
-        =\lambda_0^2\lambda_1^2>0.
-        \notag
-    \end{align}
+    The coefficient of a fixed physical word in Remark~\ref{rem:product_pair_projectors} does not factor over
+    disjoint physical pairs. For virtual indices $0,1$, physical labels $(a,b)$ and
+    $U^{(a,b)}_{x,y}=\delta_{x,a}\delta_{y,b}$, let
+    $A^{(a,b)}=\lambda_a E_{a,b}$ with $\lambda_0,\lambda_1>0$. For the word
+    $\sigma=((0,1),(1,0),(1,0),(0,1))$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ A : up=\sigma_0 & A : up=\sigma_1 & A : up=\sigma_2 & A : up=\sigma_3 } & = 0, \\
+            \tn[trace]{ A : up=\sigma_0 & A : up=\sigma_1 }\;\tn[trace]{ A : up=\sigma_2 & A : up=\sigma_3 }
+                & = (\lambda_0\lambda_1)(\lambda_1\lambda_0) > 0.
+        \end{align*}
+    \end{tnmath}
 \end{remark}
 
 \begin{lemma}[Eventual dimension of nearest-neighbor parent ground spaces]%
@@ -153,11 +91,8 @@
 
 \begin{proof}\leanok
     \uses{def:bnt_span,def:has_nncph_ground_spaces}
-    For $N_0\geq2$ beyond the linear-independence threshold and $N>N_0$,
-    the ground-space spanning equation gives
-    $\ker H_2^{(N)}(B) = \spn\{\ket{V^{(N)}(A_j)}:j=1,\ldots,g\}$.
-    Because identifying these vectors with their coefficient functions preserves
-    linear independence, their span has dimension $g$.
+    Beyond the linear-independence threshold, and for $N>2$, the spanning equation says that $\ker H_2^{(N)}(B)$
+    is the span of the $g$ linearly independent vectors $\ket{V^{(N)}(A_j)}$.
 \end{proof}
 
 \begin{definition}[Two-site parent-interaction matrix]%
@@ -177,19 +112,13 @@
     Suppose that the canonical length-two parent terms of $A$ commute on a
     three-site chain. Then $Q_A$ is Hermitian, and its natural placements on
     the first and last pairs of a three-fold tensor product commute:
-    \begin{align}
-        (Q_A\otimes\Id)(\Id\otimes Q_A)
-         & =
-        (\Id\otimes Q_A)(Q_A\otimes\Id).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ Q_A & & | \\ | & Q_A & } = \tn{ | & Q_A & \\ Q_A & & | } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    The parent interaction is the orthogonal projector onto the orthogonal
-    complement of the local matrix product space, hence is Hermitian.
-    Carrying the adjacent three-site parent-term commutator to the common
-    left-associated tensor-product basis gives the displayed identity.
+    $Q_A$ is an orthogonal projector, and the picture is the commutator of the two parent terms.
 \end{proof}
 
 \begin{lemma}[Spatial block actions of the two-site parent interaction]%
@@ -211,21 +140,12 @@
     and Hermitian matrices $R_q$ on
     $\mathcal H\otimes\mathcal H_{q,l}$ and $S_q$ on
     $\mathcal H_{q,r}\otimes\mathcal H$ such that, after conjugating the
-    middle site by this unitary, the interaction decomposes as
-    \begin{align}
-        Q_A
-         & =
-        \bigoplus_q(R_q\otimes\Id_{q,r})
-        \notag
-    \end{align}
-    on the first pair and
-    \begin{align}
-        Q_A
-         & =
-        \bigoplus_q(\Id_{q,l}\otimes S_q)
-        \notag
-    \end{align}
-    on the last pair.
+    middle site by this unitary, the interaction on the first pair and on the last pair is
+    \begin{tnmath}
+        \[ \tn{ Q_A & } = \bigoplus_q\;\tn[down={,l,r}]{ R_q & & | } \qquad\text{and}\qquad
+            \tn{ Q_A & } = \bigoplus_q\;\tn[down={l,r,}]{ | & S_q & }, \]
+    \end{tnmath}
+    where the middle site consists of a left and a right factor.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -251,8 +171,10 @@
         \notag
     \end{align}
     and that in these coordinates the complementary two-site interaction is
-    $\bigoplus_{a,b}\Id_{a,l}\otimes P_{a,b}\otimes\Id_{b,r}$, where each
-    $P_{a,b}$ is an orthogonal projector. The directed edge
+    \begin{tnmath}
+        \[ \bigoplus_{a,b}\;\tn[down={{a,l},{a,r},{b,l},{b,r}}]{ | & P_{a,b} & & | } \]
+    \end{tnmath}
+    where each $P_{a,b}$ is an orthogonal projector. The directed edge
     $a\to b$ is present precisely when $\ran P_{a,b}$ is nonzero.
     An ordered cycle of length $N$ is a sequence $(a_0,\ldots,a_{N-1})$ for
     which every cyclically adjacent edge $a_n\to a_{n+1}$ is present; following
@@ -266,43 +188,29 @@
     \lean{Matrix.etaPairSpatialBlockEquiv}
     \leanok
     Let $B\geq0$ be a two-site operator whose overlapping placements commute:
-    $(B\otimes\Id)(\Id\otimes B) = (\Id\otimes B)(B\otimes\Id)$.
+    \begin{tnmath}
+        \[ \tn{ B & & | \\ | & B & } = \tn{ | & B & \\ B & & | } \]
+    \end{tnmath}
     In the symmetric two-sided form obtained from
     \cite[Lemma~2.1 and Section~III, equation~(2)]{Beigi2012Classification},
     there are positive integers $d_{q,l},d_{q,r}$, a one-site unitary $U$,
     and positive semidefinite operators $\eta_{q,h}$ on
     $\mathcal H_{q,r}\otimes\mathcal H_{h,l}$ such that
-    \begin{align}
-        (U\otimes U)^*B(U\otimes U)
-         & =
-        \bigoplus_{q,h}
-        \Id_{q,l}\otimes\eta_{q,h}\otimes\Id_{h,r}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ (U\otimes U)^*B(U\otimes U)
+            = \bigoplus_{q,h}\;\tn[down={{q,l},{q,r},{h,l},{h,r}}]{ | & \eta_{q,h} & & | } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    In the coordinates of the spatial decomposition for the two overlapping
-    placements of $B$, matrix entries vanish unless both the left and right
-    sector labels agree. For fixed sectors $q,h$ and unit vectors
-    $l_0\in\mathcal H_{q,l}$ and $r_0\in\mathcal H_{h,r}$, the operator
-    $\eta_{q,h}$ is defined by
-    \begin{align}
-        \bra{r,l}\eta_{q,h}\ket{r',l'}
-         & =
-        \bra{l_0,r;l,r_0}\widetilde B\ket{l_0,r';l',r_0},
-        \notag \\
-        \widetilde B
-         & =
-        (U\otimes U)^*B(U\otimes U).
-        \notag
-    \end{align}
-    The left block action makes the right outer factor an identity, while the
-    right block action makes the left outer factor an identity. Hence the
-    displayed matrix element is independent of the chosen outer coordinates
-    and gives the stated direct sum. Each $\eta_{q,h}$ is a compression of
-    the positive semidefinite matrix $\widetilde B$, so it is positive
-    semidefinite.
+    In the spatial decomposition $\widetilde B=(U\otimes U)^*B(U\otimes U)$ is diagonal in the left and right sector labels. For unit
+    vectors $l_0\in\mathcal H_{q,l}$ and $r_0\in\mathcal H_{h,r}$ put
+    \begin{tnmath}
+        \[ \tn[down={{q,r},{h,l}}]{ \eta_{q,h} & } =
+            \tn[down={{q,r},{h,l}}]{ \langle l_0| & | & | & \langle r_0| \\ \widetilde B & & & \\ |l_0\rangle & | & | & |r_0\rangle }. \]
+    \end{tnmath}
+    By the two block actions the outer factors are identities, so $\eta_{q,h}$ does not depend on $l_0,r_0$ and gives the direct sum. It
+    compresses $\widetilde B\geq0$.
 \end{proof}
 
 \begin{lemma}[Sector graph of a commuting parent interaction]
@@ -323,23 +231,10 @@
 
 \begin{proof}\leanok
     \uses{thm:commuting_positive_interaction_symmetric_spatial_form}
-    Because the canonical two-site parent interaction $Q_A$ is an orthogonal
-    projector whose overlapping placements commute, $\Id-Q_A$ is a positive
-    semidefinite orthogonal projector with commuting overlapping placements, so
-    Lemma~\ref{thm:commuting_positive_interaction_symmetric_spatial_form}
-    gives
-    \begin{align}
-        (U\otimes U)^*(\Id-Q_A)(U\otimes U)
-         & =
-        \bigoplus_{q,h}
-        \Id_{q,l}\otimes\eta_{q,h}\otimes\Id_{h,r}.
-        \notag
-    \end{align}
-    The left-hand side is idempotent, so every block on the right is
-    idempotent. Evaluating the two outer identity factors at fixed unit
-    vectors gives $\eta_{q,h}^2=\eta_{q,h}$. Since $\eta_{q,h}\geq0$, each
-    $\eta_{q,h}$ is an orthogonal projector and therefore defines the required
-    edge projection.
+    $\Id-Q_A$ is an orthogonal projector with commuting overlapping placements, so by
+    Lemma~\ref{thm:commuting_positive_interaction_symmetric_spatial_form} $(U\otimes U)^*(\Id-Q_A)(U\otimes U)$ is the direct sum of the
+    $\Id_{q,l}\otimes\eta_{q,h}\otimes\Id_{h,r}$ with $\eta_{q,h}\geq0$. As it is idempotent, $\eta_{q,h}^2=\eta_{q,h}$; these are the
+    edge projections.
 \end{proof}
 
 \begin{lemma}[Ordered-cycle ground-space dimension formula]
@@ -363,13 +258,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The translated parent interactions commute. Hence the ordered product of
-    their complementary orthogonal projectors is the projector onto
-    $\ker H_N$. In the cyclic sector coordinates this product is block
-    diagonal, with the block indexed by $(a_0,\ldots,a_{N-1})$ equal to the
-    tensor product of the adjacent projectors $P_{a_n,a_{n+1}}$. Taking the
-    trace gives the product of their ranks. A sequence containing a missing
-    edge contributes zero, leaving exactly the displayed ordered-cycle sum.
+    As the translates commute, the complementary projectors multiply to the projector onto $\ker H_N$. Its block
+    $(a_0,\ldots,a_{N-1})$ is
+    \begin{tnmath}
+        \[ \tn[down={{a_0,l},{a_0,r},{a_1,l},{a_1,r},{a_2,l}}]{ | & P_{a_0,a_1} & & P_{a_1,a_2} & & \cdots } \]
+    \end{tnmath}
+    closed by $P_{a_{N-1},a_0}$ at site $0$, with trace the product of the ranks.
 \end{proof}
 
 \begin{lemma}[Period-two ordered-cycle ground-space dimension formula]
@@ -393,6 +287,5 @@
 
 \begin{proof}\leanok
     \uses{thm:beigi_ordered_cycle_ground_space_dimension}
-    At $N=2$, the two cyclic factors in the ordered-cycle formula are
-    $P_{a,b}$ and $P_{b,a}$, yielding the displayed product of ranks.
+    At $N=2$ the two factors of the block are $P_{a,b}$ and $P_{b,a}$.
 \end{proof}

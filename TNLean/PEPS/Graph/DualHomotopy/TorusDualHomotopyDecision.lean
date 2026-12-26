@@ -281,62 +281,40 @@ private theorem exists_elimination_list (o : X) (S : Finset X) (ho : o ∉ S) :
     · obtain ⟨v, hv, hmin⟩ := Finset.exists_min_image S (faceRank o) hS
       have ho' : o ∉ S.erase v := fun h => ho (Finset.mem_of_mem_erase h)
       obtain ⟨l, hlen, hl, hkill⟩ := ih (S.erase v) (Finset.erase_ssubset hv) ho'
-      have hvne : v ≠ o := fun h => ho (h ▸ hv)
       have hpos : 0 < faceRank o v :=
-        Nat.pos_of_ne_zero fun h => hvne ((faceRank_eq_zero o v).mp h)
-      have hlength (b : Bool) : ((v, b) :: l).length = S.card := by
-        simp only [List.length_cons, hlen, Finset.card_erase_of_mem hv]
-        have := Finset.card_pos.mpr hS
-        omega
-      have hmembers (b : Bool) : ∀ d ∈ (v, b) :: l, d.1 ∈ S := by
-        intro d hd
-        rcases List.mem_cons.mp hd with rfl | hd
-        · exact hv
-        · exact Finset.mem_of_mem_erase (hl d hd)
-      by_cases hx : (v.1 - o.1).val = 0
-      · have hy : 0 < (v.2 - o.2).val := by
-          dsimp [faceRank] at hpos
-          omega
-        let : Fact (1 < height) := ⟨by have := ZMod.val_lt (v.2 - o.2); omega⟩
-        refine ⟨(v, false) :: l, hlength false, hmembers false, ?_⟩
-        intro w hw
-        change torusDualFaceEliminationSequence l
-          (torusDualSouthFaceElimination v (torusDualFaceWord w)) = 1
-        by_cases hwv : w = v
-        · subst w
-          rw [torusDualSouthFaceElimination_face, map_one]
-        · have hwu : (w.1, w.2 + 1) ≠ v := by
-            intro he
-            have hfst := congrArg Prod.fst he
-            have hsnd := congrArg Prod.snd he
-            have hp : w = (v.1, v.2 - 1) :=
-              Prod.ext hfst (eq_sub_iff_add_eq.mpr hsnd)
-            have hr := rank_south o v hy
-            have hm := hmin w hw
-            rw [← hp] at hr
+        Nat.pos_of_ne_zero fun h => ho ((faceRank_eq_zero o v).mp h ▸ hv)
+      -- Eliminating the face at `v` moves only the face words of `v` and of a face of lower rank.
+      obtain ⟨b, hbv, hbw⟩ : ∃ b : Bool,
+          (if b then torusDualWestFaceElimination v else torusDualSouthFaceElimination v)
+            (torusDualFaceWord v) = 1 ∧
+          ∀ w ∈ S, w ≠ v →
+            (if b then torusDualWestFaceElimination v else torusDualSouthFaceElimination v)
+              (torusDualFaceWord w) = torusDualFaceWord w := by
+        by_cases hx : (v.1 - o.1).val = 0
+        · have hy : 0 < (v.2 - o.2).val := by
+            dsimp [faceRank] at hpos
             omega
-          rw [torusDualSouthFaceElimination_face_eq v w hwv hwu]
-          exact hkill w (Finset.mem_erase.mpr ⟨hwv, hw⟩)
-      · have hx' : 0 < (v.1 - o.1).val := Nat.pos_of_ne_zero hx
-        let : Fact (1 < width) := ⟨by have := ZMod.val_lt (v.1 - o.1); omega⟩
-        refine ⟨(v, true) :: l, hlength true, hmembers true, ?_⟩
-        intro w hw
-        change torusDualFaceEliminationSequence l
-          (torusDualWestFaceElimination v (torusDualFaceWord w)) = 1
+          let : Fact (1 < height) := ⟨by have := ZMod.val_lt (v.2 - o.2); omega⟩
+          refine ⟨false, torusDualSouthFaceElimination_face v, fun w hw hwv =>
+            torusDualSouthFaceElimination_face_eq v w hwv fun he => ?_⟩
+          have hr := rank_south o v hy
+          rw [← show w = (v.1, v.2 - 1) from Prod.ext (congrArg Prod.fst he :)
+            (eq_sub_iff_add_eq.mpr (congrArg Prod.snd he :))] at hr
+          exact (hmin w hw).not_gt hr
+        · let : Fact (1 < width) := ⟨by have := ZMod.val_lt (v.1 - o.1); omega⟩
+          refine ⟨true, torusDualWestFaceElimination_face v, fun w hw hwv =>
+            torusDualWestFaceElimination_face_eq v w hwv fun he => ?_⟩
+          have hr := rank_west o v (Nat.pos_of_ne_zero hx)
+          rw [← show w = (v.1 - 1, v.2) from Prod.ext
+            (eq_sub_iff_add_eq.mpr (congrArg Prod.fst he :)) (congrArg Prod.snd he :)] at hr
+          exact (hmin w hw).not_gt hr
+      refine ⟨(v, b) :: l, ?_, ?_, fun w hw => ?_⟩
+      · rw [List.length_cons, hlen, Finset.card_erase_add_one hv]
+      · exact List.forall_mem_cons.mpr ⟨hv, fun d hd => Finset.mem_of_mem_erase (hl d hd)⟩
+      · rw [torusDualFaceEliminationSequence, MonoidHom.comp_apply]
         by_cases hwv : w = v
-        · subst w
-          rw [torusDualWestFaceElimination_face, map_one]
-        · have hwr : (w.1 + 1, w.2) ≠ v := by
-            intro he
-            have hfst := congrArg Prod.fst he
-            have hsnd := congrArg Prod.snd he
-            have hp : w = (v.1 - 1, v.2) :=
-              Prod.ext (eq_sub_iff_add_eq.mpr hfst) hsnd
-            have hr := rank_west o v hx'
-            have hm := hmin w hw
-            rw [← hp] at hr
-            omega
-          rw [torusDualWestFaceElimination_face_eq v w hwv hwr]
+        · rw [hwv, hbv, map_one]
+        · rw [hbw w hw hwv]
           exact hkill w (Finset.mem_erase.mpr ⟨hwv, hw⟩)
     · have hs : S = ∅ := Finset.not_nonempty_iff_eq_empty.mp hS
       subst S

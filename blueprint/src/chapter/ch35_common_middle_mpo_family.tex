@@ -2,8 +2,15 @@
 
 Write $\mathcal C(S)=\{0,\ldots,q-1\}^S$ for the configurations on a
 set of sites $S$. Regional tensor products list the complement first.
-The following are supporting geometric and counting results for
-\cite[Proposition~5.7]{Arad2016RigorousRG}.
+The geometry and the counting serve \cite[Proposition~5.7]{Arad2016RigorousRG}.
+
+\begin{tntensors}
+    \tndeclare{V_{\nu,r}}{gate, gray, wide=2}
+    \tndeclare{\alpha_r}{state, down, blue}
+    \tndeclare{\alpha_c}{state, blue}
+    \tndeclare{\eta_r}{state, green}
+    \tndeclare{\eta_c}{state, down, green}
+\end{tntensors}
 
 \begin{lemma}[Bounds for the selected and prescribed intervals]
     \label{thm:common_middle_interval_bounds}
@@ -12,7 +19,12 @@ The following are supporting geometric and counting results for
     Let $L,a,b,\ell$ be nonnegative integers with $a+2\ell\le b$ and
     $b+2\ell\le L-1$, and let $0\le p,s<2\ell$. Put
     $c=a+p+1$, $d=b+s+1$, $u=a+\ell$, and $v=b+\ell+1$. Then
-    $c\le d\le L$, $u\le v\le L$, and $\max(c,u)<\min(d,v)$.
+    $c\le d\le L$, $u\le v\le L$, and $\max(c,u)<\min(d,v)$. For $\ell=2$, $a=1$, $b=9$,
+    $p=0$ and $s=1$ on fifteen sites the intervals $[c,d)$ and $[u,v)$ are
+    \begin{tnmath}
+        \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..15 \\
+                "$[c,d)$" : span, blue, label=above \on (3,1)..(11,1) \\ "$[u,v)$" : span, orange, label=below \on (4,1)..(12,1) }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The bounds $p,s<2\ell$, together with the two separation inequalities,
@@ -77,16 +89,15 @@ The following are supporting geometric and counting results for
         I                       & =\coprod_{\nu\in\zeta} I_\nu.
         \label{eq:common_middle_node_indices}
     \end{align}
-    For $\sigma,\tau\in\mathcal C(J)$, prescribe the middle matrices by
-    \begin{align}
-        W_{\nu,r,\alpha_r,\alpha_c,\eta_r,\eta_c}(\sigma,\tau)
-         & =\mathbf1_{\sigma|_{B'}=\eta_r}\mathbf1_{\tau|_{B'}=\eta_c}
-        V_{\nu,r}(\alpha_r\sqcup\sigma|_{E\cap J},
-        \alpha_c\sqcup\tau|_{E\cap J}).
-        \label{eq:common_middle_node_matrices}
-    \end{align}
-    The disjoint unions in (\ref{eq:common_middle_node_matrices}) combine
-    configurations on $A$ and $E\cap J$ into configurations on $E$.
+    The middle matrices are
+    \begin{tnmath}
+        \begin{equation}
+            W_{\nu,r,\alpha_r,\alpha_c,\eta_r,\eta_c} = \tn[upward, up={E\cap J,B'}, down={E\cap J,B'}]{ \alpha_r & & \eta_r \\ V_{\nu,r} & & \\ \alpha_c & & \eta_c },
+            \label{eq:common_middle_node_matrices}
+        \end{equation}
+    \end{tnmath}
+    where $\alpha_r$, $\alpha_c$, $\eta_r$, $\eta_c$ stand for the basis vectors of these
+    configurations, and the first column of $V_{\nu,r}$ is $A$.
     The resulting family satisfies $|I|\le|\zeta|Qq^{4\ell}$.
     Each $W_\omega$ has an open matrix product representation on $J$, on the
     paired physical alphabet in increasing site order, with internal bond
@@ -112,20 +123,9 @@ The following are supporting geometric and counting results for
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:selected_common_natural_mpo_family,thm:regional_middle_from_numbered_three_regions,thm:interval_mpo_common_family_transfer,thm:common_middle_interval_bounds}
-    Choose the selected natural family separately at each supplied node.
-    Pass its joint exterior decomposition to regional coordinates, then
-    transfer the middle from $E$ to $J$. The geometric inequalities give the
-    required overlap. Moreover $|E\setminus J|+|J\setminus E|\le2\ell$,
-    so the canonical family (\ref{eq:common_middle_node_matrices}) has at most
-    $Qq^{4\ell}$ members at each node. Taking the disjoint union
-    (\ref{eq:common_middle_node_indices}) gives the asserted total count.
-
-    Each member $V_{\nu,r}$ has open-boundary bond bound $(B+2)^k\ge1$.
-    Transferring from $E$ to $J$ gives open bond bound
-    $\max(1,(B+2)^k)=(B+2)^k$ for every $W_\omega$.
-
-    Finally choose the exterior matrices at each
-    node for the scalar family $c_{\nu,h}$ and sum their decompositions.
-    The finite sum over the disjoint union is exactly
-    (\ref{eq:common_middle_node_decomposition}).
+    At each node transfer the selected natural family with its joint exterior decomposition from
+    $E$ to $J$, which the geometric inequalities allow. As $|E\setminus J|+|J\setminus E|\le2\ell$,
+    (\ref{eq:common_middle_node_matrices}) has at most $Qq^{4\ell}$ members, of bond at most
+    $\max(1,(B+2)^k)=(B+2)^k$. Take the union (\ref{eq:common_middle_node_indices}) over the nodes and sum the
+    decompositions for the scalars $c_{\nu,h}$.
 \end{proof}

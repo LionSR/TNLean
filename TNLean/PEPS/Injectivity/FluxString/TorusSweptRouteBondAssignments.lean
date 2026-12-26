@@ -32,7 +32,7 @@ physical contractions. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.t
 open ManyBody (Edge)
 noncomputable section
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (7 < width)] [Fact (6 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

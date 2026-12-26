@@ -73,7 +73,7 @@ lemma clusterTensorRMP_twistedTransferMap (p X : Matrix (Fin 2) (Fin 2) ℂ) :
   simp only [twistedTransferMap_apply, Fin.sum_univ_two,
     clusterTensorRMP_zero_smul, clusterTensorRMP_one_smul,
     Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    Complex.star_invSqrtTwo, clusterLetterZero_conjTranspose, clusterLetterOne_conjTranspose,
+    Complex.star_invSqrt, clusterLetterZero_conjTranspose, clusterLetterOne_conjTranspose,
     mul_invSqrtTwo_mul_invSqrtTwo]
   rw [Matrix.eta_fin_two X]
   ext i j
@@ -94,7 +94,7 @@ theorem clusterTensorRMP_adjoint_fixes_maximallyMixed :
   simp only [Kraus.transferMap_apply, Fin.sum_univ_two,
     clusterTensorRMP_zero_smul, clusterTensorRMP_one_smul,
     Matrix.conjTranspose_smul, Matrix.conjTranspose_conjTranspose,
-    Matrix.smul_mul, Matrix.mul_smul, smul_smul, Complex.star_invSqrtTwo, Matrix.mul_one,
+    Matrix.smul_mul, Matrix.mul_smul, smul_smul, Complex.star_invSqrt, Matrix.mul_one,
     clusterLetterZero_conjTranspose, clusterLetterOne_conjTranspose]
   rw [Complex.invSqrtTwo_mul_self, Matrix.one_fin_two]
   norm_num

@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\pair}[1]{ \wire (0,0), (1,0) \\ \wire (-.6,y*.4), (0,0) \for y=-1,1 \\ \wire (1.6,y*.4), (1,0) \for y=-1,1 \\ : dot, gray \at (0,0), (1,0) \\ #1 : dot, yellow, label=below \at (.5,0) }
+\end{tntensors}
+
 \begin{lemma}[Contragredient regular charge]
     \label{thm:peps_regular_contragredient_charge}
     \lean{TNLean.PEPS.regularChargeLabels_inv_mem}
@@ -41,14 +45,17 @@
     both types of character-weighted contraction. It is chosen before
     all charges, $p$, fixed partner labels and remaining half-edge labels.
     The first slice has outcome $\chi$, and the second has outcome
-    $\chi^\vee$; every other outcome annihilates the corresponding column.
+    $\chi^\vee$; every other outcome annihilates the corresponding column:
+    \begin{tnmath}
+        \begin{align*}
+            Q_r\ \graph[gap=2.8]{ \pair{\chi(pm^{-1}\,\cdot)} } &= \mathbf1_{r=\chi}\ \graph[gap=2.8]{ \pair{\chi(pm^{-1}\,\cdot)} }\,, \\
+            Q_r\ \graph[gap=2.8]{ \pair{\chi^\vee((tp)^{-1}\,\cdot)} } &= \mathbf1_{r=\chi^\vee}\ \graph[gap=2.8]{ \pair{\chi^\vee((tp)^{-1}\,\cdot)} }\,.
+        \end{align*}
+    \end{tnmath}
 
-    This is an auxiliary shared-bond slice statement. The regional assertion is derived separately by contraction
-    slicing along the two internal bonds; no regional factorization is
-    assumed in this slice statement.
 \end{lemma}
 \begin{proof}\leanok
-    Character cyclicity identifies the second slice with the translated
-    dual character, and applying the already derived complete original-spin
-    charge measurement to each shared-bond column distinguishes the two slices.
+    \uses{thm:peps_regular_two_site_all_charge_measurement}
+    By cyclicity the second slice is a translated dual character. Apply
+    Lemma~\ref{thm:peps_regular_two_site_all_charge_measurement} to each column.
 \end{proof}

@@ -56,7 +56,7 @@ theorem exists_unitary_virtualRep_polarDeformation
   obtain ⟨X, hX⟩ := exists_unitary_virtual_covariance_of_isOnSiteSymmetric_unital
     A hA hNorm U hSym
   obtain ⟨ω, ρ, hρX, _⟩ := exists_projectiveRepresentation_of_virtual_covariance
-    A hA ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U)
+    A hA.isNormal ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U)
     (fun g => Unitary.toUnits (X g)) (fun g i => congrFun (hX g) i)
   refine ⟨ω, ρ, ?_, ?_⟩
   · intro g
@@ -103,7 +103,7 @@ theorem exists_prepared_polarGappedInteractionPath_with_virtual_class
   obtain ⟨ω, ρ, hUnitary, hρ⟩ := exists_unitary_virtualRep_polarDeformation
     B hB hNorm U ((hSym.smul c).of_gaugeEquiv hGauge)
   refine ⟨B, c, ω, ρ, hc, hGauge, hB, hNorm, hParent, ?_, hUnitary, hρ, hPath⟩
-  exact cohomologousTo_of_smul_gaugeEquiv hB _ c hGauge ρA ρ hρA
+  exact cohomologousTo_of_smul_gaugeEquiv hB.isNormal _ c hGauge ρA ρ hρA
     (by simpa using hρ 1)
 
 end MPSTensor

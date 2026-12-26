@@ -14,6 +14,7 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelec
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.CompressedSolutions
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Approximate semidefinite certificates and uniform coordinate soundness
@@ -61,27 +62,46 @@ variable {L q k : ℕ} [NeZero q] (h : ChainInteraction L q 1)
   (hBn : ‖B‖ ≤ 2 * L) {Γ : EuclideanSpace ℂ (Fin L → Fin q)}
   (hΩ : ‖Γ‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
   (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ})
+  {m n : ℕ} [Nonempty (Fin n)] [Nonempty (CutSite L q k × Fin m)]
+  (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
+  (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ) {w : EuclideanSpace ℂ (Fin L → Fin q)}
+  (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
+    ((1 : Matrix (CutLeft L q k × CutSite L q k) (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
+  (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
+  (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
+  (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤ ((Δ / 169) ^ 2) / (2 * L))
+  (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ) (hZ : Zᴴ * Z = 1)
 
-include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
+include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan hW hwx hwE hX hZ
+
+omit hh hL hq hΔ hBS hΩ hgap hspan hW hwx hwE hX in
+/-- The compressed objective has norm at most `4 L` and the boundary term norm at most `2 L`.  Hence
+the repair error `κ + 2 n ε` and the boundary error of an approximate certificate are weighted by
+these two numbers. -/
+theorem compressed_certificate_error_le {η E κ ε εb δ eη : ℝ} {A : Matrix (Fin n) (Fin n) ℂ}
+    {P N : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
+    (hcert : IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z
+      (Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z) X η E κ ε εb δ A P N)
+    (heη : 0 ≤ eη) :
+    let repair := κ + 2 * n * ε
+    let boundaryError := eη + 2 * Fintype.card (CutSite L q k × Fin m) * εb + δ + repair
+    ‖Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z‖ * repair +
+      ‖B‖ * boundaryError ≤ 4 * L * repair + 2 * L * boundaryError := by
+  have hrepair : 0 ≤ κ + 2 * n * ε :=
+    add_nonneg ((abs_nonneg _).trans hcert.htrace) (mul_nonneg (by positivity) hcert.hε)
+  have hboundary : 0 ≤ eη + 2 * Fintype.card (CutSite L q k × Fin m) * εb + δ + (κ + 2 * n * ε) :=
+    add_nonneg (add_nonneg (add_nonneg heη (mul_nonneg (by positivity) hcert.hεb))
+      ((traceNorm_nonneg _).trans hcert.hresidual)) hrepair
+  exact add_le_add (mul_le_mul_of_nonneg_right ((l2_opNorm_isometricCompression_le Z hZ _).trans
+    (h.leftObjective_norm_bounds hhJ HL B hsplit hHL hBn).2) hrepair)
+    (mul_le_mul_of_nonneg_right hBn hboundary)
+
 /-- The error-budget theorem with an additional auxiliary-trace allowance.  A
 certificate with trace budget `η + eη` incurs the extra boundary error `eη`; this is the
 form needed for certificates obtained by finite rational search, and at `eη = 0` recovers
 the zero-slack certificate budget. -/
 theorem exists_viable_vector_of_approx_sdp_error_budget_with_trace_slack
     {S : Set (LeftBlockVector L q k)}
-    {m n : ℕ} [Nonempty (Fin n)] [Nonempty (CutSite L q k × Fin m)]
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
-    {w : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
-      ((1 : Matrix (CutLeft L q k × CutSite L q k)
-        (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
-    (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
-    (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
-      ((Δ / 169) ^ 2) / (2 * L))
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
     (hZZ : Z * Zᴴ = cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
     {κ ε εb δ eK eη : ℝ} {A : Matrix (Fin n) (Fin n) ℂ}
     {P N : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
@@ -98,43 +118,13 @@ theorem exists_viable_vector_of_approx_sdp_error_budget_with_trace_slack
       ‖v‖ = 1 ∧ v ∈ leftSupportSubmodule S ∧
       (⟪v, toEuclideanLin h.hamiltonian v⟫_ℂ).re ≤ E₀ + Δ / 12 ∧
       1 - 1 / 12 ≤ ‖⟪Γ, v⟫_ℂ‖ := by
-  classical
-  let Hleft := leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)
-  let K := Zᴴ * Hleft * Z
-  let η := ((Δ / 169) ^ 2) / (2 * L)
-  let repair := κ + 2 * n * ε
-  let boundaryError := eη + 2 * Fintype.card (CutSite L q k × Fin m) * εb + δ + repair
-  obtain ⟨σ, hσ, hσtrace, _hclose, hσboundary, hσenergy⟩ := hcert.exists_density hZ
-  have hrepair0 : 0 ≤ repair := by
-    dsimp only [repair]
-    have hκ0 : 0 ≤ κ := (abs_nonneg _).trans hcert.htrace
-    exact add_nonneg hκ0 (mul_nonneg (by positivity) hcert.hε)
-  have hboundaryError0 : 0 ≤ boundaryError := by
-    dsimp only [boundaryError]
-    have hδ0 : 0 ≤ δ := (traceNorm_nonneg _).trans hcert.hresidual
-    exact add_nonneg
-      (add_nonneg (add_nonneg heη (mul_nonneg (by positivity) hcert.hεb)) hδ0)
-      hrepair0
-  have hHleft : ‖Hleft‖ ≤ 4 * L :=
-    (h.leftObjective_norm_bounds hhJ HL B hsplit hHL hBn).2
-  have hKn : ‖K‖ ≤ 4 * L :=
-    (l2_opNorm_isometricCompression_le Z hZ Hleft).trans hHleft
-  have hnum : 2 * ((eK + ‖K‖ * repair) + ‖B‖ * boundaryError) ≤
-      2 * ((eK + 4 * L * repair) + 2 * L * boundaryError) := by
-    gcongr
-  have herr : 2 * ((eK + ‖K‖ * repair) + ‖B‖ * boundaryError) ≤ Δ / 2028 :=
-    hnum.trans (by
-      convert hbudget using 1
-      simp only [repair, boundaryError]
-      ring)
-  apply h.exists_viable_vector_of_compressed_boundary_solution_with_slack hh hhJ hL hq hΔ
+  obtain ⟨σ, hσ, hσtrace, -, hσboundary, hσenergy⟩ := hcert.exists_density hZ
+  refine h.exists_viable_vector_of_compressed_boundary_solution_with_slack hh hhJ hL hq hΔ
     HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ hZZ σ hσ hσtrace
-    (ξ := eK + ‖K‖ * repair) (δ := boundaryError)
-  · simpa only [K, Hleft, repair, add_assoc] using hσenergy
-  · simpa only [η, boundaryError, repair, add_assoc] using hσboundary
-  · exact herr
+    (by simpa only [add_assoc] using hσenergy) (by simpa only [add_assoc] using hσboundary) ?_
+  linarith only [hbudget,
+    h.compressed_certificate_error_le hhJ HL B hsplit hHL hBn X Z hZ hcert heη]
 
-include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
 /-- A repaired approximate semidefinite certificate produces rational span-combination
 coefficients whose column family is directly `(1 / 12)`-viable once the sharp
 leading-vector deficit and the rationalization reserve fit the target.
@@ -142,19 +132,6 @@ The statement includes the auxiliary trace slack used by the executable rational
 It is the certificate-level rational-output step of LVV13, `algo53.tex`, lines 493--527. -/
 theorem exists_rationalSpanColumnFamily_of_approx_sdp_error_budget_with_trace_slack
     (S : Finset (LeftBlockVector L q k))
-    {m n : ℕ} [Nonempty (Fin n)] [Nonempty (CutSite L q k × Fin m)]
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
-    {w : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
-      ((1 : Matrix (CutLeft L q k × CutSite L q k)
-        (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
-    (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
-    (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
-      ((Δ / 169) ^ 2) / (2 * L))
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
     (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     {κ ε εb δ eK eη ξrat : ℝ} {A : Matrix (Fin n) (Fin n) ℂ}
@@ -183,42 +160,20 @@ theorem exists_rationalSpanColumnFamily_of_approx_sdp_error_budget_with_trace_sl
         (∀ j a s, HasRationalComplexCoordinatesOfHeight
           (rationalBoundedMatrixGridHeight R mesh) (c j a s)) ∧
         IsViable Γ (1 / 12) (spanColumnFamily S m c : Set (LeftBlockVector L q k)) := by
-  classical
-  let Hleft := leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)
-  let K := Zᴴ * Hleft * Z
-  let η := ((Δ / 169) ^ 2) / (2 * L)
-  let repair := κ + 2 * n * ε
-  let boundaryError := eη + 2 * Fintype.card (CutSite L q k × Fin m) * εb + δ + repair
-  obtain ⟨σ, hσ, hσtrace, _hclose, hσboundary, hσenergy⟩ := hcert.exists_density hZ
-  apply h.exists_rationalSpanColumnFamily_of_compressed_boundary_solution_with_slack hh hhJ
-    hL hq hΔ HL B hsplit hHL hBS hBn hΩ hgap hspan S W hW x hwx hwE X hX Z hZ hZZ
-    σ hσ hσtrace (hξrat := hξrat) (hξrat1 := hξrat1)
-    (ξ := eK + ‖K‖ * repair) (δ := boundaryError)
-  · simpa only [K, Hleft, repair, add_assoc] using hσenergy
-  · simpa only [η, boundaryError, repair, add_assoc] using hσboundary
-  · simpa only [K, Hleft, repair, boundaryError] using hleading
-  · simpa only [K, Hleft, repair, boundaryError] using hrational
+  obtain ⟨σ, hσ, hσtrace, -, hσboundary, hσenergy⟩ := hcert.exists_density hZ
+  exact h.exists_rationalSpanColumnFamily_of_compressed_boundary_solution_with_slack hh hhJ
+    hL hq hΔ HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ S hZZ
+    σ hσ hσtrace (by simpa only [add_assoc] using hσenergy)
+    (by simpa only [add_assoc] using hσboundary) hleading hξrat hξrat1 hrational
 
-include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
 /-- A certificate checked entirely against rational approximations of the coordinate
 map, compressed objective, and boundary center transfers to the exact physical data and
 produces the LVV viable vector.  The hypotheses use the canonical fixed-data meshes and
 the explicit coordinate-map trace allowance. -/
 theorem exists_viable_vector_of_rational_fixed_data_sdp_certificate
     {S : Set (LeftBlockVector L q k)}
-    {m n : ℕ} [Nonempty (Fin n)] [Nonempty (CutSite L q k × Fin m)]
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
-    {w : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
-      ((1 : Matrix (CutLeft L q k × CutSite L q k)
-        (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
-    (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
-    (X QX : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
-      ((Δ / 169) ^ 2) / (2 * L))
-    (Z QZ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
+    (QX : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
+    (QZ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZZ : Z * Zᴴ = cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
     (QK : Matrix (Fin n) (Fin n) ℂ)
     {κ ε εb δ θZ θK θX : ℝ} {A : Matrix (Fin n) (Fin n) ℂ}
@@ -271,26 +226,12 @@ theorem exists_viable_vector_of_rational_fixed_data_sdp_certificate
     (by simpa only [add_zero] using hexact) le_rfl
   simpa only [C, eK, eX, ω, zero_add, add_assoc] using hbudget
 
-include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
 /-- A fully approximate feasible compressed SDP certificate, expressed by the unified
 feasibility predicate and the a priori support-size tolerances, yields the physical LVV
 viable vector. -/
 theorem exists_viable_vector_of_uniform_approx_sdp_feasible
     (S : Finset (LeftBlockVector L q k))
-    {m n : ℕ} [Nonempty (Fin n)] [Nonempty (CutSite L q k × Fin m)]
     (hn : n ≤ S.card * m)
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
-    {w : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
-      ((1 : Matrix (CutLeft L q k × CutSite L q k)
-        (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
-    (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
-    (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
-      ((Δ / 169) ^ 2) / (2 * L))
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
     (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     {κ ε εb δ : ℝ} {A : Matrix (Fin n) (Fin n) ℂ}
@@ -455,7 +396,7 @@ theorem exists_boundary_coordinates_with_uniform_approx_sdp_soundness
   refine ⟨n, hnonempty, Z, A₀, P₀, N₀, hnpos, hn, hZ, hZZ, hzero, ?_⟩
   intro κ ε εb δ A P N hcert hκbound hεbound hεbbound hδbound
   exact h.exists_viable_vector_of_uniform_approx_sdp_feasible hh hhJ hL hq hΔ
-    HL B hsplit hHL hBS hBn hΩ hgap hspan S hn W hW x hwx hwE X hX Z hZ hZZ
+    HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ S hn hZZ
     hcert hκbound hεbound hεbbound hδbound
 
 end ManyBody.ChainInteraction

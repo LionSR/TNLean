@@ -1,6 +1,14 @@
 \section{Nearest-neighbor parents of injective PEPS}%
 \label{sec:peps_injective_nearest_neighbor_parent}
 
+\begin{tntensors}
+    \tndeclare{A_u,A_v}{block, gray}
+    \tndeclare{x}{block, yellow}
+    \tndeclare{\bullet}{dot}
+    \tndeclare{W^\dagger OW}{gate, orange}
+    \tndefine{\link}{ \bullet : up, down, right, left=none & \bullet : up, down, left, right=none }   % \sum_k|kk><kk|
+\end{tntensors}
+
 \begin{definition}[Edge and isolated-site parent regions]%
     \label{def:peps_injective_nearest_neighbor_regions}
     \lean{TNLean.PEPS.edgePairRegion,TNLean.PEPS.edgeAndIsolatedRegion}
@@ -9,9 +17,12 @@
     $\mathcal R_{\mathrm{edge}}=\{R_e:e\in E\}$ with $R_e=\{u,v\}$ for
     $e=\{u,v\}$, and the augmented family
     $\mathcal R_{\mathrm{aug}}=\mathcal R_{\mathrm{edge}}\cup\{\{v\}:v\in V\text{ isolated}\}$,
-    each equipped with the open-boundary contraction range $\mathcal G_R(A)$.
-    Isolated-site conditions are needed to exclude
-    unused physical directions at vertices absent from every edge;
+    each equipped with the open-boundary contraction range $\mathcal G_R(A)$. For an edge, with $x$ on the other bonds
+    at $u$ and at~$v$,
+    \begin{tnmath}
+        \[ \mathcal G_{\{u,v\}}(A) = \Bigl\{\, \tn{ A_u : up, down[heavy] & - & A_v : up, down[heavy] \\ x : wide=3 }\ \Big|\ x \Bigr\}. \]
+    \end{tnmath}
+    The regions of the isolated sites exclude the unused physical directions there;
     see \cite{gap:cpgsv21_injective_parent_reconstruction}.
 \end{definition}
 
@@ -49,8 +60,7 @@
     If $A$ is an injective PEPS tensor (Definition~\ref{def:peps_injective_tensor},
     with all $D_e>0$), each space has dimension $1$; without $D_e>0$ the span
     equalities still hold and $\spn\{\Psi(A)\}$ may be $\{0\}$.
-    These are the nearest-neighbor and isolated-site forms of the
-    virtual-pair argument in
+    This is the virtual-pair argument of
     \cite[Section~IV.C.1]{Cirac2021Matrix}.
 \end{lemma}
 
@@ -79,4 +89,180 @@
 \begin{proof}\leanok
     Since $h_R\ge 0$, $\ker H_{\mathcal R}=\bigcap_{R\in\mathcal R}\ker h_R^{\mathrm{global}}=\mathcal P_{\mathcal R}(A)$,
     so Lemma~\ref{thm:peps_injective_nearest_neighbor_parent_space} applies.
+\end{proof}
+
+\subsection{Direct sums of injective PEPS}
+
+\begin{lemma}[Ground space of a coherent sum on a region]%
+    \label{lem:peps_coherent_sum_region}
+    \lean{TNLean.PEPS.Tensor.openRegionWeight_coherentSum,
+        TNLean.PEPS.Tensor.regionGroundSpace_coherentSum}
+    \leanok
+    \uses{thm:peps_coherent_sum_connected,def:peps_region_ground_space}
+    Let $T$ be the coherent sum of the PEPS tensors $A_1,\dots,A_g$ with nonzero amplitudes $c_k$
+    (Theorem~\ref{thm:peps_coherent_sum_connected}), and let $R$ be a nonempty connected region with
+    at least one bond crossing its boundary. Then
+    $\mathcal G_R(T)=\sum_k\mathcal G_R(A_k)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    As $R$ is connected, only labels of one block on all its bonds contribute. Crossing labels in the block $k$ give a nonzero multiple of the
+    contraction of $A_k$, labels in different blocks zero.
+\end{proof}
+
+\begin{theorem}[Parent Hamiltonian of a GHZ-type PEPS]%
+    \label{thm:peps_direct_sum_parent_ground_space}
+    \lean{TNLean.PEPS.iInf_comap_iSup_regionGroundSpace_eq_span,
+        TNLean.PEPS.regionParentGroundSpace_coherentSum_eq_span,
+        TNLean.PEPS.ker_hamiltonian_ofPlace_edgePairs_coherentSum_eq_span,
+        TNLean.PEPS.exists_isRegionBoundaryEdge,
+        TNLean.PEPS.linearIndependent_stateCoeff_of_vertex,
+        TNLean.PEPS.finrank_span_stateCoeff_eq_card}
+    \leanok
+    \uses{lem:peps_coherent_sum_region,thm:peps_injective_covering_parent_ground_space,
+        lem:peps_injective_nearest_neighbor_cover}
+    Let $A_1,\dots,A_g$ be PEPS tensors on a connected graph with at least three vertices such that at
+    every vertex $v$ the vectors $(A_k)_v(\eta)$, for all $k$ and all virtual labels $\eta$ of the
+    block $k$, are linearly independent, and let $T$ be their coherent sum with nonzero amplitudes.
+    Let $h_e\ge0$ with $\ker h_e=\mathcal G_{R_e}(T)$ for every edge $e$. Then
+    \begin{align}
+        \ker\sum_e h_e & =\spn\{\Psi(A_1),\dots,\Psi(A_g)\}, \notag
+    \end{align}
+    and the dimension of this space is $g$ if no bond space is zero. The same holds for the terms on
+    any connected proper regions that cover the vertices and the edges.
+
+    This is the ground space of a PEPS with a GHZ-type structure
+    \cite[Section~IV.C.2]{Cirac2021Matrix}. The hypothesis on the vertices says that the direct sum
+    is injective on the block-diagonal virtual space. Injectivity of each block alone is not
+    enough: the product states of $\ket0$, $\ket1$ and $\ket+$ on a triangle give a ground space of
+    dimension four \cite{gap:cpgsv21_ghz_type_peps_injectivity}.
+\end{theorem}
+
+\begin{proof}\leanok
+    Take $Q_{v,k}$ with $Q_{v,k}(A_j)_v(\eta)=\delta_{jk}(A_k)_v(\eta)$. For $v\in R$ it projects $\sum_j\mathcal G_R(A_j)$ onto the summand
+    $k$. So for a ground state $\psi$ the vector $\psi_k=Q_{v,k}\psi$ agrees along edges and does not depend on $v$, and
+    $\psi=\sum_k\psi_k$, where $\psi_k$ is a multiple of $\Psi(A_k)$ by Theorem~\ref{thm:peps_injective_covering_parent_ground_space}. Apply
+    $Q_{v,k}$ to a linear relation.
+\end{proof}
+
+\begin{theorem}[The GHZ state has no local topological order]\label{thm:peps_ghz_no_local_order}
+    \lean{TNLean.PEPS.half_le_of_hasLocalTQO,
+        TNLean.PEPS.constantTensor,
+        TNLean.PEPS.ghzEdgeTerm,
+        TNLean.PEPS.ghzInteraction,
+        TNLean.PEPS.isRegionParentInteraction_ghzEdgeTerm,
+        TNLean.PEPS.isStarProjection_ghzInteraction_term,
+        TNLean.PEPS.commute_ghzInteraction_term,
+        TNLean.PEPS.half_le_of_hasLocalTQO_ghzInteraction,
+        TNLean.PEPS.ghzInteraction_add_field_mulVec}
+    \leanok
+    \uses{lem:peps_coherent_sum_region}
+    Let $d\ge2$ and let $T$ be the coherent sum, with nonzero amplitudes, of the product states
+    $\ket{k\cdots k}$, $k<d$, on a connected graph with at least three vertices. The projections
+    \begin{tnmath}
+        \[ h_e=\Id-\sum_k\ketbra{kk}{kk}=\tn{ | & | }-\tn{ \link } \]
+    \end{tnmath}
+    on the pairs of neighbours satisfy $\ker h_e=\mathcal G_{R_e}(T)$ and commute. Take balls for the distance of any graph on the vertices, and suppose that
+    \begin{align}
+        \Bigl\lVert POP-\frac{\tr(PO)}{\tr P}P\Bigr\rVert & \le\lVert O\rVert\,\Delta(\ell) \notag
+    \end{align}
+    for all $r\le M$ and $1\le\ell\le M$, all operators $O$ on a ball of radius $r$, and the projection $P$
+    onto the ground space of the ball of radius $r+\ell$ with the same centre. Then
+    $\Delta(\ell)\ge\frac12$ for $1\le\ell\le M$. In the field
+    $\varepsilon\sum_v\ketbra{0}{0}_v$ the energy of $\ket{0\cdots0}$ is $\varepsilon|V|$, and that of
+    $\ket{k\cdots k}$ is zero for $k\ne0$.
+
+    So commuting terms alone do not imply local topological order, contrary to
+    \cite[Section~IV.C.3]{Cirac2021Matrix}; see~\cite{gap:cpgsv21_commuting_parent_local_order}.
+\end{theorem}
+
+\begin{proof}\leanok
+    By Lemma~\ref{lem:peps_coherent_sum_region} the $\ket{kk}$ span $\mathcal G_{R_e}(T)$. The $h_e$ are diagonal; for two edges
+    with a common vertex,
+    \begin{tnmath}
+        \[ \tn{ \link & | \\ | & \link }
+        =\tn{ \bullet : up, down, right, left=none & \bullet : up, down, left, right & \bullet : up, down, left, right=none }
+        =\tn{ | & \link \\ \link & | }. \]
+    \end{tnmath}
+    For $O=\ketbra00$ on one site and any number $z$, $POP-zP$ multiplies $\ket{0\cdots0}$ by $1-z$ and $\ket{1\cdots1}$ by $-z$, and
+    $\max(|1-z|,|z|)\ge\frac12$. The energies are diagonal entries.
+\end{proof}
+
+\begin{definition}[Isometric PEPS]\label{def:peps_isometric}
+    \lean{TNLean.PEPS.Tensor.IsIsometric,
+        TNLean.PEPS.Tensor.IsIsometric.isInjective,
+        TNLean.PEPS.edgeParentInteraction}
+    \leanok
+    \uses{def:peps_injective_nearest_neighbor_regions}
+    A PEPS tensor $A$ is isometric if no bond space is zero and at every vertex $v$ the vectors
+    $A_v(\eta)$ are orthonormal. An isometric tensor is injective. For matrices $h_e$ on the endpoints
+    of the edges we write $\sum_eh_e$ for the sum of the corresponding operators on the graph.
+\end{definition}
+
+\begin{theorem}[Local topological order of an isometric PEPS]\label{thm:peps_isometric_local_order}
+    \lean{TNLean.PEPS.Tensor.IsIsometric.commute_parentInteraction_term,
+        TNLean.PEPS.Tensor.IsIsometric.exists_compression_parentInteraction,
+        TNLean.PEPS.Tensor.IsIsometric.trace_regionGroundProjection_univ}
+    \leanok
+    \uses{def:peps_isometric,def:peps_region_ground_space}
+    Let $A$ be an isometric PEPS tensor, and for every edge $e$ let $h_e$ be the projection with
+    $\ker h_e=\mathcal G_{R_e}(A)$. The $h_e$ commute. Suppose that the graph has no isolated vertex. Then
+    $\ker\sum_eh_e$ has dimension one. If $P$ is the projection onto the common kernel of the $h_e$ in
+    the ball of radius $r+\ell$ about a vertex, $\ell\ge1$, then for every operator $O$ on the ball of
+    radius $r$ with the same centre there is $z\in\C$ with
+    \begin{align}
+        POP & =zP. \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_edge_bell_iff_region,thm:peps_region_vertex_image_support,thm:peps_vertex_virtual_parent_transport}
+    Let $W=\bigotimes_vA_v$, and let $P$ project onto the common kernel of the $h_e$ for edges $F$ inside the region $B$ that cover it. By
+    Lemma~\ref{lem:peps_edge_bell_iff_region} $PW=W\omega_F$, with $\omega_F$ the product of the Bell projections, and $P=p_BPp_B$ for
+    $p_B=\prod_{v\in B}A_vA_v^\dagger$. An operator $C=p_BCp_B$ on $B$ with $W^\dagger CW=0$ is zero, as
+    $C\otimes p_{B^c}=WW^\dagger CWW^\dagger$.
+
+    For $C=[1-h_e,1-h_f]$, $W^\dagger CW=[\omega_e,\omega_f]=0$. For $C=POP-zP$ on the larger ball, $W^\dagger OW$ acts on
+    edges in $F$, and the product of all Bell projections has rank one, so $\omega_FW^\dagger OW\omega_F=z\omega_F$; on a line,
+    \begin{tnmath}
+        \[ \tn{ \cup & & \cup & & \cup & \\ \cap & & \cap & & \cap & \\
+            | & W^\dagger OW : wide=4 & & & & | \\
+            \cup & & \cup & & \cup & \\ \cap & & \cap & & \cap & }
+        \;\propto\; \tn{ \cup & & \cup & & \cup & \\ \cap & & \cap & & \cap & }. \]
+    \end{tnmath}
+    For all edges, $\tr P=\tr\omega_F=1$.
+\end{proof}
+
+\begin{theorem}[Stability of isometric PEPS]\label{thm:peps_isometric_stability}
+    \lean{TNLean.PEPS.exists_isometricPEPS_stability}
+    \leanok
+    \uses{def:peps_isometric,def:peps_region_ground_space}
+    \cite{BravyiHastingsMichalakis2010}. Let $K\in\R$, $k\in\N$, let $f:\N\to[0,\infty)$ decay faster
+    than every power, that is, $\sup_r(r+1)^qf(r)<\infty$ for every $q\in\N$, and let
+    $0<\beta<\alpha\le1$. There are $J_0>0$, $c_1\ge0$, $M_0\in\N$ and a function $\varepsilon$ that
+    decays faster than every power, with $\lvert\varepsilon(M)\rvert\le Ce^{-cM^\beta}$ for some
+    $C,c>0$ if $f(r)\le C_fe^{-c_fr^\alpha}$ for some $C_f,c_f>0$, such that the following holds.
+    Let $A$ be an isometric PEPS tensor on a finite graph without isolated vertices, in which at most
+    $K(n+1)^k$ vertices have distance $n$ from a given vertex, and let the number of vertices be at
+    most $K(M+1)^k$ with $M\ge M_0$. For every edge $e$ let $h_e$ be the projection with
+    $\ker h_e=\mathcal G_{R_e}(A)$, and let $H_0=\sum_eh_e$. Let
+    $Y=\sum_v\sum_{r<N}Y_{v,r}$, where $Y_{v,r}$ is a Hermitian operator on the ball of radius $r$ about
+    $v$ with $\lVert Y_{v,r}\rVert\le Jf(r)$ and $0\le J\le J_0$. Then there are $e\in\R$ and a
+    projection $P$ of rank one that commutes with $H_0+Y$, such that
+    \begin{align*}
+        \lVert(H_0+Y-e)P\rVert     & \le\varepsilon(M),\qquad
+        \bigl(e+\tfrac12\bigr)(1-P)\le(H_0+Y)(1-P), \\
+        \lvert\lambda_i(H_0+Y)-e-\lambda_i(H_0)\rvert
+                                   & \le c_1J\lambda_i(H_0)+\varepsilon(M)
+    \end{align*}
+    for the eigenvalues in decreasing order and all $i$.
+
+    So the assertion of \cite[Section~IV.C.3]{Cirac2021Matrix} on commuting parent Hamiltonians holds
+    for this class; in general it fails by Theorem~\ref{thm:peps_ghz_no_local_order}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_isometric_local_order}
+    By Theorem~\ref{thm:peps_isometric_local_order} the terms of $H_0$ are commuting projections with a common kernel vector and exact local
+    topological order, at most $2^kK$ at each vertex. Apply the stability theorem.
 \end{proof}

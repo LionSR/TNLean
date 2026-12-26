@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
 import QICLean.Analysis.Projection.Geometry
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Spectral.Gap.EigenvalueGap
@@ -41,6 +42,8 @@ The regional truncated Hamiltonian remains a separate construction.
 
 It also contains the following results.
 
+* `TNLean.MPS.AreaLaw.isGapped_hamiltonian_supportProj`: the range projections have the same ground
+  space and at least the same gap.
 * `TNLean.MPS.AreaLaw.norm_sq_physicalDetectability_supportProj_le`: detectability after replacing
   positive contractions by range projections.
 -/
@@ -279,7 +282,7 @@ theorem physicalParityProduct_partition
     funext k
     by_cases hk : k < L - 1
     · by_cases hsk : s ⟨k, hk⟩ <;>
-        simp only [parityTerm, t, dite_eq_left hk, ManyBody.Interaction.restrict_term, hsk,
+        simp only [parityTerm, t, dite_eq_left hk, ManyBody.LocalInteraction.restrict_term, hsk,
           ite_true, ite_false, map_zero, ite_self]
     · simp only [parityTerm, dite_eq_right hk, ite_self]
   have hv : (fun k ↦ if t k then 0 else parityTerm Φ p k) =
@@ -287,7 +290,7 @@ theorem physicalParityProduct_partition
     funext k
     by_cases hk : k < L - 1
     · by_cases hsk : s ⟨k, hk⟩ <;>
-        simp only [parityTerm, t, dite_eq_left hk, ManyBody.Interaction.restrict_term, hsk,
+        simp only [parityTerm, t, dite_eq_left hk, ManyBody.LocalInteraction.restrict_term, hsk,
           ite_true, ite_false, not_true, not_false_iff, map_zero, ite_self]
     · simp only [parityTerm, dite_eq_right hk, ite_self]
   simpa only [physicalParityProduct, hu, hv] using heq
@@ -532,6 +535,33 @@ open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms
 namespace TNLean.MPS.AreaLaw
 
 variable {L q : ℕ}
+
+/-- **Replacing the terms by the projections on their ranges.** For positive contractions `h_i`
+whose sum has a nonzero kernel and spectral gap `γ` above zero, the sum of the projections on the
+ranges of the `h_i` has the same ground space and a gap at least `γ`. ALVV, arXiv:1602.08828v2,
+Section 6.1, lines 1457–1460. -/
+theorem isGapped_hamiltonian_supportProj (Φ : ManyBody.BondInteraction L q)
+    (hh : ∀ i, (Φ.term i).PosSemidef) (hn : ∀ i, ‖Φ.term i‖ ≤ 1) {gamma : ℝ}
+    (hgap : ManyBody.IsGapped Φ.hamiltonian 0 gamma) :
+    ManyBody.groundSpace (Φ.supportProj hh).hamiltonian 0 =
+        ManyBody.groundSpace Φ.hamiltonian 0 ∧
+      ManyBody.IsGapped (Φ.supportProj hh).hamiltonian 0 gamma := by
+  have hp (i) : ((Φ.supportProj hh).term i).PosSemidef :=
+    (ManyBody.Interaction.isStarProjection_supportProj_term Φ hh i).nonneg.posSemidef
+  have hground : ManyBody.groundSpace (Φ.supportProj hh).hamiltonian 0 =
+      ManyBody.groundSpace Φ.hamiltonian 0 := by
+    ext x
+    simpa [ManyBody.mem_groundSpace_iff_mulVec] using
+      ManyBody.Interaction.hamiltonian_supportProj_mulVec_eq_zero_iff Φ hh (WithLp.ofLp x)
+  have hzero : (Φ.supportProj hh).zeroSpace = Φ.zeroSpace := by
+    rw [ManyBody.Interaction.zeroSpace_eq_groundSpace hp, hground,
+      ManyBody.Interaction.zeroSpace_eq_groundSpace hh]
+  obtain ⟨hne, hlow⟩ := (ManyBody.Interaction.isGapped_hamiltonian_zero_iff_inner hh).mp hgap
+  refine ⟨hground, (ManyBody.Interaction.isGapped_hamiltonian_zero_iff_inner hp).mpr
+    ⟨hzero ▸ hne, fun v hv ↦ (hlow v (hzero ▸ hv)).trans ?_⟩⟩
+  have h := (Matrix.isPositive_toEuclideanLin_iff.mpr (Matrix.le_iff.mp
+    (ManyBody.Interaction.hamiltonian_le_hamiltonian_supportProj Φ hh hn))).re_inner_nonneg_right v
+  simpa [inner_sub_right] using h
 
 /-- Range projections of the actual positive local terms give the detectability
 contraction for the original spectral gap and the full original ground kernel.

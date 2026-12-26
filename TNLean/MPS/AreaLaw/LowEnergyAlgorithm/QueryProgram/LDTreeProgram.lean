@@ -26,6 +26,10 @@ concrete deterministic CSLib `FreeM (ALVVQuery L q)` query programs
 for the ALVV low-density algorithm (ALVV, arXiv:1602.08828v2, Figure `fig:algo1`,
 `fig:merge-prime`, Theorem `t:aisgaplessefficient`, and Theorem 6.3 `t:alg2`):
 
+- `sampleWordTrimProgram`: one round of a merge, which samples, applies all words of a fixed length
+  and trims. All three algorithms use it: the low-density and the frustration-free one once per
+  merge, with long words; the one for degenerate ground spaces (`DGTreeProgram.lean`) in `c + 1`
+  rounds with words of length one. The reason why neither schedule serves both is given there.
 - `ldMergeTreeProgram`: the balanced recursive `D s²`-bounded merge tree powered by fourth-order
   soft-truncated `Generate` MPO families (`ALVVQuery.generateMPOFamily`), with the energy estimate
   of every interval.
@@ -58,7 +62,7 @@ arithmetic rather than a bit-level running time or floating-point implementation
 
 open ManyBody (interval)
 open Cslib
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -227,53 +231,93 @@ theorem cost_genericMergeTreeProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQue
     (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
     FreeM.cost o ALVVQuery.queryCost (genericMergeTreeProgram width hwidth nodeStep p r hpr hrL) ≤
       max 1 (r - p) * (leafSpaceCost q width + Cnode) := by
-  let Cleaf := leafSpaceCost q width
-  suffices hstrong : ∀ n p r (hpr : p ≤ r) (hrL : r ≤ L), r - p = n →
-      FreeM.cost o ALVVQuery.queryCost
-          (genericMergeTreeProgram width hwidth nodeStep p r hpr hrL) + Cnode ≤
-        max 1 (r - p) * (Cleaf + Cnode) from
-    Nat.le_of_add_right_le (hstrong (r - p) p r hpr hrL rfl)
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    intro p r hpr hrL hlen
-    rw [genericMergeTreeProgram]
-    split_ifs with hshort
-    · rw [FreeM.cost_lift]
-      exact (one_mul _).symm.trans_le (Nat.mul_le_mul_right _ (le_max_left 1 _))
-    · have hpk : p ≤ p + (r - p) / 2 := by omega
-      have hkr : p + (r - p) / 2 ≤ r := by omega
-      have h1 := ih (p + (r - p) / 2 - p) (by omega) p (p + (r - p) / 2) hpk (hkr.trans hrL) rfl
-      have h2 := ih (r - (p + (r - p) / 2)) (by omega) (p + (r - p) / 2) r hkr hrL rfl
-      have hm1 : max 1 (p + (r - p) / 2 - p) = p + (r - p) / 2 - p := by omega
-      have hm2 : max 1 (r - (p + (r - p) / 2)) = r - (p + (r - p) / 2) := by omega
-      have hm : max 1 (r - p) = (p + (r - p) / 2 - p) + (r - (p + (r - p) / 2)) := by omega
-      rw [hm1] at h1; rw [hm2] at h2; rw [hm, Nat.add_mul, FreeM.cost_bind, FreeM.cost_bind]
-      have hst := hstep p (p + (r - p) / 2) r hpk hkr hrL (by omega)
-        (FreeM.eval o (genericMergeTreeProgram width hwidth nodeStep p (p + (r - p) / 2) hpk
-          (hkr.trans hrL)))
-        (FreeM.eval o (genericMergeTreeProgram width hwidth nodeStep (p + (r - p) / 2) r hkr hrL))
-      omega
+  refine le_of_interval_halving (fun p r hpr hrL ↦ FreeM.cost o ALVVQuery.queryCost
+    (genericMergeTreeProgram width hwidth nodeStep p r hpr hrL)) hwidth
+    (fun p r hpr hrL hshort ↦ ?_) (fun p r hpr hrL hlong ↦ ?_) p r hpr hrL
+  · rw [genericMergeTreeProgram, dite_eq_left_of_eq_true (eq_true hshort), FreeM.cost_lift]
+    exact le_rfl
+  · rw [genericMergeTreeProgram, dite_eq_right_of_eq_false (eq_false hlong.not_ge),
+      FreeM.cost_bind, FreeM.cost_bind, ← Nat.add_assoc]
+    exact Nat.add_le_add_left (hstep _ _ _ _ _ _ _ _ _) _
+
+/-- One round of a merge on `[p, r)`: sample `s` vectors of `W`, apply all words of length `power`
+in the operators `fam`, and trim to dimension at most `dOut`. The numbers `dIn` and `BIn` bound the
+dimension and the bonds of `W`, and `Bword` bounds the bonds before trimming. ALVV,
+arXiv:1602.08828v2, Figure `fig:algo1`, lines 1629–1630. -/
+noncomputable def sampleWordTrimProgram {L q : ℕ} (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L)
+    (dIn BIn s Dmax Bop power dOut Bword : ℕ) (xi : ℝ)
+    (fam : Σ n : ℕ, Fin n → Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ)
+    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
+    (u : Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q))) :
+    ALVVProgram L q (Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q))) := do
+  let Samp ← FreeM.lift (ALVVQuery.sampleSubspace p r hpr hrL dIn BIn s W u)
+  let V ← FreeM.lift (ALVVQuery.applyWordFamily p r hpr hrL Dmax Bop power s BIn fam.1 fam.2 Samp)
+  FreeM.lift (ALVVQuery.collectiveTrim p r hpr hrL dOut Bword xi V)
+
+/-- Under a valid oracle, every query of a round is within its declared bounds, and the resulting
+space has dimension at most `dOut` and bonds at most `dOut * ⌈dOut / ξ²⌉`. -/
+theorem forallQueries_isBondBounded_sampleWordTrimProgram_of_valid {L q : ℕ}
+    {o : {ι : Type} → ALVVQuery L q ι → ι} (ho : ALVVQuery.IsValidOracle o)
+    {p r : ℕ} (hpr : p ≤ r) (hrL : r ≤ L) {dIn BIn s Dmax Bop power dOut Bword : ℕ} {xi : ℝ}
+    (hxi : 0 < xi) (hdOut : Dmax ^ power * s ≤ dOut)
+    (hBword : Dmax ^ power * s * (Bop ^ power * BIn) ≤ Bword)
+    (fam : Σ n : ℕ, Fin n → Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ)
+    (hfamN : fam.1 ≤ Dmax) (hfamB : ∀ i, IsIntervalOpenMPO hpr hrL Bop (fam.2 i))
+    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
+    (hdimW : Module.finrank ℂ W ≤ dIn) (hBW : ∀ v ∈ W, IsIntervalOpenMPS hpr hrL BIn v)
+    (u : Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q))) :
+    let prog := sampleWordTrimProgram p r hpr hrL dIn BIn s Dmax Bop power dOut Bword xi fam W u
+    let out := FreeM.eval o prog
+    ForallQueries o ALVVQuery.IsBondBounded prog ∧
+      Module.finrank ℂ out ≤ dOut ∧
+      ∀ v ∈ out, IsIntervalOpenMPS hpr hrL (dOut * ⌈(dOut : ℝ) / xi ^ 2⌉₊) v := by
+  set Samp := canonicalIntervalRangeSample L q p r s W u
+  have hdimS : Module.finrank ℂ Samp ≤ s := finrank_canonicalIntervalRangeSample L q p r s W _
+  have hBS : ∀ v ∈ Samp, IsIntervalOpenMPS hpr hrL BIn v :=
+    fun v hv ↦ hBW v (canonicalIntervalRangeSample_le W _ hv)
+  set V := ⨆ i, Samp.map (wordFamily
+    (fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (fam.snd j)) power i).toLinearMap
+  have hdimV : Module.finrank ℂ V ≤ dOut := by
+    have h1V := Submodule.finrank_iSup_map_le_card_mul Samp
+      (fun i ↦ (wordFamily (fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (fam.snd j)) power
+        i).toLinearMap)
+    simp only [Fintype.card_fin] at h1V
+    exact h1V.trans ((Nat.mul_le_mul (Nat.pow_le_pow_left hfamN power) hdimS).trans hdOut)
+  have hBV : ∀ v ∈ V, IsIntervalOpenMPS hpr hrL Bword v := by
+    intro v hv
+    exact IsOpenMPS.mono (isIntervalOpenMPS_iSup_wordFamily hpr hrL fam.snd hfamB hdimS hBS hv)
+      ((Nat.mul_le_mul_right _
+        (Nat.mul_le_mul_right s (Nat.pow_le_pow_left hfamN power))).trans hBword)
+  have hspan : IsIntervalSpanWithRankBound L q p r dOut xi
+      (intervalTrimSubspace L q p r xi (fun i ↦
+        ((stdOrthonormalBasis ℂ V) i : EuclideanSpace ℂ (interval L p r → Fin q)))) :=
+    isIntervalSpanWithRankBound_intervalTrimSubspace hxi (stdOrthonormalBasis ℂ V) hdimV
+  have heval : FreeM.eval o (sampleWordTrimProgram p r hpr hrL dIn BIn s Dmax Bop power dOut Bword
+      xi fam W u) = intervalTrimSubspace L q p r xi (fun i ↦
+        ((stdOrthonormalBasis ℂ V) i : EuclideanSpace ℂ (interval L p r → Fin q))) := by
+    simp only [sampleWordTrimProgram, FreeM.eval_bind, FreeM.eval_lift,
+      ho.sampleSubspace, ho.applyWordFamily, ho.collectiveTrim]; rfl
+  refine ⟨?_, heval ▸ (finrank_intervalTrimSubspace_le L q p r xi _).trans hdimV,
+    fun v hv ↦ isIntervalOpenMPS_of_isIntervalSpanWithRankBound hxi hpr hrL hspan (heval ▸ hv)⟩
+  simp only [sampleWordTrimProgram, forallQueries_bind, forallQueries_lift,
+    FreeM.eval_lift, ho.sampleSubspace, ho.applyWordFamily]
+  exact ⟨⟨hdimW, hBW⟩, ⟨hfamN, hfamB, hdimS, hBS⟩, ⟨hxi, hdimV, hBV⟩⟩
 
 /-- Internal long-node step of the single-round word-trim merge tree
-`ffMergeTreeProgram`: tensor-merge children, Haar-sample `s` vectors, query `genQuery` for an
-interval MPO family, apply all length-`power` words, and collectively trim at `xi`. -/
+`ffMergeTreeProgram`: tensor-merge children, query `genQuery` for an interval MPO family, and
+perform one round `sampleWordTrimProgram`. -/
 noncomputable def wordTrimNodeStep {L q : ℕ} (width Dmax Bop power s count : ℕ) (xi : ℝ)
     (U : IntervalSamplingChoices L q) (genQuery : IntervalMPOGenQuery L q) :
     MergeTreeNodeStep L q width :=
   fun p k r hpk hkr hrL _ S1 S2 ↦
     let hpr : p ≤ r := hpk.trans hkr
     let Bnode := ldTreeNodeBond q width count xi
-    let Bmerge := ldTreeMergeBond q width count xi
-    let Bword := ldTreeWordImageBond q width Dmax Bop power s count xi
     do
       let W ← FreeM.lift (ALVVQuery.mergeSubspaces p k r hpk hkr hrL count count Bnode Bnode S1 S2)
-      let Samp ← FreeM.lift (ALVVQuery.sampleSubspace p r hpr hrL (count * count) Bmerge s W
-        (U (⟨p, by omega⟩, ⟨r, by omega⟩)))
       let fam ← FreeM.lift (genQuery p r hpr hrL)
-      let V ← FreeM.lift (ALVVQuery.applyWordFamily p r hpr hrL Dmax Bop power s Bmerge
-        fam.fst fam.snd Samp)
-      FreeM.lift (ALVVQuery.collectiveTrim p r hpr hrL count Bword xi V)
+      sampleWordTrimProgram p r hpr hrL (count * count) (ldTreeMergeBond q width count xi) s
+        Dmax Bop power count (ldTreeWordImageBond q width Dmax Bop power s count xi) xi fam W
+        (U (⟨p, by omega⟩, ⟨r, by omega⟩))
 
 /-- Valid-oracle evaluation of `genericMergeTreeProgram` instantiated with `wordTrimNodeStep`. -/
 theorem eval_wordTrimMergeTreeProgram_of_valid {L q : ℕ} {o : {ι : Type} → ALVVQuery L q ι → ι}
@@ -292,9 +336,9 @@ theorem eval_wordTrimMergeTreeProgram_of_valid {L q : ℕ} {o : {ι : Type} → 
         width hwidth p r := by
   refine eval_genericMergeTreeProgram_of_valid ho width hwidth _ _ (fun p k r hpk hkr hrL hlong
     S1 S2 ↦ ?_) p r hpr hrL
-  simp only [wordTrimNodeStep, FreeM.eval_bind, FreeM.eval_lift, ho.mergeSubspaces,
-    ho.sampleSubspace, ho.applyWordFamily, ho.collectiveTrim, canonicalWordTrimOperation,
-    independentIntervalOperation, dite_eq_left_of_eq_true (eq_true hrL),
+  simp only [wordTrimNodeStep, sampleWordTrimProgram, FreeM.eval_bind, FreeM.eval_lift,
+    ho.mergeSubspaces, ho.sampleSubspace, ho.applyWordFamily, ho.collectiveTrim,
+    canonicalWordTrimOperation, independentIntervalOperation, dite_eq_left_of_eq_true (eq_true hrL),
     dite_eq_left_of_eq_true (eq_true hlong)]
   rfl
 
@@ -326,43 +370,21 @@ theorem forallQueries_isBondBounded_wordTrimMergeTreeProgram_of_valid {L q : ℕ
   have hBW : ∀ v ∈ W, IsIntervalOpenMPS hpr' hrL (ldTreeMergeBond q width count xi) v :=
     fun v hv ↦ by simpa only [ldTreeMergeBond, max_self] using
       isIntervalOpenMPS_adjacentIntervalMerge hpk hkr hrL hdim1 hdim2 hB1 hB2 hv
-  set Samp := canonicalIntervalRangeSample L q p r s W (U (⟨p, by omega⟩, ⟨r, by omega⟩))
-  have hdimS : Module.finrank ℂ Samp ≤ s := finrank_canonicalIntervalRangeSample L q p r s W _
-  have hBS : ∀ v ∈ Samp, IsIntervalOpenMPS hpr' hrL (ldTreeMergeBond q width count xi) v :=
-    fun v hv ↦ hBW v (canonicalIntervalRangeSample_le W _ hv)
   obtain ⟨hfamN, hfamB⟩ := hgenRes p r hpr' hrL hlong
-  set fam := o (genQuery p r hpr' hrL)
-  set V := ⨆ i, Samp.map (wordFamily
-    (fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (fam.snd j)) power i).toLinearMap
-  have hdimV : Module.finrank ℂ V ≤ count := by
-    have h1V := Submodule.finrank_iSup_map_le_card_mul Samp
-      (fun i ↦ (wordFamily (fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (fam.snd j)) power
-        i).toLinearMap)
-    simp only [Fintype.card_fin] at h1V
-    exact h1V.trans ((Nat.mul_le_mul (Nat.pow_le_pow_left hfamN power) hdimS).trans hcount)
-  have hBV : ∀ v ∈ V,
-      IsIntervalOpenMPS hpr' hrL (ldTreeWordImageBond q width Dmax Bop power s count xi) v := by
-    intro v hv
-    exact IsOpenMPS.mono (isIntervalOpenMPS_iSup_wordFamily hpr' hrL fam.snd hfamB hdimS hBS hv)
-      (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right s (Nat.pow_le_pow_left hfamN power)))
-  have hspan : IsIntervalSpanWithRankBound L q p r count xi
-      (intervalTrimSubspace L q p r xi (fun i ↦
-        ((stdOrthonormalBasis ℂ V) i : EuclideanSpace ℂ (interval L p r → Fin q)))) :=
-    isIntervalSpanWithRankBound_intervalTrimSubspace hxi (stdOrthonormalBasis ℂ V) hdimV
+  obtain ⟨hQ, hdim, hB⟩ := forallQueries_isBondBounded_sampleWordTrimProgram_of_valid ho hpr' hrL
+    (Bword := ldTreeWordImageBond q width Dmax Bop power s count xi) hxi hcount le_rfl
+    (o (genQuery p r hpr' hrL)) hfamN hfamB W hdimW hBW (U (⟨p, by omega⟩, ⟨r, by omega⟩))
   have heval : FreeM.eval o (wordTrimNodeStep width Dmax Bop power s count xi U genQuery p k r
-      hpk hkr hrL hlong S1 S2) = intervalTrimSubspace L q p r xi (fun i ↦
-      ((stdOrthonormalBasis ℂ V) i : EuclideanSpace ℂ (interval L p r → Fin q))) := by
-    simp only [wordTrimNodeStep, FreeM.eval_bind, FreeM.eval_lift, ho.mergeSubspaces,
-      ho.sampleSubspace, ho.applyWordFamily, ho.collectiveTrim]; rfl
-  refine ⟨?_, ?_, ?_⟩
-  · simp only [wordTrimNodeStep, forallQueries_bind, forallQueries_lift,
-      FreeM.eval_lift, ho.mergeSubspaces, ho.sampleSubspace, ho.applyWordFamily]
-    exact ⟨⟨hdim1, hdim2, hB1, hB2⟩, ⟨hdimW, hBW⟩, hgenQ p r hpr' hrL,
-      ⟨hfamN, hfamB, hdimS, hBS⟩, ⟨hxi, hdimV, hBV⟩⟩
-  · exact heval ▸ (finrank_intervalTrimSubspace_le L q p r xi _).trans hdimV
-  · exact fun v hv ↦ IsOpenMPS.mono
-      (isIntervalOpenMPS_of_isIntervalSpanWithRankBound hxi hpr' hrL hspan (heval ▸ hv))
-      (le_max_right _ _)
+      hpk hkr hrL hlong S1 S2) = FreeM.eval o (sampleWordTrimProgram p r hpr' hrL (count * count)
+        (ldTreeMergeBond q width count xi) s Dmax Bop power count
+        (ldTreeWordImageBond q width Dmax Bop power s count xi) xi (o (genQuery p r hpr' hrL)) W
+        (U (⟨p, by omega⟩, ⟨r, by omega⟩))) := by
+    simp only [wordTrimNodeStep, FreeM.eval_bind, FreeM.eval_lift, ho.mergeSubspaces]
+    rfl
+  refine ⟨?_, heval ▸ hdim, fun v hv ↦ IsOpenMPS.mono (hB v (heval ▸ hv)) (le_max_right _ _)⟩
+  simp only [wordTrimNodeStep, forallQueries_bind, forallQueries_lift, FreeM.eval_lift,
+    ho.mergeSubspaces]
+  exact ⟨⟨hdim1, hdim2, hB1, hB2⟩, hgenQ p r hpr' hrL, hQ⟩
 
 /-- Unconditional declared-cost upper bound for `genericMergeTreeProgram` instantiated with
 `wordTrimNodeStep`. -/
@@ -378,7 +400,7 @@ theorem cost_wordTrimMergeTreeProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQu
         ldMergeNodeCost L q width Dmax Bop power s count xi) := by
   refine cost_genericMergeTreeProgram_le o width hwidth _ _ (fun p k r hpk hkr hrL _ S1 S2 ↦ ?_)
     p r hpr hrL
-  simp only [wordTrimNodeStep, FreeM.cost_bind, FreeM.cost_lift, hgenCost]
+  simp only [wordTrimNodeStep, sampleWordTrimProgram, FreeM.cost_bind, FreeM.cost_lift, hgenCost]
   dsimp only [ALVVQuery.queryCost, ldMergeNodeCost]
   omega
 
@@ -393,14 +415,9 @@ Figure `fig:algo1`, lines 1629–1630. -/
 noncomputable def ldSpaceStep {L q : ℕ} (width Dmax Bop power s count : ℕ) (xi : ℝ)
     (U : IntervalSamplingChoices L q) : MergedSpaceStep L q :=
   fun p r hpr hrL fam W ↦
-    let Bmerge := ldTreeMergeBond q width count xi
-    let Bword := ldTreeWordImageBond q width Dmax Bop power s count xi
-    do
-      let Samp ← FreeM.lift (ALVVQuery.sampleSubspace p r hpr hrL (count * count) Bmerge s W
-        (U (⟨p, by omega⟩, ⟨r, by omega⟩)))
-      let V ← FreeM.lift (ALVVQuery.applyWordFamily p r hpr hrL Dmax Bop power s Bmerge
-        fam.1 fam.2 Samp)
-      FreeM.lift (ALVVQuery.collectiveTrim p r hpr hrL count Bword xi V)
+    sampleWordTrimProgram p r hpr hrL (count * count) (ldTreeMergeBond q width count xi) s
+      Dmax Bop power count (ldTreeWordImageBond q width Dmax Bop power s count xi) xi fam W
+      (U (⟨p, by omega⟩, ⟨r, by omega⟩))
 
 /-- Balanced recursive query program computing the `D s²`-bounded low-density merge tree on
 `[p, r)`, with an estimate of the least energy of every interval, at Haar sample `U`. Independent
@@ -493,8 +510,8 @@ theorem eval_ldMergeTreeProgram_of_valid {L q : ℕ} {o : {ι : Type} → ALVVQu
         U p r := by
   refine eval_energyMergeTreeProgram_of_valid hq Φ h0 w etaLD Dmax Bop ho _ _ _ hwidth U _
     (fun J e W ↦ ?_) p r hpr hrL
-  simp only [ldSpaceStep, FreeM.eval_bind, FreeM.eval_lift, ho.sampleSubspace, ho.applyWordFamily,
-    ho.collectiveTrim]
+  simp only [ldSpaceStep, sampleWordTrimProgram, FreeM.eval_bind, FreeM.eval_lift,
+    ho.sampleSubspace, ho.applyWordFamily, ho.collectiveTrim]
   rfl
 
 /-- Under any valid oracle `o`, evaluating `ldFilterTrimLoopProgram` yields
@@ -512,6 +529,35 @@ theorem eval_ldFilterTrimLoopProgram_of_valid {L q : ℕ} {o : {ι : Type} → A
     simp only [ldFilterTrimLoopProgram, FreeM.eval_bind, FreeM.eval_lift, ih, ho.applyAffineFilter,
       ho.collectiveTrim]
     rfl
+
+/-- Under a valid oracle, `treeFilterRitzProgram` returns orthonormal Ritz vectors of the space that
+the filter-and-trim steps make from the space `S₀` of the merge tree, and hence every property `P`
+that all such families have. -/
+theorem eval_treeFilterRitzProgram_of_valid {L q : ℕ}
+    {o : {ι : Type} → ALVVQuery L q ι → ι} (ho : ALVVQuery.IsValidOracle o)
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
+    (count Bnode : ℕ) (A : ℝ) (τ Bout k : ℕ) (xiR : ℝ)
+    {treeProg : ALVVProgram L q (Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q)))}
+    {S₀ : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))}
+    (hS₀ : FreeM.eval o treeProg = S₀)
+    {P : (Fin k → EuclideanSpace ℂ (Fin L → Fin q)) → Prop}
+    (hdim : k ≤ Module.finrank ℂ (nativeFullIntervalSpace L q
+      (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)))
+    (hP : ∀ ψ : Fin k → EuclideanSpace ℂ (Fin L → Fin q), Orthonormal ℂ ψ →
+      (∀ i, ψ i ∈ (nativeFullIntervalSpace L q
+        (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)).ritzSubspace
+          (Matrix.isSymmetric_toEuclideanLin_iff.mpr (show Φ.hamiltonian.IsHermitian from
+            (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian)) k) →
+        P ψ) :
+    let ψ := FreeM.eval o (treeFilterRitzProgram Φ h0 count Bnode A τ Bout k xiR treeProg)
+    Orthonormal ℂ ψ ∧ P ψ := by
+  have heval := eval_ldFilterTrimLoopProgram_of_valid ho (affineFilterMatrix Φ A) count
+    (max Bnode Bout) xiR S₀ τ
+  dsimp only [treeFilterRitzProgram]
+  rw [FreeM.eval_bind, FreeM.eval_bind, FreeM.eval_lift, hS₀, heval]
+  obtain ⟨horth, hmem⟩ := ho.ritzExtract count Bout k Φ.hamiltonian _
+    (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ) hdim
+  exact ⟨horth, hP _ horth hmem⟩
 
 /-- **Unconditional MPS and MPO bond certification of `ldMergeTreeProgram`.** Under every valid
 oracle `o` and every Haar sample `U`, every query issued by `ldMergeTreeProgram` obeys
@@ -537,39 +583,10 @@ theorem forallQueries_isBondBounded_ldMergeTreeProgram_of_valid {L q : ℕ}
       ∀ v ∈ out, IsIntervalOpenMPS hpr hrL (ldTreeNodeBond q width count xi) v := by
   refine forallQueries_isBondBounded_energyMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta hwidth
     hD hB hleaf (le_max_left _ _) _ (fun p r hpr hrL _ fam W hfamN hfamB hdimW hBW ↦ ?_) p r hpr hrL
-  set Samp := canonicalIntervalRangeSample L q p r s W (U (⟨p, by omega⟩, ⟨r, by omega⟩))
-  have hdimS : Module.finrank ℂ Samp ≤ s := finrank_canonicalIntervalRangeSample L q p r s W _
-  have hBS : ∀ v ∈ Samp, IsIntervalOpenMPS hpr hrL (ldTreeMergeBond q width count xi) v :=
-    fun v hv ↦ hBW v (canonicalIntervalRangeSample_le W _ hv)
-  set V := ⨆ i, Samp.map (wordFamily
-    (fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (fam.snd j)) power i).toLinearMap
-  have hdimV : Module.finrank ℂ V ≤ count := by
-    have h1V := Submodule.finrank_iSup_map_le_card_mul Samp
-      (fun i ↦ (wordFamily (fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (fam.snd j)) power
-        i).toLinearMap)
-    simp only [Fintype.card_fin] at h1V
-    exact h1V.trans ((Nat.mul_le_mul (Nat.pow_le_pow_left hfamN power) hdimS).trans hcount)
-  have hBV : ∀ v ∈ V,
-      IsIntervalOpenMPS hpr hrL (ldTreeWordImageBond q width Dmax Bop power s count xi) v := by
-    intro v hv
-    exact IsOpenMPS.mono (isIntervalOpenMPS_iSup_wordFamily hpr hrL fam.snd hfamB hdimS hBS hv)
-      (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right s (Nat.pow_le_pow_left hfamN power)))
-  have hspan : IsIntervalSpanWithRankBound L q p r count xi
-      (intervalTrimSubspace L q p r xi (fun i ↦
-        ((stdOrthonormalBasis ℂ V) i : EuclideanSpace ℂ (interval L p r → Fin q)))) :=
-    isIntervalSpanWithRankBound_intervalTrimSubspace hxi (stdOrthonormalBasis ℂ V) hdimV
-  have heval : FreeM.eval o (ldSpaceStep width Dmax Bop power s count xi U p r hpr hrL fam W) =
-      intervalTrimSubspace L q p r xi (fun i ↦
-        ((stdOrthonormalBasis ℂ V) i : EuclideanSpace ℂ (interval L p r → Fin q))) := by
-    simp only [ldSpaceStep, FreeM.eval_bind, FreeM.eval_lift,
-      ho.sampleSubspace, ho.applyWordFamily, ho.collectiveTrim]; rfl
-  refine ⟨?_, heval ▸ (finrank_intervalTrimSubspace_le L q p r xi _).trans hdimV,
-    fun v hv ↦ IsOpenMPS.mono
-      (isIntervalOpenMPS_of_isIntervalSpanWithRankBound hxi hpr hrL hspan (heval ▸ hv))
-      (le_max_right _ _)⟩
-  simp only [ldSpaceStep, forallQueries_bind, forallQueries_lift,
-    FreeM.eval_lift, ho.sampleSubspace, ho.applyWordFamily]
-  exact ⟨⟨hdimW, hBW⟩, ⟨hfamN, hfamB, hdimS, hBS⟩, ⟨hxi, hdimV, hBV⟩⟩
+  obtain ⟨hQ, hdim, hB⟩ := forallQueries_isBondBounded_sampleWordTrimProgram_of_valid ho hpr hrL
+    (Bword := ldTreeWordImageBond q width Dmax Bop power s count xi) hxi hcount le_rfl
+    fam hfamN hfamB W hdimW hBW (U (⟨p, by omega⟩, ⟨r, by omega⟩))
+  exact ⟨hQ, hdim, fun v hv ↦ IsOpenMPS.mono (hB v hv) (le_max_right _ _)⟩
 
 /-- **Unconditional MPS and MPO bond certification of `ldFilterTrimLoopProgram`.** Under every
 valid oracle `o`, every step applies the constant-bond MPO `Kmat` and collectively trims within
@@ -685,7 +702,7 @@ theorem cost_ldMergeTreeProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQuery L 
       (applyWordFamilyCost L q Dmax Bop power s (ldTreeMergeBond q width count xi) +
         collectiveTrimCost L q count (ldTreeWordImageBond q width Dmax Bop power s count xi)))
     (ldSpaceStep width Dmax Bop power s count xi U) (fun p r hpr hrL fam W ↦ by
-      simp only [ldSpaceStep, FreeM.cost_bind, FreeM.cost_lift]
+      simp only [ldSpaceStep, sampleWordTrimProgram, FreeM.cost_bind, FreeM.cost_lift]
       exact le_rfl) p r hpr hrL
   refine h.trans_eq ?_
   dsimp only [ldMergeNodeCost]
@@ -743,20 +760,6 @@ theorem cost_ldAlgorithmProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQuery L 
       Dmax Bop power s count xi U 0 L (Nat.zero_le L) le_rfl
   · dsimp only [ldAlgorithmCostBound]
     ring
-
-/-- The declared cost bound is monotone in the width of the leaves. -/
-theorem ldAlgorithmCostBound_mono_width {width width' : ℕ} (hq : 1 ≤ q) (h : width ≤ width')
-    (L Dmax Bop power s count τ : ℕ) (xi : ℝ) (Bout : ℕ) :
-    ldAlgorithmCostBound L q width Dmax Bop power s count τ xi Bout ≤
-      ldAlgorithmCostBound L q width' Dmax Bop power s count τ xi Bout := by
-  have hnode : ldTreeNodeBond q width count xi ≤ ldTreeNodeBond q width' count xi :=
-    max_le_max (Nat.pow_le_pow_right hq h) le_rfl
-  have hleaf : leafSpaceCost q width ≤ leafSpaceCost q width' :=
-    Nat.add_le_add_left (Nat.pow_le_pow_right hq (Nat.mul_le_mul_left 2 h)) 1
-  dsimp only [ldAlgorithmCostBound, ldMergeNodeCost, ldTreeWordImageBond, ldTreeMergeBond,
-    mergeSubspacesCost, sampleSubspaceCost, applyWordFamilyCost, collectiveTrimCost,
-    applyAffineFilterCost]
-  gcongr
 
 end ValidOracleEvaluationAndBonds
 

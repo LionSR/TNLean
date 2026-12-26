@@ -67,7 +67,7 @@ theorem sum_range_hamiltonian_restrict_parentChainInteraction_grouped (A : MPTen
         fun i ↦ p * (n + 1) - 2 * p ≤ i.val ∧ i.val + 2 * p ≤ p * (n + 1)).hamiltonian =
       ((parentChainInteraction A (2 * p) N).restrict
         fun i ↦ p ∣ i.val ∧ i.val + 2 * p ≤ p * M).hamiltonian :=
-  ManyBody.Interaction.sum_hamiltonian_restrict_eq_hamiltonian_restrict _ _ _
+  ManyBody.LocalInteraction.sum_hamiltonian_restrict_eq_hamiltonian_restrict _ _ _
     (fun i ↦ i.val / p + 1)
     (fun i hi ↦ by
       obtain ⟨⟨k, hk⟩, h⟩ := hi
@@ -167,7 +167,7 @@ theorem hamiltonian_parentChainInteraction_gap_of_grouped_c3
   have h := sparseGrouped_projection_bound_of_grouped_c3 A hp le_rfl hε hεlt hC3
   rw [hamiltonian_prefix_parentChainInteraction_self_eq_hamiltonian_parentChainInteraction] at h
   exact h.trans (Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
-    (ManyBody.Interaction.hamiltonian_restrict_le (fun i ↦ Matrix.nonneg_iff_posSemidef.mpr
+    (ManyBody.LocalInteraction.hamiltonian_restrict_le (fun i ↦ Matrix.nonneg_iff_posSemidef.mpr
       (posSemidef_parentChainInteraction_term A (2 * p) (p * M) i)) _))
 
 /-- A positive residual interval permits one additional terminal interaction without repeating
@@ -179,7 +179,7 @@ theorem sparseGrouped_add_terminal_le (A : MPTensor α (Fin D)) (p M : ℕ) {q :
       ((parentChainInteraction A (2 * p) (p * M + q)).restrict
         fun i ↦ p * M + q - 2 * p ≤ i.val ∧ i.val + 2 * p ≤ p * M + q).hamiltonian ≤
       (parentChainInteraction A (2 * p) (p * M + q)).hamiltonian :=
-  ManyBody.Interaction.hamiltonian_restrict_add_hamiltonian_restrict_le
+  ManyBody.LocalInteraction.hamiltonian_restrict_add_hamiltonian_restrict_le
     (fun i ↦ Matrix.nonneg_iff_posSemidef.mpr
       (posSemidef_parentChainInteraction_term A (2 * p) (p * M + q) i)) _ _
     fun i hi hi' ↦ by omega

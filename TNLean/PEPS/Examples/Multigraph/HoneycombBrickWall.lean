@@ -527,13 +527,8 @@ theorem honeycombMultigraphStabilizer_apply (v : TorusVertex width height)
           exact hne (Subtype.ext (Prod.ext hx (eq_sub_of_add_eq hy)))
         simp [h1, h2]
       · simp
-  change (∏ u : TorusVertex width height,
-      if u = v then (-1 : ℂ) ^ (s (u.1 + 1, u.2)).val
-      else if (u.1 + 1, u.2) = v then (-1 : ℂ) ^ (s u).val else 1) *
-    (∏ u : {u : TorusVertex width height // honeycombUp width height u},
-      if u.val = v then (-1 : ℂ) ^ (s (u.val.1, u.val.2 + 1)).val
-      else if (u.val.1, u.val.2 + 1) = v then (-1 : ℂ) ^ (s u.val).val else 1) = _
-  rw [hhoriz, hvert, pow_add, pow_add]
+  rw [pow_add, pow_add]
+  exact congrArg₂ (· * ·) hhoriz hvert
 
 /-- The brick-wall honeycomb multigraph stabilizers commute pairwise for all `width ≥ 2` and
 even `height ≥ 2`. Source: arXiv:2011.12127, Section IV, line 1445. -/

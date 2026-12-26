@@ -274,19 +274,13 @@ theorem exists_semiRegularTwoByTwoRenormalization_parentGroundSpace
             InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ), ← LinearMap.adjoint_inner_left,
             ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, (hKL x.val x.property).2]
         exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq }
-  let J := (physicalStateProductRightIsometry (ι := TorusVertex w h → Fin dX) Ω hω).comp
-    Gc.subtypeₗᵢ
-  have hJ : LinearMap.range J.toLinearMap = L := by
-    ext z; exact ⟨fun ⟨⟨y, hy⟩, hz⟩ ↦ ⟨y, hy, hz⟩, fun ⟨y, hy, hz⟩ ↦ ⟨⟨y, hy⟩, hz⟩⟩
-  let Φ : Gf ≃ₗᵢ[ℂ] Gc := (eGL.trans (LinearIsometryEquiv.ofEq _ _ hJ.symm)).trans J.equivRange.symm
-  have hnormM : ‖M‖ ≤ 1 := (Matrix.l2_opNorm_reindex_le _ _ _).trans <|
+  let eK := physicalStateProductRightEquiv Ω hω Gc
+  have hnormM : ‖M‖ ≤ 1 := (Matrix.l2_opNorm_reindex _ _ _).le.trans <|
     Matrix.l2_opNorm_le_of_forall zero_le_one fun v ↦ (hMn (WithLp.toLp 2 v)).trans (one_mul _).ge
   have hnormMh : ‖Mᴴ‖ ≤ 1 := (Matrix.l2_opNorm_conjTranspose M).trans_le hnormM
   refine ⟨B, ι, Uloc, hnormM, hnormMh, hω, hmapF, hmapB, hprojF, hprojB, hdimf.trans hdimc.symm,
-    hdimf, Φ, fun x ↦ ?_, fun y ↦ ?_⟩
-  · exact (congrArg Subtype.val (LinearIsometryEquiv.apply_symm_apply J.equivRange
-      (LinearIsometryEquiv.ofEq _ _ hJ.symm (eGL x)))).symm
-  · rfl
+    hdimf, eGL.trans eK.symm,
+    fun x ↦ (congrArg Subtype.val (eK.apply_symm_apply (eGL x))).symm, fun _ ↦ rfl⟩
 
 /-- **Canonical plaquette-projector parent ground-space specialization for arbitrary unitary
 semi-regular `Θ`-weighted PEPS (`w, h ≥ 2`):** instantiates

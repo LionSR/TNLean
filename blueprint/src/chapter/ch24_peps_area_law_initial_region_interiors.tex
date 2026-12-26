@@ -3,6 +3,9 @@
 
 The initial regions in \cite[Section~11]{OpenAI2026AreaLaw} may share
 boundary segments or corners, but their open interiors are pairwise disjoint.
+\begin{tntensors}
+    \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
+\end{tntensors}
 
 % Source: 10-geometry.tex, prop:two-families, lines 154--177,
 % 212--218 and 299--323, revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
@@ -15,19 +18,20 @@ boundary segments or corners, but their open interiors are pairwise disjoint.
     Fix a translated dyadic square, a midpoint subdivision, and a
     two-coloring of its fan triangles. If $R\ne T$ are two runs, then
     $\operatorname{int}(T_R)\cap\operatorname{int}(T_T)=\varnothing$.
+    A run of two triangles and one of three meet in the red radial segments:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, blue \face (0,0), 2*u(0), 2*u(1), 2*u(3) \\ : face, orange \face (0,0), 2*u(3), 2*u(5), 2*u(7), 2*u(0) \\ \wire (2,0), (2,2), (-2,2), (-2,-2), (2,-2), (2,0) \\ \wire (0,0), 2*u(k) : gray, dashes \for k=1,5,7 \\ \wire (0,0), (2,0) : red, heavy \\ \wire (0,0), (-2,2) : red, heavy \\
+            T_R : text \at (.35,1.2) \\ T_T : text \at (-1.2,-.4) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fan_triangle_contact,thm:area_law_cell_fan_intersections,def:area_law_fan_runs}
-    Distinct runs consist of disjoint sets of fan triangles. For any
-    triangle $P_e$ in $R$ and $P_f$ in $T$, the intersection $P_e\cap P_f$
-    is either a radial segment or the center of the square, and is therefore
-    closed with empty interior. Since $R$ and $T$ are finite,
-    \begin{align}
+    For $P_e$ in $R$ and $P_f$ in $T$, $P_e\cap P_f$ is a radial segment or the center, closed with empty interior. So
+    \begin{align*}
         T_R\cap T_T
          & \subseteq\bigcup_{e\in R}\bigcup_{f\in T}(P_e\cap P_f)
-    \end{align}
-    is a finite union of nowhere dense sets, so its interior
-    $\operatorname{int}(T_R)\cap\operatorname{int}(T_T)$ is empty.
+    \end{align*}
+    is a finite union of nowhere dense sets.
 \end{proof}
 
 \begin{lemma}[Pairwise disjoint initial open regions]
@@ -42,23 +46,13 @@ boundary segments or corners, but their open interiors are pairwise disjoint.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fan_run_disjoint_interiors,thm:area_law_primary_fine_cell_cover,thm:area_law_fine_cells_disjoint,thm:area_law_dummy_layer_disjoint,thm:area_law_fan_run_cover,def:area_law_initial_birth_regions}
-    Let $Q$ be a half-open dyadic square that is disjoint from each half-open
-    cell $T_m$ of a finite family. Since $\operatorname{int}(Q)$ is open, it
-    is disjoint from every $\overline{T_m}$ and hence from
-    $\operatorname{int}\bigl(\bigcup_m\overline{T_m}\bigr)$. Taking the
-    closure of $\operatorname{int}(Q)$ gives
-    \begin{align}
+    If a half-open dyadic square $Q$ is disjoint from finitely many cells $T_m$, then
+    $\operatorname{int}(Q)\cap\overline{T_m}=\varnothing$ and
+    \begin{align*}
         \overline Q\cap\operatorname{int}\Bigl(\bigcup_m\overline{T_m}\Bigr)
-         & =\varnothing,
-    \end{align}
-    so two finite unions of closures of pairwise disjoint half-open dyadic
-    squares have disjoint interiors.
-
-    Each primary region is a finite union of closed non-belt fine cells, each
-    fan run is contained in the closure of its belt cell, and the dummy tile
-    is the closure of the half-open neighborhood $N_{k_0}$. Distinct fine
-    cells and $N_{k_0}$ are pairwise disjoint before closure, so the
-    identity above shows that initial regions supported on disjoint sets of
-    cells have disjoint interiors. The remaining case of two distinct runs in
-    the same belt cell is Lemma~\ref{thm:area_law_fan_run_disjoint_interiors}.
+         & =\varnothing.
+    \end{align*}
+    So finite unions of closures of disjoint families of cells have disjoint interiors. This covers primary regions, the dummy
+    tile, and runs, which lie in closed belt cells. For two runs in one cell use
+    Lemma~\ref{thm:area_law_fan_run_disjoint_interiors}.
 \end{proof}

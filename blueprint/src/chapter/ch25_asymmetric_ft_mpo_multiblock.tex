@@ -1,15 +1,26 @@
 \section{Products of operators and states with several blocks}%
 \label{sec:asym_mpo_multiblock}
 
+\begin{tntensors}
+    \tndeclare{T,S,U,T_a}{mpo, gray}
+    \tndeclare{T_b}{mpo, gray}
+    \tndeclare{T_c}{mpo, blue, bond[blue,heavy]}
+    \tndeclare{C}{mpo, blue, bond[blue,heavy]}        % the blocks of the first factor
+    \tndeclare{C'}{mpo, orange, bond[orange,heavy]}   % the blocks of the second factor
+    \tndeclare{E}{mpo, green, bond[green,heavy]}      % the blocks of the product
+    \tndeclare{A,A'}{mps, gray}
+\end{tntensors}
 Theorem~\ref{thm:asym_mpo_product} and
 Corollaries~\ref{cor:asym_fusion_tensors_group} and~\ref{cor:asym_action_tensors}
 describe products whose result is a sum of normal blocks. In this section all
 the operators and states involved may have several blocks. The blocks may be
 repeated, periodic, or equal up to a phase, and nothing is blocked. Admissible
 tensors and reductions are those of Section~\ref{sec:asym_arbitrary}; for
-matrix product operators the pair of physical indices is one letter. Write
-$T\cdot S$ for the stacked tensor, $(T\cdot S)^{ij}=\sum_mT^{im}\otimes S^{mj}$,
-and $T\cdot A$ for the action tensor, $(T\cdot A)^i=\sum_jT^{ij}\otimes A^j$.
+matrix product operators the pair of physical indices is one letter. The
+stacked tensor and the action tensor are
+\begin{tnmath}
+    \[ (T\cdot S)^{ij} = \tn{ T : up=i \\ S : down=j }, \qquad\qquad (T\cdot A)^i = \tn{ T : up=i \\ A }. \]
+\end{tnmath}
 
 \begin{lemma}[Distribution of blocks]
     \label{thm:asym_block_distribution}
@@ -25,15 +36,11 @@ and $T\cdot A$ for the action tensor, $(T\cdot A)^i=\sum_jT^{ij}\otimes A^j$.
     vanishing word traces.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_arbitrary_reduction_exists,thm:asym_arbitrary_family_unique}
-    Reduce every $B_j$ onto an admissible family. All these blocks together
-    have the word traces of $(E_u)$, so by the count in
-    Lemma~\ref{thm:asym_arbitrary_family_unique} a bijection pairs them with
-    the $E_u$ up to gauge; $\pi(u)$ is the index $j$ of the partner of $E_u$.
-    Lemma~\ref{thm:asym_arbitrary_reduction_exists} gives the reductions, and
-    the converse by summing over $j$.
+    Reduce every $B_j$ onto an admissible family. By Lemma~\ref{thm:asym_arbitrary_family_unique} a
+    bijection pairs these blocks with the $E_u$ up to gauge; let $\pi(u)$ be the index of the partner of
+    $E_u$ and apply Lemma~\ref{thm:asym_arbitrary_reduction_exists}. Conversely, sum over $j$.
 \end{proof}
 
 \begin{theorem}[Products of matrix product operators]
@@ -48,13 +55,16 @@ and $T\cdot A$ for the action tensor, $(T\cdot A)^i=\sum_jT^{ij}\otimes A^j$.
     $C_s\cdot C'_t$ has a reduction onto the blocks assigned to $(s,t)$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_block_distribution,lem:asym_mpo_trace_eq}
-    The operator of $C_s\cdot C'_t$ is $O_N(C_s)O_N(C'_t)$. Expanding the
-    product, the equation says that the word traces of all the
-    $C_s\cdot C'_t$ add up to those of the $E_u$, and
-    Lemma~\ref{thm:asym_block_distribution} applies.
+    As $C_s\cdot C'_t$ has the operators $O_N(C_s)O_N(C'_t)$, the equation is
+    \begin{tnmath}
+        \[ \tn[trace]{ T & \cdots & T \\ S & \cdots & S }
+            = \sum_{s,t} \tn[trace]{ C_s & \cdots & C_s \\ C'_t & \cdots & C'_t }
+            = \sum_u \tn[trace]{ E_u & \cdots & E_u }
+            = \tn[trace]{ U & \cdots & U }. \]
+    \end{tnmath}
+    Apply Lemma~\ref{thm:asym_block_distribution}.
 \end{proof}
 
 \begin{theorem}[Action on matrix product states]
@@ -73,13 +83,14 @@ and $T\cdot A$ for the action tensor, $(T\cdot A)^i=\sum_jT^{ij}\otimes A^j$.
 \begin{proof}
     \leanok
     \uses{thm:asym_block_distribution}
-    The matrix product vector of $C_s\cdot C'_t$ is
-    $O_N(C_s)\ket{V^{(N)}(C'_t)}$. Expanding $T$ and $A$ over their blocks, and $A'$
-    over the $E_u$, the equation says that
-    $\sum_{s,t}\tr((C_s\cdot C'_t)^w)=\sum_u\tr(E_u^w)$ for every nonempty word
-    $w$. By Lemma~\ref{thm:asym_block_distribution} this holds if and only if there
-    is a map $u\mapsto(s,t)$ such that each $C_s\cdot C'_t$ has a reduction onto the
-    blocks assigned to it.
+    As for Theorem~\ref{thm:asym_mpo_mul_multiblock}, with
+    $\ket{V^{(N)}(C_s\cdot C'_t)}=O_N(C_s)\ket{V^{(N)}(C'_t)}$:
+    \begin{tnmath}
+        \[ \tn[trace]{ T & \cdots & T \\ A & \cdots & A }
+            = \sum_{s,t} \tn[trace]{ C_s & \cdots & C_s \\ C'_t : mps, orange, bond[orange,heavy] & \cdots & C'_t : mps, orange, bond[orange,heavy] }
+            = \sum_u \tn[trace]{ E_u : mps, green, bond[green,heavy] & \cdots & E_u : mps, green, bond[green,heavy] }
+            = \tn[trace]{ A' & \cdots & A' }. \]
+    \end{tnmath}
 \end{proof}
 
 The reductions in these theorems are the fusion tensors and the action tensors.
@@ -100,15 +111,15 @@ When every factor has one normal block they are those of
     operator.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_block_distribution}
-    The identity is generated by the tensor $\delta_{ij}$ of bond dimension
-    one, which is admissible. By Lemma~\ref{thm:asym_block_distribution} this
-    single block is assigned to one product $C_s\cdot S$. If there were
-    another block $C_{s'}$, then $O_N(C_{s'})O_N(S)=0$ for every $N\geq1$.
-    Since $O_N(S)$ is invertible, $O_N(C_{s'})=0$ for every $N\geq1$, which is
-    impossible for an admissible tensor.
+    The identity is generated by the admissible tensor $\delta_{ij}$ of bond dimension one, so
+    \begin{tnmath}
+        \[ \sum_s \tn[trace]{ C_s & \cdots & C_s \\ S & \cdots & S } = \tn[trace]{ T & \cdots & T \\ S & \cdots & S } = \tn{ | & \cdots & | }. \]
+    \end{tnmath}
+    Lemma~\ref{thm:asym_block_distribution} assigns this block to one $C_s\cdot S$. For another
+    $C_{s'}$, $O_N(C_{s'})O_N(S)=0$, so $O_N(C_{s'})=0$ for every $N\geq1$, as $O_N(S)$ is invertible;
+    this is impossible for an admissible tensor.
 \end{proof}
 
 The theorem concerns inverses of bounded bond dimension. The operator
@@ -130,14 +141,15 @@ fails: the periodic operator of a single block may be singular.
     $E_{\sigma(k)}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_block_distribution}
-    Lemma~\ref{thm:asym_block_distribution} distributes the blocks $E_u$ over
-    the tensors $T\cdot C_k$. None of these has vanishing periodic vectors,
-    since $O_N(T)$ is invertible, so the map $\pi$ is surjective and there are
-    at least as many $E_u$ as $C_k$. The same argument for $S$ gives the
-    opposite inequality, so $\pi$ is a bijection.
+    Lemma~\ref{thm:asym_block_distribution} distributes the $E_u$ over the $T\cdot C_k$. As $O_N(T)$ is
+    invertible, no $T\cdot C_k$ has vanishing periodic vectors, so $\pi$ is surjective, and by the same
+    argument for $S$ bijective:
+    \begin{tnmath}
+        \[ \tn[trace]{ T & \cdots & T \\ C_k : mps & \cdots & C_k : mps }
+            = \tn[trace]{ E_{\sigma(k)} : mps, green, bond[green,heavy] & \cdots & E_{\sigma(k)} : mps, green, bond[green,heavy] }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Invertible operators preserve normality]
@@ -151,23 +163,15 @@ fails: the periodic operator of a single block may be singular.
     $\ket{V^{(N)}(B)}=O_N(T)\ket{V^{(N)}(A)}$ for every $N\geq1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_mpo_invertible_permutes,thm:asym_arbitrary_reduction_exists,lem:periodic_scale_of_irreducible,
         thm:pgvwc07_normalized_periodic_state_vector_decomposition,thm:mpv_ne_zero_blk_injective,
         thm:normal_tp_primitive_irred}
-    A normal tensor is a single admissible block. By
-    Theorem~\ref{thm:asym_mpo_invertible_permutes} the action tensor $T\cdot A$
-    therefore has a reduction onto one admissible block $B$, and
-    $\ket{V^{(N)}(B)}=O_N(T)\ket{V^{(N)}(A)}$ for every $N\geq1$. By
-    Lemma~\ref{lem:periodic_scale_of_irreducible}, $B$ is periodic of some
-    period $m$ after rescaling and gauging. If $m>1$, the vector of $B$
-    vanishes at every length not divisible by $m$
-    (Theorem~\ref{thm:pgvwc07_normalized_periodic_state_vector_decomposition}),
-    and hence so does that of $A$, since $O_N(T)$ is invertible. But the vectors
-    of a normal tensor are nonzero at all large lengths
-    (Lemma~\ref{thm:mpv_ne_zero_blk_injective}). So $m=1$, the transfer map of
-    $B$ is primitive, and $B$ is normal
+    By Theorem~\ref{thm:asym_mpo_invertible_permutes} $T\cdot A$ has a reduction onto one admissible
+    block $B$, so $\ket{V^{(N)}(B)}=O_N(T)\ket{V^{(N)}(A)}$. After rescaling and gauging, $B$ is
+    periodic of some period $m$ (Lemma~\ref{lem:periodic_scale_of_irreducible}). If $m>1$, its vector, and so that of $A$,
+    vanishes for $m\nmid N$ (Theorem~\ref{thm:pgvwc07_normalized_periodic_state_vector_decomposition}),
+    against Lemma~\ref{thm:mpv_ne_zero_blk_injective} for large $N$. So $m=1$, and $B$ is normal
     (Lemma~\ref{thm:normal_tp_primitive_irred}).
 \end{proof}
 
@@ -183,16 +187,11 @@ fails: the periodic operator of a single block may be singular.
     $\sum_uc_u\ket{V^{(N)}(E_u)}=0$ at every $N\geq1$ is trivial.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_arbitrary_reduction_exists,cor:asym_uniq_trace_independence}
-    Reduce $B$ onto an admissible family $(C_k)$. In the relation
-    $\sum_k\tr(C_k^w)-\sum_uc_u\tr(E_u^w)=0$ the coefficients within each gauge
-    class sum to zero, by the independence of the traces of admissible tensors
-    that are pairwise not gauge related
-    (Lemma~\ref{cor:asym_uniq_trace_independence}). So $c_u$ is the number of
-    blocks of $B$ gauge related to $E_u$. With $B=0$ this gives the last
-    statement.
+    Reduce $B$ onto an admissible family $(C_k)$. By Lemma~\ref{cor:asym_uniq_trace_independence} the
+    coefficients in $\sum_k\tr(C_k^w)-\sum_uc_u\tr(E_u^w)=0$ sum to zero in each gauge class, so $c_u$
+    is the number of blocks $C_k$ gauge related to $E_u$. For the last statement take $B=0$.
 \end{proof}
 
 \begin{theorem}[Structure constants are multiplicities]
@@ -203,7 +202,10 @@ fails: the periodic operator of a single block may be singular.
     \uses{def:asym_gauge_related,thm:asym_arbitrary_reduction_exists,def:mpdo_operator_product}
     Let $(T_a)$ be a finite family of admissible matrix product operator
     tensors of bond dimensions $D_a$, pairwise not gauge related, with
-    $O_N(T_a)\,O_N(T_b)=\sum_cf_{ab}^c\,O_N(T_c)$ for every $N\geq1$ and
+    \begin{tnmath}
+        \[ \tn[trace]{ T_a & \cdots & T_a \\ T_b & \cdots & T_b } = \sum_c f_{ab}^c\, \tn[trace]{ T_c & \cdots & T_c }, \]
+    \end{tnmath}
+    for every $N\geq1$ and
     $f_{ab}^c\in\C$ independent of $N$. Then the $f_{ab}^c$ are nonnegative
     integers, the stacked tensor $T_a\cdot T_b$ has a reduction onto
     $f_{ab}^c$ copies of each $T_c$, and
@@ -213,15 +215,11 @@ fails: the periodic operator of a single block may be singular.
     \]
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpoalg_multiblock_trace_integral}
-    Lemma~\ref{thm:mpoalg_multiblock_trace_integral}, applied to
-    $T_a\cdot T_b$, gives the integrality, and
-    Lemma~\ref{thm:asym_arbitrary_reduction_exists} the reduction, whose
-    dimension count is the inequality. Associativity of the product of
-    operators and the independence of the $O_N(T_c)$ over all lengths give the
-    first identity.
+    Lemma~\ref{thm:mpoalg_multiblock_trace_integral} for $T_a\cdot T_b$ gives integrality, and
+    Lemma~\ref{thm:asym_arbitrary_reduction_exists} the reduction, whose dimension count is the
+    inequality. The first identity is associativity, as the $O_N(T_c)$ are independent over all lengths.
 \end{proof}
 
 \begin{theorem}[Invertible operators and invertible labels]
@@ -243,22 +241,15 @@ fails: the periodic operator of a single block may be singular.
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_block_distribution,thm:mpoalg_multiblock_trace_integral}
-    From $O_N(S)\,O_a(N)\,O_b(N)=O_b(N)$ and
-    $O_a(N)O_b(N)=\sum_cN_{ab}^cO_c(N)$,
-    Lemma~\ref{thm:asym_block_distribution} assigns the single block $b$ to one
-    of the $\sum_cN_{ab}^c$ products $O_N(S)O_c(N)$. The others vanish at every
-    length. This is impossible, because
-    $O_a(N)O_N(S)O_c(N)=O_e(N)O_c(N)=O_c(N)$. This proves the first claim, and
-    so $O_aO_b=O_{\sigma(b)}$ for a map $\sigma$ of the labels. If
-    $\sigma(b)=\sigma(b')$, multiplication by $O_N(S)$ gives $O_b=O_{b'}$ at
-    every length, so $b=b'$ by
-    Lemma~\ref{thm:mpoalg_multiblock_trace_integral}. Hence $\sigma$ is a
-    bijection and $O_aO_b=O_e$ for some $b$. Then
-    $O_b=O_N(S)O_aO_b=O_N(S)O_e$ and $O_bO_a=O_N(S)O_eO_a=O_e$; by the same
-    lemma $N_{ba}^c=\delta_{ce}$. The converse takes $S=T_b$.
+    As $O_N(S)\,O_a(N)\,O_b(N)=O_b(N)$, Lemma~\ref{thm:asym_block_distribution} assigns the block $b$ to
+    one of the $\sum_cN_{ab}^c$ products $O_N(S)O_c(N)$, and the others vanish. But
+    $O_a(N)O_N(S)O_c(N)=O_e(N)O_c(N)=O_c(N)$, so there are no others. This is~(1), and
+    $O_aO_b=O_{\sigma(b)}$. Multiplication by $O_N(S)$ and
+    Lemma~\ref{thm:mpoalg_multiblock_trace_integral} make $\sigma$ injective, so $O_aO_b=O_e$ for some
+    $b$. Then $O_b=O_N(S)O_aO_b=O_N(S)O_e$ and $O_bO_a=O_N(S)O_eO_a=O_e$, so $N_{ba}^c=\delta_{ce}$ by
+    the same lemma. Conversely, take $S=T_b$.
 \end{proof}
 
 Thus the non-invertible labels of a fusion algebra are those whose operators
@@ -285,13 +276,16 @@ Section~\ref{sec:asymex_no_inverse}.
     $\rho_{T\cdot S}=(\rho_T\otimes\rho_S)\circ\Delta$, and its character is
     the convolution
     $\tr\circ\rho_{T\cdot S}
-        =(\tr\circ\rho_T\otimes\tr\circ\rho_S)\circ\Delta$.
+        =(\tr\circ\rho_T\otimes\tr\circ\rho_S)\circ\Delta$. On a word,
+    \begin{tnmath}
+        \[ \tr\rho_{T\cdot S}(x_{i_1j_1}\cdots x_{i_Nj_N})
+            = \tn[trace]{ T : up=i_1 & T : up=i_2 & \cdots & T : up=i_N \\ S : down=j_1 & S : down=j_2 & \cdots & S : down=j_N }. \]
+    \end{tnmath}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    All maps are algebra homomorphisms, so the identities need only be checked
-    on the $x_{ij}$. The last one is the trace of a Kronecker product.
+\begin{proof}\leanok
+    All maps are algebra homomorphisms; check the $x_{ij}$. The last identity is the trace of a
+    Kronecker product.
 \end{proof}
 
 In this language the entries of $O_N(T)$ are the values of the character of

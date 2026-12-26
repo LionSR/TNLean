@@ -180,29 +180,31 @@ theorem one_sub_le_probMeasure_of_compl_le {Ω : Type*} [MeasurableSpace Ω]
   rw [MeasureTheory.prob_compl_eq_one_sub hS] at hcompl
   exact tsub_le_iff_right.mpr (by simpa [add_comm] using tsub_le_iff_right.mp hcompl)
 
-/-- At the source per-merge failure rate `β = 1 / L²` (`L ≥ 2`), `(L - 1) / L² < 1 / L`, so any
-measurable event under a probability measure `μ` with complement measure at most `(L - 1) / L²`
-has measure at least `1 - (L - 1) / L²` and strictly greater than `1 - 1 / L` (in `ℝ≥0∞` and
-`Measure.real`). ALVV, arXiv:1602.08828v2, §6.2, Theorems `t:alg1` and `t:alg2`. -/
-theorem one_sub_inv_lt_probMeasure_of_inv_sq_compl_le {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] {L : ℕ} (hL : 2 ≤ L) {S : Set Ω}
+/-- At the per-merge failure rate `β = 1 / L ^ (m + 1)` (`L ≥ 2`), `(L - 1) β < 1 / L ^ m`, so any
+measurable event under a probability measure `μ` with complement measure at most `(L - 1) β`
+has measure at least `1 - (L - 1) β` and strictly greater than `1 - 1 / L ^ m` (in `ℝ≥0∞` and
+`Measure.real`). ALVV, arXiv:1602.08828v2, Theorem `t:alg1` and its footnote. -/
+theorem one_sub_inv_pow_lt_probMeasure_of_compl_le {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {L : ℕ} (hL : 2 ≤ L) (m : ℕ) {S : Set Ω}
     (hS : MeasurableSet S)
-    (hcompl : μ Sᶜ ≤ ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2)) :
-    μ Sᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
-      1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2) ≤ μ S ∧
-      1 - ENNReal.ofReal (1 / (L : ℝ)) < μ S ∧
-      1 - 1 / (L : ℝ) < μ.real S := by
+    (hcompl : μ Sᶜ ≤ ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ (m + 1))) :
+    μ Sᶜ < ENNReal.ofReal (1 / (L : ℝ) ^ m) ∧
+      1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ (m + 1)) ≤ μ S ∧
+      1 - ENNReal.ofReal (1 / (L : ℝ) ^ m) < μ S ∧
+      1 - 1 / (L : ℝ) ^ m < μ.real S := by
   have hLR : (2 : ℝ) ≤ L := by exact_mod_cast hL
   have hLpos : (0 : ℝ) < L := by linarith
-  set p : ℝ := ((L - 1 : ℕ) : ℝ) * (1 / (L : ℝ) ^ 2); set r : ℝ := 1 / (L : ℝ)
+  set p : ℝ := ((L - 1 : ℕ) : ℝ) * (1 / (L : ℝ) ^ (m + 1))
+  set r : ℝ := 1 / (L : ℝ) ^ m
   have hp_lt : p < r := by
     have hLm1 : ((L - 1 : ℕ) : ℝ) = (L : ℝ) - 1 := by
       simpa only [Nat.cast_one] using Nat.cast_sub (R := ℝ) (by omega : 1 ≤ L)
-    dsimp only [p, r]; rw [hLm1, mul_one_div, div_lt_div_iff₀ (sq_pos_of_pos hLpos) hLpos]
-    nlinarith only [hLpos]
-  have hr1 : r ≤ 1 := (div_le_one hLpos).mpr (by linarith)
+    dsimp only [p, r]; rw [hLm1, mul_one_div, div_lt_div_iff₀ (by positivity) (by positivity)]
+    linarith only [pow_pos hLpos m, pow_succ (L : ℝ) m, sub_mul (L : ℝ) 1 (L ^ m),
+      mul_comm (L : ℝ) (L ^ m)]
+  have hr1 : r ≤ 1 := div_le_one_of_le₀ (one_le_pow₀ (by linarith)) (by positivity)
   have hprod :
-      ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2) = ENNReal.ofReal p := by
+      ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ (m + 1)) = ENNReal.ofReal p := by
     rw [ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
   have h1sub {t : ℝ} (ht : 0 ≤ t) :
       (1 : ℝ≥0∞) - ENNReal.ofReal t = ENNReal.ofReal (1 - t) := by
@@ -216,6 +218,19 @@ theorem one_sub_inv_lt_probMeasure_of_inv_sq_compl_le {Ω : Type*} [MeasurableSp
   exact ⟨lt_of_le_of_lt hcompl
       (hprod ▸ (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr hp_lt),
     hsucc_ge, hstrict, hlt⟩
+
+/-- The case `β = 1 / L²` of `one_sub_inv_pow_lt_probMeasure_of_compl_le`: a complement of measure
+at most `(L - 1) / L²` leaves measure strictly greater than `1 - 1 / L`. ALVV, arXiv:1602.08828v2,
+§6.2, Theorems `t:alg1` and `t:alg2`. -/
+theorem one_sub_inv_lt_probMeasure_of_inv_sq_compl_le {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {L : ℕ} (hL : 2 ≤ L) {S : Set Ω}
+    (hS : MeasurableSet S)
+    (hcompl : μ Sᶜ ≤ ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2)) :
+    μ Sᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
+      1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (1 / (L : ℝ) ^ 2) ≤ μ S ∧
+      1 - ENNReal.ofReal (1 / (L : ℝ)) < μ S ∧
+      1 - 1 / (L : ℝ) < μ.real S := by
+  simpa only [pow_one] using one_sub_inv_pow_lt_probMeasure_of_compl_le μ hL 1 hS hcompl
 
 end TNLean.MPS.AreaLaw.ALVV
 

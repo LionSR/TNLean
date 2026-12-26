@@ -34,11 +34,6 @@ without independence of the coefficient operators. The source distinction
 is recorded at:
 https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf
 
-It also contains the following results.
-
-* `TNLean.MPS.AreaLaw.exists_common_physical_aeval_periodic_family_fin`: identity-cap trace
-  presentations of the common polynomial family.
-
 ## References
 
 Supporting algebra for ALVV, arXiv:1602.08828v2,

@@ -32,7 +32,7 @@
     \end{align}
     One has $\|B\|\le7\ell$, $\eta_0<\eta_1\le7\ell$, $0<R\le8\ell$,
     $\Delta>0$ and $\mathcal D^{12}\Delta\le10^{-5}$.
-    There is an actual orthonormal eigenbasis of $B$ for which
+    There is an orthonormal eigenbasis of $B$ for which
     \begin{align}
         T=\mathbf1_{\{x\le\eta_0\}}(B)\mathcal H_{L,q}
         =\mathbf1_{\{x\le\eta_1\}}(B)\mathcal H_{L,q}.
@@ -41,25 +41,15 @@
     Moreover $\dim T=\dim G$, $T,G$ are mutually $1/200$-close, and every
     eigenvalue of $B$ is at most $\eta_0$ or at least $\eta_1$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:five_region_original_bond_bounds,thm:five_region_independent_budget,thm:consecutive_regional_truncation_low,thm:physical_dg_scalar_parameters,thm:physical_chebyshev_endpoints}
-    The original regional minima and the common vector give the centered
-    ground energy $E_0\in[0,4]$. The two uncut buffers have at most
-    $2\ell-2$ internal bonds each, and at most four bonds cross the cuts;
-    the total clipped budget is therefore $7\ell$.
-    Apply the regional restricted-error estimate at each of the three
-    clipped regions with $s=1/8$ and $u=19+\varepsilon$.
-    The resulting total is at most
-    $288e^{11/8}e^{-(\ell-g)/8}\le10^{-6}g$.
-    The two actual restricted residuals, at the centered original cutoff $E_0+g/40$
-    and the clipped cutoff $E_0+19g/20$, give the equal-rank cluster and
-    mutual closeness by the low-cluster theorem of
-    \cite[``A low-energy cluster from restricted residual estimates'']{QICLean2026Blueprint}.
-    Apply the same scalar choice to its Chebyshev endpoints to obtain
-    $\mathcal D^{12}\Delta\le10^{-5}$.
-    The comparison uses the full original ground space and the closed
-    cutoffs described in~\cite{gap:alvv16_spectral_projector_boundary}.
+    The two uncut buffers have at most $2\ell-2$
+    bonds each and at most four bonds cross the cuts, so $\|B\|\le7\ell$. The regional restricted-error estimate
+    with $s=1/8$ and $u=19+\varepsilon$ bounds the error of the three clipped regions by
+    $288e^{11/8}e^{-(\ell-g)/8}\le10^{-6}g$. From the residuals at the original cutoff $E_0+g/40$ and the clipped
+    $E_0+19g/20$, both closed~\cite{gap:alvv16_spectral_projector_boundary},
+    \cite[``A low-energy cluster from restricted residual estimates'']{QICLean2026Blueprint} gives the cluster,
+    its rank and the closeness. The choice of $A$ also gives $\mathcal D^{12}\Delta\le10^{-5}$.
 \end{proof}
 
 \begin{lemma}[The five-region residual at an independent cutoff]
@@ -67,10 +57,10 @@
     \lean{TNLean.MPS.AreaLaw.exists_five_region_independent_truncation_residual}
     \leanok
     \uses{thm:five_region_original_bond_bounds,thm:five_region_independent_budget,lem:consecutive_regional_truncation_residual}
-    Let $q\ge1$, $\ell\ge1$, $t\ge0$, $a+2\ell\le b+1$ and
-    $b+2\ell\le L$. Let $H$ be an original nearest-neighbour Hamiltonian
+    Let $q\ge1$, $\ell\ge1$, $t\ge0$ and $0\le k_1\le k_2\le k_3\le k_4\le L$
+    with $k_2-k_1\le2\ell-1$ and $k_4-k_3\le2\ell-1$. Let $H$ be an original nearest-neighbour Hamiltonian
     with supported positive contraction terms. Use the five cuts
-    $(0,a+1,a+2\ell,b+1,b+2\ell,L)$, regional sums $A_j$ and crossing sum $Y$.
+    $(0,k_1,k_2,k_3,k_4,L)$, regional sums $A_j$ and crossing sum $Y$.
     There are original regional minima $e_j$, a common unit regional
     ground vector, and an original centered ground energy $E_0\in[0,4]$.
     For $U\subseteq\{0,1,2,3,4\}$ define
@@ -87,16 +77,14 @@
         \mathbf1_{(-\infty,E_0+\eta]}(B_U)\bigr\|
          & \le288e^{11/8}e^{-(t-\eta)/8}.
     \end{align}
-    No spectral gap is required. The real cutoff $t$ is independent of
+    The real cutoff $t$ is independent of
     the window length $\ell$.
 \end{lemma}
 \begin{proof}\leanok
-    Apply Lemma~\ref{lem:consecutive_regional_truncation_residual} to these five
-    cuts with $C=4$ and $K=\{0,2,4\}$. The two retained windows and at most four
-    crossing bonds give the norm budget $3t+4\ell$. The hypothesis
-    $19+\eta\le t$ is stronger than $\eta+13\le t$, and the constant
-    in~(\ref{eq:consecutive_truncation_residual}) is
-    $16\cdot4\cdot3\,e^{5/8}=192e^{5/8}\le288e^{11/8}$.
+    Apply Lemma~\ref{lem:consecutive_regional_truncation_residual} with $C=4$ and $K=\{0,2,4\}$; its hypothesis
+    $\eta+13\le t$ holds, and the constant in~(\ref{eq:consecutive_truncation_residual}) is
+    $16\cdot4\cdot3\,e^{5/8}=192e^{5/8}\le288e^{11/8}$. The two retained windows and at most four crossing bonds
+    give $\|B_K\|\le3t+4\ell$.
 \end{proof}
 
 \begin{lemma}[The full physical low cluster at independent scales]
@@ -112,7 +100,7 @@
     \begin{align}
         288e^{11/8}e^{-(t-g)/8}\le\xi\le\frac{\tau g}{10^6}.
     \end{align}
-    The actual clipped operator $B=B_K$ has norm at most $3t+4\ell$.
+    The clipped operator $B=B_K$ has norm at most $3t+4\ell$.
     Its original regional minima give $E_0+\sum_j e_j=\mu$ with
     $E_0\in[0,4]$. Its closed spectral subspaces at $E_0+g/10$ and
     $E_0+9g/10$ coincide. Denote this space by $T$.
@@ -122,12 +110,8 @@
     or at least $E_0+9g/10$.
 \end{lemma}
 \begin{proof}\leanok
-    Apply the independent-cutoff residual estimate on the original
-    centered low space at $E_0+g/40$ and on the actual clipped low space
-    at $E_0+19g/20$. Both errors are at most $\xi$.
-    The scaled restricted-residual cluster theorem of
-    \cite[``A low cluster with a scaled projection error'']{QICLean2026Blueprint}
-    gives the common cluster, its dimension and both closeness bounds.
-    The comparison retains the full original ground space with the closed
-    cutoff convention of~\cite{gap:alvv16_spectral_projector_boundary}.
+    Lemma~\ref{lem:five_region_independent_residual} bounds the residuals on the original low space at $E_0+g/40$
+    and the clipped one at $E_0+19g/20$ by $\xi$. Apply
+    \cite[``A low cluster with a scaled projection error'']{QICLean2026Blueprint}, with closed
+    cutoffs~\cite{gap:alvv16_spectral_projector_boundary}.
 \end{proof}

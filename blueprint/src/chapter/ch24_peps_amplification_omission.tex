@@ -8,8 +8,8 @@
 \section{Omitting distant events from the constraint product}
 \label{sec:al_channel_word_omission}
 
-The local constraint products lemma of \cite[Section~10]{OpenAI2026AreaLaw}
-has two estimates. This section proves the second one: removing the events
+This section proves the second estimate of the local constraint products lemma of
+\cite[Section~10]{OpenAI2026AreaLaw}: removing the events
 whose anchors are far from the support of the observable costs little in
 expectation, on the same realization of the clocks. As in the source, the
 argument runs through the unital channels
@@ -73,8 +73,7 @@ with their multiplicities. All norms are operator norms.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Since $w_{<j}i_j=w_{<j+1}$, the sum telescopes from $w_{<0}=\varnothing$ to
-    $w_{<m}=w$.
+    The sum telescopes, since $w_{<j}i_j=w_{<j+1}$.
 \end{proof}
 
 \begin{lemma}[Omitted-prefix telescope]
@@ -92,10 +91,9 @@ with their multiplicities. All norms are operator norms.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_channel_word_omission_bounds,thm:al_poisson_prefix_increment}
-    Since $D_P(\varnothing;B)=0$, applying (\ref{eq:al_poisson_prefix_increment})
-    to $f(u)=D_P(u;B)$ and bounding each increment by
-    Lemma~\ref{thm:al_channel_word_omission_bounds} gives
-    (\ref{eq:al_channel_word_omission_telescope}).
+    Apply (\ref{eq:al_poisson_prefix_increment})
+    to $f(u)=D_P(u;B)$, with $D_P(\varnothing;B)=0$, and bound each increment by
+    Lemma~\ref{thm:al_channel_word_omission_bounds}.
 \end{proof}
 
 For a finite alphabet $A$ and $t\ge0$, let $\nu_{A,t}$ be the law of the
@@ -116,11 +114,9 @@ word recorded by independent rate-one clocks on $[0,t]$, one for each label.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Following
-    \cite[``Real occupation at omitted labels'']{QICLean2026Blueprint},
-    bounding the sum by $M|w|$ and using $\int|w|\,d\nu_{F,t}(w)<\infty$ gives
-    integrability, while setting the kernel to zero on $F_P$ in the retained-prefix
-    occupation identity gives (\ref{eq:al_poisson_omitted_prefix_occupation}).
+    The sum is at most $M|w|$, and $\int|w|\,d\nu_{F,t}(w)<\infty$. For the equality, set the
+    kernel to zero on $F_P$ in the retained-prefix occupation identity, as in
+    \cite[``Real occupation at omitted labels'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Expected defect as a time integral]
@@ -140,13 +136,12 @@ word recorded by independent rate-one clocks on $[0,t]$, one for each label.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_channel_word_omission_bounds,thm:al_channel_word_omission_telescope,thm:al_channel_word_filter,thm:al_poisson_omitted_prefix_occupation}
-    Since $0\le D_P(w;B)\le 2\|B\|$ by Lemma~\ref{thm:al_channel_word_omission_bounds},
-    $D_P(\cdot;B)$ is integrable. Integrating (\ref{eq:al_channel_word_omission_telescope}),
-    identifying $\mathcal E_{w_{<j}|_P}$ with the word over $F_P$ via
-    Lemma~\ref{thm:al_channel_word_filter}, and applying
+    By Lemma~\ref{thm:al_channel_word_omission_bounds}, $0\le D_P(w;B)\le 2\|B\|$, so
+    $D_P(\cdot;B)$ is integrable. Integrate (\ref{eq:al_channel_word_omission_telescope}),
+    read $\mathcal E_{w_{<j}|_P}$ as the channel of a word over $F_P$ by
+    Lemma~\ref{thm:al_channel_word_filter}, and apply
     (\ref{eq:al_poisson_omitted_prefix_occupation}) to
-    $H(u,i)=\|(\mathcal E_i-\mathrm{id})(\mathcal E_u(B))\|\in[0,2\|B\|]$ yields
-    (\ref{eq:al_channel_word_expected_omission}).
+    $H(u,i)=\|(\mathcal E_i-\mathrm{id})(\mathcal E_u(B))\|\in[0,2\|B\|]$.
 \end{proof}
 
 \subsection{One omitted event}
@@ -173,8 +168,8 @@ word recorded by independent rate-one clocks on $[0,t]$, one for each label.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_channel_shell_exp_bound,thm:qc_component_channel_stabilization}
-    Summing the shell bounds of Lemma~\ref{thm:al_channel_shell_exp_bound}
-    over $0\le l\le n$ gives (\ref{eq:al_channel_event_error}), and
+    Sum the shell bounds of Lemma~\ref{thm:al_channel_shell_exp_bound}
+    over $0\le l\le n$;
     Lemma~\ref{thm:qc_component_channel_stabilization} gives
     $\mathcal E_{N_n(a)}=\mathcal E$.
 \end{proof}
@@ -202,8 +197,8 @@ word recorded by independent rate-one clocks on $[0,t]$, one for each label.
     $|\{i:y\in N_l(a_i)\}|\le\mu|N_l(y)|$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $y\in N_l(a_i)\iff a_i\in N_l(y)$ and each site in $N_l(y)$ anchors
-    at most $\mu$ labels, $|\{i:y\in N_l(a_i)\}|\le\mu|N_l(y)|$.
+    Here $y\in N_l(a_i)\iff a_i\in N_l(y)$, and each site in $N_l(y)$ anchors
+    at most $\mu$ labels.
 \end{proof}
 
 \begin{lemma}[Distance tail of the omitted anchors]
@@ -233,8 +228,7 @@ word recorded by independent rate-one clocks on $[0,t]$, one for each label.
     $0<\alpha\le1$, so $e^{-bl^\alpha}p(z)\le e^{-\gamma r^\alpha}e^{-bl^\alpha/2}e^{-\beta d(z,S)^\alpha/2}$.
     By Lemma~\ref{thm:al_graph_ball_anchor_count}, each $z$ lies in at most
     $\mu K(l+1)^2$ balls $N_l(a_i)$, and
-    $\sum_z e^{-\beta d(z,S)^\alpha/2}\le|S|K\sum_{n=0}^\infty(1+n)^2e^{-\beta n^\alpha/2}<\infty$,
-    giving (\ref{eq:al_omitted_anchor_tail}).
+    $\sum_z e^{-\beta d(z,S)^\alpha/2}\le|S|K\sum_{n=0}^\infty(1+n)^2e^{-\beta n^\alpha/2}<\infty$.
 \end{proof}
 
 \subsection{The coupled omission estimates}
@@ -258,16 +252,11 @@ word recorded by independent rate-one clocks on $[0,t]$, one for each label.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_channel_word_expected_omission,thm:al_channel_event_error,thm:al_component_support_of_tail,thm:al_omitted_anchor_tail,thm:al_channel_poisson_graph_growth,thm:al_retained_anchor_fibers}
-    Each $k_i$ is supported on the component of $a_i$ by
-    Lemma~\ref{thm:al_component_support_of_tail}. By
-    Lemma~\ref{thm:al_channel_poisson_graph_growth}, applied to $F_P$ via
-    Lemma~\ref{thm:al_retained_anchor_fibers},
-    $\int d_z(\mathcal E_u(B))\,d\nu_{F_P,s}(u)\le 2\|B\|e^{vs}p(z)$ with
-    $\beta=c/(4\cdot2^\alpha)$. Substituting this into
-    (\ref{eq:al_channel_event_error}), summing over $\{i\in F:\neg P(i)\}$ via
-    (\ref{eq:al_omitted_anchor_tail}), and integrating over $s\in[0,t]$ in
-    (\ref{eq:al_channel_word_expected_omission}) yields
-    (\ref{eq:al_graph_channel_omission}).
+    Each $k_i$ is supported on the component of $a_i$ (Lemma~\ref{thm:al_component_support_of_tail}), so
+    \[ \int d_z(\mathcal E_u(B))\,d\nu_{F_P,s}(u)\le 2\|B\|e^{vs}p(z), \qquad \beta=c/(4\cdot2^\alpha) \]
+    (Lemmas~\ref{thm:al_channel_poisson_graph_growth}, \ref{thm:al_retained_anchor_fibers}). Insert this into
+    (\ref{eq:al_channel_event_error}), sum over $\{i\in F:\neg P(i)\}$ by (\ref{eq:al_omitted_anchor_tail}), and
+    integrate in (\ref{eq:al_channel_word_expected_omission}).
 \end{proof}
 
 On a finite domain $\Lambda\subseteq\Z^2$ with its induced graph, the balls
@@ -288,13 +277,12 @@ satisfy $|N_l(x)|\le2(l+1)^2$ by Lemma~\ref{thm:al_lattice_counts}.
     $d_\Lambda(a_i,S)\le r$. On each realization, let $D$ and $D_{\rm ret}$ be
     the chronological products of $G_i$ over all events and over the retained
     events, respectively. For every unit spectator vector $\xi$,
-    \begin{align}
+    \[
         \mathbb E\|(D-D_{\rm ret})B(\Omega\otimes\xi)\|
         \le At|S|\|B\|e^{vt-\gamma r^\alpha}.
-        \label{eq:al_domain_constraint_omission}
-    \end{align}
-    This is the omission estimate of \cite[Lemma~10.1]{OpenAI2026AreaLaw}; it
-    holds also for $S=\varnothing$ and for $r=0$.
+    \]
+    This is the omission estimate of \cite[Lemma~10.1]{OpenAI2026AreaLaw},
+    also for $S=\varnothing$ and $r=0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_graph_channel_omission,thm:al_lattice_counts,thm:al_channel_word_vector_difference}
@@ -307,6 +295,10 @@ satisfy $|N_l(x)|\le2(l+1)^2$ by Lemma~\ref{thm:al_lattice_counts}.
 
 \subsection{The local constraint products lemma}
 
+\begin{tntensors}
+    \tndeclare{G}{matrix, blue}
+    \tndeclare{G_r}{box, blue, tall=3}
+\end{tntensors}
 \begin{lemma}[Local constraint products]
     \label{thm:al_local_constraint_products}
     \lean{ManyBody.exists_domainLocalConstraintProducts}
@@ -321,7 +313,14 @@ satisfy $|N_l(x)|\le2(l+1)^2$ by Lemma~\ref{thm:al_lattice_counts}.
     $[0,t]$. On each realization, in chronological order (later factors on the
     left), let $D$ be the product of all $G_i$, let $D_{\rm ret}$ retain the
     events with $d_\Lambda(a_i,S)\le r$, and let $L$ replace each $G_i$ in
-    $D_{\rm ret}$ by $G_{i,r}$. Then every $L$ is a contraction supported on
+    $D_{\rm ret}$ by $G_{i,r}$. For a row of sites, with $S$ one site and $r=1$,
+    a realization of $D$, $D_{\rm ret}$ and $L$ is
+    \begin{tnmath}
+        \[ \tnset{gap=.4,rowgap=.35} \tn[left={,,,S,,,}]{ G & - & - & - & - \\ - & - & - & - & G \\ - & - & G & - & - \\ G & - & - & - & - \\ - & - & - & G & - \\ - & G & - & - & - \\ - & - & G & - & - }
+            \quad\to\quad \tn[left={,,,S,,,}]{ - & - & - \\ - & - & - \\ - & G & - \\ G & - & - \\ - & - & G \\ - & - & - \\ - & - & - }
+            \quad\to\quad \tn[left={,,,S,,,}]{ - & - & - \\ - & G_r & - \\ G_r & & - \\ & & G_r \\ & - & \\ - & - & \\ - & - & - }\,, \]
+    \end{tnmath}
+    where each gate of $L$ acts on the ball of radius $r$ about its anchor. Then every $L$ is a contraction supported on
     $N_{2r}(S)$,
     \begin{align}
         \mathbb E\|D_{\rm ret}-L\|\le At|S|(1+r)^2e^{-\gamma r^\alpha},
@@ -334,14 +333,13 @@ satisfy $|N_l(x)|\le2(l+1)^2$ by Lemma~\ref{thm:al_lattice_counts}.
         \le At|S|\|B\|e^{vt-\gamma r^\alpha}.
         \label{eq:al_local_constraint_products_omit}
     \end{align}
-    This proves \cite[Lemma~10.1]{OpenAI2026AreaLaw} on a single clock
-    realization without requiring $S\ne\varnothing$ or $r\ge1$.
+    This is \cite[Lemma~10.1]{OpenAI2026AreaLaw}, also for $S=\varnothing$ and $r=0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_domain_product_truncation,thm:al_domain_constraint_omission}
-    Combine Lemma~\ref{thm:al_domain_product_truncation} for
-    (\ref{eq:al_local_constraint_products_trunc}) and the support of $L$ with
-    Lemma~\ref{thm:al_domain_constraint_omission} for
-    (\ref{eq:al_local_constraint_products_omit}), taking the maximum of the two
-    prefactors $A$ and the minimum of the two decay rates $\gamma$.
+    Lemma~\ref{thm:al_domain_product_truncation} gives
+    (\ref{eq:al_local_constraint_products_trunc}) and the support of $L$, and
+    Lemma~\ref{thm:al_domain_constraint_omission} gives
+    (\ref{eq:al_local_constraint_products_omit}). Take the larger
+    $A$ and the smaller $\gamma$.
 \end{proof}

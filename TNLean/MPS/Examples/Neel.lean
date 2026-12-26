@@ -11,12 +11,15 @@ import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Kraus.Transfer
 
 /-!
-# The period-two Néel tensor
+# Tensors of period two
 
 The two letters exchange the virtual basis vectors in opposite directions.
 The transfer map therefore interchanges the diagonal entries and kills the
 off-diagonal entries. This realizes the antiferromagnetic example of
 arXiv:1708.00029, Section 1, lines 174–177.
+
+A second tensor of period two has bond dimension three, so the period of an irreducible transfer
+map need not divide the bond dimension, contrary to arXiv:2011.12127, line 1817.
 -/
 
 @[expose] public section
@@ -130,20 +133,24 @@ private theorem neelTensor_irreducible : Kraus.IsIrreducibleFamily neelTensor :=
   · simpa using (congrFun (congrFun hX 1) 0).symm
   · simpa using congrFun (congrFun hX 0) 0
 
-/-- The Néel tensor is irreducible of period two, as in the
-antiferromagnetic example of arXiv:1708.00029, Section 1. -/
-theorem neelTensor_isPeriodic : IsPeriodic 2 neelTensor where
-  irreducible := neelTensor_irreducible
-  leftCanonical := neelTensor_isTP
+/-- An irreducible left-canonical tensor has period two when its transfer map `E` satisfies
+`E ^ 3 = E` and has a nonzero fixed point and an eigenvector of eigenvalue `-1`. -/
+private theorem isPeriodic_two_of_transfer_cube {α : Type*} [Fintype α] {D : ℕ}
+    {A : MPTensor α (Fin D)} (hirr : Kraus.IsIrreducibleFamily A) (htp : Kraus.IsTP A)
+    (hcube : Kraus.mapLM A ^ 3 = Kraus.mapLM A)
+    {ρ Z : Matrix (Fin D) (Fin D) ℂ} (hρ0 : ρ ≠ 0) (hρ : Kraus.mapLM A ρ = ρ)
+    (hZ0 : Z ≠ 0) (hZ : Kraus.mapLM A Z = -Z) : IsPeriodic 2 A where
+  irreducible := hirr
+  leftCanonical := htp
   period_pos := by decide
   peripheral_eq := by
     ext μ
-    change (Module.End.HasEigenvalue (Kraus.mapLM neelTensor) μ ∧ ‖μ‖ = 1) ↔ μ ^ 2 = 1
+    change (Module.End.HasEigenvalue (Kraus.mapLM A) μ ∧ ‖μ‖ = 1) ↔ μ ^ 2 = 1
     constructor
     · rintro ⟨hμ, hnorm⟩
       obtain ⟨X, hX⟩ := hμ.exists_hasEigenvector
       have hpow := hX.pow_apply 3
-      rw [neelTensor_transfer_cube, hX.apply_eq_smul] at hpow
+      rw [hcube, hX.apply_eq_smul] at hpow
       have hdiff : (μ ^ 3 - μ) • X = 0 := by
         rw [sub_smul, ← hpow, sub_self]
       have hμpow := sub_eq_zero.mp ((smul_eq_zero.mp hdiff).resolve_right hX.2)
@@ -156,14 +163,89 @@ theorem neelTensor_isPeriodic : IsPeriodic 2 neelTensor where
       refine ⟨?_, Complex.norm_eq_one_of_pow_eq_one hμ (by decide)⟩
       rcases sq_eq_one_iff.mp hμ with rfl | rfl
       · exact Module.End.hasEigenvalue_of_hasEigenvector
-          (Module.End.hasEigenvector_iff.mpr
-            ⟨Module.End.mem_eigenspace_iff.mpr (by simpa using neelTensor_transfer_one),
-              one_ne_zero⟩)
-      · refine Module.End.hasEigenvalue_of_hasEigenvector
-          ((Module.End.hasEigenvector_iff (x := neelDifference)).mpr ⟨?_, ?_⟩)
-        · exact Module.End.mem_eigenspace_iff.mpr (by simpa using neelTensor_transfer_difference)
-        · intro h
-          have h00 := congrFun (congrFun h 0) 0
-          norm_num [neelDifference] at h00
+          ⟨Module.End.mem_eigenspace_iff.mpr (by simpa using hρ), hρ0⟩
+      · exact Module.End.hasEigenvalue_of_hasEigenvector
+          ⟨Module.End.mem_eigenspace_iff.mpr (by simpa using hZ), hZ0⟩
+
+/-- The Néel tensor is irreducible of period two, as in the
+antiferromagnetic example of arXiv:1708.00029, Section 1. -/
+theorem neelTensor_isPeriodic : IsPeriodic 2 neelTensor :=
+  isPeriodic_two_of_transfer_cube neelTensor_irreducible neelTensor_isTP neelTensor_transfer_cube
+    one_ne_zero neelTensor_transfer_one
+    (fun h ↦ by simpa [neelDifference] using congrFun (congrFun h 0) 0)
+    neelTensor_transfer_difference
+
+/-! ### The period need not divide the bond dimension -/
+
+/-- The tensor of bond dimension three with letters `E₀₁`, `E₀₂`, `E₁₀/√2`, `E₂₀/√2`: the
+Markov chain that alternates between the state `0` and one of the states `1`, `2`. -/
+noncomputable def alternatingThreeTensor : MPSTensor 4 3 :=
+  ![Matrix.single 0 1 1, Matrix.single 0 2 1, Matrix.single 1 0 ((√2 : ℝ) : ℂ)⁻¹,
+    Matrix.single 2 0 ((√2 : ℝ) : ℂ)⁻¹]
+
+private theorem inv_sqrt_two_sq : ((√2 : ℝ) : ℂ)⁻¹ * ((√2 : ℝ) : ℂ)⁻¹ = 1 / 2 := by
+  rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt zero_le_two]
+  norm_num
+
+private theorem alternatingThreeTensor_transfer (X : Matrix (Fin 3) (Fin 3) ℂ) :
+    Kraus.mapLM alternatingThreeTensor X =
+      Matrix.diagonal ![X 1 1 + X 2 2, X 0 0 / 2, X 0 0 / 2] := by
+  have h (x : ℂ) : ((√2 : ℝ) : ℂ)⁻¹ * x * ((√2 : ℝ) : ℂ)⁻¹ = x / 2 := by
+    rw [mul_right_comm, inv_sqrt_two_sq]
+    ring
+  rw [Kraus.transferMap_apply, Fin.sum_univ_four]
+  simp only [alternatingThreeTensor, Matrix.cons_val, Matrix.conjTranspose_single,
+    Matrix.single_mul_mul_single, star_one, one_mul, mul_one, star_inv₀, Complex.star_def,
+    Complex.conj_ofReal, h]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+private theorem alternatingThreeTensor_isTP : Kraus.IsTP alternatingThreeTensor := by
+  change (∑ i : Fin 4, (alternatingThreeTensor i)ᴴ * alternatingThreeTensor i) = 1
+  rw [Fin.sum_univ_four]
+  simp only [alternatingThreeTensor, Matrix.cons_val, Matrix.conjTranspose_single,
+    Matrix.single_mul_single_same, star_one, one_mul, star_inv₀, Complex.star_def,
+    Complex.conj_ofReal, inv_sqrt_two_sq]
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [Matrix.single_apply]
+
+/-- **The period of an irreducible transfer map need not divide the bond dimension.** The tensor
+`alternatingThreeTensor` is irreducible and left-canonical with period two, and its bond dimension
+is three. Hence the peripheral eigenvalues `exp(2πiq/p)` do not satisfy `p ∣ D`, as stated in
+arXiv:2011.12127, §IV.A (`Papers/2011.12127/TN-Review-main.tex` line 1817); in general only
+`p ≤ D` holds (`MPSTensor.IsPeriodic.period_le_bondDim`).
+See `docs/paper-gaps/cpgsv21_period_divides_bond_dimension.tex`. -/
+theorem alternatingThreeTensor_isPeriodic : IsPeriodic 2 alternatingThreeTensor := by
+  have hch : IsChannel (Kraus.mapLM alternatingThreeTensor) :=
+    Kraus.isChannel_mapLM _ alternatingThreeTensor_isTP
+  have hρ : Kraus.mapLM alternatingThreeTensor (Matrix.diagonal ![2, 1, 1]) =
+      Matrix.diagonal ![2, 1, 1] := by
+    rw [alternatingThreeTensor_transfer]
+    congr 1
+    ext i
+    fin_cases i <;> norm_num [Matrix.diagonal]
+  have hirr : Kraus.IsIrreducibleFamily alternatingThreeTensor := by
+    apply Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM
+    refine isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique _ hch.pos hch.tp
+      (Matrix.diagonal ![2, 1, 1]) (Matrix.PosDef.diagonal fun i ↦ by
+        fin_cases i <;> norm_num) hρ fun X _ hX ↦ ⟨X 0 0 / 2, ?_⟩
+    rw [alternatingThreeTensor_transfer] at hX
+    have h0 : X 1 1 + X 2 2 = X 0 0 := by simpa using congrFun (congrFun hX 0) 0
+    rw [h0] at hX
+    conv_lhs => rw [← hX]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  refine isPeriodic_two_of_transfer_cube hirr alternatingThreeTensor_isTP ?_ ?_ hρ
+    (Z := Matrix.diagonal ![2, -1, -1]) ?_ ?_
+  · refine LinearMap.ext fun X ↦ ?_
+    simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp, alternatingThreeTensor_transfer]
+    congr 1
+    ext i
+    fin_cases i <;> simp [Matrix.diagonal]
+  · exact fun h ↦ by simpa using congrFun (congrFun h 0) 0
+  · exact fun h ↦ by simpa using congrFun (congrFun h 0) 0
+  · rw [alternatingThreeTensor_transfer]
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [Matrix.diagonal]
 
 end MPSTensor

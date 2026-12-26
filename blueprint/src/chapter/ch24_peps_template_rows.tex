@@ -17,14 +17,18 @@
     \leanok
     \uses{def:area_law_template}
     For a template polygon $P$, set $S=P\cap\mathbb Z^2$ and $R_y(S)=\{x\in\mathbb Z:(x,y)\in S\}$ ($y\in\mathbb Z$). Every nonempty horizontal section of $P$ is a compact interval $[a,b]$ with
-    \begin{align}
+    \begin{align*}
         R_y(S) & =[\lceil a\rceil,\lfloor b\rfloor]\cap\mathbb Z,
-    \end{align}
+    \end{align*}
     attaining its extrema when nonempty, and for all $c\in\mathbb R$ and $m,y\in\mathbb Z$,
-    \begin{align}
+    \begin{align*}
         \lceil c+my\rceil   & =\lceil c\rceil+my,   \\
         \lfloor c+my\rfloor & =\lfloor c\rfloor+my.
-    \end{align}
+    \end{align*}
+    For $a=\frac25$ and $b=\frac{47}{10}$, $R_y(S)=\{1,2,3,4\}$:
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ : face, blue \face (.4,.3), (6.4,.3), (.4,6.3) \\ \wire (.4,.3), (6.4,.3), (.4,6.3), (.4,.3) \\ \wire (.4,2), (4.7,2), cycle : red, heavy \\ : point, size=.3 \at (x,y) \for x=0..7, y=0..6 \\ : point, red, size=.45 \at (x,2) \for x=1..4 \\ a : text \at (-.1,2.4) \\ b : text \at (5.05,2.4) \\ P : text \at (1.5,3.5) \\ y : note, left \on (-.4,2) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -62,20 +66,19 @@
     \leanok
     \uses{def:area_law_template,thm:area_law_sample_rows}
     For finite $S\subset\mathbb Z^2$, set $S_r=S+([-r,r]^2\cap\mathbb Z^2)$. Ambient dilation is monotone in $(S,r)$, satisfies $(S_r)_t=S_{r+t}$, and has rows
-    \begin{align}
+    \begin{align*}
         R_y(S_r) & =
         \bigcup_{z=y-r}^{y+r}\ \bigcup_{a\in R_z(S)}
         ([a-r,a+r]\cap\mathbb Z).
-    \end{align}
+    \end{align*}
     For any finite union $S=\bigcup_{i\in I}S_i$ and $r,t\ge0$,
-    \begin{align}
+    \begin{align*}
         S_r\setminus S_t   & \subseteq\bigcup_{i\in I}((S_i)_r\setminus(S_i)_t), \\
         |S_r\setminus S_t| & \le\sum_{i\in I}|(S_i)_r\setminus(S_i)_t|.
-    \end{align}
+    \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Decomposing $[-r,r]^2\cap\mathbb Z^2$ by vertical and horizontal coordinates gives the formula for $R_y(S_r)$, and for $S=\bigcup_{i\in I}S_i$, any $x\in S_r\setminus S_t$ lies in $(S_i)_r\setminus(S_i)_t$ for some $i\in I$, yielding the inclusion and subadditivity bound.
+\begin{proof}\leanok
+    Split $[-r,r]^2$ by coordinates. A point of $S_r\setminus S_t$ lies in some $(S_i)_r$ and in no $(S_i)_t$.
 \end{proof}
 
 \begin{lemma}[Supporting strips of allowed polygons]
@@ -89,10 +92,15 @@
     }
     \uses{def:area_law_template}
     Every allowed polygon equals the intersection of its supporting strips for the four linear forms $x,y,x+y,x-y$ (equivalently, all closed supporting slabs with allowed normal directions).
+    For the triangle with the vertices $(0,0)$, $(4,0)$, $(2,2)$ the strips are $0\le x\le4$, $0\le y\le2$ (gray), $0\le x+y\le4$ (red) and
+    $0\le x-y\le4$ (blue):
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : face, blue \face (0,0), (4,0), (2,2) \\ \wire (x,-1), (x,3) : gray \for x={0,4} \\ \wire (-1,y), (5,y) : gray \for y={0,2} \\ \wire (-1,1), (1,-1) : red \\ \wire (1,3), (5,-1) : red \\ \wire (-1,-1), (3,3) : blue \\ \wire (3,-1), (5,1) : blue } \]
+    \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Each supporting slab contains the convex hull of the vertices; conversely, normalizing the side functionals of a triangle (by its nonzero signed determinant) or a rectangle gives nonnegative barycentric or product-interval coordinates whenever the four strip bounds for $x,y,x+y,x-y$ hold.
+\begin{proof}\leanok
+    The hull lies in each slab. Conversely, the strip bounds make the barycentric coordinates of a triangle (side
+    functionals over the signed determinant), or the interval coordinates of a rectangle, nonnegative.
 \end{proof}
 
 % Auxiliary to Definition 9.3 (scanner:template), 08-scanner.tex, lines 546--569.
@@ -109,11 +117,11 @@
     \leanok
     \uses{thm:area_law_polygon_strips}
     By Lemma~\ref{thm:area_law_polygon_strips}, $P\subseteq[l_x,u_x]\times[l_y,u_y]$ for some $l_x,u_x,l_y,u_y\in\mathbb R$, so
-    \begin{align}
+    \begin{align*}
         P\cap\mathbb Z^2 & \subseteq
         ([\lceil l_x\rceil,\lfloor u_x\rfloor]\cap\mathbb Z)
-        \times([\lceil l_y\rceil,\lfloor u_y\rfloor]\cap\mathbb Z),\notag
-    \end{align}
+        \times([\lceil l_y\rceil,\lfloor u_y\rfloor]\cap\mathbb Z),
+    \end{align*}
     which is a subset of a finite Cartesian product.
 \end{proof}
 
@@ -126,16 +134,22 @@
     \leanok
     \uses{def:area_law_template,def:area_law_dyadic_cells,def:area_law_cell_fan,def:area_law_fan_runs}
     Let $C_{\mathrm{tpl}}\ge1$ and $C_B\ge16C_{\mathrm{tpl}}$. Fix $o\in\mathbb R^2$, $\ell\in\mathbb N$, $z\in\mathbb Z^2$, and midpoint subdivisions and a two-coloring of the fan triangles of the closed dyadic square of side $u=2^\ell$. For any run $R$ with $T_R\cap\mathbb Z^2\ne\varnothing$, there exists a template $T$ with $s_0=2^\ell$, $n=\lceil C_Bu\rceil$, and at most $8$ polygonal pieces such that $T=T_R\cap\mathbb Z^2$.
+    For $u=8$, $o=(\frac25,\frac3{10})$, $z=(0,0)$ and a run of three triangles, $T$ has $26$ points (red):
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : face, orange \face (4.4,4.3), (8.4,4.3), (8.4,8.3) \\ : face, orange \face (4.4,4.3), (8.4,8.3), (4.4,8.3) \\ : face, orange \face (4.4,4.3), (4.4,8.3), (.4,8.3) \\ \wire (.4,.3)..(8.4,8.3) \\ : point, size=.25 \at (x,y) \for x=0..9, y=0..9 \where y<5 or y>8 or x>8 or x+y<9 \\ : point, red, size=.4 \at (x,y) \for x=1..8, y=5..8 \where x+y>8 \\ T_R : note, right \on (9.3,6.5) \\ u : span, below, pad=0 \on (.4,-.4)..(8.4,-.4) } \]
+    \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:area_law_template,def:area_law_fan_runs,thm:area_law_cell_fan_count,thm:area_law_cell_fan_cover,thm:area_law_fan_run_cover,thm:area_law_polygon_integer_points_finite,thm:area_law_dyadic_cell_distance}
-    By Lemmas~\ref{thm:area_law_cell_fan_count}, \ref{thm:area_law_fan_run_cover}, and~\ref{thm:area_law_polygon_integer_points_finite}, the $m\in\{1,\ldots,8\}$ fan triangles $P_e$ ($e\in R$) have finite samples $P_e\cap\mathbb Z^2$ with union $T_R\cap\mathbb Z^2$. By Lemmas~\ref{thm:area_law_cell_fan_cover} and~\ref{thm:area_law_dyadic_cell_distance}, all pieces lie in a closed square of side $u=s_0$, bounding their $\ell_\infty$-diameters by $s_0$, and since $u\ge1$,
-    \begin{align}
+    By Lemmas~\ref{thm:area_law_cell_fan_count}, \ref{thm:area_law_fan_run_cover}
+    and~\ref{thm:area_law_polygon_integer_points_finite} the $m\le8$ fan triangles of $R$ have finite samples with
+    union $T_R\cap\mathbb Z^2$. They lie in a closed square of side $u=s_0$
+    (Lemmas~\ref{thm:area_law_cell_fan_cover}, \ref{thm:area_law_dyadic_cell_distance}), and as $u\ge1$,
+    \begin{align*}
         C_{\mathrm{tpl}}m(s_0+1) & \le8C_{\mathrm{tpl}}(u+1)
-        \le16C_{\mathrm{tpl}}u\le C_Bu\le n.\notag
-    \end{align}
+        \le16C_{\mathrm{tpl}}u\le C_Bu\le n.
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Rounded affine row profiles]
@@ -147,20 +161,19 @@
         ManyBody.Template.latticeRow_nonempty_between,
         ManyBody.Template.latticeRow_min_step,
         ManyBody.Template.latticeRow_max_step,
-        ManyBody.Template.exists_sample_in_window_between,
-        ManyBody.Template.exists_nearby_sample_in_row
+        ManyBody.Template.exists_sample_in_window_between
     }
     \uses{thm:area_law_polygon_strips,thm:area_law_sample_rows}
     For each sampled polygon $S$ there exist $l_x,u_x,l_y,u_y,l_+,u_+,l_-,u_-\in\mathbb Z$ such that $R_y(S)=\varnothing$ for $y\notin[l_y,u_y]$ and, for $y\in[l_y,u_y]$,
-    \begin{align}
+    \begin{align*}
         R_y(S) & =
         [\max(l_x,l_+-y,l_-+y),\min(u_x,u_+-y,u_-+y)]\cap\mathbb Z.
-    \end{align}
+    \end{align*}
     The $y\in\mathbb Z$ with $R_y(S)\ne\varnothing$ form an integer interval on which $\min R_y(S)$ and $\max R_y(S)$ are $1$-Lipschitz in $y$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Applying Lemma~\ref{thm:area_law_sample_rows} to the four strip bounds of Lemma~\ref{thm:area_law_polygon_strips} rounds the lower and upper bounds to $\max(l_x,l_+-y,l_-+y)$ and $\min(u_x,u_+-y,u_-+y)$, which are $1$-Lipschitz in $y$ and satisfy the lower$\le$upper condition on an interval of $y\in\mathbb Z$.
+\begin{proof}\leanok
+    Round the strip bounds of Lemma~\ref{thm:area_law_polygon_strips} by
+    Lemma~\ref{thm:area_law_sample_rows}. Both ends are $1$-Lipschitz in $y$ and ordered on an interval of $y$.
 \end{proof}
 
 \begin{lemma}[Single-piece ambient dilation layers]
@@ -177,13 +190,21 @@
     }
     \uses{thm:area_law_affine_row_profiles,thm:area_law_dilation_rows_union,thm:area_law_template_area}
     For any sampled piece $S$, each $R_y(S_r)$ is an integer interval of length at most $2s_0+2r+1$ with $|R_y(S_{r+1})\setminus R_y(S_r)|\le4$ whenever $R_y(S_r)\ne\varnothing$. When $S\ne\varnothing$, the occupied rows of $S_r$ form $[a-r,b+r]\cap\mathbb Z$ for some $a\le b$ with $b-a\le2s_0$, and for every $1\le j\le s_0$ (including $S=\varnothing$),
-    \begin{align}
+    \begin{align*}
         |S_j\setminus S_{j-1}| & \le24(s_0+1).
-    \end{align}
+    \end{align*}
+    For the ten sites $S$ of a triangle (red) the layers $S_1\setminus S$ (blue) and $S_2\setminus S_1$ (orange) have
+    $20$ and $28$ sites. In the row $y$ the left end moves by one at each step and the right end by two:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, orange \face (x,y)..(x+1,y+1) \for x=-2..5, y=-2..5 \where x+y<8 and (x<-1 or y<-1 or x>4 or y>4 or x+y>5) \\ : face, blue \face (x,y)..(x+1,y+1) \for x=-1..4, y=-1..4 \where x+y<6 and (x<0 or y<0 or x+y>3) \\ : face, red \face (x,y)..(x+1,y+1) \for x=0..3, y=0..3 \where x+y<4 \\
+            \wire (-2,2)..(6,3) : heavy \\ y : note, left \on (-2.2,2.5) } \]
+    \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    By Lemmas~\ref{thm:area_law_dilation_rows_union} and~\ref{thm:area_law_affine_row_profiles}, $R_y(S_r)$ is an interval of width at most $2s_0+2r+1$, and incrementing $r=j-1\mapsto j$ shifts each row endpoint by at most $2$ (adding at most $4$ sites on each of the at most $2s_0+2j-1$ old rows) while adding two extreme rows of width at most $2s_0+2j+1$, giving $|S_j\setminus S_{j-1}|\le 4(2s_0+2j-1)+2(2s_0+2j+1)=12s_0+12j-2\le24(s_0+1)$.
+\begin{proof}\leanok
+    By Lemmas~\ref{thm:area_law_dilation_rows_union} and~\ref{thm:area_law_affine_row_profiles} $R_y(S_r)$ is an
+    interval of width at most $2s_0+2r+1$. From $r=j-1$ to $j$ each end of an old row moves by at most $2$, and two
+    rows are new:
+    $|S_j\setminus S_{j-1}|\le 4(2s_0+2j-1)+2(2s_0+2j+1)=12s_0+12j-2\le24(s_0+1)$.
 \end{proof}
 
 \begin{lemma}[Template depth layers with an explicit constant]
@@ -192,16 +213,16 @@
     \lean{ManyBody.template_layer_card_le}
     \uses{def:area_law_template,thm:area_law_piece_depth_layers,thm:area_law_dilation_rows_union}
     If $C_{\rm tpl}\ge24$ and $1\le j\le s_0$, the template satisfies
-    \begin{align}
+    \begin{align*}
         |T_j\setminus T_{j-1}| & \le n.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
     By Lemmas~\ref{thm:area_law_dilation_rows_union} and~\ref{thm:area_law_piece_depth_layers},
-    \begin{align}
+    \begin{align*}
         |T_j\setminus T_{j-1}|
          & \le24N_0(s_0+1)
         \le C_{\rm tpl}N_0(s_0+1)\le n.
-    \end{align}
+    \end{align*}
 \end{proof}

@@ -108,7 +108,6 @@ theorem hamiltonian_translationInvariant_normalizedBondInteraction_groundSpace
       Submodule.span ℂ
         ({WithLp.toLp 2 (mpv (N := N) (weightedMatrixUnitInterpolation D₀ D₁ γ))} :
           Set (EuclideanSpace ℂ (Cfg ((D₀ + D₁) * (D₀ + D₁)) N))) := by
-  have : NeZero N := ⟨by omega⟩
   rw [normalizedBondInteraction, hamiltonian_translationInvariant_twoSiteBondPenalty hN,
     ← bondMatrixEquiv_symm_eq_toEuclideanLin,
     ← physicalBondProductParentHamiltonianLin_eq_matrix,
@@ -187,7 +186,6 @@ theorem isGapped_hamiltonian_translationInvariant_normalizedBondInteraction
     haveI : NeZero N := ⟨by omega⟩;
     ManyBody.IsGapped (ManyBody.Interaction.translationInvariant N
       (normalizedBondInteraction D₀ D₁ γ)).hamiltonian 0 1 := by
-  have : NeZero N := ⟨by omega⟩
   simpa only [normalizedBondInteraction,
     hamiltonian_translationInvariant_twoSiteBondPenalty hN] using
     isGapped_normalizedPhysicalBondInterpolation_parent h₀ h₁ γ (by omega : 1 ≤ N)

@@ -1,7 +1,14 @@
 \section{Source-only reduction of distributed densities}
 \label{sec:peps_source_only_reduction}
 
-We prove the source-only reduction of \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS} (\texttt{04-compression.tex}, lines 199--229).
+\begin{tntensors}
+    \tndeclare{\widetilde G_1}{gate, blue, wide=3, up_2=none, down_{1,2}=none}
+    \tndeclare{\widetilde G_2}{gate, blue, wide=2, down_1=none}
+    \tndeclare{G_1,G_2}{gate, gray}
+    \tndeclare{\Gamma_1,\Gamma_2}{state, green}
+\end{tntensors}
+
+The reduction is that of \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS} (\texttt{04-compression.tex}, lines 199--229).
 % Source: 04-compression.tex, lines 199--229, at
 % adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 All registers are retained until the final partial trace, on arbitrary finite-dimensional Hilbert spaces.
@@ -69,6 +76,7 @@ All registers are retained until the final partial trace, on arbitrary finite-di
 \end{lemma}
 
 \begin{proof}\leanok
+    \uses{cor:peps_pair_effects_rescaling,def:peps_source_replacement_operations}
     \lean{QuantumCircuit.Party.EffectCircuit.IsExpansionBounded}
     \lean{QuantumCircuit.Party.EffectCircuit.auxiliary}
     \lean{QuantumCircuit.Party.EffectCircuit.auxiliaryVector}
@@ -79,8 +87,13 @@ All registers are retained until the final partial trace, on arbitrary finite-di
     \lean{QuantumCircuit.Party.WeightedGate.replacementCoefficients}
     \lean{QuantumCircuit.Party.EffectCircuit.norm_referenceOp_le_one}
     \lean{QuantumCircuit.Party.EffectCircuit.referenceOp}
-    \uses{cor:peps_pair_effects_rescaling,def:peps_source_replacement_operations}
-    By Lemma~\ref{cor:peps_pair_effects_rescaling}, each nonprivate gate $G_j$ has a source-only contraction $\widetilde G_j$ and unit auxiliary vector $\Gamma_j$ with $\|\widetilde G_j-|\Gamma_j\rangle\otimes G_j\|\le 2\delta$. Setting $\Gamma=\bigotimes_{j=1}^N\Gamma_j$ and inducting over the circuit composition via $\|B_2B_1-A_2A_1\|\le\|B_2-A_2\|+\|B_1-A_1\|$ for contractions (while private gates and permutations contribute $0$) yields (\ref{eq:peps_circuit_effect_error}).
+    By Lemma~\ref{cor:peps_pair_effects_rescaling} each nonprivate gate has a source-only contraction with
+    $\|\widetilde G_j-|\Gamma_j\rangle\otimes G_j\|\le 2\delta$, $\|\Gamma_j\|=1$. Put
+    $\Gamma=\bigotimes_j\Gamma_j$. For two gates compare
+    \begin{tnmath}
+        \[ \tn{ | & \widetilde G_2 & \\ \widetilde G_1 & & }\qquad\text{and}\qquad\tn{ | & \Gamma_2 & G_2 \\ \Gamma_1 & & G_1 }\,. \]
+    \end{tnmath}
+    Errors add, as $\|B_2B_1-A_2A_1\|\le\|B_2-A_2\|+\|B_1-A_1\|$ for contractions.
 \end{proof}
 
 \begin{lemma}[Preservation of participating parties]
@@ -94,10 +107,10 @@ All registers are retained until the final partial trace, on arbitrary finite-di
 \end{lemma}
 
 \begin{proof}\leanok
-        \lean{QuantumCircuit.Party.SourceCircuit.numGates_ofLocalWord}
+    \lean{QuantumCircuit.Party.SourceCircuit.numGates_ofLocalWord}
     \lean{QuantumCircuit.Party.PartyCircuit.frameLocationsEquiv}
     \lean{QuantumCircuit.Party.PartyCircuit.participants_frameLocationsEquiv}
-    By structural induction on the circuit, each nonprivate gate maps to a single replacement gate with identical participating parties, while private gates, auxiliary preparations, permutations, and spectator framings add no expanded gates.
+    Each nonprivate gate becomes one replacement gate with the same parties, and nothing else adds expanded gates.
 \end{proof}
 
 \begin{lemma}[Physical density error]
@@ -130,12 +143,11 @@ All registers are retained until the final partial trace, on arbitrary finite-di
     \lean{QuantumCircuit.Party.sourceGateBudget_spec}
     \uses{thm:peps_circuit_effect_error,def:peps_physical_first_replacement}
     Set $u=\widetilde T x$ and $v=\Gamma\otimes Tx$, so $\|u\|,\|v\|\le1$ and $\|u-v\|\le2\delta N$ by (\ref{eq:peps_circuit_effect_error}). Since $\operatorname{Tr}_E(|v\rangle\langle v|)=\|\Gamma\|^2\rho=\rho$ under the partial trace $\operatorname{Tr}_E$ over discarded and auxiliary registers,
-    \begin{align}
+    \begin{align*}
         \|\widetilde\rho-\rho\|_1
         =\|\operatorname{Tr}_E(|u\rangle\langle u|-|v\rangle\langle v|)\|_1
         \le(\|u\|+\|v\|)\|u-v\|\le4\delta N,
-        \label{eq:peps_source_only_pure_error}
-    \end{align}
+    \end{align*}
     giving (\ref{eq:peps_source_only_density_error}) and the $\varepsilon/2$ bound for $\delta=\varepsilon/(8\max\{1,M\})$.
 \end{proof}
 
@@ -154,7 +166,7 @@ All registers are retained until the final partial trace, on arbitrary finite-di
     \uses{thm:peps_circuit_effect_error,thm:peps_replacement_participants,thm:peps_physical_first_source_count}
     Suppose each original nonprivate gate has at most $K$ monomials, absolute coefficient sum at most $S$, at most $r$ pair effects per monomial, and at most $b$ participating parties, and each party participates in at most $b$ nonprivate gates. With $m=\lceil(rS/\delta)^2\rceil+1$, each replacement gate has absolute coefficient sum at most $S$ and at most $Km^r$ monomials, where
     \begin{align}
-        m    & \le(rS/\delta)^2+2,                 \\
+        m    & \le(rS/\delta)^2+2, \notag                 \\
         Km^r & \le K\bigl((rS/\delta)^2+2\bigr)^r.
         \label{eq:peps_replacement_resource_bound}
     \end{align}
@@ -162,6 +174,7 @@ All registers are retained until the final partial trace, on arbitrary finite-di
 \end{lemma}
 
 \begin{proof}\leanok
+    \uses{cor:peps_pair_effects_rescaling,thm:peps_replacement_participants,thm:peps_source_pair_count}
     \lean{QuantumCircuit.Party.WeightedGate.exists_prepared_effectReplacement_uniform_resources}
     \lean{QuantumCircuit.Party.WeightedGate.length_wordList_le}
     \lean{QuantumCircuit.Party.WeightedGate.sum_norm_coeff_wordList}
@@ -180,7 +193,9 @@ All registers are retained until the final partial trace, on arbitrary finite-di
     \lean{QuantumCircuit.Party.SourceCircuit.card_sourceLocations_le}
     \lean{QuantumCircuit.Party.SourceCircuit.IsExpansionBounded.at_gate}
     \lean{QuantumCircuit.Party.SourceCircuit.participationCount_eq_card_incidentGates}
-    \uses{cor:peps_pair_effects_rescaling,thm:peps_replacement_participants,thm:peps_source_pair_count}
-    By Lemma~\ref{cor:peps_pair_effects_rescaling}, cyclic insertion averaging and rescaling by $(1+\delta)^{-1}<1$ keep the coefficient $\ell_1$-norm at most $S$ and expand each of the $K$ monomials into $m^r$ terms, where $\lceil x\rceil+1\le x+2$ gives (\ref{eq:peps_replacement_resource_bound}). Summing $\binom q2\le\binom b2$ over the $N$ gates bounds the total source slots by $N\binom b2$, and Lemma~\ref{thm:peps_replacement_participants} preserves each party's gate participation count.
+    By Lemma~\ref{cor:peps_pair_effects_rescaling} averaging and rescaling by $(1+\delta)^{-1}$ keep the
+    coefficient sum at most $S$ and turn each monomial into $m^r$; $\lceil x\rceil+1\le x+2$. Sum
+    $\binom q2\le\binom b2$ over the gates. For participation see
+    Lemma~\ref{thm:peps_replacement_participants}.
 \end{proof}
 

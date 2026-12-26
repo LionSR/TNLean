@@ -146,49 +146,9 @@ theorem triangular_printedFMatrix_eq_actionLMatrix
     (sequentialActionAnalysis_apply VA a b x y z i j xa xb xx u).symm
     (fusionThenActionSynthesis_apply WF WA a b c x y mu k xa xb xx v).symm
 
-end MPOTensor
-
-end
-
-section
-
-open scoped Matrix BigOperators
-
-namespace MPOTensor
-
-variable {α : Type*} [Fintype α]
-  {r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
-  {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
-  {T : ∀ q : Fin r ⊕ Fin s, MPTensor (α × α) (Fin (triangularBondDim χ D q))}
-  (VF : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
-  (WF : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
-  (VA : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ)
-  (WA : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ)
-  (hD : ∀ q, 0 < triangularBondDim χ D q)
-  (hT : ∀ q, Kraus.IsInjective (T q))
-  (hVW : ∀ a b,
-    MPSTensor.IsBiorthogonalDecomposition (mulTensor (T a) (T b))
-      (fun q : (c : Fin r ⊕ Fin s) × Fin (triangularFusionMultiplicity N M a b c) ↦
-        T q.1)
-      (fun q ↦ triangularFusionAnalysis VF VA a b q.1 q.2)
-      (fun q ↦ triangularFusionSynthesis WF WA a b q.1 q.2))
-  (K : Matrix ((c : Fin r ⊕ Fin s) ×
-    (Fin (triangularBondDim χ D c) × Fin (triangularBondDim χ D c)))
-      (α × α) ℂ)
-  (hK : ∀ (c d : Fin r ⊕ Fin s)
-    (x y : Fin (triangularBondDim χ D c)) (x' y' : Fin (triangularBondDim χ D d)),
-    (∑ i : α, ∑ k : α, K ⟨c, x, y⟩ (i, k) * T d (i, k) x' y') =
-      if he : c = d then
-        if _ : he ▸ x = x' then if _ : he ▸ y = y' then 1 else 0 else 0
-      else 0)
-
-local notation "F" => CompleteZipperFusionFamily.ofBiorthogonal hD
-  (fun q ↦ (hT q))
-  (triangularFusionAnalysis VF VA) (triangularFusionSynthesis WF WA) hVW K hK
-
 /-- The operator-only inverse comparison in the auxiliary family is the
 actual source-oriented fusion coefficient of the original V/W maps. -/
-theorem triangular_inversePrintedFMatrix_eq_fusionFMatrix [DecidableEq α]
+theorem triangular_inversePrintedFMatrix_eq_fusionFMatrix
     (a b c d e f : Fin r)
     (mu : Fin (N a b e)) (nu : Fin (N e c d))
     (lambda : Fin (N b c f)) (sigma : Fin (N a f d)) :
@@ -198,6 +158,7 @@ theorem triangular_inversePrintedFMatrix_eq_fusionFMatrix [DecidableEq α]
   rw [(F).inversePrintedFMatrix_eq_inv_dim_mul_trace]
   rfl
 
+omit [DecidableEq α] in
 include hD hT hVW hK in
 /-- The actual normalized-trace fusion/action coefficients obey the typed
 GLM23 mixed pentagon. Both sides are derived from exact fourfold tree

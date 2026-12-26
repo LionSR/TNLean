@@ -141,12 +141,10 @@ theorem isCrossingEdge_normalSquareHorizontalTranslatedEdge
         g.val.2.1.val = xStart + 2 ∧ g.val.2.2.val = yStart + 2 := by
       rcases hadj with ⟨hrow, hcol⟩ | ⟨hcol, hrow⟩
       · -- Horizontal step: same row, adjacent columns.
-        have hrow' := hyeq hrow
         rcases hRed with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩ <;>
           rcases hBlue with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩ <;> omega
       · -- Vertical step: same column, but red columns and blue columns are disjoint.
         exfalso
-        have hcol' := hxeq hcol
         rcases hRed with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩ <;>
           rcases hBlue with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩ <;> omega
     obtain ⟨hc1, hc2, hc3, hc4⟩ := hcoord

@@ -13,7 +13,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSameGroundS
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockUnconditionalRigidity
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCanonicalRigidity
 
 /-!
 # Fixed-`F` phase equivalence of multi-block MPS and its necessary condition

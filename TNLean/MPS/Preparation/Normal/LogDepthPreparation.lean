@@ -180,31 +180,21 @@ theorem exists_mpvState_ne_zero_of_le {D : ℕ} [NeZero D] (A : MPSTensor d D)
     (hA : Kraus.IsNormal A) : ∃ N₀ : ℕ, ∀ N, N₀ ≤ N → mpvState A N ≠ 0 := by
   obtain ⟨B, ζ, σ, t, L, hζ, hmpv, hNB, hLC, hσ, htr, hfix, ht0, ht1, hlam, hnorm, -⟩ :=
     exists_normalGaugeData hA
-  obtain ⟨K, hK, hc⟩ := exists_abs_norm_mpvState_sq_sub_one_le B hNB hLC hσ htr hfix hlam
-    (γ := 1 / 4) (by norm_num) (by norm_num)
-  set x := Real.exp (-(1 / 4) / correlationLength (t : ℂ))
-  have hx0 : 0 ≤ x := by positivity
-  have hx1 : x < 1 := by
-    rw [Real.exp_lt_one_iff, neg_div_correlationLength, hnorm]
-    exact mul_neg_of_pos_of_neg (by norm_num) (Real.log_neg ht0 ht1)
-  obtain ⟨N₀, hN₀⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < 1 / (K + 1) by positivity) hx1
-  refine ⟨N₀, fun N hN h0 => ?_⟩
+  obtain ⟨K, hK, hc⟩ : ∃ K : ℝ, 0 ≤ K ∧ ∀ N, 1 ≤ N → |‖mpvState B N‖ ^ 2 - 1| ≤ K * t ^ N :=
+    ⟨_, Nat.cast_nonneg _, fun N hN => by
+      simpa only [hnorm] using abs_norm_mpvState_sq_sub_one_le_pow B hNB hLC hσ htr hfix hlam hN⟩
+  obtain ⟨N₀, hN₀⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < 1 / (K + 1) by positivity) ht1
+  refine ⟨N₀ + 1, fun N hN h0 => ?_⟩
   have hB0 : mpvState B N = 0 := by
     ext s
-    rw [mpvState_apply, hmpv]
-    have := congrArg (fun v : MPVSpace (Fin d) N => v s) h0
-    simp only [mpvState_apply, PiLp.zero_apply] at this
-    rw [this, mul_zero, PiLp.zero_apply]
-  have h1 := hc N
+    rw [mpvState_apply, hmpv, ← mpvState_apply, h0]
+    simp
+  have h1 := hc N (by omega)
   rw [hB0, norm_zero] at h1
-  have h2 : x ^ N ≤ x ^ N₀ := pow_le_pow_of_le_one hx0 hx1.le hN
-  have h3 : K * x ^ N < 1 := by
-    calc K * x ^ N ≤ K * x ^ N₀ := mul_le_mul_of_nonneg_left h2 hK
-      _ ≤ (K + 1) * x ^ N₀ := by linarith only [pow_nonneg hx0 N₀]
-      _ < (K + 1) * (1 / (K + 1)) := by gcongr
-      _ = 1 := by field_simp
+  have h2 : t ^ N ≤ t ^ N₀ := pow_le_pow_of_le_one ht0.le ht1.le (by omega)
+  have h3 := (lt_div_iff₀ (by positivity : (0 : ℝ) < K + 1)).mp hN₀
   norm_num at h1
-  linarith only [h3, h1]
+  linarith only [h3, h1, mul_le_mul_of_nonneg_left h2 hK, pow_nonneg ht0.le N₀]
 
 /-- **Preparation in depth `O(log(N/ε))`, long chains** (arXiv:2307.01696, eq. (1)). For every
 normal tensor `A` with `D ≥ 1` there are `c` and `N₀`, depending only on `A`, such that for every
@@ -352,25 +342,19 @@ theorem exists_isUnitaryCircuit_le_log_of_mpvState_ne_zero {D D' : ℕ} (A : MPS
     have hlogpos : 0 ≤ Real.log (N / (ε / 4)) := (hl2.le.trans hlog).trans
       (Real.log_le_log (by positivity) (div_le_div_of_nonneg_left (by positivity) hε4
         (by linarith only [hε4])))
-    have hA' : (TA : ℝ) ≤ 3 * max cA 0 * Real.log (N / ε) := by
-      calc (TA : ℝ) ≤ cA * Real.log (N / (ε / 4)) := hTA
-        _ ≤ max cA 0 * Real.log (N / (ε / 4)) :=
+    have hdepth : ∀ {T : ℕ} {c : ℝ}, (T : ℝ) ≤ c * Real.log (N / (ε / 4)) →
+        (T : ℝ) ≤ 3 * max c 0 * Real.log (N / ε) := fun {T c} hT => by
+      calc (T : ℝ) ≤ c * Real.log (N / (ε / 4)) := hT
+        _ ≤ max c 0 * Real.log (N / (ε / 4)) :=
           mul_le_mul_of_nonneg_right (le_max_left _ _) hlogpos
-        _ ≤ max cA 0 * (3 * Real.log (N / ε)) :=
+        _ ≤ max c 0 * (3 * Real.log (N / ε)) :=
           mul_le_mul_of_nonneg_left h4 (le_max_right _ _)
-        _ = 3 * max cA 0 * Real.log (N / ε) := by ring
-    have hB' : (TB : ℝ) ≤ 3 * max cB 0 * Real.log (N / ε) := by
-      calc (TB : ℝ) ≤ cB * Real.log (N / (ε / 4)) := hTB
-        _ ≤ max cB 0 * Real.log (N / (ε / 4)) :=
-          mul_le_mul_of_nonneg_right (le_max_left _ _) hlogpos
-        _ ≤ max cB 0 * (3 * Real.log (N / ε)) :=
-          mul_le_mul_of_nonneg_left h4 (le_max_right _ _)
-        _ = 3 * max cB 0 * Real.log (N / ε) := by ring
+        _ = 3 * max c 0 * Real.log (N / ε) := by ring
     have h4' : (4 : ℝ) ≤ 4 / Real.log 2 * Real.log (N / ε) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
       linarith only [hlog]
     push_cast
-    linarith only [hA', hB', h4']
+    linarith only [hdepth hTA, hdepth hTB, h4']
   · -- The triangle step through `U ψA = (a / b) ψB`.
     have h1 : ⟪ψ, (a / b) • ψB⟫_ℂ = ⟪φA, ψA⟫_ℂ := Matrix.inner_eq_of_mulVec_eq hUu hψ hUψ.symm
     have hψn : ‖ψ‖ = 1 := (Matrix.norm_eq_of_mulVec_eq hUu hψ).trans hnA

@@ -1,13 +1,16 @@
 \section{Preparation from local window mixing}
 \label{sec:ldp_window_mixing}
 
-We retain a fixed square bond space of dimension $D$. The transfer maps
-are those of the site tensors, and their ordered product acts
-right to left. Let $R_\rho(X)=\operatorname{Tr}(X)\rho$, and let $J(E)$
+\begin{tntensors}
+    \tndeclare{F_a,F_{a+s}}{matrix, gray, bond[heavy]}                    % maps on the space of bond matrices
+    \tndeclare{\sigma_a,\sigma_{a+2s}}{matrix, orange, left[heavy], right=none}
+\end{tntensors}
+The bond space has fixed dimension $D$, and the ordered product of the transfer maps
+acts right to left. Let $R_\rho(X)=\operatorname{Tr}(X)\rho$, and let $J(E)$
 denote the output-first normalized Choi matrix. For the inhomogeneous
-discussion of~\cite{Malz2024Preparation}, the local criterion below gives
-a quantitative sufficient condition that is not implied by qualitative
-finite correlation alone~\cite{gap:mswc24_inhomogeneous_scope}.
+discussion of~\cite{Malz2024Preparation}, the local criterion below is
+a quantitative sufficient condition that finite correlation alone does not
+imply~\cite{gap:mswc24_inhomogeneous_scope}.
 
 \begin{definition}[Nonwrapping interval]
     \label{def:ldp_actual_interval}
@@ -19,22 +22,24 @@ finite correlation alone~\cite{gap:mswc24_inhomogeneous_scope}.
 
 \begin{lemma}[Ordered interval composition]
     \label{thm:ldp_actual_interval_transfer}
-    \lean{MPSChainTensor.interval_interval,MPSChainTensor.transferMap_interval}
+    \lean{MPSChainTensor.interval_interval,MPSChainTensor.transferMap_interval,
+        MPSChainTensor.transferMap_interval_eq_channelInterval}
     \leanok
     \uses{def:ldp_actual_interval}
     Taking an interval inside an interval adds their starting positions.
     The blocked interval has transfer map
-    $E_{[a,a+n)}=E_a\circ\cdots\circ E_{a+n-1}$, in the original order.
+    $E_{[a,a+n)}=E_a\circ\cdots\circ E_{a+n-1}$, in the original order; this is
+    the ordered interval of the site channels on the constant bond space.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_chain_transfer_product}
-    Expanding the restricted family and its ordered transfer product gives
-    both identities.
+    Both are the definitions, with Lemma~\ref{thm:ldp_chain_transfer_product}.
 \end{proof}
 
 \begin{lemma}[Residual product relative to a propagated density]
     \label{thm:ldp_transported_choi_residual}
-    \lean{MPSPreparation.norm_gram_block_sub_transport_le_of_choi_domination}
+    \lean{MPSPreparation.norm_gram_block_sub_transport_le_of_choi_domination,
+        MPSPreparation.norm_gram_sub_transport_le_of_residual}
     \leanok
     Partition a chain into blocks with trace-preserving transfer
     maps $F_j$. Let $\tau_j$ have trace one, let $\delta_j\in\mathbb R$,
@@ -51,18 +56,14 @@ finite correlation alone~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_chain_transfer_product}
-    For $Q_j=F_j-\delta_jR_{\tau_j}$, Choi domination makes each $Q_j$
-    completely positive, and it scales trace by $1-\delta_j$. By
-    induction on $M$, the product $Q=Q_0\circ\cdots\circ Q_{M-1}$
-    scales trace by $\prod_j(1-\delta_j)$ and
-    $F(X)=Q(X)+\operatorname{Tr}(X)\,\omega$ for one matrix $\omega$.
-    Evaluating at $\rho$ gives the map identity
+    By Choi domination $Q_j=F_j-\delta_jR_{\tau_j}$ is completely positive and scales the trace by $1-\delta_j$. So
+    $Q=Q_0\circ\cdots\circ Q_{M-1}$ scales it by $\prod_j(1-\delta_j)$, and by induction
+    $F(X)=Q(X)+\operatorname{Tr}(X)\,\omega$. Hence
     \begin{align}
         F-R_{F(\rho)}=Q-R_{Q(\rho)}.
     \end{align}
-    Both positive Choi matrices on the right have trace
-    $\prod_j(1-\delta_j)$, so the triangle inequality gives the factor
-    two. The Gram--Choi identity gives the factor $D$.
+    Both Choi matrices on the right are positive of trace $\prod_j(1-\delta_j)$, whence the factor two; the Gram--Choi
+    identity gives $D$.
 \end{proof}
 
 \begin{lemma}[Compatible cyclic density references]
@@ -80,41 +81,16 @@ finite correlation alone~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_actual_interval_transfer}
-    For a density fixed point $\theta$ of the whole-ring channel,
-    let $\sigma_a=(E_a\circ\cdots\circ E_{N-1})(\theta)$. Complete
-    positivity and trace preservation retain the density conditions.
-    The fixed-point equation closes the cut, and the ordered suffix
-    identity proves every displayed propagation equation.
+    For a density $\theta$ fixed by the whole-ring channel let $\sigma_a=(E_a\circ\cdots\circ E_{N-1})(\theta)$. These are
+    densities with $\sigma_N=\theta=\sigma_0$, and the suffixes compose.
 \end{proof}
 
-The diagram shows two consecutive windows of length $s$, with $a+2s\le N$
-and $F_a=E_{[a,a+s)}$. The right-hand
-density is acted on by the right window first. The sole open index $x$
-on each side is a matrix-entry index of dimension $D^2$, not a physical
-spin index. The reference at the left is obtained by applying the suffix channels; it is
-not identified with either window's Choi minorizer.
-% TENKZ-WINDOW-MIXING-TRANSPORT-BEGIN
-\begin{center}
-    \tenkzkernel
-    \begin{tenkzequation}
-        \begin{tenkz}[rows={wire}, cols=5, bonds=none]
-            \tn[at=(1,1), name=wa, skin=box,
-                ports={180:virtual:$x$, 0:virtual}]{F_a}
-            \tn[at=(1,2), name=wb, skin=box, wide=2,
-                ports={180:virtual, 0:virtual}]{F_{a+s}}
-            \tn[at=(1,4), name=wrho, skin=box, wide=2,
-                ports={180:virtual}]{\sigma_{a+2s}}
-            \tnwire{wa.0}{wb.180}
-            \tnwire{wb.0}{wrho.180}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[at=(1,1), name=wout, skin=box,
-                ports={180:virtual:$x$}]{\sigma_a}
-        \end{tenkz}
-    \end{tenkzequation}
-\end{center}
-% TENKZ-WINDOW-MIXING-TRANSPORT-END
+For two consecutive windows of length $s$, with $a+2s\le N$ and $F_a=E_{[a,a+s)}$,
+\begin{tnmath}
+    \[ \tn{ F_a & F_{a+s} & \sigma_{a+2s} } = \tn{ \sigma_a } \]
+\end{tnmath}
+where each bond is the space of bond matrices, of dimension $D^2$. The reference
+$\sigma_a$ need not be the density $\tau_a$ below.
 
 \begin{lemma}[Mixing from fixed-width local minorization]
     \label{thm:ldp_window_mixing_rate}
@@ -137,11 +113,8 @@ not identified with either window's Choi minorizer.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_transported_choi_residual,thm:ldp_compatible_cyclic_densities,thm:ldp_actual_interval_transfer}
-    Partitioning the interval into complete $s$-windows and one shorter
-    remainder, and assigning minorization strength zero to the completely
-    positive, trace-preserving remainder map, allows the residual product
-    bound to be applied to input $\sigma_{a+n}$ with
-    $E_{[a,a+n)}(\sigma_{a+n})=\sigma_a$.
+    Cut the interval into complete $s$-windows and one shorter remainder, of minorization strength zero, and apply the
+    residual product bound to $\sigma_{a+n}$, with $E_{[a,a+n)}(\sigma_{a+n})=\sigma_a$.
 \end{proof}
 
 \begin{lemma}[Physical preparation from the local window criterion]
@@ -156,26 +129,16 @@ not identified with either window's Choi minorizer.
     $0<\varepsilon\le1$ there is a unit vector prepared in physical depth at most
     $C\log(N/\varepsilon)$ with normalized overlap error at most
     $\varepsilon$ against the original periodic state.
-    Global mixing, a reference family, and short-ring nonvanishing are
-    not hypotheses.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ldp_window_mixing_rate,thm:ldp_varying_reference_preparation}
-    The window at ring length $s$ forces $\eta\le1$. Weakening
-    domination to $\eta/2$ puts $\rho=1-\eta/2\in[1/2,1)$, including
-    the original endpoint $\eta=1$, and the floor bound gives
-    $\rho^{\lfloor n/s\rfloor}\le2e^{-rn}$ with
-    $r=-\log(\rho)/s>0$. Varying-reference preparation with its uniform
-    cutoff enlarged to at least $s$ then gives the circuit, while
-    whole-ring convergence derives eventual nonvanishing without replacing
-    any short-chain tensor.
+    \uses{thm:ldp_actual_interval_transfer,thm:ldp_rectangular_window_preparation}
+    This is Lemma~\ref{thm:ldp_rectangular_window_preparation} for a ring whose bonds all have dimension $D$: the tensors,
+    the state and the windows are the same.
 \end{proof}
 
 \paragraph{Scope and boundary example.}
 Alternating a Pauli $X$ channel with a rank-one reset on a two-dimensional
 bond space has distinct singular minorizers for the two orientations of
-length-two windows, at $\eta=1$. A three-site ring retains a nonempty
-remainder. The one-site periodic vector is zero and has no length-two
-window; the eventual conclusion correctly leaves that ring unchanged.
-Rectangular varying bonds and derivation from qualitative finite
-correlation remain separate questions.
+length-two windows, at $\eta=1$. A three-site ring has a nonempty
+remainder, and on one site the periodic vector is zero, which is why the
+conclusion holds from a cutoff $N_0$ on.

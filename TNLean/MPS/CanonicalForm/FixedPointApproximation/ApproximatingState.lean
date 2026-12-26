@@ -13,11 +13,10 @@ import QICLean.Circuit.Gate.PartialIsometryDilation
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Spectral.Radius.PowerDecay
+import TNLean.Algebra.PowerConvergence
 
 /-!
 # The approximating state of the log-depth preparation
@@ -98,9 +97,8 @@ eq. `eq:B_TM`, for the blocked tensor `B` of eq. `eq:B`. -/
 theorem tendsto_transferMap_block_of_spectralRadius_lt_one
     (A : MPSTensor d D) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
     (hσ : σ.PosSemidef) (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ)
-    (hR : spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.mapLM A - Kraus.mapLM (fixedPointTensor σ))) < 1)
+    (hR : spectralRadius ℂ (Module.End.toContinuousLinearMap _
+      (Kraus.mapLM A - Kraus.mapLM (fixedPointTensor σ))) < 1)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     Tendsto (fun q : ℕ => Kraus.mapLM (Kraus.block A q) X) atTop
       (nhds (Kraus.mapLM (fixedPointTensor σ) X)) := by
@@ -110,27 +108,15 @@ theorem tendsto_transferMap_block_of_spectralRadius_lt_one
   have hEP : Kraus.mapLM (fixedPointTensor σ) = P :=
     transferMap_fixedPointTensor hσ htr
   rw [hEP] at hR ⊢
-  have hpow := pow_tendsto_zero_of_spectralRadius_lt_one _ hR
-  have happ : Tendsto (fun q : ℕ => ((E - P) ^ q) X) atTop (nhds 0) := by
-    have := ((LinearMap.toContinuousLinearMap
-      ({ toFun := fun T => T X
-         map_add' := fun _ _ => rfl
-         map_smul' := fun _ _ => rfl } :
-        (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) →ₗ[ℂ]
-          Matrix (Fin D) (Fin D) ℂ)).continuous.tendsto 0).comp hpow
-    convert this using 1
-    · funext q
-      simp only [← map_pow]
-      rfl
-    · simp only [map_zero]
-  have hTP : IsTracePreservingMap E := Kraus.isTracePreservingMap_mapLM_of_isTP A hA
-  have hlim : Tendsto (fun q : ℕ => P X + ((E - P) ^ q) X) atTop (nhds (P X)) := by
-    simpa using (tendsto_const_nhds (x := P X)).add happ
-  refine hlim.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with q hq
-  rw [Kraus.transferMap_block,
-    pow_eq_fixedPointProj_add_compl_pow E htr' hTP hfix hq]
-  rfl
+  obtain ⟨C, r, -, hr0, hr1, hbound⟩ := exists_norm_pow_sub_le_of_spectralRadius_lt_one
+    (mul_fixedPointProj htr' hfix)
+    (fixedPointProj_mul htr' (Kraus.isTracePreservingMap_mapLM_of_isTP A hA))
+    (fixedPointProj_mul_self htr') hR
+  refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _) (fun q ↦ ?_)
+    (by simpa using
+      ((tendsto_pow_atTop_nhds_zero_of_lt_one hr0.le hr1).const_mul C).mul_const ‖X‖))
+  rw [Kraus.transferMap_block]
+  exact ContinuousLinearMap.le_of_opNorm_le _ (hbound q) X
 
 /-- For a normal tensor in the gauge of arXiv:2307.01696, eq. `eq:Ek_decomp`, the
 blocked transfer map converges to the transfer map `|ρ⟩⟨1|` of `P_∞`: the limit

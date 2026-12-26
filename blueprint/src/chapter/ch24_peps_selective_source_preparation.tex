@@ -5,7 +5,7 @@ The separation argument in
 \texttt{04-compression.tex}, lines 342--434, uses corrected source
 registers as free inputs. Exact sources internal to either side are
 prepared there, while gates wholly in the exterior retain their
-complete operators. We give the corresponding exact constructions.
+complete operators.
 
 \subsection{Finite gate expansions}
 
@@ -167,15 +167,10 @@ complete operators. We give the corresponding exact constructions.
     operation $D^f$ at $q$ is source-free and allowed.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:peps_owner_layout,def:peps_grouped_block_map}
-    By Definition~\ref{def:peps_grouped_block_map}, both sides
-    of~(\ref{eq:peps_grouped_block_action}) apply $D$ to the configuration of
-    $C$ and keep the configurations of all other parties, read through the
-    owner identifications $R_{f,a}$ and $R_{f,b}$
-    (Definition~\ref{def:peps_owner_layout}). Extending $D$ by the identity on
-    $f^{-1}(q)\setminus C$ does not increase its operator norm.
+    By Definitions~\ref{def:peps_grouped_block_map} and~\ref{def:peps_owner_layout} both sides apply $D$ to
+    $C$ and keep the other configurations. Extension by the identity does not increase the norm.
 \end{proof}
 
 \begin{lemma}[Grouping preserves the weighted gate sum]
@@ -207,6 +202,12 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
 
 \subsection{Preparing only the fixed sources}
 
+\begin{tntensors}
+    \tndeclare{\eta_e,\eta_{e'}}{state, green, wide=2}
+    \tndeclare{\zeta}{state, orange, wide=2}
+    \tndeclare{T_+,T_-}{gate, blue, wide=4}
+    \tndeclare{A_+,A_-}{gate, blue, wide=2}
+\end{tntensors}
 \begin{definition}[The selected original source positions]
     \label{def:peps_selected_source_positions}
     \lean{QuantumCircuit.Party.SourceInventory.selectedSources}
@@ -282,18 +283,16 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_selective_preparation_sources,thm:peps_internal_source_factorization,thm:peps_prepared_reordered_vector}
-    By Lemma~\ref{thm:peps_selective_preparation_sources}, all sources of
-    $T\Phi_\eta$ belong to $E\setminus E_{\rm free}$ and are internal to $f$, so
-    Lemma~\ref{thm:peps_internal_source_factorization} gives
-    $A_+,A_-$ with $\|A_\pm\|\le 1$ satisfying~(\ref{eq:peps_selective_partition});
-    right-multiplying by $Q^{\rm free}_{\zeta,\mathcal H_\ell}$ and applying the recovery identity
-    $\Phi_\eta Q^{\rm free}_{\zeta,\mathcal H_\ell}=Q_{\theta,\mathcal H_\ell}$ of
-    Lemma~\ref{thm:peps_prepared_reordered_vector}, in the notation of
-    Definition~\ref{def:peps_selective_preparation},
-    gives~(\ref{eq:peps_selective_all_vectors}).
+    By Lemma~\ref{thm:peps_selective_preparation_sources} all sources of $T\Phi_\eta$ are internal to $f$, so
+    Lemma~\ref{thm:peps_internal_source_factorization} gives $A_\pm$. Multiply by
+    $Q^{\rm free}_{\zeta,\mathcal H_\ell}$: $\Phi_\eta Q^{\rm free}_{\zeta,\mathcal H_\ell}=Q_{\theta,\mathcal H_\ell}$ by
+    Lemma~\ref{thm:peps_prepared_reordered_vector}. For one free source and one fixed source on each side, with $T_\pm$ the
+    local factors of $T$,
+    \begin{tnmath}
+        \[ \tn{ T_+ & & & & T_- & & & \\ | & \eta_e & & \zeta & & \eta_{e'} & & | } = \tn{ A_+ & & A_- & \\ | & \zeta & & | }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \subsection{Operations beside untouched registers}
@@ -356,21 +355,20 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     Definition~\ref{def:peps_owner_layout}, and
     Lemma~\ref{thm:peps_register_exchange}, for any register $r$ and block
     $A$, as operators,
-    \begin{align}
+    \begin{align*}
         (\mathrm{frame}_r\,w)^g
          & =\mathrm{frame}_{r^g}(w^g),
         \qquad
         (\mathrm{Exch}_{r,A})^g=\mathrm{Exch}_{r^g,A^g},
-        \label{eq:peps_owner_frame_exchange}
-    \end{align}
+    \end{align*}
     so induction gives $(\mathrm{Exch}_{A,B})^g=\mathrm{Exch}_{A^g,B^g}$ and
     $(W_{[t]})^g=(W^g)_{[t^g]}$. By Definition~\ref{def:peps_append_spectators},
-    \begin{align}
+    \begin{align*}
         (W_t)^g
          & =\bigl(\mathrm{Exch}_{t,b}\circ W_{[t]}\circ\mathrm{Exch}_{a,t}\bigr)^g
         =\mathrm{Exch}_{t^g,b^g}\circ(W^g)_{[t^g]}\circ\mathrm{Exch}_{a^g,t^g}
         =(W^g)_{t^g}.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Restriction commutes with relabelling owners]
@@ -383,10 +381,9 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     chronological word $W:a\to b$ in
     \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, under
     $(a^f)_B=(a_{f^{-1}(B)})^f$ and $(b^f)_B=(b_{f^{-1}(B)})^f$, as operators,
-    \begin{align}
+    \begin{align*}
         (W^f)_B & =(W_{f^{-1}(B)})^f.
-        \label{eq:peps_owner_selection_commutation}
-    \end{align}
+    \end{align*}
     % Source: 04-compression.tex, lines 383--434 and 565--588.
 \end{lemma}
 
@@ -442,19 +439,12 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     % Source: 04-compression.tex, lines 137--139, 246--267, 351--434 and 565--588.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_all_gate_nonincident_identity,thm:peps_canonical_source_recovery}
-    Induct on $\mathcal W$. A gate not incident to $p$ acts at $g(p)$ as the
-    identification of equal bases, whatever its label
-    (Lemma~\ref{thm:peps_all_gate_nonincident_identity}); a gate incident to
-    $p$ runs the same branch under $\xi$ and $\zeta$; and the source registers
-    prepared by later gates depend only on the endpoint spaces of the source
-    slots, which are the same for all branches
-    (Lemma~\ref{thm:peps_canonical_source_recovery}). This gives the first
-    identity in~(\ref{eq:peps_incident_source_word_well_defined}), and the
-    second follows because $T_\xi$ is $V_\xi$ after the preparation of $\psi$,
-    which does not depend on the branch.
+    Induct on $\mathcal W$. At $g(p)$ a gate not incident to $p$ is the identification of equal bases
+    (Lemma~\ref{thm:peps_all_gate_nonincident_identity}), an incident one runs the same branch, and source
+    registers depend only on the endpoint spaces of their slots
+    (Lemma~\ref{thm:peps_canonical_source_recovery}). $T_\xi$ is $V_\xi$ after the preparation of $\psi$.
 \end{proof}
 
 \begin{definition}[The prepared operation from incident labels]

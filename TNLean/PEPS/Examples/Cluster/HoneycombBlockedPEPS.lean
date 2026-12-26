@@ -243,6 +243,7 @@ private lemma cast_zmod_mul_sub_one {M k N : ℕ} [NeZero N] (hM : M = k * N) (a
   rw [sub_add_cancel] at h
   linear_combination -h
 
+omit [Fact (1 < 6 * m)] [Fact (1 < 2 * n)] in
 /-- The `i`-th exterior neighbour of plaquette `c` is the `(i + 3)`-th vertex of its `i`-th
 neighbouring plaquette. -/
 theorem honeycombPlaquette_exterior_eq (c : TorusVertex (2 * m) n) (i : Fin 6) :
@@ -632,41 +633,21 @@ theorem stateCoeff_honeycombPlaquettePEPS (hm : 2 ≤ m) (hn : 3 ≤ n)
   let F := honeycombPlaquetteFace hm hn c
   let eInc : {e : Edge (honeycombGraph (6 * m) (2 * n)) // IsRegionIncidentEdge F.region e} :=
     ⟨ie.val, isRegionIncidentEdge_of_regionVertex _ (F.rowEquiv i) ie⟩
-  obtain ⟨j | j, hj⟩ := F.incidentEquiv.surjective eInc
-  · have hleft : F.configEquiv.symm
-        (η_int c, fun k => η_ext ((plaquetteIncidentDirEquiv hm hn c).symm k).val) eInc =
-        η_int c j := by
-      rw [← hj]
-      change Sum.elim (η_int c) _ (F.incidentEquiv.symm (F.incidentEquiv (.inl j))) = η_int c j
-      rw [Equiv.symm_apply_apply]; rfl
-    have hright : configEquiv.symm (η_int, η_ext) ie.val = η_int c j := by
-      have he : ie.val = edgeEquiv (.inl (c, j)) := (congrArg Subtype.val hj).symm
-      rw [he]
-      change Sum.elim (Function.uncurry η_int) η_ext (edgeEquiv.symm (edgeEquiv (.inl (c, j)))) =
-        η_int c j
-      rw [Equiv.symm_apply_apply]; rfl
-    exact hleft.trans hright.symm
-  · have hleft : F.configEquiv.symm
-        (η_int c, fun k => η_ext ((plaquetteIncidentDirEquiv hm hn c).symm k).val) eInc =
-        η_ext ((plaquetteIncidentDirEquiv hm hn c).symm j).val := by
-      rw [← hj]
-      change Sum.elim (η_int c) _ (F.incidentEquiv.symm (F.incidentEquiv (.inr j))) = _
-      rw [Equiv.symm_apply_apply]; rfl
-    have hright : configEquiv.symm (η_int, η_ext) ie.val =
-        η_ext ((plaquetteIncidentDirEquiv hm hn c).symm j).val := by
-      let ieQ := (plaquetteIncidentDirEquiv hm hn c).symm j
-      have he : ie.val = edgeEquiv (.inr ieQ.val) := by
-        have h1 : ie.val = F.outer j := (congrArg Subtype.val hj).symm
-        have h2 : edgeEquiv (.inr ieQ.val) = F.outer j := by
-          change interPlaquetteEdge hm hn ieQ.val = F.outer j
-          rw [interPlaquetteEdge_eq_outer_of_incident hm hn ieQ]
-          change F.outer ((plaquetteIncidentDirEquiv hm hn c) ieQ) = F.outer j
-          simp [ieQ]
-        exact h1.trans h2.symm
-      rw [he]
-      change Sum.elim (Function.uncurry η_int) η_ext (edgeEquiv.symm (edgeEquiv (.inr ieQ.val))) = _
-      rw [Equiv.symm_apply_apply]; rfl
-    exact hleft.trans hright.symm
+  have hread (k) : configEquiv.symm (η_int, η_ext) (edgeEquiv k) =
+      Sum.elim (Function.uncurry η_int) η_ext k :=
+    congrArg (Sum.elim (Function.uncurry η_int) η_ext) (edgeEquiv.symm_apply_apply k)
+  obtain ⟨k, hk⟩ := F.incidentEquiv.surjective eInc
+  refine (congrArg _ hk.symm).trans ((F.configEquiv_symm_apply_incidentEquiv _ _ k).trans ?_)
+  obtain j | j := k
+  · rw [show ie.val = edgeEquiv (.inl (c, j)) from (congrArg Subtype.val hk).symm, hread]
+    rfl
+  · let ieQ := (plaquetteIncidentDirEquiv hm hn c).symm j
+    have he : edgeEquiv (.inr ieQ.val) = F.outer j :=
+      (interPlaquetteEdge_eq_outer_of_incident hm hn ieQ).trans
+        (congrArg F.outer ((plaquetteIncidentDirEquiv hm hn c).apply_symm_apply j))
+    rw [show ie.val = edgeEquiv (.inr ieQ.val) from (congrArg Subtype.val hk).symm.trans he.symm,
+      hread]
+    rfl
 
 /-- **Vertex injectivity and positive bond dimensions of the plaquette-blocked honeycomb PEPS.**
 Source: arXiv:2011.12127, Section IV, lines 1445--1452;

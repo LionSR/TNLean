@@ -13,7 +13,13 @@
         J   & =\{i:i+1\in\{l,r\}\},     & Y & =\sum_{i\in J}h_i.
         \label{eq:aklv_two_block_regions}
     \end{align}
-    Thus $\sum_i h_i=A_0+A_1+A_2+Y$ and $|J|\le2$.
+    Thus $\sum_i h_i=A_0+A_1+A_2+Y$ and $|J|\le2$:
+    \begin{tnmath}
+        \[ \code[gap=.85]{ A_0 : region, blue, label=below \on (1,1)..(5,1) \\ A_1 : region, orange, label=below \on (6,1)..(9,1) \\
+                A_2 : region, blue, label=below \on (10,1)..(14,1) \\
+                \wire (1,1), (14,1) : gray \\ \wire (5,1), (6,1) : red, heavy \\ \wire (9,1), (10,1) : red, heavy \\ "$Y$" \at (6.2,1.9) \\ "$Y$" \at (8.8,1.9) \\ : point \at (x,1) \for x=1..14 \\
+                l : cut \on (5.5,.4)..(5.5,1.6) \\ r : cut \on (9.5,.4)..(9.5,1.6) } \]
+    \end{tnmath}
     Choose real lower bounds $e_j\Id\le A_j$.
     For $T\subseteq\{0,1\}$ define $O_T=\{2j:j\in T\}$ and
     \begin{align}
@@ -26,8 +32,7 @@
         \label{eq:aklv_two_block_hamiltonian}
     \end{align}
     Here the minimum is defined by spectral calculus.
-    Only the exterior sums are clipped; the middle sum and both connecting bonds
-    are retained. This is the two-exterior geometry used in
+    This is the two-exterior geometry used in
     \cite[Section~6.1, after (5)]{Arad2013AreaLaw}.
 \end{definition}
 
@@ -55,13 +60,11 @@
     \begin{align}
         \sum_i h_i=A_0+A_1+A_2+Y.
     \end{align}
-    This identity requires neither positivity nor support hypotheses.
-    It also holds when a region is empty or the two cuts coincide.
+    Regions may be empty, and the two cuts may coincide.
 \end{lemma}
 \begin{proof}\leanok
-    Apply the five-region partition at the four cuts $(l,l,r,r)$.
-    The two intervening regions are empty. The remaining three internal
-    sums are $A_0,A_1,A_2$, and the crossing set retains each bond once.
+    In the five-region partition at the cuts $(l,l,r,r)$ the two intervening regions are empty, and the
+    crossing set retains each bond once.
 \end{proof}
 
 \begin{lemma}[Exponential residual on each partially truncated low-energy space]
@@ -72,7 +75,7 @@
     Suppose $\varepsilon\ge0$ and $t\ge\varepsilon+5$.
     Each $B_T$ is Hermitian and
     $B_\varnothing=\sum_i h_i-(\sum_j e_j)\Id$.
-    Let $G_T(\varepsilon)$ be the actual spectral subspace of $B_T$
+    Let $G_T(\varepsilon)$ be the spectral subspace of $B_T$
     with eigenvalues at most $\varepsilon$.
     For every $T\subseteq\{0,1\}$,
     \begin{align}
@@ -81,25 +84,18 @@
         \label{eq:aklv_two_block_residual}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:aklv_two_block_truncation,thm:consecutive_regional_truncation_low}
-    The centered partial clippings and $Y$ are positive, so each $B_T$ is Hermitian.
-    Partition the original bonds into the three regional interiors and $J$;
-    this gives the untruncated identity. For each region, apply
-    Lemma~\ref{thm:consecutive_regional_truncation_low} with
-    $u=\varepsilon+5$ and imaginary time $1/8$.
-    Writing $c=|J|\le2$, the resulting coefficient satisfies
+    Partition the bonds into the three regional interiors and $J$, with $c=|J|\le2$. For each region,
+    Lemma~\ref{thm:consecutive_regional_truncation_low} at $u=\varepsilon+5$ and imaginary time $1/8$ has the
+    coefficient
     \begin{align*}
         \frac{e^{-(t-\varepsilon-5)/8-1}}{1/8}
         \frac{2c}{5-2c}
          & \le32e^{-3/8}e^{-(t-\varepsilon)/8}
         \le32e^{-(t-\varepsilon)/8}.
     \end{align*}
-    The scalar shifts and the retained connecting terms cancel in
-    $B_\varnothing-B_{\{0,1\}}$.
-    Sum the two exterior residuals to obtain
-    (\ref{eq:aklv_two_block_residual}).
+    In $B_\varnothing-B_{\{0,1\}}$ all but the two exterior residuals cancels.
 \end{proof}
 
 % This is an auxiliary residual on original nearest-neighbour data, not

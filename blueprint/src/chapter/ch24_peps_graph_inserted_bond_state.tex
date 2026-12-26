@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{A_{h(e)},A_{t(e)}}{mps, gray}
+    \tndeclare{W,W^2}{matrix, orange}
+    \tndeclare{K_e,L(u_e)}{matrix, blue}
+    \tndeclare{U(q_h),U(q_t^{-1}),U(q_hu_eq_t^{-1})}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Closed contractions with inserted bond matrices]%
     \label{def:peps_graph_inserted_bond_state}
     \lean{TNLean.PEPS.graphInsertedBondNetwork}
@@ -6,16 +13,18 @@
     Let $\Gamma$ be a finite simple graph with ordered endpoints, let $X$ be
     a finite virtual alphabet, and let $P_v$ be a physical alphabet at each
     vertex. For site coefficients $A_v$ and matrices $K_e$, define
-    \begin{align}
+    \begin{align*}
         \Psi_K(\sigma)
         =\sum_{\zeta:E(\Gamma)\to X\times X}
         \left(\prod_e(K_e)_{\zeta_{h,e},\zeta_{t,e}}\right)
         \prod_v A_v(\zeta|_v,\sigma_v).
-    \end{align}
-    Here $\zeta|_v$ reads the head or tail label at the corresponding incidence,
-    so each bond matrix has row at the head and column at the tail, extending
-    the closed contraction calculation in \cite[Section~7]{Schuch2010PEPS} to
-    inserted bond matrices.
+    \end{align*}
+    Here $\zeta|_v$ reads the head or tail label at the corresponding incidence, so that $K_e$ has its row at the head
+    and its column at the tail of~$e$,
+    \begin{tnmath}
+        \[ \tn{ A_{h(e)} & K_e & A_{t(e)} \\ \zeta_{h,e} \wire A_{h(e)}, K_e \\ \zeta_{t,e} \wire K_e, A_{t(e)} }\,, \]
+    \end{tnmath}
+    which extends the closed contraction of \cite[Section~7]{Schuch2010PEPS}.
 \end{definition}
 
 \begin{lemma}[Identity and regular insertions in the closed contraction]%
@@ -31,16 +40,17 @@
     representation, it is exactly the ordinary contraction with the head
     label changed from $\eta_e$ to $u_e\eta_e$ and the tail label retained.
     This equality holds for vertex-dependent physical alphabets. For uniform
-    numbered alphabets it is exactly the original twisted tensor-network
-    coefficient, with the existing oriented regular insertion convention of
+    numbered alphabets it is the twisted tensor-network
+    coefficient, with the oriented regular insertions of
     \cite[Section~6.4]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
     The identity matrix constrains the two endpoint labels to agree.
-    The regular matrix instead imposes $\zeta_{h,e}=u_e\zeta_{t,e}$.
-    Summing the constrained head labels leaves precisely the ordinary
-    tail-label sum and the stated site coefficients.
+    The regular matrix instead imposes $\zeta_{h,e}=u_e\zeta_{t,e}$:
+    \begin{tnmath}
+        \[ \tn{ A_{h(e)} & L(u_e) & A_{t(e)} } = \sum_{\eta_e}\ \tn{ A_{h(e)} : right=u_e\eta_e }\ \ \tn{ A_{t(e)} : left=\eta_e }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Weighted averaging contractions with arbitrary bond insertions]%
@@ -53,31 +63,25 @@
     Let $G$ be finite and $U$ a matrix representation on $\mathbb C^X$.
     When the averaging site is dressed by the same virtual matrix $W$ on each
     leg and the physical labels are regrouped into head-tail bond pairs $\beta_e$,
-    \begin{align}
-        \Psi_{U,W,K}(\beta)
-        =|G|^{-|V|}\sum_{q:V\to G}
-        \prod_e
-        [U(q_h)WK_eWU(q_t^{-1})]_{\beta_{h,e},\beta_{t,e}}.
-    \end{align}
-    This identity holds for arbitrary $W$ and $K_e$.
+    \begin{tnmath}
+        \[ \Psi_{U,W,K}(\beta)
+            =|G|^{-|V|}\sum_{q:V\to G}\ \prod_e\
+            \tn{ U(q_h) : left=\beta_{h,e} & W & K_e & W & U(q_t^{-1}) : right=\beta_{t,e} } \]
+    \end{tnmath}
+    for arbitrary $W$ and $K_e$.
     If $W$ commutes with every $U(g)$ and $K_e=U(u_e)$, it becomes
-    \begin{align}
-        \Psi_{U,W,u}(\beta)
-        =|G|^{-|V|}\sum_{q:V\to G}
-        \prod_e[W^2U(q_hu_eq_t^{-1})]_{\beta_{h,e},\beta_{t,e}}.
-    \end{align}
+    \begin{tnmath}
+        \[ \Psi_{U,W,u}(\beta)
+            =|G|^{-|V|}\sum_{q:V\to G}\ \prod_e\
+            \tn{ W^2 : left=\beta_{h,e} & U(q_hu_eq_t^{-1}) : right=\beta_{t,e} }\,. \]
+    \end{tnmath}
     Taking $W=I$ gives the ordinary averaging-site contraction.
-    No connectedness or compatibility among the group insertions is required.
-    These finite-simple-graph coefficient identities extend the calculation in
+    This extends the calculation in
     \cite[Section~7]{Schuch2010PEPS}; the normalized site convention is recorded
     in \cite{gap:rmp_peps_quantum_double_g_isometry}.
-    No physical isometry for arbitrary $K_e$ is asserted.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding the independent local averages and regrouping the incidence products
-    by edges, the two independent virtual endpoint sums multiply
-    $U(q_h)W$, $K_e$, and $WU(q_t^{-1})$ in that order.
-    For representation insertions, commuting the weights and combining the
-    representation factors yields $W^2U(q_hu_eq_t^{-1})$.
+    Expand the local averages and regroup by edges: the virtual endpoint sums multiply $U(q_h)W$, $K_e$ and $WU(q_t^{-1})$ in
+    that order. For $K_e=U(u_e)$ commute the weights: $W^2U(q_hu_eq_t^{-1})$.
 \end{proof}

@@ -283,9 +283,7 @@ displayed circuit tuple lies in the completion class of the CZX prescribed
 defect maps and its gauge-invariant subspace has dimension $2^N$, so the
 supremum over the class is at least $2^N$.
 
-This is unconditional, where the same bound was previously available only
-conditionally on the displayed tuple being a completion. It claims nothing
-about the minimum of the dimension over the class, nothing about the exact
+It claims nothing about the minimum of the dimension over the class, nothing about the exact
 value of the supremum, and nothing about which completion attains it; those are
 questions about this completion class rather than questions the source raises.
 Nor does it claim anything about the behaviour of the dimension in the chain

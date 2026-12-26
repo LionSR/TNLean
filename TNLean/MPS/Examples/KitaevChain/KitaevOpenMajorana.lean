@@ -14,6 +14,7 @@ import Mathlib.Algebra.Order.Star.Real
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.ManyBody.Hamiltonian.KroneckerSum
 import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Open-chain Kitaev Majorana Hamiltonian: edge modes, ground space, and exact gap
@@ -119,9 +120,6 @@ private lemma zString_siteX_mul {N : ℕ} (S T : Finset (Fin N)) (j k : Fin N) :
         (kitaevZString (symmDiff S T) * (kitaevSiteX j * kitaevSiteX k)) := by
   rw [mul_assoc, ← mul_assoc (kitaevSiteX j), siteX_mul_zString, Matrix.smul_mul, Matrix.mul_smul,
     ← mul_assoc, ← mul_assoc (kitaevZString S), zString_mul, mul_assoc]
-private lemma toEucl_mul {N : ℕ} (A B : ChainMat N) (v : ChainVec N) :
-    toEuclideanLin A (toEuclideanLin B v) = toEuclideanLin (A * B) v := by
-  rw [← LinearMap.comp_apply, ← toEuclideanLin_mul]
 
 /-! ### Jordan--Wigner Majorana operators, Clifford algebra, and fermion parity -/
 
@@ -452,11 +450,13 @@ def edgeModeParityEquivAux {N : ℕ} (M : ChainMat N) (hsq : M * M = 1)
       toEuclideanLin (kitaevFermionParity N) (toEuclideanLin M v.val) =
         (-ε) • toEuclideanLin M v.val := fun v =>
     ⟨by have hgs := ManyBody.mem_groundSpace_iff.mp v.property.1
-        rw [ManyBody.mem_groundSpace_iff, toEucl_mul, hH.eq.symm, ← toEucl_mul, hgs, map_smul],
-     by rw [toEucl_mul, eq_neg_of_add_eq_zero_left hP, map_neg, LinearMap.neg_apply, ← toEucl_mul,
+        rw [ManyBody.mem_groundSpace_iff, ← toEuclideanLin_mul_apply, hH.eq.symm,
+          toEuclideanLin_mul_apply, hgs, map_smul],
+     by rw [← toEuclideanLin_mul_apply, eq_neg_of_add_eq_zero_left hP, map_neg,
+          LinearMap.neg_apply, toEuclideanLin_mul_apply,
           Module.End.mem_eigenspace_iff.mp v.property.2, map_smul, neg_smul]⟩
   have hinv : ∀ v : ChainVec N, toEuclideanLin M (toEuclideanLin M v) = v := fun v => by
-    rw [toEucl_mul, hsq, toLpLin_one, LinearMap.id_apply]
+    rw [← toEuclideanLin_mul_apply, hsq, toLpLin_one, LinearMap.id_apply]
   { toFun := fun v => ⟨_, (hmap v).1, Module.End.mem_eigenspace_iff.mpr (hmap v).2⟩
     map_add' := fun _ _ => by ext; simp
     map_smul' := fun _ _ => by ext; simp
@@ -563,7 +563,7 @@ theorem kitaevHadamard_diag (N : ℕ) :
 
 private lemma hadamard_inner {N : ℕ} (u v : ChainVec N) :
     ⟪toEuclideanLin (kitaevHadamard N) u, toEuclideanLin (kitaevHadamard N) v⟫_ℂ = ⟪u, v⟫_ℂ := by
-  rw [isSymmetric_toEuclideanLin_iff.mpr (kitaevHadamard_diag N).1, toEucl_mul,
+  rw [isSymmetric_toEuclideanLin_iff.mpr (kitaevHadamard_diag N).1, ← toEuclideanLin_mul_apply,
     (kitaevHadamard_diag N).2.1, toLpLin_one, LinearMap.id_apply]
 
 /-- The \(X\)-basis product ket \(\ket{s}_X = H^{\otimes N} \ket{s}\). -/
@@ -592,11 +592,11 @@ private lemma toEuclideanLin_diag_single {n : Type*} [Fintype n] [DecidableEq n]
 theorem kitaevOpenFFHamiltonian_xBasisKet {N : ℕ} (s : Fin N → Fin 2) :
     Matrix.toEuclideanLin (kitaevOpenFFHamiltonian N) (kitaevXBasisKet s) =
       ((2 : ℂ) * ((kitaevOpenDomainWalls s).card : ℂ)) • kitaevXBasisKet s := by
-  rw [xBasisKet_eq_hadamard_single, toEucl_mul,
+  rw [xBasisKet_eq_hadamard_single, ← toEuclideanLin_mul_apply,
     show kitaevOpenFFHamiltonian N * kitaevHadamard N = kitaevHadamard N * dwDiag N by
       rw [dwDiag, ← (kitaevHadamard_diag N).2.2.2.2.1, ← mul_assoc, ← mul_assoc,
         (kitaevHadamard_diag N).2.1, one_mul],
-    ← toEucl_mul, toEuclideanLin_diag_single, map_smul]
+    toEuclideanLin_mul_apply, toEuclideanLin_diag_single, map_smul]
 
 private lemma domainWalls_eq_empty_iff {N : ℕ} (hN : 2 ≤ N) (s : Fin N → Fin 2) :
     kitaevOpenDomainWalls s = ∅ ↔ s = (fun _ => 0) ∨ s = (fun _ => 1) := by
@@ -649,17 +649,18 @@ theorem kitaevGroundStates_props {N : ℕ} (hN : 2 ≤ N) :
       kitaevXBasisKet, kitaevHadamard]; ring
   have hP1 : toEuclideanLin (kitaevFermionParity N) (kitaevXBasisKet (fun _ => 1)) =
       kitaevXBasisKet (fun _ => 0) := by
-    rw [← hP0, toEucl_mul, (kitaevFermionParity_props N).2.1, toLpLin_one, LinearMap.id_apply]
+    rw [← hP0, ← toEuclideanLin_mul_apply, (kitaevFermionParity_props N).2.1, toLpLin_one,
+      LinearMap.id_apply]
   have hPeven : toEuclideanLin (kitaevFermionParity N) (kitaevGroundEven N) = kitaevGroundEven N :=
     by rw [kitaevGroundEven, map_smul, map_add, hP0, hP1, add_comm]
   have hXsite : ∀ (j : Fin N) (a : Fin 2),
       toEuclideanLin (kitaevSiteX j) (kitaevXBasisKet (fun _ => a)) =
         ((-1 : ℂ) ^ a.val) • kitaevXBasisKet (fun _ => a) := fun j a => by
-    rw [xBasisKet_eq_hadamard_single, toEucl_mul,
+    rw [xBasisKet_eq_hadamard_single, ← toEuclideanLin_mul_apply,
       show kitaevSiteX j * kitaevHadamard N = kitaevHadamard N * kitaevSiteZ j by
         rw [← (kitaevHadamard_diag N).2.2.2.1 j, ← mul_assoc, ← mul_assoc,
           (kitaevHadamard_diag N).2.1, one_mul],
-      ← toEucl_mul, kitaevSiteZ, toEuclideanLin_diag_single, map_smul]
+      toEuclideanLin_mul_apply, kitaevSiteZ, toEuclideanLin_diag_single, map_smul]
   have hL0 : toEuclideanLin (kitaevLeftEdgeMode hN1) (kitaevGroundEven N) = kitaevGroundOdd N := by
     rw [(kitaevEdgeModes_forms_and_algebra hN1).1, kitaevGroundEven, kitaevGroundOdd, map_smul,
       map_add, hXsite, hXsite]; simp [sub_eq_add_neg]
@@ -674,15 +675,15 @@ theorem kitaevGroundStates_props {N : ℕ} (hN : 2 ≤ N) :
   have hXX : ∀ a : Fin 2, toEuclideanLin (kitaevSiteX (⟨0, by omega⟩ : Fin N) *
       kitaevSiteX (⟨N - 1, by omega⟩ : Fin N)) (kitaevXBasisKet (fun _ => a)) =
       kitaevXBasisKet (fun _ => a) := fun a => by
-    rw [← toEucl_mul, hXsite, map_smul, hXsite, smul_smul]; fin_cases a <;> simp
+    rw [toEuclideanLin_mul_apply, hXsite, map_smul, hXsite, smul_smul]; fin_cases a <;> simp
   rw [show kitaevRightEdgeMode hN1 = Complex.I • (kitaevLeftEdgeMode hN1 * kitaevEdgeParity hN1)
       by rw [kitaevEdgeParity, Matrix.mul_smul, smul_smul, ← mul_assoc,
         show kitaevLeftEdgeMode hN1 * kitaevLeftEdgeMode hN1 = 1 from kitaevMajorana_mul_self N _,
         one_mul]; simp,
-    map_smul, LinearMap.smul_apply, ← toEucl_mul,
+    map_smul, LinearMap.smul_apply, toEuclideanLin_mul_apply,
     show toEuclideanLin (kitaevEdgeParity hN1) (kitaevGroundEven N) = kitaevGroundEven N by
-      rw [(kitaevEdgeParity_identities_and_props hN).2.1, ← toEucl_mul, kitaevGroundEven,
-        map_smul, map_add, hXX 0, hXX 1]; exact hPeven, hL0]
+      rw [(kitaevEdgeParity_identities_and_props hN).2.1, toEuclideanLin_mul_apply,
+        kitaevGroundEven, map_smul, map_add, hXX 0, hXX 1]; exact hPeven, hL0]
 
 /-- Exact twofold parity-split ground space \(\operatorname{span}_{\mathbb{C}}\{\ket{\psi_+},
 \ket{\psi_-}\}\) of complex dimension \(2\) for \(N \ge 2\). -/
@@ -709,8 +710,9 @@ theorem kitaevOpenHamiltonian_groundSpace_eq_and_finrank {N : ℕ} (hN : 2 ≤ N
         kitaevOpenFFHamiltonian_xBasisKet, kitaevOpenDomainWalls])
     set w := toEuclideanLin (kitaevHadamard N) v
     have hDw : toEuclideanLin (dwDiag N) w = 0 := by
-      rw [toEucl_mul, dwDiag, ← (kitaevHadamard_diag N).2.2.2.2.1, mul_assoc,
-        (kitaevHadamard_diag N).2.1, mul_one, ← toEucl_mul, LinearMap.mem_ker.mp hv, map_zero]
+      rw [← toEuclideanLin_mul_apply, dwDiag, ← (kitaevHadamard_diag N).2.2.2.2.1, mul_assoc,
+        (kitaevHadamard_diag N).2.1, mul_one, toEuclideanLin_mul_apply, LinearMap.mem_ker.mp hv,
+        map_zero]
     have hw : w = w (fun _ => 0) • EuclideanSpace.single (fun _ : Fin N => (0 : Fin 2)) 1 +
         w (fun _ => 1) • EuclideanSpace.single (fun _ : Fin N => (1 : Fin 2)) 1 := by
       have hne : (fun _ : Fin N => (0 : Fin 2)) ≠ fun _ => 1 := fun h => by
@@ -725,8 +727,8 @@ theorem kitaevOpenHamiltonian_groundSpace_eq_and_finrank {N : ℕ} (hN : 2 ≤ N
       simp [h0, h1, (mul_eq_zero.mp hws).resolve_left
         (mul_ne_zero two_ne_zero (Nat.cast_ne_zero.mpr hcard))]
     have hHw := congrArg (toEuclideanLin (kitaevHadamard N)) hw
-    rw [toEucl_mul, (kitaevHadamard_diag N).2.1, toLpLin_one, LinearMap.id_apply, map_add,
-      map_smul, map_smul, ← xBasisKet_eq_hadamard_single, ← xBasisKet_eq_hadamard_single,
+    rw [← toEuclideanLin_mul_apply, (kitaevHadamard_diag N).2.1, toLpLin_one, LinearMap.id_apply,
+      map_add, map_smul, map_smul, ← xBasisKet_eq_hadamard_single, ← xBasisKet_eq_hadamard_single,
       h01.1, h01.2] at hHw
     rw [hHw]; have hsp := fun x (hx : x ∈ ({kitaevGroundEven N, kitaevGroundOdd N} : Set _)) =>
       Submodule.subset_span (R := ℂ) hx

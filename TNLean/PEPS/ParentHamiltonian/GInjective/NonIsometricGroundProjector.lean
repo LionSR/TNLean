@@ -186,8 +186,8 @@ private theorem trace_smul_add_trace_flip_smul (X : Module.End ℂ (MonoidAlgebr
   rw [hb]
   ext k
   simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
-    mul_apply_eq_comp, MonoidAlgebra.coeff_add, MonoidAlgebra.coeff_smul, Finsupp.add_apply,
-    Finsupp.smul_apply, trace_eq, coeff_flip, flip_single, smul_eq_mul, MonoidAlgebra.coeff_single]
+    mul_apply_eq_comp, MonoidAlgebra.coeff_add, MonoidAlgebra.coeff_smul, _root_.add_apply,
+    _root_.smul_apply, trace_eq, coeff_flip, flip_single, smul_eq_mul, MonoidAlgebra.coeff_single]
   rcases h2 h with rfl | rfl <;> rcases h2 k with rfl | rfl <;>
     simp only [mul_one, hss, Finsupp.single_eq_same, Finsupp.single_eq_of_ne hne,
       Finsupp.single_eq_of_ne hne.symm] <;> ring

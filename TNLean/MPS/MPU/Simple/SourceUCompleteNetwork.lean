@@ -30,7 +30,7 @@ about \(\mathcal U\).  Lemma `lemuisometry` itself is stated for an MPU in
 canonical form II, where the diagonal positive weight and the stabilized power
 are both recorded by the convention.  In that convention, \(\rho\) is diagonal
 with positive weights; see `Papers/1703.09188/paper_v2.tex` at lines 269--280
-and line 495.  Diagonality is load-bearing in the coordinate proof: column
+and line 495.  Diagonality is needed in the coordinate proof: column
 stacking makes the Gram closure insert \(|\rho^{\mathsf T})(\Phi|\), while
 stabilization supplies \(|\rho)(\Phi|\), and the two agree because
 \(\rho^{\mathsf T}=\rho\).  The generic theorems keep `SourceFactors U ρ` built

@@ -304,7 +304,7 @@ namespace TNLean.PEPS.Approximation
 open EncodedFrame Matrix QuantumCircuit.Party
 
 /-- **The resizes of a level as gates, with one footprint ratio.** Fix `0 < ε₀ ≤ 1/16`. For every
-ratio `0 < ν ≤ resizeRatio ε₀ = min(ε₀, 1) / 8`, every generic displacement `v`, every `0 < n < t`
+ratio `0 < ν ≤ resizeRatio ε₀ = min(ε₀, 1) / 8`, every displacement `v`, every `0 < n < t`
 and every reading `g` along `v` of a guide uniform on the `2n`-blocks, the resize of the hole at a
 grid corner `c₀` of the `2n`-grid, between hole patches centered at their points of radii `h_n` or
 `h_{2n}` that agree away from `c₀`, with patches of radius `ν n`, is a circuit as in
@@ -315,8 +315,8 @@ of the gate has at most `2b` pair sources (Theorem 5.2, item 3, `04-compression.
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 102–133, 447–479, 529–541 and 559–570. -/
 theorem resize_step_reading_of_le {ε₀ : ℝ} (hε : 0 < ε₀)
     (hε₀ : ε₀ ≤ 1 / 16) :
-    ∀ ν : ℝ, 0 < ν → ν ≤ resizeRatio ε₀ → ∀ {v : ℝ × ℝ}, IsGenericDisplacement v →
-      ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} [NeZero q] {pos : ι → ℝ × ℝ}
+    ∀ ν : ℝ, 0 < ν → ν ≤ resizeRatio ε₀ → ∀ {v : ℝ × ℝ}
+      {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} [NeZero q] {pos : ι → ℝ × ℝ}
       {κ Party : Type} [Fintype Party] [DecidableEq Party] {n t : ℝ}, 0 < n → n < t →
       ∀ {lab : ℤ × ℤ → κ} {Q : ℤ × ℤ}
       {g : ℝ × ℝ → κ}, IsDisplacedReading g (blockGuide (2 * n) lab) v → ∀ (own : κ → Party)
@@ -347,7 +347,7 @@ theorem resize_step_reading_of_le {ε₀ : ℝ} (hε : 0 < ε₀)
         HasFrameChange Ω (guideFrame pos q g own ph rank V holeOld hpOld)
           (guideFrame pos q g own ph rank V holeNew hpNew) ↑P (2 * b)
           (rewriteGateBound C c b L) (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) := by
-  refine fun ν hν hνν' {v} _ {ι _ _ q _ pos κ Party _ _ n t} hn hnt {lab Q g} hg own ph rank
+  refine fun ν hν hνν' {v ι _ _ q _ pos κ Party _ _ n t} hn hnt {lab Q g} hg own ph rank
     {V} hV hc₀ hVc holeOld holeNew patch hcenter hscale hsame hpatch hpOld hpNew
     {C c b L} hL hcOld hcNew hcPatch hb hb9 {Ω} hΩ hεp hεh => ?_
   have hνle : ν ≤ 1 / 4 := (hνν'.trans (resizeRatio_le ε₀)).trans (by norm_num)

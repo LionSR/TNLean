@@ -4,10 +4,8 @@
 The grouping into supersites in
 \cite[lines 609--639]{Hastings2006Solving} gives pair-operator bounds
 proportional to the projection radius, rather than to the total number
-of physical sites. This yields the quadratic logarithmic range in one
-dimension. The construction below retains the physical periodic boundary
-and includes arbitrary physical chain lengths. The hierarchy uses the
-corrected deficiency and the additional closing window of
+of physical sites, hence a quadratic logarithmic range in one
+dimension, on a periodic chain of any length
 \cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy}.
 
 \begin{definition}[Regular periodic grouping]
@@ -22,7 +20,14 @@ corrected deficiency and the additional closing window of
     Their physical coordinate is $2\ell k+s$, with cyclic distance on
     $2\ell N$ sites. Assign $(k,s)$ to edge $k$ when $s<\ell$, and to
     edge $k+1$ modulo $N$ otherwise. The operator $A_j$ is the sum of
-    terms assigned to edge $j$. The periodic hierarchy is formed from
+    terms assigned to edge $j$. For $N=3$ blocks $0,1,2$ of $2\ell=4$ sites on the ring, with the sites
+    assigned to one edge in one colour,
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ \wire (105-120*k:2), (75-120*k:2), (45-120*k:2), (15-120*k:2) : heavy \for k=0..2 \\
+                \wire (135-120*k:2), (105-120*k:2) : dashes \for k=0..2 \\ {k} : text \at (60-120*k:1.3) \for k=0..2 \\ A_j : text \at (120-120*j:2.5) \for j=0..2 \\
+                : point, red \at (105-30*k:2) \for k={0,1,10,11} \\ : point, blue \at (105-30*k:2) \for k=2..5 \\ : point, green \at (105-30*k:2) \for k=6..9 }. \]
+    \end{tnmath}
+    The periodic hierarchy is formed from
     these operators, with centred norm bound $K=4\ell J$.
 \end{definition}
 
@@ -48,16 +53,9 @@ corrected deficiency and the additional closing window of
     block label by one, except that the last label returns to zero.
 \end{lemma}
 \begin{proof}\leanok
-    For a fixed within-block coordinate $s$, exactly one block gives
-    assignment to $j$: it is $j$ in the first half, and $j-1$ in the
-    second half. This is a bijection between the centres assigned to
-    $j$ and the $2\ell$ possible values of $s$.
-    At an internal edge, the physical centre $z$ satisfies
-    $2\ell j\le z+\ell$ and $z<2\ell j+\ell$. Its cyclic locality ball
-    therefore lies between $2\ell(j-1)$ and $2\ell(j+1)$.
-    The closing edge has centres in the first or last half-block, so
-    the same assertion holds across the periodic cut. Summing the
-    assigned terms proves the sum and Hermiticity assertions.
+    Edge $j$ receives the first half of block $j$ and the second half of block $j-1$, together $2\ell$ centres. At an
+    internal edge a centre has $2\ell j\le z+\ell$ and $z<2\ell j+\ell$, so its ball lies between $2\ell(j-1)$ and
+    $2\ell(j+1)$; across the periodic cut the argument is the same.
 \end{proof}
 
 \begin{definition}[Grouping an arbitrary periodic chain]
@@ -105,17 +103,10 @@ corrected deficiency and the additional closing window of
     blocks, with $\sum_jA_j=\sum_iM_i$.
 \end{lemma}
 \begin{proof}\leanok
-    Division with remainder gives the block count and the bounds on
-    $M$. The first $N-1$ blocks have width $2\ell$; the last contains
-    the remainder and has width less than $4\ell$. An internal assigned
-    centre again satisfies $2\ell j\le z+\ell$ and
-    $z<2\ell j+\ell$, giving the adjacent pair. The closing assignment
-    contains only centres in the first half-block or beyond the last
-    internal boundary plus $\ell$. Cyclic locality then gives the first
-    or last block. If $N=1$, every site already belongs to that block.
-    For the number of centres, an internal assignment lies in an interval
-    of length $2\ell$. For edge zero, the first $\ell$ centres and the
-    remaining centres of the last block together number at most $4\ell$.
+    The first $N-1$ blocks have width $2\ell$, the last less than $4\ell$. The centres $z$ of an
+    internal edge satisfy $2\ell j-\ell\le z<2\ell j+\ell$, so they are at most $2\ell$, with balls in the
+    adjacent pair. Those of the closing edge are the first $\ell$ sites and the sites beyond the last internal
+    boundary plus $\ell$, at most $4\ell$, with balls in the first and last blocks.
 \end{proof}
 
 \begin{lemma}[Local estimates give linear pair estimates]
@@ -162,10 +153,9 @@ corrected deficiency and the additional closing window of
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_explicit_projection_length,thm:hastings05_physical_gap_count}
-    Apply the window-energy bound with $K=2J_*r/9$, and use
-    $e^{-r}\le e^{-r/(4h)}$. The sum of all radii is at most
-    $\Delta/4$; adding the two expectation errors costs at most
-    $2\delta\le\Delta/4$. The physical spectral gap then gives the count.
+    The first bound is the window-energy bound with $K=2J_*r/9$, as $e^{-r}\le e^{-r/(4h)}$. The radii add up to at
+    most $\Delta/4$ and the two expectation errors to at most $2\delta\le\Delta/4$, so the physical gap gives the
+    count.
 \end{proof}
 
 \begin{lemma}[Explicit integer projection radius]
@@ -184,15 +174,12 @@ corrected deficiency and the additional closing window of
     \end{align*}
     Then $\ell\ge1$ and $\ell<A_M/\eta+1$.
     For $N=\max\{1,\lfloor M/(2\ell)\rfloor\}$ and
-    $h=\max\{2,\lceil\log_2N\rceil\}$, the actual hierarchy length
+    $h=\max\{2,\lceil\log_2N\rceil\}$, the hierarchy length
     $512h^2(1+\max\{0,\log((8J/\eta)/\Delta)\})$ is at most $r$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $N\le M$, the hierarchy depth is at most
-    $\lceil\log_2M\rceil+2$. Thus its length is at most $A_M$.
-    The inequalities $A_M/\eta\le\lceil A_M/\eta\rceil<A_M/\eta+1$
-    give the assertions, including the length inequality for the block
-    count determined by this same choice of $\ell$.
+    As $N\le M$, $h\le\lceil\log_2M\rceil+2$, so the hierarchy length is at most $A_M\le\eta\lceil A_M/\eta\rceil=r$.
+    The bounds on $\ell$ are those of the ceiling.
 \end{proof}
 
 \begin{lemma}[The hierarchy from periodic Gaussian-localization estimates]
@@ -219,20 +206,16 @@ corrected deficiency and the additional closing window of
     $\|\phi-\psi\|\le2(3^{h+1}-1)e^{-r/8}$.
     Every finite orthonormal family in its final retained space has at
     most $2\dim\ker(H-E_0)$ members. The residual hypothesis is equation
-    (low); the third hypothesis is the preceding Gaussian-localization
-    estimate, rather than an estimate comparing $H_i$ directly with $M_i$.
+    (low).
     More generally, the same conclusions hold at any integer $\ell\ge1$
     with $r=\eta\ell$ satisfying the explicit length inequality for its
     own hierarchy depth.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_periodic_linear_pair_bounds,thm:hastings_periodic_linear_truncation_error,thm:hastings_periodic_chosen_radius,thm:hastings05_quantitative_periodic}
-    The derived pair bound is $K=8\ell J=(8J/\eta)r$.
-    The local residuals give a pair residual at most $K e^{-r}$, so the
-    quantitative hierarchy produces the nearby retained unit vector.
-    The full filtered terms sum exactly to $H$. Hence
-    $\|H-\sum_iM_i\|\le MJe^{-r}$, and $M\le4\ell N$ bounds this by
-    $2^h(8J/\eta)r e^{-r}\le\Delta/8$. Apply the physical-gap count.
+    The pair bound is $K=8\ell J=(8J/\eta)r$ and the pair residual at most $Ke^{-r}$, so
+    Lemma~\ref{thm:hastings05_quantitative_periodic} gives $\phi$. As $\sum_i\widetilde H_i=H$ and $M\le4\ell N$,
+    $\|H-\sum_iM_i\|\le MJe^{-r}\le2^h(8J/\eta)re^{-r}\le\Delta/8$, and the physical-gap count applies.
 \end{proof}
 
 \begin{lemma}[The sharper constant for regular periodic blocks]
@@ -269,13 +252,8 @@ corrected deficiency and the additional closing window of
     has at most $2\lceil R\rceil+1$ sites.
 \end{lemma}
 \begin{proof}\leanok
-    The least absolute residue of a sum has absolute value no larger
-    than the sum of the absolute values of the two representatives.
-    This proves the triangle inequality; symmetry and separation are
-    immediate. Subtract the centre of a ball and take least absolute
-    representatives. This is an injection into the integer interval
-    $[-\lceil R\rceil,\lceil R\rceil]$, which has $2\lceil R\rceil+1$
-    elements.
+    The least absolute residue of a sum is at most $|m|+|n|$ for any representatives $m,n$ of the summands.
+    Subtracting the centre maps a ball injectively into the integers of $[-\lceil R\rceil,\lceil R\rceil]$.
 \end{proof}
 
 \begin{lemma}[The hierarchy from the original periodic Hamiltonian]
@@ -307,7 +285,7 @@ corrected deficiency and the additional closing window of
     \end{align*}
     where $\mathcal G_{q,\Delta}(H',W)$ is the normalized Gaussian
     filter of $W$ under $H'$.
-    These actual truncated terms determine every projection of the
+    These truncated terms determine every projection of the
     corrected periodic hierarchy. If a unit ground vector $\psi$
     satisfies the source's local condition
     $\|(M_i-\langle\psi,M_i\psi\rangle)\psi\|\le J_b e^{-r}$,
@@ -316,22 +294,15 @@ corrected deficiency and the additional closing window of
     Every finite orthonormal family retained by the final projection
     has at most $2\operatorname{tr}P_0$ members. Moreover,
     $\ell<\lceil R\rceil+A_M/\eta+1$.
-    No localization estimate, pair-norm estimate, length inequality,
-    or gap of an approximating Hamiltonian is an additional premise.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_periodic_physical_metric,thm:hastings_periodic_physical_log_squared,thm:hastings_periodic_chosen_radius}
-    The physical ball count gives a uniform finite-range metric
-    localization estimate for $R>0$. Thus the displayed $M_i$ are
-    Hermitian, supported in their radius-$\ell$ balls, have norm at
-    most $J$, and satisfy
-    $\|\widetilde H_i-M_i\|\le JC e^{-r}\le J_b e^{-r}$.
-    At $R=0$, all terms commute and both filters equal $H_i$ exactly.
-    The maximum with $\lceil R\rceil$ ensures $\ell\ge R$.
-    Since the block count is at most $M$, enlarging the chosen radius
-    preserves its sufficient length inequality. Apply
-    Lemma~\ref{thm:hastings_periodic_physical_log_squared} to these
-    constructed terms and the source's local residual condition.
+    For $R>0$ the ball count of Lemma~\ref{thm:hastings_periodic_physical_metric} gives a uniform localization
+    estimate: the $M_i$ are Hermitian, act in their radius-$\ell$ balls and satisfy $\|M_i\|\le J$ and
+    $\|\widetilde H_i-M_i\|\le JC e^{-r}\le J_b e^{-r}$. For $R=0$ both filters equal $H_i$. As the block count is at
+    most $M$, $\ell$ still satisfies the length inequality of
+    Lemma~\ref{thm:hastings_periodic_chosen_radius}; apply
+    Lemma~\ref{thm:hastings_periodic_physical_log_squared}.
 \end{proof}
 
 \begin{lemma}[The hierarchy for a specified unique ground state]
@@ -352,36 +323,27 @@ corrected deficiency and the additional closing window of
     Put $J_b=2\max\{J,JC\}$ and choose $\ell$ by the formula in
     Lemma~\ref{thm:hastings_periodic_physical_hierarchy} with this
     value of $J_b$. Set $r=\eta\ell$.
-    The actual truncated filters, rounded pair family and spectral
+    The truncated filters, rounded pair family and spectral
     windows centred at the expectations in $\Omega$ retain a unit
     vector $\phi$ satisfying
     \begin{align*}
         \|\phi-\Omega\|\le2(3^{h+1}-1)e^{-r/8}.
     \end{align*}
     It belongs to every descendant retained space, and the final
-    retained space has dimension at most two. The local residual
-    condition is derived from the original gap.
+    retained space has dimension at most two.
 \end{lemma}
 \begin{proof}\leanok
-    Start with the localization constants $c_1,\eta_{\rm loc},C$ and
-    set $\eta=\min\{\eta_{\rm loc},c_1\Delta/2\}$. The unique-ground
-    Gaussian estimate and the localization bound give
+    For the localization constants $c_1,\eta_{\rm loc},C$ put $\eta=\min\{\eta_{\rm loc},c_1\Delta/2\}$. The
+    unique-ground Gaussian estimate and the localization bound give
     \begin{align*}
         \|(M_i-\langle\Omega,M_i\Omega\rangle)\Omega\|
          & \le J e^{-c_1\ell\Delta/2}+JC e^{-\eta_{\rm loc}\ell}
-        \le (J+JC)e^{-r}\le J_b e^{-r}.
+        \le (J+JC)e^{-r}\le J_b e^{-r}
     \end{align*}
-    The same constants bound the localization error and term norms.
-    The constructed-window estimate therefore gives the retained
-    vector. The original ground projection has trace one, so the
-    physical-gap count bounds the retained dimension by two.
+    and the constructed-window estimate gives $\phi$. As the ground projection has trace one, the physical-gap count
+    bounds the retained dimension by two.
 \end{proof}
 
-The filters and pair assignment depend on the interactions and the chosen
-parameters. The spectral-window centres use the specified ground vector.
-The result is a representation theorem for that vector; it does not give
-an algorithm to obtain these centres without ground-state data. The
-general degenerate-ground-space construction remains separate
-\cite{gap:hastings05_two_dim_ground_basis}. The corrected deficiency
-recurrence and periodic closing window are retained
-\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy}.
+The window centres are expectations in the specified ground vector, so this represents that
+vector rather than computes it; for degenerate ground spaces
+see~\cite{gap:hastings05_two_dim_ground_basis}.

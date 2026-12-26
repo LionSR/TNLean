@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Single-site geometry of the native torus]%
     \label{lem:peps_torus_singleton_geometry}
     \lean{TNLean.PEPS.torusIncidentLeg,
@@ -16,19 +20,18 @@
     $\Gamma$ is connected. For every vertex $v$, the induced subgraphs on
     $\{v\}$ and $V\setminus\{v\}$ are connected, $|\partial E_{\{v\}}|=4$,
     and the native top, right, down, and left legs bijectively enumerate
-    $\operatorname{Inc}(v)=\partial E_{\{v\}}$.
+    $\operatorname{Inc}(v)=\partial E_{\{v\}}$:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.3]{ v : region, blue, inside \on (3,2) \\ \sites{5}{4} \\ \wire (2,2)--(3,2), (3,2)--(4,2), (3,1)--(3,2), (3,2)--(3,3) : red, heavy } \]
+    \end{tnmath}
     The regular virtual-space and period restrictions are recorded in
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $\{v\}$ is a $1\times 1$ coordinate rectangle and $L_x,L_y\ge 3$,
-    Lemma~\ref{thm:peps_torus_rectangle_cut_connectivity} gives connectivity
-    of $\{v\}$, $V\setminus\{v\}$, and $\Gamma$. The four native legs exhaust
-    $\operatorname{Inc}(v)$ and are distinct because horizontal and vertical
-    bonds are disjoint while opposite bonds have distinct origins when
-    $L_x,L_y>2$; each incident bond has one endpoint in $\{v\}$, so
-    $\operatorname{Inc}(v)=\partial E_{\{v\}}$.
+    Lemma~\ref{thm:peps_torus_rectangle_cut_connectivity} for the $1\times 1$ rectangle $\{v\}$ gives
+    connectivity. The four legs exhaust $\operatorname{Inc}(v)$ and are distinct, as opposite bonds have
+    distinct origins for $L_x,L_y>2$.
 \end{proof}
 
 \begin{lemma}[Single-site physical support of a regular torus PEPS]%
@@ -54,7 +57,6 @@
                                        & S_0(\widehat\rho_{\{v\}})       & = 3\log|G|.
         \label{eq:peps_torus_singleton_support_entropy}
     \end{align}
-    No isometry or flat spectrum is assumed.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -75,8 +77,7 @@
     On $\Z_{L_x}\times\Z_{L_y}$ with $L_x,L_y\ge 3$, if regular $G$-injective
     and $H$-injective tensors $A$ and $B$ satisfy $\Psi(A)=\Psi(B)$, then
     $\mathcal G_{\{v\}}(A)=\mathcal G_{\{v\}}(B)$ for every vertex $v$ and
-    $|G|=|H|$. No assertion about the multiplication laws or individual bond
-    gauges follows from this rank argument.
+    $|G|=|H|$.
 \end{lemma}
 
 \begin{proof}\leanok

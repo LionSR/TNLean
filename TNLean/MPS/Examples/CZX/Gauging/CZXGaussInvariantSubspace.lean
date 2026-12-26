@@ -7,7 +7,7 @@ module
 
 public import QICLean.Algebra.Matrix.MonomialFixedSubspace
 public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
-public import TNLean.MPS.MPDO.GaugeInvariantSubspace
+public import TNLean.MPS.MPU.Gauging.GaugeInvariantSubspace
 public import QICLean.ManyBody.Sites.Placement.PlaceAlongMonomial
 import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
 import TNLean.Algebra.CyclicSuccessor

@@ -103,7 +103,6 @@ noncomputable def chargeChoiceTree (K M : ℕ) (hM : 0 < M) : MeanTree (ChargeCh
 /-- Every concrete charge leaf has its actual classical probability. -/
 theorem chargeChoiceTree_weight (K M : ℕ) (hM : 0 < M) (c : ChargeChoices K M) :
     (chargeChoiceTree K M hM).weight c = chargeWeight c := by
-  let : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
   rw [chargeChoiceTree, finiteUniform_weight]
   simp only [ChargeChoices, Fintype.card_fun, Fintype.card_fin, Fintype.card_prod,
     Fintype.card_bool, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat, chargeWeight]
@@ -141,7 +140,6 @@ theorem historyMeanTree_weight (K m M : ℕ) (hm : 0 < m) (hM : 0 < M)
     (historyMeanTree K m M hm hM k).weight h = historyWeight h := by
   induction k with
   | zero =>
-    let : Nonempty (History K m M 0) := ⟨(fun _ ↦ ⟨0, hm⟩, Fin.elim0)⟩
     rw [historyMeanTree, finiteUniform_weight]
     simp [historyWeight, Nat.cast_pow]
   | succ k ih =>

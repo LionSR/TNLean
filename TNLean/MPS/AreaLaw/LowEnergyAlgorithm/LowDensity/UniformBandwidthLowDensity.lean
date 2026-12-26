@@ -27,6 +27,8 @@ import QICLean.Analysis.Subspace.FamilyImage
 import QICLean.Probability.Sampling.ViableSubspaceBootstrap
 import QICLean.Probability.Sampling.ViableSubspaceMinimum
 import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.Algebra.MinEigenvalueOrder
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LogScale
 
 /-!
 # Bandwidth-uniform low-density improving families, dimension, and entropy
@@ -370,10 +372,7 @@ lemma exists_uniform_bandwidth_low_density_minimum_dimension_capped :
   have hG {a c : ℝ} (hac : a ≤ c) : G a ≤ G c :=
     Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues
       (by linarith only [hac])
-  have hnonzero : G etaLD ≠ ⊥ := by
-    obtain ⟨i, hi⟩ := minEigenvalue_achieved hRaw
-    exact hRaw.spectralSpanLE_ne_bot_of_mem_spectrum
-      (by simpa only [hi] using hRaw.eigenvalues_mem_spectrum_real i) (by linarith only [hLD])
+  have hnonzero : G etaLD ≠ ⊥ := hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le
   let rho := Module.finrank ℂ (G etaLD)
   have hrho : 1 ≤ rho := Submodule.one_le_finrank_iff.mpr hnonzero
   let T : ℕ → Submodule ℂ (EM ⊗[ℂ] EE) := fun j ↦
@@ -508,11 +507,8 @@ theorem exists_uniform_bandwidth_low_density_minimum_dimension :
       with_reducible_and_instances refine ⟨W, ?_, hW⟩
       convert hWdim.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hmul)
         (Nat.cast_nonneg _)) using 2
-    · have hzero : G (etaLD - v) = ⊥ := by
-        apply Submodule.span_eq_bot.mpr
-        rintro _ ⟨i, hi, rfl⟩
-        change hRaw.eigenvalues i ≤ minEigenvalue hRaw + (etaLD - v) at hi
-        exact False.elim (by linarith only [hi, minEigenvalue_le hRaw i, lt_of_not_ge hveta])
+    · have hzero : G (etaLD - v) = ⊥ :=
+        hRaw.spectralSpanLE_eq_bot_of_lt_minEigenvalue (by linarith only [lt_of_not_ge hveta])
       refine ⟨⊥, ?_, ?_⟩
       · simpa only [finrank_bot, Nat.cast_zero] using
           mul_nonneg (Nat.cast_nonneg (Module.finrank ℂ (G etaLD))) (Real.exp_pos _).le
@@ -727,13 +723,11 @@ private lemma uniform_bandwidth_entropy_combine_capped
       54 * Real.log 2 →
     S ≤ Real.log rG + 1500 * Kcap * ((1 + 1 / v) * V ^ 3 + etaLD * V) := by
   intro b g u vm Kcap V hvmle hlogW0 hraw
-  have hbpos : 0 < b := lt_min hv (by positivity)
   have hgpos : 0 < g := lt_min (by positivity) zero_lt_one
   have hg1 : g ≤ 1 := min_le_right _ _
-  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hgpos).mpr hg1)
   have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
-  have hu1 : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg, hlogeta]
+  have hu1 : 1 ≤ u :=
+    Real.one_le_log_scale (by exact_mod_cast (by omega : 1 ≤ q)) hgpos hg1 hLD.le
   have hvmnn : 0 ≤ vm := by dsimp only [vm]; linarith only [hum1, hlogeta]
   have humpos : 0 < um := zero_lt_one.trans_le hum1
   have hcancel : 676 * (22 * cA * ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3) * um ^ 3 =
@@ -848,7 +842,6 @@ theorem exists_uniform_bandwidth_low_density_probability_entropy :
     dsimp only [vm, um, u]; linarith only [hlogmup, hlogq, hlogg, hlogeta]
   let Keff : ℝ := 22 * cA * ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3
   have hKeff : 0 ≤ Keff := by
-    have hvm0 : 0 ≤ vm := by dsimp only [vm]; linarith only [hum1, hlogeta]
     dsimp only [Keff]; positivity
   have hcounts (i : ℕ) : 1 ≤ D i ∧ 2 ^ i ≤ D i ∧ Real.log (D i : ℝ) ≤
       Keff * (1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g)) ^ 3 := by
@@ -921,7 +914,6 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
   obtain ⟨K, hK, hbound⟩ := exists_uniform_bandwidth_low_density_probability_entropy
   refine ⟨K, hK, ?_⟩
   intro etaLD hLD L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw J G V ψ hψG hψ
-  let : Nonempty (Fin L → Fin q) := config
   by_cases hq2 : 2 ≤ q
   · let Tm := Entropy.regionTensorCoordinates q J
     obtain ⟨hp, hsum, hentropy, htailOfViable⟩ :=
@@ -929,7 +921,7 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
     rw [← Entropy.vonNeumannEntropy_regionTensorCoordinates J ψ, hentropy]
     exact hbound etaLD hLD L q p r v hq2 hpr hrL hv Φ h0 h1
       ((Submodule.ne_bot_iff _).mpr ⟨ψ, hψG, fun hz ↦ by
-        rw [hz, norm_zero] at hψ; norm_num at hψ⟩) _ hp hsum htailOfViable
+        rw [hz, norm_zero] at hψ; norm_num at hψ⟩) _ hp hsum fun δ S R _ ↦ htailOfViable δ S R
   · have hq1 : q = 1 := by omega
     subst q
     have hzero : ManyBody.regionEntropy ψ J ≤ 0 := by

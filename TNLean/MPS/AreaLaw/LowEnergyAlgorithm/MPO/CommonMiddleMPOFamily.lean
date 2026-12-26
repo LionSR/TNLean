@@ -115,7 +115,7 @@ private theorem card_changingMiddle_configuration_index_le
         calc
           2 * (A.card + B.card) ≤ 2 * (2 * ell) := Nat.mul_le_mul_left 2 hAB
           _ = 4 * ell := by rw [← Nat.mul_assoc]
-      exact Nat.mul_le_mul_left _ (pow_le_pow_right' hq hexp)
+      exact Nat.mul_le_mul_left _ (pow_le_pow_right hq hexp)
 
 /-- `X` is a sum of products of an operator on the complement of `J` with a member of the family
 `W` of operators on `J`; the exterior factors are arbitrary.

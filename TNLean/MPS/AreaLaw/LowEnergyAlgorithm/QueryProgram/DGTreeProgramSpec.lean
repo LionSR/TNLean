@@ -14,6 +14,7 @@ import QICLean.Analysis.Parameter.ViableRefinementParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Specification of `dgAlgorithmProgram`
@@ -47,7 +48,7 @@ Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1` and Theorem 6.1 (`t:alg1`, 
 
 open ManyBody (interval)
 open Cslib Matrix MeasureTheory
-open scoped ENNReal MatrixOrder
+open scoped ENNReal MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -90,15 +91,16 @@ private lemma mul_self_le_dgMacroInputDim {D c s : ℕ} (hs : s ≤ D ^ c) :
 /-- **Valid-oracle iterated factor-`D` tree failure bound (`≤ (L - 1) β`).**
 For any gapped nearest-neighbour chain `0 ≤ hᵢ ≤ 1` with spectral gap `γ > 0`, valid oracle `o`,
 `1/10000`-close DG reference subspace of bond `Dref`, and `β ∈ (0, 1)` with
-`log(1/β) ≤ 2(L + 2)`, setting `w = min 1 (γ / 4)`, `etaLD = 3 w < γ`, `β' = β / (L + r + 10)`,
-and `R = c + 1` sequential `power = 1` macro-rounds, the tree begun at single sites gives Borel
-measurability, joint failure probability at most `(L - 1) β`, unconditional root dimension
-`≤ D s`, and root `3 / 200`-closeness to `G` on `Good`. The program finds the energy estimates
-that `Generate` needs by itself. Supporting ALVV, arXiv:1602.08828v2,
-Theorem `t:alg1`, lines 1777–1818. -/
-theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
+`log(1/β) ≤ 2 M`, setting `w = min 1 (γ / 4)`, `etaLD = 3 w < γ`, `β' = β / M`
+for any `r ≥ dim G` with `r + 10 ≤ M`, and `R = c + 1` sequential `power = 1` macro-rounds,
+the tree begun at single sites gives Borel measurability, joint failure
+probability at most `(L - 1) β`, unconditional root dimension `≤ D s`, and root
+`3 / 200`-closeness to `G` on `Good`. The program finds the energy estimates that `Generate` needs
+by itself. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg1`,
+lines 1777–1818. -/
+theorem valid_oracle_dg_tree_good {L q M : ℕ} {γ beta : ℝ}
     (hq : 2 ≤ q) (hγ : 0 < γ) (hbeta : 0 < beta) (hbeta1 : beta < 1)
-    (hlogb : Real.log (1 / beta) ≤ 2 * ((L : ℝ) + 2))
+    (hlogb : Real.log (1 / beta) ≤ 2 * (M : ℝ))
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
     (hgap :
       let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
@@ -120,14 +122,14 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
     let hRaw : Φ.hamiltonian.IsHermitian :=
       (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
     let G := Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw)
-    let rG := Module.finrank ℂ G
+    ∀ rG : ℕ, Module.finrank ℂ G ≤ rG → rG + 10 ≤ M →
     let w := min (1 : ℝ) (γ / 4)
     let etaLD := 3 * w
     let ell := softLDTreeEll q w etaLD
     let D := softLDGenerateCount q w etaLD
     let Bop := softLDGenerateMPOBond L q w etaLD
     let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-    let beta' := beta / ((L : ℝ) + (rG : ℝ) + 10)
+    let beta' := beta / (M : ℝ)
     let s := Nat.ceil (4096 * (rG : ℝ) *
       (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')))
     let c := Nat.clog D s
@@ -135,14 +137,14 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
       energyIntervalTree le_rfl (dgTreeSpace o hq Φ h0 w etaLD D Bop c s xi)
         (oracleTreeEnergy o hq Φ h0 w etaLD D Bop (D * s) (dgTreeNodeBond q 1 D s xi)) U 0 L
     (100 ≤ ell ∧ 20 ^ 20 ≤ D ∧ 2 ≤ s ∧ 1 ≤ D * s ∧ q ≤ D ∧
-      c + 1 ≤ L + rG + 10 ∧ 0 < xi ∧ xi ≤ 1) ∧
+      c + 1 ≤ M ∧ 0 < xi ∧ xi ≤ 1) ∧
     (∀ U, Module.finrank ℂ (T U).1 ≤ D * s) ∧
     ∃ Good : Set (MultiRoundIntervalSamplingChoices L q (c + 1)), MeasurableSet Good ∧
       multiRoundIntervalSamplingMeasure L q (c + 1) Goodᶜ ≤
         ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta ∧
       ∀ U ∈ Good, Submodule.IsCloseTo (3 / 200 : ℝ) (nativeFullIntervalSpace L q (T U).1) G := by
   classical
-  intro config hRaw G rG w etaLD ell D Bop xi beta' s c T
+  intro config hRaw G rG hrG_le hM w etaLD ell D Bop xi beta' s c T
   let : Nonempty (Fin L → Fin q) := config
   have : NeZero q := ⟨by omega⟩
   have hw : 0 < w := lt_min zero_lt_one (by positivity)
@@ -162,10 +164,10 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
   have hD20 : 20 ^ 20 ≤ D := softLDTree_count_ge_pow_twenty hq hw heta0
   have hrG : 1 ≤ rG := by
     obtain ⟨i0, hi0⟩ := minEigenvalue_achieved hRaw
-    exact Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_ne_bot_of_mem_spectrum
-      (hi0 ▸ hRaw.eigenvalues_mem_spectrum_real i0) le_rfl)
+    exact (Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_ne_bot_of_mem_spectrum
+      (hi0 ▸ hRaw.eigenvalues_mem_spectrum_real i0) le_rfl)).trans hrG_le
   obtain ⟨hbeta'0, hbeta'1, hc_le, _, hmul_beta⟩ :=
-    clog_add_one_mul_sub_beta_le hD20 hrG hbeta hbeta1 hlogb
+    clog_add_one_mul_sub_beta_le hD20 hrG hM hbeta hbeta1 hlogb
   have hs2 : 2 ≤ s := two_le_uniform_sample_size (by omega) hrG hbeta'0 hbeta'1.le
   have hDs1 : 1 ≤ D * s := Nat.mul_pos (by omega) (by omega)
   have hleaf : q ≤ D := by
@@ -226,7 +228,7 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
     rw [← hG_eta]; exact hupper
   have hlower' : Submodule.IsCloseTo (1 / 10000 : ℝ) Tlo G := by
     rw [← hG_zero]; exact hlower
-  have hThiDim : Module.finrank ℂ Thi ≤ rG := hupper'.finrank_le (by norm_num)
+  have hThiDim : Module.finrank ℂ Thi ≤ rG := (hupper'.finrank_le (by norm_num)).trans hrG_le
   have hF_imp : ∀ (Ssub : Submodule ℂ (EuclideanSpace ℂ (interval L a b → Fin q))) (delta : ℝ),
       Submodule.IsViable delta Ssub
         (Thi.map (Entropy.regionTensorCoordinates q (interval L a b)).toLinearEquiv.toLinearMap) →
@@ -261,11 +263,12 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
 /-- **Valid-oracle high-probability specification of `dgAlgorithmProgram` (ALVV Theorem `t:alg1`).**
 The merge tree starts at single sites. One universal constant `K > 0` supplies, for every
 `K' ≥ K`, `L, q ≥ 2`, spectral gap `γ > 0`,
-`0 < β < 1` with `log(1/β) ≤ 2(L + 2)`, `0 < δ < 1`, and **every valid oracle `o`**:
+`0 < β < 1` with `log(1/β) ≤ 2 M`, `0 < δ`, every upper bound `rG` of `k = dim G`, and
+**every valid oracle `o`**:
 - unconditional MPS/MPO bond certification `ForallQueries o IsBondBounded` and declared cost bound
   on `cost`, which is at least `countQueries`, for every multi-round Haar sample `U`; and
 - a Borel event `Good` of failure at most `(L - 1) β` on which `FreeM.eval o (prog U)` returns
-  `dim G` orthonormal open-MPS Ritz vectors of bond `≤ Bout`, mutually `δ / 2`-close to `G`, with
+  `k` orthonormal open-MPS Ritz vectors of bond `≤ Bout`, mutually `δ / 2`-close to `G`, with
   energy at most `E₀ + δ`.
 
 ALVV, arXiv:1602.08828v2, Figure `fig:algo1` and Theorem 6.1 (`t:alg1`, lines 1777–1818). -/
@@ -279,11 +282,11 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
         let hRaw : Φ.hamiltonian.IsHermitian :=
           (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
         (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = minEigenvalue hRaw ∨ minEigenvalue hRaw + γ ≤ z) →
-        ∀ (beta δ : ℝ), 0 < beta → beta < 1 → Real.log (1 / beta) ≤ 2 * ((L : ℝ) + 2) →
-        0 < δ → δ < 1 →
+        ∀ (beta δ : ℝ) (M : ℕ), 0 < beta → beta < 1 → Real.log (1 / beta) ≤ 2 * (M : ℝ) →
+        0 < δ →
         let G := Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
           (minEigenvalue hRaw)
-        let rG := Module.finrank ℂ G
+        ∀ rG k : ℕ, Module.finrank ℂ G ≤ rG → rG + 10 ≤ M → Module.finrank ℂ G = k →
         let w := min (1 : ℝ) (γ / 4)
         let etaLD := 3 * w
         let ell := softLDTreeEll q w etaLD
@@ -291,7 +294,7 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
         let Bop := softLDGenerateMPOBond L q w etaLD
         let Dref := dgReferenceBond K' L q rG γ (1 / 10000)
         let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-        let beta' := beta / ((L : ℝ) + (rG : ℝ) + 10)
+        let beta' := beta / (M : ℝ)
         let s := Nat.ceil (4096 * (rG : ℝ) *
           (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')))
         let c := Nat.clog D s
@@ -300,11 +303,11 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
         let τ := ldAffineRefinementSteps L γ 0 (γ / 2) delta'
         let xiR := dgAffineRefinementTrimRadius K' L q rG γ δ
         let Bout := dgAffineRefinementOutputBond K' L q (D * s) rG γ δ
-        (100 ≤ ell ∧ 20 ^ 20 ≤ D ∧ 1 ≤ Dref ∧ 2 ≤ s ∧ 1 ≤ D * s ∧ c + 1 ≤ L + rG + 10 ∧
+        (100 ≤ ell ∧ 20 ^ 20 ≤ D ∧ 1 ≤ Dref ∧ 2 ≤ s ∧ 1 ≤ D * s ∧ c + 1 ≤ M ∧
           1 ≤ τ ∧ 0 < xi ∧ 0 < xiR ∧ 1 ≤ Bout) ∧
         ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
           let prog := fun U : MultiRoundIntervalSamplingChoices L q (c + 1) ↦
-            dgAlgorithmProgram hq Φ h0 w etaLD 1 le_rfl D Bop c s xi A τ Bout rG xiR U
+            dgAlgorithmProgram hq Φ h0 w etaLD 1 le_rfl D Bop c s xi A τ Bout k xiR U
           (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
           (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
           (∀ U, FreeM.cost o ALVVQuery.queryCost (prog U) ≤
@@ -326,8 +329,8 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
   obtain ⟨K1, hK1, href⟩ := exists_dg_isOpenMPS_reference_subspace_of_gap
   obtain ⟨K2, hK2, hrefine⟩ := exists_dg_affine_filter_trim_ritz_output
   refine ⟨max K1 K2, lt_of_lt_of_le hK1 (le_max_left _ _), ?_⟩
-  intro K' hKK' L q hL hq Φ h0 h1 γ hγ config hRaw hgap beta δ hbeta hbeta1 hlogb hδ hδ1
-    G rG w etaLD ell D Bop Dref xi beta' s c delta' A τ xiR Bout
+  rintro K' hKK' L q hL hq Φ h0 h1 γ hγ config hRaw hgap beta δ M hbeta hbeta1 hlogb hδ
+    G rG _ hrG_le hM rfl w etaLD ell D Bop Dref xi beta' s c delta' A τ xiR Bout
   let : Nonempty (Fin L → Fin q) := config
   have hK1' : K1 ≤ K' := (le_max_left _ _).trans hKK'
   have hK2' : K2 ≤ K' := (le_max_right _ _).trans hKK'
@@ -336,19 +339,23 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
   with_reducible_and_instances
     obtain ⟨hDref, Uref, _, hUG, hGU, hUMPS⟩ :=
       href K' hK1' L q (by omega) Φ h0 h1 γ hγ hgap (1 / 10000) (by norm_num) (by norm_num)
-  replace hDref : 1 ≤ dgReferenceBond K' L q rG γ (1 / 10000) := by convert hDref using 0
-  change 1 ≤ Dref at hDref
-  replace hUMPS : ∀ y ∈ Uref, IsOpenMPS L q Dref (fun z ↦ y z) := by
-    convert hUMPS using 0
+  let k := Module.finrank ℂ G
+  replace hDref : 1 ≤ dgReferenceBond K' L q k γ (1 / 10000) := by convert hDref using 0
+  have hk : 1 ≤ k := Nat.pos_of_ne_zero fun h ↦ absurd hDref (by simp [dgReferenceBond, h])
+  have hDle : dgReferenceBond K' L q k γ (1 / 10000) ≤ Dref :=
+    dgReferenceBond_mono_dim (hK1.trans_le hK1') (by omega) hk hrG_le hγ (by norm_num) (by norm_num)
+  replace hUMPS : ∀ y ∈ Uref, IsOpenMPS L q Dref (fun z ↦ y z) := fun y hy ↦
+    IsOpenMPS.mono (by convert hUMPS y hy using 0) hDle
+  replace hDref : 1 ≤ Dref := hDref.trans hDle
   with_reducible_and_instances
     obtain ⟨⟨hell100, hD20, hs2, hDs1, hleaf, hc_le, hxi, _⟩, _⟩ :=
       valid_oracle_dg_tree_good hq hγ hbeta hbeta1 hlogb Φ h0 h1 hgap hDref ⟨Uref, hGU, hUG, hUMPS⟩
-        (ALVVQuery.isValidOracle_honestOracle L q)
+        (ALVVQuery.isValidOracle_honestOracle L q) rG hrG_le hM
   replace hs2 : 2 ≤ s := by convert hs2 using 0
   replace hDs1 : 1 ≤ D * s := by convert hDs1 using 0
-  replace hc_le : c + 1 ≤ L + rG + 10 := by convert hc_le using 0
+  replace hc_le : c + 1 ≤ M := by convert hc_le using 0
   obtain ⟨⟨_, _, hτ1, _, _, hxiR0, hBout1⟩, hstep3⟩ :=
-    hrefine K' hK2' L q (by omega) Φ h0 h1 γ hγ hgap (D * s) hDs1 δ hδ hδ1
+    hrefine K' hK2' L q (by omega) Φ h0 h1 γ hγ hgap (D * s) hDs1 δ hδ rG hrG_le
   replace hxiR0 : 0 < xiR := by convert hxiR0 using 0
   replace hBout1 : 1 ≤ Bout := by convert hBout1 using 0
   have hD2 : 2 ≤ D := (by decide : 2 ≤ 20 ^ 20).trans hD20
@@ -361,7 +368,7 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
   intro o ho prog
   obtain ⟨_, hS0dim, Good, hGoodMeas, hGoodCompl, hS0close⟩ :=
     valid_oracle_dg_tree_good hq hγ hbeta hbeta1 hlogb Φ h0 h1 hgap hDref ⟨Uref, hGU, hUG, hUMPS⟩
-      ho
+      ho rG hrG_le hM
   let T := fun U : MultiRoundIntervalSamplingChoices L q (c + 1) ↦
     energyIntervalTree le_rfl (dgTreeSpace o hq Φ h0 w etaLD D Bop c s xi)
       (oracleTreeEnergy o hq Φ h0 w etaLD D Bop (D * s) (dgTreeNodeBond q 1 D s xi)) U 0 L
@@ -381,42 +388,16 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
     exact countQueries_le_cost o ALVVQuery.queryCost (fun op ↦ op.one_le_queryCost)
       (prog U)
   · intro U
-    exact cost_dgAlgorithmProgram_le o hq Φ h0 w etaLD 1 le_rfl D Bop c s hD1 xi A τ Bout rG
+    exact cost_dgAlgorithmProgram_le o hq Φ h0 w etaLD 1 le_rfl D Bop c s hD1 xi A τ Bout k
       xiR U
   · refine ⟨Good, hGoodMeas, hGoodCompl, fun U hU ↦ ?_⟩
     let S₀ := (T U).1
     obtain ⟨_, _, _, hdim_le, hritz⟩ := hstep3 S₀ (hS0close U hU) (hS0dim U)
-    replace hdim_le : rG ≤ Module.finrank ℂ (nativeFullIntervalSpace L q
-        (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)) := by
-      convert hdim_le using 0
-    replace hritz : ∀ ψ : Fin rG → EuclideanSpace ℂ (Fin L → Fin q), Orthonormal ℂ ψ →
-        (∀ i, ψ i ∈ (nativeFullIntervalSpace L q
-          (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)).ritzSubspace
-            (Matrix.isSymmetric_toEuclideanLin_iff.mpr hRaw) rG) →
-        (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
-        Submodule.IsCloseTo (δ / 2) G (Submodule.span ℂ (Set.range ψ)) ∧
-        Submodule.IsCloseTo (δ / 2) (Submodule.span ℂ (Set.range ψ)) G ∧
-        ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
-          minEigenvalue hRaw + δ := by
-      convert hritz using 0
-    have heval_tree : FreeM.eval o (dgMergeTreeProgram hq Φ h0 w etaLD 1 le_rfl D Bop c s xi U
-        0 L (Nat.zero_le L) le_rfl) = T U :=
-      eval_dgMergeTreeProgram_of_valid ho hq Φ h0 w etaLD 1 le_rfl D Bop c s xi U 0 L
-        (Nat.zero_le L) le_rfl
-    have heval_loop : FreeM.eval o (ldFilterTrimLoopProgram (affineFilterMatrix Φ A) (D * s)
-        (max (dgTreeNodeBond q 1 D s xi) Bout) xiR S₀ τ) =
-        fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ :=
-      eval_ldFilterTrimLoopProgram_of_valid ho (affineFilterMatrix Φ A) (D * s) _ xiR S₀ τ
-    have heval_alg : FreeM.eval o (prog U) =
-        o (ALVVQuery.ritzExtract (D * s) Bout rG Φ.hamiltonian hRaw
-          (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)) := by
-      dsimp only [prog, dgAlgorithmProgram]
-      rw [FreeM.eval_bind, FreeM.eval_bind, FreeM.eval_bind, FreeM.eval_lift, heval_tree,
-        FreeM.eval_pure, heval_loop]
-    obtain ⟨horth, hmem⟩ := ho.ritzExtract (D * s) Bout rG Φ.hamiltonian hRaw
-      (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ) hdim_le
-    rw [heval_alg]
-    exact ⟨horth, hritz _ horth hmem⟩
+    refine eval_treeFilterRitzProgram_of_valid ho Φ h0 (D * s) (dgTreeNodeBond q 1 D s xi) A τ Bout
+      _ xiR (S₀ := S₀) ?_ hdim_le hritz
+    rw [FreeM.eval_bind, eval_dgMergeTreeProgram_of_valid ho hq Φ h0 w etaLD 1 le_rfl D Bop c s xi U
+      0 L (Nat.zero_le L) le_rfl]
+    rfl
 
 end ValidOracleDGTreeAndSpec
 

@@ -1,6 +1,11 @@
 \section{Duality operators without matrix product inverses}%
 \label{sec:asymex_no_inverse}
 
+\begin{tntensors}
+    \tndeclare{W,B_\tau}{mpo, gray}
+    \tndeclare{B_1}{mpo, blue, bond[blue,heavy]}
+    \tndeclare{A_+}{state, gray}
+\end{tntensors}
 The theorems on products of operators and states with several blocks
 (Section~\ref{sec:asym_mpo_multiblock}) show that the operators of this chapter
 have no inverse among matrix product operators. The bond dimension of the
@@ -23,13 +28,16 @@ in a fusion algebra.
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_mpo_invertible_permutes,thm:asymex_kw_plus}
-    An operator with a matrix product inverse preserves the number of blocks of
-    a state (Theorem~\ref{thm:asym_mpo_invertible_permutes}). The state $p_N$
-    has one block. The states $K_Np_N=2^Ng_N$ and $g_N$ have two, one for each
-    ferromagnetic product state.
+    An operator with a matrix product inverse preserves the number of blocks of a state
+    (Theorem~\ref{thm:asym_mpo_invertible_permutes}). The state $p_N$ has one block, $K_Np_N=2^Ng_N$ and $g_N$
+    have two:
+    \begin{tnmath}
+        \[ \tn[trace]{ W & \cdots & W \\ A_+ & \cdots & A_+ }
+            = 2^N\, \tn[trace]{ \bullet : left, right, up, down=none & \cdots & \bullet : left, right, up, down=none }
+            = 2^N\bigl(\ket{0}^{\otimes N}+\ket{1}^{\otimes N}\bigr). \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[The Fibonacci operator]
@@ -46,7 +54,14 @@ in a fusion algebra.
 \begin{proof}
     \leanok
     \uses{thm:asym_mpo_invertible_label,thm:asymex_fib_normal}
-    The first identity is $O_\tau^2=O_1+O_\tau$ with $O_\tau O_1=O_\tau$. Since
+    The first identity is $O_\tau^2=O_1+O_\tau$ with $O_\tau O_1=O_\tau$,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn[trace]{ B_\tau & \cdots & B_\tau \\ B_\tau & \cdots & B_\tau } = \tn[trace]{ B_1 & \cdots & B_1 } + \tn[trace]{ B_\tau & \cdots & B_\tau }, \\
+            \tn[trace]{ B_\tau & \cdots & B_\tau \\ B_1 & \cdots & B_1 } = \tn[trace]{ B_\tau & \cdots & B_\tau }.
+        \end{gather*}
+    \end{tnmath}
+    Since
     $\sum_cN_{\tau\tau}^c=2$, the second statement is
     Theorem~\ref{thm:asym_mpo_invertible_label}.
 \end{proof}

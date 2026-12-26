@@ -595,16 +595,11 @@ theorem exists_uniform_soft_parameters (q : ℕ) (hq : 2 ≤ q)
   intro ell m t k T D M tau xi Delta
   obtain ⟨hell, hm, hk, htfloor, hTfloor, hT0, hD1, hM1, htau, htau1,
     hxi, hxi1, hO, hR, hDelta⟩ := hcal
-  have hD2 : 2 ≤ D := by
-    have hqk : 1 ≤ q * k := one_le_mul_of_one_le_of_one_le (by omega) hk
-    have hpow : 1 ≤ (q * k) ^ (36 * ell + 4 * (k / ell)) := one_le_pow₀ hqk
-    have hprod := Nat.mul_le_mul_left (m * k + 1) hpow
-    have hmk : 2 ≤ m * k := by simpa using Nat.mul_le_mul hm hk
-    dsimp only [D]
-    omega
+  have hD2 : 2 ≤ D := (Nat.mul_le_mul
+    (Nat.succ_le_succ (Nat.mul_le_mul (one_le_two.trans hm) hk) : 2 ≤ m * k + 1)
+    (one_le_pow₀ (one_le_mul_of_one_le_of_one_le (by omega) hk)) : 2 * 1 ≤ D)
   have ht : 0 < t := by dsimp only [t]; positivity
   have hM34 : 34 ≤ M := by
-    have hlog : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ m))
     have hpart : 0 ≤ 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) := by positivity
     dsimp only [M]
     linarith only [hpart]
@@ -622,21 +617,11 @@ theorem exists_uniform_soft_parameters (q : ℕ) (hq : 2 ≤ q)
   change (2 * (m + 1) * order ^ 2 * q ^ order) ^ (2 * k) ≤
     Cpoly * (N + 1) ^ ppoly at hGeomN
   have horder : 1 ≤ order := le_max_left _ _
-  have hB2 : 2 ≤ B := by
-    have h1 : 1 ≤ order ^ 2 := one_le_pow₀ horder
-    have h2 : 1 ≤ q ^ order := one_le_pow₀ (by omega)
-    have h3 : 1 ≤ order ^ 2 * q ^ order := Nat.mul_le_mul h1 h2
-    have h4 : 1 ≤ m + 1 := Nat.succ_pos m
-    have h5 : 2 ≤ (order ^ 2 * q ^ order) * 2 := by omega
-    simpa only [Nat.mul_one] using Nat.mul_le_mul h5 h4
-  have hBform : B = 2 * (m + 1) * order ^ 2 * q ^ order := by
-    dsimp only [B]
-    ring
+  have hBform : B = 2 * (m + 1) * order ^ 2 * q ^ order := by dsimp only [B]; ring
+  have hB2 : 2 ≤ B := hBform ▸ Nat.mul_le_mul (Nat.mul_le_mul
+    (Nat.mul_le_mul_left 2 (Nat.succ_pos m)) (one_le_pow₀ horder)) (one_le_pow₀ (by omega))
   have hBstep : (B + 2) ^ k ≤ B ^ (2 * k) := by
-    calc
-      (B + 2) ^ k ≤ (B * B) ^ k := Nat.pow_le_pow_left (by nlinarith only [hB2]) k
-      _ = (B ^ 2) ^ k := by rw [pow_two]
-      _ = B ^ (2 * k) := (pow_mul B 2 k).symm
+    rw [pow_mul]; exact Nat.pow_le_pow_left (by nlinarith only [hB2]) k
   exact hBstep.trans (hBform ▸ hGeomN)
 
 open Classical in

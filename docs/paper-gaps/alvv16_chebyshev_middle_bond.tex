@@ -52,8 +52,12 @@ $H_M$, $H_R$ act on
  \label{eq:alvv16_cmb_regions}
 \end{align}
 The quotation keeps the source's labelling of the sites by $1,\ldots,n$. The
-running time and the computability of the $B_i$ are out of scope; only the
-existence content of the proposition is considered. The two groups of terms
+running time is out of scope; only the existence content of the proposition is
+considered. If $H_L$ and $H_R$ have bond dimension at most $\tilde B$, the $A_i$
+can be chosen such that the $B_i$ have bond dimension at most
+$d^{2\ell}(\tilde B+2)^{k+1}$.\footnote{%
+    \leanid{TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_exterior}
+    in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/MPO/ExteriorFactorMPO}.} The two groups of terms
 $h_{i_1-\ell},\ldots,h_{i_1+\ell-1}$ and $h_{i_2-\ell},\ldots,h_{i_2+\ell-1}$
 are called the left and right windows. The bound $\tilde B$ concerns $H_M$
 alone, not the windows.

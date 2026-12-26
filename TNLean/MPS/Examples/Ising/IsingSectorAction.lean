@@ -202,7 +202,9 @@ theorem sectorTargets_eq_ofUnits (s : Fin 4) (h : Fin 10) :
     decide +kernel
   have hw : zsqrt2ToComplex (sectorWeightsZ s) = sectorWeights s := by
     fin_cases s <;> simp [sectorWeightsZ, sectorWeights, map_ofNat]
-  rw [hz, complexOfZsqrt2_smul, hw]
+  rw [hz]
+  refine .trans ?_ (Matrix.complexOfRing_smul _ _ _).symm
+  rw [hw]
   rfl
 
 /-- The letters of the action tensor as lists of scaled matrix units. -/

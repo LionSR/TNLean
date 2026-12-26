@@ -71,7 +71,6 @@ theorem log_exp_configuration_card_le_of_card
     Real.log (Real.exp 1 *
       Fintype.card (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q) X)) ≤
         1 + (Cvol * Real.log q) * (n : ℝ) ^ 2 := by
-  have hqpos : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
   have hdimpos : (0 : ℝ) <
       Fintype.card (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q) X) := by
     simp only [ManyBody.RegionConfig, Fintype.card_fun, Fintype.card_fin,
@@ -232,7 +231,6 @@ theorem sourceTarget_actual_mutualInformation_bound_explicit
     ∀ tree : MeanTree (terminalFamily S.K S.m S.M (S.n * S.m)),
       0 ≤ (∑ band, ∑ j, tree.weight j * gpre j band) / (S.K : ℝ) ∧
         (∑ band, ∑ j, tree.weight j * gpre j band) / (S.K : ℝ) ≤ Bpre at hpreBounds
-  have hBsh : 0 ≤ Bsh := by dsimp only [Bsh]; positivity
   have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
   have hBpre : 0 ≤ Bpre := by dsimp only [Bpre]; positivity
   have hgmax : gmax ≤ Bpre := by simpa only [max_eq_right hBpre] using hpreBounds.2.1
@@ -343,7 +341,6 @@ theorem sourceTarget_finalScale_mutualInformation_explicit
     (ManyBody.regionEntropy Ωt X) w
   let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
   obtain ⟨hwindow, hd, hpdata⟩ := hwdata
-  let : NeZero E.card := NeZero.of_pos hd
   let St := ManyBody.regionEntropy Ωt X
   let c := w - Real.log z
   let Bpre := 2 * St + 2 * Bsh + 6 * (S.n : ℝ) * (S.D : ℝ) * Real.log q

@@ -60,7 +60,7 @@ than unrestricted gapped paths whose interior ground states need not be exact fi
 Documented in `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 
 ## References
-* Stephen, arXiv:2404.15883, §§3.4, 6.3; Franco Rubio–Bochniak–Cirac, arXiv:2502.20257,
+* Stephen, arXiv:2404.15883, §3.4; Franco Rubio–Bochniak–Cirac, arXiv:2502.20257,
   line 3970.
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, §§4–5.
 * Schuch–Pérez-García–Cirac, arXiv:1010.3732, §II.F.2.
@@ -136,7 +136,7 @@ private lemma isMPOIntertwiningEmbedding_blockFin {G : Type} [Group G] {d₀ d L
   have hL : (∑ k, blockKronFin L E k j •
       (groupFamilyBlockFin ⟨F₀.bondDim, hbd_pos, T⟩ L).tensor g (i, k)) =
       (List.ofFn fun r : Fin L ↦ ∑ a, E a (t r) • T g (s r, a)).prod := by
-    rw [← (blockFinEquiv d L).sum_comp, list_prod_sum_fin]
+    rw [← (blockFinEquiv d L).sum_comp, List.prod_ofFn_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by
       simp only [blockKronFin, Matrix.piKronecker_apply, Matrix.submatrix_apply,
         Equiv.symm_apply_apply,
@@ -145,7 +145,7 @@ private lemma isMPOIntertwiningEmbedding_blockFin {G : Type} [Group G] {d₀ d L
         List.prod_ofFn_smul]; rfl
   have hR : (∑ j', blockKronFin L E i j' • (groupFamilyBlockFin F₀ L).tensor g (j', j)) =
       (List.ofFn fun r : Fin L ↦ ∑ a, E (s r) a • F₀.tensor g (a, t r)).prod := by
-    rw [← (blockFinEquiv d₀ L).sum_comp, list_prod_sum_fin]
+    rw [← (blockFinEquiv d₀ L).sum_comp, List.prod_ofFn_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by
       simp only [blockKronFin, Matrix.piKronecker_apply, Matrix.submatrix_apply,
         Equiv.symm_apply_apply,
@@ -162,7 +162,7 @@ private lemma evalWord_rotatePhysical {d₀ d D : ℕ} (E : Matrix (Fin d) (Fin 
     Kraus.evalWord (rotatePhysical E A) w =
       ∑ s : Fin w.length → Fin d₀,
         (∏ k : Fin w.length, E (w.get k) (s k)) • Kraus.evalWord A (List.ofFn s) := by
-  have h := list_prod_sum_fin (fun (k : Fin w.length) (a : Fin d₀) ↦ E (w.get k) a • A a)
+  have h := List.prod_ofFn_sum (fun (k : Fin w.length) (a : Fin d₀) ↦ E (w.get k) a • A a)
   rw [← show Kraus.evalWord (rotatePhysical E A) w =
       (List.ofFn fun k : Fin w.length ↦ ∑ a, E (w.get k) a • A a).prod by
     conv_lhs => rw [← List.ofFn_get w]
@@ -171,8 +171,7 @@ private lemma evalWord_rotatePhysical {d₀ d D : ℕ} (E : Matrix (Fin d) (Fin 
     rw [List.prod_ofFn_smul, evalWord_ofFn_eq_prod])
 
 /-- Transport of `FixesMPV`, `ActionData`, and exact `L`-symbols along an
-`IsMPOIntertwiningEmbedding` for any normal MPS tensor (`arXiv:2203.12563v3`, §5;
-`arXiv:2404.15883`, §6.3). -/
+`IsMPOIntertwiningEmbedding` for any normal MPS tensor (`arXiv:2203.12563v3`, §5). -/
 theorem IsMPOIntertwiningEmbedding.exists_actionData_lSymbol_eq {G : Type} [Group G]
     {d₀ d D₀ : ℕ} {F₀ : GroupFamily G (Fin d₀)} {fd₀ : F₀.FusionData}
     {F : GroupFamily G (Fin d)} {fd : F.FusionData} {E : Matrix (Fin d) (Fin d₀) ℂ}
@@ -259,7 +258,7 @@ two MPS tensors `A₁, A₂` lie in the same phase if after blocking by `L > 0` 
 MPO-intertwining embedding into a normal `ℤ₂ × ℤ₂` MPO representation `(F, fd)`, they are
 the endpoint unique ground lines (`N ≥ 2`) of a continuous, uniformly gapped `F`-symmetric
 nearest-neighbour interaction path admitting an `MPOPointwiseNormalMPSGroundPath`
-(`arXiv:2404.15883`, §§3.4, 6.3; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563v3`, §5). -/
+(`arXiv:2404.15883`, §3.4; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563v3`, §5). -/
 def IsSameCombinedSymmetryPointwiseMPSPhase {D₁ D₂ : ℕ}
     (A₁ : MPSTensor 2 D₁) (A₂ : MPSTensor 2 D₂) : Prop :=
   ∃ (L : ℕ) (_ : 0 < L) (d : ℕ) (F : GroupFamily (Multiplicative (ZMod 2 × ZMod 2)) (Fin d)),
@@ -294,7 +293,7 @@ theorem isSameCombinedSymmetryPointwiseMPSPhase_of_direct_blockFin_path
 /-- **Necessity of `IsSameCombinedSymmetryPointwiseMPSPhase`:** if two normal MPS realizations
 `A₁, A₂` of split-index symmetric tensors `S₁, S₂` lie in the same combined-symmetry
 pointwise-normal exact-MPS phase, then `[ω₁] = [ω₂]` in `H²(ℤ₂ × ℤ₂, ℂˣ)`
-(`arXiv:2404.15883`, §6.3; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563`, §§4–5). -/
+(`arXiv:2404.15883`, §3.4; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563`, §§4–5). -/
 theorem IsSameCombinedSymmetryPointwiseMPSPhase.H2π_eq
     {D₁ D₂ D_A₁ D_A₂ : ℕ} (hD₁ : 0 < D₁) (hD₂ : 0 < D₂)
     (hDA₁ : 0 < D_A₁) (hDA₂ : 0 < D_A₂)
@@ -720,7 +719,7 @@ private theorem buildCombinedPath {L₀ m D_A₁ D_A₂ D_B₁ D_B₂ : ℕ} (hL
 /-- **Converse of `IsSameCombinedSymmetryPointwiseMPSPhase`:** any two normal MPS realizations
 `A₁, A₂` of split-index symmetric tensors `S₁, S₂` with equal class `[ω₁] = [ω₂]`
 in `H²(ℤ₂ × ℤ₂, ℂˣ)` lie in the same combined-symmetry pointwise-normal exact-MPS phase
-(`arXiv:2404.15883`, §§3.4, 6.3; `arXiv:2502.20257`, line 3970; `arXiv:1010.3732`, §II.F.2). -/
+(`arXiv:2404.15883`, §3.4; `arXiv:2502.20257`, line 3970; `arXiv:1010.3732`, §II.F.2). -/
 theorem IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq
     {D₁ D₂ D_A₁ D_A₂ : ℕ} (hD₁ : 0 < D₁) (hD₂ : 0 < D₂)
     (hDA₁ : 0 < D_A₁) (hDA₂ : 0 < D_A₂)
@@ -813,7 +812,7 @@ theorem IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq
 /-- **Two-way phase classification of normal `ℤ₂ × ℤ₂` split-index MPS:** two normal MPS
 realizations `A₁, A₂` of split-index symmetric tensors `S₁, S₂` lie in the same
 combined-symmetry pointwise-normal exact-MPS phase if and only if `[ω₁] = [ω₂]` in
-`H²(ℤ₂ × ℤ₂, ℂˣ)` (`arXiv:2404.15883`, §§3.4, 6.3; `arXiv:2502.20257`, line 3970). -/
+`H²(ℤ₂ × ℤ₂, ℂˣ)` (`arXiv:2404.15883`, §3.4; `arXiv:2502.20257`, line 3970). -/
 theorem simps_isSameCombinedSymmetryPointwiseMPSPhase_iff
     {D₁ D₂ D_A₁ D_A₂ : ℕ} (hD₁ : 0 < D₁) (hD₂ : 0 < D₂)
     (hDA₁ : 0 < D_A₁) (hDA₂ : 0 < D_A₂)
@@ -841,7 +840,7 @@ theorem simps_isSameCombinedSymmetryPointwiseMPSPhase_iff
 /-- **Binary phase classification of normal `ℤ₂ × ℤ₂` split-index MPS:** every normal MPS
 realization `A` of a split-index symmetric tensor `S` lies in the trivial (`zeroState`) phase iff
 `[ω] = 0`, in the nontrivial (`stateTensor`) phase iff `[ω] ≠ 0`, and in exactly one of the two
-(`arXiv:2404.15883`, §§3.4, 6.3; `arXiv:2502.20257`, line 3970). -/
+(`arXiv:2404.15883`, §3.4; `arXiv:2502.20257`, line 3970). -/
 theorem simps_binary_phase_classification
     {D_S D_A : ℕ} (hDS : 0 < D_S) (hDA : 0 < D_A)
     {S : Fin 2 → Fin 2 → Matrix (Fin D_S) (Fin D_S) ℂ}
@@ -880,7 +879,7 @@ theorem simps_binary_phase_classification
     rw [hcl_neg]
     constructor
     · intro h
-      exact ScalarCocycle.H2π_ne_zero_of_commPhase_ne_one hω (zmod2Sq_mul_comm _ _)
+      exact ScalarCocycle.H2π_ne_zero_of_commPhase_ne_one hω (mul_comm _ _)
         (by rw [h]; intro h1; exact absurd (congrArg Units.val h1) (by norm_num))
     · intro hne
       exact (MPSTensor.MPOSymmetry.commPhase_klein_eq_one_or_neg_one hω).resolve_left

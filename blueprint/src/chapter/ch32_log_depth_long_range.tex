@@ -12,6 +12,16 @@
 \subsection{Tensors that are not normal, with measurements}
 \label{sec:ldp_long_range_measurements}
 
+\begin{tntensors}
+    \tndeclare{\alpha}{end, yellow}
+    \tndeclare{U}{gate, yellow, wide=3, up[heavy]}
+    \tndeclare{V_j}{gate, yellow, wide=2, up=none, up[heavy], down[blue]}
+    \tndeclare{B_j}{mps, gray, bond[blue]}
+    \tndeclare{C_{j,k}}{mps, gray}
+    \tndeclare{X_{j,k}}{matrix, yellow, right[blue]}
+    \tndeclare{X_{j,k}^{-1}}{matrix, yellow, left[blue]}
+\end{tntensors}
+
 For a tensor that is not normal, \cite{Malz2024Preparation} prepares the
 fixed point $\ket{\Omega'}=W^{\otimes N/q}\ket{\chi_{N/q}}$ of
 Lemma~\ref{thm:ldp_ghz_form} by first preparing $\ket{\chi_{N/q}}$ with
@@ -19,18 +29,14 @@ measurements and then applying the isometries
 $W\colon\ket j\mapsto\ket{\omega_j}$ and the isometries of the blocked tensor
 as circuits. With the block length $q\propto\log(N/\varepsilon)$, ``If instead
 measurements are only used for the preparation of $\ket{\chi_{N/q}}$, the depth
-is $O(\log(N/\varepsilon))$''. This subsection develops the register GHZ-type
-state preparation, block-unitary primitives, and the full original-site
-preparation for arbitrary translation-invariant tensors
-(Theorem~\ref{thm:ldp_all_ti_measurement_source})
+is $O(\log(N/\varepsilon))$''. Theorem~\ref{thm:ldp_all_ti_measurement_source}
+proves this for all translation-invariant tensors, on the original sites
 \cite{gap:mswc24_measurement_preparation_scope};
-Section~\ref{sec:ldp_overlapping_measurements} proves the overlapping-block
-measurement preparation for direct sums of normal blocks. On the chain of
-$N$ sites the label of each block is stored in the last sites of the block, and
-the one-round construction prepares the GHZ-type state in depth $O(q)$,
-while Lemma~\ref{thm:ldp_sparse_window_ghz} prepares it in constant depth
-using additional measurement rounds. The sequential block isometries take
-depth $O(q)$.
+Section~\ref{sec:ldp_overlapping_measurements} treats overlapping blocks for
+direct sums of normal blocks. The label of each block is stored in its last
+sites. One round of measurements prepares the GHZ-type state in depth $O(q)$,
+as deep as the sequential block isometries; more rounds do it in constant
+depth (Lemma~\ref{thm:ldp_sparse_window_ghz}).
 
 \begin{definition}[Registers and the GHZ-type state on them]
     \label{def:ldp_window_ghz_state}
@@ -61,7 +67,12 @@ depth $O(q)$.
     $\sum_j\alpha_j\ket{x_j}$, where $x_j$ carries $\delta(j)$ on every register
     and $0$ elsewhere: the state $\ket{\chi_M}$ of
     Definition~\ref{def:ldp_pair_family_fixed_point}, with the label of each
-    block stored in its register. The configuration $x_j$ carries
+    block stored in its register,
+    \begin{tnmath}
+        \[ \ket{\chi_M} = \tn{
+\alpha & \bullet : up=R_1, down=none & \bullet : up=R_2, down=none & \cdots & \bullet : up=R_M, right=none, down=none }. \]
+    \end{tnmath}
+    The configuration $x_j$ carries
     $(\delta(j),0,\dots,0)$ on every pair window and $0$ outside the windows.
 \end{definition}
 
@@ -83,7 +94,7 @@ depth $O(q)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    The blocks are pairwise disjoint, and so are the pair windows; this is
+    The blocks are disjoint, and so are the pair windows; apply
     Lemma~\cite[``Placed operators acting on configurations'']{QICLean2026Blueprint}.
 \end{proof}
 
@@ -99,14 +110,12 @@ depth $O(q)$.
     adds the last $r_1$ sites to the first $r_1$, site by site, and leaves the
     other sites unchanged.
 \end{lemma}
-\begin{proof}
-    \leanok
-    SWAP gates move the first $r_1$ sites next to the last $r_1$ in at most
-    $2qr_1$ gates; one unitary on the last $2r_1$ sites, of bounded depth by
-    Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint}, adds the second half
-    to the first; and the same SWAP gates move the sites back. By
-    Lemma~\cite[``Placed operators acting on configurations'']{QICLean2026Blueprint} the composite acts by the stated
-    map.
+\begin{proof}\leanok
+    At most $2qr_1$ SWAP gates move the first $r_1$ sites next to the last $r_1$. One unitary on these $2r_1$
+    sites, of bounded depth by
+    Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint}, adds the
+    second half to the first; then undo the SWAPs. Use
+    Lemma~\cite[``Placed operators acting on configurations'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[The GHZ-type state on the registers with measurements]
@@ -126,25 +135,22 @@ depth $O(q)$.
     than constant because the register of a block and the ancilla at its start
     are $\ell_k-r_1$ sites apart.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Start from the product vector with the all-ones vector on the sites of the
-    registers $R_k$, $k\neq0$, and $\ket0$ elsewhere. One unitary on the sites
-    of $R_0$, of bounded depth, sends $\ket{0\cdots0}$ to $\sum_u\alpha(u)\ket u$.
-    One layer of gates on the pair windows adds each register to its ancilla,
-    and on every block the unitary of Lemma~\ref{lem:ldp_block_shift} subtracts
-    the register of the block from the ancilla at its start, which belongs to the
-    register of the previous block. The circuit has depth $O(L)$. Measuring every
-    ancilla, with outcomes $m_k\in\mathbb Z_d^{r_1}$ and partial sums
-    $p_k=m_0+\cdots+m_{k-1}$, and correcting by adding $m_k$ on the ancilla of $R_k$ and
-    $-p_k$ on $R_k$ site by site gives, by Lemma~\cite[``Placed operators acting on configurations'']{QICLean2026Blueprint},
-    a corrected vector with amplitude $\alpha(x|_{R_0})$ at a
-    configuration $x$ that is $0$ outside the registers and satisfies
-    $m_k+(x|_{R_{k+1}}-p_{k+1})-(x|_{R_k}-p_k)=0$ for every $k$, cyclically, and
-    amplitude $0$ elsewhere. These conditions hold exactly when
-    $\sum_km_k=0$ and all the registers of $x$ agree. So every outcome with
-    $\sum_km_k=0$ gives the GHZ-type state, and every other outcome gives the
-    zero vector, which has probability zero.
+\begin{proof}\leanok
+    Start with $\ket\alpha=\sum_u\alpha(u)\ket u$ on $R_0$, $\ket{\mathbf 1}=\sum_u\ket u$ on the other
+    registers $R_k$ and $\ket0$ elsewhere. Add each register to its ancilla $a_k$ in the pair window, and
+    subtract it from the ancilla at the start of its block by Lemma~\ref{lem:ldp_block_shift}, in depth $O(L)$;
+    for $M=3$
+    \begin{tnmath}
+        \[ \gates{ |\alpha\rangle(R_0); |0\rangle(a_0); |\mathbf 1\rangle(R_1); |0\rangle(a_1); |\mathbf 1\rangle(R_2); |0\rangle(a_2) \\
+                \bullet(R_0) \oplus(a_0); \bullet(R_1) \oplus(a_1); \bullet(R_2) \oplus(a_2) \\
+                \bullet(R_1) \ominus(a_0); \bullet(R_2) \ominus(a_1); \bullet(R_0) \ominus(a_2) \\
+                \meter(a_0); \meter(a_1); \meter(a_2) } \]
+    \end{tnmath}
+    For outcomes $m_k\in\mathbb Z_d^{r_1}$ and $p_k=m_0+\cdots+m_{k-1}$ subtract $m_k$ from $a_k$ and add $p_k$
+    to $R_k$. By Lemma~\cite[``Placed operators acting on configurations'']{QICLean2026Blueprint} the amplitude
+    at $x$ is $\alpha(x|_{R_0})$ if $x$ is $0$ outside the registers and
+    $m_k+(x|_{R_{k+1}}-p_{k+1})-(x|_{R_k}-p_k)=0$ for every $k$, cyclically, and $0$ otherwise. The condition says that
+    $\sum_km_k=0$ and that all registers of $x$ agree.
 \end{proof}
 
 \begin{lemma}[Constant-depth GHZ preparation on sparse registers]
@@ -181,35 +187,14 @@ depth $O(q)$.
     partition into $M\ge1$ blocks of lengths $\ell_k\ge3r_1$ and every unit
     vector $\alpha$ on $(\C^d)^{\otimes r_1}$, the GHZ-type state of
     Definition~\ref{def:ldp_window_ghz_state} is prepared by measurement rounds
-    of total quantum depth at most $C$. There is no upper bound on $\ell_k$.
-    Every site outside the specified registers ends in $\ket0$. The statement
-    includes $M=1$ and every combination of even and odd block lengths.
+    of total quantum depth at most $C$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Starting from the seed and copying gates of
-    Lemma~\ref{thm:ldp_window_ghz_measurement}, in a block of length $q$ let
-    $e=q\bmod2$ and $L=\lfloor(q-2r_1)/2\rfloor$, so
-    $2L+2r_1+e=q$. When $e=1$, rotating the first $r_1+1$ sites sends
-    $\ket{a_1\cdots a_{r_1},0}$ to $\ket{0,a_1\cdots a_{r_1}}$; for $e=0$
-    no rotation is needed. The registers now occupy offsets
-    $e,\ldots,e+r_1-1$ and $q-r_1,\ldots,q-1$, separated by $2L$ zero sites, and
-    their teleportation stretches lie inside disjoint blocks. Applying the
-    controlled subtraction of Theorem~\cite[``A layer of register gates in constant depth with measurements'']{QICLean2026Blueprint} and undoing
-    the rotations yields the controlled
-    subtraction between the original end registers, with all central sites
-    fixed. The padding rotations use only $r_1+1$ sites each, so both have
-    constant depth; the register gates have depth at most $4r_1+K$ for a fixed
-    $2r_1$-site gate bound $K$.
-
-    Measuring and correcting the ancillas as in
-    Lemma~\ref{thm:ldp_window_ghz_measurement} enforces the cyclic consistency
-    condition $\sum_k m_k=0$; every other outcome has zero probability.
-    The same correction acts on every label amplitude, preserving coherent
-    superpositions. Quantum layers on neighbouring sites are counted;
-    on-site measurements, outcome-dependent on-site corrections, and global
-    classical communication are free. No postselection, additional physical
-    sites, or free unitary on an entire block is used.
+\begin{proof}\leanok
+    In the circuit of Lemma~\ref{thm:ldp_window_ghz_measurement} only the controlled subtraction in a block has a depth that grows
+    with its length $q$. Rotate the first $r_1+1$ sites by one if $q$ is odd, and undo this at the end; then
+    $2\lfloor(q-2r_1)/2\rfloor$ zero sites separate the registers. By
+    Theorem~\cite[``A layer of register gates in constant depth with measurements'']{QICLean2026Blueprint}, whose teleportation
+    stretches lie in disjoint blocks, the subtraction has depth at most $4r_1+K$, with $K$ a gate bound for $2r_1$ sites.
 \end{proof}
 
 \begin{lemma}[Sequential factorization on the first inputs]
@@ -226,17 +211,11 @@ depth $O(q)$.
     tensor $B=VP$ of tensors $A_1,\dots,A_q$, one on each site,
     $V=BP^{-1}$ has the matrix elements
     $\bra{i_1\cdots i_q}V\ket x=\sum_{\alpha,\beta}
-        (A_1^{i_1}\cdots A_q^{i_q})_{\alpha\beta}(P^{-1})_{(\alpha,\beta),x}$;
-    for equal tensors $A_p=A$ this reads
-    $\sum_{\alpha,\beta}(A^{i_1}\cdots A^{i_q})_{\alpha\beta}
-        (P^{-1})_{(\alpha,\beta),x}$ with $B=\mathcal B_q$.
+        (A_1^{i_1}\cdots A_q^{i_q})_{\alpha\beta}(P^{-1})_{(\alpha,\beta),x}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The proof of Lemma~\ref{thm:ldp_sequential_factorization_general} applies
-    to the first $r$ columns of $G$, the others being replaced by zero: the
-    remainder of the sweep has orthonormal first $r$ columns because those of
-    $V$ are, and absorbing it into the last site keeps that site isometric on
+\begin{proof}\leanok
+    As in Lemma~\ref{thm:ldp_sequential_factorization_general}, with the other columns of $G$ zero: the remainder
+    of the sweep has orthonormal first $r$ columns, as $V$ does, so absorbing it keeps the last site isometric on
     its first $r$ levels.
 \end{proof}
 
@@ -256,22 +235,19 @@ depth $O(q)$.
     block length $q\geq3r_1$ at which every blocked tensor $B_j=V_jP_j$ is
     injective and $B_j^\dagger B_{j'}=0$ for $j\neq j'$, some unitary $U$ on $q$
     sites, a product of at most $Cq$ gates on neighbouring sites, satisfies
-    $U\ket{\iota_j(l),0,\iota_j(r)}=V_j\ket{l,r}$ for all $j$, $l$ and $r$. The
+    \begin{tnmath}
+        \[ \tn{ U : down_1=\iota_j(l), down_3=\iota_j(r) & & \\ & |0\rangle & }
+            = \tn[down={l,r}]{ V_j & }, \]
+    \end{tnmath}
+    for all $j$, $l$ and $r$. The
     columns $V_j\ket{l,r}$ are jointly orthonormal, so
     $\sum_jD_j^2\leq d^q$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The isometries of distinct blocks have orthogonal ranges because
-    $B_j^\dagger B_{j'}=0$, so the map $(j,l,r)\mapsto V_j\ket{l,r}$ has
-    orthonormal columns, and the rank of the matrix of these columns gives
-    $\sum_jD_j^2\leq d^q$. Its matrix elements are those of the direct sum
-    $\bigoplus_jA_j$ with the matrices $P_j^{-1}$ absorbed on the right, by
-    Lemma~\ref{lem:ldp_sequential_factorization_first_inputs}. Ordering the
-    bond pairs so that the pairs $(\iota_j(l),\iota_j(r))$ come first, the
-    lemma factors this map, and the staircase of
-    Lemma~\ref{thm:ldp_approximating_state_depth}, for this ordering, implements
-    it in $O(q)$ gates.
+\begin{proof}\leanok
+    As $B_j^\dagger B_{j'}=0$, the columns $V_j\ket{l,r}$ are orthonormal, so $\sum_jD_j^2\leq d^q$. Their
+    matrix elements are those of $\bigoplus_jA_j$ with the $P_j^{-1}$ absorbed on the right. With the pairs
+    $(\iota_j(l),\iota_j(r))$ first, factor by Lemma~\ref{lem:ldp_sequential_factorization_first_inputs}, and
+    use the staircase of Lemma~\ref{thm:ldp_approximating_state_depth}, of $O(q)$ gates.
 \end{proof}
 
 \begin{lemma}[A common gap for normal blocks]
@@ -285,8 +261,7 @@ depth $O(q)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Lemma~\ref{lem:ldp_normal_gap} gives such a bound $t_j$ for every block;
-    taking $t=\max_jt_j$ bounds them all.
+    Take the largest of the bounds of Lemma~\ref{lem:ldp_normal_gap}.
 \end{proof}
 
 \begin{lemma}[Normal sectors after fixed blocking]
@@ -307,31 +282,18 @@ depth $O(q)$.
     map between distinct representatives has modulus below one. The family
     may be empty; individual power sums may vanish.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Lemma~\ref{thm:cpsv_canonical_form_representative_after_blocking}
-    gives left-canonical normal blocks $C_{j,k}$ with weights $\lambda_{j,k}$.
-    By Lemma~\ref{thm:cpsv_canonical_form_bnt_refinement}, choose one
-    representative $B_j$ per phase class and invertible gauges $X_{j,k}$ such that
-    \[
-        C_{j,k}^{i}=z_{j,k}X_{j,k}B_j^{i}X_{j,k}^{-1},
-        \qquad |z_{j,k}|=1,\qquad \mu_{j,k}=\lambda_{j,k}z_{j,k}.
-    \]
-    For a word $i_1\cdots i_M$, cancellation of adjacent gauges and cyclicity
-    of the trace give
-    \[
-        \lambda_{j,k}^{M}\operatorname{tr}
-        (C_{j,k}^{i_1}\cdots C_{j,k}^{i_M})
-        =\mu_{j,k}^{M}\operatorname{tr}
-        (X_{j,k}B_j^{i_1}\cdots B_j^{i_M}X_{j,k}^{-1})
-        =\mu_{j,k}^{M}\operatorname{tr}(B_j^{i_1}\cdots B_j^{i_M}).
-    \]
-    Summing over the copies proves (\ref{eq:ldp_arbitrary_blocked_sectors}).
-    The representatives remain left-canonical and normal. Their irreducible
-    trace-preserving transfer maps have faithful stationary density matrices,
-    $\mathcal E_j(\sigma_j)=\sigma_j>0$ and $\operatorname{tr}\sigma_j=1$.
-    Lemma~\ref{thm:ldp_inequivalent_mixed_gap} gives
-    $|z|<1$ for every mixed-transfer eigenvalue between distinct representatives.
+\begin{proof}\leanok
+    Lemma~\ref{thm:cpsv_canonical_form_representative_after_blocking} gives left-canonical normal blocks
+    $C_{j,k}$ with weights $\lambda_{j,k}$, and Lemma~\ref{thm:cpsv_canonical_form_bnt_refinement}
+    representatives $B_j$ with, for $|z_{j,k}|=1$ and $\mu_{j,k}=\lambda_{j,k}z_{j,k}$,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ C_{j,k} } = z_{j,k}\;\tn{ X_{j,k} & B_j & X_{j,k}^{-1} }, \\
+            \lambda_{j,k}^{M}\;\tn[trace]{ C_{j,k} & \cdots & C_{j,k} } = \mu_{j,k}^{M}\;\tn[trace]{ B_j & \cdots & B_j }.
+        \end{gather*}
+    \end{tnmath}
+    Sum over $j,k$. The transfer map of $B_j$ is an irreducible channel, so $\sigma_j>0$ exists. For the mixed
+    eigenvalues use Lemma~\ref{thm:ldp_inequivalent_mixed_gap}.
 \end{proof}
 
 \begin{lemma}[Measurement preparation from a normal-sector expansion]
@@ -347,11 +309,9 @@ depth $O(q)$.
     $0<\varepsilon\leq1$. The coefficients $\beta_j(N)$ may be arbitrary
     complex functions of length.
 \end{lemma}
-\begin{proof}
-    \leanok
-    This is Lemma~\ref{lem:ldp_normal_sectors_preparation} for circuits with one
-    round of measurements and $f(x)=x$, at the lengths where the target does not
-    vanish. For $d\leq1$ the target is prepared in depth $0$.
+\begin{proof}\leanok
+    This is Lemma~\ref{lem:ldp_normal_sectors_preparation} for one round of measurements and $f(x)=x$, at the
+    lengths with nonzero target. For $d\leq1$ the depth is $0$.
 \end{proof}
 
 \begin{lemma}[Arbitrary tensors on grouped sites]
@@ -369,10 +329,9 @@ depth $O(q)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Apply the two normal-sector preparation estimates to
-    (\ref{eq:ldp_arbitrary_blocked_sectors}), with its derived stationary
-    matrices and mixed gaps. All sector data and the blocking length are
-    fixed before $M$ and $\varepsilon$ are chosen.
+    Apply Lemma~\ref{lem:ldp_measurement_sector_expansion} and
+    Theorem~\ref{thm:ldp_nonnormal_loglog} to
+    (\ref{eq:ldp_arbitrary_blocked_sectors}).
 \end{proof}
 
 \begin{definition}[Contiguous grouping of ring configurations]
@@ -398,21 +357,11 @@ depth $O(q)$.
     physical ring is realized by a nearest-neighbour unitary circuit of depth
     at most $K(T+1)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Let $K_1$ and $K_2$ be the universal nearest-neighbour chain compilation
-    depths for $g$-site and $2g$-site unitaries of local dimension $d$, and
-    set $K=K_2+K_1$. For $M=1$, the operator acts on $g$ sites and compiles
-    in depth $K_1\le K(T+1)$. For $M\ge2$, proceed by induction on the layers
-    of a depth-$T$ circuit carrying a pending product of $g$-site on-site
-    unitaries. A depth-$0$ layer consists solely of on-site grouped gates and
-    fuses into the pending product with zero added depth. A depth-$1$ layer
-    factors into a product of pairwise-disjoint $2g$-site arc unitaries
-    followed by a product of $g$-site unitaries on the uncovered sites; the
-    latter fuses with the pending product, while the disjoint $2g$-site arcs
-    compile in parallel in depth $K_2$ and the fused $g$-site layer compiles
-    in depth $K_1$. Each depth-$1$ layer therefore contributes at most
-    $K_2+K_1=K$, plus one terminal $g$-site layer of depth $K_1\le K$.
+\begin{proof}\leanok
+    Let $K_1$ and $K_2$ be the compilation depths for $g$-site and $2g$-site unitaries, and $K=K_2+2K_1$. Collect
+    gates on single grouped sites in a pending product, compiled in depth $K_1$ before the next layer, whose
+    gates act on disjoint arcs of $2g$ and $g$ sites, in depth $K_2+K_1$. The last product, or $M=1$, takes
+    $K_1\le K$.
 \end{proof}
 
 \begin{lemma}[One-round original-site preparation for grouped tensors]
@@ -433,20 +382,12 @@ depth $O(q)$.
     prepared on the $Mg$-site physical ring in one measurement round and total
     depth at most $CL$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Encode the $D$ bond values and $b$ labels in $r_1=b+D+2$ grouped sites and
-    put $L_0=3r_1$. Since $e(0)=0$, the window GHZ state on the $Mg$-site
-    physical ring with block lengths $\ell_k g$ and register length $r_1 g$
-    coincides under Definition~\ref{def:ldp_group_cfg_equiv} with the grouped
-    window GHZ state on $M$ sites. Lemma~\ref{thm:ldp_window_ghz_measurement}
-    prepares this state directly on the physical ring in one round and depth
-    $O(Lg)$. Lemma~\ref{thm:ldp_coherent_sector_circuit} produces a grouped
-    unitary circuit of depth $O(L)$ mapping each encoded seed to its
-    block-isometry state, and Lemma~\ref{lem:ldp_unblock_ring_unitary}
-    compiles that unitary circuit to the physical ring in depth $O(L)$.
-    Composing the two stages yields a one-round preparation of depth at most
-    $CL$.
+\begin{proof}\leanok
+    Encode bond values and labels in $r_1=b+D+2$ grouped sites, with $L_0=3r_1$. As $e(0)=0$,
+    Lemma~\ref{thm:ldp_window_ghz_measurement} for block lengths $\ell_k g$ and register length $r_1 g$ prepares
+    the grouped window GHZ state in one round and depth $O(Lg)$. The circuit of
+    Lemma~\ref{thm:ldp_coherent_sector_circuit} maps it to the required state, in depth $O(L)$ on the physical ring by
+    Lemma~\ref{lem:ldp_unblock_ring_unitary}.
 \end{proof}
 
 \begin{lemma}[Multi-round original-site tree preparation for grouped tensors]
@@ -464,21 +405,12 @@ depth $O(q)$.
     regrouped coherent superposition is prepared on the $Mg$-site physical
     ring with measurement rounds in depth at most $C(h+1)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Choose $s=L+B+D^2+D+2$ and encode the support $S$ and labels in $sg$
-    physical sites, with bond encodings supported on the first $(s-1)g$ sites
-    of each register so that any $g$-site remainder at the right end of an odd
-    grouped block remains in the zero state. Run
-    Lemma~\ref{thm:ldp_sparse_window_ghz} directly on the $Mg$-site physical
-    ring with block lengths $\ell_k g$ and register width $sg$, followed by
-    the constant-depth pair layer on $2sg$-site windows. Scaling balanced
-    binary tree widths of each $\ell_k$ by $g$ yields tree layouts on
-    $\ell_k g$ physical sites whose node lengths are all multiples of $g$ at
-    least $sg$. The supported polar isometries and merge isometries of $A$
-    therefore satisfy the tree recursion at every node, and
-    Lemma~\ref{thm:ldp_supported_tree_rounds} implements the parallel block
-    trees directly on the physical ring in depth $O(h+1)$.
+\begin{proof}\leanok
+    Let $s=L+B+D^2+D+2$. Encode $S$ and the labels in $sg$ physical sites, the bonds in the first $(s-1)g$, so
+    that the remainder of an odd grouped block stays zero. Lemma~\ref{thm:ldp_sparse_window_ghz} with register width $sg$ prepares the
+    labels, one layer on windows of $2sg$ sites the pairs. Balanced binary widths, scaled by $g$, give trees with node lengths at least
+    $sg$ and divisible by $g$, on which the polar and merge isometries satisfy the tree recursion. Apply
+    Lemma~\ref{thm:ldp_supported_tree_rounds}.
 \end{proof}
 
 \begin{lemma}[Divisor-indexed normal-sector expansion]
@@ -501,19 +433,12 @@ depth $O(q)$.
     \end{align}
     under the contiguous regrouping of Definition~\ref{def:ldp_group_cfg_equiv}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Lemma~\ref{lem:primitive_blocks_of_gcd} expands the vector at every length
-    $Mg$ with $\gcd(Mg,D!)=g$ in finitely many left-canonical tensors of period
-    one, with weights $\nu_k^M$. Such tensors are primitive, hence normal. Relabelling
-    by $e$ and applying Lemma~\ref{thm:cpsv_canonical_form_bnt_refinement}
-    groups these blocks by gauge-phase equivalence into inequivalent
-    left-canonical normal representatives $B_j$ with exact power-sum
-    coefficients $\beta_j(M)$, proving (\ref{eq:ldp_divisor_normal_sectors}).
-    Irreducibility of the trace-preserving transfer maps yields faithful
-    trace-one stationary matrices $\sigma_j$, and
-    Lemma~\ref{thm:ldp_inequivalent_mixed_gap} gives $|z|<1$ for every
-    mixed-transfer eigenvalue between distinct representatives.
+\begin{proof}\leanok
+    Lemma~\ref{lem:primitive_blocks_of_gcd} expands the vector, with weights $\nu_k^M$, in left-canonical
+    tensors of period one, hence primitive and normal; group them by
+    Lemma~\ref{thm:cpsv_canonical_form_bnt_refinement}. Their transfer maps are irreducible channels, so $\sigma_j>0$;
+    for the mixed eigenvalues use
+    Lemma~\ref{thm:ldp_inequivalent_mixed_gap}.
 \end{proof}
 
 \begin{lemma}[Per-divisor original-site preparation]
@@ -531,18 +456,12 @@ depth $O(q)$.
     $c_1\log(M/\varepsilon)$, and also with measurement rounds in depth at
     most $c_2\log(\log(M/\varepsilon)+1)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    By Lemma~\ref{lem:ldp_divisor_normal_sectors} at $g$, the state
-    $\ket{\phi_{Mg}(A)}$, read on $M$ grouped sites, is a superposition of the
-    periodic states of normal sectors. Grouping sites preserves norms and
-    overlaps. Lemma~\ref{lem:ldp_normal_sectors_preparation} applies to the ring
-    of $M$ grouped sites, for circuits acting on the $Mg$ original sites: its
-    hypothesis (1) is
-    Lemma~\ref{lem:ldp_one_round_group_original_sites} with $f(x)=x$ for one
-    round, and Lemma~\ref{lem:ldp_multi_round_group_original_sites} with
-    $f(x)=\log(x+1)$ for measurement rounds, and its hypothesis (2) is
-    Lemma~\ref{thm:ldp_short_chain_preparation} on the original sites.
+\begin{proof}\leanok
+    By Lemma~\ref{lem:ldp_divisor_normal_sectors} $\ket{\phi_{Mg}(A)}$ is, on $M$ grouped sites, a superposition
+    of periodic states of normal sectors. Apply Lemma~\ref{lem:ldp_normal_sectors_preparation} there. Its
+    hypothesis (1) is Lemma~\ref{lem:ldp_one_round_group_original_sites} with $f(x)=x$ or
+    Lemma~\ref{lem:ldp_multi_round_group_original_sites} with $f(x)=\log(x+1)$, and (2) is
+    Lemma~\ref{thm:ldp_short_chain_preparation}.
 \end{proof}
 
 \begin{theorem}[All translation-invariant MPS with measurements]
@@ -564,20 +483,9 @@ depth $O(q)$.
     \cite[paragraph ``Long-range MPS using measurements'']{Malz2024Preparation}
     \cite{gap:mswc24_measurement_preparation_scope}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    If $d\le1$, the Hilbert space is one-dimensional and the target is
-    prepared in depth $0$. Assume $d\ge2$. By
-    Lemma~\ref{thm:ldp_short_chain_preparation}, there is a constant $K_0$
-    such that every unit state on $2\le N<2D!$ sites is prepared exactly on
-    the physical ring in depth at most $K_0$. For each positive divisor
-    $g\mid D!$, Lemma~\ref{lem:ldp_divisor_original_site_preparation} yields
-    per-divisor constants $c_1(g)$ and $c_2(g)$. Set
-    $c_{\max,i}=\sum_{g\mid D!}\max(c_i(g),0)$ and add $K_0/\log 2$ (for one
-    round) or $K_0/\log(1+\log 2)$ (for multiple rounds). Given $N\ge2D!$,
-    put $g=\gcd(N,D!)\mid D!$ and $M=N/g$. Then $Mg=N$ and $2\le M\le N$, so
-    Lemma~\ref{lem:ldp_divisor_original_site_preparation} prepares the target
-    on the $N$-site physical ring within error $\varepsilon$, and monotonicity
-    of $\log$ gives $\log(M/\varepsilon)\le\log(N/\varepsilon)$ and
-    $\log(\log(M/\varepsilon)+1)\le\log(\log(N/\varepsilon)+1)$.
+\begin{proof}\leanok
+    For $d\le1$ the depth is $0$. For $2\le N<2D!$ Lemma~\ref{thm:ldp_short_chain_preparation} gives constant depth
+    $K_0$. For $N\ge2D!$ put $g=\gcd(N,D!)$ and $M=N/g$, so that $2\le M\le N$, and apply
+    Lemma~\ref{lem:ldp_divisor_original_site_preparation}, with constants $c_i(g)$. Take for $c_i$ the sum of
+    $\sum_{g\mid D!}\max(c_i(g),0)$ and $K_0/\log 2$ or $K_0/\log(1+\log 2)$.
 \end{proof}

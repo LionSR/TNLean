@@ -20,35 +20,15 @@ $k_0\ge 50{,}000{,}000$, with arbitrary valid residue choices.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_cell_fan_cover,thm:area_law_fan_triangle_contact,thm:area_law_cell_fan_intersections,thm:area_law_cell_fan_mark_vertices,thm:area_law_belt_marks_quarter_mesh,thm:area_law_primary_fine_cell_cover,thm:area_law_dyadic_origin_lines,def:area_law_initial_birth_regions}
-    First allow an arbitrary origin. Every dyadic square boundary lies
-    on a line $x_1=o_1+m$ or $x_2=o_2+m$ with $m\in\mathbb Z$,
-    since its side length is an integer power of two. The boundary of
-    a finite union is contained in the union of its members' boundaries,
-    and $\partial\overline E\subseteq\partial E$. The dummy region and
-    the finite closed-cell decomposition of each primary therefore
-    have boundaries on these coordinate lines.
-
-    For a fan triangle $P_e$ in a square $Q$, its boundary satisfies
-    \begin{align}
-        \partial P_e
-         & \subseteq\partial Q\cup\bigcup_{f\ne e}(P_e\cap P_f).
-    \end{align}
-    Indeed, the finite closed fan covers $\overline Q$. A boundary
-    point of $P_e$ away from $\partial Q$ and all other triangles
-    would have an open neighborhood in $\operatorname{int}(Q)$
-    contained in $P_e$, a contradiction. Each intersection with another
-    triangle is a radial segment or the common center. At every
-    layer $k\ge k_0$, the fine exponent $\ell_k$ is at least one.
-    The center and elementary endpoints are marks, and the mark-mesh
-    theorem with spacing one places them in $o+\mathbb Z^2$.
-    Each radial direction has an allowed slope. Thus its segment lies
-    on an integer translate of one of the four lines with linear forms
-    $x_1$, $x_2$, $x_1+x_2$ and $x_1-x_2$.
-
-    A run has finitely many triangles, so its boundary is contained in
-    their boundary union. This gives the four supporting-line forms for
-    every initial birth boundary. At $o=(\sqrt2,\sqrt3)$, every such
-    integer-translated line avoids $\mathbb Z^2$.
+    For any origin $o$ the boundaries of dyadic squares, hence of the dummy region and the primaries, lie on lines $x_1=o_1+m$
+    or $x_2=o_2+m$, $m\in\mathbb Z$. The boundary of a run lies on such lines and on radial segments of the four allowed slopes, which join points of
+    $o+\mathbb Z^2$ (mark-mesh theorem with spacing one). So all boundaries lie on integer translates of lines through $o$ with
+    linear form $x_1$, $x_2$, $x_1+x_2$ or $x_1-x_2$. At $o=(\sqrt2,\sqrt3)$ these avoid $\mathbb Z^2$:
+    \begin{tnmath}
+        \[ \graph[gap=2.6]{ \wire (.4142+m,-.5), (.4142+m,3.5) : gray \for m=0..3 \\ \wire (-.5,.7321+m), (3.5,.7321+m) : gray \for m=-1..2 \\
+            \wire (max(-.5,s-3.5),min(3.5,s+.5)), (min(3.5,s+.5),max(-.5,s-3.5)) : red \for s=.1463..6.1463..1 \\ \wire (max(-.5,d-.5),max(-.5,-d-.5)), (min(3.5,3.5+d),min(3.5,3.5-d)) : blue \for d=-3.3179..3.6821..1 \\
+            : point, size=.25 \at (x,y) \for x=0..3, y=0..3 } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Closed and open membership agree at lattice points]
@@ -61,8 +41,5 @@ $k_0\ge 50{,}000{,}000$, with arbitrary valid residue choices.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_initial_birth_boundary_lattice,def:area_law_initial_open_regions}
-    A point in $X_i^0$ outside its boundary is an interior point.
-    Birth-boundary avoidance gives this implication at every lattice
-    point. The converse is the inclusion
-    $\operatorname{int}(X_i^0)\subseteq X_i^0$.
+    A point of $X_i^0$ is in the interior or on the boundary, and lattice points are not on the boundary.
 \end{proof}

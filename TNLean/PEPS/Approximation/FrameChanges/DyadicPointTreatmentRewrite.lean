@@ -160,21 +160,13 @@ theorem exists_pointTreatment_planeConditions {n t r u : ℝ} {hn : 0 < n} {lab 
         closedBall (blockCorner n Q₀) t := by
       intro x hx
       by_contra hxc
-      have hxb : x ∉ ball (blockCorner n Q₀) t := fun h => hxc (ball_subset_closedBall h)
-      refine hx ?_
       have hiff : x ∈ (⋃ Q ∈ M₁, ball (blockCorner n Q) t) ↔
           x ∈ (⋃ Q ∈ M₂, ball (blockCorner n Q) t) := by
-        simp only [mem_iUnion, exists_prop]
-        constructor
-        · rintro ⟨Q, hQ, h⟩
-          have hQ₀ : Q ≠ Q₀ := fun e => hxb (e ▸ h)
-          exact ⟨Q, (hM Q hQ₀).1 hQ, h⟩
-        · rintro ⟨Q, hQ, h⟩
-          have hQ₀ : Q ≠ Q₀ := fun e => hxb (e ▸ h)
-          exact ⟨Q, (hM Q hQ₀).2 hQ, h⟩
-      by_cases hx₁ : x ∈ (⋃ Q ∈ M₁, ball (blockCorner n Q) t)
-      · rw [homogenize_of_mem hx₁, homogenize_of_mem (hiff.1 hx₁)]
-      · rw [homogenize_of_notMem hx₁, homogenize_of_notMem (fun h => hx₁ (hiff.2 h))]
+        simp only [mem_iUnion₂, exists_prop]
+        exact exists_congr fun Q => and_congr_left fun h =>
+          hM Q fun e => hxc (ball_subset_closedBall (e ▸ h))
+      classical
+      exact hx (ite_congr (propext hiff) (fun _ => rfl) fun _ => rfl)
     have := closure_minimal hsub isClosed_closedBall hcl
     exact (not_le.2 hp) (mem_closedBall.1 this)
   have hW' : ∀ p, ∀ b ∈ ({blockCorner n Q₀} : Set (ℝ × ℝ)), dist p b < t + 2 * r + 3 * u → p ∈ W :=

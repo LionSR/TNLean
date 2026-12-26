@@ -185,8 +185,7 @@ least two. The positive polar factor is derived from the original tensor.
 Source: arXiv:1010.3732, lines 575--625 and Appendix A. -/
 theorem exists_uniform_isometricDeformation_parent_gap
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (hSpan : WordTupleSpanTop A 1) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) (hN : 2 ≤ N),
-      haveI : NeZero N := ⟨by omega⟩;
+    ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) [NeZero N], 2 ≤ N →
       HasGapAboveKernel
         (parentRingInteraction (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2
           N).hamiltonian δ := by
@@ -199,8 +198,7 @@ path have a gap uniform in the parameter and every ring of length at least
 two. Source: arXiv:1010.3732, lines 575--625 and Appendix A. -/
 theorem exists_uniform_isometricDeformation_interaction_gap
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (hSpan : WordTupleSpanTop A 1) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) (hN : 2 ≤ N),
-      haveI : NeZero N := ⟨by omega⟩;
+    ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) [NeZero N], 2 ≤ N →
       HasGapAboveKernel
         (ManyBody.Interaction.translationInvariant N
           (isometricDeformationInteraction A γ)).hamiltonian δ := by
@@ -232,8 +230,7 @@ theorem exists_blocked_isometricDeformation_parent_gap_of_isNormal
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hNormal : ∀ j, Kraus.IsNormal (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
     ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
-      ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) (hN : 2 ≤ N),
-        haveI : NeZero N := ⟨by omega⟩;
+      ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) [NeZero N], 2 ≤ N →
         HasGapAboveKernel
           (parentRingInteraction (toTensorFromBlocks (fun _ => 1)
             (isometricDeformationBlocks (fun j => Kraus.block (A j) L) γ)) 2 N).hamiltonian δ := by

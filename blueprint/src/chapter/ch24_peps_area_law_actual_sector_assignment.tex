@@ -9,10 +9,10 @@ Write $X_i^0$ for their closed initial regions and
 $U_i=\operatorname{int}(X_i^0)$ for their open interiors.
 Let $k\ge k_0$, let $z\in F_{k,\ell_k}$ be a fine-cell index,
 and let $v$ be any of the nine marks of its cell. Set
-\begin{align}
+\begin{align*}
     \ell & =\ell_k-5,                        \\
     r    & =\frac{2^\ell}{2}=\frac{t_k}{64}.
-\end{align}
+\end{align*}
 The bound $k\ge k_0$ implies $\ell_k\ge5$. Endow $\mathbb R^2$ with the
 maximum norm. Center two fans at $v$, with origins
 $o_{\rm S}=v-r(1,1)$ and $o_{\rm L}=v-2r(1,1)$, exponents $\ell$ and
@@ -22,6 +22,9 @@ write $P_s^{\rm S}$ and $P_s^{\rm L}$ for the corresponding closed
 triangles, whose squares have half-sides $r=t_k/64$ and $2r=t_k/32$.
 This local construction appears in
 \cite[Section~11]{OpenAI2026AreaLaw}.
+\begin{tntensors}
+    \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
+\end{tntensors}
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 333--370,
 % especially 352--370, and prop:two-families, lines 299--323;
@@ -35,20 +38,16 @@ This local construction appears in
     Let $c\in\mathbb R^2$ and $m\in\mathbb N$, and set $\rho=2^m/2$.
     Let $Q=c-\rho(1,1)+2^m[0,1)^2$ be the $(0,0)$ half-open
     dyadic cell with origin $c-\rho(1,1)$. In the maximum norm,
-    \begin{align}
+    \begin{align*}
         \overline Q
          & =c+[-\rho,\rho]^2
         =\overline B_\infty(c,\rho).
-    \end{align}
-    This is the centered square used in the local fan construction of
-    \cite[Section~11]{OpenAI2026AreaLaw}.
+    \end{align*}
+    (\cite[Section~11]{OpenAI2026AreaLaw}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_closures}
-    The closure of $Q$ is the product of the closed coordinate intervals
-    with lower endpoints $c_1-\rho$ and $c_2-\rho$ and length $2^m=2\rho$.
-    Their upper endpoints are $c_1+\rho$ and $c_2+\rho$, so their product is
-    $\overline B_\infty(c,\rho)$.
+    The closure of $Q$ is the product of the intervals $[c_i-\rho,c_i-\rho+2^m]$, and $2^m=2\rho$.
 \end{proof}
 
 % Source: 10-geometry.tex, prop:two-families, lines 201--209;
@@ -61,17 +60,16 @@ This local construction appears in
     \uses{def:area_law_fine_belt_scales}
     Let $k\ge50{,}000{,}000$, write $\ell_k$ for its fine-cell exponent,
     and set
-    \begin{align}
+    \begin{align*}
         t_k & =2^{\ell_k},           \\
         r   & =\frac{2^{\ell_k-5}}2.
-    \end{align}
+    \end{align*}
     Then
     \begin{align}
         \frac r2 & =\frac{t_k}{128}.
         \label{eq:area_law_closed_half_radius}
     \end{align}
-    This is the scale relation for the half-radius square in the initial-star
-    geometry of \cite[Section~11]{OpenAI2026AreaLaw}.
+    (\cite[Section~11]{OpenAI2026AreaLaw}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_fine_belt_scales,thm:area_law_adjacent_fine_meshes}
@@ -87,48 +85,41 @@ This local construction appears in
     \uses{def:area_law_initial_region_indices,def:area_law_initial_birth_regions,def:area_law_initial_open_regions,def:area_law_fine_layer_indices,def:area_law_fine_belt_scales,def:area_law_belt_cell_marks,def:area_law_cell_fan}
     There is a unique map $\sigma:\mathcal J\to\mathcal I$
     such that every $s\in\mathcal J$ satisfies
-    \begin{align}
+    \begin{align*}
         \operatorname{int}(P_s^{\rm L}) & \subseteq U_{\sigma(s)},
-    \end{align}
+    \end{align*}
     and every $i\in\mathcal I$ satisfies
-    \begin{align}
+    \begin{align*}
         X_i^0\cap\overline B_\infty(v,r)
          & =\bigcup_{\substack{s\in\mathcal J \\\sigma(s)=i}}P_s^{\rm S}.
-    \end{align}
+    \end{align*}
+    When $v$ is the common upper corner of two belt cells below a primary region $i_1$, as in the picture
+    after Definition~\ref{def:area_law_belt_fan_color}, $\sigma$ takes the values $i_1$ (four times), $i_2$, $i_3$ and
+    $i_4$ (twice); label $0$ is blue, label $1$ orange, and the darker triangles are the $P_s^{\rm S}$:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, blue, pale \face (0,0), 4*u(k), 4*u(k+1) \for k=0,1,2,3,5 \\ : face, orange, pale \face (0,0), 4*u(k), 4*u(k+1) \for k=4,6,7 \\
+            : face, blue, strong \face (0,0), 2*u(k), 2*u(k+1) \for k=0,1,2,3,5 \\ : face, orange, strong \face (0,0), 2*u(k), 2*u(k+1) \for k=4,6,7 \\
+            \wire -4*u(1), (0,0) \\ \wire (-4,0), (4,0) \\ \wire (0,0), (0,-4) \\ \wire (4,-4), (4,4), (-4,4), (-4,-4), (4,-4) : dashes \\ \wire (2,-2), (2,2), (-2,2), (-2,-2), (2,-2) : dashes \\ : point, red \at (0,0) \\
+            v : text \at (.4,.45) \\ i_1 : text \at (0,3) \\ i_2 : text \at (-3.2,-1.2) \\ i_3 : text \at (-1.2,-3.1) \\ i_4 : text \at (2,-3.1) \\
+            r : span, above, pad=0 \on (0,2)..(2,2) \\ 2r : span, above, pad=0 \on (0,4)..(4,4) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_belt_marks_closed_cell,thm:area_law_fine_cell_containment,thm:area_law_fine_belt_scales,thm:area_law_dyadic_layer_distance,thm:area_law_initial_closed_cover,thm:area_law_initial_birth_regularity,thm:area_law_initial_open_disjoint,thm:area_law_initial_frontier_near_mark,thm:area_law_cell_fan_regularity,thm:area_law_cell_fan_cover,thm:area_law_cell_fan_sector_directions,thm:area_law_concentric_fan_restriction,thm:area_law_dyadic_closures,thm:area_law_adjacent_fine_meshes,def:area_law_cell_fan}
-    Since $v$ belongs to the closed fine cell, it belongs to the closed layer
-    $\overline{D_k}$. The distance condition defining $D_k$ shows that $Z$ is
-    nonempty, so the closed initial regions $X_i^0$ cover $\mathbb R^2$. From
-    $k\ge k_0$ we obtain $\ell_k\ge5$ and $2r=t_k/32$.
+    As $v\in\overline{D_k}$, $Z\ne\varnothing$ and the $X_i^0$ cover $\mathbb R^2$. Set
+    $S_s=\operatorname{int}(P_s^{\rm L})$ and $W=B_\infty(v,2r)$. Within $2r=t_k/32$ of $v$ every
+    $\partial X_i^0$ lies on the four allowed lines through $v$, which miss the connected set $S_s$, so
+    $S_s\subseteq U_{\sigma(s)}$ for a unique $\sigma(s)$.
 
-    Set $S_s=\operatorname{int}(P_s^{\rm L})$ and $W=B_\infty(v,2r)$. Because
-    $\bigcup_sP_s^{\rm L}=\overline B_\infty(v,2r)$, taking interiors gives
-    $S_s\subseteq W$. Each $S_s$ is nonempty and connected.
-
-    No $S_s$ meets the boundary $\partial X_i^0$ of any initial region: a point
-    $x\in S_s\cap\partial X_i^0$ would satisfy $\|x-v\|_\infty<t_k/32$, forcing
-    $x-v$ to lie along one of the four allowed directions through $v$, whereas
-    the open triangle $S_s$ is disjoint from those four lines. Since the sets
-    $X_i^0=\overline{U_i}$ cover $S_s$ and $\partial X_i^0\cap S_s=\varnothing$,
-    connectedness of $S_s$ and pairwise disjointness of the open sets $U_i$
-    imply that $S_s\subseteq U_{\sigma(s)}$ for a unique $\sigma(s)\in\mathcal I$.
-
-    Put $D=\bigcup_sS_s$, so $\overline D=\bigcup_sP_s^{\rm L}=\overline B_\infty(v,2r)$.
-    For $i\in\mathcal I$, the finite union $E_i=\bigcup_{\sigma(s)=i}P_s^{\rm L}$
-    is closed and satisfies $U_i\cap D\subseteq E_i$. Since $U_i$ and $W$ are
-    open and $W\subseteq\overline D$,
-    \begin{align}
+    With $D=\bigcup_sS_s$, $\overline D=\overline B_\infty(v,2r)\supseteq W$, and the closed set
+    $E_i=\bigcup_{\sigma(s)=i}P_s^{\rm L}\supseteq U_i\cap D$,
+    \begin{align*}
         U_i\cap W   & \subseteq\overline{U_i\cap D}\subseteq E_i, \\
         X_i^0\cap W & =\overline{U_i}\cap W
-        \subseteq\overline{U_i\cap W}\subseteq E_i.
-    \end{align}
-    Conversely, taking closures of $S_s\subseteq U_i$ gives $E_i\subseteq X_i^0$.
-    Since $\overline B_\infty(v,r)\subseteq W$, intersecting with
-    $\overline B_\infty(v,r)$ and applying
-    $P_s^{\rm L}\cap\overline B_\infty(v,r)=P_s^{\rm S}$ yields the stated
-    decomposition.
+        \subseteq\overline{U_i\cap W}\subseteq E_i
+    \end{align*}
+    and $E_i\subseteq X_i^0$. Intersect with $\overline B_\infty(v,r)$, where
+    $P_s^{\rm L}\cap\overline B_\infty(v,r)=P_s^{\rm S}$.
 \end{proof}
 
 \begin{definition}[Initial sector assignment]

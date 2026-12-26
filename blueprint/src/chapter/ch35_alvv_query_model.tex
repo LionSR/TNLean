@@ -4,17 +4,18 @@
 Theorem~6.3 of~\cite{Arad2016RigorousRG} asserts that under Assumption~(LD)
 the low-density algorithm returns, with probability at least $1-1/n$, an
 orthonormal set of low-energy matrix product states in time
-$2^{\mathrm{polylog}(n)}$. This section lifts the query-computation,
-valid-oracle, and bond-certified declared-cost framework into the low-density
-algorithm, replaces the untrimmed raw Chebyshev root filter of
-Theorem~\ref{thm:soft_ld_printed_node_tree} by the iterated exact two-local
-affine filter-and-trim loop of~\cite[Figure~\texttt{fig:algo1}]{Arad2016RigorousRG},
-and proves simultaneous high-probability ($>1-1/L$) orthonormal open matrix
-product Ritz accuracy, unconditional matrix product state and matrix product
-operator bond certification at every query, and an unconditional
-quasipolynomial declared query cost for every valid oracle. The declared
-polynomial query costs, exact arithmetic, and valid-oracle scope are recorded
-in~\cite{gap:alvv16_cost_model}.
+$2^{\mathrm{polylog}(n)}$. Here the cost is counted in queries to an oracle for
+operations on tensor networks, each with a declared polynomial cost and exact
+arithmetic~\cite{gap:alvv16_cost_model}. At the root, the affine filter-and-trim loop
+of~\cite[Figure~\texttt{fig:algo1}]{Arad2016RigorousRG} replaces the Chebyshev filter of
+Theorem~\ref{thm:soft_ld_printed_node_tree}.
+
+\begin{tntensors}
+    \tndeclare{M_0,M_1,M_2,M_3}{mpo, yellow}
+    \tndeclare{A_0,A_1,A_2,A_3}{mps, gray}
+    \tndeclare{C_0,C_1,C_2,C_3}{mps, blue, bond[blue,heavy]}
+    \tndeclare{h_{k-1}}{gate, orange, wide=2}
+\end{tntensors}
 
 \begin{lemma}[Exact two-local affine filter, constant MPO bond, and spectral properties]
     \label{lem:alvv_affine_filter_core}
@@ -65,34 +66,23 @@ in~\cite{gap:alvv16_cost_model}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:operator_mpo_open_bond_and_operations}
-    Across each internal cut $[0,k)$ ($0<k<L$), decompose $K=M_L+M_R+M_C$,
-    where $M_L$ groups $I$ with the bond terms strictly left of the cut, $M_R$
-    sums the bond terms strictly right of the cut, and $M_C=-A^{-1}h_{k-1}$ is
-    the unique crossing bond. Their operator Schmidt ranks across the cut are
-    at most $1$, $1$, and $q^2$, so
-    Lemma~\ref{lem:operator_mpo_open_bond_and_operations} yields open matrix
-    product operator bond dimension at most $q^2+2$. Nonnegativity and
-    $h_i\le I$ imply $0\le H\le(L-1)I\le LI$, giving $0\le\lambda\le L$ for
-    every eigenvalue and $\|H-E_0 I\|\le L$ in the eigenbasis of $H$. Because
-    $K$ is diagonal in that eigenbasis with eigenvalues
-    $1-\lambda/A\in[0,1]$, it preserves $G(c_1)$ and $G(c_1)^\perp$, commutes
-    with $P_{G(c_1)}$ and $P_{G(c_1)^\perp}$, obeys
-    $\|Kx\|\le\lambda_{\max}\|x\|$ globally and $\|Kx\|\le\lambda_1\|x\|$ on
-    $G(c_1)^\perp$, and satisfies $\|Kx\|\ge\lambda_0\|x\|$ on $G(c_0)$;
-    normalizing $g_n=K^{-(\tau-n)}g$ defines $h_n=g_n/\|g_n\|$ and
-    $\alpha_n=\|g_{n+1}\|/\|g_n\|\ge\lambda_0$. For~(4), let $Q$ be the
-    collective trimming projection across the $L-1$ internal cuts and put
-    $u=Qv\in\operatorname{Trim}_\xi(V)$, so $\|u\|\le\|v\|$ and
-    $\|v-u\|\le\|v\|$. Taking the unit vector
-    $y=P_{G_1}(v-u)/\|P_{G_1}(v-u)\|\in G_1$ and $r=P_{U_{\rm ref}}y\in U_{\rm ref}$,
-    $\varepsilon$-closeness gives $\|y-r\|\le\sqrt{\varepsilon}$. Telescoping
-    $v-u$ into the $L-1$ single-cut trimming differences, bounding each cut's
-    Schmidt rank of $r$ by $D_{\rm ref}^2$ via
-    Lemma~\ref{thm:interval_trimming_reference}, and applying Cauchy--Schwarz
-    with orthogonality of the cut differences yields
-    $|\langle v-u,r\rangle|\le\xi\sqrt{(L-1)D_{\rm ref}^2}\|v\|$, while
-    $|\langle v-u,y-r\rangle|\le\sqrt{\varepsilon}\|v\|$; adding both estimates
-    gives~(\ref{eq:alvv_trim_leakage}).
+    (1) At the cut after $k$ sites write $K=M_L+M_R+M_C$: $M_L$ is $I$ with the bond terms on the left, $M_R$
+    those on the right, $M_C=-A^{-1}h_{k-1}$. The ranks are at most $1$, $1$, $q^2$ (for $L=9$, $k=4$):
+    \begin{tnmath}
+        \[ \tn[gap=1.05]{ : point, gray \at (x,1) \for x=1..9 \\
+                M_L : region, blue, label=below \on (1,1)..(4,1) \\ M_R : region, blue, label=below \on (5,1)..(9,1) \\
+                h_{k-1} : span, orange, label=above \on (4,2)..(5,2) \\ k : cut \on (4.5,.4)..(4.5,1.25) }. \]
+    \end{tnmath}
+    Apply Lemma~\ref{lem:operator_mpo_open_bond_and_operations}. (2) $0\le H\le(L-1)I\le LI$.
+
+    (3) $K$ is a function of $H$ with eigenvalues $1-\lambda/A\in[0,1]$; on $G(c_0)$ they are at least $\lambda_0$. Take
+    $h_n=K^{n-\tau}g/\|K^{n-\tau}g\|$.
+
+    (4) Let $u=Qv$ with the trimming projection $Q$, let
+    $y=P_{G_1}(v-u)/\|P_{G_1}(v-u)\|$ and $r=P_{U_{\rm ref}}y$. By closeness $\|y-r\|\le\sqrt{\varepsilon}$, so
+    $|\langle v-u,y-r\rangle|\le\sqrt{\varepsilon}\|v\|$. At each cut $r$ has rank at most $D_{\rm ref}^2$
+    (Lemma~\ref{thm:interval_trimming_reference}). Telescoping $v-u$ into $L-1$ orthogonal single-cut
+    differences gives $|\langle v-u,r\rangle|\le\xi\sqrt{(L-1)D_{\rm ref}^2}\|v\|$ by Cauchy--Schwarz.
 \end{proof}
 
 \begin{lemma}[Nested-window convergence of iterated affine filter-and-trim]
@@ -127,38 +117,25 @@ in~\cite{gap:alvv16_cost_model}.
     $\delta'$-close to $G(c_0)$.
 \end{lemma}
 \begin{proof}\leanok
-    Put $\lambda_0=1-(E_0+c_0)/A\ge 1/2$, $\lambda_1=1-(E_0+c_1)/A$,
-    $\lambda_{\max}=1-E_0/A$, $M=\lambda_{\max}/\lambda_0$,
-    $\rho=\lambda_1/\lambda_0$, and
+    Put $\lambda_0=1-(E_0+c_0)/A\ge 1/2$, $\lambda_1=1-(E_0+c_1)/A$, $\lambda_{\max}=1-E_0/A$,
+    $M=\lambda_{\max}/\lambda_0$, $\rho=\lambda_1/\lambda_0$ and
     $\eta=\xi_R\sqrt{(L-1)D_{\rm ref}^2}+\sqrt{\varepsilon}\le 2\zeta$. Then
-    $1\le M\le 1+2c_0/A\le\min\{2,\exp(2c_0/A)\}$ (hence $M^\tau\le M_{\rm amp}$)
-    and $0\le\rho\le 1-(c_1-c_0)/A\le\exp(-(c_1-c_0)/A)$ (hence
-    $\rho^{2\tau}\le\delta'/4$), while $4\eta\tau M^\tau\le\delta'/32$ and
-    $32\eta\tau\le\delta'/4$. Fix any unit vector $g\in G(c_0)$ and take the
-    normalized reverse trajectory $h_0,\ldots,h_\tau\in G(c_0)$ with $h_\tau=g$
-    and $\alpha_n^{-1}Kh_n=h_{n+1}$ ($\alpha_n\ge\lambda_0$) from
-    Lemma~\ref{lem:alvv_affine_filter_core}. By induction on $0\le n\le\tau$,
-    we construct $u_n\in S_n$ satisfying
+    $1\le M\le 1+2c_0/A\le\min\{2,\exp(2c_0/A)\}$, so $M^\tau\le M_{\rm amp}$;
+    $0\le\rho\le 1-(c_1-c_0)/A\le\exp(-(c_1-c_0)/A)$, so $\rho^{2\tau}\le\delta'/4$;
+    $4\eta\tau M^\tau\le\delta'/32$ and $32\eta\tau\le\delta'/4$. For a unit $g\in G(c_0)$ take the trajectory
+    $h_0,\ldots,h_\tau=g$ of Lemma~\ref{lem:alvv_affine_filter_core}. By induction there are $u_n\in S_n$ with
     \begin{align*}
         \|P_{G(c_1)}u_n-h_n\|     & \le 4\eta n M^n,        \\
         \|P_{G(c_1)^\perp}u_n\|^2 & \le \rho^{2n}+32\eta n.
     \end{align*}
-    For $n=0$, $3/200$-closeness of $S_0$ to $G(c_1)$ supplies $u_0\in S_0$
-    with $P_{G(c_1)}u_0=h_0$ and $\|u_0\|^2\le 2$, giving
-    $\|P_{G(c_1)^\perp}u_0\|^2\le 1$. Given $u_n\in S_n$, set
-    $v=\alpha_n^{-1}Ku_n$. By commutation and norm bounds from
-    Lemma~\ref{lem:alvv_affine_filter_core},
+    For $n=0$ closeness gives $P_{G(c_1)}u_0=h_0$, $\|u_0\|^2\le 2$. By the lemma $v=\alpha_n^{-1}Ku_n$ has
     $\|P_{G(c_1)}v-h_{n+1}\|\le M\|P_{G(c_1)}u_n-h_n\|$ and
-    $\|P_{G(c_1)^\perp}v\|\le\rho\|P_{G(c_1)^\perp}u_n\|$, which yield
-    $\|v\|\le 4$. Applying item~(4) of Lemma~\ref{lem:alvv_affine_filter_core}
-    to $v$ relative to $U_{\rm ref}$ produces $u_{n+1}\in S_{n+1}$ with
-    $\|u_{n+1}\|\le\|v\|$ and $\|P_{G(c_1)}(v-u_{n+1})\|\le\eta\|v\|\le 4\eta$,
-    advancing the in-band bound by the triangle inequality and the orthogonal
-    bound via
+    $\|P_{G(c_1)^\perp}v\|\le\rho\|P_{G(c_1)^\perp}u_n\|$, so $\|v\|\le 4$, and its item~(4) gives
+    $u_{n+1}\in S_{n+1}$ with $\|u_{n+1}\|\le\|v\|$, $\|P_{G(c_1)}(v-u_{n+1})\|\le\eta\|v\|\le 4\eta$. This is the first
+    bound; the second is
     $\|P_{G(c_1)^\perp}u_{n+1}\|^2\le\|P_{G(c_1)^\perp}v\|^2+\|P_{G(c_1)}v\|^2-\|P_{G(c_1)}u_{n+1}\|^2\le\rho^{2(n+1)}+32\eta(n+1)$.
-    At $n=\tau$, since $g\in G(c_0)\subseteq G(c_1)$,
-    $\|u_\tau-g\|^2=\|P_{G(c_1)}u_\tau-g\|^2+\|P_{G(c_1)^\perp}u_\tau\|^2\le(\delta'/32)^2+\delta'/2\le\delta'$,
-    whence $1-\delta'\le\|P_{S_\tau}g\|^2$.
+    At $n=\tau$,
+    $1-\|P_{S_\tau}g\|^2\le\|u_\tau-g\|^2=\|P_{G(c_1)}u_\tau-g\|^2+\|P_{G(c_1)^\perp}u_\tau\|^2\le(\delta'/32)^2+\delta'/2\le\delta'$.
 \end{proof}
 
 \begin{lemma}[Trimming radius and output bond]
@@ -174,10 +151,8 @@ in~\cite{gap:alvv16_cost_model}.
     open matrix product state of bond dimension $M\lceil M/\xi^2\rceil$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $L-1\le L+1$, $\sqrt{(L-1)D^2}\le D\sqrt{L+1}$, so the first
-    term is at most $\zeta$. A sum of at most $M$ open matrix product states
-    of bond dimension $\lceil M/\xi^2\rceil$ has bond dimension at most
-    $M\lceil M/\xi^2\rceil$.
+    As $L-1\le L+1$, the first term is at most $\zeta$. A sum of at most $M$ open matrix product states of
+    bond dimension $\lceil M/\xi^2\rceil$ has bond dimension at most $M\lceil M/\xi^2\rceil$.
 \end{proof}
 
 \begin{theorem}[Step 3 affine filter-and-trim root refinement and orthonormal Ritz output]
@@ -193,13 +168,13 @@ in~\cite{gap:alvv16_cost_model}.
     such that for every $K'\ge K$, $\eta_{\rm LD}>0$, $L\in\mathbb N$, $q\ge 1$,
     nearest-neighbour interaction $0\le h_i\le I$, cutoffs
     $0\le c_0<c_1<\eta_{\rm LD}$, root dimension budget $M_0\ge 1$, and
-    accuracy $0<\delta<1$, letting $\delta'$ be the output accuracy
+    accuracy $\delta>0$, letting $\delta'$ be the output accuracy
     $\min\{1/2,\delta/(3((1+3c_0/\delta+1)L+c_0+\delta+1))\}$, $\tau$ and
     $\zeta$ be given by~(\ref{eq:alvv_affine_step_tau})--(\ref{eq:alvv_affine_step_params}),
-    $r_G=\dim G(\eta_{\rm LD})$,
-    $D_{\rm ref,1}=r_G^2\lfloor\exp E_{\rm ref,1}\rfloor$ be the uniform
+    $r\ge\dim G(\eta_{\rm LD})$ be any integer,
+    $D_{\rm ref,1}=r^2\lfloor\exp E_{\rm ref,1}\rfloor$ be the uniform
     reference bond of Lemma~\ref{lem:ld_unif_tree_ref_and_ritz} at deficit
-    $\eta_{\rm LD}-c_1$ and precision $\zeta^2$,
+    $\eta_{\rm LD}-c_1$, precision $\zeta^2$ and $r_{\rm in}=r$,
     $\xi_R=\zeta/(D_{\rm ref,1}\sqrt{L+1})$, and
     $B_{\rm out}=M_0\lceil M_0/\xi_R^2\rceil$, the following holds for every
     subspace $S_0$ on the full chain that is $3/200$-close to $G(c_1)$ with
@@ -218,29 +193,14 @@ in~\cite{gap:alvv16_cost_model}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:ld_unif_mps_basis,lem:alvv_affine_filter_core,lem:full_interval_filter_trim_iterates,lem:full_interval_mps_span,lem:ld_explicit_reference_and_ritz_bridge}
-    Take $K>0$ from the bandwidth-uniform open matrix product reference basis
-    theorem (Theorem~\ref{thm:ld_unif_mps_basis}). For $v=\eta_{\rm LD}-c_1$
-    and accuracy $\zeta^2$, Theorem~\ref{thm:ld_unif_mps_basis} together with
-    the monotonicity and floor-exponential bounds of
-    Lemmas~\ref{lem:ld_unif_tree_ref_and_ritz}
-    and~\ref{lem:ld_explicit_reference_and_ritz_bridge} produces an open matrix
-    product reference subspace $U_{\rm ref}$ of bond at most $D_{\rm ref,1}$
-    that is one-sided $\zeta^2$-close to $G(c_1)$. With
-    $\xi_R=\zeta/(D_{\rm ref,1}\sqrt{L+1})$, we have
-    $\xi_R\sqrt{(L-1)D_{\rm ref,1}^2}+\sqrt{\zeta^2}\le 2\zeta$, so
-    Lemma~\ref{lem:alvv_affine_filter_convergence} shows that $R=S_\tau$ is
-    $\delta'$-close to $G(c_0)$. Since $\tau\ge 1$,
-    Lemma~\ref{lem:full_interval_filter_trim_iterates} yields $\dim R\le M_0$
-    and a spanning family of at most $M_0$ vectors of cut Schmidt rank at most
-    $\lceil M_0/\xi_R^2\rceil$, whence Lemma~\ref{lem:full_interval_mps_span}
-    gives open matrix product bond dimension at most
-    $M_0\lceil M_0/\xi_R^2\rceil=B_{\rm out}$ for every vector of $R$. Finally,
-    $\|H-E_0 I\|\le L$ by Lemma~\ref{lem:alvv_affine_filter_core}, so
-    monotonicity of the output accuracy of
-    Lemma~\ref{lem:ld_explicit_reference_and_ritz_bridge} and compressed Ritz
-    min--max extraction yield $\dim G(c_0)\le\dim R$ and energy at most
-    $E_0+c_0+\delta$ for every orthonormal basis of the compressed Ritz
-    subspace in $R$.
+    Theorem~\ref{thm:ld_unif_mps_basis}, which supplies $K$, and Lemmas~\ref{lem:ld_unif_tree_ref_and_ritz}
+    and~\ref{lem:ld_explicit_reference_and_ritz_bridge} at $v=\eta_{\rm LD}-c_1$ give
+    a $U_{\rm ref}$ of bond at most $D_{\rm ref,1}$, one-sided $\zeta^2$-close to $G(c_1)$. As
+    $\xi_R\sqrt{(L-1)D_{\rm ref,1}^2}+\sqrt{\zeta^2}\le 2\zeta$,
+    Lemma~\ref{lem:alvv_affine_filter_convergence} brings $R$ $\delta'$-close to $G(c_0)$.
+    By Lemma~\ref{lem:full_interval_filter_trim_iterates} at most $M_0$ vectors of cut rank
+    at most $\lceil M_0/\xi_R^2\rceil$ span $R$, which gives the bond $B_{\rm out}$ (Lemma~\ref{lem:full_interval_mps_span}).
+    As $\|H-E_0 I\|\le L$ (Lemma~\ref{lem:alvv_affine_filter_core}), Ritz min--max extraction gives~(2).
 \end{proof}
 
 \begin{lemma}[Interval open matrix product state and operator bond closure]
@@ -295,22 +255,43 @@ in~\cite{gap:alvv16_cost_model}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_cut_rank_of_mps,lem:mps_indexed_family_span,lem:operator_mpo_open_bond_and_operations,lem:lvv_operator_bond_growth,lem:full_interval_viability,thm:interval_trimming_reference}
-    Each closure property follows from the cut-by-cut Schmidt rank
-    characterizations of open-boundary matrix product states
-    (Theorem~\ref{thm:chain_cut_rank_of_mps}) and operators
-    (Lemma~\ref{lem:operator_mpo_open_bond_and_operations}): every configuration
-    space on $r-p$ sites has total dimension at most $q^{r-p}\le q^{w_{\rm leaf}}$,
-    linear combinations of $k$ vectors multiply the bond bound by at most $k$
-    (Lemma~\ref{lem:mps_indexed_family_span}), recorded cut-rank bounds
-    transfer across the interval shift
-    (Lemma~\ref{thm:interval_trimming_reference}), tensor products across a cut
-    of adjacent intervals match the maximum of the two child bonds across every
-    internal cut and have rank one across the join cut, operator composition
-    multiplies operator Schmidt ranks across every cut, and applying a matrix
-    product operator of bond $B_{\rm op}$ to a matrix product state of bond $b$
-    multiplies the bond bound by at most $B_{\rm op}$
-    (Lemma~\ref{lem:lvv_operator_bond_growth}, transported on $[0,L)$ via
-    Lemma~\ref{lem:full_interval_viability}).
+    By Theorem~\ref{thm:chain_cut_rank_of_mps} and Lemma~\ref{lem:operator_mpo_open_bond_and_operations} the
+    bonds are ranks at the cuts, which shifts of the interval keep (Lemma~\ref{thm:interval_trimming_reference}). A leaf has
+    dimension at most $q^{w_{\rm leaf}}$, a tensor product on adjacent intervals rank one across the join. Combinations of $k$
+    vectors multiply the bond by at most $k$ (Lemma~\ref{lem:mps_indexed_family_span}), and an operator of bond $B_{\rm op}$ by
+    at most $B_{\rm op}$,
+    \begin{tnmath}
+        \[ \tn[left=none, right=none]{ M_0 & M_1 & M_2 & M_3 \\ A_0 & A_1 & A_2 & A_3 } = \tn[left=none, right=none]{ C_0 & C_1 & C_2 & C_3 } \]
+    \end{tnmath}
+    (Lemma~\ref{lem:lvv_operator_bond_growth}, on $[0,L)$ by Lemma~\ref{lem:full_interval_viability}).
+\end{proof}
+
+\begin{theorem}[Bond dimension of the merge tree without trimming]
+    \label{thm:alvv_untrimmed_merge_bond}
+    \lean{TNLean.MPS.AreaLaw.ALVV.isIntervalOpenMPS_balancedIntervalSpace_untrimmed,
+        TNLean.MPS.AreaLaw.ALVV.isOpenMPS_balancedIntervalSpace_untrimmed}
+    \leanok
+    \uses{lem:alvv_interval_mps_mpo_bounds,lem:trim_radius_zero,lem:canonical_word_trim_tree_failure}
+    Let $q,w,B_{\rm op}\ge1$. Run the balanced tree of
+    Lemma~\ref{lem:canonical_word_trim_tree_failure} on $L$ sites with trimming radius zero and
+    full leaves of at most $w$ sites. At every node let the products of $c$ operators from a
+    family of at most $D$ operators, each open-MPO bounded by $B_{\rm op}$, act on a sample of
+    dimension $s$. Suppose $q^w\le M$ and $D^cs\le M$. Then for every choice of the random
+    coordinates the space on $[p,r)$ is open-MPS bounded by
+    \begin{align}
+        q^w\bigl(M^3B_{\rm op}^c\bigr)^{\lceil\log_2(r-p)\rceil}. \notag
+    \end{align}
+    If $M^3B_{\rm op}^c\le L^a$, the vectors at the root are open-boundary matrix product states
+    of bond dimension at most $L^{a(\lceil\log_2L\rceil+1)}$. This is the bound $n^{O(\log n)}$
+    stated in \cite[lines~347--352]{Arad2016RigorousRG} as the reason for trimming, for the bond
+    dimension and under the stated condition on the factor lost at one merge; the running time is not
+    counted~\cite{gap:alvv16_approximation_parameters}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:alvv_interval_mps_mpo_bounds,lem:trim_radius_zero}
+    By Lemma~\ref{lem:alvv_interval_mps_mpo_bounds}, if the halves of $[p,r)$ have dimension at most $M$ and
+    bond at most $b\ge1$, the sample of their merge has bond at most $M^2b$ and its images
+    $M(B_{\rm op}^cM^2b)$. The halves have at most $\lceil(r-p)/2\rceil$ sites, so $[p,r)$ has one level more.
 \end{proof}
 
 \begin{definition}[The ALVV tensor-network operations, valid oracles, and declared costs]
@@ -445,11 +426,15 @@ in~\cite{gap:alvv16_cost_model}.
     \lean{TNLean.MPS.AreaLaw.ALVV.genericMergeTreeProgram,
         TNLean.MPS.AreaLaw.ALVV.eval_genericMergeTreeProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_genericMergeTreeProgram_of_valid,
+        TNLean.MPS.AreaLaw.ALVV.le_of_interval_halving,
         TNLean.MPS.AreaLaw.ALVV.cost_genericMergeTreeProgram_le,
+        TNLean.MPS.AreaLaw.ALVV.sampleWordTrimProgram,
+        TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_sampleWordTrimProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.wordTrimNodeStep,
         TNLean.MPS.AreaLaw.ALVV.eval_wordTrimMergeTreeProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_wordTrimMergeTreeProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.cost_wordTrimMergeTreeProgram_le,
+        TNLean.MPS.AreaLaw.ALVV.eval_treeFilterRitzProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_treeFilterRitz_of_valid,
         TNLean.MPS.AreaLaw.ALVV.cost_treeFilterRitz_le}
     \leanok
@@ -460,7 +445,11 @@ in~\cite{gap:alvv16_cost_model}.
     $S_1,S_2$ to a query computation on $[p,r)$. Define the balanced recursive
     merge-tree computation on $[p,r)$ by querying the full leaf space when
     $r-p\le w_{\rm leaf}$ and otherwise recursing on $[p,k)$ and $[k,r)$ with
-    midpoint $k=p+\lfloor(r-p)/2\rfloor$ and applying the long-interval rule.
+    midpoint $k=p+\lfloor(r-p)/2\rfloor$ and applying the long-interval rule,
+    for $[p,r)=[0,5)$ and $w_{\rm leaf}=1$ with the sites as leaves
+    \begin{tnmath}
+        \[ \tree{ ((0 1) (2 (3 4)))_{[0,5)} }. \]
+    \end{tnmath}
     \begin{enumerate}
         \item \emph{Generic evaluation, bond certification, and cost.} Under
               every valid oracle, if the long-interval rule evaluates to an
@@ -475,12 +464,15 @@ in~\cite{gap:alvv16_cost_model}.
               bond ceilings. Under every oracle, if each long-interval step
               incurs cost at most $C_{\rm node}$, then the tree on $[p,r)$ has
               declared cost at most
-              $\max\{1,r-p\}(C_{\rm leaf}+C_{\rm node})$.
+              $\max\{1,r-p\}(C_{\rm leaf}+C_{\rm node})$. The same bound holds
+              for every function of intervals which is at most $C_{\rm leaf}$
+              when $r-p\le w_{\rm leaf}$ and otherwise at most the sum of its
+              values on the two halves plus $C_{\rm node}$.
         \item \emph{Single-round word-trim instantiation.} Instantiating the
-              long-interval rule with tensor merging, Haar sampling of $s$
-              vectors, an interval matrix product operator family query of
-              cost $C_{\rm gen}$, length-$c$ word application, and collective
-              trimming at radius $\xi>0$ evaluates under every valid oracle to
+              long-interval rule with tensor merging, an interval matrix
+              product operator family query of cost $C_{\rm gen}$, and one
+              round, that is, Haar sampling of $s$ vectors, length-$c$ word
+              application, and collective trimming at radius $\xi>0$, evaluates under every valid oracle to
               the canonical balanced word-trim space, certifies all query bonds
               whenever $q^{w_{\rm leaf}}\le M_0$, $D_{\max}^c s\le M_0$, and
               the family query is bond-bounded with cardinality at most
@@ -495,21 +487,18 @@ in~\cite{gap:alvv16_cost_model}.
               $\xi_R>0$, $B_{\rm out}=M_0\lceil M_0/\xi_R^2\rceil$) and Ritz
               extraction yields an all-bond-certified computation whose
               declared cost is at most the sum of the tree, $\tau$-step loop,
-              and Ritz ceilings.
+              and Ritz ceilings. If the space that the $\tau$ filter-and-trim
+              steps make from the space of the tree has dimension at least $k$,
+              then under every valid oracle the output is an orthonormal family
+              of $k$ vectors in the Ritz subspace of dimension $k$ of that space.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:alvv_query_model,lem:alvv_affine_filter_core}
-    Each clause of item~1 follows by strong induction on the interval length
-    $r-p$: short intervals $r-p\le w_{\rm leaf}$ invoke a single leaf query of
-    dimension $q^{r-p}\le q^{w_{\rm leaf}}$ and bond at most $q^{w_{\rm leaf}}$,
-    while long intervals split at $k=p+\lfloor(r-p)/2\rfloor$ with
-    $(k-p)+(r-k)=r-p$, combining the two inductive hypotheses with the assumed
-    long-interval step bound. Item~2 instantiates item~1 to the five-query
-    merge--sample--generate--word--trim step using the tensor-merge, word-image,
-    and collective-trimming bond bounds. Item~3 combines the root tree
-    certificate with the inductive affine filter-and-trim loop certificate and
-    the final Ritz extraction query.
+    (1) Induct on $r-p$. A short interval takes one leaf query, of dimension and bond at most
+    $q^{w_{\rm leaf}}$; a long one has the assumed bound, and costs add as
+    $(k-p)+(r-k)=r-p$. (2) Insert the bond bounds of tensor merge, word image and trimming in (1). (3) Add the
+    loop and the Ritz query, whose answer a valid oracle takes from the Ritz subspace.
 \end{proof}
 
 \begin{lemma}[Merge trees that compute their energy estimates]
@@ -578,23 +567,17 @@ in~\cite{gap:alvv16_cost_model}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:alvv_merge_tree_energy_estimates,lem:independent_interval_parent_probability}
-    The energies satisfy
-    $\varepsilon_1+\varepsilon_2\le\varepsilon\le\varepsilon_1+\varepsilon_2+1$,
-    so $-10<\varepsilon-(e_1+e_2)<5$. By item~1 of
-    Theorem~\ref{thm:alvv_merge_tree_energy_estimates} the least eigenvalue
-    $\lambda$ of $Z$ on $V$ satisfies
-    $-\tfrac12<e-10+\lambda-\varepsilon<\tfrac92$; the oracle's error
-    $\tfrac12$ and the rounding give the interval $(-2,5)$. For item~2, the
-    tensor product $W$ is $\tfrac3{100}$-viable for the ground space, since both
-    targets contain it, and more precisely for $G(\eta)$; as $\eta\ge3w$, one
-    application of the family makes it $10^{-3}$-viable for the ground space
-    by item~2 of that theorem, so a correct pair of estimates yields
-    a correct estimate with certainty. The random choices of an interval are
-    independent of those that determine its two halves, and the finitely many
-    merges are fewer than $L$, so the failure probabilities add up to at most
-    $(L-1)\beta$. Rounding makes the family depend on the earlier choices
-    only through countably many values, which gives measurability. The cost is
-    the sum of the declared costs of the three operations.
+    (1) As $\varepsilon_1+\varepsilon_2\le\varepsilon\le\varepsilon_1+\varepsilon_2+1$,
+    $-10<\varepsilon-(e_1+e_2)<5$. By Theorem~\ref{thm:alvv_merge_tree_energy_estimates}(1) the least
+    eigenvalue $\lambda$ of $Z$ on $V$ satisfies $-\tfrac12<e-10+\lambda-\varepsilon<\tfrac92$; the oracle's
+    error $\tfrac12$ and the rounding give $(-2,5)$.
+
+    (2) $W$ is $\tfrac3{100}$-viable for $G(\eta)$ and $\eta\ge3w$, so $V$ is
+    $10^{-3}$-viable for the ground space by item~2 of that theorem, and correct estimates of the halves give a correct one.
+    Fewer than $L$ merges, with choices independent of those of their halves, fail with probability at
+    most $(L-1)\beta$. The family is measurable, as by the rounding it depends on earlier choices through countably many values.
+
+    (3) Add the costs of the three operations.
 \end{proof}
 
 \begin{lemma}[Merge-tree and Step 3 computations: evaluation, bond certification, and declared cost]
@@ -615,8 +598,7 @@ in~\cite{gap:alvv16_cost_model}.
         TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_ldAlgorithmProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.cost_ldMergeTreeProgram_le,
         TNLean.MPS.AreaLaw.ALVV.cost_ldFilterTrimLoopProgram_eq,
-        TNLean.MPS.AreaLaw.ALVV.cost_ldAlgorithmProgram_le,
-        TNLean.MPS.AreaLaw.ALVV.ldAlgorithmCostBound_mono_width}
+        TNLean.MPS.AreaLaw.ALVV.cost_ldAlgorithmProgram_le}
     \leanok
     \uses{def:alvv_query_model,lem:alvv_affine_filter_core,lem:alvv_generic_merge_tree_program,lem:alvv_energy_merge_tree}
     Fix chain length $L$, local dimension $q\ge 2$, nearest-neighbour
@@ -661,27 +643,17 @@ in~\cite{gap:alvv16_cost_model}.
         \item Under every oracle $o$, the total declared cost of the full
               computation is at most $\max\{1,L\}\,C_E+C_{\rm alg}$, with $C_E$
               as in~(\ref{eq:alvv_energy_estimate_cost}) at $d=M_0$ and
-              $b=B_{\rm node}$; and $C_{\rm alg}$ does not decrease when $w_{\rm leaf}$ increases.
+              $b=B_{\rm node}$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv_interval_mps_mpo_bounds,lem:interval_recorded_generator_bounds,thm:actual_adjacent_interval_merge,lem:full_interval_filter_trim_iterates}
-    Evaluation and bond certification for the merge tree follow by strong
-    induction on the interval length $r-p$, combining the valid-oracle
-    specification of Definition~\ref{def:alvv_query_model} with the dimension
-    and MPS/MPO bond closure bounds of
-    Lemmas~\ref{lem:alvv_interval_mps_mpo_bounds},
-    \ref{thm:actual_adjacent_interval_merge},
-    and~\ref{lem:interval_recorded_generator_bounds}; the Step~3 loop follows
-    by induction on $\tau$ using Lemma~\ref{lem:full_interval_filter_trim_iterates}
-    and the constant open-MPO bond $q^2+2$ of $K=I-A^{-1}H$ from
-    Lemma~\ref{lem:alvv_affine_filter_core}. For the cost bound, strong
-    induction on $r-p$ shows that the merge tree on $[p,r)$ visits at most
-    $\max\{1,r-p\}$ leaves and fewer than $\max\{1,r-p\}$ internal nodes, each
-    contributing at most the five-query node cost and the cost $C_E$ of the
-    energy estimate; the Step~3 loop contributes
-    exactly $\tau$ times its two-query step cost, and Ritz extraction adds one
-    final query.
+    Induction on $r-p$ gives the evaluation and the bonds of the merge tree
+    (Definition~\ref{def:alvv_query_model}, Lemmas~\ref{lem:alvv_interval_mps_mpo_bounds},
+    \ref{thm:actual_adjacent_interval_merge} and~\ref{lem:interval_recorded_generator_bounds}), induction on
+    $\tau$ those of Step~3 (Lemma~\ref{lem:full_interval_filter_trim_iterates}), as $K$ has bond $q^2+2$
+    (Lemma~\ref{lem:alvv_affine_filter_core}). The tree has at most $\max\{1,r-p\}$ leaves and fewer internal
+    nodes, each costing five queries and one $C_E$; Step~3 costs $2\tau$ queries, Ritz extraction one.
 \end{proof}
 
 \begin{theorem}[Valid-oracle high-probability specification of the low-density computation]
@@ -695,9 +667,11 @@ in~\cite{gap:alvv16_cost_model}.
     buffer $w>0$ satisfying $3w\lceil\log_2 L\rceil\le\eta_{\rm LD}$, nearest-neighbour
     interaction $0\le h_i\le I$, target cutoff
     $0\le c_0<c_1=\eta_{\rm LD}-3w\lceil\log_2 L\rceil$, failure parameter
-    $0<\beta<1$, and accuracy $0<\delta<1$, the deterministic query computation
-    of Lemma~\ref{lem:alvv_ld_tree_program} (with single sites as leaves, $w_{\rm leaf}=1$,
-    soft-\textsc{Generate} budgets $D$ and $B_{\rm op}$, sample size $s$, word
+    $0<\beta<1$, accuracy $\delta>0$, and integer $r\ge\dim G(\eta_{\rm LD})$,
+    the deterministic query computation of
+    Lemma~\ref{lem:alvv_ld_tree_program} (with single sites as leaves, $w_{\rm leaf}=1$,
+    soft-\textsc{Generate} budgets $D$ and $B_{\rm op}$, sample size
+    $s=\lceil4096r(1+\log r+\log D+\log(1/\beta))\rceil$, word
     power $c=\lceil\log_D s\rceil$, node dimension bound $M_0=D^cs\le Ds^2$,
     uniform tree trimming radius $\xi$, affine scale $A=2(L+\eta_{\rm LD}+1)$,
     Step~3 iterations $\tau$, trimming radius $\xi_R$, and output bond
@@ -716,116 +690,78 @@ in~\cite{gap:alvv16_cost_model}.
 \begin{proof}\leanok
     \uses{lem:ld_unif_tree_ref_and_ritz,lem:soft_ld_tree_calibration,lem:soft_ld_tree_of_word_families,lem:alvv_energy_merge_tree,thm:precenter_collar_count,thm:alvv_affine_filter_refinement}
     Take $K=\max\{K_1,K_2\}$ from Lemma~\ref{lem:ld_unif_tree_ref_and_ritz} and
-    Theorem~\ref{thm:alvv_affine_filter_refinement}. By
-    Lemma~\ref{lem:soft_ld_tree_calibration} and
-    Lemma~\ref{thm:precenter_collar_count}, the fourth-order soft parameters
-    satisfy $\ell\ge 100$, $D\ge 2$, and $q\le M_0\le Ds^2$. For any
-    valid oracle $o$, every interval $[p,r)$ of two or more sites whose energy
-    estimate is within $10$ receives an
-    improving word family of size at most $D$ and open-MPO bond at most
-    $B_{\rm op}$. For such a family the argument of
-    Lemma~\ref{lem:soft_ld_tree_of_word_families} bounds the failure
-    probability of one merge by $\beta$, and
-    Lemma~\ref{lem:alvv_energy_merge_tree} produces a Borel event
-    $\mathcal G$ with $\mathbb P(\mathcal G^c)\le(L-1)\beta$ on which the root
-    subspace $S_0(U)$ is $3/200$-close to $G(c_1)$ with $\dim S_0(U)\le M_0$.
-    On $\mathcal G$, Theorem~\ref{thm:alvv_affine_filter_refinement} shows that
-    the $\tau$-step affine filter-and-trim subspace $R$ satisfies
-    $\dim G(c_0)\le\dim R\le M_0$, is $\delta'$-close to $G(c_0)$, and has
-    every compressed Ritz orthonormal basis (hence the answer of $o$ on the
-    final Ritz query) consisting of open matrix product states of bond at most
-    $B_{\rm out}$ and energy at most $E_0+c_0+\delta$. Unconditional bond
-    certification and the declared cost bound follow directly from
-    Lemma~\ref{lem:alvv_ld_tree_program}.
+    Theorem~\ref{thm:alvv_affine_filter_refinement}; $\ell\ge 100$, $D\ge 2$ and $q\le M_0\le Ds^2$ by
+    Lemmas~\ref{lem:soft_ld_tree_calibration} and~\ref{thm:precenter_collar_count}. With an energy estimate within $10$ a
+    valid oracle returns an improving family of at most $D$ operators of bond at most $B_{\rm op}$, for which a merge fails
+    with probability at most $\beta$ (Lemma~\ref{lem:soft_ld_tree_of_word_families}). So
+    Lemma~\ref{lem:alvv_energy_merge_tree} gives $\mathcal G$, on which the root subspace, of dimension
+    at most $M_0$, is $3/200$-close to $G(c_1)$. Now Theorem~\ref{thm:alvv_affine_filter_refinement}, for the Ritz basis that
+    $o$ returns, is~(2) and Lemma~\ref{lem:alvv_ld_tree_program}~(1).
 \end{proof}
 
-\begin{lemma}[Constant word-length power and quasipolynomial parameter and cost envelopes]
+\begin{lemma}[Bounded word length and quasipolynomial cost]
     \label{lem:alvv_quasipoly_cost_envelopes}
-    \lean{TNLean.MPS.AreaLaw.ALVV.one_le_log_add_two,
-        TNLean.MPS.AreaLaw.ALVV.one_le_log_add_two_of_one_le,
-        TNLean.MPS.AreaLaw.ALVV.add_le_exp_of_le_exp,
-        TNLean.MPS.AreaLaw.ALVV.mul_le_exp_of_le_exp,
-        TNLean.MPS.AreaLaw.ALVV.pow_le_exp_of_le_exp,
-        TNLean.MPS.AreaLaw.ALVV.ceil_le_exp_of_le_exp,
-        TNLean.MPS.AreaLaw.ALVV.clog_softLDGenerateCount_s_le,
-        TNLean.MPS.AreaLaw.ALVV.uniformLDBasisLogBound_le_quasipoly,
-        TNLean.MPS.AreaLaw.ALVV.fourthOrderLogScale_le_mul_log_log,
+    \lean{TNLean.MPS.AreaLaw.ALVV.IsExpBigO,
+        TNLean.MPS.AreaLaw.ALVV.uniformLDBasisLogBound_isBigO,
+        TNLean.MPS.AreaLaw.ALVV.isExpBigO_sampleSize,
         TNLean.MPS.AreaLaw.ALVV.softLDGenerate_leaf_width_le_count,
-        TNLean.MPS.AreaLaw.ALVV.softLDGenerate_count_pow_s_le,
-        TNLean.MPS.AreaLaw.ALVV.ldTree_softGenerate_and_sampling_le_quasipoly,
-        TNLean.MPS.AreaLaw.ALVV.ldOutputAccuracy_inv_le_exp,
-        TNLean.MPS.AreaLaw.ALVV.ldAffineRefinementSteps_and_amp_le_exp,
-        TNLean.MPS.AreaLaw.ALVV.ldTree_step3_parameters_le_quasipoly,
-        TNLean.MPS.AreaLaw.ALVV.ldTree_node_bonds_le_quasipoly,
-        TNLean.MPS.AreaLaw.ALVV.ldMergeNodeCost_le_mul_pow,
-        TNLean.MPS.AreaLaw.ALVV.ldAlgorithmCostBound_le_quasipoly,
-        TNLean.MPS.AreaLaw.ALVV.max_mul_energyEstimateCost_le_mul_pow,
-        TNLean.MPS.AreaLaw.ALVV.exists_energyEstimateCost_add_ldAlgorithmCostBound_le_exp}
+        TNLean.MPS.AreaLaw.ALVV.clog_softLDGenerateCount_s_le,
+        TNLean.MPS.AreaLaw.ALVV.LDCostData,
+        TNLean.MPS.AreaLaw.ALVV.LDCostData.isExpBigO_generate,
+        TNLean.MPS.AreaLaw.ALVV.LDCostData.isExpBigO_refinement,
+        TNLean.MPS.AreaLaw.ALVV.isExpBigO_ldAlgorithm_cost,
+        TNLean.MPS.AreaLaw.ALVV.ldAlgorithm_cost_le_quasipoly}
     \leanok
     \uses{lem:alvv_ld_tree_program,thm:alvv_affine_filter_refinement}
-    Fix $K'>0$, $q\ge 2$, $\eta_{\rm LD}>0$, $C_r,C_\delta\ge 1$, and
+    Fix $K',C_r,C_\delta\in\mathbb R$, $q\ge 2$, $\eta_{\rm LD}>0$, and
     $p_r,p_\delta\in\mathbb N$. Write $\lambda=\log(L+2)$ and
-    $Q(\Lambda)=\Lambda^3(\log(\Lambda+2))^5$. There exists a constant $C>0$,
-    independent of $(L,r_G,\mu,w,c_0,c_1,\delta,\Lambda)$, such that for every
+    $Q(\Lambda)=\Lambda^3(\log(\Lambda+2))^5$. There are constants $C>0$ and
+    $P\in\mathbb N$, independent of
+    $(L,r_G,\mu,w,c_0,c_1,\delta,\Lambda)$, such that for every
     $L\ge 2$, $0<\mu\le\eta_{\rm LD}$,
     $\Lambda\ge\max(\lambda,\lambda/\mu)$,
-    $1\le r_G\le C_r(L+1)^{p_r}$, leaf width $w_{\rm leaf}=4\ell$, buffer
-    $\mu/(12\lambda)\le w\le\mu/(3\log L)$, cutoffs
+    $1\le r_G\le C_r(L+1)^{p_r}$, leaf width $w_{\rm leaf}=1$, buffer
+    $w>0$ with $\mu/(12\lambda)\le w\le\mu/(3\log L)$, cutoffs
     $0\le c_0<c_1<\eta_{\rm LD}$ with $\mu/(8\lambda)\le c_1-c_0$ and
-    $\mu/2\le\eta_{\rm LD}-c_1$, precision $0<\delta<1$ with
+    $\mu/2\le\eta_{\rm LD}-c_1$, precision $\delta>0$ with
     $1/\delta\le C_\delta(L+1)^{p_\delta}$, and failure parameter
     $\beta=1/L^2$:
     \begin{enumerate}
-        \item The word-length power $c=\lceil\log_D s\rceil$ is bounded by an
-              explicit constant
-              $P=\lceil(12+2\log C_r+2p_r)(\eta_{\rm LD}/54)+2\rceil$
-              independent of $L$ and $\mu$.
-        \item Both the Step~3 certified output MPS bond $B_{\rm out}$ and the
-              total declared query cost bound $C_{\rm alg}$ satisfy
+        \item The word length satisfies $c=\lceil\log_D s\rceil\le P$.
+        \item The bond dimension $B_{\rm out}$ of the output of Step~3, and the
+              declared cost bound $C_{\rm alg}$ together with the energy
+              estimates, whose cost $C_E$ is taken at $d=M_0$ and
+              $b=B_{\rm node}$, satisfy
               \begin{align}
                   B_{\rm out} & \le\exp\bigl(C\,Q(\Lambda)\bigr),
                   \label{eq:alvv_quasipoly_cost_bound}      \\
-                  C_{\rm alg} & \le\exp\bigl(C\,Q(\Lambda)\bigr).
+                  L\,C_E+C_{\rm alg} & \le\exp\bigl(C\,Q(\Lambda)\bigr).
               \end{align}
-        \item The energy estimates do not change the order: there is a constant
-              $C'$ depending only on $C$ and $q$ with
-              $L\,C_E+C_{\rm alg}\le\exp(C'Q(\Lambda))$, with $C_E$ taken at
-              $d=M_0$ and $b=B_{\rm node}$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:soft_ld_tree_word_family,lem:soft_ld_tree_calibration,thm:precenter_collar_count}
-    Write $Q=Q(\Lambda)$; all implied constants are independent of $L$ and $\mu$.
-    Since $w\le\mu/(3\log L)\le\eta_{\rm LD}/(3\log L)$ and
-    $\lambda/2\le\log L$, the soft scale of
-    Lemma~\ref{lem:soft_ld_tree_calibration} satisfies
-    $\ell\ge 1/w\ge 3\lambda/(2\eta_{\rm LD})$ and $D\ge 2^{72\ell}$, so
-    $\log D\ge 54\lambda/\eta_{\rm LD}$. Meanwhile $\log s$ grows at most
-    linearly in $\lambda$ plus $\log D$, which forces $s\le D^P$ and hence
-    $c\le P$. From $\Lambda\ge\lambda/\mu$ we get $w\ge 1/(12\Lambda)$,
-    $c_1-c_0\ge 1/(8\Lambda)$ and, as $\lambda\ge 1$,
-    $\eta_{\rm LD}-c_1\ge 1/(2\Lambda)$. By
-    Theorem~\ref{thm:soft_ld_tree_word_family}(3), the fourth-order logarithmic
-    scale satisfies $S=O(\log(\Lambda+2))$, so
-    $\log D=O((\lambda/\mu)S^3)=O(Q)$,
-    $\log B_{\rm op}=O((\lambda^3/\mu^2)S^5)=O(\Lambda^3S^5)=O(Q)$,
-    and since $c\le P$ is constant, $\log(B_{\rm op}^c)=O(Q)$. By
-    Lemma~\ref{thm:precenter_collar_count}, $q^{4\ell}\le D$, and $D^cs\le Ds^2$,
-    so $q^{4\ell},D,B_{\rm op},B_{\rm op}^c,s,M_0$ are all bounded by
-    $\exp(C_s Q)$. For the uniform reference log-bound, the hypothesis
-    $1/v=O(\Lambda)$ and $\log(1/\epsilon)=O(\Lambda^2)$ gives
-    $E_{\rm basis}=O(\Lambda^2(\log(\Lambda+2))^4)=O(Q)$, covering both the
-    merge-tree reference bond $D_{\rm ref}$ and the Step~3 reference bond
-    $D_{\rm ref,1}$ (where $\log(1/\delta')$ and $\log\tau$ are $O(\Lambda)$, the
-    amplification $M_{\rm amp}=\exp(2c_0\tau/A)$ is bounded by
-    $\exp(O(\Lambda^2))$, and hence $\log(1/\zeta^2)=O(\Lambda^2)$). Combining
-    the envelopes yields a common bound $E=\exp(C_0 Q)$ dominating every
-    dimension, bond, and iteration count in $C_{\rm alg}$; each internal node
-    cost is then at most $11E^{10}$ and the total bound satisfies
-    $C_{\rm alg}\le 19E^{12}\le\exp((3+12C_0)Q)$. For item~3, each of
-    $L,q,D,B_{\rm op},M_0,B_{\rm node}$ is at most $C_{\rm alg}$, and
-    $B_E^2\le\exp(380\,Q\log q)$ because $Q\ge\lambda$. If $E'\ge1$ bounds
-    all these numbers, then $L\,C_E\le5E'^{38}$.
+    All constants are uniform in $(L,r_G,\mu,w,c_0,c_1,\delta,\Lambda)$.
+
+    \emph{Word length.} By Lemmas~\ref{lem:soft_ld_tree_calibration} and~\ref{thm:precenter_collar_count} $\ell\ge1/w$ and
+    $q^{4\ell}\le D$, so $\log D\ge2\ell\ge2/w\ge6\log L/\eta_{\rm LD}$. Hence $s=\exp(O(\log D))$ and $c\le P$.
+
+    \emph{Merge tree.} As $\Lambda\ge\lambda/\mu$ and $\lambda\ge1$, $1/w$, $1/(c_1-c_0)$ and
+    $1/(\eta_{\rm LD}-c_1)$ are $O(\Lambda)$, and the logarithmic scale is
+    $S=O(\log(\Lambda+2))$. So Theorem~\ref{thm:soft_ld_tree_word_family}(3) gives
+    $\log D=O((\lambda/\mu)S^3)=O(Q)$ and
+    $\log B_{\rm op}=O((\lambda^3/\mu^2)S^5)=O(\Lambda^3S^5)=O(Q)$, and $D^c$, $B_{\rm op}^c$, $s$ and
+    $M_0$ are $\exp(O(Q))$. The reference bond at deficit $v$ and closeness $\epsilon$ has exponent
+    $E_{\rm basis}=O(\Lambda^2(\log(\Lambda+2))^4)=O(Q)$ if $1/v=O(\Lambda)$ and
+    $\log(1/\epsilon)=O(\Lambda^2)$. With $v=3w$ and constant $\epsilon$ this bounds $D_{\rm ref}$ and $1/\xi$.
+
+    \emph{Step~3.} $1/\delta'$ and $\tau$ are $\exp(O(\Lambda))$, and $M_{\rm amp}=\exp(2c_0\tau/A)$ with
+    $2c_0\tau/A=O(\Lambda\log(4/\delta'))+O(1)=O(\Lambda^2)$, so $\log(1/\zeta)=O(\Lambda^2)$. With
+    $v=\eta_{\rm LD}-c_1$ and $\epsilon=\zeta^2$, $E_{\rm basis}$ bounds $D_{\rm ref,1}$, $1/\xi_R$ and
+    $B_{\rm out}$ by $\exp(O(Q))$.
+
+    \emph{Cost.} $B_E\le\exp((30\lambda+160)\log q)\le\exp(O(Q))$, and $L\,C_E+C_{\rm alg}$ is a
+    polynomial in these numbers.
 \end{proof}
 
 \begin{definition}[The algorithm under Assumption (LD)]
@@ -839,13 +775,14 @@ in~\cite{gap:alvv16_cost_model}.
     \uses{thm:alvv_ld_tree_program_spec}
     The algorithm $\mathcal A_{\rm ld}$ has as inputs the interaction $\Phi$, the
     bandwidth $\eta_{\rm LD}$, the buffer $w$, the cutoff $c_0$, the accuracy
-    $\delta$, the number $r$ of eigenvalues within $\eta_{\rm LD}$ of the least
-    one, the number $k$ of states to return, and a Haar coordinate $U$. It is the
-    program of Theorem~\ref{thm:alvv_ld_tree_program_spec} at $\beta=1/L^2$, with
-    $\dim G(\eta_{\rm LD})$ and $\dim G(c_0)$ replaced by the inputs $r$ and $k$
-    and with $K'$ equal to one universal constant $K$ fixed once and for all. All
-    other parameters are explicit functions of
-    $(q,\eta_{\rm LD},w,c_0,L,r,\delta)$, and $\Phi$ enters only through the
+    $\delta$, an upper bound $r$ of the number of eigenvalues within
+    $\eta_{\rm LD}$ of the least one, the number $k$ of states to return, and a
+    Haar coordinate $U$. It is the program of
+    Theorem~\ref{thm:alvv_ld_tree_program_spec} at $\beta=1/L^2$, with the integer
+    $r$ of that theorem, with $\dim G(c_0)$ replaced by the input $k$, and with
+    $K'$ equal to one universal constant $K$ fixed once and for all. All other
+    parameters are explicit functions of $(q,\eta_{\rm LD},w,c_0,L,r,\delta)$, $k$
+    enters only in the last extraction, and $\Phi$ enters only through the
     queries.
 \end{definition}
 
@@ -857,20 +794,20 @@ in~\cite{gap:alvv16_cost_model}.
     \leanok
     \uses{def:alvv_ld_algorithm,thm:alvv_ld_tree_program_spec,lem:alvv_quasipoly_cost_envelopes}
     Fix local dimension $q\ge 2$, low-density bandwidth $\eta_{\rm LD}>0$,
-    and polynomial envelopes
-    $C_r,C_\delta\ge 1$, $p_r,p_\delta\in\mathbb N$. For a margin
+    and polynomial envelopes given by
+    $C_r,C_\delta\in\mathbb R$ and $p_r,p_\delta\in\mathbb N$. For a margin
     $0<\mu\le\eta_{\rm LD}$ put
     $\Lambda=\log(L+2)\max(1,1/\mu)$
     and $Q=\Lambda^3(\log(\Lambda+2))^5$. There exists a constant $C>0$,
     independent of $(L,\mu,\Phi,\delta,o)$, such that for every $L\ge 2$, every
     $0<\mu\le\eta_{\rm LD}$, every
-    nearest-neighbour interaction $0\le h_i\le I$ satisfying
-    $\dim G(\eta_{\rm LD})\le C_r(L+1)^{p_r}$, and every accuracy $0<\delta<1$
+    nearest-neighbour interaction $0\le h_i\le I$, every integer $r$ satisfying
+    $\dim G(\eta_{\rm LD})\le r\le C_r(L+1)^{p_r}$, and every accuracy $\delta>0$
     satisfying $1/\delta\le C_\delta(L+1)^{p_\delta}$, the output
     bond of the algorithm $\mathcal A_{\rm ld}$ of
     Definition~\ref{def:alvv_ld_algorithm} with
     $w=\mu/(3(\lceil\log_2 L\rceil+1))$, $c_0=\eta_{\rm LD}-\mu$,
-    $r=\dim G(\eta_{\rm LD})$ and $k=\dim G(c_0)$ obeys
+    this $r$ and $k=\dim G(c_0)$ obeys
     $B_{\rm out}\le\exp(C\,Q)$, and for every valid oracle $o$ its computation
     $\mathcal P(U)$ satisfies:
     \begin{enumerate}
@@ -894,39 +831,20 @@ in~\cite{gap:alvv16_cost_model}.
     there is a constant $K>0$ such that $\mu\ge a/\log(L+2)$ implies
     $Q\le K\log^6(L+2)\,(\log(\log(L+2)+2))^5$; so both bounds are
     $2^{\mathrm{polylog}(L)}$ for the margins $\mu=\Omega(1/\log n)$ of the
-    source. This formalizes the
-    high-probability accuracy and $2^{\mathrm{polylog}(L)}$ query-complexity
-    bound of~\cite[Theorem~6.3 (\texttt{t:alg2})]{Arad2016RigorousRG} in the
-    declared query-cost model~\cite{gap:alvv16_cost_model},
-    retaining the documented scope restrictions
+    source. This is~\cite[Theorem~6.3 (\texttt{t:alg2})]{Arad2016RigorousRG} in the
+    declared query-cost model~\cite{gap:alvv16_cost_model}, with the scope
     of~\cite{gap:alvv16_low_energy_family_scope,gap:alvv16_efficient_low_density_agsp}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:alvv_ld_tree_program,thm:physical_ld_canonical_tree_output,lem:low_density_source_buffer,lem:ld_explicit_reference_and_ritz_bridge}
-    Let $K>0$ be the universal constant of
-    Theorem~\ref{thm:alvv_ld_tree_program_spec}, and let $C>0$ be the constant
-    of Lemma~\ref{lem:alvv_quasipoly_cost_envelopes} at $K'=K$. By
-    Lemma~\ref{lem:ld_explicit_reference_and_ritz_bridge}, $G(\eta_{\rm LD})$
-    is nontrivial, so $1\le\dim G(\eta_{\rm LD})$. For $L\ge 2$, the elementary
-    estimates $\lceil\log_2 L\rceil+1\le 4\log(L+2)$ and
-    $\log L\le\lceil\log_2 L\rceil$ verify all buffer and Step~3 window
-    hypotheses of Theorem~\ref{thm:alvv_ld_tree_program_spec} and
-    Lemma~\ref{lem:alvv_quasipoly_cost_envelopes} at $\beta=1/L^2$ on both the
-    exact-margin schedule $w=\mu/(3(\lceil\log_2 L\rceil+1))$,
-    $c_0=\eta_{\rm LD}-\mu$, and the source-buffer schedule
-    $w=\mu/(3\log L)$, $c_0=x$. The cost envelope is proved for leaves of $4\ell$ sites,
-    and $C_{\rm alg}$ is no larger for single sites
-    (Lemma~\ref{lem:alvv_ld_tree_program}). Applying
-    Theorem~\ref{thm:alvv_ld_tree_program_spec} yields unconditional bond certification, declared
-    cost at most $C_{\rm alg}\le\exp(C\,Q)$, and a Borel event $\mathcal G$
-    with $\mathbb P(\mathcal G^c)\le(L-1)/L^2$; by
-    Theorem~\ref{thm:physical_ld_canonical_tree_output}, this gives
-    $\mathbb P(\mathcal G)>1-1/L$, and on the source-buffer schedule
-    Lemma~\ref{lem:low_density_source_buffer} gives
-    $E_0+x+\delta\le E_0+(\eta_{\rm LD}-\mu)+\delta$, lowering the Ritz energy
-    bound to $E_0+(\eta_{\rm LD}-\mu)+\delta$. Finally, if
-    $\mu\ge a/\log(L+2)$ and $m=\max(1,1/a)$, then
-    $\Lambda\le m\log^2(L+2)$ and
-    $\log(\Lambda+2)\le(\log m+2)\log(\log(L+2)+2)$, which gives the last
-    claim with $K=m^3(\log m+2)^5$.
+    Take $K$ from Theorem~\ref{thm:alvv_ld_tree_program_spec} and $C$ from
+    Lemma~\ref{lem:alvv_quasipoly_cost_envelopes} at $K'=K$; $G(\eta_{\rm LD})\ne\{0\}$ by
+    Lemma~\ref{lem:ld_explicit_reference_and_ritz_bridge}. As $\log L\le\lceil\log_2 L\rceil$ and
+    $\lceil\log_2 L\rceil+1\le 4\log(L+2)$, both apply at $\beta=1/L^2$, with
+    $w=\mu/(3(\lceil\log_2 L\rceil+1))$, $c_0=\eta_{\rm LD}-\mu$ or with $w=\mu/(3\log L)$, $c_0=x$. They give the
+    bonds, the cost $L\,C_E+C_{\rm alg}\le\exp(C\,Q)$ and $\mathbb P(\mathcal G^c)\le(L-1)/L^2<1/L$
+    (Theorem~\ref{thm:physical_ld_canonical_tree_output}). For $c_0=x$ use
+    $x\le\eta_{\rm LD}-\mu$ (Lemma~\ref{lem:low_density_source_buffer}). If
+    $\mu\ge a/\log(L+2)$ and $m=\max(1,1/a)$, then $\Lambda\le m\log^2(L+2)$ and
+    $\log(\Lambda+2)\le(\log m+2)\log(\log(L+2)+2)$, so $K=m^3(\log m+2)^5$ serves.
 \end{proof}

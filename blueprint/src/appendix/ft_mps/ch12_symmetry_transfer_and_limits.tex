@@ -3,7 +3,16 @@
 
 Let $A=(A^i)_{i=0}^{d-1}$ be an MPS tensor, $u$ a physical matrix, and
 $\Lambda\in\MN{D}$ a stationary boundary matrix. The twisted transfer map
-$\E_u$ (Definition~\ref{def:twisted_transfer_map}) acts on virtual-boundary
+$\E_u$ (Definition~\ref{def:twisted_transfer_map}),
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B,B_u,A',B'}{mps, blue}
+    \tndeclare{u,u^\dagger}{gate, yellow}
+\end{tntensors}
+\begin{tnmath}
+    \[ \E_u(X) = \tn{ A & X) : tall=3 \\ u & \\ \bar A & } \]
+\end{tnmath}
+acts on virtual-boundary
 functionals, complementing the physical endpoint correlators of
 Definition~\ref{def:physical_string_order_param}.
 
@@ -13,11 +22,9 @@ Definition~\ref{def:physical_string_order_param}.
     \uses{def:mps_tensor}
     For an MPS tensor $A$ and a physical-index matrix $u$, define the
     companion tensor $B_u$ by
-    \begin{align}
-        B_u^n
-         & := \sum_{n'=0}^{d-1} \overline{u_{n'n}}\, A^{n'}.
-        \label{eq:symmetry_companion_tensor}
-    \end{align}
+    \begin{tnmath}
+        \[ B_u^n := \sum_{n'=0}^{d-1} \overline{u_{n'n}}\, A^{n'} \qquad\qquad \tn{ B_u } = \tn{ u^\dagger \\ A } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Twisted transfer as a mixed transfer operator]%
@@ -36,9 +43,11 @@ Definition~\ref{def:physical_string_order_param}.
 \begin{proof}
     \leanok
     Expanding both definitions and rearranging the double sum equate the two
-    operators term by term.
+    operators term by term: $\overline{B_u^n}=\sum_{n'}u_{n'n}\overline{A^{n'}}$ is $\bar A$ with the operator $u$ on its leg,
+    \begin{tnmath}
+        \[ \E_u = \tn{ A \\ u \\ \bar A } = \tn{ A \\ \bar B_u } = F_{A,B_u} \]
+    \end{tnmath}
 \end{proof}
-
 
 \begin{lemma}[The companion tensor has the same transfer map]
     \label{lem:transfer_map_twisted_companion}
@@ -46,11 +55,10 @@ Definition~\ref{def:physical_string_order_param}.
     \leanok
     \uses{def:twisted_mixed_companion,def:transfer_map}
     If $uu^\dagger=\Id_d$, then for every $X\in\MN{D}$ the companion family
-    $B_u$ satisfies
-    \begin{align}
-        \E_{B_u}(X) & =\E_A(X).
-        \notag
-    \end{align}
+    $B_u$ satisfies $\E_{B_u}(X)=\E_A(X)$:
+    \begin{tnmath}
+        \[ \tn{ B_u & X) \\ \bar B_u & } = \tn{ A & X) \\ \bar A & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -63,7 +71,10 @@ Definition~\ref{def:physical_string_order_param}.
          & =(uu^\dagger)_{kj}=\delta_{kj},
         \notag
     \end{align}
-    so all off-diagonal terms vanish and the diagonal terms sum to $\E_A(X)$.
+    so all off-diagonal terms vanish and the diagonal terms sum to $\E_A(X)$:
+    \begin{tnmath}
+        \[ \tn{ B_u & X) \\ \bar B_u & } = \tn{ A & X) : tall=4 \\ u^\dagger & \\ u & \\ \bar A & } = \tn{ A & X) \\ \bar A & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Virtual-boundary twist functional]%
@@ -73,11 +84,11 @@ Definition~\ref{def:physical_string_order_param}.
     \uses{def:twisted_transfer_map,def:string_order_param}
     For a boundary state $\Lambda$ and boundary matrices $X,Y \in \MN{D}$, the
     \emph{virtual-boundary twist functional} is
-    \begin{align}
-        R_L(u;X,Y)
-         & := \tr\!(\Lambda X \E_u^L(Y)).
-        \label{eq:symmetry_boundary_string}
-    \end{align}
+    \begin{tnmath}
+        \[ R_L(u;X,Y) := \tr\bigl(\Lambda X\E_u^L(Y)\bigr)
+            = \tn{ (\Lambda : tall=3 & X & A & A & \cdots & A & Y) : tall=3 \\ & & u & u & \cdots & u & \\ & - & \bar A & \bar A & \cdots & \bar A & } \]
+    \end{tnmath}
+    with $L$ sites.
     The special case $X=Y=\Id$ is the stationary-boundary block-twist
     functional of Definition~\ref{def:string_order_param}. The matrices $X,Y$
     act on the virtual level. In the physical string correlator
@@ -104,126 +115,28 @@ Definition~\ref{def:physical_string_order_param}.
 \begin{proof}
     \leanok
     \uses{def:has_string_order}
-    Take $X,Y$ and $c>0$ with $c\le\|R_L(u;X,Y)\|$ for every $L$. If
-    $R_L(u;X,Y)\to0$, then $\|R_L(u;X,Y)\|<c$ for all large $L$, a
-    contradiction.
+    A uniform lower bound $c \le \|R_L(u;X,Y)\|$ is incompatible with
+    convergence to $0$.
 \end{proof}
 
-
-\section{Kraus mixing, transfer expansions, and a common TP gauge}
-\label{sec:app_symmetry_common_tp_gauge}
-
-Because $A$ and its companion $B_u$ share the same transfer map, they admit a
-common trace-preserving gauge.
+\section{Kraus mixing and transfer expansions}
+\label{sec:app_symmetry_kraus_mixing}
 
 \begin{lemma}[Unitary Kraus mixing]\label{lem:unitary_kraus_mixing}
     \lean{MPSTensor.unitary_kraus_mixing}
     \leanok
     If $u$ is unitary, then replacing Kraus operators $\{A_i\}$ by
-    their unitary mixtures $\{\sum_j u_{ij} A_j\}$ preserves the
-    channel:
-    \begin{align}
-        \sum_i \left(\sum_j u_{ij} A_j\right)\, Y
-        \left(\sum_j u_{ij} A_j\right)^\dagger
-         & =
-        \sum_i A_i\, Y\, A_i^\dagger.
-        \label{eq:symmetry_unitary_kraus_mixing}
-    \end{align}
+    their unitary mixtures $C_i=\sum_j u_{ij} A_j$ preserves the
+    channel, $\sum_iC_i\,Y\,C_i^\dagger=\sum_iA_i\,Y\,A_i^\dagger$ for every $Y$:
+    \begin{tnmath}
+        \[ \tn{ A & Y) : tall=4 \\ u & \\ u^\dagger & \\ \bar A & } = \tn{ A & Y) \\ \bar A & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Expanding the left-hand side gives
-    \begin{align}
-        \sum_{j,k}\Bigl(\sum_iu_{ij}\overline{u_{ik}}\Bigr)A_jYA_k^\dagger
-         & =\sum_{j,k}(u^\dagger u)_{kj}A_jYA_k^\dagger
-        =\sum_jA_jYA_j^\dagger,
-        \notag
-    \end{align}
-    because $u^\dagger u=\Id$. This is one direction
-    of~\cite[``Unitary freedom of Kraus representations'']{QICLean2026Blueprint}.
-\end{proof}
-
-
-\begin{definition}[Common trace-preserving gauge for a twisted pair]
-    \label{def:twisted_tp_gauge_setup}
-    \lean{MPSTensor.TwistedTPGaugeSetup}
-    \leanok
-    \uses{def:twisted_mixed_companion}
-    A \emph{common trace-preserving gauge setup} for $(A,u)$ consists of a
-    tensor $B$ equal to the companion $B_u$ and satisfying
-    $\E_B(X)=\E_A(X)$ for every $X\in\MN{D}$. It also includes a positive
-    definite matrix $\sigma$ fixed by the adjoint transfer map of $B$, its
-    positive square root $S$, and gauged tensors $A',B'$ satisfying
-    \begin{align}
-        B & =B_u,
-          & \E_B(X)                & =\E_A(X),
-          & \E_{B^\dagger}(\sigma) & =\sigma,
-          & \sigma                 & >0,          \\
-        S & =\sigma^{1/2},
-          & S^\dagger              & =S,
-          & A'^i                   & =SA^iS^{-1},
-          & B'^i                   & =SB^iS^{-1}.
-        \notag
-    \end{align}
-    In addition,
-    \begin{align}
-        SS^{-1}                   & =S^{-1}S=\Id,
-                                  & S^\dagger(S^\dagger)^{-1} & =\Id,
-                                  & (S^{-1})^\dagger          & =S^{-1}, \\
-        \sum_i(A'^i)^\dagger A'^i & =\Id,
-                                  & \sum_i(B'^i)^\dagger B'^i & =\Id,
-        \notag
-    \end{align}
-    together with irreducibility of both $A'$ and $B'$. These identities
-    complete the common trace-preserving gauge data.
-\end{definition}
-
-\begin{definition}[Construction of the common trace-preserving gauge]
-    \label{def:twisted_tp_gauge_setup_construction}
-    \lean{MPSTensor.twistedTPGaugeSetup}
-    \leanok
-    \uses{def:twisted_tp_gauge_setup, lem:transfer_map_twisted_companion}
-    Let $D>0$. When $A$ is injective, $uu^\dagger=\Id_d$, and
-    $\E_A(\Id)=\Id$, the unique positive definite stationary state of the
-    adjoint channel provides the data of
-    Definition~\ref{def:twisted_tp_gauge_setup}, defining the common
-    trace-preserving gauge setup for $(A,u)$.
-\end{definition}
-
-\begin{proof}\leanok
-    Injectivity makes $\E_A$ irreducible, so the adjoint channel has a positive
-    definite stationary state $\sigma$. By
-    Lemma~\ref{lem:transfer_map_twisted_companion}, $A$ and $B_u$ have the same
-    transfer map and hence the same adjoint fixed point. For $S=\sigma^{1/2}$,
-    positivity makes $S$ invertible, and direct substitution gives
-    \begin{align}
-        \sum_i(SA^iS^{-1})^\dagger(SA^iS^{-1})     & =\Id, \\
-        \sum_i(SB_u^iS^{-1})^\dagger(SB_u^iS^{-1}) & =\Id.
-        \notag
-    \end{align}
-    Similarity preserves irreducibility, so the two gauged families have all
-    the asserted properties.
-\end{proof}
-
-\begin{lemma}[Twisted eigenvalues survive the common gauge]
-    \label{thm:twisted_tp_gauge_has_eigenvalue}
-    \lean{MPSTensor.twistedTPGaugeSetup_hasEigenvalue}
-    \leanok
-    \uses{def:twisted_tp_gauge_setup,lem:twisted_transfer_eq_mixed_transfer}
-    If $V\ne0$ and $\E_u(V)=\lambda V$, then $\lambda$ is an eigenvalue of the
-    mixed transfer map $F_{A',B'}$ in any common trace-preserving gauge setup.
-\end{lemma}
-
-\begin{proof}\leanok
-    By Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer}, the original
-    equation is $F_{A,B_u}(V)=\lambda V$.  Multiplying on the left and right by
-    $S$ and using $S^\dagger=S$ gives
-    \begin{align}
-        F_{A',B'}(SVS) & =\lambda SVS.
-        \notag
-    \end{align}
-    Since $S$ is invertible, $SVS\ne0$.
+    By the corresponding theorem in the companion quantum-channel volume~\cite[``Unitary freedom of Kraus representations'']{QICLean2026Blueprint}, a Kraus
+    decomposition is invariant under any unitary change of Kraus operators.
 \end{proof}
 
 \section{Boundary and limit support}
@@ -243,38 +156,10 @@ common trace-preserving gauge.
     \leanok
     In finite dimension, $\rho(\E_u) < 1$ implies $\E_u^L \to 0$ in operator
     norm. Composing with the fixed trace pairing
-    $Z \mapsto \tr(\Lambda X Z)$ gives the stated scalar convergence.
-\end{proof}
-
-\section{Universality of virtual-boundary nondecay}
-\label{sec:app_symmetry_universality}
-
-For injective on-site symmetric tensors with canonical normalizations,
-virtual-boundary nondecay is invariant under symmetry-preserving equivalences.
-
-\begin{lemma}[Virtual-boundary nondecay agrees for two injective MPV-symmetric tensors]%
-    \label{thm:has_string_order_iff_of_symmetric_injective}
-    \lean{MPSTensor.hasStringOrder_iff_of_symmetric_injective}
-    \leanok
-    \uses{def:has_string_order,def:on_site_symmetric,def:injective}
-    If $A$ and $B$ are injective, both on-site symmetric under a
-    unitary representation $U$, and if $\E_A(\Id)=\Id$,
-    $\E_B(\Id)=\Id$, $\Lambda_A$ and $\Lambda_B$ are positive
-    definite, $\tr(\Lambda_A)=1$, $\tr(\Lambda_B)=1$,
-    $\E_A^\dagger(\Lambda_A)=\Lambda_A$, and
-    $\E_B^\dagger(\Lambda_B)=\Lambda_B$, then for every $g \in G$,
-    virtual-boundary nondecay holds for $A$ with twist $U(g)$ if and only if it
-    holds for~$B$. In particular, since
-    Definition~\ref{def:is_same_spt_phase} implies on-site symmetry
-    for both tensors, this theorem applies to tensors in the same SPT
-    phase; it applies equally to symmetric tensors in different SPT
-    phases.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:has_string_order_of_symmetric_injective}
-    Theorem~\ref{thm:has_string_order_of_symmetric_injective} applies to $A$ with
-    $\Lambda_A$ and to $B$ with $\Lambda_B$. Hence for every $g$ virtual-boundary
-    nondecay holds for both tensors, and the two assertions are equivalent.
+    $Z \mapsto \tr(\Lambda X Z)$ gives the stated scalar convergence:
+    \begin{tnmath}
+        \[ \tn{ A & \cdots & A & Y) : tall=3 \\ u & \cdots & u & \\ \bar A & \cdots & \bar A & } \longrightarrow 0
+            \qquad\Longrightarrow\qquad
+            \tn{ (\Lambda : tall=3 & X & A & \cdots & A & Y) : tall=3 \\ & & u & \cdots & u & \\ & - & \bar A & \cdots & \bar A & } \longrightarrow 0 \]
+    \end{tnmath}
 \end{proof}

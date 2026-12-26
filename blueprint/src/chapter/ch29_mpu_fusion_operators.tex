@@ -1,0 +1,404 @@
+\section{Fusion operators of a matrix product unitary representation}
+\label{sec:mpug_fusion_operators}
+
+\begin{tntensors}
+    \tntype{outputright}{up, right, down}[tri-right]
+    \tntype{outputleft}{up, left, down}[tri-left]
+    \tndeclare{\mathcal U,\mathcal U_g,\mathcal A,\mathcal B}{mpo, gray}
+    \tndeclare{\mathcal U_h}{mpo, violet}
+    % left end x (output, right bond) and right end y (left bond, input) of a string
+    \tndeclare{x,x_g,x_h,x_k,x_{gh},x_{hk},x_{ghk}}{outputright, blue, down[blue, heavy]}
+    \tndeclare{y,y_g,y_h,y_{gh}}{outputleft, blue, up[blue, heavy]}
+    \tndeclare{W}{matrix, taper-right, green}
+    \tndeclare{F^>_{g,h},F^>_{h,k},F^>_{gh,k},F^>_{g,hk}}{fuse}
+    \tndeclare{V_{g,x}}{split, green}
+    \tndeclare{q}{matrix, orange, up[blue, heavy], down[blue, heavy]}
+    \tndeclare{A_x,A_{gx},A_{ghx}}{mps, gray}
+    \tndeclare{g[x],h[x],g[hx],gh[x]}{mps, blue, up[blue, heavy]}
+    \tndeclare{\overline{g[x]}}{mps, blue, down[blue, heavy]}
+    \tndefine{\movegate}[1]{w_R^{#1} : gate, wide=2, violet, up_2[blue, heavy], down_1[blue, heavy]}
+    \tndefine{\fusegate}[1]{\lambda_{#1} : gate, wide=2, green, up_2[blue, heavy], down_1[blue, heavy], down_2[blue, heavy]}
+    \tndefine{\fusegatedag}[1]{\lambda_{#1}^\dagger : gate, wide=2, green, down_2[blue, heavy], up_1[blue, heavy], up_2[blue, heavy]}
+\end{tntensors}
+The commutation criteria above start from an abstract family of two-site
+unitaries. We now construct this family from a representation by matrix product
+unitaries, identify its three-defect associator with the anomaly, and conclude
+that the Gauss projectors commute exactly when the anomaly vanishes.
+
+One idea carries the argument. A truncated string $\cdots U\,U\,U$ has an end,
+and a unitary gate moves this end by one site. Hence the end may be pushed
+arbitrarily far away, and an identity between tensors that is only true behind
+a long word is true directly behind the end. The fusion tensors of
+Definition~\ref{def:mpug_anomaly_three_cochain} are characterized by such
+identities, so behind an end they behave as exact intertwiners.
+
+\begin{definition}[The end of a matrix product unitary string]
+    \label{def:mpug_string_end}
+    \lean{MPOTensor.StringEnd,
+        MPOTensor.StringEnd.move,
+        MPOTensor.StringEnd.ofSourceFactors,
+        MPOTensor.StringEnd.identity}
+    \leanok
+    \uses{def:mpug_staircase_gates,thm:mpug_staircase_gates_unitary}
+    Let $\mathcal U$ be a matrix product operator tensor of physical dimension
+    $d$. An \emph{end} of $\mathcal U$-strings with input space $\C^r$ consists
+    of row vectors $x_s^{i}$ and column vectors $y_s^{j}$ on the bond of
+    $\mathcal U$, for $1\le s\le r$ and $1\le i,j\le d$, such that
+    \begin{align}
+        \mathcal U^{ij} & =\sum_s y_s^{j}\,x_s^{i},
+        \label{eq:mpug_string_end_factorization}
+    \end{align}
+    the map $s\mapsto(x_s^i)_i$ is injective, and the \emph{movement gate}
+    \begin{align}
+        (w_R)_{(i,t),(s,j)} & =x_s^{i}\,y_t^{j}
+        \label{eq:mpug_string_end_movement}
+    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \mathcal U : up=i, down=j } = \tn{ x : up=i \\ y : down=j }, \qquad\qquad
+            \tn{ \movegate{} : up={i,t}, down={s,j} & } = \tn{ x : up=i, down=s & y : up=t, down=j } \]
+    \end{tnmath}
+    is unitary from $\C^r\otimes\C^d$ to $\C^d\otimes\C^r$. For a simple tensor
+    in canonical form~II the first source factorization is an end, with the
+    gate $w_R$ of Lemma~\ref{thm:mpug_staircase_gates_unitary}. The string of
+    identity operators has the end $x_s^i=\delta_{is}$, whose movement gate is
+    the identity of $\C^d\otimes\C^d$.
+\end{definition}
+
+\begin{lemma}[Fusion tensors pull through behind an end]
+    \label{lem:mpug_string_end_pull_through}
+    \lean{MPOTensor.IsReachable,
+        MPOTensor.IsReachable.vecMul_eq_zero,
+        MPOTensor.IsReachable.vecMul_mul_reduction,
+        MPOTensor.StringEnd.isReachable,
+        MPOTensor.StringEnd.isReachable_stack}
+    \leanok
+    \uses{def:mpug_string_end,def:mps_rectangular_reduction,def:mpdo_operator_product}
+    Let $x$ be an end of $\mathcal U$-strings, or two or more ends placed on
+    neighbouring sites and regarded as an end of the product string, and
+    write $\mathcal A$ for the tensor of that string.
+    \begin{enumerate}
+        \item If $\mathcal A^{\mathbf w}M=0$ for all words $\mathbf w$ of some
+              fixed length, then $xM=0$.
+        \item If $(V,W)$ is a reduction of $\mathcal A$ onto $\mathcal B$ and
+              the two tensors generate the same periodic operators, then
+              $x\,\mathcal A^{ij}\,W=x\,W\,\mathcal B^{ij}$:
+              \begin{tnmath}
+                  \begin{equation} \tn{ x & \mathcal A & W } = \tn{ x & W & \mathcal B }.
+                      \label{eq:mpug_string_end_pull_through} \end{equation}
+              \end{tnmath}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpug_string_end}
+    By~(\ref{eq:mpug_string_end_factorization}) and
+    (\ref{eq:mpug_string_end_movement}),
+    \begin{tnmath}
+        \[ \tn{ x : up=k, down=s & \mathcal U : up=i, down=j }
+            = \tn{ x : up=k & | \\ | & x : up=i \\ | : down=s & y : down=j }
+            = \tn{ | : up=k & x : up=i \\ \movegate{} : down={s,j} & }. \]
+    \end{tnmath}
+    As $w_R$ is unitary, every end is a combination of ends one site further left, followed by one tensor;
+    iterate. For the second claim, $N^{ij}=\mathcal A^{ij}-W\mathcal B^{ij}V$ is nilpotent with
+    $VN^{\mathbf w}W=0$, so $N^{ij}W=\mathcal A^{ij}W-W\mathcal B^{ij}$ vanishes behind long words and hence
+    behind the end.
+\end{proof}
+
+\begin{definition}[Fusion operator]
+    \label{def:mpug_fusion_operator}
+    \lean{MPOTensor.StringEnd.fuse,
+        MPOTensor.StringEnd.fuse_spec,
+        MPOTensor.GroupFamily.FusionData.fusion,
+        MPOTensor.GroupFamily.FusionData.fusion_rescale}
+    \leanok
+    \uses{def:mpug_string_end,lem:mpug_string_end_pull_through,def:mpug_anomaly_three_cochain}
+    Let $\{\mathcal U_g\}_{g\in G}$ be a representation with fusion tensors
+    $F^>_{g,h}$, and let $x_g$ be an end of $\mathcal U_g$-strings for every
+    $g$. Place $x_g$ and $x_h$ on neighbouring sites and close the two bonds by
+    $F^>_{g,h}$. By~(\ref{eq:mpug_string_end_pull_through}) the result is one
+    end $x_{gh}$ preceded by an operator $\lambda_{g,h}$ on two sites:
+    \begin{tnmath}
+        \begin{equation} \tn{ x_g : up=k, down=a & \mathcal U_g : up=i & F^>_{g,h} \\ | & x_h : down=b & }
+            = \tn{ | : up=k & x_{gh} : up=i \\ \fusegate{g,h} : down={a,b} & }.
+            \label{eq:mpug_fusion_operator} \end{equation}
+    \end{tnmath}
+    This is the fusion operator $\lambda^R_{g,h}$ of
+    \cite{FrancoRubio2025MPUGauging}. Rescaling $F^>_{g,h}$ by a scalar rescales
+    $\lambda_{g,h}$ by the same scalar.
+\end{definition}
+
+\begin{theorem}[The associator of the fusion operators is the anomaly]
+    \label{thm:mpug_fusion_operator_associativity}
+    \lean{MPOTensor.GroupFamily.FusionData.fusion_assoc}
+    \leanok
+    \uses{def:mpug_fusion_operator,def:mpug_anomaly_three_cochain}
+    Write $w_R^{g}$ for the movement gate of $x_g$. For all $g,h,k\in G$,
+    \begin{tnmath}
+        \begin{equation} \tn{ | & \fusegate{g,hk} & \\ \movegate{g} & & | \\ | & \fusegate{h,k} & }
+            = \omega(g,h,k)\, \tn{ | & \fusegate{gh,k} & \\ \fusegate{g,h} & & | },
+            \label{eq:mpug_fusion_operator_associativity} \end{equation}
+    \end{tnmath}
+    where $\omega$ is the anomaly three-cochain of the fusion tensors
+    \cite[Appendix, lines~6040--6962]{FrancoRubio2025MPUGauging}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:mpug_fusion_operator,lem:mpug_string_end_pull_through,thm:mps_reduction_boundary_dressed_uniqueness}
+    Close the bonds of $x_g,x_h,x_k$ by the composite fusion tensors. With $W^L$,
+    (\ref{eq:mpug_fusion_operator}) gives
+    \begin{tnmath}
+        \[ \tn{ x_g & \mathcal U_g & \mathcal U_g & F^>_{g,h} & F^>_{gh,k} : tall=3 \\ | & x_h & \mathcal U_h & & \\ | & | & x_k & - & }
+            = \tn{ | & | & x_{ghk} \\ | & \fusegate{gh,k} & \\ \fusegate{g,h} & & | }. \]
+    \end{tnmath}
+    With $W^R$, $x_g$ moves by one site before the second fusion:
+    \begin{tnmath}
+        \[ \tn{ x_g & \mathcal U_g & \mathcal U_g & - & F^>_{g,hk} : tall=3 \\ | & x_h & \mathcal U_h & F^>_{h,k} & \\ | & | & x_k & & }
+            = \tn{ x_g & \mathcal U_g & \mathcal U_g & F^>_{g,hk} \\ | & | & x_{hk} & \\ | & \fusegate{h,k} & & }
+            = \tn{ | & | & x_{ghk} \\ | & \fusegate{g,hk} & \\ \movegate{g} & & | \\ | & \fusegate{h,k} & }. \]
+    \end{tnmath}
+    By definition $T^{\mathbf w}W^R=\omega(g,h,k)\,T^{\mathbf w}W^L$ for long words of the triple
+    product $T$. Drop $\mathbf w$ by Lemma~\ref{lem:mpug_string_end_pull_through} and cancel the injective
+    $x_{ghk}$.
+\end{proof}
+
+\begin{lemma}[Fusion operators are unitary up to a scalar]
+    \label{lem:mpug_fusion_operator_unitary}
+    \lean{MPOTensor.StringEnd.fuse_movePair,
+        MPOTensor.StringEnd.eq_smul_one_of_commute_move,
+        MPOTensor.StringEnd.exists_fuse_mul_conjTranspose,
+        MPOTensor.StringEnd.fuse_ne_zero,
+        MPOTensor.StringEnd.exists_smul_fuse_mul_conjTranspose_eq_one}
+    \leanok
+    \uses{def:mpug_fusion_operator,def:injective}
+    If $\mathcal U_{gh}$ is injective, then a nonzero scalar multiple of
+    $\lambda_{g,h}$ is a coisometry. It is unitary when all input spaces have
+    dimension $d$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpug_fusion_operator,lem:mpug_string_end_pull_through}
+    By~(\ref{eq:mpug_string_end_pull_through}),
+    \begin{tnmath}
+        \[ \tn{ | & \movegate{gh} & \\ \fusegate{g,h} & & | }
+            = \tn{ | & \fusegate{g,h} & \\ \movegate{g} & & | \\ | & \movegate{h} & }. \]
+    \end{tnmath}
+    The movements are unitary, so multiplying each side by its adjoint gives $q$ with
+    \begin{tnmath}
+        \[ \tn{ \fusegate{g,h} & \\ \fusegatedag{g,h} & } = \tn{ | & q }, \qquad\qquad
+            \tn{ | & q \\ \movegate{gh} & } = \tn{ \movegate{gh} & \\ q & | }. \]
+    \end{tnmath}
+    On the bond $q$ commutes with every $\mathcal U_{gh}^{ij}$, so injectivity makes it a scalar, nonzero since
+    otherwise $\lambda_{g,h}=0$ and $\mathcal U_{gh}^{\mathbf w}=0$ for $|\mathbf w|=2$.
+\end{proof}
+
+\begin{theorem}[Gauge of the fusion operators]
+    \label{thm:mpug_fusion_operator_gauge}
+    \lean{MPOTensor.GroupFamily.IsRepresentation.exists_fusion_gauge,
+        MPOTensor.GroupFamily.IsRepresentation.exists_stringEnds,
+        MPOTensor.GroupFamily.FusionGauge,
+        MPOTensor.GroupFamily.FusionData.hasThreeDefectAssociator,
+        MPOTensor.GroupFamily.IsRepresentation.exists_fusionGauge_of_ends,
+        MPOTensor.GroupFamily.IsRepresentation.exists_fusionGauge}
+    \leanok
+    \uses{def:mpug_group_representation,def:mpu_canonical_form_ii,def:mpug_fusion_operator,def:mpug_three_defect_associator}
+    Let $G$ be a finite group, represented by simple injective matrix product
+    unitaries $\mathcal U_g$ in canonical form~II. Then there are ends of the
+    strings, given by the first source factorization for $g\neq e$, and a choice of
+    fusion tensors such that
+    \begin{align}
+        \lambda_{g,h}^\dagger\lambda_{g,h} & =\Id, &
+        \lambda_{e,g}                      & =\Id, &
+        \lambda_{g,e}                      & =w_R^{g}
+        \label{eq:mpug_fusion_operator_gauge}
+    \end{align}
+    for all $g,h\in G$, and such that $\omega=1$ if the representation is
+    nonanomalous. In every such gauge $\omega$ is the three-defect associator
+    of $\lambda$ in the sense of~(\ref{eq:mpug_three_defect_associator}), and
+    in particular $\lvert\omega\rvert=1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:mpug_fusion_operator,lem:mpug_fusion_operator_unitary,thm:mpug_fusion_operator_associativity,lem:mpug_phase_regauge_circle_coboundary,lem:mpug_associator_pentagon,thm:mps_reduction_boundary_dressed_uniqueness,thm:mpug_finite_group_source_ranks,thm:mpug_staircase_gates_unitary,lem:mpug_permuted_block_l_gauge}
+    For the unit take the identity tensor and the end of Definition~\ref{def:mpug_string_end}; this gives
+    $\lambda_{g,e}=w_R^{g}$ and $\lambda_{e,g}=\Id$. For a finite group both source ranks are $d$, so all input spaces have
+    dimension $d$ and some multiple of every $\lambda_{g,h}$ is unitary (Lemma~\ref{lem:mpug_fusion_operator_unitary}). As fusion
+    tensors are unique up to a scalar behind long words (Lemma~\ref{thm:mps_reduction_boundary_dressed_uniqueness}), a rescaling
+    gives~(\ref{eq:mpug_fusion_operator_gauge}). Then
+    (\ref{eq:mpug_fusion_operator_associativity}) is
+    (\ref{eq:mpug_three_defect_associator}), so $\lvert\omega\rvert=1$ and
+    $\omega(e,g,h)=\omega(g,e,h)=1$. A coboundary $\omega$ comes from a normalized
+    $U(1)$-valued $\beta$ (Lemma~\ref{lem:mpug_phase_regauge_circle_coboundary}); rescale by $\beta^{-1}$.
+\end{proof}
+
+\begin{theorem}[Commuting Gauss projectors and the anomaly]
+    \label{thm:mpug_commuting_gauss_projectors_mpu}
+    \lean{MPOTensor.GroupFamily.FusionGauge.hasThreeDefectAssociator,
+        MPOTensor.GroupFamily.FusionGauge.commute_placedGaussProjector_iff}
+    \leanok
+    \uses{thm:mpug_fusion_operator_gauge,def:mpug_placed_gauss_projector}
+    Let a finite group be represented by simple injective matrix product
+    unitaries in canonical form~II, and choose the fusion operators as in
+    Theorem~\ref{thm:mpug_fusion_operator_gauge}. On a ring of $N\geq3$ sites
+    the Gauss projectors $\widetilde P_j(\lambda)$ satisfy
+    \begin{align}
+        [\widetilde P_j(\lambda),\widetilde P_{j'}(\lambda)] & =0
+        \qquad\text{for all }j,j'
+        \label{eq:mpug_commuting_gauss_projectors_mpu}
+    \end{align}
+    if and only if the representation is nonanomalous
+    \cite[Proposition~6, lines~3602--3655]{FrancoRubio2025MPUGauging}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:mpug_fusion_operator_gauge,thm:mpug_commuting_gauss_projectors}
+    By Theorem~\ref{thm:mpug_fusion_operator_gauge}, $\lambda_{e,g}=\Id$, the associator of $\lambda$ is
+    $\omega$, and $\omega=1$ exactly when its class is trivial. By
+    Theorem~\ref{thm:mpug_commuting_gauss_projectors} the projectors commute if and only if $\omega=1$.
+\end{proof}
+
+\subsection{Defect tensors on permuted blocks}
+
+The same idea applies to the other end of the string. A string of
+$\mathcal U_g$ acting on a matrix product state may be cut on its right, and
+this end can also be moved. It provides the defect tensors of state-level
+gauging, together with their fusion rule, for the representation itself.
+
+\begin{definition}[Defect tensor]
+    \label{def:mpug_defect_tensor}
+    \lean{MPOTensor.StringEnd.rightEnd,
+        MPOTensor.GroupFamily.BlockActionData.defectTensor}
+    \leanok
+    \uses{def:mpug_string_end,def:mpug_permuted_block_l_symbol}
+    Let $\{\mathcal U_g\}_{g\in G}$ be a representation, let $\{A_x\}_{x\in X}$
+    be matrix product state tensors permuted by it, and let $V_{g,x}$ be the
+    left action tensor from the bond of $\mathcal U_gA_x$ to that of $A_{gx}$.
+    Write $\mathcal U_g^{ij}=\sum_sy_{g,s}^{j}\,x_{g,s}^{i}$ as
+    in~(\ref{eq:mpug_string_end_factorization}). The \emph{defect tensor} of
+    $g$ on the block $x$ is \cite{FrancoRubio2025MPUGauging}
+    \begin{tnmath}
+        \begin{equation} \tn{ g[x] : up=s } = \tn{ V_{g,x} & y_g : up=s \\ & A_x }.
+            \label{eq:mpug_defect_tensor} \end{equation}
+    \end{tnmath}
+\end{definition}
+
+\begin{lemma}[Moving a defect]
+    \label{lem:mpug_defect_tensor_movement}
+    \lean{MPOTensor.StringEnd.actTensor_mul_rightEnd,
+        MPOTensor.StringEnd.isRightReachable,
+        MPOTensor.IsRightReachable.mul_eq_zero,
+        MPOTensor.IsRightReachable.pull_through,
+        MPOTensor.GroupFamily.BlockActionData.mul_defectTensor}
+    \leanok
+    \uses{def:mpug_defect_tensor,def:injective}
+    Let the blocks $A_x$ be injective, with
+    $U_g^{(N)}\ket{V^{(N)}(A_x)}=\ket{V^{(N)}(A_{gx})}$ for all $N\geq1$. Then
+    \begin{tnmath}
+        \begin{equation} \tn{ A_{gx} : up=i & g[x] : up=t } = \tn{ \movegate{g} : up={i,t} & \\ g[x] & A_x }.
+            \label{eq:mpug_defect_movement} \end{equation}
+    \end{tnmath}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpug_string_end}
+    With $C^s=\sum_jy_{g,s}^{j}\otimes A_x^{j}$,
+    \begin{tnmath}
+        \[ (\mathcal U_gA_x)^iC^t = \tn{ \mathcal U_g : up=i & y_g : up=t \\ A_x & A_x }
+            = \tn{ \movegate{g} : up={i,t} & \\ y_g & | \\ A_x & A_x }
+            = \sum_{s,j}(w_R^{g})_{(i,t),(s,j)}\,C^sA_x^j. \]
+    \end{tnmath}
+    As $w_R^g$ is unitary, $M(\mathcal U_gA_x)^{\mathbf w}=0$ for all words of one length implies $MC^s=0$, by
+    induction and injectivity of $A_x$. So $V_{g,x}(\mathcal U_gA_x)^i=A_{gx}^iV_{g,x}$, true before long
+    words, is true before $C^t$.
+\end{proof}
+
+\begin{theorem}[Fusion of defects]
+    \label{thm:mpug_defect_tensor_fusion}
+    \lean{MPOTensor.StringEnd.rightStack,
+        MPOTensor.StringEnd.evalWord_mul_fuse_rightEnd,
+        MPOTensor.GroupFamily.BlockActionData.fusion_defectTensor}
+    \leanok
+    \uses{def:mpug_defect_tensor,def:mpug_fusion_operator,def:mpug_permuted_block_l_symbol}
+    Under the hypotheses of Lemma~\ref{lem:mpug_defect_tensor_movement}, for
+    all $g,h\in G$ and $x\in X$,
+    \begin{tnmath}
+        \begin{equation} \tn{ \fusegate{g,h} : up={k,r} & \\ g[hx] & h[x] }
+            = L^x_{g,h}\, \tn{ A_{ghx} : up=k & gh[x] : up=r },
+            \label{eq:mpug_defect_fusion} \end{equation}
+    \end{tnmath}
+    where $L^x_{g,h}$ is the L-symbol of the chosen fusion and action tensors
+    \cite[lines~3303--3332]{FrancoRubio2025MPUGauging}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_defect_tensor_movement,lem:mpug_string_end_pull_through,thm:mpug_permuted_block_l_symbol_spec}
+    By~(\ref{eq:mpug_fusion_operator}), for long words $\mathbf w$,
+    \begin{tnmath}
+        \begin{equation} \tn{ | : up=\mathbf w & \fusegate{g,h} : up={k,r} & \\ \mathcal U_g & y_g & | \\ \mathcal U_h & \mathcal U_h & y_h \\ A_x & A_x & A_x }
+            = \tn{ \mathcal U_g : up=\mathbf w & \mathcal U_g : up=k & F^>_{g,h} & y_{gh} : up=r \\ \mathcal U_h & \mathcal U_h & & | \\ A_x & A_x & - & A_x },
+            \label{eq:mpug_right_end_fusion} \end{equation}
+    \end{tnmath}
+    because $x_{gh}$ is injective and $F^>_{g,h}$ is pulled through. Close the left bond by the two action
+    tensors, which on the right-hand side are $L^x_{g,h}$ times fusion followed by the action of $gh$. This is
+    $A_{ghx}^{\mathbf w}$ times~(\ref{eq:mpug_defect_fusion}), and $A_{ghx}$ is injective.
+\end{proof}
+
+\begin{theorem}[Normalized defect tensors]
+    \label{thm:mpug_defect_tensor_normalization}
+    \lean{MPOTensor.GroupFamily.BlockActionData.map_defect_eigenvector,
+        MPOTensor.GroupFamily.BlockActionData.exists_map_defect,
+        MPOTensor.GroupFamily.BlockActionData.exists_defectTensor_one,
+        MPOTensor.GroupFamily.BlockActionData.IsNormalized,
+        MPOTensor.GroupFamily.BlockActionData.exists_isNormalized,
+        MPOTensor.GroupFamily.BlockActionData.IsNormalized.star_lSymbol_mul_self}
+    \leanok
+    \uses{thm:mpug_defect_tensor_fusion,thm:mpug_fusion_operator_gauge}
+    Let a finite group be represented by simple injective matrix product
+    unitaries in canonical form~II, with the fusion operators of
+    Theorem~\ref{thm:mpug_fusion_operator_gauge}, and let it permute injective
+    blocks $A_x$. The action tensors can be rescaled such that
+    \begin{align}
+        e[x]=A_x \qquad\text{and}\qquad \lvert L^x_{g,h}\rvert=1
+        \label{eq:mpug_defect_normalization}
+    \end{align}
+    for all $g,h\in G$ and $x\in X$
+    \cite[lines~3268--3346]{FrancoRubio2025MPUGauging}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_defect_tensor_movement,thm:mpug_defect_tensor_fusion}
+    Let $\rho_x>0$ be the Perron eigenvector of
+    $\mathcal E_x(Y)=\sum_iA_x^iY(A_x^i)^\dagger$, with eigenvalue $r_x>0$.
+    By~(\ref{eq:mpug_defect_movement}), $\sum_sg[x]^s\rho_x(g[x]^s)^\dagger$ is a nonzero positive eigenvector
+    of $\mathcal E_{gx}$ for $r_x$. So $r_{gx}=r_x$ and, after rescaling $V_{g,x}$,
+    \begin{tnmath}
+        \[ \tn{ g[x] & \rho_x) \\ \overline{g[x]} & } = r_x\, \tn{ \rho_{gx}) \\ }. \]
+    \end{tnmath}
+    Conjugating $\rho_x$ by~(\ref{eq:mpug_defect_fusion}) and summing over $(k,r)$
+    gives $r_x^2\rho_{ghx}=\lvert L^x_{g,h}\rvert^2r_x^2\rho_{ghx}$, as $\lambda_{g,h}$ is unitary. For $g=h=e$, as
+    $\lambda_{e,e}=\Id$, (\ref{eq:mpug_defect_fusion}) reads $(e[x]^k-L^x_{e,e}A_x^k)\,e[x]^r=0$; multiplying by
+    $\rho_x(e[x]^r)^\dagger$ and summing over $r$ gives $e[x]=L^x_{e,e}A_x$, and $V_{e,x}$ absorbs the phase.
+\end{proof}
+
+\begin{theorem}[State-level gauging data of a representation]
+    \label{thm:mpug_defect_system_of_representation}
+    \lean{MPOTensor.GroupFamily.FusionGauge.exists_locallyOrthogonalDefectSystem,
+        MPOTensor.GroupFamily.IsRepresentation.exists_locallyOrthogonalDefectSystem}
+    \leanok
+    \uses{def:mpug_locally_orthogonal_defect_system,thm:mpug_defect_tensor_normalization}
+    Let a finite group $G$ be represented by simple injective matrix product
+    unitaries in canonical form~II, and let it permute a finite family of
+    injective blocks that are locally orthogonal in the sense
+    of~(\ref{eq:mpug_local_orthogonality}). The blocks, the matrices $M(g,i)$
+    with entries $g[x]^i$, the fusion operators $\lambda_{g,h}$ and the
+    L-symbols form a locally orthogonal defect system. Consequently there are
+    modified fusion operators and modified Gauss operators that leave the gauged
+    state invariant \cite[lines~4215--4335]{FrancoRubio2025MPUGauging}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:mpug_defect_tensor_normalization,thm:mpug_defect_tensor_fusion,thm:mpug_concrete_state_level_gauging}
+    The matrix $M(g,i)$ carries the block $x$ to $gx$,
+    $M(e,i)=\bigoplus_xA_x^i$ by~(\ref{eq:mpug_defect_normalization}), the L-symbols are phases, and
+    (\ref{eq:mpug_right_fusion_eq}) is~(\ref{eq:mpug_defect_fusion}) with $A_{ghx}=e[ghx]$. The last statement is
+    Theorem~\ref{thm:mpug_concrete_state_level_gauging}.
+\end{proof}

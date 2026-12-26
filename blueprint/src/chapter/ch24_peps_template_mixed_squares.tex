@@ -13,19 +13,22 @@
     Set $u=2^k$. The integer sites of $C_{k,z}$ satisfy
     $uz_i\le x_i<uz_i+u$ in each coordinate. For any finite lattice
     sets and finite unions,
-    \begin{align}
+    \begin{align*}
         M_k(\varnothing)             & =\varnothing,                \\
         M_k\Bigl(\bigcup_a S_a\Bigr) & \subseteq\bigcup_a M_k(S_a), \\
         M_k(S\setminus U)            & \subseteq M_k(S)\cup M_k(U).
-    \end{align}
+    \end{align*}
     In particular, the corresponding mixed-square counts are subadditive.
+    With unit squares as sites and $k=1$, the squares of $M_1(S\setminus U)$ are orange and the
+    other squares of $M_1(S)\cup M_1(U)$ gray:
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : face, orange \face 2*p..2*p+(2,2) \for p={(0,2),(1,1),(1,2),(3,0)} \\ : face, gray \face 2*p..2*p+(2,2) \for p={(1,3),(4,3),(3,1),(4,2),(2,3),(3,3),(2,2),(3,2),(4,1)} \\ \wire (2*x,0), (2*x,8) : gray, dashes \for x=0..5 \\ \wire (0,2*y), (10,2*y) : gray, dashes \for y=0..4 \\
+            \wire (0,0), (7,0), (7,5), (0,5), (0,0) : blue, heavy \\ \wire (3,2), (9,2), (9,7), (3,7), (3,2) : red, heavy \\ S : note, left \on (0,2.5) \\ U : note, right \on (10,4.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    A site of $C_{k,z}$ inside a union belongs to some $S_a$, whereas a site
-    outside the union lies outside every $S_a$, so $C_{k,z}$ is mixed for $S_a$.
-    For $S\setminus U$, a site inside $S\setminus U$ lies in $S$ and outside
-    $U$, while a site outside $S\setminus U$ either lies outside $S$ or belongs
-    to $U$; hence $C_{k,z}$ is mixed for either $S$ or $U$.
+    A square mixed for a union is mixed for any $S_a$ that it meets. If it is mixed neither for $S$ nor for $U$,
+    then $S\setminus U$ contains all or none of its sites.
 \end{proof}
 
 \begin{lemma}[Row displacement under integer dilation]
@@ -37,15 +40,15 @@
     $(x,y)\in(S_a)_j$. If row $z$ of $(S_a)_j$ is nonempty and $|z-y|\le d$,
     then there is $(w,z)\in(S_a)_j$ with $|w-x|\le d$. The same holds for
     the undilated sample $S_a$.
+    In the triangle with the sides $x\ge0$, $y\ge0$, $x+y\le6$, for $(x,y)=(5,1)$, $z=4$ and $d=3$ one can take $w=2$:
+    \begin{tnmath}
+        \[ \graph[gap=1]{ : face, blue \face (0,0), (6,0), (0,6) \\ \wire (0,4), (2,4) : red, heavy \\ \wire (0,1), (5,1) : gray, heavy \\ : point, size=.3 \at (x,y) \for x=0..6, y=0..6 \where x+y<7 \\ : point, red, size=.45 \at p \for p={(5,1),(2,4)} \\ {(x,y)} : note, right \on (5.3,1.2) \\ {(w,z)} : note, right \on (2.3,4.2) \\ d : span, below, pad=0 \on (2,-.3)..(5,-.3) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The four pairs of integer supporting inequalities describe the rows of
-    $S_a$. Since their slopes lie in $\{-1,0,1\}$, clamping $x$ into a nonempty
-    row $z$ shifts the horizontal coordinate by at most $d$. For the dilated
-    piece $(S_a)_j$, first clamp the source row of $S_a$ into the window of
-    radius $j$ around $z$; because the nonempty rows of $S_a$ form a
-    consecutive interval, this row is nonempty. Applying the undilated estimate
-    and clamping the horizontal coordinate within radius $j$ yields $(w,z)$.
+    The slopes of the strips lie in $\{-1,0,1\}$, so clamping $x$ into a nonempty row $z$ of $S_a$ moves it by at
+    most $d$. For $(S_a)_j$ first clamp the source row into the window of radius $j$ around $z$; it stays nonempty, as
+    the nonempty rows of $S_a$ are consecutive. Apply the first estimate to it, then clamp $x$ within radius $j$.
 \end{proof}
 
 \begin{lemma}[Mixed squares of one dilated piece]
@@ -55,27 +58,21 @@
     \uses{def:area_law_mixed_dyadic_square,thm:area_law_template_dilated_row_displacement}
     For every sampled template piece $S_a$ of diameter at most $s_0$,
     every integer $j\ge0$, and $u=2^k$,
-    \begin{align}
+    \begin{align*}
         u|M_k((S_a)_j)|\le24(s_0+j+u).
-    \end{align}
+    \end{align*}
     This is the single-piece mixed-square bound in the proof of
     \cite[Lemma~9.4]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_template_dilated_row_displacement}
-    In an interior block of $u$ rows, every row of $(S_a)_j$ is nonempty.
-    Moving an inside site and the two endpoints of a reference row by at most $u$
-    shows that any mixed square has column index within $2$ of an endpoint's
-    column index, leaving at most $10$ columns in each interior row block.
-    In the first and last occupied row blocks, every mixed square meets the
-    bounding box of $(S_a)_j$. If $N_x$ and $N_y$ denote the numbers of column
-    and row blocks meeting this bounding box, then
-    \begin{align}
-        |M_k((S_a)_j)| & \le2N_x+10N_y, \\
-        uN_x,\ uN_y    & \le2s_0+2j+2u,
-    \end{align}
-    which gives the stated bound (and when $S_a$ is empty, $M_k((S_a)_j)$ is
-    empty).
+    Over an interior block of $u$ rows the ends of the rows of $(S_a)_j$ move by at most $u$, so mixed squares lie within $2$
+    columns of an end of one row: at most $10$ columns. With $N_x$ column and $N_y$ row blocks that meet the bounding box, the two
+    extreme blocks add $2N_x$:
+    \begin{align*}
+    |M_k((S_a)_j)| & \le2N_x+10N_y, \\
+    uN_x,\ uN_y & \le2s_0+2j+2u.
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Mixed squares of a template and its shell]
@@ -87,22 +84,20 @@
     \leanok
     \uses{thm:area_law_template_piece_mixed_count,thm:area_law_mixed_dyadic_boolean}
     Let $T$ be a template with $N_0$ pieces. For every $j\ge0$,
-    \begin{align}
+    \begin{align*}
         u|M_k(T_j)|\le24N_0(s_0+j+u).
-    \end{align}
+    \end{align*}
     If $C_{\rm tpl}\ge24$ and $0\le j\le s_0$, then
-    \begin{align}
+    \begin{align*}
         u|M_k(T)|              & \le n+24N_0u, \\
         u|M_k(T_j)|            & \le2n+24N_0u, \\
         u|M_k(T_j\setminus T)| & \le3n+48N_0u.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_template_piece_mixed_count,thm:area_law_mixed_dyadic_boolean}
-    Integer dilation commutes with the finite union of sampled
-    pieces. Summing the single-piece mixed-square bounds and using
-    $24N_0(s_0+1)\le n$ gives the bounds for $T$ and $T_j$; the bound for
-    $T_j\setminus T$ follows by subadditivity.
+    Dilation commutes with unions. Sum the single-piece bounds, with $24N_0(s_0+1)\le n$, and use subadditivity
+    for the shell.
 \end{proof}
 
 \begin{lemma}[Selected shell squares below the cap]
@@ -116,10 +111,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_capped_mixed_parents,thm:area_law_template_shell_mixed_count}
-    Each selected square at level $k<K$ has a mixed parent at level $k+1$, and
-    each parent has four children, so $uN_k\le2(2u)|M_{k+1}(T_j\setminus T)|$.
-    The shell mixed-square bound and $24N_0u\le n$ give
-    $uN_k\le2(3n+96N_0u)\le14n$.
+    A selected square below the cap has a mixed parent, with four children. As $24N_0u\le n$,
+    $uN_k\le2(2u)|M_{k+1}(T_j\setminus T)|\le2(3n+96N_0u)\le14n$.
 \end{proof}
 
 \begin{lemma}[Selected core squares at and below the cap]
@@ -131,22 +124,21 @@
     Let $T$ be a template with $C_{\rm tpl}\ge24$, and suppose
     $2^K\le s_0<2^{K+1}$. Write $N_k$ for the number of selected squares
     of side $2^k$ in the capped partition of $T$. Then
-    \begin{align}
+    \begin{align*}
         2^K N_K & \le18n,             \\
         2^k N_k & \le4n \qquad (k<K).
-    \end{align}
-    This establishes the core-covering counts in the proof of Lemma~9.4.
+    \end{align*}
+    These are the core-covering counts in the proof of
+    \cite[Lemma~9.4]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_template_area,thm:area_law_capped_dyadic_partition,thm:area_law_capped_mixed_parents,thm:area_law_template_shell_mixed_count}
-    The selected squares at the cap $K$ are pairwise disjoint inside $T$, so
-    $4^K N_K\le |T|\le9ns_0\le18n2^K$.
-    For $k<K$, every selected square has a mixed parent with four children, and
-    $2^{k+1}\le2^K\le s_0$, so
-    \begin{align}
+    At the cap the squares are disjoint in $T$, so $4^K N_K\le |T|\le9ns_0\le18n2^K$. For $k<K$ they have mixed
+    parents with four children, and
+    \begin{align*}
         2^k N_k
          & \le2\bigl(2^{k+1}|M_{k+1}(T)|\bigr)   \\
          & \le2\bigl(n+24N_0 2^{k+1}\bigr)\le4n,
-    \end{align}
-    using $24N_0s_0\le n$.
+    \end{align*}
+    as $24N_0s_0\le n$.
 \end{proof}

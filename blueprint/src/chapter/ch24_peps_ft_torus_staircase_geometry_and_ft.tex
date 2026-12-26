@@ -1,6 +1,10 @@
 \subsection{Staircase patch geometry}
 \label{subsec:peps_torus_staircase_patch_geometry}
 
+\begin{tntensors}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+
 \begin{definition}[Horizontal staircase patch and its corner]
     \label{def:peps_horizontal_staircase_patch}
     \lean{TNLean.PEPS.horizontalStaircasePatch}
@@ -11,13 +15,9 @@
     \lean{TNLean.PEPS.horizontalStaircaseCompletedCorner}
     \leanok
     \uses{def:peps_torus_geometry_translation}
-    For the cyclic rectangles used in the staircase chaining and
-    corner-stripping step of
-    \cite[proof sketch, lines~2320--2445]{Molnar2018NormalPEPS}, fix a
-    horizontal reference edge and write the staircase corner as
-    $s=(a,b)$ and $I(u,v)=\{t\mid u\le t<v\}$. The two end windows, their end
-    pair $S$, the staircase patch $P$, the corner $C$, and the completed
-    $L\times K$ corner $\widehat C$ are
+    Let $s=(a,b)$ be the staircase corner of \cite[proof sketch, lines~2320--2445]{Molnar2018NormalPEPS} and
+    $I(u,v)=\{t\mid u\le t<v\}$. The two end windows, their end
+    pair $S$, the corner $C$, the completed $L\times K$ corner $\widehat C$, and the staircase patch $P$ are
     \begin{align}
         W_{\mathrm{left}}
                    & =I(a,a+L)\times I(b,b+K),
@@ -35,6 +35,13 @@
         \cup(I(a,a+L)\times I(b,b+2K-1)).
         \notag
     \end{align}
+    For $L=2$ and $K=3$, with the horizontal reference edge in red:
+    \begin{tnmath}
+        \[ \tn[lattice]{ W_{\mathrm{left}} : region, red, label=left \on (1,1)..(2,3) \\ W_{\mathrm{right}} : region, blue, label=right \on (3,3)..(4,5) \\ C : region, orange, label=left \on (1,4)..(2,5) \\
+                \sites{4}{6} \\ \wire (2,3), (3,3) : red, heavy \\ "$a$" \at (1,0) \\ "$b$" \at (0,1) }
+            \qquad\qquad
+            \tn[lattice]{ S : region, gray, label=left \on (1,1)..(2,3), (3,3)..(4,5) \\ \widehat C : region, orange, label=left \on (1,4)..(2,6) \\ \sites{4}{6} \\ \wire (2,3), (3,3) : red, heavy \\ "$a$" \at (1,0) \\ "$b$" \at (0,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The staircase end windows are disjoint]
@@ -63,9 +70,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    By Definition~\ref{def:peps_horizontal_staircase_patch}, each of
-    $W_{\mathrm{left}}$, $W_{\mathrm{right}}$, and $\widehat C$ is an
-    $L\times K$ cyclic rectangle.
+    All three are $L\times K$ cyclic rectangles.
 \end{proof}
 
 \begin{lemma}[Patch decomposition by the end pair and the corner]
@@ -77,7 +82,6 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    Under $2L\le W$ and $2K\le H$, expanding the coordinate intervals of
-    Definition~\ref{def:peps_horizontal_staircase_patch} shows
-    $P=W_{\mathrm{left}}\cup W_{\mathrm{right}}\cup C=S\cup C$.
+    The second factor of $P$ is $W_{\mathrm{left}}\cup C$; the first is $W_{\mathrm{right}}$ and the row $b+K-1$ of
+    $W_{\mathrm{left}}$ with~$C$.
 \end{proof}

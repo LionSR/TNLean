@@ -104,7 +104,7 @@ clauses (i)-(iii); data file §3.1): the stacked product compresses onto the sin
 def fibOneOne_compression :
     MultiBlockCompression fibOneOneStack oneSlot (fun _ : Unit => fibOne) :=
   .ofRingFusionTensors goldenToComplex 2 rfl (mulGoldenTensor fibOneGolden fibOneGolden)
-    (mulTensor_complexOfGolden _ _) (fun _ => fibOneGolden) (fun _ _ => rfl)
+    (mulTensor_complexOfRing _ _ _) (fun _ => fibOneGolden) (fun _ _ => rfl)
     (fun _ => fibOneOneRight) (fun _ => fibOneOneLeft) 1 (by simp)
     (by decide_sparse) (by decide_sparse)
 
@@ -142,7 +142,7 @@ clauses (i)-(iii); data file §3.2): the stacked product compresses onto the sin
 def fibOneTau_compression :
     MultiBlockCompression fibOneTauStack oneSlot (fun _ : Unit => fibTau) :=
   .ofRingFusionTensors goldenToComplex 3 rfl (mulGoldenTensor fibOneGolden fibTauGolden)
-    (mulTensor_complexOfGolden _ _) (fun _ => fibTauGolden) (fun _ _ => rfl)
+    (mulTensor_complexOfRing _ _ _) (fun _ => fibTauGolden) (fun _ _ => rfl)
     (fun _ => fibOneTauRight) (fun _ => fibOneTauLeft) 1 (by simp)
     (by decide_sparse) (by decide_sparse)
 
@@ -180,7 +180,7 @@ clauses (i)-(iii); data file §3.3): the stacked product compresses onto the sin
 def fibTauOne_compression :
     MultiBlockCompression fibTauOneStack oneSlot (fun _ : Unit => fibTau) :=
   .ofRingFusionTensors goldenToComplex 3 rfl (mulGoldenTensor fibTauGolden fibOneGolden)
-    (mulTensor_complexOfGolden _ _) (fun _ => fibTauGolden) (fun _ _ => rfl)
+    (mulTensor_complexOfRing _ _ _) (fun _ => fibTauGolden) (fun _ _ => rfl)
     (fun _ => fibTauOneRight) (fun _ => fibTauOneLeft) 1 (by simp)
     (by decide_sparse) (by decide_sparse)
 

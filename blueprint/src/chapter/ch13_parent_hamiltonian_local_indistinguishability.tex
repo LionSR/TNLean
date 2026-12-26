@@ -17,6 +17,11 @@ Throughout, $\|\cdot\|$ is the operator norm, $G_N(A)$ is the space of
 open-chain vectors of $A$ on $N$ sites, and the kernel projection of a
 Hermitian matrix is the orthogonal projection onto its kernel.
 
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{O}{gate, orange}                       % an observable
+\end{tntensors}
+
 \section{Open intervals}
 
 \begin{lemma}[Trace coefficient of a compression]
@@ -53,19 +58,16 @@ Hermitian matrix is the orthogonal projection onto its kernel.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:primitive_insertion_transfer_limit,thm:primitive_fnw_remainder_power}
-    Write $E_X(Y)=B(X^{\mathsf T}\otimes Y)B^*$ with
-    $B_{a,(\sigma,b)}=(A^\sigma)_{ab}$. Since $BB^*=E^n(\Id)$, one has
-    $\|E_X\|\leq\|E^n(\Id)\|\,\|X\|$, and $\|E^n\|$ is bounded uniformly in $n$.
-    With $P_\rho(Y)=\tr(Y)\rho/\tr\rho$ there is $c_1$ such that
-    $\|E^n-P_\rho\|\leq c_1r^n$ for all $n\geq0$. From
-    $P_\rho E_XP_\rho=\eta_A(X)P_\rho$ it follows that
+    As $E_X(Y)=B(X^{\mathsf T}\otimes Y)B^*$ with $B_{a,(\sigma,b)}=(A^\sigma)_{ab}$ and $BB^*=E^n(\Id)$,
+    $\|E_X\|\leq\|E^n(\Id)\|\,\|X\|$, and $\|E^n\|$ is bounded uniformly in $n$. With $P_\rho(Y)=\tr(Y)\rho/\tr\rho$ one has
+    $\|E^n-P_\rho\|\leq c_1r^n$ for all $n\geq0$. As $P_\rho E_XP_\rho=\eta_A(X)P_\rho$,
     $|\eta_A(X)|\leq\|P_\rho\|\,\|E_X\|$ and
     \begin{align}
         E^mE_XE^{m'}-\eta_A(X)E^{m+n+m'}
          & =(E^m-P_\rho)E_XE^{m'}+P_\rho E_X(E^{m'}-P_\rho) \notag \\
-         & \quad-\eta_A(X)(E^{m+n+m'}-P_\rho). \notag
+         & \quad-\eta_A(X)(E^{m+n+m'}-P_\rho), \notag
     \end{align}
-    Each of the three terms is at most a constant times $r^l\|X\|$.
+    where each term is at most a constant times $r^l\|X\|$.
 \end{proof}
 
 \begin{theorem}[Local indistinguishability on an open interval]
@@ -89,22 +91,20 @@ Hermitian matrix is the orthogonal projection onto its kernel.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:compression_trace_coefficient,lem:insertion_exponential_decoupling,thm:primitive_insertion_boundary_identity,thm:injective_boundary_compression_norm,thm:primitive_ground_space_map_eventual_inverse_gram_bound}
-    A gauge and a scalar make $A$ a normalized primitive tensor with positive
-    definite invariant matrix and leave $G_N(A)$ unchanged. Let $\Gamma_N$ be the
-    boundary map, $N=m+n+m'$. Then $\Gamma_N^*\Gamma_N=\mathcal R(E^N)$ and
-    $\Gamma_N^*O\Gamma_N=\mathcal R(E^mE_OE^{m'})$, where the reshuffling
-    $\mathcal R$ satisfies $\|\mathcal R(\Phi)\|\leq D^{3/2}\|\Phi\|$. There is
-    $N_0$ such that for $N\geq N_0$ the map $\Gamma_N$ is injective and
-    $\|(\Gamma_N^*\Gamma_N)^{-1}\|\leq\kappa$, with $\kappa$ independent of $N$,
-    so that
+    A gauge and a scalar, which preserve $G_N(A)$, make $A$ normalized and primitive with invariant matrix $\rho>0$. For the boundary map
+    $\Gamma_N$, $N=m+n+m'$, $\Gamma_N^*\Gamma_N=\mathcal R(E^N)$ and $\Gamma_N^*O\Gamma_N=\mathcal R(E^mE_OE^{m'})$,
+    \begin{tnmath}
+        \[ E^mE_OE^{m'} = \tn{ A : down & \cdots & A : down & A : down & \cdots & A : down & A : down & \cdots & A : down \\ | & & | & O : wide=3 & & & | & & | \\ \bar A : up & \cdots & \bar A : up & \bar A : up & \cdots & \bar A : up & \bar A : up & \cdots & \bar A : up \\ m : brace, below \on (1,1)..(3,1) \\ n : brace, below \on (4,1)..(6,1) \\ m' : brace, below \on (7,1)..(9,1) }, \]
+    \end{tnmath}
+    with $\|\mathcal R(\Phi)\|\leq D^{3/2}\|\Phi\|$. For $N\geq N_0$ the map $\Gamma_N$ is injective with
+    $\|(\Gamma_N^*\Gamma_N)^{-1}\|\leq\kappa$ independently of $N$, so
     \begin{align}
         \|POP-\eta_A(O)P\|
          & \leq\kappa\|\Gamma_N^*O\Gamma_N-\eta_A(O)\Gamma_N^*\Gamma_N\|
-        \leq\kappa D^{3/2}C'r^l\|O\|. \notag
+        \leq\kappa D^{3/2}C'r^l\|O\| \notag
     \end{align}
-    Lemma~\ref{lem:compression_trace_coefficient} replaces $\eta_A(O)$ by
-    $\Tr(PO)/\Tr P$. For $N<N_0$ one has $l<N_0$, and the bound $2\|O\|$ is at most
-    $2r^{-N_0}r^l\|O\|$.
+    and Lemma~\ref{lem:compression_trace_coefficient} replaces $\eta_A(O)$ by $\Tr(PO)/\Tr P$. For $N<N_0$ also $l<N_0$, and
+    $2\|O\|\leq2r^{-N_0}r^l\|O\|$.
 \end{proof}
 
 \section{The parent Hamiltonian on the ring}
@@ -130,11 +130,8 @@ written $B_u(s)$.
     $H$ is at least $\gamma$, then $\gamma(\Id-P)\leq H$.
 \end{lemma}
 \begin{proof}\leanok
-    A Hermitian matrix $K$ with $HK=0$ and $\Id-K=FH$ for some $F$ is the kernel
-    projection of $H$, and these identities are preserved by $\,\cdot\otimes\Id$.
-    Both traces in the quotient are multiplied by the dimension of the
-    remaining sites, and tensoring with $\Id$ preserves the norm. The last
-    assertion is the spectral bound on the orthogonal complement of $\ker H$.
+    A Hermitian $K$ with $HK=0$ and $\Id-K=FH$ for some $F$ is the kernel projection of $H$. These identities survive
+    $\,\cdot\otimes\Id$, as do the quotient of traces and the norm. For the last claim diagonalize $H$.
 \end{proof}
 
 \begin{lemma}[Arcs of the ring]
@@ -157,11 +154,8 @@ written $B_u(s)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:kernel_projection_placement,thm:ph_tp_block_open_ground_space,thm:parent_hamiltonian_unique_gs}
-    The ball consists of the sites $u-s+j$ with $0\leq j\leq2s$. An interval of
-    $R$ sites starting at $i$ lies in an arc of $W<N$ sites starting at $b$
-    exactly when $i=b+q$ with $q+R\leq W$. The kernels are those of
-    Lemma~\ref{thm:ph_tp_block_open_ground_space} and
-    Theorem~\ref{thm:parent_hamiltonian_unique_gs}.
+    The arc starts at $b=u-s$. An interval of $R$ sites from $i$ lies in it exactly when $i=b+q$ with $q+R\leq W$. For the kernels see
+    Lemma~\ref{thm:ph_tp_block_open_ground_space} and Theorem~\ref{thm:parent_hamiltonian_unique_gs}.
 \end{proof}
 
 \begin{theorem}[Stability hypotheses for the parent Hamiltonian]
@@ -193,39 +187,35 @@ written $B_u(s)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:open_interval_local_indistinguishability,lem:compression_trace_coefficient,lem:kernel_projection_placement,lem:ring_arc_hamiltonian,thm:block_open_gap_all_lengths_simultaneous_injectivity,thm:block_strict_open_windows,thm:parent_hamiltonian_unique_gs}
-    Let $W=2(r+l)+1<N$. The ball $B_u(r)$ is the middle interval of $2r+1$ sites
-    of the arc $B_u(r+l)$, at distance $l$ from both ends. For $W\geq R$ the first
-    bound is~(\ref{eq:li_open_interval}) with $m=m'=l$ and $n=2r+1$, by
-    Lemmas~\ref{lem:kernel_projection_placement} and~\ref{lem:ring_arc_hamiltonian}.
-    For $W<R$ one has $l<R$, and
-    $2\|O\|\leq2\lambda^{-R}\lambda^l\|O\|$ suffices. For $W\geq N$ the projection
-    has rank one, so $POP=(\Tr(PO)/\Tr P)P$.
+    Let $W=2(r+l)+1$. For $R\leq W<N$ use (\ref{eq:li_open_interval}) with $m=m'=l$, $n=2r+1$
+    (Lemmas~\ref{lem:kernel_projection_placement} and~\ref{lem:ring_arc_hamiltonian}). For $W<R$ the left side is at most
+    $2\|O\|\leq2\lambda^{-R}\lambda^l\|O\|$. For $W\geq N$ it is zero, as $P$ has rank one.
 
-    The open-chain and periodic gaps of
-    Lemmas~\ref{thm:block_open_gap_all_lengths_simultaneous_injectivity}
-    and~\ref{thm:block_strict_open_windows} are uniform in the length; take $g_0$
-    to be the smaller one. For $W<R$ both sides of the inequality vanish. The
-    common kernel contains $V^{(N)}(A)\neq0$. A site lies in at most $R$ supports,
-    each term has norm at most one, and the sites at distance $d$ from $x$ are
-    among $x+d$ and $x-d$.
+    Let $g_0$ be the smaller of the uniform gaps of Lemmas~\ref{thm:block_open_gap_all_lengths_simultaneous_injectivity}
+    and~\ref{thm:block_strict_open_windows}. The common kernel contains $V^{(N)}(A)\neq0$. A site lies in at most $R$ supports.
 \end{proof}
 
-\begin{theorem}[Stability of the gap of the parent Hamiltonian]
+\begin{theorem}[Stability of the gap of a parent Hamiltonian]
     \label{thm:parent_ring_gap_stability}
-    \lean{MPSTensor.exists_parentRingInteraction_gap_stability}
+    \lean{MPSTensor.IsParentInteraction.exists_gap_stability,
+        MPSTensor.exists_parentRingInteraction_gap_stability}
     \leanok
     \uses{def:parent_hamiltonian,def:l_blk_injective}
     Let $A$ have bond dimension $D\geq1$ and be injective after blocking $S\geq1$
-    sites, let $R\geq S+1$, and let $f:\N\to[0,\infty)$ decay faster than every
+    sites, let $R\geq S+1$, and let $h$ be a parent interaction, that is, a
+    positive semidefinite operator on $R$ sites with kernel $G_R(A)$. Let
+    $f:\N\to[0,\infty)$ decay faster than every
     power, that is, $\sup_r(r+1)^qf(r)<\infty$ for every $q\in\N$. There are
-    $J_0,\delta>0$ with the following
-    property. Let $H$ be the parent Hamiltonian of range $R$ on the
+    $J_0,\delta>0$, depending on $A$, $R$, $h$ and $f$, with the following
+    property. Let $H$ be the sum of the translates of $h$ on the
     ring of $N\geq R$ sites, and let $W=\sum_{u,r}W_{u,r}$ with Hermitian
     operators $W_{u,r}$ on $B_u(r)$ of norm at most $Jf(r)$, where
     $0\leq J\leq J_0$. Then $H+W$ has a nondegenerate ground state and a gap at
     least $\delta$ above it.
 
-    For rapidly decaying perturbations, this is the corollary to the theorem on
+    This is the statement of \cite[lines~2247--2250]{Cirac2021Matrix}, where the
+    kernel of the local terms is $G_R(A)$ and the terms are otherwise arbitrary.
+    For rapidly decaying perturbations, it is the corollary to the theorem on
     LTQO for injective MPS in the appendix of~\cite{Cirac2013Robustness}. That
     corollary is stated for arbitrary
     quasi-local perturbations, and the stability theorem
@@ -235,12 +225,10 @@ written $B_u(s)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:parent_ring_stability_hypotheses,thm:parent_hamiltonian_unique_gs}
-    By Theorem~\ref{thm:parent_ring_stability_hypotheses}, $H$ satisfies the
-    hypotheses of the stability theorem of~\cite{Michalakis2013Stability} with
-    constants independent of $N$, and its kernel is the line spanned by
-    $V^{(N)}(A)$. The stability theorem for a nondegenerate ground
-    state~\cite[``Stability of a unique gapped ground
-    state'']{QICLean2026Blueprint} gives the claim with $\delta=g_0/4$.
+    Let $\Pi$ project onto $G_R(A)^\perp$. As $\kappa\Pi\leq h\leq c\Pi$ with $\kappa,c>0$, the sums over a region have equal
+    kernels, so Theorem~\ref{thm:parent_ring_stability_hypotheses} holds for $h$ with $\kappa g_0$ for $g_0$ and $R\|h\|$ for the norms
+    at one site. As $\ker H=\C V^{(N)}(A)$, the stability theorem of~\cite{Michalakis2013Stability} for a nondegenerate ground
+    state~\cite[``Stability of a unique gapped ground state'']{QICLean2026Blueprint} gives $\delta=\kappa g_0/4$.
 \end{proof}
 
 \section{Several blocks}
@@ -263,14 +251,9 @@ written $B_u(s)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ph_tp_block_open_ground_space,thm:mpv_ne_zero_blk_injective,thm:block_word_span_propagation}
-    Let $Q_1,Q_2$ be the projections onto $G_n(A^1)$ and $G_n(A^2)$. These spaces
-    have zero intersection, so $c=\|Q_1Q_2\|<1$. Take $O=Q_1$. Let
-    $\varphi\in G_{m+n+m'}(A^1)$ and $\psi\in G_{m+n+m'}(A^2)$ be unit vectors;
-    they are fixed by $P$, and by $\Id\otimes Q_1\otimes\Id$ and
-    $\Id\otimes Q_2\otimes\Id$ respectively. Hence the expectation of $O$ is $1$ in
-    $\varphi$ and at most $c$ in absolute value in $\psi$. The compression minus
-    $tP$ has expectations differing by at least $1-c$ in the two vectors, so its
-    norm is at least $\varepsilon=(1-c)/2$.
+    Let $Q_1,Q_2$ project onto $G_n(A^1)$ and $G_n(A^2)$. These have zero intersection, so $c=\|Q_1Q_2\|<1$. Take $O=Q_1$. In unit vectors
+    of $G_{m+n+m'}(A^1)$ and $G_{m+n+m'}(A^2)$, which $P$ fixes, its expectation is $1$ and at most $c$. So $\varepsilon=(1-c)/2$ works for
+    every $t$.
 \end{proof}
 
 \begin{theorem}[Several blocks violate local topological quantum order]
@@ -293,10 +276,7 @@ written $B_u(s)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:block_distinguishing_operator,lem:kernel_projection_placement,thm:ph_tp_block_open_ground_space}
-    The word tuples of some length $S\geq1$ span the product of the matrix
-    algebras; take $R_0=S+1$ and apply
-    Lemma~\ref{lem:block_distinguishing_operator} with $n=2R+1$ and $m=m'=l$. If
-    the opposite inequality held for all balls and operators at scale $M\geq R$,
-    then $\Delta(l)\geq\varepsilon$ for every $1\leq l\leq M$ with
-    $2(R+l)+1<N$. This applies to $l=M$ and contradicts $\Delta(l)\to0$.
+    The word tuples of some length $S\geq1$ span the product algebra; take $R_0=S+1$ and Lemma~\ref{lem:block_distinguishing_operator} with
+    $n=2R+1$, $m=m'=l$. The opposite inequality at scale $M\geq R$ would give $\Delta(l)\geq\varepsilon$ for $1\leq l\leq M$ with
+    $2(R+l)+1<N$, also for $l=M$.
 \end{proof}

@@ -129,7 +129,6 @@ variable {p}
 
 theorem isJointDistribution_twoBondWeight (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     (twoBondWeight p).IsJointDistribution := by
-  have hq : 0 ≤ 1 - p := sub_nonneg.mpr hp1
   refine ⟨fun u v => ?_, ?_⟩
   · unfold twoBondWeight
     split_ifs <;> positivity

@@ -11,19 +11,17 @@ For a finite set $U$ of required interaction labels, let
      & H_D                            & =\sum_{i\in D}H_i.
     \label{eq:mandatory_cluster_part}
 \end{align}
-This is the cluster part of~\cite[``The truncated expansion as an inclusion--exclusion sum'']{QICLean2026Blueprint} with the forbidden
-set equal to $\varnothing$. The normalization below is an auxiliary
-estimate for the interaction-label expansion related to the argument
-of~\cite[lines 1270--1291 and 1935--1968]{Arad2016RigorousRG}.
-It is distinct from the printed spatial approximation estimate, whose
-obstructions are recorded in~\cite{gap:alvv16_cluster_approximation}.
+This is the cluster part of~\cite[``The truncated expansion as an inclusion--exclusion sum'']{QICLean2026Blueprint} with an empty forbidden
+set, for the expansion in interaction labels related
+to~\cite[lines 1270--1291 and 1935--1968]{Arad2016RigorousRG}. The printed
+spatial approximation estimate is another statement, with the obstructions
+in~\cite{gap:alvv16_cluster_approximation}.
 
 \subsection{A normalized tail for an interaction-label cutoff}
 
-The cutoff in this subsection counts interaction labels. It differs from
-both physical-site support and the unrestricted estimate discussed
-in~\cite{gap:alvv16_cluster_approximation}. No positivity of the individual
-interactions is imposed.
+The cutoff in this subsection counts interaction labels, not sites, and is not the
+unrestricted estimate discussed in~\cite{gap:alvv16_cluster_approximation}. The
+individual interactions need not be positive.
 
 \subsection{Physical factors at a cut of the label path}
 
@@ -38,14 +36,14 @@ For a fixed criterion of large components, write
 Every operator in (\ref{eq:retained_allowed_labels}) is a finite sum of
 the existing exact-label coefficients.
 
-These identities use the corrected interaction-label cutoff. A retained
-component of $s$ labels is designated on $s+1$ physical sites; the cutoff
-is not the source's selector based on the minimal physical support of a
-word product. The normalization and error estimate of
-the normalized interaction-label tail on a path
-\cite[``Normalized interaction-label tail on a path'']{QICLean2026Blueprint} are unchanged. The
-Schmidt-rank count and a matrix product operator representation are
-established next.
+A retained component of $s$ labels occupies $s+1$ physical sites. The cutoff is
+the corrected one, in interaction labels, and not the source's selection by the
+minimal physical support of a word; its normalization and error estimate are
+in~\cite[``Normalized interaction-label tail on a path'']{QICLean2026Blueprint}.
+
+\begin{tntensors}
+    \tndeclare{A_0,A_{L-1}}{mpo, gray}
+\end{tntensors}
 
 \begin{lemma}[All cut ranks of the label truncation]
     \label{thm:physical_cluster_all_cut_rank}
@@ -53,7 +51,7 @@ established next.
         ManyBody.ClusterExpansion.operatorSchmidtRank_truncatedExp_nearestNeighbor_le,
         TNLean.MPS.AreaLaw.operatorSchmidtRank_cluster_truncation_all_cuts_le}
     \leanok
-    Let $r\geq1$, $q\geq1$, and let the interactions have the actual
+    Let $r\geq1$, $q\geq1$, and let the interactions have the
     designated nearest-neighbour supports. For every real $\beta$,
     at an interior cut the selected operator satisfies
     \begin{align}
@@ -64,21 +62,12 @@ established next.
     endpoint cuts. No Hermiticity or positivity is required.
 \end{lemma}
 \begin{proof}\leanok
-    In the exact crossing decomposition
+    The exact crossing decomposition
     \cite[``Physical nearest-neighbour crossing decomposition'' and ``Counting crossing label
-        intervals'']{QICLean2026Blueprint}, the product with no
-    crossing component has rank at most one. Each crossing term
-    has rank at most $q^r$: its central factor has this rank
-    \cite[``Two-sided rank of a crossing interval'']{QICLean2026Blueprint},
-    and both exterior factors act on only one side
-    \cite[``Physical support of retained side sums'']{QICLean2026Blueprint}.
-    Subadditivity and
-    submultiplicativity of operator Schmidt rank give the first
-    inequality. For $r\geq1$, $1+(r-1)^2\leq r^2$ and $q^r\geq1$.
-    An endpoint cut has a one-dimensional configuration space on
-    one side. If $q=1$ the whole operator space is one-dimensional;
-    if $r=1$ the crossing family is empty. These observations also
-    cover a chain with one site and no interactions.
+    intervals'']{QICLean2026Blueprint} consists of a product without crossing component, of rank at most one, and at most
+    $(r-1)^2$ terms whose central factor has rank at most $q^r$
+    \cite[``Two-sided rank of a crossing interval'']{QICLean2026Blueprint} and whose exterior factors act on one side
+    \cite[``Physical support of retained side sums'']{QICLean2026Blueprint}. Endpoint cuts have rank at most one.
 \end{proof}
 
 \begin{lemma}[Operator tensors from the actual cut ranks]
@@ -90,21 +79,14 @@ established next.
     dimension $q\geq0$. Let $D\geq1$ and suppose every chain cut
     has operator Schmidt rank at most $D$. Then there exist
     site-dependent matrices $A_v^{s,t}\in\mathbb C^{D\times D}$ such that
-    \begin{align}
-        T_{\sigma,\tau}
-        =\operatorname{tr}\bigl(A_0^{\sigma_0,\tau_0}\cdots
-        A_{L-1}^{\sigma_{L-1},\tau_{L-1}}\bigr).\notag
-    \end{align}
+    \begin{tnmath}
+        \[ T = \tn[trace]{ A_0 & \cdots & A_{L-1} } . \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Pair the two physical indices at each site. At every cut, the
-    resulting coefficient matrix is a row and column permutation
-    of the realigned operator matrix, so the two ranks agree.
-    The open-chain MPS construction therefore supplies actual
-    rectangular tensors of internal dimension at most $D$.
-    Pad these tensors to square matrices, retaining the coefficient
-    because $L\geq1$. Their scalar closing factor is multiplied
-    into the first tensor. This constructs the stated tensors.
+    Pair the two indices at each site. The coefficient matrix at a cut is the realigned operator matrix up to
+    permutations, so the open-chain MPS construction gives rectangular tensors of internal dimension at most $D$. Pad
+    them, and absorb the closing scalar.
 \end{proof}
 
 \begin{lemma}[Open-boundary bond criterion and rank-preserving operations]
@@ -129,14 +111,9 @@ established next.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:operator_chain_from_all_cut_ranks}
-    The paired cut-matrix rank equals the operator Schmidt rank at every
-    internal cut, giving the equivalence with the open-boundary bond criterion.
-    For $L\geq1$ and $D\geq1$, endpoint cuts have operator Schmidt rank at most
-    $1\leq D$, so Lemma~\ref{thm:operator_chain_from_all_cut_ranks} supplies
-    the trace tensors. Taking adjoints of both factors in a minimal Schmidt
-    decomposition preserves the number of summands. Likewise, placing the left
-    and right Schmidt factors along the restricted left and right site maps
-    gives a decomposition of the placed operator with the same number of terms.
+    The operator Schmidt ranks are the ranks of the paired cut matrices, which gives the equivalence; at the endpoints they are at most $1$, so
+    Lemma~\ref{thm:operator_chain_from_all_cut_ranks} gives the trace tensors. Taking adjoints of the factors of a minimal Schmidt decomposition,
+    or placing them, keeps the number of terms.
 \end{proof}
 
 \begin{theorem}[Actual matrix product operator for the corrected truncation]
@@ -147,7 +124,7 @@ established next.
     \uses{thm:physical_cluster_all_cut_rank,thm:operator_chain_from_all_cut_ranks}
     Let $r,q\geq1$, and let $H=\sum_{i=0}^{N-1}H_i$ on $N+1$ sites,
     with each $H_i$ supported on $\{i,i+1\}$. For every real $\beta$,
-    the actual interaction-label truncation $M_r$ has a site-dependent
+    the interaction-label truncation $M_r$ has a site-dependent
     matrix product operator representation of bond dimension $r^2q^r$.
     If, in addition, the terms are Hermitian, $\|H_i\|\leq1$,
     $H\geq\lambda I$, $\beta\geq0$, and $b=2(e^\beta-1)\leq1$, the
@@ -159,19 +136,24 @@ established next.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:physical_cluster_all_cut_rank,thm:operator_chain_from_all_cut_ranks}
-    The chain has $N+1\geq1$ sites and $r^2q^r\geq1$. Apply the
-    constructed all-cut rank estimate and then the preceding tensor
-    construction. Substitute the resulting exact representation in
-    the already proved normalized error bound.
+    Apply Lemma~\ref{thm:physical_cluster_all_cut_rank},
+    Lemma~\ref{thm:operator_chain_from_all_cut_ranks} and the normalized error
+    bound.
 \end{proof}
 
 \subsection{Explicit piecewise signaling tensor}
 
-The preceding representation obtains site-dependent tensors from the
-all-cut operator Schmidt ranks. Following the proof of
-\cite[Theorem on the cluster MPO, lines 1971--2118]{Arad2016RigorousRG},
-we also construct the explicit piecewise finite-bond signaling tensor
-for the interaction-label truncation $M_r$.
+\begin{tntensors}
+    \tndeclare{\rho_I}{gate, blue, wide=3}
+    \tndeclare{\rho_{I'}}{gate, green, wide=2}
+    \tndeclare{A^{(0)}(I),A^{(1)}(I),A^{(2)}(I)}{mpo, blue}
+    \tndeclare{A^{(0)}(I'),A^{(1)}(I')}{mpo, green}
+\end{tntensors}
+
+The tensors above come from ranks. Following the proof of
+\cite[Theorem on the cluster MPO, lines 1971--2118]{Arad2016RigorousRG}, the
+truncation $M_r$ also has an explicit tensor, whose bond index signals the segment
+and the position in it.
 
 \begin{lemma}[Disjoint-segment factorization and local segment tensors]
     \label{lem:cluster_disjoint_segment_expansion}
@@ -216,29 +198,20 @@ for the interaction-label truncation $M_r$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:operator_chain_from_all_cut_ranks}
-    Every connected cluster $C$ of the label path with $1\leq|C|<r$ is a
-    nonempty order interval $\{b,\ldots,b+m-1\}$, whose bond union is the
-    physical segment $I(m+1,b)$ of width $\ell=m+1\in\{2,\ldots,r\}$. Two
-    clusters of a retained label set are disjoint and non-adjacent in the
-    label path if and only if their physical segments are disjoint, giving a
-    bijection between retained label sets and pairwise disjoint segment
-    families. Factoring each exact-label operator across its clusters yields
-    (\ref{eq:ch35_rho_expansion}), and induction over a disjoint family
-    evaluates the commuting product entrywise and gives the prefix
-    recurrence splitting configurations on $\{0,\ldots,m\}$ according to
-    whether site $m$ is uncovered or ends a segment of width
-    $2\leq\ell\leq\min(r,m+1)$.
+    A connected cluster $\{b,\ldots,b+m-1\}$ of the label path, $1\leq m<r$, has the bond union $I(m+1,b)$, and clusters
+    are disjoint and non-adjacent exactly when their segments are disjoint. So the retained label sets are the families of
+    disjoint segments, over which the product factors.
 
-    Across any cut of $\ell\leq r$ sites into $c$ left sites and $\ell-c$
-    right sites, the smaller side satisfies $2\min(c,\ell-c)\leq\ell\leq r$,
-    so the realigned matrix has height or width at most $q^r$ and operator
-    Schmidt rank at most $q^r$. Pairing physical indices at each site as in
-    Lemma~\ref{thm:operator_chain_from_all_cut_ranks} supplies an
-    open-boundary chain with one-dimensional endpoint bonds and internal
-    bond dimensions at most $q^r$; absorbing the scalar cap into the first
-    site and zero-padding into $\mathbb C^{q^r\times q^r}$ yields the
-    matrices $A^{(p)}(I)^{i,j}$ with the required endpoint vanishing and
-    $(0,0)$ contraction.
+    A cut of $\ell\leq r$ sites into $c$ and $\ell-c$ has rank at most $q^{2\min(c,\ell-c)}\leq q^r$. As in
+    Lemma~\ref{thm:operator_chain_from_all_cut_ranks} this gives an open chain; absorb the scalar cap and pad with zeros. On
+    nine sites, for $I=I(3,1)$ and $I'=I(2,6)$,
+    \begin{tnmath}
+        \[ \rho_I\rho_{I'} = \tn[up={0,1,2,3,4,5,6,7,8}]{ | & \rho_I & & & | & | & \rho_{I'} & & | }, \qquad
+            \begin{aligned}
+                \tn{ \rho_I & & } &= \tn{ A^{(0)}(I) : left=0 & A^{(1)}(I) & A^{(2)}(I) : right=0 } , \\
+                \tn{ \rho_{I'} & } &= \tn{ A^{(0)}(I') : left=0 & A^{(1)}(I') : right=0 } .
+            \end{aligned} \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Explicit piecewise signaling tensor for the label truncation]
@@ -288,53 +261,30 @@ for the interaction-label truncation $M_r$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:cluster_disjoint_segment_expansion}
-    Sending $(0,0,\alpha)$ to $(0,0,\alpha)$ and $(\ell,k,\alpha)$
-    ($2\leq\ell\leq r$) to $(\ell-1,k-1,\alpha)$ injects $\Sigma_{r,q}$ into
-    $\{0,\ldots,r-1\}^2\times\{0,\ldots,q^r-1\}$, establishing
-    $|\Sigma_{r,q}|\leq r^2q^r$.
+    One counts $|\Sigma_{r,q}|=\frac{r(r+1)}2q^r\leq r^2q^r$.
 
-    For fixed physical configurations $\sigma,\tau$, pulling the left
-    projector at $a=0$ and right collapse at $a=N$ outside the ordered
-    product reduces the trace contraction to
-    $\sum_{t\in\Sigma_{r,q}}P^{(N+1)}_{(0,0,0),t}$, where
-    $P^{(m)}=\prod_{a=0}^{m-1}B^{(a)}(\sigma_a,\tau_a)$. Let $Z_m$ be the
-    prefix disjoint-segment sum on $\{0,\ldots,m-1\}$ from
-    Lemma~\ref{lem:cluster_disjoint_segment_expansion}. By induction on
-    $0\leq m\leq N+1$, the idle row $P^{(m)}_{(0,0,0),(\ell,k,\alpha)}$
-    equals $\delta_{\alpha,0}$ for $m=0$ and
-    $\delta_{\alpha,0}\delta_{\sigma_{m-1},\tau_{m-1}}Z_{m-1}$ for $m\geq1$
-    when $\ell=k=0$; when $2\leq\ell\leq r$, it equals $Z_{m-k}$ times the
-    $(0,\alpha)$ entry of
-    $\prod_{p=0}^{k-1}A^{(p)}(I(\ell,m-k))^{\sigma_{m-k+p},\tau_{m-k+p}}$ if
-    $k\leq m$ and $m-k+\ell\leq N+1$, and $0$ otherwise. At each step, the
-    sum over finished states ($k_1=\ell_1$, $\alpha_1=0$) equals $Z_m$ by
-    the prefix recurrence of Lemma~\ref{lem:cluster_disjoint_segment_expansion},
-    while the three nonzero cases of (\ref{eq:ch35_explicit_atensor})
-    advance empty sites, start new segments using the left-boundary
-    vanishing of $A^{(0)}(I)$, and extend active segments by matrix
-    multiplication in $\alpha$.
+    Let $P^{(m)}=\prod_{a=0}^{m-1}B^{(a)}(\sigma_a,\tau_a)$, and let $Z_m$ be the $(\sigma,\tau)$ entry of the sum
+    (\ref{eq:ch35_rho_expansion}) over the segments in $\{0,\ldots,m-1\}$. By induction on $m$,
+    $P^{(m)}_{(0,0,0),(0,0,\alpha)}$ is $\delta_{\alpha,0}$ for $m=0$ and
+    $\delta_{\alpha,0}\delta_{\sigma_{m-1},\tau_{m-1}}Z_{m-1}$ for $m\geq1$, and for $2\leq\ell\leq r$ the entry $P^{(m)}_{(0,0,0),(\ell,k,\alpha)}$ is $Z_{m-k}$ times the $(0,\alpha)$ entry of
+    $\prod_{p=0}^{k-1}A^{(p)}(I(\ell,m-k))^{\sigma_{m-k+p},\tau_{m-k+p}}$ if $k\leq m$ and $m-k+\ell\leq N+1$, and $0$
+    otherwise: (\ref{eq:ch35_explicit_atensor}) extends a segment, starts one or passes an empty site, and the finished states
+    ($k=\ell$) add up to $Z_m$, as site $m-1$ is uncovered or ends a segment.
 
-    At $m=N+1$, every unfinished active state ($k<\ell$) fails
-    $N+1-k+\ell\leq N+1$, and every finished state with $\alpha\neq0$
-    vanishes by the right-boundary condition of $A^{(\ell-1)}(I)$. Hence
-    $\sum_t P^{(N+1)}_{(0,0,0),t}=Z_{N+1}=(M_r)_{\sigma,\tau}$ by
-    (\ref{eq:ch35_rho_expansion}). Finally, reindexing $\Sigma_{r,q}$ onto
-    $\{0,\ldots,|\Sigma_{r,q}|-1\}$ and zero-padding to dimension $r^2q^r$
-    preserves nonempty matrix products and traces.
+    At $m=N+1$ no unfinished state satisfies $N+1-k+\ell\leq N+1$, so the trace contraction is
+    $\sum_{t\in\Sigma_{r,q}}P^{(N+1)}_{(0,0,0),t}=Z_{N+1}=(M_r)_{\sigma,\tau}$.
 \end{proof}
 
 Theorems~\ref{thm:physical_cluster_label_mpo} and
-\ref{thm:explicit_cluster_signaling_mpo} are corrected interaction-label
-theorems related to
+\ref{thm:explicit_cluster_signaling_mpo} replace
 \cite[Theorems on cluster approximation and representation, lines 1270--1303 and 1971--2118]{Arad2016RigorousRG}.
-The printed physical-support approximation remains false, and the minimal
-physical-support selector fails every chain-length-independent bond bound
-(Theorem~\ref{thm:physical_support_cluster_counterexample}); these
-counterexamples, the distinction between label count and minimal physical
-support, and the coordinate correction $a-k_1$ in the first case of
-(\ref{eq:ch35_explicit_atensor}) are recorded in
-\cite{gap:alvv16_cluster_approximation}.
-Neither result asserts the source's computational running-time bound.
+As printed, with the minimal physical support of a word in place of the number of
+labels, the approximation is false
+(Lemma~\ref{lem:printed_cluster_approximation_false}) and no bond bound is
+independent of the chain length
+(Theorem~\ref{thm:physical_support_cluster_counterexample}); see
+\cite{gap:alvv16_cluster_approximation}, also for the coordinate $a-k_1$ in the first
+case of (\ref{eq:ch35_explicit_atensor}).
 
 \begin{definition}[Minimal physical-support cluster truncation and negative-swap chain]
     \label{def:physical_support_cluster_truncation}
@@ -371,6 +321,23 @@ Neither result asserts the source's computational running-time bound.
     $\{2k,\dots,4k-1\}$.
 \end{definition}
 
+\begin{lemma}[Failure of the printed cluster approximation]
+    \label{lem:printed_cluster_approximation_false}
+    \lean{TNLean.MPS.AreaLaw.zeroZeroChain,
+        TNLean.MPS.AreaLaw.printed_cluster_approximation_lt_error}
+    \leanok
+    \uses{def:physical_support_cluster_truncation}
+    On two qubits let $H=|00\rangle\langle00|$, and let $\beta=\log(11/10)$ and $r=2$. Then
+    $0<\beta<\log2$ and
+    \begin{align*}
+        \|e^{-\beta H}-M_r^{\mathrm{phys}}(\beta)\|>\exp\bigl(2^2(e^\beta-1)^r\bigr)-1.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Every nonempty word equals $H$, which acts on both sites, so $M_r^{\mathrm{phys}}(\beta)=\Id$. The norm is at least
+    $1-e^{-\beta}=1/11$, while the right side is $e^{1/25}-1\le1/24$.
+\end{proof}
+
 \begin{theorem}[Unbounded operator Schmidt rank for the minimal physical-support selector]
     \label{thm:physical_support_cluster_counterexample}
     \lean{TNLean.MPS.AreaLaw.negSwapInteraction_properties,
@@ -398,27 +365,15 @@ Neither result asserts the source's computational running-time bound.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:physical_support_cluster_truncation}
-    Adjacent transpositions $(i,i+1)$ are involutive, so $h_i=-P_{(i,i+1)}$ is
-    Hermitian, unitary (hence of norm at most $1$), and supported on
-    $\{i,i+1\}$. Every word $w$ of length $m$ evaluates to
-    $(-1)^m P_{\pi(w)}$, so the coefficient $(-\beta)^m(-1)^m/m!=\beta^m/m!$
-    is strictly positive. For each $s\in\{0,\dots,k\}$, define the even-site
-    long-range matching $\pi_s=\prod_{j=0}^{s-1}(2j,2k+2j)$. Because every
-    site moved by $\pi_s$ is even, $\operatorname{supp}_{\mathrm{phys}}(P_{\pi_s})$
-    is a subset of the even sites—an independent set of the path graph—so
-    every connected component has size $1<r$, and $\pi_s$ is realized by a
-    finite word of adjacent transpositions. Test the realigned middle-cut
-    matrix on the $k+1$ row pairs $(\sigma_L(s),0)$ and column pairs
-    $(0,\sigma_L(t))$ ($0\le s,t\le k$), where $\sigma_L(s)$ places $1$ on the
-    first $s$ even sites $\{0,2,\dots,2(s-1)\}$ of a half-chain and $0$
-    elsewhere. Every permutation matrix preserves the Hamming weight (number
-    of nonzero sites) of a configuration, so the $(s,t)$ entry vanishes
-    whenever $s\neq t$; on the diagonal $s=t$, the matching $\pi_s$ maps
-    $(\sigma_L(s),0)$ to $(0,\sigma_L(s))$ and contributes a strictly positive
-    term with nonnegative contributions from all other words. This yields a
-    $(k+1)\times(k+1)$ strictly positive diagonal submatrix of the realigned
-    middle-cut matrix, proving (\ref{eq:ch35_phys_support_osr_lb}). Realigning
-    a periodic trace contraction of bond dimension $D$ factors through $D^2$
-    pairs of boundary indices across the cut, bounding its operator Schmidt
-    rank by $D^2$, and setting $k=D^2$ gives $D^2+1\le D^2$, a contradiction.
+    A word $w$ of length $m$ contributes $\frac{\beta^m}{m!}P_{\pi(w)}$, so nothing cancels. Let
+    $\pi_s=\prod_{j=0}^{s-1}(2j,2k+2j)$, $0\le s\le k$; for $k=s=2$,
+    \begin{tnmath}
+        \[ P_{\pi_2} = \tn[up={0,1,2,3,4,5,6,7}]{ : perm={5,2,7,4,1,6,3,8} & & & & & & & \\ : cut \on (4.5,.3)..(4.5,1.7) } \]
+    \end{tnmath}
+    As $\pi_s$ moves only even sites, the components of its support have size $1<r$, and its words are kept.
+
+    Let $\sigma_L(s)$ be $1$ on the first $s$ even sites of a half-chain and $0$ elsewhere. In the realigned middle-cut matrix the
+    entry in row $(\sigma_L(s),0)$ and column $(0,\sigma_L(t))$ is positive for $s=t$, as $\pi_s$ maps one to the other, and zero
+    for $s\neq t$, as permutations preserve the number of nonzero sites. So the rank is at least $k+1$, while bond dimension $D$
+    allows at most $D^2$; take $k=D^2$.
 \end{proof}

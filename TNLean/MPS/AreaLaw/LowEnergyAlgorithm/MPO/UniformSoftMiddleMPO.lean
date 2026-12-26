@@ -16,11 +16,8 @@ import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import TNLean.MPS.Operator.Periodic.TraceChainHermitian
 import QICLean.Spectral.Filter.SoftTruncationHeatExpansion
 import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import QICLean.Algebra.Polynomial.MatrixPolynomialDegree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
-import TNLean.Algebra.RegionTensorCoordinates
-import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
@@ -94,9 +91,9 @@ private theorem exists_native_heat_atom_mpo {N q l r order : ℕ}
       (Ψ.term i) {i.castSucc, i.succ} :=
     ManyBody.BondInteraction.term_mem_supportedOperators_chainBond Ψ i
   have hgb (i : Fin N) : 0 ≤ Ψ.term i ∧ Ψ.term i ≤ 1 :=
-    ⟨ManyBody.Interaction.restrict_term_nonneg (h0 i),
-      ManyBody.Interaction.restrict_term_le_one (h1 i)⟩
-  have hsumg : (∑ i, Ψ.term i) = A := ManyBody.Interaction.hamiltonian_restrict Φ _
+    ⟨ManyBody.LocalInteraction.restrict_term_nonneg (h0 i),
+      ManyBody.LocalInteraction.restrict_term_le_one (h1 i)⟩
+  have hsumg : (∑ i, Ψ.term i) = A := ManyBody.LocalInteraction.hamiltonian_restrict Φ _
   have hA : A.IsHermitian := by
     rw [← hsumg]
     exact isHermitian_sum _ (fun i _ ↦ (hgb i).1.posSemidef.isHermitian)
@@ -534,77 +531,6 @@ theorem exists_traceChainOperator_changingRegionalMiddleFactor
       A C a ha fixedRow fixedCol b hb outsideRow outsideCol
   rw [hA] at hentry
   exact ⟨Cnew, Anew, hentry.trans htrace⟩
-
-/-- The same prescribed changing-region family has trace presentations at
-exactly the original virtual dimensions. Its cardinality and decomposition
-for every later exterior family are the canonical regional ones. The middle
-family is not chosen again. Supporting ALVV, arXiv:1602.08828v2,
-Proposition 5.7, lines 1332–1333, as an explicit trace-algebra consequence. -/
-theorem changingRegionalMiddleFamily_trace_and_global_decomposition
-    {T q c d u v : ℕ} {ι : Type*} [Fintype ι]
-    (hq : 0 < q) (hcd : c ≤ d) (hd : d ≤ T) (huv : u ≤ v) (hv : v ≤ T)
-    (hover : max c u ≤ min d v)
-    (V : ι → Matrix (ManyBody.RegionConfig (fun _ : Fin T ↦ Fin q) (interval T c d))
-      (ManyBody.RegionConfig (fun _ : Fin T ↦ Fin q) (interval T c d)) ℂ)
-    (D : ι → ℕ)
-    (hV : ∀ t, let eE := intervalShiftOrderIso hcd hd
-      ∃ C : Matrix (Fin (D t)) (Fin (D t)) ℂ,
-      ∃ A : Fin (d - c) → MPOTensor q (D t),
-        (V t).submatrix (fun σ z ↦ σ (eE.symm z))
-          (fun σ z ↦ σ (eE.symm z)) = MPOTensor.traceChainOperator A C) :
-    let β := fun _ : Fin T ↦ Fin q
-    let E := interval T c d
-    let J := interval T u v
-    let A := E \ J
-    let B := J \ E
-    let I := ι × (ManyBody.RegionConfig β A × ManyBody.RegionConfig β A) ×
-      (ManyBody.RegionConfig β B × ManyBody.RegionConfig β B)
-    let W := changingRegionalMiddleFamily β E J V
-    let eJ := intervalShiftOrderIso huv hv
-    Fintype.card I = Fintype.card ι * q ^ (2 * A.card + 2 * B.card) ∧
-      (∀ r : I, ∃ Cnew : Matrix (Fin (D r.1)) (Fin (D r.1)) ℂ,
-        ∃ Anew : Fin (v - u) → MPOTensor q (D r.1),
-          (W r).submatrix (fun σ z ↦ σ (eJ.symm z))
-            (fun σ z ↦ σ (eJ.symm z)) = MPOTensor.traceChainOperator Anew Cnew) ∧
-      ∀ M : ι → Matrix (ManyBody.ComplConfig β E)
-          (ManyBody.ComplConfig β E) ℂ,
-        ∃ Mnew : I → Matrix (ManyBody.ComplConfig β J)
-            (ManyBody.ComplConfig β J) ℂ,
-          (∑ t, M t ⊗ₖ V t).submatrix
-            ((ManyBody.cutEquiv β E).trans (Equiv.prodComm _ _))
-            ((ManyBody.cutEquiv β E).trans (Equiv.prodComm _ _)) =
-          (∑ r, Mnew r ⊗ₖ W r).submatrix
-            ((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _))
-            ((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _)) := by
-  let β := fun _ : Fin T ↦ Fin q
-  let E := interval T c d
-  let J := interval T u v
-  let A := E \ J
-  let B := J \ E
-  let I := ι × (ManyBody.RegionConfig β A × ManyBody.RegionConfig β A) ×
-    (ManyBody.RegionConfig β B × ManyBody.RegionConfig β B)
-  let W := changingRegionalMiddleFamily β E J V
-  let eJ := intervalShiftOrderIso huv hv
-  have hcard := card_changingRegionalMiddleFamily_index (ι := ι) (q := q) E J
-  have hW : ∀ r : I, ∃ Cnew : Matrix (Fin (D r.1)) (Fin (D r.1)) ℂ,
-      ∃ Anew : Fin (v - u) → MPOTensor q (D r.1),
-        (W r).submatrix (fun σ z ↦ σ (eJ.symm z))
-          (fun σ z ↦ σ (eJ.symm z)) = MPOTensor.traceChainOperator Anew Cnew := by
-    intro r
-    obtain ⟨Cnew, Anew, hfactor⟩ :=
-      exists_traceChainOperator_changingRegionalMiddleFactor hq hcd hd huv hv hover
-        (V r.1) (hV r.1) r.2.1.1 r.2.1.2 r.2.2.1 r.2.2.2
-    refine ⟨Cnew, Anew, ?_⟩
-    convert hfactor using 1;
-      (ext σ τ;
-        simp only [W, changingRegionalMiddleFamily, β, E, J, eJ,
-          Matrix.exchangedMiddleFamily, Matrix.exchangedMiddleFactor, Matrix.reindex_apply,
-          Matrix.submatrix_apply, Matrix.kroneckerMap_apply, Matrix.single_apply,
-          Equiv.symm_symm];
-        split_ifs <;> rfl)
-  refine ⟨hcard, hW, ?_⟩
-  intro M
-  exact exists_changingRegional_exterior_family β E J V M
 
 end TNLean.MPS.AreaLaw
 

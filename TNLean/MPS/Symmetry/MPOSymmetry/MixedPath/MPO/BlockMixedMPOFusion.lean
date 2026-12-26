@@ -301,8 +301,6 @@ theorem isBiorthogonalDecomposition_blockMixedMPO (a b : Fin r)
     rfl
   letter p := by
     classical
-    have hInj₀' : ∀ x, Kraus.IsInjective (sectorTensor A₀ x) :=
-      fun x => (isInjective_sectorTensor_iff A₀ x).2 (hInj₀ x)
     have hInj₁' : ∀ x, Kraus.IsInjective (sectorTensor A₁ x) :=
       fun x => (isInjective_sectorTensor_iff A₁ x).2 (hInj₁ x)
     have hSpan₀ := wordTupleSpanTop_sectorTensor A₀ hInj₀

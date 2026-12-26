@@ -4,7 +4,7 @@ This file provides guidance to AI coding assistants working with code in this re
 
 ## Project Overview
 
-TNLean is a Lean 4 formalization of the mathematics of tensor networks: matrix product states (MPS), their canonical forms and gauge structure, and the theorems that classify them — including the **Fundamental Theorem of Matrix Product States** and **Quantum Wielandt theory**. Built on Mathlib v4.37.0-rc2. The finite-dimensional quantum-channel theory this rests on (following Wolf's *Quantum Channels & Operations*) no longer lives in this repository; it is developed in the companion library [QICLean](https://github.com/LionSR/QICLean), which TNLean depends on. Blueprint diagrams are drawn by the companion package [tenkz](https://github.com/LionSR/tenkz), pinned from `tenkz.toml` and fetched with `python3 scripts/tenkz/fetch_tenkz.py`.
+TNLean is a Lean 4 formalization of the mathematics of tensor networks: matrix product states (MPS), their canonical forms and gauge structure, and the theorems that classify them — including the **Fundamental Theorem of Matrix Product States** and **Quantum Wielandt theory**. Built on Mathlib v4.38.0-rc1. The finite-dimensional quantum-channel theory this rests on (following Wolf's *Quantum Channels & Operations*) no longer lives in this repository; it is developed in the companion library [QICLean](https://github.com/LionSR/QICLean), which TNLean depends on. Blueprint diagrams are drawn by the companion package [tenkz](https://github.com/LionSR/tenkz), pinned from `tenkz.toml` and fetched with `python3 scripts/tenkz/fetch_tenkz.py`.
 
 ## Build Commands
 
@@ -34,12 +34,12 @@ python3 scripts/tenkz/fetch_tenkz.py
 
 ## Lean Toolchain & Dependencies
 
-- **Lean**: v4.37.0-rc2 (pinned in `lean-toolchain`)
-- **Mathlib**: v4.37.0-rc2
+- **Lean**: v4.38.0-rc1 (pinned in `lean-toolchain`)
+- **Mathlib**: v4.38.0-rc1
 - **checkdecls**: Blueprint declaration checker (PatrickMassot/checkdecls)
 - **CSLib**: query-complexity framework for the running-time statements of the
   ground-state algorithm (leanprover/cslib, pinned at the commit that moved it
-  to Lean v4.37.0-rc2; only `Cslib/Algorithms/Lean/Query/` is imported; move
+  to Lean v4.38.0-rc1; only `Cslib/Algorithms/Lean/Query/` is imported; move
   the pin with the next toolchain bump)
 
 ### Lean Options (lakefile.toml)
@@ -102,7 +102,7 @@ before working in that area:
 | [`docs/glossary.md`](docs/glossary.md) | Canonical public predicates, mathematical meanings, source anchors, sanctioned bridges, and caveats |
 | [`docs/pr_review_management.md`](docs/pr_review_management.md) | Rules for reviewing, merging and closing pull requests; where review comments live |
 | [`docs/blueprint_style_guide.md`](docs/blueprint_style_guide.md) | LaTeX conventions, `\lean{}`/`\leanok` tags, notation table, `\uses` rules, blueprint build commands |
-| [`docs/ci-automation.md`](docs/ci-automation.md) | CI workflows, what a pull request does and does not check, source policies, the repair and review agents |
+| [`docs/ci-automation.md`](docs/ci-automation.md) | CI workflows, what a pull request does and does not check, source policies, the repair agent |
 | [`docs/lake_build_cache.md`](docs/lake_build_cache.md) | Local Lake cache reuse and changed-module compilation-time limits |
 | [`docs/many_body_circuit_architecture.md`](docs/many_body_circuit_architecture.md) | Layers between channel theory and tensor networks (sites, dynamics, Hamiltonians, gates, circuits, party calculus), where a declaration goes, and the import-layer check |
 | [`docs/shared_lemmas.md`](docs/shared_lemmas.md) | Shared lemmas, simp sets and tactics, by when to use them |

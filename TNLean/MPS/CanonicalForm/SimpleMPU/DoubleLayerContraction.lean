@@ -321,7 +321,7 @@ private theorem residualSlice_eq_contractPhysical_sub_trace [Fintype α] [Decida
   rw [mul_comm (Matrix.trace X)]
 
 /-- Residual slices are exactly contractions against traceless physical matrices. -/
-theorem residualSlice_eq_contractPhysical_tracelessPart {d : ℕ} [NeZero d]
+theorem residualSlice_eq_contractPhysical_tracelessPart {d : ℕ}
     (W : MPOTensor d D) (X : Matrix (Fin d) (Fin d) ℂ) :
     residualSlice W X = contractPhysical W (Matrix.tracelessPart X) := by
   simpa [Matrix.tracelessPart, Fintype.card_fin] using
@@ -360,7 +360,7 @@ theorem exists_identity_add_traceless_decomposition {d : ℕ} [NeZero d]
     · subst a
       rw [he, Matrix.trace_one, Fintype.card_fin, ite_eq_left rfl]
       field_simp [Nat.cast_ne_zero.mpr (NeZero.ne d)]
-    · rw [htr a hae, mul_zero, ite_eq_right (Ne.symm hae)]
+    · rw [htr a hae, mul_zero, ite_eq_right hae]
   have hSe : S e = normalizedDiagonal W := by
     simp only [S, hτe, normalizedDiagonal, Fintype.card_fin]
     change contractPhysicalLinear W (((d : ℂ)⁻¹) • 1) = _

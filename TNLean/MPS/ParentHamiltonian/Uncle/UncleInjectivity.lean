@@ -57,14 +57,13 @@ The full one-site perturbation span supplies identity coefficients; their
 contraction with the first uncle leg recovers the full one-site family.
 The algebraic implication needs no separate block-injectivity or positive
 dimension assumption. -/
-theorem isInjective_uncleTensor_of_isInjective_perturbation {α : Type*} [Fintype α] [DecidableEq α]
-    {a b : ℕ}
+theorem isInjective_uncleTensor_of_isInjective_perturbation {α : Type*} [Finite α] {a b : ℕ}
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
     (hPert : Kraus.IsInjective (fun i ↦ uncleBlockMatrix (A i) (R i) (L i) (B i))) :
     Kraus.IsInjective (uncleTensor A B R L) := by
-  classical
+  have := Fintype.ofFinite α
   have hId : (1 : Matrix (Fin (a + b)) (Fin (a + b)) ℂ) ∈
       Submodule.span ℂ (Set.range fun i ↦ uncleBlockMatrix (A i) (R i) (L i) (B i)) := by
     rw [hPert.span_eq_top]
@@ -120,8 +119,7 @@ theorem tendsto_hamiltonian_parentRingInteraction_twoBlockPerturbation_of_isInje
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
     (hPert : Kraus.IsInjective (fun i ↦ uncleBlockMatrix (A i) (R i) (L i) (B i)))
-    {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Filter.Tendsto (fun ε : ℂ => Matrix.toEuclideanCLM (𝕜 := ℂ)
       (parentRingInteraction (twoBlockPerturbation A P B Q R L ε) 2 N).hamiltonian)
       (𝓝[≠] 0) (𝓝 (Matrix.toEuclideanCLM (𝕜 := ℂ)

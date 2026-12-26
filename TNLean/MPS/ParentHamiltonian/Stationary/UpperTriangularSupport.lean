@@ -10,11 +10,11 @@ public import TNLean.MPS.Transfer.Irreducible.Periodic
 public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
 import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularDecomp
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.QCA.QuasiLocal.IntervalTranslation
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
 import QICLean.Analysis.Order.PosSemidefCommute
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Diagonal periodic support of translation-invariant GVBS boundary states
@@ -23,10 +23,12 @@ For an arbitrary finite tensor $T : \operatorname{Fin} d \to M_k(\mathbb{C})$,
 block-upper-triangular decomposition yields irreducible diagonal blocks whose
 nonzero members normalize to left-canonical periodic tensors. If a
 translation-invariant quasi-local state $\omega$ is supported in the
-open-boundary spaces $G_T(n)$ for every $n$, then a pigeonhole bound on pairwise
-commuting disjoint placements of the diagonal complement projection forces
-$\omega$ to be supported in the direct sum of the normalized nonzero diagonal
-blocks on every positive-length finite interval.
+open-boundary spaces $G_T(n)$ for every $n$, then $\omega$ is supported in the
+direct sum of the normalized nonzero diagonal blocks on every positive-length
+finite interval. The complement projection of that direct sum turns the word on
+an interval into a strictly block-upper-triangular matrix, so the product of its
+placements on as many disjoint intervals as there are blocks vanishes on
+$G_T(n)$, which bounds the sum of all disjoint placements in the state $\omega$.
 
 Source: Fannes--Nachtergaele--Werner (1992), Lemma 3.5 and Proposition 3.7;
 Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations (3.1)--(3.5),
@@ -43,151 +45,50 @@ namespace MPSTensor
 
 variable {d k : ℕ}
 
-private def pathProd {m : ℕ} (P : Fin m → Matrix (Fin k) (Fin k) ℂ) :
-    {q : ℕ} → (Fin q → Matrix (Fin k) (Fin k) ℂ) → (Fin (q + 1) → Fin m) →
-      Matrix (Fin k) (Fin k) ℂ
-  | 0, _, path => P (path 0)
-  | q + 1, M, path =>
-      pathProd P (M ∘ Fin.castSucc) (path ∘ Fin.castSucc) * M (Fin.last q) *
-        P (path (Fin.last (q + 1)))
+/-- `X` **raises** the flag of the block isometries `V` by `n`: its corner from the block `j` to
+the block `i` vanishes unless `i + n ≤ j`. Block-upper-triangular matrices raise it by `0`, and
+strictly block-upper-triangular ones by `1`. -/
+private def Raises {m : ℕ} {dim : Fin m → ℕ} (V : ∀ j, Matrix (Fin k) (Fin (dim j)) ℂ) (n : ℕ)
+    (X : Matrix (Fin k) (Fin k) ℂ) : Prop :=
+  ∀ i j : Fin m, j.val < i.val + n → (V i)ᴴ * X * V j = 0
 
-private theorem sum_pathProd {m q : ℕ} (P : Fin m → Matrix (Fin k) (Fin k) ℂ)
-    (hSum : ∑ j, P j = 1) (M : Fin q → Matrix (Fin k) (Fin k) ℂ) :
-    (∑ path : Fin (q + 1) → Fin m, pathProd P M path) = (List.ofFn M).prod := by
+private theorem Raises.mul {m a b : ℕ} {dim : Fin m → ℕ}
+    {V : ∀ j, Matrix (Fin k) (Fin (dim j)) ℂ} (hcompl : (∑ j, V j * (V j)ᴴ) = 1)
+    {X Y : Matrix (Fin k) (Fin k) ℂ} (hX : Raises V a X) (hY : Raises V b Y) :
+    Raises V (a + b) (X * Y) := fun i j hij ↦ by
+  calc (V i)ᴴ * (X * Y) * V j = (V i)ᴴ * X * (∑ u, V u * (V u)ᴴ) * Y * V j := by
+        rw [hcompl, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+    _ = ∑ u, (V i)ᴴ * X * V u * ((V u)ᴴ * Y * V j) := by
+        simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc]
+    _ = 0 := Finset.sum_eq_zero fun u _ ↦ by
+        by_cases hu : u.val < i.val + a
+        · rw [hX i u hu, Matrix.zero_mul]
+        · rw [hY u j (by omega), Matrix.mul_zero]
+
+private theorem Raises.prod_ofFn {m q : ℕ} {dim : Fin m → ℕ}
+    {V : ∀ j, Matrix (Fin k) (Fin (dim j)) ℂ} (hcompl : (∑ j, V j * (V j)ᴴ) = 1)
+    (horth : ∀ i j, i ≠ j → (V i)ᴴ * V j = 0) {n : Fin q → ℕ}
+    {M : Fin q → Matrix (Fin k) (Fin k) ℂ} (hM : ∀ a, Raises V (n a) (M a)) :
+    Raises V (∑ a, n a) (List.ofFn M).prod := by
   induction q with
   | zero =>
-    change (∑ path : Fin 1 → Fin m, P (path 0)) = 1
-    rw [← Equiv.sum_comp (Equiv.funUnique (Fin 1) (Fin m)).symm]
-    simpa only [Equiv.funUnique, Fin.isValue, Equiv.piUnique_symm_apply,
-      uniqueElim_const] using hSum
+    intro i j hij
+    simpa using horth i j fun h ↦ by simp [h] at hij
   | succ q ih =>
-    rw [List.ofFn_succ', List.concat_eq_append, List.prod_append, List.prod_singleton,
-      ← ih (fun i => M i.castSucc)]
-    rw [← Equiv.sum_comp (Fin.snocEquiv (fun _ : Fin (q + 2) => Fin m))]
-    rw [Fintype.sum_prod_type]
-    have hterm (j : Fin m) (path' : Fin (q + 1) → Fin m) :
-        pathProd P M (Fin.snoc path' j) =
-          pathProd P (M ∘ Fin.castSucc) path' * M (Fin.last q) * P j := by
-      simp only [pathProd]
-      have h1 : Fin.snoc path' j ∘ Fin.castSucc = path' := by
-        funext i
-        exact Fin.snoc_castSucc (α := fun _ => Fin m) j path' i
-      rw [h1, Fin.snoc_last]
-    simp_rw [Fin.snocEquiv_apply, hterm]
-    rw [Finset.sum_comm]
-    simp_rw [← Matrix.mul_sum, hSum, Matrix.mul_one]
-    rw [← Finset.sum_mul]
-    rfl
+    rw [Fin.sum_univ_succ, List.ofFn_succ, List.prod_cons]
+    exact (hM 0).mul hcompl (ih fun a ↦ hM a.succ)
 
-private theorem pathProd_mul_last {m q : ℕ} (P : Fin m → Matrix (Fin k) (Fin k) ℂ)
-    (hIdem : ∀ j, P j * P j = P j)
-    (M : Fin q → Matrix (Fin k) (Fin k) ℂ) (path : Fin (q + 1) → Fin m) :
-    pathProd P M path * P (path (Fin.last q)) = pathProd P M path := by
-  cases q with
-  | zero => exact hIdem (path 0)
-  | succ q =>
-    simp only [pathProd, Matrix.mul_assoc, hIdem]
-
-private theorem pathProd_split_at {m q : ℕ} (P : Fin m → Matrix (Fin k) (Fin k) ℂ)
-    (hIdem : ∀ j, P j * P j = P j)
-    (M : Fin q → Matrix (Fin k) (Fin k) ℂ) (path : Fin (q + 1) → Fin m) (a : Fin q) :
-    ∃ L R : Matrix (Fin k) (Fin k) ℂ,
-      ∀ N : Fin q → Matrix (Fin k) (Fin k) ℂ,
-        (∀ b : Fin q, b ≠ a → N b = M b) →
-          pathProd P N path = L * (P (path a.castSucc) * N a * P (path a.succ)) * R := by
-  induction q with
-  | zero => exact a.elim0
-  | succ q ih =>
-    refine Fin.lastCases ?_ (fun a' => ?_) a
-    · refine ⟨pathProd P (M ∘ Fin.castSucc) (path ∘ Fin.castSucc), 1, fun N hN => ?_⟩
-      have hEq : N ∘ Fin.castSucc = M ∘ Fin.castSucc := by
-        funext b
-        exact hN b.castSucc (Fin.castSucc_lt_last b).ne
-      simp only [pathProd, hEq, Matrix.mul_one]
-      have hR := pathProd_mul_last P hIdem (M ∘ Fin.castSucc) (path ∘ Fin.castSucc)
-      dsimp only [Function.comp_apply] at hR
-      have hsucc : (Fin.last q).succ = Fin.last (q + 1) := Fin.succ_last q
-      rw [hsucc]
-      calc
-        pathProd P (M ∘ Fin.castSucc) (path ∘ Fin.castSucc) * N (Fin.last q) *
-            P (path (Fin.last (q + 1)))
-            = (pathProd P (M ∘ Fin.castSucc) (path ∘ Fin.castSucc) *
-                P (path (Fin.last q).castSucc)) * N (Fin.last q) *
-                P (path (Fin.last (q + 1))) := by rw [hR]
-        _ = pathProd P (M ∘ Fin.castSucc) (path ∘ Fin.castSucc) *
-              (P (path (Fin.last q).castSucc) * N (Fin.last q) *
-                P (path (Fin.last (q + 1)))) := by simp only [Matrix.mul_assoc]
-    · obtain ⟨L, R, hLR⟩ := ih (M ∘ Fin.castSucc) (path ∘ Fin.castSucc) a'
-      refine ⟨L, R * M (Fin.last q) * P (path (Fin.last (q + 1))), fun N hN => ?_⟩
-      have hlast : N (Fin.last q) = M (Fin.last q) :=
-        hN (Fin.last q) (Fin.castSucc_lt_last a').ne'
-      have hprev := hLR (N ∘ Fin.castSucc) (fun b hb => hN b.castSucc (by
-        intro h; exact hb (Fin.castSucc_inj.mp h)))
-      simp only [pathProd]
-      rw [hprev, hlast]
-      have hc : (path ∘ Fin.castSucc) a'.castSucc = path a'.castSucc.castSucc := rfl
-      have hs : (path ∘ Fin.castSucc) a'.succ = path a'.castSucc.succ := by
-        change path a'.succ.castSucc = path a'.castSucc.succ
-        rw [Fin.succ_castSucc]
-      rw [hc, hs]
-      simp only [Function.comp_apply, Matrix.mul_assoc]
-
-private theorem pigeonhole_monotone_fin {m q : ℕ} (path : Fin (q + 1) → Fin m)
-    (hMono : ∀ a : Fin q, path a.castSucc ≤ path a.succ)
-    (S : Finset (Fin q)) (hS : S.card = m) :
-    ∃ a ∈ S, path a.castSucc = path a.succ := by
-  by_contra hAll
-  push Not at hAll
-  have hStrict : ∀ a ∈ S, (path a.castSucc).val + 1 ≤ (path a.succ).val := fun a ha =>
-    Nat.succ_le_of_lt (Fin.lt_def.mp (lt_of_le_of_ne (hMono a) (hAll a ha)))
-  have hsum_le : S.card ≤ ∑ a : Fin q, ((path a.succ).val - (path a.castSucc).val) := by
-    calc
-      S.card = ∑ _a ∈ S, 1 := by simp
-      _ ≤ ∑ a ∈ S, ((path a.succ).val - (path a.castSucc).val) :=
-        Finset.sum_le_sum fun a ha => by have := hStrict a ha; omega
-      _ ≤ ∑ a : Fin q, ((path a.succ).val - (path a.castSucc).val) :=
-        Finset.sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _
-  have htelesc : (∑ a : Fin q, ((path a.succ).val - (path a.castSucc).val)) =
-      (path (Fin.last q)).val - (path 0).val := by
-    clear S hS hAll hStrict hsum_le
-    induction q with
-    | zero => simp
-    | succ q ih =>
-      rw [Fin.sum_univ_castSucc]
-      have hprev := ih (path ∘ Fin.castSucc) (fun a => by
-        change path a.castSucc.castSucc ≤ path a.succ.castSucc
-        rw [← Fin.succ_castSucc]
-        exact hMono a.castSucc)
-      have h0 : (path 0).val ≤ (path (Fin.last q).castSucc).val := by
-        have hle : ∀ i : Fin (q + 2), (path 0).val ≤ (path i).val := by
-          intro i
-          induction i using Fin.induction with
-          | zero => exact le_rfl
-          | succ j ihj => exact le_trans ihj (Fin.le_def.mp (hMono j))
-        exact hle (Fin.last q).castSucc
-      have hlast : (path (Fin.last q).castSucc).val ≤ (path (Fin.last (q + 1))).val := by
-        have h := Fin.le_def.mp (hMono (Fin.last q))
-        rwa [Fin.succ_last] at h
-      have hsum_eq :
-          (∑ i : Fin q, ((path i.castSucc.succ).val - (path i.castSucc.castSucc).val)) =
-            (path (Fin.last q).castSucc).val - (path 0).val := by
-        have hcongr :
-            (∑ i : Fin q, ((path i.castSucc.succ).val - (path i.castSucc.castSucc).val)) =
-              ∑ i : Fin q, (((path ∘ Fin.castSucc) i.succ).val -
-                ((path ∘ Fin.castSucc) i.castSucc).val) := by
-          refine Finset.sum_congr rfl fun i _ => ?_
-          change (path i.castSucc.succ).val - (path i.castSucc.castSucc).val =
-            (path i.succ.castSucc).val - (path i.castSucc.castSucc).val
-          rw [Fin.succ_castSucc]
-        rw [hcongr, hprev]
-        rfl
-      have hfl : path (Fin.last q).succ = path (Fin.last (q + 1)) := by
-        rw [Fin.succ_last]
-      rw [hsum_eq, hfl]
-      omega
-  rw [hS, htelesc] at hsum_le
-  have hm_lt : (path (Fin.last q)).val < m := (path (Fin.last q)).isLt
-  omega
+/-- A matrix that raises a flag of `m` blocks by `m` is zero. -/
+private theorem Raises.eq_zero {m : ℕ} {dim : Fin m → ℕ}
+    {V : ∀ j, Matrix (Fin k) (Fin (dim j)) ℂ} (hcompl : (∑ j, V j * (V j)ᴴ) = 1)
+    {X : Matrix (Fin k) (Fin k) ℂ} (hX : Raises V m X) : X = 0 := by
+  calc X = (∑ i, V i * (V i)ᴴ) * X * ∑ j, V j * (V j)ᴴ := by
+        rw [hcompl, Matrix.one_mul, Matrix.mul_one]
+    _ = ∑ i, ∑ j, V i * ((V i)ᴴ * X * V j) * (V j)ᴴ := by
+        simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc]
+        exact Finset.sum_comm
+    _ = 0 := Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ by
+        rw [hX i j (by omega), Matrix.mul_zero, Matrix.zero_mul]
 
 private theorem blockCfg_evalWord_prod {R q : ℕ} (T : MPSTensor d k)
     (σ : Cfg d (q * R)) :
@@ -216,13 +117,6 @@ private theorem blockCfg_evalWord_prod {R q : ℕ} (T : MPSTensor d k)
     rw [hsplit, Kraus.evalWord_append, ih, List.ofFn_succ', List.concat_eq_append,
       List.prod_append, List.prod_singleton]
     rfl
-
-private theorem evalWord_zero_eq_zero {D : ℕ} (B : MPSTensor d D) (hB : ∀ s, B s = 0)
-    (w : List (Fin d)) (hw : w ≠ []) :
-    Kraus.evalWord B w = 0 := by
-  cases w with
-  | nil => exact absurd rfl hw
-  | cons s ws => simp [Kraus.evalWord_cons, hB s]
 
 /-- Lattice translation shifts the anchor of a consecutive interval observable
 without changing its coordinate matrix. -/
@@ -260,6 +154,18 @@ private theorem block_window_le {q R : ℕ} (i : Fin q) : i.val * R + R ≤ q * 
   rw [← Nat.succ_mul]
   exact Nat.mul_le_mul_right R i.isLt
 
+private theorem block_window_ne {q R : ℕ} {i j : Fin q} (hij : i ≠ j) (u w : Fin R) :
+    ManyBody.chainWindow (i.val * R) (block_window_le i) u ≠
+      ManyBody.chainWindow (j.val * R) (block_window_le j) w := by
+  intro h
+  have hval := congrArg Fin.val h
+  simp only [ManyBody.val_chainWindow] at hval
+  rcases lt_or_gt_of_ne hij with hlt | hlt
+  all_goals
+    have := Nat.mul_le_mul_right R (Nat.succ_le_of_lt (Fin.lt_def.mp hlt))
+    rw [Nat.succ_mul] at this
+    omega
+
 private theorem commute_placeAlong_chainWindow_blocks {R q : ℕ}
     (h : Matrix (Cfg d R) (Cfg d R) ℂ) (i j : Fin q) :
     Commute
@@ -271,20 +177,81 @@ private theorem commute_placeAlong_chainWindow_blocks {R q : ℕ}
   · subst hij; exact Commute.refl _
   · refine ManyBody.commute_placeAlong_of_disjoint (X := fun _ => Fin d) _
       (Finset.disjoint_left.mpr fun x hx1 hx2 => ?_) _ _
-    rw [Finset.mem_map] at hx1 hx2
-    obtain ⟨u, _, rfl⟩ := hx1
-    obtain ⟨w, _, hw⟩ := hx2
-    have hval := congrArg Fin.val hw
-    simp only [ManyBody.val_chainWindow] at hval
-    rcases lt_or_gt_of_ne hij with hlt | hgt
-    · have : (i.val + 1) * R ≤ j.val * R := Nat.mul_le_mul_right R hlt
-      rw [Nat.add_mul, one_mul] at this
-      omega
-    · have : (j.val + 1) * R ≤ i.val * R := Nat.mul_le_mul_right R hgt
-      rw [Nat.add_mul, one_mul] at this
-      omega
+    obtain ⟨u, _, rfl⟩ := Finset.mem_map.mp hx1
+    obtain ⟨w, _, hw⟩ := Finset.mem_map.mp hx2
+    exact block_window_ne hij u w hw.symm
 
-private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m → ℕ}
+/-- The vector on `q` blocks of `R` sites with coefficients
+`tr (G₀(σ₀) G₁(σ₁) ⋯ Z)`, where `σᵢ` is the configuration of the block `i`. -/
+private def blockVec {q R : ℕ} (Z : Matrix (Fin k) (Fin k) ℂ)
+    (G : Fin q → Cfg d R → Matrix (Fin k) (Fin k) ℂ) : Cfg d (q * R) → ℂ := fun σ ↦
+  Matrix.trace ((List.ofFn fun i ↦
+    G i fun u ↦ σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u)).prod * Z)
+
+/-- An operator on a block acting on a matrix-valued function of the block configuration. -/
+private def blockAct {R : ℕ} (h : Matrix (Cfg d R) (Cfg d R) ℂ)
+    (g : Cfg d R → Matrix (Fin k) (Fin k) ℂ) : Cfg d R → Matrix (Fin k) (Fin k) ℂ := fun w ↦
+  ∑ w', h w w' • g w'
+
+private theorem placeAlong_mulVec_blockVec {q R : ℕ} (h : Matrix (Cfg d R) (Cfg d R) ℂ)
+    (Z : Matrix (Fin k) (Fin k) ℂ) (G : Fin q → Cfg d R → Matrix (Fin k) (Fin k) ℂ) (i : Fin q) :
+    ManyBody.placeAlong (X := fun _ => Fin d)
+        (ManyBody.chainWindow (i.val * R) (block_window_le i)) h *ᵥ blockVec Z G =
+      blockVec Z (Function.update G i (blockAct h (G i))) := by
+  funext σ
+  let M : Fin q → Matrix (Fin k) (Fin k) ℂ := fun j ↦
+    G j fun u ↦ σ (ManyBody.chainWindow (j.val * R) (block_window_le j) u)
+  let μ := MultilinearMap.mkPiAlgebraFin ℂ q (Matrix (Fin k) (Fin k) ℂ)
+  have hcfg (w : Cfg d R) : contiguousRestrictₗ (i.val * R) R σ (blockVec Z G) w =
+      Matrix.trace (μ (Function.update M i (G i w)) * Z) := by
+    rw [MultilinearMap.mkPiAlgebraFin_apply]
+    change Matrix.trace ((List.ofFn _).prod * Z) = _
+    congr 4
+    funext j
+    rcases eq_or_ne j i with rfl | hj
+    · rw [Function.update_self]
+      refine congrArg (G j) (funext fun u ↦ (dite_eq_left (by simp)).trans ?_)
+      exact congrArg w (Fin.ext (by simp))
+    · rw [Function.update_of_ne hj]
+      exact congrArg (G j) (funext fun u ↦
+        dite_eq_right fun hv ↦ block_window_ne hj.symm ⟨_, Nat.sub_lt_left_of_lt_add hv.1 hv.2⟩ u
+          (Fin.ext (Nat.add_sub_cancel' hv.1)))
+  have hupd : (fun j ↦ Function.update G i (blockAct h (G i)) j fun u ↦
+      σ (ManyBody.chainWindow (j.val * R) (block_window_le j) u)) =
+      Function.update M i (blockAct h (G i) fun u ↦
+        σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u)) := by
+    funext j
+    rcases eq_or_ne j i with rfl | hj
+    · simp only [Function.update_self]
+    · simp only [Function.update_of_ne hj, M]
+  rw [placeAlong_chainWindow_mulVec_apply, blockVec, hupd, ← MultilinearMap.mkPiAlgebraFin_apply
+    (R := ℂ), blockAct, MultilinearMap.map_update_sum, Finset.sum_mul, Matrix.trace_sum]
+  refine Finset.sum_congr rfl fun w _ ↦ ?_
+  rw [hcfg, MultilinearMap.map_update_smul, Matrix.smul_mul, Matrix.trace_smul]
+  rfl
+
+private theorem prod_placeAlong_mulVec_blockVec {q R : ℕ} (h : Matrix (Cfg d R) (Cfg d R) ℂ)
+    (Z : Matrix (Fin k) (Fin k) ℂ) (G : Fin q → Cfg d R → Matrix (Fin k) (Fin k) ℂ)
+    {l : List (Fin q)} (hl : l.Nodup) :
+    (l.map fun i ↦ ManyBody.placeAlong (X := fun _ => Fin d)
+        (ManyBody.chainWindow (i.val * R) (block_window_le i)) h).prod *ᵥ blockVec Z G =
+      blockVec Z fun i ↦ if i ∈ l then blockAct h (G i) else G i := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    obtain ⟨ha, hl⟩ := List.nodup_cons.mp hl
+    rw [List.map_cons, List.prod_cons, ← Matrix.mulVec_mulVec, ih hl, placeAlong_mulVec_blockVec]
+    congr 1
+    funext i
+    rcases eq_or_ne i a with rfl | hi
+    · simp [ha]
+    · simp [hi]
+
+/-- If `h` annihilates the ground spaces of the diagonal blocks of a block-upper-triangular
+tensor with `m` blocks, then the product of its placements on `m` disjoint intervals annihilates
+the ground space of the tensor: `h` turns the word on an interval into a strictly
+block-upper-triangular matrix, and a product with `m` such factors vanishes. -/
+private theorem prod_placeAlong_eq_zero_of_kill_diagonal {m q R : ℕ} {dim : Fin m → ℕ}
     (T : MPSTensor d k) (V : ∀ j, Matrix (Fin k) (Fin (dim j)) ℂ)
     (B : ∀ j, MPSTensor d (dim j))
     (hiso : ∀ j, (V j)ᴴ * V j = 1) (hcompl : (∑ j, V j * (V j)ᴴ) = 1)
@@ -292,173 +259,47 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
     (hBdiag : ∀ j s, B j s = (V j)ᴴ * T s * V j)
     (hut : ∀ i j, j < i → ∀ s, (V i)ᴴ * T s * V j = 0)
     (h : Matrix (Cfg d R) (Cfg d R) ℂ)
-    (hKillDiag : ∀ u : Fin m, (∃ s, B u s ≠ 0) →
-      ∀ f : Cfg d R → ℂ, f ∈ groundSpace (B u) R → h *ᵥ f = 0)
+    (hKillDiag : ∀ u : Fin m, ∀ f ∈ groundSpace (B u) R, h *ᵥ f = 0)
     (v : EuclideanSpace ℂ (Cfg d (q * R)))
     (hv : v ∈ ((groundSpace T (q * R)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
     (l : List (Fin q)) (hl : l.Nodup) (hlen : l.length = m) :
-    let Pblk : Fin q → Matrix (Cfg d (q * R)) (Cfg d (q * R)) ℂ := fun i =>
-      ManyBody.placeAlong (X := fun _ => Fin d)
-        (ManyBody.chainWindow (i.val * R) (block_window_le i)) h
-    Matrix.toEuclideanLin (l.map Pblk).prod v = 0 := by
-  intro Pblk
-  have hPcomm (i j : Fin q) : Commute (Pblk i) (Pblk j) :=
-    commute_placeAlong_chainWindow_blocks h i j
-  let Pmat : Fin m → Matrix (Fin k) (Fin k) ℂ := fun j => V j * (V j)ᴴ
-  have hPmatIdem (j : Fin m) : Pmat j * Pmat j = Pmat j := by
-    calc
-      V j * (V j)ᴴ * (V j * (V j)ᴴ)
-          = V j * ((V j)ᴴ * V j) * (V j)ᴴ := by simp only [Matrix.mul_assoc]
-      _ = V j * (V j)ᴴ := by rw [hiso j, Matrix.mul_one]
+    Matrix.toEuclideanLin (l.map fun i ↦ ManyBody.placeAlong (X := fun _ => Fin d)
+      (ManyBody.chainWindow (i.val * R) (block_window_le i)) h).prod v = 0 := by
+  have hword := upperTriangular_evalWord T V B hiso hcompl horth hBdiag hut
+  let G : Cfg d R → Matrix (Fin k) (Fin k) ℂ := fun w ↦ Kraus.evalWord T (List.ofFn w)
+  have hG (w) : Raises V 0 (G w) := fun i j hij ↦ (hword _).1 i j (Fin.lt_def.mpr (by omega))
+  have hhG (w) : Raises V 1 (blockAct h G w) := fun i j hij ↦ by
+    have hsum : (V i)ᴴ * blockAct h G w * V j = ∑ w', h w w' • ((V i)ᴴ * G w' * V j) := by
+      simp only [blockAct, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
+    rw [hsum]
+    rcases (show j ≤ i from Fin.le_def.mpr (by omega)).lt_or_eq with hji | rfl
+    · exact Finset.sum_eq_zero fun w' _ ↦ by rw [(hword _).1 i j hji, smul_zero]
+    · ext x y
+      have hker := congrFun (hKillDiag j _ ⟨Matrix.single y x 1, rfl⟩) w
+      simpa [G, (hword _).2 j, Matrix.sum_apply, Matrix.mulVec, dotProduct,
+        Matrix.trace_mul_single] using hker
   obtain ⟨Z, hZ⟩ := (mem_map_groundSpace_iff T (q * R) v).mp hv
-  change groundSpaceMap T (q * R) Z = v.ofLp at hZ
-  have hv_eq : v.ofLp =
-      ∑ path : Fin (q + 1) → Fin m, fun σ : Cfg d (q * R) =>
-        Matrix.trace (pathProd Pmat (fun i : Fin q =>
-          Kraus.evalWord T (List.ofFn fun u : Fin R =>
-            σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))) path * Z) := by
+  have hvec : v.ofLp = blockVec Z fun _ : Fin q ↦ G := by
+    rw [← show groundSpaceMap T (q * R) Z = v.ofLp from hZ]
     funext σ
-    have hσ := congrFun hZ σ
-    rw [← hσ, groundSpaceMap_apply, blockCfg_evalWord_prod, ← sum_pathProd Pmat hcompl,
-      Finset.sum_mul, Matrix.trace_sum, Finset.sum_apply]
-  have hvec_eq : Matrix.toEuclideanLin (l.map Pblk).prod v =
-      WithLp.toLp 2 ((l.map Pblk).prod *ᵥ v.ofLp) := rfl
-  rw [hvec_eq, hv_eq, Matrix.mulVec_sum]
-  suffices hsum0 : (∑ path : Fin (q + 1) → Fin m,
-      (l.map Pblk).prod *ᵥ fun σ : Cfg d (q * R) =>
-        Matrix.trace (pathProd Pmat (fun i : Fin q =>
-          Kraus.evalWord T (List.ofFn fun u : Fin R =>
-            σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))) path * Z)) = 0 by
-    rw [hsum0]; rfl
-  refine Finset.sum_eq_zero fun path _ => ?_
-  let ψ : Cfg d (q * R) → ℂ := fun σ =>
-    Matrix.trace (pathProd Pmat (fun i : Fin q =>
-      Kraus.evalWord T (List.ofFn fun u : Fin R =>
-        σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))) path * Z)
-  change (l.map Pblk).prod *ᵥ ψ = 0
-  by_cases hMono : ∀ i : Fin q, path i.castSucc ≤ path i.succ
-  · obtain ⟨i₀, hi₀S, hi₀eq⟩ := pigeonhole_monotone_fin path hMono l.toFinset
-      ((List.toFinset_card_of_nodup hl).trans hlen)
-    obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem (List.mem_toFinset.mp hi₀S)
-    have hprod : ((l₁ ++ i₀ :: l₂).map Pblk).prod =
-        (l₁.map Pblk).prod * (l₂.map Pblk).prod * Pblk i₀ := by
-      have h : Commute (Pblk i₀) (l₂.map Pblk).prod :=
-        Commute.list_prod_right _ _ fun X hX ↦ by
-          obtain ⟨j, -, rfl⟩ := List.mem_map.mp hX
-          exact hPcomm i₀ j
-      rw [List.map_append, List.map_cons, List.prod_append, List.prod_cons, h.eq, Matrix.mul_assoc]
-    rw [hprod, ← Matrix.mulVec_mulVec]
-    suffices hPi₀ : Pblk i₀ *ᵥ ψ = 0 by rw [hPi₀, Matrix.mulVec_zero]
-    funext σ
-    change (ManyBody.placeAlong (X := fun _ => Fin d)
-      (ManyBody.chainWindow (i₀.val * R) (block_window_le i₀)) h *ᵥ ψ) σ = 0
-    rw [placeAlong_chainWindow_mulVec_apply]
-    let Mσ : Fin q → Matrix (Fin k) (Fin k) ℂ := fun i =>
-      Kraus.evalWord T (List.ofFn fun u : Fin R =>
-        σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))
-    obtain ⟨L, Rmat, hLR⟩ := pathProd_split_at Pmat hPmatIdem Mσ path i₀
-    let u := path i₀.castSucc
-    have hrestr (ωCfg : Cfg d R) :
-        contiguousRestrictₗ (i₀.val * R) R σ ψ ωCfg =
-          Matrix.trace (Kraus.evalWord (B u) (List.ofFn ωCfg) *
-            ((V u)ᴴ * Rmat * Z * L * V u)) := by
-      change ψ (contiguousCfg (i₀.val * R) R ωCfg σ) = _
-      have hN := hLR (fun i =>
-        Kraus.evalWord T (List.ofFn fun v : Fin R =>
-          contiguousCfg (i₀.val * R) R ωCfg σ
-            (ManyBody.chainWindow (i.val * R) (block_window_le i) v)))
-        (fun b hb => by
-          congr 1
-          apply List.ext_getElem
-          · simp
-          · intro x hx1 hx2
-            simp only [List.getElem_ofFn]
-            unfold contiguousCfg
-            rw [dite_eq_right]
-            rintro ⟨h1, h2⟩
-            simp only [ManyBody.val_chainWindow] at h1 h2
-            rcases lt_or_gt_of_ne hb with hlt | hgt
-            · have : b.val + 1 ≤ i₀.val := hlt
-              have hxR : x < R := by simpa using hx1
-              have := Nat.mul_le_mul_right R this
-              rw [Nat.add_mul, Nat.one_mul] at this
-              omega
-            · have : i₀.val + 1 ≤ b.val := hgt
-              have := Nat.mul_le_mul_right R this
-              rw [Nat.add_mul, Nat.one_mul] at this
-              omega)
-      have hi₀_cfg : (fun v : Fin R =>
-          contiguousCfg (i₀.val * R) R ωCfg σ
-            (ManyBody.chainWindow (i₀.val * R) (block_window_le i₀) v)) = ωCfg := by
-        funext v
-        unfold contiguousCfg
-        rw [dite_eq_left (by simp only [ManyBody.val_chainWindow]; omega)]
-        congr 1
-        apply Fin.ext
-        simp only [ManyBody.val_chainWindow]
-        omega
-      change Matrix.trace (pathProd Pmat _ path * Z) = _
-      rw [hN, hi₀_cfg, ← hi₀eq]
-      have hmid : Pmat u * Kraus.evalWord T (List.ofFn ωCfg) * Pmat u =
-          V u * Kraus.evalWord (B u) (List.ofFn ωCfg) * (V u)ᴴ := by
-        dsimp only [Pmat]
-        calc
-          V u * (V u)ᴴ * Kraus.evalWord T (List.ofFn ωCfg) * (V u * (V u)ᴴ)
-              = V u * ((V u)ᴴ * Kraus.evalWord T (List.ofFn ωCfg) * V u) * (V u)ᴴ := by
-                simp only [Matrix.mul_assoc]
-          _ = V u * Kraus.evalWord (B u) (List.ofFn ωCfg) * (V u)ᴴ := by
-                rw [(upperTriangular_evalWord T V B hiso hcompl horth hBdiag hut _).2 u]
-      rw [hmid]
-      calc
-        Matrix.trace (L * (V u * Kraus.evalWord (B u) (List.ofFn ωCfg) * (V u)ᴴ) * Rmat * Z)
-            = Matrix.trace ((L * V u) *
-                (Kraus.evalWord (B u) (List.ofFn ωCfg) * ((V u)ᴴ * Rmat * Z))) := by
-              simp only [Matrix.mul_assoc]
-        _ = Matrix.trace (Kraus.evalWord (B u) (List.ofFn ωCfg) *
-              ((V u)ᴴ * Rmat * Z * L * V u)) := by
-              rw [Matrix.trace_mul_comm]
-              simp only [Matrix.mul_assoc]
-    have hKillVec : h *ᵥ contiguousRestrictₗ (i₀.val * R) R σ ψ = 0 := by
-      by_cases hnz : ∃ s, B u s ≠ 0
-      · refine hKillDiag u hnz _ ⟨(V u)ᴴ * Rmat * Z * L * V u, ?_⟩
-        funext ωCfg
-        exact (hrestr ωCfg).symm
-      · push Not at hnz
-        have hzero_f : contiguousRestrictₗ (i₀.val * R) R σ ψ = 0 := by
-          funext ωCfg
-          rw [hrestr, evalWord_zero_eq_zero (B u) hnz]
-          · simp
-          · intro hnil
-            have := congrArg List.length hnil
-            simp at this
-            omega
-        rw [hzero_f, Matrix.mulVec_zero]
-    rw [hKillVec]
+    rw [groundSpaceMap_apply, blockCfg_evalWord_prod]
     rfl
-  · push Not at hMono
-    obtain ⟨i₀, hi₀lt⟩ := hMono
-    have hψ0 : ψ = 0 := by
-      funext σ
-      dsimp only [ψ]
-      let Mσ : Fin q → Matrix (Fin k) (Fin k) ℂ := fun i =>
-        Kraus.evalWord T (List.ofFn fun u : Fin R =>
-          σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))
-      obtain ⟨L, Rmat, hLR⟩ := pathProd_split_at Pmat hPmatIdem Mσ path i₀
-      rw [hLR Mσ (fun _ _ => rfl)]
-      have hmid0 : Pmat (path i₀.castSucc) * Mσ i₀ * Pmat (path i₀.succ) = 0 := by
-        dsimp only [Pmat]
-        calc
-          V (path i₀.castSucc) * (V (path i₀.castSucc))ᴴ * Mσ i₀ *
-              (V (path i₀.succ) * (V (path i₀.succ))ᴴ)
-              = V (path i₀.castSucc) *
-                  ((V (path i₀.castSucc))ᴴ * Mσ i₀ * V (path i₀.succ)) *
-                  (V (path i₀.succ))ᴴ := by simp only [Matrix.mul_assoc]
-          _ = 0 := by
-              rw [(upperTriangular_evalWord T V B hiso hcompl horth hBdiag hut _).1
-                (path i₀.castSucc) (path i₀.succ) hi₀lt, Matrix.mul_zero, Matrix.zero_mul]
-      rw [hmid0, Matrix.mul_zero, Matrix.zero_mul, Matrix.zero_mul, Matrix.trace_zero]
-      rfl
-    rw [hψ0, Matrix.mulVec_zero]
+  refine congrArg (WithLp.toLp 2) (?_ : _ *ᵥ v.ofLp = 0)
+  rw [hvec, prod_placeAlong_mulVec_blockVec h Z _ hl]
+  funext σ
+  have hdeg : ∑ i : Fin q, (if i ∈ l then 1 else 0) = m := by
+    rw [← hlen, ← List.toFinset_card_of_nodup hl, Finset.card_eq_sum_ones, ← Finset.sum_filter]
+    congr 1
+    ext i
+    simp
+  have hzero := Raises.eq_zero hcompl (hdeg ▸ Raises.prod_ofFn hcompl horth
+    (n := fun i ↦ if i ∈ l then 1 else 0)
+    (M := fun i ↦ (if i ∈ l then blockAct h G else G) fun u ↦
+      σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u)) fun i ↦ by
+        split_ifs
+        exacts [hhG _, hG _])
+  rw [blockVec, hzero, Matrix.zero_mul, Matrix.trace_zero]
+  rfl
 
 /-- Let `P i` be commuting projections such that every product of `m` of them annihilates the
 ground space of `T` on `N` sites, with projection `Q`; then `Q (∑ i, P i) Q ≤ m Q`. -/
@@ -571,10 +412,7 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
   have hGS_le (j : Fin r) (R : ℕ) : groundSpace (B (e j).val) R ≤ groundSpace Ddiag R := by
     rw [← groundSpace_smul_eq _ _ (hζ j) R, show groundSpace (ζ j • B (e j).val) R = _ from
       (hGauge j).groundSpace_eq R]
-    intro f hf
-    have hmap := map_groundSpace_block_le_toTensorFromBlocks (fun _ => 1) C
-      (fun _ => one_ne_zero) j R ((mem_map_groundSpace_iff (C j) R (WithLp.toLp 2 f)).mpr hf)
-    exact (mem_map_groundSpace_iff Ddiag R (WithLp.toLp 2 f)).mp hmap
+    exact groundSpace_block_le_toTensorFromBlocks (fun _ => 1) C one_ne_zero R
   have hSuppDiag : ∀ (a : ℤ) (R : ℕ), 0 < R →
       ω (quasiLocalIntervalObservable (Fin d) a R (groundSpaceProjectionMatrix Ddiag R)) = 1 := by
     intro a R hR
@@ -583,15 +421,17 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
       (isStarProjection_groundSpaceProjectionMatrix Ddiag R).one_sub
     have hKer : ∀ f : Cfg d R → ℂ, f ∈ groundSpace Ddiag R → h *ᵥ f = 0 :=
       fun _ hf => one_sub_groundSpaceProjectionMatrix_mulVec Ddiag R hf
-    have hKillDiag : ∀ u : Fin m, (∃ s, B u s ≠ 0) →
-        ∀ f : Cfg d R → ℂ, f ∈ groundSpace (B u) R → h *ᵥ f = 0 := by
-      intro u hnz f hf
-      have hGS_u : groundSpace (B u) R ≤ groundSpace Ddiag R := by
-        have h1 := hGS_le (e.symm ⟨u, hnz⟩) R
-        have heq : e (e.symm ⟨u, hnz⟩) = ⟨u, hnz⟩ := e.apply_symm_apply ⟨u, hnz⟩
-        rw [heq] at h1
-        exact h1
-      exact hKer f (hGS_u hf)
+    have hKillDiag (u : Fin m) : ∀ f ∈ groundSpace (B u) R, h *ᵥ f = 0 := by
+      intro f hf
+      by_cases hnz : ∃ s, B u s ≠ 0
+      · have h1 := hGS_le (e.symm ⟨u, hnz⟩) R
+        rw [e.apply_symm_apply] at h1
+        exact hKer f (h1 hf)
+      · obtain ⟨Z, rfl⟩ := hf
+        push Not at hnz
+        obtain ⟨R, rfl⟩ := Nat.exists_eq_add_one.mpr hR
+        rw [show groundSpaceMap (B u) (R + 1) Z = 0 by
+          funext σ; simp [List.ofFn_succ, Kraus.evalWord_cons, hnz], Matrix.mulVec_zero]
     have hBound (q : ℕ) :
         (q : ℝ) * (ω (quasiLocalIntervalObservable (Fin d) a R h)).re ≤ (m : ℝ) := by
       let Pblk : Fin q → Matrix (Cfg d (q * R)) (Cfg d (q * R)) ℂ := fun i =>
@@ -610,7 +450,8 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
       have hQproj : IsStarProjection Q := isStarProjection_groundSpaceProjectionMatrix T (q * R)
       have hPos : ((m : ℂ) • Q - Q * (∑ i : Fin q, Pblk i) * Q).PosSemidef :=
         posSemidef_smul_sub_compression_sum_of_kill T Pblk hPproj hPcomm
-          (pigeonhole_block_kill hR T V B hiso hcompl horth hBdiag hut h hKillDiag)
+          (prod_placeAlong_eq_zero_of_kill_diagonal T V B hiso hcompl horth hBdiag hut h
+            hKillDiag)
       let f := intervalStateFunctional ω hω.2.2 a (q * R)
       have hfQ : f Q = f 1 := by
         change ω (quasiLocalIntervalObservable (Fin d) a (q * R) Q) =
@@ -643,19 +484,13 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
       linarith
     have hhNonneg : 0 ≤ ω (quasiLocalIntervalObservable (Fin d) a R h) :=
       (intervalStateFunctional ω hω.2.2 a R).map_nonneg hhProj.nonneg
-    have hhReNonneg : 0 ≤ (ω (quasiLocalIntervalObservable (Fin d) a R h)).re :=
-      (Complex.le_def.mp hhNonneg).1
     have hhImZero : (ω (quasiLocalIntervalObservable (Fin d) a R h)).im = 0 :=
       (Complex.le_def.mp hhNonneg).2.symm
     have hhReZero : (ω (quasiLocalIntervalObservable (Fin d) a R h)).re = 0 := by
-      by_contra hne
-      have hpos : 0 < (ω (quasiLocalIntervalObservable (Fin d) a R h)).re :=
-        lt_of_le_of_ne hhReNonneg (Ne.symm hne)
-      obtain ⟨q, hq⟩ :=
-        exists_nat_gt ((m : ℝ) / (ω (quasiLocalIntervalObservable (Fin d) a R h)).re)
-      have hmul : (m : ℝ) < (q : ℝ) * (ω (quasiLocalIntervalObservable (Fin d) a R h)).re :=
-        (div_lt_iff₀ hpos).mp hq
-      linarith [hBound q]
+      refine ((Complex.le_def.mp hhNonneg).1.eq_or_lt.resolve_right fun hpos => ?_).symm
+      obtain ⟨q, hq⟩ := exists_nat_gt
+        ((m : ℝ) / (ω (quasiLocalIntervalObservable (Fin d) a R h)).re)
+      exact absurd ((div_lt_iff₀ hpos).mp hq) (not_lt.mpr (hBound q))
     have hhZero : ω (quasiLocalIntervalObservable (Fin d) a R h) = 0 :=
       Complex.ext hhReZero hhImZero
     have hSub : ω (quasiLocalIntervalObservable (Fin d) a R h) =

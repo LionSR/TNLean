@@ -76,7 +76,7 @@ private theorem posSemidef_pvbsMultiOpenInteraction_restrict (q : Fin n → ℂ)
     ((Hopen q η N).restrict P).hamiltonian.PosSemidef := by
   have h : (0 : Matrix (Cfg (n + 1) N) (Cfg (n + 1) N) ℂ) ≤
       ((Hopen q η N).restrict P).hamiltonian := by
-    rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian]
+    rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.partialHamiltonian]
     exact Finset.sum_nonneg fun k _ =>
       (posSemidef_pvbsMultiOpenInteraction_term q η N k).nonneg
   exact Matrix.nonneg_iff_posSemidef.mp h
@@ -85,14 +85,14 @@ private theorem posSemidef_pvbsMultiOpenInteraction_restrict (q : Fin n → ℂ)
 private theorem pvbsMultiOpen_restrict_eq_of_forall (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
     {N : ℕ} {P : Fin (N + 1 - 2) → Prop} [DecidablePred P] (h : ∀ i, P i) :
     ((Hopen q η N).restrict P).hamiltonian = (Hopen q η N).hamiltonian := by
-  rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian,
+  rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.partialHamiltonian,
     LocalInteraction.hamiltonian, Finset.filter_true_of_mem fun i _ => h i]
 
 /-- Restricting to a condition that no bond satisfies gives zero. -/
 private theorem pvbsMultiOpen_restrict_eq_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
     {N : ℕ} {P : Fin (N + 1 - 2) → Prop} [DecidablePred P] (h : ∀ i, ¬P i) :
     ((Hopen q η N).restrict P).hamiltonian = 0 := by
-  rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian,
+  rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.partialHamiltonian,
     Finset.filter_false_of_mem fun i _ => h i, Finset.sum_empty]
 
 private theorem posSemidef_pvbsMultiOpenInteraction_hamiltonian (q : Fin n → ℂ)
@@ -244,8 +244,8 @@ private theorem toEuclideanLin_pvbsMultiOpen_restrict_conj_intervalSplit (q : Fi
     have hp1 : Fin.append (Fin.append u w) s ⟨a + j.val + 1, by omega⟩ = w ⟨j.val + 1, by omega⟩ :=
       by convert hpos ⟨j.val + 1, by omega⟩ using 2
     rw [hp0, hp1, hsw, hUeval, hUeval]; rfl
-  rw [Interaction.hamiltonian_restrict, Interaction.hamiltonian_restrict,
-    Interaction.partialHamiltonian, Interaction.partialHamiltonian,
+  rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.hamiltonian_restrict,
+    LocalInteraction.partialHamiltonian, LocalInteraction.partialHamiltonian,
     map_sum, map_sum, map_sum,
     show (∑ x ∈ univ.filter fun j : Fin (W + 1 - 2) => P (a + j.val),
         toEuclideanLin ((Hopen q η W).term x)).toContinuousLinearMap =
@@ -299,8 +299,8 @@ private theorem kerProj_pvbsMultiOpen_restrict_conj_rightSpectator (q : Fin n �
   simp only [Nat.zero_add] at hH
   have hHQ : ((Hopen q η W).restrict fun j => P j.val).hamiltonian =
       ((Hopen q η W).restrict fun j => Q j.val).hamiltonian := by
-    rw [Interaction.hamiltonian_restrict, Interaction.hamiltonian_restrict,
-      Interaction.partialHamiltonian, Interaction.partialHamiltonian]
+    rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.hamiltonian_restrict,
+      LocalInteraction.partialHamiltonian, LocalInteraction.partialHamiltonian]
     congr 1; ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     exact hPQ j.val (by have := j.isLt; omega)
   rw [hHQ] at hH
@@ -377,7 +377,7 @@ private theorem sum_re_inner_window_hamiltonian_le (q : Fin n → ℂ) (η : Fin
       m - l ≤ i.val ∧ i.val + 2 ≤ m + 1).hamiltonian x, x⟫_ℂ).re =
       ∑ i ∈ univ.filter (fun i : Fin (N + 1 - 2) => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1),
         (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re := by
-    simp only [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian, map_sum,
+    simp only [LocalInteraction.hamiltonian_restrict, LocalInteraction.partialHamiltonian, map_sum,
       LinearMap.sum_apply, sum_inner, Complex.re_sum]
   have hH_eq : (⟪toEuclideanLin (Hopen q η N).hamiltonian x, x⟫_ℂ).re =
       ∑ i : Fin (N + 1 - 2), (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re := by
@@ -451,8 +451,8 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
       apply LinearMap.IsSymmetric.kernelProjection_commute_of_commute
         (Matrix.isPositive_toEuclideanLin_iff.mpr
           (posSemidef_pvbsMultiOpenInteraction_restrict q η N _)).isSymmetric
-      rw [← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul]
-      exact congrArg _ (Interaction.commute_hamiltonian_restrict _ _ fun i j hi hj =>
+      rw [← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same]
+      exact congrArg _ (LocalInteraction.commute_hamiltonian_restrict _ _ fun i j hi hj =>
         commute_pvbsMultiOpenInteraction_term_of_add_le q η (by omega)).eq
     have hpref_comm_gt (p k : ℕ) (hkp : k < p) :
         (G.projection p).comp (Q k) = (Q k).comp (G.projection p) := by

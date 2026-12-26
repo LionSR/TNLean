@@ -1,9 +1,7 @@
 \section{Depth estimates for a merging tree}
 
 The merging construction of \cite{Styliaris2025MPUCircuits} gives numerical
-recurrences for circuit depth. The results below concern those recurrences;
-they do not assert that an arbitrary tensor admits the required circuit
-construction or conditioning bounds.
+recurrences for circuit depth.
 
 \begin{lemma}[Product of the conditioning costs]
     \label{thm:mpu_tree_depth_product}
@@ -11,27 +9,22 @@ construction or conditioning bounds.
     \leanok
     Let $T_j,q_j$ be real sequences, let $a\in\mathbb R$ and $C\geq0$, and
     suppose $q_j\geq1$ for every nonnegative integer $j$. If
-    \begin{align}
+    \begin{align*}
         T_0     & \leq a,                  &
         T_{j+1} & \leq q_j(2T_j+C2^{j+1}),
-    \end{align}
+    \end{align*}
     then for every nonnegative integer $L$,
-    \begin{align}
-        T_L & \leq 2^L(a+CL)\prod_{j=0}^{L-1}q_j.
-    \end{align}
+    \[ T_L \leq 2^L(a+CL)\prod_{j=0}^{L-1}q_j. \]
 \end{lemma}
 
 \begin{proof}\leanok
-    By induction on $L$, the base case $L=0$ reduces to $T_0\leq a$. At
-    the induction step, the lower bound $\prod_{j<L}q_j\geq1$ bounds the
-    additive overhead by $C2^{L+1}\prod_{j<L}q_j$, and multiplication by
-    $q_L\geq0$ gives
-    \begin{align}
+    By induction on $L$; $L=0$ is $T_0\leq a$. Since $\prod_{j<L}q_j\geq1$ and $q_L\geq0$,
+    \[
         T_{L+1}
-         & \leq q_L\left(2^{L+1}(a+CL)\prod_{j<L}q_j
-        +C2^{L+1}\prod_{j<L}q_j\right)               \\
-         & =2^{L+1}(a+C(L+1))\prod_{j<L+1}q_j.
-    \end{align}
+        \leq q_L\left(2^{L+1}(a+CL)\prod_{j<L}q_j
+        +C2^{L+1}\prod_{j<L}q_j\right)
+        =2^{L+1}(a+C(L+1))\prod_{j<L+1}q_j.
+    \]
 \end{proof}
 
 \begin{lemma}[Polynomial product bound]
@@ -41,16 +34,13 @@ construction or conditioning bounds.
     Under the hypotheses of Lemma~\ref{thm:mpu_tree_depth_product}, suppose
     also $a\geq0$. Let $L,c$ be nonnegative integers. If
     $\prod_{j<L}q_j\leq (2^L)^c$, then
-    \begin{align}
-        T_L & \leq (a+CL)(2^L)^{c+1}.
-    \end{align}
+    $T_L\leq (a+CL)(2^L)^{c+1}$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpu_tree_depth_product}
-    Since the prefactor $2^L(a+CL)$ in the preceding estimate is
-    nonnegative, substituting the assumed product bound yields the
-    polynomial estimate.
+    The prefactor $2^L(a+CL)$ of Lemma~\ref{thm:mpu_tree_depth_product} is
+    nonnegative; insert the bound on the product.
 \end{proof}
 
 \begin{lemma}[Constant conditioning]
@@ -60,15 +50,12 @@ construction or conditioning bounds.
     Let $T_j$ be a real sequence, $a\in\mathbb R$, $C\geq0$, and $q\geq1$.
     Suppose $T_0\leq a$ and $T_{j+1}\leq q(2T_j+C2^{j+1})$ for every
     nonnegative integer $j$. Then
-    \begin{align}
-        T_L & \leq (a+CL)(2q)^L.
-    \end{align}
+    $T_L\leq (a+CL)(2q)^L$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpu_tree_depth_product}
-    Specializing the product estimate to the constant sequence $q_j=q$ and
-    using $2^Lq^L=(2q)^L$ gives the bound.
+    This is Lemma~\ref{thm:mpu_tree_depth_product} for $q_j=q$.
 \end{proof}
 
 \begin{lemma}[Linear overhead at unit conditioning]
@@ -76,37 +63,50 @@ construction or conditioning bounds.
     \lean{MPUCircuit.linear_overhead_recurrence}
     \leanok
     For every real $C$ and every nonnegative integer $L$,
-    \begin{align}
-        C(L+1)2^{L+1} & =2(CL2^L)+C2^{L+1}.
-    \end{align}
+    $C(L+1)2^{L+1}=2(CL2^L)+C2^{L+1}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding $2^{L+1}=2\cdot2^L$ and distributing multiplication over
-    $L+1$ gives the recurrence.
+    Expand $2^{L+1}=2\cdot2^L$.
 \end{proof}
 
 For $N=2^L$, the sequence $T_L=CL2^L$ has order $N\log N$ when $C>0$.
-Thus a recurrence with conditioning equal to one need not yield a linear
-estimate. This numerical observation is not a lower bound for implementing
-an MPU.
+Thus even conditioning equal to one need not yield a linear estimate.
 
+\begin{tntensors}
+    \tntype{prefix}{up, right, down}
+    \tntype{suffix}{up, left, down}
+    \tndeclare{a,b}{mpo, gray}
+    \tndeclare{V_{\mathrm{pre}}}{prefix, blue}                        % the interval maps: bond labels to the sides
+    \tndeclare{V_{\mathrm{int}}}{mpo, blue}
+    \tndeclare{V_{\mathrm{suf}}}{suffix, blue}
+    \tndeclare{V_{\mathrm{pre}}^\dagger}{prefix, blue}
+    \tndeclare{V_{\mathrm{int}}^\dagger}{mpo, blue}
+    \tndeclare{V_{\mathrm{suf}}^\dagger}{suffix, blue}
+    \tndeclare{C_L}{matrix, taper-right, red}                                  % boundary frames
+    \tndeclare{C_R^{\mathsf T}}{matrix, taper-left, red}
+    \tndeclare{K,K^\dagger}{matrix, yellow}
+    \tndeclare{A,C}{matrix, blue}
+    \tndeclare{B,E}{matrix, orange}
+\end{tntensors}
 \subsection{Boundary Gram matrices of a parity rotation}
 
-The factorization $I_A\otimes cI_B+P_A\otimes isP_B$, with Hermitian
-involutions $P_A,P_B$, gives the following two Gram matrices. Their
-algebraic inverse-trace identity is distinct from the identification of all
-admissible boundary states and the infimum defining the conditioning cost.
+For Hermitian involutions $P_A,P_B$, the factorization
+\begin{tnmath}
+    \[ I_A\otimes cI_B+P_A\otimes isP_B = \tn{ a : left=none & b : right=none }, \qquad
+        (a_0,a_1)=(I_A,P_A),\quad (b_0,b_1)=(cI_B,isP_B), \]
+\end{tnmath}
+gives the following two Gram matrices.
 
 \begin{definition}[Parity boundary Gram matrices]
     \label{def:mpu_parity_boundary_grams}
     \lean{MPUCircuit.parityLeftGram, MPUCircuit.parityRightGram}
     \leanok
     For complex numbers $c,s,x,y$, define
-    \begin{align}
+    \begin{align*}
         G_A(x)     & =\begin{pmatrix}1&x\\x&1\end{pmatrix},            &
         G_B(c,s,y) & =\begin{pmatrix}c^2&icsy\\-icsy&s^2\end{pmatrix}.
-    \end{align}
+    \end{align*}
     When the parameters are real, $x,y$ represent the expectations of
     the two involutions in exterior density operators.
 \end{definition}
@@ -116,20 +116,18 @@ admissible boundary states and the infimum defining the conditioning cost.
     \lean{MPUCircuit.trace_inverse_parityGrams}
     \leanok
     For the matrices of Definition~\ref{def:mpu_parity_boundary_grams},
-    \begin{align}
+    \[
         \operatorname{tr}\bigl[G_B(c,s,y)^{-1}(G_A(x)^{-1})^T\bigr]
-         & =\frac{c^2+s^2}{c^2s^2(1-x^2)(1-y^2)}.
-    \end{align}
+        =\frac{c^2+s^2}{c^2s^2(1-x^2)(1-y^2)}.
+    \]
     The identity holds for arbitrary complex parameters, with the convention
     that the inverse of a singular matrix and the reciprocal of zero are zero.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpu_parity_boundary_grams}
-    Expressing each inverse as its adjugate divided by its determinant
-    gives the denominators $1-x^2$ and $c^2s^2(1-y^2)$. In the trace of
-    the product, the mixed off-diagonal contributions cancel, leaving
-    numerator $c^2+s^2$.
+    The determinants are $1-x^2$ and $c^2s^2(1-y^2)$. In the trace of
+    the product of the adjugates the mixed off-diagonal contributions cancel, leaving $c^2+s^2$.
 \end{proof}
 
 \subsection{Interval isometries for product-projection phase gates}
@@ -138,21 +136,23 @@ Let $P_j$ be orthogonal projections on the individual sites and $|z|=1$.
 Following \cite{Styliaris2025MPUCircuits}, the unitary
 $I+(z-1)\bigotimes_jP_j$ is a product-projection instance of an
 MPO-projector unitary. The following boundary frames give interval
-isometries directly, without requiring realization by exterior density
-operators.
+isometries directly.
 
 \begin{definition}[Projection interval maps]
     \label{def:mpu_projection_interval_maps}
     \lean{MPUCircuit.projectionPrefixMap, MPUCircuit.projectionInteriorMap, MPUCircuit.projectionSuffixMap}
     \leanok
-    For a square complex matrix $P$ and a complex number $z$, define
-    \begin{align}
-        V_{\mathrm{pre}}(P)   & =\begin{pmatrix}I-P\\P\end{pmatrix},                \\
-        V_{\mathrm{int}}(P)   & =\begin{pmatrix}I-P/2\\P/2\\-P/2\\P/2\end{pmatrix}, \\
-        V_{\mathrm{suf}}(P,z) & =\begin{pmatrix}I+(z-1)P/2\\(z-1)P/2\end{pmatrix}.
-    \end{align}
-    The displayed components are stacked vertically. For the interior map,
-    their order is the lexicographic order of the two bond labels.
+    For a square complex matrix $P$ and a complex number $z$, define, with the bond labels on
+    the horizontal lines and the site on the vertical ones,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ V_{\mathrm{pre}} : right=\beta } & = \begin{pmatrix}I-P\\P\end{pmatrix}_{\!\beta}, &
+            \tn{ V_{\mathrm{int}} : left=\alpha, right=\beta } & = \begin{pmatrix}I-P/2&P/2\\-P/2&P/2\end{pmatrix}_{\!\alpha\beta}, &
+            \tn{ V_{\mathrm{suf}} : left=\alpha } & = \begin{pmatrix}I+(z-1)P/2\\(z-1)P/2\end{pmatrix}_{\!\alpha}.
+        \end{align*}
+    \end{tnmath}
+    As maps from the site to bonds and site, $V_{\mathrm{pre}}(P)$, $V_{\mathrm{int}}(P)$ and $V_{\mathrm{suf}}(P,z)$ stack these
+    components vertically, in the lexicographic order of the bond labels.
 \end{definition}
 
 \begin{lemma}[Normalization of projection interval maps]
@@ -161,18 +161,22 @@ operators.
     \leanok
     If $P$ is an orthogonal projection, the prefix and interior maps of
     Definition~\ref{def:mpu_projection_interval_maps} are isometries.
-    If also $|z|=1$, the suffix map is an isometry.
+    If also $|z|=1$, the suffix map is an isometry:
+    \begin{tnmath}
+        \[ \tn{ V_{\mathrm{pre}}^\dagger & ) \\ V_{\mathrm{pre}} & } = \tn{ | }, \qquad
+            \tn{ ( & V_{\mathrm{int}}^\dagger & ) \\ & V_{\mathrm{int}} & } = \tn{ | }, \qquad
+            \tn{ ( & V_{\mathrm{suf}}^\dagger \\ & V_{\mathrm{suf}} } = \tn{ | }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpu_projection_interval_maps}
-    Summing the Gram products of the displayed components using
-    $P^\dagger=P$ and $P^2=P$ gives $I$ for the prefix and interior maps.
-    For the suffix map, the coefficient of $P$ is
-    \begin{align}
+    By $P^\dagger=P=P^2$ the Gram products sum to $I$ for the prefix and interior maps. For the suffix map, the
+    coefficient of $P$ is
+    \[
         \frac{z-1}{2}+\frac{\bar z-1}{2}+\frac{|z-1|^2}{2}
-         & =\frac{|z|^2-1}{2}=0.
-    \end{align}
+        =\frac{|z|^2-1}{2}=0.
+    \]
 \end{proof}
 
 \begin{definition}[Projection boundary frames and merging kernel]
@@ -180,11 +184,11 @@ operators.
     \lean{MPUCircuit.projectionLeftFrame, MPUCircuit.projectionRightFrame, MPUCircuit.projectionMergeKernel}
     \leanok
     Define
-    \begin{align}
+    \begin{align*}
         C_L & =\begin{pmatrix}1&1/2\\0&1/2\end{pmatrix}, &
         C_R & =\begin{pmatrix}1&-1\\0&1\end{pmatrix},    &
         K   & =\begin{pmatrix}1&-1\\1&1\end{pmatrix}.
-    \end{align}
+    \end{align*}
     The columns of $C_L,C_R$ are the left and right bond vectors, respectively.
     The matrix $K$ gives the coefficients of their bilinear contraction.
 \end{definition}
@@ -195,20 +199,16 @@ operators.
     \leanok
     The frames in Definition~\ref{def:mpu_projection_boundary_frames} are
     invertible and obey
-    \begin{align}
-        C_R^T K C_L                      & =I, \\
-        \operatorname{tr}(K^\dagger K)   & =4, \\
-        \operatorname{tr}\bigl[(C_R^\dagger C_R)^{-1}
-        ((C_L^\dagger C_L)^{-1})^T\bigr] & =4.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ C_R^{\mathsf T} & K & C_L } = \tn{ - }, \qquad \tn[trace]{ K^\dagger & K } = 4, \qquad
+            \operatorname{tr}\bigl[(C_R^\dagger C_R)^{-1}((C_L^\dagger C_L)^{-1})^T\bigr] = 4. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpu_projection_boundary_frames}
-    Multiplying the two-by-two matrices gives the first two identities, while
-    their determinants $\det C_L=1/2$ and $\det C_R=1$ show that both frames
-    are invertible and yield the inverse-Gram trace via their adjugates and
-    determinants.
+    Multiply the two-by-two matrices. The determinants $\det C_L=1/2$ and $\det C_R=1$ show that both frames
+    are invertible and give the inverse Gram matrices.
 \end{proof}
 
 The bond contraction in Lemma~\ref{thm:mpu_projection_bond_contraction}
@@ -234,10 +234,8 @@ assumption.
 \end{lemma}
 
 \begin{proof}\leanok
-    Selecting a basis of the column space among the columns of $M$ gives a
-    subset $J_0\subseteq J$ of cardinality $\operatorname{rank}M$. Since
-    agreement at these columns is preserved under linear combinations, it
-    implies agreement at every column.
+    Select a basis of the column space among the columns of $M$. Agreement of two rows
+    at these columns is preserved under linear combinations.
 \end{proof}
 
 \begin{lemma}[Number of finite-alphabet rows]
@@ -253,10 +251,8 @@ assumption.
 
 \begin{proof}\leanok
     \uses{thm:mpu_cut_row_separator}
-    Restricting each row to the chosen separating columns injects the set
-    of distinct rows into a set of $|S|^{\operatorname{rank}M}$ functions,
-    and monotonicity for $|S|\geq1$ gives the bound $|S|^D$ when
-    $\operatorname{rank}M\leq D$.
+    The separating columns of Lemma~\ref{thm:mpu_cut_row_separator} inject the set
+    of distinct rows into the $|S|^{\operatorname{rank}M}$ functions from them to $S$.
 \end{proof}
 
 \begin{lemma}[Finite-alphabet rows from a bond factorization]
@@ -272,9 +268,7 @@ assumption.
 
 \begin{proof}\leanok
     \uses{thm:mpu_cut_finite_alphabet_rows}
-    Since $\operatorname{rank}(AB)\leq\operatorname{rank}A\leq D$, the
-    preceding theorem bounds the number of distinct rows by $|S|^D$, and
-    specializing to $S=\{0,1\}$ gives $2^D$.
+    $\operatorname{rank}(AB)\leq D$; apply Lemma~\ref{thm:mpu_cut_finite_alphabet_rows}.
 \end{proof}
 
 \subsection{Unit-circle geometry and diagonal circuits}
@@ -290,8 +284,7 @@ following elementary unit-circle geometry governs the rank-two step.
     modulus. Then $u=v$, $u=w$, or $v=w$.
 \end{lemma}
 \begin{proof}\leanok
-    Equality of squared moduli gives equal squares of the imaginary parts.
-    Three real numbers with the same square have at most two values.
+    The imaginary parts have equal squares, so at most two values.
 \end{proof}
 
 \begin{lemma}[Constant real functional on the unit circle]
@@ -317,9 +310,9 @@ following elementary unit-circle geometry governs the rank-two step.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_circle_functional}
-    Expanding the squared moduli shows that the real parts of
-    $a\overline b\overline u$, $a\overline b\overline v$, and
-    $a\overline b\overline w$ agree, so $a\overline b=0$.
+    Expanding the squared moduli shows that
+    $a\overline b\overline u$, $a\overline b\overline v$ and
+    $a\overline b\overline w$ have equal real parts, so $a\overline b=0$ by Lemma~\ref{thm:mpu_circle_functional}.
 \end{proof}
 
 \begin{lemma}[A unit-modulus factorization dichotomy]
@@ -334,10 +327,9 @@ following elementary unit-circle geometry governs the rank-two step.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_circle_affine}
-    If $t$ takes three distinct values, applying the preceding theorem to
-    each row gives $a_i=0$ or $b_i=0$ for every $i$. Otherwise $t(J)$ has
-    at most two values, which are realized by some $j_0,j_1\in J$ since
-    $J$ is nonempty.
+    If $t$ takes three distinct values, Lemma~\ref{thm:mpu_circle_affine} gives
+    $a_i=0$ or $b_i=0$ for every $i$. Otherwise $t(J)$ has
+    at most two values, and $J$ is nonempty.
 \end{proof}
 
 % The complete diagonal circuit constructions are not yet formalized.
@@ -359,13 +351,15 @@ for arbitrary unitaries of consecutive cut rank at most two.
     $A:I\times P\to K$, $B:P\times J\to K$,
     $C:I\times Q\to K$, and $E:Q\times J\to K$ be matrices.
     For $s,t\in K$, the matrix
-    $H_{ij}=s(AB)_{ij}(CE)_{ij}+t$ factors through the index set
-    $(P\times Q)\sqcup\{*\}$.
+    \begin{tnmath}
+        \[ H_{ij} = s\, \tn{ \ulcorner & A & B & \urcorner \\ \bullet : left=i, up, right & C & E & \bullet : left, up, right=j } + t \]
+    \end{tnmath}
+    factors through the index set $(P\times Q)\sqcup\{*\}$.
 \end{lemma}
 \begin{proof}\leanok
-    Setting the left factor to have entry $sA_{ip}C_{iq}$ at $(p,q)$ and
-    $t$ at $*$, and the right factor to have entry $B_{pj}E_{qj}$ at
-    $(p,q)$ and $1$ at $*$, distributes their product to give $H$.
+    Give the left factor the entry $sA_{ip}C_{iq}$ at $(p,q)$ and
+    $t$ at $*$, and the right factor $B_{pj}E_{qj}$ at
+    $(p,q)$ and $1$ at $*$.
 \end{proof}
 
 \begin{lemma}[Boolean selectors from two bond factorizations]
@@ -379,7 +373,7 @@ for arbitrary unitaries of consecutive cut rank at most two.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_phase_selector_factorization,thm:mpu_cut_bond_row_count}
-    Since the displayed factorization has middle index set of cardinality
-    $|P||Q|+1$, the finite-alphabet row bound gives at most
-    $2^{|P||Q|+1}$ distinct rows.
+    Apply Lemma~\ref{thm:mpu_cut_bond_row_count} to the factorization of
+    Lemma~\ref{thm:mpu_phase_selector_factorization}, whose middle index set has cardinality
+    $|P||Q|+1$.
 \end{proof}

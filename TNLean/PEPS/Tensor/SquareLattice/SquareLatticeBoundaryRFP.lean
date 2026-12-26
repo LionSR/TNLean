@@ -9,6 +9,7 @@ public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryMPO
 public import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # PEPS boundary renormalization fixed points on the square lattice
@@ -156,21 +157,12 @@ private theorem matrix_map_conj_pow {n : Type*} [Fintype n] [DecidableEq n]
   | zero => ext i j; simp [Matrix.one_apply]
   | succ N ih => rw [pow_succ, pow_succ, ih, ← Matrix.map_mul]
 
-private theorem sum_comm_2_2 {α₁ α₂ β₁ β₂ M : Type*}
-    [Fintype α₁] [Fintype α₂] [Fintype β₁] [Fintype β₂] [AddCommMonoid M]
-    (f : α₁ → α₂ → β₁ → β₂ → M) :
-    (∑ a₁, ∑ a₂, ∑ b₁, ∑ b₂, f a₁ a₂ b₁ b₂) = ∑ b₁, ∑ b₂, ∑ a₁, ∑ a₂, f a₁ a₂ b₁ b₂ := by
-  rw [← Fintype.sum_prod_type' (f := fun a₁ a₂ ↦ ∑ b₁, ∑ b₂, f a₁ a₂ b₁ b₂)]
-  simp_rw [← Fintype.sum_prod_type' (f := fun b₁ b₂ ↦ f _ _ b₁ b₂)]
-  rw [Finset.sum_comm, Fintype.sum_prod_type]
-  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ Fintype.sum_prod_type _
-
 private theorem sum_comm_2_3 {α₁ α₂ β₁ β₂ β₃ M : Type*}
     [Fintype α₁] [Fintype α₂] [Fintype β₁] [Fintype β₂] [Fintype β₃] [AddCommMonoid M]
     (f : α₁ → α₂ → β₁ → β₂ → β₃ → M) :
     (∑ a₁, ∑ a₂, ∑ b₁, ∑ b₂, ∑ b₃, f a₁ a₂ b₁ b₂ b₃) =
       ∑ b₁, ∑ b₂, ∑ b₃, ∑ a₁, ∑ a₂, f a₁ a₂ b₁ b₂ b₃ := by
-  rw [sum_comm_2_2 fun a₁ a₂ b₁ b₂ ↦ ∑ b₃, f a₁ a₂ b₁ b₂ b₃]
+  rw [Fintype.sum_last_two_first_four fun a₁ a₂ b₁ b₂ ↦ ∑ b₃, f a₁ a₂ b₁ b₂ b₃]
   refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_
   simp_rw [Finset.sum_comm (s := (Finset.univ : Finset α₂)) (t := (Finset.univ : Finset β₃))]
   exact Finset.sum_comm
@@ -180,8 +172,9 @@ private theorem sum_comm_2_4 {α₁ α₂ β₁ β₂ β₃ β₄ M : Type*}
     [AddCommMonoid M] (f : α₁ → α₂ → β₁ → β₂ → β₃ → β₄ → M) :
     (∑ a₁, ∑ a₂, ∑ b₁, ∑ b₂, ∑ b₃, ∑ b₄, f a₁ a₂ b₁ b₂ b₃ b₄) =
       ∑ b₁, ∑ b₂, ∑ b₃, ∑ b₄, ∑ a₁, ∑ a₂, f a₁ a₂ b₁ b₂ b₃ b₄ := by
-  rw [sum_comm_2_2 fun a₁ a₂ b₁ b₂ ↦ ∑ b₃, ∑ b₄, f a₁ a₂ b₁ b₂ b₃ b₄]
-  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ sum_comm_2_2 _
+  rw [Fintype.sum_last_two_first_four fun a₁ a₂ b₁ b₂ ↦ ∑ b₃, ∑ b₄, f a₁ a₂ b₁ b₂ b₃ b₄]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+    Fintype.sum_last_two_first_four _
 
 private theorem trace_mul_finProdFinEquiv {D : ℕ} (M X : Matrix (Fin (D * D)) (Fin (D * D)) ℂ) :
     Matrix.trace (M * X) = ∑ l : Fin D, ∑ l' : Fin D, ∑ r : Fin D, ∑ r' : Fin D,
@@ -361,7 +354,7 @@ private theorem conj_radialDoubleSite_eq
       Matrix.kroneckerMap_apply]
     rw [← hblock l₁ l₂ r₁ r₂ v c s₁ s₂]
     simp only [Finset.sum_mul, Finset.mul_sum]
-    rw [sum_comm_2_2 fun q₁ q₂ p₁ p₂ ↦ ∑ m : Fin Dv,
+    rw [Fintype.sum_last_two_first_four fun q₁ q₂ p₁ p₂ ↦ ∑ m : Fin Dv,
       W (l₁, l₂) (p₁, p₂) * (A p₁ q₁ v m s₁ * A p₂ q₂ m c s₂) * Wᴴ (q₁, q₂) (r₁, r₂)]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
@@ -676,7 +669,7 @@ theorem conj_physClose2_localBoundaryMPOTensor_eq_kronecker
       oneSiteVerticalMatrix]
     rw [← h.blocking l r u₁ u₂ b₁ b₂ s₁ s₂]
     simp only [Finset.sum_mul, Finset.mul_sum]
-    rw [sum_comm_2_2 fun b'₁ b'₂ u'₁ u'₂ ↦ ∑ m : Fin Dh,
+    rw [Fintype.sum_last_two_first_four fun b'₁ b'₂ u'₁ u'₂ ↦ ∑ m : Fin Dh,
       U (u₁, u₂) (u'₁, u'₂) * (A l m u'₁ b'₁ s₁ * A m r u'₂ b'₂ s₂) * Uᴴ (b'₁, b'₂) (b₁, b₂)]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
@@ -705,7 +698,7 @@ theorem conj_physClose2_localBoundaryMPOTensor_eq_kronecker
         (∑ s₁, ∑ s₂, star (V (s₁, s₂) s') * V (s₁, s₂) s) = if s' = s then 1 else 0 := by
       simpa only [Fintype.sum_prod_type] using
         Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one V h.isometry s' s
-    rw [sum_comm_2_2 fun s₁ s₂ s' s ↦
+    rw [Fintype.sum_last_two_first_four fun s₁ s₂ s' s ↦
       (star (V (s₁, s₂) s') * V (s₁, s₂) s) •
         (oneSiteVerticalMatrix A l r s * (oneSiteVerticalMatrix A l' r' s')ᴴ)]
     simp_rw [← Finset.sum_smul, horth]

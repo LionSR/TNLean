@@ -3,13 +3,16 @@
 
 On a chain with interactions of bounded range the Gibbs state is close, at
 every temperature, to an ordered product of operators on intervals of
-logarithmic length; this is proved in the companion
-volume~\cite[``The Gibbs state of a chain as an ordered
-product'']{QICLean2026Blueprint}. The product is a matrix product operator
-whose bond dimension is polynomial in the length of the chain and the inverse
+logarithmic length~\cite[``The Gibbs state of a chain as an ordered
+    product'']{QICLean2026Blueprint}. This product is a matrix product operator
+of bond dimension polynomial in the length of the chain and the inverse
 error. Hastings~\cite{Hastings2006Solving} approximates thermal states by
-matrix product operators; the statements and proofs of this section are for
-chains and are not taken from there.
+matrix product operators in another way.
+
+\begin{tntensors}
+    \tndeclare{V_0,V_3,V_4}{gate, blue, wide=3}
+    \tndeclare{V_1,V_2}{gate, orange, wide=3}
+\end{tntensors}
 
 \begin{lemma}[Cut ranks of an ordered product]
     \label{lem:ordered_product_cut_rank}
@@ -22,14 +25,13 @@ chains and are not taken from there.
     chain is at most $q^{2w}$.
 \end{lemma}
 \begin{proof}\leanok
-    Cut the chain before the site $k$. In the order of the product come first
-    the factors with $jR+w\leq k$, which act on the left of the cut, then
-    those with $jR<k<jR+w$, and last those with $jR\geq k$, which act on
-    the right of the cut. The products of the first and of the last factors
-    have operator Schmidt rank at most $1$. The product of the middle factors
-    is supported on an interval of $2w$ sites, on one side of the cut at most
-    $w$ of them, so its operator Schmidt rank is at most $q^{2w}$. The rank of
-    a product is at most the product of the ranks.
+    Cut the chain before the site $k$. The factors with $jR+w\leq k$ come first, on its left, those with
+    $jR\geq k$ last, on its right. The others live on at most $w$ sites on each side, so their product has rank at most
+    $q^{2w}$. For $R=1$, $w=3$, $n=5$ and $k=3$ on seven sites, these are $V_1$ and $V_2$:
+    \begin{tnmath}
+        \[ V_0V_1V_2V_3V_4 = \tn[gap=1.3]{ V_0 & & & | & | & | & | \\ | & V_1 & & & | & | & | \\ | & | & V_2 & & & | & | \\
+                | & | & | & V_3 & & & | \\ | & | & | & | & V_4 & & \\ k : cut \on (3.5,.4)..(3.5,5.6) } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Matrix product operators for Gibbs states of chains]
@@ -56,18 +58,14 @@ chains and are not taken from there.
     \uses{lem:ordered_product_cut_rank, thm:operator_chain_from_all_cut_ranks,
         lem:operator_mpo_open_bond_and_operations}
     By~\cite[``The Gibbs state of a chain as an ordered
-    product'']{QICLean2026Blueprint} there are $C>0$, depending only on
-    $\beta$, $J$ and $R$, an integer $w\leq C(1+\log(L/\varepsilon))$ and
-    operators $V_0,\dots,V_{L-1}$, with $V_j$ supported on the sites in
-    $[jR',jR'+w)$, $R'=\max(R,1)$, such that
-    $V_0\cdots V_{L-1}=(1+E)\rho$ with $\|E\|\leq\varepsilon$ and the
-    trace-norm error is at most $\varepsilon$. For $L=1$ there is no internal
-    cut and the bond dimension $1$ suffices. For $L\geq2$ one has
-    $\log(L/\varepsilon)\geq\frac12$, hence $w\leq3C\log(L/\varepsilon)$, and
-    by Lemma~\ref{lem:ordered_product_cut_rank} every cut rank is at most
+    product'']{QICLean2026Blueprint} there are $C>0$, depending only on $\beta$, $J$ and $R$,
+    $w\leq C(1+\log(L/\varepsilon))$ and operators $V_j$ supported on $[jR',jR'+w)$, $R'=\max(R,1)$, with
+    $V_0\cdots V_{L-1}=(1+E)\rho$, $\|E\|\leq\varepsilon$ and trace-norm error at most $\varepsilon$. For $L=1$
+    take $D=1$. For $L\geq2$, $\log(L/\varepsilon)\geq\frac12$, so $w\leq3C\log(L/\varepsilon)$, and the cut ranks
+    (Lemma~\ref{lem:ordered_product_cut_rank}) are at most
     \begin{align}
         q^{2w}\leq(L/\varepsilon)^{6C\log q}.
         \notag
     \end{align}
-    Lemma~\ref{thm:operator_chain_from_all_cut_ranks} gives the tensors.
+    Apply Lemma~\ref{thm:operator_chain_from_all_cut_ranks}.
 \end{proof}

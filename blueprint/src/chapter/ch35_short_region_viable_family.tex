@@ -17,15 +17,11 @@
     The family and $\Delta$ are chosen before $T,S,\delta$; no
     Hamiltonian or nonzero-target hypothesis is required.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The matrix units of $E$ give at most $q^{2|J|}\le\mathcal D^2$ operators.
-    For $T\ne0$, viability with $\delta<1$ implies $S\ne0$; all matrix units
-    applied to $S$ then span $E$, giving zero viability error.
-    For $T=0$ viability is automatic. Extend this fixed family by zero to
-    exactly $\mathcal D^2$ positions and choose a positive
-    $\Delta\le10^{-5}\mathcal D^{-12}$. The three elementary facts used here
-    are stated in~\cite[``Viable subspaces in coordinates'']{QICLean2026Blueprint}.
+\begin{proof}\leanok
+    Take the at most $q^{2|J|}\le\mathcal D^2$ matrix units of $E$, with zeros, and
+    $0<\Delta\le10^{-5}\mathcal D^{-12}$. For $T=0$ every space is viable. Otherwise $S\ne0$ is carried onto $E$, with
+    error zero. See~\cite[``Viable subspaces in
+    coordinates'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[A short-region family at a larger numerical count base]
@@ -43,13 +39,9 @@
     real $\delta<1$, the sum $\sum_iA_iS$ is
     $\Delta/(1-\delta)^2$-viable for $T$.
     The same family and $\Delta$ work for every $T,S,\delta$.
-    Physical configurations remain $q$-valued, including when $m>q$.
+    The physical configurations are $q$-valued also when $m>q$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Use the same actual configuration matrix-unit construction as for the
-    short-region family. From every viable $S$ for a nonzero target it spans
-    all of $E$; the zero-target case is automatic. Extend this family by zero
-    to the larger count based on $m$, preserving its image sum. Choose the
-    positive parameter $\Delta=(10^5\mathcal D^{12})^{-1}$.
+\begin{proof}\leanok
+    The matrix units carry every viable $S$ for a nonzero target onto $E$. Extend them by zero to
+    $\mathcal D^2$ operators, and take $\Delta=(10^5\mathcal D^{12})^{-1}$.
 \end{proof}

@@ -1,11 +1,14 @@
 \section{Local operators on the invariant boundary}%
 \label{sec:peps_regular_boundary_local_algebra}
 
-The invariant boundary of \cite[Theorem~6.9]{Schuch2010PEPS},
-local source lines 2043--2076, imposes a constraint on which
-operators on the original boundary legs can act on its support.
-The following auxiliary classification concerns that constraint.
-It gives no estimate on the spatial decay of a boundary Hamiltonian.
+\begin{tntensors}
+    \tndeclare{L_I(g)}{gate, red, up[heavy], down[heavy]}
+    \tndeclare{A}{gate, blue, up[heavy], down[heavy]}
+\end{tntensors}
+
+Which operators on the original boundary legs act on the invariant
+boundary of \cite[Theorem~6.9]{Schuch2010PEPS},
+local source lines 2043--2076?
 
 \begin{lemma}[The local algebra compatible with invariant support]%
     \label{thm:peps_regular_boundary_local_algebra}
@@ -24,29 +27,25 @@ It gives no estimate on the spatial decay of a boundary Hamiltonian.
     \begin{enumerate}
         \item $A\otimes I$ preserves the invariant subspace of
               $L_I\otimes L_J$;
-        \item $A L_I(g)=L_I(g)A$ for every $g\in G$;
+        \item \tninline{\tn{ A \\ L_I(g) } = \tn{ L_I(g) \\ A }} for every $g\in G$;
         \item $A(ga,gc)=A(a,c)$ for every $g\in G$ and $a,c\in G^I$.
     \end{enumerate}
-    Self-adjointness of $A$ is not required.
-    These local algebras concern the regular invariant boundary; see
+    The boundary is regular; see
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 
 \begin{proof}\leanok
-    For $c\in G^I$, the vector
+    For $c\in G^I$ the invariant vector
     \[
         v_c=\sum_{g\in G}|gc\rangle\otimes|g,\ldots,g\rangle
     \]
-    is globally invariant. The coefficient of
-    $(A\otimes I)v_c$ at $(a,(g,\ldots,g))$ is $A(a,gc)$:
-    the nonempty complementary set distinguishes the common
-    translation $g$. If this image is invariant, comparison of
-    its coefficients at $(a,(1,\ldots,1))$ and
-    $(ga,(g,\ldots,g))$ gives $A(ga,gc)=A(a,c)$.
-    Conversely, this matrix identity and a change of summation
-    variable show that $A\otimes I$ preserves every invariant
-    vector. Comparing the two compositions on coordinate vectors
-    identifies the same matrix identity with commutation.
+    has the image
+    \begin{tnmath}
+        \[ (A\otimes I)v_c=\sum_{g\in G}\ \tn[down={gc,{(g,\ldots,g)}}]{ A & | : heavy }\,, \]
+    \end{tnmath}
+    whose coefficient at $(a,(g,\ldots,g))$ is $A(a,gc)$, as $J\ne\varnothing$. If the image is invariant,
+    comparing $(a,(1,\ldots,1))$ and $(ga,(g,\ldots,g))$ gives $A(ga,gc)=A(a,c)$. This identity is
+    commutation with $L_I(g)$ in coordinates, and implies invariance by a change of summation variable.
 \end{proof}
 
 \begin{corollary}[A local matrix-unit obstruction]%
@@ -63,7 +62,6 @@ It gives no estimate on the spatial decay of a boundary Hamiltonian.
 \end{corollary}
 
 \begin{proof}\leanok
-    For any $g\ne1$, the projector has diagonal entry one at the
-    identity configuration and zero at its common translate by $g$, so the
-    preceding classification rules out invariance.
+    For $g\ne1$ the diagonal entry is one at the identity configuration and zero at its translate by $g$,
+    against Lemma~\ref{thm:peps_regular_boundary_local_algebra}(3).
 \end{proof}

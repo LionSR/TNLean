@@ -50,7 +50,6 @@ theorem isMultiBlockGroundSpace_of_span {d s : ℕ} {D : Fin s → ℕ}
       LinearMap.ker (Matrix.toEuclideanLin (translationInvariant N h).hamiltonian) =
         (blockPeriodicMpvMapES A N).range) : IsMultiBlockGroundSpace h A :=
   isMultiBlockGroundSpace_of_posSemidef_ker hs hp hker fun N hN ↦ by
-    have : NeZero N := ⟨by omega⟩
     rw [hker N hN, LinearMap.finrank_range_of_inj
       (blockPeriodicMpvMapES_injective_of_span hD hspan (by omega)), finrank_euclideanSpace_fin]
 
@@ -199,7 +198,6 @@ theorem exists_mixed_groundPath {χ : Fin r → ℕ}
       continuous :=
         (continuous_rotatedJointMixedInteraction A₀ A₁ hR hspan₀ hspan₁ hD₀ hD₁).continuousOn
       gap := ⟨δ, hδ, fun γ hγ N hN ↦ by
-        have : NeZero N := ⟨by omega⟩
         refine ⟨0, ?_, fun μ hμ ↦ by simpa using hgap ⟨γ, hγ⟩ N hN μ hμ⟩
         rw [ManyBody.groundSpace_zero, hker hγ N hN, ← Submodule.one_le_finrank_iff,
           LinearMap.finrank_range_of_inj

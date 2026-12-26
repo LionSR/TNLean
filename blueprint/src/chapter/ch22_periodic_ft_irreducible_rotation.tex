@@ -4,14 +4,11 @@
     \leanok
     An irreducible MPS tensor $A$ is \emph{spectrally $m$-periodic} if
     $m\geq1$, the spectral radius of its transfer map is one, and
-    \begin{align}
-        \operatorname{Spec}_{\mathrm{per}}(\E_A)
-         & =\{\mu\in\C:\mu^m=1\}.
-        \notag
-    \end{align}
-    No trace-preserving normalization is imposed.  This is the form of the
+    \[ \operatorname{Spec}_{\mathrm{per}}(\E_A)=\{\mu\in\C:\mu^m=1\}. \]
+    This is the form of the
     periodic blocks before the similarity transformation in
-    \cite[lines~248--261 and 313--332]{DeLasCuevas2017Irreducible}.
+    \cite[lines~248--261 and 313--332]{DeLasCuevas2017Irreducible}; the transfer map
+    need not be trace preserving.
 \end{definition}
 
 \begin{lemma}[The period of an irreducible-form block]
@@ -25,35 +22,12 @@
     so that the peripheral eigenvalues of $\E_A$ are precisely the
     $m$-th roots of unity (\cite[lines~257--258]{DeLasCuevas2017Irreducible}).
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:pure_perron_tp_gauge,thm:cpsv_spectral_radius_similarity,lem:peripheral_spectrum_similarity,lem:irreducible_transfer_perron_pair,thm:transfer_map_irreducible_of_tensor}
-    \leanok
-    Let $\sigma$ be the positive definite fixed point of $\E_A^*$ and pass to
-    the similar tensor $B=\sigma^{1/2}A\sigma^{-1/2}$ of
-    \cite[eq.~\emph{unital}, line~316]{DeLasCuevas2017Irreducible}, whose map is
-    trace preserving and still irreducible of spectral radius one. Its adjoint
-    map is unital, and the positive definite Perron fixed point of the map
-    itself is the positive definite fixed point required of the adjoint of that
-    unital map. Write $B^\dagger$ for the family with matrices $(B^i)^\dagger$,
-    so that $\E_{B^\dagger}=\E_B^*$. By
-    \cite[Theorem~6.6]{Wolf2012Quantum}, there are a positive integer $m$ and a
-    primitive $m$-th root of unity $\gamma$ such that
-    \begin{align}
-        \operatorname{Spec}_{\mathrm{per}}(\E_{B^\dagger})
-         & =\{\gamma^k:0\leq k<m\}
-        =\{\mu\in\C:\mu^m=1\}.
-        \notag
-    \end{align}
-    Passing back from the adjoint conjugates the peripheral spectrum. Since
-    complex conjugation preserves the set of $m$-th roots of unity,
-    \begin{align}
-        \operatorname{Spec}_{\mathrm{per}}(\E_B)
-         & =\overline{\{\mu\in\C:\mu^m=1\}}
-        =\{\mu\in\C:\mu^m=1\}.
-        \notag
-    \end{align}
-    Finally, similarity gives
-    $\operatorname{Spec}_{\mathrm{per}}(\E_A)=\operatorname{Spec}_{\mathrm{per}}(\E_B)$.
+    For the positive definite fixed point $\sigma$ of $\E_A^*$, the similar tensor $B=\sigma^{1/2}A\sigma^{-1/2}$
+    of~\cite[eq.~\emph{unital}, line~316]{DeLasCuevas2017Irreducible} has an irreducible trace-preserving map. The peripheral spectrum of
+    the unital map $\E_B^*$ is $\{\mu\in\C:\mu^m=1\}$ for some $m\geq1$ by \cite[Theorem~6.6]{Wolf2012Quantum}. It is closed under
+    conjugation, so it is also that of $\E_B$ and of $\E_A$.
 \end{proof}
 
 \begin{lemma}[A spectrally periodic tensor has positive bond dimension]
@@ -65,9 +39,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    In bond dimension zero the matrix space and its endomorphism algebra are
-    zero-dimensional, so the transfer map has spectral radius zero.  This
-    contradicts the spectral-radius-one hypothesis.
+    In bond dimension zero the transfer map has spectral radius zero.
 \end{proof}
 
 \begin{lemma}[Peripheral spectrum is invariant under bond-space similarity]
@@ -75,16 +47,11 @@
     \lean{peripheralEigenvalues_similarityMap_eq}
     \leanok
     Let $C\in\MN D$ be invertible and let $E$ be a linear map on $\MN D$.  If
-    \begin{align}
-        E_C(X) & =C^{-1}E(CXC^\dagger)(C^\dagger)^{-1},
-        \notag
-    \end{align}
+    $E_C(X)=C^{-1}E(CXC^\dagger)(C^\dagger)^{-1}$,
     then $E_C$ and $E$ have the same peripheral spectrum.
 \end{lemma}
 \begin{proof}\leanok
-    Conjugation by $X\mapsto CXC^\dagger$ gives a linear equivalence of the
-    matrix space.  Carrying eigenvectors across this equivalence preserves
-    every eigenvalue and hence the unit-circle eigenvalue set.
+    The linear equivalence $X\mapsto CXC^\dagger$ conjugates $E_C$ to $E$.
 \end{proof}
 
 \begin{definition}[Left-canonical periodic tensor]
@@ -102,7 +69,8 @@
 
 \begin{lemma}[Irreducible left-canonical tensors are periodic]
     \label{thm:irreducible_left_canonical_periodic}
-    \lean{MPSTensor.exists_isPeriodic_of_irreducible_of_isLeftCanonical}
+    \lean{MPSTensor.exists_isPeriodic_of_irreducible_of_isLeftCanonical,
+        MPSTensor.exists_peripheralEigenvalues_mapLM_eq_setOf_pow_eq_one}
     \leanok
     \uses{def:irreducible_tensor,def:left_canonical_tensor,def:periodic_tensor}
     Every irreducible left-canonical MPS tensor $A$ of positive bond dimension
@@ -113,11 +81,8 @@
     \uses{thm:spectral_periodic_period_existence}
     \leanok
     The transfer map $\E_A$ is positive and trace-preserving on a nonzero
-    matrix space, so $\rho_{\spec}(\E_A)=1$. By
-    Lemma~\ref{thm:spectral_periodic_period_existence},
-    $\operatorname{Spec}_{\mathrm{per}}(\E_A)=\{\mu\in\C:\mu^m=1\}$ for some
-    $m\ge1$, which together with irreducibility and left-canonicity is the
-    definition of an $m$-periodic tensor.
+    matrix space, so $\rho_{\spec}(\E_A)=1$; apply
+    Lemma~\ref{thm:spectral_periodic_period_existence}.
 \end{proof}
 
 \begin{lemma}[Perron normalization of spectrally periodic tensors]
@@ -127,45 +92,122 @@
     \uses{def:spectral_periodic_tensor,def:periodic_tensor}
     Let $A$ be spectrally $m$-periodic.  There is a positive definite matrix
     $\sigma$ such that
-    \begin{align}
-        B^i & =\sigma^{1/2}A^i\sigma^{-1/2}
-        \notag
-    \end{align}
-    is a left-canonical $m$-periodic tensor.  The similarity is pure, so it
-    leaves every matrix-product vector unchanged and introduces no scalar
-    weight into the normalization.
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ \sigma^{\frac12} & A & \sigma^{-\frac12} } \]
+    \end{tnmath}
+    is a left-canonical $m$-periodic tensor. No matrix-product vector changes.
 \end{lemma}
 \begin{proof}
     \uses{lem:peripheral_spectrum_similarity,thm:pure_perron_tp_gauge}
     \leanok
     Lemma~\ref{thm:pure_perron_tp_gauge} provides $\sigma$ and makes $B$
-    left-canonical; because the transfer map of $B$ is similar to that of $A$,
-    Lemma~\ref{lem:peripheral_spectrum_similarity} preserves the prescribed
-    set of $m$-th roots of unity.
+    left-canonical, and Lemma~\ref{lem:peripheral_spectrum_similarity} preserves the
+    peripheral spectrum.
+\end{proof}
+
+\begin{lemma}[Multiplicities from traces of powers]
+    \label{lem:multiplicities_from_trace_powers}
+    \lean{Module.End.trace_pow_eq_sum_roots_charpoly,
+        Module.End.finrank_maxGenEigenspace_eq_sum_of_trace_pow_eq,
+        Module.End.finrank_maxGenEigenspace_pow}
+    \leanok
+    Write $\nu_z(T)$ for the algebraic multiplicity of $z$ as an eigenvalue of
+    an endomorphism $T$ of a finite-dimensional complex vector space.
+    \begin{enumerate}
+        \item If $\tr(T^k)=\sum_{x}\tr(T_x^k)$ for every $k\geq1$ and a finite
+              family $(T_x)$, then $\nu_z(T)=\sum_x\nu_z(T_x)$ for every
+              $z\neq0$.
+        \item For $z\neq0$, $\nu_z(T^p)=\sum_{w^p=z}\nu_w(T)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:asym_long_word_traces}
+    The traces are power sums of the eigenvalues with multiplicity, which determine a finite multiset of
+    nonzero numbers. In~(2) take the $\lambda^p$.
+\end{proof}
+
+\begin{lemma}[Multiplicities of the peripheral eigenvalues]
+    \label{thm:peripheral_multiplicities}
+    \lean{MPSTensor.finrank_maxGenEigenspace_eq_one_of_isUnital,
+        MPSTensor.IsSpectrallyPeriodic.finrank_maxGenEigenspace_eq_one,
+        MPSTensor.IsSpectrallyPeriodic.finrank_maxGenEigenspace_pow}
+    \leanok
+    \uses{def:spectral_periodic_tensor}
+    Let $A$ be spectrally $m$-periodic and let $p\geq1$. Every eigenvalue
+    $z$ of $\E_A$ with $z^m=1$ has algebraic multiplicity one, and every
+    eigenvalue $z$ of $\E_A^p$ with $z^{m/\gcd(m,p)}=1$ has algebraic
+    multiplicity $\gcd(m,p)$. These are the multiplicities used in
+    \cite[lines~257, 404 and~451]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:spectral_periodic_normalization,lem:multiplicities_from_trace_powers,thm:periodic_blocking_peripheral_roots}
+    For the trace-preserving $B$ similar to $A$ of Lemma~\ref{thm:spectral_periodic_normalization}, the peripheral eigenspaces of the
+    adjoint of $\E_B$ are lines without Jordan blocks~\cite[Proposition~6.2 and Theorem~6.6]{Wolf2012Quantum}. As
+    \begin{tnmath}
+        \[ \tr(\E_A^N) = \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A }
+            = \tn[trace]{ B & B & \cdots & B \\ \bar B & \bar B & \cdots & \bar B } = \tr(\E_B^N). \]
+    \end{tnmath}
+    Lemma~\ref{lem:multiplicities_from_trace_powers} carries the multiplicities to $\E_A$. On the $m$-th roots of unity $w\mapsto w^p$
+    has fibres of $\gcd(m,p)$ elements.
+\end{proof}
+
+\begin{lemma}[Blocks of period one]
+    \label{thm:spectral_period_one_normal}
+    \lean{MPSTensor.isSpectrallyPeriodic_one_iff,
+        MPSTensor.isCanonicalForm_toTensorFromBlocks_of_period_one}
+    \leanok
+    \uses{def:spectral_periodic_tensor,def:nt_cpsv,def:cpsv_canonical_form}
+    A tensor is spectrally $1$-periodic if and only if it is normal. If every
+    block of $\bigoplus_k\mu_kA_k$ is spectrally $1$-periodic and every $\mu_k$
+    is nonzero, then the direct sum is in canonical form. See
+    \cite[lines~258 and~271]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+\begin{proof}\leanok
+    Normal means irreducible of spectral radius one with the only peripheral eigenvalue $1$, the case
+    $m=1$. The direct sum is then canonical by definition.
+\end{proof}
+
+\begin{lemma}[Off-diagonal structure and translation]
+    \label{thm:spectral_periodic_cyclic_idempotents}
+    \lean{MPSTensor.IsSpectrallyPeriodic.exists_cyclic_idempotents,
+        MPSTensor.mpv_eq_sum_trace_mul_evalWord,
+        MPSTensor.trace_mul_evalWord_comp_finRotate}
+    \leanok
+    \uses{def:spectral_periodic_tensor}
+    Let $A$ be spectrally $m$-periodic. There are nonzero idempotents $P_u$,
+    $u\in\Z_m$, not necessarily Hermitian, with
+    $P_uP_v=\delta_{uv}P_u$, $\sum_uP_u=\Id$ and
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ P_u & A } & = \tn{ A & P_{u+1} } \qquad\qquad \tn{ A } = \sum_u\tn{ P_u & A & P_{u+1} } \\
+            \tn[trace]{ A & A & \cdots & A } & = \sum_u\,\tn[trace]{ P_u & A & A & \cdots & A }
+        \end{align*}
+    \end{tnmath}
+    Translation by one site takes the term of $u$ in the last sum to the term
+    of $u+1$:
+    \begin{tnmath}
+        \[ \tn[trace]{ P_u & A : up=\sigma_0 & A : up=\sigma_1 & \cdots & A : up=\sigma_{N-1} }
+            = \tn[trace]{ P_{u+1} & A : up=\sigma_1 & \cdots & A : up=\sigma_{N-1} & A : up=\sigma_0 } \]
+    \end{tnmath}
+    See \cite[lines~336--357]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:spectral_periodic_normalization,thm:offdiag_shift_adjoint_cyclic_shift}
+    The $P_u$ are the cyclic projections of the trace-preserving tensor, carried back by the similarity of
+    Lemma~\ref{thm:spectral_periodic_normalization}. For the translation move $P_u$ past $A^{\sigma_0}$ and turn
+    the ring.
 \end{proof}
 
 \begin{definition}[Replacement of the representative family]
     \label{def:periodic_sector_basis_replacement}
     \lean{MPSTensor.SectorDecomposition.replaceBasis}
     \leanok
-    Let
-    \begin{align}
-        A^i & =\bigoplus_{j\in J}(R_j\otimes A_j^i)
-        \notag
-    \end{align}
+    Let $A^i=\bigoplus_{j\in J}(R_j\otimes A_j^i)$
     be a multiplicity-bearing sector decomposition.  For tensors $B_j$ with
     the same bond dimension as $A_j$, its representative replacement is
-    \begin{align}
-        A_B^i & =\bigoplus_{j\in J}(R_j\otimes B_j^i).
-        \notag
-    \end{align}
-    Thus the index set, bond dimensions, multiplicities, and every entry of
-    the diagonal matrices $R_j$ remain unchanged.  In particular, for every
-    length $N$ and every representative $j$, the grouped coefficient remains
-    \begin{align}
-        \operatorname{tr}(R_j^N) & =\sum_q\mu_{j,q}^N.
-        \notag
-    \end{align}
+    \[ A_B^i=\bigoplus_{j\in J}(R_j\otimes B_j^i). \]
+    The matrices $R_j$, and with them the grouped coefficients
+    $\operatorname{tr}(R_j^N)=\sum_q\mu_{j,q}^N$ at every length $N$, remain unchanged.
 \end{definition}
 
 \begin{lemma}[A periodic tensor has positive bond dimension]
@@ -176,9 +218,8 @@
     If $A$ is periodic, then its bond dimension satisfies $D\geq1$.
 \end{lemma}
 \begin{proof}\leanok
-    The prescribed peripheral spectrum contains the eigenvalue $1$. In bond
-    dimension zero the matrix space is zero-dimensional and admits no
-    eigenvector, which is a contradiction.
+    The peripheral spectrum contains the eigenvalue $1$, which in bond
+    dimension zero has no eigenvector.
 \end{proof}
 
 \begin{lemma}[A periodic tensor has positive physical dimension]
@@ -190,8 +231,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:periodic_bond_dimension_pos,thm:left_canonical_physical_dimension}
-    The bond dimension of $A$ is positive. A left-canonical tensor on a
-    bond space of positive dimension has positive physical dimension.
+    By Lemma~\ref{thm:periodic_bond_dimension_pos} $D\geq1$, and then
+    $\sum_i(A^i)^\dagger A^i=\Id_D\ne0$ has at least one term.
 \end{proof}
 
 \begin{definition}[Irreducible form]
@@ -201,31 +242,23 @@
     A tensor $A$ admits an \emph{irreducible-form representation} if it
     generates the same matrix-product-vector family as the block-diagonal
     tensor
-    \begin{align}
-        \widehat A^i
-         & =\bigoplus_{j\in J}\mu_j A_j^i,
-        \notag
-    \end{align}
-    where each block $A_j$ is a left-canonical $m_j$-periodic tensor. The
-    defining relation is
-    $\ket{V^{(N)}(A)}=\ket{V^{(N)}(\widehat A)}$ for every $N\geq0$, rather
-    than entrywise equality of the tensors $A$ and $\widehat A$. In particular,
-    it includes the empty word and hence equality of the bond-dimension traces.
+    \[ \widehat A^i=\bigoplus_{j\in J}\mu_j A_j^i, \qquad \mu_j>0, \]
+    where each block $A_j$ is a left-canonical $m_j$-periodic tensor, that is,
+    $\ket{V^{(N)}(A)}=\ket{V^{(N)}(\widehat A)}$ for every $N\geq0$. The empty word
+    makes the two bond dimensions equal.
     The source comparison is at positive physical lengths and permits the
     irreducible-form representative to have smaller bond dimension
-    \cite[lines~266--271]{DeLasCuevas2017Irreducible}. Following
-    \cite[Section~II]{DeLasCuevas2017Irreducible}, the phases are fixed by the
-    convention $\mu_j>0$, so the weights are positive real scalars.
+    \cite[lines~266--271]{DeLasCuevas2017Irreducible}. The phases are fixed by
+    $\mu_j>0$ as in \cite[Section~II]{DeLasCuevas2017Irreducible}.
     % Source check: arXiv:1708.00029, lines 252--261 define irreducible form
     % with the positive-weight convention. The non-repeated basis of periodic
     % tensors is introduced later, at lines 287--303, and is not part of this
     % definition.
-    This is a normalized matrix-product-vector representation of the source
-    irreducible form, whose displayed decomposition is a direct tensor
-    equality and whose periodic blocks are only required to have irreducible
-    transfer maps of spectral radius one. It extends the CPSV canonical form
-    (Definition~\ref{def:cpsv_canonical_form}),
-    which requires the stronger condition that every block is $1$-periodic.
+    In the source the decomposition is an equality of tensors, and the periodic blocks
+    are only required to have irreducible
+    transfer maps of spectral radius one. The CPSV canonical form
+    (Definition~\ref{def:cpsv_canonical_form}) requires every block to be
+    $1$-periodic.
 \end{definition}
 
 \begin{remark}[Normal canonical form gives irreducible form]
@@ -235,11 +268,9 @@
     \leanok
     Let $A^i=\bigoplus_j\mu_j A_j^i$ be a normal canonical block family with
     nonzero complex weights. Replacing $\mu_j$ by $|\mu_j|$ and $A_j$ by
-    $(\mu_j/|\mu_j|)A_j$ gives the positive-weight irreducible form convention
-    and does not change the MPV family. As in the period-one part of the
-    statement in \cite[Section~II]{DeLasCuevas2017Irreducible} that normal
-    tensors are periodic tensors with period~$1$, all blocks in the resulting
-    irreducible-form decomposition have period~$1$.
+    $(\mu_j/|\mu_j|)A_j$ gives the positive-weight irreducible form
+    and does not change the MPV family. All its blocks have period~$1$, as in
+    \cite[Section~II]{DeLasCuevas2017Irreducible}.
 \end{remark}
 
 \begin{definition}[The Néel tensor]
@@ -248,9 +279,7 @@
     \leanok
     The bond-dimension-two tensor for the antiferromagnetic example of
     \cite[Section~1, lines~174--177]{DeLasCuevas2017Irreducible} has letters
-    \begin{align}
-        A^0 & = \ketbra{0}{1}, & A^1 & = \ketbra{1}{0}.
-    \end{align}
+    $A^0=\ketbra{0}{1}$ and $A^1=\ketbra{1}{0}$.
 \end{definition}
 
 \begin{remark}[Irreducible form allows higher periods]
@@ -258,18 +287,76 @@
     \lean{MPSTensor.neelTensor_isPeriodic}
     \leanok
     \uses{def:neel_tensor,def:periodic_tensor}
-    Irreducible forms permit periodic blocks with period $m > 1$; for
-    example, the antiferromagnetic tensor of Definition~\ref{def:neel_tensor}
-    is irreducible of period~$2$. Its transfer map interchanges the diagonal
-    entries and kills the off-diagonal entries. The fixed space consists of
+    The tensor of Definition~\ref{def:neel_tensor} is irreducible of period~$2$. Its
+    transfer map interchanges the diagonal
+    entries and kills the off-diagonal ones. The fixed points are
     the scalar matrices, which gives irreducibility for this trace-preserving
-    map with a positive-definite fixed point. The diagonal sum and difference
-    have eigenvalues $1$ and $-1$, respectively, so the unit-circle eigenvalues
-    are exactly the two square roots of unity.
+    map with a positive-definite fixed point, and the only unit-circle eigenvalues are
+    $1$ on $\Id$ and $-1$ on $\diag(1,-1)$.
 \end{remark}
 
-Physical-index rotations act on periodic tensors and their transfer maps as
-follows.
+\begin{lemma}[The antiferromagnetic state]
+    \label{thm:neel_vector}
+    \lean{MPSTensor.evalWord_neelTensor,
+        MPSTensor.mpv_neelTensor,
+        MPSTensor.mpv_block_neelTensor_two}
+    \leanok
+    \uses{def:neel_tensor,def:blocked_tensor}
+    For even $N$ the vector of the tensor $A$ of Definition~\ref{def:neel_tensor} is
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ A & A & \cdots & A } & = \ket{0101\cdots}+\ket{1010\cdots}\,, \\
+            \tn[trace]{ A^{[2]} & \cdots & A^{[2]} } & = \ket{aa\cdots a}+\ket{bb\cdots b}\,,
+        \end{align*}
+    \end{tnmath}
+    the ferromagnetic vector with $a=01$ and
+    $b=10$ after blocking two sites \cite[lines~176--184]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+\begin{proof}\leanok
+    The word $A^{\sigma_0}\cdots A^{\sigma_{N-1}}$ is $\ketbra{\sigma_0}{\sigma_0+N}$, modulo $2$, if $\sigma$
+    alternates, else zero, with trace $1$ for even $N$. The nonzero blocked letters are $\ketbra{0}{0}$ for $01$
+    and $\ketbra{1}{1}$ for $10$.
+\end{proof}
+
+\begin{lemma}[Periodic blocks have no canonical form]
+    \label{thm:periodic_no_canonical_form}
+    \lean{MPSTensor.IsSpectrallyPeriodic.not_sameMPV₂Pos_of_isCanonicalForm,
+        MPSTensor.not_isCanonicalForm_of_sameMPV₂Pos_neelTensor}
+    \leanok
+    \uses{def:spectral_periodic_tensor,def:cpsv_canonical_form,def:same_mpv2_pos,def:neel_tensor}
+    Let $A$ be spectrally $m$-periodic with $m\neq1$. No tensor in canonical
+    form, of whatever bond dimension and weights, has the vectors of $A$ at
+    every positive length. In particular the antiferromagnetic vectors have no
+    tensor in canonical form \cite[lines~174--178]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:spectral_period_one_normal,thm:periodic_grouped_unitary,thm:periodic_basis_nonzero_subfamily_li,rem:irreducible_form_higher_periods}
+    The blocks of a canonical form are spectrally $1$-periodic (Lemma~\ref{thm:spectral_period_one_normal}); group them by
+    Lemma~\ref{thm:periodic_grouped_unitary}. If the vectors agreed, independence at large multiples of $m$
+    (Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li}) would make $A$ repeated with one of them, but repeated blocks have equal
+    periods.
+\end{proof}
+
+\begin{lemma}[The period need not divide the bond dimension]
+    \label{lem:period_not_dvd_bond_dimension}
+    \lean{MPSTensor.alternatingThreeTensor_isPeriodic}
+    \leanok
+    \uses{def:periodic_tensor}
+    The tensor of bond dimension three with the four letters
+    \begin{tnmath}
+        \[ \diagram[gap=1.8]{ 1 & 0 & 2 \\ {\ketbra{1}{0}/\sqrt2} \wire (2,1), (1,1) \\ {\ketbra{0}{1}} \wire (1,1), (2,1) \\
+                {\ketbra{2}{0}/\sqrt2} \wire (2,1), (3,1) \\ {\ketbra{0}{2}} \wire (3,1), (2,1) } \]
+    \end{tnmath}
+    is periodic of period~$2$. Hence the period of an irreducible transfer map need not divide
+    the bond dimension, contrary
+    to~\cite[line~1817]{Cirac2021Matrix}~\cite{gap:cpgsv21_period_divides_bond_dimension}.
+\end{lemma}
+
+\begin{proof}\leanok
+    The letters are left-canonical, and $\E(X)=\operatorname{diag}(X_{11}+X_{22},X_{00}/2,X_{00}/2)$ is
+    irreducible, as its fixed points are the multiples of $\operatorname{diag}(2,1,1)$. As $\E^3=\E$ and
+    $\E(\operatorname{diag}(2,-1,-1))=-\operatorname{diag}(2,-1,-1)$, its peripheral eigenvalues are $\pm1$.
+\end{proof}
 
 \begin{lemma}[Transfer map preserved by physical rotation]%
     \label{thm:transfer_map_rotate_physical}
@@ -282,8 +369,11 @@ follows.
 
 \begin{proof}\leanok
     \uses{lem:unitary_kraus_mixing}
-    This is the unitary freedom of Kraus representations from
-    \cite[Theorem~2.1(4)]{Wolf2012Quantum}.
+    The two factors on the physical leg meet, which is the unitary freedom of Kraus
+    representations from \cite[Theorem~2.1(4)]{Wolf2012Quantum}:
+    \begin{tnmath}
+        \[ \tn{ A_u \\ \bar A_u } = \tn{ A \\ u \\ u^\dagger \\ \bar A } = \tn{ A \\ \bar A } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Left-canonical preserved by physical rotation]%
@@ -297,9 +387,10 @@ follows.
 
 \begin{proof}\leanok
     \uses{def:rotate_physical}
-    Expanding $\sum_i(B^i)^\dagger B^i$ for $B^i=\sum_j u_{ij}A^j$,
-    swapping sums, and applying the orthogonality $u^\dagger u=\Id$ collapses
-    the sum to $\sum_j(A^j)^\dagger A^j=\Id$.
+    The same cancellation with the bonds closed on the left:
+    \begin{tnmath}
+        \[ \tn{ ( & A_u \\ & \bar A_u } = \tn{ ( & A \\ & u \\ & u^\dagger \\ & \bar A } = \tn{ ( & A \\ & \bar A } = \tn{ ( } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Irreducibility preserved by physical rotation]%
@@ -313,9 +404,8 @@ follows.
 
 \begin{proof}\leanok
     \uses{def:rotate_physical}
-    By contraposition, any nontrivial invariant projection~$P$ for the
-    rotated tensor yields $(\Id-P)A^kP=0$ for all~$k$ via the
-    orthogonality of~$u$, contradicting irreducibility of~$A$.
+    A nontrivial invariant projection~$P$ of $A_u$, $(\Id-P)A_u^iP=0$ for all $i$,
+    gives $(\Id-P)A^kP=0$ for all~$k$ since $u$ is invertible.
 \end{proof}
 
 \begin{lemma}[Periodicity preserved by physical rotation]%
@@ -329,11 +419,10 @@ follows.
 
 \begin{proof}\leanok
     \uses{thm:transfer_map_rotate_physical,thm:left_canonical_rotate_physical,thm:irreducible_tensor_rotate_physical}
-    Lemma~\ref{thm:transfer_map_rotate_physical} preserves the transfer map
-    and its peripheral spectrum, Lemma~\ref{thm:left_canonical_rotate_physical}
-    preserves left-canonicity, and
-    Lemma~\ref{thm:irreducible_tensor_rotate_physical} preserves
-    irreducibility.
+    Lemmas~\ref{thm:transfer_map_rotate_physical},
+    \ref{thm:left_canonical_rotate_physical}
+    and~\ref{thm:irreducible_tensor_rotate_physical} preserve the transfer map with its
+    peripheral spectrum, left-canonicity, and irreducibility.
 \end{proof}
 
 \begin{lemma}[Equality of MPV families preserved by physical rotation]%
@@ -346,9 +435,10 @@ follows.
 
 \begin{proof}\leanok
     \uses{def:rotate_physical,def:same_mpv}
-    The claim follows by induction on the word length with a strengthened
-    hypothesis carrying an arbitrary prefix matrix, which reduces each step to
-    the induction hypothesis via word concatenation.
+    The state of $A_u$ is that of $A$ with $u$ on every site:
+    \begin{tnmath}
+        \[ \tn[trace]{ A_u & \cdots & A_u } = \tn[trace]{ u & \cdots & u \\ A & \cdots & A } = \tn[trace]{ u & \cdots & u \\ B & \cdots & B } = \tn[trace]{ B_u & \cdots & B_u } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Physical rotation distributes over block-diagonal composition]%
@@ -356,18 +446,12 @@ follows.
     \lean{MPSTensor.rotatePhysical_toTensorFromBlocks}
     \leanok
     \uses{def:rotate_physical}
-    The rotated block-diagonal tensor satisfies
-    \begin{align}
-        \left(\bigoplus_k\mu_k A_k\right)_u
-         & =\bigoplus_k\mu_k(A_k)_u.
-        \notag
-    \end{align}
+    $\left(\bigoplus_k\mu_k A_k\right)_u=\bigoplus_k\mu_k(A_k)_u$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:rotate_physical}
-    Linearity of the block-diagonal embedding and reindexing of the sum yield
-    the identity entrywise.
+    The block-diagonal embedding is linear.
 \end{proof}
 
 \begin{lemma}[Irreducible form preserved by physical rotation]%
@@ -382,8 +466,6 @@ follows.
 
 \begin{proof}\leanok
     \uses{thm:periodic_rotate_physical,thm:same_mpv_rotate_physical,thm:rotate_physical_blocks}
-    By Lemma~\ref{thm:periodic_rotate_physical} each block remains periodic,
-    by Lemma~\ref{thm:same_mpv_rotate_physical} equality of the MPV families
-    is preserved, and by Lemma~\ref{thm:rotate_physical_blocks} physical
-    rotation distributes over the block-diagonal sum.
+    Combine Lemmas~\ref{thm:periodic_rotate_physical},
+    \ref{thm:same_mpv_rotate_physical} and~\ref{thm:rotate_physical_blocks}.
 \end{proof}

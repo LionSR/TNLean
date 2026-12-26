@@ -138,11 +138,9 @@ $N$ sites is not. This is the failure missed at arXiv:1606.00608, lines 1248--12
 theorem halvedWeightTensor_not_isTransferIdempotent :
     ¬ IsTransferIdempotent halvedWeightTensor := by
   intro hRFP
-  have : NeZero (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))).totalDim :=
-    ⟨by simp [SectorDecomposition.totalDim_eq_sum]⟩
   have h (N : ℕ) : LinearMap.trace ℂ _ (Kraus.mapLM halvedWeightTensor ^ N) =
       (1 + (1 / 2 : ℂ) ^ N) ^ 2 := by
-    rw [← Kraus.mixedMapLM_self, trace_mixedMapLM_rect_pow_eq_mpvOverlap, mpvOverlap]
+    rw [← Kraus.mixedMapLM_self, trace_mixedMapLM_pow_eq_mpvOverlap, mpvOverlap]
     simp only [halvedWeightTensor_mpv]
     simp [sq]
   have h12 := (h 1).symm.trans (.trans (by rw [pow_one, pow_two, hRFP]) (h 2))

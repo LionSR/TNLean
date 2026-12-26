@@ -34,7 +34,8 @@ qubit-plus-ancilla sites `Fin 4` that disentangles `ControlledZGauging.combinedF
   `block_onsite_comm_laws`, `mpo_toffoli_blockFin_mulVec`, and `block_combined_intertwine_entry`.
 
 ## References
-* Stephen, arXiv:2404.15883, §6.3 (disentangling split-index MPS by a depth-1 Toffoli MPU).
+* The Toffoli disentangling of this module is not in Stephen, arXiv:2404.15883 (which never
+  mentions Toffoli gates); it is this library's own construction.
 * Franco Rubio–Bochniak–Cirac, arXiv:2502.20257, line 3970.
 -/
 
@@ -46,7 +47,6 @@ open TNLean.MPS.LSymbolBlocking
 open scoped BigOperators Matrix Kronecker ScalarCohomology
 namespace ControlledZGauging
 
-open TNLean.MPS.LSymbolSpectralReduction (gl_inv_mul gl_mul_inv)
 /-! ### Physical Kronecker powers and basic helpers -/
 
 /-- `L`-fold Kronecker power of a physical matrix reindexed to `Fin (d ^ L) × Fin (d₀ ^ L)`. -/
@@ -165,8 +165,7 @@ def bit1 (y : Fin 4) : Fin 2 := ⟨y.val % 2, by omega⟩
 def mk4 (x b : Fin 2) : Fin 4 := ⟨2 * x.val + b.val, by omega⟩
 private lemma bit0_mk4 (x b : Fin 2) : bit0 (mk4 x b) = x := by fin_cases x <;> fin_cases b <;> rfl
 private lemma bit1_mk4 (x b : Fin 2) : bit1 (mk4 x b) = b := by fin_cases x <;> fin_cases b <;> rfl
-/-- Isometric ancilla-zero embedding `|x⟩ ↦ |x, 0⟩` from `Fin 2` into `Fin 4`
-(`arXiv:2404.15883`, §6.3). -/
+/-- Isometric ancilla-zero embedding `|x⟩ ↦ |x, 0⟩` from `Fin 2` into `Fin 4`. -/
 def ancEmbed : Matrix (Fin 4) (Fin 2) ℂ := Matrix.of fun y x ↦ if y = mk4 x 0 then 1 else 0
 /-- The ancilla-zero embedding `ancEmbed` is isometric. -/
 theorem ancEmbed_isometry : ancEmbedᴴ * ancEmbed = 1 := by
@@ -181,11 +180,11 @@ def toffoliFlip (y : Fin 4) : Fin 4 := nextBit 1 y
 private lemma toffoliFlip_invol (y : Fin 4) : toffoliFlip (toffoliFlip y) = y := by
   fin_cases y <;> rfl
 private lemma bit0_toffoliFlip (y : Fin 4) : bit0 (toffoliFlip y) = bit0 y := by fin_cases y <;> rfl
-/-- Bundled `EdgeMPUData 4` for the single-site Toffoli MPU (`arXiv:2404.15883`, §6.3). -/
+/-- Bundled `EdgeMPUData 4` for the single-site Toffoli MPU. -/
 def toffoliEdgeData : EdgeMPUData 4 :=
   edgeDataOfBitPerm bit0 toffoliFlip (by exact toffoliFlip_invol) (by exact bit0_toffoliFlip)
 /-- Depth-1 bond-2 commuting-gate Toffoli matrix product unitary on qubit-plus-ancilla sites
-`Fin 4`, mapping `combinedFamily` to an on-site action (`arXiv:2404.15883`, §6.3). -/
+`Fin 4`, mapping `combinedFamily` to an on-site action. -/
 def toffoliMPU : MPOTensor 4 2 := edgeMPU toffoliEdgeData.Q₀ toffoliEdgeData.Q₁ toffoliEdgeData.Φ
 private lemma toffoliMPU_apply (y z : Fin 4) (l r : Fin 2) :
     toffoliMPU (y, z) l r =
@@ -213,7 +212,7 @@ private lemma onsiteZ2SqDiag_unit (g : Multiplicative (ZMod 2 × ZMod 2)) (y : F
     simp [hp, hq, star_zSign, zSign_mul_self, mul_left_comm, mul_assoc]
 
 /-- On-site unitary `ℤ₂ × ℤ₂` representation on qubit-plus-ancilla sites `Fin 4` acting by
-`Z ⊗ I` for the first generator and `I ⊗ Z` for the second (`arXiv:2404.15883`, §6.3). -/
+`Z ⊗ I` for the first generator and `I ⊗ Z` for the second. -/
 def onsiteZ2SqAction : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin 4) ℂ where
   toFun g := ⟨Matrix.diagonal (onsiteZ2SqDiag g), by
     rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
@@ -226,8 +225,7 @@ def onsiteZ2SqAction : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGrou
     change Matrix.diagonal _ = Matrix.diagonal _ * Matrix.diagonal _
     rw [Matrix.diagonal_mul_diagonal]; congr 1; funext i
     simp only [onsiteZ2SqDiag, toAdd_mul, Prod.fst_add, Prod.snd_add, zSign_ite_mul]; ring)
-/-- Blocked `L`-site on-site unitary `ℤ₂ × ℤ₂` action on `Fin (4 ^ L)` (`arXiv:2404.15883`,
-§6.3). -/
+/-- Blocked `L`-site on-site unitary `ℤ₂ × ℤ₂` action on `Fin (4 ^ L)`. -/
 def onsiteZ2SqBlock (L : ℕ) :
     Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin (4 ^ L)) ℂ where
   toFun g := ⟨Matrix.diagonal fun y ↦
@@ -384,8 +382,7 @@ private lemma zSign_ite_one (a c : Fin 2) :
 symmetric tensor `S` (`0 < D_S`) with projective representation `ρ`, any MPS realization `A`
 of `S`, and any disentangled realization `B` (`0 < D_B`) whose `L₀`-block `tensorBlockFin B L₀`
 is injective, `tensorBlockFin B L₀` carries a virtual projective representation `ρ'` under
-`onsiteZ2SqBlock L₀` with `[ω'] = [ω]` in `H²(ℤ₂ × ℤ₂, ℂˣ)` (`arXiv:2404.15883`,
-§6.3). -/
+`onsiteZ2SqBlock L₀` with `[ω'] = [ω]` in `H²(ℤ₂ × ℤ₂, ℂˣ)`. -/
 theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_S)
     (hDB : 0 < D_B) (hL₀ : 0 < L₀)
     {S : Fin 2 → Fin 2 → Matrix (Fin D_S) (Fin D_S) ℂ}
@@ -432,9 +429,9 @@ theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_
     (Matrix.diagonal (z g) ⊗ₖ M).submatrix finProdFinEquiv.symm finProdFinEquiv.symm
   let ρC : ProjectiveRepresentation (D := 2 * D_S) ω :=
     { X := fun g ↦ ⟨K g (ρ.X g), K g ((ρ.X g)⁻¹ : GL _ ℂ),
-        by rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hz_one, gl_mul_inv,
+        by rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hz_one, Units.mul_inv,
             Matrix.one_kronecker_one, Matrix.submatrix_one_equiv],
-        by rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hz_one, gl_inv_mul,
+        by rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hz_one, Units.inv_mul,
             Matrix.one_kronecker_one, Matrix.submatrix_one_equiv]⟩
       map_mul' := fun g h ↦ by
         change K g (ρ.X g) * K h (ρ.X h) = (ω (g, h) : ℂ) • K (g * h) (ρ.X (g * h))
@@ -483,7 +480,7 @@ theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_
         rw [hinv g, show (ρC.X g : Matrix _ _ ℂ) * C y = _ from hC_comm g y, Matrix.smul_mul,
           Matrix.mul_assoc]
         change _ = onsiteZ2SqDiag g y • (C y * ((ρC.X g : Matrix _ _ ℂ) * _))
-        rw [gl_mul_inv, Matrix.mul_one]) (List.ofFn ((blockFinEquiv 4 L₀).symm i))
+        rw [Units.mul_inv, Matrix.mul_one]) (List.ofFn ((blockFinEquiv 4 L₀).symm i))
     simpa [twistedTensor, U, onsiteZ2SqBlock, Matrix.diagonal_apply, CL, tensorBlockFin,
       Kraus.reindexPhysical, Kraus.block_apply, evalWord_ofFn_eq_prod,
       ← List.prod_ofFn_smul] using h
@@ -496,7 +493,8 @@ theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_
       simp only [← hSame _ n.succ_pos]
       rw [← mpv_twistedTensor]
       exact GaugeEquiv.sameMPV ⟨ρC.X g⁻¹, hCL_cov g⟩ _ σ
-  obtain ⟨ω', ρ', hρ'⟩ := virtual_rep_of_symmetric_injective BL hB_inj U hBL_symm
+  obtain ⟨ω', ρ', hρ'⟩ :=
+    exists_projectiveRepresentation_of_isOnSiteSymmetric hB_inj.isNormal hBL_symm
   exact ⟨ω', ρ', hρ', H2π_eq_of_sameMPV₂Pos hDB (by omega) hB_inj.isNormal hSame U hCL_cov hρ'⟩
 
 /-! ### Blocked Toffoli split: boundary gates, internal gates, and commutation laws -/
@@ -553,20 +551,19 @@ private lemma blockTintFlip_invol (L₀ : ℕ) (y : Fin (4 ^ L₀)) :
     generalize (blockFinEquiv 4 L₀).symm y r = w; fin_cases a <;> fin_cases w <;> rfl
   · simp [hr]
 /-- Internal intra-block Toffoli unitary on `Fin (4 ^ L₀)` implementing all Toffoli gates on
-adjacent internal subsites `(r - 1, r)` (`1 ≤ r < L₀`, `arXiv:2404.15883`, §6.3). -/
+adjacent internal subsites `(r - 1, r)` (`1 ≤ r < L₀`). -/
 def blockTint (L₀ : ℕ) : Matrix (Fin (4 ^ L₀)) (Fin (4 ^ L₀)) ℂ :=
   Matrix.of fun y z ↦ if y = blockTintFlip L₀ z then 1 else 0
-/-- `blockTint L₀` is unitary (`arXiv:2404.15883`, §6.3). -/
+/-- `blockTint L₀` is unitary. -/
 theorem blockTint_isometry (L₀ : ℕ) : (blockTint L₀)ᴴ * blockTint L₀ = 1 :=
   invol_perm_unitary (blockTintFlip L₀) (blockTintFlip_invol L₀)
-/-- Bundled `EdgeMPUData (4 ^ L₀)` for the blocked boundary Toffoli MPU (`arXiv:2404.15883`,
-§6.3). -/
+/-- Bundled `EdgeMPUData (4 ^ L₀)` for the blocked boundary Toffoli MPU. -/
 def blockEdgeData {L₀ : ℕ} (hL₀ : 0 < L₀) : EdgeMPUData (4 ^ L₀) :=
   edgeDataOfBitPerm (fun y ↦ blkX y ⟨L₀ - 1, by omega⟩) (blockΦFlip hL₀)
     (by exact blockΦFlip_invol hL₀) (fun y ↦ by exact blockΦFlip_x hL₀ y _)
 
 /-- Algebraic relations for `blockZ₀`, `blockΦ`, and `onsiteZ2SqBlock L₀` needed to conjugate
-the on-site symmetry by the blocked boundary Toffoli MPU (`arXiv:2404.15883`, §6.3). -/
+the on-site symmetry by the blocked boundary Toffoli MPU. -/
 theorem block_onsite_comm_laws {L₀ : ℕ} (hL₀ : 0 < L₀)
     (g : Multiplicative (ZMod 2 × ZMod 2)) :
     let U := (onsiteZ2SqBlock L₀ g : Matrix (Fin (4 ^ L₀)) (Fin (4 ^ L₀)) ℂ)
@@ -625,8 +622,7 @@ private def stepCond (k : ℕ) (hk : 0 < k) (s t : Fin k → Fin 4) (l r : Fin 2
     ∀ (j : Fin k) (hj : 0 < j.val), s j = nextBit (bit0 (t ⟨j.val - 1, by omega⟩)) (t j)
 /-- Exact blocked endpoint undoing: for `0 < L₀`, `2 ≤ N`, and `A, B` related by `toffoliMPU`,
 applying `edgeMPU (blockQ₀ hL₀) (blockQ₁ hL₀) (blockΦ hL₀)` to `tensorBlockFin B L₀`
-recovers `rotatePhysical (blockTint L₀ * blockKronFin L₀ ancEmbed) (tensorBlockFin A L₀)`
-(`arXiv:2404.15883`, §6.3). -/
+recovers `rotatePhysical (blockTint L₀ * blockKronFin L₀ ancEmbed) (tensorBlockFin A L₀)`. -/
 theorem mpo_toffoli_blockFin_mulVec {D_A D_B L₀ N : ℕ} [NeZero N] (hL₀ : 0 < L₀)
     (h2N : 2 ≤ N) {A : MPSTensor 2 D_A} {B : MPSTensor 4 D_B}
     (hB : ∀ M : ℕ, 0 < M → (mpv B : (Fin M → Fin 4) → ℂ) =
@@ -756,8 +752,7 @@ theorem mpo_toffoli_blockFin_mulVec {D_A D_B L₀ N : ℕ} [NeZero N] (hL₀ : 0
     Matrix.mulVec_mulVec, Matrix.piKronecker_mul]
 
 /-- Explicit matrix action of the blocked `blockQ₀/Q₁/Z₀`-twisted `onsiteZ2SqBlock L₀`
-operators on the image of `blockTint L₀ * blockKronFin L₀ ancEmbed` (`arXiv:2404.15883`,
-§6.3). -/
+operators on the image of `blockTint L₀ * blockKronFin L₀ ancEmbed`. -/
 theorem block_combined_intertwine_entry {L₀ : ℕ} (hL₀ : 0 < L₀)
     (g : Multiplicative (ZMod 2 × ZMod 2)) (i : Fin (4 ^ L₀)) (j : Fin (2 ^ L₀)) :
     let E := blockTint L₀ * blockKronFin L₀ ancEmbed

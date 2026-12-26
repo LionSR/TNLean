@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sixsites}{: dot, gray \at (x,y) \for x=0..2, y=0..1}
+\end{tntensors}
+
 \begin{definition}[Directed insertion at an arbitrary torus position]%
     \label{def:peps_torus_translated_flux_assignment}
     \lean{TNLean.PEPS.torusTranslatedFluxAssignment,
@@ -29,12 +33,18 @@
         (H_L(u_g^0),H_R(u_g^0)) & =(g^{-1},1),                                       &
         (H_L(u_g^1),H_R(u_g^1)) & =(1,g^{-1}), \label{eq:translated_flux_holonomies}
     \end{align}
-    moving the flux $g^{-1}$ from the left to the right plaquette as in \cite[Theorem~6.16]{Schuch2010PEPS}.
+    moving the flux $g^{-1}$ from the left to the right plaquette as in \cite[Theorem~6.16]{Schuch2010PEPS}:
+    \begin{tnmath}
+        \[ \graph[gap=2]{ : face, orange \face (0,0)..(1,1) \\ \wire (0,0), (2,0), (2,1), (0,1) \\ \wire (1,0), (1,1) \\ g : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ \sixsites \\ "$v$" \at (-.15,-.2) \\ "$g^{-1}$" \at (.55,.5) }
+            \quad\longrightarrow\quad
+            \graph[gap=2]{ : face, orange \face (1,0)..(2,1) \\ \wire (0,0), (2,0), (2,1), (0,1) \\ g : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ g : left, blue \wire (1,0), (1,1) : blue, heavy, > \\ \sixsites \\ "$v$" \at (-.15,-.2) \\ "$g^{-1}$" \at (1.55,.5) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    By (\ref{eq:torus_translated_flux_ky}), the upward directed value is $g$ on each selected vertical bond and $1$ on all horizontal and unselected vertical bonds (which are distinct since $L_x\ge 4,L_y\ge 3$).
-    Under $u_g^1$, the left plaquette traverses the two insertions downward then upward ($g^{-1}g=1$) and the right plaquette traverses the middle bond downward ($g^{-1}$); setting the middle bond to $1$ gives $(H_L(u_g^0),H_R(u_g^0))=(g^{-1},1)$.
+    By (\ref{eq:torus_translated_flux_ky}), the upward value is $g$ on the selected vertical bonds,
+    distinct since $L_x\ge 4,L_y\ge 3$, and $1$ on the others. A counterclockwise walk traverses the left
+    side downward, with $g^{-1}$, and the right side upward, with $g$.
 \end{proof}
 
 \begin{lemma}[A six-spin flux operation at every position]%
@@ -42,15 +52,16 @@
     \lean{TNLean.PEPS.IsGIsometric.exists_unitary_torusTranslatedPhysicalFluxMove}
     \leanok
     \uses{thm:peps_translated_two_plaquette_geometry,def:peps_torus_translated_flux_assignment,thm:peps_regular_two_cycle_physical_flux_move}
-    For a regular $G$-isometric four-leg tensor, at every position $v$ there exists a six-spin unitary $W_v$ on $R_v$ (chosen before $g\in G$ and crossing labels $\theta$, without extra tree, Gram, state-equality, or translation-invariance hypotheses) such that on open-region contractions,
+    For a regular $G$-isometric four-leg tensor, at every position $v$ there exists a six-spin unitary $W_v$ on $R_v$, chosen before $g\in G$ and crossing labels $\theta$, such that on open-region contractions,
     \begin{align}
         W_v\Psi_{R_v}(u_g^0,\theta)=\Psi_{R_v}(u_g^1,\theta). \label{eq:translated_open_flux_move}
     \end{align}
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_translated_two_plaquette_geometry}, $R_v$ inherits a spanning path, root, and two distinct chords, and four-leg $G$-isometry induces incident-edge site isometries.
-    Applying Lemma~\ref{thm:peps_regular_two_cycle_physical_flux_move} with common chord insertion $k_y(g)$ from (\ref{eq:torus_translated_flux_ky}) yields (\ref{eq:translated_open_flux_move}).
+    By Lemma~\ref{thm:peps_translated_two_plaquette_geometry}, $R_v$ inherits a spanning path, root, and
+    two distinct chords. Apply Lemma~\ref{thm:peps_regular_two_cycle_physical_flux_move} with common chord
+    insertion $k_y(g)$ from (\ref{eq:torus_translated_flux_ky}).
 \end{proof}
 
 \begin{theorem}[A global torus flux movement at every position]%

@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{A}{peps, gray}
+\end{tntensors}
+
 \begin{lemma}[Dimension of a complete regular boundary image]%
     \label{thm:peps_regular_open_boundary_dimension}
     \lean{TNLean.PEPS.rank_regularOpenRegionMatrix_of_isGInjective_of_connected}
@@ -9,9 +13,8 @@
     $\dim\operatorname{im}A_R=|G|^{b-1}$.
 \end{lemma}
 \begin{proof}\leanok
-    The contracted block is $G$-injective on its invariant boundary space.
-    Its restriction to that space is an isomorphism onto its physical image.
-    The invariant regular boundary space has dimension $|G|^{b-1}$.
+    The block is $G$-injective, so its image is isomorphic to the invariant boundary space, of dimension
+    $|G|^{b-1}$.
 \end{proof}
 
 \begin{lemma}[Obstruction to containment of all boundary states]%
@@ -25,9 +28,8 @@
     $\operatorname{im}A_R\not\subseteq L(\operatorname{im}M)$.
     In particular, a block with $m$ boundary coordinates per leg cannot
     cover the complete regular boundary image when $m^b<|G|^{b-1}$.
-    This is a dimension comparison relevant to the closed bondwise equivalence
-    in \cite[Section 7]{Schuch2010PEPS}; the source does not assert such
-    containment for arbitrary open boundary tensors.
+    Compare the closed bondwise equivalence
+    in \cite[Section 7]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     Containment would give
@@ -43,7 +45,11 @@
     On a native square torus with both periods at least three, take
     $R=\{0,1\}\times\{0\}$ and a group of order six. Suppose the original
     incident-edge tensors are locally regular $G$-injective. The six
-    crossing bonds have a numbering for which, for every block
+    crossing bonds
+    \begin{tnmath}
+        \[ A_R=\tn[lattice, left=1, back={2,3}, right=4, front={6,5}]{ A : up & A : up } \]
+    \end{tnmath}
+    have a numbering for which, for every block
     $M:(\mathbb C^4)^{\otimes6}\to\mathcal P$ and every linear physical map
     $L:\mathcal P\to\mathcal H_R$, the image of $LM$ does not contain the
     complete regular boundary image.

@@ -113,84 +113,6 @@ structure GappedMPSGroundLinePath (d : ℕ) where
   /-- At every ring length at least two, the least-energy eigenspace is the MPS line. -/
   ground_line : ∀ γ ∈ Set.Icc (0 : ℝ) 1, IsUniqueGroundLine (interaction γ) (tensor γ)
 
-/-- Zero-pad an `MPSTensor d D` to bond dimension `M` (`D ≤ M`) in the top-left `D × D` block.
-Preserves `mpv` verbatim at every positive chain length `N ≥ 1`. -/
-def padZeroTensor {d D M : ℕ} (A : MPSTensor d D) : MPSTensor d M :=
-  fun i a b ↦
-    if ha : a.val < D then if hb : b.val < D then A i ⟨a.val, ha⟩ ⟨b.val, hb⟩ else 0 else 0
-
-private def padZeroMatrix {D M : ℕ} (X : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin M) (Fin M) ℂ :=
-  fun a b ↦ if ha : a.val < D then if hb : b.val < D then X ⟨a.val, ha⟩ ⟨b.val, hb⟩ else 0 else 0
-
-private theorem padZeroMatrix_mul {D M : ℕ} (hDM : D ≤ M) (X Y : Matrix (Fin D) (Fin D) ℂ) :
-    padZeroMatrix (M := M) X * padZeroMatrix (M := M) Y = padZeroMatrix (M := M) (X * Y) := by
-  ext a b
-  rw [Matrix.mul_apply]
-  by_cases ha : a.val < D
-  · by_cases hb : b.val < D
-    · simp only [padZeroMatrix, dite_eq_left ha, dite_eq_left hb, Matrix.mul_apply]
-      rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image (Fin.castLE hDM)))]
-      · rw [Finset.sum_image (fun x _ y _ h ↦ Fin.castLE_injective hDM h)]
-        refine Finset.sum_congr rfl fun c _ ↦ ?_
-        simp [Fin.castLE]
-      · intro c _ hc
-        have hnot : ¬ c.val < D := by
-          intro hlt
-          apply hc
-          exact Finset.mem_image.mpr ⟨⟨c.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩
-        simp [hnot]
-    · simp only [padZeroMatrix, dite_eq_left ha, dite_eq_right hb]
-      exact Finset.sum_eq_zero fun c _ ↦ by split_ifs <;> simp
-  · simp only [padZeroMatrix, dite_eq_right ha]
-    exact Finset.sum_eq_zero fun c _ ↦ by simp
-
-private theorem padZeroMatrix_trace {D M : ℕ} (hDM : D ≤ M) (X : Matrix (Fin D) (Fin D) ℂ) :
-    (padZeroMatrix (M := M) X).trace = X.trace := by
-  rw [Matrix.trace, Matrix.trace]
-  rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image (Fin.castLE hDM)))]
-  · rw [Finset.sum_image (fun x _ y _ h ↦ Fin.castLE_injective hDM h)]
-    refine Finset.sum_congr rfl fun c _ ↦ ?_
-    simp [Matrix.diag, padZeroMatrix, Fin.castLE]
-  · intro c _ hc
-    have hnot : ¬ c.val < D := by
-      intro hlt
-      apply hc
-      exact Finset.mem_image.mpr ⟨⟨c.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩
-    simp [Matrix.diag, padZeroMatrix, hnot]
-
-/-- Zero-padding preserves `MPTensor.mpv` at every positive chain length `N ≥ 1`. -/
-theorem mpv_padZeroTensor {d D M N : ℕ} (hDM : D ≤ M) (A : MPSTensor d D) (hN : 0 < N) :
-    (MPTensor.mpv (padZeroTensor (M := M) A) : (Fin N → Fin d) → ℂ) = MPTensor.mpv A := by
-  have heval : ∀ (l : List (Fin d)), l ≠ [] →
-      Kraus.evalWord (padZeroTensor (M := M) A) l =
-        padZeroMatrix (M := M) (Kraus.evalWord A l) := by
-    intro l
-    induction l with
-    | nil => intro h; exact absurd rfl h
-    | cons i tl ih =>
-      intro _
-      cases tl with
-      | nil =>
-        simp only [Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one]
-        rfl
-      | cons j tl' =>
-        rw [Kraus.evalWord_cons, ih (List.cons_ne_nil j tl'), Kraus.evalWord_cons]
-        exact padZeroMatrix_mul hDM (A i) (Kraus.evalWord A (j :: tl'))
-  funext σ
-  change (Kraus.evalWord (padZeroTensor (M := M) A) (List.ofFn σ)).trace =
-    (Kraus.evalWord A (List.ofFn σ)).trace
-  have hne : List.ofFn σ ≠ [] := by
-    intro h
-    have hlen := congrArg List.length h
-    simp only [List.length_ofFn, List.length_nil] at hlen
-    omega
-  rw [heval (List.ofFn σ) hne, padZeroMatrix_trace hDM]
-
-/-- Zero-padding preserves all positive-length periodic MPS rays. -/
-theorem samePositiveMpvRay_padZeroTensor {d D M : ℕ} (hDM : D ≤ M) (A : MPSTensor d D) :
-    SamePositiveMpvRay (padZeroTensor (M := M) A) A := fun _ hN ↦ by
-  rw [mpv_padZeroTensor hDM A hN]
-
 /-- Forget the on-site symmetry and continuity data of an `ExactMPSGroundPath`
 to retain the physical-gap and ground-line data used by Gaussian filtering and
 exponential clustering. -/
@@ -245,21 +167,6 @@ theorem GappedMPSGroundLinePath.exists_uniform_ground_line_spectral_gap
     (Interaction.isHermitian_translationInvariant_term (Q.hermitian γ hγ))
   exact ⟨E, hH, hline, ((isGapped_iff_eigenvalues hH).mp hE').2⟩
 
-/-- The physical path's uniform gap and exact ground lines give a uniform
-eigenvalue dichotomy at the actual MPS ground energy. The energy in the two
-path conditions is identified by their least-energy properties.
-Source: arXiv:1010.3732, Section II.F, lines 929–953; this is auxiliary
-spectral data for the physical-gap argument, not its transfer conclusion. -/
-theorem ExactMPSGroundPath.exists_uniform_ground_line_spectral_gap
-    (Q : ExactMPSGroundPath P) :
-    ∃ Δ : ℝ, 0 < Δ ∧ ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (N : ℕ) (hN : 2 ≤ N),
-      haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ, ∃ hH :
-          (Interaction.translationInvariant N (P.interaction γ)).hamiltonian.IsHermitian,
-        ManyBody.groundSpace (Interaction.translationInvariant N (P.interaction γ)).hamiltonian
-            E = Submodule.span ℂ {mpvState (Q.tensor γ) N} ∧
-          ∀ k, hH.eigenvalues k = E ∨ E + Δ ≤ hH.eigenvalues k :=
-  Q.toGappedMPSGroundLinePath.exists_uniform_ground_line_spectral_gap
-
 /-- The physical gap of a gapped MPS ground-line path implies Gaussian
 suppression of excited ground-vector components and of centered observables.
 Source: Hastings, arXiv:cond-mat/0508554v3, equation `gs`, and
@@ -296,28 +203,6 @@ theorem GappedMPSGroundLinePath.exists_uniform_gaussian_ground_bounds
     rw [hline, Submodule.mem_span_singleton] at hφ
     obtain ⟨c, rfl⟩ := hφ
     rw [inner_smul_left, hcenter, mul_zero]
-
-/-- The physical gap of an exact MPS path implies Gaussian suppression of
-excited ground-vector components and of centered observables, with the same
-positive gap constant for every parameter and finite ring. The spectral
-conditions are derived from the path; no transfer bound or clustering is
-assumed. Source: Hastings, arXiv:cond-mat/0508554v3, equation `gs`, and
-arXiv:0705.2024v4, equations `tighter` and `tighter2`; used as supporting
-estimates for the SPC11 separation problem, Section II.F, lines 929–953. -/
-theorem ExactMPSGroundPath.exists_uniform_gaussian_ground_bounds
-    (Q : ExactMPSGroundPath P) :
-    ∃ Δ : ℝ, 0 < Δ ∧ ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (N : ℕ) (hN : 2 ≤ N),
-      ∀ (q : ℝ), 0 ≤ q → ∀ W : MPOTensor.ChainOperator d N,
-        haveI : NeZero N := ⟨by omega⟩
-        let H := (Interaction.translationInvariant N (P.interaction γ)).hamiltonian
-        let ψ := mpvState (Q.tensor γ) N
-        let y := Matrix.toEuclideanLin (ManyBody.gaussianFilteredTerm q Δ H W) ψ
-        ‖y - (Submodule.span ℂ {ψ}).starProjection y‖ ≤
-            ‖W‖ * Real.exp (-q / 2) * ‖ψ‖ ∧
-          (⟪ψ, Matrix.toEuclideanLin W ψ⟫_ℂ = 0 →
-            ‖y‖ ≤ Δ⁻¹ * Real.exp (-q / 2) *
-              ‖Matrix.toEuclideanLin (H * W - W * H) ψ‖) :=
-  Q.toGappedMPSGroundLinePath.exists_uniform_gaussian_ground_bounds
 
 end MPSTensor
 
@@ -374,36 +259,6 @@ theorem GappedMPSGroundLinePath.exists_uniform_centered_correlation_gaussian_bou
   intro t
   exact Interaction.norm_hamiltonian_translationInvariant_commutator_le_exp_abs_of_disjoint
     (Q.interaction γ) (Q.hermitian γ hγ) (Q.norm_le_one γ hγ) A B X Y hX hY hA hB hXY a ha t
-
-/-- The actual physical gap implies an ordinary centered-correlation
-bound with uniform Gaussian/propagation parameters. Both the spectral and
-propagation estimates are derived from the actual physical path, so no
-ordinary clustering or transfer conclusion is hidden as a premise.
-The original unnormalized periodic MPS vector is retained.
-Source: Hastings–Koma, arXiv:math-ph/0507008, Section 3;
-SPC11, arXiv:1010.3732, Section II.F, lines 929–953. -/
-theorem ExactMPSGroundPath.exists_uniform_centered_correlation_gaussian_bound
-    (Q : ExactMPSGroundPath P) :
-    ∃ Δ : ℝ, 0 < Δ ∧ ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (N : ℕ) (hN : 2 ≤ N),
-      haveI : NeZero N := ⟨by omega⟩;
-      ∀ (A B : MPOTensor.ChainOperator d N) (X Y : Finset (Fin N)),
-      ∀ (hX : X.Nonempty) (hY : Y.Nonempty),
-      A ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) X →
-          B ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) Y →
-      Disjoint (X : Set (Fin N)) (Y : Set (Fin N)) →
-      ⟪mpvState (Q.tensor γ) N,
-        toEuclideanCLM (𝕜 := ℂ) A (mpvState (Q.tensor γ) N)⟫_ℂ = 0 →
-      ∀ (q T a : ℝ), 0 < q → 0 < T → 0 ≤ a →
-        let ψ := mpvState (Q.tensor γ) N
-        let s := (q / Δ ^ 2).toNNReal
-        let C := 2 * ‖A‖ * ‖B‖ * X.card *
-          Real.exp (-a * ringSupportDistance (X : Set (Fin N)) (Y : Set (Fin N)) hX hY)
-        let v := 8 * Real.exp a
-        ‖⟪ψ, toEuclideanCLM (𝕜 := ℂ) (A * B) ψ⟫_ℂ‖ ≤
-          (2 * Real.exp (-q / 2) * ‖A‖ * ‖B‖ +
-            kernel s⁻¹ 0 * (C * v * Real.exp (v * T) +
-              (2 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * (s : ℝ))))) * ‖ψ‖ ^ 2 :=
-  Q.toGappedMPSGroundLinePath.exists_uniform_centered_correlation_gaussian_bound
 
 /-- The physical gap bounds ordinary connected correlations of arbitrary
 supported observables along a gapped MPS ground-line path.
@@ -479,36 +334,6 @@ theorem GappedMPSGroundLinePath.exists_uniform_connected_correlation_gaussian_bo
   apply mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
   apply mul_le_mul_of_nonneg_right ?_ hB₀
   exact mul_le_mul_of_nonneg_right hNormA (norm_nonneg B)
-
-/-- The physical gap bounds ordinary connected correlations of arbitrary
-supported observables. Centering, its norm bound and support preservation
-are derived from the actual periodic MPS vector; no centering condition
-is added to the public physical hypotheses.
-Source: Hastings–Koma, arXiv:math-ph/0507008, Section 3;
-SPC11, arXiv:1010.3732, Section II.F, lines 929–953. -/
-theorem ExactMPSGroundPath.exists_uniform_connected_correlation_gaussian_bound
-    (Q : ExactMPSGroundPath P) :
-    ∃ Δ : ℝ, 0 < Δ ∧ ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (N : ℕ) (hN : 2 ≤ N),
-      haveI : NeZero N := ⟨by omega⟩;
-      ∀ (A B : MPOTensor.ChainOperator d N) (X Y : Finset (Fin N)),
-      ∀ (hX : X.Nonempty) (hY : Y.Nonempty),
-      A ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) X →
-          B ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) Y →
-      Disjoint (X : Set (Fin N)) (Y : Set (Fin N)) →
-      ∀ (q T a : ℝ), 0 < q → 0 < T → 0 ≤ a →
-        let ψ := mpvState (Q.tensor γ) N
-        let s := (q / Δ ^ 2).toNNReal
-        let v := 8 * Real.exp a
-        ‖⟪ψ, toEuclideanCLM (𝕜 := ℂ) (A * B) ψ⟫_ℂ / ((‖ψ‖ ^ 2 : ℝ) : ℂ) -
-          ⟪ψ, toEuclideanCLM (𝕜 := ℂ) A ψ⟫_ℂ / ((‖ψ‖ ^ 2 : ℝ) : ℂ) *
-            (⟪ψ, toEuclideanCLM (𝕜 := ℂ) B ψ⟫_ℂ / ((‖ψ‖ ^ 2 : ℝ) : ℂ))‖ ≤
-          2 * ‖A‖ * ‖B‖ * (2 * Real.exp (-q / 2) +
-            kernel s⁻¹ 0 *
-              ((2 * X.card *
-                Real.exp (-a * ringSupportDistance (X : Set (Fin N)) (Y : Set (Fin N)) hX hY)) *
-                v * Real.exp (v * T) +
-                (2 / T) * Real.exp (-T ^ 2 / (2 * (s : ℝ))))) :=
-  Q.toGappedMPSGroundLinePath.exists_uniform_connected_correlation_gaussian_bound
 
 end MPSTensor
 
@@ -628,32 +453,6 @@ theorem GappedMPSGroundLinePath.exists_uniform_connected_exponential_clustering
       exact hBracket.trans (hRate X.card (by positivity) ℓ hℓ)
     _ = _ := by ring
 
-/-- A physical uniform gap gives ordinary connected exponential clustering
-for the actual periodic MPS vectors, uniformly in the parameter and ring
-length. There is no clustering, transfer-gap, chosen minimal gauge or
-frequency-separation premise. The displayed separation starts at one;
-this is the range required for the limiting-correlation rate argument.
-Source: Hastings–Koma, arXiv:math-ph/0507008, Section 3;
-SPC11, arXiv:1010.3732, Section II.F, lines 929–953. -/
-theorem ExactMPSGroundPath.exists_uniform_connected_exponential_clustering
-    (Q : ExactMPSGroundPath P) :
-    ∃ K κ : ℝ, 0 < K ∧ 0 < κ ∧
-      ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (N : ℕ) (hN : 2 ≤ N),
-      haveI : NeZero N := ⟨by omega⟩;
-      ∀ (A B : MPOTensor.ChainOperator d N) (X Y : Finset (Fin N)),
-      ∀ (hX : X.Nonempty) (hY : Y.Nonempty),
-      A ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) X →
-          B ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) Y →
-      Disjoint (X : Set (Fin N)) (Y : Set (Fin N)) →
-      ∀ ℓ : ℝ, 1 ≤ ℓ →
-        ℓ ≤ ringSupportDistance (X : Set (Fin N)) (Y : Set (Fin N)) hX hY →
-        let ψ := mpvState (Q.tensor γ) N
-        ‖⟪ψ, Matrix.toEuclideanCLM (𝕜 := ℂ) (A * B) ψ⟫_ℂ / ((‖ψ‖ ^ 2 : ℝ) : ℂ) -
-          ⟪ψ, Matrix.toEuclideanCLM (𝕜 := ℂ) A ψ⟫_ℂ / ((‖ψ‖ ^ 2 : ℝ) : ℂ) *
-            (⟪ψ, Matrix.toEuclideanCLM (𝕜 := ℂ) B ψ⟫_ℂ / ((‖ψ‖ ^ 2 : ℝ) : ℂ))‖ ≤
-            K * ((X.card : ℝ) + 1) * ‖A‖ * ‖B‖ * Real.exp (-κ * ℓ) :=
-  Q.toGappedMPSGroundLinePath.exists_uniform_connected_exponential_clustering
-
 end MPSTensor
 end
 
@@ -677,14 +476,14 @@ least-energy ordering and the full ground line are derived from the
 physical path. This is the exact spectral step of Hastings–Koma,
 arXiv:math-ph/0507008, equations (3.1)–(3.6); no exponential bound is
 asserted without the remaining regularized time-integral argument. -/
-theorem ExactMPSGroundPath.negativeFrequency_connected_identity
-    (Q : ExactMPSGroundPath P) (γ : ℝ) (hγ : γ ∈ Set.Icc (0 : ℝ) 1)
+theorem GappedMPSGroundLinePath.negativeFrequency_connected_identity
+    (Q : GappedMPSGroundLinePath d) (γ : ℝ) (hγ : γ ∈ Set.Icc (0 : ℝ) 1)
     (N : ℕ) (hN : 2 ≤ N) (A B : MPOTensor.ChainOperator d N) :
     haveI : NeZero N := ⟨by omega⟩
     let ψ := mpvState (Q.tensor γ) N
-    let H := (Interaction.translationInvariant N (P.interaction γ)).hamiltonian
+    let H := (Interaction.translationInvariant N (Q.interaction γ)).hamiltonian
     let hH : H.IsHermitian := Interaction.isHermitian_hamiltonian
-      (Interaction.isHermitian_translationInvariant_term (P.hermitian γ hγ))
+      (Interaction.isHermitian_translationInvariant_term (Q.hermitian γ hγ))
     ⟪ψ, toEuclideanCLM (𝕜 := ℂ) A (toEuclideanCLM (𝕜 := ℂ) B ψ)⟫_ℂ -
         ⟪ψ, toEuclideanCLM (𝕜 := ℂ) A ψ⟫_ℂ *
           ⟪ψ, toEuclideanCLM (𝕜 := ℂ) B ψ⟫_ℂ / ((‖ψ‖ ^ 2 : ℝ) : ℂ) =

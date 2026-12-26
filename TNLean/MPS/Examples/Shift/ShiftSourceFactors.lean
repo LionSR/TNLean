@@ -451,7 +451,7 @@ theorem sourceU_rightShiftPaperSourceFactors_gram (d : ℕ) [NeZero d]
   simp_rw [happly]
   simp only [Fintype.sum_prod_type, Prod.mk.injEq]
   by_cases h₁ : p₁ = q₁ <;> by_cases h₂ : p₂ = q₂ <;>
-    simp [ite_and, h₁, h₂, ne_comm]
+    simp [ite_and, h₁, h₂]
 
 /-- The paper source gate of the right shift is an isometry when its first
 source cut uses the trace-normalized scalar weight.

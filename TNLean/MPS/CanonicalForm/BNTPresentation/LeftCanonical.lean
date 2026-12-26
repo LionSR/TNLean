@@ -8,9 +8,8 @@ module
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.CanonicalForm.PhysicalReindex
-import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
@@ -18,11 +17,7 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 import TNLean.MPS.Transfer.Scaling
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
 
 /-!
 # Presentations by a basis of normal tensors in left-canonical gauge
@@ -96,93 +91,12 @@ theorem isPrimitive_and_isNormal_of_irreducible_leftCanonical_selfOverlap_tendst
     (hLeft : IsLeftCanonical A)
     (hSelf : Tendsto (fun N : ℕ ↦ mpvOverlap (α := α) A A N) atTop (nhds 1)) :
     _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin D) A) ∧ Kraus.IsNormal A := by
-  classical
-  obtain ⟨K, hUnital, hIrrK, -, -, -, rfl⟩ :=
-    conjTranspose_kraus_setup A hLeft hIrr
-  obtain ⟨m, hm', -, hPeriphK', -⟩ := SchwarzMap.wolf_theorem_6_6
-    (Kraus.mapLM (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ)) (Kraus.isPositiveMap_mapLM _)
-    (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital _ hUnital)
-    (Kraus.mapLM_isSchwarzMap _ hUnital) hIrrK
-  let γ : ℂ := Complex.exp (2 * ↑Real.pi * Complex.I / ↑m)
-  have hγroot' : IsPrimitiveRoot γ m := Complex.isPrimitiveRoot_exp m hm'.ne'
-  have : NeZero m := ⟨hm'.ne'⟩
-  have hKRoots :
-      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ)) =
-        {z : ℂ | z ^ m = 1} := by
-    rw [hPeriphK']
-    ext z
-    constructor
-    · rintro ⟨j, rfl⟩
-      change (γ ^ (j : ℕ)) ^ m = 1
-      rw [← pow_mul, Nat.mul_comm, pow_mul, hγroot'.pow_eq_one, one_pow]
-    · intro hz
-      obtain ⟨i, hi, hiz⟩ := hγroot'.eq_pow_of_pow_eq_one hz
-      exact ⟨⟨i, hi⟩, hiz⟩
-  have hM : (1 : Matrix (Fin D) (Fin D) ℂ).PosDef := by
-    simpa using (Matrix.PosDef.one (n := Fin D) (R := ℂ))
-  let : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM
-  let : SeminormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixSeminormedAddCommGroup (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
-  let : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixInnerProductSpace (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
-  have hAdj :
-      Kraus.mapLM (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ) =
-        (Kraus.mapLM (ι := α) (n := Fin D) A).adjoint := by
-    simpa using (Kraus.mapLM_conjTranspose_eq_adjoint (K := A))
-  have hPeriphA :
-      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) =
-        {z : ℂ | z ^ m = 1} := by
-    ext z
-    constructor
-    · rintro ⟨hzEig, hzNorm⟩
-      have hstarEig : Module.End.HasEigenvalue
-          (Kraus.mapLM (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ)) (star z) := by
-        rw [hAdj]
-        exact (Module.End.hasEigenvalue_adjoint_iff
-          (E := Kraus.mapLM (ι := α) (n := Fin D) A) (μ := z)).1 hzEig
-      have hstarMem : star z ∈
-          peripheralEigenvalues
-            (Kraus.mapLM (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ)) := by
-        exact ⟨hstarEig, by simpa using hzNorm⟩
-      have hstarPow : (star z) ^ m = 1 := by
-        simpa [hKRoots] using hstarMem
-      have := congrArg star hstarPow
-      simpa using this
-    · intro hzPow
-      have hstarPow : (star z) ^ m = 1 := by
-        have := congrArg star hzPow
-        simpa using this
-      have hstarMem : star z ∈
-          peripheralEigenvalues
-            (Kraus.mapLM (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ)) := by
-        rw [hKRoots]
-        exact hstarPow
-      rcases hstarMem with ⟨hstarEig, hstarNorm⟩
-      have hzEig : Module.End.HasEigenvalue
-          (Kraus.mapLM (ι := α) (n := Fin D) A) z := by
-        apply (Module.End.hasEigenvalue_adjoint_iff
-          (E := Kraus.mapLM (ι := α) (n := Fin D) A) (μ := z)).2
-        simpa [hAdj] using hstarEig
-      exact ⟨hzEig, by simpa using hstarNorm⟩
-  have hPeriodic : IsPeriodic m A :=
-    ⟨hIrr, hLeft, hm', hPeriphA⟩
-  have hmul : Tendsto (fun k : ℕ ↦ m * k) atTop atTop := by
-    refine tendsto_atTop.2 fun b ↦ ?_
-    filter_upwards [eventually_ge_atTop b] with a ha
-    calc
-      b ≤ a := ha
-      _ = 1 * a := by simp
-      _ ≤ m * a := Nat.mul_le_mul_right a hm'
-  have hSubsequenceOne :
-      Tendsto (fun k : ℕ ↦ mpvOverlap A A (m * k)) atTop (nhds (1 : ℂ)) :=
-    hSelf.comp hmul
-  have hmComplex : (m : ℂ) = 1 :=
-    tendsto_nhds_unique (periodicSelfOverlap_tendsto A hPeriodic) hSubsequenceOne
-  have hmOne : m = 1 := by exact_mod_cast hmComplex
-  rw [hmOne] at hPeriodic
-  have hPrim : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-    ((IsPeriodic.one_iff_primitive A).1 hPeriodic).2.2
+  obtain ⟨m, hm, hper⟩ := exists_peripheralEigenvalues_mapLM_eq_setOf_pow_eq_one hLeft hIrr
+  have hPeriodic : IsPeriodic m A := ⟨hIrr, hLeft, hm, hper⟩
+  have hmOne : m = 1 := by
+    exact_mod_cast tendsto_nhds_unique hPeriodic.isSpectrallyPeriodic.tendsto_mpvOverlap_self
+      (hSelf.comp (tendsto_id.const_mul_atTop' hm))
+  have hPrim := ((IsPeriodic.one_iff_primitive A).1 (hmOne ▸ hPeriodic)).2.2
   exact ⟨hPrim, isNormal_of_tp_primitive_irreducible A hLeft hPrim hIrr⟩
 
 end NormalizedSelfOverlap

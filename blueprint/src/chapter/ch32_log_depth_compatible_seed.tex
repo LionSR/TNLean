@@ -1,5 +1,11 @@
 \section{Conversion through compatible coherent seeds}
 
+\begin{tntensors}
+    \tndeclare{V_1,V_2,V_M}{gate
+, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{\omega_j}{matrix, orange}
+    \tndeclare{U,U_A^\dagger,U_B,R}{gate, yellow, up[heavy], down[heavy]}     % whole circuits on N sites
+\end{tntensors}
 \begin{lemma}[A coherent circuit for all encoded sectors]
     \label{thm:ldp_coherent_sector_circuit}
     \lean{MPSPreparation.exists_isUnitaryCircuit_registerCfg_of_pairProductState_supported,
@@ -15,27 +21,24 @@
     is supported on $S^M$ for this $M$, and each blocked tensor is injective on the
     coordinate subspace spanned by $S$. There is a local circuit $U$ of
     depth at most $CL$, simultaneously satisfying
-    \begin{align}
-        U|\operatorname{reg}(j)\rangle
-         & =\left(\bigotimes_k V_k\right)
-        \bigotimes_k|\omega_j\rangle_{R_kL_{k+1}},
-        \label{eq:ldp_coherent_sector}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            U|\operatorname{reg}(j)\rangle
+            = \tn[trace]{ & V_1 & & & V_2 & & & & V_M & \\
+                \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner },
+            \label{eq:ldp_coherent_sector}
+        \end{equation}
+    \end{tnmath}
     where $V_k$ is the blocked polar isometry, and
     $|\operatorname{reg}(j)\rangle$ carries the encoded value $j$ on every
     designated register and zero on every other physical site.
-    Consequently, as in the unitary stage following seed preparation in
-    \cite[Long-range MPS using measurements]{Malz2024Preparation}, the same $U$ implements every linear combination of
-    (\ref{eq:ldp_coherent_sector}) with arbitrary complex coefficients.
+    Consequently the same $U$ implements every complex linear combination of
+    (\ref{eq:ldp_coherent_sector}), as after the seed preparation in
+    \cite[Long-range MPS using measurements]{Malz2024Preparation}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Extending the orthonormal family $\omega_j$ on each pair window to a
-    unitary maps the encoded sector basis to that family, and extending
-    the polar isometry on $S$ on each physical block via its sequential
-    factorization completes the block operation. Because the first layer has constant depth and the second has
-    depth at most a constant times $L$, their product gives
-    (\ref{eq:ldp_coherent_sector}), and linearity gives the superposition identity.
+\begin{proof}\leanok
+    Extend to unitaries, on each pair window, the map from the encoded sector basis to $\omega_j$, and on each block the
+    polar isometry on $S$, factored sequentially in depth $O(L)$.
 \end{proof}
 
 \begin{lemma}[Conversion through compatible coherent seeds]
@@ -50,45 +53,16 @@
     For $a'=U_A\chi_A$ and $b'=U_B\chi_B$, if
     $\varepsilon(a',a)\leq\varepsilon_A$ and
     $\varepsilon(b',b)\leq\varepsilon_B$, then
-    \begin{align}
-        U                 & =U_BRU_A^\dagger,                   & T_U & \leq T_A+T_R+T_B,
-        \label{eq:ldp_seed_composition}                                                   \\
-        \varepsilon(Ua,b) & \leq2(\varepsilon_A+\varepsilon_B).
-        \label{eq:ldp_seed_error}
-    \end{align}
-    For an exactly common seed, $R=I$ and $T_R=0$.
-    All auxiliary sites, if present, are included in these full vectors
-    with their specified reset states. No measurement is inverted.
-
-    % Formula: U = U_B R U_A^dagger, and U a' = b'.
-    % Source: MSWC24 discussion, with explicit compatible coherent seeds.
-    % Ink-to-index map: each vertical wire is the entire H_N index (dimension d^N),
-    % not a single physical-site gate. Bottom ports are inputs, top ports outputs.
-    % Contractions: the H_N indices between U_A^dagger and R, and R and U_B.
-    % Boundary signature: one H_N input below and one H_N output above.
-    % No trace, state contraction, or normalization scalar is suppressed.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkzequation}
-            \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-                \tn[skin=box, ports={90:physical:$\mathcal H_N$,
-                            270:physical:$\mathcal H_N$}]{U}
-            \end{tenkz}
-            =
-            \begin{tenkz}[rows={wire,wire,wire}, cols=1, bonds=none]
-                \tn[at=(1,1), skin=box, name=ub,
-                    ports={90:physical:$\mathcal H_N$,270:physical}]{U_B}
-                \tn[at=(2,1), skin=box, name=r,
-                    ports={90:physical,270:physical}]{R}
-                \tn[at=(3,1), skin=box, name=ua,
-                    ports={90:physical,270:physical:$\mathcal H_N$}]{U_A^\dagger}
-                \tnwire{ua.90}{r.270}
-                \tnwire{r.90}{ub.270}
-            \end{tenkz}
-        \end{tenkzequation}
-    \end{center}
-    The boxes in this diagram denote whole circuits on $N$ sites, not
-    free gates on growing physical blocks.
+    \begin{tnmath}
+        \begin{gather}
+            \tn{ U : up=\mathcal H_N, down=\mathcal H_N }
+            = \tn{ U_B : up=\mathcal H_N \\ R \\ U_A^\dagger : down=\mathcal H_N },
+            \qquad T_U \leq T_A+T_R+T_B, \label{eq:ldp_seed_composition} \\
+            \varepsilon(Ua,b) \leq2(\varepsilon_A+\varepsilon_B). \label{eq:ldp_seed_error}
+        \end{gather}
+    \end{tnmath}
+    For an exactly common seed, $R=I$ and $T_R=0$. Auxiliary sites, if present,
+    are included in these vectors with their specified reset states.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -116,14 +90,11 @@
 \begin{proof}
     \leanok
     \uses{thm:ldp_compatible_seed_conversion}
-    Take the seeds and circuits for the given $\varepsilon$ and $N$, and put
-    $U=U_BRU_A^\dagger$. By (\ref{eq:ldp_seed_error}) its error is at most
-    $2(\varepsilon/4+\varepsilon/4)=\varepsilon$, and by
-    (\ref{eq:ldp_seed_composition}) its depth is at most
-    $T_A+T_R+T_B\leq(c_A+c_R+c_B)\log(N/\varepsilon)$.
+    Apply Lemma~\ref{thm:ldp_compatible_seed_conversion} and add the
+    three depth bounds.
 \end{proof}
 
-The explicit compatibility condition is sufficient for the chosen-vector
-interpretation of the discussion remark in~\cite{Malz2024Preparation}.
-As shown in \cite{gap:mswc24_same_phase_compatible_seed}, equality of non-normal parent groundspaces alone does not ensure it:
-sector amplitudes can obstruct arbitrarily accurate shallow conversion.
+Compatible seeds suffice for the discussion remark in~\cite{Malz2024Preparation},
+read for chosen vectors. Equal non-normal parent ground spaces do not ensure
+them: sector amplitudes can obstruct arbitrarily accurate shallow
+conversion~\cite{gap:mswc24_same_phase_compatible_seed}.

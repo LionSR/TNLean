@@ -79,8 +79,9 @@ theorem compress [Fintype β] (h : IsVerticalCompression M T) {R : MPTensor (Fin
 operator is invariant on the other side as well.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1874--1887. -/
-theorem hasInvariantProjectorClosure [Fintype β] [DecidableEq β] (h : IsVerticalCompression M T)
+theorem hasInvariantProjectorClosure [Fintype β] (h : IsVerticalCompression M T)
     (hC : M.IsCanonicalForm) (hM : IsMPDO M) : HasInvariantProjectorClosure T := by
+  classical
   obtain ⟨V, a, ha, hV⟩ := h
   intro P hP hLeft v
   have hslice : ∀ {N : ℕ} (σ τ : Fin N → α), P * (Vᴴ * firstSiteSlice M σ τ * V) =
@@ -197,7 +198,7 @@ private theorem exists_unitary_aux (hC : M.IsCanonicalForm) {n : ℕ}
   have hXX : (↑X⁻¹ : Matrix (Fin n) (Fin n) ℂ) * (X : Matrix (Fin n) (Fin n) ℂ) = 1 := X.inv_mul
   have hXne : (X : Matrix (Fin n) (Fin n) ℂ) ≠ 0 := fun h0 ↦ by simp [h0] at hXX
   have htrace : ∀ T, ((X : Matrix (Fin n) (Fin n) ℂ) * T * (↑X⁻¹ : Matrix _ _ ℂ)).trace =
-    T.trace := Kraus.trace_conj_eq X
+    T.trace := Matrix.trace_units_conj X
   generalize (X : Matrix (Fin n) (Fin n) ℂ) = Y at hX hXX hXne htrace
   generalize (↑X⁻¹ : Matrix (Fin n) (Fin n) ℂ) = Z at hX hXX htrace
   have hsliceA : ∀ {N : ℕ} (σ τ : Fin N → α), Λ (firstSiteSlice M σ τ) = letterSlice M A σ τ :=

@@ -411,30 +411,6 @@ theorem chainBlockIsometryState_eq_mulVec (hd : 0 < d) (hN : ∑ k, ℓ k = N)
   rw [chainBlockIsometryState, blockIsoVector_eq_blockMatVector]
   exact blockMatVector_pairFamilyVector_eq_mulVec hd hN hr hdig _ ω hU hW s
 
-/-- **The state is the output of the two layers**, for one tensor and one pair: if each `U_k`
-implements the isometry `V_k` of the blocked tensor of block `k` on the placed inputs
-`|l, 0 ⋯ 0, r⟩` and `W` prepares the pair `|ω⟩` on a window, then
-`(⊗ₖ V_k) ⊗ₖ |ω⟩ = (⊗ₖ U_k) W^{⊗M} |0 ⋯ 0⟩`. This is
-`MPSPreparation.chainBlockIsometryState_eq_mulVec` for a constant chain and equal pairs.
-
-arXiv:2307.01696, eqs. (10), (11), and (12). -/
-theorem blockIsometryState_eq_mulVec (hd : 0 < d) (hN : ∑ k, ℓ k = N)
-    (hr : ∀ k, r₁ + r₁ ≤ ℓ k) {dig : Fin D → Cfg d r₁} (hdig : Function.Injective dig)
-    (A : MPSTensor d D) (ω : Fin D × Fin D → ℂ) {U : ∀ k, Matrix (Cfg d (ℓ k)) (Cfg d (ℓ k)) ℂ}
-    (hU : ∀ k l r τ, U k τ (blockInputCfg hd (ℓ k) dig l r) =
-      polarIsoMatrix (Kraus.block A (ℓ k)) (τ)
-        (finProdFinEquiv (l, r)))
-    {W : Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ}
-    (hW : ∀ u, W u (fun _ => ⟨0, hd⟩) =
-      Function.extend (fun p : Fin D × Fin D => twoCfg dig p.1 p.2) ω 0 u)
-    (s : Cfg d N) :
-    blockIsometryState A ω hN s =
-      ((blockLayerOp hN U * pairLayerOp hN hr fun _ => W) *ᵥ
-        fun σ : Cfg d N => ∏ i, (Pi.single (⟨0, hd⟩ : Fin d) (1 : ℂ) : Fin d → ℂ) (σ i)) s := by
-  rw [blockIsometryState_eq_chainBlockIsometryState]
-  exact chainBlockIsometryState_eq_mulVec hd hN hr hdig _ _
-    (fun c _ k τ => by rw [chainBlockTensor_const]; exact hU k _ _ τ) (fun _ => hW) s
-
 end Layers
 
 /-! ### The depth of the preparation -/
@@ -500,7 +476,6 @@ theorem exists_isPreparedInDepth_chainBlockIsometryState_of_isInjectiveOn (d D :
   have hdig : Function.Injective dig := dig.injective
   choose Cπ hCπ using fun π : Fin (D * D) ≃ Fin D × Fin D =>
     exists_blockUnitary_of_equiv hd (r₁ := D) (by omega) hdig hD π
-  have : NeZero (D + D) := ⟨by omega⟩
   obtain ⟨Kw, hKw⟩ : ∃ Kw, ∀ X : Matrix (Cfg d (D + D)) (Cfg d (D + D)) ℂ,
       X ∈ unitary (Matrix (Cfg d (D + D)) (Cfg d (D + D)) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (D + D))) Kw X :=

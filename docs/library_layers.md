@@ -206,7 +206,6 @@ excluded from the root import and from the checks. It holds three counterexample
 
 | Directory | Objects |
 |---|---|
-| `MPS/MPDO` | the placed local Gauss projectors of state-level gauging and the gauge-invariant subspace of a completion, for an arbitrary finite group; the CZX modules that sat beside them are the worked example `MPS/Examples/CZX/Gauging` |
 | `MPS/MPDO/BNTSectors` | BNT sectors of a simple tensor: sector probabilities, SAL and ZCL of sectors, separating projectors, coefficient positivity, blocked channels across sectors, boundary decomposition, commuting products and GSNNCH form on the sectors |
 | `MPS/MPDO/Coefficients` | BNT-label structure coefficients and trace scalars (Thm. 4.14(ii)), associativity, rescaling, length independence, diagonal matrices whose trace powers are the coefficients, multiplicities of the two-site vertical decomposition, the algebra clause attached to a tensor |
 | `MPS/MPDO/CommutingForm` | commuting forms of simple density operators: cyclic edge weights, positive physical-sector factorizations of a tensor in commuting form, the four-cycle Markov structure, fixed-length rescaling of commuting sectors |
@@ -233,6 +232,7 @@ excluded from the root import and from the checks. It holds three counterexample
 | `MPS/MPU/Circuit/Registers` | register layouts: bond registers, flags, interval supports, column encodings, child composition |
 | `MPS/MPU/DomainWall` | detectors of group domain walls: the length-dependent phase, the detector circuit and its words, and detection of the cyclic invariant |
 | `MPS/MPU/Equivalence` | strict equivalence and equivalence of MPUs (ancillas and blocking), symmetries that retain a physical matrix, symmetric paths under physical left actions, and clause (iv) of the index theorem in both directions |
+| `MPS/MPU/Gauging` | gauging a finite group of MPUs: the placed local Gauss projectors, their commutation and the anomaly, the gauge-invariant subspace of a completion, state-level gauging; the worked example is `MPS/Examples/CZX/Gauging` |
 | `MPS/MPU/Index` | the MPU index: cut ranks under blocking, composition and tensor products, the index of the identity and of representatives, continuity along paths |
 | `MPS/MPU/QuasiLocal` | the quasi-local automorphism of an MPU: finite-chain conjugation, buffered local actions, propagation, the inverse, surjectivity, translation covariance, the canonical pair image, comparison with the GNVW index, and the Margolus local rule |
 | `MPS/MPU/Representation` | group representations by MPUs: the physical adjoint as inverse, dagger gauges and fusion scalars, inverse-compatible cut decompositions and their properties, common blocking of action and pair reductions, the index of a representation |
@@ -372,6 +372,7 @@ excluded from the root import and from the checks. It holds three counterexample
 | `PEPS/ParentHamiltonian/Cycle` | regional PEPS ground spaces of matrix product tensors on a cycle, and the periodic-chain deformation |
 | `PEPS/ParentHamiltonian/GInjective` | parent Hamiltonians of G-injective matrix product states, commuting parents of G-isometric states, ground spaces of open strips |
 | `PEPS/ParentHamiltonian/Injective` | parent spaces under site maps: injective vertex coordinates, virtual Bell bonds, vertex images, inverse slices, covering and nearest-neighbour parents of injective PEPS, physical maps injective on site images, transport for a fixed G-injective representation, the reconstruction counterexample |
+| `PEPS/ParentHamiltonian/Normal` | the unique ground state of a normal PEPS: averages over bond labels, region weights, gluing of regional conditions, closing a cyclic arrangement, growth of rectangles, regions cut open along bonds, the open square lattice and the torus |
 | `PEPS/ParentHamiltonian/Placement` | regional operators placed in the global configuration space, relabelled site alphabets, product site masks, range projectors of finite coordinate spaces and their transport by a scaled partial isometry |
 | `PEPS/ParentHamiltonian/Reblocking` | regular torus PEPS with inserted bonds: physical blocking, surplus Bell registers, inserted original tensor, two-by-two reblocking, bundled graph coordinates, four-leg closures |
 | `PEPS/ParentHamiltonian/Region` | regional ground spaces and parent interactions on an arbitrary finite graph: operator blocks, reduced densities, nesting, full region, comparison of interactions, gap criterion, physical transport of regional Hamiltonians, dependent cuts, zero padding, coherent bond coefficients, support of bond insertions |
@@ -455,7 +456,7 @@ One directory per model or small family of models. No library module imports an 
 
 | Directory | Model, and the theorems it instantiates |
 |---|---|
-| `MPS/Examples` | single models: product states, even-parity tensor, identity plus `Z`-string MPDO, one-label fixed point, odd-ring unitary, hard-truncation cutoff, scalar-phase string order, periodic full-ring phase |
+| `MPS/Examples` | single models: product states, identity plus `Z`-string MPDO, one-label fixed point, odd-ring unitary, hard-truncation cutoff, scalar-phase string order, periodic full-ring phase |
 | `MPS/Examples/AKLT` | AKLT chain: injectivity and normality, parent Hamiltonian (two-site, polynomial form, spin-2 projector), open-boundary fourfold degeneracy and singlet/triplet sectors, correlation length, on-site `SO(3)` and `ℤ₂ × ℤ₂` symmetry with nontrivial cohomology class, string order (virtual and physical), time reversal and reflection; with the cluster state: degenerate entanglement spectrum and periodic symmetry overlaps |
 | `MPS/Examples/AbelianPhases` | second cohomology of small abelian groups and the counts of MPO-symmetric phases for `ℤ₂` and `ℤ₂ × ℤ₂` |
 | `MPS/Examples/BinaryCycle` | binary cycle MPDO (Example 4.11 of arXiv:1606.00608): ambient sectors, binary support, entropy, spectrum, zero correlation length of the source |

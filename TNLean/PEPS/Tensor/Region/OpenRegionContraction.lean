@@ -171,8 +171,9 @@ theorem regionExteriorMultiplicity_ne_zero (A : Tensor Γ d) (R : Finset V)
 lines 1935–1957. Joining the two genuine open-region tensors along their crossing
 bonds recovers the coefficient of the physical PEPS. Nonzero bond dimensions
 allow cancellation of the spectator multiplicities in the older globally indexed
-region formula; regular bonds satisfy this hypothesis automatically. -/
-theorem stateCoeff_eq_openRegionComplement (A : Tensor Γ d) (R : Finset V)
+region formula. -/
+private theorem stateCoeff_eq_openRegionComplement_of_bondDim_ne_zero
+    (A : Tensor Γ d) (R : Finset V)
     (hA : ∀ e, A.bondDim e ≠ 0)
     (σ : RegionPhysicalConfig (d := d) R)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
@@ -190,23 +191,38 @@ theorem stateCoeff_eq_openRegionComplement (A : Tensor Γ d) (R : Finset V)
   apply (mul_left_cancel₀ hc ?_).symm
   simpa [Finset.mul_sum, mul_assoc, mul_left_comm, mul_comm] using h
 
-/-- Source: arXiv:1001.3807, auxiliary finite-region cut identity in
-`eq:iso:L-shape-scenario`, lines 1935–1957. For regular bonds, the actual
-physical PEPS coefficient is the contraction of its two open-region tensors.
-This coefficient identity does not identify the resulting cut with the regular
-boundary state and does not assert Theorem 6.9. -/
-theorem stateCoeff_eq_openRegionComplement_of_regularBonds
-    {H : Type*} [Group H] [Fintype H] (A : Tensor Γ d) (R : Finset V)
-    (hBond : ∀ e, A.bondDim e = Fintype.card H)
+/-- **Contraction across a cut.** The coefficient of the physical PEPS is the contraction of its two
+open-region tensors along the crossing bonds, for arbitrary bond dimensions, zero included. This
+coefficient identity does not identify the resulting cut with the regular boundary state.
+Source: arXiv:1001.3807, finite-region cut in `eq:iso:L-shape-scenario`, lines 1935–1957;
+arXiv:2011.12127, regional contraction at lines 2003–2008. -/
+theorem stateCoeff_eq_openRegionComplement (A : Tensor Γ d) (R : Finset V)
     (σ : RegionPhysicalConfig (d := d) R)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
     stateCoeff A (assembleRegionσ R σ τ) =
       ∑ μ : RegionBoundaryConfig A R,
         openRegionWeight A R μ σ *
           openRegionWeight A (Finset.univ \ R) (regionComplementBoundaryConfig A R μ) τ := by
-  apply stateCoeff_eq_openRegionComplement A R
-  intro e
-  rw [hBond e]
-  exact Fintype.card_ne_zero
+  classical
+  by_cases h : Nonempty (VirtualConfig A)
+  · obtain ⟨ζ⟩ := h
+    exact stateCoeff_eq_openRegionComplement_of_bondDim_ne_zero A R
+      (fun e => Nat.ne_zero_of_lt
+        (lt_of_le_of_lt (Nat.zero_le (ζ e).val) (ζ e).isLt)) σ τ
+  · let : IsEmpty (VirtualConfig A) := not_nonempty_iff.mp h
+    by_cases hR : Nonempty (RegionIncidentConfig A R)
+    · obtain ⟨η⟩ := hR
+      have hS : ¬ Nonempty (RegionIncidentConfig A (Finset.univ \ R)) := by
+        rintro ⟨θ⟩
+        apply h
+        refine ⟨fun e => if he : ManyBody.IsRegionIncidentEdge R e then η ⟨e, he⟩
+          else θ ⟨e, ?_⟩⟩
+        simp only [ManyBody.IsRegionIncidentEdge, not_or] at he
+        exact Or.inl (by simp [he.1])
+      let : IsEmpty (RegionIncidentConfig A (Finset.univ \ R)) :=
+        not_nonempty_iff.mp hS
+      simp [stateCoeff, openRegionWeight]
+    · let : IsEmpty (RegionIncidentConfig A R) := not_nonempty_iff.mp hR
+      simp [stateCoeff, openRegionWeight]
 
 end TNLean.PEPS

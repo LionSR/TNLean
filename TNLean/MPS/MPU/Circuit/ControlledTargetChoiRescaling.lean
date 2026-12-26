@@ -23,7 +23,7 @@ This is the rescaling step in Proposition `prop:controlled-approx` of
 
 @[expose] public section
 
-open Matrix Std.Sat
+open Matrix Std.Internal.Sat
 open scoped Matrix.Norms.L2Operator
 
 namespace MPUCircuit

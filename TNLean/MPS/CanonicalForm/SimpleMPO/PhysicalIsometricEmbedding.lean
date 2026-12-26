@@ -356,7 +356,7 @@ theorem physicalSliceColumnCoisometry_mul_conjTranspose
   · subst v
     simpa [hpq]
   · have hvu : ¬ v = u := fun h ↦ huv h.symm
-    simp [huv, hvu]
+    simp [huv]
 
 /-- The stacked physical columns of a physically embedded MPO tensor are
 obtained by multiplying the original stacked columns by `V` on the left and

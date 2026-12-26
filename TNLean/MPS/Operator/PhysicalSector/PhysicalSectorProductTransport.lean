@@ -9,6 +9,8 @@ public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTwoSite
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # Physical transport of the sector product realization
@@ -112,52 +114,12 @@ private theorem singleKrausMap_physicalCoordinateMatrixN_two_physicalBond
     (F : PhysicalSectorFactorization K) :
     singleKrausMap (F.physicalCoordinateMatrixN 2) F.physicalBond =
       F.sectorBond := by
-  apply (Matrix.reindex
-    (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-    (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))).injective
-  simp only [singleKrausMap_apply]
-  change Matrix.reindexLinearEquiv ℂ ℂ
-      (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-      (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-      (F.physicalCoordinateMatrixN 2 * F.physicalBond *
-        (F.physicalCoordinateMatrixN 2)ᴴ) = _
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ
-      (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-      (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F)))),
-    ← Matrix.reindexLinearEquiv_mul ℂ ℂ
-      (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-      (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin d))]
-  simp only [Matrix.coe_reindexLinearEquiv]
-  have hV : Matrix.reindex
-      (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-      (finTwoArrowEquiv (Fin d)) (F.physicalCoordinateMatrixN 2) =
-      F.physicalCoordinateMatrixTwo := by
-    ext x y
-    simp [physicalCoordinateMatrixN_two, Matrix.reindex_apply]
-  have hB : Matrix.reindex (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin d)) F.physicalBond = F.physicalPairBond := by
-    ext x y
-    simp [physicalBond, Matrix.reindex_apply]
-  have hVH : Matrix.reindex (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-      (F.physicalCoordinateMatrixN 2)ᴴ = F.physicalCoordinateMatrixTwoᴴ := by
-    simpa only [Matrix.conjTranspose_reindex] using
-      congrArg Matrix.conjTranspose hV
-  have hSector : Matrix.reindex
-      (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-      (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F)))) F.sectorBond =
-      F.sectorCoordinateBond := by
-    ext x y
-    simp [sectorBond, Matrix.reindex_apply]
-  rw [hV, hB, hVH, hSector]
-  simp only [physicalPairBond, singleKrausMap_apply,
-    Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc F.physicalCoordinateMatrixTwo
-    F.physicalCoordinateMatrixTwoᴴ,
-    F.physicalCoordinateMatrixTwo_coisometry, Matrix.one_mul]
-  exact Matrix.mul_one _
+  have hV := F.physicalCoordinateMatrixTwo_coisometry
+  rw [F.physicalCoordinateMatrixN_two, physicalBond, ← Matrix.reindex_singleKrausMap, sectorBond]
+  congr 1
+  simp only [physicalPairBond, singleKrausMap_apply, Matrix.conjTranspose_conjTranspose]
+  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hV, Matrix.one_mul, Matrix.mul_assoc, hV,
+    Matrix.mul_one]
 
 /-- A translated physical bond is carried to the corresponding
 sector-coordinate bond by the sitewise physical coordinate matrix.
@@ -170,34 +132,14 @@ private theorem physicalCoordinateMatrixN_placeAlong_ringWindow_physicalBond
         (placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) F.physicalBond) =
       placeAlong (X := fun _ ↦ Fin (Fintype.card (SectorSiteIndex F))) (ringWindow hN i)
         F.sectorBond := by
-  let es := windowComplementEquiv
-    (d := Fintype.card (SectorSiteIndex F)) 2 N hN i
-  let ep := windowComplementEquiv (d := d) 2 N hN i
-  apply (Matrix.reindex es es).injective
-  simp only [singleKrausMap_apply]
-  change Matrix.reindexLinearEquiv ℂ ℂ es es
-      (F.physicalCoordinateMatrixN N *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) F.physicalBond *
-          (F.physicalCoordinateMatrixN N)ᴴ) = _
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ es ep es,
-    ← Matrix.reindexLinearEquiv_mul ℂ ℂ es ep ep]
-  simp only [Matrix.coe_reindexLinearEquiv]
-  rw [reindex_piKronecker_windowComplement
-      F.physicalCoordinateMatrix hN i,
-    reindex_placeAlong_ringWindow_windowComplement]
-  have hVH : Matrix.reindex ep es (F.physicalCoordinateMatrixN N)ᴴ =
-      (F.physicalCoordinateMatrixN 2)ᴴ ⊗ₖ
-        (F.physicalCoordinateMatrixN (N - 2))ᴴ := by
-    simpa only [Matrix.conjTranspose_reindex,
-      Matrix.conjTranspose_kronecker] using congrArg Matrix.conjTranspose
-        (reindex_piKronecker_windowComplement
-          F.physicalCoordinateMatrix hN i)
-  rw [hVH, reindex_placeAlong_ringWindow_windowComplement]
-  rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
-  simp only [Matrix.mul_one]
-  rw [← singleKrausMap_apply,
-    F.singleKrausMap_physicalCoordinateMatrixN_two_physicalBond,
-    F.physicalCoordinateMatrixN_coisometry]
+  have hone : singleKrausMap (F.physicalCoordinateMatrixN (N - 2)) 1 = 1 := by
+    rw [singleKrausMap_apply, Matrix.mul_one, F.physicalCoordinateMatrixN_coisometry]
+  apply (Matrix.reindex (windowComplementEquiv 2 N hN i)
+    (windowComplementEquiv 2 N hN i)).injective
+  rw [Matrix.reindex_singleKrausMap (windowComplementEquiv 2 N hN i),
+    reindex_piKronecker_windowComplement, reindex_placeAlong_ringWindow_windowComplement,
+    reindex_placeAlong_ringWindow_windowComplement, Matrix.singleKrausMap_kronecker,
+    F.singleKrausMap_physicalCoordinateMatrixN_two_physicalBond, hone]
 
 private theorem singleKrausMap_list_prod
     {a b : Type*} [Fintype a] [DecidableEq a]
@@ -206,14 +148,10 @@ private theorem singleKrausMap_list_prod
     (l : List (Matrix b b ℂ)) :
     singleKrausMap V l.prod = (l.map (singleKrausMap V)).prod := by
   induction l with
-  | nil =>
-      simp only [List.prod_nil, List.map_nil, singleKrausMap_apply]
-      simpa only [Matrix.mul_one] using hcoiso
+  | nil => simpa using hcoiso
   | cons A l ih =>
-      simp only [List.prod_cons, List.map_cons, singleKrausMap_apply]
-      rw [← ih]
-      simp only [singleKrausMap_apply, Matrix.mul_assoc]
-      rw [← Matrix.mul_assoc Vᴴ V, hiso, Matrix.one_mul]
+      rw [List.prod_cons, List.map_cons, List.prod_cons, ← ih,
+        Matrix.singleKrausMap_mul_of_isometry V hiso]
 
 private theorem physicalCoordinateMatrixN_product_physicalBond
     (F : PhysicalSectorFactorization K) {N : ℕ} (hN : 2 ≤ N) :
@@ -244,32 +182,15 @@ private theorem mpo_eq_product_physicalBond_of_three_le
         placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega : 2 ≤ N) i)
           F.physicalBond).prod := by
   have : NeZero N := ⟨by omega⟩
-  let V := F.physicalCoordinateMatrixN N
-  have htransport : singleKrausMap V (mpo K N) =
-      singleKrausMap V
-        (List.ofFn fun i : Fin N ↦
-          placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega : 2 ≤ N) i)
-            F.physicalBond).prod := by
-    rw [F.physicalCoordinateMatrixN_mpo,
-      F.mpo_sectorCoordinateTensor_eq_product_sectorBond hN,
-      F.physicalCoordinateMatrixN_product_physicalBond (by omega)]
-  have hiso : Vᴴ * V = 1 := F.physicalCoordinateMatrixN_isometry N
-  calc
-    mpo K N = singleKrausMap Vᴴ (singleKrausMap V (mpo K N)) := by
-      simp only [singleKrausMap_apply, Matrix.conjTranspose_conjTranspose,
-        Matrix.mul_assoc]
-      rw [hiso, Matrix.mul_one, ← Matrix.mul_assoc, hiso, Matrix.one_mul]
-    _ = singleKrausMap Vᴴ (singleKrausMap V
-        (List.ofFn fun i : Fin N ↦
-          placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega : 2 ≤ N) i)
-            F.physicalBond).prod) := by
-      rw [htransport]
-    _ = (List.ofFn fun i : Fin N ↦
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega : 2 ≤ N) i)
-          F.physicalBond).prod := by
-      simp only [singleKrausMap_apply, Matrix.conjTranspose_conjTranspose,
-        Matrix.mul_assoc]
-      rw [hiso, Matrix.mul_one, ← Matrix.mul_assoc, hiso, Matrix.one_mul]
+  have hiso := F.physicalCoordinateMatrixN_isometry N
+  have hinj : Function.Injective (singleKrausMap (F.physicalCoordinateMatrixN N)) := by
+    refine Function.LeftInverse.injective (g := singleKrausMap (F.physicalCoordinateMatrixN N)ᴴ)
+      fun X ↦ ?_
+    simp only [singleKrausMap_apply, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+    rw [hiso, Matrix.mul_one, ← Matrix.mul_assoc, hiso, Matrix.one_mul]
+  apply hinj
+  rw [F.physicalCoordinateMatrixN_mpo, F.mpo_sectorCoordinateTensor_eq_product_sectorBond hN,
+    F.physicalCoordinateMatrixN_product_physicalBond (by omega)]
 
 private theorem boundaryOperator_one_kronecker_neighboring_eq_mul_crossedSectorBond
     (F : PhysicalSectorFactorization K) (k h : Fin F.sectorCount) :
@@ -294,32 +215,15 @@ private theorem physClose2_sectorCoordinateTensor_one_eq_bond_mul_crossed
       F.sectorCoordinateBond * swapPairMatrix F.sectorCoordinateBond := by
   apply (Matrix.reindex F.twoSiteGlobalRegroupEquiv
     F.twoSiteGlobalRegroupEquiv).injective
-  change Matrix.reindexLinearEquiv ℂ ℂ F.twoSiteGlobalRegroupEquiv
-      F.twoSiteGlobalRegroupEquiv (physClose2 F.sectorCoordinateTensor 1) =
-    Matrix.reindexLinearEquiv ℂ ℂ F.twoSiteGlobalRegroupEquiv
-      F.twoSiteGlobalRegroupEquiv (_ * _)
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ
-      F.twoSiteGlobalRegroupEquiv F.twoSiteGlobalRegroupEquiv
-      F.twoSiteGlobalRegroupEquiv]
-  change Matrix.reindex F.twoSiteGlobalRegroupEquiv
-      F.twoSiteGlobalRegroupEquiv (physClose2 F.sectorCoordinateTensor 1) =
-    Matrix.reindex F.twoSiteGlobalRegroupEquiv F.twoSiteGlobalRegroupEquiv
-        F.sectorCoordinateBond *
-      Matrix.reindex F.twoSiteGlobalRegroupEquiv F.twoSiteGlobalRegroupEquiv
-        (swapPairMatrix F.sectorCoordinateBond)
-  rw [F.twoSiteGlobalClosure_eq,
-    F.reindex_swapPairMatrix_sectorCoordinateBond]
   have horiginal :
       Matrix.reindex F.twoSiteGlobalRegroupEquiv F.twoSiteGlobalRegroupEquiv
           F.sectorCoordinateBond =
-        Matrix.blockDiagonal' fun kh :
-            Fin F.sectorCount × Fin F.sectorCount ↦
-          (1 : Matrix (BoundaryIndex F kh.1 kh.2)
-            (BoundaryIndex F kh.1 kh.2) ℂ) ⊗ₖ
-              F.neighboringOperator kh.1 kh.2 := by
-    ext x y
-    simp [sectorCoordinateBond, Matrix.reindex_apply]
-  rw [horiginal, ← Matrix.blockDiagonal'_mul]
+        Matrix.blockDiagonal' fun kh : Fin F.sectorCount × Fin F.sectorCount ↦
+          (1 : Matrix (BoundaryIndex F kh.1 kh.2) (BoundaryIndex F kh.1 kh.2) ℂ) ⊗ₖ
+            F.neighboringOperator kh.1 kh.2 := by
+    simp [sectorCoordinateBond]
+  rw [Matrix.reindex_mul, F.twoSiteGlobalClosure_eq,
+    F.reindex_swapPairMatrix_sectorCoordinateBond, horiginal, ← Matrix.blockDiagonal'_mul]
   congr 1
   funext kh
   exact F.boundaryOperator_one_kronecker_neighboring_eq_mul_crossedSectorBond
@@ -334,21 +238,12 @@ private theorem physClose2_one_eq_physicalPairBond_mul_crossed
     (F : PhysicalSectorFactorization K) :
     physClose2 K 1 =
       F.physicalPairBond * swapPairMatrix F.physicalPairBond := by
-  rw [← F.physicalCoordinateMatrixTwo_conjTranspose_physClose2 1]
-  rw [F.physClose2_sectorCoordinateTensor_one_eq_bond_mul_crossed]
-  have hswap : swapPairMatrix F.physicalPairBond =
-      singleKrausMap F.physicalCoordinateMatrixTwoᴴ
-        (swapPairMatrix F.sectorCoordinateBond) := by
-    simpa only [physicalPairBond, physicalCoordinateMatrixTwo] using
-      swapPairMatrix_singleKraus_kronecker_self
-        F.physicalCoordinateMatrix F.sectorCoordinateBond
-  rw [hswap]
-  simp only [physicalPairBond, singleKrausMap_apply,
-    Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc F.physicalCoordinateMatrixTwo
-    F.physicalCoordinateMatrixTwoᴴ]
-  rw [F.physicalCoordinateMatrixTwo_coisometry]
-  simp only [Matrix.one_mul]
+  have hV : F.physicalCoordinateMatrixTwoᴴᴴ * F.physicalCoordinateMatrixTwoᴴ = 1 := by
+    rw [Matrix.conjTranspose_conjTranspose, F.physicalCoordinateMatrixTwo_coisometry]
+  rw [← F.physicalCoordinateMatrixTwo_conjTranspose_physClose2 1,
+    F.physClose2_sectorCoordinateTensor_one_eq_bond_mul_crossed,
+    Matrix.singleKrausMap_mul_of_isometry _ hV, physicalPairBond, physicalCoordinateMatrixTwo,
+    swapPairMatrix_singleKraus_kronecker_self]
 
 /-- Reindexing the length-two MPO by ordered pairs gives the two-site closure
 with identity virtual boundary. -/
@@ -370,33 +265,11 @@ private theorem mpo_two_eq_product_physicalBond
     mpo K 2 =
       (List.ofFn fun i : Fin 2 ↦
         placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl i) F.physicalBond).prod := by
-  have hprod :
-      (List.ofFn fun i : Fin 2 ↦
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl i) F.physicalBond).prod =
-      placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (0 : Fin 2))
-          F.physicalBond *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (1 : Fin 2))
-          F.physicalBond := by
-    simp [List.ofFn_succ]
-  rw [hprod]
-  apply (Matrix.reindex (finTwoArrowEquiv (Fin d))
-    (finTwoArrowEquiv (Fin d))).injective
-  change Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin d)) (mpo K 2) =
-    Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin d))
-        (placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (0 : Fin 2))
-            F.physicalBond *
-          placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (1 : Fin 2))
-            F.physicalBond)
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ
-      (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin d))]
-  simpa only [Matrix.coe_reindexLinearEquiv,
-    reindex_mpo_two_eq_physClose2_one,
-    F.reindex_placeAlong_ringWindow_two_zero,
-    F.reindex_placeAlong_ringWindow_two_one] using
-      F.physClose2_one_eq_physicalPairBond_mul_crossed
+  apply (Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))).injective
+  rw [List.ofFn_succ, List.ofFn_succ, List.ofFn_zero, List.prod_cons, List.prod_cons,
+    List.prod_nil, mul_one, Matrix.reindex_mul, reindex_mpo_two_eq_physClose2_one]
+  exact F.physClose2_one_eq_physicalPairBond_mul_crossed.trans (congrArg₂ (· * ·)
+    F.reindex_placeAlong_ringWindow_two_zero.symm F.reindex_placeAlong_ringWindow_two_one.symm)
 
 /-- At every length at least two, the MPO is exactly the ordered product of
 the translated physical-sector bonds.
@@ -441,14 +314,7 @@ noncomputable def commutingForm
     (hη : ∀ k h, (F.neighboringOperator k h).PosSemidef) :
     CommutingForm K where
   toCommutingBond := F.commutingBond hη
-  realizes_mpo := by
-    intro N hN
-    refine ⟨1, by norm_num, ?_⟩
-    norm_num
-    change mpo K N =
-      (List.ofFn fun i : Fin N ↦
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) F.physicalBond).prod
-    exact F.mpo_eq_product_physicalBond hN
+  realizes_mpo _ hN := F.exists_positive_scalar_mpo_eq_product_physicalBond hN
 
 end MPOTensor.PhysicalSectorFactorization
 

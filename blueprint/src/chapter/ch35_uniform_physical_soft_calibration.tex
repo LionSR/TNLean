@@ -3,11 +3,9 @@
 
 Corollary~\ref{cor:calibrated_uniform_physical_soft_family} chooses the
 parameters of Theorem~\ref{thm:uniform_physical_soft_improving_family}
-before the chain length. It retains that theorem's actual family and
-bounds its permitted member bond by one natural polynomial. The
-parameter dependence is a corrected auxiliary to
-\cite[Proposition~5.7 and Theorem~5.8]{Arad2016RigorousRG}, with the
-qualifications in
+before the chain length and bounds the bond of its family by one polynomial. This
+is a corrected form of the choice for
+\cite[Proposition~5.7 and Theorem~5.8]{Arad2016RigorousRG}; see
 \cite{gap:alvv16_soft_regional_residuals,gap:alvv16_cluster_approximation}.
 
 \begin{lemma}[Uniform numerical soft parameters]
@@ -23,24 +21,17 @@ qualifications in
     Both residual inequalities in~(\ref{eq:uniform_soft_residual_budgets})
     hold with $T_0=T_1=T$, as do the sampling inequalities
     (\ref{eq:calibrated_soft_sampling}) and, for every $N$, the member-bond
-    bound (\ref{eq:calibrated_soft_member_bond}). These choices require
-    neither an interaction Hamiltonian nor a sampled family.
+    bound (\ref{eq:calibrated_soft_member_bond}).
 \end{lemma}
 \begin{proof}\leanok
-    The uniform numerical calibration with exponents $(24,10,10)$
-    chooses $u$ before the volume and interactions. The definitions give
-    $D\ge2$ and $M\ge34$. Thus $D^{20}\ge10000$ and
-    $M^{10}\ge100000$, so
+    The uniform numerical calibration with exponents $(24,10,10)$ chooses $u$ before the volume. As $D\ge2$ and
+    $M\ge34$,
     \[
         \tau\le\frac1{10000D^4},\qquad
         D^{12}\Delta\le\frac1{M^{10}}\le\frac1{100000}.
     \]
-    These give the remaining sampling inequalities. The geometric-order
-    polynomial estimate at base $2(e^{1/3}-1)$ and coefficient budget
-    $t2^{m+1}$ gives natural $C_{\rm pol}$ and $p_{\rm pol}$ before $N$.
-    Its coefficient multiplicity is $m+1$ and its filter degree is $k$.
-    Since $B_N\ge2$, one has $B_N+2\le B_N^2$ and hence
-    $(B_N+2)^k\le B_N^{2k}$, giving the displayed member-bond bound.
+    The geometric-order polynomial estimate at base $2(e^{1/3}-1)$ and budget $t2^{m+1}$ gives $C_{\rm pol}$ and
+    $p_{\rm pol}$ before $N$, as $(B_N+2)^k\le B_N^{2k}$.
 \end{proof}
 
 \begin{corollary}[A calibrated common physical soft family]
@@ -75,7 +66,7 @@ qualifications in
         \label{eq:calibrated_soft_sampling}
     \end{align}
 
-    For every $N$, let $s_N$ and $B_N=2s_N^2q^{s_N}(m+1)$ be exactly
+    For every $N$, let $s_N$ and $B_N=2s_N^2q^{s_N}(m+1)$ be
     the cluster order and native bond in
     (\ref{eq:uniform_soft_native_family}). Then
     \begin{align}
@@ -87,31 +78,23 @@ qualifications in
     natural two-window geometry of
     Theorem~\ref{thm:uniform_physical_soft_improving_family}, all that
     theorem's conclusions hold with these same numerical choices.
-    Thus one actual original minimum tuple, native core, polynomial
+    So one tuple of regional minima, native core, polynomial
     closing coefficients and common left family precede every allowed
-    regional estimate. Each member has its original allowed bond
+    regional estimate, and each member has bond at most
     $(B_N+2)^k$, bounded by
-    (\ref{eq:calibrated_soft_member_bond}). The approximants, their own
-    closed spectral clusters, actual Chebyshev operators and all ordered
-    word powers are unchanged.
+    (\ref{eq:calibrated_soft_member_bond}).
 \end{corollary}
 \begin{proof}\leanok
     \uses{lem:uniform_soft_parameters,thm:uniform_physical_soft_improving_family}
-    Lemma~\ref{lem:uniform_soft_parameters} supplies the common numerical
-    choices and polynomial member-bond bound.
     Apply Theorem~\ref{thm:uniform_physical_soft_improving_family}
-    once to the supplied original interactions with the derived
-    numerical budgets. Retain the same family and all its conclusions together
-    with~(\ref{eq:calibrated_soft_member_bond}); no other approximant,
-    target or family is selected.
+    with the numbers of Lemma~\ref{lem:uniform_soft_parameters}, which also gives
+    (\ref{eq:calibrated_soft_member_bond}).
 \end{proof}
 
-Here the soft order $m$ and filter degree $k$ are fixed before $N$;
-the cluster order $s_N$ varies according to its logarithmic formula. Thus
-(\ref{eq:calibrated_soft_member_bond}) is a polynomial bound in the
-volume. No polynomial assertion is made when the soft order or filter degree
-is allowed to vary independently with $N$. Sharp inverse-gap dependence,
-an adaptive generating algorithm and running time are separate conclusions.
+The soft order $m$ and filter degree $k$ are fixed before $N$, and
+the cluster order $s_N$ grows logarithmically. So
+(\ref{eq:calibrated_soft_member_bond}) is polynomial in the
+volume for fixed $m$ and $k$.
 
 The proof of~\cite[lines 1373--1420]{Arad2016RigorousRG} uses soft truncation
 of fourth order. That choice is not an instance of the calibration above.
@@ -134,7 +117,7 @@ of fourth order. That choice is not an instance of the calibration above.
 \end{proof}
 
 The fourth-order remainder decays only like $t^{-3}$, while the budget of the
-calibration decays at least like $t^{-10}$ through the norm ceiling. Within this
-calibration, recovering the source's choice therefore needs a weaker precision
-requirement than $\tau=(D^{24}M^{10})^{-1}$, which is not formalized; see
+calibration decays at least like $t^{-10}$ through the norm ceiling. The source's
+choice therefore needs a weaker precision
+requirement than $\tau=(D^{24}M^{10})^{-1}$; see
 \cite{gap:alvv16_soft_regional_residuals}.

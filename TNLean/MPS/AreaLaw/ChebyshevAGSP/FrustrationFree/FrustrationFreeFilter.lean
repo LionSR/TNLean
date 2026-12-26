@@ -10,12 +10,9 @@ public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
-import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 import QICLean.Spectral.Filter.ExteriorClippingGap
 import QICLean.Spectral.Eigenvalue.GlobalGap
 import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import QICLean.Spectral.Gap.PositiveGapUniqueness
-import QICLean.Spectral.LowEnergy.Coordinates
 import QICLean.Spectral.Perturbation.GapPerturbation
 
 /-!
@@ -316,7 +313,6 @@ theorem exists_aklv_frustrationFree_chebyshev_filter {L q a s : ℕ}
   have ht1 : 1 ≤ t :=
     (show (1 : ℝ) ≤ 1024 / g from (le_div_iff₀ hg).mpr (by linarith only [hg1])).trans ht
   have hgu : 0 + g / 2 ≤ 2 * t + s := by
-    have hs0 : (0 : ℝ) ≤ s := by positivity
     linarith only [hg1, ht1]
   refine ⟨hBpos, hBH, hBnorm, hBΩ, hBgap, ?_⟩
   intro ell
@@ -388,33 +384,10 @@ theorem aklv_frustrationFree_dimension_and_gap_bounds {L q : ℕ}
       (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
     (hg : 0 < g) (hexcited : g ∈ spectrum ℝ Φ.hamiltonian) :
     2 ≤ q ∧ g ≤ 1 := by
-  classical
-  replace hzero : Φ.hamiltonian *ᵥ WithLp.ofLp Ω = 0 :=
-    (ManyBody.Interaction.mem_zeroSpace_iff_hamiltonian_mulVec_eq_zero
-      fun j ↦ Matrix.nonneg_iff_posSemidef.mp (h0 j)).mp hzero
-  have hH : Φ.hamiltonian.IsHermitian :=
-    (Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun j _ ↦ h0 j)).isHermitian
-  have hground : Φ.hamiltonian *ᵥ WithLp.ofLp Ω = ((0 : ℝ) : ℂ) • WithLp.ofLp Ω := by
-    rw [hzero, Complex.ofReal_zero, zero_smul]
-  have hmu := Matrix.mem_spectrum_real_of_mulVec_eq_smul
-    (by intro hz; simp only [hz, norm_zero, zero_ne_one] at hΩ) hground
-  have hq : 2 ≤ q :=
-    hH.two_le_local_dimension_of_two_spectral_values hmu hexcited (ne_of_lt hg)
-  have hL : 0 < L := by
-    by_contra hnot
-    have hL0 : L = 0 := by omega
-    have hcfg : Subsingleton (Fin L → Fin q) := by subst L; infer_instance
-    let := hcfg
-    obtain ⟨i, hi⟩ := hH.spectrum_real_eq_range_eigenvalues ▸ hmu
-    obtain ⟨j, hj⟩ := hH.spectrum_real_eq_range_eigenvalues ▸ hexcited
-    have heq : (0 : ℝ) = g := hi.symm.trans
-      ((congrArg hH.eigenvalues (Subsingleton.elim i j)).trans hj)
-    linarith only [hg, heq]
-  obtain ⟨-, -, hgap, hspan⟩ := (ManyBody.isGapped_and_groundSpace_eq_span_iff hg Ω).mp
-    ⟨hΩ, by rw [← (WithLp.ofLp_injective 2).eq_iff, Matrix.ofLp_toEuclideanCLM,
-      WithLp.ofLp_smul]; exact hground, by simpa only [Complex.ofReal_zero, zero_smul, sub_zero]
-        using hgap⟩
-  exact ⟨hq, ManyBody.BondInteraction.gap_le_one_of_nonneg_of_le_one hL hq Φ h0 h1 hΩ hgap hspan⟩
+  have hz := (ManyBody.Interaction.mem_zeroSpace_iff_hamiltonian_mulVec_eq_zero
+    fun j ↦ Matrix.nonneg_iff_posSemidef.mp (h0 j)).mp hzero
+  exact (aklv_chain_dimension_and_gap_bounds Φ h0 h1 0 g Ω hΩ (by simpa using hz)
+    (by simpa using hgap) hg (by simpa using hexcited)).2
 
 end TNLean.MPS.AreaLaw
 

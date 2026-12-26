@@ -26,6 +26,8 @@ import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Analysis.Support.ProjectionOrder
 import QICLean.Analysis.TensorProduct.OperatorPower
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Perturbation.GroundEnergyResidual
 
 /-!
 # The improving family for a frustration-free chain
@@ -329,7 +331,6 @@ parameter budget. -/
 private theorem chebyshev_contraction_eq (ℓ : ℕ) (g : ℝ) (hℓ : 1 ≤ ℓ) :
     (2 * Real.exp (-2 * ((ℓ ^ 2 : ℕ) : ℝ) * Real.sqrt ((g / 20 - 0) / (10 * ℓ - 0)))) ^ 2 =
       4 * Real.exp (-(4 * (ℓ : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (160 * ℓ)))) := by
-  have hℓR : (0 : ℝ) < ℓ := by exact_mod_cast hℓ
   have harg : (g / 20 - 0) / (10 * (ℓ : ℝ) - 0) = (4 * g / 5) / (160 * ℓ) := by
     field_simp
     ring
@@ -389,60 +390,33 @@ theorem exists_long_frustrationFree_family
   have hvC : ∀ i, C Ht (v i) = (lam i : ℂ) • v i := hv
   have hker : LinearMap.ker (C Ht).toLinearMap = LinearMap.ker (C Φ.hamiltonian).toLinearMap :=
     ker_threeRegion hh Φ.mem a b ℓ
-  have hlam_eq : ∀ i, lam i = Complex.re ⟪v i, C Ht (v i)⟫_ℂ := by
-    intro i
+  have hlam_eq : ∀ i, lam i = Complex.re ⟪v i, C Ht (v i)⟫_ℂ := fun i ↦ by
     rw [hvC, inner_smul_right, inner_self_eq_norm_sq_to_K, v.orthonormal.norm_eq_one i]
-    simp only [Complex.coe_algebraMap, Complex.ofReal_one, one_pow, mul_one, Complex.ofReal_re]
+    simp
   have hlam_nonneg : ∀ i, 0 ≤ lam i := fun i ↦ by
     rw [hlam_eq]
     exact hpos.re_inner_nonneg_right (v i)
   have hlam_gap : ∀ i, 0 < lam i → g / 15 ≤ lam i := by
     intro i hi
-    have hmem : v i ∈ (LinearMap.ker (Matrix.toEuclideanLin Ht))ᗮ := by
-      rw [LinearMap.orthogonal_ker, hsymC.adjoint_eq]
-      refine ⟨(lam i : ℂ)⁻¹ • v i, ?_⟩
-      have hne : (lam i : ℂ) ≠ 0 := by exact_mod_cast hi.ne'
-      change C Ht ((lam i : ℂ)⁻¹ • v i) = v i
-      rw [map_smul, hvC, smul_smul, inv_mul_cancel₀ hne, one_smul]
-    have hmem' : v i ∈ (LinearMap.ker (C Φ.hamiltonian).toLinearMap)ᗮ := by
-      rw [← hker]
-      exact hmem
-    have h3 := threeRegion_gap hh Φ.mem hg hgap hab hb (v.orthonormal.norm_eq_one i) hmem'
-    rw [← hlam_eq] at h3
+    have hmem := LinearMap.IsSymmetric.mem_orthogonal_ker_of_apply_eq_smul hsymC
+      (Complex.ofReal_ne_zero.mpr hi.ne') (hv i)
+    have h3 := threeRegion_gap hh Φ.mem hg hgap hab hb (v.orthonormal.norm_eq_one i)
+      (hker ▸ hmem)
     have h15 := ContinuousLinearMap.gap_ratio_le hg hg1
     norm_num only [show (2 : ℝ) ^ 2 = 4 by norm_num] at h15
-    exact h15.trans h3
+    exact h15.trans (h3.trans_eq (hlam_eq i).symm)
   have hcluster : Submodule.spectralSpanLE v lam 0 = Submodule.spectralSpanLE v lam (g / 20) := by
-    ext x
-    simp only [Submodule.mem_spectralSpanLE_iff]
-    constructor
-    · intro hx j hj
-      exact hx j (lt_trans (by positivity) hj)
-    · intro hx j hj
-      exact hx j (by linarith only [hlam_gap j hj, hlam_gap, hj])
+    refine congrArg (fun s ↦ Submodule.span ℂ (v '' s)) (Set.ext fun i ↦ ?_)
+    exact ⟨fun h ↦ le_trans h.out (by positivity), fun h ↦ not_lt.mp fun hi ↦ by
+      linarith only [hlam_gap i hi, h.out, hg]⟩
   have hspan0 : Submodule.spectralSpanLE v lam 0 =
       LinearMap.ker (C Φ.hamiltonian).toLinearMap := by
     rw [← hker]
-    ext x
-    rw [Submodule.mem_spectralSpanLE_iff, LinearMap.mem_ker]
-    have hrepr (j) := OrthonormalBasis.repr_apply_of_eigen v lam (H := Ht.toEuclideanLin) hv x j
-    constructor
-    · intro hx
-      apply v.repr.injective
-      ext j
-      change v.repr (Ht.toEuclideanLin x) j = v.repr 0 j
-      rw [hrepr, map_zero]
-      by_cases hj : 0 < lam j
-      · simp [hx j hj]
-      · have : lam j = 0 := le_antisymm (not_lt.mp hj) (hlam_nonneg j)
-        simp [this]
-    · intro hx j hj
-      have h0 : v.repr (Ht.toEuclideanLin x) j = 0 := by
-        rw [show Ht.toEuclideanLin x = 0 from hx, map_zero]
-        rfl
-      rw [hrepr] at h0
-      have hne : (lam j : ℂ) ≠ 0 := by exact_mod_cast hj.ne'
-      exact (mul_eq_zero.mp h0).resolve_left hne
+    refine le_antisymm (Submodule.span_le.mpr ?_) fun x hx ↦
+      Submodule.mem_spectralSpanLE_of_eigenvector v lam _ hv x 0 0
+        ((LinearMap.mem_ker.mp hx).trans (by simp)) le_rfl
+    rintro _ ⟨i, hi, rfl⟩
+    simpa [le_antisymm hi (hlam_nonneg i)] using hvC i
   have hℓR : (1 : ℝ) ≤ ℓ := by exact_mod_cast hell
   have hnorm : ‖Ht‖ ≤ 10 * (ℓ : ℝ) := (norm_threeRegion_le hh Φ.mem a b ℓ).trans (by
       linarith only [hℓR])
@@ -469,32 +443,28 @@ theorem exists_long_frustrationFree_family
     rw [hΔeq]
     with_reducible_and_instances exact hvia N _ _ hconj k S δ hS hδ
 
-/-- On a regional space of dimension at most one, a viable subspace for a nonzero target is the
-whole space, so it is viable at every nonnegative error. Auxiliary to ALVV, arXiv:1602.08828v2,
-proof of Theorem `t:aisff`, lines 1592–1607. -/
-private theorem isViable_of_finrank_le_one {EM EE : Type*} [NormedAddCommGroup EM]
-    [InnerProductSpace ℂ EM] [FiniteDimensional ℂ EM] [NormedAddCommGroup EE]
-    [InnerProductSpace ℂ EE] [FiniteDimensional ℂ EE]
-    (hEM : Module.finrank ℂ EM ≤ 1) {T : Submodule ℂ (EM ⊗[ℂ] EE)} {S : Submodule ℂ EM}
-    {δ Δ : ℝ} (hS : Submodule.IsViable δ S T) (hδ : δ < 1) (hΔ : 0 ≤ Δ) :
-    Submodule.IsViable Δ S T := by
-  by_cases hT : T = ⊥
-  · subst hT
-    unfold Submodule.IsViable
-    apply Submodule.isCloseTo_iff.mpr
-    intro v hv
-    have hv0 : v = 0 := by simpa using hv
-    subst hv0
-    simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
-      map_zero, Std.le_refl]
-  · have hS0 : S ≠ ⊥ := Submodule.isViable_ne_bot_of_target_ne_bot hS hδ hT
-    have hStop : S = ⊤ := by
-      apply Submodule.eq_top_of_finrank_eq
-      have h1 : 1 ≤ Module.finrank ℂ S := Submodule.one_le_finrank_iff.mpr hS0
-      have h2 := Submodule.finrank_le S
-      omega
-    rw [hStop]
-    exact Submodule.isViable_top Δ hΔ T
+/-- **Short regions.** If `(q ^ |J|)² ≤ N`, then `N` fixed matrices on the region `J`, the
+configuration matrix units and zeros, improve every viable subspace by an arbitrary factor
+`Δ > 0` per application: their products of positive length map a nonzero subspace onto the
+whole space. Auxiliary to ALVV, arXiv:1602.08828v2, proof of Theorem `t:aisff`,
+lines 1592–1607. -/
+private theorem exists_short_word_family {J EE : Type*} [Fintype J] [DecidableEq J]
+    [NormedAddCommGroup EE] [InnerProductSpace ℂ EE] [FiniteDimensional ℂ EE] {q N : ℕ}
+    (hN : (q ^ Fintype.card J) ^ 2 ≤ N) {Δ : ℝ} (hΔ : 0 < Δ) :
+    ∃ W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ,
+      ∀ (G : Submodule ℂ (EuclideanSpace ℂ (J → Fin q) ⊗[ℂ] EE)) (k : ℕ)
+        (S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q))) (δ : ℝ),
+        Submodule.IsViable δ S G → δ < 1 →
+        Submodule.IsViable (Δ ^ k / (1 - δ) ^ 2)
+          (⨆ w : Fin k → Fin N, S.map ((List.ofFn fun j ↦
+            Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W (w j))).prod :
+              EuclideanSpace ℂ (J → Fin q) →ₗ[ℂ] EuclideanSpace ℂ (J → Fin q))) G := by
+  obtain ⟨A, hA⟩ := exists_clm_spanning_family
+    (EuclideanSpace.basisFun (J → Fin q) ℂ).toBasis (N := N) (by simpa using hN)
+  refine ⟨fun j ↦ (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q)).symm (A j),
+    fun G k S δ hS hδ ↦ ?_⟩
+  simp only [StarAlgEquiv.apply_symm_apply]
+  exact Submodule.isViable_iSup_map_words_of_spanning hA G hΔ.le k S hS hδ
 
 /-- The improving family for projector terms with a prescribed kernel; the range-projection
 reduction of ALVV, arXiv:1602.08828v2, line 1457, is applied in
@@ -542,90 +512,31 @@ private theorem exists_improving_family_core :
   have hell : 21 ≤ ℓ := by exact_mod_cast hA21.trans hellA
   refine ⟨hlogD, log_bond_le A hA d hd g hg hg1 ℓ (by omega) hupper, ?_⟩
   have hDpos : 0 < D := pow_pos (Nat.mul_pos (by omega) (pow_pos (by omega) 2)) _
-  have hcutcard : ∀ c, (cut c).card ≤ J.card := fun c ↦
-    (Finset.card_filter_le _ _).trans (by simp only [Finset.univ_eq_attach, Finset.card_attach,
-        Std.le_refl])
-  have hsmall : ∀ (X : Matrix (J → Fin q) (J → Fin q) ℂ) c,
-      operatorSchmidtRank (X.reindex (ManyBody.cutEquiv (fun _ ↦ Fin q) (cut c))
-          (ManyBody.cutEquiv (fun _ ↦ Fin q) (cut c))) ≤
-        (q ^ (cut c).card) ^ 2 := by
-    intro X c
-    simpa only [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe] using
-      operatorSchmidtRank_le_card_sq
-          (X.reindex (ManyBody.cutEquiv (fun _ ↦ Fin q) (cut c))
-          (ManyBody.cutEquiv (fun _ ↦ Fin q) (cut c)))
-  have hbond1 : 1 ≤ (d ^ 2 + 4) ^ (ℓ ^ 2 + 1) := Nat.one_le_pow _ _ (by positivity)
-  by_cases hq1 : q ≤ 1
-  · have hEM : Module.finrank ℂ EM ≤ 1 := by
-      change Module.finrank ℂ (EuclideanSpace ℂ (J → Fin q)) ≤ 1
-      rw [finrank_euclideanSpace, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
-      exact pow_le_one₀ (Nat.zero_le _) hq1
+  by_cases hshort : q ≤ 1 ∨ J.card ≤ 4 * ℓ
+  · have hpow : ∀ a ≤ J.card, q ^ a ≤ d ^ (4 * ℓ) := by
+      rintro a ha
+      rcases hshort with hq1 | hJ
+      · exact (pow_le_one₀ (Nat.zero_le _) hq1).trans (Nat.one_le_pow _ _ (by omega))
+      · exact (Nat.pow_le_pow_left (le_max_left q 2) a).trans
+          (Nat.pow_le_pow_right (by omega) (ha.trans hJ))
     have hDR : (0 : ℝ) < D := by exact_mod_cast hDpos
-    refine ⟨1, fun _ ↦ 1, 1 / (100000 * (D : ℝ) ^ 12), Nat.one_le_pow _ _ hDpos,
-      by positivity, ?_, ?_, ?_⟩
+    have hN : (q ^ Fintype.card J) ^ 2 ≤ D ^ 2 := by
+      rw [Fintype.card_coe]
+      refine (Nat.pow_le_pow_left (hpow _ le_rfl) 2).trans ?_
+      rw [← pow_mul]
+      exact Nat.pow_le_polynomial_count_sq (by omega) le_rfl (by omega) (by omega)
+    have hΔ : 0 < 1 / (100000 * (D : ℝ) ^ 12) := by positivity
+    obtain ⟨W, hW⟩ := exists_short_word_family (EE := EE) hN hΔ
+    refine ⟨_, W, _, le_rfl, hΔ, ?_, fun j c ↦ ?_, hW G⟩
     · rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
       linarith only
-    · intro j c
-      refine (hsmall _ c).trans (le_trans ?_ hbond1)
-      exact pow_le_one₀ (Nat.zero_le _) (pow_le_one₀ (Nat.zero_le _) hq1)
-    · intro k S δ hS hδ
-      have hword : (⨆ w : Fin k → Fin 1, S.map ((List.ofFn fun j ↦
-          Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q)
-            ((fun _ : Fin 1 ↦ (1 : Matrix (J → Fin q) (J → Fin q) ℂ)) (w j))).prod :
-              EM →ₗ[ℂ] EM)) = S := by
-        simp only [map_one, List.ofFn_const, List.prod_replicate, one_pow,
-          ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id, Submodule.map_id,
-          iSup_const]
-      rw [hword]
-      exact isViable_of_finrank_le_one hEM hS hδ (by positivity)
-  have hq : 2 ≤ q := by omega
-  have hdq : d = q := max_eq_left hq
-  by_cases hshort : r - p ≤ 4 * ℓ
-  · have hJ : J.card ≤ 4 * ℓ := (card_interval_le p r).trans hshort
-    obtain ⟨Af, hAf⟩ :=
-      exists_short_actual_region_spanning_family (F := EE) L q ℓ J hq (by omega) hJ
-    have hDR : (0 : ℝ) < D := by exact_mod_cast hDpos
-    refine ⟨_, fun j ↦ (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q)).symm (Af j),
-      1 / (100000 * (D : ℝ) ^ 12), by simp only [D, hdq, le_refl], by positivity, ?_, ?_, ?_⟩
-    · rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
-      linarith only
-    · intro j c
-      refine (hsmall _ c).trans ?_
-      calc (q ^ (cut c).card) ^ 2 ≤ (q ^ (4 * ℓ)) ^ 2 :=
-            Nat.pow_le_pow_left (Nat.pow_le_pow_right (by omega) ((hcutcard c).trans hJ)) 2
-        _ ≤ (q ^ 2 + 4) ^ (ℓ ^ 2 + 1) := sq_pow_le_bond q ℓ (by omega)
-        _ = (d ^ 2 + 4) ^ (ℓ ^ 2 + 1) := by rw [hdq]
-    · intro k S δ hS hδ
-      simp only [StarAlgEquiv.apply_symm_apply]
-      by_cases hG : G = ⊥
-      · rw [hG]
-        unfold Submodule.IsViable
-        apply Submodule.isCloseTo_iff.mpr
-        intro v hv
-        have hv0 : v = 0 := by simpa using hv
-        subst hv0
-        simp only [one_div, _root_.mul_inv_rev, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
-          not_false_eq_true, zero_pow, mul_zero, map_zero, Std.le_refl]
-      rcases k with _ | k
-      · have hword : (⨆ w : Fin 0 → Fin _, S.map ((List.ofFn fun j ↦ Af (w j)).prod :
-            EM →ₗ[ℂ] EM)) = S := by
-          simp only [List.ofFn_zero, List.prod_nil, ContinuousLinearMap.toLinearMap_one,
-            Module.End.one_eq_id, Submodule.map_id, iSup_const]
-        rw [hword]
-        apply hS.of_le
-        rw [pow_zero]
-        by_cases hδ0 : δ ≤ 0
-        · exact hδ0.trans (by positivity)
-        · have h1 : (1 - δ) ^ 2 ≤ 1 := by nlinarith only [hδ, hδ0]
-          have h2 : 0 < (1 - δ) ^ 2 := by
-              linarith only [hδ, mul_pos (sub_pos.2 hδ) (sub_pos.2 hδ)]
-          rw [le_div_iff₀ h2]
-          nlinarith only [hδ, h1]
-      · have htop := Submodule.iSup_map_word_eq_top Af S (hAf δ S G hS hδ hG).1
-          (hAf 0 ⊤ G (Submodule.isViable_top 0 le_rfl G) (by norm_num) hG).1 k
-        rw [htop]
-        exact Submodule.isViable_top _ (by positivity) G
-  · have hlong : 4 * ℓ < r - p := by omega
+    · refine (operatorSchmidtRank_le_card_sq _).trans ?_
+      rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
+      exact (Nat.pow_le_pow_left (hpow _ ((Finset.card_filter_le _ _).trans (by simp))) 2).trans
+        (sq_pow_le_bond d ℓ (by omega))
+  · obtain ⟨hq, hJ⟩ : 2 ≤ q ∧ 4 * ℓ < J.card := by omega
+    have hdq : d = q := max_eq_left hq
+    have hlong : 4 * ℓ < r - p := hJ.trans_le (card_interval_le p r)
     obtain ⟨-, -, hab, hb, -, -, -, -, -, -, -, hsub, hcollar⟩ :=
       inward_effective_cuts L ℓ p r (by omega) hpr hrL hlong
     have hgapC : ∀ y ∈ (LinearMap.ker

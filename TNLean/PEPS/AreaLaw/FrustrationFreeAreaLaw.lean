@@ -14,7 +14,6 @@ public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
 public import QICLean.ManyBody.Entropy.RegionEntropy
 import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
-import TNLean.PEPS.AreaLaw.AreaLawTheorem
 import TNLean.PEPS.AreaLaw.AmplificationFromLocalApproximation
 import QICLean.Algebra.Matrix.KroneckerEmbed
 import QICLean.Channel.Dilation.RestoringNorm
@@ -46,22 +45,9 @@ by the raw terms (`eq:identity`) is not formalized here, and is not needed for `
 * OpenAI, *A two-dimensional area law from a global spectral gap*, September 24, 2026,
   Propositions 9.6 and 11.2 and Lemma 11.1.
 
-## The frustration-free area law from the general theorem
-
-The goal `eq:goal` of the frustration-free area-law note holds as a special case of Theorem 1.1,
-`uniformAreaLaw`. This checks the statement `FrustrationFreeAreaLaw` against the general
-theorem. Its proof passes through the time-filtered constraints of the general route; the
-shorter route of the note is assembled separately in this directory.
-
-### Main statements
-
-* `TNLean.PEPS.AreaLaw.FrustrationFree.frustrationFreeAreaLaw_of_uniformAreaLaw`.
-
-### References
-
-* Reading note *Entanglement across a cut in two-dimensional frustration-free ground states*,
-  November 18, 2026, `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`,
-  `eq:goal`: "This is the frustration-free specialization of Theorem 1.1".
+The statement is also the frustration-free case of the general theorem
+(`TNLean.PEPS.AreaLaw.UniformAreaLaw.frustrationFreeAreaLaw`), whose proof passes through the
+time-filtered constraints.
 -/
 
 @[expose] public section
@@ -120,7 +106,6 @@ theorem pow_ceil_mul_le {θ M₀ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hM : 0 
   set lam := -Real.log θ
   have hlam : 0 < lam := neg_pos.mpr (Real.log_neg hθ0 hθ1)
   set t := ⌈x / lam⌉₊
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have htx : x ≤ t * lam := (div_le_iff₀ hlam).mp (Nat.le_ceil _)
   have hθt : θ ^ t = Real.exp (-(t * lam)) := by
     rw [← Real.rpow_natCast, Real.rpow_def_of_pos hθ0]
@@ -329,19 +314,6 @@ theorem frustrationFreeAreaLaw : FrustrationFreeAreaLaw := by
     (fun n s₀ hn ↦ hcol n s₀ hn Λ Ω hgs A)
     (fun n hn2 hn ↦ frustrationFreeAmplificationBound hq hJ hΔ (lt_max_of_lt_right one_pos) 100
       n hn2 hn Λ h Ω hff A) (hdec Λ A)
-
-end TNLean.PEPS.AreaLaw.FrustrationFree
-
-end
-
-section
-
-namespace TNLean.PEPS.AreaLaw.FrustrationFree
-
-/-- **The frustration-free area law, as a special case of Theorem 1.1** (`eq:goal` of the
-frustration-free area-law note). -/
-theorem frustrationFreeAreaLaw_of_uniformAreaLaw : FrustrationFreeAreaLaw :=
-  uniformAreaLaw.frustrationFreeAreaLaw
 
 end TNLean.PEPS.AreaLaw.FrustrationFree
 

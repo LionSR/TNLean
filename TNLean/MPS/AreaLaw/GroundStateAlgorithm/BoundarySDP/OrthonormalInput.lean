@@ -241,18 +241,6 @@ theorem structuredCompressedSDPInputBitSizeBound_le_of_component_height_bounds
   structuredCompressedSDPInputBitSizeBound_le_max_order S hn
     (rationalStructuredCompressedSDPInputHeight_le_two_pow hc hK hX hε hεb)
 
-/-- A structured rational encoding of height at most `2^p` has the canonical quadratic
-bit-size bound. -/
-theorem RationalStructuredCompressedSDPInputEncoding.bitSizeBound_le_max_order
-    (S : Finset (LeftBlockVector L q k)) {m n r p : ℕ}
-    {c : Fin n → Fin m → S → ℂ} {K : Matrix (Fin n) (Fin n) ℂ}
-    {X : Matrix (Fin r) (Fin r) ℂ} {ε εb : ℝ}
-    (h : RationalStructuredCompressedSDPInputEncoding S m n r c K X ε εb)
-    (hn : n ≤ S.card * m) (hheight : h.height ≤ 2 ^ p) :
-    structuredCompressedSDPInputBitSizeBound S m n r h.height ≤
-      2 * (3 * (max (S.card * m) r) ^ 2 + 2) * (p + 1) :=
-  structuredCompressedSDPInputBitSizeBound_le_max_order S hn hheight
-
 /-- The orthonormal-support rational coordinates assemble with separately rational
 objective, boundary, and shift data into a complete structured LVV input.  If all five
 component heights are at most `2^p`, the resulting input has the canonical quadratic
@@ -288,7 +276,7 @@ theorem exists_rationalStructuredCompressedSDPInputEncoding_of_orthonormal
     rationalStructuredCompressedSDPInputEncodingOfHeightBounds S qc K X ε εb
       hqc hK hX hε hεb
   refine ⟨qc, hclose, h, ?_⟩
-  apply h.bitSizeBound_le_max_order S hn
+  apply structuredCompressedSDPInputBitSizeBound_le_max_order S hn
   exact rationalStructuredCompressedSDPInputHeight_le_two_pow hcHeight hKHeight
     hXHeight hεHeight hεbHeight
 
