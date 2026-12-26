@@ -65,12 +65,14 @@ an operator image is charged their number of entries. ALVV, arXiv:1602.08828v2, 
 `t:unique`, lines 1829–1855. -/
 def ALVVQuery.matMulCost (M : ℕ → ℕ) {L q : ℕ} : {ι : Type} → ALVVQuery L q ι → ℕ
   | _, .leafSpace _ _ _ _ width => leafSpaceCost q width
-  | _, .generateMPOFamily p r _ _ _ _ _ _ _ Dmax Bop => generateMPOCost (r - p) q Dmax Bop
+  | _, .generateMPOFamily p r _ _ _ _ _ _ _ _ Dmax Bop BE =>
+      generateMPOCost (r - p) q Dmax Bop + (r - p) * q ^ 2 * BE ^ 2
   | _, .generateFFMPOFamily p r _ _ _ _ _ _ Dmax Bop => generateMPOCost (r - p) q Dmax Bop
   | _, .mergeSubspaces p _ r _ _ _ d1 d2 b1 b2 _ _ => mergeSubspacesCost (r - p) q d1 d2 b1 b2
   | _, .sampleSubspace p r _ _ d b s _ _ => sampleSubspaceMatMulCost M (r - p) q d b s
   | _, .applyWordFamily p r _ _ Nmax Bop power d b _ _ _ =>
       applyWordFamilyCost (r - p) q Nmax Bop power d b
+  | _, .compressedEnergy p r _ _ d b BE _ _ => compressedEnergyCost (r - p) q BE d b
   | _, .collectiveTrim p r _ _ d b _ _ => collectiveTrimMatMulCost M (r - p) q d b
   | _, .applyAffineFilter Bop d b _ _ => applyAffineFilterCost L q Bop d b
   | _, .ritzExtract d b _ _ _ _ => ritzExtractMatMulCost M L q d b
@@ -107,7 +109,8 @@ theorem matMulCost_wordTrimMergeTreeProgram_le (M : ℕ → ℕ) {L q : ℕ}
       FreeM.cost o (ALVVQuery.matMulCost M) (step p k r hpk hkr hrL hlong S1 S2) ≤
         (r - p) * N := by
     intro p k r hpk hkr hrL hlong S1 S2
-    simp only [step, wordTrimNodeStep, FreeM.cost_bind, FreeM.cost_lift, hgenCost]
+    simp only [step, wordTrimNodeStep, sampleWordTrimProgram, FreeM.cost_bind, FreeM.cost_lift,
+      hgenCost]
     dsimp only [ALVVQuery.matMulCost, N, matMulNodeCost, mergeSubspacesCost,
       sampleSubspaceMatMulCost, generateMPOCost, applyWordFamilyCost, collectiveTrimMatMulCost]
     obtain ⟨m, hm⟩ : ∃ m, r - p = m + 1 := ⟨r - p - 1, by omega⟩
@@ -125,7 +128,8 @@ theorem matMulCost_wordTrimMergeTreeProgram_le (M : ℕ → ℕ) {L q : ℕ}
     rw [genericMergeTreeProgram]
     split_ifs with hshort
     · rw [FreeM.cost_lift]
-      exact (Nat.le_add_right c _).trans (Nat.le_mul_of_pos_left _ (by omega))
+      exact (Nat.le_add_right c _).trans
+        (Nat.le_mul_of_pos_left _ (Nat.lt_of_lt_of_le Nat.zero_lt_one (le_max_left 1 n)))
     · have hpk : p ≤ p + (r - p) / 2 := by omega
       have hkr : p + (r - p) / 2 ≤ r := by omega
       have hn2 : 2 ≤ n := by omega

@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Subspace.Trimming
+import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Channel.Schmidt.TrimmingEnergy
 
 /-!
 # Trimming one vector with an error relative to a nearby vector
@@ -162,7 +164,7 @@ private theorem schmidtRank_cutEnvVector_stackVector_one_le (D : Finset V)
       (schmidtCoeffMatrix (WithLp.ofLp (ManyBody.cutVector D z))).submatrix id Prod.fst := by
     ext x ⟨y, i⟩; rfl
   rw [schmidtRank, schmidtRank, h]
-  exact rank_submatrix_le _ _ _
+  exact rank_submatrix_le_of_finite_height _ _ _
 
 variable {D : ℕ → Finset V} {ξ : ℝ}
 
@@ -170,10 +172,8 @@ variable {D : ℕ → Finset V} {ξ : ℝ}
 configuration space. -/
 theorem trimProj_isHermitian_and_idem {s : ℕ} (hD : Monotone D) (hξ : 0 < ξ)
     (u : Fin s → EuclideanSpace ℂ (∀ v, Fin (n v))) (m : ℕ) :
-    (trimProj D ξ u m).IsHermitian ∧ trimProj D ξ u m * trimProj D ξ u m = trimProj D ξ u m := by
-  rcases isEmpty_or_nonempty (∀ v, Fin (n v)) with hσ | ⟨⟨σ₀⟩⟩
-  · exact ⟨by ext i; exact isEmptyElim i, by ext i; exact isEmptyElim i⟩
-  · exact ⟨(trimProj_props hD hξ σ₀ m).1, (trimProj_props hD hξ σ₀ m).2.1⟩
+    (trimProj D ξ u m).IsHermitian ∧ trimProj D ξ u m * trimProj D ξ u m = trimProj D ξ u m :=
+  ⟨(trimProj_props hD hξ m).1, (trimProj_props hD hξ m).2.1⟩
 
 /-- **The overlap loss of trimming one vector.** Let `x` be the unit vector of an orthonormal basis
 of a line, let `P` be the trimming projection of radius `ξ` after `m` cuts, and let `t` have Schmidt
@@ -187,9 +187,6 @@ theorem norm_inner_sub_trimmed_le (hD : Monotone D) (hξ : 0 < ξ)
     ‖⟪(bS 0 : EuclideanSpace ℂ (∀ v, Fin (n v))) - P (bS 0), t⟫_ℂ‖ ≤
       ξ * √(m * r) * ‖t - P t‖ := by
   intro P
-  rcases isEmpty_or_nonempty (∀ v, Fin (n v)) with hσ | ⟨⟨σ₀⟩⟩
-  · have h0 (z : EuclideanSpace ℂ (∀ v, Fin (n v))) : z = 0 := by ext a; exact isEmptyElim a
-    rw [h0 t]; simp
   set u : Fin 1 → EuclideanSpace ℂ (∀ v, Fin (n v)) := fun i ↦ (bS i : _) with hu
   have hu0 : u = fun _ ↦ u 0 := by funext i; rw [Subsingleton.elim i 0]
   set w := stackVector u
@@ -217,12 +214,12 @@ theorem norm_inner_sub_trimmed_le (hD : Monotone D) (hξ : 0 < ξ)
       intro j hj
       have hj' := Finset.mem_range.mp hj
       rw [← hstack, leftApply_sub_right, leftApply_leftApply, trimDiff, Matrix.sub_mul,
-        (trimProj_mul_trimProj_of_le hD hξ σ₀ hj'.le).1,
-        (trimProj_mul_trimProj_of_le hD hξ σ₀ (Nat.succ_le_of_lt hj')).1, sub_self,
+        (trimProj_mul_trimProj_of_le hD hξ hj'.le).1,
+        (trimProj_mul_trimProj_of_le hD hξ (Nat.succ_le_of_lt hj')).1, sub_self,
         leftApply_zero, sub_zero]
     rw [Finset.sum_congr rfl fun j hj ↦ by rw [h1 j hj],
       ← norm_stackVector_one (t - P t)]
-    exact sum_norm_leftApply_trimDiff_sq_le hD hξ σ₀ m _
+    exact sum_norm_leftApply_trimDiff_sq_le hD hξ m _
   have hinner : ⟪(bS 0 : EuclideanSpace ℂ (∀ v, Fin (n v))) - P (bS 0), t⟫_ℂ =
       ∑ j ∈ Finset.range m, ⟪leftApply (trimDiff D ξ u j) w, τ⟫_ℂ := by
     rw [← sum_inner, ← htel w m, ← inner_stackVector_one, ← hstack]
@@ -232,7 +229,7 @@ theorem norm_inner_sub_trimmed_le (hD : Monotone D) (hξ : 0 < ξ)
   calc ‖∑ j ∈ Finset.range m, ⟪leftApply (trimDiff D ξ u j) w, τ⟫_ℂ‖
       ≤ ∑ j ∈ Finset.range m, ξ * √r * ‖w‖ * ‖leftApply (trimDiff D ξ u j) τ‖ := by
         refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j hj ↦ ?_)
-        exact norm_inner_leftApply_trimDiff_le hD hξ σ₀ bS hwS j
+        exact norm_inner_leftApply_trimDiff_le hD hξ bS hwS j
           ((schmidtRank_cutEnvVector_stackVector_one_le (D j) t).trans
             (ht j (Finset.mem_range.mp hj)))
     _ = ξ * √r * ∑ j ∈ Finset.range m, ‖leftApply (trimDiff D ξ u j) τ‖ := by
@@ -262,14 +259,6 @@ theorem schmidtRank_cutVector_trimmed_le_add (hD : Monotone D) (hξ : 0 < ξ)
       (toEuclideanLin (trimProj D ξ (fun i ↦ (bS i : EuclideanSpace ℂ (∀ v, Fin (n v)))) m)
         (bS 0 : EuclideanSpace ℂ (∀ v, Fin (n v)))))) ≤
       ξ ^ 2 * r + ‖(bS 0 : EuclideanSpace ℂ (∀ v, Fin (n v))) - t‖ ^ 2 := by
-  rcases isEmpty_or_nonempty (∀ v, Fin (n v)) with hσ | ⟨⟨σ₀⟩⟩
-  · have h0 : schmidtRank (WithLp.ofLp (ManyBody.cutVector (D k)
-        (toEuclideanLin (trimProj D ξ (fun i ↦ (bS i : EuclideanSpace ℂ (∀ v, Fin (n v)))) m)
-          (bS 0 : EuclideanSpace ℂ (∀ v, Fin (n v)))))) = 0 := by
-      rw [schmidtRank, show schmidtCoeffMatrix _ = 0 from by
-        ext x y; exact isEmptyElim ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) (D k)).symm (x, y))]
-      exact Matrix.rank_zero
-    rw [h0, Nat.cast_zero, mul_zero]; positivity
   set u : Fin 1 → EuclideanSpace ℂ (∀ v, Fin (n v)) := fun i ↦ (bS i : _)
   have hu0 : u = fun _ ↦ u 0 := by funext i; rw [Subsingleton.elim i 0]
   set Q := trimProj D ξ u m
@@ -281,14 +270,14 @@ theorem schmidtRank_cutVector_trimmed_le_add (hD : Monotone D) (hξ : 0 < ξ)
       toEuclideanLin Q (u 0))) 0
     refine h1.trans ?_
     have hQ : Q = ManyBody.place (D k) (trimStep D ξ u k) * Q := by
-      rw [← (trimProj_props (u := u) hD hξ σ₀ k).2.2.2]
-      exact ((trimProj_mul_trimProj_of_le (u := u) hD hξ σ₀ (Nat.succ_le_of_lt hk)).1).symm
+      rw [← (trimProj_props (u := u) hD hξ k).2.2.2]
+      exact ((trimProj_mul_trimProj_of_le (u := u) hD hξ (Nat.succ_le_of_lt hk)).1).symm
     rw [← leftApply_stackVector_one, hQ, ← leftApply_leftApply, cutEnvVector_leftApply_localLift,
       schmidtRank, schmidtCoeffMatrix_ofLp_leftApply]
     exact rank_mul_le_left _ _
   have hφ : schmidtRank (WithLp.ofLp (cutEnvVector (D k) φ)) ≤ r := by
     obtain ⟨K, hK⟩ := ManyBody.exists_eq_place_of_mem_supportedOperators
-      ((trimProj_props (u := u) hD hξ σ₀ k).2.2.1)
+      ((trimProj_props (u := u) hD hξ k).2.2.1)
     change schmidtRank (WithLp.ofLp (cutEnvVector (D k) (leftApply (trimProj D ξ u k) _))) ≤ r
     rw [hK, cutEnvVector_leftApply_localLift]
     exact (schmidtRank_leftApply_le _ _).trans

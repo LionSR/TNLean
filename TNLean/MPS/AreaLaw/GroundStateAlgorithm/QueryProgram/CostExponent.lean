@@ -10,6 +10,7 @@ public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Cost
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantCutBondGrowth
 import TNLean.MPS.AreaLaw.Entropy.LogarithmicAreaLaw
 import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # The exponent `2 ^ O(log³ d / ε)` of Theorem 1

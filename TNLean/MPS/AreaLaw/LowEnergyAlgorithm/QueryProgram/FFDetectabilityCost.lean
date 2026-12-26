@@ -6,10 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.MatrixMultiplicationCost
+public import Mathlib.Analysis.Matrix.Order
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeMergeCostBounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgramSpec
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFDetectabilityProgram
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # The frustration-free ground state at the cost of `n` matrix multiplications of size `n`
@@ -45,7 +47,7 @@ in `docs/paper-gaps/alvv16_cost_model.tex`.
 
 open ManyBody (interval)
 open Cslib Matrix
-open scoped InnerProductSpace MatrixOrder
+open scoped InnerProductSpace MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

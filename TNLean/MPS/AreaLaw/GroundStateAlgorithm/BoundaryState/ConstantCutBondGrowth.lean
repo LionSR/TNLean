@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRankCut
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import TNLean.MPS.AreaLaw.Entropy.LogarithmicAreaLaw
 import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.Analysis.Order.WeylMonotonicity
 import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
@@ -261,7 +262,7 @@ theorem gap_le_two {L q : ℕ} (Φ : ManyBody.BondInteraction L q)
       A m ≤ algebraMap ℝ _ a ∧ a + b ≤ mu := by
     induction m with
     | zero =>
-      have hA0 : A 0 = 0 := by simp [A, l, ManyBody.Interaction.partialHamiltonian]
+      have hA0 : A 0 = 0 := by simp [A, l, ManyBody.LocalInteraction.partialHamiltonian]
       obtain ⟨b, hb, hbB⟩ := exists_mem_spectrum_ge (hherm (r 0))
       refine ⟨0, by rw [hA0]; simp, b, hb, by rw [hA0]; simp, ?_⟩
       rw [zero_add]

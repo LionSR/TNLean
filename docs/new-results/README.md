@@ -126,3 +126,19 @@ proves a uniform edge bound for every cut of a finite box or rectangular
 torus in fixed dimension, including three, under a unique ground state
 and a uniform full-system gap. See the [box and explicit spin theorems](../../TNLean/PEPS/AreaLaw/Ferromagnet/Box.lean)
 and the [periodic theorem](../../TNLean/PEPS/AreaLaw/Ferromagnet/Torus.lean).
+
+## Frustration-free ground states at matrix-multiplication cost, universal chain gap bound, and LVV exponent
+
+[Frustration-free ground states at matrix-multiplication cost, universal chain gap bound, and LVV exponent](frustration-free-matrix-multiplication-cost.md)
+repairs three defects in the unique frustration-free ground-state algorithm of
+ALVV (arXiv:1602.08828, Theorem 6.2) via the detectability filter, relative
+trimming, and the frustration-free area law, achieving cost
+$O(n^{1+\omega+\varepsilon})$ for all accuracies
+$\log(1/\delta) \le C_\delta \log^a(n+2)$ with $a < 3/2$
+(`TNLean.MPS.AreaLaw.ALVV.exists_ffRelativeRefinement_success_matMulCost`),
+alongside an analytic Motzkin-chain counterexample refuting the unrestricted
+$\delta = n^{-\omega(1)}$ claim for $a > 2$. It also records the sharp
+universal upper bound $\gamma \le 2$ for arbitrary nearest-neighbour chains
+with $0 \le h_i \le \mathbf{1}$ (`TNLean.MPS.AreaLaw.ALVV.gap_le_two`) and the
+explicit $2^{O(\log^3 d/\varepsilon)}$ running-time exponent of LVV Theorem 1
+(`TNLean.MPS.AreaLaw.exists_theorem_one_exponent_of_valid`).

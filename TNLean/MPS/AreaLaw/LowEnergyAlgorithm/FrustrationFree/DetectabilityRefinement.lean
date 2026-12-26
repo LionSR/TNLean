@@ -11,9 +11,10 @@ public import QICLean.Spectral.Eigenvalue.RitzCompression
 import QICLean.ManyBody.Entropy.Filter.ChainEnergy
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalParityProductRank
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeRank
 import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimCore
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Refining the root subspace with a constant contraction
@@ -301,11 +302,11 @@ theorem ritzSubspace_one_sub_conjTranspose_mul_isCloseTo {K : Matrix σ σ ℂ}
       have h1 := hFsymm Γ x
       rw [hFΓ, inner_zero_left, hFx, inner_smul_right, zero_eq_mul] at h1
       exact_mod_cast h1.resolve_right hx
-  have hGeq := hF.spectralSpanLE_zero_eq_span_singleton hg Γ
+  have hGeq := hF.spectralSpanLE_zero_eq_span_singleton
+    (fun z hz ↦ (hgap z hz).elim (fun h ↦ h.symm.le) (fun h ↦ hg.le.trans h)) Γ
     (by simpa only [Matrix.ofLp_toEuclideanCLM, WithLp.ofLp_zero] using congrArg WithLp.ofLp hFΓ)
-    huniq hgap
-  have h0 : (0 : ℝ) ∈ spectrum ℝ F := Matrix.mem_spectrum_real_of_mulVec_eq_smul hΓ0 (by
-    rw [Complex.ofReal_zero, zero_smul]
+    huniq
+  have h0 : (0 : ℝ) ∈ spectrum ℝ F := Matrix.zero_mem_spectrum_of_mulVec_eq_zero Γ hΓ0 (by
     simpa only [Matrix.ofLp_toEuclideanCLM, WithLp.ofLp_zero] using congrArg WithLp.ofLp hFΓ)
   have hnorm : ‖F‖ ≤ 1 := by
     have hpos : 0 ≤ F := by
@@ -349,6 +350,36 @@ noncomputable def detectabilityMatrix (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
   (T).symm (physicalDetectability (Φ.supportProj fun i ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i)))
 
+private theorem symm_physicalParityProduct_eq_regionalProjectionMatrix
+    (Φ : ManyBody.BondInteraction L q) (p : ℕ) :
+    (T).symm (physicalParityProduct Φ p) =
+      ALVV.regionalProjectionMatrix
+        (fun i ↦ if hk : i < L - 1 then Φ.term ⟨i, hk⟩ else 0)
+        ((Finset.range (L - 1)).filter fun i ↦ i % 2 = p) (L - 1) := by
+  apply (T).injective
+  rw [show (T).toAlgEquiv ((T).symm (physicalParityProduct Φ p)) = physicalParityProduct Φ p from
+      (T).apply_symm_apply _,
+    show (T).toAlgEquiv (ALVV.regionalProjectionMatrix _ _ _) =
+      T (ALVV.regionalProjectionMatrix _ _ _) from rfl,
+    ALVV.toEuclideanCLM_regionalProjectionMatrix,
+    physicalParityProduct, ContinuousLinearMap.regionalProjection]
+  suffices ∀ m ≤ L - 1,
+      ContinuousLinearMap.complementProd (parityTerm Φ p) m =
+        ContinuousLinearMap.complementProd
+          (ContinuousLinearMap.restrictedTerm
+            (fun i ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
+              (if hk : i < L - 1 then Φ.term ⟨i, hk⟩ else 0))
+            ((Finset.range (L - 1)).filter fun i ↦ i % 2 = p)) m from this (L - 1) le_rfl
+  intro m hm
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    simp only [ContinuousLinearMap.complementProd_succ, ih (by omega)]
+    congr 2
+    have hm' : m < L - 1 := by omega
+    simp only [parityTerm, ContinuousLinearMap.restrictedTerm, Finset.mem_filter, Finset.mem_range,
+      hm', true_and, dite_true]
+
 /-- The detectability matrix has cut rank at most `q²` across every cut of the chain, since at most
 one bond crosses the cut. Supporting ALVV, arXiv:1602.08828v2, Figure `fig:algo1`. -/
 theorem operatorSchmidtRank_detectabilityMatrix_le (hq : 1 ≤ q)
@@ -356,16 +387,26 @@ theorem operatorSchmidtRank_detectabilityMatrix_le (hq : 1 ≤ q)
     operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k)
       (detectabilityMatrix Φ h0)) ≤ q ^ 2 := by
   set PΦ := Φ.supportProj fun i ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i)
+  have hh : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q)
+      (if hk : i < L - 1 then PΦ.term ⟨i, hk⟩ else 0) (interval L i (i + 2)) := fun i ↦ by
+    split_ifs with hk
+    · exact PΦ.mem ⟨i, hk⟩
+    · exact ⟨fun _ _ _ ↦ rfl, fun _ _ _ _ _ _ _ _ ↦ rfl⟩
   have hmul : detectabilityMatrix Φ h0 =
       (T).symm (physicalParityProduct PΦ 1) * (T).symm (physicalParityProduct PΦ 0) :=
     map_mul (T).symm _ _
-  rw [hmul, Entropy.cutOperator_mul]
+  rw [hmul, symm_physicalParityProduct_eq_regionalProjectionMatrix,
+    symm_physicalParityProduct_eq_regionalProjectionMatrix, Entropy.cutOperator_mul]
   refine (operatorSchmidtRank_mul_le _ _).trans ?_
   by_cases hp : (k - 1) % 2 = 0
-  · exact (Nat.mul_le_mul (operatorSchmidtRank_physicalParityProduct_le_one PΦ 1 k (by omega))
-      (operatorSchmidtRank_physicalParityProduct_le_sq hq PΦ 0 k)).trans_eq (one_mul _)
-  · exact (Nat.mul_le_mul (operatorSchmidtRank_physicalParityProduct_le_sq hq PΦ 1 k)
-      (operatorSchmidtRank_physicalParityProduct_le_one PΦ 0 k hp)).trans_eq (mul_one _)
+  · refine (Nat.mul_le_mul
+      (ALVV.rank_regionalProjectionMatrix_le_one hh _ (L - 1) k fun i _ hi ↦ by
+        simp only [Finset.mem_filter, Finset.mem_range] at hi; omega)
+      (ALVV.rank_regionalProjectionMatrix_le_sq hq hh _ (L - 1) k)).trans_eq (one_mul _)
+  · refine (Nat.mul_le_mul
+      (ALVV.rank_regionalProjectionMatrix_le_sq hq hh _ (L - 1) k)
+      (ALVV.rank_regionalProjectionMatrix_le_one hh _ (L - 1) k fun i _ hi ↦ by
+        simp only [Finset.mem_filter, Finset.mem_range] at hi; omega)).trans_eq (mul_one _)
 
 /-- The detectability matrix is an open-boundary matrix product operator of bond `q²`. -/
 theorem isOpenMPS_detectabilityMatrix (hq : 1 ≤ q)

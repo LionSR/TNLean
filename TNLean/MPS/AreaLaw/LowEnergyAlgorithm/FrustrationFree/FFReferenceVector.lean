@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Subspace.ViableSubspace
 public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import Mathlib.Analysis.Complex.ExponentialBounds
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree.FrustrationFreeMPSApproximation
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
