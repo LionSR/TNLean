@@ -404,7 +404,7 @@ theorem IsOpenMPS.extend_interval_by_configuration {T L q D : ℕ}
     rw [hfactor]
     exact ((Matrix.rank_mul_le_left (Matrix.diagonal u * M) (Matrix.diagonal v)).trans
       (Matrix.rank_mul_le_right (Matrix.diagonal u) M)).trans
-        (Matrix.rank_submatrix_le (cutMatrix (interval L 0 k) ψ) f g)
+        (Matrix.rank_submatrix_le_of_finite_width (cutMatrix (interval L 0 k) ψ) f g)
   apply hrank.trans
   by_cases hk0 : k = 0
   · rw [hk0]

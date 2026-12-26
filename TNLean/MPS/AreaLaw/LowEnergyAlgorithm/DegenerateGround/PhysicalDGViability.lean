@@ -460,7 +460,7 @@ theorem exists_physical_dg_interval_entropy_bound :
       (σ := J → Fin q) (β := {v // v ∉ J} → Fin q) Tm G ψ hψG hψ
   rw [← Entropy.vonNeumannEntropy_regionTensorCoordinates J ψ, hentropy]
   exact hbound L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap _ hp hsum
-    htail_of_viable
+    fun δ S R _ ↦ htail_of_viable δ S R
 
 end TNLean.MPS.AreaLaw
 end

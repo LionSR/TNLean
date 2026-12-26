@@ -921,7 +921,7 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
     rw [← Entropy.vonNeumannEntropy_regionTensorCoordinates J ψ, hentropy]
     exact hbound etaLD hLD L q p r v hq2 hpr hrL hv Φ h0 h1
       ((Submodule.ne_bot_iff _).mpr ⟨ψ, hψG, fun hz ↦ by
-        rw [hz, norm_zero] at hψ; norm_num at hψ⟩) _ hp hsum htailOfViable
+        rw [hz, norm_zero] at hψ; norm_num at hψ⟩) _ hp hsum fun δ S R _ ↦ htailOfViable δ S R
   · have hq1 : q = 1 := by omega
     subst q
     have hzero : ManyBody.regionEntropy ψ J ≤ 0 := by

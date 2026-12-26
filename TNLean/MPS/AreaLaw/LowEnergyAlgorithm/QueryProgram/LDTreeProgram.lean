@@ -62,7 +62,7 @@ arithmetic rather than a bit-level running time or floating-point implementation
 
 open ManyBody (interval)
 open Cslib
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

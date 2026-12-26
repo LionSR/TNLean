@@ -193,7 +193,7 @@ theorem isIntervalOpenMPS_of_isIntervalSpanWithRankBound {L q p r count : ℕ} {
           ManyBody.cutEquiv_symm_apply_not_mem (X := fun _ ↦ Fin q) (fL a) (fR b) hu]
         rfl
     rw [hmat]
-    refine (Matrix.rank_submatrix_le _ fL fR).trans ?_
+    refine (Matrix.rank_submatrix_le_of_finite_width _ fL fR).trans ?_
     have hbound := hranks (k - 1) (by omega) i
     have hreal : (Matrix.schmidtRank (WithLp.ofLp (ManyBody.cutVector A2 (vectors i))) : ℝ) ≤
         (count : ℝ) / xi ^ 2 := by
@@ -247,7 +247,8 @@ private theorem isOpenMPS_concat {n1 n2 q b1 b2 : ℕ}
       · rw [ManyBody.cutEquiv_symm_apply_not_mem (X := fun _ ↦ Fin q) _ _ hi,
           ManyBody.cutEquiv_symm_apply_not_mem (X := fun _ ↦ Fin q) _ _ ((h2 i).not.mp hi)]
   rw [hcut]
-  refine (Matrix.rank_submatrix_le _ _ _).trans ((Matrix.rank_kronecker _ _).trans_le ?_)
+  refine (Matrix.rank_submatrix_le_of_finite_width _ _ _).trans
+    ((Matrix.rank_kronecker _ _).trans_le ?_)
   rcases lt_trichotomy j n1 with hlt | rfl | hgt
   · rw [Nat.sub_eq_zero_of_le hlt.le]
     exact (Nat.mul_le_mul (hf1.rank_cutMatrix_le (ψ := ψ1) hj0 hlt)

@@ -278,9 +278,7 @@ theorem bondTrimSet_witness_with_reserve [DecidableEq β] (hi : i ≤ L)
     rw [P.symm.norm_map, norm_rightApply_eq_of_isometry W hW]
     exact (norm_leftColumnwiseSchmidtTrim_le hi m u).trans_eq hu
   have hφv : 1 - 2 * (1 / 12 + 1 / 48) ≤ ‖⟪φ, v⟫_ℂ‖ :=
-    one_sub_two_mul_add_le_norm_inner hφ hv hΓ
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by rwa [norm_inner_symm]) (by rwa [norm_inner_symm])
+    one_sub_two_mul_add_le_norm_inner hφ hv hΓ (by rwa [norm_inner_symm]) (by rwa [norm_inner_symm])
   have herr := norm_inner_sub_leftColumnwiseSchmidtTrim_rightApply_le hi m u W hW v D hvrank
   rw [hu, hv, mul_one, mul_one] at herr
   have hbudget : (i - 1 : ℕ) * √((D : ℝ) / (m + 1)) ≤ 1 / 48 :=

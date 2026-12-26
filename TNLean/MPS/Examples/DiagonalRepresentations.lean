@@ -81,7 +81,7 @@ private lemma mem_span_of_perm {ψ : Cfg d N → ℂ}
       refine List.perm_iff_count.mpr fun i ↦ ?_
       have h0 (σ : Cfg d N) : (List.ofFn σ).count i = m σ i := by
         rw [List.count_ofFn]
-        simp [m, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_boole]
+        simp [m, Finsupp.single_apply, Finset.sum_boole, @eq_comm _ i]
       rw [h0, h0, h]
     have h2 : σ ∘ Tuple.sort σ = τ ∘ Tuple.sort τ := List.ofFn_injective <|
       (((Tuple.sort σ).ofFn_comp_perm σ).trans
@@ -95,7 +95,7 @@ private lemma mem_span_of_perm {ψ : Cfg d N → ℂ}
   obtain ⟨τ, -, rfl⟩ := Finset.mem_image.mp he
   have h2 := congrArg (MvPolynomial.coeffAddMonoidHom (m τ)) hP
   simp only [map_sum, MvPolynomial.coeffAddMonoidHom_apply, MvPolynomial.coeff_monomial,
-    map_zero] at h2
+    map_zero, @eq_comm _ (m τ)] at h2
   rw [Finset.sum_congr rfl fun σ hσ ↦ by rw [hm σ τ (Finset.mem_filter.mp hσ).2],
     ← Finset.sum_mul, Finset.sum_filter, h2, zero_mul]
 

@@ -694,7 +694,7 @@ theorem actual_common_physical_mpo_card_le
     rw [Fintype.card_fun, Fintype.card_fin, hsite]
   have hRle : R ≤ q ^ (4 * ell) := by
     rw [hR]
-    exact pow_le_pow_right' hq (card_selected_middle_sdiff_strict_core_le p s)
+    exact pow_le_pow_right hq (card_selected_middle_sdiff_strict_core_le p s)
   have hR2 : R ^ 2 ≤ q ^ (8 * ell) := by
     calc
       R ^ 2 ≤ (q ^ (4 * ell)) ^ 2 := Nat.pow_le_pow_left hRle 2
@@ -720,9 +720,9 @@ theorem actual_common_physical_mpo_card_le
       _ = (q ^ (8 * ell) * q ^ (2 * m)) * v ^ (2 * m + 1) := by ac_rfl
       _ = q ^ (8 * ell + 2 * m) * v ^ (2 * m + 1) := by rw [← pow_add]
   have hqexp : q ^ (8 * ell + 2 * m) ≤ q ^ (8 * ell + 2 * m + 1) :=
-    pow_le_pow_right' hq (by omega)
+    pow_le_pow_right hq (by omega)
   have hvexp : v ^ (2 * m + 1) ≤ v ^ (8 * ell + 2 * m + 1) :=
-    pow_le_pow_right' (by dsimp only [v]; omega) (by omega)
+    pow_le_pow_right (by dsimp only [v]; omega) (by omega)
   change n ≤ Fintype.card Widx * R ^ 2 at hcount
   calc
     n ≤ q ^ (8 * ell + 2 * m) * v ^ (2 * m + 1) := hcount.trans hfactored
@@ -762,7 +762,7 @@ theorem actual_common_physical_mpo_card_low_frequency_le
       Nat.pow_le_pow_left hbase _
     _ = (q * k) ^ (2 * (8 * ell + 2 * (i + j) + 1)) := (pow_mul _ _ _).symm
     _ ≤ (q * k) ^ (20 * ell + 4 * (k / ell)) :=
-      pow_le_pow_right' (by omega) (by omega)
+      pow_le_pow_right (by omega) (by omega)
 
 end TNLean.MPS.AreaLaw
 

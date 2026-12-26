@@ -17,19 +17,19 @@ git = "https://github.com/PatrickMassot/checkdecls.git"
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.37.0-rc2"
+rev = "v4.38.0-rc1"
 
 [[require]]
 name = "cslib"
 git = "https://github.com/leanprover/cslib.git"
-# The CSLib commit that moved it to Lean v4.37.0-rc2; move it with the next toolchain
+# The CSLib commit that moved it to Lean v4.38.0-rc1; move it with the next toolchain
 # bump. Only the query framework under `Cslib/Algorithms/Lean/Query/` is imported.
-rev = "132257dfc468b6799b1f5fd7613e2a268df7adb3"
+rev = "700f9ee9b42ef678a1aaa54c66761092be790a32"
 
 [[require]]
 name = "qiclean"
 git = "https://github.com/LionSR/QICLean.git"
-rev = "e994d36c674268eb99e9604e8ac310c533561ab3"
+rev = "372ed5ed0e625b45c1fea133d14202f7584bbce8"
 
 [[lean_lib]]
 name = "TNLean"

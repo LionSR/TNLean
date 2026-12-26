@@ -23,8 +23,8 @@ Proposition `prop:controlled-approx` of
 
 @[expose] public section
 
-open Matrix Std.Sat
-open scoped Std.Sat.AIG Matrix.Norms.L2Operator
+open Matrix Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG Matrix.Norms.L2Operator
 
 namespace MPUCircuit.ArctanCircuit
 

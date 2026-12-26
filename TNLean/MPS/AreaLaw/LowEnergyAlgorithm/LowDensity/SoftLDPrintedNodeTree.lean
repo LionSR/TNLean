@@ -69,7 +69,7 @@ no running-time or query-complexity bound. See
 
 open ManyBody (interval)
 open MeasureTheory
-open scoped MatrixOrder ENNReal
+open scoped MatrixOrder ComplexOrder ENNReal
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

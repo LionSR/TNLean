@@ -64,7 +64,7 @@ Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, Theorem `t:aisgaplesseffic
 @[expose] public section
 
 open Cslib Matrix
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
