@@ -40,11 +40,9 @@ and Warzel (2025), and examples showing the role of the assumptions.
     in the stated class. This includes transverse Ising and spin $S$.
 \end{lemma}
 \begin{proof}\leanok
-    A one-site function is modular. For a product of two increasing
-    functions, the supermodularity difference is zero or the product of
-    their nonnegative increments. A symmetric transition at site $i$
-    has the same matrix elements at every value of the remaining spins
-    and cannot change those spins.
+    One-site functions are modular. The supermodularity difference of $f(x_s)g(x_t)$, with $f$ and $g$ increasing,
+    is zero or the product of two nonnegative increments. A transition at site $i$ neither changes nor sees the other
+    spins.
 \end{proof}
 
 \begin{lemma}[Ground projection and entropy]
@@ -68,14 +66,10 @@ and Warzel (2025), and examples showing the role of the assumptions.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    A sufficiently short Euler step of a tridiagonal transition has
-    nonnegative ordered minors of size two. In a crossing pair of nonzero
-    entries the only possible exchange is between consecutive levels.
-    The two diagonal entries then dominate their product. The kernel
-    lemmas of QICLean preserve MTP$_2$ under products, Lie product limits
-    and passage to the ground projection. Taking the diagonal gives the
-    Born law. Entrywise nonnegativity gives the common phase. Apply the
-    finite MTP$_2$ entropy bound of QICLean and its square-root estimate.
+    A short Euler step of a tridiagonal transition has nonnegative ordered $2\times2$ minors: two crossing nonzero
+    entries exchange consecutive levels, and the diagonal entries dominate their product. MTP$_2$ passes to
+    products, Lie product limits and the ground projection, whose diagonal is the Born law and whose entries are
+    nonnegative. The bound is the one for finite MTP$_2$ laws in QICLean.
 \end{proof}
 
 \begin{theorem}[Uniform edge area law]
@@ -100,14 +94,10 @@ and Warzel (2025), and examples showing the role of the assumptions.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:transverse_ferromagnet_interaction,lem:transverse_ferromagnet_entropy}
-    The site thresholds separate configurations. Their diagonal projections
-    have norm at most one, are supported on singletons and have the same
-    connected correlations as their classical covariances. Exponential
-    clustering from the full-system gap gives a uniform exponential bound.
-    Charge each crossing pair to a boundary edge. Polynomial sphere growth
-    makes the sum of the exponential square roots per edge uniformly finite.
-    The graph proof also applies to connected polynomial-growth graphs
-    with uniform locality parameters.
+    In Lemma~\ref{lem:transverse_ferromagnet_entropy} take the thresholds of the single sites for $s,t$. Their
+    covariances are connected correlations of one-site projections and decay exponentially by the gap. Charge each
+    crossing pair to a boundary edge: as spheres grow polynomially, the square roots have a uniformly bounded sum per
+    edge. This holds on every connected graph of polynomial growth with uniform locality parameters.
 \end{proof}
 
 \begin{lemma}[Limits of the spin-order argument]
@@ -123,7 +113,10 @@ and Warzel (2025), and examples showing the role of the assumptions.
     phase can violate the finite entropy bound even with a uniform Born law.
 \end{lemma}
 \begin{proof}\leanok
-    For $a<b<c$ the meet and join of $(a,c)$ and $(b,b)$ are both off
-    the diagonal. For the second assertion take the normalized amplitudes
-    $(1,1,1,-1)/2$. The covariance is zero but the reduced state is $I/2$.
+    For $a<b<c$ the meet $(a,b)$ and the join $(b,c)$ of $(a,c)$ and $(b,b)$ are both off the diagonal. For the
+    second assertion take
+    \begin{tnmath}
+        \[ \circuit{ |+\rangle & \bullet & \\ |+\rangle & \bullet & } = \tfrac12\bigl(|00\rangle+|01\rangle+|10\rangle-|11\rangle\bigr). \]
+    \end{tnmath}
+    Its Born law is uniform, so the covariance is zero, but the reduced state is $\Id/2$.
 \end{proof}

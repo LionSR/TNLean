@@ -113,9 +113,7 @@ classes of regular and semi-regular $G$-injective tensors are linearly independe
     \cite[Theorem~5.9]{Schuch2010PEPS}, $q_{x,y}=q_{0,0}$ at every vertex.
 \end{lemma}
 \begin{proof}\leanok
-    Inducting along the representatives $0,\ldots,w-1$ in the horizontal direction
-    and then along $0,\ldots,h-1$ in the vertical direction avoids crossing
-    any closure seam; the same argument includes a circumference of one.
+    Induct along $0,\ldots,w-1$ horizontally, then along $0,\ldots,h-1$ vertically; this crosses no seam.
 \end{proof}
 
 \begin{definition}[The averaging-projector site]%
@@ -182,12 +180,8 @@ classes of regular and semi-regular $G$-injective tensors are linearly independe
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_torus_bond_network_gauge}
-    The bond-end indices are in bijection with the four indices read at the sites.
-    For identity sites, the Kronecker deltas leave the product of the bond entries.
-    Expanding the group average independently at every vertex and applying finite distributivity
-    gives a sum over vertex labels and the factor $|G|^{-N}$. Absorbing each
-    four-leg operator into the neighbouring bonds gives $H_v(q)$ and $V_v(q)$ as in
-    (\ref{eq:peps_torus_projector_bond_operators}).
+    For identity sites the Kronecker deltas leave the product of the bond entries. Expand the group average at every vertex,
+    $|G|^{-N}$ in all, and absorb each four-leg operator into the neighbouring bonds.
 \end{proof}
 
 \begin{lemma}[Extracting the torus closure operators]%
@@ -234,37 +228,22 @@ classes of regular and semi-regular $G$-injective tensors are linearly independe
 
 \begin{proof}\leanok
     \uses{thm:peps_torus_projector_expansion, thm:peps_torus_nonseam_connectivity}
-    The map $E$ contracts every bond with a functional that forces all vertex labels to agree.
-    Put $\delta_p(M)=\tr(U_{p^{-1}}M\Delta)$ and
-    $\phi=\sum_p\delta_p$. Trace duality gives
-    $\delta_p(U_z)=\delta_{p,z}$ and $\phi(U_z)=1$.
-    Retain the horizontal seam bond $(-1,0)$ and the vertical seam bond
-    $(0,-1)$. Apply $\delta_1$ to every nonseam output bond and $\phi$
-    to every other seam output bond. On each retained bond use a matrix
-    entry functional. Explicitly, for fixed rows $(i,k)$ and columns
-    $(j,l)$, denote these horizontal and vertical functionals by
-    $\kappa^h_v$ and $\kappa^v_v$, respectively. If $E_{a,b}$ is a
-    matrix unit and $\beta$ assigns four end labels to each pair of bonds,
-    define
+    The map $E$ contracts every bond with a functional that forces all vertex labels to agree. Put
+    $\delta_p(M)=\tr(U_{p^{-1}}M\Delta)$ and $\phi=\sum_p\delta_p$; by trace duality $\delta_p(U_z)=\delta_{p,z}$, $\phi(U_z)=1$.
+    Let $\kappa^h_v,\kappa^v_v$ be $\delta_1$ on nonseam bonds, the matrix entries $(i,j)$, $(k,l)$ on the horizontal seam bond
+    $(-1,0)$ and the vertical one $(0,-1)$, and $\phi$ on the other seam bonds. With matrix units $E_{a,b}$,
     \begin{align*}
         (Ef)_{(i,k),(j,l)}
         =\sum_\beta f(\mathcal A(\beta))\prod_{v\in\Lambda}
         \kappa^h_v(E_{\beta_v^{hH},\beta_v^{hT}})
         \kappa^v_v(E_{\beta_v^{vH},\beta_v^{vT}}),
     \end{align*}
-    where $\mathcal A(\beta)$ is the four-leg configuration read from
-    the bond ends, in top, right, bottom, left order. Finite distributivity
-    evaluates this contraction separately on each bond.
-    For a vertex labelling $q$, a nonseam horizontal bond gives
-    $\delta_1(U_{q_{v+e_1}q_v^{-1}})=\delta_{q_{v+e_1},q_v}$;
-    a nonseam vertical bond gives
-    $\delta_1(U_{q_vq_{v+e_2}^{-1}})=\delta_{q_v,q_{v+e_2}}$.
-    Lemma~\ref{thm:peps_torus_nonseam_connectivity} forces $q_v=x$
-    at every vertex. All discarded seam factors then equal one, and
-    the retained factors are $U_{xhx^{-1}}$ and $U_{xgx^{-1}}$.
-    The normalized projector expansion of
-    Lemma~\ref{thm:peps_torus_projector_expansion} gives the coefficient
-    $|G|^{-|\Lambda|}$, giving~(\ref{eq:peps_projector_extraction}).
+    where $\mathcal A(\beta)$ reads the bond ends $\beta$ in the order top, right, bottom, left.
+
+    For vertex labels $q$ the nonseam bonds give $\delta_1(U_{q_{v+e_1}q_v^{-1}})=\delta_{q_{v+e_1},q_v}$ and
+    $\delta_1(U_{q_vq_{v+e_2}^{-1}})=\delta_{q_v,q_{v+e_2}}$, so $q_v=x$ everywhere
+    (Lemma~\ref{thm:peps_torus_nonseam_connectivity}). The retained factors are $U_{xhx^{-1}}$ and $U_{xgx^{-1}}$, and
+    $|G|^{-|\Lambda|}$ comes from Lemma~\ref{thm:peps_torus_projector_expansion}.
 \end{proof}
 
 \begin{lemma}[Closure vectors and the local inverse]%
@@ -289,11 +268,9 @@ classes of regular and semi-regular $G$-injective tensors are linearly independe
 
 \begin{proof}\leanok
     \uses{thm:peps_site_coefficients_composition,thm:peps_g_injective_left_inverse,thm:peps_torus_physical_map_contraction}
-    The local inverse and virtual invariance give $L$ with $LT=\Pi$, and
-    $T\Pi=T$. By Lemma~\ref{thm:peps_site_coefficients_composition},
-    these are coefficient identities, and applying
-    Lemma~\ref{thm:peps_torus_physical_map_contraction} at every
-    physical site in both directions completes the proof.
+    Virtual invariance gives $T\Pi=T$, the local inverse $L$ with $LT=\Pi$, as coefficient identities
+    (Lemma~\ref{thm:peps_site_coefficients_composition}). Use Lemma~\ref{thm:peps_torus_physical_map_contraction} at every
+    site.
 \end{proof}
 
 \begin{lemma}[Independent closures of semi-regular $G$-injective tensors]%
@@ -317,17 +294,13 @@ classes of regular and semi-regular $G$-injective tensors are linearly independe
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_g_injective_closure_inverse,thm:peps_torus_projector_extraction,thm:peps_pair_conjugacy_operator_independence}
-    Choosing the same local inverse $L$ for every closure vector and denoting by $N$ the number of vertices, the explicit map $E$ gives
+    With one $L$ for all closure vectors, $N$ vertices, and $E$ of Lemma~\ref{thm:peps_torus_projector_extraction},
     \begin{align*}
         E L^{\otimes\Lambda}\ket{\mathcal M(A\mid C)}
-         & =|G|^{-N}\Omega_C.
+         & =|G|^{-N}\Omega_C,
     \end{align*}
-    Thus $|G|^N E L^{\otimes\Lambda}$ sends any proposed linear
-    relation among the physical vectors to a relation among the
-    independent operators $\Omega_C$, whose coefficients vanish by
-    Lemma~\ref{thm:peps_pair_conjugacy_operator_independence}.
-    Each vector is therefore nonzero, and restriction to the commuting classes
-    preserves independence.
+    so a linear relation among the vectors is one among the $\Omega_C$, which are independent
+    (Lemma~\ref{thm:peps_pair_conjugacy_operator_independence}).
 \end{proof}
 
 \begin{lemma}[Independent regular isometric closure vectors]%
@@ -354,10 +327,8 @@ classes of regular and semi-regular $G$-injective tensors are linearly independe
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_torus_closure_overlap}
-    A simultaneous intertwiner exists exactly when the two closure pairs
-    are simultaneously conjugate. Thus the overlap between distinct
-    classes vanishes. For a self-overlap the intertwiners form
-    $Z_G(g)\cap Z_G(h)$, which contains the identity. Nonzero orthogonal vectors are independent.
+    Two closure pairs have a simultaneous intertwiner exactly when they are conjugate, so distinct classes are orthogonal. For
+    one pair the intertwiners form $Z_G(g)\cap Z_G(h)\ni1$.
 \end{proof}
 
 \begin{lemma}[Independent closures of regular $G$-injective tensors]%
@@ -398,8 +369,6 @@ classes of regular and semi-regular $G$-injective tensors are linearly independe
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_g_injective_closure_inverse,thm:peps_physical_product_cut_rank}
-    The same forward and reverse physical product maps act on every
-    summand. By linearity they recover the superpositions
-    (\ref{eq:peps_closure_superposition_pair}) from each other, and Lemma~\ref{thm:peps_physical_product_cut_rank}
-    gives equality of their coefficient-matrix ranks.
+    The forward and reverse product maps act on every summand alike, so they exchange the superpositions
+    (\ref{eq:peps_closure_superposition_pair}); apply Lemma~\ref{thm:peps_physical_product_cut_rank}.
 \end{proof}

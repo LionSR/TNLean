@@ -19,15 +19,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    For the finite unitary representation with commutant $S$,
-    each $A^i\in S$ commutes with $U(G)$, so its site map
-    $X\mapsto (\operatorname{tr}(A^iX))_i$ is invariant under conjugation:
+    Let the finite unitary representation $U$ have commutant $S$. As $A^i\in S$, the site map
+    $X\mapsto (\operatorname{tr}(A^iX))_i$ is invariant,
     \begin{tnmath}
         \[ \tn[trace]{ U(g)^\dagger & A : up=i & U(g) & X } = \tn[trace]{ A : up=i & X }\,. \]
     \end{tnmath}
-    If $X\in S$ lies in the kernel, linearity gives
-    $\operatorname{tr}(YX)=0$ for every $Y\in S$.
-    Since $S$ is closed under adjoints, taking $Y=X^*$ yields
-    $\operatorname{tr}(X^*X)=0$ and hence $X=0$,
-    so the site map is injective on the invariant subspace $S$.
+    If $X\in S$ lies in its kernel, then $\operatorname{tr}(YX)=0$ for $Y\in S$, also for $Y=X^*$, so $X=0$.
 \end{proof}

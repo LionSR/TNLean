@@ -49,9 +49,7 @@ in the order~(\ref{eq:peps_source_register_order}), with a final scalar factor.
 
 \begin{proof}\leanok
     \uses{def:peps_source_register_operator_word,thm:peps_party_restriction}
-    By induction on $R$, each step of $Z_R$ acts at $p$ by the operator $A_i$ or
-    $B_i$ of a register of $p$, which is the identity by hypothesis, or does not
-    act at $p$.
+    Each step of $Z_R$ acts at $p$ as the identity or not at all.
 \end{proof}
 
 In particular, the sampled endpoint word of
@@ -76,13 +74,11 @@ $\omega$, since every source has both endpoints in $P\not\ni *$.
     and $Z_R1=1$ in $\C$ when $n=0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:peps_source_register_operator_word,def:peps_joint_source_vector}
-    By induction on $R$ using Definition~\ref{def:peps_source_register_operator_word}
-    and Definition~\ref{def:peps_joint_source_vector}, the operations at slot $0$
-    act on $\eta_0$ by $A_0\otimes B_0$ and as the
-    identity on the tail registers, where the induction hypothesis yields~(\ref{eq:peps_source_register_operator_evaluation}).
+    Induct on $R$: by Definitions~\ref{def:peps_source_register_operator_word}
+    and~\ref{def:peps_joint_source_vector}, slot $0$ acts on $\eta_0$ by $A_0\otimes B_0$ and leaves the tail
+    unchanged.
 \end{proof}
 
 \begin{lemma}[Coordinates of the original joint source vector]
@@ -173,10 +169,8 @@ $\omega$, since every source has both endpoints in $P\not\ni *$.
 
 \begin{proof}\leanok
     \uses{def:peps_source_register_operator_word,thm:peps_party_restriction}
-    By induction on $R$ via Definition~\ref{def:peps_source_register_operator_word}
-    and Lemma~\ref{thm:peps_party_restriction}: the endpoint maps at parties other
-    than $p$ do not occur in the restriction, and those at $p$ agree by
-    hypothesis.
+    By induction on $R$ and Lemma~\ref{thm:peps_party_restriction}, endpoint maps at other parties do not occur in
+    the restriction.
 \end{proof}
 
 \begin{lemma}[Restriction beside spectator registers]
@@ -193,12 +187,8 @@ $\omega$, since every source has both endpoints in $P\not\ni *$.
 
 \begin{proof}\leanok
     \uses{def:peps_append_spectators,thm:peps_party_restriction}
-    By induction on $t$, restriction commutes with framing
-    (Lemma~\ref{thm:peps_party_restriction}), and an exchange of register
-    blocks restricts to the exchange of their retained registers; applying
-    this to the three factors of $W_t$ in
-    Definition~\ref{def:peps_append_spectators} gives
-    $(W_t)|_f=(W|_f)_{t|_f}$.
+    Induct on $t$: restriction commutes with framing (Lemma~\ref{thm:peps_party_restriction}) and block
+    exchanges, the factors of $W_t$.
 \end{proof}
 
 \begin{lemma}[Restriction of the local part without sources]
@@ -215,11 +205,8 @@ $\omega$, since every source has both endpoints in $P\not\ni *$.
 
 \begin{proof}\leanok
     \uses{thm:peps_source_preparation,thm:peps_party_restriction}
-    By induction on $W$ using Lemma~\ref{thm:peps_source_preparation} and
-    Lemma~\ref{thm:peps_party_restriction}: identities and local operations
-    satisfy the claim directly, a word without sources contains no source
-    preparation, and both components of a composition have empty source
-    inventories, so their restrictions compose.
+    Induct on $W$ with Lemmas~\ref{thm:peps_source_preparation} and~\ref{thm:peps_party_restriction}: neither
+    $W$ nor the components of a composition contain a source preparation.
 \end{proof}
 
 \begin{lemma}[Framing a local part]
@@ -240,9 +227,8 @@ $\omega$, since every source has both endpoints in $P\not\ni *$.
 
 \begin{proof}\leanok
     \uses{thm:peps_source_preparation,thm:peps_party_restriction}
-    By induction on $W$. A local operation and the local part of a source
-    preparation at $p$ are framed by $\Id_{\mathcal H_{t|_p}}$, and the framing
-    of a composition is the composition of the framed components.
+    Induct on $W$: on local operations and source preparations the frame is $\Id_{\mathcal H_{t|_p}}$, and framing
+    respects composition.
 \end{proof}
 
 \begin{lemma}[A party on which a word does not act]
@@ -261,9 +247,8 @@ $\omega$, since every source has both endpoints in $P\not\ni *$.
 
 \begin{proof}\leanok
     \uses{thm:peps_source_preparation,thm:peps_party_restriction}
-    By induction on $U$: every local operation, source, and gate of $U$ acts at
-    parties other than $p$, so it leaves the registers of $p$ unchanged and acts
-    there as the identity, and compositions of identities are identities.
+    Induct on $U$: its local operations, sources and gates act at other parties, hence as the identity on the
+    registers of $p$.
 \end{proof}
 
 \begin{lemma}[A nonincident party in the all-party expansion]
@@ -289,13 +274,10 @@ $\omega$, since every source has both endpoints in $P\not\ni *$.
 
 \begin{proof}\leanok
     \uses{def:peps_partial_source_choices,def:peps_affected_owner,thm:peps_source_word_parties,thm:peps_owner_spectator_extension,thm:peps_absent_party_spectator_identity,def:peps_grouped_block_map}
-    If $C\ne\varnothing$, the composition $V_\xi$ is a branch of $G$ with its
-    parties relabelled by $g$, so it acts only at parties in
-    $g(\gamma(C))\not\ni g(p)$ (Lemma~\ref{thm:peps_owner_spectator_extension}).
-    If $C=\varnothing$, $V_\xi$ is a source-free local operation at $*\ne g(p)$
-    (Definition~\ref{def:peps_grouped_block_map}). In both cases
-    Lemma~\ref{thm:peps_absent_party_spectator_identity}
-    gives~(\ref{eq:peps_all_gate_nonincident}).
+    If $C\ne\varnothing$, $V_\xi$ acts only at parties in $g(\gamma(C))\not\ni g(p)$
+    (Lemma~\ref{thm:peps_owner_spectator_extension}). If $C=\varnothing$, it is a source-free local operation at
+    $*\ne g(p)$ (Definition~\ref{def:peps_grouped_block_map}). Use
+    Lemma~\ref{thm:peps_absent_party_spectator_identity}.
 \end{proof}
 
 \begin{lemma}[Local part of a composition at one party]

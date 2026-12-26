@@ -92,20 +92,13 @@ The source is \emph{A two-dimensional area law from a global spectral gap},
     The vector $\Omega_t$ and the set $E$ do not depend on $W$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:arealaw-source-selected-sharp-energy,thm:source-actual-terminal-pre-entropy,thm:actual-selected-collar-information,thm:sharp-information-scalar,thm:sharp-information-replica-limit,thm:area_law_selected_schmidt_entropy_bounds}
-    Lemma~\ref{thm:source-actual-terminal-pre-entropy} transfers the entropy
-    bounds on the positive prefixes to $\Omega_t$ and gives
-    $0\leq G_{\rm pre}\leq B_{\rm pre}$ and $g_{\max}\leq B_{\rm pre}$, and
-    Lemma~\ref{thm:area_law_selected_schmidt_entropy_bounds} gives
-    $\log d,S'\leq S_t+c$ and $c\geq0$. For each sufficiently large $k$, take the
-    charge point of Lemma~\ref{thm:arealaw-source-selected-sharp-energy}, where the
-    normalized energy defect is at most $n^{-1/2000}+r_k/(g/2)$. There
-    Lemmas~\ref{thm:actual-selected-collar-information}
-    and~\ref{thm:sharp-information-scalar} bound $2I_\Omega(X:S_0^c)$ by $F$ at this
-    defect plus the remainders of the sharp comparison. These bounds no longer
-    involve the charge point, and Lemma~\ref{thm:sharp-information-replica-limit}
-    lets $k\to\infty$.
+    For $\Omega_t$, $0\leq G_{\rm pre}\leq B_{\rm pre}$, $g_{\max}\leq B_{\rm pre}$
+    (Lemma~\ref{thm:source-actual-terminal-pre-entropy}), $\log d,S'\leq S_t+c$, and $c\geq0$
+    (Lemma~\ref{thm:area_law_selected_schmidt_entropy_bounds}). For large $k$ the energy defect at the charge point of
+    Lemma~\ref{thm:arealaw-source-selected-sharp-energy} is $\le n^{-1/2000}+r_k/(g/2)$, so $2I_\Omega(X:S_0^c)$ is at most $F$
+    there plus the remainders of the sharp comparison (Lemmas~\ref{thm:actual-selected-collar-information},
+    \ref{thm:sharp-information-scalar}). Let $k\to\infty$ (Lemma~\ref{thm:sharp-information-replica-limit}).
 \end{proof}
 

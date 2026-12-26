@@ -41,15 +41,11 @@
          & \leq n^{-8\nu}.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:arealaw-eight-nu-density-margins,thm:arealaw-source-density-final,thm:arealaw-source-rough-budget-power,thm:arealaw-selected-density-principal}
-    Lemmas~\ref{thm:arealaw-source-rough-budget-power}
-    and~\ref{thm:arealaw-selected-density-principal} bound the left side by a
-    principal term and a multiple of $R_k$.
-    Lemma~\ref{thm:arealaw-source-density-final} at $r=8\nu$ and twice the
-    coefficient bounds the principal term by $n^{-8\nu}/2$, and the multiple
-    of $R_k$ is eventually at most $n^{-8\nu}/2$.
+    The left side is at most a principal term plus a multiple of $R_k$
+    (Lemmas~\ref{thm:arealaw-source-rough-budget-power}, \ref{thm:arealaw-selected-density-principal}), each eventually at
+    most $n^{-8\nu}/2$, the first by Lemma~\ref{thm:arealaw-source-density-final} at $r=8\nu$ with twice the coefficient.
 \end{proof}
 
 \begin{lemma}[Paper-rate charge energy and sharp comparison]
@@ -98,34 +94,19 @@
     $K_{\mathrm{mom}}$ and with $\delta$ replaced by the upper bound in
     (\ref{eq:arealaw-source-selected-energy-power}).
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:arealaw-source-charge-selection,thm:al_scan_supplied_status_moments,thm:al_moment_weight_smallness,thm:arealaw-sharp-smallness,thm:arealaw-actual-sharp-comparison,thm:arealaw-target-entropy-transfer,thm:area_law_selected_schmidt_entropy_bounds,thm:al_scan_transport_coefficients_log,thm:arealaw-selected-density-eight-nu,thm:al_scan_actual_charge_energy_coefficients,thm:arealaw-selected-energy-decay}
-    Lemma~\ref{thm:arealaw-source-charge-selection} with $P=1$ on the
-    interval $[n^{-\nu},2n^{-\nu}]$ gives the vector, the labels and the
-    selected point. The final exponents satisfy
-    $\omega+(1+\kappa)/2<1-\ell-\mu$, so
-    Lemma~\ref{thm:al_moment_weight_smallness} gives $K\geq1$ and
-    $10a\sqrt B\leq\min\{c_0,1\}$ with $c_0=(32\sqrt{1+2/g})^{-1}$;
-    Lemma~\ref{thm:arealaw-sharp-smallness} turns this into
-    $10a\leq c_0/\sqrt B$ and $10a\leq1$. By
-    Lemma~\ref{thm:al_scan_supplied_status_moments} the marginal-moment bounds
-    hold for $\widetilde\Omega$ on $|u|\leq c_0/\sqrt B$, and
-    Lemma~\ref{thm:arealaw-actual-sharp-comparison} gives the sharp comparison
-    at every charge point, with $\delta=\delta_k$.
+    Apply Lemma~\ref{thm:arealaw-source-charge-selection} with $P=1$ on $[n^{-\nu},2n^{-\nu}]$. As
+    $\omega+(1+\kappa)/2<1-\ell-\mu$, Lemmas~\ref{thm:al_moment_weight_smallness} and~\ref{thm:arealaw-sharp-smallness} give
+    $K\geq1$, $10a\leq1$ and $10a\leq c_0/\sqrt B$, $c_0=(32\sqrt{1+2/g})^{-1}$. With the marginal moments of
+    Lemma~\ref{thm:al_scan_supplied_status_moments}, Lemma~\ref{thm:arealaw-actual-sharp-comparison} is the comparison at
+    $\delta=\delta_k$. It is monotone in $\delta$.
 
-    The entropy bound on $X$ passes to $\widetilde\Omega$, and
-    $\log d$ differs from $S_{\widetilde\Omega}(X)$ by at most
-    $n^{3/5}-\log z$, so
-    Lemma~\ref{thm:arealaw-selected-density-eight-nu} bounds the density at
-    the selected point by $n^{-8\nu}$. Its eighth root is at most $n^{-\nu}$.
-    Since $P=1\geq\nu$ and $p\leq2n^{-\nu}$, the energy bracket is at most
-    $4n^{-\nu}$. As $D\leq2n^\kappa$ and $W\leq n^\omega$, the energy cap is at
-    most $16C n^{-111/125000}(\log n)^{C_l}$, and the margin $97/250000$
-    absorbs the fixed coefficients, the logarithms and the gap. The ground
-    energy $e_t\leq n^{-1000}$ is absorbed separately. The sharp comparison is
-    monotone in the factor multiplying $\max\{0,2S'+g_{\max}\}/\tau$, so
-    $\delta_k$ may be replaced by its upper bound.
+    As $|\log d-S_{\widetilde\Omega}(X)|\le n^{3/5}-\log z$, the selected density is at most $n^{-8\nu}$
+    (Lemma~\ref{thm:arealaw-selected-density-eight-nu}). As $P\geq\nu$, $p\leq2n^{-\nu}$, $D\leq2n^\kappa$, and
+    $W\leq n^\omega$, the energy bracket is at most $4n^{-\nu}$ and the cap at most
+    $16C n^{-111/125000}(\log n)^{C_l}$; the margin $97/250000$ absorbs coefficients, logarithms, and gap, and
+    $e_t\leq n^{-1000}$ is absorbed separately.
 \end{proof}
 
 The source averages over $[\epsilon/2,\epsilon]$ with $\epsilon=n^{-\nu}$; here $\epsilon=2n^{-\nu}$, which is below $1$ above the

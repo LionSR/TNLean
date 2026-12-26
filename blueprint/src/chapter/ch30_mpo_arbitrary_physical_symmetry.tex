@@ -61,12 +61,9 @@ physical support.
     $(GTG^\dagger)(GSG^\dagger)=G(TS)G^\dagger$; this holds whenever
     $G^\dagger G=\Id$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The first claim is the picture itself.
-    Mixing the letters $B^x=\sum_cW_cA_c^xV_c$ by $G$ commutes with the
-    left and right multiplications. For products, the middle factor
-    $G^\dagger G$ is absorbed by the stated identity:
+\begin{proof}\leanok
+    Mixing the letters $B^x=\sum_cW_cA_c^xV_c$ by $G$ commutes with left and right multiplication. For products
+    the stated identity absorbs $G^\dagger G$:
     \begin{tnmath}
         \[ \tn{ G \\ T \\ G^\dagger \\ G \\ S \\ G^\dagger } = \tn{ G \\ T \\ S \\ G^\dagger }. \]
     \end{tnmath}
@@ -89,18 +86,13 @@ physical support.
     the $D^2$ letters of $B$ are linearly independent, and an exact action
     of $T$ on $A$ into copies of $A$ gives $FF^\dagger sF=sF$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Mixing by $G$ fixes the right side of the decomposition, hence also
-    $T\cdot(UB)$:
+\begin{proof}\leanok
+    Mixing by $G$ fixes the right side of the decomposition, so
     \begin{tnmath}
-        \[ \tn{ G \\ T \\ U \\ B } = \tn{ T \\ U \\ B }. \]
+        \[ \tn{ G \\ T \\ U \\ B } = \tn{ T \\ U \\ B } \]
     \end{tnmath}
-    On every slice $s$ of $T$ this reads
-    $\sum_k(GsU)_{xk}B^k=\sum_k(sU)_{xk}B^k$, and linear independence
-    identifies the coefficients. For the polar factorization,
-    $F^\dagger A=F^\dagger FB=\Pi B=B$. Injectivity of $B$ means that
-    its $D^2$ letters span $\MN D$, which has dimension $D^2$.
+    that is, $\sum_k(GsU)_{xk}B^k=\sum_k(sU)_{xk}B^k$ for every slice $s$; the $B^k$ are independent.
+    Moreover $F^\dagger A=F^\dagger FB=\Pi B=B$, and the $D^2$ letters of an injective $B$ span $\MN D$.
 \end{proof}
 
 \begin{definition}[The common operator in arbitrary alphabets]
@@ -149,22 +141,18 @@ physical support.
     If $A_p$ is injective, then also
     $O^{(N)}_{\widetilde T}\ket{V^{(N)}(E_pA_p)}=m\ket{V^{(N)}(E_pA_p)}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since $A_p=(F_p^\dagger)^\dagger B_p$ and $F_p^\dagger A_p=B_p$,
-    Lemma~\ref{thm:mpo_physical_basis_action} transfers the action to
-    $S_p$ and $B_p$ without any injectivity. Lemma~\ref{thm:mpo_mixed_action_exact}
-    gives the action of $T_{\mathrm{mix}}$ on $\mathcal B(\gamma)$.
-    Since $J^\dagger\widetilde A(\gamma)=\mathcal B(\gamma)$ and
-    $J\mathcal B(\gamma)=\widetilde A(\gamma)$, Lemma~\ref{thm:mpo_physical_basis_action}
-    with $G=J$ gives (\ref{eq:mpo_arbitrary_mixed_action}):
+\begin{proof}\leanok
+    As $A_p=(F_p^\dagger)^\dagger B_p$ and $F_p^\dagger A_p=B_p$,
+    Lemma~\ref{thm:mpo_physical_basis_action} transfers the action to $S_p$ and $B_p$, and
+    Lemma~\ref{thm:mpo_mixed_action_exact} to $T_{\mathrm{mix}}$ and $\mathcal B(\gamma)$. The first lemma with
+    $G=J$, as $J^\dagger\widetilde A(\gamma)=\mathcal B(\gamma)$ and $J\mathcal B(\gamma)=\widetilde A(\gamma)$,
+    gives
     \begin{tnmath}
         \[ \tn{ \widetilde T : up=x \\ \widetilde A(\gamma) } = \tn{ J : up=x \\ T_{\mathrm{mix}} \\ \mathcal B(\gamma) }
             = \sum_{\mu=0}^{m-1}\, \tn{ & J : up=x & \\ W_\mu : left_1[orange] & \mathcal B(\gamma) : mid & V_\mu : right_1[orange] \\ & & }. \]
     \end{tnmath}
-    Biorthogonality gives the boundary transport and, with identity
-    boundaries, the eigenvalue $m$. At $\gamma=p$ the periodic vectors
-    are those of $E_pA_p$ by Lemma~\ref{thm:mpo_arbitrary_endpoint_vectors}.
+    Biorthogonality gives the boundary transport and the eigenvalue $m$. At $\gamma=p$ use
+    Lemma~\ref{thm:mpo_arbitrary_endpoint_vectors}.
 \end{proof}
 
 \begin{lemma}[Fusion of the common operators]
@@ -187,16 +175,11 @@ physical support.
     is symmetric under $(\widetilde T_a)_a$ with eigenvalues $m_a$ for
     every $\gamma\in\R$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    By Lemma~\ref{thm:mpo_support_invariance}, the action of $T_{p,b}$
-    on $A_p$ gives $F_pF_p^\dagger sF_p=sF_p$ on every physical slice
-    of $T_{p,b}$. Lemma~\ref{thm:mpo_physical_basis_action} then
-    compresses the fusion of $T_{p,a}T_{p,b}$ to $S_{p,a}S_{p,b}$.
-    Lemma~\ref{thm:mpo_mixed_fusion_exact} gives exact fusion of the
-    square-alphabet mixed operators, and $J^\dagger J=\Id$ transports it
-    to $\widetilde T_a\widetilde T_b$. Taking identity boundaries gives
-    the periodic fusion rule.
+\begin{proof}\leanok
+    By Lemma~\ref{thm:mpo_support_invariance}, $F_pF_p^\dagger sF_p=sF_p$ on every slice $s$ of $T_{p,b}$, so
+    Lemma~\ref{thm:mpo_physical_basis_action} compresses the fusion of $T_{p,a}T_{p,b}$ to $S_{p,a}S_{p,b}$.
+    Lemma~\ref{thm:mpo_mixed_fusion_exact} fuses the square-alphabet operators, and $J^\dagger J=\Id$ transports
+    this to $\widetilde T_a\widetilde T_b$.
 \end{proof}
 
 \cite[Section~5]{GarreRubio2023MPOSym} takes for $H(\gamma)$ the canonical
@@ -259,14 +242,10 @@ that $V_pY_p=\Id$. The matrix $Y_p$ is the \emph{action gauge}.
         O^N_{\widetilde T',\Delta^{-1}\bar X\Delta}.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The adjoint of $O^N_{K,X}$ is $O^N_{K^\sharp,\bar X}$, where $\bar X$ is the
-    entrywise conjugate, and ${}^\sharp$ commutes with every change of physical
-    coordinates. The diagonal blocks of $\widetilde T^\sharp$ are those of
-    $\widetilde T'$, and the crossed blocks $W_0^{\mathsf T}\otimes V_1$ and
-    $W_1^{\mathsf T}\otimes V_0$ are multiplied by $t$ and $t^{-1}$. This is the
-    similarity by $\Delta$, which a change of boundary absorbs.
+\begin{proof}\leanok
+    The adjoint of $O^N_{K,X}$ is $O^N_{K^\sharp,\bar X}$, and ${}^\sharp$ commutes with physical
+    coordinate changes. So $\widetilde T^\sharp$ is $\widetilde T'$ with crossed blocks $W_0^{\mathsf T}\otimes V_1$
+    and $W_1^{\mathsf T}\otimes V_0$ multiplied by $t$ and $t^{-1}$, the similarity by $\Delta$.
 \end{proof}
 
 % Source passages: GLM23, REsubmission.tex, lines 1600--1631 (the common
@@ -298,24 +277,15 @@ operator of the label $g$.
     union $\bigcup_g\mathcal R_N(\widetilde T_g)$ is closed under the
     adjoint.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since $u_{p,g}$ is unitary and $g\mapsto u_{p,g}$ is a homomorphism,
-    $u_{p,g}^*=u_{p,g}^{-1}=u_{p,g^{-1}}$. The action identities of $g$ and
-    $g^{-1}$ give
+\begin{proof}\leanok
+    Here $u_{p,g}^*=u_{p,g}^{-1}=u_{p,g^{-1}}$, and by the action identities
     \begin{tnmath}
         \[ \tn{ A_p } = \tn{ u_{p,g^{-1}} \\ u_{p,g} \\ A_p }
             = \tn{ Y_{p,g} & Y_{p,g^{-1}} & A_p & Y_{p,g^{-1}}^{-1} & Y_{p,g}^{-1} }. \]
     \end{tnmath}
-    Since the letters
-    span $\MN{D_p}$, $Y_{p,g}Y_{p,g^{-1}}=\kappa\Id$, and $\kappa\neq0$
-    because both factors are invertible. Writing $Y_{p,g}=cU$ with $U$
-    unitary, $Y_{p,g}^*=\bar c\,U^{-1}=|c|^2Y_{p,g}^{-1}=
-        (|c|^2/\kappa)\,Y_{p,g^{-1}}$. So $Y_{p,g}^*=\omega_pY_{p,g^{-1}}$
-    with $\omega_p\neq0$, and from $V_{p,g}Y_{p,g}=\Id$ also
-    $V_{p,g}^*=\omega_p^{-1}V_{p,g^{-1}}$. Apply
-    Lemma~\ref{lem:mpo_arbitrary_action_gauge_adjoint} to the labels $g$ and
-    $g^{-1}$.
+    As the letters span $\MN{D_p}$, $Y_{p,g}Y_{p,g^{-1}}=\kappa\Id$ with $\kappa\neq0$. If $Y_{p,g}=cU$ with $U$
+    unitary, then $Y_{p,g}^*=|c|^2Y_{p,g}^{-1}=\omega_pY_{p,g^{-1}}$ with $\omega_p=|c|^2/\kappa\neq0$, and
+    $V_{p,g}^*=\omega_p^{-1}V_{p,g^{-1}}$. Apply Lemma~\ref{lem:mpo_arbitrary_action_gauge_adjoint}.
 \end{proof}
 
 \begin{lemma}[Commutation of the path for unitary group symmetries]
@@ -347,26 +317,16 @@ operator of the label $g$.
     $\E_{A_p}^\dagger$, by
     \cite[Lemma~1 and Theorem~2]{PerezGarcia2008StringOrder}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_arbitrary_interaction_continuity,lem:mpo_arbitrary_action_gauge_adjoint,thm:virtual_gauge_fixes_boundary_state,def:mpdo_commuting_boundary}
-    For $0<\gamma<1$, Lemma~\ref{thm:mpo_arbitrary_interior_parent}
-    identifies $\widetilde h_\gamma$ with the canonical two-site parent of
-    $\widetilde A(\gamma)$, which is compatible with every $\widetilde T_g$
-    by Lemma~\ref{thm:mpo_arbitrary_mixed_action}. By
-    Lemma~\ref{thm:mpo_arbitrary_unitary_gauge_union_closure} the union of
-    the two-site boundary ranges is closed under the adjoint, so
-    Lemma~\ref{thm:glm_boundary_parent_local_family} gives the commutation.
-    The set of $\gamma$ at which the continuous map $\widetilde h_\gamma$
-    (Lemma~\ref{thm:mpo_arbitrary_interaction_continuity}) commutes with a fixed
-    operator is closed, so the commutation extends to $[0,1]$. It extends
-    to the ring by embedding each cyclic translate as in
-    Lemma~\ref{thm:glm_boundary_embed_commutation}; the identity boundary
-    lies in $\mathcal C(\widetilde T_g)$. In the canonical case,
-    Lemma~\ref{thm:virtual_gauge_fixes_boundary_state}, applied to the
-    action identity of
-    Lemma~\ref{lem:mpo_arbitrary_action_gauge_adjoint}, writes each
-    $Y_{p,g}$ as a nonzero multiple of a unitary.
+    For $0<\gamma<1$, $\widetilde h_\gamma$ is the canonical two-site parent of $\widetilde A(\gamma)$
+    (Lemma~\ref{thm:mpo_arbitrary_interior_parent}), on which every $\widetilde T_g$ acts
+    (Lemma~\ref{thm:mpo_arbitrary_mixed_action}). The union of the
+    two-site ranges is adjoint-closed (Lemma~\ref{thm:mpo_arbitrary_unitary_gauge_union_closure}), so
+    Lemma~\ref{thm:glm_boundary_parent_local_family} gives the commutation, also at $\gamma=0,1$ by continuity
+    (Lemma~\ref{thm:mpo_arbitrary_interaction_continuity}) and on the ring (Lemma~\ref{thm:glm_boundary_embed_commutation}). In the
+    canonical case apply Lemma~\ref{thm:virtual_gauge_fixes_boundary_state} to the action identity of
+    Lemma~\ref{lem:mpo_arbitrary_action_gauge_adjoint}.
 \end{proof}
 
 \begin{lemma}[Sharp necessity of unitary action gauges and canonical non-unitary obstruction]
@@ -411,30 +371,17 @@ operator of the label $g$.
               has no action gauge proportional to a unitary matrix.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_arbitrary_parent_commutation_unitary_group,thm:glm_boundary_parent_local_family,lem:mpo_mixed_endpoint_adjoint_obstruction,def:mpo_mixed_extended_support,thm:mpo_mixed_support_continuity}
-    Compressing the commutation relation by the isometric two-site physical
-    inclusion gives $[h_\gamma,O^{(2)}_{T_{\rm mix}}]=0$ for the active
-    support mixed operator $T_{\rm mix}$, so $(O^{(2)}_{T_{\rm mix}})^\dagger$
-    leaves the extended two-site support $S_\gamma$ invariant. Applying
-    $(O^{(2)}_{T_{\rm mix}})^\dagger$ to the support vector of a block
-    matrix $X\oplus 0$ and comparing its $(00,00)$ and $(01,10)$ sectors
-    (using injectivity of the positive polar factor $B_0$ and the identity
-    $Y_1V_1=\Id$) forces $Y_0XV_0=V_0^\dagger XY_0^\dagger$ for every
-    $X\in\MN{D_0}$. Hence $Y_0^\dagger Y_0$ commutes with every matrix and
-    is a positive real multiple of $\Id$, making $Y_0$ a nonzero multiple of
-    a unitary; the symmetric comparison on $(11,11)$ and $(10,01)$ gives
-    the same for $Y_1$. Combining this with
-    Lemma~\ref{thm:mpo_arbitrary_parent_commutation_unitary_group} yields
-    the equivalence, and contraposing
-    Lemma~\ref{thm:glm_boundary_parent_local_family} refutes union adjoint
-    closure whenever a gauge fails to be proportional to a unitary. For the
-    canonical-form counterexample, direct contraction verifies injectivity,
-    $\E_A(\Id)=\E_A^\dagger(\Id)=\Id$, $u^2=\Id$, and the exact action with
-    gauge $Q$; by injectivity every action gauge is a nonzero scalar
-    multiple of $Q$, and $(Q^\dagger Q)_{01}=-18\ne 0$ rules out
-    proportionality to any unitary.
+    Compression by the isometric two-site physical inclusion of the active support gives $[h_\gamma,O^{(2)}_{T_{\rm mix}}]=0$
+    for the mixed operator $T_{\rm mix}$ there, so
+    $(O^{(2)}_{T_{\rm mix}})^\dagger$ leaves $S_\gamma$ invariant. On the support vector of $X\oplus 0$ the
+    sectors $(00,00)$ and $(01,10)$ give $Y_0XV_0=V_0^\dagger XY_0^\dagger$ for all $X\in\MN{D_0}$, as $B_0$ is
+    injective and $Y_1V_1=\Id$. So $Y_0^\dagger Y_0$ is central; $(11,11)$ and $(10,01)$ give $Y_1$.
+
+    The equivalence is Lemma~\ref{thm:mpo_arbitrary_parent_commutation_unitary_group}, the failure of adjoint closure
+    Lemma~\ref{thm:glm_boundary_parent_local_family}. In the example every action gauge is a multiple of $Q$, and
+    $(Q^\dagger Q)_{01}=-18\ne 0$.
 \end{proof}
 
 The source extends its symmetrization of parent terms to matrix product

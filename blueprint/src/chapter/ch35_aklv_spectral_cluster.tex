@@ -53,34 +53,18 @@ therefore subtracts $d/(s-6)$ per term when the range is nonempty; see \cite{gap
     Every eigenvalue also lies in
     $(-\infty,E_0+g/10]\cup[E_0+9g/10,\infty)$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:aklv_normalized_two_block_residual,def:aklv_two_block_threshold}
-    The three original reference minima give the centered Hamiltonian
-    $H=H'-\sum_j e_j\Id$. Its constructed ground energy equals
-    $E_0=\mu-\sum_j e_j$, since both energies are attained lower bounds.
-    The original global gap therefore applies to $H$ at $E_0$.
-    Set $\xi=64e^{3/4}e^{-(t-g)/8}$.
-    The threshold (\ref{eq:aklv_cluster_threshold}) gives
-    $t\ge g+11$ and $\xi\le\tau g/10^6$.
-    Lemma~\ref{thm:aklv_normalized_two_block_residual} bounds the
-    residual on each partially clipped space below $E_0+g$ by $\xi$.
-    Restrict further to the original cutoff $E_0+g/40$ and the truncated
-    cutoff $E_0+19g/20$.
+    For the reference minima put $E_0=\mu-\sum_je_j$ and $\xi=64e^{3/4}e^{-(t-g)/8}$. By (\ref{eq:aklv_cluster_threshold}) $t\ge g+11$ and
+    $\xi\le\tau g/10^6$, and $\xi$ bounds the residual on each partially clipped space below $E_0+g$
+    (Lemma~\ref{thm:aklv_normalized_two_block_residual}).
 
-    Using the corrected finite-window count of
-    \cite{gap:alvv16_hard_truncation_windows}, the scaled low-cluster comparison
-    gives equality throughout the stated
-    cutoff band, preservation of its dimension, and projection losses
-    $\tau/200$ in both directions. The original gap identifies its original
-    low subspace with $\mathbb C\Omega$, so the new subspace has dimension one.
-    Choose an eigenvector $v_{j_0}$ in it. It spans $U$; orthogonality forces
-    every other eigenvector above $E_0+19g/20$. Together with
-    $\lambda_{j_0}\le E_0+g/20$, this gives the gap $9g/10$.
-    The projection estimate gives
-    $|\langle\Omega,v_{j_0}\rangle|^2\ge1-\tau/200$.
-    Choosing a minimizing relative phase yields
-    (\ref{eq:aklv_truncated_vector_error}).
+    So the scaled low-cluster comparison, with the corrected window count of \cite{gap:alvv16_hard_truncation_windows}, applies at the
+    original cutoff $E_0+g/40$ and the truncated cutoff $E_0+19g/20$. The low subspace is the same in the whole cutoff band, has
+    dimension one, like the original $\mathbb C\Omega$, and projection losses at most $\tau/200$ both ways.
+
+    An eigenvector $v_{j_0}$ spans it, with $\lambda_{j_0}\le E_0+g/20$; all others lie above $E_0+19g/20$, a gap of at least
+    $9g/10$. As $|\langle\Omega,v_{j_0}\rangle|^2\ge1-\tau/200$, the best phase gives (\ref{eq:aklv_truncated_vector_error}).
 \end{proof}
 
 \begin{lemma}[Gap preservation for the reference arrangement]

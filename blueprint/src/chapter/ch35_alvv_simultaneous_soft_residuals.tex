@@ -37,18 +37,11 @@
     The first inequality also holds at order $m=1$.
 \end{lemma}
 \begin{proof}\leanok
-    The raw centered interior is positive and commutes with each
-    regional sum. The estimated-center soft inequalities give the
-    same commutation for the soft interior and restore positivity
-    after the correction $DI$. Apply
-    Lemma~\ref{lem:regional_barrier_soft_residual} separately to each
-    selected region, using the boundary $J$ throughout.
-    In the first case use the projection floor
-    $u=\eta+3C+2$ above $e_j+u$; in the second case use the soft floor
-    $U-(t/m)(U/t)^m$ above $p_j+U$, after shifting the spectral
-    coordinates and cutoff by $D$. The respective denominators are
-    at least two. The equality $H_0-G=\sum_{j\in S}(A_j-F_j)$
-    and the triangle inequality give the factor $|S|$.
+    The raw centered interior is positive and commutes with the regional sums; by the estimated-center soft
+    inequalities so does the soft one after adding $DI$. For each selected region apply
+    Lemma~\ref{lem:regional_barrier_soft_residual} twice, with the projection floor
+    $u=\eta+3C+2$ above $e_j+u$, and with the soft floor $U-(t/m)(U/t)^m$ above $p_j+U$, shifted by $D$.
+    The denominators are at least two. Sum over $S$.
 \end{proof}
 
 \begin{lemma}[The common soft interior]
@@ -90,17 +83,10 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Disjoint regional supports give a common unit vector attaining
-    every regional minimum. The raw centered interior is positive
-    and annihilates this vector. Testing the original sum with this
-    vector bounds its ground energy by $C$.
-    Apply the estimated-center soft order inequalities to each
-    selected block and sum their ten-unit positive corrections.
-    Functions of the commuting regional matrices still commute with
-    all those matrices. The single-block projection floor lies below
-    the common corrected interior. Finally, construct a unit ground
-    vector of $G$. Positivity of $G+DI$ and testing $G\leq H$ on an
-    original ground vector give $-D\leq\mu\leq E$.
+    Disjoint supports give a common unit vector for the minima. The raw centered interior is positive and
+    annihilates it, so $0\le E\le C$. The estimated-center soft inequalities, with a correction of ten for each
+    selected block, give $B+DI\ge0$, $G\le H$ and the projection bound; $B$
+    is a function of the commuting $A_j$. As $G+DI\geq0$ and $G\leq H$, $-D\leq\mu\leq E$.
 \end{proof}
 
 \begin{lemma}[Two residuals for the same simultaneous soft operator]
@@ -127,26 +113,17 @@
     repeated cuts, an empty selected set and $L=0$ are included.
 \end{lemma}
 \begin{proof}\leanok
-    For the original-side estimate, use the raw centered interior
-    and the floor $u=\eta+3C+2$ above $e_j+u$.
-    Since $E\leq C$, the weighted restriction denominator is at
-    least two. The center estimate gives
-    $e_j+u\leq p_j+T$ and
+    Apply Lemma~\ref{lem:regional_barrier_soft_residual} to each selected region, first with the raw centered
+    interior and the floor $u=\eta+3C+2$ above $e_j+u$. As $E\leq C$, the denominator is at least two, and
     $p_j+T-e_j-u\geq T-\eta-3C-12$.
 
-    For the reverse estimate, shift the same soft Hamiltonian by
-    $DI$ and use its shifted eigenvalues and cutoff.
-    At order at least two and scale $t\geq U$, the projection floor
-    is at least $U/2=\eta+D+3C+2$. Therefore
+    For the second estimate shift $G$ and its energies by $D$. As $m\ge2$ and $t\geq U$, the projection
+    floor is at least $U/2=\eta+D+3C+2$, so
     \begin{align}
         U-\frac{t}{m}\left(\frac Ut\right)^m
         -(\mu+\eta+D)-2C\geq2.
     \end{align}
-    Lemma~\ref{lem:regional_barrier_soft_residual} applies to the
-    original local boundary in both cases. Each denominator is at
-    least two, so the exponential coefficient is at most $8C$.
-    The discrepancy $H-G$ is the sum of the selected residuals;
-    summing their restricted norms gives the factor $|S|$.
+    In both cases the exponential coefficient is at most $8C$.
 \end{proof}
 
 These bounds correct

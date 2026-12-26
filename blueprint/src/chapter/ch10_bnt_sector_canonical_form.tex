@@ -127,11 +127,8 @@ sector weights $\mu_{j,q}$ and coefficients $c_N^{(j)} = \sum_q \mu_{j,q}^{\,N}$
 
 \begin{proof}\leanok
     \uses{thm:cpsv_canonical_form_bnt_characterization,def:mpv_phase_class_data,thm:cpsv_normal_mpv_phase_gauge}
-    One representative from each class gives a family of normal tensors of positive bond dimension, no two of them
-    gauge-phase equivalent. By Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge} every block has the bond dimension of
-    its representative and is related to it by a similarity and
-    a unit-modulus scalar. Apply
-    Lemma~\ref{thm:cpsv_canonical_form_bnt_characterization}.
+    No two representatives are gauge-phase equivalent, and by Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge} each block
+    is gauge-phase equivalent to its own. Apply Lemma~\ref{thm:cpsv_canonical_form_bnt_characterization}.
 \end{proof}
 
 \begin{lemma}[A maximal set of inequivalent blocks]
@@ -163,14 +160,9 @@ sector weights $\mu_{j,q}$ and coefficients $c_N^{(j)} = \sum_q \mu_{j,q}^{\,N}$
 
 \begin{proof}\leanok
     \uses{thm:cpsv_canonical_form_bnt_characterization,thm:cpsv_normal_overlap_dichotomy}
-    A gauge of the two tensors conjugates $\mathcal F_{jk}$ by an invertible
-    map, so for the first claim both tensors may be taken left-canonical; then
-    an eigenvalue of modulus one gives a gauge and a phase. Conversely, for
-    equivalent normal tensors the overlap of the two matrix product vectors
-    has modulus tending to one, whereas it tends to zero if
-    $|\lambda_{jk}|<1$. By the first claim a maximal set satisfies the two
-    conditions of
-    Lemma~\ref{thm:cpsv_canonical_form_bnt_characterization}. The last claim is
+    In left-canonical gauges, which conjugate $\mathcal F_{jk}$, an eigenvalue of modulus one gives a gauge and a
+    phase. Conversely, the overlap of equivalent tensors tends to one in modulus, but to zero if $|\lambda_{jk}|<1$. A
+    maximal set satisfies Lemma~\ref{thm:cpsv_canonical_form_bnt_characterization} by~(1). For~(3),
     \begin{tnmath}
         \[ \tn{ A_j & X^{-1} & \rho) \\ \bar A_k & - & } = \zeta^{-1}\,\tn{ X^{-1} & A_k & \rho) \\ - & \bar A_k & } = \zeta^{-1}\,\tn{ X^{-1} & \rho) \\ - & } \]
     \end{tnmath}
@@ -203,11 +195,8 @@ sector weights $\mu_{j,q}$ and coefficients $c_N^{(j)} = \sum_q \mu_{j,q}^{\,N}$
 
 \begin{proof}\leanok
     \uses{thm:cpsv_canonical_form_bnt_characterization,thm:cpsv_normal_mpv_phase_gauge}
-    A block and the representative of its class are MPV-phase equivalent normal
-    tensors, so Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge} gives
-    (\ref{eq:cpsv_active_refinement_copy}). Distinct representatives are not
-    MPV-phase equivalent, hence not gauge-phase equivalent, and
-    Lemma~\ref{thm:cpsv_canonical_form_bnt_characterization} applies.
+    Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge} gives (\ref{eq:cpsv_active_refinement_copy}). As distinct
+    representatives are not gauge-phase equivalent, Lemma~\ref{thm:cpsv_canonical_form_bnt_characterization} applies.
 \end{proof}
 
 % Source anchors: CPSV16 lines 217--246, 265--301, and Appendix A,
@@ -378,10 +367,8 @@ sector weights $\mu_{j,q}$ and coefficients $c_N^{(j)} = \sum_q \mu_{j,q}^{\,N}$
 
 \begin{proof}\leanok
     \uses{thm:single_sector_decomposition_bnt,thm:cpsv_normal_tp_gauge,thm:peripheral_primitive_irreducible_overlap_one,thm:gauge_invariance,lem:paper_decomp_formula}
-    In the pure trace-preserving Perron gauge the tensor $B$ is irreducible
-    and left-canonical, and primitivity gives self-overlap converging to one, so
-    Lemma~\ref{thm:single_sector_decomposition_bnt} applies. The vectors are the same by
-    Theorem~\ref{thm:gauge_invariance}.
+    The pure trace-preserving Perron gauge keeps the vectors (Theorem~\ref{thm:gauge_invariance}). By primitivity its
+    self-overlap converges to one, and Lemma~\ref{thm:single_sector_decomposition_bnt} applies.
 \end{proof}
 
 \begin{lemma}[Basis blocks of a BNT canonical form are normal]
@@ -407,13 +394,10 @@ sector weights $\mu_{j,q}$ and coefficients $c_N^{(j)} = \sum_q \mu_{j,q}^{\,N}$
     sector decomposition $P^{[p]}$ is again a BNT canonical form.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:sector_decomposition_block_tensor_mpv,thm:cpsv_normal_tensor_positive_blocking}
-    Positive blocking preserves normality
-    (Lemma~\ref{thm:cpsv_normal_tensor_positive_blocking}) and left-canonical
-    normalization. The vector of $P_j^{[p]}$ at length $N$ is that of $P_j$ at length
-    $Np$, so eventual linear independence is preserved as well.
+    Blocking preserves normality (Lemma~\ref{thm:cpsv_normal_tensor_positive_blocking}) and left-canonical
+    normalization, and the vector of $P_j^{[p]}$ at length $N$ is that of $P_j$ at $Np$.
 \end{proof}
 
 \begin{lemma}[Positive blocking preserves a basis of normal tensors]
@@ -425,15 +409,10 @@ sector weights $\mu_{j,q}$ and coefficients $c_N^{(j)} = \sum_q \mu_{j,q}^{\,N}$
     then $(A_j^{[p]})_{j=1}^{g}$ is a basis of normal tensors for $A^{[p]}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:cpsv_normal_tensor_positive_blocking}
-    Positive blocking preserves normality of each representative. Concatenation of the letters,
-    $\tau_p(J_1,\ldots,J_N)=(i_{1,1},\ldots,i_{1,p},\ldots,i_{N,1},\ldots,i_{N,p})$ for
-    $J_m=(i_{m,1},\ldots,i_{m,p})$, identifies the vector of $A^{[p]}$ or $A_j^{[p]}$ at length $N$ with that of $A$ or
-    $A_j$ at length $Np$. So the coefficients at length $Np$ are those at blocked
-    length $N$, and eventual
-    linear independence is preserved.
+    Blocking preserves normality. Concatenation of the letters identifies the vectors of $A^{[p]}$ and $A_j^{[p]}$ at
+    length $N$ with those of $A$ and $A_j$ at $Np$.
 \end{proof}
 
 \begin{lemma}[Cross-overlap decay between distinct basis blocks]%
@@ -448,10 +427,7 @@ sector weights $\mu_{j,q}$ and coefficients $c_N^{(j)} = \sum_q \mu_{j,q}^{\,N}$
 \end{lemma}
 
 \begin{proof}\leanok
-    If the bond dimensions
-    differ, this is the overlap decay for different dimensions. If
-    they agree, the tensors are not gauge-phase
-    equivalent, and the equal-dimension overlap decay applies.
+    Overlap decay holds for different bond dimensions, and for equal ones without gauge-phase equivalence.
 \end{proof}
 
 \begin{example}[$C \oplus (1/2)C$, unequal-modulus admissibility]%
@@ -487,13 +463,10 @@ sectors gives the canonical form of Definition~\ref{def:sector_bnt_cf}.
 
 \begin{proof}\leanok
     \uses{thm:unconditional_common_primitive_irreducible_blocks,thm:common_injective_blocking_tp_primitive_irreducible_family}
-    Lemma~\ref{thm:unconditional_common_primitive_irreducible_blocks} for $(A,A)$
-    gives a positive blocking length and a nonzero weighted family of
-    trace-preserving primitive irreducible blocks with the same vectors at every
-    positive length. Lemma~\ref{thm:common_injective_blocking_tp_primitive_irreducible_family}
-    gives one common further blocking which makes every block one-site
-    injective and preserves the other properties. Trace-preserving primitive
-    irreducible tensors are left-canonical and normal.
+    Lemma~\ref{thm:unconditional_common_primitive_irreducible_blocks} for $(A,A)$ gives trace-preserving primitive
+    irreducible blocks, which are left-canonical and normal, and
+    Lemma~\ref{thm:common_injective_blocking_tp_primitive_irreducible_family} a further blocking that makes them all
+    one-site injective.
 \end{proof}
 
 \begin{lemma}[Grouping left-canonical normal tensors into sectors]
@@ -522,14 +495,10 @@ sectors gives the canonical form of Definition~\ref{def:sector_bnt_cf}.
 
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_mpv_phase_gauge,thm:cpsv_normal_separated_eventually_li,lem:paper_decomp_formula,lem:gauge_equiv_from_block_gauge}
-    Distinct representatives are not MPV-phase equivalent, hence not gauge-phase
-    equivalent, and Theorem~\ref{thm:cpsv_normal_separated_eventually_li} gives
-    the eventual linear independence of their vectors. The expansions of the two
-    vectors in the representatives agree term by term, and the scalars have
-    modulus one by Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge}. The same lemma
-    gives \tninline{ \tn{ B_k } = \zeta_k\,\tn{ X_k & C_j & X_k^{-1} } } for the representative $C_j$ of the class
-    of $B_k$. Absorbing $\zeta_k$ into the weight and combining the $X_k$ with the
-    permutation of the blocks gives $Y$.
+    Distinct representatives are not gauge-phase equivalent, so their vectors are eventually independent by
+    Theorem~\ref{thm:cpsv_normal_separated_eventually_li}. By Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge}
+    \tninline{ \tn{ B_k } = \zeta_k\,\tn{ X_k & C_j & X_k^{-1} } } with $|\zeta_k|=1$ for the representative $C_j$.
+    Absorb $\zeta_k$ into the weight; $Y$ combines the $X_k$ with the permutation of the blocks.
 \end{proof}
 
 \begin{lemma}[Gauge equivalence of direct sums from per-block gauge equivalence]%
@@ -605,18 +574,14 @@ sectors gives the canonical form of Definition~\ref{def:sector_bnt_cf}.
 
 \begin{proof}\leanok
     \uses{def:cpsv_canonical_form,thm:cpsv_normal_tp_gauge,lem:gauge_equiv_from_block_gauge,thm:paperbnt_collapsed_prepared}
-    By (\ref{eq:cpsv_canonical_form}), $VV^\dagger=\Id$ and
+    By (\ref{eq:cpsv_canonical_form}), with $VV^\dagger=\Id$,
     \begin{align}
         A^i        & =V^\dagger\left(\bigoplus_{k=1}^{r}\mu_kA_k^i\right)V.
         \label{eq:cpsv_active_exact_bnt_start}
     \end{align}
-    Put every normal block into a trace-preserving primitive irreducible gauge.
-    By Lemma~\ref{lem:gauge_equiv_from_block_gauge} the direct sum in
-    (\ref{eq:cpsv_active_exact_bnt_start}) is conjugate to the direct sum of the
-    new blocks, and by Lemma~\ref{thm:paperbnt_collapsed_prepared} the
-    latter is conjugate to $P_{\mathrm{tot}}$, with
-    $D_{\mathrm{tot}}(P)=\sum_kD_k$. The composite conjugation $X$ and $U=V$ give
-    (\ref{eq:cpsv_active_exact_bnt_reconstruction}).
+    Put every block into a trace-preserving primitive irreducible gauge. By
+    Lemmas~\ref{lem:gauge_equiv_from_block_gauge} and~\ref{thm:paperbnt_collapsed_prepared} the direct sum is then
+    conjugate to $P_{\mathrm{tot}}$, with $D_{\mathrm{tot}}(P)=\sum_kD_k$. Take $U=V$.
 \end{proof}
 
 % Source anchors: RMP arXiv:2011.12127v2, lines 1831--1906;
@@ -642,22 +607,17 @@ ambient tensors.
 
 \begin{proof}\leanok
     \uses{thm:cpsv_sector_bnt_exact,thm:coisometry_reconstruction_same_mpv_pos,thm:cpgsv_equal_case_source,thm:coisometry_reconstruction_gauge_equiv,thm:gauge_invariance}
-    Lemma~\ref{thm:cpsv_sector_bnt_exact} provides
-    BNT canonical forms $P,Q$, coisometries $U_A,U_B$, and invertible $X_A,X_B$
-    with
+    By Lemma~\ref{thm:cpsv_sector_bnt_exact}, with BNT canonical forms $P,Q$,
     \begin{tnmath}
         \begin{equation}
             \tn{ A } = \tn{ U_A^\dagger & X_A & P & X_A^{-1} & U_A } \qquad
             \tn{ B } = \tn{ U_B^\dagger & X_B & Q & X_B^{-1} & U_B } \label{eq:cpsv_equal_ambient_reconstructions}
         \end{equation}
     \end{tnmath}
-    Lemma~\ref{thm:coisometry_reconstruction_same_mpv_pos} and gauge invariance
-    give $\mc{V}^+(P)=\mc{V}^+(A)=\mc{V}^+(B)=\mc{V}^+(Q)$. By
-    Theorem~\ref{thm:cpgsv_equal_case_source} the total bond dimensions agree and
-    $Q^i=YP^iY^{-1}$ for an invertible $Y$, so the middle tensors in
-    (\ref{eq:cpsv_equal_ambient_reconstructions}) are conjugate by
-    $X_BYX_A^{-1}$, and Lemma~\ref{thm:coisometry_reconstruction_gauge_equiv}
-    gives (\ref{eq:cpsv_equal_ambient_gauge}).
+    By Lemma~\ref{thm:coisometry_reconstruction_same_mpv_pos}
+    $\mc{V}^+(P)=\mc{V}^+(A)=\mc{V}^+(B)=\mc{V}^+(Q)$, so $Q^i=YP^iY^{-1}$ by
+    Theorem~\ref{thm:cpgsv_equal_case_source}. The middle tensors are conjugate by $X_BYX_A^{-1}$; apply
+    Lemma~\ref{thm:coisometry_reconstruction_gauge_equiv}.
 \end{proof}
 
 \begin{lemma}[Normalized BNT form after blocking for a nonzero MPV family]%
@@ -684,25 +644,14 @@ ambient tensors.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $\tr(A^w)\neq0$ and $p\geq1$. There is
-    $q\geq1$ such that $\tr((A^w)^{pq})\neq0$, since otherwise $(A^w)^p$, and with it $A^w$, would be nilpotent by
-    Newton--Girard. So the word $w$ repeated
-    $pq$ times gives a nonzero coefficient of the $p$-blocked tensor, and the
-    family of
-    Lemma~\ref{thm:prepared_bnt_blocks_after_blocking} is nonempty.
-
-    With the maximal modulus $m$ of its weights
-    (Lemma~\ref{thm:paperbnt_weight_normalization} and
-    Lemma~\ref{lem:mpv_to_tensor_from_blocks_weight_mul_left}),
+    If $\tr(A^w)\neq0$, then by Newton--Girard $\tr((A^w)^{pq})\neq0$ for some $q\geq1$, so the family of
+    Lemma~\ref{thm:prepared_bnt_blocks_after_blocking} is nonempty. With the maximal modulus $m$ of its weights
+    (Lemmas~\ref{thm:paperbnt_weight_normalization} and~\ref{lem:mpv_to_tensor_from_blocks_weight_mul_left}),
     \begin{tnmath}
         \[ \tn[trace]{ A^{[p]} & \cdots & A^{[p]} } = \sum_k\mu_k^N\,\tn[trace]{ B_k & \cdots & B_k }
             = m^N\sum_k\Bigl(\frac{\mu_k}m\Bigr)^{\!N}\,\tn[trace]{ B_k & \cdots & B_k }. \]
     \end{tnmath}
-    Let $P$ be the BNT canonical form that
-    Lemma~\ref{thm:paperbnt_collapsed_prepared} gives for the weights
-    $\mu_k/m$. It has the same positive-length vectors, and
-    its copy weights are the $\mu_k/m$ times phases of unit
-    modulus.
+    Lemma~\ref{thm:paperbnt_collapsed_prepared} gives $P$, whose copy weights are the $\mu_k/m$ times phases.
 \end{proof}
 
 \subsection{Coefficients at one length and normalized weights}%
@@ -782,15 +731,10 @@ every copy weight has modulus at most $1$ and at least one has modulus $1$.
 
 \begin{proof}\leanok
     \uses{thm:paperbnt_supplier_after_blocking_normalized,thm:sector_bnt_cf_block_tensor,thm:sector_bnt_cf_reindex_physical,lem:mpv_block}
-    Applying Lemma~\ref{thm:paperbnt_supplier_after_blocking_normalized} to $A$
-    and $B$ yields blocking lengths $p_A,p_B\ge1$, positive scales $m_A,m_B$,
-    and normalized BNT canonical forms $P_A$ and $P_B$. Blocking $P_A$ by $p_B$
-    and $P_B$ by $p_A$ (Lemma~\ref{thm:sector_bnt_cf_block_tensor}) and
-    relabeling both blocked alphabets onto the common product alphabet of
-    length $p=p_Ap_B$ (Lemma~\ref{thm:sector_bnt_cf_reindex_physical})
-    preserves the bound on the weights and the unit-modulus witnesses. By Lemma~\ref{lem:mpv_block} this is
-    (\ref{eq:bnt_common_blocking_normalized_pair}) with scales $m_A^{p_B}$ and
-    $m_B^{p_A}$.
+    Lemma~\ref{thm:paperbnt_supplier_after_blocking_normalized} gives $p_A,p_B$, $m_A,m_B$ and normalized forms
+    $P_A,P_B$. Block $P_A$ by $p_B$ and $P_B$ by $p_A$ (Lemma~\ref{thm:sector_bnt_cf_block_tensor}) and relabel to the
+    alphabet of length $p_Ap_B$ (Lemma~\ref{thm:sector_bnt_cf_reindex_physical}). By Lemma~\ref{lem:mpv_block} the
+    scales are $m_A^{p_B}$ and $m_B^{p_A}$.
 \end{proof}
 
 \begin{lemma}[Geometric-proportional comparison of normalized BNT forms]%
@@ -814,16 +758,12 @@ every copy weight has modulus at most $1$ and at least one has modulus $1$.
 
 \begin{proof}\leanok
     \uses{cor:sector_bnt_proportional_unitary_sector_match,lem:sector_bnt_single_witness_comparison,lem:sector_bnt_copy_matching_of_coeff_identity,lem:sector_bnt_normalized_scale_rigidity}
-    Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match} gives
-    $\beta$, $\zeta_k$ and $U_k$, with
-    $V^{(N)}(Q_k)=\zeta_k^N V^{(N)}(P_{\beta(k)})$ for every $N$. By
-    Lemma~\ref{lem:sector_bnt_single_witness_comparison},
-    $c_N^{(\beta(k))}(P)=(\gamma\zeta_k)^N c_N^{(k)}(Q)$ for every $k$ and all
-    sufficiently large $N$.
-    Lemma~\ref{lem:sector_bnt_copy_matching_of_coeff_identity}, applied with the
-    scalars $\gamma\zeta_k$, gives the bijections $\tau_k$ and
-    (\ref{eq:bnt_geometric_weight_ratio}), and
-    Lemma~\ref{lem:sector_bnt_normalized_scale_rigidity} gives $|\gamma|=1$.
+    Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match} gives $\beta$, $\zeta_k$ and $U_k$ with
+    $V^{(N)}(Q_k)=\zeta_k^N V^{(N)}(P_{\beta(k)})$, so
+    $c_N^{(\beta(k))}(P)=(\gamma\zeta_k)^N c_N^{(k)}(Q)$ for large $N$ by
+    Lemma~\ref{lem:sector_bnt_single_witness_comparison}.
+    Lemma~\ref{lem:sector_bnt_copy_matching_of_coeff_identity} for the scalars $\gamma\zeta_k$ gives $\tau_k$, and
+    Lemma~\ref{lem:sector_bnt_normalized_scale_rigidity} $|\gamma|=1$.
 \end{proof}
 
 If two tensors $A$ and $B$ generate the same vectors, the forms $P$ and $Q$ of

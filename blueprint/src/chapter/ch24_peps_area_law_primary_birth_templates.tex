@@ -51,14 +51,11 @@ its scanner scale and birth template as follows.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_primary_birth_template,thm:area_law_primary_fragment_union,thm:area_law_primary_fragment_rectangles,thm:area_law_primary_diameter_separation,thm:area_law_primary_fragment_count,thm:area_law_fine_belt_scales}
-    Each $F_{j,z}$ ($z\in J_j$) has endpoints of the form $o_i+m$ ($m\in\mathbb Z$)
-    with strict inequality, so $F_{j,z}\cap\mathbb Z^2\ne\varnothing$; since
-    $R_j=\bigcup_{z\in J_j}F_{j,z}$ (Lemma~\ref{thm:area_law_primary_fragment_union}),
-    $T=R_j\cap\mathbb Z^2$, and Lemmas~\ref{thm:area_law_primary_fragment_rectangles}
-    and~\ref{thm:area_law_primary_diameter_separation} give the diameter bounds.
-    With $m=p_k-k\ge0$, $p_k\le(1+\delta_0)k$
-    (Lemma~\ref{thm:area_law_fine_belt_scales}) gives $1\le 2^m\le r^{\delta_0}$,
-    so Lemma~\ref{thm:area_law_primary_fragment_count} yields
+    The endpoints of $F_{j,z}$, $z\in J_j$, are $o_i+m$, $m\in\mathbb Z$, strictly ordered, so it meets $\mathbb Z^2$, and
+    $R_j=\bigcup_{z\in J_j}F_{j,z}$ (Lemma~\ref{thm:area_law_primary_fragment_union}). Diameters:
+    Lemmas~\ref{thm:area_law_primary_fragment_rectangles}, \ref{thm:area_law_primary_diameter_separation}. With
+    $m=p_k-k\ge0$, $1\le 2^m\le r^{\delta_0}$ (Lemma~\ref{thm:area_law_fine_belt_scales}), so by
+    Lemma~\ref{thm:area_law_primary_fragment_count}
     \begin{align*}
         N_0 & \le(2^m+2)^2\le9\cdot4^m\le9r^{2\delta_0}.
     \end{align*}

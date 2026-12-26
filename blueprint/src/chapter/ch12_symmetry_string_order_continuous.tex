@@ -111,31 +111,22 @@ virtual unitaries are not all scalar yields an effective generator
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:row_transfer_gram_realignment,thm:row_physical_virtual_actions}
-    By Lemma~\ref{thm:row_transfer_gram_realignment}, $L_H$ commutes
-    with $G=FF^\dagger$. The Hermitian lift criterion of the companion
-    quantum-channel volume~\cite[``Hermitian intertwiners of rectangular
-        matrices'']{QICLean2026Blueprint} gives
+    As $L_H$ commutes with $G=FF^\dagger$ (Lemma~\ref{thm:row_transfer_gram_realignment}), the Hermitian lift
+    criterion~\cite[``Hermitian intertwiners of rectangular matrices'']{QICLean2026Blueprint} gives
     \begin{align}
         K_0 & =F^\dagger G^+L_HF,
             & K_0^\dagger         & =K_0,
             & FK_0                & =L_HF.
         \label{eq:symmetry_supported_generator}
     \end{align}
-    With $K=K_0^\top$, Lemma~\ref{thm:row_physical_virtual_actions}
-    gives the infinitesimal relation, and $K$ inherits Hermiticity from $K_0$.
-    Intertwining passes to powers and to the exponential series,
+    With $K=K_0^\top$ Lemma~\ref{thm:row_physical_virtual_actions} gives the infinitesimal relation, and the exponential
+    series~\cite[``Hermitian exponential paths'']{QICLean2026Blueprint}
     \begin{align*}
         Fe^{itK_0}     & =e^{itL_H}F
         =(e^{itH}\otimes\overline{e^{itH}})F, &
         e^{itK_0^\top} & =(e^{itK_0})^\top,
     \end{align*}
-    by the tensor-exponential identity of
-    \cite[``Hermitian exponential paths'']{QICLean2026Blueprint}, so
-    (\ref{eq:symmetry_row_actions}) yields
-    (\ref{eq:symmetry_continuous_covariance}).
-    The same exponential identities give continuity, unitarity, and the
-    group laws. By (\ref{eq:symmetry_supported_generator}), $K_0$ vanishes on $\ker F$ and $K$ on
-    $\overline{\ker F}$, where $u(t)$ is therefore the identity.
+    so (\ref{eq:symmetry_row_actions}) yields (\ref{eq:symmetry_continuous_covariance}).
 \end{proof}
 
 \begin{lemma}[Scalar physical commutator rigidity]
@@ -180,7 +171,7 @@ virtual unitaries are not all scalar yields an effective generator
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_string_phase_retaining_asymptotics}
-    In $S_N=S_N(\Id,\Id,u)$ only the two virtual unitaries at the ends of the string remain:
+    Only the virtual unitaries at the ends of the string remain:
     \begin{tnmath}
         \begin{align*}
             S_N & = \tn{ (\Lambda : tall=3 & A & A & \cdots & A & A & ) : tall=3 \\ & | & u & \cdots & u & | & \\ & \bar A & \bar A & \cdots & \bar A & \bar A & } \\
@@ -188,8 +179,7 @@ virtual unitaries are not all scalar yields an effective generator
                 \longrightarrow \tn[trace]{ \Lambda & V }\;\tn[trace]{ \Lambda & V^\dagger }
         \end{align*}
     \end{tnmath}
-    by Lemma~\ref{thm:physical_string_phase_retaining_asymptotics}
-    with $x=y=\Id$ and $\mu=1$, unitality and stationarity. As $\Lambda$ is Hermitian,
+    by Lemma~\ref{thm:physical_string_phase_retaining_asymptotics} with $x=y=\Id$ and $\mu=1$. As $\Lambda=\Lambda^\dagger$,
     $\tr(\Lambda V^\dagger)=\overline{\tr(\Lambda V)}$.
 \end{proof}
 
@@ -233,19 +223,11 @@ virtual unitaries are not all scalar yields an effective generator
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:continuous_physical_generator,thm:scalar_physical_commutator_rigidity,thm:physical_block_order_pure_canonical,thm:virtual_path_trace_nonzero,thm:identity_endpoint_complex_limit}
-    Let $K$ be the Hermitian
-    generator of Lemma~\ref{thm:continuous_physical_generator}.
-    Purity makes every fixed matrix scalar. If $K=c\Id$, then $HA^i-A^iH=cA^i$ for every $i$, and
-    $H\in\C\Id$ by
-    Lemma~\ref{thm:scalar_physical_commutator_rigidity}, a contradiction. Thus $K$ is nonscalar, and
-    $u(t)\notin\C\Id$ in a punctured neighborhood of zero
-    \cite[``Hermitian exponential paths'']{QICLean2026Blueprint}. By
-    Lemma~\ref{thm:virtual_path_trace_nonzero}, also
-    $\tr(\Lambda V(t))\ne0$ in a neighborhood of zero.
-    Canonical purity implies irreducibility and peripheral primitivity
-    (Lemma~\ref{thm:physical_block_order_pure_canonical}), so
-    Lemma~\ref{thm:identity_endpoint_complex_limit} yields
-    (\ref{eq:symmetry_continuous_string_limit}).
+    Take $K$ from Lemma~\ref{thm:continuous_physical_generator}. If $K=c\Id$, then $HA^i-A^iH=cA^i$ and, as purity makes fixed matrices
+    scalar, $H\in\C\Id$ by Lemma~\ref{thm:scalar_physical_commutator_rigidity}, a contradiction. So for small $t\neq0$, $u(t)\notin\C\Id$
+    \cite[``Hermitian exponential paths'']{QICLean2026Blueprint} and $\tr(\Lambda V(t))\ne0$
+    (Lemma~\ref{thm:virtual_path_trace_nonzero}). Lemmas~\ref{thm:physical_block_order_pure_canonical}
+    and~\ref{thm:identity_endpoint_complex_limit} give (\ref{eq:symmetry_continuous_string_limit}).
 \end{proof}
 
 \begin{lemma}[Tangent generator of nonscalar virtual unitaries]
@@ -265,22 +247,15 @@ virtual unitaries are not all scalar yields an effective generator
     $H\notin\C\Id$ with $[L_H,E]=0$.
 \end{lemma}
 \begin{proof}\leanok
-    For the first assertion, $u$ and $u^\dagger$ cancel between $A$ and $\bar A$, and so do the phases, so
-    $E$ commutes with $V\otimes\overline V$.
-    For the second, multiply $V_n$ by a phase such that $\tr V_n>0$; this
-    phase tends to $1$. Put $X_n=V_n-\Id$, which is not zero. Unitarity and
-    the commutation relation become
+    In the first claim $u$ and the phases cancel. For the second, multiply $V_n$ by phases, which tend to $1$, such that $\tr V_n>0$. For
+    $X_n=V_n-\Id\neq0$
     \begin{align}
         X_n+X_n^\dagger+X_nX_n^\dagger & =0,\notag \\
         [X_n\otimes\Id+\Id\otimes\overline{X_n}
         +X_n\otimes\overline{X_n},E]   & =0.\notag
     \end{align}
-    Let $Y$ be a limit point of $X_n/\|X_n\|$. The quadratic terms divided
-    by $\|X_n\|$ tend to zero, so $Y=-Y^\dagger$ and
-    $[Y\otimes\Id+\Id\otimes\overline Y,E]=0$. Since $\tr X_n$ is real,
-    $\tr Y$ is real; it is also imaginary, hence zero. Put $H=-iY$. It is
-    Hermitian, satisfies $[L_H,E]=0$, and is traceless and nonzero, hence
-    not scalar.
+    A limit point $Y$ of $X_n/\|X_n\|$ has $Y=-Y^\dagger$ and $[Y\otimes\Id+\Id\otimes\overline Y,E]=0$, with real, hence zero trace. So
+    $H=-iY\neq0$ is Hermitian and not scalar.
 \end{proof}
 
 \begin{lemma}[Criterion for continuous symmetries]
@@ -307,20 +282,10 @@ virtual unitaries are not all scalar yields an effective generator
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:continuous_generator_string_order,thm:tangent_generator_of_virtual_unitaries,thm:pure_canonical_string_order_tfae,lem:pgwsvc08_twisted_spectral_radius}
-    Given $H$, take $u(t)=e^{itK}$ from
-    Lemma~\ref{thm:continuous_generator_string_order}; the virtual unitary
-    $e^{itH}$ is not scalar for small $t\neq0$, and the intertwining relation
-    gives invariance of the reduced densities.
+    Given $H$, take $u(t)=e^{itK}$ from Lemma~\ref{thm:continuous_generator_string_order}; $e^{itH}$ is not scalar for small $t\neq0$.
 
-    Conversely, by Theorem~\ref{thm:pure_canonical_string_order_tfae} invariance gives for each $t$ a unitary $V(t)$ and a phase
-    $\mu(t)$ with $\sum_ju(t)_{ij}A^j=\mu(t)V(t)A^iV(t)^\dagger$, and $V(t)$ is
-    unique up to a phase. Let $S$ be the set of $t$ for which $V(t)$ is
-    scalar, that is, $u(t)$ multiplies all letters by one phase. It is
-    closed because the phases form a compact set, it contains $0$, and it is
-    not $\R$. As $\R$ is connected, $S$ is not open, so there are
-    $t_n\notin S$ tending to some $t_0\in S$. Pass to a subsequence along
-    which $V(t_n)$ and $\mu(t_n)$ converge. The limit of $V(t_n)$ is a virtual
-    unitary at $t_0$ and hence a scalar $c$ with $|c|=1$. The matrices
-    $\overline c\,V(t_n)$ satisfy the hypotheses of
-    Lemma~\ref{thm:tangent_generator_of_virtual_unitaries}, which gives $H$.
+    Conversely, invariance gives $\sum_ju(t)_{ij}A^j=\mu(t)V(t)A^iV(t)^\dagger$ (Theorem~\ref{thm:pure_canonical_string_order_tfae}), with
+    $V(t)$ unique up to a phase. The $t$ with scalar $V(t)$ form a closed set, neither empty nor $\R$, so some $t_n$ outside tend to
+    $t_0$ in it. On a subsequence $V(t_n)$ converges, to a scalar $c$; apply Lemma~\ref{thm:tangent_generator_of_virtual_unitaries} to
+    $\overline c\,V(t_n)$.
 \end{proof}

@@ -69,21 +69,16 @@ $1+2\cdot10^{-6}$ is Theorem~\ref{thm:arealaw-physical-box-fixed-exponent}.
     \]
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:final-scanner-admissibility,thm:source-final-information,thm:final-template-scanner-truncation,thm:template-final-source-entropy,thm:al_lattice_counts}
-    Put $C_1=3\mu_R$ with the interaction multiplicity $\mu_R=2^{(1+2R(R+1))-1}$, which bounds the number of supports with one
-    anchor (Lemma~\ref{thm:al_lattice_counts}). The template has $s_0\leq n$, $|T|\leq9ns_0\leq9n^2$ and at most $n$ sites in
-    every positive layer through $L$. Lemma~\ref{thm:final-scanner-admissibility} gives
-    $2r_0\leq D$, $4D\leq m$, $K\geq1$ and $8Km\leq L$.
-    Therefore $8m\leq L$ and $5r_0\leq L$, so
+    Put $C_1=3\mu_R$; at most $\mu_R=2^{(1+2R(R+1))-1}$ supports share an anchor (Lemma~\ref{thm:al_lattice_counts}). The
+    template has $s_0\leq n$, $|T|\leq9ns_0\leq9n^2$, and at most $n$ sites in each positive layer through $L$. As
+    $2r_0\leq D$, $4D\leq m$, $K\geq1$, and $8Km\leq L$ (Lemma~\ref{thm:final-scanner-admissibility}), $5r_0\leq L$ and
     \[
         2L+10r_0\leq4L\leq4s_0\leq4D_0s_0
     \]
-    and the separation of the template gives the cut clearance of the scanner.
-    Lemma~\ref{thm:source-final-information}, applied to this scanner with the
-    two entropy bounds of Lemma~\ref{thm:template-final-source-entropy}, and
-    Lemma~\ref{thm:final-template-scanner-truncation} give the claim.
+    so the separation of the template gives the cut clearance. Apply Lemma~\ref{thm:source-final-information}, with the
+    entropies of Lemma~\ref{thm:template-final-source-entropy}, and Lemma~\ref{thm:final-template-scanner-truncation}.
 \end{proof}
 
 The source is \emph{A two-dimensional area law from a global spectral gap},

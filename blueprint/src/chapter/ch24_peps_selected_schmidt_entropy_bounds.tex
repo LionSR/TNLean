@@ -26,14 +26,8 @@
     These are the selected-spectrum entropy estimates used in
     \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Every selected eigenvalue is positive. The normalized restriction
-    $\rho_E=z^{-1}\sum_{i\in E}p_i\ketbra{i}{i}$ therefore has rank $|E|$.
-    The exponential window bounds both
-    $|\log\operatorname{rank}\rho_E-S_X|$ and $|S(\rho_E)-S_X|$ by
-    $w+|\log z|$. The auxiliary marginal of $\psi$ is diagonal with entries
-    $p_i/z$ in the fixed enumeration, so $S'=S(\rho_E)$.
-    Finally, normalization of $\Omega$ gives $z\le1$, whence
-    $|\log z|=-\log z$.
+\begin{proof}\leanok
+    $\rho_E=z^{-1}\sum_{i\in E}p_i\ketbra{i}{i}$ has rank $|E|$. The window puts
+    $\log\operatorname{rank}\rho_E$ and $S(\rho_E)$ within $w-\log z$ of $S_X$, as $z\le1$. The auxiliary
+    marginal of $\psi$ is $\rho_E$ in the enumeration $r$.
 \end{proof}

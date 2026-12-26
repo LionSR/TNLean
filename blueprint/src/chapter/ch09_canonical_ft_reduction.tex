@@ -34,10 +34,9 @@ $\iota_2$ are the isometric inclusions of the ranges of $P$ and $P^\perp$:
     of Definition~\ref{def:same_mpv}, $A$ and $A_1\oplus A_2$ generate the same MPV family.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Let $n$ and $m$ be the dimensions of the ranges of $P$ and $P^\perp$, and let $A_1$ and $A_2$ be the restrictions of
-    $A$. Since $P^\perp A^iP=0$,
+\begin{proof}\leanok
+    Let $A_1,A_2$ be the restrictions of $A$ to the ranges of $P=\iota_1\iota_1^\dagger$ and
+    $P^\perp=\iota_2\iota_2^\dagger$. As $P^\perp A^iP=0$,
     \begin{tnmath}
         \begin{align}
             \tn[bond[blue]]{ A_1 } & = \tn{ \iota_1^\dagger & A & \iota_1 } &
@@ -46,7 +45,7 @@ $\iota_2$ are the isometric inclusions of the ranges of $P$ and $P^\perp$:
             \tn{ \iota_2^\dagger & A } & = \tn{ A_2 : bond[red] & \iota_2^\dagger } \label{restrict2}
         \end{align}
     \end{tnmath}
-    With $P=\iota_1\iota_1^\dagger$ and $P^\perp=\iota_2\iota_2^\dagger$ on one bond of the ring,
+    and with $P+P^\perp=\Id$ on one bond
     \begin{tnmath}
         \begin{align*}
             \tn[trace]{ A & \cdots & A }
@@ -84,14 +83,12 @@ $\iota_2$ are the isometric inclusions of the ranges of $P$ and $P^\perp$:
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The support projection of $\rho$ satisfies $P^\perp\rho=0$, so
+\begin{proof}\leanok
+    As $P^\perp\rho=0$,
     \begin{tnmath}
         \[ \tn{ P^\perp & A & \rho) \\ \bar P^\perp & \bar A & } = \tn{ P^\perp & \rho) \\ \bar P^\perp & } = 0. \]
     \end{tnmath}
-    The left side is a sum over $i$ of positive matrices, so each of them vanishes, $P^\perp A^i\rho(A^i)^\dagger P^\perp=0$.
-    Hence $P^\perp A^i\rho^{1/2}=0$, and $P^\perp A^iP=0$. This is the finite-dimensional case of
+    The positive terms $P^\perp A^i\rho(A^i)^\dagger P^\perp$ vanish, so $P^\perp A^i\rho^{1/2}=0$. This is
     \cite[Proposition~6.10]{Wolf2012Quantum}; see also \cite[Theorem~6.2]{Wolf2012Quantum}
     and~\cite[Section~IV.A.1]{Cirac2021Matrix}.
 \end{proof}
@@ -107,11 +104,10 @@ $\iota_2$ are the isometric inclusions of the ranges of $P$ and $P^\perp$:
     $\mc{V}(A)=\mc{V}(A_1\oplus A_2)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:fp_inv_proj,thm:lowerzero_two_block_strict}
-    The support projection $P$ of $\rho$ is neither $0$ nor $\Id$, since $\rho\neq0$ and $\rho$ is not positive definite. Its
-    range is invariant by Lemma~\ref{thm:fp_inv_proj}, and Lemma~\ref{thm:lowerzero_two_block_strict} applies to $P$.
+    The support projection of $\rho$ is neither $0$ nor $\Id$, and invariant by Lemma~\ref{thm:fp_inv_proj}.
+    Apply Lemma~\ref{thm:lowerzero_two_block_strict}.
 \end{proof}
 
 \subsection{Iterated reduction to irreducible blocks}
@@ -135,13 +131,11 @@ $\iota_2$ are the isometric inclusions of the ranges of $P$ and $P^\perp$:
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:lowerzero_two_block_strict}
-    By strong induction on $D$. If $A$ is irreducible, $r=1$ suffices. Otherwise a nontrivial invariant projection $P$ gives,
-    by Lemma~\ref{thm:lowerzero_two_block_strict}, two tensors of strictly smaller bond dimension whose direct sum has the
-    same MPV family as $A$. The induction hypothesis applies to both. This is the splitting
-    of~\cite[Theorem~4]{PerezGarcia2007Matrix} and~\cite[Section~IV.A.1]{Cirac2021Matrix}.
+    Induct on $D$: Lemma~\ref{thm:lowerzero_two_block_strict} splits a reducible $A$ along an invariant
+    projection into two smaller tensors, as in~\cite[Theorem~4]{PerezGarcia2007Matrix}
+    and~\cite[Section~IV.A.1]{Cirac2021Matrix}.
 \end{proof}
 
 \section{Nonzero blocks and the trace-preserving gauge}%
@@ -195,10 +189,8 @@ is then placed in the trace-preserving gauge.
 
 \begin{proof}\leanok
     \uses{thm:nonzero_irreducible_block_decomposition,thm:tp_data_irreducible}
-    Lemma~\ref{thm:nonzero_irreducible_block_decomposition} gives nonzero irreducible blocks $(C_k)_{k=1}^r$ with
-    $\sum_kD_k\le D$ whose direct sum has the MPV of $A$ at every $N\ge1$. The
-    Perron--Frobenius gauge (\ref{eq:qpf_irred_tp_gauge}) makes each $C_k$ a left-canonical block $B_k$ of the same dimension
-    with a weight $\mu_k$,
+    The gauge (\ref{eq:qpf_irred_tp_gauge}) makes the nonzero irreducible blocks $C_k$ of
+    Lemma~\ref{thm:nonzero_irreducible_block_decomposition} left-canonical:
     \begin{tnmath}
         \[ \tn[trace]{ C_k & C_k & \cdots & C_k } = \mu_k^N\,\tn[trace]{ B_k & B_k & \cdots & B_k } \]
     \end{tnmath}
@@ -253,17 +245,14 @@ after the restriction to each corner is shown to be irreducible.
 
 \begin{proof}\leanok
     \uses{thm:adjoint_fixed_projection_commutes,thm:commuting_projection_block_decomp_isometry}
-    The peripheral spectrum of an irreducible map is a cyclic group, which gives the period and projections $P_k$ with
-    $\E_{A^\dagger}(P_{k+1})=P_k$. So $P_k$ is a fixed point of the adjoint transfer
-    map of $A^{[m]}$:
+    The peripheral spectrum of an irreducible map is a cyclic group, which gives the period and projections with
+    $\E_{A^\dagger}(P_{k+1})=P_k$. So
     \begin{tnmath}
         \[ \tn{ (P_k & A & A & \cdots & A \\ & \bar A & \bar A & \cdots & \bar A } = \tn{ (P_{k-1} & A & \cdots & A \\ & \bar A & \cdots & \bar A }
             = \cdots = \tn{ (P_k \\ } \]
     \end{tnmath}
-    By Lemma~\ref{thm:adjoint_fixed_projection_commutes} it commutes with the letters of
-    $A^{[m]}$. Such projections split a tensor into blocks
-    (Lemma~\ref{thm:commuting_projection_block_decomp_isometry}), which are the $C_k$ with their
-    compression maps.
+    and $P_k$ commutes with $A^{[m]}$ by Lemma~\ref{thm:adjoint_fixed_projection_commutes}. The $C_k$ are the blocks
+    of Lemma~\ref{thm:commuting_projection_block_decomp_isometry}.
 \end{proof}
 
 \begin{lemma}[Primitivity and irreducibility of the blocked sectors]%
@@ -291,12 +280,9 @@ after the restriction to each corner is shown to be irreducible.
 
 \begin{proof}\leanok
     \uses{thm:sector_irred_unconditional,thm:primitive_adjoint_equiv}
-    By Lemma~\ref{thm:sector_irred_unconditional}, $(\E_A^\dagger)^m$ is irreducible
-    on each corner $P_u$. By (\ref{eq:canonical_sector_compression}), $\varphi_u$ intertwines this restriction with the
-    adjoint transfer map of $C_u$. The peripheral spectrum of $(\E_A^\dagger)^m$ is
-    $\{(\gamma^j)^m:0\le j<m\}=\{1\}$. Hence each nonzero
-    irreducible corner restriction is primitive, and so is the adjoint transfer map of $C_u$;
-    Lemma~\ref{thm:primitive_adjoint_equiv} passes to the transfer map itself.
+    By (\ref{eq:canonical_sector_compression}) and Lemma~\ref{thm:sector_irred_unconditional} $\varphi_u$ identifies
+    the adjoint transfer map of $C_u$ with an irreducible restriction of $(\E_A^\dagger)^m$, whose peripheral
+    spectrum is $\{(\gamma^j)^m:0\le j<m\}=\{1\}$. Lemma~\ref{thm:primitive_adjoint_equiv} passes to $\E_{C_u}$.
 \end{proof}
 
 \begin{lemma}[Period removal with primitive irreducible sectors]%
@@ -313,11 +299,9 @@ after the restriction to each corner is shown to be irreducible.
 
 \begin{proof}\leanok
     \uses{thm:cyclic_sector_decomp_after_blocking,thm:blocked_sector_unconditional}
-    The family $K_i:=(A^i)^\dagger$ is unital, its transfer map is irreducible, and the quantum Perron--Frobenius theorem
-    provides a positive-definite fixed point. The cyclic peripheral-spectrum theorem and
-    Lemma~\ref{thm:cyclic_sector_decomp_after_blocking} give the
-    cyclic-sector decomposition, and Lemma~\ref{thm:blocked_sector_unconditional}
-    primitivity and tensor-irreducibility of the sector blocks.
+    The irreducible unital family $(A^i)^\dagger$ has a cyclic peripheral spectrum.
+    Lemma~\ref{thm:cyclic_sector_decomp_after_blocking} gives the sectors, and
+    Lemma~\ref{thm:blocked_sector_unconditional} makes them primitive and irreducible.
 \end{proof}
 
 \begin{lemma}[Common blocking length for cyclic sectors]%
@@ -351,12 +335,10 @@ after the restriction to each corner is shown to be irreducible.
 
 \begin{proof}\leanok
     \uses{thm:ft_after_blocking_per_block_cyclic_nonzero_blocks,thm:exists_common_blocked_cyclic_sector_family_common_multiple,thm:same_mpv2_pos_block_tensor_to_tensor_from_blocks,thm:same_mpv2_pos_to_tensor_from_blocks_block_power,thm:common_blocked_cyclic_sector_derived_properties}
-    In Lemma~\ref{thm:ft_after_blocking_per_block_cyclic_nonzero_blocks}, let
-    $p_A,p_B$ be the least common multiples of the period-removal lengths on the
-    two sides and set $p=\lcm(p_A,p_B)$. Lemma~\ref{thm:exists_common_blocked_cyclic_sector_family_common_multiple}
-    constructs both sector families at this length. The
-    positive-length blocking lemmas carry the equalities of each tensor with its nonzero part, and the equality
-    (\ref{eq:canonical_nonzero_parts_equal}) of the two nonzero parts, over to the common alphabet.
+    Let $p$ be the least common multiple of all period-removal lengths in
+    Lemma~\ref{thm:ft_after_blocking_per_block_cyclic_nonzero_blocks}.
+    Lemma~\ref{thm:exists_common_blocked_cyclic_sector_family_common_multiple} constructs both sector families at
+    length $p$, and blocking preserves the positive-length equalities, also (\ref{eq:canonical_nonzero_parts_equal}).
 \end{proof}
 
 \section{Cyclic-sector irreducibility}%
@@ -374,15 +356,13 @@ after the restriction to each corner is shown to be irreducible.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $\rho$ be a positive-definite fixed point of $\E_A$. The weighted
-    trace $X\mapsto\tr(\rho X)$ is invariant under $\E_{A^\dagger}$ and its
-    powers. Corner preservation gives
+    Corner preservation gives
     \begin{align*}
         Q-(\E_{A^\dagger})^m(Q)
          & =Q(\E_{A^\dagger})^m(\Id-Q)Q\ge0.
     \end{align*}
-    The weighted trace of this difference is
-    zero, and $\rho>0$, so the difference vanishes.
+    For a fixed point $\rho>0$ of $\E_A$ the trace $\tr(\rho\,\cdot\,)$ is invariant, so it vanishes on this
+    difference, which is zero.
 \end{proof}
 
 \begin{lemma}[Fixed points of the period power on a cyclic sector]%
@@ -399,18 +379,14 @@ after the restriction to each corner is shown to be irreducible.
 
 \begin{proof}\leanok
     \uses{thm:irreducible_unital_scalar_fixed_point}
-    The cyclic relation gives equality in both Kadison--Schwarz inequalities, for $P_k^\dagger P_k$ and for
-    $P_kP_k^\dagger$, so every $P_k$ lies in the multiplicative domain: for every $Z$,
+    Equality in both Kadison--Schwarz inequalities puts every $P_k$ in the multiplicative domain:
     \begin{align*}
         \E_{A^\dagger}(P_kZ) =P_{k-1}\E_{A^\dagger}(Z),\qquad
         \E_{A^\dagger}(ZP_k) =\E_{A^\dagger}(Z)P_{k-1}.
     \end{align*}
-    Let $X\in P_k\MN{D}P_k$ be fixed by $(\E_{A^\dagger})^m$. Then
-    $R_X=\sum_{\ell=0}^{m-1}(\E_{A^\dagger})^\ell(X)$
-    is fixed by $\E_{A^\dagger}$, and $R_X=c\Id$ by
-    Lemma~\ref{thm:irreducible_unital_scalar_fixed_point}. As $(\E_{A^\dagger})^\ell(X)$ is supported on the sector
-    $k-\ell$, the compression to $P_k$ keeps only the term $\ell=0$, and
-    $X=P_kR_XP_k=cP_k$.
+    By Lemma~\ref{thm:irreducible_unital_scalar_fixed_point} the fixed point
+    $\sum_{\ell=0}^{m-1}(\E_{A^\dagger})^\ell(X)$ of $\E_{A^\dagger}$ is $c\Id$. Its $\ell$-th term lies on the
+    sector $k-\ell$, so $X=cP_k$.
 \end{proof}
 
 \begin{lemma}[Sector irreducibility for the adjoint blocked map]%
@@ -427,11 +403,8 @@ after the restriction to each corner is shown to be irreducible.
 
 \begin{proof}\leanok
     \uses{thm:adjoint_corner_fixed_of_preserved,thm:sector_fixed_point_scalar}
-    Let $Q\le P_u$ be an orthogonal projection whose corner is preserved by
-    $(\E_{A^\dagger})^m$. By
-    Lemma~\ref{thm:adjoint_corner_fixed_of_preserved}, $Q$ is fixed by this
-    map, so $Q=cP_u$ by Lemma~\ref{thm:sector_fixed_point_scalar}. Since
-    $Q^2=Q$, either $Q=0$ or $Q=P_u$.
+    If an orthogonal projection $Q\le P_u$ has a preserved corner, it is fixed by
+    Lemma~\ref{thm:adjoint_corner_fixed_of_preserved}, so $Q=cP_u$ by Lemma~\ref{thm:sector_fixed_point_scalar}.
 \end{proof}
 
 \begin{definition}[Primitive irreducible cyclic-sector decomposition]%

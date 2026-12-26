@@ -376,16 +376,13 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     link~\cite{gap:hastings05_hierarchical_projection}.
 \end{lemma}
 \begin{proof}\leanok
-    The sequence $\beta_m$ is increasing. For $m\le h$,
-    $\beta_m\le(3^h-1)e^{-r/4}$, so
+    The sequence $\beta_m$ increases and $\beta_m\le(3^h-1)e^{-r/4}$ for $m\le h$, so
     \begin{align*}
         e+2\beta_m\le(2\cdot3^h-1)e^{-r/4}
         \le9^h e^{-r/4}.
     \end{align*}
-    Taking the $h$-th root gives the stated radius bound. For the extra
-    window, $(1-1/h)^{h+1}\ge(1/4)(1/2)=1/8$; apply the closed majorant
-    at $h+1$. The strict thresholds follow by comparing $3^m e^{-r/a}$
-    with one, for $(m,a)=(h,4)$ and $(h+1,8)$.
+    Take the $h$-th root. For the extra window apply the closed majorant at $h+1$, with
+    $(1-1/h)^{h+1}\ge(1/4)(1/2)=1/8$. The thresholds are $3^me^{-r/a}<1$ for $(m,a)=(h,4)$ and $(h+1,8)$.
 \end{proof}
 
 \begin{lemma}[An explicit logarithmic projection length]
@@ -421,20 +418,14 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     \cite[lines 709--720]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
-    There are $2^h-1$ tree windows and one closing window. Apply the
-    uniform radius bound to each. Write
-    $A=1+\max\{0,\log(J_{\mathrm{eff}}/\Delta)\}$.
-    The inequality $t e^{-t}\le1$ gives
+    Sum the uniform radius bound over the $2^h-1$ tree windows and the closing window. By $te^{-t}\le1$
     \begin{align*}
-        r e^{-r/(4h)}\le8h e^{-r/(8h)}.
+        r e^{-r/(4h)}\le8h e^{-r/(8h)}
     \end{align*}
-    Use $2^h\le e^h$, $h\le e^h$, $72\le e^{36h}$ and
-    $J_{\mathrm{eff}}\le\Delta e^A$. The resulting bound is
-    $\Delta\exp(A+38h-r/(8h))\le\Delta e^{-2}\le\Delta/4$.
-    The chosen length also exceeds $8(h+1)\log3$.
-    The last truncation-error bound follows from the same scalar estimate
-    with coupling bound $2J_{\mathrm{eff}}/9$, using $r\ge2$ and
-    $e^{-r}\le e^{-r/(4h)}$.
+    and with $2^h\le e^h$, $h\le e^h$, $72\le e^{36h}$ and $J_{\mathrm{eff}}\le\Delta e^A$,
+    $A=1+\max\{0,\log(J_{\mathrm{eff}}/\Delta)\}$, the sum is at most
+    $\Delta\exp(A+38h-r/(8h))\le\Delta e^{-2}\le\Delta/4$. Moreover $r>8(h+1)\log3$. The last bound is the same with
+    coupling $2J_{\mathrm{eff}}/9$, as $r\ge2$ and $e^{-r}\le e^{-r/(4h)}$.
 \end{proof}
 
 \begin{lemma}[A size-dependent effective coupling]

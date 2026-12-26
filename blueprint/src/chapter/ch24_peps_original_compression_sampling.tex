@@ -162,14 +162,9 @@ contraction of local tensors is proved separately.
 
 \begin{proof}\leanok
     \uses{thm:peps_physical_first_exact_sources,thm:peps_actual_source_sampling,thm:peps_original_finite_expansion_bound}
-    Preparing each $\psi_p:\mathbb C\to H_p$ locally prepares $\psi$ with no
-    pair source. By Lemma~\ref{thm:peps_original_finite_expansion_bound}, $R$ is an allowed
-    contraction circuit with finite-dimensional discarded registers, participation
-    bound $\ell$, and coefficient-sum bound $B$.
-    Lemma~\ref{thm:peps_actual_source_sampling} provides Schmidt data and a
-    sample $\omega$ with $\|\widehat\rho_R(\omega)-\rho_R\|_1\le\varepsilon/4$,
-    while Lemma~\ref{thm:peps_physical_first_exact_sources} gives
-    $\|\rho_R-\rho_W\|_1\le\varepsilon/2$. The triangle inequality yields~(\ref{eq:peps_original_sample_error}).
+    $\psi$ is prepared locally, without pair sources, so by Lemma~\ref{thm:peps_original_finite_expansion_bound} $R$ is allowed, with bounds
+    $\ell$ and $B$. Lemma~\ref{thm:peps_actual_source_sampling} gives $\|\widehat\rho_R(\omega)-\rho_R\|_1\le\varepsilon/4$ and
+    Lemma~\ref{thm:peps_physical_first_exact_sources} $\|\rho_R-\rho_W\|_1\le\varepsilon/2$.
 \end{proof}
 
 \begin{lemma}[Sampling from approximate original gates]
@@ -326,15 +321,13 @@ contraction of local tensors is proved separately.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:compression_incidence_containment,thm:compression_gate_incidence_bound,thm:compression_tagging_cardinality}
-    By Lemmas~\ref{thm:compression_incidence_containment},
-    \ref{thm:compression_gate_incidence_bound}, and~\ref{thm:compression_tagging_cardinality},
-    each $g\in G_p=\{g\in G:p\in P_g\}$ contributes at most $|P_g|-1$ star links
-    and $|P_g|-1$ sample links incident to $p$, so
+    By Lemmas~\ref{thm:compression_incidence_containment}, \ref{thm:compression_gate_incidence_bound},
+    and~\ref{thm:compression_tagging_cardinality} each $g\in G_p=\{g\in G:p\in P_g\}$ gives at most $|P_g|-1$ star and $|P_g|-1$ sample
+    links at $p$, so
     \begin{align}
         |I_p| & \le\sum_{g\in G_p}2(|P_g|-1)
         \le |G_p|\,2(a-1)\le2b(a-1).\notag
     \end{align}
-    The recorded-expansion reading has the same participant sets.
 \end{proof}
 
 \begin{theorem}[Uniform compression with separate arity and lifetime]
@@ -382,16 +375,10 @@ contraction of local tensors is proved separately.
 \begin{proof}\leanok
     \uses{thm:peps_uniform_approximate_operator_network_of_le,thm:peps_distributed_construction_gate_maps_density,thm:peps_separate_arity_incidence,thm:peps_compression_retained_norm}
     By Definition~\ref{def:peps_distributed_construction_gate_maps} and
-    Lemma~\ref{thm:peps_distributed_construction_gate_maps_density}, the
-    recorded expansions reproduce each gate operator with zero approximation
-    error and preserve $\rho_i$, and by
-    Lemma~\ref{thm:peps_separate_arity_incidence} they preserve the arity bound.
-    Lemma~\ref{thm:peps_uniform_approximate_operator_network_of_le} therefore
-    gives~(\ref{eq:peps_separate_arity_network}) and the common-gate locality of
-    links. Setting $C_p=C_\Sigma$ and $\alpha=\alpha_{\mathrm{net}}$ yields the
-    existential form for $p>0$, and
-    Lemma~\ref{thm:peps_compression_retained_norm}
-    yields~(\ref{eq:peps_separate_arity_pure}).
+    Lemma~\ref{thm:peps_distributed_construction_gate_maps_density} the recorded expansions are exact and preserve $\rho_i$, and by
+    Lemma~\ref{thm:peps_separate_arity_incidence} the arity. So Lemma~\ref{thm:peps_uniform_approximate_operator_network_of_le}
+    gives~(\ref{eq:peps_separate_arity_network}); for the existence claim take $C_p=C_\Sigma$ and $\alpha=\alpha_{\mathrm{net}}$.
+    Lemma~\ref{thm:peps_compression_retained_norm} gives~(\ref{eq:peps_separate_arity_pure}).
 \end{proof}
 
 \begin{lemma}[Compression of a family of distributed constructions]
@@ -419,11 +406,8 @@ contraction of local tensors is proved separately.
     every link participate in a common nonprivate gate of $\mathcal C_i$.
     % Source: 04-compression.tex, lines 137--175.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_separate_arity_compression,thm:peps_effect_coefficient_majorant}
-    By Lemma~\ref{thm:peps_effect_coefficient_majorant}, the coefficient sums
-    are at most the monomial count times the bound on each coefficient, hence at
-    most $(C_K)_+(C_C)_+L^{u+v}$, where $C_+=\max\{C,0\}$. Apply
-    Theorem~\ref{thm:peps_separate_arity_compression} with $a=b$.
+    By Lemma~\ref{thm:peps_effect_coefficient_majorant} the coefficient sums are at most $(C_K)_+(C_C)_+L^{u+v}$, where
+    $C_+=\max\{C,0\}$. Apply Theorem~\ref{thm:peps_separate_arity_compression} with $a=b$.
 \end{proof}

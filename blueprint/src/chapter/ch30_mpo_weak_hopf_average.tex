@@ -51,15 +51,12 @@ No other weak-Hopf axiom is used.
     If $H$ is finite dimensional, then conversely every $X$ comes from one $x$
     independent of $N$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_dual_representation_words}
     By Lemma~\ref{thm:glm_dual_representation_words},
-    $(O^N_{T,X})_{\sigma\tau}=\operatorname{tr}(X\psi(f_{\sigma,\tau}))$.
-    Evaluation at $x$ is a functional on $H^*$; injectivity of $\psi$ extends
-    it to $M_D(\mathbb C)$, and the trace pairing gives $X$ with
-    $\operatorname{tr}(X\psi(f))=f(x)$ for all $f$. Conversely, for finite
-    dimensional $H$ the functional $f\mapsto\operatorname{tr}(X\psi(f))$ is
+    $(O^N_{T,X})_{\sigma\tau}=\operatorname{tr}(X\psi(f_{\sigma,\tau}))$. As $\psi$ is injective, the
+    functional $\psi(f)\mapsto f(x)$ extends to $M_D(\mathbb C)$, where it is
+    $M\mapsto\operatorname{tr}(XM)$. Conversely, for finite-dimensional $H$, $f\mapsto\operatorname{tr}(X\psi(f))$ is
     evaluation at an element of $H$.
 \end{proof}
 
@@ -74,18 +71,10 @@ No other weak-Hopf axiom is used.
     $x,y\in H$, $\rho_N(xy)=\rho_N(x)\rho_N(y)$. At one site, $\rho_1=\phi$,
     so when $\phi$ is unital ($\phi(1)=I$), $\rho_1(1)=I$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    At one site this is multiplicativity of $\phi$. For $N+1$ sites,
-    $\rho_{N+1}(x)_{(s,\sigma),(t,\tau)}
-        =\sum\phi(x_{(1)})_{st}\rho_N(x_{(2)})_{\sigma\tau}$.
-    Since $\Delta(xy)=\Delta(x)\Delta(y)$, expanding both tensors in pure
-    tensors and using the induction hypothesis gives
-    $\rho_{N+1}(xy)_{(s,\sigma),(t,\tau)}
-        =\sum_{(u,\upsilon)}\rho_{N+1}(x)_{(s,\sigma),(u,\upsilon)}
-        \rho_{N+1}(y)_{(u,\upsilon),(t,\tau)}$.
-    The empty chain gives the counit, which is not multiplicative in a weak
-    Hopf algebra, so the induction starts at one site.
+\begin{proof}\leanok
+    Expand $\rho_{N+1}(x)_{(s,\sigma),(t,\tau)}=\sum\phi(x_{(1)})_{st}\rho_N(x_{(2)})_{\sigma\tau}$ with
+    $\Delta(xy)=\Delta(x)\Delta(y)$. The induction starts at $\rho_1=\phi$, because the counit, for $N=0$, is
+    not multiplicative.
 \end{proof}
 
 \begin{definition}[Weak-Hopf representation with an integral]
@@ -138,21 +127,14 @@ No other weak-Hopf axiom is used.
         \label{eq:glm_wha_boundary_normalization}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_coalgebra_adjoint_boundary}
-    Adjoint closure is Lemma~\ref{thm:glm_coalgebra_adjoint_boundary}; the
-    same exchange of the two configurations in a coefficient product under the
-    involution of the dual gives $\rho_N(x^*)=\rho_N(x)^\dagger$. Taking
-    $x=1$ gives $Q_N^\dagger=Q_N$, and multiplicativity gives $Q_N^2=Q_N$ and
-    (for finite-dimensional $H$, where every $O^N_{T,X}=\rho_N(x)$)
-    $Q_N\rho_N(x)=\rho_N(x)=\rho_N(x)Q_N$. The counit axiom
-    $(\epsilon\otimes\mathrm{id})\Delta(x)=1\otimes x$ makes $\Delta$
-    injective. By multiplicativity, the left-hand side of
-    (\ref{eq:glm_wha_integral_normalization}) is
-    $\Delta(\sum\Omega_{(1)}T_\Omega(\Omega_{(2)}))$, hence
-    $\sum\Omega_{(1)}T_\Omega(\Omega_{(2)})=1$. Applying the multiplicative map
-    $\rho_N$ gives (\ref{eq:glm_wha_boundary_normalization}).
+    Adjoint closure is Lemma~\ref{thm:glm_coalgebra_adjoint_boundary}, and the same exchange of
+    configurations gives $\rho_N(x^*)=\rho_N(x)^\dagger$. By multiplicativity
+    $Q_N\rho_N(x)=\rho_N(x)=\rho_N(x)Q_N$; for finite-dimensional $H$ every $O^N_{T,X}$ is some $\rho_N(x)$.
+    In (\ref{eq:glm_wha_integral_normalization}) the left side is
+    $\Delta(\sum\Omega_{(1)}T_\Omega(\Omega_{(2)}))$, and $\Delta$ is injective by the counit axiom. Apply $\rho_N$ to
+    $\sum\Omega_{(1)}T_\Omega(\Omega_{(2)})=1$.
 \end{proof}
 
 \begin{definition}[Weak-Hopf average]
@@ -195,45 +177,23 @@ No other weak-Hopf axiom is used.
     every $n>0$ and $X\in\MN{D_A}$, $Q_n\psi^n_{A,X}=\psi^n_{A,X}$; hence
     $Q_nP_n=P_n$, with $P_n$ the projection onto $\mathcal S_A^n$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_wha_represented_coproduct_mul}
-    Write $\Gamma_m(Z)=\psi^m_{A,Z}$. Splitting off the first or the last
-    site,
-    \begin{align*}
-        \rho_{m+1}(x)_{(s,\sigma),(t,\tau)}
-         & =\sum\phi(x_{(1)})_{st}\rho_m(x_{(2)})_{\sigma\tau}, \\
-        \rho_{m+1}(x)_{(\sigma,s),(\tau,t)}
-         & =\sum\rho_m(x_{(1)})_{\sigma\tau}\phi(x_{(2)})_{st}.
-    \end{align*}
-    For $m>0$, Lemma~\ref{thm:glm_wha_represented_coproduct_mul} gives
-    $\rho_m(1)\rho_m(y)=\rho_m(y)$, so
-    $(I\otimes Q_m)Q_{m+1}=Q_{m+1}=(Q_m\otimes I)Q_{m+1}$. Fixing the first
-    or the last site of a vector fixed by $Q_{m+1}$ therefore gives a vector
-    fixed by $Q_m$.
-
-    Let $\mathcal F$ be the space of $Z\in\MN{D_A}$ with
-    $Q_m\Gamma_m(Z)=\Gamma_m(Z)$ for every $m>0$.
-    Since
+    Put $\Gamma_m(Z)=\psi^m_{A,Z}$. By Lemma~\ref{thm:glm_wha_represented_coproduct_mul}
+    $(I\otimes Q_m)Q_{m+1}=Q_{m+1}=(Q_m\otimes I)Q_{m+1}$, so fixing the first or the last site of a vector
+    fixed by $Q_{m+1}$ gives one fixed by $Q_m$. Since
     \begin{tnmath}
         \begin{align*}
             \Gamma_{m+1}(Z)(j\,\cdot\,) & = \tn[trace]{ Z & A : up=j & A & \cdots & A } = \Gamma_m(ZA^j), \\
             \Gamma_{m+1}(Z)(\,\cdot\,j) & = \tn[trace]{ A : up=j & Z & A & \cdots & A } = \Gamma_m(A^jZ),
         \end{align*}
     \end{tnmath}
-    the space $\mathcal F$ is closed under multiplication by each $A^j$ on either
-    side, hence by every word. By (\ref{eq:mps_block_injective}) the words of
-    length $L$ span $\MN{D_A}$, so $\mathcal F$ is a two-sided ideal.
+    and the words of length $L$ span $\MN{D_A}$, the $Z$ with $Q_m\Gamma_m(Z)=\Gamma_m(Z)$ for every $m>0$
+    form a two-sided ideal $\mathcal F$.
 
-    For $X\in\MN{D_A}$, compatibility with the boundary of the unit gives one
-    $Z$ with $Q_m\Gamma_m(X)=\Gamma_m(Z)$ for every $m>0$. As $Q_m^2=Q_m$,
-    $Z\in\mathcal F$, and $Q_1=I$ gives $\Gamma_1(Z)=\Gamma_1(X)$. If
-    $\mathcal F$ contains a nonzero matrix, it is all of $\MN{D_A}$ and
-    contains $X$. Otherwise $\Gamma_1(X)=\Gamma_1(Z)=0$ for every $X$, and
-    $\Gamma_{m+1}(Y)(j\sigma)=\Gamma_m(YA^j)(\sigma)$ shows that every
-    $\Gamma_m$ with $m>0$ vanishes. In both cases
-    $Q_n\Gamma_n(X)=\Gamma_n(X)$. Since $\mathcal S_A^n$ is the range of
-    $\Gamma_n$, $Q_nP_n=P_n$.
+    Compatibility gives $Z\in\mathcal F$ with $Q_m\Gamma_m(X)=\Gamma_m(Z)$ for every $m>0$, and
+    $\Gamma_1(Z)=\Gamma_1(X)$ as $Q_1=I$. If $\mathcal F\ne0$, it contains $X$. Otherwise $\Gamma_1=0$, and by
+    the display every $\Gamma_m=0$.
 \end{proof}
 
 \begin{theorem}[Weak-Hopf average of the support projection]
@@ -261,21 +221,16 @@ No other weak-Hopf axiom is used.
     $d^n>D_A^2$. Moreover $E_n(P_n)=P_n$ if and only if
     $Q_n\psi^n_{A,X}=\psi^n_{A,X}$ for every $X$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_wha_integral_normalization,thm:glm_boundary_parent_local,thm:glm_boundary_parent_nonzero,thm:glm_wha_represented_coproduct_mul}
-    Choose a finite expansion $\Delta(\Omega)=\sum_{j\in J}a_j\otimes b_j$.
-    Lemma~\ref{thm:glm_wha_integral_normalization} gives adjoint closure,
-    so Lemma~\ref{thm:glm_boundary_parent_local} makes $P_n$ commute with
-    every $\rho_n(x)$. With (\ref{eq:glm_wha_boundary_normalization}),
+    Let $\Delta(\Omega)=\sum_{j\in J}a_j\otimes b_j$ be a finite expansion. By
+    Lemmas~\ref{thm:glm_wha_integral_normalization} and~\ref{thm:glm_boundary_parent_local} $P_n$ commutes
+    with every $\rho_n(x)$, so (\ref{eq:glm_wha_boundary_normalization}) gives
     \begin{align*}
-        E_n(P_n)=\sum_{j\in J}\rho_n(a_j)\rho_n(T_\Omega(b_j))P_n=Q_nP_n.
+        E_n(P_n)=\sum_{j\in J}\rho_n(a_j)\rho_n(T_\Omega(b_j))P_n=Q_nP_n,
     \end{align*}
-    A product of commuting Hermitian projections is a Hermitian projection.
-    Every $O^n_{T,X}$ is some $\rho_n(x)$, which commutes with $P_n$ and with
-    $Q_n$. If $Q_nP_n=I$ then $P_n=Q_nP_nP_n=I$, against
-    Lemma~\ref{thm:glm_boundary_parent_nonzero}. The last assertion holds
-    because $\mathcal S_A^n$ consists of the vectors $\psi^n_{A,X}$.
+    which commutes with every $O^n_{T,X}$, some $\rho_n(x)$. If $Q_nP_n=I$ then $P_n=I$, against
+    Lemma~\ref{thm:glm_boundary_parent_nonzero}. For the last assertion, the $\psi^n_{A,X}$ form $\mathcal S_A^n$.
 \end{proof}
 
 \begin{lemma}[Weak-Hopf average of the canonical parent, one block]
@@ -319,16 +274,11 @@ No other weak-Hopf axiom is used.
     blocks of its Section~2; the two-site term is the case $n=2$
     \cite{gap:glm23_wha_parent_completion}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_wha_support_average_general}
-    By Theorem~\ref{thm:glm_wha_support_average_general} it is enough that
-    $Q_n$ fixes each $\psi^n_{A,X}$. Compatibility with the boundary of the
-    unit gives one $Z$ with $Q_n\psi^n_{A,X}=\psi^n_{A,Z}$ for all $n>0$. At
-    $n=1$ the unit is $Q_1=I$, so $\operatorname{tr}((Z-X)A^i)=0$ for every
-    $i$. Every word is a combination of letters, hence
-    $\operatorname{tr}((Z-X)A^{i_1}\cdots A^{i_n})=0$ and
-    $\psi^n_{A,Z}=\psi^n_{A,X}$.
+    By Theorem~\ref{thm:glm_wha_support_average_general} it is enough that $Q_n$ fixes $\psi^n_{A,X}$.
+    Compatibility gives one $Z$ with $Q_n\psi^n_{A,X}=\psi^n_{A,Z}$ for all $n>0$. As $Q_1=I$,
+    $\operatorname{tr}((Z-X)A^i)=0$ for every $i$, hence for every word, a combination of letters.
 \end{proof}
 
 \begin{theorem}[Blocks injective after blocking]
@@ -341,15 +291,11 @@ No other weak-Hopf axiom is used.
     block-diagonal matrices. If $Q_m\psi^m_{A,I}=\psi^m_{A,I}$ for every
     $m>0$, then $E_n(P_n)=P_n$ for every $n>0$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_wha_support_average_general,thm:glm_wha_unit_support}
-    Let $\mathcal F$ be the space of boundaries $Z$ with
-    $Q_m\psi^m_{A,Z}=\psi^m_{A,Z}$ for every $m>0$. As in the proof of
-    Lemma~\ref{thm:glm_wha_unit_support}, $\mathcal F$ is closed under right
-    multiplication by letters. It contains $I$, hence every word, hence every
-    block-diagonal matrix. The vector $\psi^n_{A,X}$ depends only on the
-    diagonal blocks of $X$.
+    By the proof of Lemma~\ref{thm:glm_wha_unit_support}, the $Z$ with
+    $Q_m\psi^m_{A,Z}=\psi^m_{A,Z}$ for every $m>0$ are closed under right multiplication by letters. They contain $I$,
+    hence every block-diagonal matrix, which gives all $\psi^n_{A,X}$.
 \end{proof}
 
 \begin{definition}[The weak Hopf algebra of a finite set]
@@ -386,19 +332,12 @@ No other weak-Hopf axiom is used.
     compatible state tensor that is $L$-block injective for some $L$,
     $\sum_k\rho_n(\delta_k)P_n\rho_n(\delta_k)=P_n$ for every $n>0$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_wha_parent_average}
-    Writing $x=\sum_kx_k\delta_k$ gives
-    $\Delta(x)=\sum_k\delta_k\otimes x_k\delta_k$, and
-    $\delta_k\delta_l=\delta_{kl}\delta_k$ gives multiplicativity and star
-    compatibility. Convolution of functionals is pointwise on the idempotents,
-    so $\psi$ is a faithful unital representation. Since
-    $\sum_k\delta_k\delta_k=1$, the identity
-    (\ref{eq:glm_wha_integral_normalization}) holds. The functional
-    $a\otimes b\mapsto a_0b_1$ vanishes on $\Delta(1)$ and equals $1$ on
-    $1\otimes1$. The last assertion is
-    Lemma~\ref{thm:glm_wha_parent_average}.
+    Multiplicativity and star compatibility come from $\delta_k\delta_l=\delta_{kl}\delta_k$, and
+    (\ref{eq:glm_wha_integral_normalization}) from $\sum_k\delta_k\delta_k=1$. Convolution is pointwise on
+    the idempotents, so $\psi$ is faithful and unital. The functional $a\otimes b\mapsto a_0b_1$ is $0$ on
+    $\Delta(1)$ and $1$ on $1\otimes1$. The last assertion is Lemma~\ref{thm:glm_wha_parent_average}.
 \end{proof}
 
 \begin{theorem}[The unit need not fix a block]
@@ -420,17 +359,13 @@ No other weak-Hopf axiom is used.
     hypothesis on the periodic vector in
     Theorem~\ref{thm:glm_wha_blocked_average} therefore cannot be dropped.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_wha_support_average_general}
-    For $n\geq1$, $\rho_n(x)$ sends $|0^n\rangle$, $|1^n\rangle$ and
-    $(|0\rangle+|1\rangle)^{\otimes n}$ to $x_0|0^n\rangle$, $x_1|1^n\rangle$
-    and $x_0|0^n\rangle+x_1|1^n\rangle$, which gives compatibility. The words
-    $00$, $11$ and $01$ take the values $(1,0,1)$, $(0,1,1)$ and $(0,0,1)$ on
-    the three blocks. For $n\geq2$ the unit changes
-    $(|0\rangle+|1\rangle)^{\otimes n}$, so
-    Theorem~\ref{thm:glm_wha_support_average_general} gives
-    $E_n(P_n)\neq P_n$.
+    For $n\geq1$, $\rho_n(x)$ sends $|0^n\rangle$, $|1^n\rangle$ and $(|0\rangle+|1\rangle)^{\otimes n}$ to
+    $x_0|0^n\rangle$, $x_1|1^n\rangle$ and $x_0|0^n\rangle+x_1|1^n\rangle$: this is compatibility. The words
+    $00$, $11$ and $01$ take the values $(1,0,1)$, $(0,1,1)$ and $(0,0,1)$ on the blocks. For $n\geq2$ the
+    unit changes $(|0\rangle+|1\rangle)^{\otimes n}$; use
+    Theorem~\ref{thm:glm_wha_support_average_general}.
 \end{proof}
 
 \begin{definition}[The Bell-pair weak Hopf algebra]
@@ -500,16 +435,13 @@ No other weak-Hopf axiom is used.
     \end{align*}
     where $p$ and $q$ range over pairs of indices.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:glm_wha_average}
-    All identities are linear, so take matrix units. Both iterated coproducts of
-    $e_{ij,kl}$ are
+    Both iterated coproducts of $e_{ij,kl}$ are
     \begin{tnmath}
-        \[ \frac1{r^2}\; \tn[upward, gap=.6]{ |i\rangle : up, down=none & \cup & & \cup & & |j\rangle : up, down=none \\ \langle k| : down, up=none & \cap & & \cap & & \langle l| : down, up=none }, \]
+        \[ \frac1{r^2}\; \tn[upward, gap=.6]{ |i\rangle : up, down=none & \cup & & \cup & & |j\rangle : up, down=none \\ \langle k| : down, up=none & \cap & & \cap & & \langle l| : down, up=none }. \]
     \end{tnmath}
-    and contracting the Kronecker deltas of $\epsilon$ gives the counit laws. The
-    coproduct is multiplicative, since a circle is $r$:
+    Since a circle is $r$,
     \begin{tnmath}
         \begin{align*}
             \Delta(e_{ij,kl})\,\Delta(e_{i'j',k'l'})
@@ -518,15 +450,12 @@ No other weak-Hopf axiom is used.
              & = \Delta(e_{ij,kl}\,e_{i'j',k'l'}).
         \end{align*}
     \end{tnmath}
-    The adjoint of $\Delta(e_{ij,kl})$ is its mirror image $\Delta(e_{kl,ij})$.
-    Convolution of functionals becomes the matrix product of the $\psi(f)$,
-    the counit is sent to the identity, and the entries of $\psi(f)$ are the
-    values of $f$ on the matrix units. Finally,
-    $\Delta(\Omega)=r^{-2}\sum_{p,q}e_{pq}\otimes e_{\bar p\bar q}$ with
-    $\overline{(i,a)}=(a,i)$, and $S(e_{\bar p\bar q})=e_{qp}$, so
-    $\sum\Omega_{(1)}S(\Omega_{(2)})=r^{-2}\sum_{p,q}e_{pp}=1$; multiplicativity
-    of $\Delta$ gives (\ref{eq:glm_wha_integral_normalization}), and the same
-    expansion computes $E_n$.
+    The adjoint of $\Delta(e_{ij,kl})$ is its mirror image. The entries of $\psi(f)$ are the values of $f$ on
+    the matrix units, and convolution becomes the matrix product. As
+    $\Delta(\Omega)=r^{-2}\sum_{p,q}e_{pq}\otimes e_{\bar p\bar q}$ with $\overline{(i,a)}=(a,i)$, and
+    $S(e_{\bar p\bar q})=e_{qp}$, this gives $E_n$ and
+    $\sum\Omega_{(1)}S(\Omega_{(2)})=r^{-2}\sum_{p,q}e_{pp}=1$, hence
+    (\ref{eq:glm_wha_integral_normalization}).
 \end{proof}
 
 \begin{definition}[The Bell-pair state tensor]
@@ -571,14 +500,11 @@ No other weak-Hopf axiom is used.
     \end{align*}
     the sum running over words $\tau$ of length $n+1$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_wha_represented_coproduct_mul}
-    At one site $\rho_1(e_{pq})=\phi(e_{pq})=|p\rangle\langle q|$. Every further
-    site applies $\Delta$, which by Definition~\ref{def:glm_wha_bell_pair}
-    inserts a pair in $u_p$, a pair in $u_q$ and a factor $r^{-1}$. For the
-    second identity, $\operatorname{tr}(YE_\tau)=\sum_{i,j}Y_{ji}u_{(i,j)}(\tau)$,
-    and between $u_q$ and $u_{(i,j)}$ there are $n$ circles:
+    At one site $\rho_1(e_{pq})=|p\rangle\langle q|$, and by Definition~\ref{def:glm_wha_bell_pair} every
+    further site inserts a pair in $u_p$, a pair in $u_q$ and a factor $r^{-1}$. For the second identity,
+    $\operatorname{tr}(YE_\tau)=\sum_{i,j}Y_{ji}u_{(i,j)}(\tau)$ and
     \begin{tnmath}
         \[ \sum_\tau u_{(k,l)}(\tau)\,u_{(i,j)}(\tau)
             = \tn[upward, gap=.6]{ \langle k| & \cap & & \cdots & \cap & & \langle l| \\ |i\rangle & \cup & & \cdots & \cup & & |j\rangle }
@@ -670,17 +596,11 @@ No other weak-Hopf axiom is used.
     $I-E_n(P_n)=I-P_n$ of Lemma~\ref{thm:glm_wha_parent_average} does not
     \cite{gap:glm23_wha_parent_completion}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_wha_bell_pair_represented,thm:glm_wha_bell_pair_compatible,thm:glm_wha_unit_support,thm:glm_wha_parent_average,thm:glm_wha_integral_normalization,thm:glm_boundary_parent_nonzero}
-    Each $u_p$ is the state with boundary $r^{n/2}E_{ji}$, so by
-    Lemma~\ref{thm:glm_wha_bell_pair_represented} the range of $Q_n$ lies in
-    the support and $P_nQ_n=Q_n$. Lemma~\ref{thm:glm_wha_unit_support}
-    gives $Q_nP_n=P_n$, and $Q_n=\rho_n(1^*)=Q_n^\dagger$ by
-    Lemma~\ref{thm:glm_wha_integral_normalization}. Taking adjoints,
-    $P_n=P_n^\dagger=(Q_nP_n)^\dagger=P_nQ_n=Q_n$. The identities
-    $E_n(P_n)=P_n$ and $E_n(I-P_n)=Q_n-P_n=0$ are
-    Lemma~\ref{thm:glm_wha_parent_average}. For $r\geq2$ and $n\geq2$ the
-    physical dimension $r^{2n}$ exceeds $r^2$, the square of the bond
-    dimension, so $I-P_n\neq0$ by Lemma~\ref{thm:glm_boundary_parent_nonzero}.
+    Each $u_p$ is the state with boundary $r^{n/2}E_{ji}$, so $P_nQ_n=Q_n$ by
+    Lemma~\ref{thm:glm_wha_bell_pair_represented}. As $Q_nP_n=P_n$ by Lemma~\ref{thm:glm_wha_unit_support} and
+    $Q_n=Q_n^\dagger$ by Lemma~\ref{thm:glm_wha_integral_normalization}, $P_n=(Q_nP_n)^\dagger=P_nQ_n=Q_n$. The
+    averages are Lemma~\ref{thm:glm_wha_parent_average}. For $r,n\geq2$, $d^n=r^{2n}>r^2=D_A^2$; use
+    Lemma~\ref{thm:glm_boundary_parent_nonzero}.
 \end{proof}

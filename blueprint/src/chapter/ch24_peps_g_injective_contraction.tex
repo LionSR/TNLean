@@ -106,24 +106,20 @@ $\mathcal{P}$ from the virtual to the physical system.
 \end{lemma}
 
 \begin{proof}\leanok
-    Invariance of $A$ gives
-    $\mathcal{P}(A)(\sigma_A(g)x\otimes f)=\mathcal{P}(A)(x\otimes\tau^*(g^{-1})f)$
-    and similarly for $B$, so acting with $\sigma_A(g)\otimes\sigma_B(g)$ on
-    the virtual system of $C$ acts with $\tau^*(g^{-1})\otimes\tau(g^{-1})$
-    on $\omega$, which leaves it invariant by
-    Lemma~\ref{lem:peps_link_contraction}. For the left inverse, insert
+    Invariance of $A$ gives $\mathcal{P}(A)(\sigma_A(g)x\otimes f)=\mathcal{P}(A)(x\otimes\tau^*(g^{-1})f)$, similarly
+    for $B$, so $\sigma_A(g)\otimes\sigma_B(g)$ acts on $C$ as $\tau^*(g^{-1})\otimes\tau(g^{-1})$ on $\omega$, which is
+    invariant (Lemma~\ref{lem:peps_link_contraction}). By the same lemma, with
     $L_A\mathcal{P}(A)=\frac{1}{|G|}\sum_g\sigma_A(g)\otimes\tau^*(g)$ and
-    $L_B\mathcal{P}(B)=\frac{1}{|G|}\sum_h\tau(h)\otimes\sigma_B(h)$:
+    $L_B\mathcal{P}(B)=\frac{1}{|G|}\sum_h\tau(h)\otimes\sigma_B(h)$,
     \begin{tnmath}
         \begin{align*}
             |G|\; \tn[gap=.62]{ | & \ulcorner & \Delta & \urcorner & | \\ L_A & & & L_B & \\ \mathcal P(A) & & & \mathcal P(B) & \\ x & \llcorner & - & \lrcorner & y }
             &= \frac1{|G|}\sum_{g,h} \tn[trace]{ U_{g^{-1}} & \Delta & U_h }\; \tn[gap=.62]{ \sigma_A(g) & \sigma_B(h) \\ x & y } \\
-            &= \frac1{|G|}\sum_g \tn[gap=.62]{ \sigma_A(g) & \sigma_B(g) \\ x & y }
+            &= \frac1{|G|}\sum_g \tn[gap=.62]{ \sigma_A(g) & \sigma_B(g) \\ x & y }.
         \end{align*}
     \end{tnmath}
-    by Lemma~\ref{lem:peps_link_contraction}. Lemma~\ref{thm:peps_g_injective_left_inverse}
-    turns invariance and the left inverse into $G$-injectivity, and
-    Lemma~\cite[``Tensor products of semi-regular representations'']{QICLean2026Blueprint} gives the last claim.
+    Use Lemma~\ref{thm:peps_g_injective_left_inverse}; the last claim is
+    Lemma~\cite[``Tensor products of semi-regular representations'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Contracting legs of a connected block]%
@@ -273,13 +269,9 @@ $\mathcal{P}(A^\dagger)\ket{i}=(A^i)^\dagger$ under the identification above
 \end{lemma}
 
 \begin{proof}\leanok
-    Unitarity gives $\langle\rho(g)x,y\rangle
-        =\langle x,\rho(g^{-1})y\rangle$; averaging and replacing $g$ by
-    $g^{-1}$ proves self-adjointness. Since $T\Pi_\rho=T$, the restricted
-    inner-product identity gives
-    $\langle Tx,Ty\rangle=c\langle x,\Pi_\rho y\rangle$, which is equivalent
-    to the adjoint identity. Conversely, applying the identity to invariant
-    vectors, on which $\Pi_\rho$ is the identity, recovers the inner-product relation.
+    Unitarity gives $\langle\rho(g)x,y\rangle=\langle x,\rho(g^{-1})y\rangle$; average over $g$. As $T\Pi_\rho=T$, the
+    inner-product relation says $\langle Tx,Ty\rangle=c\langle x,\Pi_\rho y\rangle$ for all $x,y$, which is the adjoint
+    identity.
 \end{proof}
 
 In two dimensions the concatenation contracts the right leg of a tensor $A$,
@@ -329,29 +321,17 @@ contracted tensor is
 
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_concatenation,thm:peps_isometric_adjoint,lem:peps_regular_left_inverse}
-    Since $\sigma_{A}$, $\sigma_{B}$, $L$, and $L^{*}$ are unitary in the
-    chosen bases, Lemma~\ref{thm:peps_isometric_adjoint} translates
-    $G$-isometry of $A$ and $B$ into
-    $\mathcal{P}(A)^{\dagger}\mathcal{P}(A)=c_{A}\Pi_{\sigma_{A}\otimes L^{*}}$
-    and
-    $\mathcal{P}(B)^{\dagger}\mathcal{P}(B)=c_{B}\Pi_{L\otimes\sigma_{B}}$,
-    providing left inverses $c_{A}^{-1}\mathcal{P}(A)^{\dagger}$ and
-    $c_{B}^{-1}\mathcal{P}(B)^{\dagger}$. The link is contracted in an orthonormal basis, so
-    $\mathcal{P}(C)^{\dagger}$ is the direct contraction of
-    $\mathcal{P}(A)^{\dagger}$ and $\mathcal{P}(B)^{\dagger}$, and so is, by Lemma~\ref{lem:peps_regular_left_inverse},
-    the left inverse of Lemma~\ref{thm:peps_g_injective_concatenation}. With $A$ and $B$ for $\mathcal P(A)$ and
-    $\mathcal P(B)$,
+    By Lemma~\ref{thm:peps_isometric_adjoint},
+    $\mathcal{P}(A)^{\dagger}\mathcal{P}(A)=c_{A}\Pi_{\sigma_{A}\otimes L^{*}}$ and
+    $\mathcal{P}(B)^{\dagger}\mathcal{P}(B)=c_{B}\Pi_{L\otimes\sigma_{B}}$, so $c_{A}^{-1}\mathcal{P}(A)^{\dagger}$ and
+    $c_{B}^{-1}\mathcal{P}(B)^{\dagger}$ are left inverses. In an orthonormal basis of the link they contract to
+    $(c_Ac_B)^{-1}\mathcal{P}(C)^{\dagger}$, by Lemma~\ref{lem:peps_regular_left_inverse} the left inverse of
+    Lemma~\ref{thm:peps_g_injective_concatenation}. With $A$ and $B$ for $\mathcal P(A)$ and $\mathcal P(B)$,
     \begin{tnmath}
         \[ \tn[gap=.7]{ | & \ulcorner & \urcorner & | \\ A^\dagger : isometry, gray, wide=2 & & B^\dagger : isometry, blue, wide=2 & \\ A : coisometry, gray, wide=2 & & B : coisometry, blue, wide=2 & \\ | & \llcorner & \lrcorner & | }
             = \frac{c_Ac_B}{|G|}\sum_g \tn[gap=.62]{ \sigma_A(g) & \sigma_B(g) }\,. \]
     \end{tnmath}
-    Since invariance of $C$ under $\sigma_{A}\otimes\sigma_{B}$ follows
-    from Lemma~\ref{thm:peps_g_injective_concatenation},
-    Lemma~\ref{thm:peps_isometric_adjoint} concludes that $C$ is
-    $G$-isometric with constant $c_{A}c_{B}$.
-    For two four-leg regular PEPS tensors, every uncontracted leg carries
-    $L$ or $L^{*}$, so unitarity of $\sigma_{A}$ and $\sigma_{B}$ follows
-    from Lemma~\ref{thm:peps_isometric_adjoint}.
+    On four-leg regular tensors $\sigma_{A}$ and $\sigma_{B}$ are products of $L$ and $L^{*}$, hence unitary.
 \end{proof}
 
 \begin{lemma}[Stability of isometry under concatenation of matrix product tensors]%
@@ -371,12 +351,9 @@ contracted tensor is
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_regular_left_inverse} the left inverse built from
-    $c_A^{-1}\mathcal{P}(A^\dagger)$ and $c_B^{-1}\mathcal{P}(B^\dagger)$ sends
-    $\ket{i,j}$ to $(c_Ac_B)^{-1}(B^j)^\dagger(A^i)^\dagger
-        =(c_Ac_B)^{-1}(A^iB^j)^\dagger$, and by
-    Lemma~\ref{thm:peps_mps_g_injective_concatenation} it is a left
-    inverse of $\mathcal{P}(C)$. Invariance of $C$ holds as for
-    $G$-injective tensors.
+    By Lemma~\ref{lem:peps_regular_left_inverse} the left inverse built from $c_A^{-1}\mathcal{P}(A^\dagger)$ and
+    $c_B^{-1}\mathcal{P}(B^\dagger)$ sends $\ket{i,j}$ to
+    $(c_Ac_B)^{-1}(B^j)^\dagger(A^i)^\dagger=(c_Ac_B)^{-1}(A^iB^j)^\dagger$; use
+    Lemma~\ref{thm:peps_mps_g_injective_concatenation}.
 \end{proof}
 

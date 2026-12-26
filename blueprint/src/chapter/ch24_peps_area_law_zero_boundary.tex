@@ -22,9 +22,8 @@ no crossing edge and treats the degenerate cases recorded before that lemma.
 \end{lemma}
 
 \begin{proof}\leanok
-    A walk inside the domain cannot pass from $A$ to its complement without
-    traversing an edge of $\partial_\Lambda A$, and any two sites of a support
-    are joined by such a walk. Adjacent sites lie in the same component.
+    Two sites of a support are joined by a walk in the domain, which leaves $A$ only through an edge of $\partial_\Lambda A$.
+    Adjacent sites lie in one component.
 \end{proof}
 
 \begin{lemma}[A cut with no crossing edge]
@@ -59,11 +58,7 @@ no crossing edge and treats the degenerate cases recorded before that lemma.
 
 \begin{proof}\leanok
     \uses{lem:zero_entropy_cut,thm:area_law_zero_boundary,thm:area_law_support_components,thm:chain_entropy_dim_one}
-    For $R=0$ every support is a single site and so is never split by a cut,
-    so Lemma~\ref{lem:zero_entropy_cut} applies.
-    For $q=1$ or $\Lambda=\varnothing$ the regional Hilbert space is
-    one-dimensional, and a unit-trace state on it has zero entropy. A union of
-    connected components has no crossing edge by
-    Lemma~\ref{thm:area_law_support_components}, so
-    Lemma~\ref{thm:area_law_zero_boundary} applies.
+    For $R=0$ supports are single sites, never split (Lemma~\ref{lem:zero_entropy_cut}). For $q=1$ or $\Lambda=\varnothing$ the
+    regional Hilbert space is one-dimensional. For components use Lemmas~\ref{thm:area_law_support_components}
+    and~\ref{thm:area_law_zero_boundary}.
 \end{proof}

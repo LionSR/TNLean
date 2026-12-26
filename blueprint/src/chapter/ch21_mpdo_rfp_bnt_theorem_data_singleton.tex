@@ -46,7 +46,6 @@
 \begin{lemma}[Positive physical trace and non-Hermitian Bell similarity]%
     \label{lem:mpdo_bond_two_singleton_nonunitary_deformation}
     \lean{MPOTensor.BondTwoSingletonGramBoundary.singletonTensor_isInjective}
-    \lean{MPOTensor.BondTwoSingletonGramBoundary.singletonTensor_isNormal}
     \lean{MPOTensor.BondTwoSingletonGramBoundary.physTraceTransfer_singletonTensor}
     \lean{MPOTensor.BondTwoSingletonGramBoundary.terminalJ_posSemidef}
     \lean{MPOTensor.BondTwoSingletonGramBoundary.bellProjector_posSemidef}
@@ -63,7 +62,7 @@
     \lean{MPOTensor.BondTwoSingletonGramBoundary.deformedCompanionBell_not_isHermitian}
     \leanok
     \uses{def:mpdo_bond_two_singleton_deformation}
-    The tensor $A$ is injective and proportional to a normal tensor. The matrix $X$
+    The tensor $A$ is injective. The matrix $X$
     is invertible but not unitary, and $A$ and $B$ generate the same matrix
     product vectors at every positive length. Their physical traces satisfy
     \begin{align}
@@ -78,12 +77,9 @@
 
 \begin{proof}\leanok
     \uses{def:mpdo_bond_two_singleton_deformation}
-    The four diagonal physical letters of $A$ are the matrix units, so $A$ is
-    injective. Similarity preserves every cyclic contraction. Direct
-    multiplication gives $XJ=JX$, hence $J_X=J\succeq0$, whereas
-    $X^\dagger X\ne\Id$. In the Bell calculation, the $(00,01)$ and
-    $(01,00)$ entries of the real matrix $P_X$ are unequal, so $P_X$ is not
-    Hermitian.
+    The four diagonal physical letters of $A$ are the matrix units, so $A$ is injective. Similarity preserves
+    cyclic contractions, $XJ=JX$ gives $J_X=J\succeq0$, and $X^\dagger X\ne\Id$. The $(00,01)$ and $(01,00)$
+    entries of the real matrix $P_X$ differ.
 \end{proof}
 
 \begin{lemma}[Physical-trace and Bell Hermiticity force a scalar Gram matrix]%
@@ -107,11 +103,8 @@
 
 \begin{proof}\leanok
     \uses{def:mpdo_bond_two_singleton_deformation}
-    Put $G=Y^\dagger Y$, which is positive definite. Hermiticity of
-    $YJY^{-1}$ gives $GJ=JG$. Hermiticity of the Bell similarity gives
-    $G_{00}G_{01}+G_{10}G_{11}=0$. The commutator identity implies
-    $G_{01}=G_{10}$ and $G_{00}=G_{11}$. Since $G_{00}>0$, the remaining
-    equation forces $G_{01}=G_{10}=0$, and therefore $G=G_{00}\Id$.
+    Let $G=Y^\dagger Y>0$. The two conditions give $GJ=JG$, hence $G_{01}=G_{10}$ and $G_{00}=G_{11}$, and
+    $G_{00}G_{01}+G_{10}G_{11}=0$. As $G_{00}>0$, $G_{01}=G_{10}=0$ and $G=G_{00}\Id$.
 \end{proof}
 
 \subsection{A physical MPDO with a single vertical BNT element}

@@ -27,11 +27,8 @@
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    A site of $C_{k,z}$ inside a union belongs to some $S_a$, whereas a site
-    outside the union lies outside every $S_a$, so $C_{k,z}$ is mixed for $S_a$.
-    For $S\setminus U$, a site inside $S\setminus U$ lies in $S$ and outside
-    $U$, while a site outside $S\setminus U$ either lies outside $S$ or belongs
-    to $U$; hence $C_{k,z}$ is mixed for either $S$ or $U$.
+    A square mixed for a union is mixed for any $S_a$ that it meets. If it is mixed neither for $S$ nor for $U$,
+    then $S\setminus U$ contains all or none of its sites.
 \end{proof}
 
 \begin{lemma}[Row displacement under integer dilation]
@@ -49,13 +46,9 @@
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The four pairs of integer supporting inequalities describe the rows of
-    $S_a$. Since their slopes lie in $\{-1,0,1\}$, clamping $x$ into a nonempty
-    row $z$ shifts the horizontal coordinate by at most $d$. For the dilated
-    piece $(S_a)_j$, first clamp the source row of $S_a$ into the window of
-    radius $j$ around $z$; because the nonempty rows of $S_a$ form a
-    consecutive interval, this row is nonempty. Applying the undilated estimate
-    and clamping the horizontal coordinate within radius $j$ yields $(w,z)$.
+    The slopes of the strips lie in $\{-1,0,1\}$, so clamping $x$ into a nonempty row $z$ of $S_a$ moves it by at
+    most $d$. For $(S_a)_j$ first clamp the source row into the window of radius $j$ around $z$; it stays nonempty, as
+    the nonempty rows of $S_a$ are consecutive. Apply the first estimate to it, then clamp $x$ within radius $j$.
 \end{proof}
 
 \begin{lemma}[Mixed squares of one dilated piece]
@@ -73,19 +66,13 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_template_dilated_row_displacement}
-    In an interior block of $u$ rows, every row of $(S_a)_j$ is nonempty.
-    Moving an inside site and the two endpoints of a reference row by at most $u$
-    shows that any mixed square has column index within $2$ of an endpoint's
-    column index, leaving at most $10$ columns in each interior row block.
-    In the first and last occupied row blocks, every mixed square meets the
-    bounding box of $(S_a)_j$. If $N_x$ and $N_y$ denote the numbers of column
-    and row blocks meeting this bounding box, then
+    Over an interior block of $u$ rows the ends of the rows of $(S_a)_j$ move by at most $u$, so mixed squares lie within $2$
+    columns of an end of one row: at most $10$ columns. With $N_x$ column and $N_y$ row blocks that meet the bounding box, the two
+    extreme blocks add $2N_x$:
     \begin{align*}
-        |M_k((S_a)_j)| & \le2N_x+10N_y, \\
-        uN_x,\ uN_y    & \le2s_0+2j+2u,
+    |M_k((S_a)_j)| & \le2N_x+10N_y, \\
+    uN_x,\ uN_y & \le2s_0+2j+2u.
     \end{align*}
-    which gives the stated bound (and when $S_a$ is empty, $M_k((S_a)_j)$ is
-    empty).
 \end{proof}
 
 \begin{lemma}[Mixed squares of a template and its shell]
@@ -109,10 +96,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_template_piece_mixed_count,thm:area_law_mixed_dyadic_boolean}
-    Integer dilation commutes with the finite union of sampled
-    pieces. Summing the single-piece mixed-square bounds and using
-    $24N_0(s_0+1)\le n$ gives the bounds for $T$ and $T_j$; the bound for
-    $T_j\setminus T$ follows by subadditivity.
+    Dilation commutes with unions. Sum the single-piece bounds, with $24N_0(s_0+1)\le n$, and use subadditivity
+    for the shell.
 \end{proof}
 
 \begin{lemma}[Selected shell squares below the cap]
@@ -126,10 +111,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_capped_mixed_parents,thm:area_law_template_shell_mixed_count}
-    Each selected square at level $k<K$ has a mixed parent at level $k+1$, and
-    each parent has four children, so $uN_k\le2(2u)|M_{k+1}(T_j\setminus T)|$.
-    The shell mixed-square bound and $24N_0u\le n$ give
-    $uN_k\le2(3n+96N_0u)\le14n$.
+    A selected square below the cap has a mixed parent, with four children. As $24N_0u\le n$,
+    $uN_k\le2(2u)|M_{k+1}(T_j\setminus T)|\le2(3n+96N_0u)\le14n$.
 \end{proof}
 
 \begin{lemma}[Selected core squares at and below the cap]
@@ -150,14 +133,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_template_area,thm:area_law_capped_dyadic_partition,thm:area_law_capped_mixed_parents,thm:area_law_template_shell_mixed_count}
-    The selected squares at the cap $K$ are pairwise disjoint inside $T$, so
-    $4^K N_K\le |T|\le9ns_0\le18n2^K$.
-    For $k<K$, every selected square has a mixed parent with four children, and
-    $2^{k+1}\le2^K\le s_0$, so
+    At the cap the squares are disjoint in $T$, so $4^K N_K\le |T|\le9ns_0\le18n2^K$. For $k<K$ they have mixed
+    parents with four children, and
     \begin{align*}
         2^k N_k
          & \le2\bigl(2^{k+1}|M_{k+1}(T)|\bigr)   \\
          & \le2\bigl(n+24N_0 2^{k+1}\bigr)\le4n,
     \end{align*}
-    using $24N_0s_0\le n$.
+    as $24N_0s_0\le n$.
 \end{proof}

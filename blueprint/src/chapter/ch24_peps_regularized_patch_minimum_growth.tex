@@ -33,17 +33,12 @@ must verify.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_actual_patch_minimum_log_derivative,cor:peps_regularized_patch_log_minimum_continuous,thm:peps_regularized_patch_log_minimum,thm:peps_regularized_patch_minimum,cor:peps_regularized_patch_exp_bounds}
-    Write $g(r)=\log N(r)$. At each $r\in[R_0,R)$, an attained minimizing tuple
-    $x$ defines a smooth branch $\log F_x$ that touches $g$ at $r$, satisfies
-    $g\le\log F_x$ across the interval, and has derivative at $r$ bounded by
-    $\sum_j(a_j/2)(1/4)=\kappa/8$.
-    Applying the comparison principle for a continuous lower envelope to these
-    contacting branches gives
+    Let $g=\log N$. A minimizer at $r\in[R_0,R)$ gives a smooth branch $\log F_x\ge g$ that touches $g$ at $r$
+    with derivative at most $\sum_j(a_j/2)(1/4)=\kappa/8$. By the comparison principle for lower envelopes
     \begin{align*}
         g(R) & \le g(R_0)+\frac{\kappa}{8}(R-R_0).
     \end{align*}
-    Combining this bound with the initial estimate $g(R_0)\le\kappa R_0/2$ and
-    using $\kappa R_0\ge0$ yields
+    As $g(R_0)\le\kappa R_0/2$,
     \begin{align*}
         g(R) & \le\frac{\kappa R}{8}+\frac{3\kappa R_0}{8}
         \le\frac{\kappa}{2}\left(R_0+\frac R4\right).
@@ -72,10 +67,6 @@ must verify.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_actual_patch_regulator_trace,thm:peps_patch_minimum_growth_regulator}
-    Because $R_0\ge0$ and both the entropy bound $S(\sigma_j)\le C(1+u)$ and the
-    trace-norm bound $\|\rho_j(r,x)-\sigma_j\|_1\le\tfrac1{16}$ hold at every
-    $r\in[R_0,R)$, the regulator trace estimate gives
-    $\operatorname{Re}\tr T_j(r,x)\le\tfrac14$ for each minimizing tuple $x$
-    and index $j$. Applying Lemma~\ref{thm:peps_patch_minimum_growth_regulator}
-    with $R_0=(16C+\log8)(1+u)$ then yields the stated bound.
+    The regulator trace estimate gives $\operatorname{Re}\tr T_j(r,x)\le\tfrac14$ on $[R_0,R)$. Apply
+    Lemma~\ref{thm:peps_patch_minimum_growth_regulator}.
 \end{proof}

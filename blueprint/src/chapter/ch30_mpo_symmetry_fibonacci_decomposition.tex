@@ -31,22 +31,13 @@
     % Source anchor: arXiv:2203.12563, lines 564--565 and 1991--1993.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:asymex_fib_anomaly_nim}
-    The diagonal equations give $T_{xx}\in\{0,1\}$ and
-    $\sum_{z\ne x}T_{xz}T_{zx}=1$, so $x$ has a unique partner $y\ne x$
-    with $T_{xy}=T_{yx}=1$. For $z\notin\{x,y\}$,
-    $T_{xz}T_{zx}=0$ and the $(z,x)$ equation gives $T_{zy}\leq T_{zx}$.
-    Hence $T_{xz}T_{zy}=0$, and the $(x,y)$ equation reduces to
-    $T_{xx}+T_{yy}=1$. Orienting the pair by $T_{xx}=0$ and $T_{yy}=1$,
-    the $(x,z)$ and $(y,z)$ equations imply
-    $T_{yz}\leq T_{xz}$ and $T_{xz}+T_{yz}\leq T_{yz}$, respectively;
-    hence $T_{xz}=T_{yz}=0$. The partner operation is an involution,
-    because $x$ is the only possible partner of $y$. Its pairs partition
-    $K$, proving (\ref{eq:mpo_fibonacci_direct_sum}). In a unital
-    Fibonacci representation the fusion relation at $a=b=\tau$ is
-    precisely $T^2=I+T$.
+    The diagonal equations give $T_{xx}\in\{0,1\}$ and $\sum_{z\ne x}T_{xz}T_{zx}=1$, so $x$ has a unique partner $y\ne x$
+    with $T_{xy}=T_{yx}=1$. For $z\notin\{x,y\}$, $T_{xz}T_{zx}=0$ and the $(z,x)$ equation gives $T_{zy}\leq T_{zx}$, so
+    $T_{xz}T_{zy}=0$, and the $(x,y)$ equation is $T_{xx}+T_{yy}=1$. If $T_{xx}=0$, $T_{yy}=1$, the $(x,z)$ and $(y,z)$
+    equations give $T_{yz}\leq T_{xz}$ and $T_{xz}+T_{yz}\leq T_{yz}$, so $T_{xz}=T_{yz}=0$. The partner of $y$ is $x$, so the
+    pairs partition $K$. The fusion relation for $\tau\times\tau$ is $T^2=I+T$.
 \end{proof}
 
 \begin{lemma}[Finite normal families with Fibonacci symmetry]%
@@ -78,15 +69,10 @@
     % This theorem classifies multiplicities, not the gauge classes of L-symbols.
 \end{lemma}
 
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:mpo_symmetric_nimrep,thm:mpo_symmetry_fibonacci_decomposition}
-    \leanok
-    By Theorem~\ref{thm:mpo_symmetric_nimrep} the coefficients are natural
-    numbers and form a representation of the fusion ring. Linear independence
-    at $N_0$, where $O_1^{(N_0)}$ fixes the vectors, gives
-    $M_{1,x}^y=\delta_{xy}$, and
-    Lemma~\ref{thm:mpo_symmetry_fibonacci_decomposition} gives
-    (\ref{eq:mpo_fibonacci_normal_sum}).
+    By Theorem~\ref{thm:mpo_symmetric_nimrep} the coefficients are natural numbers and represent the fusion ring, with
+    $M_{1,x}^y=\delta_{xy}$ by independence at $N_0$. Apply Lemma~\ref{thm:mpo_symmetry_fibonacci_decomposition}.
 \end{proof}
 
 \begin{lemma}[The indecomposable Fibonacci action]%
@@ -233,10 +219,8 @@
     multiplicity spaces.
 \end{lemma}
 \begin{proof}\leanok
-    The reciprocal channel factors preserve retractions and letter
-    reconstruction. Computed over $\mathbb{Z}[\sigma]$ and carried to
-    $\mathbb{C}$, the contractions of the action trees
-    (Definition~\ref{def:glm_boundary_action_l_matrix}) are
+    Reciprocal factors keep the decompositions exact. Over $\mathbb{Z}[\sigma]$, the action trees
+    (Definition~\ref{def:glm_boundary_action_l_matrix}) contract to
     \begin{tnmath}
         \begin{align*}
             \tn{ V_{az}^{y,i} : split, violet, tall=3, right_1[orange] & - : orange & \widehat W_{ab}^{c,\mu} : fuse, violet, bond[orange] & \widehat V_{cx}^{y,k} : fuse, violet, tall=3, left_1[orange] \\ & V_{bx}^{z,j} : split, violet, right_1[orange] & & \\ & & - & }
@@ -245,12 +229,8 @@
              & = [F^{abx}_{y}]_{c,\mu k}^{z,ji}\, \tn{ - },
         \end{align*}
     \end{tnmath}
-    and they vanish between distinct final state blocks $y\neq y'$. The
-    left-associated fusion analysis and the right-associated fusion synthesis
-    on the same labels,
+    and to zero between final state blocks $y\neq y'$. The fusion trees give the same number,
     $V_{L,abx}^{c\mu;yk}\,W_{R,abx}^{zj;yi}
-            =[F^{abx}_{y}]_{c,\mu k}^{z,ji}\,I_{\chi_y}$, give the same number.
-    Normalized traces give $L_{abx}^{y}$ and $F^{abx}_{y}$, which therefore
-    agree with the left and right multiplicity indices exchanged, and
-    multiplying the coefficient matrices gives both inverse identities.
+    =[F^{abx}_{y}]_{c,\mu k}^{z,ji}\,I_{\chi_y}$, so $L_{abx}^{y}$ and $F^{abx}_{y}$ agree up to exchanging left and
+    right multiplicity indices. Multiply the coefficient matrices for the inverse identities.
 \end{proof}

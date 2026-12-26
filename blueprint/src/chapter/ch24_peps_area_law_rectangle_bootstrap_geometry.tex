@@ -58,17 +58,10 @@ is $A\cap Q$, which may be empty. The geometry below enters the proof of \cite[P
         \[ \graph[gap=1.1]{ \wire (2.5,2.5)..(7.5,3.5) : red, heavy \\ \wire (.5,.5)..(9.5,5.5) : blue, heavy \\ : point, red, size=.45 \at (x,3) \for x=4..7 \\ : point, blue, size=.45 \at (x,y) \for x=1..9, y=1..5 \where (x+y>6 or x>3) and (y!=3 or x>7) \\ : point, size=.35 \at (x,y) \for x=1..19, y=0..6 \where (x+y>6 or x>3) and (x>9 or y<1 or y>5) \\ \wire (16.5,-.6), (16.5,6.6) : heavy \\ Q : text \at (1.9,3) \\ Q^{+2} : note, left \on (.5,1.5) \\ A : note, above \on (12,6.3) \\ "$\Lambda\setminus A$" : note, above \on (18.2,6.3) } \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The lower-left corner belongs to $T$, and the product cardinality
-    gives $|T|\leq s^2\leq n^2$ independently of aspect ratio.
-    For $1\leq r\leq L\leq s$, the native rectangle layer bound gives
-    $|T_r\setminus T_{r-1}|\leq4(s+2r)\leq12s\leq n$.
-    The rounded-clearance theorem gives $1\leq L\leq s$,
-    $D_0L+L\leq D_0s$, and $2L+10r_0\leq D_0s$ at one threshold
-    uniform in $D_0$, and combining its last inequality with the assumed
-    weak safety gives the strict clearance.
-    The support count bounds the number of labels with a given anchor.
-    The sites of depth at most $j$ from $T$ are those of the dilation $Q^{+j}$, which gives the three regions.
+\begin{proof}\leanok
+    First, $|T|\leq s^2\leq n^2$ and, for $1\leq r\leq L\leq s$, $|T_r\setminus T_{r-1}|\leq4(s+2r)\leq12s\leq n$. The
+    rounded-clearance theorem gives $1\leq L\leq s$, $D_0L+L\leq D_0s$, and
+    $2L+10r_0\leq D_0s<\operatorname{dist}_\infty(t,z)$, at a threshold uniform in $D_0$. The support count bounds the labels
+    at an anchor. The sites of depth $\le j$ form $Q^{+j}$.
 \end{proof}
 

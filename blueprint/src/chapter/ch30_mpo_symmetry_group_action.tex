@@ -23,15 +23,10 @@
     % Source anchor: arXiv:2203.12563v3, REsubmission.tex, line 683.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_invertible_labels}
-    The nonnegative integer matrices $M_g$ and $M_{g^{-1}}$ are mutual
-    inverses, so $M_g$ is a permutation matrix,
-    $M_{g,x}^y=\delta_{y,\pi_g(x)}$, and it determines $\pi_g$. The unit
-    identity gives $\pi_e(x)=x$, and multiplication gives
-    $M_{gh,x}^{\pi_g(\pi_h(x))}=1$, that is
-    $\pi_{gh}(x)=\pi_g(\pi_h(x))$.
+    The nonnegative integer matrices $M_g$ and $M_{g^{-1}}$ are mutual inverses, so $M_{g,x}^y=\delta_{y,\pi_g(x)}$ for a
+    permutation $\pi_g$. The hypotheses give $\pi_e(x)=x$ and $\pi_{gh}(x)=\pi_g(\pi_h(x))$.
 \end{proof}
 
 \begin{corollary}[Coherent permutation of symmetric periodic vectors]%
@@ -62,14 +57,9 @@
     % line 683 and lines 1062--1064. Periodic-boundary statement only.
 \end{corollary}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_symmetric_nimrep,thm:mpo_symmetry_group_action,thm:mpo_invertible_labels}
-    The symmetry coefficients are nonnegative integers and satisfy the
-    multiplication law by Theorem~\ref{thm:mpo_symmetric_nimrep}.
-    Since $O_e^{(N)}$ fixes every block vector, $M_{e,x}^y=\delta_{y,x}$ as
-    in Lemma~\ref{thm:mpo_invertible_labels}.
-    Lemma~\ref{thm:mpo_symmetry_group_action} gives the group action, and its
-    coefficients turn (\ref{eq:mpo_group_periodic_coefficients}) into
-    (\ref{eq:mpo_group_periodic_action}).
+    By Theorem~\ref{thm:mpo_symmetric_nimrep} the coefficients are nonnegative integers and multiplicative, and
+    $M_{e,x}^y=\delta_{y,x}$ as in Lemma~\ref{thm:mpo_invertible_labels}. Apply Lemma~\ref{thm:mpo_symmetry_group_action}
+    to (\ref{eq:mpo_group_periodic_coefficients}).
 \end{proof}

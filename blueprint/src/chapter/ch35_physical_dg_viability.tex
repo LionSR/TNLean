@@ -51,18 +51,10 @@ with the interval factor first.
     to the full ground space and the restriction $\delta<1$ of
     \cite{gap:alvv16_spectral_projector_boundary}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:short_actual_region_improving_family,thm:inward_effective_cuts,thm:five_region_dg_cluster_parameters,thm:actual_clipped_polynomial_family,thm:physical_dg_collar_budget}
-    The two distinct spectral values imply $q\ge2$. Replace the gap lower
-    bound by $g=\min(\gamma,1)$ without changing $H$ or $G$.
-    Choose the universal scalar constant used for the five-region cluster.
-    If $|J|\le4\ell$, take $T=G$ and apply the short-region matrix-unit
-    family; this also covers an empty interval.
-    Otherwise move the two cuts inward by at most $\ell$ each, leaving an
-    interval $J_0\subseteq J$ with at most $2\ell$ removed sites. For $\ell=2$, $L=13$ and
-    $J=\{1,\ldots,12\}$ this is $J_0=\{2,\ldots,10\}$, whose ends lie in the two collars of the
-    five regions
+    If $|J|\le4\ell$, take $T=G$ and the matrix units. Otherwise move each cut inward by at most $\ell$ into a collar, to
+    $J_0\subseteq J$; for $\ell=2$, $L=13$, $J=\{1,\ldots,12\}$ and $J_0=\{2,\ldots,10\}$ the five regions are
     \begin{tnmath}
         \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..13 \\
                 0 : region, blue, label=below \on (1,1)..(1,1) \\ 1 : region, orange, label=below \on (2,1)..(4,1) \\
@@ -70,16 +62,10 @@ with the interval factor first.
                 4 : region, blue, label=below \on (13,1)..(13,1) \\
                 J_0 : span, label=above \on (3,2)..(11,2) \\ J : span, label=above \on (2,3)..(13,3) } . \]
     \end{tnmath}
-    The five-region clipping construction gives $T$, its
-    spectral gap, the mutual closeness and the positive Chebyshev parameter
-    $\Delta$. At degree $\ell^2$, its polynomial family on $J_0$
-    has at most $((q\ell^2)^{20\ell})^2$ members. Transfer it
-    to $J$ and absorb the collar factor into $\mathcal D^2$.
-    The Chebyshev estimate of
+    The five-region clipping, with its scalar constant $A$, gives $T$, $\Delta$ and a polynomial family of degree $\ell^2$ on $J_0$
+    with at most $((q\ell^2)^{20\ell})^2$ members; on $J$ the collar factor is absorbed into $\mathcal D^2$. The improvement is
     \cite[``An actual matrix cluster and a fixed polynomial family'']
-    {QICLean2026Blueprint} gives the improvement for every
-    $S$ and $\delta<1$. Extend the family by zero to exactly $\mathcal D^2$
-    members.
+    {QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[A small viable subspace on every interval]
@@ -112,16 +98,11 @@ with the interval factor first.
     arbitrary subsets and the numerical corrections are discussed
     in~\cite{gap:alvv16_bootstrap_constants}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:physical_dg_viable_family}
-    The improving family gives a target $T$ mutually $0.005$-close
-    to $G$ and satisfies $\mathcal D^{12}\Delta\le10^{-5}$.
-    Since $\mu$ is a spectral value, $G\ne0$, and mutual closeness gives
-    $\dim T=\dim G\ge1$. In interval coordinates, the quantitative bootstrap bound of
-    \cite[``A quantitative bootstrap bound'']{QICLean2026Blueprint}
-    gives a $0.015$-viable $W$ for $G$ with the stated dimension
-    bound.
+    Lemma~\ref{thm:physical_dg_viable_family} gives $T$ mutually $0.005$-close to $G$, so
+    $\dim T=\dim G\ge1$. As $\mathcal D^{12}\Delta\le10^{-5}$, apply
+    \cite[``A quantitative bootstrap bound'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[One scale for interval bootstrapping and all accuracies]
@@ -165,24 +146,13 @@ with the interval factor first.
     that of the physical use of
     \cite[Proposition 4.10]{Arad2016RigorousRG}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:dg_accuracy_scalar_parameters,lem:five_region_independent_scaled_cluster,thm:actual_clipped_polynomial_family,thm:collar_larger_count_base,thm:short_region_larger_count_base,thm:inward_effective_cuts}
-    Use the single accuracy-dependent scalar choice for every $m$.
-    On a long interval its tail bound is at most $g/(10^6m)$, so the scaled
-    physical cluster with $\tau=1/m$ is mutually $1/(200m)$-close to $G$
-    and has the same dimension. Transfer the polynomial family to
-    $J$, absorb its collar using the larger numerical base, and apply
-    the actual-cluster Chebyshev estimate. On a short interval use the
-    fixed configuration matrix-unit family, with the same count base.
-    In both cases extend by zero to exactly $\mathcal D_m^2$ operators.
-    At $m=q$, weaken mutual closeness to $1/200$ and apply the
-    quantitative bootstrap bound of
-    \cite[``A quantitative bootstrap bound'']{QICLean2026Blueprint} to obtain
-    $W_0$, which is kept for every other $m$.
-    The interval restriction and the cutoff and viability boundaries are
-    those in~\cite{gap:alvv16_bootstrap_constants,
-        gap:alvv16_spectral_projector_boundary}.
+    One accuracy-dependent scalar choice serves all $m$. On a long interval its tail is at most $g/(10^6m)$, so
+    the physical cluster with $\tau=1/m$ is mutually $1/(200m)$-close to $G$; transfer its polynomial family to
+    $J$, absorbing the collar, and apply the Chebyshev estimate. On a short interval use the matrix units. At
+    $m=q$, \cite[``A quantitative bootstrap bound'']{QICLean2026Blueprint} with closeness $1/200$ gives $W_0$.
+    See also~\cite{gap:alvv16_bootstrap_constants} and~\cite{gap:alvv16_spectral_projector_boundary}.
 \end{proof}
 
 
@@ -221,11 +191,8 @@ with the interval factor first.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:inward_effective_cuts,lem:five_region_independent_scaled_cluster,thm:actual_clipped_polynomial_family}
-    Move the cuts inward, take the physical cluster with independent cutoffs,
-    and construct its common polynomial family. The collar count is absorbed
-    into $D^2$.
-    The ordered-power theorem of
+    Move the cuts inward and take the common family of the cluster with independent cutoffs, absorbing the
+    collar into $D^2$. By
     \cite[``One polynomial family for every filter power'']{QICLean2026Blueprint}
-    keeps the target, with squared suppression at most $\Delta^a$.
-    Apply error reduction to the powers.
+    the powers keep $T$ and suppress by $\Delta^a$. Apply error reduction.
 \end{proof}

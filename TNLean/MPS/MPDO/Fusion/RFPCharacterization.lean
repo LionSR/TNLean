@@ -193,13 +193,13 @@ theorem BNTAlgebraTensorClause.matched (H : BNTAlgebraTensorClause M)
     ⟨Equiv.ofBijective g ⟨hinj, hsurj⟩, fun k ↦ ⟨hunit k, (hidem (g k)).symm.trans (htr k)⟩⟩
 
 /-- **A matching gives the fusion clause.** Matched vertical decompositions of one site and of two
-blocked sites give the conditions of Theorem 4.14(iii) for the normal tensors of one site.
+blocked sites give the conditions of Theorem 4.14(iii) for the given decomposition of one site.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2009--2045. -/
-theorem CPSVVerticalDecomposition.Matched.hasBNTFusionTensorClause
+theorem CPSVVerticalDecomposition.Matched.exists_bntFusionTensorClause
     {D₁ : CPSVVerticalDecomposition M} {D₂ : CPSVVerticalDecomposition (M.blockOp 2)}
     (h : D₁.Matched D₂) (hC : MPTensor.IsCanonicalForm M) (hM : IsMPDO M) :
-    HasBNTFusionTensorClause M := by
+    ∃ H : BNTFusionTensorClause M, H.toCPSVVerticalDecomposition = D₁ := by
   obtain ⟨χ, U, hχ, hU, hfusion⟩ := D₁.exists_positiveFusionDecomposition D₂ hC hM h
   let Fam : BNTFusionCoisometryFamily (Fin D₁.labelCount) D :=
     { bondDim := D₁.bondDim
@@ -213,7 +213,7 @@ theorem CPSVVerticalDecomposition.Matched.hasBNTFusionTensorClause
   have htr := (D₁.productCoeff_of_matched D₂ hχ Fam.mpo_mul_mpo_eq_sum g.injective fun k ↦ by
     obtain ⟨V, hV, hV', hint⟩ := (hg k).1
     exact sameMPV_of_unitary_intertwiner hV hV' hint).1
-  refine ⟨⟨D₁, χ, hχ, U, hU, fun α β i j ↦ hfusion α β (i, j), fun γ ↦ ?_⟩⟩
+  refine ⟨⟨D₁, χ, hχ, U, hU, fun α β i j ↦ hfusion α β (i, j), fun γ ↦ ?_⟩, rfl⟩
   obtain ⟨k, rfl⟩ := g.surjective γ
   have h := (hg k).2.trans (htr k).symm
   rw [D₁.productCoeff_eq_sum] at h
@@ -237,7 +237,8 @@ theorem IsRFPViaTS.hasBNTFusionTensorClause (h : IsRFPViaTS M) (hC : MPTensor.Is
   obtain ⟨D₁⟩ := verticalCF_of_canonicalForm hC hM
   obtain ⟨D₂⟩ := verticalCF_of_canonicalForm (isCanonicalForm_blockOp hC 2 two_pos)
     (hM.blockOp 2 two_pos)
-  exact (h.matched D₁ D₂).hasBNTFusionTensorClause hC hM
+  obtain ⟨H, -⟩ := (h.matched D₁ D₂).exists_bntFusionTensorClause hC hM
+  exact ⟨H⟩
 
 /-- **Theorem 4.14, (ii) ⟹ (i).** The algebra clause for a tensor in canonical form which generates
 density operators implies the renormalization fixed-point condition.

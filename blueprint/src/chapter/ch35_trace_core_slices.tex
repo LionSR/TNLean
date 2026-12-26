@@ -47,8 +47,7 @@ coefficients are complex.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_mps_of_cut_rank}
-    At an internal cut, write the ordered matrix product as $P(x)Q(y)$.
-    The cut crosses two bonds,
+    At an internal cut the matrix product is $P(x)Q(y)$, and the cut crosses two bonds,
     \begin{tnmath}
         \begin{equation}
             \tn[trace, gap=1.3, up={x,y}]{ C & P & Q \\ : cut \on (2.5,.4)..(2.5,1.5) }
@@ -56,9 +55,7 @@ coefficients are complex.
             \label{eq:trace_core_cut_factorization}
         \end{equation}
     \end{tnmath}
-    so it has rank at most $D^2$.
-    Lemma~\ref{thm:chain_mps_of_cut_rank} gives
-    the assertion.
+    so its rank is at most $D^2$. Apply Lemma~\ref{thm:chain_mps_of_cut_rank}.
 \end{proof}
 
 \begin{definition}[Interior matrix slices]
@@ -121,18 +118,14 @@ coefficients are complex.
     tensors. All lengths and dimensions may vanish.
 \end{lemma}
 \begin{proof}\leanok
-    Fix endpoint words $x,y\in\{0,\ldots,B-1\}^{p}$, and write
+    For endpoint words $x,y\in\{0,\ldots,B-1\}^{p}$ put
     \begin{align*}
         P_p(x,y)(\sigma,\tau) & =(N_{x_0y_0}\cdots N_{x_{p-1}y_{p-1}})(\sigma,\tau), \\
         Q_p(x,y)(\sigma,\tau) & =\left(\prod_{v=0}^{L-1}A_v^{[p]}(\sigma_v,\tau_v)
         \right)_{\iota_p(x),\iota_p(y)}.
     \end{align*}
-    We show $P_p(x,y)=Q_p(x,y)$ by induction on $p$. For $p=0$ both sides
-    are the identity operator. For words $x,y$ of length $p+1$, let
-    $\bar x,\bar y$ be their first $p$ letters, so that
-    $\iota_{p+1}(x)=B\iota_p(\bar x)+x_p$. The operator product and the
-    layer $A_v^{[p+1]}(\sigma_v,\tau_v)=\sum_{\rho_v}A_v^{[p]}(\sigma_v,\rho_v)
-        \otimes A_v(\rho_v,\tau_v)$ give
+    By induction $P_p=Q_p$: for the first $p$ letters $\bar x,\bar y$ of $x,y$, $\iota_{p+1}(x)=B\iota_p(\bar x)+x_p$
+    and
     \begin{align}
         P_{p+1}(x,y)(\sigma,\tau)
          & =\sum_{\rho}P_p(\bar x,\bar y)(\sigma,\rho)\,
@@ -142,12 +135,6 @@ coefficients are complex.
         \left(\prod_{v=0}^{L-1}A_v(\rho_v,\tau_v)\right)_{x_py_p},
         \label{eq:trace_core_layer_recursion}
     \end{align}
-    where $\rho$ ranges over the physical configurations of the chain.
-    By (\ref{eq:trace_core_matrix_slice}) the last factors in
-    (\ref{eq:trace_core_layer_recursion}) agree, so the
-    induction hypothesis gives $P_{p+1}(x,y)=Q_{p+1}(x,y)$. Separate each word of
-    pairs into its two endpoint words and change to the encoded indices.
-    The reversal of the row and column indices in
-    (\ref{eq:trace_core_word_closing}) gives exactly the trace pairing in
-    (\ref{eq:trace_core_slice_words}).
+    where the last factors agree by~(\ref{eq:trace_core_matrix_slice}). Split each word of pairs into its endpoint
+    words; the reversed indices in (\ref{eq:trace_core_word_closing}) give the trace pairing.
 \end{proof}

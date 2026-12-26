@@ -51,10 +51,8 @@ gates of a standard form are
     source statement is Theorem~\ref{thm:mpu_actual_qca}.
 \end{lemma}
 \begin{proof}\leanok
-    For fixed exterior indices this is the three-block
-    trace intertwiner, with the tail as a virtual word
-    factor. Summing the middle indices gives the two complete matrix products, the coordinate maps are bijective, and the
-    periodic MPO is unitary by its supplied standard form. Multiply by its adjoint.
+    For fixed exterior indices this is the three-block trace intertwiner, with the tail as a virtual word. The
+    periodic MPO is unitary; multiply by its adjoint.
 \end{proof}
 
 \begin{lemma}[Actual original-site conjugation with arbitrary residuals]
@@ -82,10 +80,8 @@ gates of a standard form are
     \cite[lines~2300--2306]{Cirac2017MPU}.
 \end{lemma}
 \begin{proof}\leanok
-    The three complete middle blocks are their standard-form letters, and the residual words
-    stand at the virtual ends of the three-block
-    trace identity. The coordinate bijections lift
-    it to an intertwiner for the original finite operator, which is unitary because $N>1$. Multiply by the adjoint.
+    The three-block trace identity, with the residual words at its virtual ends, is an intertwiner for the original
+    operator, unitary since $N>1$. Multiply by the adjoint.
 \end{proof}
 
 
@@ -110,10 +106,8 @@ gates of a standard form are
     identity underlying \cite[lines~2300--2306]{Cirac2017MPU}.
 \end{lemma}
 \begin{proof}\leanok
-    This is Lemma~\ref{thm:mpu_finite_heisenberg_original_residuals} with the prefix and suffix words separated from the
-    central window: the exterior identity is
-    the product of the identities on the residual words and
-    on the exterior coordinates inside the window.
+    This is Lemma~\ref{thm:mpu_finite_heisenberg_original_residuals}, whose exterior identity is a product over the
+    residual words and the exterior window coordinates.
 \end{proof}
 
 
@@ -137,11 +131,8 @@ gates of a standard form are
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_finite_heisenberg_fixed_window}
-    The two-site physical identification decodes to the
-    concatenation of its two block words, so the output coordinates stand in the order
-    $(e_1,c_1,c_2,c_3,c_4,e_2)$, with $e_1,e_2$ the two exterior
-    half blocks. The interval $[k,5k)$ carries $c_1,\dots,c_4$, and the exterior identity is equality of $e_1$ and of
-    $e_2$.
+    The output coordinates stand in the order $(e_1,c_1,c_2,c_3,c_4,e_2)$: the interval $[k,5k)$ carries
+    $c_1,\dots,c_4$, and the exterior identity acts on $e_1$ and $e_2$.
 \end{proof}
 
 \begin{lemma}[Canonical local-observable buffering for one window]
@@ -160,9 +151,8 @@ gates of a standard form are
     This is the one-window instance of \cite[lines~2300--2306]{Cirac2017MPU}.
 \end{lemma}
 \begin{proof}\leanok
-    In consecutive coordinates the canonical local inclusion tensors with the identity on both exterior words. Apply
-    Lemma~\ref{thm:mpu_finite_heisenberg_fixed_window} and pass to the algebraic local algebra, which
-    identifies all enlargements of the output interval.
+    The inclusion has identities on the exterior words; apply Lemma~\ref{thm:mpu_finite_heisenberg_fixed_window}. The
+    algebraic local algebra identifies all enlargements of the output.
 \end{proof}
 
 
@@ -183,10 +173,8 @@ gates of a standard form are
     are treated in Lemma~\ref{thm:mpu_finite_heisenberg_arbitrary_region_compatibility}.
 \end{lemma}
 \begin{proof}\leanok
-    The middle of the three consecutive input blocks has as coordinates all configurations on the central $2k$ sites, and
-    the other two block indices carry the identity.
-    The input-window matrix is therefore the canonical inclusion of
-    the complete central algebra. Apply Lemma~\ref{thm:mpu_finite_heisenberg_canonical_window}.
+    The middle input block carries all configurations of the central $2k$ sites, the others the identity. Apply
+    Lemma~\ref{thm:mpu_finite_heisenberg_canonical_window}.
 \end{proof}
 
 
@@ -210,12 +198,9 @@ gates of a standard form are
     radius are treated in Theorem~\ref{thm:mpu_actual_qca}.
 \end{lemma}
 \begin{proof}\leanok
-    For $x\in\Lambda$, place its one-site algebra in the central
-    interval $[x,x+2k)$. Lemma~\ref{thm:mpu_finite_heisenberg_full_central_interval} gives one output
-    on $[x-2k,x+4k)$ for both chains, so the two homomorphisms
-    agree on every one-site algebra in $\Lambda$, and these generate $\mathcal A_\Lambda$
-    (Lemma~\ref{lem:mpu_singleton_generation_and_inverse_reflection}). For the empty region, both preserve the
-    scalars.
+    For $x\in\Lambda$, Lemma~\ref{thm:mpu_finite_heisenberg_full_central_interval} with central interval $[x,x+2k)$
+    gives both chains one output on $[x-2k,x+4k)$. The one-site algebras generate $\mathcal A_\Lambda$
+    (Lemma~\ref{lem:mpu_singleton_generation_and_inverse_reflection}).
 \end{proof}
 
 
@@ -240,13 +225,9 @@ gates of a standard form are
     \cite[lines~2292--2306]{Cirac2017MPU}.
 \end{lemma}
 \begin{proof}\leanok
-    Take the chain that reaches $4k+1$ sites beyond the largest absolute site coordinate of the support on both sides; it
-    has length greater
-    than one and all required buffers. For nested supports the two
-    actions agree by Lemma~\ref{thm:mpu_finite_heisenberg_arbitrary_region_compatibility}. The universal
-    property of the algebraic local algebra gives the
-    homomorphism. Local inclusions and unitary conjugation preserve the
-    operator norm.
+    Let the chain reach $4k+1$ sites beyond the largest absolute coordinate of the support on both sides. For nested
+    supports the actions agree by Lemma~\ref{thm:mpu_finite_heisenberg_arbitrary_region_compatibility} and define a
+    homomorphism; inclusions and unitary conjugation are isometric.
 \end{proof}
 
 \begin{lemma}[Completed actual isometric forward endomorphism]
@@ -270,8 +251,8 @@ gates of a standard form are
     Theorem~\ref{thm:mpu_actual_qca}.
 \end{lemma}
 \begin{proof}\leanok
-    The homomorphism is an isometry on the dense algebraic local algebra, so it extends to the
-    completion as an isometric ring homomorphism; complex scalars and the involution are preserved by density.
+    An isometric homomorphism of the dense algebraic local algebra extends to the completion, with scalars and
+    involution.
 \end{proof}
 
 \begin{lemma}[Finite one-site generation and inverse support reflection]
@@ -295,11 +276,8 @@ gates of a standard form are
     argument in \cite[lines~2292--2306]{Cirac2017MPU}.
 \end{lemma}
 \begin{proof}\leanok
-    Generation is matrix tensor expansion, by induction over the sites.
-    Commutation with the generating algebras is
-    commutation with the whole exterior algebra, whose relative commutant
-    is the retained tensor factor. Applying $e^{-1}$
-    to the forward commutators gives the inverse support.
+    Generation is matrix tensor expansion. The commutant of the exterior algebra is the retained tensor factor. Apply
+    $e^{-1}$ to the forward commutators.
 \end{proof}
 
 \subsection{Finite inverse support with boundary collars}
@@ -323,10 +301,8 @@ gates of a standard form are
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    For any site $x$ outside (\ref{eq:mpu_finite_inverse_collars}), the
-    forward window $[x-2k,x+4k)$ lies inside the chain
-    and is disjoint from the target, so the forward image of the one-site algebra at $x$ commutes with $B$. Apply
-    Lemma~\ref{lem:mpu_singleton_generation_and_inverse_reflection} to the
+    For a site $x$ outside (\ref{eq:mpu_finite_inverse_collars}), the forward window $[x-2k,x+4k)$ lies in the chain
+    and misses the target, so Lemma~\ref{lem:mpu_singleton_generation_and_inverse_reflection} applies to the
     conjugation with $U_N$.
 \end{proof}
 
@@ -367,21 +343,15 @@ gates of a standard form are
     $[p,p+6k)$.
 \end{lemma}
 \begin{proof}\leanok
-    For an operator $X$ on $L$ consecutive sites, write $W_{M,a}(X)$
-    for $X$ placed on the sites $a,\dots,a+L-1$ of an $M$-site chain,
-    with the identity elsewhere. Placements compose:
+    Let $W_{M,a}(X)$ be $X$ placed at the sites $a,a+1,\dots$ of an $M$-site chain, so
     \begin{align}
         W_{M,a}\bigl(W_{w,b}(X)\bigr) & =W_{M,a+b}(X).
         \label{eq:mpu_finite_window_composition}
     \end{align}
-    Let $\Phi$ be the bijection between the standard-form input
-    coordinates and the configurations of the central interval. The
-    input window of $A$ is $I_k(A)=W_{6k,2k}(\Phi(A))$, so with $A=\Phi^{-1}(C)$
-    (\ref{eq:mpu_finite_window_composition}) gives
-    $W_{N,p}(I_k(A))=W_{N,p+2k}(C)$, and
-    Lemma~\ref{thm:mpu_finite_heisenberg_fixed_window} gives
-    $U_N W_{N,p}(I_k(A))U_N^\dagger=W_{N,p}(O_k(A))$, which acts only on
-    the $6k$ sites of $[p,p+6k)$.
+    Let $\Phi$ be the bijection from the standard-form input coordinates to the configurations of the central
+    interval, so $I_k(A)=W_{6k,2k}(\Phi(A))$. For $A=\Phi^{-1}(C)$, $W_{N,p}(I_k(A))=W_{N,p+2k}(C)$ by
+    (\ref{eq:mpu_finite_window_composition}), and by Lemma~\ref{thm:mpu_finite_heisenberg_fixed_window}
+    $U_N W_{N,p}(I_k(A))U_N^\dagger=W_{N,p}(O_k(A))$.
 \end{proof}
 
 
@@ -399,14 +369,10 @@ gates of a standard form are
     The same radius applies at every site, including the periodic seam.
 \end{lemma}
 \begin{proof}\leanok
-    Write $\mathcal N_r(S)$ for the ring neighbourhood of radius $r$ of
-    a set of sites $S$. The site $x=2k$ lies in the central
-    interval of the window $[0,6k)$, and Lemma~\ref{lem:mpu_finite_window_operator_support} gives
-    output support in $[0,6k)\subseteq\mathcal N_{4k}(\{2k\})$. For
-    the unit rotation $R$, Lemma~\ref{lem:mpu_finite_conjugation_cyclic_relocation}
-    gives $R(U_NAU_N^\dagger)=U_NR(A)U_N^\dagger$, and $R(\mathcal N_{4k}(\{x\}))=\mathcal N_{4k}(\{x+1\})$.
-    Thus the bound at $x$ gives the bound at $x+1$, read
-    modulo $N$, and by induction the bound at every site.
+    Let $\mathcal N_r$ denote ring neighbourhoods of radius $r$. The site $2k$ lies in the central interval of
+    $[0,6k)$, so by Lemma~\ref{lem:mpu_finite_window_operator_support} its output support is in
+    $[0,6k)\subseteq\mathcal N_{4k}(\{2k\})$. By Lemma~\ref{lem:mpu_finite_conjugation_cyclic_relocation} the unit
+    rotation satisfies $R(U_NAU_N^\dagger)=U_NR(A)U_N^\dagger$, which moves the bound from $x$ to $x+1$ modulo $N$.
 \end{proof}
 
 \begin{lemma}[Actual translation covariance of the completed forward action]
@@ -433,12 +399,8 @@ gates of a standard form are
     as in \cite[lines~2292--2306]{Cirac2017MPU}.
 \end{lemma}
 \begin{proof}\leanok
-    The periodic MPO matrix in consecutive coordinates is independent of the anchor,
-    so finite conjugation translates with its input. The
-    translated interval satisfies the same buffer inequalities, and
-    the finite-chain evaluation of $F$ on both
-    intervals gives the equality on finite observables. It
-    extends to the completion by continuity and density.
+    In consecutive coordinates finite conjugation is independent of the anchor, so it translates with input and
+    buffers. The equality extends from finite observables by density.
 \end{proof}
 
 
@@ -461,11 +423,8 @@ gates of a standard form are
     block length. The bond-dimension bound is in Theorem~\ref{thm:mpu_actual_qca}.
 \end{lemma}
 \begin{proof}\leanok
-    For a one-site observable at $x$, take the chain
-    $[x-2k,x+4k)$ of length $6k>1$. The finite-chain
-    formula puts its output into the algebra of this window, which lies in the stated neighbourhood
-    of $x$. The one-site algebras generate each finite supported
-    algebra, so its whole image lies in the neighbourhood algebra.
+    At a site $x$ take the chain $[x-2k,x+4k)$ of length $6k>1$, which contains the output and lies in the
+    neighbourhood of $x$. One-site algebras generate the others.
 \end{proof}
 
 
@@ -485,17 +444,13 @@ gates of a standard form are
     neighbourhood of $J$ of radius $4k$.
 \end{lemma}
 \begin{proof}\leanok
-    Let $y\notin\mathcal N_{4k}(J)$ and let $C$ act at
-    the single site $y$. By
-    Lemma~\ref{lem:mpu_finite_cyclic_singleton_propagation},
-    $U_NCU_N^\dagger$ is supported in $\mathcal N_{4k}(\{y\})$, which
-    is disjoint from $J$. Hence
+    Let $C$ act at a site $y\notin\mathcal N_{4k}(J)$. By Lemma~\ref{lem:mpu_finite_cyclic_singleton_propagation},
+    $U_NCU_N^\dagger$ is supported in $\mathcal N_{4k}(\{y\})$, disjoint from $J$, so
     \[
         \bigl[C,U_N^\dagger BU_N\bigr]
-        =U_N^\dagger\bigl[U_NCU_N^\dagger,B\bigr]U_N=0,
+        =U_N^\dagger\bigl[U_NCU_N^\dagger,B\bigr]U_N=0.
     \]
-    and by Lemma~\ref{lem:mpu_singleton_generation_and_inverse_reflection}
-    $U_N^\dagger BU_N$ is supported in $\mathcal N_{4k}(J)$.
+    Apply Lemma~\ref{lem:mpu_singleton_generation_and_inverse_reflection}.
 \end{proof}
 
 
@@ -518,15 +473,8 @@ gates of a standard form are
     No inverse standard form is required.
 \end{lemma}
 \begin{proof}\leanok
-    Choose a periodic chain buffering $J\cup\{0\}$ by six
-    blocks on the left and twelve on the right. Its length is at
-    least $6k$, so the finite inverse of the target is supported
-    in its ring neighbourhood of radius $4k$. The buffer prevents
-    wraparound, so this neighbourhood lies in $J+[-4k,4k]$, which itself has the buffers needed
-    for forward evaluation. By finite unitarity that
-    evaluation is the original target. Thus the range of the
-    completed forward isometry contains every local observable.
-    It is closed by completeness and dense, hence the whole quasi-local algebra. Covariance and propagation are
+    In a long enough periodic chain $J+[-4k,4k]$ does not wrap around and supports the finite inverse of the target, whose
+    forward image is the target by unitarity. So the forward isometry has dense range and is onto. The rest is
     Lemmas~\ref{lem:mpu_finite_heisenberg_translation_covariance}
     and~\ref{lem:mpu_finite_heisenberg_forward_propagation}.
 \end{proof}

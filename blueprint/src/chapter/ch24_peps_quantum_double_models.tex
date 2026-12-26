@@ -92,16 +92,9 @@ obeying Gauss' law.
 \end{lemma}
 
 \begin{proof}\leanok
-    Two colorings have the same differences exactly when they differ by one
-    global shift $h_i\mapsto h_ig$: the shift of the left color determines
-    $g$, and the other three differences then fix the remaining colors.
-    Hence $(\mathcal{P}x)(\text{differences of }h)=\sum_{g}x(hg)$. Invariance
-    follows by reindexing the sum over colorings by a shift. For an
-    invariant $x$ the sum equals $|G|\,x(h)$, so $\mathcal{P}x=0$ forces
-    $x=0$, and
-    $\langle\mathcal{P}x,\mathcal{P}y\rangle
-        =\sum_h\overline{(\mathcal{P}x)(\text{differences of }h)}\,y(h)
-        =|G|\langle x,y\rangle$.
+    Two colorings have the same differences exactly when they differ by one shift $h_i\mapsto h_ig$, so
+    $(\mathcal{P}x)(\text{differences of }h)=\sum_{g}x(hg)$. This is $|G|\,x(h)$ for invariant $x$, hence
+    $\langle\mathcal{P}x,\mathcal{P}y\rangle=|G|\langle x,y\rangle$.
 \end{proof}
 
 \begin{corollary}[Strings of $R_g$'s on the dual quantum-double network]%
@@ -126,11 +119,9 @@ obeying Gauss' law.
 \end{corollary}
 
 \begin{proof}\leanok
-    On the incoming legs $R_g$ sends $x$ to $h\mapsto x(hg)$, and on the
-    outgoing legs $R_g^{-1}$ acting along the edge does the same, so the
-    action on the four legs is the color shift. The dual tensor is invariant
-    under it by Lemma~\ref{thm:peps_quantum_double_dual_g_isometric}, and
-    Lemma~\ref{thm:peps_torus_operator_string_deformation} applies.
+    Along every edge both actions are $x\mapsto x(\cdot\,g)$, together the color shift, which fixes the
+    tensor by Lemma~\ref{thm:peps_quantum_double_dual_g_isometric}. Apply
+    Lemma~\ref{thm:peps_torus_operator_string_deformation}.
 \end{proof}
 
 The state of the dual tensor on the torus is the superposition over all color
@@ -170,17 +161,9 @@ the spins around the two non-contractible cycles must also be trivial.
 \end{lemma}
 
 \begin{proof}\leanok
-    If $f$ and $f'$ are parallel sections, $f_v^{-1}f'_v$ is invariant under
-    both unit shifts and hence constant, so $f'=fg$; conversely $fg$ is a
-    parallel section for every $g$. The two paths from $v$ to $v+(1,1)$ give
-    the flatness condition, and going once around a row or a column gives
-    the trivial products. Conversely, for flat $a,b$ with trivial products,
-    setting $f_{(x,y)}=b_{(x,y-1)}\cdots b_{(x,0)}\,a_{(x-1,0)}\cdots a_{(0,0)}$
-    for the representatives $0\le x<w$, $0\le y<h$, flatness moves the
-    product up a column one column to the right, conjugated by the
-    horizontal multipliers at its ends, so the product around every column is
-    trivial; this and the trivial product around the bottom row give the
-    two parallel-section rules also where the representatives wrap around.
+    For parallel sections $f,f'$, $f_v^{-1}f'_v$ is constant. The two paths from $v$ to $v+(1,1)$ give flatness. Conversely, set
+    $f_{(x,y)}=b_{(x,y-1)}\cdots b_{(x,0)}\,a_{(x-1,0)}\cdots a_{(0,0)}$ for $0\le x<w$, $0\le y<h$. By
+    flatness the products around neighboring columns are conjugate, so all are trivial, and both rules hold across the seams too.
 \end{proof}
 
 \input{chapter/ch24_peps_regular_invariant_state_span}
@@ -226,14 +209,16 @@ the spins around the two non-contractible cycles must also be trivial.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_torus_site_tensor_contraction}, the coefficient counts bond colorings $(f_v,u_v)$ (left and top colors at $v$) matching $(s_1,s_2,s_3,s_4)$:
+    By Lemma~\ref{lem:peps_torus_site_tensor_contraction}, the coefficient counts bond colorings
+    $(f_v,u_v)$, left and top at $v$, with
     \begin{align*}
         u_v          & =s_1(v)f_v,    &
         f_{v+(1,0)}  & =a_vf_v,       &
         f_{v+(0,1)}  & =b_vf_v,       &
         s_2(v)s_1(v) & =s_3(v)s_4(v).
     \end{align*}
-    When the first identity of (\ref{eq:peps_qd_dual_gauss}) holds, colorings biject with parallel sections of $(a,b)$, whose flatness is the second identity of (\ref{eq:peps_qd_dual_gauss}); Lemma~\ref{lem:peps_torus_parallel_section} then gives $|G|$ sections for trivial holonomy and $0$ otherwise.
+    Given the first identity of (\ref{eq:peps_qd_dual_gauss}), these are the parallel sections of $(a,b)$,
+    flat by the second; apply Lemma~\ref{lem:peps_torus_parallel_section}.
 \end{proof}
 
 \input{chapter/ch24_peps_quantum_double_source_construction}
@@ -333,10 +318,7 @@ the spins around the two non-contractible cycles must also be trivial.
 \end{theorem}
 
 \begin{proof}\leanok
-    By (\ref{eq:peps_qd_primal_labels}) the spins fix the labels at both ends of every bond, so the
-    contraction with bond matrices $O_e$ has one term, the product of the entries of the $O_e$ at
-    these labels. For $O_e=I$ it is $1$ if the two labels of every bond agree and $0$ otherwise. On
-    the bond between $v$ and $v+(1,0)$ they are $g_2^{-1}g_3$ and $g_1'g_4'^{-1}$, and on the bond
-    between $v$ and $v+(0,1)$ they are $g_1g_2$ and $g_4''g_3''$; they agree exactly when
-    (\ref{eq:peps_qd_primal_gauss}) holds.
+    By (\ref{eq:peps_qd_primal_labels}) the spins fix the labels at both ends of every bond, and the
+    coefficient is $1$ if they agree and $0$ otherwise. They are $g_2^{-1}g_3$ and $g_1'g_4'^{-1}$ on
+    horizontal bonds, $g_1g_2$ and $g_4''g_3''$ on vertical ones.
 \end{proof}

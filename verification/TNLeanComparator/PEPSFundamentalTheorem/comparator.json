@@ -1,0 +1,11 @@
+{
+  "challenge_module": "TNLeanComparator.PEPSFundamentalTheorem.Challenge",
+  "solution_module": "TNLeanComparator.PEPSFundamentalTheorem.Solution",
+  "theorem_names": [
+    "PEPSFundamentalTheorem.state_eq_iff_exists_gauge",
+    "PEPSFundamentalTheorem.state_eq_iff_exists_gauge_smul",
+    "PEPSFundamentalTheorem.act_eq_act_iff"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": false
+}

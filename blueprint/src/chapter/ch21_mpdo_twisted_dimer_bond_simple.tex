@@ -21,13 +21,10 @@
     The sixteen matrices $Q^{ij}$ span $\MN{4}$ and satisfy
     $\sum_{i,j}(Q^{ij})^\dagger Q^{ij}=(25/32)\Id$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpdo_twisted_dimer_bond_tensor}
-    Every entry of $C$ is nonzero, so each matrix unit $E_{(l,l'),(r,r')}$ is a
-    nonzero scalar multiple of $Q^{(l,r),(l',r')}$. The coefficient of the
-    adjoint-square sum at each diagonal matrix unit is
-    $2(1/2)^2+2(3/8)^2=25/32$.
+    No entry of $C$ vanishes, so $E_{(l,l'),(r,r')}$ is a multiple of $Q^{(l,r),(l',r')}$. The diagonal
+    coefficients of the sum are $2(1/2)^2+2(3/8)^2=25/32$.
 \end{proof}
 
 \begin{lemma}[Normality and trace of the mixed-Bell representative]%
@@ -64,13 +61,9 @@
     The tensor $Q$ is simple in the sense of
     \cite[Definition~4.7]{Cirac2016MPDO_arXiv}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpdo_dimer_bond_normal_rep,lem:mpdo_dimer_bond_normal_rep,thm:mpdo_twisted_dimer_bond_product}
-    After one-site blocking, the single representative $A$ with one copy of weight
-    $c^{-1}$ generates the positive-length matrix product vectors of $Q$.
-    The singleton normal family is eventually linearly independent by
-    Theorem~\ref{thm:cpsv_normal_separated_eventually_li}.
-    A nilpotent matrix has zero trace, whereas
-    $\tr\mathcal B_A=c\ne0$, so the physical-trace transfer of $A$ is not nilpotent.
+    After one-site blocking a single representative $A$ of weight $c^{-1}$ generates the vectors of $Q$. It is
+    eventually independent by Theorem~\ref{thm:cpsv_normal_separated_eventually_li}, and its transfer is not
+    nilpotent, as $\tr\mathcal B_A=c\ne0$.
 \end{proof}

@@ -97,11 +97,8 @@ Lemmas~\ref{thm:arealaw-physical-safe-rectangle-real} and
 \end{lemma}
 \begin{proof}\leanok
     \lean{Entropy.regionEntropy_cond_anti}
-    Ordering the regions by each of the $N$ cyclic color rotations and applying
-    the chain rule bounds each term by $S(X_i)$, and by
-    $S(X_i\mid T_i)\le S(X_i)/2+\beta$ for $i\in G$ in the rotation placing the
-    color of $i$ last; averaging over the $N$ rotations gives
-    (\ref{eq:area_law_rotated_chain_rule}).
+    Apply the chain rule in the order of each of the $N$ cyclic rotations of the colors. A term is at most $S(X_i)$, and
+    for $i\in G$ at most $S(X_i\mid T_i)\le S(X_i)/2+\beta$ in the rotation with the color of $i$ last. Average.
 \end{proof}
 
 \begin{lemma}[Scale recurrence at integer clearance]
@@ -122,16 +119,13 @@ Lemmas~\ref{thm:arealaw-physical-safe-rectangle-real} and
 \begin{proof}\leanok
     \uses{thm:area_law_initial_buffer,thm:area_law_box_children,thm:area_law_rotated_chain_rule}
     \lean{TNLean.PEPS.AreaLaw.eq_of_color_eq,
-        TNLean.PEPS.AreaLaw.card_filter_not_interior_le,
-        ManyBody.IntRect.size_le_of_subset,
-        ManyBody.IsSafe.mono}
-    Coloring the children of a safe parent (Lemma~\ref{thm:area_law_box_children})
-    modulo $P$ along both axes gives $N=P^2$ colors such that the
-    $C_{\mathrm{pad}}r$-padding of any child meets only other colors. At most
-    $2PM$ children are non-interior, while interior children satisfy
-    Lemma~\ref{thm:area_law_initial_buffer}; applying
-    Lemma~\ref{thm:area_law_rotated_chain_rule} yields
-    (\ref{eq:area_law_box_recurrence}).
+    TNLean.PEPS.AreaLaw.card_filter_not_interior_le,
+    ManyBody.IntRect.size_le_of_subset,
+    ManyBody.IsSafe.mono}
+    Color the children of a safe parent (Lemma~\ref{thm:area_law_box_children}) modulo $P$ along both axes, with
+    $N=P^2$ colors, so that the $C_{\mathrm{pad}}r$-padding of a child meets only other colors. At most $2PM$ children
+    are not interior; the interior ones satisfy Lemma~\ref{thm:area_law_initial_buffer}. Apply
+    Lemma~\ref{thm:area_law_rotated_chain_rule}.
 \end{proof}
 
 \begin{theorem}[Initial safe-box estimate at integer clearance]
@@ -148,14 +142,10 @@ Lemmas~\ref{thm:arealaw-physical-safe-rectangle-real} and
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:area_law_box_recurrence,thm:area_law_box_entropy_bounds}
-    Choosing $M=8(C_{\mathrm{pad}}+1)$ gives $2PM\le M^2/2$, so the coefficient
-    in (\ref{eq:area_law_box_recurrence}) of
-    Lemma~\ref{thm:area_law_box_recurrence} is at most
-    $\lambda=(1-p/2)M^2\in(M,M^2)$. Iterating (\ref{eq:area_law_box_recurrence})
-    along powers of $M$ from $F_{\mathrm{box},D_0}(1)\le\log q$ and using
-    monotonicity from Lemma~\ref{thm:area_law_box_entropy_bounds} gives
-    $F_{\mathrm{box},D_0}(r)\le Cr^{1+e_0}$ with $e_0=\log_M\lambda-1\in(0,1)$
-    and $C,e_0$ independent of $D_0$.
+    For $M=8(C_{\mathrm{pad}}+1)$, $2PM\le M^2/2$, so the coefficient in (\ref{eq:area_law_box_recurrence}) is at most
+    $\lambda=(1-p/2)M^2\in(M,M^2)$. Iterate along powers of $M$ from $F_{\mathrm{box},D_0}(1)\le\log q$, with
+    monotonicity (Lemma~\ref{thm:area_law_box_entropy_bounds}): $e_0=\log_M\lambda-1\in(0,1)$, and $C,e_0$ do not
+    depend on $D_0$.
 \end{proof}
 
 \begin{lemma}[Safety inside a dilated rectangle]

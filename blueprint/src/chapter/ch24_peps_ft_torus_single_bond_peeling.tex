@@ -54,9 +54,7 @@
     by the single bond $e$.
 \end{lemma}
 \begin{proof}\leanok
-    The windows have disjoint column ranges, which are adjacent only between
-    the columns $a+L-1$ and $a+L$, and their row ranges meet only in the row
-    $b+K-1$. So $e$ is the only edge between them.
+    The column ranges are adjacent only at $a+L-1$ and $a+L$, and the row ranges meet only in $b+K-1$.
 \end{proof}
 
 \begin{definition}[Separating one boundary coordinate]
@@ -83,9 +81,8 @@
     of $e$.
 \end{lemma}
 \begin{proof}\leanok
-    An edge of $\partial R$ leaves $S$ unless its other endpoint lies in $T$,
-    and then it belongs to $\partial R\cap\partial T=\{e\}$. Conversely, an
-    edge that leaves $S$ starts in $R$ or in $T$.
+    An edge that leaves $S$ starts in $R$ or $T$, and an edge of $\partial R$ stays in $S$ only if it lies in
+    $\partial R\cap\partial T=\{e\}$.
 \end{proof}
 
 \begin{lemma}[Open-boundary equality on the staircase end pair]
@@ -215,17 +212,10 @@ $T$ and is proved for $R$.
         =\Lambda_T\prod_{f\notin\partial T}D(f)$.
 \end{lemma}
 \begin{proof}\leanok
-    The extension couples a boundary configuration $(k,\eta_R)$ of $R$ to a
-    boundary configuration $(\eta'_R,\eta'_T)$ of $S$ by the sum of the products
-    of the tensors in $S\setminus R=T$ over all virtual configurations with
-    these labels. There are none unless $\eta_R=\eta'_R$. If
-    $\eta_R=\eta'_R$, the labels on $\partial T$ are $(k,\eta'_T)$, so the sum
-    is a multiple of $A_T(k,\eta'_T)$; the multiple, combined with the
-    normalization of the extension, is $\Lambda_R^{-1}$. This
-    gives~(\ref{eq:peps_end_pair_single_bond_ext}). The labels $\eta_R$ and
-    $\eta_T$ and the physical indices of $R$ and $T$ are independent, which
-    gives the equivalence. Both sides of the last identity, multiplied by
-    $D(e)$, equal $\prod_fD(f)\prod_{f\notin\partial S}D(f)$.
+    The extension sums the products of the tensors in $S\setminus R=T$ over the virtual configurations with labels
+    $(k,\eta_R)$ on $\partial R$ and $(\eta'_R,\eta'_T)$ on $\partial S$: none unless $\eta_R=\eta'_R$, and then, normalized,
+    $\Lambda_R^{-1}A_T(k,\eta'_T)$. The labels and physical indices of $R$ and $T$ are independent. Both sides of the last
+    identity, times $D(e)$, are $\prod_fD(f)\prod_{f\notin\partial S}D(f)$.
 \end{proof}
 
 \begin{theorem}[The matrix on a single bond]
@@ -249,10 +239,8 @@ $T$ and is proved for $R$.
     $\Lambda_R=\Lambda_T$ and the two normalizations can be omitted.
 \end{theorem}
 \begin{proof}\leanok
-    Read $A_R(k,\cdot)$ as a function of $\eta_R$ and the physical indices, and
-    likewise $A_T(k,\cdot)$. By injectivity both families are linearly
-    independent in $k$, and~(\ref{eq:peps_end_pair_single_bond_id}) is the
-    hypothesis~(\ref{eq:peps_open_contraction_id}) of
+    By injectivity $A_R(k,\cdot)$ and $A_T(k,\cdot)$ are linearly independent in $k$,
+    and~(\ref{eq:peps_end_pair_single_bond_id}) is the hypothesis~(\ref{eq:peps_open_contraction_id}) of
     Lemma~\ref{thm:peps_existsUnique_virtualOperation_of_endPair}.
 \end{proof}
 

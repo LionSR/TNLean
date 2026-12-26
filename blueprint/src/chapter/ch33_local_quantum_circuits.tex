@@ -117,9 +117,8 @@ gates on neighbouring sites
     \end{tnmath}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Each layer consists of swaps on disjoint bonds of the ring. Along the lines the content of $s_{j+1}$ goes to $s_j$ and that of $a_{j-1}$ to $a_j$.
+\begin{proof}\leanok
+    Each layer swaps on disjoint bonds; the content of $s_{j+1}$ goes to $s_j$ and that of $a_{j-1}$ to $a_j$.
 \end{proof}
 
 \begin{theorem}[The shift is no circuit of depth below $N/2$]
@@ -130,9 +129,11 @@ gates on neighbouring sites
     Let $N\ge2$ and $d\ge2$. Without ancillas, the left shift on the ring of $N$ sites is not a local circuit of depth $\ell$ for any $\ell$ with $2\ell<N$~\cite[Supplemental Material, section ``Quantum Cellular Automata'']{Piroli2021LOCC}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The source deduces this from the index theory of quantum cellular automata. The proof here counts supports instead. Lift a circuit $U$ of depth $\ell$ to an open chain of $2N$ sites, two copies of the ring cut at one bond. Conjugation by the lift enlarges the support of an operator near the start of the chain by at most $\ell$ sites; away from the cut it acts as conjugation by $U$. If $U=T$, the latter moves every site one step to the left. Together these map the operators on the first $2\ell+1$ sites of the chain into the operators on the first $2\ell$ sites. A unitary conjugation is injective, and the first algebra has the larger dimension, a contradiction.
+\begin{proof}\leanok
+    Instead of the index theory of the source we count supports. Lift a circuit $U$ of depth $\ell$ to an open chain of
+    $2N$ sites, two copies of the ring cut at one bond. Conjugation by the lift enlarges supports near the start by at most
+    $\ell$ sites and elsewhere, if $U=T$, moves them one step to the left. So the operators on the first $2\ell+1$ sites go
+    injectively into those on the first $2\ell$, against the dimensions.
 \end{proof}
 
 \section{Circuits of local channels}
@@ -279,15 +280,16 @@ the two sites between $a$ and $a+3$ return to $\ket0$:
     Let $N\ge1$ and let $\ket\psi$ on $N$ sites of dimension $d$ be generated deterministically by unitaries $U^{[1]},\dots,U^{[N]}$ on a $D$-dimensional ancilla, starting in $\ket{\varphi_I}$ and decoupling in $\ket{\varphi_F}$. Let every site carry two registers $l,r$ of dimension $D$, and start from maximally entangled pairs on all bonds of the ring, between $r$ at the site $p$ and $l$ at the site $p-1$, including the bond between the sites $0$ and $N-1$. Visit the sites $N-1,\dots,0$ in turn. At each site, correct $l$ according to the previous outcomes, apply the interaction producing the physical state of the site out of $l$, and measure the produced ancilla with $r$ in the Bell basis. At the first site the correction is $\ket{\varphi_I}\bra j$, after a measurement of $l$ with outcome $j$. Then every branch of the outcomes ends in a multiple of $\ket\psi$, and the protocol prepares $\ket\psi\bra\psi$ with probability one~\cite[Supplemental Material, the teleportation chain of the W state]{Piroli2021LOCC}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Let the measurement at the site $p$ have the outcome $m$, with the generalized Pauli matrix $P_m$. The Bell vector and the entangled pair transfer the ancilla from the site $p$ to the register $l$ of the site $p-1$, and the next correction undoes $P_m$: with time upward and the site of each interaction in $\ket0$,
+\begin{proof}\leanok
+    With time upward and the interaction sites in $\ket0$, the next correction undoes the generalized Pauli matrix $P_m$ of
+    the outcome $m$ at $p$:
     \begin{tnmath}
         \[ \frac1D\;\tn{ U^{[k+1]} : right=\sigma_{p-1} & & \\ P_m & \ulcorner & \urcorner \\ | & | & P_m^\dagger \\
                 | & | & U^{[k]} : right=\sigma_p \\ \llcorner & \lrcorner & | }
             = \frac1D\;\tn{ U^{[k+1]} : right=\sigma_{p-1} \\ U^{[k]} : right=\sigma_p }\,. \]
     \end{tnmath}
-    At the site $0$ the ancilla is in $\ket{\varphi_F}$, and the last measurement only contributes the overlap of the outcome's Bell vector with $\ket{\varphi_F}\otimes\ket j$. The weights of the branches sum to one by the completeness of the Bell basis.
+    At the site $0$ the ancilla is in $\ket{\varphi_F}$, so the last measurement only contributes a scalar. The weights sum to
+    one, as the Bell basis is complete.
 \end{proof}
 
 \section{Expectations onto regions and Lieb--Robinson bounds}

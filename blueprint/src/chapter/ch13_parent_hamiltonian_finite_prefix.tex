@@ -25,11 +25,8 @@
     when its cyclic momentum is zero.
 \end{lemma}
 \begin{proof}\leanok
-    The finite OBC construction supplies a chain with bond bound
-    $d^{\lfloor N/2\rfloor}$. Apply the cyclic block averaging of
-    \cite[Theorem~3]{PerezGarcia2007Matrix}; exact invariance makes the
-    average equal to the original vector. The converse is cyclicity
-    of the matrix trace, including every power of the basic cyclic shift.
+    Average the open-boundary representation of bond dimension at most $d^{\lfloor N/2\rfloor}$ over cyclic blocks
+    \cite[Theorem~3]{PerezGarcia2007Matrix}; by invariance this gives $\psi$. The converse is cyclicity of the trace.
 \end{proof}
 
 \begin{lemma}[Unused periodic bond coordinates]
@@ -70,11 +67,8 @@
     representing tensor may depend on $M$.
 \end{lemma}
 \begin{proof}\leanok
-    At long lengths extend $B$ by unused bond coordinates. At a short
-    length use the preceding finite representation, whose dimension is
-    $M d^{\lfloor M/2\rfloor}\le M_0d^{M_0}<K$, and then extend it.
-    The nonzero ground vector and uniqueness identify the whole
-    ground line.
+    At long lengths extend $B$ by unused bond coordinates, at short lengths the preceding representation, of dimension
+    $M d^{\lfloor M/2\rfloor}\le M_0d^{M_0}<K$. The ground line is unique.
 \end{proof}
 
 \begin{lemma}[Exact finite-prefix criterion for an all-volume family]
@@ -97,8 +91,8 @@
     \cite{gap:spwc10_ground_state_dichotomy_quantifiers}.
 \end{lemma}
 \begin{proof}\leanok
-    The first condition gives nonzero periodic trace vectors, which are cyclic. Conversely use the common-size
-    construction at the short volumes and the eventual tensor at the long ones.
+    Periodic trace vectors are cyclic. Conversely use the common-size construction at short volumes and the eventual tensor $B$ at long
+    ones.
 \end{proof}
 
 \subsection{The normal product-state branch}
@@ -142,10 +136,8 @@
     \cite{gap:spwc10_ground_state_dichotomy_quantifiers}.
 \end{lemma}
 \begin{proof}\leanok
-    By the preceding lemma $V^{(M)}(B)\ne0$ for every $M>0$. Since
-    $G_L(B)\subseteq\ker h$, Lemma~\ref{lem:local_mps_kernel_all_volumes}
-    gives $h_iV^{(M)}(B)=0$ for every cyclic translate, so $H_MV^{(M)}(B)=0$. The vector is cyclic, and it spans
-    $\ker H_M$ if this space has dimension one.
+    $V^{(M)}(B)\ne0$ by the preceding lemma, and it is cyclic. As $G_L(B)\subseteq\ker h$,
+    Lemma~\ref{lem:local_mps_kernel_all_volumes} gives $h_iV^{(M)}(B)=0$ for every translate, so $H_MV^{(M)}(B)=0$.
 \end{proof}
 
 \begin{lemma}[Product-state completion from one prime-length ground vector]
@@ -160,13 +152,8 @@
     generates all permitted positive-volume ground spaces.
 \end{lemma}
 \begin{proof}\leanok
-    Apply the prime-length extraction, retaining its normality
-    and local-kernel inclusion. Its positive retained dimension is at
-    most the input dimension one, hence equals one. Apply the preceding
-    product-state construction at every positive volume. The numerical
-    threshold is the general fifth-degree threshold at $D=1$:
-    $q(1)=(1^2+1)^2=4$ and $3(1-1)(q(1)+1)=0$, so
-    $\max\{q(1),3(1-1)(q(1)+1)\}=4$.
+    The prime-length extraction keeps normality and the local kernel inclusion, with bond dimension one. Apply the preceding construction. At
+    $D=1$ the threshold is $\max\{q(1),3(1-1)(q(1)+1)\}=4$, as $q(1)=(1^2+1)^2=4$.
 \end{proof}
 
 \subsection{Fifth-root Weyl word ingredients}
@@ -188,13 +175,8 @@
     eight reach every charge.
 \end{lemma}
 \begin{proof}\leanok
-    At charge zero the three letter counts have the same residue $r$ modulo
-    five, so the length is $3r+5k$ with $0\le r\le4$ and $k\ge0$; seven is
-    not of this form. At six letters the counts
-    are found by inspection. For the induction step, every charge reached at
-    length $n+1$ has a letter whose removal leaves a charge reached at
-    length $n$: this is a finite check from six to seven letters and from
-    seven to eight, and no condition remains afterwards.
+    At charge zero the letter counts agree modulo five, so the length is $3r+5k$ with $0\le r\le4$, $k\ge0$, never seven. The rest is a
+    finite check at six letters and for the removal of one letter from seven and eight; no condition remains afterwards.
 \end{proof}
 
 \begin{lemma}[Exact charged matrix products]
@@ -241,11 +223,8 @@
     \[
         \sum_u q^{-ui}W(u,i-j)=5E_{ij}
     \]
-    gives all matrix units. Reachability and nonzero word scalars put
-    them in the degree-eight span. Noncentral Weyl matrices are
-    traceless, and every degree-seven word has noncentral charge.
-    At larger degrees, central counts give a nonzero scalar times
-    the identity and hence a nonzero trace coefficient.
+    gives the matrix units, by reachability in the degree-eight span. Degree-seven words have noncentral charge and zero trace; from degree
+    eight on central words are nonzero scalars.
 \end{proof}
 
 \begin{lemma}[Exact local charged boundary spaces]
@@ -264,9 +243,8 @@
     word phase times an arbitrary function of the total charge.
 \end{lemma}
 \begin{proof}\leanok
-    Multiply the charged matrices: the trace vanishes at every nonzero charge, and the two central phases cancel.
-    A function $g$ of the charge is represented by the boundary matrix $\sum_p g(p)D_p$. Conversely every
-    boundary matrix defines such a function by its trace pairing with the charged matrices.
+    The trace vanishes at nonzero charge, and the central phases cancel. A function $g$ of the charge has the boundary matrix
+    $\sum_p g(p)D_p$; conversely use the trace pairing with the charged matrices.
 \end{proof}
 
 \begin{lemma}[Charge comparison across a cyclic cut]
@@ -284,10 +262,8 @@
     their charge functions satisfy the corresponding character relation.
 \end{lemma}
 \begin{proof}\leanok
-    Concatenation gives the same cocycle as matrix multiplication.
-    The first-letter and last-letter expressions differ by the displayed
-    pairing. Cancel the nonzero character of the remaining word in the
-    two local-space parametrizations.
+    Concatenation has the cocycle of matrix multiplication, so the two expressions differ by $av-ub$. Cancel the nonzero character of the
+    remaining word.
 \end{proof}
 
 \begin{lemma}[Cyclic closure of boundary spaces]
@@ -302,11 +278,8 @@
     the periodic trace vector.
 \end{lemma}
 \begin{proof}\leanok
-    A nonzero charge pairs differently with two first letters whose removal
-    leaves reached charges. The preceding comparison then gives two distinct
-    character values times the same charge coefficient, which therefore
-    vanishes. The remaining central coefficient is the periodic trace
-    coefficient divided by five.
+    A nonzero charge pairs differently with two first letters whose removal leaves reached charges, so by the comparison its coefficient
+    vanishes. The central one is a fifth of the periodic trace coefficient.
 \end{proof}
 
 \begin{lemma}[Endpoint charge coefficients on an overlap]
@@ -323,10 +296,8 @@
     may remain arbitrary.
 \end{lemma}
 \begin{proof}\leanok
-    Apply the exact local-space characterization to each endpoint
-    restriction. Subtract that endpoint's charge, and cancel its scalar
-    exponent together with the concatenation cocycle. This gives
-    the asserted normalization by the full-word phase on both sides.
+    Apply the local-space characterization to each endpoint restriction, subtract the charge of the fixed endpoint, and cancel its exponent and
+    the concatenation cocycle.
 \end{proof}
 
 \begin{lemma}[Charge bridges in the overlaps]
@@ -357,17 +328,10 @@
     of the three-letter fifth-root Weyl tensor on $n+1$ sites, then the vector
     lies in the boundary space on $n+2$ sites.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Normalize the endpoint charge coefficients by the full-word phase, and
-    write $F_j$ and $G_i$ for the functions belonging to the last letter $j$
-    and the first letter $i$. A middle word of $n$ letters gives
-    $F_j(p)=G_i(p)$ on every allowed edge at the total charge $p$. Along a
-    charge bridge $F_j=G_l=F_k=G_i$ at $p$, for any two active endpoints.
-    The first letter of a word of charge $p$ is active, and every $p$ has an
-    active endpoint. Hence all coefficients at $p$ equal one function of $p$,
-    and multiplying it by the word phase gives the boundary-space
-    representation.
+\begin{proof}\leanok
+    Normalized by the full-word phase, the coefficients of last letter $j$ and first letter $i$ satisfy $F_j(p)=G_i(p)$ for a middle word
+    with total charge $p$. Charge bridges $F_j=G_l=F_k=G_i$ join any two active endpoints, and every $p$ has one, so all equal one function
+    of $p$.
 \end{proof}
 
 \begin{lemma}[Main-sector kernels of the seven-site Weyl interaction]
@@ -390,10 +354,8 @@
     line generated by its periodic trace vector, which is nonzero.
 \end{lemma}
 \begin{proof}\leanok
-    By induction over the one-step open intersections a vector in the kernel lies in the boundary space of the
-    whole chain. So does its cyclic translate, which satisfies the same local constraints. By the cyclic closure
-    theorem the kernel is the span of the periodic trace vector. This vector vanishes at length seven, where
-    every word is traceless, and the central words show that it is nonzero at every length at least eight.
+    By the open intersections and cyclic closure a kernel vector is a multiple of the periodic trace vector. This is zero at length
+    seven, where words are traceless, and nonzero at $N\ge8$ by the central words.
 \end{proof}
 
 \subsection{A fixed interaction with an exceptional short ground line}
@@ -441,18 +403,12 @@
     If $q^7=1$, then
     $\ker H_7=\operatorname{span}\{F_7\Psi_7(q)\}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Write $H^{W}_M$ and $H^{P}_M$ for the periodic Hamiltonians of the
-    two component interactions. Lemma~\ref{lem:physical_sum_full_kernel}
-    gives
+\begin{proof}\leanok
+    For the periodic Hamiltonians $H^{W}_M$ (Weyl) and $H^{P}_M$ (particles) of the components Lemma~\ref{lem:physical_sum_full_kernel} gives
     \begin{align}
-        \ker H_M & =E_M\ker H^{W}_M+F_M\ker H^{P}_M.
+        \ker H_M & =E_M\ker H^{W}_M+F_M\ker H^{P}_M,
     \end{align}
-    The Weyl component satisfies $\ker H^{W}_7=0$ and
-    $\ker H^{W}_M=\mathbb C\psi_M(\zeta)$ for $M\ge8$; the particle
-    component satisfies $\ker H^{P}_7=\mathbb C\Psi_7(q)$ and
-    $\ker H^{P}_M=0$ for $M\ge8$.
+    where $\ker H^{W}_7=0$, $\ker H^{P}_7=\mathbb C\Psi_7(q)$, and $\ker H^{W}_M=\mathbb C\psi_M(\zeta)$, $\ker H^{P}_M=0$ for $M\ge8$.
 \end{proof}
 
 \begin{lemma}[A fixed tensor for every larger volume]
@@ -465,11 +421,8 @@
     dimension five whose periodic vector is nonzero and spans $\ker H_M$
     for every $M\ge8$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Extend the three-letter Weyl tensor by zero on the two particle letters.
-    Its periodic vectors are the isometric extensions of the nonzero
-    Weyl trace vectors, and the kernel identity applies at every larger volume.
+\begin{proof}\leanok
+    Extend the Weyl tensor by zero on the particle letters. Its periodic vectors are isometric images of the nonzero Weyl trace vectors.
 \end{proof}
 
 \begin{lemma}[Nonzero ground lines at every permitted volume]
@@ -483,11 +436,8 @@
     $H_Mv_M=0$ and $\ker H_M=\operatorname{span}\{v_M\}$.
     In particular, $\dim\ker H_M=1$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    At seven sites use the embedded particle vector, whose first-excitation
-    coefficient is one. At every larger volume use the embedded Weyl trace
-    vector. Isometric embedding preserves nonvanishing in both cases.
+\begin{proof}\leanok
+    At seven sites use the embedded particle vector, whose first-excitation coefficient is one, at larger volumes the Weyl trace vector.
 \end{proof}
 
 \begin{lemma}[No invariant or periodic trace vector at the short volume]
@@ -501,13 +451,9 @@
     dimension, an ordinary site-independent periodic trace-MPS vector
     killed by $H_7$ is zero.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Restrict a vector in the embedded particle line to its particle
-    coefficients. Cyclic translation commutes with this restriction, so an
-    invariant vector would give an invariant vector in the particle ground
-    line, where the nontrivial phase forces it to vanish. Every ordinary
-    periodic trace vector is fixed exactly by translation, by trace cyclicity.
+\begin{proof}\leanok
+    Restriction to particle coefficients commutes with translation, and the nontrivial phase excludes nonzero invariant vectors in the
+    particle ground line. Periodic trace vectors are invariant.
 \end{proof}
 
 \begin{lemma}[A fixed frustration-free interaction with a short cyclic phase]
@@ -522,10 +468,7 @@
     periodic ground line at every $M\ge8$. At seven sites, no nonzero ground
     vector is fixed exactly by cyclic translation.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Take the two-sector interaction with $\zeta=\exp(2\pi i/5)$ and $q=\exp(2\pi i/7)$. The preceding kernel
-    identities give the unique nonzero lines, and for positive terms $\sum_ih_iv=0$ if and only if $h_iv=0$ for
-    every $i$. The seventh root has a nontrivial cyclic phase, and the Weyl tensor extended by zero is the
-    eventual bond-five tensor.
+\begin{proof}\leanok
+    Take the two-sector interaction with $\zeta=\exp(2\pi i/5)$ and the nontrivial cyclic phase $q=\exp(2\pi i/7)$, and the Weyl tensor
+    extended by zero. Use the kernel identities; for positive terms $\sum_ih_iv=0$ implies $h_iv=0$.
 \end{proof}

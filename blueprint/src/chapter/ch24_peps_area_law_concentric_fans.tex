@@ -32,11 +32,7 @@ Their restriction gives the margin in the star construction of \cite[Section~11]
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_cell_fan,thm:area_law_cell_fan_base_radius}
-    The homothety $H(y)=c+(y-c)/2$ fixes $c$ and maps the two perimeter
-    vertices of $P_e^{\rm L}$ to those of $P_e^{\rm S}$, so
-    $H(P_e^{\rm L})=P_e^{\rm S}$.
-
-    A point $x=c+\lambda(y-c)$ of $P_e^{\rm L}$, with $0\le\lambda\le1$ and $y$ on the base, has
-    $\|x-c\|_\infty=2r\lambda$. So it lies in $\overline B_\infty(c,r)$ if and only if $\lambda\le1/2$, that is,
-    $x=c+2\lambda(H(y)-c)\in P_e^{\rm S}$.
+    The homothety $H(y)=c+(y-c)/2$ maps $P_e^{\rm L}$ onto $P_e^{\rm S}$. For $x=c+\lambda(y-c)\in P_e^{\rm L}$,
+    $0\le\lambda\le1$, $y$ on the base, $\|x-c\|_\infty=2r\lambda$. So $x\in\overline B_\infty(c,r)$ if and only if
+    $\lambda\le1/2$, that is, $x=c+2\lambda(H(y)-c)\in P_e^{\rm S}$.
 \end{proof}

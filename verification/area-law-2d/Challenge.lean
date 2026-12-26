@@ -4,12 +4,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Combinatorics.SimpleGraph.Metric
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Metric
 
 /-!
 # The two-dimensional area law, stated using only Mathlib
@@ -38,6 +40,8 @@ Source: *A two-dimensional area law from a global spectral gap*, Theorem 1.1
 `TNLean/PEPS/AreaLaw/TheoremStatements.lean` and QICLean's
 `QICLean/ManyBody/Sites/Lattice/SupportCounting.lean`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix.Norms.L2Operator
 

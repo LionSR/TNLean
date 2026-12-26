@@ -45,11 +45,8 @@
     $\operatorname{Ch}(P)$ if and only if $p(z)\in P$.
 \end{lemma}
 \begin{proof}\leanok
-    The floor inequalities give the cell-membership equivalence, and
-    $\lfloor t/2\rfloor=\lfloor\lfloor t\rfloor/2\rfloor$ gives
-    $c_{k+1}(x)=p(c_k(x))$. Integer division by $2$ preserves coordinatewise
-    bounds of the form $|z_i-w_i|\le C_0$. Finally, every integer $z_i$ has a
-    unique decomposition $z_i=2p(z)_i+r_i$ with $r_i\in\{0,1\}$.
+    Use the floor inequalities, $\lfloor t/2\rfloor=\lfloor\lfloor t\rfloor/2\rfloor$, that division by $2$ preserves
+    $|z_i-w_i|\le C_0$, and the unique $z_i=2p(z)_i+r_i$ with $r_i\in\{0,1\}$.
 \end{proof}
 
 \begin{definition}[Occupied indices, neighborhoods and layers]
@@ -96,13 +93,9 @@
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Applying $c_{k+1}(z)=p(c_k(z))$ to $z\in Z$ gives
-    $\mathcal Z_{k+1}=p(\mathcal Z_k)$. Because the scale-$k$ cells partition
-    $\mathbb R^2$, $x\in N_k$ if and only if $c_k(x)\in P_k$. Since $p$ maps
-    $P_k$ into $P_{k+1}$, every point of $N_k$ has $c_{k+1}(x)=p(c_k(x))\in P_{k+1}$,
-    so $N_k\subseteq N_{k+1}$. Finally, $x\in N_{k+1}$ if and only if
-    $p(c_k(x))\in P_{k+1}$, that is $c_k(x)\in\operatorname{Ch}(P_{k+1})$;
-    removing $N_k$ removes the indices in $P_k$.
+    Apply $c_{k+1}=p\circ c_k$ to $Z$. The scale-$k$ cells partition $\mathbb R^2$, which is the second claim, and
+    $p(P_k)\subseteq P_{k+1}$ gives $N_k\subseteq N_{k+1}$. Finally $x\in N_{k+1}$ if and only if
+    $c_k(x)\in\operatorname{Ch}(P_{k+1})$; remove $P_k$.
 \end{proof}
 
 \begin{lemma}[Uniform number of layer cells]
@@ -169,8 +162,5 @@
     and in particular $\overline{C_{k,z}}$ is convex.
 \end{lemma}
 \begin{proof}\leanok
-    Since $2^k>0$, the closure of each half-open coordinate interval is the
-    corresponding closed interval, and closure commutes with finite products
-    and with the finite union $D_k=\bigcup_{z\in I_k}C_{k,z}$. As a product of
-    closed intervals, $\overline{C_{k,z}}$ is convex.
+    Closure commutes with finite products of intervals and with the finite union $D_k=\bigcup_{z\in I_k}C_{k,z}$.
 \end{proof}

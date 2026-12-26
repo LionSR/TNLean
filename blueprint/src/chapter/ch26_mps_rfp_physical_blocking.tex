@@ -71,13 +71,13 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_blocking_implies_transfer_idempotence}
-    One direction is Lemma~\ref{thm:physical_blocking_implies_transfer_idempotence}. Conversely, let
-    $\E_A^2=\E_A$. Then $(A^{i_1}A^{i_2})_{i_1,i_2}$ and $(A^j)_j$ have the same Kraus sum: for every $X$,
+    One direction is Lemma~\ref{thm:physical_blocking_implies_transfer_idempotence}. Conversely, $\E_A^2=\E_A$ says
+    that $(A^{i_1}A^{i_2})_{i_1,i_2}$ and $(A^j)_j$ have the same Kraus sum,
     \begin{tnmath}
         \[ \tn{ A & A & X) \\ \bar A & \bar A & } = \tn{ A & X) \\ \bar A & } \]
     \end{tnmath}
-    Rectangular Kraus freedom~\cite[``Rectangular Kraus freedom with general finite index types'']{QICLean2026Blueprint} then produces the isometry $V$
-    relating the two Kraus families.
+    and rectangular Kraus
+    freedom~\cite[``Rectangular Kraus freedom with general finite index types'']{QICLean2026Blueprint} gives $V$.
 \end{proof}
 
 The isometry $V^\dagger$ takes the two sites back to one:
@@ -145,11 +145,9 @@ The isometry $V^\dagger$ takes the two sites back to one:
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:dyadic_power_limit_idempotent,thm:kraus_isometry_iff_transfer_idempotence}
-    By Lemma~\ref{thm:kraus_isometry_iff_transfer_idempotence} the isometry exists if and only if $\E_A^2=\E_A$.
-    If $\widehat{\E}_B^{\,2^n}\to\widehat{\E}_A$, then
-    $\widehat{\E}_A^2=\widehat{\E}_A$ by Lemma~\ref{thm:dyadic_power_limit_idempotent}, and hence
-    $\E_A^2=\E_A$. Conversely, if $\E_A$ is idempotent, take $B=A$: the orbit
-    $\widehat{\E}_A^{\,2^n}=\widehat{\E}_A$ is constant.
+    By Lemma~\ref{thm:kraus_isometry_iff_transfer_idempotence} the isometry means $\E_A^2=\E_A$, which holds for a
+    limit by Lemma~\ref{thm:dyadic_power_limit_idempotent}. The orbit $\widehat{\E}_A^{\,2^n}$ of an idempotent is
+    constant.
 \end{proof}
 
 

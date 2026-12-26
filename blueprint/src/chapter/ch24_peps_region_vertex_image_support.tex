@@ -28,12 +28,11 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    With the other sites and the coefficient $x$ of the crossing labels
-    contracted, the slice is $A_v$ applied to a virtual vector. On a path of three vertices,
+    Contracting the other sites and the coefficient $x$ of the crossing labels leaves $A_v$ applied to a
+    virtual vector; on three vertices,
     \begin{tnmath}
         \[ \tn{ A_u : up=\sigma_u, down[heavy] & - & A_v : up, down[heavy] & - & A_w : up=\sigma_w, down[heavy] \\ x & & & & }\ \in\ \operatorname{im}A_v\,. \]
     \end{tnmath}
-    Apply this to a parent region containing each vertex.
 \end{proof}
 
 \begin{lemma}[Exact virtual reconstruction for a covering parent family]%
@@ -50,10 +49,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_region_vertex_image_support} the regional
-    conditions imply the site-image conditions. The product site inverse
-    therefore reconstructs each physical vector and sends its regional
-    conditions to the virtual ones, and the product site map sends them
-    back. Positivity identifies the kernel of the parent sum with the
-    common local space.
+    By Lemma~\ref{thm:peps_region_vertex_image_support} the regional conditions imply the site-image
+    conditions, so the product site inverse carries them to the virtual conditions, and the site map back.
+    Positivity gives the parent kernel.
 \end{proof}

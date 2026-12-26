@@ -66,9 +66,8 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Reindexing the finite overlap sum by the physical configuration bijection
-    gives the inner-product identity, and separating the vertex and direction
-    indices while commuting the scalar factors gives the product identity.
+    Reindex the overlap by the bijection of physical configurations, and split the product by vertex and
+    direction.
 \end{proof}
 
 \begin{lemma}[Torus bond coefficients after physical regrouping]%
@@ -97,14 +96,10 @@
     $[U(q_{h(e)})O_eU(q_{t(e)}^{-1})]_{\beta_e^1,\beta_e^2}$.
 \end{lemma}
 \begin{proof}\leanok
-    Applying the averaging-site expansion to the recovered site
-    configuration, the inverse coordinate formulas identify each matrix
-    row and column with its physical bond endpoint. For dressed
-    sites, since $W$ commutes with every $U(g)$, the bond $e$ carries
+    Expand the averaging sites and match rows and columns with bond endpoints. As $W$ commutes with $U(g)$, the bond $e$ carries
     \begin{tnmath}
         \[ \tn[left=\beta_e^1, right=\beta_e^2]{ W & U(q_{h(e)}) & U(q_{t(e)}^{-1}) & W }
             = \tn[left=\beta_e^1, right=\beta_e^2]{ W^2 & U(q_{h(e)}q_{t(e)}^{-1}) }\,. \]
     \end{tnmath}
-    The product identity then groups
-    the horizontal and vertical factors into the product over all bonds.
+    Group the factors by the product identity.
 \end{proof}

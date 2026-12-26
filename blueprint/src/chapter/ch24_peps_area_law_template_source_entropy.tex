@@ -33,17 +33,14 @@ requires (Section~9, lines~353--357, 574--590, 641--667 and~828--844).
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The scales of the template give $s_0\leq n$.
-    The safe dyadic coverings give core and shell coefficients
+\begin{proof}\leanok
+    The safe dyadic coverings give
     \[
         C_{\rm core}=C_{\rm box}(18+4/(2^e-1)),\qquad
         C_{\rm shell}=C_{\rm box}(2+14/(2^e-1)).
     \]
-    Take $C_e=\max(0,C_{\rm core},C_{\rm shell},\log q)$. The bound
-    $C_{\rm core}ns_0^e$ for the core is at most $C_en^{1+e}$, the bound for
-    $Q_j$ is that of the shell, and a partial last row contributes at most
+    Take $C_e=\max(0,C_{\rm core},C_{\rm shell},\log q)$. As $s_0\leq n$, the core has at most
+    $C_{\rm core}ns_0^e\le C_en^{1+e}$; $Q_j$ is bounded as the shell, and a partial last row adds at most
     $n\log q\leq C_en$.
 \end{proof}
 

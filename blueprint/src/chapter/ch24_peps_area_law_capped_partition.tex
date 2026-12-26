@@ -28,11 +28,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_lattice_dyadic_square,thm:area_law_dyadic_refinement,thm:area_law_dyadic_indices}
-    The floor description of membership in the real cell at origin zero
-    identifies $C_{k,z}$ with its integer points. Refining a single index
-    to unit scale gives $|C_{k,z}|=4^k$. Because integer ancestry agrees
-    with the floor index at origin zero, composing ancestry maps shows that
-    all sites of a fine square share the same coarse index, which gives nesting.
+    At origin zero integer ancestry agrees with the floor index. So $C_{k,z}$ is the set of integer points of the real cell,
+    $4^k$ of them, and sites of one fine square share their coarse index.
 \end{proof}
 
 \begin{definition}[Capped maximal contained squares]
@@ -76,22 +73,15 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_lattice_dyadic_nesting,def:area_law_capped_dyadic_partition}
-    For each $x\in S$, the unit square $C_{0,x}=\{x\}$ is contained in $S$.
-    With
+    A site $x\in S$ lies in the selected square $(k,\lfloor x/2^k\rfloor)$ with
     \begin{align*}
-        k & =\max\bigl\{j\le K:C_{j,\lfloor x/2^j\rfloor}\subseteq S\bigr\},
+        k & =\max\bigl\{j\le K:C_{j,\lfloor x/2^j\rfloor}\subseteq S\bigr\}.
     \end{align*}
-    if $k<K$, maximality shows that the parent
-    $C_{k+1,\lfloor x/2^{k+1}\rfloor}$ is not contained in $S$, so
-    $(k,\lfloor x/2^k\rfloor)\in\mathcal P_K(S)$. Conversely, every
-    selected square is contained in $S$. For $(k,u),(l,v)\in\mathcal P_K(S)$
-    with $k<l$ and $C_{k,u}\cap C_{l,v}\neq\varnothing$, nesting gives
+    Let $(k,u),(l,v)\in\mathcal P_K(S)$ have a common site. If $k<l\le K$, nesting gives
     \begin{align*}
         C_{k+1,\lfloor u/2\rfloor}\subseteq C_{l,v}\subseteq S,
     \end{align*}
-    and $k<l\le K$, contradicting the selection of $(k,u)$, while at equal scales the common site forces equal indices.
-    Counting the disjoint union gives the sum identity, and restricting its
-    nonnegative summands to scale $K$ gives the cap bound.
+    contradicting the selection of $(k,u)$; if $k=l$, then $u=v$. Count sites; for the cap restrict to $k=K$.
 \end{proof}
 
 \begin{definition}[Mixed dyadic squares]
@@ -140,17 +130,13 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_safe_rectangle,thm:area_law_lattice_dyadic_nesting,thm:area_law_capped_mixed_parents,thm:area_law_quotient_interval_count}
-    Setting $X=[\lfloor x_0/u\rfloor,\lfloor x_1/u\rfloor]\cap\mathbb Z$ and
-    $Y=[\lfloor y_0/u\rfloor,\lfloor y_1/u\rfloor]\cap\mathbb Z$,
-    an inside point places a mixed square's index in $X\times Y$, while
-    an outside point in the same square crosses one of the four sides of $Q$.
-    Monotonicity of integer division then forces the corresponding index
-    coordinate to equal an endpoint of $X$ or $Y$. Consequently
+    Set $X=[\lfloor x_0/u\rfloor,\lfloor x_1/u\rfloor]\cap\mathbb Z$ and
+    $Y=[\lfloor y_0/u\rfloor,\lfloor y_1/u\rfloor]\cap\mathbb Z$. The index of a mixed square lies in $X\times Y$ and, as the
+    square crosses a side of $Q$, has a coordinate at an endpoint of $X$ or $Y$. Hence
     \begin{align*}
         \#M_k(Q)\le2\#X+2\#Y,
     \end{align*}
-    and the quotient-interval estimate gives
-    $u\,\#M_k(Q)\le2(x_1-x_0)+2(y_1-y_0)+8u\le4\operatorname{size}(Q)+8u$.
+    and $u\,\#M_k(Q)\le2(x_1-x_0)+2(y_1-y_0)+8u\le4\operatorname{size}(Q)+8u$.
 \end{proof}
 
 \begin{lemma}[Mixed parents below the cap]
@@ -169,9 +155,6 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_lattice_dyadic_nesting,def:area_law_capped_dyadic_partition,thm:area_law_dyadic_refinement}
-    A selected square is nonempty and contained in $S$, so its parent contains
-    a site of $S$. For $k<K$, the selection condition implies that the parent
-    also contains a site outside $S$. Every selected index at scale $k$
-    therefore belongs to the one-step refinement of $M_{k+1}(S)$, which has
-    cardinality $4|M_{k+1}(S)|$.
+    The parent contains the selected square, so it meets $S$, and for $k<K$ it is not contained in $S$. Each index
+    in $M_{k+1}(S)$ has four children.
 \end{proof}

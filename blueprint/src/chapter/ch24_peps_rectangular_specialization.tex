@@ -22,14 +22,11 @@ Either side length may be zero.
     $S_\Omega(A)\le2C|Z_A|$, with that theorem's constant $C(q,R,J,\Delta)$,
     as stated in \cite[Corollary~1.2]{OpenAI2026AreaLaw}.
 \end{corollary}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:openai_uniform_area_law,thm:rectangular_entropy_from_uniform,thm:area_law_conditional_vertex_bounds}
-    Theorem~\ref{thm:openai_uniform_area_law} supplies the uniform constant.
-    Lemma~\ref{thm:rectangular_entropy_from_uniform} applies it at range
-    one to the rectangle, and
-    Lemma~\ref{thm:area_law_conditional_vertex_bounds} gives the two vertex
-    bounds on every finite induced domain.
+    Combine Theorem~\ref{thm:openai_uniform_area_law} with
+    Lemma~\ref{thm:rectangular_entropy_from_uniform} at range one and with
+    Lemma~\ref{thm:area_law_conditional_vertex_bounds}.
 \end{proof}
 
 \begin{definition}[Native rectangular interaction family]
@@ -89,14 +86,10 @@ Either side length may be zero.
     The vector $U\Omega$ has the same norm and ground energy, and satisfies
     the same global projector gap with parameter $\Delta$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rectangular_hermitian_terms}
-    Singletons and adjacent pairs have induced graph diameter at most one.
-    Distinct native sites and undirected edges have distinct supports, so no
-    two summands accumulate at one support. Unitary conjugation preserves
-    support, adjoints, operator norms, the eigenvector equation and positive
-    semidefiniteness.
+    Sites and edges have distinct supports, of diameter at most one. Unitary conjugation preserves norms,
+    adjoints, eigenvectors and positivity.
 \end{proof}
 
 For $A\subseteq V$, the inner boundary $\partial_{\rm in}A$ and the endpoint
@@ -127,12 +120,10 @@ every edge crossing $A$.
         \[ \graph[gap=1.4]{ \wire (x,1), (x,3) : red, heavy \for x=1..4 \\ \wire (1,y), (4,y) : red, heavy \for y=1..3 \\ : point, blue, size=.45 \at (x,y) \for x=1..4, y=1..3 \where mod(x+y,2)==0 \\ : point, orange, size=.45 \at (x,y) \for x=1..4, y=1..3 \where mod(x+y,2)==1 } \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:area_law_vertex_boundaries}
-    The coordinate bijection preserves adjacency and cut membership.
-    Each inner site has at most four crossing neighbors,
-    while counting both endpoints counts every crossing edge twice.
+    An inner site has at most four crossing neighbors, and counting at both endpoints counts every crossing
+    edge twice.
 \end{proof}
 
 \begin{definition}[Uniform rectangular entropy bounds]
@@ -161,15 +152,10 @@ every edge crossing $A$.
     Definition~\ref{def:rectangular_entropy_area_law} holds, with the
     range-one constant $C(q,1,J,\Delta)$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rectangular_domain_hamiltonian,thm:rectangular_boundary_transport}
-    With the uniform constant chosen at range one before the rectangle and
-    physical instance, the finite-domain theorem applies to $UHU^*$ and
-    $U\Omega$. Relabeling tensor factors preserves the regional entropy,
-    and the boundary bijections preserve all three cardinalities.
-    Multiplication of the two counting inequalities by $C\ge0$ gives
-    the two vertex forms in~(\ref{eq:rectangular_entropy_bounds}).
+    Apply the finite-domain theorem at range one to $UHU^*$ and $U\Omega$. Relabeling preserves the
+    entropy and the three cardinalities; multiply the counting inequalities by $C\ge0$.
 \end{proof}
 
 \begin{lemma}[Equal-side consequence]

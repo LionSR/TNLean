@@ -23,7 +23,9 @@ Theorem~1.1 of \cite{OpenAI2026PolynomialPEPS} asserts that its constants exist,
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_protocol_parties,def:peps_protocol_frozen_frames,thm:peps_angular_scale_monotonicity,thm:peps_dyadic_direct_repainting_constants,thm:peps_dyadic_padding_bounds,thm:peps_dyadic_protocol_schedule_counts,thm:peps_protocol_constants,thm:peps_protocol_from_large_repaintings,thm:peps_protocol_frozen_frame_bounds,thm:peps_protocol_large_repainting_segment,thm:peps_protocol_level_events,thm:peps_protocol_point_treatment_change}
-    This follows the proof of Theorem~\ref{thm:peps_protocol_from_angular_and_patch_bounds} using the supplied $(D,L_{\rm ang},C,c)$: the mesh ratio $\nu$ satisfies the resize, point-treatment, and direct-repainting conditions for $K_0=20$, $a=a_0/2$, and $B_0=K_0D$, and $L\ge\lceil\max\{L_{\rm ang},1\}\rceil$ activates the angular slope at side $L$.
+    In the proof of Theorem~\ref{thm:peps_protocol_from_angular_and_patch_bounds} use the supplied
+    $(D,L_{\rm ang},C,c)$: $\nu$ satisfies the resize, point-treatment and direct-repainting conditions for
+    $K_0=20$, $a=a_0/2$, $B_0=K_0D$.
 \end{proof}
 
 % Source: 07-assembly.tex, lines 45--63, 122--177 and 197--206.
@@ -86,7 +88,11 @@ Theorem~1.1 of \cite{OpenAI2026PolynomialPEPS} asserts that its constants exist,
 
 \begin{proof}\leanok
     \uses{lem:peps_dyadic_protocol_at_given_scale,thm:peps_large_size_network_from_protocol,thm:peps_ground_state_approximation_conditional}
-    For $L\ge\lceil\max\{L_{\rm ang},1\}\rceil$, Lemma~\ref{lem:peps_dyadic_protocol_at_given_scale} at $C_N=5042$, $C_K=G$, and $C_E=\max\{10080,2b+1\}$ yields the protocol; Lemma~\ref{thm:peps_large_size_network_from_protocol} at accuracy $L^{-5}$ compresses it to an operator network with error $C_{\rm net}L^{-5}$, link dimensions at most $C_1L^{k(c)}$, block size at most $b_{\rm prot}$, at most $2b_{\rm prot}(b_{\rm prot}-1)$ links per party, and separation at most $b_{\rm prot}$; and for $L\ge\lceil2C_{\rm net}\rceil$, Theorem~\ref{thm:peps_ground_state_approximation_conditional} routes this network into a PEPS with $D_e\le\max\{C_1,1\}^\chi L^{k(c)\chi+1}$ and error at most $L^{-1}$.
+    Lemma~\ref{lem:peps_dyadic_protocol_at_given_scale} with $C_N=5042$, $C_K=G$, $C_E=\max\{10080,2b+1\}$
+    gives the protocol. Lemma~\ref{thm:peps_large_size_network_from_protocol} at accuracy $L^{-5}$
+    compresses it to a network with error $C_{\rm net}L^{-5}$ and links at most $C_1L^{k(c)}$, which
+    Theorem~\ref{thm:peps_ground_state_approximation_conditional} routes for $L\ge\lceil2C_{\rm net}\rceil$
+    into a PEPS with $D_e\le\max\{C_1,1\}^\chi L^{k(c)\chi+1}$.
 \end{proof}
 
 % Source: 07-assembly.tex, lines 9--206.
@@ -147,8 +153,9 @@ Theorem~1.1 of \cite{OpenAI2026PolynomialPEPS} asserts that its constants exist,
         \left\|\frac{\Phi}{\|\Phi\|}-e^{i\theta}\Omega\right\| & \le L^{-1}.
     \end{align}
 \end{corollary}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:square_area_law_closed_constant,thm:peps_information_from_gap_closed,thm:polynomial_peps_of_ratios,lem:peps_remove_small_sizes_named}
-    Lemmas~\ref{thm:square_area_law_closed_constant} and~\ref{thm:peps_information_from_gap_closed} establish the area-law constant $C_A$ and angular constants $D\ge1,L_{\rm ang}$, so Lemma~\ref{thm:polynomial_peps_of_ratios} gives the PEPS with prefactor $C_{\rm large}$ for $L\ge L_0$, and Lemma~\ref{lem:peps_remove_small_sizes_named} extends it to all $L\ge2$ with prefactor $C_{\rm PEPS}$.
+    Lemmas~\ref{thm:square_area_law_closed_constant} and~\ref{thm:peps_information_from_gap_closed} give
+    $C_A$, $D\ge1$ and $L_{\rm ang}$, Lemma~\ref{thm:polynomial_peps_of_ratios} the PEPS for $L\ge L_0$, and
+    Lemma~\ref{lem:peps_remove_small_sizes_named} all $L\ge2$.
 \end{proof}

@@ -66,18 +66,9 @@ every Hermitian matrix nearby
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv_five_soft_residuals}
-    Select the physical residual data once. The attained centered ground
-    vector identifies the original energy shift and the full ground space
-    independently of the eigenbasis. The forward residual is evaluated at
-    width $g/40$. The reverse width is exactly $E-\mu+19g/20$, so its
-    cutoff is $E+19g/20$. Apply the scaled restricted-residual cluster
-    comparison, giving $T_s$ and both errors $\tau/200$.
-
-    Apply low-cluster norm stability to $G,\widehat G$ at the four
-    cutoffs $E+g/20,E+g/4,E+3g/4,E+19g/20$. Both inward buffers are
-    $g/5$. It gives the approximant's own cluster and the two directed
-    losses $\delta_-,\delta_+$. Compose each with the corresponding
-    comparison to the original ground space, using equal weights in the
-    projection-distance estimate. No residual on a new spectral space
-    is inferred from one on a different space.
+    The attained ground vector gives the energy shift and the full ground space. The scaled
+    restricted-residual cluster comparison, with the forward residual at width $g/40$ and the reverse one at
+    cutoff $E+19g/20$, gives $T_s$ and both errors $\tau/200$. Low-cluster norm
+    stability at the cutoffs $E+g/20,E+g/4,E+3g/4,E+19g/20$, with inward buffers $g/5$, gives $\widehat T$ and
+    the losses $\delta_-,\delta_+$. Compose them with the first comparison, with equal weights.
 \end{proof}

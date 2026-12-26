@@ -75,11 +75,8 @@ four-block comparison of \cite[Theorem~5.5]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_torus_projector_extraction}
-    Distributing (\ref{eq:peps_dependent_bond_pairing}) over the bond pairs
-    evaluates the $e$-th sum as $K_e(B_e)$ by expansion in matrix units.
-    Trace duality then gives $\ell_{e,p_e}(U_e(q_e))=\delta_{p_e,q_e}$,
-    whose product is $\delta_{p,q}$, and applying linearity to the entire
-    coherent sum identifies each coefficient.
+    In (\ref{eq:peps_dependent_bond_pairing}) the sum over the $e$-th bond pair is $K_e(B_e)$, and trace
+    duality gives $\ell_{e,p_e}(U_e(q_e))=\delta_{p_e,q_e}$.
 \end{proof}
 
 \begin{definition}[Bond slices and transformed bond matrices]%
@@ -124,10 +121,8 @@ four-block comparison of \cite[Theorem~5.5]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_projector_expansion,thm:peps_dependent_coefficient_extraction}
-    Separating the $e$-th factor establishes the slice identity, while
-    regrouping (\ref{eq:peps_dependent_projector_expansion}) by $J$ yields the
-    first two formulas and applying the product-functional identity to each
-    term gives the third.
+    Regroup (\ref{eq:peps_dependent_projector_expansion}) by $J$ for the first two formulas, and apply the
+    product-functional identity for the third.
 \end{proof}
 
 \begin{lemma}[An uncut bond forces representation-matrix support]%
@@ -144,12 +139,9 @@ four-block comparison of \cite[Theorem~5.5]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_canonical_bond_sum,thm:peps_dependent_cut_basis}
-    In a summand of (\ref{eq:peps_dependent_canonical_bonds}), an identity
-    insertion gives $B_e(q)=U_e(q_{h(e)}q_{t(e)}^{-1})$, so
-    every slice is a scalar multiple of this representation matrix and sums
-    retain membership in $\operatorname{im}F_e$.
-    Expanding a general boundary into fixed configurations produces
-    matrix-unit networks that still have $B_e=I$ when $e\notin C$.
+    If $B_e=I$, every slice of a term of (\ref{eq:peps_dependent_canonical_bonds}) is a multiple of
+    $U_e(q_{h(e)}q_{t(e)}^{-1})$. A general boundary expands into matrix-unit networks with $B_e=I$ for
+    $e\notin C$.
 \end{proof}
 
 \begin{lemma}[Complementary cuts give a coherent bond expansion]%
@@ -170,11 +162,9 @@ four-block comparison of \cite[Theorem~5.5]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_uncut_support,thm:peps_dependent_product_range,thm:peps_dependent_coefficient_extraction}
-    Choosing a cut for each bond that leaves it uncut, the preceding theorem
-    places every slice in $\operatorname{im}F_e$. The product-range
-    criterion then provides a preimage under $\bigotimes_eF_e$ whose entries
-    are the coefficients $a_p$, and applying $c_p$ to the whole expansion
-    identifies $a_p=c_p(\psi)$ in the semi-regular case.
+    Each bond is uncut in some $C_i$, so its slices lie in $\operatorname{im}F_e$ by
+    Lemma~\ref{thm:peps_dependent_uncut_support}, and Lemma~\ref{thm:peps_dependent_product_range} gives the
+    $a_p$. In the semi-regular case apply $c_p$.
 \end{proof}
 
 \begin{lemma}[A nonzero coefficient has compatible uncut labels]%
@@ -198,10 +188,7 @@ four-block comparison of \cite[Theorem~5.5]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_canonical_bond_sum,thm:peps_dependent_coefficient_extraction,thm:peps_dependent_cut_basis}
-    For any vertex assignment $q$ in the extracted sum of
-    (\ref{eq:peps_dependent_canonical_bonds}), incompatibility yields
-    an uncut bond with $p_e\ne q_{h(e)}q_{t(e)}^{-1}$ whose trace-dual
-    factor is zero, so every summand vanishes. Expanding an arbitrary boundary
-    into fixed-coordinate columns and using their matrix-unit
-    realization extends this vanishing, whose contrapositive is the stated implication.
+    If $p$ is incompatible, every $q$ in the third sum of (\ref{eq:peps_dependent_canonical_bonds}) has an
+    uncut bond with $p_e\ne q_{h(e)}q_{t(e)}^{-1}$ and trace-dual factor zero. A general boundary expands into
+    matrix-unit networks.
 \end{proof}

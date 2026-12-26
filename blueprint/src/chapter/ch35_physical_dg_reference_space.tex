@@ -82,13 +82,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:alvv_collective_trim}
-    An internal prefix of $J$ has at most two global boundaries, hence
-    every vector of $U$ has rank at most $D^2$ across that cut with the
-    whole exterior kept. Transfer from $G$ to $U$, apply collective
-    trimming with this rank bound, and transfer back. The resulting error
-    is $2\bigl(2(\delta+\varepsilon)+\xi\sqrt{mD^2}+\varepsilon\bigr)$.
-    The projections also give the dimension and recorded-vector
-    rank bounds.
+    A prefix of $J$ has at most two global boundaries, so vectors of $U$ have rank at most $D^2$ across that
+    cut. Transfer from $G$ to $U$, trim, and transfer back: the error is
+    $2\bigl(2(\delta+\varepsilon)+\xi\sqrt{mD^2}+\varepsilon\bigr)$.
 \end{proof}
 
 \begin{lemma}[One physical reference for all interval trims]
@@ -134,9 +130,8 @@
     intervals.
 \end{lemma}
 \begin{proof}\leanok
-    The restrictions to the two disjoint intervals and their common exterior give a
-    three-factor image of $G$, in which the viability inequalities of the children
-    are tensored and their errors add. The union of the intervals is $[p,r)$.
+    Restriction to the two intervals and their common exterior gives a three-factor image of $G$, in which the
+    viability inequalities are tensored and the errors add.
 \end{proof}
 
 
@@ -165,9 +160,7 @@
     recursively constructed space.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on the interval length. Both children of a long interval have
-    strictly smaller positive length, and their lengths sum to the
-    parent length.
+    Induct on the interval length: both children of a long interval are shorter.
 \end{proof}
 
 \begin{definition}[Internal intervals of the balanced recursion]
@@ -197,9 +190,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:balanced_interval_merge_list}
-    Induct on $r-p$. A short interval has no merge. At a long interval,
-    both child lengths are positive and sum to $r-p$, so the inductive
-    bounds and the parent contribute at most
+    Induct on $r-p$: the two children of a long interval are shorter, so there are at most
     $(k-p-1)+(r-k-1)+1=r-p-1$ merges.
 \end{proof}
 
@@ -215,12 +206,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:balanced_interval_merge_list}
-    The parent is the final entry of a long interval's list.
-    For transitivity, induct on the root length and split its list into
-    the two child lists and the parent. A listed interval in either
-    child has all its internal descendants in that child list by
-    induction. If the listed interval is the parent itself, the
-    assertion is immediate.
+    A long interval is the last entry of its list. For transitivity, induct on the root length: a listed
+    interval is the root, or its descendants lie in the list of a child by induction.
 \end{proof}
 
 \begin{definition}[Independent interval sampling choices]
@@ -298,15 +285,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:independent_interval_operation,lem:borel_actual_adjacent_interval_merge}
-    Induct on the interval length. A short interval is the constant full
-    space. For a long interval, the adjacent child merge has measurable
-    projection by induction. Apply the parent hypothesis and compose with
-    coordinate evaluation. Both child lengths are smaller than the
-    parent length, so equality on all no longer coordinates fixes both
-    children and the parent coordinate. This proves dependence and
-    (\ref{eq:independent_interval_section}). The projection criterion for
-    viability gives its true event, and intersection with the two child
-    events gives the guarded event.
+    Induct on the interval length. The merge of the children has measurable projection; compose the parent
+    hypothesis with the evaluation at $J$. The children depend only on shorter coordinates, which gives
+    (\ref{eq:independent_interval_section}). The events are measurable by the projection criterion.
 \end{proof}
 
 \begin{definition}[The interval operation for fixed sampling choices]
@@ -355,11 +336,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:balanced_interval_spaces,def:balanced_interval_merge_list,def:guarded_interval_failure}
-    Fix $\omega$ and induct on the root length. A short root is the full
-    local space and cannot fail. At a long root, if a
-    midpoint child fails, apply the induction to that child, whose merge
-    list is contained in the root list. If both children satisfy the
-    property, the failed root lies in its own guarded failure set.
+    Fix $\omega$ and induct on the root length. A short root cannot fail. At a failed long root, either a child
+    fails, whose list is contained in that of the root, or $\omega\in E_{[p,r)}$.
 \end{proof}
 
 
@@ -373,11 +351,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:balanced_interval_merge_list}
-    Induct on $r-p$. A short root contributes no interval. Otherwise
-    every listed interval belongs to one child list or is the root
-    itself. Each child has smaller length and lies inside the root;
-    apply the induction hypothesis to its list. The root has length
-    greater than $w$ by the subdivision rule.
+    Induct on $r-p$. A listed interval is the root, longer than $w$, or belongs to the list of a child, which
+    lies inside the root.
 \end{proof}
 
 
@@ -408,11 +383,8 @@ Lemma~\ref{lem:independent_interval_tree_sections} applies to it.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:balanced_interval_merge_count}
-    Integrate each coordinate-section bound against the remaining
-    probability laws to obtain $\mu(E_J)\le\beta$.
-    Subadditivity bounds the union by the length of the list times $\beta$,
-    counting repeated occurrences if any. Lemma~\ref{lem:balanced_interval_merge_count}
-    bounds that length by $\max\{r-p-1,0\}$.
+    Integrating the section bound over the other coordinates gives $\mu(E_J)\le\beta$. By
+    Lemma~\ref{lem:balanced_interval_merge_count} the list has at most $\max\{r-p-1,0\}$ entries.
 \end{proof}
 
 The product Haar law of Definition~\ref{def:interval_sampling_choices}
@@ -436,21 +408,13 @@ finite product of samples; the same estimate applies.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:balanced_interval_failure_ancestry,def:balanced_interval_merge_list,def:guarded_interval_failure}
-    Fix $\omega$. Strengthen the property on each interval by setting
+    Apply Lemma~\ref{lem:balanced_interval_failure_ancestry} for fixed $\omega$ to the stronger property
     \begin{align}
         Q_{a,b}(S) & =P_{a,b}(S)\ \land
-        \bigl(\forall K\in\mathcal I_w(a,b),\ P_K(S_\omega(K))\bigr).
+        \bigl(\forall K\in\mathcal I_w(a,b),\ P_K(S_\omega(K))\bigr),
     \end{align}
-    A short interval has empty merge list, so the assumed leaf property
-    also holds for $Q$. Joint failure is precisely failure of $Q$ at
-    the root. Apply the preceding ancestry lemma to obtain a guarded
-    $Q$-failure at some listed node. Both children satisfy $Q$.
-
-    If that parent satisfied $P$, its entire internal list would satisfy
-    $P$: its two child lists do so by the child $Q$ statements, and the
-    remaining entry is the parent itself. This contradicts the parent
-    $Q$-failure. Thus its two children satisfy $P$ and the parent fails
-    $P$, giving the required guarded failure in the unchanged union.
+    which holds at the leaves. If joint success fails, some listed node $J$ fails $Q$ while its children satisfy it. Its list
+    consists of $J$ and the lists of the children, so it fails $P$, and $\omega\in E_J$.
 \end{proof}
 
 
@@ -474,9 +438,8 @@ finite product of samples; the same estimate applies.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:balanced_interval_failure_probability,lem:balanced_interval_joint_failure_ancestry}
-    The preceding deterministic ancestry result contains this joint
-    failure in the same union of guarded events. Apply monotonicity
-    of outer measure and the guarded-union estimate.
+    By Lemma~\ref{lem:balanced_interval_joint_failure_ancestry} the joint failure lies in the union of the
+    guarded events, which Lemma~\ref{thm:balanced_interval_failure_probability} bounds.
 \end{proof}
 
 \begin{lemma}[Fixed-child estimates for independent interval parents]
@@ -506,15 +469,10 @@ finite product of samples; the same estimate applies.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:independent_interval_tree_sections,lem:independent_interval_joint_failure_probability}
-    By (\ref{eq:independent_interval_section}), fixing the other coordinates
-    gives the prescribed parent of the unchanged children.
-    If both children are viable, the guarded section is contained in
-    that parent's true failure event. Otherwise the guarded section is
-    empty. Its measure is therefore at most $\beta$ in either case.
-    All guarded events are measurable by
-    Lemma~\ref{lem:independent_interval_tree_sections}, and full short leaves
-    are viable because $\delta\ge0$. Apply the independent-coordinate
-    joint failure estimate to the root merge list.
+    By (\ref{eq:independent_interval_section}), the other coordinates fix the children. The guarded section
+    lies in the failure event of the parent if both are viable, and is empty otherwise. By
+    Lemma~\ref{lem:independent_interval_tree_sections} the events are measurable. Apply
+    Lemma~\ref{lem:independent_interval_joint_failure_probability}, as full leaves are viable.
 \end{proof}
 
 \input{chapter/ch35_balanced_interval_histories}
@@ -545,10 +503,8 @@ finite product of samples; the same estimate applies.
 \begin{proof}\leanok
     \uses{lem:independent_interval_parent_probability,lem:borel_canonical_sampled_interval_interleaved_parent,def:canonical_interval_sampling_operation}
     The canonical sampled parents are jointly Borel by
-    Lemma~\ref{lem:borel_canonical_sampled_interval_interleaved_parent}.
-    Apply Lemma~\ref{lem:independent_interval_parent_probability} to the
-    independent interval operation they define, with the product Haar law and
-    the single target $G$.
+    Lemma~\ref{lem:borel_canonical_sampled_interval_interleaved_parent}. Apply
+    Lemma~\ref{lem:independent_interval_parent_probability} with the product Haar law and the target $G$.
 \end{proof}
 
 \begin{lemma}[Recorded generators of the actual trimmed image]
@@ -568,10 +524,8 @@ finite product of samples; the same estimate applies.
     These bounds concern the recorded vectors, not every vector in their span.
 \end{lemma}
 \begin{proof}\leanok
-    Use the trimmed orthonormal basis as the recorded spanning
-    family and apply the collective rank estimate at each cut.
-    For the full local space, every vector has rank at most its local
-    dimension, and an orthonormal basis spans it.
+    Take the trimmed orthonormal basis and the collective rank estimate at each cut. In the full local space
+    every rank is at most the dimension.
 \end{proof}
 
 
@@ -593,9 +547,8 @@ finite product of samples; the same estimate applies.
     at most $nR$.
 \end{lemma}
 \begin{proof}\leanok
-    Identify the full interval with the full left block. The characterization by
-    internal cut ranks gives the generators, and the finite-span theorem the vectors
-    in their span.
+    The characterization by internal cut ranks gives the generators, and the finite-span theorem the vectors in
+    their span.
 \end{proof}
 
 
@@ -645,10 +598,8 @@ variational comparison are those of~\cite{gap:alvv16_final_filter_gain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:interval_trimming_reference}
-    Use the interval/exterior coefficient isometry. A whole-chain matrix product
-    vector has Schmidt rank at most $D^2$ across each internal interval cut
-    with the exterior retained. Apply the weighted reference estimate for the
-    collective trimming projections.
+    Vectors of $U$ have Schmidt rank at most $D^2$ across each internal interval cut. Apply the weighted
+    reference estimate for collective trimming.
 \end{proof}
 
 \begin{lemma}[One actual filter and trim at the native root]
@@ -682,11 +633,8 @@ variational comparison are those of~\cite{gap:alvv16_final_filter_gain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:full_interval_viability,lem:alvv-interval-reference-weighted}
-    In full-interval coordinates,
-    apply sharp normalized error reduction followed by the weighted-reference
-    collective trimming estimate with $\theta=c/16$. The budgets give
-    the recurrence. Linear images and trimming do not increase the dimension, and the
-    collective trimming theorem gives the rank bound.
+    Apply sharp normalized error reduction and then weighted-reference collective trimming with
+    $\theta=c/16$, which also gives the rank bound; neither increases the dimension.
 \end{proof}
 
 
@@ -721,15 +669,10 @@ variational comparison are those of~\cite{gap:alvv16_final_filter_gain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv-native-root-filter-trim}
-    Positivity and the second spectral value give $M>\mu\ge0$.
-    The gap gives $\mu+\gamma\le\nu\le M$.
-    The normalized affine filter
-    $B=(M1-H)/(M-\mu)$ fixes the full $G$ and contracts squared norms
-    on $G^\perp$ by at most $1-c$. It is the nonzero scalar multiple
-    $(1-\mu/M)^{-1}K_{\rm raw}$, so both have the same images, bases and trims. Apply
-    Lemma~\ref{lem:alvv-native-root-filter-trim} to $B$.
-    The normalized recurrence replaces the printed multiplicative overlap
-    gain, see~\cite{gap:alvv16_final_filter_gain}.
+    As $0\le\mu<\mu+\gamma\le\nu\le M$, the filter $B=(M1-H)/(M-\mu)$, a nonzero multiple of $K_{\rm raw}$,
+    fixes $G$ and contracts squared norms on $G^\perp$ by $1-c$. Apply
+    Lemma~\ref{lem:alvv-native-root-filter-trim} to it. The recurrence replaces the printed overlap gain,
+    see~\cite{gap:alvv16_final_filter_gain}.
 \end{proof}
 
 
@@ -773,13 +716,8 @@ variational comparison are those of~\cite{gap:alvv16_final_filter_gain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:physical_dg_native_root_filter_trim,lem:full_interval_filter_trim_iterates}
-    Set $u_0=\delta_0$ and
-    $u_{n+1}=(1-c/4)u_n+c\rho/8$. The sequence is nonnegative, stays
-    at most one half, and controls the closeness of every iterate.
-    Moreover $u_n\le(1-c/4)^nu_0+\rho/2$, so eventually $u_n\le\rho$.
-    More precisely, $(1-c/4)^n\le e^{-cn/4}$, so the positive integer
-    $n=\lceil(4/c)\log(1/\rho)\rceil+1$ suffices. At this same iterate,
-    the recorded-generator conclusion applies.
+    The sequence $u_0=\delta_0$, $u_{n+1}=(1-c/4)u_n+c\rho/8$ stays in $[0,\tfrac12]$ and bounds the closeness
+    of the iterates, and $u_n\le(1-c/4)^nu_0+\rho/2\le e^{-cn/4}/2+\rho/2\le\rho$ at the stated $n$.
 \end{proof}
 
 
@@ -815,18 +753,10 @@ variational comparison are those of~\cite{gap:alvv16_final_filter_gain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:physical_dg_native_root_filter_trim,lem:full_interval_filter_trim_iterates}
-    The upper recurrence $u_{n+1}=(1-c/4)u_n+c\rho/8$ with $u_0=\delta_0\le 1/2$
-    satisfies $u_n\le e^{-cn/4}/2+\rho/2\le\rho$ whenever
-    (\ref{eq:physical_dg_log_step_bound}) holds, and positivity of $n$ gives the
-    recorded-generator rank bound of
-    Lemma~\ref{lem:full_interval_filter_trim_iterates}. For the printed count,
-    since $\mu\ge0$ and $\gamma\le\|H\|-\mu$, we have
-    $1\le c^{-1}=(\|H\|-\mu)/\gamma\le\|H\|/\gamma$. Because $\delta\le1/2$,
-    we have $\log(1/\delta)\ge\log 2\ge 1/2$, whence
-    $(4/c)\log(1/\delta)+1\le (6\|H\|/\gamma)\log(1/\delta)
-        \le(10\|H\|/\gamma)\log(1/\delta)$. Taking the floor gives both
-    $n_{\mathrm{printed}}\ge 1$ and
-    $n_{\mathrm{printed}}\ge(4/c)\log(1/\delta)$.
+    Under (\ref{eq:physical_dg_log_step_bound}) the recurrence $u_{n+1}=(1-c/4)u_n+c\rho/8$, $u_0=\delta_0$,
+    gives $u_n\le e^{-cn/4}/2+\rho/2\le\rho$. For the printed count,
+    $1\le c^{-1}\le\|H\|/\gamma$ and $\log(1/\delta)\ge\log2\ge1/2$, so
+    $(4/c)\log(1/\delta)+1\le(6\|H\|/\gamma)\log(1/\delta)\le(10\|H\|/\gamma)\log(1/\delta)$.
 \end{proof}
 
 
@@ -843,11 +773,8 @@ variational comparison are those of~\cite{gap:alvv16_final_filter_gain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:open_mps_finite_span}
-    The weighted inequality gives an integer Schmidt-rank bound
-    $10^6D^2(L+1)M$ for each recorded vector. A sum of at most $M$
-    such vectors has Schmidt rank at most $10^6D^2(L+1)M^2$.
-    Transport the full-interval coordinates to the native chain and use
-    the cut-rank characterization of matrix product vectors.
+    Each recorded vector has Schmidt rank at most $10^6D^2(L+1)M$, a sum of $M$ of them at most
+    $10^6D^2(L+1)M^2$. Read them on the native chain and use the cut-rank characterization.
 \end{proof}
 
 \begin{lemma}[Automatic refinement and Ritz extraction in the same candidate]
@@ -898,16 +825,10 @@ variational comparison are those of~\cite{gap:alvv16_final_filter_gain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_dg_mps_reference_subspace,lem:physical_dg_finite_filter_trim,lem:full_interval_trim_native_mps}
-    The chosen reference and threshold give
-    $\varepsilon_{\rm ref}\le c^2\rho/1024$ and
-    $\xi\sqrt{(L-1)b^2}\le c\rho/48$. The normalized filter
-    recurrence therefore makes $W$ $\rho$-close to $G$ at the stated
-    positive integer $n$. Its dimension stays at most $M$, and its
-    recorded trimming vectors give the stated bond bound.
-    Orthogonally project $G$ into $W$. This has dimension $r$ and trial
-    energy at most $A\rho/(1-\rho)=\eta\gamma/2$ above $\mu$.
-    The compressed min--max principle and the original spectral gap give
-    mutual error at most $\eta/2$ for the Ritz space.
+    As $\varepsilon_{\rm ref}\le c^2\rho/1024$ and $\xi\sqrt{(L-1)b^2}\le c\rho/48$, the filter recurrence
+    makes $W$ $\rho$-close to $G$ after $n$ steps, and the recorded vectors give the bond bound. The projection
+    of $G$ into $W$ has dimension $r$ and energy at most $A\rho/(1-\rho)=\eta\gamma/2$ above $\mu$. Use the
+    compressed min--max principle and the gap.
 \end{proof}
 
 \begin{lemma}[Borel actual adjacent-interval merge and its true viability event]
@@ -929,9 +850,8 @@ variational comparison are those of~\cite{gap:alvv16_final_filter_gain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:actual_adjacent_interval_merge}
-    The tensor merge has a Borel projection, and the union of configurations
-    relabels it continuously. The projection test in tensor coordinates makes the
-    viability event Borel.
+    The tensor merge has a Borel projection, which joining configurations relabels continuously. Apply the
+    projection test for viability.
 \end{proof}
 
 \begin{lemma}[Collective trimming through a common reference space]
@@ -960,11 +880,8 @@ variational comparison are those of~\cite{gap:alvv16_final_filter_gain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_dg_mps_reference_subspace,thm:alvv_collective_trim}
-    Transfer the viable space to the reference space, trim collectively
-    using the cut ranks of its matrix product vectors, and transfer back.
-    The physical reference space of
-    Lemma~\ref{thm:physical_dg_mps_reference_subspace} supplies $U$ and
-    $B$.
+    Transfer $S$ to $U$, trim using the cut ranks of its matrix product vectors, and transfer back. For the
+    chain, Lemma~\ref{thm:physical_dg_mps_reference_subspace} supplies $U$ and $B$.
 \end{proof}
 
 \section{The success probability of canonical merge trees}
@@ -1002,12 +919,8 @@ samples through the coordinate of the rank of its merged space.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_dg_collective_trimming}
-    The chart identifies the range of the projection with the range of a
-    matrix of rank $Q$, and the sample with the corresponding sample of that
-    range; the identification is an isometry and carries viability for $T$
-    to viability for its image. The trim of an orthonormal basis of the
-    image depends only on the image, so it is the trim of the range of its
-    projection, which is Borel in the projection.
+    The chart identifies $W$ isometrically with the range of a matrix of rank $Q$, the sample with that of this
+    range, and preserves viability. The trim depends only on the projection onto the image, and is Borel in it.
 \end{proof}
 
 \begin{lemma}[Trimming with radius zero]
@@ -1054,13 +967,9 @@ samples through the coordinate of the rank of its merged space.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:canonical_sampled_parent}
-    The dimension bound is an induction over the tree. A node depends only on
-    the coordinates of intervals no longer than itself, so the two children
-    of a parent do not depend on the coordinate of the parent. Conditioned on
-    the other coordinates, the probability that both children are viable and
-    the parent is not is therefore at most $\beta$. There are at most $L-1$
-    internal nodes, and the root or an internal node fails only if one of
-    these events occurs.
+    The dimension bound is an induction over the tree. Given the coordinates of the shorter intervals, on which the children
+    depend, two viable children have a nonviable parent with probability at most $\beta$, and every failure occurs so at one of
+    the at most $L-1$ internal nodes.
 \end{proof}
 
 \begin{lemma}[Single-base merge rounds and error propagation]

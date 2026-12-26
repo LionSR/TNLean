@@ -141,17 +141,11 @@ The source's construction fails in two cases.
     $N=qM$ and $\ket{\Omega_j}$ formed from the unembedded pair.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_pair_disjoint_orthogonal,thm:prep_pair_norm,thm:prep_mpv_fixed_point_tensor,thm:mpv_decomposition}
-    Copies of distinct blocks occupy distinct bond coordinates, so the right
-    legs of $\omega_j$ and $\omega_{j'}$ with $j\neq j'$ are supported on
-    disjoint sets and the pairs are orthogonal by
-    Lemma~\ref{thm:ldp_pair_disjoint_orthogonal}. The coordinates of one
-    copy are distinct, so embedding preserves overlaps and
-    $\braket{\omega_j}{\omega_j}=\operatorname{Tr}\sigma_j=1$. The direct sum
-    generates the sum of the states of its blocks with the $M$-th powers of the
-    weights, and $P_{j,\infty}$ generates $\ket{\Omega_j}$.
+    Distinct blocks have disjoint coordinates, so their pairs are orthogonal by Lemma~\ref{thm:ldp_pair_disjoint_orthogonal},
+    and $\braket{\omega_j}{\omega_j}=\operatorname{Tr}\sigma_j=1$. The direct sum generates the sum of the $\ket{\Omega_j}$
+    times the $M$-th powers of the weights.
 \end{proof}
 
 The orthogonality is asserted after \cite[eq.~(S7)]{Malz2024Preparation}
@@ -190,23 +184,17 @@ for the state of
     $\ket{\Omega'}=W^{\otimes M}\ket{\chi_M}$ holds for any pairs.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:prep_pair_product_norm,thm:ldp_local_orthogonality}
-    The pairs of Definition~\ref{def:ldp_sector_fixed_point_state} are
-    orthonormal by Lemma~\ref{thm:ldp_local_orthogonality}, so
-    $(W^\dagger W)_{jj'}=\braket{\omega_j}{\omega_{j'}}=\delta_{jj'}$, and
-    $W^{\otimes M}$ is an isometry too. It takes
-    $\ket{j}^{\otimes M}$ to $\bigotimes_k\ket{\omega_j}$; for three bonds
+    By Lemma~\ref{thm:ldp_local_orthogonality}
+    $(W^\dagger W)_{jj'}=\braket{\omega_j}{\omega_{j'}}=\delta_{jj'}$. For three bonds
     \begin{tnmath}
         \[ \ket{\Omega'}
             = \tn{ & & W : up={R_1,L_2} & & W : up={R_2,L_3} & & W : up={R_3,L_1} & \\
                 \coarse{2} \alpha & \bullet : left, up, right, down=none & \bullet : left, up, right, down=none & \bullet : left, up, right=none, down=none }
             = W^{\otimes3}\ket{\chi_3}. \]
     \end{tnmath}
-    Overlaps of the product states factor
-    over the bonds,
-    $\braket{\Omega_j}{\Omega_{j'}}=\braket{\omega_j}{\omega_{j'}}^M=\delta_{jj'}$, so
+    As $\braket{\Omega_j}{\Omega_{j'}}=\braket{\omega_j}{\omega_{j'}}^M=\delta_{jj'}$,
     $\braket{\Omega'}{\Omega'}=\sum_j\lvert\alpha^{(N)}_j\rvert^2=1$.
 \end{proof}
 
@@ -307,46 +295,27 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
     (\ref{eq:ldp_approximation_error_general})~\cite{gap:mswc24_multiplicity_fixed_point}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldpolar_decomposition,thm:ldp_polar_uniqueness}
-    Each block is one-dimensional with $\sum_i\lvert a_i\rvert^2=1$, so its
-    transfer map is the identity. It is therefore irreducible and normal, and
-    left-canonical with the diagonal positive-definite fixed point $1$, which is
-    the canonical-form~II condition. Its self-overlap is one. The
-    states $\ket{0\cdots0}$ and $\ket{1\cdots1}$ of the blocks are linearly
-    independent for $N\geq1$, and the blocks are not related by a gauge
-    transformation and a phase, since $A_1^1=0\neq A_2^1$. With the bond
-    coordinates ordered as the two copies of $A_1$ followed by the copy of
-    $A_2$, and the weights $(1,1)$ and $1$, the direct sum of the copies is $A$:
-    for $i=0,1$,
-    \begin{align}
-        A^i & =A_1^i\oplus A_1^i\oplus A_2^i
-        =\operatorname{diag}\bigl(A_1^i,A_1^i,A_2^i\bigr).
-        \label{eq:ldp_repeated_block_assembly}
-    \end{align}
+    The transfer map of each block is $\sum_i\lvert a_i\rvert^2=1$, so the blocks are normal and left-canonical with fixed
+    point $1$. Their states $\ket{0\cdots0}$ and $\ket{1\cdots1}$ are linearly independent, and $A_1^1=0\neq A_2^1$.
 
-    For a tensor of diagonal matrices the blocked map factors as $B=CJ^\dagger$,
+    The blocked map is
     \begin{tnmath}
         \[ \tn{ B } = \tn{ C \\ \bullet : left, right, up, down=none }, \]
     \end{tnmath}
-    where $J\colon\ket e\mapsto\ket{e\,e}$ and the column $e$ of $C$ is the state
-    of the diagonal coordinate $e$ on $q$ sites; here these are $\ket{0\cdots0}$
-    for $e=0,1$ and $\ket{1\cdots1}$ for $e=2$. Hence $B^\dagger B=JGJ^\dagger$ with
-    $G$ the Gram matrix of the columns. The positive semidefinite square root of $G$
-    is $Q=2^{-1/2}\bigl(\begin{smallmatrix}1&1\\1&1\end{smallmatrix}\bigr)\oplus1$,
-    and $E=\tfrac12\bigl(\begin{smallmatrix}1&1\\1&1\end{smallmatrix}\bigr)\oplus1$
-    is the projector onto its range, so uniqueness of positive square roots gives
-    $P=JQJ^\dagger$ and $\Pi=JEJ^\dagger$. The pairs are $e_{00}$ and $e_{22}$, so
-    $V^{\otimes M}\sum_j\alpha_j\ket{\Omega_j}$ has components
-    $\sum_j\alpha_j\prod_kV_{\tau_k,(c_j,c_j)}$. From $V^\dagger B=P$ and
-    $V^\dagger V=\Pi$, the overlap with the unnormalized target is
-    $\sum_j\sum_e\overline{\alpha_j}Q_{c_je}^M$, the squared norm of the
-    approximating vector is $\sum_{j,j'}\overline{\alpha_j}\alpha_{j'}E_{c_jc_{j'}}^M$,
-    and $\lVert\phi_N(A)\rVert^2=\sum_{e,e'}G_{ee'}^M=5$. With
-    $\alpha=(2,1)/\sqrt5$ this gives (\ref{eq:ldp_repeated_block_overlap}). Since
-    $1/\sqrt5<1/2$, the error exceeds $1/2$ for large $M$, while $Cy\,e^{Cy}$ with
-    $y=Mr^M$ and $r=e^{-\gamma/\xi_{\mathrm{diag}}}<1$ tends to zero.
+    with $J\colon\ket e\mapsto\ket{e\,e}$ and column $e$ of $C$ the state
+    $\ket{0\cdots0}$ for $e=0,1$, $\ket{1\cdots1}$ for $e=2$. So $B^\dagger B=JGJ^\dagger$ with their Gram
+    matrix $G$, whose square root is
+    $Q=2^{-1/2}\bigl(\begin{smallmatrix}1&1\\1&1\end{smallmatrix}\bigr)\oplus1$, with range projector
+    $E=\tfrac12\bigl(\begin{smallmatrix}1&1\\1&1\end{smallmatrix}\bigr)\oplus1$. Hence $P=JQJ^\dagger$ and
+    $\Pi=JEJ^\dagger$.
+
+    The pairs are $e_{00}$ and $e_{22}$, so $c_1=0$ and $c_2=2$. As $V^\dagger B=P$ and
+    $V^\dagger V=\Pi$, the unnormalized overlap is $\sum_j\sum_e\overline{\alpha_j}Q_{c_je}^M$, and the squared
+    norms are $\sum_{j,j'}\overline{\alpha_j}\alpha_{j'}E_{c_jc_{j'}}^M$ and $\sum_{e,e'}G_{ee'}^M=5$. With
+    $\alpha=(2,1)/\sqrt5$ this is (\ref{eq:ldp_repeated_block_overlap}). As $1/\sqrt5<1/2$, the error exceeds
+    $1/2$ for large $M$, while $y=Me^{-\gamma M/\xi_{\mathrm{diag}}}\to0$.
 \end{proof}
 
 % **False source result:** refutes Lemma 1'(ii) of arXiv:2307.01696 for two
@@ -396,37 +365,27 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
     the mixed transfer map of the two blocks.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldpolar_decomposition,thm:ldp_polar_uniqueness}
-    The hypotheses are checked as in the proof of
-    Lemma~\ref{thm:ldp_approximation_error_repeated_block}: both blocks are
-    one-dimensional with $\sum_i\lvert a_i\rvert^2=1$, their states
-    $\ket{0\cdots0}$ and $(\tfrac35\ket0+\tfrac45\ket1)^{\otimes N}$ are
-    linearly independent for $N\geq1$, and $A_1^1=0\neq A_2^1$.
+    The hypotheses hold as for Lemma~\ref{thm:ldp_approximation_error_repeated_block}, as $\ket{0\cdots0}$ and
+    $(\tfrac35\ket0+\tfrac45\ket1)^{\otimes N}$ are linearly independent and $A_1^1=0\neq A_2^1$.
+    The Gram matrix is now $G=\bigl(\begin{smallmatrix}1&s\\s&1\end{smallmatrix}\bigr)$, with square root
+    $Q=\bigl(\begin{smallmatrix}u&v\\v&u\end{smallmatrix}\bigr)$, $\det Q=\sqrt{1-s^2}>0$, so $\Pi=JJ^\dagger$. With
+    $\alpha=(1,1)/\sqrt2$ the unnormalized overlap is
+    $\sqrt2\,(u^M+v^M)$ and the squared norms are $1$ and $2+2s^M$: this is
+    (\ref{eq:ldp_overlapping_blocks_overlap}).
 
-    As in the proof of Lemma~\ref{thm:ldp_approximation_error_repeated_block},
-    the Gram matrix of the blocked map on the diagonal coordinates is
-    $G=\bigl(\begin{smallmatrix}1&s\\s&1\end{smallmatrix}\bigr)$, whose positive
-    square root is $Q=\bigl(\begin{smallmatrix}u&v\\v&u\end{smallmatrix}\bigr)$,
-    since $u^2+v^2=1$ and $2uv=s$. The determinant of $Q$ is $\sqrt{1-s^2}>0$, so
-    the support projector is $JJ^\dagger$. With $\alpha=(1,1)/\sqrt2$ the overlap
-    with the unnormalized target is $\sqrt2\,(u^M+v^M)$, the approximating vector
-    has norm one, and $\lVert\phi_N(A)\rVert^2=2+2s^M$, which gives
-    (\ref{eq:ldp_overlapping_blocks_overlap}). For $M\geq3$,
+    For $M\geq3$,
     \begin{align*}
         u^M+v^M\leq u^3+v^2=1-u^2(1-u)\leq1-\frac{s^2}{16},
     \end{align*}
-    because $u^2=\bigl(1+\sqrt{1-s^2}\bigr)/2\geq1/2$ and
-    $1-u\geq(1-u^2)/2\geq s^2/8$. For the upper bound, the overlap is one when
-    $M=1$, since $u+v=\sqrt{1+s}$. For $M\geq2$,
-    $u\geq u^2=\bigl(1+\sqrt{1-s^2}\bigr)/2\geq1-s^2/2$, so $u^M\geq1-Ms^2/2$, and
-    $(1+s^M)^{1/2}\leq1+s^2/2$; when $Ms^2<1$ this gives
+    as $u^2=\bigl(1+\sqrt{1-s^2}\bigr)/2\geq1/2$ and $1-u\geq(1-u^2)/2\geq s^2/8$. For $M=1$ the overlap is one. For $M\geq2$,
+    $u\geq u^2\geq1-s^2/2$ and $(1+s^M)^{1/2}\leq1+s^2/2$, so
     \begin{align*}
         \frac{u^M+v^M}{(1+s^M)^{1/2}}\geq\frac{1-Ms^2/2}{1+s^2/2}\geq1-Ms^2,
     \end{align*}
-    and when $Ms^2\geq1$ the bound $\varepsilon\leq1$ suffices. Finally $Cy\,e^{Cy}$
-    with $y=qr^q$ is eventually below $(9/25)^q/16$, because $q(25r/9)^q\to0$.
+    if $Ms^2<1$; otherwise use $\varepsilon\leq1$. Finally $Cy\,e^{Cy}$ with $y=qr^q$ is eventually below
+    $(9/25)^q/16$, because $q(25r/9)^q\to0$.
 \end{proof}
 
 \begin{lemma}[The polar matrix has a first-order perturbation]
@@ -451,13 +410,9 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
     Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping} to second.
 \end{lemma}
 \begin{proof}\leanok
-    With $\sqrt{G_q}=\bigl(\begin{smallmatrix}u&v\\v&u\end{smallmatrix}\bigr)$
-    as in the preceding theorem, $u,v\ge0$, $u^2+v^2=1$ and $2uv=s$ imply
-    $u\le1$ and $v\ge s/2$. Each operator norm is at least the
-    absolute value of this off-diagonal entry. The Gram matrix is positive
-    definite since its positive square root is invertible for $q\ge1$.
-    Beyond any threshold there is $q$ with
-    $C(3/5)^q<1/2$, and then $Cs^2<s/2$.
+    Here $\sqrt{G_q}=\bigl(\begin{smallmatrix}u&v\\v&u\end{smallmatrix}\bigr)$ with $u,v\ge0$, $u^2+v^2=1$ and
+    $2uv=s$, so $u\le1$ and $v\ge s/2$, an entry that bounds both norms from below. As $(u^2-v^2)^2=1-s^2>0$,
+    $\sqrt{G_q}$ is invertible, so $G_q>0$. If $C(3/5)^q<1/2$, then $Cs^2<s/2$.
 \end{proof}
 
 \begin{lemma}[Polar decomposition of an orthogonal sum]
@@ -479,18 +434,12 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
     with orthogonal states, and fails without
     orthogonality~\cite{gap:mswc24_block_form_mixed_overlap}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Every partial isometry is $V_j=B_jR_j$ for some $R_j$: the support
-    projector $\Pi_j$ satisfies $\Pi_j=P_jR_j$ for some $R_j$, because both
-    have the same range, and $V_j=V_j\Pi_j=B_jR_j$. Hence
-    $V_j^\dagger V_{j'}=R_j^\dagger B_j^\dagger B_{j'}R_{j'}=0$ for $j\neq j'$. Let
-    $W=\sum_jV_jK_j^\dagger$, $Q=\sum_jc_jK_jP_jK_j^\dagger\geq0$ and
-    $E=\sum_jK_j\Pi_jK_j^\dagger$. The orthogonality of the $K_j$ and of the
-    $V_j$ removes all cross terms, so $WQ=B$, $W^\dagger W=E$, $E^2=E=E^\dagger$,
-    $EQ=Q$ and $Q\sum_jc_j^{-1}K_jR_jK_j^\dagger=E$. Thus $E$ is the projector
-    onto the range of $Q$, and Lemma~\ref{thm:ldp_polar_uniqueness} gives
-    $V=W$ and $P=Q$.
+\begin{proof}\leanok
+    The support projectors are $\Pi_j=P_jR_j$ for some $R_j$, so $V_j=V_j\Pi_j=B_jR_j$ and
+    $V_j^\dagger V_{j'}=0$ for $j\neq j'$. Let $W=\sum_jV_jK_j^\dagger$, $Q=\sum_jc_jK_jP_jK_j^\dagger\geq0$ and
+    $E=\sum_jK_j\Pi_jK_j^\dagger$. All cross terms vanish, so $WQ=B$, $W^\dagger W=E$, $E^2=E=E^\dagger$, $EQ=Q$
+    and $Q\sum_jc_j^{-1}K_jR_jK_j^\dagger=E$. Hence $E$ projects onto the range of $Q$; use
+    Lemma~\ref{thm:ldp_polar_uniqueness}.
 \end{proof}
 
 \begin{lemma}[Approximating state and vanishing overlap for orthogonal blocks]
@@ -512,14 +461,11 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
               $\braket{\phi_M(Y)}{\phi_M(X)}=0$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    For part~(1), Lemma~\ref{lem:ldp_orthogonal_sum_polar} gives $V=\sum_jV_jK_j^\dagger$,
-    so $VK_j=V_j$ and $V^{\otimes M}$ maps the embedded fixed-point pairs of block $j$ to
-    $\ket{\phi_M(V_jP_{j,\infty})}$. For part~(2), the entries of $\E_{XY}$ are sums of
-    conjugate entries of $\mathcal B_Y^\dagger\mathcal B_X=0$, so $\E_{XY}=0$ and
-    Lemma~\ref{thm:overlap_trace} gives $\braket{\phi_M(Y)}{\phi_M(X)}=\Tr\E_{XY}^M=0$
-    for $M\geq1$.
+\begin{proof}\leanok
+    (1) By Lemma~\ref{lem:ldp_orthogonal_sum_polar} $VK_j=V_j$, so $V^{\otimes M}$ maps the embedded pairs of
+    block $j$ to $\ket{\phi_M(V_jP_{j,\infty})}$. (2) The entries of $\E_{XY}$ are sums of conjugate entries of
+    $\mathcal B_Y^\dagger\mathcal B_X=0$, and $\braket{\phi_M(Y)}{\phi_M(X)}=\Tr\E_{XY}^M$ by
+    Lemma~\ref{thm:overlap_trace}.
 \end{proof}
 
 \input{chapter/ch32_log_depth_repeated_blocks}

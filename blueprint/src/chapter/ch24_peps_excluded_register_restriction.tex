@@ -31,11 +31,8 @@ See \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, \texttt{04-compressio
 
 \begin{proof}\leanok
     \uses{thm:peps_party_restriction}
-    Since $B\subseteq A$, $(\tau|_A)|_B=\tau|_B$ for every list $\tau$, and it suffices to see that the generators of $W$
-    restrict in the same way (Lemma~\ref{thm:peps_party_restriction}). A local map of $p$ stays if $p$ is selected and becomes the
-    identity otherwise. An exchange of registers of $o(r)$ and $o(s)$ stays if both are selected and otherwise becomes the
-    identity on those that are. A frame $r$ stays if $o(r)$ is selected and is dropped otherwise, while the word in it is
-    restricted, which is the induction hypothesis. An owner in $B$ is also in $A$, so selecting $A$ and then $B$ leaves what $B$
-    leaves. Compositions restrict factor by factor, which gives (\ref{eq:peps_nested_party_restrictions}).
-    \end{proof}
+    By Lemma~\ref{thm:peps_party_restriction} a restriction keeps a local map if its party is selected and an
+    exchange if both owners are, and puts the identity otherwise; a frame stays or goes with its owner, its word
+    restricted by induction. As $B\subseteq A$, selecting $A$ and then $B$ leaves what $B$ leaves.
+\end{proof}
 

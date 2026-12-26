@@ -20,12 +20,8 @@
     $0<\mu<\varepsilon$.
 \end{lemma}
 \begin{proof}\leanok
-    Expand $v$ in an orthonormal
-    eigenbasis of $T$, with nonnegative eigenvalues $\lambda_j$. A zero
-    eigenvalue has zero coefficient because $v$ is orthogonal to the
-    kernel. If every positive $\lambda_j$ were at least $\varepsilon$,
-    the quadratic energy would be at least
-    $\varepsilon\sum_j|v_j|^2$, contradicting the strict bound.
+    As $v\perp\ker T$, it is a sum of eigenvectors with positive eigenvalues. If these were all at least
+    $\varepsilon$, the energy would be at least $\varepsilon\|v\|^2$.
 \end{proof}
 
 The lemma is applied to $T=H'_P$, which is positive by

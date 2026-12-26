@@ -71,19 +71,10 @@ finite physical alphabet $Y_v$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_common_inverse,thm:peps_dependent_average_projection,thm:peps_dependent_cut_expansion,thm:peps_dependent_uncut_coefficients,thm:peps_labelled_uncut_flat,thm:peps_labelled_flat_classification,thm:peps_labelled_closure_gauge,thm:peps_dependent_vertex_gauge,lem:peps_labelled_dependent_closure_class}
-    By Lemma~\ref{thm:peps_dependent_common_inverse}, the plaquette cut-space
-    intersection is the physical image of the corresponding canonical
-    intersection for the averaging site tensors $A^0$. Every vector $\chi$ in
-    the canonical intersection is fixed by the product averaging projection
-    $\mathcal P$ and expands in the extracted bond-product basis
-    $\sum_p c_p(\chi)\mathcal P b_p$. If $p$ fails to be flat at some
-    plaquette $q$, then the uncut-bond relation on that plaquette cut forces
-    $c_p(\chi)=0$. Every flat $p$ is gauge-equivalent to a commuting closure,
-    whose physical image lies in $\mathcal Z_A$. Conversely, for $gh=hg$ the
-    seam-moving gauge places every commuting closure onto each plaquette cut,
-    leaving all four internal plaquette bonds equal to the identity, so
-    $\mathcal Z_A$ lies inside every plaquette cut space. At $w=h=2$ the four
-    plaquette cuts coincide with the four seam cuts $C_{c,r}$, giving
-    (\ref{eq:peps_full_four_cut_equality}), and the dimension follows from
-    linear independence of the commuting closure classes.
+    By Lemma~\ref{thm:peps_dependent_common_inverse}, pass to the averaging tensors $A^0$. A vector in their intersection is
+    $\sum_p c_p\mathcal P b_p$, with the averaging projection $\mathcal P$ and the bond-product basis $b_p$. If $p$ is not flat at a
+    plaquette, the uncut-bond relation there gives $c_p=0$; a flat $p$ is gauge-equivalent to a commuting closure.
+
+    Conversely, the seam-moving gauge puts such a closure onto each plaquette cut, with internal bonds equal to the identity. For
+    $w=h=2$ these cuts are the $C_{c,r}$. The closure classes are linearly independent.
 \end{proof}

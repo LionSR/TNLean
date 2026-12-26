@@ -46,9 +46,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:ground_space_map_es,def:gram_reshuffle,def:primitive_bulk_observable}
-    Pair both sides of the first identity with matrix-unit boundary vectors.
-    The resulting finite sums agree term by term.
-        The identity on $n$ sites gives $n$ copies of the transfer map, hence
+    Pair the first identity with matrix-unit boundary vectors. The identity on $n$ sites gives $E^n$, hence
     \begin{tnmath}
         \[ E_{X_{\ell,r}} = \tn{ A : down & \cdots & A : down & A : down[heavy] & A : down & \cdots & A : down \\ | & & | & X : physical[heavy] & | & & | \\ \bar A : up & \cdots & \bar A : up & \bar A : up[heavy] & \bar A : up & \cdots & \bar A : up \\ \ell : brace, below \on (1,1)..(3,1) \\ r : brace, below \on (5,1)..(7,1) } = E^\ell E_XE^r, \]
     \end{tnmath}
@@ -70,10 +68,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:primitive_insertion_expectation,thm:primitive_fnw_remainder_power}
-    Substitution into the rank-one projection gives the first identity.
-    For $n\geq1$, the decomposition
-    $E^n=P_\rho+(E-P_\rho)^n$ and decay of the complementary powers
-    give the second. Continuity of multiplication gives the insertion limit.
+    Substitute the rank-one projection. In $E^n=P_\rho+(E-P_\rho)^n$, $n\geq1$, the complementary powers
+    decay; multiplication is continuous.
 \end{proof}
 
 \begin{lemma}[Limiting boundary compression]
@@ -85,7 +81,7 @@
     free intervals tend to infinity.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_insertion_boundary_identity,thm:primitive_insertion_transfer_limit}
+    \uses{thm:primitive_insertion_boundary_identity, thm:primitive_insertion_transfer_limit}
     Apply the continuous linear reshuffling map to the insertion limit.
 \end{proof}
 
@@ -106,12 +102,11 @@
     for all $\psi\in G_N$ with $\|\psi\|\leq1$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_insertion_gram_limit,thm:primitive_ground_space_gram_tendsto_fixed_point,thm:primitive_ground_space_map_eventual_inverse_gram_bound,thm:injective_boundary_compression_norm}
-    Subtract $\eta_A(X)\Gamma_N^*\Gamma_N$ from the limiting boundary
-    compression. The difference tends to zero. The boundary maps are
-    eventually injective and their inverse Gram operators remain bounded.
-    The compression estimate therefore gives the operator-norm limit.
-    Apply the resulting operator to vectors of norm at most one.
+    \uses{thm:primitive_insertion_gram_limit,thm:primitive_ground_space_gram_tendsto_fixed_point,thm:primitive_ground_space_map_eventual_inverse_gram_bound,thm:injective_boundary_compression_norm, thm:primitive_insertion_boundary_identity, thm:primitive_insertion_transfer_limit}
+    By Lemmas~\ref{thm:primitive_insertion_boundary_identity} and~\ref{thm:primitive_insertion_transfer_limit},
+    $\|\Gamma_N^*X_{\ell,r}\Gamma_N-\eta_A(X)\Gamma_N^*\Gamma_N\|\to0$. The boundary maps are eventually
+    injective with bounded inverse Gram operators; apply
+    Lemma~\ref{thm:injective_boundary_compression_norm}.
 \end{proof}
 
 \begin{lemma}[Centered projection decay and local expectation convergence]
@@ -129,9 +124,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:primitive_bulk_ground_compression,thm:injective_boundary_compression_norm}
-    The projection norm is bounded by the centered compression norm.
-    Squaring preserves its zero limit. For unit vectors, the scalar
-    expectation deviation is bounded by the scalar compression norm.
+    Apply Lemma~\ref{thm:primitive_bulk_ground_compression}, as
+    $\|P_NX_{\ell,r}\psi_N\|\leq\|P_NX_{\ell,r}P_N\|$ and
+    $|\langle\psi_N,X_{\ell,r}\psi_N\rangle-\eta_A(X)|\leq\|P_NX_{\ell,r}P_N-\eta_A(X)P_N\|$.
 \end{proof}
 
 \begin{lemma}[Positive observable insertions]
@@ -175,10 +170,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:primitive_insertion_expectation,thm:primitive_insertion_positive}
-    Linearity follows from linearity of the insertion and the trace, and
-    positivity from the positive numerator and denominator.
-    The identity insertion is $E_{I_m}=E^m$, so $E(\rho)=\rho$ gives normalization. Consecutive insertions
-    compose. Invariance of $\rho$ removes identity factors on the right, and trace preservation those on the left:
+    Since $E_{I_m}=E^m$, $E(\rho)=\rho$ gives normalization. Insertions compose, so invariance of $\rho$ removes
+    identities on the right and trace preservation those on the left:
     \begin{tnmath}
         \[ \tn{ ( & A : down[heavy] & A & \cdots & A & \rho) \\ & X : physical[heavy] & | & & | & \\ & \bar A : up[heavy] & \bar A & \cdots & \bar A & }
             = \tn{ ( & A : down[heavy] & \rho) \\ & X : physical[heavy] & \\ & \bar A : up[heavy] & }
@@ -214,16 +207,15 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:local_interval_coordinate_inclusion,def:primitive_bulk_observable}
-    Write $\sigma=(\sigma_1,\sigma_2,\sigma_3)$ and $\tau=(\tau_1,\tau_2,\tau_3)$
-    for the restrictions of configurations to the first $b$ sites, the middle
-    $N$ sites, and the last $c$ sites. The interval inclusion formula gives
+    For the restrictions $\sigma_i,\tau_i$ of configurations to the first $b$, middle $N$ and last $c$ sites
+    the inclusion formula gives
     \begin{align}
         C_{a-b,b+N+c}(\iota_{I,J}(X))_{\sigma,\tau}
         =\delta_{\sigma_1,\tau_1}\,C_{a,N}(X)_{\sigma_2,\tau_2}\,
         \delta_{\sigma_3,\tau_3},
         \notag
     \end{align}
-    which is the entry of $I_b\otimes C_{a,N}(X)\otimes I_c$.
+    the entry of $I_b\otimes C_{a,N}(X)\otimes I_c$.
 \end{proof}
 
 \begin{lemma}[Norm of a finite local state]
@@ -250,9 +242,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:primitive_insertion_local_state,thm:primitive_insertion_positive}
-    Positivity and complex linearity give a positive functional on the
-    finite matrix algebra. Its norm is its value at the identity, which is
-    one. A positive complex-linear functional preserves adjoints.
+    As $\eta_A$ is positive, its norm is its value one at the identity, and it preserves adjoints.
 \end{proof}
 
 \begin{definition}[Finite open interaction sum in matrix coordinates]
@@ -308,10 +298,8 @@
 \begin{proof}\leanok
     \uses{def:finite_open_interaction_matrix, def:fixed_local_commutator_observable,
         thm:bulk_observable_algebra}
-    Terms disjoint from the support of $X$ have zero commutator. The remaining
-    terms are precisely the translates in the enlarged interval. Reindex
-    their sum and use multiplicativity of the interval inclusion. Multiplying
-    by $X_N^\dagger$ gives the second identity.
+    Terms disjoint from the support of $X$ commute with it; the others are the translates in the enlarged
+    interval, whose inclusion is multiplicative.
 \end{proof}
 
 \begin{lemma}[Primitive-sector local commutator energy limit]
@@ -328,10 +316,9 @@
         \to\operatorname{Re}\eta_A(Y)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_bulk_ground_vector_limits,thm:finite_open_commutator_locality}
-    The commutator energy operator is the inclusion of $Y$ starting at $n$.
-    Apply the primitive local expectation limit to $Y$.
-    Conjugate symmetry of the inner product preserves its real part.
+    \uses{thm:primitive_bulk_ground_vector_limits, thm:finite_open_commutator_locality}
+    By Lemma~\ref{thm:finite_open_commutator_locality} the energy operator is the inclusion of $Y$ at $n$.
+    Apply Lemma~\ref{thm:primitive_bulk_ground_vector_limits} to $Y$.
 \end{proof}
 
 \begin{lemma}[Eventually normalized primitive boundary vectors]
@@ -344,11 +331,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:primitive_ground_space_map_eventual_inverse_gram_bound,def:ground_space_map_es}
-    Choose a nonzero matrix-unit boundary vector $u$ and set
-    $\psi_i=\|\Gamma_{N_i}u\|^{-1}\Gamma_{N_i}u$, with zero inverse
-    interpreted as zero. The boundary map is eventually injective, so these
-    vectors are eventually normalized; their ground-space membership holds
-    at every length.
+    For a nonzero matrix unit $u$ take $\psi_i=\|\Gamma_{N_i}u\|^{-1}\Gamma_{N_i}u$, or zero if
+    $\Gamma_{N_i}u=0$; the boundary maps are eventually injective.
 \end{proof}
 
 \begin{lemma}[Equality of open parent-interaction kernels]
@@ -390,16 +374,10 @@
     with the index.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     Since $P_T=TK_TT^\dagger$ and $P_S=SK_SS^\dagger$,
-    factor the compression as
-    $(TK_T)(T^\dagger X S)(K_SS^\dagger)$.
-    The identities $\lVert TK_T\rVert=\lVert K_T\rVert^{1/2}$ and
-    $\lVert K_SS^\dagger\rVert=\lVert K_S\rVert^{1/2}$ give the bound.
-    The convergence assertion follows by comparison with
-    $\sqrt C\lVert T^\dagger X S\rVert\sqrt D$, where $C,D$ are
-    eventual bounds for the two inverse Gram norms.
+    $P_TXP_S=(TK_T)(T^\dagger X S)(K_SS^\dagger)$, where $\lVert TK_T\rVert=\lVert K_T\rVert^{1/2}$ and
+    $\lVert K_SS^\dagger\rVert=\lVert K_S\rVert^{1/2}$.
 \end{proof}
 
 \begin{definition}[MPS expectations on finite regions]
@@ -428,10 +406,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mps_finite_region_expectation,thm:local_interval_bulk_observable,thm:primitive_insertion_local_state,lem:qca_local_inclusion_trans}
-    Identity extension on the left preserves expectation by trace preservation;
-    identity extension on the right preserves expectation by $E_A(\rho)=\rho$.
-    Include two containing intervals in a common larger interval to compare
-    their values. Composition of local inclusions gives finite-region compatibility.
+    Trace preservation removes identities on the left, $E_A(\rho)=\rho$ those on the right. Compare two
+    containing intervals in a larger one.
 \end{proof}
 
 \begin{definition}[The compatible local MPS state]
@@ -448,11 +424,8 @@
 \end{definition}
 \begin{proof}\leanok
     \uses{thm:mps_finite_region_expectation_compatible,thm:primitive_insertion_state_norm,def:qca_compatible_local_state,thm:primitive_insertion_local_state}
-    The inclusion and coordinate maps preserve identities, products, and
-    adjoints. Positivity and normalization therefore follow from their
-    finite-interval counterparts. Star-algebra homomorphisms between
-    complex C$^*$-algebras are contractive, so
-    $|\eta_{A,\Lambda}(X)|\leq\|X\|$.
+    The inclusion and coordinate maps are unital $*$-homomorphisms, hence contractive, so all properties pass
+    from the finite intervals.
 \end{proof}
 
 \begin{definition}[The completed quasi-local MPS expectation]
@@ -478,9 +451,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mps_quasi_local_expectation,def:mps_compatible_local_state,thm:qca_compatible_state_evaluation,thm:qca_compatible_state_extension}
-    Apply the completion theorem for compatible local states. Its finite-region
-    evaluation formula gives the asserted restriction, and interval evaluation
-    gives the original trace insertion formula.
+    This is the completion theorem for compatible local states, with its finite-region evaluation
+    formula.
 \end{proof}
 
 \begin{lemma}[Translation preserves interval coordinates]
@@ -496,10 +468,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:local_interval_coordinates,def:qca_finite_local_translation,def:qca_translate_region,def:qca_local_inclusion}
-    The site $a+i$ is sent to $a+b+i$ and retains its numbered coordinate
-    $i$. Hence the two interval coordinate maps give the same configurations
-    and matrix entries. The local inclusion identifying the translated region
-    with $I(a+b,N)$ has empty complement.
+    The site $a+i$ goes to $a+b+i$ and keeps its coordinate $i$, so configurations and matrix entries
+    agree.
 \end{proof}
 
 \begin{lemma}[Translation invariance of finite-region MPS expectations]
@@ -513,9 +483,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mps_finite_region_expectation_compatible,thm:local_interval_translation_coordinates,lem:qca_finite_local_translation_naturality,def:qca_translate_region}
-    Choose an interval containing $\Lambda$. Translation commutes with the
-    local inclusion and preserves numbered interval coordinates. Evaluate
-    the two local expectations in this interval and its translate.
+    Evaluate in an interval containing $\Lambda$ and in its translate, and apply
+    Lemma~\ref{thm:local_interval_translation_coordinates}.
 \end{proof}
 
 \begin{lemma}[Translation invariance of the completed MPS state]
@@ -531,9 +500,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mps_finite_region_translation_invariance,thm:mps_quasi_local_expectation_state,def:qca_quasi_local_translation}
-    The equality holds on every finite-region algebra. Translation and the
-    completed expectation are continuous, so it extends from the dense
-    algebraic local algebra to its completion.
+    This is Lemma~\ref{thm:mps_finite_region_translation_invariance} on the dense union of the finite-region
+    algebras, extended by continuity.
 \end{proof}
 
 \begin{lemma}[Interval evaluation of the completed MPS state]
@@ -565,9 +533,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:open_ground_space_le_hamiltonian_kernel}
-    Every open MPS vector satisfies the parent constraint on its prefix.
-    Thus the complementary prefix projection annihilates the full ground
-    space. Taking adjoints gives the identity in the other order.
+    Open MPS vectors satisfy the parent constraint on their prefix, which is one equality; the other is
+    its adjoint.
 \end{proof}
 
 \begin{lemma}[Local cross compression]
@@ -586,14 +553,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ground_prefix_projection_identity}
-        By the preceding identity a projection on the first $\ell$ sites may be put
-    below $P_A(N)$ and above $P_B(N)$, and it acts on other sites than $X$.
-    With one line for each of the three intervals of $\ell$, $k$ and $r$ sites,
+    By Lemma~\ref{thm:ground_prefix_projection_identity}, with one line for each of the intervals of $\ell$, $k$
+    and $r$ sites,
     \begin{tnmath}
         \[ \tn{ P_A(N) : wide=3 & & \\ | & X & | \\ P_B(N) : wide=3 & & } = \tn{ P_A(N) : wide=3 & & \\ P_A(\ell) & | & | \\ P_B(\ell) & X & | \\ P_B(N) : wide=3 & & }, \]
     \end{tnmath}
-    The norm of $P_A(\ell)P_B(\ell)$ and that of $X$ are the factors of the bound; the other projections are
-    contractions.
+    where $P_A(N)$ and $P_B(N)$ are contractions.
 \end{proof}
 
 \begin{lemma}[Cross-sector decay by prefix locality]
@@ -621,10 +586,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:inequivalent_block_ground_space_overlap_decay,thm:bulk_cross_compression_prefix_bound}
-    The relative overlap estimate bounds the product of the two ground
-    projections by an arbitrary positive number at sufficiently large
-    length. The second assertion follows by multiplying this bound by
-    the fixed norm of the observable and applying the preceding lemma.
+    The first limit is the relative overlap estimate; the second follows by
+    Lemma~\ref{thm:bulk_cross_compression_prefix_bound}.
 \end{proof}
 
 \begin{lemma}[Vanishing error of a finite sum of sector projections]
@@ -689,11 +652,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:sector_compression_assembly,thm:primitive_bulk_ground_compression,thm:bulk_cross_compression_decay,thm:inequivalent_block_ground_space_overlap_decay,thm:bulk_observable_algebra}
-    The sector overlaps tend uniformly to zero by inequivalence and
-    primitivity. The diagonal compression tends to zero because the
-    observable is centered in sector $\alpha$. Every off-diagonal
-    compression tends to zero by prefix locality. Interior placement is
-    contractive, so the finite-sector combination theorem applies.
+    The sector overlaps and the off-diagonal compressions tend to zero by
+    Lemma~\ref{thm:bulk_cross_compression_decay}, the diagonal one by
+    Lemma~\ref{thm:primitive_bulk_ground_compression}, as $\eta_{A_\alpha}(X)=0$. Apply the finite-sector
+    combination theorem.
 \end{proof}
 
 \begin{lemma}[Exact local support of the MPS state]
@@ -715,11 +677,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:primitive_insertion_boundary_identity,thm:quasi_local_interval_observable,thm:mps_quasi_local_interval_expectation}
-    The hypothesis gives $X\Gamma_k=0$, and hence $\Gamma_k^*X\Gamma_k=0$.
-    The latter operator is the Choi reshuffling of the insertion transfer
-    map. Its matrix-unit coefficients therefore imply that this map is
-    zero. Taking the trace at $\rho$ proves the first assertion; interval
-    evaluation proves the assertions for the completed state.
+    The hypothesis gives $\Gamma_k^*X\Gamma_k=0$, which is the reshuffling of the insertion map $E_X$ by
+    Lemma~\ref{thm:primitive_insertion_boundary_identity}. Hence $E_X=0$; take the trace at $\rho$.
 \end{proof}
 
 \begin{lemma}[Vanishing full projection of a sector excitation]
@@ -742,9 +701,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:multiblock_centered_full_ground_compression}
-    The sector projection fixes $\psi$. Thus the vector norm is bounded
-    by the norm of the compression from that sector into the full ground
-    space, multiplied by $\|\psi\|$. Apply the compression limit and square.
+    Since the sector projection fixes $\psi$, this is
+    Lemma~\ref{thm:multiblock_centered_full_ground_compression} applied to $\psi$.
 \end{proof}
 
 \begin{lemma}[Multiblock commutator reduction]
@@ -776,10 +734,9 @@
 \begin{proof}\leanok
     \uses{thm:multiblock_sector_excitation_projection_limit,
         thm:primitive_bulk_excitation_norm_limit}
-    The distinguished sector lies in the full ground space. Primitive
-    convergence gives $\|B_n\psi_n\|^2\to\operatorname{Re}\eta_\alpha(X^*X)$,
-    and the preceding theorem removes its full ground component. Apply the
-    positive finite-volume gap inequality and pass to the limit.
+    Here $\|B_n\psi_n\|^2\to\operatorname{Re}\eta_\alpha(X^*X)$, and
+    Lemma~\ref{thm:multiblock_sector_excitation_projection_limit} removes the ground component. Pass to the
+    limit in the finite-volume gap inequality.
 \end{proof}
 
 \begin{lemma}[Local multiblock commutator inequality]
@@ -801,11 +758,10 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:multiblock_commutator_gap_reduction,thm:primitive_local_commutator_energy_limit}
-    Finite-range locality places the commutator energy on the fixed
-    interval of length $t+k+t$. Primitive expectation convergence determines
-    its limit, so the preceding reduction applies without a given
-    energy limit.
+    \uses{thm:multiblock_commutator_gap_reduction,thm:primitive_local_commutator_energy_limit, thm:finite_open_commutator_locality, thm:primitive_bulk_ground_vector_limits}
+    By Lemma~\ref{thm:finite_open_commutator_locality} the commutator energy is the placement of $C_h(X)$, whose
+    expectation converges by Lemma~\ref{thm:primitive_bulk_ground_vector_limits}. Apply
+    Lemma~\ref{thm:multiblock_commutator_gap_reduction}.
 \end{proof}
 
 \begin{definition}[Rectangular observable insertion]
@@ -842,9 +798,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mixed_observable_insertion}
-    Expand the boundary traces in matrix units. Splitting a physical word at a
-    prescribed cut gives the composition identity, and identity insertions give
-    the two ordinary transfer powers.
+    Expand the boundary traces in matrix units, and split the physical words at the cuts.
 \end{proof}
 
 \begin{lemma}[Decay of mixed observable sandwiches]
@@ -862,9 +816,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mixed_observable_insertion}
-    The mixed transfer powers decay pointwise by the strict spectral-radius
-    bound. Finite dimension upgrades this to operator norm convergence;
-    continuity of composition then gives the inserted sandwich limit.
+    The powers decay pointwise by the spectral-radius bound, hence in norm by finite dimension;
+    composition is continuous.
 \end{proof}
 
 \begin{lemma}[Decay of cross-sector boundary pullbacks]
@@ -881,9 +834,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mixed_observable_insertion_identities,thm:mixed_observable_sandwich_decay}
-    The pullback is the rectangular coefficient reshuffling of the virtual
-    sandwich. This reshuffling is linear between fixed finite-dimensional
-    spaces and hence continuous. Apply it to the sandwich limit.
+    By Lemma~\ref{thm:mixed_observable_insertion_identities} the pullback is a fixed linear reshuffling of the
+    sandwich in Lemma~\ref{thm:mixed_observable_sandwich_decay}.
 \end{proof}
 
 \begin{lemma}[Quasi-local images of interior inclusions]
@@ -903,10 +855,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:local_interval_bulk_observable,thm:quasi_local_interval_observable,lem:qca_quasi_local_observable}
-    Interval coordinates identify identity extensions with finite-region
-    inclusions. The quasi-local inclusions agree under enlargement of the finite
-    region. The nonwrapping statement is obtained by adjoining the remaining
-    sites on either side.
+    Identity extensions and nonwrapping inclusions are inclusions of finite regions, with which the
+    quasi-local ones are compatible.
 \end{proof}
 
 \begin{lemma}[Fixed quasi-local support of commutator energy]
@@ -933,10 +883,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:finite_open_commutator_locality,thm:quasi_local_bulk_inclusion}
-    The finite-chain energy is a nonwrapping inclusion of the fixed patch
-    observable $Y$. Its quasi-local image is therefore $j_{a-t,w}(Y)$.
-    The equivalent form follows because the inclusions preserve products and
-    adjoints.
+    By Lemma~\ref{thm:finite_open_commutator_locality} the energy is a nonwrapping inclusion of $Y$; apply
+    Lemma~\ref{thm:quasi_local_bulk_inclusion}.
 \end{proof}
 
 \begin{lemma}[Finite-volume commutator limit]
@@ -1002,11 +950,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:quasi_local_interval_observable}
-    Put $q=1-p$. Then $f(q)=f(q^*q)=0$. Cauchy--Schwarz gives
-    $f(qX)=f(Xq)=0$, which proves the compression identity.
-    Restrict the quasi-local state to the numbered interval matrix algebra,
-    apply this identity, and use its norm-one bound on $pXp-cp$.
-    The interval inclusion preserves the operator norm.
+    For $q=1-p$, $f(q^*q)=f(q)=0$, so $f(qX)=f(Xq)=0$ by Cauchy--Schwarz. The second assertion is the
+    norm-one bound on $pXp-cp$, as interval inclusions are isometric.
 \end{proof}
 
 \begin{lemma}[Uniqueness of a state with primitive MPS support]
@@ -1032,19 +977,14 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:positive_functional_support_compression,thm:primitive_bulk_ground_compression,thm:qca_compatible_state_extension,lem:qca_quasi_local_observable}
-    Include a fixed interval observable into intervals expanded by $n$ sites
-    on either side. Write $P_n$ for the ground projection of the expanded
-    interval and $X_n$ for the included observable. The preceding estimate
-    gives
+    Let $P_n$ be the ground projection of the interval enlarged by $n$ sites on either side, and $X_n$ the
+    included observable. By Lemma~\ref{thm:positive_functional_support_compression},
     \begin{align}
         |\varphi(j_{a,k}(X))-\eta_A(X)|
         \leq\|P_nX_nP_n-\eta_A(X)P_n\|.
         \notag
     \end{align}
-    Primitive scalar compression makes the right-hand side tend to zero.
-    Thus the states agree on every interval observable. Every finite-region
-    observable embeds into a containing interval, and their union is dense
-    in the quasi-local algebra. Continuity proves equality on the completion.
+    This tends to zero by Lemma~\ref{thm:primitive_bulk_ground_compression}. Interval observables are dense.
 \end{proof}
 
 \begin{lemma}[Expectation one of MPS support projections]
@@ -1073,13 +1013,10 @@
     $\omega_A$ is pure among all states of the quasi-local algebra.
     This is the primitive case of the purity assertion in \cite[Section~3]{Nachtergaele1996Spectral}.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:qca_purity_of_supported_uniqueness,thm:mps_support_projection_expectation_one,thm:primitive_supported_quasi_local_state_unique,thm:mps_quasi_local_expectation_state,def:mps_ground_space_projection_matrix}
-    \leanok
-    Apply the supported-state extremality criterion to the family of
-    all translated finite-interval MPS projections. They have expectation
-    one in $\omega_A$, and every state satisfying the same support constraints
-    equals $\omega_A$ by primitive supported-state uniqueness.
+    Apply the supported-state extremality criterion to all translated interval projections and
+    Lemma~\ref{thm:primitive_supported_quasi_local_state_unique}.
 \end{proof}
 
 \begin{lemma}[Joint compression from sector column limits]
@@ -1094,18 +1031,14 @@
     $\|P(n)X_nP_j(n)-c_jP_j(n)\|\to0$ for every $j$.
     Then $\|P(n)X_nP(n)-\sum_jc_jP_j(n)\|\to0$ along the same filter.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Write $Q=\sum_jP_j$. Expanding the rightmost joint projection gives
-    $PXP-\sum_jc_jP_j=PX(P-Q)+\sum_j(PXP_j-c_jP_j)$.
-    Since $\|P\|\le1$,
+\begin{proof}\leanok
+    Put $Q=\sum_jP_j$. As $PXP-\sum_jc_jP_j=PX(P-Q)+\sum_j(PXP_j-c_jP_j)$,
     \begin{align}
         \label{eq:sector_joint_compression_error}
         \left\|PXP-\sum_jc_jP_j\right\|
          & \le \|Q-P\|\,\|X\|+\sum_j\|PXP_j-c_jP_j\|.
     \end{align}
-    The finite sum tends to zero, as does the projection error multiplied
-    by the uniform norm bound. Apply~(\ref{eq:sector_joint_compression_error}).
+    Both terms tend to zero.
 \end{proof}
 
 \begin{lemma}[Sector limits of joint MPS compressions]
@@ -1168,11 +1101,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:positive-kernel-projection-comparison}
-    Positivity gives $f(1-p)\geq0$, whereas monotonicity gives
-    $\kappa f(1-p)\leq f(H)=0$. Thus $f(1-p)=0$ and $f(p)=1$.
-    A finite positive Hamiltonian dominates a positive multiple of its
-    kernel-complement projection. Restrict the quasi-local state to the
-    interval matrix algebra and apply the preceding argument.
+    Here $0\leq\kappa f(1-p)\leq f(H)=0$. A finite positive Hamiltonian dominates a positive multiple of its
+    kernel-complement projection.
 \end{proof}
 
 \begin{lemma}[Local zero energy implies joint MPS support]
@@ -1197,10 +1127,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:quasi_local_open_interaction_zero_expectation,thm:ph_tp_block_open_ground_space,thm:positive_functional_zero_energy_support}
-    Every finite open sum has zero expectation, since each translated local
-    term does. Positivity is preserved by the sum, and its kernel is exactly
-    $G_N(A)$ when $N\geq R$. The preceding support lemma applies.
-    Since $2n+1\geq R$ eventually, it also applies to the symmetric intervals.
+    Finite open sums have zero expectation by Lemma~\ref{thm:quasi_local_open_interaction_zero_expectation} and
+    kernel $G_N(A)$ when $N\geq R$. Apply Lemma~\ref{thm:positive_functional_zero_energy_support}.
 \end{proof}
 
 \begin{lemma}[Local zero energy and finite open-chain expectations]
@@ -1224,9 +1152,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:quasi_local_bulk_inclusion,def:finite_open_interaction_matrix}
-    Every nonwrapping interaction window has quasi-local image $j_{a+i,R}(h)$.
-    The interval inclusion preserves the finite sum. Apply linearity of
-    $\varphi$ and the vanishing hypothesis to its summands.
+    Every nonwrapping window has quasi-local image $j_{a+i,R}(h)$, and the interval inclusion is linear.
 \end{proof}
 
 \begin{definition}[The positive finite-interval restriction]
@@ -1269,10 +1195,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:positive_functional_support_compression,thm:quasi_local_interval_observable}
-    Positivity of $p$ and $1-p$ gives the interval bounds and realness.
-    The norm-one condition and the isometric interval inclusion give the
-    operator-norm estimate. The support-compression identity reduces the
-    final difference to the expectation of $pXp-Y$.
+    Positivity of $p$ and $1-p$ gives $[0,1]$, and the norm-one condition the bound $\|X\|$. By
+    Lemma~\ref{thm:positive_functional_support_compression} the final difference is the expectation of $pXp-Y$.
 \end{proof}
 
 \begin{lemma}[Ground-state support from the eventual kernel identity]
@@ -1293,10 +1217,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:quasi_local_open_interaction_zero_expectation,thm:positive_functional_zero_energy_support}
-    Every open interaction sum has zero expectation. For sufficiently large
-    symmetric intervals it is positive and has the prescribed MPS kernel.
-    Its finite-dimensional kernel-complement comparison therefore forces
-    expectation one on the MPS support projection.
+    Open sums have zero expectation by Lemma~\ref{thm:quasi_local_open_interaction_zero_expectation} and
+    eventually the MPS kernel. Apply Lemma~\ref{thm:positive_functional_zero_energy_support}.
 \end{proof}
 
 \begin{definition}[The zero-energy state set of a local interaction]
@@ -1320,14 +1242,10 @@
     $\omega=(1-t)\phi+t\psi\in\mathcal F_h$, with $0<t<1$ and
     $\phi,\psi$ states, both constituents belong to $\mathcal F_h$.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:quasi_local_state_space_convex,thm:qca_state_convex_support,def:quasi_local_parent_ground_state_face}
-    \leanok
-    The zero-expectation equations are linear, and the state space is
-    convex. For the face assertion factor $h=Y^*Y$. Each translate is
-    the adjoint square $j_{a,R}(Y)^*j_{a,R}(Y)$. Vanishing of its
-    expectation in a nontrivial convex combination forces vanishing in
-    each constituent, by positivity.
+    The equations are linear. For $h=Y^*Y$ the expectation of $j_{a,R}(Y)^*j_{a,R}(Y)$ in $\omega$ is a
+    convex combination of nonnegative ones, which vanish with it.
 \end{proof}
 
 \begin{lemma}[Constructed states in the parent zero-energy face]
@@ -1343,14 +1261,10 @@
     such trace-preserving and invariant-matrix data are given determines
     a state in $\mathcal F_h$.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:mps_state_local_support,thm:mps_quasi_local_expectation_state,thm:block_sum_local_ground_space,def:quasi_local_parent_ground_state_face,lem:local_ground_space_block_le_assembled}
-    \leanok
-    Exact local support gives $\omega_A(j_{a,R}(h))=0$ at every position,
-    while normalization and positivity make $\omega_A$ a state.
-    For the weighted block tensor,
+    Lemma~\ref{thm:mps_state_local_support} gives $\omega_A(j_{a,R}(h))=0$. For the block tensor
     $G_R(A_j)\subseteq\sum_iG_R(A_i)=G_R(B)=\ker h$.
-    Apply the same support assertion to each sector.
 \end{proof}
 
 \begin{lemma}[Convex decomposition of a state with joint MPS support]
@@ -1383,27 +1297,16 @@
         thm:multiblock_bulk_observable_sector_decomposition, thm:sector_projection_sum_error_decay,
         thm:inequivalent_block_ground_space_overlap_decay, thm:quasi_local_interval_observable,
         thm:mps_quasi_local_interval_expectation}
-    On $I_n=[-n,n+1)$, put
-    $w_j(n)=\varphi(j_{-n,2n+1}(p_{A_j}(2n+1)))$.
-    Positivity gives real weights in $[0,1]$. The sum of the sector
-    projections approaches the joint projection in operator norm.
-    The support condition and the norm-one bound therefore give
-    $\sum_jw_j(n)\to1$.
-
-    Fix an observable $X$ on $I_m$. For $n\geq m$, include it into $I_n$
-    with equal margins $n-m$. Support compression and asymptotic sector
+    Put $w_j(n)=\varphi(j_{-n,2n+1}(p_{A_j}(2n+1)))\in[0,1]$. The sector projections add asymptotically to the
+    joint one, so $\sum_jw_j(n)\to1$. For $X$ on $[-m,m+1)$ support compression and asymptotic sector
     decomposition give
     \begin{align}
         \varphi(j_{-m,2m+1}(X))-
         \sum_jw_j(n)\eta_{A_j}(X)\longrightarrow0.
         \notag
     \end{align}
-    Extract one convergent subsequence of the finite weight vectors.
-    Its limit is nonnegative with total mass one. The same subsequence
-    identifies all centered interval expectations with the corresponding
-    convex combination. Every finite region lies in such an interval,
-    and local observables are dense. Continuity proves the state identity
-    on the completed algebra.
+    A convergent subsequence of the weights gives the identity on centered intervals, whose observables
+    are dense.
 \end{proof}
 
 \begin{lemma}[Subwindows in active-block coordinates]
@@ -1423,9 +1326,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:cyclic_active_block_coordinates}
-    In active-block coordinates, subwindow replacement changes only the
-    first coordinate. The translate of $h$ is $h$ placed on its window,
-    which leaves every coordinate outside the window unchanged.
+    In active-block coordinates the replacement changes only the first coordinate, and the translate of
+    $h$ is $h$ on its window.
 \end{proof}
 
 \begin{lemma}[Uniform finite-chain gap from an eventual kernel identity]
@@ -1448,20 +1350,14 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:parent-finite-interval-comparison,lem:open_parent_range_comparison}
-    Choose a canonical interaction range $W=2p$ above the original range
-    and both kernel thresholds, with canonical gap $\delta>0$ uniform in
-    the volume. Finite dimensionality and positivity give
-    $\kappa P_{\mathcal G_W(B)^\perp}\leq H^{\mathrm{open}}_{h,W}$
-    for some $\kappa>0$. For $N\geq W$, the finite-window comparison gives
+    Take a canonical range $W=2p$ above $R$ and both kernel thresholds, with uniform gap $\delta>0$, and
+    $\kappa>0$ with $\kappa P_{\mathcal G_W(B)^\perp}\leq H^{\mathrm{open}}_{h,W}$. For $N\geq W$
     \begin{align}
         \kappa H^{\mathrm{open}}_{N,W}(B)
         \leq (W-R+1)H^{\mathrm{open}}_{h,N},
         \notag
     \end{align}
-    The kernels coincide for these volumes, so the transferred gap is
-    $\kappa\delta/(W-R+1)$. Taking a minimum with the positive gaps
-    on the kernel complements at the finitely many volumes $N<W$
-    gives one constant for every volume.
+    with equal kernels, so the gap is at least $\kappa\delta/(W-R+1)$. Finitely many volumes remain.
 \end{proof}
 
 \begin{lemma}[One finite-chain and local commutator gap for all primitive sectors]
@@ -1496,10 +1392,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:eventual_kernel_open_interaction_gap,thm:multiblock_local_open_interaction_commutator_gap,thm:mps_quasi_local_interval_expectation}
-    Choose the uniform finite-chain constant. Pull the eventual kernel
-    equality along growing buffered volumes. Apply the full joint-ground
-    projection decay and the finite-volume commutator estimate in each sector.
-    Evaluation on consecutive intervals is the insertion expectation.
+    Take the constant of Lemma~\ref{thm:eventual_kernel_open_interaction_gap}, and apply
+    Lemma~\ref{thm:multiblock_local_open_interaction_commutator_gap} in each sector along growing buffered
+    volumes. On intervals $\omega_\alpha$ is the insertion expectation.
 \end{proof}
 
 \begin{tntensors}
@@ -1526,11 +1421,9 @@
 \begin{proof}\leanok
     \uses{thm:local_mps_density_support,thm:chain_ground_space_eq_mpv_normal,
         thm:normal_frequently_proportional_gauge_phase}
-    The range of the density matrix of the state on $k$ sites is $\mathcal G_k(A)$ and also
-    $\mathcal G_k(B)$. Let these spaces agree for one $k>L$. On every ring of $N\ge k$ sites the
-    vectors with all windows of $k$ sites in this space are the multiples of the vector of $A$, and
-    the vector of $B$ is one of them. By the fundamental theorem $A$ and $B$ are related by a gauge
-    and a scalar $\zeta$, and the normalization of both tensors gives $|\zeta|=1$.
+    The density matrix on $k$ sites has range $\mathcal G_k(A)=\mathcal G_k(B)$. On a ring of $N\ge k>L$
+    sites the vectors with all windows in this space are the multiples of that of $A$, among them that of
+    $B$. The fundamental theorem gives the gauge and $\zeta$, and normalization $|\zeta|=1$.
 \end{proof}
 
 \begin{lemma}[Transposed matrices and reflected vectors]
@@ -1573,16 +1466,11 @@
 \begin{proof}\leanok
     \uses{thm:mpv_transpose_reflection,thm:same_state_gauge,thm:local_mps_density_support,
         thm:normal_frequently_proportional_gauge_phase,thm:index_path}
-    Let $\omega$ be invariant. The range of its density matrix on $k$ sites is the ground space
-    $\mathcal G_k(A)$, so $\mathcal G_k(A)$ is invariant under reflection and equals
-    $\mathcal G_k(A^{\mathsf T})$. By Theorem~\ref{thm:same_state_gauge}
-    $(A^i)^{\mathsf T}=\varepsilon X^{-1}A^iX$ with a scalar $\varepsilon$. Transposing and inserting
-    the relation shows that $\varepsilon^2A^i$ and $A^i$ are related by a gauge, so $\varepsilon^2=1$.
-
-    Conversely $X^{\mathsf T}=\pm X$ by Theorem~\ref{thm:index_path}. The relation and
-    $\sum_iA^{i\dagger}A^i=\Id$ show that $XX^\dagger$ is invariant, so $XX^\dagger=c\rho$ with
-    $c\ne0$. For words $s$ and $t$ of length $k$ and the reversed words $\bar s$ and $\bar t$ this
-    gives
+    If $\omega$ is invariant, $\mathcal G_k(A)=\mathcal G_k(A^{\mathsf T})$, as the range of its density matrix.
+    Theorem~\ref{thm:same_state_gauge} gives $(A^i)^{\mathsf T}=\varepsilon X^{-1}A^iX$; transposed, this relates
+    $\varepsilon^2A^i$ and $A^i$ by a gauge, so $\varepsilon^2=1$. Conversely $X^{\mathsf T}=\pm X$ by
+    Theorem~\ref{thm:index_path}, and $XX^\dagger$ is invariant, so $XX^\dagger=c\rho$ with $c\ne0$. For words
+    $s,t$ and their reversals
     \begin{align*}
         c\operatorname{tr}(A^{\bar s}\rho A^{\bar t\dagger})
          & =\operatorname{tr}\bigl(X(A^s)^{\mathsf T}\,\overline{A^t}X^\dagger\bigr)

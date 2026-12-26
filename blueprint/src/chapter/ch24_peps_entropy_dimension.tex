@@ -11,14 +11,12 @@
     $\Omega\in\bigotimes_{v\in\Lambda}\mathbb C^q$ be a unit vector.
     Every region $A\subseteq\Lambda$ satisfies $S_\Omega(A)\le |A|\log q$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The reduced density matrix
+\begin{proof}\leanok
+    The entropy of
     \begin{tnmath}
         \[ \rho_A = \tn{ \Omega : gray, left=A, right=\Lambda\setminus A & \Omega^\dagger : gray, right=A } \]
     \end{tnmath}
-    is positive semidefinite with trace one, so its entropy is at most the logarithm of its rank, and its rank is at most
-    the dimension $q^{|A|}$ of the leg $A$.
+    is at most the logarithm of its rank, and the leg $A$ has dimension $q^{|A|}$.
 \end{proof}
 
 \begin{lemma}[Boundary estimate from partition bounds]

@@ -166,15 +166,11 @@ in the September 24, 2026 polynomial-PEPS manuscript.
         \label{eq:peps_cumulative_threshold}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:peps_annular_layers,thm:peps_dyadic_scale_bounds,def:peps_dyadic_scales}
-    All but (\ref{eq:peps_cumulative_threshold}) is the definition of $A_j$.
-    If $x\in B_i$ with $i\le j\le m$, then either $i=j=m$ or
-    $\delta(x)\ge s_i\ge s_j$ by Lemma~\ref{thm:peps_dyadic_scale_bounds}.
-    Conversely, induction on $j$ with $s_j=2s_{j+1}$ and
-    (\ref{eq:peps_annular_layers}) shows that every $x\in X$ with $j=m$ or
-    $s_j\le\delta(x)$ lies in $A_j$.
+    If $x\in B_i$ with $i\le j\le m$, then $i=j=m$ or $\delta(x)\ge s_i\ge s_j$
+    (Lemma~\ref{thm:peps_dyadic_scale_bounds}). The converse in (\ref{eq:peps_cumulative_threshold}) is induction
+    on $j$ with $s_j=2s_{j+1}$ and (\ref{eq:peps_annular_layers}).
 \end{proof}
 
 \begin{definition}[Angular separation]
@@ -209,16 +205,13 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     $y\in E$, $\operatorname{dist}_{\infty}(x,y)\ge as_j$ when $0\le j<m$ and
     $\operatorname{dist}_{\infty}(x,y)\ge as_j/2$ when $0\le j\le m$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_annular_cutoff,thm:peps_cumulative_layer_identities,thm:peps_dyadic_scale_bounds,thm:peps_annular_mark_witness}
-    The relation $2s_{j+1}=s_j$ and (\ref{eq:peps_annular_layers}) give pairwise
-    disjointness and $A_j\cap B_{j+1}=\varnothing$, while
-    (\ref{eq:peps_cumulative_threshold}) gives $A_m=X$ and
-    $A_j=\{x\in X:\delta(x)\ge s_j\}$ for $j<m$. Thus $\max\{t,\delta(x)\}\ge s_j$
-    for $x\in A_j$ with $j<m$, and $\max\{t,\delta(x)\}\ge t>s_m/2$ for $j=m$ by
-    Lemma~\ref{thm:peps_annular_cutoff}. When $\mathcal V=\varnothing$,
-    $\delta(x)=n\ge 2s_j$ for $j>0$, so $B_0=X$ and $B_j=\varnothing$ for $j>0$.
+    The relation $2s_{j+1}=s_j$ and (\ref{eq:peps_annular_layers}) give disjointness, and
+    (\ref{eq:peps_cumulative_threshold}) gives $A_m=X$ and $A_j=\{x\in X:\delta(x)\ge s_j\}$ for $j<m$. So
+    $\max\{t,\delta(x)\}\ge s_j$ for $x\in A_j$ with $j<m$, and $\max\{t,\delta(x)\}\ge t>s_m/2$ for $j=m$ by
+    Lemma~\ref{thm:peps_annular_cutoff}. If $\mathcal V=\varnothing$, then $\delta(x)=n\ge 2s_j$ for $j>0$, so
+    $B_0=X$.
 \end{proof}
 
 \begin{definition}[Ambient cells and enlargement]

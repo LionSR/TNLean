@@ -99,12 +99,11 @@
     in particular for $W=I$ and the fourth-root operator $W=\Theta$.
 \end{lemma}
 \begin{proof}\leanok
-    Expand the site averages into one group label $q_v$ per vertex. The virtual summation factors by edges, and with
-    $h=h(e)$, $t=t(e)$ each edge gives
+    Expand the site averages into labels $q_v$. With $h=h(e)$ and $t=t(e)$, each edge gives, as $W$ commutes with $U(g)$, the factor
     \begin{tnmath}
         \[ \tn{ U(q_h) & W & W & U(q_t^{-1}) } = \tn{ W^2 & U(q_hq_t^{-1}) }\,. \]
     \end{tnmath}
-    For $W=\Theta$, commutation follows from the character-projector definition.
+    For $W=\Theta$ the character projectors commute with $U(g)$.
 \end{proof}
 
 \begin{lemma}[Finite-graph multiplicity restoration]%
@@ -125,11 +124,6 @@
     This is the bond calculation of \cite[Section~7]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    The two endpoint weights give
-    $W^2U(g)=\bigoplus_i\sqrt{d_i}\,D_i(g)$.
-    Matching-sector inclusion reconstructs each factor of the coherent
-    state. The normalized multiplicity map sends this weighted factor to
-    $\bigoplus_i(D_i(g)\otimes I_{d_i})$.
-    A product physical map acts separately on every factor of every coherent
-    summand, giving the asserted state.
+    Each edge carries $W^2U(g)=\bigoplus_i\sqrt{d_i}\,D_i(g)$, supported on matching sectors, which the normalized
+    multiplicity map sends to $\bigoplus_i(D_i(g)\otimes I_{d_i})$, coherently in the sum.
 \end{proof}

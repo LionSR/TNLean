@@ -97,12 +97,8 @@ Definition~\ref{def:peps_quantum_double_k_tensor}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_qd_elementary_block,def:peps_qd_physical_renorm}
-    The equality $d(D^{-1}\alpha)=c(D^{-1}\alpha)$ is equivalent to
-    $d(\alpha)=1$, while $P(O(c))=(A(c),1)$.
-    These identities give the first equality in (\ref{eq:peps_qd_physical_rg}).
-    Since $(pq^{-1})(qr^{-1})(rs^{-1})(sp^{-1})=1$, reinserting the
-    fourth spin by $Q$ gives the second equality. The displayed inverses show
-    that the permutation matrices are unitary.
+    For the first equality, $d(D^{-1}\alpha)=c(D^{-1}\alpha)$ means $d(\alpha)=1$, and $P(O(c))=(A(c),1)$.
+    For the second, $(pq^{-1})(qr^{-1})(rs^{-1})(sp^{-1})=1$.
 \end{proof}
 
 \begin{lemma}[Exact normalization]
@@ -119,11 +115,9 @@ Definition~\ref{def:peps_quantum_double_k_tensor}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_qd_physical_renorm}
-    The color map $(p,q,r,s)\mapsto(A(p,q,r,s),s)$ is bijective, with inverse
+    The map $(p,q,r,s)\mapsto(A(p,q,r,s),s)$ has the inverse
     \begin{align*}
-        ((a,b,c),t)\mapsto(abct,bct,ct,t).
+        ((a,b,c),t)\mapsto(abct,bct,ct,t),
     \end{align*}
-    Reindexing the Gram sum by this bijection leaves $|G|$ identical
-    contributions on each diagonal entry and zero off the diagonal.
-    Multiplication by $|G|^{-1/2}$ on both factors gives the normalized identity.
+    so the Gram sum has $|G|$ equal terms on the diagonal and none off it.
 \end{proof}

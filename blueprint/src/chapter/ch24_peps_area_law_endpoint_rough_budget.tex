@@ -55,16 +55,11 @@ $k$. All filtered norms below are those of $\mathrm{pre}_k$.
     Here $N_k^{\rm initial}$ and $N_k^{\rm final}$ are the squared filtered
     norms at the fill endpoints $(0,0)$ and $(H,0)$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_augmented_prevector_norm,thm:al_scan_actual_initial_log_norm,thm:al_scan_actual_rough_upper,thm:arealaw-rough-endpoint-remainder-limit}
-    Because the coordinate isometry preserves the norm of the replica
-    prevector, the initial log-norm floor bounds $\log N_k^{\rm initial}$
-    by $C_i\log(k+2)$.
-    Since $H>0$, the final fill root at $(H,0)$ coincides with the last
-    charge root at $(H-1,1)$, which lies within the horizon of the rough
-    upper estimate; combining that upper estimate with the initial
-    log-norm bound gives the endpoint loss inequality.
+    The coordinate isometry preserves the norm of the prevector, so the initial log-norm floor bounds
+    $\log N_k^{\rm initial}$ by $C_i\log(k+2)$. The final fill root $(H,0)$, $H>0$, is the last charge root $(H-1,1)$, within
+    the horizon of the rough upper estimate.
 \end{proof}
 
 \begin{lemma}[The accumulated selection numerator]

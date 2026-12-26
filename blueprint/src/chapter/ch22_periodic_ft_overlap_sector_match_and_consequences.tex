@@ -23,34 +23,26 @@
     physical index $i$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:periodic_cornerprod_blockdiag,lem:periodic_corner_product_blockmatch_pow,lem:periodic_ambient_corner_inverse,lem:periodic_corner_contraction,lem:periodic_corner_product_append,thm:periodic_product_one_phase_extraction,thm:left_canonical_sector_scalar_normalization,lem:periodic_global_gauge_assembly}
-    The hypothesis compares products of $m$ consecutive letters. After each letter
-    insert a word long enough to span its corner: it can be contracted to an
-    arbitrary matrix, and the interleaved word again consists of
-    blocks of $m$ letters
+    Insert after each letter a word that contracts to an arbitrary matrix
     \cite[Appendix~A]{DeLasCuevas2017Irreducible}.
 
-    \emph{Notation.} Reverse the cyclic order of the sectors, so that
-    $P_uA^i=A^iP_{u+1}$ and $Q_vB^i=B^iQ_{v+1}$, and keep the letter $q$ for the
-    displacement in the new order. Both sectors are left-canonical, so the
-    matched gauges can be taken to be partial isometries $U_u$ with
-    $U_uU_u^\dagger=P_u$ and $U_u^\dagger U_u=Q_{u+q}$, and the scalars to be
-    phases $c_u$. The one-site letters are
+    Reverse the cyclic order, and with it the sign of $q$: $P_uA^i=A^iP_{u+1}$ and $Q_vB^i=B^iQ_{v+1}$. By left canonicality the gauges
+    can be partial isometries with $U_uU_u^\dagger=P_u$ and $U_u^\dagger U_u=Q_{u+q}$, and the scalars phases
+    $c_u$. With
     \begin{tnmath}
         \[ \tn{ A_u } = \tn{ P_u & A & P_{u+1} } \qquad\qquad
             \tn{ \tilde B_u } = \tn{ U_u & Q_{u+q} & B & Q_{u+q+1} & U_{u+1}^\dagger } \]
     \end{tnmath}
-    Write $F_u^{\mathbf i}=A_u^{i_1}A_{u+1}^{i_2}\cdots$ and
-    $\tilde F_u^{\mathbf i}=\tilde B_u^{i_1}\tilde B_{u+1}^{i_2}\cdots$ for their products. By
-    Lemma~\ref{lem:periodic_cornerprod_blockdiag} the hypothesis is
+    $F_u^{\mathbf i}=A_u^{i_1}A_{u+1}^{i_2}\cdots$ and
+    $\tilde F_u^{\mathbf i}=\tilde B_u^{i_1}\tilde B_{u+1}^{i_2}\cdots$, the hypothesis is
     \begin{tnmath}
         \[ \tn{ A_u & A_{u+1} & \cdots & A_{u+m-1} }
             = c_u\,\tn{ \tilde B_u & \tilde B_{u+1} & \cdots & \tilde B_{u+m-1} }, \]
     \end{tnmath}
-    and Lemma~\ref{lem:periodic_corner_product_blockmatch_pow} gives, for
-    every $k\ge1$ and every word with $|\mathbf i|=km$,
+    by Lemma~\ref{lem:periodic_cornerprod_blockdiag}, and
+    Lemma~\ref{lem:periodic_corner_product_blockmatch_pow} gives, for $|\mathbf i|=km$,
     \begin{align}
         F_u^{\mathbf i}
          & =c_u^{\,k}\,\tilde F_u^{\mathbf i}.
@@ -61,20 +53,13 @@
     % Local fix (docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex):
     % arXiv:1708.00029, lines 1041--1060, displays $m-1$ inverses although the
     % repetition count and phase formula require one inverse for each inserted product.
-    \emph{Contraction.} The sectors are normal, so there is one $L\ge1$ for
-    which the blocked words of length $L$ span every sector algebra. By
-    Lemma~\ref{lem:periodic_ambient_corner_inverse}, every matrix
-    $X=P_uXP_u$ is then a combination
-    $X=\sum_{\mathbf j}\Omega_u(X)_{\mathbf j}F_u^{\mathbf j}$ over words of length
-    $mL$, and (\ref{eq:pft_repeated_block_phase}) gives the sum with the same
-    coefficients for $\tilde F_u$:
+    By normality and Lemma~\ref{lem:periodic_ambient_corner_inverse}, for some $L\ge1$ every
+    $X=P_uXP_u$ is $\sum_{|\mathbf j|=mL}\Omega_u(X)_{\mathbf j}F_u^{\mathbf j}$, so
     \begin{tnmath}
         \[ \tn{ \Omega_u(X) : state, yellow, down[heavy] \\ F_u } = \tn{ X } \qquad\qquad
             \tn{ \Omega_u(X) : state, yellow, down[heavy] \\ \tilde F_u } = c_u^{-L}\,\tn{ X } \]
     \end{tnmath}
-    Insert a product of $mL$ letters after each letter of $A_0A_1\cdots A_{m-1}$. This does not change the sector reached, so
-    the longer word is the product, starting at sector $0$, of $mL+1$ blocks of $m$ letters.
-    Hence (\ref{eq:pft_repeated_block_phase}) gives
+    Insert $mL$ letters after each letter of $A_0A_1\cdots A_{m-1}$:
     \begin{tnmath}
         \begin{align*}
              & \tn{ A_0 & F_1 & A_1 & F_2 & \cdots & A_{m-1} & F_0 } \\
@@ -82,37 +67,23 @@
                 \tn{ \tilde B_0 & \tilde F_1 & \tilde B_1 & \tilde F_2 & \cdots & \tilde B_{m-1} & \tilde F_0 }
         \end{align*}
     \end{tnmath}
-    Let $X_u=P_{u+1}X_uP_{u+1}$ be arbitrary, and contract the leg of the product inserted after the letter $u$ on both sides
-    with $\Omega_{u+1}(X_u)$, as in
-    Lemma~\ref{lem:periodic_corner_contraction}. Each inserted product becomes
-    $X_u$ on the left and $c_{u+1}^{-L}X_u$ on the right. With
-    $z=c_0^{\,mL+1}\prod_{u\in\Z_m}c_u^{-L}$ this reads
+    Contract with $\Omega_{u+1}(X_u)$ for arbitrary $X_u=P_{u+1}X_uP_{u+1}$
+    (Lemma~\ref{lem:periodic_corner_contraction}). With $z=c_0^{\,mL+1}\prod_{u\in\Z_m}c_u^{-L}$,
     \begin{tnmath}
         \begin{align*}
              & \tn{ A_0 & X_0 & A_1 & X_1 & \cdots & A_{m-1} & X_{m-1} } \\
              & \qquad = z\,\tn{ \tilde B_0 & X_0 & \tilde B_1 & X_1 & \cdots & \tilde B_{m-1} & X_{m-1} }
         \end{align*}
     \end{tnmath}
-    Since the matrices $X_u$ are arbitrary, the letters separate,
+    that is,
     \begin{tnmath}
         \[ \tn{ A_0 } \ \tn{ A_1 } \ \cdots \ \tn{ A_{m-1} }
             = z\ \tn{ \tilde B_0 } \ \tn{ \tilde B_1 } \ \cdots \ \tn{ \tilde B_{m-1} } \]
     \end{tnmath}
-    which is an identity of tensor products, with $|z|=1$.
-
-    \emph{Phases.} Choose $\xi$ with $\xi^m=z$.
-    Lemma~\ref{thm:periodic_product_one_phase_extraction} gives scalars
-    $\kappa_u$ with $\prod_u\kappa_u=1$ and
-    $A_u^i=\kappa_u\xi\tilde B_u^i$. Both families satisfy
-    $\sum_i(A_u^i)^\dagger A_u^i
-        =\sum_i(\tilde B_u^i)^\dagger\tilde B_u^i=P_{u+1}\ne0$, so
-    $|\kappa_u|=1$ as in
-    Lemma~\ref{thm:left_canonical_sector_scalar_normalization}. As
-    $\prod_u\kappa_u=1$, there are phases
-    $\theta_u$ with $\kappa_u=\theta_u\theta_{u+1}^{-1}$. Replacing $U_u$ by
-    $\theta_uU_u$ removes $\kappa_u$, and
-    $U=\sum_u\theta_uU_u$ is the required unitary by
-    Lemma~\ref{lem:periodic_global_gauge_assembly}.
+    with $|z|=1$. Let $\xi^m=z$. By Lemmas~\ref{thm:periodic_product_one_phase_extraction}
+    and~\ref{thm:left_canonical_sector_scalar_normalization} $A_u^i=\kappa_u\xi\tilde B_u^i$ with
+    $|\kappa_u|=1$ and $\prod_u\kappa_u=1$. Write $\kappa_u=\theta_u\theta_{u+1}^{-1}$ with phases $\theta_u$.
+    Then $U=\sum_u\theta_uU_u$ is the unitary by Lemma~\ref{lem:periodic_global_gauge_assembly}.
 \end{proof}
 
 \begin{lemma}[Sector match yields repeated-block equivalence]%
@@ -147,12 +118,9 @@
     $\braket{V^{(N)}(A)}{V^{(N)}(B)} \to 0$ as $N\to\infty$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The transfer maps are irreducible and trace
-    preserving. A peripheral mixed-transfer eigenvector would be an
-    invertible intertwiner of the bond spaces, so the mixed transfer has spectral
-    radius less than one, and its power traces tend to zero.
+\begin{proof}\leanok
+    Between irreducible trace-preserving tensors a peripheral mixed-transfer eigenvector would be an
+    invertible intertwiner of the bond spaces, so the spectral radius is below one.
 \end{proof}
 
 \begin{lemma}[Periodic overlap dichotomy]\label{thm:periodic_overlap_dichotomy}
@@ -169,20 +137,14 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spectral_periodic_normalization,thm:overlap_decay_irr_tp,thm:overlap_decay_rect_irr_tp,lem:left_canonical_irreducible_phase_norm}
-    The similarity of Lemma~\ref{thm:spectral_periodic_normalization} changes
-    neither the vectors nor the alternatives, so assume that both tensors are
-    left-canonical. If $D_A\ne D_B$, the
-    overlap tends to zero by Lemma~\ref{thm:overlap_decay_rect_irr_tp}. Assume
-    $D_A=D_B$. If $A$ and $B$ are not gauge-phase equivalent, the overlap tends
-    to zero by Lemma~\ref{thm:overlap_decay_irr_tp}. Otherwise
-    $B^i=\zeta XA^iX^{-1}$ with $X$ invertible and $\zeta\ne0$, and
+    Make both tensors left-canonical by Lemma~\ref{thm:spectral_periodic_normalization}. The overlap tends
+    to zero if $D_A\ne D_B$ (Lemma~\ref{thm:overlap_decay_rect_irr_tp}) or if the tensors are not
+    gauge-phase equivalent (Lemma~\ref{thm:overlap_decay_irr_tp}). Otherwise $B^i=\zeta XA^iX^{-1}$ with
     $|\zeta|=1$ by Lemma~\ref{lem:left_canonical_irreducible_phase_norm}.
 
-    The proof in \cite[Appendix~A]{DeLasCuevas2017Irreducible} instead compares
-    the cyclic sectors of the two blocked tensors. Its steps are
-    Lemmas~\ref{thm:periodic_overlap_zero_ne_period},
-    \ref{thm:periodic_overlap_zero_no_sector_match}
-    and~\ref{thm:periodic_overlap_gauge_equiv_sector_match}.
+    The proof in \cite[Appendix~A]{DeLasCuevas2017Irreducible} compares cyclic sectors instead
+    (Lemmas~\ref{thm:periodic_overlap_zero_ne_period}, \ref{thm:periodic_overlap_zero_no_sector_match},
+    \ref{thm:periodic_overlap_gauge_equiv_sector_match}).
 \end{proof}
 
 \begin{lemma}[Almost orthonormal vectors are linearly independent]
@@ -198,9 +160,8 @@
     \cite[lines~512--519]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
-    The off-diagonal entries in a row of the Gram matrix have moduli of sum at
-    most $(g-1)\varepsilon<1-\varepsilon$. The Gram matrix is strictly
-    diagonally dominant, hence invertible.
+    The off-diagonal moduli in a row of the Gram matrix sum to at most $(g-1)\varepsilon<1-\varepsilon$:
+    it is strictly diagonally dominant, hence invertible.
 \end{proof}
 
 \begin{lemma}[Gram criterion for a periodic family]
@@ -239,16 +200,11 @@
 
 \begin{proof}\leanok
     \uses{thm:periodic_family_li_of_cross_overlap_decay,thm:periodic_overlap_dichotomy}
-    By Lemma~\ref{thm:periodic_overlap_dichotomy} and non-repetition the cross overlaps
-    of distinct $A_i$ and $A_j$ tend to zero.
-    For each of the finitely many subfamilies $S\subseteq J$,
-    Lemma~\ref{thm:periodic_family_li_of_cross_overlap_decay} at the
-    least common multiple $p_S$ of the periods in $S$
-    gives a threshold $M_S$. Let $L$ be the least common multiple of all
-    the periods and $N_0$ the largest of the numbers $L\,M_S$.
-    Given $N\ge N_0$, let $S$ be the set of indices whose period divides $N$.
-    Then $N=p_Sn$, and $p_S\le L$ gives $L\,M_S\le N\le Ln$, hence $n\ge M_S$
-    and $S$ is independent at the length $N$.
+    By Lemma~\ref{thm:periodic_overlap_dichotomy} the cross overlaps tend to zero. So, for each
+    $S\subseteq J$, Lemma~\ref{thm:periodic_family_li_of_cross_overlap_decay} gives independence at the
+    lengths $p_Sn$ with $n\ge M_S$, where $p_S=\operatorname{lcm}_{j\in S}m_j$. Let
+    $L=\operatorname{lcm}_{j\in J}m_j$ and $N_0=\max_SLM_S$. For $N\ge N_0$ and $S=\{j:m_j\mid N\}$ one has
+    $N=p_Sn$ with $n\ge N/L\ge M_S$.
 \end{proof}
 
 \begin{lemma}[Spanning by the nonzero periodic basis vectors]
@@ -409,16 +365,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mixed_transfer_multiplicity_sum,thm:spectral_periodic_normalization,thm:repeated_blocks_period_eq}
-    Make $A$ and $B$ trace preserving by similarities, which do not change the
-    vectors. As they are not repeated, every eigenvalue of
-    $\E_{AB}(X)=\sum_iA^iX(B^i)^\dagger$ has modulus less than one, and the
-    same holds for $\E_{AB}^p$, the mixed transfer map of $A^{[p]}$ and
-    $B^{[p]}$. By Lemma~\ref{lem:mixed_transfer_multiplicity_sum} the nonzero
-    eigenvalues of the mixed transfer map of $C_u$ and $D_v$ are among those of
-    $\E_{AB}^p$. A similarity with a scalar would give this map an eigenvalue
-    $\zeta$ and the map of the exchanged pair the eigenvalue $\zeta^{-1}$, and
-    not both have modulus less than one. Tensors of different periods are not
-    repeated by Lemma~\ref{thm:repeated_blocks_period_eq}.
+    In the trace-preserving gauge $\E_{AB}(X)=\sum_iA^iX(B^i)^\dagger$ has spectral radius below one, as $A$
+    and $B$ are not repeated (Lemma~\ref{thm:repeated_blocks_period_eq} for different periods). By
+    Lemma~\ref{lem:mixed_transfer_multiplicity_sum} so has the mixed transfer map of $C_u$ and $D_v$. A
+    similarity with a scalar would give it an eigenvalue $\zeta$, and $\zeta^{-1}$ for the exchanged pair.
 \end{proof}
 
 \begin{lemma}[Repeated partners of the blocks of an irreducible form]
@@ -443,18 +393,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:repeated_blocks_phase_power_mpv,lem:paper_decomp_formula,thm:periodic_basis_nonzero_subfamily_li,lem:sector_decomposition_coeff_not_eventually_zero}
-    Let $T\subseteq J$ be the set of $j$ for which $A_{j}$ is repeated with no $B_k$,
-    and suppose it is nonempty. For $j\notin T$ the length-$N$ vector of $A_j$ is a
-    scalar multiple of that of some $B_k$, by
-    Lemma~\ref{thm:repeated_blocks_phase_power_mpv}.
-    The $A_j$ with $j\in T$ and all the $B_k$ form a pairwise
-    non-repeated family, whose vectors are linearly independent at every large common
-    multiple $N$ of the periods
-    (Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li}). Expanding
-    $\ket{V^{(N)}(A)}$ by Lemma~\ref{lem:paper_decomp_formula} gives
-    $\operatorname{tr}(R_j^{N})=0$ for every $j\in T$ and all these $N$, contrary to
-    Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero}, since the entries
-    of $R_j$ are nonzero.
+    If $A_j$ is repeated with some $B_k$, their vectors are proportional
+    (Lemma~\ref{thm:repeated_blocks_phase_power_mpv}). The vectors of the other $A_j$ and of all $B_k$ are
+    independent at large common multiples $N$ of the periods
+    (Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li}), so for these $A_j$
+    Lemma~\ref{lem:paper_decomp_formula} gives $\operatorname{tr}(R_j^{N})=0$, contrary to
+    Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero}.
 \end{proof}
 
 \begin{lemma}[Matching of non-repeated families]
@@ -469,11 +413,8 @@
     $j\in J$.
 \end{lemma}
 \begin{proof}\leanok
-    Choose for every $j\in J$ an index $f(j)\in K$ for which $A_j$ and
-    $B_{f(j)}$ are repeated, and for every $k\in K$ an index $g(k)\in J$ in the same
-    way. The relation is symmetric and
-    transitive, so $A_j$ and $A_{g(f(j))}$ are repeated, and non-repetition
-    gives $g(f(j))=j$. Likewise $f(g(k))=k$.
+    Choose $f(j)\in K$ and $g(k)\in J$ such that $A_j$ and $B_{f(j)}$, and $A_{g(k)}$ and $B_k$, are
+    repeated. Then $A_j$ and $A_{g(f(j))}$ are repeated, so $g(f(j))=j$. Likewise $f(g(k))=k$.
 \end{proof}
 
 \begin{theorem}[Proportional Fundamental Theorem for irreducible-form MPS]
@@ -523,14 +464,10 @@
     (Definition~\ref{def:spectral_periodic_tensor}). Then the conclusions of
     Theorem~\ref{thm:periodic_ft_proportional} hold for these specified periods.
 \end{corollary}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:repeated_blocks_period_eq,thm:periodic_conditional_block_matching,thm:periodic_multiplicity_nondecaying_overlap}
-    \leanok
-    By Lemma~\ref{thm:periodic_multiplicity_nondecaying_overlap} in both
-    directions, every block of either family is repeated with a block of
-    the other.
-    Lemma~\ref{thm:periodic_conditional_block_matching} gives the bijection
-    $\pi$, and
+    Lemma~\ref{thm:periodic_multiplicity_nondecaying_overlap} in both directions and
+    Lemma~\ref{thm:periodic_conditional_block_matching} give $\pi$, and
     Lemma~\ref{thm:repeated_blocks_period_eq} gives $m_j=n_{\pi(j)}$.
 \end{proof}
 
@@ -549,14 +486,11 @@
     left-canonical periodic blocks satisfy the spectral-radius-one hypothesis.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_basis_nonzero_subfamily_li}
-    If $A$ and $B$ were not repeated, then by
-    Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li} their vectors would be
-    linearly independent at every large common multiple of the two periods,
-    where they are proportional by a nonzero scalar. A left-canonical tensor defines a
-    trace-preserving completely positive map, whose spectral radius is one.
+    Otherwise their vectors would be independent at large common multiples of the periods
+    (Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li}). A trace-preserving completely positive map has
+    spectral radius one.
 \end{proof}
 
 \begin{lemma}[Unitary matching of periodic phase classes]
@@ -585,14 +519,12 @@
     phase.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_proportional_single_block,thm:repeated_blocks_period_eq,lem:left_canonical_irreducible_same_phase_unitary_gauge,lem:gauge_phase_equiv_cast_compose}
-    Lemma~\ref{thm:periodic_proportional_single_block} makes each member
-    repeated with its representative, giving equal dimensions and periods, and
-    Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge}
-    makes the similarity unitary with the same phase.
-    Repeated representatives would lie in the same class.
+    Each member is repeated with its representative by
+    Lemma~\ref{thm:periodic_proportional_single_block}, and
+    Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge} makes the similarity unitary with
+    the same phase. Repeated representatives would share a class.
 \end{proof}
 
 \begin{lemma}[Grouped periodic decomposition]
@@ -613,12 +545,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:irred_decomp,thm:periodic_phase_class_unitary_match,lem:paper_decomp_formula}
-    Normalize the nonzero irreducible blocks of Lemma~\ref{thm:irred_decomp} to
-    left-canonical tensors with transfer map of spectral radius one, which are
-    periodic, and absorb the normalizations into the weights. By
-    Lemma~\ref{thm:periodic_phase_class_unitary_match} every block is conjugate,
-    up to a phase, to the representative of its class; the phase is absorbed into
-    the weight as well.
+    Normalize the nonzero irreducible blocks of Lemma~\ref{thm:irred_decomp} to left-canonical periodic
+    tensors. Each is conjugate, up to a phase, to its representative by
+    Lemma~\ref{thm:periodic_phase_class_unitary_match}. The weights absorb normalizations and phases.
 \end{proof}
 
 \begin{definition}[Multiplicities grouped by phase class]
@@ -666,28 +595,18 @@
     similarity of the paragraph after Theorem~3.4 there.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_phase_class_unitary_match,thm:periodic_proportional_single_block,thm:coisometry_reconstruction_same_mpv_pos,thm:periodic_matched_blocks_global_similarity}
-    Two blocks of one class have proportional vectors, so by
-    Lemma~\ref{thm:periodic_proportional_single_block} they are repeated: there are
-    invertible $U_{j,q}$ and phases $\xi_{j,q}$ with
-    $A_{e(j,q)}^i=\xi_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^{-1}$. For left-canonical
-    blocks take the unitaries of
-    Lemma~\ref{thm:periodic_phase_class_unitary_match}. Multiplying
-    by $\mu_{e(j,q)}$ gives
-    \[ \mu_{e(j,q)}A_{e(j,q)}^i=\mu'_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^{-1}. \]
-    Let $\Pi$ be the permutation matrix sending the copy $(j,q)$ to the
-    block $e(j,q)$. Then $Y=\Pi\bigl(\bigoplus_{j,q}U_{j,q}\bigr)$ is invertible, and unitary
-    when all $U_{j,q}$ are, and
+    By Lemma~\ref{thm:periodic_proportional_single_block} there are invertible $U_{j,q}$ and phases
+    $\xi_{j,q}$ with $A_{e(j,q)}^i=\xi_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^{-1}$; for left-canonical blocks take
+    the unitaries of Lemma~\ref{thm:periodic_phase_class_unitary_match}. Let $\Pi$ be the permutation matrix
+    sending the copy $(j,q)$ to the block $e(j,q)$, and $Y=\Pi\bigl(\bigoplus_{j,q}U_{j,q}\bigr)$. Then
     \[
         YP^iY^{-1}
         =\Pi\Bigl(\bigoplus_{j,q}\mu'_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^{-1}\Bigr)\Pi^{-1}
         =\bigoplus_k\mu_kA_k^i=T^i.
     \]
-    With $c_{j,q}\mu_{e(j,q)}$ and $c_{j,q}\mu'_{j,q}$ in place of the weights this is
-    the relation for $Z_c$. Matched blocks have equal dimensions, the phases have
-    modulus one, and in the ring $Y^{-1}$ meets $Y$ on every bond.
+    With the weights multiplied by $c_{j,q}$ this is the relation for $Z_c$.
 \end{proof}
 
 \begin{lemma}[Unit weight moduli before grouping]
@@ -705,11 +624,8 @@
     (\cite{gap:dccsp17_thm41_forward_trace_preservation}).
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_grouped_unitary,thm:periodic_equalcase_unit_weights}
-    Group the blocks of $T$ as in Lemma~\ref{thm:periodic_grouped_unitary}.
-    The resulting decomposition $P$ has the vectors of $T$, hence of $Q$, at every
-    $N>0$, so Corollary~\ref{thm:periodic_equalcase_unit_weights} gives
-    $|\mu_{e(j,q)}|=|\mu'_{j,q}|=1$ for every copy.
+    The grouping $P$ of $T$ in Lemma~\ref{thm:periodic_grouped_unitary} has the vectors of $Q$, so
+    $|\mu_{e(j,q)}|=|\mu'_{j,q}|=1$ by Corollary~\ref{thm:periodic_equalcase_unit_weights}.
 \end{proof}

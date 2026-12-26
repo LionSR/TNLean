@@ -107,13 +107,9 @@ unit $|r\rangle\langle s|$ when their sectors differ.
     If $H$ is diagonal with entries $h_i$, then $\Id\otimes H$ is diagonal
     with entry $h_i$ at $(\alpha,i)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Of the four spaces $K_p\otimes E_q$ only those with $p=q$ contribute.
-    On the support of $V_\mu$, its row and state-bond column
-    belong to the same sector, so both sides of
-    (\ref{eq:mpo_mix_action_weight}) multiply its entry by the same
-    scalar, either $1-\gamma$ or $\gamma$. The last identity is
+\begin{proof}\leanok
+    Only $K_p\otimes E_q$ with $p=q$ contributes. On the support of $V_\mu$ its row and state-bond column belong to
+    one sector, so both sides of (\ref{eq:mpo_mix_action_weight}) multiply by $1-\gamma$ or by $\gamma$. Last,
     $(T^{xy}\otimes B^y)(\Id\otimes H)=T^{xy}\otimes(B^yH)$.
 \end{proof}
 
@@ -133,22 +129,17 @@ unit $|r\rangle\langle s|$ when their sectors differ.
             \tn{ V_\mu & W_\nu : left_1[orange] \\ & } = \delta_{\mu\nu}\, \tn{ - }. \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_mixed_action_weight}
-    First $(T_{\mathrm{mix}}\cdot A)^{rs}=\sum_\mu W_\mu A^{rs}V_\mu$, without
-    the weight. For $r,s$ in one sector this is
-    (\ref{eq:mpo_mix_action_input}). For $r,s$ in different sectors
-    $A^{kl}_{ij}=\delta_{ki}\delta_{lj}$, and by
-    (\ref{eq:mpo_mix_action_cross}) both sides have the entries
-    $\sum_\mu(W_\mu)_{(\alpha,i),r}(V_\mu)_{s,(\beta,j)}$.
-    With the weight,
+    Without weight, $(T_{\mathrm{mix}}\cdot A)^{rs}=\sum_\mu W_\mu A^{rs}V_\mu$: for $r,s$ in one sector by
+    (\ref{eq:mpo_mix_action_input}); in different ones $A^{kl}_{ij}=\delta_{ki}\delta_{lj}$, and both sides are
+    $\sum_\mu(W_\mu)_{(\alpha,i),r}(V_\mu)_{s,(\beta,j)}$ by (\ref{eq:mpo_mix_action_cross}). With it,
     \begin{tnmath}
         \[ \tn{ T_{\mathrm{mix}} & - : orange \\ A & H_\gamma }
             = \sum_\mu\, \tn{ W_\mu : left_1[orange] & A : mid & V_\mu & - : orange \\ & & & H_\gamma }
             \by{\eqref{eq:mpo_mix_action_weight}} \sum_\mu\, \tn{ W_\mu : left_1[orange] & A : mid & H_\gamma : mid & V_\mu : right_1[orange] \\ & & & }. \]
     \end{tnmath}
-    The biorthogonality is Lemma~\ref{thm:mpo_mixed_action_weight}.
+    Use Lemma~\ref{thm:mpo_mixed_action_weight}.
 \end{proof}
 
 \begin{lemma}[Length-independent boundary compatibility]

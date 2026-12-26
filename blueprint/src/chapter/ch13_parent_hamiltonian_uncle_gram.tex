@@ -62,22 +62,19 @@ follows from the single-wall words.
     \end{align}
     If $\rho$ is positive semidefinite, every $\eta_n$ is nonnegative.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Split each physical word into its first letter and its tail,
+\begin{proof}\leanok
+    Split off the first letter,
     \begin{tnmath}
         \[ \tn{ W_R : up[heavy]=iw } = \tn{ A : up=i & W_R : up[heavy]=w } + \tn{ R : up=i & B : up[heavy]=w }, \]
     \end{tnmath}
-    and expand the two factors. Since $B$ is unital, the four terms are
-    $E_A(Y_n)$, $J(Z_n)$, $J(Z_n)^*$ and $G$:
+    and use that $B$ is unital: the four terms are $E_A(Y_n)$, $J(Z_n)$, $J(Z_n)^*$ and $G$,
     \begin{tnmath}
         \[ Y_{n+1} = \tn{ A & W_R : down[heavy] & ) \\ \bar A & \bar W_R : up[heavy] & }
             + \tn{ A & W_R : down[heavy] & ) \\ \bar R & \bar B : up[heavy] & }
             + \tn{ R & B : down[heavy] & ) \\ \bar A & \bar W_R : up[heavy] & }
             + \tn{ R & B : down[heavy] & ) \\ \bar R & \bar B : up[heavy] & } \]
     \end{tnmath}
-     The stationary density removes
-    the diagonal transfer in the trace.
+    In the trace against $\rho$ the map $E_A$ disappears.
 \end{proof}
 
 \begin{lemma}[Finite weighted mixed-transfer formula]
@@ -94,11 +91,8 @@ follows from the single-wall words.
     The sum is empty at $n=0$. At $n=1$ the expression is
     $2c_0+2\operatorname{Re}\ell(C)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Substitute the finite geometric expansion for $Z_n$ in the scalar
-    recurrence. Each mixed power $F^k(C)$ occurs once for every later
-    extension of the word, hence exactly $n-k$ times.
+\begin{proof}\leanok
+    Insert the geometric sum for $Z_n$ in the scalar recurrence; $F^k(C)$ occurs $n-k$ times.
 \end{proof}
 
 The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
@@ -122,13 +116,9 @@ The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
         \kappa_R:=c_0+\ell(Z_\infty)+\overline{\ell(Z_\infty)}.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The strict spectral-radius bound gives a geometric bound for all
-    mixed transfer powers, so the correlation series is summable.
-    Continuity of the wall contraction makes the exact Gram increments
-    converge to $\kappa_R$. Their Ces\`aro averages equal
-    $\eta_n/n$ and converge to the same limit.
+\begin{proof}\leanok
+    The powers of $F$ decay geometrically, so $Z_n$ converges and the increments $\eta_{n+1}-\eta_n$ tend to
+    $\kappa_R$, and so do their Ces\`aro averages $\eta_n/n$.
 \end{proof}
 
 \begin{lemma}[Nonnegative slope and a positive wall witness]
@@ -150,17 +140,10 @@ The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
     When the physical dimension $d$ is at least two and both bond dimensions
     are positive, there exists such a nonzero wall with $C=0$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Nonnegativity passes from the finite normalized Gram weights to their
-    limit, using the real and imaginary parts. If the seed vanishes,
-    every term of its mixed-transfer series vanishes. A nonzero wall has
-    nonzero positive semidefinite one-site Gram matrix, whose pairing
-    with a positive definite density is strictly positive.
-
-    The equation $C=\sum_iR_iB_i^*=0$ is a homogeneous linear system of $ab$
-    equations for the $dab$ entries of $R$, so it has a nonzero solution when
-    $d\ge2$.
+\begin{proof}\leanok
+    The slope is a limit of nonnegative numbers. If $C=0$, the mixed series vanishes, and $\sum_iR_iR_i^*\ne0$ is
+    positive semidefinite, so $c_0>0$. The $ab$ linear equations $\sum_iR_iB_i^*=0$ in $dab$ unknowns have a
+    nonzero solution when $d\ge2$.
 \end{proof}
 
 
@@ -189,25 +172,18 @@ The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
     for every additive Haar measure on that finite-dimensional real space.
     In particular, almost every wall has strictly positive slope.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The convergent mixed correlation series is complex linear in $R$.
-    For two walls $R,S$, its slope is the diagonal of the real
-    bilinear form
+\begin{proof}\leanok
+    The slope is the diagonal of the real bilinear form
     \begin{align}
         \operatorname{Re}\operatorname{tr}\!\left(\rho\sum_iR_iS_i^*\right)
         +2\operatorname{Re}\operatorname{tr}\!\left(\rho\sum_iA_iZ_\infty(R)S_i^*\right).
     \end{align}
-    Nonnegativity follows from the normalized Gram limit, and the
-    preceding explicit witness proves that this form is not identically
-    zero. For any nonnegative real quadratic form $Q$, if $Q(x)=0$ and
-    $p$ is the polar pairing of $x$ with $y$, choosing
-    $t=-p/(Q(y)+1)$ gives
+    It is nonnegative, and not zero by Lemma~\ref{lem:uncle_wall_gram_positive_witness}. If $Q(x)=0$ for a quadratic
+    form $Q\geq0$, and $p$ is the polar pairing of $x$ with $y$, then $t=-p/(Q(y)+1)$ gives
     \begin{align}
         Q(x+ty)=-\frac{p^2}{(Q(y)+1)^2}.
     \end{align}
-    Hence $p=0$, and the zero set is the radical. It is a proper closed
-    subspace with empty interior and zero additive Haar measure.
+    So $p=0$: the zero set is the radical, a proper subspace of measure zero.
 \end{proof}
 
 
@@ -222,14 +198,10 @@ The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
     almost every pair $(R,L)$ has $\kappa_R>0$ and $\kappa_L>0$, with respect
     to every additive Haar measure on the real space of both walls.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Full perturbation span implies strict mixed damping by
-    Lemma~\ref{lem:uncle_mixed_damping_from_span}, and $d\ge(a+b)^2\ge4$. The two
-    zero-slope radicals are therefore proper. Inside the pair space the
-    exceptional set is the union of the first radical times the whole second
-    wall space, and the whole first wall space times the second radical. These
-    are two proper real linear subspaces, each of zero additive Haar measure.
+\begin{proof}\leanok
+    Lemma~\ref{lem:uncle_mixed_damping_from_span} gives the mixed damping, and $d\ge(a+b)^2\ge4$, so by
+    Lemma~\ref{thm:uncle_wall_gram_generic_positive} both radicals are proper. The exceptional set is the union
+    of two proper subspaces, each radical times the other wall space.
 \end{proof}
 
 \begin{lemma}[Uniform linear wall Gram bounds]
@@ -259,14 +231,9 @@ The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
         \le Cn\lVert X\rVert.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The convergent sequence $\eta_n/n$ is bounded, and $\eta_0=0$. A faithful
-    density satisfies $\rho\ge cI$ for some $c>0$. Positivity of $Y_n$
-    gives $\eta_n\ge c\operatorname{Re}\operatorname{tr}(Y_n)$.
-    Finally, the operator norm of a positive semidefinite matrix is at
-    most its real trace. The triangle inequality bounds the Gram map by
-    the sum of the squared word operator norms times the input norm.
-    Each squared word norm is bounded by its Gram trace, whose sum is
-    the trace of $Y_n$.
+\begin{proof}\leanok
+    The convergent sequence $\eta_n/n$ is bounded, and $\eta_0=0$. A positive definite density has $\rho\ge cI$
+    with $c>0$, so $\eta_n\ge c\operatorname{Re}\operatorname{tr}(Y_n)$. As the trace of a positive matrix bounds its
+    norm, $\lVert G_n(X)\rVert\le\sum_{|w|=n}\lVert W_R(w)\rVert^2\lVert X\rVert
+    \le\operatorname{Re}\operatorname{tr}(Y_n)\lVert X\rVert$.
 \end{proof}

@@ -62,9 +62,8 @@ $t(e)=h(e)$ has two distinct incidences. Compare \cite[Definition~5.1]{Schuch201
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    The sets $I_v$ partition the incidence set. Regroup first by this
-    partition and then by the two signs of each bond. For the sum, change
-    coordinates by $S$ and apply finite distributivity.
+    The sets $I_v$ and the signs of the bonds both partition the incidences. The sum is
+    distributivity in the coordinates of $S$.
 \end{proof}
 
 \begin{definition}[Contraction and arbitrary cut boundary]%
@@ -108,10 +107,8 @@ $t(e)=h(e)$ has two distinct incidences. Compare \cite[Definition~5.1]{Schuch201
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_incidence_sums}
-    Expand the product over sites, exchange the two sums, and regroup the
-    factors $M_p$ by bonds. For fixed $\zeta$ the sum over the outer labels
-    factors by~(\ref{eq:peps_dependent_incidence_sum}), and its factor at $e$ is
-    the entry of $M_{e,+}^{T}B_eM_{e,-}$.
+    For fixed $\zeta$ the sum over the outer labels factors by~(\ref{eq:peps_dependent_incidence_sum}) into
+    the entries of $M_{e,+}^{T}B_eM_{e,-}$.
 \end{proof}
 
 \begin{definition}[The full cut range]%
@@ -176,11 +173,8 @@ $t(e)=h(e)$ has two distinct incidences. Compare \cite[Definition~5.1]{Schuch201
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_dependent_cut,def:peps_dependent_network}
-    Expand $M=\sum_\eta M(\eta)\delta_\eta$ and use linearity.
-    In the contraction with $M_B$, the factors on $C$ are the entries of
-    $B_e$, and the remaining factors are identity entries. Products of
-    matrix-unit entries equal one exactly when all cut coordinates equal
-    $\eta$, proving the last assertions without factoring a general $M$.
+    In the contraction with $M_B$ the factors off $C$ are entries of $I$. A product of matrix-unit entries is
+    one exactly at $\eta$.
 \end{proof}
 
 \begin{definition}[Products of independently sized physical maps]%
@@ -211,11 +205,8 @@ $t(e)=h(e)$ has two distinct incidences. Compare \cite[Definition~5.1]{Schuch201
     then $\bigotimes_vP_v$ fixes $\psi$; the $P_v$ need not be projections.
 \end{lemma}
 \begin{proof}\leanok
-    Finite distributivity separates the intermediate sum in a matrix product
-    into one sum at each coordinate. Identity entries force equality of
-    the remaining coordinates. For the fixed-vector assertion, induct on
-    the finite set of coordinates at which $P_v$ replaces the identity,
-    using the one-coordinate formula.
+    Matrix products distribute over the coordinates. For the fixed vector, replace the identities by the
+    $P_v$ one coordinate at a time.
 \end{proof}
 
 \begin{lemma}[A product range is determined by its slices]%
@@ -237,10 +228,7 @@ $t(e)=h(e)$ has two distinct incidences. Compare \cite[Definition~5.1]{Schuch201
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_product_calculus}
-    For the forward implication, expand a slice as a sum of columns of
-    $F_v$, with coefficients obtained by contracting all other coordinates.
-    For each $v$, choose a linear right inverse on $\operatorname{im}F_v$
-    and extend it to a map $L_v$ on the output space. Thus $F_vL_v$ fixes
-    every slice. The preceding theorem gives
-    $(\bigotimes_vF_vL_v)\psi=\psi$, so $(\bigotimes_vL_v)\psi$ is a preimage.
+    Slices of $\mathcal F\chi$ combine columns of $F_v$. Conversely, extend a right inverse of $F_v$ on
+    $\operatorname{im}F_v$ to a map $L_v$. Then $F_vL_v$ fixes every slice, so
+    $(\bigotimes_vF_vL_v)\psi=\psi$ by Lemma~\ref{thm:peps_dependent_product_calculus}.
 \end{proof}

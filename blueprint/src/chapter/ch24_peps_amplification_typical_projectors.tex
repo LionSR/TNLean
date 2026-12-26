@@ -65,16 +65,11 @@ the marginal tails.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_marginal_tails,thm:area_law_tail_parameter,thm:al_amp_typical_projection_cut}
-    Let $C_1$ be the constant of Lemma~\ref{thm:area_law_tail_parameter}
-    and set $\vartheta=J/\Delta$. Then
-    $\mathcal B_A\le C_1(1+C_0n)\le C_1(1+C_0)n$. By
-    Lemma~\ref{thm:al_amp_typical_projection_cut} and
-    (\ref{eq:area_law_marginal_tail}) at $w=n^{3/5}$, the failure
-    probability is at most
-    $2\mathrm e^{\mathrm e/2}\exp(-n^{3/5}/(32\sqrt{(1+\vartheta)\mathcal B_A}))$.
-    Since $n^{3/5}/\sqrt{n}=n^{1/10}$, this bound is at most
-    $2\mathrm e^{\mathrm e/2}\exp(-cn^{1/10})$ with
-    $c=1/(32\sqrt{(1+\vartheta)C_1(1+C_0)})$.
+    With $C_1$ of Lemma~\ref{thm:area_law_tail_parameter} and $\vartheta=J/\Delta$,
+    $\mathcal B_A\le C_1(1+C_0n)\le C_1(1+C_0)n$. By Lemma~\ref{thm:al_amp_typical_projection_cut} and
+    (\ref{eq:area_law_marginal_tail}) at $w=n^{3/5}$ the failure probability is at most
+    $2\mathrm e^{\mathrm e/2}\exp(-n^{3/5}/(32\sqrt{(1+\vartheta)\mathcal B_A}))
+    \le2\mathrm e^{\mathrm e/2}\exp(-cn^{1/10})$, $c=1/(32\sqrt{(1+\vartheta)C_1(1+C_0)})$.
 \end{proof}
 
 \begin{lemma}[Typical projectors of the amplification]

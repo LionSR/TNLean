@@ -166,27 +166,18 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     holds for every chain, and it is an identity of overlaps with normalized
     states when $\phi_{\mathrm{pos}}\ne0$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_chain_state_eq_pos,thm:ldpolar_tensor_injective_on,thm:ldpolar_tensor_decomposition,lem:ldp_block_isometry_state_overlap,def:prep_bond_regrouping}
     By Lemma~\ref{thm:ldpolar_tensor_decomposition},
     \begin{tnmath}
-        \[ \tn{ V_k^\dagger \\ V_k \\ P_k } = \tn{ \Pi_k \\ P_k } = \tn{ P_k }. \]
+        \[ \tn{ V_k^\dagger \\ V_k \\ P_k } = \tn{ \Pi_k \\ P_k } = \tn{ P_k }, \]
     \end{tnmath}
-    By Lemma~\ref{thm:ldp_chain_state_eq_pos} and (\ref{eq:ldp_chain_block_gram})
-    with $W_k=V_k$, therefore,
-    $\langle(\bigotimes_kV_k)x,\phi_N\rangle=\langle x,\phi_{\mathrm{pos}}\rangle$
-    for every $x$. This gives the equality of the norms and
-    (\ref{eq:ldp_chain_block_iso_inner}).
-    By Lemma~\ref{thm:ldpolar_tensor_injective_on}, $V_k^\dagger V_k$ is the
-    projector onto the pairs in $S_k$, all of them if $B_k$ is injective. The
-    inner product is then
-    $\sum_{a\in\prod_kS_k}\overline{x(a)}\,y(a)$, which equals
-    $\langle x,y\rangle$ under the hypothesis on $x$ and $y$; the same holds
-    for $W_k$. By the same lemma $P_k$ vanishes outside $S_k$, and so does
-    $\ket{\phi_{\mathrm{pos}}}$. The overlap of the pair products factorizes
-    over the bonds, by the bond regrouping of
-    Definition~\ref{def:prep_bond_regrouping}.
+    so Lemma~\ref{thm:ldp_chain_state_eq_pos} and (\ref{eq:ldp_chain_block_gram}) give
+    $\langle(\bigotimes_kV_k)x,\phi_N\rangle=\langle x,\phi_{\mathrm{pos}}\rangle$, hence the norms and
+    (\ref{eq:ldp_chain_block_iso_inner}). By Lemma~\ref{thm:ldpolar_tensor_injective_on}
+    $V_k^\dagger V_k$ projects onto the pairs in $S_k$, outside which $P_k$ and $\ket{\phi_{\mathrm{pos}}}$
+    vanish. The inner product is $\sum_{a\in\prod_kS_k}\overline{x(a)}\,y(a)=\langle x,y\rangle$, also for
+    $W_k$. Pair products factorize over the bonds (Definition~\ref{def:prep_bond_regrouping}).
 \end{proof}
 
 \begin{definition}[Chains with bond dimensions at most $D$]
@@ -269,17 +260,11 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     $\ket\Omega$ of padded pairs vanishes at every bond configuration $c$ with
     some $c_k\notin R_k$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:ldp_chain_block_tensor,def:ldp_chain_pos_state}
-    A term of the trace of the padded matrices vanishes unless every bond
-    index is smaller than the dimension $D_k$ of its bond; the others are the
-    terms of the rectangular trace. In $B_k$ the first factor vanishes on the
-    rows $\alpha\ge a_k$ and the last on the columns $\beta\ge b_k$, the bond
-    after the last site of block $k$ being the one at the left end of block
-    $k+1$. A padded pair vanishes outside the square of its bond, and
-    $\omega^k$ joins the right index of block $k$, of dimension $b_k$, to the
-    left index of block $k+1$, of dimension $a_{k+1}=b_k$.
+    The nonzero terms of the padded trace have every bond index below its dimension; they are the rectangular
+    trace. The first factor of $B_k$ vanishes on the rows $\alpha\ge a_k$, the last on the columns
+    $\beta\ge b_k$, and the padded $\omega^k$ outside the indices below $b_k=a_{k+1}$.
 \end{proof}
 
 \begin{definition}[Approximation of the positive parts by pairs]
@@ -357,13 +342,10 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     states no lower bound on $q$; the conclusion fails at $q=0$ for every
     $D$~\cite{gap:mswc24_sequential_factorization_positive_block_length}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldpolar_tensor_injective_on,lem:ldp_sequential_factorization_first_inputs}
-    Since $V^\dagger V=\Pi$ and $T$ is unitary, $(VT)^\dagger VT=T^\dagger\Pi
-        T=\Lambda$. So the first $r$ columns of $VT$ are orthonormal and the
-    others have norm zero. By Lemma~\ref{thm:ldpolar_tensor_injective_on},
-    $V=BG$ for a matrix $G$ on the bond pairs. Apply
+    As $(VT)^\dagger VT=T^\dagger\Pi T=\Lambda$, the first $r$ columns of $VT$ are orthonormal and the others
+    zero. By Lemma~\ref{thm:ldpolar_tensor_injective_on} $V=BG$ for some $G$; apply
     Lemma~\ref{lem:ldp_sequential_factorization_first_inputs} to $VT=B(GT)$.
 \end{proof}
 
@@ -389,23 +371,15 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     elements of a given subset first, and for $d\le1$ every vector on a ring of
     $N\ge1$ sites is prepared in depth $0$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_unitary_implementing_isometry, thm:ldp_sequential_factorization_on,
         thm:ldp_block_sum_unitary}
-    For $d\le1$ there is at most one configuration, and a product vector
-    carries any amplitude on it. For $D=0$ there is no unit pair. Otherwise
-    $d\ge2$, so $D\le d^D$, and each bond index is encoded in $D$ sites. The
-    circuit of the proof of Lemma~\ref{thm:ldp_approximating_state_depth}
-    applies with one change: the first layer prepares the pair $\omega^k$ on
-    the window joining block $k$ to block $k+1$, one unitary per window, and on
-    block $k$ the unitary of Lemma~\ref{thm:ldp_block_sum_unitary},
-    built from the sequential factorization of
-    Lemma~\ref{thm:ldp_sequential_factorization_on} with an enumeration
-    listing $S_k$ first, implements $V_k$ on the inputs in $S_k$, the only ones
-    $\ket\Omega$ populates. The depth of that unitary is bounded by a constant
-    times $\ell_k$, the constant being the largest over the finitely many
-    enumerations of the bond pairs.
+    For $d\le1$ there is at most one configuration. For $d\ge2$ encode each bond index in $D$ sites, as
+    $D\le d^D$. As for Lemma~\ref{thm:ldp_approximating_state_depth}, one unitary
+    per window prepares $\omega^k$, and one per block implements $V_k$ on $S_k$, the only inputs that $\ket\Omega$ populates. It is
+    that of Lemma~\ref{thm:ldp_block_sum_unitary},
+    built from Lemma~\ref{thm:ldp_sequential_factorization_on} with $S_k$ enumerated first, and has depth $O(\ell_k)$, uniformly in
+    the finitely many enumerations.
 \end{proof}
 
 \begin{lemma}[A basis adapted to a projector]
@@ -420,13 +394,9 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     decomposition $B=VP$ of a tensor, with $V^\dagger V=\Pi$ as in
     Lemma~\ref{thm:ldpolar_tensor_decomposition}, $V\Pi=V$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    By the spectral theorem $EU=U\operatorname{diag}(\mu)$ for a unitary $U$
-    and real $\mu_j$; then $U\operatorname{diag}(\mu)^2=E^2U=EU$, so
-    $\mu_j^2=\mu_j$ and $\mu_j\in\{0,1\}$. Reordering the columns of $U$ so
-    that those with $\mu_j=1$ come first gives $T$. For the second claim,
-    $(V(1-\Pi))^\dagger V(1-\Pi)=(1-\Pi)\Pi(1-\Pi)=0$, so $V(1-\Pi)=0$.
+\begin{proof}\leanok
+    By the spectral theorem $EU=U\operatorname{diag}(\mu)$ with $\mu_j\in\{0,1\}$; put $\mu_j=1$ first. Moreover
+    $(V(1-\Pi))^\dagger V(1-\Pi)=(1-\Pi)\Pi(1-\Pi)=0$.
 \end{proof}
 
 \begin{lemma}[Adjacent-SWAP routing of the left register]
@@ -455,22 +425,16 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     staircase input configuration $\ket{0\cdots0,l,r}$ with $\tau$ yields the
     block input configuration $\ket{l,0\cdots0,r}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Set $m=q-2r_1\ge0$. For each $0\le i<r_1$, the product of $m$ adjacent
-    transpositions
+\begin{proof}\leanok
+    With $m=q-2r_1\ge0$ and $0\le i<r_1$,
     \begin{align}
         \sigma_{i,m}
          & =(i+m-1,\,i+m)\cdots(i+1,\,i+2)(i,\,i+1)
         \label{eq:ldp_slide_one_site}
     \end{align}
-    sends $i\mapsto i+m$, shifts every $p\in(i,i+m]$ to $p-1$, and fixes all
-    other sites. By induction on $r_1$,
-    $\tau=\sigma_{0,m}\sigma_{1,m}\cdots\sigma_{r_1-1,m}$, a product of
-    $r_1m$ adjacent transpositions. It maps $[0,r_1)$
-    order-preservingly onto $[q-2r_1,q-r_1)$, maps $[r_1,q-r_1)$ onto
-    $[0,q-2r_1)$, and fixes $[q-r_1,q)$, so reading $\ket{0\cdots0,l,r}$
-    through $\tau$ produces $\ket{l,0\cdots0,r}$.
+    sends $i\mapsto i+m$ and shifts every $p\in(i,i+m]$ to $p-1$. By induction on $r_1$,
+    $\tau=\sigma_{0,m}\sigma_{1,m}\cdots\sigma_{r_1-1,m}$, a product of $r_1m$ adjacent transpositions. By
+    (\ref{eq:ldp_slide_left_register}) reading $\ket{0\cdots0,l,r}$ through $\tau$ gives $\ket{l,0\cdots0,r}$.
 \end{proof}
 
 \begin{lemma}[A block unitary after a gate on its input]
@@ -492,30 +456,24 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     $\pi(x)=(l,r)$. A unitary on the levels of $\C^m$ encoded injectively in
     the configurations of a window extends to a unitary on the window.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The encoded levels span an isometric copy of $\C^m$, so $G$ on them is an
-    isometry into the window, which extends to a unitary by
-    Lemma~\ref{thm:ldp_unitary_implementing_isometry}. The shift $\tau$ of
-    Lemma~\ref{lem:ldp_slide_left_register} sends $\ket{l,0\cdots0,r}$ to
-    $\ket{0\cdots0,l,r}$ in $r_1(q-2r_1)$ SWAP gates. The unitary for $G$ then
-    acts on the last $2r_1$ sites as a product of at most $K_g$ gates by
-    Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint},
-    and the staircase $S$ of Lemma~\ref{lem:seqanc_staircase} follows, with at most
-    $K_0+(q-2r_1)K_1$ gates:
+\begin{proof}\leanok
+    Lemma~\ref{thm:ldp_unitary_implementing_isometry} extends $G$ from the encoded levels to the window. With
+    the shift $\tau$ of Lemma~\ref{lem:ldp_slide_left_register} and the staircase $S$ of
+    Lemma~\ref{lem:seqanc_staircase},
     \begin{tnmath}
         \[ U\ket{l,0\cdots0,r} = \circuit{ |l\rangle : right=/ & P_\tau : tall=3, yellow & & S : tall=3, yellow & \\
             |0\cdots0\rangle : right=/ & & G : tall=2, yellow & & \\
             |r\rangle : right=/ & & & & } \]
     \end{tnmath}
-    The total is
+    With $K_g$ gates for $G$
+    (Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint}) the
+    total is at most
     \begin{align}
         K_0+(q-2r_1)K_1+K_g+r_1(q-2r_1)
          & \le(K_0+K_1+r_1+K_g)\,q,
         \label{eq:ldp_two_mul_gate_count}
     \end{align}
-    and $Z(\sigma,y)$ is the amplitude of the staircase on the encoded input
-    $y$.
+    and $Z(\sigma,y)$ is the amplitude of $S$ on the encoded input $y$.
 \end{proof}
 
 \begin{lemma}[A block unitary implementing an isometric extension]
@@ -532,16 +490,12 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     sites with $W\Pi=V$ and $U\ket{l,0,r}=W\ket{l,r}$ for all $l$ and $r$.
     No injectivity is assumed.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     Let $\Pi T=T\Lambda$ as in Lemma~\ref{lem:ldp_projector_basis}. By
-    Lemma~\ref{thm:ldp_sequential_factorization_partial}, $VT$ factors into an
-    isometric chain on its first $r$ inputs. Let $U$ be the unitary of
-    Lemma~\ref{lem:ldp_block_unitary_gate} for this chain and $G=T^\dagger$,
-    and $W\ket{l,r}=U\ket{l,0,r}$. Then $W$ is an isometry, since $U$ is unitary
-    and distinct inputs give distinct configurations, and $W=ZT^\dagger$. As
-    $T^\dagger\Pi=\Lambda T^\dagger$ and $Z\Lambda=VT\Lambda=V\Pi T=VT$, one
-    has $W\Pi=Z\Lambda T^\dagger=VTT^\dagger=V$.
+    Lemma~\ref{thm:ldp_sequential_factorization_partial} $VT$ is an isometric chain on its first $r$ inputs.
+    Lemma~\ref{lem:ldp_block_unitary_gate} with $G=T^\dagger$ gives $U$; the isometry
+    $W\ket{l,r}=U\ket{l,0,r}$ is $ZT^\dagger$. As $T^\dagger\Pi=\Lambda T^\dagger$ and
+    $Z\Lambda=VT\Lambda=V\Pi T=VT$, $W\Pi=Z\Lambda T^\dagger=VTT^\dagger=V$.
 \end{proof}
 
 \begin{lemma}[Isometric extensions on the blocks]
@@ -605,23 +559,14 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     lengths admit such $W_k$ for which $(\bigotimes_kW_k)\ket\Omega$ is a
     product vector, of depth $0$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    For $D=1$, each support projector $\Pi_k$ is a $1\times1$ idempotent, hence
-    $0$ or $1$. If $\Pi_k=0$, setting $W_k=\ket{0^{\ell_k}}$ gives an isometry
-    with $W_k\Pi_k=0=V_k$. If $\Pi_k=1$, the range equality of the polar
-    factors gives $x_k\in\C$ with $(P_k)_{0,0}x_k=1$, so
-    $(V_k)_{s,0}=x_k(B_k^s)_{0,0}=x_k\prod_{j=0}^{\ell_k-1}(A_{\mathrm{site}(k,j)}^{s_j})_{0,0}$,
-    and $W_k=V_k$ is an isometry whose column factors across the sites of block
-    $k$. So $(\bigotimes_k W_k)\ket{\Omega}$ is a product vector.
+\begin{proof}\leanok
+    For $D=1$ and $\Pi_k=0$ take $W_k=\ket{0^{\ell_k}}$. For $D=1$ and $\Pi_k=1$ some $x_k$ has
+    $(P_k)_{0,0}x_k=1$, and the column
+    $(V_k)_{s,0}=x_k(B_k^s)_{0,0}=x_k\prod_{j=0}^{\ell_k-1}(A_{\mathrm{site}(k,j)}^{s_j})_{0,0}$ of the
+    isometry $W_k=V_k$ is a product vector.
 
-    For $D=0$ there is no unit pair. For $D\ge2$ put
-    $r_1=\lceil\log_dD\rceil\ge1$; then $D\le d^{r_1}$, and the bond indices
-    are encoded injectively in $r_1$ sites. The circuit of
-    Theorem~\ref{thm:ldp_chain_depth} applies with the pairs on windows of
-    $2r_1$ sites and with the unitary of
-    Lemma~\ref{thm:ldp_isometric_extension_unitary} on every block, which
-    implements $W_k$ on all inputs $\ket{l,0,r}$.
+    For $D\ge2$ use the circuit of Theorem~\ref{thm:ldp_chain_depth} with bond registers of $r_1=\lceil\log_dD\rceil$ sites,
+    pair windows of $2r_1$ sites and the block unitaries of Lemma~\ref{thm:ldp_isometric_extension_unitary}.
 \end{proof}
 
 \begin{lemma}[Preparation of inhomogeneous short-range correlated states]
@@ -661,21 +606,13 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     From the lower bound on $\ell_k$ on, a block holds its two
     bond indices on disjoint sites; see~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_zero_pad,thm:ldp_isometric_extension_overlap,thm:ldp_chain_depth,thm:ldp_chain_block_iso_inner}
-    The padded pairs are unit vectors by Lemma~\ref{thm:ldp_zero_pad}, and
-    Lemma~\ref{thm:ldp_isometric_extension_depth} for the padded chain gives
-    the isometries and the depth. The norm of $\ket\psi$ is
-    $\lVert\Omega\rVert=1$, and the error identity is
-    (\ref{eq:ldp_isometric_extension_overlap}), since the padded chain has the
-    state $\ket{\phi_N}$. For $d\le1$ the ring
-    has at most one configuration; $\phi_N\ne0$ because
-    $\lVert\phi_N\rVert=\lVert\phi_{\mathrm{pos}}\rVert\ne0$ by
-    Lemma~\ref{thm:ldp_chain_block_iso_inner}, the normalized
-    state $\phi_N/\lVert\phi_N\rVert$ is prepared in depth $0$ by
-    Theorem~\ref{thm:ldp_chain_depth}, and its error is $0\le\delta$ by the
-    Cauchy--Schwarz inequality.
+    By Lemma~\ref{thm:ldp_zero_pad} the padded pairs are unit vectors and the padded chain has the state
+    $\ket{\phi_N}$; use Lemma~\ref{thm:ldp_isometric_extension_depth} and
+    (\ref{eq:ldp_isometric_extension_overlap}). For $d\le1$,
+    $\lVert\phi_N\rVert=\lVert\phi_{\mathrm{pos}}\rVert\ne0$ by Lemma~\ref{thm:ldp_chain_block_iso_inner}, and
+    Theorem~\ref{thm:ldp_chain_depth} prepares $\phi_N/\lVert\phi_N\rVert$ in depth $0$.
 \end{proof}
 
 \begin{corollary}[Preparation with injective blocked tensors]
@@ -691,17 +628,10 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     $CL$ that satisfies (\ref{eq:ldp_inhomogeneous_error}) in place of
     $\ket\psi$.
 \end{corollary}
-\begin{proof}
-    \leanok
-    For $D=0$ there is no unit pair. Otherwise every block has a site, and by
-    Lemma~\ref{thm:ldp_zero_pad} the padded blocked tensor $B_k$ is
-    injective on the rectangle $R_k$, the padded pairs are unit vectors, and
-    $\ket\Omega$ vanishes outside $\prod_kR_k$. The depth is
-    Theorem~\ref{thm:ldp_chain_depth} with $S_k=R_k$. The norm of $\ket\psi$ is
-    $\lVert\Omega\rVert=\prod_k\lVert\omega^k\rVert=1$ and the error identity is
-    (\ref{eq:ldp_chain_block_iso_inner}) by
-    Lemma~\ref{thm:ldp_chain_block_iso_inner}, since the padded chain has the
-    state $\ket{\phi_N}$ by Lemma~\ref{thm:ldp_zero_pad}.
+\begin{proof}\leanok
+    By Lemma~\ref{thm:ldp_zero_pad} the padded $B_k$ are injective on $R_k$, the unit vector $\ket\Omega$
+    vanishes outside $\prod_kR_k$, and the padded chain has the state $\ket{\phi_N}$. Use
+    Theorem~\ref{thm:ldp_chain_depth} with $S_k=R_k$ and Lemma~\ref{thm:ldp_chain_block_iso_inner}.
 \end{proof}
 
 
@@ -733,27 +663,13 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     $c\log N\le\ell_{N,k}$ for some $c>0$. No injectivity is required;
     see~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Let $C_b$ be the constant of Lemma~\ref{thm:ldp_inhomogeneous}.
-    If $d=0$, then $\lceil\log_d D\rceil=0$ by convention, so every $N\ge1$
-    satisfies $N\ge 2\lceil\log_d D\rceil$ and
-    Lemma~\ref{thm:ldp_inhomogeneous} applies with $C=C_b$. If
-    $d\ge1$, let $K$ be the bounded-chain unitary synthesis constant of
-    Lemma~\ref{thm:ldp_short_chain_preparation} for ring lengths
-    $2\le N\le 2\lceil\log_d D\rceil$, and set $C=\max(C_b,K)$. Since
-    $\sum_k\ell_k=N\ge1$ and $\ell_k\le L$, one has $L\ge1$. When
-    $N\ge 2\lceil\log_d D\rceil$, Lemma~\ref{thm:ldp_inhomogeneous}
-    prepares a unit state in depth $C_b L\le CL$ with error at most $\delta$.
-    When $N=1$, the normalized target state is a product vector of depth $0$; when
-    $2\le N<2\lceil\log_d D\rceil$,
-    Lemma~\ref{thm:ldp_short_chain_preparation} prepares it exactly in depth
-    $K\le CL$, with error $0\le\delta$. For a sequence, this applies to all but finitely
-    many $N$. The remaining rings are prepared exactly by
-    Lemma~\ref{thm:ldp_inhomogeneous_exact}, in finitely many depths; since
-    $L_N\ge1$, a larger constant $C$ absorbs them. Then $T_N=O(\log N)$ follows
-    from $L_N=O(\log N)$, and $0\le\varepsilon(\psi_N,\phi_N)\le\delta_N\to0$ by
-    Cauchy--Schwarz.
+\begin{proof}\leanok
+    For $N\ge 2\lceil\log_d D\rceil$ use Lemma~\ref{thm:ldp_inhomogeneous}; for $d=0$ this is every $N$, as
+    $\lceil\log_d D\rceil=0$ by convention. For $N=1$ the state is a product vector, and for
+    $2\le N<2\lceil\log_d D\rceil$ Lemma~\ref{thm:ldp_short_chain_preparation} prepares it exactly in constant
+    depth, at most $CL$ as $L\ge1$. In a sequence finitely many rings remain; prepare them exactly
+    (Lemma~\ref{thm:ldp_inhomogeneous_exact}) and enlarge
+    $C$.
 \end{proof}
 
 \begin{lemma}[Exact linear-depth preparation of an inhomogeneous state]
@@ -770,20 +686,14 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     of depth at most $CN$, without any injectivity or correlation-decay
     assumption.
 \end{lemma}
-\begin{proof}
-    \leanok
-    For $d\ge2$ and $N\ge2\lceil\log_dD\rceil$, a single block with positive-part state
-    $\phi_{\mathrm{pos}}$ has as its normalized vector a single unit pair on
-    $\mathbb C^D\otimes\mathbb C^D$, with its two indices interchanged to
-    match the cyclic contraction. The block isometry satisfies $WP=B$,
+\begin{proof}\leanok
+    For $d\ge2$ and $N\ge2\lceil\log_dD\rceil$ take the ring as one block. With $WP=B$,
     \begin{tnmath}
         \[ \ket{\phi_N} = \tn[trace]{ B } = \tn[trace]{ W \\ P }, \]
     \end{tnmath}
-    and sends that pair to
-$\phi_N/\lVert\phi_N\rVert$ in depth at most $C_0N$.
-    For $2\le N<2\lceil\log_dD\rceil$, bounded-dimensional synthesis gives a constant depth
-    $K$ depending only on $d,D$, so $C=\max(C_0,K)$ suffices across all $N$.
-    One-site states and states with $d=1$ are product states and need no gates.
+    and $W$ sends the unit pair $\phi_{\mathrm{pos}}/\lVert\phi_{\mathrm{pos}}\rVert$, its indices
+    interchanged, to $\phi_N/\lVert\phi_N\rVert$ in depth at most $C_0N$. For $2\le N<2\lceil\log_dD\rceil$ the
+    dimension is bounded. States with $N=1$ or $d=1$ are products.
 \end{proof}
 
 \begin{lemma}[Accuracy-dependent preparation under a uniform decay rate]
@@ -805,19 +715,12 @@ $\phi_N/\lVert\phi_N\rVert$ in depth at most $C_0N$.
     of~\cite{Malz2024Preparation}, and does not follow from convergence of the
     errors; see~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    For $N\ge2$, setting $q=\lceil a\log(N/\varepsilon)+b\rceil$ with
-    $a=\max(k,1)/r$ and $b=\max(\log K,0)/r+2\lceil\log_dD\rceil+1$ ensures $q\ge2\lceil\log_dD\rceil$ and
-    $rq\ge\log K+k\log N-\log\varepsilon$, so Lemma~\ref{lem:ldp_log_threshold_error}
-    gives $KN^k e^{-rq}\le\varepsilon$.
-    When $q\le N$, the partition given by the approximation hypothesis has
-    block lengths at most $2q$, so Lemma~\ref{thm:ldp_inhomogeneous}
-    gives depth at most $2C_0q$. When $q>N$,
-    Lemma~\ref{thm:ldp_inhomogeneous_exact} yields exact preparation in
-    depth at most $C_1N<C_1(a\log(N/\varepsilon)+b)$.
-    Since $\log(N/\varepsilon)\ge\log2$, both bounds are a constant multiple
-    of $\log(N/\varepsilon)$. The one-site case has depth zero.
+\begin{proof}\leanok
+    One site needs depth zero. For $N\ge2$ let $q=\lceil a\log(N/\varepsilon)+b\rceil$ with $a=\max(k,1)/r$ and
+    $b=\max(\log K,0)/r+2\lceil\log_dD\rceil+1$, so $KN^k e^{-rq}\le\varepsilon$ by
+    Lemma~\ref{lem:ldp_log_threshold_error}. If $q\le N$, blocks of length at most $2q$ need depth at most
+    $2C_0q$ by Lemma~\ref{thm:ldp_inhomogeneous}. If $q>N$, use depth $C_1N$ and
+    Lemma~\ref{thm:ldp_inhomogeneous_exact}. As $\log(N/\varepsilon)\ge\log2$, both are $O(\log(N/\varepsilon))$.
 \end{proof}
 
 \begin{definition}[Skewed GHZ inhomogeneous chain]
@@ -854,42 +757,28 @@ $\phi_N/\lVert\phi_N\rVert$ in depth at most $C_0N$.
     $\ell_k>0$, the chain is approximated by pairs with error
     $1-\sqrt{1-s^2}$, and hence also with error $s^2$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_chain_block_iso_inner,thm:ldp_zero_pad,thm:ldp_weighted_ghz_covariance}
     A row of copy tensors is one copy tensor, so
     \begin{tnmath}
         \[ \ket{\phi_N(s)} = \tn[trace]{ w_0 & | & & | \\
             \bullet : left, right, up, down=none & \bullet : left, right, up, down=none & \cdots & \bullet : left, right, up, down=none } \]
     \end{tnmath}
-    is~(\ref{eq:ldp_skewed_ghz_state}), with norm $1$ by Lemma~\ref{thm:ldp_weighted_ghz_covariance}.
-
-    For the same reason the blocked tensor $B_k$ of a block of length
-    $\ell_k>0$ vanishes outside the two words
-    $0^{\ell_k}$ and $1^{\ell_k}$, where it is $\alpha_{k,0}\ket0\bra0$
-    and $\alpha_{k,1}\ket1\bra1$ with
-    $\alpha_{k,a}=\prod_{j=0}^{\ell_k-1}w_{\text{site}(k,j),a}\ge0$.
-    So $B_k^\dagger B_k$ is diagonal with
-    entries $\alpha_{k,0}^2$ at $(0,0)$, $\alpha_{k,1}^2$ at $(1,1)$, and $0$
-    elsewhere, and its positive square root $P_k$ has
-    $P_k^{(0,0)}=\alpha_{k,0}\ket0\bra0$.
-    By Lemma~\ref{thm:ldp_chain_block_iso_inner} and Lemma~\ref{thm:ldp_zero_pad},
-    $\lVert\phi_{\mathrm{pos}}\rVert=\lVert\phi_N(s)\rVert=1$.
-    Choosing the unit product pair $\omega^k=\ket{00}$ on every bond gives
-    $\ket\Omega=\ket{00}^{\otimes M}$, whose inner product with
-    $\ket{\phi_{\mathrm{pos}}}$ picks out the single configuration
-    $(0,0)^{\otimes M}$ and equals
+    is~(\ref{eq:ldp_skewed_ghz_state}), with norm $1$ by Lemma~\ref{thm:ldp_weighted_ghz_covariance}. Likewise
+    $B_k$ is $\alpha_{k,a}\ket a\bra a$ at the words $a^{\ell_k}$, $a\in\{0,1\}$, with
+    $\alpha_{k,a}=\prod_{j=0}^{\ell_k-1}w_{\text{site}(k,j),a}\ge0$, and zero elsewhere, so
+    $P_k^{(0,0)}=\alpha_{k,0}\ket0\bra0$. By Lemmas~\ref{thm:ldp_chain_block_iso_inner}
+    and~\ref{thm:ldp_zero_pad} $\lVert\phi_{\mathrm{pos}}\rVert=\lVert\phi_N(s)\rVert=1$. For
+    $\omega^k=\ket{00}$,
     \begin{align}
         \braket{\Omega}{\phi_{\mathrm{pos}}}
          & =\Tr\Bigl(\prod_{k=0}^{M-1}\alpha_{k,0}\ket0\bra0\Bigr)
         =\prod_{k=0}^{M-1}\alpha_{k,0}
         =\prod_{i=0}^{N-1}w_{i,0}
-        =\sqrt{1-s^2}.
+        =\sqrt{1-s^2}
         \label{eq:ldp_skewed_ghz_overlap}
     \end{align}
-    Thus the pair-approximation error is $1-\sqrt{1-s^2}$, and since
-    $0\le1-s^2\le1$ implies $(1-s^2)^2\le1-s^2$, one has
-    $1-\sqrt{1-s^2}\le s^2$.
+    and $1-\sqrt{1-s^2}\le s^2$.
 \end{proof}
 
 \begin{lemma}[Linear depth lower bound for the skewed GHZ chain]
@@ -911,28 +800,17 @@ $\phi_N/\lVert\phi_N\rVert$ in depth at most $C_0N$.
     $\varepsilon<\frac{2}{9}(1-s^2)^2s^4$ forces $N\le4T+4$, and in particular
     $T\ge(N-4)/4$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ldp_skewed_ghz_pair_approx, thm:ldp_sector_weight_obstruction,
         thm:ldp_weighted_ghz_covariance, lem:ldp_error_triangle}
-    Since $N>4T+4$, Lemma~\ref{thm:ldp_sector_weight_obstruction} supplies
-    sites $i,j$ on the ring at cycle-graph distance greater than $2T$. Let
-    $Z_i,Z_j$ be the single-site Pauli-$Z$ observables on those sites. By
-    Theorem~\cite[``No connected correlations beyond the light cone'']{QICLean2026Blueprint}, their connected correlation
-    vanishes in $\ket\psi$. In the unit state~(\ref{eq:ldp_skewed_ghz_state})
-    of Lemma~\ref{lem:ldp_skewed_ghz_pair_approx},
-    Lemma~\ref{thm:ldp_weighted_ghz_covariance} gives
-    $\bra{\phi_N(s)}Z_l\ket{\phi_N(s)}=(1-s^2)-s^2$ and
-    $\bra{\phi_N(s)}Z_iZ_j\ket{\phi_N(s)}=(1-s^2)+s^2=1$, so the connected
-    correlation in $\ket{\phi_N(s)}$ is
-    $1-(1-2s^2)^2=4(1-s^2)s^2\ge0$.
-    Choosing a unit scalar $u$ with
+    Lemma~\ref{thm:ldp_sector_weight_obstruction} gives sites $i,j$ at distance greater than $2T$, so $Z_i$ and
+    $Z_j$ have no connected correlation in $\ket\psi$
+    (Theorem~\cite[``No connected correlations beyond the light cone'']{QICLean2026Blueprint}). In
+    (\ref{eq:ldp_skewed_ghz_state}) it is $1-(1-2s^2)^2=4(1-s^2)s^2$ by
+    Lemma~\ref{thm:ldp_weighted_ghz_covariance}. For a unit scalar $u$ with
     $\eta^2=\lVert\psi-u\phi_N(s)\rVert^2=2(1-\lvert\braket{\psi}{\phi_N(s)}\rvert)$
-    by Lemma~\ref{lem:ldp_error_triangle}, correlation stability
-    (Lemma~\cite[``Stability of connected correlations'']{QICLean2026Blueprint}) yields
-    $4(1-s^2)s^2\le6\eta$. Squaring and dividing by $2$
-    gives~(\ref{eq:ldp_skewed_ghz_infidelity}), and the depth lower bound
-    follows by contraposition.
+    (Lemma~\ref{lem:ldp_error_triangle}), $4(1-s^2)s^2\le6\eta$ by
+    Lemma~\cite[``Stability of connected correlations'']{QICLean2026Blueprint}; square.
 \end{proof}
 
 \begin{theorem}[Qualitative pair approximation does not imply logarithmic depth]
@@ -959,30 +837,20 @@ $\phi_N/\lVert\phi_N\rVert$ in depth at most $C_0N$.
     setting of~\cite{Malz2024Preparation};
     see~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:ldp_skewed_ghz_chain,lem:ldp_skewed_ghz_pair_approx,lem:ldp_skewed_ghz_depth_lower_bound}
-    Set $s_n=1/(n+3)\in(0,1/3]$, take $A^{(n)}$ to be the skewed GHZ chain of
-    Definition~\ref{def:ldp_skewed_ghz_chain} on $n+1$ sites with parameter
-    $s_n$, and set $\delta_n=1/(n+3)^2=s_n^2\to0$. Properties~(1) and~(2)
-    follow directly from Lemma~\ref{lem:ldp_skewed_ghz_pair_approx}.
+    Take Definition~\ref{def:ldp_skewed_ghz_chain} with $s_n=1/(n+3)\le1/3$, and $\delta_n=s_n^2$.
+    Lemma~\ref{lem:ldp_skewed_ghz_pair_approx} gives~(1) and~(2).
 
-    For~(3), suppose for contradiction that such $C\in\R$ and $N_0\in\N$ exist,
-    and set $K=\max(C,0)$. Choose an integer $m\ge\max(N_0,2)$ with
-    $m>160K+10$, put $n=m^2$ (so $n+1\ge N_0$), and request accuracy
-    $\varepsilon=1/(16(n+3)^4)\in(0,1]$. Because $s_n\le1/3$ gives
-    $1-s_n^2\ge8/9$, one has
-    $\frac{2}{9}(1-s_n^2)^2\ge\frac{128}{729}>\frac{1}{8}$, whence
-    $\varepsilon<\frac{2}{9}(1-s_n^2)^2s_n^4$. Any unit state prepared in depth
-    $T$ with error at most $\varepsilon$ therefore satisfies
-    $m^2+1=n+1\le4T+4$ by Lemma~\ref{lem:ldp_skewed_ghz_depth_lower_bound}.
-    On the other hand, $n+1=m^2+1\le(m+1)^2$ and $n+3=m^2+3\le(m+1)^2$ yield
+    For~(3) let $K=\max(C,0)$, let $m\ge\max(N_0,2)$ be an integer with $m>160K+10$, and put $n=m^2$ and
+    $\varepsilon=1/(16(n+3)^4)$. As $1-s_n^2\ge8/9$, $\frac{2}{9}(1-s_n^2)^2\ge\frac{128}{729}>\frac{1}{8}$, so
+    $\varepsilon<\frac{2}{9}(1-s_n^2)^2s_n^4$ and $m^2+1\le4T+4$ by
+    Lemma~\ref{lem:ldp_skewed_ghz_depth_lower_bound}. But
     $(n+1)/\varepsilon=16(n+1)(n+3)^4\le(2(m+1))^{10}$, so
     \begin{align}
         \log\frac{n+1}{\varepsilon}
-         & \le10\log(2(m+1))\le20(m+1),
+         & \le10\log(2(m+1))\le20(m+1).
         \label{eq:ldp_inhomogeneous_log_bound}
     \end{align}
-    using $\log x\le x-1$. Hence $T\le20K(m+1)$ and
-    $m^2+1\le80K(m+1)+4\le160Km+4<(160K+10)m+1<m^2+1$, a contradiction.
+    Hence $T\le20K(m+1)$ and $m^2+1\le80K(m+1)+4\le160Km+4<(160K+10)m+1<m^2+1$, a contradiction.
 \end{proof}

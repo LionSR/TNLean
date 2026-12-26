@@ -161,10 +161,9 @@ and on the output and on the left bond,
     $K_N\eta=\eta K_N=K_N$. If $\eta v=-v$, then $K_Nv=0$.
     In particular, $K_N$ is not invertible.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Complementing either input or output leaves the kernel unchanged,
-    $q(a,\bar b)\equiv q(\bar a,b)\equiv q(a,b)\pmod2$, because the two Pauli matrices on every bond cancel:
+\begin{proof}\leanok
+    Complementing input or output leaves the kernel unchanged, $q(a,\bar b)\equiv q(\bar a,b)\equiv q(a,b)\pmod2$,
+    because the two Pauli matrices on every bond cancel:
     \begin{tnmath}
         \begin{align*}
             \tn[trace]{ W & \cdots & W \\ X & \cdots & X }
@@ -173,10 +172,7 @@ and on the output and on the left bond,
             &= \tn[trace]{ Z : matrix & W & Z : matrix & \cdots & Z : matrix & W & Z : matrix } = \tn[trace]{ W & \cdots & W }
         \end{align*}
     \end{tnmath}
-    This proves both absorption identities. For an odd vector,
-    $K_Nv=K_N\eta v=-K_Nv$, so $K_Nv=0$.
-    The nonzero vector $\ket{0}^{\otimes N}-\ket{1}^{\otimes N}$
-    has odd spin flip, so $K_N$ has a nontrivial kernel.
+    For $\eta v=-v$, $K_Nv=K_N\eta v=-K_Nv$; such a vector is $\ket{0}^{\otimes N}-\ket{1}^{\otimes N}$.
 \end{proof}
 
 \begin{lemma}[Local duality relations]
@@ -194,20 +190,16 @@ and on the output and on the left bond,
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Flipping one input or output bit gives
-    $q(a,b\oplus e_j)\equiv q(a,b)+a_{j-1}+a_j$ and
-    $q(a\oplus e_j,b)\equiv q(a,b)+b_j+b_{j+1}\pmod2$. On the tensors at the sites $j-1$ and $j$, respectively $j$ and $j+1$,
-    this is
+\begin{proof}\leanok
+    Flipping one bit gives $q(a,b\oplus e_j)\equiv q(a,b)+a_{j-1}+a_j$ and
+    $q(a\oplus e_j,b)\equiv q(a,b)+b_j+b_{j+1}\pmod2$. At the sites $j-1,j$ and $j,j+1$ this is
     \begin{tnmath}
         \begin{align*}
             \tn{ W & W \\ | & X } &= \tn{ W & X : matrix & W & X : matrix } = \tn{ Z & Z \\ W & W } \\
             \tn{ W & W \\ Z & Z } &= \tn{ Z : matrix & W & Z : matrix & W } = \tn{ X & | \\ W & W }
         \end{align*}
     \end{tnmath}
-    These identities prove~(\ref{eq:asymex_kw_local_x}) and~(\ref{eq:asymex_kw_local_zz}).
-    They remain valid when the two indicated sites coincide.
+    also when the two sites coincide.
 \end{proof}
 
 Under the identification of the dual lattice described after
@@ -277,13 +269,10 @@ give $K_N\eta=\eta K_N=K_N$.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Cyclic reindexing gives $q(\tau a,\tau b)=q(a,b)$ and
-    $q(b,a)=q(\tau a,b)$. Since the kernel is real, these identities
-    imply~(\ref{eq:asymex_kw_adjoint}).
-
-    For a binary configuration $c$, the character sum factors as
+\begin{proof}\leanok
+    Cyclic reindexing gives $q(\tau a,\tau b)=q(a,b)$ and $q(b,a)=q(\tau a,b)$,
+    hence~(\ref{eq:asymex_kw_adjoint}), as the kernel is real. For a binary configuration $c$, with
+    $\mathbf0$ the zero one,
     \begin{align}
         \sum_a(-1)^{\sum_ja_jc_j}
          & =\prod_j(1+(-1)^{c_j})
@@ -293,23 +282,18 @@ give $K_N\eta=\eta K_N=K_N$.
          \end{cases}
         \label{eq:asymex_kw_character}
     \end{align}
-    Here $\mathbf0$ and $\mathbf1$ denote the two constant configurations.
-    For input configurations $b,c$, put $d=b\oplus c$. Then
+    So with $d=b\oplus c$ only $d_j=d_{j+1}$ for all $j$ contributes, the two constant configurations, and
     \[
         (K_N^\dagger K_N)_{bc}
         =\sum_a(-1)^{\sum_ja_j(d_j+d_{j+1})}
         =2^N(\delta_{b,c}+\delta_{b,\bar c}).
     \]
-    Equation~(\ref{eq:asymex_kw_character}) imposes $d_j=d_{j+1}$ at
-    every site. Such a configuration is constant on the cycle, and
-    the two constant configurations are distinct because $N\geq1$.
-    For the other Gram matrix, put $d=a\oplus c$ and sum over inputs:
+    With $d=a\oplus c$ and the sum over inputs
     \[
         (K_NK_N^\dagger)_{ac}
         =\sum_b(-1)^{\sum_jb_j(d_j+d_{j-1})}
         =2^N(\delta_{a,c}+\delta_{a,\bar c}).
     \]
-    This proves~(\ref{eq:asymex_kw_gram}).
 \end{proof}
 
 Define the spin-flip sectors $\mathcal H_N^\pm=\{v:\eta v=\pm v\}$ and
@@ -350,20 +334,12 @@ normalizations of the duality operator are
     operator on $\mathcal H_N^+$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    If $K_Nv=0$, then~(\ref{eq:asymex_kw_gram}) gives
-    $0=K_N^\dagger K_Nv=2^N(v+\eta v)$, so $\eta v=-v$. Conversely,
-    Lemma~\ref{thm:asymex_kw_absorption} shows that $K_N$ annihilates
-    $\mathcal H_N^-$. The absorption relation $\eta K_N=K_N$ puts the
-    image in $\mathcal H_N^+$. Conversely, for $\eta y=y$,
-    $K_N(2^{-(N+1)}K_N^\dagger y)=2^{-1}(y+\eta y)=y$, so every vector in
-    that sector is in the image. For the rank, $\rank K_N=\rank
-        K_N^\dagger K_N=\rank P_+$, and the rank of the orthogonal
-    projection $P_+$ is its trace. Since $\eta$ fixes no basis vector,
-    $\tr\eta=0$ and $\tr P_+=2^N/2=2^{N-1}$.
-    Rescaling~(\ref{eq:asymex_kw_gram}) proves
-    (\ref{eq:asymex_kw_partial}).
+\begin{proof}\leanok
+    By~(\ref{eq:asymex_kw_gram}) $K_Nv=0$ gives $v+\eta v=0$, and Lemma~\ref{thm:asymex_kw_absorption} the
+    converse. As $\eta K_N=K_N$, the image lies in $\mathcal H_N^+$, and
+    $K_N(2^{-(N+1)}K_N^\dagger y)=2^{-1}(y+\eta y)=y$ for $\eta y=y$. The rank is $\tr P_+=2^{N-1}$, since
+    $\eta$ fixes no basis vector and $\tr\eta=0$. Rescale~(\ref{eq:asymex_kw_gram})
+    for~(\ref{eq:asymex_kw_partial}).
 \end{proof}
 
 Each $H_N(J,h)$ preserves both spin-flip sectors: the field terms
@@ -445,14 +421,9 @@ $\mathcal D_N^{\mathsf T}=\mathcal D_N^\dagger$.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The spin flip is an involution, and the second line is
-    Lemma~\ref{thm:asymex_kw_absorption} rescaled. The third line is
-    (\ref{eq:asymex_kw_gram}) multiplied by $2^{-N}$, because the kernel
-    is real. Multiplying $\mathcal D_N\mathcal D_N^{\mathsf T}=\Id+\eta$
-    on the right by $\mathcal D_N$ and using $\eta\mathcal D_N=\mathcal
-        D_N$ gives the last line.
+\begin{proof}\leanok
+    Rescale Lemma~\ref{thm:asymex_kw_absorption} and~(\ref{eq:asymex_kw_gram}); the kernel is real. Multiply
+    $\mathcal D_N\mathcal D_N^{\mathsf T}=\Id+\eta$ on the right by $\mathcal D_N$ for the last line.
 \end{proof}
 
 With the spin-flip defect equal to $\eta$ and the square of the source
@@ -509,22 +480,12 @@ $U_N^\dagger=2^{-(N+1)/2}K_N^{\mathsf T}$.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Transposing~(\ref{eq:asymex_kw_local_zz}) at
-    site $j$ and~(\ref{eq:asymex_kw_local_x}) at site $j+1$
-    gives~(\ref{eq:asymex_kw_adjoint_local}), because $X_j$ and
-    $Z_jZ_{j+1}$ are real symmetric. Since the kernel is real,
-    (\ref{eq:asymex_kw_adjoint}) gives
-    $K_N^{\mathsf T}=K_NT^{-1}=T^{-1}K_N$, so
-    $(K_N^{\mathsf T})^2=K_N^{\mathsf T}K_NT^{-1}$, and
-    (\ref{eq:asymex_kw_gram}) gives the square. The absorption and
-    commutation relations follow from
-    Lemma~\ref{thm:asymex_kw_absorption} and $TK_N=K_NT$, and the
-    adjoint relation from $K_N=K_N^{\mathsf T}T$. The two products
-    with the adjoint are~(\ref{eq:asymex_kw_gram}) rescaled. Finally,
-    $P_+$ commutes with $T$, $T^N=\Id$ and $P_+^2=P_+$, so
-    $(U_N^\dagger)^{2N}=P_+^NT^{-N}=P_+$.
+\begin{proof}\leanok
+    Transpose~(\ref{eq:asymex_kw_local_zz}) at $j$ and~(\ref{eq:asymex_kw_local_x}) at $j+1$; $X_j$ and
+    $Z_jZ_{j+1}$ are real symmetric. As the kernel is real, (\ref{eq:asymex_kw_adjoint}) gives
+    $K_N^{\mathsf T}=K_NT^{-1}=T^{-1}K_N$, so $(K_N^{\mathsf T})^2=K_N^{\mathsf T}K_NT^{-1}$; use
+    (\ref{eq:asymex_kw_gram}). The next three lines are Lemma~\ref{thm:asymex_kw_absorption}, $TK_N=K_NT$ and
+    $K_N=K_N^{\mathsf T}T$. As $P_+$ commutes with $T$ and $T^N=\Id$, $(U_N^\dagger)^{2N}=P_+^NT^{-N}=P_+$.
 \end{proof}
 
 After exchanging the Pauli operators $X$ and $Z$ at every site, the
@@ -602,18 +563,11 @@ exactly $U_N^\dagger$, with no scalar factor.
     unitarily, as stated in~\cite{Seiberg2024Majorana}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_kw_kernel,prop:asymex_kw_adjoint_relations}
-    The Hadamard gate is its own inverse and exchanges $X_j$ and $Z_j$.
-    Conjugation therefore maps $d^z_j$ to $(\Id+iX_j)/\sqrt2$, $d^x_j$ to
-    $(\Id+iZ_jZ_{j+1})/\sqrt2$, and $\eta_Z$ to $\eta$. In this frame
-    the gate $(\Id+iX_k)/\sqrt2$ changes only the bit at site $k$, and
-    each site carries exactly one such gate. An entry $\bra{c}G\ket{b}$
-    of the product $G$ of the gates, before the projection, is therefore
-    a single product along one path of configurations; at the diagonal
-    gate of the bond $(k,k+1)$ the two bits are $b_k$ and $c_{k+1}$.
-    Writing $[x\neq y]$ for the indicator of $x\neq y$, this gives
+    Conjugation by $H^{\otimes N}$ maps $d^z_j$ to $(\Id+iX_j)/\sqrt2$, $d^x_j$ to $(\Id+iZ_jZ_{j+1})/\sqrt2$,
+    and $\eta_Z$ to $\eta$. Each site has one gate $(\Id+iX_k)/\sqrt2$, so an entry of the product $G$ of the
+    gates follows one path of configurations, with bits $b_k$, $c_{k+1}$ at the bond $(k,k+1)$:
     \begin{align*}
         \bra{c}G\ket{b}
          & =\frac{i^{[c_{N-1}\neq b_{N-1}]}}{\sqrt2}
@@ -621,23 +575,17 @@ exactly $U_N^\dagger$, with no scalar factor.
         w(x,y,z)
          & =\frac{i^{[x\neq y]}}{\sqrt2}\,
         \frac{1+i(-1)^{y+z}}{\sqrt2}
-        =\frac{1+i}{2}\,i^x(-i)^z(-1)^{y(x+z)}.
+        =\frac{1+i}{2}\,i^x(-i)^z(-1)^{y(x+z)},
     \end{align*}
-    The factors $i^{c_k}(-i)^{c_{k+1}}$ telescope to
-    $i^{c_0}(-i)^{c_{N-1}}$. The projection adds the entry at $\bar b$,
-    whose open-chain signs differ by $(-1)^{c_0+c_{N-1}}$, and
-    $e^{-2\pi iN/8}=((1-i)/\sqrt2)^N$. Checking the eight values of
-    $(c_0,b_{N-1},c_{N-1})$ shows that the remaining boundary factor is
-    $(-1)^{b_{N-1}(c_{N-1}+c_0)}$, the sign of the closing bond. By
-    Lemma~\ref{thm:asymex_kw_kernel} the entry is
-    $2^{-(N+1)/2}(K_N)_{bc}=\bra{c}U_N^\dagger\ket{b}$, which
-    proves~(\ref{eq:asymex_kw_circuit}). The remaining relations are
-    those of Lemma~\ref{prop:asymex_kw_adjoint_relations}
-    conjugated by the Hadamard gate, which commutes with $T^{-1}$.
-    If $C_Nv=0$, then $C_N^\dagger C_Nv=\tfrac12(v+\eta_Zv)=0$;
-    conversely, if $\eta_Zv=-v$, then $C_Nv=C_N\eta_Zv=-C_Nv$. The range
-    of $C_N$ lies in the sector $\eta_Z=+1$ because $\eta_ZC_N=C_N$, and
-    for $\eta_Zy=y$ one has $C_N(2C_N^\dagger y)=y+\eta_Zy=2y$.
+    where $[x\neq y]$ is the indicator. The factors $i^{c_k}(-i)^{c_{k+1}}$ telescope to $i^{c_0}(-i)^{c_{N-1}}$.
+
+    The projection adds the entry at $\bar b$, whose open-chain signs differ by $(-1)^{c_0+c_{N-1}}$. In the eight cases of
+    $(c_0,b_{N-1},c_{N-1})$ the boundary factor is $(-1)^{b_{N-1}(c_{N-1}+c_0)}$, the sign of the closing bond. As
+    $e^{-2\pi iN/8}=((1-i)/\sqrt2)^N$, by Lemma~\ref{thm:asymex_kw_kernel} the entry
+    is $2^{-(N+1)/2}(K_N)_{bc}=\bra{c}U_N^\dagger\ket{b}$.
+
+    For the relations conjugate Lemma~\ref{prop:asymex_kw_adjoint_relations} by $H^{\otimes N}$.
+    Kernel and range of $C_N$ are those of $C_N^\dagger C_N=C_NC_N^\dagger=\tfrac12(\Id+\eta_Z)$.
 \end{proof}
 
 At $N=1$, $K_1=\Id+X_0$ and $U_1=P_+$. At $N=0$ the trace of the empty
@@ -669,11 +617,8 @@ normalization on the spectral radius of a transfer map.
     The translation tensor and the flipped translation tensor are normal.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Every matrix unit occurs among the four matrices of each tensor, and
-    the matrix units span $\MN{2}$. Each tensor is therefore injective
-    and hence normal.
+\begin{proof}\leanok
+    Every matrix unit occurs among the matrices of each tensor, so it is injective, hence normal.
 \end{proof}
 
 \begin{lemma}[Split compression of the squared duality]
@@ -696,10 +641,9 @@ normalization on the spectral radius of a transfer map.
     Thus the extension splits.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_explicit_gauge}
-    The change of bond coordinates is
+    In the bond coordinates
     \begin{align*}
         G & =\frac12\begin{pmatrix}
                         1 & 0 & 1  & 0 \\
@@ -708,17 +652,12 @@ normalization on the spectral radius of a transfer map.
                         0 & 1 & 0  & 1
                     \end{pmatrix},
     \end{align*}
-    whose inverse has integer entries. For each physical pair $(a,b)$,
-    direct multiplication gives
+    a product of explicit matrices gives
     \begin{tnmath}
         \[ \tn{ G & B : up=a, down=b & G^{-1} } = 2\begin{pmatrix} \tn{ T : up=a, down=b } & 0 \\ 0 & \tn{ \eta T : up=a, down=b } \end{pmatrix}. \]
     \end{tnmath}
-    After clearing the denominator, these are equalities of integer
-    matrices. Block diagonality gives the triangularity condition and
-    the vanishing remainder. By Lemma~\ref{thm:asymex_explicit_gauge},
-    the coordinate projections and inclusions form the compression pairs,
-    and clause (vii) of Theorem~\ref{thm:asym_multiblock} establishes
-    the dimension count.
+    Block diagonality is the triangular form with zero remainder. Lemma~\ref{thm:asymex_explicit_gauge} gives the
+    compression pairs, and clause (vii) of Theorem~\ref{thm:asym_multiblock} the dimension count.
 \end{proof}
 
 \begin{lemma}[Periodic data of the squared duality]
@@ -786,15 +725,11 @@ normalization on the spectral radius of a transfer map.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_explicit_gauge}
-    The matrices $W_1,W_2$ are the two row blocks of $G$, and $V_1,V_2$
-    are the corresponding column blocks of $G^{-1}$, as in
-    Lemma~\ref{thm:asymex_explicit_gauge}. Each intertwining identity
-    is verified by multiplying the explicit matrices and clearing the
-    denominator, while clause (iv) of Theorem~\ref{thm:asym_multiblock}
-    also yields the two normalizations.
+    The $W_s$ are the row blocks of the matrix $G$ in the proof of Lemma~\ref{thm:asymex_kw_compression}, the
+    $V_s$ the column blocks of $G^{-1}$ (Lemma~\ref{thm:asymex_explicit_gauge}). Normalization is clause (iv) of
+    Theorem~\ref{thm:asym_multiblock}, intertwining a product of explicit matrices.
 \end{proof}
 
 \subsection{Action on ground states}%
@@ -843,18 +778,15 @@ each field term $-hX_j$ and each diagonal bond term $-JZ_jZ_{j+1}$.
     $U_N\widehat g_N=\widehat p_N$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Reindexing the exponent and using~(\ref{eq:asymex_kw_character})
-    gives
+\begin{proof}\leanok
+    By~(\ref{eq:asymex_kw_character})
     \[
         (K_Np_N)_a
         =\sum_b(-1)^{\sum_jb_j(a_j+a_{j-1})}
         =2^N(\delta_{a,\mathbf0}+\delta_{a,\mathbf1}).
     \]
-    Both constant inputs have phase one against every output
-    configuration, so each maps to $p_N$. Finally,
-    $\|p_N\|^2=2^N$ and $\|g_N\|^2=2$ give the normalized statements.
+    Both constant inputs have phase one against every output. Normalize with $\|p_N\|^2=2^N$ and
+    $\|g_N\|^2=2$.
 \end{proof}
 
 In particular, the antisymmetric combination
@@ -949,20 +881,15 @@ rather than the stacked square tensor of Definition~\ref{def:asymex_kw}.
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_explicit_gauge,prop:asym_compression_trace}
-    Let $F=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$, so
-    $F^{-1}=F/2$. Direct multiplication gives
+    For $F=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$, $F^{-1}=F/2$,
     \begin{align*}
         FB^0F^{-1} & =\diag(2,0), \\
         FB^1F^{-1} & =\diag(0,2).
     \end{align*}
-    Diagonality gives the triangularity condition, identifies the
-    matched blocks, and makes the remainder zero. The coordinate
-    compression pairs satisfy the stated word identities by
-    Lemma~\ref{thm:asymex_explicit_gauge}. The trace identity follows
-    from Lemma~\ref{prop:asym_compression_trace}.
+    Both are diagonal, so the remainder vanishes. Apply Lemmas~\ref{thm:asymex_explicit_gauge}
+    and~\ref{prop:asym_compression_trace}.
 \end{proof}
 
 \begin{lemma}[The duality on the ferromagnetic state does not split]
@@ -998,26 +925,13 @@ rather than the stacked square tensor of Definition~\ref{def:asymex_kw}.
     and $R^iR^j=0$ for all letters $i,j$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_explicit_gauge,prop:asym_compression_trace}
-    The two copies occupy the first and fourth bond coordinates, and
-    the zero slots occupy the second and third. Ordering the coordinates
-    as $(0,3,1,2)$ makes both letters upper triangular, with diagonal
-    $(1,1,0,0)$. Thus the matched blocks are both $A_+$, and the
-    coordinate compression pairs give the asserted reductions.
-    Every word evaluation of $A_+$ is $1$, so
-    Lemma~\ref{prop:asym_compression_trace} gives
-    $\tr(B^w)=1+1=2$ for nonempty $w$.
-
-    Subtracting the matched diagonal contributions in the original
-    coordinates gives the displayed remainder matrices. Their only
-    nonzero entries lie in positions $(0,2)$ and $(3,1)$, so direct
-    multiplication gives $R^iR^j=0$. The general bound in clause (vi)
-    of Theorem~\ref{thm:asym_multiblock} also gives vanishing at lengths
-    at least $|S|+z=4$, where $S$ is the set of two matched slots, while
-    Lemma~\ref{thm:asymex_kw_ghz_intertwiner} establishes the
-    obstruction to a sitewise splitting.
+    In the order $(0,3,1,2)$ of the bond coordinates both letters are upper triangular with diagonal
+    $(1,1,0,0)$: two copies of $A_+$ and two zero slots. Every word of $A_+$ is $1$, so
+    Lemma~\ref{prop:asym_compression_trace} gives $\tr(B^w)=2$. The remainder has nonzero entries only at
+    $(0,2)$ and $(3,1)$, so $R^iR^j=0$; Theorem~\ref{thm:asym_multiblock}(vi) gives the bound
+    $|S|+z=4$. Lemma~\ref{thm:asymex_kw_ghz_intertwiner} excludes a sitewise splitting.
 \end{proof}
 
 A word reduction need not provide a pair of sitewise intertwiners.
@@ -1037,17 +951,13 @@ A word reduction need not provide a pair of sitewise intertwiners.
     letters.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Both target matrices are the scalar $1$. In coordinates
-    $u=(u_0,u_1,u_2,u_3)$, the left-intertwiner equations are
+\begin{proof}\leanok
+    Both target matrices are $1$, and
     \begin{align*}
         uB^0 & =(u_0,u_3,u_0,u_3)=u, \\
         uB^1 & =(u_0,-u_3,-u_0,u_3)=u.
     \end{align*}
-    The second coordinates give $u_3=u_1=0$, and the third give
-    $u_0=u_2=0$. For the right intertwiner, the first column of each
-    matrix is $e_0$, which is nonzero.
+    The second coordinates give $u_3=u_1=0$, the third $u_0=u_2=0$. The first column of each $B^i$ is $e_0$.
 \end{proof}
 
 A sitewise split copy of the product-state target would require a nonzero
@@ -1099,15 +1009,10 @@ operators on either side and with its own return map.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A periodic contraction of bond-one tensors is the product of its
-    one-site entries, which gives $O_0=\Id$ and $O_1=\eta$; the fusion
-    rule is $\eta^2=\Id$. Exchanging the physical indices of every tensor
-    in the periodic trace transposes the operator. The two lines are then
-    $K_NO_a=O_aK_N=K_N$ (Lemma~\ref{thm:asymex_kw_absorption}) and
-    $K_NK_N^{\mathsf T}=K_N^{\mathsf T}K_N=2^N(O_0+O_1)$, which
-    is~(\ref{eq:asymex_kw_gram}) because the kernel is real.
+\begin{proof}\leanok
+    Periodic contractions of bond-one tensors are products of one-site entries, so $O_0=\Id$, $O_1=\eta$ and
+    $\eta^2=\Id$. Exchanging physical indices transposes the operator. The two lines are
+    Lemma~\ref{thm:asymex_kw_absorption} and~(\ref{eq:asymex_kw_gram}), as the kernel is real.
 \end{proof}
 
 \begin{lemma}[Absorption of the spin flip is a gauge equivalence]
@@ -1124,9 +1029,8 @@ operators on either side and with its own return map.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The four matrices of $W$ give the four matrix units by
+\begin{proof}\leanok
+    By
     \begin{align*}
         E_{00} & =\tfrac12(W^{00}+W^{10}),
                &
@@ -1135,12 +1039,9 @@ operators on either side and with its own return map.
                &
         E_{11} & =\tfrac12(W^{01}+W^{11}),
     \end{align*}
-    so $W$ is injective and hence normal. The
-    periodic operators of both stacked tensors equal $K_N$ for every
-    $N>0$ by~(\ref{eq:asymex_kw_bimodule_absorption}). Corollary~\ref{cor:asym_single_block}
-    gives $V$ and $W'$ with $W'V=\Id_2$ whose remainder vanishes on every
-    word of length at least $2-2+1=1$. The remainder therefore vanishes
-    letter by letter, and $V$ is square with left inverse $W'$.
+    $W$ is injective, hence normal. Both stacked tensors have the periodic operators $K_N$
+    by~(\ref{eq:asymex_kw_bimodule_absorption}), so Corollary~\ref{cor:asym_single_block} gives $V$ and $W'$ with
+    $W'V=\Id_2$ and a remainder that vanishes on words of length at least $2-2+1=1$, that is, on all letters.
 \end{proof}
 
 Explicitly, the stacked tensors are $W^{s',1-s}$ and $W^{1-s',s}$, and
@@ -1172,14 +1073,10 @@ with $X^{-1}=X$ and $Y^{-1}=Y$.
     $2O_0$ and $2O_1$, with exactly two zero slots: $4=1+1+2$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Both bond-one tensors are normal, since each has a one-site matrix
-    equal to $1$. By~(\ref{eq:asymex_kw_bimodule}), the periodic
-    operators of the stacked tensor are $\sum_a2^NO_a$ for every $N>0$.
-    Theorem~\ref{thm:asym_mpo_product} applies with weights $2$, and the
-    dimension count of Theorem~\ref{thm:asym_multiblock} gives the number
-    of zero slots.
+\begin{proof}\leanok
+    The bond-one tensors are normal, having a one-site matrix $1$. By~(\ref{eq:asymex_kw_bimodule}) the stacked
+    tensors have the periodic operators $\sum_a2^NO_a$; apply Theorem~\ref{thm:asym_mpo_product} with weights $2$
+    and the dimension count of Theorem~\ref{thm:asym_multiblock}.
 \end{proof}
 
 The biorthogonal compression pairs of this theorem are fusion tensors

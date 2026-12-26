@@ -35,7 +35,8 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
 \end{lemma}
 
 \begin{proof}\leanok
-    Orthonormal coordinates give $\|z_{e,\alpha}\|=\|\nu_{e,\alpha}\|=1$, and the finite Schmidt decomposition yields (\ref{eq:peps_local_schmidt_source}) for each $(e,\alpha)$. Since a retained partial slot evaluates $\nu_{e,\xi_g}$ at its original gate label $\xi_g$, the vector and outer-product identities follow by substitution.
+    $\|z_{e,\alpha}\|=\|\nu_{e,\alpha}\|=1$, and (\ref{eq:peps_local_schmidt_source}) is a Schmidt decomposition.
+    A retained slot evaluates $\nu_{e,\xi_g}$ at its original gate label.
 \end{proof}
 
 \begin{definition}[A single law indexed by original sources]
@@ -124,7 +125,8 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_source_gaussian_selection}, the factors $(\delta_e(\omega))_{u_e,v_e}$ ($e\in S$) are independent with the single-source centered Gaussian law, so multiplying their mean-zero and diagonal covariance identities over $e\in S$ yields $\mathbb E_k Z_{u,v}=0$ for $S\ne\varnothing$ and (\ref{eq:peps_actual_gaussian_covariance}).
+    By Lemma~\ref{thm:peps_source_gaussian_selection} the factors $(\delta_e(\omega))_{u_e,v_e}$ are independent;
+    multiply their means and covariances.
 \end{proof}
 
 \begin{lemma}[Frame-mapped sources in prepared words]

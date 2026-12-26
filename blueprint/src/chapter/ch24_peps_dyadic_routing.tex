@@ -99,8 +99,7 @@ Lemma~\ref{thm:peps_large_size_network_from_protocol}~\cite{gap:polypeps_routing
 \end{lemma}
 
 \begin{proof}\leanok
-    The identity matrices restrict the sum to the endpoint labellings that
-    agree at the two ends of every link, which are the link labellings.
+    Identity bond matrices leave the labellings that agree at both ends of every link.
 \end{proof}
 
 \begin{lemma}[Routed contraction]
@@ -115,13 +114,13 @@ Lemma~\ref{thm:peps_large_size_network_from_protocol}~\cite{gap:polypeps_routing
 \end{lemma}
 
 \begin{proof}\leanok
-    A link $\ell$ is an identity wire on $\{1,\dots,D_\ell\}$ along its walk. At each vertex contract the tensors placed there
-    and the wires that pass; for two links on three vertices, without the physical legs,
+    Links become identity wires along their walks, contracted at each vertex with its tensors; for two links on
+    three vertices, without physical legs,
     \begin{tnmath}
         \[ \tn[gap=1.4, closed]{ T_1 : gray & - & T_2 : gray \\ T_3 : gray & T_4 : gray & \\ : region, orange, label=none \on (x,1)..(x,2) \for x=1..3 } = \tn[gap=1.4]{ A_1 : node, orange & & A_2 : node, orange & & A_3 : node, orange \\ D_{\ell_1}D_{\ell_2} : heavy, above \wire A_1, A_2 \\ D_{\ell_1} : above \wire A_2, A_3 }\,. \]
     \end{tnmath}
-    The $m\le\chi$ traversals of an edge form one bond of dimension $\prod_{i=1}^m D_{\ell_i}\le {\max(D,1)}^\chi$, and the
-    identity wires put consistent bond configurations in bijection with link labellings.
+    The $m\le\chi$ traversals of an edge form a bond of dimension
+    $\prod_{i=1}^m D_{\ell_i}\le {\max(D,1)}^\chi$.
 \end{proof}
 
 \begin{definition}[Horizontal-then-vertical routing on anchors]
@@ -159,7 +158,10 @@ Lemma~\ref{thm:peps_large_size_network_from_protocol}~\cite{gap:polypeps_routing
 
 \begin{proof}\leanok
     \uses{lem:peps_dyadic_anchor_valuation}
-    A horizontal step along row $y$ belongs to a link whose first party sits at $(a_j(r),a_j(s))$ with $a_j(s)=y$, and each link traverses a given unit edge at most once. By Lemma~\ref{lem:peps_dyadic_anchor_valuation}, $y$ determines $(j,s)$ for $j\ge1$ (and $s=y$ for $j=0$). Since anchors of scale $j$ on row $y$ are spaced by $2^j$, at most $2c+1$ blocks of scale $j\ge1$ and at most $2c+1$ blocks of scale $0$ lie within horizontal distance $c2^j$ of the edge; each block holds at most $B$ parties, each initiating at most $\Delta$ links. Vertical steps are bounded identically via the column $x_2=a_{j'}(r')$ of the second party.
+    A horizontal step along row $y$ belongs to a link whose first party sits at $(a_j(r),a_j(s))$, $a_j(s)=y$. By
+    Lemma~\ref{lem:peps_dyadic_anchor_valuation}, $y$ determines $(j,s)$ for $j\ge1$, and $s=y$ for $j=0$. In both cases at most
+    $2c+1$ anchors, spaced by $2^j$, lie within $c2^j$ of the edge, each with at most $B\Delta$ links. Vertical steps use the second
+    party.
 \end{proof}
 
 \begin{lemma}[Folded congestion]
@@ -173,7 +175,9 @@ Lemma~\ref{thm:peps_large_size_network_from_protocol}~\cite{gap:polypeps_routing
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_dyadic_padded_side}, $N<2L$, so every padded coordinate is at most $N-1\le 2L-2$. By Lemma~\ref{lem:peps_dyadic_fold}, $(f,f)$ maps adjacent padded vertices to adjacent vertices of $\{0,\ldots,L-1\}^2$, and each horizontal or vertical edge of $\{0,\ldots,L-1\}^2$ has at most $2\times 2=4$ padded unit-edge preimages; summing the bound $2(2c+1)B\Delta$ of Lemma~\ref{thm:peps_dyadic_padded_congestion} over these $4$ preimages gives $8(2c+1)B\Delta$.
+    By Lemmas~\ref{lem:peps_dyadic_padded_side} and~\ref{lem:peps_dyadic_fold}, $N<2L$ and $(f,f)$ preserves
+    adjacency. Each edge has at most $2\times 2=4$ padded preimages, with load at most $2(2c+1)B\Delta$ each by
+    Lemma~\ref{thm:peps_dyadic_padded_congestion}.
 \end{proof}
 
 \begin{lemma}[Dyadic routing yields a square-lattice PEPS]

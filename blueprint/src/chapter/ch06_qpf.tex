@@ -44,12 +44,10 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
     $\sigma > 0$ with $E(\sigma) = \sigma$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    See~\cite[``Unique stationary state for an irreducible positive trace-preserving map'']{QICLean2026Blueprint}.
-    For an irreducible (or injective, by
-    Theorem~\cite[``Injectivity implies irreducibility'']{QICLean2026Blueprint}) left-canonical MPS tensor $A$, this
-    is the unique positive definite fixed point of $\E_A$ of trace one.
+\begin{proof}\leanok
+    This is~\cite[``Unique stationary state for an irreducible positive trace-preserving map'']{QICLean2026Blueprint}.
+    It applies to $\E_A$ for an irreducible, or injective
+    \cite[``Injectivity implies irreducibility'']{QICLean2026Blueprint}, left-canonical MPS tensor $A$.
 \end{proof}
 
 \section{Right- and left-canonical gauges}
@@ -224,10 +222,8 @@ Cirac et al.~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
 
 \begin{proof}\leanok
     \uses{thm:posDef_adjoint_eigenvector,thm:unital_gauge_of_pd_fixed_point}
-    Lemma~\ref{thm:posDef_adjoint_eigenvector} for the
-    conjugate-transposed Kraus family, which is again irreducible and not zero, gives $\E_A(\rho)=r\rho$ with $\rho$
-    positive definite and $r>0$. The tensor
-    (\ref{eq:qpf_irred_unital_gauge}) is gauge equivalent to $r^{-1/2}A$ and unital:
+    By Lemma~\ref{thm:posDef_adjoint_eigenvector} for the conjugate-transposed Kraus family, irreducible and
+    not zero, $\E_A(\rho)=r\rho$ with $\rho>0$ and $r>0$. Then
     \begin{tnmath}
         \[ \tn{ B & ) \\ \bar B & } = \frac1r\,\tn{ \rho^{-1/2} & A & \rho) \\ \bar\rho^{-1/2} & \bar A & }
             = \tn{ \rho^{-1/2} & \rho) \\ \bar\rho^{-1/2} & } = \tn{ ) } \]

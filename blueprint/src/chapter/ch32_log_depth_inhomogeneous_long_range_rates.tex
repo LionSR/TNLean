@@ -65,14 +65,10 @@
     $\varepsilon$, and all label counts.
 \end{lemma}
 \begin{proof}\leanok
-    Choose preparation constants for each of the finitely many label
-    counts from $0$ through $D^2$. Their sum gives a uniform constant
-    $C_b$. Lemma~\ref{lem:ldp_block_length_choice} applies with $f(x)=x$ and
-    threshold $2\lceil\log_dD\rceil$: for larger $q\le N$, use uniform
-    coherent pair preparation on the supplied partition, in depth $2C_bq$, and
-    prepare the whole chain exactly in depth at most $C_eN$ by
-    Lemma~\ref{thm:ldp_inhomogeneous_exact}, viewed as a one-round conversion
-    without measurements.
+    Let $C_b$ be the sum of the constants for $0,\dots,D^2$ labels. In
+    Lemma~\ref{lem:ldp_block_length_choice} take $f(x)=x$ and threshold $2\lceil\log_dD\rceil$: for larger
+    $q\le N$ the given partition needs depth $2C_bq$, and exact preparation depth $C_eN$ by
+    Lemma~\ref{thm:ldp_inhomogeneous_exact}.
 \end{proof}
 
 \begin{theorem}[Inhomogeneous long-range preparation]
@@ -91,12 +87,9 @@
     $\phi_N/\|\phi_N\|$; in particular this error tends to zero.
 \end{theorem}
 \begin{proof}\leanok
-    When all blocks have at least $2\lceil\log_dD\rceil$ sites, use the preparation of
-    Lemma~\ref{lem:ldp_coherent_pair_varying_labels}: its depth is at most
-    $Cq_N$, with $C$ independent of the number of labels, and it transfers the
-    error $\delta_N$ unchanged. The finitely many remaining chains are prepared
-    exactly by Lemma~\ref{thm:ldp_inhomogeneous_exact}. Physical dimension
-    one and bond dimension zero are trivial.
+    Once all blocks have at least $2\lceil\log_dD\rceil$ sites, use
+    Lemma~\ref{lem:ldp_coherent_pair_varying_labels}, in depth at most $Cq_N$ for any number of labels. The
+    finitely many other chains are prepared exactly by Lemma~\ref{thm:ldp_inhomogeneous_exact}.
 \end{proof}
 
 This is the inhomogeneous long-range statement announced
@@ -190,9 +183,6 @@ their positions.
     $B=JC$, $C\colon\C^\chi\to\C^{\chi^2}$.
 \end{lemma}
 \begin{proof}\leanok
-    Put $C=J^\dagger B$. The range assumption gives
-    $C^\dagger C=B^\dagger B$. Complete the polar factor of $C$ by
-    Lemma~\ref{lem:ldp_isometric_polar_completion}; the equality of the
-    positive factors and $JC=B$ give the claim. The tensor product of the
-    child maps is an isometry and $\chi\le\chi^2$.
+    For $C=J^\dagger B$ the range assumption gives $JC=B$ and $C^\dagger C=B^\dagger B$. Complete the polar
+    factor of $C$ by Lemma~\ref{lem:ldp_isometric_polar_completion}. For the child maps $\chi\le\chi^2$.
 \end{proof}

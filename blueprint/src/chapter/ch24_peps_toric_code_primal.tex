@@ -62,21 +62,15 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_quantum_double_primal_network}
-    For a fixed virtual label $(t,r,b,l)$, the equation
-    $f(s)=(t,r,b,l)$ has no solution unless $t+r=l+b$.
-    Under this condition its solutions are exactly
+    $f(s)=(t,r,b,l)$ is solvable only for $t+r=l+b$, with the two solutions
     \begin{align*}
         s=(t+h,h,h+r,l+t+h),\qquad h\in G.
     \end{align*}
-    There are therefore two solutions. Since $P_{s,c}=\delta_{c,f(s)}$,
+    Hence
     \begin{align*}
         (P^\dagger P)_{c,c'}
         =\sum_s\delta_{c,f(s)}\delta_{c',f(s)}
         =2\delta_{c,c'}\mathbf1_{t+r=l+b}.
     \end{align*}
-    All nonzero entries have even virtual parity, so $PJ=P$.
-    If $x\in V_{\mathrm{even}}$, then $P^\dagger Px=2x$;
-    hence $Px=0$ implies $x=0$. For invariant $x,y$, the same identity gives
-    $\langle Px,Py\rangle=\langle x,P^\dagger Py\rangle
-        =2\langle x,y\rangle$.
+    All nonzero entries have even virtual parity, so $PJ=P$, and $P^\dagger Px=2x$ on $V_{\mathrm{even}}$.
 \end{proof}

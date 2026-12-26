@@ -19,18 +19,11 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    A star-subalgebra of a complex matrix algebra is semisimple, so it is
-    isomorphic to a finite product $\prod_{k=1}^{m}\MN{d_k}$ with every
-    $d_k\geq1$.  The unit of the $k$-th factor is central, hence by
-    (\ref{eq:qca_central_star_subalgebra_scalar_centre}) a multiple of $\mathbf 1$, which excludes a second factor.
-    Since $I$ is nonempty, $m=1$ and $S$ is a simple ring.  By the
-    Wedderburn theorem over the algebraically closed field $\C$
-    \cite[``A $*$-subalgebra with scalar centre is a full matrix
-        algebra'']{QICLean2026Blueprint}, there are an $r\geq1$ and an
-    isomorphism of $\C$-algebras $S\cong\MN{r}$, which preserves adjoints after
-    conjugation by a positive definite matrix.  The dimension is
-    \cite[``Dimension of a subalgebra presented as a full matrix
-        algebra'']{QICLean2026Blueprint}.
+    A star-subalgebra is semisimple, so $S\cong\prod_{k=1}^{m}\MN{d_k}$ with $d_k\geq1$. The unit of each factor is
+    central, hence a multiple of $\mathbf 1$ by (\ref{eq:qca_central_star_subalgebra_scalar_centre}), so $m=1$. By
+    \cite[``A $*$-subalgebra with scalar centre is a full matrix algebra'']{QICLean2026Blueprint} the isomorphism
+    preserves adjoints after conjugation by a positive definite matrix. The dimension is
+    \cite[``Dimension of a subalgebra presented as a full matrix algebra'']{QICLean2026Blueprint}.
 \end{proof}
 
 Gross, Nesme, Vogts and Werner apply this conclusion to the site-indexed

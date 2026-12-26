@@ -119,19 +119,15 @@
 
 \begin{proof}\leanok
     \uses{lem:mpu_ancilla_output_action,lem:mpu_blocked_physical_involution_paths,def:mpdo_physical_adjoint,thm:mpu_one_sided_swap_invariance,thm:threeMPU2_chain_formulas}
-    The matrices $B=B_{x,k}$ and $C=C_{x,k,N}$ are real, symmetric,
-    self-adjoint involutions. Therefore, on every enlarged operator,
+    The matrices $B=B_{x,k}$ and $C=C_{x,k,N}$ are real symmetric involutions, so
     \begin{align*}
         CX^\dagger C=X    & \iff(CX)^\dagger=CX,     &
         CX^{\mathsf T}C=X & \iff(CX)^{\mathsf T}=CX, &
         \overline X=X     & \iff\overline{CX}=CX.
     \end{align*}
-    Apply Lemma~\ref{lem:mpu_blocked_physical_involution_paths} with
-    $Q=\mathbb S\otimes I_x$: the continuous involution
-    $\mathcal W\mapsto B\mathcal W$ transports the path in either
-    direction, preserves canonical endpoints and commutes with adjoining
-    unused virtual directions. By~(\ref{eq:mpu_ancilla_output_action})
-    the endpoints are the stabilized transformed tensors.
+    By Lemma~\ref{lem:mpu_blocked_physical_involution_paths} with $Q=\mathbb S\otimes I_x$ the involution
+    $\mathcal W\mapsto B\mathcal W$ transports paths both ways, with the endpoints
+    of~(\ref{eq:mpu_ancilla_output_action}).
 \end{proof}
 
 \begin{lemma}[Swap comparison with arbitrary common positive stabilization]
@@ -173,10 +169,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The diagonal entries of $Y\otimes I_2$ at $(0,0)$ and $(0,1)$ are both $Y_{0,0}$; those of
-    $I_2\otimes P$ are $1$ and $0$. Since $P\otimes I_2$ is
-    self-adjoint and symmetric, either intertwining equation
-    would place $I_2\otimes P$ in the image of the embedding.
+    The diagonal entries at $(0,0)$ and $(0,1)$ are equal for $Y\otimes I_2$, $1$ and $0$ for $I_2\otimes P$. As
+    $P\otimes I_2$ is real symmetric, either intertwining would put $I_2\otimes P$ in the image.
 \end{proof}
 
 \begin{lemma}[A coherent dimension family cannot contain the species swap]
@@ -193,15 +187,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Work at chain length one, choose distinct states $a,b$, and put
-    $P=\lvert a\rangle\langle a\rvert$ and
-    $\iota_d(X)=X\otimes I_d$. Coherence, and either proposed action, give
+    At chain length one, for basis states $a\ne b$, $P=\lvert a\rangle\langle a\rvert$ and $\iota_d(X)=X\otimes
+    I_d$, coherence and either action give
     \begin{tnmath}
         \[ F_d(P)\otimes I_d = F_{d^2}(\iota_d(P)) = \tn{ \times & \\ P & | \\ \times & } = \tn{ | & P } = I_d\otimes P. \]
     \end{tnmath}
-    But for every $Y$ the diagonal entries of $Y\otimes I_d$ at $(a,a)$ and $(a,b)$ are both
-    $Y_{a,a}$, while those of $I_d\otimes P$ are $1$ and $0$. Adjunction and transposition give the same
-    equation because $P$ is real symmetric.
+    But the diagonal entries at $(a,a)$ and $(a,b)$ are equal on the left, $1$ and $0$ on the right.
 \end{proof}
 
 \begin{lemma}[Flattened swaps at two enlarged dimensions are incompatible]
@@ -228,10 +219,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The diagonal entry at $(0,1)$ is $1$ for $P\otimes I_4$ and $0$ for $I_4\otimes P$.
-    Both $P$ and
-    $\iota_4(P)$ are self-adjoint and symmetric, so the inequality
-    applies to adjunction and to transposition.
+    The diagonal entry at $(0,1)$ is $1$ for $P\otimes I_4$, $0$ for $I_4\otimes P$. As $P$ and $\iota_4(P)$ are
+    real symmetric, this covers both actions.
 \end{proof}
 
 \begin{lemma}[Balanced coprime ancillas at equal dimension]
@@ -324,22 +313,13 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Reflexivity: take $k=p_a=p_b=1$ and the constant path at
-    $\mathcal U^{(1)}$. Symmetry: reverse the path and transport it
-    back across the identification of physical spaces. Transitivity:
-    given witnesses $(k_1,p_a,p_{b,1})$ between $\mathcal U$ and $\mathcal V$
-    and $(k_2,p_{b,2},p_c)$ between $\mathcal V$ and $\mathcal W$, set
+    Constant and reversed paths give reflexivity and symmetry. For witnesses $(k_1,p_a,p_{b,1})$ and $(k_2,p_{b,2},p_c)$ put
     \begin{align*}
         k & =k_1k_2, & p_a' & =p_ap_{b,2}, & p_c' & =p_cp_{b,1},
     \end{align*}
-    so that $p_a'd_a=p_c'd_c=p_{b,1}p_{b,2}d_b$. Adjoin a sitewise
-    identity ancilla of dimension $p_{b,2}$ along the first path and
-    block $k_2$ times; adjoin $p_{b,1}$ along the second and block $k_1$ times.
-    This preserves unitarity, canonical form, and, by coherence,
-    $\mathcal S$-invariance. The two paths meet at
-    $(\mathcal V^{(p_{b,1}p_{b,2})})^{\otimes(k_1k_2)}$. Pad both
-    to the maximum bond dimension, which preserves the finite-chain operators
-    at all positive lengths, and concatenate them.
+    so $p_a'd_a=p_c'd_c=p_{b,1}p_{b,2}d_b$. Along the first path adjoin an ancilla of dimension $p_{b,2}$ and block $k_2$
+    times, along the second $p_{b,1}$ and $k_1$; unitarity, canonical form and, by coherence, $\mathcal S$-invariance persist.
+    Padded to the maximum bond dimension, the paths meet at $(\mathcal V^{(p_{b,1}p_{b,2})})^{\otimes(k_1k_2)}$.
 \end{proof}
 
 \begin{theorem}[Invariance under arbitrary positive identity ancillas]
@@ -369,15 +349,9 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Since
-    $(\mathcal U^{(m)})^{(p_a)}\cong\mathcal U^{(mp_a)}$, a witness for $\mathcal U^{(m)}$ gives one for $\mathcal U$. Conversely,
-    adjoining an ancilla of dimension $m$ along the path turns a
-    witness $(k,p_a,p_b)$ for $\mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal V$
-    into the witness $(k,p_a,p_bm)$ for $\mathcal U^{(m)}$. With symmetry this holds on both sides, and
-    $\mathcal V=\mathcal U$ with reflexivity
-    gives $\mathcal U^{(m)}\sim_{\mathcal S}^{\mathrm{bal}}\mathcal U$.
-    The third assertion is $k=1$ and $p_a=p_b=m$, since one-site
-    blocks are the unblocked tensors.
+    As $(\mathcal U^{(m)})^{(p_a)}\cong\mathcal U^{(mp_a)}$, a witness for $\mathcal U^{(m)}$ gives one for
+    $\mathcal U$. Conversely, an ancilla of dimension $m$ along the path turns $(k,p_a,p_b)$ into $(k,p_a,p_bm)$.
+    Symmetry gives the other side, reflexivity the first assertion. The third is $k=1$, $p_a=p_b=m$.
 \end{proof}
 
 \begin{lemma}[Transposition commutes with identity-ancilla embedding]
@@ -462,15 +436,10 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Identity ancillas and blocking preserve the representative
-    index (Lemmas~\ref{thm:mpu_physical_ancilla_index}
-    and~\ref{thm:mpu_representative_index_blocking_adjoint}), and
-    strict equivalence equates the indices of the blocked
-    stabilized tensors (Lemma~\ref{thm:mpu_equivalence_index_eq}). For the
-    sign under the time-reversal family on multiples of four, apply
-    Corollary~\ref{cor:sigma-equivalence-necessary} to the
-    strict equivalence witness $(k,p_a,p_b)$; the all-length
-    adjunction family restricts to it by Lemma~\ref{lem:mpu_balanced_ancilla_monotone}.
+    Ancillas, blocking and strict equivalence preserve the index (Lemmas~\ref{thm:mpu_physical_ancilla_index},
+    \ref{thm:mpu_representative_index_blocking_adjoint}, \ref{thm:mpu_equivalence_index_eq}). For the sign on
+    multiples of four apply Corollary~\ref{cor:sigma-equivalence-necessary} to the witness; the all-length family
+    restricts to it (Lemma~\ref{lem:mpu_balanced_ancilla_monotone}).
 \end{proof}
 
 \begin{theorem}[Conjugation invariants and coprime collapse under balanced ancillas]
@@ -501,26 +470,17 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    An identity ancilla preserves canonical form II and
-    simplicity, since the double-layer tensor of $\mathcal U^{(p)}$ is diagonal in the ancilla:
+    An identity ancilla preserves canonical form II and simplicity, by
     \begin{tnmath}
         \[ \bigl(\operatorname{DL}(\mathcal U^{(p)})\bigr)_{(i,a),(k,b)}
             = \tn{ \mathcal U^\sharp : up=i & + : up=a \\ \mathcal U : down=k & + : down=b }
             = \delta_{ab}\,\tn{ \mathcal U^\sharp : up=i \\ \mathcal U : down=k } = \delta_{ab}\,\bigl(\operatorname{DL}(\mathcal U)\bigr)_{i,k}. \]
     \end{tnmath}
-    Given a balanced-ancilla strict equivalence on blocks of length
-    $k$ between $\mathcal U_1^{(p_a)}$ and $\mathcal U_2^{(p_b)}$, the forward
-    path criterion (Lemma~\ref{lem:mpu_symmetry_path_criterion_forward})
-    produces a continuous path of conjugation-invariant standard-form gates
-    on longer blocks, along which the Case~I/II dichotomy is constant. A
-    unitary conjugation gauge $X$ of $\mathcal U_r$ remains a conjugation
-    gauge of $\mathcal U_r^{(p_r)}$ and of all its blocks, so each endpoint
-    shares the case of $(u_r,v_r)$ via
-    Lemma~\ref{prop:mps-class-eq-mpu-class-for-conjugation}. This proves the
-    first two assertions. For the third assertion, the reverse direction is
-    Lemma~\ref{lem:mpu_balanced_ancilla_monotone}, while the forward direction
-    uses the case equality together with
-    Lemma~\ref{thm:mpu_conjugation_same_case_equiv_if} when both ranks are
-    even and Corollary~\ref{cor:all-equivalent-under-conjugation} when either
-    rank is odd.
+    A strict equivalence of blocks gives a path of conjugation-invariant gates on longer blocks
+    (Lemma~\ref{lem:mpu_symmetry_path_criterion_forward}), along which the case is constant. At the ends it is that of
+    $(u_r,v_r)$ (Lemma~\ref{prop:mps-class-eq-mpu-class-for-conjugation}). This is (1) and (2).
+
+    In (3) one direction is Lemma~\ref{lem:mpu_balanced_ancilla_monotone}. By (1) the other is
+    Lemma~\ref{thm:mpu_conjugation_same_case_equiv_if} for even ranks, and
+    Corollary~\ref{cor:all-equivalent-under-conjugation} if a rank is odd.
 \end{proof}

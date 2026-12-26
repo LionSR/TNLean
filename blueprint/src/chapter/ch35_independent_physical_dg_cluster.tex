@@ -26,13 +26,9 @@
     The clipped Hamiltonian has norm at most $3t+4\ell$ and spectral
     separation $4g/5$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:independent_truncation_threshold_constant,thm:quarter_power_truncation_filter_scale,lem:five_region_independent_scaled_cluster}
-    Take the universal threshold constant and apply the quarter-power
-    selection with gap $4g/5$ and accuracy variable $u$.
-    The threshold estimate gives
-    $288e^{11/8}e^{-(t-g)/8}\le\tau g/10^6$.
-    Apply the low-cluster lemma at the independent clipping threshold $t$
-    with this residual bound.
+    The universal threshold constant gives $288e^{11/8}e^{-(t-g)/8}\le\tau g/10^6$, and the quarter-power selection
+    with gap $4g/5$ and accuracy $u$ gives $\ell$. Apply
+    Lemma~\ref{lem:five_region_independent_scaled_cluster}.
 \end{proof}

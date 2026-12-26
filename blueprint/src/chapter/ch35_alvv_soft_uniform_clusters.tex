@@ -60,14 +60,12 @@ cluster comparison \cite[lines 1373--1420]{Arad2016RigorousRG},
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Both cutoffs belong to $[0,4+g]$. The uniform finite-window bound,
-    with norm ceiling $M$, cutoff ceiling $4+g$ and buffer $g/5$,
-    bounds each loss by
+    Both cutoffs lie in $[0,4+g]$. The finite-window bound, with norm ceiling $M$ and buffer $g/5$, bounds each
+    loss by
     \[
         \left\lceil\frac{4+g+M+\xi+1}{2\xi}\right\rceil
         \frac{(2\xi)^2}{(g/5+\xi)^2}\le\tau/400.
     \]
-    The chosen precision is positive since $M\ge0$ and $g,\tau>0$.
 \end{proof}
 
 \begin{lemma}[The physical soft cluster at uniform precision]
@@ -119,15 +117,8 @@ cluster comparison \cite[lines 1373--1420]{Arad2016RigorousRG},
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:five_region_soft_and_hermitian_clusters,lem:alvv_five_soft_norm,lem:alvv_soft_scalar_residual_budgets,lem:alvv_soft_actual_window_losses}
-    Retain the regional minima and centered ground data from the single
-    physical residual construction. Apply the three-bulk norm bound to
-    these same minima. Its soft ground energy is at least $-30$, so
-    the coarse residual hypotheses imply the two residual budgets.
-    The physical cluster comparison therefore applies.
-
-    The uniform precision lemma gives $\delta_-,\delta_+\le\tau/400<1$
-    for its literal two window counts. Consequently its two directed
-    errors satisfy
-    $2(\delta_\pm+\tau/200)\le3\tau/200$.
-    Monotonicity in the closeness parameter proves the result.
+    The proof of Lemma~\ref{lem:alvv_five_soft_norm} bounds the soft ground energy below by $-30$, so the coarse
+    residual hypotheses give the budgets of Lemma~\ref{lem:five_region_soft_and_hermitian_clusters}, which therefore
+    applies. Its directed errors are $2(\delta_\pm+\tau/200)\le3\tau/200$, as $\delta_-,\delta_+\le\tau/400<1$ by
+    Lemma~\ref{lem:alvv_soft_actual_window_losses}.
 \end{proof}

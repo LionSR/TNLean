@@ -52,21 +52,15 @@ Let $\ell_q(r)$ be the physical logarithmic-dimension bound.
         a_n\ell_q(r_n) & \leq c_t.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_scan_dimension_cap_log_four,thm:al_moment_band_power,thm:area_law_band_count_growth}
-    The scanner inequalities give $\alpha=1-\ell-\mu>0$.
-    The rounded band count and physical dimension estimates yield fixed
-    $C_K,C_d>0$ with
-    $n^\alpha\leq C_KK_n$ and
-    $\ell_q(r_n)\leq C_d\log^4n$ for large $n$.
-    Therefore
+    Here $\alpha=1-\ell-\mu>0$, and $n^\alpha\leq C_KK_n$ and $\ell_q(r_n)\leq C_d\log^4n$ for large $n$, with
+    $C_K,C_d>0$ fixed. So $K_n\to\infty$ and
     \begin{align*}
         a_n\ell_q(r_n)
          & \leq4C_KC_d\frac{\log^4n}{n^\alpha}
         \longrightarrow0.
     \end{align*}
-    Since $K_n\to\infty$, one threshold gives this and $K_n\geq8$.
 \end{proof}
 
 \begin{lemma}[Admissibility of the rounded scales]
@@ -84,13 +78,9 @@ Let $\ell_q(r)$ be the physical logarithmic-dimension bound.
              & 8K_nm_n   & \leq L_n.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_scan_status_scale_separation,thm:area_law_band_count_growth}
-    The rounded logarithmic radius obeys $2r_n=o(n^\kappa)$.
-    Since $0<\kappa<\mu$, the rounded power scales eventually satisfy
-    $1\leq D_n$ and $4D_n\leq m_n$.
-    Since $\mu<1-\ell$, the rounded band count eventually exceeds seven.
-    Integer division gives $8K_nm_n\leq L_n$ at every size.
+    As $2r_n=o(n^\kappa)$ and $0<\kappa<\mu$, eventually $2r_n\le D_n$, $1\leq D_n$ and $4D_n\leq m_n$. As
+    $\mu<1-\ell$, eventually $K_n\ge8$. Integer division gives $8K_nm_n\leq L_n$.
 \end{proof}
 

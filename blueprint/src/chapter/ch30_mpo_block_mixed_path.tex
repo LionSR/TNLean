@@ -91,13 +91,9 @@ map is assumed to be an adjoint.
     $A^0_x$ and $A^1_x$ are injective, then $A_x(\gamma)$ is injective for
     every $\gamma\in(0,1)$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_mixed_interior}
-    A tensor extended by zero on the other summands has the same span of
-    letters as the original tensor. The statements therefore reduce to the
-    continuity and interior injectivity of the mixed interpolation of one
-    pair of injective tensors.
+    Extension by zero keeps the span of the letters, so this is the case of one pair of injective tensors.
 \end{proof}
 
 \begin{definition}[Common operator of the block-injective path]
@@ -158,19 +154,11 @@ map is assumed to be an adjoint.
     $\ket{V^{(N)}(A_x(\gamma))}$ to
     $\sum_yM_{a,xy}\ket{V^{(N)}(A_y(\gamma))}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Both sides vanish unless the physical letter lies in some summand
-    $F_y\otimes F_y$, and there the sum over the input letters runs over
-    the summand $F_x\otimes F_x$ only. On that pair of summands the
-    identity is the same entrywise computation as in
-    Lemma~\ref{thm:mpo_mixed_action_exact}, with input block $x$ and
-    output block $y$: its diagonal sectors are the parts of
-    (\ref{eq:mpo_block_action_input}) from $x$ to $y$, and its cross sectors
-    are the defining contractions (\ref{eq:mpo_block_mixed_operator}). The
-    analysis maps commute with the weights $W_x(\gamma)$ and $W_y(\gamma)$
-    as in that lemma. Taking the trace of a word, biorthogonality gives the
-    periodic statement.
+\begin{proof}\leanok
+    Both sides vanish unless the letter lies in some $F_y\otimes F_y$, where only input letters in
+    $F_x\otimes F_x$ contribute. There the computation is that of
+    Lemma~\ref{thm:mpo_mixed_action_exact}, with (\ref{eq:mpo_block_action_input}) from $x$ to $y$ on the diagonal
+    sectors and (\ref{eq:mpo_block_mixed_operator}) on the cross sectors. Trace a word and use biorthogonality.
 \end{proof}
 
 For the fusion, fix a finite label set with fusion multiplicities
@@ -214,17 +202,11 @@ Definition~\ref{def:glm_boundary_action_l_matrix}.
     $X:E^1_y\to E^0_y$, with the intermediate block $z$ summed on the
     sequential side.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_action_comparison,thm:glm_boundary_action_l_factor}
-    Since every letter of $\bigoplus_x A^p_x$ lies in one summand of
-    $\mathcal H_p$ and every block is injective, the letters of length one
-    already span $\bigoplus_x M_{D^p_x}$. The two exact action decompositions
-    therefore have the same support, and comparing their full analysis and
-    synthesis maps gives the relations (\ref{eq:mpo_mix_fusion_l}) for every
-    pair of blocks $x,y$. Substituting the analysis relation at $p=1$,
-    interchanging the two finite sums, and using the synthesis relation at
-    $p=0$ gives the crossed contraction.
+    Every letter lies in one summand and every block is injective, so the letters span
+    $\bigoplus_x M_{D^p_x}$. Hence the two action decompositions have the same support, which gives
+    (\ref{eq:mpo_mix_fusion_l}); substitute its analysis relation at $p=1$ and its synthesis relation at $p=0$.
 \end{proof}
 
 \begin{lemma}[Fusion of the common operators]
@@ -251,17 +233,11 @@ Definition~\ref{def:glm_boundary_action_l_matrix}.
     labels and blocks, the periodic operators of the family $T_a$ satisfy
     the fusion rules $N_{ab}^c$ at every length.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The product $T_aT_b$ from $F_x\otimes F_x$ to $F_y\otimes F_y$ sums over
-    the intermediate summands $F_z\otimes F_z$. On the diagonal sectors
-    the identity is the part of (\ref{eq:mpo_block_fusion_input}) from $x$
-    to $y$, with the intermediate letter split by its summand. On the cross
-    sectors it is the crossed contraction of
-    Lemma~\ref{thm:mpo_block_mixed_fusion_cross} evaluated at a matrix unit,
-    exactly as in Lemma~\ref{thm:mpo_mixed_fusion_exact}. All other
-    sectors vanish on both sides. The fusion rules follow by taking traces
-    of words.
+\begin{proof}\leanok
+    Split the intermediate letter by its summand $F_z\otimes F_z$. The diagonal sectors are the
+    part of (\ref{eq:mpo_block_fusion_input}) from $x$ to $y$, the cross sectors
+    Lemma~\ref{thm:mpo_block_mixed_fusion_cross} at a matrix unit, as in
+    Lemma~\ref{thm:mpo_mixed_fusion_exact}; the others vanish. Take traces of words.
 \end{proof}
 
 The common $F$-symbols are not needed for the exact fusion
@@ -309,17 +285,11 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
               two-block counterexample with $d=2$ and $D_0=D_1=1$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldpolar_tensor_decomposition,thm:ldp_polar_uniqueness}
-    Simultaneous one-site spanning implies that the rows of $M$ span the
-    dual space, hence $M$ is injective and its polar factor $F$ is an
-    isometry with $Q>0$. Isometric sector separation
-    forces block-diagonality of the Gram matrix $M^\dagger M$, while
-    conversely block-diagonality of $M^\dagger M$ makes the positive polar
-    factor $Q$ block-diagonal so that $F$ separates $(A_x)$ into disjoint
-    coordinate sectors. Taking $A_0=(1,1)$ and $A_1=(0,1)$ on $\C^2$ gives
-    simultaneous spanning with inner product $1\ne 0$.
+    The rows of $M$ span the dual space, so $M$ is injective and $F$ is an isometry. Sector
+    separation makes $M^\dagger M$ block-diagonal; conversely, $Q$ is then block-diagonal and $F$ separates the
+    $A_x$. The letters of $A_0=(1,1)$, $A_1=(0,1)$ on $\C^2$ span, with inner product $1\ne 0$.
 \end{proof}
 
 \begin{lemma}[Common operator action and fusion without sector separation]
@@ -350,18 +320,12 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
               direct sums of the endpoint fusion maps.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_block_mixed_action,thm:mpo_block_mixed_fusion,thm:mpo_block_mixed_fusion_cross}
-    On each of the four physical summands, the action computation reduces
-    to the endpoint action decomposition on the diagonal summands and to
-    the direct contraction of the cross-sector definitions on the off-diagonal
-    summands, with the diagonal interpolation weight pulled through the
-    block-diagonal analysis maps. Simultaneous one-site spanning supplies
-    the per-block injectivity and comparison relations of
-    Lemma~\ref{thm:mpo_block_mixed_fusion_cross} directly on the shared
-    alphabets, giving exact fusion of the cross blocks while the diagonal
-    blocks inherit endpoint fusion.
+    On the diagonal summands this is the endpoint action, on the cross summands the defining contraction, with
+    the interpolation weight pulled through the analysis maps. Spanning gives the
+    relations of Lemma~\ref{thm:mpo_block_mixed_fusion_cross} on the shared alphabets, which fuse the cross
+    blocks.
 \end{proof}
 
 \begin{lemma}[Uniform open-chain endpoint gaps without sector separation]
@@ -431,36 +395,21 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
     the nearest-neighbor translates of the extended two-site joint interaction
     of Definition~\ref{def:mpo_joint_mixed_support} is at least $\delta$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_joint_boundary_polar, thm:mpo_joint_edge_deformed_constraints,
         thm:mpo_joint_full_frame_reduction, thm:mpo_joint_normalized_gap_equivalence,
         thm:mpo_joint_endpoint_swap_support,
         thm:block_open_gap_all_lengths_simultaneous_injectivity}
-    At $\gamma=0$, form the on-site active-frame isometry
-    $U_N=U_L\otimes\iota_0^{\otimes(N-2)}\otimes U_R$ for $N\ge 3$, where
-    $U_L,U_R$ are the polar boundary isometries of
-    Lemma~\ref{thm:mpo_joint_boundary_polar} and $\iota_0$ embeds $\C^{d_0}$
-    into the first physical summand. Each two-site term of the open-chain
-    Hamiltonian commutes with the corresponding site projections and
-    intertwines $U_N$ with the compressed edge projections (the boundary
-    compressed supports on the first and last edges, and the canonical two-site
-    parent interaction of $A^0$ on each interior edge). Summing the site
-    projection lower bounds yields $\Id-U_NU_N^\dagger\le 2H^{\rm open}_N(0)$,
-    so the orthogonal complement of $\operatorname{ran}U_N$ has energy at least
-    $1/2$. On $\operatorname{ran}U_N$, the product map
-    $P_L^{-1}\otimes\Id^{\otimes(N-2)}\otimes P_R^{-1}$ has volume-independent
-    operator-norm bounds and deforms the compressed boundary projections onto
-    the normalized core boundary projections of
-    Lemma~\ref{thm:mpo_joint_edge_deformed_constraints} while fixing all
-    interior edges. Instantiating the same reduction at the zero-second-sector
-    comparator ($d_1=0,D^1=0$) imports the uniform open-chain spectral gap of
-    $A^0$ into the normalized core sum, Lemma~\ref{thm:mpo_joint_normalized_gap_equivalence}
-    transfers that gap unchanged to the enlarged exterior multiplicities
-    $D^0_x+D^1_x$, and un-normalizing and lifting through $U_N$ yields a
-    uniform positive gap at $\gamma=0$ for all $N\ge 3$. Conjugating by the
-    physical sector exchange of Lemma~\ref{thm:mpo_joint_endpoint_swap_support}
-    gives the matching uniform bound at $\gamma=1$.
+    At $\gamma=0$ let $U_N=U_L\otimes\iota_0^{\otimes(N-2)}\otimes U_R$, $N\ge 3$, with the polar boundary
+    isometries of Lemma~\ref{thm:mpo_joint_boundary_polar} and the embedding $\iota_0$ of $\C^{d_0}$. The
+    site projections commute with the two-site terms and give $\Id-U_NU_N^\dagger\le 2H^{\rm open}_N(0)$, so the
+    energy is at least $1/2$ off $\operatorname{ran}U_N$.
+
+    On $\operatorname{ran}U_N$ the uniformly bounded $P_L^{-1}\otimes\Id^{\otimes(N-2)}\otimes P_R^{-1}$ fixes the
+    interior edges and deforms the boundary projections to the core ones of Lemma~\ref{thm:mpo_joint_edge_deformed_constraints}. For $d_1=0$,
+    $D^1=0$ the sum of all edges has the uniform gap of $A^0$, which
+    Lemma~\ref{thm:mpo_joint_normalized_gap_equivalence} transfers to the
+    multiplicities $D^0_x+D^1_x$. Lemma~\ref{thm:mpo_joint_endpoint_swap_support} gives $\gamma=1$.
 \end{proof}
 
 \begin{lemma}[Closed-interval ground space, continuity, and uniform periodic gap without sector separation]
@@ -504,39 +453,24 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
               periodic Hamiltonian is at least $\delta$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_joint_open_endpoint_gap, thm:mpo_joint_mixed_span, thm:mpo_joint_mixed_interior_support,
         thm:mpo_joint_mixed_open_kernel, thm:mpo_joint_periodic_active,
         thm:mpo_joint_cyclic_penalty, thm:mpo_joint_endpoint_swap_periodic,
         thm:mpo_joint_both_periodic_endpoints, thm:block_ground_space_continuity,
         thm:parent_hamiltonian_gap_from_open_knabe_block}
-    Continuity of the extended two-site interaction follows from
-    Lemma~\ref{thm:mpo_joint_mixed_open_kernel}, and agreement with the
-    canonical two-site parent interaction on $(0,1)$ follows from
-    Lemma~\ref{thm:mpo_joint_mixed_interior_support}. Simultaneous one-site
-    spanning on $(0,1)$ (Lemma~\ref{thm:mpo_joint_mixed_span}) yields both
-    interior periodic ground-space identification and interior linear
-    independence for all $N\ge 2$; at $\gamma=0,1$, evaluating on words in the
-    first or last physical summand reduces linear independence directly to
-    endpoint simultaneous spanning, giving continuity of the ground-space
-    projection on $[0,1]$ via the spanning block states. At $\gamma=0$, the
-    canonical two-site support lies between the embedded first-endpoint support
-    and the extended support, giving
+    Part~(1) is Lemmas~\ref{thm:mpo_joint_mixed_open_kernel} and~\ref{thm:mpo_joint_mixed_interior_support}.
+
+    On $(0,1)$ spanning (Lemma~\ref{thm:mpo_joint_mixed_span}) gives (2) and~(3). At $\gamma=0$ words in the first summand reduce
+    independence to $A^0$, and the kernels agree by
     $H^{\rm ext}_N(0)\le H^{\rm can}_N(0)\le H^{\rm left}_N\le 3H^{\rm ext}_N(0)$
-    from Lemmas~\ref{thm:mpo_joint_periodic_active}
-    and~\ref{thm:mpo_joint_cyclic_penalty}, hence equality of periodic kernels
-    and dominance $H^{\rm ext}_N(0)\le H^{\rm can}_N(0)$; physical sector
-    exchange transfers both relations to $\gamma=1$. For the uniform
-    closed-interval gap, every $\gamma_0\in[0,1]$ admits a strict open-chain
-    window $m\ge 2$ with $m\eta>1$ (from Lemma~\ref{lem:mpo_joint_open_endpoint_gap}
-    at $\gamma_0\in\{0,1\}$ and from interior simultaneous spanning on $(0,1)$),
-    which persists on a neighborhood of $\gamma_0$ by open-chain kernel
-    continuity (Lemma~\ref{thm:mpo_joint_mixed_open_kernel}). Applying
-    Knabe's criterion on $(0,1)$ and Lemma~\ref{thm:mpo_joint_both_periodic_endpoints}
-    at $\{0,1\}$, compactness of $[0,1]$ provides one uniform gap bound for all
-    sufficiently large $N$, while fixed-volume compactness covers every
-    remaining length $2\le N<N_0$.
+    (Lemmas~\ref{thm:mpo_joint_periodic_active} and~\ref{thm:mpo_joint_cyclic_penalty});
+    sector exchange gives $\gamma=1$. The ground-space projection is continuous, as the independent block states are.
+
+    (4) By Lemma~\ref{lem:mpo_joint_open_endpoint_gap} or interior spanning, every
+    $\gamma_0$ has an open-chain window $m\ge 2$ with $m\eta>1$, which persists nearby. Knabe's criterion,
+    Lemma~\ref{thm:mpo_joint_both_periodic_endpoints} at $\{0,1\}$ and compactness give a uniform gap for
+    $N\ge N_0$; for smaller $N$ compactness suffices.
 \end{proof}
 
 \begin{definition}[Action $L$-matrix gauge equivalence]
@@ -585,18 +519,11 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
     of Lemma~\ref{lem:mpo_joint_mixed_path_gap}
     \cite{gap:glm23_block_injective_mixed_path}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_action_l_matrix_gauge_equiv}
-    Reflexivity, symmetry, and transitivity follow from the group structure of
-    invertible multiplicity matrices (and reflexivity of unitary gauge
-    equivalence from the identity matrix). Multiplying the synthesis
-    maps by $G_{a,x,y}$ and the analysis maps by $G_{a,x,y}^{-1}$ cancels in
-    both the action contraction and the biorthogonality relation, while
-    transforming the action $L$-matrix precisely by
-    (\ref{eq:mpo_action_l_matrix_gauge_equiv}). Choosing $G$ from the gauge
-    equivalence aligns the regauged second endpoint to the first endpoint's
-    raw $L$-matrices.
+    Invertible multiplicity matrices form a group. Factors $G_{a,x,y}$ on the synthesis and
+    $G_{a,x,y}^{-1}$ on the analysis maps cancel in the action contraction and in biorthogonality, and transform
+    the $L$-matrix by (\ref{eq:mpo_action_l_matrix_gauge_equiv}); take $G$ from the gauge equivalence.
 \end{proof}
 
 The common operators are normal, so they form an injective representation
@@ -615,15 +542,10 @@ after blocking, as the definition of a phase in \cite[Section~3, lines
     $T^{\rm joint}_a$ is normal. If $R$ is invertible, the operator tensor
     $RT^{\rm joint}_aR^{-1}$ is normal as well.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Choose $L>0$ such that $T_{0,a}$ and $T_{1,a}$ are both injective on $L$
-    sites. Words supported in the summand $\C^{d_p}$ generate all matrix units
-    of the $(p,p)$ virtual block at lengths $L$ and $2L+1$. Since
-    $M_{a,xy}>0$ and all block dimensions are positive, the relation
-    $V_{p}W_{p}=\Id$ for one action channel forces nonzero entries in both
-    crossed summands, so some letters have nonzero $(0,1)$ and $(1,0)$ virtual
-    blocks. Sandwiching such a letter between matrix units,
+\begin{proof}\leanok
+    Let $T_{0,a}$, $T_{1,a}$ be injective on $L>0$ sites. Words in $\C^{d_p}$ generate the matrix units of the
+    $(p,p)$ virtual block at lengths $L$ and $2L+1$. As $M_{a,xy}>0$, $V_{p}W_{p}=\Id$ for one action
+    channel gives letters with nonzero $(0,1)$ and $(1,0)$ blocks, and
     \begin{align*}
         \bigl(E_{\alpha,\alpha_0}\oplus 0\bigr)\,
         (T^{\mathrm{joint}}_a)^{p,q}\,
@@ -635,8 +557,5 @@ after blocking, as the definition of a phase in \cite[Section~3, lines
         \end{pmatrix},
         \qquad c_{\alpha_0,\beta_0}\neq0,
     \end{align*}
-    gives every matrix unit of the $(0,1)$ block at length $2L+1$, and
-    symmetrically of the $(1,0)$ block. The words of $RTR^{-1}$ are
-    invertible linear combinations of the words of $T$ of the same length, so
-    they span the same algebra.
+    gives the $(0,1)$ block at length $2L+1$; $(1,0)$ is symmetric. An invertible $R$ recombines the words.
 \end{proof}

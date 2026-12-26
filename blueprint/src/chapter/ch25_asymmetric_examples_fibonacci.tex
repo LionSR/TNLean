@@ -141,13 +141,10 @@ $\sigma$, and the identities of this section are exact computations in it.
     tensors.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Squaring $\sigma^2=(\sqrt5-1)/2$ gives the quartic for the real root.
-    The multiplication rule is the reduction of a product of two
-    polynomials of degree at most three modulo $X^4+X^2-1$.
-    The entrywise embedding is induced by a ring homomorphism, so it commutes with products of matrices,
-    hence with words and with the bond-space product.
+\begin{proof}\leanok
+    Squaring $\sigma^2=(\sqrt5-1)/2$ gives the quartic. The multiplication rule is reduction modulo
+    $X^4+X^2-1$. The entrywise embedding comes from a ring homomorphism, so it respects words and the
+    bond-space product.
 \end{proof}
 
 \begin{definition}[The two Fibonacci blocks and the stacked square]
@@ -376,18 +373,12 @@ here is recorded in~\cite{gap:bmwshv17_fibonacci_block_entries_provenance}.
     of $S_1$ and $S_\tau$ equal those of $B_1$ and $B_\tau$ at every length.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_golden_ring}
-    The symmetry of the $G$-symbols and the $F$-symbol form of $B_1$ are
-    finite computations in $\Z[\sigma]$. By the symmetry,
-    $G^{q'x'x}_{q''ef}=v_{x'}^{-1}v_{q''}^{-1}[F^{fxe}_{q'}]_{x'}^{q''}$ at
-    either edge label $e$,
-    so the nonzero entries of $S_f$ are those of $T_f$ multiplied
-    by
-    $\sqrt{v_{q'}v_{x'}v_xv_{q''}}/(v_{x'}v_{q''})=h(q',q'')/h(x',x)$, which
-    is the stated similarity; at $e=\tau$ the letters of $T_f$ are those of
-    $B_f$, which gives (\ref{eq:asymex_fib_gsymbol_conj}). In the periodic operator $h$ cancels:
+    The symmetry and the $F$-symbol form of $B_1$ are finite computations in $\Z[\sigma]$. The symmetry
+    gives $G^{q'x'x}_{q''ef}=v_{x'}^{-1}v_{q''}^{-1}[F^{fxe}_{q'}]_{x'}^{q''}$, so the entries of $S_f$ are
+    those of $T_f$ times $\sqrt{v_{q'}v_{x'}v_xv_{q''}}/(v_{x'}v_{q''})=h(q',q'')/h(x',x)$; at $e=\tau$ the
+    letters of $T_f$ are those of $B_f$. In the periodic operator $h$ cancels:
     \begin{tnmath}
         \[ \tn[trace]{ S_f & \cdots & S_f } = \tn[trace]{ h & S_f & h^{-1} & \cdots & h & S_f & h^{-1} } = \tn[trace]{ T_f & \cdots & T_f }\,. \]
     \end{tnmath}
@@ -413,15 +404,12 @@ here is recorded in~\cite{gap:bmwshv17_fibonacci_block_entries_provenance}.
     positive length.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_golden_ring,thm:asymex_fib_gsymbol_similarity,thm:asymex_fsymbol_fusion,thm:asymex_fsymbol_pair_fusion}
-    The orthogonality of the columns and the pentagon equation are finite
-    computations in $\Z[\sigma]$. Theorem~\ref{thm:asymex_fsymbol_fusion}
-    gives the isometries, and Theorem~\ref{thm:asymex_fsymbol_pair_fusion} the
-    fusion rules of the tensors $T_1$, $T_\tau$, whose periodic operators are
-    those of $S_1$, $S_\tau$ by
-    Lemma~\ref{thm:asymex_fib_gsymbol_similarity}.
+    Column orthogonality and the pentagon equation are finite computations in $\Z[\sigma]$. Apply
+    Theorem~\ref{thm:asymex_fsymbol_fusion} for the isometries,
+    Theorem~\ref{thm:asymex_fsymbol_pair_fusion} for $T_1$, $T_\tau$ and
+    Lemma~\ref{thm:asymex_fib_gsymbol_similarity} for $S_1$, $S_\tau$.
 \end{proof}
 
 \begin{lemma}[The prefactor of the review]
@@ -447,20 +435,15 @@ here is recorded in~\cite{gap:bmwshv17_fibonacci_block_entries_provenance}.
     satisfy them at every positive length.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_fib_anomaly_fusion_algebra}
-    The diagonal bond matrix $g(u,l)=d_l^{-1/2}$ carries $R_f^{x'x}$ to
-    $(d_{x'}d_x)^{-1/2}B_f^{x'x}$, a multiple of each letter by its own
-    scalar: with $d=\operatorname{diag}(d_1,d_\tau)$ on a site,
+    With $g(u,l)=d_l^{-1/2}$ on the bond and $d=\operatorname{diag}(d_1,d_\tau)$ on a site,
     \begin{tnmath}
         \[ \tn{ g & R_f : up=x', down=x & g^{-1} } = \tn{ d^{-1/2} : up=x' \\ B_f \\ d^{-1/2} : down=x }\,, \]
     \end{tnmath}
     and on a ring this is (\ref{eq:asymex_fib_review_congruence}). At $N=1$,
-    $O_N(B_1)=\operatorname{diag}(0,1)$ gives the stated entry. Finally,
-    $O_N(\widetilde R_f)=W^{-1/2}O_N(B_f)W^{1/2}$ is similar to
-    $O_N(B_f)$ by one matrix for all labels, so the fusion rules of
-    Lemma~\ref{thm:asymex_fib_anomaly_fusion_algebra} transfer.
+    $O_N(B_1)=\operatorname{diag}(0,1)$. Finally, $O_N(\widetilde R_f)=W^{-1/2}O_N(B_f)W^{1/2}$ is similar
+    to $O_N(B_f)$ by one matrix for all labels; use Lemma~\ref{thm:asymex_fib_anomaly_fusion_algebra}.
 \end{proof}
 
 The review states $O_aO_b=\sum_cN_{ab}^cO_c$ for its
@@ -476,22 +459,16 @@ with $W$~\cite{gap:bmwshv17_fibonacci_block_entries_provenance}.
     Both blocks $B_1$ and $B_\tau$ are normal.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_golden_ring}
-    In both cases the words of length three span the matrix algebra.
-    For the $\tau$ block, let $e_i$ be the $i$-th coordinate column
-    vector and $f_i$ the $i$-th row of
-    (\ref{eq:asymex_fib_vertex}). In this proof, superscripts
-    $0,1,2,3$ enumerate the ordered pair alphabet. Thus
+    Words of length three span. For $B_\tau$ let $e_i$ be the $i$-th coordinate column vector, $f_i$ the
+    $i$-th row of (\ref{eq:asymex_fib_vertex}), and number the pair alphabet by $0,1,2,3$. Then
     $B_\tau^{i+1}=e_i f_i$ for $i\in\{0,1,2\}$, and
     \[
         B_\tau^{i+1}B_\tau^3B_\tau^{k+1}
-        =F_{i2}F_{2k}\,e_i f_k.
+        =F_{i2}F_{2k}\,e_i f_k,
     \]
-    All factors $F_{i2}F_{2k}$ are nonzero, and the rows $f_k$
-    form a basis.
-    For the vacuum block, four words of length three suffice.
+    where all $F_{i2}F_{2k}\ne0$ and the $f_k$ form a basis. For $B_1$ four words suffice.
 \end{proof}
 
 \subsection{Admissible configurations and the vacuum operator}
@@ -562,16 +539,14 @@ cyclic neighboring pair $00$.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Write $0_r$ for the tensor whose letters are zero $r\times r$
-    matrices, and $\sim$ for simultaneous similarity of all letters. Then
+\begin{proof}\leanok
+    With $0_r$ the tensor of zero $r\times r$ letters and $\sim$ simultaneous similarity, changes of
+    coordinates over $\Z[\sigma]$ give
     \begin{tnmath}
         \[ \tn{ B_1 \\ B_1 } \sim \tn{ B_1 } \oplus 0_2, \qquad \tn{ B_1 \\ B_\tau } \sim \tn{ B_\tau } \oplus 0_3, \qquad
             \tn{ B_\tau \\ B_1 } \sim \tn{ B_\tau } \oplus 0_3. \]
     \end{tnmath}
-    The changes of bond coordinates have entries
-    in $\Z[\sigma]$, and a zero block contributes nothing to the trace since $N>0$.
+    Zero blocks have trace zero, as $N>0$.
 \end{proof}
 
 By~(\ref{eq:asymex_fib_unit_left}), $O_N(B_\tau)$ maps
@@ -651,15 +626,11 @@ algebra generated there by $O_N(B_\tau)$.
     $(\Pi_N)^2=\Pi_N$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_fib_unit,thm:asymex_fib_fusion,thm:asymex_fib_projector_weights}
-    Expanding the square and using the unit laws of
-    Lemma~\ref{thm:asymex_fib_unit} and the fusion rule of
-    Lemma~\ref{thm:asymex_fib_fusion} gives
-    $(w_1^2+w_\tau^2)O_N(B_1)+(2w_1w_\tau+w_\tau^2)O_N(B_\tau)$.
-    Lemma~\ref{thm:asymex_fib_projector_weights} identifies the two
-    coefficients with $w_1$ and $w_\tau$.
+    By Lemmas~\ref{thm:asymex_fib_unit} and~\ref{thm:asymex_fib_fusion} the square is
+    $(w_1^2+w_\tau^2)O_N(B_1)+(2w_1w_\tau+w_\tau^2)O_N(B_\tau)$, with coefficients $w_1$ and $w_\tau$ by
+    Lemma~\ref{thm:asymex_fib_projector_weights}.
 \end{proof}
 
 At $N=0$ the traces are $O_0(B_1)=2$ and $O_0(B_\tau)=3$, so $\Pi_0=(2+3\varphi)/(1+\varphi^2)$ is not idempotent;
@@ -739,12 +710,9 @@ operators~\cite{Cirac2021Matrix}.
     for all labels, then $p_iK=Kp_i$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Write $R(s,t)=\prod_{n\neq i-1,i}f(s_n,s_{n+1},t_n,t_{n+1})$ for the
-    factors of $K$ away from the two bonds at site $i$; it does not depend
-    on $s_i$ or $t_i$. Summing over the label $y$ at site $i$ of the
-    intermediate configuration,
+\begin{proof}\leanok
+    Let $R(s,t)=\prod_{n\neq i-1,i}f(s_n,s_{n+1},t_n,t_{n+1})$, which does not depend on $s_i$ or $t_i$. With
+    the intermediate label $y$ at site $i$,
     \begin{align*}
         \bra{s}p_iK\ket{t}
          & =R(s,t)\sum_yh(s_{i-1},s_{i+1},s_i,y)
@@ -753,8 +721,8 @@ operators~\cite{Cirac2021Matrix}.
          & =R(s,t)\sum_yf(s_{i-1},s_i,t_{i-1},y)
         f(s_i,s_{i+1},y,t_{i+1})h(t_{i-1},t_{i+1},y,t_i).
     \end{align*}
-    The hypothesis with $(a',b',c')=(s_{i-1},s_i,s_{i+1})$ and
-    $(a,b,c)=(t_{i-1},t_i,t_{i+1})$ equates the two sums.
+    These agree by the hypothesis with $(a',b',c')=(s_{i-1},s_i,s_{i+1})$ and
+    $(a,b,c)=(t_{i-1},t_i,t_{i+1})$.
 \end{proof}
 
 \begin{lemma}[The golden chain commutes with the Fibonacci operators]%
@@ -779,23 +747,14 @@ operators~\cite{Cirac2021Matrix}.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_site_operator_neighbour_kernel,thm:asymex_fib_gsymbol_similarity}
-    In the $\tau$ block the bond index at site $n$ is determined by the
-    pair $(x_n',x_n)$, so the only closed bond configuration that survives
-    gives
-    $\bra{x'}O_N(B_\tau)\ket{x}=\prod_n
-        \left(F^{\tau x_n\tau}_{x_{n+1}'}\right)_{x_n'}^{x_{n+1}}$,
-    the topological symmetry of~\cite{Feiguin2007GoldenChain}; similarly
-    $O_N(B_1)$ is diagonal with entry $1$ exactly on the configurations
-    without two neighbouring trivial labels. In both cases the entry is a
-    product of factors $f(x_n',x_{n+1}',x_n,x_{n+1})$ around the ring, and the hypothesis of
-    Lemma~\ref{thm:mpo_site_operator_neighbour_kernel} is
-    checked on the sixty-four choices of the six labels in
-    $\Z[\sigma]$. The projector is $\Pi_N=w_1O_N(B_1)+w_\tau O_N(B_\tau)$, and by
-    Lemma~\ref{thm:asymex_fib_gsymbol_similarity} the
-    periodic operator of $S_f$ on edge label $\tau$ is $O_N(B_f)$.
+    In the $\tau$ block $(x_n',x_n)$ determines the bond index at site $n$, so
+    $\bra{x'}O_N(B_\tau)\ket{x}=\prod_n\left(F^{\tau x_n\tau}_{x_{n+1}'}\right)_{x_n'}^{x_{n+1}}$, the
+    topological symmetry of~\cite{Feiguin2007GoldenChain}; $O_N(B_1)$ is the diagonal projector onto
+    the configurations without two neighbouring trivial labels. For both, a check of sixty-four cases gives the
+    hypothesis of Lemma~\ref{thm:mpo_site_operator_neighbour_kernel}. $\Pi_N$ is a combination of the two, and
+    $S_f$ on edge label $\tau$ gives $O_N(B_f)$ by Lemma~\ref{thm:asymex_fib_gsymbol_similarity}.
 \end{proof}
 
 \subsection{Two periodic states and the Fibonacci action}
@@ -844,28 +803,20 @@ $\ket{V^{(N)}(D)}=\sum_x\tr(D^{x_0}\cdots D^{x_{N-1}})\ket{x}$.
     This norm is positive.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_fib_state_action,thm:asymex_fib_unit,thm:asymex_fib_anomaly_nim_rep}
-    The bond-one trace is $\prod_v\delta_{x_v1}$.
-    For the chain, put
+    The bond-one trace is $\prod_v\delta_{x_v1}$. For the chain put
     $H=\begin{pmatrix}0&\sigma\\1&-\sigma^2\end{pmatrix}$, so that $(C^x)_{ab}=\delta_{ax}H_{xb}$ and
     \begin{tnmath}
         \[ \tn{ C } = \tn{ \bullet : left, right, up & H }\,,\qquad
             V^{(N)}(C)_x = \tn[trace]{ \bullet : left, right, up=x_0 & H & \cdots & \bullet : left, right, up=x_{N-1} & H }
             = \prod_vH_{x_vx_{v+1}}. \]
     \end{tnmath}
-    A pair $00$ makes the product zero. In an admissible word, every
-    zero is followed by a one, giving $n_0(x)$ factors of $\sigma$.
-    Each pair $10$ contributes $1$, and each pair $11$ contributes
-    $-\sigma^2$. This proves~(\ref{eq:asymex_fib_chain_amplitude}).
-    The operator $P_N=O_N(B_1)$ fixes the product vector by
-    Lemma~\ref{thm:asymex_fib_state_action}, and it fixes the chain vector
-    $O_N(B_\tau)\ket{V^{(N)}(A)}$ by the unit law of
-    Lemma~\ref{thm:asymex_fib_unit}
-    (Lemma~\ref{thm:asymex_fib_anomaly_nim_rep}).
-    The norm is the sum of squared amplitudes, and
-    the all-one amplitude is $(-\sigma^2)^N\neq0$.
+    A pair $00$ contributes $0$, an isolated zero $\sigma$, $10$ contributes $1$ and $11$ contributes
+    $-\sigma^2$. The operator $P_N=O_N(B_1)$ fixes the product vector by
+    Lemma~\ref{thm:asymex_fib_state_action} and the chain vector $O_N(B_\tau)\ket{V^{(N)}(A)}$ by
+    Lemmas~\ref{thm:asymex_fib_unit} and~\ref{thm:asymex_fib_anomaly_nim_rep}. The all-one amplitude is
+    $(-\sigma^2)^N\neq0$.
 \end{proof}
 
 At $N=1$ the two vectors are dependent:
@@ -913,16 +864,14 @@ $\ket{V^{(1)}(C)}=-\sigma^2\ket{1}$.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    With $\sim$ and $0_r$ as in the proof of Lemma~\ref{thm:asymex_fib_unit},
+\begin{proof}\leanok
+    In the notation of the proof of Lemma~\ref{thm:asymex_fib_unit},
     \begin{tnmath}
         \[ \tn{ B_1 \\ A } \sim \tn{ A } \oplus 0_1\,, \qquad
             \tn{ B_\tau \\ A } \sim \tn{ C } \oplus 0_1\,, \qquad
             \tn{ B_\tau \\ C } \sim \tn{ A } \oplus \tn{ C } \oplus 0_3\,. \]
     \end{tnmath}
-    In lexicographic order on the product bond indices, matrices whose
-    columns give these adapted bases are respectively
+    Adapted bases, in lexicographic order, are the columns of
     \begin{align*}
         Q_2 & =\begin{pmatrix}0&1\\1&-1\end{pmatrix}, &
         Q_3 & =\begin{pmatrix}1&0&1\\0&0&-\sigma\\0&1&\sigma^2\end{pmatrix}.
@@ -935,10 +884,9 @@ $\ket{V^{(1)}(C)}=-\sigma^2\ket{1}$.
                    0               & 0 & 0         & 1+\sigma^2 & 0        & 0 \\
                    0               & 0 & 0         & 0          & \sigma^2 & 0 \\
                    \sigma+\sigma^3 & 0 & -\sigma^2 & 0          & 0        & -\sigma^2
-               \end{pmatrix}.
+               \end{pmatrix},
     \end{align*}
-    They are invertible, with inverses over $\Z[\sigma]$, and a zero block contributes nothing to the trace
-    because $N>0$.
+    which are invertible over $\Z[\sigma]$. Zero blocks contribute nothing, as $N>0$.
 \end{proof}
 
 The second action can be seen directly: the all-one input selects the letters $B_\tau^{01}$ and
@@ -985,23 +933,17 @@ $O_N(B_\tau)$. Here the extension splits.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_explicit_gauge,thm:asymex_golden_ring}
-    The adapted basis has as its first columns the two fusion tensors,
-    followed by a basis of the four-dimensional subspace annihilated
-    by every source letter. Writing $Q$ for this basis matrix,
-    the finite matrix calculation over $\Z[\sigma]$ gives
+    Let the columns of $Q$ be the two fusion tensors and a basis of the four-dimensional subspace
+    annihilated by every source letter. Over $\Z[\sigma]$
     \begin{align}
         Q^{-1}B^{x'x}Q
          & =B_1^{x'x}\oplus B_\tau^{x'x}\oplus0_4.
         \label{eq:asymex_fib_split_letters}
     \end{align}
-    The corresponding column blocks of $Q$ and row blocks of $Q^{-1}$
-    are $V_s$ and $W_s$, which gives~(\ref{eq:asymex_fib_reduction}) and the vanishing remainder.
-    Clauses~(vi) and~(vii) of
-    Theorem~\ref{thm:asym_multiblock} with two target blocks give the bound
-    $|S|+z=6$ and the dimension count.
+    The blocks of $Q$ and $Q^{-1}$ are $V_s$ and $W_s$, and the remainder vanishes. Apply clauses~(vi)
+    and~(vii) of Theorem~\ref{thm:asym_multiblock} with $|S|+z=6$.
 \end{proof}
 
 \begin{lemma}[The fusion rule]
@@ -1054,11 +996,8 @@ chain is excluded~\cite{gap:bmwshv17_fibonacci_projector_positive_length}.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_explicit_gauge}
-    Lemma~\ref{thm:asymex_explicit_gauge} identifies the maps with
-    the row and column blocks of the adapted basis. The two relations are the
-    column and row blocks
-    of~(\ref{eq:asymex_fib_split_letters}).
+    By Lemma~\ref{thm:asymex_explicit_gauge} the maps are row and column blocks of the adapted basis, and
+    the relations blocks of~(\ref{eq:asymex_fib_split_letters}).
 \end{proof}

@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
-public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringTraceFactorization
 import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelObstruction
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge

@@ -51,23 +51,13 @@
          & =(a_{m-1,n}\cdots a_{0,n})B_{0,n}.
         \label{eq:peps_flat_rectangle_transport}
     \end{align}
-    Taking $m=w,n=h$ in
-    (\ref{eq:peps_flat_rectangle_transport}) gives
-    $B_{0,h}A_w=A_wB_{0,h}$. Before a coordinate wraps, the
-    step to its successor adds one factor on the left;
-    at the wrap it leaves the full cycle holonomy.
-    Applying these two cases to $k$ proves
-    (\ref{eq:peps_flat_horizontal_seam}) and
-    (\ref{eq:peps_flat_vertical_seam}).
-    For the left regular matrices $L_q$, the change on an ordered
-    edge $e:s\to t$ is
+    For $m=w$, $n=h$ this is $B_{0,h}A_w=A_wB_{0,h}$. Each step adds one factor on the left of $k$, and the wrap the full holonomy,
+    which gives (\ref{eq:peps_flat_horizontal_seam}) and (\ref{eq:peps_flat_vertical_seam}). For left regular
+    matrices an ordered edge $e:s\to t$ changes by
     \begin{tnmath}
         \[ \tn{ L_{k_t^{-1}} : left=\beta & L_{u_e} & L_{k_s} : right=\alpha } = \tn{ L_{k_t^{-1}u_ek_s} : left=\beta, right=\alpha } \]
     \end{tnmath}
-    On an ordered seam edge the native orientation is reversed.
-    Thus its ordered horizontal operator is $A_w^{-1}$ and its
-    ordered vertical operator is $B_{0,h}^{-1}$, the
-    claimed closure assignment.
+    Seam edges have reversed orientation, so they carry $A_w^{-1}$ and $B_{0,h}^{-1}$, the closure assignment.
 \end{proof}
 
 \begin{lemma}[Flat insertions give commuting closure states]%
@@ -86,11 +76,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_torus_flat_connection_gauge}, the flat
-    connection is gauge-equivalent to the closure assignment, and vertex
-    gauges leave the closed contraction unchanged by
-    Lemma~\ref{thm:peps_regular_closed_gauge}.
-    Lemma~\ref{thm:peps_regular_torus_closure_cut_identification} then
-    identifies the resulting ordered-edge contraction with the
-    four-leg closure vector.
+    A vertex gauge gives the closure assignment (Lemma~\ref{thm:peps_torus_flat_connection_gauge}) and does not change
+    the closed contraction (Lemma~\ref{thm:peps_regular_closed_gauge}). By
+    Lemma~\ref{thm:peps_regular_torus_closure_cut_identification} this is the four-leg closure vector.
 \end{proof}

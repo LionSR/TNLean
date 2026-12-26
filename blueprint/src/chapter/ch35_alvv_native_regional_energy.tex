@@ -18,13 +18,9 @@
     to $G$.
 \end{lemma}
 \begin{proof}\leanok
-    The isometry $T_J$ carries $K\otimes I$ read on the chain to
-    $K\otimes I$ on $\mathcal H_J\otimes\mathcal H_{J^c}$ and preserves
-    inner products and norms. The vector $T_Jv$ is nonzero and lies in
-    $S\otimes\mathcal H_{J^c}$, so its energy bound gives $\lambda_S\le h$,
-    while $K\ge\ell I$ gives $\ell\le\lambda_S$. Closeness is invariant
-    under the isometry, and $T_J$ maps
-    $T_J^{-1}(S\otimes\mathcal H_{J^c})$ onto $S\otimes\mathcal H_{J^c}$.
+    The nonzero vector $T_Jv\in S\otimes\mathcal H_{J^c}$ gives $\lambda_S\le h$, and $K\ge\ell I$ gives
+    $\ell\le\lambda_S$. Closeness is invariant under $T_J$, which maps $T_J^{-1}(S\otimes\mathcal H_{J^c})$ onto
+    $S\otimes\mathcal H_{J^c}$.
 \end{proof}
 
 \begin{lemma}[A one-sided estimate from a viable interval space]
@@ -57,20 +53,11 @@
     included; no gap or unique ground vector is assumed.
 \end{lemma}
 \begin{proof}\leanok
-    Restrict the regional matrix to a fixed complementary configuration
-    to obtain $K_J$. Designated support makes its identity extension
-    equal to the original regional sum. Restricting positive scalar
-    lower bounds to this slice, and lifting the canonical lower bound
-    of $K_J$ back to the full space, identifies the two regional minima.
-
-    Pull $S\otimes\mathcal H_{J^c}$ back to the physical space. The
-    preceding lemma gives a nonzero candidate vector of
-    centered regional energy at most three times its squared norm.
-    Transport it by $T_J$ and expand along an orthonormal basis of
-    the complementary factor. One nonzero slice lies in $S$ and
-    has Rayleigh quotient at most $e_J+3$. This bounds the
-    compressed minimum from above. Positivity of $K_J-e_JI$ gives
-    the lower bound. Subtracting three gives the stated estimate.
+    Let $K_J$ be the regional matrix restricted to a fixed configuration of $J^c$. By locality
+    $K_J\otimes I$ is the sum of the bonds internal to $J$. By
+    Lemma~\ref{lem:regional_ground_energy_bound} $T_J^{-1}(S\otimes\mathcal H_{J^c})$ contains a nonzero vector
+    of centered regional energy at most three times its squared norm; use
+    Lemma~\ref{lem:placed_energy_compressed_minimum}.
 \end{proof}
 
 A viable space of constant accuracy, for example with loss $3/200$, does not satisfy this

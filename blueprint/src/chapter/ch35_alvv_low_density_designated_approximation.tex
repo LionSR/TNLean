@@ -50,14 +50,9 @@ budget inversely proportional to the chain length.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:cut_matrix_scalar}
-    The existing sequential projection estimate bounds
-    $\|\Phi_0-\psi\|^2$ by the missing marginal masses,
-    hence by $\delta/8$. The product has cut rank at most
-    $\operatorname{rank}P_k\le D_k$ at each internal cut.
-    Its distance from the unit vector is less than one, so it is nonzero.
-    Normalization increases the distance by a factor at most two and,
-    being multiplication by a nonzero scalar, preserves every cut rank.
-    The unit-vector distance identity gives the strict overlap.
+    The sequential projection estimate bounds $\|\Phi_0-\psi\|^2$ by the missing masses, so by $\delta/8<1$, and
+    $\Phi_0\ne0$. Its rank at a cut is at most $\operatorname{rank}P_k\le D_k$. Normalization at most doubles
+    the distance, and $\|\Phi-\psi\|^2\le\delta/2$ gives the overlap.
 \end{proof}
 
 \begin{lemma}[A designated marginal-mass budget]
@@ -78,14 +73,9 @@ budget inversely proportional to the chain length.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:variable_normalized_sequential}
-    Set $D_k=D_s$ at $k_0$ and $D_k=D_g$ elsewhere. The sum of the
-    missing masses is at most
-    $\delta/32+(L+1)\delta/[32(L+1)]=\delta/16\le\delta/8$.
-    Apply the variable-rank normalized construction.
-    Every internal cut has rank at most $D_g$, so the exact cut-rank
-    characterization gives the global MPS representation. A boundary
-    cut has exact rank at most one, hence at most $D_s$; empty and
-    one-site chains are included.
+    In Lemma~\ref{lem:variable_normalized_sequential} take $D_k=D_s$ at $k_0$ and $D_k=D_g$ elsewhere: the
+    missing masses add up to at most $\delta/32+(L+1)\delta/[32(L+1)]=\delta/16\le\delta/8$. All cut ranks are
+    at most $D_g$, and at a boundary cut at most one.
 \end{proof}
 
 \begin{lemma}[From fixed-cut approximations to one state]
@@ -107,14 +97,11 @@ budget inversely proportional to the chain length.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:regional_overlap_to_missing_mass,lem:designated_sequential_mass}
-    An integer rank $s$ with $\log s\le\log r+E$ is at most
-    $r\lceil e^E\rceil$. By
-    Lemma~\ref{lem:regional_overlap_to_missing_mass}, the marginal of $\psi$
-    at cut $k$ therefore has missing leading
-    $r\lceil e^{E(\epsilon)}\rceil$-eigenvalue mass at most $2\epsilon$.
-    Take $\epsilon=\epsilon_s$ at $k_0$ and $\epsilon=\epsilon_g$ at the
-    other cuts; the masses are at most $\delta/32$ and $\delta/[32(L+1)]$,
-    as required by Lemma~\ref{lem:designated_sequential_mass}.
+    An integer $s$ with $\log s\le\log r+E$ is at most $r\lceil e^E\rceil$. By
+    Lemma~\ref{lem:regional_overlap_to_missing_mass}, the marginal of $\psi$ at cut $k$ therefore has missing
+    leading $r\lceil e^{E(\epsilon)}\rceil$-eigenvalue mass at most $2\epsilon$. Apply
+    Lemma~\ref{lem:designated_sequential_mass}, with $\epsilon=\epsilon_s$ at $k_0$ and $\epsilon=\epsilon_g$
+    elsewhere.
 \end{proof}
 
 \begin{lemma}[From approximations of vectors to a subspace of matrix product states]

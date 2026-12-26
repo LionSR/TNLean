@@ -32,10 +32,7 @@ stationary density may lose rank.
 \end{lemma}
 
 \begin{proof}\leanok
-    The normalization condition is closed. Its diagonal entries give
-    $\sum_{i,c}|A^i_{ac}|^2=1$, so every matrix entry has modulus at most
-    one. The set is therefore a closed subset of a finite product of
-    compact complex unit discs.
+    The condition is closed, and its diagonal entries $\sum_{i,c}|A^i_{ac}|^2=1$ bound every matrix entry by one.
 \end{proof}
 
 \begin{lemma}[A common stationary subsequence]
@@ -73,9 +70,7 @@ stationary density may lose rank.
 \end{lemma}
 
 \begin{proof}\leanok
-    Choose a representative in $V$ of each quotient basis vector. Each matrix
-    entry is a fixed linear functional of the image of one representative,
-    hence continuous in the operator.
+    Each matrix entry is a fixed linear functional of the image of a fixed representative, hence continuous.
 \end{proof}
 
 \begin{lemma}[Stability of a fixed line under spectral contraction]
@@ -92,20 +87,14 @@ stationary density may lose rank.
 
 \begin{proof}\leanok
     \uses{thm:spc_aux_quotient_operator_limit}
-    Continuity gives $f_\infty v=v$. Put $W=\spn_{\C}\{v\}$ and let
-    $Q_n,Q_\infty$ denote the induced operators on $V/W$, in one fixed
-    basis. Algebraic simplicity removes exactly the eigenvalue $1$
-    when passing from $f_n$ to $Q_n$. Thus all eigenvalues of $Q_n$ have
-    modulus at most $q$. If $m=\dim(V/W)$, the characteristic polynomial
-    gives
+    In the limit $f_\infty v=v$. As $1$ is algebraically simple, the operators $Q_n$ induced on $V/\spn_{\C}\{v\}$, of dimension
+    $m$, have all eigenvalues of modulus at most $q$, so
     \begin{align}
         |\det(I-Q_n)|
          & =\prod_{j=1}^m|1-\lambda_j(Q_n)|
         \geq(1-q)^m>0.\notag
     \end{align}
-    Quotient coordinates and determinants converge, so $I-Q_\infty$ is
-    invertible. Every fixed vector of $f_\infty$ therefore has zero
-    image in $V/W$.
+    Hence $I-Q_\infty$ is invertible, and fixed vectors of $f_\infty$ vanish in the quotient.
 \end{proof}
 
 \begin{lemma}[A nontrivial spectral bound in the limit]
@@ -121,17 +110,12 @@ stationary density may lose rank.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spc_aux_quotient_operator_limit}
-    The operators $Q_n$ on the quotient by $\spn_{\C}\{v\}$ have all
-    eigenvalues in the closed disc of radius $q$, as in the preceding proof.
-    For $|z|>q$, their characteristic polynomials give
+    \uses{thm:spc_aux_quotient_operator_limit, thm:spc_aux_fixed_line_limit}
+    As in Lemma~\ref{thm:spc_aux_fixed_line_limit} the $Q_n$ have all eigenvalues in the disc of radius $q$, so for $|z|>q$
     \begin{align}
         |\det(zI-Q_n)|\geq(|z|-q)^{\dim(V/\spn_{\C}\{v\})}>0.\notag
     \end{align}
-    This lower bound survives the limit, so $z$ is absent from the
-    quotient spectrum of $f_\infty$. An eigenvector of $f_\infty$ with
-    eigenvalue different from $1$ has nonzero image in this quotient, so its
-    eigenvalue lies in the disc.
+    This survives the limit. An eigenvector of $f_\infty$ with eigenvalue $\lambda\neq1$ is nonzero in the quotient.
 \end{proof}
 
 \begin{lemma}[Deviation of the periodic MPS norm]
@@ -150,16 +134,9 @@ stationary density may lose rank.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:overlap_trace}
-    The peripheral Jordan-block theorem for positive unital maps
-    \cite[Proposition~6.2]{Wolf2012Quantum} makes the characteristic root
-    $1$ algebraically simple. Set $W=\MN{D}/\C\Id$ and let
-    $\overline{\E}_A$ be the induced endomorphism. Its spectrum is contained
-    in $\operatorname{spec}(\E_A)\setminus\{1\}$, and
-    $\operatorname{Tr}(\E_A^N)=1+\operatorname{Tr}(\overline{\E}_A^N)$.
-    Spectral mapping and the characteristic-polynomial trace identity give
-    $|\operatorname{Tr}(\overline{\E}_A^N)|\leq(\dim W)q^N$,
-    with eigenvalues counted according to algebraic multiplicity.
-    The periodic overlap identity gives
+    By \cite[Proposition~6.2]{Wolf2012Quantum} the eigenvalue $1$ is algebraically simple, so
+    $\operatorname{Tr}(\E_A^N)=1+\operatorname{Tr}(\overline{\E}_A^N)$ for the induced map $\overline{\E}_A$ on
+    $\MN{D}/\C\Id$, whose $D^2-1$ eigenvalues have modulus at most $q$, and
     \begin{tnmath}
         \[ \|\ket{V^{(N)}(A)}\|^2 = \tn[trace]{ A & \cdots & A \\ \bar A & \cdots & \bar A } = \operatorname{Tr}(\E_A^N) \]
     \end{tnmath}
@@ -228,15 +205,8 @@ stationary density may lose rank.
     Then every eigenvalue of $\E_R$ has modulus at most $q$.
 \end{lemma}
 \begin{proof}\leanok
-    If $\E_R(X)=\lambda X$ with $\lambda\ne0$,
-    then $P^\perp XP^\perp=X$, since the range of $\E_R$ lies in the
-    $P^\perp$-corner.
-    The triangular condition gives $\E_A(X)=\E_R(X)$, so $\lambda$
-    belongs to the ambient transfer spectrum. If $\lambda=1$, then
-    $X=c\Id$ because the ambient fixed space is one-dimensional.
-    The support identity forces $cP^\perp=c\Id$, contradicting $P\ne0$
-    and $X\ne0$. Thus $\lambda\ne1$; the zero eigenvalue obeys the
-    bound because $q\geq0$. The corner decomposition is that of
+    Let $\E_R(X)=\lambda X$ with $\lambda\ne0$. Then $X=P^\perp XP^\perp$, so $\E_A(X)=\lambda X$ by the triangular condition.
+    If $\lambda=1$, $X$ would be a multiple of $\Id$, against $P\ne0$. The decomposition is that of
     \cite[proof of the TI canonical-form theorem]{PerezGarcia2007Matrix}.
 \end{proof}
 
@@ -330,17 +300,9 @@ stationary density may lose rank.
 
 \begin{proof}\leanok
     \uses{thm:spt_stationary_density_compression}
-    Compression to the entire support makes
-    $\rho=K^\dagger\sigma K$ positive definite. Stationary support
-    compression preserves its fixed-point equation, trace one, and
-    uniqueness among all trace-one fixed matrices.
-    Unitality of $A$ makes $\mathcal E_A^*$ a quantum channel.
-    If $Z$ is any fixed matrix of that channel, then
-    $Z+(1-\tr Z)\rho$ is a trace-one fixed matrix. Uniqueness gives
-    $Z+(1-\tr Z)\rho=\rho$, hence $Z=(\tr Z)\rho$.
-    A channel with a faithful fixed point and a one-dimensional fixed
-    space is irreducible, and a positive matrix map is irreducible exactly
-    when its trace adjoint is.
+    On the support, $\rho=K^\dagger\sigma K>0$ is the unique trace-one fixed matrix of the channel $\mathcal E_A^*$. For any fixed
+    $Z$ uniqueness gives $Z+(1-\tr Z)\rho=\rho$, so $\C\rho$ is the fixed space. As $\rho$ is faithful, the channel is irreducible,
+    and so is its adjoint.
 \end{proof}
 
 \subsection{Reduction to the stationary support}
@@ -387,18 +349,13 @@ stationary density may lose rank.
 
 \begin{proof}\leanok
     \uses{thm:spt_stationary_density_compression,thm:spc_aux_supported_compression_irreducible}
-    Write $P=KK^\dagger$. Stationarity gives
-    $(I-P)(B^i)^\dagger P=0$, hence $PB^i(I-P)=0$.
-    Thus $K^\dagger B^iP=K^\dagger B^i$, and $\sum_i A^i(A^i)^\dagger=I$:
+    Let $P=KK^\dagger$. Stationarity gives $(I-P)(B^i)^\dagger P=0$, so $K^\dagger B^iP=K^\dagger B^i$ and
     \begin{tnmath}
         \[ \tn{ A : bond[red] & ) \\ \bar A : bond[red] & } = \tn{ K^\dagger & B & K & ) \\ \bar K^\dagger & \bar B & \bar K & }
             = \tn{ K^\dagger & B & ) \\ \bar K^\dagger & \bar B & } = \tn{ K^\dagger & ) \\ \bar K^\dagger & } = \tn{ ) } \]
     \end{tnmath}
-    Compression to the full support makes $\rho$ positive definite;
-    stationary support compression gives its trace and fixed-point equation.
-    Irreducibility is
-    Lemma~\ref{thm:spc_aux_supported_compression_irreducible}. The trace-one
-    condition excludes an empty support.
+    Compression to the full support makes $\rho>0$ and preserves trace and stationarity. Irreducibility is
+    Lemma~\ref{thm:spc_aux_supported_compression_irreducible}.
 \end{proof}
 
 \begin{lemma}[Normality from an ambient transfer bound]
@@ -420,18 +377,10 @@ stationary density may lose rank.
 
 \begin{proof}\leanok
     \uses{thm:spc_aux_stationary_support_preparation,thm:spc_aux_adjoint_support_intertwining}
-    Preparation gives unitality and irreducibility. Positivity and
-    $\mathcal E_A(I)=I$ give spectral radius one by
-    \cite[Proposition~6.1]{Wolf2012Quantum}.
-    Stationary support invariance gives
-    $\mathcal E_B^*(KZK^\dagger)=K\mathcal E_A^*(Z)K^\dagger$, and
-    $Z\mapsto KZK^\dagger$ is injective. Therefore every eigenvalue of
-    $\mathcal E_A^*$ is an
-    eigenvalue of $\mathcal E_B^*$. The bilinear trace adjoint has the
-    same characteristic polynomial as the original endomorphism, so
-    $\sigma(\mathcal E_A)\subseteq\sigma(\mathcal E_B)$.
-    The bound $q<1$ excludes every peripheral eigenvalue other than one,
-    while the identity has eigenvalue one.
+    By Lemma~\ref{thm:spc_aux_stationary_support_preparation} $A$ is unital and irreducible, so $r(\mathcal E_A)=1$
+    \cite[Proposition~6.1]{Wolf2012Quantum}. As $\mathcal E_B^*(KZK^\dagger)=K\mathcal E_A^*(Z)K^\dagger$ by invariance of
+    the support, $\sigma(\mathcal E_A)=\sigma(\mathcal E_A^*)\subseteq\sigma(\mathcal E_B)$, and $q<1$ leaves only the
+    peripheral eigenvalue $1$.
 \end{proof}
 
 \begin{lemma}[Equality of transfer and adjoint fixed-space dimensions]
@@ -447,9 +396,7 @@ stationary density may lose rank.
 \end{lemma}
 
 \begin{proof}\leanok
-    In the matrix-unit basis and the corresponding transposed basis,
-    the matrix of the trace adjoint of $\Id-\E_B$ is the transpose of
-    the matrix of $\Id-\E_B$, which has the same rank.
+    In transposed matrix-unit bases the matrix of $\Id-\E_B^*$ is the transpose of that of $\Id-\E_B$.
 \end{proof}
 
 \begin{lemma}[Positive-length decomposition along a triangular support]
@@ -474,13 +421,8 @@ stationary density may lose rank.
 
 \begin{proof}\leanok
     \uses{thm:spt_isometric_bond_restriction}
-    Put $L^i=PB^iP$. Then $L^iK=KC^i$ and $PL^i=L^i$,
-    so the supported isometric restriction gives
-    $\tr(L^w)=\tr(C^w)$ for every nonempty word $w$.
-    The triangular condition shows that removing the off-diagonal block
-    does not change word traces. Since $L^iR^j=R^iL^j=0$, induction on
-    the nonempty word gives $(L+R)^w=L^w+R^w$.
-    At length zero the coefficient is the bond dimension, which is why $N>0$.
+    Put $L^i=PB^iP$. As $L^iK=KC^i$, $\tr(L^w)=\tr(C^w)$ for every nonempty word $w$. By triangularity the off-diagonal block
+    does not change word traces, and $L^iR^j=R^iL^j=0$ gives $(L+R)^w=L^w+R^w$.
 \end{proof}
 
 \begin{lemma}[Identification after removal of a vanishing periodic remainder]
@@ -506,13 +448,8 @@ stationary density may lose rank.
 
 \begin{proof}\leanok
     \uses{thm:spc_aux_retained_overlap_one,thm:tp_gauge_from_adjoint_fixed,thm:rect_overlap_norm_one_dim_eq,thm:nt_overlap_norm_one_gauge}
-    Removing the vanishing remainder gives $|O_{AC}(N)|\to1$.
-    The pure bond gauges defined by $\sigma^{1/2}$ and $\tau^{1/2}$
-    make $A,C$ trace-preserving, preserve irreducibility, and leave
-    all periodic coefficients unchanged.
-    The rectangular overlap theorem first gives $D=E$.
-    Its equal-dimension counterpart then gives gauge equivalence up to a
-    nonzero scalar. Compose with the inverse normalization gauges.
+    Without the vanishing remainder $|O_{AC}(N)|\to1$. The gauges by $\sigma^{1/2}$ and $\tau^{1/2}$ make $A,C$
+    trace-preserving, so the rectangular overlap theorem gives $D=E$ and its equal-dimension counterpart $X$ and $\zeta$.
 \end{proof}
 
 \begin{lemma}[Identification of a stationary support by its limiting overlap]
@@ -537,20 +474,12 @@ stationary density may lose rank.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spc_aux_adjoint_fixed_dimension,thm:spc_aux_stationary_support_preparation,thm:spc_aux_stationary_support_normality,thm:spc_aux_supported_periodic_split,thm:spt_compact_transient_mpv_decay,thm:spc_aux_retained_dimension_gauge}
-    Trace duality makes the adjoint fixed space one-dimensional.
-    Since $\tr\sigma=1$, that space is $\C\sigma$.
-    Every trace-one adjoint fixed matrix is therefore $\sigma$.
-    Preparation on the full stationary support yields an irreducible unital
-    tensor $C$ with faithful adjoint stationary matrix $K^\dagger\sigma K$;
-    the strict spectral bound makes $C$ normal.
-    Put $P=KK^\dagger$ and $R^i=(\Id-P)B^i(\Id-P)$.
-    Stationarity gives $PB^i(\Id-P)=0$, hence
-    $\ket{V^{(N)}(B)}=\ket{V^{(N)}(C)}+\ket{V^{(N)}(R)}$ for every $N>0$.
-    The complementary-corner spectral estimate gives
-    $\|\ket{V^{(N)}(R)}\|\to0$.
-    Identification after removal of this vanishing remainder gives
-    $D=E$ and the asserted bond gauge and scalar.
+    \uses{thm:spc_aux_adjoint_fixed_dimension,thm:spc_aux_stationary_support_preparation,thm:spc_aux_stationary_support_normality,thm:spc_aux_supported_periodic_split,thm:spt_compact_transient_mpv_decay,thm:spc_aux_retained_dimension_gauge, thm:spt_compact_transient_corner_spectrum}
+    By trace duality the adjoint fixed space is $\C\sigma$, so $C$ is normal and has a faithful stationary matrix by
+    Lemmas~\ref{thm:spc_aux_stationary_support_preparation} and~\ref{thm:spc_aux_stationary_support_normality}. With
+    $P=KK^\dagger$ and $R^i=(\Id-P)B^i(\Id-P)$, stationarity gives $PB^i(\Id-P)=0$, so
+    $\ket{V^{(N)}(B)}=\ket{V^{(N)}(C)}+\ket{V^{(N)}(R)}$ for $N>0$, and $\|\ket{V^{(N)}(R)}\|\to0$ by
+    Lemma~\ref{thm:spt_compact_transient_corner_spectrum}. Apply Lemma~\ref{thm:spc_aux_retained_dimension_gauge}.
 \end{proof}
 
 \subsection{Propagation on finite periodic chains}
@@ -604,12 +533,8 @@ arbitrary finite set of sites in~\cite[``Local commutator recursion'' and
     with a constant supplied by the physical path.
 \end{lemma}
 \begin{proof}\leanok
-    The least energies in the gap condition and the unique-ground-line
-    condition agree: each is at most the other. Thus every eigenvalue is
-    either the ground energy or at least $\Delta$ above it, and the ground
-    eigenspace is $\mathbb C\psi_N$. Apply the Gaussian spectral estimate
-    to obtain (\ref{eq:spt_gaussian_excited_ground}). For centered $W$,
-    $W\psi_N$ is orthogonal to that whole line; the commutator estimate gives
+    The ground eigenspace is $\mathbb C\psi_N$ and every other eigenvalue at least $\Delta$ higher. The Gaussian spectral estimate gives
+    (\ref{eq:spt_gaussian_excited_ground}), and, as $W\psi_N\perp\psi_N$ for centered $W$, the commutator estimate
     (\ref{eq:spt_gaussian_centered_ground}).
 \end{proof}
 
@@ -658,11 +583,8 @@ gives ordinary exponential clustering.
     where $q,T>0$, $a\ge0$, $h=q/\Delta^2$, and $v=8e^a$.
 \end{lemma}
 \begin{proof}\leanok
-    The physical gap supplies the full ground line and the common
-    spectral gap, and the finite-ring propagation estimate the time
-    increment. Center the first observable at the
-    nonzero periodic MPS vector, preserve its support, and divide the
-    preceding estimate by the squared vector norm.
+    Center the first observable at $\psi_N$, which keeps its support, and divide the preceding estimate, with the finite-ring propagation
+    estimate, by $\|\psi_N\|^2$.
 \end{proof}
 
 \begin{lemma}[Ordinary connected exponential clustering along the physical path]
@@ -703,12 +625,8 @@ gives ordinary exponential clustering.
     scalar normalizations may differ.
 \end{lemma}
 \begin{proof}\leanok
-    Equal spans differ by an invertible scalar, including when
-    both vectors vanish. It cancels with its complex conjugate in
-    the ratio defining the normalized expectation, hence in the three
-    expectations of the connected correlator, whose centered form
-    is~\cite[``Centering an observable at an unnormalized
-        vector'']{QICLean2026Blueprint}.
+    The vectors differ by a nonzero scalar, which cancels in every normalized expectation, hence in the connected
+    correlator~\cite[``Centering an observable at an unnormalized vector'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Physical clustering for the actual two-window correlator]
@@ -735,10 +653,8 @@ gives ordinary exponential clustering.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The two windows have at least $t$ sites between them in both cyclic
-    directions, so their shortest-path distance is greater than $t$.
-    Window embeddings are contractive and the first support has at most
-    $L$ sites. Apply physical clustering and the preceding ray identity.
+    The windows have distance greater than $t$ in both cyclic directions, and their embeddings are contractive. Apply physical
+    clustering and Lemma~\ref{lem:spt_positive_ray_expectations}.
 \end{proof}
 
 \begin{lemma}[Actual finite-ring correlations converge to the limiting contraction]
@@ -759,12 +675,8 @@ gives ordinary exponential clustering.
     transfer eigenvalue different from one by $r$.
 \end{lemma}
 \begin{proof}\leanok
-    Block injectivity gives pointwise primitivity, so some $s<1$ bounds
-    the transfer eigenvalues different from one. For $s<r<1$, the powers of
-    the complementary transfer operator decay at the rate $r$, and the exact
-    finite-ring contraction formula shows that the correlator differs from
-    the limiting contraction by at most $Cr^n$. Pass the finite bound through
-    the norm limit and use the transfer eigenvalue observables.
+    By primitivity some $s<1$ bounds the transfer eigenvalues different from one. For $s<r<1$ the correlator is within $Cr^n$ of the
+    limiting contraction. The transfer eigenvalue observables give the last claim.
 \end{proof}
 
 \begin{lemma}[A common transfer bound for trace-preserving representatives]
@@ -780,9 +692,8 @@ gives ordinary exponential clustering.
     at most $r$.
 \end{lemma}
 \begin{proof}\leanok
-    Take $r=e^{-\kappa}$ from the physical window bound. For each pair
-    of observables the estimate holds for all return lengths $n\ge t$.
-    Pass to the limiting contraction and then to the transfer spectrum.
+    Take $r=e^{-\kappa}$ from Lemma~\ref{cor:spt_physical_window_clustering}, which holds for all $n\ge t$, and pass to the limit
+    by Lemma~\ref{lem:spt_actual_finite_ring_correlation_limit}.
 \end{proof}
 
 \begin{lemma}[An actual trace-preserving gauge with faithful fixed density]
@@ -801,18 +712,13 @@ gives ordinary exponential clustering.
     density.
 \end{lemma}
 \begin{proof}\leanok
-    Primitive Perron--Frobenius theory supplies the positive-definite
-    stationary density, which is normalized by its positive trace.
-    For the gauge, derive the faithful adjoint fixed point $\Lambda$ of
-    the unital transfer map and set
-    $B^i=\Lambda^{1/2}A^i\Lambda^{-1/2}$.
-    The adjoint fixed-point identity gives trace preservation:
+    For the stationary density use Perron--Frobenius theory. For unital $A$ let $\Lambda$ be the faithful adjoint fixed point and
+    $B^i=\Lambda^{1/2}A^i\Lambda^{-1/2}$:
     \begin{tnmath}
         \[ \tn{ ( & B \\ & \bar B } = \tn{ (\Lambda & A & \Lambda^{-1/2} \\ & \bar A & \bar\Lambda^{-1/2} }
             = \tn{ (\Lambda & \Lambda^{-1/2} \\ & \bar\Lambda^{-1/2} } = \tn{ ( } \]
     \end{tnmath}
-    Bond conjugation preserves injectivity, the periodic vectors, and
-    the transfer spectrum.
+    Bond conjugation preserves injectivity, periodic vectors and transfer spectrum.
 \end{proof}
 
 \begin{lemma}[A common unital transfer bound from the physical gap]
@@ -828,9 +734,8 @@ gives ordinary exponential clustering.
     family on the path.
 \end{lemma}
 \begin{proof}\leanok
-    Derive a trace-preserving gauge and its faithful fixed density.
-    Apply the preceding physical transfer bound at blocking length one,
-    and transport the spectrum back through the bond gauge.
+    Apply Lemma~\ref{thm:spt_physical_gap_tp_transfer_bound} at blocking length one to the gauge of
+    Lemma~\ref{lem:spt_injective_tp_gauge}, which preserves the spectrum.
 \end{proof}
 
 \begin{lemma}[Transfer spectral rate from limiting correlations]
@@ -863,9 +768,7 @@ gives ordinary exponential clustering.
     one.
 \end{lemma}
 \begin{proof}\leanok
-    A positive unital map has no nontrivial Jordan block on the unit circle.
-    Hence its generalized fixed space is its fixed space, and the algebraic
-    multiplicity equals that space's dimension.
+    A positive unital map has no nontrivial Jordan block on the unit circle, so the two multiplicities agree.
 \end{proof}
 
 \begin{lemma}[Uniqueness of a normalized adjoint stationary matrix]

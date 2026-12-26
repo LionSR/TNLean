@@ -38,11 +38,8 @@ By Lemma~\ref{thm:peps_open_region_cut}, with heavy lines for the crossing bonds
 
 \begin{proof}\leanok
     \uses{thm:peps_region_ground_space_slice}
-    The identity $\rho_R=M_RM_R^\dagger$ gives positivity and
-    $\operatorname{ran}\rho_R\subseteq\operatorname{ran}M_R$.
-    The two operators have the same rank, so these ranges are equal.
-    Each column of $M_R$ is a local slice of $\psi$ and lies in
-    $\mathcal G_R$. Their span therefore lies in $\mathcal G_R$.
+    $\rho_R=M_RM_R^\dagger$ has the range of $M_R$, whose columns are local slices of $\psi$ and lie in
+    $\mathcal G_R$.
 \end{proof}
 
 \begin{lemma}[Parent interactions annihilate the local density]%
@@ -113,13 +110,12 @@ By Lemma~\ref{thm:peps_open_region_cut}, with heavy lines for the crossing bonds
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_open_region_cut}
-    The polar decomposition on both sides of the picture of $\rho_R$ gives the first equation:
+    By polar decomposition on both sides
     \begin{tnmath}
         \[ \rho_R = \tn[bond[heavy]]{ T_R : up[heavy], right & T_{R^c} : down[heavy], left \\ \bar T_R : down[heavy], right & \bar T_{R^c} : up[heavy], left }
             = \tn[bond[heavy]]{ U : up[heavy], right & {|a|} & T_{R^c} : down[heavy], left \\ \bar U : down[heavy], right & {|\bar a|} & \bar T_{R^c} : up[heavy], left } = U\sigma_{\partial R}U^\dagger. \]
     \end{tnmath}
-    The others follow from $\Pi|a|=|a|=|a|\Pi$ and the fact that $XY$ and
-    $YX$ have the same nonzero eigenvalues.
+    The rest follows from $\Pi|a|=|a|=|a|\Pi$, as $XY$ and $YX$ have the same nonzero eigenvalues.
 \end{proof}
 
 \begin{theorem}[Symmetries of the boundary density]
@@ -134,8 +130,8 @@ By Lemma~\ref{thm:peps_open_region_cut}, with heavy lines for the crossing bonds
     unitary and $uU=Uw$. It is not asserted that $w$ is a product over the bonds.
 \end{theorem}
 \begin{proof}\leanok
-    The invariance of the state gives $u\rho_R=\rho_Ru$, and by Theorem~\ref{thm:peps_bulk_boundary}
-    $w\sigma_{\partial R}=U^\dagger u\rho_RU=U^\dagger\rho_RuU=\sigma_{\partial R}w$.
-    If $b$ is injective, the columns of $a$ are combinations of those of $ab^T$, whose span is
-    invariant under $u$. So $UU^\dagger uU=uU$, and $w^\dagger w=U^\dagger U=1$ for injective $a$.
+    As $u\rho_R=\rho_Ru$, Theorem~\ref{thm:peps_bulk_boundary} gives
+    $w\sigma_{\partial R}=U^\dagger u\rho_RU=U^\dagger\rho_RuU=\sigma_{\partial R}w$. If $b$ is injective, $a$
+    has the column span of $ab^T$, which $u$ preserves, so $UU^\dagger uU=uU$; for injective $a$,
+    $w^\dagger w=U^\dagger U=1$.
 \end{proof}

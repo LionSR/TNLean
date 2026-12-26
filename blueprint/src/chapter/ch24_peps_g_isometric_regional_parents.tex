@@ -73,14 +73,10 @@ $\C^{G^{\operatorname{Inc}(v)}}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_coordinate_projector,thm:peps_projection_range_unique}
-    The first two identities and the identification with the orthogonal projection on $\ell^2(I)$ are part of
-    Definition~\ref{def:peps_coordinate_projector}. A vector orthogonal to $S$ lies in the
-    kernel of this projection; for $S_1\perp S_2$ the range $S_2$ of $\Pi_{S_2}$ lies in $S_1^\perp$, hence
-    $\Pi_{S_1}\Pi_{S_2}=0$. The
-    orthogonal decomposition of $\ell^2(I)$ gives $\Pi_S=\Id-P_{S^\perp}$.
-    An endomorphism whose $\ell^2(I)$ conjugate is a
-    symmetric projection has a self-adjoint idempotent coordinate matrix; if
-    its range is $S$, this is $\Pi_S$ by Lemma~\ref{thm:peps_projection_range_unique}.
+    The first identities are part of Definition~\ref{def:peps_coordinate_projector}. As $\Pi_S$ annihilates $S^\perp$ and
+    $S_2\subseteq S_1^\perp$, $\Pi_{S_1}\Pi_{S_2}=0$; the decomposition of $\ell^2(I)$ gives $\Pi_S=\Id-P_{S^\perp}$. An
+    endomorphism with range $S$ and a symmetric projection as conjugate has a self-adjoint idempotent matrix, so it is
+    $\Pi_S$ by Lemma~\ref{thm:peps_projection_range_unique}.
 \end{proof}
 
 \begin{definition}[Extension of regional operators]%
@@ -134,18 +130,16 @@ In the next lemma the region is $X$, as in the patch notation below.
     uses the relabelled bases; equivalently, $E_V(\widehat K_X\xi)=\widehat{K'}_XE_V\xi$.
     Regions, alphabets and site sets may be empty.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:peps_regional_operator_extension}
-    $E_V=E_X\otimes E_C$ and $E_CE_C^*=\Id$ give (\ref{eq:peps_lift_basis_relabelling}). In the partial trace,
-    $E_C$ permutes the summed index on $C$: with $\xi$ written as a matrix from $C$ to $X$,
+    $E_V=E_X\otimes E_C$ and $E_CE_C^*=\Id$ give (\ref{eq:peps_lift_basis_relabelling}). In the partial trace $E_C$ permutes
+    the summed index: with $\xi$ as a matrix from $C$ to $X$ and the
+    \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L80-L99}{conventions}
+    of the patch problem,
     \begin{tnmath}
         \[ \tn[gap=1]{ E_X : left=X & \xi & E_C^{\mathsf T} & \overline{E_C} & \xi^* & E_X^* : right=X \\ C : above \wire E_C^{\mathsf T}, \overline{E_C} }
-            = \tn[gap=1]{ E_X : left=X & \xi & \xi^* & E_X^* : right=X \\ C : above \wire \xi, \xi^* }\,, \]
+            = \tn[gap=1]{ E_X : left=X & \xi & \xi^* & E_X^* : right=X \\ C : above \wire \xi, \xi^* }\,. \]
     \end{tnmath}
-    giving (\ref{eq:peps_marginal_basis_relabelling}) for the same vector $\xi$ under the
-    \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L80-L99}{identity-extension and partial-trace conventions}
-    of the regularized patch problem.
 \end{proof}
 
 \begin{lemma}[Algebra and slices of regional extensions]%
@@ -230,11 +224,8 @@ In the next lemma the region is $X$, as in the patch notation below.
     $K=0$). Moreover, $\forall v\in R,\ F_v\ne0\Longrightarrow F_R\ne0$.
 \end{lemma}
 \begin{proof}\leanok
-    Splitting the entry product over $R$ and $V\setminus R$ gives
-    (\ref{eq:peps_product_split}), and tensoring $HF_R=F_RK$ with
-    $F_{V\setminus R}$ gives $\widehat H_RF_V=F_V\widehat K_R$.
-    Cancelling a nonzero entry $L_{ij}$ from $M_{ab}L_{ij}=0$ gives $M=0$, and
-    multiplying one nonzero entry from each $F_v$ gives $F_R\ne0$.
+    Split the entry product over $R$ and $V\setminus R$, and tensor $HF_R=F_RK$ with $F_{V\setminus R}$. If $L_{ij}\ne0$,
+    $M_{ab}L_{ij}=0$ gives $M=0$. Nonzero entries of the $F_v$ multiply to one of $F_R$.
 \end{proof}
 
 \begin{lemma}[Products of commuting orthogonal projectors]%

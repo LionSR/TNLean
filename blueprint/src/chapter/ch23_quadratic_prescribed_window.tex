@@ -21,16 +21,14 @@
     column space. Between two minimal bonds, the matrix of physical
     slicing in these bases is the site matrix of the representation.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The coefficient matrix factors through the prefix and the suffix,
+\begin{proof}\leanok
+    The coefficient matrix factors as
     \begin{tnmath}
         \[ \tn[left=none, right=none]{ [ B^{[0]} : mps, blue & \cdots & B^{[k-1]} : mps, blue ] & [ B^{[k]} : mps, blue & \cdots & B^{[N-1]} : mps, blue ] \\
                 k : cut \on (3.5,.4)..(3.5,1.6) }. \]
     \end{tnmath}
-    Its rank equals the bond dimension, so the prefix columns are independent, and by
-    equality of dimensions they span the column space. The recursion of the prefixes
-    gives the site matrices.
+    Its rank is the bond dimension, so the prefix columns are a basis of the column space; their recursion gives
+    the site matrices.
 \end{proof}
 
 \begin{lemma}[Derived Perron normalization inside the same physical window]
@@ -51,16 +49,14 @@
     quadratic solution. A nonzero state of positive length
     supplies the nonzero letter.
 \end{lemma}
-\begin{proof}
-    \leanok
-    C1 gives irreducibility, also for $L_0=0$, and Perron normalization gives $B$, $X$ and
-    $\zeta$. If $Y_j,Z_j$ are the
-    physical basis comparison matrices, set
+\begin{proof}\leanok
+    C1 gives irreducibility, also for $L_0=0$; use Perron normalization. With the comparison matrices $Y_j,Z_j$ of
+    the physical bases set
     \begin{tnmath}
         \[ \tn{ \widehat Y_j \\ } := \zeta^{-j}\,\tn{ X & Y_j \\ - & }, \qquad\qquad
             \tn{ \widehat Z_j \\ } := \zeta^{j+1}\,\tn{ Z_j & X^{-1} \\ & - }. \]
     \end{tnmath}
-    The gauges and scalars cancel in the inverse equations, and at a site
+    The gauges cancel in the inverse equations, and
     \begin{tnmath}
         \[ \tn{ \widehat Y_j & A^{[j]} & \widehat Z_j \\ & & } = \zeta\;\tn{ X & Y_j & A^{[j]} & Z_j & X^{-1} \\ - & & & & - }
             = \zeta\;\tn{ X & A & X^{-1} \\ - & - & - } = \tn{ B \\ - }. \]
@@ -86,13 +82,9 @@
     $D^2$, and the site matrices of $B$ in this window, with bond spaces identified with
     $\C^D\otimes\C^D$, admit a solution of the quadratic system.
 \end{lemma}
-\begin{proof}
-    \leanok
-    At each window cut, C1 forces physical rank $D^2$, which is
-    at most the bond dimension, which is at most $D^2$.
-    Hence the bond is minimal. By Lemma~\ref{lem:quadratic_prescribed_prefix_basis} the
-    prefix columns of $B$ are a basis of the cut space, and the site matrices are the
-    slicing matrices in these bases. Apply
+\begin{proof}\leanok
+    By C1 the window cuts have physical rank $D^2$, so the bonds are minimal, and by
+    Lemma~\ref{lem:quadratic_prescribed_prefix_basis} the site matrices of $B$ are slicing matrices. Apply
     Lemma~\ref{lem:quadratic_perron_normalization}.
 \end{proof}
 
@@ -124,14 +116,10 @@
     rank, and the represented vector is nonzero. Replacing the common upper bound by
     another one changes no bond space, site matrix or coefficient.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The two equations give the Gram matrices by induction from the two scalar
-    boundaries. Since $\Lambda_j>0$, the prefix columns are independent.
-    If the physical coefficient matrix is $M=FG$, then
-    $GG^\dagger=I$ gives $MG^\dagger=F$, so the physical
-    rank equals the bond dimension. At the last bond $\Lambda_N>0$ is the squared norm
-    of the represented vector.
+\begin{proof}\leanok
+    The Gram matrices follow by induction from the boundaries. In $M=FG$ the columns of $F$ are independent, as
+    $\Lambda_j>0$, and $GG^\dagger=I$ gives $MG^\dagger=F$: the physical rank is the bond dimension. The squared
+    norm of the vector is $\Lambda_N>0$.
 \end{proof}
 
 \begin{lemma}[Quadratic existence for the original canonical OBC window]
@@ -149,11 +137,9 @@
     $N>2L_0+D^4$. Its window admits a solution of the
     quadratic system.
 \end{lemma}
-\begin{proof}
-    \leanok
-    By Lemma~\ref{lem:quadratic_canonical_obc_physical_ranks} the bond dimensions
-    are the physical cut ranks and the state is nonzero. Opening the ring of $A$ at a
-    cut leaves two bonds, so these ranks are at most $D^2$. Apply
+\begin{proof}\leanok
+    By Lemma~\ref{lem:quadratic_canonical_obc_physical_ranks} the state is nonzero and the bond dimensions are the
+    physical cut ranks, at most $D^2$, as a cut of the ring opens two bonds. Apply
     Lemma~\ref{lem:quadratic_prescribed_obc_window_solution}.
 \end{proof}
 
@@ -170,16 +156,11 @@
     condition C1. Then the words of some length $\ell$ with
     $1\le\ell\le D^4-2$ in $A$ span $\MN{D}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pgvwc07_c1_longer_lengths}
-    If the letters spanned a space of dimension at most one,
-    every word of length $n$ would be a multiple of the $n$th power of a
-    single matrix, and no word span could be the $D^2$-dimensional
-    algebra $\MN{D}$. So the letters span a space of dimension $d'\ge2$. In particular
-    some letter is nonzero, so condition C1 holds at a positive length by
-    Lemma~\ref{lem:pgvwc07_c1_longer_lengths}, and the quantum Wielandt inequality bounds the
-    least such length by $(D^2-d'+1)D^2\le D^4-D^2\le D^4-2$.
+    The letters span a space of dimension $d'\ge2$; otherwise all words of one length would be multiples of one
+    matrix. C1 holds at a positive length (Lemma~\ref{lem:pgvwc07_c1_longer_lengths}), and the quantum Wielandt
+    inequality bounds the least one by $(D^2-d'+1)D^2\le D^4-D^2\le D^4-2$.
 \end{proof}
 
 \begin{lemma}[Invertibility of the left endpoint gauge]
@@ -205,24 +186,18 @@
     words of some length $1\le\ell\le m-2$ in $A$ span $\MN{D}$, then $G_0$
     is invertible.
 \end{lemma}
-\begin{proof}
-    \leanok
-    By induction on the word, cancelling
-    $H_aG_{a+1}=\Id$ between consecutive letters:
+\begin{proof}\leanok
+    The factors $H_aG_{a+1}=\Id$ cancel:
     \begin{tnmath}
         \[ \tn{ B & B \\ - & - } = \tn{ G_a & A & H_a & G_{a+1} & A & H_{a+1} \\ & - & & & - & }
             = \tn{ G_a & A & A & H_{a+1} \\ & - & - & }. \]
     \end{tnmath}
-    Choose $c_w$ with
-    $\sum_wc_wA_w=\Id$ over the words of length $\ell$ and put
-    $X=\sum_wc_wB_w$. Placing these words at the sites $1,\ldots,\ell$ and
-    at the sites $0,\ldots,\ell-1$ gives
+    With $\sum_wc_wA_w=\Id$ over $|w|=\ell$ and $X=\sum_wc_wB_w$, at the sites $1,\ldots,\ell$ and
+    $0,\ldots,\ell-1$,
     \begin{tnmath}
         \[ \tn{ X \\ - } = \tn{ G_1 & H_\ell \\ & } = \tn{ G_0 & H_{\ell-1} \\ & }. \]
     \end{tnmath}
-    Both $G_1$ and $H_\ell$ have
-    one-sided inverses by (\ref{eq:quadratic_gauged_endpoint_inverse}),
-    since $\ell+1\le m-1$, so $G_0H_{\ell-1}$ is invertible and so is $G_0$.
+    By (\ref{eq:quadratic_gauged_endpoint_inverse}) $G_1$ and $H_\ell$ are invertible, since $\ell+1\le m-1$.
 \end{proof}
 
 \begin{lemma}[The complete chain for an arbitrary solution]
@@ -243,20 +218,12 @@
     quadratic system over this window has such an intertwiner between its
     tensor and $A$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Each $H_j$ is nonzero, since otherwise every $B_i$ would vanish. The
-    matrices $G_0^{-1},H_0,\ldots,H_{D^4-1}$ at the $D^4+1$ cuts satisfy
-    the chain relations, the first from
-    (\ref{eq:quadratic_gauged_endpoint_system}) at $j=0$ and the others from
-    $H_jG_{j+1}=\Id$, so Lemma~\ref{lem:pgvwc07_complete_chain_intertwiner}
-    applies. For the physical window, write the window matrices as
-    $P_j^{-1}(A_i\otimes\Id)P_{j+1}$ by
-    Lemma~\ref{lem:quadratic_actual_physical_window_solution} and put
-    $G_j=Y_jP_j^{-1}$ and $H_j=P_{j+1}Z_j$ for a solution $(B,Y_j,Z_j)$.
-    The normalization equation makes some $B_i$ nonzero. If $D\ge2$,
-    Lemmas~\ref{lem:quadratic_window_spanning_length}
-    and~\ref{lem:quadratic_gauged_endpoint} make $G_0$ invertible. If $D=1$,
-    the gauge equation at the single site expresses a nonzero $B_i$ through
-    the scalar $G_0$, which is therefore invertible.
+\begin{proof}\leanok
+    Every $H_j\ne0$, since some $B_i\ne0$. The matrices $G_0^{-1},H_0,\ldots,H_{D^4-1}$ satisfy the hypotheses of
+    Lemma~\ref{lem:pgvwc07_complete_chain_intertwiner}, by (\ref{eq:quadratic_gauged_endpoint_system}) at $j=0$ and
+    $H_jG_{j+1}=\Id$. The physical window matrices are $P_j^{-1}(A_i\otimes\Id)P_{j+1}$
+    (Lemma~\ref{lem:quadratic_actual_physical_window_solution}); for a solution $(B,Y_j,Z_j)$, where some
+    $B_i\ne0$ by normalization, put $G_j=Y_jP_j^{-1}$ and $H_j=P_{j+1}Z_j$. Then $G_0$ is invertible, for $D\ge2$
+    by Lemmas~\ref{lem:quadratic_window_spanning_length} and~\ref{lem:quadratic_gauged_endpoint}, for $D=1$ as a
+    factor of $B_i\ne0$.
 \end{proof}

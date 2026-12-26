@@ -77,9 +77,8 @@ outer sample.
 \end{lemma}
 
 \begin{proof}\leanok
-    With a nonempty outer sample the tags are the pairs $(j,\ell)$ and $P_{c,h}=\Pi$; with an
-    empty one $P_{c,h}=\id$. Translation preserves sup-norm
-    distances and shifts each integer site position $p_x$ to $p_x-(1/2,1/2)$.
+    A nonempty outer sample has the pairs $(j,\ell)$ as tags and $P_{c,h}=\Pi$; otherwise $P_{c,h}=\id$. Translation preserves
+    distances.
 \end{proof}
 
 \begin{definition}[Canonical tag holder and the frame of a guide]
@@ -120,8 +119,7 @@ outer sample.
 
 \begin{proof}\leanok
     \uses{def:peps_guide_frame}
-    The initial site owners $\varpi(g(p_x))$ agree, and the lists of holes agree term by term because every
-    $c\in V$ receives the same patch $P_c=P'_c$ and canonical tag holder.
+    The initial owners $\varpi(g(p_x))$ agree, and each $c\in V$ has the same patch $P_c=P'_c$ and canonical tag holder.
 \end{proof}
 
 \begin{lemma}[Canonical tag holders]
@@ -139,8 +137,8 @@ outer sample.
 \end{lemma}
 
 \begin{proof}\leanok
-    A true vertex has an incident label other than $\ast$, so the set
-    of non-placeholder incident labels is nonempty and has an element of least rank; this set depends only on the incident labels at $c$.
+    The non-placeholder labels at a true vertex form a nonempty set, determined by the incident labels; take the one of least
+    rank.
 \end{proof}
 
 \begin{lemma}[Reference vectors of guide frames]
@@ -170,10 +168,9 @@ outer sample.
 \end{lemma}
 
 \begin{proof}\leanok
-    Disjoint closed outer squares have disjoint site samples by Definition~\ref{def:peps_frame_square_patch}. The norm bound is
-    Lemma~\ref{thm:peps_frame_norm} with $r=\lvert V\rvert$.
-    Every cell center $(i+\tfrac12,j+\tfrac12)$ is at sup distance at least $\tfrac12>2h_c$ from every $c\in\Z^2$, so at $n=1$ the outer samples are empty and every hole projector is
-    $\id$.
+    Disjointness is Definition~\ref{def:peps_frame_square_patch}, the bound Lemma~\ref{thm:peps_frame_norm} with
+    $r=\lvert V\rvert$. At $n=1$ the outer samples are empty, as cell centers $(i+\tfrac12,j+\tfrac12)$ have sup distance at least
+    $\tfrac12>2h_c$ from every $c\in\Z^2$.
 \end{proof}
 
 \begin{lemma}[Sites separated from the holes of a guide]
@@ -222,7 +219,10 @@ outer sample.
 \end{lemma}
 
 \begin{proof}\leanok
-    A site $x$ lies in a sampled square $Q^\pm(c,h)$ if and only if $p_x\in Q^\pm(c,h)$, and by Lemma~\ref{lem:peps_guide_frame_tags} matching incident labels on $V_{\rm unt}$ give matching canonical tag holders, so (i)--(v) imply conditions (1)--(4) of Definition~\ref{def:peps_frame_rewrite_data}. While Definition~\ref{def:peps_frame_rewrite_data} lists $V_{\rm unt}$ first and Definition~\ref{def:peps_guide_frame} orders $V_{\rm unt}\cup V_{\rm old}$ and $V_{\rm unt}\cup V_{\rm new}$ in a fixed center order, the two listings are intertwined by tag-register permutations that preserve norms and carry one reference vector to the other; composing with Lemma~\ref{thm:peps_frame_small_rewrite_gate_sources} yields the circuit.
+    A site $x$ lies in $Q^\pm(c,h)$ if and only if $p_x$ does, and the tag holders on $V_{\rm unt}$ agree
+    (Lemma~\ref{lem:peps_guide_frame_tags}), so (i)--(v) imply (1)--(4). Norm-preserving permutations of the tag registers relate
+    the orders of holes, and the reference vectors, in Definitions~\ref{def:peps_frame_rewrite_data}
+    and~\ref{def:peps_guide_frame}. Use Lemma~\ref{thm:peps_frame_small_rewrite_gate_sources}.
 \end{proof}
 
 \begin{lemma}[Tags and projector error of an adaptive patch]
@@ -240,8 +240,8 @@ outer sample.
 \end{lemma}
 
 \begin{proof}\leanok
-    Lemma~\ref{lem:peps_adaptive_patch_supply} gives error at most $L^{-60}$ and tag count at most $\max\{1,CL^c\}\le C'L^{c'}$. A patch with empty outer sample has one identity tag; if a patch with nonempty outer sample had no
-    tag, then $\Pi=0$ and $\lVert(\id-\Pi)\Omega\rVert=\lVert\Omega\rVert=1>L^{-60}$, a contradiction.
+    Lemma~\ref{lem:peps_adaptive_patch_supply} gives the error and at most $\max\{1,CL^c\}\le C'L^{c'}$ tags. A nonempty outer
+    sample without tags would give $\Pi=0$ and error $\lVert\Omega\rVert=1>L^{-60}$; an empty one has one tag.
 \end{proof}
 
 \begin{lemma}[Direct repaintings, resizes and point treatments as small-patch rewrites]
@@ -288,14 +288,11 @@ outer sample.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_dyadic_sampled_guides}, readings of two guides differ only in the closure of the set where the
-    guides differ, so the owner changes only on the closed block $S$ in item~1, and only within $t$ of $Q_0$ for a point treatment; it does not change in item~2.
-    All three items are local rewrites: item~1 has $B=S$ and $(\rho,\rho_1,\rho_2)=(2r,0,n)$, and item~2 has $B$ the resized corner and
-    $(\rho,\rho_1,\rho_2)=(2R,0,N)$. For a local rewrite the net covers the points within $\rho$ of $B$, which contain the
-    outer squares of the affected holes. Each outer patch square lies within $\rho+3u$ of $B$,
-    while every untouched hole is at distance at least $\rho_2$, ensuring disjointness from untouched outer holes. The two-owner condition applies because
-    every hole center near the event belongs to the frame, and any
-    point within $n$ of $S$ lies in one of the nine surrounding blocks by Lemma~\ref{thm:peps_dyadic_block_index_near}.
+    Items~1 and~2 are local rewrites, with $(\rho,\rho_1,\rho_2)=(2r,0,n)$ for $B=S$ and $(2R,0,N)$ for $B$ the resized corner,
+    as readings of two guides differ only in the closure of the set where the guides do
+    (Lemma~\ref{lem:peps_dyadic_sampled_guides}). The net covers the points within $\rho$ of $B$, hence the affected outer squares;
+    its outer patch squares, within $\rho+3u$ of $B$, miss the untouched holes. For the nine blocks use
+    Lemma~\ref{thm:peps_dyadic_block_index_near}.
 \end{proof}
 
 \begin{lemma}[The constants of the protocol and the separations of its steps]
@@ -353,8 +350,8 @@ outer sample.
 \end{lemma}
 
 \begin{proof}\leanok
-    Every true vertex of the reading is a true vertex of the guide, hence a grid
-    corner $(na,nb)$. Outside $0\le a,b\le M+1$, the surrounding blocks all lie outside the root square and carry only $\ast$.
+    A true vertex of the reading is one of the guide, hence a grid corner $(na,nb)$. Outside $0\le a,b\le M+1$ it sees
+    only~$\ast$.
 \end{proof}
 
 \begin{lemma}[True vertices of a temporary guide]
@@ -384,12 +381,10 @@ outer sample.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_dyadic_temporary_holes}, every true vertex is a grid
-    corner or lies in the rim pattern of a mark. Outside the $n/2$-neighbourhood of $S$, an unmodified guide agrees with
-    the starting guide or the uniform auxiliary label, so grid corners outside $0\le a,b\le M+1$ see only $\ast$ and the homogenizing label (at most two labels) and are not true vertices. Distinct grid
-    corners are at distance at least $n$, so any rim point of another mark lies at
-    distance at least $n-t>t$ from $Q_0$. Outside the closed square of
-    radius $t$ about $Q_0$, the two homogenized guides and hence their local readings coincide.
+    By Lemma~\ref{thm:peps_dyadic_temporary_holes}, true vertices are grid corners or rim points of marks. Beyond distance $n/2$
+    from $S$ an unmodified guide is the starting guide or one label, so corners outside $0\le a,b\le M+1$ see only $\ast$ and the
+    homogenizing label. For~2, rim points of other marks are at least $n-t>t$ from $Q_0$. For~3, the two guides coincide outside the closed square of
+    radius $t$ about $Q_0$.
 \end{proof}
 
 \begin{lemma}[Resizes and point treatments as one gate]
@@ -424,10 +419,10 @@ outer sample.
 \end{lemma}
 
 \begin{proof}\leanok
-    Lemma~\ref{thm:peps_guide_frame_rewrite_events} verifies the plane conditions of
-    Lemma~\ref{thm:peps_guide_frame_rewrite}. A resize has one affected hole per frame and
-    at most $9$ specified parties; a point treatment has at most $53$ affected holes within $t$ of the mark by
-    Lemma~\ref{lem:peps_treated_true_vertices}. Item~2 follows from Lemma~\ref{lem:peps_dyadic_active_labels} and Lemma~\ref{thm:peps_dyadic_block_index_near}; since $t+2r+3u<n$, all owners within $t+2r+3u$ of the mark and tag holders within $t$ of it belong to the ten specified parties.
+    The conditions of Lemma~\ref{thm:peps_guide_frame_rewrite} hold by Lemma~\ref{thm:peps_guide_frame_rewrite_events}: a resize
+    has one affected hole per frame and at most $9$ parties, a point treatment at most $53$ affected holes
+    (Lemma~\ref{lem:peps_treated_true_vertices}). Item~2, by Lemmas~\ref{lem:peps_dyadic_active_labels}
+    and~\ref{thm:peps_dyadic_block_index_near}, covers the owners and tag holders near the mark, as $t+2r+3u<n$.
 \end{proof}
 
 \begin{lemma}[An explicit footprint ratio near a mark]
@@ -460,27 +455,17 @@ outer sample.
 \end{lemma}
 
 \begin{proof}\leanok
-    Near the mark a template is constant along the rays from the mark, and
-    its walls lie on lines with normals $(\pm\theta,1000)$ and
-    $(1000,\pm\theta)$, where $\theta$ is an integer with $|\theta|\le8$. Such a
-    guide is locally constant off the lines through the mark with these
-    normals. One of four isometries, each exchanging or reversing the
-    coordinate axes, carries a given point into the cone $|y|\le x$. There the
-    guide is a function of the slope $y/x$, and the wall slopes are multiples
-    of $1/1000$. Let three points of a footprint of radius at most $\nu_2$
-    carry three labels. Move them by the displacement, by less than $\nu_2$,
-    off every wall direction. The moved points are pairwise within $2\nu_2$
-    of each other. If they lie at distance at least $\rho$ from the mark with
-    $3001\cdot2\nu_2<\rho$, their slopes lie in a window of length less than
-    $1/1000$, which contains at most one wall slope, so they carry at most two
-    labels. If the mark is not treated, it is a true vertex, so the footprint
-    points lie at distance at least $\epsilon_0$ from it and $\rho=\epsilon_0-\nu_2$
-    applies. If the mark is treated and no moved point lies in the treated
-    square, then $\rho=1$ applies. If exactly one lies in the treated square,
-    the other two labels are separated by one wall. That wall meets the rim of
-    the square at a point within $10\nu_2$ of a moved point, and this point is a
-    true vertex. The corresponding footprint point lies within
-    $11\nu_2<\epsilon_0$ of it, and so in its hole.
+    Near the mark a template is constant along rays, with walls of normals $(\pm\theta,1000)$ and $(1000,\pm\theta)$ for
+    integers $|\theta|\le8$. After exchanging or reversing axes $|y|\le x$, and the label is a function of the slope $y/x$ that
+    jumps only in $\tfrac1{1000}\Z$.
+
+    Suppose that three points of a footprint, outside the holes, carry three labels. After the displacement they are pairwise
+    within $2\nu_2$. At distance more than $3001\cdot2\nu_2$ from the mark their slopes would lie in a window shorter than
+    $1/1000$, with one jump at most. An untreated mark has a hole, so this excludes it.
+
+    If the mark is treated, exactly one of the points thus lies in the treated square. A wall separates the other two labels and
+    meets the rim, in a true vertex, within $10\nu_2$ of a displaced point. So a footprint point is within
+    $11\nu_2<\epsilon_0$ of it, in its hole.
 \end{proof}
 
 \begin{lemma}[Resizes and point treatments with one footprint ratio]
@@ -517,19 +502,10 @@ outer sample.
 \end{lemma}
 
 \begin{proof}\leanok
-    The compactness observation gives one footprint ratio for the readings of
-    block guides at every intermediate radius, and one for the readings of the
-    temporary guides near a corner of the block; by
-    Lemma~\ref{thm:peps_dyadic_block_reading_ratio} the former is
-    $\min(\epsilon_0,1)/8$, and by
-    Lemma~\ref{thm:peps_guide_frame_mark_ratio} the latter is
-    $\min(\epsilon_0,1)/20000$. Near a corner that is not a
-    mark, the homogenization about the marks changes nothing, since the other
-    marks are at distance at least $n>8t$. Every smaller ratio, at most
-    $\tfrac14$, keeps the two-owner condition and gives the separations required
-    by Lemma~\ref{thm:peps_guide_frame_resize_treatment_gates}. The number of
-    net patches is then bounded by a constant depending only on $\epsilon_0$
-    and the ratio.
+    The footprint ratio is $\min(\epsilon_0,1)/8$ for block guides (Lemma~\ref{thm:peps_dyadic_block_reading_ratio}) and
+    $\min(\epsilon_0,1)/20000$ near a mark (Lemma~\ref{thm:peps_guide_frame_mark_ratio}); at other corners
+    homogenization changes nothing, as $n>8t$. Smaller ratios keep the two-owner condition and give the separations and, with
+    $\epsilon_0$, the patch count for Lemma~\ref{thm:peps_guide_frame_resize_treatment_gates}.
 \end{proof}
 
 \begin{lemma}[Hole patches and net patches from the adaptive supply]
@@ -589,15 +565,10 @@ outer sample.
 
 \begin{proof}\leanok
     \uses{thm:peps_dyadic_block_reading_ratio,lem:peps_dyadic_small_radius,thm:peps_protocol_constants,thm:peps_frame_small_rewrite_gate_sources}
-    The hole radius satisfies $h_n\ge\epsilon_0n/\max(K_0,1)$ by
-    Lemma~\ref{lem:peps_dyadic_small_radius}, so $\nu\le\nu_3$ gives
-    $2\nu n\le h_n/2<h_n$ and $2\nu n\le n/2<n$, and
-    Lemma~\ref{thm:peps_dyadic_block_reading_ratio} gives the two-owner
-    condition with footprint radius $\nu n$. The
-    separation $3u+4r<n$, the patch count and $18\le b$ are those of
-    Lemma~\ref{thm:peps_protocol_constants}.
-    The source-bounded rewrite gives the same circuit with at most $2b$ pair sources
-    in each monomial.
+    By Lemma~\ref{lem:peps_dyadic_small_radius} $h_n\ge\epsilon_0n/\max(K_0,1)$, so $\nu\le\nu_3$ gives
+    $2\nu n\le h_n/2<h_n$ and $2\nu n\le n/2<n$, and Lemma~\ref{thm:peps_dyadic_block_reading_ratio} the two-owner condition.
+    The rest is Lemma~\ref{thm:peps_protocol_constants}; the source-bounded rewrite has at most $2b$ pair sources in each
+    monomial.
 \end{proof}
 
 \begin{lemma}[Owners of the treated and directly repainted guides]

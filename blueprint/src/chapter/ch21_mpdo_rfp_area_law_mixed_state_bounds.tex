@@ -86,9 +86,8 @@ I_L=S_L^{(N)}(M)+S_{N-L}^{(N)}(M)-S_N^{(N)}(M).
 \end{lemma}
 
 \begin{proof}\leanok
-    The second marginal is the reduced state on the last $N-L$ sites, which
-translation invariance of the ring identifies with that on the first $N-L$
-sites. Entropy is invariant under the finite-index identifications.
+    The second marginal is the state on the last $N-L$ sites, which translation invariance identifies with
+    that on the first $N-L$ sites.
 \end{proof}
 
 \begin{definition}[Saturation of the area law]\label{def:is_sal}
@@ -140,11 +139,9 @@ $I_1=I_2=\cdots=I_{\lfloor N/2\rfloor}$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Write $\rho^{(k)}$ for the first-$k$-site reduced state, with $\cong$
-denoting equality up to a permutation of basis indices, which does not change
-the entropy. This gives $S(ABC)=S_{a+b+c}$, and
-$\tr_C(\rho_{ABC})\cong\rho^{(a+b)}$ gives $S(AB)=S_{a+b}$. By translation
-invariance, up to the normalization,
+    Let $\rho^{(k)}$ be the state on the first $k$ sites. Up to a permutation of the basis,
+    $\rho_{ABC}\cong\rho^{(a+b+c)}$ and $\tr_C(\rho_{ABC})\cong\rho^{(a+b)}$, and by translation invariance,
+    up to the normalization,
     \begin{tnmath}
         \begin{align*}
             \tr_{A,C}(\rho_{ABC})
@@ -186,11 +183,8 @@ invariance, up to the normalization,
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mutual_info_chain_block_entropies,thm:mpdo_tripartite_block_entropy_identifications}
-    Split the first $N-L$ spins into three contiguous segments $A$, $B$, $C$ of
-lengths $1$, $L$, and $N-2L-1$. By the cyclic invariance of
-$\rho^{(N)}(M)$, the entropy of a contiguous block depends only on its length,
-so strong subadditivity $S(ABC)+S(B)\le S(AB)+S(BC)$ reads
-$S_{N-L}+S_L\le S_{L+1}+S_{N-L-1}$. Subtract $S_N$ and rearrange.
+    Take consecutive segments of lengths $1$, $L$, $N-2L-1$. By cyclic invariance the entropy depends only
+    on the length, so strong subadditivity is $S_{N-L}+S_L\le S_{L+1}+S_{N-L-1}$. Subtract $S_N$.
 \end{proof}
 
 \begin{definition}[Parity-sensitive classical MPDO]
@@ -240,13 +234,9 @@ $S_{N-L}+S_L\le S_{L+1}+S_{N-L-1}$. Subtract $S_N$ and rearrange.
 \end{lemma}
 
 \begin{proof}\leanok
-    A contraction around the virtual loop vanishes unless the bra and ket
-configurations agree and are constant. The all-zero configuration has weight
-one and the all-one configuration $1+(-1)^N\geq0$, which gives positivity and
-the trace. The normalized all-zero weight is one at odd lengths and $1/3$ at
-positive even lengths. Tracing out all but the first site does not change
-this entry, since among the configurations beginning with zero only the
-all-zero configuration has nonzero weight.
+    The virtual loop vanishes unless bra and ket agree and are constant; $0^N$ has weight one and $1^N$
+    weight $1+(-1)^N\geq0$. The all-zero entry of the normalized one-site state is $1/(2+(-1)^N)$, as only
+    $0^N$ contributes.
 \end{proof}
 
 \begin{lemma}[Mutual information without a thermodynamic limit]
@@ -284,11 +274,8 @@ all-zero configuration has nonzero weight.
 \end{lemma}
 
 \begin{proof}\leanok
-    At odd $N$, the normalized state and both of its nonempty marginals are
-    pure, so all three terms in $I_L^{(N)}=S_L+S_{N-L}-S_N$ vanish. At even
-    $N$, the full state and both marginals have the same two nonzero
-    eigenvalues $1/3$ and $2/3$. Each of their entropies is therefore
-    $h_2(1/3)$, and so is $I_L^{(N)}$.
+    At odd $N$ the state and both marginals are pure. At even $N$ all three have the nonzero eigenvalues
+    $1/3$, $2/3$, so $I_L^{(N)}=S_L+S_{N-L}-S_N=h_2(1/3)$.
 \end{proof}
 
 \begin{lemma}[Counterexample to the Proposition 4.5 limit clause]
@@ -355,13 +342,9 @@ applied to its two factors
 \end{lemma}
 
 \begin{proof}\leanok
-    Fixing the word on the second interval leaves a physical closure on the
-    first interval, whose virtual boundary is the fixed word evaluation;
-    applying the appropriate global closure identity to this slice and fixing
-    the resulting word on the first interval gives the closure on the second
-    interval. Cyclicity of the virtual trace identifies the two cuts of the
-    periodic contraction, and the reverse identity follows by the same argument
-    with $\mathcal S$ and $\mathcal T$ interchanged.
+    With the word on one interval fixed, the other carries a physical closure, to which the global closure
+    identity applies; do both in turn. Cyclicity of the trace identifies the two cuts. For the reverse
+    identity interchange $\mathcal S$ and $\mathcal T$.
 \end{proof}
 
 \begin{lemma}[Conditional RFP mutual-information equality]
@@ -394,11 +377,9 @@ gives, by the two transfer identities, opposite inequalities.
 
 \begin{proof}\leanok
     \uses{lem:vertical_letters_from_slices,thm:rfp_via_ts_physical_trace_idempotent}
-    If all positive operators $\rho^{(N)}(M)$ had trace zero, they would vanish,
-    and then $M=0$ by Lemma~\ref{lem:vertical_letters_from_slices}. Hence some
-    trace is nonzero. The physical-trace transfer is idempotent for a
-    renormalization fixed point, and $\tr\rho^{(N)}(M)=\tr(\mathcal T_M^N)$ is
-    therefore the same number for all $N\geq1$.
+    The transfer $\mathcal T_M$ is idempotent, so $\tr\rho^{(N)}(M)=\tr(\mathcal T_M^N)$ is the same for all
+    $N\geq1$. If it were zero, all positive $\rho^{(N)}(M)$ would vanish, and $M=0$ by
+    Lemma~\ref{lem:vertical_letters_from_slices}.
 \end{proof}
 
 \begin{lemma}[Trace-normalized renormalization fixed points saturate the area law]
@@ -451,10 +432,8 @@ $I_L(M)=I(\sigma^{(N)}_{a+1:b+2})=I(\sigma^{(N)}_{a+2:b+1})=I_{L+1}(M)$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Trace preservation in the local renormalization equations gives
-$\mathcal T_M^2=\mathcal T_M$ for the physical-trace transfer, which is
-nonzero since $\tr(\mathcal T_M)=\tr[\rho^{(1)}(M)]\neq0$.
-Lemma~\ref{thm:mpdo_rfp_implies_sal} gives saturation of the area law.
+    Trace preservation gives $\mathcal T_M^2=\mathcal T_M$, nonzero as
+    $\tr(\mathcal T_M)=\tr[\rho^{(1)}(M)]\neq0$. The area law is Lemma~\ref{thm:mpdo_rfp_implies_sal}.
 \end{proof}
 
 \begin{lemma}[Nonnegativity of block entropies]
@@ -480,11 +459,8 @@ Lemma~\ref{thm:mpdo_rfp_implies_sal} gives saturation of the area law.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mutual_info_chain_block_entropies,lem:block_entropy_nonneg}
-    Applying strong subadditivity with a trivial middle subsystem (equivalently,
-    subadditivity) to the bipartition of the chain into the first $L$ and last
-    $N-L$ spins gives $S_N+S_0\le S_L+S_{N-L}$. Since $S_0\ge0$
-    (Lemma~\ref{lem:block_entropy_nonneg}), rearranging gives
-    $I_L=S_L+S_{N-L}-S_N\ge S_0\ge0$.
+    Strong subadditivity with a trivial middle subsystem gives $S_N+S_0\le S_L+S_{N-L}$, and $S_0\ge0$ by
+    Lemma~\ref{lem:block_entropy_nonneg}.
 \end{proof}
 
 \begin{lemma}[Symmetry of the mutual information across the cut]
@@ -666,17 +642,14 @@ After reindexing across the cut $L\mid K$,
 
 \begin{proof}\leanok
     \uses{thm:block_ancillary_trace_coefficients,thm:block_ancillary_trace_channel,thm:mpo_eq_purification_density}
-    The two rows of
-\begin{tnmath}
-\[ \rho^{(N)}(M) = \tn[trace]{ M & M & \cdots & M }
-= \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } \]
-\end{tnmath}
-are the vector $V^{(N)}(\widetilde A)$ and its conjugate, and the wires
-between them are the ancillas, traced as in
-Lemma~\ref{thm:block_ancillary_trace_coefficients}. Trace preservation gives
-equality of the two normalizing traces. Splitting the ancillas into those of
-the first $L$ and the last $K$ sites gives the normalized identity across
-$L\mid K$.
+    In
+    \begin{tnmath}
+    \[ \rho^{(N)}(M) = \tn[trace]{ M & M & \cdots & M }
+    = \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } \]
+    \end{tnmath}
+    the rows are $V^{(N)}(\widetilde A)$ and its conjugate, and the wires between them are the ancillas,
+    traced as in Lemma~\ref{thm:block_ancillary_trace_coefficients}. This preserves the normalization and
+    splits across $L\mid K$.
 \end{proof}
 
 \begin{lemma}[LPDOs admit a cut-uniform block-channel representation]
@@ -755,7 +728,7 @@ by data processing and Lemma~\ref{prop:pure_mutual_info_bound}.
 
 \begin{proof}\leanok
     \uses{thm:lpdo_block_channel_image,thm:block_ancillary_trace_channel,thm:local_channel_image_mutual_info_bound,thm:lpdo_is_mpdo,thm:mpo_eq_purification_density}
-    By Lemma~\ref{thm:lpdo_block_channel_image},
+    By Lemma~\ref{thm:lpdo_block_channel_image}, data processing and the pure-state boundary estimate,
     \begin{align}
         I_L(M)
          & =I\!\left((\Tr_{\mathrm{anc},L}\otimes
@@ -763,12 +736,9 @@ by data processing and Lemma~\ref{prop:pure_mutual_info_bound}.
         \left(\left(\pi_{\widetilde A}^{(N)}\right)_{L:N-L}\right)\right)
         \notag                                                                \\
          & \leq I\!\left(\left(\pi_{\widetilde A}^{(N)}\right)_{L:N-L}\right)
-        \leq4\log D'
+        \leq4\log D'.
         \notag
     \end{align}
-    by data processing and the pure-state boundary estimate. A nonzero purifying
-vector requires $D'>0$. For an LPDO, positivity follows from
-    Lemma~\ref{thm:lpdo_is_mpdo}, while the trace identity in
-    Lemma~\ref{thm:lpdo_block_channel_image} transfers the nonzero-trace
-    hypothesis to the purifying pure state.
+    An LPDO is positive by Lemma~\ref{thm:lpdo_is_mpdo}, and a nonzero trace means a nonzero purifying
+    vector, so $D'>0$.
 \end{proof}

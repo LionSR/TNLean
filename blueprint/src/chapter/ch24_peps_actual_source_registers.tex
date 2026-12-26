@@ -127,10 +127,8 @@ So the exterior memory is $\C$ for the fixed source registers of
 
 \begin{proof}\leanok
     \uses{thm:peps_party_factorization,def:peps_prepared_source_gate,def:peps_empty_party_gate_scalar}
-    By Lemma~\ref{thm:peps_party_factorization}, each monomial on
-    $C_g=\varnothing$ acts as $\Id_{\C}$, so the gate is the sum of its coefficients.
-    A gate is a contraction, so the sum has modulus at most one, and
-    so has the product~(\ref{eq:peps_empty_party_gate_scalar}).
+    Each monomial on $C_g=\varnothing$ acts as $\Id_{\C}$ (Lemma~\ref{thm:peps_party_factorization}). The gate is a
+    contraction, so $|\sum_\alpha c_{g,\alpha}|\le1$; take the product~(\ref{eq:peps_empty_party_gate_scalar}).
 \end{proof}
 
 \begin{lemma}[Exterior restriction of the private preparation]
@@ -209,12 +207,10 @@ So the exterior memory is $\C$ for the fixed source registers of
     has exterior residual restriction $\Id_{\C}$ for every monomial choice.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_exterior_owner_selector,def:peps_partial_source_choices,thm:peps_source_word_parties}
-    By Definition~\ref{def:peps_partial_source_choices} and
-    Lemma~\ref{thm:peps_source_word_parties}, all operations and spectators of
-    a touched gate have owners in $P$. As $*\notin P$, the restriction to $\{*\}$
+    By Definition~\ref{def:peps_partial_source_choices} and Lemma~\ref{thm:peps_source_word_parties}, all owners
+    in a touched gate lie in $P\not\ni *$, so the restriction to $\{*\}$
     (Lemma~\ref{thm:peps_exterior_owner_selector}) is the empty word.
 \end{proof}
 
@@ -230,13 +226,11 @@ So the exterior memory is $\C$ for the fixed source registers of
     $\lambda_W\Id_{\C}$ for every monomial choice $\xi$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_exterior_owner_selector,thm:peps_actual_touched_gate_exterior,thm:peps_actual_empty_party_gate_scalar,thm:peps_selected_local_part_composition,thm:peps_local_part_framing_restriction,thm:peps_all_party_source_exterior_empty,thm:peps_actual_private_preparation_exterior}
-    By induction on $W$ using Lemmas~\ref{thm:peps_actual_touched_gate_exterior},
-    \ref{thm:peps_actual_empty_party_gate_scalar},
-    and~\ref{thm:peps_selected_local_part_composition}, the exterior scalar
-    $\lambda_u$ of a subword $u$ satisfies
+    The exterior scalar $\lambda_u$ of a subword $u$ satisfies
+    (Lemmas~\ref{thm:peps_actual_touched_gate_exterior}, \ref{thm:peps_actual_empty_party_gate_scalar},
+    \ref{thm:peps_selected_local_part_composition})
     \begin{align}
         \lambda_{\mathrm{op}}=1,\qquad
         \lambda_{\mathrm{gate}}=
@@ -248,10 +242,8 @@ So the exterior memory is $\C$ for the fixed source registers of
         \lambda_{u\circ v}=\lambda_u\lambda_v.
         \label{eq:peps_actual_exterior_scalar_cases}
     \end{align}
-    The sources have no register at $*$ (Lemma~\ref{thm:peps_all_party_source_exterior_empty})
-    and the private preparation restricts to $\Id_{\C}$ there
-    (Lemma~\ref{thm:peps_actual_private_preparation_exterior}), so the product of
-    (\ref{eq:peps_actual_exterior_scalar_cases}) is $\lambda_W\Id_{\C}$.
+    The sources have no register at $*$ (Lemma~\ref{thm:peps_all_party_source_exterior_empty}), and the private
+    preparation is $\Id_{\C}$ there (Lemma~\ref{thm:peps_actual_private_preparation_exterior}).
 \end{proof}
 
 \begin{definition}[Party matrices and their source coordinates]

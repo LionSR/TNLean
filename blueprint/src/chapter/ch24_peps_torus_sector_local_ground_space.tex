@@ -42,15 +42,11 @@
 
 \begin{proof}\leanok
     \uses{lem:peps_regular_complementary_twists_region_space,thm:peps_region_ground_space_slice}
-    The closure $\Psi_{g,h}=\Psi(A^{u_{g,h}})$ inserts $g,h$ only on seam
-    bonds, none of which is incident to the strict interior rectangle $R$:
- \begin{tnmath}
+    The closure $\Psi_{g,h}=\Psi(A^{u_{g,h}})$ inserts $g,h$ only on seam bonds, none incident to $R$:
+    \begin{tnmath}
      \[ \tn[lattice, periodic=xy]{ R : region, orange, inside \on (2,2)..(4,3) \\ \sites{5}{4} \\ g : red \along (.45,4.5), (5.55,4.5) \\ h : blue \along (5.5,.45), (5.5,4.55) } \]
  \end{tnmath}
-    Lemma~\ref{lem:peps_regular_complementary_twists_region_space} gives $\mathcal G_R(A^{u_{g,h}})=\mathcal G_R(A)$,
-    so
-    Lemma~\ref{thm:peps_region_ground_space_slice} places every slice
-    $\Psi_{g,h}(\cdot,\tau)$ in $\mathcal G_R(A)$. By linearity,
-    $\Psi(\cdot,\tau)\in\mathcal G_R(A)\subseteq\ker h_R$ for all $\tau$,
-    whence $h_R^{\mathrm{global}}\Psi=0$.
+    By Lemmas~\ref{thm:peps_region_ground_space_slice}
+    and~\ref{lem:peps_regular_complementary_twists_region_space} every slice lies in
+    $\mathcal G_R(A^{u_{g,h}})=\mathcal G_R(A)\subseteq\ker h_R$.
 \end{proof}

@@ -33,13 +33,9 @@ The statements are used for
     statement need not agree outside $D$.
 \end{lemma}
 \begin{proof}\leanok
-    For $q>0$, choose one fixed configuration on the unused region.
-    The displayed partial matrix element is then an entry of $P$ with that
-    configuration on both sides. A disagreement at a site of $E\setminus D$
-    forces the entry to vanish. When the configurations agree there, the
-    dependence on the remaining coordinates follows from the support of $P$.
-    For $q=0$, the configuration set of $E$ is either empty or a singleton;
-    the support assertion follows directly in both cases.
+    For $q>0$, the partial matrix element is an entry of $P$ with a fixed configuration of the unused region. It
+    vanishes on a disagreement in $E\setminus D$ and is otherwise independent of the coordinates there. For $q=0$,
+    $E$ has at most one configuration.
 \end{proof}
 
 \begin{lemma}[Equality from a middle identity lift]
@@ -55,10 +51,8 @@ The statements are used for
     then $W=M$, also when $q=0$.
 \end{lemma}
 \begin{proof}\leanok
-    For $q>0$, evaluate the identity at equal fixed configurations on $T$ and
-    $R$. For $q=0$, a configuration on $E$ would assign an element of the empty
-    local alphabet to the specified site. Thus both matrices have empty index
-    sets and are equal.
+    For $q>0$, fix equal configurations on $T$ and $R$. For $q=0$ both matrices have empty index sets, as $E$
+    contains a site.
 \end{proof}
 
 \begin{lemma}[Canonical placement in the middle region]
@@ -131,9 +125,8 @@ The statements are used for
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_two_cut_edge_supports,lem:peps_frame_split_forms,thm:peps_supported_left_factor_rank,thm:peps_supported_right_factor_rank,thm:three_region_partial_support}
-    The selected bonds meet each side of their cut at one site, so their
-    crossing operators have operator Schmidt rank at most $q^2$. For $L=12$,
-    $a=2$, $b=7$, $\ell=1$ and $p=s=0$,
+    The selected bonds meet each side of their cut at one site, so $\operatorname{OSR}(U),\operatorname{OSR}(V_0)\le q^2$.
+    For $L=12$, $a=2$, $b=7$, $\ell=1$ and $p=s=0$,
     \begin{tnmath}
         \[ \tn[gap=.9]{ : point, gray \at (x,1) \for x=1..12 \\
                 T : region, blue, label=below \on (1,1)..(3,1) \\
@@ -142,16 +135,9 @@ The statements are used for
                 F_{L_p} : span, label=above \on (3,1)..(4,1) \\
                 F_{R_s} : span, label=above \on (8,1)..(9,1) } \]
     \end{tnmath}
-    Every other left-window bond lies in $T$ or in $E$, according as
-    its position is before or after $p$, and every other right-window
-    bond in $E$ or $R$, according as its position is before or after $s$.
-    The three bulk supports lie in $T,E,R$. With zero for every unused regional
-    component, including the two selected
-    middle ones, this gives the identities and zero conditions.
-
-    A nonzero middle component of a window has its two-site support
-    restricted to $E$, by Lemma~\ref{thm:three_region_partial_support}. The bounds on the
-    window positions place these supports in $C_L$ and $C_R$.
+    The other left-window bonds lie in $T$ ($r<p$) or $E$ ($r>p$), the right ones in $E$ ($r<s$) or $R$
+    ($r>s$), and the bulk supports in $T,E,R$. By Lemma~\ref{thm:three_region_partial_support} the middle components live on
+    their bond in $E$, hence in $C_L$ or $C_R$.
 \end{proof}
 
 \begin{lemma}[The weighted middle sum and its supported remainders]

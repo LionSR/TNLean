@@ -49,24 +49,19 @@ $j$ has in band $g$ a near, a middle and a far region; along the depth, for $g<h
         \label{eq:actual_rough_weight_rate}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_augmented_root_compression,thm:al_scan_actual_round_global_energy}
-    Here $Q_{jg}\cap Y_{jg}=\varnothing$ and $Q_{jg}\cup Y_{jg}\subseteq Q_{j'h}$
-    for $g<h$. Compressing via the symmetry isometry $Z$ and forming the
-    ordered band product $M_k$ at $t=a/2$ (Lemma~\ref{thm:al_augmented_root_compression})
-    gives
+    As $Q_{jg}\cap Y_{jg}=\varnothing$ and $Q_{jg}\cup Y_{jg}\subseteq Q_{j'h}$ for $g<h$, form the band product
+    $M_k$ at $t=a/2$ with the symmetry isometry $Z$ (Lemma~\ref{thm:al_augmented_root_compression}):
     \begin{align*}
         w_k & =M_k^{-1/4}Z^*\mathrm{pre}_k,
             & \mathcal N_k                  & =\|w_k\|^2,
             & v_k                           & =Z\frac{w_k}{\|w_k\|},
     \end{align*}
-    with $\mu_k=\operatorname{Re}\langle v_k,\widetilde H_kv_k\rangle$
-    (Lemma~\ref{thm:al_scan_actual_round_global_energy}). Since $4t=2a\leq1$,
-    the Section~8 rough lower comparison divided by $k$ yields $\mathcal N_k>0$,
-    $\|v_k\|=1$, the remainder (\ref{eq:actual_rough_weight_remainder}), and
-    (\ref{eq:actual_rough_weight_rate}) with prefactor $aK/4=W/4$, while
-    (\ref{eq:actual_rough_weight_gap}) gives $\delta_k\geq0$.
+    $\mu_k=\operatorname{Re}\langle v_k,\widetilde H_kv_k\rangle$
+    (Lemma~\ref{thm:al_scan_actual_round_global_energy}). As $4t=2a\leq1$, the Section~8 rough lower comparison
+    divided by $k$ gives $\mathcal N_k>0$, (\ref{eq:actual_rough_weight_remainder}) and
+    (\ref{eq:actual_rough_weight_rate}), with $aK/4=W/4$; $\delta_k\geq0$ by (\ref{eq:actual_rough_weight_gap}).
 \end{proof}
 
 \begin{lemma}[Vanishing remainder at a fixed band weight]

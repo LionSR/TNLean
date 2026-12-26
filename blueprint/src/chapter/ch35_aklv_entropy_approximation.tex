@@ -28,15 +28,9 @@ every vector in the output space by one polynomial.
     Then $\Delta\le1$. This is the normalization used in
     \cite[Section~5, before equation~(4)]{Arad2013AreaLaw}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Diagonalize the marginal at site $0$, and let a unitary $U_0$ cyclically
-    permute an orthonormal eigenbasis. Since $q\ge2$, it has zero diagonal
-    in this basis. Thus the unit vector $\varphi=(U_0\otimes I)\Omega$
-    is orthogonal to $\Omega$.
-    All bonds away from site $0$ commute with this unitary and keep their
-    expectations. At most one bond is incident to site $0$. Both its
-    expectations belong to $[0,1]$, so
+\begin{proof}\leanok
+    Let a unitary $U_0$ cyclically permute an eigenbasis of the marginal at site $0$. As $q\ge2$, its diagonal is zero, so
+    $\varphi=(U_0\otimes I)\Omega\perp\Omega$. Only the bond at site $0$ changes its expectation, within $[0,1]$:
     \begin{align*}
         \Delta\le\langle\varphi,H\varphi\rangle-E_0\le1.
     \end{align*}

@@ -50,10 +50,8 @@ tensors Lemma~\ref{thm:peps_oriented_semiregular_physical_parent}.
     Definition~\ref{def:peps_oriented_native_tail} for $o$) are precisely $\{1,2\}$.
 \end{lemma}
 \begin{proof}\leanok
-    For $m,n\ge 3$, the four incident edges at $v=(x,y)$ are distinct, and
-    Definition~\ref{def:peps_native_torus_orientation} gives native tail $v$ on
-    legs $1,2$ (right, down) and $(x,y+1)\ne v$, $(x-1,y)\ne v$ on legs $0,3$
-    (top, left), matching Definition~\ref{def:peps_oriented_native_tail}.
+    As $m,n\ge 3$, the four edges at $v=(x,y)$ are distinct. By Definition~\ref{def:peps_native_torus_orientation} the native tail is $v$
+    on legs $1,2$, $(x,y+1)$ on $0$ and $(x-1,y)$ on $3$.
 \end{proof}
 
 \begin{definition}[Native incidence coordinates and site tensor]%
@@ -191,13 +189,9 @@ tensors Lemma~\ref{thm:peps_oriented_semiregular_physical_parent}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_torus_labelled_parent_ground_space,lem:peps_torus_labelled_plaquette_projector,thm:peps_region_parent_common_kernel}
-    For $m,n\ge3$, the simple-graph plaquette regions $R_v$ and their open
-    ground spaces coincide with the labelled-bond plaquette regions and ground
-    spaces (Lemma~\ref{lem:peps_torus_labelled_plaquette_projector}), so
-    Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} yields
-    $\dim\ker H=|\mathcal K_G|$, and
-    Lemma~\ref{thm:peps_region_parent_common_kernel} gives
-    $\ker H=\mathcal P_{\{R_v\}}(a)$.
+    The simple-graph regions $R_v$ and their ground spaces are the labelled-bond ones
+    (Lemma~\ref{lem:peps_torus_labelled_plaquette_projector}). Use Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} and
+    Lemma~\ref{thm:peps_region_parent_common_kernel}.
 \end{proof}
 
 \begin{lemma}[Full uniform semi-regular native parent spanning]%

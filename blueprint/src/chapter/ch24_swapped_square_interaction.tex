@@ -24,12 +24,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_sheet_swap_conjugate_support}
-    Item~1 transports the replica-pair support stability of $D(A)$ and its
-    conjugation by the sheet swap through the site-wise pairing bijection
-    $[q]\times[q]\simeq[q^2]$. Item~2 follows from unitary invariance of the
-    operator norm under reindexing together with the two-sheet swap
-    commutator bound $\|F_RD(A)F_R^*-D(A)\|\le 4\|A\|$, and item~3 follows by
-    the triangle inequality.
+    (1) Doubling, the sheet swap and the site-wise pairing $[q]\times[q]\simeq[q^2]$ preserve supports.
+    (2) The pairing is unitary, and $\|F_RD(A)F_R^*-D(A)\|\le 4\|A\|$. (3) is the triangle inequality.
 \end{proof}
 
 \begin{lemma}[Local interactions after a partial swap]
@@ -64,14 +60,9 @@
     This is the partially swapped
     doubled Hamiltonian of \cite{OpenAI2026PolynomialPEPS}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rectangular_hermitian_terms,thm:peps_sheet_swap_conjugate_support,thm:rectangular_domain_hamiltonian}
-    The Hermitian terms $A_i^{\mathrm h}$ have their original supports and
-    norm bounds, and their sum is $H$. After doubling and the partial swap,
-    each term remains supported on $S_i$. Its norm is at most $2J$, by
-    the triangle inequality for the two Kronecker factors and the norm
-    bound one for the swap. Carry these terms to the integer rectangle
-    and put zero on unused supports. The supports of distinct
-    labels are distinct, and doubling and conjugation are linear, which gives the sum.
+    The $A_i^{\mathrm h}$ keep the supports and norm bounds and sum to $H$. Doubling and swap keep the
+    support $S_i$, with norm at most $2J$. Carry the terms to the rectangle, with zero on unused supports;
+    distinct labels have distinct supports.
 \end{proof}

@@ -63,15 +63,9 @@
     \cite[Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    The labels of the edges wholly outside $R$ occur in no tensor of $R$, and their sum is the stated multiplicity.
-    Suppose first that every bond space has positive dimension.
-    The coefficient identity for the globally indexed region tensors on the two sides then carries the product of all
-    non-crossing bond dimensions on either side; cancelling this nonzero product
-    gives (\ref{eq:peps_open_region_cut}).
-    If some bond space is zero, there is no global virtual configuration, and $\psi=0$. Incident-edge
-    configurations on both $R$ and $R^c$ would give a global one, by taking at each edge the label
-    of an incident region. So one of $T_R,T_{R^c}$ has no virtual configuration, and both sides
-    of (\ref{eq:peps_open_region_cut}) are zero.
+    Labels of edges wholly outside $R$ occur in no tensor of $R$, which gives the multiplicity. For globally indexed tensors both sides
+    of the cut carry the product of all non-crossing dimensions; cancel it if all bond dimensions are positive. If one is zero, both
+    sides vanish: incident-edge configurations on $R$ and $R^c$ would give a global one.
 \end{proof}
 
 \begin{definition}[Regular coordinates of the physical cut]%
@@ -114,10 +108,8 @@
     vectors form an orthogonal basis, each of squared norm $|G|$.
 \end{lemma}
 \begin{proof}\leanok
-    The bijection $a\mapsto(a_0,(a_0^{-1}a_i)_{i>0})$ changes the action to
-    left multiplication of its first coordinate alone. Invariant functions
-    are therefore arbitrary functions of the remaining $b-1$ labels.
-    Distinct orbits are disjoint, and each contains exactly $|G|$ elements.
+    In the coordinates $a\mapsto(a_0,(a_0^{-1}a_i)_{i>0})$ the group acts on $a_0$ alone, by left multiplication. Distinct orbits are
+    disjoint, with $|G|$ elements each.
 \end{proof}
 
 \begin{definition}[The virtual regular boundary state]%
@@ -175,13 +167,8 @@
     boundary subspace it acts as multiplication by $r^{-1}$.
 \end{lemma}
 \begin{proof}\leanok
-    For each pair in the same orbit, exactly one translation sends one
-    configuration to the other. The entry formula follows by averaging.
-    Its symmetry gives $P=P^\dagger$, and averaging twice gives $P^2=P$.
-    The orbit count gives the rank; its trace follows either from the
-    diagonal entries or from its projection property. Now
-    $CC^\dagger=P/r$, whose trace is one. The remaining assertions follow
-    from $P^2=P$ and from $P$ being the identity on invariant vectors.
+    Exactly one translation joins two configurations of an orbit, which gives the entries, so $P=P^\dagger$; averaging twice gives $P^2=P$.
+    The orbit count is the rank, $CC^\dagger=P/r$, and $P$ is the identity on invariant vectors.
 \end{proof}
 
 \begin{lemma}[Boundary symmetry and projector insertion at the cut]%
@@ -216,10 +203,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_open_region_cut}
-    Translating every incident-edge assignment by the same group element
-    permutes the internal summation and translates the crossing
-    labels, while local invariance leaves the product of site coefficients
-    unchanged. Averaging this symmetry gives $AP=A$, and (\ref{eq:peps_open_region_cut}) is $K=AB^{\mathsf T}$.
+    Translating all incident labels permutes the internal ones, translates the crossing ones and preserves the site coefficients. Averaging
+    gives $AP=A$, and (\ref{eq:peps_open_region_cut}) is $K=AB^{\mathsf T}$.
 \end{proof}
 
 \begin{lemma}[Physical maps commute with the open-region contraction]%
@@ -249,9 +234,8 @@
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The sums over the physical labels of different vertices are independent, so they may be carried out before those over the
-    virtual labels. This also gives $(FL)_R=F_RL_R$; complex conjugation gives the adjoint, and
-    $F_v^\dagger F_v=\mathbb 1$ the isometry.
+    The physical sums at different vertices are independent and may precede the virtual ones; so $(FL)_R=F_RL_R$. For the isometry use
+    $F_v^\dagger F_v=\mathbb 1$.
 \end{proof}
 
 \begin{definition}[Local regular Gram kernel]%
@@ -471,11 +455,6 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Enumerating the graph bonds by horizontal and vertical torus bonds,
-    at a horizontal wrap bond the ordered head is the native tail;
-    replacing its summed label by $h$ times the native tail label makes the inserted $h^{-1}$ give the original native tail, while
-    the other endpoint gives the native head. At a vertical wrap bond,
-    the ordered head is the native head, so the assignment is $g$.
-    All four site labels then coincide with those of the native closure
-    contraction under a bijective change of labels.
+    The ordered head of a horizontal wrap bond is its native tail: multiply the label there by $h$, a bijection that the inserted
+    $h^{-1}$ undoes. The ordered head of a vertical wrap bond is its native head, with assignment $g$.
 \end{proof}

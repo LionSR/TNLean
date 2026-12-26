@@ -129,10 +129,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_sector_trace_selectors}
-    If $V_{A,N}\beta=C_NT\beta=0$, the vector $T\beta$ is supported on
-    $S$, so supported injectivity gives $T\beta=0$. At any chosen diagonal
-    coordinate in each positive-dimensional sector, the entry of
-    $T\beta$ is $\beta_j$, proving $\beta=0$.
+    If $V_{A,N}\beta=C_NT\beta=0$, supported injectivity gives $T\beta=0$. At a diagonal coordinate of sector
+    $j$ its entry is $\beta_j$.
 \end{proof}
 
 \begin{lemma}[Exact factorization of the complete polar encoder]
@@ -174,12 +172,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_exact_encoder_factorization,thm:ldpolar_support,thm:ldpolar_injective}
-    The identity $S_NR_N=V_{A,N}$ makes $R_N$ injective whenever
-    $V_{A,N}$ is. Its polar factor is therefore isometric.
-    For support, let $\Pi_S$ be the coordinate support projector.
-    The identities $\Pi_SP_N=P_N$ and $R_N=P_NT$ imply
-    $\Pi_SR_N=R_N$. As $Q_N$ is $R_N$ times a function of its Gram matrix,
-    $\Pi_SQ_N=Q_N$ as well.
+    As $S_NR_N=V_{A,N}$, $R_N$ is injective when $V_{A,N}$ is, and its polar factor is isometric. By
+    $\Pi_SP_N=P_N$ and $R_N=P_NT$, $\Pi_SR_N=R_N$, and $Q_N$ is $R_N$ times a function of its Gram matrix.
 \end{proof}
 
 \begin{lemma}[The one-block pair orientation]
@@ -192,9 +186,8 @@
     where $S_N$ is the polar partial isometry of $C_N(B)$.
 \end{lemma}
 \begin{proof}\leanok
-    The cyclic pair on one block contributes $\omega(r,l)=v(l,r)$.
-    The product over one block and the sum over its virtual input reduce
-    to the matrix-vector product $S_Nv$.
+    The cyclic pair on one block contributes $\omega(r,l)=v(l,r)$, and the sum over the virtual input is
+    $S_Nv$.
 \end{proof}
 
 \begin{lemma}[Exact coherent encoding by a linear-depth local unitary]
@@ -214,9 +207,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_supported_sector_independence,thm:ldp_exact_encoder_factorization,thm:ldp_exact_virtual_encoder,thm:ldp_one_block_encoder_orientation,thm:ldp_coherent_sector_circuit}
-    Define $\omega_j(l,r)=(Q_N)_{(r,l),j}$. These pair vectors are
-    orthonormal, and their cyclic products are supported on the
-    single block. By Lemma~\ref{thm:ldp_coherent_sector_circuit} a local
-    unitary of depth at most $CN$ produces $S_NQ_Ne_j=F_{A,N}e_j$
-    for every $j$.
+    The pair vectors $\omega_j(l,r)=(Q_N)_{(r,l),j}$ are orthonormal, and their cyclic products on the single block are supported on the
+    sector-pair set. By Lemma~\ref{thm:ldp_coherent_sector_circuit} a local unitary of depth at most $CN$ produces
+    $S_NQ_Ne_j=F_{A,N}e_j$.
 \end{proof}

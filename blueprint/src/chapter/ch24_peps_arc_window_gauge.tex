@@ -60,13 +60,10 @@
         \[ \tn[lattice, periodic=xy]{ : site, dot, gray, label=none, left[red], right[red], back[blue], front[blue] \for x=1..5, y=1..4 \\ \wire (2,2), (3,2) : red, heavy \\ \wire (4,2), (4,3) : blue, heavy } \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_staircase_cross_tensor_bond_dimension,thm:peps_torus_coordinate_swap_windows,thm:peps_torusUniformBondDim_of_translationInvariant}
-    The staircase bond-dimension comparison applies to a horizontal
-    reference edge, without assuming equal products of the non-boundary bonds, and after coordinate exchange (with side lengths
-    $K,L$) to a vertical one. By translation invariance the bond dimension is constant
-    within each orientation.
+    The staircase comparison, which does not assume equal products of the non-boundary bonds, applies to a
+    horizontal edge and, after exchange of the coordinates (side lengths $K,L$), to a vertical one. Translate.
 \end{proof}
 
 \begin{lemma}[A covariant absorbed gauge family from two reference edges]%
@@ -89,12 +86,9 @@
     and the matrix on the right is identified by the matched bond
     dimensions.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:peps_absorbedBoundaryGauge,thm:peps_regionInsertedCoeff_translate_coeffIdentity}
-    Every edge is the translate, by exactly one translation, of exactly one of $e_{\mathrm h}$ and
-    $e_{\mathrm v}$, because $w,h>2$. Translate the coefficient identity at the reference edge
-    along this translation and absorb the translated gauge into $B$; this defines $X_e$ and gives
-    the displayed identity. Composition of translations gives covariance, with the absorbed matrix
-    replaced by its transposed inverse whenever the stored endpoint order is reversed.
+    As $w,h>2$, every edge is a translate of exactly one of $e_{\mathrm h}$, $e_{\mathrm v}$, by one translation.
+    Absorbing the translated gauge into $B$ defines $X_e$. Translations compose; a reversed stored order of
+    endpoints replaces the matrix by its transposed inverse.
 \end{proof}

@@ -73,14 +73,10 @@ Definition~\ref{def:asymex_group_cocycle_tensor}.
     by the plain shift by $g$. Every clock tensor is a matrix product unitary.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The tensor $T_{g,f}$ forces its right bond to carry the input label,
-    so on a closed chain the only surviving bond configuration is
-    $b_k=t_{k-1}$, which gives the kernel. With the trivial cocycle the
-    group tensor has entry one exactly where $T_{g,f}$ is nonzero, and its
-    periodic operator is the shift by $g$. A permutation matrix times a
-    diagonal matrix of unit-modulus phases is unitary.
+\begin{proof}\leanok
+    The right bond of $T_{g,f}$ carries the input label, so on a closed chain only $b_k=t_{k-1}$
+    survives, which gives a permutation with phases. The group tensor for the trivial cocycle is one
+    where $T_{g,f}$ is nonzero, and gives the shift by $g$.
 \end{proof}
 
 
@@ -102,20 +98,15 @@ Definition~\ref{def:asymex_group_cocycle_tensor}.
     representatives multiply only up to the phases $\omega^N$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The product of $O_N(T_{g,f})$ and $O_N(T_{h,f'})$ is the shift by
-    $g+h$ with phase $\omega^s$, where
+\begin{proof}\leanok
+    The product of $O_N(T_{g,f})$ and $O_N(T_{h,f'})$ is the shift by $g+h$ with phase $\omega^s$,
     $s=\sum_k (f(t_k+h,t_{k+1}+h)+f'(t_k,t_{k+1}))$. If
     \[
         f(a+h,b+h)+f'(a,b) =f''(a,b)+c+\kappa(a)-\kappa(b)
     \]
-    for all $a,b$, the
-    terms $\kappa(t_k)-\kappa(t_{k+1})$ cancel around the chain and the
-    product is $\omega^{cN}O_N(T_{g+h,f''})$. For $U\cdot U$ one has
-    $(a+1)(b+1)+ab=(2ab+2b)+1+(a-b)$; for $U\cdot V$ and $V\cdot U$ the
-    left side is $2a+b+1=0+1+(2a-2b)$ modulo three; for $V\cdot V$ it is
-    $ab+(a-b)$. These are checked on the nine pairs $(a,b)$.
+    then $\kappa$ cancels around the chain, and the product is $\omega^{cN}O_N(T_{g+h,f''})$. Modulo
+    three, $(a+1)(b+1)+ab=(2ab+2b)+1+(a-b)$ for $U\cdot U$, $2a+b+1=0+1+(2a-2b)$ for $U\cdot V$ and
+    $V\cdot U$, and $ab+(a-b)$ for $V\cdot V$.
 \end{proof}
 
 \begin{lemma}[The condensation defect of an exact group representation]
@@ -169,17 +160,10 @@ Definition~\ref{def:asymex_group_cocycle_tensor}.
     $O_N(A)^2=a\,\Id+b\,U_N+c\,V_N$ for every $N>0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Expanding $(\Id+U_N+V_N)^2$ with
-    Lemma~\ref{thm:asymex_z3clock_table} gives
-    $\Id+3U_N+2V_N+\omega^NV_N+2\omega^N\Id$. The three operators shift the
-    constant configuration $0$ to the constant configurations $0$, $1$ and
-    $2$ respectively, each with phase one, so reading a combination of them
-    in these three entries recovers its coefficients. The coefficient of
-    $V_N$ is $2+\omega^N$, which equals $3$ exactly when $\omega^N=1$, that
-    is, when $3\mid N$; comparing the lengths $1$ and $3$ would force
-    $\omega=1$.
+\begin{proof}\leanok
+    Expand $(\Id+U_N+V_N)^2$ by Lemma~\ref{thm:asymex_z3clock_table}. The three operators map the
+    constant configuration $0$ to the constants $0$, $1$, $2$ with phase one, so they are independent.
+    The coefficient $2+\omega^N$ is $3$ exactly when $3\mid N$, and differs for the lengths $1$ and $3$.
 \end{proof}
 
 \begin{lemma}[The clock family is not a fusion algebra]
@@ -259,29 +243,20 @@ Definition~\ref{def:asymex_group_cocycle_tensor}.
     of~\cite[Section~IV.D]{GarreRubioSchuch2024DomainWall}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The operator laws follow from Lemma~\ref{thm:asymex_z3clock_table}
-    because $\alpha^3\omega^2=1$ and $\alpha^4\omega^2=\alpha$. The letters
-    $(j+1,j)$ of $\alpha U$ have the single nonzero column $j$, equal to
-    $\alpha(\omega^{lj})_l$, and the letters $(j+2,j)$ of $\alpha^2\omega V$
-    have the column $\alpha^2\omega\,\omega^{2j}(\omega^{2lj})_l$. These are
-    nonzero multiples of the columns of Vandermonde matrices with distinct
-    nodes, and the columns of the invariant state are $\alpha^s$ times the
-    columns of $(\omega^{p(l,s)})$, whose determinant is $3\omega$. A tensor
-    whose letters carry, on a single column each, the columns of an
-    invertible matrix with no vanishing entry is injective after blocking two
-    sites, since $A^{\ell_j}A^{\ell_k}$ is a nonzero multiple of $v_j e_k^{T}$.
+\begin{proof}\leanok
+    The operator laws are Lemma~\ref{thm:asymex_z3clock_table} with $\alpha^3\omega^2=1$ and
+    $\alpha^4\omega^2=\alpha$.
 
-    For invariance it suffices to treat $U'$, as $V'=U'^2$. With
-    $k=(0,0,2)$ and the carry $c(s)$ equal to one at $s=2$ and zero
-    otherwise, the nine identities
-    $p(x+1,y+1)-c(y)=xy+k(x)-k(y)+p(x,y)$ modulo three, together with
-    $\alpha^{y+1}=\alpha\,\alpha^{y}\omega^{-c(y)}$, give
-    $a(x+1,y+1)=\alpha\,\omega^{xy+k(x)-k(y)}a(x,y)$. Taking the product
-    around the ring, the terms $k(s_k)-k(s_{k+1})$ cancel, so the shifted
-    amplitude is $\alpha^N\omega^{\sum_ks_ks_{k+1}}$ times the amplitude,
-    which is the invariance under $U'_N$. Theorem~\ref{thm:mpug_anomaly_obstruction}
-    then shows that the anomaly three-cocycle is a three-coboundary, so its
-    class vanishes and the cyclic invariant is one.
+    Suppose that letters $\ell_j$ of a tensor have only the $j$th column $v_j$ nonzero, and that the $v_j$ form
+    an invertible matrix without zero entries. Then $A^{\ell_j}A^{\ell_k}$ is a nonzero multiple of
+    $v_j e_k^{T}$, so two blocked sites are injective. For the letters $(j+1,j)$ of $\alpha U$ and $(j+2,j)$ of
+    $\alpha^2\omega V$ the $v_j$ are multiples of the Vandermonde columns $(\omega^{lj})_l$ and
+    $(\omega^{2lj})_l$; for the invariant state they are $\alpha^s$ times the columns of
+    $(\omega^{p(l,s)})$, of determinant $3\omega$.
+
+    For invariance under $U'$, and so under $V'=U'^2$, let $k=(0,0,2)$, $c(2)=1$ and $c(0)=c(1)=0$. The
+    nine identities $p(x+1,y+1)-c(y)=xy+k(x)-k(y)+p(x,y)$ modulo three and
+    $\alpha^{y+1}=\alpha\,\alpha^{y}\omega^{-c(y)}$ give
+    $a(x+1,y+1)=\alpha\,\omega^{xy+k(x)-k(y)}a(x,y)$. Around the ring $k$ cancels, and
+    the factor is $\alpha^N\omega^{\sum_ks_ks_{k+1}}$. Apply Theorem~\ref{thm:mpug_anomaly_obstruction}.
 \end{proof}

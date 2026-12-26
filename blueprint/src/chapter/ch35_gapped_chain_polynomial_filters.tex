@@ -57,26 +57,13 @@ factors serves all of them. With a Chebyshev polynomial this family improves via
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:three_region_two_window_collars}
-    Expand $P(H)$ into ordered products and group them by how often each label
-    occurs. A product of at most $k$ factors uses some label of each window at most
-    $k/(2\ell)$ times. Cutting the chain at that label, the product crosses the cut
-    only a few times, which bounds the rank of each group; it remains to count the
-    groups and to move the cut to the boundary of $J_\delta$.
+    A product of at most $k$ factors in the expansion of $P(H)$ uses some label of each window at most $k/(2\ell)$
+    times. Cut at that label it has small rank; then move the cut to the boundary of $J_\delta$.
 
-    If $q=0$, the fit conditions imply $L>0$, so the chain space is
-    zero-dimensional and every operator is zero. The rank is therefore zero.
-    If $q=1$, every cut configuration space is a singleton, so the operator
-    Schmidt rank is at most one; this is at most the right-hand side of
-    (\ref{eq:chain_two_window_polynomial_rank}), since $k\ge1$.
-    Henceforth assume $q\ge2$ and put $B_k=\lfloor k/(2\ell)\rfloor$.
-
-    For a frequency vector $\alpha:\mathcal I\to\mathbb N$ of total $r$,
-    let $W_\alpha$ be the sum of all ordered products of $r$ members of
-    the family whose multiplicity vector is $\alpha$.
-    At $r=0$, the empty product is the identity.
-    Fix $p,s\in\{0,\ldots,2\ell-1\}$ and put
-    $E_{p,s}=[a+p+1,b+s+1)$. Only $F_{x_p}$ and $F_{y_s}$ cross the ends of $E_{p,s}$,
-    for $\ell=2$, $a=1$, $b=7$ and $L=13$ with $p=1$ and $s=2$
+    For $q=0$ the rank is zero, for $q=1$ at most one. Let $q\ge2$ and $B_k=\lfloor k/(2\ell)\rfloor$. For
+    $\alpha:\mathcal I\to\mathbb N$ of total $r$ let $W_\alpha$ be the sum of all ordered products
+    with multiplicities $\alpha$. For $p,s\in\{0,\ldots,2\ell-1\}$ only $F_{x_p}$ and $F_{y_s}$ cross the ends of
+    $E_{p,s}=[a+p+1,b+s+1)$, for $\ell=2$, $a=1$, $b=7$, $L=13$, $p=1$ and $s=2$
     \begin{tnmath}
         \[ \tn[gap=1.05]{ : point, gray \at (x,1) \for x=1..13 \\
                 E_{1,2} : region, orange, label=below \on (4,1)..(10,1) \\
@@ -87,9 +74,7 @@ factors serves all of them. With a Chebyshev polynomial this family improves via
                 F_{y_2} : span, red, label=above \on (10,2)..(11,2) \\ F_{y_3} : span, label=above \on (11,1)..(12,1) \\
                 F_\rho : span, label=above \on (12,2)..(13,2) }. \]
     \end{tnmath}
-    Let $\mathcal F^{p,s}_{r,i,j}$ denote the frequency slice in
-    (\ref{eq:chain_fixed_frequency_set}), with $u=x_p$ and $v=y_s$.
-    Define
+    Let $\mathcal F^{p,s}_{r,i,j}$ be the slice (\ref{eq:chain_fixed_frequency_set}) with $u=x_p$, $v=y_s$, and
     \begin{align}
         R_{r,i,j}
          & =(r+1)^{4\ell}
@@ -97,60 +82,38 @@ factors serves all of them. With a Chebyshev polynomial this family improves via
         q^{2(i+j)+4\ell}.
         \label{eq:chain_two_window_slice_rank_factor}
     \end{align}
-    For arbitrary complex scalars $c_\alpha$, one has
+    For all complex $c_\alpha$
     \begin{align}
         \operatorname{OSR}_{J_\delta\mid J_\delta^c}\!\left(
         \sum_{\alpha\in\mathcal F^{p,s}_{r,i,j}}c_\alpha W_\alpha\right)
          & \le R_{r,i,j}.
         \label{eq:chain_two_window_weighted_slice_rank}
     \end{align}
-    Indeed, Lemma~\ref{thm:three_region_two_window_collars} gives the same two
-    crossing factors for their tensor identities and their bounds $q^2$.
-    Apply the weighted frequency-sum bound across the middle cut in
-    \cite{QICLean2026Blueprint}, followed by
-    Lemma~\cite[``Uniform bound for frequency slices'']{QICLean2026Blueprint}.
-    Changing from $E_{p,s}$ to $J_\delta$ costs at most
-    $q^{2|E_{p,s}\triangle J_\delta|}$, by expanding the matrix units on
-    the sites that change sides. The endpoint estimate gives
+    Indeed, the crossing factors of Lemma~\ref{thm:three_region_two_window_collars}, with bounds $q^2$, the weighted
+    frequency-sum bound across the middle cut in \cite{QICLean2026Blueprint}
+    and~\cite[``Uniform bound for frequency slices'']{QICLean2026Blueprint} bound the rank at $E_{p,s}$. Passing to $J_\delta$
+    costs at most $q^{2|E_{p,s}\triangle J_\delta|}$, by matrix units on the sites that change sides, and
     \begin{align}
         |E_{p,s}\triangle J_\delta|
          & \le |p+1-\ell-\delta|+|s-\ell|\le2\ell.
         \label{eq:chain_two_window_polynomial_cut_change}
     \end{align}
-    Thus the two crossing contributions $q^{2i}q^{2j}$ and the change of
-    cut give $q^{2(i+j)+4\ell}$ in
-    (\ref{eq:chain_two_window_slice_rank_factor}).
-    Both binomial upper indices retain the $+1$ printed in
-    \cite[proof of Proposition~5.7]{Arad2016RigorousRG}; the interpolation
-    spanning and ordered-gap count are detailed in
-    \cite{gap:aklv13_interpolation_and_word_count}.
+    The $+1$ in the binomials is that of \cite[proof of Proposition~5.7]{Arad2016RigorousRG}; see
+    also~\cite{gap:aklv13_interpolation_and_word_count}.
 
-    Choose a label of smallest frequency in each window, once for each
-    $\alpha$. If its total is $r\le k$, both chosen frequencies are at
-    most $B_k$. The simultaneous low-frequency partition of
-    \cite{QICLean2026Blueprint} therefore groups $H^r$ by a pair of
-    window labels and their two frequencies $i,j\le B_k$.
-    Every frequency vector belongs to exactly one group.
-    Its group is a weighted slice as in
-    (\ref{eq:chain_two_window_weighted_slice_rank}), using the indicator
-    of the two chosen labels as the scalar weight.
-    There are $(2\ell)^2$ ordered choices of the labels.
-    Operator Schmidt rank is subadditive and cannot increase under scalar
-    multiplication. Therefore
+    For each $\alpha$ of total $r\le k$ choose a label of least frequency in each window, at most $B_k$. By the
+    simultaneous low-frequency partition of \cite{QICLean2026Blueprint} $H^r$ is a sum over the $(2\ell)^2$ choices
+    and $i,j\le B_k$ of slices (\ref{eq:chain_two_window_weighted_slice_rank}), weighted by the indicator of the
+    choice, so
     \begin{align}
         \operatorname{OSR}_{J_\delta\mid J_\delta^c}\bigl(P(H)\bigr)
          & \le(2\ell)^2\sum_{r=0}^{k}
         \sum_{i=0}^{B_k}\sum_{j=0}^{B_k}R_{r,i,j}.
         \label{eq:chain_two_window_polynomial_degree_sum}
     \end{align}
-    Here all degrees $0,\ldots,k$ are included, and multiplying a power
-    by its coefficient in $P$ introduces no further rank factor.
-    Lemma~\cite[``Summing the two-window counting factors'']{QICLean2026Blueprint} bounds the right-hand
-    side by the product in~(\ref{eq:chain_two_window_count_factor}), with
-    $d=q$ and $b=B_k$. Since $B_k\le k$, $q\ge2$, $\ell\ge1$ and $k\ge1$,
-    Lemma~\cite[``An explicit bound for the counting product'']{QICLean2026Blueprint} bounds that product by
-    $(qk)^{17(\ell+B_k)}$, proving
-    (\ref{eq:chain_two_window_polynomial_rank}).
+    By~\cite[``Summing the two-window counting factors'']{QICLean2026Blueprint} this is at most
+    (\ref{eq:chain_two_window_count_factor}) with $d=q$ and $b=B_k$, and
+    by~\cite[``An explicit bound for the counting product'']{QICLean2026Blueprint} at most $(qk)^{17(\ell+B_k)}$.
 \end{proof}
 
 \input{chapter/ch35_core_word_coefficients}

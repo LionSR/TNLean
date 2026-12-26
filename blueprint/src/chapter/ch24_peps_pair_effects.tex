@@ -99,17 +99,15 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    By induction on $n$, write $M=M'\circ E_1\circ F_0$ and
-    $I_{M'}=M'\otimes|\bigotimes_{i\ge2}\eta_i^{\otimes m}\rangle$. Up to stack
-    rearrangement,
+    Induct on $n$: with $M=M'\circ E_1\circ F_0$ and
+    $I_{M'}=M'\otimes|\bigotimes_{i\ge2}\eta_i^{\otimes m}\rangle$, up to stack rearrangement,
     \begin{tnmath}
         \[ \widetilde M_m-M\otimes\Bigl|\bigotimes_i\eta_i^{\otimes m}\Bigr\rangle
             = \tn{ | : heavy & \widetilde{M'}_m-I_{M'} : gate, blue, up*2, up_1[heavy] \\ T_m & | \\ F_0 & }
             + \tn{ | : heavy & I_{M'} : gate, blue, up*2, up_1[heavy] \\ T_m-P_m : gate, orange, up[heavy] & | \\ F_0 & }\,. \]
     \end{tnmath}
-    By Lemmas~\cite[``Contractivity and the fixed vector'']{QICLean2026Blueprint}
-    and~\cite[``One-effect estimate'']{QICLean2026Blueprint} and the induction hypothesis, the
-    two terms have norms at most $(n-1)/\sqrt m$ and $1/\sqrt m$.
+    The terms have norms at most $(n-1)/\sqrt m$ and $1/\sqrt m$
+    \cite[``Contractivity and the fixed vector'', ``One-effect estimate'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Expansion of a replaced monomial]
@@ -155,9 +153,7 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
 
 \begin{proof}\leanok
     \uses{thm:peps_replaced_monomial_error,thm:peps_replaced_monomial_expansion}
-    By induction on the monomial list, splitting off the first monomial $M_\xi$
-    with stack vector $\eta_{(\xi)}$ and remaining gate $G_L$ gives, up to
-    tensor rearrangement,
+    Split off the first monomial $M_\xi$, with stack vector $\eta_{(\xi)}$ and remaining gate $G_L$:
     \begin{align}
         \widetilde G_m-G\otimes|\Gamma_m\rangle
         =c_\xi\bigl(\widetilde M_{\xi,m}-M_\xi\otimes|\eta_{(\xi)}\rangle\bigr)
@@ -165,11 +161,9 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
         +\bigl(\widetilde G_{L,m}-G_L\otimes|\Gamma_{L,m}\rangle\bigr)
         \otimes|\eta_{(\xi)}\rangle.\notag
     \end{align}
-    Lemma~\ref{thm:peps_replaced_monomial_error} bounds the first term by
-    $|c_\xi|n_\xi/\sqrt m\le|c_\xi|r/\sqrt m$, yielding (\ref{eq:peps_pair_effects_operator}).
-    Lemma~\ref{thm:peps_replaced_monomial_expansion} expands each
-    $c_\xi\widetilde M_{\xi,m}$ into $m^{n_\xi}\le m^r$ contractions with
-    coefficients $c_\xi m^{-n_\xi}$ summing in modulus to $|c_\xi|$.
+    By Lemma~\ref{thm:peps_replaced_monomial_error} the first term is at most $|c_\xi|r/\sqrt m$.
+    Lemma~\ref{thm:peps_replaced_monomial_expansion} expands $c_\xi\widetilde M_{\xi,m}$ into
+    $m^{n_\xi}\le m^r$ contractions with coefficients $c_\xi m^{-n_\xi}$.
 \end{proof}
 
 \begin{definition}[Registers of parties and source-only compositions]

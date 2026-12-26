@@ -118,17 +118,13 @@ $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
     simultaneous one-site span. Its letters depend continuously on
     $\gamma\in\R$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_joint_mixed_family,thm:mpo_joint_one_site_span,thm:spt_normalized_bond_interpolation,thm:mpo_mixed_interior}
-    Take the four virtual corners of a tuple $(Z_x)_x$. By
-    (\ref{eq:mpo_joint_mixed_endpoint_span}) there are coefficients $c_i^p$,
-    common to all $x$, with $Z_x^{pp}=\sum_i c_i^p(A_x^p)^i$, and the letters
-    $(01,x,a,b)$ and $(10,x,a,b)$ give the entries of $Z_x^{01}$ and
-    $Z_x^{10}$ independently for every $x$.
-    For $0<\gamma<1$, every $W_x(\gamma)$ is invertible; apply
-    (\ref{eq:mpo_joint_mixed_span}) to $(Z_xW_x(\gamma)^{-1})_x$.
-    The letters~(\ref{eq:mpo_joint_mixed_weight}) are affine in $\gamma$.
+    Let $(Z_x)_x$ be any tuple, with virtual corners $Z_x^{pq}$. By (\ref{eq:mpo_joint_mixed_endpoint_span})
+    $Z_x^{pp}=\sum_i c_i^p(A_x^p)^i$ with $c_i^p$ common to all $x$, and
+    the letters $(01,x,a,b)$, $(10,x,a,b)$ give the entries of $Z_x^{01}$, $Z_x^{10}$. For $0<\gamma<1$ use
+    $(Z_xW_x(\gamma)^{-1})_x$ in (\ref{eq:mpo_joint_mixed_span}). The letters~(\ref{eq:mpo_joint_mixed_weight}) are
+    affine in $\gamma$.
 \end{proof}
 
 \begin{lemma}[Recovery of the first endpoint family]
@@ -146,14 +142,10 @@ $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
     family $(B_x)_x$ has simultaneous one-site span
     $\prod_x\MN{D_x^0}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_joint_mixed_family,thm:mpo_joint_mixed_span,thm:mpo_joint_one_site_span,def:spt_coordinate_inclusions}
-    The compression retains the $00$ virtual corner. The letters
-    $(00,i)$ give $(A_x^0)^i$, while each other letter gives zero.
-    Since $V_{x,0}^*V_{x,0}=I_{D_x^0}$,
-    Lemma~\ref{thm:mpo_joint_one_site_span} applies to the simultaneous
-    mixed span of Lemma~\ref{thm:mpo_joint_mixed_span}.
+    In the $00$ corner $(00,i)$ gives $(A_x^0)^i$, other letters zero. As $V_{x,0}^*V_{x,0}=I_{D_x^0}$,
+    Lemma~\ref{thm:mpo_joint_one_site_span} applies to Lemma~\ref{thm:mpo_joint_mixed_span}.
 \end{proof}
 
 \begin{definition}[Extended supports of the mixed family]
@@ -200,15 +192,10 @@ $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
         \label{eq:mpo_joint_mixed_interior_support}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_joint_inserted_boundary,def:block_ground_space_map,def:mpo_joint_mixed_family,thm:mpo_mixed_interior}
-    The two sides of~(\ref{eq:mpo_joint_mixed_boundary_change}) are two
-    readings of one network. If every $W_x$ is invertible, then
-    $(X_x)_x\mapsto(W_xX_x)_x$ is a bijection, so the ranges agree.
-    For $0<\gamma<1$ the matrix $W_x(\gamma)$ is invertible, and by
-    Definition~\ref{def:block_ground_space_map} the joint canonical boundary
-    range is $\sum_xG_N(A_x(\gamma))$.
+    Equation~(\ref{eq:mpo_joint_mixed_boundary_change}) reads one network twice, and $(X_x)_x\mapsto(W_xX_x)_x$ is
+    bijective for invertible $W_x$, such as $W_x(\gamma)$. Use Definition~\ref{def:block_ground_space_map}.
 \end{proof}
 
 \begin{lemma}[Exact finite-volume support of the mixed family]
@@ -244,16 +231,10 @@ $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
     $\ker H'^{\mathrm{open}}_{\gamma,N}$ is continuous on $\R$,
     including at $\gamma=0,1$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_joint_mixed_span,thm:mpo_joint_inserted_injective,thm:mpo_joint_inserted_open_kernel,thm:spt_normalized_bond_interpolation}
-    By Lemma~\ref{thm:mpo_joint_mixed_span}, $(C_x)_x$ spans simultaneously.
-    Since $D_x^0,D_x^1>0$ and $1-\gamma$, $\gamma$ are not both zero,
-    $W_x(\gamma)\neq0$. So Lemma~\ref{thm:mpo_joint_inserted_injective}
-    applies to~(\ref{eq:mpo_joint_mixed_boundary}) at every real $\gamma$, and
-    Lemma~\ref{thm:mpo_joint_inserted_open_kernel} gives
-    (\ref{eq:mpo_joint_mixed_kernel}), its dimension, and continuity of
-    the kernel projector. The boundary maps are continuous since
-    $W_x(\gamma)$ is. By injectivity and the inverse-Gram formula so are their
-    orthogonal range projectors.
+    As $D_x^0,D_x^1>0$, $W_x(\gamma)\neq0$. So, by Lemma~\ref{thm:mpo_joint_mixed_span},
+    Lemma~\ref{thm:mpo_joint_inserted_injective} applies to~(\ref{eq:mpo_joint_mixed_boundary}), and
+    Lemma~\ref{thm:mpo_joint_inserted_open_kernel} gives (\ref{eq:mpo_joint_mixed_kernel}). The inverse-Gram
+    formula gives continuity.
 \end{proof}

@@ -69,13 +69,8 @@ base $i$ and triangles $P_i=\operatorname{conv}\{c,a_i,b_i\}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_cell_fan,thm:area_law_cell_fan_base_radius,thm:area_law_fan_triangle_contact,thm:area_law_elementary_side_boundary_geometry}
-    Suppose that $i\ne j$ and $b_i=b_j=p$. The center and $p$ belong
-    to both closed triangles. The base-radius identity gives
-    $\|p-c\|_\infty=t/2>0$, so these are two distinct intersection
-    points. The contact classification therefore gives either
-    $b_i=a_j$ or $b_j=a_i$. In the first case $a_j=b_j$; in the
-    second case $a_i=b_i$. Both contradict the nondegeneracy of the
-    corresponding elementary segment. Thus $i=j$.
+    If $b_i=b_j=p$ with $i\ne j$, both triangles contain $p$ and the center, and $\|p-c\|_\infty=t/2>0$. The contact
+    classification gives $b_i=a_j$ or $b_j=a_i$, so $a_j=b_j$ or $a_i=b_i$, contradicting nondegeneracy.
 \end{proof}
 
 \begin{lemma}[Endpoint adjacency is exactly the successor relation]
@@ -90,8 +85,6 @@ base $i$ and triangles $P_i=\operatorname{conv}\{c,a_i,b_i\}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_cell_fan_successor_endpoints,thm:area_law_cell_fan_final_endpoint_injective}
-    Evaluating the successor endpoint identity at $\tau^{-1}(j)$ gives
-    $a_j=b_{\tau^{-1}(j)}$. If $b_i=a_j$, injectivity of final
-    endpoints gives $i=\tau^{-1}(j)$, and hence $j=\tau(i)$.
-    The reverse implication is the successor endpoint identity.
+    The successor endpoint identity is one direction, and gives $a_j=b_{\tau^{-1}(j)}$. So $b_i=a_j$ implies
+    $i=\tau^{-1}(j)$ by injectivity of final endpoints.
 \end{proof}

@@ -143,12 +143,9 @@ steps of \cite[Theorem~5.4]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_partial_network_expansion}
-    When $B_e=I$, $B_e^f(q)=U_e(f_{h(e)}(q_{h(e)})f_{t(e)}(q_{t(e)})^{-1})\in\operatorname{im}F_e$,
-    so each term of $S_{e,\tau}\mathcal N_{A^f}(B)$ in
-    (\ref{eq:peps_partial_network_sum}) lies in $\operatorname{im}F_e$.
-    Expanding the boundary $M$ of Definition~\ref{def:peps_dependent_cut} in coordinate vectors
-    expresses $\psi\in\mathcal S_{A^f,C}$ as a linear combination of networks
-    $\mathcal N_{A^f}(B)$ with $B_e=I$ for $e\notin C$.
+    If $B_e=I$, every term of (\ref{eq:peps_partial_network_sum}) has
+    $B_e^f(q)=U_e(f_{h(e)}(q_{h(e)})f_{t(e)}(q_{t(e)})^{-1})$. A boundary $M$ expands into networks with
+    $B_e=I$ for $e\notin C$.
 \end{proof}
 
 \begin{definition}[Bond columns with unrestricted exterior matrices]%
@@ -548,19 +545,14 @@ outside $\Omega$ as part of one joint boundary.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_reconstructed_cut_boundary,def:peps_lifted_cut,def:peps_replace_outside_physical}
-    Expand $\mathcal C_{A,C}(K_{L,M})(\sigma)$ via
-    Definition~\ref{def:peps_dependent_cut} and (\ref{eq:peps_reconstructed_boundary})
-    over $(\beta,\xi,\tau)$ and swap $((R\beta)_v)_{v\notin\Omega}\leftrightarrow\xi$.
-    Since $C$ exposes $\Omega^c$, every $e\notin C$ has both endpoints in
-    $\Omega$, so $w_C(\beta)$ is invariant and
-    $(r_C\beta)[\Omega^c\leftarrow\xi]$ becomes $r_C\beta$. Summing the new
-    outside virtual indices yields
+    In (\ref{eq:peps_reconstructed_boundary}), swap $((R\beta)_v)_{v\notin\Omega}\leftrightarrow\xi$. Every
+    $e\notin C$ has both endpoints in $\Omega$, so $w_C(\beta)$ is invariant and
+    $(r_C\beta)[\Omega^c\leftarrow\xi]$ becomes $r_C\beta$. The outside virtual indices sum to
     \begin{align*}
         (T_vL_v)_{\sigma_v,\tau_v}
-        =\sum_{\eta\in\mathcal X_v}A_v(\eta,\sigma_v)L_v(\eta,\tau_v),
+        =\sum_{\eta\in\mathcal X_v}A_v(\eta,\sigma_v)L_v(\eta,\tau_v).
     \end{align*}
-    and interchanging the remaining sums gives (\ref{eq:peps_reconstructed_contraction}). On the ring of
-    Definition~\ref{def:peps_lifted_cut},
+    On the ring of Definition~\ref{def:peps_lifted_cut},
     \begin{tnmath}
     \[ \mathcal C_{A,C}(K_{L,M}) = \tn{ A_1 : up, down & - & A_2 : up, down & & & A_3 & \\
         | & & | & \bullet : down, up=none & \bullet : down, up=none & L_3 & \\ M : wide=7 }\,. \]

@@ -96,8 +96,7 @@ ends of that bond and the dual action at its tail.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_incidence_sums,def:peps_dependent_incident_action}
-    Expanding each local average collects the factor $|G|^{-n}$, and regrouping
-    the factors of the matrices $W_v(q_v)$ by bonds factors the sum over the incidence labels by
+    The local averages give $|G|^{-n}$, and the sum over the incidence labels factors over the bonds by
     (\ref{eq:peps_dependent_incidence_sum}).
 \end{proof}
 
@@ -147,9 +146,8 @@ ends of that bond and the dual action at its tail.
     $\mathcal F\mathcal N_A(B)=\mathcal N_{FA}(B)$.
 \end{lemma}
 \begin{proof}\leanok
-    Expanding the product physical map, interchanging the finite physical and
-    incidence sums, and distributing the product of the local sums leaves
-    the factors $M(r_C\beta)w_C(\beta)$ and $w_B(\beta)$ unchanged.
+    The physical sums split over the sites and leave the factors $M(r_C\beta)w_C(\beta)$ and $w_B(\beta)$
+    unchanged.
 \end{proof}
 
 \begin{lemma}[A common inverse preserves every cut boundary]%
@@ -180,18 +178,14 @@ ends of that bond and the dual action at its tail.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_left_inverse,thm:peps_dependent_physical_contraction}
-    Each $L_v$ is given by the left-inverse characterization of $G$-injectivity,
-    and averaging the invariance equations gives $T_vP_v=T_v$, so
-    the physical-contraction identities yield (\ref{eq:peps_dependent_common_inverse}) with the same $M$; on two
+    $G$-injectivity gives the $L_v$, averaging the invariance gives $T_vP_v=T_v$, and
+    (\ref{eq:peps_dependent_common_inverse}) is Lemma~\ref{thm:peps_dependent_physical_contraction}; on two
     vertices
     \begin{tnmath}
         \[ \tn{ L_1 & & L_2 \\ A_1 : down & - & A_2 : down \\ M : wide=3 } = \tn{ A^0_1 : up, down & - & A^0_2 : up, down \\ M : wide=3 }\,. \]
     \end{tnmath}
-    If $\psi$ lies in every original cut range, then $\mathcal L\psi$
-    lies in every canonical range, and choosing one cut in the nonempty family
-    gives $\mathcal T\mathcal L\psi=\psi$;
-    conversely, $\mathcal T$ carries each canonical range into the
-    corresponding original range.
+    If $\psi$ lies in every $\mathcal S_{A,C_i}$, then $\mathcal L\psi$ lies in every
+    $\mathcal S_{A^0,C_i}$, and $\mathcal T\mathcal L\psi=\psi$ by any one cut.
 \end{proof}
 
 \begin{definition}[Identity tensors and the product invariant projection]%
@@ -219,7 +213,6 @@ ends of that bond and the dual action at its tail.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_averaging_injective,thm:peps_dependent_common_inverse,thm:peps_dependent_physical_contraction}
-    Canonical recovery applied to the $G$-injective
-    tensors $A^0$ gives the first equality; for the second, applying $P_v$ to the physical leg of
-    $I_v$ gives $A_v^0$, and commuting these local changes through the network completes the proof.
+    The first equality is Lemma~\ref{thm:peps_dependent_common_inverse} for the $G$-injective $A^0$, the
+    second Lemma~\ref{thm:peps_dependent_physical_contraction}, as $P_v$ turns $I_v$ into $A_v^0$.
 \end{proof}

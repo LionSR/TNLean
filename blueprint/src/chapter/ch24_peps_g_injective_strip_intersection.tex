@@ -88,20 +88,17 @@
     \begin{tnmath}
         \[ \tn[trace]{ A : up=i & B : up=j & M : up=k } = \tn[trace]{ N : up=i & B : up=j & C : up=k }\,. \]
     \end{tnmath}
-    Applying the left inverse of the middle-right block, where $L_C$ is
-    the left inverse of $C$ and $\sigma$ is group averaging on virtual
-    operators, gives
+    Apply the left inverse of the middle-right block; with $L_C$ that of $C$ and $\sigma$ group averaging,
     \[
         \sigma(N^i)=XA^i,
         \qquad
         X=|G|\sum_k L_C|k\rangle\,\Delta\,\sigma(M^k).
     \]
-    The middle-right tensor is invariant, so that
+    As the middle-right tensor is invariant,
     \begin{tnmath}
         \[ \tn[trace, gap=.6]{ N & B & C } = \tn[trace, gap=.6]{ \sigma(N) & B & C } = \tn[trace, gap=.6]{ X & A & B & C } = \tn[trace, gap=.6]{ A & B & C & X }. \]
     \end{tnmath}
-    Conversely, a three-block
-    boundary $X$ gives
+    Conversely, an arbitrary $X$ gives the vector with
     \begin{tnmath}
         \[ \tn{ M : up=k } = \tn{ C : up=k & X }\,, \qquad \tn{ N : up=i } = \tn{ X & A : up=i }\,. \]
     \end{tnmath}
@@ -124,7 +121,6 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_mps_g_injective_concatenation,thm:peps_g_injective_invariants_range}
-    Concatenation makes the three-block map $G$-injective, so it
-    identifies the invariant virtual operator space with its physical
-    range, which the intersection theorem equates to $\mathcal L\cap\mathcal R$.
+    The concatenated three-block map is $G$-injective, so it is a bijection of $\operatorname{End}(\mathcal V)^G$ onto
+    its range $\mathcal L\cap\mathcal R$.
 \end{proof}

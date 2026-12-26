@@ -1,0 +1,63 @@
+version: v0.4
+project:
+  name: The one-dimensional area law for gapped quantum spin chains
+  description: 'The ground state of a gapped quantum spin chain has bounded entanglement. For fixed
+    local dimension q, interaction range R, interaction strength J and gap Delta > 0 there is one
+    constant C such that, for every chain length, every Hermitian interaction with these bounds and
+    a unique ground state with spectral gap at least Delta, the entanglement entropy across every
+    cut is at most C. This is Hastings'' theorem for finite-range interactions, in its qualitative
+    form. The proof follows Hastings: Lieb-Robinson bounds, an approximate factorization of the ground-state
+    projector, and a bound on the entropy by repeated doubling of the length.'
+  authors:
+  - Sirui Lu
+  responsible_maintainers:
+  - Sirui Lu
+  license: Apache-2.0
+sources:
+- title: An area law for one-dimensional quantum systems
+  authors:
+  - Matthew B. Hastings
+  id: arXiv:0705.2024
+  type: paper
+  location: The area law, equation (entbd) of the TeX source
+  relationship: formalizes
+  note: Finite-range interactions on an open chain. The dependence of the constant on the parameters
+    is not part of the compared statement.
+related_formalizations: []
+classification:
+  arxiv:
+  - quant-ph
+  - math-ph
+  - cond-mat.str-el
+  msc2020:
+  - 81P42
+  - 82B20
+  - 81P17
+status:
+  scope: Open chains with finite-range interactions and a unique gapped ground state; the constant
+    is not made explicit.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: hastings_area_law
+    file: verification/area-law/Solution.lean
+    sorry_count: 0
+    comparator_config: verification/area-law/comparator.json
+automation:
+  methods:
+  - method: agent
+    tool_setup: Most of the Lean code, including the statement file, was written by AI coding agents,
+      among them Claude, under human direction, and checked by Lean.
+review:
+  status: unchecked
+  notes: No person other than the author has reviewed the correspondence with the sources.
+alignment:
+  statements:
+  - source: Hastings, the one-dimensional area law
+    lean: hastings_area_law
+    module: Solution
+    status: proved

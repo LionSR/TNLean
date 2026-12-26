@@ -47,60 +47,33 @@ physical supports when those factorizations are supplied; this does not prove
 the bare conclusion of Proposition~C.15. The independent trace-norm
 counterexample recorded below refutes that conclusion.
 
-Let $\mathcal K$ denote the original tensor, let $\widehat{\mathcal K}$ denote
-the same tensor in the sector coordinates selected by the physical isometry,
-and let $\operatorname{blockTwo}$ denote two-site blocking. The
-sector-coordinate theorem proves the fixed-point identities for
-\begin{align}
-    \operatorname{blockTwo}(\widehat{\mathcal K}).
-    \label{eq:cpgsv17_mpdo_blocked_rfp_physical_transport_sector_block}
-\end{align}
-\footnote{Formal declaration:
-\leanid{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.blockOp_two_sectorCoordinateTensor_isRFPViaTS}.}
-Its conclusion is exact in the selected sector coordinates, but it does not
-transport the two channels back to
-$\operatorname{blockTwo}(\mathcal K)$. It is therefore a scope-restricted
-intermediate result for one supplied factorization of the entire tensor.
+The source suppresses the physical isometry $U$ in its proof (lines~1519--1521).
+This omission has to be justified, because $\mathcal T$ and $\mathcal S$ must act
+on the original physical space.
 
-\section{Transport theorem}
+\section{Treatment of the physical isometry}
 
-For $n\in\{2,4\}$ and an admissible auxiliary input $X$, let
-$\mathcal K_n(X)$ and $\widehat{\mathcal K}_n(X)$ denote the corresponding
-$n$-site physical operators in the original and sector coordinates,
-respectively. In the formal sector factorization, the physical coordinate map
-is a square matrix $U$ satisfying
+In the formal sector factorization, $U$ is a square matrix with $U^\dagger U=I$,
+hence unitary. Let $n\geq1$. The formal proof writes the physical slices of the
+blocked tensor $\mathcal K^{[n]}$ as
 \begin{align}
-    U^\dagger U
-        &= I.
-    \label{eq:cpgsv17_mpdo_blocked_rfp_physical_transport_isometry}
+    \mathcal K^{[n]}[\beta,\alpha]
+        &= W\Bigl(\bigoplus_{k,h}(l_k)_\beta\otimes(r_h)_\alpha\otimes
+            N^{(n)}_{k,h}\Bigr)W^\dagger
+    \label{eq:cpgsv17_mpdo_blocked_rfp_physical_transport_outer_form}
 \end{align}
-Finite dimensionality and squareness then give
-\begin{align}
-    UU^\dagger
-        &= I.
-    \label{eq:cpgsv17_mpdo_blocked_rfp_physical_transport_coisometry}
-\end{align}
-Thus $U$ is unitary.
-
-With the tensor indices arranged according to the right-associated convention
-used in the channel construction, the transport theorem establishes
-\begin{align}
-    \widehat{\mathcal K}_n(X)
-        &= U^{\otimes n}\mathcal K_n(X)(U^\dagger)^{\otimes n},
-        \qquad n\in\{2,4\}.
-    \label{eq:cpgsv17_mpdo_blocked_rfp_physical_transport_unitary_closure}
-\end{align}
-Let $\widehat{\mathcal T}^2$ and $\widehat{\mathcal S}^2$ denote the blocked
-channels in the sector coordinates. Transporting these channels through the
-unitary congruences in
-Eq.~\ref{eq:cpgsv17_mpdo_blocked_rfp_physical_transport_unitary_closure}
-preserves complete positivity and trace preservation. The two
-sector-coordinate closure identities therefore yield the required identities
-for the original blocked tensor.
+with an isometry $W$, which contains the $n$ copies of $U$ and the regrouping of
+the factors, and with positive semidefinite $N^{(n)}_{k,h}$. The channels are
+defined on the ranges of the isometries $W$, so they act on the original physical
+spaces, and no separate transport step is needed.
 
 \section{Result}
 
-Transporting both channels to the original physical matrix spaces gives
+For $m,n\geq2$ there is a trace-preserving completely positive map which takes
+$\mathcal K_m(X)$ to $\mathcal K_n(X)$ for every $X$.\footnote{Formal declaration:
+\leanid{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.exists_isChannel_physCloseN}.}
+Writing $\operatorname{blockTwo}$ for two-site blocking, the cases $(2,4)$ and
+$(4,2)$ give
 \begin{align}
     \operatorname{IsRFPViaTS}
         (\operatorname{blockTwo}(\mathcal K)).

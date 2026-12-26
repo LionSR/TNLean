@@ -107,19 +107,9 @@ The interpolation argument requires only that the coefficient operators span; se
 \begin{proof}\leanok
     \uses{thm:common_middle_grid_mpo_family, thm:common_middle_low_frequency_cardinality,
         thm:chain_two_window_family_cardinality}
-    Fix the scalar recovery points and weights before the operator
-    family and the polynomial coefficients. For every crossing position and
-    low-frequency pair, apply the middle-family theorem at those
-    points, and take the disjoint union of the families. The number of scalar nodes is
-    $(k+1)^{4\ell+1}\le(k+1)^{4\ell+3}$, so the
-    cardinality estimate gives $|I|\le D^2$, and each member has
-    open-boundary bond at most $\mathcal B$.
-
-    Given $P_L,P_R$ and the polynomial coefficients, scalar
-    recovery expresses the polynomial as a sum of
-    two-frequency coefficients. Choose their exterior matrices in the common
-    family and sum them, giving
-    (\ref{eq:physical_polynomial_canonical_decomposition}).
+    Unite the families of the middle-family theorem over the crossing positions, the low-frequency pairs and the
+    $(k+1)^{4\ell+1}\le(k+1)^{4\ell+3}$ scalar recovery points; the cardinality estimate gives $|I|\le D^2$. By scalar recovery the
+    polynomial is a sum of two-frequency coefficients, whose exterior matrices add.
 \end{proof}
 
 \begin{lemma}[A common middle family for polynomial evaluation]
@@ -163,14 +153,10 @@ The interpolation argument requires only that the coefficient operators span; se
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:physical_aeval_fin_middle_family}
-    A maximal linearly independent subfamily of the $W_r$ has the same properties. For such a
-    family let $\varphi_r$ be linear functionals with $\varphi_r(W_s)=\delta_{rs}$. Then
-    $M_r$ is the image of $P(H)$ under $\varphi_r$ acting on the factor $J$. Applying a linear
-    functional to the operators on $J$ does not increase the operator Schmidt rank at a cut of the
-    chain outside $J$. The rank of $P(H)$ at a cut crossed by no window term, outside the core,
-    is at most $(B'+2)^{k+1}$, because $H$ is there the sum of an operator of rank at most $B'$
-    and of one operator on each side. Every other cut outside $J$ is at distance at most $\ell$
-    from such a cut, or from an end of the chain,
+    Pass to a maximal linearly independent subfamily, with functionals $\varphi_r(W_s)=\delta_{rs}$. At cuts outside $J$,
+    $M_r=\varphi_r(P(H))$, applied on $J$, has at most the operator Schmidt rank of $P(H)$. If no window term crosses the
+    cut, $H$ is an operator of rank at most $B'$ plus one on each side, so $P(H)$ has rank at most $(B'+2)^{k+1}$. The other cuts
+    are within $\ell$ sites of such a cut or an end of the chain,
     \begin{tnmath}
         \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..9 \\
                 J : region, blue, label=below \on (3,1)..(7,1) \\
@@ -180,8 +166,7 @@ The interpolation argument requires only that the coefficient operators span; se
                 P_R : span, label=above \on (8,3)..(9,3) \\
                 c : cut \on (1.5,.4)..(1.5,1.1) \\ c' : cut \on (2.5,.4)..(2.5,1.1) }\qquad(\ell=1), \]
     \end{tnmath}
-    and moving a cut by $\ell$ sites multiplies the
-    rank by at most $q^{2\ell}$.
+    which costs a factor $q^{2\ell}$.
 \end{proof}
 
 This is the last assertion of \cite[Proposition~5.7]{Arad2016RigorousRG}, without a bound on the
@@ -224,21 +209,12 @@ additive $+2$ disappears.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    An open-boundary matrix product operator of virtual dimension one on $K$
-    factors as a scalar multiple of a single-site product operator
-    $\bigotimes_{v\in K} O_v$. Write $Z=[a+2\ell+1,b)\subseteq K\cap J$ for
-    the strict interior disjoint from both windows and both exterior regions,
-    and set $P_Z=\bigotimes_{v\in Z} O_v$. Every exterior and window term acts
-    as the identity on $Z$, while the core operator acts as $C_{\mathrm{col}}
-        \otimes P_Z$. Consequently, for every polynomial $P\in\C[X]$ of degree at
-    most $k$, $P(H)$ expands in the commuting factor $P_Z$ as
-    $\sum_{r=0}^{k} Y_r\otimes P_Z^r$, where each $Y_r$ acts on $Z^c$.
-    Expanding the action of $Y_r$ on the collar $J\setminus Z$ (of size at
-    most $2\ell+2$) in the matrix-unit basis yields a common middle family of
-    size $(k+1)q^{2|J\setminus Z|}\le(k+1)q^{4\ell+4}\le D^2$ whose members
-    are single-site product operators
-    $E_{\alpha,\beta}^{(J\setminus Z)}\otimes P_Z^r$, each having
-    open-boundary bond dimension one.
+    With virtual dimension one, $M$ is a multiple of a product operator $\bigotimes_{v\in K}O_v$. On
+    $Z=[a+2\ell+1,b)\subseteq K\cap J$ the other terms are the identity, so
+    $P(H)=\sum_{r=0}^kY_r\otimes P_Z^r$ with $P_Z=\bigotimes_{v\in Z}O_v$. As $|J\setminus Z|\le2\ell+2$,
+    expanding $Y_r$ in matrix units on $J\setminus Z$ gives the
+    $(k+1)q^{2|J\setminus Z|}\le(k+1)q^{4\ell+4}\le D^2$ product operators
+    $E_{\alpha,\beta}^{(J\setminus Z)}\otimes P_Z^r$.
 \end{proof}
 
 For every $B\ge2$ the printed middle bond $B^k$ of
@@ -275,14 +251,10 @@ the positions at which two single-site window projections interleave.
     satisfies $M - I \succeq 0$ and is therefore invertible.
 \end{lemma}
 \begin{proof}\leanok
-    Each $A_b$ maps the positive quadrant into the disjoint slope sector
-    $(4b+2,\,4b+3)$ while preserving area ($\det A_b=1$), so distinct words
-    produce pairwise non-collinear vectors in the first two coordinates;
-    choosing one dual vector orthogonal to each competing word yields a
-    product functional isolating any target word. For the Gram matrix, let
-    $C_{A,S}=1$ if $S\subsetneq A$ and $C_{A,S}=0$ otherwise. A common subset
-    of $A$ and $B'$ with $r$ elements exists only for $A=B'$, so
-    $M-I=CC^{\mathsf T}\succeq0$ and $M$ is strictly positive definite.
+    As $\det A_b=1$ and $A_b$ maps the positive quadrant into its own slope sector $(4b+2,\,4b+3)$, distinct words
+    give non-collinear vectors. Dual vectors orthogonal to the competing words isolate a target. Let $C_{A,S}=1$ if
+    $S\subsetneq A$ and $0$ otherwise. As $r$-element sets have a common $r$-element subset only for $A=B'$,
+    $M-I=CC^{\mathsf T}\succeq0$.
 \end{proof}
 
 \begin{lemma}[The positive semidefinite Ping-Pong core operator]
@@ -310,26 +282,17 @@ the positions at which two single-site window projections interleave.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:ping_pong_word_algebra,lem:operator_mpo_open_bond_and_operations}
-    Each summand of~(\ref{eq:ping_pong_core_mpo}) is a tensor product of
-    positive semidefinite single-site matrices, so $H_M\succeq0$. Let the
-    bonds carry the labels $\alpha$, $b$ and $\beta$. The tensors $C$ at the
-    sites of $L$ and $R$ and $G$ at those of $M$ and $M'$ have the entry $A_c$
-    when all their bonds carry the label $c$, and zero otherwise; $\Pi$ has
-    the entry $\ketbra{c}{c}$. With two sites in each of the four blocks,
+    Each summand of~(\ref{eq:ping_pong_core_mpo}) is a product of positive semidefinite matrices. With two sites in each block
+    and the midpoint cut,
     \begin{tnmath}
         \[ H_M = \tn[left=none, right=none]{ \Pi & C & C : right=none & G : left=none & G & G & G : right=none & C : left=none & C & \Pi \\ : cut \on (5.5,.4)..(5.5,1.6) } , \]
     \end{tnmath}
-    where the cut is the midpoint $c_{\mathrm{core}}$. At every
-    internal cut the factors on the two sides share a single label, $\alpha$,
-    $b$ or $\beta$, giving operator Schmidt rank at most $\max(2,B)=B$.
-    Conversely, let $k\ge1$ and apply $H_M$ to the product vector
-    $\ket{0}\otimes(\ket{0}+\ket{1})^{\otimes(2N_L+2N_M)}\otimes\ket{0}$.
-    The result is the sum over $b$ of the product vectors with
-    $A_0(\ket{0}+\ket{1})$ on $L$ and $R$ and $A_b(\ket{0}+\ket{1})$ on $M$ and
-    $M'$. Pairing it with the products of the length-one word isolators of
-    Lemma~\ref{lem:ping_pong_word_algebra}, for a bulk letter $b$ on $M$ and a
-    bulk letter $b'$ on $M'$, gives a diagonal $B\times B$ matrix with nonzero
-    diagonal entries, forcing midpoint rank at least $B$.
+    where $C$ and $G$ have the entry $A_c$ and $\Pi$ has $\ketbra{c}{c}$ if all their bonds carry the label $c$, and zero
+    otherwise. One label crosses each cut, so the rank is at most $\max(2,B)=B$.
+
+    For $k\ge1$ apply $H_M$ to $\ket{0}\otimes(\ket{0}+\ket{1})^{\otimes(2N_L+2N_M)}\otimes\ket{0}$. The length-one
+    isolators of Lemma~\ref{lem:ping_pong_word_algebra} for $b$ on $M$ and $b'$ on $M'$ give a diagonal $B\times B$
+    matrix with nonzero diagonal.
 \end{proof}
 
 \begin{lemma}[Core Ping-Pong midpoint cut-rank lower bound]
@@ -352,42 +315,26 @@ the positions at which two single-site window projections interleave.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:ping_pong_word_algebra,lem:ping_pong_core_mpo}
-    Index left and right product test functionals by pairs $(w,A)$ with
-    $w\in\{0,\ldots,B-1\}^j$ and $A\subseteq\{0,\ldots,j\}$ of cardinality
-    $2s$. On the clock registers $L$ and $R$, isolate the parity words
-    encoding $A$ and $B'$; on $M$ and $M'$, isolate the bulk words $w$ and
-    $w'$; on $p_L$ and $p_R$, evaluate the $\bra{0}\cdot\ket{0}$ matrix
-    element.
+    Index the test functionals on each side by $(w,A)$, $w\in\{0,\ldots,B-1\}^j$,
+    $A\subseteq\{0,\ldots,j\}$, $|A|=2s$. They isolate the parity words encoding $A$, $B'$ on $L$, $R$ and the bulk
+    words $w$, $w'$ on $M$, $M'$, and evaluate $\bra{0}\cdot\ket{0}$ on $p_L$, $p_R$.
 
-    For $p,p'\in\{0,1\}$ and a word $l$ in letters $(\alpha,b,\beta)$, let
-    $\psi(p,l,p')$ be the product vector with $\ket{p}$ and $\ket{p'}$ at the
-    ends and the three component words of $l$, applied to $\ket{0}+\ket{1}$ at
-    each site, on $L$, on $M\cup M'$, and on $R$. Then
+    For a word $l$ in letters $(\alpha,b,\beta)$ let $\psi(p,l,p')$ have $\ket{p}$, $\ket{p'}$ at the ends and the
+    component words of $l$, applied to $\ket{0}+\ket{1}$ at each site, on $L$, $M\cup M'$, $R$. Then
     \begin{align}
         H_{\mathrm{core}}\,\psi(p,l,p')
         =\sum_{b=0}^{B-1}\psi\bigl(p,(p,b,p')l,p'\bigr)
         +\frac12\sum_{r=0}^{1}\psi(r,l,p')+\frac12\sum_{r=0}^{1}\psi(p,l,r):
         \notag
     \end{align}
-    each step writes one letter, whose clock labels are the end states, or
-    resets one end state. On the vectors $\psi(p,l,p')$ with $|l|\le k$ a test
-    functional vanishes unless $p=p'=0$ and $l$ is its target word, which
-    requires $w=w'$. To write the $j$ letters of the target, starting and
-    ending with both end states $0$, takes $j$ writing steps and one reset for
-    each change of a clock label, hence at least $j+2s+2s=k$ steps. By
-    induction on the number of steps, the pairing with
-    $H_{\mathrm{core}}^d\,\psi(0,\varnothing,0)$ vanishes for $d<k$, and for
-    $d=k$ it is the value on the target times one factor for each
-    $u\in\{0,\ldots,j\}$: the factor $1$ if no label changes at $u$, the factor
-    $\frac12$ if one label changes, and
-    $\frac14+\frac14=\frac12$ if both change, in either order. The product of
-    these factors is $2^{-4s}\,2^{|A\cap B'|}$. Only the leading coefficient
-    of $P$ contributes, and the pairing matrix is block diagonal with $B^j$
-    diagonal blocks, each the invertible Gram
-    matrix~(\ref{eq:ping_pong_overlap_gram}) multiplied by $2^{-4s}P_k$ and by
-    nonzero row and column factors. By
-    Lemma~\ref{lem:ping_pong_word_algebra}, the pairing matrix is injective,
-    bounding the operator Schmidt rank below by $B^j\binom{j+1}{2s}$.
+    each step writes a letter, whose clock labels are the end states, or resets an end state.
+
+    For $|l|\le k$ a test functional sees only its target, with $p=p'=0$ and $w=w'$. From
+    $\psi(0,\varnothing,0)$ it takes at least $j$ writing steps and $4s$ resets, one for each label change, so only
+    $P_kH_{\mathrm{core}}^k$ contributes. Each $u\in\{0,\ldots,j\}$ gives the factor $1$, $\frac12$ or
+    $\frac14+\frac14=\frac12$ for no, one or two label changes, in total $2^{-4s}\,2^{|A\cap B'|}$. So the pairing matrix has $B^j$
+    diagonal blocks, each, up to nonzero row and column factors, a multiple of~(\ref{eq:ping_pong_overlap_gram}), which is
+    invertible by Lemma~\ref{lem:ping_pong_word_algebra}.
 \end{proof}
 
 \begin{theorem}[Explicit exponential midpoint lower bounds on the full chain]
@@ -426,17 +373,10 @@ the positions at which two single-site window projections interleave.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:ping_pong_core_midpoint_lower_bound}
-    Because $H$ is the placement of $H_{\mathrm{core}}$ on $K$,
-    $P(H)$ is the placement of $P(H_{\mathrm{core}})$ on $K$, and restricting
-    configurations outside $K$ to the all-zero configuration realizes the
-    midpoint cut operator of $P(H_{\mathrm{core}})$ as a product submatrix of
-    the full-chain midpoint cut operator of $P(H)$. Applying
-    Lemma~\ref{lem:ping_pong_core_midpoint_lower_bound} together with the
-    supermultiplicative Vandermonde bound
-    $\binom{am}{cm}\ge\binom{a}{c}^m$ yields
-    $2^{8m}\binom{8m+1}{2m}\ge(2^8\cdot\binom{8}{2})^m=7168^m$ at $B=2$,
-    and $B^{4B^2m}\binom{4B^2m}{2m}\ge B^{4B^2m}(4B^4)^m=4^m B^{(4B^2+4)m}$
-    for every $B\ge2$ since $\binom{4B^2}{2}\ge 4B^4$.
+    As $P(H)$ is the placement of $P(H_{\mathrm{core}})$, whose cut operator is a submatrix at the zero configuration
+    outside $K$, apply Lemma~\ref{lem:ping_pong_core_midpoint_lower_bound} and
+    $\binom{am}{cm}\ge\binom{a}{c}^m$: $2^{8m}\binom{8m+1}{2m}\ge(2^8\cdot\binom{8}{2})^m=7168^m$ at $B=2$, and
+    $B^{4B^2m}\binom{4B^2m}{2m}\ge B^{4B^2m}(4B^4)^m=4^mB^{(4B^2+4)m}$, since $\binom{4B^2}{2}\ge4B^4$.
 \end{proof}
 
 \begin{theorem}[Unconditional refutation of middle bond $B^k$ for every $B\ge2$]
@@ -468,20 +408,11 @@ the positions at which two single-site window projections interleave.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:ping_pong_full_chain_explicit_bounds,lem:ping_pong_core_mpo,lem:operator_mpo_open_bond_and_operations}
-    Set $A=4B^2+4$, $t=4CA(qA+2)+4$, $m=2^{2t}$, $k=Am$, and
-    $\ell=\max(3,\lfloor\sqrt{k}\rfloor)$, and take the full-chain Ping-Pong
-    instance of Theorem~\ref{thm:ping_pong_full_chain_explicit_bounds}.
-    Given any decomposition~(\ref{eq:not_prop57_decomp}) with middle bond at
-    most $B^k$, fixing the exterior configuration on $J^c$ to all zeros turns
-    the right-hand side into an $N$-term linear combination of operators on
-    $J$ whose internal midpoint operator Schmidt rank is at most $B^k$, so
-    the sliced operator has midpoint rank at most $N B^k$. Restricting
-    further to $K\subseteq J$ recovers the core midpoint cut operator of
-    $P(H_{\mathrm{core}})$, so
-    Theorem~\ref{thm:ping_pong_full_chain_explicit_bounds} gives
-    $4^m B^k \le N B^k$, hence $N\ge 4^m$. On the other hand,
-    $2^t\le\ell\le A\cdot 2^t$ and $\lfloor k/\ell\rfloor\le A\cdot 2^t$, so
-    $((qk)^{C(\ell+\lfloor k/\ell\rfloor)})^2
-        \le 2^{(qA+2t)(4CA\cdot 2^t)} < 2^{2m} = 4^m$ since $t^2 < 2\cdot 2^t$
-    for all $t\ge4$, contradicting~(\ref{eq:not_prop57_count}).
+    Put $A=4B^2+4$, $t=4CA(qA+2)+4$, $m=2^{2t}$, $k=Am$ and $\ell=\max(3,\lfloor\sqrt{k}\rfloor)$ in
+    Theorem~\ref{thm:ping_pong_full_chain_explicit_bounds}. In a decomposition~(\ref{eq:not_prop57_decomp}) with
+    middle bond at most $B^k$, fix the exterior configuration to zeros. The result has midpoint rank at most $NB^k$
+    and restricts to the core cut operator, so $4^mB^k\le NB^k$ and $N\ge4^m$. But
+    $2^t\le\ell\le A\cdot2^t$ and $\lfloor k/\ell\rfloor\le A\cdot2^t$, so
+    $((qk)^{C(\ell+\lfloor k/\ell\rfloor)})^2\le2^{(qA+2t)(4CA\cdot2^t)}<2^{2m}=4^m$, as $t^2<2\cdot2^t$ for
+    $t\ge4$, contradicting~(\ref{eq:not_prop57_count}).
 \end{proof}

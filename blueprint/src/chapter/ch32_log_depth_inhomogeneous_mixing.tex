@@ -83,16 +83,10 @@ where the index between $V$ and $P$ has dimension $D^2$,
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_uniform_gram_transfer}
-    The entries of $B_j^\dagger B_j$ are a fixed reshuffling of $T_{B_j}$.
-    That linear reshuffling has bounded norm on the fixed $D^2$-dimensional
-    matrix space. Since $\sigma^\mathsf T\otimes I$ is positive definite,
-    the square-root Lipschitz estimate gives
-    $\|P_j-P_\infty\|\le K_\sigma\delta$.
-    The mixed transfer matrix is linear in $P_j$, so
-    $\|\tau_j-T_\sigma\|\le K'\delta$.
-    The identities $T_\sigma^2=T_\sigma$ and
-    $\operatorname{Tr}(T_\sigma^M)=1$ permit ordered-product telescoping.
-    Finally $(1+x)^M-1\le Mx\exp(Mx)$ gives the stated estimate.
+    $B_j^\dagger B_j$ is a linear reshuffling of $T_{B_j}$, and $\sigma^\mathsf T\otimes I$ is positive
+    definite, so the square-root Lipschitz estimate gives $\|P_j-P_\infty\|\le K_\sigma\delta$ and
+    $\|\tau_j-T_\sigma\|\le K'\delta$. As $T_\sigma^2=T_\sigma$ and $\operatorname{Tr}(T_\sigma^M)=1$, telescope
+    the ordered product and use $(1+x)^M-1\le Mx\exp(Mx)$.
 \end{proof}
 
 For three blocks this trace is the overlap
@@ -125,14 +119,10 @@ For three blocks this trace is the overlap
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_inhomogeneous_mixed_overlap,thm:ldp_normalization_triangle,thm:ldp_chain_block_iso_inner,lem:ldp_block_isometry_state_overlap}
-    The whole-ring transfer matrix satisfies
-    $c_N^2=\operatorname{Tr}(T_{B_{\mathrm{whole}}})$, hence
-    $|c_N^2-1|\le K_D\delta$. The preceding theorem bounds
-    $|z_M-1|$, where $z_M=\langle\Omega,\phi_{\mathrm{pos}}\rangle$.
-    The normalization inequality is
-    $1-|z_M|/c_N\le|1-|z_M||+|c_N^2-1|$.
-    For $M\delta\le1$, the exponential factor is bounded by a constant;
-    for $M\delta>1$, the universal upper bound $1$ on the error suffices.
+    As $c_N^2=\operatorname{Tr}(T_{B_{\mathrm{whole}}})$, $|c_N^2-1|\le K_D\delta$, and
+    Lemma~\ref{thm:ldp_inhomogeneous_mixed_overlap} bounds $|z_M-1|$ for
+    $z_M=\langle\Omega,\phi_{\mathrm{pos}}\rangle$. For $M\delta\le1$ use
+    $1-|z_M|/c_N\le|1-|z_M||+|c_N^2-1|$; for $M\delta>1$ the error is at most $1$.
 \end{proof}
 
 For blocks of at least $2\lceil\log_dD\rceil$ sites and $d\ge2$, the
@@ -167,12 +157,9 @@ With $P_j$ for $P_\infty$ this is the unnormalized target.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_inhomogeneous_normalized_pairs,thm:ldp_inhomogeneous_uniform_rate_from,thm:ldp_chain_transfer_product}
-    For $1\le q\le N$, partitioning the ring with
-    $q\le\ell_j\le2q$ by placing the remainder into the last block ensures
-    that both the block and whole-ring transfer errors are at most
-    $\delta=Ke^{-rq}$. The preceding theorem gives pair error at most
-    $C_1KM e^{-rq}\le C_1KN e^{-rq}$, so the uniform-rate preparation
-    theorem applies.
+    Partition the ring with $q\le\ell_j\le2q$. The block and whole-ring errors are at most $Ke^{-rq}$, so
+    Lemma~\ref{thm:ldp_inhomogeneous_normalized_pairs} gives pair error at most
+    $C_1KM e^{-rq}\le C_1KN e^{-rq}$. Apply Lemma~\ref{thm:ldp_inhomogeneous_uniform_rate}.
 \end{proof}
 
 
@@ -190,12 +177,9 @@ With $P_j$ for $P_\infty$ this is the unnormalized target.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_inhomogeneous,thm:ldp_inhomogeneous_exact,lem:ldp_block_length_choice}
-    Apply Lemma~\ref{lem:ldp_block_length_choice} with $f(x)=x$, threshold
-    $L=2\lceil\log_dD\rceil$ and $\kappa(q)=Cq$. For $L\le q\le N$ the given
-    partition yields a state of error $KN^ke^{-rq}$ in depth $O(q)$ by
-    Lemma~\ref{thm:ldp_inhomogeneous}, and the target itself is prepared in
-    depth $O(N)$ by Lemma~\ref{thm:ldp_inhomogeneous_exact}. One site needs
-    depth zero. The rate is used only at the current ring length.
+    Apply Lemma~\ref{lem:ldp_block_length_choice} with $f(x)=x$, threshold $L=2\lceil\log_dD\rceil$ and
+    $\kappa(q)=Cq$: for $L\le q\le N$ use Lemma~\ref{thm:ldp_inhomogeneous} on the given partition, and for the
+    exact preparation Lemma~\ref{thm:ldp_inhomogeneous_exact}. One site needs depth zero.
 \end{proof}
 
 \begin{lemma}[Eventual preparation from ordered mixing]
@@ -232,15 +216,10 @@ With $P_j$ for $P_\infty$ this is the unnormalized target.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_uniform_gram_transfer,thm:ldp_chain_positive_part_rate,thm:ldp_inhomogeneous_ordered_mixing_preparation,thm:ldp_inhomogeneous_normalized_pairs,thm:ldp_chain_transfer_product}
-    Splitting the first map as $E_0=\eta R_\sigma+Q$, with $Q$ completely
-    positive, and letting $S$ be the remaining ordered product gives
-    $R_\sigma S=R_\sigma$ by trace preservation. Since a completely positive map has
-    nonnegative supertrace, $\|\phi_N\|^2=\operatorname{Tr}(QS)+\eta\ge\eta$.
-    The inverse Gram reshuffling is a bounded linear permutation of matrix
-    entries, and Lemma~\ref{thm:ldp_chain_positive_part_rate} applied to the
-    individual sites, regarded as blocks of length one, gives
-    $\|T_{B_I}-T_\sigma\|\le K(1-\eta)^{|I|}$, uniformly in every
-    interval. Domination also holds with $\eta/2$, and then
-    Lemma~\ref{thm:ldp_inhomogeneous_ordered_mixing_preparation} applies with
-    $r=-\log(1-\eta/2)>0$, finite even for $\eta=1$.
+    Write $E_0=\eta R_\sigma+Q$ with $Q$ completely positive, and $S$ for the product of the other maps. As
+    $R_\sigma S=R_\sigma$ and the completely positive $QS$ has nonnegative supertrace,
+    $\|\phi_N\|^2=\operatorname{Tr}(QS)+\eta\ge\eta$. Lemma~\ref{thm:ldp_chain_positive_part_rate} for single
+    sites, after the inverse Gram reshuffling, gives $\|T_{B_I}-T_\sigma\|\le K(1-\eta)^{|I|}$. Domination also
+    holds with $\eta/2$; apply Lemma~\ref{thm:ldp_inhomogeneous_ordered_mixing_preparation} with
+    $r=-\log(1-\eta/2)>0$.
 \end{proof}

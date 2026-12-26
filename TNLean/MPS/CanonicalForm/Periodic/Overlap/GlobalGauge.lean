@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.UnitaryGroup
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import TNLean.MPS.Tensor
 import QICLean.Algebra.Hermitian.CornerCompression
@@ -34,8 +35,8 @@ a per-site proportionality of the form of eq:result with a unit-modulus scalar
   arXiv:1708.00029, eq:result.
 * `globalGauge_eq_sum` — the corner relation collapses the global gauge to
   `∑ v, U v`.
-* `exists_unitary_globalGauge` — the global gauge is unitary and conjugates
-  `B` into `A` up to the unit-modulus phase `ζ`.
+* `globalGauge_mem_unitaryGroup_and_conj` — the global gauge is unitary and conjugates
+  `B` into `A` up to the scalar `ζ`.
 
 ## References
 
@@ -82,48 +83,39 @@ theorem globalGauge_eq_sum [NeZero m]
 
 Suppose:
 
-* `P` and `Q` are families of orthogonal projections summing to the identity
-  (the cyclic sector projections of `A` and `B`, eq:Aoffdiag);
+* `P` and `Q` are families of matrices summing to the identity, and each `Q v` is an
+  orthogonal projection (the cyclic sector projections of `A` and `B`, eq:Aoffdiag);
 * `A` and `B` have the cyclic off-diagonal structure `A i = ∑ u, P u A^i P_{u+1}`
   and `B i = ∑ v, Q v B^i Q_{v+1}` (eq:Aoffdiag);
 * `U v` is a corner partial isometry from the `Q v` corner onto the `P (v - q)`
-  corner: `U v = P (v - q) * U v * Q v`, `(U v)ᴴ * U v = Q v`,
-  `U v * (U v)ᴴ = P (v - q)` (eq:Cu);
-* the per-site proportionality of eq:result holds with a unit-modulus scalar
-  `ζ`:
+  corner: `U v = P (v - q) * U v * Q v` and `U v * (U v)ᴴ = P (v - q)` (eq:Cu); the relation
+  `(U v)ᴴ * U v = Q v` of the source is not needed;
+* the per-site proportionality of eq:result holds with a scalar `ζ`, which has unit modulus in
+  the source:
   `P u A^i P_{u+1} = ζ • (U_{u+q} (Q_{u+q} B^i Q_{u+q+1}) U_{u+q+1}^†)`.
 
 Then the global gauge `∑ u, P u U_{u+q} Q_{u+q}` is unitary, and the per-site
 proportionality reassembles into the global conjugation
 `A^i = ζ • (U_glob B^i U_glob^†)`. -/
-theorem exists_unitary_globalGauge [NeZero m]
+theorem globalGauge_mem_unitaryGroup_and_conj [NeZero m]
     {A B : MPTensor α (Fin D)}
     {P Q U : Fin m → Matrix (Fin D) (Fin D) ℂ}
     {q : Fin m} {ζ : ℂ}
-    (hP_proj : ∀ u, IsOrthogonalProjection (P u))
     (hP_sum : ∑ u : Fin m, P u = 1)
     (hQ_proj : ∀ v, IsOrthogonalProjection (Q v))
     (hQ_sum : ∑ v : Fin m, Q v = 1)
     (hU_corner : ∀ v, U v = P (v - q) * U v * Q v)
-    (hU_isoQ : ∀ v, (U v)ᴴ * U v = Q v)
     (hU_isoP : ∀ v, U v * (U v)ᴴ = P (v - q))
     (hA_cyclic : ∀ i, A i = ∑ u : Fin m, P u * A i * P (u + 1))
     (hB_cyclic : ∀ i, B i = ∑ v : Fin m, Q v * B i * Q (v + 1))
     (hprop : ∀ (u : Fin m) (i : α),
       P u * A i * P (u + 1)
-        = ζ • (U (u + q) * (Q (u + q) * B i * Q (u + q + 1)) * (U (u + q + 1))ᴴ))
-    (hζ : ‖ζ‖ = 1) :
-    ∃ Uglob : Matrix (Fin D) (Fin D) ℂ,
-      ‖ζ‖ = 1 ∧
-      Uglob * Uglobᴴ = 1 ∧
-      Uglobᴴ * Uglob = 1 ∧
-      ∀ i, A i = ζ • (Uglob * B i * Uglobᴴ) := by
+        = ζ • (U (u + q) * (Q (u + q) * B i * Q (u + q + 1)) * (U (u + q + 1))ᴴ)) :
+    globalGauge P Q U q ∈ Matrix.unitaryGroup (Fin D) ℂ ∧
+      ∀ i, A i = ζ • (globalGauge P Q U q * B i * (globalGauge P Q U q)ᴴ) := by
   classical
   -- Projector facts.
-  have hP_idem : ∀ u, P u * P u = P u := fun u => (hP_proj u).2
   have hQ_idem : ∀ v, Q v * Q v = Q v := fun v => (hQ_proj v).2
-  have hPortho : Pairwise fun i j : Fin m => P i * P j = 0 :=
-    pairwise_mul_zero_of_orthogonalProjection_sum_one P hP_proj hP_sum
   have hQortho : Pairwise fun i j : Fin m => Q i * Q j = 0 :=
     pairwise_mul_zero_of_orthogonalProjection_sum_one Q hQ_proj hQ_sum
   -- Corner absorption identities.
@@ -134,22 +126,11 @@ theorem exists_unitary_globalGauge [NeZero m]
       _ = P (v - q) * U v * (Q v * Q v) := by simp only [Matrix.mul_assoc]
       _ = P (v - q) * U v * Q v := by rw [hQ_idem v]
       _ = U v := (hU_corner v).symm
-  have hPU : ∀ v, P (v - q) * U v = U v := by
-    intro v
-    calc P (v - q) * U v
-        = P (v - q) * (P (v - q) * U v * Q v) := by rw [← hU_corner v]
-      _ = (P (v - q) * P (v - q)) * U v * Q v := by simp only [Matrix.mul_assoc]
-      _ = P (v - q) * U v * Q v := by rw [hP_idem (v - q)]
-      _ = U v := (hU_corner v).symm
   have hQUh : ∀ v, Q v * (U v)ᴴ = (U v)ᴴ := by
     intro v
     have h := congrArg Matrix.conjTranspose (hUQ v)
     rwa [Matrix.conjTranspose_mul, (hQ_proj v).1.eq] at h
-  have hUhP : ∀ v, (U v)ᴴ * P (v - q) = (U v)ᴴ := by
-    intro v
-    have h := congrArg Matrix.conjTranspose (hPU v)
-    rwa [Matrix.conjTranspose_mul, (hP_proj (v - q)).1.eq] at h
-  -- Row sums of `U U†` and `U† U` collapse to single diagonal projections.
+  -- Row sums of `U U†` collapse to single diagonal projections.
   have step : ∀ v, ∑ w : Fin m, U v * (U w)ᴴ = P (v - q) := by
     intro v
     have hoff : ∀ w ∈ (Finset.univ : Finset (Fin m)), w ≠ v → U v * (U w)ᴴ = 0 := by
@@ -160,17 +141,6 @@ theorem exists_unitary_globalGauge [NeZero m]
         _ = U v * 0 * (U w)ᴴ := by rw [hQortho hwv.symm]
         _ = 0 := by rw [Matrix.mul_zero, Matrix.zero_mul]
     rw [Finset.sum_eq_single v hoff (fun hv => absurd (Finset.mem_univ v) hv), hU_isoP v]
-  have step' : ∀ v, ∑ w : Fin m, (U v)ᴴ * U w = Q v := by
-    intro v
-    have hoff : ∀ w ∈ (Finset.univ : Finset (Fin m)), w ≠ v → (U v)ᴴ * U w = 0 := by
-      intro w _ hwv
-      calc (U v)ᴴ * U w
-          = ((U v)ᴴ * P (v - q)) * (P (w - q) * U w) := by rw [hUhP v, hPU w]
-        _ = (U v)ᴴ * (P (v - q) * P (w - q)) * U w := by simp only [Matrix.mul_assoc]
-        _ = (U v)ᴴ * 0 * U w := by
-              rw [hPortho (by simp only [ne_eq, sub_left_inj]; exact hwv.symm)]
-        _ = 0 := by rw [Matrix.mul_zero, Matrix.zero_mul]
-    rw [Finset.sum_eq_single v hoff (fun hv => absurd (Finset.mem_univ v) hv), hU_isoQ v]
   -- Unitarity of `∑ v, U v`.
   have hSSh : (∑ v : Fin m, U v) * (∑ v : Fin m, U v)ᴴ = 1 := by
     rw [Matrix.conjTranspose_sum]
@@ -179,12 +149,6 @@ theorem exists_unitary_globalGauge [NeZero m]
       _ = ∑ v : Fin m, P (v - q) := Finset.sum_congr rfl (fun v _ => step v)
       _ = ∑ u : Fin m, P u := Equiv.sum_comp (Equiv.subRight q) P
       _ = 1 := hP_sum
-  have hShS : (∑ v : Fin m, U v)ᴴ * (∑ v : Fin m, U v) = 1 := by
-    rw [Matrix.conjTranspose_sum]
-    calc (∑ v : Fin m, (U v)ᴴ) * (∑ w : Fin m, U w)
-        = ∑ v : Fin m, ∑ w : Fin m, (U v)ᴴ * U w := by rw [Finset.sum_mul_sum]
-      _ = ∑ v : Fin m, Q v := Finset.sum_congr rfl (fun v _ => step' v)
-      _ = 1 := hQ_sum
   -- Block-structure vanishing for `Q v B^i Q w` away from `w = v + 1`.
   have hQBQ_zero : ∀ (v : Fin m) (i : α) (w : Fin m),
       w ≠ v + 1 → Q v * B i * Q w = 0 := by
@@ -215,9 +179,7 @@ theorem exists_unitary_globalGauge [NeZero m]
   -- The global gauge equals `∑ v, U v`.
   have hgs : globalGauge P Q U q = ∑ v : Fin m, U v := globalGauge_eq_sum hU_corner
   -- Assemble the unitary global-gauge witness.
-  refine ⟨globalGauge P Q U q, hζ, ?_, ?_, fun i => ?_⟩
-  · rw [hgs]; exact hSSh
-  · rw [hgs]; exact hShS
+  refine ⟨Matrix.mem_unitaryGroup_iff.2 (by rw [hgs]; exact hSSh), fun i => ?_⟩
   · rw [hgs, hconj i, hA_cyclic i,
       Finset.sum_congr rfl (fun u (_ : u ∈ Finset.univ) => hprop u i), ← Finset.smul_sum]
     exact congrArg (ζ • ·) (Equiv.sum_comp (Equiv.addRight q)

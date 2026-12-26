@@ -36,17 +36,10 @@
     \end{align*}
     Also $\sqrt{\sqrt{z^3/g}}\le m<\sqrt{\sqrt{z^3/g}}+1$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The identity for $e^{-z}$ follows from the logarithm.
-    Since $\log2\ge1/2$, one has $\log128\ge1$ and hence $z\ge1$.
-    The threshold identity and $T(g)\ge0$ give the bound for $e^{-t/16}$.
-    Writing $W=2t+s$, the degree bound and
-    $\sqrt{W/g}\sqrt{(9g/10)/W}=\sqrt{9/10}\ge1/2$
-    imply $4\ell\sqrt{(9g/10)/W}\ge2z$.
-    Thus $\delta\le4e^{-2z}=\rho^2/4096$.
-    The last error inequality uses $\rho^2\le\rho$.
-    The increment bounds are the defining ceiling inequalities.
+\begin{proof}\leanok
+    As $\log128\ge1$, $z\ge1$. The threshold identity and $T(g)\ge0$ bound $e^{-t/16}$. For $W=2t+s$ the degree bound and
+    $\sqrt{W/g}\sqrt{(9g/10)/W}=\sqrt{9/10}\ge1/2$ give $4\ell\sqrt{(9g/10)/W}\ge2z$, so
+    $\delta\le4e^{-2z}=\rho^2/4096$; use $\rho^2\le\rho$. The last bounds define the ceiling.
 \end{proof}
 
 \begin{lemma}[Centered-window geometry]
@@ -93,13 +86,9 @@
     $\Omega$ itself is an exact approximant of rank at most
     $q^{s-\lfloor s/2\rfloor}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Both endpoint coefficient ranks are at most one. Moving sites from
-    the nearer endpoint to $k$ costs at most one factor $q$ per site.
-    Apply the short-side bound of
-    Lemma~\ref{thm:aklv_centered_window_geometry} when the window fails
-    to fit. This includes $k=0,L$ and chains shorter than the window.
+\begin{proof}\leanok
+    The rank is at most one at the endpoints, and each site moved costs a factor $q$. If the window does not fit, use
+    Lemma~\ref{thm:aklv_centered_window_geometry}.
 \end{proof}
 
 \begin{definition}[A common exact rank budget]
@@ -125,10 +114,8 @@
         (s-\lfloor s/2\rfloor)\log q\}.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    All factors are positive. The logarithm preserves the larger of the two
-    terms, turns products into sums, and turns natural powers into multiples.
+\begin{proof}\leanok
+    The logarithm preserves the larger of the two positive terms; expand it.
 \end{proof}
 
 \begin{definition}[An accuracy-dependent filter image]
@@ -168,15 +155,9 @@
     It is either $\Omega$ exactly or an accuracy-dependent filter
     image at the same cut.
 \end{lemma}
-\begin{proof}
-    \leanok
-    If the enlarged window fails to fit, use
-    Lemma~\ref{thm:aklv_exact_boundary_rank} with $y=\Omega$.
-    Otherwise its initial window fits at the same cut. The coherent
-    construction gives its initial vector $x$, of rank at most $D_0$.
-    This physical construction also derives $g\le1$.
-    Apply the enlarged-window physical refinement to this $x$, at the
-    selected $t,\ell$. Its normalized output has squared error
-    at most $16\delta+e^{-t/16}/50\le\rho$ and rank at most
-    $D_0[q(\ell+1)]^E\le B$. Retain its polynomial, target and phase.
+\begin{proof}\leanok
+    If the enlarged window does not fit, take $y=\Omega$ (Lemma~\ref{thm:aklv_exact_boundary_rank}). Otherwise the
+    initial window fits too, and the coherent construction gives $g\le1$ and $x$ of rank at most $D_0$; its physical
+    refinement at $t,\ell$ in the enlarged window has squared error at most $16\delta+e^{-t/16}/50\le\rho$ and rank at most
+    $D_0[q(\ell+1)]^E\le B$.
 \end{proof}

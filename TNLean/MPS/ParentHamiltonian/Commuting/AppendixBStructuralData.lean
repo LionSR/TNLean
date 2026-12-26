@@ -112,6 +112,56 @@ noncomputable def AppendixBStructuralData.ofRFP (A : MPTensor α (Fin D)) [NeZer
     AppendixBStructuralData A :=
   Classical.choice (AppendixBStructuralData.exists_ofRFP A hNT hRFP hLeft)
 
+omit [DecidableEq α] in
+/-- Any tensor admitting Appendix B structural data is one-site injective.
+
+Source: arXiv:1606.00608, Theorem 3.11 and equation `eq:III_isometry`,
+lines 543--555. -/
+theorem AppendixBStructuralData.isInjective {A : MPTensor α (Fin D)}
+    (hStruct : AppendixBStructuralData A) :
+    Kraus.IsInjective A := by
+  classical
+  rw [Kraus.IsInjective, eq_top_iff]
+  intro M _
+  let Dinv : Matrix (Fin D) (Fin D) ℂ := Matrix.diagonal fun k ↦ (hStruct.Λ k : ℂ)⁻¹
+  let Dmat : Matrix (Fin D) (Fin D) ℂ := Matrix.diagonal fun k ↦ (hStruct.Λ k : ℂ)
+  let N : Matrix (Fin D) (Fin D) ℂ := Dinv * (hStruct.X⁻¹ * M * hStruct.X)
+  let c : α → ℂ := fun i ↦ ∑ p : Fin D × Fin D, star (hStruct.U i p.1 p.2) * N p.1 p.2
+  have hUsum : ∑ i : α, c i • hStruct.U i = N := by
+    ext a b
+    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, c, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    calc
+      ∑ p : Fin D × Fin D, ∑ i : α, star (hStruct.U i p.1 p.2) * N p.1 p.2 * hStruct.U i a b
+        = ∑ p : Fin D × Fin D,
+            (∑ i : α, star (hStruct.U i p.1 p.2) * hStruct.U i a b) * N p.1 p.2 := by
+          refine Finset.sum_congr rfl fun p _ ↦ ?_
+          rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun i _ ↦ by ring
+      _ = ∑ p : Fin D × Fin D, (if p = (a, b) then (1 : ℂ) else 0) * N p.1 p.2 :=
+          Finset.sum_congr rfl fun p _ ↦ by rw [hStruct.hU_pair p (a, b)]
+      _ = N a b := by simp
+  have hDmul : Dmat * Dinv = 1 := by
+    ext a b
+    by_cases hab : a = b
+    · subst hab
+      simp [Dmat, Dinv, mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr (hStruct.hΛ_pos a).ne')]
+    · simp [Dmat, Dinv, hab]
+  have hXunit : IsUnit hStruct.X.det := isUnit_iff_ne_zero.mpr hStruct.hX_det
+  have hAsum : ∑ i : α, c i • A i = M := by
+    calc
+      ∑ i : α, c i • A i
+        = ∑ i : α, c i • (hStruct.X * Dmat * hStruct.U i * hStruct.X⁻¹) :=
+          Finset.sum_congr rfl fun i _ ↦ by rw [hStruct.hA_eq i]
+      _ = hStruct.X * Dmat * (∑ i : α, c i • hStruct.U i) * hStruct.X⁻¹ := by
+          simp [Finset.mul_sum, Finset.sum_mul]
+      _ = hStruct.X * ((Dmat * Dinv) * (hStruct.X⁻¹ * M * hStruct.X)) * hStruct.X⁻¹ := by
+          rw [hUsum]; dsimp only [N]; simp only [Matrix.mul_assoc]
+      _ = (hStruct.X * hStruct.X⁻¹) * M * (hStruct.X * hStruct.X⁻¹) := by
+          rw [hDmul, Matrix.one_mul]; simp only [Matrix.mul_assoc]
+      _ = M := by rw [Matrix.mul_nonsing_inv _ hXunit, Matrix.one_mul, Matrix.mul_one]
+  rw [← hAsum]
+  exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+
 /-- The two-site amplitude read from a chosen Appendix B structural
 form.
 

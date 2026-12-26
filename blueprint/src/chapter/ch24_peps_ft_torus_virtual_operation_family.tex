@@ -334,16 +334,11 @@ This is the passage from virtual to physical operations in
         \end{align}
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_staircase_physical_operation_same_state,thm:peps_staircase_pair_insert_eq_open,thm:peps_existsUnique_virtualOperation_of_horizontal_staircase_end_pair,thm:peps_regionInjectivityUnionClosure_of_overlap}
-    By Lemma~\ref{thm:peps_staircase_physical_operation_same_state}, the
-    inserts $C_j^{A\to B}(X)$ share one closed $B$-state. Overlapping-union
-    injectivity and corner completion identify the open-boundary end inserts
-    $C_0^{A\to B}(X)=O_3^A(X)\circ T_{B,W_{\mathrm R}}$ and
-    $C_{L+K-1}^{A\to B}(X)=O_1^A(X)\circ T_{B,W_{\mathrm L}}$, so the two-end
-    comparison theorem yields the unique $Y\in\MN{D_B(e)}$ satisfying
-    (\ref{eq:peps_staircase_o1_cross_tensor_relation})--(\ref{eq:peps_staircase_o3_cross_tensor_relation}).
+    By Lemma~\ref{thm:peps_staircase_physical_operation_same_state}, the inserts $C_j^{A\to B}(X)$ share one closed $B$-state.
+    Overlapping-union injectivity and corner completion give $C_0^{A\to B}(X)=O_3^A(X)\circ T_{B,W_{\mathrm R}}$ and
+    $C_{L+K-1}^{A\to B}(X)=O_1^A(X)\circ T_{B,W_{\mathrm L}}$; use the two-end comparison theorem.
 \end{proof}
 
 \begin{lemma}[Composition of the canonical staircase end operations]%
@@ -605,14 +600,10 @@ This is the passage from virtual to physical operations in
     dimensions, union closure holds automatically, so $V\setminus W$ is
     blocked-tensor injective whenever every cyclic $L\times K$ window is.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_regionInjectivityUnionClosure_of_overlap}
-    Decompose $V\setminus W$ as the union of a full-height band of width
-    $\mathrm{width}-L\geq L+1$ and an $L$-column band of height
-    $\mathrm{height}-K\geq K+1$, each covered by translates of $L\times K$
-    windows, and apply union closure; for a PEPS tensor with positive bond
-    dimensions, discharge union closure by
+    $V\setminus W$ is the union of a full-height band of width $\mathrm{width}-L\geq L+1$ and an $L$-column band of height
+    $\mathrm{height}-K\geq K+1$, both unions of windows. The last claim is
     Lemma~\ref{thm:peps_regionInjectivityUnionClosure_of_overlap}.
 \end{proof}
 

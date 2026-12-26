@@ -32,12 +32,9 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     with their faithful quasi-local images, and the shifted physical-pair
     inclusion identifies its algebra with the adjacent support join.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The two identifications preserve star because the
-    homomorphism does. For the stated cases, finite-region inclusion is faithful, and the
-    shifted adjacent generation is
-    Lemma~\ref{lem:qca_physical_pair_adjacent_generation}.
+\begin{proof}\leanok
+    The identifications preserve star because the homomorphism does. Finite-region inclusion is faithful; for the shifted
+    inclusion use Lemma~\ref{lem:qca_physical_pair_adjacent_generation}.
 \end{proof}
 
 \begin{lemma}[Transported coordinates of the next even factor]
@@ -86,13 +83,9 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
         \iota_{P_0}(G(B\otimes I)).
     \]
 \end{lemma}
-\begin{proof}
-    \leanok
-    Present the join of the odd and the next even factor in the fixed odd
-    coordinates and the transported even ones; the product-coordinate
-    identity is the first formula. With one input equal to the identity it
-    gives the odd factor, and, after
-    $\tau_{-2}$, the even factor. Their product is the image of the input pair.
+\begin{proof}\leanok
+    The first formula is the product-coordinate identity for the join of the odd and the next even factor, in fixed odd and
+    transported even coordinates. An identity input gives the odd or, after $\tau_{-2}$, the even factor; multiply.
 \end{proof}
 
 \begin{lemma}[Fixed physical gates realize the QCA on every translated pair]
@@ -121,14 +114,12 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     generalized Margolus rule of
     \cite[equations~bruleU and bruleV, lines~980--1001 and~1033--1041]{SchumacherWerner2004QCA}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Spatial implementation of the input rule and of the shifted output rule, in ordered
-    physical coordinates, gives $U$ and $V$. For a product of matrix units
+\begin{proof}\leanok
+    Spatial implementation of the input rule and the shifted output rule gives $U$ and $V$. For
     $K=e_{ac}\otimes f_{bd}$, Lemma~\ref{lem:qca_margolus_coherent_output_rule} is
     \[
         \omega\bigl(\iota_{E_0}(U^*KU)\bigr)=\tau_{-2}\bigl(\iota_{P_0}(V(I\otimes e_{ac})V^*)\bigr)\,
         \iota_{P_0}(V(f_{bd}\otimes I)V^*)=H_V(K),
     \]
-    and by linearity it holds for every $K$. Put $K=F_0(A)=UAU^*$; translation covariance gives every shift.
+    and linearity gives every $K$. Put $K=F_0(A)=UAU^*$ and use translation covariance.
 \end{proof}

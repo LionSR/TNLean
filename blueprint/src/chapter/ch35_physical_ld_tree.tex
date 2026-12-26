@@ -38,18 +38,13 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
     $a=1$ these images are those of the operators themselves.
 \end{lemma}
 \begin{proof}\leanok
-    The filter $K$ has eigenvalue at least one on the lower space and
-    squared eigenvalue at most $\Delta$ above the upper cutoff, so $K^a$
-    has eigenvalue at least one on the lower space and squared eigenvalue
-    at most $\Delta^a$ above the upper cutoff. The power of the tensor sum
-    $K=\sum_iA_i\otimes M_i$ is the sum over words of
-    $A_{i_1}\cdots A_{i_a}\otimes M_{i_1}\cdots M_{i_a}$; for $a=3$, with one
-    wire between $A$ and $M$ for each letter,
+    The eigenvalues of $K^a$ are at least one on the lower space, with squares at most $\Delta^a$ above the
+    upper cutoff. The power of $K=\sum_iA_i\otimes M_i$ is a sum over words of
+    $A_{i_1}\cdots A_{i_a}\otimes M_{i_1}\cdots M_{i_a}$; for $a=3$
     \begin{tnmath}
         \[ K = \tn[up={J,J^c}]{ A & M }, \qquad\qquad K^3 = \tn[up={J,J^c}]{ A & M \\ A & M \\ A & M } . \]
     \end{tnmath}
-    Apply the
-    nested error-reduction step to $K^a$.
+    Apply nested error reduction to $K^a$.
 \end{proof}
 
 \begin{lemma}[Midpoint induction for the interval recursion]
@@ -63,10 +58,7 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
     recursively constructed space.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on the interval length. A short interval is a leaf. A long interval
-    $[p,r)$ is cut at $k=p+\lfloor(r-p)/2\rfloor$ by construction; $[p,k)$ and
-    $[k,r)$ are shorter, so the property holds for their spaces, and the
-    parent operation at $k$ preserves it.
+    Induct on the interval length: both children $[p,k)$ and $[k,r)$ of a long interval are shorter.
 \end{proof}
 
 \begin{lemma}[The success probability of the per-interval target tree]
@@ -94,9 +86,8 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:canonical_word_trim_tree_failure,lem:independent_interval_tree_sections,lem:independent_interval_parent_probability}
-    Every node has dimension at most $M$, so the fixed-child hypothesis of
-    Lemma~\ref{lem:independent_interval_parent_probability} holds with one
-    target subspace $T(p,r)$ per interval; that lemma gives the bound.
+    Every node has dimension at most $M$, so Lemma~\ref{lem:independent_interval_parent_probability} applies
+    with the targets $T(p,r)$.
 \end{proof}
 
 \begin{lemma}[Extracting a window from a close space]
@@ -118,14 +109,10 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
     \]
 \end{lemma}
 \begin{proof}\leanok
-    For $g\in G(c)$ the vector $P_Rg$ lies in $V$, and $\langle P_Rg,g\rangle=
-        \|P_Rg\|^2$; the Cauchy--Schwarz inequality for the projections onto $V$
-    and onto $G(c)$ gives both closeness bounds. Projection into $R$ is
-    injective on $G(c)$, so $V$ has the dimension of $G(c)$. The energy of
-    $H-E_0\ge0$ on $V$ is controlled by its energy on $G(c)$ and the
-    projection loss, and the min--max characterization of the Ritz space
-    compares it with the trial space $V$. No gap at the edge of the window
-    is used.
+    For $g\in G(c)$, $\langle P_Rg,g\rangle=\|P_Rg\|^2$, so Cauchy--Schwarz for the projections onto $V$ and
+    $G(c)$ gives both closeness bounds. As $\delta<1$, $P_R$ is injective on $G(c)$. The energy of $H-E_0\ge0$
+    on $V$ is controlled by that on $G(c)$ and the projection loss. By min--max, compare the Ritz space with
+    $V$.
 \end{proof}
 
 \begin{lemma}[Orthonormal low-energy Ritz extraction from a close space]
@@ -222,12 +209,9 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:low_density_tree_algorithm_output}
-    Every Hermitian matrix on a nontrivial finite-dimensional space attains
-    its minimum eigenvalue $E_0$, giving $G(x)\neq 0$. The floor-exponential
-    inequalities follow from $1\le\exp E$ and monotonicity of $\log$. Since
-    $Y=D_{\rm ref,R}^2(L+1)M/(\delta')^2\ge 1$,
-    $\lceil 256Y\rceil\le 256Y+1\le 257Y$, yielding
-    (\ref{eq:ld_refined_bond_poly}) and~(\ref{eq:ld_refined_bond_log}).
+    The least eigenvalue $E_0$ is attained, so $G(x)\ne0$. For
+    $Y=D_{\rm ref,R}^2(L+1)M/(\delta')^2\ge1$, $\lceil256Y\rceil\le256Y+1\le257Y$, which is
+    (\ref{eq:ld_refined_bond_poly}); its logarithm is (\ref{eq:ld_refined_bond_log}).
 \end{proof}
 
 \begin{proposition}[Output vectors that are not eigenvectors]
@@ -242,10 +226,9 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
     eigenvectors~\cite[line~1880]{Arad2016RigorousRG}.
 \end{proposition}
 \begin{proof}\leanok
-    The line is spanned by $w=u+sv$ with $s>0$. Then $\|w\|^2=1+s^2$, the projection of $u$ onto
-    $W$ has squared norm $1/(1+s^2)\ge1-s^2$, and the energy of $w/\|w\|$ is
-    $(a+s^2b)/(1+s^2)$. Choose $s^2\le\delta$ and $s^2(b-c)\le c-a$. As $a\ne b$ and $s\ne0$, the
-    vector $w$ is not an eigenvector.
+    Let $W$ be spanned by $w=u+sv$ with $s>0$, not an eigenvector as $a\ne b$. The projection of $u$ onto $W$
+    has squared norm $1/(1+s^2)\ge1-s^2$, and $w/\|w\|$ has energy $(a+s^2b)/(1+s^2)$. Choose
+    $s^2\le\delta$ and $s^2(b-c)\le c-a$.
 \end{proof}
 
 \begin{theorem}[Probability complement and $1-1/L^m$ union-bound upgrade]
@@ -313,12 +296,9 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:physical_ld_tree_probability,lem:merge_single_base_rounds,lem:canonical_sampled_parent}
-    For part~1, the merged space $W$ is nonzero with dimension
-    $Q\le\dim S_1\dim S_2\le(B^k s)^2$ and is $1/4$-viable for $T_{\rm hi}$
-    because $\varepsilon\le 10^{-4}$. Setting $M_{\rm ov}=B^{2k}s$ gives
-    $Q\le M_{\rm ov}s$, and the sample overlap
-    $\alpha=(3/4)\min(s,Q)/(8Q)$ satisfies, via
-    Lemma~\ref{lem:merge_single_base_rounds} and $s\le B^k$,
+    For part~1, $0<Q\le\dim S_1\dim S_2\le(B^ks)^2$, and $W$ is $1/4$-viable for $T_{\rm hi}$, as
+    $\varepsilon\le10^{-4}$. Put $M_{\rm ov}=B^{2k}s$, so that $Q\le M_{\rm ov}s$, and
+    $\alpha=(3/4)\min(s,Q)/(8Q)$. By Lemma~\ref{lem:merge_single_base_rounds} and $s\le B^k$,
     \begin{align}
         \alpha                    & \ge \frac{3}{32 M_{\rm ov}} = \frac{3}{32 B^{2k}s}
         \ge \frac{3}{32 B^{3k}},
@@ -328,18 +308,11 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
         \le \frac{1024}{9}\cdot 10^{-5}.
         \label{eq:ld_single_base_error}
     \end{align}
-    Whenever the canonical range sample is $(1-\alpha)$-viable for
-    $T_{\rm hi}$, applying all words of length $k$ produces a
-    $\Delta^k/\alpha^2$-viable space for $T_{\rm lo}$, and transferring across
-    the $\varepsilon$-closeness of $T_{\rm lo}$ to $G_{\rm out}$ yields
-    $2((1024/9)\cdot 10^{-5}+\varepsilon)$-viability for $G_{\rm out}$
-    by~(\ref{eq:ld_single_base_error}). If $Q\le s$, the canonical sample
-    equals $W$ and $\alpha\le 3/32$ gives $1/4\le 1-\alpha$, so the bad event
-    is empty; if $Q>s$, Lemma~\ref{lem:canonical_sampled_parent} bounds its
-    Haar measure by~(\ref{eq:ld_single_base_eta}). For part~2, $r\ge 1$ and $0<\beta<1$ imply
-    $s\ge 4096\ge 2$, so Lemma~\ref{lem:merge_single_base_rounds}
-    supplies $1\le c$ and $s\le D^c\le Ds$; hence $D^c s\le Ds^2$ and
-    $(D^c s)^2\le D^2 s^4\le D^{12} s^6$.
+    A sample that is $(1-\alpha)$-viable for $T_{\rm hi}$ becomes $\Delta^k/\alpha^2$-viable for $T_{\rm lo}$,
+    hence $2((1024/9)\cdot10^{-5}+\varepsilon)$-viable for $G_{\rm out}$. For $Q\le s$ the sample is $W$ and
+    $1/4\le1-\alpha$; for $Q>s$ use Lemma~\ref{lem:canonical_sampled_parent}. For part~2, $s\ge4096\ge2$, so
+    Lemma~\ref{lem:merge_single_base_rounds} gives $1\le c$ and $s\le D^c\le Ds$, and
+    $(D^cs)^2\le D^2s^4\le D^{12}s^6$.
 \end{proof}
 
 \begin{lemma}[Bandwidth-uniform reference-bond log bound]
@@ -381,15 +354,10 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ld_unif_mps_basis,lem:ld_explicit_reference_and_ritz_bridge}
-    The additive-bandwidth profile~(\ref{eq:ld_unif_basis_log_bound}) is
-    nonnegative and nondecreasing in $(K,r_{\rm in},1/v)$ because
-    $\log(1+\eta_{\rm LD})\ge 0$ and $\eta_{\rm LD}>0$. Applying
-    Theorem~\ref{thm:ld_unif_mps_basis} with its universal constant $K_1>0$
-    at deficit $3wK_{\rm lev}\ge 3w$ and accuracy $10^{-4}$, monotonicity
-    of~(\ref{eq:ld_unif_basis_log_bound}) gives
+    The profile is monotone, as $\log(1+\eta_{\rm LD})\ge0$ and $\eta_{\rm LD}>0$.
+    Theorem~\ref{thm:ld_unif_mps_basis} at deficit $3wK_{\rm lev}\ge3w$ and accuracy $10^{-4}$ therefore gives
     $B_{K_{\rm lev}}\le B_{\rm tree}$ and
-    $\dim G(\eta_{\rm LD}-3wK_{\rm lev})\,r\,B_{K_{\rm lev}}\le r^2 B_{\rm tree}=D_{\rm ref}$,
-    yielding~(\ref{eq:ld_unif_tree_ref_bond}) via
+    $\dim G(\eta_{\rm LD}-3wK_{\rm lev})\,r\,B_{K_{\rm lev}}\le r^2B_{\rm tree}=D_{\rm ref}$. The logarithm is
     Lemma~\ref{lem:ld_explicit_reference_and_ritz_bridge}.
 \end{proof}
 
@@ -464,44 +432,24 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ld_unif_mps_basis,lem:ld_unif_tree_ref_and_ritz,lem:ld_explicit_reference_and_ritz_bridge,thm:interval_trimming_reference,lem:interval_recorded_generator_bounds,lem:full_interval_viability,lem:full_interval_mps_span,lem:low_density_tree_algorithm_output}
-    Since $0\le h_i\le\Id$ for each of the $\max\{L-1,0\}$ bonds, every
-    eigenvalue of $H$ lies in $[0,\max\{L-1,0\}]\subseteq[0,L]$, hence
-    $E_0\ge 0$ and $\sigma(H)\subseteq[E_0,u]$ where
-    $u=E_0+\max\{c_1,L\}\ge E_0+c_1$. On the full chain the exterior is empty,
-    so the Chebyshev spectral projector of degree $n=n(L,c_0,c_1,\delta)$
-    between $a=E_0+c_0$ and $b=E_0+c_1$ yields a real polynomial $p$ of degree
-    $n$ with $p(a)=1$ such that $T=p(H)$ leaves $G(c_0)$ and $G(c_1)^\perp$
-    invariant, satisfies $\|Tt\|\ge\|t\|$ on $G(c_0)$, and contracts
-    $G(c_1)^\perp$ with squared factor
+    As $0\le h_i\le\Id$, $\sigma(H)\subseteq[E_0,E_0+\max\{c_1,L\}]$. The Chebyshev projector $T=p(H)$ of degree
+    $n=n(L,c_0,c_1,\delta)$ between $E_0+c_0$ and $E_0+c_1$ preserves $G(c_0)$ and $G(c_1)^\perp$, has $\|Tt\|\ge\|t\|$ on
+    $G(c_0)$, and contracts $G(c_1)^\perp$ with squared factor
     \begin{align}
         \Delta = 4\exp\!\left(-4n\sqrt{\frac{c_1-c_0}{\max\{c_1,L\}-c_0}}\right)
         \le \frac{\delta}{16}.
         \label{eq:ld_raw_cheby_suppression}
     \end{align}
-    Nested error reduction for the single operator $T$ gives
-    $\dim T(S_0)\le\dim S_0$ and closeness of $T(S_0)$ to $G(c_0)$ at error
-    $\Delta/(1-3/200)^2\le\delta/8$, establishing part~1 with zero clipping
-    error. For part~2, let $K>0$ be the universal constant of
-    Theorem~\ref{thm:ld_unif_mps_basis}. The deterministic accuracy and bond
-    bounds~(\ref{eq:ld_raw_cheby_bond_poly})--(\ref{eq:ld_raw_cheby_bond_log})
-    follow from Lemma~\ref{lem:low_density_tree_algorithm_output},
-    Lemma~\ref{lem:ld_unif_tree_ref_and_ritz}, and
-    Lemma~\ref{lem:ld_explicit_reference_and_ritz_bridge}. Applying part~1 at
-    accuracy $\delta'$ gives $S_{\rm filt}=p(H)(S_0)$ with
-    $\dim S_{\rm filt}\le M_0$ and $(\delta'/8)$-closeness to $G(c_0)$;
-    Theorem~\ref{thm:ld_unif_mps_basis} at deficit $\eta_{\rm LD}-c_0$ and
-    accuracy $\delta'/48$ provides $1\le B\le B_{\rm ref}$ and a
-    $(\delta'/48)$-close open matrix product reference subspace of bond
-    $r_{\rm in}rB$. Trimming $S_{\rm filt}$ at $\xi_R$ via
-    Theorem~\ref{thm:interval_trimming_reference} and
-    Lemma~\ref{lem:interval_recorded_generator_bounds} yields $\dim R\le M_0$,
-    $\delta'$-closeness to $G(c_0)$ (since
-    $4(\delta'/8)+6(\delta'/48)+\delta'/4<\delta'$), and open matrix product
-    bond at most $B_{\rm out}$ via Lemma~\ref{lem:full_interval_mps_span}.
-    Finally, Lemma~\ref{lem:low_density_tree_algorithm_output} extracts an
-    orthonormal family $\psi_0,\dots,\psi_{r_{\rm in}-1}$ in the
-    $r_{\rm in}$-dimensional Ritz subspace of $H$ compressed to $R$ of energy
-    at most $E_0+c_0+\delta$.
+    By nested error reduction, $T(S_0)$ is close to $G(c_0)$ with error $\Delta/(1-3/200)^2\le\delta/8$.
+
+    For part~2, the scalar bounds are those of
+    Lemmas~\ref{lem:low_density_tree_algorithm_output}, \ref{lem:ld_unif_tree_ref_and_ritz}
+    and~\ref{lem:ld_explicit_reference_and_ritz_bridge}. Theorem~\ref{thm:ld_unif_mps_basis} at deficit $\eta_{\rm LD}-c_0$ and
+    accuracy $\delta'/48$ gives $K$, $B$ and a reference space of bond $r_{\rm in}rB$. Trim $p(H)(S_0)$ from part~1 at accuracy
+    $\delta'$ with $\xi_R$: by Theorem~\ref{thm:interval_trimming_reference} the error is at most
+    $4(\delta'/8)+6(\delta'/48)+\delta'/4<\delta'$.
+    Lemmas~\ref{lem:interval_recorded_generator_bounds} and~\ref{lem:full_interval_mps_span} bound dimension and
+    bond, and Lemma~\ref{lem:low_density_tree_algorithm_output} extracts the $\psi_j$.
 \end{proof}
 
 \begin{definition}[Improving family at every low-energy cutoff]
@@ -546,15 +494,10 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:matrix_unit_spanning_family}
-    For the first statement take the admissible estimates $p_j=e_j$. For the
-    second, the $q^{2|J|}\le q^{8\ell_{\mathrm{tree}}}\le D$ matrix units of
-    $\mathcal H_J$, together with zeros, carry every nonzero subspace onto
-    $\mathcal H_J$, and so do their products of any positive number of factors.
-    Take $T_{\rm lo}=T_{\rm hi}=G(\eta)$ and $\Delta=0$: the target
-    $G(\eta-3w)\subseteq G(\eta)$, and $\mathcal H_J$ is $0$-viable for every
-    space. For $a=0$ use $\delta\le(1-\delta)^{-2}$. The last statement
-    combines the two with Theorem~\ref{thm:soft_ld_tree_word_family} on intervals
-    of more than $4\ell_{\mathrm{tree}}$ sites.
+    For the first statement take $p_j=e_j$. For the second, the $q^{2|J|}\le q^{8\ell_{\mathrm{tree}}}\le D$
+    matrix units of $\mathcal H_J$ and their products carry every nonzero subspace onto $\mathcal H_J$, which is
+    $0$-viable. Take $T_{\rm lo}=T_{\rm hi}=G(\eta)$ and $\Delta=0$; for $a=0$ use $\delta\le(1-\delta)^{-2}$.
+    On longer intervals use Theorem~\ref{thm:soft_ld_tree_word_family}.
 \end{proof}
 
 \begin{lemma}[Merge tree of given soft word families]
@@ -592,22 +535,13 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:canonical_word_trim_tree_failure,lem:ld_single_base_nested_node_failure,thm:precenter_collar_count,thm:interval_trimming_reference,lem:trim_radius_zero}
-    By
-    Lemma~\ref{thm:precenter_collar_count}, $q^{w_0}\le q^{8\ell}\le D_c\le D\le D^cs$,
-    so every leaf has dimension at most $D^cs\le M_0=Ds^2$. At each interval
-    $[p,r_0)$ longer than $w_0$, of level
-    $K_{\rm lev}+1=\lceil\log_2(r_0-p)\rceil$, the improving property at the cutoff
-    $\eta_J=\eta_{\rm LD}-3wK_{\rm lev}\in[3w,\eta_{\rm LD}]$ supplies
-    $1/10000$-close windows $T_{\rm lo}\subseteq T_{\rm hi}$, strict
-    contraction $D^6\Delta<10^{-5}$, and multi-round word-power improvement.
-    Applying Lemma~\ref{lem:ld_single_base_nested_node_failure} with base $D$
-    and $c=\lceil\log_D s\rceil$ rounds gives
-    $2((1024/9)\cdot 10^{-5}+1/10000)<1/400$. For $\xi=0$ nothing is trimmed, by
-    Lemma~\ref{lem:trim_radius_zero}. For $\xi>0$, trimming against the open
-    matrix product reference space of assumption~(1) via
-    Lemma~\ref{thm:interval_trimming_reference} restores $3/200$-viability with
-    joint failure at most $(L-1)\beta$ by
-    Lemma~\ref{lem:canonical_word_trim_tree_failure}.
+    By Lemma~\ref{thm:precenter_collar_count}, $q^{w_0}\le q^{8\ell}\le D_c\le D\le D^cs$. At a longer interval
+    of level $K_{\rm lev}+1=\lceil\log_2(r_0-p)\rceil$, the improving property at
+    $\eta_J=\eta_{\rm LD}-3wK_{\rm lev}\in[3w,\eta_{\rm LD}]$ gives $1/10000$-close windows with
+    $D^6\Delta<10^{-5}$, so by Lemma~\ref{lem:ld_single_base_nested_node_failure} with base $D$ the error is
+    $2((1024/9)\cdot10^{-5}+1/10000)<1/400$. For $\xi>0$, trimming against the reference space of~(1) restores
+    $3/200$-viability by Lemma~\ref{thm:interval_trimming_reference}; for $\xi=0$ use
+    Lemma~\ref{lem:trim_radius_zero}. Lemma~\ref{lem:canonical_word_trim_tree_failure} gives the joint failure.
 \end{proof}
 
 \begin{theorem}[Soft-truncated printed-node merge tree with raw Chebyshev root refinement]
@@ -700,25 +634,14 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:soft_ld_tree_word_family,lem:soft_ld_interval_word_family,lem:soft_ld_tree_of_word_families,lem:ld_unif_tree_ref_and_ritz,lem:low_density_source_buffer,thm:physical_ld_canonical_tree_output}
-    For part~1, apply Theorem~\ref{thm:soft_ld_tree_word_family}(2) on every
-    long interval $J=[p,r_0)$ ($r_0-p>4\ell$) to obtain the open matrix product
-    operator family $W_J$ of size $N_J\le D=D_c^2$ and open bond $(D_0+2)^k$
-    before every admissible bulk estimate $p$, take on every shorter interval of
-    two or more sites the matrix units of
-    Lemma~\ref{lem:soft_ld_interval_word_family}, and apply
-    Lemma~\ref{lem:soft_ld_tree_of_word_families} with $w_0=1$ to these families
-    and to the uniform open matrix product reference spaces of
-    Lemma~\ref{lem:ld_unif_tree_ref_and_ritz}. For part~2, set
-    $K=\max\{K_{\rm tree},K_{\rm ref}\}$ and transfer the root closeness and
-    root dimension bound $\dim S_0(\omega)\le M_0$ through monotonicity of the
-    post-tree clause into Lemma~\ref{lem:ld_raw_chebyshev_root_refinement}(2).
-    For part~3, for every $L\ge 2$, $\lceil\log_2 L\rceil+1\le 4\log(L+2)$ and
-    $\log L\le\lceil\log_2 L\rceil+1$ imply both
-    $w\ge\mu/(12\log(L+2))$ and $\mu\le\eta_{\rm LD}$ in both buffer regimes,
-    so Theorem~\ref{thm:soft_ld_tree_word_family}(3) delivers the sharp
-    asymptotics (\ref{eq:ch35_soft_ld_tree_asymptotics}). Specializing part~2
-    at $\beta=1/L^2$ gives $\mathbb P(\mathcal{G})>1-1/L$ by
-    Theorem~\ref{thm:physical_ld_canonical_tree_output}, and
-    Lemma~\ref{lem:low_density_source_buffer} lowers the source-buffer energy
-    cap to $E_0+\eta_{\rm LD}-\mu+\delta$.
+    Part~1 is Lemma~\ref{lem:soft_ld_tree_of_word_families} with $w_0=1$ for the families of
+    Theorem~\ref{thm:soft_ld_tree_word_family}(2) where $r_0-p>4\ell$, the matrix units of
+    Lemma~\ref{lem:soft_ld_interval_word_family} elsewhere, and the reference spaces of
+    Lemma~\ref{lem:ld_unif_tree_ref_and_ritz}. For part~2, put $K=\max\{K_{\rm tree},K_{\rm ref}\}$ and apply
+    Lemma~\ref{lem:ld_raw_chebyshev_root_refinement}(2) at the root.
+
+    For part~3, $\lceil\log_2 L\rceil+1\le4\log(L+2)$ and $\log L\le\lceil\log_2 L\rceil+1$ give $w\ge\mu/(12\log(L+2))$ and
+    $\mu\le\eta_{\rm LD}$ for both buffers, so Theorem~\ref{thm:soft_ld_tree_word_family}(3) gives
+    (\ref{eq:ch35_soft_ld_tree_asymptotics}). At $\beta=1/L^2$, $\mathbb P(\mathcal{G}^{\mathrm c})\le(L-1)/L^2<1/L$.
+    Lemma~\ref{lem:low_density_source_buffer} gives the source-buffer energy cap.
 \end{proof}

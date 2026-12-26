@@ -47,15 +47,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:aklv_frustration_free_clipping,lem:aklv_clipped_hamiltonian_data,thm:aklv_physical_chebyshev_filter}
-    The retained boundary bonds have indices $a+1$ and $a+s-2$.
-    The original frustration-free clipping lemma therefore gives the
-    displayed order, exact preservation and half-gap for this $B$.
-    Positivity of the unshifted regional sums and the existing clipping
-    norm estimate give the ceiling $2t+s$.
-    Its two clipped exteriors and retained $s-2$ original interactions
-    have the same central cut as the original window.
-    Apply the physical Chebyshev construction to this decomposition,
-    the original vector $\Omega$, energy zero and gap $g/2$.
-    Finally $\lfloor\ell/(s-2)\rfloor\le2\lfloor\ell/s\rfloor+1$
-    gives the second rank estimate.
+    Lemma~\ref{lem:aklv_frustration_free_clipping} at the boundary bonds $a+1$ and $a+s-2$ gives $0\le B\le H$, $B\Omega=0$ and the gap
+    $g/2$, and the clipping norm estimate gives $\|B\|\le2t+s$. Apply the physical Chebyshev construction to $\Omega$, energy zero, gap
+    $g/2$ and the $s-2$ retained bonds, which have the same central cut. For the second rank bound use
+    $\lfloor\ell/(s-2)\rfloor\le2\lfloor\ell/s\rfloor+1$.
 \end{proof}

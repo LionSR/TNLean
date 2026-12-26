@@ -19,10 +19,8 @@
     If the specified block $B^j$ is $R$-block injective, then $D_j^2\le\dim V$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For an arbitrary tuple $(X_j)_j$, simultaneous spanning gives coefficients
-    $a_\tau$ such that
+\begin{proof}\leanok
+    As the word tuples of length $R'$ span, there are coefficients $a_\tau$ with
     \begin{tnmath}
         \begin{equation}
             \label{eq:w_state_trace_range} c_j\,\tn{ a : up=none, down[heavy] \\ B^j : up[heavy] } = \tn{ X_j } \quad\text{for all } j
@@ -31,11 +29,8 @@
             = \sum_j\tn[trace]{ X_j & B^j : up[heavy]=\sigma }.
             \end{equation}
     \end{tnmath}
-    Setting $X_k=0$ for $k\ne j$ yields the linear map
-    $X_j\mapsto(\tr(X_jB^j_\sigma))_\sigma$, which is injective because
-    $R$-block injectivity and vanishing trace pairings against all matrix
-    units force $X_j=0$. By (\ref{eq:w_state_trace_range}), its image lies in
-    $V$, so $D_j^2\le\dim V$.
+    For $X_k=0$, $k\ne j$, this is the linear map $X_j\mapsto(\tr(X_jB^j_\sigma))_\sigma$ into $V$, which is
+    injective by $R$-block injectivity.
 \end{proof}
 
 \begin{lemma}[W-state bound from unequal cuts]%
@@ -59,34 +54,24 @@
     for $L_0\ge3$ it is $L_0+F$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:w_state_one_sided_cut_rank,lem:w_state_cut_rank,lem:pgvwc07_block_tuple_span,thm:w_state_canonical_bound}
-    If $N\ge\max\{L_0+F,12(b-1)\}$, the cut of the chain at $L_0$ leaves a second
-    interval of length $N-L_0\ge F$, whose word tuples span the product algebra
-    by Lemma~\ref{lem:pgvwc07_block_tuple_span}:
+    If $N\ge\max\{L_0+F,12(b-1)\}$, the word tuples of the last $N-L_0\ge F$ sites span by
+    Lemma~\ref{lem:pgvwc07_block_tuple_span}:
     \begin{tnmath}
         \[ \sum_jc_j\,\tn[trace]{ B^j & \cdots & B^j & B^j & B^j & \cdots & B^j \\ : cut \on (3.5,.6)..(3.5,2.1) \\
                 L_0 : brace, below \on (1,1)..(3,1) \\ N-L_0 : brace, below \on (4,1)..(7,1) }
             = c\,\tn{ W_N & & & & & & \\ : cut \on (3.5,.4)..(3.5,1.6) } \]
     \end{tnmath}
-    Individual injectivity on the first side and
-    Lemma~\ref{thm:w_state_one_sided_cut_rank} give $D_j^2\le2$, since
-    the W-state cut rank is at most two. Thus every $D_j=1$.
-
-    A block all of whose scalar letters vanish has no nonzero word of length
-    $L_0>0$ and is not $L_0$-block injective. So each block has a nonzero
-    letter, which spans the one-dimensional matrix algebra; the same blocks are
-    injective at length one, and applying
-    Lemma~\ref{thm:w_state_canonical_bound} at length one gives
+    The W-state cut rank is at most two, so $D_j^2\le2$ by Lemma~\ref{thm:w_state_one_sided_cut_rank}, and
+    $D_j=1$. Each block has a nonzero letter, so it is injective at length one, where
+    Lemma~\ref{thm:w_state_canonical_bound} gives
     \begin{align*}
         N & <2\max\{1,6(b-1)\}
         =\max\{2,12(b-1)\}
         \le\max\{L_0+F,12(b-1)\},
     \end{align*}
-    a contradiction. Finally, $L_0+F\le2F$ and $12(b-1)\le2F$.
-    If $L_0\ge3$ and $b\ge2$, then $3(b-1)(L_0+1)\ge12(b-1)$;
-    if $b\le1$, the latter term is zero.
+    a contradiction. Finally, $L_0\le F$, $12(b-1)\le2F$, and $12(b-1)\le3(b-1)(L_0+1)$ if $L_0\ge3$.
 \end{proof}
 
 \begin{lemma}[Cubic bound from a nonzero one-step eigenvalue]%
@@ -108,12 +93,9 @@
     The maximum with one includes $D=N=0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:w_state_asymmetric_bound,thm:wielandt_case3_one_step_span}
-    Positive-length injectivity implies full word span at every larger length,
-    so Lemma~\ref{thm:wielandt_case3_one_step_span} gives injectivity
-    at length $D_j^2$ in each block. Since $D_j\le D$, injectivity propagates
-    to the common length $L$, and Lemma~\ref{thm:w_state_asymmetric_bound}
-    with $b\le D$ yields the stated bound.
+    Lemma~\ref{thm:wielandt_case3_one_step_span} gives injectivity at length $D_j^2$ in each block, hence at
+    the common length $L$, as injectivity persists at larger lengths. Apply
+    Lemma~\ref{thm:w_state_asymmetric_bound} with $b\le D$.
 \end{proof}

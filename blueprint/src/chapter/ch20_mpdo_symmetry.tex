@@ -262,23 +262,15 @@ $\lambda_g^{(L)}$ is, by Lemma~\ref{thm:mpdo_onsite_mpo},
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $B_g$ be the left side of the condition.
-    Acting with a unitary on the
-    spin leg leaves the transfer map unchanged and preserves
-    irreducibility, so $B_g$ is again normal. By
-    Lemma~\ref{thm:mpdo_strong_symmetry_purification} there are scalars
-    $c_g(N)$ with
+    Let $B_g$ be the left side; it is normal, as its transfer map is that of $A$ and irreducibility is
+    preserved. By Lemma~\ref{thm:mpdo_strong_symmetry_purification},
     \begin{align}
         \ket{V^{(N)}(B_g)} & =c_g(N)\ket{V^{(N)}(A)}
         \notag
     \end{align}
-    for every $N>0$. Normality of $B_g$ gives $O_{B_gB_g}(N)\to1$, so
-    $O_{B_gB_g}(N)\neq0$ for all large $N$, and then $c_g(N)\neq0$.
-    Lemmas~\ref{thm:normal_proportional_mpv_geometric_phase}
-    and~\ref{thm:cpsv_normal_mpv_phase_gauge} turn this proportionality into
-    the gauge relation, and conversely
-    Lemma~\ref{thm:mpdo_symmetry_local_conditions} gives strong on-site
-    symmetry from the local gauge relation.
+    for every $N>0$, and $O_{B_gB_g}(N)\to1$ gives $c_g(N)\neq0$ for large $N$.
+    Lemmas~\ref{thm:normal_proportional_mpv_geometric_phase} and~\ref{thm:cpsv_normal_mpv_phase_gauge} give
+    the gauge relation, and Lemma~\ref{thm:mpdo_symmetry_local_conditions} the converse.
 \end{proof}
 
 \begin{lemma}[Symmetries of the vectorized density operator]\label{thm:mpdo_symmetry_vectorized}
@@ -317,12 +309,8 @@ $\lambda_g^{(L)}$ is, by Lemma~\ref{thm:mpdo_onsite_mpo},
 \end{lemma}
 
 \begin{proof}\leanok
-    The boundary-weighted vector of the doubled tensor at the configuration
-    $((\sigma_1,\tau_1),\dots,(\sigma_L,\tau_L))$ is the entry
-    $\rho^{(L)}_{\sigma\tau}$. Expanding the trace of a product of linear
-    combinations gives the twisted operator. For unitary $u$, $[u,\rho]=0$
-    is equivalent to $u\rho u^\dagger=\rho$, and
-    $(\bar u^{\otimes L})^T=(u^{\otimes L})^\dagger$.
+    The amplitudes of the vector are the entries $\rho^{(L)}_{\sigma\tau}$. For unitary $u$, $[u,\rho]=0$ is
+    $u\rho u^\dagger=\rho$, and $(\bar u^{\otimes L})^T=(u^{\otimes L})^\dagger$.
 \end{proof}
 
 \begin{lemma}[Pauli symmetries of $I^{\otimes N}+\sigma_z^{\otimes N}$]\label{thm:mpdo_example412_symmetries}
@@ -366,12 +354,9 @@ $\lambda_g^{(L)}$ is, by Lemma~\ref{thm:mpdo_onsite_mpo},
 \end{lemma}
 
 \begin{proof}\leanok
-    On the support of $\rho^{(N)}(R)$ the second qubit of each site equals
-    the first qubit of the next site, so the product of the $\sigma_z$ signs
-    is a square. Flipping every qubit preserves the support and the weight
-    matrix. At $N=1$ the entries of $\rho^{(1)}$ on the two supported
-    configurations are in the ratio $16:9$, and those of the flipped
-    operator in the ratio $9:16$.
+    On the support the second qubit of a site equals the first of the next, so the $\sigma_z$ signs multiply
+    to one. The flip of all qubits preserves support and weights. At $N=1$ the supported entries have ratio
+    $16:9$, and $9:16$ after the flip.
 \end{proof}
 
 \begin{lemma}[Pauli symmetries of the twisted quantum dimer]\label{thm:mpdo_twisted_dimer_symmetries}
@@ -397,12 +382,7 @@ $\lambda_g^{(L)}$ is, by Lemma~\ref{thm:mpdo_onsite_mpo},
 \end{lemma}
 
 \begin{proof}\leanok
-    On the support of $\rho^{(N)}(T)$ the right qubit of each site equals the
-    left qubit of the next, so the product of the $Z_\ell Z_r$ signs is a
-    square. Flipping the left and right qubits preserves the support and exchanges the
-    two bond matrices, and the flag sign exchanges the two flag signs, which
-    gives the second strong symmetry. The one-site coefficients are diagonal
-    in the flag qubit, which gives the weak $Z_f$ symmetry. At $N=1$ the
-    two flag sectors carry entries of opposite sign under both weak
-    symmetries, so neither is strong.
+    On the support neighbouring bond qubits agree, so the $Z_\ell Z_r$ signs multiply to one. $X_\ell X_r$ exchanges the bond
+    matrices and $Z_f$ the flag signs, so together they are a strong symmetry. The coefficients are diagonal in the flag, so
+    $Z_f$, and with it $X_\ell X_r$, is a weak one. At $N=1$ the flag sectors have opposite signs under both.
 \end{proof}

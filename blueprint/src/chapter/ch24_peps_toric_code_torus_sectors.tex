@@ -43,11 +43,8 @@ Write the group additively as $G=\mathbb Z_2$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_toric_code_primal_virtual_symmetry}
-    On the identity element both actions are the identity. On the
-    nontrivial element, $Z^{-1}=Z=Z^{\mathsf T}$, so the four-leg action
-    is $Z^{\otimes4}$. If $aI+bZ=0$, its two diagonal entries give
-    $a+b=a-b=0$, hence $a=b=0$. The linear independence of the group
-    matrices implies semi-regularity.
+    As $Z^{-1}=Z=Z^{\mathsf T}$, the nontrivial element acts by $Z^{\otimes4}$. If $aI+bZ=0$, then $a+b=a-b=0$,
+    so $I$ and $Z$ are independent.
 \end{proof}
 
 \begin{lemma}[Four independent primal toric-code states]
@@ -66,11 +63,8 @@ Write the group additively as $G=\mathbb Z_2$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:toric_code_bond_semiregular,thm:peps_toric_code_primal_g_isometric,thm:peps_semiregular_g_injective_closure_independence,thm:peps_abelian_pair_classes}
-    The primal tensor is injective on the invariant virtual subspace.
-    Semi-regularity therefore makes its pair-conjugacy-class torus
-    contractions independent. Since $\mathbb Z_2$ is abelian, all pairs
-    commute and each pair-conjugacy class is a singleton. There are four
-    such classes.
+    The tensor is injective on invariant vectors and $U$ semi-regular, so the contractions of distinct
+    pair-conjugacy classes are independent. $\mathbb Z_2$ is abelian and has four.
 \end{proof}
 
 \begin{definition}[Bond compatibility and seam signs]
@@ -109,12 +103,8 @@ Write the group additively as $G=\mathbb Z_2$.
     relative seam signs.
 \end{lemma}
 \begin{proof}\leanok
-    Each physical tensor fixes its four bond-end indices uniquely.
-    Hence exactly one assignment of bond ends survives the site-tensor
-    factors. A diagonal bond matrix then vanishes unless its two ends
-    match. On matching ends it contributes its diagonal character, which
-    is nontrivial only on a chosen seam. Multiplying these entries gives
-    the formula. Every seam factor is nonzero.
+    The physical label of a site fixes its four bond-end indices. A diagonal bond matrix vanishes unless its ends match, and
+    then contributes its character, nontrivial only on a seam and never zero.
 \end{proof}
 
 The contractions keep distinct oriented bonds, including when a period
@@ -163,19 +153,12 @@ in Lemma~\ref{thm:peps_native_uniform_semiregular_parent_spanning}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:toric_code_torus_amplitudes,thm:toric_code_four_torus_sectors}
-    The seam sign factors as $\chi_g(k_1(s))\chi_h(k_2(s))$.
-    For $a,b\in\mathbb Z_2$ the two character values give
+    The seam sign is $\chi_g(k_1(s))\chi_h(k_2(s))$, and
     \begin{align*}
         \sum_{g\in\mathbb Z_2}\chi_g(a)\chi_g(b)
         =1+(-1)^{a+b}=2\mathbf1_{\{a=b\}}.
     \end{align*}
-    Applying this identity to both seam sums in the amplitudes of
-    Lemma~\ref{thm:toric_code_torus_amplitudes} gives a factor of four
-    when $k(s)=p$ and zero otherwise. The factor of four cancels the
-    $\tfrac14$ in $\Phi_p$.
-    Substituting the resulting indicators gives the inverse transform.
-    If $\Phi_p$ vanished, its defining sum would give a linear
-    dependence of the four closures with nonzero coefficient at
-    $(g,h)=(0,0)$, contradicting Lemma~\ref{thm:toric_code_four_torus_sectors}.
-    The inner product is the sum of the squared weights on $S_p\cap S_q$.
+    So the seam sums over the amplitudes of Lemma~\ref{thm:toric_code_torus_amplitudes} give $4$ if $k(s)=p$, else
+    $0$, against the $\tfrac14$ in $\Phi_p$. Inversion is the same identity. $\Phi_p=0$ would be a linear dependence
+    against Lemma~\ref{thm:toric_code_four_torus_sectors}. The $S_p$ are disjoint.
 \end{proof}

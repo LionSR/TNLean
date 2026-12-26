@@ -74,19 +74,9 @@ operator leg closed is
     orthogonal projection on the product bond space.
 \end{lemma}
 \begin{proof}\leanok
-    The trace-power hypothesis and length independence force every diagonal
-    entry of $\chi_{\alpha,\beta,\gamma}$ to equal one, so
-$Q_{\alpha,\beta}^{\dagger}
-=\bigoplus_\gamma(\Id\otimes P_\gamma^{\dagger})
-=Q_{\alpha,\beta}$ and
-$Q_{\alpha,\beta}^{2}
-=\bigoplus_\gamma(\Id\otimes P_\gamma^{2})
-=Q_{\alpha,\beta}$.
-Finally, the coisometry identity
-    $U_{\alpha,\beta}U_{\alpha,\beta}^{\dagger}=\Id$ and
-    Theorem~\cite[``Coisometric transport of a star projection'']{QICLean2026Blueprint} show that
-    $U_{\alpha,\beta}^{\dagger}Q_{\alpha,\beta}U_{\alpha,\beta}$ is an
-    orthogonal projection.
+    By length independence $\chi_{\alpha,\beta,\gamma}$ is the identity, and $Q_{\alpha,\beta}$ is the direct sum
+    of the projections $\Id\otimes P_\gamma$. For the last claim use
+    Theorem~\cite[``Coisometric transport of a star projection'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{definition}[One fusion layer with full support]%
@@ -230,16 +220,12 @@ reconstruction; see
 \cite{gap:cpsv16_figure11_fusion_coisometry} and
 \cite{gap:cpsv16_topological_projector_recursion}.
 \end{lemma}
-\begin{proof}\leanok\uses{thm:mpdo_bnt_length_independent_zipper}
-    Without appended labels the fusion history is unique. In the induction step,
-tensor the preceding coisometry with the identity on the new bond, and apply
-the induction hypothesis and then the pairwise fusion identity in each
-history block; this adjoins the new final label and multiplicity coordinate
-to the history.
-    Summing (\ref{eq:rfp_recursive_fusion}) over equal horizontal operator
-    indices gives (\ref{eq:rfp_recursive_trace}). Under length independence
-    every accumulated coefficient $w(h)$ is one, so self-adjointness and
-    idempotence hold block by block.
+\begin{proof}\leanok
+    \uses{thm:mpdo_bnt_length_independent_zipper}
+    Append one label at a time: tensor the coisometry with the identity on the new bond and apply the pairwise
+    fusion identity in each history block. Sum (\ref{eq:rfp_recursive_fusion}) over $i=j$ for
+    (\ref{eq:rfp_recursive_trace}). By length independence every accumulated coefficient $w(h)$ is one, so
+    $Q_N(P)$ is a projection.
 \end{proof}
 
 For $N=3$, with appended labels $\beta_1,\beta_2$, the identity
@@ -328,12 +314,9 @@ fusion map is a coisometry onto the direct sum of nonzero sectors
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_topological_projector_recursion,lem:mpdo_sitewise_physical_coordinate_congruence}
-    In retained coordinates, the one-site entries are block diagonal in the
-    label and multiplicity coordinates. Within each configuration, multiplying
-    the scalar weights and applying the forward and adjoint recursive fusion
-    identities, then summing over all configurations, gives the forward
-    equality; exact sitewise reconstruction from the retained sectors gives
-    the reverse equality.
+    In retained coordinates the one-site entries are block diagonal in label and multiplicity. Sum the
+    recursive fusion identities, with the scalar weights, over the configurations. The reverse equality is
+    exact sitewise reconstruction.
 \end{proof}
 
 \begin{lemma}[Commuting density factors from fusion on the nonzero sectors]%

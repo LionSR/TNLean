@@ -57,20 +57,12 @@
 \begin{proof}\leanok
     \uses{def:mpug_family_restriction, thm:mpug_anomaly_three_cochain_spec,
         thm:mpug_anomaly_three_cocycle_gauge}
-    The operator law of the restricted family is that of the family at the
-    elements $f(a)$, $f(b)$ and $f(ab)=f(a)f(b)$. The two fusion trees of the
-    restricted fusion tensors at $(a,b,c)$ are those of the family at
-    $(f(a),f(b),f(c))$, followed by one identification of the bond space of
-    $O_{f(a)f(b)f(c)}$ with that of $O_{f(abc)}$. Left multiplication by this
-    permutation matrix preserves the dressed identity, so
-    Lemma~\ref{thm:mpug_anomaly_three_cochain_spec} gives
-    $\omega_H(a,b,c)=\omega(f(a),f(b),f(c))$ for the restricted fusion
-    tensors. For any other choice of fusion tensors of the restricted family,
-    Lemma~\ref{thm:mpug_anomaly_three_cocycle_gauge} makes the two
-    three-cochains cohomologous, and
-    Lemma~\cite[``Cohomology invariance of the cyclic invariant'']{QICLean2026Blueprint} makes their cyclic
-    invariants at $a$ equal. Finally $I_{a,n}(f^*\omega)=I_{f(a),n}(\omega)$
-    because $f(a^k)=f(a)^k$.
+    The fusion trees of the restricted family at $(a,b,c)$ are those at $(f(a),f(b),f(c))$, followed by the permutation matrix that
+    identifies the bond spaces of $O_{f(a)f(b)f(c)}$ and $O_{f(abc)}$, so $\omega_H=f^*\omega$ by
+    Lemma~\ref{thm:mpug_anomaly_three_cochain_spec}. Other fusion tensors give a cohomologous three-cochain
+    (Lemma~\ref{thm:mpug_anomaly_three_cocycle_gauge}) with the same cyclic invariants
+    (Lemma~\cite[``Cohomology invariance of the cyclic invariant'']{QICLean2026Blueprint}), and
+    $I_{a,n}(f^*\omega)=I_{f(a),n}(\omega)$ because $f(a^k)=f(a)^k$.
 \end{proof}
 
 \begin{lemma}[Values of the anomaly three-cochain from finitely many identities]%
@@ -102,20 +94,15 @@
 
 \begin{proof}\leanok
     \uses{def:mpug_anomaly_three_cochain,thm:mpug_anomaly_three_cochain_spec}
-    Since $z^2=1$, the second identity also gives $RT^a=zLT^a$, and hence
-    $RT^aT^b=A^aRT^b$. By induction on the word,
+    As $z^2=1$, also $RT^a=zLT^a$, so $RT^aT^b=A^aRT^b$. By induction on the word,
     \begin{tnmath}
         \begin{align*}
             \tn{ L & T : mps & \cdots & T : mps & T : mps } &= \tn{ A & \cdots & A & L & T : mps } \\
             &= z\, \tn{ A & \cdots & A & R & T : mps } = z\, \tn{ R & T : mps & \cdots & T : mps & T : mps },
         \end{align*}
     \end{tnmath}
-    and the entrywise image in $\C$ preserves all products. When
-    the two fusion trees coincide, the scalar $1$ satisfies the dressed
-    identity, so Lemma~\ref{thm:mpug_anomaly_three_cochain_spec} gives
-    $\omega=1$. For bond dimension one, both fusion trees are products of
-    one-by-one identity matrices and identifications of one-dimensional
-    spaces, so they coincide.
+    also in $\C$. If the fusion trees coincide, then $\omega=1$ by Lemma~\ref{thm:mpug_anomaly_three_cochain_spec}. At bond dimension
+    one both trees are the identity.
 \end{proof}
 
 \subsection{Time reversal}
@@ -179,13 +166,9 @@
     to their time-reversed tensors with conjugated boundaries and scalars.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A word in the recombined letters is the same combination, for both tensors,
-    of words of the same length in the original letters; induction on the word with
-    an arbitrary prefix gives
-    both recombination claims. Conjugation commutes with products. For the
-    gauge,
+\begin{proof}\leanok
+    A word in the recombined letters is the same combination, for both tensors, of words of equal length, and conjugation commutes
+    with products. For the gauge,
     \begin{tnmath}
         \[ \tn[physical[heavy]]{ P & V & B : up=\mathbf w & W & Q } = \tn[physical[heavy]]{ P & A' : mps, orange, up=\mathbf w & Q }
             = \tn[physical[heavy]]{ P & Q & A : up=\mathbf w } = \tn[physical[heavy]]{ A : up=\mathbf w }. \]
@@ -218,11 +201,8 @@
     triple product compare by the same scalar for both choices.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The gauges $P_g\otimes P_h$ intertwine the stacked letters, so
-    Lemma~\ref{lem:mpug_reduction_recombination} gives the reductions; on a
-    letter,
+\begin{proof}\leanok
+    As $P_g\otimes P_h$ intertwines the stacked letters, Lemma~\ref{lem:mpug_reduction_recombination} applies; on a letter,
     \begin{tnmath}
         \begin{align*}
             \tn{ V'_{g,h} & O_g & W'_{g,h} \\ & O_h & }
@@ -231,11 +211,8 @@
             = \tn{ O_{gh} }.
         \end{align*}
     \end{tnmath}
-    The tensor products of the gauges commute with identity strands and with the
-    bond associator, so
-    $V'^L=P_{ghk}V^L(Q_g\otimes Q_h\otimes Q_k)$, and the same holds for the second
-    tree. The gauge $Q_g\otimes Q_h\otimes Q_k$ intertwines the letters of
-    the two triple products, so the scalar that compares the trees is unchanged.
+    The gauges commute with identity strands and associator, so $V'^L=P_{ghk}V^L(Q_g\otimes Q_h\otimes Q_k)$, and similarly for the
+    second tree. As $Q_g\otimes Q_h\otimes Q_k$ intertwines the triple products, the scalar is unchanged.
 \end{proof}
 
 \begin{lemma}[Conjugated fusion tensors of the time-reversed family]
@@ -255,15 +232,10 @@
     fusion tensors compare by $\overline z$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Time reversal commutes with stacking, by
-    Lemma~\ref{lem:mpug_time_reversed_tensor_properties}, so the stacked
-    and triple products of the time-reversed family are the time-reversed
-    tensors of those of $O$. The identity strands, bond identifications and
-    the bond associator are real, so the fusion trees of the conjugated
-    tensors are the conjugates of the original trees, and
-    Lemma~\ref{lem:mpug_reduction_recombination} applies.
+\begin{proof}\leanok
+    Identity strands, bond identifications and associator are real, and time reversal commutes with stacking
+    (Lemma~\ref{lem:mpug_time_reversed_tensor_properties}), so the new fusion trees are the conjugates of the old ones. Apply
+    Lemma~\ref{lem:mpug_reduction_recombination}.
 \end{proof}
 
 \begin{lemma}[The gauges of a time-reversal symmetry]
@@ -286,14 +258,10 @@
     % Source anchor: arXiv:2203.12563, lines 869--870.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    By Lemma~\ref{lem:mpug_time_reversed_tensor_properties} and
-    unitarity, $\mathcal TT_g$ and $T_g$ generate the same periodic
-    operators. Corollary~\ref{cor:asym_single_block} gives a reduction
-    $(P_g,Q_g)$ of $\mathcal TT_g$ onto the normal tensor $T_g$. The bond
-    dimensions agree, so $P_gQ_g=1$ forces $Q_gP_g=1$, and the one-letter
-    words give $(\mathcal TT_g)^{il}=Q_gT_g^{il}P_g$.
+\begin{proof}\leanok
+    By Lemma~\ref{lem:mpug_time_reversed_tensor_properties} and unitarity $\mathcal TT_g$ and $T_g$ generate the same periodic
+    operators, so Corollary~\ref{cor:asym_single_block} gives a reduction $(P_g,Q_g)$ onto the normal tensor $T_g$. The bond
+    dimensions agree, so $Q_gP_g=1$, and one-letter words give $(\mathcal TT_g)^{il}=Q_gT_g^{il}P_g$.
 \end{proof}
 
 \begin{lemma}[Time reversal makes the anomaly of a group of operators real]
@@ -313,17 +281,11 @@
     % Source anchor: arXiv:2203.12563, lines 869--891.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Conjugate the fusion tensors, by
-    Lemma~\ref{lem:mpug_conjugated_fusion_tensors}, and transport them
-    along the gauges of Lemma~\ref{lem:mpug_time_reversal_bond_gauge}, by
-    Lemma~\ref{lem:mpug_fusion_tensor_gauge_transport}. This gives fusion
-    tensors of the original family whose trees compare by
-    $\overline{\omega}$, so their anomaly three-cochain is $\overline\omega$.
-    By Lemma~\ref{thm:mpug_anomaly_three_cocycle_gauge}, the two choices of
-    fusion tensors have cohomologous three-cochains; the scalars $\beta_{g,h}$
-    of the source are their relative scalars. The second claim is
+\begin{proof}\leanok
+    By Lemmas~\ref{lem:mpug_conjugated_fusion_tensors} and~\ref{lem:mpug_fusion_tensor_gauge_transport}, the conjugates transported
+    along the gauges of Lemma~\ref{lem:mpug_time_reversal_bond_gauge} are fusion tensors of the original family with three-cochain
+    $\overline\omega$. It is cohomologous to $\omega$ by Lemma~\ref{thm:mpug_anomaly_three_cocycle_gauge}, where $\beta_{g,h}$ are the
+    relative scalars. Now use
     Lemma~\cite[``A conjugation-invariant class has a real representative'']{QICLean2026Blueprint}.
 \end{proof}
 
@@ -372,17 +334,13 @@
     tensors with conjugated boundaries and scalars.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpug_reduction_recombination}
-    Conjugation commutes with matrix products and traces, which gives the first
-    claim and with it the second. For $v^\dagger v=1$,
+    Conjugation commutes with products and traces. For $v^\dagger v=1$,
     \begin{tnmath}
         \[ \tn{ \mathcal TT \\ \mathcal TA } = \tn{ v \\ \overline T \\ v^\dagger \\ v \\ \overline A } = \tn{ v \\ \overline T \\ \overline A }. \]
     \end{tnmath}
-    The final claims follow from
-    Lemma~\ref{lem:mpug_reduction_recombination} applied to entrywise
-    conjugation followed by recombination with coefficients $v_{ij}$.
+    The last claims are Lemma~\ref{lem:mpug_reduction_recombination} for conjugation, then for the coefficients $v_{ij}$.
 \end{proof}
 
 \begin{lemma}[State bond gauges of a time-reversal symmetry]
@@ -405,15 +363,11 @@
     % Source anchor: arXiv:2203.12563, line 867.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpug_time_reversed_mps_properties,cor:asym_single_block}
-    By Lemma~\ref{lem:mpug_time_reversed_mps_properties}, $\mathcal TA_x$
-    and $A_x$ generate the same positive-length periodic vectors. Applying
-    Corollary~\ref{cor:asym_single_block} to the normal tensor $A_x$ yields a
-    reduction $(P_x,Q_x)$ of $\mathcal TA_x$ onto $A_x$. Because both tensors
-    have bond dimension $D_x$, $P_xQ_x=1$ implies $Q_xP_x=1$, and the
-    one-letter words give $(\mathcal TA_x)^i Q_x=Q_x A_x^i$.
+    By Lemma~\ref{lem:mpug_time_reversed_mps_properties} $\mathcal TA_x$ and $A_x$ generate the same periodic vectors, so
+    Corollary~\ref{cor:asym_single_block} gives a reduction $(P_x,Q_x)$ onto the normal tensor $A_x$. Both bond dimensions are $D_x$,
+    so $Q_xP_x=1$, and one-letter words give $(\mathcal TA_x)^i Q_x=Q_x A_x^i$.
 \end{proof}
 
 \begin{lemma}[Conjugation and gauge transport of action tensors]
@@ -450,20 +404,13 @@
     $\overline\omega$ and whose $L$-symbols are $\overline L$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpug_time_reversed_tensor_properties,lem:mpug_time_reversed_mps_properties,lem:mpug_reduction_recombination,lem:mpug_fusion_tensor_gauge_transport,lem:mpug_conjugated_fusion_tensors,thm:mpug_permuted_block_l_symbol_spec}
-    By Lemma~\ref{lem:mpug_time_reversed_mps_properties}, entrywise
-    conjugation of $(V_{g,x},W_{g,x})$ yields action tensors for
-    $\mathcal TT_g$ on $\mathcal TA_x$. Since $P_g\otimes S_x$ intertwines
-    the action-tensor letters of $T_g\cdot A_x$ and
-    $(\mathcal TT_g)\cdot(\mathcal TA_x)$,
-    Lemma~\ref{lem:mpug_reduction_recombination} shows that the transported
-    maps $(V'_{g,x},W'_{g,x})$ reduce $T_g\cdot A_x$ onto $A_{gx}$. The
-    identity strands, index identifications, and bond associator are real and
-    commute with the tensor products of the gauges. So both composite
-    boundaries of the transported tensors are the conjugated ones between
-    $S_{ghx}$ and $Q_g\otimes Q_h\otimes S_x^{-1}$; for two successive actions
+    The conjugates of $(V_{g,x},W_{g,x})$ are action tensors for $\mathcal TT_g$ on $\mathcal TA_x$
+    (Lemma~\ref{lem:mpug_time_reversed_mps_properties}), and $P_g\otimes S_x$, which intertwines $T_g\cdot A_x$ and
+    $(\mathcal TT_g)\cdot(\mathcal TA_x)$, carries them to $T_g\cdot A_x$ (Lemma~\ref{lem:mpug_reduction_recombination}). The associator is
+    real and commutes with the gauges, so both composite boundaries are the conjugated ones between $S_{ghx}$ and
+    $Q_g\otimes Q_h\otimes S_x^{-1}$; for two successive actions
     \begin{tnmath}
         \begin{align*}
             \tn{ V'_{g,hx} : tall=3 & - \\ & V'_{h,x} \\ & }
@@ -471,16 +418,9 @@
             &= \tn{ S_{ghx} : mid=3 & \overline{V_{g,hx}} : tall=3 & - & Q_g \\ & & \overline{V_{h,x}} & Q_h \\ & & & S_x^{-1} }.
         \end{align*}
     \end{tnmath}
-    Applying Lemma~\ref{lem:mpug_time_reversed_mps_properties} and
-    Lemma~\ref{lem:mpug_time_reversed_tensor_properties} to the dressed
-    proportionality of Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec}
-    conjugates the scalar to $\overline{L^x_{g,h}}$, and transporting along
-    the intertwiner $P_g\otimes P_h\otimes S_x$ followed by left
-    multiplication by $S_{ghx}$ preserves that scalar, so uniqueness in
-    Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec} identifies the new
-    $L$-symbols as $\overline L$. The identity for $\overline\omega$ follows
-    from Lemmas~\ref{lem:mpug_conjugated_fusion_tensors}
-    and~\ref{lem:mpug_fusion_tensor_gauge_transport}.
+    Conjugation turns the unique scalar of Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec} into $\overline{L^x_{g,h}}$
+    (Lemma~\ref{lem:mpug_time_reversed_tensor_properties}), which the gauges preserve. For $\overline\omega$ use
+    Lemmas~\ref{lem:mpug_conjugated_fusion_tensors} and~\ref{lem:mpug_fusion_tensor_gauge_transport}.
 \end{proof}
 
 \begin{lemma}[Time reversal constrains the L-symbols and makes the anomaly and L-symbols jointly real]
@@ -540,32 +480,20 @@
     % Local fix: docs/paper-gaps/glm23_time_reversal_l_symbol.tex.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpug_time_reversal_bond_gauge, lem:mpug_time_reversal_state_bond_gauge,
         lem:mpug_action_tensor_time_reversal_transport, lem:mpug_permuted_block_l_gauge,
         thm:mpug_anomaly_three_cocycle_gauge}
-    Lemmas~\ref{lem:mpug_time_reversal_bond_gauge}
-    and~\ref{lem:mpug_time_reversal_state_bond_gauge} supply exact operator
-    and state bond gauges $q$ and $s$. By
-    Lemma~\ref{lem:mpug_action_tensor_time_reversal_transport}, the
-    conjugated and gauge-transported fusion and action tensors have anomaly
-    three-cochain $\overline\omega$ and $L$-symbols $\overline L$. Comparing
-    them with the original fusion and action tensors via
-    Lemmas~\ref{thm:mpug_anomaly_three_cocycle_gauge}
-    and~\ref{lem:mpug_permuted_block_l_gauge} gives
-    $\beta\mathbin{\triangleright}\omega=\overline\omega$ and
-    $(\beta,\gamma)\mathbin{\triangleright}L=\overline L$ with the same
-    relative fusion scalar $\beta$. Applying
-    Lemma~\cite[``Time reversal makes the anomaly and the L-symbols jointly real'']{QICLean2026Blueprint} and realizing the
-    resulting joint scalar gauge $(\beta',\gamma')$ on the tensors by
-    Lemma~\ref{lem:mpug_permuted_block_l_gauge} makes both $\omega$ and $L$
-    real. Dividing $(\beta,\gamma)\mathbin{\triangleright}L=\overline L$ by
-    $L$ yields (\ref{eq:mpug_tr_l_ratio}), and
-    Lemma~\cite[``The L-symbol relation imposed by time reversal'']{QICLean2026Blueprint} yields
-    (\ref{eq:mpug_tr_l_phase}). When the transported conjugated fusion
-    tensors agree with the original ones on long words, uniqueness of the
-    dressed comparison scalar gives $\beta=1$, yielding the final claim.
+    The gauges exist by Lemmas~\ref{lem:mpug_time_reversal_bond_gauge} and~\ref{lem:mpug_time_reversal_state_bond_gauge}. The
+    transported conjugates have $\overline\omega$ and $\overline L$ (Lemma~\ref{lem:mpug_action_tensor_time_reversal_transport});
+    compare them with the original tensors by Lemmas~\ref{thm:mpug_anomaly_three_cocycle_gauge}
+    and~\ref{lem:mpug_permuted_block_l_gauge}, with the same $\beta$.
+
+    The joint real gauge is Lemma~\cite[``Time reversal makes the anomaly and the L-symbols jointly real'']{QICLean2026Blueprint},
+    realized on the tensors by Lemma~\ref{lem:mpug_permuted_block_l_gauge}. For (\ref{eq:mpug_tr_l_ratio}) divide
+    $(\beta,\gamma)\mathbin{\triangleright}L=\overline L$ by $L$; for (\ref{eq:mpug_tr_l_phase}) use
+    Lemma~\cite[``The L-symbol relation imposed by time reversal'']{QICLean2026Blueprint}. If the fusion tensors agree with the
+    transported ones on long words, $\beta=1$.
 \end{proof}
 
 \subsection{Pullback and extension of degree-two classes}
@@ -691,12 +619,9 @@ Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean202
 \end{lemma}
 
 \begin{proof}\leanok
-    This is~\cite[``Stabilizer transition elements'']{QICLean2026Blueprint}.
-    Transitivity gives one element carrying $x_0$ to each $x$, with the
-    identity chosen at $x=x_0$. By (\ref{eq:mpug_stabilizer_transition})
-    $t_k(g,x)$ carries $x_0$ to $x$, to $gx$ and back to $x_0$, and in the product
-    (\ref{eq:mpug_stabilizer_transition_product}) the factors
-    $k_{g_2x}k_{g_2x}^{-1}$ cancel.
+    This is~\cite[``Stabilizer transition elements'']{QICLean2026Blueprint}. Representatives exist by transitivity. By
+    (\ref{eq:mpug_stabilizer_transition}) $t_k(g,x)$ carries $x_0$ to $x$, to $gx$ and back to $x_0$, and in
+    (\ref{eq:mpug_stabilizer_transition_product}) $k_{g_2x}k_{g_2x}^{-1}$ cancels.
 \end{proof}
 
 \begin{lemma}[L-symbol induced by a stabilizer cocycle]
@@ -757,39 +682,27 @@ Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean202
 
 \begin{proof}\leanok
     \uses{def:mpug_l_gauge,thm:mpug_stabilizer_transition}
-    With
-    $a=t_k(g,hkx)$, $b=t_k(h,kx)$, and $c=t_k(k,x)$,
-    the product law (\ref{eq:mpug_stabilizer_transition_product}) gives
-    $t_k(gh,kx)=ab$ and $t_k(hk,x)=bc$. Compatibility is therefore
+    For $a=t_k(g,hkx)$, $b=t_k(h,kx)$ and $c=t_k(k,x)$, (\ref{eq:mpug_stabilizer_transition_product}) gives $t_k(gh,kx)=ab$ and
+    $t_k(hk,x)=bc$, so compatibility is the cocycle equation
     \begin{align*}
         \psi(a,b)\psi(ab,c)
-         & =\psi(a,bc)\psi(b,c),
+         & =\psi(a,bc)\psi(b,c).
     \end{align*}
-    which is the cocycle equation. If $p,q\in H$, then
-    $t_k(p,x_0)=p$ and $t_k(q,x_0)=q$ because $k_{x_0}=e$, proving
-    (\ref{eq:mpug_induced_stabilizer_base}). For the forward gauge
-    calculation, setting $a=t_k(g,hx)$ and $b=t_k(h,x)$ gives
-    $t_k(gh,x)=ab$. Substituting (\ref{eq:mpug_induced_action_gauge}) into
-    (\ref{eq:mpug_l_gauge}) gives the multiplier
+    As $k_{x_0}=e$, $t_k(p,x_0)=p$ for $p\in H$, which is (\ref{eq:mpug_induced_stabilizer_base}). For $a=t_k(g,hx)$ and $b=t_k(h,x)$,
+    (\ref{eq:mpug_induced_action_gauge}) has in (\ref{eq:mpug_l_gauge}) the multiplier of (\ref{eq:mpug_stabilizer_cocycle_gauge}):
     \begin{align*}
         \frac{\gamma_{gh,x}}{\gamma_{g,hx}\gamma_{h,x}}
          & =\varphi(ab)^{-1}
         \bigl(\varphi(a)^{-1}\varphi(b)^{-1}\bigr)^{-1}
         =\varphi(a)\varphi(b)\varphi(ab)^{-1}.
     \end{align*}
-    Formula (\ref{eq:mpug_stabilizer_cocycle_gauge}) now identifies the two
-    induced $L$-symbols. Conversely, if
-    $L[\psi_1]=(1,\gamma)\mathbin{\triangleright}L[\psi_2]$ and
-    $\varphi(a)=\gamma_{a,x_0}^{-1}$ for $a\in H$, evaluating the gauge
-    equality at $x_0$ and $a,b\in H$ gives
+    Conversely, for $\varphi(a)=\gamma_{a,x_0}^{-1}$ on $H$ the gauge equality at $x_0$ is
     \begin{align*}
         \psi_1(a,b)
          & =\frac{\gamma_{ab,x_0}}
         {\gamma_{a,x_0}\gamma_{b,x_0}}\psi_2(a,b)
         =\varphi(a)\varphi(b)\varphi(ab)^{-1}\psi_2(a,b).
     \end{align*}
-    Hence $\psi_1\sim\psi_2$, which proves the reverse implication in
-    (\ref{eq:mpug_induced_cohomology_iff}).
 \end{proof}
 
 % Scalar criterion; the circle-coefficient and tensor forms follow below.
@@ -839,26 +752,16 @@ Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean202
 
 \begin{proof}\leanok
     \uses{thm:mpug_stabilizer_transition,thm:mpug_stabilizer_cocycle_l_symbol}
-    The formula factors as its value at $\psi=1$ times the induced
-    $L$-symbol (\ref{eq:mpug_induced_stabilizer_l_symbol}), and pointwise
-    products of compatible $L$-symbols are compatible with the product of
-    the $3$-cochains. By Lemma~\ref{thm:mpug_stabilizer_cocycle_l_symbol}
-    it suffices to treat $\psi=1$. For fixed $x$ and $g,h,k$, with $p=k_x$,
-    $a=t_k(k,x)$, $b=t_k(h,kx)$, and $c=t_k(g,hkx)$, we have $k_{kx}=kpa^{-1}$
-    and, by (\ref{eq:mpug_stabilizer_transition_product}),
-    $t_k(hk,x)=ba$ and $t_k(gh,kx)=cb$. The compatibility equation then
-    follows from the $3$-cocycle equation at the four quadruples
+    The formula is its value at $\psi=1$ times (\ref{eq:mpug_induced_stabilizer_l_symbol}), so by
+    Lemma~\ref{thm:mpug_stabilizer_cocycle_l_symbol} let $\psi=1$. With $p=k_x$, $a=t_k(k,x)$, $b=t_k(h,kx)$ and $c=t_k(g,hkx)$,
+    $k_{kx}=kpa^{-1}$ and, by (\ref{eq:mpug_stabilizer_transition_product}), $t_k(hk,x)=ba$ and $t_k(gh,kx)=cb$. Compatibility
+    follows from the $3$-cocycle equation at
     \begin{align*}
          & (g,h,k,p),\quad (g,h,kp,a^{-1}),\quad (g,hkp,a^{-1},b^{-1}),\quad
         (ghkp,a^{-1},b^{-1},c^{-1}),
     \end{align*}
-    together with $\omega(a^{-1},b^{-1},c^{-1})=1$. At $x_0$ and $a,b\in H$
-    every argument of $\omega$ in (\ref{eq:mpug_stabilizer_reconstruction})
-    lies in $H$, which gives $L^{x_0}_{a,b}=\psi(a,b)$. If
-    $\omega|_H=d\beta_0$, extending $\beta_0^{-1}$ by one outside
-    $H\times H$ produces a coboundary that cancels $\omega$ on
-    $H\times H\times H$. Finally, $(\beta^{-1},1)$ changes
-    $\beta\mathbin{\triangleright}\omega$ back to $\omega$.
+    and $\omega(a^{-1},b^{-1},c^{-1})=1$. At $x_0$ and $a,b\in H$ all arguments of $\omega$ lie in $H$. If $\omega|_H=d\beta_0$, let
+    $\beta$ be $\beta_0^{-1}$ on $H\times H$ and one elsewhere.
 \end{proof}
 
 \begin{lemma}[Stabilizer form of the L-symbols of permuted blocks]
@@ -895,20 +798,13 @@ Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean202
 \begin{proof}\leanok
     \uses{lem:mpug_permuted_block_l_gauge, thm:mpug_permuted_block_l_compatibility,
         cor:mpug_anomaly_class, thm:mpug_stabilizer_cocycle_l_symbol}
-    By Corollary~\ref{cor:mpug_anomaly_class} there is $\beta$ with
-    $\beta\mathbin{\triangleright}\omega=1$, and by
-    Lemma~\ref{lem:mpug_permuted_block_l_gauge} rescaling the fusion tensors
-    by $\beta$ makes $\omega=1$ and changes $L$ to
-    $(\beta,1)\mathbin{\triangleright}L$, which is compatible with the
-    trivial three-cochain by
-    Lemma~\ref{thm:mpug_permuted_block_l_compatibility}. The first item of
-    Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} writes it as
-    $(1,\gamma)\mathbin{\triangleright}L[\psi]$, so rescaling the action
-    tensors by $\gamma^{-1}$ gives $L[\psi]$. For finite $G$, $\psi$ is
-    cohomologous to its pointwise phase by
-    Lemma~\cite[``Circle and nonzero-complex coefficients in degree two'']{QICLean2026Blueprint}, and by
-    Lemma~\ref{thm:mpug_stabilizer_cocycle_l_symbol} the coboundary is an
-    action gauge, which is absorbed into the rescaling of the action tensors.
+    Rescale the fusion tensors by $\beta$ with $\beta\mathbin{\triangleright}\omega=1$ (Corollary~\ref{cor:mpug_anomaly_class},
+    Lemma~\ref{lem:mpug_permuted_block_l_gauge}). The new $L$-symbols are compatible
+    (Lemma~\ref{thm:mpug_permuted_block_l_compatibility}), hence $(1,\gamma)\mathbin{\triangleright}L[\psi]$ by
+    Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint}; rescale the action tensors by
+    $\gamma^{-1}$. For finite $G$, $\psi$ is cohomologous to its phase by
+    Lemma~\cite[``Circle and nonzero-complex coefficients in degree two'']{QICLean2026Blueprint}, and the coboundary is an action gauge
+    (Lemma~\ref{thm:mpug_stabilizer_cocycle_l_symbol}).
 \end{proof}
 
 \begin{lemma}[Block independence and extension of the stabilizer class]
@@ -935,10 +831,8 @@ Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean202
 
 \begin{proof}\leanok
     \uses{lem:mpug_permuted_block_l_gauge}
-    By Lemma~\ref{lem:mpug_permuted_block_l_gauge} the rescaled $L$-symbols
-    are a joint scalar gauge of the original ones, and block independence is
-    gauge invariant by Lemma~\cite[``Scalar block independence with circle coefficients'']{QICLean2026Blueprint}.
-    The two criteria for $L[\psi]$ are
+    The rescaled $L$-symbols are a joint scalar gauge of the original ones (Lemma~\ref{lem:mpug_permuted_block_l_gauge}), which keeps
+    block independence. For this and the criteria for $L[\psi]$ see
     Lemmas~\cite[``Scalar block independence and restriction of the stabilizer class'']{QICLean2026Blueprint}
     and~\cite[``Scalar block independence with circle coefficients'']{QICLean2026Blueprint}.
 \end{proof}
@@ -987,26 +881,16 @@ Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean202
 
 \begin{proof}\leanok
     \uses{thm:mpug_anomaly_three_cochain_spec,cor:mpug_anomaly_class,thm:mpug_permuted_block_l_symbol_spec,lem:mpug_action_blocking,thm:mpug_fusion_scalar_gauge,lem:mpug_action_scalar_gauge}
-    A word $\mathbf w$ of length $n$ of a blocked tensor is a word of length
-    $nL\ge n$ of the tensor itself, so a dressed proportionality
-    $B_1 T^{\mathbf u} = \lambda\,B_2 T^{\mathbf u}$
-    for all words with $|\mathbf u|\ge N_0$ passes to
-    $B_1 (T^{[L]})^{\mathbf w} = \lambda\,B_2 (T^{[L]})^{\mathbf w}$ for all
-    $|\mathbf w|\ge N_0$ with the same scalar $\lambda$. Uniqueness of
-    $\omega$ (Lemma~\ref{thm:mpug_anomaly_three_cochain_spec}) and of $L$
-    (Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec}) then yields
-    $\omega^{[L]}=\omega$ and $L^{[L]}=L$ pointwise on transported fusion and
-    action tensors, and Corollary~\ref{cor:mpug_anomaly_class} gives equality
-    of the anomaly class in $H^3(G,\C^\times)$.
+    Item~1 is Lemmas~\ref{lem:mpug_action_blocking}, \ref{thm:mpug_fusion_scalar_gauge} and~\ref{lem:mpug_action_scalar_gauge}.
+    Long words of a blocked tensor are long words of the tensor, so by uniqueness of the scalars
+    (Lemmas~\ref{thm:mpug_anomaly_three_cochain_spec} and~\ref{thm:mpug_permuted_block_l_symbol_spec}) $\omega^{[L]}=\omega$ and
+    $L^{[L]}=L$ on transported tensors. For the class use Corollary~\ref{cor:mpug_anomaly_class}.
 
-    For fixed fusion tensors and two choices of action reductions
-    $(V_{g,x},W_{g,x})$ and $(V'_{g,x},W'_{g,x})$, comparing them against
-    long words $\mathbf u$ gives scalars $\gamma_{g,x}\in\C^\times$ with
+    Two choices of action reductions differ on long words by scalars $\gamma_{g,x}\in\C^\times$,
     \begin{tnmath}
         \[ \tn[physical[heavy]]{ V'_{g,x} & O_g : up=\mathbf u \\ & A_x } = \gamma_{g,x}\, \tn[physical[heavy]]{ V_{g,x} & O_g : up=\mathbf u \\ & A_x }. \]
     \end{tnmath}
-    Composing the two steps on $(O_gO_h)\cdot A_x$ and applying the defining
-    identities for $L$ and $L'$ gives, for all sufficiently long $\mathbf u$,
+    Hence on $(O_gO_h)\cdot A_x$
     \begin{tnmath}
         \begin{align*}
             \tn[physical[heavy]]{ V'_{g,hx} : tall=3 & - & O_g : up=\mathbf u \\ & V'_{h,x} & O_h \\ & & A_x }
@@ -1015,13 +899,9 @@ Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean202
             &= \gamma_{g,hx}\gamma_{h,x}\gamma_{gh,x}^{-1}\,L(g,h;x)\, \tn[physical[heavy]]{ V'_{gh,x} : tall=3 & V_{g,h} & O_g : up=\mathbf u \\ & & O_h \\ & - & A_x },
         \end{align*}
     \end{tnmath}
-    while the left-hand side equals
-    $L'(g,h;x)\,V'_{gh,x}(V_{g,h}\otimes\Id)((O_gO_h)\cdot A_x)^{\mathbf u}$.
-    Evaluating on a nonvanishing word gives
-    $L'(g,h;x)=\gamma_{g,hx}\gamma_{h,x}\gamma_{gh,x}^{-1}\,L(g,h;x)$, so
-    $L'$ and $L$ differ by the permutation $2$-coboundary of $\gamma^{-1}$.
-    Combining this with pointwise blocking invariance $L^{[L]}=L$ yields the
-    action-gauge class invariance for arbitrary blocked action tensors.
+    and the left side is also $L'(g,h;x)$ times the last picture, which is nonzero for some word. So
+    $L'(g,h;x)=\gamma_{g,hx}\gamma_{h,x}\gamma_{gh,x}^{-1}\,L(g,h;x)$, a change by a coboundary. With $L^{[L]}=L$ this covers the
+    blocked action tensors.
 \end{proof}
 
 \begin{theorem}[Simultaneous common blocking of fusion and action reductions]
@@ -1066,22 +946,12 @@ Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean202
 
 \begin{proof}\leanok
     \uses{thm:mpug_pair_reductions_exist,thm:mpug_permuted_block_l_symbol_spec,thm:mpug_common_blocking_representation,thm:mpug_common_blocking_one_site,lem:mpug_action_blocking,lem:mpug_action_common_blocking,lem:mpug_action_blocking_invariance}
-    Transitivity with finite $G$ makes $\mathsf X$ finite. Select fusion
-    reductions by Lemma~\ref{thm:mpug_pair_reductions_exist} and action
-    reductions by Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec}, and set
-    $L=\max(L_{\mathrm{fus}},L_{\mathrm{act}})$, where $L_{\mathrm{fus}}$
-    and $L_{\mathrm{act}}$ are the common buffer
-    lengths of Definition~\ref{def:mpug_pair_reductions_block} and
-    Definition~\ref{def:mpug_action_buffer}. Then $L>0$ bounds every fusion
-    and action residual nilpotency length by $L+1$, so
-    Lemma~\ref{thm:mpug_common_blocking_one_site} and
-    Lemma~\ref{lem:mpug_action_common_blocking} simultaneously give one-site
-    exterior buffers for both families, while
-    Lemma~\ref{thm:mpug_common_blocking_representation} and
-    Lemma~\ref{lem:mpug_action_blocking} preserve the representation,
-    injectivity, and periodic action law.
-    Lemma~\ref{lem:mpug_action_blocking_invariance} gives the preservation of
-    $\omega$, the anomaly class, the $L$-symbols, and the action-gauge class.
+    As $\mathsf X$ is finite by transitivity, the buffer lengths (Definitions~\ref{def:mpug_pair_reductions_block},
+    \ref{def:mpug_action_buffer}) of the reductions of Lemmas~\ref{thm:mpug_pair_reductions_exist}
+    and~\ref{thm:mpug_permuted_block_l_symbol_spec} have a maximum $L$. Residual nilpotency lengths are at most $L+1$, so
+    Lemmas~\ref{thm:mpug_common_blocking_one_site} and~\ref{lem:mpug_action_common_blocking} give the exterior buffers. The rest passes to
+    blocks by Lemmas~\ref{thm:mpug_common_blocking_representation}, \ref{lem:mpug_action_blocking}
+    and~\ref{lem:mpug_action_blocking_invariance}.
 \end{proof}
 
 \begin{lemma}[Basepoint-conjugacy transport on stabilizer cohomology and torsors]
@@ -1122,24 +992,14 @@ Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean202
 
 \begin{proof}\leanok
     \uses{def:mpug_h2_pullback, thm:mpug_stabilizer_cocycle_l_symbol}
-    Functoriality of group cohomology along the mutually inverse conjugation
-    isomorphisms between $H_0$ and $H_1$ yields the isomorphism
-    (\ref{eq:mpug_basepoint_h2_equiv}). By
-    Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint}, the cocycle $R=L_{K_0}[\psi]$
-    differs by a coboundary from $L_{K_1}[\psi_1]$, where
-    $\psi_1(a',b')=R^{gx_0}_{a',b'}=\psi(u\,g^{-1}a'g\,u^{-1},u\,g^{-1}b'g\,u^{-1})$
-    with $u=k_{gx_0}^{-1}g\in H_0$. For any $2$-cocycle $\psi$ on $H_0$ and
-    any $u\in H_0$, inner conjugation by $u$ changes $\psi$ by the coboundary
-    of $a\mapsto\psi(e,e)\psi(u^{-1},u)/(\psi(u,a)\psi(ua,u^{-1}))$, as
-    follows from four instances of the $2$-cocycle equation. Pulling back
-    along $h'\mapsto g^{-1}h'g$ and applying
-    Lemma~\ref{thm:mpug_stabilizer_cocycle_l_symbol} shows that
-    $L_{K_1}[\psi_1]$ and $L_{K_1}[\psi\circ\operatorname{Ad}_{g^{-1}}]$
-    differ by a coboundary, giving (\ref{eq:mpug_basepoint_torsor_transport}).
-    For two choices of representatives at $x_0$, the basepoint restriction of
-    $L_{K_0}[\psi]$ is $\psi$ itself, so
-    Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} identifies the two induced
-    $L$-symbols up to a coboundary.
+    By Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} $R=L_{K_0}[\psi]$ differs by a coboundary
+    from $L_{K_1}[\psi_1]$, where
+    $\psi_1(a',b')=R^{gx_0}_{a',b'}=\psi(u\,g^{-1}a'g\,u^{-1},u\,g^{-1}b'g\,u^{-1})$ with $u=k_{gx_0}^{-1}g\in H_0$. By four instances of
+    the cocycle equation, conjugation by $u$ changes $\psi$ by the coboundary of
+    $a\mapsto\psi(e,e)\psi(u^{-1},u)/(\psi(u,a)\psi(ua,u^{-1}))$. So $L_{K_1}[\psi_1]$ and
+    $L_{K_1}[\psi\circ\operatorname{Ad}_{g^{-1}}]$ differ by a coboundary (Lemma~\ref{thm:mpug_stabilizer_cocycle_l_symbol}), which gives
+    (\ref{eq:mpug_basepoint_torsor_transport}). At $x_0$ every $L_{K_0}[\psi]$ restricts to $\psi$, so by the classification its class does
+    not depend on $K_0$.
 \end{proof}
 
 \begin{theorem}[Stabilizer classification and block independence for simple matrix product unitary representations]
@@ -1225,33 +1085,21 @@ Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean202
         lem:mpug_action_blocking_invariance, thm:mpug_simultaneous_common_blocking,
         lem:mpug_basepoint_conjugacy_torsor, lem:mpug_permuted_block_stabilizer_form,
         lem:mpug_permuted_block_bi_extension}
-    Injectivity of every $\mathcal U_g$ and $A_x$ implies normality, so
-    Lemma~\ref{thm:mpug_pair_reductions_exist} and
-    Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec} supply fusion and
-    action reductions, while
-    Lemma~\ref{thm:mpug_permuted_block_l_compatibility} and
-    Lemma~\ref{lem:mpug_permuted_block_l_gauge} give compatibility and the
-    gauge law. Restricting compatibility to $H$ trivializes $\omega|_H$ as a
-    $3$-coboundary and hence annihilates the restricted class in
-    $H^3(H,\C^\times)$; Lemma~\ref{thm:mpug_stabilizer_reconstruction}
-    supplies a fusion gauge $\beta$ making $\omega'=d\beta\cdot\omega$ equal
-    to $1$ on $H^3$, and Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} together with
-    rescaling of the action tensors yields
-    (\ref{eq:mpug_stabilizer_reconstruction}). Independence of
-    $[L_{\mathrm{ten}}]$ from action-tensor choices and from blocking is
-    Lemma~\ref{lem:mpug_action_blocking_invariance}, while
-    Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} and
-    Lemma~\ref{lem:mpug_basepoint_conjugacy_torsor} yield the anchored
-    $H^2(H,\C^\times)$-torsor bijection, its basepoint-conjugacy transport,
-    and the unique relative class between two realizations. In the finite
-    nonanomalous case, Lemma~\ref{lem:mpug_permuted_block_stabilizer_form}
-    produces rescaled tensors with $\omega=1$ and $U(1)$-valued $\psi$,
-    Lemma~\ref{lem:mpug_permuted_block_bi_extension} gives the restriction
-    criterion in $H^2(H,U(1))$,
-    Lemma~\ref{lem:mpug_basepoint_conjugacy_torsor} realizes basepoint
-    conjugacy by action-tensor rescaling, and
-    Theorem~\ref{thm:mpug_simultaneous_common_blocking} supplies the common
-    blocking length $L_0>0$.
+    (1) Injective tensors are normal, so reductions exist (Lemmas~\ref{thm:mpug_pair_reductions_exist}
+    and~\ref{thm:mpug_permuted_block_l_symbol_spec}), with compatibility and gauge law by
+    Lemmas~\ref{thm:mpug_permuted_block_l_compatibility} and~\ref{lem:mpug_permuted_block_l_gauge}.
+
+    (2) Compatibility at $x_0$ makes $\omega|_H$ a $3$-coboundary, so $\omega|_H=1$ in some fusion gauge
+    (Lemma~\ref{thm:mpug_stabilizer_reconstruction}). Then
+    Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} and a rescaling of the action tensors give
+    (\ref{eq:mpug_stabilizer_reconstruction}).
+
+    (3) Independence is Lemma~\ref{lem:mpug_action_blocking_invariance}; the rest is the classification and
+    Lemma~\ref{lem:mpug_basepoint_conjugacy_torsor}.
+
+    (4) Lemma~\ref{lem:mpug_permuted_block_stabilizer_form} gives $\omega=1$ and $\psi$,
+    Lemma~\ref{lem:mpug_permuted_block_bi_extension} the restriction criterion, Lemma~\ref{lem:mpug_basepoint_conjugacy_torsor} the
+    basepoint change, and Theorem~\ref{thm:mpug_simultaneous_common_blocking} $L_0$.
 \end{proof}
 
 \subsection{Generalized cocycles of block-dependent cochains}
@@ -1335,11 +1183,8 @@ Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean202
 
 \begin{proof}\leanok
     \uses{def:mpug_generalized_cocycle,thm:mpug_coboundary_cocycle}
-    In the permutation-coefficient cochain complex, both assertions are
-    special cases of $d^2\circ d^1=0$ and $d^3\circ d^2=0$
-    (Lemma~\ref{thm:mpug_coboundary_cocycle}); in label coordinates, the
-    action law $k(lx)=(kl)x$ and associativity cancel every value of the
-    original cochain between numerator and denominator.
+    These are $d^2\circ d^1=0$ and $d^3\circ d^2=0$ for permutation coefficients (Lemma~\ref{thm:mpug_coboundary_cocycle}); in label
+    coordinates every value cancels by $k(lx)=(kl)x$ and associativity.
 \end{proof}
 
 \subsection{The group of order two}

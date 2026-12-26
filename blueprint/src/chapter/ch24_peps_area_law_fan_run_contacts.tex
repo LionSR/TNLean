@@ -34,9 +34,8 @@ dyadic exponent, signed cell index and optional side-midpoint subdivision.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_cell_fan_intersections,thm:area_law_unsplit_side_endpoints}
-    By the fan intersection identity the perimeter segments meet, since otherwise $P_i\cap P_j=\{c\}$. Two elementary
-    segments meet only where one ends and the other begins: at the midpoint of a side or at a corner. The same identity then
-    gives the radial segment.
+    By the fan intersection identity the perimeter segments meet, else $P_i\cap P_j=\{c\}$. Two elementary segments
+    meet only where one ends and the other begins; the identity gives the radial segment.
 \end{proof}
 
 \begin{lemma}[Opposite labels at contacts between distinct runs]
@@ -51,10 +50,7 @@ dyadic exponent, signed cell index and optional side-midpoint subdivision.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fan_triangle_contact,thm:area_law_fan_run_opposite,thm:area_law_fan_run_color}
-    Choose a common point $x\ne c$. It belongs to triangles $P_i,P_j$
-    in the two runs. Their indices are distinct, and both triangles also
-    contain $c$, so their intersection contains two distinct points.
-    Lemma~\ref{thm:area_law_fan_triangle_contact} gives endpoint adjacency. Distinct runs then
-    force the two labels to differ, and label constancy on each run gives
-    the claim for every pair of constituent triangles.
+    Triangles $P_i$ of $R$ and $P_j$ of $T$ share $c$ and another point, so they are adjacent
+    (Lemma~\ref{thm:area_law_fan_triangle_contact}). As the runs are distinct, their labels differ, and labels are
+    constant on runs.
 \end{proof}

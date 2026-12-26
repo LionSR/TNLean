@@ -80,17 +80,13 @@ Section~\ref{sec:ldp_repeated_overlapping_blocks}.
     $\operatorname{diag}(\mu_{j,1}^q,\dots,\mu_{j,m_j}^q)\otimes P_j$
     \cite{gap:mswc24_repeated_block_corrected_state}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Listing all copies as blocks of multiplicity one, every word of length
-    $q\geq1$ is a direct sum, so $B=\sum_{j,k}\mu_{j,k}^qB_jK_{j,k}^\dagger$ and
-    $\phi_N(A)=\sum_{j,k}\mu_{j,k}^N\phi_N(A_j)$. Grouping the copies of each
-    block gives $B=\sum_jc_jB_jL_j^\dagger$, since
-    $c_j\,\mu_{j,k}^q/c_j=\mu_{j,k}^q$. Also
+\begin{proof}\leanok
+    Words of length $q$ are direct sums over all copies, so
+    $B=\sum_{j,k}\mu_{j,k}^qB_jK_{j,k}^\dagger=\sum_jc_jB_jL_j^\dagger$ and
+    $\phi_N(A)=\sum_{j,k}\mu_{j,k}^N\phi_N(A_j)$. As
     $L_j^\dagger L_{j'}=\sum_{k,k'}(\mu_{j,k}^q/c_j)
-        (\overline{\mu_{j',k'}^q}/c_{j'})K_{j,k}^\dagger K_{j',k'}$, which is
-    the identity for $j=j'$ and zero otherwise.
-    Lemma~\ref{lem:ldp_orthogonal_sum_polar} gives the polar decomposition.
+    (\overline{\mu_{j',k'}^q}/c_{j'})K_{j,k}^\dagger K_{j',k'}=\delta_{jj'}\mathbf 1$, use
+    Lemma~\ref{lem:ldp_orthogonal_sum_polar}.
 \end{proof}
 
 \begin{definition}[Corrected approximating state]

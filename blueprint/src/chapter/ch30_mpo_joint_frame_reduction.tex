@@ -93,15 +93,11 @@ At parameter zero, write $S=\operatorname{ran}\Gamma'_2$ and $h=I-P_S$, where
     the identity on $(\operatorname{ran}U)^\perp$, and every physical
     vector satisfies $\|(I-Q)v\|^2\le\operatorname{Re}\langle hv,v\rangle$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_joint_full_frame_support}
-    By Lemma~\ref{thm:mpo_joint_full_frame_support},
-    $S\subseteq\operatorname{ran}U$. Hence $QP_S=P_S=P_SQ$, so $Q$ commutes
-    with $h=I-P_S$ and $h-(I-Q)=Q-P_S$ is an orthogonal projection, which
-    gives $I-Q\le h$. On $(\operatorname{ran}U)^\perp\subseteq S^\perp$ the
-    projection $P_S$ vanishes and $h$ is the identity. The last inequality is
-    $I-Q\le h$ evaluated on $v$, since $I-Q$ is a projection.
+    By Lemma~\ref{thm:mpo_joint_full_frame_support}, $S\subseteq\operatorname{ran}U$. Hence $QP_S=P_S=P_SQ$, and
+    $h-(I-Q)=Q-P_S$ is an orthogonal projection. On $(\operatorname{ran}U)^\perp\subseteq S^\perp$, $P_S$
+    vanishes.
 \end{proof}
 
 \begin{lemma}[The compressed interaction and its kernel]

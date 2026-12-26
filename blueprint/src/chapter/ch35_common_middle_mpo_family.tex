@@ -123,20 +123,9 @@ The geometry and the counting serve \cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:selected_common_natural_mpo_family,thm:regional_middle_from_numbered_three_regions,thm:interval_mpo_common_family_transfer,thm:common_middle_interval_bounds}
-    Choose the selected natural family separately at each supplied node.
-    Pass its joint exterior decomposition to regional coordinates, then
-    transfer the middle from $E$ to $J$. The geometric inequalities give the
-    required overlap. Moreover $|E\setminus J|+|J\setminus E|\le2\ell$,
-    so the canonical family (\ref{eq:common_middle_node_matrices}) has at most
-    $Qq^{4\ell}$ members at each node. Taking the disjoint union
-    (\ref{eq:common_middle_node_indices}) gives the asserted total count.
-
-    Each member $V_{\nu,r}$ has open-boundary bond bound $(B+2)^k\ge1$.
-    Transferring from $E$ to $J$ gives open bond bound
-    $\max(1,(B+2)^k)=(B+2)^k$ for every $W_\omega$.
-
-    Finally choose the exterior matrices at each
-    node for the scalar family $c_{\nu,h}$ and sum their decompositions.
-    The finite sum over the disjoint union is exactly
-    (\ref{eq:common_middle_node_decomposition}).
+    At each node transfer the selected natural family with its joint exterior decomposition from
+    $E$ to $J$, which the geometric inequalities allow. As $|E\setminus J|+|J\setminus E|\le2\ell$,
+    (\ref{eq:common_middle_node_matrices}) has at most $Qq^{4\ell}$ members, of bond at most
+    $\max(1,(B+2)^k)=(B+2)^k$. Take the union (\ref{eq:common_middle_node_indices}) over the nodes and sum the
+    decompositions for the scalars $c_{\nu,h}$.
 \end{proof}

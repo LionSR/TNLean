@@ -42,11 +42,9 @@ $2C_1$ and $C_2=7$ are those of~\cite{gap:hastings07_relent_constants}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:chain_entropy_inequalities}
-    By subadditivity (Lemma~\ref{lem:chain_entropy_inequalities}),
-    $S(A)+S(B)-S(A\cup B)\ge0$, which gives~(\ref{eq:hastings_relent}) when
-    $\epsilon'>1/68$ since the right-hand side is negative. Assume
-    $\epsilon'\le1/68$ and set $E=O_B^\dagger O_B$ and $Z=O_LO_R$. From
-    (\ref{eq:hastings_relent_hyp}),
+    By subadditivity (Lemma~\ref{lem:chain_entropy_inequalities}) the left side is nonnegative, while the right side
+    is negative for $\epsilon'>1/68$. Let $\epsilon'\le1/68$, $E=O_B^\dagger O_B$ and $Z=O_LO_R$. By
+    (\ref{eq:hastings_relent_hyp})
     \begin{align}
         \operatorname{tr}(P_0 E)=\|O_B\Omega\|^2\ge(1-2\epsilon)^2\ge1-2\epsilon',
         \qquad
@@ -54,22 +52,18 @@ $2C_1$ and $C_2=7$ are those of~\cite{gap:hastings07_relent_constants}.
         \operatorname{tr}(\sigma Z)\ge1-2\epsilon^2,
         \notag
     \end{align}
-    and Cauchy--Schwarz for $\sigma$ yields
-    $x=\operatorname{tr}(\sigma E)\le36\epsilon'\le36/68$. Since $E$ is
-    supported on $A\cup B$, $\operatorname{tr}(P_0 E)=\operatorname{tr}(\rho_{A\cup B}E)$
-    and $x=\operatorname{tr}((\rho_A\otimes\rho_B)E)$, with $x>0$ because
-    $\operatorname{supp}\rho_{A\cup B}\subseteq\operatorname{supp}\rho_A\otimes\operatorname{supp}\rho_B$
-    and $\operatorname{tr}(\rho_{A\cup B}E)>0$. Monotonicity of relative
-    entropy under $\{E,1-E\}$ and of the binary relative entropy $D_2(p\Vert q)$
-    then gives
+    and Cauchy--Schwarz for $\sigma$ gives $x=\operatorname{tr}(\sigma E)\le36\epsilon'\le36/68$. As $E$ acts on
+    $A\cup B$, $\operatorname{tr}(P_0 E)=\operatorname{tr}(\rho_{A\cup B}E)>0$ and
+    $x=\operatorname{tr}((\rho_A\otimes\rho_B)E)$, with $x>0$ by
+    $\operatorname{supp}\rho_{A\cup B}\subseteq\operatorname{supp}\rho_A\otimes\operatorname{supp}\rho_B$.
+    Monotonicity of relative entropy under $\{E,1-E\}$ and of the binary $D_2(p\Vert q)$ gives
     \begin{align}
         S(A)+S(B)-S(A\cup B)
         \ge D_2\bigl(\operatorname{tr}(P_0 E)\,\big\Vert\,x\bigr)
         \ge D_2(1-2\epsilon'\Vert 36\epsilon')
-        \ge\bigl((1-2\epsilon')\ln(1/\epsilon')-5\bigr)-1,
+        \ge\bigl((1-2\epsilon')\ln(1/\epsilon')-5\bigr)-1.
         \notag
     \end{align}
-    which simplifies to~(\ref{eq:hastings_relent}).
 \end{proof}
 
 \begin{lemma}[The entropy gain across a cut of large entropy, stage form]
@@ -98,19 +92,16 @@ $2C_1$ and $C_2=7$ are those of~\cite{gap:hastings07_relent_constants}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_relent_projector,thm:hastings_bootstrap_chain_stage}
-    Since $\sigma=\rho_{\lbrack0,c)}\otimes\rho_{\lbrack c,L)}$ is a mixture of pure product
-    states across $c$ (each of Schmidt rank $k=1$), the overlap is
-    $P=\operatorname{tr}(\sigma P_0)=\sum_iw_i|\langle\psi_i,\Omega\rangle|^2$.
-    If $P>2C_1e^{-l/\xi'}$, then $2C_1^2/P<C_1e^{l/\xi'}$, so
+    As $\sigma$ is a mixture of product states across $c$,
+    $P=\operatorname{tr}(\sigma P_0)=\sum_iw_i|\langle\psi_i,\Omega\rangle|^2$. If $P>2C_1e^{-l/\xi'}$,
     Lemma~\ref{thm:hastings_bootstrap_chain_stage} with $k=1$ gives
     \begin{align}
         S_c\le\xi'\ln(2C_1^2/P)\ln q+F(\xi',q)
         <\bigl(l+\xi'\ln C_1\bigr)\ln q+F(\xi',q),
         \notag
     \end{align}
-    contradicting~(\ref{eq:hastings_relent_window_cond}). Thus
-    $P\le2C_1e^{-l/\xi'}$, and Lemma~\ref{thm:hastings_relent_projector}
-    yields~(\ref{eq:hastings_relent}).
+    against~(\ref{eq:hastings_relent_window_cond}). So $P\le2C_1e^{-l/\xi'}$, and
+    Lemma~\ref{thm:hastings_relent_projector} applies.
 \end{proof}
 
 \begin{lemma}[The entropy gain across a cut of a gapped chain]

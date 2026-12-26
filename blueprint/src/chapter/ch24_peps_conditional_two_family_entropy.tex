@@ -25,13 +25,9 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Filtering the common order by $f_i\in\{0,1\}$ identifies each family's
-    preceding union with $P_i$. Since $C\cap(G\cup B)=\varnothing$,
-    $C\cup(G\cup B\cup C)^c=(G\cup B)^c$, giving the $f_i=1$ hypothesis
-    the complementary-exterior form; the generic pure-state
-    conditional two-family bound and disjoint index sums then yield
-    (\ref{eq:peps_labelled_conditional_entropy}), as finite-domain regional entropies
-    (Definition~\ref{def:area_law_ground_entropy}) agree with generic reduced-state entropies.
+    In the common order the preceding union of each family is $P_i$. As $C\cap(G\cup B)=\varnothing$,
+    $C\cup(G\cup B\cup C)^c=(G\cup B)^c$, the complementary exterior for $f_i=1$. Apply the pure-state conditional two-family
+    bound to the entropies of Definition~\ref{def:area_law_ground_entropy}.
 \end{proof}
 
 % Source: OpenAI2026PolynomialPEPS, Lemma 3.2 (lem:cell-cmi), 02-information.tex,
@@ -135,15 +131,11 @@
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    A label change within distance $t$ of $p\in Q^\circ$ requires a line within distance $t$ of $p$.
-    Two distinct parallel lines within $t$ of $p$ would be $\le 2t<u/8$ apart, while orthogonal lines
-    would intersect within $t$ of $p$, placing $p$ inside a radius-$4t$ reserved square. Thus at most one
-    line lies within $t$ of $p$, proving (1) and hence (2). Clamping a point near $p$ into the
-    $t$-ball of $q$ preserves chambers whenever $p,q$ share a chamber of the lines shifted by $\pm t$;
-    hence the distance test in (2) is constant on chambers of the old lines, their $\pm t$-shifts,
-    and reserved-square sides, yielding (3). Within $12t$ of a reserved square, only the two lines
-    through its centre and no other reserved square appear, so the updated labels are constant on
-    chambers of the lines at offsets $0,\pm t,\pm4t$, proving (4).
+    Within $t$ of $p\in Q^\circ$ there is at most one line: two parallel ones would be $\le 2t<u/8$ apart, and two orthogonal ones
+    would put $p$ into the reserved square about their intersection. This gives (1) and (2). As labels are constant on chambers,
+    the lines shifted by $\pm t$ bound the $t$-neighbourhood of colour $0$, so $T_0$ and $T_1$ are unions of chambers of the lines,
+    these shifts, and the sides of reserved squares: (3). Within $12t$ of a reserved square there are only the two lines through its
+    centre: (4).
 \end{proof}
 
 % Source: OpenAI2026PolynomialPEPS, Lemma 3.2 (lem:cell-cmi), 02-information.tex,
@@ -177,12 +169,10 @@
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Children of one parent have centres $\ge u/8>80u^{\gamma}$ apart, while children of distinct
-    parents lie within $14u^{\gamma}$ of parents $>10u$ apart, so child separation exceeds $10u'=80u^{\gamma}$.
-    Lemma~\ref{lem:peps_cell_active_square}(4) preserves the chamber invariant since only a parent's own tiles
-    change labels near it, and remaining allowed points lie in reserved squares. Once coloured $i$,
-    a tile $T_i$ is avoided by later family-$i$ tiles by Lemma~\ref{lem:peps_cell_active_square}(2),
-    while same-generation tiles in distinct active squares are $>10u>u^{\gamma}$ apart.
+    Children of one parent have centres $\ge u/8>80u^{\gamma}=10u'$ apart; those of distinct parents lie within $14u^{\gamma}$
+    of parents $>10u$ apart. By Lemma~\ref{lem:peps_cell_active_square}(4) the hypothesis persists, as near a parent only its own
+    tiles change labels. By~(2) there, a tile of family $i$ keeps its distance from colour $i$, and active squares of one generation
+    are $>10u>u^{\gamma}$ apart.
 \end{proof}
 
 % Source: OpenAI2026PolynomialPEPS, Lemma 3.2 (lem:cell-cmi), 02-information.tex,
@@ -222,13 +212,10 @@
     If $\gamma<1$, then $\gamma<\gamma'$ and $0<\gamma'<1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_cell_generation_count}
-    The scale bounds hold because $u_*$ is a maximum containing $u_0$ and $2$.
-    The tile-count constant of Lemma~\ref{thm:peps_cell_generation_count} is
-    positive, hence so are $K$ and $C$. For $\gamma<1$, $\gamma'$ is the midpoint
-    of $\max\{\gamma,0\}$ and $1$.
+    The maximum $u_*$ is at least $u_0$ and $2$; the tile-count constant of Lemma~\ref{thm:peps_cell_generation_count} is
+    positive, hence $K,C>0$; $\gamma'$ is the midpoint of $\max\{\gamma,0\}$ and $1$.
 \end{proof}
 
 % Source: OpenAI2026PolynomialPEPS, Lemma 3.2 (lem:cell-cmi), 02-information.tex,
@@ -253,15 +240,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_cell_partition_constants,lem:peps_cell_generation_invariant,thm:peps_cell_generation_count,thm:peps_cell_partition_constants_bounds}
-    Iterating the recursion of Lemma~\ref{lem:peps_cell_generation_invariant}
-    from the chosen cell until the side drops below $u_*$ (for which
-    $1000u^{\gamma}\le u$ and $8u^{\gamma}\le u^{\gamma'}$ hold for $u\ge u_*$,
-    by the choice of the two power thresholds) terminates after finitely
-    many generations by Lemma~\ref{thm:peps_cell_generation_count}. The tiles of all generations are the $X_i$, and the
-    sites still allowed are the remainder. Each active square has at most
-    $25$ children, so there are at most $25^{g}$ active squares in generation
-    $g$, two tiles per active square, and at most $(u_*+1)^2$ lattice points
-    in a terminal square. Lemma~\ref{thm:peps_cell_generation_count} with
-    branching bound $25$ bounds the total.
+    Iterate Lemma~\ref{lem:peps_cell_generation_invariant} while $u\ge u_*$, where $1000u^{\gamma}\le u$ and
+    $8u^{\gamma}\le u^{\gamma'}$. The tiles are the $X_i$, the sites still allowed the remainder. Generation $g$ has $\le25^{g}$
+    active squares, with two tiles each and, if terminal, $\le(u_*+1)^2$ lattice points. Lemma~\ref{thm:peps_cell_generation_count}
+    with branching bound $25$ bounds the number of generations and the sum.
 \end{proof}
 
