@@ -1,0 +1,80 @@
+\section{Gibbs states from filtered Bell products}
+\label{sec:peps_gibbs_purification}
+
+\begin{definition}[System filter and Gibbs density]
+    \label{def:peps_gibbs_purification}
+    \lean{TNLean.PEPS.Gibbs.filteredOuter,
+        TNLean.PEPS.Gibbs.density,
+        TNLean.PEPS.Gibbs.localProduct,
+        TNLean.PEPS.Gibbs.shifted}
+    \leanok
+    \uses{def:peps_virtual_bond_ground_space}
+    In \cite[p.~2, Eqs.~(3)--(4)]{Ge2016Rapid} each system register has
+    an ancilla of the same dimension. Group the system registers first
+    and write $\Omega=\sum_x |x\rangle\otimes|x\rangle$ for the product
+    of unnormalized Bell pairs. For a system matrix $A$, let
+    $R(A)=(A\otimes I)|\Omega\rangle\langle\Omega|(A^*\otimes I)$.
+    Write $Z=\mathrm{Tr}(e^{-\beta H})$ and
+    $\rho_\beta(H)=Z^{-1}e^{-\beta H}$.
+\end{definition}
+
+\begin{theorem}[Global thermal purification]
+    \label{thm:peps_gibbs_global}
+    \lean{TNLean.PEPS.Gibbs.bell_product,
+        TNLean.PEPS.Gibbs.marginal,
+        TNLean.PEPS.Gibbs.thermal_marginal,
+        TNLean.PEPS.Gibbs.thermal_trace,
+        TNLean.PEPS.Gibbs.normalized_marginal,
+        TNLean.PEPS.Gibbs.partition_positive,
+        TNLean.PEPS.Gibbs.density_posDef,
+        TNLean.PEPS.Gibbs.density_trace}
+    \leanok
+    \uses{def:peps_gibbs_purification}
+    For any Hermitian $H$ on a nonzero finite-dimensional space and any
+    real $\beta$, set $A=e^{-\beta H/2}$. Then
+    \[
+       \mathrm{Tr}_{\rm anc} R(A)=e^{-\beta H},\qquad
+       \mathrm{Tr}\, R(A)=Z>0,\qquad
+       \mathrm{Tr}_{\rm anc}\bigl(R(A)/Z\bigr)=\rho_\beta(H).
+    \]
+    The density is positive definite and has trace one.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The Bell coefficient is one precisely when all corresponding
+    labels agree. Thus the coefficient matrix after applying $A$ is
+    $A$ itself. The partial trace is $AA^*$, which equals $e^{-\beta H}$
+    by Hermiticity. The exponential is positive definite, so its trace
+    is positive. Taking the full trace and dividing proves the claims.
+\end{proof}
+
+\begin{theorem}[Commuting thermal filters]
+    \label{thm:peps_gibbs_commuting}
+    \lean{TNLean.PEPS.Gibbs.filter_mem,
+        TNLean.PEPS.Gibbs.filter_posDef,
+        TNLean.PEPS.Gibbs.localProduct_eq,
+        TNLean.PEPS.Gibbs.commuting_trace,
+        TNLean.PEPS.Gibbs.commuting_marginal,
+        TNLean.PEPS.Gibbs.density_shift,
+        TNLean.PEPS.Gibbs.shifted_hermitian,
+        TNLean.PEPS.Gibbs.shifted_commute,
+        TNLean.PEPS.Gibbs.shifted_filter_le_one,
+        TNLean.PEPS.Gibbs.density_shift_terms,
+        TNLean.PEPS.Gibbs.shifted_commuting_marginal}
+    \leanok
+    \uses{thm:peps_gibbs_global}
+    Suppose $H=\sum_i h_i$ for mutually commuting Hermitian terms
+    supported on $S_i$. Then $A=\prod_i e^{-\beta h_i/2}$, each factor
+    is positive definite and supported on $S_i$, and the normalized
+    marginal is unchanged by replacing $h_i$ with $h_i+c_i I$ for any
+    real $c_i$. For $\beta\ge0$, choosing $c_i=\|h_i\|$ makes every
+    factor a contraction.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Each support algebra is closed under exponentiation. Commutation
+    gives the exponential product formula. The shifts preserve
+    commutation and multiply both the Gibbs weight and its trace by
+    $e^{-\beta\sum_i c_i}$. The spectrum of $h_i+\|h_i\|I$ is
+    nonnegative, giving the contraction bound.
+\end{proof}

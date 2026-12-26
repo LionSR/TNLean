@@ -170,6 +170,31 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     All matrices may differ \cite[Section~II.F]{Cirac2021Matrix}.
 \end{definition}
 
+\begin{theorem}[A MERA from a product state by unitaries]
+    \label{thm:ring_mera_from_product_state}
+    \lean{MPSPreparation.MERA.insertZeros,
+        MPSPreparation.MERA.exists_unitary_isometryLayer_eq,
+        MPSPreparation.MERA.exists_unitary_eq_mulVec_single}
+    \leanok
+    \uses{def:ring_mera}
+    \cite[Section~II.E]{Cirac2021Matrix}. For isometries $w_i\colon\C^\chi\to\C^\chi\otimes\C^\chi$
+    with $\chi\ge1$ there are unitaries $W_i$ on $\C^\chi\otimes\C^\chi$ such that, for every state
+    $\psi$ of $N$ sites,
+    \begin{align*}
+        \Bigl(\bigotimes_iw_i\Bigr)\psi
+        =\Bigl(\bigotimes_iW_i\Bigr)\bigl(\psi\otimes\ket0^{\otimes N}\bigr),
+    \end{align*}
+    where $W_i$ acts on the site $i$ of $\psi$ and on the $i$-th new site. A unit vector of $N_0$
+    sites is $U\ket0^{\otimes N_0}$ with $U$ unitary. So the state of a MERA, and of a tree, for
+    which the disentanglers are $1$, is obtained from a product state by $U$ and unitaries on
+    neighbouring sites.
+\end{theorem}
+\begin{proof}\leanok
+    The columns of $w_i$ are orthonormal. Extend them to an orthonormal basis, and let $W_i$ map
+    $\ket a\otimes\ket0$ to $w_i\ket a$ and the other basis vectors to the added ones. The second
+    statement is the same argument for an isometry with one column.
+\end{proof}
+
 \begin{theorem}[Entropy of an interval in a MERA]
     \label{thm:ring_mera_interval_entropy}
     \lean{MPSPreparation.MERA.star_state_dotProduct_state,

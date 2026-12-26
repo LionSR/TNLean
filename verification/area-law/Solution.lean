@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # The one-dimensional area law, stated using only Mathlib
@@ -29,6 +31,8 @@ their real parts gives the usual von Neumann entropy, with `0 log 0 = 0`.
 Reference: Hastings, *An area law for one-dimensional quantum systems*,
 arXiv:0705.2024v4, eq. (entbd), lines 124–144; finite-range setting, lines 79–94.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix.Norms.L2Operator
 

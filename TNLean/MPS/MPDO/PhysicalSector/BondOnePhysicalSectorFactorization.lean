@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringTraceFactorization
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.Operator.DensityOperator.ZCL
 import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
@@ -174,6 +174,7 @@ noncomputable def neighboringTraceFactorization (K : MPOTensor d 1)
 
 end BondOnePhysicalSectorFactorization
 
+omit [NeZero d] in
 /-- SAL and literal physical-trace idempotence imply the complete normalized
 physical-sector conclusion at virtual bond dimension one.
 
@@ -183,8 +184,11 @@ theorem exists_physicalSectorFactorization_of_bondDim_one
     (K : MPOTensor d 1) (hSAL : IsSAL K)
     (hZCL : IsPhysicalTraceIdempotent K) :
     ∃ F : PhysicalSectorFactorization K,
-      Nonempty F.NeighboringTraceFactorization :=
-  ⟨BondOnePhysicalSectorFactorization.factorization K,
+      Nonempty F.NeighboringTraceFactorization := by
+  have : NeZero d := ⟨by
+    rintro rfl
+    exact hSAL.2.1 1 one_pos (Matrix.trace_eq_zero_of_isEmpty _)⟩
+  exact ⟨BondOnePhysicalSectorFactorization.factorization K,
     ⟨BondOnePhysicalSectorFactorization.neighboringTraceFactorization K hSAL hZCL⟩⟩
 
 end MPOTensor

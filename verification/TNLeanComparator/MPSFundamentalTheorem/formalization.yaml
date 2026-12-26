@@ -1,0 +1,97 @@
+version: v0.4
+project:
+  name: The fundamental theorem of matrix product states
+  description: A family of square matrices generates a translation-invariant matrix product state
+    on every ring. The project proves when two families generate the same states. Every family generates
+    the states of a direct sum of irreducible blocks. Two such direct sums generate the same states
+    on all large rings if and only if their blocks agree up to a permutation and invertible changes
+    of basis. If the states are only proportional on all large rings, with nonzero constants that
+    may depend on the length, then every block of either family is, up to a change of basis, a nonzero
+    multiple of a block of the other. No blocking of sites is used, so the blocks may be periodic.
+    The equal case is proved through simple modules over the free algebra and their traces, the proportional
+    case through periodic normal forms and the asymptotic orthogonality of their states.
+  authors:
+  - Sirui Lu
+  responsible_maintainers:
+  - Sirui Lu
+  license: Apache-2.0
+sources:
+- title: 'Matrix Product Density Operators: Renormalization Fixed Points and Boundary Theories'
+  authors:
+  - J. Ignacio Cirac
+  - David Pérez-García
+  - Norbert Schuch
+  - Frank Verstraete
+  id: arXiv:1606.00608
+  type: paper
+  location: Appendix A, the fundamental theorem and its corollary
+  relationship: adapts
+  note: The paper takes tensors in canonical form, with normal blocks. Here the blocks are irreducible
+    and weights are part of the blocks.
+- title: 'Irreducible forms of Matrix Product States: Theory and Applications'
+  authors:
+  - Gemma De las Cuevas
+  - J. Ignacio Cirac
+  - Norbert Schuch
+  - David Pérez-García
+  id: arXiv:1708.00029
+  type: paper
+  location: Section III, the proportional and the equal case
+  relationship: adapts
+  note: The statement here does not normalize the blocks, so the phases of the paper become nonzero
+    constants. The periods and the multiplicity gauge of the paper are not part of the compared statements.
+related_formalizations: []
+classification:
+  arxiv:
+  - quant-ph
+  - math-ph
+  - math.RA
+  msc2020:
+  - 81P45
+  - 15A30
+  - 16G10
+  - 82B20
+status:
+  scope: Translation-invariant matrix product states with periodic boundary conditions and complex
+    matrices.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: MPSFundamentalTheorem.exists_irreducible_directSum
+    file: verification/TNLeanComparator/MPSFundamentalTheorem/Solution.lean
+    sorry_count: 0
+    comparator_config: verification/TNLeanComparator/MPSFundamentalTheorem/comparator.json
+  - declaration: MPSFundamentalTheorem.eventually_state_eq_iff
+    file: verification/TNLeanComparator/MPSFundamentalTheorem/Solution.lean
+    sorry_count: 0
+    comparator_config: verification/TNLeanComparator/MPSFundamentalTheorem/comparator.json
+  - declaration: MPSFundamentalTheorem.isSimilar_smul_of_eventually_proportional
+    file: verification/TNLeanComparator/MPSFundamentalTheorem/Solution.lean
+    sorry_count: 0
+    comparator_config: verification/TNLeanComparator/MPSFundamentalTheorem/comparator.json
+automation:
+  methods:
+  - method: agent
+    tool_setup: Most of the Lean code, including the statement file, was written by AI coding agents,
+      among them Claude, under human direction, and checked by Lean.
+review:
+  status: unchecked
+  notes: No person other than the author has reviewed the correspondence with the sources.
+alignment:
+  statements:
+  - source: Reduction of a tensor to irreducible blocks
+    lean: MPSFundamentalTheorem.exists_irreducible_directSum
+    module: TNLeanComparator.MPSFundamentalTheorem.Solution
+    status: proved
+  - source: Fundamental theorem, equal case
+    lean: MPSFundamentalTheorem.eventually_state_eq_iff
+    module: TNLeanComparator.MPSFundamentalTheorem.Solution
+    status: proved
+  - source: Fundamental theorem, proportional case
+    lean: MPSFundamentalTheorem.isSimilar_smul_of_eventually_proportional
+    module: TNLeanComparator.MPSFundamentalTheorem.Solution
+    status: proved

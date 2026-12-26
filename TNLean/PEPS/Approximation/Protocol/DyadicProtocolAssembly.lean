@@ -592,9 +592,9 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
       simpa using (hQ t).2.2.1 g (mem_coe.2 hp)).trans ((card_eventUses_le (eventAt large t)).trans
         (by norm_num))
   · rw [DyadicProtocol.participation_eq_card]
-    exact participation_le_of_schedule chg hchg p _ fun γ hγ => by
+    exact (participation_le_of_schedule chg hchg p _ fun γ hγ => by
       have h := (hQ γ.1).2.2.1 γ.2 hγ
-      rwa [eventAt_eq (hgate γ.1 γ.2)] at h
+      rwa [eventAt_eq (hgate γ.1 γ.2)] at h).trans (by norm_num)
   · have h := EventUses.anchor_dist_le ((hQ t).2.2.1 g hp) ((hQ t).2.2.1 g hp')
     exact ⟨h.1.trans (Nat.mul_le_mul_right _ (by norm_num)),
       h.2.trans (Nat.mul_le_mul_right _ (by norm_num))⟩

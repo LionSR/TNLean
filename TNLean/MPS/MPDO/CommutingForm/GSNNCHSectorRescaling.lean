@@ -138,8 +138,7 @@ theorem toCoefficientRescaledGSNNCHData_unnormalizedState
 end OrthogonalCommutingSectorFamily
 
 /-- A chainwise nonnegative linear combination of orthogonally supported
-commuting sector products has the GSNNCH form with any prescribed positive
-natural sector multiplicities.
+commuting sector products has the GSNNCH form.
 
 The coefficients and their bond rescalings may depend on the chain length,
 as permitted by Definition 4.8.
@@ -148,7 +147,6 @@ Source: arXiv:1606.00608, Definition 4.8, lines 829--850. -/
 theorem hasGSNNCHForm_of_nonnegative_orthogonalCommutingSectorFamily
     {D : ℕ} (M : MPOTensor d D)
     (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) (hMultiplicity : ∀ s, 0 < multiplicity s)
     (F : OrthogonalCommutingSectorFamily K)
     (coefficient : ℕ → Fin g → ℝ)
     (hCoefficient : ∀ N, 2 ≤ N → ∀ s, 0 ≤ coefficient N s)
@@ -156,16 +154,10 @@ theorem hasGSNNCHForm_of_nonnegative_orthogonalCommutingSectorFamily
       mpo M N = ∑ s : Fin g, (coefficient N s : ℂ) • mpo (K s) N) :
     HasGSNNCHForm M := by
   intro N hN
-  let data :=
-    F.toCoefficientRescaledGSNNCHData multiplicity hMultiplicity
-      (coefficient N) (hCoefficient N hN) N hN
-  refine ⟨data, 1, by norm_num, ?_⟩
-  rw [show ((1 : ℝ) : ℂ) = 1 by norm_num, one_smul]
-  change mpo M N =
-    (F.toCoefficientRescaledGSNNCHData multiplicity hMultiplicity
-      (coefficient N) (hCoefficient N hN) N hN).unnormalizedState
-  exact (hM N hN).trans
-    (F.toCoefficientRescaledGSNNCHData_unnormalizedState
-      multiplicity hMultiplicity (coefficient N) (hCoefficient N hN) N hN).symm
+  refine ⟨F.toCoefficientRescaledGSNNCHData (fun _ ↦ 1) (fun _ ↦ one_pos)
+    (coefficient N) (hCoefficient N hN) N hN, 1, one_pos, ?_⟩
+  rw [Complex.ofReal_one, one_smul]
+  exact (hM N hN).trans (F.toCoefficientRescaledGSNNCHData_unnormalizedState
+    (fun _ ↦ 1) (fun _ ↦ one_pos) (coefficient N) (hCoefficient N hN) N hN).symm
 
 end MPOTensor

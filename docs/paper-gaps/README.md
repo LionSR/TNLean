@@ -101,6 +101,7 @@ notes, are in the QICLean repository and are published at
 - [`cpgsv21_correlator_diagonalizable_expansion`](cpgsv21_correlator_diagonalizable_expansion.tex) (false source, resolved): Pure-Exponential Correlator Expansion and Jordan Blocks in CPGSV21
 - [`cpgsv21_ghz_type_peps_injectivity`](cpgsv21_ghz_type_peps_injectivity.tex) (local correction, resolved): Injectivity of the Blocks of a GHZ-Type PEPS
 - [`cpgsv21_injective_parent_reconstruction`](cpgsv21_injective_parent_reconstruction.tex) (local correction, resolved): Injective PEPS Parent Interactions: the Physical Reconstruction Condition
+- [`cpgsv21_local_order_response_scope`](cpgsv21_local_order_response_scope.tex) (scope restriction, open): Local Topological Order and Deformations of a PEPS: the First Derivative
 - [`cpgsv21_martingale_overlap`](cpgsv21_martingale_overlap.tex) (false source, resolved): The Martingale Principal-Angle Estimate for MPS Parent Hamiltonians
 - [`cpgsv21_matsui_pure_ground_state`](cpgsv21_matsui_pure_ground_state.tex) (local correction, resolved): Matsui's Theorem on Frustration-Free Ground States: Purity of the State
 - [`cpgsv21_minimally_entangled_states`](cpgsv21_minimally_entangled_states.tex) (scope restriction, open): Topological Sectors and Ground States with Minimal Entanglement
@@ -273,12 +274,13 @@ notes, are in the QICLean repository and are published at
 - [`gs24_truncation_detector_endpoint_dependence`](gs24_truncation_detector_endpoint_dependence.tex) (false source, resolved): The Truncated-Symmetry Detector Depends on the Endpoints
 - [`gs24_unbroken_subgroup_stabilizer`](gs24_unbroken_subgroup_stabilizer.tex) (false source, resolved): The Unbroken Subgroup Is the Stabilizer of a Block
 
-## Matrix product operator algebras and symmetries: arXiv:1511.08090, arXiv:2204.05940, arXiv:2509.03600, arXiv:2504.16985
+## Matrix product operator algebras and symmetries: arXiv:1511.08090, arXiv:2204.05940, arXiv:2509.03600, arXiv:2504.16985, arXiv:2602.12053
 
 - [`bmwshv17_fibonacci_block_entries_provenance`](bmwshv17_fibonacci_block_entries_provenance.tex) (local correction, resolved): Fibonacci String-Net: Entries of the Two Operator Blocks
 - [`bmwshv17_fibonacci_projector_positive_length`](bmwshv17_fibonacci_projector_positive_length.tex) (local correction, resolved): Fibonacci String-Net: the Projector Identity at Positive Length
 - [`bmwshv17_ising_boundary_tensor_normalization`](bmwshv17_ising_boundary_tensor_normalization.tex) (local correction, resolved): Ising String-Net Operators: the Normalization of the $\sigma$ Tensor
 - [`bmwshv17_joint_block_left_inverse`](bmwshv17_joint_block_left_inverse.tex) (false source, resolved): Simultaneous Left Inverse of Injective Operator Blocks
+- [`inamura26_automata_scope`](inamura26_automata_scope.tex) (scope restriction, open): Weak Integrality for Matrix Product Symmetries and Matrix Product Automata
 - [`lmsvkl25_czy_associator`](lmsvkl25_czy_associator.tex) (false source, resolved): CZY fusion: associativity on the physical image
 - [`mrgscp22_pre_bialgebra_counit_scope`](mrgscp22_pre_bialgebra_counit_scope.tex) (scope restriction, resolved): Pre-Bialgebras of Matrix Product Operator Algebras: Existence of the Counit of the Fusion Coproduct
 - [`sun25_mpdo_symmetry_boundary_scope`](sun25_mpdo_symmetry_boundary_scope.tex) (scope restriction, resolved): Strong and Weak Symmetries of Matrix Product Density Operators: Arbitrary Commuting Boundaries

@@ -223,8 +223,13 @@ $N\geq1$, and site indices are cyclic.
 
 \begin{proof}
     \leanok
-    Every nonzero matrix in Definition~\ref{def:asymex_ising_tensors}
-    has $\rho(k)=\rho(h)$, as inspection of the tables shows.
+    \uses{def:asymex_ising_tensors}
+    By (\ref{eq:asymex_ising_one_letters}), $A_1(k,h)\ne0$ only for $k=h$. By
+    (\ref{eq:asymex_ising_psi_letters}), $A_\psi(k,h)\ne0$ only for $k=f(h)$, and
+    $f=(0\,3)(1\,4)(2\,5)(8\,9)$ exchanges labels with the same value of $\rho$.
+    The labels with $\rho=1$, $\psi$, $\sigma$ are $\{0,3,6\}$, $\{1,4,7\}$ and
+    $\{2,5,8,9\}$. In each of the sixteen pairs in the table of
+    $\widehat A_\sigma$ both labels belong to the same one of these sets.
 \end{proof}
 
 \subsection{The periodic operators of the three tensors}

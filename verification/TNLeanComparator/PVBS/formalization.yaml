@@ -1,0 +1,111 @@
+version: v0.4
+project:
+  name: The gap of the product vacua with boundary states
+  description: The product vacua with boundary states of Bachmann and Nachtergaele are spin chains
+    with n species of particles, whose Hamiltonians are sums of orthogonal projections on neighboring
+    sites. The authors conjecture that the exact gap in the thermodynamic limit is the minimum over
+    the species of (1 - λ)²/(1 + λ²), where λ is the modulus of the species. The project proves that
+    this is false for the gaps of open chains when there are at least two species. If all moduli are
+    equal and less than √5 - 2 or greater than √5 + 2, the gaps of all open chains with at least three
+    sites stay below the conjectured value by a fixed amount, because two particles of one species and
+    one of another form a state of lower energy at an edge. On rings the gap converges to the
+    conjectured value, for all moduli different from 1 and all phases.
+  authors:
+  - Sirui Lu
+  responsible_maintainers:
+  - Sirui Lu
+  license: Apache-2.0
+sources:
+- title: The gap of the product vacua with boundary states on open chains and on rings
+  authors:
+  - Sirui Lu
+  type: original-proof
+  relationship: other
+  note: The bound for open chains and the limit for rings are proved in this repository, in
+    TNLean/MPS/Examples/PVBS. No earlier proof is cited because none is known to the maintainer; the
+    literature was not searched systematically.
+- title: Product vacua with boundary states
+  authors:
+  - Sven Bachmann
+  - Bruno Nachtergaele
+  id: arXiv:1112.4097v3
+  type: paper
+  location: Section II, equations (1) to (7) and the last sentence of the section
+  relationship: other
+  note: Source of the model and of the conjecture, not of the results. The paper defines the Hamiltonians
+    on open chains, proves a positive lower bound on the gap and conjectures its exact value in the
+    thermodynamic limit, without saying how the limit is taken. The conjecture is refuted here for the
+    limit of the gaps of open chains and proved for the limit of the gaps of rings. The gap of the
+    infinite system is not treated.
+- title: Product vacua with boundary states and the classification of gapped phases
+  authors:
+  - Sven Bachmann
+  - Bruno Nachtergaele
+  id: arXiv:1212.3718v3
+  type: paper
+  location: Proposition 2.1 and the end of Section 2.2
+  relationship: background
+  note: Bounds the gaps of finite open chains and repeats the conjecture for the exact gap of the full
+    system in the thermodynamic limit.
+related_formalizations: []
+classification:
+  arxiv:
+  - math-ph
+  - quant-ph
+  - cond-mat.str-el
+  msc2020:
+  - 82B20
+  - 81Q10
+  - 82B10
+status:
+  scope: Nearest-neighbor spin chains with n species of particles, site dimension n + 1, nonzero moduli
+    and arbitrary phases. Finite open chains and finite rings, and the limits of their gaps.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: PVBS.gap_openChain_le
+    file: verification/TNLeanComparator/PVBS/Solution.lean
+    sorry_count: 0
+    comparator_config: verification/TNLeanComparator/PVBS/comparator.json
+  - declaration: PVBS.exists_gap_openChain_le_lt_conjecturedGap
+    file: verification/TNLeanComparator/PVBS/Solution.lean
+    sorry_count: 0
+    comparator_config: verification/TNLeanComparator/PVBS/comparator.json
+  - declaration: PVBS.not_openChainGapConjecture
+    file: verification/TNLeanComparator/PVBS/Solution.lean
+    sorry_count: 0
+    comparator_config: verification/TNLeanComparator/PVBS/comparator.json
+  - declaration: PVBS.tendsto_gap_ring
+    file: verification/TNLeanComparator/PVBS/Solution.lean
+    sorry_count: 0
+    comparator_config: verification/TNLeanComparator/PVBS/comparator.json
+automation:
+  methods:
+  - method: agent
+    tool_setup: Most of the Lean code, including the statement file, was written by AI coding agents,
+      among them Claude, under human direction, and checked by Lean.
+review:
+  status: unchecked
+  notes: No person other than the author has reviewed the correspondence with the sources.
+alignment:
+  statements:
+  - source: 'Upper bound on the gap of open chains with two species of equal modulus (this project)'
+    lean: PVBS.gap_openChain_le
+    module: TNLeanComparator.PVBS.Solution
+    status: proved
+  - source: 'Open chains with equal moduli whose gaps stay below the conjectured value (this project)'
+    lean: PVBS.exists_gap_openChain_le_lt_conjecturedGap
+    module: TNLeanComparator.PVBS.Solution
+    status: proved
+  - source: 'Negation, for open chains, of the conjecture in arXiv:1112.4097v3, end of Section II'
+    lean: PVBS.not_openChainGapConjecture
+    module: TNLeanComparator.PVBS.Solution
+    status: proved
+  - source: 'The conjectured value in arXiv:1112.4097v3, end of Section II, proved for rings'
+    lean: PVBS.tendsto_gap_ring
+    module: TNLeanComparator.PVBS.Solution
+    status: proved

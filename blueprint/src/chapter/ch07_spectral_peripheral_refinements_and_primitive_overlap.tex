@@ -59,7 +59,8 @@ Section~\ref{sec:app_spectral_periodicity}.
     cyclic projection.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{lem:kraus_cyclic_shift}
     Every letter moves the projection by one step, by (\ref{eq:spectral_kraus_cyclic_shift}).
 \end{proof}
@@ -111,20 +112,6 @@ Section~\ref{sec:app_spectral_periodicity}.
     Let $m$ be the peripheral period. Then
     $O_{AA}(mn)\to m$, so $m=1$. The transfer map is therefore primitive,
     and irreducibility and left-canonicality give normality.
-\end{proof}
-
-\begin{lemma}[Normality from normalized self-overlap]
-    \label{thm:bnt_normality_from_self_overlap}
-    \lean{MPSTensor.isNormal_of_irreducible_leftCanonical_selfOverlap_tendsto_one}
-    \leanok
-    \uses{thm:bnt_primitivity_normality_from_self_overlap}
-    Let $A$ be an irreducible left-canonical tensor of positive bond dimension.
-    If $O_{AA}(N)\to1$, then $A$ is normal.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is part of Lemma~\ref{thm:bnt_primitivity_normality_from_self_overlap}.
 \end{proof}
 
 \section{Primitive overlap convergence (complementary transfer-map gap form)}

@@ -1239,7 +1239,7 @@ and~\ref{thm:peps_protocol_band_step_changes}).
     most $32$ such repaintings), and every junction resize using $(j,r,s)$ is
     $1$-near $(j,r,s)$ and is one of at most $9$ junctions. Consequently, if each
     event has at most $G$ gates and each gate involves only parties used by its
-    event, every block party participates in at most $64G$ gates
+    event, every block party participates in at most $41G$ gates
     (\cite[Proposition~7.1, item~2, lines 597--618]{OpenAI2026PolynomialPEPS}).
 \end{lemma}
 
@@ -1247,7 +1247,7 @@ and~\ref{thm:peps_protocol_band_step_changes}).
     \uses{thm:peps_dyadic_lifetime_incidence}
     A repainting at scale $j'\in\{j-1,j\}$ using $(j,r,s)$ touches its block, so
     Lemma~\ref{thm:peps_dyadic_lifetime_incidence} bounds their number by $2(4\cdot0+4)^2=32$. A junction resize
-    has scale $j$ and $(u,v)\in\{r,r+1,r+2\}\times\{s,s+1,s+2\}$; $32+9=41\le64$.
+    has scale $j$ and $(u,v)\in\{r,r+1,r+2\}\times\{s,s+1,s+2\}$; $32+9=41$.
 \end{proof}
 
 \begin{definition}[Events and changes of the protocol schedule]
@@ -1443,9 +1443,9 @@ and~\ref{thm:peps_protocol_band_step_changes}).
     \leanok
     \uses{def:peps_dyadic_protocol_parties,def:peps_dyadic_local_guides}
     If each event has at most $G$ gates and every gate in which a party $p\in P$
-    participates belongs to an event using $p$ , then every $p\in P$ participates in at most $64G$
+    participates belongs to an event using $p$, then every $p\in P$ participates in at most $41G$
     gates; for the protocol schedule with at most $b$ gates per change, $G\le189b$
-    and the bound is $64\cdot189b$
+    and the bound is $41\cdot189b$
     (\cite[Proposition~7.1, item~2]{OpenAI2026PolynomialPEPS}).
 \end{theorem}
 

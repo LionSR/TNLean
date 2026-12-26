@@ -61,6 +61,15 @@ theorem groundSpaceMapES_frobeniusEquivEuclidean_apply
   rw [(Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply]
 
 omit [DecidableEq α] in
+/-- **Injectivity of the Hilbert-space boundary map.** If `A` is `L`-block injective, then
+`groundSpaceMapES A L` is injective. -/
+theorem groundSpaceMapES_injective_of_isNBlkInjective {A : MPTensor α (Fin D)} {L : ℕ}
+    (hA : Kraus.IsNBlkInjective A L) : Function.Injective (groundSpaceMapES A L) :=
+  (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm.injective.comp
+    ((groundSpaceMap_injective_of_isNBlkInjective hA).comp
+      (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm.injective)
+
+omit [DecidableEq α] in
 /-- The Hilbert-space realization has exactly the physical local ground space
 as its range. -/
 theorem range_groundSpaceMapES (A : MPTensor α (Fin D)) (L : ℕ) :
@@ -87,10 +96,7 @@ overlapping-window estimate. -/
 theorem injectiveRangeProjector_groundSpaceMapES_eq_starProjection
     (A : MPTensor α (Fin D)) (L : ℕ) (hInj : Kraus.IsNBlkInjective A L) :
     ContinuousLinearMap.injectiveRangeProjector (groundSpaceMapES A L)
-      (show Function.Injective (groundSpaceMapES A L) from
-        (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm.injective.comp
-          ((groundSpaceMap_injective_of_isNBlkInjective hInj).comp
-            (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm.injective)) =
+      (groundSpaceMapES_injective_of_isNBlkInjective hInj) =
         ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection := by
   rw [ContinuousLinearMap.injectiveRangeProjector_eq_starProjection]
   exact congrArg (fun K : Submodule ℂ (EuclideanSpace ℂ (Fin L → α)) => K.starProjection)
