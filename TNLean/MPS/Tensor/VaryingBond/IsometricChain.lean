@@ -3,13 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Algebra.Word.OrderedProduct
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Circuit.Gate.PartialIsometryDilation
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Isometric open-boundary chains by successive decompositions
@@ -63,13 +62,9 @@ products along a chain are `MPSChainTensor.eval`.
   `Papers/quant-ph_0608197/MPSarchive.tex` (sequential generation with ancilla).
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix ComplexConjugate
-
-namespace MPSPreparation
-
-variable {d D : ℕ}
-
-end MPSPreparation
 
 namespace MPSPreparation
 

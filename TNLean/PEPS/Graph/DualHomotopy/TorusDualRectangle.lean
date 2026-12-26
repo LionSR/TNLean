@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopy
+module
+
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopy
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Finite rectangular dual patches
@@ -15,6 +18,8 @@ Source: SCP10, arXiv:1001.3807v3, Lemma 6.14, lines 2199–2214.
 case of string deformation, not arbitrary-region avoidance or equality across
 winding classes. See `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

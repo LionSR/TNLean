@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Support.ReducedProjection
-import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+module
+
+public import QICLean.Analysis.Support.ReducedProjection
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 
 /-!
 # Source-rank comparison for the reduced and hatted representatives
@@ -21,6 +23,8 @@ and constructing a positive fixed pair. See
 
 Source: `Papers/1703.09188/paper_v2.tex:786-804`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

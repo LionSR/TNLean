@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
-import TNLean.MPS.Operator.Product.OperatorProduct
-import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
+module
+
+public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
+public import TNLean.MPS.Operator.Product.OperatorProduct
 
 /-!
 # The fusion isometries of Theorem IV.13(iii)
@@ -76,6 +76,8 @@ Appendix C.4 construction is tracked there and in
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorem IV.13(iii), lines 986--993, and Appendix C.4, lines 2015--2065
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 open Matrix
@@ -347,7 +349,7 @@ theorem mpo_mul_mpo_eq_sum (L : ℕ) (hL : 0 < L) (α β : Λ) :
   have hconj := listProd_conj_of_conjTranspose_mul_self U hUiso
     (fun l => mulTensor (Fam.tensor α) (Fam.tensor β) (σ l, τ l))
   set P := (List.ofFn fun l =>
-    mulTensor (Fam.tensor α) (Fam.tensor β) (σ l, τ l)).prod with hPdef
+    mulTensor (Fam.tensor α) (Fam.tensor β) (σ l, τ l)).prod
   have htraceP : Matrix.trace P =
       Matrix.trace ((List.ofFn fun l => Matrix.blockDiagonal'
         fun γ => Fam.chi.matrix α β γ ⊗ₖ Fam.tensor γ (σ l, τ l)).prod) := by

@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
-import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
+module
+
+public import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
 
 /-!
 # Explicit unitary factorization of the twisted dimer
@@ -23,6 +24,8 @@ fixes `sigma ⊗ I` and sends `sigma ⊗ Z` to `sigma' ⊗ Z`. Taking products o
 cells gives the explicit factorization at every positive length. Length zero
 is excluded: the empty factor expression is 2, whereas the MPO trace is 8.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.ZMod.Defs
+module
+
+public import Mathlib.Data.Matrix.Mul
 import TNLean.Algebra.CyclicSuccessor
+import Mathlib.Algebra.Group.Fin.Basic
+import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # Site operators commuting with nearest-neighbour product kernels
@@ -34,6 +36,8 @@ site `i`.
 * `MPOTensor.siteOperator_mul_neighbourKernel`: the local commutation relation implies that the
   site operator commutes with the kernel, on every periodic chain of at least two sites.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

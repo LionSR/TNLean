@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryDecomposition
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryDecomposition
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Operator.Fusion.BoundaryZipper
+public import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularPaddingGauge
-import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryZipperBlocked
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 
 /-!
 # A common positive blocking for triangular fusion and action families
@@ -17,7 +20,7 @@ Relabelling only the simultaneous-inverse argument by a finite ordinal
 supplies a common positive blocking. Returning its inverse rows to the
 disjoint-union labels leaves all fusion and action matrices unchanged.
 
-Individual injectivity, positive virtual dimensions, and scalar-gauge
+Individual normality, positive virtual dimensions, and scalar-gauge
 separation within each original kind suffice. Separation across the two
 kinds follows from their disjoint padded physical supports. No simultaneous
 inverse or coherence equation is assumed in the source construction.
@@ -26,6 +29,8 @@ Source: Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `rawrels`,
 `eq:F_symbol2`, `coupledpent`, and Appendix A; arXiv:1511.08090,
 simultaneous block inverse at lines 269--277 and blocking at lines 427--431.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -125,7 +130,7 @@ private theorem gaugePhaseEquiv_of_statePhysicalPadding_cast
 
 private theorem not_gaugePhaseEquiv_operatorPhysicalPadding_statePhysicalPadding_cast
     {d D₁ D₂ : ℕ} (hDim : D₁ = D₂) (O : MPOTensor d D₁) {A : MPSTensor d D₂}
-    (hD : 0 < D₂) (hA : Kraus.IsInjective A) :
+    (hD : 0 < D₂) (hA : Kraus.IsNormal A) :
     ¬ MPTensor.GaugePhaseEquiv
       (cast (congrArg (MPOTensor (d + 1)) hDim) (operatorPhysicalPadding O))
       (statePhysicalPadding A) := by
@@ -134,7 +139,7 @@ private theorem not_gaugePhaseEquiv_operatorPhysicalPadding_statePhysicalPadding
 
 private theorem not_gaugePhaseEquiv_statePhysicalPadding_operatorPhysicalPadding_cast
     {d D₁ D₂ : ℕ} (hDim : D₁ = D₂) (A : MPSTensor d D₁) {O : MPOTensor d D₂}
-    (hD : 0 < D₂) (hO : Kraus.IsInjective O) :
+    (hD : 0 < D₂) (hO : Kraus.IsNormal O) :
     ¬ MPTensor.GaugePhaseEquiv
       (cast (congrArg (MPOTensor (d + 1)) hDim) (statePhysicalPadding A))
       (operatorPhysicalPadding O) := by
@@ -143,13 +148,13 @@ private theorem not_gaugePhaseEquiv_statePhysicalPadding_operatorPhysicalPadding
 
 variable {d r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
   (O : ∀ a, MPOTensor d (χ a)) (A : ∀ x, MPSTensor d (D x))
-  (hInjO : ∀ a, Kraus.IsInjective (O a))
-  (hInjA : ∀ x, Kraus.IsInjective (A x))
+  (hNormalO : ∀ a, Kraus.IsNormal (O a))
+  (hNormalA : ∀ x, Kraus.IsNormal (A x))
   (hχ : ∀ a, 0 < χ a) (hD : ∀ x, 0 < D x)
   (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O)
   (hneA : MPSTensor.BlocksNotGaugePhaseEquiv A)
 
-include hInjO hInjA hχ hD hneO hneA in
+include hNormalO hNormalA hχ hD hneO hneA in
 private theorem triangularTensor_separated
     (a b : Fin r ⊕ Fin s) (hab : a ≠ b)
     (hDim : triangularBondDim χ D a = triangularBondDim χ D b) :
@@ -165,19 +170,19 @@ private theorem triangularTensor_separated
         (gaugePhaseEquiv_of_operatorPhysicalPadding_cast hDim h)
     | inr y =>
       exact not_gaugePhaseEquiv_operatorPhysicalPadding_statePhysicalPadding_cast
-        hDim (O a) (hD y) (hInjA y)
+        hDim (O a) (hD y) (hNormalA y)
   | inr x =>
     cases b with
     | inl b =>
       exact not_gaugePhaseEquiv_statePhysicalPadding_operatorPhysicalPadding_cast
-        hDim (A x) (hχ b) (hInjO b)
+        hDim (A x) (hχ b) (hNormalO b)
     | inr y =>
       intro h
       exact hneA x y (fun he ↦ hab (congrArg Sum.inr he)) hDim
         (gaugePhaseEquiv_of_statePhysicalPadding_cast hDim h)
 
-include hInjO hInjA hχ hD hneO hneA in
-/-- Original individual injectivity and within-kind scalar-gauge separation
+include hNormalO hNormalA hχ hD hneO hneA in
+/-- Original individual normality and within-kind scalar-gauge separation
 derive one common positive blocking and a simultaneous inverse for the
 disjoint-union family. Cross-kind separation follows from physical support. -/
 theorem exists_triangular_blockOp_leftInverse :
@@ -196,23 +201,23 @@ theorem exists_triangular_blockOp_leftInverse :
   apply exists_blockOp_leftInverse_of_labelEquiv finSumFinEquiv (triangularTensor O A)
   · intro c
     cases c with
-    | inl a => exact (isInjective_operatorPhysicalPadding (hInjO a)).isNormal
-    | inr x => exact (isInjective_statePhysicalPadding (hInjA x)).isNormal
+    | inl a => exact isNormal_operatorPhysicalPadding (hNormalO a)
+    | inr x => exact isNormal_statePhysicalPadding (hNormalA x)
   · intro c
     cases c with
     | inl a => exact hχ a
     | inr x => exact hD x
-  · exact triangularTensor_separated O A hInjO hInjA hχ hD hneO hneA
+  · exact triangularTensor_separated O A hNormalO hNormalA hχ hD hneO hneA
 
 /-- The common positive blocking length derived for the padded operator and
 state blocks, with no simultaneous inverse among the inputs. -/
 noncomputable def triangularBlockLength : ℕ :=
-  (exists_triangular_blockOp_leftInverse O A hInjO hInjA hχ hD hneO hneA).choose
+  (exists_triangular_blockOp_leftInverse O A hNormalO hNormalA hχ hD hneO hneA).choose
 
 /-- The selected common physical blocking is positive. -/
 theorem triangularBlockLength_pos :
-    0 < triangularBlockLength O A hInjO hInjA hχ hD hneO hneA :=
-  (exists_triangular_blockOp_leftInverse O A hInjO hInjA hχ hD hneO hneA).choose_spec.1
+    0 < triangularBlockLength O A hNormalO hNormalA hχ hD hneO hneA :=
+  (exists_triangular_blockOp_leftInverse O A hNormalO hNormalA hχ hD hneO hneA).choose_spec.1
 
 variable {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
   (VF : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
@@ -235,11 +240,11 @@ family after a derived common positive physical blocking. Its labels remain
 the disjoint union, and its matrices are the original rectangular maps. -/
 @[reducible] noncomputable def ofTriangularBiorthogonalBlocked :
     CompleteZipperFusionFamily (Fin r ⊕ Fin s)
-      (Fin (triangularBlockLength O A hInjO hInjA hχ hD hneO hneA) → Fin (d + 1)) :=
+      (Fin (triangularBlockLength O A hNormalO hNormalA hχ hD hneO hneA) → Fin (d + 1)) :=
   let hspec :=
-    (exists_triangular_blockOp_leftInverse O A hInjO hInjA hχ hD hneO hneA).choose_spec
+    (exists_triangular_blockOp_leftInverse O A hNormalO hNormalA hχ hD hneO hneA).choose_spec
   ofBiorthogonal (T := fun c ↦ (triangularTensor O A c).blockOp
-      (triangularBlockLength O A hInjO hInjA hχ hD hneO hneA))
+      (triangularBlockLength O A hNormalO hNormalA hχ hD hneO hneA))
     (fun c ↦ by
       cases c with
       | inl a => exact hχ a
@@ -251,20 +256,20 @@ the disjoint union, and its matrices are the original rectangular maps. -/
 
 /-- The complete family uses the commonly blocked original padded tensor. -/
 theorem ofTriangularBiorthogonalBlocked_tensor (c : Fin r ⊕ Fin s) :
-    (ofTriangularBiorthogonalBlocked O A hInjO hInjA hχ hD hneO hneA
+    (ofTriangularBiorthogonalBlocked O A hNormalO hNormalA hχ hD hneO hneA
       VF WF VA WA hF hAct).tensor c =
         (triangularTensor O A c).blockOp
-          (triangularBlockLength O A hInjO hInjA hχ hD hneO hneA) := rfl
+          (triangularBlockLength O A hNormalO hNormalA hχ hD hneO hneA) := rfl
 
 /-- Common blocking leaves the collected synthesis matrix unchanged. -/
 theorem ofTriangularBiorthogonalBlocked_fusionSynthesis (a b : Fin r ⊕ Fin s) :
-    (ofTriangularBiorthogonalBlocked O A hInjO hInjA hχ hD hneO hneA
+    (ofTriangularBiorthogonalBlocked O A hNormalO hNormalA hχ hD hneO hneA
       VF WF VA WA hF hAct).fusionSynthesis a b =
         biorthogonalSynthesis (triangularFusionSynthesis WF WA a b) := rfl
 
 /-- Common blocking leaves the collected analysis matrix unchanged. -/
 theorem ofTriangularBiorthogonalBlocked_fusionAnalysis (a b : Fin r ⊕ Fin s) :
-    (ofTriangularBiorthogonalBlocked O A hInjO hInjA hχ hD hneO hneA
+    (ofTriangularBiorthogonalBlocked O A hNormalO hNormalA hχ hD hneO hneA
       VF WF VA WA hF hAct).fusionAnalysis a b =
         biorthogonalAnalysis (triangularFusionAnalysis VF VA a b) := rfl
 

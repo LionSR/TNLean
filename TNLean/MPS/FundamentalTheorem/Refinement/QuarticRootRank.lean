@@ -3,17 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.KrausRank
+public import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 import QICLean.Kraus.Wielandt.KrausIterateChoi
 import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import QICLean.Channel.KrausMap.KrausRepresentation
+import TNLean.Algebra.OrthogonalSectors
 
 /-!
 # Unconditional `D ≤ 4` Theorem 4.1 equivalence, multi-4-block lifting, and reducible `D = 5` roots
 
-Combines `Matrix.hasWordExpansion_of_irreducible_le_four` (`QuarticCompressedExpansion`) with
+Combines `Matrix.hasWordExpansion_of_irreducible_le_four` (`QutritRootRank`) with
 inductive multi-block word-expansion lifting to prove the full `D ≤ 4` and multi-4-block frontier
 for de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
@@ -37,6 +47,8 @@ faithful `D ≤ 4` channels, arbitrary-`D` multi-4-block roots, and all reducibl
 roots; irreducible singular nonunital roots at `D ≥ 5` remain open. See
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mem_map mul_mem_mul)
@@ -64,8 +76,7 @@ private theorem wordExpand_mono_right {R : Type*} [Ring R] [Algebra ℂ R]
 /-- **Unrestricted inductive multi-block word-expansion lifting.**
 If every single-block projection of `S ≤ ∏ j, M_{d_j}(ℂ)` satisfies `HasWordExpansion`, then
 `dim K ≤ dim (wordExpand S K p)` holds for every `p > 0` and every `K ≤ S`, without requiring
-simultaneous invertible elements across blocks. Source: arXiv:1708.00029, Thm. 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+simultaneous invertible elements across blocks. Source: arXiv:1708.00029, Thm. 4.1. -/
 theorem finrank_le_wordExpand_pi : ∀ {r : ℕ} {dim : Fin r → ℕ}
     (S : Submodule ℂ (∀ j : Fin r, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)),
     (∀ j, HasWordExpansion (S.map (Pi.evalAlgHom ℂ _ j).toLinearMap)) →
@@ -123,8 +134,7 @@ theorem finrank_le_wordExpand_pi : ∀ {r : ℕ} {dim : Fin r → ℕ}
 /-- **Unrestricted multi-four-block word-span lifting theorem.**
 For any family of irreducible blocks of dimensions `dim j ≤ 4` and any `p > 0`, every matrix
 subspace `S ≤ ∏ j, M_{dim j}(ℂ)` whose block projections act irreducibly satisfies
-`dim S ≤ dim (S ^ p)`. Source: arXiv:1708.00029, Thm. 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`dim S ≤ dim (S ^ p)`. Source: arXiv:1708.00029, Thm. 4.1. -/
 theorem finrank_le_pow_pi_of_irreducible_le_four {r : ℕ} {dim : Fin r → ℕ}
     (hle4 : ∀ j, dim j ≤ 4)
     (S : Submodule ℂ (∀ j : Fin r, Matrix (Fin (dim j)) (Fin (dim j)) ℂ))
@@ -139,7 +149,7 @@ theorem finrank_le_pow_pi_of_irreducible_le_four {r : ℕ} {dim : Fin r → ℕ}
 
 /-- **Unconditional single-block `D ≤ 4` word-span power inequality.**
 Every irreducible matrix subspace `S ≤ M_D(ℂ)` (`D ≤ 4`) satisfies `dim S ≤ dim (S ^ p)` for all
-`p > 0`. Source: arXiv:1708.00029, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`p > 0`. Source: arXiv:1708.00029, Thm. 4.1. -/
 theorem finrank_le_pow_of_irreducible_le_four {D : ℕ} (hD : D ≤ 4)
     (S : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin D → ℂ), (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤)
@@ -167,7 +177,7 @@ theorem isIrreducible_wordSpan_one {ι : Type*} {D : ℕ}
 
 /-- If the one-step Kraus span of `K` satisfies `Matrix.HasWordExpansion`, then
 `choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p)` for every `p > 0`. Source:
-arXiv:1708.00029, Thm. 4.1, lines 812--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_hasWordExpansion {ι : Type*} [Fintype ι] {D p : ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (hWE : Matrix.HasWordExpansion (Kraus.wordSpan K 1))
     (hp : 0 < p) : choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p) := by
@@ -183,7 +193,7 @@ theorem choiRank_le_pow_of_hasWordExpansion {ι : Type*} [Fintype ι] {D p : ℕ
 /-- **Unconditional `D ≤ 4` irreducible Choi-rank inequality.**
 Every irreducible CP endomorphism `F` of `M_D(ℂ)` (`D ≤ 4`) satisfies
 `choiRank F ≤ choiRank (F ^ p)` for all `p > 0`. Source: arXiv:1708.00029, Thm. 4.1,
-lines 812--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 812--818. -/
 theorem choiRank_le_pow_of_irreducible_le_four {D : ℕ} (hD : D ≤ 4)
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
     (hF : IsCPMap F) (hIrr : IsIrreducibleMap F) {p : ℕ} (hp : 0 < p) :
@@ -198,8 +208,7 @@ theorem choiRank_le_pow_of_irreducible_le_four {D : ℕ} (hD : D ≤ 4)
 
 /-- **Unconditional `D ≤ 4` root Choi-rank inequality from an irreducible power.**
 If `F` is CP on `M_D(ℂ)` (`D ≤ 4`) and `F ^ p` is irreducible (`p > 0`), then
-`choiRank F ≤ choiRank (F ^ p)`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`choiRank F ≤ choiRank (F ^ p)`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_irreducible_pow_le_four {D : ℕ} (hD : D ≤ 4)
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
     (hF : IsCPMap F) {p : ℕ} (hp : 0 < p) (hIrrPow : IsIrreducibleMap (F ^ p)) :
@@ -217,23 +226,24 @@ theorem choiRank_le_pow_of_irreducible_pow_le_four {D : ℕ} (hD : D ≤ 4)
 For any Kraus family `K` decomposing orthogonally into blocks whose Kraus spans each satisfy
 `Matrix.HasWordExpansion`, `choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p)` holds for
 every `p > 0` across arbitrary bond dimension `D`. Source context: arXiv:1708.00029, Theorem 4.1,
-lines 812--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 812--818. -/
 theorem choiRank_le_pow_of_blockDecomp_hasWordExpansion
     {ι : Type*} [Fintype ι] {D r : ℕ} {dim : Fin r → ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (blocks : (k : Fin r) → MPTensor ι (Fin (dim k)))
     (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
     (hWE : ∀ k, Matrix.HasWordExpansion (Kraus.wordSpan (blocks k) 1))
     (hiso : ∀ k, (V k)ᴴ * V k = 1) (hsum : ∑ k, V k * (V k)ᴴ = 1)
-    (horth : ∀ k l, k ≠ l → (V k)ᴴ * V l = 0)
     (hint : ∀ k i, K i * V k = V k * blocks k i) {p : ℕ} (hp : 0 < p) :
     choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p) := by
+  have horth {k l : Fin r} (h : k ≠ l) : (V k)ᴴ * V l = 0 :=
+    Matrix.conjTranspose_mul_eq_zero_of_sum_eq_one hiso hsum h
   let emb : (∀ k : Fin r, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) →ₐ[ℂ]
       Matrix (Fin D) (Fin D) ℂ :=
     { toFun := fun X => ∑ k : Fin r, V k * X k * (V k)ᴴ, map_one' := by simpa using hsum
       map_mul' := fun X Y => by
         rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun k _ => ?_
         rw [Finset.mul_sum, Finset.sum_eq_single k (fun l _ h => by
-          simp only [Matrix.mul_assoc]; rw [← Matrix.mul_assoc (V k)ᴴ (V l), horth k l h.symm]
+          simp only [Matrix.mul_assoc]; rw [← Matrix.mul_assoc (V k)ᴴ (V l), horth h.symm]
           simp) (fun h => absurd (Finset.mem_univ k) h)]
         simp only [Pi.mul_apply, Matrix.mul_assoc]
         rw [← Matrix.mul_assoc (V k)ᴴ (V k), hiso k, Matrix.one_mul]
@@ -244,7 +254,7 @@ theorem choiRank_le_pow_of_blockDecomp_hasWordExpansion
     have hcomp (Z) : (V k)ᴴ * emb Z * V k = Z k := by
       simp only [emb, AlgHom.coe_mk, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk,
         Matrix.mul_sum, Matrix.sum_mul]
-      rw [Finset.sum_eq_single k (fun l _ h => by simp [← Matrix.mul_assoc, horth k l h.symm])
+      rw [Finset.sum_eq_single k (fun l _ h => by simp [← Matrix.mul_assoc, horth h.symm])
         (fun h => absurd (Finset.mem_univ k) h), ← Matrix.mul_assoc, ← Matrix.mul_assoc,
         hiso k, Matrix.one_mul, Matrix.mul_assoc, hiso k, Matrix.mul_one]
     simpa only [hcomp] using congrArg (fun M => (V k)ᴴ * M * V k) hXY
@@ -271,33 +281,32 @@ theorem choiRank_le_pow_of_blockDecomp_hasWordExpansion
 /-- **Unrestricted multi-four-block channel Choi-rank lift.**
 For any Kraus family `K` decomposing orthogonally into irreducible blocks of dimensions `≤ 4`
 across arbitrary bond dimension `D`, `choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p)`
-for all `p > 0`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+for all `p > 0`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_irreducible_blockDecomp_le_four
     {ι : Type*} [Fintype ι] {D r : ℕ} {dim : Fin r → ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (blocks : (k : Fin r) → MPTensor ι (Fin (dim k)))
     (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
     (hle4 : ∀ k, dim k ≤ 4) (hirr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
     (hiso : ∀ k, (V k)ᴴ * V k = 1) (hsum : ∑ k, V k * (V k)ᴴ = 1)
-    (horth : ∀ k l, k ≠ l → (V k)ᴴ * V l = 0)
     (hint : ∀ k i, K i * V k = V k * blocks k i) {p : ℕ} (hp : 0 < p) :
     choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p) :=
   choiRank_le_pow_of_blockDecomp_hasWordExpansion K blocks V (fun k =>
     Matrix.hasWordExpansion_of_irreducible_le_four (hle4 k) _
       (isIrreducible_wordSpan_one (blocks k) (hirr k)))
-    hiso hsum horth hint hp
+    hiso hsum hint hp
 
 /-- **Faithful-power channel root-rank inequality for block dimensions `≤ 4` (arbitrary `D`).**
-Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source: arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_pow_blocks_le_four {D r p : ℕ} {dim : Fin r → ℕ}
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : (F ^ p) ρ = ρ)
     (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
     (hle4 : ∀ k, dim k ≤ 4) (hiso : ∀ k, (V k)ᴴ * V k = 1)
-    (hsum : ∑ k, V k * (V k)ᴴ = 1) (horth : ∀ k l, k ≠ l → (V k)ᴴ * V l = 0)
+    (hsum : ∑ k, V k * (V k)ᴴ = 1)
     (hInv : ∀ k, (1 - V k * (V k)ᴴ) * F (V k * (V k)ᴴ) * (1 - V k * (V k)ᴴ) = 0) :
     choiRank F ≤ choiRank (F ^ p) := by
+  have horth {k l : Fin r} (h : k ≠ l) : (V k)ᴴ * V l = 0 :=
+    Matrix.conjTranspose_mul_eq_zero_of_sum_eq_one hiso hsum h
   obtain ⟨K, hK⟩ := Channel.hasKrausCard_choiRank_of_cp hF.cp
   have hMap : Kraus.mapLM K = F := LinearMap.ext fun X => (hK X).symm
   have hTP : IsLeftCanonical K := kraus_sum_conjTranspose_mul_of_tp K F hK hF.tp
@@ -313,9 +322,9 @@ theorem choiRank_le_pow_of_faithful_pow_blocks_le_four {D r p : ℕ} {dim : Fin 
           rw [hKP k, Finset.sum_eq_single k (fun l _ h => by
             rw [mul_assoc, hKP l, show P k * (P l * K i * P l) =
               V k * ((V k)ᴴ * V l) * (V l)ᴴ * K i * P l by simp only [P, Matrix.mul_assoc],
-              horth k l h.symm]; simp) (fun h => absurd (Finset.mem_univ k) h)]
+              horth h.symm]; simp) (fun h => absurd (Finset.mem_univ k) h)]
       _ = P k * K i := by rw [← Matrix.mul_sum, hsum, mul_one]
-  obtain ⟨s, cdim, blocks, W, _, hpos, _, hirr, _, hWiso, hWsum, hWorth, hWint, _, _, _, _⟩ :=
+  obtain ⟨s, cdim, blocks, W, _, hpos, _, hirr, _, hWiso, hWsum, _, hWint, _, _, _, _⟩ :=
     MPSTensor.exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_pow_posDef_fixedPoint
       K hTP hp hρ (by rwa [hMap])
   have hcle4 (α : Fin s) : cdim α ≤ 4 := by
@@ -345,7 +354,7 @@ theorem choiRank_le_pow_of_faithful_pow_blocks_le_four {D r p : ℕ} {dim : Fin 
         simpa [Matrix.mulVec_single_one] using congrFun h a).elim
   rw [← hMap]
   exact choiRank_le_pow_of_irreducible_blockDecomp_le_four K blocks W hcle4 hirr
-    hWiso hWsum hWorth hWint hp
+    hWiso hWsum hWint hp
 
 private theorem choiRank_le_pow_of_faithful_pow_le_four_aux {D p : ℕ}
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) (hp : 0 < p)
@@ -356,7 +365,7 @@ private theorem choiRank_le_pow_of_faithful_pow_le_four_aux {D p : ℕ}
   obtain ⟨K, hK⟩ := Channel.hasKrausCard_choiRank_of_cp hF.cp
   have hMap : Kraus.mapLM K = F := LinearMap.ext fun X => (hK X).symm
   have hTP : IsLeftCanonical K := kraus_sum_conjTranspose_mul_of_tp K F hK hF.tp
-  obtain ⟨r, dim, blocks, V, _, hpos, hsumDim, hirr, _, hiso, hsum, horth, hint, _, _, _, _⟩ :=
+  obtain ⟨r, dim, blocks, V, _, hpos, hsumDim, hirr, _, hiso, hsum, _, hint, _, _, _, _⟩ :=
     MPSTensor.exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_pow_posDef_fixedPoint
       K hTP hp hρ (by rwa [hMap])
   have hle4 : ∀ k, dim k ≤ 4 := hPart r dim hpos hsumDim fun hr1 => by
@@ -366,13 +375,12 @@ private theorem choiRank_le_pow_of_faithful_pow_le_four_aux {D p : ℕ}
         (hint 0) (hirr 0))
   rw [← hMap]
   exact choiRank_le_pow_of_irreducible_blockDecomp_le_four K blocks V hle4 hirr
-    hiso hsum horth hint hp
+    hiso hsum hint hp
 
 /-- **Unconditional faithful `D ≤ 4` channel root-rank inequality (from a faithful power).**
 Every channel `F` on `M_D(ℂ)` (`D ≤ 4`) whose `p`-th power (`p > 0`) fixes a positive-definite
 matrix satisfies `choiRank F ≤ choiRank (F ^ p)` across all partitions of `D`. Source:
-arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_pow_le_four {D : ℕ} (hD : D ≤ 4)
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) {p : ℕ} (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : (F ^ p) ρ = ρ) :
@@ -382,8 +390,7 @@ theorem choiRank_le_pow_of_faithful_pow_le_four {D : ℕ} (hD : D ≤ 4)
 
 /-- **Unconditional faithful `D ≤ 4` channel root-rank inequality.**
 Every faithful channel `F` on `M_D(ℂ)` (`D ≤ 4`) satisfies `choiRank F ≤ choiRank (F ^ p)` for all
-`p > 0`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`p > 0`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_le_four {D : ℕ} (hD : D ≤ 4)
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) {p : ℕ} (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : F ρ = ρ) :
@@ -393,8 +400,7 @@ theorem choiRank_le_pow_of_faithful_le_four {D : ℕ} (hD : D ≤ 4)
 /-- **Reducible faithful `D = 5` channel root-rank inequality (from a faithful power).**
 Every reducible (`¬ IsIrreducibleMap F`) channel `F` on `M_5(ℂ)` whose `p`-th power (`p > 0`)
 fixes a positive-definite matrix decomposes into blocks of dimension `≤ 4` and therefore satisfies
-`choiRank F ≤ choiRank (F ^ p)`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`choiRank F ≤ choiRank (F ^ p)`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_pow_not_irreducible_fin_five
     {F : Module.End ℂ (Matrix (Fin 5) (Fin 5) ℂ)} (hF : IsChannel F)
     (hRed : ¬ IsIrreducibleMap F) {p : ℕ} (hp : 0 < p)
@@ -417,8 +423,7 @@ theorem choiRank_le_pow_of_faithful_pow_not_irreducible_fin_five
 
 /-- **Reducible faithful `D = 5` channel root-rank inequality.**
 Every reducible faithful channel `F` on `M_5(ℂ)` satisfies `choiRank F ≤ choiRank (F ^ p)` for
-all `p > 0`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+all `p > 0`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_not_irreducible_fin_five
     {F : Module.End ℂ (Matrix (Fin 5) (Fin 5) ℂ)} (hF : IsChannel F)
     (hRed : ¬ IsIrreducibleMap F) {p : ℕ} (hp : 0 < p)
@@ -434,8 +439,7 @@ end Channel
 namespace MPSTensor
 
 /-- Every completely positive `p`-th root of an irreducible `D ≤ 4` tensor's transfer map yields a
-`p`-refinement unconditionally. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`p`-refinement unconditionally. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem isPRefinable_of_cp_root_of_irreducible_le_four
     {d D p : ℕ} (hD : D ≤ 4) (B : MPSTensor d D) (hp : 0 < p)
     (hIrr : IsIrreducibleMap (Kraus.mapLM B))
@@ -446,8 +450,7 @@ theorem isPRefinable_of_cp_root_of_irreducible_le_four
 
 /-- **Unconditional `D ≤ 4` converse of Theorem 4.1 for irreducible transfer maps.**
 Channel `p`-divisibility implies `p`-refinability for every irreducible `D ≤ 4` tensor. Source:
-arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_le_four
     {d D p : ℕ} (hD : D ≤ 4) (B : MPSTensor d D) (hp : 0 < p)
     (hIrr : IsIrreducibleMap (Kraus.mapLM B))
@@ -457,8 +460,7 @@ theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_le_four
 
 /-- **Unconditional `D ≤ 4` converse of Theorem 4.1 for faithful tensors (single- or multi-block).**
 Channel `p`-divisibility implies `p`-refinability for every faithful `D ≤ 4` tensor. Source:
-arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_faithful_le_four
     {d D p : ℕ} (hD : D ≤ 4) (B : MPSTensor d D) (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : Kraus.mapLM B ρ = ρ)
@@ -469,8 +471,7 @@ theorem isPRefinable_of_isPDivisibleChannel_of_faithful_le_four
 
 /-- **Unconditional single-block `D ≤ 4` Theorem 4.1 equivalence (periodic form).**
 For every left-canonical periodic `D ≤ 4` tensor `B` and `p > 0`, `𝔼_B` is `p`-divisible iff `B`
-is `p`-refinable. Source: arXiv:1708.00029, Thm. 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+is `p`-refinable. Source: arXiv:1708.00029, Thm. 4.1, lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_le_four
     {d D m p : ℕ} (hD : D ≤ 4) (B : MPSTensor d D) (hPer : IsPeriodic m B) (hp : 0 < p) :
     IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p :=
@@ -481,8 +482,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_le_four
 /-- **Unconditional single-block `D ≤ 4` Theorem 4.1 equivalence (irreducible form II).**
 Every single-block irreducible-form-II `D ≤ 4` tensor `B` satisfies
 `IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p` unconditionally for `p > 0`.
-Source: arXiv:1708.00029, Thm. 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source: arXiv:1708.00029, Thm. 4.1, lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_le_four
     {d D p : ℕ} (hD : D ≤ 4) (B : MPSTensor d D) (hB : IsIrreducibleFormIIBlock B) (hp : 0 < p) :
     IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p :=
@@ -492,8 +492,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_le_four
 /-- **Full unconditional multi-block `D ≤ 4` Theorem 4.1 equivalence (periodic blocks).**
 For every unit-weight direct sum `toTensorFromBlocks μ B` of left-canonical periodic blocks with
 total bond dimension `≤ 4`, channel `p`-divisibility is unconditionally equivalent to
-`p`-refinability for all `p > 0`. Source: arXiv:1708.00029, Thm. 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`p`-refinability for all `p > 0`. Source: arXiv:1708.00029, Thm. 4.1, lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_sum_dim_le_four
     {d r p : ℕ} {dim : Fin r → ℕ}
     (B : (k : Fin r) → MPSTensor d (dim k)) (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1)
@@ -510,8 +509,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_sum_dim_le_fo
 /-- **Full unconditional multi-block `D ≤ 4` Theorem 4.1 equivalence (irreducible form II blocks).**
 Every unit-weight direct sum of irreducible-form-II blocks with total bond dimension `≤ 4` satisfies
 `IsPDivisibleChannel ↔ IsPRefinable` unconditionally for all `p > 0`. Source:
-arXiv:1708.00029, Thm. 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Thm. 4.1, lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_isIrreducibleFormIIBlock_le_four
     {d r p : ℕ} {dim : Fin r → ℕ}
     (B : (k : Fin r) → MPSTensor d (dim k)) (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1)
@@ -525,8 +523,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_isIrreducible
     period hPer hDim hp
 
 /-- **Theorem 4.1 converse for faithful tensors whose channel roots have blocks `≤ 4` (arbitrary
-`D`).** Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`D`).** Source: arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_blocks_le_four {d D p : ℕ} (B : MPSTensor d D)
     (hp : 0 < p) {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
     (hFix : Kraus.mapLM B ρ = ρ) (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p)
@@ -534,20 +531,18 @@ theorem isPRefinable_of_isPDivisibleChannel_of_blocks_le_four {d D p : ℕ} (B :
       IsChannel F → Kraus.mapLM B = F ^ p →
       ∃ (r : ℕ) (dim : Fin r → ℕ) (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ),
         (∀ k, dim k ≤ 4) ∧ (∀ k, (V k)ᴴ * V k = 1) ∧ (∑ k, V k * (V k)ᴴ = 1) ∧
-        (∀ k l, k ≠ l → (V k)ᴴ * V l = 0) ∧
         ∀ k, (1 - V k * (V k)ᴴ) * F (V k * (V k)ᴴ) * (1 - V k * (V k)ᴴ) = 0) :
     IsPRefinable B p := by
   obtain ⟨F, hF, hpow⟩ := hDiv
-  obtain ⟨r, dim, V, hle4, hiso, hsum, horth, hInv⟩ := hRootBlocks F hF hpow
+  obtain ⟨r, dim, V, hle4, hiso, hsum, hInv⟩ := hRootBlocks F hF hpow
   exact isPRefinable_of_cp_root_choiRank_le_transferMap B hp hF.cp hpow
     (hpow ▸ Channel.choiRank_le_pow_of_faithful_pow_blocks_le_four hF hp hρ (hpow ▸ hFix)
-      V hle4 hiso hsum horth hInv)
+      V hle4 hiso hsum hInv)
 
 /-- **Theorem 4.1 `p`-refinability for multi-block periodic tensors (`dim k ≤ 4`) under a
 block-preserving channel root (arbitrary `D`).** Covers arbitrary multi-four-block periodic
 targets including the `D = 8` `(4, 4)` case under block-preserving roots. Source:
-arXiv:1708.00029, Thm. 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Thm. 4.1, lines 715--818. -/
 theorem isPRefinable_toTensorFromBlocks_of_blocks_le_four {d r p : ℕ} {dim : Fin r → ℕ}
     (B : (k : Fin r) → MPSTensor d (dim k)) (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1)
     (period : Fin r → ℕ) (hPer : ∀ k, IsPeriodic (period k) (B k)) (hle4 : ∀ k, dim k ≤ 4)
@@ -562,13 +557,11 @@ theorem isPRefinable_toTensorFromBlocks_of_blocks_le_four {d r p : ℕ} {dim : F
   exact isPRefinable_of_cp_root_choiRank_le_transferMap _ hp hF.cp hpow
     (hpow ▸ Channel.choiRank_le_pow_of_faithful_pow_blocks_le_four hF hp hρ (hpow ▸ hFix)
       (blockInclusion dim) hle4 (blockInclusion_conjTranspose_mul_self dim)
-      (sum_blockInclusion_mul_conjTranspose dim)
-      (fun _ _ h => blockInclusion_conjTranspose_mul_eq_zero dim h) hInv)
+      (sum_blockInclusion_mul_conjTranspose dim) hInv)
 
 /-- **Reducible channel roots of faithful `D = 5` tensors yield `p`-refinements unconditionally**,
 narrowing the open frontier of Theorem 4.1 strictly to irreducible singular nonunital roots at
-`D ≥ 5`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`D ≥ 5`. Source: arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
 theorem isPRefinable_of_reducible_channel_root_of_faithful_fin_five
     {d p : ℕ} (B : MPSTensor d 5) (hp : 0 < p)
     {ρ : Matrix (Fin 5) (Fin 5) ℂ} (hρ : ρ.PosDef) (hFix : Kraus.mapLM B ρ = ρ)

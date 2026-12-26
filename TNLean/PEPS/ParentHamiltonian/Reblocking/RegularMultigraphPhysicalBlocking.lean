@@ -3,13 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Representation.Permutation.RegularBlocking
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import TNLean.PEPS.Injectivity.Boundary.PhysicalStateNormalization
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
 import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
-import QICLean.Representation.Permutation.RegularBlocking
-import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-import QICLean.Algebra.Kronecker.MaximallyEntangled
 import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
-import TNLean.PEPS.Injectivity.Boundary.PhysicalStateNormalization
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Algebra.Kronecker.PiKroneckerRange
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Physical bond separation on directed multigraphs with edge-dependent bundles
@@ -45,6 +51,8 @@ Source: SCP10, arXiv:1001.3807, Observations 6.4–6.5,
 Definition 5.6, lines 1515–1525.
 See `docs/paper-gaps/scp10_general_group_physical_blocking.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

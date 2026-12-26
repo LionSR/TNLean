@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.Blocking
+module
+
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.Analysis.Complex.Norm
 import TNLean.MPS.FundamentalTheorem.InjectivePhase
 import TNLean.MPS.Tensor.Gauge.FiniteLength
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 
 /-!
 # Symmetry phases from chain lengths two and three
@@ -18,6 +24,8 @@ and three identifies the phase as the ratio of the two coefficients.
 Source context: Schuch–Pérez-García–Cirac, arXiv:1010.3732, Appendix B,
 lines 2614–2632. No additional chain-length threshold is assumed.
 -/
+
+@[expose] public section
 
 open MPTensor
 

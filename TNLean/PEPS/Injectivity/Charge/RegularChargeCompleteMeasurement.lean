@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Representation.Character.UnitaryAlgebra
+public import TNLean.PEPS.Injectivity.Charge.RegularChargeDetectorMatrix
 import TNLean.PEPS.Injectivity.Charge.RegularChargeLabels
+import QICLean.Representation.Character.SemiRegular
+import TNLean.PEPS.Injectivity.SemiRegular.RegularFourier
 
 /-!
 # Completeness of the regular charge detectors
@@ -14,6 +20,8 @@ therefore mutually orthogonal and sum to the identity.
 Source: SCP10, arXiv:1001.3807, charge detection, lines 2464–2486.
 These are accessible-register identities, before transport to original spins.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

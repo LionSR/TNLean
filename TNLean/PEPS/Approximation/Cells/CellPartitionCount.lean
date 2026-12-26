@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.IteratedPowerDepth
+module
+
+public import QICLean.Analysis.Real.IteratedPowerDepth
 
 /-!
 # Generation count of the cell partition
@@ -40,6 +42,8 @@ bounds in `QICLean.Analysis.Real.IteratedPowerDepth`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 open Real (exists_iterate_depth_bound iterateGenerationCountConstant
   iterateGenerationCountConstant_pos mul_rpow_le_max_mul_rpow
   sum_pow_le_iterateGenerationCountConstant)
@@ -47,7 +51,6 @@ open Real (exists_iterate_depth_bound iterateGenerationCountConstant
 noncomputable section
 
 namespace TNLean.PEPS.Approximation
-
 
 /-- The child side `u' = 8 u ^ γ` of an active square of side `u`.
 Source: Lemma 3.2, `02-information.tex`, lines 240–241 and 276–280. -/
@@ -58,10 +61,6 @@ def cellChildSide (γ u : ℝ) : ℝ := 8 * u ^ γ
 `K = 1000`, `δ = 1` it makes the reserved holes small against the side.
 Source: Lemma 3.2, `02-information.tex`, lines 238–240 and 302–307. -/
 def cellPowerThreshold (K γ δ : ℝ) : ℝ := max 2 (K ^ (δ - γ)⁻¹)
-
-/-- The power threshold exceeds one. -/
-theorem one_lt_cellPowerThreshold (K γ δ : ℝ) : 1 < cellPowerThreshold K γ δ :=
-  lt_max_of_lt_left one_lt_two
 
 /-- **Power domination at the named threshold.** For `K > 0` and `γ < δ`,
 `K u ^ γ ≤ u ^ δ` for every `u ≥ cellPowerThreshold K γ δ`.
@@ -76,14 +75,6 @@ theorem const_mul_rpow_le_rpow_of_cellPowerThreshold_le {K γ δ : ℝ} (hK : 0 
       _ ≤ u ^ (δ - γ) := Real.rpow_le_rpow (by positivity) (le_of_max_le_right hu) hε.le
   calc K * u ^ γ ≤ u ^ (δ - γ) * u ^ γ := by gcongr
     _ = u ^ δ := by rw [← Real.rpow_add hu0]; ring_nf
-
-/-- A stopping threshold for the cell recursion: for `γ < γ'` there is `u_* > 1`
-with `8 u ^ γ ≤ u ^ γ'` for every `u ≥ u_*`, namely `cellPowerThreshold 8 γ γ'`.
-Source: Lemma 3.2, `02-information.tex`, lines 302–307. -/
-theorem exists_cellChildSide_le_rpow {γ γ' : ℝ} (hγ : γ < γ') :
-    ∃ ustar : ℝ, 1 < ustar ∧ ∀ u, ustar ≤ u → cellChildSide γ u ≤ u ^ γ' :=
-  ⟨cellPowerThreshold 8 γ γ', one_lt_cellPowerThreshold _ _ _,
-    fun _ hu ↦ const_mul_rpow_le_rpow_of_cellPowerThreshold_le (by norm_num) hγ hu⟩
 
 /-- Above a stopping threshold with `8 u ^ γ ≤ u ^ γ'`, the child side is positive
 and at most `u ^ γ'`. -/
@@ -153,21 +144,5 @@ theorem cell_generation_count_bound {γ γ' ustar : ℝ} (hγ' : 0 < γ') (hγ'1
   exact (sum_pow_le_iterateGenerationCountConstant (cellChildSide_pos_le_rpow hustar hthr) hγ' hγ'1
     hustar hb s hs0 m hm).trans (mul_rpow_le_max_mul_rpow hC
       (Real.log_nonneg (by linarith [Real.add_one_le_exp (1 : ℝ)])) hxy hy1)
-
-/-- **Tile count of the cell recursion.** Under the hypotheses of
-`exists_cell_generation_bound`, for a branching bound `b ≥ 0` there is a constant
-`C > 0` such that, for every cell side `s ≥ 1` and every recursion whose
-generations `0, …, m - 1` are nonterminal, the at most `b ^ j` active squares of
-each generation `j ≤ m` number in total at most `C (1 + log s) ^ C`. The constant is
-`cellGenerationCountConstant γ' u_* b` (`cell_generation_count_bound`).
-Source: Lemma 3.2, `02-information.tex`, lines 302–311. -/
-theorem exists_cell_generation_count_bound {γ γ' ustar : ℝ} (hγ' : 0 < γ') (hγ'1 : γ' < 1)
-    (hustar : 1 < ustar) (hthr : ∀ u, ustar ≤ u → cellChildSide γ u ≤ u ^ γ')
-    {b : ℝ} (hb : 0 ≤ b) :
-    ∃ C : ℝ, 0 < C ∧ ∀ s : ℝ, 1 ≤ s → ∀ m : ℕ,
-      (∀ i < m, ustar ≤ (cellChildSide γ)^[i] s) →
-        ∑ j ∈ Finset.range (m + 1), b ^ j ≤ C * (1 + Real.log s) ^ C :=
-  ⟨_, cellGenerationCountConstant_pos γ' ustar hb,
-    cell_generation_count_bound hγ' hγ'1 hustar hthr hb⟩
 
 end TNLean.PEPS.Approximation

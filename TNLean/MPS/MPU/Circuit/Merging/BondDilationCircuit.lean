@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.MPU.Circuit.CutMetrics.NormalizedBondDilation
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.MPU.Circuit.CutMetrics.NormalizedBondDilation
+public import QICLean.Circuit.Model.CleanWorkspace
+public import QICLean.Circuit.Geometry.Graph
 import TNLean.MPS.MPU.Circuit.Registers.BondRegisterBounds
 import QICLean.Circuit.Compile.ChainUniversality
-import QICLean.Circuit.Model.CleanWorkspace
 
 /-!
 # Exact neighboring-pair circuit for the normalized bond dilation
@@ -29,6 +32,8 @@ Source: the leaf and merging packet argument in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. This module proves the
 local packet result, rather than the complete recursive circuit bound.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped Matrix ComplexOrder MatrixOrder
@@ -89,10 +94,6 @@ theorem exists_normalizedBondDilation_circuit {d : ℕ} (hd : 2 ≤ d)
         (12 * (2 * d ^ 3 * Fintype.card ι ^ 2) ^ 5) U ∧
       IsCleanImplementation (basisInclusion e) U (normalizedBondDilation P z) := by
   obtain ⟨e, he⟩ := exists_bondDilationPacket_embedding_zero hd z
-  have : NeZero (bondDilationPacketSites d (Fintype.card ι)) :=
-    ⟨by
-      have h : 2 ≤ bondDilationPacketSites d (Fintype.card ι) := le_max_left _ _
-      omega⟩
   obtain ⟨U, hU, hclean⟩ := exists_isGateProduct_isCleanImplementation
     (fun U hU ↦ isGateProduct_pathGraph_le_card_pow
       (n := bondDilationPacketSites d (Fintype.card ι)) (α := Fin d)

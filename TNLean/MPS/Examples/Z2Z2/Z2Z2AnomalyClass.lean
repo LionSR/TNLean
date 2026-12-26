@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Exact
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Exact
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
 import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # The anomaly class of the anomalous `ℤ₂ × ℤ₂` symmetry
@@ -82,6 +84,8 @@ development, recorded with their exact checks in
 `Notes/OpenProblemsTN/checks/asym_z2z2_typeIII_data.md`, Sections 1--5; these are verification
 records, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

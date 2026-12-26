@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.PeriodicBondPadding
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathWindowClustering
 import TNLean.MPS.CanonicalForm.Correlation.FiniteRingCorrelationLimit
 import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
+import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Common transfer spectral bounds from a physical Hamiltonian gap
@@ -24,6 +31,8 @@ both continuous `ExactMPSGroundPath` families and symmetry-free pointwise
 Source: SPC11, arXiv:1010.3732, Section II.F, lines 929–953, and
 Hastings–Koma, arXiv:math-ph/0507008, Section 3.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -55,7 +64,8 @@ theorem ExactMPSGroundPath.exists_uniform_tracePreserving_transfer_bound
       ∀ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosDef →
       Kraus.mapLM A ρ = ρ → Matrix.trace ρ = 1 →
       ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ r := by
-  obtain ⟨K, κ, hK, hκ, hEst⟩ := Q.exists_uniform_ray_window_correlation_bound
+  obtain ⟨K, κ, hK, hκ, hEst⟩ :=
+    Q.toGappedMPSGroundLinePath.exists_uniform_ray_window_correlation_bound
   refine ⟨Real.exp (-κ), Real.exp_pos _, ?_, ?_⟩
   · exact Real.exp_lt_one_iff.mpr (neg_neg_of_pos hκ)
   intro γ hγ D hD A hRay L hL hInj hTP ρ hρ hfix htr z hz hzne
@@ -117,15 +127,15 @@ theorem GappedInteractionPath.exists_uniform_unital_normal_transfer_bound
       gap := P.gap
       bondDimension := M
       tensor := fun γ ↦ if hγ : γ ∈ Set.Icc (0 : ℝ) 1 then
-        padZeroTensor (M := M) (Aγ ⟨γ, hγ⟩) else 0
+        padBond (Aγ ⟨γ, hγ⟩) M else 0
       nonzero := fun γ hγ N hN ↦ by
         simp only [dite_eq_left hγ]
-        rw [mpv_padZeroTensor (hBoundγ ⟨γ, hγ⟩) (Aγ ⟨γ, hγ⟩) (by omega)]
-        exact (hAγGL ⟨γ, hγ⟩).mpv_ne_zero hN
-      ground_line := fun γ hγ N hN ↦ by
+        rw [funext (mpv_padBond (Aγ ⟨γ, hγ⟩) (hBoundγ ⟨γ, hγ⟩) (by omega))]
+        exact fun h0 ↦ (hAγGL ⟨γ, hγ⟩).mpvState_ne_zero hN (congrArg (WithLp.toLp 2) h0)
+      ground_line := fun γ hγ ↦ by
         simp only [dite_eq_left hγ]
-        rw [mpv_padZeroTensor (hBoundγ ⟨γ, hγ⟩) (Aγ ⟨γ, hγ⟩) (by omega)]
-        exact hAγGL ⟨γ, hγ⟩ N hN }
+        exact (hAγGL ⟨γ, hγ⟩).of_samePositiveMpvRay fun N hN ↦ by
+          rw [funext (mpv_padBond (Aγ ⟨γ, hγ⟩) (hBoundγ ⟨γ, hγ⟩) hN)] }
   obtain ⟨K, κ, _, hκ, hEst⟩ := Qgapped.exists_uniform_window_correlation_bound
   refine ⟨Real.exp (-κ), Real.exp_pos _, Real.exp_lt_one_iff.mpr (neg_neg_of_pos hκ), ?_⟩
   intro γ hγ D hD A hA hAU hAGL z hz hzne
@@ -140,11 +150,11 @@ theorem GappedInteractionPath.exists_uniform_unital_normal_transfer_bound
   filter_upwards [Filter.eventually_ge_atTop s] with n hn
   let N := L + s + L + n
   have hN2 : 2 ≤ N := by dsimp only [N]; omega
-  have hQeq : Qgapped.tensor γ = padZeroTensor (M := M) (Aγ ⟨γ, hγ⟩) := by
+  have hQeq : Qgapped.tensor γ = padBond (Aγ ⟨γ, hγ⟩) M := by
     dsimp only [Qgapped]; exact dite_eq_left hγ
   have hSpanN : Submodule.span ℂ {(mpv (Qgapped.tensor γ) : (Fin N → Fin d) → ℂ)} =
       Submodule.span ℂ {(mpv B : (Fin N → Fin d) → ℂ)} := by
-    rw [hQeq, mpv_padZeroTensor (hBoundγ ⟨γ, hγ⟩) (Aγ ⟨γ, hγ⟩) (by omega)]
+    rw [hQeq, funext (mpv_padBond (Aγ ⟨γ, hγ⟩) (hBoundγ ⟨γ, hγ⟩) (by omega))]
     exact ((hAγGL ⟨γ, hγ⟩).span_mpv_eq hN2 hAGL).trans (hAB N (by omega))
   obtain ⟨c, hc⟩ := Submodule.span_singleton_eq_span_singleton.mp hSpanN
   have hstate : mpvState B N = (c : ℂ) • mpvState (Qgapped.tensor γ) N := by

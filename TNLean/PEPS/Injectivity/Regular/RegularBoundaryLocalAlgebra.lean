@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 
 /-!
 # Local operators on the invariant regular boundary
@@ -26,6 +27,8 @@ the logarithm in arXiv:1903.09439, Conjecture `gap2Dboundary1dlocal`.
 - [arXiv:1903.09439](https://arxiv.org/abs/1903.09439) -- *Mathematical open problems
   in Projected Entangled Pair States*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

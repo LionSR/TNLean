@@ -3,10 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Cohomology.StabilizerBlockIndependenceCircle
+module
+
+public import QICLean.Analysis.Cohomology.StabilizerBlockIndependenceCircle
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Cohomology.LSymbol
+import QICLean.Algebra.Cohomology.StabilizerBlockIndependence
 
 /-!
 # Gauge law of the L-symbols of permuted blocks and the stabilizer form
@@ -60,6 +66,8 @@ correction is recorded in
   cocycles.
 * `MPOTensor.GroupFamily.BlockActionData.isBlockIndependent_lSymbol_iff_circle`: `prop:BI_psi`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open ScalarCohomology

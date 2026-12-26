@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Transfer
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+module
 
-import Mathlib.Analysis.Matrix.Spectrum
+public import QICLean.Kraus.Transfer
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 
-import Mathlib.Tactic.NoncommRing
+public import Mathlib.Analysis.Matrix.Spectrum
+
+public import Mathlib.Tactic.NoncommRing
 
 -- For FixedPointSplit theorems (exists_twoBlock_decomp_of_lowerZero etc.)
-import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+public import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
 
 /-!
 # Fixed point ⇒ invariant support projection (MPS transfer map)
@@ -39,6 +41,8 @@ References:
   proof lines 771–783 (singular positive fixed point gives an invariant
   support projection)
 -/
+
+@[expose] public section
 
 open MPTensor
 

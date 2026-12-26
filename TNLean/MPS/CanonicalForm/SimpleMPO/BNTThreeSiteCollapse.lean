@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BlockSeparation.TraceSeparation
+module
+
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.Operator.Defs
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -56,6 +59,8 @@ single-sector display at arXiv:1606.00608, lines 1422--1438; see
 `isMPOBlockLeftInverse_outer_inverse_threeSite_collapse`,
 `exists_isMPOBlockLeftInverse_outer_inverse_threeSite_collapse`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -132,95 +137,49 @@ theorem isMPOBlockLeftInverse_outer_inverse_threeSite_collapse
         K x.1 (i₂, j₂) x.2.2 (h.symm ▸ y.2.1) * R x.1 (h.symm ▸ y.2.2) x.2.1
       else 0 := by
   classical
-  rcases x with ⟨sx, alpha₁, beta₁⟩
-  rcases y with ⟨sy, alpha₃, beta₃⟩
-  let x : MPSTensor.BlockEntryIndex dim := ⟨sx, alpha₁, beta₁⟩
-  let y : MPSTensor.BlockEntryIndex dim := ⟨sy, alpha₃, beta₃⟩
-  unfold IsThreeSiteFamilyClosure at hρ
-  rw [outerInverseContraction]
-  simp_rw [hρ]
-  have hInv (z : MPSTensor.BlockEntryIndex dim) (s : Fin g) :
-      (∑ i : Fin d, ∑ j : Fin d, C z (i, j) • K s (i, j)) =
-        if h : z.1 = s then
-          Matrix.single (h ▸ z.2.1) (h ▸ z.2.2) (1 : ℂ)
-        else 0 := by
+  let L (z : MPSTensor.BlockEntryIndex dim) (s : Fin g) :
+      Matrix (Fin (dim s)) (Fin (dim s)) ℂ := ∑ a : Fin d × Fin d, C z a • K s a
+  have hL (z : MPSTensor.BlockEntryIndex dim) (s : Fin g) :
+      L z s = if h : z.1 = s then Matrix.single (h ▸ z.2.1) (h ▸ z.2.2) (1 : ℂ) else 0 := by
     ext alpha beta
-    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+    simp only [L, Fintype.sum_prod_type, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
     by_cases hzs : z.1 = s
     · subst s
       rw [hC z.1 z.1 z.2.1 z.2.2 alpha beta]
-      by_cases ha : z.2.1 = alpha <;> by_cases hb : z.2.2 = beta <;>
-        simp [ha, hb]
+      by_cases ha : z.2.1 = alpha <;> by_cases hb : z.2.2 = beta <;> simp [ha, hb]
     · simpa [hzs] using hC z.1 s z.2.1 z.2.2 alpha beta
-  let L (z : MPSTensor.BlockEntryIndex dim) (s : Fin g) :
-      Matrix (Fin (dim s)) (Fin (dim s)) ℂ :=
-    ∑ i : Fin d, ∑ j : Fin d, C z (i, j) • K s (i, j)
-  let sectorFirstEquiv :
-      (Fin d × Fin d × Fin d × Fin d × Fin g) ≃
-        (Fin g × Fin d × Fin d × Fin d × Fin d) := {
-    toFun := fun ⟨i₁, j₁, i₃, j₃, s⟩ ↦ (s, i₁, j₁, i₃, j₃)
-    invFun := fun ⟨s, i₁, j₁, i₃, j₃⟩ ↦ (i₁, j₁, i₃, j₃, s)
-    left_inv := by rintro ⟨i₁, j₁, i₃, j₃, s⟩; rfl
-    right_inv := by rintro ⟨s, i₁, j₁, i₃, j₃⟩; rfl }
-  have sum_sector_first
-      (f : Fin d → Fin d → Fin d → Fin d → Fin g → ℂ) :
-      (∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃, ∑ s, f i₁ j₁ i₃ j₃ s) =
-        ∑ s, ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃, f i₁ j₁ i₃ j₃ s := by
-    let G : Fin g × Fin d × Fin d × Fin d × Fin d → ℂ :=
-      fun ⟨s, i₁, j₁, i₃, j₃⟩ ↦ f i₁ j₁ i₃ j₃ s
-    simpa [Fintype.sum_prod_type, G, sectorFirstEquiv] using
-      Equiv.sum_comp sectorFirstEquiv G
-  let swapOuterPairsEquiv :
-      (Fin d × Fin d × Fin d × Fin d) ≃ (Fin d × Fin d × Fin d × Fin d) := {
-    toFun := fun ⟨i₃, j₃, i₁, j₁⟩ ↦ (i₁, j₁, i₃, j₃)
-    invFun := fun ⟨i₁, j₁, i₃, j₃⟩ ↦ (i₃, j₃, i₁, j₁)
-    left_inv := by rintro ⟨i₃, j₃, i₁, j₁⟩; rfl
-    right_inv := by rintro ⟨i₁, j₁, i₃, j₃⟩; rfl }
-  have sum_pair_swap (f : Fin d → Fin d → Fin d → Fin d → ℂ) :
-      (∑ i₃, ∑ j₃, ∑ i₁, ∑ j₁, f i₁ j₁ i₃ j₃) =
-        ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃, f i₁ j₁ i₃ j₃ := by
-    let G : Fin d × Fin d × Fin d × Fin d → ℂ :=
-      fun ⟨i₁, j₁, i₃, j₃⟩ ↦ f i₁ j₁ i₃ j₃
-    simpa [Fintype.sum_prod_type, G, swapOuterPairsEquiv] using
-      Equiv.sum_comp swapOuterPairsEquiv G
-  have hRegroup :
-      (∑ i₁ : Fin d, ∑ j₁ : Fin d, ∑ i₃ : Fin d, ∑ j₃ : Fin d,
-          C x (i₁, j₁) * C y (i₃, j₃) *
-            ∑ s : Fin g, Matrix.trace (K s (i₁, j₁) * K s (i₂, j₂) * K s (i₃, j₃) * R s)) =
-        ∑ s : Fin g, Matrix.trace (L x s * K s (i₂, j₂) * L y s * R s) := by
-    simp only [L, Matrix.sum_mul, Matrix.mul_sum, Matrix.trace_sum,
-      Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
-    simp_rw [Finset.mul_sum]
-    rw [sum_sector_first]
-    apply Finset.sum_congr rfl
-    intro s _
-    rw [sum_pair_swap]
-    refine Finset.sum_congr₂ fun i₁ _ j₁ _ ↦ ?_
-    refine Finset.sum_congr₂ fun i₃ _ j₃ _ ↦ ?_
-    ring
+  have hRegroup : outerInverseContraction C ρ x y i₂ j₂ =
+      ∑ s : Fin g, Matrix.trace (L x s * K s (i₂, j₂) * L y s * R s) := by
+    calc
+      _ = ∑ a : Fin d × Fin d, ∑ b : Fin d × Fin d, ∑ s : Fin g,
+          C x a * C y b * Matrix.trace (K s a * K s (i₂, j₂) * K s b * R s) := by
+        simp only [outerInverseContraction, hρ _ _ _ _ _ _, Finset.mul_sum,
+          Fintype.sum_prod_type]
+      _ = ∑ s : Fin g, ∑ a : Fin d × Fin d, ∑ b : Fin d × Fin d,
+          C x a * C y b * Matrix.trace (K s a * K s (i₂, j₂) * K s b * R s) :=
+        (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm
+      _ = _ := by
+        refine Finset.sum_congr rfl fun s _ ↦ ?_
+        simp only [L, Matrix.sum_mul, Matrix.trace_sum, Matrix.smul_mul,
+          Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, Finset.mul_sum]
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr₂ fun _ _ _ _ ↦ by ring
   rw [hRegroup]
-  have hL (z : MPSTensor.BlockEntryIndex dim) (s : Fin g) :
-      L z s = if h : z.1 = s then
-        Matrix.single (h ▸ z.2.1) (h ▸ z.2.2) (1 : ℂ)
-      else 0 := hInv z s
   simp_rw [hL]
-  by_cases hxy : x.1 = y.1
-  · have hsysx : sx = sy := by simpa [x, y] using hxy
-    subst sy
+  obtain ⟨sx, alpha₁, beta₁⟩ := x
+  obtain ⟨sy, alpha₃, beta₃⟩ := y
+  by_cases hxy : sx = sy
+  · subst sy
     rw [dite_eq_left rfl, Finset.sum_eq_single sx]
-    · simp [x, y, Matrix.trace_single_mul]
+    · simp [Matrix.trace_single_mul]
     · intro s _ hs
-      have hxs : sx ≠ s := Ne.symm hs
-      simp [x, y, hxs]
+      simp [Ne.symm hs]
     · simp
   · rw [dite_eq_right hxy]
-    apply Finset.sum_eq_zero
-    intro s _
-    by_cases hxs : x.1 = s
-    · have hys : y.1 ≠ s := by
-        intro hys
-        exact hxy (hxs.trans hys.symm)
-      simp [hxs, hys]
+    refine Finset.sum_eq_zero fun s _ ↦ ?_
+    by_cases hxs : sx = s
+    · subst s
+      simp [Ne.symm hxy]
     · simp [hxs]
 
 /-- A one-letter simultaneous word span supplies inverse tensors whose two

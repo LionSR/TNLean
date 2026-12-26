@@ -3,15 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+module
+
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Kraus.NormalCommutant
 import TNLean.MPS.Tensor.Words.TracePairing
-import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.Algebra.Module.Submodule.Range
-import Mathlib.Data.Matrix.Basis
-import QICLean.Kraus.Injectivity
 
 /-!
 # One-sided inverse of an injective MPS tensor
@@ -42,6 +38,8 @@ rigidity `Kraus.IsInjective.eq_smul_of_cross_mul_eq`, `Kraus.IsNormal.eq_smul_of
 
 * [arXiv:1804.04964](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -318,97 +316,39 @@ theorem tensor_proportional [Finite α]
     ∃ (lambda_ : ℂ), lambda_ ≠ 0 ∧
       (∀ i, A₁ i = lambda_ • B₁ i) ∧ (∀ j, A₂ j = lambda_⁻¹ • B₂ j) := by
   have := Fintype.ofFinite α
-  -- Step 1: From trace conditions, derive matrix product equalities.
-  have hProdL : ∀ i j, A₂ j * A₁ i = B₂ j * B₁ i :=
-    internal_products_eq A₁ A₂ B₁ B₂ hInt
-  have hProdR : ∀ i j, A₁ i * A₂ j = B₁ i * B₂ j :=
-    external_products_eq A₁ A₂ B₁ B₂ hExt
-  -- Step 2: Extract Z with A₁ i = Z * B₁ i for all i.
-  -- Decompose 1 in the spanning set {A₂ j}, apply same coefficients to {B₂ j}.
-  let Z := Fintype.linearCombination ℂ B₂ (Kraus.decompositionMap hA₂ 1)
-  have hZ : ∀ i, A₁ i = Z * B₁ i := by
-    intro i
-    have h : Fintype.linearCombination ℂ A₂ (Kraus.decompositionMap hA₂ 1) * A₁ i =
-        Fintype.linearCombination ℂ B₂ (Kraus.decompositionMap hA₂ 1) * B₁ i := by
-      simp only [Fintype.linearCombination_apply, Finset.sum_mul, smul_mul_assoc]
-      simp_rw [hProdL i]
-    rwa [Kraus.decompositionMap_spec, one_mul] at h
-  -- Step 3: Extract W with A₂ j = W * B₂ j for all j.
-  let W := Fintype.linearCombination ℂ B₁ (Kraus.decompositionMap hA₁ 1)
-  have hW : ∀ j, A₂ j = W * B₂ j := by
-    intro j
-    have h : Fintype.linearCombination ℂ A₁ (Kraus.decompositionMap hA₁ 1) * A₂ j =
-        Fintype.linearCombination ℂ B₁ (Kraus.decompositionMap hA₁ 1) * B₂ j := by
-      simp only [Fintype.linearCombination_apply, Finset.sum_mul, smul_mul_assoc]
-      simp_rw [hProdR _ j]
-    rwa [Kraus.decompositionMap_spec, one_mul] at h
-  -- Step 4: Show Z * M * W = M for all M via spanning arguments.
-  have hZMW : ∀ M : Matrix (Fin D) (Fin D) ℂ, Z * M * W = M := by
-    -- First: Z * B₁ i * W = B₁ i for all i (by spanning in B₂)
-    have hZBW : ∀ i, Z * B₁ i * W = B₁ i := by
-      intro i
-      have hvan : ∀ j, (Z * B₁ i * W - B₁ i) * B₂ j = 0 := by
-        intro j
-        have h := hProdR i j; rw [hZ i, hW j] at h
-        rw [sub_mul, sub_eq_zero, mul_assoc]; exact h
-      have hf : LinearMap.mulLeft ℂ (Z * B₁ i * W - B₁ i) = 0 :=
-        LinearMap.ext_on_range (v := B₂) (hv := hB₂.span_eq_top) fun j => by
-          simp only [LinearMap.mulLeft_apply, LinearMap.zero_apply]; exact hvan j
-      have h := LinearMap.congr_fun hf 1
-      simp only [LinearMap.mulLeft_apply, LinearMap.zero_apply, mul_one] at h
-      exact sub_eq_zero.mp h
-    -- Extend to all M (by spanning in B₁): Z * (M * W) = M
-    have key : ∀ i, Z * (B₁ i * W) = B₁ i := fun i => by
-      rw [← mul_assoc]; exact hZBW i
-    have hf : (LinearMap.mulLeft ℂ Z).comp (LinearMap.mulRight ℂ W) -
-        LinearMap.id = 0 :=
-      LinearMap.ext_on_range (v := B₁) (hv := hB₁.span_eq_top) fun i => by
-        simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
-            LinearMap.sub_apply, LinearMap.id_apply, LinearMap.zero_apply, sub_eq_zero]
-        exact key i
-    intro M
-    have h := LinearMap.congr_fun hf M
-    simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
-        LinearMap.sub_apply, LinearMap.id_apply, LinearMap.zero_apply, sub_eq_zero] at h
-    rw [← mul_assoc] at h; exact h
-  -- Step 5: Z * W = 1 and Z commutes with everything.
-  have hZW : Z * W = 1 := by have h := hZMW 1; rwa [mul_one] at h
-  have hComm : ∀ M : Matrix (Fin D) (Fin D) ℂ, Z * M = M * Z := by
-    intro M
-    have h := hZMW (M * Z)
-    rw [mul_assoc, mul_assoc, hZW, mul_one] at h
-    exact h
-  -- Step 6: Z is scalar (center of M_D(ℂ) = ℂ · I for commutative ℂ).
-  have hCenter : Z ∈ Set.center (Matrix (Fin D) (Fin D) ℂ) :=
-    Semigroup.mem_center_iff.mpr fun g => (hComm g).symm
-  rw [Matrix.center_eq_range] at hCenter
-  obtain ⟨lambda_, hlambda⟩ := hCenter
-  -- hlambda : Matrix.scalar (Fin D) lambda_ = Z
-  -- Step 7: Z = lambda_ • 1 (connect scalar to smul)
-  have hZ_eq : Z = lambda_ • (1 : Matrix (Fin D) (Fin D) ℂ) := by
-    rw [← hlambda, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal]
-  -- Step 8: lambda_ ≠ 0 (since Z * W = 1 and Z = lambda_ • 1).
-  have hne : lambda_ ≠ 0 := by
-    intro h; rw [h, zero_smul] at hZ_eq; rw [hZ_eq, zero_mul] at hZW
-    -- hZW : 0 = 1 in Matrix (Fin D) (Fin D) ℂ; D ≥ 1 so 1 ≠ 0
-    have : (1 : Matrix (Fin D) (Fin D) ℂ) ≠ 0 := by
-      have : NeZero D := ⟨Nat.ne_of_gt hD⟩
-      exact one_ne_zero
-    exact this hZW.symm
-  -- Step 9: Derive A₁ i = lambda_ • B₁ i.
-  have hA₁_eq : ∀ i, A₁ i = lambda_ • B₁ i := by
-    intro i; rw [hZ i, hZ_eq, smul_mul_assoc, one_mul]
-  -- Step 10: Derive W = lambda_⁻¹ • 1 and A₂ j = lambda_⁻¹ • B₂ j.
-  have hW_eq : W = lambda_⁻¹ • (1 : Matrix (Fin D) (Fin D) ℂ) := by
-    have hsmul : lambda_ • W = 1 := by
-      have := hZW; rw [hZ_eq, smul_mul_assoc, one_mul] at this; exact this
-    have h1 : lambda_⁻¹ • (lambda_ • W) =
-        lambda_⁻¹ • (1 : Matrix (Fin D) (Fin D) ℂ) := by
-      rw [hsmul]
-    rwa [smul_smul, inv_mul_cancel₀ hne, one_smul] at h1
-  have hA₂_eq : ∀ j, A₂ j = lambda_⁻¹ • B₂ j := by
-    intro j; rw [hW j, hW_eq, smul_mul_assoc, one_mul]
-  exact ⟨lambda_, hne, hA₁_eq, hA₂_eq⟩
+  have : NeZero D := ⟨hD.ne'⟩
+  have hProdL := internal_products_eq A₁ A₂ B₁ B₂ hInt
+  have hProdR := external_products_eq A₁ A₂ B₁ B₂ hExt
+  -- Expanding the identity in the letters of `A₂` and of `A₁` gives left factors.
+  obtain ⟨Z, hZ⟩ : ∃ Z, ∀ i, A₁ i = Z * B₁ i :=
+    ⟨Fintype.linearCombination ℂ B₂ (Kraus.decompositionMap hA₂ 1), fun i => by
+      conv_lhs => rw [← one_mul (A₁ i), ← Kraus.decompositionMap_spec hA₂ 1]
+      simp only [Fintype.linearCombination_apply, Finset.sum_mul, smul_mul_assoc, hProdL i]⟩
+  obtain ⟨W, hW⟩ : ∃ W, ∀ j, A₂ j = W * B₂ j :=
+    ⟨Fintype.linearCombination ℂ B₁ (Kraus.decompositionMap hA₁ 1), fun j => by
+      conv_lhs => rw [← one_mul (A₂ j), ← Kraus.decompositionMap_spec hA₁ 1]
+      simp only [Fintype.linearCombination_apply, Finset.sum_mul, smul_mul_assoc, hProdR _ j]⟩
+  -- The letters of `B₂` and then those of `B₁` span, so `Z M W = M` for every `M`.
+  have hZBW (i : α) : Z * B₁ i * W = B₁ i := by
+    have h : LinearMap.mulLeft ℂ (Z * B₁ i * W) = LinearMap.mulLeft ℂ (B₁ i) :=
+      LinearMap.ext_on_range hB₂.span_eq_top fun j => by
+        simpa [hZ i, hW j, mul_assoc] using hProdR i j
+    simpa [mul_assoc] using LinearMap.congr_fun h 1
+  have hZMW (M : Matrix (Fin D) (Fin D) ℂ) : Z * M * W = M :=
+    LinearMap.congr_fun (LinearMap.ext_on_range (f := (LinearMap.mulRight ℂ W).comp
+      (LinearMap.mulLeft ℂ Z)) (g := LinearMap.id) hB₁.span_eq_top hZBW) M
+  have hZW : Z * W = 1 := by simpa using hZMW 1
+  have hcenter : Z ∈ Set.center (Matrix (Fin D) (Fin D) ℂ) :=
+    Semigroup.mem_center_iff.mpr fun M => by
+      simpa [mul_assoc, hZW] using (hZMW (M * Z)).symm
+  rw [Matrix.center_eq_range] at hcenter
+  obtain ⟨c, rfl⟩ := hcenter
+  have hcW : c • W = 1 := by simpa [Matrix.smul_eq_diagonal_mul] using hZW
+  have hc : c ≠ 0 := by
+    rintro rfl
+    simp at hcW
+  refine ⟨c, hc, fun i => by simpa [Matrix.smul_eq_diagonal_mul] using hZ i, fun j => ?_⟩
+  rw [hW j, eq_inv_smul_iff₀ hc, ← smul_mul_assoc, hcW, one_mul]
 
 end MPSTensor
 

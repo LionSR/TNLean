@@ -3,18 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.SnakeOrder
+module
+
+public import QICLean.ManyBody.Sites.Lattice.SnakeOrder
+public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
+public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 import TNLean.MPS.Tensor.VaryingBond.RectangularIntervals
 import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
-import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
-import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
-import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-import QICLean.ManyBody.Sites.Relabel
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 import TNLean.PEPS.AreaLaw.AreaLawTheorem
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
 
 /-!
 # Snake-order matrix product approximation on an open square
@@ -40,6 +39,8 @@ Source: the square-grid comparison in the polynomial-PEPS manuscript,
 Section 1; the threshold and normalization argument is
 `part2a_mps_information.tex`, `sec:shortcut`, `thm:Bshort`, lines 73–92.
 -/
+
+@[expose] public section
 
 section
 
@@ -240,25 +241,6 @@ theorem exists_snakeGridMPS_of_uniformAreaLaw (harea : PEPS.AreaLaw.UniformAreaL
       _ ≤ ((L * L : ℕ) : ℝ) * (ε / (2 * ((L * L : ℕ) : ℝ))) :=
         mul_le_mul_of_nonneg_right (by linarith only) (by positivity)
       _ = ε / 2 := by field_simp
-  have hpos : 0 < ‖Ψ‖ := by
-    have ht := norm_sub_norm_le ψ Ψ
-    rw [hψ] at ht
-    linarith only [hε1, hsum, ht]
-  let χ := (‖Ψ‖ : ℂ)⁻¹ • Ψ
-  have hχ : ‖χ‖ = 1 := norm_smul_inv_norm (𝕜 := ℂ) (norm_pos_iff.mp hpos)
-  have hχerr : ‖χ - ψ‖ ≤ ε := by
-    have hd : ‖χ - Ψ‖ = |1 - ‖Ψ‖| := by
-      rw [show χ - Ψ = ((‖Ψ‖⁻¹ - 1 : ℝ) : ℂ) • Ψ by simp [χ, sub_smul],
-        norm_smul, Complex.norm_real, Real.norm_eq_abs, ← abs_of_nonneg (norm_nonneg Ψ),
-        ← abs_mul]
-      congr 1
-      rw [abs_of_nonneg (norm_nonneg Ψ)]
-      field_simp
-    have hn : |1 - ‖Ψ‖| ≤ ‖ψ - Ψ‖ := by
-      simpa only [hψ] using abs_norm_sub_norm_le ψ Ψ
-    have ht := norm_sub_le_norm_sub_add_norm_sub χ Ψ ψ
-    rw [hd, norm_sub_rev Ψ ψ] at ht
-    linarith only [hsum, hn, ht]
   let D : ℕ := ⌊Real.exp (C₀ * ((L : ℝ) + 1) + w)⌋₊
   have hmps : IsOpenMPS (L * L) q D (fun x ↦ Ψ x) := by
     apply isOpenMPS_of_internal_cutMatrix_rank_le
@@ -273,7 +255,7 @@ theorem exists_snakeGridMPS_of_uniformAreaLaw (harea : PEPS.AreaLaw.UniformAreaL
     rw [Matrix.rank_submatrix]
     exact ((ManyBody.regionState_posSemidef (A k) Ω).rank_spectralProjectionGE_exp_le
       htrace (S k) w).trans (Real.exp_le_exp.mpr (by linarith only [hS k, hS]))
-  have hmpsχ : IsOpenMPS (L * L) q D (fun x ↦ χ x) := hmps.smul _
+  obtain ⟨χ, hχ, hmpsχ, hχerr⟩ := hmps.exists_norm_eq_one hψ hε1 hsum
   have hDbound : (D : ℝ) ≤ Real.exp (C * L) := by
     refine (Nat.floor_le (Real.exp_pos _).le).trans (Real.exp_le_exp.mpr ?_)
     have hy' : y = 2 * (L : ℝ) ^ 3 * b := by

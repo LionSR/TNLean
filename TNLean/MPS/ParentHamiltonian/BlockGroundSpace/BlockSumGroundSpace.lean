@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
-import QICLean.Algebra.Matrix.MatrixAux
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Algebra.Matrix.MatrixTracePairing
 import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Local spaces of block-diagonal tensors
@@ -20,6 +23,8 @@ the linear sum of the corresponding local spaces of its blocks.
   proof lines 1430--1434, where
   \(S=\bigoplus_j\mathcal G_L^{A^j}\).
 -/
+
+@[expose] public section
 
 open MPTensor
 

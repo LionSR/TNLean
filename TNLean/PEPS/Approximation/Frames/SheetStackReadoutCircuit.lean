@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Original.Density
-import QICLean.Circuit.Party.Original.Sequence
-import TNLean.PEPS.Approximation.Frames.SheetStack
+module
+
+public import QICLean.Circuit.Party.Original.Density
+public import TNLean.PEPS.Approximation.Frames.SheetStack
 
 /-!
 # The circuit of the final regrouping of the sheets
@@ -44,6 +45,8 @@ The value of the circuit on a vector is `EncodedFrame.op_readoutCircuit_mulVec`.
   one); the empty-outer convention, `05-frames.tex`, lines 67–69; private maps,
   `04-compression.tex`, lines 21–36 and 137–151.
 -/
+
+@[expose] public section
 
 noncomputable section
 

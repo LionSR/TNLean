@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Scales.FinalSharpErrorPower
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Scales.FinalSharpScalarBounds
+public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
 
 /-!
@@ -19,6 +23,7 @@ Source: OpenAI area-law manuscript, `08-scanner.tex`, lines 49, 358--359,
 and 839--865, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -30,11 +35,6 @@ noncomputable def finalSharpTransportThreshold (q : ℕ) (Cr ct : ℝ) : ℕ :=
   max finalSharpScaleThreshold
     ⌈Real.logRpowThreshold (32 * (1 + (2 * Cr + 3) ^ 2 * Real.log q) / ct) 1
       (-37497 / 50000) 0 4⌉₊
-
-/-- The final transport threshold is at least `2`. -/
-theorem two_le_finalSharpTransportThreshold (q : ℕ) (Cr ct : ℝ) :
-    2 ≤ finalSharpTransportThreshold q Cr ct :=
-  two_le_finalSharpScaleThreshold.trans (le_max_left _ _)
 
 /-- The final actual per-band weight satisfies the supplied positive transport threshold at
 every `n` from the explicit threshold `finalSharpTransportThreshold q Cr ct` on, with the
@@ -52,7 +52,6 @@ theorem finalSharp_transport_smallness_of_threshold_le
   intro L m K W a
   let Cd := 1 + (2 * Cr + 3) ^ 2 * Real.log q
   have hCd : 0 < Cd := by
-    have : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
     positivity
   obtain ⟨hK, ha, haUpper, _, _, _⟩ :=
     finalSharp_scale_bounds_of_finalSharpScaleThreshold_le ((le_max_left _ _).trans hthr)
@@ -75,20 +74,5 @@ theorem finalSharp_transport_smallness_of_threshold_le
         Real.log (n : ℝ) ^ 4) := by field_simp [hct.ne']
     _ ≤ ct * 1 := mul_le_mul_of_nonneg_left hsmalln hct.le
     _ = ct := mul_one _
-
-/-- The final actual per-band weight satisfies the supplied positive
-transport threshold, with the literal squared-logarithmic radius and both
-floor operations retained. No transport-smallness hypothesis is assumed. -/
-theorem exists_finalSharp_transport_smallness
-    {q : ℕ} (hq : 1 ≤ q) {Cr ct : ℝ} (hCr : 0 ≤ Cr) (hct : 0 < ct) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      let L := Nat.floor ((n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ)))
-      let m := Nat.floor ((n : ℝ) ^ (Exponents.scannerMu : ℝ))
-      let K := L / (8 * m)
-      let W := (n : ℝ) ^ (Exponents.scannerOmega : ℝ)
-      let a := W / (K : ℝ)
-      1 ≤ K ∧ 0 < a ∧ a * transportLogDimBound q (roundedLogRadius Cr n) ≤ ct :=
-  ⟨_, two_le_finalSharpTransportThreshold q Cr ct,
-    fun _ => finalSharp_transport_smallness_of_threshold_le hq hCr hct⟩
 
 end TNLean.PEPS.AreaLaw.Scan

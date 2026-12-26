@@ -3,12 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.MPS.Examples.PVBS.PVBS
+public import TNLean.MPS.Examples.Weyl.WeylWords
+public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
 import TNLean.MPS.Examples.Weyl.PeriodicKernel
 import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume
 import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorProjectorTransport
-import Mathlib.RingTheory.RootsOfUnity.Complex
 import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
-import TNLean.MPS.Tensor.Overlap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # A fixed interaction with an exceptional short-volume ground line
@@ -28,6 +36,8 @@ conclusion or to general site-dependent matrix product representations.
 Source context: SPWC10, arXiv:0909.5347, Theorem 5, main.tex lines 790--793,
 850--880; PGVWC07, MPSarchive.tex lines 663--671 and 2244--2265.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder
 open ManyBody.Interaction (translationInvariant)
@@ -193,7 +203,6 @@ theorem finrank_ker_sevenSectorHamiltonian {ζ q : ℂ}
     haveI : NeZero M := ⟨by omega⟩;
     Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin
       (translationInvariant M (sevenSectorInteraction ζ q)).hamiltonian)) = 1 := by
-  have : NeZero M := ⟨by omega⟩
   obtain ⟨v, hv, _, hker⟩ := exists_nonzero_ground_line_sevenSectorHamiltonian hζ hq M hM
   rw [hker]
   exact finrank_span_singleton hv
@@ -285,7 +294,7 @@ theorem exists_seven_site_interaction_without_short_fixed_ground :
     obtain ⟨v, hv, hzero, _⟩ :=
       exists_nonzero_ground_line_sevenSectorHamiltonian hζ hq.pow_eq_one M hM
     refine ⟨v, hv, ?_⟩
-    rw [ManyBody.Interaction.hamiltonian, map_sum] at hzero
+    rw [ManyBody.LocalInteraction.hamiltonian, map_sum] at hzero
     exact (WeightedPositiveKernel.apply_sum_eq_zero_iff
       (fun i : Fin M ↦ Matrix.isPositive_toEuclideanLin_iff.mpr (Matrix.nonneg_iff_posSemidef.mp
         (ManyBody.Interaction.translationInvariant_term_nonneg (Matrix.nonneg_iff_posSemidef.mpr

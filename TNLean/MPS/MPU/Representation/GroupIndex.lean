@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
 import TNLean.MPS.MPU.Index.CompositionIndex
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
-import TNLean.MPS.MPU.Index.RepresentativeIndex
 
 /-!
 # The MPU index of a finite-group representation
@@ -31,6 +33,8 @@ gives their product \(r\ell=d^2\). Thus \(r=\ell=d\).
 Source: arXiv:2502.20257, the simple injective representation at
 lines 1403--1407 and the finite-order remark at line 1547.
 -/
+
+@[expose] public section
 
 section
 

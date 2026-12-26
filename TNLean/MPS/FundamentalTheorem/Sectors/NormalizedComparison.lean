@@ -3,9 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
 import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
 import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
+import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
+import TNLean.MPS.FundamentalTheorem.Sectors.Presentation
+import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Comparison of normalized presentations by bases of normal tensors
@@ -30,6 +39,8 @@ copy weights; see
   349--361, 1155--1163, 1167--1199.
 * `docs/paper-gaps/cpsv16_cf_normalization_and_proportional_comparison.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

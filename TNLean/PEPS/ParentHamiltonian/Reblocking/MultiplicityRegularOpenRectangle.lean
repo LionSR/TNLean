@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
 
 /-!
 # Open networks and open rectangles for `L_G^{⊕ r}`
@@ -15,7 +17,7 @@ establishes the open-boundary geometry for **every faithful fixed point `U_r = L
 
 1. **Subgroup-orbit Gram and subspace factorization for connected open networks (`r ≥ 1`):**
    `multRegOpenNet_subgroup_gram_dim` (`dim Im · |H| = (|G| r)^{|B|}`) and
-   `multRegOpenNet_subspace_map` (`U(Im_f) = Im_c ⊗ span{Ω}`).
+   `multRegOpenNet_factorization` (`U(Im_f) = Im_c ⊗ span{Ω}`).
 2. **Open-boundary rectangles (`w, h ≥ 1`, `r ≥ 1`):**
    `multRegOpenRect_renorm`, `finrank_multRegOpenRectBoundaryImage`
    (`dim Im(Ψ^{open}) = |G|^{2(w+h)-1} r^{2(w+h)}`), and
@@ -27,6 +29,8 @@ Theorems 5.7, 5.9, and 6.9 (`Papers/1001.3807/paper_v3.tex`, lines 1515–1621, 
 See `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix InnerProductSpace ComplexOrder
@@ -162,31 +166,22 @@ theorem multRegOpenNet_subgroup_gram_dim [Fintype P]
          fun hb ↦ ⟨⟨rfl, k.property⟩, fun b ↦ by simpa [emb] using congrFun hb b⟩⟩ rfl rfl
     · exact fun q _ hq ↦ ite_eq_right fun ⟨⟨hcq, hkH⟩, _⟩ ↦
         hq (Finset.mem_image.mpr ⟨⟨q v₀, hkH⟩, Finset.mem_univ _, hcq.symm⟩)
-  have hfree (k : H) (β : B → G × Fin r) :
-      (fun b ↦ multRegAct (k : G) (β b)) = β ↔ k = 1 :=
-    ⟨fun h ↦ by
-      obtain ⟨b₀⟩ := ‹Nonempty B›
-      exact Subtype.ext (mul_right_cancel
-        (show (k : G) * (β b₀).1 = 1 * (β b₀).1 by
-          simpa [multRegAct] using congrArg Prod.fst (congrFun h b₀))),
-     fun hk ↦ funext fun b ↦ by simp [hk, multRegAct]⟩
+  have hfree {k₁ k₂ : H} (β : B → G × Fin r)
+      (h : (fun b ↦ multRegAct (k₁ : G) (β b)) = fun b ↦ multRegAct (k₂ : G) (β b)) : k₁ = k₂ := by
+    obtain ⟨b₀⟩ := ‹Nonempty B›
+    simpa [multRegAct] using congrArg Prod.fst (congrFun h b₀)
   have hnorm (β : B → G × Fin r) : ⟪v β, v β⟫_ℂ = (α : ℂ) := by
     rw [hgram, Finset.sum_eq_single (1 : H)]
     · simp [multRegAct]
-    · exact fun k _ hk ↦ ite_eq_right fun heq ↦ (hk ((hfree k β).mp heq.symm)).elim
+    · exact fun k _ hk ↦ ite_eq_right fun heq ↦
+        (hk (hfree β (heq.symm.trans (funext fun b ↦
+          (by simp [multRegAct] : β b = multRegAct ((1 : H) : G) (β b)))))).elim
     · exact fun h ↦ (h (Finset.mem_univ _)).elim
   have hinv (k : H) (β : B → G × Fin r) : v (fun b ↦ multRegAct (k : G) (β b)) = v β := by
     have hinner : ⟪v (fun b ↦ multRegAct (k : G) (β b)), v β⟫_ℂ = (α : ℂ) := by
       rw [hgram, Finset.sum_eq_single k]
       · simp
-      · exact fun k' _ hk' ↦ ite_eq_right fun heq ↦ (hk' (inv_mul_eq_one.mp
-          ((hfree (k⁻¹ * k') β).mp (funext fun b ↦ by
-            have hb := congrFun heq b
-            exact Prod.ext (by
-              have h1 := congrArg Prod.fst hb
-              simpa only [multRegAct, Subgroup.coe_mul, InvMemClass.coe_inv, mul_assoc,
-                inv_mul_cancel_left] using
-                congrArg ((k : G)⁻¹ * ·) h1.symm) rfl))).symm).elim
+      · exact fun k' _ hk' ↦ ite_eq_right fun heq ↦ (hk' (hfree β heq).symm).elim
       · exact fun h ↦ (h (Finset.mem_univ _)).elim
     exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp <| by
       rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ), inner_sub_left, inner_sub_right,
@@ -235,44 +230,59 @@ theorem multRegOpenNet_subgroup_gram_dim [Fintype P]
         have hmk : Quotient.mk s (fun b ↦ multRegAct (k : G) (q.out b)) = q :=
           (Quotient.sound (s := s) ⟨k, rfl⟩).trans (Quotient.out_eq q)
         have hk := hkey (fun b ↦ multRegAct (k : G) (q.out b)); rw [hmk] at hk
-        exact Prod.ext hmk (inv_mul_eq_one.mp ((hfree (k⁻¹ * key _) q.out).mp (funext fun b ↦ by
-          have hb := congrFun hk b
-          exact Prod.ext (by
-            have h1 := congrArg Prod.fst hb
-            simpa [multRegAct, Subgroup.coe_mul, Subgroup.coe_inv, mul_assoc] using
-              congrArg ((k : G)⁻¹ * ·) h1) rfl))).symm, hkey⟩
+        exact Prod.ext hmk (hfree _ hk), hkey⟩
     rw [← Fintype.card_prod, Fintype.card_congr E, Fintype.card_fun, Fintype.card_prod,
       Fintype.card_fin]
   exact ⟨fun β h0 ↦ (Complex.ofReal_ne_zero.mpr hα.ne') (by simpa [v, h0] using (hnorm β).symm),
     fun k hk β ↦ hinv ⟨k, hk⟩ β, by
     rw [hspan, finrank_span_eq_card hortho.linearIndependent, hcard]⟩
 
-omit [Fintype G] [NeZero r] in
-/-- Image of the fine boundary span under a factorizing ambient unitary equals the tensor product
-of the coarse boundary span and the ancilla span for any `r ≥ 1`. SCP10, Obs. 6.5–6.6. -/
-theorem multRegOpenNet_subspace_map {B ι κ γ : Type*} [Fintype ι] [Fintype κ] [Fintype γ]
+omit [NeZero r] in
+/-- **Consequences of a factorizing renormalization step.** Let a unitary `U` send every fine
+boundary state to a positive multiple of a coarse boundary state times an ancilla state labelled
+by the boundary surplus. Then the normalized states, all superpositions and the whole boundary
+image factorize in the same way, and the surplus is invariant under `G`.
+Source: SCP10, Observations 6.5–6.6. -/
+theorem multRegOpenNet_factorization {B FB ι κ γ : Type*} [Fintype B] [DecidableEq B]
+    [Fintype ι] [Fintype κ] [Fintype γ] (eB : B × Fin 2 ≃ FB)
     (U : EuclideanSpace ℂ γ ≃ₗᵢ[ℂ] EuclideanSpace ℂ (ι × κ))
-    (ψf : (B → (G × Fin r) × (G × Fin r)) → EuclideanSpace ℂ γ)
-    (ψc : (B → G × Fin r) → EuclideanSpace ℂ ι) (Ω : (B → G × Fin r) → EuclideanSpace ℂ κ)
-    {R : ℝ} (hR : 0 < R)
-    (hstep : ∀ β, U (ψf β) = (R : ℂ) •
+    (ψf : (FB → G × Fin r) → EuclideanSpace ℂ γ) (ψc : (B → G × Fin r) → EuclideanSpace ℂ ι)
+    (Ω : (B → G × Fin r) → EuclideanSpace ℂ κ) {R : ℝ} (hR : 0 < R) (hΩ : ∀ δ, ‖Ω δ‖ = 1)
+    (hf : ∀ β, ψf β ≠ 0) (hc : ∀ β, ψc β ≠ 0)
+    (hstep : ∀ β, U (ψf (multRegSplitBoundary eB β)) = (R : ℂ) •
       physicalStateProduct (ψc (Prod.fst ∘ β)) (Ω (multRegBoundarySurplus β))) :
-    Submodule.map U.toLinearMap (Submodule.span ℂ (Set.range ψf)) =
-      physicalSubspaceProduct (Submodule.span ℂ (Set.range ψc))
-        (Submodule.span ℂ (Set.range Ω)) := by
-  rw [Submodule.map_span, ← Set.range_comp, physicalSubspaceProduct_span_range]
-  refine le_antisymm (Submodule.span_le.mpr fun _ ⟨β, hβ⟩ ↦ hβ ▸ ?_)
-    (Submodule.span_le.mpr fun _ ⟨⟨β₁, δ⟩, h⟩ ↦ h ▸ ?_)
-  · change U (ψf β) ∈ _; rw [hstep β]
-    exact Submodule.smul_mem _ _ (Submodule.subset_span
-      ⟨(Prod.fst ∘ β, multRegBoundarySurplus β), rfl⟩)
-  · change physicalStateProduct (ψc β₁) (Ω δ) ∈ _
-    let β : B → (G × Fin r) × (G × Fin r) := fun b ↦ (β₁ b, ((β₁ b).1 * (δ b).1, (δ b).2))
-    rw [show physicalStateProduct (ψc β₁) (Ω δ) = (R : ℂ)⁻¹ • U (ψf β) by
-      rw [hstep β, show Prod.fst ∘ β = β₁ from rfl,
-        show multRegBoundarySurplus β = δ from funext fun b ↦ by simp [multRegBoundarySurplus, β],
-        smul_smul, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hR.ne'), one_smul]]
-    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨β, rfl⟩)
+    let Imf := Submodule.span ℂ (Set.range ψf)
+    let Imc := Submodule.span ℂ (Set.range ψc)
+    let Lanc := Submodule.span ℂ (Set.range Ω)
+    (∀ β : B → (G × Fin r) × (G × Fin r),
+      let φf := ψf (multRegSplitBoundary eB β)
+      let φc := ψc (Prod.fst ∘ β)
+      let δ := multRegBoundarySurplus β
+      φf ≠ 0 ∧ φc ≠ 0 ∧ U φf = (R : ℂ) • physicalStateProduct φc (Ω δ) ∧
+        U.symm (physicalStateProduct φc (Ω δ)) = (R : ℂ)⁻¹ • φf ∧
+        U ((‖φf‖ : ℂ)⁻¹ • φf) = physicalStateProduct ((‖φc‖ : ℂ)⁻¹ • φc) (Ω δ) ∧
+        U.symm (physicalStateProduct ((‖φc‖ : ℂ)⁻¹ • φc) (Ω δ)) = (‖φf‖ : ℂ)⁻¹ • φf ∧
+        ∀ g : G, multRegBoundarySurplus (fun b ↦ multRegPairAct g (β b)) = δ) ∧
+      (∀ z : (B → (G × Fin r) × (G × Fin r)) → ℂ,
+        U (∑ β, z β • ψf (multRegSplitBoundary eB β)) =
+          (R : ℂ) • ∑ β, z β • physicalStateProduct (ψc (Prod.fst ∘ β))
+            (Ω (multRegBoundarySurplus β))) ∧
+      Submodule.map U.toLinearMap Imf = physicalSubspaceProduct Imc Lanc ∧
+      (∃ Φ : Imf ≃ₗᵢ[ℂ] physicalSubspaceProduct Imc Lanc, ∀ x : Imf, (Φ x).val = U x.val) ∧
+      Module.finrank ℂ Imf = Module.finrank ℂ Imc * Module.finrank ℂ Lanc := by
+  have hs : Function.Surjective (multRegSplitBoundary (G := G) (r := r) eB) := fun βf ↦
+    ⟨fun e ↦ (βf (eB (e, 0)), βf (eB (e, 1))), funext fun b ↦ by
+      obtain ⟨⟨e, k⟩, rfl⟩ := eB.surjective b
+      fin_cases k <;> simp [multRegSplitBoundary]⟩
+  have hp : Function.Surjective fun β : B → (G × Fin r) × (G × Fin r) ↦
+      (Prod.fst ∘ β, multRegBoundarySurplus β) := fun ⟨β₁, δ⟩ ↦
+    ⟨fun b ↦ (β₁ b, ((β₁ b).1 * (δ b).1, (δ b).2)), Prod.ext rfl <| funext fun b ↦ by
+      simp [multRegBoundarySurplus]⟩
+  obtain ⟨hstate, h⟩ := physicalStateProduct_factorization_of_step U ψf ψc Ω hs hp hR hΩ hstep
+  refine ⟨fun β ↦ ?_, h⟩
+  obtain ⟨hinv, hnorm, hninv⟩ := hstate β
+  exact ⟨hf _, hc _, hstep β, hinv, hnorm, hninv, fun g ↦ funext fun e ↦ Prod.ext
+    (by simp [multRegBoundarySurplus, multRegPairAct, multRegAct, mul_inv_rev, mul_assoc]) rfl⟩
 
 /-- Deterministic open-rectangle `2 × 2` ambient unitary renormalization for `L_G^{⊕ r}`
 (`w, h ≥ 1`, `r ≥ 1`). Source: SCP10, Observations 6.5–6.6. -/
@@ -435,47 +445,17 @@ theorem exists_multRegTwoByTwoAmbientUnitary_openRect [Fintype P] [DecidableEq P
     (V := OpenRectVertex w h) (E := OpenRectInteriorBond w h) hc
   obtain ⟨hne_c, _, hdim_c⟩ := multRegOpenRect_gram_and_dim w h a ha
   obtain ⟨hne_f, _, hdim_f⟩ := multRegOpenRect_gram_and_dim (w * 2) (h * 2) a ha
-  have hstep (β) := multRegOpenRect_renorm (w := w) (h := h) a ι c Uloc hU β
-  have hrange : Set.range (fun β ↦ multRegOpenNetState (openRectLegEquiv (w * 2) (h * 2))
-        (fun _ ↦ 1) a (multRegSplitBoundary (openRectFineBoundaryEquiv w h) β)) =
-      Set.range (multRegOpenNetState (openRectLegEquiv (w * 2) (h * 2)) (fun _ ↦ 1) a) := by
-    ext ψ; refine ⟨fun ⟨β, hβ⟩ ↦ ⟨_, hβ⟩, fun ⟨βf, hβf⟩ ↦ ⟨fun e ↦
-      (βf (openRectFineBoundaryEquiv w h (e, 0)), βf (openRectFineBoundaryEquiv w h (e, 1))), ?_⟩⟩
-    rw [← hβf]; dsimp only; congr 1; funext b
-    obtain ⟨⟨e, k⟩, rfl⟩ := (openRectFineBoundaryEquiv w h).surjective b
-    fin_cases k <;> simp [multRegSplitBoundary]
-  have hmap : Submodule.map (openNetRenormUnitary (openRectTilingEquiv w h) Uloc).toLinearMap
-        (multRegOpenRectBoundaryImage (w * 2) (h * 2) a) =
-      physicalSubspaceProduct (multRegOpenRectBoundaryImage w h a)
-        (Submodule.span ℂ
-          (Set.range (multRegOpenNetEmbeddedAncilla (openRectLegEquiv w h) ι))) := by
-    rw [multRegOpenRectBoundaryImage, ← hrange]
-    exact multRegOpenNet_subspace_map _ _ _ _ hRpos hstep
-  refine ⟨c, hc, ι, Uloc,
+  obtain ⟨hstate, hsum, hmap, hΦ, hdim⟩ := multRegOpenNet_factorization
+    (openRectFineBoundaryEquiv w h) (openNetRenormUnitary (openRectTilingEquiv w h) Uloc)
+    _ _ _ hRpos hOR.1 hne_f hne_c (multRegOpenRect_renorm (w := w) (h := h) a ι c Uloc hU)
+  exact ⟨c, hc, ι, Uloc,
     ⟨by simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp hUamb,
      by simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hUamb⟩,
-    hOR, fun β ↦ ?_, fun z ↦ ?_, hmap,
-    ⟨submoduleIsometryEquiv (openNetRenormUnitary (openRectTilingEquiv w h) Uloc) _ _ hmap,
-      fun _ ↦ rfl⟩,
+    hOR, hstate, hsum, hmap, hΦ,
     by simpa only [show 2 * (w * 2 + h * 2) = 4 * (w + h) by omega] using hdim_f, hdim_c,
     by rw [finrank_span_eq_card hOR.linearIndependent, Fintype.card_fun, Fintype.card_prod,
         Fintype.card_fin]; congr 1; simp only [Fintype.card_sum, Fintype.card_fin]; omega,
-    by rw [(submoduleIsometryEquiv (openNetRenormUnitary (openRectTilingEquiv w h) Uloc)
-        _ _ hmap).toLinearEquiv.finrank_eq, finrank_physicalSubspaceProduct]⟩
-  · have hfwd := hstep β
-    have hnorm := LinearIsometry.normalized_physicalStateProduct
-      (openNetRenormUnitary (openRectTilingEquiv w h) Uloc).toLinearIsometry _ _ _ hRpos
-      (hOR.1 _) hfwd
-    refine ⟨hne_f _, hne_c _, hfwd,
-      (openNetRenormUnitary (openRectTilingEquiv w h) Uloc).injective ?_, hnorm,
-      (openNetRenormUnitary (openRectTilingEquiv w h) Uloc).injective ?_,
-      fun g ↦ funext fun e ↦ Prod.ext (by simp [multRegBoundarySurplus, multRegPairAct,
-        multRegAct, mul_inv_rev, mul_assoc]) rfl⟩
-    · rw [LinearIsometryEquiv.apply_symm_apply, map_smul, hfwd, smul_smul,
-        inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]
-    · rw [LinearIsometryEquiv.apply_symm_apply]; exact hnorm.symm
-  · rw [map_sum, Finset.smul_sum]
-    exact Finset.sum_congr rfl fun β _ ↦ by rw [map_smul, hstep β, smul_comm]
+    hdim⟩
 
 end MultiplicityRegularOpenAndCylinder
 end TNLean.PEPS

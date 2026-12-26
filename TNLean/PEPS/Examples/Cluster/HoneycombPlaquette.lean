@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.Cluster.HoneycombCluster
+module
+
+public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
 
 /-! Edgewise contraction of six graph-state bonds with six outgoing legs.
 The edge lists are parameters: identifying them with all the incidences of a
 honeycomb face is a separate geometric step. -/
+
+@[expose] public section
 
 open scoped BigOperators
 open ManyBody (Edge)
@@ -44,27 +48,3 @@ theorem sixBondContraction_factor (inner outer : Fin 6 → Edge G)
   simp [graphStateLeg, h]
 
 end TNLean.PEPS
-
-namespace TNLean.PEPS.HoneycombFace
-
-private instance : Fact (1 < 6) := ⟨by decide⟩
-private instance : Fact (1 < 4) := ⟨by decide⟩
-
-/-- Site type of the concrete `6 × 4` brick-wall honeycomb torus. -/
-abbrev Site := TorusVertex 6 4
-
-/-- The brick-wall honeycomb graph on the concrete `6 × 4` torus. -/
-abbrev graph := honeycombGraph 6 4
-
-/-- Counterclockwise boundary, starting at the lower left corner. -/
-def vertex : Fin 6 → Site := ![(0,0), (1,0), (2,0), (2,1), (1,1), (0,1)]
-
-/-- Endpoint outside the face, in the same cyclic order. -/
-def exterior : Fin 6 → Site := ![(5,0), (1,3), (3,0), (3,1), (1,2), (5,1)]
-
-/-- Orient an adjacent pair of torus sites as an undirected bond of `graph`. -/
-def bond (a b : Site) (h : graph.Adj a b) : Edge graph :=
-  if hab : a < b then ⟨(a,b), hab, h⟩
-  else ⟨(b,a), lt_of_le_of_ne (le_of_not_gt hab) (Ne.symm h.ne), h.symm⟩
-
-end TNLean.PEPS.HoneycombFace

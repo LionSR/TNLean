@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.SpinCover.Basic
+module
+
+public import QICLean.Algebra.SpinCover.Basic
+public import TNLean.MPS.Transfer.Primitivity.Definitions
 import QICLean.Entropy.Relative.PauliDissipation
 import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Transfer.Primitivity.Definitions
-import TNLean.MPS.Tensor
 
 /-!
 # The three-Pauli channel has different primitivity and matrix-span indices
@@ -36,13 +37,16 @@ Thus its primitivity index is one and its full-Kraus-rank index is two.
   `Papers/0909.5347/main.tex`, lines 496–499.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-private def pauliNormalization : ℂ := ((Real.sqrt 3 : ℝ) : ℂ)⁻¹
+/-- The factor `1 / √3` of the Pauli Kraus operators. -/
+def pauliNormalization : ℂ := ((Real.sqrt 3 : ℝ) : ℂ)⁻¹
 
 private theorem pauliNormalization_ne_zero : pauliNormalization ≠ 0 :=
   inv_ne_zero (Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by norm_num)))

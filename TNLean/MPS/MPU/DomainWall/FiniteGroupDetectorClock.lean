@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorSpatial
-import QICLean.Channel.Twirl.ComplementaryWeylTwirl
+module
+
+public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorSpatial
+public import QICLean.Channel.Twirl.ComplementaryWeylTwirl
 
 /-!
 # Clock and shift instance of the spatial endpoint obstruction
@@ -18,6 +20,8 @@ The interval word and its ordering are those of the endpoint audit of
 arXiv:2405.00439, Section V, `detectG`, lines 2108–2117. These results concern
 that explicitly chosen interval family, not a canonical truncation assertion.
 -/
+
+@[expose] public section
 
 open Matrix
 

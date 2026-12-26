@@ -3,15 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Equivalence.Equivalence
-import TNLean.MPS.MPU.Equivalence.IndexClassification
-import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
-import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
+module
+
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
 import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
 import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
-import TNLean.MPS.MPU.Index.Index
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
 import TNLean.MPS.MPU.Symmetry.Phases.ContinuousStandardFormPath
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+import TNLean.MPS.MPU.StandardForm.VirtualGaugePath
+import TNLean.MPS.MPU.Equivalence.EquivalenceIndex
 
 /-!
 # The symmetry-preserving standard-form path criterion
@@ -63,7 +68,11 @@ at positive chain lengths. See
   a symmetric path, as supplied by Corollary `coruvSF`.
 * `MPOTensor.exists_gate_path_of_strictlyEquivalentUnderSymmetry`: the forward
   direction after blocking.
+* `MPOTensor.exists_strictlyEquivalentUnderSymmetry_blockOp_iff_exists_gate_path`: the criterion,
+  with a common blocking on both sides.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -435,5 +444,118 @@ theorem exists_gate_path_of_strictlyEquivalentUnderSymmetry
   obtain ⟨S₁, S₂, hu', hv', hinv⟩ := gatePath_of_symmetricPath hpos h₁ h₂ hs₁ hs₂
     γ.continuous hMPU (fun p ↦ (hγmem p).2) hγ₀ hγ₁ hk (fun {_ _} ↦ hind) hsf
   exact ⟨k, hk, ℓ, r, u, v, hu, hv, hu', hv', S₁, S₂, hinv⟩
+
+/-- Relabelling the letters of a two-site standard form by `e` relabels the physical legs of the
+two gates and of the two half factors. -/
+def TwoSiteStandardFormData.reindexPhysical [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+    (e : β ≃ α) {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData W u v) :
+    TwoSiteStandardFormData
+      (MPOTensor.reindexPhysical (Equiv.arrowCongr (Equiv.refl (Fin 2)) e) W)
+      (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr e e).symm u)
+      (Matrix.reindex (Equiv.prodCongr e e).symm (Equiv.refl _) v) where
+  phys_nonempty := S.phys_nonempty.map e.symm
+  bond_pos := S.bond_pos
+  left_pos := S.left_pos
+  right_pos := S.right_pos
+  X₁ := fun ic s ↦ S.X₁ (e ic.1, ic.2) s
+  X₂ := fun ai t ↦ S.X₂ (ai.1, e ai.2) t
+  u_unitary := S.u_unitary.reindex _ _ _
+  v_unitary := S.v_unitary.reindex _ _ _
+  v_apply i₁ i₂ s t := S.v_apply (e i₁) (e i₂) s t
+  W_apply i j a c := S.W_apply (fun n ↦ e (i n)) (fun n ↦ e (j n)) a c
+
+/-- **The symmetry path criterion.** Let `𝒰₁, 𝒰₂` be simple tensors in canonical form II and let
+`S` be a symmetry imposed at positive lengths. The blocks of `m` sites of `𝒰₁` and `𝒰₂` are
+strictly equivalent under `S` for some `m ≥ 1` if and only if, for some `k ≥ 1`, there are
+continuous families of unitary gates `u(p), v(p)` on blocks of `k` sites that are standard-form
+gates of `𝒰₁` at `p = 0` and of `𝒰₂` at `p = 1` and generate MPUs invariant under `S`.
+
+The source states the equivalence without blocking. A path of MPUs may have an interaction range
+that grows along the path, so the gates exist only for longer blocks; without blocking the
+"only if" direction is false (`not_exists_unblocked_gate_path_rangeThreePathSymmetry`).
+
+Source: arXiv:1703.09188, Lemma `lem:equivalent-symmetry`, lines 1369--1379, with Corollary
+`coruvSF` (lines 869--884); see
+`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`. -/
+theorem exists_strictlyEquivalentUnderSymmetry_blockOp_iff_exists_gate_path
+    [Fintype α] [DecidableEq α]
+    {S : FiniteChainOperatorSymmetry α} (hpos : ∀ N ∈ S.applicable, 0 < N)
+    {𝒰₁ : MPTensor (α × α) (Fin D₁)} {𝒰₂ : MPTensor (α × α) (Fin D₂)}
+    (h₁ : IsMPUCanonicalFormII 𝒰₁) (h₂ : IsMPUCanonicalFormII 𝒰₂)
+    (hs₁ : IsMPUSimple 𝒰₁) (hs₂ : IsMPUSimple 𝒰₂) :
+    (∃ m : ℕ, 0 < m ∧ StrictlyEquivalentUnderSymmetry (S.block m)
+      (𝒰₁.blockOp m) (𝒰₂.blockOp m) (Equiv.refl _)) ↔
+    ∃ k : ℕ, 0 < k ∧ ∃ (ℓ r : ℕ)
+      (u : unitInterval → Matrix (Fin ℓ × Fin r) ((Fin k → α) × (Fin k → α)) ℂ)
+      (v : unitInterval → Matrix ((Fin k → α) × (Fin k → α)) (Fin r × Fin ℓ) ℂ),
+      Continuous u ∧ Continuous v ∧
+      (∀ p, (u p).IsUnitaryBetween) ∧ (∀ p, (v p).IsUnitaryBetween) ∧
+      Nonempty (TwoSiteStandardFormData ((𝒰₁.blockOp k).blockOp 2) (u 0) (v 0)) ∧
+      Nonempty (TwoSiteStandardFormData ((𝒰₂.blockOp k).blockOp 2) (u 1) (v 1)) ∧
+      ∀ p, IsInvariantUnderSymmetry (S.block (2 * k))
+        (reindexPhysical (twoSiteDirectBlockEquiv α k)
+          (standardFormTensorOfGates (u p) (v p))) := by
+  constructor
+  · rintro ⟨m, hm, h⟩
+    obtain ⟨k, hk, ℓ, r, u, v, hu, hv, hu', hv', ⟨S₁⟩, ⟨S₂⟩, hinv⟩ :=
+      exists_gate_path_of_strictlyEquivalentUnderSymmetry
+        (fun N hN ↦ Nat.pos_of_mul_pos_right (hpos _ hN))
+        (h₁.blockOp m hm) (h₂.blockOp m hm) (hs₁.blockOp m hm) (hs₂.blockOp m hm) h
+    let e : (Fin (m * k) → α) ≃ (Fin k → Fin m → α) := MPSTensor.nestedBlockEquiv α rfl
+    have hblock : ∀ {D₀ : ℕ} (U : MPTensor (α × α) (Fin D₀)),
+        reindexPhysical (Equiv.arrowCongr (Equiv.refl (Fin 2)) e)
+          (((U.blockOp m).blockOp k).blockOp 2) = (U.blockOp (m * k)).blockOp 2 := by
+      intro D₀ U
+      rw [← reindexPhysical_nestedBlockEquiv_blockOp_blockOp U (rfl : m * k = m * k),
+        blockOp_reindexPhysical]
+    refine ⟨m * k, Nat.mul_pos hm hk, ℓ, r,
+      fun p ↦ Matrix.reindex (Equiv.refl _) (Equiv.prodCongr e e).symm (u p),
+      fun p ↦ Matrix.reindex (Equiv.prodCongr e e).symm (Equiv.refl _) (v p),
+      hu.matrix_submatrix _ _, hv.matrix_submatrix _ _,
+      fun p ↦ (hu' p).reindex _ _ _, fun p ↦ (hv' p).reindex _ _ _,
+      ⟨hblock 𝒰₁ ▸ S₁.reindexPhysical e⟩, ⟨hblock 𝒰₂ ▸ S₂.reindexPhysical e⟩, fun p ↦ ?_⟩
+    have : Nonempty α := h₁.nonempty_phys
+    have : NeZero ℓ := ⟨S₁.left_pos.ne'⟩
+    have : NeZero r := ⟨S₁.right_pos.ne'⟩
+    have hlen : 2 * (m * k) = m * (2 * k) := by ring
+    -- Reading `2mk` letters as two blocks of `k` words of `m` letters, in either order.
+    have hcfg : ((MPSTensor.nestedBlockEquiv α hlen).trans
+          (twoSiteDirectBlockEquiv (Fin m → α) k)) =
+        (twoSiteDirectBlockEquiv α (m * k)).trans
+          (Equiv.arrowCongr (Equiv.refl (Fin 2)) e) := by
+      ext σ a j t
+      refine congrArg σ (Fin.ext ?_)
+      change t.val + m * (j.val + k * a.val) = t.val + m * j.val + m * k * a.val
+      ring
+    have hinv' := (hinv p).reindex (MPSTensor.nestedBlockEquiv α hlen)
+    rw [S.block_block_reindex_nestedBlockEquiv] at hinv'
+    let G := standardFormTensorOfGatesData (u p) (v p) (hu' p) (hv' p)
+    let G' := standardFormTensorOfGatesData
+      (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr e e).symm (u p))
+      (Matrix.reindex (Equiv.prodCongr e e).symm (Equiv.refl _) (v p))
+      ((hu' p).reindex _ _ _) ((hv' p).reindex _ _ _)
+    intro N hN
+    have hN0 : 0 < N := Nat.pos_of_mul_pos_right (hpos _ hN)
+    have hmpo : mpo (reindexPhysical (twoSiteDirectBlockEquiv α (m * k))
+        (standardFormTensorOfGates
+          (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr e e).symm (u p))
+          (Matrix.reindex (Equiv.prodCongr e e).symm (Equiv.refl _) (v p)))) N =
+        mpo (reindexPhysical (MPSTensor.nestedBlockEquiv α hlen)
+          (reindexPhysical (twoSiteDirectBlockEquiv (Fin m → α) k)
+            (standardFormTensorOfGates (u p) (v p)))) N := by
+      rw [mpo_reindexPhysical, G'.mpo_eq_of_same_gates (G.reindexPhysical e) N hN0,
+        ← mpo_reindexPhysical]
+      congr 1
+      funext ⟨σ, τ⟩
+      have h := fun σ ↦ (congrArg (· σ) hcfg).symm
+      simp only [Equiv.trans_apply] at h
+      simp only [reindexPhysical, h]
+    rw [hmpo]
+    exact hinv' hN
+  · rintro ⟨k, hk, ℓ, r, u, v, hu, hv, hu', hv', ⟨S₁⟩, ⟨S₂⟩, hinv⟩
+    exact ⟨2 * k, by omega, strictlyEquivalentUnderSymmetry_blockOp_of_gate_path hpos h₁ h₂ hk
+      u v hu hv hu' hv' S₁ S₂ hinv⟩
 
 end MPOTensor

@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.Weyl.WeylWords
+public import QICLean.Kraus.Injectivity
 import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Examples.Weyl.WeylWords
-import QICLean.Kraus.Injectivity
-import TNLean.MPS.Examples.Weyl.LetterRelations
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+import QICLean.Channel.Twirl.WeylTwirl
 
 /-!
 # The degree-eight span and the degree-seven trace obstruction
@@ -20,20 +21,9 @@ no all-volume Hamiltonian kernel claim is made here.
 
 Source context: SPWC10, arXiv:0909.5347, Theorem 5, main.tex lines 850--880.
 See `docs/audits/2026-10-29_weyl_short_volume_candidate.md`.
-
-## Long-window intersections for the fifth-root Weyl tensor
-
-When the shared interior has at least eight sites, its word span
-is full. Existing trace-pairing reconstruction therefore gives the
-one-step intersection, using the inverse of the first physical
-letter. No intersection property is supplied as a hypothesis.
-
-The exceptional overlaps producing eight and nine sites are not covered
-here. Source context: SPWC10, arXiv:0909.5347, Theorem 5, main.tex lines
-850--880; see `docs/audits/2026-10-29_weyl_short_volume_candidate.md`.
 -/
 
-section
+@[expose] public section
 
 open Matrix
 open scoped BigOperators
@@ -103,7 +93,7 @@ at least eight. -/
 theorem chargedWeyl_mem_wordSpan {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 5)
     (n : ℕ) (hn : 8 ≤ n) (u v : ZMod 5) :
     chargedWeyl ζ u v ∈ Kraus.wordSpan (threeLetterTensor ζ) n := by
-  obtain ⟨w, hw, hcharge⟩ := exists_word_of_eight_le_of_charge n hn u v
+  obtain ⟨w, hw, hcharge⟩ := exists_word_of_eight_le_of_charge n hn (u, v)
   have hmem := Kraus.evalWord_mem_wordSpan (threeLetterTensor ζ) w
   rw [hw, evalWord_threeLetterTensor hζ.pow_eq_one, hcharge] at hmem
   have heq : chargedWeyl ζ u v = (rootCharacter ζ (wordPhase w))⁻¹ •
@@ -145,51 +135,12 @@ theorem exists_trace_evalWord_ne_zero_of_eight_le {ζ : ℂ} (hζ : IsPrimitiveR
     (n : ℕ) (hn : 8 ≤ n) :
     ∃ w : List (Fin 3), w.length = n ∧
       (Kraus.evalWord (threeLetterTensor ζ) w).trace ≠ 0 := by
-  obtain ⟨a, b, c, hdegree, hab, hbc⟩ := exists_central_counts_of_eight_le n hn
-  refine ⟨sortedWord a b c, by simpa using hdegree, ?_⟩
-  have hcharge : wordCharge (sortedWord a b c) = 0 := by
-    rw [wordCharge_sortedWord]
-    exact (countCharge_eq_zero_iff a b c).mpr ⟨hab, hbc⟩
+  obtain ⟨w, hw, hcharge⟩ := exists_word_of_eight_le_of_charge n hn 0
+  refine ⟨w, hw, ?_⟩
   rw [evalWord_threeLetterTensor hζ.pow_eq_one, hcharge, Prod.fst_zero, Prod.snd_zero,
     chargedWeyl_zero]
-  change (rootCharacter ζ (wordPhase (sortedWord a b c)) •
-    (1 : Matrix (ZMod 5) (ZMod 5) ℂ)).trace ≠ 0
+  change (rootCharacter ζ (wordPhase w) • (1 : Matrix (ZMod 5) (ZMod 5) ℂ)).trace ≠ 0
   rw [Matrix.trace_smul, Matrix.trace_one, ZMod.card, smul_eq_mul]
   exact mul_ne_zero (rootCharacter_ne_zero hζ _) (by norm_num)
 
 end MPSTensor.ShortMomentum
-
-end
-
-section
-
-open scoped BigOperators
-
-namespace MPSTensor.ShortMomentum
-
-/-- The one-step intersection once the common interior has at
-least eight sites. -/
-theorem groundSpace_intersection_threeLetterTensor_of_eight_le {ζ : ℂ}
-    (hζ : IsPrimitiveRoot ζ 5) {K : ℕ} (hK : 8 ≤ K)
-    {ψ : NSiteSpace (Fin 3) (K + 2)}
-    (hLeft : InLeftGround (threeLetterTensor ζ) (K + 1) ψ)
-    (hRight : InRightGround (threeLetterTensor ζ) (K + 1) ψ) :
-    ψ ∈ groundSpace (threeLetterTensor ζ) (K + 2) := by
-  classical
-  choose Y hY using fun i ↦ LinearMap.mem_range.mp (hRight i)
-  choose Z hZ using fun j ↦ LinearMap.mem_range.mp (hLeft j)
-  refine mem_groundSpace_succ_of_intertwine (Z := Z)
-    (fun j : Fin 3 ↦ if j = 0 then threeLetterTensor ζ 0 ^ 4 else 0) ?_
-    (fun i ↦ (hY i).symm) ?_
-  · simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    rw [← pow_succ]
-    exact threeLetterTensor_pow_five hζ.pow_eq_one 0
-  · intro i j
-    apply groundSpaceMap_injective_of_wordSpan_eq_top
-      (isNBlkInjective_threeLetterTensor_of_eight_le hζ K hK)
-    exact groundSpaceMap_mul_eq_of_restrict (fun i ↦ (hY i).symm)
-      (fun j ↦ (hZ j).symm) i j
-
-end MPSTensor.ShortMomentum
-
-end

@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStarModel
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairChildStarStep
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Isolated stars and contacts of the actual repair stages
@@ -26,6 +31,8 @@ September 24, 2026, Section 11, replacement instructions, lines 393–417, and
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Written from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -183,13 +190,8 @@ theorem RepairMetricHypotheses.isIsolatedStar_succ (ha₀ : a₀ ≤ 1 / 4) (j :
   subst hσ
   change IsIsolatedStar (𝔇 (j + 1)).current (𝔇 (j + 1)).color
     (v + d • repairChildOffset e) (a₀ * d)
-  have hball : ∀ x ∈ Metric.ball (v + d • repairChildOffset e) (d / 2), dist x v < 2 * d := by
-    intro x hx
-    rw [Metric.mem_ball] at hx
-    have h1 : dist (v + d • repairChildOffset e) v ≤ d := by
-      rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hd.le]
-      exact mul_le_of_le_one_right hd.le (norm_repairChildOffset_le e)
-    linarith [dist_triangle x (v + d • repairChildOffset e) v]
+  have hball : ∀ x ∈ Metric.ball (v + d • repairChildOffset e) (d / 2), dist x v < 2 * d :=
+    fun x hx ↦ (dist_lt_of_mem_ball_repairChild hd e hx).trans (by linarith)
   refine isIsolatedStar_repairChild (by linarith) hcl hint hcol (𝔇 (j + 1)).current
     (𝔇 (j + 1)).color (fun i ↦ (Sum.inl i : (𝔇 (j + 1)).regionIndex))
     (fun H ↦ (Sum.inr (⟨j + 1, rfl⟩, ⟨⟨p, hp⟩, H⟩) : (𝔇 (j + 1)).regionIndex))

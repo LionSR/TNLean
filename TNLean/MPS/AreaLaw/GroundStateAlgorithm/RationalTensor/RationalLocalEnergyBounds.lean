@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalLocalEnergyCost
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBounds
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalAccumulationBounds
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalLocalEnergyCost
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalCodeHeights
 
 /-!
 # Denominators and norms in rational local-energy evaluation
@@ -22,6 +26,8 @@ rational coordinates stored at every accumulation prefix.
 - LVV, arXiv:1307.5143, Claim 2.7: matrix elements for boundary minimization.
 - Nature Physics 11 (2015), 566–569, supplementary information.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

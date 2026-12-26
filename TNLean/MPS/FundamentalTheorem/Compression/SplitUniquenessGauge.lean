@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.SplitUniqueness
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.SplitUniqueness
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The multiplicity gauge of split multi-block reductions
@@ -46,9 +50,6 @@ equality is needed.
 
 ## Main statements
 
-* `MPSTensor.MultiBlockCompression.blockEntry_eq_zero_of_mem_gaugeClass_of_notMem`,
-  `MPSTensor.MultiBlockCompression.blockEntry_eq_zero_of_notMem_gaugeClass_of_mem`: the relative
-  gauge is block diagonal with respect to the partition into gauge classes.
 * `MPSTensor.MultiBlockCompression.blockEntry_relativeGauge_eq_classMatrix_smul`:
   $h_{t't} = \mu_{t't} Y_{t'} Y_t^{-1}$.
 * `MPSTensor.MultiBlockCompression.classMatrix_mul_classMatrix`,
@@ -62,17 +63,21 @@ Blueprint `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*;
 fundamental theorem of matrix product states*, Proposition 6.12.
 -/
 
+@[expose] public section
+
+open MPTensor
+
 open scoped Matrix
 
 namespace MPSTensor
 
-variable {d : ℕ}
+variable {α : Type*}
 
 /-! ### Gauge classes and their intertwiners -/
 
 section Classes
 
-variable {ι : Type*} {D : ι → ℕ} {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
+variable {ι : Type*} {D : ι → ℕ} {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))}
 
 variable (C) in
 /-- The **gauge class** of a block slot `s₀`: the block slots `t` with `C s₀` gauge related to `C t`
@@ -108,12 +113,12 @@ theorem classIntertwiner_mul_classIntertwinerInv (s₀ : {s // s ∈ S}) (t : ga
     classIntertwiner C s₀ t * classIntertwinerInv C s₀ t = 1 :=
   (mem_gaugeClass.mp t.property).choose_spec.choose_spec.2.1
 
-theorem mul_classIntertwinerInv (s₀ : {s // s ∈ S}) (t : gaugeClass C s₀) (i : Fin d) :
+theorem mul_classIntertwinerInv (s₀ : {s // s ∈ S}) (t : gaugeClass C s₀) (i : α) :
     C s₀.val i * classIntertwinerInv C s₀ t = classIntertwinerInv C s₀ t * C t.val.val i :=
   (mem_gaugeClass.mp t.property).choose_spec.choose_spec.2.2 i
 
 /-- The chosen intertwiner intertwines: `C t i * Y_t = Y_t * C s₀ i`. -/
-theorem mul_classIntertwiner (s₀ : {s // s ∈ S}) (t : gaugeClass C s₀) (i : Fin d) :
+theorem mul_classIntertwiner (s₀ : {s // s ∈ S}) (t : gaugeClass C s₀) (i : α) :
     C t.val.val i * classIntertwiner C s₀ t = classIntertwiner C s₀ t * C s₀.val i := by
   set X := classIntertwinerInv C s₀ t
   set Y := classIntertwiner C s₀ t
@@ -129,7 +134,7 @@ end Classes
 
 section Blocks
 
-variable {ι : Type*} {D : ι → ℕ} {S : Finset ι} {C : ∀ s, MPSTensor d (D s)} [DecidableEq ι]
+variable {ι : Type*} {D : ι → ℕ} {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))} [DecidableEq ι]
 variable {z z' z'' : ℕ}
 
 /-- The entries of a block are the entries of the matrix at the coordinates of the two slots. -/
@@ -185,7 +190,7 @@ end Blocks
 section Intertwiners
 
 variable {ι : Type*} [DecidableEq ι] {D : ι → ℕ} {S : Finset ι}
-  {C : ∀ s, MPSTensor d (D s)} {z z' : ℕ}
+  {C : ∀ s, MPTensor α (Fin (D s))} {z z' z'' : ℕ}
 
 variable (C) in
 /-- **The class coefficients** of a matrix between two block diagonal forms: for `t, t'` in
@@ -213,7 +218,7 @@ theorem blockEntry_inl_inl_eq_classCoeff_smul_of_mul_blockDiagonal'_eq
   set X' := classIntertwinerInv C s₀ t'
   set Y := classIntertwiner C s₀ t
   set Xi := classIntertwinerInv C s₀ t
-  set E := blockEntry X (Sum.inl t'.val) (Sum.inl t.val) with hEdef
+  set E := blockEntry X (Sum.inl t'.val) (Sum.inl t.val)
   have hE : ∀ i, E * C t.val.val i = C t'.val.val i * E := fun i =>
     blockEntry_mul_eq_of_mul_blockDiagonal' (hX i) (Sum.inl t'.val) (Sum.inl t.val)
   obtain ⟨ν, hν⟩ := exists_eq_smul_one_of_intertwines (hirr _ s₀.property) (X := X' * E * Y)
@@ -248,7 +253,7 @@ theorem blockEntry_inl_inl_eq_classCoeff_smul_of_mul_blockDiagonal'_eq
 /-- Applying an intertwiner `X` to a matrix `N` and projecting onto a member `t'` of a gauge class
 restricts the block sum to the gauge class of `s₀` weighted by `classCoeff C X s₀`. -/
 theorem classIntertwinerInv_mul_blockProj_mul
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     {X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ}
     (hX : ∀ i, X * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
       Matrix.blockDiagonal' (blockOf (z := z') D C i) * X)
@@ -262,8 +267,8 @@ theorem classIntertwinerInv_mul_blockProj_mul
   have hz : ∑ u : Fin z, blockEntry X (Sum.inl t'.val) (Sum.inr u) *
       (Matrix.blockProj (slotSize D) (Sum.inr u) * N) = 0 :=
     Finset.sum_eq_zero fun u _ => by
-      rw [blockEntry_inl_inr_eq_zero_of_mul_blockDiagonal'_eq hX t'.val (hlet _ t'.val.property)
-        (hirr _ t'.val.property) u, Matrix.zero_mul]
+      rw [blockEntry_inl_inr_eq_zero_of_mul_blockDiagonal'_eq hX t'.val (hadm _ t'.val.property) u,
+        Matrix.zero_mul]
   have hrow : Matrix.blockProj (slotSize D) (Sum.inl t'.val : BlockIndex S z') * (X * N) =
       ∑ s : gaugeClass C s₀, blockEntry X (Sum.inl t'.val) (Sum.inl s.val) *
         (Matrix.blockProj (slotSize D) (Sum.inl s.val : BlockIndex S z) * N) := by
@@ -271,90 +276,107 @@ theorem classIntertwinerInv_mul_blockProj_mul
     simp only [Matrix.mul_assoc]
     rw [hz, add_zero, ← Finset.sum_subset (Finset.subset_univ (gaugeClass C s₀))
       (fun s _ hs => by
-        rw [blockEntry_inl_inl_eq_zero_of_mul_blockDiagonal'_eq hX (hirr _ t'.val.property)
-          (hirr _ s.property)
+        rw [blockEntry_inl_inl_eq_zero_of_mul_blockDiagonal'_eq hX (hadm _ t'.val.property).1
+          (hadm _ s.property).1
           (fun h => hs (mem_gaugeClass.mpr ((mem_gaugeClass.mp t'.property).trans h))),
           Matrix.zero_mul]), ← Finset.sum_coe_sort]
   rw [hrow, Matrix.mul_sum]
   refine Finset.sum_congr rfl fun s _ => ?_
-  rw [blockEntry_inl_inl_eq_classCoeff_smul_of_mul_blockDiagonal'_eq hirr hX s₀ t' s,
+  rw [blockEntry_inl_inl_eq_classCoeff_smul_of_mul_blockDiagonal'_eq (fun s hs => (hadm s hs).1) hX
+    s₀ t' s,
     Matrix.smul_mul, Matrix.mul_smul]
   simp only [← Matrix.mul_assoc, classIntertwinerInv_mul_classIntertwiner, Matrix.one_mul]
 
-/-- **Class coefficients multiply**: for intertwiners `X` and `Y` in the two directions with
-`X Y = 1`, the class coefficient matrices satisfy `μ_X μ_Y = 1` on every gauge class. -/
+/-- **Class coefficients multiply**: for composable intertwiners `X` and `Y`, the class coefficient
+matrices satisfy `μ_{XY} = μ_X μ_Y` on every gauge class. -/
+theorem classCoeff_mul (hadm : ∀ s ∈ S, IsAdmissible (C s))
+    {X : Matrix (BlockSpace D S z'') (BlockSpace D S z') ℂ}
+    (hX : ∀ i, X * Matrix.blockDiagonal' (blockOf (z := z') D C i) =
+      Matrix.blockDiagonal' (blockOf (z := z'') D C i) * X)
+    {Y : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ}
+    (hY : ∀ i : α, Y * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
+      Matrix.blockDiagonal' (blockOf (z := z') D C i) * Y)
+    (s₀ : {s // s ∈ S}) : classCoeff C (X * Y) s₀ = classCoeff C X s₀ * classCoeff C Y s₀ := by
+  have : NeZero (D s₀.val) := ⟨(dim_pos_of_exists_ne_zero (hadm _ s₀.property).2).ne'⟩
+  ext t' t
+  let N := Y * Matrix.blockEmbed (slotSize D) (Sum.inl t.val : BlockIndex S z) *
+    classIntertwiner C s₀ t
+  have hconj : classIntertwinerInv C s₀ t' *
+      blockEntry (X * Y) (Sum.inl t'.val) (Sum.inl t.val) * classIntertwiner C s₀ t =
+      (classCoeff C X s₀ * classCoeff C Y s₀) t' t • (1 : Matrix (Fin (D s₀.val)) _ ℂ) := by
+    have hL : classIntertwinerInv C s₀ t' *
+        (Matrix.blockProj (slotSize D) (Sum.inl t'.val : BlockIndex S z'') * (X * N)) =
+        classIntertwinerInv C s₀ t' *
+          blockEntry (X * Y) (Sum.inl t'.val) (Sum.inl t.val) * classIntertwiner C s₀ t := by
+      simp only [N, blockEntry, ← Matrix.mul_assoc]
+    rw [← hL, classIntertwinerInv_mul_blockProj_mul hadm hX N s₀ t',
+      Matrix.mul_apply, Finset.sum_smul]
+    refine Finset.sum_congr rfl fun s _ => ?_
+    have hR : Matrix.blockProj (slotSize D) (Sum.inl s.val : BlockIndex S z') * N =
+        blockEntry Y (Sum.inl s.val) (Sum.inl t.val) * classIntertwiner C s₀ t := by
+      simp only [N, blockEntry, Matrix.mul_assoc]
+    rw [hR, blockEntry_inl_inl_eq_classCoeff_smul_of_mul_blockDiagonal'_eq
+      (fun s hs => (hadm s hs).1) hY s₀ s t]
+    simp only [Matrix.smul_mul, Matrix.mul_smul, ← Matrix.mul_assoc,
+      classIntertwinerInv_mul_classIntertwiner, Matrix.one_mul, smul_smul]
+  have hD : (D s₀.val : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne _)
+  rw [classCoeff, Matrix.of_apply, hconj, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin,
+    smul_eq_mul, mul_comm _ (D s₀.val : ℂ), inv_mul_cancel_left₀ hD]
+
+/-- For mutually inverse intertwiners the class coefficient matrices are inverse to each other. -/
 theorem classCoeff_mul_classCoeff_of_mul_blockDiagonal'_eq
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     {X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ}
     (hX : ∀ i, X * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
       Matrix.blockDiagonal' (blockOf (z := z') D C i) * X)
     {Y : Matrix (BlockSpace D S z) (BlockSpace D S z') ℂ}
-    (hY : ∀ i : Fin d, Y * Matrix.blockDiagonal' (blockOf (z := z') D C i) =
+    (hY : ∀ i : α, Y * Matrix.blockDiagonal' (blockOf (z := z') D C i) =
       Matrix.blockDiagonal' (blockOf (z := z) D C i) * Y)
     (hXY : X * Y = 1) (s₀ : {s // s ∈ S}) : classCoeff C X s₀ * classCoeff C Y s₀ = 1 := by
-  have : NeZero (D s₀.val) := ⟨(dim_pos_of_exists_ne_zero (hlet _ s₀.property)).ne'⟩
+  have : NeZero (D s₀.val) := ⟨(dim_pos_of_exists_ne_zero (hadm _ s₀.property).2).ne'⟩
+  rw [← classCoeff_mul hadm hX hY, hXY]
   ext t' t
-  let N := Y * Matrix.blockEmbed (slotSize D) (Sum.inl t.val : BlockIndex S z') *
-    classIntertwiner C s₀ t
-  have hconj : classIntertwinerInv C s₀ t' *
-      blockEntry (1 : Matrix (BlockSpace D S z') (BlockSpace D S z') ℂ) (Sum.inl t'.val)
-        (Sum.inl t.val) * classIntertwiner C s₀ t =
-      (classCoeff C X s₀ * classCoeff C Y s₀) t' t • (1 : Matrix (Fin (D s₀.val)) _ ℂ) := by
-    have hL : classIntertwinerInv C s₀ t' *
-        (Matrix.blockProj (slotSize D) (Sum.inl t'.val : BlockIndex S z') * (X * N)) =
-        classIntertwinerInv C s₀ t' *
-          blockEntry (1 : Matrix (BlockSpace D S z') (BlockSpace D S z') ℂ) (Sum.inl t'.val)
-            (Sum.inl t.val) * classIntertwiner C s₀ t := by
-      simp only [N, blockEntry, ← Matrix.mul_assoc]
-      rw [Matrix.mul_assoc _ X Y, hXY]
-    rw [← hL, classIntertwinerInv_mul_blockProj_mul hirr hlet hX N s₀ t',
-      Matrix.mul_apply, Finset.sum_smul]
-    refine Finset.sum_congr rfl fun s _ => ?_
-    have hR : Matrix.blockProj (slotSize D) (Sum.inl s.val : BlockIndex S z) * N =
-        blockEntry Y (Sum.inl s.val) (Sum.inl t.val) * classIntertwiner C s₀ t := by
-      simp only [N, blockEntry, Matrix.mul_assoc]
-    rw [hR, blockEntry_inl_inl_eq_classCoeff_smul_of_mul_blockDiagonal'_eq hirr hY s₀ s t]
-    simp only [Matrix.smul_mul, Matrix.mul_smul, ← Matrix.mul_assoc,
-      classIntertwinerInv_mul_classIntertwiner, Matrix.one_mul, smul_smul]
+  rw [classCoeff, Matrix.of_apply]
   by_cases htt : t' = t
   · subst htt
-    rw [blockEntry_one_self, Matrix.mul_one, classIntertwinerInv_mul_classIntertwiner] at hconj
-    rw [Matrix.one_apply_eq]
-    exact smul_left_injective ℂ one_ne_zero (hconj.symm.trans (one_smul ℂ _).symm)
+    rw [blockEntry_one_self, Matrix.mul_one, classIntertwinerInv_mul_classIntertwiner,
+      Matrix.trace_one, Fintype.card_fin, inv_mul_cancel₀ (Nat.cast_ne_zero.2 (NeZero.ne _)),
+      Matrix.one_apply_eq]
   · have hne : (Sum.inl t'.val : BlockIndex S z') ≠ Sum.inl t.val := fun h =>
       htt (Subtype.ext (Sum.inl_injective h))
-    rw [blockEntry_one_of_ne hne, Matrix.mul_zero, Matrix.zero_mul] at hconj
-    rw [Matrix.one_apply_ne htt]
-    exact (smul_eq_zero.mp hconj.symm).resolve_right one_ne_zero
+    rw [blockEntry_one_of_ne hne, Matrix.mul_zero, Matrix.zero_mul, Matrix.trace_zero, mul_zero,
+      Matrix.one_apply_ne htt]
 
-/-- **Zero-slot blocks multiply**: for an intertwiner `X` and any `Y` with `X Y = 1`, the
-zero-slot blocks satisfy `X₀ Y₀ = 1`. Only the blocks of positive size need a nonzero letter. -/
+/-- **Zero-slot blocks multiply**: for an intertwiner `X` and any `Y`, the zero-slot block of `X Y`
+is `X₀ Y₀`. -/
+theorem zeroSlotBlock_mul_of_mul_blockDiagonal'_eq (hadm : ∀ s ∈ S, IsAdmissible (C s))
+    {X : Matrix (BlockSpace D S z'') (BlockSpace D S z') ℂ}
+    (hX : ∀ i, X * Matrix.blockDiagonal' (blockOf (z := z') D C i) =
+      Matrix.blockDiagonal' (blockOf (z := z'') D C i) * X)
+    (Y : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ) :
+    zeroSlotBlock (X * Y) = zeroSlotBlock X * zeroSlotBlock Y :=
+  zeroSlotBlock_mul _ _ fun u s =>
+    blockEntry_inr_inl_eq_zero_of_mul_blockDiagonal'_eq hX u s (hadm _ s.property)
+
+/-- For an intertwiner `X` and any `Y` with `X Y = 1`, the zero-slot blocks satisfy `X₀ Y₀ = 1`. -/
 theorem zeroSlotBlock_mul_zeroSlotBlock_of_mul_blockDiagonal'_eq
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
-    (hlet₀ : ∀ s ∈ S, 0 < D s → ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     {X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ}
     (hX : ∀ i, X * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
       Matrix.blockDiagonal' (blockOf (z := z') D C i) * X)
     {Y : Matrix (BlockSpace D S z) (BlockSpace D S z') ℂ}
     (hXY : X * Y = 1) : zeroSlotBlock X * zeroSlotBlock Y = 1 := by
-  have h0 : ∀ (u : Fin z') (s : {s // s ∈ S}), blockEntry X (Sum.inr u) (Sum.inl s) = 0 := by
-    intro u s
-    rcases Nat.eq_zero_or_pos (D s.val) with hD | hD
-    · ext a b
-      exact absurd b.isLt (by change ¬ (b : ℕ) < D s.val; omega)
-    · exact blockEntry_inr_inl_eq_zero_of_mul_blockDiagonal'_eq hX u s (hlet₀ _ s.property hD)
-        (hirr _ s.property)
-  rw [← zeroSlotBlock_mul _ _ h0, hXY, zeroSlotBlock_one]
+  rw [← zeroSlotBlock_mul_of_mul_blockDiagonal'_eq hadm hX, hXY, zeroSlotBlock_one]
 
 end Intertwiners
 
 /-! ### The relative gauge of two split reductions -/
 
-variable {ι : Type*} {D : ι → ℕ} {S : Finset ι} {C : ∀ s, MPSTensor d (D s)} [DecidableEq ι]
+variable {ι : Type*} {D : ι → ℕ} {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))} [DecidableEq ι]
 
 namespace MultiBlockCompression
 
-variable {DB : ℕ} {B : MPSTensor d DB} (P Q : MultiBlockCompression B S C)
+variable {DB : ℕ} {B : MPTensor α (Fin DB)} (P Q : MultiBlockCompression B S C)
 
 /-- The relative gauges in the two directions are mutually inverse, $h h^{-1} = 1$ with
 $h^{-1} = g \tilde g^{-1}$. -/
@@ -373,26 +395,6 @@ noncomputable def classMatrix (s₀ : {s // s ∈ S}) :
 
 variable {P Q}
 
-/-- **The relative gauge does not mix a gauge class with its complement** (blueprint
-`prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*): the block from a block slot
-outside the class of `s₀` to a member of the class vanishes. -/
-theorem blockEntry_eq_zero_of_mem_gaugeClass_of_notMem (hP : P.remainder = 0)
-    (hQ : Q.remainder = 0) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction
-    (C s)) {s₀ t' s : {s // s ∈ S}}
-    (ht' : t' ∈ gaugeClass C s₀) (hs : s ∉ gaugeClass C s₀) :
-    blockEntry (P.relativeGauge Q) (Sum.inl t') (Sum.inl s) = 0 :=
-  blockEntry_eq_zero_of_not_isGaugeRelated hP hQ (hirr _ t'.property) (hirr _ s.property) fun h =>
-    hs (mem_gaugeClass.mpr ((mem_gaugeClass.mp ht').trans h))
-
-/-- The block from a member of the class of `s₀` to a block slot outside the class vanishes. -/
-theorem blockEntry_eq_zero_of_notMem_gaugeClass_of_mem (hP : P.remainder = 0)
-    (hQ : Q.remainder = 0) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction
-    (C s)) {s₀ s t : {s // s ∈ S}}
-    (hs : s ∉ gaugeClass C s₀) (ht : t ∈ gaugeClass C s₀) :
-    blockEntry (P.relativeGauge Q) (Sum.inl s) (Sum.inl t) = 0 :=
-  blockEntry_eq_zero_of_not_isGaugeRelated hP hQ (hirr _ s.property) (hirr _ t.property) fun h =>
-    hs (mem_gaugeClass.mpr ((mem_gaugeClass.mp ht).trans h.symm))
-
 /-- **Within a gauge class the relative gauge is the coefficient matrix composed with intertwiners**
 (blueprint `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*): for two split
 reductions and `t, t'` in the class of `s₀`, $h_{t't} = \mu_{t't}\, Y_{t'} Y_t^{-1}$. -/
@@ -409,10 +411,10 @@ theorem blockEntry_relativeGauge_eq_classMatrix_smul (hP : P.remainder = 0)
 the coefficient matrix of `h = g_tilde g⁻¹` on the gauge class of `s₀` times that of
 `h⁻¹ = g g_tilde⁻¹` is the identity. -/
 theorem classMatrix_mul_classMatrix (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (s₀ : {s // s ∈ S}) :
     P.classMatrix Q s₀ * Q.classMatrix P s₀ = 1 :=
-  classCoeff_mul_classCoeff_of_mul_blockDiagonal'_eq hirr hlet
+  classCoeff_mul_classCoeff_of_mul_blockDiagonal'_eq hadm
     (relativeGauge_mul_blockDiagonal hP hQ) (relativeGauge_mul_blockDiagonal hQ hP)
     (P.relativeGauge_mul_relativeGauge Q) s₀
 
@@ -421,33 +423,31 @@ theorem classMatrix_mul_classMatrix (hP : P.remainder = 0) (hQ : Q.remainder = 0
 reductions onto nonzero irreducible blocks, the coefficient matrix of
 every gauge class is invertible. -/
 theorem isUnit_classMatrix (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (s₀ : {s // s ∈ S}) :
     IsUnit (P.classMatrix Q s₀) :=
-  ⟨⟨P.classMatrix Q s₀, Q.classMatrix P s₀, classMatrix_mul_classMatrix hP hQ hirr hlet s₀,
-    classMatrix_mul_classMatrix hQ hP hirr hlet s₀⟩, rfl⟩
+  ⟨⟨P.classMatrix Q s₀, Q.classMatrix P s₀, classMatrix_mul_classMatrix hP hQ hadm s₀,
+    classMatrix_mul_classMatrix hQ hP hadm s₀⟩, rfl⟩
 
 /-- **The zero slots are mixed by an invertible matrix** (blueprint `prop:asym_uniq_split`,
 *Uniqueness of split compressions, bare form*, the $\mathrm{GL}_z$ clause): for two split reductions
 onto nonzero irreducible blocks, the zero-slot block of `h = g_tilde g⁻¹` times that of
 `h⁻¹ = g g_tilde⁻¹` is the identity. -/
 theorem zeroSlotBlock_relativeGauge_mul_zeroSlotBlock_relativeGauge (hP : P.remainder = 0)
-    (hQ : Q.remainder = 0) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
-    (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0) :
+    (hQ : Q.remainder = 0) (hadm : ∀ s ∈ S, IsAdmissible (C s)) :
     zeroSlotBlock (P.relativeGauge Q) * zeroSlotBlock (Q.relativeGauge P) = 1 :=
-  zeroSlotBlock_mul_zeroSlotBlock_of_mul_blockDiagonal'_eq hirr (fun s hs _ => hlet s hs)
+  zeroSlotBlock_mul_zeroSlotBlock_of_mul_blockDiagonal'_eq hadm
     (relativeGauge_mul_blockDiagonal hP hQ) (P.relativeGauge_mul_relativeGauge Q)
 
 /-- **The zero-slot block of the relative gauge has a two-sided inverse** (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*, the $\mathrm{GL}_z$ clause):
 the zero-slot block of `h⁻¹` is a left and a right inverse of that of `h`. -/
 theorem zeroSlotBlock_relativeGauge_mul_eq_one_and_mul_eq_one (hP : P.remainder = 0)
-    (hQ : Q.remainder = 0) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
-    (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0) :
+    (hQ : Q.remainder = 0) (hadm : ∀ s ∈ S, IsAdmissible (C s)) :
     zeroSlotBlock (P.relativeGauge Q) * zeroSlotBlock (Q.relativeGauge P) = 1 ∧
       zeroSlotBlock (Q.relativeGauge P) * zeroSlotBlock (P.relativeGauge Q) = 1 :=
-  ⟨zeroSlotBlock_relativeGauge_mul_zeroSlotBlock_relativeGauge hP hQ hirr hlet,
-    zeroSlotBlock_relativeGauge_mul_zeroSlotBlock_relativeGauge hQ hP hirr hlet⟩
+  ⟨zeroSlotBlock_relativeGauge_mul_zeroSlotBlock_relativeGauge hP hQ hadm,
+    zeroSlotBlock_relativeGauge_mul_zeroSlotBlock_relativeGauge hQ hP hadm⟩
 
 end MultiBlockCompression
 

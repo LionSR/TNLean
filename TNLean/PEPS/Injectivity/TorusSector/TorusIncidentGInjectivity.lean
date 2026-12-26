@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
-import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
-import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
-import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 
 /-!
 # Native four-leg G-injectivity in incident graph coordinates
@@ -30,17 +30,16 @@ lines 1278–1296 and 1935–1990.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 variable {G : Type*}
 

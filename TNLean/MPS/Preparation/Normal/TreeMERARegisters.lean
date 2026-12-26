@@ -3,12 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import TNLean.MPS.Preparation.Tree.UnequalMERA
 import TNLean.MPS.Preparation.Normal.DepthLogBound
 import TNLean.MPS.Preparation.Normal.LogDepthPreparation
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-import TNLean.MPS.Preparation.Tree.UnequalMERA
+import TNLean.MPS.Preparation.Circuit.AccuracyScale
 import TNLean.MPS.Preparation.Tree.PolarMerge
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import TNLean.MPS.Preparation.Normal.BlockApproximationError
 
 /-!
 # Normal MPS as finite-range MERA at every chain length
@@ -26,7 +32,6 @@ equal-block chain-length restriction recorded in `docs/paper-gaps/mswc24_tree_me
 ## Main results
 
 * `MPSPreparation.exists_power_mul_bounds` — dyadic tree-height bracket `2^h s ≤ Y < 2^h (2 s)`.
-* `MPSPreparation.tree_height_bound` — regularized double-logarithmic layer bound.
 * `MPSPreparation.exists_polarForest` — realizing `blockIsometryState A ω hN` as an `UnequalMERA`.
 * `MPSPreparation.exists_unequalMERA_every_length`,
   `MPSPreparation.exists_unequalMERA_of_normal` — bounded-dimension unequal-block finite-range
@@ -43,6 +48,8 @@ for all sufficiently long chains. See
 * arXiv:2307.01696, eqs. (5), (10) and (16), Lemma 1'(i), paragraphs "The tree-RG circuit" and
   "Connection to MERA", and Supplemental Material, proof of Theorem 1.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -66,32 +73,6 @@ theorem exists_power_mul_bounds {s Y : ℕ} (hs : 0 < s) (hY : s ≤ Y) :
     calc Y < (Y / s + 1) * s := h2
       _ ≤ 2 ^ (Nat.log 2 (Y / s) + 1) * s := Nat.mul_le_mul_right s h1
       _ = 2 ^ Nat.log 2 (Y / s) * (2 * s) := by rw [pow_succ]; ring
-
-/-- Regularized layer-count bound `h + 2 ≤ C * (1 + log(X + 1))` from `2^h ≤ a * X + b + 1`. -/
-theorem tree_height_bound {a b X : ℝ} {h : ℕ} (ha : 0 < a) (hb : 0 ≤ b)
-    (hX : 0 ≤ X) (hh : (2 : ℝ) ^ h ≤ a * X + b + 1) :
-    ((h + 2 : ℕ) : ℝ) ≤ (2 + Real.logb 2 (a + b + 1) + 1 / Real.log 2) *
-      (1 + Real.log (X + 1)) := by
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  have hp : 0 < a * X + b + 1 := by positivity
-  have hh' : (h : ℝ) ≤ Real.logb 2 (a * X + b + 1) := by
-    rw [Real.le_logb_iff_rpow_le one_lt_two hp, Real.rpow_natCast]
-    exact hh
-  have hmul : a * X + b + 1 ≤ (a + b + 1) * (X + 1) := by nlinarith only [ha, hb, hX]
-  have hlog : Real.logb 2 (a * X + b + 1) ≤
-      Real.logb 2 (a + b + 1) + Real.logb 2 (X + 1) := by
-    rw [← Real.logb_mul (by positivity) (by positivity)]
-    exact Real.logb_le_logb_of_le one_lt_two hp hmul
-  have hk : 0 ≤ Real.logb 2 (a + b + 1) := Real.logb_nonneg one_lt_two (by linarith)
-  have ht : 0 ≤ 1 / Real.log 2 := by positivity
-  have hL : 0 ≤ Real.log (X + 1) := Real.log_nonneg (by linarith)
-  have hb2 : Real.logb 2 (X + 1) = 1 / Real.log 2 * Real.log (X + 1) := by
-    rw [Real.logb]; ring
-  rw [hb2] at hlog
-  have hcross : 0 ≤ (2 + Real.logb 2 (a + b + 1)) * Real.log (X + 1) :=
-    mul_nonneg (by linarith) hL
-  push_cast
-  linarith only [hh', hlog, ht, hcross]
 
 /-- Realize `blockIsometryState A ω hN` as an `UnequalMERA` of coarse depth `h` and physical leaf
 bound `c` whenever every block length satisfies `2^h * s ≤ ℓ k ≤ 2^h * c`. -/
@@ -144,105 +125,69 @@ theorem exists_unequalMERA_every_length {d D : ℕ} (A : MPSTensor d D)
   have hinjs : ∀ m, s ≤ m → Kraus.IsInjective (Kraus.block B m) := fun m hm => hinj m (by omega)
   obtain ⟨K, r, hK, hr0, _, herr⟩ :=
     exists_blockApproximationError_le_exp B hNB hLC hσ htr hfix hlam ht0 ht1
-  set a := 1 / r with ha
-  set b : ℝ := max (Real.log K) 0 / r + s + 1 with hb
-  have ha0 : 0 < a := by positivity
-  have hb0 : 0 ≤ b := by positivity
-  set C := 2 + Real.logb 2 (a + b + 1) + 1 / Real.log 2 with hCdef
-  have hC : 2 ≤ C := by
-    have : 0 ≤ Real.logb 2 (a + b + 1) := Real.logb_nonneg one_lt_two (by linarith only [ha0,
-        hb0])
-    have hden : 0 ≤ 1 / Real.log 2 := by
-      have : 0 < Real.log 2 := Real.log_pos one_lt_two
-      positivity
-    dsimp [C]
-    linarith only [this, hden]
-  refine ⟨4 * s, by omega, C, hC, fun ε hε N _ h0 => ?_⟩
-  have hN0 : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hcap : (2 : ℝ) ≤ C * (1 + Real.log (1 + max 0 (Real.log (N / ε)))) := by
-    have hlog : 0 ≤ Real.log (1 + max 0 (Real.log (N / ε))) :=
-      Real.log_nonneg (by linarith only [le_max_left 0 (Real.log (N / ε))])
-    have : 0 ≤ C * Real.log (1 + max 0 (Real.log (N / ε))) :=
-      mul_nonneg (by linarith only [hC]) hlog
-    linarith only [hC, this]
-  by_cases hε1 : ε ≤ 1
-  swap
-  · obtain ⟨𝓜⟩ := UnequalMERA.nonempty_bond_one hd hN0 (by omega : 1 ≤ 4 * s)
-    refine ⟨1, 0, 𝓜, hD, hcap, ?_⟩
-    have := norm_nonneg ⟪𝓜.state, normalizedMPVState A N⟫_ℂ
-    linarith only [hε1, this]
-  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN0
-  have hlog0 : 0 ≤ Real.log (N / ε) :=
-    Real.log_nonneg (hN1.trans (le_div_self (by positivity) hε hε1))
-  have hdepth : ∀ h : ℕ, (2 : ℝ) ^ h ≤ a * Real.log (N / ε) + b + 1 →
-      ((h + 2 : ℕ) : ℝ) ≤ C * (1 + Real.log (1 + max 0 (Real.log (N / ε)))) := by
-    intro h hh
-    simpa only [max_eq_right hlog0, add_comm (1 : ℝ) (Real.log (N / ε))] using
-      (tree_height_bound ha0 hb0 hlog0 hh)
-  have hphase := norm_inner_normalizedMPVState_of_mpv_eq hζ (hmpv N)
-  have hself : ∀ v : MPVSpace (Fin d) N, ‖v‖ = 1 → 1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := fun v hv => by
-    rw [inner_self_eq_norm_sq_to_K, hv]
-    norm_num [hε.le]
-  have hB0 : mpvState B N ≠ 0 := mpvState_ne_zero_of_mpv_eq hζ (hmpv N) h0
-  set Q := a * Real.log (N / ε) + b with hQ
-  set q := ⌈Q⌉₊ with hqdef
-  have hQq : Q ≤ q := Nat.le_ceil Q
-  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by positivity)
-  have hsq : s ≤ q := by
-    have : (s : ℝ) ≤ q := by
-      have hnonneg : 0 ≤ a * Real.log (N / ε) + max (Real.log K) 0 / r + 1 := by positivity
-      dsimp [Q, b] at hQq
-      linarith only [hQq, hnonneg]
-    exact_mod_cast this
-  by_cases hqN : q ≤ N
-  · have hq0 : 0 < q := hs0.trans_le hsq
-    obtain ⟨m, ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqN
-    have hinjℓ : ∀ k, Kraus.IsInjective (Kraus.block B (ℓ k)) := fun k =>
-      hinjs _ (hsq.trans (hℓq k))
-    have hω : ∑ p, star (fixedPointPair σ p) * fixedPointPair σ p = 1 := by
-      rw [fixedPointPair_norm_sq hσ.posSemidef, htr]
-    obtain ⟨h, hh1, hh2⟩ := exists_power_mul_bounds hs0 hsq
-    obtain ⟨𝓜, h𝓜⟩ := exists_polarForest (c := 4 * s) B hD hs0 (Nat.succ_pos m) hinjs ℓ hsum
-      (fun k => hh1.trans (hℓq k)) (fun k => (hℓ2 k).trans (by linarith only [hh2]))
-      (fixedPointPair σ) hω
-    refine ⟨D, h, 𝓜, le_rfl, hdepth h ?_, ?_⟩
-    · have hp : 2 ^ h ≤ q := (Nat.le_mul_of_pos_right _ hs0).trans hh1
-      have hp' : (2 : ℝ) ^ h ≤ q := by exact_mod_cast hp
-      linarith only [hqQ, hp']
-    · rw [h𝓜, ← hphase]
-      refine (herr (m + 1) ℓ hsum q hℓq hinjℓ).trans ?_
+  -- Short rings are single leaves.
+  have hleaf : ∀ {N T : ℕ}, 0 < N → N ≤ 4 * s → ∀ ψ : MPVSpace (Fin d) N, ‖ψ‖ = 1 →
+      ∃ (D' h : ℕ) (𝓜 : UnequalMERA d D' (4 * s) h N), D' ≤ D ∧ h ≤ T ∧ 𝓜.state = ψ :=
+    fun hN0 hNs ψ hψ => by
+      obtain ⟨𝓜, h𝓜⟩ := UnequalMERA.exists_single_leaf hN0 hNs ψ hψ
+      exact ⟨1, 0, 𝓜, hD, Nat.zero_le _, h𝓜⟩
+  -- Blocks of `q` to `2q` sites are trees of height at most `log₂ q`.
+  have hforest : ∀ {M N q : ℕ} (ℓ : Fin M → ℕ) (hN : ∑ k, ℓ k = N), 0 < M → s ≤ q →
+      (∀ k, q ≤ ℓ k) → (∀ k, ℓ k ≤ 2 * q) → ∀ ω : Fin D × Fin D → ℂ, ∑ p, star (ω p) * ω p = 1 →
+      ∃ (D' h : ℕ) (𝓜 : UnequalMERA d D' (4 * s) h N), D' ≤ D ∧
+        h ≤ 1 * (Nat.log 2 q + 1) ∧ 𝓜.state = blockIsometryState B ω hN :=
+    fun {M N q} ℓ hN hM hsq hℓ hℓ2 ω hω => by
+      obtain ⟨h, hh1, hh2⟩ := exists_power_mul_bounds hs0 hsq
+      obtain ⟨𝓜, h𝓜⟩ := exists_polarForest (c := 4 * s) B hD hs0 hM hinjs ℓ hN
+        (fun k => hh1.trans (hℓ k)) (fun k => (hℓ2 k).trans (by linarith only [hh2])) ω hω
+      have := Nat.le_log_of_pow_le one_lt_two ((Nat.le_mul_of_pos_right _ hs0).trans hh1)
+      exact ⟨D, h, 𝓜, le_rfl, by omega, h𝓜⟩
+  obtain ⟨c, hc0, hc⟩ := exists_preparation_of_block_error_every_length
+    (u := fun N => normalizedMPVState B N) (admissible := fun N => mpvState B N ≠ 0)
+    (Prep := fun N T ψ => ∃ (D' h : ℕ) (𝓜 : UnequalMERA d D' (4 * s) h N), D' ≤ D ∧ h ≤ T ∧
+      𝓜.state = ψ) (fun _ h => norm_normalizedMPVState h) hK hr0 1 s 0
+    (fun q => 1 * (Nat.log 2 q + 1)) (fun x => Real.log (x + 1)) log_log_two_add_one_pos
+    monotoneOn_log_add_one (fun x hx => Real.log_nonneg (by linarith only [hx]))
+    (exists_tree_cost_le 1)
+    (fun h => hleaf one_pos (by omega) _ (norm_normalizedMPVState h))
+    (fun N q _ _ hsq hq0 hqN => by
+      obtain ⟨m, ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqN
+      have hω : ∑ p, star (fixedPointPair σ p) * fixedPointPair σ p = 1 := by
+        rw [fixedPointPair_norm_sq hσ.posSemidef, htr]
+      have hinjℓ := fun k => hinjs _ (hsq.trans (hℓq k))
+      refine ⟨_, norm_blockIsometryState B hω hsum hinjℓ,
+        hforest ℓ hsum (Nat.succ_pos m) hsq hℓq hℓ2 _ hω,
+        (herr (m + 1) ℓ hsum q hℓq hinjℓ).trans ?_⟩
       have hMN : ((m + 1 : ℕ) : ℝ) ≤ N := by
         rw [← hm]; exact_mod_cast Nat.div_le_self N q
-      have hNpos : (0 : ℝ) < N := by exact_mod_cast hN0
-      have hrq : Real.log K + Real.log N - Real.log ε ≤ r * q := by
-        have h1 : r * Q ≤ r * q := mul_le_mul_of_nonneg_left hQq hr0.le
-        have h2 : r * Q = Real.log (N / ε) + max (Real.log K) 0 + r * (s + 1) := by
-          simp only [Q, b, a]; field_simp; ring
-        rw [Real.log_div hNpos.ne' hε.ne'] at h2
-        have : 0 ≤ r * (s + 1) := by positivity
-        linarith [le_max_left (Real.log K) 0]
-      calc K * (((m + 1 : ℕ) : ℝ) * Real.exp (-(r * q)))
-          ≤ K * (N * Real.exp (-(r * q))) := by gcongr
-        _ ≤ ε := mul_mul_exp_neg_le_of_log_le hK hNpos hε hrq
-  · have hNQ : (N : ℝ) < Q := Nat.lt_ceil.mp (not_le.mp hqN)
-    by_cases hsN : s ≤ N
-    · have hsum : ∑ _ : Fin 1, N = N := by simp
-      have hid := blockIsometryState_normalizedTracePair B N hsum
-      have hinjN := hinjs N hsN
-      have hω := sum_star_normalizedTracePair_mul B N hinjN hB0
-      obtain ⟨h, hh1, hh2⟩ := exists_power_mul_bounds hs0 hsN
-      obtain ⟨𝓜, h𝓜⟩ := exists_polarForest (c := 4 * s) B hD hs0 (by decide : 0 < 1) hinjs
-        (fun _ : Fin 1 => N) hsum (fun _ => hh1) (fun _ => by linarith only [hh2])
-        (normalizedTracePair B N) hω
-      refine ⟨D, h, 𝓜, le_rfl, hdepth h ?_, ?_⟩
-      · have hp : 2 ^ h ≤ N := (Nat.le_mul_of_pos_right _ hs0).trans hh1
-        have hp' : (2 : ℝ) ^ h ≤ N := by exact_mod_cast hp
-        linarith only [hNQ, hp']
-      · rw [h𝓜, hid, ← hphase]
-        exact hself _ (norm_normalizedMPVState hB0)
-    · obtain ⟨𝓜, h𝓜⟩ := UnequalMERA.exists_single_leaf hN0 (by omega : N ≤ 4 * s)
-        (normalizedMPVState A N) (norm_normalizedMPVState h0)
-      exact ⟨1, 0, 𝓜, hD, hcap, by rw [h𝓜]; exact hself _ (norm_normalizedMPVState h0)⟩
+      rw [pow_one]
+      gcongr)
+    (fun N hN hB0 hsN => by
+      rw [← blockIsometryState_normalizedTracePair B N (by simp : ∑ _ : Fin 1, N = N)]
+      exact hforest _ _ one_pos hsN (fun _ => le_rfl) (fun _ => by omega) _
+        (sum_star_normalizedTracePair_mul B N (hinjs N hsN) hB0))
+    (fun N hN hB0 hNs => hleaf (by omega) (by omega) _ (norm_normalizedMPVState hB0))
+  refine ⟨4 * s, by omega, c + 2, by linarith only [hc0], fun ε hε N _ h0 => ?_⟩
+  have hN0 : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
+  have hbound : ∀ {h : ℕ}, (h : ℝ) ≤ c * Real.log (1 + max 0 (Real.log (N / ε))) →
+      ((h + 2 : ℕ) : ℝ) ≤ (c + 2) * (1 + Real.log (1 + max 0 (Real.log (N / ε)))) := fun hh => by
+    have hlog : 0 ≤ Real.log (1 + max 0 (Real.log (N / ε))) :=
+      Real.log_nonneg (by linarith only [le_max_left 0 (Real.log (N / ε))])
+    push_cast
+    linarith only [hh, hlog, hc0]
+  rcases le_or_gt ε 1 with hε1 | hε1
+  · obtain ⟨ψ, T, -, hT, ⟨D', h, 𝓜, hD', hh, rfl⟩, herr'⟩ :=
+      hc ε hε hε1 N hN0 (mpvState_ne_zero_of_mpv_eq hζ (hmpv N) h0)
+    refine ⟨D', h, 𝓜, hD', hbound ?_,
+      by rwa [← norm_inner_normalizedMPVState_of_mpv_eq hζ (hmpv N)]⟩
+    have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN0
+    rw [max_eq_right (Real.log_nonneg (hN1.trans (le_div_self (by positivity) hε hε1))), add_comm]
+    exact (Nat.cast_le.2 hh).trans hT
+  · obtain ⟨𝓜⟩ := UnequalMERA.nonempty_bond_one hd hN0 (by omega : 1 ≤ 4 * s)
+    refine ⟨1, 0, 𝓜, hD, hbound ?_, ?_⟩
+    · rw [Nat.cast_zero]
+      exact mul_nonneg hc0 (Real.log_nonneg (by linarith only [le_max_left 0 (Real.log (N / ε))]))
+    · linarith only [hε1, norm_nonneg ⟪𝓜.state, normalizedMPVState A N⟫_ℂ]
 
 /-- Every sufficiently long chain of a normal tensor has the bounded-dimension MERA
 approximation, without an additional nonvanishing assumption. -/

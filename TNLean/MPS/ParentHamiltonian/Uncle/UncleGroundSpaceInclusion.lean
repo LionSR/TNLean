@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixReindex
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
 
 /-!
@@ -22,6 +23,8 @@ thm:gs-subspace-uncle, lines 1050–1065. The reverse containment requires
 the source's intersection and closure properties and is not asserted here.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 
@@ -33,15 +36,7 @@ namespace MPSTensor
 
 open ManyBody.Interaction (translationInvariant)
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
-
-private theorem trace_uncleBlockMatrix
-    (A : Matrix (Fin a) (Fin a) ℂ) (R : Matrix (Fin a) (Fin b) ℂ)
-    (L : Matrix (Fin b) (Fin a) ℂ) (B : Matrix (Fin b) (Fin b) ℂ) :
-    Matrix.trace (uncleBlockMatrix A R L B) = Matrix.trace A + Matrix.trace B := by
-  rw [uncleBlockMatrix, Matrix.trace_reindex]
-  simp only [Matrix.trace, Matrix.diag, Fintype.sum_sum_type,
-    Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₂₂]
+variable {α : Type*} {a b : ℕ}
 
 /-- A boundary matrix supported on the first diagonal block recovers the
 first tensor's two-site boundary map. Source: arXiv:1210.6613,
@@ -94,6 +89,8 @@ theorem groundSpace_blockTensor_le_uncleTensor_right
     groundSpace (Kraus.block B 2) 1 ≤ groundSpace (uncleTensor A B R L) 1 := by
   rintro _ ⟨X, rfl⟩
   exact ⟨uncleBlockMatrix 0 0 0 X, groundSpaceMap_uncleTensor_right A B R L X⟩
+
+variable [Fintype α] [DecidableEq α]
 
 private theorem uncleInteraction_apply_eq_zero_of_blocked_groundSpace
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -157,13 +154,10 @@ private theorem hamiltonian_uncleInteraction_apply_eq_zero_of_parent_windows
     {c : ℕ} (C : MPTensor α (Fin c))
     (hC : ∀ v ∈ ((groundSpace C 2).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap),
         Matrix.toEuclideanLin (uncleInteraction A B R L) v = 0)
-    {N : ℕ} (hN : 2 ≤ N)
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N)
     (ψ : NSiteSpace α N) (hψ : ψ ∈ chainGroundSpace C 2 N) :
-    haveI : NeZero N := ⟨by omega⟩;
     Matrix.toEuclideanLin (translationInvariant N (uncleInteraction A B R L)).hamiltonian
       ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ) = 0 := by
-  have : NeZero N := ⟨by omega⟩
-  have hNpos : 0 < N := by omega
   rw [chainGroundSpace, ite_eq_left hN] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
   have hlocal (i : Fin N) (τ : Fin N → α) :
@@ -173,7 +167,7 @@ private theorem hamiltonian_uncleInteraction_apply_eq_zero_of_parent_windows
     apply hC
     apply (mem_map_groundSpace_iff C 2 _).mpr
     simpa [LinearMap.withLpMap] using hψ i τ
-  rw [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply]
   exact Finset.sum_eq_zero fun i _ ↦
     (toEuclideanLin_translationInvariant_term_eq_zero_iff_sections hN _ i _).mpr (hlocal i)
 
@@ -184,9 +178,8 @@ theorem hamiltonian_uncleInteraction_apply_eq_zero_of_mem_chainGroundSpace_left
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
-    {N : ℕ} (hN : 2 ≤ N)
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N)
     (ψ : NSiteSpace α N) (hψ : ψ ∈ chainGroundSpace A 2 N) :
-    haveI : NeZero N := ⟨by omega⟩;
     Matrix.toEuclideanLin (translationInvariant N (uncleInteraction A B R L)).hamiltonian
       ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ) = 0 :=
   hamiltonian_uncleInteraction_apply_eq_zero_of_parent_windows A B R L A
@@ -199,9 +192,8 @@ theorem hamiltonian_uncleInteraction_apply_eq_zero_of_mem_chainGroundSpace_right
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
-    {N : ℕ} (hN : 2 ≤ N)
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N)
     (ψ : NSiteSpace α N) (hψ : ψ ∈ chainGroundSpace B 2 N) :
-    haveI : NeZero N := ⟨by omega⟩;
     Matrix.toEuclideanLin (translationInvariant N (uncleInteraction A B R L)).hamiltonian
       ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ) = 0 :=
   hamiltonian_uncleInteraction_apply_eq_zero_of_parent_windows A B R L B
@@ -215,8 +207,7 @@ theorem span_mpv_le_ker_hamiltonian_uncleInteraction
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
-    {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Submodule.span ℂ
       {(WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv A),
         (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv B)} ≤

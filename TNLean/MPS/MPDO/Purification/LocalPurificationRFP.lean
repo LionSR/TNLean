@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPDO.Purification.PRFP
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.Transfer.ObservableTransfer
 import TNLean.MPS.Tensor.Words.CyclicTrace
-import TNLean.MPS.Operator.Periodic.LPDO
-import TNLean.MPS.MPDO.Purification.PRFP
-import TNLean.MPS.Operator.DensityOperator.ZCL
+import QICLean.Kraus.Transfer
 
 /-!
 # Consequences of purification renormalization fixed points
@@ -66,6 +68,9 @@ witness below separates it from source PRFP.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   lines 744--786.
 -/
+
+@[expose] public section
+
 open scoped Matrix Kronecker
 
 namespace MPOTensor

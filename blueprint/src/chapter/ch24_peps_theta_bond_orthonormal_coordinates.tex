@@ -1,27 +1,34 @@
+\begin{tntensors}
+    \tndeclare{V_i^\dagger,V_i}{matrix, blue}
+    \tndeclare{V_j}{matrix, blue}
+    \tndeclare{\Theta}{matrix, orange}
+    \tndeclare{\rho(g),D_i(g)}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Orthonormal coordinates for weighted bond coefficients]%
     \label{thm:peps_theta_bond_orthonormal_coordinates}
     \lean{TNLean.PEPS.exists_thetaBond_orthonormalCoordinates}
     \leanok
-    \uses{thm:peps_representation_theta_squared,thm:peps_multiplicity_bond_weight}
+    \uses{thm:peps_multiplicity_bond_weight}
     Let a representation $\rho$ of a finite group on a finite-dimensional
     complex Hilbert space have a
     given orthogonal internal decomposition into irreducible subrepresentations $S_i$,
     each with character multiplicity one. Choose orthonormal bases of the $S_i$, and let $D_i(g)$ be the matrices of
     the restricted representations in these coordinates.
     There is one global orthonormal basis $e$ for which
-    \begin{align}
+    \begin{align*}
         [\rho(g)]_e         & =\bigoplus_iD_i(g),             &
         [\Theta^2\rho(g)]_e & =\bigoplus_i\sqrt{d_i}\,D_i(g).
-    \end{align}
+    \end{align*}
+    With $V_i:\mathbb C^{d_i}\to S_i$ the unitary given by the chosen basis of $S_i$,
+    \begin{tnmath}
+        \[ \tn{ V_i^\dagger & \Theta & \Theta & \rho(g) & V_j } = \delta_{ij}\sqrt{d_i}\ \tn{ D_i(g) }\,. \]
+    \end{tnmath}
     Applying the normalized multiplicity-restoring bond map to the
     diagonal blocks of the second matrix gives the coefficient transformation
     $\bigl(D_i(g)\otimes I_{d_i}\bigr)_i$ displayed in
     \cite[Section~7]{Schuch2010PEPS}.
-    The assertion concerns the occurring irreducible sectors in the given
-    decomposition; it does not require all irreducibles to occur.
-    Its coordinate identification is unitary. Orthogonality and the
-    decomposition are hypotheses; this auxiliary assertion does not
-    construct them or identify complete PEPS.
+    Not all irreducibles need occur.
 \end{lemma}
 
 \begin{proof}\leanok

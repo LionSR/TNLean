@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
+module
+
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
 
 /-!
 # Majumdar-Ghosh: the ground space of the parent Hamiltonian
@@ -67,6 +70,8 @@ and \(X=0\) on odd rings.
 - [arXiv:quant-ph/0608197](https://arxiv.org/abs/quant-ph/0608197) -- Pérez-García,
   Verstraete, Wolf, Cirac, *Matrix product state representations*
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -304,22 +309,7 @@ private lemma majumdarGhosh_mem_groundSpace_four {ψ : NSiteSpace (Fin 2) (3 + 1
   rcases h01 a with rfl | rfl <;> rcases h01 b with rfl | rfl <;>
     rcases h01 c with rfl | rfl <;> rcases h01 e with rfl | rfl <;>
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-  · linear_combination -hL0a
-  · linear_combination -hL1a
-  · linear_combination hL1a - hR0c + (-2*ψ ![0, 1, 0, 0]) * hs
-  · linear_combination (2*ψ ![0, 0, 1, 1]) * hs
-  · linear_combination (2*ψ ![0, 1, 0, 0]) * hs
-  · linear_combination -hR0d + (-2*ψ ![0, 0, 1, 1] - 2*ψ ![0, 1, 1, 0]) * hs
-  · linear_combination (2*ψ ![0, 1, 1, 0]) * hs
-  · linear_combination -hR0b
-  · linear_combination -hL0c - hL1a + hR0c
-  · linear_combination -hL1c + hR0d + (2*ψ ![0, 1, 1, 0]) * hs
-  · linear_combination -hL0d + (-2*ψ ![0, 1, 1, 0] - 2*ψ ![1, 1, 0, 0]) * hs
-  · linear_combination (2*ψ ![1, 0, 1, 1]) * hs
-  · linear_combination (2*ψ ![1, 1, 0, 0]) * hs
-  · linear_combination -hL1d + hR0b + (-2*ψ ![1, 0, 1, 1]) * hs
-  · linear_combination -hL0b
-  · linear_combination -hL1b
+  all_goals grind
 
 /-- The intersection property from four sites on: the overlap comparison of
 the two restrictions is decided by graded injectivity at \(M-1\ge3\) sites,
@@ -478,7 +468,8 @@ theorem majumdarGhosh_ker_parentHamiltonian_eq_span {N : ℕ} (hN : Even N) (hN4
     LinearMap.ker (Matrix.toLin' (parentRingInteraction majumdarGhoshTensor 3 N).hamiltonian) =
       Submodule.span ℂ {pairCoveringEven majumdarGhoshSinglet,
         pairCoveringOdd majumdarGhoshSinglet} := by
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) (by omega),
+  have : NeZero N := ⟨by omega⟩
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega),
     majumdarGhosh_chainGroundSpace_eq_span hN hN4]
 
 /-- Project result: on an even ring of \(N\ge4\) sites the two singlet coverings

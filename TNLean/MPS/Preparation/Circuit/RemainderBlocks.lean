@@ -3,8 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Fintype.Basic
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Linarith
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
 
 /-!
 # Remainder-absorbing blocks
@@ -16,6 +24,8 @@ last block, as in arXiv:2307.01696, Supplemental Material, proof of Theorem 1.
 
 * [arXiv:2307.01696](https://arxiv.org/abs/2307.01696), Supplemental Material, proof of Theorem 1.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

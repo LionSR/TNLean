@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.Blocking
-import QICLean.Kraus.Transfer
-import QICLean.Kraus.BlockingTransfer
-import QICLean.Kraus.MixedMap.Basic
+module
 
-import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Kraus.MixedMap.Basic
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor
+import Mathlib.Analysis.Complex.Order
 
 /-!
 # Transfer maps under physical blocking
@@ -19,6 +19,8 @@ original transfer map (`Kraus.transferMap_block`). As consequences,
 `transferMap_block_mul` compares iterated and direct blocking, and `mixedMapLM_block_apply`
 computes blocked mixed transfer maps.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

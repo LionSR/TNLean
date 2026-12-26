@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.ActionTensor
-import TNLean.MPS.Operator.Boundary.Boundary
+module
+
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Boundary.Boundary
+public import TNLean.MPS.Operator.Product.OperatorProduct
+import QICLean.Algebra.PartialTrace
 
 /-!
 # Arbitrary boundaries and exact local decompositions
@@ -36,6 +40,8 @@ alone does not give this identity on the ambient bond space.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, source lines 321--391,
   431--490, and Appendix A, lines 2305 onwards.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 
@@ -142,6 +148,18 @@ structure IsBiorthogonalDecomposition (B : MPTensor α (Fin D))
   letter : ∀ i : α, B i = ∑ c : ι, W c * A c i * V c
 
 namespace IsBiorthogonalDecomposition
+
+/-- A biorthogonal decomposition may be checked after a relabelling of its summands. -/
+theorem of_bijective {κ : Type*} [Fintype κ] {B : MPTensor α (Fin D)}
+    {A : ∀ c : ι, MPTensor α (Fin (δ c))} {V : ∀ c : ι, Matrix (Fin (δ c)) (Fin D) ℂ}
+    {W : ∀ c : ι, Matrix (Fin D) (Fin (δ c)) ℂ} {e : κ → ι} (he : Function.Bijective e)
+    (h : IsBiorthogonalDecomposition B (fun k ↦ A (e k)) (fun k ↦ V (e k)) fun k ↦ W (e k)) :
+    IsBiorthogonalDecomposition B A V W where
+  retract := he.surjective.forall.mpr h.retract
+  orthogonal := he.surjective.forall.mpr fun _ ↦ he.surjective.forall.mpr fun _ hne ↦
+    h.orthogonal _ _ (ne_of_apply_ne e hne)
+  letter i := (h.letter i).trans
+    (Fintype.sum_bijective e he _ (fun c ↦ W c * A c i * V c) fun _ ↦ rfl)
 
 variable {B : MPTensor α (Fin D)} {A : ∀ c : ι, MPTensor α (Fin (δ c))}
   {V : ∀ c : ι, Matrix (Fin (δ c)) (Fin D) ℂ}

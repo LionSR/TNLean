@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Equivalence.PhysicalMatrixEquivalence
+module
+
+public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixEquivalence
+public import TNLean.MPS.Examples.Shift.ShiftTilde
 import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
+import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Stabilized equivalence retaining the labelled physical symmetry
@@ -19,8 +25,7 @@ provides canonical endpoints and a path in a common virtual dimension.
 labelled-spin reading of arXiv:1703.09188, `def:equivalent-symmetry`,
 lines 1356--1366. It does not replace the general commensurate-dimension
 predicate `EquivalentUnderSymmetry` or assume a global dimension family.
-See `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex` for the remaining
-source-equivalence gap. The comparisons use full operator actions;
+See `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`. The comparisons use full operator actions;
 no invariance-transport certificate is a public hypothesis.
 
 **Local fix (one-sided swap):** the output multiplication follows the
@@ -28,6 +33,8 @@ source-defined `threeMPU2`, rather than the two-sided expression in the
 printed proof. See `docs/paper-gaps/mpu_swap_symmetry_one_sided.tex`.
 
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

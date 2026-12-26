@@ -3,9 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.Operator.Defs
 import TNLean.MPS.Tensor.Words.CyclicTrace
-import TNLean.MPS.Operator.Defs
-import QICLean.Kraus.Injectivity
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!
@@ -22,9 +23,6 @@ unitaries, are computed.
 
 * `MPOTensor.mpo_apply_of_bondOne`: the periodic operator of a bond-one tensor is the product
   of its one-site entries.
-* `MPOTensor.isNormal_of_bondOne`: a bond-one tensor one of whose one-site matrices is the
-  scalar `1` is normal.
-
 * `MPOTensor.mpo_apply_eq_sum_cyclic`: the entry as a sum over closed bond configurations.
 * `MPOTensor.mpo_apply_eq_prod_of_forced_bond`: the entry as the product along the unique
   bond configuration that is not forced to vanish.
@@ -34,6 +32,8 @@ unitaries, are computed.
   output configuration is the sitewise image of the input configuration, and zero otherwise.
 -/
 
+@[expose] public section
+
 open scoped BigOperators
 
 namespace MPOTensor
@@ -42,7 +42,7 @@ variable {d D N : ℕ} [NeZero N]
 
 /-- The entry of the periodic operator at `(s, t)` is the sum over closed bond configurations
 of the products of the tensor entries around the chain. -/
-theorem mpo_apply_eq_sum_cyclic (M : MPOTensor d D) (s t : Fin N → Fin d) :
+theorem mpo_apply_eq_sum_cyclic {α : Type*} (M : MPTensor (α × α) (Fin D)) (s t : Fin N → α) :
     mpo M N s t = ∑ g : Fin N → Fin D, ∏ n : Fin N, M (s n, t n) (g n) (g (n + 1)) := by
   rw [mpo_apply, mpoMatrixEntry, evalWord_ofFn]
   have h := MPSTensor.trace_evalWord_eq_sum_cyclic M (fun n ↦ (s n, t n))
@@ -111,15 +111,5 @@ theorem mpo_apply_of_bondOne {N : ℕ} [NeZero N] {d : ℕ} (M : MPOTensor d 1)
     mpo M N σ τ = ∏ k, M (σ k, τ k) 0 0 := by
   rw [mpo_apply_eq_prod_of_forced_bond M σ τ 0 fun g hg ↦ absurd (Subsingleton.elim g 0) hg]
   rfl
-
-/-- A bond-one tensor one of whose one-site matrices is the scalar `1` is normal: that
-matrix already spans the one-by-one matrices. -/
-theorem isNormal_of_bondOne {d : ℕ} (M : MPOTensor d 1) (i j : Fin d) (h : M (i, j) 0 0 = 1) :
-    Kraus.IsNormal M := by
-  refine Kraus.IsInjective.isNormal (Submodule.eq_top_of_forall_single_mem _ fun p q => ?_)
-  refine Submodule.subset_span ⟨(i, j), ?_⟩
-  ext a b
-  rw [Subsingleton.elim a 0, Subsingleton.elim b 0, Subsingleton.elim p 0,
-    Subsingleton.elim q 0, h, Matrix.single_apply_same]
 
 end MPOTensor

@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import QICLean.Circuit.Gate.TwoLevel
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Circuit.Gate.TwoLevel
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Error propagation in Givens elimination
@@ -22,22 +25,41 @@ Source: Proposition `prop:controlled-approx` of
 between exact and approximate elimination using the same pivot rows.
 -/
 
+@[expose] public section
+
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator
 
 namespace MPUCircuit
 
-private def givensNumerator (a b : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
+/-- The unnormalized Givens matrix that sends `(a, b)` to a multiple of the first basis vector. -/
+def givensNumerator (a b : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![star a, star b; -b, a]
 
 private theorem givensNumerator_gram (a b : ℂ) :
     (givensNumerator a b)ᴴ * givensNumerator a b =
       ((‖a‖ ^ 2 + ‖b‖ ^ 2 : ℝ) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [givensNumerator, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two,
-      Complex.mul_conj, Complex.normSq_eq_norm_sq,
-      mul_comm, add_comm]
+  have hstar : (givensNumerator a b)ᴴ = !![a, -star b; b, star a] := Matrix.ext fun
+    | 0, 0 => star_star a
+    | 0, 1 => star_neg b
+    | 1, 0 => star_star b
+    | 1, 1 => rfl
+  have hsq (z : ℂ) : z * star z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
+    rw [Complex.star_def, Complex.mul_conj', Complex.ofReal_pow]
+  rw [hstar, givensNumerator, Matrix.mul_fin_two, Complex.ofReal_add, ← hsq, ← hsq]
+  refine Matrix.ext fun
+    | 0, 0 => ?_
+    | 0, 1 => ?_
+    | 1, 0 => ?_
+    | 1, 1 => ?_
+  · change a * star a + -star b * -b = (a * star a + b * star b) * 1
+    ring
+  · change a * star b + -star b * a = (a * star a + b * star b) * 0
+    ring
+  · change b * star a + star a * -b = (a * star a + b * star b) * 0
+    ring
+  · change b * star b + star a * a = (a * star a + b * star b) * 1
+    ring
 
 private theorem norm_givensNumerator (a b : ℂ) :
     ‖givensNumerator a b‖ = Real.sqrt (‖a‖ ^ 2 + ‖b‖ ^ 2) := by
@@ -50,9 +72,12 @@ private theorem norm_givensNumerator (a b : ℂ) :
   nlinarith
 
 private theorem givensNumerator_sub (a b a' b' : ℂ) :
-    givensNumerator a b - givensNumerator a' b' = givensNumerator (a-a') (b-b') := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [givensNumerator, sub_eq_add_neg, add_comm]
+    givensNumerator a b - givensNumerator a' b' = givensNumerator (a-a') (b-b') :=
+  Matrix.ext fun
+    | 0, 0 => (star_sub a a').symm
+    | 0, 1 => (star_sub b b').symm
+    | 1, 0 => neg_sub_neg b b' |>.trans (neg_sub b b').symm
+    | 1, 1 => rfl
 
 /-- The complex Givens matrix used to eliminate the second coordinate of
 a column. The numerator is divided by the Euclidean length of the pair. -/
@@ -153,10 +178,17 @@ theorem givensPair_mulVec_eq_div (a b x y : ℂ) :
     let r : ℂ := (Real.sqrt (‖a‖ ^ 2 + ‖b‖ ^ 2) : ℝ)
     givensPair a b *ᵥ ![x, y] = ![(star a * x + star b * y) / r, (-b * x + a * y) / r] := by
   intro r
-  rw [givensPair, norm_givensNumerator, Matrix.smul_mulVec]
-  funext i
-  fin_cases i <;>
-    simp [givensNumerator, div_eq_mul_inv, r] <;> ring
+  have hN : givensNumerator a b *ᵥ ![x, y] = ![star a * x + star b * y, -b * x + a * y] := by
+    funext i
+    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    match i with
+    | 0 | 1 => rfl
+  have hr (z : ℂ) : (Real.sqrt (‖a‖ ^ 2 + ‖b‖ ^ 2))⁻¹ • z = z / r := by
+    rw [Complex.real_smul, Complex.ofReal_inv, div_eq_inv_mul]
+  rw [givensPair, norm_givensNumerator, Matrix.smul_mulVec, hN]
+  exact funext fun
+    | 0 => hr _
+    | 1 => hr _
 
 /-- A Givens step sends the pair to its nonnegative length in the pivot row
 and zero in the eliminated row. -/
@@ -187,25 +219,35 @@ theorem norm_twoLevel_sub_le {ρ : Type*} [Fintype ρ] [DecidableEq ρ]
     ‖twoLevel p q X - twoLevel p q Y‖ ≤ ‖X - Y‖ := by
   let e : Fin 2 ↪ ρ := ⟨![p, q], by
     intro i j h
-    fin_cases i <;> fin_cases j <;> simp_all⟩
+    match i, j, h with
+    | 0, 0, _ | 1, 1, _ => rfl
+    | 0, 1, h => exact absurd h hpq
+    | 1, 0, h => exact absurd h.symm hpq⟩
   let J := basisInclusion e
-  have e₀ : e 0 = p := rfl
-  have e₁ : e 1 = q := rfl
   have he (x : ρ) : x ∈ Set.range e ↔ x = p ∨ x = q := by
     constructor
     · rintro ⟨i, rfl⟩
-      fin_cases i <;> simp [e₀, e₁]
+      match i with
+      | 0 => exact Or.inl rfl
+      | 1 => exact Or.inr rfl
     · rintro (rfl | rfl)
       · exact ⟨0, rfl⟩
       · exact ⟨1, rfl⟩
+  have hidx (i : Fin 2) : twoLevelIdx p (e i) = i :=
+    match i with
+    | 0 => twoLevelIdx_self p
+    | 1 => twoLevelIdx_of_ne hpq
+  have hentry (Z : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 2) :
+      twoLevel p q Z (e i) (e j) = Z i j := by
+    rw [twoLevel, of_apply, ite_eq_left ⟨(he _).mp ⟨i, rfl⟩, (he _).mp ⟨j, rfl⟩⟩, hidx, hidx]
   have hsub : twoLevel p q X - twoLevel p q Y = J * (X - Y) * Jᴴ := by
     ext x y
     by_cases hx : x ∈ Set.range e
     · obtain ⟨i, rfl⟩ := hx
       by_cases hy : y ∈ Set.range e
       · obtain ⟨j, rfl⟩ := hy
-        rw [mul_conjTranspose_basisInclusion_apply_self, basisInclusion_mul_apply_self]
-        fin_cases i <;> fin_cases j <;> simp [e₀, e₁, twoLevel, twoLevelIdx, Ne.symm hpq]
+        rw [mul_conjTranspose_basisInclusion_apply_self, basisInclusion_mul_apply_self,
+          Matrix.sub_apply, Matrix.sub_apply, hentry, hentry]
       · rw [mul_conjTranspose_basisInclusion_apply_of_notMem _ _ _ hy, Matrix.sub_apply,
           twoLevel_apply_of_not_mem_right _ _ (mt (he y).mpr hy),
           twoLevel_apply_of_not_mem_right _ _ (mt (he y).mpr hy), sub_self]

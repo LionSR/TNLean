@@ -3,7 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+module
+
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Non-anomalous `ℤ₃` clock symmetry: the tensors `U` and `V` and their operator laws
@@ -73,6 +78,8 @@ the source. The letters listed there are the letters `clockTensor g f i j` below
 output label `i` first.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped BigOperators Matrix
@@ -114,9 +121,6 @@ theorem phaseChar_sum {ι : Type*} (s : Finset ι) (x : ι → Fin 3) :
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.prod_insert ha, AddChar.map_add_eq_mul, ih]
-
-theorem norm_phaseChar (a : Fin 3) : ‖phaseChar a‖ = 1 := by
-  rw [phaseChar_apply, norm_pow, isPrimitiveRoot_omega.norm'_eq_one (by norm_num), one_pow]
 
 /-! ### Clock tensors -/
 
@@ -201,7 +205,7 @@ theorem clockTensor_isMPUPos (g : Fin 3) (f : Fin 3 → Fin 3 → Fin 3) :
   have : NeZero N := ⟨by omega⟩
   rw [mpo_clockTensor]
   refine Matrix.monomial_mem_unitaryGroup _ _ fun t ↦ ?_
-  rw [Complex.star_def, Complex.conj_mul', clockPhase, norm_phaseChar]
+  rw [Complex.star_def, Complex.conj_mul', clockPhase, AddChar.norm_apply]
   norm_num
 
 /-! ### The bridge to the trivial-cocycle construction -/

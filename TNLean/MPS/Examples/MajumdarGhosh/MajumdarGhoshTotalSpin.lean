@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
 import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
 
 /-!
@@ -42,6 +46,8 @@ is the orthogonal projector \(P^{3/2}\) onto the eigenspace of \(\mathbf S^2\) f
   Schuch, Verstraete, *Matrix product states and projected entangled pair
   states: Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace
 

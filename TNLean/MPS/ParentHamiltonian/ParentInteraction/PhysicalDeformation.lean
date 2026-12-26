@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
+module
+
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Ground-space correspondence under an invertible on-site map
@@ -48,6 +49,8 @@ the periodic chain.
 * `MPSTensor.chainGroundSpace_rotatePhysical_eq_span` — uniqueness of the
   ground state transfers along the correspondence.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -366,13 +369,12 @@ theorem chainGroundSpace_rotatePhysical {Λ : Matrix α α ℂ} (hΛ : IsUnit Λ
 Hamiltonians in the range \(0 < N\), \(L \le N\) where the local terms act on genuine
 cyclic windows. -/
 theorem ker_hamiltonian_parentRingInteraction_rotatePhysical {Λ : Matrix α α ℂ}
-    (hΛ : IsUnit Λ) (A : MPTensor α (Fin D)) {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (hΛ : IsUnit Λ) (A : MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N) :
     LinearMap.ker (Matrix.toLin' (parentRingInteraction (rotatePhysical Λ A) L N).hamiltonian) =
       (LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian)).map
         (Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ)) := by
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN hLN,
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN hLN,
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hLN,
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hLN,
     chainGroundSpace_rotatePhysical hΛ]
 
 /-- The tensor power of an invertible on-site map as a linear automorphism of the

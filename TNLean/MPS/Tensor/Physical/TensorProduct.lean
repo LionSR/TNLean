@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import QICLean.Kraus.Word
-import TNLean.MPS.Tensor.Defs
+module
+
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Channel.Entanglement.Separable
 
 /-!
 # Independent tensor products of matrix product tensors
@@ -40,6 +41,8 @@ normality assertion is made here.
 * `MPSTensor.leftCanonical_tensorProduct` proves left-canonicality directly
   from the two constituent normalization identities.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -119,39 +122,10 @@ theorem leftCanonical_tensorProduct [Fintype α] [Fintype β]
   classical
   unfold IsLeftCanonical Kraus.IsTP
   unfold IsLeftCanonical Kraus.IsTP at hA hB
-  rw [Fintype.sum_prod_type]
-  have hterm (i : α) (k : β) :
-      (tensorProduct A B (i, k))ᴴ * tensorProduct A B (i, k) =
-        Matrix.reindex finProdFinEquiv finProdFinEquiv
-          (((A i)ᴴ * A i) ⊗ₖ ((B k)ᴴ * B k)) := by
-    simp only [tensorProduct]
-    rw [Matrix.conjTranspose_reindex]
-    change Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv
-          ((A i ⊗ₖ B k)ᴴ) *
-        Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv
-          (A i ⊗ₖ B k) =
-      Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv
-        (((A i)ᴴ * A i) ⊗ₖ ((B k)ᴴ * B k))
-    rw [Matrix.reindexLinearEquiv_mul ℂ ℂ finProdFinEquiv finProdFinEquiv
-      finProdFinEquiv, Matrix.conjTranspose_kronecker, Matrix.mul_kronecker_mul]
-  simp_rw [hterm]
-  change ∑ i : α, ∑ k : β,
-      Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv
-        (((A i)ᴴ * A i) ⊗ₖ ((B k)ᴴ * B k)) = 1
-  apply (Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv).symm.injective
-  simp only [map_sum, LinearEquiv.symm_apply_apply]
-  rw [Matrix.symm_reindexLinearEquiv, Matrix.reindexLinearEquiv_one]
-  have hsum :
-      (∑ i : α, ∑ k : β, ((A i)ᴴ * A i) ⊗ₖ ((B k)ᴴ * B k)) =
-        (∑ i : α, (A i)ᴴ * A i) ⊗ₖ (∑ k : β, (B k)ᴴ * B k) := by
-    symm
-    change Matrix.kroneckerBilinear (R := ℂ) (α := ℂ)
-      (∑ i : α, (A i)ᴴ * A i) (∑ k : β, (B k)ᴴ * B k) = _
-    rw [map_sum]
-    simp_rw [map_sum]
-    rw [Finset.sum_comm]
-    simp only [LinearMap.sum_apply]
-    rfl
-  rw [hsum, hA, hB, Matrix.one_kronecker_one]
+  simp only [tensorProduct, Matrix.reindex_apply, Matrix.conjTranspose_submatrix,
+    Matrix.submatrix_mul_equiv, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul]
+  rw [← Matrix.submatrix_sum, Fintype.sum_prod_type]
+  dsimp only
+  rw [← Matrix.sum_kronecker_sum, hA, hB, Matrix.one_kronecker_one, Matrix.submatrix_one_equiv]
 
 end MPSTensor

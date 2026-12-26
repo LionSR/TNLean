@@ -2,11 +2,8 @@
 \label{sec:peps_semiregular_parent_equivalence}
 
 Let $G$ be finite. A semi-regular representation contains every irreducible
-representation of $G$. The comparison below derives the irreducible blocks
-and their positive multiplicities from the original unitary representation,
-using the representation decomposition and bond transformations of
-\cite[Sections~4.1 and~7]{Schuch2010PEPS}. The full oriented incident-action
-and parent-kernel equivalences follow in
+representation of $G$ \cite[Sections~4.1 and~7]{Schuch2010PEPS}. The
+equivalences of incident actions and parent kernels are in
 Section~\ref{sec:peps_oriented_copy_parent_transport}.
 
 \subsection{Irreducible coordinates and the regular representation}
@@ -24,16 +21,19 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
         Q^\dagger Q                       & =I,
                                           & U(g)  & =Q\left(\bigoplus_iD_i(g)\otimes I_{m_i}\right)Q^\dagger,
         \label{eq:peps_semiregular_matrix_blocks}                                                             \\
-        \langle\chi_U,\chi_{D_i}\rangle_G & =m_i.
+        \langle\chi_U,\chi_{D_i}\rangle_G & =m_i. \notag
     \end{align}
+    Let $Q_i$ consist of the columns of $Q$ that belong to $i$, a map from $\C^{d_i}\otimes\C^{m_i}$. Then
+    \begin{tnmath}
+        \[ \tn{ U(g) : matrix, gray } = \sum_i\;\tn{ Q_i : block, blue, tall=2, left, right*2 & D_i(g) : matrix, orange & Q_i^\dagger : block, blue, tall=2, left*2, right \\ & - & }\,. \]
+    \end{tnmath}
     If $U$ is semi-regular, then $D=\bigoplus_iD_i$ is unitary and
-    semi-regular. The dimensions, multiplicities, and coordinate matrix
-    are conclusions, rather than additional assumptions on $U$.
+    semi-regular.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_unitary_character_blocks,thm:peps_semiregular_remove_copies}
+    \uses{thm:peps_semiregular_remove_copies}
     In the orthonormal irreducible rows of
-    Lemma~\ref{thm:peps_unitary_character_blocks}, the matrices of the
+    Lemma~\cite[``Character multiplicities of orthonormal rows'']{QICLean2026Blueprint}, the matrices of the
     action on one row of each component give $D_i$, while the common action on
     its $m_i$ rows gives $D_i\otimes I_{m_i}$ after exchanging the row
     and matrix indices. Changing between these orthonormal coordinates
@@ -54,11 +54,10 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
     isometric or the $D_i$ to be irreducible.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_semiregular_group_algebra,lem:peps_twirled_representation}
-    By Lemma~\ref{thm:peps_semiregular_group_algebra}, semi-regularity is
+    By Lemma~\cite[``Semi-regularity and the group algebra'']{QICLean2026Blueprint}, semi-regularity is
     equivalent to linear independence of $\{D(g)\}_{g\in G}$. If
     $\sum_gc_gD(g)=0$, then $\sum_gc_gD_i(g)=0$ for each $i$, so
-    Lemma~\ref{lem:peps_twirled_representation} gives
+    Lemma~\cite[``Twirled representation operators'']{QICLean2026Blueprint} gives
     $\sum_gc_gU(g)=Q(\bigoplus_i(\sum_gc_gD_i(g))\otimes I_{m_i})Q^\dagger=0$,
     hence $c_g=0$ for all $g\in G$.
 \end{proof}
@@ -86,8 +85,7 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_semiregular_trace}
-    By Lemma~\ref{thm:peps_semiregular_trace}, traces are additive under
+    By Lemma~\cite[``Trace duality for a semi-regular representation'']{QICLean2026Blueprint}, traces are additive under
     $\bigoplus$ and multiplicative under $\otimes$, and character
     orthogonality with semi-regularity identifies $\{\chi_{D_i}:i\in I\}$ as
     the complete set of irreducible characters of $G$. Hence
@@ -101,11 +99,10 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
         TNLean.PEPS.normalizedIrreducibleBlockFourierMatrix}
     \leanok
     For $a,b\in\{0,\ldots,d_i-1\}$ and $g\in G$, define
-    \begin{align}
+    \begin{align*}
         T_{(i,a,b),g} & =D_i(g)_{a,b},
                       & \widehat T_{(i,a,b),g} & =\sqrt{\frac{d_i}{|G|}}D_i(g)_{a,b}.
-        \label{eq:peps_semiregular_block_fourier}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Fourier identification with the regular representation]%
@@ -128,19 +125,19 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_semiregular_regular_character,lem:peps_twirled_representation}
+    \uses{thm:peps_semiregular_regular_character}
     Multiplicativity $D_i(gh)=D_i(g)D_i(h)$ gives $TL(g)=D^{[d]}(g)T$
-    (Lemma~\ref{lem:peps_twirled_representation}). If $Tc=0$, then
+    (Lemma~\cite[``Twirled representation operators'']{QICLean2026Blueprint}). If $Tc=0$, then
     $\sum_gc_gD(g)=0$, so semi-regularity forces $c=0$; $\sum_i d_i^2=|G|$
     in~(\ref{eq:peps_semiregular_regular_character}) then makes $T$
     bijective. When each $D_i$ is unitary,
     (\ref{eq:peps_semiregular_regular_character}) gives
-    \begin{align}
+    \begin{align*}
         (\widehat T^\dagger\widehat T)_{g,h}
         =|G|^{-1}\sum_id_i\tr D_i(g^{-1}h)
         =|G|^{-1}\chi_{D^{[d]}}(g^{-1}h)
         =\delta_{g,h},
-    \end{align}
+    \end{align*}
     and $\sum_i d_i^2=|G|$ gives $\widehat T\widehat T^\dagger=I$. Since the
     row weights $\sqrt{d_i/|G|}$ commute with $D^{[d]}(g)$,
     $\widehat TL(g)=D^{[d]}(g)\widehat T$, yielding~(\ref{eq:peps_semiregular_unitary_fourier}).

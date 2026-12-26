@@ -3,13 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
+module
+
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveFactorSupport
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
+public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.MPDO.BNTSectors.BNTSectorCoefficientPositivity
 import TNLean.MPS.MPDO.CommutingForm.GSNNCHSectorRescaling
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveFactorSupport
-import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
-import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteReducedClosure
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Uncompressed support-projected commuting bonds for physical sectors
@@ -36,6 +46,8 @@ compression-free proofs of CPSV16 Proposition `prop3to4`.
   `generateMPDO`, lines 1383--1450 and 1680--1770; Proposition `3to4`, lines
   1570--1594; Proposition `prop3to4`, lines 1786--1797.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 
@@ -106,7 +118,8 @@ namespace PhysicalSectorFactorization
 
 variable {d D : ℕ} {K : MPOTensor d D}
 
-private abbrev SecIdx (F : PhysicalSectorFactorization K) := Fin (Fintype.card (SectorSiteIndex F))
+/-- An enumeration of the pairs of a sector and a site label of the factorization. -/
+abbrev SecIdx (F : PhysicalSectorFactorization K) := Fin (Fintype.card (SectorSiteIndex F))
 
 /-! ### Uncompressed support projections and support-projected bond -/
 
@@ -604,27 +617,6 @@ theorem supportedPhysicalBond_pairwise_comm (F : PhysicalSectorFactorization K)
   rw [Matrix.mul_assoc Qi, ← Matrix.mul_assoc Bi, ← hQjBi, Matrix.mul_assoc Qj,
     ← Matrix.mul_assoc Qi, hQcomm, hBcomm, Matrix.mul_assoc Qj, ← Matrix.mul_assoc Qi,
     hQiBj, Matrix.mul_assoc Bj, ← Matrix.mul_assoc Qj]
-
-/-- Adjacent translates of `supportedPhysicalBond` commute for `N ≥ 3`. -/
-theorem supportedPhysicalBond_adjacent_comm (F : PhysicalSectorFactorization K)
-    (hK : Kraus.IsInjective K) (hη : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    {N : ℕ} (hN : 3 ≤ N) (i : Fin N) :
-    placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega) i) F.supportedPhysicalBond *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega) (finRotate N i))
-          F.supportedPhysicalBond =
-      placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega) (finRotate N i))
-          F.supportedPhysicalBond *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega) i) F.supportedPhysicalBond :=
-  F.supportedPhysicalBond_pairwise_comm hK hη (by omega) i (finRotate N i)
-
-/-- The two crossed periodic translates of `supportedPhysicalBond` commute at `N = 2`. -/
-theorem supportedPhysicalBond_two_zero_one_comm (F : PhysicalSectorFactorization K)
-    (hK : Kraus.IsInjective K) (hη : ∀ k h, (F.neighboringOperator k h).PosSemidef) :
-    placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (0 : Fin 2)) F.supportedPhysicalBond *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (1 : Fin 2)) F.supportedPhysicalBond =
-      placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (1 : Fin 2)) F.supportedPhysicalBond *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (0 : Fin 2)) F.supportedPhysicalBond :=
-  F.supportedPhysicalBond_pairwise_comm hK hη le_rfl 0 1
 
 /-- At every chain length `N ≥ 2`, the periodic MPO of `K` is identically the
 ordered product of the translated uncompressed support-projected bonds.

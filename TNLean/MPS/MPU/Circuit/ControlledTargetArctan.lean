@@ -3,6 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.Data.Finset.Range
 import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
 
 /-!
@@ -16,6 +21,8 @@ the bound to the real line.
 Source: the angle calculation in Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -56,7 +63,8 @@ theorem arctan_eq_two_mul_arctanReducedArgument (x : ℝ) (hx : ‖x‖ ≤ 1) :
     linear_combination -x * hs
   rw [two_mul, Real.arctan_add hr, heq]
 
-private noncomputable def arctanTerm (r : ℝ) (n : ℕ) : ℝ :=
+/-- The `n`-th term of the power series of the arctangent at `r`. -/
+noncomputable def arctanTerm (r : ℝ) (n : ℕ) : ℝ :=
   (-1) ^ n * r ^ (2 * n + 1) / ↑(2 * n + 1)
 
 private theorem norm_arctanTerm_le (r : ℝ) (hr : ‖r‖ ≤ 1 / 2) (n : ℕ) :

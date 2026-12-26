@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFinalReadout
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFinalReadout
+public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 import TNLean.PEPS.Approximation.Protocol.DyadicProtocolInitialStep
-import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+import TNLean.PEPS.Approximation.Frames.SheetStackRawInitial
 
 /-!
 # A dyadic protocol from a bounded trajectory of sheets
@@ -65,6 +68,8 @@ protocol with the bounds of §8.
   the resizes (lines 127–131), the counts (lines 572–583 and 649–652), the initial copies
   (lines 658–667) and the final reference (lines 669–681).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

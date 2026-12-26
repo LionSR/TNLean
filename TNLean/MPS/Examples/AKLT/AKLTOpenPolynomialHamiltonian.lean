@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Examples.Spin.SpinOne
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
 import TNLean.MPS.Examples.AKLT.AKLTPolynomialHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # The open bilinear-biquadratic AKLT Hamiltonian
@@ -16,10 +23,11 @@ of the four-dimensional edge space in arXiv:2011.12127, lines 1171--1174.
 The Hamiltonian polynomial is printed in arXiv:quant-ph/0608197,
 `Papers/quant-ph_0608197/MPSarchive.tex`, lines 340--349, equation `HAKLT`.
 
-**Scope restriction (chain length):** The ground-energy and four-dimensional
-ground-space theorems assume `2 ≤ N`; the one-site chain is outside these
-classification results. See `docs/paper-gaps/rmp_example_parent_hamiltonian_scope.tex`.
+The bound `2 ≤ N` in the ground-space theorems is necessary: the one-site space has dimension
+three, so it does not contain a four-dimensional ground space.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -59,7 +67,7 @@ private theorem toLin'_hamiltonian_parentChainInteraction_aklt {N : ℕ} (hN : 2
     Matrix.toLin' (parentChainInteraction akltTensor 2 N).hamiltonian =
       ∑ i : NonwrappingStart 2 N,
         Matrix.toLin' ((parentRingInteraction akltTensor 2 N).term i.val) := by
-  rw [ManyBody.Interaction.hamiltonian, map_sum]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
   refine Fintype.sum_equiv (twoSiteStartEquiv N) _ _ fun i ↦ ?_
   have hi : i.val + 2 ≤ N := by have := i.isLt; omega
   have hw : ManyBody.chainWindow i.val hi =

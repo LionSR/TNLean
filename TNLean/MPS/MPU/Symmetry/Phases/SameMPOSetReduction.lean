@@ -3,11 +3,31 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCornerCompression
-import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+module
+
+public import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
 import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseEquivalence
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGatePathDeterminant
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Algebra.Hermitian.CornerCompression
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
+import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
+import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
+import TNLean.MPS.MPU.StandardForm.VirtualGaugePath
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGaugeSign
+import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
+import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Kraus.Transfer
+import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 
 /-!
 # Universal `SameMPOSet` reduction and MPO-path strict equivalence
@@ -22,6 +42,8 @@ Proposition `corconj` (arXiv:1703.09188, lines 1098--1149) is unconditionally in
 strict conjugation equivalence (`same_case_of_strictlyEquivalentUnderSymmetry_conjugation`).
 See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 
@@ -104,7 +126,7 @@ private theorem mpo_blockDiag {n m D : ℕ} (hnm : n + m = D)
   rw [hev _ _ (by cases N with | zero => omega | succ _ => simp [List.ofFn_succ]) (by simp),
     Matrix.trace_reindex]; simp [Matrix.trace, Matrix.diag]
 
-private theorem mpo_eq_zero_of_no_nonzero_eig [Fintype α] [Nonempty α] {D : ℕ} [NeZero D]
+private theorem mpo_eq_zero_of_no_nonzero_eig [Fintype α] [Nonempty α] {D : ℕ}
     (B : MPTensor (α × α) (Fin D))
     (hno : ∀ μ : ℂ, μ ≠ 0 →
       ¬ Module.End.HasEigenvalue (Kraus.mapLM (normalizedFlattening B)) μ)
@@ -165,7 +187,10 @@ private theorem transferMap_blockDiag_fromBlocks [Fintype α] {n m D : ℕ} (hnm
     Matrix.conjTranspose_submatrix, Matrix.fromBlocks_conjTranspose, Matrix.conjTranspose_zero,
     Matrix.submatrix_mul_equiv, Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul,
     add_zero, zero_add, Matrix.smul_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply]
-  cases x <;> cases y <;> simp [Matrix.sum_apply, smul_eq_mul]
+  cases x <;> cases y <;>
+    simp only [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+      Matrix.fromBlocks_apply₂₂, Matrix.sum_apply, Matrix.smul_apply, Matrix.zero_apply,
+      smul_zero, Finset.sum_const_zero]
 
 private theorem joinedIn_sameMPOSet_dropRight {n m D : ℕ} (hnm : n + m = D)
     (A : MPTensor (α × α) (Fin n)) (B : MPTensor (α × α) (Fin m))
@@ -271,7 +296,8 @@ theorem IsMPU.joinedIn_sameMPOSet_padBond_of_mpo_eq [Fintype α] [DecidableEq α
         ext a b; change Matrix.reindex eST eST (Uᴴ * P * U) _ _ = _
         rw [← Matrix.coe_reindexLinearEquiv (R := ℂ) (A := ℂ), hPdiag_std]
         simp only [Matrix.reindex_apply, Matrix.submatrix_apply]
-        cases e.symm a <;> cases e.symm b <;> simp [Matrix.one_apply]
+        rcases ha : e.symm a with a' | a' <;> rcases hb : e.symm b with b' | b' <;>
+          simp [ha, hb, Matrix.one_apply]
       let X (ij : α × α) := Matrix.reindex e.symm e.symm (V * W ij * Vᴴ)
       let W₁ : MPTensor (α × α) (Fin n) := fun ij ↦ (X ij).toBlocks₁₁
       let C (ij : α × α) := (X ij).toBlocks₁₂
@@ -320,13 +346,13 @@ theorem IsMPU.joinedIn_sameMPOSet_padBond_of_mpo_eq [Fintype α] [DecidableEq α
         have hL₁ : Kraus.mapLM (normalizedFlattening W') F₁ = μ • F₁ := by
           rw [transferMap_blockDiag_fromBlocks, show Kraus.mapLM (normalizedFlattening W₁)
               E₁ = μ • E₁ from by simpa [Module.End.mem_eigenspace_iff] using hE₁.1, map_zero]
-          ext a b; obtain ⟨x, rfl⟩ := e.surjective a; obtain ⟨y, rfl⟩ := e.surjective b
-          cases x <;> cases y <;> simp [F₁, e, smul_eq_mul]
+          change _ = Matrix.reindex e e (μ • Matrix.fromBlocks E₁ 0 0 0)
+          rw [Matrix.fromBlocks_smul, smul_zero, smul_zero, smul_zero]
         have hL₂ : Kraus.mapLM (normalizedFlattening W') F₂ = ν • F₂ := by
           rw [transferMap_blockDiag_fromBlocks, show Kraus.mapLM (normalizedFlattening W₂)
               E₂ = ν • E₂ from by simpa [Module.End.mem_eigenspace_iff] using hE₂.1, map_zero]
-          ext a b; obtain ⟨x, rfl⟩ := e.surjective a; obtain ⟨y, rfl⟩ := e.surjective b
-          cases x <;> cases y <;> simp [F₂, e, smul_eq_mul]
+          change _ = Matrix.reindex e e (ν • Matrix.fromBlocks 0 0 0 E₂)
+          rw [Matrix.fromBlocks_smul, smul_zero, smul_zero, smul_zero]
         let M' := transferMatrix (Kraus.mapLM (normalizedFlattening W'))
         have htr' : ∀ N, 1 < N → Matrix.trace (M' ^ N) = 1 :=
           fun N hN ↦ hW'_mpu.trace_transferMatrix_normalizedFlattening_pow_eq_one hN

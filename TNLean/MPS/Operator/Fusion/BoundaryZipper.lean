@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.BoundaryTransport
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
 
 /-!
 # Complete zipper tensors from exact boundary decompositions
@@ -24,6 +26,8 @@ constructor. The blocked source construction derives it separately.
 * arXiv:1511.08090, `AnyonsPEPS.tex`, `inversegaugeone`,
   `zippercondition`, and `zippercondition2`, lines 181--200.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 
@@ -166,12 +170,6 @@ Source: GLM23 Appendix A; arXiv:1511.08090, lines 181--200 and 269--277. -/
   fusionSynthesis a b := biorthogonalSynthesis (W a b)
   fusionAnalysis a b := biorthogonalAnalysis (V a b)
   analysis_mul_synthesis a b := biorthogonalAnalysis_mul_synthesis (hVW a b)
-  pairLetter_mul_synthesis a b i k := by
-    rw [pairLetter_eq_biorthogonalSynthesis_mul (hVW a b), Matrix.mul_assoc,
-      biorthogonalAnalysis_mul_synthesis (hVW a b), Matrix.mul_one]
-  analysis_mul_pairLetter a b i k := by
-    rw [pairLetter_eq_biorthogonalSynthesis_mul (hVW a b), ← Matrix.mul_assoc,
-      ← Matrix.mul_assoc, biorthogonalAnalysis_mul_synthesis (hVW a b), Matrix.one_mul]
   pairLetter_eq_synthesis_mul_directSum_mul_analysis a b i k :=
     pairLetter_eq_biorthogonalSynthesis_mul (hVW a b) i k
   blockLeftInverse := K

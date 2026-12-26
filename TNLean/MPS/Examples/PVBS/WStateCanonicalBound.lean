@@ -3,11 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.WStatePeriodic
+module
+
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Examples.PVBS.WState
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
-import QICLean.Kraus.Wielandt.QuantumWielandt
-import TNLean.MPS.CanonicalForm.TranslationInvariant
 import TNLean.MPS.Transfer.Primitivity.ShitovBounds
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 
 /-!
 # W state: the single-length bound from a canonical form with condition C1
@@ -44,18 +49,15 @@ no invertible letter is needed for that variant.
 Along the way: the reduced state of `W_N` across any cut has rank at most `2`, and a sum of at
 most two translation-invariant product states is not a multiple of `W_N` for `N ≥ 3`.
 
-**Scope restriction (canonical form and divisor-free lengths):** for the `PGVWC07CanonicalFormData`
-results, the canonical form, condition C1 / primitivity, and pairwise distinctness of the blocks
-are hypotheses. The reduction of an arbitrary `D × D` tensor to this situation is formalized below
-for every length `N ≥ 2` with no divisor between `2` and `D` (including every prime length),
-achieving `D = Ω(N^{1/3})` unconditionally via Shitov's quadratic quantum Wielandt bound.
-Distinctness is taken in the form used by the direct-sum lemma, no two blocks related by a
-gauge and a phase: the source's pairwise different block states (lines 1329–1330) read as
-pairwise nonproportional, as recorded in `docs/paper-gaps/pgvwc07_direct_sum_input.tex`.
-The all-length unconditional bound for arbitrary positive lengths `N > 0` (including smooth
-composite lengths with small divisors) now satisfies `N < 36 D³` (`D = Ω(N^{1/3})`) in
-`WStatePolynomialBound`, resolving the asymptotic gap in
-`docs/paper-gaps/rmp_w_state_ti_bound.tex`.
+**From canonical forms to arbitrary tensors.** For the `PGVWC07CanonicalFormData` results the
+canonical form, condition C1 or primitivity, and pairwise distinctness of the blocks are
+hypotheses, as in the source's proof. Distinctness is taken in the form used by the direct-sum
+lemma, no two blocks related by a gauge and a phase: the source's pairwise different block states
+(lines 1329–1330) read as pairwise nonproportional, as recorded in
+`docs/paper-gaps/pgvwc07_direct_sum_input.tex`. An arbitrary `D × D` tensor is reduced to this
+situation below for every length `N ≥ 2` with no divisor between `2` and `D`, in particular every
+prime length. The bound for an arbitrary tensor at every positive length, with the constant
+`N < 36 D³`, is proved in `WStatePolynomialBound`.
 
 **Local fix (single-block threshold):** for one block the printed inequality
 `N/2 ≤ 3(b-1)(L₀+1)` reads `N ≤ 0`, which fails for `W_1 = |1⟩`, a product state; the proof
@@ -98,6 +100,8 @@ needs both pieces to have at least `L₀` sites to apply condition C1. The bound
 - Yaroslav Shitov, *Growth in Matrix Algebras and a Conjecture of Pérez-García, Verstraete,
   Wolf and Cirac*, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -155,56 +159,47 @@ theorem finrank_span_wIndicator_append_le_two (R : ℕ) :
 /-! ### At most two product states -/
 
 /-- Project result, completing the step "It is trivial now to see that this is impossible"
-of arXiv:quant-ph/0608197, lines 2208–2210. Let `x_k, y_k` (`k < r ≤ 2`) be complex numbers,
-the weighted one-site amplitudes of at most two `1 × 1` blocks. The amplitude of the word
-`1^m 0^{N-m}` is then `∑_k y_k^m x_k^{N-m}`; these amplitudes do not agree with `c W_N`,
-`c ≠ 0`, for `m = 1, 2, 3`, as soon as `N ≥ 2`, and `N ≥ 3` when there are two blocks.
+of arXiv:quant-ph/0608197, lines 2208–2210. Let `x_k, y_k` be the one-site amplitudes of at most
+two `1 × 1` blocks with coefficients `a_k`. The amplitude of the word `1^m 0^{N-m}` is then
+`∑_k a_k y_k^m x_k^{N-m}`; these amplitudes do not agree with `c W_N`, `c ≠ 0`, for
+`m = 1, 2, 3`, as soon as `N ≥ 2`, and `N ≥ 3` when there are two blocks.
 
 The restriction `N ≥ 3` for two blocks is necessary:
 `W_2 = ((|0⟩+|1⟩)^{⊗2} - (|0⟩-|1⟩)^{⊗2})/2` is a sum of two translation-invariant
 product states. -/
-theorem not_sum_pow_mul_pow_eq {r : ℕ} (hr : r ≤ 2) {N : ℕ} (hN : 2 ≤ N)
-    (hN₃ : r = 2 → 3 ≤ N) (x y : Fin r → ℂ) {c : ℂ} (hc : c ≠ 0)
+theorem not_sum_pow_mul_pow_eq {ι : Type*} [Fintype ι] (hι : Fintype.card ι ≤ 2) {N : ℕ}
+    (hN : 2 ≤ N) (hN₃ : Fintype.card ι = 2 → 3 ≤ N) (a x y : ι → ℂ) {c : ℂ} (hc : c ≠ 0)
     (h : ∀ m, 1 ≤ m → m ≤ 3 → m ≤ N →
-      ∑ k, y k ^ m * x k ^ (N - m) = if m = 1 then c else 0) : False := by
-  interval_cases r
-  · have h1 := h 1 le_rfl (by norm_num) (by omega)
-    simp only [Finset.univ_eq_empty, Finset.sum_empty, ite_true] at h1
-    exact hc h1.symm
-  · obtain ⟨n, rfl⟩ : ∃ n, N = n + 2 := ⟨N - 2, by omega⟩
-    have h1 := h 1 le_rfl (by norm_num) (by omega)
-    have h2 := h 2 (by norm_num) (by norm_num) (by omega)
-    simp only [Fin.sum_univ_one, ite_true, OfNat.ofNat_ne_one, ite_false,
-      show n + 2 - 1 = n + 1 by omega, show n + 2 - 2 = n by omega] at h1 h2
-    have hy : c * y 0 = 0 := by linear_combination (-y 0) * h1 + x 0 * h2
-    rcases mul_eq_zero.mp hy with hc0 | hy0
-    · exact hc hc0
-    · rw [hy0] at h1; simp at h1; exact hc h1.symm
-  · obtain ⟨n, rfl⟩ : ∃ n, N = n + 3 := ⟨N - 3, by have := hN₃ rfl; omega⟩
-    have h1 := h 1 le_rfl (by norm_num) (by omega)
-    have h2 := h 2 (by norm_num) (by norm_num) (by omega)
+      ∑ k, a k * (y k ^ m * x k ^ (N - m)) = if m = 1 then c else 0) : False := by
+  -- One product state: `c y = 0`, hence `c = 0`.
+  have hone {n : ℕ} {a x y : ℂ} (h1 : a * (y * x ^ (n + 1)) = c)
+      (h2 : a * (y ^ 2 * x ^ n) = 0) : False := by
+    have hy : c * y = 0 := by linear_combination (-y) * h1 + x * h2
+    simp only [mul_eq_zero, hc, false_or] at hy
+    exact hc (by simpa [hy] using h1.symm)
+  have h1 := h 1 le_rfl (by norm_num) (by omega)
+  have h2 := h 2 (by norm_num) (by norm_num) hN
+  obtain ⟨n, rfl⟩ : ∃ n, N = n + 2 := ⟨N - 2, by omega⟩
+  obtain h0 | hr | hr : Fintype.card ι = 0 ∨ Fintype.card ι = 1 ∨ Fintype.card ι = 2 := by omega
+  · have := Fintype.card_eq_zero_iff.mp h0
+    exact hc (by simpa using h1.symm)
+  · obtain ⟨k, hk⟩ := Finset.card_eq_one.mp hr
+    rw [hk, Finset.sum_singleton] at h1 h2
+    exact hone (by simpa using h1) (by simpa using h2)
+  · obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := hN₃ hr; omega⟩
     have h3 := h 3 (by norm_num) le_rfl (by omega)
-    simp only [Fin.sum_univ_two, ite_true, OfNat.ofNat_ne_one, ite_false,
-      show n + 3 - 1 = n + 2 by omega, show n + 3 - 2 = n + 1 by omega,
-      show n + 3 - 3 = n by omega] at h1 h2 h3
-    -- The two geometric sequences are annihilated by `(x₀ S - y₀)(x₁ S - y₁)`.
-    have hyy : c * (y 0 * y 1) = 0 := by
-      linear_combination -(y 0 * y 1) * h1 + (x 0 * y 1 + x 1 * y 0) * h2 - (x 0 * x 1) * h3
-    rcases mul_eq_zero.mp hyy with hc0 | hyy
-    · exact hc hc0
-    rcases mul_eq_zero.mp hyy with hy | hy
-    · rw [hy] at h1 h2
-      have : c * y 1 = 0 := by linear_combination (-y 1) * h1 + x 1 * h2
-      rcases mul_eq_zero.mp this with hc0 | hy1
-      · exact hc hc0
-      · rw [hy1] at h1; simp at h1; exact hc h1.symm
-    · rw [hy] at h1 h2
-      have : c * y 0 = 0 := by linear_combination (-y 0) * h1 + x 0 * h2
-      rcases mul_eq_zero.mp this with hc0 | hy0
-      · exact hc hc0
-      · rw [hy0] at h1; simp at h1; exact hc h1.symm
-
-/-! ### The bound -/
+    classical
+    obtain ⟨k, l, hkl, hu⟩ := Finset.card_eq_two.mp hr
+    rw [hu, Finset.sum_pair hkl] at h1 h2 h3
+    simp only [↓reduceIte, OfNat.ofNat_ne_one, pow_one, show n + 1 + 2 - 1 = n + 2 by omega,
+      show n + 1 + 2 - 2 = n + 1 by omega, show n + 1 + 2 - 3 = n by omega] at h1 h2 h3
+    -- The two geometric sequences are annihilated by `(x k S - y k)(x l S - y l)`.
+    have hyy : c * (y k * y l) = 0 := by
+      linear_combination -(y k * y l) * h1 + (x k * y l + x l * y k) * h2 - (x k * x l) * h3
+    simp only [mul_eq_zero, hc, false_or] at hyy
+    rcases hyy with hy | hy
+    · exact hone (n := n + 1) (by simpa [hy] using h1) (by simpa [hy] using h2)
+    · exact hone (n := n + 1) (by simpa [hy] using h1) (by simpa [hy] using h2)
 
 /-- On a one-dimensional index type, the trace of `M^p M'^q` is the product of the powers of
 the single entries. -/
@@ -227,9 +222,9 @@ lines 2196–2225, in the conditional form the proof establishes, "Therefore
 project generalization of the same argument, used by the prime-length reduction after
 regrouping blocks.
 
-Let `A^1, …, A^b` be blocks of positive size satisfying conditions 1–3 of the canonical form
-(unital, with a positive definite fixed point of the dual map, irreducible) and condition C1 at
-a common length `L₀ > 0`, with no two blocks related by a gauge and a phase. If
+Let `A^1, …, A^b` be blocks of positive size satisfying condition C1 at a common length `L₀ > 0`,
+with no two blocks related by a gauge and a phase. Conditions 1–3 of the canonical form (unital,
+with a positive definite fixed point of the dual map, irreducible) are not needed. If
 `∑_j c_j |φ_{A^j}⟩ = c W_N` on `N` sites for nonzero `c_j` and `c`, then
 `N < 2 max(L₀, 3(b-1)(L₀+1))`.
 
@@ -244,10 +239,6 @@ The scope restriction and the local fix stated in the module docstring apply: co
 different block states, and the threshold contains `L₀` for a single block. -/
 theorem lt_of_sum_mpv_eq_smul_wIndicator {r : ℕ} {dim : Fin r → ℕ}
     (B : (k : Fin r) → MPSTensor 2 (dim k)) (hdim : ∀ k, 0 < dim k)
-    (hUnital : ∀ k, ∑ i, B k i * (B k i)ᴴ = 1)
-    (hDual : ∀ k, ∃ Λ : Matrix (Fin (dim k)) (Fin (dim k)) ℂ, Λ.PosDef ∧
-      Kraus.mapLM (ι := Fin 2) (n := Fin (dim k)) (fun a => (B k a)ᴴ) Λ = Λ)
-    (hIrr : ∀ k, Kraus.IsIrreducibleFamily (B k))
     {L₀ : ℕ} (hL₀ : 0 < L₀) (hC1 : ∀ k, Kraus.IsNBlkInjective (B k) L₀)
     (hDistinct : BlocksNotGaugePhaseEquiv (α := Fin 2) B)
     (coef : Fin r → ℂ) (hcoef : ∀ k, coef k ≠ 0)
@@ -255,13 +246,14 @@ theorem lt_of_sum_mpv_eq_smul_wIndicator {r : ℕ} {dim : Fin r → ℕ}
     (hW : ∀ σ : Cfg 2 N, ∑ k, coef k * mpv (B k) σ = c * wIndicator N σ) :
     N < 2 * max L₀ (3 * (r - 1) * (L₀ + 1)) := by
   classical
+  have : ∀ k, NeZero (dim k) := fun k ↦ ⟨(hdim k).ne'⟩
   by_contra hN
   push Not at hN
   set n₀ := max L₀ (3 * (r - 1) * (L₀ + 1)) with hn₀
   have hLn : L₀ ≤ n₀ := le_max_left _ _
   have hN2 : 2 ≤ N := by omega
   have hSpan : ∀ n, n₀ ≤ n → WordTupleSpanTop B n := fun n hn =>
-    wordTupleSpanTop_of_ge_of_isNBlkInjective B hdim hUnital hDual hIrr hL₀ hC1 hDistinct hn
+    wordTupleSpanTop_of_ge_of_isNBlkInjective B hL₀ hC1 hDistinct hn
   -- Word-level form of the hypothesis.
   have hWord : ∀ w : List (Fin 2), w.length = N →
       ∑ k, coef k * Matrix.trace (Kraus.evalWord (B k) w) =
@@ -298,12 +290,10 @@ theorem lt_of_sum_mpv_eq_smul_wIndicator {r : ℕ} {dim : Fin r → ℕ}
     rw [hr2] at hn₀
     have : 6 ≤ n₀ := by rw [hn₀]; exact le_max_of_le_right (by omega)
     omega
-  -- The amplitudes of the words `1^m 0^{N-m}`, with `z_k^N = c_k`.
-  choose z hz using fun k => IsAlgClosed.exists_pow_nat_eq (coef k) (show 0 < N by omega)
+  -- The amplitudes of the words `1^m 0^{N-m}`.
   let i : (k : Fin r) → Fin (dim k) := fun k => ⟨0, hdim k⟩
-  refine not_sum_pow_mul_pow_eq hr hN2 hN3
-    (fun k => z k * B k 0 (i k) (i k))
-    (fun k => z k * B k 1 (i k) (i k)) hc (fun m _ _ hmN => ?_)
+  refine not_sum_pow_mul_pow_eq (by simpa using hr) hN2 (by simpa using hN3) coef
+    (fun k => B k 0 (i k) (i k)) (fun k => B k 1 (i k) (i k)) hc (fun m _ _ hmN => ?_)
   have hlen : (List.replicate m (1 : Fin 2) ++ List.replicate (N - m) 0).length = N := by
     simp; omega
   have hcount : (List.replicate m (1 : Fin 2) ++ List.replicate (N - m) 0).count 1 = m := by
@@ -314,9 +304,7 @@ theorem lt_of_sum_mpv_eq_smul_wIndicator {r : ℕ} {dim : Fin r → ℕ}
   refine Finset.sum_congr rfl fun k _ => ?_
   have : Subsingleton (Fin (dim k)) := Fin.subsingleton_iff_le_one.mpr (hdim1 k).le
   rw [Kraus.evalWord_append, Kraus.evalWord_replicate, Kraus.evalWord_replicate,
-    trace_pow_mul_pow_of_subsingleton (i k), mul_pow, mul_pow, ← hz k,
-    show z k ^ N = z k ^ m * z k ^ (N - m) by rw [← pow_add, Nat.add_sub_cancel' hmN]]
-  ring
+    trace_pow_mul_pow_of_subsingleton (i k)]
 
 /-- Source: arXiv:quant-ph/0608197, Corollary in the subsection "W state" and its proof,
 `Papers/quant-ph_0608197/MPSarchive.tex` lines 2182–2222, in the conditional form the proof
@@ -338,8 +326,8 @@ theorem PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator {D : ℕ} {A : MPS
     (hDistinct : BlocksNotGaugePhaseEquiv (α := Fin 2) h.blocks)
     {N : ℕ} {c : ℂ} (hc : c ≠ 0) (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
     N < 2 * max L₀ (3 * (h.r - 1) * (L₀ + 1)) :=
-  lt_of_sum_mpv_eq_smul_wIndicator h.blocks h.dim_pos h.unital h.dualFixedPoint_transferMap
-    h.isIrreducibleFamily_blocks hL₀ hC1 hDistinct (fun k => (h.weight k : ℂ) ^ N)
+  lt_of_sum_mpv_eq_smul_wIndicator h.blocks h.dim_pos hL₀ hC1 hDistinct
+    (fun k => (h.weight k : ℂ) ^ N)
     (fun k => pow_ne_zero _ (Complex.ofReal_ne_zero.mpr (h.weight_pos k).ne')) hc
     (fun σ => by rw [← hW, h.mpv_eq_sum])
 
@@ -362,7 +350,7 @@ replacing the source's Conjecture 2 (`L₀ = O(D²)`, arXiv:quant-ph/0608197, li
 Shitov's quadratic quantum Wielandt bound `L₀ = max 1 (D² + 2D - 3)`
 (Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6). Assume that `A` is a periodic
 tensor of bond dimension `D` in the canonical form of PGVWC07 with pairwise distinct blocks
-(in the stricter sense of `PGVWC07CanonicalFormData.wordTupleSpanTop_of_ge`), and that the dual
+(no two related by a gauge and a phase), and that the dual
 channel `X ↦ ∑_i A^{j†}_i X A^j_i` of every block is primitive, that is, has no peripheral
 eigenvalue other than `1`. If the periodic vector of `A` on `N` sites is `c W_N`, `c ≠ 0`, then
 `N < 2 max(L₀, 3(D-1)(L₀+1))` with `L₀ = max 1 (D² + 2D - 3)`, so `D = Ω(N^{1/3})`, strictly
@@ -400,8 +388,8 @@ formal counterpart used here is Wolf, Theorem 6.9(2): for a trace-preserving fam
 eventually full word span and an invertible element among its letters, the words of length
 `D_j² - k + 1` span the full matrix algebra. Assume that `A` is a periodic tensor of bond
 dimension `D` in the canonical form of PGVWC07 whose blocks satisfy condition C1 at some
-positive length (lines 1314–1323), with pairwise distinct blocks (in the stricter sense of
-`PGVWC07CanonicalFormData.wordTupleSpanTop_of_ge`), and with `A^j_0` invertible for every
+positive length (lines 1314–1323), with pairwise distinct blocks (no two related by a gauge
+and a phase), and with `A^j_0` invertible for every
 block. If the periodic vector of `A` on `N` sites is `c W_N`, `c ≠ 0`, then
 `N < 2 max(D²+1, 3(D-1)(D²+2))`, so `D = Ω(N^{1/3})`. -/
 theorem PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_isUnit {D : ℕ}
@@ -433,8 +421,8 @@ theorem PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_isUnit {D : ℕ
     Nat.mul_le_mul (Nat.mul_le_mul_left _ (by omega)) le_rfl
   exact Nat.mul_le_mul_left _ (max_le_max le_rfl this)
 
-private theorem isNBlkInjective_one_of_unital_of_dim_eq_one {d D : ℕ}
-    (A : MPSTensor d D) (hD : D = 1) (hU : ∑ i, A i * (A i)ᴴ = 1) :
+private theorem isNBlkInjective_one_of_dim_eq_one {d D L : ℕ}
+    (A : MPSTensor d D) (hD : D = 1) (hL : 0 < L) (hA : Kraus.IsNBlkInjective A L) :
     Kraus.IsNBlkInjective A 1 := by
   subst D
   apply Kraus.isNBlkInjective_one_of_isInjective
@@ -444,7 +432,13 @@ private theorem isNBlkInjective_one_of_unital_of_dim_eq_one {d D : ℕ}
     have hzero : ∀ i, A i = 0 := fun i ↦ by
       have hmem : A i ∈ Submodule.span ℂ (Set.range A) := Submodule.subset_span ⟨i, rfl⟩
       simpa [hbot] using hmem
-    simp [hzero] at hU
+    obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
+    have hword : (fun σ : Fin (n + 1) → Fin d ↦ Kraus.evalWord A (List.ofFn σ)) = 0 := by
+      funext σ
+      simp [List.ofFn_succ, Kraus.evalWord_cons, hzero]
+    have htop := hA.span_eq_top
+    rw [hword] at htop
+    exact bot_ne_top ((Submodule.span_eq_bot.mpr (by simp)).symm.trans htop)
   have hpos : 0 < Module.finrank ℂ (Submodule.span ℂ (Set.range A)) :=
     Module.finrank_pos_iff.mpr (Submodule.nontrivial_iff_ne_bot.mpr hne)
   have hle := Submodule.finrank_le (Submodule.span ℂ (Set.range A))
@@ -462,10 +456,6 @@ one-dimensional. Reapplying the original bound at injectivity length one gives
 The canonical-block and distinctness restrictions in the module docstring apply. -/
 theorem lt_of_sum_mpv_eq_smul_wIndicator_asymmetric {r : ℕ} {dim : Fin r → ℕ}
     (B : (k : Fin r) → MPSTensor 2 (dim k)) (hdim : ∀ k, 0 < dim k)
-    (hUnital : ∀ k, ∑ i, B k i * (B k i)ᴴ = 1)
-    (hDual : ∀ k, ∃ Λ : Matrix (Fin (dim k)) (Fin (dim k)) ℂ, Λ.PosDef ∧
-      Kraus.mapLM (ι := Fin 2) (n := Fin (dim k)) (fun a => (B k a)ᴴ) Λ = Λ)
-    (hIrr : ∀ k, Kraus.IsIrreducibleFamily (B k))
     {L₀ : ℕ} (hL₀ : 0 < L₀) (hC1 : ∀ k, Kraus.IsNBlkInjective (B k) L₀)
     (hDistinct : BlocksNotGaugePhaseEquiv (α := Fin 2) B)
     (coef : Fin r → ℂ) (hcoef : ∀ k, coef k ≠ 0)
@@ -473,12 +463,12 @@ theorem lt_of_sum_mpv_eq_smul_wIndicator_asymmetric {r : ℕ} {dim : Fin r → �
     (hW : ∀ σ : Cfg 2 N, ∑ k, coef k * mpv (B k) σ = c * wIndicator N σ) :
     N < max (L₀ + max L₀ (3 * (r - 1) * (L₀ + 1))) (12 * (r - 1)) := by
   classical
+  have : ∀ k, NeZero (dim k) := fun k ↦ ⟨(hdim k).ne'⟩
   by_contra hN
   push Not at hN
   obtain ⟨R', rfl⟩ : ∃ R', N = L₀ + R' := ⟨N - L₀, by omega⟩
   have hSpan : WordTupleSpanTop B R' :=
-    wordTupleSpanTop_of_ge_of_isNBlkInjective
-      B hdim hUnital hDual hIrr hL₀ hC1 hDistinct (by omega)
+    wordTupleSpanTop_of_ge_of_isNBlkInjective B hL₀ hC1 hDistinct (by omega)
   have hdim1 : ∀ k, dim k = 1 := fun k ↦ by
     have hsq : dim k ^ 2 ≤ 2 := by
       refine le_trans (sq_dim_le_finrank_of_forall_mem B coef hcoef k (hC1 k) hSpan
@@ -496,8 +486,8 @@ theorem lt_of_sum_mpv_eq_smul_wIndicator_asymmetric {r : ℕ} {dim : Fin r → �
     have := hdim k
     nlinarith only [hsq, this]
   have hC1' : ∀ k, Kraus.IsNBlkInjective (B k) 1 := fun k ↦
-    isNBlkInjective_one_of_unital_of_dim_eq_one (B k) (hdim1 k) (hUnital k)
-  have hshort := lt_of_sum_mpv_eq_smul_wIndicator B hdim hUnital hDual hIrr
+    isNBlkInjective_one_of_dim_eq_one (B k) (hdim1 k) hL₀ (hC1 k)
+  have hshort := lt_of_sum_mpv_eq_smul_wIndicator B hdim
     (by omega) hC1' hDistinct coef hcoef hc hW
   omega
 
@@ -510,8 +500,7 @@ theorem PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_asymmetric
     (hDistinct : BlocksNotGaugePhaseEquiv (α := Fin 2) h.blocks)
     {N : ℕ} {c : ℂ} (hc : c ≠ 0) (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
     N < max (L₀ + max L₀ (3 * (h.r - 1) * (L₀ + 1))) (12 * (h.r - 1)) :=
-  lt_of_sum_mpv_eq_smul_wIndicator_asymmetric h.blocks h.dim_pos h.unital
-    h.dualFixedPoint_transferMap h.isIrreducibleFamily_blocks hL₀ hC1 hDistinct
+  lt_of_sum_mpv_eq_smul_wIndicator_asymmetric h.blocks h.dim_pos hL₀ hC1 hDistinct
     (fun k ↦ (h.weight k : ℂ) ^ N)
     (fun k ↦ pow_ne_zero _ (Complex.ofReal_ne_zero.mpr (h.weight_pos k).ne')) hc
     (fun σ ↦ by rw [← hW, h.mpv_eq_sum])
@@ -570,11 +559,8 @@ This includes composite lengths whose prime factors exceed the bond dimension. T
 prime-length theorem follows as a corollary, using the direct numerical bound when
 \(N\le D\).
 
-**Scope restriction (lengths without small divisors):** the sharper-constant cubic bound
-proved here applies whenever no integer between \(2\) and \(D\) divides \(N\) (in particular at
-every prime length). Lengths with a divisor between \(2\) and \(D\) satisfy the bound
-unconditionally at rate \(D=\Omega(N^{1/3})\) (\(N < 36 D^3\)) in `WStatePolynomialBound`,
-resolving the asymptotic gap in `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
+At the remaining lengths the bound \(N<36D^3\) of `WStatePolynomialBound` holds, with a larger
+constant.
 
 ### Main results
 
@@ -607,16 +593,15 @@ theorem lt_of_mpv_eq_smul_wIndicator_of_no_small_divisor {D : ℕ}
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
     N < 2 * max (max 1 (D ^ 2 + 2 * D - 3))
       (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1)) := by
-  obtain ⟨r, dim, B, γ, hdim, hdimD, hrD, hunital, hDual, hIrr,
-      hC1, hDistinct, hγ, hdecomp⟩ := exists_normal_blocks_of_no_small_divisor A hN hdiv
+  obtain ⟨r, dim, B, γ, hdim, hdimD, hrD, -, -, -, hC1, hDistinct, hγ, hdecomp⟩ :=
+    exists_normal_blocks_of_no_small_divisor A hN hdiv
   have hC1' : ∀ j, Kraus.IsNBlkInjective (B j) (max 1 (D ^ 2 + 2 * D - 3)) := fun j =>
     isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j)
       ⟨(D ^ 2 + 1) ^ 2, by positivity, hC1 j⟩ (hdimD j) (le_max_right 1 _)
   have hW' : ∀ σ : Cfg 2 N, ∑ j, γ j * mpv (B j) σ = c * wIndicator N σ := by
     intro σ
     rw [← hdecomp, hW]
-  refine (lt_of_sum_mpv_eq_smul_wIndicator B hdim hunital hDual hIrr (by omega)
-    hC1' hDistinct γ hγ hc hW').trans_le ?_
+  refine (lt_of_sum_mpv_eq_smul_wIndicator B hdim (by omega) hC1' hDistinct γ hγ hc hW').trans_le ?_
   gcongr
 
 /-- At prime chain length, every translation-invariant periodic representation of a nonzero

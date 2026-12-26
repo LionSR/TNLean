@@ -3,14 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.KrausMap.KrausGauge
-import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorObstruction
+module
+
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelObstruction
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Transfer.Primitivity.Equivalence
-import TNLean.MPS.CanonicalForm.PhysicalReindex
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.Transfer.Scaling
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Irreducible.SpectralRadius
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Normalization of the rank-one neighboring-trace obstruction
@@ -32,6 +38,8 @@ context.
 The filename and namespace retain the older project term "non-Cartesian";
 CPSV16 does not use that term for the neighboring-trace factorization.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Matrix.Norms.Operator
 
@@ -236,11 +244,10 @@ lemma exists_apply_ne_zero : ∃ i, tensor i ≠ 0 := by
 /-- The candidate is a nonzero scalar multiple of a normal tensor whose
 Perron-gauged representative is injective and left-canonical.
 
-The scalar is the positive square root of the Perron value of the unnormalized
-completely positive map. Algebraic one-site injectivity supplies primitivity;
-after scalar normalization, the already-constructed Perron gauge gives the
-representative `B`. The exact test-matrix estimate above gives
-`0 < |μ| < 1`. -/
+One-site injectivity gives a scalar `ζ ≠ 0` and a left-canonical normal tensor `B` in the gauge
+class of `ζ` times the candidate, and `μ = ζ⁻¹`. The candidate's completely positive map has a
+positive-definite eigenmatrix with eigenvalue `|μ|²`, so the test-matrix estimate above gives
+`|μ| < 1`. -/
 private theorem exists_scalar_and_leftCanonical_normalTensor_representations :
     ∃ (A : MPOTensor 4 2) (mu : ℂ) (B : MPOTensor 4 2),
       mu ≠ 0 ∧ ‖mu‖ < 1 ∧ tensor = mu • A ∧
@@ -248,69 +255,33 @@ private theorem exists_scalar_and_leftCanonical_normalTensor_representations :
         Kraus.IsInjective B ∧ MPTensor.IsLeftCanonical B ∧
         MPTensor.IsNormalTensor B ∧
         MPTensor.GaugeEquiv tensor (mu • B) := by
-  let _ : NeZero 2 := ⟨by omega⟩
-  have hIrr : Kraus.IsIrreducibleFamily tensor :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
-      (Kraus.injective_implies_irreducibleCP _ tensor_isInjective)
-  obtain ⟨rho, r, hrho, hr, hEig⟩ :=
-    MPSTensor.exists_posDef_transferMap_eigenvector_of_irreducible tensor hIrr
-      exists_apply_ne_zero
-  have hr_lt_one : r < 1 := transferMap_posDef_eigenvalue_lt_one hrho hEig
-  let mu : ℂ := ((Real.sqrt r : ℝ) : ℂ)
-  have hmu : mu ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hr).ne'
-  have hmu_norm : ‖mu‖ < 1 := by
-    change ‖((Real.sqrt r : ℝ) : ℂ)‖ < 1
-    rw [Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (Real.sqrt_nonneg r)]
-    exact (Real.sqrt_lt hr.le (by norm_num)).2 (by simpa using hr_lt_one)
-  let A : MPOTensor 4 2 := mu⁻¹ • tensor
-  have hrecover : tensor = mu • A := by
-    ext ⟨i, j⟩ beta alpha
-    change tensor (i, j) beta alpha = mu * (mu⁻¹ * tensor (i, j) beta alpha)
-    rw [← mul_assoc, mul_inv_cancel₀ hmu, one_mul]
-  have hAinj : Kraus.IsInjective A := tensor_isInjective.smul (inv_ne_zero hmu)
-  have hANormal : Kraus.IsNormal A := hAinj.isNormal
-  have hAIrr : Kraus.IsIrreducibleFamily A :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
-      (Kraus.injective_implies_irreducibleCP _ hAinj)
-  have hmumu : mu⁻¹ * starRingEnd ℂ mu⁻¹ = (r : ℂ)⁻¹ := by
-    change (((Real.sqrt r : ℝ) : ℂ))⁻¹ *
-        starRingEnd ℂ (((Real.sqrt r : ℝ) : ℂ))⁻¹ = (r : ℂ)⁻¹
-    rw [map_inv₀, Complex.conj_ofReal, ← mul_inv, ← Complex.ofReal_mul,
-      Real.mul_self_sqrt hr.le]
-  have hmap : Kraus.mapLM A = (r : ℂ)⁻¹ • Kraus.mapLM tensor := by
-    apply LinearMap.ext
-    intro X
-    change Kraus.mapLM (fun i ↦ mu⁻¹ • tensor i) X =
-      (r : ℂ)⁻¹ • Kraus.mapLM tensor X
-    rw [MPSTensor.transferMap_smul, hmumu]
-  have hr_ne : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
-  have hfix : Kraus.mapLM A rho = rho := by
-    rw [hmap, LinearMap.smul_apply, hEig, smul_smul,
-      inv_mul_cancel₀ hr_ne, one_smul]
-  have hRadius :
-      spectralRadius ℂ
-          ((Module.End.toContinuousLinearMap (Matrix (Fin 2) (Fin 2) ℂ))
-            (Kraus.mapLM A)) = 1 := by
-    simpa using
-      (spectralRadius_eq_of_posDef_eigenvector_of_positive
-        (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A)
-        rho 1 hrho (by norm_num) (by simpa using hfix))
-  obtain ⟨sigma, _, _, hLeft, hGauge, _⟩ :=
-    MPSTensor.exists_tpGauge_of_irreducible_spectralRadius_one hAIrr hRadius
-  have hGaugeNormalTensor : MPTensor.IsNormalTensor (Kraus.tpGauge A sigma) :=
-    MPSTensor.isNormalTensor_of_isNormal_leftCanonical _
-      (MPTensor.isNormal_of_gaugeEquiv hANormal hGauge) hLeft
-  have hTensorGauge : MPTensor.GaugeEquiv tensor (mu • Kraus.tpGauge A sigma) := by
-    obtain ⟨X, hX⟩ := hGauge
-    refine ⟨X, fun i ↦ ?_⟩
-    change mu • Kraus.tpGauge A sigma i = X * tensor i * X⁻¹
-    rw [hX i, show tensor i = mu • A i from congrFun hrecover i]
-    simp only [Matrix.mul_smul, Matrix.smul_mul]
-  exact ⟨A, mu, Kraus.tpGauge A sigma, hmu, hmu_norm, hrecover,
-    hGaugeNormalTensor.of_gaugeEquiv hGauge, MPTensor.isInjective_of_gaugeEquiv hAinj hGauge,
-    hLeft, hGaugeNormalTensor, hTensorGauge⟩
+  obtain ⟨B, ζ, hζ, hGauge, -, hLeft, hNormal⟩ :=
+    MPSTensor.exists_leftCanonical_normalTensor_scale_of_isNormal tensor_isInjective.isNormal
+  have hANormal : MPTensor.IsNormalTensor (ζ • tensor) := hNormal.of_gaugeEquiv hGauge
+  have hrecover : tensor = ζ⁻¹ • ζ • tensor := (inv_smul_smul₀ hζ tensor).symm
+  -- A positive eigenmatrix of the candidate has eigenvalue `‖ζ⁻¹‖ ^ 2`.
+  have hnorm : ‖ζ⁻¹‖ < 1 := by
+    obtain ⟨rho, r, hrho, hr, hEig⟩ :=
+      MPSTensor.exists_posDef_transferMap_eigenvector_of_irreducible tensor
+        (Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
+          (Kraus.injective_implies_irreducibleCP _ tensor_isInjective)) exists_apply_ne_zero
+    have hA : Kraus.mapLM (ζ • tensor) rho = ((‖ζ‖ ^ 2 * r : ℝ) : ℂ) • rho := by
+      change Kraus.mapLM (fun i ↦ ζ • tensor i) rho = _
+      rw [MPSTensor.transferMap_smul, hEig, smul_smul, Complex.mul_conj,
+        Complex.normSq_eq_norm_sq, ← Complex.ofReal_mul]
+    have hone : ‖ζ‖ ^ 2 * r = 1 := ENNReal.ofReal_eq_one.mp <|
+      (spectralRadius_eq_of_posDef_eigenvector_of_positive _
+        (Kraus.isPositiveMap_mapLM (ζ • tensor)) rho _ hrho (by positivity) hA).symm.trans
+          hANormal.spectral_radius_one
+    have hr1 := transferMap_posDef_eigenvalue_lt_one hrho hEig
+    rw [norm_inv]
+    refine inv_lt_one_of_one_lt₀ (lt_of_not_ge fun h ↦ ?_)
+    nlinarith [pow_le_one₀ (n := 2) (norm_nonneg ζ) h]
+  refine ⟨ζ • tensor, ζ⁻¹, B, inv_ne_zero hζ, hnorm, hrecover, hANormal,
+    MPTensor.isInjective_of_gaugeEquiv (tensor_isInjective.smul hζ) hGauge, hLeft, hNormal, ?_⟩
+  obtain ⟨X, hX⟩ := hGauge
+  refine ⟨X, fun i ↦ ?_⟩
+  simp [hX, smul_smul, hζ]
 
 /-- The candidate has an injective, left-canonical normal representative with
 a nonzero coefficient of norm strictly below one and the required gauge

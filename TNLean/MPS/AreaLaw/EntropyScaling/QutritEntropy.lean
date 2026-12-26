@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
+module
+
+public import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import QICLean.Entropy.VonNeumann.EntropySubadditivity
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.RegionEntropy
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import Mathlib.Tactic.Ring
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # Regional entropy of the qutrit family
@@ -17,6 +20,8 @@ The state in arXiv:0705.0292v2, equation `eq:magicstate`, has entropy at most
 `Real.binEntropy p + p * N * Real.log 2` on every region. Entropies here use
 natural logarithms; the bound in bits is obtained by dividing by `Real.log 2`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators InnerProductSpace ComplexOrder

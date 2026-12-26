@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRChoosePrecision
-import TNLean.MPS.MPU.Circuit.ControlledTargetChoiWordCircuit
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRProduct
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRChoosePrecision
+public import TNLean.MPS.MPU.Circuit.ControlledTargetChoiWordCircuit
+import TNLean.MPS.MPU.Circuit.ControlledTargetContraction
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Approximation of controlled matrix product unitaries
@@ -19,9 +23,10 @@ Source: Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
+@[expose] public section
 
-open Matrix ManyBody QuantumCircuit Std.Sat
-open scoped Std.Sat.AIG Matrix.Norms.L2Operator
+open Matrix ManyBody QuantumCircuit Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG Matrix.Norms.L2Operator
 
 namespace MPUCircuit
 
@@ -148,7 +153,7 @@ theorem qrSynthesis_from_words [Nonempty T] (e : Fin q ≃ (T → Bool)) (a : Fi
       change ‖re Lᴴ - re (V x)‖ ≤ _
       rw [← map_sub]
       change ‖reindex e e (Lᴴ - V x)‖ ≤ _
-      rw [l2_opNorm_reindex_equiv]
+      rw [l2_opNorm_reindex]
       exact hqr
     change ‖(F x)ᴴ - reindex e e (V x)‖ ≤ _
     calc

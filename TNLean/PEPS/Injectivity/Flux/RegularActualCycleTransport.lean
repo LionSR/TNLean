@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Flux.RegularActualCyclePhysicalPermutation
-import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+module
+
+public import TNLean.PEPS.Injectivity.Flux.RegularActualCyclePhysicalPermutation
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
 import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
 
 /-!
@@ -22,6 +24,8 @@ It also contains the following results.
   `TNLean.PEPS.regularActualTwoChord_reverseTransport`: actual two-chord transport in a vacant
   neighbouring face.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -53,7 +57,7 @@ theorem regularDirectedTransport_treeGauge_cycleResidual (u : Edge Γ → G)
 /-- A forward or inverse actual cycle operation has its derived directed transport.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem regularActualCycleDirectionalPermutation_directedTransport
-    (φ : Equiv.Perm (RegionCycleEdge (Γ := Γ) R T → G))
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (reverse : Bool) (u : Edge Γ → G) (v w : {x : V // x ∈ R}) (h : Γ.Adj v.val w.val) :
     regularDirectedTransport
       (regularActualCycleDirectionalPermutation R T hT htree o φ reverse u) h =
@@ -73,7 +77,7 @@ omit [Fintype G] in
 with inversion precisely in the reverse ordered orientation.
 Source: SCP10, lines 1765–1920. -/
 theorem regularTreeCycleAssignment_directedTransport
-    (z : RegionCycleEdge (Γ := Γ) R T → G) (e : RegionCycleEdge (Γ := Γ) R T)
+    (z : RegionCycleEdge Γ R T → G) (e : RegionCycleEdge Γ R T)
     {v w : V} (h : Γ.Adj v w) (he : ManyBody.Edge.ofAdj h = e.val.val) :
     regularDirectedTransport (regularTreeCycleAssignment R T z) h =
       if v < w then z e else (z e)⁻¹ := by
@@ -86,21 +90,21 @@ theorem regularTreeCycleAssignment_directedTransport
 /-- A controlled two-chord operation or its inverse retains every other
 literal ordered bond coefficient. Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem regularActualTwoChordPermutation_eq_of_ne
-    (e₀ e₁ : RegionCycleEdge (Γ := Γ) R T) (hne : e₀ ≠ e₁)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁)
     (reverse : Bool) (u : Edge Γ → G) (e : Edge Γ) (he₁ : e ≠ e₁.val.val) :
     regularActualCycleDirectionalPermutation R T hT htree o
       (regularTwoCycleMove e₀ e₁ hne) reverse u e = u e := by
   classical
   let k := (regularRegionTreeGauge R T hT htree o u).val
   let ω := regularRegionTreeCycleResidual R T hT htree o u
-  let φ : Equiv.Perm (RegionCycleEdge (Γ := Γ) R T → G) :=
+  let φ : Equiv.Perm (RegionCycleEdge Γ R T → G) :=
     if reverse then (regularTwoCycleMove e₀ e₁ hne).symm else regularTwoCycleMove e₀ e₁ hne
   have hcycle : regularTreeCycleAssignment R T (φ ω) e =
       regularTreeCycleAssignment R T ω e := by
     simp only [regularTreeCycleAssignment]
     split_ifs with ht hh hn
     · rfl
-    · have hf : (⟨⟨e, ht, hh⟩, hn⟩ : RegionCycleEdge (Γ := Γ) R T) ≠ e₁ := by
+    · have hf : (⟨⟨e, ht, hh⟩, hn⟩ : RegionCycleEdge Γ R T) ≠ e₁ := by
         intro h
         exact he₁ (congrArg (fun f => f.val.val) h)
       cases reverse <;> simp [φ, regularTwoCycleMove, hf]
@@ -150,7 +154,7 @@ theorem regularActualTwoChord_forwardTransport (u : Edge Γ → G)
     (h₀₁ : T.Adj v₀ v₁) (h₁₂ : T.Adj v₁ v₂) (h₂₃ : T.Adj v₂ v₃)
     (h₃₄ : T.Adj v₃ v₄) (h₄₅ : T.Adj v₄ v₅)
     (h₀₅ : Γ.Adj v₀.val v₅.val) (h₁₄ : Γ.Adj v₁.val v₄.val)
-    (e₀ e₁ : RegionCycleEdge (Γ := Γ) R T) (hne : e₀ ≠ e₁)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁)
     (he₀ : ManyBody.Edge.ofAdj h₀₅ = e₀.val.val) (he₁ : ManyBody.Edge.ofAdj h₁₄ = e₁.val.val)
     (horder : v₁.val < v₄.val ↔ v₀.val < v₅.val)
     (hv : regularWalkHolonomy u
@@ -207,7 +211,7 @@ theorem regularActualTwoChord_reverseTransport (u : Edge Γ → G)
     (h₀₁ : T.Adj v₀ v₁) (h₁₂ : T.Adj v₁ v₂) (h₂₃ : T.Adj v₂ v₃)
     (h₃₄ : T.Adj v₃ v₄) (h₄₅ : T.Adj v₄ v₅)
     (h₀₅ : Γ.Adj v₀.val v₅.val) (h₁₄ : Γ.Adj v₁.val v₄.val)
-    (e₀ e₁ : RegionCycleEdge (Γ := Γ) R T) (hne : e₀ ≠ e₁)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁)
     (he₀ : ManyBody.Edge.ofAdj h₀₅ = e₀.val.val) (he₁ : ManyBody.Edge.ofAdj h₁₄ = e₁.val.val)
     (horder : v₁.val < v₄.val ↔ v₀.val < v₅.val)
     (hv : regularWalkHolonomy u
@@ -226,23 +230,18 @@ theorem regularActualTwoChord_reverseTransport (u : Edge Γ → G)
   let c₁ := regularDirectedTransport (regularTreeCycleAssignment R T ω) h₁₄
   have hl := regularDirectedTransport_treeGauge_cycleResidual R T hT htree o u v₀ v₅ h₀₅
   have hm := regularDirectedTransport_treeGauge_cycleResidual R T hT htree o u v₁ v₄ h₁₄
-  have hb := regularRegionTreeGauge_directedTransport R T hT htree o u h₀₁
-    (SimpleGraph.induce_adj.mp (hT h₀₁))
-  have ht := regularRegionTreeGauge_directedTransport R T hT htree o u h₄₅
-    (SimpleGraph.induce_adj.mp (hT h₄₅))
+  have htree' {v w : {v : V // v ∈ R}} (h : T.Adj v w) :
+      regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h)) = k w * (k v)⁻¹ :=
+    regularRegionTreeGauge_directedTransport R T hT htree o u h _
   change regularDirectedTransport u h₀₅ = k v₅ * c₀ * (k v₀)⁻¹ at hl
   change regularDirectedTransport u h₁₄ = k v₄ * c₁ * (k v₁)⁻¹ at hm
-  change regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₀₁)) =
-    k v₁ * (k v₀)⁻¹ at hb
-  change regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₄₅)) =
-    k v₅ * (k v₄)⁻¹ at ht
   simp only [regularWalkHolonomy_cons, regularWalkHolonomy_nil, one_mul,
     regularDirectedTransport_symm u h₀₅] at hv
   have hword : (regularDirectedTransport u h₀₅)⁻¹ *
       regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₄₅)) *
       regularDirectedTransport u h₁₄ *
       regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₀₁)) =
-      k v₀ * (c₀⁻¹ * c₁) * (k v₀)⁻¹ := by rw [hl, hm, hb, ht]; group
+      k v₀ * (c₀⁻¹ * c₁) * (k v₀)⁻¹ := by rw [hl, hm, htree' h₀₁, htree' h₄₅]; group
   rw [hword] at hv
   have hs : c₀⁻¹ * c₁ = 1 := by
     calc
@@ -269,19 +268,7 @@ theorem regularActualTwoChord_reverseTransport (u : Edge Γ → G)
   change regularDirectedTransport _ h₁₄ =
     k v₄ * regularDirectedTransport (regularTreeCycleAssignment R T
       ((regularTwoCycleMove e₀ e₁ hne).symm ω)) h₁₄ * (k v₁)⁻¹ at hn
-  have h₁ := regularRegionTreeGauge_directedTransport R T hT htree o u h₁₂
-    (SimpleGraph.induce_adj.mp (hT h₁₂))
-  have h₂ := regularRegionTreeGauge_directedTransport R T hT htree o u h₂₃
-    (SimpleGraph.induce_adj.mp (hT h₂₃))
-  have h₃ := regularRegionTreeGauge_directedTransport R T hT htree o u h₃₄
-    (SimpleGraph.induce_adj.mp (hT h₃₄))
-  change regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₁₂)) =
-    k v₂ * (k v₁)⁻¹ at h₁
-  change regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₂₃)) =
-    k v₃ * (k v₂)⁻¹ at h₂
-  change regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₃₄)) =
-    k v₄ * (k v₃)⁻¹ at h₃
-  rw [hn, hcanon, h₁, h₂, h₃]
+  rw [hn, hcanon, htree' h₁₂, htree' h₂₃, htree' h₃₄]
   group
 
 end TNLean.PEPS

@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.ComplexOfInt
-import QICLean.Algebra.Matrix.ComplexOfRing
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-import QICLean.Algebra.Combinatorics.ZModIntCast
+module
+
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Tools for computing anomaly three-cochains of explicit representations
@@ -43,6 +42,8 @@ the phase-decorated shift representation of `ℤ₃`.
 Source: arXiv:2502.20257, display preceding `eq:3-cocycle`, `main.tex` lines
 1506--1535, for the dressed identity defining the three-cochain.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -155,7 +156,7 @@ theorem assocInv_two_one_two :
 /-- The bond identification of `GroupFamily.castMat` is the permutation matrix of
 `finCongr`; for explicit bond dimensions it is the identity by
 `finCongr_toMatrix_eq_one`. -/
-theorem GroupFamily.castMat_eq_finCongr {G : Type*} [Group G] {α : Type*} (F : GroupFamily G α)
+theorem GroupFamily.castMat_eq_finCongr {G : Type*} {α : Type*} (F : GroupFamily G α)
     {a b : G} (e : a = b) :
     F.castMat e = (finCongr (congrArg F.bondDim e.symm)).toPEquiv.toMatrix := rfl
 
@@ -217,14 +218,8 @@ theorem kraus_evalWord_idTensor (w : List (Fin d × Fin d)) :
 
 /-- The bond-one identity tensor on a nonempty physical alphabet is normal: its
 letter `(0, 0)` is the identity, which spans the one-by-one matrices. -/
-theorem idTensor_isNormal [NeZero d] : Kraus.IsNormal (idTensor d) := by
-  refine ⟨1, one_pos, Submodule.eq_top_of_forall_single_mem _ fun i j ↦ ?_⟩
-  have hij : Matrix.single i j (1 : ℂ) = 1 := by
-    ext r c
-    simp [Subsingleton.elim i r, Subsingleton.elim j c, Subsingleton.elim r c, Matrix.one_apply]
-  rw [hij]
-  refine Submodule.subset_span ⟨fun _ ↦ ((0 : Fin d), (0 : Fin d)), ?_⟩
-  simp [idTensor_apply_eq_smul]
+theorem idTensor_isNormal [NeZero d] : Kraus.IsNormal (idTensor d) :=
+  MPSTensor.isNormal_of_bondOne ((0 : Fin d), (0 : Fin d)) (by simp [idTensor_apply_eq_smul])
 
 /-- Stacking the identity tensor on the left of `M` gives `M`, up to the canonical
 identification of `Fin (1 * D)` with `Fin D`. -/

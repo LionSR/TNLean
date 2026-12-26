@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.RegionalReplacementGap
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeRank
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
-import QICLean.ManyBody.Hamiltonian.FrustrationFreeSweep
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeRank
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
+import QICLean.Analysis.Projection.SweepContraction
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # The regional replacement on a nearest-neighbor chain
@@ -18,12 +22,14 @@ bond set (`parityReplacement_gap`).
 The regional truncation `physicalFrustrationFreeTruncation` of a bond interaction is the
 regional replacement of the bonds inside its site interval
 (`physicalFrustrationFreeTruncation_eq_regionalReplacementMatrix`); this gives its
-quadratic-form gap and its prefix and suffix rank bound.
+quadratic-form gap and its rank bounds.
 
 **Local fix:** The all-cut rank bound in ALVV, arXiv:1602.08828v2, Theorem 5.14(2)
 is `d²+3` for interior regions and `d²+2` for prefix/suffix regions. Squared norms
 are used in the gap comparison. See `docs/paper-gaps/alvv16_ff_rank.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 
@@ -330,7 +336,7 @@ arXiv:1602.08828v2, Theorem 5.14 (`thm:FF-tH`, lines 1541–1570), for the trunc
 namespace TNLean.MPS.AreaLaw
 
 open ALVV
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 variable {L q : ℕ}
 
@@ -347,7 +353,7 @@ private theorem physicalParityProduct_restrict_eq_regionalProjection
         ((Φ.restrict fun i ↦ a ≤ i.val ∧ i.val + 1 < b).term ⟨k, hk'⟩) else 0 else 0) =
     if k ∈ s then (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q))
       (bondTermExtension Φ.term k) else 0
-  simp only [hk, ↓reduceDIte, bondTermExtension, ManyBody.Interaction.restrict_term, hs k hk]
+  simp only [hk, ↓reduceDIte, bondTermExtension, ManyBody.LocalInteraction.restrict_term, hs k hk]
   split_ifs <;> first | rfl | (exfalso; omega) | simp
 
 /-- **The regional truncation is a regional replacement.** The truncation of the site interval
@@ -404,6 +410,26 @@ theorem physicalFrustrationFreeTruncation_gap
     (fun _ hi ↦ by have := (Finset.mem_filter.mp hi).2; omega) hx hxperp
   rwa [physicalFrustrationFreeTruncation_eq_regionalReplacementMatrix,
     toEuclideanCLM_regionalReplacementMatrix]
+
+/-- The regional frustration-free truncation has operator Schmidt rank at most `q² + 3` at every
+cut, including empty intervals, cuts at the ends, zero local dimension and the empty chain. This
+is the corrected rank assertion of ALVV, arXiv:1602.08828v2, `thm:FF-tH`(2), lines 1555–1562, as
+recorded in `docs/paper-gaps/alvv16_frustration_free_truncation_rank.tex`. -/
+theorem operatorSchmidtRank_physicalFrustrationFreeTruncation_le
+    (Φ : ManyBody.BondInteraction L q) (a b k : ℕ) :
+    operatorSchmidtRank (ManyBody.cutOperator (interval L 0 k)
+      (physicalFrustrationFreeTruncation Φ a b)) ≤ q ^ 2 + 3 := by
+  rcases Nat.eq_zero_or_pos q with rfl | hq
+  · -- there is at most one configuration, so every operator is supported on the empty set
+    have : Subsingleton (Fin L → Fin 0) := ⟨fun σ _ ↦ funext fun i ↦ (σ i).elim0⟩
+    have h : ManyBody.IsSupportedOn (X := fun _ ↦ Fin 0)
+        (physicalFrustrationFreeTruncation Φ a b) ∅ :=
+      ⟨fun σ τ ⟨v, _, hv⟩ ↦ absurd (congrFun (Subsingleton.elim σ τ) v) hv,
+        fun σ τ σ' τ' _ _ _ _ ↦ by rw [Subsingleton.elim σ σ', Subsingleton.elim τ τ']⟩
+    exact (h.operatorSchmidtRank_cutOperator_le_one (Or.inl (Finset.empty_subset _))).trans
+      (by decide)
+  · rw [physicalFrustrationFreeTruncation_eq_regionalReplacementMatrix]
+    exact rank_regionalReplacementMatrix_le_sq_add_three Φ.term hq Φ.mem a (b - 1) k
 
 /-- **Rank of a prefix or suffix truncation.** When the site interval starts at the left end of
 the chain or reaches its right end, the regional truncation has operator Schmidt rank at most

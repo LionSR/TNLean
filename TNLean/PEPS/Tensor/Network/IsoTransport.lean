@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Maps
+module
 
-import TNLean.PEPS.Tensor.Network.Defs
+public import TNLean.PEPS.Tensor.Network.Defs
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # Transport of PEPS tensors along a graph isomorphism
@@ -29,10 +31,12 @@ specialized to the torus translations.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -53,7 +57,7 @@ dimension at an edge `e'` of `G'` is the bond dimension of `A` at the preimage e
 `Edge.map φ.symm e'`, and its component at a vertex `w` is the component of `A` at
 `φ.symm w`, with the incident virtual indices supplied through the edge action.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
 `Papers/1804.04964/paper_normal.tex`, where the translationally invariant theorem
 places one tensor at every site, i.e. the tensor is fixed by transport along every
 translation. -/
@@ -101,7 +105,7 @@ theorem Tensor.transport_trans {Z : Type*} [LinearOrder Z] {G'' : SimpleGraph Z}
     all_goals subst_vars
     · rename_i z
       exact congrArg (fun F : IncidentEdge G'' z → Type => ∀ ie, F ie) (hFamily z)
-    · rename_i z η₂ p η₁ hη
+    · rename_i z η₁ p η₂ hη
       have hApp {F H : IncidentEdge G'' z → Type} (hFH : F = H)
           {f : ∀ i, F i} {g : ∀ i, H i} (hfg : HEq f g) (i : IncidentEdge G'' z) :
           HEq (f i) (g i) := by
@@ -243,7 +247,7 @@ the precomposed configuration `σ ∘ φ` on the vertices of `G`.  Transport rei
 the virtual configurations by the edge action and the vertices by `φ`, leaving the
 contracted coefficient unchanged up to this relabelling.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem stateCoeff_transport (A : Tensor G d) (φ : G ≃g G') (σ : W → Fin d) :
     stateCoeff (A.transport φ) σ = stateCoeff A (fun v => σ (φ v)) := by
@@ -265,7 +269,7 @@ coefficients, so do `A.transport φ` and `B.transport φ`.  Each side's coeffici
 is the corresponding coefficient of `A` (respectively `B`) at the precomposed
 configuration, which agree by hypothesis.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem SameState.transport {A B : Tensor G d} (φ : G ≃g G') (h : SameState A B) :
     SameState (A.transport φ) (B.transport φ) := by

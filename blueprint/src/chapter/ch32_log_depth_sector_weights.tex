@@ -1,12 +1,13 @@
 \subsection{Selected vectors with different sector probabilities}
 \label{sec:ldp_sector_weights}
 
+\begin{tntensors}
+    \tndeclare{X,Y}{gate, green}                               % observables
+\end{tntensors}
 The logarithmic-depth conversion remark in the discussion and outlook
 of~\cite{Malz2024Preparation} leaves the choice of vector in a degenerate
-parent groundspace unspecified. Equality of those groundspaces alone does
+parent groundspace unspecified. Equal groundspaces alone do
 not imply a shallow unitary conversion between the selected vectors.
-The following obstruction concerns this interpretation; it does not impose
-a definition of phase or exclude conversion of compatible coherent seeds.
 
 \begin{lemma}[Matrix elements outside the support]
     \label{thm:ldp_offsupport_matrix_elements}
@@ -29,38 +30,6 @@ a definition of phase or exclude conversion of compatible coherent seeds.
     and linearity extends this equality to all operators supported on $S$.
     Since a computational-basis vector is the product of its one-site
     basis vectors, disjoint expectations factor.
-\end{proof}
-
-\begin{lemma}[Stability of connected correlations]
-    \label{thm:ldp_covariance_stability}
-    \lean{Matrix.star_dotProduct_mulVec_eq_inner,
-        Matrix.norm_star_dotProduct_mulVec_le_one,
-        Matrix.norm_star_dotProduct_mulVec_sub_le,
-        Matrix.star_smul_dotProduct_mulVec_smul,
-        Matrix.norm_covariance_sub_le}
-    \leanok
-    For unit vectors $\psi,\phi$ and unitary observables $A,B$, let
-    $\operatorname{Cov}_\psi(A,B)=
-        \langle\psi|AB|\psi\rangle-
-        \langle\psi|A|\psi\rangle\langle\psi|B|\psi\rangle$.
-    Then $|\langle\psi|A|\psi\rangle|\le1$, and
-    \begin{align}
-        |\langle\psi|A|\psi\rangle-
-        \langle\phi|A|\phi\rangle| & \le2\|\psi-\phi\|, \\
-        |\operatorname{Cov}_\psi(A,B)-\operatorname{Cov}_\phi(A,B)|
-                                   & \le6\|\psi-\phi\|.
-    \end{align}
-    Both expectations and covariances are unchanged by a unit scalar
-    multiplying the state.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Expanding the expectation difference as
-    $\langle\psi-\phi|A\psi\rangle+
-        \langle\phi|A(\psi-\phi)\rangle$ and applying Cauchy--Schwarz
-    gives the first bound. Splitting the difference of the two products
-    of expectations into two terms then bounds the covariance difference
-    by three expectation differences, each at most $2\|\psi-\phi\|$.
 \end{proof}
 
 \begin{lemma}[Separated correlations in a weighted GHZ vector]
@@ -93,8 +62,14 @@ a definition of phase or exclude conversion of compatible coherent seeds.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_offsupport_matrix_elements,thm:ldp_covariance_stability}
-    The unobserved site kills both cross terms. Within each product branch,
+    \uses{thm:ldp_offsupport_matrix_elements}
+    Let $R$ be the complement of $I\cup J$, which is not empty. Then
+    \begin{tnmath}
+        \[ \langle s^N|XY|t^N\rangle = \tn{ X : up=s_I, down=t_I & Y : up=s_J, down=t_J & | : up=s_R, down=t_R }
+            = \delta_{st}\,x_sy_s, \]
+    \end{tnmath}
+    where $s_I$ is $s$ on every site of $I$, and likewise for $J$ and $R$,
+    so the unobserved site kills both cross terms. Within each product branch,
     $\langle XY\rangle_s=x_sy_s$; subtracting the product of the two weighted
     expectations and using $|a|^2+|b|^2=1$ gives the covariance formula, while
     each diagonal expectation has modulus at most one. After a depth-$T$
@@ -102,32 +77,7 @@ a definition of phase or exclude conversion of compatible coherent seeds.
     support inside the backward light cones.
 \end{proof}
 
-% TENKZ-SECTOR-WEIGHT-BEGIN
-% Formula: <s^N| X_I Y_J |t^N> = <s_I|X|t_I><s_J|Y|t_J><s_R|t_R>,
-% with R the nonempty complement of I union J. For s != t the last factor is zero.
-% Ink: columns are the I, J, R Hilbert spaces; all six wires are physical contractions.
-% No open legs or bonds between columns: the boundary signature is the empty scalar signature.
-\begin{center}
-    \tenkzkernel
-    \begin{tenkz}[rows={wire,wire,wire}, cols=3, bonds=none]
-        \tn[at=(1,1), name=brai, skin=box, ports={270:physical}]{\langle s_I\rvert}
-        \tn[at=(1,2), name=braj, skin=box, ports={270:physical}]{\langle s_J\rvert}
-        \tn[at=(1,3), name=brar, skin=box, ports={270:physical}]{\langle s_R\rvert}
-        \tn[at=(2,1), name=obsx, skin=box, ports={90:physical,270:physical}]{X}
-        \tn[at=(2,2), name=obsy, skin=box, ports={90:physical,270:physical}]{Y}
-        \tn[at=(2,3), name=obsr, skin=box, ports={90:physical,270:physical}]{1_R}
-        \tn[at=(3,1), name=keti, skin=box, ports={90:physical}]{\lvert t_I\rangle}
-        \tn[at=(3,2), name=ketj, skin=box, ports={90:physical}]{\lvert t_J\rangle}
-        \tn[at=(3,3), name=ketr, skin=box, ports={90:physical}]{\lvert t_R\rangle}
-        \tnwire{brai.270}{obsx.90}
-        \tnwire{braj.270}{obsy.90}
-        \tnwire{brar.270}{obsr.90}
-        \tnwire{obsx.270}{keti.90}
-        \tnwire{obsy.270}{ketj.90}
-        \tnwire{obsr.270}{ketr.90}
-    \end{tenkz}
-\end{center}
-% TENKZ-SECTOR-WEIGHT-END
+
 
 \begin{lemma}[Equal parent Hamiltonians with unequal periodic weights]
     \label{thm:ldp_sector_weight_parent}
@@ -192,7 +142,7 @@ a definition of phase or exclude conversion of compatible coherent seeds.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_weighted_ghz_covariance,thm:ldp_covariance_stability,lem:ldp_error_triangle}
+    \uses{thm:ldp_weighted_ghz_covariance, lem:ldp_error_triangle}
     For the sites $i=0$, $j=2T+2$ and $k=T+1$, the radius-$T$ backward
     cones of $i,j$ are disjoint, and neither contains $k$, including around
     the periodic boundary. The Pauli observables $Z_i,Z_j$ therefore have

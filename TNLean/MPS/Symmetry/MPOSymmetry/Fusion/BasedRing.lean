@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Algebra.Ring.MinimalAxioms
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.IntegerNIMRep
+module
+
+public import Mathlib.Algebra.Ring.MinimalAxioms
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.IntegerNIMRep
 
 /-!
 # Fusion rings on integer combinations
@@ -18,6 +20,8 @@ integer convolution as an associative product and supplies its Ring instance.
 The carrier depends on the fusion data, so distinct products on the same
 label type do not compete as global Ring instances on raw `Finsupp`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -183,8 +187,8 @@ theorem nimRepHom_basis_nonneg (F : FusionRing ι) {κ : Type*}
   rw [nimRepHom_basis]
   exact Int.natCast_nonneg _
 
-/-- A ring-valued fusion character extends to a RingHom on integer combinations.
-The ring target is explicit: the old predicate also permits semiring targets. -/
+/-- A ring-valued fusion character extends to a ring homomorphism on integer combinations. The
+target must be a ring, whereas `IsFusionCharacter` allows a semiring. -/
 def characterHom (F : FusionRing ι) {R : Type*} [Ring R] (χ : ι → R)
     (hχ : IsFusionCharacter F.constants F.unit χ) : F.Carrier →+* R :=
   F.lift χ hχ.1 (by

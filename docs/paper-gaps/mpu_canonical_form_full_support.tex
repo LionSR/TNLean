@@ -10,1562 +10,242 @@
 \maketitle
 \gapnote{scope-restriction}{resolved}
 
-\section{Source statement and surrounding convention}
+\section{The source statement and its convention}
 
-The normal-tensor proposition of
-Cirac--P\'erez-Garc\'ia--Schuch--Verstraete states that the normalized MPU
-transfer matrix has exactly one nonzero eigenvalue, equal to one, and that the
-normalized local tensor is normal
-\cite[Proposition~III.1]{Cirac2017MPU}. The proposition does not state a
-canonical-form or minimality hypothesis. The surrounding section has already
-imposed the convention that, unless otherwise noted, the local tensor is first
-replaced by one in canonical form
-\cite[discussion preceding Proposition~III.1]{Cirac2017MPU}. The preceding
-definition expresses the canonical tensor as a direct sum of irreducible
-positive-dimensional blocks and permits its replacement by another
-representative generating the same matrix product vectors.
+Proposition~III.1 of Ref.~\cite{Cirac2017MPU} states that the normalized
+transfer matrix of a matrix product unitary (MPU) has exactly one nonzero
+eigenvalue, equal to one, and that the normalized local tensor is normal. It
+states no canonical-form or minimality hypothesis. The section it belongs to
+adopts the convention that, unless otherwise noted, the tensor has first been
+replaced by one in canonical form, that is, a direct sum of irreducible blocks
+generating the same matrix product vectors.
 % Source lines: paper_v2.tex 257--265, 319--326, and 344--354.
 
-\section{The formal support issue}
-
-The literal CPSV canonical-form data used in the formalization allow a
-coisometric embedding of the retained direct sum into a larger ambient bond
-space. This representation supports exact reconstruction but may contain an
-ambient zero complement. The normality argument is valid for the intended
-reduced representative obtained by removing that complement. The source does
-not state this reduction as a separate theorem.
-
-The formalization constructs the reduced representative in
-\leanid{MPOTensor.IsMPU.exists_reduced_cfii_representative}. It has positive
-bond dimension $D_{\mathrm{red}}\leq D$, admits full-support canonical-form-II
-data, and generates the same periodic operators at every positive length. It
-is a new representative; the theorem does not imply that the original ambient
-tensor is normal.
-
-The constructed representative is written in the ambient coordinates of its
-unique retained block. In those coordinates the ambient right fixed matrix is
-the block's own diagonal positive fixed matrix, normalized to trace one. This
-is the matrix denoted $\rho$ in the source canonical form II, namely the
-diagonal positive definite right fixed matrix of the normalized transfer map
-with $\tr(\rho)=1$; it is exhibited in ambient coordinates in
-Eq.~\ref{eq:mpu_canonical_form_full_support_ambient_fixed_point} below. The
-construction
-therefore inhabits the bundled canonical-form-II presentation
-\leanid{MPOTensor.IsMPUCanonicalFormII}. This inhabitance is specific to the
-constructed gauge: canonical-form-II data together with full support do not by
-themselves make the ambient right fixed matrix diagonal, because a
-non-monomial unitary change of ambient coordinates carries a non-scalar
-diagonal fixed matrix to a nondiagonal one. No such general projection is
-claimed.
-
-This distinction is necessary. Given any MPU representative, adjoin a zero
-virtual direct summand. The periodic contractions do not change, so the
-enlarged tensor generates the same unitary operators at every length. However,
-the projection onto the original virtual summand is a nontrivial invariant
-projection. The enlarged ambient tensor is therefore reducible and hence not
-normal. Thus the bare assertion ``MPU implies normal tensor'' is false for
-nonminimal ambient representatives.
-
-Let $D$ be the ambient bond dimension, and let $D_k$ be the dimensions of the
-retained canonical blocks. Full support means
+Read without that convention the proposition is false. Adjoin a zero virtual
+direct summand to any MPU tensor. The periodic operators do not change, but the
+projection onto the original summand is a nontrivial invariant projection, so
+the new tensor is reducible and not normal. The formal canonical-form data
+allow such a zero complement, because they embed the direct sum of the blocks
+into the bond space by a coisometry. The missing condition is that the block
+dimensions $D_k$ fill the bond space,
 \begin{align}
     \sum_k D_k & = D.
     \label{eq:mpu_canonical_form_full_support_total_dimension}
 \end{align}
-If there is exactly one block,
-Eq.~\ref{eq:mpu_canonical_form_full_support_total_dimension} states that this
-block has dimension $D$. Positivity of the retained block dimensions and the
-total-dimension bound exclude every additional retained block. The ambient
-coisometry is then square and therefore unitary. Block assembly followed by
-unitary conjugation transports irreducibility from the normal block to the
-ambient tensor.
 
-The normalized-flattening construction is formalized by
-\leanid{MPOTensor.IsMPU.exists_reduced_normalizedFlattening_cfii}. Starting
-from the nonzero irreducible reduction, it transfers the shifted trace
-identities to the retained direct sum. Every transfer eigenvalue of a retained
-block embeds into the ambient transfer spectrum. Its positive Perron value and
-each peripheral value therefore equal one, so every retained block is normal.
-The canonical-form-II gauge preserves their total bond dimension. A final
-gauge transformation by the inclusion of the unique retained block places the
-representative in the coordinates carrying the diagonal ambient right fixed
-matrix.
+\section{The reduced representative}
 
-\section{The source factors and Theorem III.8}
+Every MPU tensor of positive bond dimension $D$ has a representative of bond
+dimension $0<D_{\mathrm{red}}\leq D$ that generates the same periodic operators
+at every positive length, satisfies
+(\ref{eq:mpu_canonical_form_full_support_total_dimension}), and is in canonical
+form~II with a diagonal positive right fixed matrix $\rho$ of trace
+one.\footnote{\leanid{MPOTensor.IsMPU.exists_reduced_cfii_representative}; the
+    presentation is \leanid{MPOTensor.IsMPUCanonicalFormII}.}
+Every transfer eigenvalue of a block occurs in the transfer spectrum of the
+tensor, so its Perron value and all its eigenvalues of modulus one equal one,
+and each block is normal. The trace identities leave exactly one block. By
+(\ref{eq:mpu_canonical_form_full_support_total_dimension}) it fills the bond
+space, the coisometry is unitary, and normality passes to the tensor.
 
-Let $\mathcal U$ be an MPU tensor with physical dimension $d$ and bond
-dimension $D$, and let $E$ be the transfer matrix of the normalized tensor
-$d^{-1/2}\mathcal U$. After the normal-tensor proposition, the source assumes
-without loss of generality that this normalized tensor is in canonical form II
-\cite[discussion following Proposition~III.1]{Cirac2017MPU}. Fix such data with
-full support.
-% Source lines: paper_v2.tex 350--356.
+Canonical-form-II data with
+(\ref{eq:mpu_canonical_form_full_support_total_dimension}) alone do not make
+$\rho$ diagonal in the given coordinates, since a unitary change of coordinates
+can destroy diagonality. The representative above is written in the coordinates
+of its block.
 
-The reduced-representative theorem justifies this replacement for the
-positive-length periodic operator family. It does not identify the compact-SVD
-cuts or selected source factors of the new tensor with those of the original
-auxiliary presentation. A result that retains the source cuts of a named tensor
-therefore still needs source data for that tensor or a separate comparison
-theorem.
+\section{Lemma III.7 and Theorem III.8}
 
-Let $\mathcal A_1$ be the unique block, let $V$ include that block into the
-ambient bond space, and let $\Lambda$ be its diagonal positive right fixed
-point normalized to have trace one. Define
+After Proposition~III.1 the source assumes that $d^{-1/2}\mathcal U$ is in
+canonical form~II. In the singular value decomposition
+$M_1=V_1^\dagger D_1U_1$ of the first cut, with rows indexed by the upper
+physical and the right auxiliary index, the factor $X_1$ is normalized by
+$G^{-1/2}$, where
 \begin{align}
-    \rho & = V\Lambda V^\dagger.
-    \label{eq:mpu_canonical_form_full_support_ambient_fixed_point}
-\end{align}
-
-The source factors use $\rho$. In the first singular value decomposition, let
-$V_1$ be the coisometry in $M_1=V_1^\dagger D_1U_1$. The first source cut has
-row order $(i,\beta)$, namely upper physical followed by right auxiliary. Its
-weight and compressed positive metric are therefore
-\begin{align}
-    W_\rho & = \mathbf{1}_d\otimes\rho,
-    \label{eq:mpu_canonical_form_full_support_1} \\
-    G      & = V_1W_\rho V_1^\dagger.
+    G & = V_1(\mathbf{1}_d\otimes\rho)V_1^\dagger .
     \label{eq:mpu_canonical_form_full_support_source_metric_physical_virtual}
 \end{align}
-The normalization factor in $X_1$ is $G^{-1/2}$, not $G$.
-
-Existence of the inverse square root requires only that
-$V_1W_\rho V_1^\dagger$ be positive definite. It does not force $\rho$ to be
-positive definite on the full ambient bond space. The original one-sided
-source-factor construction for tensors in canonical form~II assumes ambient
-positive definiteness, and full support supplies that stronger condition
-\cite[Section~III, source-factor construction]{Cirac2017MPU}. The same factors
-define the operators $u$ and $v$ in Lemma~III.7 and Theorem~III.8 of
-Ref.~\cite{Cirac2017MPU}.
-% Source lines: paper_v2.tex 479--505 and 532--601.
-
-Ambient positive definiteness is therefore a property of that one-sided
-canonical-form construction, not a consequence of invertibility of the
-compressed source metric or of the bare MPU predicate. The two-sided
-$(L,R)$-weighted construction of
-Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport}
-removes ambient invertibility on raw blocked tensors by relying only on
-compressed Gram positivity; the example given there shows why the second cut
-must be normalized by $L$ on nonminimal tensors even when $R>0$.
-
-Let $(\Phi\rvert)=\operatorname{vec}(\mathbf{1}_D)^{\mathsf T}$ be the
-vectorized identity bra. The supported formal route has two bond-dimension
-branches. If $D=1$, the theorem
-\leanid{MPOTensor.IsMPU.normalized_transfer_matrix_eq_one_fin_one} gives
+For a tensor in canonical form~II, $\rho$ is positive definite and the transfer
+matrix satisfies
 \begin{align}
-    J    & = 1,
-    \label{eq:mpu_canonical_form_full_support_fin_one_exponent}    \\
-    \rho & = \mathbf{1}_1,
-    \label{eq:mpu_canonical_form_full_support_fin_one_fixed_point} \\
-    E^J  & = \lvert\rho)(\Phi\rvert.
-    \label{eq:mpu_canonical_form_full_support_fin_one_stabilization}
+    E^{J} & =\lvert\rho)(\Phi\rvert,\qquad J=\max(D^2-1,1),\quad
+    (\Phi\rvert=\operatorname{vec}(\mathbf 1_D)^{\mathsf T}.
+    \label{eq:mpu_canonical_form_full_support_transfer_stabilization}
 \end{align}
-If $D>1$, the route assumes chosen canonical-form-II data $\mathcal C$ such
-that
-\begin{align}
-    \mathcal C
-     & \in\operatorname{CFII}(d^{-1/2}\mathcal U),
-    \label{eq:mpu_canonical_form_full_support_cfii_membership} \\
-    \sum_k D_k
-     & = D.
-    \label{eq:mpu_canonical_form_full_support_cfii_full_support}
-\end{align}
-The second identity is the full-support condition. The theorem
-\leanid{MPOTensor.IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii}
-then supplies the unique block $\mathcal A_1$, the matrices $\Lambda$ and
-$\rho$, and the identities
-\begin{align}
-    \rho
-     & = V\Lambda V^\dagger,
-    \label{eq:mpu_canonical_form_full_support_reduced_fixed_point}    \\
-    \rho
-     & >0,
-    \label{eq:mpu_canonical_form_full_support_fixed_point_positive}   \\
-    \tr(\rho)
-     & =1,
-    \label{eq:mpu_canonical_form_full_support_fixed_point_trace}      \\
-    E\lvert\rho)
-     & =\lvert\rho),
-    \label{eq:mpu_canonical_form_full_support_right_fixed_vector}     \\
-    (\Phi\rvert E
-     & =(\Phi\rvert,
-    \label{eq:mpu_canonical_form_full_support_left_fixed_vector}      \\
-    E^J
-     & =\lvert\rho)(\Phi\rvert,
-    \label{eq:mpu_canonical_form_full_support_transfer_stabilization} \\
-    J
-     & =D^2-1.
-    \label{eq:mpu_canonical_form_full_support_stabilization_exponent}
-\end{align}
-In both branches, the positive trace-one matrix $\rho$ is the source weight
-used to construct the factors and the operators $u$ and $v$.
+Lemma~III.7 and Theorem~III.8, that the gates $u$ and $v$ are isometries for a
+simple tensor, are proved under this
+presentation.\footnote{\leanid{MPOTensor.IsMPU.normalizedTransferStabilization},
+    \leanid{MPOTensor.IsMPUCanonicalFormII.sourceU_isIsometry} and
+    \leanid{MPOTensor.IsMPUCanonicalFormII.sourceV_isIsometry}. The transpose in
+    the second cut is discussed in
+    \path{docs/paper-gaps/mpu_source_cut_orientation.tex}.}
+% Source lines: paper_v2.tex 350--356, 479--505 and 532--601.
 
-The explicit reduced-CFII and full-support hypotheses resolve the
-ambient-positivity question tracked by \ghissue{5855}. For a supplied fixed
-pair whose matrix $\rho$ is diagonal, the arbitrary-$K$ complete source-$u$
-network is formalized by
-\leanid{MPOTensor.SourceFactors.sourceU_gram_eq_normalized_input_tail}.
-Input unitarity gives the isometry and rank bound in
-\leanid{MPOTensor.SourceFactors.sourceU_isIsometry_of_isMPU} and
-\leanid{MPOTensor.SourceFactors.mul_self_le_rightRank_mul_leftRank_of_isMPU};
-\leanid{MPOTensor.IsMPUCanonicalFormII.sourceU_isIsometry} applies this result
-to the compact-SVD source factors of a tensor in canonical form II, where the
-weight and the transfer power come from the convention. The raw trace-one transfer-power specialization is
-\leanid{MPOTensor.SourceFactors.sourceU_gram_eq_normalized_mpo_input_tail_of_isDiag}.
-These proofs keep the source factors built from $\rho$, use
-$\rho^{\mathsf T}=\rho$, and retain one $K$-site interior between two
-unblocked endpoints. This is the supplied-fixed-pair form of Lemma~III.7 of
-Ref.~\cite{Cirac2017MPU}; it does not construct such source data for an
-arbitrary MPU representative.
+Conversely, if all periodic operators are unitary and
+$E^{K}=\lvert\rho)(\Phi\rvert$ for a positive diagonal $\rho$ and some $K\geq0$,
+then the tensor is in canonical form~II with this
+$\rho$.\footnote{\leanid{MPOTensor.IsMPU.exists_canonicalFormII_of_supplied_transfer_power}.}
+The normalization $\tr\rho=1$ need not be assumed: for $K\geq2$ it is
+$\tr(E^K)=1$, for $K=1$ it follows from the traces of $E^2$ and $E^3$, and $K=0$
+forces $D=1$.
 
-The complete source-$v$ equivalence from the proof of Theorem~III.8 of
-Ref.~\cite{Cirac2017MPU} is formalized as
-\leanid{MPOTensor.sourceVDressedGram_iff_simple2_transpose_fixed_pair}; it
-needs no fixed-pair datum beyond a positive definite weight, and it carries
-the inserted-vector transpose recorded in
-\texttt{mpu\_source\_cut\_orientation.tex}. The source's diagonal convention
-then gives \leanid{MPOTensor.IsMPUCanonicalFormII.sourceV_isIsometry} for the
-gate built from that same weight.
-% Source lines: paper_v2.tex 545--557 and 577--600.
-% Source equation labels: uUnitary and vUnitary.
+\section{Composition leaves canonical form II}
 
-For $D>1$, the admissible source results assume reduced canonical-form-II data
-with full support for the same tensor $\mathcal U$ whose cuts, ranks, and source
-operators appear in their statements. For $D=1$, the one-dimensional
-stabilization theorem supplies the source pair directly. In either branch, the
-datum supplies $J>0$, a positive trace-one matrix $\rho$, and
-\begin{align}
-    E^J & = \lvert\rho)(\Phi\rvert.
-    \label{eq:mpu_canonical_form_full_support_supplied_stabilization}
-\end{align}
-The source-$u$ theorem additionally assumes that $\rho$ is diagonal, as in the
-source's canonical-form-II coordinates. Supplying those same-tensor diagonal
-source data and constructing the canonical-form-II and unrestricted raw
-two-sided standard forms (originally tracked by \ghissue{7012} and
-\ghissue{7127}) are now resolved by the bundled canonical-form-II presentation
-and the two-sided raw blocked construction of
-Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport}.
-The admissible
-source-isometry and simple-tensor equivalence nodes cite Lemma~III.7 and
-Theorem~III.8 of Ref.~\cite{Cirac2017MPU} directly. Both retain the source
-factors of $\mathcal U$.
-% Source lines: paper_v2.tex 545--601.
-
-Blocking occurs only within the supplied-fixed-pair source-$u$ calculation.
-Let $J$ be the supplied stabilization exponent and define $K=JD^2$. The
-reflected transfer identity converts the power at $J$ into the direct
-$K$-site double-layer fixed pair. The calculation then keeps this one interior
-between the two unblocked endpoint letters. It does not replace the source
-cuts, ranks, or operators of $\mathcal U$, and it does not transport source
-data across blocking.
-
-\section{Downstream standard-form, index, and symmetry scope}
-
-Chapter~28 of the blueprint records the preceding assumptions as a reduced
-full-support source datum for the same tensor. This datum is an explicit input,
-not an existence theorem. The labels \texttt{lemuisometry} and
-\texttt{ThmFund1} are no longer among the unformalized source entries: both
-are now stated and proved for a tensor satisfying the bundled
-canonical-form-II presentation, which is the standing hypothesis the source
-fixes once before Lemma~III.7 and never repeats, and both carry the source's
-hypothesis set. The chapter retains unrestricted, unformalized source entries
-under the original labels \texttt{SF}, \texttt{def:index},
-\texttt{index-well-defined}, \texttt{lem:mpu\_index\_tensor}, and
-\texttt{lem:mpu\_index\_composition}. The label
-\texttt{lem:mpu\_admissible\_source\_u\_isometry} likewise no longer
-records a restriction: it is the reusable supplied-fixed-pair step, stated for
-an arbitrary positive diagonal weight and an arbitrary stabilization exponent,
-through which \texttt{lemuisometry} is proved. The remaining restricted
-full-support statements include the distinct labels
-\texttt{def:mpu\_admissible\_index} and
-\texttt{prop:mpu\_admissible\_index\_well\_defined}.
-The composition entry \texttt{thm:mpu\_admissible\_index\_composition}
-is unrestricted for positive-dimensional MPUs, through
-\leanid{MPOTensor.IsMPU.index_mulTensor}; no six-block source data are assumed. The tensor-product entry
-\texttt{thm:mpu\_admissible\_index\_tensor} no longer needs full-support
-data: it is stated for factors in canonical form II, and the representative
-entry \texttt{thm:mpu\_representative\_index\_tensor\_product} covers all
-positive-dimensional MPUs.
-
-Chapter~28 contains thirty-six labelled \texttt{mpu\_admissible} entries.
-Thirty-two retain the scope restrictions described here. Four labels need
-separate classification: \texttt{lem:mpu\_admissible\_source\_u\_isometry}
-is the supplied-fixed-pair result described above;
-\texttt{thm:mpu\_admissible\_index\_composition} is unrestricted for
-positive-dimensional MPUs; \texttt{thm:mpu\_admissible\_index\_tensor}
-is the canonical-form-II case, with its general representative version under
-\texttt{thm:mpu\_representative\_index\_tensor\_product}; and
-\texttt{def:mpu\_admissible\_equivalence\_datum} is an auxiliary hypothesis
-introduced in the blueprint. The last entry cites the source path arguments
-motivating its conditions but does not attribute the datum itself to the paper.
-
-The unrestricted source Fundamental Theorem of MPU remains under
-\texttt{FundamentalMPU} and depends only on the source standard form
-\texttt{SF}. The former admissible duplicates of these statements and of
-\texttt{ThmFund1} have been removed: the same-tensor converse supplies a
-canonical-form-II presentation recording each supplied fixed matrix.
-The unrestricted source Index Theorem remains under
-\texttt{IndexTh}. It depends on the source index, source well-definedness,
-the unrestricted source-cut formulations of tensor-product and composition
-additivity, source continuity, and
-source equivalence.
-
-The earlier admissible Index Theorem still records operation-specific source
-data for its remaining conclusions. It requires source data at every blocking
-length where Theorem~III.8 of Ref.~\cite{Cirac2017MPU} is used. Tensor-product
-additivity no longer needs such data, as described below, and the
-composition-additivity entry now states the proved representative-index
-theorem with no six-block source-data hypotheses. A blocking length is
-admissible for statements naming source factors only if the actual blocked
-tensor is simple and carries its own source datum.
-For a tensor already in canonical form II, the two index entries now use
-\leanid{MPOTensor.IsMPUCanonicalFormII.index}. Positive blocking preserves
-that presentation, and simplicity gives $r_k\ell_k=d^{2k}$. Thus index
-well-definedness no longer requires separately supplied source data at each
-simple block. The value is independent of the positive simple blocking and
-of the recorded canonical-form-II presentation of the same tensor; it is
-preserved by positive blocking and entrywise complex conjugation, and changes
-sign under physical adjunction and physical transposition.\footnote{Conjugation
-and transposition index identities:
-\leanid{MPOTensor.IsMPUCanonicalFormII.index_mapStar} and
-\leanid{MPOTensor.IsMPUCanonicalFormII.index_physicalTransposeTensor}.}
-The representative index is now defined for every positive-dimensional MPU
-through a reduced canonical-form-II presentation. The unitary virtual-gauge
-theorem identifies the right and left source-cut ranks of canonical-form-II
-presentations with equal periodic families, even across initially different
-ambient bond dimensions. A common positive simple blocking then identifies
-their indices. Consequently the representative index is independent of the
-chosen reduction and of the ambient bond dimension
-(\leanid{MPOTensor.IsMPUCanonicalFormII.sourceRanks_eq_of_mpo_eq},
-\leanid{MPOTensor.IsMPUCanonicalFormII.index_eq_of_mpo_eq},
-\leanid{MPOTensor.IsMPU.index_eq_canonical_representative},
-\leanid{MPOTensor.IsMPU.index_eq_of_mpo_eq}). Positive physical blocking and
-entrywise complex conjugation preserve this representative index for every
-positive-dimensional MPU, while physical adjunction and physical transposition
-reverse its sign
-(\leanid{MPOTensor.IsMPU.index_blockOp},
-\leanid{MPOTensor.IsMPU.index_physicalAdjointTensor}).\footnote{Representative-index
-identities for conjugation and transposition:
-\leanid{MPOTensor.IsMPU.index_mapStar} and
-\leanid{MPOTensor.IsMPU.index_physicalTransposeTensor}.} This does not assert that
-rectangular reduction preserves the two source-cut ranks of the unreduced
-tensor itself, or identify this representative definition with the printed
-unrestricted source-cut formula without further argument.
-
-For a one-site injective tensor, that further argument is now available.
-The reduced canonical representative has bond dimension $E\leq D$.
-Equality of the positive-length periodic operators and injectivity give a
-rectangular reduction back to the original tensor, with $PQ=I_D$; hence
-$D\leq E$. Thus $D=E$, the reduction is an invertible bond similarity, and
-it preserves both source-cut ranks and simplicity
-(\leanid{MPOTensor.IsMPU.exists_cfii_representative_of_isInjective}).
-Consequently a simple injective tensor satisfies $r\ell=d^2$ and its
-representative index equals the logarithmic expression in its own source
-cuts
-(\leanid{MPOTensor.IsMPU.rightRank_mul_leftRank_of_isInjective_of_isMPUSimple},
-\leanid{MPOTensor.IsMPU.index_eq_logb_of_isInjective_of_isMPUSimple}).
-For the simple injective finite-group representations of
-\cite[lines~1403--1407 and~1547]{FrancoRubio2025MPUGauging}, finite order
-therefore gives $d_r(g)=d_l(g)=d$ without assuming a canonical presentation
-of the original tensors
-(\leanid{MPOTensor.GroupFamily.IsRawRepresentation.index_eq_zero},
-\leanid{MPOTensor.GroupFamily.IsRepresentation.sourceRanks_eq_physDim}).
-The comparison uses one-site injectivity; reduction of a general ambient
-tensor retains the separate source-cut and source-factor questions described
-above.
-
-For two canonical-form-II representatives, tensor-product additivity follows without
-separately supplied data at a common blocking length. Their independent
-tensor product is again in canonical form II; all three tensors become simple
-after a sufficiently long positive blocking, and both source-cut ranks
-multiply. The logarithmic formula therefore gives
-$\operatorname{ind}(\mathcal U\otimes\mathcal V)
-    =\operatorname{ind}(\mathcal U)+\operatorname{ind}(\mathcal V)$.
-In particular, tensoring with a positive-dimensional identity factor leaves
-the index unchanged. Passing to reduced representatives and using the exact
-periodic tensor-product identity gives the same additivity and identity-ancilla
-invariance for all positive-dimensional MPUs
-(\leanid{MPOTensor.IsMPU.index_tensorProduct},
-\leanid{MPOTensor.IsMPU.index_tensorProduct_identityMPUTensor}). The remaining
-composition hypotheses below are not removed by this tensor-product argument.
-For the representative index, composition additivity now holds for arbitrary
-positive-dimensional MPUs (\leanid{MPOTensor.IsMPU.index_mulTensor}). The
-canonical-form-II proof chooses a common simple blocking rather than assuming
-one; this public theorem does not identify the raw source cuts of an unreduced
-tensor with those of its representative. Independent tensor-product
-additivity is a separate development and is not part of this composition
-argument.
-
-The published composition proof first uses $\mathcal U_k$,
-$\mathcal U'_k$, and $\mathcal W_k$, then places $\mathcal U_{2k}$ and
-$\mathcal U'_{2k}$ in standard form and computes the ranks of
-$\mathcal W_{4k}$ \cite{Cirac2017MPU}. The earlier admissible formulation
-supplied source data for all six exact blocked tensors. The composition entry
-has now been replaced by the representative-index theorem, whose proof does
-not use those six assumptions. It reduces the product tensor to a
-canonical-form-II representative with the same positive-length periodic
-operators (\leanid{MPOTensor.exists_isReduction_of_mpo_eq_cfii}). Rectangular
-reduction only decreases the two source ranks. At a common simple blocking,
-the four-site composition upper bounds and the exact rank product of the
-reduced representative force both bounds to be equalities
-(\leanid{MPOTensor.IsMPUCanonicalFormII.compositionRanks_of_isReduction}).
-This proves canonical-representative composition additivity
-(\leanid{MPOTensor.IsMPUCanonicalFormII.index_eq_add_of_mpo_eq_mulTensor}),
-which descends to the public representative index.
-The supplied-fixed-pair source-$u$
-contraction and the complete source-$v$ network are the steps through which
-\texttt{lemuisometry} and \texttt{ThmFund1} are proved for a tensor in
-canonical form II. Together with preservation under positive blocking, they
-establish the index of a canonical-form-II representative described above.
-Statements that name selected source factors or raw source cuts of a
-transformed tensor retain their separate construction obligations.
-% Source lines: paper_v2.tex 824--865.
-
-The same separation between source statements and scoped statements extends
-through the continuity and symmetry subtree. The continuity labels
-\texttt{prop:continuity-index} and \texttt{coruvSF} have the scoped
-counterparts \texttt{prop:mpu\_admissible\_continuity\_index} and
-\texttt{cor:mpu\_admissible\_continuous\_standard\_form}. The latter is the
-restricted-source form of the continuous standard-form corollary
-\cite[lines~867--910]{Cirac2017MPU}.
-
-For any tensor $\mathcal A$, let $\mathcal A^\sharp$ denote its
-physical-adjoint comparison tensor. If $\mathcal A_k$ is the actual $k$-site
-block, then $\mathcal A_k^\sharp$ is the physical adjoint of that blocked
-tensor.
-
-For local symmetry and conjugation classification, the source labels
-\texttt{prop1conj}, \texttt{corconj},
-\texttt{cor:sympl-to-orthogonal}, \texttt{PropChiral}, and
-\texttt{prop:local-char-transposition} have the scoped counterparts
-\texttt{prop:mpu\_admissible\_conjugation\_symmetry},
-\texttt{prop:mpu\_admissible\_conjugation\_standard\_forms},
-\texttt{cor:mpu\_admissible\_symplectic\_to\_orthogonal},
-\texttt{prop:mpu\_admissible\_local\_time\_reversal}, and
-\texttt{prop:mpu\_admissible\_local\_transposition}. The unrestricted local
-characterizations reproduce the propositions of Ref.~\cite{Cirac2017MPU} and
-therefore do not add an index-zero hypothesis; the index obstruction belongs
-to the surrounding source discussion. Their admissible counterparts also do
-not assume index zero.
-
-For the supplied two-site tensor and its physical-adjoint or transposed
-comparison, symmetry identifies the two generated MPUs. The Admissible
-Fundamental Theorem then identifies their source spaces. The relevant operation
-exchanges the source cuts, giving
-\begin{align}
-    r(\mathcal U_2)
-     & =r(\mathcal U_2^\sharp),
-    \label{eq:mpu_canonical_form_full_support_adjoint_right_rank} \\
-    r(\mathcal U_2^\sharp)
-     & =\ell(\mathcal U_2).
-    \label{eq:mpu_canonical_form_full_support_adjoint_cut_exchange}
-\end{align}
-The transposed comparison tensor satisfies the analogous identities. Hence
-$\operatorname{ind}(\mathcal U_2)=0$ follows directly from the source ranks,
-and admissible blocking independence yields
-$\operatorname{ind}(\mathcal U)=0$. The supplied source and comparison data
-therefore imply the obstruction; it is not an external hypothesis. This
-argument follows the discussion preceding Propositions~IV.5 and~IV.6 of
-Ref.~\cite{Cirac2017MPU}.
-% Source lines: paper_v2.tex 1201--1209 and 1257--1261.
-
-The source definitions \texttt{def:strictly-equivalent-symmetry} and
-\texttt{def:equivalent-symmetry}, and the source criterion
-\texttt{lem:equivalent-symmetry}, have the scoped labels
-\texttt{def:mpu\_admissible\_strict\_symmetry\_equivalence},
-\texttt{def:mpu\_admissible\_symmetry\_equivalence}, and
-\texttt{lem:mpu\_admissible\_symmetry\_path\_criterion}. The source equation
-at paper lines~1345--1353 repeats the symmetry-transformed operator on both
-sides. The blueprint instead retains the intended invariance condition
-\begin{align}
-    \mathcal S[W^{(N)}(p)]
-     & =W^{(N)}(p).
-    \label{eq:mpu_canonical_form_full_support_symmetry_invariance}
-\end{align}
-% **Local fix:** corrected the repeated right-hand side in the source display.
-
-The conjugation-phase results \texttt{conjphs},
-\texttt{cor:all-equivalent-under-conjugation},
-\texttt{prop:conjsym-strict-equiv}, and
-\texttt{cor:equiv-under-conjugation} have the scoped labels
-\texttt{thm:mpu\_admissible\_conjugation\_odd\_rank},
-\texttt{cor:mpu\_admissible\_all\_conjugation\_equivalent},
-\texttt{thm:mpu\_admissible\_conjugation\_even\_rank}, and
-\texttt{cor:mpu\_admissible\_equiv\_under\_conjugation}. The unrestricted
-all-equivalent corollary retains the source condition that either $r$ or
-$\ell$ is odd.
-
-The admissible odd-rank determinant criterion assumes reduced full-support
-source data for each original one-site endpoint and its conjugate comparison,
-in addition to the blocked path datum. These assumptions define the endpoint
-standard-form unitaries $u_i$ and $v_i$. The final admissible equivalence
-corollary retains both source branches. If one original source rank is odd,
-only Case~I occurs, but this does not determine the parity of the source ranks
-after blocking.
-
-The identities $r^{(2)}=dr$ and $\ell^{(2)}=d\ell$ use admissible blocking
-independence and therefore require source data for the simple one-site and
-two-site endpoints. Both conjugate two-site endpoint tensors also carry source
-data. If a blocked rank is odd, only the blocked product determinant is needed,
-and the odd-rank criterion applies. If both blocked ranks are even, including
-the case in which an even physical dimension multiplies an odd source rank,
-blocking preserves Case~I. Parity then makes the two separate blocked
-determinants equal to one, so the even-rank criterion applies. If both original
-ranks are even, the blocked ranks remain even, and the even-rank criterion
-distinguishes Case~I from Case~II.
-
-The admissible odd-original-rank all-equivalent corollary uses this complete
-classification rather than applying the odd-rank theorem after blocking
-without a parity check. Its hypotheses supply source data for the one-site and
-two-site endpoints and both conjugate comparisons. The admissible
-$U_1$--$U_2$ conjugation classification repeats these four data requirements
-for each of $U_1$, $U_2$, $\widetilde U_1$, and $\widetilde U_2$. A path datum
-at an unrelated length $m$ does not replace the endpoint data.
-% **Local fix:** paper_v2.tex 1554--1559 writes the two separate determinant
-% identities before the parity distinction. The admissible proof uses them
-% only in the both-blocked-even branch, where the exponent is even.
-% Source lines: paper_v2.tex 1385--1460 and 1548--1567.
-
-For the time-reversal sign, the source labels
-\texttt{eq:sigma-from-trace},
-\texttt{lem:mpu\_sigma\_gauge\_invariant},
-\texttt{prop:sigma-well-defined},
-\texttt{prop:sigma1-and-sigma2-equal}, and
-\texttt{cor:sigma-equivalence-necessary} have the scoped labels
-\texttt{lem:mpu\_admissible\_sigma\_trace},
-\texttt{lem:mpu\_admissible\_sigma\_gauge\_invariant},
-\texttt{prop:mpu\_admissible\_sigma\_well\_defined},
-\texttt{prop:mpu\_admissible\_sigma\_blocking\_parity}, and
-\texttt{cor:mpu\_admissible\_sigma\_equivalence\_necessary}. The two MPS
-comparison results
-\texttt{prop:mps-class-eq-mpu-class-for-conjugation} and
-\texttt{prop:dagger-mps-class-and-mpu-class-equal} have the scoped labels
-\texttt{prop:mpu\_admissible\_mps\_conjugation\_class} and
-\texttt{prop:mpu\_admissible\_mps\_time\_reversal\_class}.
-
-The source example and swap labels
-\texttt{ex:all-phases-under-conjugation}, \texttt{lemma:sym-trafo-swap},
-\texttt{prop:U2-U3-trivial-tr-transpose},
-\texttt{prop:eqiv-U1-U2-conjugate}, and
-\texttt{prop:U1-U2-equiv-ancillatrick} have the scoped counterparts
-\texttt{ex:mpu\_admissible\_all\_conjugation\_phases},
-\texttt{lem:mpu\_admissible\_swap\_symmetry\_equivalence},
-\texttt{prop:mpu\_admissible\_u2\_u3\_time\_reversal\_transposition},
-\texttt{prop:mpu\_admissible\_u1\_u2\_conjugation}, and
-\texttt{prop:mpu\_admissible\_u1\_u2\_ancilla}. The time-reversal examples
-\texttt{example:czx} and \texttt{ex:dagger-all-but-czx} need no scoped
-counterpart: they are proved for the tensor in standard form built from the
-printed gates, with no source datum. Comment-only source
-locators identify the exact passages for the unitary normal-form lemma, the
-three topological-insulator-inspired MPUs, and their swap transformation.
-
-Continuity needs more than endpoint data. Chapter~28 therefore introduces an
-admissible equivalence and path datum. It contains a chosen strict-equivalence
-path, one common positive blocking length $m$, and continuously varying reduced
-full-support source data for the actual blocked path tensor
-$\mathcal W(p)_m$ at every point. The tensor $\mathcal W(p)_m$ must itself be
-simple; it cannot be replaced by an equivalent canonical or reduced
-representative. The actual blocked endpoints have their own data. The same
-condition applies after adjoining ancillas and blocking.
-
-This datum is a hypothesis on a chosen witness, not an existence statement. It
-does not automatically include the source bound $m\leq D^4$. The continuous
-standard-form corollary assumes that bound. For a datum of length $m$, the
-standard-form families describe the actual blocked endpoint MPUs
-$U_1^{(mN)}$ and $U_2^{(mN)}$. They describe the unblocked families
-$U_1^{(N)}$ and $U_2^{(N)}$ only when $m=1$. Every admissible strict-phase
-theorem about the original endpoints therefore requires a path datum of
-blocking length one. General admissible equivalence may still be witnessed by
-strict equivalence of supplied blocked endpoints.
-
-For a path preserving a specified symmetry $\mathcal S$, admissibility also
-includes continuously varying source data for the fixed family of conjugate,
-physical-adjoint, transposed, and $\mathcal S$-image comparison tensors of the
-actual blocked path. Every member of this family is simple and has an
-independent datum, whether or not a later proof uses that comparison. No
-symmetry operation is assumed to preserve source data automatically.
-
-Under this convention, admissible equivalence implies equality of the index.
-The converse is asserted only when the standard-form interpolation has an
-admissible path datum. The admissible standard-form path criterion at length
-$m$ concerns the blocked endpoint families $U_1^{(mN)}$ and $U_2^{(mN)}$. Its
-strict-phase descendants concern the original endpoint families only when
-$m=1$. Thus an ordinary strict-equivalence or symmetry-equivalence path is
-never silently promoted to an admissible path, and a blocked standard form is
-not treated as a standard form of an unblocked endpoint.
-
-For a time-reversal-invariant tensor $\mathcal U$, let
-$\sigma^{(k)}\in\{\pm1\}$ be the sign in the local time-reversal relation for a
-standard form of the actual $k$-site block $\mathcal U_k$.
-
-The source proofs of the time-reversal and transposition characterizations
-apply the fundamental theorem after blocking two sites
-\cite{Cirac2017MPU}. Each corresponding admissible statement therefore
-supplies source data for the actual one-site endpoint tensor, its actual
-two-site block, and the physical-adjoint or transposed comparison tensor of
-that block. Defining both $\sigma^{(1)}$ and $\sigma^{(2)}$ requires source
-data for $\mathcal U$, $\mathcal U_2$, $\mathcal U_2^\sharp$,
-$\mathcal U_4$, and $\mathcal U_4^\sharp$.
-
-Gauge invariance of the sign is separate and follows directly from the trace
-formula, without a path hypothesis. The blocking-parity proposition uses this
-gauge-invariance lemma and the explicit unwinding argument of the source; it
-does not use pathwise constancy.
-
-To compare both signs along an unblocked path $\mathcal W(p)$, pathwise
-constancy is applied separately to the continuous families
-$\mathcal W(p)$, $\mathcal W(p)_2$, $\mathcal W(p)_4$,
-$\mathcal W(p)_2^\sharp$, and $\mathcal W(p)_4^\sharp$. This is a length-one
-admissible path. After adjoining ancillas, the same five continuous families
-are required for the actual ancilla-enlarged blocked witness path, considered
-as a length-one path in its own right rather than only through its endpoints.
-
-The resulting non-strict conclusion compares only $\sigma^{(2)}$ of the
-supplied witness endpoints $\mathcal W_{\mathrm{anc}}(0)$ and
-$\mathcal W_{\mathrm{anc}}(1)$. It does not compare $\sigma^{(2)}$ of the
-original MPU tensors. Promoting the witness-level equality to an invariant of
-the original tensors requires preservation of the selected source data under
-adjoining identity ancillas. The closed \ghissue{6138} proves preservation of
-CFII and full support but does not identify the selected compact-SVD factors.
-That boundary concerned only the admissible entries, all of which have since
-been deleted; see the subsection on superseded entries below.
-
-All later time-reversal descendants and examples repeat the necessary endpoint
-and comparison data after blocking or adjoining ancillas. The swap
-transformation and its two dependent strict-phase statements require the
-actual source-constructed interpolation to have an admissible symmetry-path
-datum of blocking length one. This datum includes the path and all four fixed
-comparison paths: conjugate, physical-adjoint, transposed, and symmetry-image.
-No preservation under these operations is asserted.
-
-In the admissible $U_1$--$U_2$ ancilla statement, the supplied length-one path
-begins at named ancilla-enlarged blocked endpoints
-$\widehat{\mathcal U}_1$ and $\widehat{\mathcal U}_2$. Only these endpoints are
-claimed to be admissibly strictly equivalent. The statement does not assert
-equivalence of the original ancilla-free tensors $\widetilde U_1$ and
-$\widetilde U_2$. The construction adjoins equal ancillas of dimension $d$,
-which need not satisfy the coprimality condition in the blueprint definition
-of equivalence when $d>1$.
-
-For bond dimension one, the normalized transfer matrix supplies the source pair
-directly. For every positive bond dimension, the reduced-representative theorem
-now supplies a full-support canonical-form-II tensor generating the same
-positive-length periodic operators. It does not identify the source data of the
-original tensor with those of the reduced representative. It also does not
-prove preservation of source data under tensor products, composition,
-conjugation, adjoint, transposition, or continuous variation. The public
-representative index nevertheless satisfies composition additivity, whose
-proof does not require such preservation.
-
-Consequently, the remaining admissible Chapter~28 statements retain their
-explicitly supplied tensors, comparison tensors, and paths. Parallel
-source-labelled statements retain the hypotheses of Ref.~\cite{Cirac2017MPU};
-those not yet proved remain unformalized. No restricted statement is presented
-under a source label.
-
-\subsection*{Superseded entries}
-
-Fourteen admissible entries are superseded by the standing canonical-form
-convention of \path{docs/paper-gaps/mpu_standard_form_canonical_convention.tex}
-and have been deleted from Chapter~28. Each had a source-labelled counterpart
-that is now proved with no hypothesis beyond those of
-Ref.~\cite{Cirac2017MPU} under that convention, so the reduced full-support
-data it assumed restricted nothing that remains open.
-\begin{center}
-    \begin{tabular}{ll}
-        deleted entry                                         & source-labelled entry                            \\
-        \path{thm:mpu_admissible_index}                       & \path{IndexTh}                                   \\
-        \path{prop:mpu_admissible_continuity_index}           & \path{prop:continuity-index}                     \\
-        \path{prop:mpu_admissible_local_time_reversal}        & \path{PropChiral}                                \\
-        \path{prop:mpu_admissible_local_transposition}        & \path{prop:local-char-transposition}             \\
-        \path{lem:mpu_admissible_sigma_trace}                 & \path{eq:sigma-from-trace}                       \\
-        \path{lem:mpu_admissible_sigma_gauge_invariant}       & \path{lem:mpu_sigma_gauge_invariant}             \\
-        \path{prop:mpu_admissible_sigma_well_defined}         & \path{prop:sigma-well-defined}                   \\
-        \path{prop:mpu_admissible_conjugation_symmetry}       & \path{prop1conj}                                 \\
-        \path{prop:mpu_admissible_conjugation_standard_forms} & \path{corconj}                                   \\
-        \path{cor:mpu_admissible_symplectic_to_orthogonal}    & \path{cor:sympl-to-orthogonal}                   \\
-        \path{prop:mpu_admissible_mps_conjugation_class}      & \path{prop:mps-class-eq-mpu-class-for-conjugation} \\
-        \path{prop:mpu_admissible_mps_time_reversal_class}    & \path{prop:dagger-mps-class-and-mpu-class-equal} \\
-        \path{cor:mpu_admissible_continuous_standard_form}    & \path{coruvSF}                                   \\
-        \path{prop:mpu_admissible_sigma_blocking_parity}      & \path{prop:sigma1-and-sigma2-equal}
-    \end{tabular}
-\end{center}
-The continuous choice of standard form is superseded directly: Corollary
-\path{coruvSF} is proved for an arbitrary continuous path of tensors generating
-matrix product unitaries, with no canonical-form or source-datum hypothesis
-(\path{MPOTensor.IsMPU.exists_continuous_standardForm_of_path}).
-The blocking parity of the time-reversal sign is likewise proved for
-arbitrary supplied standard forms of the blocked tensors
-(\path{MPOTensor.TwoSiteStandardFormData.timeReversalSign_blocking_parity}).
-Its only consumer among the admissible entries,
-\path{cor:mpu_admissible_sigma_equivalence_necessary}, was deleted with it; its
-source-labelled counterpart \path{cor:sigma-equivalence-necessary} remains open.
-The discussion of these entries above is retained as a historical
-record; where it describes them as retained or restricted, it is superseded
-by this subsection. Retained entries that cited them now cite the
-source-labelled entries.
-
-Four admissible entries of the classification of conjugation-symmetric phases
-were deleted later, once the directions of their source-labelled counterparts
-that the admissible versions supplied were proved with no source datum:
-\begin{center}
-    \begin{tabular}{ll}
-        deleted entry                                          & proved entry                                  \\
-        \path{thm:mpu_admissible_conjugation_odd_rank}         & \path{thm:mpu_conjugation_odd_rank_if}        \\
-        \path{cor:mpu_admissible_all_conjugation_equivalent}   & \path{cor:all-equivalent-under-conjugation}   \\
-        \path{thm:mpu_admissible_conjugation_even_rank}        & \path{thm:mpu_conjugation_even_rank_if}       \\
-        \path{cor:mpu_admissible_equiv_under_conjugation}      & \path{cor:equiv-under-conjugation}
-    \end{tabular}
-\end{center}
-The ``only if'' directions of \path{conjphs} and \path{prop:conjsym-strict-equiv}
-remain open in the source-labelled entries; they need the unblocked forward
-direction of the symmetry path criterion, recorded in
-\path{docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex}. The admissible
-versions reached them only through the admissible path datum, which assumes the
-continuously varying source data that this note records as unconstructed.
-Retained entries that cited the deleted ones now cite the source-labelled
-entries.
-
-The admissible entry \path{prop:mpu_admissible_u2_u3_conjugation} was deleted
-once its source-labelled counterpart \path{prop:U2-U3-trivial-conjugation} was
-proved for the actual shift tensors, with no source datum.
-
-The nine remaining entries that carried the admissible equivalence and path
-datum were deleted last, together with the two data definitions they assumed:
-\begin{center}
-    \begin{tabular}{ll}
-        deleted entry                                          & source-labelled entry                       \\
-        \path{def:mpu_reduced_full_support_source_datum}       & (none)                                      \\
-        \path{def:mpu_admissible_equivalence_datum}            & (none)                                      \\
-        \path{def:mpu_admissible_strict_symmetry_equivalence}  & \path{def:strictly-equivalent-symmetry}     \\
-        \path{def:mpu_admissible_symmetry_equivalence}         & \path{def:equivalent-symmetry}              \\
-        \path{lem:mpu_admissible_symmetry_path_criterion}      & \path{lem:equivalent-symmetry}              \\
-        \path{ex:mpu_admissible_all_conjugation_phases}        & \path{ex:all-phases-under-conjugation}      \\
-        \path{lem:mpu_admissible_swap_symmetry_equivalence}    & \path{lemma:sym-trafo-swap}                 \\
-        \path{prop:mpu_admissible_u1_u2_conjugation}           & \path{prop:eqiv-U1-U2-conjugate}            \\
-        \path{prop:mpu_admissible_u1_u2_ancilla}               & \path{prop:U1-U2-equiv-ancillatrick}
-    \end{tabular}
-\end{center}
-None of these entries had a formal statement. Each restated an unproved source
-result under the continuously varying source data that this note records as
-unconstructed, which is the parallel restricted family that the library's
-convention for degenerate readings excludes. The source-labelled entries keep
-their status; those still open are recorded in their own notes, namely
-\path{docs/paper-gaps/mpu_symmetry_ancilla_transport.tex} for the
-stabilized symmetry equivalence and
-\path{docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex} for the
-unblocked forward direction of the path criterion and the determinant
-classification that depends on it. No entry of Chapter~28 now carries the
-admissible path datum; the earlier discussion of these entries in this note is
-retained as a historical record.
-
-In addition, the separate full-support predicate, its thirteen preservation and
-projection lemmas, and the four Chapter~28 entries devoted to them have been
-removed. Downstream statements now write full support directly as the
-retained-dimension equality $\sum_k D_k = D$, and transport of canonical-form-II
-data across an equality of ambient tensors preserves the retained block count
-and bond dimensions unchanged. Likewise, the separate one-dimensional
-stabilization construction has been folded into a single normalized transfer
-stabilization statement valid for every positive bond dimension $D\ge 1$ at the
-positive exponent $\max(D^2-1,1)$, while retaining the identity $E=1$ at
-$D=1$, and the redundant composition-additivity twin has been folded into the
-source-labelled composition-additivity lemma.\footnote{Removed declarations:
-    \path{MPTensor.CanonicalFormData.HasFullSupport}, the thirteen preservation
-    and projection lemmas \path{hasFullSupport_block},
-    \path{hasFullSupport_reindexPhysical}, \path{hasFullSupport_cast},
-    \path{IsMPUCanonicalFormII.hasFullSupport},
-    \path{hasFullSupport_blockOpCFIIData},
-    \path{hasFullSupport_normalizedDiagonalLiftCFIIData},
-    \path{hasFullSupport_tensorPhysicalIdCFIIData},
-    \path{hasFullSupport_physicalAdjointNormalizedFlattening},
-    \path{hasFullSupport_mapStar},
-    \path{hasFullSupport_mapStarNormalizedFlattening},
-    \path{hasFullSupport_physicalTransposeNormalizedFlattening},
-    \path{hasFullSupport_tensorProduct}, and
-    \path{hasFullSupport_tensorProductCFIIData}, together with
-    \path{MPOTensor.IsMPU.normalizedTransferStabilization_fin_one}. Removed
-    Chapter~28 labels: \path{def:mpu_full_support},
-    \path{thm:mpu_full_support_blocking},
-    \path{thm:mpu_full_support_reindexing},
-    \path{thm:mpu_physical_adjoint_full_support}, and
-    \path{thm:mpu_admissible_index_composition} (folded into
-    \path{lem:mpu_index_composition}). Retained declarations:
-    \leanid{MPSTensor.CanonicalFormIIData.ofEq}, the unified
-    \leanid{MPOTensor.IsMPU.normalizedTransferStabilization}, and
-    \leanid{MPOTensor.IsMPU.normalized_transfer_matrix_eq_one_fin_one}.}
-
-\section{Elimination plan}
-
-The native source-data scope tracker was \ghissue{6136}; all of its children
-are closed, and the path-datum entries it was to merge have been deleted
-instead (see the subsection on superseded entries). The
-dimension-bounded full-support representative is constructed by
-\ghissue{7065} and the two theorems identified above. This closes
-representative existence but does not transport selected compact-SVD factors
-between unequal bond spaces. The supplied-fixed-pair source-$u$ network from
-\ghissue{5982} and the source-$v$ conclusion are formalized. The
-canonical-form-II source-unitary and standard-form construction originally
-tracked by \ghissue{7012} is formalized under the standing presentation, and
-the unrestricted raw blocked two-sided standard-form and factor/gate transport
-construction originally tracked by \ghissue{7127} is now formalized in
-Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport}.
-
-Issue~\ghissue{6139} treats tensor products, composition, and conjugate,
-adjoint, transposed, and other transformed comparison tensors. It removes the
-additional endpoint and comparison-tensor assumptions from the admissible
-local-symmetry and example nodes. Issue~\ghissue{6140} constructs continuous
-source data along strict-equivalence paths and their four fixed
-symmetry-transformed comparison paths. It removes the path hypotheses from the
-admissible continuity, symmetry-equivalence, phase-classification, swap, and
-MPS-comparison nodes.
-
-Both issues are closed. The twenty-nine source/scoped pairs in the continuity
-and symmetry subtree have been resolved: the scoped member was deleted, either
-because the source-labelled member was proved or, for the path-datum family,
-because it restated an open source result under an unconstructed hypothesis.
-The unproved source labels remain unrestricted statements. The
-supplied-fixed-pair contraction does not by itself construct continuously
-varying source data, and no remaining entry assumes it.
-
-\subsection*{The pointwise family is one connected group}
-
-The supplied fixed-pair converse separates restrictions on the same tensor
-from those on derived tensors and continuous paths. Of the original thirty-nine
-\path{mpu_admissible} entries of Chapter~28, twenty-three are
-\path{def:mpu_admissible_equivalence_datum} together with the entries
-whose dependencies cite it. These carry continuously varying path data and
-belong to \ghissue{6140}. The original sixteen pointwise entries are now
-thirteen after the three same-tensor duplicates were removed.
-
-One of the thirteen,
-\texttt{lem:mpu\_admissible\_source\_u\_isometry}, is not a duplicate. It is
-the generic step, stated for an arbitrary positive diagonal weight $\rho$ and
-an arbitrary exponent $K$ with $E^{K}=\lvert\rho)(\Phi\rvert$, and its formal
-statements still carry both inputs. The source-labelled Lemma~III.7 entry is
-proved from it together with the stabilized power of the bundled presentation,
-so it remains as the reusable step.
-
-The three removed entries ---
-\path{thm:mpu_admissible_simple_tensor_equivalence},
-\path{def:mpu_admissible_standard_form}, and
-\path{thm:mpu_admissible_fundamental} --- restricted only the tensors that
-their source-labelled counterparts already place under the standing
-convention. The converse supplies a presentation on the same tensor with
-exactly the fixed matrix used to construct its source operators. Their
-retained dependents now cite the converse and the source-labelled statements.
-
-The remaining twelve restrict a tensor other than the one the source entry is
-about: an exact physical block $\mathcal U_k$, a physical-adjoint, transposed,
-or conjugate comparison tensor, a tensor product, or a composition. Assuming
-the presentation there is not the presentation on $\mathcal U$; it is the
-assertion that the presentation survives those operations. For blocking the
-source asserts exactly that, writing that the blocked tensor is again normal
-and in canonical form II \cite[line~356]{Cirac2017MPU}. Positive blocking now
-preserves the bundled canonical-form-II presentation, including the same
-ambient fixed matrix:
-\leanid{MPOTensor.IsMPUCanonicalFormII.blockOp}. Physical adjunction,
-entrywise complex conjugation, physical transposition, and independent tensor
-products likewise preserve the bundled presentation
-(\leanid{MPOTensor.IsMPUCanonicalFormII.physicalAdjointTensor} and
-\leanid{MPOTensor.IsMPUCanonicalFormII.tensorProduct}).\footnote{Bundled
-conjugation and transposition preservation:
-\leanid{MPOTensor.IsMPUCanonicalFormII.mapStar},
-\leanid{MPOTensor.IsMPUCanonicalFormII.physicalTransposeTensor},
-\leanid{MPOTensor.IsMPUCanonicalFormII.rho_mapStar}, and
-\leanid{MPOTensor.IsMPUCanonicalFormII.rho_physicalTransposeTensor}.}
-Raw blocked source-factor, gate, and two-site standard-form transport for
-nonminimal compositions is now proved via two-sided $(L,R)$-weighted
-normalization in
-Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport},
-while representative-index composition additivity uses rectangular reduction
-and rank saturation. Bundled preservation also covers positive identity
-ancillas and physical output-leg unitary multiplication;\footnote{Bundled
-ancilla and physical output-leg unitary preservation:
-\leanid{MPOTensor.IsMPUCanonicalFormII.tensorPhysicalId} and
-\leanid{MPOTensor.IsMPUCanonicalFormII.ketLeftMul}.} symmetry-specific
-blocking, ancilla, and unblocked-path questions live in their separate notes.
-
-Before the supplied-pair converse and the preservation constructors, the
-recorded census contained sixteen declarations mentioning the bundled
-presentation: the structure itself, thirteen consumers, and two constructors.
-The thirteen consumers establish, for the same tensor, ambient full support,
-nonempty bond and physical spaces, normality of the normalized flattening,
-forced block contractions, the simplicity equivalence, the two stabilized
-transfer identities, the normalized diagonal power, and the four source-factor
-isometry and rank statements. The two constructions produce
-a presentation from canonical data for a tensor equal to a normalized
-flattening, and from an arbitrary matrix product unitary by dimension
-reduction. None of those sixteen carried a presentation on $\mathcal U$ to a
-presentation on a physical block, an adjoint, a transpose, a conjugate, a
-tensor product, or a composition, which is what the twelve entries would need;
-for the composition entry the transport has to run through a reduced
-representative, as the last part of this subsection shows. Subsequent
-constructors supply preservation of the bundled presentation under positive
-blocking, physical adjunction, entrywise complex conjugation, physical
-transposition, and independent tensor products. The converse
-constructs a presentation on the tensor carrying the supplied fixed pair.
-None of these constructions identifies the source cuts or chosen source
-factors of a derived tensor with those of $\mathcal U$.
-
-The three same-tensor entries have been consolidated with their source-labelled
-counterparts under \ghissue{7660}. Eleven retained entries had cited them:
-seven pointwise entries, and the four path entries
-\path{prop:mpu_admissible_continuity_index},
-\path{thm:mpu_admissible_index},
-\path{cor:mpu_admissible_continuous_standard_form}, and
-\path{lem:mpu_admissible_symmetry_path_criterion}. The tensors of all
-eleven carry a supplied fixed pair. Their statements retain those pairs and
-all operation-specific and pathwise hypotheses. The redirected dependencies
-use the implication
-\begin{align}
-    \text{unitary periodic family},\ E^{J}=\lvert\rho)(\Phi\rvert
-     & \implies\text{canonical form II}
-    \label{eq:mpu_canonical_form_full_support_datum_to_convention}
-\end{align}
-is now recorded by
-\leanid{MPOTensor.IsMPU.exists_canonicalFormII_of_supplied_transfer_power}.
-The resulting presentation is on the same tensor and records the supplied
-$\rho$ itself, so the source operators formed from $\rho$ are unchanged. This
-does not introduce a parallel definition of canonical form.
-
-There are two independent mathematical stages. The first, concerning the four
-original entries whose restricted tensor is $\mathcal U$ itself, is proved
-below. Its generic source-$u$ lemma is retained, and the three duplicate
-entries have been removed. The second concerns the twelve entries whose
-restricted tensor is derived from $\mathcal U$. Positive blocking, physical
-adjunction, entrywise complex conjugation, physical transposition, and
-independent tensor products preserve the presentation, and two-sided
-$(L,R)$-weighted raw blocked source-factor and gate transport across unequal
-bond dimensions and nonminimal compositions is established below.
-
-\begin{itemize}
-    \item The proved converse of the stabilization theorem, namely
-          (\ref{eq:mpu_canonical_form_full_support_datum_to_convention}): for
-          a tensor whose periodic operators are all unitary, a positive
-          diagonal trace-one $\rho$ with $E^{J}=\lvert\rho)(\Phi\rvert$ for
-          some $J>0$ leaves the transfer matrix with one nonzero eigenvalue, equal
-          to one, hence a single normal block filling the ambient bond space.
-          This is the spectral step of
-          \cite[lines~344--355]{Cirac2017MPU} run from the stabilized power
-          instead of from the shifted traces. Unitarity of the periodic
-          family is a premise and not a conclusion of the spectral step: the
-          bundled presentation contains it, while an exact rank-one transfer
-          power constrains only the normalized double layer. Every entry the
-          converse is meant to serve carries it already.
-
-          Trace normalization need not be added to the generic supplied-pair
-          entry. Write $P=\lvert\rho)(\Phi\rvert$ and $t=\tr(\rho)$.
-          Since $(\Phi\vert\rho)=t$, direct multiplication gives
-          \begin{align}
-              P^2 & =tP, & \tr(P) & =t.
-              \label{eq:mpu_canonical_form_full_support_pair_trace}
-          \end{align}
-          The MPU trace identities hold at every length greater than one
-          \cite[lines~349--354]{Cirac2017MPU}. Thus, if $E^K=P$ and $K\geq2$,
-          \begin{align}
-              t & =\tr(P)=\tr(E^K)=1.
-              \label{eq:mpu_canonical_form_full_support_trace_large_exponent}
-          \end{align}
-          If $K=1$, use lengths two and three instead of assuming a
-          length-one trace identity. By
-          (\ref{eq:mpu_canonical_form_full_support_pair_trace}),
-          \begin{align}
-              t^2 & =\tr(P^2)=\tr(E^2)=1, &
-              t^3 & =\tr(P^3)=\tr(E^3)=1, & t & =1.
-              \label{eq:mpu_canonical_form_full_support_trace_exponent_one}
-          \end{align}
-          The exponent premise costs nothing. The generic supplied-pair entry
-          admits the exponent zero, where the condition reads
-          $\mathbf 1=\lvert\rho)(\Phi\rvert$; the right side has rank at most
-          one. The bond dimension cannot vanish, since a zero-dimensional
-          bond space gives a zero periodic operator on the nonempty physical
-          space. Hence $D=1$, and taking traces gives
-          \begin{align}
-              t & =\tr(P)=\tr(\mathbf 1_{D^2})=D^2=1.
-              \label{eq:mpu_canonical_form_full_support_trace_exponent_zero}
-          \end{align}
-          Thus the normalization required by the converse follows in every
-          case. In bond dimension one the normalized transfer matrix of a
-          tensor with a unitary periodic
-          family is already the identity
-          \cite[lines~397--409]{Cirac2017MPU}. The same pair then satisfies
-          the condition at the exponent one, so the converse at a positive
-          exponent covers the zero-exponent inputs as well.
-
-          The positive-exponent constructor
-          \leanid{MPOTensor.IsMPU.canonicalFormIIOfTransferPower} and its
-          arbitrary-exponent extension
-          \leanid{MPOTensor.IsMPU.canonicalFormIIOfSuppliedTransferPower}
-          turn a supplied fixed pair into the bundled presentation of the
-          tensor that carries it, and nothing more. So it removes the
-          restriction exactly where the
-          tensor carrying the datum is the tensor the standing convention
-          already governs: the four entries
-          \texttt{lem:mpu\_admissible\_source\_u\_isometry} and the three
-          former candidates. It dissolves the citation obstruction above:
-          the eleven retained entries obtain the presentation from their own
-          supplied pair, with the same $\rho$, and the three duplicates are
-          removed. The second item is not needed for them. For the twelve
-          it rewrites the restriction without weakening it, because the
-          tensor carrying the datum is a derived one and the converse
-          alone constructs no datum for a derived tensor. Positive blocking,
-          physical adjunction, entrywise complex conjugation, physical
-          transposition, and independent tensor products are supplied
-          separately by preservation constructors, without identifying source
-          factors across tensors.
-    \item Preservation of the bundled presentation along each operation the
-          twelve use: positive physical blocking, physical adjunction,
-          transposition, complex conjugation, independent tensor products,
-          and composition. Positive blocking is now proved by
-          \leanid{MPOTensor.IsMPUCanonicalFormII.blockOp}, and physical
-          adjunction by
-          \leanid{MPOTensor.IsMPUCanonicalFormII.physicalAdjointTensor}.
-          Entrywise complex conjugation and physical transposition are now also
-          proved, together with direct literal canonical-form-II data, MPU
-          canonical form, blocking commutation, and index invariance or sign
-          reversal.\footnote{Direct canonical-form-II, canonical-form, blocking,
-          simplicity, and index declarations for conjugation and transposition:
-          \leanid{MPSTensor.CanonicalFormIIData.mapStar},
-          \leanid{MPSTensor.CanonicalFormIIData.mapStarNormalizedFlattening},
-          \leanid{MPSTensor.CanonicalFormIIData.physicalTransposeNormalizedFlattening},
-          \leanid{MPTensor.isMPUCanonicalForm_mapStar_iff},
-          \leanid{MPOTensor.isMPUCanonicalForm_physicalTransposeTensor_iff},
-          \leanid{MPOTensor.IsMPU.mapStar},
-          \leanid{MPOTensor.IsMPU.physicalTransposeTensor},
-          \leanid{MPOTensor.mapStar_blockOp},
-          \leanid{MPOTensor.physicalTransposeTensor_blockOp}, and
-          \leanid{MPOTensor.IsMPUSimple.mapStar}.}
-          Independent tensor products are covered by
-          \leanid{MPOTensor.IsMPUCanonicalFormII.tensorProduct}, and positive
-          physical identity-ancilla attachment and physical output-leg unitary
-          left multiplication are now covered as well.\footnote{Bundled
-          preservation, fixed-matrix, simplicity, and index declarations for
-          identity ancillas and output-leg unitaries:
-          \leanid{MPOTensor.IsMPUCanonicalFormII.tensorPhysicalId},
-          \leanid{MPOTensor.IsMPUCanonicalFormII.ketLeftMul},
-          \leanid{MPOTensor.IsMPUCanonicalFormII.rho_tensorPhysicalId},
-          \leanid{MPOTensor.IsMPUCanonicalFormII.index_tensorPhysicalId},
-          \leanid{MPOTensor.doubleLayerTensor_tensorPhysicalId},
-          \leanid{MPOTensor.IsMPUSimple.tensorPhysicalId},
-          \leanid{MPOTensor.IsMPUCanonicalFormII.rho_ketLeftMul},
-          \leanid{MPOTensor.doubleLayerTensor_ketLeftMul}, and
-          \leanid{MPOTensor.IsMPUSimple.ketLeftMul}.} A preservation
-          statement must deliver all four clauses of the presentation for the
-          derived tensor: unitarity of its periodic operator family, literal
-          canonical-form-II data for its normalized flattening, full support of
-          those data, and a positive diagonal trace-one ambient matrix fixed by
-          its normalized transfer map. Blocking is the case the source states
-          outright at line~356. For composition no such statement about the
-          product tensor is available, for the reason given below; that case
-          has to go through a reduced representative instead.
-\end{itemize}
-
-The second item is not uniformly distant. The four clauses have been assembled
-for positive blocking: unitarity, canonical-form-II data for the blocked
-normalized flattening, full support, and preservation of the recorded
-positive diagonal fixed matrix. In particular, whenever the blocked tensor is
-simple, its source-$v$ gate is isometric for that same matrix by
-\leanid{MPOTensor.IsMPUCanonicalFormII.sourceV_blockOp_isIsometry}; a
-simple block occurs at a positive length at most $D^4$ by
-\leanid{MPOTensor.IsMPUCanonicalFormII.exists_sourceV_blockOp_isIsometry}.
-Neither result transports source-cut factors back to the unblocked tensor.
-Physical adjunction is also assembled: it preserves unitarity, transports the
-data together with their full support, and uses diagonality to identify the
-conjugated ambient fixed matrix with the original one. Its bundled
-preservation theorem is
-\leanid{MPOTensor.IsMPUCanonicalFormII.physicalAdjointTensor}. Entrywise
-complex conjugation and physical transposition are now assembled individually
-as well: entrywise conjugation preserves unitarity, transports literal
-canonical-form-II data and full support by conjugating weights, blocks, and
-ambient coisometry while keeping every real diagonal fixed matrix unchanged,
-preserves simplicity unconditionally, keeps both source-cut ranks and the
-ambient fixed matrix $\rho$, and preserves both the canonical-form-II and
-representative indices; physical transposition equals the composite of physical
-adjunction and entrywise conjugation in either order, transports literal
-canonical-form-II data and full support by swapping the physical-pair indices,
-preserves the bundled presentation with the same fixed matrix $\rho$, exchanges
-the two source-cut ranks, and reverses the sign of both indices.\footnote{See
-\leanid{MPOTensor.physicalTransposeTensor_eq_physicalAdjointTensor_mapStar},
-\leanid{MPOTensor.normalizedFlattening_physicalTransposeTensor},
-\leanid{MPOTensor.IsMPUCanonicalFormII.mapStar},
-\leanid{MPOTensor.IsMPUCanonicalFormII.physicalTransposeTensor},
-\leanid{MPOTensor.IsMPUCanonicalFormII.index_mapStar},
-\leanid{MPOTensor.IsMPUCanonicalFormII.index_physicalTransposeTensor},
-\leanid{MPOTensor.IsMPU.index_mapStar}, and
-\leanid{MPOTensor.IsMPU.index_physicalTransposeTensor}.}
-For independent tensor products, the four clauses are also assembled by
-\leanid{MPOTensor.IsMPUCanonicalFormII.tensorProduct}. The ambient matrix is
-the reindexed Kronecker product of the two recorded matrices. It is positive
-definite, diagonal, of trace one, and fixed by the product transfer map.
-Positive physical identity-ancilla attachment and left multiplication on the
-physical output leg by a unitary likewise preserve all four clauses with the
-exact same ambient fixed matrix $\rho$, together with simplicity and, for
-identity ancillas, the canonical-form-II index.\footnote{Bundled
-preservation, simplicity, and index declarations:
-\leanid{MPOTensor.IsMPUCanonicalFormII.tensorPhysicalId},
-\leanid{MPOTensor.IsMPUCanonicalFormII.ketLeftMul},
-\leanid{MPOTensor.IsMPUSimple.tensorPhysicalId},
-\leanid{MPOTensor.IsMPUSimple.ketLeftMul}, and
-\leanid{MPOTensor.IsMPUCanonicalFormII.index_tensorPhysicalId}.}
-These preservation results do not identify raw source cuts or chosen
-compact-SVD factors across tensors.
-
-Composition differs from the other derived-tensor operations. Unitarity of a
-composition is available, but canonical-form-II data need not exist on the
-whole product bond space. The representative-index additivity theorem avoids
-such a preservation claim: it reduces the composition tensor and compares
-source ranks by inequalities, then uses the exact simple-tensor rank product
-to force saturation. This does not identify selected source factors or raw
-source cuts before and after reduction.
-
-A composition keeps the whole product bond space $D_1D_2$, and that space can
-be too large for the full-support clause. Take the right shift on $d\geq 2$
-levels and its physical adjoint, both matrix product unitaries
-(\leanid{MPOTensor.rightShiftTensor} and \leanid{MPOTensor.leftShiftTensor}).
-Their composite generates the identity operator at every length, and in the
-product bond space $\mathbb C^{d}\otimes\mathbb C^{d}$ its one-site matrices
-are
+Blocking preserves canonical form~II, with the same
+$\rho$ (line~356 of the
+source).\footnote{\leanid{MPOTensor.IsMPUCanonicalFormII.blockOp}.}
+So do the physical adjoint, transpose and complex conjugate, tensor products,
+identity ancillas, and unitaries on the output leg. Composition does not. Let
+$d\geq2$ and compose the right shift with its adjoint. The result generates the
+identity at every length, and on $\C^d\otimes\C^d$ its matrices are
 \begin{align}
     A^{(i,k)} & =\lvert i,k\rangle\langle\Phi\rvert,\qquad
     \langle\Phi\rvert=\sum_{\gamma}\langle\gamma,\gamma\rvert.
     \label{eq:mpu_canonical_form_full_support_shift_composite}
 \end{align}
-Each of these has rank one, and they share the row functional
-$\langle\Phi\rvert$, so every product of them, at every length, again has rank
-one and every element of the span of the length-$L$ products has rank at most
-one. A tensor with full-support canonical-form-II data is a unitary conjugate
-of a direct sum of nonzero multiples of normal blocks whose dimensions add up
-to the ambient dimension. A retained block of dimension at least two would put
-a matrix of rank at least two into that span, so every block would have
-dimension one; but then the one-site matrices would all be diagonal in one
-basis and would commute, and
-Eq.~\ref{eq:mpu_canonical_form_full_support_shift_composite} gives
-$A^{(0,0)}A^{(0,1)}=0$ while
-$A^{(0,1)}A^{(0,0)}=\lvert 0,1\rangle\langle\Phi\rvert\neq 0$.
-The composite therefore has no
-full-support canonical-form-II data in the product bond space at all, and no
-amount of blocking repairs it, since the blocked matrices are the same
-products and stay of rank one.
+All products have rank one with the same row functional, so every element of the
+span of the products of a fixed length has rank at most one. In a full-support
+canonical form a normal block of dimension at least two would give an element of
+rank at least two. If all blocks had dimension one, the matrices would commute,
+whereas $A^{(0,0)}A^{(0,1)}=0$ and
+$A^{(0,1)}A^{(0,0)}=\lvert0,1\rangle\langle\Phi\rvert\neq0$. So this tensor has
+no full-support canonical form, and blocking does not help.
 
-This is the enlargement phenomenon of the opening section met again: the
-composite is a nonminimal ambient representative of the operator family it
-generates, and the presentation is a property of the representative and not of
-the operators. The composition case therefore does not ask for a preservation
-statement about the product tensor. The public index theorem applies
-\leanid{MPOTensor.IsMPU.exists_reduced_cfii_representative} to the product.
-Equality of positive-length periodic operators supplies a rectangular
-reduction from the product to that representative
-(\leanid{MPOTensor.exists_isReduction_of_mpo_eq_cfii}). The inequalities
-\leanid{MPOTensor.rightRank_blockOp_le_of_isReduction} and
-\leanid{MPOTensor.leftRank_blockOp_le_of_isReduction} carry the
-four-site composition bounds to the representative. Because its simple
-four-site block has the maximal possible rank product, both bounds are
-saturated (\leanid{MPOTensor.IsMPUCanonicalFormII.compositionRanks_of_isReduction}).
-This proves the representative-index additivity without identifying raw
-source cuts across reduction. The printed composition argument blocks its
-composite until it is simple \cite[lines~837--841]{Cirac2017MPU}; for a
-nonminimal product presentation such as the example above, blocking alone
-cannot supply that simple tensor, and a reduction is required. The old
-six-block assumptions are not hypotheses of the proved composition entry.
-They still appear in the unconsolidated admissible Index Theorem, but the
-composition step no longer needs them.
+The index is therefore defined through a reduced representative. It does not
+depend on the choice, and it is additive under composition for all MPUs of
+positive bond dimension.\footnote{\leanid{MPOTensor.IsMPU.index_eq_of_mpo_eq},
+    \leanid{MPOTensor.IsMPU.index_mulTensor}.}
+The printed proof (lines~837--841) blocks the composite until it is simple. In
+the example above this is not enough, and the composite must be reduced.
+Reduction does not increase the two source ranks, and the composition bounds
+together with the rank product of the representative force equality.
 
-The first item and the three-label consolidation are complete, and the
-subsequent supersession pass recorded above has deleted all twenty-three
-pathwise entries together with all superseded pointwise entries (including
-\path{thm:mpu_admissible_index_composition}, folded into
-\path{lem:mpu_index_composition}); only the generic supplied-pair step and the
-three canonical-form-II index entries (\path{def:mpu_admissible_index},
-\path{prop:mpu_admissible_index_well_defined}, and
-\path{thm:mpu_admissible_index_tensor}) remain. Bundled preservation theorems
-now cover positive blocking, physical adjunction, entrywise conjugation,
-physical transposition, independent tensor products, positive physical
-identity-ancilla attachment, and physical output-leg unitary multiplication.
-Raw blocked source-factor, gate, and two-site standard-form transport for
-nonminimal compositions is now proved via two-sided $(L,R)$-weighted
-normalization in
-Subsection~\ref{subsec:mpu_canonical_form_full_support_two_sided_transport},
-while representative-index composition additivity uses rectangular reduction
-and rank saturation; symmetry-specific blocking, ancilla, and unblocked-path
-questions live in their separate notes. No entry of Chapter~28 now carries the
-admissible path datum.
+\section{Continuous paths}
 
-\section{Continuous paths of canonical representatives}
-
-Proposition~IV.5 of Ref.~\cite{Cirac2017MPU} begins with a continuous path
-$x\mapsto\mathcal W(x)$ of arbitrary MPU tensors. It does not require the
-path to remain in canonical form; indeed, the bond dimension of a reduced
-canonical representative can vary along the path. Its conclusion concerns
-the source ranks of those representatives.
+Proposition~IV.5 of Ref.~\cite{Cirac2017MPU} concerns a continuous path
+$x\mapsto\mathcal W(x)$ of arbitrary MPU tensors and the source ranks of their
+canonical representatives, whose bond dimension may vary with $x$. For
+$k\geq D^2$ the transfer map of the $k$-site block is $X\mapsto\tr(LX)R$ with
+$L,R\succeq0$. The ranks of the representative are those of $L\mathcal W_kR$,
+which is the contraction of the block with its own transfer matrix and hence
+continuous in $x$. Both ranks are lower semicontinuous and their product is
+fixed, so they are constant. The proposition is proved with its stated
+hypotheses, at $k=D^4$ and at every $k\geq D^2$.
 % Source: paper_v2.tex 733--818.
 
-For a path of fixed physical and bond dimensions whose members are already
-in canonical form II, the common block of length $D^4$ is simple. The two
-source cuts of this blocked path vary continuously, their ranks are lower
-semicontinuous, and their product is the fixed positive number $d^{2D^4}$.
-Thus both ranks and the index are constant on the interval. This proves a
-special case, not Proposition~IV.5 with its stated hypotheses.
+\section{Source ranks without reduction}
 
-Pointwise existence of reduced representatives and invariance of the index
-under a change of representative do not by themselves establish the
-unrestricted result. The source uses the weighted tensor
-$L(x)\mathcal W(x)R(x)$ and invertible changes of auxiliary coordinates to
-identify its two cut ranks with those of the reduced canonical tensor. This
-comparison is now formalized. After blocking $k\geq D^2$ sites, the transfer
-map of the block is $X\mapsto\tr(LX)R$ with explicit positive semidefinite
-$L$ and $R$; the reduced tensor on the range of the reduced projection,
-gauged by a congruence, is in canonical form II and has the source ranks of
-$L\mathcal WR$; and $L\mathcal WR$ is the contraction of the blocked tensor
-with its own transfer matrix, hence continuous in $x$ with no choice of $L$
-or $R$. Proposition~IV.5 is therefore formalized with its stated hypotheses,
-for representatives in canonical form or canonical form II, at the blocking
-length $D^4$ and at every length $k\geq D^2$, together with the constancy of
-the index along the path.
-
-This special case is a second scoped counterpart of
-\texttt{prop:continuity-index}, beside
-\texttt{prop:mpu\_admissible\_continuity\_index}. The two hypothesis sets are
-not comparable. The canonical-form-II path requires each tensor of the path to
-be in canonical form II and works at the fixed blocking length $D^4$, but asks for no
-continuity of the fixed pair $\rho$, the stabilization exponent, or any other
-source datum. The admissible proposition allows the path to leave canonical
-form, but requires a common blocking length $m$ at which every blocked tensor
-is simple and carries a reduced full-support source datum varying continuously
-along the path. A canonical-form-II path is not known to carry such a
-continuously varying datum, because the fixed point $\rho(x)$ is chosen
-pointwise and its diagonality in ambient coordinates is not preserved. An
-admissible path need not be in canonical form II. Neither theorem therefore
-discharges the other, and \texttt{prop:mpu\_admissible\_continuity\_index}
-keeps its label and its dependence on \ghissue{6140}.
-
-The argument does show which part of the admissible datum the rank conclusion
-uses. The rank lower semicontinuity and connectedness step needs only
-continuity of the actual blocked tensors and a fixed positive rank product
-$r\ell=d^{2m}$ at every point. For an admissible path this product follows
-pointwise from simplicity and the source datum at that point, by the admissible
-simple-tensor equivalence theorem. The continuity of the source data along the
-path is not used. Once that equivalence theorem is formalized, the admissible
-proposition should be proved by the same argument, and its path hypothesis may
-be weakened to a pointwise one. The unrestricted proposition no longer depends
-on either scoped counterpart.
-
-\section{Exact raw blocked source-rank stabilization and transient obstructions}
-
-The raw source-cut rank boundary recorded above is now resolved sharply:
-unblocked raw source ranks can disagree with canonical-form-II ranks because of
-nilpotent virtual transients, whereas blocking past the transient equalizes the
-raw and canonical-form-II source ranks unconditionally.
-
-For arbitrary finite alphabets $\alpha_L,\alpha_M,\alpha_R$ and matrix families
-$A_L\colon \alpha_L^2\to M_{D\times E}(\mathbb C)$,
-$B\colon \alpha_M^2\to M_{E\times E}(\mathbb C)$, and
-$A_R\colon \alpha_R^2\to M_{E\times D}(\mathbb C)$ forming the three-factor
-contraction $T^{((i_L,i_M,i_R),(j_L,j_M,j_R))}=A_L^{(i_L,j_L)}B^{(i_M,j_M)}A_R^{(i_R,j_R)}$
-(\leanid{MPOTensor.concat₃}), factoring the first source cut of $B$ through its
-compact singular value decomposition and applying physical adjunction give the
-universal bounds
+Let $\mathcal U$ be any MPU tensor of physical dimension $d>0$ and bond dimension
+$D\geq1$, and let $\mathcal V$ be a canonical-form-II representative. For
+$k\geq3D^2$, and for $k=D^4$,
 \begin{align}
-    r[T]    & \leq |\alpha_L|\,|\alpha_R|\,r[B],    &
-    \ell[T] & \leq |\alpha_L|\,|\alpha_R|\,\ell[B]
-    \label{eq:mpu_canonical_form_full_support_concat3}
+    r[\mathcal U_k]    & =r[\mathcal V_k],    &
+    \ell[\mathcal U_k] & =\ell[\mathcal V_k].
+    \label{eq:mpu_canonical_form_full_support_raw_stabilization}
 \end{align}
-with no unitarity or canonical-form assumption
-(\leanid{MPOTensor.rightRank_concat₃_le},
-\leanid{MPOTensor.leftRank_concat₃_le}).
-
-Now let $\mathcal U$ be an arbitrary, possibly nonminimal, MPU tensor of
-physical dimension $d>0$ and bond dimension $D\geq1$, and let $\mathcal V$ be
-any canonical-form-II representative generating the same positive-length
-periodic operators. Every block of $\mathcal U$ of length at least $m=D^2$
-shares the same rank-one normalized transfer map
-$X\mapsto\operatorname{tr}(LX)R$ with $L,R\succeq 0$. Letting $P,Q$ be the
-support projections of $L,R$ and $T=\widetilde P(P,Q)$ their reduced
-projection ($TQ=PQ$), letterwise support absorption at every $k\geq 3D^2$
-splits $k=m+k_M+m$ ($k_M=k-2m\geq m$) as
+\footnote{\leanid{MPOTensor.IsMPU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le},
+    \leanid{MPOTensor.IsMPU.sourceRanks_blockOp_pow_four_eq_canonicalFormII}.}%
+For the upper bound put $m=D^2$, split $k=m+k_M+m$, and let $T$ be the reduced
+projection determined by the supports of $L$ and $R$. Then
 \begin{align}
     \mathcal U_m^{(i_L,j_L)}\mathcal U_{k_M}^{(i_M,j_M)}\mathcal U_m^{(i_R,j_R)}
      & =\mathcal U_m^{(i_L,j_L)}\bigl(T\mathcal U_{k_M}^{(i_M,j_M)}T\bigr)
-    \mathcal U_m^{(i_R,j_R)}.
+    \mathcal U_m^{(i_R,j_R)},
     \label{eq:mpu_canonical_form_full_support_three_way_insertion}
 \end{align}
-Combining~(\ref{eq:mpu_canonical_form_full_support_concat3}),
-the reduced-to-hat rank identification on $\mathcal U_{k_M}$, the exact
-blocking growth of $\mathcal V$ from $k_M$ to $k$, and the lower bound
-$r[\mathcal V_k]=r[L\mathcal U_k R]\leq r[\mathcal U_k]$ (and identically for
-$\ell$) yields exact raw blocked source-rank stabilization
-(\leanid{MPOTensor.IsMPU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le}):
-\begin{align}
-    r[\mathcal U_k]    & =r[\mathcal V_k],    &
-    \ell[\mathcal U_k] & =\ell[\mathcal V_k]
-    \label{eq:mpu_canonical_form_full_support_raw_stabilization}
-\end{align}
-for all $k\geq 3D^2$. At CPSV17's own blocking length $k=D^4$, the same
-equality holds for every $D\geq 1$, covering $D=1$ directly from
-$V^{(1)}=U^{(1)}$ and $D\geq 2$ from $3D^2\leq D^4$
-(\leanid{MPOTensor.IsMPU.sourceRanks_blockOp_pow_four_eq_canonicalFormII}).
+and a contraction of three tensors has source ranks at most $d^{2m}$ times those
+of the middle one. The lower bound is $r[L\mathcal U_kR]\leq r[\mathcal U_k]$,
+and likewise for $\ell$. Consequently $r[\mathcal U_k]\ell[\mathcal U_k]=d^{2k}$,
+the index is $\tfrac12\log_2(r[\mathcal U_k]/\ell[\mathcal U_k])$, these ranks
+are constant along continuous paths, and
+$d^kr[(\mathcal U_1\cdot\mathcal U_2)_k]=r[(\mathcal U_1)_k]\,r[(\mathcal U_2)_k]$
+for $k\geq3(D_1D_2)^2$, with the same formula for
+$\ell$.\footnote{\leanid{MPOTensor.IsMPU.rightRank_mul_leftRank_blockOp_of_three_sq_le},
+    \leanid{MPOTensor.IsMPU.index_eq_logb_blockOp_of_three_sq_le},
+    \leanid{MPOTensor.IsMPU.sourceRanks_blockOp_const_of_continuous},
+    \leanid{MPOTensor.IsMPU.sourceRanks_mulTensor_blockOp_eq}.}
 
-Four unconditional raw-rank corollaries follow for arbitrary nonminimal MPUs:
-\begin{itemize}
-    \item \emph{Raw rank product:}
-          $r[\mathcal U_k]\ell[\mathcal U_k]=d^{2k}$ for all $k\geq 3D^2$ and
-          at $k=D^4$
-          (\leanid{MPOTensor.IsMPU.rightRank_mul_leftRank_blockOp_of_three_sq_le},
-          \leanid{MPOTensor.IsMPU.rightRank_mul_leftRank_blockOp_pow_four}).
-    \item \emph{Raw logarithmic index formula:}
-          $\operatorname{ind}(\mathcal U)=\frac{1}{2}\log_2(r[\mathcal U_k]/\ell[\mathcal U_k])$
-          for all $k\geq 3D^2$ and at $k=D^4$
-          (\leanid{MPOTensor.IsMPU.index_eq_logb_blockOp_of_three_sq_le},
-          \leanid{MPOTensor.IsMPU.index_eq_logb_blockOp_pow_four}).
-    \item \emph{Raw continuous-path constancy:} along any continuous path
-          $x\mapsto\mathcal W(x)$ of possibly nonminimal bond-$D$ MPUs, the raw
-          blocked source ranks $r[\mathcal W(x)_k]$ and $\ell[\mathcal W(x)_k]$
-          are constant for all $k\geq 3D^2$ and at $k=D^4$
-          (\leanid{MPOTensor.IsMPU.sourceRanks_blockOp_const_of_continuous},
-          \leanid{MPOTensor.IsMPU.sourceRanks_blockOp_pow_four_const_of_continuous}).
-    \item \emph{Raw composition transport:} for arbitrary bond-$D_1$ and
-          bond-$D_2$ MPUs $\mathcal U_1,\mathcal U_2$, the raw blocked source
-          ranks of $\mathcal U_1\cdot\mathcal U_2$ equal those of any
-          canonical-form-II representative for all $k\geq 3(D_1D_2)^2$ and obey
-          $d^k r[(\mathcal U_1\cdot\mathcal U_2)_k]=r[(\mathcal U_1)_k]r[(\mathcal U_2)_k]$
-          and
-          $d^k\ell[(\mathcal U_1\cdot\mathcal U_2)_k]=\ell[(\mathcal U_1)_k]\ell[(\mathcal U_2)_k]$
-          (\leanid{MPOTensor.IsMPU.sourceRanks_mulTensor_blockOp_eq_canonicalFormII},
-          \leanid{MPOTensor.IsMPU.sourceRanks_mulTensor_blockOp_eq}).
-\end{itemize}
+Some blocking is needed. A bordered qubit right shift with $D=3$ has ranks
+$(4,2)$ in place of $(4,1)$, which would give the index $\tfrac12$ in place of
+$1$. For every $m\geq2$ a bordered qubit identity of bond dimension $m+1$, with a
+nilpotent Jordan chain, has
+$r[\mathcal U_k]=\ell[\mathcal U_k]=2^k+(m-k)\neq2^k$ for
+$1\leq k\leq m-1$.\footnote{\leanid{MPOTensor.exists_isMPU_bondThree_shift_rawIndex_ne_index},
+    \leanid{MPOTensor.exists_isMPU_arbitrary_transient_rawRanks_ne_cfii}.}
 
-Conversely, finite-$k$ obstructions show that blocking past the nilpotent
-virtual transient is strictly necessary:
-\begin{itemize}
-    \item In bond dimension $D=3$, a bordered qubit right shift has raw ranks
-          $(4,2)$ versus CFII $(4,1)$, with wrong raw index
-          $\frac{1}{2}\log_2(4/2)=\frac{1}{2}\neq 1$
-          (\leanid{MPOTensor.exists_isMPU_bondThree_shift_rawIndex_ne_index}).
-    \item For every $m\geq 2$, a bond-$(m+1)$ nilpotent Jordan-chain bordered
-          qubit identity generates the qubit identity at every positive length
-          yet has raw blocked source ranks
-          $r[\mathcal U_k]=\ell[\mathcal U_k]=2^k+(m-k)\neq 2^k$ for every
-          $1\leq k\leq m-1$
-          (\leanid{MPOTensor.exists_isMPU_arbitrary_transient_rawRanks_ne_cfii}).
-\end{itemize}
+\section{Gates without reduction}
 
-\subsection{Two-sided raw source-factor transport}
-\label{subsec:mpu_canonical_form_full_support_two_sided_transport}
-
-Stabilization of the raw blocked source ranks~(\ref{eq:mpu_canonical_form_full_support_raw_stabilization})
-does not by itself make the one-sided source factors ($X_1$ weighted by
-$I\otimes R^{\mathsf T}$, $X_2=V_2^\dagger$ unweighted) yield unitary gates on
-a nonminimal ambient representative, even when $R>0$. An example is the
-bond-$2$ qubit tensor
+Equality of ranks does not make the source's factors yield unitary gates on a
+tensor that is not reduced. The qubit tensor
 \begin{align}
     \mathcal A^{(i,j)}
      & =\begin{pmatrix}\delta_{i,j} & 0 \\ \delta_{i,0}\delta_{j,0} & 0\end{pmatrix}
-    \qquad (i,j\in\{0,1\}),
+    \qquad (i,j\in\{0,1\})
     \label{eq:mpu_canonical_form_full_support_unweighted_witness}
 \end{align}
-which generates the identity $I_{2^N}$ at every length and whose normalized
-transfer map is $X\mapsto\tr(LX)R$ with $L=\operatorname{diag}(1,0)$ and
-$R=\bigl(\begin{smallmatrix}1 & 1/2 \\ 1/2 & 1/2\end{smallmatrix}\bigr)>0$:
-the diagonal of $u^\dagger u$ for the unweighted second cut contains both $2$
-and $1$. This remark is not formalized and is not used. The construction below
-therefore normalizes the second source cut by $L$.
+generates the identity at every length. Its normalized transfer map is
+$X\mapsto\tr(LX)R$ with $L=\operatorname{diag}(1,0)$ and
+$R=\bigl(\begin{smallmatrix}1 & 1/2 \\ 1/2 & 1/2\end{smallmatrix}\bigr)>0$. With
+the second cut left unweighted, the diagonal of $u^\dagger u$ contains both $2$
+and $1$. (This example is not formalized and is not used.) The second cut has to
+be weighted by $L$.
 
-To transport source factors and gates unconditionally from an arbitrary
-nonminimal MPU $\mathcal U$ of bond dimension $D\geq 1$ and positive physical
-dimension $d$, let $k\geq 3D^2$ or $k=D^4$, let $L,R\succeq 0$ represent the
-stabilized rank-one normalized transfer map $X\mapsto\tr(LX)R$ of
-$\mathcal U_k$, and fix arbitrary compact SVDs
-$M_1(\mathcal U_k)=V_1^\dagger D_1 U_1$ and
-$M_2(\mathcal U_k)=V_2^\dagger D_2 U_2$. Because
-$M_1(L\mathcal U_k R)=(I_{d^k}\otimes R^{\mathsf T})V_1^\dagger D_1 U_1(L^{\mathsf T}\otimes I_{d^k})$
-and
-$M_2(L\mathcal U_k R)=(L\otimes I_{d^k})V_2^\dagger D_2 U_2(I_{d^k}\otimes R)$,
-the raw rank stabilization~(\ref{eq:mpu_canonical_form_full_support_raw_stabilization})
-forces both $(I_{d^k}\otimes R^{\mathsf T})V_1^\dagger$ and
-$(L\otimes I_{d^k})V_2^\dagger$ to have full column rank. Consequently, both
-compressed Gram matrices
+Let $k\geq3D^2$ or $k=D^4$, let $X\mapsto\tr(LX)R$ be the normalized transfer map
+of $\mathcal U_k$, and let $M_i=V_i^\dagger D_iU_i$ be singular value
+decompositions of its two cuts. By
+(\ref{eq:mpu_canonical_form_full_support_raw_stabilization}) the matrices
 \begin{align}
-    G_1 & =V_1(I_{d^k}\otimes R^{\mathsf T})V_1^\dagger>0, &
-    G_2 & =V_2(L\otimes I_{d^k})V_2^\dagger>0
+    G_1 & =V_1(\mathbf 1\otimes R^{\mathsf T})V_1^\dagger, &
+    G_2 & =V_2(L\otimes \mathbf 1)V_2^\dagger
     \label{eq:mpu_canonical_form_full_support_compressed_grams}
 \end{align}
-are strictly positive definite without requiring ambient invertibility of $L$
-or $R$.\footnote{Formal declarations:
-\leanid{MPOTensor.twoSidedSourceGram₁Of_posDef} and
-\leanid{MPOTensor.twoSidedSourceGram₂Of_posDef} in
-\doclink{TNLean/MPS/MPU/StandardForm/TwoSidedSourceFactors}, together with
-\leanid{MPOTensor.IsMPU.exists_posSemidef_trace_pair_blockOp_of_sq_le},
-\leanid{MPOTensor.IsMPU.twoSidedSourceGrams_blockOp_posDef_of_three_sq_le}, and
-\leanid{MPOTensor.IsMPU.twoSidedSourceGrams_blockOp_posDef_pow_four} in
-\doclink{TNLean/MPS/MPU/StandardForm/RawBlockedReducedCFII}.}
-The two-sided $(L,R)$-weighted raw source factors
+are positive definite, although $L$ and $R$ need not be invertible. The factors
 \begin{align}
-    X_1^{(R)} & =V_1^\dagger G_1^{-1/2}, &
-    Y_1^{(R)} & =G_1^{1/2}D_1 U_1,       &
-    X_2^{(L)} & =V_2^\dagger G_2^{-1/2}, &
-    Y_2^{(L)} & =G_2^{1/2}D_2 U_2
+    X_i & =V_i^\dagger G_i^{-1/2}, &
+    Y_i & =G_i^{1/2}D_iU_i
     \label{eq:mpu_canonical_form_full_support_two_sided_factors}
 \end{align}
-satisfy $M_1(\mathcal U_k)=X_1^{(R)}Y_1^{(R)}$,
-$M_2(\mathcal U_k)=X_2^{(L)}Y_2^{(L)}$,
-$(X_1^{(R)})^\dagger(I_{d^k}\otimes R^{\mathsf T})X_1^{(R)}=I_r$, and
-$(X_2^{(L)})^\dagger(L\otimes I_{d^k})X_2^{(L)}=I_\ell$, together with both
-open-chain two-letter factorizations of $(\mathcal U_k)^{[2]}$. When $L=I_D$
-and $R^{\mathsf T}=R>0$, one has $G_2=I_\ell$ and
-(\ref{eq:mpu_canonical_form_full_support_two_sided_factors}) coincides
-literally with the one-sided construction. The contracted gates
-$u^{(L,R)}(\mathcal U_k)$ and $v^{(L,R)}(\mathcal U_k)$ are strictly invariant
-under positive trace-pair rescaling $(L,R)\mapsto(c^{-1}L,cR)$ ($c>0$) and
-transform by rank-space unitaries under changes of compact SVD.\footnote{Formal
-declarations: \leanid{MPOTensor.TwoSidedSourceFactors},
-\leanid{MPOTensor.twoSidedSourceFactorsOf},
-\leanid{MPOTensor.twoSidedSourceFactors},
-\leanid{MPOTensor.twoSidedSourceFactorsOf_one_eq_sourceFactorsOf},
-\leanid{MPOTensor.twoSidedSourceFactorsOf_smul_gates}, and
-\leanid{MPOTensor.twoSidedSourceFactorsOf_gates_change_svd} in
-\doclink{TNLean/MPS/MPU/StandardForm/TwoSidedSourceFactors}.}
-
-Let $P,Q$ be the orthogonal support projections of $L,R$, and factor the
-reduced projection $T=\widetilde P(P,Q)=R_t L_f$ via a support isometry
-$T=JJ^\dagger$ and simultaneous congruence diagonalizing
-$(J^\dagger L J, J^\dagger R J)$ to $(I_m,\rho_B)$, with $L_f=SJ^\dagger$ and
-$R_t=JS^{-1}$. The compressed tensor
-$B^{(\sigma,\tau)}=L_f\mathcal U_k^{(\sigma,\tau)}R_t$ is simple and in
-canonical form II with right fixed point $\rho_B$, shares the source ranks and
-positive-length periodic operators of $\mathcal U_k$, and satisfies the exact
-metric and cancellation identities
+satisfy $M_i=X_iY_i$. For $L=\mathbf 1$ and $R=R^{\mathsf T}>0$ they are the
+source's factors. For every canonical-form-II representative $\mathcal V$ there
+are unitaries $W_1\in\mathrm U(r)$ and $W_2\in\mathrm U(\ell)$ such that, after
+matching the rank indices, the resulting gates satisfy
+\begin{align}
+    u(\mathcal U_k) & =(W_2\otimes W_1)\,u(\mathcal V_k), &
+    v(\mathcal U_k) & =v(\mathcal V_k)\,(W_1^\dagger\otimes W_2^\dagger).
+    \label{eq:mpu_canonical_form_full_support_raw_transport}
+\end{align}
+\footnote{\leanid{MPOTensor.IsMPU.twoSidedSourceGrams_blockOp_posDef_of_three_sq_le},
+    \leanid{MPOTensor.IsMPU.exists_twoSided_raw_sourceFactor_transport_to_canonicalFormII_of_three_sq_le};
+    for $k=D^4$ the names end in \texttt{pow\_four}.}%
+To prove this, write the reduced projection as $T=R_tL_f$, with $L_f$ and $R_t$
+chosen so that $L_f\mathcal U_kR_t$ is in canonical form~II with right fixed
+matrix $\rho_B$. With $P,Q$ the support projections of $L,R$,
 \begin{align}
     PRP        & =R_t\rho_B R_t^\dagger, &
     QLQ        & =(L_f Q)^\dagger(L_f Q), &
-    R_t(L_f Q) & =PQ.
+    R_tL_f Q & =PQ,
     \label{eq:mpu_canonical_form_full_support_metric_identities}
 \end{align}
-Because $\mathcal U_k P=\mathcal U_k$ and $Q\mathcal U_k=\mathcal U_k$, the raw
-factors~(\ref{eq:mpu_canonical_form_full_support_two_sided_factors}) absorb $P$
-and $Q$ on their virtual legs. By
-(\ref{eq:mpu_canonical_form_full_support_metric_identities}), the compressed
-factors $(I\otimes R_t^{\mathsf T})X_1^{(R)}$,
-$Y_1^{(R)}((L_f Q)^{\mathsf T}\otimes I)$, $((L_f Q)\otimes I)X_2^{(L)}$, and
-$Y_2^{(L)}(I\otimes R_t)$ form weighted-isometric factorizations of $M_1(B)$
-and $M_2(B)$ matching the selected canonical-form-II factors of $B$ up to
-rank-space unitaries $W_{1,B}\in\mathrm U(r)$ and $W_{2,B}\in\mathrm U(\ell)$.
-In both raw gate contractions, the intermediate factor $R_t(L_f Q)=PQ$ is
-absorbed identically by $P$ and $Q$. Composing with the virtual unitary gauge
-relating $B$ to an arbitrary canonical-form-II representative $\mathcal V_k$ of
-bond dimension $E\leq D$ yields rectangular maps
-$L_f\in M_{E\times D}(\mathbb C)$, $R_t\in M_{D\times E}(\mathbb C)$ with
-$\mathcal V_k=L_f\mathcal U_k R_t$, rank bijections $e_r,e_\ell$, and unitaries
-$W_1\in\mathrm U(r)$, $W_2\in\mathrm U(\ell)$ transporting all four factors and
-both gates directly:
-\begin{align}
-    \operatorname{reindex}_{e_\ell\times e_r}\!\bigl(u^{(L,R)}(\mathcal U_k)\bigr)
-     & =(W_2\otimes W_1)\,u(\mathcal V_k),
-    \label{eq:mpu_canonical_form_full_support_raw_u_transport} \\
-    \operatorname{reindex}_{e_r\times e_\ell}\!\bigl(v^{(L,R)}(\mathcal U_k)\bigr)
-     & =v(\mathcal V_k)\,(W_1^\dagger\otimes W_2^\dagger).
-    \label{eq:mpu_canonical_form_full_support_raw_v_transport}
-\end{align}
-Three unconditional consequences follow directly from
-(\ref{eq:mpu_canonical_form_full_support_raw_u_transport})--(\ref{eq:mpu_canonical_form_full_support_raw_v_transport}):\footnote{Formal
-declarations: \leanid{MPOTensor.ReducedCFIIReduction} and
-\leanid{MPOTensor.IsMPU.exists_reducedCFIIReduction_of_trace_pair} in
-\doclink{TNLean/MPS/MPU/StandardForm/RawBlockedReducedCFII};
-\leanid{MPOTensor.TwoSidedSourceFactorTransport},
-\leanid{MPOTensor.TwoSidedSourceFactorTransport.compVirtualUnitary},
-\leanid{MPOTensor.IsMPU.exists_twoSided_raw_sourceFactor_transport_to_canonicalFormII_of_three_sq_le},
-and
-\leanid{MPOTensor.IsMPU.exists_twoSided_raw_sourceFactor_transport_to_canonicalFormII_pow_four}
-in \doclink{TNLean/MPS/MPU/StandardForm/RawBlockedSourceFactorTransport}; and
-\leanid{MPOTensor.IsMPU.twoSided_sourceGates_blockOp_isUnitary_of_three_sq_le},
-\leanid{MPOTensor.IsMPU.twoSided_sourceGates_blockOp_isUnitary_pow_four},
-\leanid{MPOTensor.IsMPU.exists_raw_twoSided_twoSiteStandardFormData_of_three_sq_le},
-\leanid{MPOTensor.IsMPU.exists_raw_twoSided_twoSiteStandardFormData_pow_four},
-\leanid{MPOTensor.IsMPU.exists_twoSided_sourceGate_unitary_gauges_of_mpo_eq_of_three_sq_le},
-\leanid{MPOTensor.IsMPU.exists_twoSided_sourceGate_unitary_gauges_of_mpo_eq_pow_four},
-\leanid{MPOTensor.IsMPU.exists_twoSided_mulTensor_sourceFactor_transport_of_three_sq_le},
-and
-\leanid{MPOTensor.IsMPU.exists_twoSided_mulTensor_sourceFactor_transport_pow_four}
-in \doclink{TNLean/MPS/MPU/StandardForm/RawBlockedStandardFormTransport}.}
-\begin{itemize}
-    \item \emph{Unconditional raw gate unitarity and two-site standard form:}
-          for every arbitrary MPU $\mathcal U$ and every $k\geq 3D^2$ or
-          $k=D^4$, both raw two-sided gates $u^{(L,R)}(\mathcal U_k)$ and
-          $v^{(L,R)}(\mathcal U_k)$ are strictly unitary and furnish a literal
-          two-site standard form of $(\mathcal U_k)^{[2]}$.
-    \item \emph{Cross-bond unitary gate transport across unequal bond
-          dimensions:} any two arbitrary (possibly nonminimal) MPUs
-          $\mathcal U_1$ (bond dimension $D_1$) and $\mathcal U_2$ (bond
-          dimension $D_2$) generating the same positive-length periodic
-          operators have unitarily intertwined raw two-sided gates at every
-          $k\geq\max(3D_1^2,3D_2^2)$ and at $k=(\max(D_1,D_2))^4$.
-    \item \emph{Nonminimal composition transport:} for arbitrary MPUs
-          $\mathcal U_1,\mathcal U_2$ and any canonical-form-II representative
-          $\mathcal V$ of $\mathcal U_1\cdot\mathcal U_2$, at every
-          $k\geq 3(D_1D_2)^2$ and at $k=(D_1D_2)^4$ the raw two-sided factors
-          of $(\mathcal U_1\cdot\mathcal U_2)_k$ simultaneously furnish a
-          literal two-site standard form of
-          $((\mathcal U_1\cdot\mathcal U_2)_k)^{[2]}$ and transport unitarily
-          onto the selected canonical-form-II factors and gates of
-          $\mathcal V_k$.
-\end{itemize}
+while $\mathcal U_kP=\mathcal U_k$ and $Q\mathcal U_k=\mathcal U_k$. The factors
+of $\mathcal U_k$ are thus carried to factors of the compressed tensor.
 
-\section{Verdict}
+It follows that the two gates of $\mathcal U_k$ are unitary and give a two-site
+standard form of its two-site block. For two MPU tensors of any bond dimensions
+$D_1,D_2$ with the same periodic operators, the gates are related by unitaries
+when $k\geq\max(3D_1^2,3D_2^2)$. For a composite the same holds when
+$k\geq3(D_1D_2)^2$.\footnote{\leanid{MPOTensor.IsMPU.exists_raw_twoSided_twoSiteStandardFormData_of_three_sq_le},
+    \leanid{MPOTensor.IsMPU.exists_twoSided_sourceGate_unitary_gauges_of_mpo_eq_of_three_sq_le},
+    \leanid{MPOTensor.IsMPU.exists_twoSided_mulTensor_sourceFactor_transport_of_three_sq_le}.}
 
-\textbf{Verdict: scope restriction (resolved).} The normal-tensor proposition,
-source-isometry lemma, and Theorem~III.8 of Ref.~\cite{Cirac2017MPU} concern
-the intended reduced canonical-form-II representative with the ambient zero
-complement removed. The normal-tensor proposition does not state this reduction
-as a hypothesis, and literal canonical-form membership alone does not imply it.
+\section{Conclusion}
 
-A source-faithful formalization must therefore construct the reduced
-representative and, when working directly on an unreduced ambient tensor, use
-the two-sided $(L,R)$-weighted normalization once blocked past the nilpotent
-virtual transient. The representative reduction is formalized for every
-positive bond dimension and preserves the positive-length periodic operator
-family. Statements about a tensor already in canonical form II take the bundled
-presentation, which is the source's own standing hypothesis. Within
-Theorem~III.8 itself, the complete source-$u$ contraction and the complete
-source-$v$ equivalence are formalized under that standing presentation, with
-the ambient positive diagonal weight and the stabilized rank-one transfer power
-$E^{J}=\lvert\rho)(\Phi\rvert$ at $J=\max(D^2-1,1)$ derived rather than
-supplied.
-
-The full boundary for arbitrary nonminimal ambient MPUs is now closed at both
-the rank level and the source-factor/gate level:
-\begin{itemize}
-    \item \emph{Necessity of blocking and two-sided weighting:} unblocked raw
-          ranks can exceed the canonical-form-II ranks and yield a wrong raw
-          index due to nilpotent virtual transients (witnessed in $D=3$, and
-          for arbitrary transient length $m-1$ in $D=m+1$), and
-          example~(\ref{eq:mpu_canonical_form_full_support_unweighted_witness})
-          shows that the second source cut must be weighted by $L$.
-    \item \emph{Unconditional stabilization and transport:} after blocking
-          $k\geq 3D^2$ sites or $k=D^4$ sites (for every $D\geq 1$), the raw
-          blocked source ranks equal the canonical-form-II ranks
-          unconditionally~(\ref{eq:mpu_canonical_form_full_support_raw_stabilization}),
-          yielding the raw rank product $r_k\ell_k=d^{2k}$, the raw logarithmic
-          index formula, raw continuous-path constancy, and raw composition
-          rank transport; both compressed Gram matrices~(\ref{eq:mpu_canonical_form_full_support_compressed_grams})
-          are strictly positive definite without ambient invertibility; and all
-          four two-sided $(L,R)$-weighted raw source factors and both gates
-          transport unitarily across unequal bond dimensions onto any
-          canonical-form-II representative via
-          (\ref{eq:mpu_canonical_form_full_support_raw_u_transport})--(\ref{eq:mpu_canonical_form_full_support_raw_v_transport}),
-          yielding unconditional gate unitarity, a literal raw two-site
-          standard form, cross-bond gate transport across arbitrary nonminimal
-          MPUs, and full factor, gate, and standard-form transport for
-          nonminimal compositions.
-\end{itemize}
-The remaining symmetry-specific questions (blocking parity and unblocked path
-obstructions) live in their own separate notes rather than in this
-full-support scope restriction.
-
-The full-support irreducibility implication is formalized using the shifted
-normalized transfer traces to establish the spectral-radius and primitivity
-conclusions, combined with full support to avoid inferring ambient normality or
-an ambient positive-definite fixed point from bare periodic unitarity
-alone.\footnote{Formal declarations:
-\leanid{MPTensor.CanonicalFormData.isIrreducibleFamily_of_r_eq_one_of_fullSupport},
-\leanid{MPOTensor.IsMPU.isNormalTensor_normalizedFlattening_of_cpsv}, and
-\leanid{MPOTensor.IsMPU.exists_reduced_cfii_representative}.}
+The source statements are proved for tensors in canonical form~II, which is the
+source's standing hypothesis, and every MPU of positive bond dimension has such
+a representative. For an arbitrary tensor the conclusions hold after blocking
+$k\geq3D^2$ or $k=D^4$ sites, with the second cut weighted by $L$. Blocking
+parity, ancillas and symmetric paths are treated in
+\path{docs/paper-gaps/mpu_symmetry_ancilla_transport.tex} and
+\path{docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

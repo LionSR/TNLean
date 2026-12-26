@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
 
 /-!
 # The case of a conjugation-invariant standard form
@@ -24,6 +27,8 @@ The last point is the continuity argument of the "only if" direction of Theorem
 continuous families. Here the matrix `conj(u) u† = x ⊗ y` itself is continuous, and
 its partial transpose on the first factor is `± (x ⊗ y)` according to the case.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

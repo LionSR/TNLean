@@ -3,7 +3,13 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
+import QICLean.Algebra.Combinatorics.NatPolynomialBound
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPartition
 
 /-!
 # Fibonacci: the nonnegative integer representations of rank at most two
@@ -48,6 +54,8 @@ from the one- and two-block classification in this file; see the paper-gap note 
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -132,7 +140,7 @@ theorem exists_equiv_of_isNIMRep_fibNim_of_card_eq_two (hκ : Fintype.card κ = 
 
 /-- **A symmetric family of at most two normal blocks is the regular representation**
 (arXiv:2203.12563, lines 1991–1993, for at most two blocks). Let `(A_x)` be normal tensors of
-positive bond dimension whose periodic vectors are linearly independent at one positive length,
+positive bond dimension whose periodic vectors are linearly independent at one length,
 symmetric under the Fibonacci algebra with the unit acting trivially. If the family is nonempty
 and has at most two blocks, it has exactly two, and after labelling them by `1` and `τ` the
 multiplicities are `M_a = N_a`: `τ · x_1 = x_τ`, `τ · x_τ = x_1 + x_τ`. -/
@@ -140,12 +148,14 @@ theorem exists_equiv_of_isMPOSymmetricFamily_fibBlock [Nonempty κ] {D : κ → 
     {A : ∀ x, MPSTensor 2 (D x)} {M : Fin 2 → κ → κ → ℂ}
     (hsym : IsMPOSymmetricFamily fibBlock A M)
     (hunit : ∀ x y, M 0 x y = if x = y then 1 else 0) (hA : ∀ x, Kraus.IsNormal (A x))
-    (hD : ∀ x, 0 < D x) {L₀ : ℕ} (hL₀ : 0 < L₀)
+    (hD : ∀ x, 0 < D x) {L₀ : ℕ}
     (hli : LinearIndependent ℂ fun x => fun σ : Fin L₀ → Fin 2 => mpv (A x) σ)
     (hκ : Fintype.card κ ≤ 2) :
     Fintype.card κ = 2 ∧ ∃ σ : κ ≃ Fin 2, ∀ a x y, M a x y = fibNim a (σ x) (σ y) := by
   obtain ⟨M', hMM', hM'⟩ :=
-    exists_isNIMRep_of_isMPOSymmetricFamily isMPOFusionAlgebra_fibBlock hsym hA hD hL₀ hli
+    exists_isNIMRep_of_isMPOSymmetricFamily isMPOFusionAlgebra_fibBlock hsym
+    (fun x => .of_isNormal (hA x) (hD x))
+    (pairwise_not_isGaugeRelated_of_linearIndependent hli)
   have hunit' : ∀ x y, M' 0 x y = if x = y then 1 else 0 := by
     intro x y
     have h := hunit x y

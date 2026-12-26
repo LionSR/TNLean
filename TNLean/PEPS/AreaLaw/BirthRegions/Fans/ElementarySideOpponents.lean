@@ -3,14 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
 import QICLean.ManyBody.Sites.Dyadic.LayerPartition
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
-import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-import Mathlib.Analysis.Convex.Topology
-import Mathlib.Order.Interval.Set.Disjoint
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 
 /-!
 # Opposing regions along actual elementary sides
@@ -33,6 +33,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Geometry.exists_unique_elementarySide_opponent`: uniqueness of the region
   opposing an elementary side.
 -/
+
+@[expose] public section
 
 open ManyBody (closure_dyadicCell_eq_corners convex_closure_dyadicCell dyadicCell dyadicCellCorner
   dyadicCellCorner_lt dyadicCell_subset_dyadicLayer_of_mem_fineLayerIndices

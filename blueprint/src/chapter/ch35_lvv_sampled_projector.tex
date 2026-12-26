@@ -49,33 +49,6 @@ $C=(1-\varepsilon_0/n)^{-1}$.
     of~\cite[line 611]{Landau2015Polynomial}.
 \end{definition}
 
-\begin{lemma}[Matrix Bernstein inequality for averages]
-    \label{thm:lvv_matrix_bernstein}
-    \lean{Matrix.measureReal_le_norm_average_sub_le}
-    \leanok
-    Let $X_1,\ldots,X_\ell$ be independent identically distributed random
-    $D\times D$ complex matrices, $\ell\ge1$, with $\mathbb E X_k=X$ and
-    $\|X_k-X\|\le R$ almost surely, and put
-    $\sigma^2=\max\bigl(\|\mathbb E(X_1-X)(X_1-X)^*\|,
-        \|\mathbb E(X_1-X)^*(X_1-X)\|\bigr)$. For $t\ge0$,
-    \begin{align*}
-        \Pr\Bigl(\Bigl\|\frac1\ell\sum_{k=1}^\ell X_k-X\Bigr\|\ge t\Bigr)
-        \le2D\exp\Bigl(-\frac{\ell t^2}{2\sigma^2+2Rt/3}\Bigr).
-    \end{align*}
-    This is~\cite[lines 616--624]{Landau2015Polynomial}, derived there
-    from~\cite[Theorem~1.6]{Tropp2012User}; the variance is the maximum of the
-    operator norms of the two expectations~\cite{gap:lvv13_matrix_bernstein_variance_norm}.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The summands $Z_k=(X_k-X)/\ell$ are independent and centred, with
-    $\|Z_k\|\le R/\ell$ and variance parameter $\sigma^2/\ell$. The rectangular
-    matrix Bernstein inequality of~\cite[Theorem~1.6]{Tropp2012User} at $t$
-    gives the bound, since
-    $(t^2/2)/(\sigma^2/\ell+Rt/(3\ell))=\ell t^2/(2\sigma^2+2Rt/3)$.
-\end{proof}
-
 \begin{lemma}[Mean and range of a sampled term]
     \label{lem:lvv_sampled_term}
     \lean{TNLean.MPS.AreaLaw.integral_scaledBondComplementWord,
@@ -112,11 +85,11 @@ $C=(1-\varepsilon_0/n)^{-1}$.
 
 \begin{proof}
     \leanok
-    \uses{thm:lvv_matrix_bernstein,lem:lvv_sampled_term}
+    \uses{lem:lvv_sampled_term}
     The terms $X_k=C^mP_{I_k}$ are independent and identically distributed, with
     $K=\ell^{-1}\sum_kX_k$. By Lemma~\ref{lem:lvv_sampled_term} their mean is
     $A$ and $\|X_k-A\|\le R$, so both variance terms are at most $R^2$, and
-    Lemma~\ref{thm:lvv_matrix_bernstein} applies in dimension $q^n$. If
+    Theorem~\cite[``Matrix Bernstein inequality for averages'']{QICLean2026Blueprint} applies in dimension $q^n$. If
     $q=0$, every matrix vanishes and the event is empty.
 \end{proof}
 
@@ -234,11 +207,11 @@ $C=(1-\varepsilon_0/n)^{-1}$.
 \subsection{Ground-energy obstruction for the uniform sampler}
 \label{sec:lvv_sampled_counterexample}
 
-The following family of commuting chains refutes the energy-independent
-polynomial sample bound claimed in~\cite[lines 626--649]{Landau2015Polynomial}
-for the normalized uniform sampler~(\ref{eq:lvv_sampled_projector}), confirming
-that the ground-energy dependence retained in~\cite{Landau2015Published} is
-unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
+For the following commuting chains, no number of samples that is polynomial
+independently of the ground energy suffices in~(\ref{eq:lvv_sampled_projector}),
+against the claim of~\cite[lines 626--649]{Landau2015Polynomial}; the dependence on
+the ground energy in~\cite{Landau2015Published} is
+necessary~\cite{gap:lvv13_runtime_ground_energy}.
 
 \begin{definition}[Commuting qubit chain with zero local minima]
     \label{def:lvv_counterexample_chain}
@@ -456,7 +429,7 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
     \lean{TNLean.MPS.AreaLaw.exists_sampledProjector_joint_groundLine,
         TNLean.MPS.AreaLaw.exists_sampled_errorReduction_groundLine}
     \leanok
-    \uses{thm:lvv_sampled_cut_decomposition,lem:lvv_projection_error_reduction}
+    \uses{thm:lvv_sampled_cut_decomposition,thm:lvv_mps_error_reduction}
     Let $H=\sum_{i=0}^{n-2}H_i$ be a nearest-neighbour interaction with
     $0\le H_i\le I$ on a chain of $n\ge1$ sites of local dimension $q\ge1$,
     gapped at energy $\varepsilon_0$ with gap $\Delta>0$ and one-dimensional
@@ -510,6 +483,6 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
     inequality. For the second part, applying the first part at $Q=8/\delta\ge1$
     and invoking Lemma~\ref{thm:lvv_sampled_cut_decomposition} produces the cut
     factors $(A_j,B_j)$ independently of $\Omega$ and $S$;
-    Lemma~\ref{lem:lvv_projection_error_reduction} then yields the stated viable
+    Lemma~\ref{thm:lvv_mps_error_reduction} then yields the stated viable
     family for every unit $\Omega\in V_0$ and every half-viable family $S$.
 \end{proof}

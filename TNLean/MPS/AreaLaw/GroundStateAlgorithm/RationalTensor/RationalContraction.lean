@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
-import TNLean.MPS.Tensor.Chain.BlockTensor
-import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+public import QICLean.Channel.BoundarySDP.RationalMatrixCodes
 
 /-!
 # Sequential contraction of rational open-chain tensors
@@ -20,6 +22,8 @@ dimension throughout the contraction. Taking the final zero coordinate
 and multiplying by the scalar cap gives the physical coefficient,
 including at length zero.
 -/
+
+@[expose] public section
 
 open Matrix BoundarySDP
 open scoped BigOperators Matrix
@@ -42,7 +46,7 @@ theorem decode_rowMul {m n : Type*} [Fintype m] (v : m → ℚ × ℚ)
     (fun j ↦ decodeRationalComplex (rowMul v A j)) =
       Matrix.vecMul (fun i ↦ decodeRationalComplex (v i)) (decode A) := by
   funext j
-  simp only [rowMul, decodeRationalComplex_fintype_sum, RationalComplexCode.decode_mul,
+  simp only [rowMul, decodeRationalComplex_finset_sum, RationalComplexCode.decode_mul,
     Matrix.vecMul, dotProduct, decode]
 
 /-- Successively multiply a row by a list of square site matrices. Each new

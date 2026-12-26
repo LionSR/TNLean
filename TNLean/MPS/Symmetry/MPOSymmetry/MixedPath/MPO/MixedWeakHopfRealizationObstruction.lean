@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
+module
+
+public import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
 
 /-!
 # An obstruction to a unital weak-Hopf realization on the enlarged physical space
@@ -21,6 +23,8 @@ a different representation notion allowing a nonunital physical action.
 Source context: arXiv:2203.12563v3, Section 5 and Appendix B. See
 `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open MPOTensor.PhysicalSectorFactorization

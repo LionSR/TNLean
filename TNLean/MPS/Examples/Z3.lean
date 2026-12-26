@@ -3,24 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Z3.Z3AnomalousCocycleConjugation
-import TNLean.MPS.Examples.Z3.Z3AnomalousDefect
-import TNLean.MPS.Examples.Z3.Z3AnomalousDefectCompression
-import TNLean.MPS.Examples.Z3.Z3AnomalousDefectProjector
-import TNLean.MPS.Examples.Z3.Z3AnomalousFusion
-import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
-import TNLean.MPS.Examples.Z3.Z3AnomalousRepresentation
-import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
-import TNLean.MPS.Examples.Z3.Z3AnomalousUnitary
-import TNLean.MPS.Examples.Z3.Z3AnomalyClass
-import TNLean.MPS.Examples.Z3.Z3AnomalyDomainWall
-import TNLean.MPS.Examples.Z3.Z3AnomalyTreeData
-import TNLean.MPS.Examples.Z3.Z3AnomalyTreeUDU
-import TNLean.MPS.Examples.Z3.Z3AnomalyTreeUUU
-import TNLean.MPS.Examples.Z3.Z3ClockAnomalyClass
-import TNLean.MPS.Examples.Z3.Z3ClockDefect
-import TNLean.MPS.Examples.Z3.Z3ClockTensor
-import TNLean.MPS.Examples.Z3.Z3FusionAlgebra
+module
+
+public import TNLean.MPS.Examples.Z3.Z3AnomalousCocycleConjugation
+public import TNLean.MPS.Examples.Z3.Z3AnomalousDefect
+public import TNLean.MPS.Examples.Z3.Z3AnomalousDefectCompression
+public import TNLean.MPS.Examples.Z3.Z3AnomalousDefectProjector
+public import TNLean.MPS.Examples.Z3.Z3AnomalousFusion
+public import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
+public import TNLean.MPS.Examples.Z3.Z3AnomalousRepresentation
+public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
+public import TNLean.MPS.Examples.Z3.Z3AnomalousUnitary
+public import TNLean.MPS.Examples.Z3.Z3AnomalyClass
+public import TNLean.MPS.Examples.Z3.Z3AnomalyDomainWall
+public import TNLean.MPS.Examples.Z3.Z3AnomalyTreeData
+public import TNLean.MPS.Examples.Z3.Z3AnomalyTreeUDU
+public import TNLean.MPS.Examples.Z3.Z3AnomalyTreeUUU
+public import TNLean.MPS.Examples.Z3.Z3ClockAnomalyClass
+public import TNLean.MPS.Examples.Z3.Z3ClockDefect
+public import TNLean.MPS.Examples.Z3.Z3ClockTensor
+public import TNLean.MPS.Examples.Z3.Z3FusionAlgebra
 
 /-!
 # Anomalous and non-anomalous `ℤ₃` matrix product operator symmetries

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
-import TNLean.PEPS.Injectivity.Normal.NormalRectangleTiling
+module
+
+public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
+public import TNLean.PEPS.Injectivity.Normal.NormalRectangleTiling
 
 /-!
 # Edge blocking at interior edges
@@ -20,9 +22,11 @@ Section "Blocking around an edge".
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, Theorem 3, lines 1449--1500 of
+  Section 4, Theorem 3, lines 1449--1500 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge IsHorizontalSquareLatticeEdge IsVerticalSquareLatticeEdge SquareLatticeVertex
   horizontalSquareLatticeEdge_eq_rightEdge squareLatticeEdge_horizontal_or_vertical
@@ -43,7 +47,7 @@ The frame offset `(xStart, yStart)` must have
 two rows and columns of margin below and to the left and eight rows and columns
 of total room, so the removed L-shape is surrounded on every side.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def normalSquareHorizontalTranslatedEdge_blockingDatum_interior
     {xStart yStart : ℕ}
@@ -63,7 +67,7 @@ def normalSquareHorizontalTranslatedEdge_blockingDatum_interior
 This is the rotated counterpart of
 `normalSquareHorizontalTranslatedEdge_blockingDatum_interior`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def normalSquareVerticalTranslatedEdge_blockingDatum_interior
     {xStart yStart : ℕ}
@@ -84,7 +88,7 @@ The right edge at `(x, y)` is placed by the translated frame at `(x-1, y-2)`, wh
 needs two rows and columns of margin below and to the left and eight rows and columns of
 total room.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def IsNormalSquareHorizontalEdgeInteriorMargins (width height x y : ℕ) : Prop :=
   3 ≤ x ∧ x + 7 ≤ width ∧ 4 ≤ y ∧ y + 6 ≤ height
@@ -93,7 +97,7 @@ def IsNormalSquareHorizontalEdgeInteriorMargins (width height x y : ℕ) : Prop 
 
 The upward edge at `(x, y)` is placed by the translated frame at `(x-2, y-1)`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def IsNormalSquareVerticalEdgeInteriorMargins (width height x y : ℕ) : Prop :=
   4 ≤ x ∧ x + 6 ≤ width ∧ 3 ≤ y ∧ y + 7 ≤ height
@@ -103,7 +107,7 @@ def IsNormalSquareVerticalEdgeInteriorMargins (width height x y : ℕ) : Prop :=
 /-- An edge in the interior: either horizontal with interior horizontal margins or
 vertical with interior vertical margins.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 inductive NormalSquareInteriorEdgeDatum {width height : ℕ}
     (e : Edge (squareLatticeGraph width height)) : Prop

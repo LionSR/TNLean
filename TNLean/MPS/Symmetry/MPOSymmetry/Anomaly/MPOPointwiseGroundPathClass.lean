@@ -3,12 +3,37 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
+module
+
+public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.GroundSpaceLimit
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
+import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
+import TNLean.MPS.Symmetry.ContinuousFamily.CompactUnitalTensors
+import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
+import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Data.Nat.Nth
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Relative `L`-symbol path invariance along pointwise normal MPO-symmetric ground paths
@@ -26,14 +51,12 @@ The proof has three ingredients:
    a `GappedMPSGroundLinePath`, so Hastings–Koma exponential clustering yields a
    uniform spectral bound `r < 1` on the nonunit transfer spectrum of every
    unital normal representative.
-2. Finite-dimensional ground-line compactness
-   (`HermitianGroundLineLimit.eigenvalue_constant_of_continuous_unique_groundLine`)
-   propagates `FixesMPV (F.tensor g)` along `[0, 1]` from `γ = 0` without any
-   continuity hypothesis on the ground vectors.
-3. Closedness of Hermitian ground spaces
-   (`HermitianGroundLineLimit.span_eq_of_tendsto_groundSpace`) identifies the
-   limiting periodic lines along compact unital subsequences without any
-   continuous ambient tensor family.
+2. A symmetry of a continuous family of Hermitian matrices with one-dimensional ground spaces has
+   one eigenvalue on all of them (`ManyBody.exists_eigenvalue_of_groundSpace_eq_span`). So
+   `FixesMPV (F.tensor g)` holds along `[0, 1]` once it holds at `γ = 0`, without continuity of
+   the ground vectors.
+3. A limit of ground vectors is a ground vector (`ManyBody.span_eq_of_tendsto_groundSpace`). This
+   identifies the limiting periodic lines along compact unital subsequences.
 
 **Scope restriction (interior exact MPS ground lines):** The path is assumed to
 have pointwise normal MPS ground lines of bounded bond dimension along `[0, 1]`,
@@ -48,10 +71,11 @@ the interior MPS hypothesis altogether remains open; see
 * Fechisin–Bultinck–Cirac, arXiv:2502.20257, Section `sec:CZ`, line 3970.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open Filter ManyBody MPOTensor MPOTensor.GroupFamily MPSTensor MPTensor ScalarCohomology
-open TNLean.MPS.HermitianGroundLineLimit
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Topology ScalarCohomology
 
 namespace TNLean.MPS.MPOPointwiseGroundPathClass
@@ -341,46 +365,24 @@ theorem MPOPointwiseNormalMPSGroundPath.fixesMPV_of_zero
       (Interaction.isHermitian_translationInvariant_term (P.hermitian s s.property))
   choose Dγ _ _ Aγ _ hAγGL using fun s : unitInterval ↦ Q.normal_ground_line s s.property
   choose E hEmem hEmin hline using fun s : unitInterval ↦ hAγGL s N hN
-  let v : unitInterval → EuclideanSpace ℂ (Fin N → Fin d) :=
-    fun s ↦ (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (Aγ s))
-  obtain ⟨lam, _, hlam⟩ := eigenvalue_constant_of_continuous_unique_groundLine
-    Hpath hHcont hHerm E hEmem hEmin v hline W (fun s ↦ P.symmetric s s.property a N hN)
-  have hSpan0 : Submodule.span ℂ {(mpv A₀ : (Fin N → Fin d) → ℂ)} =
-      Submodule.span ℂ {(mpv (Aγ 0) : (Fin N → Fin d) → ℂ)} := by
-    have hEnd₀' : IsUniqueGroundLine (P.interaction 0) A₀ := by
-      simpa only [show (0 : unitInterval).val = 0 from rfl, P.interaction_zero] using hEnd₀
-    exact hEnd₀'.span_mpv_eq hN (hAγGL 0)
-  have hW0_Aγ : W *ᵥ (mpv (Aγ 0) : (Fin N → Fin d) → ℂ) = mpv (Aγ 0) := by
-    have hA0 : Matrix.toLin' W (mpv A₀ : (Fin N → Fin d) → ℂ) = (1 : ℂ) • mpv A₀ := by
-      simpa only [one_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hinv₀ a N (by omega)
-    simpa only [one_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using
-      LinearMap.map_eq_smul_of_span_singleton_eq (Matrix.toLin' W)
-        (mpv A₀) (mpv (Aγ 0)) 1 hSpan0 hA0
-  have hv0ne : v 0 ≠ 0 := by
-    have hne := (hAγGL 0).mpv_ne_zero hN
-    intro hz
-    have h0 := congrArg (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)) hz
-    simp only [v, map_zero, LinearEquiv.apply_symm_apply] at h0
-    exact hne h0
-  have hv0_fix : Matrix.toEuclideanLin W (v 0) = v 0 := by
-    apply (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).injective
-    exact hW0_Aγ
-  have hlam1 : lam = 1 := by
-    apply smul_left_injective ℂ hv0ne
-    dsimp only
-    rw [← hlam 0, hv0_fix, one_smul]
-  have hWt_Aγ : Matrix.toLin' W (mpv (Aγ t) : (Fin N → Fin d) → ℂ) = (1 : ℂ) • mpv (Aγ t) := by
-    have hvt := hlam t
-    rw [hlam1, one_smul] at hvt
-    have h' : W *ᵥ (mpv (Aγ t) : (Fin N → Fin d) → ℂ) = mpv (Aγ t) :=
-      congrArg (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)) hvt
-    simpa only [one_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h'
-  have hSpant : Submodule.span ℂ {(mpv (Aγ t) : (Fin N → Fin d) → ℂ)} =
-      Submodule.span ℂ {(mpv A : (Fin N → Fin d) → ℂ)} :=
-    (hAγGL t).span_mpv_eq hN hGLt
-  simpa only [one_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using
-    LinearMap.map_eq_smul_of_span_singleton_eq (Matrix.toLin' W)
-      (mpv (Aγ t)) (mpv A) 1 hSpant hWt_Aγ
+  obtain ⟨z, hz⟩ := ManyBody.exists_eigenvalue_of_groundSpace_eq_span hHcont hHerm hEmem hEmin
+    hline (W := W) fun s ↦ P.symmetric s s.property a N hN
+  -- the eigenvalue depends only on the line
+  have key {x y : EuclideanSpace ℂ (Fin N → Fin d)}
+      (hxy : Submodule.span ℂ {x} = Submodule.span ℂ {y})
+      (hx : Matrix.toEuclideanLin W x = z • x) : Matrix.toEuclideanLin W y = z • y := by
+    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp (hxy ▸ Submodule.mem_span_singleton_self y)
+    rw [map_smul, hx, smul_comm]
+  have hEnd₀' : IsUniqueGroundLine (P.interaction (0 : unitInterval)) A₀ := by
+    simpa only [show (0 : unitInterval).val = 0 from rfl, P.interaction_zero] using hEnd₀
+  have hz0 := key (span_mpvState_eq_iff.mpr ((hAγGL 0).span_mpv_eq hN hEnd₀')) (hz 0)
+  have hz1 : z = 1 := by
+    refine smul_left_injective ℂ (hEnd₀.mpvState_ne_zero hN)
+      (hz0.symm.trans (Eq.trans ?_ (one_smul ℂ _).symm))
+    exact congrArg (WithLp.toLp 2) (hinv₀ a N (by omega))
+  have hzt := key (span_mpvState_eq_iff.mpr ((hAγGL t).span_mpv_eq hN hGLt)) (hz t)
+  rw [hz1, one_smul] at hzt
+  exact congrArg WithLp.ofLp hzt
 
 section PointwiseMPOTheorems
 
@@ -420,29 +422,16 @@ private theorem eventually_span_mpv_eq_of_tendsto_groundLine {ι : Type*} {d k D
       atTop (𝓝 (Interaction.translationInvariant N (P.interaction t₀)).hamiltonian) :=
     ((Interaction.continuous_hamiltonian_translationInvariant 2 N).comp
       P.continuous.domRestrict).continuousAt.tendsto.comp hu
-  have hMpvTend : Tendsto (fun n ↦
-      (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (C n)))
-      atTop (𝓝 ((WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv b))) :=
-    (continuous_mpvES_family (id : MPSTensor d k → MPSTensor d k)
-      continuous_id N).continuousAt.tendsto.comp hConv
   choose En hEnMem hEnMin hEnLine using fun n ↦ hC n N hN
   obtain ⟨E₀, hE₀Mem, hE₀Min, hE₀Line⟩ := hA N hN
-  have hbESne : (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv b) ≠ 0 := by
-    intro hz
-    have h0 := congrArg (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)) hz
-    simp only [map_zero, LinearEquiv.apply_symm_apply] at h0
-    exact hbN h0
-  have hSpanES := span_eq_of_tendsto_groundSpace hHtend
+  exact span_mpvState_eq_iff.mp <| ManyBody.span_eq_of_tendsto_groundSpace hHtend
     (fun n ↦ Interaction.isHermitian_hamiltonian
       (Interaction.isHermitian_translationInvariant_term (P.hermitian _ (u n).property)))
     (Interaction.isHermitian_hamiltonian
       (Interaction.isHermitian_translationInvariant_term (P.hermitian _ t₀.property)))
-    hEnMin hE₀Mem hE₀Min hMpvTend hbESne
+    hEnMin hE₀Mem hE₀Min (((continuous_mpvState continuous_id N).tendsto _).comp hConv)
+    (fun h0 ↦ hbN (congrArg WithLp.ofLp h0))
     (fun n ↦ by rw [hEnLine n]; exact Submodule.mem_span_singleton_self _) hE₀Line
-  have hmap := congrArg
-    (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).toLinearMap) hSpanES
-  simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap,
-    LinearEquiv.apply_symm_apply] using hmap
 
 /-- **Path invariance of relative action `L`-symbols along an `MPOPointwiseNormalMPSGroundPath`:**
 without any continuous ambient tensor family or length-one hypothesis, if a finite-group normal

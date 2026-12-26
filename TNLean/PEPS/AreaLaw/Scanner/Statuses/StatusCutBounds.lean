@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
+import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
 
 /-!
 # Physical cut-edge bounds for actual scan statuses
@@ -17,6 +21,8 @@ counted once; the degree-four estimate is not an endpoint count.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, Lemma 9.1(2), lines 243–260, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (ambientDilation edgeBoundary planeDomainGraph planeDomainGraph_degree_le_four
   ambientDepth supDist)
@@ -105,83 +111,34 @@ private theorem physical_status_cut_bounds {Λ T : Finset (ℤ × ℤ)}
 
 namespace CollarScan
 
-variable {I : Type*} [Fintype I] [LinearOrder I]
+variable {I : Type*}
 
-/-- Every completed physical status has at most `40nD` cut edges in
+/-- Every completed or pre-charge physical status has at most `40nD` cut edges in
 each of U, UY, Y, P₀, V, with sharper constants for all but Y. No prefix,
 edge-count, or good-history certificate is assumed. -/
-theorem state_cut_bounds_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ}
-    (h : History S.K S.m S.M k) (g : Fin S.K)
-    (hn : 0 < S.n) (hk : k ≤ S.n * S.m)
-    (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+theorem IsBandStatus.cut_bounds
+    {Λ T : Finset (ℤ × ℤ)} {hT : T.Nonempty}
+    {S : CollarScan ↥Λ I} {t L : ℕ} (hS : S.PrefixGeometry hT L) (ht : t ≤ S.n * S.m)
     (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) :
-    (edgeBoundary (planeDomainGraph Λ) (positiveNear S.depth (S.state h g))).card ≤
+      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
+    {g : Fin S.K} {r : Fin S.m} {σ : PhysicalPartition ↥Λ} (hσ : S.IsBandStatus g r t σ) :
+    (edgeBoundary (planeDomainGraph Λ) (positiveNear S.depth σ)).card ≤ 20 * S.n * S.D ∧
+    (edgeBoundary (planeDomainGraph Λ) (positiveNearMiddle S.depth σ)).card ≤
       20 * S.n * S.D ∧
-    (edgeBoundary (planeDomainGraph Λ) (positiveNearMiddle S.depth (S.state h g))).card ≤
-      20 * S.n * S.D ∧
-    (edgeBoundary (planeDomainGraph Λ) (middle (S.state h g))).card ≤ 40 * S.n * S.D ∧
-    (edgeBoundary (planeDomainGraph Λ) (receiving (S.state h g) false)).card ≤
-      16 * S.n * S.D ∧
-    (edgeBoundary (planeDomainGraph Λ) (receiving (S.state h g) true)).card ≤
-      16 * S.n * S.D := by
-  have hb := S.prefix_uncertainty_rows h.1 g hn hk hr hDpos hD hL
-  have ha := state_prefix_approximation_planeDomainGraph hT S hgraph hdepth
-    h g hn hk hr hDpos hD hL hrows
+    (edgeBoundary (planeDomainGraph Λ) (middle σ)).card ≤ 40 * S.n * S.D ∧
+    (edgeBoundary (planeDomainGraph Λ) (receiving σ false)).card ≤ 16 * S.n * S.D ∧
+    (edgeBoundary (planeDomainGraph Λ) (receiving σ true)).card ≤ 16 * S.n * S.D := by
+  have hD := hS.width_le
+  have hDpos := hS.one_le_D
+  have hL := hS.bands_le
+  have hb := S.prefix_uncertainty_rows (fun _ ↦ r) g hS.n_pos ht hS.radius_le hDpos hD hL
+  have ha := hσ.prefix_approximation hS ht
   have hLpos : 1 ≤ L := (Nat.mul_pos (Nat.mul_pos (by decide) g.pos) (by omega)).trans_le hL
-  exact physical_status_cut_bounds hT S.A S.depth hdepth (S.state h g) hLpos hDpos
-    hrows hclear (S.front g (h.1 g) k false - 1) (-S.front g (h.1 g) k true)
+  exact physical_status_cut_bounds hT S.A S.depth hS.depth σ hLpos hDpos
+    hS.rows hclear (S.front g r t false - 1) (-S.front g r t true)
     (by
-      have := hb.1.2
-      have : (0 : ℤ) ≤ (S.D + S.r₀ : ℕ) := by positivity
       omega)
-    hb.2.2 (fun x hx ↦ by have := Finset.mem_Icc.mp (S.state_depth_bounds h g hL x hx); omega)
-    ha.2.2.1 ha.2.2.2.1 ha.2.2.2.2.1 ha.2.2.2.2.2
-
-/-- Every pre-charge physical status has at most `40nD` cut edges in
-each of U, UY, Y, P₀, V, with sharper constants for all but Y. No prefix,
-edge-count, or good-history certificate is assumed. -/
-theorem oldChargeState_cut_bounds_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ}
-    (h : History S.K S.m S.M k) (g : Fin S.K)
-    (hn : 0 < S.n) (hk : (k + 1) ≤ S.n * S.m)
-    (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) :
-    (edgeBoundary (planeDomainGraph Λ) (positiveNear S.depth (S.oldChargeState h g))).card ≤
-      20 * S.n * S.D ∧
-    (edgeBoundary (planeDomainGraph Λ)
-      (positiveNearMiddle S.depth (S.oldChargeState h g))).card ≤ 20 * S.n * S.D ∧
-    (edgeBoundary (planeDomainGraph Λ) (middle (S.oldChargeState h g))).card ≤
-      40 * S.n * S.D ∧
-    (edgeBoundary (planeDomainGraph Λ) (receiving (S.oldChargeState h g) false)).card ≤
-      16 * S.n * S.D ∧
-    (edgeBoundary (planeDomainGraph Λ) (receiving (S.oldChargeState h g) true)).card ≤
-      16 * S.n * S.D := by
-  have hb := S.prefix_uncertainty_rows h.1 g hn hk hr hDpos hD hL
-  have ha := oldChargeState_prefix_approximation_planeDomainGraph hT S hgraph hdepth
-    h g hn hk hr hDpos hD hL hrows
-  have hLpos : 1 ≤ L := (Nat.mul_pos (Nat.mul_pos (by decide) g.pos) (by omega)).trans_le hL
-  exact physical_status_cut_bounds hT S.A S.depth hdepth (S.oldChargeState h g) hLpos hDpos
-    hrows hclear (S.front g (h.1 g) (k + 1) false - 1) (-S.front g (h.1 g) (k + 1) true)
-    (by
-      have := hb.1.2
-      have : (0 : ℤ) ≤ (S.D + S.r₀ : ℕ) := by positivity
-      omega)
-    hb.2.2 (fun x hx ↦ by
-      have := Finset.mem_Icc.mp (S.oldChargeState_depth_bounds h g hL x hx)
-      omega)
+    hb.2.2 (fun x hx ↦ by have := Finset.mem_Icc.mp (hσ.depth_bounds hL hx); omega)
     ha.2.2.1 ha.2.2.2.1 ha.2.2.2.2.1 ha.2.2.2.2.2
 
 end CollarScan

@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.QCA.State.BlockingStateTransport
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.MultiblockQuasiLocalSupport
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedGroundSpaceProjection
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Supported states from an exact blocked primitive representation
@@ -25,15 +32,16 @@ state spaces, not only their translation-invariant subsets.
 
 **Scope restriction (exact blocked representation):** The classification
 assumes the displayed equality of every blocked finite-chain space with the
-joint primitive-sector space. Existence of this representation from periodic
-tensor data is a separate result. Identification with an arbitrary GVBS
-construction in the source remains separate; see
+joint primitive-sector space. The passage from a general GVBS presentation, and
+from periodic tensors, to such a representation is described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 The first two support-transport results require no primitive-sector hypothesis.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836,
 Theorem 1.1, lines 854--926, and Section 3.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -64,8 +72,7 @@ translation invariance is assumed. Source: Nachtergaele,
 arXiv:cond-mat/9410110, lines 825--836 and Section 3. -/
 theorem groundSpace_support_blocked_representation_iff {D' : ℕ}
     (A : MPTensor α (Fin D)) (C : MPTensor (Fin L → α) (Fin D'))
-    (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap) = ((groundSpace C N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
+    (hJoint : ∀ N, groundSpace (Kraus.block A L) N = groundSpace C N)
     (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α) :
     (∀ (a : ℤ) (N : ℕ), 0 < N → φ (quasiLocalIntervalObservable α a N
       (groundSpaceProjectionMatrix A N)) = 1) ↔
@@ -87,12 +94,8 @@ theorem groundSpace_supported_iff_convex_combination_of_blocked_primitive_family
     (B : ∀ j, MPTensor (Fin L → α) (Fin (E j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (E j)) (Fin (E j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : E j = E i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
-    (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap) =
-      ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
+    (hJoint : ∀ N, groundSpace (Kraus.block A L) N = groundSpace (toTensorFromBlocks (μ := μ) B) N)
     (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α) :
     (∀ (a : ℤ) (N : ℕ), 0 < N → φ (quasiLocalIntervalObservable α a N
       (groundSpaceProjectionMatrix A N)) = 1) ↔
@@ -122,12 +125,8 @@ theorem isPure_groundSpace_supported_iff_sector_of_blocked_primitive_family
     (B : ∀ j, MPTensor (Fin L → α) (Fin (E j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (E j)) (Fin (E j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : E j = E i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
-    (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap) =
-      ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
+    (hJoint : ∀ N, groundSpace (Kraus.block A L) N = groundSpace (toTensorFromBlocks (μ := μ) B) N)
     (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α) :
     ((∀ (a : ℤ) (N : ℕ), 0 < N → φ (quasiLocalIntervalObservable α a N
       (groundSpaceProjectionMatrix A N)) = 1) ∧ IsPureQuasiLocalState α φ) ↔

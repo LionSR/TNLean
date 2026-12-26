@@ -1,6 +1,11 @@
 \section{Preparing and combining pair sources}
 \label{sec:peps_source_preparation}
 
+\begin{tntensors}
+    \tndeclare{\eta_1,\eta_2}{state, green, wide=2}
+    \tndeclare{L_p,L_r}{gate, blue, wide=2}
+    \tndeclare{L_q}{gate, blue, wide=3}
+\end{tntensors}
 \begin{lemma}[Exchanging lists of registers]
     \label{thm:peps_register_exchange}
     \lean{QuantumCircuit.Party.PartyCircuit.relabel,
@@ -17,12 +22,10 @@
     configurations. In particular, for ordered register lists $A,B,C$ with
     memories $\mathcal H_A,\mathcal H_B,\mathcal H_C$, exchanging $A$ and $B$
     while preserving the internal order of each list (for instance moving a
-    single register $B=(r)$ to the front) is such a composition $X_{A,B;C}$:
-    \begin{align}
-        X_{A,B;C}\bigl(a\otimes(b\otimes c)\bigr)
-         & =b\otimes(a\otimes c).
-        \label{eq:peps_register_block_exchange}
-    \end{align}
+    single register $B=(r)$ to the front) is such a composition
+    \begin{tnmath}
+        \begin{equation} X_{A,B;C}=\tn[up={B,A,C},down={A,B,C}]{ \times & & | }\,. \label{eq:peps_register_block_exchange} \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -51,11 +54,10 @@
     \leanok
     \uses{def:peps_party_layout,thm:peps_source_scalar_preparation}
     A pair source consists of distinct parties $p,q$, spaces $\mathcal U,\mathcal V$ owned by $p,q$, and a vector $\eta\in\mathcal U\otimes\mathcal V$. A finite list $S=(s_1,\ldots,s_m)$ of pair sources (recording each occurrence in a composition separately, as in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, \texttt{04-compression.tex}, lines 233--251) has memory $\mathcal H_S$, is normalized if $\|\eta_j\|=1$ for all $j$, and defines the preparation map
-    \begin{align}
+    \begin{align*}
         P_{S,\mathcal H}:\mathcal H & \longrightarrow\mathcal H_S\otimes\mathcal H,
                                     & x                                             & \longmapsto(\eta_1\otimes\cdots\otimes\eta_m)\otimes x.
-        \label{eq:peps_source_preparation}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Preparation before the local operations]
@@ -80,36 +82,12 @@
     Induct on $F$, commuting later source preparations past earlier operations $A:\mathcal H\to\mathcal H'$ via $P_{S,\mathcal H'}\circ A=(\operatorname{id}_{\mathcal H_S}\otimes A)\circ P_{S,\mathcal H}$ and using Lemma~\ref{thm:peps_register_exchange} to move untouched spectator registers past newly prepared source registers.
 \end{proof}
 
-\begin{center}
-    % Construction: the factorization F = B o P_{S,H_in} of the lemma above,
-    % drawn for three parties p, q, r and the source list S = (s_1, s_2),
-    % with s_1 on (p,q) and s_2 on (q,r).  P_{S,H_in} prepares
-    % eta_1 (x) eta_2 beside the input; B is source-free, drawn here with one
-    % local map per party.
-    % Source: OpenAI2026PolynomialPEPS, proof of Theorem 5.2,
-    % 04-compression.tex, lines 233--251.
-    % Ink-to-symbol map: H_{in,p} is the input register owned by p, and so
-    % on.  An angle marked eta_j is the unit vector eta_j in U_j (x) V_j,
-    % its upper wire U_j owned by the first party of s_j and its lower wire
-    % V_j by the second.  L_p, L_q, L_r are local maps of the parties whose
-    % registers they meet.  The wires are grouped by owner; the register
-    % permutations that restore the order H_S (x) H_in are part of B.
-    \begin{quantikz}[row sep={0.72cm,between origins}, column sep=0.4cm]
-        \lstick{$\mathcal H_{{\rm in},p}$} & &
-        \gategroup[7,steps=2,style={dashed,rounded corners,inner xsep=6pt},
-            label style={label position=below,anchor=north,yshift=-0.2cm}]{$P_{S,\mathcal H_{\rm in}}$}
-        & & \gate[2]{L_p}
-        \gategroup[7,steps=1,style={dashed,rounded corners,inner xsep=2pt},
-            label style={label position=below,anchor=north,yshift=-0.2cm}]{$B$}
-        & \rstick[7]{$\mathcal H_{\rm out}$} \\
-        \setwiretype{n} & & \makeebit{$\eta_1$} & \setwiretype{q} & & \\
-        \setwiretype{n} & & & \setwiretype{q} & \gate[3]{L_q} & \\
-        \lstick{$\mathcal H_{{\rm in},q}$} & & & & & \\
-        \setwiretype{n} & & \makeebit{$\eta_2$} & \setwiretype{q} & & \\
-        \setwiretype{n} & & & \setwiretype{q} & \gate[2]{L_r} & \\
-        \lstick{$\mathcal H_{{\rm in},r}$} & & & & &
-    \end{quantikz}
-\end{center}
+For three parties $p,q,r$ and the sources $\eta_1$ on $(p,q)$ and $\eta_2$ on $(q,r)$, with one local map per party
+after the registers are grouped by owner,
+\begin{tnmath}
+    \[ F = \tn[down={\mathcal H_{{\rm in},p},\mathcal H_{{\rm in},q},\mathcal H_{{\rm in},r}}]{ L_p & & L_q & & & L_r & \\ | & \eta_1 & & | & \eta_2 & & | }\,, \]
+\end{tnmath}
+where the lower row is $P_{S,\mathcal H_{\rm in}}$ and the upper row is $B$.
 
 \begin{lemma}[Parties of the remaining operations]
     \label{thm:peps_source_word_parties}

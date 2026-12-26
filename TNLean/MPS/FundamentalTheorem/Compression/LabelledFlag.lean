@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
-import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
-import QICLean.Spectral.Eigenvalue.WordAlgebra
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 
 /-!
 # Multi-block compressions are labelled invariant flags
@@ -57,19 +58,23 @@ Blueprint chapter *The Multi-Block Asymmetric Fundamental Theorem* (`ch:asymmetr
 `lem:asym_uniq_maps`, *The compression maps in terms of the flag*.
 -/
 
+@[expose] public section
+
+open MPTensor
+
 open scoped Matrix
 
 namespace MPSTensor
 
 open WordAlgebra
 
-variable {d DB : ℕ} {ι : Type*} {D : ι → ℕ}
+variable {α : Type*} {DB : ℕ} {ι : Type*} {D : ι → ℕ}
 
 /-- The diagonal block of a slot as a tensor: the block `C s` on a block slot `s`, and the
 one-dimensional tensor with zero letters on a zero slot (the notation `C_b` of blueprint
 `lem:asym_uniq_maps`, *The compression maps in terms of the flag*). -/
-def slotTensor {S : Finset ι} {z : ℕ} (C : ∀ s, MPSTensor d (D s)) (b : BlockIndex S z) :
-    MPSTensor d (slotSize D b) :=
+def slotTensor {S : Finset ι} {z : ℕ} (C : ∀ s, MPTensor α (Fin (D s))) (b : BlockIndex S z) :
+    MPTensor α (Fin (slotSize D b)) :=
   fun i => blockOf D C i b
 
 variable [DecidableEq ι]
@@ -91,7 +96,7 @@ theorem blockProj_mulVec {S : Finset ι} {z : ℕ} (b : BlockIndex S z)
 
 namespace MultiBlockCompression
 
-variable {B : MPSTensor d DB} {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
+variable {B : MPTensor α (Fin DB)} {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))}
   (P : MultiBlockCompression B S C)
 
 /-- The block coordinates of a vector of the bond space. -/
@@ -102,14 +107,14 @@ theorem coord_apply (x : B.WordModule) : P.coord x = P.gauge (WordModule.toVec B
 
 /-- In block coordinates a one-letter word acts by the matrix of the letter in those
 coordinates. -/
-theorem coord_ofWord_smul (i : Fin d) (x : B.WordModule) :
-    P.coord ((ofWord [i] : WordAlgebra (Fin d)) • x) = conjMatrix P.gauge (B i) *ᵥ P.coord x := by
+theorem coord_ofWord_smul (i : α) (x : B.WordModule) :
+    P.coord ((ofWord [i] : WordAlgebra α) • x) = conjMatrix P.gauge (B i) *ᵥ P.coord x := by
   rw [coord_apply, coord_apply, asModuleEquiv_letter_smul, conjMatrix_apply,
     LinearMap.toMatrix'_mulVec, LinearEquiv.conj_apply_apply, Matrix.toLin'_apply',
     Matrix.mulVecLin_apply, LinearEquiv.symm_apply_apply]
 
 /-- The diagonal block of every one-site matrix at a slot is the prescribed one. -/
-theorem blockDiag'_conjMatrix (i : Fin d) (b : BlockIndex S P.z) :
+theorem blockDiag'_conjMatrix (i : α) (b : BlockIndex S P.z) :
     (conjMatrix P.gauge (B i)).blockDiag' b = blockOf D C i b := by
   rcases b with s | t
   · exact P.matched i s
@@ -128,7 +133,7 @@ theorem mem_leadingSpace {k : Fin (S.card + P.z + 1)} {u : BlockSpace D S P.z �
   Iff.rfl
 
 /-- Block upper triangular matrices preserve the leading coordinate subspaces. -/
-theorem mulVec_mem_leadingSpace (i : Fin d) {k : Fin (S.card + P.z + 1)}
+theorem mulVec_mem_leadingSpace (i : α) {k : Fin (S.card + P.z + 1)}
     {u : BlockSpace D S P.z → ℂ} (hu : u ∈ P.leadingSpace k) :
     conjMatrix P.gauge (B i) *ᵥ u ∈ P.leadingSpace k := by
   rw [mem_leadingSpace] at hu ⊢
@@ -143,7 +148,7 @@ theorem mulVec_mem_leadingSpace (i : Fin d) {k : Fin (S.card + P.z + 1)}
 is a labelled flag with an adapted basis*): `M_k = g⁻¹ E_k`, the vectors of the bond space whose
 block coordinates vanish on every slot at a position `≥ k`. It is invariant because the one-site
 matrices are block upper triangular in the block coordinates. -/
-noncomputable def flag (k : Fin (S.card + P.z + 1)) : Submodule (WordAlgebra (Fin d))
+noncomputable def flag (k : Fin (S.card + P.z + 1)) : Submodule (WordAlgebra α)
     B.WordModule :=
   WordAlgebra.submoduleOfLetterInvariant
     ((P.leadingSpace k).comap (P.coord : B.WordModule →ₗ[ℂ] (BlockSpace D S P.z → ℂ)))
@@ -204,13 +209,11 @@ theorem leftRow_mul_rightCol_of_ne {b b' : BlockIndex S P.z} (h : b ≠ b') :
 
 theorem leftRow_mulVec (b : BlockIndex S P.z) (v : Fin DB → ℂ) :
     P.leftRow b *ᵥ v = fun j => P.gauge v ⟨b, j⟩ := by
-  rw [leftRow, ← Matrix.mulVec_mulVec, gaugeMatrix, LinearMap.toMatrix'_mulVec,
-    LinearEquiv.coe_toLinearMap, blockProj_mulVec]
+  rw [leftRow, ← Matrix.mulVec_mulVec, gaugeMatrix_mulVec, blockProj_mulVec]
 
 theorem gauge_rightCol_mulVec (b : BlockIndex S P.z) (v : Fin (slotSize D b) → ℂ) :
     P.gauge (P.rightCol b *ᵥ v) = Matrix.blockEmbed (slotSize D) b *ᵥ v := by
-  rw [rightCol, ← Matrix.mulVec_mulVec, gaugeMatrixInv, LinearMap.toMatrix'_mulVec,
-    LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
+  rw [rightCol, ← Matrix.mulVec_mulVec, gaugeMatrixInv_mulVec, LinearEquiv.apply_symm_apply]
 
 /-- **The reading map vanishes on the previous step** (blueprint `lem:asym_uniq_maps`, *The
 compression maps in terms of the flag*, the assertions on `W_b`): `W_b` vanishes on `M_{k-1}`, where
@@ -246,7 +249,7 @@ theorem leftRow_surjOn (b : BlockIndex S P.z) :
 /-- **The reading map intertwines on the step of its slot** (blueprint `lem:asym_uniq_maps`, *The
 compression maps in terms of the flag*, the assertions on `W_b`): for `x ∈ M_k`, where `k` is the
 position of `b`, `W_b B^i x = C_b^i W_b x`. -/
-theorem leftRow_mulVec_mulVec_of_mem {b : BlockIndex S P.z} (i : Fin d) {x : B.WordModule}
+theorem leftRow_mulVec_mulVec_of_mem {b : BlockIndex S P.z} (i : α) {x : B.WordModule}
     (hx : x ∈ P.flag (P.ord b).succ) :
     P.leftRow b *ᵥ (B i *ᵥ WordModule.toVec B x) =
       blockOf D C i b *ᵥ (P.leftRow b *ᵥ WordModule.toVec B x) := by
@@ -270,7 +273,7 @@ theorem leftRow_mulVec_mulVec_of_mem {b : BlockIndex S P.z} (i : Fin d) {x : B.W
 /-- The reading map of a slot on the step of its slot, as a map of word-algebra modules into
 the word module of the diagonal block of the slot. -/
 noncomputable def readStep (b : BlockIndex S P.z) :
-    P.flag (P.ord b).succ →ₗ[WordAlgebra (Fin d)] (slotTensor C b).WordModule :=
+    P.flag (P.ord b).succ →ₗ[WordAlgebra α] (slotTensor C b).WordModule :=
   WordAlgebra.linearMapOfLetter
     { toFun := fun x : P.flag (P.ord b).succ => (WordModule.toVec (slotTensor C b)).symm
         (P.leftRow b *ᵥ WordModule.toVec B (x : B.WordModule))
@@ -320,7 +323,7 @@ compression is a labelled flag with an adapted basis*): `M_k / M_{k-1}` is isomo
 word-algebra module, to the word module of the diagonal block of the slot at position `k`, through
 the reading map of that slot. -/
 noncomputable def stepEquiv (b : BlockIndex S P.z) :
-    Submodule.subquot (P.flag (P.ord b).castSucc) (P.flag (P.ord b).succ) ≃ₗ[WordAlgebra (Fin d)]
+    Submodule.subquot (P.flag (P.ord b).castSucc) (P.flag (P.ord b).succ) ≃ₗ[WordAlgebra α]
       (slotTensor C b).WordModule :=
   (Submodule.quotEquivOfEq _ _ (P.ker_readStep b).symm).trans
     ((P.readStep b).quotKerEquivOfSurjective (P.readStep_surjective b))
@@ -360,9 +363,9 @@ end MultiBlockCompression
 
 namespace FlagData
 
-variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
-  [IsScalarTower ℂ (WordAlgebra (Fin d)) M] [FiniteDimensional ℂ M] {S : Finset ι}
-  {C : ∀ s, MPSTensor d (D s)}
+variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra α) M]
+  [IsScalarTower ℂ (WordAlgebra α) M] [FiniteDimensional ℂ M] {S : Finset ι}
+  {C : ∀ s, MPTensor α (Fin (D s))}
 
 omit [DecidableEq ι] in
 /-- A member of a labelled invariant flag consists of the vectors whose flag-adapted coordinates
@@ -403,7 +406,7 @@ end FlagData
 
 namespace FlagData
 
-variable {M : Type*} {S : Finset ι} {C : ∀ s, MPSTensor d (D s)} {B : MPSTensor d DB}
+variable {M : Type*} {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))} {B : MPTensor α (Fin DB)}
 
 /-- **The flag of the compression of a labelled invariant flag is that flag** (blueprint
 `prop:asym_uniq_dictionary`, *A compression is a labelled flag with an adapted basis*, converse

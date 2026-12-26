@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
 
 /-!
 # Residual blocks on anchored finite chains
@@ -26,7 +27,11 @@ of finite-chain conjugations or the QCA property.
 * arXiv:1606.00608, Appendix C.4, lines 1952--2017.
 -/
 
+@[expose] public section
+
 namespace SpinChain
+
+open SpinSystem
 
 /-- Number of sites from `a` to the next globally aligned block boundary. -/
 def nextBlockPrefix (a : ℤ) (L : ℕ) : ℕ := ((-a) % (L : ℤ)).toNat

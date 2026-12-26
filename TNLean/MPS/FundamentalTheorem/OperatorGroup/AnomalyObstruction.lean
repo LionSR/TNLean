@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
 # An anomalous group of matrix product operators has no invariant normal state
@@ -21,6 +24,8 @@ be a multiplicative three-coboundary.
 * arXiv:2502.20257, `main.tex` line 1545 and lines 1875--1925 (`eq:defL`, `eq:omega_and_Ls`).
 * arXiv:2203.12563, `REsubmission.tex` line 738 and `sec:PBC`, lines 994--1129.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -121,12 +126,6 @@ theorem exists_isReduction_actV (g h : G) : ∃ W, MPTensor.IsReduction
     (actTensor (mulTensor (F.tensor g) (F.tensor h)) A) A (ad.actV g h) W :=
   ⟨_, (((ad.isReduction h).actTensor_idKron (F.tensor g)).trans
     (ad.isReduction g)).actTensor_assoc_left⟩
-
-/-- Fusing `g` with `h` and then acting with `gh` gives a reduction of `(O_g O_h) · A` onto `A`
-with left boundary `fuseV g h`. -/
-theorem exists_isReduction_fuseV (g h : G) : ∃ W, MPTensor.IsReduction
-    (actTensor (mulTensor (F.tensor g) (F.tensor h)) A) A (ad.fuseV fd g h) W := by
-  simpa only [toBlockActionData_fuseV] using ad.toBlockActionData.exists_isReduction_fuseV fd g h ()
 
 end ActionData
 

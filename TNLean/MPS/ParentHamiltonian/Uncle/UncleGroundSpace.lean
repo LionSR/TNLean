@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryIntersection
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleKernelConditions
-import Mathlib.Algebra.Group.Fin.Basic
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpaceInclusion
 
 /-!
 # The actual periodic uncle Hamiltonian ground space
@@ -21,6 +24,8 @@ The finite periodic length is at least two. Only the source's full
 injective-perturbation condition is assumed; no intersection, closure or
 kernel equality is supplied as an extra hypothesis.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -88,8 +93,7 @@ theorem hamiltonian_uncleInteraction_apply_eq_zero_iff_boundary_windows
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
-    {N : ℕ} (hN : 2 ≤ N) (ψ : NSiteSpace α N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) (ψ : NSiteSpace α N) :
     Matrix.toEuclideanLin (translationInvariant N (uncleInteraction A B R L)).hamiltonian
         ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ) = 0 ↔
       ∀ (i : Fin N) (τ : Fin N → α),
@@ -120,7 +124,6 @@ theorem mem_uncleBoundarySpace_of_cyclic_windows [Finite α]
       exact isEmptyElim (σ ⟨0, by omega⟩)
     rw [hψ]
     exact Submodule.zero_mem _
-  have : Nonempty α := not_isEmpty_iff.mp hd
   apply contiguous_mem_of_restriction_intersection_submodules
     (uncleBoundarySpace A B R L) (by omega : 0 < 2) hN
   · intro M hM

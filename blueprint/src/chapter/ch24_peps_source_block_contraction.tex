@@ -7,12 +7,16 @@ source and physical input coordinates, following
 \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS},
 \texttt{04-compression.tex}, lines 383--468.
 
-% The operators below come from the specified allowed compositions.
-% Constructing the affected and exterior compositions from circuit chronology,
-% and deriving the corrected-subset error estimate, remain separate obligations.
-% Individual prepared-matrix contraction bounds are not used to infer a
-% contraction bound on their combined matrix.
-
+\begin{tntensors}
+    \tndeclare{L}{block, blue, tall=3, left, right*3}
+    \tndeclare{M^\dagger}{block, orange, tall=3, left*3, right}
+    \tndeclare{X_1,X_2,X_3}{matrix, green}
+    \tndeclare{T}{block, blue, wide=2, up, down*2}
+    \tndeclare{\psi}{state, gray}
+    \tndeclare{A_p,A_q}{block, blue, wide=2, up*2, down}
+    \tndeclare{B_p^\dagger,B_q^\dagger}{block, blue, wide=2, up, down*2}
+    \tndeclare{X_p,X_q}{block, green, wide=2, up, down}
+\end{tntensors}
 \begin{definition}[Bases of source and input registers]
     \label{def:peps_source_slot_basis}
     \lean{QuantumCircuit.Party.SourceInventory.slotColumnEquiv}
@@ -55,11 +59,9 @@ source and physical input coordinates, following
     \leanok
     \uses{def:peps_source_slot_basis}
     For $\psi\in\mathcal H$, define $A_{T,\psi}\in\C^{M\times\mathcal A}$ by
-    \begin{align}
-        A_{T,\psi}(k,a)
-         & =\langle g_k,T(s_a\otimes\psi)\rangle.
-        \label{eq:peps_pure_source_matrix}
-    \end{align}
+    \begin{tnmath}
+        \[ A_{T,\psi}(k,a)=\langle g_k,T(s_a\otimes\psi)\rangle = \tn[up=k,down=a]{ T & \\ | & \psi }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Pure-input prepared density coefficients]
@@ -103,47 +105,25 @@ product (Definition~\ref{def:finite_kronecker_product}):
     $L\in\C^{\mathcal R\times\mathcal A_K}$,
     $M\in\C^{\mathcal T\times\mathcal A_K}$, $X_e\in\C^{K_e\times K_e}$, and
     $H(\alpha,\beta)=L(:,\alpha)M(:,\beta)^\dagger$, the contraction
-    (\ref{eq:peps_source_contraction}) satisfies
-    \begin{align}
-        \mathcal C_H(X) & =L\mathcal X M^\dagger.
-        \label{eq:peps_source_column_contraction}
-    \end{align}
+    (\ref{eq:peps_source_contraction}) satisfies, drawn for three source positions,
+    \begin{tnmath}
+        \[ \mathcal C_H(X) =L\mathcal X M^\dagger= \tn{ L & X_1 & M^\dagger \\ & X_2 & \\ & X_3 & }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:finite_kronecker_product}
     By (\ref{eq:peps_product_source_matrix}), the $(r,s)$ entry of
     $\mathcal C_H(X)$ is
-    \begin{align}
+    \begin{align*}
         \sum_{\alpha,\beta}
         L(r,\alpha)\overline{M(s,\beta)}
         \prod_e X_e(\alpha_e,\beta_e)
          & =\sum_{\beta,\alpha}
         L(r,\alpha)\mathcal X(\alpha,\beta)
         \overline{M(s,\beta)}
-        =(L\mathcal X M^\dagger)(r,s).\notag
-    \end{align}
-\end{proof}
-
-\begin{lemma}[Contraction on a prescribed pure input]
-    \label{thm:peps_pure_source_contraction}
-    \lean{QuantumCircuit.Party.Word.sourceContraction_preparedDensityCoefficient_pure_eq_mul}
-    \leanok
-    \uses{def:peps_pure_source_matrix,def:peps_prepared_density_coefficient,def:finite_kronecker_product}
-    In the bases of Definition~\ref{def:peps_source_slot_basis} with
-    $K_e=I_e\times J_e$, for any $X_e\in\C^{K_e\times K_e}$, $\psi\in\mathcal H$,
-    and $H(\alpha,\beta)=K_T(\alpha)|\psi\rangle\langle\psi|K_{T'}(\beta)^\dagger$,
-    \begin{align}
-        \mathcal C_H(X)
-         & =A_{T,\psi}\mathcal X A_{T',\psi}^\dagger.
-        \label{eq:peps_pure_source_contraction}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_pure_source_density_coefficient,thm:peps_source_column_contraction}
-    Substitute (\ref{eq:peps_pure_source_density_coefficient}) into $H(\alpha,\beta)$
-    and apply (\ref{eq:peps_source_column_contraction}).
+        =(L\mathcal X M^\dagger)(r,s).
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Mixed products of party matrices]
@@ -169,11 +149,11 @@ product (Definition~\ref{def:finite_kronecker_product}):
     Multiplicativity of complex conjugation gives
     $(\bigotimes_p B_p)^\dagger=\bigotimes_p B_p^\dagger$, and applying
     Lemma~\ref{thm:peps_dependent_product_calculus} twice gives
-    \begin{align}
+    \begin{align*}
         \left(\bigotimes_p A_p\right)\left(\bigotimes_p X_p\right)\left(\bigotimes_p B_p\right)^\dagger
          & =\left(\bigotimes_p(A_pX_p)\right)\left(\bigotimes_p B_p^\dagger\right)
-        =\bigotimes_p(A_pX_pB_p^\dagger).\notag
-    \end{align}
+        =\bigotimes_p(A_pX_pB_p^\dagger).
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Tracing the private coordinates at each party]
@@ -191,18 +171,21 @@ product (Definition~\ref{def:finite_kronecker_product}):
     \end{align}
     For $O_p=H_p\times D_p$ in (\ref{eq:peps_party_product_conjugation}),
     $\tr_{\prod_pD_p}\bigl((\bigotimes_p A_p)(\bigotimes_p X_p)(\bigotimes_p B_p)^\dagger\bigr)
-        =\bigotimes_p\tr_{D_p}(A_pX_pB_p^\dagger)$.
+        =\bigotimes_p\tr_{D_p}(A_pX_pB_p^\dagger)$: for two parties both sides are
+    \begin{tnmath}
+        \[ \tn[trace=y_{1,4}, up={H_p,H_q},down={H_p,H_q}]{ A_p & & A_q & \\ X_p & & X_q & \\ B_p^\dagger & & B_q^\dagger & }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_party_product_conjugation}
     By finite distributivity, the $(a,b)$ entry of the left-hand side of
     (\ref{eq:peps_party_product_partial_trace}) is
-    \begin{align}
+    \begin{align*}
         \sum_{(z_p)_p}\prod_p M_p((a_p,z_p),(b_p,z_p))
          & =\prod_p\sum_{z_p\in D_p}
-        M_p((a_p,z_p),(b_p,z_p)),\notag
-    \end{align}
+        M_p((a_p,z_p),(b_p,z_p)),
+    \end{align*}
     and combining (\ref{eq:peps_party_product_conjugation}) with
     (\ref{eq:peps_party_product_partial_trace}) gives the mixed-product trace.
 \end{proof}
@@ -214,11 +197,10 @@ product (Definition~\ref{def:finite_kronecker_product}):
     \uses{def:peps_dependent_physical_product}
     For finite $P$, $p_0\in P$, rectangular matrices $M_p$, and $\mu\in\C$,
     setting $c_{p_0}=\mu$ and $c_p=1$ for $p\neq p_0$ gives
-    \begin{align}
+    \begin{align*}
         \bigotimes_p(c_pM_p)
          & =\mu\bigotimes_pM_p.
-        \label{eq:peps_party_product_scalar}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -395,11 +377,10 @@ product (Definition~\ref{def:finite_kronecker_product}):
     For any index sets $I,J$ and $F:([r]\to[k])\to\C^{I\times J}$, reindexing
     the sample sum in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}
     gives
-    \begin{align}
+    \begin{align*}
         \sum_{j:[r]\to[k]}F(j)
          & =\sum_{j:\mathcal S\to[k]}F(T^{-1}j).
-        \label{eq:peps_source_sample_assignment_sum}
-    \end{align}
+    \end{align*}
     % Source: 04-compression.tex, lines 568--579.
 \end{lemma}
 
@@ -443,10 +424,9 @@ product (Definition~\ref{def:finite_kronecker_product}):
     In the notation of Lemma~\ref{thm:peps_original_source_sample_count}, for
     every $k\in\mathbb N$ (with $0^{-1}=0$ in $\C$), the averaging factor in
     \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS} factors as
-    \begin{align}
+    \begin{align*}
         (k^{-1})^N & =\prod_{g\in G}(k^{-1})^{|\mathcal E(C_g)|}.
-        \label{eq:peps_original_source_sample_averaging}
-    \end{align}
+    \end{align*}
     % Source: 04-compression.tex, lines 568--588.
 \end{lemma}
 

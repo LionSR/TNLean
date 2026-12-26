@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.BoundarySDP.ErrorBudgets
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
 
 /-!
 # Density repair and the LVV numerical error budget
@@ -13,7 +15,9 @@ This is part of the finite-precision analysis of the boundary optimization in
 Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 -/
 
-open Matrix BoundarySDP
+@[expose] public section
+
+open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
@@ -52,7 +56,7 @@ theorem fullyApproxSDP_errors_with_coordinate_fit_lvv_margin
   simpa only [add_assoc] using
     fullyApproxSDP_errors_fit_lvv_margin hL hκ hε hεb hδω
 
-/-- Splitting the former boundary-equation precision target equally between solver
+/-- Splitting the boundary-equation precision target equally between solver
 residual and coordinate-map approximation gives explicit independent targets for all
 five losses. -/
 theorem fullyApproxSDP_errors_with_coordinate_fit_lvv_margin_of_split

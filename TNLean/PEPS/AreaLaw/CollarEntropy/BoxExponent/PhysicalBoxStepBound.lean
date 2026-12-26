@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.PhysicalBoxBootstrap
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.PhysicalBoxBootstrap
 import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapIterateBound
 
 /-!
@@ -34,12 +36,15 @@ constants they produce.
 OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, proof of Proposition 9.5, `prop:small-box`,
 `08-scanner.tex`, lines 681–805; the recursion is `eq:round` of
-`docs/notes/arealaw2d_explicit_constant.tex`.
+`gapped-2d-notes/arealaw2d_explicit_constant.tex`.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 open ManyBody (latticeTruncationRadiusConstant)
+open TensorPower.ReplicaTransport
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -95,23 +100,24 @@ theorem weakRectangleSourceEntropyCoefficient_eq_mul (b Cbox : ℝ) :
 `C_δ(C) = roughSelectedDensityCoefficient q C_e C₁ C_t` at the rectangle input coefficient
 `C_e` of the safe-box constant `C`, the charge constant `C₁ = 3 · 2^(2R(R+1))` and the
 transport logarithmic coefficient `C_t`. -/
-noncomputable def boxStepScale (q R : ℕ) (Ctr Cent eent Cen een : ℝ) : ℝ :=
+noncomputable def boxStepScale (q R : ℕ) (Ctr : ℝ) : ℝ :=
   128 + 2 * roughSelectedDensityCoefficient q
     (weakRectangleSourceEntropyCoefficient (Exponents.boxError : ℝ) 1)
     (3 * ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ))
-    (transportLogCoefficient q Ctr Cent eent Cen een)
+    (transportCapCoefficient q Ctr)
 
 /-- The argument of the principal energy threshold of one round grows at most linearly in the
 safe-box constant: it is at most `boxStepScale (1 + C)`. -/
 theorem max_two_mul_roughSelectedDensityCoefficient_le {q : ℕ} (hq : 1 ≤ q) (R : ℕ)
-    (Ctr Cent eent Cen een : ℝ) {C : ℝ} (hC : 0 ≤ C) :
+    (Ctr : ℝ) {C : ℝ} (hC : 0 ≤ C) :
     max (4 * 32) (2 * roughSelectedDensityCoefficient q
         (weakRectangleSourceEntropyCoefficient (Exponents.boxError : ℝ) C)
         (3 * ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ))
-        (transportLogCoefficient q Ctr Cent eent Cen een)) ≤
-      boxStepScale q R Ctr Cent eent Cen een * (1 + C) := by
+        (transportCapCoefficient q Ctr)) ≤
+      boxStepScale q R Ctr * (1 + C) := by
   have hlq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  have ht := transportLogCoefficient_nonneg hq Ctr Cent eent Cen een
+  have ht := transportLogCoefficient_nonneg hq Ctr transportEntropyConst
+    transportEntropyExponent transportEnergyConst transportEnergyExponent
   have hw := weakRectangleSourceEntropyCoefficient_nonneg
     (by norm_num [Exponents.boxError] : (0 : ℝ) < Exponents.boxError) zero_le_one
   have hm : (0 : ℝ) ≤ 3 * ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) := by positivity
@@ -119,11 +125,11 @@ theorem max_two_mul_roughSelectedDensityCoefficient_le {q : ℕ} (hq : 1 ≤ q) 
   rw [weakRectangleSourceEntropyCoefficient_eq_mul _ C]
   have hP : 0 ≤ (3 * ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) + 1) *
       (6 * weakRectangleSourceEntropyCoefficient (Exponents.boxError : ℝ) 1 + 13 +
-        6 * Real.log q + 2 * transportLogCoefficient q Ctr Cent eent Cen een) :=
+        6 * Real.log q + 2 * transportCapCoefficient q Ctr) :=
     mul_nonneg (by linarith) (by linarith)
   have hD : 0 ≤ (3 * ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) + 1) *
       (6 * weakRectangleSourceEntropyCoefficient (Exponents.boxError : ℝ) 1 +
-        C * (13 + 6 * Real.log q + 2 * transportLogCoefficient q Ctr Cent eent Cen een)) :=
+        C * (13 + 6 * Real.log q + 2 * transportCapCoefficient q Ctr)) :=
     mul_nonneg (by linarith) (add_nonneg (by linarith) (mul_nonneg hC (by linarith)))
   exact max_le (by linarith [mul_nonneg hP hC]) (by linarith [mul_nonneg hP hC])
 
@@ -135,14 +141,14 @@ theorem max_le_max_add {a b a' b' t : ℕ} (ha : a ≤ a' + t) (hb : b ≤ b' + 
 /-- The threshold of one round exceeds its value at the safe-box constant `0` by at most the
 principal energy entry, the only entry that depends on the safe-box constant. -/
 theorem boxImprovementThreshold_le_add (q R : ℕ) {e₀ : ℝ} (he₀ : 0 < e₀) (he₀₁ : e₀ < 1)
-    (J Δ Ctr ct Cent eent Cen een Cbox : ℝ) :
-    boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een Cbox ≤
-      boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een 0 +
+    (J Δ Ctr Cbox : ℝ) :
+    boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr Cbox ≤
+      boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr 0 +
         Real.natRpowThreshold (BootstrapParameters.nu e₀)
           (max (4 * 32) (2 * roughSelectedDensityCoefficient q
             (weakRectangleSourceEntropyCoefficient (Exponents.boxError : ℝ) Cbox)
             (3 * ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ))
-            (transportLogCoefficient q Ctr Cent eent Cen een))) := by
+            (transportCapCoefficient q Ctr))) := by
   simp only [boxImprovementThreshold, CollarScan.sourceBootstrapEntropyThreshold,
     bootstrapPrincipalEnergyThreshold]
   repeat' first
@@ -190,31 +196,31 @@ theorem bootstrapRestoredBudgetCoefficient_weak_one_nonneg {q : ℕ} (hq : 1 ≤
 rough-budget coefficient at the safe-box constant `1`, `N(0)` is the round threshold at the
 safe-box constant `0`, `α = boxStepScale` and `k = boxStepExponent e₀`. -/
 noncomputable def boxStepPrefactor (q R : ℕ) {e₀ : ℝ} (he₀ : 0 < e₀) (he₀₁ : e₀ < 1)
-    (J Δ Ctr ct Cent eent Cen een : ℝ) : ℝ :=
+    (J Δ Ctr : ℝ) : ℝ :=
   576 * bootstrapRestoredBudgetCoefficient q
       (weakRectangleSourceEntropyCoefficient (Exponents.boxError : ℝ) 1) +
-    ((boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een 0 : ℝ) + 2) ^ 2 *
-      boxStepScale q R Ctr Cent eent Cen een ^ (2 * boxStepExponent e₀) * Real.log q +
+    ((boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr 0 : ℝ) + 2) ^ 2 *
+      boxStepScale q R Ctr ^ (2 * boxStepExponent e₀) * Real.log q +
     1 + Real.log q
 
 /-- The scale of one round is at least `128`. -/
-theorem le_boxStepScale {q : ℕ} (hq : 1 ≤ q) (R : ℕ) (Ctr Cent eent Cen een : ℝ) :
-    128 ≤ boxStepScale q R Ctr Cent eent Cen een := by
+theorem le_boxStepScale {q : ℕ} (hq : 1 ≤ q) (R : ℕ) (Ctr : ℝ) :
+    128 ≤ boxStepScale q R Ctr := by
   have := (le_max_left _ _).trans
-    (max_two_mul_roughSelectedDensityCoefficient_le hq R Ctr Cent eent Cen een le_rfl)
+    (max_two_mul_roughSelectedDensityCoefficient_le hq R Ctr le_rfl)
   norm_num at this
   linarith
 
 /-- The prefactor of one round is at least one. -/
 theorem one_le_boxStepPrefactor {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {e₀ : ℝ} (he₀ : 0 < e₀)
-    (he₀₁ : e₀ < 1) (J Δ Ctr ct Cent eent Cen een : ℝ) :
-    1 ≤ boxStepPrefactor q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een := by
+    (he₀₁ : e₀ < 1) (J Δ Ctr : ℝ) :
+    1 ≤ boxStepPrefactor q R he₀ he₀₁ J Δ Ctr := by
   have hlq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
   have hβ := bootstrapRestoredBudgetCoefficient_weak_one_nonneg hq
-  have hα : 0 ≤ boxStepScale q R Ctr Cent eent Cen een := by
-    linarith [le_boxStepScale hq R Ctr Cent eent Cen een]
-  have h2 : 0 ≤ ((boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een 0 : ℝ) +
-      2) ^ 2 * boxStepScale q R Ctr Cent eent Cen een ^ (2 * boxStepExponent e₀) * Real.log q :=
+  have hα : 0 ≤ boxStepScale q R Ctr := by
+    linarith [le_boxStepScale hq R Ctr]
+  have h2 : 0 ≤ ((boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr 0 : ℝ) +
+      2) ^ 2 * boxStepScale q R Ctr ^ (2 * boxStepExponent e₀) * Real.log q :=
     mul_nonneg (mul_nonneg (sq_nonneg _) (pow_nonneg hα _)) hlq
   unfold boxStepPrefactor
   linarith
@@ -222,44 +228,44 @@ theorem one_le_boxStepPrefactor {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {e₀ : ℝ} 
 /-- **One physical bootstrap round is at most a power.** For `q ≥ 1` and every safe-box
 constant `C ≥ 0`, one round of the physical bootstrap recursion sends `C` to at most
 `boxStepPrefactor (1 + C)^(2 boxStepExponent e₀)`. Source: the recursion `eq:round` of
-`docs/notes/arealaw2d_explicit_constant.tex`, from the proof of Proposition 9.5,
+`gapped-2d-notes/arealaw2d_explicit_constant.tex`, from the proof of Proposition 9.5,
 `08-scanner.tex`, lines 693–803. -/
 theorem boxBootstrapStep_le_boxStepPrefactor {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {e₀ : ℝ}
-    (he₀ : 0 < e₀) (he₀₁ : e₀ < 1) (J Δ Ctr ct Cent eent Cen een : ℝ) {C : ℝ} (hC : 0 ≤ C) :
+    (he₀ : 0 < e₀) (he₀₁ : e₀ < 1) (J Δ Ctr : ℝ) {C : ℝ} (hC : 0 ≤ C) :
     boxBootstrapStep (Real.log q)
-        (boxImprovementConstant q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een) (fun _ ↦ 1) C ≤
-      boxStepPrefactor q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een *
+        (boxImprovementConstant q R he₀ he₀₁ J Δ Ctr) (fun _ ↦ 1) C ≤
+      boxStepPrefactor q R he₀ he₀₁ J Δ Ctr *
         (1 + C) ^ (2 * boxStepExponent e₀) := by
   have hlq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
   have hk := one_le_boxStepExponent he₀₁
-  have hscale := max_two_mul_roughSelectedDensityCoefficient_le hq R Ctr Cent eent Cen een hC
-  have hz : 1 ≤ boxStepScale q R Ctr Cent eent Cen een * (1 + C) :=
+  have hscale := max_two_mul_roughSelectedDensityCoefficient_le hq R Ctr hC
+  have hz : 1 ≤ boxStepScale q R Ctr * (1 + C) :=
     le_trans (by norm_num) ((le_max_left _ _).trans hscale)
   have hT := natRpowThreshold_le_pow_add_one (nu_pos_of_lt_one he₀₁) hz hscale
-  have hN : (boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een C : ℝ) ≤
-      (boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een 0 : ℝ) +
+  have hN : (boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr C : ℝ) ≤
+      (boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr 0 : ℝ) +
         Real.natRpowThreshold (BootstrapParameters.nu e₀)
           (max (4 * 32) (2 * roughSelectedDensityCoefficient q
             (weakRectangleSourceEntropyCoefficient (Exponents.boxError : ℝ) C)
             (3 * ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ))
-            (transportLogCoefficient q Ctr Cent eent Cen een))) := by
-    exact_mod_cast boxImprovementThreshold_le_add q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een C
-  have hy : 1 ≤ (boxStepScale q R Ctr Cent eent Cen een * (1 + C)) ^ boxStepExponent e₀ :=
+            (transportCapCoefficient q Ctr))) := by
+    exact_mod_cast boxImprovementThreshold_le_add q R he₀ he₀₁ J Δ Ctr C
+  have hy : 1 ≤ (boxStepScale q R Ctr * (1 + C)) ^ boxStepExponent e₀ :=
     one_le_pow₀ hz
-  have hN0 : (0 : ℝ) ≤ boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een 0 :=
+  have hN0 : (0 : ℝ) ≤ boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr 0 :=
     Nat.cast_nonneg _
-  have hN' : (boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een C : ℝ) ≤
-      ((boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een 0 : ℝ) + 2) *
-        (boxStepScale q R Ctr Cent eent Cen een * (1 + C)) ^ boxStepExponent e₀ := by
+  have hN' : (boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr C : ℝ) ≤
+      ((boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr 0 : ℝ) + 2) *
+        (boxStepScale q R Ctr * (1 + C)) ^ boxStepExponent e₀ := by
     have hNT := hN.trans (add_le_add le_rfl hT)
     unfold boxStepExponent at hy ⊢
     linarith [mul_le_mul_of_nonneg_left hy hN0]
-  have hN2 : (boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een C : ℝ) ^ 2 ≤
-      ((boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een 0 : ℝ) + 2) ^ 2 *
-        boxStepScale q R Ctr Cent eent Cen een ^ (2 * boxStepExponent e₀) *
+  have hN2 : (boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr C : ℝ) ^ 2 ≤
+      ((boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr 0 : ℝ) + 2) ^ 2 *
+        boxStepScale q R Ctr ^ (2 * boxStepExponent e₀) *
           (1 + C) ^ (2 * boxStepExponent e₀) := by
-    calc _ ≤ (((boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een 0 : ℝ) + 2) *
-          (boxStepScale q R Ctr Cent eent Cen een * (1 + C)) ^ boxStepExponent e₀) ^ 2 :=
+    calc _ ≤ (((boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr 0 : ℝ) + 2) *
+          (boxStepScale q R Ctr * (1 + C)) ^ boxStepExponent e₀) ^ 2 :=
           pow_le_pow_left₀ (Nat.cast_nonneg _) hN' 2
       _ = _ := by rw [mul_pow, ← pow_mul, mul_comm (boxStepExponent e₀) 2, mul_pow, mul_assoc]
   have h1C : 1 ≤ 1 + C := by linarith
@@ -286,17 +292,17 @@ safe-box constant `physicalBoxBootstrapConstant` of Proposition 9.5 is at most
 `((A + 1)(1 + C₀))^((4k)^M)` with `A = boxStepPrefactor` and `k = boxStepExponent e₀`.
 Source: proof of Proposition 9.5, `08-scanner.tex`, lines 788–803. -/
 theorem physicalBoxBootstrapConstant_le_pow_pow {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {e₀ : ℝ}
-    (he₀ : 0 < e₀) (he₀₁ : e₀ < 1) (J Δ Ctr ct Cent eent Cen een : ℝ) {C₀ : ℝ} (hC₀ : 0 ≤ C₀)
+    (he₀ : 0 < e₀) (he₀₁ : e₀ < 1) (J Δ Ctr : ℝ) {C₀ : ℝ} (hC₀ : 0 ≤ C₀)
     {M : ℕ}
     (hM : boxBootstrapRounds e₀ (Exponents.boxError : ℝ) (BootstrapParameters.ell e₀) ≤ M) :
-    physicalBoxBootstrapConstant q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een C₀ ≤
-      ((boxStepPrefactor q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een + 1) * (1 + C₀)) ^
+    physicalBoxBootstrapConstant q R he₀ he₀₁ J Δ Ctr C₀ ≤
+      ((boxStepPrefactor q R he₀ he₀₁ J Δ Ctr + 1) * (1 + C₀)) ^
         ((2 * (2 * boxStepExponent e₀)) ^ M) :=
   boxBootstrapConstant_le_pow_pow (Real.log_nonneg (by exact_mod_cast hq)) hC₀
-    (fun _ hC ↦ (boxImprovementConstant_pos hq R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een hC).le)
-    (one_le_boxStepPrefactor hq R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een)
+    (fun _ hC ↦ (boxImprovementConstant_pos hq R he₀ he₀₁ J Δ Ctr hC).le)
+    (one_le_boxStepPrefactor hq R he₀ he₀₁ J Δ Ctr)
     (by have := one_le_boxStepExponent he₀₁; omega)
-    (fun _ hC ↦ boxBootstrapStep_le_boxStepPrefactor hq R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een hC)
+    (fun _ hC ↦ boxBootstrapStep_le_boxStepPrefactor hq R he₀ he₀₁ J Δ Ctr hC)
     hM
 
 /-- **A closed-form bound for the named safe-box constant.** For `q ≥ 1`, `J ≥ 0`, `Δ > 0` and
@@ -307,16 +313,16 @@ the named safe-box constant `physicalBoxConstantExplicit` is at most
 and `k = boxStepExponent e₀`. Source: proof of Proposition 9.5, `08-scanner.tex`,
 lines 681–805. -/
 theorem physicalBoxConstantExplicit_le_pow_pow (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J)
-    (hΔ : 0 < Δ) (ct Cent eent Cen een : ℝ) {M : ℕ}
+    (hΔ : 0 < Δ) {M : ℕ}
     (hM : boxBootstrapRounds (initialBoxExponent q R J Δ) (Exponents.boxError : ℝ)
       (BootstrapParameters.ell (initialBoxExponent q R J Δ)) ≤ M) :
-    physicalBoxConstantExplicit q R J Δ ct Cent eent Cen een ≤
+    physicalBoxConstantExplicit q R J Δ ≤
       ((boxStepPrefactor q R (initialBoxExponent_pos_and_lt_one q R J Δ).1
           (initialBoxExponent_pos_and_lt_one q R J Δ).2 J Δ
-          (latticeTruncationRadiusConstant R J Δ 2) ct Cent eent Cen een + 1) *
+          (latticeTruncationRadiusConstant R J Δ 2) + 1) *
         (1 + initialBoxConstantExplicit q R J Δ)) ^
         ((2 * (2 * boxStepExponent (initialBoxExponent q R J Δ))) ^ M) :=
-  physicalBoxBootstrapConstant_le_pow_pow hq R _ _ J Δ _ ct Cent eent Cen een
+  physicalBoxBootstrapConstant_le_pow_pow hq R _ _ J Δ _
     (initialBoxConstantExplicit_nonneg q R hq hJ hΔ) hM
 
 end TNLean.PEPS.AreaLaw.Scan

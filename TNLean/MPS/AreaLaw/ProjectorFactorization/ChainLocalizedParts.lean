@@ -3,21 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Chain.CutCommutators
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Sites.Twirl
+module
+
+public import QICLean.ManyBody.Hamiltonian.Chain.CutCommutators
+public import QICLean.ManyBody.Hamiltonian.InteractionPicture
 import QICLean.Analysis.Real.ExplicitThresholds
 import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
-import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-import QICLean.ManyBody.Hamiltonian.InteractionPicture
-import QICLean.ManyBody.Dynamics.GraphLocalization
-import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import QICLean.ManyBody.Hamiltonian.Chain.ThreeWaySplitting
+import QICLean.ManyBody.Dynamics.GraphLocalization
 
 /-!
 # The localized filtered parts of a chain Hamiltonian
@@ -102,6 +99,8 @@ for the
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4, `law16.tex`, lines 246–267 (Lemma 1) and 881–901.
 -/
+
+@[expose] public section
 
 section
 
@@ -319,34 +318,34 @@ Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828. -/
 theorem isHermitian_partialHamiltonian_cutLeftSupports_localized
     (h : ChainInteraction L q R)
     (hh : ∀ X, (h.term X).IsHermitian)
-    [NeZero q] (j m : ℕ) (q' ΔE : ℝ) (K : Finset (Fin L)) :
+    (j m : ℕ) (q' ΔE : ℝ) (K : Finset (Fin L)) :
     (h.partialHamiltonian (cutLeftSupports L R j m) + regionExpectation K
       (gaussianFilteredTerm q' ΔE h.hamiltonian (h.partialHamiltonian (cutLeftSupports L R j m)) -
         h.partialHamiltonian (cutLeftSupports L R j m))).IsHermitian :=
   isHermitian_localized q' ΔE (ManyBody.Interaction.isHermitian_hamiltonian hh)
-      (ManyBody.Interaction.isHermitian_partialHamiltonian fun X _ ↦ hh X) K
+      (ManyBody.LocalInteraction.isHermitian_partialHamiltonian fun X _ ↦ hh X) K
 
 /-- The localized right part `M_R` is Hermitian.
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828. -/
 theorem isHermitian_partialHamiltonian_cutRightSupports_localized
     (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
-    [NeZero q] (j m : ℕ) (q' ΔE : ℝ) (K : Finset (Fin L)) :
+    (j m : ℕ) (q' ΔE : ℝ) (K : Finset (Fin L)) :
     (h.partialHamiltonian (cutRightSupports L R j m) + regionExpectation K
       (gaussianFilteredTerm q' ΔE h.hamiltonian (h.partialHamiltonian (cutRightSupports L R j m)) -
         h.partialHamiltonian (cutRightSupports L R j m))).IsHermitian :=
   isHermitian_localized q' ΔE (ManyBody.Interaction.isHermitian_hamiltonian hh)
-      (ManyBody.Interaction.isHermitian_partialHamiltonian fun X _ ↦ hh X) K
+      (ManyBody.LocalInteraction.isHermitian_partialHamiltonian fun X _ ↦ hh X) K
 
 /-- The localized buffer part `M_B` is Hermitian.
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828. -/
 theorem isHermitian_partialHamiltonian_cutBufferSupports_localized
     (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
-    [NeZero q] (j m : ℕ) (q' ΔE : ℝ) (K : Finset (Fin L)) :
+    (j m : ℕ) (q' ΔE : ℝ) (K : Finset (Fin L)) :
     (h.partialHamiltonian (cutBufferSupports L R j m) + regionExpectation K
       (gaussianFilteredTerm q' ΔE h.hamiltonian (h.partialHamiltonian (cutBufferSupports L R j m)) -
         h.partialHamiltonian (cutBufferSupports L R j m))).IsHermitian :=
   isHermitian_localized q' ΔE (ManyBody.Interaction.isHermitian_hamiltonian hh)
-      (ManyBody.Interaction.isHermitian_partialHamiltonian fun X _ ↦ hh X) K
+      (ManyBody.LocalInteraction.isHermitian_partialHamiltonian fun X _ ↦ hh X) K
 
 end ChainParts
 
@@ -404,8 +403,8 @@ theorem exists_supported_interactionAverage_approx (hq : 1 ≤ q)
   classical
   intro b₀ a v
   have : NeZero q := ⟨by omega⟩
-  set H := h.hamiltonian with hHdef
-  set N := ManyBody.graphNeighborhood (SimpleGraph.pathGraph L) Z ⌊ℓ⌋₊ with hNdef
+  set H := h.hamiltonian
+  set N := ManyBody.graphNeighborhood (SimpleGraph.pathGraph L) Z ⌊ℓ⌋₊
   have hH : H.IsHermitian := (ManyBody.Interaction.isHermitian_hamiltonian hh)
   have hden : 0 < 1 - Real.exp (-(1 / 2 : ℝ)) :=
     sub_pos.mpr (Real.exp_lt_one_iff.mpr (by norm_num))
@@ -414,7 +413,7 @@ theorem exists_supported_interactionAverage_approx (hq : 1 ≤ q)
   obtain ⟨U, hU0, hU, hunit, hsupport, _, hcompare⟩ :=
     ManyBody.exists_supported_projected_relative_evolution N hH hH₀
   -- the Lieb–Robinson localization error of the generator, uniform on `[-T, T]`
-  set E₃ : ℝ := a * (Z.card : ℝ) ^ 2 * ‖H - H₀‖ * Real.exp (v * T - ℓ / 2) with hE₃
+  set E₃ : ℝ := a * (Z.card : ℝ) ^ 2 * ‖H - H₀‖ * Real.exp (v * T - ℓ / 2)
   have hE₃0 : 0 ≤ E₃ := by positivity
   have hgen (s : ℝ) (hs : |s| ≤ T) :
       ‖ManyBody.heisenbergEvolution H s (H - H₀) -

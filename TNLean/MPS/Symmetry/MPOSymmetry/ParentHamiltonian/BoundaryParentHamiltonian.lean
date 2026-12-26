@@ -3,14 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
+public import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentCommutation
 import TNLean.MPS.Operator.Boundary.BoundaryCut
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
-import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
 import TNLean.MPS.Operator.Boundary.BlockSumAdjointBoundary
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Periodic canonical parents for arbitrary-boundary MPO symmetries
@@ -77,6 +80,8 @@ commutation theorem.
   weak Hopf algebra or identify a weak-Hopf-averaged interaction.
 -/
 
+@[expose] public section
+
 section
 
 open scoped Matrix BigOperators
@@ -105,7 +110,7 @@ theorem IsBoundaryCompatible.parentInteraction_matrix_commute_mpoWithBoundary
 operator of a family of compatible operator tensors with label-dependent bond
 dimensions, when the union of their boundary ranges is adjoint-closed. Source:
 GLM23, arXiv:2203.12563v3, Section 5, lines 1276--1320. -/
-theorem parentInteraction_matrix_commute_mpoWithBoundary_of_forall_isBoundaryCompatible_dep
+theorem parentInteraction_matrix_commute_mpoWithBoundary_of_forall_isBoundaryCompatible
     {ι : Type*} {χ : ι → ℕ} {T : ∀ i, MPOTensor d (χ i)}
     (h : ∀ i, IsBoundaryCompatible (T i) A) (hL : 0 < L)
     (hstar : ∀ i (X : Matrix (Fin (χ i)) (Fin (χ i)) ℂ),
@@ -121,21 +126,6 @@ theorem parentInteraction_matrix_commute_mpoWithBoundary_of_forall_isBoundaryCom
     exact ⟨j, Y, hY.symm⟩
   · rintro B ⟨i, X, rfl⟩
     exact (h i).map_groundSpace_mem_invtSubmodule X hL
-
-/-- The matrix of the canonical local parent commutes with every boundary
-operator of a family of compatible operator tensors, when the union of their
-boundary ranges is adjoint-closed. Source: GLM23, arXiv:2203.12563v3,
-Section 5, lines 1276--1320. -/
-theorem parentInteraction_matrix_commute_mpoWithBoundary_of_forall_isBoundaryCompatible
-    {ι : Type*} {T : ι → MPOTensor d D₁} (h : ∀ i, IsBoundaryCompatible (T i) A)
-    (hL : 0 < L)
-    (hstar : ∀ i (X : Matrix (Fin D₁) (Fin D₁) ℂ), ∃ j, ∃ Y : Matrix (Fin D₁) (Fin D₁) ℂ,
-      (mpoWithBoundary (T i) X L)ᴴ = mpoWithBoundary (T j) Y L)
-    (i : ι) (X : Matrix (Fin D₁) (Fin D₁) ℂ) :
-    Commute (LinearMap.toMatrix' (MPSTensor.parentInteraction A L))
-      (mpoWithBoundary (T i) X L) :=
-  parentInteraction_matrix_commute_mpoWithBoundary_of_forall_isBoundaryCompatible_dep
-    h hL hstar i X
 
 /-- Every cyclic translate, including a wrapping window, of the canonical local
 parent commutes with each globally commuting-boundary MPO. Source: GLM23,
@@ -270,7 +260,6 @@ theorem IsBoundaryCompatible.commute_hamiltonian_parentRingInteraction_of_dualRe
     haveI : NeZero N := ⟨by omega⟩;
     Commute (MPSTensor.parentRingInteraction A L N).hamiltonian
       (mpoWithBoundary (ofDualRepresentation φ ψ) X N) := by
-  have : NeZero N := ⟨by omega⟩
   apply h.commute_hamiltonian_parentRingInteraction_mpoWithBoundary hL hLN ?_ hX
   intro Y
   obtain ⟨Z, hZ⟩ := exists_adjointBoundary_of_dualRepresentation hcomul φ hφ ψ hψ Y

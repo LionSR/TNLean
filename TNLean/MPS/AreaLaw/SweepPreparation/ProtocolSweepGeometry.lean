@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
-import Mathlib.Data.Fintype.Card
-import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
 
 /-!
 # Lengths and physical dimensions in the chain sweep
@@ -22,6 +22,8 @@ Part II, `part2b_mps_protocol.tex`, Construction `con:sweep` and Proposition
 main registers. The correction is recorded in
 `docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -156,7 +158,7 @@ Source: Part II, `prop:sweep`, item 3, lines 355–360. -/
 theorem physicalDimension_le (L w q : ℕ) (hw : 1 ≤ w) (hq : 1 ≤ q)
     (hL : 3 * (20 * w) ≤ L) (p : Party L w) :
     physicalDimension L w q p ≤ q ^ (4 * (20 * w)) := by
-  apply pow_le_pow_right' hq
+  apply pow_le_pow_right hq
   rcases p with j | j
   · exact (card_mainSites_inl_lt L w hw hL j).le
   · have h := card_mainSites_inr_le L w hw j

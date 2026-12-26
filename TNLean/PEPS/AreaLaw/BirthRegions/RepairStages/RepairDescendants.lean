@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
 
 /-!
 # Ancestors and descendants in the recursive repair
@@ -21,6 +23,8 @@ September 24, 2026, Section 11, replacement instructions, lines 393–417, and
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Written from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

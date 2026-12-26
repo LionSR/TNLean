@@ -3,18 +3,28 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.PhysicalPeriodicPairs
-import TNLean.MPS.AreaLaw.LocalSolution.PeriodicPhysicalHierarchy
-import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.PhysicalPeriodicPairs
+public import TNLean.MPS.AreaLaw.LocalSolution.PeriodicPhysicalHierarchy
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutatorSum
+public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
+public import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Spectral.LowEnergy.Basis.Recursive
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Hamiltonian.LowEnergyBasisTruncated
-import QICLean.ManyBody.Hamiltonian.GroundPerturbation
 import QICLean.ManyBody.Sites.Lattice.Ring
 import QICLean.ManyBody.Sites.RegionUnion
-import QICLean.Algebra.Combinatorics.GraphDistanceTransport
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
+import QICLean.Algebra.Hermitian.HermitianPartSum
+import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+import QICLean.ManyBody.Hamiltonian.GroundPerturbation
 
 /-!
 # Degenerate periodic pair operators and isometric binary-tree tensor networks
@@ -43,6 +53,8 @@ window (and the Gaussian filter variance follows the corrected normalization). S
 `docs/paper-gaps/hastings05_hierarchical_energy.tex`, and
 `https://sirui-lu.com/QICLean/paper-gaps/hastings05_truncated_dynamics.pdf`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit ManyBody
 open scoped Matrix.Norms.L2Operator InnerProductSpace ComplexOrder MatrixOrder Kronecker
@@ -76,7 +88,6 @@ theorem card_sphere_cycleGraph_le_two (M : ℕ) (x : Fin M) (r : ℕ) :
           (ManyBody.mem_graphNeighborhood.mpr ⟨x, Finset.mem_singleton_self x, by rw [hd]⟩)
         rw [Finset.mem_singleton.mp hx'] at *
         have habs : |m| = ((k + 1 : ℕ) : ℤ) := by
-          have hm' : |m| ≤ ((k + 1 : ℕ) : ℤ) := by simpa using hm
           by_contra hne
           obtain ⟨z, hz, hdz⟩ := ManyBody.mem_graphNeighborhood.mp
             (ManyBody.mem_graphNeighborhood_cycleGraph.mpr
@@ -238,6 +249,17 @@ end ProjectionIsometry
 section DegeneratePeriodicPairs
 private abbrev RingSite (N ℓ : ℕ) := Fin N × Fin (2 * ℓ)
 
+/-- The component of `(∑ i ∈ s, a i) x` outside a subspace is bounded termwise. -/
+private lemma norm_sum_apply_sub_starProjection_le {κ β : Type*} [Fintype β] [DecidableEq β]
+    {s : Finset κ} {m : ℕ} (hs : s.card = m) (a : κ → Matrix β β ℂ)
+    (K : Submodule ℂ (EuclideanSpace ℂ β)) (x : EuclideanSpace ℂ β) {c : ℝ}
+    (h : ∀ i, ‖toEuclideanLin (a i) x - K.starProjection (toEuclideanLin (a i) x)‖ ≤ c) :
+    ‖toEuclideanCLM (n := β) (𝕜 := ℂ) (∑ i ∈ s, a i) x -
+        K.starProjection (toEuclideanCLM (n := β) (𝕜 := ℂ) (∑ i ∈ s, a i) x)‖ ≤ m * c := by
+  rw [map_sum, FunLike.coe_sum, Finset.sum_apply, map_sum, ← Finset.sum_sub_distrib]
+  exact (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦ h i).trans_eq
+    (by rw [Finset.sum_const, hs, nsmul_eq_mul]))
+
 /-- **Degenerate periodic pair-operator family** for an `n`-dimensional gapped ground space
 (including scalar terminal classes): orthonormal basis, summed off-diagonal bounds, and rank-`n`
 gap transfer. Hastings, arXiv:cond-mat/0508554v3, lines 285–387, 609–639 and 1678–1708. -/
@@ -289,55 +311,13 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
   let Φ : ManyBody.Interaction (fun _ ↦ Fin d) X := ⟨h, hsupp⟩
   have hH : H.IsHermitian := Matrix.isHermitian_sum _ fun i _ ↦ hherm i
   have hJ0 : 0 ≤ J := (norm_nonneg (h (⟨0, hN⟩, ⟨0, by omega⟩))).trans (hJ _)
-  have hR : R ≤ ℓ := by omega
-  have hdiam : ∀ k, ∀ x ∈ X k, ∀ y ∈ X k, G.edist x y ≤ (2 * R : ℕ) :=
-    fun k x hx y hy ↦ (G.edist_triangle.trans (add_le_add
-      (by simpa only [SimpleGraph.edist_comm] using ManyBody.mem_graphBall.mp hx)
-      (ManyBody.mem_graphBall.mp hy))).trans_eq (by push_cast; ring)
-  have hbudget : ∀ x,
-      ∑ k ∈ Finset.univ.filter (fun k ↦ x ∈ X k), ‖h k‖ ≤ (S : ℝ) * J := fun x ↦ by
-    rw [show Finset.univ.filter (fun k ↦ x ∈ X k) = X x by
-      ext k; simp only [mem_graphBall, SimpleGraph.edist_comm, Finset.mem_filter, Finset.mem_univ,
-          true_and, X]]
-    exact (Finset.sum_le_sum fun k _ ↦ hJ k).trans (by
-      rw [Finset.sum_const, nsmul_eq_mul]
-      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hS x) hJ0)
-  have hd : ∀ i,
-      a i ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) (ManyBody.graphBall G i ℓ) ∧
-        ‖a i‖ ≤ J ∧ (a i).IsHermitian ∧
-        ‖ManyBody.gaussianFilteredTerm θ Δ H (h i) - a i‖ ≤ ε := fun i ↦ by
-    let s := ManyBody.graphBall G i (ℓ - R); let K := ManyBody.graphBall G i ℓ
-    have hdata := ManyBody.truncated_approx_gaussianFilteredTerm G Φ hherm (2 * R) hdiam S hS
-      ((S : ℝ) * J) hbudget (ΔE := Δ) hθ s K
-      (fun k hk x hx ↦ ManyBody.mem_graphBall.mpr ((G.edist_triangle.trans (add_le_add
-        (ManyBody.mem_graphBall.mp hk) (ManyBody.mem_graphBall.mp hx))).trans_eq
-        (by rw [← Nat.cast_add, Nat.sub_add_cancel hR])))
-      (X i) (ManyBody.graphBall_mono G i hR) (hsupp i) J hJ μ hμ m
-      (fun k hk _ x hx y hy ↦ by
-        by_contra hlt
-        exact hk (ManyBody.mem_graphBall.mpr
-          (((G.edist_triangle (u := i) (v := y) (w := k)).trans
-            (add_le_add (G.edist_triangle (u := i) (v := x) (w := y)) le_rfl)).trans
-            ((add_le_add (add_le_add (ManyBody.mem_graphBall.mp hx) (lt_of_not_ge hlt).le)
-              (by simpa only [SimpleGraph.edist_comm] using ManyBody.mem_graphBall.mp hy)).trans
-              (by exact_mod_cast (by omega : R + m + R ≤ ℓ - R))))))
-      (τ := θ / Δ) (div_nonneg hθ hΔ.le)
-    rw [ManyBody.exp_neg_sq_div_eq_of_time_eq hΔ.ne'] at hdata
-    refine ⟨hdata.1, hdata.2.1.trans (hJ i), hdata.2.2.1 (hherm i), hdata.2.2.2.trans ?_⟩
-    have hcount : (sᶜ.filter (fun k ↦ ¬Disjoint (X k) K)).card ≤
-        periodicTruncationShell N ℓ R := by
-      classical
-      exact Finset.le_sup (f := fun i : RingSite N ℓ ↦ ((ManyBody.graphBall G i (ℓ - R))ᶜ.filter
-        fun k ↦ ¬Disjoint (X k) (ManyBody.graphBall G i ℓ)).card) (Finset.mem_univ i)
-    dsimp only [ε]; unfold periodicFilterError; push_cast
-    gcongr
-    · exact_mod_cast hS i
-    · exact hJ i
-    · exact hJ i
+  have hd := periodicLocalFilter_properties hm θ Δ μ J hθ hΔ hμ hJ0 h hherm hsupp hJ hS
   obtain ⟨b, hb⟩ :=
     ManyBody.exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_truncated_perturbation_le
-      G (fun i ↦ ManyBody.mem_graphBall.mpr (by simp)) Φ hherm (2 * R) hdiam S hS
-      ((S : ℝ) * J) hbudget (2 : ℝ) 0 (periodicPhysicalGraph_sphere_growth N ℓ) hΔ hgap
+      G (fun i ↦ ManyBody.mem_graphBall.mpr (by simp)) Φ hherm (2 * R)
+      (fun k _ hx _ hy ↦ ManyBody.edist_le_two_mul_of_mem_graphBall hx hy) S hS ((S : ℝ) * J)
+      (radius_interaction_budget G h hJ0 hJ hS) (2 : ℝ) 0
+      (periodicPhysicalGraph_sphere_growth N ℓ) hΔ hgap
   refine ⟨b, ?_⟩
   let v : Fin n → EuclideanSpace ℂ (RingSite N ℓ → Fin d) := fun c ↦ (b c : _)
   let off := fun T ↦ LowEnergyBasis.offDiagonalPartFamily v (ManyBody.groundCompression H E₀ T)
@@ -346,15 +326,13 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
     have h1 : ∑ c : Fin n, ⟪b c, ⟨u, hu⟩⟫_ℂ • b c = ⟨u, hu⟩ := b.sum_repr' ⟨u, hu⟩
     exact (congrArg (fun x : groundSpace H E₀ ↦
       (x : EuclideanSpace ℂ (RingSite N ℓ → Fin d))) h1).symm.trans (by simp [v])
-  have hMherm : ∀ j, (M j).IsHermitian := isHermitian_periodicCoarseOperator a fun i ↦ (hd i).2.2.1
+  obtain ⟨hM, herr⟩ :=
+    periodicFilteredPair_locality hN hℓ hm θ Δ μ J hθ hΔ hμ h hherm hsupp hJ hS
   have hsumErr : ∑ i : RingSite N ℓ,
       ‖ManyBody.gaussianFilteredTerm θ Δ H (h i) - a i‖ ≤ (N * (2 * ℓ) : ℕ) * ε :=
     (Finset.sum_le_sum fun i _ ↦ (hd i).2.2.2).trans_eq (by simp only [Finset.sum_const,
         Finset.card_univ, Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul,
         Nat.cast_ofNat, ε])
-  have herr : ‖∑ j, M j - H‖ ≤ (N * (2 * ℓ) : ℕ) * ε := by
-    change ‖∑ j, periodicCoarseOperator a j - ∑ i, h i‖ ≤ _; rw [sum_periodicCoarseOperator]
-    exact (ManyBody.norm_sum_sub_le_of_sum_eq Finset.univ θ Δ hH (W := h) rfl).trans hsumErr
   have hoffSum : ∑ j : Fin N, ‖off (M j)‖ ≤
       B₀ + (n - 1 : ℕ) * ((N * (2 * ℓ) : ℕ) * ε) := by
     refine ((Finset.sum_le_sum fun j _ ↦ ?_).trans_eq
@@ -376,19 +354,14 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
         (2 * ℓ : ℕ) * (J * Real.exp (-θ / 2) + ε) + ‖off (M j)‖ := fun j c ↦ by
     have hreal : ((⟪v c, toEuclideanLin (M j) (v c)⟫_ℂ).re : ℂ) =
         ⟪v c, toEuclideanLin (M j) (v c)⟫_ℂ :=
-      (isSymmetric_toEuclideanLin_iff.mpr (hMherm j)).coe_re_inner_self_apply (v c)
+      (isSymmetric_toEuclideanLin_iff.mpr (hM j).1).coe_re_inner_self_apply (v c)
     simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, toLpLin_one,
       LinearMap.id_apply, hreal]
     refine (LowEnergyBasis.norm_apply_sub_inner_smul_le_add_offDiagonalPartFamily
       (groundSpace H E₀) hv (fun c' ↦ (b c').property) hspan
       (toEuclideanCLM (n := RingSite N ℓ → Fin d) (𝕜 := ℂ) (M j)) c).trans
       (add_le_add ?_ le_rfl)
-    change ‖toEuclideanLin (periodicCoarseOperator a j) (v c) - (groundSpace H E₀).starProjection
-        (toEuclideanLin (periodicCoarseOperator a j) (v c))‖ ≤ _
-    simp only [periodicCoarseOperator, edgePartition, map_sum, LinearMap.sum_apply,
-      ← Finset.sum_sub_distrib]
-    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦ ?_).trans_eq (by
-      rw [Finset.sum_const, card_periodicCoarseEdge_fibre j, nsmul_eq_mul]))
+    refine norm_sum_apply_sub_starProjection_le (card_periodicCoarseEdge_fibre j) a _ _ fun i ↦ ?_
     have hsub := ManyBody.norm_sub_starProjection_apply_le_of_gaussianFilteredTerm
       hθ hΔ hH ((ManyBody.isGapped_iff_eigenvalues hH).mp hgap).2 (h i) (a i) (b c).property
     rw [hv.1 c, mul_one] at hsub
@@ -396,19 +369,11 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
       (mul_le_mul_of_nonneg_right (hJ i) (Real.exp_pos _).le) (hd i).2.2.2)
   refine ⟨Submodule.isStarProjection_starProjectionMatrix _,
     Submodule.trace_starProjectionMatrix _,
-    fun j ↦ ⟨hMherm j, ?_,
-      norm_edgePartition_le_of_fibre_card periodicCoarseEdge a hJ0 (fun i ↦ (hd i).2.1) j
-        (card_periodicCoarseEdge_fibre j).le,
-      fun c ↦ ⟨centeredNorm_periodicCoarseOperator_le a (hv.1 c) hJ0 (fun i ↦ (hd i).2.1) j,
-        hedgeRes j c⟩⟩, hoffSum, fun c ↦ ?_, herr,
-    norm_error_gap_transfer_of_projection hH (Matrix.isHermitian_sum _ fun j _ ↦ hMherm j)
+    fun j ↦ ⟨(hM j).1, (hM j).2.1, (hM j).2.2.1,
+      fun c ↦ ⟨(hM j).2.2.2 (v c) (hv.1 c), hedgeRes j c⟩⟩, hoffSum, fun c ↦ ?_, herr,
+    norm_error_gap_transfer_of_projection hH (Matrix.isHermitian_sum _ fun j _ ↦ (hM j).1)
       (isGapped_posSemidef_sub_groundProjector hH hgap) herr⟩
-  · exact edgePartition_mem_supportedOperators _ _ _ _ fun i hi ↦
-      ManyBody.supportedOperators_mono (fun u hu ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-        periodicCoarseEdge_support_all hℓ i u hi (by exact_mod_cast
-          (periodicPhysicalDistance_le_edist hN hℓ i u).trans (ManyBody.mem_graphBall.mp hu))⟩)
-        (hd i).1
-  · calc _ ≤ ∑ j : Fin N, ((2 * ℓ : ℕ) * (J * Real.exp (-θ / 2) + ε) + ‖off (M j)‖) :=
+  calc _ ≤ ∑ j : Fin N, ((2 * ℓ : ℕ) * (J * Real.exp (-θ / 2) + ε) + ‖off (M j)‖) :=
           Finset.sum_le_sum fun j _ ↦ hedgeRes j c
       _ = (N * (2 * ℓ) : ℕ) * (J * Real.exp (-θ / 2) + ε) + ∑ j : Fin N, ‖off (M j)‖ := by
           rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
@@ -430,7 +395,9 @@ structure DyadicProjectionHierarchy (ι : Type*) [Fintype ι] [DecidableEq ι] (
   nest : ∀ m k, proj m (2 * k) * proj m (2 * k + 1) * proj (m + 1) k = proj (m + 1) k
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ℕ}
-private abbrev BlockCfg (blk : ι → ℕ) (d m k : ℕ) :=
+
+/-- Configurations of the sites in the `k`-th dyadic block of level `m`. -/
+abbrev BlockCfg (blk : ι → ℕ) (d m k : ℕ) :=
   ManyBody.RegionConfig (fun _ : ι ↦ Fin d) (Finset.dyadicBlock blk m k)
 
 /-- Bijection splitting parent dyadic-block configurations into disjoint child pairs. -/
@@ -676,7 +643,9 @@ end HierarchyTTN
 
 /-! ## Physical periodic hierarchy as a quantitative isometric TTN -/
 section PhysicalHierarchyTTN
-private abbrev RingOp (M d : ℕ) := Matrix (Fin M → Fin d) (Fin M → Fin d) ℂ
+
+/-- Operators on a ring of `M` sites of local dimension `d`. -/
+abbrev RingOp (M d : ℕ) := Matrix (Fin M → Fin d) (Fin M → Fin d) ℂ
 
 /-- Bundle `hierarchyProjection M c x` as a `DyadicProjectionHierarchy`. -/
 noncomputable def mkDyadicProjectionHierarchy {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ℕ}
@@ -695,7 +664,9 @@ noncomputable def mkDyadicProjectionHierarchy {ι : Type*} [Fintype ι] [Decidab
       rw [hs, Matrix.compressedWindowProjection, ← Matrix.mul_assoc,
         ((hproj m (2 * k)).mul (hproj m (2 * k + 1)) (hcomm m k)).isIdempotentElem.eq] }
 
-private noncomputable abbrev roundedTreeProj {M d : ℕ} (ℓ : ℕ) (a : Fin M → RingOp M d)
+/-- The hierarchical projection of the rounded periodic edge operators, centred at their expectation
+values in `ψ`. -/
+noncomputable abbrev roundedTreeProj {M d : ℕ} (ℓ : ℕ) (a : Fin M → RingOp M d)
     (ψ : EuclideanSpace ℂ (Fin M → Fin d)) (Jb r : ℝ) :=
   hierarchyProjection (hierarchyEdge (extendFiniteEdges (roundedPeriodicOperator ℓ a)))
     (fun m k ↦ (⟪ψ, toEuclideanLin

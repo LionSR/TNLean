@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
+import Mathlib.Algebra.Order.Star.Basic
 
 /-!
 # Classification of the dual nonnegative integer representations of `Rep(S₃)`
@@ -49,6 +53,8 @@ multiplicities. Documented in `docs/paper-gaps/glm23_reps3_su24_module_list.tex`
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 
@@ -365,7 +371,7 @@ private theorem repS3_summand_of_ne {σ : κ → κ}
   · left
     refine ⟨![x, σ x], isNIMRepSummand_repS3_of (π := ![1, 0]) rfl
       (fun i j => by fin_cases i <;> fin_cases j <;> rfl) hunit hσ
-      (injective_vecCons_two hxy) (fun i => ?_) (fun i z hz => ?_) (fun i j => ?_), 0, rfl⟩
+      (Matrix.injective_pair_iff_ne.2 hxy) (fun i => ?_) (fun i z hz => ?_) (fun i j => ?_), 0, rfl⟩
     · fin_cases i <;> simp [hσσ]
     · have hz0 : z ≠ x := by simpa using ne_of_notMem_range hz 0
       have hz1 : z ≠ σ x := by simpa using ne_of_notMem_range hz 1

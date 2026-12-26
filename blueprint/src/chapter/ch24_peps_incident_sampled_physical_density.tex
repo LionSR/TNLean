@@ -1,10 +1,18 @@
 \section{Incident factors of the sampled physical density}
 \label{sec:peps_incident_sampled_physical_density}
 
-The source-replaced physical operator is expressed in terms of prepared
-operators determined by incident gate labels and sampled endpoint operators
-indexed by the original incident source slots. The ket and bra labels are
-independent, and each source uses one shared sample index at its two endpoints.
+\begin{tntensors}
+    \tntype{inner}{up!, down!}[wide=2, tint=orange]
+    \tntype{ket}{up, down!}[wide=2, tint=blue]
+    \tntype{bra}{up!, down}[wide=2, tint=blue]
+    \tndeclare{N_{p,\eta,\theta,j_p,\omega}}{inner}
+    \tndeclare{A_{p,\eta}}{ket}
+    \tndeclare{A_{p,\theta}^\dagger}{bra}
+\end{tntensors}
+
+The source-replaced physical operator is a sum of products of one factor for each party, which depends only on the
+gate labels and samples at that party. The ket and bra labels are independent, and each source uses one shared sample
+index at its two endpoints.
 
 \begin{lemma}[Remaining operations at an owner with a singleton fibre]
     \label{thm:peps_singleton_fibre_local_part}
@@ -67,11 +75,9 @@ retain every party, and write $p_{\rm all}=g_{\rm all}(p)$.
 \begin{proof}
     \leanok
     \uses{def:peps_incident_source_word,thm:peps_incident_source_word_well_defined}
-    The choice $\xi$ itself has incident labels $\xi_p$, so by
-    Definition~\ref{def:peps_incident_source_word} and
-    Lemma~\ref{thm:peps_incident_source_word_well_defined}, $D_{p,\xi_p}$ is
-    the operation of $T_\xi$ at $p_{\rm all}$, which
-    is~(\ref{eq:peps_prepared_incident_operator}).
+    The choice $\xi$ has the incident labels $\xi_p$, and by
+    Lemma~\ref{thm:peps_incident_source_word_well_defined} the operation $D_{p,\xi_p}$ of
+    Definition~\ref{def:peps_incident_source_word} can be read off from any choice with these labels, so from~$T_\xi$.
 \end{proof}
 
 \begin{definition}[Ordered endpoint operators at one party]
@@ -89,11 +95,10 @@ retain every party, and write $p_{\rm all}=g_{\rm all}(p)$.
     $F_{i,p}=\Id_{\C}$ otherwise. The space of $p$ in the source registers is
     $H_{0,p}\otimes\cdots\otimes H_{n-1,p}\otimes K_p$, in this order, and the
     ordered endpoint operator at $p$ is
-    \begin{align}
+    \begin{align*}
         \mathcal E_p(A,B)
          & =F_{0,p}\otimes\cdots\otimes F_{n-1,p}\otimes I_{K_p},
-        \label{eq:peps_ordered_endpoint_data}
-    \end{align}
+    \end{align*}
     recording the endpoint operations at $p$ in
     \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}.
     % Source: 04-compression.tex, lines 279--309 and 565--588.
@@ -143,7 +148,7 @@ retain every party, and write $p_{\rm all}=g_{\rm all}(p)$.
     (Lemma~\ref{thm:peps_incident_gate_labels}), set
     \begin{align}
         A_i & =L_{e_i,\alpha_i\beta_i,j_p(i)}
-        (\omega_{e_i,\alpha_i\beta_i}),       \\
+        (\omega_{e_i,\alpha_i\beta_i}), \notag \\
         B_i & =H_{e_i,\alpha_i\beta_i,j_p(i)}
         (\omega_{e_i,\alpha_i\beta_i}).
         \label{eq:peps_incident_sampled_endpoints}
@@ -155,11 +160,10 @@ retain every party, and write $p_{\rm all}=g_{\rm all}(p)$.
     operators are $A_i,B_i$ at the slot of $e_i$ and identities at every slot
     not incident to $p$, and define the operator on
     $(S_{\rm all}\varnothing)_{p_{\rm all}}$
-    \begin{align}
+    \begin{align*}
         U_{p,\eta,\theta,j_p,\omega}
          & =Z^{p}_{\eta,\theta,j_p,\omega}|_{p_{\rm all}}.
-        \label{eq:peps_incident_endpoint_word}
-    \end{align}
+    \end{align*}
     % Source: 04-compression.tex, lines 253--267, 279--355, 409--434 and 565--588.
 \end{definition}
 
@@ -214,22 +218,25 @@ retain every party, and write $p_{\rm all}=g_{\rm all}(p)$.
     (Definition~\ref{def:peps_selected_physical_private_basis}). For $p\in P$,
     incident labels $\eta,\theta$, local samples $j_p$, and $x\in\{0,\ldots,d_p-1\}$,
     $e\in E_{p_{\rm all}}$, $i,l\in I_{p_{\rm all}}$, define
-    \begin{align}
+    \begin{align*}
         A_{p,\eta}((x,e),i)
          & =\bigl\langle C_{p_{\rm all}}(x,e),
-        D_{p,\eta}B_{p_{\rm all}}(i)\bigr\rangle,                   \\
+        D_{p,\eta}B_{p_{\rm all}}(i)\bigr\rangle, \\
         N_{p,\eta,\theta,j_p,\omega}(i,l)
          & =\bigl\langle B_{p_{\rm all}}(i),
-        U_{p,\eta,\theta,j_p,\omega}B_{p_{\rm all}}(l)\bigr\rangle, \\
-        M^{\rm inc}_{p,\eta,\theta,j_p,\omega}
-         & =\operatorname{tr}_{E_{p_{\rm all}}}
-        \bigl(A_{p,\eta}N_{p,\eta,\theta,j_p,\omega}A_{p,\theta}^{\dagger}\bigr),
-        \label{eq:peps_incident_sampled_physical_factor}
-    \end{align}
+        U_{p,\eta,\theta,j_p,\omega}B_{p_{\rm all}}(l)\bigr\rangle,
+    \end{align*}
     where $D_{p,\eta}$ is the operator of Definition~\ref{def:peps_incident_source_word}
     and $U_{p,\eta,\theta,j_p,\omega}$ is the operator of
     Definition~\ref{def:peps_incident_sampled_endpoint_word}
-    (\cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}).
+    (\cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}), and trace out the private index~$e$:
+    \begin{tnmath}
+        \begin{equation}
+            M^{\rm inc}_{p,\eta,\theta,j_p,\omega}
+            = \tn[trace=y_1]{ A_{p,\eta} : up_1=e, up_2=x & \\ N_{p,\eta,\theta,j_p,\omega} & \\ A_{p,\theta}^\dagger : down_2=x' & }
+            \label{eq:peps_incident_sampled_physical_factor}
+        \end{equation}
+    \end{tnmath}
     % Source: 04-compression.tex, lines 253--267, 279--355, 409--434 and 574--579.
 \end{definition}
 
@@ -272,15 +279,14 @@ retain every party, and write $p_{\rm all}=g_{\rm all}(p)$.
     Lemma~\ref{thm:peps_actual_pure_sampled_physical_sum} with $N$ source
     slots, empty-party gate scalar $\lambda_W$, choice coefficients $c_\xi$,
     and $j_p(i)=j(e_i)$, the source-replaced physical operator satisfies
-    \begin{align}
+    \begin{align*}
         \widehat\rho_{\mathrm{phys},\psi}(\widehat X)
          & =(k^{-1})^N\lambda_W\overline{\lambda_W}
         \sum_{\xi,\zeta}c_\xi\overline{c_\zeta}
         \sum_{j\in\{0,\ldots,k-1\}^N}
         \bigotimes_{p\in P}
         M^{\rm inc}_{p,\xi_p,\zeta_p,j_p,\omega}.
-        \label{eq:peps_incident_pure_sampled_physical_sum}
-    \end{align}
+    \end{align*}
     % Source: 04-compression.tex, lines 253--267, 351--381 and 565--588.
 \end{lemma}
 

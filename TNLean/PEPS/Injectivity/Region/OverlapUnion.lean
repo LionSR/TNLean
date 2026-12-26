@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.OverlapUnionBridgeRow
+module
+
+public import TNLean.PEPS.Injectivity.Region.OverlapUnionBridgeRow
 
 /-!
 # The overlapping union lemma: the bridge row, the overlap re-insertion, and the closure
 
 This file closes the source's overlapping union-of-injective-regions lemma of the normal PEPS
-Fundamental Theorem (arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Fundamental Theorem (arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`). The preceding modules establish the surviving proof chain.
 `UnionInjectivityOverlapSetup` defines the left and right three-block geometries, proves the first
 inverse application `overlap_firstStrip` and the right-geometry blue-side rebuild, and identifies
@@ -64,10 +66,12 @@ injective and all bond dimensions positive, the union `R₁ ∪ R₂` is blocked
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Lemma
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Lemma
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -351,7 +355,7 @@ the host blocked weights, `R₁` blocked-tensor injective, a reference `P₀`-ou
 `R₁` boundary label `β₁`, the `δ`-fiber-restricted left-indicator combination of the `R₂ \ R₁`
 blocked weights is zero.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem overlapLeft_firstStrip_fiber_weightCombination_eq_zero {R₁ R₂ : Finset V}
     (hR₁ : RegionBlockedTensorInjective (G := G) A R₁)
@@ -375,61 +379,39 @@ theorem overlapLeft_firstStrip_fiber_weightCombination_eq_zero {R₁ R₂ : Fins
                 then (1 : ℂ) else 0)) •
           regionBlockedWeight (G := G) A (R₂ \ R₁) bc' σcompl = 0 := by
   classical
-  by_cases hβδ : ∀ q : VirtualConfig A, regionBoundaryLabel (G := G) A R₁ q = β₁ →
-      p0OuterLabel A R₁ R₂ q = δ
-  · -- The fiber restriction is redundant: `cFiber c δ` may be replaced by `c` inside the strip.
-    have hrepl : ∀ bc' : RegionBoundaryConfig (G := G) A (R₂ \ R₁),
-        (∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-            cFiber (A := A) c δ bdry *
-              (if ∃ q : VirtualConfig A,
-                  regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-                    regionBoundaryLabel (G := G) A R₁ q = β₁ ∧
-                      regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-                then (1 : ℂ) else 0)) =
-          ∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-            c bdry *
-              (if ∃ q : VirtualConfig A,
-                  regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-                    regionBoundaryLabel (G := G) A R₁ q = β₁ ∧
-                      regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-                then (1 : ℂ) else 0) := by
-      intro bc'
-      refine Finset.sum_congr rfl (fun bdry _ => ?_)
-      by_cases hind : ∃ q : VirtualConfig A,
-          regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-            regionBoundaryLabel (G := G) A R₁ q = β₁ ∧
-              regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-      · obtain ⟨q, hu, hr, _⟩ := hind
-        have hδbdry : unionToP0Outer (A := A) bdry = δ := by
-          rw [← hu, unionToP0Outer_regionBoundaryLabel]; exact hβδ q hr
-        rw [cFiber, ite_eq_left hδbdry]
-      · rw [ite_eq_right hind, mul_zero, mul_zero]
-    rw [Finset.sum_congr rfl (fun bc' _ => by rw [hrepl bc'])]
-    exact overlapLeft_firstStrip_weightCombination_eq_zero (G := G) (A := A) hR₁ c hc β₁ σcompl
-  · -- Some configuration realizes `β₁` with `P₀`-outer label other than `δ`; the `R₁` label
-    -- determines the `P₀`-outer label, so every surviving fiber coefficient is zero.
-    push Not at hβδ
-    obtain ⟨q₀, hq₀r, hq₀δ⟩ := hβδ
-    refine Finset.sum_eq_zero (fun bc' _ => ?_)
-    rw [show (∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-          cFiber (A := A) c δ bdry *
-            (if ∃ q : VirtualConfig A,
-                regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-                  regionBoundaryLabel (G := G) A R₁ q = β₁ ∧
-                    regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-              then (1 : ℂ) else 0)) = 0 from ?_, zero_smul]
-    refine Finset.sum_eq_zero (fun bdry _ => ?_)
-    by_cases hind : ∃ q : VirtualConfig A,
-        regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-          regionBoundaryLabel (G := G) A R₁ q = β₁ ∧
-            regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-    · obtain ⟨q, hu, hr, _⟩ := hind
-      have hpq : p0OuterLabel A R₁ R₂ q = p0OuterLabel A R₁ R₂ q₀ :=
-        p0OuterLabel_eq_of_R₁ (G := G) (hr.trans hq₀r.symm)
-      have hδbdry : unionToP0Outer (A := A) bdry ≠ δ := by
-        rw [← hu, unionToP0Outer_regionBoundaryLabel, hpq]; exact hq₀δ
-      rw [cFiber, ite_eq_right hδbdry, zero_mul]
-    · rw [ite_eq_right hind, mul_zero]
+  -- The `R₁` label determines the `P₀`-outer label, so on configurations with `R₁` label `β₁`
+  -- the restriction to the fiber over `δ` is multiplication by a constant.
+  obtain ⟨z, hz⟩ : ∃ z : ℂ, ∀ bdry, (∃ q : VirtualConfig A,
+      regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
+        regionBoundaryLabel (G := G) A R₁ q = β₁) → cFiber (A := A) c δ bdry = z * c bdry := by
+    by_cases hβ : ∃ q₀ : VirtualConfig A, regionBoundaryLabel (G := G) A R₁ q₀ = β₁
+    · obtain ⟨q₀, hq₀⟩ := hβ
+      refine ⟨if p0OuterLabel A R₁ R₂ q₀ = δ then 1 else 0, ?_⟩
+      rintro _ ⟨q, rfl, hr⟩
+      rw [cFiber, unionToP0Outer_regionBoundaryLabel,
+        p0OuterLabel_eq_of_R₁ (G := G) (hr.trans hq₀.symm), ite_mul, one_mul, zero_mul]
+    · exact ⟨0, fun _ ⟨q, _, hr⟩ => absurd ⟨q, hr⟩ hβ⟩
+  have hcoeff (bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂))
+      (bc' : RegionBoundaryConfig (G := G) A (R₂ \ R₁)) :
+      cFiber (A := A) c δ bdry *
+          (if ∃ q : VirtualConfig A,
+              regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
+                regionBoundaryLabel (G := G) A R₁ q = β₁ ∧
+                  regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
+            then (1 : ℂ) else 0) =
+        z * (c bdry *
+          (if ∃ q : VirtualConfig A,
+              regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
+                regionBoundaryLabel (G := G) A R₁ q = β₁ ∧
+                  regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
+            then (1 : ℂ) else 0)) := by
+    split_ifs with h
+    · obtain ⟨q, hu, hr, -⟩ := h
+      rw [hz bdry ⟨q, hu, hr⟩, mul_assoc]
+    · simp only [mul_zero]
+  simp only [hcoeff, ← Finset.mul_sum, mul_smul, ← Finset.smul_sum]
+  rw [overlapLeft_firstStrip_weightCombination_eq_zero (G := G) (A := A) hR₁ c hc β₁ σcompl,
+    smul_zero]
 
 /-! ### The `P₀`-fiber bridge: the right coupling vanishes
 
@@ -449,7 +431,7 @@ coupling combination vanish for every difference physical leg and overlap bounda
 This is the exact hypothesis the rebuild step
 `overlapRight_bondProd_smul_hostWeight_combination_eq_zero` consumes.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem overlapFiber_bridge_rightCoupling_eq_zero {R₁ R₂ : Finset V}
     (hR₁ : RegionBlockedTensorInjective (G := G) A R₁)
@@ -472,58 +454,23 @@ theorem overlapFiber_bridge_rightCoupling_eq_zero {R₁ R₂ : Finset V}
             (overlapRightGeometry_univ_sdiff_red R₁ R₂) b)) bdry₂ •
         (overlapRightGeometry (V := V) R₁ R₂).threeBlockComplCoeff bdry₂ σcompl bβ = 0 := by
   classical
-  have hHR : Finset.univ \ (overlapRightGeometry (V := V) R₁ R₂).red = R₂ :=
-    overlapRightGeometry_univ_sdiff_red R₁ R₂
-  set row : RegionBoundaryConfig (G := G) A
-      (Finset.univ \ (overlapRightGeometry (V := V) R₁ R₂).red) → ℂ :=
-    fun b => overlapBridgeRow (G := G) (A := A) (cFiber (A := A) c δ)
-      (regionBoundaryConfigCongr (A := A) hHR b) with hrow
-  have hcrosspos : 0 < (overlapRightGeometry (V := V) R₁ R₂).blueRedCrossingBondProd A :=
-    (overlapRightGeometry (V := V) R₁ R₂).blueRedCrossingBondProd_pos A hpos
   have hcrossne : ((overlapRightGeometry (V := V) R₁ R₂).blueRedCrossingBondProd A : ℂ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr hcrosspos.ne'
-  rw [← smul_right_injective ℂ hcrossne |>.eq_iff (a := _) (b := (0 : _)), smul_zero]
-  have hcollapse :=
+    Nat.cast_ne_zero.mpr
+      ((overlapRightGeometry (V := V) R₁ R₂).blueRedCrossingBondProd_pos A hpos).ne'
+  rw [← smul_right_injective ℂ hcrossne |>.eq_iff (a := _) (b := (0 : _)), smul_zero,
     (overlapRightGeometry (V := V) R₁ R₂).crossingBond_smul_complCoeff_combination_eq
-    (A := A) row bβ σcompl
-  rw [hcollapse]
-  have hcoeff : ∀ bc' : RegionBoundaryConfig (G := G) A
-        (overlapRightGeometry (V := V) R₁ R₂).complement,
-      (∑ hostlab : RegionBoundaryConfig (G := G) A
-          (Finset.univ \ (overlapRightGeometry (V := V) R₁ R₂).red),
-          row hostlab •
-            (if ∃ q : VirtualConfig A,
-                regionBoundaryLabel (G := G) A
-                  (Finset.univ \ (overlapRightGeometry (V := V) R₁ R₂).red) q = hostlab ∧
-                  regionBoundaryLabel (G := G) A (overlapRightGeometry (V := V) R₁ R₂).blue q = bβ ∧
-                    regionBoundaryLabel (G := G) A
-                      (overlapRightGeometry (V := V) R₁ R₂).complement q = bc'
-              then (1 : ℂ) else 0)) =
-        ∑ β₁ : RegionBoundaryConfig (G := G) A R₁,
-          (if ∃ q₁ : VirtualConfig A,
-              regionBoundaryLabel (G := G) A R₁ q₁ = β₁ ∧
-                regionBoundaryLabel (G := G) A
-                  (overlapRightGeometry (V := V) R₁ R₂).blue q₁ = bβ
-            then (1 : ℂ) else 0) *
-            ∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-              (cFiber (A := A) c δ) bdry *
-                (if ∃ q₂ : VirtualConfig A,
-                    regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q₂ = bdry ∧
-                      regionBoundaryLabel (G := G) A R₁ q₂ = β₁ ∧
-                        regionBoundaryLabel (G := G) A
-                          (overlapRightGeometry (V := V) R₁ R₂).complement q₂ = bc'
-                  then (1 : ℂ) else 0) := by
-    intro bc'
-    rw [hrow]
-    simp only [smul_eq_mul]
-    exact overlapBridge_geometry_host_coeff_eq (G := G) (A := A)
-      (cFiber (A := A) c δ) bβ bc' hHR
-  rw [Finset.sum_congr rfl (fun bc' _ => by rw [hcoeff bc', Finset.sum_smul])]
+      (A := A) _ bβ σcompl]
+  refine (Finset.sum_congr rfl fun bc' _ => congrArg (· • _)
+    (overlapBridge_geometry_host_coeff_eq (G := G) (A := A) (cFiber (A := A) c δ) bβ bc'
+      (overlapRightGeometry_univ_sdiff_red R₁ R₂))).trans ?_
+  simp only [Finset.sum_smul, mul_smul]
   rw [Finset.sum_comm]
-  refine Finset.sum_eq_zero (fun β₁ _ => ?_)
-  rw [Finset.sum_congr rfl (fun bc' _ => by rw [mul_smul]), ← Finset.smul_sum]
-  exact smul_eq_zero_of_right _ (overlapLeft_firstStrip_fiber_weightCombination_eq_zero
-    (G := G) (A := A) hR₁ c hc δ β₁ σcompl)
+  refine Finset.sum_eq_zero fun β₁ _ => ?_
+  rw [← Finset.smul_sum]
+  have h := overlapLeft_firstStrip_fiber_weightCombination_eq_zero (G := G) (A := A) hR₁ c hc
+    δ β₁ σcompl
+  simp only [Finset.sum_smul, mul_smul] at h
+  exact smul_eq_zero_of_right _ h
 
 /-! ### The `P₀`-fiber bridge row vanishes after inverting `R₂`
 
@@ -539,7 +486,7 @@ annihilating the host blocked weights, positive bond dimensions, and a reference
 `δ`, the `δ`-fiber bridge row `overlapBridgeRow (cFiber c δ)` is identically zero on the `R₂`
 boundary configurations.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem overlapFiber_bridgeRow_eq_zero {R₁ R₂ : Finset V}
     (hR₁ : RegionBlockedTensorInjective (G := G) A R₁)
@@ -645,7 +592,7 @@ open scoped Classical in
 boundary configuration is the union boundary label of some global virtual configuration: read the
 prescribed configuration on the boundary edges and an arbitrary index elsewhere.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem exists_regionBoundaryLabel_union_eq {R₁ R₂ : Finset V}
     (bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂))
@@ -673,7 +620,7 @@ realizing configuration selects, by the partition of the union boundary into `R�
 and `P₀`-outer edges, the single host term, forcing `c` to vanish at every realizable host label.
 Union host-boundary surjectivity covers every label.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedTensorInjective_union_overlap {R₁ R₂ : Finset V}
     (hR₁ : RegionBlockedTensorInjective (G := G) A R₁)

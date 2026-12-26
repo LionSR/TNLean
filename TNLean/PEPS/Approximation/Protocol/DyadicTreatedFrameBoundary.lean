@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicExchangeChange
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrames
+import TNLean.PEPS.Approximation.FrameChanges.DyadicOwnerSwitch
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The treated frames at the ends of a large-scale repainting
@@ -28,6 +32,8 @@ frames without marks:
   (lines 142–221) and the point treatment (lines 328–339).
 -/
 
+@[expose] public section
+
 open ManyBody (Config Qudits SquareLatticeVertex)
 
 noncomputable section
@@ -36,7 +42,7 @@ open Set Metric Filter Topology
 
 namespace TNLean.PEPS.Approximation
 
-open EncodedFrame PairEffect
+open EncodedFrame
 
 /-! ### Readings off the boundary of a square -/
 

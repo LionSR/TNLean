@@ -52,15 +52,10 @@ every deferred migration lands before the next bump PR is opened.
 
 ## Proof integrity (PROOF_INTEGRITY)
 
-### Sanctioned-axiom history
+### No axioms
 
 There are no sanctioned axiom declarations in this repository; any new
-`axiom` declaration is a blocker. The one historically sanctioned axiom
-(`hayashi_ssa_equality_characterization_forward`, issue #632 / gate #236)
-was discharged as a theorem and its modules moved to the
-[QICLean](https://github.com/LionSR/QICLean) companion library in the
-quantum-channel extraction; QICLean's copy of this document records that
-history in its own addendum.
+`axiom` declaration is a blocker.
 
 ### No test fixtures
 
@@ -71,10 +66,18 @@ theorem's hypotheses can hold together. Check a
 new theorem's axioms locally with `#print axioms` while writing it, and delete
 the command before committing. A worked example that is itself mathematics
 belongs in the library (for instance under `TNLean/MPS/Examples/`) with a
-blueprint entry. A 2026-10-28 cleanup deleted 877 fixture files (about 51,000
-lines) that had accumulated in six weeks, 593 of them axiom printouts only; a
-later cleanup deleted the last six standalone Lean check files in `scripts/` and
-their selection in CI.
+blueprint entry.
+
+### Quantifiers in existence statements
+
+A statement about an algorithm names the program, or chooses it before the
+instance: a program chosen after the Hamiltonian may simply write down the
+answer. A constant is chosen before the system size and before every quantity on
+which it should not depend, and every parameter chosen after the instance has a
+bound. When a theorem gives an operator, its conclusion relates the operator to
+the data, so that a multiple of the identity does not satisfy it. See
+`docs/audits/2026-12-25_statement_quantifiers.md` for the statements that were
+checked and the ones that still have to be strengthened.
 
 ## Prose (prose_style)
 

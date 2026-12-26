@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import QICLean.Analysis.Real.LogPowerAbsorption
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LogScale
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Independent scales for interleaved physical filters
@@ -17,6 +21,8 @@ lines 1797–1805. No physical operator or successful sample is assumed to
 have been constructed by a scalar statement.
 -/
 
+@[expose] public section
+
 namespace Real
 
 /-- The logarithmic constant can be chosen uniformly before the local
@@ -28,56 +34,6 @@ theorem exists_interleaved_log_absorption_constant (K M : ℝ) (hK : 0 < K) :
     exists_log_cube_absorption_constant 14 2 K (max 21 M)
       (by norm_num) (by norm_num) hK
   exact ⟨C, (le_max_left 21 M).trans hCM, (le_max_right 21 M).trans hCM, habsorb⟩
-
-/-- A window with the independent-scale ceiling bound has a logarithmic
-count-base estimate retaining the extra logarithmic chain-size scale.
-This is a scalar auxiliary for ALVV, arXiv:1602.08828v2,
-Theorem `t:ais`, lines 1010–1024, and lines 1797–1805. -/
-theorem interleaved_log_polynomial_base_le (C m g w v e : ℝ)
-    (hC : 1 ≤ C) (hm : 2 ≤ m) (hg : 0 < g) (hg1 : g ≤ 1) (hw : 1 ≤ w)
-    (hv : v = 1 + log m + log (1 / g) + log (1 + w))
-    (he : 1 ≤ e) (heup : e ≤ (C + 1) * (1 + w) * v ^ 6 / g) :
-    log (m * e ^ 2) ≤ (14 + 2 * log (C + 1)) * v := by
-  have hm0 : 0 < m := by linarith only [hm]
-  have he0 : 0 < e := by linarith only [he]
-  have hCp : 0 < C + 1 := by linarith only [hC]
-  have hwp : 0 < 1 + w := by linarith only [hw]
-  have hlogm : 0 ≤ log m := log_nonneg (by linarith only [hm])
-  have hlogg : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
-  have hlogw : 0 ≤ log (1 + w) := log_nonneg (by linarith only [hw])
-  have hv1 : 1 ≤ v := by rw [hv]; linarith only [hlogm, hlogg, hlogw]
-  have hv0 : 0 < v := by linarith only [hv, hlogm, hlogg, hlogw]
-  have hlogC : 0 ≤ log (C + 1) := log_nonneg (by linarith only [hC])
-  have hloge : log e ≤ log (C + 1) + log (1 + w) + 6 * log v + log (1 / g) := by
-    calc
-      log e ≤ log ((C + 1) * (1 + w) * v ^ 6 / g) := log_le_log he0 heup
-      _ = _ := by
-        rw [log_div (by positivity) hg.ne',
-          log_mul (by positivity) (pow_ne_zero 6 hv0.ne'),
-          log_mul hCp.ne' hwp.ne', log_pow, one_div, log_inv]
-        ring
-  have hlogv : log v ≤ v := log_le_self hv0.le
-  have hsum : log m + 2 * log (1 / g) + 2 * log (1 + w) ≤ 2 * v := by
-    rw [hv]
-    linarith only [hlogm]
-  have hlogCv : log (C + 1) ≤ log (C + 1) * v := by
-    simpa only [mul_one] using mul_le_mul_of_nonneg_left hv1 hlogC
-  calc
-    log (m * e ^ 2) = log m + 2 * log e := by
-      rw [log_mul hm0.ne' (pow_ne_zero 2 he0.ne'), log_pow]
-      norm_num
-    _ ≤ 2 * log (C + 1) + 14 * v := by linarith only [hv, hlogm, hloge, hlogv]
-    _ ≤ (14 + 2 * log (C + 1)) * v := by nlinarith only [hlogCv]
-
-/-- The logarithmic scale is at least one in the physical parameter range.
-Scalar auxiliary for ALVV, arXiv:1602.08828v2, lines 1797–1805. -/
-theorem one_le_interleaved_log_scale (m g w : ℝ)
-    (hm : 2 ≤ m) (hg : 0 < g) (hg1 : g ≤ 1) (hw : 1 ≤ w) :
-    1 ≤ 1 + log m + log (1 / g) + log (1 + w) := by
-  have hmLog : 0 ≤ log m := log_nonneg (by linarith)
-  have hgLog : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
-  have hwLog : 0 ≤ log (1 + w) := log_nonneg (by linarith)
-  linarith
 
 /-- The two positive contributions to the independent window control both
 its ceiling and the truncation-dominated regime. Scalar auxiliary for
@@ -165,18 +121,20 @@ theorem interleaved_filter_scale_count_bounds (C : ℝ) (m : ℕ) (g w : ℝ)
         (v ^ 7 / g + sqrt w * v ^ 4 / sqrt g) := by
   intro v ell D J
   have hmR : (2 : ℝ) ≤ m := by exact_mod_cast (show 2 ≤ m by omega)
-  have hv : 1 ≤ v := one_le_interleaved_log_scale m g w hmR hg hg1 hw
+  have hv : 1 ≤ v := one_le_log_scale (by linarith only [hmR]) hg hg1 (by linarith only [hw])
   obtain ⟨hell, hfirst, hsecond, hupper, hcoarse⟩ :=
     interleaved_filter_ceil_bounds C g w v hC hg hg1 hw hv
-  have hbase := interleaved_log_polynomial_base_le C m g w v ell
-    (by linarith only [hC]) hmR hg hg1 hw rfl (by exact_mod_cast (show 1 ≤ ell by omega)) hcoarse
+  have hbase : log ((m : ℝ) * (ell : ℝ) ^ 2) ≤ J * v := by
+    convert log_mul_sq_le_of_le_log_scale (K := C + 1) 6 (by linarith only [hC])
+      (by linarith only [hmR]) hg hg1 (by linarith only [hw]) rfl
+      (by exact_mod_cast (show 0 < ell by omega)) hcoarse using 2
+    dsimp only [J]; push_cast; ring
   have hJ : 0 ≤ J := by
     have hlog : 0 ≤ log (C + 1) := log_nonneg (by linarith only [hC])
     dsimp only [J]
     linarith only [hlog]
   have hell0 : 0 ≤ (ell : ℝ) := Nat.cast_nonneg _
   have hlogD : log (D : ℝ) ≤ 22 * (ell : ℝ) * J * v := by
-    have hm0 : (0 : ℝ) < m := by linarith only [hmR]
     have hellpos : (0 : ℝ) < ell := by exact_mod_cast (show 0 < ell by omega)
     dsimp only [D]
     push_cast
@@ -213,7 +171,7 @@ theorem interleaved_filter_scale_dominates_width
   intro v ell B
   let J := 14 + 2 * log (C + 1)
   have hmR : (2 : ℝ) ≤ m := by exact_mod_cast (show 2 ≤ m by omega)
-  have hv : 1 ≤ v := one_le_interleaved_log_scale m g w hmR hg hg1 hw
+  have hv : 1 ≤ v := one_le_log_scale (by linarith only [hmR]) hg hg1 (by linarith only [hw])
   have hv0 : 0 ≤ v := by linarith only [hv]
   have hK0 : 0 ≤ K := by linarith only [hK]
   have hC0 : 0 ≤ C := by linarith only [hC]

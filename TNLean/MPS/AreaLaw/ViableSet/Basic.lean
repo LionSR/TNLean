@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import QICLean.Channel.Schmidt.Trimming
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.Channel.Schmidt.Trimming
 
 /-!
 # Viable sets on a chain
@@ -69,6 +70,8 @@ initialization `i = 0` (line 372); later bond dimensions are positive polynomial
   Definition `def:viable`, lines 240–244; algorithm step 1 (extension), lines 379–389;
   Claim `c:ext` and its proof, lines 395–400.
 -/
+
+@[expose] public section
 
 section Basic
 
@@ -262,147 +265,31 @@ theorem IsViable.le_norm_starProjection {Γ : EuclideanSpace ℂ (Fin L → Fin 
   obtain ⟨φ, h1, hδ, hφ⟩ := h
   exact hδ.trans (norm_inner_le_norm_starProjection hφ h1 Γ)
 
-/-- For a one-state local space, every viable family is exactly viable.
+/-- If the left block has a one-dimensional state space, a viable family contains a vector which
+alone is exactly viable: the family is not zero, and any nonzero left vector spans the left block.
 
-This is the degenerate local-dimension case excluded from the size-trimming argument in
-LVV13, arXiv:1307.5143v1, `algo53.tex`, lines 493--527. The chain Hilbert space is
-one-dimensional, so its unit ground vector is a scalar multiple of any unit viable witness. -/
-theorem IsViable.exact_of_localDimension_one
-    {Γ : EuclideanSpace ℂ (Fin L → Fin 1)} (hΓ : ‖Γ‖ = 1) {δ : ℝ} {i : ℕ}
-    {S : Set (LeftBlockVector L 1 i)} (h : IsViable Γ δ S) :
-    IsViable Γ 0 S := by
+This is the reduction for one-state sites and for the empty chain, the cases of LVV13,
+arXiv:1307.5143v1, `algo53.tex`, Claim `c:2`, lines 493--527, outside the size-trimming
+argument. -/
+private theorem IsViable.exists_singleton_exact_of_finrank_eq_one
+    {i : ℕ} (hleft : Module.finrank ℂ (LeftBlockVector L q i) = 1)
+    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΓ : ‖Γ‖ = 1) {δ : ℝ}
+    {S : Set (LeftBlockVector L q i)} (h : IsViable Γ δ S) :
+    ∃ v ∈ S, IsViable Γ 0 ({v} : Set (LeftBlockVector L q i)) := by
   obtain ⟨φ, hφ, -, hφS⟩ := h
-  have hfinrank : Module.finrank ℂ (EuclideanSpace ℂ (Fin L → Fin 1)) = 1 := by
-    simp
-  have hφ0 : φ ≠ 0 := by
-    intro hzero
-    rw [hzero, norm_zero] at hφ
-    norm_num at hφ
-  obtain ⟨c, hc⟩ := exists_smul_eq_of_finrank_eq_one hfinrank hφ0 Γ
-  refine ⟨Γ, hΓ, ?_, hc ▸ (leftSupportSubmodule S).smul_mem c hφS⟩
-  simp [inner_self_eq_norm_sq_to_K, hΓ]
-
-/-- For a one-state local space, a viable family contains a singleton subfamily that is
-exactly viable.
-
-This is the finite reduction needed for the degenerate local-dimension case of LVV13,
-arXiv:1307.5143v1, `algo53.tex`, Claim `c:2`, lines 520--527. -/
-theorem IsViable.exists_singleton_exact_of_localDimension_one
-    {Γ : EuclideanSpace ℂ (Fin L → Fin 1)} (hΓ : ‖Γ‖ = 1) {δ : ℝ} {i : ℕ}
-    {S : Set (LeftBlockVector L 1 i)} (h : IsViable Γ δ S) :
-    ∃ v ∈ S, v ≠ 0 ∧ IsViable Γ 0 ({v} : Set (LeftBlockVector L 1 i)) := by
-  classical
-  obtain ⟨φ, hφ, hoverlap, hφS⟩ := h
-  let b : (x : {x : Fin L // x ∉ interval L 0 i}) → Fin 1 := fun _ ↦ 0
-  have hcolumn : cutColumn φ i b ≠ 0 := by
-    intro hzero
-    have hφzero : φ = 0 := by
-      ext z
-      let p := ManyBody.cutEquiv (fun _ ↦ Fin 1) (interval L 0 i) z
-      have hb : p.2 = b := Subsingleton.elim _ _
-      have hz := congrArg (fun w ↦ w p.1) hzero
-      rw [cutColumn_apply, ManyBody.cutMatrix_apply] at hz
-      have hp : (ManyBody.cutEquiv (fun _ ↦ Fin 1) (interval L 0 i)).symm (p.1, b) = z := by
-        rw [← hb]
-        exact (ManyBody.cutEquiv (fun _ ↦ Fin 1) (interval L 0 i)).symm_apply_apply z
-      simpa [hp] using hz
-    rw [hφzero, norm_zero] at hφ
-    norm_num at hφ
-  have hne : ∃ v ∈ S, v ≠ 0 := by
-    by_contra hn
-    have hall : ∀ v ∈ S, v = 0 := by
-      intro v hv
-      by_contra hv0
-      exact hn ⟨v, hv, hv0⟩
-    have hmem := hφS b
-    rw [Submodule.span_eq_bot.mpr hall, Submodule.mem_bot] at hmem
-    exact hcolumn hmem
-  obtain ⟨v, hvS, hv0⟩ := hne
-  have hfinrank : Module.finrank ℂ (LeftBlockVector L 1 i) = 1 := by
-    simp
-  have hspan : Submodule.span ℂ ({v} : Set (LeftBlockVector L 1 i)) = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    obtain ⟨c, hc⟩ := exists_smul_eq_of_finrank_eq_one hfinrank hv0 x
-    rw [← hc]
-    exact Submodule.smul_mem _ c (Submodule.subset_span (Set.mem_singleton v))
-  have hsingle : IsViable Γ δ ({v} : Set (LeftBlockVector L 1 i)) := by
-    refine ⟨φ, hφ, hoverlap, ?_⟩
-    intro b'
-    rw [hspan]
-    exact Submodule.mem_top
-  exact ⟨v, hvS, hv0, hsingle.exact_of_localDimension_one hΓ⟩
-
-/-- On the empty chain, every viable family is exactly viable.
-
-This is the empty-chain case of LVV13, arXiv:1307.5143v1, `algo53.tex`, lines 493--527.
-It is stated without the quantities divided by the chain length that occur in the
-nonempty-chain size-trimming argument. -/
-theorem IsViable.exact_of_chainLength_zero
-    {Γ : EuclideanSpace ℂ (Fin 0 → Fin q)} (hΓ : ‖Γ‖ = 1) {δ : ℝ} {i : ℕ}
-    {S : Set (LeftBlockVector 0 q i)} (h : IsViable Γ δ S) :
-    IsViable Γ 0 S := by
-  obtain ⟨φ, hφ, -, hφS⟩ := h
-  have hfinrank : Module.finrank ℂ (EuclideanSpace ℂ (Fin 0 → Fin q)) = 1 := by
-    simp
-  have hφ0 : φ ≠ 0 := by
-    intro hzero
-    rw [hzero, norm_zero] at hφ
-    norm_num at hφ
-  obtain ⟨c, hc⟩ := exists_smul_eq_of_finrank_eq_one hfinrank hφ0 Γ
-  refine ⟨Γ, hΓ, ?_, hc ▸ (leftSupportSubmodule S).smul_mem c hφS⟩
-  simp [inner_self_eq_norm_sq_to_K, hΓ]
-
-/-- On the empty chain, a viable family contains a singleton subfamily that is exactly
-viable. This is the finite reduction for LVV13, arXiv:1307.5143v1, `algo53.tex`,
-Claim `c:2`, lines 520--527. -/
-theorem IsViable.exists_singleton_exact_of_chainLength_zero
-    {Γ : EuclideanSpace ℂ (Fin 0 → Fin q)} (hΓ : ‖Γ‖ = 1) {δ : ℝ} {i : ℕ}
-    {S : Set (LeftBlockVector 0 q i)} (h : IsViable Γ δ S) :
-    ∃ v ∈ S, v ≠ 0 ∧ IsViable Γ 0 ({v} : Set (LeftBlockVector 0 q i)) := by
-  classical
-  obtain ⟨φ, hφ, hoverlap, hφS⟩ := h
-  let b : (x : {x : Fin 0 // x ∉ interval 0 0 i}) → Fin q := fun x ↦ x.val.elim0
-  have hcolumn : cutColumn φ i b ≠ 0 := by
-    intro hzero
-    have hφzero : φ = 0 := by
-      ext z
-      let p := ManyBody.cutEquiv (fun _ ↦ Fin q) (interval 0 0 i) z
-      have hb : p.2 = b := by
-        funext x
-        exact x.val.elim0
-      have hz := congrArg (fun w ↦ w p.1) hzero
-      rw [cutColumn_apply, ManyBody.cutMatrix_apply] at hz
-      have hp : (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval 0 0 i)).symm (p.1, b) = z := by
-        rw [← hb]
-        exact (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval 0 0 i)).symm_apply_apply z
-      simpa [hp] using hz
-    rw [hφzero, norm_zero] at hφ
-    norm_num at hφ
-  have hne : ∃ v ∈ S, v ≠ 0 := by
-    by_contra hn
-    have hall : ∀ v ∈ S, v = 0 := by
-      intro v hv
-      by_contra hv0
-      exact hn ⟨v, hv, hv0⟩
-    have hmem := hφS b
-    rw [Submodule.span_eq_bot.mpr hall, Submodule.mem_bot] at hmem
-    exact hcolumn hmem
-  obtain ⟨v, hvS, hv0⟩ := hne
-  have hfinrank : Module.finrank ℂ (LeftBlockVector 0 q i) = 1 := by
-    simp [LeftBlockVector]
-  have hspan : Submodule.span ℂ ({v} : Set (LeftBlockVector 0 q i)) = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    obtain ⟨c, hc⟩ := exists_smul_eq_of_finrank_eq_one hfinrank hv0 x
-    rw [← hc]
-    exact Submodule.smul_mem _ c (Submodule.subset_span (Set.mem_singleton v))
-  have hsingle : IsViable Γ δ ({v} : Set (LeftBlockVector 0 q i)) := by
-    refine ⟨φ, hφ, hoverlap, ?_⟩
-    intro b'
-    rw [hspan]
-    exact Submodule.mem_top
-  exact ⟨v, hvS, hv0, hsingle.exact_of_chainLength_zero hΓ⟩
+  have hφ0 : φ ≠ 0 := norm_ne_zero_iff.mp (hφ.trans_ne one_ne_zero)
+  obtain ⟨v, hvS, hv0⟩ : ∃ v ∈ S, v ≠ 0 := by
+    by_contra! hn
+    refine hφ0 (PiLp.ext fun z ↦ ?_)
+    let p := ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 i) z
+    have hcol : cutColumn φ i p.2 = 0 := by
+      simpa only [Submodule.span_eq_bot.mpr hn, Submodule.mem_bot] using hφS p.2
+    have hz := congrArg (fun w ↦ w p.1) hcol
+    rw [cutColumn_apply, ManyBody.cutMatrix_apply, Prod.mk.eta, Equiv.symm_apply_apply] at hz
+    exact hz
+  refine ⟨v, hvS, Γ, hΓ, by simp [inner_self_eq_norm_sq_to_K, hΓ], fun b ↦ ?_⟩
+  obtain ⟨c, hc⟩ := exists_smul_eq_of_finrank_eq_one hleft hv0 (cutColumn Γ i b)
+  exact hc ▸ Submodule.smul_mem _ c (Submodule.subset_span rfl)
 
 /-- **Viability as a projection bound.** For `δ < 1`, `S` is `(i, δ)`-viable for `Γ` exactly
 when `‖P_{Span(S) ⊗ H_R} Γ‖ ≥ 1 - δ`; the normalized projection is then a witness.
@@ -449,7 +336,6 @@ theorem IsViable.forall_mem_span_singleton {Γ : EuclideanSpace ℂ (Fin L → F
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp ht
   have hP := h.le_norm_starProjection
   rw [map_smul, norm_smul, norm_smul, hΓ, mul_one]
-  have h0 : 0 ≤ 1 - δ := by linarith
   have h1 : (1 - δ) ^ 2 ≤ ‖(leftSupportSubmodule S).starProjection Γ‖ ^ 2 := by gcongr
   have h2 : 0 ≤ ‖c‖ ^ 2 := by positivity
   nlinarith
@@ -508,6 +394,18 @@ state of bond dimension at most `b`, and is `(i, δ)`-viable for `Γ`. -/
 def IsViableMPS (Γ : EuclideanSpace ℂ (Fin L → Fin q)) (s b : ℕ) (δ : ℝ) {i : ℕ}
     (S : Finset (LeftBlockVector L q i)) : Prop :=
   S.card ≤ s ∧ (∀ v ∈ S, IsLeftOpenMPS b v) ∧ IsViable Γ δ (S : Set (LeftBlockVector L q i))
+
+/-- A viable family stays viable when the permitted overlap error increases. -/
+theorem IsViable.mono {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {δ δ' : ℝ} {i : ℕ}
+    {S : Set (LeftBlockVector L q i)} (h : IsViable Γ δ S) (hδ : δ ≤ δ') : IsViable Γ δ' S :=
+  let ⟨φ, hφ, hoverlap, hsupport⟩ := h
+  ⟨φ, hφ, by linarith, hsupport⟩
+
+/-- A viable family stays viable when its size, bond and error bounds increase. -/
+theorem IsViableMPS.mono {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {s s' b b' : ℕ} {δ δ' : ℝ}
+    {i : ℕ} {S : Finset (LeftBlockVector L q i)} (h : IsViableMPS Γ s b δ S)
+    (hs : s ≤ s') (hb : b ≤ b') (hδ : δ ≤ δ') : IsViableMPS Γ s' b' δ' S :=
+  ⟨h.1.trans hs, fun v hv ↦ IsOpenMPS.mono (h.2.1 v hv) (max_le_max_left 1 hb), h.2.2.mono hδ⟩
 
 /-- A viable family together with explicit open-boundary tensor data for each retained
 vector.  This is the data-bearing invariant needed by an executable LVV construction; its
@@ -754,6 +652,22 @@ theorem ViableMPSData.extend_isViableMPS
     IsViableMPS Γ (q * s) b δ (AreaLaw.extend i S) :=
   (D.extend hi0 hiL).isViableMPS
 
+/-- Size trimming when the left block has a one-dimensional state space. -/
+private theorem exists_size_trimmed_family_of_finrank_eq_one {L q k b : ℕ}
+    (hleft : Module.finrank ℂ (LeftBlockVector L q k) = 1)
+    (S : Finset (LeftBlockVector L q k)) (hS : ∀ v ∈ S, IsLeftOpenMPS b v)
+    (Γ : EuclideanSpace ℂ (Fin L → Fin q)) (hΓ : ‖Γ‖ = 1) {δ : ℝ}
+    (hviable : IsViable Γ δ (S : Set (LeftBlockVector L q k))) :
+    ∃ T : Finset (LeftBlockVector L q k),
+      T.card ≤ 1 ∧
+      (T : Set (LeftBlockVector L q k)) ⊆
+        Submodule.span ℂ (S : Set (LeftBlockVector L q k)) ∧
+      (∀ v ∈ T, IsLeftOpenMPS b v) ∧
+      IsViable Γ 0 (T : Set (LeftBlockVector L q k)) := by
+  obtain ⟨v, hvS, hv⟩ := hviable.exists_singleton_exact_of_finrank_eq_one hleft hΓ
+  exact ⟨{v}, by simp, by simpa using Submodule.subset_span hvS, by simpa using hS v hvS,
+    by simpa using hv⟩
+
 /-- In local dimension one, size trimming reduces every viable finite family to one
 nonzero member, with no loss of viability or increase of bond dimension.
 
@@ -769,18 +683,8 @@ theorem exists_size_trimmed_family_localDimension_one {L k b : ℕ}
       (T : Set (LeftBlockVector L 1 k)) ⊆
         Submodule.span ℂ (S : Set (LeftBlockVector L 1 k)) ∧
       (∀ v ∈ T, IsLeftOpenMPS b v) ∧
-      IsViable Γ 0 (T : Set (LeftBlockVector L 1 k)) := by
-  classical
-  obtain ⟨v, hvS, -, hv⟩ := hviable.exists_singleton_exact_of_localDimension_one hΓ
-  refine ⟨{v}, by simp, ?_, ?_, ?_⟩
-  · intro w hw
-    simp only [Finset.coe_singleton, Set.mem_singleton_iff] at hw
-    subst w
-    exact Submodule.subset_span hvS
-  · intro w hw
-    rw [Finset.mem_singleton.mp hw]
-    exact hS v hvS
-  · simpa only [Finset.coe_singleton] using hv
+      IsViable Γ 0 (T : Set (LeftBlockVector L 1 k)) :=
+  exists_size_trimmed_family_of_finrank_eq_one (by simp) S hS Γ hΓ hviable
 
 /-- On the empty chain, size trimming reduces every viable finite family to one nonzero
 member, with exact viability and without increasing the bond bound.
@@ -797,18 +701,8 @@ theorem exists_size_trimmed_family_chainLength_zero {q k b : ℕ}
       (T : Set (LeftBlockVector 0 q k)) ⊆
         Submodule.span ℂ (S : Set (LeftBlockVector 0 q k)) ∧
       (∀ v ∈ T, IsLeftOpenMPS b v) ∧
-      IsViable Γ 0 (T : Set (LeftBlockVector 0 q k)) := by
-  classical
-  obtain ⟨v, hvS, -, hv⟩ := hviable.exists_singleton_exact_of_chainLength_zero hΓ
-  refine ⟨{v}, by simp, ?_, ?_, ?_⟩
-  · intro w hw
-    simp only [Finset.coe_singleton, Set.mem_singleton_iff] at hw
-    subst w
-    exact Submodule.subset_span hvS
-  · intro w hw
-    rw [Finset.mem_singleton.mp hw]
-    exact hS v hvS
-  · simpa only [Finset.coe_singleton] using hv
+      IsViable Γ 0 (T : Set (LeftBlockVector 0 q k)) :=
+  exists_size_trimmed_family_of_finrank_eq_one (by simp [LeftBlockVector]) S hS Γ hΓ hviable
 
 end TNLean.MPS.AreaLaw
 

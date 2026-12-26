@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutIntervals
+module
+
+public import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutIntervals
 import TNLean.MPS.MPU.Circuit.CutMetrics.EndpointGramNormalization
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Endpoint normalization of the minimal interval representation
@@ -15,6 +18,8 @@ weighted full interval equals the original unitary, with its complex phase.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalParityProductRank
-import Mathlib.Tactic.LinearCombination
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
 
 /-!
 # Rank-seven counterexample for the ALVV frustration-free truncation
@@ -23,6 +25,8 @@ Schmidt rank `7 > 2² + 2`, saturating the corrected `q² + 3` bound of
 See `docs/paper-gaps/alvv16_frustration_free_truncation_rank.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (interval mem_interval)
 open Matrix
 open scoped BigOperators Kronecker ComplexOrder MatrixOrder
@@ -33,15 +37,15 @@ namespace TNLean.MPS.AreaLaw
 section LocalTerms
 
 /-- Two-qubit projection `I - |00⟩⟨00|` on bonds `i ≠ 3` (`eq:ff_rank_bond_terms`). -/
-private def twoQubitZeroComplement : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ :=
+def twoQubitZeroComplement : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ :=
   Matrix.diagonal fun x ↦ if x 0 = 0 ∧ x 1 = 0 then (0 : ℂ) else 1
 
 /-- Unnormalized two-qubit singlet amplitude `|01⟩ - |10⟩`. -/
-private def singletAmp (x : Fin 2 → Fin 2) : ℂ :=
+def singletAmp (x : Fin 2 → Fin 2) : ℂ :=
   if x 0 = 0 ∧ x 1 = 1 then 1 else if x 0 = 1 ∧ x 1 = 0 then -1 else 0
 
 /-- Two-qubit singlet projection `|ψ⁻⟩⟨ψ⁻|` on bond `3` (`eq:ff_rank_bond_terms`). -/
-private noncomputable def twoQubitSingletProj : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ :=
+noncomputable def twoQubitSingletProj : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ :=
   fun x y ↦ (2 : ℂ)⁻¹ * (singletAmp x * singletAmp y)
 
 /-- `I - |00⟩⟨00|` is an orthogonal projection. -/
@@ -200,13 +204,13 @@ private theorem physicalParityProduct_ffRankCounterexample :
       then T ((ffRankCounterexample.restrict fun i ↦ 1 ≤ i.val ∧ i.val + 1 < 7).term ⟨j, hj⟩)
       else 0 else 0) 7) = evenParityProj
     simp only [ContinuousLinearMap.complementProd_succ, ContinuousLinearMap.complementProd_zero,
-      ManyBody.Interaction.restrict_term]
+      ManyBody.LocalInteraction.restrict_term]
     norm_num [evenParityProj]
   · change (T).symm (ContinuousLinearMap.complementProd (fun j ↦ if hj : j < 7 then if j % 2 = 1
       then T ((ffRankCounterexample.restrict fun i ↦ 1 ≤ i.val ∧ i.val + 1 < 7).term ⟨j, hj⟩)
       else 0 else 0) 7) = oddParityProj
     simp only [ContinuousLinearMap.complementProd_succ, ContinuousLinearMap.complementProd_zero,
-      ManyBody.Interaction.restrict_term]
+      ManyBody.LocalInteraction.restrict_term]
     norm_num [oddParityProj, Matrix.mul_assoc]
 
 /-- Explicit formula `H'_J = h_0 + h_6 + (I - Q_e) + (I - Q_o)` on `J = [1, 7)`
@@ -224,14 +228,8 @@ end ChainModel
 
 section GroundStateAndGap
 
-/-- A matrix orthogonal projection is positive semidefinite, as `Pᴴ P = P`. -/
-private theorem posSemidef_of_isStarProjection {n : Type*} [Fintype n]
-    {P : Matrix n n ℂ} (hP : IsStarProjection P) : P.PosSemidef := by
-  have h := Matrix.posSemidef_conjTranspose_mul_self P
-  rwa [← Matrix.star_eq_conjTranspose, hP.isSelfAdjoint.star_eq, hP.isIdempotentElem.eq] at h
-
 /-- The all-zero configuration `0⁸` on eight qubits. -/
-private def zeroConfig : Fin 8 → Fin 2 := fun _ ↦ 0
+def zeroConfig : Fin 8 → Fin 2 := fun _ ↦ 0
 
 /-- The configuration `10⁷` with a single excitation on site `0`. -/
 private def firstSiteFlippedConfig : Fin 8 → Fin 2 := fun v ↦ if v = 0 then 1 else 0
@@ -297,7 +295,6 @@ private theorem ffRankCounterexample_term_mulVec_firstSiteFlipped (i : Fin 7) :
       simp only [Fin.val_zero, ↓reduceIte, Pi.single_apply]
       by_cases hσ : σ = firstSiteFlippedConfig <;> simp_all [firstSiteFlippedConfig]
     · rw [ite_eq_right hi0]; simp only [Pi.zero_apply]
-      have hne0 : (⟨i.val, by omega⟩ : Fin 8) ≠ 0 := fun h ↦ hi0 (congrArg Fin.val h)
       have hne1 : (⟨i.val + 1, by omega⟩ : Fin 8) ≠ 0 :=
         fun h ↦ Nat.succ_ne_zero i.val (congrArg Fin.val h)
       by_cases hσ : σ = firstSiteFlippedConfig <;> simp_all [firstSiteFlippedConfig]
@@ -347,10 +344,10 @@ private theorem hamiltonian_sub_groundProj_posSemidef :
     by_cases h2 : σ 2 = 0 ∧ σ 3 = 0 <;> by_cases h4 : σ 4 = 0 ∧ σ 5 = 0 <;> simp [h2, h4]
   let h := ffRankCounterexample.term
   have hpsd (i : Fin 7) : (h i).PosSemidef :=
-    posSemidef_of_isStarProjection (isStarProjection_ffRankCounterexample_term i)
+    Matrix.nonneg_iff_posSemidef.mp (isStarProjection_ffRankCounterexample_term i).nonneg
   rw [show ffRankCounterexample.hamiltonian - P₀ =
       (h 0 + (1 - evenParityProj) + h 6 - P₀) + (h 2 + h 4 - (1 - evenParityProj)) +
-      h 1 + h 3 + h 5 from by rw [ManyBody.Interaction.hamiltonian, Fin.sum_univ_seven]; abel]
+      h 1 + h 3 + h 5 from by rw [ManyBody.LocalInteraction.hamiltonian, Fin.sum_univ_seven]; abel]
   exact (((cover_sub_groundProj_posSemidef.add h24).add (hpsd 1)).add (hpsd 3)).add (hpsd 5)
 
 /-- Operator lower bound `H'_J ≥ I - |0⁸⟩⟨0⁸|` from `h_0 + (I - Q_e) + h_6 ≥ P₀` and
@@ -363,7 +360,7 @@ private theorem truncation_sub_groundProj_posSemidef :
     change IsStarProjection ((Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin 8 → Fin 2)).symm
       (1 - physicalParityProduct _ 1)) at hP
     rw [map_sub, map_one, physicalParityProduct_ffRankCounterexample.2] at hP
-    exact posSemidef_of_isStarProjection hP
+    exact Matrix.nonneg_iff_posSemidef.mp hP.nonneg
   rw [show physicalFrustrationFreeTruncation ffRankCounterexample 1 7 - P₀ =
       (ffRankCounterexample.term 0 + (1 - evenParityProj) + ffRankCounterexample.term 6 - P₀) +
       (1 - oddParityProj) from by
@@ -408,9 +405,9 @@ private theorem hamiltonian_groundState_and_gap :
         Submodule.span ℂ {ffRankCounterexampleGroundState} ∧
       ∀ Δ : ℝ, ManyBody.IsGapped ffRankCounterexample.hamiltonian 0 Δ ↔ Δ ≤ 1 := by
   refine unique_groundState_and_exact_gap_one ?_ hamiltonian_sub_groundProj_posSemidef ?_
-  · rw [ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
+  · rw [ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mulVec]
     exact Finset.sum_eq_zero fun i _ ↦ ffRankCounterexample_term_mulVec_zeroConfig i
-  · rw [ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec, Fin.sum_univ_seven]
+  · rw [ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mulVec, Fin.sum_univ_seven]
     simp [ffRankCounterexample_term_mulVec_firstSiteFlipped]
 
 /-- Unique ground state `|0⁸⟩` and exact spectral gap `1` for `H'_J`. -/
@@ -441,7 +438,7 @@ private theorem truncation_groundState_and_gap :
 `docs/paper-gaps/alvv16_frustration_free_truncation_rank.tex`, Section 2. -/
 theorem isFrustrationFree_ffRankCounterexample : ffRankCounterexample.IsFrustrationFree :=
   ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot
-    (fun i ↦ posSemidef_of_isStarProjection (isStarProjection_ffRankCounterexample_term i))
+    (fun i ↦ Matrix.nonneg_iff_posSemidef.mp (isStarProjection_ffRankCounterexample_term i).nonneg)
     zeroSpace_ffRankCounterexample_ne_bot
 
 /-- The ground space of `ffRankCounterexample.hamiltonian` at energy `0` is spanned by `|0⁸⟩`. See
@@ -462,9 +459,9 @@ theorem isGapped_ffRankCounterexample_iff (Δ : ℝ) :
 theorem isFrustrationFree_regionalTruncationInteraction_ffRankCounterexample :
     (regionalTruncationInteraction ffRankCounterexample 1 7).IsFrustrationFree := by
   refine ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot
-    (fun j ↦ posSemidef_of_isStarProjection
+    (fun j ↦ Matrix.nonneg_iff_posSemidef.mp
       (isStarProjection_regionalTruncationInteraction_term ffRankCounterexample
-        isStarProjection_ffRankCounterexample_term 1 7 j)) ?_
+        isStarProjection_ffRankCounterexample_term 1 7 j).nonneg) ?_
   rw [zeroSpace_regionalTruncationInteraction ffRankCounterexample
     isStarProjection_ffRankCounterexample_term 1 7]
   exact zeroSpace_ffRankCounterexample_ne_bot

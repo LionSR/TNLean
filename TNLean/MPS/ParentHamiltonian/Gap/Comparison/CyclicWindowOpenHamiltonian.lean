@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.FiniteRangeKnabe
-import TNLean.MPS.Tensor.CyclicWindowIndex
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+module
+
+public import TNLean.MPS.Tensor.CyclicWindowIndex
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Cyclic windows as open parent Hamiltonians
@@ -29,43 +30,13 @@ open kernels.
 * Cirac--Perez-García--Schuch--Verstraete, arXiv:2011.12127, lines 2194--2197.
 -/
 
+@[expose] public section
+
 open scoped BigOperators
 
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-
-/-- Two range-\(R\) cyclic windows are disjoint when their oriented start
-separation \(e\) satisfies \(R \leq e\) and \(e + R \leq N\). -/
-theorem cyclicWindowsDisjoint_cyclicForwardSite_of_oriented_separation
-    {N R e : ℕ} (hR : R ≤ e) (he : e + R ≤ N) (i : Fin N) :
-    CyclicWindowsDisjoint R i (cyclicForwardSite i e) := by
-  intro k hki hkj
-  let a := (k.val + N - i.val) % N
-  let b := (k.val + N - (cyclicForwardSite i e).val) % N
-  have haR : a < R := hki
-  have hbR : b < R := hkj
-  have haN : a < N := by omega
-  have hka : k = cyclicForwardSite i a := by
-    simpa [a, cyclicForwardSite] using
-      eq_cyclic_site_of_offset_eq (Fin.pos i) (i := i) (k := k) (r := a) rfl
-  have hkb : k = cyclicForwardSite (cyclicForwardSite i e) b := by
-    simpa only [cyclicForwardSite, Nat.add_mod_mod, Nat.mod_add_mod] using
-      eq_cyclic_site_of_offset_eq (Fin.pos (cyclicForwardSite i e))
-        (i := cyclicForwardSite i e) (k := k) (r := b) rfl
-  have hebN : e + b < N := by omega
-  have heq : cyclicForwardSite i a = cyclicForwardSite i (e + b) := by
-    rw [← cyclicForwardSite_forwardSite]
-    exact hka.symm.trans hkb
-  have hval := congrArg Fin.val heq
-  simp only [cyclicForwardSite, Fin.val_mk] at hval
-  have hmodEq : i.val + a ≡ i.val + (e + b) [MOD N] := by
-    simpa [Nat.ModEq] using hval
-  have hcancel : a ≡ e + b [MOD N] :=
-    Nat.ModEq.add_left_cancel (Nat.ModEq.refl i.val) hmodEq
-  have hab : a = e + b := by
-    simpa [Nat.ModEq, Nat.mod_eq_of_lt haN, Nat.mod_eq_of_lt hebN] using hcancel
-  omega
 
 /-- Split a periodic configuration into a cyclic active block of length \(W\) and
 its ordered complement. -/
@@ -152,111 +123,32 @@ theorem replaceWindow_join_cyclicActiveBlock [Finite α] {N W R : ℕ}
       (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm
         (replaceWindow R q σ ω, τ) := by
   classical
-  have : Fintype α := Fintype.ofFinite α
+  have := Fintype.ofFinite α
+  have hq (r : Fin R) : q.val + r.val < W := by omega
+  -- On the window both sides are `ω`; off the window both are the joined configuration.
   funext k
-  let x := (cyclicWindowIndexEquiv W N hWN s).symm k
-  have hkx : cyclicWindowIndexEquiv W N hWN s x = k := by simp [x]
-  rcases x with r | r
-  · rw [← hkx, cyclicWindowIndexEquiv_inl]
-    change replaceWindow R (cyclicForwardSite s q.val)
-        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) ω
-          (cyclicForwardSite s r.val) =
-      (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm
-        (replaceWindow R q σ ω, τ) (cyclicForwardSite s r.val)
-    rw [cyclicActiveBlockConfigEquiv_symm_apply_window]
-    simp only [replaceWindow]
-    have hglobalOffset (hqr : q.val ≤ r.val) :
-        ((cyclicForwardSite s r.val).val + N -
-          (cyclicForwardSite s q.val).val) % N = r.val - q.val := by
-      rw [show cyclicForwardSite s r.val =
-          cyclicForwardSite (cyclicForwardSite s q.val) (r.val - q.val) by
-        rw [cyclicForwardSite_forwardSite]
-        congr 1
-        omega]
-      simpa [cyclicForwardSite] using
-        offset_mod_eq (cyclicForwardSite s q.val).isLt (by omega : r.val - q.val < N)
-    by_cases hr : q.val ≤ r.val ∧ r.val < q.val + R
-    · have hactiveOffset : (r.val + W - q.val) % W = r.val - q.val := by
-        have hsum : r.val + W - q.val = r.val - q.val + W := by omega
-        rw [hsum, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega : r.val - q.val < W)]
-      rw [dite_eq_left (by rw [hglobalOffset hr.1]; omega),
-        dite_eq_left (by rw [hactiveOffset]; omega)]
-      congr 1
-      apply Fin.ext
-      exact (hglobalOffset hr.1).trans hactiveOffset.symm
-    · have hglobalNot : ¬((cyclicForwardSite s r.val).val + N -
-          (cyclicForwardSite s q.val).val) % N < R := by
-        intro hoff
-        by_cases hqr : q.val ≤ r.val
-        · rw [hglobalOffset hqr] at hoff
-          exact hr ⟨hqr, by omega⟩
-        · have hback : N - (q.val - r.val) < R := by
-            have hEq : cyclicForwardSite s r.val =
-                cyclicForwardSite (cyclicForwardSite s q.val)
-                  (N - (q.val - r.val)) := by
-              rw [cyclicForwardSite_forwardSite]
-              apply Fin.ext
-              simp only [cyclicForwardSite, Fin.val_mk]
-              have hsum : q.val + (N - (q.val - r.val)) = r.val + N := by omega
-              rw [hsum]
-              simpa [Nat.add_assoc] using
-                (Nat.add_mod_right (s.val + r.val) N).symm
-            have hOffset :
-                ((cyclicForwardSite s r.val).val + N -
-                  (cyclicForwardSite s q.val).val) % N = N - (q.val - r.val) := by
-              rw [hEq]
-              simpa [cyclicForwardSite] using
-                offset_mod_eq (cyclicForwardSite s q.val).isLt
-                  (by omega : N - (q.val - r.val) < N)
-            rwa [hOffset] at hoff
-          omega
-      have hactiveNot : ¬(r.val + W - q.val) % W < R := by
-        intro hoff
-        by_cases hqr : q.val ≤ r.val
-        · have hsum : r.val + W - q.val = r.val - q.val + W := by omega
-          rw [hsum, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega : r.val - q.val < W)] at hoff
-          exact hr ⟨hqr, by omega⟩
-        · have hlt : r.val + W - q.val < W := by omega
-          rw [Nat.mod_eq_of_lt hlt] at hoff
-          omega
-      rw [dite_eq_right hglobalNot, dite_eq_right hactiveNot]
-      exact cyclicActiveBlockConfigEquiv_symm_apply_window hWN s σ τ r
-  · rw [← hkx, cyclicWindowIndexEquiv_inr]
-    have hsite :
-        (⟨(s.val + W + r.val) % N, Nat.mod_lt _ (Fin.pos s)⟩ : Fin N) =
-          cyclicForwardSite s (W + r.val) := by
-      apply Fin.ext
-      simp only [cyclicForwardSite, Fin.val_mk]
-      congr 1
-      omega
-    rw [hsite]
-    change replaceWindow R (cyclicForwardSite s q.val)
-        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) ω
-          (cyclicForwardSite s (W + r.val)) =
-      (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm
-        (replaceWindow R q σ ω, τ)
-          (cyclicForwardSite s (W + r.val))
-    rw [cyclicActiveBlockConfigEquiv_symm_apply_spectator]
-    simp only [replaceWindow]
-    have hnot : ¬((cyclicForwardSite s (W + r.val)).val + N -
-        (cyclicForwardSite s q.val).val) % N < R := by
-      intro hoff
-      have hdist : W + r.val - q.val < N := by omega
-      have hEq : cyclicForwardSite s (W + r.val) =
-          cyclicForwardSite (cyclicForwardSite s q.val) (W + r.val - q.val) := by
-        rw [cyclicForwardSite_forwardSite]
-        congr 1
-        omega
-      have hOffset :
-          ((cyclicForwardSite s (W + r.val)).val + N -
-            (cyclicForwardSite s q.val).val) % N = W + r.val - q.val := by
-        rw [hEq]
-        simpa only [cyclicForwardSite, Nat.mod_add_mod] using
-          offset_mod_eq (cyclicForwardSite s q.val).isLt hdist
-      rw [hOffset] at hoff
-      omega
-    rw [dite_eq_right hnot]
-    exact cyclicActiveBlockConfigEquiv_symm_apply_spectator hWN s σ τ r
+  by_cases hk : k ∈ cyclicWindowSupport N R (cyclicForwardSite s q.val)
+  · obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hk
+    lift t to Fin R using Finset.mem_range.mp ht with r
+    have hr : cyclicForwardSite q r.val = ⟨q.val + r.val, hq r⟩ :=
+      Fin.ext (Nat.mod_eq_of_lt (hq r))
+    rw [replaceWindow_cyclicForwardSite (by omega), cyclicForwardSite_forwardSite,
+      cyclicActiveBlockConfigEquiv_symm_apply_window hWN s _ τ ⟨_, hq r⟩, ← hr,
+      replaceWindow_cyclicForwardSite (by omega)]
+  · rw [replaceWindow_apply_of_notMem (by omega) _ _ _ hk]
+    obtain ⟨r | r, rfl⟩ := (cyclicWindowIndexEquiv W N hWN s).surjective k
+    · rw [show cyclicWindowIndexEquiv W N hWN s (Sum.inl r) = cyclicForwardSite s r.val from rfl,
+        cyclicActiveBlockConfigEquiv_symm_apply_window,
+        cyclicActiveBlockConfigEquiv_symm_apply_window,
+        replaceWindow_apply_of_notMem (by omega) _ _ _ fun h ↦ hk ?_]
+      obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp h
+      refine Finset.mem_image.mpr ⟨t, ht, ?_⟩
+      rw [cyclicForwardSite_forwardSite]
+      exact congrArg _ (Nat.mod_eq_of_lt (hq ⟨t, Finset.mem_range.mp ht⟩)).symm
+    · have h : cyclicWindowIndexEquiv W N hWN s (Sum.inr r) = cyclicForwardSite s (W + r.val) :=
+        Fin.ext (by simp [cyclicForwardSite, Nat.add_assoc])
+      rw [h, cyclicActiveBlockConfigEquiv_symm_apply_spectator,
+        cyclicActiveBlockConfigEquiv_symm_apply_spectator]
 
 omit [DecidableEq α] [Fintype α] in
 /-- Restricting a joined active-block configuration to a subwindow agrees with
@@ -302,13 +194,12 @@ variable {R N : ℕ}
 /-- A term of the translates of `h` on the ring acts at a configuration \(σ\) as `h` on the
 cyclic restriction to its window, read at the window of \(σ\). -/
 theorem toEuclideanLin_translationInvariant_term_apply (hRN : R ≤ N)
-    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α))
+    [NeZero N] (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N)
+    (v : EuclideanSpace ℂ (Fin N → α))
     (σ : (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
     Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i) v σ =
       Matrix.toEuclideanLin h (LinearMap.withLpMap 2 (cyclicRestrictₗ R i σ)
           v) (extractWindow R i σ) := by
-  have : NeZero N := NeZero.of_pos i.pos
   rw [ManyBody.Interaction.translationInvariant_term_of_le _ hRN i, Matrix.toLpLin_apply,
     Matrix.toLpLin_apply]
   change Matrix.mulVec (ManyBody.placeAlong (X := fun _ ↦ α) (ManyBody.ringWindow hRN i) h)
@@ -321,14 +212,12 @@ theorem toEuclideanLin_translationInvariant_term_apply (hRN : R ≤ N)
 /-- A term of the translates of `h` on the ring is the cyclic average of the conjugates of `h`
 by the restrictions to its window. -/
 theorem toEuclideanLin_translationInvariant_term_eq_inv_smul_sum (hRN : R ≤ N)
-    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+    [NeZero N] (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N) :
     Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i) =
       (((Fintype.card α ^ R : ℕ) : ℂ)⁻¹) • ∑ τ : (Fin N → α),
         (LinearMap.withLpMap 2 (cyclicRestrictₗ R i
             τ)).adjoint ∘ₗ Matrix.toEuclideanLin h ∘ₗ
           LinearMap.withLpMap 2 (cyclicRestrictₗ R i τ) := by
-  have : NeZero N := NeZero.of_pos i.pos
   ext v σ
   rw [toEuclideanLin_translationInvariant_term_apply hRN,
     inv_smul_sum_adjoint_comp_withLpMap_cyclicRestrictₗ_apply hRN]
@@ -338,10 +227,8 @@ of `W` sites becomes, in the coordinates of that block, the corresponding term o
 translates of `h` on the ring of `W` sites, acting independently on every spectator
 configuration. -/
 theorem toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
-    {W : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hWN : W ≤ N) (s : Fin N)
+    [NeZero N] {W : ℕ} [NeZero W] (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hWN : W ≤ N) (s : Fin N)
     (q : Fin W) (hqR : q.val + R ≤ W) :
-    haveI : NeZero N := NeZero.of_pos s.pos;
-    haveI : NeZero W := NeZero.of_pos q.pos;
     (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).toLinearEquiv.toLinearMap.comp
         ((Matrix.toEuclideanLin
           ((ManyBody.Interaction.translationInvariant N h).term (cyclicForwardSite s q.val))).comp
@@ -350,8 +237,6 @@ theorem toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
       (ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - W) → α))
         (LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin
           ((ManyBody.Interaction.translationInvariant W h).term q)))).toLinearMap := by
-  have : NeZero N := NeZero.of_pos s.pos
-  have : NeZero W := NeZero.of_pos q.pos
   apply LinearMap.ext
   intro x
   apply PiLp.ext
@@ -388,15 +273,13 @@ theorem toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
 ring is `h` on the active block, acting independently on every spectator configuration. Source:
 PGVWC07, arXiv:quant-ph/0608197, Theorem 11 proof, lines 1418–1422. -/
 theorem cyclicActiveBlock_toEuclideanLin_translationInvariant_term_apply
-    (hRN : R ≤ N) (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N)
+    [NeZero N] (hRN : R ≤ N) (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N)
     (ψ : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
     cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i
         (Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i) ψ) =
       ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - R) → α))
         (LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin h))
         (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i ψ) := by
-  have : NeZero N := NeZero.of_pos i.pos
   let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i
   let e := cyclicActiveBlockConfigEquiv (α := α) R hRN i
   apply U.symm.injective

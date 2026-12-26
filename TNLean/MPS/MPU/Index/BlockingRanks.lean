@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Operator.Unitary.SourceFactors
+module
+
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.Operator.Unitary.SourceFactors
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -37,6 +39,8 @@ Applies to `blockingRanks_eq_pow_mul_of_products`,
 `rightRank_blockOp_eq_pow_mul_of_products`,
 `leftRank_blockOp_eq_pow_mul_of_products`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

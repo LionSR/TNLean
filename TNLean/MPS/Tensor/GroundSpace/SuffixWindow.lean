@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import Mathlib.Data.Fin.Tuple.Basic
-import TNLean.MPS.Tensor.Words.Basic
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+import QICLean.Kraus.Blocking
+import QICLean.Kraus.NormalCommutant
 
 /-!
 # Suffix-window restrictions for parent-Hamiltonian ground spaces
@@ -34,6 +36,8 @@ Section IV.C, lines 2049--2094].
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2021] arXiv:2011.12127,
   Section IV.C, lines 2049--2078
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -236,111 +240,44 @@ namespace MPSTensor
 
 variable {α : Type*} {D : ℕ}
 
-/-- If the compatibility identity is available for every single physical letter,
-then block injectivity yields a common right factor. -/
-private theorem exists_right_factor_of_letter_compatibility [Finite α] [NeZero D]
-    {A : MPTensor α (Fin D)} {L₀ : ℕ}
-    (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
-    {Z : α → Matrix (Fin D) (Fin D) ℂ}
-    (hCompat : ∀ i : α, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-      ∀ j : α, Z j * A i = A j * Y) :
-    ∃ X : Matrix (Fin D) (Fin D) ℂ, ∀ j : α, Z j = A j * X := by
-  have : Fintype α := Fintype.ofFinite α
-  have hBlkInj : Kraus.IsInjective (Kraus.block A L₀) :=
-    (Kraus.isNBlkInjective_iff_isInjective_block A L₀).mp hInj
-  obtain ⟨c, hc⟩ := hBlkInj.exists_decomposition (1 : Matrix (Fin D) (Fin D) ℂ)
-  have hBlockCompat : ∀ i : Fin L₀ → α,
-      ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-        ∀ j : α, Z j * Kraus.block A L₀ i = A j * Y := by
-    intro i
-    have hword : List.ofFn i ≠ [] := mt List.ofFn_eq_nil_iff.1 hL₀.ne'
-    obtain ⟨Y, hY⟩ :=
-      exists_evalWord_factor_of_letter_compatibility (A := A) hCompat (List.ofFn i) hword
-    refine ⟨Y, ?_⟩
-    intro j
-    exact hY j
-  choose Y hY using hBlockCompat
-  let X : Matrix (Fin D) (Fin D) ℂ := ∑ i, c i • Y i
-  refine ⟨X, ?_⟩
-  intro j
-  calc
-    Z j = Z j * (1 : Matrix (Fin D) (Fin D) ℂ) := by simp
-    _ = Z j * ∑ i, c i • Kraus.block A L₀ i := by rw [hc]
-    _ = ∑ i, c i • (Z j * Kraus.block A L₀ i) := by
-          simp [Finset.mul_sum]
-    _ = ∑ i, c i • (A j * Y i) := by
-          refine Finset.sum_congr rfl ?_
-          intro i _
-          rw [hY i j]
-    _ = A j * ∑ i, c i • Y i := by
-          simp [Finset.mul_sum]
-    _ = A j * X := by rfl
-
-/-- The positive-length case of the grow-back theorem.  Compatibility for words
-of length \(K + 1\) reduces to the single-letter case by stripping the first
-letter and applying the induction hypothesis to the matrices \(Z_j A_i\). -/
-private theorem exists_right_factor_of_evalWord_compatibility_succ [Finite α] [NeZero D]
-    {A : MPTensor α (Fin D)} {L₀ : ℕ}
-    (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) :
-    ∀ K : ℕ, ∀ {Z : α → Matrix (Fin D) (Fin D) ℂ},
-      (∀ σ : Fin (K + 1) → α, ∃ Yσ : Matrix (Fin D) (Fin D) ℂ,
-        ∀ j : α, Z j * Kraus.evalWord A (List.ofFn σ) = A j * Yσ) →
-      ∃ X : Matrix (Fin D) (Fin D) ℂ, ∀ j : α, Z j = A j * X
-  | 0, Z, hCompat =>
-      have hCompat1 : ∀ i : α, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-          ∀ j : α, Z j * A i = A j * Y := by
-        intro i
-        let σ : Fin 1 → α := fun _ => i
-        obtain ⟨Y, hY⟩ := hCompat σ
-        refine ⟨Y, ?_⟩
-        intro j
-        simpa [σ, Kraus.evalWord] using hY j
-      exists_right_factor_of_letter_compatibility hInj hL₀ hCompat1
-  | K + 1, Z, hCompat =>
-      have hCompat1 : ∀ i : α, ∃ X : Matrix (Fin D) (Fin D) ℂ,
-          ∀ j : α, Z j * A i = A j * X := by
-        intro i
-        let Zi : α → Matrix (Fin D) (Fin D) ℂ := fun j => Z j * A i
-        have hCompatZi : ∀ σ : Fin (K + 1) → α,
-            ∃ Yσ : Matrix (Fin D) (Fin D) ℂ,
-              ∀ j : α, Zi j * Kraus.evalWord A (List.ofFn σ) = A j * Yσ := by
-          intro σ
-          obtain ⟨Yσ, hYσ⟩ := hCompat (Fin.cons i σ)
-          refine ⟨Yσ, ?_⟩
-          intro j
-          simpa [Zi, evalWord_ofFn_cons, Matrix.mul_assoc] using hYσ j
-        obtain ⟨X, hX⟩ :=
-          exists_right_factor_of_evalWord_compatibility_succ hInj hL₀ K hCompatZi
-        exact ⟨X, hX⟩
-      exists_right_factor_of_letter_compatibility hInj hL₀ hCompat1
-
 /-- Inverting step: if a family of boundary matrices satisfies the compatibility
 identity \(Z_j A^σ = A_j Y_σ\) for every length-\(K\) word \(σ\), then all \(Z_j\)
-share a common right factor. -/
-theorem exists_right_factor_of_evalWord_compatibility [Finite α] [NeZero D]
+share a common right factor.
+
+The matrices \(M\) with \(Z_jM=A_jY\) for one \(Y\) and all \(j\) form a subspace. It contains every
+word of length \(K+L₀\), so it contains the identity. -/
+theorem exists_right_factor_of_evalWord_compatibility [Finite α]
     {A : MPTensor α (Fin D)} {K L₀ : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {Z : α → Matrix (Fin D) (Fin D) ℂ}
     (hCompat : ∀ σ : Fin K → α, ∃ Yσ : Matrix (Fin D) (Fin D) ℂ,
       ∀ j : α, Z j * Kraus.evalWord A (List.ofFn σ) = A j * Yσ) :
     ∃ X : Matrix (Fin D) (Fin D) ℂ, ∀ j : α, Z j = A j * X := by
-  classical
   have : Fintype α := Fintype.ofFinite α
-  cases K with
-  | zero =>
-      let σ : Fin 0 → α := Fin.elim0
-      obtain ⟨Y, hY⟩ := hCompat σ
-      refine ⟨Y, ?_⟩
-      intro j
-      simpa [σ, Kraus.evalWord] using hY j
-  | succ K =>
-      exact exists_right_factor_of_evalWord_compatibility_succ hInj hL₀ K hCompat
+  let S : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ) :=
+    { carrier := {M | ∃ Y, ∀ j, Z j * M = A j * Y}
+      zero_mem' := ⟨0, fun j ↦ by simp⟩
+      add_mem' := fun ⟨Y, hY⟩ ⟨Y', hY'⟩ ↦
+        ⟨Y + Y', fun j ↦ by rw [Matrix.mul_add, Matrix.mul_add, hY, hY']⟩
+      smul_mem' := fun c _ ⟨Y, hY⟩ ↦
+        ⟨c • Y, fun j ↦ by rw [Matrix.mul_smul, Matrix.mul_smul, hY]⟩ }
+  have hS : S = ⊤ := by
+    rw [← top_le_iff, ← (Kraus.isNBlkInjective_of_le hL₀ hInj (Nat.le_add_left L₀ K) :
+      Kraus.wordSpan A (K + L₀) = ⊤)]
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨σ, rfl⟩
+    obtain ⟨Y, hY⟩ := hCompat fun k ↦ σ (Fin.castAdd L₀ k)
+    refine ⟨Y * Kraus.evalWord A (List.ofFn fun k ↦ σ (Fin.natAdd K k)), fun j ↦ ?_⟩
+    rw [← Matrix.mul_assoc, ← hY, Matrix.mul_assoc, ← Kraus.evalWord_append,
+      ← List.ofFn_fin_append, Fin.append_castAdd_natAdd]
+  obtain ⟨X, hX⟩ := hS.ge (Submodule.mem_top (x := 1))
+  exact ⟨X, fun j ↦ by rw [← hX j, Matrix.mul_one]⟩
 
 /-- If two adjacent open-chain windows satisfy the ground-space condition at the
 injectivity length \(L₀ + 1\), then the full \((K + L₀ + 1)\)-site state is itself
 in the open-chain ground space. -/
 theorem groundSpace_extend_right_of_isNBlkInjective [Finite α]
-    [NeZero D] {A : MPTensor α (Fin D)} {K L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀)
+    {A : MPTensor α (Fin D)} {K L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀)
     (hL₀ : 0 < L₀) {ψ : NSiteSpace α (K + L₀ + 1)}
     (hLeft : InLeftGround A (K + L₀) ψ)
     (hTail : InTailGround A K (L₀ + 1) ψ) :

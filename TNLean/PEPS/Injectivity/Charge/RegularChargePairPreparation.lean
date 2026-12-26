@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularChargePair
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularChargePair
+public import Mathlib.LinearAlgebra.Matrix.Vec
 import QICLean.Algebra.Unitary.UnitaryVectorSwap
-import Mathlib.LinearAlgebra.Matrix.Vec
+import QICLean.Representation.Character.TensorProduct
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # Unitary preparation in the four accessible charge registers
@@ -20,6 +24,9 @@ irreducible character; the trivial character requires only the identity.
 These are accessible-register statements. No comparison with the original
 six-spin contraction or original-spin creation operation is asserted.
 -/
+
+@[expose] public section
+
 noncomputable section
 open scoped Matrix
 namespace TNLean.PEPS

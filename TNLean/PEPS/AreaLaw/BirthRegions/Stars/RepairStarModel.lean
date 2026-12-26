@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairFanCones
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairFanCones
 
 /-!
 # Isolated stars from a local radial model
@@ -30,6 +32,8 @@ September 24, 2026, Section 11, `geometry:initial-stars`, lines 340–349, and
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Written from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -77,46 +81,13 @@ theorem isClosed_repairActiveRaySet (τ : RepairFanSlot → ι) (c : ℝ × ℝ)
   rw [this]
   exact isClosed_iUnion_of_finite fun s ↦ isClosed_setOf_sameRay_direction c s.val
 
-/-- The `k`-fold perimeter successor of a slot.
-Auxiliary to area-law Section 11, lines 341–345. -/
-def repairNextIter : ℕ → RepairFanSlot → RepairFanSlot
-  | 0, s => s
-  | k + 1, s => cellFanNext (repairNextIter k s)
-
-/-- Iterating the perimeter successor reaches every slot.
-Auxiliary to area-law Section 11, lines 341–345. -/
-theorem exists_repairNextIter_eq (s u : RepairFanSlot) :
-    ∃ k : ℕ, repairNextIter k s = u := by
-  have hcode : ∀ k : ℕ, repairSlotCode (repairNextIter k s) = (repairSlotCode s + k) % 8 := by
-    intro k
-    induction k with
-    | zero => simp [repairNextIter, Nat.mod_eq_of_lt (repairSlotCode_lt s)]
-    | succ k ih =>
-      simp only [repairNextIter]
-      rw [repairSlotCode_next, ih]
-      omega
-  refine ⟨(repairSlotCode u + 8 - repairSlotCode s) % 8, repairSlotCode_injective ?_⟩
-  rw [hcode]
-  have := repairSlotCode_lt s
-  have := repairSlotCode_lt u
-  omega
-
-/-- An assignment that is constant along every perimeter step is constant.
-Auxiliary to area-law Section 11, lines 344–345. -/
-theorem eq_of_forall_eq_next {τ : RepairFanSlot → ι} (h : ∀ s, τ s = τ (cellFanNext s))
-    (s u : RepairFanSlot) : τ s = τ u := by
-  obtain ⟨k, rfl⟩ := exists_repairNextIter_eq s u
-  induction k with
-  | zero => rfl
-  | succ k ih => exact ih.trans (h _)
-
 /-- A nonconstant assignment has an active ray, and the center lies on it.
 Auxiliary to area-law Section 11, lines 341–345. -/
 theorem center_mem_repairActiveRaySet {τ : RepairFanSlot → ι} {s u : RepairFanSlot}
     (h : τ s ≠ τ u) (c : ℝ × ℝ) : c ∈ repairActiveRaySet τ c := by
   by_contra hc
   apply h
-  apply eq_of_forall_eq_next
+  apply eq_of_forall_eq_cellFanNext
   intro t
   by_contra ht
   exact hc ⟨t, ht, by simp⟩
@@ -229,7 +200,7 @@ theorem isIsolatedStar_of_model {R : ι → Set (ℝ × ℝ)} {ξ : ι → Fin 2
         have := eq_of_mem_repairFanOpenCone_of_mem_repairFanCone hz hzu
         subst this
         exact ht hu.symm
-  · have hconst := eq_of_forall_eq_next hn
+  · have hconst := eq_of_forall_eq_cellFanNext hn
     set s₀ : RepairFanSlot := ⟨0, 0⟩
     refine ⟨τ s₀, fun x hx ↦ hmem (τ s₀) ⟨⟨?_, ?_⟩, hball hx⟩⟩
     · obtain ⟨u, hu⟩ := exists_mem_repairFanCone (x - c)

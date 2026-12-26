@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
-import TNLean.PEPS.Injectivity.Closure.TorusGClosure
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -22,6 +24,8 @@ Source: SCP10, arXiv:1001.3807, Definition 5.6, lines 1515–1525, and
 Observation 6.6, lines 1888–1915. This is the geometric reblocking step;
 no local or global factorization hypothesis is assumed.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

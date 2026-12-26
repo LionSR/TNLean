@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
-import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeBoundary
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeBoundary
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
 
 /-!
@@ -22,8 +25,8 @@ coordinate changes and isometry argument, local source lines 1765–1820 and
 
 **Scope restriction (removable internal operators):** The positive Gram and rank theorems
 assume a vertex gauge with identity internal residuals. It is an auxiliary
-flat-region calculation, not the unrestricted disk statement of Theorem 6.9;
-the remaining source scope is recorded in
+flat-region calculation, not Theorem 6.9, which is
+`IsGIsometric.exists_torusGroundState_common_density`; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ## References
@@ -31,6 +34,8 @@ the remaining source scope is recorded in
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

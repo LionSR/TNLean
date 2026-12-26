@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
+public import QICLean.Kraus.PrimitiveFixedPoint
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
 
 /-!
 # The fixed-final-volume open-chain C3 estimate
@@ -19,6 +23,8 @@ for every remaining active index.
 * Nachtergaele, arXiv:cond-mat/9410110, proof of Theorem 2.1(i), lines 1178--1259.
 -/
 
+@[expose] public section
+
 open scoped BigOperators ComplexOrder
 
 namespace MPSTensor
@@ -31,9 +37,9 @@ theorem hamiltonian_prefix_parentChainInteraction_eq_zero_of_lt
     (A : MPTensor α (Fin D)) {L N n : ℕ} (hnL : n < L) :
     Matrix.toEuclideanLin
         ((parentChainInteraction A L N).restrict fun i ↦ i.val + L ≤ n).hamiltonian = 0 := by
-  rw [ManyBody.Interaction.hamiltonian_restrict,
-    Finset.filter_false_of_mem fun i _ ↦ by omega, ManyBody.Interaction.partialHamiltonian_empty,
-    map_zero]
+  rw [ManyBody.LocalInteraction.hamiltonian_restrict,
+    Finset.filter_false_of_mem fun i _ ↦ by omega,
+    ManyBody.LocalInteraction.partialHamiltonian_empty, map_zero]
 
 /-- Before the first full interaction window fits, the fixed-ambient ground
 projection is the identity. -/
@@ -65,7 +71,8 @@ theorem hamiltonian_prefix_parentChainInteraction_eq_restrict_at_endpoint
       Matrix.toEuclideanLin
           ((parentChainInteraction A L N).restrict fun i ↦ L - L ≤ i.val ∧ i.val + L ≤
               L).hamiltonian := by
-  rw [ManyBody.Interaction.hamiltonian_restrict, ManyBody.Interaction.hamiltonian_restrict,
+  rw [ManyBody.LocalInteraction.hamiltonian_restrict,
+    ManyBody.LocalInteraction.hamiltonian_restrict,
     Finset.filter_congr fun i _ ↦ (by simp : i.val + L ≤ L ↔ L - L ≤ i.val ∧ i.val + L ≤ L)]
 
 /-- At the endpoint \(n=l\), the local ground projection is the next prefix
@@ -111,85 +118,11 @@ theorem openIntervalGroundProjectionES_comp_martingaleDifference_at_endpoint
     ((fixedAmbientNestedGroundProjectionsES A (l + 1) N).isSymmetricProjection (l + 1)
       |>.isIdempotentElem.eq).symm
 
-/-- After splitting off the right spectators, the fixed-ambient martingale
-component is the fiberwise extension of the physical open-chain component. -/
-theorem fixedAmbient_martingaleDifference_conj_rightSpectatorConfigLinearIsometryEquiv
-    {A : MPTensor α (Fin D)} [NeZero D] {K l r : ℕ}
-    (hInj : Kraus.IsNBlkInjective A l) (hl : 0 < l) (hK : 0 < K) :
-    (rightSpectatorConfigLinearIsometryEquiv (K + l + 1) r).toLinearEquiv.toLinearMap.comp
-        (((fixedAmbientNestedGroundProjectionsES A (l + 1)
-          ((K + l + 1) + r)).martingaleDifference (K + l)).comp
-          (rightSpectatorConfigLinearIsometryEquiv
-            (K + l + 1) r).symm.toLinearEquiv.toLinearMap) =
-      (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
-        (openChainMartingaleDifferenceES A K l)).toLinearMap := by
-  have hleft :=
-    openPrefixGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv
-      (r := r) hInj hl (show l + 1 ≤ K + l by omega)
-  have hwhole :=
-    openPrefixWholeGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv
-      (r := r) hInj hl (show l + 1 ≤ K + l + 1 by omega)
-  rw [FrustrationFree.NestedGroundProjections.martingaleDifference]
-  change (rightSpectatorConfigLinearIsometryEquiv (K + l + 1) r).toLinearEquiv.toLinearMap.comp
-      ((openPrefixGroundProjectionES A (l + 1) ((K + l + 1) + r) (K + l) -
-        openPrefixGroundProjectionES A (l + 1) ((K + l + 1) + r) (K + l + 1)).comp
-        (rightSpectatorConfigLinearIsometryEquiv
-          (K + l + 1) r).symm.toLinearEquiv.toLinearMap) = _
-  rw [LinearMap.sub_comp, LinearMap.comp_sub]
-  rw [hleft, hwhole]
-  exact congrArg ContinuousLinearMap.toLinearMap
-    (ContinuousLinearMap.rightFiberwiseMap_sub
-      (S := (Fin r → α)) (openChainLeftGroundProjectionES A (K + l))
-        ((groundSpace A (K + l + 1)).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap).starProjection).symm
-
-/-- Conjugating the fixed C3 product gives the fiberwise extension of the
-physical open-chain C3 product. -/
-theorem openIntervalGroundProjectionES_comp_martingaleDifference_conj_rightSpectator
-    {A : MPTensor α (Fin D)} [NeZero D] {K l r : ℕ}
-    (hInj : Kraus.IsNBlkInjective A l) (hl : 0 < l) (hK : 0 < K) :
-    (rightSpectatorConfigLinearIsometryEquiv (K + (l + 1)) r).toLinearEquiv.toLinearMap.comp
-        (((openIntervalGroundProjectionES A (l + 1) l
-          ((K + (l + 1)) + r) (K + l)).comp
-          ((fixedAmbientNestedGroundProjectionsES A (l + 1)
-            ((K + (l + 1)) + r)).martingaleDifference (K + l))).comp
-          (rightSpectatorConfigLinearIsometryEquiv
-            (K + (l + 1)) r).symm.toLinearEquiv.toLinearMap) =
-      (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
-        (openChainTailGroundProjectionES A K (l + 1) ∘L
-          openChainMartingaleDifferenceES A K l)).toLinearMap := by
-  let U := rightSpectatorConfigLinearIsometryEquiv (α := α) (K + (l + 1)) r
-  let Q := openIntervalGroundProjectionES A (l + 1) l
-    ((K + (l + 1)) + r) (K + l)
-  let E := (fixedAmbientNestedGroundProjectionsES A (l + 1)
-    ((K + (l + 1)) + r)).martingaleDifference (K + l)
-  let q := openChainTailGroundProjectionES A K (l + 1)
-  let e := openChainMartingaleDifferenceES A K l
-  have hQ :=
-    openIntervalGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv
-      A (K := K) (l := l) (r := r)
-  have hE :=
-    fixedAmbient_martingaleDifference_conj_rightSpectatorConfigLinearIsometryEquiv
-      (r := r) hInj hl hK
-  apply LinearMap.ext
-  intro x
-  change U (Q (E (U.symm x))) =
-    ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α)) (q.comp e) x
-  have hQx := LinearMap.congr_fun hQ (U (E (U.symm x)))
-  change U (Q (U.symm (U (E (U.symm x))))) =
-    ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α)) q (U (E (U.symm x))) at hQx
-  rw [LinearIsometryEquiv.symm_apply_apply] at hQx
-  have hEx := LinearMap.congr_fun hE x
-  change U (E (U.symm x)) =
-    ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α)) e x at hEx
-  rw [hEx] at hQx
-  exact hQx
-
 /-- The fixed-volume C3 product has norm at most that of its physical
-open-chain representative.  This inequality also covers an empty spectator
-configuration type. -/
+open-chain representative: this is the spectator extension of a grouped
+martingale product at increment one. -/
 theorem norm_openIntervalGroundProjectionES_comp_martingaleDifference_le_openChain
-    {A : MPTensor α (Fin D)} [NeZero D] {K l r : ℕ}
+    {A : MPTensor α (Fin D)} {K l r : ℕ}
     (hInj : Kraus.IsNBlkInjective A l) (hl : 0 < l) (hK : 0 < K) :
     ‖LinearMap.toContinuousLinearMap
         ((openIntervalGroundProjectionES A (l + 1) l
@@ -198,37 +131,25 @@ theorem norm_openIntervalGroundProjectionES_comp_martingaleDifference_le_openCha
             ((K + (l + 1)) + r)).martingaleDifference (K + l)))‖ ≤
       ‖openChainTailGroundProjectionES A K (l + 1) ∘L
         openChainMartingaleDifferenceES A K l‖ := by
-  let U := rightSpectatorConfigLinearIsometryEquiv (α := α) (K + (l + 1)) r
-  let T := LinearMap.toContinuousLinearMap
-    ((openIntervalGroundProjectionES A (l + 1) l
-      ((K + (l + 1)) + r) (K + l)).comp
-      ((fixedAmbientNestedGroundProjectionsES A (l + 1)
-        ((K + (l + 1)) + r)).martingaleDifference (K + l)))
-  let t := openChainTailGroundProjectionES A K (l + 1) ∘L
-    openChainMartingaleDifferenceES A K l
-  have hconj :=
-    openIntervalGroundProjectionES_comp_martingaleDifference_conj_rightSpectator
-      (r := r) hInj hl hK
-  have hconjCLM :
-      U.toLinearIsometry.toContinuousLinearMap.comp
-          (T.comp U.symm.toLinearIsometry.toContinuousLinearMap) =
-        ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α)) t := by
-    apply ContinuousLinearMap.ext
-    intro x
-    exact LinearMap.congr_fun hconj x
-  calc
-    ‖T‖ = ‖U.toLinearIsometry.toContinuousLinearMap.comp
-        (T.comp U.symm.toLinearIsometry.toContinuousLinearMap)‖ :=
-      (ContinuousLinearMap.norm_conj_linearIsometryEquiv U T).symm
-    _ = ‖ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α)) t‖ :=
-      congrArg norm hconjCLM
-    _ ≤ ‖t‖ := ContinuousLinearMap.norm_rightFiberwiseMap_le t
+  refine (norm_suffixGroundProjection_comp_prefixDifference_le_active A (R := l + 1)
+    (l := l + 1) (r := r) (show K + l ≤ K + (l + 1) by omega)).trans_eq ?_
+  have hleft : LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A (l + 1)
+      (K + (l + 1))).restrict fun i ↦ i.val + (l + 1) ≤ K + l).hamiltonian) =
+        openChainLeftGroundSpaceES A (K + l) :=
+    ker_hamiltonian_prefix_parentChainInteraction_eq_openChainLeftGroundSpaceES
+      hInj hl (show l + 1 ≤ K + l by omega)
+  have hwhole := ker_hamiltonian_prefix_parentChainInteraction_self_eq_map_groundSpace
+    hInj hl (show l + 1 ≤ K + (l + 1) by omega)
+  have htail := ker_hamiltonian_restrict_parentChainInteraction_eq_openChainTailGroundSpaceES
+    A (K := K) (Nat.succ_pos l)
+  simp only [openPrefixGroundProjectionES, htail, hwhole, hleft]
+  rfl
 
 /-- A uniform bound for the physical open-chain martingale products gives
 exactly the same bound at every index of every fixed final volume. The
 products at the early indices vanish. -/
 theorem fixedAmbient_martingaleDifference_norm_le_of_openChain
-    [NeZero D] {A : MPTensor α (Fin D)} {l : ℕ} (hl : 1 < l)
+    {A : MPTensor α (Fin D)} {l : ℕ} (hl : 1 < l)
     (hInj : Kraus.IsNBlkInjective A l) {ε : ℝ} (hε : 0 ≤ ε)
     (hOpen : ∀ K : ℕ, 0 < K →
       ‖openChainTailGroundProjectionES A K (l + 1) ∘L

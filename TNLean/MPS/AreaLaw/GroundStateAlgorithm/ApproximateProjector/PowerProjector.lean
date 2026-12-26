@@ -3,14 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Models
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.Spectral.Filter.PhysicalPowerFilterLowerGap
-import QICLean.Algebra.Word.WordMultiplicity
 import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Algebra.Word.WordMultiplicity
 
 /-!
 # The power approximate ground-state projector on a nearest-neighbour chain
@@ -64,6 +64,8 @@ sites, so the spectral statements and the expansion take `0 < L`, the source's c
   584–588; the operator `A`, lines 599–600; its properties and `e:cutdown`, lines 602–604; the
   expansion `eq:a-exp`, lines 606–609.
 -/
+
+@[expose] public section
 
 open ManyBody (ChainSupport interval mem_interval)
 

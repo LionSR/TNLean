@@ -3,28 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import Mathlib.LinearAlgebra.Eigenspace.Zero
+module
+
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Overlap
 import QICLean.Algebra.Module.Subquotient
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import Mathlib.Algebra.Order.BigOperators.Group.Multiset
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Quotient.Basic
 import QICLean.Channel.Peripheral.Projection.JordanBlocks
-import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-import QICLean.Channel.KrausMap.KrausMap
-import Mathlib.Analysis.SpecificLimits.Basic
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Bilinear
-import Mathlib.LinearAlgebra.Eigenspace.Matrix
-import Mathlib.Topology.Instances.Matrix
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.Schwarz.RussoDye
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.Algebra.TracePowers
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Uniform lower bounds for periodic MPS norms
@@ -45,6 +38,8 @@ positive ring nonzero. These are auxiliary transfer-spectrum statements; no
 implication from a physical Hamiltonian gap to their hypotheses is asserted.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 /-!
@@ -57,45 +52,6 @@ dimension times the corresponding power of a uniform spectral bound.
 -/
 
 open scoped Matrix
-
-private theorem norm_multiset_sum_le_card_mul
-    (s : Multiset ℂ) (c : ℝ) (hs : ∀ z ∈ s, ‖z‖ ≤ c) :
-    ‖s.sum‖ ≤ s.card * c := by
-  apply (norm_multiset_sum_le s).trans
-  simpa only [Multiset.card_map, nsmul_eq_mul] using
-    Multiset.sum_le_card_nsmul (s.map fun z => ‖z‖) c
-      (fun x hx => by
-        obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hx
-        exact hs z hz)
-
-private theorem norm_trace_le_of_spectrum_norm_le
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (f : V →ₗ[ℂ] V) (c : ℝ) (hspec : ∀ z ∈ spectrum ℂ f, ‖z‖ ≤ c) :
-    ‖LinearMap.trace ℂ V f‖ ≤ Module.finrank ℂ V * c := by
-  rw [Module.End.trace_eq_sum_roots_charpoly_of_splits (IsAlgClosed.splits f.charpoly)]
-  have hcard : f.charpoly.roots.card = Module.finrank ℂ V := by
-    rw [← (IsAlgClosed.splits f.charpoly).natDegree_eq_card_roots,
-      LinearMap.charpoly_natDegree]
-  rw [← hcard]
-  exact norm_multiset_sum_le_card_mul f.charpoly.roots c (fun z hz =>
-    hspec z ((Module.End.mem_spectrum_iff_isRoot_charpoly f z).mpr
-      ((Polynomial.mem_roots (LinearMap.charpoly_monic f).ne_zero).mp hz)))
-
-private theorem norm_trace_pow_le_of_spectrum_norm_le
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (f : V →ₗ[ℂ] V) (q : ℝ)
-    (hspec : ∀ z ∈ spectrum ℂ f, ‖z‖ ≤ q) (N : ℕ) :
-    ‖LinearMap.trace ℂ V (f ^ N)‖ ≤ Module.finrank ℂ V * q ^ N := by
-  cases N with
-  | zero =>
-    simp only [pow_zero, LinearMap.trace_one, Complex.norm_natCast, mul_one, le_refl]
-  | succ n =>
-    apply norm_trace_le_of_spectrum_norm_le
-    rintro z hz
-    rw [spectrum.map_pow_of_pos f (Nat.succ_pos n)] at hz
-    obtain ⟨w, hw, rfl⟩ := hz
-    simpa only [norm_pow] using
-      pow_le_pow_left₀ (norm_nonneg w) (hspec w hw) (n + 1)
 
 /-- A fixed nonzero vector contributes one to every trace power; the remaining
 contribution is the trace power of the quotient by its line. -/
@@ -151,7 +107,7 @@ private theorem norm_trace_pow_sub_one_le_of_simple_fixedVector
     omega
   rw [LinearMap.trace_pow_eq_one_add_trace_fixedLineQuotient f v hv hfv hp N,
     add_sub_cancel_left]
-  simpa only [hdim] using norm_trace_pow_le_of_spectrum_norm_le (p.mapQ p f hp) q hquot N
+  simpa only [hdim] using LinearMap.norm_trace_pow_le_of_spectrum_norm_le (p.mapQ p f hp) hquot N
 
 namespace MPSTensor
 
@@ -170,7 +126,7 @@ theorem norm_mpvState_le_bondDimension_of_unital
   have hTrace : LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
       ((Kraus.mapLM A) ^ N) = mpvOverlap A A N := by
     simpa only [Kraus.mixedMapLM_self] using trace_mixedMapLM_pow_eq_mpvOverlap A A N
-  have hBound := norm_trace_pow_le_of_spectrum_norm_le (Kraus.mapLM A) 1 hSpec N
+  have hBound := LinearMap.norm_trace_pow_le_of_spectrum_norm_le (Kraus.mapLM A) hSpec N
   rw [hTrace, ← ofReal_norm_mpvState_sq A N] at hBound
   have hSq : ‖mpvState A N‖ ^ 2 ≤ (D : ℝ) ^ 2 := by
     calc
@@ -247,7 +203,7 @@ theorem exists_uniform_norm_mpvState_sq_lowerBound_of_transfer_spectrum
     (A t) (hUnital t) (hDim t) q (hspec t) N
   linarith
 
-private theorem norm_mpvState_blockTensor_sq {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
+private theorem norm_mpvState_blockTensor_sq {α : Type*} [Fintype α] {D : ℕ}
     (A : MPTensor α (Fin D)) (L N : ℕ) :
     ‖mpvState (Kraus.block A L) N‖ ^ 2 = ‖mpvState A (L * N)‖ ^ 2 := by
   apply Complex.ofReal_injective

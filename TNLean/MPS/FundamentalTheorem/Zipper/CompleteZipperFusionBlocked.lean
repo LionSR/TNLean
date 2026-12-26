@@ -3,10 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.CompleteZipperFusionOfCompression
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.FundamentalTheorem.SectorBNT.PowerSumCoefficients
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.CompleteZipperFusionOfCompression
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
 
 /-!
@@ -40,8 +46,8 @@ supplied left inverse.
 
 * `MPOTensor.exists_blockOp_isMPOBlockLeftInverse`: normal, pairwise inequivalent MPO blocks
   have a simultaneous left inverse after one common positive blocking.
-* `MPOTensor.IsBoundaryClosed.exists_blockFusionDecomposition_of_isInjective`,
-  `MPOTensor.IsBoundaryCompatible.exists_blockActionDecomposition_of_isInjective`: source-block
+* `MPOTensor.IsBoundaryClosed.exists_blockFusionDecomposition_of_isNormal`,
+  `MPOTensor.IsBoundaryCompatible.exists_blockActionDecomposition_of_isNormal`: source-block
   fusion and action tensors from arbitrary-boundary closedness.
 
 ## References
@@ -62,6 +68,8 @@ This is the common-blocking step in Garre-Rubio, Lootens and Molnár,
 arXiv:2203.12563v3, Appendix A, using the block-injectivity theorem of
 arXiv:1606.00608, lines 317--345.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -142,39 +150,6 @@ theorem remainder_ofWords_eq_zero (P : MultiBlockCompression B S C) (hP : P.rema
 
 end MPSTensor.MultiBlockCompression
 
-namespace MPSTensor
-
-/-- Rescaling each block by a nonzero scalar does not change whether the word tuples of one
-length span the direct sum: the words of length `L` of `μ_j B_j` are `μ_j^L` times those of
-`B_j`. -/
-theorem wordTupleSpanTop_of_smul {α : Type*} {r : ℕ} {dim : Fin r → ℕ}
-    {B : (j : Fin r) → MPTensor α (Fin (dim j))} {μ : Fin r → ℂ} (hμ : ∀ j, μ j ≠ 0) {L : ℕ}
-    (h : WordTupleSpanTop (fun j => fun i => μ j • B j i) L) : WordTupleSpanTop B L := by
-  let Φ : ((j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ) →ₗ[ℂ]
-      ((j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ) :=
-    LinearMap.pi fun j => (μ j ^ L) • LinearMap.proj j
-  have hΦ : Function.Injective Φ := by
-    intro X Y hXY
-    funext j
-    have := congrFun hXY j
-    simp only [Φ, LinearMap.pi_apply, LinearMap.smul_apply, LinearMap.coe_proj,
-      Function.eval] at this
-    exact smul_right_injective _ (pow_ne_zero L (hμ j)) this
-  have hrange : Set.range (wordTuple (fun j => fun i => μ j • B j i) L) =
-      Φ '' Set.range (wordTuple B L) := by
-    rw [← Set.range_comp]
-    congr 1
-    funext w
-    funext j
-    simp [Φ, wordTuple, Kraus.evalWord_smul]
-  unfold WordTupleSpanTop at h ⊢
-  rw [hrange, ← Submodule.map_span] at h
-  refine top_unique fun X _ => ?_
-  obtain ⟨Y, hY, hYX⟩ := (Submodule.mem_map).1 (h ▸ Submodule.mem_top : Φ X ∈ _)
-  exact hΦ hYX ▸ hY
-
-end MPSTensor
-
 namespace MPOTensor
 
 variable {α : Type*} [Fintype α]
@@ -199,17 +174,7 @@ theorem exists_blockOp_isMPOBlockLeftInverse {g : ℕ} {D : Fin g → ℕ}
     ∃ L : ℕ, 0 < L ∧ (∀ c, Kraus.IsInjective ((T c).blockOp L)) ∧
       ∃ K : Matrix (MPSTensor.BlockEntryIndex D) ((Fin L → α) × (Fin L → α)) ℂ,
         MPSTensor.IsMPOBlockLeftInverse (fun c => (T c).blockOp L) K := by
-  have hScaled : ∀ c, ∃ ζ : ℂ, ζ ≠ 0 ∧ MPTensor.IsNormalTensor (ζ • T c) := by
-    intro c
-    have : NeZero (D c) := ⟨(hD c).ne'⟩
-    obtain ⟨B, ζ, hζ, hGauge, -, -, hB⟩ :=
-      MPSTensor.exists_leftCanonical_normalTensor_scale_of_isNormal (hT c)
-    exact ⟨ζ, hζ, MPTensor.IsNormalTensor.of_gaugeEquiv hB hGauge⟩
-  choose scale hscale hNormal using hScaled
-  obtain ⟨L, hL, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNormal hD
-    (fun j k hjk hdim hGPE => hne j k hjk hdim
-      (MPSTensor.gaugePhaseEquiv_of_smul_smul_cast hdim (hscale j) (hscale k) hGPE))
-  replace hSpan := MPSTensor.wordTupleSpanTop_of_smul hscale hSpan
+  obtain ⟨L, hL, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hT hD hne
   have hSpanPair : MPSTensor.WordTupleSpanTop (fun c ↦ (T c).blockOp L) 1 :=
     (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv
       (Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ α) (fun _ ↦ α)).symm _ 1).2
@@ -340,36 +305,6 @@ end MPOTensor
 
 end
 
-section
-
-namespace MPSTensor
-
-/-- Individually injective, pairwise gauge-phase-inequivalent blocks over any finite physical
-alphabet have a common positive simultaneous spanning length, without a spectral-radius-one
-assumption on any original block. -/
-theorem exists_positive_wordTupleSpanTop_of_isInjective
-    {α : Type*} [Finite α] {g : ℕ} {dim : Fin g → ℕ}
-    {B : (j : Fin g) → MPTensor α (Fin (dim j))}
-    (hInj : ∀ j, Kraus.IsInjective (B j)) (hdimPos : ∀ j, 0 < dim j)
-    (hDistinct : BlocksNotGaugePhaseEquiv B) :
-    ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop B L := by
-  have := Fintype.ofFinite α
-  have hScaled : ∀ j, ∃ ζ : ℂ, ζ ≠ 0 ∧ IsNormalTensor (ζ • B j) := by
-    intro j
-    have : NeZero (dim j) := ⟨(hdimPos j).ne'⟩
-    obtain ⟨A, ζ, hζ, hGauge, -, -, hA⟩ :=
-      exists_leftCanonical_normalTensor_scale_of_isNormal (hInj j).isNormal
-    exact ⟨ζ, hζ, IsNormalTensor.of_gaugeEquiv hA hGauge⟩
-  choose scale hscale hNormal using hScaled
-  obtain ⟨L, hL, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isNormal hNormal hdimPos
-    (fun j k hjk hdim hGPE => hDistinct j k hjk hdim
-      (gaugePhaseEquiv_of_smul_smul_cast hdim (hscale j) (hscale k) hGPE))
-  exact ⟨L, hL, wordTupleSpanTop_of_smul hscale hSpan⟩
-
-end MPSTensor
-
-end
-
 end CompleteZipperFusionBlocked
 
 section BoundarySourceDecomposition
@@ -378,7 +313,7 @@ section BoundarySourceDecomposition
 ## Source-block fusion and action tensors from arbitrary-boundary closedness
 
 The source assumptions are length-independent arbitrary-boundary closedness
-or compatibility, an unweighted block decomposition, and injective,
+or compatibility, an unweighted block decomposition, and normal,
 positive-dimensional target blocks with no gauge-scalar duplicates.
 The common simultaneous inverse is derived, not assumed. The resulting
 fusion and action tensors are exact and biorthogonal on each incoming pair.
@@ -395,14 +330,14 @@ namespace MPOTensor
 
 /-- The arbitrary-boundary closedness and block hypotheses of GLM23 yield
 exact fusion tensors for each pair of incoming blocks. The simultaneous
-word-spanning length is derived from individual injectivity and block
+word-spanning length is derived from individual normality and block
 separation. Source: `fusiontensors`, `eq:orthoW`, and Appendix A. -/
-theorem IsBoundaryClosed.exists_blockFusionDecomposition_of_isInjective
+theorem IsBoundaryClosed.exists_blockFusionDecomposition_of_isNormal
     {d r : ℕ} {dim : Fin r → ℕ}
     {T : MPOTensor d (∑ c : Fin r, dim c)} (hT : IsBoundaryClosed T)
     (A : (c : Fin r) → MPOTensor d (dim c))
     (hBlocks : T = MPTensor.toTensorFromBlocks (fun _ ↦ 1) A)
-    (hInj : ∀ c, Kraus.IsInjective (A c))
+    (hNormal : ∀ c, Kraus.IsNormal (A c))
     (hDim : ∀ c, 0 < dim c)
     (hDistinct : MPSTensor.BlocksNotGaugePhaseEquiv A)
     (a b : Fin r) :
@@ -413,14 +348,15 @@ theorem IsBoundaryClosed.exists_blockFusionDecomposition_of_isInjective
         (fun q : (c : Fin r) × Fin (m c) ↦ A q.1)
         (fun q ↦ V q.1 q.2) (fun q ↦ W q.1 q.2) := by
   obtain ⟨L, hL, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInj hDim hDistinct
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNormal hDim
+      hDistinct
   exact hT.exists_blockFusionDecomposition A hBlocks hL hSpan a b
 
 /-- The arbitrary-boundary compatibility and block hypotheses of GLM23
 yield exact action tensors for each operator/state incoming pair.
-Only the target state blocks require injectivity and pairwise separation.
+Only the target state blocks require normality and pairwise separation.
 Source: `fusiontensors2`, `eq:orthoV`, and Appendix A, final paragraph. -/
-theorem IsBoundaryCompatible.exists_blockActionDecomposition_of_isInjective
+theorem IsBoundaryCompatible.exists_blockActionDecomposition_of_isNormal
     {d r s : ℕ} {opDim : Fin r → ℕ} {dim : Fin s → ℕ}
     {T : MPOTensor d (∑ a : Fin r, opDim a)}
     {A : MPSTensor d (∑ c : Fin s, dim c)} (h : IsBoundaryCompatible T A)
@@ -428,7 +364,7 @@ theorem IsBoundaryCompatible.exists_blockActionDecomposition_of_isInjective
     (B : (c : Fin s) → MPSTensor d (dim c))
     (hT : T = MPTensor.toTensorFromBlocks (fun _ ↦ 1) S)
     (hA : A = MPTensor.toTensorFromBlocks (fun _ ↦ 1) B)
-    (hInj : ∀ c, Kraus.IsInjective (B c)) (hDim : ∀ c, 0 < dim c)
+    (hNormal : ∀ c, Kraus.IsNormal (B c)) (hDim : ∀ c, 0 < dim c)
     (hDistinct : MPSTensor.BlocksNotGaugePhaseEquiv B)
     (a : Fin r) (x : Fin s) :
     ∃ (m : Fin s → ℕ)
@@ -438,7 +374,8 @@ theorem IsBoundaryCompatible.exists_blockActionDecomposition_of_isInjective
         (fun q : (c : Fin s) × Fin (m c) ↦ B q.1)
         (fun q ↦ V q.1 q.2) (fun q ↦ W q.1 q.2) := by
   obtain ⟨L, hL, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInj hDim hDistinct
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNormal hDim
+      hDistinct
   exact h.exists_blockActionDecomposition S B hT hA hL hSpan a x
 
 end MPOTensor

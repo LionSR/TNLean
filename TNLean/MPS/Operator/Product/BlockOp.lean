@@ -3,17 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Periodic.FirstSite
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.Product.OperatorProduct
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
-import TNLean.MPS.Operator.Product.ActionTensor
-import TNLean.MPS.Operator.Periodic.FirstSite
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+import QICLean.Kraus.Transfer
 
 /-!
 # Operator blocking on words (`MPTensor.blockOp`)
@@ -46,8 +45,7 @@ of `Kraus.block M L` along `(Equiv.arrowProdEquivProdArrow (Fin L) _ _).symm`.
   `MPOTensor.blockOp_mulTensor`, `MPOTensor.blockOp_actTensor`,
   `MPOTensor.physicalAdjointTensor_blockOp`, `MPOTensor.blockOp_ketLeftMul`: compatibility
   with periodic operators, stacking, action, adjoints, and one-site physical multiplication.
-* `MPOTensor.physTraceTransfer_blockOp`, `MPOTensor.IsPhysicalTraceIdempotent.blockOp`,
-  `MPOTensor.IsSourceZCL.blockOp`, `MPOTensor.IsMPDO.blockOp`,
+* `MPOTensor.physTraceTransfer_blockOp`, `MPOTensor.IsMPDO.blockOp`,
   `MPOTensor.physClose1_blockOp_two`, `MPOTensor.physClose1_blockOp_two_reindex`,
   `MPOTensor.physClose2_blockOp_two_reindex`, `MPOTensor.IsRFPViaTS.blockOp`:
   density-operator, physical-closure, zero-correlation-length, and renormalization-fixed-point
@@ -60,6 +58,8 @@ of `Kraus.block M L` along `(Equiv.arrowProdEquivProdArrow (Fin L) _ _).symm`.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1703.09188,
   Definition `blocking`, lines 297--305
 -/
+
+@[expose] public section
 
 universe u u' v
 
@@ -320,7 +320,7 @@ theorem mpo_apply_prefix_blockOp_suffix
 /-- Positive-length operator blocking preserves the MPDO positivity condition.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 1952--2017. -/
-theorem IsMPDO.blockOp [Fintype α] {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M)
+theorem IsMPDO.blockOp {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M)
     (L : ℕ) (hL : 0 < L) : IsMPDO (M.blockOp L) := by
   intro N hN
   rw [mpo_blockOp, Matrix.reindex_apply]
@@ -408,35 +408,6 @@ theorem physTraceTransfer_blockOp [Fintype α] (M : MPTensor (α × α) (Fin D))
         Finset.sum_comm]
       refine Finset.sum_congr rfl fun σ _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
       simp [Fin.consEquiv, Function.comp_def]
-
-/-- Positive-length blocking preserves literal physical-trace idempotence. -/
-theorem IsPhysicalTraceIdempotent.blockOp [Fintype α] {M : MPTensor (α × α) (Fin D)}
-    (h : IsPhysicalTraceIdempotent M) (L : ℕ) (hL : 0 < L) :
-    IsPhysicalTraceIdempotent (M.blockOp L) := by
-  rw [IsPhysicalTraceIdempotent, physTraceTransfer_blockOp, h.pow_eq hL.ne']
-  exact h
-
-/-- Positive-length blocking preserves the scale-invariant nonzero physical-trace relation. -/
-theorem IsSourceZCL.blockOp [Fintype α] {M : MPTensor (α × α) (Fin D)}
-    (h : IsSourceZCL M) (L : ℕ) (hL : 0 < L) :
-    IsSourceZCL (M.blockOp L) := by
-  obtain ⟨h0, lam, hlam, hidem⟩ := h
-  have hpow : ∀ k : ℕ, physTraceTransfer M ^ (k + 1) =
-      ((lam : ℂ) ^ k) • physTraceTransfer M := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-        rw [pow_succ, ih, Matrix.smul_mul, hidem, smul_smul, pow_succ]
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
-  have hlamC : (lam : ℂ) ≠ 0 := by exact_mod_cast hlam.ne'
-  refine ⟨?_, lam ^ (k + 1), pow_pos hlam _, ?_⟩
-  · rw [physTraceTransfer_blockOp, hpow k]
-    exact smul_ne_zero (pow_ne_zero k hlamC) h0
-  · rw [physTraceTransfer_blockOp, hpow k, smul_mul_smul_comm, hidem, smul_smul, smul_smul]
-    congr 1
-    push_cast
-    ring
 
 /-! ### Two-site physical closures and renormalization fixed points -/
 

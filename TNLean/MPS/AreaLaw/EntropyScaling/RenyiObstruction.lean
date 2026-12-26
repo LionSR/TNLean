@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
+module
+
+public import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
+public import QICLean.Entropy.Renyi.VonNeumannBound
 import TNLean.MPS.Tensor.OpenMPS.CutReducedState
 import QICLean.Entropy.Renyi.Tail
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.ManyBody.Entropy.Cut.RegionTraceNorm
 
 /-!
 # Rényi entropy obstruction to efficient MPS approximation
@@ -30,6 +31,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.IsOpenMPS.renyiEntropy_sdiff_interval_add_log_error_le_two_log`: Rényi lower
   bounds for matrix product state approximation.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 open ManyBody (interval)
@@ -70,7 +73,7 @@ theorem IsOpenMPS.renyiEntropy_interval_add_log_error_le_log
     (by simp [ManyBody.trace_regionState, hψ])
     (ManyBody.regionState_posSemidef _ φ).isHermitian
     (hφ.rank_regionState_interval_le hk0 hkL) hα hδ
-    ((traceNorm_regionState_interval_sub_le ψ φ k).trans herror)
+    ((Entropy.traceNorm_regionState_sub_le ψ φ (interval L 0 k)).trans herror)
 
 /-- The corrected Rényi lower bound for any contiguous block, including empty
 blocks, the whole chain, and chains of length zero or one. The approximating

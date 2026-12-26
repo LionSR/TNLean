@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
-import TNLean.MPS.CanonicalForm.BNT.PhaseCover
-import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
+module
+
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Periodic blocks in matrix-product-vector phase classes
@@ -18,6 +21,8 @@ unitary similarity to its representative when the blocks are left-canonical.
 These are the blockwise data for the grouping in arXiv:1708.00029,
 `def:repeated` and `eq:bdnr`, lines 276–305.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -65,10 +70,10 @@ theorem HetRepeatedBlocks.exists_unitaryScalarGaugeEquiv {α : Type*} [Fintype �
   obtain ⟨rfl, hrep⟩ := h
   obtain ⟨X, ξ, hξ, hrel⟩ := hrep.symm.exists_norm_eq_one
   have : NeZero D := ⟨hA.bondDim_ne_zero⟩
-  obtain ⟨U, _, hU⟩ :=
+  obtain ⟨U, -, -, -, -, hU⟩ :=
     exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible X ξ
       (Complex.ne_zero_of_norm_eq_one hξ) hrel hB.leftCanonical hA.leftCanonical
-      hB.irreducible hA.irreducible
+      hA.irreducible
   exact ⟨ξ, hξ, U, Matrix.mem_unitaryGroup_iff.1 U.property,
     Matrix.mem_unitaryGroup_iff'.1 U.property, hU⟩
 

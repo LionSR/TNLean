@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
 import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
-import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 
 /-!
 # Nonrectangular L-shape witness for the CZX PEPS simple-dual-boundary theorem
@@ -29,6 +33,8 @@ support as the 4-site blocked generator of `czxBoundaryFamily`.
   intertwiner on the L-shape.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open ManyBody (Edge)
@@ -37,17 +43,11 @@ open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
+variable {width height : ℕ} [Fact (2 < width)] [Fact (2 < height)]
 
 /-- The three-site L-shape `{(0, 0), (1, 0), (0, 1)}` on the discrete torus. -/
 def czxLShape : Finset (TorusVertex width height) :=
   {(0, 0), (1, 0), (0, 1)}
-
-private theorem zmod_zero_ne_one {n : ℕ} [Fact (2 < n)] : (0 : ZMod n) ≠ 1 := by
-  have : Fact (1 < n) := ⟨by have := Fact.out (p := 2 < n); omega⟩
-  exact zero_ne_one
 
 private theorem zmod_zero_ne_two {n : ℕ} [Fact (2 < n)] : (0 : ZMod n) ≠ 2 := by
   intro h
@@ -65,9 +65,6 @@ private theorem zmod_one_ne_two {n : ℕ} [Fact (2 < n)] : (1 : ZMod n) ≠ 2 :=
   rw [ZMod.val_natCast_of_lt (by omega), ZMod.val_natCast_of_lt hn] at hval
   omega
 
-private theorem zmod_neg_one_ne_zero {n : ℕ} [Fact (2 < n)] : (-1 : ZMod n) ≠ 0 :=
-  neg_ne_zero.mpr (zmod_zero_ne_one.symm)
-
 /-- `czxLShape` is not a coordinate rectangle (neither bounded nor wrapping). -/
 theorem czxLShape_ne_torusArcRectangle (s : TorusVertex width height) (xLen yLen : ℕ) :
     czxLShape (width := width) (height := height) ≠ torusArcRectangle s xLen yLen := by
@@ -82,11 +79,12 @@ theorem czxLShape_ne_torusArcRectangle (s : TorusVertex width height) (xLen yLen
   rw [← h] at h11
   simp only [czxLShape, Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at h11
   rcases h11 with ⟨hx, _⟩ | ⟨_, hy⟩ | ⟨hx, _⟩
-  · exact zmod_zero_ne_one hx.symm
-  · exact zmod_zero_ne_one hy.symm
-  · exact zmod_zero_ne_one hx.symm
+  · exact zero_ne_one hx.symm
+  · exact zero_ne_one hy.symm
+  · exact zero_ne_one hx.symm
 
-private def czxLShapeEdge : Fin 8 → Edge (torusGraph width height)
+/-- The eight bonds that cross the boundary of the L-shaped region. -/
+def czxLShapeEdge : Fin 8 → Edge (torusGraph width height)
   | 0 => torusRightEdge (-1, 0)
   | 1 => torusRightEdge (-1, 1)
   | 2 => torusUpEdge (0, 1)
@@ -96,7 +94,8 @@ private def czxLShapeEdge : Fin 8 → Edge (torusGraph width height)
   | 6 => torusUpEdge (1, -1)
   | 7 => torusUpEdge (0, -1)
 
-private def czxLShapePlaquette : Fin 8 → TorusVertex width height
+/-- The eight plaquettes around the L-shaped region. -/
+def czxLShapePlaquette : Fin 8 → TorusVertex width height
   | 0 => (0, 0)
   | 1 => (0, 1)
   | 2 => (0, 2)
@@ -123,11 +122,11 @@ private theorem czxLShapeEdge_isBoundary (i : Fin 8) :
   · change ManyBody.IsRegionBoundaryEdge czxLShape (torusRightEdge (0, 1))
     rw [isRegionBoundaryEdge_torusRightEdge_iff]
     exact Or.inl ⟨by simp [czxLShape],
-      by simp [czxLShape, zmod_zero_ne_one.symm]⟩
+      by simp [czxLShape, zero_ne_one.symm]⟩
   · change ManyBody.IsRegionBoundaryEdge czxLShape (torusUpEdge (1, 0))
     rw [isRegionBoundaryEdge_torusUpEdge_iff]
     exact Or.inl ⟨by simp [czxLShape],
-      by simp [czxLShape, zmod_zero_ne_one.symm]⟩
+      by simp [czxLShape, zero_ne_one.symm]⟩
   · change ManyBody.IsRegionBoundaryEdge czxLShape (torusRightEdge (1, 0))
     rw [isRegionBoundaryEdge_torusRightEdge_iff]
     exact Or.inl ⟨by simp [czxLShape],
@@ -198,7 +197,6 @@ private theorem czxLShapeEdge_surjective
 private def czxLShapeCoord : Fin 8 → ℕ × ℕ :=
   ![(0, 0), (0, 1), (0, 2), (1, 2), (1, 1), (2, 1), (2, 0), (1, 0)]
 
-omit [NeZero width] [NeZero height] in
 private theorem czxLShapePlaquette_injective :
     Function.Injective (czxLShapePlaquette (width := width) (height := height)) := by
   have hcoord (i : Fin 8) : czxLShapePlaquette (width := width) (height := height) i =
@@ -233,13 +231,13 @@ convex corners, straight edges, and the concave corner at plaquette `(1, 1)`. -/
 def czxLShapeSimpleDualBoundary :
     SimpleDualBoundary (czxLShape (width := width) (height := height)) 8 where
   edgeEquiv := Equiv.ofBijective
-    (fun i ↦ ⟨czxLShapeEdge i, czxLShapeEdge_isBoundary i⟩)
-    ⟨fun i j h ↦ czxLShapeEdge_injective (congrArg Subtype.val h),
+    (fun i ↦ ⟨czxLShapeEdge i, by exact czxLShapeEdge_isBoundary i⟩)
+    ⟨fun i j h ↦ by exact czxLShapeEdge_injective (congrArg Subtype.val h),
       fun e ↦ by
         obtain ⟨i, hi⟩ := czxLShapeEdge_surjective e
         exact ⟨i, Subtype.ext hi⟩⟩
-  plaquette := ⟨czxLShapePlaquette, czxLShapePlaquette_injective⟩
-  tail_eq i := czxLShape_tail_eq i
+  plaquette := ⟨czxLShapePlaquette, by exact czxLShapePlaquette_injective⟩
+  tail_eq i := by exact czxLShape_tail_eq i
   head_eq i := by
     change czxBoundaryHeadPlaquette czxLShape (czxLShapeEdge i) = czxLShapePlaquette (i + 1)
     fin_cases i <;>

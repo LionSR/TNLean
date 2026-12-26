@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
 import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
 import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
-import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Clockwise native boundary and `SimpleDualBoundary` specialization for CZX rectangles
@@ -37,6 +42,8 @@ and both positive rectangle sides are shorter than their periods. See
 - [arXiv:1106.4752](https://arxiv.org/abs/1106.4752), CZX model boundary, lines 330–345.
 - [arXiv:2011.12127](https://arxiv.org/abs/2011.12127), Appendix A, lines 2502–2605.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -90,8 +97,6 @@ theorem rectanglePerimeterEnd_eq_corner_add_one (w h : ℕ)
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Native horizontal or vertical bond coordinates in clockwise rectangle
 order. Bottom and left bonds use the preceding row or column, including
@@ -116,7 +121,7 @@ noncomputable def torusRectanglePerimeterEdge (xStart yStart w h : ℕ)
     (i : Fin (2 * w + 2 * h)) : Edge (torusGraph width height) :=
   torusEdgeEquiv (torusRectanglePerimeterCode xStart yStart w h i)
 
-private theorem rectangle_interval_end_out {n : ℕ} [NeZero n]
+private theorem rectangle_interval_end_out {n : ℕ}
     (s l : ℕ) (hb : s + l ≤ n) (hp : l < n) :
     ¬(s ≤ ((s + l : ℕ) : ZMod n).val ∧ ((s + l : ℕ) : ZMod n).val < s + l) := by
   by_cases hlt : s + l < n
@@ -153,61 +158,70 @@ private theorem rectangle_interval_last_ne_pred {n : ℕ} [NeZero n] [Fact (1 < 
   rw [he] at hm
   exact rectangle_interval_pred_out s l hl hb hp hm
 
+omit [Fact (2 < width)] [Fact (2 < height)] in
+private theorem rectangle_mem_top (xStart yStart w h k : ℕ)
+    (hh : 0 < h) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height) (hk : k < w) :
+    ((((xStart + k : ℕ) : ZMod width), ((yStart + h - 1 : ℕ) : ZMod height)) :
+        TorusVertex width height) ∈
+      torusContiguousRectangle xStart yStart w h := by
+  simp only [mem_torusContiguousRectangle,
+    ZMod.val_natCast_of_lt (show xStart + k < width by omega),
+    ZMod.val_natCast_of_lt (show yStart + h - 1 < height by omega)]
+  omega
+
+omit [Fact (2 < width)] [Fact (2 < height)] in
+private theorem rectangle_mem_right (xStart yStart w h k : ℕ)
+    (hw : 0 < w) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height) (hk : k < h) :
+    ((((xStart + w - 1 : ℕ) : ZMod width), ((yStart + k : ℕ) : ZMod height)) :
+        TorusVertex width height) ∈
+      torusContiguousRectangle xStart yStart w h := by
+  simp only [mem_torusContiguousRectangle,
+    ZMod.val_natCast_of_lt (show xStart + w - 1 < width by omega),
+    ZMod.val_natCast_of_lt (show yStart + k < height by omega)]
+  omega
+
+omit [Fact (2 < width)] in
+private theorem rectangle_notMem_bottom (xStart yStart w h k : ℕ)
+    (hh : 0 < h) (hy : yStart + h ≤ height) (hhp : h < height) :
+    ((((xStart + k : ℕ) : ZMod width), (yStart : ZMod height) - 1) :
+        TorusVertex width height) ∉
+      torusContiguousRectangle xStart yStart w h := by
+  simp only [mem_torusContiguousRectangle]
+  exact fun hm ↦ rectangle_interval_pred_out yStart h hh hy hhp ⟨hm.2.2.1, hm.2.2.2⟩
+
+omit [Fact (2 < height)] in
+private theorem rectangle_notMem_left (xStart yStart w h k : ℕ)
+    (hw : 0 < w) (hx : xStart + w ≤ width) (hwp : w < width) :
+    (((xStart : ZMod width) - 1, ((yStart + k : ℕ) : ZMod height)) :
+        TorusVertex width height) ∉
+      torusContiguousRectangle xStart yStart w h := by
+  simp only [mem_torusContiguousRectangle]
+  exact fun hm ↦ rectangle_interval_pred_out xStart w hw hx hwp ⟨hm.1, hm.2.1⟩
+
 private theorem rectangle_boundary_up (xStart yStart w h : ℕ)
     (hh : 0 < h) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
     (hp : h < height) (k : ℕ) (hk : k < w) :
     ManyBody.IsRegionBoundaryEdge (torusContiguousRectangle xStart yStart w h)
       (torusUpEdge (((xStart + k : ℕ) : ZMod width),
         ((yStart + h - 1 : ℕ) : ZMod height))) := by
-  have hstep : (((yStart + h - 1 : ℕ) : ZMod height) + 1) =
-      ((yStart + h : ℕ) : ZMod height) := by
-    simpa only [Nat.cast_add, Nat.cast_one] using
-      congrArg (fun k : ℕ => (k : ZMod height))
-        (show yStart + h - 1 + 1 = yStart + h by omega)
-  have hinside : ((((xStart + k : ℕ) : ZMod width),
-      ((yStart + h - 1 : ℕ) : ZMod height)) : TorusVertex width height) ∈
-      torusContiguousRectangle xStart yStart w h := by
-    simp only [mem_torusContiguousRectangle,
-      ZMod.val_natCast_of_lt (show xStart + k < width by omega),
-      ZMod.val_natCast_of_lt (show yStart + h - 1 < height by omega)]
-    omega
-  have houtside : ((((xStart + k : ℕ) : ZMod width),
-      ((yStart + h : ℕ) : ZMod height)) : TorusVertex width height) ∉
-      torusContiguousRectangle xStart yStart w h := by
-    simp only [mem_torusContiguousRectangle]
-    exact fun hm => rectangle_interval_end_out yStart h hy hp ⟨hm.2.2.1, hm.2.2.2⟩
-  unfold ManyBody.IsRegionBoundaryEdge torusUpEdge
-  rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up
-    ((xStart + k : ℕ) : ZMod width) ((yStart + h - 1 : ℕ) : ZMod height)) with
-    ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [h1, h2, hstep]
-    exact Or.inl ⟨hinside, houtside⟩
-  · rw [h1, h2, hstep]
-    exact Or.inr ⟨houtside, hinside⟩
+  refine (isRegionBoundaryEdge_torusUpEdge_iff ..).mpr
+    (.inl ⟨rectangle_mem_top xStart yStart w h k hh hx hy hk, ?_⟩)
+  dsimp only
+  rw [← Nat.cast_add_one, show yStart + h - 1 + 1 = yStart + h by omega]
+  simp only [mem_torusContiguousRectangle]
+  exact fun hm ↦ rectangle_interval_end_out yStart h hy hp ⟨hm.2.2.1, hm.2.2.2⟩
 
 private theorem rectangle_boundary_down (xStart yStart w h : ℕ)
     (hh : 0 < h) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
     (hp : h < height) (k : ℕ) (hk : k < w) :
     ManyBody.IsRegionBoundaryEdge (torusContiguousRectangle xStart yStart w h)
       (torusUpEdge (((xStart + k : ℕ) : ZMod width), (yStart : ZMod height) - 1)) := by
-  have hinside : ((((xStart + k : ℕ) : ZMod width), (yStart : ZMod height)) :
-      TorusVertex width height) ∈ torusContiguousRectangle xStart yStart w h := by
-    simp only [mem_torusContiguousRectangle,
-      ZMod.val_natCast_of_lt (show xStart + k < width by omega),
-      ZMod.val_natCast_of_lt (show yStart < height by omega)]
-    omega
-  have houtside : ((((xStart + k : ℕ) : ZMod width), (yStart : ZMod height) - 1) :
-      TorusVertex width height) ∉ torusContiguousRectangle xStart yStart w h := by
-    simp only [mem_torusContiguousRectangle]
-    exact fun hm => rectangle_interval_pred_out yStart h hh hy hp ⟨hm.2.2.1, hm.2.2.2⟩
-  unfold ManyBody.IsRegionBoundaryEdge torusUpEdge
-  rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up
-    ((xStart + k : ℕ) : ZMod width) ((yStart : ZMod height) - 1)) with
-    ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [h1, h2, sub_add_cancel]
-    exact Or.inr ⟨houtside, hinside⟩
-  · rw [h1, h2, sub_add_cancel]
-    exact Or.inl ⟨hinside, houtside⟩
+  refine (isRegionBoundaryEdge_torusUpEdge_iff ..).mpr
+    (.inr ⟨rectangle_notMem_bottom xStart yStart w h k hh hy hp, ?_⟩)
+  simp only [sub_add_cancel, mem_torusContiguousRectangle,
+    ZMod.val_natCast_of_lt (show xStart + k < width by omega),
+    ZMod.val_natCast_of_lt (show yStart < height by omega)]
+  omega
 
 private theorem rectangle_boundary_right (xStart yStart w h : ℕ)
     (hw : 0 < w) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
@@ -215,55 +229,24 @@ private theorem rectangle_boundary_right (xStart yStart w h : ℕ)
     ManyBody.IsRegionBoundaryEdge (torusContiguousRectangle xStart yStart w h)
       (torusRightEdge (((xStart + w - 1 : ℕ) : ZMod width),
         ((yStart + k : ℕ) : ZMod height))) := by
-  have hstep : (((xStart + w - 1 : ℕ) : ZMod width) + 1) =
-      ((xStart + w : ℕ) : ZMod width) := by
-    simpa only [Nat.cast_add, Nat.cast_one] using
-      congrArg (fun k : ℕ => (k : ZMod width))
-        (show xStart + w - 1 + 1 = xStart + w by omega)
-  have hinside : ((((xStart + w - 1 : ℕ) : ZMod width),
-      ((yStart + k : ℕ) : ZMod height)) : TorusVertex width height) ∈
-      torusContiguousRectangle xStart yStart w h := by
-    simp only [mem_torusContiguousRectangle,
-      ZMod.val_natCast_of_lt (show xStart + w - 1 < width by omega),
-      ZMod.val_natCast_of_lt (show yStart + k < height by omega)]
-    omega
-  have houtside : ((((xStart + w : ℕ) : ZMod width),
-      ((yStart + k : ℕ) : ZMod height)) : TorusVertex width height) ∉
-      torusContiguousRectangle xStart yStart w h := by
-    simp only [mem_torusContiguousRectangle]
-    exact fun hm => rectangle_interval_end_out xStart w hx hp ⟨hm.1, hm.2.1⟩
-  unfold ManyBody.IsRegionBoundaryEdge torusRightEdge
-  rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right
-    ((xStart + w - 1 : ℕ) : ZMod width) ((yStart + k : ℕ) : ZMod height)) with
-    ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [h1, h2, hstep]
-    exact Or.inl ⟨hinside, houtside⟩
-  · rw [h1, h2, hstep]
-    exact Or.inr ⟨houtside, hinside⟩
+  refine (isRegionBoundaryEdge_torusRightEdge_iff ..).mpr
+    (.inl ⟨rectangle_mem_right xStart yStart w h k hw hx hy hk, ?_⟩)
+  dsimp only
+  rw [← Nat.cast_add_one, show xStart + w - 1 + 1 = xStart + w by omega]
+  simp only [mem_torusContiguousRectangle]
+  exact fun hm ↦ rectangle_interval_end_out xStart w hx hp ⟨hm.1, hm.2.1⟩
 
 private theorem rectangle_boundary_left (xStart yStart w h : ℕ)
     (hw : 0 < w) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
     (hp : w < width) (k : ℕ) (hk : k < h) :
     ManyBody.IsRegionBoundaryEdge (torusContiguousRectangle xStart yStart w h)
       (torusRightEdge ((xStart : ZMod width) - 1, ((yStart + k : ℕ) : ZMod height))) := by
-  have hinside : (((xStart : ZMod width), ((yStart + k : ℕ) : ZMod height)) :
-      TorusVertex width height) ∈ torusContiguousRectangle xStart yStart w h := by
-    simp only [mem_torusContiguousRectangle,
-      ZMod.val_natCast_of_lt (show xStart < width by omega),
-      ZMod.val_natCast_of_lt (show yStart + k < height by omega)]
-    omega
-  have houtside : (((xStart : ZMod width) - 1, ((yStart + k : ℕ) : ZMod height)) :
-      TorusVertex width height) ∉ torusContiguousRectangle xStart yStart w h := by
-    simp only [mem_torusContiguousRectangle]
-    exact fun hm => rectangle_interval_pred_out xStart w hw hx hp ⟨hm.1, hm.2.1⟩
-  unfold ManyBody.IsRegionBoundaryEdge torusRightEdge
-  rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right
-    ((xStart : ZMod width) - 1) ((yStart + k : ℕ) : ZMod height)) with
-    ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [h1, h2, sub_add_cancel]
-    exact Or.inr ⟨houtside, hinside⟩
-  · rw [h1, h2, sub_add_cancel]
-    exact Or.inl ⟨hinside, houtside⟩
+  refine (isRegionBoundaryEdge_torusRightEdge_iff ..).mpr
+    (.inr ⟨rectangle_notMem_left xStart yStart w h k hw hx hp, ?_⟩)
+  simp only [sub_add_cancel, mem_torusContiguousRectangle,
+    ZMod.val_natCast_of_lt (show xStart < width by omega),
+    ZMod.val_natCast_of_lt (show yStart + k < height by omega)]
+  omega
 
 /-- Every clockwise perimeter bond crosses the boundary of the actual
 coordinate rectangle, including its possible seam bonds. -/
@@ -281,16 +264,6 @@ theorem torusRectanglePerimeterEdge_boundary (xStart yStart w h : ℕ)
       (2 * w + h - 1 - i.val) (by omega)
   · exact rectangle_boundary_left xStart yStart w h hw hx hy hwp
       (i.val - (2 * w + h)) (by omega)
-
-private theorem rectangle_cast_eq_iff {n : ℕ} [NeZero n]
-    {a b : ℕ} (ha : a < n) (hb : b < n) :
-    (a : ZMod n) = (b : ZMod n) ↔ a = b := by
-  constructor
-  · intro h
-    have hv := congrArg ZMod.val h
-    simpa only [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt hb] using hv
-  · rintro rfl
-    rfl
 
 /-- No actual crossing bond is repeated by the clockwise numbering. -/
 theorem torusRectanglePerimeterEdge_injective (xStart yStart w h : ℕ)
@@ -312,8 +285,8 @@ theorem torusRectanglePerimeterEdge_injective (xStart yStart w h : ℕ)
   all_goals try exact (hys he.2.symm).elim
   all_goals
     rcases he with ⟨he1, he2⟩
-    try rw [rectangle_cast_eq_iff (by omega) (by omega)] at he1
-    try rw [rectangle_cast_eq_iff (by omega) (by omega)] at he2
+    try rw [small_natCast_eq_iff (by omega) (by omega)] at he1
+    try rw [small_natCast_eq_iff (by omega) (by omega)] at he2
     omega
 
 /-- The clockwise numbering is a bijection onto the actual crossing bonds.
@@ -411,7 +384,7 @@ def torusRectanglePerimeterCorner (xStart yStart w h : ℕ)
   ((xStart : ZMod width) + ((rectanglePerimeterCorner w h i).1 : ZMod width),
     (yStart : ZMod height) + ((rectanglePerimeterCorner w h i).2 : ZMod height))
 
-omit [Fact (2 < width)] [Fact (2 < height)] in
+omit [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)] in
 /-- Proper rectangle side lengths keep all perimeter plaquette corners
 separate even when the rectangle meets the coordinate seam. -/
 theorem torusRectanglePerimeterCorner_injective (xStart yStart w h : ℕ)
@@ -425,50 +398,10 @@ theorem torusRectanglePerimeterCorner_injective (xStart yStart w h : ℕ)
   have h1 := add_left_cancel (congrArg Prod.fst hij)
   have h2 := add_left_cancel (congrArg Prod.snd hij)
   apply Prod.ext
-  · exact (rectangle_cast_eq_iff (by omega) (by omega)).mp h1
-  · exact (rectangle_cast_eq_iff (by omega) (by omega)).mp h2
+  · exact (small_natCast_eq_iff (by omega) (by omega)).mp h1
+  · exact (small_natCast_eq_iff (by omega) (by omega)).mp h2
 
 /-! ### `SimpleDualBoundary` for bounded coordinate rectangles -/
-
-omit [Fact (2 < width)] [Fact (2 < height)] in
-private theorem rectangle_mem_top (xStart yStart w h k : ℕ)
-    (hh : 0 < h) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height) (hk : k < w) :
-    ((((xStart + k : ℕ) : ZMod width), ((yStart + h - 1 : ℕ) : ZMod height)) :
-        TorusVertex width height) ∈
-      torusContiguousRectangle xStart yStart w h := by
-  simp only [mem_torusContiguousRectangle,
-    ZMod.val_natCast_of_lt (show xStart + k < width by omega),
-    ZMod.val_natCast_of_lt (show yStart + h - 1 < height by omega)]
-  omega
-
-omit [Fact (2 < width)] [Fact (2 < height)] in
-private theorem rectangle_mem_right (xStart yStart w h k : ℕ)
-    (hw : 0 < w) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height) (hk : k < h) :
-    ((((xStart + w - 1 : ℕ) : ZMod width), ((yStart + k : ℕ) : ZMod height)) :
-        TorusVertex width height) ∈
-      torusContiguousRectangle xStart yStart w h := by
-  simp only [mem_torusContiguousRectangle,
-    ZMod.val_natCast_of_lt (show xStart + w - 1 < width by omega),
-    ZMod.val_natCast_of_lt (show yStart + k < height by omega)]
-  omega
-
-omit [Fact (2 < width)] in
-private theorem rectangle_notMem_bottom (xStart yStart w h k : ℕ)
-    (hh : 0 < h) (hy : yStart + h ≤ height) (hhp : h < height) :
-    ((((xStart + k : ℕ) : ZMod width), (yStart : ZMod height) - 1) :
-        TorusVertex width height) ∉
-      torusContiguousRectangle xStart yStart w h := by
-  simp only [mem_torusContiguousRectangle]
-  exact fun hm ↦ rectangle_interval_pred_out yStart h hh hy hhp ⟨hm.2.2.1, hm.2.2.2⟩
-
-omit [Fact (2 < height)] in
-private theorem rectangle_notMem_left (xStart yStart w h k : ℕ)
-    (hw : 0 < w) (hx : xStart + w ≤ width) (hwp : w < width) :
-    (((xStart : ZMod width) - 1, ((yStart + k : ℕ) : ZMod height)) :
-        TorusVertex width height) ∉
-      torusContiguousRectangle xStart yStart w h := by
-  simp only [mem_torusContiguousRectangle]
-  exact fun hm ↦ rectangle_interval_pred_out xStart w hw hx hwp ⟨hm.1, hm.2.1⟩
 
 /-- On a positive proper bounded rectangle, the general clockwise dual-boundary swap flag
 coincides with `rectanglePerimeterReversed` (bottom and left sides). -/
@@ -579,8 +512,8 @@ noncomputable def czxRectangleSimpleDualBoundary (xStart yStart w h : ℕ)
   edgeEquiv := torusRectanglePerimeterEquiv xStart yStart w h hw hh hx hy hwp hhp
   plaquette := ⟨torusRectanglePerimeterCorner xStart yStart w h,
     torusRectanglePerimeterCorner_injective xStart yStart w h hw hh hwp hhp⟩
-  tail_eq := torusRectanglePerimeter_tail_eq xStart yStart w h hw hh hx hy hwp hhp
-  head_eq := torusRectanglePerimeter_head_eq xStart yStart w h hw hh hx hy hwp hhp
+  tail_eq := by exact torusRectanglePerimeter_tail_eq xStart yStart w h hw hh hx hy hwp hhp
+  head_eq := by exact torusRectanglePerimeter_head_eq xStart yStart w h hw hh hx hy hwp hhp
 
 /-! ### Bounded coordinate rectangle specializations -/
 
@@ -592,15 +525,6 @@ section BoundedRectangleCorollaries
 variable (xStart yStart w h : ℕ) (hw : 0 < w) (hh : 0 < h)
 variable (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
 variable (hwp : w < width) (hhp : h < height)
-
-/-- The effective boundary columns of a bounded CZX rectangle span its open-region image. -/
-theorem range_openRegionMap_czxRectangle [NeZero (2 * w + 2 * h)] :
-    LinearMap.range (openRegionMap (czxPEPS width height)
-        (torusContiguousRectangle xStart yStart w h)) =
-      Submodule.span ℂ (Set.range fun c σ ↦
-        (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy hwp hhp).boundaryMatrix
-          σ c) :=
-  (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy hwp hhp).range_openRegionMap
 
 include hw hh hx hy hwp hhp in
 /-- The actual CZX rectangle open-region image has dimension `2 ^ (2 * w + 2 * h)`. -/
@@ -630,37 +554,6 @@ theorem rank_regionReducedDensity_czxRectangle :
   have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
   exact (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy
     hwp hhp).rank_regionReducedDensity
-
-include hw hh hx hy hwp hhp in
-/-- The actual bounded-rectangle reduced density has nonzero trace. -/
-theorem trace_regionReducedDensity_czxRectangle_ne_zero :
-    (regionReducedDensity (czxPEPS width height)
-      (torusContiguousRectangle xStart yStart w h)).trace ≠ 0 := by
-  have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
-  exact (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy
-    hwp hhp).trace_regionReducedDensity_ne_zero
-
-include hw hh hx hy hwp hhp in
-/-- Trace normalization preserves the physical support of the bounded-rectangle reduced density. -/
-theorem range_normalizedRegionReducedDensity_czxRectangle :
-    let ρ := regionReducedDensity (czxPEPS width height)
-      (torusContiguousRectangle xStart yStart w h)
-    (Matrix.mulVecLin (ρ.trace⁻¹ • ρ)).range =
-      (openRegionMap (czxPEPS width height)
-        (torusContiguousRectangle xStart yStart w h)).range := by
-  have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
-  exact (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy
-    hwp hhp).range_normalizedRegionReducedDensity
-
-include hw hh hx hy hwp hhp in
-/-- The trace-normalized bounded-rectangle reduced density has rank `2 ^ (2 * w + 2 * h)`. -/
-theorem rank_normalizedRegionReducedDensity_czxRectangle :
-    let ρ := regionReducedDensity (czxPEPS width height)
-      (torusContiguousRectangle xStart yStart w h)
-    (ρ.trace⁻¹ • ρ).rank = 2 ^ (2 * w + 2 * h) := by
-  have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
-  exact (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy
-    hwp hhp).rank_normalizedRegionReducedDensity
 
 /-- The review's printed CZX MPO intertwines with the physical on-site symmetry on a bounded
 rectangle. Source: arXiv:1106.4752, lines 330–345, 377–385; arXiv:2011.12127, lines 2582–2591. -/
@@ -705,13 +598,6 @@ noncomputable def czxWrappingRectangleSimpleDualBoundary [NeZero (2 * w + 2 * h)
   ((czxRectangleSimpleDualBoundary 0 0 w h hw hh (by omega) (by omega) hwp hhp).translate
     s.1 s.2).congr (torusArcRectangle_eq_map_origin s w h).symm
 
-/-- The effective boundary columns of a cyclic CZX rectangle span its open-region image. -/
-theorem range_openRegionMap_czxWrappingRectangle [NeZero (2 * w + 2 * h)] :
-    (openRegionMap (czxPEPS width height) (torusArcRectangle s w h)).range =
-      Submodule.span ℂ (Set.range fun c σ ↦
-        (czxWrappingRectangleSimpleDualBoundary s w h hw hh hwp hhp).boundaryMatrix σ c) :=
-  (czxWrappingRectangleSimpleDualBoundary s w h hw hh hwp hhp).range_openRegionMap
-
 include hw hh hwp hhp in
 /-- The actual cyclic-rectangle open-region image has dimension `2 ^ (2 * w + 2 * h)`. -/
 theorem finrank_range_openRegionMap_czxWrappingRectangle :
@@ -737,33 +623,6 @@ theorem rank_regionReducedDensity_czxWrappingRectangle :
       2 ^ (2 * w + 2 * h) := by
   have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
   exact (czxWrappingRectangleSimpleDualBoundary s w h hw hh hwp hhp).rank_regionReducedDensity
-
-include hw hh hwp hhp in
-/-- The actual cyclic-rectangle reduced density has nonzero trace. -/
-theorem trace_regionReducedDensity_czxWrappingRectangle_ne_zero :
-    (regionReducedDensity (czxPEPS width height) (torusArcRectangle s w h)).trace ≠ 0 := by
-  have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
-  exact (czxWrappingRectangleSimpleDualBoundary s w h hw hh
-    hwp hhp).trace_regionReducedDensity_ne_zero
-
-include hw hh hwp hhp in
-/-- Trace normalization preserves the physical support of the cyclic-rectangle reduced density. -/
-theorem range_normalizedRegionReducedDensity_czxWrappingRectangle :
-    let ρ := regionReducedDensity (czxPEPS width height) (torusArcRectangle s w h)
-    (Matrix.mulVecLin (ρ.trace⁻¹ • ρ)).range =
-      (openRegionMap (czxPEPS width height) (torusArcRectangle s w h)).range := by
-  have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
-  exact (czxWrappingRectangleSimpleDualBoundary s w h hw hh
-    hwp hhp).range_normalizedRegionReducedDensity
-
-include hw hh hwp hhp in
-/-- The trace-normalized cyclic-rectangle reduced density has rank `2 ^ (2 * w + 2 * h)`. -/
-theorem rank_normalizedRegionReducedDensity_czxWrappingRectangle :
-    let ρ := regionReducedDensity (czxPEPS width height) (torusArcRectangle s w h)
-    (ρ.trace⁻¹ • ρ).rank = 2 ^ (2 * w + 2 * h) := by
-  have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
-  exact (czxWrappingRectangleSimpleDualBoundary s w h hw hh
-    hwp hhp).rank_normalizedRegionReducedDensity
 
 /-- The review's printed CZX MPO intertwines with the physical on-site symmetry on a cyclic
 coordinate rectangle. Source: arXiv:2011.12127, Appendix A, lines 2582–2591. -/

@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
+import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 
 /-!
 # Block-level image coincidence for the normal PEPS Fundamental Theorem
@@ -45,7 +50,7 @@ Combining these gives
 The same region cut also produces a nonvanishing closed state coefficient
 (`exists_stateCoeff_ne_zero_of_regionInjective`), and the file closes with the
 region-injective form of the per-vertex scalar condition of the Fundamental
-Theorem (arXiv:1804.04964, Section 3, Theorem 3, the passage after
+Theorem (arXiv:1804.04964, Section 4, Theorem 3, the passage after
 `eq:inj_equal_edge`, lines 1453--1471 of `Papers/1804.04964/paper_normal.tex`),
 which is that existence lemma fed into the scalar-product argument stated once as
 `prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero`.
@@ -57,6 +62,8 @@ which is that existence lemma fed into the scalar-product argument stated once a
   `inj_isomorph`, lines 254--582 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -490,13 +497,11 @@ family at every vertex (`A_v = c_v · gaugeVertex B Z v`), then under
 block are both blocked-tensor injective, the nonvanishing closed state equality
 forces `∏_v c_v = 1`.
 
-This is the region-injective analogue of `prod_perVertexScalar_eq_one`: the
-nonvanishing state coefficient comes from region injectivity of `R` and its set
-complement (`exists_stateCoeff_ne_zero_of_regionInjective`) rather than from vertex
-injectivity. The remaining argument depends on neither injectivity hypothesis and is
+The nonvanishing state coefficient comes from injectivity of `R` and its set complement
+(`exists_stateCoeff_ne_zero_of_regionInjective`). The remaining argument is
 run once in `prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero`.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, the passage after
+Source: arXiv:1804.04964, Section 4, Theorem 3, the passage after
 `eq:inj_equal_edge`, lines 1453--1471 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem prod_perVertexScalar_eq_one_of_regionInjective (A B : Tensor G d)
     (R : Finset V)

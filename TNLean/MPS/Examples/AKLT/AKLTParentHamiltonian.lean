@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.Overlap
 import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Examples.AKLT.AKLT
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # AKLT two-site parent Hamiltonian
@@ -62,214 +67,118 @@ theorem identifies with the span of the AKLT state.
   unitary change of the physical basis).
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-/-! ### The two scalars of the AKLT tensor -/
+/-! ### The local ground spaces of the tensors with the pattern of the AKLT tensor -/
 
-/-- The scalar \(c = 1/\sqrt3\) multiplying \(\sigma^z\) in the AKLT tensor. -/
-private noncomputable def akltCoeffZ : ℂ := ↑(1 / Real.sqrt 3)
+variable {a d b c : ℂ}
 
-/-- The scalar \(b = \sqrt2/\sqrt3\) multiplying \(\sigma^{\pm}\) in the AKLT
-tensor. -/
-private noncomputable def akltCoeffPM : ℂ := ↑(Real.sqrt 2 / Real.sqrt 3)
+/-- The two-site local ground space of the tensor \(A^0 = \operatorname{diag}(a, d)\),
+\(A^1 = b\ketbra01\), \(A^2 = c\ketbra10\) is cut out by five linear constraints: \(\Gamma_2(X)\)
+has the coordinates \(a^2X_{00}+d^2X_{11}\) at \(00\), \(abX_{10}\) and \(dbX_{10}\) at \(01\) and
+\(10\), \(dcX_{01}\) and \(acX_{01}\) at \(02\) and \(20\), \(bcX_{00}\) at \(12\),
+\(bcX_{11}\) at \(21\), and \(0\) at \(11\) and \(22\). -/
+theorem mem_groundSpace_two_akltFamilyTensor_iff (ha : a ≠ 0) (hd : d ≠ 0) (hb : b ≠ 0)
+    (hc : c ≠ 0) (v : NSiteSpace (Fin 3) 2) :
+    v ∈ groundSpace (akltFamilyTensor a d b c) 2 ↔
+      v ![1, 1] = 0 ∧ v ![2, 2] = 0 ∧ d * v ![0, 1] = a * v ![1, 0] ∧
+        a * v ![0, 2] = d * v ![2, 0] ∧
+        b * c * v ![0, 0] = a ^ 2 * v ![1, 2] + d ^ 2 * v ![2, 1] := by
+  have happ (X : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 3) :
+      groundSpaceMap (akltFamilyTensor a d b c) 2 X ![i, j] = Matrix.trace
+        (akltFamilyTensor a d b c i * (akltFamilyTensor a d b c j * X)) := by
+    simp [groundSpaceMap_apply, List.ofFn_succ, Kraus.evalWord, Matrix.mul_assoc]
+  constructor
+  · rintro ⟨X, rfl⟩
+    simp only [happ, akltFamilyTensor, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two,
+      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one]
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> ring
+  · rintro ⟨h11, h22, h01, h02, h00⟩
+    refine ⟨!![v ![1, 2] / (b * c), v ![0, 2] / (d * c);
+      v ![0, 1] / (a * b), v ![2, 1] / (b * c)], ?_⟩
+    ext σ
+    rw [Matrix.eq_vecCons_fin_two σ]
+    generalize σ 0 = i
+    generalize σ 1 = j
+    fin_cases i <;> fin_cases j <;>
+      simp [happ, akltFamilyTensor, Matrix.trace_fin_two, h11, h22] <;> field_simp <;> grind
 
-private lemma akltTensor_zero' : akltTensor 0 = akltCoeffZ • !![1, 0; 0, -1] := rfl
+/-- A three-site vector whose restrictions to sites \(\{1,2\}\) and \(\{2,3\}\) lie in the two-site
+local ground space lies in the three-site one. The boundary matrix is read off from the
+coefficients at \(102\), \(002\), \(001\) and \(210\). -/
+theorem mem_groundSpace_three_akltFamilyTensor (ha : a ≠ 0) (hd : d ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
+    {ψ : NSiteSpace (Fin 3) 3} (hLeft : InLeftGround (akltFamilyTensor a d b c) 2 ψ)
+    (hRight : InRightGround (akltFamilyTensor a d b c) 2 ψ) :
+    ψ ∈ groundSpace (akltFamilyTensor a d b c) 3 := by
+  have hsnoc (i j k : Fin 3) : (Fin.snoc ![i, j] k : Fin 3 → Fin 3) = ![i, j, k] := by
+    ext l; fin_cases l <;> rfl
+  have hR := fun i ↦ (mem_groundSpace_two_akltFamilyTensor_iff ha hd hb hc _).1 (hRight i)
+  have hL := fun k ↦ (mem_groundSpace_two_akltFamilyTensor_iff ha hd hb hc _).1 (hLeft k)
+  simp only [restrictLast_apply, hsnoc] at hL
+  change ∀ i, ψ ![i, 1, 1] = 0 ∧ ψ ![i, 2, 2] = 0 ∧ d * ψ ![i, 0, 1] = a * ψ ![i, 1, 0] ∧
+    a * ψ ![i, 0, 2] = d * ψ ![i, 2, 0] ∧
+    b * c * ψ ![i, 0, 0] = a ^ 2 * ψ ![i, 1, 2] + d ^ 2 * ψ ![i, 2, 1] at hR
+  have happ (X : Matrix (Fin 2) (Fin 2) ℂ) (i j k : Fin 3) :
+      groundSpaceMap (akltFamilyTensor a d b c) 3 X ![i, j, k] = Matrix.trace
+        (akltFamilyTensor a d b c i * (akltFamilyTensor a d b c j *
+          (akltFamilyTensor a d b c k * X))) := by
+    simp [groundSpaceMap_apply, List.ofFn_succ, Kraus.evalWord, Matrix.mul_assoc]
+  have hR0 := hR 0
+  have hR1 := hR 1
+  have hR2 := hR 2
+  have hL0 := hL 0
+  have hL1 := hL 1
+  have hL2 := hL 2
+  clear hR hL hLeft hRight
+  refine ⟨!![ψ ![1, 0, 2] / (b * d * c), ψ ![0, 0, 2] / (d ^ 2 * c);
+    ψ ![0, 0, 1] / (a ^ 2 * b), ψ ![2, 1, 0] / (c * b * d)], ?_⟩
+  ext σ
+  rw [Matrix.eq_vecCons_fin_three σ]
+  generalize σ 0 = i
+  generalize σ 1 = j
+  generalize σ 2 = k
+  fin_cases i <;> fin_cases j <;> fin_cases k <;>
+    simp only [happ, akltFamilyTensor, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two,
+      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, zero_mul, mul_zero,
+      add_zero, zero_add] <;> (try field_simp) <;> grind
+/-! ### The AKLT tensor -/
 
-private lemma akltTensor_one' : akltTensor 1 = akltCoeffPM • !![0, 1; 0, 0] := rfl
-
-private lemma akltTensor_two' : akltTensor 2 = -akltCoeffPM • !![0, 0; 1, 0] := rfl
-
-private lemma akltCoeffZ_ne_zero : akltCoeffZ ≠ 0 :=
-  Complex.ofReal_ne_zero.mpr (by positivity)
-
-private lemma akltCoeffPM_ne_zero : akltCoeffPM ≠ 0 :=
-  Complex.ofReal_ne_zero.mpr (by positivity)
-
-/-- The relation \(b^2 = 2c^2\) between the two AKLT scalars. -/
-private lemma akltCoeffPM_mul_self :
-    akltCoeffPM * akltCoeffPM = 2 * (akltCoeffZ * akltCoeffZ) := by
-  simp only [akltCoeffPM, akltCoeffZ, ← Complex.ofReal_mul]
-  rw [show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, ← Complex.ofReal_mul]
-  congr 1
-  rw [div_mul_div_comm, div_mul_div_comm, Real.mul_self_sqrt (by norm_num),
-    Real.mul_self_sqrt (by norm_num)]
-  norm_num
-
-/-! ### The two-site local ground space -/
-
-private lemma aklt_groundSpaceMap_two_apply (X : Matrix (Fin 2) (Fin 2) ℂ) (a b : Fin 3) :
-    groundSpaceMap akltTensor 2 X ![a, b] =
-      Matrix.trace (akltTensor a * (akltTensor b * X)) := by
-  simp [groundSpaceMap_apply, List.ofFn_succ, Kraus.evalWord, Matrix.mul_assoc]
-
-/-- The two-site local ground space of the AKLT tensor is cut out by five linear
-constraints: with \(A^0 = c\,\sigma^z\), \(A^1 = b\,\sigma^+\),
-\(A^2 = -b\,\sigma^-\), the products \(A^{a}A^{b}\) are
-\(A^0A^0 = c^2 1\), \(A^0A^1 = -A^1A^0 = cb\,\ketbra01\),
-\(A^0A^2 = -A^2A^0 = cb\,\ketbra10\), \(A^1A^2 = -b^2\ketbra00\),
-\(A^2A^1 = -b^2\ketbra11\), and \(A^1A^1 = A^2A^2 = 0\), so
-\(\Gamma_2(X)\) has coordinates \(c^2(X_{00}+X_{11})\), \(cbX_{10}\), \(cbX_{01}\),
-\(-cbX_{10}\), \(0\), \(-b^2X_{00}\), \(-cbX_{01}\), \(-b^2X_{11}\), \(0\), and
-\(b^2 = 2c^2\). This is the hand computation behind arXiv:2011.12127, line 2095. -/
+/-- The two-site local ground space of the AKLT tensor is cut out by five linear constraints.
+This is the hand computation behind arXiv:2011.12127, line 2095. -/
 theorem mem_aklt_groundSpace_two_iff (v : NSiteSpace (Fin 3) 2) :
     v ∈ groundSpace akltTensor 2 ↔
       v ![1, 1] = 0 ∧ v ![2, 2] = 0 ∧ v ![0, 1] + v ![1, 0] = 0 ∧
         v ![0, 2] + v ![2, 0] = 0 ∧ 2 * v ![0, 0] + v ![1, 2] + v ![2, 1] = 0 := by
-  constructor
-  · rintro ⟨X, rfl⟩
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
-      simp only [aklt_groundSpaceMap_two_apply, akltTensor_zero', akltTensor_one',
-        akltTensor_two', Fin.isValue, Matrix.trace_fin_two, Matrix.mul_apply,
-        Fin.sum_univ_two, Matrix.smul_apply, Matrix.of_apply, Matrix.cons_val',
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one,
-        smul_eq_mul, mul_zero, zero_mul, add_zero, zero_add, mul_one, neg_mul, mul_neg,
-        neg_neg, neg_zero]
-    all_goals
-      first
-        | linear_combination
-        | linear_combination (-(X 0 0 + X 1 1)) * akltCoeffPM_mul_self
-  · rintro ⟨h11, h22, h01, h02, h00⟩
-    have hb := akltCoeffPM_mul_self
-    set c := akltCoeffZ
-    set b := akltCoeffPM
-    have hK : c * c * (b * b) ≠ 0 :=
-      mul_ne_zero (mul_ne_zero akltCoeffZ_ne_zero akltCoeffZ_ne_zero)
-        (mul_ne_zero akltCoeffPM_ne_zero akltCoeffPM_ne_zero)
-    let X : Matrix (Fin 2) (Fin 2) ℂ :=
-      !![-(c * c * v ![1, 2]), c * b * v ![0, 2]; c * b * v ![0, 1], -(c * c * v ![2, 1])]
-    have key : groundSpaceMap akltTensor 2 X = (c * c * (b * b)) • v := by
-      ext σ
-      rw [Matrix.eq_vecCons_fin_two σ]
-      generalize σ 0 = a
-      generalize σ 1 = a'
-      fin_cases a <;> fin_cases a' <;>
-        simp only [X, aklt_groundSpaceMap_two_apply, akltTensor_zero', akltTensor_one',
-        akltTensor_two', Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-        Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply,
-        Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.empty_val', Matrix.cons_val_fin_one, smul_eq_mul,
-        Pi.smul_apply, mul_zero, zero_mul, add_zero, zero_add, mul_one,
-        neg_mul, mul_neg, neg_neg, neg_zero]
-      · linear_combination (-(c * c * (c * c))) * h00 - (v ![0, 0] * c * c) * hb
-      · linear_combination
-      · linear_combination
-      · linear_combination (-(c * c * (b * b))) * h01
-      · linear_combination (-(c * c * (b * b))) * h11
-      · linear_combination
-      · linear_combination (-(c * c * (b * b))) * h02
-      · linear_combination
-      · linear_combination (-(c * c * (b * b))) * h22
-    refine ⟨(c * c * (b * b))⁻¹ • X, ?_⟩
-    rw [map_smul, key, smul_smul, inv_mul_cancel₀ hK, one_smul]
-
-/-! ### The three-site intersection property -/
-
-private lemma fin_snoc_two (a b j : Fin 3) :
-    (Fin.snoc ![a, b] j : Fin 3 → Fin 3) = ![a, b, j] := by
-  ext k
-  fin_cases k <;> rfl
-
-/-- The five constraints on a right restriction \(\psi(i,\cdot,\cdot)\). -/
-private lemma aklt_right_constraints (ψ : NSiteSpace (Fin 3) 3) (i : Fin 3)
-    (h : restrictFirst ψ i ∈ groundSpace akltTensor 2) :
-    ψ ![i, 1, 1] = 0 ∧ ψ ![i, 2, 2] = 0 ∧ ψ ![i, 0, 1] + ψ ![i, 1, 0] = 0 ∧
-      ψ ![i, 0, 2] + ψ ![i, 2, 0] = 0 ∧ 2 * ψ ![i, 0, 0] + ψ ![i, 1, 2] + ψ ![i, 2, 1] = 0 :=
-  (mem_aklt_groundSpace_two_iff _).1 h
-
-/-- The five constraints on a left restriction \(\psi(\cdot,\cdot,k)\). -/
-private lemma aklt_left_constraints (ψ : NSiteSpace (Fin 3) 3) (k : Fin 3)
-    (h : restrictLast ψ k ∈ groundSpace akltTensor 2) :
-    ψ ![1, 1, k] = 0 ∧ ψ ![2, 2, k] = 0 ∧ ψ ![0, 1, k] + ψ ![1, 0, k] = 0 ∧
-      ψ ![0, 2, k] + ψ ![2, 0, k] = 0 ∧ 2 * ψ ![0, 0, k] + ψ ![1, 2, k] + ψ ![2, 1, k] = 0 := by
-  have := (mem_aklt_groundSpace_two_iff _).1 h
-  simpa only [restrictLast_apply, fin_snoc_two] using this
+  have h3 : ((1 / Real.sqrt 3 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
+  have h2 : ((Real.sqrt 2 / Real.sqrt 3 : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (by positivity)
+  have h : ((Real.sqrt 2 / Real.sqrt 3 : ℝ) : ℂ) ^ 2 = 2 * ((1 / Real.sqrt 3 : ℝ) : ℂ) ^ 2 := by
+    rw [← Complex.ofReal_pow, ← Complex.ofReal_pow, div_pow, div_pow, Real.sq_sqrt zero_le_two,
+      Real.sq_sqrt zero_le_three]
+    norm_num
+  rw [akltTensor_eq_akltFamilyTensor,
+    mem_groundSpace_two_akltFamilyTensor_iff h3 (neg_ne_zero.mpr h3) h2 (neg_ne_zero.mpr h2)]
+  grind
 
 /-- **The AKLT hand check** of arXiv:2011.12127, line 2095: a three-site vector
 whose restrictions to sites \(\{1,2\}\) and \(\{2,3\}\) lie in the two-site
-local ground space lies in the three-site local ground space. The boundary
-matrix is read off from four coefficients,
-\[
-  c^2b^2\,\psi = \Gamma_3
-  \begin{pmatrix} c\,\psi_{102} & -b\,\psi_{002} \\ b\,\psi_{001} & c\,\psi_{210}\end{pmatrix},
-\]
-and the remaining coordinates are matched using the five constraints on each of
-the six restrictions together with \(b^2 = 2c^2\). -/
+local ground space lies in the three-site local ground space. -/
 theorem aklt_mem_groundSpace_three_of_inLeftGround_of_inRightGround
     {ψ : NSiteSpace (Fin 3) 3} (hLeft : InLeftGround akltTensor 2 ψ)
     (hRight : InRightGround akltTensor 2 ψ) :
     ψ ∈ groundSpace akltTensor 3 := by
-  have R1 : ∀ i : Fin 3, ψ ![i, 1, 1] = 0 := fun i => (aklt_right_constraints ψ i (hRight i)).1
-  have R2 : ∀ i : Fin 3, ψ ![i, 2, 2] = 0 := fun i => (aklt_right_constraints ψ i (hRight i)).2.1
-  have R3 : ∀ i : Fin 3, ψ ![i, 0, 1] + ψ ![i, 1, 0] = 0 :=
-    fun i => (aklt_right_constraints ψ i (hRight i)).2.2.1
-  have R4 : ∀ i : Fin 3, ψ ![i, 0, 2] + ψ ![i, 2, 0] = 0 :=
-    fun i => (aklt_right_constraints ψ i (hRight i)).2.2.2.1
-  have R5 : ∀ i : Fin 3, 2 * ψ ![i, 0, 0] + ψ ![i, 1, 2] + ψ ![i, 2, 1] = 0 :=
-    fun i => (aklt_right_constraints ψ i (hRight i)).2.2.2.2
-  have L1 : ∀ k : Fin 3, ψ ![1, 1, k] = 0 := fun k => (aklt_left_constraints ψ k (hLeft k)).1
-  have L2 : ∀ k : Fin 3, ψ ![2, 2, k] = 0 := fun k => (aklt_left_constraints ψ k (hLeft k)).2.1
-  have L3 : ∀ k : Fin 3, ψ ![0, 1, k] + ψ ![1, 0, k] = 0 :=
-    fun k => (aklt_left_constraints ψ k (hLeft k)).2.2.1
-  have L4 : ∀ k : Fin 3, ψ ![0, 2, k] + ψ ![2, 0, k] = 0 :=
-    fun k => (aklt_left_constraints ψ k (hLeft k)).2.2.2.1
-  have L5 : ∀ k : Fin 3, 2 * ψ ![0, 0, k] + ψ ![1, 2, k] + ψ ![2, 1, k] = 0 :=
-    fun k => (aklt_left_constraints ψ k (hLeft k)).2.2.2.2
-  have hb := akltCoeffPM_mul_self
-  set c := akltCoeffZ
-  set b := akltCoeffPM
-  have hK : c * c * (b * b) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero akltCoeffZ_ne_zero akltCoeffZ_ne_zero)
-      (mul_ne_zero akltCoeffPM_ne_zero akltCoeffPM_ne_zero)
-  let X : Matrix (Fin 2) (Fin 2) ℂ :=
-    !![c * ψ ![1, 0, 2], -(b * ψ ![0, 0, 2]); b * ψ ![0, 0, 1], c * ψ ![2, 1, 0]]
-  have key : groundSpaceMap akltTensor 3 X = (c * c * (b * b)) • ψ := by
-    ext σ
-    rw [Matrix.eq_vecCons_fin_three σ]
-    generalize σ 0 = a
-    generalize σ 1 = a'
-    generalize σ 2 = a''
-    fin_cases a <;> fin_cases a' <;> fin_cases a'' <;>
-      simp only [X, groundSpaceMap_three_apply, akltTensor_zero', akltTensor_one',
-      akltTensor_two', Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-      Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply,
-      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.empty_val', Matrix.cons_val_fin_one, smul_eq_mul,
-      Pi.smul_apply, mul_zero, zero_mul, add_zero, zero_add, mul_one,
-      neg_mul, mul_neg, neg_neg, neg_zero]
-    · linear_combination (-(c * c * c * c)) * L5 0 + (c * c * c * c) * R4 1
-        - (c * c * ψ ![0, 0, 0]) * hb
-    · linear_combination
-    · linear_combination
-    · linear_combination (-(c * c * (b * b))) * R3 0
-    · linear_combination (-(c * c * (b * b))) * R1 0
-    · linear_combination (-(c * c * (b * b))) * L3 2
-    · linear_combination (-(c * c * (b * b))) * R4 0
-    · linear_combination (-(c * c * (b * b))) * (R5 0 - L5 0 - L3 2 + R4 1)
-    · linear_combination (-(c * c * (b * b))) * R2 0
-    · linear_combination (-(c * c * (b * b))) * (L3 0 - R3 0)
-    · linear_combination (-(c * c * (b * b))) * (R3 1 - L1 0)
-    · linear_combination
-    · linear_combination (-(c * c * (b * b))) * L1 0
-    · linear_combination (-(c * c * (b * b))) * R1 1
-    · linear_combination (-(c * c * (b * b))) * L1 2
-    · linear_combination (-(c * c * (b * b))) * R4 1
-    · linear_combination (-(c * c * (b * b))) * (R5 1 - L1 2 - 2 * L3 0 + 2 * R3 0)
-        - (b * b * ψ ![0, 0, 1]) * hb
-    · linear_combination (-(c * c * (b * b))) * R2 1
-    · linear_combination (-(c * c * (b * b))) * (L4 0 - R4 0)
-    · linear_combination (-(c * c * (b * b))) * R3 2
-    · linear_combination (-(c * c * (b * b))) * (R4 2 - L2 0)
-    · linear_combination
-    · linear_combination (-(c * c * (b * b))) * R1 2
-    · linear_combination (-(c * c * (b * b))) * (R5 2 - L2 1 - 2 * L4 0 + 2 * R4 0)
-        - (b * b * ψ ![0, 0, 2]) * hb
-    · linear_combination (-(c * c * (b * b))) * L2 0
-    · linear_combination (-(c * c * (b * b))) * L2 1
-    · linear_combination (-(c * c * (b * b))) * R2 2
-  refine ⟨(c * c * (b * b))⁻¹ • X, ?_⟩
-  rw [map_smul, key, smul_smul, inv_mul_cancel₀ hK, one_smul]
+  have h3 : ((1 / Real.sqrt 3 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
+  have h2 : ((Real.sqrt 2 / Real.sqrt 3 : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (by positivity)
+  rw [akltTensor_eq_akltFamilyTensor] at hLeft hRight ⊢
+  exact mem_groundSpace_three_akltFamilyTensor h3 (neg_ne_zero.mpr h3) h2 (neg_ne_zero.mpr h2)
+    hLeft hRight
 
 /-- The intersection property
 \[
@@ -330,7 +239,7 @@ theorem aklt_chainGroundSpace_two_eq_mpvSubmodule {N : ℕ} (hN : 3 ≤ N) :
   apply le_antisymm
   · refine (aklt_chainGroundSpace_two_le_chainGroundSpace_three hN).trans ?_
     rw [chainGroundSpace_eq_mpvSubmodule_normal aklt_isNBlkInjective_two
-      (by norm_num) (by omega) (by norm_num) hN (by omega)]
+      (by norm_num) (by norm_num) hN]
   · intro ψ hψ
     rw [mpvSubmodule, Submodule.mem_span_singleton] at hψ
     obtain ⟨a, rfl⟩ := hψ
@@ -344,10 +253,11 @@ theorem aklt_parentHamiltonian_two_unique_gs {N : ℕ} (hN : 3 ≤ N) :
     ManyBody.groundSpace (parentRingInteraction akltTensor 2 N).hamiltonian 0 =
         ℂ ∙ mpvState akltTensor N ∧
       mpvState akltTensor N ≠ 0 := by
+  have : NeZero N := ⟨by omega⟩
   refine ⟨?_, mpvState_ne_zero_of_isNBlkInjective aklt_isNBlkInjective_two (by norm_num)
     (show 2 + 1 ≤ N by omega)⟩
-  rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace _ (by omega)
-      (by omega), aklt_chainGroundSpace_two_eq_mpvSubmodule hN, mpvSubmodule,
+  rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace _ (by omega),
+    aklt_chainGroundSpace_two_eq_mpvSubmodule hN, mpvSubmodule,
     Submodule.map_span, Set.image_singleton]
   rfl
 

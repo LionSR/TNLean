@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.CutSpace.DependentCutBondSupport
+module
+
+public import TNLean.PEPS.Injectivity.CutSpace.DependentCutBondSupport
+import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
 # Coherent bond support with unrestricted exterior coordinates
@@ -13,6 +16,8 @@ bonds carry representation-matrix support. The dependent product-range criterion
 then gives one coherent expansion, with no factorization of the exterior data.
 This is the open-boundary support step for SCP10, Theorem 5.4.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

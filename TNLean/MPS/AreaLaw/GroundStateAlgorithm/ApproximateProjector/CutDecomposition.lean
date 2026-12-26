@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Basic
-import QICLean.ManyBody.Entropy.Cut.RegionalRightContraction
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
+public import QICLean.ManyBody.Entropy.Cut.RegionalRightContraction
 
 /-!
 # Cut decompositions with bounded left-factor bonds
@@ -18,6 +20,8 @@ product presentation or prescribed family of suitable factors is assumed.
 Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, Claim
 `c:errorreduction`, decomposition `e:decomp`, lines 584--591.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

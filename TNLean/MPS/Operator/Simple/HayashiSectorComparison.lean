@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+module
+
+public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+public import TNLean.MPS.Operator.Simple.SimpleLocalInverseMaps
+import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
 
 /-!
 # Hayashi-sector comparison for simple MPDO tensors
@@ -39,6 +43,8 @@ applies to every tail entry in this file. The correction is recorded in
 - [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1343--1438
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Tactic.Ring
 
 /-!
 # Structure coefficients from the Ising fusion rules
@@ -24,6 +25,8 @@ The formulas and associativity below formalize the coefficient calculation in
 `ising_comparison.tex`. They do not assert an RFP realization, comparison
 matrices, or a classification of their solutions.
 -/
+
+@[expose] public section
 
 namespace TNLean.Algebra.IsingCrossing
 

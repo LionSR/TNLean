@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.FineBelts
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.FineBelts
 import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 
 /-!
@@ -24,6 +26,8 @@ Independently proved from the manuscript; no upstream Lean proof text is reused.
 The minimum incident scale of a coincident mark, the fan coloring and the
 isolated-star properties are not part of these definitions or estimates.
 -/
+
+@[expose] public section
 
 open ManyBody (boundaryEndpoints closure_dyadicCell dyadicCell fineLayerIndices)
 
@@ -88,30 +92,5 @@ theorem card_beltMarks_le (o : ℝ × ℝ) (ℓ : ℕ) (F : Finset (ℤ × ℤ))
     (beltMarks o ℓ F).card ≤ 9 * F.card := by
   classical
   exact Finset.card_biUnion_le.trans (by simp [card_beltCellMarks, Nat.mul_comm])
-
-/-- Sparse residue shifts give a geometrically decaying count for the actual marked points.
-Source: area-law Section 11, `geometry:belt-count`, lines 220–228, and
-`geometry:initial-stars`, lines 325–330. -/
-theorem exists_sparse_dyadic_belt_marks_shift (o : ℝ × ℝ) (k : ℕ)
-    (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (C : ℕ) :
-    ∃ a b : Fin (2 ^ (pitchScaleIndex k - fineScaleIndex k)),
-      ((beltMarks o (fineScaleIndex k)
-        (beltCellIndices (fineLayerIndices o k (fineScaleIndex k)
-          (boundaryEndpoints Λ A) C) (2 ^ (pitchScaleIndex k - fineScaleIndex k))
-          a b)).card : ℝ) ≤
-        576 * (2 * (C : ℝ) + 1) ^ 2 * (edgeBoundary (planeDomainGraph Λ) A).card *
-          (2 : ℝ) ^ (-(Exponents.geometryDelta : ℝ) * (k : ℝ) / 2) := by
-  obtain ⟨a, b, hab⟩ := exists_sparse_dyadic_belt_shift o k Λ A C
-  refine ⟨a, b, ?_⟩
-  let F := beltCellIndices (fineLayerIndices o k (fineScaleIndex k)
-    (boundaryEndpoints Λ A) C) (2 ^ (pitchScaleIndex k - fineScaleIndex k)) a b
-  have hmarks : ((beltMarks o (fineScaleIndex k) F).card : ℝ) ≤ 9 * (F.card : ℝ) := by
-    exact_mod_cast card_beltMarks_le o (fineScaleIndex k) F
-  calc
-    _ ≤ 9 * (F.card : ℝ) := hmarks
-    _ ≤ 9 * (64 * (2 * (C : ℝ) + 1) ^ 2 * (edgeBoundary (planeDomainGraph Λ) A).card *
-        (2 : ℝ) ^ (-(Exponents.geometryDelta : ℝ) * (k : ℝ) / 2)) :=
-      mul_le_mul_of_nonneg_left hab (by norm_num)
-    _ = _ := by ring
 
 end TNLean.PEPS.AreaLaw.Geometry

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendants
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendants
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
-import Mathlib.Logic.Function.Iterate
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Metric invariants of the uniform repair induction
@@ -47,6 +49,8 @@ September 24, 2026, Section 11, child scales, lines 404–409; and
 `geometry:descendant-count`, lines 670–681.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section
 
@@ -496,23 +500,6 @@ theorem repairMetricHypotheses_of_le {a₀ : ℝ} (ha₀ : 0 < a₀) (ha₀' : a
       dist ((initialRepairStage o Λ A C k₀ hC h₀).location p)
         ((initialRepairStage o Λ A C k₀ hC h₀).location q)
     nlinarith
-
-/-- For every `0 < a₀ ≤ 1/4` there is a threshold `T` such that every
-stopping scale `S_* ≥ T` satisfies the margin `d(S) ≤ (a₀ / 1000) S` for
-`S ≥ S_*`, and, for each layer width, the initial stage has scales at least
-`S_*` once the lower layer index is large. The initial separation holds with
-constant `1/4`, hence with `a₀`. The thresholds are `repairMarginThreshold a₀`
-and `fineScaleIndexThreshold S_*` (`repairMetricHypotheses_of_le`).
-Source: area-law Section 11, `geometry:trim-margins`, lines 380–394, and
-`geometry:initial-stars`, lines 336–339. -/
-theorem exists_repairMetricHypotheses {a₀ : ℝ} (ha₀ : 0 < a₀) (ha₀' : a₀ ≤ 1 / 4) :
-    ∃ T : ℝ, ∀ Sstar, T ≤ Sstar → ∀ C : ℕ, ∃ K : ℕ,
-      ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (k₀ : ℕ)
-        (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀), K ≤ k₀ →
-          RepairMetricHypotheses (o := o) (Λ := Λ) (A := A) (C := C) (k₀ := k₀)
-            (hC := hC) (h₀ := h₀) (Sstar := Sstar) a₀ :=
-  ⟨repairMarginThreshold a₀, fun _ hS _ ↦ ⟨fineScaleIndexThreshold _,
-    fun o Λ A _ hC h₀ hK ↦ repairMetricHypotheses_of_le ha₀ ha₀' hS o Λ A _ _ hC h₀ hK⟩⟩
 
 end TNLean.PEPS.AreaLaw.Geometry
 end

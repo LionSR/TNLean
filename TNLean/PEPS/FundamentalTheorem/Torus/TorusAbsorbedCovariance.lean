@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 
 /-!
 # Translation covariance of the orientation-adapted absorbing gauge
 
 The bare-edge absorbed equality of the normal PEPS Fundamental Theorem on the torus is realized
 by the orientation-adapted absorbing gauge `absorbedBoundaryGauge` of a transported reference
-witness (arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+witness (arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`).  This file records how those absorbing gauges at two
 translates of one reference witness determine each other: the gauge at the farther translate is
 the gauge at the nearer one carried across the bond-dimension equality, *transposed-inverted*
@@ -31,9 +33,11 @@ the class with the orientation of the edge convention accounted for.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1544
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1544
   of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -42,36 +46,8 @@ open scoped BigOperators Matrix
 namespace TNLean
 namespace PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
-
-/-! ### Transport of an invertible matrix across a reflexive index equality -/
-
-/-- Transport of an invertible matrix across a reflexive index-size equality is the identity. -/
-theorem glReindex_self {m : ℕ} (h : m = m) (Z : GL (Fin m) ℂ) :
-    glReindex h Z = Z := by
-  ext : 1
-  rw [glReindex_coe]
-  simp
-
-/-- Packaged transposition commutes with index transport. -/
-theorem glTranspose_glReindex {m n : ℕ} (h : m = n) (Z : GL (Fin m) ℂ) :
-    glTranspose (glReindex h Z) = glReindex h (glTranspose Z) := by
-  ext : 1
-  rw [glTranspose_coe, glReindex_coe, glReindex_coe, glTranspose_coe]
-  exact Matrix.transpose_reindex _ _ _
-
-/-- The inverse of the packaged transpose is the packaged transpose of the inverse. -/
-theorem glTranspose_inv {m : ℕ} (Z : GL (Fin m) ℂ) :
-    (glTranspose Z)⁻¹ = glTranspose Z⁻¹ := by
-  ext : 1
-  rw [glTranspose_inv_coe, glTranspose_coe]
-
-/-- Packaged transposition is an involution. -/
-theorem glTranspose_glTranspose {m : ℕ} (Z : GL (Fin m) ℂ) :
-    glTranspose (glTranspose Z) = Z := by
-  ext : 1
-  rw [glTranspose_coe, glTranspose_coe, Matrix.transpose_transpose]
 
 /-! ### Composition of torus translations on edges -/
 
@@ -170,7 +146,7 @@ the absorbing gauge (`absorbedBoundaryGauge`) of the translated region at the tr
 boundary edge, applied to the reference gauge `Z` carried across the bond-dimension equality of
 the translation-invariant second tensor.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 noncomputable def transportedAbsorbedGauge (B : Tensor (torusGraph width height) d)
     (hB : IsTorusTranslationInvariant B)
@@ -210,7 +186,7 @@ This is the faithful torus form of the source's single horizontal (vertical) mat
 reference gauge, transported to every translate, with the wraparound endpoint swap of the edge
 convention accounted for by the transposed inverse.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem transportedAbsorbedGauge_translate_pair
     (B : Tensor (torusGraph width height) d) (hB : IsTorusTranslationInvariant B)
@@ -296,7 +272,7 @@ endpoint order.  This is the faithful torus form of the source's *"the same matr
 all horizontal (vertical) edges"*, with the wraparound endpoint swap of the ordered edge
 convention accounted for.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def IsTranslationCovariantGaugeFamily (B : Tensor (torusGraph width height) d)
     (X : (e : Edge (torusGraph width height)) → GL (Fin (B.bondDim e)) ℂ) : Prop :=

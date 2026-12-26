@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+module
+
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Tensor.Overlap
 import QICLean.Kraus.BlockingTransfer
 
 /-!
@@ -30,6 +33,8 @@ basic tensor properties used by blocking and canonical-form arguments.
   `linearIndependent_mpvState_reindexPhysical_equiv` — closed overlaps and
   linear independence of MPV states are preserved.
 -/
+
+@[expose] public section
 
 open MPTensor
 

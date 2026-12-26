@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.RingTheory.Polynomial.Pochhammer
-import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.LinearAlgebra.Dimension.Constructions
+module
+
+public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Polynomial factors and finite transients in physical correlations
@@ -27,6 +28,8 @@ It also contains the following results.
 - arXiv:2011.12127, Section II.B.3, lines 433–441, with the Jordan correction
   documented in `docs/paper-gaps/cpgsv21_correlator_diagonalizable_expansion.tex`.
 -/
+
+@[expose] public section
 
 section PhysicalCorrelationBinomial
 

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockDependentCutIntersection
+module
+
+public import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockDependentCutIntersection
 import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Identity exterior endpoints for three independent physical tensors
@@ -16,6 +19,8 @@ alphabets when an exterior coordinate is selected.
 
 Source: SCP10, arXiv:1001.3807, Theorem 5.4.
 -/
+
+@[expose] public section
 
 universe u
 

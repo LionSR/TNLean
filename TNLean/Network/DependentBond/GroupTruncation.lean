@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.WholeGroupContraction
+module
+
+public import TNLean.Network.DependentBond.WholeGroupContraction
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
 
 /-!
 # Simultaneous truncation of whole open-leg groups
@@ -34,6 +39,8 @@ most `1 / √k`, and groups with a one-point configuration space contribute noth
   05-frames.tex:125–179.
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix InnerProductSpace Matrix.Norms.Frobenius
 
 noncomputable section
@@ -47,17 +54,6 @@ open Matrix
 section Projectors
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- A Hermitian idempotent matrix acts as an orthogonal projection, so it does not increase
-Euclidean norms. -/
-theorem norm_toEuclideanLin_le_of_isProj (M : Matrix ι ι ℂ) (hH : Mᴴ = M) (hI : M * M = M)
-    (x : EuclideanSpace ℂ ι) : ‖toEuclideanLin M x‖ ≤ ‖x‖ := by
-  have hp : (toEuclideanLin M).IsSymmetricProjection :=
-    ⟨by rw [IsIdempotentElem, Module.End.mul_eq_comp, ← toLpLin_mul_same, hI],
-      isSymmetric_toEuclideanLin_iff.mpr hH⟩
-  obtain ⟨_, hp⟩ := LinearMap.isSymmetricProjection_iff_eq_coe_starProjection_range.mp hp
-  rw [hp]
-  exact Submodule.norm_starProjection_apply_le _ x
 
 /-- The coordinatewise complex conjugate of a family of Euclidean vectors. -/
 def conjFamily {β : Type*} (f : ι → EuclideanSpace ℂ β) : ι → EuclideanSpace ℂ β :=
@@ -140,13 +136,13 @@ def groupFlattening (Z : ((v : V) → P v) → ℂ) (w : V) :
 
 omit [Fintype V] [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] in
 @[simp]
-private theorem piSplitAt_symm_apply_self (w : V) (p : P w) (x : (v : {v // v ≠ w}) → P v) :
+theorem piSplitAt_symm_apply_self (w : V) (p : P w) (x : (v : {v // v ≠ w}) → P v) :
     (Equiv.piSplitAt w P).symm (p, x) w = p := by
   simp [Equiv.piSplitAt_symm_apply]
 
 omit [Fintype V] [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] in
 @[simp]
-private theorem piSplitAt_symm_apply_ne (w : V) (p : P w) (x : (v : {v // v ≠ w}) → P v)
+theorem piSplitAt_symm_apply_ne (w : V) (p : P w) (x : (v : {v // v ≠ w}) → P v)
     (v : {v // v ≠ w}) : (Equiv.piSplitAt w P).symm (p, x) v = x v := by
   simp [Equiv.piSplitAt_symm_apply, v.property]
 
@@ -230,7 +226,7 @@ theorem norm_sub_factorMatrix_le (Q : (v : V) → Matrix (P v) (P v) ℂ)
       abel
     rw [hdecomp]
     refine (norm_add_le _ _).trans (add_le_add le_rfl ?_)
-    exact (norm_toEuclideanLin_le_of_isProj _ hproj.1 hproj.2 _).trans ih
+    exact (Entropy.norm_toEuclideanLin_le_of_proj hproj.1 hproj.2 _).trans ih
 
 end Factors
 
@@ -369,20 +365,20 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 /-- The complement of the complement of a singleton has exactly one element. -/
 @[instance_reducible]
-private def uniqueComplSingletonCompl (w : V) : Unique {v // v ∉ ({w} : Finset V)ᶜ} where
+def uniqueComplSingletonCompl (w : V) : Unique {v // v ∉ ({w} : Finset V)ᶜ} where
   default := ⟨w, by simp⟩
   uniq v := Subtype.ext (by simpa using v.property)
 
 omit [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] in
 variable (P) in
 /-- The group space of `w`, seen as configurations on the complement of the complement of `w`. -/
-private def groupEquiv (w : V) : P w ≃ ((v : {v // v ∉ ({w} : Finset V)ᶜ}) → P v) :=
+def groupEquiv (w : V) : P w ≃ ((v : {v // v ∉ ({w} : Finset V)ᶜ}) → P v) :=
   (@Equiv.piUnique _ (uniqueComplSingletonCompl w) fun v ↦ P v).symm
 
 omit [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] in
 variable (P) in
 /-- The configurations away from `w`, seen on the complement of the singleton `{w}`. -/
-private def awayEquiv (w : V) :
+def awayEquiv (w : V) :
     ((v : {v // v ≠ w}) → P v) ≃ ((v : {v // v ∈ ({w} : Finset V)ᶜ}) → P v) :=
   piSubtypeCongr P _ _ fun v ↦ by simp
 

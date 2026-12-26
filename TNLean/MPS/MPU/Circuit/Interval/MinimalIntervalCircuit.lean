@@ -3,19 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
-import QICLean.Circuit.Geometry.Graph
-import QICLean.Circuit.Model.CleanWorkspace
-import TNLean.MPS.MPU.Circuit.Bounds.TreeAmplificationGateBounds
-import TNLean.MPS.MPU.Circuit.Interval.IntervalInputRegrouping
+module
+
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
+public import TNLean.MPS.MPU.Circuit.Bounds.UniformCircuitResourceBounds
 import TNLean.MPS.MPU.Circuit.Interval.MinimalEncodedParentColumns
 import TNLean.MPS.MPU.Circuit.Registers.IntervalMergingSupport
 import TNLean.MPS.MPU.Circuit.Interval.EncodedJointColumns
-import TNLean.MPS.MPU.Circuit.Interval.IntervalJointSuffixFactorization
-import TNLean.MPS.MPU.Circuit.Interval.JoiningSpectatorColumns
-import TNLean.MPS.MPU.Circuit.Interval.MinimalCutJoiningParent
 import TNLean.MPS.MPU.Circuit.Merging.PermutedEncodedMergingCircuit
-import TNLean.MPS.MPU.Circuit.Bounds.UniformCircuitResourceBounds
+import TNLean.MPS.MPU.Circuit.Interval.BasisEncodingCoordinates
+import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalLeafColumns
 
 /-!
 # Circuit implementations of the actual minimal intervals
@@ -47,6 +44,8 @@ It also contains the following results.
 * `MPUCircuit.exists_minimalInterval_merging_circuit`: exact circuits merging the actual minimal
   intervals.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 
@@ -414,7 +413,6 @@ theorem exists_minimalInterval_merging_circuit {d D N : ℕ} [NeZero d]
   have hq : cutBondRegisterWidth d D N (internalCutEmbedding N c) = bondRegisterWidth d D := by
     rw [cutBondRegisterWidth, ite_eq_right]
     intro h
-    have := c.isLt
     change (c.val + 1 = 0 ∨ c.val + 1 = N) at h
     omega
   have hCost := permutedEncodedUniformMergingGateCount_le_uniform hd hN hpool hr

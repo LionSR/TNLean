@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.CellChambers
+module
+
+public import TNLean.PEPS.Approximation.Cells.CellChambers
 
 /-!
 # One active square of the recursive coloured partition
@@ -45,6 +47,8 @@ under that convention they are the half-open boxes used here.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (integerPoint)
 
@@ -445,12 +449,8 @@ theorem IsChamberSquare.isChamberSquare_child {col : Colouring} {Q : ActiveSquar
       simp only [tile, Set.mem_ofPred_eq, hcol, hhole, hnear, hbox]
     rw [hcol' p a ha ((dist_triangle p z a).trans (by linarith)),
       hcol' q a ha ((dist_triangle q z a).trans (by linarith))]
-    unfold localNext
-    by_cases h1 : p ∈ tile col Q u t 1
-    · rw [ite_eq_left h1, ite_eq_left ((htile 1).mp h1)]
-    · rw [ite_eq_right h1, ite_eq_right (mt (htile 1).mpr h1)]
-      by_cases h0 : p ∈ tile col Q u t 0
-      · rw [ite_eq_left h0, ite_eq_left ((htile 0).mp h0)]
-      · rw [ite_eq_right h0, ite_eq_right (mt (htile 0).mpr h0), hcol]
+    classical
+    exact ite_congr (propext (htile 1)) (fun _ ↦ rfl) fun _ ↦
+      ite_congr (propext (htile 0)) (fun _ ↦ rfl) fun _ ↦ hcol
 
 end TNLean.PEPS.Approximation.CellPartition

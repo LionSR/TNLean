@@ -3,16 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.SupportCounting
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Sites.Config
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.Lattice.Plane
-import QICLean.ManyBody.Sites.PlacedConfiguration
+module
+
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-import QICLean.Analysis.Support.ProjectionOrder
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
 
 /-!
 # Statements of the two-dimensional area laws
@@ -42,6 +36,8 @@ vertex-boundary forms, and the goal of the frustration-free area-law note.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (regionEntropy_le_four_mul_innerBoundary_card
   regionEntropy_le_two_mul_endpointBoundary_card)

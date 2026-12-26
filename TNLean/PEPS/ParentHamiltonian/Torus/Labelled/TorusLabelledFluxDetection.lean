@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import TNLean.PEPS.Injectivity.GInjective.PhysicalProjectionFamily
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Labelled-bond torus flux detection and small-torus ground-state membership (`width, height ≥ 2`)
@@ -24,6 +27,8 @@ with `width, height ≥ 2` (including parallel-bond tori `width = 2` or `height 
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Theorem 5.5, Definition 5.6,
 Definition 6.13, Lemma 6.14, and Theorem 6.15, local source lines 1440–1525 and 2174–2267.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder MatrixOrder
@@ -328,26 +333,11 @@ private theorem plaquetteSiteMatrix_mul_avg {a : G → G → G → G → Fin d �
   have hG : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   rw [← mul_assoc, ← mul_pow, mul_inv_cancel₀ hG, one_pow, one_mul]
 
-private theorem plaquetteAvgMatrix_comm_classDiag (C : ConjClasses G) :
-    plaquetteAvgMatrix (G := G) * plaquetteClassDiag C =
-      plaquetteClassDiag C * plaquetteAvgMatrix (G := G) := by
-  ext α β
-  simp only [plaquetteClassDiag, Matrix.mul_diagonal, Matrix.diagonal_mul, plaquetteAvgMatrix,
-    Finset.sum_mul, Finset.mul_sum]
-  by_cases hC : ConjClasses.mk (plaquetteVirtualHolonomy α) = C <;>
-    by_cases hC' : ConjClasses.mk (plaquetteVirtualHolonomy β) = C
-  · simp [hC, hC']
-  · simp only [hC, hC', ↓reduceIte, mul_zero, one_mul, Finset.sum_const_zero]
-    symm; refine Finset.sum_eq_zero fun k _ ↦ ?_
-    split_ifs with heq
-    · exact False.elim (hC' (by rw [← hC, heq, plaquetteVirtualHolonomy_smul]))
-    · simp
-  · simp only [hC, hC', ↓reduceIte, mul_one, zero_mul, Finset.sum_const_zero]
-    refine Finset.sum_eq_zero fun k _ ↦ ?_
-    split_ifs with heq
-    · exact False.elim (hC (by rw [heq, plaquetteVirtualHolonomy_smul, hC']))
-    · simp
-  · simp [hC, hC']
+private theorem mk_plaquetteVirtualHolonomy_eq_of_avg_ne_zero (α β : Fin 4 → G × G × G × G)
+    (h : plaquetteAvgMatrix α β ≠ 0) :
+    ConjClasses.mk (plaquetteVirtualHolonomy α) = ConjClasses.mk (plaquetteVirtualHolonomy β) := by
+  obtain ⟨k, -, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero (right_ne_zero_of_mul h)
+  rw [(ite_ne_right_iff.mp hk).1, plaquetteVirtualHolonomy_smul]
 
 private theorem torusLabelledRegularPhysicalCutMatrix_factor
     (a : G → G → G → G → Fin d → ℂ) (p : TorusBondLabels width height G) (q : TV) :
@@ -450,80 +440,14 @@ theorem IsGIsometric.exists_torusLabelledPlaquette_clockwise_cutMeasurement
           then torusLabelledRegularPhysicalCutMatrix a p (PR q) else 0 := by
   classical
   obtain ⟨c, hc, hgram⟩ := plaquetteSiteMatrix_conjTranspose_mul_self ha q
-  let T := plaquetteSiteMatrix a q; let P := plaquetteAvgMatrix (G := G)
-  have hTP : T * P = T := plaquetteSiteMatrix_mul_avg ha.invariant q
-  have hc4c : ((c : ℂ) ^ 4) ≠ 0 := pow_ne_zero 4 (Complex.ofReal_ne_zero.mpr hc.ne')
-  let r : ℝ := (c ^ 4)⁻¹
-  let Qs : ConjClasses G → Matrix (RP (PR q)) (RP (PR q)) ℂ :=
-    fun C ↦ (r : ℂ) • (T * plaquetteClassDiag C * Tᴴ)
-  let Q : Option (ConjClasses G) → Matrix (RP (PR q)) (RP (PR q)) ℂ
-    | some C => Qs C
-    | none => 1 - ∑ C : ConjClasses G, Qs C
-  have hD_herm (C : ConjClasses G) : (plaquetteClassDiag C)ᴴ = plaquetteClassDiag C := by
-    ext α β; simp only [plaquetteClassDiag, Matrix.conjTranspose_apply, Matrix.diagonal_apply]
-    by_cases h : β = α; · subst h; split_ifs <;> simp
-    · simp [h, Ne.symm h]
-  have hD_mul (C C' : ConjClasses G) : plaquetteClassDiag C * plaquetteClassDiag C' =
-      if C = C' then plaquetteClassDiag C else 0 := by
-    ext α β; simp only [plaquetteClassDiag, Matrix.diagonal_mul_diagonal]
-    by_cases hC : C = C'
-    · subst hC; simp only [↓reduceIte, Matrix.diagonal_apply]; split_ifs <;> simp
-    · simp only [hC, ↓reduceIte, Matrix.zero_apply, Matrix.diagonal_apply]
-      split_ifs with h1 h2 h3
-      · exact False.elim (hC (h2.symm.trans h3))
-      all_goals simp
-  have hD_sum : ∑ C : ConjClasses G, plaquetteClassDiag C = 1 := by
-    ext α β; simp only [Matrix.sum_apply, plaquetteClassDiag, Matrix.diagonal_apply,
-      Matrix.one_apply]
-    by_cases h : α = β; · subst h; simp
-    · simp [h]
-  have hQs_T (C : ConjClasses G) : Qs C * T = T * plaquetteClassDiag C := by
-    change ((r : ℂ) • (T * plaquetteClassDiag C * Tᴴ)) * T = _
-    rw [Matrix.smul_mul, Matrix.mul_assoc, Matrix.mul_assoc, hgram, Matrix.mul_smul,
-      Matrix.mul_smul, smul_smul, show (r : ℂ) * (c : ℂ) ^ 4 = 1 by
-        simp [r, Complex.ofReal_inv, Complex.ofReal_pow, inv_mul_cancel₀ hc4c], one_smul,
-      ← plaquetteAvgMatrix_comm_classDiag, ← Matrix.mul_assoc, hTP]
-  have hQs_mul (C C' : ConjClasses G) : Qs C * Qs C' = if C = C' then Qs C else 0 := by
-    have h1 : Qs C * Qs C' = (r : ℂ) • ((Qs C * T) * plaquetteClassDiag C' * Tᴴ) := by
-      simp only [Qs, Matrix.mul_smul, Matrix.mul_assoc]
-    rw [h1, hQs_T, Matrix.mul_assoc T, hD_mul]; split_ifs <;> simp [Qs]
-  have hQs_psd (C : ConjClasses G) : (Qs C).PosSemidef := by
-    have hDD : plaquetteClassDiag C * (plaquetteClassDiag C)ᴴ = plaquetteClassDiag C := by
-      rw [hD_herm, hD_mul]; simp
-    have hcore : (T * plaquetteClassDiag C * Tᴴ).PosSemidef := by
-      rw [show T * plaquetteClassDiag C * Tᴴ =
-          (T * plaquetteClassDiag C) * (T * plaquetteClassDiag C)ᴴ by
-        rw [Matrix.conjTranspose_mul, ← Matrix.mul_assoc (T * plaquetteClassDiag C),
-          Matrix.mul_assoc T (plaquetteClassDiag C) (plaquetteClassDiag C)ᴴ, hDD]]
-      exact Matrix.posSemidef_self_mul_conjTranspose _
-    simpa [Qs, Complex.real_smul] using hcore.smul (inv_nonneg.mpr (pow_pos hc 4).le)
-  have hS_herm : (∑ C : ConjClasses G, Qs C).IsHermitian := by
-    rw [Matrix.IsHermitian, Matrix.conjTranspose_sum]
-    exact Finset.sum_congr rfl fun C _ ↦ (hQs_psd C).isHermitian
-  have hS_idem : (∑ C : ConjClasses G, Qs C) * (∑ C : ConjClasses G, Qs C) =
-      ∑ C : ConjClasses G, Qs C := by
-    rw [Finset.sum_mul]
-    exact Finset.sum_congr rfl fun C _ ↦ by rw [Finset.mul_sum]; simp [hQs_mul]
-  have hQnone_herm : (Q none).IsHermitian := by
-    change (1 - ∑ C : ConjClasses G, Qs C)ᴴ = _
-    rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hS_herm]
-  have hQnone_idem : Q none * Q none = Q none := by
-    change (1 - ∑ C : ConjClasses G, Qs C) * (1 - ∑ C : ConjClasses G, Qs C) = _
-    simp [sub_mul, mul_sub, hS_idem, Q]
-  have hQnone_psd : (Q none).PosSemidef := by
-    rw [show Q none = Q none * (Q none)ᴴ by rw [hQnone_herm, hQnone_idem]]
-    exact Matrix.posSemidef_self_mul_conjTranspose _
-  refine ⟨Q, ?_, ?_, ?_, ?_, ?_⟩
-  · rintro (_ | C)
-    exacts [⟨hQnone_herm, hQnone_psd⟩, ⟨(hQs_psd C).isHermitian, hQs_psd C⟩]
-  · rintro (_ | C) (_ | C')
-    · simpa using hQnone_idem
-    · simp only [Q, reduceCtorEq, ↓reduceIte, sub_mul, one_mul, Finset.sum_mul, hQs_mul,
-        Finset.sum_ite_eq', Finset.mem_univ, sub_self]
-    · simp only [Q, reduceCtorEq, ↓reduceIte, mul_sub, mul_one, Finset.mul_sum, hQs_mul,
-        Finset.sum_ite_eq, Finset.mem_univ, sub_self]
-    · simpa [Q] using hQs_mul C C'
-  · rw [Fintype.sum_option]; simp [Q]
+  let T := plaquetteSiteMatrix a q
+  obtain ⟨Q, hQh, hQm, hQsum, hQnone, hQsome⟩ := exists_physicalLabelMeasurement T
+    (plaquetteAvgMatrix (G := G)) (fun α ↦ ConjClasses.mk (plaquetteVirtualHolonomy α))
+    (c ^ 4) (pow_pos hc 4) (by rw [hgram, Complex.ofReal_pow])
+    (plaquetteSiteMatrix_mul_avg ha.invariant q) fun α β ↦ not_imp_comm.mp
+      (mk_plaquetteVirtualHolonomy_eq_of_avg_ne_zero α β)
+  have hQs_T (C : ConjClasses G) : Q (some C) * T = T * plaquetteClassDiag C := hQsome C
+  refine ⟨Q, hQh, hQm, hQsum, ?_, ?_⟩
   · intro v hv
     refine Submodule.span_induction ?_ (by simp) (fun x y _ _ hx hy ↦ by
       simp [Matrix.mulVec_add, hx, hy]) (fun s x _ hx ↦ by simp [Matrix.mulVec_smul, hx]) hv
@@ -544,18 +468,13 @@ theorem IsGIsometric.exists_torusLabelledPlaquette_clockwise_cutMeasurement
         split_ifs with heq
         · exact False.elim (h1 (by rw [heq, plaquetteVirtualHolonomy_plaquetteCornerTuple]))
         · rfl
-    rw [hTw, Matrix.mulVec_mulVec]; change (Qs (ConjClasses.mk 1) * T) *ᵥ w = _
-    rw [hQs_T, ← Matrix.mulVec_mulVec, hDw]
+    rw [hTw, Matrix.mulVec_mulVec]; rw [hQs_T, ← Matrix.mulVec_mulVec, hDw]
   · intro p o
     obtain ⟨W, hfac, hDW⟩ := torusLabelledRegularPhysicalCutMatrix_factor a p q
     rw [hfac, ← Matrix.mul_assoc]
     rcases o with _ | C
-    · have hQT : Q none * T = 0 := by
-        change (1 - ∑ C : ConjClasses G, Qs C) * T = 0
-        rw [Matrix.sub_mul, Matrix.one_mul, Matrix.sum_mul]; simp_rw [hQs_T]
-        rw [← Matrix.mul_sum, hD_sum, Matrix.mul_one, sub_self]
-      change (Q none * T) * W = _; simp [hQT]
-    · change (Qs C * T) * W = _
+    · change (Q none * T) * W = _; simp [hQnone]
+    · change (Q (some C) * T) * W = _
       rw [hQs_T, Matrix.mul_assoc, hDW C]; simp only [Option.some.injEq]
       split_ifs <;> simp [T]
 
@@ -743,17 +662,9 @@ theorem IsGIsometric.torusLabelledDualFlux_plaquette_density_ne_of_holonomy_clas
   have hQM : Q C * M = M := by simpa [C, M] using hQ (torusDualFluxLabels g p) C
   have hQN : Q C * N = 0 := by
     simpa [C, N, Option.some.injEq, ite_eq_right hc] using hQ (torusDualFluxLabels g' p') C
-  refine ⟨hM, hN, ?_, ?_⟩
-  · intro he
-    have ht : (M * Mᴴ).trace ≠ 0 := mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hM
-    have hmul := congrArg (fun K ↦ Q C * K) he
-    rw [Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-      hQM, hQN, Matrix.zero_mul, smul_zero] at hmul
-    exact hM (Matrix.self_mul_conjTranspose_eq_zero.mp
-      ((smul_eq_zero.mp hmul).resolve_left (inv_ne_zero ht)))
-  · intro c hEq
-    have hmul := congrArg (fun K ↦ Q C * K) hEq
-    rw [hQM, Matrix.mul_smul, hQN, smul_zero] at hmul; exact hM hmul
+  refine ⟨hM, hN, normalized_gram_ne_of_left_action _ _ (Q C) hM hQM hQN, fun c hEq ↦ ?_⟩
+  have hmul := congrArg (fun K ↦ Q C * K) hEq
+  rw [hQM, Matrix.mul_smul, hQN, smul_zero] at hmul; exact hM hmul
 
 /-- **Endpoint immobility on all labelled-bond tori `width, height ≥ 2`:** for any regular
 `G`-isometric site tensor and any nonidentity flux `g ≠ 1`, an open dual flux string with

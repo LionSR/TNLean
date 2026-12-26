@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.ChainInterval
-import QICLean.ManyBody.Sites.Lattice.Line
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
 import QICLean.ManyBody.Entropy.RegionEntropy
-import TNLean.MPS.AreaLaw.Entropy.AreaLaw
-import Mathlib.Combinatorics.SimpleGraph.Metric
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # Logarithmic dimension dependence and polynomial range dependence
@@ -32,6 +31,8 @@ interaction occupies a full window of `R + 1` consecutive sites contained in the
 domain; recorded in `docs/paper-gaps/tnlean_one_dimensional_discount_constants.tex`,
 section "Full consecutive windows".
 -/
+
+@[expose] public section
 
 section
 
@@ -83,8 +84,8 @@ site-generic lemmas `ManyBody.Interaction.entropy_eq_zero_of_forall_subset_or_di
 
 ## References
 
-* TNLean note, *A one-dimensional area law and matrix product state approximation from a
-  global gap* (`docs/notes/one_dimensional_note`), `part0_preamble.tex`, the setting and
+* TNLean note, *A one-dimensional area law and matrix product state approximation from a global
+  gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), `part0_preamble.tex`, the setting and
   Theorem A (`thm:A`), and `part1_arealaw.tex`, Section 2 (`sec:setting`), first reduction.
 -/
 

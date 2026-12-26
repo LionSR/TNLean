@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
-import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
+module
+
+public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
+public import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
 
 /-!
 # The flag sectors of the $\mathbb Z_2$-twisted quantum dimer
@@ -30,9 +32,6 @@ operators is proved in `TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw`.
 
 * `flagWeight` — the one-site weight $C_k[p,p']\,(\tau_k)_{ff} / (2\mu)$ of the
   bond index $(p, p', k)$ in the sector $f$;
-* `unitTensor` — the bond-four tensors whose letter at a pair of indices is a
-  single matrix unit, the common shape of the horizontal blocks of `T` and of
-  the flag sectors;
 * `flagMPO` — the normalized sector tensor $\widehat M_f$, read as a tensor with
   eight-valued physical indices and bond dimension four;
 * `flagOperatorFamily` — the family $L \mapsto O_L(\widehat M_f)$ of closed
@@ -42,9 +41,6 @@ operators is proved in `TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw`.
 
 * `flagMPO_apply_eq_T` — the letter of $\widehat M_f$ is $\mu^{-1}$ times the
   restriction of the vertical letter of `T` to the flag value $f$;
-* `mpo_unitTensor_apply` — the closed-chain entry formula for a matrix-unit
-  tensor: the cyclic bond-matching indicator times the product of the
-  coefficients;
 * `mpo_flagMPO_apply` — the closed operator $O_L(\widehat M_f)$ has entry
   $\prod_n C_{k_n}[p_n, p'_n]\,(\tau_{k_n})_{ff} / (2\mu)$ at a pair of
   cyclically bond-matched words with equal block labels, and vanishes
@@ -57,6 +53,8 @@ operators is proved in `TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw`.
   their same-length algebra) and lines 995--1010 (the length-dependence
   question motivating this project example)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -91,19 +89,6 @@ def flagCoef (f : Fin 2) (a b : Fin 8) : ℂ :=
   if bitF a = bitF b then flagWeight f a else 0
 
 /-! ### Matrix-unit tensors with bond dimension four -/
-
-/-- The tensor with eight-valued physical indices and bond dimension four whose
-letter at the pair `(i, j)` is the matrix unit at the left bits over the right
-bits, with coefficient `c i j`.  The horizontal blocks of the twisted dimer and
-its flag sectors are all of this shape.
-
-Project example; not from CPSV16. -/
-def unitTensor (c : Fin 8 → Fin 8 → ℂ) : MPOTensor 8 4 := fun (i, j) =>
-  Matrix.single (finProdFinEquiv (bitL i, bitL j)) (finProdFinEquiv (bitR i, bitR j)) (c i j)
-
-/-- The horizontal block `k` of the twisted dimer is the matrix-unit tensor of
-its one-site coefficients. -/
-lemma block_eq_unitTensor (k : Fin 2) : block k = unitTensor (coef k) := rfl
 
 /-- The normalized flag sector $\widehat M_f = M_f / \mu$: the letter at the
 bond pair $((p, p', k), (q, q', k'))$ is
@@ -144,105 +129,6 @@ theorem flagMPO_apply_eq_T (f : Fin 2) (a b : Fin 8) (l r l' r' : Fin 2) :
     · have h' : ¬ (p = l ∧ q = r) ∨ ¬ (p' = l' ∧ q' = r') := by tauto
       rcases h' with h' | h' <;> simp [h', h]
   · simp [hk]
-
-/-! ### Closed operators of matrix-unit tensors -/
-
-/-- A matrix unit with row index a pair of right bits and column index an
-arbitrary pair, multiplied on the left by a letter of a matrix-unit tensor,
-is again a matrix unit or zero according to the bond-matching condition. -/
-lemma unitTensor_mul_single (c : Fin 8 → Fin 8 → ℂ) (i j : Fin 8) (l l' r r' : Fin 2)
-    (u : ℂ) :
-    unitTensor c (i, j) * Matrix.single (finProdFinEquiv (l, l')) (finProdFinEquiv (r, r')) u =
-      if bitR i = l ∧ bitR j = l' then
-        Matrix.single (finProdFinEquiv (bitL i, bitL j)) (finProdFinEquiv (r, r')) (c i j * u)
-      else 0 := by
-  unfold unitTensor
-  dsimp only
-  by_cases h : bitR i = l ∧ bitR j = l'
-  · obtain ⟨h1, h2⟩ := h
-    rw [ite_eq_left ⟨h1, h2⟩, h1, h2, Matrix.single_mul_single_same]
-  · rw [ite_eq_right h, Matrix.single_mul_single_of_ne]
-    intro heq
-    exact h (by simpa [Prod.mk.injEq] using finProdFinEquiv.injective heq)
-
-/-- **Open-chain product formula for matrix-unit tensors.**  The ordered
-product of the letters along a pair of words vanishes unless both words
-satisfy the open bond-matching condition, in which case it is the single matrix
-unit whose row is read off the left bits of the first letters, whose column is
-read off the right bits of the last letters, and whose coefficient is the
-product of the coefficients.
-
-Project example; not from CPSV16. -/
-lemma evalWord_unitTensor_ofFn (c : Fin 8 → Fin 8 → ℂ) :
-    ∀ (n : ℕ) (σ τ : Fin (n + 1) → Fin 8),
-      evalWord (unitTensor c) (List.ofFn σ) (List.ofFn τ) =
-        if IsOpenBondMatched σ ∧ IsOpenBondMatched τ then
-          Matrix.single (finProdFinEquiv (bitL (σ 0), bitL (τ 0)))
-            (finProdFinEquiv (bitR (σ (Fin.last n)), bitR (τ (Fin.last n))))
-            (∏ i : Fin (n + 1), c (σ i) (τ i))
-        else 0 := by
-  intro n
-  induction n with
-  | zero =>
-      intro σ τ
-      have hopen : ∀ ρ : Fin 1 → Fin 8, IsOpenBondMatched ρ := fun ρ i => i.elim0
-      rw [ite_eq_left ⟨hopen σ, hopen τ⟩]
-      simp only [List.ofFn_succ, List.ofFn_zero, evalWord_cons, evalWord_nil, mul_one,
-        Fin.last_zero, Fin.prod_univ_succ, Finset.univ_eq_empty, Finset.prod_empty, mul_one]
-      rfl
-  | succ n ih =>
-      intro σ τ
-      rw [List.ofFn_succ, List.ofFn_succ (f := τ), evalWord_cons,
-        ih (fun i => σ i.succ) (fun i => τ i.succ)]
-      by_cases hs : IsOpenBondMatched (fun i => σ i.succ) ∧ IsOpenBondMatched (fun i => τ i.succ)
-      · rw [ite_eq_left hs, unitTensor_mul_single]
-        by_cases hg : bitR (σ 0) = bitL (σ (Fin.succ 0)) ∧ bitR (τ 0) = bitL (τ (Fin.succ 0))
-        · rw [ite_eq_left hg, ite_eq_left ⟨
-              (isOpenBondMatched_succ σ).2 ⟨hg.1, hs.1⟩,
-              (isOpenBondMatched_succ τ).2 ⟨hg.2, hs.2⟩⟩]
-          conv_rhs => rw [Fin.prod_univ_succ]
-          rw [Fin.succ_last]
-        · rw [ite_eq_right hg, ite_eq_right]
-          rintro ⟨hcσ, hcτ⟩
-          exact hg ⟨((isOpenBondMatched_succ σ).1 hcσ).1, ((isOpenBondMatched_succ τ).1 hcτ).1⟩
-      · rw [ite_eq_right hs, mul_zero, ite_eq_right]
-        rintro ⟨hcσ, hcτ⟩
-        exact hs ⟨((isOpenBondMatched_succ σ).1 hcσ).2, ((isOpenBondMatched_succ τ).1 hcτ).2⟩
-
-/-- **Closed-chain entry formula for matrix-unit tensors.**  For a positive
-chain length, the matrix element of the closed operator at a pair of words is
-the cyclic bond-matching indicator times the product of the coefficients along
-the ring.
-
-Project example; not from CPSV16. -/
-theorem mpo_unitTensor_apply (c : Fin 8 → Fin 8 → ℂ) {N : ℕ} (hN : 0 < N)
-    (σ τ : Fin N → Fin 8) :
-    mpo (unitTensor c) N σ τ = chainIndicator N σ τ * ∏ n : Fin N, c (σ n) (τ n) := by
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
-  simp only [mpo_apply, mpoMatrixEntry]
-  rw [evalWord_unitTensor_ofFn c n σ τ]
-  by_cases hopen : IsOpenBondMatched σ ∧ IsOpenBondMatched τ
-  · rw [ite_eq_left hopen]
-    by_cases hw : IsBondMatchedPair (σ (Fin.last n)) (σ 0) ∧
-        IsBondMatchedPair (τ (Fin.last n)) (τ 0)
-    · have hchain : IsCyclicBondMatched (n + 1) σ ∧ IsCyclicBondMatched (n + 1) τ :=
-        ⟨(isCyclicBondMatched_succ σ).2 ⟨hopen.1, hw.1⟩,
-          (isCyclicBondMatched_succ τ).2 ⟨hopen.2, hw.2⟩⟩
-      rw [chainIndicator, Matrix.of_apply, ite_eq_left hchain, one_mul]
-      rw [show finProdFinEquiv (bitR (σ (Fin.last n)), bitR (τ (Fin.last n))) =
-          finProdFinEquiv (bitL (σ 0), bitL (τ 0)) from by rw [hw.1, hw.2]]
-      exact Matrix.trace_single_eq_same _ _
-    · have hchain : ¬ (IsCyclicBondMatched (n + 1) σ ∧ IsCyclicBondMatched (n + 1) τ) := fun h =>
-        hw ⟨((isCyclicBondMatched_succ σ).1 h.1).2, ((isCyclicBondMatched_succ τ).1 h.2).2⟩
-      rw [chainIndicator, Matrix.of_apply, ite_eq_right hchain, zero_mul]
-      refine Matrix.trace_single_eq_of_ne _ _ _ ?_
-      rw [Ne, finProdFinEquiv.injective.eq_iff, Prod.mk.injEq]
-      rintro ⟨h1, h2⟩
-      exact hw ⟨h1.symm, h2.symm⟩
-  · have hchain : ¬ (IsCyclicBondMatched (n + 1) σ ∧ IsCyclicBondMatched (n + 1) τ) := fun h =>
-      hopen ⟨((isCyclicBondMatched_succ σ).1 h.1).1, ((isCyclicBondMatched_succ τ).1 h.2).1⟩
-    rw [ite_eq_right hopen, chainIndicator, Matrix.of_apply, ite_eq_right hchain, zero_mul,
-      Matrix.trace_zero]
 
 /-! ### The closed sector operators -/
 

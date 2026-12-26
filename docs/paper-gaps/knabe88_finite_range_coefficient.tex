@@ -74,133 +74,91 @@ double counting gives
     \label{eq:knabe88_finite_range_coefficient_window_square_sum}
 \end{align}
 
-For orthogonal projections, the operator inequality
-\begin{align}
-    h_i h_j+h_j h_i
-        &\leq h_i+h_j
-    \label{eq:knabe88_finite_range_coefficient_projection_pair_bound}
-\end{align}
-implies
+For orthogonal projections, $h_i h_j+h_j h_i\leq h_i+h_j$, and hence
 \begin{align}
     Q_q
         &\leq2H.
     \label{eq:knabe88_finite_range_coefficient_pair_sum_upper_bound}
 \end{align}
-If $q\geq R$, the separated projections commute, so
-\begin{align}
-    Q_q
-        &\geq0.
-    \label{eq:knabe88_finite_range_coefficient_pair_sum_nonnegative}
-\end{align}
-Expansion of $H^2$ also gives
+If $R\leq q\leq m-1\leq N-R$, the two projections in each product commute, so
+$Q_q\geq0$. Expansion of $H^2$ gives
 \begin{align}
     H+\sum_{q=1}^{m-1}Q_q
         &\leq H^2.
     \label{eq:knabe88_finite_range_coefficient_hamiltonian_square_lower_bound}
 \end{align}
-
-Define
-\begin{align}
-    c
-        &=m-R+1.
-    \label{eq:knabe88_finite_range_coefficient_baseline_coefficient}
-\end{align}
-Then
-\begin{align}
-    m-q
-        &=c+(R-1-q).
-    \label{eq:knabe88_finite_range_coefficient_weight_decomposition}
-\end{align}
-The correction term splits into short-range and separated contributions:
-\begin{align}
-    \sum_{q=1}^{m-1}(R-1-q)Q_q
-        &=\sum_{q=1}^{R-2}(R-1-q)Q_q
-          +\sum_{q=R}^{m-1}(R-1-q)Q_q.
-    \label{eq:knabe88_finite_range_coefficient_correction_split}
-\end{align}
-The short-range contribution satisfies
-\begin{align}
-    \sum_{q=1}^{R-2}(R-1-q)Q_q
-        &\leq
-          2H\sum_{q=1}^{R-2}(R-1-q),
-    \label{eq:knabe88_finite_range_coefficient_short_range_bound}
-\end{align}
-because its weights are positive and
-(\ref{eq:knabe88_finite_range_coefficient_pair_sum_upper_bound}) holds
-termwise. The separated contribution satisfies
+Put $c=m-R+1$, so that $m-q=c+(R-1-q)$. The terms with $q\geq R$ contribute
 \begin{align}
     \sum_{q=R}^{m-1}(R-1-q)Q_q
         &\leq0,
     \label{eq:knabe88_finite_range_coefficient_separated_bound}
 \end{align}
-because $R-1-q\leq0$ and $Q_q\geq0$. The nonnegativity applies throughout
-the required range since
+and by (\ref{eq:knabe88_finite_range_coefficient_pair_sum_upper_bound}) the
+terms with $q\leq R-2$ contribute
 \begin{align}
-    R
-        &\leq q\leq m-1\leq N-R.
-    \label{eq:knabe88_finite_range_coefficient_separation_range}
-\end{align}
-The triangular sum is
-\begin{align}
-    \sum_{q=1}^{R-2}(R-1-q)
-        &=\frac{(R-1)(R-2)}{2}.
-    \label{eq:knabe88_finite_range_coefficient_triangular_sum}
-\end{align}
-
-Substituting
-(\ref{eq:knabe88_finite_range_coefficient_weight_decomposition}) into
-(\ref{eq:knabe88_finite_range_coefficient_window_square_sum}), then applying
-(\ref{eq:knabe88_finite_range_coefficient_hamiltonian_square_lower_bound}),
-(\ref{eq:knabe88_finite_range_coefficient_short_range_bound}), and
-(\ref{eq:knabe88_finite_range_coefficient_separated_bound}), yields
-\begin{align}
-    \sum_s A_s^2
+    \sum_{q=1}^{R-2}(R-1-q)Q_q
         &\leq
-          cH^2+(m-c+(R-1)(R-2))H.
-    \label{eq:knabe88_finite_range_coefficient_preliminary_upper_bound}
+          2H\sum_{q=1}^{R-2}(R-1-q)=(R-1)(R-2)H.
+    \label{eq:knabe88_finite_range_coefficient_short_range_bound}
 \end{align}
-The scalar coefficient simplifies as
-\begin{align}
-    m-c+(R-1)(R-2)
-        &=(R-1)^2.
-    \label{eq:knabe88_finite_range_coefficient_scalar_simplification}
-\end{align}
-Therefore
+Since $m-c+(R-1)(R-2)=(R-1)^2$, inserting these bounds into
+(\ref{eq:knabe88_finite_range_coefficient_window_square_sum}) yields
 \begin{align}
     \sum_s A_s^2
         &\leq cH^2+(R-1)^2H.
     \label{eq:knabe88_finite_range_coefficient_window_square_upper_bound}
 \end{align}
 
-Assume that every window satisfies the local gap inequality
-\begin{align}
-    A_s^2
-        &\geq\gamma A_s.
-    \label{eq:knabe88_finite_range_coefficient_local_gap_inequality}
-\end{align}
-Summing over $s$ and using
-\begin{align}
-    \sum_s A_s
-        &=mH
-    \label{eq:knabe88_finite_range_coefficient_window_sum}
-\end{align}
-gives
+Assume $A_s^2\geq\gamma A_s$ for every window. Summing over $s$ and using
+$\sum_s A_s=mH$ gives
 \begin{align}
     H^2
         &\geq
           \frac{m\gamma-(R-1)^2}{m-R+1}H.
     \label{eq:knabe88_finite_range_coefficient_finite_range_bound}
 \end{align}
-The coefficient is positive under the condition
-\begin{align}
-    (R-1)^2
-        &<m\gamma.
-    \label{eq:knabe88_finite_range_coefficient_positive_coefficient_condition}
-\end{align}
-For $R=2$,
-(\ref{eq:knabe88_finite_range_coefficient_finite_range_bound}) reduces to
-the nearest-neighbor coefficient
+The coefficient is positive if $(R-1)^2<m\gamma$. For $R=2$ it is
 (\ref{eq:knabe88_finite_range_coefficient_nearest_neighbor_coefficient}).
+
+\section{Translation-invariant projections}
+
+The review states the criterion for an arbitrary translation-invariant,
+frustration-free nearest-neighbor projection Hamiltonian, not only for parent
+Hamiltonians \cite[lines~2194--2197]{Cirac2021Matrix}. Let $P$ be an orthogonal
+projection on $R$ consecutive sites of an arbitrary finite-dimensional local
+space. The window operators $A_s$ of its translates on the ring are the open
+Hamiltonian on $m+R-1$ sites tensored with the identity, so
+(\ref{eq:knabe88_finite_range_coefficient_finite_range_bound}) applies whenever
+the nonzero eigenvalues of that open Hamiltonian are at least $\gamma$. If
+$(R-1)^2<m\gamma$, all rings with $N\geq2m$ sites have the gap
+$(m\gamma-(R-1)^2)/(m-R+1)$ above the kernel, and all rings have one common
+positive gap. For $R=2$ and an open chain of $n=m+1>2$ sites the condition is
+$\gamma>1/(n-1)$, as printed. Frustration freeness is used only to identify the
+kernel with the ground space. The statements for parent Hamiltonians are the
+case in which $P$ is the projection onto the complement of the local ground
+space.
+
+\section{The improved threshold}
+
+The review also quotes the threshold $6/(n(n+1))$ of
+Ref.~\cite{Gosset2016Local}. It is proved with the printed coefficient: if the
+open chain of $n>2$ sites has the gap $\gamma$, every ring of $N\geq2(n-1)$ sites
+has the gap
+\begin{align}
+    \frac56\,\frac{n^2+n}{n^2-4}\left(\gamma-\frac{6}{n(n+1)}\right).
+    \label{eq:knabe_improved_gap}
+\end{align}
+The source assumes $N>2n$. Its estimate of the deformed window sums $B_s$ uses a
+common eigenvector of the Hamiltonian and of the translation. The formal proof
+replaces it by an inequality for every vector $v$. If $A_s$ is the undeformed
+window sum and $t$ is real, then
+\begin{align}
+    \|B_sv\|^2
+        &\geq2t\langle B_sv,v\rangle-\frac{t^2}{\gamma}\langle A_sv,v\rangle,
+    \label{eq:knabe_improved_window}
+\end{align}
+because $B_s$ vanishes on $\ker A_s$. Summing over $s$ and choosing $t$ gives the
+estimate of the source.
 
 \section{Open chains by zero padding}
 
@@ -293,32 +251,29 @@ assert a gap for every shorter interaction range. The genuine short-range
 counterexample to that unrestricted claim is recorded in
 \path{docs/paper-gaps/cpgsv21_short_range_parent_gap.tex}.
 
-\section{Verdict}
+\section{Conclusion}
 
-The nearest-neighbor threshold
-(\ref{eq:knabe88_finite_range_coefficient_knabe_threshold}) is attributed to
-Ref.~\cite{Knabe1988Energy}. The arbitrary finite-range coefficient
-(\ref{eq:knabe88_finite_range_coefficient_finite_range_bound}) is a TNLean
-derivation, formalized by
-\leanid{ProjectionGeometry.quadraticForm_sum_projections_of_cyclic_knabe}.
-It is not attributed to Knabe, to
-Theorem~2.1(i) of Nachtergaele's martingale argument
-\cite{Nachtergaele1996Spectral}, or to the two MPS reviews
-\cite{PerezGarcia2007Matrix,Cirac2021Matrix}.
-
-The open-chain coefficient~(\ref{eq:knabe_open_delta}) is a further consequence
-of that cyclic inequality, obtained by zero padding. It is formalized by
-\leanid{MPSTensor.hamiltonian_parentChainInteraction_gap_of_finite_open_gaps}, with the
-padding and clipped-window identities proved separately. This open criterion
-requires gaps on finitely many open volumes, including the clipped boundary
-volumes. It is not attributed to Knabe's printed periodic theorem.
-
-The coefficient clarification is resolved by these derived cyclic and open
-criteria. For compact continuous families at a sufficient interaction range,
-the finite-window continuity argument supplies the needed local gaps and
-gives a common positive open-chain gap. The source's unrestricted shorter-range
-assertion is a separate false-source issue, not an unresolved coefficient
-calculation.
+The threshold (\ref{eq:knabe88_finite_range_coefficient_knabe_threshold}) is due
+to Ref.~\cite{Knabe1988Energy}. The finite-range coefficient
+(\ref{eq:knabe88_finite_range_coefficient_finite_range_bound}) is derived here
+and proved in
+\leanid{ProjectionGeometry.quadraticForm_sum_projections_of_cyclic_knabe}. The
+gap for translation-invariant projections is
+\leanid{ManyBody.Interaction.exists_hasGapAboveKernel_translationInvariant_of_chainTranslates},
+and Knabe's criterion as printed in the review is
+\leanid{ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor}.
+The bound~(\ref{eq:knabe_improved_gap}) is
+\leanid{ManyBody.Interaction.hasGapAboveKernel_translationInvariant_of_gosset_mozgunov}.
+The coefficient
+(\ref{eq:knabe88_finite_range_coefficient_finite_range_bound})
+should not be attributed to Knabe, to the martingale argument of
+Ref.~\cite{Nachtergaele1996Spectral}, or to
+Refs.~\cite{PerezGarcia2007Matrix,Cirac2021Matrix}. The open-chain bound
+(\ref{eq:knabe_open_gap}) is
+\leanid{ManyBody.Interaction.hamiltonian_chainTranslates_gap_of_finite_open_gaps},
+for the translates of any orthogonal projection on $R$ consecutive sites.
+It requires the gaps of the finitely many open volumes
+$R\leq W\leq m+R-1$, the clipped boundary volumes included.
 
 \bibliographystyle{alpha}
 \bibliography{references}

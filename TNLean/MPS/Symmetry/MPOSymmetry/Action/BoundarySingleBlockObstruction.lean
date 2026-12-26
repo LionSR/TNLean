@@ -3,13 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
-# Injective matrix product states cannot be invariant under non-trivial MPOs
+# Normal matrix product states cannot be invariant under non-trivial MPOs
 
-Let a matrix product state have a single injective block `x`, and suppose
+Let a matrix product state have a single normal block `x`, and suppose
 that every operator block acts on it without multiplicity, `M_{a,x}^x = 1`.
 GLM23, Section `nonuniqueGS` (lines 607--636), concludes that the exact
 fusion-then-action and sequential-action trees are proportional, with
@@ -29,9 +34,9 @@ pentagon for the actual coefficients gives the displayed formula, and
 rescaling the fusion maps by these constants makes every F coefficient one.
 
 The hypotheses are those of the formalized coupled pentagon: individually
-injective, positive-dimensional operator blocks without scalar-gauge
-duplicates, and an injective positive-dimensional state block. The source's
-statement uses these standing assumptions; the separation of state blocks
+normal, positive-dimensional operator blocks without scalar-gauge
+duplicates, and a normal positive-dimensional state block. The source
+assumes the blocks injective; the separation of state blocks
 is vacuous for a single block.
 
 ## Main results
@@ -41,7 +46,7 @@ is vacuous for a single block.
 * `MPOTensor.actionLMatrix_mul_singleBlockLambda`: `L λ = 1`.
 * `MPOTensor.fusionFMatrix_eq_singleBlockLambda`: the source's formula for
   the F-symbols.
-* `MPOTensor.exists_fusionFMatrix_eq_one_of_singleBlock`: rescaled exact
+* `MPOTensor.fusionFMatrix_rescale_eq_one_of_singleBlock`: rescaled exact
   fusion maps have every F coefficient equal to one.
 
 ## References
@@ -51,16 +56,9 @@ is vacuous for a single block.
   `coupledpent`, lines 491--562.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
-
-namespace MPSTensor.IsBiorthogonalDecomposition
-
-variable {ι : Type*} [Fintype ι] {α : Type*} {D : ℕ} {δ : ι → ℕ}
-  {B : MPTensor α (Fin D)} {A : ∀ c : ι, MPTensor α (Fin (δ c))}
-  {V : ∀ c : ι, Matrix (Fin (δ c)) (Fin D) ℂ}
-  {W : ∀ c : ι, Matrix (Fin D) (Fin (δ c)) ℂ}
-
-end MPSTensor.IsBiorthogonalDecomposition
 
 namespace MPOTensor
 
@@ -106,7 +104,7 @@ variable {O : ∀ a, MPOTensor d (χ a)} {A : ∀ x : Fin 1, MPSTensor d (D x)}
     MPSTensor.IsBiorthogonalDecomposition (actTensor (O a) (A x))
       (fun q : (y : Fin 1) × Fin (M a x y) ↦ A q.1)
       (fun q ↦ VA a x q.1 q.2) (fun q ↦ WA a x q.1 q.2))
-  (hInjA : ∀ x, Kraus.IsInjective (A x)) (hD : ∀ x, 0 < D x)
+  (hNormalA : ∀ x, Kraus.IsNormal (A x)) (hD : ∀ x, 0 < D x)
   (hM : ∀ a, M a 0 0 = 1)
 
 /-- A single block is trivially separated from the other blocks. -/
@@ -114,15 +112,15 @@ private theorem blocksNotGaugePhaseEquiv_fin_one :
     MPSTensor.BlocksNotGaugePhaseEquiv A :=
   fun j k hjk ↦ absurd (Subsingleton.elim j k) hjk
 
-include hF hA hInjA hD hM in
-/-- **Group-like fusion multiplicities.** If a single injective state block
+include hF hA hNormalA hD hM in
+/-- **Group-like fusion multiplicities.** If a single normal state block
 is acted on by every operator block without multiplicity, then
 `∑_c N_{ab}^c = 1` for every pair `a, b`. The L matrix has one row and is
 invertible, so it has one column. Source: GLM23, lines 607--614, where the
 proportionality constants `λ_{a,b}^{c,μ}` presuppose this count. -/
 theorem sum_fusionMultiplicity_eq_one_of_singleBlock (a b : Fin r) :
     ∑ c, N a b c = 1 := by
-  obtain ⟨h₁, h₂⟩ := actionLMatrix_inverse_of_isInjective VF WF VA WA hF hA hD hInjA
+  obtain ⟨h₁, h₂⟩ := actionLMatrix_inverse_of_isNormal VF WF VA WA hF hA hD hNormalA
     blocksNotGaugePhaseEquiv_fin_one a b 0 0
   have hcard : (Fintype.card (FusionActionMultiplicity N M a b 0 0) : ℂ) =
       Fintype.card (SequentialActionMultiplicity M a b 0 0) := by
@@ -132,19 +130,19 @@ theorem sum_fusionMultiplicity_eq_one_of_singleBlock (a b : Fin r) :
     simp [FusionActionMultiplicity, Fintype.card_sigma, hM]
   exact_mod_cast hQ ▸ hcard
 
-include hF hA hInjA hD hM in
+include hF hA hNormalA hD hM in
 /-- The fusion channels of a pair `a, b` form a singleton. -/
 theorem subsingleton_fusionChannel_of_singleBlock (a b : Fin r) :
     Subsingleton ((c : Fin r) × Fin (N a b c)) := by
   rw [← Fintype.card_le_one_iff_subsingleton, Fintype.card_sigma]
-  simp [sum_fusionMultiplicity_eq_one_of_singleBlock VF WF VA WA hF hA hInjA hD hM a b]
+  simp [sum_fusionMultiplicity_eq_one_of_singleBlock VF WF VA WA hF hA hNormalA hD hM a b]
 
-include hF hA hInjA hD hM in
+include hF hA hNormalA hD hM in
 /-- Every fusion multiplicity space is a singleton or empty. -/
 theorem subsingleton_fin_fusionMultiplicity_of_singleBlock (a b c : Fin r) :
     Subsingleton (Fin (N a b c)) := by
   rw [Fin.subsingleton_iff_le_one,
-    ← sum_fusionMultiplicity_eq_one_of_singleBlock VF WF VA WA hF hA hInjA hD hM a b]
+    ← sum_fusionMultiplicity_eq_one_of_singleBlock VF WF VA WA hF hA hNormalA hD hM a b]
   exact Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ c)
 
 /-- **The proportionality constants** `λ_{a,b}^{c,μ} = (L̂^x_{abx})^x_{c,μ}`
@@ -153,33 +151,33 @@ column `(c,0,μ)`. -/
 noncomputable def singleBlockLambda (a b c : Fin r) (μ : Fin (N a b c)) : ℂ :=
   inverseActionLMatrix VF VA WA a b 0 0 ⟨c, singleBlockIndex hM c, μ⟩ (singleBlockRow hM a b)
 
-include hF hA hInjA hD in
+include hF hA hNormalA hD in
 /-- The L entries and the constants `λ` are mutually inverse: `L λ = 1`.
 Source: GLM23, lines 607--614. -/
 theorem actionLMatrix_mul_singleBlockLambda (a b c : Fin r) (μ : Fin (N a b c)) :
     actionLMatrix WF VA WA a b 0 0 (singleBlockRow hM a b) ⟨c, singleBlockIndex hM c, μ⟩ *
       singleBlockLambda VF VA WA hM a b c μ = 1 := by
-  obtain ⟨h₁, -⟩ := actionLMatrix_inverse_of_isInjective VF WF VA WA hF hA hD hInjA
+  obtain ⟨h₁, -⟩ := actionLMatrix_inverse_of_isNormal VF WF VA WA hF hA hD hNormalA
     blocksNotGaugePhaseEquiv_fin_one a b 0 0
   have : Subsingleton (FusionActionMultiplicity N M a b 0 0) := by
     rw [← Fintype.card_le_one_iff_subsingleton]
     simp [FusionActionMultiplicity, Fintype.card_sigma, hM,
-      sum_fusionMultiplicity_eq_one_of_singleBlock VF WF VA WA hF hA hInjA hD hM a b]
+      sum_fusionMultiplicity_eq_one_of_singleBlock VF WF VA WA hF hA hNormalA hD hM a b]
   have h := congrArg (fun Z ↦ Z (singleBlockRow hM a b) (singleBlockRow hM a b)) h₁
   simp only [Matrix.mul_apply, Matrix.one_apply_eq] at h
   rwa [Fintype.sum_subsingleton _ ⟨c, singleBlockIndex hM c, μ⟩] at h
 
-include hF hA hInjA hD in
+include hF hA hNormalA hD in
 /-- The constants `λ` do not vanish. -/
 theorem singleBlockLambda_ne_zero (a b c : Fin r) (μ : Fin (N a b c)) :
     singleBlockLambda VF VA WA hM a b c μ ≠ 0 :=
   right_ne_zero_of_mul_eq_one
-    (actionLMatrix_mul_singleBlockLambda VF WF VA WA hF hA hInjA hD hM a b c μ)
+    (actionLMatrix_mul_singleBlockLambda VF WF VA WA hF hA hNormalA hD hM a b c μ)
 
 variable (O A) in
-include hF hA hInjA hD in
-/-- **The F-symbols of an MPO leaving an injective state invariant are
-trivial.** For a single injective state block acted on without
+include hF hA hNormalA hD in
+/-- **The F-symbols of an MPO leaving a normal state invariant are
+trivial.** For a single normal state block acted on without
 multiplicity, every F coefficient of the exact fusion maps is
 
 `F[(d,η,χ),(f,μ,ν)] = λ_{ab}^{dη} λ_{dc}^{eχ} / (λ_{bc}^{fμ} λ_{af}^{eν})`.
@@ -188,7 +186,7 @@ Source: GLM23, lines 615--626. The orientation of the multiplicity indices
 of `F` is the corrected one of `docs/paper-gaps/glm23_multiplicity_l_indices.tex`;
 there the source's labels `μ, ν` and `χ, η` of this display are exchanged. -/
 theorem fusionFMatrix_eq_singleBlockLambda
-    (hInjO : ∀ a, Kraus.IsInjective (O a)) (hχ : ∀ a, 0 < χ a)
+    (hNormalO : ∀ a, Kraus.IsNormal (O a)) (hχ : ∀ a, 0 < χ a)
     (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O)
     (a b c d e f : Fin r) (η : Fin (N a b d)) (χ' : Fin (N d c e))
     (μ : Fin (N b c f)) (ν : Fin (N a f e)) :
@@ -197,9 +195,9 @@ theorem fusionFMatrix_eq_singleBlockLambda
         (singleBlockLambda VF VA WA hM b c f μ * singleBlockLambda VF VA WA hM a f e ν) := by
   classical
   have hsub := subsingleton_fin_of_singleBlock hM
-  have hchan := subsingleton_fusionChannel_of_singleBlock VF WF VA WA hF hA hInjA hD hM
-  have hfin := subsingleton_fin_fusionMultiplicity_of_singleBlock VF WF VA WA hF hA hInjA hD hM
-  have hp := actionLMatrix_mixed_pentagon O A hInjO hInjA hχ hD hneO
+  have hchan := subsingleton_fusionChannel_of_singleBlock VF WF VA WA hF hA hNormalA hD hM
+  have hfin := subsingleton_fin_fusionMultiplicity_of_singleBlock VF WF VA WA hF hA hNormalA hD hM
+  have hp := actionLMatrix_mixed_pentagon O A hNormalO hNormalA hχ hD hneO
     blocksNotGaugePhaseEquiv_fin_one VF WF VA WA hF hA a b c e f 0 0 0 0
     (singleBlockIndex hM a) (singleBlockIndex hM b) (singleBlockIndex hM c)
     (singleBlockIndex hM e) μ ν
@@ -213,8 +211,8 @@ theorem fusionFMatrix_eq_singleBlockLambda
       actionLMatrix WF VA WA a b 0 0 (singleBlockRow hM a b) ⟨c, singleBlockIndex hM c, μ⟩ =
         (singleBlockLambda VF VA WA hM a b c μ)⁻¹ := fun a b c μ ↦
     eq_inv_of_mul_eq_one_left
-      (actionLMatrix_mul_singleBlockLambda VF WF VA WA hF hA hInjA hD hM a b c μ)
-  have hne := singleBlockLambda_ne_zero VF WF VA WA hF hA hInjA hD hM
+      (actionLMatrix_mul_singleBlockLambda VF WF VA WA hF hA hNormalA hD hM a b c μ)
+  have hne := singleBlockLambda_ne_zero VF WF VA WA hF hA hNormalA hD hM
   change actionLMatrix WF VA WA a b 0 0 (singleBlockRow hM a b) ⟨d, _, η⟩ *
       actionLMatrix WF VA WA d c 0 0 (singleBlockRow hM d c) ⟨e, _, χ'⟩ *
         fusionFMatrix VF WF a b c e ⟨d, η, χ'⟩ ⟨f, μ, ν⟩ =
@@ -229,35 +227,35 @@ theorem fusionFMatrix_eq_singleBlockLambda
   linear_combination hp
 
 variable (O A) in
-include hF hA hInjA hD hM in
+include hF hA hNormalA hD hM in
 /-- **The F-symbols are gauge equivalent to one.** Rescaling the exact
 fusion maps by the constants `λ`, analysis by `λ⁻¹` and synthesis by `λ`,
 gives exact fusion maps all of whose F coefficients equal one. Source:
 GLM23, lines 626--630: "the F-symbols of the MPO belong to the trivial
 class, i.e. they are gauge equivalent to 1". -/
-theorem exists_fusionFMatrix_eq_one_of_singleBlock
-    (hInjO : ∀ a, Kraus.IsInjective (O a)) (hχ : ∀ a, 0 < χ a)
+theorem fusionFMatrix_rescale_eq_one_of_singleBlock
+    (hNormalO : ∀ a, Kraus.IsNormal (O a)) (hχ : ∀ a, 0 < χ a)
     (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O) :
-    ∃ (VF' : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
-      (WF' : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ),
-      (∀ a b, MPSTensor.IsBiorthogonalDecomposition (mulTensor (O a) (O b))
-        (fun q : (c : Fin r) × Fin (N a b c) ↦ O q.1)
-        (fun q ↦ VF' a b q.1 q.2) (fun q ↦ WF' a b q.1 q.2)) ∧
-      ∀ a b c e p q, fusionFMatrix VF' WF' a b c e p q = 1 := by
+    let lam := singleBlockLambda VF VA WA hM
+    let VF' := fun a b c μ ↦ (lam a b c μ)⁻¹ • VF a b c μ
+    let WF' := fun a b c μ ↦ lam a b c μ • WF a b c μ
+    (∀ a b, MPSTensor.IsBiorthogonalDecomposition (mulTensor (O a) (O b))
+      (fun q : (c : Fin r) × Fin (N a b c) ↦ O q.1)
+      (fun q ↦ VF' a b q.1 q.2) (fun q ↦ WF' a b q.1 q.2)) ∧
+    ∀ a b c e p q, fusionFMatrix VF' WF' a b c e p q = 1 := by
   classical
-  let lam := singleBlockLambda VF VA WA hM
-  have ht := singleBlockLambda_ne_zero VF WF VA WA hF hA hInjA hD hM
-  refine ⟨fun a b c μ ↦ (lam a b c μ)⁻¹ • VF a b c μ, fun a b c μ ↦ lam a b c μ • WF a b c μ,
-    fun a b ↦ (hF a b).inv_smul_smul (fun q ↦ lam a b q.1 q.2) (fun q ↦ ht a b q.1 q.2), ?_⟩
+  intro lam VF' WF'
+  have ht := singleBlockLambda_ne_zero VF WF VA WA hF hA hNormalA hD hM
+  refine ⟨fun a b ↦ (hF a b).inv_smul_smul (fun q ↦ lam a b q.1 q.2) (fun q ↦ ht a b q.1 q.2), ?_⟩
   rintro a b c e ⟨d, η, χ'⟩ ⟨f, μ, ν⟩
-  have hfin := subsingleton_fin_fusionMultiplicity_of_singleBlock VF WF VA WA hF hA hInjA hD hM
+  have hfin := subsingleton_fin_fusionMultiplicity_of_singleBlock VF WF VA WA hF hA hNormalA hD hM
   rw [fusionFMatrix_regauge (Y := fun a b c μ _ ↦ (lam a b c μ)⁻¹)
       (Yh := fun a b c μ _ ↦ lam a b c μ)
       (fun a b c μ ↦ by rw [Fintype.sum_subsingleton _ μ])
       (fun a b c μ ↦ by rw [Fintype.sum_subsingleton _ μ]),
     Fintype.sum_subsingleton _ η, Fintype.sum_subsingleton _ χ', Fintype.sum_subsingleton _ μ,
     Fintype.sum_subsingleton _ ν,
-    fusionFMatrix_eq_singleBlockLambda O A VF WF VA WA hF hA hInjA hD hM hInjO hχ hneO]
+    fusionFMatrix_eq_singleBlockLambda O A VF WF VA WA hF hA hNormalA hD hM hNormalO hχ hneO]
   have h1 := ht a b d η
   have h2 := ht d c e χ'
   have h3 := ht b c f μ

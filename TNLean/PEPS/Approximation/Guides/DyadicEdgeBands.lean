@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+module
+
+public import Mathlib.Order.BourbakiWitt
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+import Mathlib.Topology.Algebra.Ring.Real
 
 /-!
 # Edge bands of a repainted dyadic square
@@ -35,6 +38,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

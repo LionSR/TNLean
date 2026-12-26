@@ -25,8 +25,7 @@
 
 \begin{lemma}[Supported Gaussian approximation of the physical buffer]
     \label{thm:peps_supported_physical_buffer_gaussian}
-    \lean{ManyBody.SquareInteraction.exists_supported_buffer_gaussian_integral,
-        ManyBody.SquareInteraction.supported_buffer_gaussian_integral}
+    \lean{ManyBody.SquareInteraction.supported_buffer_gaussian_integral}
     \leanok
     \uses{def:polynomial_peps_model,def:qc_site_pair_coordinates,def:peps_frame_sheet_swap,def:qc_site_expectation,def:peps_square_localization_constants}
     Fix $q\ge1$ and $J\ge0$, and set $C=C_\square$, $v=v_\square(J)$, and
@@ -39,9 +38,9 @@
     $P=[|\mathcal X_R|]\times[|\mathcal X_{C_0}|]$. Fixed enumerations of
     $\mathcal X_R,\mathcal X_{C_0}$ induce a bijection
     $s:\mathcal X_{\mathcal V}\to P\times\mathcal X_Q$ and doubled regrouping
-    \begin{align}
-        g(x,y) & =((s(x)_1,s(y)_1),(s(x)_2,s(y)_2)). \notag
-    \end{align}
+    \[
+        g(x,y) =((s(x)_1,s(y)_1),(s(x)_2,s(y)_2)).
+    \]
     With $p$ pairing the two copy values per site and $a:\mathcal V\to\Lambda$
     the bijection to the integer rectangle, put $u=a_*\circ p$ and write
     $\mathcal R_b(A)(x,y)=A(b^{-1}x,b^{-1}y)$. Let $F_R$ swap the two copies
@@ -56,6 +55,10 @@
     With $\partial R$ the nearest-neighbour edges meeting both $R$ and $R^c$,
     set $Z_R=\bigcup_{\{x,y\}\in\partial R}\{x,y\}$ and, for $\ell\ge0$,
     $B=N_\ell(a(Q)\cup a(Z_R))$ in the induced graph of $\Lambda$.
+    The picture shows $L=8$, $\ell=1$, with the edges of $\partial R$ in red and $B$ in the frame:
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : face, blue, pale \face (.5,.5)..(3.5,8.5) \\ : face, green, pale \face (5.5,.5)..(8.5,8.5) \\ \wire (x,1), (x,8) : gray \for x=1..8 \\ \wire (1,y), (3,y) : gray \for y=1..8 \\ \wire (4,y), (8,y) : gray \for y=1..8 \\ \wire (3,y), (4,y) : red, heavy \for y=1..8 \\ \wire (1.5,.3)..(6.5,8.7) : orange, heavy \\ : point, size=.3 \at (x,y) \for x=1..8, y=1..8 \\ R : text \at (1.5,9.3) \\ Q : text \at (4.5,9.3) \\ C_0 : text \at (7.5,9.3) \\ B : text \at (4,-.5) } \]
+    \end{tnmath}
 
     There is a differentiable path $U$ of unitaries supported on $B$ solving
     \begin{align}
@@ -65,22 +68,20 @@
     \end{align}
     For every $\eta,T\ge0$, with $\gamma_\eta$ the centered Gaussian measure of
     variance $\eta$, the operators
-    \begin{align}
+    \begin{align*}
         M_{\eta,T}
          & =\int_{[-T,T]}E_B(e^{itK'}Ve^{-itK'})U(t)\,d\gamma_\eta(t), &
         \widetilde M_{\eta,T}
          & =\int_{[-T,T]}e^{itK'}Ve^{-itK}\,d\gamma_\eta(t)
-        \label{eq:peps_supported_buffer_integrals}
-    \end{align}
+    \end{align*}
     satisfy $\operatorname{supp}(M_{\eta,T})\subseteq B$ and, including empty
     grids or regions and $\eta=0$ or $T=0$
     (\cite{OpenAI2026PolynomialPEPS}),
-    \begin{align}
+    \begin{align*}
         \|M_{\eta,T}\| & \le\|W\|,                           &
         \|M_{\eta,T}-\widetilde M_{\eta,T}\|
                        & \le\|W\|CL^2(1+8JL^2T)e^{vT-c\ell}.
-        \label{eq:peps_supported_buffer_bounds}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -96,17 +97,16 @@
     and the constants (\ref{eq:peps_square_localization_constants}) yields $U$
     solving (\ref{eq:peps_supported_buffer_unitary_ode}) independently of
     $\eta,T$, the bound $\|M_{\eta,T}\|\le\|V\|\le\|W\|$, and
-    \begin{align}
+    \[
         \|M_{\eta,T}-\widetilde M_{\eta,T}\|
-         & \le\|V\|CL^2(1+\|K'-K\|T)e^{vT-c\ell}
-        \le\|W\|CL^2(1+8JL^2T)e^{vT-c\ell}. \notag
-    \end{align}
+        \le\|V\|CL^2(1+\|K'-K\|T)e^{vT-c\ell}
+        \le\|W\|CL^2(1+8JL^2T)e^{vT-c\ell}.
+    \]
 \end{proof}
 
 \subsection{The partially swapped Hamiltonian at interaction range $R$}
 
-The statements below extend the range-$1$ boundary and Gaussian buffer
-estimates on the open square above to Hamiltonians of interaction range $R$
+Analogous estimates hold for Hamiltonians of interaction range $R$
 on a finite domain $\Lambda$.
 
 \begin{definition}[Crossing supports and the swap coefficient]
@@ -119,6 +119,10 @@ on a finite domain $\Lambda$.
     a range-$R$ support $X$ \emph{crosses} $A$ if $X\cap A\ne\varnothing$ and
     $X\not\subseteq A$. Denote the union of all crossing supports by $Z_R(A)$,
     and set $v_R=1+2R(R+1)$, $\mu_R=2^{v_R-1}$, and $c_R=4\mu_R$.
+    For $R=2$, one support that crosses $A$ (red) and two that do not (gray), with $Z_2(A)$ in orange:
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : region, blue, pale, label=none, pad=.35 \on (1,1)..(4,4) \\ : region, red, label=none, pad=.3 \on (3,2)..(5,2), (4,1)..(4,3) \\ : region, gray, label=none, pad=.3 \on (1,4)..(3,4) \\ : region, gray, label=none, pad=.3 \on (6,1)..(7,2) \\ \wire (x,1), (x,4) : gray \for x=1..8 \\ \wire (1,y), (8,y) : gray \for y=1..4 \\ : point, size=.35 \at (x,y) \for x=1..8, y=1..4 \where x<3 or x>6 \\ : point, orange, size=.45 \at (x,y) \for x=3..6, y=1..4 \\ A : text \at (.2,2.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Crossing supports lie near both sides and are few]
@@ -171,32 +175,6 @@ on a finite domain $\Lambda$.
     to $\|K'-K\|$, yielding (\ref{eq:peps_swapped_local_hamiltonian_bound}).
 \end{proof}
 
-\begin{lemma}[Edge-boundary norm of the partially swapped Hamiltonian]
-    \label{thm:peps_swapped_doubled_edge_boundary}
-    \lean{ManyBody.PlaneInteraction.swapped_doubled_boundary_bound_edgeBoundary}
-    \leanok
-    \uses{def:area_law_hamiltonian,def:qc_site_pair_coordinates,def:peps_frame_sheet_swap,def:peps_crossing_supports}
-    Under the hypotheses of Lemma~\ref{thm:peps_swapped_local_hamiltonian},
-    with $\partial_\Lambda A$ the edge boundary of $A$ in the induced
-    nearest-neighbour graph of $\Lambda$,
-    \begin{align}
-        \|K'-K\| & \le c_Rv_RJ|\partial_\Lambda A|,
-        \label{eq:peps_swapped_doubled_edge_boundary}
-    \end{align}
-    extending \cite{OpenAI2026PolynomialPEPS}, \texttt{02-information.tex},
-    lines 416--424 and 513--524, to range $R$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_swapped_local_hamiltonian,thm:peps_sheet_swap_doubled_term_norm,thm:area_law_crossing_supports}
-    By Lemmas~\ref{thm:peps_swapped_local_hamiltonian} and
-    \ref{thm:peps_sheet_swap_doubled_term_norm}, only crossing supports
-    contribute to $K'-K$, each with norm at most $4J$.
-    Lemma~\ref{thm:area_law_crossing_supports} bounds their count by
-    $v_R\mu_R|\partial_\Lambda A|$, and $c_R=4\mu_R$ yields
-    (\ref{eq:peps_swapped_doubled_edge_boundary}).
-\end{proof}
-
 \begin{lemma}[Supported Gaussian approximation of the physical buffer at range $R$]
     \label{thm:peps_supported_physical_buffer_gaussian_range}
     \lean{ManyBody.PlaneInteraction.supported_buffer_gaussian_integral}
@@ -208,11 +186,10 @@ on a finite domain $\Lambda$.
     (\ref{eq:peps_supported_buffer_operators}) in $\Lambda$-coordinates, and
     set $B=N_\ell(Q\cup Z_R(A))$ for $\ell\ge0$. Then the conclusions of
     Lemma~\ref{thm:peps_supported_physical_buffer_gaussian} hold with
-    \begin{align}
+    \[
         \|M_{\eta,T}-\widetilde M_{\eta,T}\|
-         & \le\|W\|\,2C_0(R)|\Lambda|(1+c_RJ|\Lambda|T)e^{v(R,2J)T-\ell/2}.
-        \label{eq:peps_supported_buffer_range_bound}
-    \end{align}
+        \le\|W\|\,2C_0(R)|\Lambda|(1+c_RJ|\Lambda|T)e^{v(R,2J)T-\ell/2}.
+    \]
 \end{lemma}
 \begin{proof}
     \leanok

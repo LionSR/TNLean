@@ -3,11 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import TNLean.MPS.Operator.Unitary.Basic
 import QICLean.Algebra.Matrix.RankOneSandwich
-import TNLean.MPS.Operator.Unitary.Basic
 
 /-!
 # Simple matrix product unitary tensors
@@ -39,6 +38,8 @@ not reflected.  Accordingly the double layer uses `physicalAdjointTensor`, not
   Structure, Symmetries, and Topological Invariants", arXiv:1703.09188,
   Section III.A, lines 359--388 and Figures `II_Simple1.png`, `II_Simple2.png`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix
@@ -255,35 +256,14 @@ theorem blockOp {U : MPTensor (α × α) (Fin D)} (hU : IsMPUSimple U)
   · intro σ₁ τ₁ σ₂ τ₂
     rw [doubleLayerTensor_blockOp, blockOp_apply_eq_evalWord, blockOp_apply_eq_evalWord,
       evalWord_ofFn, evalWord_ofFn]
-    let l₁ := List.ofFn fun k : Fin L ↦ doubleLayerTensor U (σ₁ k, τ₁ k)
-    let l₂ := List.ofFn fun k : Fin L ↦ doubleLayerTensor U (σ₂ k, τ₂ k)
-    have hl₁ : l₁ ≠ [] := by simp [l₁, Nat.ne_of_gt hL]
-    have hl₂ : l₂ ≠ [] := by simp [l₂, Nat.ne_of_gt hL]
-    have hA : P (l₁.getLast hl₁) := by
-      have hmem : l₁.getLast hl₁ ∈ l₁ := List.getLast_mem hl₁
-      simp only [l₁, List.mem_ofFn] at hmem
-      obtain ⟨k, hk⟩ := hmem
-      exact ⟨σ₁ k, τ₁ k, hk.symm⟩
-    have hB : P (l₂.head hl₂) := by
-      have hmem : l₂.head hl₂ ∈ l₂ := List.head_mem hl₂
-      simp only [l₂, List.mem_ofFn] at hmem
-      obtain ⟨k, hk⟩ := hmem
-      exact ⟨σ₂ k, τ₂ k, hk.symm⟩
-    have hsplit₁ : l₁.prod = l₁.dropLast.prod * l₁.getLast hl₁ := by
-      conv_lhs => rw [← List.dropLast_append_getLast hl₁]
-      simp
-    have hsplit₂ : l₂.prod = l₂.head hl₂ * l₂.tail.prod := by
-      simpa only [List.prod_cons] using congrArg List.prod (List.cons_head_tail hl₂).symm
-    change l₁.prod * l₂.prod = l₁.prod * vecMulVec b a * l₂.prod
-    rw [hsplit₁, hsplit₂]
-    calc
-      l₁.dropLast.prod * l₁.getLast hl₁ * (l₂.head hl₂ * l₂.tail.prod)
-        = l₁.dropLast.prod * (l₁.getLast hl₁ * l₂.head hl₂) * l₂.tail.prod := by
-            simp only [Matrix.mul_assoc]
-      _ = l₁.dropLast.prod * (l₁.getLast hl₁ * vecMulVec b a * l₂.head hl₂) * l₂.tail.prod := by
-            rw [hpair _ _ hA hB]
-      _ = l₁.dropLast.prod * l₁.getLast hl₁ * vecMulVec b a * (l₂.head hl₂ * l₂.tail.prod) := by
-            simp only [Matrix.mul_assoc]
+    -- Only the last letter of the first word and the first letter of the second word matter.
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
+    rw [List.ofFn_succ', List.ofFn_succ, List.concat_eq_append, List.prod_append,
+      List.prod_singleton, List.prod_cons]
+    simp only [Matrix.mul_assoc]
+    congr 1
+    simpa only [Matrix.mul_assoc] using congrArg
+      (· * (List.ofFn fun i ↦ doubleLayerTensor U (σ₂ i.succ, τ₂ i.succ)).prod) (h₂ _ _ _ _)
 
 end IsMPUSimple
 

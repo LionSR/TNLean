@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
 import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
-import QICLean.ManyBody.Entropy.Typical.PlaneMarginalTails
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The marginal-tail parameter of a general cut
@@ -43,6 +44,8 @@ statement at the width `C_M √(1 + |∂_Λ A|) log (n + 2)`.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -161,7 +164,6 @@ theorem concentrationWidth_le (hq : 1 ≤ q) (R : ℕ) (hJ : 0 ≤ J) {Δ : ℝ}
         (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A) n M ≤
       typicalWidthConstant q R J Δ M *
         Real.sqrt (1 + (edgeBoundary (planeDomainGraph Λ) A).card) * Real.log (n + 2) := by
-  have hϑ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
   have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
   have hL : Real.log 2 ≤ Real.log ((n : ℝ) + 2) :=
     Real.log_le_log two_pos (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])

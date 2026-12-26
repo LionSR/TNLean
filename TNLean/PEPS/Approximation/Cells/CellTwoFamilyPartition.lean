@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.CellColouredRecursion
+module
+
+public import TNLean.PEPS.Approximation.Cells.CellColouredRecursion
 
 /-!
 # The two-family partition of a cell
@@ -18,7 +20,7 @@ chosen and every other cell receives a forbidden colour. Running the recursion w
 all generations, in creation order, and the remaining allowed sites as the
 remainder. `cell_twoFamily_partition` proves, with the named stopping scale
 `u_* = cellStopScale γ u₀`, prefactor `C = cellPartitionConstant γ u₀` and exponent
-`K = cellPartitionExponent γ u₀` (`exists_cell_twoFamily_partition` is its existential form):
+`K = cellPartitionExponent γ u₀`:
 
 * every tile has a scale `u` with `u_* ≤ u ≤ s`, is a union of at most `66 ^ 2`
   closed lattice rectangles, and has sup diameter at most `u`;
@@ -41,12 +43,13 @@ cost and the information bound of the cell, are not part of this module.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 open ManyBody (OrderedTwoFamilyPartition integerPoint)
 
 noncomputable section
 
 namespace TNLean.PEPS.Approximation.CellPartition
-
 
 /-- The intermediate exponent `γ' = (max γ 0 + 1) / 2` of the cell recursion: for `γ < 1`
 it satisfies `γ < γ'`, `0 < γ' < 1`, and children of side `8 u ^ γ` shrink below `u ^ γ'`.
@@ -245,34 +248,27 @@ theorem cell_twoFamily_partition {γ : ℝ} (hγ : γ < 1) (u₀ : ℝ) :
           by_cases hxm : (gen γ S₀ m).colour (integerPoint x) = none
           · exact Or.inl (Finset.mem_filter.mpr ⟨hx, hxm⟩)
           · right
-            have hex' : ∃ g, (gen γ S₀ g).colour (integerPoint x) ≠ none := ⟨m, hxm⟩
-            have hg0 : Nat.find hex' ≠ 0 := by
-              intro h0
-              have := Nat.find_spec hex'
-              rw [h0] at this
-              apply this
-              simp [gen_zero, hS₀def, initialGeneration, initialColouring,
-                (mem_cellSample hs0).mp hx]
-            obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hg0
-            have hgm : Nat.find hex' ≤ m := Nat.find_min' hex' hxm
-            have hknone : (gen γ S₀ k).colour (integerPoint x) = none := by
-              by_contra h
-              exact Nat.find_min hex' (by omega : k < Nat.find hex') h
-            have hk1 : (gen γ S₀ (k + 1)).colour (integerPoint x) ≠ none := by
-              have := Nat.find_spec hex'
-              rwa [hk] at this
-            have htile : ∃ Q ∈ (gen γ S₀ k).squares, ∃ f,
-                integerPoint x ∈ tile (gen γ S₀ k).colour Q (gen γ S₀ k).side
-                  ((gen γ S₀ k).side ^ γ) f := by
-              by_contra hno
-              push Not at hno
-              apply hk1
-              rw [gen_succ, Generation.next_colour_of_forall_not_mem_tile hno]
-              exact hknone
-            obtain ⟨Q, hQ, f, hxt⟩ := htile
+            have htile : ∀ n, (gen γ S₀ n).colour (integerPoint x) ≠ none →
+                ∃ g < n, ∃ Q ∈ (gen γ S₀ g).squares, ∃ f, integerPoint x ∈
+                  tile (gen γ S₀ g).colour Q (gen γ S₀ g).side ((gen γ S₀ g).side ^ γ) f := by
+              intro n
+              induction n with
+              | zero =>
+                exact fun h ↦ absurd (by simp [gen_zero, hS₀def, initialGeneration,
+                  initialColouring, (mem_cellSample hs0).mp hx]) h
+              | succ n ih =>
+                intro h
+                by_cases hno : ∃ Q ∈ (gen γ S₀ n).squares, ∃ f, integerPoint x ∈
+                    tile (gen γ S₀ n).colour Q (gen γ S₀ n).side ((gen γ S₀ n).side ^ γ) f
+                · exact ⟨n, n.lt_succ_self, hno⟩
+                · push Not at hno
+                  rw [gen_succ, Generation.next_colour_of_forall_not_mem_tile hno] at h
+                  obtain ⟨g, hg, h⟩ := ih h
+                  exact ⟨g, hg.trans n.lt_succ_self, h⟩
+            obtain ⟨k, hk, Q, hQ, f, hxt⟩ := htile m hxm
             have he : (tileSample (gen γ S₀ k).colour Q (gen γ S₀ k).side
                 ((gen γ S₀ k).side ^ γ) f, f, (gen γ S₀ k).side) ∈ L :=
-              mem_pieceList.mpr ⟨k, by omega, mem_genPieces.mpr ⟨Q, hQ, f, rfl⟩⟩
+              mem_pieceList.mpr ⟨k, hk, mem_genPieces.mpr ⟨Q, hQ, f, rfl⟩⟩
             obtain ⟨i, hi⟩ := List.mem_iff_get.mp he
             exact ⟨i, by rw [hi]; exact mem_tileSample.mpr ⟨mem_latticeBox.mpr hxt.1, hxt⟩⟩
         · rintro (hx | ⟨i, hx⟩)
@@ -337,41 +333,5 @@ theorem cell_twoFamily_partition {γ : ℝ} (hγ : γ < 1) (u₀ : ℝ) :
           (add_le_add hlen hR).trans (sum_two_mul_pow_add_pow_mul_le m (by positivity))
       _ ≤ (2 + (ustar + 1) ^ 2) * (Cc * (1 + Real.log s) ^ Cc) := by gcongr
       _ = (2 + (ustar + 1) ^ 2) * Cc * (1 + Real.log s) ^ Cc := by ring
-
-/-- **The two-family partition of a cell.** Fix `γ < 1` and a lower bound `u₀`.
-There are a threshold `u_* ≥ u₀` and constants `C, K` such that, for every grid of
-squares of side `s ≥ 1` with origin `o`, every chosen cell `m₀` and every colouring
-`c` of the other cells, the lattice sample of the chosen cell has an ordered
-two-family partition in which every piece `i` has a scale `u_i ∈ [u_*, s]` with
-
-* the piece a union of at most `66 ^ 2` closed lattice rectangles, of sup
-  diameter at most `u_i`;
-* every point of the piece at sup distance greater than `u_i ^ γ` from every
-  lattice site of an exterior cell of colour equal to the family of the piece;
-* the same clearance from every earlier piece of the same family;
-
-and the pieces and remainder sites number at most `C (1 + log s) ^ K` in total.
-The constants are `u_* = cellStopScale γ u₀`, `C = cellPartitionConstant γ u₀` and
-`K = cellPartitionExponent γ u₀` (`cell_twoFamily_partition`).
-Source: Lemma 3.2 (`lem:cell-cmi`), `02-information.tex`, lines 181–196
-(colours and families) and 224–311 (the recursion and its count). -/
-theorem exists_cell_twoFamily_partition {γ : ℝ} (hγ : γ < 1) (u₀ : ℝ) :
-    ∃ ustar : ℝ, u₀ ≤ ustar ∧ 1 < ustar ∧ ∃ C K : ℝ, 0 < C ∧
-      ∀ s : ℝ, 1 ≤ s → ∀ (o : ℝ × ℝ) (m₀ : ℤ × ℤ) (c : ℤ × ℤ → Fin 2),
-        ∃ (P : OrderedTwoFamilyPartition (cellSample o s m₀))
-          (scale : Fin P.pieceCount → ℝ),
-          (∀ i, ustar ≤ scale i ∧ scale i ≤ s) ∧
-          (∀ i, IsRectUnion (66 * 66) (P.piece i)) ∧
-          (∀ i, ∀ x ∈ P.piece i, ∀ y ∈ P.piece i,
-            dist (integerPoint x) (integerPoint y) ≤ scale i) ∧
-          (∀ i, ∀ x ∈ P.piece i, ∀ y : ℤ × ℤ, cellIndex o s (integerPoint y) ≠ m₀ →
-            c (cellIndex o s (integerPoint y)) = P.family i →
-              scale i ^ γ < dist (integerPoint x) (integerPoint y)) ∧
-          (∀ i, ∀ x ∈ P.piece i, ∀ y ∈ P.earlierSameFamily i,
-            scale i ^ γ < dist (integerPoint x) (integerPoint y)) ∧
-          (P.pieceCount : ℝ) + P.residual.card ≤ C * (1 + Real.log s) ^ K :=
-  ⟨cellStopScale γ u₀, le_cellStopScale γ u₀, one_lt_cellStopScale γ u₀,
-    cellPartitionConstant γ u₀, cellPartitionExponent γ u₀, cellPartitionConstant_pos γ u₀,
-    cell_twoFamily_partition hγ u₀⟩
 
 end TNLean.PEPS.Approximation.CellPartition

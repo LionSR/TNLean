@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import Mathlib.Algebra.Module.Defs
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Virtual strings on a torus PEPS and pulling them through a rectangle
@@ -61,6 +66,8 @@ square commutes, then the two boundary paths of a rectangle have the same produc
   Concepts, symmetries, theorems*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators
@@ -111,7 +118,7 @@ end Grid
 
 /-! ### Strings on the torus -/
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 variable {D : ℕ} {M : Type*}
 

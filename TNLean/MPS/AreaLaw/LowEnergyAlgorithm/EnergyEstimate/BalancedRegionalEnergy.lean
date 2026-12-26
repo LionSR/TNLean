@@ -3,18 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-import QICLean.ManyBody.Entropy.RegionEntropy
 import QICLean.Analysis.Order.QuadraticScalarShift
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
 import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
-import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.ManyBody.Sites.RegionMatrix
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Replica.RelativePin
+import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Recursive energy estimates on a fixed interval tree
@@ -33,6 +30,8 @@ minima. The family is not identified with literal soft Generate; no
 running-time conclusion follows. See
 `docs/paper-gaps/alvv16_soft_regional_energy_centering.tex`.
 -/
+
+@[expose] public section
 
 section BalancedRegionalEnergy
 
@@ -460,16 +459,6 @@ namespace TNLean.MPS.AreaLaw
 
 open Matrix
 
-/-- Conjugation by a linear isometric equivalence, evaluated at a vector. -/
-private theorem isometry_apply_of_conj_eq {E F : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] [NormedAddCommGroup F] [InnerProductSpace ℂ F]
-    (T : E ≃ₗᵢ[ℂ] F) (A : E →L[ℂ] E) (B : F →L[ℂ] F)
-    (h : T.toContinuousLinearEquiv.toContinuousLinearMap ∘L A ∘L
-      T.symm.toContinuousLinearEquiv.toContinuousLinearMap = B) (v : E) :
-    T (A v) = B (T v) := by
-  rw [← h]
-  exact congrArg (fun w ↦ T (A w)) (T.symm_apply_apply v).symm
-
 /-- The native interval operator and its minimum are chosen before every
 candidate. A candidate viable for the full original ground space has an
 actual compressed minimum within three of the regional minimum.
@@ -485,14 +474,7 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
       (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
     let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH)
     let J := interval L l r
-    let beta := fun _ : Fin L ↦ Fin q
-    let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-    let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-      (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-    let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-      (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+    let Tm := Entropy.regionTensorCoordinates q J
     ∃ (K : Matrix (J → Fin q) (J → Fin q) ℂ) (hK : K.IsHermitian),
       ManyBody.BondInteraction.threeRegionHamiltonians l r Φ 1 =
         ManyBody.place (X := fun _ ↦ Fin q) J K ∧
@@ -507,16 +489,15 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
             (isSymmetric_toEuclideanLin_iff.mpr hK)).eigenvalues hn (Fin.last n)
           e ≤ lam ∧ lam ≤ e + 3 ∧ e - 3 ≤ lam - 3 ∧ lam - 3 ≤ e := by
   classical
-  intro config H hH G J beta tau U Phi Tm
+  intro config H hH G J Tm
   let : Nonempty (Fin L → Fin q) := config
   let : Nonempty (J → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
   let σ0 : Fin L → Fin q := fun _ ↦ ⟨0, hq⟩
   let y0 := ((ManyBody.cutEquiv (fun _ ↦ Fin q) J) σ0).2
   let g : (J → Fin q) → (Fin L → Fin q) := fun x ↦
     (ManyBody.cutEquiv (fun _ ↦ Fin q) J).symm (x, y0)
-  have hginj : Function.Injective g := by
-    intro x y heq
-    exact congrArg Prod.fst ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).symm.injective heq)
+  have hginj : Function.Injective g := fun x y heq ↦
+    congrArg Prod.fst ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).symm.injective heq)
   let A := ManyBody.BondInteraction.threeRegionHamiltonians l r Φ 1
   let K := A.submatrix g g
   have hAs : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) A J := by
@@ -532,64 +513,31 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
   have hK : K.IsHermitian := hApos.isHermitian.submatrix g
   have hAK : A = ManyBody.place (X := fun _ ↦ Fin q) J K := by
     obtain ⟨K', hAK'⟩ := ManyBody.exists_eq_place_of_mem_supportedOperators hAs
-    have hKK' : K = K' := by
-      ext x y
-      change ManyBody.cutOperator J A (x, y0) (y, y0) = K' x y
-      rw [hAK', ManyBody.cutOperator_place]
-      simp
-    rw [hKK']
-    exact hAK'
+    convert hAK' using 2
+    ext x y
+    change A (g x) (g y) = _
+    rw [hAK']
+    exact ManyBody.place_apply_cutEquiv_symm K' x y y0
   with_reducible_and_instances
     obtain ⟨e0, x0, hx0, hAx0, hC, hCnorm, hground, hproject⟩ :=
       exists_regional_ground_energy_bound hq hlr hrL Φ h0 h1
   have hKlow : (K - (e0 : ℂ) • 1).PosSemidef := by
-    have hC' : (A - (e0 : ℂ) • 1).PosSemidef := hC
-    have hsub := hC'.submatrix g
-    change (A.submatrix g g - (e0 : ℂ) •
-      (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ).submatrix g g).PosSemidef at hsub
-    rw [submatrix_one g hginj] at hsub
-    exact hsub
-  have hlift (s : ℝ) : ManyBody.place (X := fun _ ↦ Fin q) J
-      (K - (s : ℂ) • 1) = A - (s : ℂ) • 1 := by
-    have hsub : ManyBody.place (X := fun _ ↦ Fin q) J (K - (s : ℂ) • 1) =
-        ManyBody.place J K - ManyBody.place J ((s : ℂ) • 1) :=
-      ManyBody.place_sub _ _
-    rw [hsub, ManyBody.place_smul, ManyBody.place_one, ← hAK]
+    rw [← submatrix_one g hginj]
+    exact (show (A - (e0 : ℂ) • 1).PosSemidef from hC).submatrix g
   let e := minEigenvalue hK
   have hKmin : (K - (e : ℂ) • 1).PosSemidef := sub_minEigenvalue_smul_one_posSemidef hK
   have hAlow : (A - (e : ℂ) • 1).PosSemidef := by
-    rw [← hlift e]
-    exact (hKmin.kronecker (PosSemidef.one :
-      (1 : Matrix ({v : Fin L // v ∉ J} → Fin q)
-        ({v : Fin L // v ∉ J} → Fin q) ℂ).PosSemidef)).submatrix
-      (ManyBody.cutEquiv (fun _ ↦ Fin q) J)
+    rw [hAK, ← ManyBody.place_one (X := fun _ ↦ Fin q) (D := J), ← ManyBody.place_smul,
+      ← ManyBody.place_sub]
+    exact ManyBody.posSemidef_place hKmin
   have he0 : e0 = e :=
     minEigenvalue_eq_of_attained_lower_bounds A K hK e0 x0 hx0 hAx0 hKlow hAlow
-  have hTA (v : EuclideanSpace ℂ (Fin L → Fin q)) :
-      Tm (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) A v) =
-        TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) K)
-          (1 : EuclideanSpace ℂ ({x // x ∉ J} → Fin q) →L[ℂ]
-            EuclideanSpace ℂ ({x // x ∉ J} → Fin q)) (Tm v) := by
-    have hmatrix : A = (∑ _i : Unit, (1 : Matrix ({v // v ∉ J} → Fin q)
-        ({v // v ∉ J} → Fin q) ℂ) ⊗ₖ K).submatrix tau tau := by
-      rw [hAK, Fintype.sum_unique]
-      ext σ ρ
-      exact mul_comm (K _ _) _
-    have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-      tau (fun _ : Unit ↦ 1) (fun _ : Unit ↦ K) A hmatrix
-    simp only [Fintype.sum_unique, map_one] at hconj
-    exact isometry_apply_of_conj_eq Tm _ _ hconj v
   refine ⟨K, hK, hAK, ?_⟩
   intro localConfig eChosen δ S hδ0 hδsmall hviable
   let V := (S.tensorProd (⊤ : Submodule ℂ (EuclideanSpace ℂ ({x // x ∉ J} → Fin q)))).comap
     Tm.toLinearEquiv.toLinearMap
-  have hmap : V.map Tm.toLinearEquiv.toLinearMap = S.tensorProd
-      (⊤ : Submodule ℂ (EuclideanSpace ℂ ({x // x ∉ J} → Fin q))) :=
-    Submodule.map_comap_eq_of_surjective Tm.surjective _
-  have hclose : Submodule.IsCloseTo δ V G := by
-    apply (Submodule.isCloseTo_map_iff Tm).mp
-    rw [hmap]
-    exact hviable
+  have hclose : Submodule.IsCloseTo δ V G :=
+    Entropy.isCloseTo_comap_regionTensorCoordinates_of_isViable hviable
   obtain ⟨_hwhole, v, hv, hvne, hvenergy⟩ := hproject δ V hδ0 hδsmall hclose
   have hAv : (inner ℂ (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) A v) v).re ≤
       (e + 3) * ‖v‖ ^ 2 := by
@@ -598,21 +546,9 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
     rw [he0] at hvenergy
     rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one A e v] at hvenergy
     linarith only [hvenergy]
-  have hwenergy : (inner ℂ
-      (TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) K)
-        (1 : EuclideanSpace ℂ ({x // x ∉ J} → Fin q) →L[ℂ]
-          EuclideanSpace ℂ ({x // x ∉ J} → Fin q)) (Tm v)) (Tm v)).re ≤
-        (e + 3) * ‖Tm v‖ ^ 2 := by
-    rw [← hTA v, Tm.inner_map_map, Tm.norm_map]
-    exact hAv
-  have hwne : Tm v ≠ 0 := by
-    intro heq
-    exact hvne (Tm.injective (heq.trans Tm.map_zero.symm))
-  obtain ⟨n, hn, hlower, hlam⟩ := hK.exists_compression_min_between_of_tensor_energy
-    S e (e + 3) hKmin hv hwne hwenergy
-  refine ⟨n, hn, hlower, hlam, ?_, ?_⟩
-  · exact sub_le_sub_right hlower 3
-  · exact (sub_le_iff_le_add).mpr hlam
+  obtain ⟨n, hn, hlower, hlam⟩ := Entropy.exists_compression_min_between_of_place_energy hK
+    S e (e + 3) hKmin hv hvne (hAK ▸ hAv)
+  exact ⟨n, hn, hlower, hlam, by linarith only [hlower], by linarith only [hlam]⟩
 
 end TNLean.MPS.AreaLaw
 

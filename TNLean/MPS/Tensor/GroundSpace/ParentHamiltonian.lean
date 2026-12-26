@@ -3,15 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-import QICLean.Analysis.Projection.CoordinateRangeProjector
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Hamiltonian.Models
+module
 
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.Analysis.Projection.CoordinateRangeProjector
 
 /-!
 # Parent interaction and parent Hamiltonian (definitions)
@@ -44,6 +40,8 @@ The vectors annihilated by every local term, the frustration-free ground vectors
 model, are the zero space `ManyBody.Interaction.zeroSpace` of the parent interaction on the
 ring.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -153,7 +151,7 @@ that configuration unchanged. -/
     replaceWindow L i σ (extractWindow L i σ) = σ := by
   funext ⟨k, hk⟩
   unfold replaceWindow extractWindow
-  set offset := (k + N - i.val) % N with hoff
+  set offset := (k + N - i.val) % N
   by_cases hoffset : offset < L
   · rw [dite_eq_left hoffset]
     have key : (i.val + offset) % N = k := add_offset_mod_eq i.isLt hk

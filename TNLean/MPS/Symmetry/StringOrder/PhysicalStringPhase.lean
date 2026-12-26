@@ -3,9 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+import TNLean.MPS.Transfer.Correlation.StringOrderAux
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Scalar phases in physical string order
@@ -35,6 +44,8 @@ explicit correction are recorded in
 * Pérez-García, Wolf, Sanz, Verstraete, Cirac, arXiv:0802.0447,
   display `SOP`, Lemma 1, and Theorem 1, lines 114–121 and 189–275.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder TNOperatorSpace
 open Filter
@@ -200,9 +211,7 @@ correlator tends to zero. Source: arXiv:0802.0447, lines 241–244. -/
 theorem physicalStringOrderParam_tendsto_zero_of_spectralRadius_lt_one
     (A : MPSTensor d D) (Λ : Matrix (Fin D) (Fin D) ℂ)
     (x y u : Matrix (Fin d) (Fin d) ℂ)
-    (hRad : spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
-        (twistedTransferMap A u)) < 1) :
+    (hRad : spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) < 1) :
     Tendsto (physicalStringOrderParam A Λ x y u) atTop (nhds 0) := by
   have hterm (n m : Fin d) : Tendsto
       (fun N => x m n * stringOrderBoundaryParam A u 1 ((A m)ᴴ * Λ * A n)
@@ -243,13 +252,12 @@ theorem pureCanonical_exists_physicalStringOrderWith_iff_peripheral_letter
         ‖μ‖ = 1 ∧ twistedTransferMap A u V = μ • V ∧
           Matrix.trace (V * Λ * A n * (A m)ᴴ) ≠ 0 := by
   have hSpect := pureCanonical_twistedTransfer_spectral_lemma
-    A Λ hΛpos hΛtr hΛfix hNorm hPure u hu
+    A Λ hΛpos hΛfix hNorm hPure u hu
   constructor
   · intro hSO
     obtain ⟨x, y, s, hs, hlim⟩ := hSO
-    have hRad : spectralRadius ℂ
-        (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
-          (twistedTransferMap A u)) = 1 := by
+    have hRad : spectralRadius ℂ (Module.End.toContinuousLinearMap _
+      (twistedTransferMap A u)) = 1 := by
       apply le_antisymm hSpect.1
       by_contra h
       have hzero := (physicalStringOrderParam_tendsto_zero_of_spectralRadius_lt_one
@@ -270,9 +278,8 @@ theorem pureCanonical_exists_physicalStringOrderWith_iff_peripheral_letter
     have hEig' : Module.End.HasEigenvalue (twistedTransferMap A u) ev :=
       Module.End.hasEigenvalue_of_hasEigenvector
         ⟨Module.End.mem_eigenspace_iff.mpr hEig, hQ⟩
-    have hRad : spectralRadius ℂ
-        (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
-          (twistedTransferMap A u)) = 1 := by
+    have hRad : spectralRadius ℂ (Module.End.toContinuousLinearMap _
+      (twistedTransferMap A u)) = 1 := by
       apply le_antisymm hSpect.1
       have hspec : ev ∈ spectrum ℂ
           (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)

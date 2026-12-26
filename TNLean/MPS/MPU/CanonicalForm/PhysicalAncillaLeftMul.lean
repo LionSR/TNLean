@@ -3,13 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
+public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
+public import TNLean.Tactic.MatrixReciprocalSmul
+public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-import TNLean.MPS.Operator.Unitary.Basic
-import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
-import TNLean.MPS.Operator.Periodic.FirstSite
-import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Physical output actions with an identity ancilla
@@ -30,6 +30,8 @@ It also contains the following results.
   matrix product unitaries, double layers, simplicity, and canonical forms under physical
   output-leg unitary actions.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -109,7 +111,8 @@ private noncomputable def rotateMPUCanonicalFormData {α : Type*} [Fintype α] [
   simp_rw [data.reconstruct]
   simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
 
-private noncomputable def rotateCanonicalFormIIData {α : Type*} [Fintype α] [DecidableEq α]
+/-- A physical rotation by the unitary `P` keeps the canonical form II of a tensor. -/
+noncomputable def rotateCanonicalFormIIData {α : Type*} [Fintype α] [DecidableEq α]
     {A : MPTensor α (Fin D)} (data : CanonicalFormIIData A)
     (P : Matrix α α ℂ) (hP : P ∈ Matrix.unitaryGroup α ℂ) :
     CanonicalFormIIData (rotatePhysical P A) := by
@@ -150,11 +153,12 @@ end MPSTensor
 namespace MPOTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
-private noncomputable def ketLeftPhysicalMatrix
+/-- The operator `P` acting on the ket index of a pair of ket and bra indices. -/
+noncomputable def ketLeftPhysicalMatrix
     (P : Matrix α α ℂ) : Matrix (α × α) (α × α) ℂ :=
   P ⊗ₖ (1 : Matrix α α ℂ)
 
-private theorem ketLeftPhysicalMatrix_mem_unitaryGroup
+theorem ketLeftPhysicalMatrix_mem_unitaryGroup
     (P : Matrix α α ℂ) (hP : P ∈ Matrix.unitaryGroup α ℂ) :
     ketLeftPhysicalMatrix P ∈ Matrix.unitaryGroup (α × α) ℂ :=
   Matrix.kronecker_mem_unitary hP (one_mem _)
@@ -213,7 +217,7 @@ noncomputable def IsMPUCanonicalFormII.ketLeftMul {U : MPTensor (α × α) (Fin 
   exact
     { isMPU := hU.isMPU.ketLeftMul hQ
       cfii := (MPSTensor.rotateCanonicalFormIIData hU.cfii _ hP).ofEq
-        (normalizedFlattening_ketLeftMul U Q)
+        (by exact normalizedFlattening_ketLeftMul U Q)
       fullSupport_eq := hU.fullSupport_eq
       ρ := hU.ρ
       ρ_posDef := hU.ρ_posDef

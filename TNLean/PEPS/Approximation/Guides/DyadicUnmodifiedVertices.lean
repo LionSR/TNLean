@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # True vertices of the unmodified guides of a repainting
@@ -36,6 +39,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   (lines 142–241), the separation of unmodified true vertices (lines 321–326), and the choice of
   `K₀` (lines 341–343).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 
@@ -346,21 +351,6 @@ theorem exists_eq_bandWord_of_mem_auxWords {W : ℝ → ι} (hW : W ∈ auxWords
     ∃ c l, W = bandWord c l ∧ ∀ x ∈ l, x.1 ∈ ({-6, -5, -4, -3, -2, -1, 0, 1} : Set ℝ) := by
   simp only [auxWords, mem_insert_iff, mem_singleton_iff] at hW
   rcases hW with rfl | rfl | rfl | rfl | rfl <;> exact ⟨_, _, rfl, by simp⟩
-
-/-- The words before, after and surrounding a main birth or death are main words. -/
-theorem mem_mainWords_of_mem_mainSteps {op : BandOperation ι} (hop : op ∈ mainSteps A B C) :
-    op.before ∈ mainWords A B C ∧ op.after ∈ mainWords A B C ∧
-      op.surrounding ∈ mainWords A B C := by
-  simp only [mainSteps, List.mem_cons, List.not_mem_nil, or_false] at hop
-  rcases hop with rfl | rfl | rfl | rfl <;>
-    simp [mainWords, mainDeathC, mainDeathA, mainBirthC, mainDeathB]
-
-/-- The words before, after and surrounding an auxiliary birth are auxiliary words. -/
-theorem mem_auxWords_of_mem_auxSteps {op : BandOperation ι} (hop : op ∈ auxSteps A B C) :
-    op.before ∈ auxWords A B C ∧ op.after ∈ auxWords A B C ∧
-      op.surrounding ∈ auxWords A B C := by
-  simp only [auxSteps, List.mem_cons, List.not_mem_nil, or_false] at hop
-  rcases hop with rfl | rfl | rfl <;> simp [auxWords, auxBirthB, auxBirthA, auxBirthC]
 
 end Words
 

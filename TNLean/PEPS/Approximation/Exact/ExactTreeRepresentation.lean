@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Network.Defs
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Pi
+module
+
+public import TNLean.PEPS.Tensor.Network.Defs
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Exact PEPS from a spanning tree
@@ -23,6 +25,8 @@ September 24, 2026, `07-assembly.tex`, lines 203–211, at immutable manuscript
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`. The proof below works for any
 connected spanning subgraph; it does not assume the contraction identity.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

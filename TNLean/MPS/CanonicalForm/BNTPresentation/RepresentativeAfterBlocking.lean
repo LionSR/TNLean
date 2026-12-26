@@ -3,12 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.MixedMap.Basic
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
-import QICLean.Channel.Irreducible.Ergodicity
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+import TNLean.MPS.CanonicalForm.PhysicalReindex
+import QICLean.Channel.Irreducible.Ergodicity
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # CPSV canonical-form representative after blocking
@@ -36,6 +46,8 @@ arXiv:1606.00608, lines 249--251.
 
 matrix product states, canonical form, blocking, normal tensor
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -152,13 +164,13 @@ theorem exists_block_normal_sectors (A : MPTensor α (Fin D)) :
   -- The basis-of-normal-tensors refinement is stated on a numbered alphabet: number the
   -- blocked words, refine, and relabel back.
   let e := (Fintype.equivFin (Fin p → α)).symm
-  let ref := (data.reindexPhysical e).bntRefinement
+  let data' := data.reindexPhysical e
+  let ref := data'.bntRefinement
   let P := ref.representativeSectorDecomposition
   have hSame : SameMPV₂Pos (Kraus.reindexPhysical e B) P.toTensor :=
-    ref.source_sameMPV₂Pos_groupedTensor.trans
-      ref.groupedTensor_sameMPV₂Pos_representativeSectorDecomposition
-  refine ⟨p, hp, P.reindexPhysical e.symm, ?_, fun j ↦ (ref.representativeNormal j).reindexPhysical
-      e.symm, fun j ↦ ?_, ref.representativesNotEquiv.reindexPhysical e.symm⟩
+    ref.sameMPV₂Pos_representativeSectorDecomposition
+  refine ⟨p, hp, P.reindexPhysical e.symm, ?_, fun j ↦ (data'.blocks_normal _).reindexPhysical
+      e.symm, fun j ↦ ?_, data'.phaseClasses.blocks_not_equiv.reindexPhysical e.symm⟩
   · refine hAB.trans fun N hN σ ↦ ?_
     have h := hSame N hN (fun k ↦ e.symm (σ k))
     rw [MPTensor.mpv_reindexPhysical] at h

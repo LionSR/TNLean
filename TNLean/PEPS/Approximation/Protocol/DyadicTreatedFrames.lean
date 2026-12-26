@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicLevelEvents
 import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFromEvents
+import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentReadingStep
 
 /-!
 # The frames of a large-scale repainting and its point treatments
@@ -19,8 +23,7 @@ raw owners and tags are read through the party map of the repainting.
 * `treatedGuide`, `treatedFrame` : this guide and its frame;
 * `pointTreatment_hasSourceBoundedChange_of_le` : adding or removing one marked corner of `S` is
   a bounded change of the frame whose participants the repainting uses, with the bounds of the
-  small-patch rewrites, for every mesh ratio `ν ≤ pointTreatmentRatio ε₀ = min(ε₀, 1) / 20000`;
-  `exists_pointTreatment_hasSourceBoundedChange` states this with an existential threshold.
+  small-patch rewrites, for every mesh ratio `ν ≤ pointTreatmentRatio ε₀ = min(ε₀, 1) / 20000`.
 
 ## References
 
@@ -28,6 +31,8 @@ raw owners and tags are read through the party map of the repainting.
   (lines 102–125), the point treatment (lines 328–355), the point homogenization and removal
   (lines 481–505), and the parties of a repainting (lines 585–596).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 
@@ -60,32 +65,6 @@ vertices under its hypotheses. -/
 abbrev treatedVertices (k j : ℕ) (t : ℝ) (M : Finset (ℤ × ℤ)) (f : ℝ × ℝ → GuideLabel) :
     Finset (ℝ × ℝ) :=
   treatedTrueVertices ((2 : ℝ) ^ j) t ((2 : ℤ) ^ (k - j)) M f
-
-/-- **A bounded change of one frame with bounded pair sources.** An original circuit from the
-registers of `F` to those of `F'` that is a bounded change from the reference vector of `F` to that
-of `F'`, with at most `rs` pair sources in each monomial.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 39–41 and 572–583. -/
-def HasFrameChange {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} [NeZero q]
-    {pos : ι → ℝ × ℝ} {Party : Type} [Fintype Party] [DecidableEq Party]
-    (Ω : EuclideanSpace ℂ (ι → Fin q)) (F F' : Frame pos q Party) (S : Set Party) (r K rs : ℕ)
-    (ε : ℝ) : Prop :=
-  ∃ w : OriginalCircuit F.system F'.system,
-    w.IsBoundedChange S r K ε (F.regRef Ω) (F'.regRef Ω) ∧ w.IsSourceBounded rs
-
-section Bounds
-
-variable {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} [NeZero q] {pos : ι → ℝ × ℝ}
-  {Party : Type} [Fintype Party] [DecidableEq Party] {Ω : EuclideanSpace ℂ (ι → Fin q)}
-  {S : Set Party} {r K rs : ℕ} {ε ε' : ℝ}
-
-/-- A change of one frame remains bounded when its error bound is enlarged. -/
-lemma HasFrameChange.mono_error {F F' : Frame pos q Party}
-    (h : HasFrameChange Ω F F' S r K rs ε) (hε : ε ≤ ε') : HasFrameChange Ω F F' S r K rs ε' :=
-  let ⟨w, hw, hs⟩ := h
-  ⟨w, hw.mono subset_rfl le_rfl le_rfl hε, hs⟩
-
-end Bounds
 
 variable {L q : ℕ} {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))} {B₀ C c : ℝ}
 
@@ -170,9 +149,8 @@ theorem treatedFrame_spec {K₀ ε₀ ν a D : ℝ} (hc : IsProtocolConstants K�
         (treatedVertices k R.val.1 (D * Real.log L) M
           (treatedGuide R.val.1 R.val.index (D * Real.log L) M L₀ g))
         (suppliedPatch P _ (hc.treatedRadius_bounds hL)) h := by
-  have hr := hc.treatedRadius_bounds hL
   classical
-  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ) with hn_def
+  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ)
   set t := D * Real.log L with ht_def
   have hn : 0 < n := by positivity
   have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)
@@ -246,7 +224,7 @@ theorem pointTreatment_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε�
           M' L₀ g) {p | EventUses (.inl R.val) p}
         (2 * protocolPatchBound ε₀ ν) (rewriteGateBound C' c' (protocolPatchBound ε₀ ν) L)
         (2 * protocolPatchBound ε₀ ν) ((2 * protocolPatchBound ε₀ ν + 1) * ((L : ℝ) ^ 20)⁻¹) := by
-  have H := pointTreatment_step_supplied_of_le hε hε₀
+  have H := pointTreatment_step_reading_of_le hε hε₀
   refine fun ν hν hνν' {k K₀ a D B₀} hc {L q} _ {Ω C c} hL hΩ P rank R hlarge done g hg
     {M M'} Q₀ hQ₀ hM L₀ hL₀ {C' c'} hC hC' hcc => ?_
   classical
@@ -270,46 +248,19 @@ theorem pointTreatment_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε�
   have hb : (2 * (2 + 4 * ε₀ + ν) / ν + 1) ^ 2 ≤ (protocolPatchBound ε₀ ν : ℝ) :=
     sq_le_protocolPatchBound (by positivity) (le_of_eq (by ring_nf))
   have hb53 := fiftyThree_le_protocolPatchBound hε.le hν (by linarith [hc.ν_small, hc.ε₀_pos])
-  obtain ⟨w, h₁, h₂, h₃, h₄, h₅, h₆⟩ := H ν hν hνν' isGenericDisplacement_one_one hn ht
+  obtain ⟨hcHole, hεHole, -⟩ := suppliedPatch_data hr P hΩ hL hC hC' hcc
+  obtain ⟨hcPatch, hεPatch, -⟩ := suppliedPatch_data hu P hΩ hL hC hC' hcc
+  exact (H ν hν hνν' isGenericDisplacement_one_one hn ht
     (by linarith) hg Q₀ hQ₀ hM L₀ hL₀ hfM hfM' (labelParty R) guidePlaceholder rank
     (fun z hz => (hmemM z).1 hz) (fun z hz => (hmemM' z).1 hz)
     (fun z _ hz => (hmemM z).2 hz) (fun z _ hz => (hmemM' z).2 hz)
     (fun z hz => by
       rw [hmemM, hmemM']
       exact isTrueVertex_reading_homogenize_iff hM L₀ _ hfM hfM' (by linarith))
-    P hΩ hL hr hu hdM hdM' hC hC' hcc hb hb53
-  exact ⟨w, ⟨h₁, fun γ => (h₂ γ).trans (coe_blockParties_subset_eventUses R done), h₃, h₄, h₅⟩,
-    h₆⟩
-
-/-- **A point treatment as a change of a sheet.** Fix `0 < ε₀ ≤ 1/16`. There is a threshold
-`ν' > 0` such that for every mesh ratio `0 < ν ≤ ν'` the conclusion of
-`pointTreatment_hasSourceBoundedChange_of_le` holds; the threshold
-`ν' = pointTreatmentRatio ε₀` serves.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339, 481–505, 559–570 and 572–596. -/
-theorem exists_pointTreatment_hasSourceBoundedChange {ε₀ : ℝ} (hε : 0 < ε₀)
-    (hε₀ : ε₀ ≤ 1 / 16) :
-    ∃ ν' > 0, ∀ ν : ℝ, 0 < ν → ν ≤ ν' → ∀ {k : ℕ} {K₀ a D B₀ : ℝ},
-      ∀ hc : IsProtocolConstants K₀ ε₀ ν a D B₀, ∀ {L q : ℕ} [NeZero q]
-          {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
-      {C c : ℝ}, ∀ hL : 2 ≤ L, ‖Ω‖ = 1 →
-      ∀ (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-        (R : RepaintedSquare k), K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ) →
-      ∀ (done : Set (ℤ × ℤ)) {g : ℝ × ℝ → GuideLabel},
-        (blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
-          (protocolLevelLabels k R.val.1 done) R.val.index
-          (newParty Sum.inl R.val.1 R.val.index)).IsUnmodifiedGuide g →
-      ∀ {M M' : Finset (ℤ × ℤ)} (Q₀ : ℤ × ℤ), IsBlockCornerOf R.val.index Q₀ →
-        (∀ Q, Q ≠ Q₀ → (Q ∈ M ↔ Q ∈ M')) → ∀ L₀ : GuideLabel,
-        (L₀ = newParty Sum.inl R.val.1 R.val.index ∨
-          ∃ R' ∈ blockWindow 1, L₀ = protocolLevelLabels k R.val.1 done (R' + R.val.index)) →
-      ∀ {C' c' : ℕ}, C ≤ C' → 1 ≤ C' → c ≤ c' →
-      HasFrameChange Ω (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL) M L₀ g)
-        (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
-          M' L₀ g) {p | EventUses (.inl R.val) p}
-        (2 * protocolPatchBound ε₀ ν) (rewriteGateBound C' c' (protocolPatchBound ε₀ ν) L)
-        (2 * protocolPatchBound ε₀ ν) ((2 * protocolPatchBound ε₀ ν + 1) * ((L : ℝ) ^ 20)⁻¹) :=
-  ⟨pointTreatmentRatio ε₀, pointTreatmentRatio_pos hε,
-    pointTreatment_hasSourceBoundedChange_of_le hε hε₀⟩
+    (suppliedPatch P _ hr) (suppliedPatch P _ hu)
+    (fun z => ⟨suppliedPatch_center P hr z, suppliedPatch_scale P hr z⟩)
+    (fun z => ⟨suppliedPatch_center P hu z, suppliedPatch_scale P hu z⟩) hdM hdM'
+    (by omega) hcHole hcPatch hb hb53 hΩ.le hεPatch hεHole).mono_parties
+      (coe_blockParties_subset_eventUses R done)
 
 end TNLean.PEPS.Approximation

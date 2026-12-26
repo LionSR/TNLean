@@ -3,9 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDegenerateTransferBound
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockActionBasisConvergence
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallMatching
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMultiplicityLocking
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # Multi-block pointwise sequence stability of regauged action `L`-matrices
@@ -30,6 +48,8 @@ normal MPS ground spaces with arbitrary fusion multiplicities `Nf a b c` and act
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (lines 517–605, 1551–1650);
 Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -104,7 +124,8 @@ private theorem evalWord_mul_fusionThenActionSynthesis {r s d : ℕ} {χ : Fin r
     sequentialActionSynthesis WA a₀ b₀ x₀ ⟨⟨q'.1, q'.2.2⟩, ⟨y₀, q'.2.1⟩⟩
   let Sfus := fusionThenActionSynthesis WF WA a₀ b₀ x₀ ⟨⟨q.1, q.2.2⟩, ⟨y₀, q.2.1⟩⟩
   have hbi := sequentialAction_isBiorthogonal VA WA hAct a₀ b₀ x₀
-  obtain ⟨_, _, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hA hD hSep
+  obtain ⟨_, _, hSpan⟩ :=
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hA x).isNormal) hD hSep
   change W * Sfus = ∑ q', actionLMatrix WF VA WA a₀ b₀ x₀ y₀ q' q • (W * Sseq q')
   conv_lhs => rw [show W = _ from hbi.evalWord w hw]
   rw [Matrix.sum_mul, ← (sequentialActionPathEquiv a₀ b₀ x₀).sum_comp, Fintype.sum_sigma,
@@ -165,7 +186,8 @@ private theorem sequentialActionAnalysis_mul_evalWord {r s d : ℕ} {χ : Fin r 
   let Fanal := fusionThenActionAnalysis VF VA a₀ b₀ x₀
   let Fsynth := fusionThenActionSynthesis WF WA a₀ b₀ x₀
   have hbi := fusionThenAction_isBiorthogonal VF WF VA WA hF hAct a₀ b₀ x₀
-  obtain ⟨_, _, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hA hD hSep
+  obtain ⟨_, _, hSpan⟩ :=
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hA x).isNormal) hD hSep
   change S * W = ∑ q : FusionActionMultiplicity Nf M a₀ b₀ x₀ y₀,
     actionLMatrix WF VA WA a₀ b₀ x₀ y₀ p q • (Fanal ⟨⟨q.1, q.2.2⟩, ⟨y₀, q.2.1⟩⟩ * W)
   conv_lhs => rw [show W = _ from hbi.evalWord w hw]
@@ -661,42 +683,8 @@ theorem exists_perm_regauged_tendsto_multiBlockActionLMatrix_of_uniform_gap
   obtain ⟨σ, hdim, ω, U, hω, hRel⟩ := injective_limit_block_matching_of_uniform_gap hD₀ hk
     hHerm hHerm₀ hLim hΔ hGap hA₀Norm hA₀U hA₀Sep hA₀GS hBNorm hBU hBSep hBGS hσFix hσTr
     hbLim hτLim hτPSD hK hSupport hC hq0 hq1 hSpecB
-  have hbGS : ∀ x (N : ℕ), 2 ≤ N → mpvState (b x) N ∈ (blockPeriodicMpvMapES A₀ N).range := by
-    intro x N hN
-    have : NeZero N := ⟨by omega⟩
-    obtain ⟨E₀, hE₀Spec, hE₀Min, hE₀Range⟩ := hA₀GS N hN
-    choose En _ hEnMin hEnRange using fun n ↦ hBGS n N hN
-    have hmpvLim : Tendsto (fun n ↦ mpvState (B n x) N) atTop (𝓝 (mpvState (b x) N)) := by
-      have hcont : Continuous (fun T : MPSTensor d (k x) ↦ mpvState T N) :=
-        (PiLp.continuous_toLp 2 _).comp (continuous_pi fun s₀ ↦
-          continuous_id.matrix_trace.comp (by
-            have heval : ∀ l : List (Fin d),
-                Continuous (fun T : MPSTensor d (k x) ↦ Kraus.evalWord T l) := fun l ↦ by
-              induction l with
-              | nil => simpa only [Kraus.evalWord_nil] using continuous_const
-              | cons a tl ih =>
-                exact (continuous_apply a).mul ih
-            exact heval (List.ofFn s₀)))
-      exact hcont.continuousAt.tendsto.comp (hbLim x)
-    have hker := TNLean.MPS.HermitianGroundLineLimit.mem_groundSpace_of_tendsto_isHermitian
-      ((Interaction.continuous_hamiltonian_translationInvariant 2 N).continuousAt.tendsto.comp hLim)
-      (fun n ↦ Interaction.isHermitian_hamiltonian
-        (Interaction.isHermitian_translationInvariant_term (hHerm n)))
-      (Interaction.isHermitian_hamiltonian
-        (Interaction.isHermitian_translationInvariant_term hHerm₀))
-      hEnMin hE₀Spec hE₀Min hmpvLim fun n ↦ by
-        have hmem : mpvState (B n x) N ∈ ManyBody.groundSpace
-            (Interaction.translationInvariant N (h n)).hamiltonian (En n) := by
-          rw [hEnRange n]; refine ⟨EuclideanSpace.single x 1, ?_⟩
-          apply PiLp.ext; intro s₀; change (blockPeriodicMpvMapES (B n) N _) s₀ = _
-          rw [blockPeriodicMpvMapES_apply]; simp [EuclideanSpace.single, PiLp.single_apply]
-        rw [LinearMap.mem_ker, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
-          Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply, sub_eq_zero]
-        exact ManyBody.mem_groundSpace_iff.mp hmem
-    rw [← hE₀Range, ManyBody.mem_groundSpace_iff]
-    rw [LinearMap.mem_ker, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
-      Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply, sub_eq_zero] at hker
-    exact hker
+  have hbGS (x) (N : ℕ) (hN : 2 ≤ N) : mpvState (b x) N ∈ (blockPeriodicMpvMapES A₀ N).range :=
+    mem_range_blockPeriodicMpvMapES_of_tendsto hHerm hHerm₀ hLim hA₀GS hBGS hbLim x hN
   have hActb : ∀ a x (N : ℕ), 2 ≤ N →
       mpo (O a) N *ᵥ (fun s₀ : Fin N → Fin d ↦ mpv (b x) s₀) =
         ∑ u : Fin s, (M' a x u : ℂ) • fun s₀ ↦ mpv (b u) s₀ := by

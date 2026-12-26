@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.PowerExponential
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Exact thresholds for an assumed exponential error certificate
@@ -16,6 +19,8 @@ inhomogeneous MPS has this error rate, or that its actual optimal blocking scale
 Source context: arXiv:2307.01696, eq. (23) and the inhomogeneous remark after eq. (19).
 The source's numerical eq. (S42) is not a uniform rate theorem for all inhomogeneous chains.
 -/
+
+@[expose] public section
 
 namespace MPSPreparation
 

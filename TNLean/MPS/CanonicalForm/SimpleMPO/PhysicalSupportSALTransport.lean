@@ -3,21 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-import QICLean.Entropy.VonNeumann.Entropy
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
-# Saturated-area-law transport through a physical support
+# Saturated-area-law transport through a physical isometry
 
-Restricting an MPO tensor to an orthogonal one-site support does not change
-the nonzero spectrum of any chain state or contiguous marginal.  Consequently,
-saturation of the area law passes from the ambient tensor to its injective
-restriction.
-
-This is the range-restriction step preceding the injective application of
-Proposition C.8 in each BNT sector.
+An isometric change of the one-site space does not change the nonzero spectrum of any chain state
+or contiguous marginal.  Consequently, saturation of the area law passes between a tensor and its
+isometric image.
 
 No hypothesis or conclusion concerns the empty periodic chain.  The case
 `L = N` does leave a zero-site *complement* in the definition of a marginal;
@@ -29,6 +27,8 @@ not an MPO state of length zero.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, equations `PjKiPj` and `generateMPDO`, lines 1733--1770
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -210,19 +210,5 @@ theorem isSAL_of_changePhysicalBasis_isSAL_of_isometry
       mutualInfoChain_changePhysicalBasis_of_isometry V hV M N (L + 1)
         (hLN.trans_le (Nat.div_le_self N 2)) (hMpdo N (by omega))] at hstep
     exact hstep
-
-/-- The injective tensor obtained by restricting to an orthogonal physical
-support inherits saturation of the area law from the ambient tensor.
-
-Source: arXiv:1606.00608, Appendix C.2, equations `PjKiPj` and
-`generateMPDO`, lines 1733--1770. -/
-theorem PhysicalSupportRestrictionData.restricted_isSAL
-    {P : Matrix (Fin d) (Fin d) ℂ} {K : MPOTensor d D}
-    (F : PhysicalSupportRestrictionData P K) (hSAL : IsSAL K) :
-    IsSAL (changePhysicalBasis F.inclusionᴴ K) := by
-  apply isSAL_of_changePhysicalBasis_isSAL_of_isometry
-    F.inclusion F.inclusion_isometry
-  rw [F.reembed]
-  exact hSAL
 
 end MPOTensor

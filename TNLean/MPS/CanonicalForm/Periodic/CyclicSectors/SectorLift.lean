@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
-import TNLean.MPS.Tensor.Physical.Blocking
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
+public import QICLean.Kraus.Blocking
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 
 /-!
 # Telescoping the one-site corner products into a blocked diagonal corner
@@ -53,6 +56,8 @@ from the adjoint shift, repairing the index mismatch so the telescoping applies.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, Appendix A (eq:Auprop, eq:Cvprop, eq:BCmprop, eq:Fu).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

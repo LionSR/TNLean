@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.ToLin
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Mixed products of physical maps
@@ -19,6 +19,8 @@ individual factor.
 
 Source: SCP10, arXiv:1001.3807, Section 7, lines 2977–3019.
 -/
+
+@[expose] public section
 
 noncomputable section
 

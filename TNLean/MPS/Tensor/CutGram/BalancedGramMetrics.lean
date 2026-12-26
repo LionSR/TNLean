@@ -3,18 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Defs
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import QICLean.Channel.Basic
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import Mathlib.Topology.Algebra.AffineSubspace
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 import QICLean.Analysis.FunctionalCalculus.SqrtHolder
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
 import QICLean.Analysis.Optimization.HermitianMatrixCone
 
 /-!
@@ -33,6 +27,8 @@ It also contains the following results.
 * `MPUCircuit.exists_posDef_dualGramMetric_on_affineSubspace`: determinant balancing of affine cap
   Grams.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder

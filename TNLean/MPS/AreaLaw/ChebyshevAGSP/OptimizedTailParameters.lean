@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChangingTargetStep
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChangingTargetStep
+public import QICLean.ManyBody.Sites.CutMatrix
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
 
 /-!
@@ -36,6 +38,8 @@ its uniform fourth-root logarithmic comparison and final sequential MPS
 assembly remain separate. See
 `docs/paper-gaps/aklv13_two_block_robustness.tex`.
 -/
+
+@[expose] public section
 
 section
 

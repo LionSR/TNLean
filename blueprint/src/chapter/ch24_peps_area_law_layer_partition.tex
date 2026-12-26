@@ -4,9 +4,14 @@
 The nested neighborhoods $N_k$ define the half-open layers
 $D_k=N_{k+1}\setminus N_k$, which partition $\mathbb R^2\setminus N_{k_0}$
 before closures are taken; see \cite[Section~11]{OpenAI2026AreaLaw}.
+For one endpoint $z$ and $C_0=2$ the sets contain their outer left and lower sides (drawn), but not their outer right and
+upper sides (dashed), so each point $x$ of a side is in exactly one of them:
+\begin{tnmath}
+    \[ \graph[gap=.5]{ : face, violet \face (-8,-8)..(12,12) \\ : face, blue \face (-4,-4)..(6,6) \\ : face, red \face (-2,-2)..(3,3) \\ \wire (-2*s,3*s), (-2*s,-2*s), (3*s,-2*s) : heavy \for s={1,2,4} \\ \wire (3*s,-2*s), (3*s,3*s), (-2*s,3*s) : dashes \for s={1,2,4} \\
+        : point, size=.35 \at (.6,.4) \\ z : text \at (1.4,.4) \\ N_{k_0} : text \at (.5,2) \\ D_{k_0} : text \at (1,4.5) \\ D_{k_0+1} : text \at (1,9) \\ : point, red, size=.35 \at (6,-1) \\ x : text \at (5,-1) \\ "$x\in D_{k_0+1}$" : note, right \on (12,-1) } \]
+\end{tnmath}
 
-% Source: 10-geometry.tex, lines 154--181. All disjointness statements
-% concern the half-open sets, not their closures.
+% Source: 10-geometry.tex, lines 154--181.
 
 \begin{lemma}[Fine cells lie in their layer]
     \label{thm:area_law_fine_cell_containment}
@@ -42,7 +47,7 @@ before closures are taken; see \cite[Section~11]{OpenAI2026AreaLaw}.
     \lean{ManyBody.dyadicNeighborhood_disjoint_later_layer}
     \leanok
     \uses{def:area_law_dyadic_layers}
-    Under the same hypotheses, for every initial layer index $k_0$ and every
+    For any origin $o$, finite endpoint set $Z$, integer $C_0\ge0$, initial layer index $k_0$, and
     $k\ge k_0$, the neighborhood $N_{k_0}$ is disjoint from $D_k$.
 \end{lemma}
 \begin{proof}\leanok
@@ -52,12 +57,14 @@ before closures are taken; see \cite[Section~11]{OpenAI2026AreaLaw}.
 
 \begin{lemma}[Unique layer outside the dummy region]
     \label{thm:area_law_unique_layer}
-    \lean{ManyBody.exists_unique_layer_of_not_mem_dyadicNeighborhood}
+    \lean{ManyBody.exists_unique_layer_of_not_mem_dyadicNeighborhood,
+        ManyBody.dyadicNeighborhood_union_iUnion_layers_eq_univ}
     \leanok
     \uses{def:area_law_dyadic_layers}
     Suppose that $Z$ is nonempty and $C_0\ge2$. For every initial layer
     index $k_0$ and every $x\notin N_{k_0}$, there is a unique
-    $k\ge k_0$ such that $x\in D_k$.
+    $k\ge k_0$ such that $x\in D_k$. Hence $N_{k_0}$ and the layers $D_k$,
+    $k\ge k_0$, cover $\mathbb R^2$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_exhaustion,thm:area_law_dyadic_nesting,thm:area_law_layer_pairwise_disjoint}
@@ -66,20 +73,4 @@ before closures are taken; see \cite[Section~11]{OpenAI2026AreaLaw}.
     $N_j$ are nested, $K>k_0$. Minimality of $K$ gives $x\notin N_{K-1}$,
     so $x\in D_{K-1}$. Uniqueness follows from pairwise disjointness of the
     layers.
-\end{proof}
-
-\begin{lemma}[Exact cover by the dummy region and later layers]
-    \label{thm:area_law_dummy_layers_cover}
-    \lean{ManyBody.dyadicNeighborhood_union_iUnion_layers_eq_univ}
-    \leanok
-    \uses{def:area_law_dyadic_layers}
-    For nonempty $Z$, integer $C_0\ge2$, and every initial layer index $k_0$,
-    \begin{align}
-        \mathbb R^2=N_{k_0}\cup\bigcup_{k\ge k_0}D_k.
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:area_law_unique_layer}
-    Every point of $\mathbb R^2\setminus N_{k_0}$ lies in $D_k$ for its
-    unique layer index $k\ge k_0$.
 \end{proof}

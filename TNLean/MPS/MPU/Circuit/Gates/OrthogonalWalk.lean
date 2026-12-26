@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Circuit.ProductFormula
+public import TNLean.MPS.MPU.Circuit.Gates.PauliControlObstruction
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.Unitary
 import QICLean.Analysis.Real.EulerAngles
 import QICLean.Circuit.Core.Qudit
 import QICLean.Circuit.Model.UnitaryPlacement
-import QICLean.Circuit.ProductFormula
-import TNLean.MPS.MPU.Circuit.Gates.PauliControlObstruction
 import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Controlled Pauli circuits for orthogonal walks
@@ -23,6 +28,8 @@ swaps move the target along a line and return it to its original site.
 Source: Proposition `prop:orthogonal-walk` in
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody QuantumCircuit
 
@@ -159,7 +166,8 @@ private theorem targetBlock_mem_unitaryGroup {n : ℕ}
   convert targetBlock_one n using 2
   exact funext fun x ↦ mem_unitaryGroup_iff.mp (hT x)
 
-private def targetControlPair {n : ℕ} (k : Fin n) : Fin 2 ↪ Fin (n + 1) where
+/-- The pair of the target wire `k + 1` and the control wire `0`. -/
+def targetControlPair {n : ℕ} (k : Fin n) : Fin 2 ↪ Fin (n + 1) where
   toFun := ![k.succ, 0]
   inj' := by
     intro i j h
@@ -169,10 +177,10 @@ private def targetControlPair {n : ℕ} (k : Fin n) : Fin 2 ↪ Fin (n + 1) wher
     · exact False.elim (Fin.succ_ne_zero k h.symm)
     · rfl
 
-@[simp] private theorem targetControlPair_zero {n : ℕ} (k : Fin n) :
+@[simp] theorem targetControlPair_zero {n : ℕ} (k : Fin n) :
     targetControlPair k 0 = k.succ := rfl
 
-@[simp] private theorem targetControlPair_one {n : ℕ} (k : Fin n) :
+@[simp] theorem targetControlPair_one {n : ℕ} (k : Fin n) :
     targetControlPair k 1 = 0 := rfl
 
 /-- The two-qubit cells joining each control to the first-site target. -/
@@ -750,4 +758,3 @@ theorem orthogonalWalk_circuits {n : ℕ}
     exists_orthogonalWalk_pathCircuit O hO v hv⟩
 
 end MPUPauliControl
-

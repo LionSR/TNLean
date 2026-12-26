@@ -3,7 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Arbitrary.WeightedStates
+module
+
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.WeightedStates
+import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Proportional
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Class weights
@@ -39,6 +48,8 @@ induction on the index set (`exists_modEq_of_pairwise`).
 * De las Cuevas, Cirac, Schuch, Pérez-García, arXiv:1708.00029, Eq. `eq:bdnr`, whose diagonal
   matrices `R_j` are the class weights.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -139,15 +150,11 @@ theorem exists_hasClassWeights (A : MPSTensor d DA) (B : MPSTensor d DB) :
     match u with
     | Sum.inl s => blocksA s
     | Sum.inr t => blocksB t
-  have hirrU : ∀ u, Matrix.IsIrreducibleAction (CU u) := by
-    rintro (s | t)
-    · exact (Kraus.isIrreducibleAction_iff_isIrreducibleFamily _).2 (hIrrA s)
-    · exact (Kraus.isIrreducibleAction_iff_isIrreducibleFamily _).2 (hIrrB t)
-  have hletU : ∀ u, ∃ i, CU u i ≠ 0 := by
-    rintro (s | t)
-    exacts [hletA s, hletB t]
+  have hadmU : ∀ u, IsAdmissible (CU u) := Sum.rec
+    (fun s => ⟨(Kraus.isIrreducibleAction_iff_isIrreducibleFamily _).2 (hIrrA s), hletA s⟩)
+    fun t => ⟨(Kraus.isIrreducibleAction_iff_isIrreducibleFamily _).2 (hIrrB t), hletB t⟩
   obtain ⟨g, dim, R, per, cls, lam, hper, hnonrep, hlam, hmpv, -⟩ :=
-    exists_periodic_class_decomposition CU hirrU hletU
+    exists_periodic_class_decomposition CU hadmU
   exact ⟨g, dim, R, per, _, _, hper, hnonrep,
     hasClassWeights_of_blocks blocksA R hsameA (fun s => cls (Sum.inl s))
       (fun s => lam (Sum.inl s)) (fun s => hlam _) (fun s => hmpv (Sum.inl s)),
@@ -333,12 +340,6 @@ private theorem gcd_lcm_dvd (x y z : ℕ) :
   simp only [Finsupp.inf_apply, Finsupp.sup_apply]
   omega
 
-private theorem modEq_lcm_of_modEq {x y u v : ℕ} (h₁ : x ≡ y [MOD u]) (h₂ : x ≡ y [MOD v]) :
-    x ≡ y [MOD Nat.lcm u v] := by
-  rw [Nat.modEq_iff_dvd] at *
-  rw [Int.natCast_dvd] at *
-  exact Nat.lcm_dvd h₁ h₂
-
 private theorem modEq_gcd_finset_lcm {ι : Type*} (n : ι → ℕ) (m y z : ℕ)
     (T : Finset ι) (h : ∀ i ∈ T, y ≡ z [MOD Nat.gcd (n i) m]) :
     y ≡ z [MOD Nat.gcd (T.lcm n) m] := by
@@ -349,7 +350,7 @@ private theorem modEq_gcd_finset_lcm {ι : Type*} (n : ι → ℕ) (m y z : ℕ)
       rw [Finset.lcm_insert]
       have h1 := h i (Finset.mem_insert_self _ _)
       have h2 := ih fun k hk => h k (Finset.mem_insert_of_mem hk)
-      exact (modEq_lcm_of_modEq h1 h2).of_dvd (gcd_lcm_dvd _ _ _)
+      exact (Nat.modEq_and_modEq_iff_modEq_lcm.1 ⟨h1, h2⟩).of_dvd (gcd_lcm_dvd _ _ _)
 
 /-- The general Chinese remainder theorem: pairwise compatible congruences have a common
 solution. -/
@@ -372,16 +373,6 @@ theorem exists_modEq_of_pairwise {ι : Type*} (S : Finset ι) (n x : ι → ℕ)
       · exact hz₂
       · exact (hz₁.of_dvd (Finset.dvd_lcm hi')).trans (hy i hi')
 
-private theorem pow_eq_pow_iff_modEq_of_isPrimitiveRoot {ζ : ℂ} {M : ℕ}
-    (h : IsPrimitiveRoot ζ M) (hM : 0 < M) {x y : ℕ} : ζ ^ x = ζ ^ y ↔ x ≡ y [MOD M] := by
-  have hmod : ∀ u : ℕ, ζ ^ (u % M) = ζ ^ u := fun u => by
-    conv_rhs => rw [← Nat.div_add_mod u M, pow_add, pow_mul, h.pow_eq_one, one_pow, one_mul]
-  constructor
-  · intro hxy
-    exact h.pow_inj (Nat.mod_lt _ hM) (Nat.mod_lt _ hM) (by rw [hmod, hmod, hxy])
-  · intro hxy
-    rw [← hmod x, ← hmod y, hxy]
-
 /-- Numbers `ρ_j` whose powers agree pairwise at the least common multiples of the exponents `m_j`
 have one `λ ≠ 0` with `λ ^ m_j = ρ_j ^ m_j` for every `j`. -/
 theorem exists_pow_eq_pow_of_pairwise {g : ℕ} (per : Fin g → ℕ) (hper : ∀ j, 0 < per j)
@@ -397,8 +388,12 @@ theorem exists_pow_eq_pow_of_pairwise {g : ℕ} (per : Fin g → ℕ) (hper : �
   have hdM : ∀ j, per j ∣ M := fun j => Finset.dvd_prod_of_mem _ (Finset.mem_univ j)
   have : NeZero M := ⟨hM.ne'⟩
   have hζ := Complex.isPrimitiveRoot_exp M hM.ne'
-  set ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / M) with hζdef
+  set ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / M)
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hM.ne'
+  have hζM : ∀ {x y : ℕ}, ζ ^ x = ζ ^ y ↔ x ≡ y [MOD M] := fun {x y} => by
+    have h := pow_eq_pow_iff_modEq (x := Units.mk0 ζ hζ0) (n := x) (m := y)
+    rwa [← orderOf_units, Units.val_mk0, ← hζ.eq_orderOf, ← Units.val_inj, Units.val_pow_eq_pow_val,
+      Units.val_pow_eq_pow_val, Units.val_mk0] at h
   have hroot : ∀ i j, (ρ i / ρ j) ^ Nat.lcm (per i) (per j) = 1 := fun i j => by
     rw [div_pow, h i j, div_self (pow_ne_zero _ (hρ j))]
   have hex : ∀ j, ∃ x, ζ ^ x = ρ j / ρ j₀ := fun j => by
@@ -413,7 +408,7 @@ theorem exists_pow_eq_pow_of_pairwise {g : ℕ} (per : Fin g → ℕ) (hper : �
     intro i _ j _
     set L := Nat.lcm (per i) (per j) with hLdef
     have hLpos : 0 < L := Nat.lcm_pos (hper i) (hper j)
-    set c := Nat.gcd (M / per i) (M / per j) with hcdef
+    set c := Nat.gcd (M / per i) (M / per j)
     have h1 : per i * c ∣ M := Nat.mul_dvd_of_dvd_div (hdM i) (Nat.gcd_dvd_left _ _)
     have h2 : per j * c ∣ M := Nat.mul_dvd_of_dvd_div (hdM j) (Nat.gcd_dvd_right _ _)
     have h3 : c * L ∣ M := by
@@ -421,7 +416,7 @@ theorem exists_pow_eq_pow_of_pairwise {g : ℕ} (per : Fin g → ℕ) (hper : �
       exact Nat.lcm_dvd h1 h2
     have hquot : ζ ^ (x i * L) = ζ ^ (x j * L) := by
       rw [pow_mul, pow_mul, hx, hx, div_pow, div_pow, h i j]
-    have hmod := (pow_eq_pow_iff_modEq_of_isPrimitiveRoot hζ hM).1 hquot
+    have hmod := hζM.1 hquot
     exact Nat.ModEq.mul_right_cancel' hLpos.ne' (hmod.of_dvd h3)
   obtain ⟨y, hy⟩ := exists_modEq_of_pairwise Finset.univ (fun j => M / per j) x hcompat
   refine ⟨ρ j₀ * ζ ^ y, mul_ne_zero (hρ j₀) (pow_ne_zero _ hζ0), fun j => ?_⟩
@@ -430,7 +425,7 @@ theorem exists_pow_eq_pow_of_pairwise {g : ℕ} (per : Fin g → ℕ) (hper : �
   have h2 : y * per j ≡ x j * per j [MOD M] := by
     have := (hy j (Finset.mem_univ j)).mul_right' (per j)
     rwa [Nat.div_mul_cancel (hdM j)] at this
-  have h3 := (pow_eq_pow_iff_modEq_of_isPrimitiveRoot hζ hM).2 h2
+  have h3 := hζM.2 h2
   rw [mul_pow, h1, mul_pow, ← pow_mul, ← pow_mul, h3]
 
 /-- **A single constant for dependent states.** If every class occurs once in each tensor and the

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveVertexCoordinates
-import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveVertexCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
 
 /-!
 # Endpoint-pair coordinates for virtual PEPS bonds
@@ -23,6 +25,8 @@ the product of virtual entangled pairs, lines 2017–2044.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -176,6 +180,26 @@ private theorem virtualBondProduct_eq_sum_diagonal {E : Type*} [Fintype E] [Deci
       have hp := congrFun h e
       exact (congrArg Prod.fst hp).trans (congrArg Prod.snd hp).symm
     simp [hProduct, hNe]
+
+/-- **Definition by fiducial states.** The coefficient of the state is the contraction of the
+product of the fiducial states `φ_v = ∑ A_v(α, s) |α⟩ ⊗ |s⟩` of the vertices with the product of
+the entangled pairs on the edges, `⟨Φ| (⨂ v, φ_v)`. Every edge has an independent label at each of
+its two end points. Source: CPGSV21, lines 299–309. -/
+theorem stateCoeff_eq_sum_fiducial (A : Tensor Γ d) (σ : V → Fin d) :
+    stateCoeff A σ = ∑ α : VertexVirtualConfig A,
+      virtualBondProduct A.bondDim (vertexVirtualConfigEquivEdgePair A α) *
+        ∏ v, A.component v (α v) (σ v) := by
+  classical
+  have h (α : VertexVirtualConfig A) :
+      virtualBondProduct A.bondDim (vertexVirtualConfigEquivEdgePair A α) =
+        ∑ η : VirtualConfig A, if α = vertexVirtualConfigOfBonds A η then 1 else 0 := by
+    rw [virtualBondProduct_eq_sum_diagonal]
+    refine Finset.sum_congr rfl fun η _ => ?_
+    simp only [← vertexVirtualConfigEquivEdgePair_ofBonds, EmbeddingLike.apply_eq_iff_eq]
+  simp only [h, Finset.sum_mul, ite_mul, one_mul, zero_mul]
+  rw [Finset.sum_comm]
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  rfl
 
 /-- The actual full-region virtual contraction is the product Bell vector
 in endpoint-pair coordinates. No injectivity or positivity assumption is

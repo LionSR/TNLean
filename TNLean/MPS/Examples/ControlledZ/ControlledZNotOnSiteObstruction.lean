@@ -3,11 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.PiKronecker
-import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ClosedFusion
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ClosedFusion
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Non-onsite and no-closed-fusion-embedding obstructions for the controlled-`Z` symmetry
@@ -41,6 +47,8 @@ the physical periodic operators:
 * Fechisin–Bultinck–Cirac, `arXiv:2502.20257`, Section `sec:CZ`, lines 3794–3970.
 * Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563`, `REsubmission.tex`, lines 641–658, 1211–1216.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -326,7 +334,7 @@ theorem isClosed_fusionDataBlockFin {G : Type} [Group G] {d : ℕ}
     fd.W g h * Kraus.reindexPhysical
       (Equiv.prodCongr (blockFinEquiv d L).symm (blockFinEquiv d L).symm)
       ((F.tensor (g * h)).blockOp L) ij * fd.V g h
-  rw [mulTensor_reindexPhysical_prodCongr, mulTensor_blockOp]
+  rw [mulTensor_reindexPhysical_prodCongr, ← MPOTensor.blockOp_mulTensor]
   simp only [Kraus.reindexPhysical, Equiv.prodCongr_apply]
   have hne : (List.ofFn fun k : Fin L ↦
       ((blockFinEquiv d L).symm ij.1 k, (blockFinEquiv d L).symm ij.2 k)) ≠ [] := by

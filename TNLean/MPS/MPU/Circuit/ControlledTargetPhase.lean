@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import TNLean.MPS.MPU.Circuit.ControlledTargetGivens
-import TNLean.MPS.MPU.Circuit.ControlledTargetArctanRange
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetGivens
+public import TNLean.MPS.MPU.Circuit.ControlledTargetArctanRange
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Fixed-width extraction of complex phases
@@ -20,6 +22,8 @@ in chord distance. This implements the argument extraction in
 Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 

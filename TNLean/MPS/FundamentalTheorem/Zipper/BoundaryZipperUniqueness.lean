@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
-import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+module
+
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Multiplicities and zipper uniqueness for exact boundary decompositions
@@ -24,6 +29,8 @@ support. No unitary gauge or ambient completeness is inferred.
   the fusion and action gauge freedoms at lines 415--424 and 595--602.
 * arXiv:1511.08090, `AnyonsPEPS.tex`, lines 164--166 and 181--200.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -98,10 +105,10 @@ theorem multiplicity_eq_of_wordTupleSpanTop [Finite α]
   exact_mod_cast he'
 
 omit [Fintype α] in
-/-- The source's separated injective block assumptions already determine
+/-- Separated normal blocks of positive dimension already determine
 the multiplicities; a simultaneous word span is derived internally.
 Source: GLM23 block assumptions, lines 314--323, and Appendix A. -/
-theorem multiplicity_eq_of_isInjective [Finite α]
+theorem multiplicity_eq_of_isNormal [Finite α]
     {g : ℕ} {dim N M : Fin g → ℕ} {A : ∀ c, MPTensor α (Fin (dim c))}
     {VN : ∀ c, Fin (N c) → Matrix (Fin (dim c)) (Fin DB) ℂ}
     {WN : ∀ c, Fin (N c) → Matrix (Fin DB) (Fin (dim c)) ℂ}
@@ -113,10 +120,11 @@ theorem multiplicity_eq_of_isInjective [Finite α]
     (hM : IsBiorthogonalDecomposition B
       (fun q : (c : Fin g) × Fin (M c) ↦ A q.1)
       (fun q ↦ VM q.1 q.2) (fun q ↦ WM q.1 q.2))
-    (hInj : ∀ c, Kraus.IsInjective (A c)) (hD : ∀ c, 0 < dim c)
+    (hNormal : ∀ c, Kraus.IsNormal (A c)) (hD : ∀ c, 0 < dim c)
     (hne : BlocksNotGaugePhaseEquiv A) : N = M := by
   have := Fintype.ofFinite α
-  obtain ⟨L, hL, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isInjective hInj hD hne
+  obtain ⟨L, hL, hSpan⟩ :=
+    exists_positive_wordTupleSpanTop_of_isNormal hNormal hD hne
   exact hN.multiplicity_eq_of_wordTupleSpanTop hM hD hL hSpan
 
 end MPSTensor.IsBiorthogonalDecomposition
@@ -171,9 +179,9 @@ namespace IsBiorthogonalDecomposition
 
 /-- Exact boundary decompositions with the same multiplicities differ by the
 unique existing zipper gauge on the letter support. All block-separation
-premises are derived from the source's injectivity and scalar-gauge exclusion.
+premises are derived from normality and scalar-gauge exclusion.
 Source: GLM23, fusion and action gauge freedoms at lines 415--424 and 595--602. -/
-theorem exists_unique_multiplicityGauge_of_isInjective
+theorem exists_unique_multiplicityGauge_of_isNormal
     {α : Type*} [Finite α] {DB g : ℕ} {dim N : Fin g → ℕ} {B : MPTensor α (Fin DB)}
     {A : ∀ c, MPTensor α (Fin (dim c))}
     {V V' : ∀ c, Fin (N c) → Matrix (Fin (dim c)) (Fin DB) ℂ}
@@ -184,7 +192,7 @@ theorem exists_unique_multiplicityGauge_of_isInjective
     (h' : IsBiorthogonalDecomposition B
       (fun q : (c : Fin g) × Fin (N c) ↦ A q.1)
       (fun q ↦ V' q.1 q.2) (fun q ↦ W' q.1 q.2))
-    (hInj : ∀ c, Kraus.IsInjective (A c)) (hD : ∀ c, 0 < dim c)
+    (hNormal : ∀ c, Kraus.IsNormal (A c)) (hD : ∀ c, 0 < dim c)
     (hne : BlocksNotGaugePhaseEquiv A) :
     ∃! Y : ∀ c, GL (Fin (N c)) ℂ,
       (∀ c μ i, V' c μ * B i =
@@ -192,9 +200,10 @@ theorem exists_unique_multiplicityGauge_of_isInjective
       (∀ c κ i, B i * W' c κ =
         ∑ ν, (↑(Y c)⁻¹ : Matrix (Fin (N c)) (Fin (N c)) ℂ) ν κ • (B i * W c ν)) := by
   have := Fintype.ofFinite α
-  obtain ⟨L, _, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isInjective hInj hD hne
+  obtain ⟨L, _, hSpan⟩ :=
+    exists_positive_wordTupleSpanTop_of_isNormal hNormal hD hne
   exact h.toZipperDecomposition.exists_unique_multiplicityGauge h'.toZipperDecomposition
-    (fun c ↦ (hInj c).isNormal) hD (not_isGaugeRelated_of_wordTupleSpanTop hSpan hD)
+    hNormal hD (not_isGaugeRelated_of_wordTupleSpanTop hSpan hD)
 
 end IsBiorthogonalDecomposition
 

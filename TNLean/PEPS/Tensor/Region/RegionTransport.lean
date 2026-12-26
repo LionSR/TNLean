@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Finset.Image
-import TNLean.PEPS.Tensor.Network.IsoTransport
-import TNLean.PEPS.Tensor.Region.RegionBlock
+module
+
+public import TNLean.PEPS.Tensor.Network.IsoTransport
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import Mathlib.Tactic.Linter.Style
+import Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 /-!
 # Transport of blocked-region injectivity along a graph isomorphism
@@ -29,10 +34,12 @@ a datum for the *same* tensor at the translated edge
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -188,7 +195,7 @@ boundary and physical configurations, equals the blocked-region weight of `A` ov
 The open boundary legs reindex by the edge action, the contracted virtual configurations by
 `vcEquiv`, and the vertex product by `φ`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedWeight_transport (A : Tensor G d) (φ : G ≃g G') (R : Finset V)
     (bdry : RegionBoundaryConfig (G := G) A R)
@@ -249,7 +256,7 @@ injective for `A.transport φ`.  The blocked weight family transports by reindex
 configurations and the physical legs, and linear independence is invariant under such
 relabelling.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedTensorInjective_transport (A : Tensor G d) (φ : G ≃g G') (R : Finset V) :
     RegionBlockedTensorInjective (G := G') (A.transport φ) (Region.map φ R) ↔

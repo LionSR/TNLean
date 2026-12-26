@@ -3,9 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # The capped-gap estimates in the printed large-gap form
@@ -34,6 +42,8 @@ remainder; the printed improvement with a single factor `r` is not proved in
 the frustrated regime. Documented in
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 
@@ -87,15 +97,7 @@ theorem exists_physical_dg_interval_normalized_approximation_uncapped :
       let g := min gamma 1
       let u : ℝ := 1 + Real.log (q : ℝ) + Real.log (1 / g)
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-      let e := Tm.trans (Submodule.euclideanTensorEquiv (J → Fin q) ({v // v ∉ J} → Fin q)).symm
+      let e := Entropy.regionConfigurationSplit q J
       max gamma 1 ≤ 1 + Real.log (Module.finrank ℂ G : ℝ) / Real.log q ∧
       ∀ delta : ℝ, 0 < delta → delta ≤ 1 →
       let a := 16 + Real.log (1 / g) + Real.log (1 / delta)
@@ -110,7 +112,7 @@ theorem exists_physical_dg_interval_normalized_approximation_uncapped :
   obtain ⟨K, hK, hfixed⟩ := exists_physical_dg_interval_normalized_approximation
   refine ⟨K, hK, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap
-    G g u J beta tau U Phi Tm e
+    G g u J e
   have hq : 2 ≤ q :=
     hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
   have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))

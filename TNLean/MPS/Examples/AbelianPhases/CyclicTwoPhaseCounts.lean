@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierSectors
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicTwo
+public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+public import QICLean.Algebra.Cohomology.CocycleRestriction
 import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
-import TNLean.MPS.Examples.KramersWannier.KramersWannierSectors
-import QICLean.Algebra.Cohomology.CocycleRestriction
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicClass
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicTwo
-import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 
 /-!
 # Abelian MPO phases, `ℤ₂` exact phase counts, and the transverse-field Ising model
@@ -39,6 +41,8 @@ bijection on every admissible subgroup fiber, and the complete GLM23 §6.1.1 ana
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1.1
 (`Papers/2203.12563/REsubmission.tex`, lines 1819–1843).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -97,9 +101,11 @@ def abelianMPOPhase_equiv_of_H3π_eq {G : Type} [CommGroup G] {ω₁ ω₂ : G �
       groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
         (groupCohomology.cocyclesOfIsMulCocycle₃ h₂)) :
     AbelianMPOPhase G ω₁ ≃ AbelianMPOPhase G ω₂ where
-  toFun p := ⟨⟨p.1.val, (isMulCoboundary₃_comap_iff_of_H3π_eq h₁ h₂ heq p.1.val).mp p.1.property⟩,
+  toFun p := ⟨⟨p.1.val, by
+      exact (isMulCoboundary₃_comap_iff_of_H3π_eq h₁ h₂ heq p.1.val).mp p.1.property⟩,
     p.2⟩
-  invFun p := ⟨⟨p.1.val, (isMulCoboundary₃_comap_iff_of_H3π_eq h₁ h₂ heq p.1.val).mpr p.1.property⟩,
+  invFun p := ⟨⟨p.1.val, by
+      exact (isMulCoboundary₃_comap_iff_of_H3π_eq h₁ h₂ heq p.1.val).mpr p.1.property⟩,
     p.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -192,80 +198,41 @@ Source: GLM23, `arXiv:2203.12563v3`, §6.1.1 (`REsubmission.tex`, lines 1819–1
 theorem natCard_abelianMPOPhase_cyclicTwoCocycle (p : Fin 2) :
     Nat.card (AbelianMPOPhase (Multiplicative (ZMod 2)) (cyclicTwoCocycle p)) =
       if p = 0 then 2 else 1 := by
-  classical
-  have hH2 : ∀ H : Subgroup (Multiplicative (ZMod 2)),
-      Subsingleton (groupCohomology.H2 (Rep.ofMulDistribMulAction H ℂˣ)) := fun H ↦ by
-    refine subsingleton_H2_of_card_le_two ?_
-    have hle : Nat.card H ≤ Nat.card (Multiplicative (ZMod 2)) :=
-      Nat.card_le_card_of_injective H.subtype Subtype.val_injective
-    have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-      rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-    omega
-  have hbot : groupCohomology.IsMulCoboundary₃
-      (cyclicTwoCocycle p ∘
-        Prod.map (⊥ : Subgroup (Multiplicative (ZMod 2))).subtype
-          (Prod.map (⊥ : Subgroup (Multiplicative (ZMod 2))).subtype
-            (⊥ : Subgroup (Multiplicative (ZMod 2))).subtype)) := by
-    have he : cyclicTwoCocycle p ∘
-        Prod.map (⊥ : Subgroup (Multiplicative (ZMod 2))).subtype
-          (Prod.map (⊥ : Subgroup (Multiplicative (ZMod 2))).subtype
-            (⊥ : Subgroup (Multiplicative (ZMod 2))).subtype) = 1 := by
-      funext ⟨a, b, c⟩
+  -- Every fiber `H²(H, ℂˣ)` is trivial, so the admissible subgroups are counted.
+  have hH2 (H : Subgroup (Multiplicative (ZMod 2))) :
+      Subsingleton (groupCohomology.H2 (Rep.ofMulDistribMulAction H ℂˣ)) :=
+    subsingleton_H2_of_card_le_two <|
+      (Nat.card_le_card_of_injective H.subtype Subtype.val_injective).trans (by simp)
+  have (H : { H : Subgroup (Multiplicative (ZMod 2)) // groupCohomology.IsMulCoboundary₃
+      (cyclicTwoCocycle p ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype)) }) :
+      Unique (groupCohomology.H2 (Rep.ofMulDistribMulAction H.val ℂˣ)) :=
+    @Unique.mk' _ ⟨0⟩ (hH2 H.val)
+  rw [AbelianMPOPhase, Nat.card_congr (Equiv.sigmaUnique _ _)]
+  -- The restriction of a cocycle on which it is identically one is a coboundary.
+  have hone (H : Subgroup (Multiplicative (ZMod 2)))
+      (h : cyclicTwoCocycle p ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype) = 1) :
+      groupCohomology.IsMulCoboundary₃
+        (cyclicTwoCocycle p ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype)) := by
+    rw [h]
+    simpa only [div_self'] using isMulCoboundary₃_div_self (1 : H × H × H → ℂˣ)
+  rcases fin2_cases p with rfl | rfl
+  · rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun H ↦ hone H <| by
+      funext ⟨a, b, c⟩; simp [cyclicTwoCocycle_zero])]
+    have hne : (⊥ : Subgroup (Multiplicative (ZMod 2))) ≠ ⊤ := bot_ne_top
+    exact Nat.card_eq_two_iff.mpr ⟨⊥, ⊤, hne, Set.eq_univ_of_forall
+      subgroup_cyclicTwo_eq_bot_or_top⟩
+  · refine Nat.card_eq_one_iff_exists.mpr ⟨⟨⊥, hone ⊥ ?_⟩, fun ⟨H, hH⟩ ↦ Subtype.ext ?_⟩
+    · funext ⟨a, b, c⟩
       have ha : (a : Multiplicative (ZMod 2)) = 1 := a.property
       simp [ha, cyclicTwoCocycle, show (1 : Multiplicative (ZMod 2)) ≠ s₂ by decide]
-    rw [he]; simpa only [div_self'] using
-      isMulCoboundary₃_div_self (1 : (⊥ : Subgroup (Multiplicative (ZMod 2))) × _ × _ → ℂˣ)
-  rcases fin2_cases p with rfl | rfl
-  · have htop : groupCohomology.IsMulCoboundary₃
-        (cyclicTwoCocycle 0 ∘
-          Prod.map (⊤ : Subgroup (Multiplicative (ZMod 2))).subtype
-            (Prod.map (⊤ : Subgroup (Multiplicative (ZMod 2))).subtype
-              (⊤ : Subgroup (Multiplicative (ZMod 2))).subtype)) := by
-      have he : cyclicTwoCocycle 0 ∘
-          Prod.map (⊤ : Subgroup (Multiplicative (ZMod 2))).subtype
-            (Prod.map (⊤ : Subgroup (Multiplicative (ZMod 2))).subtype
-              (⊤ : Subgroup (Multiplicative (ZMod 2))).subtype) = 1 := by
-        funext ⟨a, b, c⟩; simp [cyclicTwoCocycle_zero]
-      rw [he]; simpa only [div_self'] using
-        isMulCoboundary₃_div_self (1 : (⊤ : Subgroup (Multiplicative (ZMod 2))) × _ × _ → ℂˣ)
-    have hne : (⊤ : Subgroup (Multiplicative (ZMod 2))) ≠ ⊥ := by
-      intro heq
-      have hmem : s₂ ∈ (⊥ : Subgroup (Multiplicative (ZMod 2))) := heq ▸ Subgroup.mem_top s₂
-      exact absurd (Subgroup.mem_bot.mp hmem) (by decide)
-    let e : AbelianMPOPhase (Multiplicative (ZMod 2)) (cyclicTwoCocycle 0) ≃ Fin 2 :=
-      { toFun := fun q ↦ if q.1.val = ⊥ then 0 else 1
-        invFun := fun i ↦ if i = 0 then ⟨⟨⊥, hbot⟩, 0⟩ else ⟨⟨⊤, htop⟩, 0⟩
-        left_inv := fun ⟨⟨H, hH⟩, α⟩ ↦ by
-          rcases subgroup_cyclicTwo_eq_bot_or_top H with rfl | rfl
-          · have := hH2 ⊥
-            simp only [↓reduceIte]
-            exact Sigma.ext (Subtype.ext rfl) (heq_of_eq (Subsingleton.elim 0 α))
-          · have := hH2 ⊤
-            simp only [hne, ↓reduceIte, one_ne_zero]
-            exact Sigma.ext (Subtype.ext rfl) (heq_of_eq (Subsingleton.elim 0 α))
-        right_inv := fun i ↦ by
-          rcases fin2_cases i with rfl | rfl <;> simp [hne] }
-    rw [Nat.card_congr e]; simp
-  · have hnot_top : ¬ groupCohomology.IsMulCoboundary₃
-        (cyclicTwoCocycle 1 ∘
-          Prod.map (⊤ : Subgroup (Multiplicative (ZMod 2))).subtype
-            (Prod.map (⊤ : Subgroup (Multiplicative (ZMod 2))).subtype
-              (⊤ : Subgroup (Multiplicative (ZMod 2))).subtype)) := by
-      intro hc
-      have h1 : groupCohomology.IsMulCoboundary₃ (cyclicTwoCocycle 1) := by
-        convert isMulCoboundary₃_comap hc Subgroup.topEquiv.symm.toMonoidHom using 1
-        funext ⟨a, b, c⟩; rfl
+    · refine (subgroup_cyclicTwo_eq_bot_or_top H).resolve_right ?_
+      rintro rfl
+      have h1 : groupCohomology.IsMulCoboundary₃ (cyclicTwoCocycle 1) :=
+        isMulCoboundary₃_comap hH
+          (Subgroup.topEquiv (G := Multiplicative (ZMod 2))).symm.toMonoidHom
       have hsig := (isMulCoboundary₃_iff_sigma_generator_eq_one
         (cyclicTwoCocycle_isNormalized₃ 1)).mp h1
       simp [ScalarCohomology.sigma, cyclicTwoCocycle, show s₂⁻¹ = s₂ by decide] at hsig
-    have huniq : Unique (AbelianMPOPhase (Multiplicative (ZMod 2)) (cyclicTwoCocycle 1)) :=
-      { default := ⟨⟨⊥, hbot⟩, 0⟩
-        uniq := fun ⟨⟨H, hH⟩, α⟩ ↦ by
-          rcases subgroup_cyclicTwo_eq_bot_or_top H with rfl | rfl
-          · have := hH2 ⊥
-            exact Sigma.ext (Subtype.ext rfl) (heq_of_eq (Subsingleton.elim α 0))
-          · exact (hnot_top hH).elim }
-    simp
 
 open scoped Classical in
 /-- **Exact `ℤ₂` MPO phase count for an arbitrary 3-cocycle `ω`:** `2` phases if `[ω] = 0` in

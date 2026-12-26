@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.SystemUpdate
-import TNLean.PEPS.Approximation.EncodedFrame
+module
+
+public import QICLean.ManyBody.Sites.SystemUpdate
+public import TNLean.PEPS.Approximation.EncodedFrame
 
 /-!
 # Tag registers of holes
@@ -32,6 +34,8 @@ point for every other hole.
 * Polynomial-PEPS manuscript (September 24, 2026), Definition 6.1 `def:frame`,
   `05-frames.tex`, lines 71–82.
 -/
+
+@[expose] public section
 
 noncomputable section
 

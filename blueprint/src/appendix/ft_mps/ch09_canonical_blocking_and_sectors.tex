@@ -1,4 +1,13 @@
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{A_j,B_k,\widetilde B_k}{mps, blue, bond[blue]}             % the blocks
+    \tndeclare{C,C_k}{mps, blue, bond[blue]}
+    \tndeclare{M}{mps, gray}                                              % a weighted direct sum of blocks
+    \tndeclare{V,V_k,E_k}{matrix, taper-right, right[blue]}               % isometries, from a block to the bond of A
+    \tndeclare{V^\dagger,V_k^\dagger,E_k^\dagger}{matrix, taper-left, left[blue]}
+\end{tntensors}
 \section{Blocking identities and primitive stability}
 \label{sec:app_canonical_blocking}
 
@@ -14,7 +23,12 @@ of each weight: for nonzero weights $(\mu_k)$ and blocks $(B_k)$,
     \bigoplus_k\mu_k^{\,p}B_k^{[p]},
     \label{eq:canonical_block_weight_power}
 \end{align}
-where $\sim$ is equality of MPV families. When two block families are reblocked
+where $\sim$ is equality of MPV families: with $M=\bigoplus_k\mu_kB_k$, for every number $N$ of blocked sites,
+\begin{tnmath}
+    \[ \tn[trace]{ M^{[p]} : up[heavy] & \cdots & M^{[p]} : up[heavy] }
+        = \sum_k(\mu_k^{\,p})^N\,\tn[trace]{ B_k^{[p]} : up[heavy] & \cdots & B_k^{[p]} : up[heavy] } \]
+\end{tnmath}
+When two block families are reblocked
 to a common length $p=m_ke_k$, the $p$-blocked alphabet is identified with the
 $e_k$-fold tensor power of the $m_k$-blocked alphabet, so each sector reblocked
 through its own period agrees with the directly $p$-blocked block.
@@ -25,14 +39,15 @@ through its own period agrees with the directly $p$-blocked block.
     \leanok
     \uses{def:blocked_tensor}
     Let $(B_k)_{k=1}^r$ be a finite family of positive-bond-dimension MPS
-    tensors, each admitting a blocking period $p_k$ making its transfer map
-    primitive. Then $p=\lcm(p_1,\ldots,p_r)$ is a common
-    period: $\E_{B_k^{[p]}}$ is primitive for every~$k$.
+    tensors, each admitting a blocking length $p_k\ge1$ for which
+    $\E_{B_k^{[p_k]}}$ is primitive. Then there is one length $p\ge1$ such that
+    $\E_{B_k^{[p]}}$ is primitive for every~$k$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each $p_k$ divides $p$, so primitivity of $\E_{B_k^{[p_k]}}$ carries over
-    to $\E_{B_k^{[p]}}$ via the divisibility identity for transfer-map powers.
+    Let $p=\lcm(p_1,\ldots,p_r)$. Each $p_k$ divides $p$, so primitivity of
+    $\E_{B_k^{[p_k]}}$ carries over to $\E_{B_k^{[p]}}$ via the divisibility
+    identity for transfer-map powers.
 \end{proof}
 
 \begin{lemma}[Common primitive blocking for irreducible left-canonical blocks]%
@@ -58,30 +73,22 @@ through its own period agrees with the directly $p$-blocked block.
     \lean{MPSTensor.transferMap_block_quasi_idempotent}
     \leanok
     \uses{def:blocked_tensor,def:transfer_map}
-    Let $A$ be an MPS tensor and let $c\in\C$. If
-    \begin{align}
-        \E_A^2 & =c\E_A,
-        \notag
-    \end{align}
-    then, for every integer $L\geq0$,
-    \begin{align}
-        \E_{A^{[L]}}^2 & =c^L\E_{A^{[L]}}.
-        \notag
-    \end{align}
+    Let $A$ be an MPS tensor and let $c\in\C$. If $\E_A^2=c\E_A$, then
+    $\E_{A^{[L]}}^2=c^L\E_{A^{[L]}}$ for every integer $L\geq0$:
+    \begin{tnmath}
+        \[ \tn{ A & A \\ \bar A & \bar A } = c\;\tn{ A \\ \bar A } \qquad\Longrightarrow\qquad
+            \tn[physical[heavy]]{ A^{[L]} & A^{[L]} \\ \bar A^{[L]} & \bar A^{[L]} } = c^L\;\tn[physical[heavy]]{ A^{[L]} \\ \bar A^{[L]} } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:blocked_transfer_map}
     The transfer map of $A^{[L]}$ is $\E_A^L$
-    (Lemma~\ref{thm:blocked_transfer_map}). Therefore
-    \begin{align}
-        (\E_A^L)^2
-         & =(\E_A^2)^L
-        =(c\E_A)^L
-        =c^L\E_A^L,
-        \notag
-    \end{align}
-    which is the required identity.
+    (Lemma~\ref{thm:blocked_transfer_map}). The $2L$ columns of its square are $L$ pairs, and each pair gives a factor~$c$:
+    \begin{tnmath}
+        \[ (\E_A^L)^2 = \tn{ A & A & \cdots & A & A \\ \bar A & \bar A & \cdots & \bar A & \bar A \\ 2L : brace, below \on (1,2)..(5,2) }
+            = c^L\;\tn{ A & \cdots & A \\ \bar A & \cdots & \bar A \\ L : brace, below \on (1,2)..(3,2) } = c^L\E_A^L \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Adjoint primitivity equivalence]%
@@ -123,17 +130,21 @@ through its own period agrees with the directly $p$-blocked block.
     \lean{Kraus.IsTP.block}
     \leanok
     \uses{def:blocked_tensor}
-    If a finite matrix family satisfies
-    \begin{align}
-        \sum_i (A^i)^\dagger A^i & =\Id,
-        \notag
-    \end{align}
-    then every blocked family satisfies the same identity.
+    If a finite matrix family satisfies $\sum_i (A^i)^\dagger A^i=\Id$,
+    then every blocked family satisfies the same identity:
+    \begin{tnmath}
+        \[ \tn{ ( & A \\ & \bar A } = \tn{ ( } \qquad\Longrightarrow\qquad
+            \tn[physical[heavy]]{ ( & A^{[L]} \\ & \bar A^{[L]} } = \tn{ ( } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding the blocked matrices as products indexed by words and summing one
-    letter at a time telescope the inner sums to the identity.
+    Expand the blocked matrices as products indexed by words. The sum over one
+    letter at a time, the first one first, leaves the identity:
+    \begin{tnmath}
+        \[ \tn{ ( & A & A & \cdots & A \\ & \bar A & \bar A & \cdots & \bar A } = \tn{ ( & A & \cdots & A \\ & \bar A & \cdots & \bar A }
+            = \cdots = \tn{ ( & A \\ & \bar A } = \tn{ ( } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Irreducibility from a faithful fixed point]
@@ -156,7 +167,11 @@ through its own period agrees with the directly $p$-blocked block.
     \lean{Kraus.transferMap_block}
     \leanok
     \uses{def:blocked_tensor,def:transfer_map}
-    For every tensor $A$ and every $L$, $\E_{A^{[L]}}=\E_A^{\,L}$.
+    For every tensor $A$ and every $L$, $\E_{A^{[L]}}=\E_A^{\,L}$:
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ A^{[L]} & X) \\ \bar A^{[L]} & }
+            = \tn{ A & A & \cdots & A & X) \\ \bar A & \bar A & \cdots & \bar A & \\ L : brace, below \on (1,2)..(4,2) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -172,24 +187,30 @@ through its own period agrees with the directly $p$-blocked block.
     \lean{Kraus.HasComplementaryFixedPointGap.posDef_of_isIrreducibleFamily}
     \lean{Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM}
     \leanok
-    \uses{def:blocked_tensor,def:irreducible_tensor,def:primitive_mps,thm:left_canonical_blocking,thm:channel_posdef_fixed_point_unique_irreducible,thm:transfer_channel}
-    Let $A$ be left-canonical, tensor-irreducible, and have primitive transfer
-    map. Then $A$ has primitive fixed-point data $(\rho,P_\rho,N)$ with
-    $\rho>0$ and $N^n\to0$. For every blocking length~$P$, the tensor
-    $A^{[P]}$ is left-canonical, its transfer map is $\E_A^P$, and $\rho$ is
-    fixed by this blocked map. For every $n\ge1$,
+    \uses{def:blocked_tensor, def:irreducible_tensor, def:primitive_mps,
+        thm:left_canonical_blocking, thm:channel_posdef_fixed_point_unique_irreducible}
+    Let $A$ have positive bond dimension, be left-canonical and
+    tensor-irreducible, and have primitive transfer map. Then $A$ has primitive
+    fixed-point data $(\rho,P_\rho,N)$ with $\rho>0$ and $N^n\to0$. For every
+    blocking length~$P$, the tensor $A^{[P]}$ is left-canonical, its transfer
+    map is $\E_A^P$, and $\rho$ is fixed by this blocked map. For every $n\ge1$,
     \begin{align}
         \E_A^n
          & =P_\rho+N^n.
         \label{eq:canonical_primitive_fixed_point_power}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A \\ n : brace, below \on (1,2)..(4,2) }
+            = \frac{1}{\tr(\rho)}\;\tn{ \rho) & ( \\ & } + N^n \]
+    \end{tnmath}
     Finally, a channel with a positive-definite fixed point whose positive
     semidefinite fixed points are all proportional is irreducible as a map;
     irreducibility of a transfer map implies tensor irreducibility.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:primitive_mps,thm:left_canonical_blocking,thm:channel_posdef_fixed_point_unique_irreducible,thm:transfer_channel,thm:blocked_transfer_map}
+    \uses{def:primitive_mps, thm:left_canonical_blocking,
+        thm:channel_posdef_fixed_point_unique_irreducible, thm:blocked_transfer_map}
     Peripheral primitivity, tensor irreducibility, and left-canonical
     normalization first give primitive fixed-point data, and tensor
     irreducibility makes its positive semidefinite fixed point positive
@@ -207,27 +228,26 @@ through its own period agrees with the directly $p$-blocked block.
     \label{thm:blocked_irreducible_tp_primitive}
     \lean{Kraus.isIrreducibleFamily_block_of_tp_primitive_irr}
     \leanok
-    \uses{def:blocked_tensor,def:irreducible_tensor,def:primitive_mps,lem:blocked_irreducibility_direct_support,thm:transfer_channel}
+    \uses{def:blocked_tensor, def:irreducible_tensor, def:primitive_mps,
+        lem:blocked_irreducibility_direct_support}
     Let $A$ be left-canonical, irreducible, primitive, of positive bond
     dimension. For every $P>0$, the blocked tensor $A^{[P]}$ is irreducible:
     there is no orthogonal projection $Q$ with $Q\neq0$, $Q\neq\Id$ such that
-    $(\Id-Q)(A^{[P]})^\alpha Q=0$ for every $P$-blocked index $\alpha$.
+    $(\Id-Q)(A^{[P]})^\alpha Q=0$ for every $P$-blocked index $\alpha$. With $Q^\perp=\Id-Q$,
+    \begin{tnmath}
+        \[ \tn{ Q^\perp & A^{[P]} : up[heavy] & Q } = 0 \qquad\Longrightarrow\qquad Q=0 \ \text{ or }\ Q=\Id. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:primitive_mps,lem:blocked_irreducibility_direct_support,thm:transfer_channel}
+    \uses{def:primitive_mps, lem:blocked_irreducibility_direct_support}
     Lemma~\ref{lem:blocked_irreducibility_direct_support} gives primitive
     fixed-point data with $\rho>0$. In particular, if
     $P_\rho(X)=\tr(X)\rho/\tr(\rho)$ and $N:=\E_A-P_\rho$, the primitive
     fixed-point decomposition gives
-    \begin{align}
-        \E_A
-         & =P_\rho+N,
-        \notag               \\
-        N^n
-         & \longrightarrow0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \E_A = \tn{ A \\ \bar A } = \frac{1}{\tr(\rho)}\;\tn{ \rho) & ( \\ & } + N, \qquad\qquad N^n \longrightarrow 0. \]
+    \end{tnmath}
 
     The blocked transfer map is the corresponding positive power:
     \begin{align}
@@ -248,18 +268,16 @@ through its own period agrees with the directly $p$-blocked block.
     satisfy $\tr(\sigma')=0$, so $P_\rho(\sigma')=0$, while
     $\E_A^P(\sigma')=\sigma'$. Since the fixed-point projection and the
     complement annihilate one another, iteration gives, for every $k\ge1$,
-    \begin{align}
-        \sigma'
-         & =\E_A^{Pk}(\sigma')
-        =N^{Pk}(\sigma').
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \sigma' = \tn{ A & A & \cdots & A & \sigma') \\ \bar A & \bar A & \cdots & \bar A & \\ Pk : brace, below \on (1,2)..(4,2) }
+            = N^{Pk}(\sigma'). \]
+    \end{tnmath}
     But $N^{Pk}(\sigma')\to0$ as $k\to\infty$, hence $\sigma'=0$. Thus every
     positive semidefinite fixed point of the blocked map is proportional to
     $\rho$.
 
     Blocking preserves the left-canonical identity, so
-    Theorem~\ref{thm:transfer_channel} makes the blocked transfer map a channel.
+    Theorem~\cite[``Transfer map is a channel'']{QICLean2026Blueprint} makes the blocked transfer map a channel.
     Its positive-definite fixed point and the uniqueness just proved imply map
     irreducibility by
     Lemma~\ref{lem:blocked_irreducibility_direct_support}. The final implication
@@ -273,14 +291,11 @@ through its own period agrees with the directly $p$-blocked block.
     \uses{def:blocked_tensor,thm:blocked_irreducible_tp_primitive}
     Let $A$ have positive bond dimension and be trace-preserving, primitive,
     and tensor-irreducible. For every $k>0$,
-    \begin{align}
-        \sum_\alpha((A^{[k]})^\alpha)^\dagger(A^{[k]})^\alpha
-         & =\Id,
-        \notag     \\
-        \sigma_\partial(\E_{A^{[k]}})
-         & =\{1\},
-        \label{eq:canonical_extra_blocking}
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_\alpha((A^{[k]})^\alpha)^\dagger(A^{[k]})^\alpha
+            = \tn[physical[heavy]]{ ( & A^{[k]} \\ & \bar A^{[k]} } = \tn{ ( } = \Id, \qquad\qquad
+            \sigma_\partial(\E_{A^{[k]}}) = \{1\}, \]
+    \end{tnmath}
     and $A^{[k]}$ is tensor-irreducible. This $k$ is a later common-refinement
     or injectivity length, distinct from the period-removal length that
     produced the sector block.
@@ -305,8 +320,16 @@ through its own period agrees with the directly $p$-blocked block.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each block of a product of $p$ letters is the corresponding product
-    of $p$ letters in that block, times $\mu_k^p$. The same identity
+    Let $M=\bigoplus_k\mu_kB_k$, and let $E_k$ be the inclusion of the $k$-th summand. Each block of a product of $p$ letters
+    is the corresponding product of $p$ letters in that block, times $\mu_k^p$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ M^{[p]} : up[heavy] } & = \tn{ M & M & \cdots & M \\ p : brace, below \on (1,1)..(4,1) }
+                = \sum_k\mu_k^{\,p}\;\tn{ E_k & B_k & B_k & \cdots & B_k & E_k^\dagger \\ p : brace, below \on (2,1)..(5,1) } \\
+             & = \sum_k\mu_k^{\,p}\;\tn{ E_k & B_k^{[p]} : up[heavy] & E_k^\dagger }
+        \end{align*}
+    \end{tnmath}
+    Since $E_k^\dagger E_l=\delta_{kl}\Id$, the same identity
     holds on taking the trace of any product of blocked letters.
 \end{proof}
 
@@ -321,14 +344,18 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{proof}\leanok
     \uses{lem:mpv_block,thm:mpv_decomposition}
-    For a blocked configuration $\sigma$ of length $N$ with unblocked
-    configuration $\sigma'$ of length $pN$,
-    \begin{align}
-        V^{(N)}\bigl(A^{[p]}\bigr)_\sigma
-         & =V^{(pN)}(A)_{\sigma'}
-        =\sum_k\mu_k^{pN}V^{(pN)}(B_k)_{\sigma'}
-        =\sum_k\bigl(\mu_k^p\bigr)^NV^{(N)}\bigl(B_k^{[p]}\bigr)_\sigma. \notag
-    \end{align}
+    A blocked configuration $\sigma$ of length $N$ is an unblocked
+    configuration $\sigma'$ of length $pN$, so
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ A^{[p]} : up[heavy] & \cdots & A^{[p]} : up[heavy] \\ N : brace, above \on (1,1)..(3,1) }
+             & = \tn[trace]{ A & A & \cdots & A \\ pN : brace, above \on (1,1)..(4,1) }
+                = \sum_k\mu_k^{pN}\,\tn[trace]{ B_k & B_k & \cdots & B_k \\ pN : brace, above \on (1,1)..(4,1) } \\
+             & = \sum_k\bigl(\mu_k^p\bigr)^N\,\tn[trace]{ B_k^{[p]} : up[heavy] & \cdots & B_k^{[p]} : up[heavy] \\ N : brace, above \on (1,1)..(3,1) }
+        \end{align*}
+    \end{tnmath}
+    that is,
+    $V^{(N)}\bigl(A^{[p]}\bigr)_\sigma=V^{(pN)}(A)_{\sigma'}=\sum_k\bigl(\mu_k^p\bigr)^NV^{(N)}\bigl(B_k^{[p]}\bigr)_\sigma$.
 \end{proof}
 
 \begin{lemma}[Positive-length equality survives blocking]%
@@ -341,7 +368,15 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{proof}\leanok
     A coefficient at positive blocked length $N$ is a coefficient of the
-    original tensor at length $pN$, which is positive.
+    original tensor at length $pN$, which is positive:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ A^{[p]} : up[heavy] & \cdots & A^{[p]} : up[heavy] \\ N : brace, above \on (1,1)..(3,1) }
+             & = \tn[trace]{ A & A & \cdots & A \\ pN : brace, above \on (1,1)..(4,1) } \\
+             & = \tn[trace]{ B & B & \cdots & B \\ pN : brace, above \on (1,1)..(4,1) }
+                = \tn[trace]{ B^{[p]} : up[heavy] & \cdots & B^{[p]} : up[heavy] \\ N : brace, above \on (1,1)..(3,1) }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Eventual nonzero proportionality survives blocking]%
@@ -353,10 +388,17 @@ through its own period agrees with the directly $p$-blocked block.
 \end{lemma}
 
 \begin{proof}\leanok
-    If proportionality holds from length $N_0$ onward, a blocked chain of length
-    $N\ge N_0$ expands to an original chain of length $Np\ge N_0$, where the
-    original proportionality scalar at length $Np$ relates the blocked MPV
-    coefficients.
+    If proportionality holds from length $N_0$ onward, with scalars $c_N\neq0$, a blocked chain of length
+    $N\ge N_0$ expands to an original chain of length $Np\ge N_0$, and
+    $c_{Np}$ relates the blocked MPV coefficients:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ A^{[p]} : up[heavy] & \cdots & A^{[p]} : up[heavy] \\ N : brace, above \on (1,1)..(3,1) }
+             & = \tn[trace]{ A & A & \cdots & A \\ Np : brace, above \on (1,1)..(4,1) } \\
+             & = c_{Np}\,\tn[trace]{ B & B & \cdots & B \\ Np : brace, above \on (1,1)..(4,1) }
+                = c_{Np}\,\tn[trace]{ B^{[p]} : up[heavy] & \cdots & B^{[p]} : up[heavy] \\ N : brace, above \on (1,1)..(3,1) }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Positive-length blocking of a weighted block sum]%
@@ -366,7 +408,11 @@ through its own period agrees with the directly $p$-blocked block.
     If $A$ and $\bigoplus_k\mu_kB_k$ have the same MPV coefficients at every
     positive length, then after any positive blocking length $p$, $A^{[p]}$ and
     $\bigoplus_k\mu_k^{\,p}B_k^{[p]}$ have the same MPV coefficients at every
-    positive length.
+    positive length:
+    \begin{tnmath}
+        \[ \tn[trace]{ A^{[p]} : up[heavy] & \cdots & A^{[p]} : up[heavy] }
+            = \sum_k(\mu_k^{\,p})^N\,\tn[trace]{ B_k^{[p]} : up[heavy] & \cdots & B_k^{[p]} : up[heavy] } \qquad(N\ge1) \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -383,7 +429,11 @@ through its own period agrees with the directly $p$-blocked block.
     coefficients at every positive length, then after any positive common
     blocking length $p$, $\bigoplus_j(\mu_j^A)^pA_j^{[p]}$ and
     $\bigoplus_k(\mu_k^B)^pB_k^{[p]}$ have the same MPV coefficients at every
-    positive length.
+    positive length: for $N\ge1$,
+    \begin{tnmath}
+        \[ \sum_j(\mu_j^A)^{pN}\,\tn[trace]{ A_j^{[p]} : up[heavy] & \cdots & A_j^{[p]} : up[heavy] }
+            = \sum_k(\mu_k^B)^{pN}\,\tn[trace]{ B_k^{[p]} : up[heavy] & \cdots & B_k^{[p]} : up[heavy] } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -418,7 +468,12 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{proof}\leanok
     Both transfer maps are $\E_A^{mn}$ by
-    (\ref{eq:canonical_block_transfer_power}) and the law for an iterated power.
+    (\ref{eq:canonical_block_transfer_power}) and the law for an iterated power:
+    \begin{tnmath}
+        \[ \E_{(A^{[m]})^{[n]}} = \tn{ A & \cdots & A & \cdots & A & \cdots & A \\ \bar A & \cdots & \bar A & \cdots & \bar A & \cdots & \bar A
+                \\ m : brace, below \on (1,2)..(3,2) \\ m : brace, below \on (5,2)..(7,2) \\ mn : brace, above \on (1,1)..(7,1) }
+            = \E_{A^{[mn]}} \]
+    \end{tnmath}
 \end{proof}
 
 \section{Support compression and cyclic-sector families}
@@ -434,7 +489,11 @@ multiple cyclic-sector families into a single common blocked alphabet.
 
     Let $A$ be a tensor normalized on the support of an orthogonal projection
     $P$, so that $PA^iP=A^i$ and
-    $\sum_i(A^i)^\dagger A^i=P$. Then there are a corner tensor $C$, a
+    $\sum_i(A^i)^\dagger A^i=P$:
+    \begin{tnmath}
+        \[ \tn{ P & A & P } = \tn{ A } \qquad\qquad \tn{ ( & A \\ & \bar A } = \tn{ (P \\ } \]
+    \end{tnmath}
+    Then there are a corner tensor $C$, a
     linear isomorphism
     $\varphi:\MN{\dim C}\xrightarrow{\sim}P\MN{D}P$, and a rectangular
     isometry $V:\C^{\dim C}\to\C^D$ such that
@@ -449,6 +508,10 @@ multiple cyclic-sector families into a single common blocked alphabet.
          & =VXV^\dagger.
         \label{eq:canonical_support_isometry}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ V^\dagger & V } = \tn[bond[blue]]{ - } \qquad\qquad \tn{ V & V^\dagger } = \tn{ P } \qquad\qquad
+            \tn{ V & C & V^\dagger } = \tn{ A } \]
+    \end{tnmath}
     Further, $\varphi(C^i)=A^i$ for every physical letter, and for every word
     $\sigma=(\sigma_1,\ldots,\sigma_N)$,
     \begin{align}
@@ -457,26 +520,21 @@ multiple cyclic-sector families into a single common blocked alphabet.
         \tr\!(PA^{\sigma_1}\cdots A^{\sigma_N}).
         \label{eq:canonical_corner_trace}
     \end{align}
-    \begin{proof}\leanok
-
-        Theorem~\cite[``Compression of a supported finite Kraus family'']{QICLean2026Blueprint},
-        applied to the family $(A^i)_i$, produces $C$, $\varphi$, and $V$
-        satisfying (\ref{eq:canonical_support_isometry}) and
-        $\varphi(C^i)=A^i$. For each word $\sigma=(\sigma_1,\ldots,\sigma_N)$,
-        cyclicity of the trace and $VV^\dagger=P$ then give
-        \begin{align}
-            V^{(N)}(C)_\sigma
-             & =
-            \tr(C^{\sigma_1}\cdots C^{\sigma_N})
-            =
-            \tr(V^\dagger A^{\sigma_1}\cdots A^{\sigma_N}V)
-            =
-            \tr(PA^{\sigma_1}\cdots A^{\sigma_N}),
-            \notag
-        \end{align}
-        which proves (\ref{eq:canonical_corner_trace}).
-    \end{proof}
 \end{lemma}
+
+\begin{proof}\leanok
+
+    Theorem~\cite[``Compression of a supported finite Kraus family'']{QICLean2026Blueprint},
+    applied to the family $(A^i)_i$, produces $C$, $\varphi$, and $V$
+    satisfying (\ref{eq:canonical_support_isometry}) and
+    $\varphi(C^i)=A^i$. For each word $\sigma=(\sigma_1,\ldots,\sigma_N)$,
+    cyclicity of the trace and $VV^\dagger=P$ then give
+    \begin{tnmath}
+        \[ \tn[trace]{ C : up=\sigma_1 & \cdots & C : up=\sigma_N } = \tn[trace]{ V^\dagger & A : up=\sigma_1 & \cdots & A : up=\sigma_N & V }
+            = \tn[trace]{ P & A : up=\sigma_1 & \cdots & A : up=\sigma_N }, \]
+    \end{tnmath}
+    which proves (\ref{eq:canonical_corner_trace}).
+\end{proof}
 
 \begin{lemma}[Commuting projections give sector isometries]%
     \label{thm:commuting_projection_block_decomp_isometry}
@@ -489,60 +547,50 @@ multiple cyclic-sector families into a single common blocked alphabet.
     corner isomorphisms
     $\varphi_k:\MN{\dim C_k}\xrightarrow{\sim}P_k\MN{D}P_k$, and
     rectangular isometries $V_k$ satisfying
-    \begin{align}
-        V_k^\dagger V_k
-         & =\Id,
-        \notag               \\
-        V_kV_k^\dagger
-         & =P_k,
-        \notag               \\
-        \varphi_k(X)
-         & =V_kXV_k^\dagger.
-        \label{eq:canonical_sector_isometries}
-    \end{align}
-    The sector letters obey $\varphi_k(C_k^i)=P_kA^iP_k$.
-    \begin{proof}\leanok
-        Lemma~\ref{thm:supported_corner_compression_isometry} compresses $A$
-        on each sector $P_k$, and orthogonality together with $\sum_kP_k=\Id$
-        assembles the sectors into a direct sum. For every word
-        $\sigma=(\sigma_1,\ldots,\sigma_N)$, the partition of unity and
-        (\ref{eq:canonical_corner_trace}) establish the unit-weight
-        matrix-product-vector identity:
-        \begin{align}
-            V^{(N)}(A)_\sigma
-             & =
-            \tr\!\left(\left(\sum_kP_k\right)
-            A^{\sigma_1}\cdots A^{\sigma_N}\right)
-            =
-            \sum_k\tr(P_kA^{\sigma_1}\cdots A^{\sigma_N})
-            =
-            \sum_kV^{(N)}(C_k)_\sigma.
-            \notag
-        \end{align}
-    \end{proof}
+    \begin{tnmath}
+        \[ \tn{ V_k^\dagger & V_k } = \tn[bond[blue]]{ - } \qquad\qquad \tn{ V_k & V_k^\dagger } = \tn{ P_k } \qquad\qquad
+            \varphi_k(X) = V_kXV_k^\dagger. \]
+    \end{tnmath}
+    The sector letters obey $\varphi_k(C_k^i)=P_kA^iP_k$:
+    \begin{tnmath}
+        \[ \tn{ V_k & C_k & V_k^\dagger } = \tn{ P_k & A & P_k } \]
+    \end{tnmath}
 \end{lemma}
 
-\begin{lemma}[Adjoint-fixed projections give sector isometries]%
-    \label{thm:adjoint_fixed_projection_block_decomp_isometry}
-    \lean{MPSTensor.exists_blockDecomp_of_adjoint_fixed_projections_with_letter_and_isometry}
+\begin{proof}\leanok
+    Lemma~\ref{thm:supported_corner_compression_isometry} compresses $A$
+    on each sector $P_k$, and orthogonality together with $\sum_kP_k=\Id$
+    assembles the sectors into a direct sum. For every word
+    $\sigma=(\sigma_1,\ldots,\sigma_N)$, the partition of unity and
+    (\ref{eq:canonical_corner_trace}) establish the unit-weight
+    matrix-product-vector identity:
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up=\sigma_1 & \cdots & A : up=\sigma_N } = \sum_k\tn[trace]{ P_k & A : up=\sigma_1 & \cdots & A : up=\sigma_N }
+            = \sum_k\tn[trace]{ C_k : up=\sigma_1 & \cdots & C_k : up=\sigma_N } \]
+    \end{tnmath}
+\end{proof}
+
+\begin{lemma}[Adjoint-fixed projections commute with the letters]%
+    \label{thm:adjoint_fixed_projection_commutes}
+    \lean{MPSTensor.commutes_letters_of_adjoint_fixed_projection}
     \leanok
-    \uses{thm:commuting_projection_block_decomp_isometry}
-    Let $A$ be left-canonical and let $(P_k)$ be orthogonal projections
-    summing to $\Id$ and fixed by the adjoint transfer map. Then the same
-    sector decomposition and support isometries of
-    Lemma~\ref{thm:commuting_projection_block_decomp_isometry} exist. In
-    particular, the adjoint fixed-point condition
-    $\E_A^\dagger(P_k)=P_k$ gives $P_kA^i=A^iP_k$, which gives the
-    corner-letter identity $\varphi_k(C_k^i)=P_kA^iP_k$.
-    \begin{proof}\leanok
-        \uses{thm:commuting_projection_block_decomp_isometry}
-        The fixed-point identity $\E_A^\dagger(P_k)=P_k$, together with
-        left-canonicality $\sum_i(A^i)^\dagger A^i=\Id$, places $P_k$ in the
-        multiplicative domain of $\E_A^\dagger$, forcing
-        $P_kA^i=A^iP_k$ for every letter $A^i$. The result then follows from
-        Lemma~\ref{thm:commuting_projection_block_decomp_isometry}.
-    \end{proof}
+    Let $A$ be left-canonical and let $P$ be an orthogonal projection with
+    $\E_A^\dagger(P)=P$. Then $PA^i=A^iP$ for every letter $A^i$:
+    \begin{tnmath}
+        \[ \tn{ (P & A \\ & \bar A } = \tn{ (P \\ } \qquad\Longrightarrow\qquad \tn{ P & A } = \tn{ A & P } \]
+    \end{tnmath}
 \end{lemma}
+
+\begin{proof}\leanok
+    The fixed-point identity $\E_A^\dagger(P)=P$, together with
+    left-canonicality $\sum_i(A^i)^\dagger A^i=\Id$, places $P$ in the
+    multiplicative domain of $\E_A^\dagger$, forcing
+    $PA^i=A^iP$ for every letter $A^i$.
+\end{proof}
+
+Consequently, Lemma~\ref{thm:commuting_projection_block_decomp_isometry}
+applies to a left-canonical tensor $A$ and orthogonal projections $(P_k)$ with
+$\sum_kP_k=\Id$ and $\E_A^\dagger(P_k)=P_k$.
 
 \begin{lemma}[Cyclic sectors after removing zero blocks]%
     \label{thm:ft_after_blocking_per_block_cyclic_nonzero_blocks}
@@ -573,7 +621,11 @@ multiple cyclic-sector families into a single common blocked alphabet.
     \end{align}
     Each nonzero block has primitive irreducible cyclic sectors: for each $j$,
     there is $m_j\ge1$ with a unit-weight sector decomposition
-    $A_j^{[m_j]}\sim\bigoplus_{u=1}^{m_j}C^A_{j,u}$, and similarly for $B_k$.
+    $A_j^{[m_j]}\sim\bigoplus_{u=1}^{m_j}C^A_{j,u}$, and similarly for $B_k$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A_j^{[m_j]} : up[heavy] & \cdots & A_j^{[m_j]} : up[heavy] }
+            = \sum_{u=1}^{m_j}\tn[trace]{ C^A_{j,u} : up[heavy] & \cdots & C^A_{j,u} : up[heavy] } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -582,7 +634,14 @@ multiple cyclic-sector families into a single common blocked alphabet.
     establishes (\ref{eq:canonical_nonzero_part_a}) and
     (\ref{eq:canonical_nonzero_part_b}) at every positive length. Chaining these
     identities through $\mc{V}^+(A)=\mc{V}^+(B)$ yields
-    (\ref{eq:canonical_nonzero_parts_equal}), and
+    (\ref{eq:canonical_nonzero_parts_equal}):
+    \begin{tnmath}
+        \begin{align*}
+            \sum_j(\mu_j^A)^N\,\tn[trace]{ A_j & \cdots & A_j } & = \tn[trace]{ A & \cdots & A } \\
+             & = \tn[trace]{ B & \cdots & B } = \sum_k(\mu_k^B)^N\,\tn[trace]{ B_k & \cdots & B_k }
+        \end{align*}
+    \end{tnmath}
+    Moreover,
     Lemma~\ref{thm:cyclic_sector_decomp_irr_tp_prim_irr} decomposes every
     trace-preserving irreducible nonzero-weight block into primitive irreducible
     cyclic sectors.
@@ -626,11 +685,14 @@ multiple cyclic-sector families into a single common blocked alphabet.
     \label{thm:common_blocked_cyclic_sector_derived_properties}
     \lean{MPSTensor.CommonBlockedCyclicSectorFamily.derived_properties}\leanok
     \uses{thm:exists_common_blocked_cyclic_sector_family}
-    Each sector tensor in the common reblocked cyclic-sector family of
+    Each sector tensor $B$ in the common reblocked cyclic-sector family of
     Lemma~\ref{thm:exists_common_blocked_cyclic_sector_family} is
     trace-preserving, $\sum_i(B^i)^\dagger B^i=\Id$, has primitive transfer
     map, $\sigma_\partial(\E_B)=\{1\}$, is tensor-irreducible, and has positive
-    bond dimension.
+    bond dimension:
+    \begin{tnmath}
+        \[ \tn{ ( & B \\ & \bar B } = \tn{ ( } \qquad\qquad \sigma_\partial\Bigl(\ \tn{ B \\ \bar B }\ \Bigr) = \{1\} \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -653,7 +715,12 @@ multiple cyclic-sector families into a single common blocked alphabet.
 \begin{proof}\leanok
     Flatten the physical word of nested length $e_k$ by $m_k$ into a word
     of length $p$. The ordered product of the original matrices is
-    unchanged by removing the parentheses.
+    unchanged by removing the parentheses:
+    \begin{tnmath}
+        \[ \tn{ (B_k^{[m_k]})^{[e_k]} : mps, blue, up[heavy] } = \tn[bond[blue]]{ B_k & \cdots & B_k & \cdots & B_k & \cdots & B_k
+                \\ m_k : brace, below \on (1,1)..(3,1) \\ m_k : brace, below \on (5,1)..(7,1) \\ p : brace, above \on (1,1)..(7,1) }
+            = \tn{ B_k^{[p]} : up[heavy] } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Direct blocking in the common alphabet]%
@@ -662,13 +729,11 @@ multiple cyclic-sector families into a single common blocked alphabet.
     For every original block $B_k$, direct blocking at the common length
     $p=m_ke_k$ agrees, as an MPV family, with the same block carried to the
     common blocked alphabet. Write $\widetilde{B}_k$ for this common-alphabet
-    image. Then
-    \begin{align}
-        V^{(N)}(B_k^{[p]})_\sigma
-         & =
-        V^{(N)}(\widetilde{B}_k)_\sigma.
-        \notag
-    \end{align}
+    image. Then $V^{(N)}(B_k^{[p]})_\sigma=V^{(N)}(\widetilde{B}_k)_\sigma$:
+    \begin{tnmath}
+        \[ \tn[trace]{ B_k^{[p]} : up[heavy]=\sigma_1 & \cdots & B_k^{[p]} : up[heavy]=\sigma_N }
+            = \tn[trace]{ \widetilde B_k : up[heavy]=\sigma_1 & \cdots & \widetilde B_k : up[heavy]=\sigma_N } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -692,5 +757,9 @@ multiple cyclic-sector families into a single common blocked alphabet.
 \begin{proof}\leanok
     Reindex the equality of matrix-product coefficients by flattening
     the alphabet. The identification commutes with the direct sum and
-    leaves the powered coefficients $\mu_k^p$ unchanged.
+    leaves the powered coefficients $\mu_k^p$ unchanged:
+    \begin{tnmath}
+        \[ \sum_k(\mu_k^p)^N\,\tn[trace]{ B_k^{[p]} : up[heavy] & \cdots & B_k^{[p]} : up[heavy] }
+            = \sum_k(\mu_k^p)^N\,\tn[trace]{ \widetilde B_k : up[heavy] & \cdots & \widetilde B_k : up[heavy] } \]
+    \end{tnmath}
 \end{proof}

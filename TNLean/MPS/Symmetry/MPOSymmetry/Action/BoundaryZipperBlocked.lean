@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Fusion.BoundaryZipper
-import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import TNLean.MPS.Operator.Fusion.BoundaryZipper
+public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 
 /-!
 # Complete zipper families from arbitrary-boundary closedness
@@ -30,6 +30,8 @@ decomposition. See `docs/paper-gaps/bmwshv17_joint_block_left_inverse.tex`.
 * arXiv:1511.08090, `AnyonsPEPS.tex`, lines 181--200, 269--277,
   and the common blocking at lines 427--431.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -109,7 +111,7 @@ end MPOTensor.CompleteZipperFusionFamily
 
 namespace MPOTensor
 
-/-- The source's arbitrary-boundary closedness and separated injective blocks
+/-- The source's arbitrary-boundary closedness and separated normal blocks
 give exact unblocked fusion maps and a complete zipper family after one
 derived positive physical blocking, with those same maps and multiplicities.
 Source: GLM23 `algcond`, `fusiontensors`, `eq:orthoW`, and Appendix A. -/
@@ -118,7 +120,7 @@ theorem IsBoundaryClosed.exists_completeZipperFusionFamily
     {T : MPOTensor p (∑ c : Fin g, D c)} (h : IsBoundaryClosed T)
     (A : (c : Fin g) → MPOTensor p (D c))
     (hBlocks : T = MPTensor.toTensorFromBlocks (fun _ ↦ 1) A)
-    (hInj : ∀ c, Kraus.IsInjective (A c)) (hD : ∀ c, 0 < D c)
+    (hNormal : ∀ c, Kraus.IsNormal (A c)) (hD : ∀ c, 0 < D c)
     (hne : MPSTensor.BlocksNotGaugePhaseEquiv A) :
     ∃ (N : Fin g → Fin g → Fin g → ℕ)
       (V : ∀ a b c, Fin (N a b c) → Matrix (Fin (D c)) (Fin (D a * D b)) ℂ)
@@ -135,13 +137,12 @@ theorem IsBoundaryClosed.exists_completeZipperFusionFamily
           (fun a b ↦ CompleteZipperFusionFamily.biorthogonalAnalysis (V a b)) := by
   classical
   choose N V W hVW using
-    fun a b ↦ h.exists_blockFusionDecomposition_of_isInjective
-      A hBlocks hInj hD hne a b
-  let hNormal := fun c ↦ (hInj c).isNormal
+    fun a b ↦ h.exists_blockFusionDecomposition_of_isNormal
+      A hBlocks hNormal hD hne a b
   let F := CompleteZipperFusionFamily.ofBiorthogonalBlocked hNormal hD hne V W hVW
   exact ⟨N, V, W, hVW, _,
     CompleteZipperFusionFamily.jointBlockLength_pos A
-      (fun c ↦ (hNormal c)) hD hne,
+      hNormal hD hne,
     F, rfl, rfl, HEq.rfl, HEq.rfl, HEq.rfl⟩
 
 end MPOTensor

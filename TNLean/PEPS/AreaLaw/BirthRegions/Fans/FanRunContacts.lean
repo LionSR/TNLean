@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
-import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideOpponents
-import Mathlib.Analysis.Convex.Topology
+import Mathlib.Analysis.Convex.Between
 
 /-!
 # Contacts between triangles and runs of one cell fan
@@ -30,6 +30,8 @@ Manuscript file:
 `build/sections/10-geometry.tex`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Geometry
 
@@ -58,7 +60,6 @@ private theorem whole_common_point (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
     linarith
   have hY : o.2 + (2 : ℝ) ^ ℓ * z.2 < o.2 + 2 ^ ℓ * (z.2 + 1) := by
-    have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
     linarith
   fin_cases s <;> fin_cases t <;> norm_num at hst
   all_goals norm_num at hsa hsb hta htb

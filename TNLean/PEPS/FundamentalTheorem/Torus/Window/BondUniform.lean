@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.StaircaseChaining
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
-import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Family
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 import TNLean.PEPS.Tensor.Region.RegionTransport
 
 /-!
@@ -41,6 +43,8 @@ matrix on the windows of the staircase have one common deformed state.
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964); the filled-in derivation
   in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 1.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped Matrix
@@ -78,7 +82,7 @@ of the *transported* tensor at the image edge.  The interior edges of the image 
 the images of the interior edges of `R` under the edge action (`isRegionBoundaryEdge_map'`),
 reindexing the product by the edge bijection `Edge.equiv φ`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1500 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 1. -/
 theorem regionInteriorBondProd_map (A' : Tensor G' d) (φ : G ≃g G') (R : Finset V) :
     regionInteriorBondProd (G := G') A' (Region.map φ R) =
@@ -110,7 +114,7 @@ staircase. -/
 
 section Torus
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d : ℕ}
 
@@ -133,7 +137,7 @@ is the product of the transported bond dimensions (`regionInteriorBondProd_map`)
 invariance equates the bond dimension at an edge and at its translate
 (`bondDim_translateEdge_of_translationInvariant`).
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 1. -/
 theorem regionInteriorBondProd_translate_of_translationInvariant
     {A : Tensor (torusGraph width height) d} (hA : IsTorusTranslationInvariant A)
@@ -148,7 +152,7 @@ theorem regionInteriorBondProd_translate_of_translationInvariant
 invariance.**  Any two cyclic rectangles of the same dimensions are translates of one another, so a
 translation-invariant tensor has the same interior-bond product on both.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 1. -/
 theorem regionInteriorBondProd_torusArcRectangle_eq
     {A : Tensor (torusGraph width height) d} (hA : IsTorusTranslationInvariant A)

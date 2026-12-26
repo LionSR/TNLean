@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
+public import TNLean.MPS.Tensor.Reduction.Reduction
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.Reduction.ReductionResidualData
 import TNLean.MPS.Tensor.Words.TracePairing
-import TNLean.MPS.Tensor.Reduction.Reduction
+import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
 
 /-!
 # Residual words of a rectangular MPS reduction
@@ -30,6 +34,8 @@ drops the proportionality scalar in this argument.  The proportional case is
 not formalized here; see
 `docs/paper-gaps/mgsc18_reduction_proportionality_scalar.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

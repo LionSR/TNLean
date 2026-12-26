@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Data.Matrix.Basis
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import TNLean.Algebra.ComplexOfInt
 import TNLean.MPS.Tensor.Words.WordSpan
 import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
-import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
@@ -58,6 +60,8 @@ datum instantiates Theorem 7.7 (`thm:p5-asymmetric-compression`) of
 "construction note" of the declaration docstrings); these are verification records, not a
 source.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -260,8 +264,8 @@ private theorem parB_unmatched_int (i : Fin 2) (t : Fin 1) (p q : Fin 1) :
 clauses (i)–(iii), §4). -/
 def parityGraded_compression : MultiBlockCompression parB parSlots parTargets :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) parOrd parTau parGauge parConjInt
-    parB_conjMatrix parTargetsInt parTargets_eq parB_triangular_int
-    (fun i s p q => parB_matched_int i s.val p q) parB_unmatched_int
+    parB_conjMatrix parTargetsInt parTargets_eq (by exact parB_triangular_int)
+    (fun i s p q => by exact parB_matched_int i s.val p q) (by exact parB_unmatched_int)
 
 /-! ### Consequences -/
 

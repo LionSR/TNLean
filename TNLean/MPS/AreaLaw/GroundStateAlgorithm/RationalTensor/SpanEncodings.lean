@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalViableFamilies
+public import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
+public import TNLean.MPS.AreaLaw.ViableSet.Span
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SupportCoordinates
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalViableFamilies
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
 
 /-!
 # Rational representations of finite spans
@@ -12,6 +18,8 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalViableFami
 This is part of the finite-precision analysis of the boundary optimization in
 Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 -/
+
+@[expose] public section
 
 open Matrix BoundarySDP
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -532,12 +540,7 @@ theorem exists_rational_spanColumnFamily
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ R : ℝ, 0 ≤ R ∧ ∃ qc : Fin n → Fin m → S → ℂ,

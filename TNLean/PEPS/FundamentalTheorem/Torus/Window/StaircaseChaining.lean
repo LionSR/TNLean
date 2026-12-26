@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Family
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.WindowExtension
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionAdditivity
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.Family
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionTransitivity
 
 /-!
 # The open-boundary staircase chaining and the end-pair equality
@@ -52,6 +56,8 @@ equality to the end-pair equality, needing only injectivity of the completed cor
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964); the
   filled-in derivation in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Steps 2--3.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

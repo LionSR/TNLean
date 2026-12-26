@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.EntropyScaling.CopyProduct
+public import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
 import TNLean.MPS.AreaLaw.EntropyScaling.CopyRegionEntropy
 import TNLean.MPS.AreaLaw.EntropyScaling.QutritEntropy
 
@@ -16,6 +20,8 @@ most four bits, expressed here as `4 * log 2` with natural logarithms.
 Source: Schuch, Wolf, Verstraete, and Cirac, arXiv:0705.0292v2,
 `paper_v2.tex`, lines 421–430.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

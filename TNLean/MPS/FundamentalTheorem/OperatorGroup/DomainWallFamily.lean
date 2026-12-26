@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.LSymbolDomainWall
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
+module
+
+public import QICLean.Algebra.Cohomology.LSymbolDomainWall
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
 
 /-!
 # Families of domain walls permuted by a group
@@ -54,6 +56,8 @@ regions; documented in `docs/paper-gaps/gs24_domain_wall_nondegenerate.tex`.
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

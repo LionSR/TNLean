@@ -1,19 +1,16 @@
 \chapter{Exponential decay of correlations}\label{ch:correlations}
 
-In the thermodynamic limit, spatial correlation functions of matrix product
-states are governed by the subleading spectrum of the transfer map $\E_A$.
-Subtracting the leading fixed-point contribution leaves a connected correlator
-decaying exponentially (with polynomial factors $n^k$ for non-diagonal Jordan
-blocks) at a rate defining the spatial correlation length. For tensors
-generating parent Hamiltonians (Chapter~\ref{ch:parent_hamiltonian}), this
-spectral gap controls ground-state correlations.
-
-While Chapter~\ref{ch:spectral} analyzes the peripheral spectrum and overlap
-decay, this chapter develops the one-point and two-point functionals, their
-spectral decomposition, and quantitative decay bounds.
+The spatial correlations of a matrix product state are governed by the
+subleading spectrum of its transfer map $\E_A$: the connected correlator decays
+exponentially, with polynomial factors for nontrivial Jordan blocks.
 
 \section{Connected correlators from the transfer map}
 
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{X,Y}{matrix, orange}                         % inserted on a bond
+    \tndeclare{\rho,\rho^R}{matrix}
+\end{tntensors}
 \begin{definition}[Auxiliary-space one-point functional]\label{def:one_point_expectation}
     \lean{MPSTensor.onePointExpectation}
     \leanok
@@ -22,9 +19,9 @@ spectral decomposition, and quantitative decay bounds.
     Under the hypotheses of Theorem~\ref{thm:qpf}, this fixed point exists
     and is unique up to scaling, normalized here so that $\tr(\rho^R)=1$.
     For an auxiliary-space insertion $X\in\MN{D}$, the one-point functional is
-    \begin{align}
-        \langle X_0 \rangle & = \tr(X\rho^R). \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \langle X_0 \rangle = \tn{ ( & X & \rho^R) \\ & - & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Auxiliary-space two-point functional at distance $n$]\label{def:two_point_expectation}
@@ -33,32 +30,10 @@ spectral decomposition, and quantitative decay bounds.
     \uses{def:transfer_map,def:one_point_expectation}
     For auxiliary-space insertions $X,Y\in\MN{D}$ and $n\ge0$, the two-point
     functional at distance $n$ is
-    \begin{align}
-        \langle X_0 Y_n \rangle
-         & = \tr\!\left(Y\,\E_A^n(X\rho^R)\right). \notag
-    \end{align}
-    This functional inserts $X$ at site $0$, propagates the resulting state by
-    $\E_A^n$, and traces against $Y$.
-    \begin{center}
-        \tenkzkernel
-        % Formula: \langle X_0Y_n\rangle
-        %   = \tr\!\left(Y\,\E_A^n(X\rho^R)\right).
-        % Source verdict: Cirac2021Matrix, Section II.B.3, supports the
-        % correlator discussion but supplies no dedicated picture of this
-        % contraction; the displayed definition is authoritative here.
-        % For composite indices a=(k,l) and b=(i,j), the doubled map carries
-        % (\E_A^n)_{ij,kl}; the east cup supplies (X\rho^R)_{kl}, and the
-        % west cup contracts Y_{ji} with the output.  Thus the ink denotes
-        % \sum_{i,j,k,l}Y_{ji}(\E_A^n)_{ij,kl}(X\rho^R)_{kl}.
-        % The east cup is the applied-channel input; reading from the west
-        % instead feeds the adjoint and gives the same trace pairing with Y.
-        % Boundary signature: (virtual-west=0 | virtual-east=0 |
-        % physical-up=0 | physical-down=0).
-        \begin{tenkz}[rows={wire,wire}, cols=3,
-                west={cup=$Y$}, east={cup=$X\rho^R$}]
-            \tn[at=(1,2), skin=ring, wires=2]{\E_A^n}
-        \end{tenkz}
-    \end{center}
+    \begin{tnmath}
+        \[ \langle X_0 Y_n \rangle
+            = \tn{ (Y & A & \cdots & A & X & \rho^R) \\ & \bar A & \cdots & \bar A & - & \\ n : brace, below \on (2,1)..(4,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Auxiliary-space connected correlator]\label{def:connected_correlator}
@@ -66,11 +41,10 @@ spectral decomposition, and quantitative decay bounds.
     \leanok
     \uses{def:two_point_expectation,def:one_point_expectation}
     The connected two-point function is
-    \begin{align}
-        C(X,Y;n)
-         & = \langle X_0Y_n\rangle
-        - \langle X_0\rangle\langle Y_0\rangle. \notag
-    \end{align}
+    \begin{tnmath}
+        \[ C(X,Y;n) = \tn{ (Y & A & \cdots & A & X & \rho^R) \\ & \bar A & \cdots & \bar A & - & \\ n : brace, below \on (2,1)..(4,1) }
+                - \tn{ ( & X & \rho^R) \\ & - & }\; \tn{ ( & Y & \rho^R) \\ & - & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Fixed-point-centered auxiliary insertion]%
@@ -79,12 +53,9 @@ spectral decomposition, and quantitative decay bounds.
     \leanok
     For a matrix $\rho\in\MN{D}$ and an auxiliary insertion
     $X\in\MN{D}$, the fixed-point-centered insertion is
-    \begin{align}
-        Z_\rho(X)
-         & = X\rho-\tr(X\rho)\rho,
-        \label{eq:correlator_traceless_part}
-    \end{align}
-    which removes the trace component of $X\rho$ when $\tr(\rho)=1$.
+    \begin{tnmath}
+        \[ Z_\rho(X) = \tn{ X & \rho) \\ - & } - \tn{ \rho) & ( & X & \rho) \\ & & - & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Trace of the centered insertion]%
@@ -101,12 +72,7 @@ spectral decomposition, and quantitative decay bounds.
 \begin{proof}
     \leanok
     \uses{def:correlator_traceless_part}
-    By linearity of the trace,
-    \begin{align}
-        \tr\!\bigl(Z_\rho(X)\bigr)
-         & =\tr(X\rho)-\tr(X\rho)\tr(\rho)
-        =0.
-    \end{align}
+    $\tr(Z_\rho(X))=\tr(X\rho)-\tr(X\rho)\tr(\rho)=0$.
 \end{proof}
 
 \begin{lemma}[Fixed-point centering identity for connected correlators]%
@@ -121,34 +87,45 @@ spectral decomposition, and quantitative decay bounds.
          & =\tr\!\left(Y\,\E_A^n\bigl(Z_\rho(X)\bigr)\right).
         \label{eq:connected_correlator_traceless_reduction}
     \end{align}
-    When $\tr(\rho)=1$, the preceding lemma shows that $Z_\rho(X)$ is
-    traceless, so this identity isolates the fixed-point contribution before
-    the remaining transfer iterates act.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:connected_correlator,def:correlator_traceless_part}
-    Since $\E_A(\rho)=\rho$, one has $\E_A^n(\rho)=\rho$ for every $n$.
-    Linearity therefore gives
-    \begin{align}
-        \tr\!\left(Y\,\E_A^n\bigl(Z_\rho(X)\bigr)\right)
-         & =
-        \tr\!\left(Y\,\E_A^n(X\rho)\right)
-        -\tr(X\rho)\tr(Y\rho),
-    \end{align}
-    which is the definition of $C(X,Y;n)$.
+    Since $\E_A^n(\rho)=\rho$,
+    \begin{tnmath}
+        \begin{align*}
+            \tr\!\left(Y\,\E_A^n\bigl(Z_\rho(X)\bigr)\right)
+            & = \tn{ (Y & A & \cdots & A & X & \rho) \\ & \bar A & \cdots & \bar A & - & }
+                - \tn{ (Y & A & \cdots & A & \rho) \\ & \bar A & \cdots & \bar A & }\; \tn{ ( & X & \rho) \\ & - & } \\
+            & = \tn{ (Y & A & \cdots & A & X & \rho) \\ & \bar A & \cdots & \bar A & - & }
+                - \tn{ (Y & \rho) \\ & }\; \tn{ ( & X & \rho) \\ & - & }
+                = C(X,Y;n).
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \section{Physical correlations and exponential decay}
 
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{B,\bar B}{mps, blue}
+    \tndeclare{X,Y,O}{gate, orange, physical[heavy]}        % on a block of sites
+    \tndeclare{\rho,\rho^L,\rho^R}{matrix}
+    \tndeclare{Z}{matrix}
+    \tndeclare{U,U^{-1},\bar U,\bar U^{-1}}{matrix, red}
+\end{tntensors}
 \begin{definition}[Physical connected fixed-point correlator]
     \label{def:physical_connected_correlator}
     \lean{MPSTensor.physicalConnectedCorrelator}
     \leanok
     \uses{def:physical_observable_transfer,def:transfer_map}
     Let $\rho\in\MN{D}$ have nonzero trace, and set
-    $P(Z)=\tr(Z)\rho/\tr\rho$. For physical operators $X,Y$ on independently
+    $P(Z)=\tr(Z)\rho/\tr\rho$. For a physical operator $O$ on a block of sites put
+    \begin{tnmath}
+        \[ \E_O(Z) = \tn{ A : down[heavy] & Z) \\ O & \\ \bar A : up[heavy] & }. \]
+    \end{tnmath}
+    For physical operators $X,Y$ on independently
     chosen blocks of lengths $L_1,L_2$, and $n\geq0$ unobserved intermediate
     sites, the physical connected correlator is
     \[
@@ -156,7 +133,6 @@ spectral decomposition, and quantitative decay bounds.
         \tr\!\left(\E_X(\E_A-P)^n
         \bigl(\E_Y(\rho)-P(\E_Y(\rho))\bigr)\right).
     \]
-    Centering the inner insertion covers adjacent blocks at $n=0$.
 \end{definition}
 
 \begin{lemma}[Physical connected contraction]
@@ -168,19 +144,21 @@ spectral decomposition, and quantitative decay bounds.
     \uses{def:physical_connected_correlator}
     Suppose $\E_A$ is trace preserving, $\E_A(\rho)=\rho$, and $\tr\rho=1$.
     Then, for all $n\geq0$,
-    \[
-        C_{\mathrm{phys}}(X,Y;n)=
-        \tr\!\left(\E_X\E_A^n(\E_Y(\rho))\right)
-        -\tr(\E_X(\rho))\tr(\E_Y(\rho)).
-    \]
+    \begin{tnmath}
+        \[ C_{\mathrm{phys}}(X,Y;n)
+            = \tn{ ( & A : down[heavy] & A & \cdots & A & A : down[heavy] & \rho) \\ & X & | & & | & Y & \\ & \bar A : up[heavy] & \bar A & \cdots & \bar A & \bar A : up[heavy] & \\ n : brace, below \on (3,1)..(5,1) }
+                - \tn{ ( & A : down[heavy] & \rho) \\ & X & \\ & \bar A : up[heavy] & }\; \tn{ ( & A : down[heavy] & \rho) \\ & Y & \\ & \bar A : up[heavy] & } \]
+    \end{tnmath}
     For $n\geq1$ this also equals
-    $\tr(\E_X(\E_A-P)^n(\E_Y(\rho)))$, including the equal-support
-    specialization used in preparation estimates.
+    $\tr(\E_X(\E_A-P)^n(\E_Y(\rho)))$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Trace preservation and stationarity give $P\E_A=\E_AP=P$ and $P^2=P$, so
-    induction yields
+    Trace preservation and stationarity give $P\E_A=\E_AP=P$,
+    \begin{tnmath}
+        \[ \tn{ \rho) & ( & A \\ & & \bar A } = \tn{ \rho) & ( \\ & } = \tn{ A & \rho) & ( \\ \bar A & & } \]
+    \end{tnmath}
+    and $P^2=P$ because $\tr\rho=1$, so induction yields
     $(\E_A-P)^n(Z-PZ)=\E_A^nZ-PZ$ at every $n\geq0$.
     Evaluating this identity at $Z=\E_Y(\rho)$ gives the first equality, while
     the decomposition $\E_A^n=P+(\E_A-P)^n$ for $n\geq1$ gives the second.
@@ -191,7 +169,7 @@ spectral decomposition, and quantitative decay bounds.
     \lean{MPSTensor.normalTensor_complement_spectralRadius_lt_one}
     \leanok
     \uses{def:nt_cpsv,def:transfer_map}
-    Let $A$ be normal in trace-preserving gauge, and let $\rho\succeq0$ satisfy
+    Let $A$ be normal in trace-preserving gauge, and let $\rho$ satisfy
     $\E_A(\rho)=\rho$ and $\tr\rho=1$. Then
     $\rho_{\spec}(\E_A-P)<1$, where $P(Z)=\tr(Z)\rho$.
 \end{lemma}
@@ -200,7 +178,7 @@ spectral decomposition, and quantitative decay bounds.
     Normality implies irreducibility and peripheral spectrum $\{1\}$.
     By the complementary transfer-map gap for primitive channels
     \cite[``Complementary transfer-map gap for primitive maps'']{QICLean2026Blueprint},
-    the nonzero positive fixed state $\rho$ satisfies $\rho_{\spec}(\E_A-P)<1$.
+    the trace-one fixed point $\rho$ satisfies $\rho_{\spec}(\E_A-P)<1$.
 \end{proof}
 
 \begin{lemma}[Physical correlation decay in trace-preserving gauge]%
@@ -216,14 +194,11 @@ spectral decomposition, and quantitative decay bounds.
         |C_{\mathrm{phys}}(X,Y;n)|\leq C_{XY}r^n.
         \label{eq:correlations_decay_bound}
     \end{align}
-    If $A$ is normal in trace-preserving gauge and $\rho\succeq0$ is a
-    normalized fixed state, one can choose a single rate
+    If $A$ is normal in trace-preserving gauge, $\E_A(\rho)=\rho$ and
+    $\tr\rho=1$, one can choose a single rate
     $\rho_{\spec}(\E_A-P)<r<1$ for every finite support and every pair of
-    observables. Thus the fixed-point infinite-chain connected correlations
-    decay exponentially, without a diagonalizability assumption.
-    As recorded in
-    \cite{gap:cpgsv21_correlator_diagonalizable_expansion}, the source's
-    pure-exponential expansion requires a Jordan-block correction when
+    observables. By \cite{gap:cpgsv21_correlator_diagonalizable_expansion}, the
+    source's pure-exponential expansion requires a Jordan-block correction when
     $\E_A-P$ is not diagonalizable.
 \end{lemma}
 \begin{proof}
@@ -243,20 +218,15 @@ spectral decomposition, and quantitative decay bounds.
     \label{rem:spectral_hypothesis}
     \uses{thm:physical_correlator_tp_bound,thm:transfer_operator_gap_irr_tp,thm:transfer_map_gap_wielandt}
     The rate $r<1$ in Lemma~\ref{thm:physical_correlator_tp_bound}
-    expresses a transfer-map gap condition: unlike the Hamiltonian spectral gap of
-    Chapter~\ref{ch:parent_hamiltonian_commuting_and_gap}, it requires all
-    non-leading eigenvalues of $\E_A$ to lie strictly inside the unit disk.
-    In the companion quantum-channel volume~\cite[``Complementary transfer-map gap for primitive maps'']{QICLean2026Blueprint},
-    primitive channels are shown to satisfy the complementary transfer-map gap
-    $\rho_{\spec}(\E_A-P)<1$.
-    Similarly, Lemma~\ref{thm:transfer_operator_gap_irr_tp} establishes the
-    mixed-transfer gap separating non-equivalent canonical blocks for irreducible
+    expresses a gap of the transfer map, not the Hamiltonian gap of
+    Chapter~\ref{ch:parent_hamiltonian_commuting_and_gap}: all
+    non-leading eigenvalues of $\E_A$ lie strictly inside the unit disk.
+    Primitive channels have this gap
+    \cite[``Complementary transfer-map gap for primitive maps'']{QICLean2026Blueprint}.
+    Lemma~\ref{thm:transfer_operator_gap_irr_tp} gives the
+    mixed-transfer gap between non-equivalent irreducible
     trace-preserving tensors, and Lemma~\ref{thm:transfer_map_gap_wielandt}
-    provides quantitative single-tensor transfer-map bounds for injective tensors.
-
-    Together, these transfer-map gap results guarantee exponential convergence of the
-    complementary transfer map at every rate strictly exceeding its
-    spectral radius.
+    a uniform eigenvalue gap for injective tensors.
 \end{remark}
 
 \begin{definition}[Correlation length]\label{def:correlation_length}
@@ -290,18 +260,45 @@ spectral decomposition, and quantitative decay bounds.
 
 \section{Quantitative transfer-map gap bounds}
 
-The qualitative bound $\rho_{\spec}(\E_A-P)<1$ for primitive channels
-\cite[``Complementary transfer-map gap for primitive maps'']{QICLean2026Blueprint}
-admits quantitative refinements in terms of geometric constants and decay rates
-for the transfer map $\E_A$.
+
+\begin{lemma}[Powers of a map with an absorbing projection]
+    \label{lem:powers_absorbing_projection}
+    \lean{pow_sub_eq_sub_pow_mul_one_sub, sub_pow_eq_pow_sub_of_ne_zero,
+        exists_norm_pow_sub_le_of_spectralRadius_lt,
+        exists_norm_pow_sub_le_of_spectralRadius_lt_one,
+        mul_fixedPointProj, fixedPointProj_mul}
+    \leanok
+    Let $a$ and $p$ be elements of a ring with $ap=pa=p$ and $p^2=p$. Then
+    \begin{align}
+        a^n-p & =(a-p)^n(1-p)\quad(n\ge 0), &
+        (a-p)^n & =a^n-p\quad(n\ge 1).
+        \notag
+    \end{align}
+    If $a$ and $p$ are endomorphisms of a finite-dimensional complex normed space,
+    then for every $r>\rho_{\spec}(a-p)$ there is $C>0$ with $\|a^n-p\|\le Cr^n$ for
+    all $n\ge 0$. In particular, if $\rho_{\spec}(a-p)<1$, some $0<r<1$ has this
+    property.
+
+    A trace-preserving linear map $E$ on $\MN{D}$ with $E(\rho)=\rho$ and
+    $\tr(\rho)\ne 0$ satisfies $EP=PE=P$ for the projection
+    $P(X)=\tr(X)\tr(\rho)^{-1}\rho$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Induction on $n$ gives $pa^n=p$ and then the first identity. For $n\ge 1$ the
+    factor $1-p$ is absorbed, since $(a-p)p=0$. The Gelfand formula bounds
+    $\|(a-p)^n\|$ by a multiple of $r^n$, and multiplication by $1-p$ changes only
+    the constant. The last statement is a direct computation.
+\end{proof}
 
 \begin{lemma}[Exponential convergence of injective primitive channels]%
     \label{thm:exponential_convergence_primitive}
     \lean{MPSTensor.exponential_convergence_of_primitive}
     \leanok
     \uses{thm:primitive_overlap}
-    Let $A$ be an injective, trace-preserving MPS tensor with positive
-    definite fixed point $\rho$, and let
+    Let $A$ be an injective, trace-preserving MPS tensor of positive bond
+    dimension with positive definite fixed point $\rho$, and let
     \begin{align}
         P(X)
          & = \frac{\tr(X)}{\tr(\rho)}\rho
@@ -315,16 +312,15 @@ for the transfer map $\E_A$.
          & \le C(1-\delta)^n\|X\|.
         \label{eq:correlations_channel_convergence}
     \end{align}
-    By the complementary transfer-map gap for primitive channels in the companion
-    quantum-channel volume~\cite[``Complementary transfer-map gap for primitive maps'']{QICLean2026Blueprint},
-    primitivity guarantees such a transfer-map gap $\delta>0$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Injectivity implies primitivity of the transfer map, so the primitive
-    transfer-map gap theorem gives the complementary spectral-radius bound
-    $\rho_{\spec}(\E_A-P)<1$. For any rate $r$ with $\rho_{\spec}(\E_A-P)<r<1$,
+    \uses{lem:powers_absorbing_projection}
+    Injectivity implies primitivity of the transfer map, so
+    $\rho_{\spec}(\E_A-P)<1$
+    \cite[``Complementary transfer-map gap for primitive maps'']{QICLean2026Blueprint}.
+    For any rate $r$ with $\rho_{\spec}(\E_A-P)<r<1$,
     the Gelfand formula yields $\|(\E_A-P)^n\|\le Cr^n$ for a suitable constant
     $C>0$. Since $P$ is the fixed-point projection, $\E_A P=P\E_A=P$, and hence
     $\E_A^n-P=(\E_A-P)^n$ for $n\ge 1$. Absorbing the $n=0$ case into $C$ and
@@ -335,21 +331,18 @@ for the transfer map $\E_A$.
     \lean{MPSTensor.correlation_length_bound}
     \leanok
     \uses{def:correlation_length,thm:exponential_convergence_primitive,def:injective}
-    For an injective trace-preserving MPS tensor, there exist
-    $C>0$ and $\xi>0$ such that, for all $n\ge 0$ and all
+    For an injective trace-preserving MPS tensor of positive bond dimension,
+    there exist $C>0$ and $\xi>0$ such that, for all $n\ge 0$ and all
     traceless $X\in\MN{D}$, i.e.\ $\tr(X)=0$,
     \begin{align}
         \|\E_A^n(X)\|
          & \le C e^{-n/\xi}\|X\|.
         \label{eq:correlations_traceless_decay}
     \end{align}
-    Traceless matrices lie in $\ker P$ for the fixed-point projection $P$ of
-    (\ref{eq:correlations_fixed_point_projection}).
-    For any rate $r$ with $\rho_{\spec}(\E_A-P)<r<1$, the Gelfand formula gives
-    exponential decay with correlation length $\xi=-1/\log r$. Taking $r$
-    strictly above the spectral radius is necessary in general because a Jordan
-    block at the spectral radius can prevent a uniform bound proportional to
-    $\rho_{\spec}(\E_A-P)^n$.
+    For any rate $r$ with $\rho_{\spec}(\E_A-P)<r<1$, where $P$ is the fixed-point
+    projection~(\ref{eq:correlations_fixed_point_projection}), one may take
+    $\xi=-1/\log r$; a Jordan block at the spectral radius can prevent the rate
+    $\rho_{\spec}(\E_A-P)$ itself.
 \end{theorem}
 
 \begin{proof}
@@ -367,8 +360,8 @@ for the transfer map $\E_A$.
     \lean{MPSTensor.transfer_map_gap_of_injective}
     \leanok
     \uses{thm:transfer_operator_gap}
-    For an injective trace-preserving MPS tensor, there exists
-    $\delta>0$ such that every eigenvalue $\mu\ne 1$ of the
+    For an injective trace-preserving MPS tensor of positive bond dimension,
+    there exists $\delta>0$ such that every eigenvalue $\mu\ne 1$ of the
     transfer map satisfies $|\mu|\le 1-\delta$.
 \end{lemma}
 
@@ -408,12 +401,13 @@ for the transfer map $\E_A$.
     $\rho^L,\rho^R\in\MN{D}$ and physical operators $X,Y$
     on independently chosen blocks of lengths $L_1,L_2$, the physical connected
     left-right contraction is
-    \begin{align}
-        C_{\rho^L,\rho^R}^{A}(X,Y;n)
-         & =\tr\!\left(\rho^L\E_X\E_A^n(\E_Y(\rho^R))\right)
-        -\tr(\rho^L\E_X(\rho^R))\tr(\rho^L\E_Y(\rho^R)).
-        \label{eq:correlations_left_right}
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            C_{\rho^L,\rho^R}^{A}(X,Y;n)
+            & = \tn{ (\rho^L & A : down[heavy] & A & \cdots & A & A : down[heavy] & \rho^R) \\ & X & | & & | & Y & \\ & \bar A : up[heavy] & \bar A & \cdots & \bar A & \bar A : up[heavy] & \\ n : brace, below \on (3,1)..(5,1) } \\
+            & \quad - \tn{ (\rho^L & A : down[heavy] & \rho^R) \\ & X & \\ & \bar A : up[heavy] & }\; \tn{ (\rho^L & A : down[heavy] & \rho^R) \\ & Y & \\ & \bar A : up[heavy] & }
+        \end{align*}
+    \end{tnmath}
     When $\rho^L,\rho^R$ are positive fixed matrices of the dual transfer
     map and the transfer map, respectively, normalized by
     $\tr(\rho^L\rho^R)=1$, this quantity gives the connected infinite-chain
@@ -431,14 +425,18 @@ for the transfer map $\E_A$.
         \E_O^B(UZU^\dagger) & =U\E_O^A(Z)U^\dagger.
         \label{eq:correlations_insertion_gauge}
     \end{align}
-    This includes $L=0$; no unitarity or normalization is assumed.
+    This includes $L=0$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{lem:eval_word_gauge,def:physical_observable_transfer}
-    Every word satisfies $B^w=UA^wU^{-1}$. Substituting this relation into the
-    finite word sum defining $\E_O^B(UZU^\dagger)$ and cancelling the inner
-    factors $U^{-1}U$ and $U^\dagger U^{-\dagger}$ yields $U\E_O^A(Z)U^\dagger$.
+    Every word satisfies $B^w=UA^wU^{-1}$, and the inner factors cancel on both
+    rows:
+    \begin{tnmath}
+        \[ \tn{ B : down[heavy] & U & Z) \\ O & & \\ \bar B : up[heavy] & \bar U & }
+            = \tn{ U & A : down[heavy] & U^{-1} & U & Z) \\ & O & & & \\ \bar U & \bar A : up[heavy] & \bar U^{-1} & \bar U & }
+            = \tn{ U & A : down[heavy] & Z) \\ & O & \\ \bar U & \bar A : up[heavy] & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Gauge invariance of physical connected correlations]
@@ -455,19 +453,18 @@ for the transfer map $\E_A$.
          & =C_{\rho^L,\rho^R}^{A}(X,Y;n).
         \label{eq:correlations_gauge_invariance}
     \end{align}
-    The identity does not require stationarity or positivity of the
-    boundary matrices.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:physical_insertion_gauge,lem:ldp_observable_transfer_products,def:physical_left_right_correlator}
-    Because inserting the identity on $n$ sites gives $\E_A^n$, the gauge
-    relation (\ref{eq:correlations_insertion_gauge}) also applies to every
-    transfer power. Combining that relation with
-    (\ref{eq:correlations_insertion_gauge}) on the two-point and one-point
-    terms and using trace cyclicity
-    $\tr(U^{-\dagger}\rho^LZU^\dagger)=\tr(\rho^LZ)$ on each term establishes
-    the equality.
+    By (\ref{eq:correlations_insertion_gauge}), also for the identity on $n$
+    sites, the factors $U$ between the tensors cancel, and those at the left end
+    cancel by cyclicity:
+    \begin{tnmath}
+        \[ \tn{ (\rho^L & U^{-1} & B : down[heavy] & U & \rho^R) \\ & & O & & \\ & \bar U^{-1} & \bar B : up[heavy] & \bar U & }
+            = \tn{ (\rho^L & A : down[heavy] & \rho^R) \\ & O & \\ & \bar A : up[heavy] & }, \]
+    \end{tnmath}
+    and for two insertions $\E_B^n$ stands between them.
 \end{proof}
 
 \begin{lemma}[Left-right contraction in trace-preserving gauge]
@@ -483,9 +480,9 @@ for the transfer map $\E_A$.
 \begin{proof}
     \leanok
     \uses{lem:physical_connected_correlator_identity}
-    Multiplying on the left by $\Id$ leaves each trace contraction unchanged,
-    so Lemma~\ref{lem:physical_connected_correlator_identity} gives
-    $C_{\Id,\rho}^{A}(X,Y;n)=C_{\mathrm{phys}}(X,Y;n)$ at every separation.
+    For $\rho^L=\Id$ and $\rho^R=\rho$ the contraction of
+    Definition~\ref{def:physical_left_right_correlator} is that of
+    Lemma~\ref{lem:physical_connected_correlator_identity}.
 \end{proof}
 
 \begin{theorem}[Physical correlation decay for a normal tensor]
@@ -495,22 +492,19 @@ for the transfer map $\E_A$.
     \uses{def:nt_cpsv,def:physical_left_right_correlator}
     Let $A$ be a normal tensor, with leading transfer eigenvalue normalized
     to one. There are positive definite matrices $\rho^L,\rho^R$ satisfying
-    \begin{align}
-        \E_A^*(\rho^L)    & =\rho^L,
-        \\
-        \E_A(\rho^R)      & =\rho^R,
-        \\
-        \tr(\rho^L\rho^R) & =1,
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ (\rho^L & A \\ & \bar A } = \tn{ (\rho^L \\ } \qquad\qquad
+            \tn{ A & \rho^R) \\ \bar A & } = \tn{ \rho^R) \\ } \qquad\qquad
+            \tn{ (\rho^L & \rho^R) \\ & } = 1, \]
+    \end{tnmath}
     and a rate $0<r<1$ such that every pair $X,Y$ of physical operators
     on independently chosen finite supports admits a constant $C_{XY}>0$
     with
     $|C_{\rho^L,\rho^R}^{A}(X,Y;n)|\leq C_{XY}r^n$ for every $n\geq0$.
-    No trace-preserving gauge or diagonalizability hypothesis is imposed.
-    For normal tensors, this bound establishes the decay conclusion of
-    \cite[Section~II.B.3]{Cirac2021Matrix}, whereas the broader class of
-    tensors whose unique eigenvalue of largest modulus is algebraically
-    simple with possibly singular fixed matrices lies outside this statement.
+    This is the decay conclusion of
+    \cite[Section~II.B.3]{Cirac2021Matrix} for normal tensors; the larger class
+    whose dominant eigenvalue is only algebraically simple is treated in
+    Theorem~\ref{thm:simple_dominant_correlator_decay}.
 \end{theorem}
 \begin{proof}
     \leanok

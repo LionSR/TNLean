@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallString
-import TNLean.MPS.MPU.DomainWall.DetectorCentralWindow
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallString
+public import TNLean.MPS.MPU.DomainWall.DetectorCentralWindow
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
 
 /-!
 # Effective domain-wall creation and central-window advancement for arbitrary truncations
@@ -34,6 +37,8 @@ No endpoint-calibration, separating-left-inverse, or domain-wall-family hypothes
 * arXiv:2405.00439, Section V, `Papers/2405.00439/MPU-DW.tex`, lines 2108--2118.
 * arXiv:1706.07329v2, Lemma `lem:B_expand` and Proposition 21.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix Kronecker BigOperators

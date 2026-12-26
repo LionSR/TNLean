@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBS
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBS
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Geometric localization of the PVBS boundary particle
@@ -23,6 +25,8 @@ regime is `λ > 0`, represented here by `1 < ‖q‖`. See
 
 - Bachmann and Nachtergaele, arXiv:1112.4097, Section II, equation (8).
 -/
+
+@[expose] public section
 
 open Filter Topology
 

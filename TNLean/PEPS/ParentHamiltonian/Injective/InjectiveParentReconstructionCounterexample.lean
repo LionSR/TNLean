@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # A nondegenerate counterexample to bare injective parent transport
@@ -30,6 +31,8 @@ recorded in `docs/paper-gaps/cpgsv21_injective_parent_reconstruction.tex`.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker Matrix ComplexOrder
 

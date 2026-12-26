@@ -3,13 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapWindow
+public import TNLean.PEPS.Injectivity.Region.CycleMPSChainArc
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapGauge
 
 /-!
 # Uniqueness of the closed-chain gauges and the translation-invariant corollaries
 
-The two corollaries of arXiv:1804.04964, Section 3, for normal matrix product states on a closed
+The two corollaries of arXiv:1804.04964, Section 4, for normal matrix product states on a closed
 chain (lines 1585--1661 of `Papers/1804.04964/paper_normal.tex`), at the system size
 `n ≥ 2L + 1` of Section `normal_alt`. The existence of the gauges for site-dependent chains is
 `fundamentalTheorem_varyingNormalMPSChain_of_overlap`; this file adds:
@@ -32,10 +36,12 @@ the chain gives `c^n = 1`.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, lines 1585--1661, and Section
+  generating the same state*, arXiv:1804.04964, Section 4, lines 1585--1661, and Section
   `normal_alt`, lines 2256--2295 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open scoped Fin.NatCast
@@ -106,7 +112,7 @@ namespace PEPS
 
 open VaryingChainTensor
 
-/-- **Uniqueness of the closed-chain gauges** (arXiv:1804.04964, Section 3, first corollary after
+/-- **Uniqueness of the closed-chain gauges** (arXiv:1804.04964, Section 4, first corollary after
 the theorem labelled `normal`, line 1621 of `Papers/1804.04964/paper_normal.tex`: "the gauges
 `Z_i` are unique up to a multiplicative constant").
 
@@ -153,7 +159,7 @@ theorem fundamentalTheorem_normalMPSChain_gauge_unique {n L d D : ℕ} [NeZero n
     fun k i => (hZ k i).symm.trans (hZ' k i)
 
 /-- **Fundamental Theorem for translation-invariant normal MPS on a closed chain**
-(arXiv:1804.04964, Section 3, the corollary for TI MPS, lines 1624--1661 of
+(arXiv:1804.04964, Section 4, the corollary for TI MPS, lines 1624--1661 of
 `Papers/1804.04964/paper_normal.tex`, at the system size of Section `normal_alt`, the corollary
 after Lemma 5, lines 2256--2295).
 
@@ -199,7 +205,7 @@ theorem fundamentalTheorem_normalMPS_translationInvariant {n L d D : ℕ}
   rw [hinv, Matrix.mul_smul] at h0
   simpa using h0
 
-/-- **Uniqueness of the translation-invariant gauge** (arXiv:1804.04964, Section 3, the corollary
+/-- **Uniqueness of the translation-invariant gauge** (arXiv:1804.04964, Section 4, the corollary
 for TI MPS, lines 1624--1661 of `Papers/1804.04964/paper_normal.tex`: "the gauge `Z` is unique up
 to a multiplicative constant").
 

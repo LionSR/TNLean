@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
+module
+
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
+public import Mathlib.Topology.Instances.AddCircle.Defs
 import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
-import Mathlib.Algebra.Order.Round
 import Mathlib.Combinatorics.SimpleGraph.Cayley
 import Mathlib.Analysis.Normed.Order.Lattice
 
@@ -18,17 +21,17 @@ endpoint displacement determines the seam crossing numbers of the resulting
 walk. The construction uses only one-cell, two-cell, and four-cell open
 rectangles; at a grid corner, all four touching cells are exterior.
 
-**Scope restriction (supplied exterior paths):** This is an auxiliary geometric
-step for the complement argument of SCP10, Theorem 6.9, lines 1935–1990.
-The existence of the supplied exterior path from a disk hypothesis remains a
-separate theorem; no disk, flatness, or boundary-word relation is assumed here.
-See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (supplied exterior paths):** This is an auxiliary geometric step for the
+complement argument of SCP10, Theorem 6.9, lines 1935–1990. No disk, flatness, or boundary-word
+relation is assumed here. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ## References
 
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -206,9 +209,6 @@ private theorem exists_integerExteriorWalk (R : Finset (TorusVertex width height
 
 variable [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)]
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
-
 private theorem integerLatticeGraph_adj_cases {a b : ℤ × ℤ}
     (hab : integerLatticeGraph.Adj a b) :
     a + (1, 0) = b ∨ a = b + (1, 0) ∨ a + (0, 1) = b ∨ a = b + (0, 1) := by
@@ -236,6 +236,7 @@ private def integerExteriorProjection (R : Finset (TorusVertex width height)) :
     · rw [h]
       simp [integerVertex, torusHorizontalNeighbor, torusVerticalNeighbor]
 
+omit [NeZero width] [NeZero height] in
 private theorem projected_step_winding (a b : ℤ × ℤ)
     (hab : integerLatticeGraph.Adj a b)
     (h : (torusGraph width height).Adj (integerVertex a) (integerVertex b)) :
@@ -267,6 +268,7 @@ private theorem projected_walk_winding (R : Finset (TorusVertex width height))
           torusIntegerDeckCoordinate width height v.val + ·) hs
       _ = _ := by abel
 
+omit [NeZero width] [NeZero height] in
 private theorem winding_copy {u v u' v' : TorusVertex width height}
     (p : (torusGraph width height).Walk u v) (hu : u = u') (hv : v = v') :
     torusWalkWinding (p.copy hu hv) = torusWalkWinding p := by

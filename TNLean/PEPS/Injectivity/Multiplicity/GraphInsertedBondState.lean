@@ -3,12 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
-import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
+public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
+import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import QICLean.Algebra.MonoidAux
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
-import TNLean.PEPS.Tensor.Region.RegionGroundSpace
 
 /-!
 # Closed contractions with inserted oriented bond matrices
@@ -40,6 +44,8 @@ It also contains the following results.
 * `TNLean.PEPS.graphInsertedBondNetwork_slice_mem_regionGroundSpace_of_internal_eq_one`: regional
   support of contractions with exterior bond insertions.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -227,67 +233,25 @@ lines 1440–1545, and regional contraction, lines 1935–1990.
 noncomputable section
 open scoped BigOperators Matrix
 namespace TNLean.PEPS
+open TNLean.Network.DependentBondNetwork
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-private abbrev Internal (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev Noninternal (R : Finset V) := {e : Edge Γ // ¬ (e.val.1 ∈ R ∧ e.val.2 ∈ R)}
-private abbrev Boundary (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
-
-private def insertedBoundary (R : Finset V) (ζ : Noninternal (Γ := Γ) R → X × X)
-    (e : Boundary (Γ := Γ) R) : X :=
-  if e.val.val.1 ∈ R then (ζ ⟨e.val, boundary_not_internal R e⟩).2
-  else (ζ ⟨e.val, boundary_not_internal R e⟩).1
-
-private def outsideLabels (R : Finset V) (ζ : Noninternal (Γ := Γ) R → X × X)
-    (v : {v : V // v ∉ R}) (e : IncidentEdge Γ v.val) : X :=
-  if e.val.val.1 = v.val then (ζ ⟨e.val, outside_not_internal R v e⟩).2
-  else (ζ ⟨e.val, outside_not_internal R v e⟩).1
-
-private theorem sum_identity_pairs {I : Type*} [Fintype I] [DecidableEq I]
-    (f : (I → X × X) → ℂ) :
-    (∑ ξ : I → X × X, (∏ i, (1 : Matrix X X ℂ) (ξ i).1 (ξ i).2) * f ξ) =
-      ∑ ξ : I → X, f (fun i => (ξ i, ξ i)) := by
+omit [DecidableEq X] in
+private theorem graphInsertedBondNetwork_eq_network {d : ℕ} (K : Edge Γ → Matrix X X ℂ)
+    (a : (v : V) → (IncidentEdge Γ v → X) → Fin d → ℂ) (σ : V → Fin d) :
+    graphInsertedBondNetwork K a σ =
+      network graphEdgeTail graphEdgeHead (graphBondAlphabet (groupBondTensor a))
+        (graphDependentTensor (groupBondTensor a))
+        (fun e ↦ (K e).submatrix (Fintype.equivFin X).symm (Fintype.equivFin X).symm) σ := by
   classical
-  let E := Equiv.arrowProdEquivProdArrow I (fun _ => X) (fun _ => X)
-  rw [← E.symm.sum_comp, Fintype.sum_prod_type]
-  simp [E, Equiv.arrowProdEquivProdArrow, Matrix.one_apply,
-    Fintype.prod_boole, ← funext_iff]
-
-omit [Fintype V] [DecidableRel Γ.Adj] [Fintype X] [DecidableEq X] in
-private theorem assembled_region_labels (R : Finset V)
-    (ξ : Internal (Γ := Γ) R → X) (ζ : Noninternal (Γ := Γ) R → X × X)
-    (v : {v : V // v ∈ R}) (e : IncidentEdge Γ v.val) :
-    graphSiteBondEndpointEquiv.symm
-      ((Equiv.piEquivPiSubtypeProd
-        (fun e : Edge Γ => e.val.1 ∈ R ∧ e.val.2 ∈ R) (fun _ => X × X)).symm
-          ((fun e => (ξ e, ξ e)), ζ)) v.val e =
-    (graphRegionIncidentConfigEquiv R).symm (ξ, insertedBoundary R ζ)
-      ⟨e.val, isRegionIncidentEdge_of_regionVertex R v e⟩ := by
-  classical
-  by_cases hi : e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R
-  · have h := graphRegionIncidentConfigEquiv_apply_internal R
-      ((graphRegionIncidentConfigEquiv R).symm (ξ, insertedBoundary R ζ)) ⟨e.val, hi⟩
-    rw [Equiv.apply_symm_apply] at h
-    simp only [graphSiteBondEndpointEquiv, Equiv.coe_fn_symm_mk,
-      Equiv.piEquivPiSubtypeProd, hi]
-    simpa using h
-  · have hb : ManyBody.IsRegionBoundaryEdge R e.val :=
-      ManyBody.IsRegionIncidentEdge.isRegionBoundaryEdge
-        (isRegionIncidentEdge_of_regionVertex R v e) hi
-    have h := graphRegionIncidentConfigEquiv_apply_boundary R
-      ((graphRegionIncidentConfigEquiv R).symm (ξ, insertedBoundary R ζ)) ⟨e.val, hb⟩
-    rw [Equiv.apply_symm_apply] at h
-    rw [← h]
-    simp only [graphSiteBondEndpointEquiv, Equiv.coe_fn_symm_mk,
-      Equiv.piEquivPiSubtypeProd, hi, ↓reduceDIte, insertedBoundary]
-    by_cases ht : e.val.val.1 = v.val
-    · simp [ht, v.property]
-    · have hh := e.property.resolve_left ht
-      have hn : e.val.val.1 ∉ R := fun hn => hi ⟨hn, hh.symm ▸ v.property⟩
-      simp [ht, hn]
+  refine (Fintype.sum_equiv ((endpointPairEquiv _).trans (Equiv.piCongrRight fun _ ↦
+    (Fintype.equivFin X).symm.prodCongr (Fintype.equivFin X).symm)) _ _ fun β ↦ ?_).symm
+  refine congrArg₂ (· * ·) rfl (Finset.prod_congr rfl fun v _ ↦ ?_)
+  exact congrArg (a v · (σ v)) (funext fun e ↦
+    apply_ite (fun b ↦ (Fintype.equivFin X).symm (β (e.val, b))) _ _ _)
 
 /-- Matrices on crossing and exterior bonds preserve every regional physical
 slice when all internal matrices are identities. No invertibility or symmetry
@@ -301,95 +265,9 @@ theorem graphInsertedBondNetwork_slice_mem_regionGroundSpace_of_internal_eq_one 
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
     (fun σ => graphInsertedBondNetwork K a (assembleRegionσ R σ τ)) ∈
       regionGroundSpace (groupBondTensor a) R := by
-  classical
-  let E := Equiv.piEquivPiSubtypeProd
-    (fun e : Edge Γ => e.val.1 ∈ R ∧ e.val.2 ∈ R) (fun _ => X × X)
-  let c : (Noninternal (Γ := Γ) R → X × X) → ℂ := fun ζ =>
-    (∏ e : Noninternal (Γ := Γ) R, K e.val (ζ e).1 (ζ e).2) *
-      ∏ v : {v : V // v ∉ R}, a v.val (outsideLabels R ζ v)
-        (τ ⟨v.val, by simp [v.property]⟩)
-  have hk (ξ : Internal (Γ := Γ) R → X × X)
-      (ζ : Noninternal (Γ := Γ) R → X × X) :
-      (∏ e, K e (E.symm (ξ, ζ) e).1 (E.symm (ξ, ζ) e).2) =
-        (∏ e : Internal (Γ := Γ) R, (1 : Matrix X X ℂ) (ξ e).1 (ξ e).2) *
-        ∏ e : Noninternal (Γ := Γ) R, K e.val (ζ e).1 (ζ e).2 := by
-    rw [← Fintype.prod_subtype_mul_prod_subtype
-      (fun e : Edge Γ => e.val.1 ∈ R ∧ e.val.2 ∈ R)]
-    congr 1
-    · apply Finset.prod_congr rfl
-      intro e _
-      simp [E, hK e.val e.property.1 e.property.2, e.property]
-    · apply Finset.prod_congr rfl
-      intro e _
-      simp [E, e.property]
-  have hv (ξ : Internal (Γ := Γ) R → X)
-      (ζ : Noninternal (Γ := Γ) R → X × X)
-      (σ : RegionPhysicalConfig (d := d) R) :
-      (∏ e : Noninternal (Γ := Γ) R, K e.val (ζ e).1 (ζ e).2) *
-        (∏ v, a v (graphSiteBondEndpointEquiv.symm
-          (E.symm ((fun e => (ξ e, ξ e)), ζ)) v) (assembleRegionσ R σ τ v)) =
-      c ζ * ∏ v : {v : V // v ∈ R}, a v.val
-        (fun e => (graphRegionIncidentConfigEquiv R).symm (ξ, insertedBoundary R ζ)
-          ⟨e.val, isRegionIncidentEdge_of_regionVertex R v e⟩) (σ v) := by
-    have hr : (∏ v : {v : V // v ∈ R}, a v.val
-          (graphSiteBondEndpointEquiv.symm (E.symm ((fun e => (ξ e, ξ e)), ζ)) v.val)
-          (assembleRegionσ R σ τ v.val)) =
-        ∏ v : {v : V // v ∈ R}, a v.val
-          (fun e => (graphRegionIncidentConfigEquiv R).symm (ξ, insertedBoundary R ζ)
-            ⟨e.val, isRegionIncidentEdge_of_regionVertex R v e⟩) (σ v) := by
-      apply Finset.prod_congr rfl
-      intro v _
-      simp only [assembleRegionσ, v.property, ↓reduceDIte]
-      congr 1
-      funext e
-      exact assembled_region_labels R ξ ζ v e
-    have ho : (∏ v : {v : V // v ∉ R}, a v.val
-          (graphSiteBondEndpointEquiv.symm (E.symm ((fun e => (ξ e, ξ e)), ζ)) v.val)
-          (assembleRegionσ R σ τ v.val)) =
-        ∏ v : {v : V // v ∉ R}, a v.val (outsideLabels R ζ v)
-          (τ ⟨v.val, by simp [v.property]⟩) := by
-      apply Finset.prod_congr rfl
-      intro v _
-      simp only [assembleRegionσ, v.property, ↓reduceDIte]
-      congr 1
-      funext e
-      simp only [graphSiteBondEndpointEquiv, E, Equiv.piEquivPiSubtypeProd,
-        Equiv.coe_fn_symm_mk, outside_not_internal R v e, ↓reduceDIte, outsideLabels]
-    have hp := Fintype.prod_subtype_mul_prod_subtype (fun v : V => v ∈ R)
-      (fun v => a v (graphSiteBondEndpointEquiv.symm
-        (E.symm ((fun e => (ξ e, ξ e)), ζ)) v) (assembleRegionσ R σ τ v))
-    have hi : Subtype.fintype (fun v : V => v ∈ R) = Finset.Subtype.fintype R :=
-      Subsingleton.elim _ _
-    rw [hi] at hp
-    have ht := hp.symm.trans (congrArg₂ (· * ·) hr ho)
-    exact (congrArg
-      (fun z => (∏ e : Noninternal (Γ := Γ) R, K e.val (ζ e).1 (ζ e).2) * z)
-      ht).trans (by dsimp only [c]; ring)
-  have heq : (fun σ => graphInsertedBondNetwork K a (assembleRegionσ R σ τ)) =
-      ∑ ζ : Noninternal (Γ := Γ) R → X × X,
-        c ζ • graphOpenRegionNetwork a R (insertedBoundary R ζ) := by
-    funext σ
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    unfold graphInsertedBondNetwork
-    rw [← E.symm.sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro ζ _
-    simp_rw [hk, mul_assoc]
-    rw [sum_identity_pairs]
-    simp_rw [hv]
-    rw [← Finset.mul_sum, graphOpenRegionNetwork_eq_sum_internal]
-  rw [heq]
-  apply Submodule.sum_mem
-  intro ζ _
-  apply Submodule.smul_mem
-  have h := openRegionWeight_mem_regionGroundSpace (groupBondTensor a) R
-    (fun e => Fintype.equivFin X (insertedBoundary R ζ e))
-  have heq : openRegionWeight (groupBondTensor a) R
-      (fun e => Fintype.equivFin X (insertedBoundary R ζ e)) =
-      graphOpenRegionNetwork a R (insertedBoundary R ζ) := by
-    funext σ
-    exact openRegionWeight_groupBondTensor_eq_graphOpenRegionNetwork a R _ σ
-  rwa [heq] at h
+  simp_rw [graphInsertedBondNetwork_eq_network]
+  exact graphDependentNetwork_slice_mem_regionGroundSpace_of_internal_eq_one _ _ R
+    (fun e ht hh ↦ by rw [hK e ht hh, Matrix.submatrix_one_equiv]) τ
 
 end TNLean.PEPS
 

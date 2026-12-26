@@ -3,12 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
-import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
-import TNLean.MPS.Operator.Unitary.StandardForm
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceUV
+public import TNLean.MPS.Operator.Unitary.StandardForm
+public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+public import QICLean.Analysis.Isometry.UnitaryKronecker
 import TNLean.MPS.MPU.Index.CompositionIndex
 import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.Simple.SimpleReduction
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 
 /-!
 # Two-site standard form with supplied gates
@@ -41,7 +47,9 @@ arXiv:1703.09188, Definition `SF`, lines 619--622. See
   532--622.
 -/
 
-open scoped Matrix BigOperators
+@[expose] public section
+
+open scoped Matrix Kronecker BigOperators
 open Matrix
 
 /-- The identity matrix is unitary between its row and column spaces. -/
@@ -104,6 +112,70 @@ theorem TwoSiteStandardFormData.left_mul_right
   have h₂ := S.u_unitary.2.card_le u
   simpa only [Fintype.card_prod, Fintype.card_fin] using Nat.le_antisymm h₂ h₁
 
+/-- Two-site standard-form data for gates $u$, $v$ give data for the gauged gates
+$(x\otimes y)u$ and $v(y^\dagger\otimes x^\dagger)$, with half factors $X_1y^\dagger$ and
+$X_2x^\dagger$ (ME.tex, proof of Corollary 1.4(c); arXiv:1703.09188, `StandardForm` and
+Definition `SF`, lines 603--622). -/
+noncomputable def TwoSiteStandardFormData.ofGateGauges
+    {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (data : TwoSiteStandardFormData W u v) (x : unitaryGroup (Fin ℓ) ℂ)
+    (y : unitaryGroup (Fin r) ℂ) :
+    TwoSiteStandardFormData W ((x : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (y : Matrix (Fin r) (Fin r) ℂ) * u)
+      (v * (star (y : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (x : Matrix (Fin ℓ) (Fin ℓ) ℂ))) where
+  phys_nonempty := data.phys_nonempty
+  bond_pos := data.bond_pos
+  left_pos := data.left_pos
+  right_pos := data.right_pos
+  X₁ := data.X₁ * star (y : Matrix (Fin r) (Fin r) ℂ)
+  X₂ := data.X₂ * star (x : Matrix (Fin ℓ) (Fin ℓ) ℂ)
+  u_unitary := ((Matrix.isUnitaryBetween_coe_unitaryGroup x).kronecker _ _
+    (Matrix.isUnitaryBetween_coe_unitaryGroup y)).mul _ _ data.u_unitary
+  v_unitary := data.v_unitary.mul _ _ ((Matrix.isUnitaryBetween_star_coe_unitaryGroup y).kronecker
+    _ _ (Matrix.isUnitaryBetween_star_coe_unitaryGroup x))
+  v_apply := by
+    intro i₁ i₂ s t
+    simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.kroneckerMap_apply, data.v_apply,
+      Finset.sum_mul, Finset.mul_sum]
+    conv_lhs =>
+      enter [2, s']
+      rw [Finset.sum_comm]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun _ _ ↦ ?_
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+  W_apply := by
+    intro i j a c
+    rw [data.W_apply]
+    exact (Matrix.sum_sum_vecMul_star_mul_kronecker_mul (data.X₂ (a, _)) (data.X₁ (_, c))
+      u x y _).symm
+
+/-- Source factors with unitary gates $u$ and $v$ supply the standard form of the two-site block,
+the half factors being the left factors $X_1$ and $X_2$ of the two cuts.
+
+Source: arXiv:1703.09188, equation `StandardForm` and Definition `SF`, lines
+603--622. -/
+noncomputable def SourceFactors.twoSiteStandardFormData
+    {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ} [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
+    (hu : (S.sourceU U).IsUnitaryBetween) (hv : (S.sourceV U).IsUnitaryBetween) :
+    TwoSiteStandardFormData (U.blockOp 2) (S.sourceU U) (S.sourceV U) :=
+  have hlr : 0 < ℓ[U] * r[U] := by
+    have h := hu.1.card_le _
+    simp only [Fintype.card_prod, Fintype.card_fin] at h
+    exact (Nat.mul_pos Fintype.card_pos Fintype.card_pos).trans_le h
+  { X₁ := S.X₁
+    X₂ := S.X₂
+    phys_nonempty := inferInstance
+    bond_pos := NeZero.pos D
+    left_pos := Nat.pos_of_mul_pos_right hlr
+    right_pos := Nat.pos_of_mul_pos_left hlr
+    u_unitary := hu
+    v_unitary := hv
+    v_apply := fun _ _ _ _ ↦ rfl
+    W_apply := S.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁ U }
+
 /-- The two-site block of a simple MPU in canonical form II has the standard
 form supplied by its source cuts, with both gates unitary.
 
@@ -114,31 +186,11 @@ noncomputable def IsMPUCanonicalFormII.twoSiteStandardFormData
     {U : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U) :
     TwoSiteStandardFormData (U.blockOp 2)
-      (sourceU U hU.ρ hU.ρ_posDef) (sourceV U hU.ρ hU.ρ_posDef) := by
-  haveI : Nonempty α := hU.nonempty_phys
-  letI : NeZero D := hU.neZero_bond
-  have hprod : r[U] * ℓ[U] = Fintype.card α * Fintype.card α :=
-    (hU.isMPUSimple_tfae.out 1 2).mp hsimple
-  have hrl : 0 < r[U] * ℓ[U] := by
-    rw [hprod]
-    exact Nat.mul_pos Fintype.card_pos Fintype.card_pos
-  let S := sourceFactors U hU.ρ hU.ρ_posDef
-  refine {
-    X₁ := S.X₁
-    X₂ := S.X₂
-    phys_nonempty := hU.nonempty_phys
-    bond_pos := NeZero.pos D
-    left_pos := Nat.pos_of_mul_pos_left hrl
-    right_pos := Nat.pos_of_mul_pos_right hrl
-    u_unitary := (hU.isMPUSimple_tfae.out 1 3).mp hsimple
-    v_unitary := (hU.isMPUSimple_tfae.out 1 4).mp hsimple
-    v_apply := by
-      intro i₁ i₂ s t
-      rfl
-    W_apply := by
-      intro i j a c
-      exact SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁ U S i j a c
-  }
+      (sourceU U hU.ρ hU.ρ_posDef) (sourceV U hU.ρ hU.ρ_posDef) :=
+  have := hU.nonempty_phys
+  have := hU.neZero_bond
+  (sourceFactors U hU.ρ hU.ρ_posDef).twoSiteStandardFormData
+    ((hU.isMPUSimple_tfae.out 1 3).mp hsimple) ((hU.isMPUSimple_tfae.out 1 4).mp hsimple)
 
 /-- The physical-index equivalence from a direct block of length `2 * k`
 to the two-site block of a length-`k` tensor. -/

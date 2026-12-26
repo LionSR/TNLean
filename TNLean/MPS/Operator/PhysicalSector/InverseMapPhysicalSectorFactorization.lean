@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
-import TNLean.MPS.Operator.Simple.SectorFactorization
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+public import TNLean.MPS.Operator.Simple.SectorFactorization
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Physical-sector factorization from the inverse-map tensors
@@ -21,6 +24,8 @@ it does not assert positivity of those contractions.
   lines 1406--1411; equation `formK`, lines 1434--1439; and equation `etarl`,
   lines 1441--1445
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

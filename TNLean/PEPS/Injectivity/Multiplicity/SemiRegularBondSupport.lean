@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondState
-import Mathlib.LinearAlgebra.Matrix.Block
+module
+
+public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondState
 import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!
@@ -25,6 +26,8 @@ It also contains the following results.
 * `TNLean.PEPS.exists_isIsometry_fullMultiplicityBondMap_extension`: full physical isometries
   extending multiplicity restoration.
 -/
+
+@[expose] public section
 
 section SemiRegularBondSupport
 
@@ -79,7 +82,9 @@ theorem blockBondInclusion_mulVec (X : ∀ i, Matrix (ν i) (ν i) ℂ) :
 
 variable (μ : I → Type*) [∀ i, Fintype (μ i)] [∀ i, DecidableEq (μ i)]
 
-private def multiplicityEndpointEquiv :
+/-- Pairs of labels in the same block, each with a multiplicity label, regrouped into pairs of
+labels with multiplicity. -/
+def multiplicityEndpointEquiv :
     (Σ c : (Σ i, ν i × ν i), μ c.1 × μ c.1) ≃
       (Σ i, (ν i × μ i) × (ν i × μ i)) where
   toFun c := ⟨c.1.1, (c.1.2.1, c.2.1), (c.1.2.2, c.2.2)⟩

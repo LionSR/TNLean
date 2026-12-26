@@ -3,15 +3,12 @@
 
 The proof of Proposition~11.2 of \cite{OpenAI2026AreaLaw} chooses the
 stopping scale and the lower layer index above thresholds that the source
-describes only as sufficiently large. Each of them has a closed form. The
-source asserts only that the constant of the decomposition exists, so the
-results of this section are auxiliary to it.
+describes only as sufficiently large. This section gives them, and the constant of the decomposition, in closed form.
 
 For real $C\ge0$, $\eta>0$, and $d>0$ write
-\begin{align}
+\begin{align*}
     P(C,\eta,d) & =\max\bigl\{1,(C/\eta)^{1/d}\bigr\},
-    \label{eq:area_law_power_ratio_threshold}
-\end{align}
+\end{align*}
 so that $Cx^a\le\eta x^{a+d}$ for every $a\in\mathbb R$ and $x\ge P(C,\eta,d)$.
 For $T\in\mathbb R$ write $\lceil T\rceil_+=\max\{0,\lceil T\rceil\}$ and let
 $\kappa(T)$ be the least integer $k\ge0$ with $\lceil T\rceil_+\le2^k$
@@ -34,57 +31,34 @@ $T>1$, and $T\le2^k$ for all $k\ge\kappa(T)$).
     Put $e=1+2\delta_0$. For real $U$, $C_P$, $C_B$, $c_1$, $\varepsilon$ and
     an integer $n_*$, put $C=\max\{C_P,0\}+1$, $B=\max\{C_B,0\}+1$, and
     define
-    \begin{align}
-        K_\zeta(U)           & =\bigl\lceil\kappa(U)/\zeta\bigr\rceil, \notag                 \\
+    \begin{align*}
+        K_\zeta(U)           & =\bigl\lceil\kappa(U)/\zeta\bigr\rceil,                 \\
         K_P(C_P,\varepsilon) & =\kappa\Bigl(\max\bigl\{
         P\bigl(C^{1-\ell_{\rm geo}},\varepsilon,1-e(1-\ell_{\rm geo})\bigr),
-        P\bigl(C^\beta,\varepsilon/2,\zeta-e\beta\bigr)\bigr\}\Bigr), \notag                  \\
-        K_n(C_P,n_*)         & =\kappa(n_*/C_P), \notag                                       \\
-        U_1(c_1,C_B)         & =P\bigl(2(C_B+1)^\beta,c_1/2,\rho_0-\beta\bigr), \notag        \\
+        P\bigl(C^\beta,\varepsilon/2,\zeta-e\beta\bigr)\bigr\}\Bigr),                  \\
+        K_n(C_P,n_*)         & =\kappa(n_*/C_P),                                       \\
+        U_1(c_1,C_B)         & =P\bigl(2(C_B+1)^\beta,c_1/2,\rho_0-\beta\bigr),        \\
         U_2(C_B,\varepsilon) & =P\bigl(B^{1-\ell_{\rm geo}},\varepsilon,\ell_{\rm geo}\bigr).
-        \label{eq:area_law_scale_thresholds}
-    \end{align}
+    \end{align*}
+    The thresholds $K_P$ and $K_n$ serve in Lemma~\ref{thm:area_law_primary_scale_limits},
+    $U_1$ in Lemma~\ref{thm:area_law_fine_clearance}, and $U_2$ in
+    Lemma~\ref{thm:area_law_belt_replacement_scale_limit}.
 \end{definition}
 
-\begin{lemma}[The scale inequalities above the explicit thresholds]
+\begin{lemma}[The fine side above its threshold]
     \label{thm:area_law_two_family_scale_thresholds}
     \lean{TNLean.PEPS.AreaLaw.Geometry.le_two_pow_of_dyadicIndexThreshold_le,
-        TNLean.PEPS.AreaLaw.Geometry.le_two_pow_fineScaleIndex_of_fineScaleIndexThreshold_le,
-        TNLean.PEPS.AreaLaw.Geometry.primaryScaleLimits_of_primaryScaleLimitThreshold_le,
-        TNLean.PEPS.AreaLaw.Geometry.le_primaryScannerScale_of_primaryScannerScaleThreshold_le,
-        TNLean.PEPS.AreaLaw.Geometry.fine_clearance_of_fineClearanceThreshold_le,
-        TNLean.PEPS.AreaLaw.Geometry.beltReplacementScaleLimit_of_beltReplacementScaleThreshold_le}
+        TNLean.PEPS.AreaLaw.Geometry.le_two_pow_fineScaleIndex_of_fineScaleIndexThreshold_le}
     \leanok
     \uses{def:area_law_two_family_scale_thresholds}
-    Let $n_k=\lceil C_P(2^k)^{1+2\delta_0}\rceil_+$ be the primary scanner scale
-    of layer $k$ and $t_k=2^{\lfloor\zeta k\rfloor}$ its fine side.
-    \begin{enumerate}
-        \item If $k\ge K_\zeta(U)$, then $U\le t_k$.
-        \item If $\varepsilon>0$ and $k\ge K_P(C_P,\varepsilon)$, then
-              $\lfloor n_k^{1-\ell_{\rm geo}}\rfloor\le\varepsilon2^k$,
-              $n_k^\beta\le\varepsilon t_k$, and $n_k^\beta\le\varepsilon2^k$.
-        \item If $C_P>0$ and $k\ge K_n(C_P,n_*)$, then $n_k\ge n_*$.
-        \item If $c_1>0$, $C_B\ge0$, and $u\ge U_1(c_1,C_B)$, then
-              $2\lceil C_Bu\rceil^\beta<c_1u^{\rho_0}$.
-        \item If $\varepsilon>0$ and $u\ge U_2(C_B,\varepsilon)$, then
-              $\lfloor\lceil C_Bu\rceil_+^{1-\ell_{\rm geo}}\rfloor\le\varepsilon u$.
-    \end{enumerate}
+    If $T\in\mathbb R$ and $k\ge\kappa(T)$, then $T\le2^k$. If $k\ge K_\zeta(U)$, then the
+    fine side $t_k=2^{\lfloor\zeta k\rfloor}$ of layer $k$ satisfies $U\le t_k$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{def:area_law_two_family_scale_thresholds,thm:area_law_exponent_gaps}
-    By (\ref{eq:area_law_scale_thresholds}) and (\ref{eq:area_law_power_ratio_threshold}):
-    (1) $k\ge\kappa(U)/\zeta\implies\lfloor\zeta k\rfloor\ge\kappa(U)\implies t_k\ge2^{\kappa(U)}\ge U$;
-    (2) $n_k\le C(2^k)^e$ with $e(1-\ell_{\rm geo})<1$ and $e\beta<\zeta$ by
-    Lemma~\ref{thm:area_law_exponent_gaps}, so for $x=2^k$,
-    $C^{1-\ell_{\rm geo}}x^{e(1-\ell_{\rm geo})}\le\varepsilon x$ and
-    $C^\beta x^{e\beta}\le(\varepsilon/2)x^\zeta\le\varepsilon t_k\le\varepsilon x$;
-    (3) $n_k\ge C_P2^k\ge n_*$;
-    (4) for $u\ge 1$, $\lceil C_Bu\rceil\le(C_B+1)u$, so
-    $2\lceil C_Bu\rceil^\beta\le2(C_B+1)^\beta u^\beta\le(c_1/2)u^{\rho_0}<c_1u^{\rho_0}$;
-    (5) $\lceil C_Bu\rceil_+\le Bu$, so
-    $\lceil C_Bu\rceil_+^{1-\ell_{\rm geo}}\le B^{1-\ell_{\rm geo}}u^{1-\ell_{\rm geo}}\le\varepsilon u$.
+    The first claim is the definition of $\kappa$. If $k\ge\kappa(U)/\zeta$, then
+    $\lfloor\zeta k\rfloor\ge\kappa(U)$, so $t_k\ge2^{\kappa(U)}\ge U$.
 \end{proof}
 
 % Source: 10-geometry.tex, threshold order, lines 756--774; exceptional
@@ -120,8 +94,7 @@ $T>1$, and $T\le2^k$ for all $k\ge\kappa(T)$).
 
 \begin{lemma}[Two families with a named constant]
     \label{thm:area_law_two_family_named_constant}
-    \lean{TNLean.PEPS.AreaLaw.isTwoFamilyDecompositionConstant_twoFamilyConstant,
-        TNLean.PEPS.AreaLaw.twoFamilyDecomposition_iff}
+    \lean{TNLean.PEPS.AreaLaw.isTwoFamilyDecompositionConstant_twoFamilyConstant}
     \leanok
     \uses{def:area_law_two_family_named_constant,def:area_law_two_family_decomposition}
     Let $C_P\ge1$, $C_B>0$, $c_1>0$, $n_*\ge0$, an integer layer width
@@ -129,7 +102,7 @@ $T>1$, and $T\le2^k$ for all $k\ge\kappa(T)$).
     layer index $k_0\ge\max\{50{,}000{,}000,K(C_P,C_B,c_1,n_*)\}$ be given. Run
     the repair construction at the prescribed origin with these data. Suppose
     that for every finite domain $\Lambda$ and cut $A\subseteq\Lambda$:
-    (i) the remembered birth regions satisfy
+    (i) the birth regions satisfy
     Lemma~\ref{thm:area_law_repair_birth_templates} with coefficients
     $C_P,C_B$; (ii) the metric hypotheses hold with isolation constant $1/4$ and
     both birth-separation properties hold with constant $c_1$; and (iii) the
@@ -143,31 +116,22 @@ $T>1$, and $T\le2^k$ for all $k\ge\kappa(T)$).
 
 \begin{proof}
     \leanok
-    \uses{thm:area_law_two_family_scale_thresholds,thm:area_law_repair_positive_rank_length_lower_bound,lem:area_law_two_family_primaries,lem:area_law_two_family_exceptional_sites}
+    \uses{thm:area_law_two_family_scale_thresholds,thm:area_law_primary_scale_limits,thm:area_law_fine_clearance,thm:area_law_belt_replacement_scale_limit,thm:area_law_repair_positive_rank_length_lower_bound,lem:area_law_two_family_primaries,lem:area_law_two_family_exceptional_sites}
     By (\ref{eq:area_law_two_family_U_K}),
     Lemma~\ref{thm:area_law_two_family_scale_thresholds}, and
     Lemma~\ref{thm:area_law_repair_positive_rank_length_lower_bound},
     $k_0\ge K_\zeta(U)$ and $S_*\ge U$ give characteristic lengths
     $u\ge U(c_1,C_B,n_*)\ge\max\{U_1(c_1,C_B),U_2(C_B,1)\}$ for positive birth
-    rank, while $k_0\ge\max\{K_P(C_P,1/8),K_n(C_P,n_*)\}$ gives the primary
-    scale limits with $\varepsilon=1/8$ and $n_k\ge n_*$. Applying
+    rank, while $k_0\ge\max\{K_P(C_P,1/8),K_n(C_P,n_*)\}$ gives, by Lemma~\ref{thm:area_law_primary_scale_limits}, the primary
+    scale limits with $\varepsilon=1/8$ and $n_k\ge n_*$. Lemmas~\ref{thm:area_law_fine_clearance}
+    and~\ref{thm:area_law_belt_replacement_scale_limit} apply to such $u$. Applying
     Lemma~\ref{lem:area_law_two_family_primaries} and
     Lemma~\ref{lem:area_law_two_family_exceptional_sites} bounds the residual
     set and error sum by the two arguments of $\max$ in
     (\ref{eq:area_law_two_family_C_tf}).
 \end{proof}
 
-In the proof of Theorem~\ref{thm:area_law_two_family_decomposition} the
-stopping scale is the largest of $U(c_1,C_B,n_*)$, $2$ and the thresholds of
-the template, isolation and separation estimates, the layer width is
-$\lceil4D_0\rceil_++2$, and the lower layer index is the largest of
-$50{,}000{,}000$, $K(C_P,C_B,c_1,n_*)$ and the layer thresholds of the
-template, isolation and separation estimates. Its constant is then
-$C_{\rm tf}$.
-
-The remaining constants of the decomposition are also explicit, except for
-the separation constant of the birth-separation lemma, which the following
-statements take as a parameter.
+The remaining constants of the decomposition are also explicit.
 
 % Source: 10-geometry.tex, geometry:descendant-count and geometry:total-repairs,
 % lines 668--692; primary and nonprimary error sums, lines 709--715 and
@@ -186,78 +150,35 @@ statements take as a parameter.
     \leanok
     \uses{thm:area_law_polynomial_summability}
     For $p\in\mathbb R$, $0<\rho<1$, $S_*$, and $b\ge0$, put
-    \begin{align}
+    \begin{align*}
         B(p)          & =1+\sum_{k=0}^{\infty}(k+1)^p2^{-\delta_0k/2},
-        \label{eq:area_law_dyadic_budget}                              \\
-        D_\rho(S_*)   & =\frac{|\log\log S_*|+1}{-\log\rho}+1, \notag  \\
+                              \\
+        D_\rho(S_*)   & =\frac{|\log\log S_*|+1}{-\log\rho}+1,  \\
         G_\rho(S_*,b) & =\max\bigl\{(b+2)^{D_\rho(S_*)+1},\,
         D_\rho(S_*)\log(b+2)\bigr\}.
-        \label{eq:area_law_depth_gen_constants}
-    \end{align}
+    \end{align*}
     With $G=G_{\rho_0}(S_*,9)$, $E=\max\{G2^G,G\}$, and
     $L=\max\{E(\log3+1)^E,E\}$, put
-    \begin{align}
+    \begin{align*}
         M_t(S_*)     & =576\,L\,B(L),
                      &
-        B_{\rm belt} & =512\,B(0), \notag       \\
+        B_{\rm belt} & =512\,B(0),       \\
         L_q(S_*)     & =B_{\rm belt}+8M_t(S_*),
                      &
         M_p(C_P)     & =32\,C_P^{-100}B(0).
-        \label{eq:area_law_counting_coefficients}
-    \end{align}
-\end{definition}
-
-\begin{lemma}[The counting estimates with explicit coefficients]
-    \label{thm:area_law_two_family_counting_coefficients}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.sum_le_polynomialDyadicBudget,
-        Real.iterate_depth_le,
-        Real.sum_pow_le_iterateGenerationCountConstant,
-        TNLean.PEPS.AreaLaw.Geometry.sum_pow_le_repairDescendantCountConstant,
-        TNLean.PEPS.AreaLaw.Geometry.sum_pow_le_repairDescendantLayerConstant,
-        TNLean.PEPS.AreaLaw.Geometry.repairMarkAncestor_prefix_layer_le,
-        TNLean.PEPS.AreaLaw.Geometry.initialRepairStage_weighted_sum_le,
-        TNLean.PEPS.AreaLaw.Geometry.repairStage_markIndex_prefix_le,
-        TNLean.PEPS.AreaLaw.Geometry.initial_belt_card_le,
-        TNLean.PEPS.AreaLaw.Geometry.repairStage_positive_rank_prefix_le,
-        TNLean.PEPS.AreaLaw.Geometry.repairStage_retained_positive_rank_le,
-        TNLean.PEPS.AreaLaw.Geometry.repairStage_retained_positive_rank_error_sum_le,
-        TNLean.PEPS.AreaLaw.Geometry.primaryPitchIndices_error_sum_le,
-        TNLean.PEPS.AreaLaw.Geometry.repairStage_primary_error_sum_le}
-    \leanok
-    \uses{def:area_law_two_family_counting_coefficients}
-    The constants in (\ref{eq:area_law_dyadic_budget})--(\ref{eq:area_law_counting_coefficients})
-    instantiate the existential constants of
-    Lemmas~\ref{thm:area_law_polynomial_finite_sums},
-    \ref{thm:area_law_power_recursion_depth},
-    \ref{thm:area_law_repair_descendant_count},
-    \ref{thm:area_law_repair_root_prefix_count},
-    \ref{thm:area_law_initial_repair_weighted_sum},
-    \ref{thm:area_law_repair_total_mark_prefix_count},
+    \end{align*}
+    Here $B(p)$ serves in Lemma~\ref{thm:area_law_polynomial_finite_sums}, $D_\rho$ and
+    $G_\rho$ in Lemma~\ref{thm:area_law_power_recursion_depth}, $E$ and $L$ in
+    Lemmas~\ref{thm:area_law_repair_descendant_count}
+    and~\ref{thm:area_law_repair_root_prefix_count}. Times
+    $(2C_0+1)^2|\partial_\Lambda A|$, the numbers $M_t(S_*)$, $B_{\rm belt}$, $L_q(S_*)$ and
+    $M_p(C_P)$ are the bounds of
+    Lemmas~\ref{thm:area_law_repair_total_mark_prefix_count},
     \ref{thm:area_law_initial_belt_count},
-    \ref{thm:area_law_repair_retained_prefix_count},
-    \ref{thm:area_law_repair_retained_positive_rank_count},
-    \ref{thm:area_law_repair_retained_nonprimary_error_sum}, and
-    \ref{thm:area_law_initial_primary_error_sum}: namely $B(p)$ for finite sums
-    at exponent $p$; $D_\rho(S_*)$ and $G_\rho(S_*,b)$ for recursion depth and
-    generation count; $E$ and $L$ (for initial scales $\le 2^k$) for descendant
-    counts; $576\,c\,B(P)$ for weighted sums with weights $\le c(k+1)^P$; and
-    $M_t(S_*)$, $B_{\rm belt}$, $L_q(S_*)$, and $M_p(C_P)$ (each times
-    $(2C_0+1)^2|\partial_\Lambda A|$) for earlier-generation marks, initial
-    belt tiles, positive-rank retained identifiers and their error sums, and
-    primary error sums.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:area_law_polynomial_finite_sums,thm:area_law_power_recursion_depth,thm:area_law_repair_descendant_count,thm:area_law_repair_root_prefix_count,thm:area_law_initial_repair_weighted_sum,thm:area_law_repair_total_mark_prefix_count,thm:area_law_initial_belt_count,thm:area_law_repair_retained_prefix_count,thm:area_law_repair_retained_positive_rank_count,thm:area_law_repair_retained_nonprimary_error_sum,thm:area_law_initial_primary_error_sum}
-    In the proofs of the cited theorems, finite sums are bounded by
-    (\ref{eq:area_law_dyadic_budget}); $\log S_*\le\rho^n\log S$ and
-    $\sum_{j\le m}(b+1)^j\le(b+2)^{m+1}$ give
-    (\ref{eq:area_law_depth_gen_constants}); $\log(S+e)\le2\log(S+2)$ and
-    $\log(S+2)\le(\log3+1)(k+1)$ give $E$ and $L$; and combining these with the
-    sparse-cell factors $576$, $512$, and $32$ gives
-    (\ref{eq:area_law_counting_coefficients}).
-\end{proof}
+    \ref{thm:area_law_repair_retained_positive_rank_count}
+    and~\ref{thm:area_law_repair_retained_nonprimary_error_sum},
+    and~\ref{thm:area_law_initial_primary_error_sum}.
+\end{definition}
 
 % Source: 10-geometry.tex, template coefficients, lines 716--720 and
 % 731--739; trim margins, lines 380--394; cut clearance, lines 742--750;
@@ -274,100 +195,41 @@ statements take as a parameter.
     \uses{def:area_law_two_family_scale_thresholds}
     For a template constant $C_{\rm tpl}$, an isolation constant $a_0>0$,
     $D_0$, $C_P$, $C_B$, and a stopping scale $S_*$, put
-    \begin{align}
+    \begin{align*}
         C_P(C_{\rm tpl})     & =\max\{18C_{\rm tpl},1\},
         \qquad
-        C_B(C_{\rm tpl})=32C_{\rm tpl}, \notag                                      \\
-        T(a_0)               & =P\bigl(1,a_0/1000,1-\rho_0\bigr), \notag            \\
+        C_B(C_{\rm tpl})=32C_{\rm tpl},                                      \\
+        T(a_0)               & =P\bigl(1,a_0/1000,1-\rho_0\bigr),            \\
         K_c(D_0,C_B)         & =\kappa\Bigl(\max\bigl\{P(2,1/2,1-\zeta\rho_0),\,
-        P(8\max\{D_0,0\},1/2,1-\zeta), \notag                                       \\
+        P(8\max\{D_0,0\},1/2,1-\zeta),                                       \\
                              & \qquad\qquad
-        P\bigl(2(\max\{C_B,0\}+1)^\beta,1/2,1-\zeta\beta\bigr)\bigr\}\Bigr), \notag \\
+        P\bigl(2(\max\{C_B,0\}+1)^\beta,1/2,1-\zeta\beta\bigr)\bigr\}\Bigr), \\
         K_T(D_0,C_P,C_B,S_*) & =\max\bigl\{K_\zeta(S_*),K_c(D_0,C_B),
         K_P(C_P,1/4)\bigr\}.
-        \label{eq:area_law_repair_thresholds}
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Templates, repair induction and cut clearance above the explicit thresholds]
-    \label{thm:area_law_two_family_repair_thresholds}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.primaryScannerConstant_spec,
-        TNLean.PEPS.AreaLaw.Geometry.repairHalfSide_le_of_repairMarginThreshold_le,
-        TNLean.PEPS.AreaLaw.Geometry.repairMetricHypotheses_of_le,
-        TNLean.PEPS.AreaLaw.Geometry.isUniformRepairInduction_of_repairMetricHypotheses,
-        TNLean.PEPS.AreaLaw.Geometry.isUniformRepairInduction_of_le,
-        TNLean.PEPS.AreaLaw.Geometry.descendant_cutClearance_scales_of_le,
-        TNLean.PEPS.AreaLaw.Geometry.initialBelt_birthTemplate_cutClearance_of_le,
-        TNLean.PEPS.AreaLaw.Geometry.descendant_birthTemplate_cutClearance_of_le,
-        TNLean.PEPS.AreaLaw.Geometry.repairStage_birth_templates_of_le}
-    \leanok
-    \uses{def:area_law_two_family_repair_thresholds}
-    \begin{enumerate}
-        \item $C_P(C_{\rm tpl})$ satisfies
-              Lemma~\ref{thm:area_law_primary_scanner_constant}, and for
-              $C_{\rm tpl}\ge1$, $C_B(C_{\rm tpl})$ satisfies
-              Lemma~\ref{thm:area_law_belt_replacement_templates}.
-        \item If $a_0>0$ and $S\ge T(a_0)$, then $d(S)\le(a_0/1000)S$.
-        \item If $0<a_0\le1/4$, $S_*\ge T(a_0)$, and $k_0\ge K_\zeta(S_*)$,
-              the hypotheses of
-              Lemma~\ref{lem:area_law_repair_metric_invariants} hold for every
-              width $C_0$.
-        \item If $S_*\ge T(1/128)$ and $k_0\ge K_\zeta(S_*)$,
-              Lemma~\ref{thm:area_law_uniform_repair_induction} holds with
-              isolation constant $1/128$.
-        \item If $k\ge K_c(D_0,C_B)$, the late-layer inequalities of
-              Lemma~\ref{thm:area_law_descendant_clearance_scales} hold at
-              layer $k$; hence
-              Lemma~\ref{thm:area_law_belt_birth_template_clearance} holds
-              for $k_0\ge K_c(D_0,C_B)$, and
-              Lemma~\ref{thm:area_law_descendant_birth_template_clearance}
-              holds for $S_*\ge T(1/128)$ and
-              $k_0\ge\max\{K_\zeta(S_*),K_c(D_0,C_B)\}$.
-        \item If $C_{\rm tpl}\ge1$, $S_*\ge T(1/128)$, $C_0>4D_0$, and
-              $k_0\ge K_T(D_0,C_P(C_{\rm tpl}),C_B(C_{\rm tpl}),S_*)$,
-              Lemma~\ref{thm:area_law_repair_birth_templates} holds with
-              coefficients $C_P(C_{\rm tpl})$ and $C_B(C_{\rm tpl})$.
-    \end{enumerate}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:area_law_primary_scanner_constant,thm:area_law_belt_replacement_templates,lem:area_law_repair_metric_choice,thm:area_law_uniform_repair_induction,thm:area_law_descendant_clearance_scales,thm:area_law_belt_birth_template_clearance,thm:area_law_descendant_birth_template_clearance,thm:area_law_repair_birth_templates,thm:area_law_two_family_scale_thresholds}
-    Item~(1) unfolds the constants in
-    Lemmas~\ref{thm:area_law_primary_scanner_constant}
-    and~\ref{thm:area_law_belt_replacement_templates}. By
-    (\ref{eq:area_law_power_ratio_threshold}) and
-    (\ref{eq:area_law_repair_thresholds}), $S\ge T(a_0)$ gives
-    $d(S)\le S^{\rho_0}\le(a_0/1000)S$, proving~(2). Since $t_k\ge S_*$ for
-    $k\ge k_0\ge K_\zeta(S_*)$ by
-    Lemma~\ref{thm:area_law_two_family_scale_thresholds},
-    Lemma~\ref{lem:area_law_repair_metric_choice} gives~(3), and
-    Lemma~\ref{thm:area_law_uniform_repair_induction} at $a_0=1/128$ gives~(4).
-    For~(5), $R=2^k\ge P(M,1/2,1-a)$ implies $MR^a\le R/2<R$, which with
-    $t_k\le R^\zeta$ yields the three inequalities of
-    Lemma~\ref{thm:area_law_descendant_clearance_scales}. Finally, (6)
-    combines (1)--(5) with $k_0\ge K_P(C_P,1/4)$ in
+    \end{align*}
+    The coefficients serve in
+    Lemmas~\ref{thm:area_law_primary_scanner_constant}, \ref{thm:area_law_belt_templates}
+    and~\ref{thm:area_law_replacement_templates}, $T(a_0)$ in
+    Lemma~\ref{thm:area_law_repair_margins}, $K_c$ in
+    Lemmas~\ref{thm:area_law_descendant_clearance_scales},
+    \ref{thm:area_law_belt_birth_template_clearance}
+    and~\ref{thm:area_law_descendant_birth_template_clearance}, and $K_T$ in
     Lemma~\ref{thm:area_law_repair_birth_templates}.
-\end{proof}
+\end{definition}
 
 % Source: 10-geometry.tex, geometry:birth-separation, lines 573--659, with
 % the threshold order of lines 756--774 and the assembly, lines 776--802.
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-\begin{definition}[Birth-separation constants and the explicit constant]
+\begin{definition}[The explicit constant of the two-family decomposition]
     \label{def:area_law_two_family_explicit_constant}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.IsBirthSeparationConstant,
-        TNLean.PEPS.AreaLaw.twoFamilyStoppingScale,
+    \lean{TNLean.PEPS.AreaLaw.twoFamilyStoppingScale,
         TNLean.PEPS.AreaLaw.twoFamilyLowerLayerIndex,
         TNLean.PEPS.AreaLaw.twoFamilyDecompositionConstant}
     \leanok
     \uses{def:area_law_two_family_named_constant,def:area_law_two_family_counting_coefficients,def:area_law_two_family_repair_thresholds}
-    Call $c_1>0$ a birth-separation constant if, for all repair data, the birth
-    of every initial belt tile of side $u$ is at distance at least
-    $c_1u^{\rho_0}$ from the final actual region of every primary and every
-    other same-label initial belt tile, and
-    Lemma~\ref{thm:area_law_replacement_birth_separation_local} holds with
-    constant $c_1$. For $c_1>0$, $D_0,C_{\rm tpl}\in\mathbb R$, and
-    $n_*\in\mathbb Z$, put $C_{\rm tpl}'=\max\{C_{\rm tpl},1\}$,
+    Let $c_1=1/112$ be the constant of Lemma~\ref{thm:area_law_birth_separation}.
+    For $D_0,C_{\rm tpl}\in\mathbb R$ and an integer $n_*\ge0$, put
+    $C_{\rm tpl}'=\max\{C_{\rm tpl},1\}$,
     $C_P=C_P(C_{\rm tpl}')$, $C_B=C_B(C_{\rm tpl}')$, $C_0=\lceil4D_0\rceil_++2$,
     \begin{align}
         S_* & =\max\bigl\{T(1/128),T(1/4),2,U(c_1,C_B,n_*)\bigr\}, \notag \\
@@ -375,40 +237,31 @@ statements take as a parameter.
         K(C_P,C_B,c_1,n_*)\bigr\},
         \label{eq:area_law_explicit_S_k0}
     \end{align}
-    and let $C_{\rm expl}(D_0,C_{\rm tpl},n_*,c_1)$ be $C_{\rm tf}$ in
+    and let $C_{\rm expl}(D_0,C_{\rm tpl},n_*)$ be $C_{\rm tf}$ in
     (\ref{eq:area_law_two_family_C_tf}) evaluated at
     $(C_0,k_0,S_*,M_t(S_*),M_p(C_P),L_q(S_*))$.
 \end{definition}
 
 \begin{theorem}[Two families with an explicit constant]
     \label{thm:area_law_two_family_explicit_constant}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_isBirthSeparationConstant,
-        TNLean.PEPS.AreaLaw.Geometry.IsBirthSeparationConstant.birthSeparated,
-        TNLean.PEPS.AreaLaw.isTwoFamilyDecompositionConstant_of_one_le,
+    \lean{TNLean.PEPS.AreaLaw.isTwoFamilyDecompositionConstant_of_one_le,
         TNLean.PEPS.AreaLaw.IsTwoFamilyDecompositionConstant.ofLe,
-        TNLean.PEPS.AreaLaw.isTwoFamilyDecompositionConstant_twoFamilyDecompositionConstant,
-        TNLean.PEPS.AreaLaw.Geometry.isBirthSeparationConstant_birthTemplateSeparationConstant}
+        TNLean.PEPS.AreaLaw.isTwoFamilyDecompositionConstant_twoFamilyDecompositionConstant}
     \leanok
     \uses{def:area_law_two_family_explicit_constant,def:area_law_two_family_decomposition}
-    The number $c_1=1/112$ is a birth-separation constant. For any
-    birth-separation constant $c_1$, all $D_0,C_{\rm tpl}\in\mathbb R$, and
-    every integer $n_*\ge0$, $C_{\rm expl}(D_0,C_{\rm tpl},n_*,c_1)$ is a
-    constant of the two-family decomposition at $n_*$.
+    For all $D_0,C_{\rm tpl}\in\mathbb R$ and every integer $n_*\ge0$,
+    $C_{\rm expl}(D_0,C_{\rm tpl},n_*)$ is a constant of the two-family decomposition at $n_*$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:area_law_two_family_named_constant,thm:area_law_two_family_counting_coefficients,thm:area_law_two_family_repair_thresholds,thm:area_law_initial_belt_birth_separation,thm:area_law_replacement_birth_separation_local,thm:area_law_replacement_birth_separation_conditional}
-    Lemma~\ref{thm:area_law_initial_belt_birth_separation} gives initial-belt
-    separation with $1/112$, and
-    Lemma~\ref{thm:area_law_replacement_birth_separation_local} gives local
-    replacement separation with $1/28\ge1/112$, so $1/112$ is a
-    birth-separation constant. By (\ref{eq:area_law_explicit_S_k0}) and
-    Lemma~\ref{thm:area_law_two_family_repair_thresholds}, $S_*\ge T(1/128)$
-    and $k_0\ge K_\zeta(S_*)$ yield the repair induction at $a_0=1/128$, so
-    Lemma~\ref{thm:area_law_replacement_birth_separation_conditional} gives
-    replacement birth separation with $c_1$. Lemmas~\ref{thm:area_law_two_family_counting_coefficients}
-    and~\ref{thm:area_law_two_family_repair_thresholds} then verify all
+    \uses{thm:area_law_two_family_named_constant,thm:area_law_repair_birth_templates,thm:area_law_repair_total_mark_prefix_count,thm:area_law_repair_retained_nonprimary_error_sum,thm:area_law_initial_primary_error_sum,lem:area_law_repair_metric_choice,thm:area_law_birth_separation}
+    By (\ref{eq:area_law_explicit_S_k0}), $S_*\ge\max\{T(1/128),T(1/4)\}$ and
+    $k_0\ge K_\zeta(S_*)$. Hence Lemma~\ref{lem:area_law_repair_metric_choice} gives the
+    metric hypotheses at $a_0=1/4$, and Lemma~\ref{thm:area_law_birth_separation} gives
+    both birth-separation properties with $c_1$.
+    Lemma~\ref{thm:area_law_repair_birth_templates} and the counting estimates listed in
+    Definition~\ref{def:area_law_two_family_counting_coefficients} then verify all
     hypotheses of Lemma~\ref{thm:area_law_two_family_named_constant} at
     $C_{\rm tpl}'=\max\{C_{\rm tpl},1\}$, and monotony in $C_{\rm tpl}$ via
     $C_{\rm tpl}N_0(s_0+1)\le C_{\rm tpl}'N_0(s_0+1)\le n$ extends the

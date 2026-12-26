@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.BoundaryActionTrees
-import TNLean.MPS.Operator.Boundary.BoundaryDecompositionCoordinates
+module
+
+public import TNLean.MPS.Operator.BoundaryActionTrees
+public import TNLean.MPS.Operator.Boundary.BoundaryDecompositionCoordinates
 
 /-!
 # The full change between the two exact action trees
@@ -24,6 +26,8 @@ retains the final bond indices and does not yet extract that factor.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `rawrels`,
   `eq:F_symbol2`, and `1Fsymbol`, lines 491--552.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

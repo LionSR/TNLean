@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.DualHomotopy.TorusDualPresentation
+module
+
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualPresentation
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualWinding
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.ZMod.Basic
 import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.Sort
-import Mathlib.GroupTheory.FreeGroup.Reduce
 
 /-!
 # Face-generator elimination, proper-support normal forms, and homotopy decision
@@ -46,6 +48,8 @@ excluded, and no complexity bound is asserted for the fallback search. See
 `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
 
+@[expose] public section
+
 namespace TNLean.PEPS
 
 section FaceGeneratorElimination
@@ -54,13 +58,18 @@ variable {width height : ℕ}
 local notation "X" => TorusVertex width height
 local notation "FG" => FreeGroup (X ⊕ X)
 
-private def eastLetter (v : X) : FG := FreeGroup.of (Sum.inl v)
-private def northLetter (v : X) : FG := FreeGroup.of (Sum.inr v)
+/-- The free generator of the step to the east from `v`. -/
+def eastLetter (v : X) : FG := FreeGroup.of (Sum.inl v)
 
-private def westReplacement (v : X) : FG :=
+/-- The free generator of the step to the north from `v`. -/
+def northLetter (v : X) : FG := FreeGroup.of (Sum.inr v)
+
+/-- The generator of the west side of the face at `v`, expressed by the other three sides. -/
+def westReplacement (v : X) : FG :=
   (eastLetter (v.1, v.2 + 1))⁻¹ * northLetter (v.1 + 1, v.2) * eastLetter v
 
-private def southReplacement (v : X) : FG :=
+/-- The generator of the south side of the face at `v`, expressed by the other three sides. -/
+def southReplacement (v : X) : FG :=
   (northLetter (v.1 + 1, v.2))⁻¹ * eastLetter (v.1, v.2 + 1) * northLetter v
 
 /-- Replace the west edge generator of the actual dual face based at `v`
@@ -102,7 +111,6 @@ private theorem up_ne [Fact (1 < height)] (v : X) : (v.1, v.2 + 1) ≠ v := by
 /-- West-edge substitution kills the actual face relator when the horizontal
 period exceeds one, so its two north-edge generators are distinct. -/
 theorem torusDualWestFaceElimination_face
-    [NeZero width] [NeZero height]
     [Fact (1 < width)] (v : X) :
     torusDualWestFaceElimination v (torusDualFaceWord v) = 1 := by
   rw [faceWord_eq]
@@ -112,7 +120,6 @@ theorem torusDualWestFaceElimination_face
 /-- South-edge substitution kills the actual face relator when the vertical
 period exceeds one, so its two east-edge generators are distinct. -/
 theorem torusDualSouthFaceElimination_face
-    [NeZero width] [NeZero height]
     [Fact (1 < height)] (v : X) :
     torusDualSouthFaceElimination v (torusDualFaceWord v) = 1 := by
   rw [faceWord_eq]
@@ -122,7 +129,6 @@ theorem torusDualSouthFaceElimination_face
 /-- Every other face not using the removed west generator is fixed.
 The two excluded bases are precisely this face and its west neighbour. -/
 theorem torusDualWestFaceElimination_face_eq
-    [NeZero width] [NeZero height]
     (v w : X)
     (hw : w ≠ v) (hwr : (w.1 + 1, w.2) ≠ v) :
     torusDualWestFaceElimination v (torusDualFaceWord w) = torusDualFaceWord w := by
@@ -131,7 +137,6 @@ theorem torusDualWestFaceElimination_face_eq
 /-- Every other face not using the removed south generator is fixed.
 The two excluded bases are precisely this face and its south neighbour. -/
 theorem torusDualSouthFaceElimination_face_eq
-    [NeZero width] [NeZero height]
     (v w : X)
     (hw : w ≠ v) (hwu : (w.1, w.2 + 1) ≠ v) :
     torusDualSouthFaceElimination v (torusDualFaceWord w) = torusDualFaceWord w := by
@@ -140,7 +145,6 @@ theorem torusDualSouthFaceElimination_face_eq
 variable {H : Type*} [Group H]
 
 private theorem flat_face_equation
-    [NeZero width] [NeZero height]
     (φ : FG →* H) (v : X)
     (h : φ (torusDualFaceWord v) = 1) :
     φ (northLetter (v.1 + 1, v.2)) * φ (eastLetter v) =
@@ -153,7 +157,6 @@ private theorem flat_face_equation
 /-- A representation flat on the selected native face is unchanged by its
 west-edge substitution. No commutativity or finite-group hypothesis is used. -/
 theorem torusDualWestFaceElimination_preserves_flatRepresentation
-    [NeZero width] [NeZero height]
     (φ : FG →* H) (v : X) (h : φ (torusDualFaceWord v) = 1) :
     φ.comp (torusDualWestFaceElimination v) = φ := by
   have he := flat_face_equation φ v h
@@ -178,7 +181,6 @@ theorem torusDualWestFaceElimination_preserves_flatRepresentation
 /-- A representation flat on the selected native face is unchanged by its
 south-edge substitution. No commutativity or finite-group hypothesis is used. -/
 theorem torusDualSouthFaceElimination_preserves_flatRepresentation
-    [NeZero width] [NeZero height]
     (φ : FG →* H) (v : X) (h : φ (torusDualFaceWord v) = 1) :
     φ.comp (torusDualSouthFaceElimination v) = φ := by
   have he := flat_face_equation φ v h
@@ -203,7 +205,6 @@ theorem torusDualSouthFaceElimination_preserves_flatRepresentation
 /-- Any finite composition of selected face substitutions preserves every
 representation flat on those original native faces. No order is assumed. -/
 theorem torusDualFaceEliminationSequence_preserves_flatRepresentation
-    [NeZero width] [NeZero height]
     (φ : FG →* H) (l : List (X × Bool))
     (h : ∀ d ∈ l, φ (torusDualFaceWord d.1) = 1) :
     φ.comp (torusDualFaceEliminationSequence l) = φ := by
@@ -280,62 +281,40 @@ private theorem exists_elimination_list (o : X) (S : Finset X) (ho : o ∉ S) :
     · obtain ⟨v, hv, hmin⟩ := Finset.exists_min_image S (faceRank o) hS
       have ho' : o ∉ S.erase v := fun h => ho (Finset.mem_of_mem_erase h)
       obtain ⟨l, hlen, hl, hkill⟩ := ih (S.erase v) (Finset.erase_ssubset hv) ho'
-      have hvne : v ≠ o := fun h => ho (h ▸ hv)
       have hpos : 0 < faceRank o v :=
-        Nat.pos_of_ne_zero fun h => hvne ((faceRank_eq_zero o v).mp h)
-      have hlength (b : Bool) : ((v, b) :: l).length = S.card := by
-        simp only [List.length_cons, hlen, Finset.card_erase_of_mem hv]
-        have := Finset.card_pos.mpr hS
-        omega
-      have hmembers (b : Bool) : ∀ d ∈ (v, b) :: l, d.1 ∈ S := by
-        intro d hd
-        rcases List.mem_cons.mp hd with rfl | hd
-        · exact hv
-        · exact Finset.mem_of_mem_erase (hl d hd)
-      by_cases hx : (v.1 - o.1).val = 0
-      · have hy : 0 < (v.2 - o.2).val := by
-          dsimp [faceRank] at hpos
-          omega
-        let : Fact (1 < height) := ⟨by have := ZMod.val_lt (v.2 - o.2); omega⟩
-        refine ⟨(v, false) :: l, hlength false, hmembers false, ?_⟩
-        intro w hw
-        change torusDualFaceEliminationSequence l
-          (torusDualSouthFaceElimination v (torusDualFaceWord w)) = 1
-        by_cases hwv : w = v
-        · subst w
-          rw [torusDualSouthFaceElimination_face, map_one]
-        · have hwu : (w.1, w.2 + 1) ≠ v := by
-            intro he
-            have hfst := congrArg Prod.fst he
-            have hsnd := congrArg Prod.snd he
-            have hp : w = (v.1, v.2 - 1) :=
-              Prod.ext hfst (eq_sub_iff_add_eq.mpr hsnd)
-            have hr := rank_south o v hy
-            have hm := hmin w hw
-            rw [← hp] at hr
+        Nat.pos_of_ne_zero fun h => ho ((faceRank_eq_zero o v).mp h ▸ hv)
+      -- Eliminating the face at `v` moves only the face words of `v` and of a face of lower rank.
+      obtain ⟨b, hbv, hbw⟩ : ∃ b : Bool,
+          (if b then torusDualWestFaceElimination v else torusDualSouthFaceElimination v)
+            (torusDualFaceWord v) = 1 ∧
+          ∀ w ∈ S, w ≠ v →
+            (if b then torusDualWestFaceElimination v else torusDualSouthFaceElimination v)
+              (torusDualFaceWord w) = torusDualFaceWord w := by
+        by_cases hx : (v.1 - o.1).val = 0
+        · have hy : 0 < (v.2 - o.2).val := by
+            dsimp [faceRank] at hpos
             omega
-          rw [torusDualSouthFaceElimination_face_eq v w hwv hwu]
-          exact hkill w (Finset.mem_erase.mpr ⟨hwv, hw⟩)
-      · have hx' : 0 < (v.1 - o.1).val := Nat.pos_of_ne_zero hx
-        let : Fact (1 < width) := ⟨by have := ZMod.val_lt (v.1 - o.1); omega⟩
-        refine ⟨(v, true) :: l, hlength true, hmembers true, ?_⟩
-        intro w hw
-        change torusDualFaceEliminationSequence l
-          (torusDualWestFaceElimination v (torusDualFaceWord w)) = 1
+          let : Fact (1 < height) := ⟨by have := ZMod.val_lt (v.2 - o.2); omega⟩
+          refine ⟨false, torusDualSouthFaceElimination_face v, fun w hw hwv =>
+            torusDualSouthFaceElimination_face_eq v w hwv fun he => ?_⟩
+          have hr := rank_south o v hy
+          rw [← show w = (v.1, v.2 - 1) from Prod.ext (congrArg Prod.fst he :)
+            (eq_sub_iff_add_eq.mpr (congrArg Prod.snd he :))] at hr
+          exact (hmin w hw).not_gt hr
+        · let : Fact (1 < width) := ⟨by have := ZMod.val_lt (v.1 - o.1); omega⟩
+          refine ⟨true, torusDualWestFaceElimination_face v, fun w hw hwv =>
+            torusDualWestFaceElimination_face_eq v w hwv fun he => ?_⟩
+          have hr := rank_west o v (Nat.pos_of_ne_zero hx)
+          rw [← show w = (v.1 - 1, v.2) from Prod.ext
+            (eq_sub_iff_add_eq.mpr (congrArg Prod.fst he :)) (congrArg Prod.snd he :)] at hr
+          exact (hmin w hw).not_gt hr
+      refine ⟨(v, b) :: l, ?_, ?_, fun w hw => ?_⟩
+      · rw [List.length_cons, hlen, Finset.card_erase_add_one hv]
+      · exact List.forall_mem_cons.mpr ⟨hv, fun d hd => Finset.mem_of_mem_erase (hl d hd)⟩
+      · rw [torusDualFaceEliminationSequence, MonoidHom.comp_apply]
         by_cases hwv : w = v
-        · subst w
-          rw [torusDualWestFaceElimination_face, map_one]
-        · have hwr : (w.1 + 1, w.2) ≠ v := by
-            intro he
-            have hfst := congrArg Prod.fst he
-            have hsnd := congrArg Prod.snd he
-            have hp : w = (v.1 - 1, v.2) :=
-              Prod.ext (eq_sub_iff_add_eq.mpr hfst) hsnd
-            have hr := rank_west o v hx'
-            have hm := hmin w hw
-            rw [← hp] at hr
-            omega
-          rw [torusDualWestFaceElimination_face_eq v w hwv hwr]
+        · rw [hwv, hbv, map_one]
+        · rw [hbw w hw hwv]
           exact hkill w (Finset.mem_erase.mpr ⟨hwv, hw⟩)
     · have hs : S = ∅ := Finset.not_nonempty_iff_eq_empty.mp hS
       subst S
@@ -393,7 +372,7 @@ private def eliminatedTransport (R : Finset X) (Φ : FG →* FG)
     simpa only [torusDualEastNorth, torusDualNorthEast, torusDualPathWord,
       torusDualStepWord, map_mul, map_one, mul_one, mul_assoc] using he
 
-private theorem eliminatedTransport_eval [NeZero width] [NeZero height]
+private theorem eliminatedTransport_eval
     (R : Finset X) (Φ : FG →* FG)
     (hΦ : ∀ v : X, (v.1 + 1, v.2 + 1) ∈ R → Φ (torusDualFaceWord v) = 1)
     {a b : X} (p : TorusDualPath a b) (z : FG) :
@@ -471,21 +450,24 @@ local notation "X" => TorusVertex width height
 local notation "A" => X × Bool
 local notation "FG" => FreeGroup (X ⊕ X)
 
-private def computedFaceWord (v : X) : FG :=
+/-- The boundary word of the face at `v` in the free group of the steps. -/
+def computedFaceWord (v : X) : FG :=
   FreeGroup.of (Sum.inr (v.1 + 1, v.2)) * FreeGroup.of (Sum.inl v) *
     (FreeGroup.of (Sum.inr v))⁻¹ * (FreeGroup.of (Sum.inl (v.1, v.2 + 1)))⁻¹
 
-private theorem computedFaceWord_eq [NeZero width] [NeZero height] (v : X) :
+private theorem computedFaceWord_eq (v : X) :
     computedFaceWord v = torusDualFaceWord v := by
   simp [computedFaceWord, torusDualFaceWord, torusDualPathWord, torusDualEastNorth,
     torusDualNorthEast, torusDualStepWord, mul_assoc]
 
 variable [NeZero width] [NeZero height]
 
-private def nativeVertices : List X :=
+/-- The vertices of the torus in increasing order. -/
+def nativeVertices : List X :=
   Finset.univ.sort (fun v w => v ≤ w)
 
-private def nativeAtoms : List A :=
+/-- The two elementary face moves at each vertex of the torus. -/
+def nativeAtoms : List A :=
   nativeVertices.flatMap fun v => [(v, false), (v, true)]
 
 private theorem mem_nativeAtoms (d : A) : d ∈ (nativeAtoms : List A) := by
@@ -516,7 +498,8 @@ theorem torusDualFacePlanCheck_eq_true (R : Finset X) (l : List A) :
   simp only [torusDualFacePlanCheck, decide_eq_true_eq, computedFaceWord_eq,
     FreeGroup.toWord_eq_nil_iff]
 
-private def facePlanSearch (R : Finset X) : ℕ → List A → Option (List A)
+/-- An exhaustive search for a sequence of at most `n` further face moves that passes the check. -/
+def facePlanSearch (R : Finset X) : ℕ → List A → Option (List A)
   | 0, acc => if torusDualFacePlanCheck R acc = true then some acc else none
   | n + 1, acc =>
     if torusDualFacePlanCheck R acc = true then some acc
@@ -573,7 +556,8 @@ private theorem search_none (R : Finset X) (fuel : ℕ) (acc : List A)
         apply ih (acc ++ [d]) hrec tail hlen'
         simpa only [List.append_assoc, List.singleton_append] using hgood
 
-private def greedyFacePlan (R : Finset X) : List A :=
+/-- A sequence of face moves ordered by the distance from a face outside the region. -/
+def greedyFacePlan (R : Finset X) : List A :=
   let vertices := (nativeVertices : List X)
   let root := (vertices.find? fun v => decide ((v.1 + 1, v.2 + 1) ∉ R)).getD (0, 0)
   let allowed := vertices.filter fun v => decide ((v.1 + 1, v.2 + 1) ∈ R)

@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.ApproximateProjector
-import QICLean.Entropy.Renyi.SchmidtRankMixture
-import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
+module
+
+public import QICLean.Entropy.Renyi.SchmidtRankMixture
+public import QICLean.ManyBody.Sites.CutMatrix
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
 import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
-import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
+import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Hastings' bootstrap lemma on the chain, stage form
@@ -51,6 +56,8 @@ at one common length, is proved in
 `docs/paper-gaps/hastings07_lemma1_decay_length.tex` for the physical rescaling and the
 reciprocal-length convention of the printed bound.
 -/
+
+@[expose] public section
 
 section
 
@@ -254,18 +261,18 @@ open scoped InnerProductSpace
 variable {L q : ℕ}
 
 /-- **The bootstrap bound from Lemma 1 at one cut.** Let `Ω` be a unit vector on the chain of
-`L` sites with local dimension `q ≥ 2`, and suppose that at the cut `j` and every length `m`
-there is a factorization `IsFactorizationAt Ω j m (C₁ e^{-m/ξ'})`, with `ξ' > 0` and
-`C₁ ≥ 1`: the conclusion of Hastings' Lemma 1. Then for every mixture `∑ wᵢ |ψᵢ⟩⟨ψᵢ|` of unit
-trace of vectors of cut rank at most `k` with overlap `P > 0` with `Ω`, the entropy of the
+`L` sites with local dimension `q ≥ 1`, and suppose that at the cut `j` and every length `m`
+with `j + m ≤ L` there is a factorization `IsFactorizationAt Ω j m (C₁ e^{-m/ξ'})`, with
+`ξ' > 0` and `C₁ ≥ 1`: the conclusion of Hastings' Lemma 1. Then for every mixture `∑ wᵢ |ψᵢ⟩⟨ψᵢ|`
+of unit trace of vectors of cut rank at most `k` with overlap `P > 0` with `Ω`, the entropy of the
 first `j` sites is at most `ln k + ξ' ln(2 C₁²/P) ln q + F(ξ', q)`.
 Hastings, arXiv:0705.2024v4, Lemma 2 (`ble`), lines 280–311; this is
 `entropy_le_of_overlap_schmidtRank_mixture_of_factorization` with its factorization hypothesis
 read off `IsFactorizationAt`, since `[j − m, j + m)` lies in the first `j + m` sites. -/
-theorem entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt (hq : 2 ≤ q)
+theorem entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt [NeZero q]
     {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1) (j : ℕ) {ξ' C₁ : ℝ} (hξ : 0 < ξ')
     (hC₁ : 1 ≤ C₁)
-    (hfact : ∀ m : ℕ, ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
+    (hfact : ∀ m : ℕ, j + m ≤ L → ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
       IsFactorizationAt Ω j m (C₁ * Real.exp (-(m / ξ'))) OB OL OR)
     {k r : ℕ} (hk : 1 ≤ k) (w : Fin r → ℝ) (ψ : Fin r → EuclideanSpace ℂ (Fin L → Fin q))
     (hw : ∀ i, 0 ≤ w i) (hrank : ∀ i, (cutMatrix (interval L 0 j) (ψ i)).rank ≤ k)
@@ -273,13 +280,22 @@ theorem entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt (hq : 2 �
     (hPdef : ∑ i, w i * ‖⟪ψ i, Ω⟫_ℂ‖ ^ 2 = P) :
     ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 j) ≤
       Real.log k + ξ' * Real.log (2 * C₁ ^ 2 / P) * Real.log q +
-        Entropy.tailEntropyRemainder ξ' q :=
-  entropy_le_of_overlap_schmidtRank_mixture_of_factorization hq hΩ j hξ hC₁
-    (fun m _ ↦ by
-      obtain ⟨OB, OL, OR, hF⟩ := hfact m
-      obtain ⟨SB, SL, SR, h⟩ := exists_factorization_of_isFactorizationAt hF
-      exact ⟨OB, OL, OR, SB, SL, SR, h⟩)
-    hk w ψ hw hrank hnorm hP hPdef
+        Entropy.tailEntropyRemainder ξ' q := by
+  rcases lt_or_ge q 2 with hq | hq
+  · -- For `q = 1` the entropy vanishes and the right side is nonnegative.
+    obtain rfl : q = 1 := by have := NeZero.one_le (n := q); omega
+    refine (ManyBody.regionEntropy_le_card_mul_log hΩ _).trans ?_
+    have hk0 : 0 ≤ Real.log k := Real.log_nonneg (by exact_mod_cast hk)
+    have hξ0 : 0 ≤ Real.log (ξ' / 2 + 1) := Real.log_nonneg (by linarith only [hξ])
+    simp only [Nat.cast_one, Real.log_one, mul_zero, add_zero, Entropy.tailEntropyRemainder,
+      one_pow, sub_self, Real.log_zero, zero_add]
+    linarith only [hk0, hξ0]
+  · exact entropy_le_of_overlap_schmidtRank_mixture_of_factorization hq hΩ j hξ hC₁
+      (fun m hm ↦ by
+        obtain ⟨OB, OL, OR, hF⟩ := hfact m hm
+        obtain ⟨SB, SL, SR, h⟩ := exists_factorization_of_isFactorizationAt hF
+        exact ⟨OB, OL, OR, SB, SL, SR, h⟩)
+      hk w ψ hw hrank hnorm hP hPdef
 
 end TNLean.MPS.AreaLaw.Hastings
 
@@ -323,23 +339,12 @@ theorem exists_entropy_le_of_overlap_schmidtRank_mixture (R : ℕ) :
   have hξ : 0 < 6 * lemmaOneEndpointLength R J ΔE := by linarith
   have hC₁ : 1 ≤ max K 1 * lemmaOneEndpointLength R J ΔE ^ 3 :=
     one_le_mul_of_one_le_of_one_le (le_max_right _ _) (one_le_pow₀ (by linarith))
-  rcases lt_or_ge q 2 with hq | hq
-  · -- For `q ≤ 1` the entropy vanishes and the right side is nonnegative.
-    have hq1 : q = 1 := by have := NeZero.one_le (n := q); omega
-    subst hq1
-    refine (ManyBody.regionEntropy_le_card_mul_log hΩ _).trans ?_
-    have hk0 : 0 ≤ Real.log k := Real.log_nonneg (by exact_mod_cast hk)
-    have hξ0 : 0 ≤ Real.log (6 * lemmaOneEndpointLength R J ΔE / 2 + 1) :=
-      Real.log_nonneg (by linarith)
-    simp only [Nat.cast_one, Real.log_one, mul_zero, add_zero, Entropy.tailEntropyRemainder,
-      one_pow, sub_self, Real.log_zero, zero_add]
-    linarith
-  · refine entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hq hΩ j hξ hC₁
-      (fun m ↦ ?_) hk w ψ hw hrank hnorm hP hPdef
-    obtain ⟨OB, OL, OR, hFm⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan j m
-    exact ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos (by linarith) 3).le)
-      (Real.exp_pos _).le)⟩
+  refine entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hΩ j hξ hC₁
+    (fun m _ ↦ ?_) hk w ψ hw hrank hnorm hP hPdef
+  obtain ⟨OB, OL, OR, hFm⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan j m
+  exact ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos (by linarith) 3).le)
+    (Real.exp_pos _).le)⟩
 
 end TNLean.MPS.AreaLaw
 

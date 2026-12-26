@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRProduct
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRPrecision
-import TNLean.MPS.MPU.Circuit.ControlledTargetChoiPrecision
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRProduct
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRPrecision
+public import TNLean.MPS.MPU.Circuit.ControlledTargetChoiPrecision
 
 /-!
 # Choosing a common precision for controlled QR
@@ -17,6 +19,7 @@ Source: Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
+@[expose] public section
 
 namespace MPUCircuit
 
@@ -68,7 +71,6 @@ theorem qrSynthesis_precision (N D q k : ℕ) (hq : 0 < q) :
     omega
   have hw : 2 * f + 5 < w := by dsimp [w, choiWordWidth]; omega
   obtain ⟨hidx, hprec, hround, hE⟩ := qrPrecision_correct q r f w hq (by omega) hw
-  have hE₀ : 0 ≤ E := by dsimp [E, u, s]; positivity
   have hE_bound : E ≤ (2 ^ r : ℝ)⁻¹ :=
     (hE.trans (min_le_right _ _)).trans (min_le_right _ _)
   have hp_bound : (1 / 2 : ℝ) ^ p ≤ (2 ^ r : ℝ)⁻¹ := by

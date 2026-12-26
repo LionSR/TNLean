@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.PrefixColumn
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
-import TNLean.MPS.AreaLaw.ViableSet.Basic
-import QICLean.Spectral.Gap.DoubledSystemGap
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Tensor coordinates of the actual padded Hamiltonian
@@ -26,6 +26,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.hamiltonian_padded_siteBasisPenalty`: product-ancilla padding of a positive
   nearest-neighbour chain.
 -/
+
+@[expose] public section
 
 open Matrix
 open ManyBody (interval mem_interval)

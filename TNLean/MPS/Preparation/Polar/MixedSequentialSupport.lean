@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Polar.MixedSequentialFactorization
+module
+
+public import TNLean.MPS.Preparation.Polar.MixedSequentialFactorization
+public import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.Tensor.Physical.SupportedPolar
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Mixed sequential preparation on the polar support
@@ -30,6 +33,8 @@ see `docs/paper-gaps/mswc24_mixed_polar_injectivity_scope.tex`.
 
 * Malz, Styliaris, Wei and Cirac, arXiv:2307.01696, footnotes 3 and 4 to equations (13)–(15).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 
@@ -177,21 +182,9 @@ private theorem counterexample_basis_product (i j : Fin 2) :
     ∃ u v : Fin 4,
       mixedPolarFullInputCounterexample u * mixedPolarFullInputCounterexample v =
         (2 : ℂ)⁻¹ • Matrix.single i j 1 := by
-  fin_cases i <;> fin_cases j
-  · refine ⟨1, 2, ?_⟩
-    ext a b; fin_cases a <;> fin_cases b <;>
-      norm_num [mixedPolarFullInputCounterexample, Matrix.mul_apply, Fin.sum_univ_two,
-        Matrix.single, Complex.invSqrtTwo_mul_self]
-  · refine ⟨0, 1, ?_⟩
-    ext a b; fin_cases a <;> fin_cases b <;>
-      norm_num [mixedPolarFullInputCounterexample, Matrix.mul_apply, Fin.sum_univ_two,
-        Matrix.single, Complex.invSqrtTwo_mul_self]
-  · refine ⟨0, 2, ?_⟩
-    ext a b; fin_cases a <;> fin_cases b <;>
-      norm_num [mixedPolarFullInputCounterexample, Matrix.mul_apply, Fin.sum_univ_two,
-        Matrix.single, Complex.invSqrtTwo_mul_self]
-  · refine ⟨2, 1, ?_⟩
-    ext a b; fin_cases a <;> fin_cases b <;>
+  (fin_cases i <;> fin_cases j) <;>
+    [refine ⟨1, 2, ?_⟩; refine ⟨0, 1, ?_⟩; refine ⟨0, 2, ?_⟩; refine ⟨2, 1, ?_⟩] <;>
+    ext a b <;> fin_cases a <;> fin_cases b <;>
       norm_num [mixedPolarFullInputCounterexample, Matrix.mul_apply, Fin.sum_univ_two,
         Matrix.single, Complex.invSqrtTwo_mul_self]
 
@@ -207,16 +200,6 @@ theorem mixedPolarFullInputCounterexample_spec :
       Kraus.IsNormal B ∧ ¬ (MPSTensor.polarIsoMatrix B).IsIsometry := by
   dsimp only
   let B := mixedPolarFullInputCounterexample
-  have hU : ∑ i, B i * (B i)ᴴ = 1 := by
-    ext a b; fin_cases a <;> fin_cases b <;>
-      norm_num [B, mixedPolarFullInputCounterexample, Fin.sum_univ_succ,
-        Matrix.mul_apply, Fin.sum_univ_two, Matrix.single, Matrix.conjTranspose_apply,
-        Complex.invSqrtTwo_mul_self]
-  have hTP : ∑ i, (B i)ᴴ * B i = 1 := by
-    ext a b; fin_cases a <;> fin_cases b <;>
-      norm_num [B, mixedPolarFullInputCounterexample, Fin.sum_univ_succ,
-        Matrix.mul_apply, Fin.sum_univ_two, Matrix.single, Matrix.conjTranspose_apply,
-        Complex.invSqrtTwo_mul_self]
   have hNormal : Kraus.IsNormal B := by
     refine ⟨2, by omega, ?_⟩
     apply (Submodule.eq_top_iff_forall_basis_mem
@@ -239,9 +222,13 @@ theorem mixedPolarFullInputCounterexample_spec :
     have hCo := mul_eq_one_comm.mp hIso
     have hEntry := congrFun (congrFun hCo (3 : Fin 4)) (3 : Fin 4)
     simp [Matrix.mul_apply, hrow] at hEntry
-  refine ⟨?_, hU, hTP, hNormal, hNot⟩
-  intro hB
-  have h := congrFun (congrFun (congrFun hB 0) 0) 0
-  exact Complex.invSqrtTwo_ne_zero (by simpa [mixedPolarFullInputCounterexample] using h)
+  refine ⟨fun hB => ?_, ?_, ?_, hNormal, hNot⟩
+  · have h := congrFun (congrFun (congrFun hB 0) 0) 0
+    exact Complex.invSqrtTwo_ne_zero (by simpa [mixedPolarFullInputCounterexample] using h)
+  all_goals
+    ext a b; fin_cases a <;> fin_cases b <;>
+      norm_num [B, mixedPolarFullInputCounterexample, Fin.sum_univ_succ,
+        Matrix.mul_apply, Fin.sum_univ_two, Matrix.single, Matrix.conjTranspose_apply,
+        Complex.invSqrtTwo_mul_self]
 
 end MPSPreparation

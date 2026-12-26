@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Words.WordSpan
+module
+
+public import TNLean.MPS.Tensor.Defs
 import TNLean.MPS.Tensor.Words.TracePairing
 import TNLean.MPS.Tensor.Words.OneSidedInverse
 import QICLean.Algebra.MatrixAlgebra.SkolemNoether
@@ -23,13 +25,15 @@ hypothesis from all-length to finite-length agreement.
 * `sameMPV_of_sameMPVFrom_of_injective` — finite-length agreement implies
   full agreement for injective tensors
 * `fundamentalTheorem_singleBlock_finiteLength` — the strengthened FT
-* `MPSTensor.fundamentalTheorem_singleBlock`, `MPSTensor.sameMPV_iff_gaugeEquiv_of_injective`: the
-  single-block Fundamental Theorem of Matrix Product States.
+* `MPSTensor.fundamentalTheorem_singleBlock`: the single-block Fundamental Theorem of Matrix
+  Product States.
 
 ## References
 
 * Pérez-García, Verstraete, Wolf, Cirac, quant-ph/0608197
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -91,12 +95,6 @@ theorem fundamentalTheorem_singleBlock [Finite α] {A B : MPTensor α (Fin D)}
       refine ⟨X, fun i => ?_⟩
       -- `B i = T (A i) = X * A i * X⁻¹`.
       exact (hT i).symm.trans (hX (A i))
-
-/-- For injective `A`, MPV equality with any `B` is equivalent to gauge equivalence. -/
-theorem sameMPV_iff_gaugeEquiv_of_injective [Finite α] {A B : MPTensor α (Fin D)}
-    (hA : Kraus.IsInjective A) :
-    SameMPV A B ↔ GaugeEquiv A B :=
-  ⟨fundamentalTheorem_singleBlock hA, GaugeEquiv.sameMPV⟩
 
 end MPSTensor
 

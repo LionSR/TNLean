@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Circuit.FinalCircuitRegisters
+public import QICLean.Circuit.Geometry.Graph
 import TNLean.MPS.MPU.Circuit.Merging.SingleSiteCircuit
-import TNLean.MPS.MPU.Circuit.FinalCircuitRegisters
 
 /-!
 # Complete circuit registers at the one-site endpoint
@@ -24,6 +27,8 @@ Source: the single-site endpoint and complete-register convention in Section 5
 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. The arbitrary two-qudit
 model is specified in arXiv:2508.08160, local `main.tex`, line 820.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor MPSPreparation QuantumCircuit
 

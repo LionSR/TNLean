@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Matrix.Order
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Positivity and normalization of local MPS expectations
@@ -21,6 +23,8 @@ These are the local state properties of the GVBS expectation in Nachtergaele,
 arXiv:cond-mat/9410110, equations (3.1)--(3.2b), used in the local expectation
 limit in lines 2649--2675. No completion to an infinite-chain algebra is asserted.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 
@@ -143,7 +147,7 @@ theorem observableInsertionExpectation_one_appendObservable (A : MPTensor α (Fi
 
 /-- A normalized primitive tensor has normalized local expectations. Source:
 Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
-theorem _root_.Kraus.HasComplementaryFixedPointGap.observableInsertionExpectation_one [NeZero D]
+theorem _root_.Kraus.HasComplementaryFixedPointGap.observableInsertionExpectation_one
     {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (k : ℕ) :
     observableInsertionExpectation A ρ (1 : Matrix (Fin k → α) (Fin k → α) ℂ) = 1 :=
@@ -152,7 +156,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.observableInsertionExpectatio
 omit [DecidableEq α] in
 /-- A normalized primitive tensor has positive local expectations. Source:
 Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
-theorem _root_.Kraus.HasComplementaryFixedPointGap.observableInsertionExpectation_nonneg [NeZero D]
+theorem _root_.Kraus.HasComplementaryFixedPointGap.observableInsertionExpectation_nonneg
     {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) {k : ℕ} {X : Matrix (Fin k → α) (Fin k → α) ℂ}
     (hX : X.PosSemidef) : 0 ≤ observableInsertionExpectation A ρ X := by

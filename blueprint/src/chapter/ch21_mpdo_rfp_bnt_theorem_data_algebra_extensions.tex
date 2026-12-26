@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{\widehat M_\alpha,\widehat M_\beta,\widehat M_\gamma}{mpo, red, bond[red]}   % the elements of the algebra
+\end{tntensors}
+
 \begin{definition}[Algebra conditions for a basis of normal tensors]%
     \label{def:mpdo_bnt_algebra_clause}
     \lean{MPOTensor.BNTAlgebraClause}
@@ -10,67 +14,20 @@
     every $L>0$,
     $c^{(L)}_{\alpha,\beta,\gamma}
         =\tr(\chi_{\alpha,\beta,\gamma}^{L})$ and
-    \begin{align}
-        O_L(M_\alpha)O_L(M_\beta)
-         & =\sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}O_L(M_\gamma),
-        \notag
-    \end{align}
-    which reads, with each $O_L(M_\alpha)$ drawn as a closed MPO chain,
-    \begin{center}
-        % Formula: O_L(M_\alpha) O_L(M_\beta)
-        %     = \sum_\gamma c^{(L)}_{\alpha,\beta,\gamma} O_L(M_\gamma),
-        % the product law of CPSV16 Theorem 4.14(ii), lines 972--985.
-        % Ink-to-index map: each site carries M_\alpha, M_\beta, or M_\gamma
-        % with its doubled physical index separated into an upper ket leg and
-        % a lower bra leg.  At site \ell on the left, the vertical pairleg
-        % contracts the bra index of M_\alpha with the ket index of M_\beta;
-        % i_\ell and j_\ell remain free.  Each periodic row closes its own
-        % bonds, so the rows are O_L(M_\alpha) and O_L(M_\beta).
-        % Contraction set: all horizontal bonds, both periodic returns, and
-        % the L pairlegs on the left; the horizontal bonds and the periodic
-        % return on the right.  The coefficient c^{(L)}_{\alpha,\beta,\gamma}
-        % is a scalar and the sum over \gamma is a sector sum.
-        % Boundary signatures (virtual-west, virtual-east, physical-up,
-        % physical-down): both sides have semantic signature (0,0,L,L); each
-        % three-site representative emits (0,0,3,3).
-        % The elided column is bare on the left because the frame would mint
-        % a pairleg stub between the two ellipsis cells.
-        \tenkzkernel
-        \begin{tenkz}[rows={op,op}, cols=4, west=trace, east=trace,
-                bonds=none]
-            \tn[skin=mpo, size=l, ports={90:physical:$i_1$, 270:physical}]{M_\alpha} &
-            \tn[skin=mpo, size=l, ports={90:physical, 270:physical}]{M_\alpha} &
-            \tn[skin=dots]{} &
-            \tn[skin=mpo, size=l, ports={90:physical:$i_L$, 270:physical}]{M_\alpha} \\
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_1$}]{M_\beta} &
-            \tn[skin=mpo, ports={90:physical, 270:physical}]{M_\beta} &
-            \tn[skin=dots]{} &
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_L$}]{M_\beta}
-            \tnwire{(1,1)}{(1,2)} \tnwire{(1,2)}{(1,3)} \tnwire{(1,3)}{(1,4)}
-            \tnwire{(2,1)}{(2,2)} \tnwire{(2,2)}{(2,3)} \tnwire{(2,3)}{(2,4)}
-            \tnwire{(1,1)}{(2,1)} \tnwire{(1,2)}{(2,2)} \tnwire{(1,4)}{(2,4)}
-            \tnmark[form=bracket]{(2,1) .. (2,4)}{$L\text{ sites}$}
-        \end{tenkz}
-        \quad$=\sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}$\quad
-        \begin{tenkz}[cols=4, west=trace, east=trace]
-            \tn[skin=mpo,
-                ports={90:physical:$i_1$, 270:physical:$j_1$}]{M_\gamma} &
-            \tn[skin=mpo, ports={90:physical, 270:physical}]{M_\gamma} &
-            \tn[skin=dots]{} &
-            \tn[skin=mpo,
-                ports={90:physical:$i_L$, 270:physical:$j_L$}]{M_\gamma}
-            \tnmark[form=bracket]{(1,1) .. (1,4)}{$L\text{ sites}$}
-        \end{tenkz}
-    \end{center}
-    together with
-    \begin{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ \widehat M_\alpha : up=i_1 & \widehat M_\alpha & \cdots & \widehat M_\alpha : up=i_L \\
+                \widehat M_\beta : down=j_1 & \widehat M_\beta & \cdots & \widehat M_\beta : down=j_L }
+            = \sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}\;
+            \tn[trace]{ \widehat M_\gamma : up=i_1, down=j_1 & \widehat M_\gamma & \cdots & \widehat M_\gamma : up=i_L, down=j_L } \]
+    \end{tnmath}
+    and that the vector $m=(m_\alpha)_\alpha$ is an idempotent for the
+    multiplication induced by $c^{(1)}$,
+    \begin{align*}
         m_\gamma
          & =\sum_{\alpha,\beta}
         c^{(1)}_{\alpha,\beta,\gamma}m_\alpha m_\beta.
-        \notag
-    \end{align}
-    Thus the vector $m=(m_\alpha)_\alpha$ is an idempotent for the
-    multiplication induced by $c^{(1)}$. These are the algebra conditions in
+    \end{align*}
+    These are the algebra conditions in
     \cite[Theorem~4.14(ii), labelled IV.13 in the source,
         lines~972--985]{Cirac2016MPDO_arXiv}.
 \end{definition}
@@ -84,99 +41,20 @@
     \leanok
     \uses{def:vertical_cf_mpdo,def:mpdo_bnt_algebra_clause}
     Choose a vertical canonical decomposition
-    \begin{align}
-        U\widetilde M U^\dagger
-         & =\bigoplus_\alpha \mu_\alpha\otimes M_\alpha,
-        \notag                                                          \\
-        \mu_\alpha
-         & =\diag(\omega_{\alpha,0},\ldots,\omega_{\alpha,r_\alpha-1}).
-        \notag
-    \end{align}
-    Here the $\mu_\alpha$ are positive diagonal matrices with nonempty
-    multiplicity spaces, and $U$ is a coisometry onto the retained sectors,
-    so $UU^\dagger=\Id$. The decomposition also requires exact
-    reconstruction:
-    \begin{align}
-        \widetilde M
-         & =U^\dagger
-        \left(\bigoplus_\alpha\mu_\alpha\otimes M_\alpha\right)U.
-        \notag
-    \end{align}
-    These tensor identities hold for every vertical physical index.
-    In particular, any complementary sector is zero.
-    Separating the two factors of the doubled physical index of
+    (Definition~\ref{def:vertical_cf_mpdo}) with the normal tensors $M_\alpha$ and
+    $\mu_\alpha=\diag(\omega_{\alpha,0},\ldots,\omega_{\alpha,r_\alpha-1})$. Separating the two
+    factors of the doubled physical index of
     $M_\alpha$ gives an MPO tensor $\widehat M_\alpha$. Define
-    \begin{align}
-        O_L(M_\alpha)
-         & =\operatorname{mpo}(\widehat M_\alpha,L),
-        \notag                                       \\
-        m_\alpha
-         & =\sum_q\omega_{\alpha,q}=\tr(\mu_\alpha).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ O_L(M_\alpha) = \tn[trace]{ \widehat M_\alpha & \widehat M_\alpha & \cdots & \widehat M_\alpha }
+            \qquad\qquad m_\alpha = \sum_q\omega_{\alpha,q}=\tr(\mu_\alpha). \]
+    \end{tnmath}
     The chosen decomposition satisfies the algebra conditions when the
-    tensors $M_\alpha$ form a basis of normal tensors of the vertical tensor and the conditions
-    of Definition~\ref{def:mpdo_bnt_algebra_clause} hold for these operators
-    and scalars. These are the objects and equations in
+    conditions of Definition~\ref{def:mpdo_bnt_algebra_clause} hold for these
+    operators and scalars. These are the objects and equations in
     \cite[Theorem~4.14(ii), lines~972--993, and Appendix~C.4,
-        lines~2046--2064]{Cirac2016MPDO_arXiv}; a comparison with a two-site
-    vertical canonical decomposition is an additional requirement.
+        lines~2046--2064]{Cirac2016MPDO_arXiv}.
 \end{definition}
-
-\begin{lemma}[Positivity of the physical trace in a retained vertical sector]%
-    \label{thm:mpdo_algebra_clause_terminal_transfer_positivity}
-    \lean{MPOTensor.BNTAlgebraTensorClause.%
-        physTraceTransfer_tensor_posSemidef}
-    \leanok
-    \uses{def:mpdo,def:mpdo_bnt_algebra_tensor_clause,def:mpo_physical_trace_transfer,lem:mpdo_sitewise_physical_coordinate_congruence}
-    Let $M$ generate a family of MPDOs with physical dimension $d$
-    and bond dimension $D$, and choose a vertical canonical decomposition
-    satisfying the algebra conditions of
-    Definition~\ref{def:mpdo_bnt_algebra_tensor_clause}.
-    Let $M_\gamma$ be any retained normal tensor. Separating its
-    doubled physical index gives two physical legs of dimension $D$,
-    corresponding to the original auxiliary indices of $M$.
-    Closing these legs gives the bond matrix
-    \begin{align}
-        T_\gamma
-         & =\sum_{a=0}^{D-1}M_\gamma^{(a,a)}.
-        \label{eq:rfp_algebra_terminal_transfer}
-    \end{align}
-    \begin{center}
-        % Formula: T_\gamma = \sum_{a=0}^{D-1} M_\gamma^{(a,a)},
-        % equation (eq:rfp_algebra_terminal_transfer).
-        % Ink-to-index map: the separated tensor carries the ket index a on
-        % its upper leg and the bra index on its lower leg, both of dimension
-        % D; the west and east wires carry the free bond indices of
-        % M_\gamma, which index the matrix T_\gamma.
-        % Contraction set: the single physical trace joining the upper and
-        % lower legs, which sets the two physical indices equal and sums a.
-        % Boundary signature (both sides): virtual-west=1 | virtual-east=1 |
-        % physical-up=0 | physical-down=0.
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open]
-            \tn[skin=box]{T_\gamma}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open,
-                trace=physical, physical=updown]
-            \tn[skin=mpo]{M_\gamma}
-        \end{tenkz}
-    \end{center}
-    Then $T_\gamma\succeq0$. This follows from the chosen decomposition
-    and positivity of the one-site operator $\rho^{(1)}(M)$; it does
-    not require fusion maps or a renormalization fixed point hypothesis.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:mpdo_sitewise_physical_coordinate_congruence}
-    Applying the retained physical coisometry to the positive one-site
-    operator, the principal submatrix at a positive diagonal coordinate $q$
-    of the multiplicity matrix $\mu_\gamma$ is $(\mu_\gamma)_{q,q}T_\gamma$.
-    Since principal submatrices remain positive semidefinite and
-    $(\mu_\gamma)_{q,q}>0$, division by this scalar proves
-    $T_\gamma\succeq0$.
-\end{proof}
 
 \begin{lemma}[Physical traces of a nonunitary similarity pair]%
     \label{lem:mpdo_nonunitary_pair_terminal_transfers}
@@ -189,18 +67,15 @@
     Let $A$ have letters $\Id,E_{00},E_{01},E_{10}$, let
     $X=\diag(2,1)$, and set $B^v=XA^vX^{-1}$. After separating the doubled
     physical index, closing the physical legs gives
-    \begin{align}
+    \begin{align*}
         T_A & =\begin{pmatrix}1&0\\1&1\end{pmatrix},
-        \notag                                              \\
+                                              \\
         T_B & =\begin{pmatrix}1&0\\\tfrac12&1\end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
-    Summing the two diagonal physical letters $A^{(0,0)}+A^{(1,1)}$ gives
-    $T_A$, and conjugating by $X=\diag(2,1)$ via $B^v=XA^vX^{-1}$ gives
-    $T_B$.
+    $T_A=\Id+E_{10}$ and $T_B=XT_AX^{-1}$.
 \end{proof}
 
 \begin{lemma}[The physical traces of the nonunitary similarity pair are not positive semidefinite]%
@@ -218,32 +93,27 @@
 
 \begin{proof}\leanok
     \uses{lem:mpdo_nonunitary_pair_terminal_transfers}
-    A positive semidefinite matrix is Hermitian. In both matrices the
-    $(0,1)$ entry is zero, whereas the $(1,0)$ entry is respectively $1$ and
-    $1/2$. Hence neither matrix is Hermitian.
+    Neither matrix is Hermitian.
 \end{proof}
 
-\begin{lemma}[The nonunitary similarity pair is excluded from retained positive sectors]%
+\begin{lemma}[The nonunitary similarity pair is excluded from vertical decompositions]%
     \label{thm:mpdo_nonunitary_pair_not_retained_positive_sector}
     \lean{MPSTensor.PositiveMinimalRealizationCounterexample.%
         tensor_not_retained_positive_sector}
     \lean{MPSTensor.PositiveMinimalRealizationCounterexample.%
         gaugedTensor_not_retained_positive_sector}
     \leanok
-    \uses{def:mpdo_bnt_algebra_tensor_clause,thm:mpdo_algebra_clause_terminal_transfer_positivity,lem:mpdo_nonunitary_pair_terminal_not_positive}
-    Neither $A$ nor $B$ can occur, up to the bond-dimension identification,
-    as a retained sector of bond dimension two in a vertical canonical
-    decomposition of an MPDO tensor satisfying
-    Definition~\ref{def:mpdo_bnt_algebra_tensor_clause}.
+    \uses{def:vertical_cf_mpdo,def:mpdo,lem:mpdo_nonunitary_pair_terminal_transfers}
+    Neither $A$ nor $B$ can occur as a normal tensor of a vertical canonical
+    decomposition of a tensor generating matrix product density operators.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpdo_algebra_clause_terminal_transfer_positivity,lem:mpdo_nonunitary_pair_terminal_not_positive}
-    For any such retained sector, closing the physical legs gives a positive
-    semidefinite matrix by
-    Lemma~\ref{thm:mpdo_algebra_clause_terminal_transfer_positivity}.
-    Lemma~\ref{lem:mpdo_nonunitary_pair_terminal_not_positive} gives the
-    contradiction for both tensors.
+    \uses{lem:mpdo_nonunitary_pair_terminal_not_positive,lem:vertical_decomposition_compressions}
+    For the normal tensors of such a decomposition, closing the physical legs
+    gives a positive semidefinite matrix by
+    Lemma~\ref{lem:vertical_decomposition_compressions}, in contradiction to
+    Lemma~\ref{lem:mpdo_nonunitary_pair_terminal_not_positive}.
 \end{proof}
 
 \begin{lemma}[The nonunitary similarity pair has no positive isometric realization]%
@@ -264,4 +134,3 @@
     $S$ is scalar. Together with $V^\dagger V=\Id$, this would make
     $X^\dagger X=\diag(4,1)$ scalar, a contradiction.
 \end{proof}
-

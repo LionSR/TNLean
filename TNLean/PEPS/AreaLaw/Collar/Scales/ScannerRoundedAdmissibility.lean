@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Scales.StatusScaleSeparation
-import TNLean.PEPS.AreaLaw.Collar.Scales.BandCountGrowth
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Scales.StatusScaleSeparation
+public import TNLean.PEPS.AreaLaw.Collar.Scales.BandCountGrowth
 
 /-!
 # Admissibility of the generic rounded scanner scales
@@ -20,6 +22,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 32--58 and 693--755, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -49,18 +53,5 @@ theorem ScannerExponents.rounded_admissibility_of_threshold_le
   refine ⟨?_, hscale.2.2.1, hscale.2.2.2.1, X.le_K_of_bandCountThreshold_le 8 hb,
     hscale.2.2.2.2⟩
   exact_mod_cast hradius.trans (Nat.le_ceil ((n : ℝ) ^ X.kappa))
-
-/-- Every fixed scanner exponent tuple and nonnegative radius coefficient
-give one threshold for the actual rounded numerical scanner inequalities.
-The same threshold supplies at least eight bands; no final-stage exponent
-choices or sharp-margin assumptions are used.
-Source: `08-scanner.tex`, lines 32--58 and 693--755, adc7f124. -/
-theorem ScannerExponents.exists_rounded_admissibility
-    (X : ScannerExponents) {Cr : ℝ} (hCr : 0 ≤ Cr) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      2 * roundedLogRadius Cr n ≤ X.D n ∧ 1 ≤ X.D n ∧
-        4 * X.D n ≤ X.m n ∧ 8 ≤ X.K n ∧ 8 * X.K n * X.m n ≤ X.L n :=
-  ⟨_, by unfold roundedAdmissibilityThreshold roundedLogRadiusThreshold; omega,
-    fun _ => X.rounded_admissibility_of_threshold_le hCr⟩
 
 end TNLean.PEPS.AreaLaw.Scan

@@ -3,16 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
-import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
-import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 import TNLean.MPS.Preparation.Polar.SequentialFactorization
+import TNLean.MPS.Tensor.Chain.BlockTensor
 
 /-!
 # One block unitary for several blocks with orthogonal states
@@ -51,6 +49,8 @@ not assume; without it the isometry of the blocked direct sum is not the sum of 
   arXiv:2307.01696, eqs. (11), (13)–(15), and the paragraph "Long-range MPS using
   measurements".
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators

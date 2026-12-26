@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticCanonicalOBCWindow
-import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticSolutionRephasing
+module
+
+public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticCanonicalOBCWindow
+public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticSolutionRephasing
+public import QICLean.Kraus.Wielandt.QuantumWielandt
 import TNLean.MPS.Transfer.Primitivity.Bounds
+import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # The corrected quadratic reconstruction converse
@@ -55,7 +62,7 @@ with the complete-cut uniqueness argument of Theorem 7, lines 1002--1108.
 
 ## Main declarations
 
-* `MPSTensor.exists_isNBlkInjective_le_of_canonical` - a spanning length at
+* `MPSTensor.exists_isNBlkInjective_le` - a spanning length at
   most `D⁴ - 2` from the quantum Wielandt inequality.
 * `MPSTensor.isUnit_gauge_zero_of_isNBlkInjective`,
   `MPSTensor.exists_intertwiner_of_gauged` - the endpoint invertibility and
@@ -67,6 +74,8 @@ with the complete-cut uniqueness argument of Theorem 7, lines 1002--1108.
 * `MPSTensor.QuadraticReconstructionSolution.exists_rephased_solution_exact_gauge`
   - the rephased solution, its state, and the root-of-unity criterion.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -102,60 +111,45 @@ theorem finrank_wordSpan_le_one_of_krausRank_le_one (K : MPSTensor d D)
     rw [Kraus.wordSpan_succ, hx, hy, Submodule.span_mul_span, Set.singleton_mul_singleton]
     exact hsing _
 
-/-- **A spanning length inside the reconstruction window.** For a canonical
-tensor satisfying condition C1 on a bond space of dimension `D ≥ 2`, the words
-of some length `1 ≤ ℓ ≤ D⁴ - 2` span the full matrix algebra. The unital block
-`λ⁻¹ A` is a unital family, its adjoint family is trace preserving and normal,
-its letters span a space of dimension `k ≥ 2`, and the quantum Wielandt
+/-- **A spanning length inside the reconstruction window.** For a tensor
+satisfying condition C1 on a bond space of dimension `D ≥ 2`, the words
+of some length `1 ≤ ℓ ≤ D⁴ - 2` span the full matrix algebra. The tensor is
+normal, its letters span a space of dimension `k ≥ 2`, and the quantum Wielandt
 inequality bounds the least spanning length by
 `(D² - k + 1) D² ≤ D⁴ - D²`.
 Source: PGVWC07, condition C1, MPSarchive.tex lines 907--908; Wolf,
 Theorem 6.9; arXiv:0909.5347, Theorem 1. -/
-theorem exists_isNBlkInjective_le_of_canonical [NeZero D] {A : MPSTensor d D}
-    (hA : IsPGVWC07CanonicalForm A) {L : ℕ} (hC1 : Kraus.IsNBlkInjective A L)
-    (hD : 2 ≤ D) :
+theorem exists_isNBlkInjective_le {A : MPSTensor d D} {L : ℕ}
+    (hC1 : Kraus.IsNBlkInjective A L) (hD : 2 ≤ D) :
     ∃ ℓ, 0 < ℓ ∧ ℓ + 2 ≤ D ^ 4 ∧ Kraus.IsNBlkInjective A ℓ := by
-  classical
-  obtain ⟨Cd⟩ := hA
-  obtain ⟨lam, hlam, -, hsum⟩ := Cd.exists_weight_sum_mul_conjTranspose_eq_of_isNBlkInjective hC1
-  have hlam0 : (lam : ℂ) ≠ 0 := by exact_mod_cast hlam.ne'
-  let K : MPSTensor d D := fun i ↦ ((lam : ℂ)⁻¹ • A i)ᴴ
-  have hNorm : ∑ i, (K i)ᴴ * K i = 1 := by
-    simpa only [K, Matrix.conjTranspose_conjTranspose] using
-      sum_inv_smul_mul_conjTranspose_eq_one hlam hsum
-  have hKinj (n : ℕ) : Kraus.IsNBlkInjective K n ↔ Kraus.IsNBlkInjective A n :=
-    (Kraus.isNBlkInjective_conjTranspose_iff (fun i ↦ (lam : ℂ)⁻¹ • A i) n).trans
-      (isNBlkInjective_smul_iff (inv_ne_zero hlam0) A n)
-  have hL : Kraus.IsNBlkInjective K (L + 1) :=
-    (hKinj _).mpr (isNBlkInjective_of_le_of_canonical ⟨Cd⟩ hC1 (Nat.le_succ L))
-  have hnormal : Kraus.IsNormal K := ⟨L + 1, Nat.succ_pos L, hL⟩
-  have hq := iIndex_le_general_of_isNormal K hnormal
-  have hmem : 0 < iIndex K ∧ Kraus.wordSpan K (iIndex K) = ⊤ :=
-    Nat.sInf_mem (s := {n : ℕ | 0 < n ∧ Kraus.wordSpan K n = ⊤}) ⟨L + 1, Nat.succ_pos L, hL⟩
-  have hrank : 2 ≤ Kraus.krausRank K := by
+  have : NeZero D := ⟨by omega⟩
+  have hrank : 2 ≤ Kraus.krausRank A := by
     by_contra hlt
-    have h1 := finrank_wordSpan_le_one_of_krausRank_le_one K (by omega) (iIndex K)
-    rw [hmem.2, finrank_top, Module.finrank_matrix, Fintype.card_fin, Module.finrank_self,
-      mul_one] at h1
+    have h1 := finrank_wordSpan_le_one_of_krausRank_le_one A (by omega) L
+    rw [show Kraus.wordSpan A L = ⊤ from hC1, finrank_top, Module.finrank_matrix,
+      Fintype.card_fin, Module.finrank_self, mul_one] at h1
     nlinarith only [hD, h1]
-  refine ⟨iIndex K, hmem.1, ?_, (hKinj _).mp hmem.2⟩
+  have hletter : ∃ i, A i ≠ 0 := by
+    by_contra! h
+    rw [Kraus.krausRank, Kraus.wordSpan_one,
+      Submodule.span_eq_bot.2 (by rintro _ ⟨i, rfl⟩; exact h i), finrank_bot] at hrank
+    omega
+  have hnormal : Kraus.IsNormal A :=
+    ⟨L + 1, L.succ_pos, isNBlkInjective_of_le_of_apply_ne_zero hletter hC1 L.le_succ⟩
+  have hq := iIndex_le_general_of_isNormal A hnormal
+  have hmem : 0 < iIndex A ∧ Kraus.wordSpan A (iIndex A) = ⊤ :=
+    Nat.sInf_mem (s := {n : ℕ | 0 < n ∧ Kraus.wordSpan A n = ⊤}) hnormal
+  refine ⟨iIndex A, hmem.1, ?_, hmem.2⟩
   have hD2 : 4 ≤ D ^ 2 := by nlinarith
-  have hstep : (D ^ 2 - Kraus.krausRank K + 1) * D ^ 2 ≤ (D ^ 2 - 1) * D ^ 2 :=
+  have hstep : (D ^ 2 - Kraus.krausRank A + 1) * D ^ 2 ≤ (D ^ 2 - 1) * D ^ 2 :=
     Nat.mul_le_mul_right _ (by omega)
   have hfin : (D ^ 2 - 1) * D ^ 2 + 2 ≤ D ^ 4 := by
     obtain ⟨t, ht⟩ : ∃ t, D ^ 2 = t + 4 := ⟨D ^ 2 - 4, by omega⟩
-    have h4 : D ^ 4 = D ^ 2 * D ^ 2 := by ring
-    have h3 : t + 4 - 1 = t + 3 := by omega
-    rw [h4, ht, h3]
+    rw [show D ^ 4 = D ^ 2 * D ^ 2 by ring, ht, show t + 4 - 1 = t + 3 by omega]
     linarith
   omega
 
 /-! ## Endpoint invertibility for the gauged system -/
-
-private theorem mul_kronecker_one (X Y : Matrix (Fin D) (Fin D) ℂ) :
-    (X * Y) ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ) =
-      (X ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) * (Y ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
-  rw [← Matrix.mul_kronecker_mul, Matrix.one_mul]
 
 private theorem sum_kronecker_one {ι : Type*} (s : Finset ι)
     (X : ι → Matrix (Fin D) (Fin D) ℂ) :
@@ -326,7 +320,7 @@ of the actual cut spaces of the length-`N` state. Every solution of system
 nonzero scalar when `D = 1`.
 Source: PGVWC07, Theorem 8 and proof, MPSarchive.tex lines 1139--1176. -/
 theorem exists_intertwiner_of_physicalCutWindow [NeZero D] {A : MPSTensor d D}
-    {L N : ℕ} (hA : IsPGVWC07CanonicalForm A) (hC1 : Kraus.IsNBlkInjective A L)
+    {L N : ℕ} (hA : ∃ i, A i ≠ 0) (hC1 : Kraus.IsNBlkInjective A L)
     (hN : 2 * L + D ^ 4 < N) {ψ : (Fin N → Fin d) → ℂ} (hψ : ψ = mpv A)
     (C : (j : Fin (D ^ 4 + 1)) → Module.Basis (Fin D × Fin D) ℂ
       (cutColumnSpace ψ (L + j.val)))
@@ -338,10 +332,10 @@ theorem exists_intertwiner_of_physicalCutWindow [NeZero D] {A : MPSTensor d D}
   subst hH hψ
   have hcut (j : Fin (D ^ 4 + 1)) : L + j.val ≤ N := by have := j.isLt; omega
   have hleft (j : Fin (D ^ 4 + 1)) : Kraus.IsNBlkInjective A (L + j.val) :=
-    isNBlkInjective_of_le_of_canonical hA hC1 (by omega)
+    isNBlkInjective_of_le_of_apply_ne_zero hA hC1 (by omega)
   have hright (j : Fin (D ^ 4 + 1)) : Kraus.IsNBlkInjective A (N - (L + j.val)) := by
     have := j.isLt
-    exact isNBlkInjective_of_le_of_canonical hA hC1 (by omega)
+    exact isNBlkInjective_of_le_of_apply_ne_zero hA hC1 (by omega)
   obtain ⟨P, P', hPP', hloc⟩ := exists_physicalCutWindow_invertible_gauges hcut hleft hright C
   have hP'P (k : Fin (D ^ 4 + 1)) : P' k * P k = 1 := mul_eq_one_comm.mp (hPP' k)
   have hwin (j : Fin (D ^ 4)) (i : Fin d) : quadraticPhysicalCutWindow (mpv A) C j i =
@@ -387,7 +381,7 @@ theorem exists_intertwiner_of_physicalCutWindow [NeZero D] {A : MPSTensor d D}
       have hu := isUnit_kronecker_one_of_bondDim_eq_one hD hi
       rw [h] at hu
       exact isUnit_of_mul_isUnit_left (isUnit_of_mul_isUnit_left hu)
-    · obtain ⟨ℓ, hℓ, hℓm, hspan⟩ := exists_isNBlkInjective_le_of_canonical hA hC1 hD
+    · obtain ⟨ℓ, hℓ, hℓm, hspan⟩ := exists_isNBlkInjective_le hC1 hD
       exact isUnit_gauge_zero_of_isNBlkInjective hsys hinv hℓ hℓm hspan
   exact exists_intertwiner_of_gauged hsys hinv hG0 hb
 
@@ -435,30 +429,22 @@ theorem exists_unitary_phase {A : MPSTensor d D} {L₀ N Q : ℕ}
     subst hD
     obtain ⟨i, hi⟩ := hletter
     exact hi (Subsingleton.elim _ _)⟩
-  obtain ⟨R, x, hR, hx, hrel⟩ := exists_intertwiner_of_physicalCutWindow hA hC1 hN hcoeff
+  obtain ⟨R, x, hR, hx, hrel⟩ := exists_intertwiner_of_physicalCutWindow hletter hC1 hN hcoeff
     (prescribedOBCWindowCutBases hletter hC1 hN
       (canonicalOBCWithSquaredBound B Λ hzero hstep hfaithful hrow hcoeff) hcoeff)
     (quadraticPrescribedOBCWindow_eq_physicalCutWindow hletter hC1 hN
       (canonicalOBCWithSquaredBound B Λ hzero hstep hfaithful hrow hcoeff) hcoeff) s
   obtain ⟨Cd⟩ := hA
   obtain ⟨lam, hlam, hle, hsum⟩ := Cd.exists_weight_sum_mul_conjTranspose_eq_of_isNBlkInjective hC1
+  obtain ⟨U, hnorm, hconj⟩ := exists_unitaryConj_of_intertwines_of_isNBlkInjective
+    (pow_pos hlam 2) one_pos (by simpa using hsum) (by simpa using s.sum_mul_conjTranspose)
+    hC1 hR hx hrel
+  rw [mul_one, pow_left_inj₀ (norm_nonneg x) hlam.le two_ne_zero] at hnorm
   have hlam0 : (lam : ℂ) ≠ 0 := by exact_mod_cast hlam.ne'
-  let A₁ : MPSTensor d D := fun i ↦ (lam : ℂ)⁻¹ • A i
-  have hA₁ : ∑ i, A₁ i * (A₁ i)ᴴ = 1 := sum_inv_smul_mul_conjTranspose_eq_one hlam hsum
-  have hC1₁ : Kraus.IsNBlkInjective A₁ L₀ :=
-    (isNBlkInjective_smul_iff (inv_ne_zero hlam0) A L₀).2 hC1
-  have hy : x * (lam : ℂ)⁻¹ ≠ 0 := mul_ne_zero hx (inv_ne_zero hlam0)
-  have hrel₁ : ∀ i, R * s.tensor i = (x * (lam : ℂ)⁻¹)⁻¹ • (A₁ i * R) := by
-    intro i
-    rw [hrel i, Matrix.smul_mul, smul_smul, mul_inv, inv_inv, mul_assoc,
-      mul_inv_cancel₀ hlam0, mul_one]
-  obtain ⟨U, hnorm, hconj⟩ := exists_unitaryConj_of_intertwines_of_isNBlkInjective hA₁
-    s.sum_mul_conjTranspose hC1₁ hR hy hrel₁
-  refine ⟨lam, hlam, hle, hsum, U, x * (lam : ℂ)⁻¹, hnorm, fun i ↦ ?_⟩
-  have h := hconj i
-  calc A i = (lam : ℂ) • A₁ i := by
-        simp only [A₁, smul_smul, mul_inv_cancel₀ hlam0, one_smul]
-    _ = _ := by rw [h, smul_smul]
+  refine ⟨lam, hlam, hle, hsum, U, (lam : ℂ)⁻¹ * x, ?_, fun i ↦ ?_⟩
+  · rw [norm_mul, norm_inv, hnorm, Complex.norm_real, Real.norm_of_nonneg hlam.le,
+      inv_mul_cancel₀ hlam.ne']
+  · rw [mul_inv_cancel_left₀ hlam0, hconj i]
 
 /-- **The rephased solution for every solution of system (S).** In the setting
 of `exists_unitary_phase`, write `λ` for the weight of the canonical block and

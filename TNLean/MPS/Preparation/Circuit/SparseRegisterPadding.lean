@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.WindowGHZ
-import QICLean.Circuit.Protocol.Teleportation.RegisterGates
+module
+
+public import TNLean.MPS.Preparation.Circuit.WindowGHZ
+public import QICLean.Circuit.Protocol.Teleportation.RegisterGates
 import QICLean.Circuit.Compile.SwapRouting
-import Mathlib.GroupTheory.Perm.ViaEmbedding
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Parity padding for sparse physical registers
@@ -23,6 +25,8 @@ of the original chain, including for a singleton ring.
   "Long-range MPS using measurements".
 * arXiv:2103.13367, Example 1.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators

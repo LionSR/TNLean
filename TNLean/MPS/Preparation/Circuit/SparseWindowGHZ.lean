@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.SparseRegisterPadding
-import QICLean.Circuit.Model.Measurement
+module
+
+public import TNLean.MPS.Preparation.Circuit.SparseRegisterPadding
+import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Constant-depth coherent GHZ preparation on sparse registers
@@ -27,6 +30,8 @@ arXiv:2307.01696, paragraph "Long-range MPS using measurements".
 * arXiv:2103.13367, Example 1.
 -/
 
+@[expose] public section
+
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators
 
@@ -35,7 +40,7 @@ namespace MPSPreparation
 variable {d M N r : ℕ} {ℓ : Fin M → ℕ}
 
 /-- A unitary circuit is a measurement circuit implementing its operator on every vector. -/
-private theorem exists_circuit_of_isUnitaryCircuit [NeZero N] {K : ℕ}
+private theorem exists_circuit_of_isUnitaryCircuit {K : ℕ}
     {W : Matrix (Cfg d N) (Cfg d N) ℂ} (hW : IsUnitaryCircuit (Geometry.ring N) K W) :
     ∃ c : Circuit (Geometry.ring N) KrausGate (ManyBody.Qudits (Fin N) d)
         (ManyBody.Qudits (Fin N) d),
@@ -80,7 +85,6 @@ theorem exists_rounds_sparseBlockShift [NeZero d] (hr : 2 ≤ r) :
                 ((tailShift r).permMatrix ℂ)) *ᵥ v) := by
   classical
   obtain ⟨KP, hKP⟩ := SparseRegister.exists_isUnitaryCircuitOn_paddingAll (d := d) (r := r)
-  have : NeZero (r + r) := ⟨by omega⟩
   obtain ⟨KX, hKX⟩ : ∃ KX, ∀ X : Matrix (Cfg d (r + r)) (Cfg d (r + r)) ℂ,
       X ∈ unitary (Matrix (Cfg d (r + r)) (Cfg d (r + r)) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (r + r))) KX X :=
@@ -202,8 +206,6 @@ theorem exists_isMeasurementConversion_windowGHZState [NeZero d] (hr₁ : 2 ≤ 
         ∃ v : Fin N → Fin d → ℂ, IsMeasurementConversion (Geometry.ring N) C
           (fun σ ↦ ∏ i, v i (σ i)) (windowGHZState hN hr α) := by
   classical
-  have : NeZero r := ⟨by omega⟩
-  have : NeZero (r + r) := ⟨by omega⟩
   obtain ⟨KS, hKS⟩ : ∃ KS, ∀ X : Matrix (Cfg d r) (Cfg d r) ℂ,
       X ∈ unitary (Matrix (Cfg d r) (Cfg d r) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph r)) KS X :=

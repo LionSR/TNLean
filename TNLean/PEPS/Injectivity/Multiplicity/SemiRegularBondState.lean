@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
 import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
@@ -20,6 +22,8 @@ an irreducible block and its row and column. This module concerns the displayed
 bond-vector sums; rewriting the site tensors with the source's fourth-root
 weights is separate.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

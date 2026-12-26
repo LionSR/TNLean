@@ -3,21 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
-import TNLean.MPS.MPU.Equivalence.Equivalence
-import TNLean.MPS.Examples.Shift.Shift
-import Mathlib.Algebra.Star.StarProjection
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Topology.Instances.Matrix
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+module
+
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.Examples.Shift.Shift
+public import TNLean.MPS.Operator.Simple.SectorEtaOperator
 import TNLean.MPS.Examples.Shift.ShiftPublicIndex
-import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
 import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
 import TNLean.MPS.Operator.Simple.SectorEtaPositivity
 import TNLean.MPS.Operator.Periodic.BondSimilarity
 import QICLean.Algebra.Kronecker.PiKronecker
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # The two shift products are strictly equivalent
@@ -47,6 +42,8 @@ sitewise exchange of the second; the bond step is added for the chapter's `Q₃ 
 * `MPOTensor.shiftExampleU₂_isMPUCanonicalForm`, `MPOTensor.shiftExampleU₃_isMPUCanonicalForm`.
 * `MPOTensor.shiftExampleU₂_strictlyEquivalent_shiftExampleU₃`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Matrix

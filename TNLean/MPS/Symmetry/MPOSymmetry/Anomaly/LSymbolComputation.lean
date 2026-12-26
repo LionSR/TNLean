@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.ComplexOfRing
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 import TNLean.MPS.Transfer.ReductionExistence
+import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
 # Computing action L-symbols
@@ -16,6 +18,8 @@ from the actual action reduction. In addition, a possibly non-normal invariant l
 all positive-length periodic vectors with a normal tensor transports its dressed tree scalars
 to the normal tensor's selected L-symbol up to a scalar two-coboundary.
 -/
+
+@[expose] public section
 
 namespace MPOTensor.GroupFamily.ActionData
 
@@ -38,8 +42,7 @@ theorem eq_lSymbol_of_isDressedProportional (fd : FusionData F) (ad : ActionData
 normal) has `ActionData` whose double-action trees are dressed proportional with scalars
 `lam (g, h)`, and `A` is any normal positive-dimensional MPS tensor with `SameMPV₂Pos B A`, then
 the selected `L`-symbol of any `ActionData F A` differs from `lam` by a two-coboundary.
-Source: Molnár–Ge–Schuch–Cirac (`arXiv:1706.07329v2`, Proposition 20 and Theorem 22);
-Stephen (`arXiv:2404.15883`, Section 6.3). -/
+Source: Molnár–Ge–Schuch–Cirac (`arXiv:1706.07329v2`, Proposition 20 and Theorem 22). -/
 theorem exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos
     {G : Type} [Group G] {d D_B D_A : ℕ} {F : GroupFamily G (Fin d)} (fd : FusionData F)
     {B : MPSTensor d D_B} (adB : ActionData F B) (hinvB : ∀ g, FixesMPV (F.tensor g) B)

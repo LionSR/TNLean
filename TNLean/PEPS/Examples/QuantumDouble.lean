@@ -3,19 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondParent
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleGlobalRenormalization
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeGauge
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleParentComparison
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondParent
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleGlobalRenormalization
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeGauge
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleParentComparison
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleSpinHamiltonian
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
 
 /-!
 # Quantum double models
@@ -36,7 +39,8 @@ the `w × h` torus (`w, h ≥ 3`), identify their common kernel with the span of
 `G`), equate that kernel with the generic `G`-isometric PEPS parent Hamiltonian kernel
 (yielding stripe local equivalence and simply connected topological entropy), and establish
 both one-block and global `(2w) × (2h)` torus checkerboard renormalization from elementary
-tensors `T` to `K` for arbitrary finite groups `G` and all `w, h ≥ 1`. The normalizations and
+tensors `T` to `K` for arbitrary finite groups `G` and all `w, h ≥ 1`. For `w, h ≥ 3` the same
+unitary takes the Hamiltonian on the original spins to that of `K`. The normalizations and
 the right-regular convention are Local fixes
 (`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`,
 `docs/paper-gaps/scp10_quantum_double_local_hamiltonian.tex`); the native simple-torus period

@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Operator.Simple.CommutingForm
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import QICLean.ManyBody.Sites.Lattice.Ring
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Operator.Defs
 
 /-!
 # Two-site cyclic window placements in pair coordinates
@@ -14,6 +19,8 @@ site zero preserves the order of the two physical indices, while the placement
 on the window beginning at site one exchanges them. These identities hold for an arbitrary two-site
 matrix.
 -/
+
+@[expose] public section
 
 open ManyBody
 
@@ -66,6 +73,12 @@ theorem forall_ringWindow_ne_imp_finThreeArrowEquiv_three_one
     fin_cases i <;>
       simp [MPSTensor.replaceWindow, MPSTensor.extractWindow, ha]
 
+/-- No site lies outside a window as long as the chain. -/
+private theorem forall_ringWindow_ne_imp_of_eq_length {N : ℕ} (i : Fin N) {p : Fin N → Prop} :
+    ∀ v, (∀ u, ringWindow le_rfl i u ≠ v) → p v := fun v hv ↦
+  have ⟨u, hu⟩ := Finite.surjective_of_injective (ringWindow le_rfl i).injective v
+  absurd hu (hv u)
+
 /-- In pair coordinates, placing an arbitrary two-site matrix at site zero
 preserves its physical-index order. -/
 theorem reindex_placeAlong_ringWindow_two_zero
@@ -76,17 +89,8 @@ theorem reindex_placeAlong_ringWindow_two_zero
       Matrix.reindex (_root_.finTwoArrowEquiv (Fin d))
         (_root_.finTwoArrowEquiv (Fin d)) B := by
   ext σ τ
-  have hAgree : ∀ v, (∀ u, ringWindow le_rfl (0 : Fin 2) u ≠ v) →
-      (_root_.finTwoArrowEquiv (Fin d)).symm σ v =
-        (_root_.finTwoArrowEquiv (Fin d)).symm τ v := by
-    rw [MPSTensor.forall_ringWindow_ne_imp_iff_replaceWindow]
-    funext i
-    fin_cases i <;>
-      simp [MPSTensor.replaceWindow, MPSTensor.extractWindow,
-        _root_.finTwoArrowEquiv]
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply]
-  rw [placeAlong_apply]
-  rw [ite_eq_left hAgree]
+  rw [placeAlong_apply, ite_eq_left (forall_ringWindow_ne_imp_of_eq_length _)]
   simp only [Fin.isValue, finTwoArrowEquiv_symm_apply]
   congr 1 <;> funext j <;> fin_cases j <;> rfl
 
@@ -102,17 +106,8 @@ theorem reindex_placeAlong_ringWindow_two_one
         (Matrix.reindex (_root_.finTwoArrowEquiv (Fin d))
           (_root_.finTwoArrowEquiv (Fin d)) B) := by
   ext σ τ
-  have hAgree : ∀ v, (∀ u, ringWindow le_rfl (1 : Fin 2) u ≠ v) →
-      (_root_.finTwoArrowEquiv (Fin d)).symm σ v =
-        (_root_.finTwoArrowEquiv (Fin d)).symm τ v := by
-    rw [MPSTensor.forall_ringWindow_ne_imp_iff_replaceWindow]
-    funext i
-    fin_cases i <;>
-      simp [MPSTensor.replaceWindow, MPSTensor.extractWindow,
-        _root_.finTwoArrowEquiv]
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply]
-  rw [placeAlong_apply]
-  rw [ite_eq_left hAgree]
+  rw [placeAlong_apply, ite_eq_left (forall_ringWindow_ne_imp_of_eq_length _)]
   simp only [Fin.isValue, finTwoArrowEquiv_symm_apply]
   congr 1 <;> funext j <;> fin_cases j <;> rfl
 

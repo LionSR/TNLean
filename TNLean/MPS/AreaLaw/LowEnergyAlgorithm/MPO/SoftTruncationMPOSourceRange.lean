@@ -3,6 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Sites.Support
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
 
 /-!
@@ -20,6 +26,8 @@ estimate in place of the false printed one, and the bond also grows polynomially
 which the printed bound `poly(t′ 2^{t′} n / ξ)` omits; no computational running time is asserted.
 See `docs/paper-gaps/alvv16_cluster_approximation.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -122,7 +130,6 @@ theorem clusterBond_le_rpow {N q : ℕ} {W xi b : ℝ} (hq : 1 ≤ q) (hb0 : 0 <
   intro E c r
   obtain ⟨hE1, hr⟩ := clusterOrder_le_one_add_log (N := N) hb0 hb1 hxi hxiW
   change (r : ℝ) ≤ 1 + Real.log E / c at hr
-  have hc : 0 < c := neg_pos.mpr (Real.log_neg hb0 hb1)
   have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
   have hq0 : (0 : ℝ) < q := by linarith
   have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg r

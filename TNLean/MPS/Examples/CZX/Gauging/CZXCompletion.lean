@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.CZX.Gauging.CZXDefectMaps
-import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
-import TNLean.MPS.Examples.CZX.Gauging.CZXSecondTupleCertificate
-import TNLean.MPS.MPDO.GaugeInvariantSubspace
+module
+
+public import TNLean.MPS.Examples.CZX.Gauging.CZXDefectMaps
+public import TNLean.MPS.Examples.CZX.Gauging.CZXSecondTupleCertificate
+import QICLean.Representation.ZMod2Representation
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The displayed CZX tuples are completions, and the supremum over their class
@@ -86,6 +88,8 @@ This operator is `lambda`, not `circuitTuple gen gen`: the latter uses
 Only the two physical vector identities are asserted here; no identification
 with virtual caps, common tensor-derived L-symbol, or associator is asserted.
 -/
+
+@[expose] public section
 
 section
 
@@ -279,9 +283,7 @@ displayed circuit tuple lies in the completion class of the CZX prescribed
 defect maps and its gauge-invariant subspace has dimension $2^N$, so the
 supremum over the class is at least $2^N$.
 
-This is unconditional, where the same bound was previously available only
-conditionally on the displayed tuple being a completion. It claims nothing
-about the minimum of the dimension over the class, nothing about the exact
+It claims nothing about the minimum of the dimension over the class, nothing about the exact
 value of the supremum, and nothing about which completion attains it; those are
 questions about this completion class rather than questions the source raises.
 Nor does it claim anything about the behaviour of the dimension in the chain

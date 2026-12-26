@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.DependentBondNetwork
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Span.Basic
+module
+
+public import TNLean.Network.DependentBond.DependentBondNetwork
+public import Mathlib.Data.Matrix.Basis
 
 /-!
 # Arbitrary joint cut boundaries with edge-dependent dimensions
@@ -18,6 +19,8 @@ networks with matrix units on the cut edges.
 This provides the dimension-independent cut spaces needed for SCP10,
 arXiv:1001.3807, Theorem 5.5, equation `eq:2d:closure-intersection`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators

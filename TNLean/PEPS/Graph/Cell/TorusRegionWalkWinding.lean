@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Walk.TorusWalkWinding
-import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
-import TNLean.PEPS.Graph.Cell.TorusRegionRealization
-import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
+module
+
+public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import Mathlib.Topology.Instances.AddCircle.Defs
+import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
 
 /-!
 # Actual region walk crossing numbers from integer lifts
@@ -35,13 +37,12 @@ required by Theorem 6.9. See
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The crossing numbers of an actual region walk are the differences of its
 endpoint deck coordinates. Source: SCP10, seam deformation and complement path

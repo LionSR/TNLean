@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Pi
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Fintype.Prod
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Basic.Complex.Basic
 import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Pi
-import Mathlib.LinearAlgebra.Matrix.Defs
 
 /-!
 # Edge-dependent contractions on directed multigraphs
@@ -24,8 +27,10 @@ arXiv:1001.3807, Theorem 5.5 and equation `eq:2d:closure-intersection`.
 No injectivity, representation, or graph simplicity assumption is made here.
 -/
 
+@[expose] public section
+
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Matrix
 
 namespace TNLean.Network.DependentBondNetwork
 
@@ -89,13 +94,6 @@ theorem endpointPairEquiv_apply (β : EndpointConfig D) (e : Edge) :
 section Finite
 variable [Fintype Vertex] [Fintype Edge] [DecidableEq Vertex]
 
-/-- A product over site-local incidences is exactly the product over all endpoints. -/
-theorem prod_incident_eq_prod_endpoint {M : Type*} [CommMonoid M]
-    (f : Endpoint Edge → M) :
-    (∏ v, ∏ p : IncidentEndpoint tail head v, f p.val) = ∏ p, f p := by
-  classical
-  exact Fintype.prod_fiberwise (endpointVertex tail head) f
-
 /-- Splitting the product of endpoint factors into the two factors on each edge. -/
 theorem prod_endpoint_eq_prod_edge {M : Type*} [CommMonoid M]
     (f : Endpoint Edge → M) :
@@ -108,7 +106,8 @@ theorem prod_incident_eq_prod_edge {M : Type*} [CommMonoid M]
     (f : Endpoint Edge → M) :
     (∏ v, ∏ p : IncidentEndpoint tail head v, f p.val) =
       ∏ e, f (e, false) * f (e, true) := by
-  rw [prod_incident_eq_prod_endpoint, prod_endpoint_eq_prod_edge]
+  classical
+  exact (Fintype.prod_fiberwise (endpointVertex tail head) f).trans (prod_endpoint_eq_prod_edge f)
 
 variable [DecidableEq Edge] [∀ e, Fintype (D e)]
 /-- Independent head/tail summation separates into one double sum per edge. -/
@@ -146,6 +145,38 @@ theorem network_eq_sum_site
   unfold network
   rw [← (endpointSiteEquiv tail head D).symm.sum_comp]
   simp only [Equiv.apply_symm_apply]
+
+/-- Matrices contracted into the virtual legs of the site tensors may be moved onto the bonds:
+the bond matrix `B e` becomes `(M (e, true))ᵀ * B e * M (e, false)`. -/
+theorem network_endpointMatrix (M : (p : Endpoint Edge) → Matrix (D p.1) (D p.1) ℂ)
+    (A : (v : Vertex) → LocalConfig tail head D v → Phys v → ℂ)
+    (B : (e : Edge) → Matrix (D e) (D e) ℂ) (σ : (v : Vertex) → Phys v) :
+    network tail head D (fun v η s ↦ ∑ ζ : LocalConfig tail head D v,
+        (∏ p, M p.val (η p) (ζ p)) * A v ζ s) B σ =
+      network tail head D A (fun e ↦ (M (e, true))ᵀ * B e * M (e, false)) σ := by
+  classical
+  rw [network_eq_sum_site _ _ _ A]
+  simp only [network, Fintype.prod_sum, Finset.prod_mul_distrib, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun ζ _ ↦ ?_
+  simp_rw [← mul_assoc, ← Finset.sum_mul]
+  congr 1
+  have h (β : EndpointConfig D) :
+      (∏ v, ∏ p : IncidentEndpoint tail head v,
+        M p.val (endpointSiteEquiv tail head D β v p) (ζ v p)) =
+      ∏ e, M (e, false) (β (e, false)) ((endpointSiteEquiv tail head D).symm ζ (e, false)) *
+        M (e, true) (β (e, true)) ((endpointSiteEquiv tail head D).symm ζ (e, true)) := by
+    obtain ⟨γ, rfl⟩ := (endpointSiteEquiv tail head D).surjective ζ
+    rw [Equiv.symm_apply_apply]
+    exact prod_incident_eq_prod_edge tail head fun p ↦ M p (β p) (γ p)
+  simp_rw [h, bondWeight, ← Finset.prod_mul_distrib]
+  rw [sum_endpoint_prod_eq_prod_sum D fun e a b ↦ B e a b *
+    (M (e, false) b ((endpointSiteEquiv tail head D).symm ζ (e, false)) *
+      M (e, true) a ((endpointSiteEquiv tail head D).symm ζ (e, true)))]
+  refine Finset.prod_congr rfl fun e _ ↦ ?_
+  rw [Finset.sum_comm]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
 end Finite
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
-import TNLean.QCA.QuasiLocal.IntervalTranslation
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
+public import TNLean.QCA.QuasiLocal.IntervalTranslation
 
 /-!
 # Translation invariance of the quasi-local MPS state
@@ -19,11 +21,15 @@ equations (3.1)--(3.2b), translation-invariant GVBS expectations.
 No purity assertion is made.
 -/
 
+@[expose] public section
+
 namespace SpinChain
+
+open SpinSystem
 
 private theorem finiteChainConfigEquiv_translation_restrict (α : Type*) (a b : ℤ) (N : ℕ)
     (σ : Fin N → α) :
-    (Config.translation α b (finiteChainRegion a N)).symm
+    (configTranslation α b (finiteChainRegion a N)).symm
       (Config.restrict (translateRegion_finiteChainRegion a b N).le
         (finiteChainConfigEquiv α N (a + b) σ)) = finiteChainConfigEquiv α N a σ := by
   funext x
@@ -62,6 +68,9 @@ end SpinChain
 
 open scoped Matrix BigOperators ComplexOrder
 open SpinChain
+open SpinSystem (algebraicLocalTranslation localInclusion localInclusion_localInclusion
+  localTranslation localTranslation_localInclusion quasiLocalTranslation
+  quasiLocalTranslation_quasiLocalObservable translateRegion translateRegion_mono)
 
 namespace MPSTensor
 
@@ -81,7 +90,7 @@ theorem localObservableExpectation_localTranslation (A : MPTensor α (Fin D))
     (translateRegion_finiteChainRegion a b N).le
   have hcoords := intervalCoordinates_localTranslation α a b N (localInclusion hΛ X)
   rw [localTranslation_localInclusion] at hcoords
-  simp only [← StarAlgHom.comp_apply, localInclusion_trans] at hcoords
+  simp only [localInclusion_localInclusion] at hcoords
   rw [localObservableExpectation_eq_of_subset_interval A ρ hTP hfix
     (a + b) N htranslated, localObservableExpectation_eq_of_subset_interval A ρ hTP hfix
       a N hΛ, hcoords]
@@ -93,19 +102,19 @@ theorem quasiLocalExpectation_quasiLocalTranslation [Nonempty α] (A : MPTensor 
     (hTP : ∑ i, (A i)ᴴ * A i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ρ.PosSemidef) (hfix : Kraus.mapLM A ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) (b : ℤ) (X : QuasiLocalAlgebra α) :
-    quasiLocalExpectation A hTP hρ hfix htr (quasiLocalTranslation α b X) =
+    quasiLocalExpectation A hTP hρ hfix htr (quasiLocalTranslation ℤ α b X) =
       quasiLocalExpectation A hTP hρ hfix htr X := by
   refine UniformSpace.Completion.induction_on X ?_ ?_
   · apply isClosed_eq
       ((quasiLocalExpectation A hTP hρ hfix htr).continuous.comp ?_)
       (quasiLocalExpectation A hTP hρ hfix htr).continuous
-    change Continuous (UniformSpace.Completion.map (algebraicLocalTranslation α b))
+    change Continuous (UniformSpace.Completion.map (algebraicLocalTranslation ℤ α b))
     exact UniformSpace.Completion.continuous_map
   · intro Y
     induction Y using DirectLimit.induction with
     | _ Λ Y =>
       change quasiLocalExpectation A hTP hρ hfix htr
-        (quasiLocalTranslation α b (quasiLocalObservable α Λ Y)) =
+        (quasiLocalTranslation ℤ α b (quasiLocalObservable α Λ Y)) =
         quasiLocalExpectation A hTP hρ hfix htr (quasiLocalObservable α Λ Y)
       rw [quasiLocalTranslation_quasiLocalObservable,
         quasiLocalExpectation_quasiLocalObservable, quasiLocalExpectation_quasiLocalObservable]

@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorEndOperation
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorRealization
 import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
@@ -39,6 +42,8 @@ and the two-dimensional reduction at lines 2368--2444 of
 `Papers/1804.04964/paper_normal.tex`.
 -/
 
+@[expose] public section
+
 section
 
 open ManyBody (Edge)
@@ -46,7 +51,7 @@ open ManyBody (Edge)
 namespace TNLean.PEPS
 
 section StaircaseAlgebra
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d L K a b : ℕ}
 variable (A B : Tensor (torusGraph width height) d)
@@ -191,7 +196,7 @@ open ManyBody (Edge)
 namespace TNLean.PEPS
 open scoped Matrix
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d L K a b : ℕ}
 variable (A B : Tensor (torusGraph width height) d)

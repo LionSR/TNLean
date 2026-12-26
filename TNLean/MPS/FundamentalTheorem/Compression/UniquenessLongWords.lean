@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
 import TNLean.MPS.FundamentalTheorem.Compression.LongWords
 import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
 
@@ -50,14 +53,18 @@ asymmetric fundamental theorem of matrix product states*, Lemma 6.7 and Corollar
 6.11.
 -/
 
+@[expose] public section
+
+open MPTensor
+
 open scoped Matrix
 
 namespace MPSTensor
 
 namespace MultiBlockCompression
 
-variable {d DB : ℕ} {ι : Type*} [DecidableEq ι] {D : ι → ℕ} {B : MPSTensor d DB}
-  {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
+variable {α : Type*} {DB : ℕ} {ι : Type*} [DecidableEq ι] {D : ι → ℕ} {B : MPTensor α (Fin DB)}
+  {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))}
 
 section OneCompression
 
@@ -74,7 +81,7 @@ theorem gauge_mulVec (A : Matrix (Fin DB) (Fin DB) ℂ) (v : Fin DB → ℂ) :
 *Long words in a triangular form*, `B^w ℂ^{D_B} ⊆ M_{k_max}`). If every block slot sits at a
 position `≤ k` and `|w| ≥ z`, then `B^w v ∈ M_k` for every vector `v` of the bond space. -/
 theorem evalWord_mulVec_mem_flag_of_forall_le {k : Fin (S.card + P.z)}
-    (hk : ∀ s : {s // s ∈ S}, P.ord (Sum.inl s) ≤ k) (w : List (Fin d)) (hw : P.z ≤ w.length)
+    (hk : ∀ s : {s // s ∈ S}, P.ord (Sum.inl s) ≤ k) (w : List α) (hw : P.z ≤ w.length)
     (v : Fin DB → ℂ) :
     (WordModule.toVec B).symm (Kraus.evalWord B w *ᵥ v) ∈ P.flag k.succ := by
   refine P.mem_flag_iff.2 fun y hy => ?_
@@ -90,7 +97,7 @@ theorem evalWord_mulVec_mem_flag_of_forall_le {k : Fin (S.card + P.z)}
 `≥ k` and `|w| ≥ z`, then `B^w x = 0` for every `x ∈ M_{k-1}`, the span of the slots at positions
 `< k`. -/
 theorem evalWord_mulVec_eq_zero_of_mem_flag_of_forall_ge {k : Fin (S.card + P.z)}
-    (hk : ∀ s : {s // s ∈ S}, k ≤ P.ord (Sum.inl s)) (w : List (Fin d)) (hw : P.z ≤ w.length)
+    (hk : ∀ s : {s // s ∈ S}, k ≤ P.ord (Sum.inl s)) (w : List α) (hw : P.z ≤ w.length)
     {x : B.WordModule} (hx : x ∈ P.flag k.castSucc) :
     Kraus.evalWord B w *ᵥ WordModule.toVec B x = 0 := by
   apply P.gauge.injective
@@ -130,8 +137,7 @@ end OneCompression
 
 section SameFamily
 
-variable (P Q : MultiBlockCompression B S C) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
-  (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+variable (P Q : MultiBlockCompression B S C) (hadm : ∀ s ∈ S, IsAdmissible (C s))
 
 /-- **A block occurring once up to gauge is matched with itself** (proof of blueprint
 `cor:asym_uniq_one_block`, *Bare uniqueness at the ends of the flag; the one-block theorem*): the
@@ -139,22 +145,22 @@ matched label of `s` carries a block gauge related to `C_s` (blueprint `thm:asym
 blocks are unique*), so it is `s`. -/
 theorem labelMatching_eq_of_unique {s : {s // s ∈ S}}
     (hs : ∀ t ∈ S, IsGaugeRelated (C s.val) (C t) → t = s.val) :
-    P.labelMatching Q hirr hlet hirr hlet s = s := by
-  have h := P.isGaugeRelated_slotMatching Q hirr hlet hirr hlet (Sum.inl s)
+    P.labelMatching Q hadm hadm s = s := by
+  have h := P.isGaugeRelated_slotMatching Q hadm hadm (Sum.inl s)
   rw [slotMatching_inl] at h
-  exact Subtype.ext (hs _ (P.labelMatching Q hirr hlet hirr hlet s).property h)
+  exact Subtype.ext (hs _ (P.labelMatching Q hadm hadm s).property h)
 
 /-- **The two `s`-steps are matched** (proof of blueprint `cor:asym_uniq_one_block`, *Bare
 uniqueness at the ends of the flag; the one-block theorem*): if `C_s` occurs once up to gauge, the
 matching sends the position of `s` in `P` to the position of `s` in `Q`. -/
 theorem matching_ord_inl_of_unique {s : {s // s ∈ S}}
     (hs : ∀ t ∈ S, IsGaugeRelated (C s.val) (C t) → t = s.val) :
-    P.matching Q hirr hlet hirr hlet (P.ord (Sum.inl s)) = Q.ord (Sum.inl s) := by
-  have h := P.slotMatching_inl Q hirr hlet hirr hlet s
-  rw [slotMatching_apply, P.labelMatching_eq_of_unique Q hirr hlet hs] at h
+    P.matching Q hadm hadm (P.ord (Sum.inl s)) = Q.ord (Sum.inl s) := by
+  have h := P.slotMatching_inl Q hadm hadm s
+  rw [slotMatching_apply, P.labelMatching_eq_of_unique Q hadm hs] at h
   exact Q.ord.symm_apply_eq.1 h
 
-include hirr hlet
+include hadm
 
 /-- **Long words and an unrepeated block** (proof of blueprint `cor:asym_uniq_one_block`, *Bare
 uniqueness at the ends of the flag; the one-block theorem*). Let `C_s` occur once in the family up
@@ -166,16 +172,16 @@ theorem exists_smul_evalWord_of_unique {s : {s // s ∈ S}}
     ∃ c : ℂ, c ≠ 0 ∧
       ((∀ t : {t // t ∈ S}, P.ord (Sum.inl t) ≤ P.ord (Sum.inl s)) →
         (∀ t : {t // t ∈ S}, Q.ord (Sum.inl t) ≤ Q.ord (Sum.inl s)) →
-        ∀ w : List (Fin d), P.z ≤ w.length →
+        ∀ w : List α, P.z ≤ w.length →
           Q.left s * Kraus.evalWord B w = c • (P.left s * Kraus.evalWord B w)) ∧
       ((∀ t : {t // t ∈ S}, P.ord (Sum.inl s) ≤ P.ord (Sum.inl t)) →
         (∀ t : {t // t ∈ S}, Q.ord (Sum.inl s) ≤ Q.ord (Sum.inl t)) →
-        ∀ w : List (Fin d), P.z ≤ w.length →
+        ∀ w : List α, P.z ≤ w.length →
           Kraus.evalWord B w * Q.right s = c⁻¹ • (Kraus.evalWord B w * P.right s)) := by
-  have hk' := (P.matching_ord_inl_of_unique Q hirr hlet hs).symm
-  obtain ⟨c, hc, hW, hV⟩ := P.exists_smul_of_matching_inl Q hirr hlet _ s rfl hk'
+  have hk' := (P.matching_ord_inl_of_unique Q hadm hs).symm
+  obtain ⟨c, hc, hW, hV⟩ := P.exists_smul_of_matching_inl Q hadm _ s rfl hk'
   rw [← hk'] at hW hV
-  have hz := P.z_eq Q hirr hlet hirr hlet
+  have hz := P.z_eq Q hadm hadm
   refine ⟨c, hc, fun hP hQ w hw => ?_, fun hP hQ w hw => ?_⟩
   · -- `B^w` maps the bond space into `U = M_k ∩ M'_{k'}`.
     refine Matrix.ext_iff_mulVec.2 fun v => ?_
@@ -204,9 +210,9 @@ theorem exists_left_mul_evalWord_eq_smul_of_last {s : {s // s ∈ S}}
     (hs : ∀ t ∈ S, IsGaugeRelated (C s.val) (C t) → t = s.val)
     (hP : ∀ t : {t // t ∈ S}, P.ord (Sum.inl t) ≤ P.ord (Sum.inl s))
     (hQ : ∀ t : {t // t ∈ S}, Q.ord (Sum.inl t) ≤ Q.ord (Sum.inl s)) :
-    ∃ c : ℂ, c ≠ 0 ∧ ∀ w : List (Fin d), P.z ≤ w.length →
+    ∃ c : ℂ, c ≠ 0 ∧ ∀ w : List α, P.z ≤ w.length →
       Q.left s * Kraus.evalWord B w = c • (P.left s * Kraus.evalWord B w) := by
-  obtain ⟨c, hc, h, -⟩ := P.exists_smul_evalWord_of_unique Q hirr hlet hs
+  obtain ⟨c, hc, h, -⟩ := P.exists_smul_evalWord_of_unique Q hadm hs
   exact ⟨c, hc, h hP hQ⟩
 
 /-- **Uniqueness after long words at an unrepeated first block slot** (blueprint
@@ -218,9 +224,9 @@ theorem exists_evalWord_mul_right_eq_inv_smul_of_first {s : {s // s ∈ S}}
     (hs : ∀ t ∈ S, IsGaugeRelated (C s.val) (C t) → t = s.val)
     (hP : ∀ t : {t // t ∈ S}, P.ord (Sum.inl s) ≤ P.ord (Sum.inl t))
     (hQ : ∀ t : {t // t ∈ S}, Q.ord (Sum.inl s) ≤ Q.ord (Sum.inl t)) :
-    ∃ c : ℂ, c ≠ 0 ∧ ∀ w : List (Fin d), P.z ≤ w.length →
+    ∃ c : ℂ, c ≠ 0 ∧ ∀ w : List α, P.z ≤ w.length →
       Kraus.evalWord B w * Q.right s = c⁻¹ • (Kraus.evalWord B w * P.right s) := by
-  obtain ⟨c, hc, -, h⟩ := P.exists_smul_evalWord_of_unique Q hirr hlet hs
+  obtain ⟨c, hc, -, h⟩ := P.exists_smul_evalWord_of_unique Q hadm hs
   exact ⟨c, hc, h hP hQ⟩
 
 /-- **The one-block theorem** (blueprint `cor:asym_uniq_one_block`, *Bare uniqueness at the ends of
@@ -228,11 +234,11 @@ the flag; the one-block theorem*). For two compressions of `B` onto a single blo
 `(W, V)` and `(W', V')`, there is a nonzero scalar `λ` with `W' B^w = λ W B^w` and
 `B^w V' = λ⁻¹ B^w V` for every word with `|w| ≥ D_B - D_s`. -/
 theorem exists_smul_single_block {s : {s // s ∈ S}} (hS : ∀ t ∈ S, t = s.val) :
-    ∃ c : ℂ, c ≠ 0 ∧ ∀ w : List (Fin d), DB - D s.val ≤ w.length →
+    ∃ c : ℂ, c ≠ 0 ∧ ∀ w : List α, DB - D s.val ≤ w.length →
       Q.left s * Kraus.evalWord B w = c • (P.left s * Kraus.evalWord B w) ∧
         Kraus.evalWord B w * Q.right s = c⁻¹ • (Kraus.evalWord B w * P.right s) := by
   have heq : ∀ t : {t // t ∈ S}, t = s := fun t => Subtype.ext (hS t.val t.property)
-  obtain ⟨c, hc, hl, hr⟩ := P.exists_smul_evalWord_of_unique Q hirr hlet fun t ht _ => hS t ht
+  obtain ⟨c, hc, hl, hr⟩ := P.exists_smul_evalWord_of_unique Q hadm fun t ht _ => hS t ht
   refine ⟨c, hc, fun w hw => ?_⟩
   rw [← P.z_eq_of_single_block hS] at hw
   exact ⟨hl (fun t => by rw [heq t]) (fun t => by rw [heq t]) w hw,
@@ -246,8 +252,8 @@ theorem exists_left_eq_smul_of_last {s : {s // s ∈ S}}
     (hs : ∀ t ∈ S, IsGaugeRelated (C s.val) (C t) → t = s.val)
     (hP : ∀ b, P.ord b ≤ P.ord (Sum.inl s)) (hQ : ∀ b, Q.ord b ≤ Q.ord (Sum.inl s)) :
     ∃ c : ℂ, c ≠ 0 ∧ Q.left s = c • P.left s := by
-  have hk' := (P.matching_ord_inl_of_unique Q hirr hlet hs).symm
-  obtain ⟨c, hc, hW, -⟩ := P.exists_smul_of_matching_inl Q hirr hlet _ s rfl hk'
+  have hk' := (P.matching_ord_inl_of_unique Q hadm hs).symm
+  obtain ⟨c, hc, hW, -⟩ := P.exists_smul_of_matching_inl Q hadm _ s rfl hk'
   rw [← hk', P.flag_succ_eq_top_of_forall_le hP, Q.flag_succ_eq_top_of_forall_le hQ,
     top_inf_eq] at hW
   refine ⟨c, hc, Matrix.ext_iff_mulVec.2 fun v => ?_⟩
@@ -264,8 +270,8 @@ theorem exists_right_eq_inv_smul_of_first {s : {s // s ∈ S}}
     (hs : ∀ t ∈ S, IsGaugeRelated (C s.val) (C t) → t = s.val)
     (hP : ∀ b, P.ord (Sum.inl s) ≤ P.ord b) (hQ : ∀ b, Q.ord (Sum.inl s) ≤ Q.ord b) :
     ∃ c : ℂ, c ≠ 0 ∧ Q.right s = c⁻¹ • P.right s := by
-  have hk' := (P.matching_ord_inl_of_unique Q hirr hlet hs).symm
-  obtain ⟨c, hc, -, hV⟩ := P.exists_smul_of_matching_inl Q hirr hlet _ s rfl hk'
+  have hk' := (P.matching_ord_inl_of_unique Q hadm hs).symm
+  obtain ⟨c, hc, -, hV⟩ := P.exists_smul_of_matching_inl Q hadm _ s rfl hk'
   rw [← hk', P.flag_castSucc_eq_bot_of_forall_ge hP, Q.flag_castSucc_eq_bot_of_forall_ge hQ,
     bot_sup_eq] at hV
   refine ⟨c, hc, Matrix.ext_iff_mulVec.2 fun v => ?_⟩

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Trace
-import TNLean.MPS.Operator.Defs
+module
+
+public import TNLean.MPS.Operator.Defs
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
 
 /-!
 # First-site actions on matrix product density operators
@@ -24,6 +26,8 @@ and sector-trace arguments and require no canonical-form hypotheses.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Proposition 4.13, lines 1874--1902.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -129,22 +133,6 @@ theorem firstSiteMatrix_mul_apply [Fintype α] [DecidableEq α] (P : Matrix α �
   · intro ρ hρ
     rw [ite_eq_right fun hh => hρ hh.symm, mul_zero, zero_mul]
 
-/-- Right multiplication by the first-spin action, entrywise:
-$(GP_1)_{\sigma\tau}=\sum_jG_{\sigma,(j,\tau')}P_{j\tau_0}$, where
-$\tau'$ is the tail of $\tau$. -/
-theorem mul_firstSiteMatrix_apply [Fintype α] [DecidableEq α] (P : Matrix α α ℂ) {N : ℕ}
-    (G : Matrix (Fin (N + 1) → α) (Fin (N + 1) → α) ℂ)
-    (σ τ : Fin (N + 1) → α) :
-    (G * firstSiteMatrix P N) σ τ =
-      ∑ j : α, G σ (Fin.cons j (τ ∘ Fin.succ)) * P j (τ 0) := by
-  rw [Matrix.mul_apply, sum_fin_succ_eq_sum_cons]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  simp only [firstSiteMatrix, Fin.cons_zero, Function.comp_def, Fin.cons_succ]
-  rw [Fintype.sum_eq_single (fun n : Fin N => τ (Fin.succ n))]
-  · rw [ite_eq_left rfl, mul_one]
-  · intro ρ hρ
-    rw [ite_eq_right hρ, mul_zero, mul_zero]
-
 /-- First-site actions compose site by site:
 $P_1Q_1 = (PQ)_1$ on an $(N+1)$-site chain. -/
 theorem firstSiteMatrix_mul_firstSiteMatrix [Fintype α] [DecidableEq α]
@@ -163,14 +151,5 @@ theorem firstSiteMatrix_mul_firstSiteMatrix [Fintype α] [DecidableEq α]
       Matrix.mul_apply]
   · simp only [firstSiteMatrix, Fin.cons_zero, hcons, ite_eq_right hcond, mul_zero,
       Finset.sum_const_zero]
-
-/-- Move a finite scalar-weighted sum inside a trace pairing. -/
-theorem sum_mul_trace_eq_trace_sum_smul [Fintype α] (c : α → ℂ)
-    (B : α → Matrix (Fin D) (Fin D) ℂ) (W : Matrix (Fin D) (Fin D) ℂ) :
-    ∑ i : α, c i * Matrix.trace (B i * W) =
-      Matrix.trace ((∑ i : α, c i • B i) * W) := by
-  rw [Finset.sum_mul, Matrix.trace_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
 
 end MPOTensor

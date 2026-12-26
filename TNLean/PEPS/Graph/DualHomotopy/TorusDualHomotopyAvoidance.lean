@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualWinding
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
+public import Mathlib.Topology.Instances.AddCircle.Defs
 import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
-import TNLean.PEPS.Graph.DualHomotopy.TorusDualWinding
 import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
+import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
+import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
 
 /-!
 # Full-support dual homotopy classification and simply connected avoidance
@@ -39,6 +46,8 @@ classification and non-simply-connected obstructions are treated separately in
 `TorusAnnularFluxObstruction`; see
 `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TNLean.PEPS
@@ -191,15 +200,12 @@ section WalkAvoidance
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance dualAvoidanceWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance dualAvoidanceHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 local instance dualAvoidanceQuiver : Quiver X := torusDualQuiver width height
 
-private def dualStepWalk {a b : X} : TorusDualStep a b → (Γₜ).Walk a b
+/-- A step of the dual lattice as a walk of length one on the torus. -/
+def dualStepWalk {a b : X} : TorusDualStep a b → (Γₜ).Walk a b
   | .east x y => .cons (torusGraph_adj_right x y) .nil
   | .west x y => .cons (torusGraph_adj_right x y).symm .nil
   | .north x y => .cons (torusGraph_adj_up x y) .nil
@@ -321,6 +327,7 @@ private theorem path_displacement {a b : X} (p : TorusDualPath a b) :
       torusWalkWinding_append, ih, step_displacement e]
     ext <;> simp only [Prod.fst_add, Prod.snd_add] <;> ring
 
+omit [NeZero width] [NeZero height] in
 /-- Split a walk from an interior vertex to an exterior endpoint at its first exit:
 the prefix ends at the last interior vertex, and the suffix starts outside the region. -/
 private theorem split_first_exit {u v : X} (p : (Γₜ).Walk u v)

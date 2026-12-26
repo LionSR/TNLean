@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Coefficients.BNTAssociativity
-import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
+module
+
+public import TNLean.MPS.MPDO.Coefficients.BNTAssociativity
+public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
 
 /-!
 # Covariance of BNT coefficients under vertical transport
@@ -21,6 +23,8 @@ coefficients uniquely.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.4, lines 1997--2008
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

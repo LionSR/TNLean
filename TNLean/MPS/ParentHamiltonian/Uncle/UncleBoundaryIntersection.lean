@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
-import QICLean.Algebra.Matrix.TraceFormDuality
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Intersection of the actual uncle boundary spaces
@@ -19,6 +21,8 @@ Source: arXiv:1210.6613, Lemma intersection, lines 1077–1098, and Appendix
 intersection-closure, lines 1768–1940. The Appendix starts at \(S_2\) and then
 treats \(k>2\); the positive middle-word length remains explicit.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

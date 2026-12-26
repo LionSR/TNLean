@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.UnitaryKronecker
+module
+
+public import TNLean.MPS.MPU.Representation.InverseCompatibleCutComparison
 import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
-import TNLean.MPS.MPU.Representation.InverseCompatibleCutComparison
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Unitarity of the inverse-compatible comparison
@@ -39,6 +43,8 @@ the gate identity. See
 `eq:fbc25_inverse_tilde_weighted_comparison`. This correction concerns only
 the omitted weight; unitarity of $K$ is proved below, not assumed.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix Kronecker
 

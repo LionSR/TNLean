@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+module
+
+public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
 
 /-!
 # Translation covariance of quasi-local automorphisms
@@ -31,7 +33,11 @@ identity and forward composition.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, line 2298.
 -/
 
+@[expose] public section
+
 namespace SpinChain
+
+open SpinSystem
 
 /-- A quasi-local star-automorphism is **translation covariant** when it commutes with every
 quasi-local lattice translation.
@@ -40,7 +46,7 @@ Source: arXiv:1703.09188, Appendix, line 2298, where a one-dimensional QCA is re
 with the translation operator. -/
 def TranslationCovariant {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
     (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) : Prop :=
-  ∀ a : ℤ, Commute ω (quasiLocalTranslation α a)
+  ∀ a : ℤ, Commute ω (quasiLocalTranslation ℤ α a)
 
 /-- Translation covariance is equivalent to pointwise commutation with every lattice translation.
 
@@ -53,12 +59,12 @@ theorem translationCovariant_iff {α : Type*} [Fintype α] [DecidableEq α] [Non
     (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) :
     TranslationCovariant ω ↔
       ∀ (a : ℤ) (A : QuasiLocalAlgebra α),
-        ω (quasiLocalTranslation α a A) = quasiLocalTranslation α a (ω A) := by
+        ω (quasiLocalTranslation ℤ α a A) = quasiLocalTranslation ℤ α a (ω A) := by
   constructor
   · intro h a A
     simpa only [StarAlgEquiv.mul_apply] using DFunLike.congr_fun (h a).eq A
   · intro h a
-    change ω * quasiLocalTranslation α a = quasiLocalTranslation α a * ω
+    change ω * quasiLocalTranslation ℤ α a = quasiLocalTranslation ℤ α a * ω
     ext A
     simpa only [StarAlgEquiv.mul_apply] using h a A
 
@@ -72,7 +78,7 @@ precisely the quantified covariance condition used here.
 Source: arXiv:1703.09188, Appendix, line 2298. -/
 theorem translationCovariant_iff_commute_one {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
     (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) :
-    TranslationCovariant ω ↔ Commute ω (quasiLocalTranslation α 1) := by
+    TranslationCovariant ω ↔ Commute ω (quasiLocalTranslation ℤ α 1) := by
   constructor
   · intro h
     exact h 1

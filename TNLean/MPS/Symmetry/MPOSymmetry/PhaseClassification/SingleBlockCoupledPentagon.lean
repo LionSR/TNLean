@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSpectralBasis
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSpectralBasis
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon
 
 /-!
 # Single-block coupled pentagon locus and gauge invariance
@@ -31,6 +33,8 @@ with left-tree rows `(v, η, χ')` and right-tree columns `(f, μ, ν)`, matchin
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`eq:F_symbol2`, `1Fsymbol`,
 `coupledpent`, lines 517–605).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -180,30 +184,6 @@ theorem coupledPentagon_regauge_invariant {r : ℕ} {Nf : Fin r → Fin r → Fi
     regaugeSingleBlockLSymbols G L ∈ SingleBlockCoupledPentagonLocus F :=
   ⟨isInvertibleSingleBlockLSymbol_regauge G hL.1, singleBlockCoupledPentagon_regauge F G hL.2⟩
 
-private theorem wordTupleSpanTop_singleBlock_of_isNBlkInjective {d D L : ℕ} {A : MPSTensor d D}
-    (hInj : Kraus.IsNBlkInjective A L) :
-    MPSTensor.WordTupleSpanTop (fun _ : Fin 1 ↦ A) L := by
-  rw [MPSTensor.WordTupleSpanTop, eq_top_iff]
-  intro M _
-  have hM0 : M 0 ∈ Submodule.span ℂ
-      (Set.range fun σ : Fin L → Fin d ↦ Kraus.evalWord A (List.ofFn σ)) := by
-    rw [show Submodule.span ℂ _ = ⊤ from hInj]; trivial
-  have hmap : ∀ X ∈ Submodule.span ℂ
-      (Set.range fun σ : Fin L → Fin d ↦ Kraus.evalWord A (List.ofFn σ)),
-      (fun _ : Fin 1 ↦ X) ∈ Submodule.span ℂ
-        (Set.range (MPSTensor.wordTuple (fun _ : Fin 1 ↦ A) L)) := by
-    intro X hX
-    induction hX using Submodule.span_induction with
-    | mem _ hY =>
-      obtain ⟨σ, rfl⟩ := hY
-      exact Submodule.subset_span ⟨σ, rfl⟩
-    | zero => exact Submodule.zero_mem _
-    | add _ _ _ _ h₁ h₂ => exact Submodule.add_mem _ h₁ h₂
-    | smul c _ _ h₁ => exact Submodule.smul_mem _ c h₁
-  have hMeq : M = fun _ : Fin 1 ↦ M 0 := funext fun x ↦ by rw [Fin.eq_zero x]
-  rw [hMeq]
-  exact hmap (M 0) hM0
-
 private theorem toMultiBlockLSymbols_singleBlockActionLMatrix {r D : ℕ} {χ : Fin r → ℕ}
     {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
     (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
@@ -235,8 +215,8 @@ theorem isInvertibleSingleBlockLSymbol_of_exact_action {r d D : ℕ} {χ : Fin r
   obtain ⟨Llen, hLpos, hLinj⟩ := hA
   rw [isInvertibleSingleBlockLSymbol_iff_multiBlock, toMultiBlockLSymbols_singleBlockActionLMatrix]
   exact isInvertibleMultiBlockLSymbol_of_exact_action VF WF hF
-    (fun c _ ↦ singleBlockBiorthogonal (hAct c)) (fun _ ↦ ⟨Llen, hLpos, hLinj⟩) (fun _ ↦ hD)
-    hLpos (wordTupleSpanTop_singleBlock_of_isNBlkInjective hLinj)
+    (fun c _ ↦ singleBlockBiorthogonal (hAct c)) (fun _ ↦ hD) hLpos
+    (wordTupleSpanTop_const_of_isNBlkInjective hLinj)
 
 /-- **Single-block coupled pentagon for exact actions on normal MPS tensors:** if `(O, VF, WF)`
 satisfies `SatisfiesFusionSynthesisFMove WF F`, then any exact biorthogonal single-block action
@@ -261,7 +241,7 @@ theorem singleBlockCoupledPentagon_of_exact_action {r d D : ℕ} {χ : Fin r →
   rw [singleBlockCoupledPentagon_iff_multiBlock, toMultiBlockLSymbols_singleBlockActionLMatrix]
   exact multiBlockCoupledPentagon_of_exact_action VF WF hF
     (fun c _ ↦ singleBlockBiorthogonal (hAct c)) (fun _ ↦ ⟨Llen, hLpos, hLinj⟩) (fun _ ↦ hD)
-    hFmove hLpos (wordTupleSpanTop_singleBlock_of_isNBlkInjective hLinj)
+    hFmove hLpos (wordTupleSpanTop_const_of_isNBlkInjective hLinj)
 
 /-- Every single-block `L`-symbol realized by an exact biorthogonal action on a positive-bond
 normal MPS tensor belongs to `SingleBlockCoupledPentagonLocus F` whenever `(O, VF, WF)` satisfies

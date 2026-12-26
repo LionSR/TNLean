@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.Spin.SpinOne
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
-import TNLean.MPS.Examples.Spin.SpinOne
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # AKLT: the polynomial Hamiltonian and the spin-2 projector
@@ -39,14 +46,13 @@ spanned by the periodic AKLT vector: the AKLT state is the unique ground state o
 The physical labelling \(0,1,2\leftrightarrow m=0,+1,-1\) is the convention fixed
 in `TNLean.MPS.Examples.Spin.SpinOne`.
 
-**Scope restriction (periodic chains, \(N\ge3\)):** the source fixes no boundary
-condition or chain length; the ground-state theorems here are proved on periodic
-chains of \(N\ge3\) sites, the range of the existing two-site uniqueness theorem
-`aklt_chainGroundSpace_two_eq_mpvSubmodule`. The open-chain polynomial ground
-energy and fourfold ground space are proved in `AKLTOpenPolynomialHamiltonian`;
-`AKLTSpinSectors` identifies the one-dimensional singlet and three-dimensional
-triplet for every \(N\ge2\). See
-`docs/paper-gaps/rmp_example_parent_hamiltonian_scope.tex`.
+**Chain lengths.** The source fixes no boundary condition or chain length. The uniqueness
+theorems here are for periodic chains of \(N\ge3\) sites. This bound is necessary: for \(N=2\)
+the two bond terms coincide, \(\mathbf S_0\cdot\mathbf S_1\) being symmetric in the two sites, so
+the ground space is the four-dimensional space of total spin \(0\) or \(1\). The open-chain
+polynomial ground energy and fourfold ground space are proved in `AKLTOpenPolynomialHamiltonian`;
+`AKLTSpinSectors` identifies the one-dimensional singlet and three-dimensional triplet for every
+\(N\ge2\).
 
 ## Main definitions
 * `MPSTensor.akltBondTerm` : the two-site term \(h\)
@@ -76,6 +82,8 @@ triplet for every \(N\ge2\). See
   Affleck, Kennedy, Lieb, Tasaki, *Rigorous results on valence-bond ground states in
   antiferromagnets*
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace ComplexConjugate ComplexOrder
 open Matrix Finset
@@ -115,19 +123,11 @@ lemma akltBondTerm_shift_apply (v : NSiteSpace (Fin 3) 2) (p q : Fin 3) :
     spinExchange_spinOneOperator_zero_one_apply]
   fin_cases p <;> fin_cases q <;> simp <;> ring
 
-/-- A sum over two-site configurations is the double sum over the two site values. -/
-private lemma sum_cfg_three_two (f : Cfg 3 2 → ℂ) : ∑ σ, f σ = ∑ a, ∑ b, f ![a, b] := by
-  rw [← Fintype.sum_prod_type']
-  refine Fintype.sum_equiv (piFinTwoEquiv fun _ => Fin 3) _ _ fun σ => ?_
-  simp only [piFinTwoEquiv_apply]
-  congr 1
-  exact Matrix.eq_vecCons_fin_two σ
-
 /-- The operator \(\tfrac12(h+\tfrac23)\) is symmetric for the \(\ell^2\) pairing
 of coefficient vectors, since its matrix is real and symmetric. -/
 private lemma akltBondTerm_shift_symm (f g : NSiteSpace (Fin 3) 2) :
     ∑ σ, conj (f σ) * 𝐐 g σ = ∑ σ, conj (𝐐 f σ) * g σ := by
-  simp only [sum_cfg_three_two, Fin.sum_univ_three, akltBondTerm_shift_apply]
+  simp only [sum_cfg_two, Fin.sum_univ_three, akltBondTerm_shift_apply]
   simp [map_add, map_div₀, map_mul, map_ofNat]
   ring
 
@@ -286,7 +286,7 @@ theorem akltHamiltonian_add_eq_parentHamiltonian {N : ℕ} (hN2 : 2 ≤ N) :
       (2 : ℂ) • Matrix.toLin' (parentRingInteraction akltTensor 2 N).hamiltonian := by
   have : NeZero N := ⟨by omega⟩
   refine LinearMap.ext fun ψ => funext fun σ => ?_
-  simp only [akltHamiltonian, ManyBody.Interaction.hamiltonian, map_sum, LinearMap.add_apply,
+  simp only [akltHamiltonian, ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.add_apply,
     LinearMap.smul_apply,
     LinearMap.id_apply, LinearMap.sum_apply, LinearMap.comp_apply, Finset.sum_apply,
     Pi.add_apply, Pi.smul_apply, smul_eq_mul, aklt_parentRingInteraction_term_two_apply hN2,
@@ -342,8 +342,9 @@ theorem `aklt_chainGroundSpace_two_eq_mpvSubmodule`. -/
 theorem akltHamiltonian_eigenspace_eq_mpvSubmodule {N : ℕ} (hN3 : 3 ≤ N) :
     Module.End.eigenspace (akltHamiltonian N) (-(2 * N / 3) : ℂ) =
       mpvSubmodule akltTensor N := by
+  have : NeZero N := ⟨by omega⟩
   rw [akltHamiltonian_eigenspace_eq_ker (by omega),
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) (by omega),
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega),
     aklt_chainGroundSpace_two_eq_mpvSubmodule hN3]
 
 /-- Project result: on a periodic chain of \(N\ge3\) sites, \(-\tfrac{2N}3\) is an

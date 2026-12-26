@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Unitary.Basic
-import TNLean.MPS.Examples.GHZ.GHZ
+module
+
+public import TNLean.MPS.Operator.Unitary.Basic
+public import TNLean.MPS.Examples.GHZ.GHZ
 import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
@@ -19,6 +21,8 @@ contraction. That literal tensor is not an MPU. The 2025 diagram
 2017 obstruction; it does not define the shared CZX MPU or identify the
 2025 tensor with an undecorated block.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Matrix

@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Data.Nat.Dist
-import TNLean.PEPS.Approximation.Local.SeparatedPieces
-import TNLean.PEPS.Approximation.Local.SparseRecords
+module
+
+public import TNLean.PEPS.Approximation.Local.SeparatedPieces
+public import TNLean.PEPS.Approximation.Local.SparseRecords
+public import QICLean.Analysis.Norm.SchattenNorm
 
 /-!
 # Separate the pieces of a sparse test by physical tile cuts
@@ -16,6 +17,8 @@ For a surviving shift every site is data, and sites of different tiles have grap
 distance at least the prescribed separation. The number of exceptions is independent
 of the diameter of the test or of the square.
 -/
+
+@[expose] public section
 
 open ManyBody
 
@@ -28,7 +31,8 @@ def cutOffsets (m n : ℕ) : Finset (ZMod m) :=
   ((Finset.range n).image (Nat.cast : ℕ → ZMod m)) ∪
     ((Finset.range n).image (fun i : ℕ ↦ -(i : ZMod m)))
 
-private def rowOffsets (m k n : ℕ) : Finset (ZMod m) :=
+/-- The cut offsets together with the first `k + 1` offsets. -/
+def rowOffsets (m k n : ℕ) : Finset (ZMod m) :=
   cutOffsets m n ∪ (Finset.range (k + 1)).image Nat.cast
 
 /-- A shift is excluded when a site approaches a cut or meets a possible register row. -/
@@ -114,10 +118,12 @@ theorem separation_le_edist_of_different_tiles (hL : 3 * m ≤ L)
     (owner_eq_of_short_gap hL (fun h ↦ vy (Finset.mem_union_left _ h))
       (fun h ↦ uy (Finset.mem_union_left _ h)) (hy.trans_lt h)))
 
-private def tileIndex (hL : 3 * m ≤ L) (t : ZMod m) (v : SquareLatticeVertex L L) :=
+/-- The index of the tile that contains `v` for the shift `t`. -/
+def tileIndex (hL : 3 * m ≤ L) (t : ZMod m) (v : SquareLatticeVertex L L) :=
   (locate hL t v.1, locate hL t v.2)
 
-private def pieceAt (hL : 3 * m ≤ L) (t : ZMod m) (R : Finset (SquareLatticeVertex L L))
+/-- The part of the region `R` in the tile of `v`. -/
+def pieceAt (hL : 3 * m ≤ L) (t : ZMod m) (R : Finset (SquareLatticeVertex L L))
     (v : SquareLatticeVertex L L) := R.filter (fun u ↦ tileIndex hL t u = tileIndex hL t v)
 
 /-- The nonempty intersections of the actual tested sites with the shifted tiles. -/

@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationReplacement
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationFan
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Same-label regions near a replacement, from an isolated star
@@ -29,6 +32,8 @@ lines 486–494; and `geometry:birth-separation`, lines 584–615.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -74,7 +79,6 @@ private theorem interior_repairNormTriangle_strict {s : RepairFanSlot} {x : ℝ 
       · have : (a : ℝ) ≠ 0 := by exact_mod_cast ha
         positivity
       · have hb : b ≠ 0 := fun hb ↦ hab (by rw [ha, hb])
-        have : (b : ℝ) ≠ 0 := by exact_mod_cast hb
         positivity
     set t := ε / (2 * (|(a : ℝ)| + |(b : ℝ)| + 1))
     have ht : 0 < t := by positivity
@@ -209,7 +213,6 @@ theorem IsIsolatedStar.exists_mem_repairExteriorTrapezoid {ι : Type*} [Nonempty
     ∃ t, repairCurrentSectorAssignment R v (6 * u) t = i ∧
       u⁻¹ • (w - v) ∈ repairExteriorTrapezoid t := by
   obtain ⟨σ', hdecomp, heq⟩ := h.exists_repairCurrentSectorAssignment_eq (by positivity) h6
-  have hρ : 0 < ρ := by linarith only [h6, hnear, hout]
   have hwb : w ∈ closure (R i) ∩ Metric.closedBall v ρ :=
     ⟨subset_closure hw, by rw [Metric.mem_closedBall, dist_eq_norm]; linarith only [h6, hnear,
         hout]⟩

@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # The fundamental theorem of matrix product unitaries: gates, sufficiency
@@ -16,6 +19,8 @@ layer meets its adjoint placed on the same leg by the shifted layer.
 Source: CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU` (lines 624--648), "if" direction read
 for the standard forms. Milestone M-A, Theorem A3 (first assertion).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 open Matrix

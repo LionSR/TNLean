@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.SectorEncoder.SectorEncoder
-import TNLean.MPS.Tensor.DirectSum.BlockSum
+module
+
+public import TNLean.MPS.Preparation.SectorEncoder.SectorEncoder
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 
 /-!
 # Exact sector encoders through a fixed virtual space
@@ -27,6 +31,8 @@ linear combination of periodic states.
 * Malz, Styliaris, Wei, and Cirac, arXiv:2307.01696, equations (13)–(15) and discussion
   and outlook. The whole-encoder factorization is an additional coherent consequence.
 -/
+
+@[expose] public section
 
 open MPTensor
 

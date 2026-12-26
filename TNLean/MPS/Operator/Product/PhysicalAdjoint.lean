@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import TNLean.MPS.Operator.Product.OperatorProduct
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Physical adjoint of an MPO tensor
@@ -27,6 +30,8 @@ proves the corresponding word and periodic-operator identities.
 * `MPOTensor.evalWord_physicalAdjointTensor` — word evaluation under physical adjoint.
 * `MPOTensor.mpo_physicalAdjointTensor` — the periodic family is conjugate-transposed.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -114,6 +119,14 @@ def physicalAdjointTensor (K : MPTensor (α × α) (Fin D)) : MPTensor (α × α
 @[simp] theorem physicalAdjointTensor_apply (K : MPTensor (α × α) (Fin D))
     (i j : α) (b a : Fin D) :
     physicalAdjointTensor K (i, j) b a = star (K (j, i) b a) := rfl
+
+/-- Physical adjoint is an involution. This is the local algebraic involution underlying the
+output-layer reflection used in arXiv:1703.09188, Lemma `lemuisometry` (lines 545--557). -/
+@[simp] theorem physicalAdjointTensor_physicalAdjointTensor
+    (U : MPTensor (α × α) (Fin D)) :
+    physicalAdjointTensor (physicalAdjointTensor U) = U := by
+  ext ⟨i, j⟩ a b
+  simp only [physicalAdjointTensor_apply, star_star]
 
 /-- Scalar multiplication is conjugated by the physical adjoint. -/
 @[simp] theorem physicalAdjointTensor_smul (c : ℂ) (U : MPTensor (α × α) (Fin D)) :

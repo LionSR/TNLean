@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondRegionBlocks
-import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
+module
+
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondRegionBlocks
 
 /-!
 # Whole-graph physical bond coordinates
@@ -14,6 +15,8 @@ under the genuine incidence-to-bond coordinate equivalence.
 
 Source: SCP10, arXiv:1001.3807, Section 7, lines 2977–3019.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

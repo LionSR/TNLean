@@ -3,13 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertResidual
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertResidual
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 /-!
 # The inserted-site scalar extraction for the normal PEPS Fundamental Theorem
 
 This file performs the scalar-extraction step of the normal PEPS Fundamental
-Theorem's final comparison (arXiv:1804.04964, Section 3, proof of Theorem 3,
+Theorem's final comparison (arXiv:1804.04964, Section 4, proof of Theorem 3,
 lines 1544--1571 of `Papers/1804.04964/paper_normal.tex`).
 
 Throughout, `B'` abbreviates the gauged tensor, which the source writes with a
@@ -35,10 +40,12 @@ not.  Linear independence of `B'`'s `R`-blocked family therefore separates the
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1544--1571 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -125,7 +132,7 @@ the inserted-site tensor against the multiplicity-scaled residual) with
 `insertOuterBondProd_smul_insertResidual_eq` (which collapses that scaled residual to
 the bridge-label blocked weight on consistent configurations).
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem insertOuterBondProd_smul_regionBlockedWeight_insert_eq_bridge (A : Tensor G d)
     (R : Finset V) {v : V} (hv : v ∉ R)
@@ -169,14 +176,6 @@ theorem insertConsistent_insertConsistentExtend (A : Tensor G d) (R : Finset V) 
   intro g hgv
   rw [insertConsistentExtend, dite_eq_left hgv]
 
-/-- The inserted-site overcounting multiplicity is positive when every bond
-dimension is positive. -/
-theorem insertOuterBondProd_pos (A : Tensor G d) (R : Finset V) {v : V}
-    (hpos : ∀ e : Edge G, 0 < A.bondDim e) :
-    0 < insertOuterBondProd (G := G) A R (v := v) := by
-  rw [insertOuterBondProd]
-  exact Finset.prod_pos (fun e _ => hpos e)
-
 /-! ### The scalar extraction
 
 From the two region proportionalities `A_R = c_R · C_R` and `A_S = c_S · C_S` (with
@@ -206,7 +205,7 @@ the consistent `η`.  The consistent local configurations inject into their brid
 labels (`localConfig_eq_of_insertConsistent`), so linear independence separates the
 combination to a single term, forcing `c_R · A_v(η) = c_S · C_v(η)`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem component_eq_of_regionProportional (A Btilde : Tensor G d) (R : Finset V)
     {v : V} (hv : v ∉ R) (hbd : A.bondDim = Btilde.bondDim)
@@ -227,163 +226,64 @@ theorem component_eq_of_regionProportional (A Btilde : Tensor G d) (R : Finset V
       (c_S / c_R) *
         (reindexTensor (G := G) Btilde hbd).component v η σv := by
   classical
-  set C := reindexTensor (G := G) Btilde hbd with hCdef
-  set m := insertOuterBondProd (G := G) A R (v := v) with hmdef
-  have hm : m ≠ 0 := (insertOuterBondProd_pos (G := G) A R hpos).ne'
+  let C := reindexTensor (G := G) Btilde hbd
   -- A base boundary label making `η` consistent (only the `v`-incident values matter).
   let μ : RegionBoundaryConfig (G := G) A (insert v R) :=
     insertConsistentExtend (G := G) A R (fun g => ⟨0, hpos g.val⟩) η
   have hcons : InsertConsistent (G := G) A R μ η :=
     insertConsistent_insertConsistentExtend (G := G) A R _ η
-  -- The vanishing combination of `C`'s `R`-blocked family, for each region physical config `ρ`.
-  -- Coefficient at bridge label `b`: the consistent `η'` in the bridge-fiber of `b`, weighted by
-  -- `c_R · A_v(η') - c_S · C_v(η')`.
-  set g : RegionBoundaryConfig (G := G) A R → ℂ :=
-    (fun b => ∑ η' ∈ Finset.univ.filter
-        (fun η' : LocalVirtualConfig A v =>
-          InsertConsistent (G := G) A R μ η' ∧
-            boundaryLabelOfInsert (G := G) A R hv μ η' = b),
-      (c_R * A.component v η' σv - c_S * C.component v η' σv)) with hgdef
-  -- The combination vanishes as a function of the region physical configuration.
-  -- The inserted-site weight factor at a local config, common to both sides.
-  set gC : LocalVirtualConfig A v → RegionPhysicalConfig (V := V) (d := d) R → ℂ :=
-    (fun η' ρ => if InsertConsistent (G := G) A R μ η' then
-      regionBlockedWeight (G := G) C R (boundaryLabelOfInsert (G := G) A R hv μ η') ρ else 0)
-    with hgCdef
+  -- The combination of the `R`-blocked family of `C`: at the bridge label `b` its coefficient is
+  -- the sum of `c_R · A_v(η') - c_S · C_v(η')` over the consistent `η'` with bridge label `b`.
+  let D : LocalVirtualConfig A v → ℂ := fun η' =>
+    c_R * A.component v η' σv - c_S * C.component v η' σv
+  let L := boundaryLabelOfInsert (G := G) A R hv μ
+  let g : RegionBoundaryConfig (G := G) A R → ℂ := fun b =>
+    ∑ η', if InsertConsistent (G := G) A R μ η' then if L η' = b then D η' else 0 else 0
   have hcomb : ∀ ρ : RegionPhysicalConfig (V := V) (d := d) R,
-      ∑ b : RegionBoundaryConfig (G := G) A R, g b * regionBlockedTensorFamily (G := G) C R b ρ
-        = 0 := by
+      ∑ b, g b * regionBlockedWeight (G := G) C R b ρ = 0 := by
     intro ρ
-    -- Extend `ρ` and `σv` to a physical configuration on `insert v R`.
     let σ : RegionPhysicalConfig (V := V) (d := d) (insert v R) :=
       fun w => if hw : w.val ∈ R then ρ ⟨w.val, hw⟩ else σv
     have hσR : restrictInsertPhysical (V := V) (d := d) R σ = ρ := by
       funext w
-      rw [restrictInsertPhysical]
-      simp only [σ, dite_eq_left w.property]
+      simp only [restrictInsertPhysical, σ, dite_eq_left w.property]
     have hσv : σ ⟨v, Finset.mem_insert_self v R⟩ = σv := by
       simp only [σ, dite_eq_right hv]
-    -- Regroup the bridge-label sum over the consistent local configurations.
-    have hregroup :
-        ∑ b : RegionBoundaryConfig (G := G) A R, g b * regionBlockedTensorFamily (G := G) C R b ρ
-          = ∑ η' : LocalVirtualConfig A v,
-              (c_R * A.component v η' σv - c_S * C.component v η' σv) * gC η' ρ := by
-      -- Step 1: expand `g b`, distribute the weight, and rewrite the weight at each fiber's label.
-      have step1 :
-          ∑ b : RegionBoundaryConfig (G := G) A R, g b * regionBlockedTensorFamily (G := G) C R b ρ
-            = ∑ b : RegionBoundaryConfig (G := G) A R,
-                ∑ η' ∈ Finset.univ.filter
-                    (fun η' : LocalVirtualConfig A v =>
-                      InsertConsistent (G := G) A R μ η' ∧
-                        boundaryLabelOfInsert (G := G) A R hv μ η' = b),
-                  (c_R * A.component v η' σv - c_S * C.component v η' σv) *
-                    regionBlockedWeight (G := G) C R
-                      (boundaryLabelOfInsert (G := G) A R hv μ η') ρ := by
-        refine Finset.sum_congr rfl (fun b _ => ?_)
-        rw [hgdef]
-        simp only
-        rw [Finset.sum_mul]
-        refine Finset.sum_congr rfl (fun η' hη' => ?_)
-        rw [Finset.mem_filter] at hη'
-        unfold regionBlockedTensorFamily
-        rw [hη'.2.2]
-      -- Step 2: match the fiber filters and collapse them to the filtered sum over consistent
-      -- configurations.
-      rw [step1]
-      have hfiber : ∀ b : RegionBoundaryConfig (G := G) A R,
-          (Finset.univ.filter
-              (fun η' : LocalVirtualConfig A v =>
-                InsertConsistent (G := G) A R μ η' ∧
-                  boundaryLabelOfInsert (G := G) A R hv μ η' = b))
-            = (Finset.univ.filter
-                (fun η' : LocalVirtualConfig A v => InsertConsistent (G := G) A R μ η')).filter
-                (fun η' => boundaryLabelOfInsert (G := G) A R hv μ η' = b) := by
-        intro b; rw [Finset.filter_filter]
-      simp_rw [hfiber]
-      rw [Finset.sum_fiberwise (Finset.univ.filter
-            (fun η' : LocalVirtualConfig A v => InsertConsistent (G := G) A R μ η'))
-          (fun η' => boundaryLabelOfInsert (G := G) A R hv μ η')
-          (fun η' => (c_R * A.component v η' σv - c_S * C.component v η' σv) *
-            regionBlockedWeight (G := G) C R (boundaryLabelOfInsert (G := G) A R hv μ η') ρ)]
-      -- Step 3: convert the filtered sum to a full sum using `gC`'s consistency `if`/`else`.
-      rw [Finset.sum_filter]
-      refine Finset.sum_congr rfl (fun η' _ => ?_)
-      simp only [hgCdef]
-      by_cases hc : InsertConsistent (G := G) A R μ η'
-      · rw [ite_eq_left hc, ite_eq_left hc]
-      · rw [ite_eq_right hc, ite_eq_right hc, mul_zero]
-    rw [hregroup]
-    -- The vanishing combination from the two factorizations.
-    -- The C-side inserted-site factorization at the base label `μ`.
-    have hCfact : m • regionBlockedWeight (G := G) C (insert v R) μ σ
-        = ∑ η' : LocalVirtualConfig A v, C.component v η' σv * gC η' ρ := by
-      rw [hmdef, show (insertOuterBondProd (G := G) A R (v := v) : ℕ)
-          = insertOuterBondProd (G := G) C R (v := v) from rfl,
-        insertOuterBondProd_smul_regionBlockedWeight_insert_eq_bridge (G := G) C R hv μ σ]
-      refine Finset.sum_congr rfl (fun η' _ => ?_)
-      rw [hσv]
-      simp only [hgCdef, hσR]
-      rfl
-    -- The A-side inserted-site factorization at the base label `μ`, substituting `hR`.
-    have hAfact : m • regionBlockedWeight (G := G) A (insert v R) μ σ
-        = c_R * ∑ η' : LocalVirtualConfig A v, A.component v η' σv * gC η' ρ := by
-      rw [hmdef,
-        insertOuterBondProd_smul_regionBlockedWeight_insert_eq_bridge (G := G) A R hv μ σ,
-        Finset.mul_sum]
-      refine Finset.sum_congr rfl (fun η' _ => ?_)
-      rw [hσv]
-      simp only [hgCdef, hσR]
-      rw [mul_left_comm]
-      congr 1
-      by_cases hc : InsertConsistent (G := G) A R μ η'
-      · rw [ite_eq_left hc, ite_eq_left hc, hR (boundaryLabelOfInsert (G := G) A R hv μ η') ρ]
-      · rw [ite_eq_right hc, ite_eq_right hc, mul_zero]
-    -- Equate the two factorizations through `hS`.
-    have hAS : m • regionBlockedWeight (G := G) A (insert v R) μ σ
-        = c_S * (m • regionBlockedWeight (G := G) C (insert v R) μ σ) := by
-      rw [hS μ σ, mul_smul_comm]
-    rw [hAfact, hCfact] at hAS
-    -- `c_R · ∑ A_v·gC = c_S · ∑ C_v·gC`, hence the difference sum vanishes.
-    -- Rewrite the combination as the difference of the two scaled sums.
-    rw [show (∑ η' : LocalVirtualConfig A v,
-          (c_R * A.component v η' σv - c_S * C.component v η' σv) * gC η' ρ)
-        = (c_R * ∑ η' : LocalVirtualConfig A v, A.component v η' σv * gC η' ρ)
-          - c_S * ∑ η' : LocalVirtualConfig A v, C.component v η' σv * gC η' ρ from ?_]
-    · rw [hAS, sub_self]
-    · rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl (fun η' _ => ?_)
+    -- The factorizations of both tensors at the inserted site, compared through `hS`.
+    have hA := insertOuterBondProd_smul_regionBlockedWeight_insert_eq_bridge (G := G) A R hv μ σ
+    have hC : insertOuterBondProd (G := G) A R (v := v) •
+        regionBlockedWeight (G := G) C (insert v R) μ σ = ∑ η' : LocalVirtualConfig A v,
+          C.component v η' (σ ⟨v, Finset.mem_insert_self v R⟩) *
+            (if InsertConsistent (G := G) A R μ η' then regionBlockedWeight (G := G) C R (L η')
+              (restrictInsertPhysical (V := V) (d := d) R σ) else 0) :=
+      insertOuterBondProd_smul_regionBlockedWeight_insert_eq_bridge (G := G) C R hv μ σ
+    rw [hS, ← mul_smul_comm] at hA
+    rw [hσR, hσv] at hA hC
+    refine Eq.trans ?_ (sub_eq_zero.mpr (hA.symm.trans (congrArg (c_S * ·) hC)))
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    simp only [g, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun η' _ => ?_
+    by_cases hc : InsertConsistent (G := G) A R μ η'
+    · simp only [ite_eq_left hc, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
+        hR]
+      change (c_R * _ - c_S * _) * _ = _ * (c_R * _) - c_S * (_ * _)
       ring
-  -- Linear independence separates the combination to each coefficient.
-  have hgzero : ∀ b, g b = 0 := by
-    have hli := hCinj
-    rw [RegionBlockedTensorInjective, Fintype.linearIndependent_iff] at hli
-    refine hli g ?_
-    funext ρ
+    · simp [hc]
+  -- Linear independence separates the combination; the only term at the label of `η` is `η`.
+  have hgη : g (L η) = D η := by
+    refine (Finset.sum_eq_single η (fun η' _ hne => ?_) (by simp)).trans (by simp [hcons])
+    by_cases hc : InsertConsistent (G := G) A R μ η'
+    · rw [ite_eq_left hc, ite_eq_right fun h =>
+        hne (localConfig_eq_of_insertConsistent (G := G) A R hv μ η' η hc hcons h)]
+    · rw [ite_eq_right hc]
+  have hli := hCinj
+  rw [RegionBlockedTensorInjective, Fintype.linearIndependent_iff] at hli
+  have hzero : D η = 0 := hgη ▸ hli g (funext fun ρ => by
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-    trans ∑ b : RegionBoundaryConfig (G := G) A R,
-        g b * regionBlockedTensorFamily (G := G) C R b ρ
-    · exact Finset.sum_congr rfl (fun _ _ => rfl)
-    · exact hcomb ρ
-  -- The bridge fiber of `boundaryLabelOfInsert μ η` over the consistent configs is `{η}`.
-  have hgη : g (boundaryLabelOfInsert (G := G) A R hv μ η)
-      = c_R * A.component v η σv - c_S * C.component v η σv := by
-    rw [hgdef]
-    beta_reduce
-    rw [Finset.filter_congr (q := fun η' => η' = η) ?_]
-    · rw [Finset.filter_eq', ite_eq_left (Finset.mem_univ _), Finset.sum_singleton]
-    · intro η' _
-      constructor
-      · rintro ⟨hcons', hbr⟩
-        exact localConfig_eq_of_insertConsistent (G := G) A R hv μ η' η hcons' hcons hbr
-      · rintro rfl
-        exact ⟨hcons, rfl⟩
-  -- Read off the per-vertex relation.
-  have hsub : c_R * A.component v η σv - c_S * C.component v η σv = 0 :=
-    hgη ▸ hgzero (boundaryLabelOfInsert (G := G) A R hv μ η)
-  have heq : c_R * A.component v η σv = c_S * C.component v η σv := sub_eq_zero.mp hsub
-  change A.component v η σv = (c_S / c_R) * C.component v η σv
-  rw [div_mul_eq_mul_div, eq_div_iff hcR]
-  simpa [mul_comm] using heq
+    exact hcomb ρ) (L η)
+  rw [div_mul_eq_mul_div, eq_div_iff hcR, mul_comm]
+  exact sub_eq_zero.mp hzero
 
 /-! ### The per-vertex gauge relation from two two-block proportionalities
 
@@ -407,7 +307,7 @@ The proportionalities are fed to `component_eq_of_regionProportional`; the reind
 inserted-site tensor of `applyGauge B X` is the gauge action `gaugeVertex B X v` at
 `v` by `reindexTensor_component` and `applyGauge`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem component_eq_gaugeVertex_of_twoBlockProportional (A B : Tensor G d) (R : Finset V)
     {v : V} (hv : v ∉ R) (hbd : A.bondDim = B.bondDim)

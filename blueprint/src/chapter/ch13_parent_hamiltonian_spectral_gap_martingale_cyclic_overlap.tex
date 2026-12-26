@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{v}{state, gray, wide=5}
+    \tndeclare{P_L,h_i,h_j}{gate, green, wide=3}      % the parent interaction, above the sites on which it acts
+    \tndefine{\sites}[1]{ : dot, gray, label=none \at (x,1) \for x=1..#1 }   % the sites of a ring, in order
+\end{tntensors}
+
 \begin{definition}[Cyclic window and complement indexing]
     \label{def:cyclic_window_complement_indexing}
     \lean{MPSTensor.cyclicWindowIndexEquiv}
@@ -7,7 +13,10 @@
     If $L\leq N$ and $i\in\Fin{N}$, identify the sites of the periodic chain
     with the disjoint union of the cyclic window
     $i,i+1,\ldots,i+L-1$ and its ordered complement
-    $i+L,i+L+1,\ldots,i+N-1$, with all indices taken modulo $N$.
+    $i+L,i+L+1,\ldots,i+N-1$, with all indices taken modulo $N$:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ i,\ldots,i+L-1 : region, blue, label=above \on (1,1)..(4,1) \\ i+L,\ldots,i+N-1 : region, gray, label=below \on (5,1)..(11,1) \\ \sites{11} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Cyclic product factorization]
@@ -29,246 +38,7 @@
     over the resulting disjoint union gives the factorization.
 \end{proof}
 
-\begin{lemma}[Three-site anticommutator embedding into cyclic adjacent pairs]
-    \label{thm:three_site_anticommutator_cyclic_transport}
-    \lean{MPSTensor.re_inner_parentRingInteraction_term_adjacent_twoSite_forward_ge_of_threeSite}
-    \lean{MPSTensor.re_inner_parentRingInteraction_term_adjacent_twoSite_backward_ge_of_threeSite}
-    \leanok
-    \uses{rem:euclidean_local_projector_ingredients,rem:cyclic_window_operators}
-    Fix a tensor $A$ with physical dimension $d>0$ and a coefficient
-    $c\in\mathbb R$. For every chain length $N\geq1$ and site
-    $i\in\Fin{N}$, let $h_i^{(N)}$ be the range-two parent term of this
-    same tensor $A$ at $i$ on the ring of $N$ sites. Suppose that, for
-    every three-site vector $w$,
-    \begin{align}
-        -c(\re\langle h_0^{(3)}w,w\rangle+\re\langle h_1^{(3)}w,w\rangle)
-         & \leq
-        \re\langle h_0^{(3)}w,h_1^{(3)}w\rangle
-        +\re\langle h_1^{(3)}w,h_0^{(3)}w\rangle.
-        \label{eq:three_site_anticommutator_transport_hypothesis}
-    \end{align}
-    Then, for every $N\geq3$, every site $i\in\Fin{N}$, and every $N$-site
-    vector $v$, the forward pair satisfies
-    \begin{align}
-        -c\bigl(\re\langle h_i^{(N)}v,v\rangle
-        +\re\langle h_{i+1}^{(N)}v,v\rangle\bigr)
-         & \leq \re\langle h_i^{(N)}v,h_{i+1}^{(N)}v\rangle
-        +\re\langle h_{i+1}^{(N)}v,h_i^{(N)}v\rangle,
-        \label{eq:three_site_anticommutator_transport_forward}
-    \end{align}
-    and the backward pair satisfies
-    \begin{align}
-        -c\bigl(\re\langle h_i^{(N)}v,v\rangle
-        +\re\langle h_{i-1}^{(N)}v,v\rangle\bigr)
-         & \leq \re\langle h_i^{(N)}v,h_{i-1}^{(N)}v\rangle
-        +\re\langle h_{i-1}^{(N)}v,h_i^{(N)}v\rangle.
-        \label{eq:three_site_anticommutator_transport_backward}
-    \end{align}
-    All site indices are taken modulo $N$, so these conclusions include pairs
-    and three-site windows crossing the periodic cut.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{rem:cyclic_window_operators,def:cyclic_window_complement_indexing,thm:three_site_commutator_chain_transport}
-    For a cyclic three-site window beginning at $i$, write
-    $\mathcal C_{N-3}$ for its ordered complementary configurations and
-    $R_{i,\tau}^{(3)}$ for restriction with complement $\tau$ fixed.
-    Definition~\ref{def:cyclic_window_complement_indexing} identifies every
-    chain configuration uniquely with its window and complement, while the
-    cyclic restriction operators of Remark~\ref{rem:cyclic_window_operators}
-    give the fiber decomposition
-    \begin{align}
-        \re\langle u,v\rangle
-         & =\sum_{\tau\in\mathcal C_{N-3}}
-        \re\left\langle R_{i,\tau}^{(3)}u,
-        R_{i,\tau}^{(3)}v\right\rangle.
-        \label{eq:three_site_anticommutator_fiber_decomposition}
-    \end{align}
-    The restriction identities in
-    Lemma~\ref{thm:three_site_commutator_chain_transport} intertwine the two
-    adjacent terms:
-    \begin{align}
-        R_{i,\tau}^{(3)}h_i^{(N)}
-         & =h_0^{(3)}R_{i,\tau}^{(3)},
-         &
-        R_{i,\tau}^{(3)}h_{i+1}^{(N)}
-         & =h_1^{(3)}R_{i,\tau}^{(3)}.
-        \label{eq:three_site_anticommutator_restriction_intertwining}
-    \end{align}
-    Applying
-    (\ref{eq:three_site_anticommutator_transport_hypothesis}) to
-    $w_\tau=R_{i,\tau}^{(3)}v$ and summing over the complement gives
-    \begin{align}
-        \sum_{\tau\in\mathcal C_{N-3}}
-        -c\bigl(\re\langle h_0^{(3)}w_\tau,w_\tau\rangle
-        +\re\langle h_1^{(3)}w_\tau,w_\tau\rangle\bigr)
-         & \leq
-        \sum_{\tau\in\mathcal C_{N-3}}
-        \bigl(\re\langle h_0^{(3)}w_\tau,h_1^{(3)}w_\tau\rangle
-        +\re\langle h_1^{(3)}w_\tau,h_0^{(3)}w_\tau\rangle\bigr),
-        \label{eq:three_site_anticommutator_fiber_sum}
-    \end{align}
-    By the fiber decomposition
-    (\ref{eq:three_site_anticommutator_fiber_decomposition}) and restriction
-    intertwining (\ref{eq:three_site_anticommutator_restriction_intertwining}),
-    this is (\ref{eq:three_site_anticommutator_transport_forward}); in
-    particular, summation leaves $c$ unchanged. For the backward
-    pair, beginning the forward window at $i-1$ and moving one step forward
-    from that site returns $i$, including when $i=0$, and yields
-    (\ref{eq:three_site_anticommutator_transport_backward}).
-\end{proof}
-
-\begin{lemma}[Quadratic-form estimate from the martingale condition]
-    \label{lem:parent_hamiltonian_ordered_rowsum_quadratic}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_quadratic_form_of_ordered_local_term_bounds}
-    \leanok
-    \uses{lem:ordered_projection_rowsum_reduction,def:parent_hamiltonian,rem:euclidean_local_projector_ingredients,lem:transported_es_local_projections}
-    For a fixed chain length $N$, suppose the Hilbert-space local terms
-    $h_{i,\mathrm{ES}}$ satisfy the ordered row-sum estimate
-    \begin{align}
-        \re\langle h_{i,\mathrm{ES}} v,h_{j,\mathrm{ES}}v\rangle
-         & \ge -(1-\gamma)c_{ij}\re\langle h_{i,\mathrm{ES}}v,v\rangle
-        \qquad (i\ne j),
-        \label{eq:ph_ordered_rowsum_estimate}
-    \end{align}
-    with $\sum_{j\ne i}c_{ij}\le1$ and $\gamma\le1$. Then the
-    Hilbert-space parent Hamiltonian satisfies
-    \begin{align}
-        \gamma\re\langle H_{N,L}^{\mathrm{ES}}v,v\rangle
-         & \le
-        \re\langle H_{N,L}^{\mathrm{ES}}v,
-        H_{N,L}^{\mathrm{ES}}v\rangle
-        \notag
-    \end{align}
-    for every vector $v$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:transported_es_local_projections,lem:ordered_projection_rowsum_reduction}
-    Lemma~\ref{lem:transported_es_local_projections} gives the symmetric-projection
-    hypothesis for the family $P_i=h_{i,\mathrm{ES}}$, so applying
-    Lemma~\ref{lem:ordered_projection_rowsum_reduction} to this family with
-    $H_{N,L}^{\mathrm{ES}}=\sum_i h_{i,\mathrm{ES}}$ yields the quadratic-form
-    bound.
-\end{proof}
-
-\begin{lemma}[Parent-Hamiltonian gap from ordered local row bounds]
-    \label{lem:parent_hamiltonian_ordered_rowsum_gap}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_bound_of_ordered_local_term_bounds}
-    \leanok
-    \uses{lem:parent_hamiltonian_ordered_rowsum_quadratic,lem:parent_hamiltonian_es_quadratic_reduction,lem:transported_es_local_projections}
-    Assume uniformly for every $N\ge2L$ that the Hilbert-space local terms
-    satisfy the ordered row-sum estimate (\ref{eq:ph_ordered_rowsum_estimate})
-    with $\gamma=1/(4L)$. If $L>1$, then $1/(4L)>0$ and, for every
-    $N\ge2L$, every nonzero eigenvalue of
-    $H_{N,L}^{\mathrm{ES}}(A)$ is at least $\frac{1}{4L}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:parent_hamiltonian_ordered_rowsum_quadratic,lem:parent_hamiltonian_es_quadratic_reduction}
-    The fixed-chain row-sum reduction gives the quadratic-form estimate with
-    $\gamma=1/(4L)$ for every admissible $N$. The positivity and kernel
-    identification of the Hilbert-space Hamiltonian then allow
-    Lemma~\ref{lem:parent_hamiltonian_es_quadratic_reduction} to convert this
-    quadratic-form estimate into the lower bound on the nonzero eigenvalues.
-\end{proof}
-
-\begin{lemma}[Parent-Hamiltonian gap from the anticommutator martingale condition]
-    \label{lem:parent_hamiltonian_anticommutator_rowsum_gap}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_quadratic_form_of_anticommutator_local_term_bounds}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_bound_of_anticommutator_local_term_bounds}
-    \leanok
-    \uses{lem:anticommutator_projection_rowsum_reduction,lem:parent_hamiltonian_es_quadratic_reduction,lem:transported_es_local_projections}
-    Assume uniformly for every $N\ge2L$ that the Hilbert-space local terms satisfy
-    the anticommutator martingale estimate
-    \begin{align}
-        \re\langle h_{i,\mathrm{ES}}v,h_{j,\mathrm{ES}}v\rangle
-        +\re\langle h_{j,\mathrm{ES}}v,h_{i,\mathrm{ES}}v\rangle
-         & \ge
-        -c_{ij}\left(1-\frac{1}{4L}\right)
-        \bigl(    \re\langle h_{i,\mathrm{ES}}v,v\rangle
-        +\re\langle h_{j,\mathrm{ES}}v,v\rangle
-        \bigr)
-        \notag
-    \end{align}
-    for $i\ne j$, with row and column coefficient sums bounded by one. If
-    $L>1$, then $1/(4L)>0$ and, for every $N\ge2L$, every nonzero eigenvalue of
-    $H_{N,L}^{\mathrm{ES}}(A)$ is at least $\frac{1}{4L}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The fixed-chain anticommutator row-sum reduction gives the quadratic-form
-    estimate with $\gamma=1/(4L)$ for every admissible $N$. The positivity and
-    kernel identification of the Hilbert-space Hamiltonian then convert this
-    quadratic-form estimate into the lower bound on the nonzero eigenvalues.
-\end{proof}
-
-\begin{lemma}[Parent-Hamiltonian finite-overlap anticommutator reduction]
-    \label{lem:parent_hamiltonian_finite_overlap_anticommutator_gap}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_quadratic_form_of_finite_overlap_anticommutator}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_bound_of_finite_overlap_anticommutator}
-    \leanok
-    \uses{lem:finite_overlap_projection_anticommutator_reduction,lem:parent_hamiltonian_es_quadratic_reduction,lem:transported_es_local_projections}
-    Fix $L>1$ and set $m=2(L-1)$. Suppose uniformly for every $N\ge2L$ that
-    the overlap relation on local windows has at most $m$ off-diagonal
-    neighbours in each row and in each column. If non-overlapping local terms
-    have non-negative anticommutator form, and overlapping local terms satisfy
-    \begin{align}
-        \re\langle h_{i,\mathrm{ES}}v,h_{j,\mathrm{ES}}v\rangle
-        +\re\langle h_{j,\mathrm{ES}}v,h_{i,\mathrm{ES}}v\rangle
-         & \ge
-        -\left(1-\frac{1}{4L}\right)\frac{1}{m}
-        \bigl(    \re\langle h_{i,\mathrm{ES}}v,v\rangle
-        +\re\langle h_{j,\mathrm{ES}}v,v\rangle
-        \bigr),
-        \notag
-    \end{align}
-    then $1/(4L)>0$ and, for every $N\ge2L$, every nonzero eigenvalue of
-    $H_{N,L}^{\mathrm{ES}}(A)$ is at least $\frac{1}{4L}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Applying the finite-overlap anticommutator projection reduction to the
-    Hilbert-space local terms yields the quadratic-form estimate with
-    $\gamma=1/(4L)$, and
-    Lemma~\ref{lem:parent_hamiltonian_es_quadratic_reduction} converts it to the
-    lower bound on the nonzero eigenvalues.
-\end{proof}
-
-\begin{lemma}[Parent-Hamiltonian finite-overlap martingale quadratic reduction]
-    \label{lem:parent_hamiltonian_finite_overlap_ordered_cross_term_quadratic}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_quadratic_form_of_finite_overlap_ordered_cross_term}
-    \leanok
-    \uses{lem:finite_overlap_projection_rowsum_reduction,def:parent_hamiltonian}
-    For a fixed chain length $N$, let $m$ be a positive integer and let
-    $\gamma\le1$. Suppose an overlap predicate on local windows has at most $m$
-    overlapping off-diagonal windows in each row. If non-overlapping local terms
-    have non-negative ordered cross terms, and overlapping local terms satisfy
-    the one-sided ordered cross-term estimate
-    \begin{align}
-        \re\langle h_{i,\mathrm{ES}}v,h_{j,\mathrm{ES}}v\rangle
-         & \ge -(1-\gamma)\frac{1}{m}
-        \re\langle h_{i,\mathrm{ES}}v,v\rangle,
-        \notag
-    \end{align}
-    and the Hilbert-space local terms are symmetric projections, then the
-    Hilbert-space Hamiltonian satisfies
-    $H_{N,L}^{\mathrm{ES}}{}^2\ge\gamma H_{N,L}^{\mathrm{ES}}$ as a quadratic
-    form.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Applying the finite-overlap projection reduction with
-    $P_i=h_{i,\mathrm{ES}}$ gives the quadratic-form inequality.
-\end{proof}
-
-\subsection{Cyclic-window overlap estimates}\label{subsec:spectral_gap_cyclic_overlap}
+\subsection{Overlap of cyclic windows}\label{subsec:spectral_gap_cyclic_overlap}
 
 \begin{definition}[Cyclic-window support]
     \label{def:cyclic_window_support}
@@ -302,143 +72,30 @@
     \leanok
     \uses{def:cyclic_window_support}
     Two length-$L$ cyclic windows overlap, written $i\sim_L j$, when their
-    supports meet: $S_i\cap S_j\ne\varnothing$.
+    supports meet: $S_i\cap S_j\ne\varnothing$. For $L=4$ on the left the windows overlap, on the right they do not:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ S_i : region, blue, label=above \on (2,1)..(5,1) \\ S_j : region, orange, label=below \on (4,1)..(7,1) \\ \sites{9} } \qquad\qquad
+            \tn[gap=.8]{ S_i : region, blue, label=above \on (1,1)..(4,1) \\ S_j : region, orange, label=below \on (6,1)..(9,1) \\ \sites{9} } \]
+    \end{tnmath}
 \end{definition}
 
-\begin{lemma}[Cyclic-window overlap symmetry]
-    \label{lem:cyclic_windows_overlap_symmetry}
-    \lean{MPSTensor.cyclicWindowsOverlap_comm}
-    \leanok
-    \uses{def:cyclic_windows_overlap}
-    For length-$L$ cyclic windows, $i\sim_Lj$ if and only if $j\sim_Li$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Both assertions say that the two cyclic supports have a common site.
-\end{proof}
-
-\begin{lemma}[Concrete non-overlap positivity for cyclic supports]
+\begin{lemma}[Cyclic supports that do not meet]
     \label{lem:cyclic_window_nonoverlap_positive}
     \lean{MPSTensor.CyclicWindowsDisjoint.of_not_cyclicWindowsOverlap}
-    \lean{MPSTensor.re_inner_parentRingInteraction_term_nonneg_of_not_cyclicWindowsOverlap}
     \leanok
     \uses{lem:cyclic_window_support_offsets,def:cyclic_windows_overlap,lem:transported_es_nonoverlap_positive}
-    If $L\le N$ and the cyclic supports $S_i$ and $S_j$ do not meet, then the
-    Hilbert-space local terms have non-negative ordered cross term:
-    $0\le\re\langle h_{i,\mathrm{ES}}v,h_{j,\mathrm{ES}}v\rangle$.
+    If $L\le N$ and the cyclic supports $S_i$ and $S_j$ do not meet, then no
+    site of the ring has cyclic offset $<L$ from both $i$ and $j$. Hence the
+    local terms $h_{i,\mathrm{ES}}$ and $h_{j,\mathrm{ES}}$ commute.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:cyclic_window_support_offsets,lem:transported_es_nonoverlap_positive}
-    The support-offset characterization converts failure of
-    $S_i\cap S_j\ne\varnothing$ into site-disjointness of the two cyclic windows.
-    The disjoint-window positivity lemma then applies.
-\end{proof}
-
-\begin{lemma}[Cyclic-window overlap row cardinality]
-    \label{lem:cyclic_window_overlap_cardinality}
-    \lean{MPSTensor.cyclicWindowsOverlap_card_le}
-    \leanok
-    \uses{def:cyclic_window_support,def:cyclic_windows_overlap}
-    If $2L\le N$ and $L>1$, then, for every $i\in\Fin{N}$,
-    $\#\{j\ne i: i\sim_L j\} \le 2(L-1)$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:cyclic_window_support,def:cyclic_windows_overlap}
-    If $S_i$ and $S_j$ meet, there are offsets $a,b<L$ with
-    $i+a\equiv j+b\pmod N$. Since $2L\le N$, the offset from $i$ to $j$ is
-    either the clockwise distance $a-b\in\{1,\ldots,L-1\}$ or the
-    counterclockwise distance $b-a\in\{1,\ldots,L-1\}$; the zero distance is
-    excluded by $j\ne i$. Thus every overlapping off-diagonal start lies among
-    the $L-1$ clockwise starts or the $L-1$ counterclockwise starts.
-\end{proof}
-
-\begin{lemma}[Parent-Hamiltonian gap from a finite-overlap martingale estimate]
-    \label{lem:parent_hamiltonian_finite_overlap_ordered_cross_term_gap}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_bound_of_finite_overlap_ordered_cross_term}
-    \leanok
-    \uses{lem:parent_hamiltonian_finite_overlap_ordered_cross_term_quadratic,lem:parent_hamiltonian_es_quadratic_reduction}
-    Fix $L>1$ and set $m=2(L-1)$. Suppose uniformly for every $N\ge2L$ that
-    the hypotheses of the fixed-chain finite-overlap martingale reduction hold
-    with $\gamma=1/(4L)$ and this value of $m$. Then $1/(4L)>0$ and, for
-    every $N\ge2L$, every nonzero eigenvalue of
-    $H_{N,L}^{\mathrm{ES}}(A)$ is at least $\frac{1}{4L}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The fixed-chain finite-overlap reduction gives the required quadratic-form
-    estimate for every admissible $N$.
-    Lemma~\ref{lem:parent_hamiltonian_es_quadratic_reduction} converts that
-    estimate to the lower bound on the nonzero eigenvalues.
-\end{proof}
-
-\begin{lemma}[Parent-Hamiltonian gap from a cyclic-window martingale estimate]
-    \label{lem:parent_hamiltonian_cyclic_window_ordered_cross_term_gap}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_bound_of_cyclic_window_ordered_cross_term}
-    \leanok
-    \uses{lem:parent_hamiltonian_finite_overlap_ordered_cross_term_gap,lem:cyclic_window_overlap_cardinality,lem:transported_es_local_projections,lem:cyclic_window_nonoverlap_positive}
-    Fix $L>1$ and let $i\sim_L j$ mean that the cyclic supports of the
-    length-$L$ windows at $i$ and $j$ meet. Suppose uniformly for every
-    $N\ge2L$ that overlapping off-diagonal terms satisfy
-    \begin{align}
-        \re\langle h_{i,\mathrm{ES}}v,h_{j,\mathrm{ES}}v\rangle
-         & \ge -(1-\tfrac{1}{4L})\frac{1}{2(L-1)}
-        \re\langle h_{i,\mathrm{ES}}v,v\rangle.
-        \label{eq:ph_cyclic_window_overlap_estimate}
-    \end{align}
-    Then $1/(4L)>0$ and, for every $N\ge2L$, every nonzero eigenvalue of
-    $H_{N,L}^{\mathrm{ES}}(A)$ is at least $\frac{1}{4L}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:parent_hamiltonian_finite_overlap_ordered_cross_term_gap,lem:cyclic_window_overlap_cardinality,lem:transported_es_local_projections,lem:cyclic_window_nonoverlap_positive}
-    Lemma~\ref{lem:cyclic_window_overlap_cardinality} gives the row-cardinality
-    bound $m=2(L-1)$ for the overlap relation among length-$L$ local windows,
-    and
-    Lemma~\ref{lem:transported_es_local_projections} gives the symmetric
-    projection structure of each Hilbert-space local term. If two cyclic supports
-    do not meet, the corresponding windows are site-disjoint, so
-    Lemma~\ref{lem:cyclic_window_nonoverlap_positive} gives the required
-    non-negative ordered cross term. Combining these facts with the
-    overlapping-window estimate (\ref{eq:ph_cyclic_window_overlap_estimate}) in
-    Lemma~\ref{lem:parent_hamiltonian_finite_overlap_ordered_cross_term_gap}
-    yields the lower bound on the nonzero eigenvalues.
-\end{proof}
-
-\begin{lemma}[Parent-Hamiltonian gap from a cyclic anticommutator estimate]
-    \label{lem:parent_hamiltonian_cyclic_overlap_anticommutator_gap}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_bound_of_cyclic_window_overlap_anticommutator}
-    \leanok
-    \uses{lem:parent_hamiltonian_finite_overlap_anticommutator_gap,lem:cyclic_window_overlap_cardinality,lem:cyclic_window_nonoverlap_positive,lem:cyclic_windows_overlap_symmetry}
-    Fix $L>1$ and let $i\sim_L j$ mean that the cyclic supports of the
-    length-$L$ windows at $i$ and $j$ meet. Suppose uniformly for every
-    $N\ge2L$ that overlapping off-diagonal terms satisfy
-    \begin{align}
-        \re\langle h_{i,\mathrm{ES}}v,h_{j,\mathrm{ES}}v\rangle
-        +\re\langle h_{j,\mathrm{ES}}v,h_{i,\mathrm{ES}}v\rangle
-         & \ge
-        -\left(1-\frac{1}{4L}\right)\frac{1}{2(L-1)}
-        \bigl(    \re\langle h_{i,\mathrm{ES}}v,v\rangle
-        +\re\langle h_{j,\mathrm{ES}}v,v\rangle
-        \bigr).
-        \notag
-    \end{align}
-    Then $1/(4L)>0$ and, for every $N\ge2L$, every nonzero eigenvalue of
-    $H_{N,L}^{\mathrm{ES}}(A)$ is at least $\frac{1}{4L}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The cyclic overlap relation is symmetric, and
-    Lemma~\ref{lem:cyclic_window_overlap_cardinality} gives at most $2(L-1)$
-    overlapping off-diagonal windows in each row and column. If two cyclic
-    supports do not meet, Lemma~\ref{lem:cyclic_window_nonoverlap_positive}
-    gives non-negative ordered cross terms in both orders, so the
-    finite-overlap anticommutator reduction yields the lower bound on the nonzero eigenvalues.
+    A site with offset $<L$ from both $i$ and $j$ lies in $S_i\cap S_j$ by
+    Lemma~\ref{lem:cyclic_window_support_offsets}. Hence no site carries both terms:
+    \begin{tnmath}
+        \[ h_{i,\mathrm{ES}}h_{j,\mathrm{ES}} = \tn{ h_i & & & | & | & | & | \\ | & | & | & | & h_j & & }
+            = \tn{ | & | & | & | & h_j & & \\ h_i & & & | & | & | & | } = h_{j,\mathrm{ES}}h_{i,\mathrm{ES}}. \]
+    \end{tnmath}
 \end{proof}

@@ -3,20 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
+module
+
+public import TNLean.PEPS.Tensor.Region.CrossingEdge
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
+public import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
 import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
-import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ScalarExtraction
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
-import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+import TNLean.PEPS.Injectivity.Region.UnionInjectivity
+import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 
 /-!
 # The absorbed gauge family and per-vertex scalar of the general normal PEPS comparison
 
 This file first builds, from the general normal PEPS blocking hypotheses on an
-arbitrary finite simple graph (arXiv:1804.04964, Section 3, theorem labelled
+arbitrary finite simple graph (arXiv:1804.04964, Section 4, theorem labelled
 `normal`, lines 1576--1583 of `Papers/1804.04964/paper_normal.tex`), a single
 per-edge gauge family `X` with the bare-edge absorbed equality at *every* edge
 (`exists_absorbingGauge_of_pairBlockingDatum`,
@@ -56,9 +62,11 @@ recorded in `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, theorem labelled `normal`, lines 1576--1583 of
+  Section 4, theorem labelled `normal`, lines 1576--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -85,13 +93,13 @@ the bare-edge absorbed equality at `e` against `applyGauge B X`: inserting `N`
 on `A`'s edge `e` matches inserting the reindexed `N` on `applyGauge B X`'s
 edge `e`, for every global physical configuration.
 
-The per-edge gauge comes from the coherent-frame engine
-(`exists_regionEdgeGauge_of_blockingData`) fed the two single-tensor
+The per-edge gauge comes from
+`exists_regionEdgeGauge_of_blockingData`, applied to the two single-tensor
 projections of the shared datum; `Ze` is the orientation-adapted absorbing
-gauge of the engine gauge (`absorbedBoundaryGauge`), and the conversion is
+gauge of that gauge (`absorbedBoundaryGauge`), and the conversion is
 `edgeAbsorbed_of_conjIdentity`.
 
-Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph` applied around an
+Source: arXiv:1804.04964, Section 4, Lemma `inj_isomorph` applied around an
 edge, lines 1449--1544 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem exists_absorbingGauge_of_pairBlockingDatum
     (A B : Tensor G d) {e : Edge G}
@@ -99,7 +107,7 @@ theorem exists_absorbingGauge_of_pairBlockingDatum
       (regionInjectivityDataPair (regionInjectivityDataOf (G := G) A)
         (regionInjectivityDataOf (G := G) B)) G e)
     (hsingle : ∀ g : Edge G, IsCrossingEdge (G := G) A D.red D.blue g ↔ g = e)
-    (hbond : A.bondDim = B.bondDim) (hAB : SameState A B) (hd : 0 < d)
+    (hbond : A.bondDim = B.bondDim) (hAB : SameState A B)
     (hposA : ∀ g : Edge G, 0 < A.bondDim g)
     (hposB : ∀ g : Edge G, 0 < B.bondDim g) :
     ∃ Ze : GL (Fin (B.bondDim e)) ℂ,
@@ -114,14 +122,13 @@ theorem exists_absorbingGauge_of_pairBlockingDatum
   let DB := D.pairRight
   have hred : DA.red = DB.red := rfl
   have hblue : DA.blue = DB.blue := rfl
-  have hcompl : DA.complement = DB.complement := rfl
   have hRB : RegionBlockedTensorInjective (G := G) B DA.red :=
     regionBlockedTensorInjective_red DB
   have hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ DA.red) :=
     regionBlockedTensorInjective_host DB hposB
   obtain ⟨htransferAB, htransferBA, hmul, hEdge, Z, hZ⟩ :=
     exists_regionEdgeGauge_of_blockingData (A := A) (B := B) (e := e) DA DB
-      hred hblue hcompl hbond hAB hd hposA hposB hsingle hRB hCB
+      hred hblue hbond hAB hposA hposB hsingle hRB hCB
   have hEeq : hEdge = congr_fun hbond e := Subsingleton.elim _ _
   subst hEeq
   set f := singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle with hfdef
@@ -162,7 +169,7 @@ chain (arXiv:1804.04964, lines 981--1009 and 1475--1498 of
 `Papers/1804.04964/paper_normal.tex`); see the module docstring and
 `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
-Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
+Source: arXiv:1804.04964, Section 4, theorem labelled `normal`, lines
 1576--1583, via the proof of Theorem 3, lines 1449--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem exists_normalAbsorbedGaugeFamily
@@ -172,7 +179,7 @@ theorem exists_normalAbsorbedGaugeFamily
         (regionInjectivityDataOf (G := G) B)) G)
     (hsingle : ∀ e g : Edge G,
       IsCrossingEdge (G := G) A (h.edgeBlocking.red e) (h.edgeBlocking.blue e) g ↔ g = e)
-    (hbond : A.bondDim = B.bondDim) (hAB : SameState A B) (hd : 0 < d)
+    (hbond : A.bondDim = B.bondDim) (hAB : SameState A B)
     (hposA : ∀ g : Edge G, 0 < A.bondDim g)
     (hposB : ∀ g : Edge G, 0 < B.bondDim g) :
     ∃ X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ,
@@ -190,7 +197,7 @@ theorem exists_normalAbsorbedGaugeFamily
             edgeInsertedCoeff (G := G) (applyGauge B X) e σ
               (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N) :=
     fun e => exists_absorbingGauge_of_pairBlockingDatum A B
-      (h.edgeBlocking.blockingData e) (hsingle e) hbond hAB hd hposA hposB
+      (h.edgeBlocking.blockingData e) (hsingle e) hbond hAB hposA hposB
   choose X hX using hsel
   exact ⟨X, fun e σ N => hX e X rfl σ N⟩
 
@@ -254,11 +261,73 @@ theorem twoBlockProportional_of_noBoundary (A B : Tensor G d) (R : Finset V)
   exact ⟨c, hcne, hproj⟩
 
 open scoped Classical in
-/-- The two comparison regions differing at one site determine a nonzero
-scalar relating the local tensors after gauge absorption. A cut with a
-crossing edge uses the corresponding edge insertions. For a cut without
+/-- **The vertex scalar from one comparison region.** Let `v ∉ R`, and suppose
+that `R`, `insert v R` and their complements are injective for both tensors.
+If the absorbed equality holds on the boundary edges of the two regions, then
+the tensors at `v` agree after gauge absorption up to a nonzero scalar. A cut
+with a crossing edge uses the corresponding edge insertions. For a cut without
 crossing edges, equality of the closed states gives the necessary separated
 product equality.
+
+Source: arXiv:1804.04964, the one-site comparison in the proof of Theorem 3,
+lines 1519–1571. -/
+theorem exists_vertexScalar_of_comparisonRegion
+    (A B : Tensor G d) {v : V} {R : Finset V} (hvR : v ∉ R)
+    (hR : (regionInjectivityDataPair (regionInjectivityDataOf (G := G) A)
+      (regionInjectivityDataOf (G := G) B)).IsInjective R)
+    (hRc : (regionInjectivityDataPair (regionInjectivityDataOf (G := G) A)
+      (regionInjectivityDataOf (G := G) B)).IsInjective (Finset.univ \ R))
+    (hS : (regionInjectivityDataPair (regionInjectivityDataOf (G := G) A)
+      (regionInjectivityDataOf (G := G) B)).IsInjective (insert v R))
+    (hSc : (regionInjectivityDataPair (regionInjectivityDataOf (G := G) A)
+      (regionInjectivityDataOf (G := G) B)).IsInjective (Finset.univ \ insert v R))
+    (hbond : A.bondDim = B.bondDim) (hAB : SameState A B)
+    (hposA : ∀ g : Edge G, 0 < A.bondDim g)
+    (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
+    (hedge : ∀ e : Edge G, ManyBody.IsRegionBoundaryEdge (G := G) R e ∨
+        ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) e →
+      ∀ (σ : V → Fin d) (N : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ),
+      edgeInsertedCoeff (G := G) A e σ N =
+        edgeInsertedCoeff (G := G) (applyGauge B X) e σ
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N)) :
+    ∃ lam : ℂ, lam ≠ 0 ∧
+      ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+        A.component v η σ =
+          lam * gaugeVertex B X v
+            (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ := by
+  classical
+  -- Gauge absorption and reindexing keep the injective regions of the second tensor.
+  have hgauge : ∀ T : Finset V, RegionBlockedTensorInjective (G := G) B T →
+      RegionBlockedTensorInjective (G := G)
+        (reindexTensor (G := G) (applyGauge B X) hbond) T :=
+    fun T hi => regionBlockedTensorInjective_reindexTensor (applyGauge B X) hbond T
+      (regionBlockedTensorInjective_applyGauge B X T hi)
+  have hprop (T : Finset V)
+      (hT : (regionInjectivityDataPair (regionInjectivityDataOf (G := G) A)
+        (regionInjectivityDataOf (G := G) B)).IsInjective T)
+      (hTc : (regionInjectivityDataPair (regionInjectivityDataOf (G := G) A)
+        (regionInjectivityDataOf (G := G) B)).IsInjective (Finset.univ \ T))
+      (hTedge : ∀ e : Edge G, ManyBody.IsRegionBoundaryEdge (G := G) T e →
+        ManyBody.IsRegionBoundaryEdge (G := G) R e ∨
+          ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) e) :
+      ∃ c : ℂ, c ≠ 0 ∧ TwoBlockScalarProportional.{_, _, 0, _}
+        (regionTwoBlock (G := G) A T)
+        (regionTwoBlock (G := G) (reindexTensor (G := G) (applyGauge B X) hbond) T) c := by
+    rcases isEmpty_or_nonempty {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) T f}
+      with hempty | hboundary
+    · exact twoBlockProportional_of_noBoundary A (applyGauge B X) T hbond
+        (fun σ ↦ (hAB σ).trans (applyGauge_stateCoeff B X σ).symm) hT.1 hTc.1
+    · exact twoBlockProportional_of_boundaryEdgeAbsorbed A B hbond X T hT.1 hTc.1
+        (hgauge T hT.2) (hgauge _ hTc.2) (fun f ↦ hedge f.val (hTedge f.val f.property))
+  obtain ⟨cR, hcR0, hcRprop⟩ := hprop R hR hRc fun _ ↦ Or.inl
+  obtain ⟨cS, hcS0, hcSprop⟩ := hprop (insert v R) hS hSc fun _ ↦ Or.inr
+  exact ⟨cS / cR, div_ne_zero hcS0 hcR0,
+    component_eq_gaugeVertex_of_twoBlockProportional A B R hvR hbond X cR cS hcR0 hposA
+      (hgauge R hR.2) hcRprop hcSprop⟩
+
+open scoped Classical in
+/-- The two comparison regions differing at one site determine a nonzero
+scalar relating the local tensors after gauge absorption.
 
 Source: arXiv:1804.04964, theorem labelled `normal`, lines 1576–1583, via
 the one-site comparison in the proof of Theorem 3, lines 1519–1571. -/
@@ -281,84 +350,14 @@ theorem exists_normalPerVertexScalar
         A.component v η σ =
           lam * gaugeVertex B X v
             (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ := by
-  classical
-  have hvR : v ∉ h.oneSiteSeparation.withoutSite v :=
-    h.oneSiteSeparation.site_notMem_withoutSite v
-  have hSins : h.oneSiteSeparation.withSite v =
-      insert v (h.oneSiteSeparation.withoutSite v) :=
-    h.oneSiteSeparation.withSite_eq_insert v
-  -- Blocked-tensor injectivity of the comparison pair for `A`.
-  have hRA : RegionBlockedTensorInjective (G := G) A
-      (h.oneSiteSeparation.withoutSite v) :=
-    (h.oneSiteSeparation.withoutSite_injective v).1
-  have hCA : RegionBlockedTensorInjective (G := G) A
-      (Finset.univ \ h.oneSiteSeparation.withoutSite v) :=
-    (h.oneSiteSeparation.withoutSite_complement_injective v).1
-  have hSA : RegionBlockedTensorInjective (G := G) A
-      (insert v (h.oneSiteSeparation.withoutSite v)) := by
-    have hi := (h.oneSiteSeparation.withSite_injective v).1
-    rw [regionInjectivityDataOf_isInjective] at hi
-    rwa [hSins] at hi
-  have hCSA : RegionBlockedTensorInjective (G := G) A
-      (Finset.univ \ insert v (h.oneSiteSeparation.withoutSite v)) := by
-    have hi := (h.oneSiteSeparation.withSite_complement_injective v).1
-    rw [regionInjectivityDataOf_isInjective] at hi
-    rwa [hSins] at hi
-  -- Blocked-tensor injectivity of the comparison pair for the reindexed
-  -- gauge-absorbed second tensor.
-  have hgauge : ∀ R : Finset V, RegionBlockedTensorInjective (G := G) B R →
-      RegionBlockedTensorInjective (G := G)
-        (reindexTensor (G := G) (applyGauge B X) hbond) R :=
-    fun R hi => regionBlockedTensorInjective_reindexTensor (applyGauge B X) hbond R
-      (regionBlockedTensorInjective_applyGauge B X R hi)
-  have hRC : RegionBlockedTensorInjective (G := G)
-      (reindexTensor (G := G) (applyGauge B X) hbond)
-      (h.oneSiteSeparation.withoutSite v) := by
-    refine hgauge _ ?_
-    have hi := (h.oneSiteSeparation.withoutSite_injective v).2
-    rwa [regionInjectivityDataOf_isInjective] at hi
-  have hCC : RegionBlockedTensorInjective (G := G)
-      (reindexTensor (G := G) (applyGauge B X) hbond)
-      (Finset.univ \ h.oneSiteSeparation.withoutSite v) := by
-    refine hgauge _ ?_
-    have hi := (h.oneSiteSeparation.withoutSite_complement_injective v).2
-    rwa [regionInjectivityDataOf_isInjective] at hi
-  have hSC : RegionBlockedTensorInjective (G := G)
-      (reindexTensor (G := G) (applyGauge B X) hbond)
-      (insert v (h.oneSiteSeparation.withoutSite v)) := by
-    refine hgauge _ ?_
-    have hi := (h.oneSiteSeparation.withSite_injective v).2
-    rw [regionInjectivityDataOf_isInjective] at hi
-    rwa [hSins] at hi
-  have hCSC : RegionBlockedTensorInjective (G := G)
-      (reindexTensor (G := G) (applyGauge B X) hbond)
-      (Finset.univ \ insert v (h.oneSiteSeparation.withoutSite v)) := by
-    refine hgauge _ ?_
-    have hi := (h.oneSiteSeparation.withSite_complement_injective v).2
-    rw [regionInjectivityDataOf_isInjective] at hi
-    rwa [hSins] at hi
-  have hprop (R : Finset V)
-      (hR : RegionBlockedTensorInjective (G := G) A R)
-      (hC : RegionBlockedTensorInjective (G := G) A (Finset.univ \ R))
-      (hR' : RegionBlockedTensorInjective (G := G)
-        (reindexTensor (G := G) (applyGauge B X) hbond) R)
-      (hC' : RegionBlockedTensorInjective (G := G)
-        (reindexTensor (G := G) (applyGauge B X) hbond) (Finset.univ \ R)) :
-      ∃ c : ℂ, c ≠ 0 ∧ TwoBlockScalarProportional.{_, _, 0, _}
-        (regionTwoBlock (G := G) A R)
-        (regionTwoBlock (G := G) (reindexTensor (G := G) (applyGauge B X) hbond) R) c := by
-    rcases isEmpty_or_nonempty {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}
-      with hempty | hboundary
-    · have hstate : SameState A (applyGauge B X) := fun σ ↦
-        (hAB σ).trans (applyGauge_stateCoeff B X σ).symm
-      exact twoBlockProportional_of_noBoundary A (applyGauge B X) R hbond hstate hR hC
-    · exact twoBlockProportional_of_edgeAbsorbed A B hbond X R hR hC hR' hC' hedge
-  obtain ⟨cR, hcR0, hcRprop⟩ := hprop _ hRA hCA hRC hCC
-  obtain ⟨cS, hcS0, hcSprop⟩ := hprop _ hSA hCSA hSC hCSC
-  exact ⟨cS / cR, div_ne_zero hcS0 hcR0,
-    component_eq_gaugeVertex_of_twoBlockProportional A B
-      (h.oneSiteSeparation.withoutSite v) hvR hbond X cR cS hcR0 hposA
-      hRC hcRprop hcSprop⟩
+  have hSins := h.oneSiteSeparation.withSite_eq_insert v
+  exact exists_vertexScalar_of_comparisonRegion A B
+    (h.oneSiteSeparation.site_notMem_withoutSite v)
+    (h.oneSiteSeparation.withoutSite_injective v)
+    (h.oneSiteSeparation.withoutSite_complement_injective v)
+    (hSins ▸ h.oneSiteSeparation.withSite_injective v)
+    (hSins ▸ h.oneSiteSeparation.withSite_complement_injective v)
+    hbond hAB hposA X fun e _ ↦ hedge e
 
 end PEPS
 end TNLean

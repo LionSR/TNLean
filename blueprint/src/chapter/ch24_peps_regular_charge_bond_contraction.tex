@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{U_x,U_{y^{-1}},U_k,U_{k^{-1}}}{matrix, red}
+    \tndeclare{D_{\chi,p},D_{\chi,pk^{-1}}}{matrix, yellow}
+    \tndeclare{A_\chi(p;x,y)}{matrix, gray}
+\end{tntensors}
+
 \begin{lemma}[Character insertions and the closed graph contraction]
     \label{thm:peps_regular_charge_bond_contraction}
     \lean{TNLean.PEPS.regularChargeMatrix_eq_leftRegular_diagonal,
@@ -7,9 +13,9 @@
     Let $U_x$ denote the left-regular matrix and
     $D_{\chi,p}=\operatorname{diag}(g\mapsto\chi(pg))$.
     Independent translations at the two endpoints give exactly
-    \[
-        U_xD_{\chi,p}U_{y^{-1}}=A_\chi(p;x,y).
-    \]
+    \begin{tnmath}
+        \[ \tn{ U_x & D_{\chi,p} & U_{y^{-1}} } = \tn{ A_\chi(p;x,y) }\,. \]
+    \end{tnmath}
     Consequently, for a finite simple graph with the regular averaging
     tensor at every vertex, inserting $D_{\chi_e,p_e}$ on every edge
     gives the regrouped closed coefficient
@@ -20,15 +26,12 @@
         A_{\chi_e}(p_e;q_{\mathrm{head}(e)},q_{\mathrm{tail}(e)})
         _{\beta_{e,\mathrm{head}},\beta_{e,\mathrm{tail}}}.
     \]
-    This is an auxiliary finite-graph coefficient identity for
-    \cite[charge definition and detection]{Schuch2010PEPS}, lines 2449--2486.
-    It makes no original-spin measurement or general semiregular
-    isometry claim for the character insertions.
+    See \cite[charge definition and detection]{Schuch2010PEPS}, lines 2449--2486.
 \end{lemma}
 \begin{proof}\leanok
-    The regular permutation matrices leave one surviving intermediate label,
-    giving the displayed matrix entry. Substitute this identity into the
-    proved closed contraction with arbitrary bond insertions.
+    The regular permutation matrices leave one intermediate label.
+    Substitute this identity into the closed contraction with arbitrary
+    bond insertions.
 \end{proof}
 
 \begin{lemma}[Conjugation of a character insertion by a flux]
@@ -37,15 +40,15 @@
     \leanok
     \uses{thm:peps_regular_charge_bond_contraction}
     For every coefficient function $\chi:G\to\mathbb C$ and $p,k\in G$,
-    \[
-        U_kD_{\chi,p}U_{k^{-1}}=D_{\chi,pk^{-1}}.
-    \]
-    This is the virtual coefficient identity in
+    \begin{tnmath}
+        \[ \tn{ U_k & D_{\chi,p} & U_{k^{-1}} } = \tn{ D_{\chi,pk^{-1}} }\,. \]
+    \end{tnmath}
+    This is the identity in
     \cite[braiding of charges with fluxes]{Schuch2010PEPS}, lines 2569--2581.
-    The physical braid remains a separate assertion.
+    The charge--flux braid on the torus is
+    Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment}.
 \end{lemma}
 \begin{proof}\leanok
-    Evaluate the translated charge matrix with both endpoint translations
-    equal to $k$. Its entries vanish off the diagonal; the diagonal entry
-    at $g$ is $\chi(pk^{-1}g)$.
+    Both endpoint translations are $k$, so the matrix is diagonal, with
+    entry $\chi(pk^{-1}g)$ at $g$.
 \end{proof}

@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
 import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
-import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.Symmetry.TimeReversal.CanonicalTwistedTransfer
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The time-reversal signs are invariants of strict equivalence
@@ -37,6 +44,8 @@ The second sentence of the corollary, for equivalence after blocking and identit
 * `MPOTensor.StrictlyEquivalentUnderSymmetry.timeReversalSign_eq`: the corollary for strict
   equivalence, for the gates of supplied standard forms.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

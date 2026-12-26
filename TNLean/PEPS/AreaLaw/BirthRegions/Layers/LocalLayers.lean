@@ -3,16 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-import QICLean.ManyBody.Sites.Template.Defs
-import Mathlib.Topology.MetricSpace.HausdorffDistance
+module
+
+public import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.ScaleSeparation
-import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
-import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
-import Mathlib.Data.Nat.Find
-import Mathlib.Order.Monotone.Basic
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-import QICLean.ManyBody.Sites.Dyadic.DistanceLayers
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 
 /-!
@@ -22,13 +18,13 @@ Two facts about the translated dyadic layers of Section 11 at the fine scale of 
 regions: beyond one index threshold only the same or an adjacent layer occurs within a
 fine-cell distance, and a point outside the dyadic neighbourhood lies in exactly one fine cell
 of the later layers. The distances and partitions of the layers themselves are
-`QICLean.ManyBody.Sites.Dyadic.DistanceLayers` and `QICLean.ManyBody.Sites.Dyadic.LayerPartition`.
+`QICLean.ManyBody.Sites.Template.DistanceLayers` and `QICLean.ManyBody.Sites.Dyadic.LayerPartition`.
 
 * `TNLean.PEPS.AreaLaw.Geometry.dyadicLayer_dist_nonadjacent_fineScale`,
   `TNLean.PEPS.AreaLaw.Geometry.dyadicLayer_nearby_indices`: only neighbouring layers occur at a
   fine-cell distance.
-* `TNLean.PEPS.AreaLaw.Geometry.exists_unique_fineCell_of_not_mem_dyadicNeighborhood`,
-  `TNLean.PEPS.AreaLaw.Geometry.dyadicNeighborhood_union_iUnion_fineCells_eq_univ`: the fine
+* `TNLean.PEPS.AreaLaw.Geometry.exists_unique_fineCell_of_not_mem_dyadicNeighborhood`:
+  every point of the complement lies in exactly one fine cell, so the fine
   cells partition the complement of the neighbourhood.
 
 ## References
@@ -39,6 +35,8 @@ of the later layers. The distances and partitions of the layers themselves are
 
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (dyadicLayer dyadicLayer_dist_nonadjacent)
 
@@ -153,23 +151,6 @@ theorem exists_unique_fineCell_of_not_mem_dyadicNeighborhood (o : ℝ × ℝ)
   exact Prod.ext rfl
     (((mem_dyadicCell_iff o (fineScaleIndex k) w x).mp hxw).symm.trans
       ((mem_dyadicCell_iff o (fineScaleIndex k) z x).mp hxz))
-
-/-- The initial neighborhood and all actual fine cells at or above its lower
-index cover the plane exactly. Source: area-law Section 11, `prop:two-families`,
-lines 154–181 and 200–207. -/
-theorem dyadicNeighborhood_union_iUnion_fineCells_eq_univ (o : ℝ × ℝ)
-    (Z : Finset (ℤ × ℤ)) (C k₀ : ℕ) (hZ : Z.Nonempty) (hC : 2 ≤ C) :
-    dyadicNeighborhood o k₀ Z C ∪
-      (⋃ k ≥ k₀, ⋃ z ∈ fineLayerIndices o k (fineScaleIndex k) Z C,
-        dyadicCell o (fineScaleIndex k) z) = Set.univ := by
-  apply Set.eq_univ_of_forall
-  intro x
-  by_cases hx : x ∈ dyadicNeighborhood o k₀ Z C
-  · exact Set.mem_union_left _ hx
-  · obtain ⟨⟨k, z⟩, ⟨hk, hz, hxz⟩, _⟩ :=
-      exists_unique_fineCell_of_not_mem_dyadicNeighborhood o Z C k₀ hZ hC x hx
-    exact Set.mem_union_right _ (Set.mem_iUnion₂.mpr
-      ⟨k, hk, Set.mem_iUnion₂.mpr ⟨z, hz, hxz⟩⟩)
 
 end FineCellPartition
 

@@ -3,19 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.Entropy.VonNeumann.SpectralTail
-import QICLean.Spectral.Eigenvalue.KyFanNorm
-import QICLean.ManyBody.Replica.RelativePin
-import QICLean.ManyBody.Entropy.MovementEtaRegional
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
 import QICLean.Analysis.Norm.UnitNormalizationDistance
-import QICLean.ManyBody.Sites.RegionState
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Sites.Subregion
 
 /-!
 # Sequential truncation of a chain vector
@@ -53,6 +49,8 @@ for arbitrary vectors. Empty and one-site chains have no internal projections.
 * `isOpenMPS_sequentialTruncation_leadingEigenprojection`: Proposition 7.1, projecting
   onto the leading eigenvectors of each regional state, with the discarded eigenvalue mass
   as the error.
+* `exists_isOpenMPS_one_sub_le_norm_inner_sq`: the overlap with a normalized matrix product state
+  of bond dimension `D` is at least one minus the discarded weights.
 * `exists_sequentialTruncation`: the assembled statement.
 * `TNLean.MPS.AreaLaw.cutMatrix_smul`,
   `TNLean.MPS.AreaLaw.normalized_sequentialTruncation_of_prefix_mass`: normalized sequential
@@ -61,9 +59,11 @@ for arbitrary vectors. Empty and one-site chains have no internal projections.
 ## References
 
 * TNLean note, *A one-dimensional area law and matrix product state approximation from a
-  global gap* (`docs/notes/one_dimensional_note`), Section 7, Proposition 7.1
+  global gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Section 7, Proposition 7.1
   (sequential truncation).
 -/
+
+@[expose] public section
 
 open ManyBody (interval interval_mono)
 
@@ -142,13 +142,8 @@ private theorem isStarProjection_prefixBasisProjection
 theorem cutMatrix_localLift (k : ℕ) (K : LeftBlockMatrix L q k)
     (ψ : EuclideanSpace ℂ (Fin L → Fin q)) :
     cutMatrix (interval L 0 k) (toEuclideanLin (ManyBody.place (interval L 0 k) K) ψ) =
-      K * cutMatrix (interval L 0 k) ψ := by
-  ext a b
-  rw [Matrix.mul_apply, ManyBody.cutMatrix_apply]
-  simp only [toLpLin_apply, PiLp.toLp_apply, mulVec, dotProduct, ManyBody.place, ManyBody.place,
-    reindex_apply, submatrix_apply, Equiv.symm_symm, ManyBody.cutMatrix_apply]
-  rw [← Equiv.sum_comp (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k)).symm]
-  simp [Fintype.sum_prod_type, Matrix.one_apply]
+      K * cutMatrix (interval L 0 k) ψ :=
+  ManyBody.cutMatrix_place_mulVec K ψ
 
 /-- The cut rank of a lifted operator applied to a vector is at most the rank of the
 operator. -/
@@ -253,7 +248,7 @@ theorem exists_sequentialTruncation_eq_localLift (ψ : EuclideanSpace ℂ (Fin L
   | succ j ih =>
     rcases Nat.lt_succ_iff_lt_or_eq.mp hij with hij' | rfl
     · obtain ⟨M, hM⟩ := ih hij'
-      obtain ⟨K, hK⟩ := Entropy.exists_localLift_eq_localLift_of_subset
+      obtain ⟨K, hK⟩ := ManyBody.exists_place_eq_place_of_subset
         (interval_mono (L := L) (le_refl 0) (Nat.sub_le_sub_left (hij'.le) (L - 1))) (P (L - 1 - j))
       refine ⟨K * M, ?_⟩
       rw [sequentialTruncation, hM, cutTruncation, hK, ← toEuclideanLin_mul_apply,
@@ -410,6 +405,64 @@ theorem norm_sequentialTruncation_leadingEigenprojection_sub_sq_le
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   have hi' : i < L - 1 := Finset.mem_range.mp hi
   rw [show L - 1 - (L - 1 - 1 - i) = 1 + i by omega, hmass]
+
+/-- A configuration vector is an open-boundary matrix product state of bond dimension one. -/
+private theorem isOpenMPS_single {D : ℕ} (hD : 0 < D) (x : Fin L → Fin q) :
+    IsOpenMPS L q D (fun y ↦ EuclideanSpace.single x (1 : ℂ) y) := by
+  refine isOpenMPS_of_cutMatrix_rank_le _ fun k ↦ le_trans ?_ hD
+  let e := ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) (interval L 0 k)
+  have h : ManyBody.cutMatrix (X := fun _ ↦ Fin q) (interval L 0 k)
+      (EuclideanSpace.single x (1 : ℂ)) =
+        Matrix.vecMulVec (Pi.single (e x).1 1) (Pi.single (e x).2 1) := by
+    ext a b
+    have : e.symm (a, b) = x ↔ a = (e x).1 ∧ b = (e x).2 := by
+      rw [Equiv.symm_apply_eq, Prod.ext_iff]
+    rw [Matrix.vecMulVec_apply, ManyBody.cutMatrix_apply, PiLp.single_apply,
+      Pi.single_apply, Pi.single_apply, ite_zero_mul_ite_zero, one_mul]
+    exact ite_congr (propext this) (fun _ ↦ rfl) fun _ ↦ rfl
+  rw [h]
+  exact Matrix.rank_vecMulVec_le _ _
+
+/-- **The fidelity of an optimal matrix product approximation.** A unit vector `ψ` has an overlap
+of at least `1 - ε(D)` with some normalized open-boundary matrix product state of bond dimension
+at most `D`, where `ε(D)` is the sum over the cuts of the weight beyond the `D` largest Schmidt
+weights. The bound holds for the squared modulus of the overlap, hence for its modulus.
+Source: arXiv:2011.12127, lines 566–567. -/
+theorem exists_isOpenMPS_one_sub_le_norm_inner_sq
+    (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (hψ : ‖ψ‖ = 1) {D : ℕ} (hD : 0 < D) :
+    ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧ IsOpenMPS L q D (fun x ↦ χ x) ∧
+      1 - ∑ k ∈ Finset.Ico 1 L, (1 -
+        (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 k)
+          ψ).kyFanNorm D) ≤ ‖⟪χ, ψ⟫_ℂ‖ ^ 2 := by
+  have hmps := (isOpenMPS_sequentialTruncation_leadingEigenprojection ψ hψ D).1
+  have herr := norm_sequentialTruncation_leadingEigenprojection_sub_sq_le ψ hψ D
+  dsimp only at hmps herr
+  revert hmps herr
+  generalize sequentialTruncation _ (L - 1) ψ = Φ
+  generalize ∑ k ∈ Finset.Ico 1 L, (1 -
+    (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 k) ψ).kyFanNorm D) = ε
+  intro hmps herr
+  have hexp : ‖Φ - ψ‖ ^ 2 = ‖Φ‖ ^ 2 - 2 * RCLike.re ⟪Φ, ψ⟫_ℂ + 1 := by
+    rw [@norm_sub_sq ℂ, hψ, one_pow]
+  obtain hε | hε := le_or_gt 1 ε
+  · -- there is nothing to prove, and any product state will do
+    obtain ⟨x, -⟩ : ∃ x, ψ x ≠ 0 := by
+      by_contra! h
+      have : ψ = 0 := by ext x; exact h x
+      simp [this] at hψ
+    exact ⟨EuclideanSpace.single x 1, by simp, isOpenMPS_single hD x,
+      (sub_nonpos.mpr hε).trans (by positivity)⟩
+  · have hΦ : 0 < ‖Φ‖ := norm_pos_iff.mpr fun h ↦ by
+      rw [h, zero_sub, norm_neg, hψ] at herr
+      linarith
+    refine ⟨(‖Φ‖ : ℂ)⁻¹ • Φ, norm_smul_inv_norm (𝕜 := ℂ) (norm_pos_iff.mp hΦ),
+      hmps.smul (‖Φ‖ : ℂ)⁻¹, ?_⟩
+    have hre : (‖Φ‖ ^ 2 + (1 - ε)) / 2 ≤ ‖⟪Φ, ψ⟫_ℂ‖ :=
+      le_trans (by linarith) (RCLike.re_le_norm ⟪Φ, ψ⟫_ℂ)
+    rw [inner_smul_left, norm_mul, mul_pow, map_inv₀, Complex.conj_ofReal, norm_inv,
+      Complex.norm_real, norm_norm, inv_pow, ← div_eq_inv_mul, le_div_iff₀ (by positivity)]
+    nlinarith [sq_nonneg (‖Φ‖ ^ 2 - (1 - ε)), sq_nonneg ‖Φ‖,
+      mul_self_le_mul_self (by nlinarith [sq_nonneg ‖Φ‖]) hre]
 
 /-- **Sequential truncation.** Cutting every left block of a unit vector to the spectral
 projector of its regional state above the threshold `exp (-(S_k + w))`, from the largest

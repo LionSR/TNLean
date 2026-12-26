@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.Order.Field.GeomSum
-import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # The doubling iteration of Hastings' area-law proof
@@ -40,6 +41,8 @@ intervals fit in the window, `2 l ≤ l₀`, and the constants satisfy `1 < 2 C�
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw.Hastings
 
@@ -169,7 +172,6 @@ theorem le_of_doubling {S : ℕ → ℝ} {l₀ ξ' C₁ C₂ D : ℝ} (hξ' : 0 
       have hcast : ((2 ^ (N + 1) * l₁ : ℕ) : ℝ) = 2 * ((2 ^ N * l₁ : ℕ) : ℝ) := by
         push_cast; ring
       have hle : ((2 ^ N * l₁ : ℕ) : ℝ) ≤ l₀ := by
-        have : (0 : ℝ) ≤ ((2 ^ N * l₁ : ℕ) : ℝ) := Nat.cast_nonneg _
         linarith
       have h2 : 2 ^ (N + 1) * l₁ = 2 * (2 ^ N * l₁) := by ring
       have hc := hclaim _ (hcast ▸ h)
@@ -190,7 +192,6 @@ theorem le_of_doubling {S : ℕ → ℝ} {l₀ ξ' C₁ C₂ D : ℝ} (hξ' : 0 
         push_cast; field_simp; ring
       rw [expand]; linarith
   refine (key N hN).trans ?_
-  have hm : (0 : ℝ) ≤ ((2 ^ N * l₁ : ℕ) : ℝ) := Nat.cast_nonneg _
   gcongr
   rw [Finset.sum_add_distrib]
   have h1 := sum_exp_le hξ' hC₁ hl₁ N

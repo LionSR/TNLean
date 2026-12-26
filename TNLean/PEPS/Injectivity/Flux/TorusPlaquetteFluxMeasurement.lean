@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+public import Mathlib.Algebra.Group.ConjFinite
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
 
 /-!
 # Detecting a flux class on four original torus spins
@@ -29,12 +33,10 @@ Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, fluxon strings and
 Theorem 6.15, `thm:anyons:detect-fluxons`, local source lines 2181–2197 and
 2217–2267.
 
-**Scope restriction (regular native tori and explicit strings):** Both torus
-periods are at least three. The string theorem concerns the explicitly
-constructed one-bond strings on all four sides; the general detector measures
-arbitrary inserted plaquette holonomies. The relation to deformation of open strings
-and to parent-Hamiltonian states remains separate. These source restrictions
-are recorded in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (regular native tori and explicit strings):** Both torus periods are at
+least three. The string theorem concerns the explicitly constructed one-bond strings on all four
+sides; the general detector measures arbitrary inserted plaquette holonomies. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ## References
 
@@ -42,15 +44,15 @@ are recorded in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators Matrix ComplexOrder
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
@@ -76,7 +78,7 @@ theorem torusPlaquetteRegion_card (v : X) : (torusPlaquetteRegion v).card = 4 :=
   simp [torusPlaquetteRegion, torusPlaquetteWalk, SimpleGraph.Walk.support,
     hx, hy, Ne.symm hx, Ne.symm hy]
 
-omit [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)] in
+omit [Fact (2 < width)] [Fact (2 < height)] in
 private theorem zmod_ne_add_two {n : ℕ} (hn : 2 < n) (x : ZMod n) : x ≠ x + 2 ∧ x + 1 ≠ x + 2 := by
   have h (k : ℕ) (hk : k < 2) : ((k : ℕ) : ZMod n) ≠ ((2 : ℕ) : ZMod n) := by
     rw [Ne, ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (show k < n by omega),

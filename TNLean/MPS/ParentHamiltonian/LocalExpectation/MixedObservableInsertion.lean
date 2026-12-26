@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+module
+
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+public import QICLean.Kraus.MixedMap.SpectralRadius
 import QICLean.Kraus.MixedMap.Gap
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Observable insertions between distinct MPS sectors
@@ -23,6 +24,8 @@ of Nachtergaele, arXiv:cond-mat/9410110, Lemma disjoint and lines 2649--2675.
 They do not assert an infinite-volume spectral gap.
 -/
 
+@[expose] public section
+
 open Filter
 open scoped BigOperators Matrix Topology Matrix.Norms.Operator InnerProductSpace
 
@@ -30,14 +33,9 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
 
-/- Local shortcuts for the scalar-action continuity of Euclidean spaces and
-rectangular matrices; without them these instances are re-synthesized through
-the normed-space hierarchy at every continuous-linear-map coercion. -/
-private local instance instContinuousSMulEuclidean {ι : Type*} [Finite ι] :
-    ContinuousSMul ℂ (EuclideanSpace ℂ ι) :=
-  letI := Fintype.ofFinite ι
-  inferInstance
-
+/- A local shortcut for the scalar-action continuity of rectangular matrices; without it this
+instance is re-synthesized through the normed-space hierarchy at every continuous-linear-map
+coercion. -/
 private local instance instContinuousSMulRectMatrix {m n : ℕ} :
     ContinuousSMul ℂ (Matrix (Fin m) (Fin n) ℂ) := inferInstance
 
@@ -153,7 +151,7 @@ theorem mixedPhysicalObservableTransfer_appendObservable
       rfl
   refine LinearMap.ext fun Y ↦ ?_
   rw [mul_apply_eq_comp, mixedPhysicalObservableTransfer_apply, hsum]
-  simp_rw [hsum, mixedPhysicalObservableTransfer_apply, appendObservable_append,
+  simp only [hsum, mixedPhysicalObservableTransfer_apply, appendObservable_append,
     List.ofFn_fin_append, Kraus.evalWord_append, Matrix.conjTranspose_mul,
     Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
     Finset.smul_sum, smul_smul, Matrix.mul_assoc]

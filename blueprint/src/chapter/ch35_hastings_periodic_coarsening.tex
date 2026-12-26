@@ -4,10 +4,8 @@
 The grouping into supersites in
 \cite[lines 609--639]{Hastings2006Solving} gives pair-operator bounds
 proportional to the projection radius, rather than to the total number
-of physical sites. This yields the quadratic logarithmic range in one
-dimension. The construction below retains the physical periodic boundary
-and includes arbitrary physical chain lengths. The hierarchy uses the
-corrected deficiency and the additional closing window of
+of physical sites, hence a quadratic logarithmic range in one
+dimension, on a periodic chain of any length
 \cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy}.
 
 \begin{definition}[Regular periodic grouping]
@@ -22,7 +20,14 @@ corrected deficiency and the additional closing window of
     Their physical coordinate is $2\ell k+s$, with cyclic distance on
     $2\ell N$ sites. Assign $(k,s)$ to edge $k$ when $s<\ell$, and to
     edge $k+1$ modulo $N$ otherwise. The operator $A_j$ is the sum of
-    terms assigned to edge $j$. The periodic hierarchy is formed from
+    terms assigned to edge $j$. For $N=3$ blocks $0,1,2$ of $2\ell=4$ sites on the ring, with the sites
+    assigned to one edge in one colour,
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ \wire (105-120*k:2), (75-120*k:2), (45-120*k:2), (15-120*k:2) : heavy \for k=0..2 \\
+                \wire (135-120*k:2), (105-120*k:2) : dashes \for k=0..2 \\ {k} : text \at (60-120*k:1.3) \for k=0..2 \\ A_j : text \at (120-120*j:2.5) \for j=0..2 \\
+                : point, red \at (105-30*k:2) \for k={0,1,10,11} \\ : point, blue \at (105-30*k:2) \for k=2..5 \\ : point, green \at (105-30*k:2) \for k=6..9 }. \]
+    \end{tnmath}
+    The periodic hierarchy is formed from
     these operators, with centred norm bound $K=4\ell J$.
 \end{definition}
 
@@ -176,7 +181,7 @@ corrected deficiency and the additional closing window of
         TNLean.MPS.AreaLaw.LocalSolution.hierarchyProjectionLength_le_chosen_roundedPeriodicRadius,
         TNLean.MPS.AreaLaw.LocalSolution.roundedPeriodicProjectionRadius_lt}
     \leanok
-    Let $M\ge1$, $\eta>0$, and write
+    Let $M\ge1$, $J,\Delta,\eta>0$, and write
     \begin{align*}
         A_M  & =512(\lceil\log_2 M\rceil+2)^2
         \bigl(1+\max\{0,\log((8J/\eta)/\Delta)\}\bigr),  \\
@@ -184,7 +189,7 @@ corrected deficiency and the additional closing window of
     \end{align*}
     Then $\ell\ge1$ and $\ell<A_M/\eta+1$.
     For $N=\max\{1,\lfloor M/(2\ell)\rfloor\}$ and
-    $h=\max\{2,\lceil\log_2N\rceil\}$, the actual hierarchy length
+    $h=\max\{2,\lceil\log_2N\rceil\}$, the hierarchy length
     $512h^2(1+\max\{0,\log((8J/\eta)/\Delta)\})$ is at most $r$.
 \end{lemma}
 \begin{proof}\leanok
@@ -219,8 +224,7 @@ corrected deficiency and the additional closing window of
     $\|\phi-\psi\|\le2(3^{h+1}-1)e^{-r/8}$.
     Every finite orthonormal family in its final retained space has at
     most $2\dim\ker(H-E_0)$ members. The residual hypothesis is equation
-    (low); the third hypothesis is the preceding Gaussian-localization
-    estimate, rather than an estimate comparing $H_i$ directly with $M_i$.
+    (low).
     More generally, the same conclusions hold at any integer $\ell\ge1$
     with $r=\eta\ell$ satisfying the explicit length inequality for its
     own hierarchy depth.
@@ -265,7 +269,7 @@ corrected deficiency and the additional closing window of
     \leanok
     On a cycle of $M\ge1$ sites, the distance
     $d(i,j)=\min\{|i-j|,M-|i-j|\}$ is the least absolute residue of
-    $i-j$ modulo $M$. It is a metric, and every closed radius-$R$ ball
+    $i-j$ modulo $M$. It is a metric, and every closed ball of radius $R\ge0$
     has at most $2\lceil R\rceil+1$ sites.
 \end{lemma}
 \begin{proof}\leanok
@@ -307,7 +311,7 @@ corrected deficiency and the additional closing window of
     \end{align*}
     where $\mathcal G_{q,\Delta}(H',W)$ is the normalized Gaussian
     filter of $W$ under $H'$.
-    These actual truncated terms determine every projection of the
+    These truncated terms determine every projection of the
     corrected periodic hierarchy. If a unit ground vector $\psi$
     satisfies the source's local condition
     $\|(M_i-\langle\psi,M_i\psi\rangle)\psi\|\le J_b e^{-r}$,
@@ -316,8 +320,6 @@ corrected deficiency and the additional closing window of
     Every finite orthonormal family retained by the final projection
     has at most $2\operatorname{tr}P_0$ members. Moreover,
     $\ell<\lceil R\rceil+A_M/\eta+1$.
-    No localization estimate, pair-norm estimate, length inequality,
-    or gap of an approximating Hamiltonian is an additional premise.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_periodic_physical_metric,thm:hastings_periodic_physical_log_squared,thm:hastings_periodic_chosen_radius}
@@ -352,15 +354,14 @@ corrected deficiency and the additional closing window of
     Put $J_b=2\max\{J,JC\}$ and choose $\ell$ by the formula in
     Lemma~\ref{thm:hastings_periodic_physical_hierarchy} with this
     value of $J_b$. Set $r=\eta\ell$.
-    The actual truncated filters, rounded pair family and spectral
+    The truncated filters, rounded pair family and spectral
     windows centred at the expectations in $\Omega$ retain a unit
     vector $\phi$ satisfying
     \begin{align*}
         \|\phi-\Omega\|\le2(3^{h+1}-1)e^{-r/8}.
     \end{align*}
     It belongs to every descendant retained space, and the final
-    retained space has dimension at most two. The local residual
-    condition is derived from the original gap.
+    retained space has dimension at most two.
 \end{lemma}
 \begin{proof}\leanok
     Start with the localization constants $c_1,\eta_{\rm loc},C$ and
@@ -377,11 +378,6 @@ corrected deficiency and the additional closing window of
     physical-gap count bounds the retained dimension by two.
 \end{proof}
 
-The filters and pair assignment depend on the interactions and the chosen
-parameters. The spectral-window centres use the specified ground vector.
-The result is a representation theorem for that vector; it does not give
-an algorithm to obtain these centres without ground-state data. The
-general degenerate-ground-space construction remains separate
-\cite{gap:hastings05_two_dim_ground_basis}. The corrected deficiency
-recurrence and periodic closing window are retained
-\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy}.
+The window centres are expectations in the specified ground vector, so this represents that
+vector rather than computes it; for degenerate ground spaces
+see~\cite{gap:hastings05_two_dim_ground_basis}.

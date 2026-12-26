@@ -3,7 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.CZX.CZXDecoratedTensor
+module
+
+public import TNLean.MPS.Examples.CZX.CZXDecoratedTensor
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
@@ -49,6 +52,8 @@ computation is not formalized here.
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- J. Garre-Rubio, N. Schuch,
   *Domain wall excitations for anomalous matrix product unitary symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 

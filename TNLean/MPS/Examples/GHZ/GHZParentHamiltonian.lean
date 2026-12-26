@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.GHZ.GHZ
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+module
+
+public import TNLean.MPS.Tensor.GHZ
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
 # GHZ parent-Hamiltonian local ground space
@@ -21,6 +22,8 @@ the periodic nearest-neighbour chain ground-space equation.
   lines 1194--1196 and line 2205.
 -/
 
+@[expose] public section
+
 namespace MPSTensor
 
 /-- The computational two-site vector \(\ket{ab}\) for the physical space
@@ -34,54 +37,43 @@ arXiv:2011.12127, line 2205. -/
 def constantKet (a : Fin 2) (N : ℕ) : NSiteSpace (Fin 2) N :=
   Pi.single (fun _ : Fin N => a) 1
 
-private theorem ghz_groundSpaceMap_two
-    (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    groundSpaceMap ghzTensor 2 X =
-      X 0 0 • twoSiteKet 0 0 + X 1 1 • twoSiteKet 1 1 := by
-  ext σ
-  let a₀ : Fin 2 := σ 0
-  let a₁ : Fin 2 := σ 1
-  have hσ : σ = fun k : Fin 2 => if k = 0 then a₀ else a₁ := by
-    ext k
-    fin_cases k <;> simp [a₀, a₁]
-  suffices hcalc : ∀ a b : Fin 2,
-      groundSpaceMap ghzTensor 2 X (fun k : Fin 2 => if k = 0 then a else b) =
-        (X 0 0 • twoSiteKet 0 0 + X 1 1 • twoSiteKet 1 1)
-          (fun k : Fin 2 => if k = 0 then a else b) by
-    rw [hσ]
-    exact hcalc a₀ a₁
-  intro a b
-  fin_cases a <;> fin_cases b
-  · have hne :
-        (fun _ : Fin 2 => (0 : Fin 2)) ≠ (fun _ : Fin 2 => (1 : Fin 2)) := by
-      decide
-    simp [groundSpaceMap_apply, twoSiteKet, ghzTensor, Kraus.evalWord, Matrix.trace,
-      Matrix.mul_apply, Matrix.diagonal_apply, Pi.single_apply, hne]
-  · have hne0 :
-        (fun k : Fin 2 => if k = 0 then (0 : Fin 2) else (1 : Fin 2)) ≠
-          (fun _ : Fin 2 => (0 : Fin 2)) := by
-      decide
-    have hne1 :
-        (fun k : Fin 2 => if k = 0 then (0 : Fin 2) else (1 : Fin 2)) ≠
-          (fun _ : Fin 2 => (1 : Fin 2)) := by
-      decide
-    simp [groundSpaceMap_apply, twoSiteKet, ghzTensor, Kraus.evalWord, Matrix.trace,
-      Matrix.mul_apply, Matrix.diagonal_apply, Pi.single_apply, hne0, hne1]
-  · have hne0 :
-        (fun k : Fin 2 => if k = 0 then (1 : Fin 2) else (0 : Fin 2)) ≠
-          (fun _ : Fin 2 => (0 : Fin 2)) := by
-      decide
-    have hne1 :
-        (fun k : Fin 2 => if k = 0 then (1 : Fin 2) else (0 : Fin 2)) ≠
-          (fun _ : Fin 2 => (1 : Fin 2)) := by
-      decide
-    simp [groundSpaceMap_apply, twoSiteKet, ghzTensor, Kraus.evalWord, Matrix.trace,
-      Matrix.mul_apply, Matrix.diagonal_apply, Pi.single_apply, hne0, hne1]
-  · have hne :
-        (fun _ : Fin 2 => (1 : Fin 2)) ≠ (fun _ : Fin 2 => (0 : Fin 2)) := by
-      decide
-    simp [groundSpaceMap_apply, twoSiteKet, ghzTensor, Kraus.evalWord, Matrix.trace,
-      Matrix.mul_apply, Matrix.diagonal_apply, Pi.single_apply, hne]
+/-- A vector lies in the span of two coordinate vectors if and only if its other coordinates
+vanish. -/
+private theorem mem_span_pair_single_iff {ι : Type*} [DecidableEq ι] {a b : ι} (hab : a ≠ b)
+    (v : ι → ℂ) :
+    v ∈ Submodule.span ℂ ({Pi.single a 1, Pi.single b 1} : Set (ι → ℂ)) ↔
+      ∀ s, s ≠ a → s ≠ b → v s = 0 := by
+  rw [Submodule.mem_span_pair]
+  constructor
+  · rintro ⟨c, d, rfl⟩ s ha hb
+    simp [ha, hb]
+  · refine fun h => ⟨v a, v b, funext fun s => ?_⟩
+    by_cases ha : s = a
+    · subst ha; simp [hab]
+    by_cases hb : s = b
+    · subst hb; simp [ha]
+    simp [ha, hb, h s ha hb]
+
+/-- The two-site GHZ space consists of the vectors vanishing on the configurations with two
+different letters. This is arXiv:1210.6613, lines 449--455, in coordinates. -/
+theorem mem_ghz_groundSpace_two_iff (v : NSiteSpace (Fin 2) 2) :
+    v ∈ groundSpace ghzTensor 2 ↔ ∀ s, s 0 ≠ s 1 → v s = 0 := by
+  have hmap : ∀ (X : Matrix (Fin 2) (Fin 2) ℂ) (s : Fin 2 → Fin 2),
+      groundSpaceMap ghzTensor 2 X s = if s 0 = s 1 then X (s 0) (s 0) else 0 := fun X s => by
+    generalize h0 : s 0 = a
+    generalize h1 : s 1 = b
+    fin_cases a <;> fin_cases b <;>
+      simp_all [groundSpaceMap_apply, Kraus.evalWord, Matrix.trace, Matrix.mul_apply,
+        Matrix.diagonal_apply]
+  constructor
+  · rintro ⟨X, rfl⟩ s hs
+    rw [hmap, ite_eq_right hs]
+  · refine fun h => ⟨Matrix.diagonal fun a => v fun _ => a, funext fun s => ?_⟩
+    rw [hmap]
+    split_ifs with hs
+    · rw [Matrix.diagonal_apply_eq]
+      exact congrArg v (funext (Fin.forall_fin_two.2 ⟨rfl, hs⟩))
+    · exact (h s hs).symm
 
 /-- The local parent-space equation for the GHZ tensor is
 \[
@@ -94,217 +86,38 @@ theorem ghz_groundSpace_two_eq_span :
     groundSpace ghzTensor 2 =
       Submodule.span ℂ
         ({twoSiteKet 0 0, twoSiteKet 1 1} : Set (NSiteSpace (Fin 2) 2)) := by
-  apply le_antisymm
-  · rintro ψ ⟨X, rfl⟩
-    rw [ghz_groundSpaceMap_two]
-    exact Submodule.add_mem _
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
-  · apply Submodule.span_le.mpr
-    intro ψ hψ
-    rw [groundSpace]
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hψ
-    rcases hψ with rfl | rfl
-    · refine ⟨Matrix.diagonal (Pi.single (0 : Fin 2) 1), ?_⟩
-      rw [ghz_groundSpaceMap_two]
-      simp [twoSiteKet]
-    · refine ⟨Matrix.diagonal (Pi.single (1 : Fin 2) 1), ?_⟩
-      rw [ghz_groundSpaceMap_two]
-      simp [twoSiteKet]
+  ext v
+  have h00 : (twoSiteKet 0 0 : NSiteSpace (Fin 2) 2) = Pi.single (fun _ => 0) 1 := by
+    simp [twoSiteKet]
+  have h11 : (twoSiteKet 1 1 : NSiteSpace (Fin 2) 2) = Pi.single (fun _ => 1) 1 := by
+    simp [twoSiteKet]
+  rw [mem_ghz_groundSpace_two_iff, h00, h11, mem_span_pair_single_iff (by decide)]
+  refine forall_congr' fun s => ?_
+  rw [← and_imp]
+  refine imp_congr_left ?_
+  revert s
+  decide
 
-private lemma twoSiteKet_same_apply_mixed (c : Fin 2) {a b : Fin 2} (hab : a ≠ b) :
-    twoSiteKet c c (fun k : Fin 2 => if k = 0 then a else b) = 0 := by
-  have hne :
-      (fun k : Fin 2 => if k = 0 then c else c) ≠
-        (fun k : Fin 2 => if k = 0 then a else b) := by
-    intro h
-    have h0 := congrFun h 0
-    have h1 := congrFun h 1
-    apply hab
-    exact h0.symm.trans h1
-  rw [twoSiteKet, Pi.single_eq_of_ne hne.symm]
-
-private lemma mem_ghz_two_span_apply_mixed {v : NSiteSpace (Fin 2) 2}
-    (hv : v ∈ Submodule.span ℂ
-      ({twoSiteKet 0 0, twoSiteKet 1 1} : Set (NSiteSpace (Fin 2) 2)))
-    {a b : Fin 2} (hab : a ≠ b) :
-    v (fun k : Fin 2 => if k = 0 then a else b) = 0 := by
-  induction hv using Submodule.span_induction with
-  | mem x hx =>
-      rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact twoSiteKet_same_apply_mixed 0 hab
-      · exact twoSiteKet_same_apply_mixed 1 hab
-  | zero => simp
-  | add _ _ _ _ h₁ h₂ => rw [Pi.add_apply, h₁, h₂, add_zero]
-  | smul c _ _ h => rw [Pi.smul_apply, h, smul_zero]
-
-private lemma mem_ghz_two_span_of_apply_mixed_eq_zero {v : NSiteSpace (Fin 2) 2}
-    (hzero : ∀ {a b : Fin 2}, a ≠ b →
-      v (fun k : Fin 2 => if k = 0 then a else b) = 0) :
-    v ∈ Submodule.span ℂ
-      ({twoSiteKet 0 0, twoSiteKet 1 1} : Set (NSiteSpace (Fin 2) 2)) := by
-  have hdecomp :
-      v = v (fun _ : Fin 2 => (0 : Fin 2)) • twoSiteKet 0 0 +
-        v (fun _ : Fin 2 => (1 : Fin 2)) • twoSiteKet 1 1 := by
-    suffices hcalc : ∀ a₀ a₁ : Fin 2,
-        v (fun k : Fin 2 => if k = 0 then a₀ else a₁) =
-          (v (fun _ : Fin 2 => (0 : Fin 2)) • twoSiteKet 0 0 +
-            v (fun _ : Fin 2 => (1 : Fin 2)) • twoSiteKet 1 1)
-              (fun k : Fin 2 => if k = 0 then a₀ else a₁) by
-      ext σ
-      let a₀ : Fin 2 := σ 0
-      let a₁ : Fin 2 := σ 1
-      have hσ : σ = fun k : Fin 2 => if k = 0 then a₀ else a₁ := by
-        ext k
-        fin_cases k <;> simp [a₀, a₁]
-      rw [hσ]
-      exact hcalc a₀ a₁
-    intro a₀ a₁
-    fin_cases a₀ <;> fin_cases a₁
-    · have hne :
-          (fun _ : Fin 2 => (0 : Fin 2)) ≠ (fun _ : Fin 2 => (1 : Fin 2)) := by
-        decide
-      simp [twoSiteKet, hne]
-    · have hmix : (0 : Fin 2) ≠ (1 : Fin 2) := by decide
-      have hne0 :
-          (fun k : Fin 2 => if k = 0 then (0 : Fin 2) else (1 : Fin 2)) ≠
-            (fun _ : Fin 2 => (0 : Fin 2)) := by
-        decide
-      have hne1 :
-          (fun k : Fin 2 => if k = 0 then (0 : Fin 2) else (1 : Fin 2)) ≠
-            (fun _ : Fin 2 => (1 : Fin 2)) := by
-        decide
-      simp [twoSiteKet, hzero hmix, hne0, hne1]
-    · have hmix : (1 : Fin 2) ≠ (0 : Fin 2) := by decide
-      have hne0 :
-          (fun k : Fin 2 => if k = 0 then (1 : Fin 2) else (0 : Fin 2)) ≠
-            (fun _ : Fin 2 => (0 : Fin 2)) := by
-        decide
-      have hne1 :
-          (fun k : Fin 2 => if k = 0 then (1 : Fin 2) else (0 : Fin 2)) ≠
-            (fun _ : Fin 2 => (1 : Fin 2)) := by
-        decide
-      simp [twoSiteKet, hzero hmix, hne0, hne1]
-    · have hne :
-          (fun _ : Fin 2 => (1 : Fin 2)) ≠ (fun _ : Fin 2 => (0 : Fin 2)) := by
-        decide
-      simp [twoSiteKet, hne]
-  rw [hdecomp]
-  exact Submodule.add_mem _
-    (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
-    (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
-
-private lemma extractWindow_two_eq {N : ℕ} (i : Fin N)
-    (σ : Fin N → Fin 2) :
-    extractWindow 2 i σ =
-      fun k : Fin 2 => if k = 0 then σ i else σ (cyclicForwardSite i 1) := by
-  ext k
-  fin_cases k <;> simp [extractWindow, cyclicForwardSite, Nat.mod_eq_of_lt]
-
-private lemma replaceWindow_extractWindow_eq {N : ℕ} (hN : 2 ≤ N) (i : Fin N)
-    (σ : Fin N → Fin 2) :
-    replaceWindow 2 i σ (extractWindow 2 i σ) = σ := by
-  ext k
-  simp only [replaceWindow]
-  by_cases hk : (k.val + N - i.val) % N < 2
-  · rw [dite_eq_left hk]
-    have hsite :
-        k =
-          ⟨(i.val + (k.val + N - i.val) % N) % N,
-            Nat.mod_lt _ (by omega : 0 < N)⟩ :=
-      eq_cyclic_site_of_offset_eq (N := N) (by omega : 0 < N)
-        (i := i) (k := k) (r := (k.val + N - i.val) % N) rfl
-    exact congrArg Fin.val (by simpa [extractWindow] using congrArg σ hsite.symm)
-  · rw [dite_eq_right hk]
-
-private lemma ghz_chainGroundSpace_apply_eq_zero_of_adjacent_ne {N : ℕ} (hN : 2 ≤ N)
-    {ψ : NSiteSpace (Fin 2) N} (hψ : ψ ∈ chainGroundSpace ghzTensor 2 N)
-    {σ : Fin N → Fin 2} {i : Fin N}
-    (hne : σ i ≠ σ (cyclicForwardSite i 1)) :
-    ψ σ = 0 := by
-  rw [chainGroundSpace, ite_eq_left hN] at hψ
-  simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
-  have hv := hψ i σ
-  rw [ghz_groundSpace_two_eq_span] at hv
-  have hzero := mem_ghz_two_span_apply_mixed hv hne
-  have hwindow := extractWindow_two_eq i σ
-  rw [← hwindow] at hzero
-  have hcfg := replaceWindow_extractWindow_eq hN i σ
-  simpa [cyclicRestrictₗ_apply, hcfg] using hzero
-
-private lemma exists_adjacent_ne_of_not_constant {N : ℕ} (hN : 2 ≤ N)
-    (σ : Fin N → Fin 2)
-    (hzero : σ ≠ fun _ : Fin N => (0 : Fin 2))
-    (hone : σ ≠ fun _ : Fin N => (1 : Fin 2)) :
-    ∃ i : Fin N, σ i ≠ σ (cyclicForwardSite i 1) := by
-  by_contra hnone
-  have hadj : ∀ i : Fin N, σ i = σ (cyclicForwardSite i 1) := by
-    intro i
-    by_contra hne
-    exact hnone ⟨i, hne⟩
-  let i₀ : Fin N := ⟨0, by omega⟩
-  have hconst : ∀ n : ℕ, (hn : n < N) → σ ⟨n, hn⟩ = σ i₀ := by
-    intro n
-    induction n with
-    | zero =>
-        intro hn
-        rfl
-    | succ n ih =>
-        intro hn
-        have hnlt : n < N := by omega
-        have hforward :
-            cyclicForwardSite ⟨n, hnlt⟩ 1 = ⟨n + 1, hn⟩ := by
-          ext
-          simp [cyclicForwardSite, Nat.mod_eq_of_lt (by omega : n + 1 < N)]
-        calc
-          σ ⟨n + 1, hn⟩ = σ (cyclicForwardSite ⟨n, hnlt⟩ 1) := by rw [hforward]
-          _ = σ ⟨n, hnlt⟩ := (hadj ⟨n, hnlt⟩).symm
-          _ = σ i₀ := ih hnlt
-  by_cases hbase : σ i₀ = 0
-  · apply hzero
-    ext k
-    exact congrArg Fin.val ((hconst k.val k.isLt).trans hbase)
-  · apply hone
-    have hbase' : σ i₀ = 1 := by
-      apply Fin.ext
-      have hne : (σ i₀).val ≠ 0 := by
-        intro hval
-        exact hbase (Fin.ext hval)
-      omega
-    ext k
-    exact congrArg Fin.val ((hconst k.val k.isLt).trans hbase')
-
-/-- Each vector \(\ket{a}^{\otimes N}\) satisfies all GHZ two-site cyclic
-constraints. -/
-theorem constantKet_mem_ghz_chainGroundSpace {N : ℕ} (hN : 2 ≤ N) (a : Fin 2) :
-    constantKet a N ∈ chainGroundSpace ghzTensor 2 N := by
+/-- The nearest-neighbour cyclic GHZ constraints: a vector satisfies them if and only if it
+vanishes on every configuration with two different neighbouring letters. -/
+private theorem mem_ghz_chainGroundSpace_two_iff {N : ℕ} (hN : 2 ≤ N) (ψ : NSiteSpace (Fin 2) N) :
+    ψ ∈ chainGroundSpace ghzTensor 2 N ↔
+      ∀ (σ : Fin N → Fin 2) (i : Fin N), σ i ≠ σ (cyclicForwardSite i 1) → ψ σ = 0 := by
+  have hstart : ∀ (i : Fin N) (σ : Fin N → Fin 2), extractWindow 2 i σ 0 = σ i := fun i σ => by
+    simp [extractWindow, Nat.mod_eq_of_lt i.isLt]
+  have hnext : ∀ (i : Fin N) (σ : Fin N → Fin 2),
+      extractWindow 2 i σ 1 = σ (cyclicForwardSite i 1) := fun i σ => rfl
   rw [chainGroundSpace, ite_eq_left hN]
-  simp only [Submodule.mem_iInf, Submodule.mem_comap]
-  intro i τ
-  rw [ghz_groundSpace_two_eq_span]
-  apply mem_ghz_two_span_of_apply_mixed_eq_zero
-  intro b c hbc
-  rw [cyclicRestrictₗ_apply, constantKet]
-  have hstart :
-      replaceWindow 2 i τ (fun k : Fin 2 => if k = 0 then b else c) i = b := by
-    simp [replaceWindow]
-  have hnext :
-      replaceWindow 2 i τ (fun k : Fin 2 => if k = 0 then b else c)
-        (cyclicForwardSite i 1) = c := by
-    have hoff : ((cyclicForwardSite i 1).val + N - i.val) % N = 1 := by
-      simp [cyclicForwardSite, offset_mod_eq i.isLt (by omega : 1 < N)]
-    simp [replaceWindow, hoff]
-  have hne :
-      replaceWindow 2 i τ (fun k : Fin 2 => if k = 0 then b else c) ≠
-        (fun _ : Fin N => a) := by
-    intro hcfg
-    have hb : b = a := by
-      simpa [hstart] using congrFun hcfg i
-    have hc : c = a := by
-      simpa [hnext] using congrFun hcfg (cyclicForwardSite i 1)
-    exact hbc (hb.trans hc.symm)
-  rw [Pi.single_eq_of_ne hne]
+  simp only [Submodule.mem_iInf, Submodule.mem_comap, mem_ghz_groundSpace_two_iff,
+    cyclicRestrictₗ_apply]
+  constructor
+  · intro h σ i hσ
+    have := h i σ (extractWindow 2 i σ) (by rwa [hstart, hnext])
+    rwa [replaceWindow_extractWindow] at this
+  · intro h i τ s hs
+    refine h _ i ?_
+    rwa [← hstart i (replaceWindow 2 i τ s), ← hnext i (replaceWindow 2 i τ s),
+      extractWindow_replaceWindow 2 hN]
 
 /-- The periodic nearest-neighbour GHZ constraints have exactly the two constant
 configuration vectors as their common kernel:
@@ -320,56 +133,36 @@ theorem ghz_chainGroundSpace_two_eq_constant_span {N : ℕ} (hN : 2 ≤ N) :
     chainGroundSpace ghzTensor 2 N =
       Submodule.span ℂ
         ({constantKet 0 N, constantKet 1 N} : Set (NSiteSpace (Fin 2) N)) := by
-  apply le_antisymm
-  · intro ψ hψ
-    let zeroCfg : Fin N → Fin 2 := fun _ => 0
-    let oneCfg : Fin N → Fin 2 := fun _ => 1
-    have hdecomp :
-        ψ = ψ zeroCfg • constantKet 0 N + ψ oneCfg • constantKet 1 N := by
-      ext σ
-      by_cases hσzero : σ = zeroCfg
-      · rw [hσzero]
-        have hzero_ne_one : zeroCfg ≠ oneCfg := by
-          intro h
-          have hval := congrFun h ⟨0, by omega⟩
-          simp [zeroCfg, oneCfg] at hval
-        have hket0 : constantKet 0 N zeroCfg = 1 := by
-          simp [constantKet, zeroCfg]
-        have hket1 : constantKet 1 N zeroCfg = 0 := by
-          rw [constantKet, Pi.single_eq_of_ne hzero_ne_one]
-        rw [Pi.add_apply, Pi.smul_apply, Pi.smul_apply, hket0, hket1]
-        simp
-      · by_cases hσone : σ = oneCfg
-        · rw [hσone]
-          have hone_ne_zero : oneCfg ≠ zeroCfg := by
-            intro h
-            have hval := congrFun h ⟨0, by omega⟩
-            simp [zeroCfg, oneCfg] at hval
-          have hket0 : constantKet 0 N oneCfg = 0 := by
-            rw [constantKet, Pi.single_eq_of_ne hone_ne_zero]
-          have hket1 : constantKet 1 N oneCfg = 1 := by
-            simp [constantKet, oneCfg]
-          rw [Pi.add_apply, Pi.smul_apply, Pi.smul_apply, hket0, hket1]
-          simp
-        · obtain ⟨i, hi⟩ :=
-            exists_adjacent_ne_of_not_constant hN σ hσzero hσone
-          have hψσ :=
-            ghz_chainGroundSpace_apply_eq_zero_of_adjacent_ne hN hψ hi
-          have hket0 : constantKet 0 N σ = 0 := by
-            rw [constantKet, Pi.single_eq_of_ne hσzero]
-          have hket1 : constantKet 1 N σ = 0 := by
-            rw [constantKet, Pi.single_eq_of_ne hσone]
-          rw [hψσ, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, hket0, hket1]
-          simp
-    rw [hdecomp]
-    exact Submodule.add_mem _
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
-  · apply Submodule.span_le.mpr
-    intro ψ hψ
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hψ
-    rcases hψ with rfl | rfl
-    · exact constantKet_mem_ghz_chainGroundSpace hN 0
-    · exact constantKet_mem_ghz_chainGroundSpace hN 1
+  ext ψ
+  rw [mem_ghz_chainGroundSpace_two_iff hN, constantKet, constantKet, mem_span_pair_single_iff
+    fun h => zero_ne_one (congrFun h ⟨0, by omega⟩)]
+  constructor
+  · intro h σ h0 h1
+    by_contra hψ
+    have hadj : ∀ i, σ (cyclicForwardSite i 1) = σ i := fun i => by
+      by_contra hi
+      exact hψ (h σ i (Ne.symm hi))
+    have hN0 : 0 < N := by omega
+    have hconst : ∀ (n : ℕ) (hn : n < N), σ ⟨n, hn⟩ = σ ⟨0, hN0⟩ := by
+      intro n
+      induction n with
+      | zero => exact fun _ => rfl
+      | succ n ih =>
+        intro hn
+        rw [← ih (by omega), ← hadj ⟨n, by omega⟩]
+        exact congrArg σ (Fin.ext (by simp [cyclicForwardSite, Nat.mod_eq_of_lt hn]))
+    generalize σ ⟨0, hN0⟩ = a at hconst
+    fin_cases a
+    · exact h0 (funext fun k => hconst k k.isLt)
+    · exact h1 (funext fun k => hconst k k.isLt)
+  · rintro h σ i hi
+    exact h σ (fun h0 => hi (by rw [h0])) fun h1 => hi (by rw [h1])
+
+/-- Each vector \(\ket{a}^{\otimes N}\) satisfies all GHZ two-site cyclic
+constraints. -/
+theorem constantKet_mem_ghz_chainGroundSpace {N : ℕ} (hN : 2 ≤ N) (a : Fin 2) :
+    constantKet a N ∈ chainGroundSpace ghzTensor 2 N := by
+  rw [ghz_chainGroundSpace_two_eq_constant_span hN]
+  fin_cases a <;> exact Submodule.subset_span (by simp)
 
 end MPSTensor

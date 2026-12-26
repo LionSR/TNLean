@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Representation.InverseCompatibleCutComparison
 import TNLean.MPS.MPU.Representation.InverseCompatibleComparisonUnitarity
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Literal gates of the inverse-compatible decomposition
@@ -25,6 +31,8 @@ This covers the new-gate part of the decomposition at lines 5342–5348, not
 all pleasant properties, the truncated-chain assertion `eq:UUU`, or the full proposition.
 The actual weighted comparison is retained throughout.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix Kronecker
 open Matrix

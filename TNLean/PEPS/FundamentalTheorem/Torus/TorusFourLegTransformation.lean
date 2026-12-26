@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusNativeEdgeKernels
 import QICLean.Algebra.Matrix.MatrixReindex
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusNativeEdgeKernels
 
 /-!
 # Independent transformations of a repeated four-leg tensor
@@ -17,16 +19,16 @@ state by its power equal to the number of vertices.
 Source: arXiv:1804.04964, Applications, lines 1891–1899.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The canonical reference size of an arbitrary actual incidence.
 Supporting coordinates for arXiv:1804.04964, lines 1891–1894. -/
@@ -49,7 +51,7 @@ noncomputable def torusIncidentKernelOfFourLeg
     (Q : (i : Fin 4) → GL (Fin (torusFourLegBondDim A i)) ℂ)
     (p : TorusVertex width height) (ie : IncidentEdge (torusGraph width height) p) :
     GL (Fin (A.bondDim ie.val)) ℂ :=
-  glReindex (bondDim_incident_eq_fourLegBondDim A hU p ie).symm
+  glReindex (by exact (bondDim_incident_eq_fourLegBondDim A hU p ie).symm)
     (Q ((torusIncidentLegEquiv p).symm ie))
 
 /-- The lifted kernel has exactly the prescribed entries in canonical
@@ -126,13 +128,10 @@ private theorem prod_torusIncidentKernelOfFourLeg
 
 end TNLean.PEPS
 
-
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Absorb a common matrix on each virtual leg of a physical tensor.
 Supporting construction for arXiv:1804.04964, lines 1891–1894. -/
@@ -211,18 +210,15 @@ theorem fourLegKernelApply_eq_sum_incident
 
 end TNLean.PEPS
 
-
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The leg index of a horizontal/vertical incoming/outgoing port.
 Source convention for arXiv:1804.04964, lines 1891–1894: top, right,
 down, left have indices zero, one, two, three. -/
-private def torusDirectionPortLegIndex (r b : Bool) : Fin 4 :=
+def torusDirectionPortLegIndex (r b : Bool) : Fin 4 :=
   if r then (if b then 2 else 0) else (if b then 1 else 3)
 
 /-- Both ports of a direction have the same reference bond dimension.
@@ -240,7 +236,7 @@ noncomputable def torusFourLegKernelOnPort
     (Q : (i : Fin 4) → GL (Fin (torusFourLegBondDim A i)) ℂ) (r b : Bool) :
     GL (Fin (if r then A.bondDim (torusUpEdge 0)
       else A.bondDim (torusRightEdge 0))) ℂ :=
-  glReindex (torusFourLegBondDim_directionPortLegIndex A r b)
+  glReindex (by exact torusFourLegBondDim_directionPortLegIndex A r b)
     (Q (torusDirectionPortLegIndex r b))
 
 /-- The canonical entry formula for a reference port matrix.
@@ -401,10 +397,8 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Uniform local scaling of the actual repeated tensor has degree equal
 to the number of torus vertices. Supporting normalization for

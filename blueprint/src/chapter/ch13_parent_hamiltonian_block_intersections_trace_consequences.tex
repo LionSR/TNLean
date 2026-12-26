@@ -1,33 +1,12 @@
 
 \subsection{Trace identities for block intersections}\label{subsec:block_intersection_trace}
 
-Once the simultaneous block-word tuples span the full product algebra at a single
-length, nondegeneracy of the product trace pairing turns blockwise trace equalities
-into blockwise matrix identities $A^j_bC^j_a=D^j_bA^j_a$. In the trace-preserving
-normalization these identities place left-boundary trace decompositions in the block
-sum $\bigvee_jG_{n+2}(A^j)$ and yield the one-step block-intersection identity.
+If the block-word tuples of one length span the full product algebra, a trace
+equality between families of boundary matrices holds in each block.
 
-\begin{lemma}[Arbitrary interpolation on one block of a pair]
-    \label{lem:pair_product_span_arbitrary_first_value}
-    \lean{MPSTensor.exists_mem_span_wordTuple_eq_and_eq_zero_of_pairWordTupleSpanTop}
-    \leanok
-    \uses{def:pair_trace_separation_words}
-    Let $(A^\ell)_{\ell=1}^r$ be a finite family of tensors. Suppose that the
-    length-$S$ pair evaluations of blocks $k$ and $j$ span their product
-    matrix algebra. For every $X\in\MN{D_k}$, there is a tuple
-    $M=(M_\ell)_\ell$ in the span of the simultaneous length-$S$ word
-    evaluations such that $M_k=X$ and $M_j=0$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:pair_trace_separation_words}
-    Full pair span gives coefficients satisfying
-    $(X,0) = \sum_{|w|=S}c_w(A^k_w,A^j_w)$.
-    Setting $M_\ell=\sum_{|w|=S}c_wA^\ell_w$ for every block $\ell$ places $M$
-    in the simultaneous word-tuple span with $k$- and $j$-components
-    $X$ and $0$.
-\end{proof}
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+\end{tntensors}
 
 \begin{lemma}[Blockwise matrix equality from trace pairings]
     \label{lem:block_matrices_equal_from_trace_pairings}
@@ -37,208 +16,19 @@ sum $\bigvee_jG_{n+2}(A^j)$ and yield the one-step block-intersection identity.
     Let $A^1,\ldots,A^g$ be block tensors whose length-$m$ simultaneous word
     tuples span the product algebra. If, for every word $w$ of length $m$,
     two blockwise matrix families $X_j$ and $Y_j$ satisfy
-    $\sum_j\tr(X_jA^j_w) = \sum_j\tr(Y_jA^j_w)$,
+    \begin{tnmath}
+        \[ \sum_j\;\tn[trace]{ X_j & A^j : up[heavy]=w }
+            = \sum_j\;\tn[trace]{ Y_j & A^j : up[heavy]=w } \]
+    \end{tnmath}
     then $X_j=Y_j$ for every block $j$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:blockwise_product_word_span}
-    For every word $w$ of length $m$,
-    \begin{align}
-        \sum_j\tr\!\left((X_j-Y_j)A^j_w\right)
-         & =
-        \sum_j\tr(X_jA^j_w)
-        -
-        \sum_j\tr(Y_jA^j_w) =
-        0.
-        \notag
-    \end{align}
-    Nondegeneracy of the product trace pairing, together with the spanning
-    hypothesis, gives $X_j-Y_j=0$ for every block $j$.
-\end{proof}
-
-\begin{lemma}[Blockwise boundary compatibility from traces]
-    \label{lem:blockwise_boundary_compatibility_from_traces}
-    \lean{MPSTensor.pgvwc07_blockwise_compatibility_of_trace_decomposition}
-    \leanok
-    \uses{lem:block_matrices_equal_from_trace_pairings}
-    Let $A^1,\ldots,A^g$ be block tensors with the following common
-    word-span property: for a fixed $m$, the simultaneous tuples
-    $w \longmapsto \left(A^1_w,\ldots,A^g_w\right), \qquad |w|=m$,
-    span the full product algebra $\prod_j \MN{D_j}$. Suppose that matrices
-    $C^j_a,D^j_b\in \MN{D_j}$ satisfy, for all physical indices $a,b$ and
-    all words $w$ of length $m$,
-    \begin{align}
-        \sum_j \tr\!\left(A^j_b C^j_a A^j_w\right)
-         & =
-        \sum_j \tr\!\left(D^j_b A^j_a A^j_w\right).
-        \notag
-    \end{align}
-    Then
-    $A^j_bC^j_a = D^j_bA^j_a$
-    for every block $j$ and all $a,b$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:block_matrices_equal_from_trace_pairings}
-    For fixed $a,b$ and $\Delta_j=A^j_bC^j_a-D^j_bA^j_a$, the assumed trace
-    equality says that
-    $\sum_j \tr\!\left(\Delta_jA^j_w\right) = 0$
-    for every word $w$ of length $m$. Since the tuples
-    $(A^1_w,\ldots,A^g_w)$ span the product algebra, the product trace
-    pairing is nondegenerate and hence every $\Delta_j$ is zero.
-\end{proof}
-
-\begin{lemma}[A left-boundary summand is a ground-space vector]
-    \label{lem:left_boundary_component_mem_ground_space}
-    \lean{MPSTensor.pgvwc07LeftBoundaryComponent_mem_groundSpace}
-    \leanok
-    Let $A$ be a block tensor, and let $C_a,E\in\MD$ satisfy
-    $A_b C_a = A_bEA_a$
-    for all physical indices $a,b$. For a word
-    $\sigma=(\sigma_1,\ldots,\sigma_{n+2})$, define
-    \begin{align}
-        \alpha(\sigma)
-         & =
-        \tr\!\left(A_{\sigma_{n+2}} C_{\sigma_1}
-        A_{\sigma_2}\cdots A_{\sigma_{n+1}}\right).
-        \notag
-    \end{align}
-    Then $\alpha\in G_{n+2}(A)$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The boundary identity gives
-    \begin{align}
-        A_{\sigma_{n+2}} C_{\sigma_1}
-         & =
-        A_{\sigma_{n+2}}EA_{\sigma_1}.
-        \notag
-    \end{align}
-    Hence, by cyclicity of the trace,
-    \begin{align}
-        \alpha(\sigma)
-         & =
-        \tr\!\left(A_{\sigma_1}A_{\sigma_2}\cdots A_{\sigma_{n+2}}E\right),
-        \notag
-    \end{align}
-    which is the ground-space parametrization of $E$.
-\end{proof}
-
-\begin{lemma}[Left-boundary summands are ground-space vectors]
-    \label{lem:left_boundary_summands_mem_block_ground_spaces}
-    \lean{MPSTensor.pgvwc07_sum_leftBoundaryComponents_mem_iSup_groundSpace}
-    \leanok
-    \uses{lem:left_boundary_component_mem_ground_space}
-    Let $A^1,\ldots,A^g$ be block tensors, and let
-    $C^j_a,E^j\in\MN{D_j}$ satisfy
-    $A^j_b C^j_a = A^j_bE^jA^j_a$
-    for every block $j$ and all physical indices $a,b$. For a word
-    $\sigma=(\sigma_1,\ldots,\sigma_{n+2})$, define
-    \begin{align}
-        \alpha_j(\sigma)
-         & =
-        \tr\!\left(A^j_{\sigma_{n+2}} C^j_{\sigma_1}
-        A^j_{\sigma_2}\cdots A^j_{\sigma_{n+1}}\right).
-        \notag
-    \end{align}
-    Then
-    $\sum_j \alpha_j \in \bigvee_j G_{n+2}(A^j)$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:left_boundary_component_mem_ground_space}
-    For each $j$, the assumed boundary identity and cyclicity of the trace give
-    \begin{align}
-        \tr\!\left(A^j_{\sigma_{n+2}} C^j_{\sigma_1}
-        A^j_{\sigma_2}\cdots A^j_{\sigma_{n+1}}\right)
-         & =
-        \tr\!\left(A^j_{\sigma_1}A^j_{\sigma_2}\cdots
-        A^j_{\sigma_{n+2}}E^j\right).
-        \notag
-    \end{align}
-    Thus $\alpha_j$ is the image of $E^j$ under the parametrization of
-    $G_{n+2}(A^j)$. Hence each $\alpha_j$ lies in $G_{n+2}(A^j)$, and the
-    finite sum lies in the supremum of these subspaces.
-\end{proof}
-
-\begin{lemma}[Trace decompositions from fixed-boundary restrictions]
-    \label{lem:pgvwc07_trace_decompositions_from_block_restrictions}
-    \lean{MPSTensor.pgvwc07_trace_decompositions_of_iSup_restrictions}
-    \leanok
-    Let $A^1,\ldots,A^g$ be block tensors. If
-    $\psi\in(\C^d)^{\otimes(n+2)}$ satisfies
-    \begin{align}
-        \psi(a,-) & \in\bigvee_jG_{n+1}(A^j),
-        \notag                                \\
-        \psi(-,b) & \in\bigvee_jG_{n+1}(A^j)
-        \notag
-    \end{align}
-    for every physical index $a,b$, then there are matrices $C^j_a$ and
-    $D^j_b$ such that
-    \begin{align}
-        \psi & =\sum_j\alpha_j, \notag \\
-        \alpha_j(i_1,\ldots,i_{n+2})
-             & =
-        \tr\!\left(A^j_{i_{n+2}}C^j_{i_1}
-        A^j_{i_2}\cdots A^j_{i_{n+1}}\right), \notag
-    \end{align}
-    and, for every middle word $w$ of length $n$,
-    \begin{align}
-        \sum_j\tr\!\left(A^j_bC^j_aA^j_w\right)
-         & =
-        \sum_j\tr\!\left(D^j_bA^j_aA^j_w\right). \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Finite decompositions of the fixed-boundary vectors,
-    \begin{align}
-        \psi(a,i_2,\ldots,i_{n+2})
-         & =
-        \sum_j
-        \tr\!\left(A^j_{i_2}\cdots A^j_{i_{n+2}}C^j_a\right), \notag \\
-        \psi(i_1,\ldots,i_{n+1},b)
-         & =
-        \sum_j
-        \tr\!\left(A^j_{i_1}\cdots A^j_{i_{n+1}}D^j_b\right), \notag
-    \end{align}
-    give, for every middle word $w$,
-    \begin{align}
-        \psi(a,w,b)
-         & =
-        \sum_j\tr\!\left(A^j_wA^j_bC^j_a\right) =
-        \sum_j\tr\!\left(A^j_bC^j_aA^j_w\right), \notag
-    \end{align}
-    while the second decomposition gives
-    \begin{align}
-        \psi(a,w,b)
-         & =
-        \sum_j\tr\!\left(A^j_aA^j_wD^j_b\right) =
-        \sum_j\tr\!\left(D^j_bA^j_aA^j_w\right). \notag
-    \end{align}
-    Hence
-    \begin{align}
-        \sum_j\tr\!\left(A^j_bC^j_aA^j_w\right)
-         & =
-        \sum_j\tr\!\left(D^j_bA^j_aA^j_w\right). \notag
-    \end{align}
-    For an arbitrary word $(i_1,\ldots,i_{n+2})$, cyclicity of the trace applied
-    to the first decomposition gives
-    \begin{align}
-        \psi(i_1,\ldots,i_{n+2})
-         & =
-        \sum_j
-        \tr\!\left(A^j_{i_2}\cdots A^j_{i_{n+2}}C^j_{i_1}\right) =
-        \sum_j
-        \tr\!\left(A^j_{i_{n+2}}C^j_{i_1}
-        A^j_{i_2}\cdots A^j_{i_{n+1}}\right). \notag
-    \end{align}
+    Then $\sum_j\tr\bigl((X_j-Y_j)A^j_w\bigr)=0$ for every word $w$ of length
+    $m$. Nondegeneracy of the product trace pairing and the spanning
+    hypothesis give $X_j=Y_j$ for every $j$.
 \end{proof}
 
 \subsection{Simultaneous product spans of normalized blocks}
@@ -250,144 +40,6 @@ every larger length, and the direct-sum lemma of
 A full product span at length $n$ also makes the sum of the local spaces $G_n(A^j)$
 direct.
 
-\begin{lemma}[Unitality propagates simultaneous product spans]
-    \label{lem:unital_simultaneous_product_span_propagation}
-    \lean{MPSTensor.wordTupleSpanTop_succ_of_unital}
-    \lean{MPSTensor.wordTupleSpanTop_of_ge_of_unital}
-    \leanok
-    Suppose that the length-$q$ simultaneous products span the product algebra,
-    $\spn\{(A^1_w,\ldots,A^r_w):|w|=q\} = \prod_j\MN{D_j}$,
-    and that every block satisfies
-    $\sum_a A^j_aA^{j\,\dagger}_a=\Id$. As the
-    simultaneous-tuple form of the unital propagation in
-    \cite[lines~893--898]{PerezGarcia2007Matrix}, the simultaneous products
-    then span the product algebra at every length $n\ge q$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:block_separating_equations_from_pairwise_separation}
-    For given matrices $M_j$, representing the tuple
-    $((A^j_a)^\dagger M_j)_j$ by words of length $q$, prefixing the letter $a$,
-    and summing over $a$ gives
-    $\left(\sum_aA^j_aA^{j\,\dagger}_aM_j\right)_j =(M_j)_j$.
-    This proves the step from $q$ to $q+1$, and induction gives every $n\ge q$.
-\end{proof}
-
-\begin{lemma}[Tensor irreducibility implies transfer-map irreducibility]
-    \label{thm:irreducible_tensor_to_transfer_map}
-    \leanok
-    \uses{def:irreducible_tensor}
-    If an MPS tensor is irreducible, then its transfer map has no nontrivial
-    invariant face.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:transfer_map_irreducible_of_tensor}
-    Tensor irreducibility is the absence of a nontrivial invariant matrix
-    projection, which is precisely the corresponding irreducibility condition
-    for the transfer map.
-\end{proof}
-
-\begin{lemma}[Positive square-root gauging preserves irreducibility]
-    \label{lem:tp_gauge_preserves_irreducibility}
-    \lean{Kraus.isIrreducibleFamily_tpGauge_of_isIrreducibleMap}
-    \leanok
-    \uses{def:irreducible_tensor}
-    Let $A$ have positive bond dimension and irreducible transfer map. If
-    $\Lambda>0$, then the square-root-gauged tensor
-    $\Lambda^{1/2}A\Lambda^{-1/2}$ is irreducible.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The square-root gauge conjugates the transfer map by an invertible
-    similarity. Invariant faces therefore correspond bijectively before and
-    after gauging.
-\end{proof}
-
-\begin{lemma}[Gauge-phase equivalence is invariant under gauge replacement]
-    \label{lem:gauge_phase_equiv_transport_same_dimension}
-    \lean{MPTensor.gaugePhaseEquiv_of_gaugeEquiv_left_right}
-    \leanok
-    \uses{def:gauge_equiv,def:gauge_phase_equiv}
-    Let $A,A',B,B'$ have the same bond dimension. If $A$ is gauge equivalent
-    to $A'$, $A'$ is gauge-phase equivalent to $B'$, and $B$ is gauge
-    equivalent to $B'$, then $A$ is gauge-phase equivalent to $B$.
-\end{lemma}
-
-\begin{proof}\leanok
-    If $X,Y,Z$ are the left gauge, gauge-phase intertwiner, and right gauge,
-    respectively, then $Z^{-1}YX$ is the required intertwiner from $A$ to $B$;
-    it carries the same unit-modulus phase as $Y$.
-\end{proof}
-
-\begin{lemma}[Gauge-phase equivalence carries across two gauges]
-    \label{lem:gauge_phase_equiv_transport_left_right}
-    \lean{MPSTensor.gaugePhaseEquiv_of_gaugeEquiv_left_right_cast}
-    \leanok
-    \uses{lem:gauge_phase_equiv_transport_same_dimension,def:gauge_equiv,def:gauge_phase_equiv}
-    Gauge equivalent replacements on both sides preserve gauge-phase
-    equivalence, including after identifying equal bond dimensions.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Composing the left gauge, the gauge-phase intertwiner, and the inverse right
-    gauge produces, after carrying across the bond-dimension identification, the
-    required gauge-phase intertwiner.
-\end{proof}
-
-\begin{lemma}[Prepared-gauge simultaneous product span]
-    \label{thm:pgvwc_prepared_gauge_product_span}
-    \lean{MPSTensor.wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_dualFixedPoint}
-    \leanok
-    \uses{def:blockwise_product_word_span,def:blocks_not_gauge_phase_equiv}
-    Let $r\ge2$, and let the bond dimensions $D_1,\ldots,D_r$ be positive.
-    Suppose that every block $A^j$ is irreducible and that no two distinct
-    blocks of the same bond dimension are gauge-phase equivalent. Let $L_0>0$,
-    and suppose that $\spn\{A^j_w:|w|=L_0\}=\MN{D_j}$ for every $j$.
-    For every $j$, let $\Lambda^j$ be positive definite and satisfy
-    \begin{align}
-        \sum_a(A^j_a)^\dagger\Lambda^jA^j_a & =\Lambda^j. \notag
-    \end{align}
-    Then
-    \begin{align}
-        \spn\{(A^1_w,\ldots,A^r_w):|w|=3(r-1)(L_0+1)\}
-         & =\prod_j\MN{D_j}. \notag
-    \end{align}
-    Diagonality of $\Lambda^j$ is not needed.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:tp_gauge_equiv,thm:tp_gauge_from_adjoint_fixed,thm:irreducible_tensor_to_transfer_map,lem:tp_gauge_preserves_irreducibility,lem:gauge_phase_equiv_transport_left_right,lem:gauge_invariance_block_injective,thm:is_normal_tensor_of_is_normal_left_canonical,thm:cpsv_normal_mpv_phase_gauge,lem:bnt_direct_sum_block_separation_word_span,thm:word_tuple_span_gauge_invariance}
-    For the prepared blocks
-    \begin{align}
-        B^j_a & =(\Lambda^j)^{1/2}A^j_a(\Lambda^j)^{-1/2}, \notag
-    \end{align}
-    positive definiteness makes the transformation an invertible gauge, while
-    the dual fixed-point equation gives
-    \begin{align}
-        \sum_a(B^j_a)^\dagger B^j_a & =\Id. \notag
-    \end{align}
-    Gauge conjugation preserves irreducibility, injectivity at length $L_0$ and
-    hence at every larger length, and pairwise inequivalence up to gauge and
-    phase.
-    Thus every $B^j$ is algebraically normal and left-canonical, so
-    \begin{align}
-        O_{B^jB^j}(N) & \longrightarrow1. \notag
-    \end{align}
-    The sharp separation theorem now gives
-    \begin{align}
-        \spn\{(B^1_w,\ldots,B^r_w):|w|=3(r-1)(L_0+1)\}
-         & =\prod_j\MN{D_j}. \notag
-    \end{align}
-    Lemma~\ref{thm:word_tuple_span_gauge_invariance} carries this equality
-    back to the source representatives.
-\end{proof}
-
 \begin{lemma}[Product span makes the sum of local spaces direct]
     \label{lem:product_span_block_image_direct_sum}
     \lean{MPSTensor.groundSpace_iSupIndep_of_wordTupleSpanTop}
@@ -396,23 +48,14 @@ direct.
     Suppose
     $\spn\{(A^1_w,\ldots,A^r_w):|w|=n\} = \prod_j\MN{D_j}$.
     Then the sum of the local spaces $G_n(A^j)$ is direct: if
-    \begin{align}
-        \phi_j       & \in G_n(A^j),
-        \notag                       \\
-        \sum_j\phi_j & =0,
-        \notag
-    \end{align}
-    then $\phi_j=0$ for every $j$.
+    $\phi_j\in G_n(A^j)$ and $\sum_j\phi_j=0$, then $\phi_j=0$ for every $j$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    For $\phi_j(\sigma)=\tr(A^j_\sigma X_j)$, evaluating
-    $\sum_j\phi_j=0$ on each word $w$ of length $n$ gives
-    $\sum_j\tr(A^j_wX_j)=0$.
-    Since $\tr(A^j_wX_j)=\tr(X_jA^j_w)$, the product-span equation gives, for
-    every $(M_1,\ldots,M_r)\in\prod_j\MN{D_j}$,
-    $\sum_j\tr(X_jM_j)=0$.
+    Write $\phi_j(\sigma)=\tr(A^j_\sigma X_j)$. Then
+    $\sum_j\tr(X_jA^j_w)=0$ on each word $w$ of length $n$, and by the product
+    span $\sum_j\tr(X_jM_j)=0$ for every $(M_1,\ldots,M_r)\in\prod_j\MN{D_j}$.
     Taking only the $j$-th component nonzero and using nondegeneracy of the
     trace pairing yields $X_j=0$ and hence $\phi_j=0$.
 \end{proof}
@@ -421,25 +64,18 @@ direct.
     \label{lem:sum_evalWord_mul_conjTranspose_evalWord}
     \lean{MPSTensor.sum_evalWord_mul_conjTranspose_evalWord}
     \leanok
-
-    If $\sum_a A_aA_a^\dagger=\Id$, then, for every length $M$,
-    $\sum_\rho A_\rho A_\rho^\dagger = \Id$,
-    where $\rho$ ranges over all words of length $M$.
+    For every length $M$,
+    \begin{tnmath}
+        \[ \tn{ A & ) \\ \bar A & } = \tn{ ) } \qquad\Longrightarrow\qquad
+            \tn{ A & \cdots & A & ) \\ \bar A & \cdots & \bar A & \\ M : brace, below \on (1,2)..(3,2) } = \tn{ ) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-
-    The case $M=0$ is the identity matrix. For the induction step, writing a
-    word of length $M+1$ as $a\rho$ with $A_{a\rho}=A_aA_\rho$ gives
-    \begin{align}
-        \sum_{a,\rho} A_aA_\rho A_\rho^\dagger A_a^\dagger
-         & =
-        \sum_a A_a
-        \left(\sum_\rho A_\rho A_\rho^\dagger\right)
-        A_a^\dagger =
-        \sum_a A_aA_a^\dagger =
-        \Id.
-        \notag
-    \end{align}
+    The case $M=0$ is the identity matrix. For the induction step, let the
+    thick leg be the last $M$ of $M+1$ sites:
+    \begin{tnmath}
+        \[ \tn{ A : up=none, down & A : down[heavy] & ) \\ \bar A & \bar A : up[heavy] & } = \tn{ A & ) \\ \bar A & } = \tn{ ) } \]
+    \end{tnmath}
 \end{proof}

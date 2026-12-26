@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Equivalence.Equivalence
+module
+
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
 import TNLean.MPS.MPU.Index.GeneralIndexContinuity
-import TNLean.MPS.MPU.Index.RepresentativeIndex
 import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 
 /-!
 # Equivalent matrix product unitaries have equal index
@@ -36,6 +40,8 @@ tensor in canonical form it is the source index of Definition `def:index`
 * `MPOTensor.not_equivalent_of_index_ne`: tensors with different indices are
   not equivalent, the source's formulation.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

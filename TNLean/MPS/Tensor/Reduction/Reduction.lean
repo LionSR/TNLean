@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
-import QICLean.Algebra.Matrix.ComplexOfRing
-import TNLean.MPS.Tensor.Defs
+module
+
+public import QICLean.Algebra.Matrix.ComplexOfRing
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
 import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.Tactic.Attr
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # Rectangular reductions of matrix product state tensors
@@ -17,12 +21,13 @@ Molnár--Ge--Schuch--Cirac, arXiv:1706.07329v2, Proposition 20, is separate from
 the definition below.
 -/
 
+@[expose] public section
+
 universe u v₁ v₂
 
 /-- A positive power of an element of a nonunital subalgebra lies in it. -/
 theorem NonUnitalSubalgebra.pow_mem_of_pos
     {R A : Type*} [CommSemiring R] [Semiring A] [Module R A]
-    [IsScalarTower R A A] [SMulCommClass R A A]
     (S : NonUnitalSubalgebra R A) {x : A} (hx : x ∈ S)
     {N : ℕ} (hN : 0 < N) : x ^ N ∈ S := by
   cases N with
@@ -63,10 +68,6 @@ theorem mul_eq_one (h : IsReduction B A V W) : V * W = 1 := h.1
 /-- A reduction intertwines every word, including the empty word. -/
 theorem evalWord (h : IsReduction B A V W) (w : List α) :
     V * Kraus.evalWord B w * W = Kraus.evalWord A w := h.2 w
-
-/-- The empty-word instance of the intertwining equation. -/
-theorem evalWord_nil (h : IsReduction B A V W) :
-    V * Kraus.evalWord B [] * W = Kraus.evalWord A [] := h.2 []
 
 /-- Scaling both tensors by the same scalar preserves a rectangular reduction. -/
 theorem smul (h : IsReduction B A V W) (c : ℂ) :

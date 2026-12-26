@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.LinearAlgebra.LinearIndependent.Defs
+module
+
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # PEPS definitions on finite simple graphs
@@ -24,6 +25,8 @@ edge/incident-edge index types are subtypes over adjacency and are used in
 finite sums/products. Keeping adjacency decidable at module scope makes
 instance synthesis for `Fintype` predictable.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -76,10 +79,9 @@ map from the free `ℂ`-vector space on virtual configurations into the physical
 space `ℂ^d`, that map has trivial kernel iff the family `A.component v` is
 linearly independent.
 
-Note: the earlier `Function.Injective (A.component v)` formulation is *strictly
-weaker* and admits counterexamples to the former global-scalar uniqueness
-claim for PEPS gauges (see issues #594 and #762). Linear independence is the
-correct notion here. -/
+The condition `Function.Injective (A.component v)`, distinct physical vectors for
+distinct virtual configurations, is strictly weaker, and under it the gauge of a PEPS
+need not be unique up to a scalar. -/
 def IsVertexInjective (A : Tensor G d) : Prop :=
   ∀ v : V, LinearIndependent ℂ (A.component v)
 

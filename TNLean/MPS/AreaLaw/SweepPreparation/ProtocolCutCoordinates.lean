@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
+public import TNLean.Network.DependentBond.WholeGroupContraction
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
 import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
-import TNLean.Network.DependentBond.WholeGroupContraction
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Original-site cuts of the actual terminal physical coordinates
@@ -55,6 +56,8 @@ Source: the one-dimensional note, Part II, proof of Theorem B,
 part2b_mps_protocol.tex, lines 605–615. The constructor is the existing
 open-boundary rank theorem associated with Part IIa, prop:VC, lines 39–62.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 

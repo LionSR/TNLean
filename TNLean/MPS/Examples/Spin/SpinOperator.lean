@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Spin chains: site operators, the exchange interaction and the total spin
@@ -32,6 +34,8 @@ these with their spin operators.
   window \(i,i+1\) turns \(\mathbf S_i\cdot\mathbf S_{i+1}\) into the exchange of a
   two-site chain
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix Finset

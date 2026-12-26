@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedInitialScale
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedInitialScale
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankLog
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankScale
 
 /-!
 # The uniform fourth-root logarithmic rank comparison
@@ -14,6 +19,8 @@ scale. The selected operators and degrees remain those of `AccuracyWindow`.
 
 Source: AKLV, arXiv:1301.1162v1, lines 1503--1517.
 -/
+
+@[expose] public section
 
 open Real
 
@@ -397,12 +404,13 @@ theorem aklvAccuracyRankBound_log_le_lvv_separated {A g rho : ℝ}
 printed cubic dependence on the logarithm of the local dimension.  The comparison constant
 depends explicitly on the chosen lower gap bound; it is therefore compatible with, and does
 not weaken, `aklv_gap_logarithm_not_uniformly_absorbable` below. -/
-theorem aklv_cubic_cost_of_fixed_gap {g₀ g : ℝ} (hg₀ : 0 < g₀) (hg₀one : g₀ ≤ 1)
-    (hg₀g : g₀ ≤ g) (hg : 0 < g) (hg1 : g ≤ 1) (q : ℕ) (hq : 2 ≤ q) :
+theorem aklv_cubic_cost_of_fixed_gap {g₀ g : ℝ} (hg₀ : 0 < g₀)
+    (hg₀g : g₀ ≤ g) (hg1 : g ≤ 1) (q : ℕ) (hq : 2 ≤ q) :
     let u := 1 + log (q : ℝ) + log (1 / g)
     let C := ((1 + 1 / log 2) * (1 + log (1 / g₀))) ^ 3
     u ^ 3 / g ≤ C * log (q : ℝ) ^ 3 / g := by
   intro u C
+  have hg : 0 < g := hg₀.trans_le hg₀g
   have hlog2 : 0 < log (2 : ℝ) := log_pos (by norm_num)
   have hlogq : log (2 : ℝ) ≤ log (q : ℝ) :=
     log_le_log (by norm_num) (by exact_mod_cast hq)
@@ -419,7 +427,7 @@ theorem aklv_cubic_cost_of_fixed_gap {g₀ g : ℝ} (hg₀ : 0 < g₀) (hg₀one
       1 + log (q : ℝ) ≤ log (q : ℝ) / log 2 + log (q : ℝ) :=
         by simpa [add_comm] using add_le_add_right hone (log (q : ℝ))
       _ = (1 + 1 / log 2) * log (q : ℝ) := by ring
-  have hw₀ : 0 ≤ log (1 / g₀) := log_nonneg ((one_le_div hg₀).mpr hg₀one)
+  have hw₀ : 0 ≤ log (1 / g₀) := log_nonneg ((one_le_div hg₀).mpr (hg₀g.trans hg1))
   have hinv : 1 / g ≤ 1 / g₀ := one_div_le_one_div_of_le hg₀ hg₀g
   have hw : log (1 / g) ≤ log (1 / g₀) :=
     log_le_log (by positivity) hinv

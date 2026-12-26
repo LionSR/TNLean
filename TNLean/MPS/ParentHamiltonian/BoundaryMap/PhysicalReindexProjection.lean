@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
@@ -16,6 +19,8 @@ tensor, and conjugates the corresponding orthogonal parent projections.
 These identities apply at every window length, including the two-site
 supports used in Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, Section 5.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.Frobenius
 

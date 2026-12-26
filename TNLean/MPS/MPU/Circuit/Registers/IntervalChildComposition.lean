@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import Mathlib.Data.Fin.Tuple.Embedding
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.Circuit.Model.CleanWorkspace
-import Mathlib.Data.Fin.Tuple.Embedding
-import Mathlib.Logic.Equiv.Set
-import Mathlib.Logic.Equiv.Fintype
 
 /-!
 # Columns of two disjoint interval implementations
@@ -24,6 +24,8 @@ products reduce to Kronecker products.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped Kronecker

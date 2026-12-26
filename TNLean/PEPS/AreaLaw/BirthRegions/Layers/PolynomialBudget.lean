@@ -3,11 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.Normed.Group.InfiniteSum
-import Mathlib.Topology.Algebra.InfiniteSum.Order
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
 
 /-!
 # Polynomially weighted dyadic decay
@@ -29,6 +27,8 @@ of an actual mark.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Filter Topology
 
@@ -102,7 +102,7 @@ theorem summable_polynomial_dyadic_decay (p : ℝ) :
 weighted sparse-belt decay. It is one plus the value of a convergent series of
 explicit terms, and depends only on `p` and the fixed geometric exponent `δ₀`.
 Auxiliary to the explicit constant of Theorem 1.1
-(`docs/notes/arealaw2d_explicit_constant.tex`, row 41).
+(`gapped-2d-notes/arealaw2d_explicit_constant.tex`, row 41).
 Source: Section 11, `geometry:total-repairs`, lines 668–692. -/
 noncomputable def polynomialDyadicBudget (p : ℝ) : ℝ :=
   1 + ∑' k : ℕ, ((k : ℝ) + 1) ^ p *

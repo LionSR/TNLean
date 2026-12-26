@@ -3,38 +3,40 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.ControlledZ.ControlledZ
-import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
-import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
-import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeHamiltonianConjugation
-import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
-import TNLean.MPS.Examples.ControlledZ.ControlledZExtendedFamily
-import TNLean.MPS.Examples.ControlledZ.ControlledZGauging
-import TNLean.MPS.Examples.ControlledZ.ControlledZNotOnSiteObstruction
-import TNLean.MPS.Examples.ControlledZ.ControlledZPhaseSeparation
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsConversePath
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsEndpoints
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
-import TNLean.MPS.Examples.ControlledZ.ControlledZSymmetricCircuit
-import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZ
+public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
+public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
+public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeHamiltonianConjugation
+public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
+public import TNLean.MPS.Examples.ControlledZ.ControlledZExtendedFamily
+public import TNLean.MPS.Examples.ControlledZ.ControlledZGauging
+public import TNLean.MPS.Examples.ControlledZ.ControlledZNotOnSiteObstruction
+public import TNLean.MPS.Examples.ControlledZ.ControlledZPhaseSeparation
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsConversePath
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsEndpoints
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSymmetricCircuit
+public import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
 
 /-!
 # Controlled-Z matrix product unitaries
 
 Two matrix product unitaries built from controlled-`Z` gates. The next-nearest-neighbour tensor
-of Example 4.9 of the matrix-product-unitary chapter of the lecture notes
-(`docs/lecture-notes/mpu/MPU.tex`), with bond index `(α₁, α₂) ∈ {0,1}²`, generates on every ring
+of Example 4.9 of the matrix-product-unitary chapter of the lecture notes,
+with bond index `(α₁, α₂) ∈ {0,1}²`, generates on every ring
 the diagonal operator `∏_n (-1)^{i_{n-2} i_n}`; it is not simple, its blocking of two sites is
 simple, and all four cut ranks equal `4`. The nearest-neighbour symmetry `U = ∏_j CZ_{j,j+1}` of
 FBC25 (arXiv:2502.20257, subsection `sec:CZ`, lines 3794–3968) is a bond-two tensor squaring to
 the identity, a nonanomalous representation of `ℤ₂`; the modules verify the defect identities
 `eq:Z2_def`, the Gauss law of the gauged tensor, and the split-index factorization of lines
 3970–4209, on whose bond `U` and `∏_j Z_j` are implemented by anticommuting matrices. This
-nontrivial projective class labels the symmetry-protected phase (arXiv:2404.15883) along gapped
-paths of exact matrix product ground states; the restriction to such paths is recorded in
-`docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
+nontrivial projective class labels the symmetry-protected phase (arXiv:2404.15883): no finite-depth
+circuit of symmetric gates joins the state to a symmetric product state. For phases defined by
+gapped Hamiltonian paths see `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 
 ## General theorems instantiated
 

@@ -3,7 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Sites.Support
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOSourceRange
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # A soft-truncation MPO whose bond does not grow with the scale
@@ -27,6 +35,8 @@ estimate in place of the false printed one; no computational running time is ass
 See `docs/paper-gaps/alvv16_cluster_approximation.tex`.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
@@ -38,7 +48,7 @@ lines 1262–1268. -/
 theorem softHeat_base_le_sqrt_two_mul_div {m t : ℝ} (hm : 0 ≤ m) (ht : 0 < t)
     (hscale : m < Real.log 2 / 2 * t) :
     2 * (Real.exp (m / t) - 1) ≤ 2 * Real.sqrt 2 * (m / t) := by
-  set x := m / t with hxdef
+  set x := m / t
   have hx0 : 0 ≤ x := div_nonneg hm ht.le
   have hx : x ≤ Real.log 2 / 2 := ((div_lt_iff₀ ht).mpr hscale).le
   have he : Real.exp x ≤ Real.sqrt 2 := by
@@ -122,7 +132,6 @@ theorem softClusterOrder_le_scaleFree {N m : ℕ} {t xi : ℝ} (hm : 0 < m)
       nlinarith only [hxi, hxi2, hB, hs2, hM]
     have h4 : 2 * max 1 ((N : ℝ) ^ 2) * (2 : ℝ) ^ (m + 1) ≤
         2 * max 1 ((N : ℝ) ^ 2) * (2 : ℝ) ^ (m + 1) * (2 * Real.sqrt 2 * m) := by
-      have : 0 ≤ 2 * max 1 ((N : ℝ) ^ 2) * (2 : ℝ) ^ (m + 1) := by positivity
       nlinarith only [hxi, hxi2, hB, hs2, hM, hk, h2, h3]
     linarith only [hxi2, h3, h4]
   refine ⟨hc0, hE0, ?_⟩

@@ -82,19 +82,6 @@ $e^{i(A+B)t}=U(t)e^{iAt}$ with $A=M_L+M_R$ and $B=M_B$.
     \cite[lines 891--897]{Hastings2007AreaLaw}).
 \end{definition}
 
-\begin{lemma}[The Gaussian average is a contraction]
-    \label{thm:hastings_interaction_average_norm}
-    \lean{Matrix.norm_interactionAverage_le}
-    \leanok
-    \uses{def:hastings_interaction_average}
-    If $A=A^\dagger$ and $B=B^\dagger$, then $\|P_B\|\leq1$ for every $h\ge0$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_interaction_picture}
-    By Lemma~\ref{thm:hastings_interaction_picture}, $\|U(t)\|=1$, and
-    $\gamma_h(\R)=1$.
-\end{proof}
-
 \begin{lemma}[Moving the cut-off past the boundary evolution]
     \label{thm:hastings_interaction_average_last}
     \lean{Matrix.norm_interactionAverage_mul_sub_le,

@@ -3,14 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.Rat.BigOperators
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.Matrix.Mul
 import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Ring.Rat
+import Mathlib.Data.Rat.BigOperators
+import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # A positive Markov matrix with a nonzero nilpotent remainder
@@ -26,6 +25,8 @@ These matrix identities alone do not assert a counterexample to the source's
 physical ground-space projection estimate. That requires a separate construction
 of the tensor and its physical projections.
 -/
+
+@[expose] public section
 
 namespace MPSTensor.FNWDimensionConstant
 

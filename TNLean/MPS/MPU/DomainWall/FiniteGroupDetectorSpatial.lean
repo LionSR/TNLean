@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Defs
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Algebra.Group.Basic
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorPhase
-import Mathlib.Tactic.Group
 
 /-!
 # Spatial factors of the chronological finite-group detector
@@ -23,6 +27,8 @@ state is a hypothesis. The local conjugation relation is explicit. Tensoring
 these factors and realizing the interval family by retained two-site gates are
 separate constructions.
 -/
+
+@[expose] public section
 
 namespace MPOTensor.FiniteGroupDetector
 
@@ -105,7 +111,6 @@ private theorem spatialEndpointWord_left (u w : Γ) {m k : ℕ}
     trans ((List.range m).map fun r ↦
       if r + 1 = k then w * u else if r + 1 < k then u else 1).prod
     · refine congrArg List.prod (List.map_congr_left fun r hr ↦ ?_)
-      have hrm := List.mem_range.mp hr
       exact intervalSiteFactor_of_le_right u w _ _ _ (by omega)
     · simpa [Nat.ne_of_gt hk0, hkm] using prod_range_spike u (w * u) m k
   have hb : ((List.range m).map fun r ↦

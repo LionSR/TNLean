@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
-import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-import QICLean.Kraus.PrimitiveFixedPoint.Basic
+module
+
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Local observable insertions in the MPS transfer map
@@ -25,6 +29,8 @@ The identities below identify the virtual insertion with the physical
 boundary-map compression. Norm compression onto the full physical ground
 space additionally uses the inverse-Gram estimates, developed separately.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped BigOperators Matrix Topology Matrix.Norms.Operator
@@ -62,7 +68,7 @@ omit [DecidableEq α] in
 converges to its scalar local expectation times the limiting transfer projection.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 2649--2675. -/
 theorem _root_.TNLean.MPS.ParentHamiltonian.physicalObservableTransfer_sandwich_tendsto
-    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
+   {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ}
     (hℓ : Tendsto ℓ f atTop) (hr : Tendsto r f atTop) :
@@ -245,4 +251,3 @@ theorem _root_.TNLean.MPS.ParentHamiltonian.groundSpaceMapES_bulkObservable_comp
   simpa only [adjoint_groundSpaceMapES_bulkObservable_groundSpaceMapES] using hreshaped
 
 end Kraus.HasComplementaryFixedPointGap
-

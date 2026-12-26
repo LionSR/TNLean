@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
 
 /-!
 # The actual completed and pre-charge terminal family
@@ -15,6 +17,8 @@ preserve the actual histories, conditional choices, and band order.
 Source: OpenAI area-law manuscript, `08-scanner.tex`, lines 83–154 and
 416–451, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -35,6 +39,15 @@ def terminalPartition (S : CollarScan V I) (H : ℕ) :
   fun j g ↦ match j with
     | Sum.inl ⟨_, h⟩ => S.state h g
     | Sum.inr ⟨_, h⟩ => S.oldChargeState h g
+
+/-- Every member of the family is a status of each band, after at most `H` fills. -/
+theorem terminalPartition_status (S : CollarScan V I) (H : ℕ)
+    (j : terminalFamily S.K S.m S.M H) :
+    ∃ t ≤ H, ∃ offset : Fin S.K → Fin S.m,
+      ∀ g, S.IsBandStatus g (offset g) t (terminalPartition S H j g) :=
+  match j with
+  | Sum.inl ⟨s, h⟩ => ⟨s, Nat.le_of_lt_succ s.isLt, h.1, S.isBandStatus_state h⟩
+  | Sum.inr ⟨s, h⟩ => ⟨s + 1, s.isLt, h.1, S.isBandStatus_oldChargeState h⟩
 
 /-- A charge appends its actual choice to the completed history.
 Source: `08-scanner.tex`, lines 145–154 and 416–451, adc7f124. -/

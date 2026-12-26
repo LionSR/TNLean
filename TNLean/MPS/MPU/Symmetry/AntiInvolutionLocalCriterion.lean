@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalGateCertificate
-import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
-import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
+module
+
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalGateCertificate
+public import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
 import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.MPU.Simple.SourceFactorContraction
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Unified local criterion for time reversal and transposition
@@ -25,6 +32,8 @@ canonical-form-II tensor at even standard-form lengths; see
 Source: arXiv:1703.09188, `PropChiral` (lines 1201--1252) and
 `prop:local-char-transposition` (lines 1258--1288).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

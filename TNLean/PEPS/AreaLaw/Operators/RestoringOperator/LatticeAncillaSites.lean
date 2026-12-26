@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaTransport
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
 import QICLean.ManyBody.Entropy.SumSitesProduct
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # The physical sites enlarged by two copies of the target
@@ -47,6 +47,8 @@ physical configuration and two configurations of `X`, and identifies there:
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Kronecker
@@ -308,45 +310,25 @@ theorem mutualInformation_ancillaCopy_eq {X Y : Finset ↥Λ} (hXY : Disjoint X 
       funext v
       simp only [hσ, ancillaSwapFun]
       split_ifs <;> rfl
-    have h2 : (fun b => c ((ancillaSwap X).symm (Sum.inr b))) ∘ Sum.inl =
-        c ∘ Sum.inr ∘ Sum.inl := rfl
-    have h3 : (fun b => c ((ancillaSwap X).symm (Sum.inr b))) ∘ Sum.inr =
-        fun x : ↥X => c (Sum.inl x.val) := rfl
-    rw [h1, h2, h3]
-    have h4 : (restoringSplit q X Y hXY (c ∘ Sum.inl)).1.1 = fun x : ↥X => c (Sum.inl x.val) :=
-      rfl
-    rw [h4]
-    ring
+    rw [h1]
+    exact mul_comm (_ : ℂ) _
+  have hX' (v : ↥Λ) : (∃ x ∈ X', x.val = v) ↔ ∃ h : v ∈ X, ⟨v, h⟩ ∈ X' :=
+    ⟨fun ⟨x, hx, h⟩ ↦ h ▸ ⟨x.property, hx⟩, fun ⟨_, hx⟩ ↦ ⟨_, hx, rfl⟩⟩
   have hcopy : (ancillaCopyRegion X').map (ancillaSwap X).toEmbedding =
       (X'.map (Function.Embedding.subtype _)).disjSum ∅ := by
     ext x
     rw [Finset.mem_map_equiv, hσ]
     rcases x with v | y | y
-    · by_cases hv : v ∈ X
-      · simp only [ancillaSwapFun, hv, dite_true, ancillaCopyRegion, Finset.inr_mem_disjSum,
-          Finset.inl_mem_disjSum, Finset.mem_map, Function.Embedding.coe_subtype]
-        constructor
-        · intro h
-          exact ⟨_, h, rfl⟩
-        · rintro ⟨x, hx, rfl⟩
-          exact hx
-      · simp only [ancillaSwapFun, hv, dite_false, ancillaCopyRegion, Finset.inl_mem_disjSum,
-          Finset.notMem_empty, false_iff, Finset.mem_map, Function.Embedding.coe_subtype,
-          not_exists, not_and]
-        exact fun x _ hx => hv (hx ▸ x.property)
-    · simp [ancillaSwapFun, ancillaCopyRegion]
-    · simp [ancillaSwapFun, ancillaCopyRegion]
+    · by_cases hv : v ∈ X <;>
+        simp [ancillaSwapFun, ancillaCopyRegion, hv, -Subtype.exists, hX' v]
+    all_goals simp [ancillaSwapFun, ancillaCopyRegion]
   have hphys : (ancillaPhysicalRegion X J).map (ancillaSwap X).toEmbedding = J.disjSum ∅ := by
+    have hJ' : ∀ v ∈ X, v ∉ J := fun v hv h ↦ Finset.disjoint_left.mp hJ h hv
     ext x
     rw [Finset.mem_map_equiv, hσ]
     rcases x with v | y | y
-    · by_cases hv : v ∈ X
-      · have hvJ : v ∉ J := fun h => Finset.disjoint_left.mp hJ h hv
-        simp [ancillaSwapFun, ancillaPhysicalRegion, hv, hvJ]
-      · simp [ancillaSwapFun, ancillaPhysicalRegion, hv]
-    · simp [ancillaSwapFun, ancillaPhysicalRegion]
-    · have hyJ : (y : ↥Λ) ∉ J := fun h => Finset.disjoint_left.mp hJ h y.property
-      simp [ancillaSwapFun, ancillaPhysicalRegion, hyJ]
+    · by_cases hv : v ∈ X <;> simp [ancillaSwapFun, ancillaPhysicalRegion, hv, hJ']
+    all_goals simp [ancillaSwapFun, ancillaPhysicalRegion, hJ']
   rw [hvec, ManyBody.regionMutualInformation_relabel
     ((ancillaCopyRegion X').map (ancillaSwap X).toEmbedding)
     ((ancillaPhysicalRegion X J).map (ancillaSwap X).toEmbedding) _ _ (ancillaSwap X).symm

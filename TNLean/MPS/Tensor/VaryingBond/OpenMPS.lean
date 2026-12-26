@@ -3,14 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.Channel.Schmidt.Rank
-import QICLean.ManyBody.Sites.CutMatrix
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+module
+
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+import QICLean.Analysis.Norm.UnitNormalizationDistance
 
 /-!
 # Open-boundary matrix product states on a chain
@@ -37,9 +35,11 @@ and those of the remaining sites as columns; its rank is the Schmidt rank across
 ## References
 
 * TNLean note, *A one-dimensional area law and matrix product state approximation from a
-  global gap* (`docs/notes/one_dimensional_note`), Section 7, Theorem B and
+  global gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Section 7, Theorem B and
   Proposition 7.1 (sequential truncation).
 -/
+
+@[expose] public section
 
 open Matrix
 open ManyBody (interval mem_interval)
@@ -157,5 +157,20 @@ theorem IsOpenMPS.smul {L q D : ℕ} {ψ : (Fin L → Fin q) → ℂ}
   refine ⟨A, c * a, hA, fun x ↦ ?_⟩
   change c * ψ x = _
   rw [hψ x, mul_assoc]
+
+/-- A matrix product state within `ε / 2 ≤ 1 / 2` of a unit vector can be normalized; the unit
+vector obtained has the same bond dimension and distance at most `ε`. -/
+theorem IsOpenMPS.exists_norm_eq_one {L q D : ℕ} {ψ Φ : EuclideanSpace ℂ (Fin L → Fin q)}
+    (hΦ : IsOpenMPS L q D fun x ↦ Φ x) (hψ : ‖ψ‖ = 1) {ε : ℝ} (hε : ε ≤ 1)
+    (h : ‖ψ - Φ‖ ≤ ε / 2) :
+    ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧ IsOpenMPS L q D (fun x ↦ χ x) ∧
+      ‖χ - ψ‖ ≤ ε := by
+  have h0 : Φ ≠ 0 := fun h0 ↦ by
+    rw [h0, sub_zero, hψ] at h
+    linarith
+  refine ⟨(‖Φ‖ : ℂ)⁻¹ • Φ, norm_smul_inv_norm (𝕜 := ℂ) h0, hΦ.smul _,
+    (norm_inv_norm_smul_sub_le_two_mul hψ h0).trans ?_⟩
+  rw [norm_sub_rev]
+  linarith
 
 end TNLean.MPS.AreaLaw

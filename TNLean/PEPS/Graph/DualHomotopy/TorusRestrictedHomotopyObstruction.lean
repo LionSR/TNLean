@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualWinding
 import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
-import Mathlib.GroupTheory.Perm.Basic
 
 /-!
 # Nonabelian obstructions and uniform displacement criterion for restricted dual homotopy
@@ -28,13 +30,17 @@ flux insertions or an assertion about physical reduced density.
 See `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
 
+@[expose] public section
+
 namespace TNLean.PEPS
 
 variable {width height : ℕ} {G : Type*} [Group G]
 local notation "X" => TorusVertex width height
 local instance restrictedObstructionQuiver : Quiver X := torusDualQuiver width height
 
-private def basedSeamStep (c : X) (u v : G) {a b : X} : TorusDualStep a b → G
+/-- The group element of a step of the dual lattice: `u` and `v` on the two seams through `c`, and
+one elsewhere. -/
+def basedSeamStep (c : X) (u v : G) {a b : X} : TorusDualStep a b → G
   | .east x _ => if x + 1 = c.1 then u else 1
   | .west x _ => (if x + 1 = c.1 then u else 1)⁻¹
   | .north _ y => if y + 1 = c.2 then v else 1

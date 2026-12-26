@@ -3,10 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 
 /-!
 # Volume-independent bounds for finitely many physical changes
@@ -19,15 +18,11 @@ These are the bounded-boundary changes used in the open endpoint argument
 of arXiv:2203.12563, Section 5, lines 1690–1692.
 -/
 
+@[expose] public section
+
 namespace MPSTensor
 
 open ContinuousLinearMap
-
-/-- A cached instance: `LinearMap.toContinuousLinearMap` below otherwise repeats a slow search
-for this instance at every use. -/
-local instance continuousSMul_euclideanSpace {ι : Type*} [Finite ι] :
-    ContinuousSMul ℂ (EuclideanSpace ℂ ι) :=
-  have := Fintype.ofFinite ι; inferInstance
 
 variable {I S : Type*} [Fintype I] [Fintype S]
 

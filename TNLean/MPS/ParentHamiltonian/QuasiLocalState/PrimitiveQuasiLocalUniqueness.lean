@@ -3,15 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
+public import TNLean.QCA.State.StateSpace
 import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-import QICLean.Analysis.Projection.MatrixStarProjection
-import TNLean.QCA.State.StateSpace
-import TNLean.QCA.QuasiLocal.QuasiLocalInterval
-import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
+import Mathlib.Analysis.CStarAlgebra.Hom
 import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Uniqueness of the state supported in primitive MPS ground spaces
@@ -49,12 +50,15 @@ recorded in docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex
 Classification of the full multiblock ground-state face is a separate assertion.
 -/
 
+@[expose] public section
+
 section
 
 open Filter
 open scoped Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder Topology
 
 open SpinChain
+open SpinSystem (quasiLocalObservable_localInclusion)
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
@@ -71,6 +75,17 @@ theorem isStarProjection_groundSpaceProjectionMatrix (A : MPTensor α (Fin D)) (
     IsStarProjection (groundSpaceProjectionMatrix A N) :=
   ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
       _).symm.toLinearMap).isStarProjection_starProjectionMatrix
+
+/-- The complementary ground-space projection annihilates exactly the ground space. -/
+theorem toEuclideanLin_one_sub_groundSpaceProjectionMatrix_eq_zero_iff
+    (B : MPTensor α (Fin D)) (N : ℕ)
+    (v : EuclideanSpace ℂ (Fin N → α)) :
+    Matrix.toEuclideanLin (1 - groundSpaceProjectionMatrix B N) v = 0 ↔
+      v ∈ (groundSpace B N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap := by
+  change Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ)
+    (1 - groundSpaceProjectionMatrix B N) v = 0 ↔ _
+  rw [map_sub, map_one, groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply, sub_apply,
+    one_apply_eq_self, sub_eq_zero, eq_comm, Submodule.starProjection_eq_self_iff]
 
 variable [Nonempty α]
 
@@ -104,6 +119,36 @@ noncomputable def intervalStateFunctional
     (X : Matrix (Fin N → α) (Fin N → α) ℂ) :
     intervalStateFunctional φ hpos a N X = φ (quasiLocalIntervalObservable α a N X) := rfl
 
+/-- The interval expectation is bounded by the matrix operator norm. -/
+theorem norm_quasiLocalState_interval_le
+    (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α)
+    (a : ℤ) {N : ℕ} (X : Matrix (Fin N → α) (Fin N → α) ℂ) :
+    ‖φ (quasiLocalIntervalObservable α a N X)‖ ≤
+      ‖Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ) X‖ := by
+  refine (φ.le_opNorm _).trans_eq ?_
+  rw [hφ.1, one_mul, norm_quasiLocalIntervalObservable]
+  exact NonUnitalStarAlgHom.norm_map CStarMatrix.ofMatrixStarAlgEquiv
+    (EquivLike.injective _) X
+
+/-- Support in a projection bounds an expectation error by the compressed operator defect. -/
+theorem norm_quasiLocalState_interval_sub_le_projection_compression
+    (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α)
+    (a : ℤ) {N : ℕ} (p X Y : Matrix (Fin N → α) (Fin N → α) ℂ)
+    (hp : IsStarProjection p) (hφp : φ (quasiLocalIntervalObservable α a N p) = 1) :
+    ‖φ (quasiLocalIntervalObservable α a N X) -
+      φ (quasiLocalIntervalObservable α a N Y)‖ ≤
+      ‖Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ) (p * X * p - Y)‖ := by
+  let f := intervalStateFunctional φ hφ.2.2 a N
+  have hf : f p = f 1 := by simpa [f, hφ.2.1] using hφp
+  have heq : φ (quasiLocalIntervalObservable α a N (p * X * p - Y)) =
+      φ (quasiLocalIntervalObservable α a N X) -
+        φ (quasiLocalIntervalObservable α a N Y) := by
+    change f (p * X * p - Y) = f X - f Y
+    rw [map_sub, PositiveLinearMap.apply_projection_compression_eq f p X
+      hp.isSelfAdjoint.star_eq hp.isIdempotentElem hf]
+  rw [← heq]
+  exact norm_quasiLocalState_interval_le φ hφ a (p * X * p - Y)
+
 /-- A state supported in an interval projection differs from a scalar by at
 most the norm of the corresponding compressed scalar defect. This estimate
 requires no translation invariance. -/
@@ -114,23 +159,8 @@ theorem norm_quasiLocalState_interval_sub_scalar_le_projection_compression
     (c : ℂ) :
     ‖φ (quasiLocalIntervalObservable α a N X) - c‖ ≤
       ‖Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ) (p * X * p - c • p)‖ := by
-  let f := intervalStateFunctional φ hφ.2.2 a N
-  have hf : f p = f 1 := by
-    change φ (quasiLocalIntervalObservable α a N p) =
-      φ (quasiLocalIntervalObservable α a N 1)
-    rw [map_one, hφp, hφ.2.1]
-  have heq : φ (quasiLocalIntervalObservable α a N (p * X * p - c • p)) =
-      φ (quasiLocalIntervalObservable α a N X) - c := by
-    change f (p * X * p - c • p) = f X - c
-    rw [map_sub, map_smul,
-      PositiveLinearMap.apply_projection_compression_eq f p X hp.isSelfAdjoint.star_eq
-        hp.isIdempotentElem hf, (show f p = 1 from hφp), smul_eq_mul, mul_one]
-  rw [← heq]
-  refine (φ.le_opNorm _).trans_eq ?_
-  rw [hφ.1, one_mul, norm_quasiLocalIntervalObservable]
-  exact NonUnitalStarAlgHom.norm_map
-    CStarMatrix.ofMatrixStarAlgEquiv (EquivLike.injective _)
-      (p * X * p - c • p)
+  simpa only [map_smul, hφp, smul_eq_mul, mul_one] using
+    norm_quasiLocalState_interval_sub_le_projection_compression φ hφ a p X (c • p) hp hφp
 
 end MPSTensor
 
@@ -217,6 +247,24 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ}
 
+/-- The state generated by `A` has expectation one on the interval support projection of every
+tensor whose local spaces contain those of `A`. Source: Nachtergaele,
+arXiv:cond-mat/9410110, Theorem 1.1 and equations (3.1)--(3.2b). -/
+theorem quasiLocalExpectation_groundSpaceProjection_eq_one_of_le {E : ℕ}
+    (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E)) (hTP : ∑ i, (A i)ᴴ * A i = 1)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
+    (hfix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0) (a : ℤ) (N : ℕ)
+    (hle : groundSpace A N ≤ groundSpace B N) :
+    quasiLocalExpectation A hTP hρ hfix htr
+      (quasiLocalIntervalObservable α a N (groundSpaceProjectionMatrix B N)) = 1 := by
+  have hzero := quasiLocalExpectation_interval_eq_zero_of_map_groundSpace_le_ker
+    A hTP hρ hfix htr a (1 - groundSpaceProjectionMatrix B N) fun v hv =>
+      (toEuclideanLin_one_sub_groundSpaceProjectionMatrix_eq_zero_iff B N v).mpr
+        (Submodule.map_mono hle hv)
+  rw [map_sub, map_one, map_sub,
+    (quasiLocalExpectation_isState A hTP hρ hfix htr).2.1] at hzero
+  exact (sub_eq_zero.mp hzero).symm
+
 /-- Every interval support projection has expectation one in the constructed
 state. Primitivity is not required. Source: Nachtergaele,
 arXiv:cond-mat/9410110, Theorem 1.1 and equations (3.1)--(3.2b). -/
@@ -226,20 +274,8 @@ theorem quasiLocalExpectation_groundSpaceProjection_eq_one
     (hfix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     (a : ℤ) (N : ℕ) :
     quasiLocalExpectation A hTP hρ hfix htr
-      (quasiLocalIntervalObservable α a N (groundSpaceProjectionMatrix A N)) = 1 := by
-  have hX : ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ LinearMap.ker
-      (Matrix.toEuclideanLin (1 - groundSpaceProjectionMatrix A N)) := by
-    intro v hv
-    change Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ)
-      (1 - groundSpaceProjectionMatrix A N) v = 0
-    rw [map_sub, map_one]
-    simp only [groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply,
-      sub_apply, one_apply_eq_self, Submodule.starProjection_eq_self_iff.mpr hv, sub_self]
-  have hzero := quasiLocalExpectation_interval_eq_zero_of_map_groundSpace_le_ker
-    A hTP hρ hfix htr a (1 - groundSpaceProjectionMatrix A N) hX
-  rw [map_sub, map_one, map_sub,
-    (quasiLocalExpectation_isState A hTP hρ hfix htr).2.1] at hzero
-  exact (sub_eq_zero.mp hzero).symm
+      (quasiLocalIntervalObservable α a N (groundSpaceProjectionMatrix A N)) = 1 :=
+  quasiLocalExpectation_groundSpaceProjection_eq_one_of_le A A hTP hρ hfix htr a N le_rfl
 
 /-- A trace-preserving primitive tensor with a faithful invariant matrix
 determines a pure state of the quasi-local algebra. Extremality is taken

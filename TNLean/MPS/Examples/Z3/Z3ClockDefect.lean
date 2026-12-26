@@ -3,10 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Z3.Z3ClockTensor
-import TNLean.MPS.Operator.Product.DirectSum
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO
+module
+
+public import TNLean.MPS.Examples.Z3.Z3ClockTensor
+public import TNLean.MPS.Operator.Product.DirectSum
+import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 /-!
 # Non-anomalous `ℤ₃` clock symmetry: the condensation defect and its length-dependent fusion
@@ -71,6 +72,8 @@ stacked square were first recorded in `Notes/OpenProblemsTN/checks/asym_z3_anoma
 §0 and §3.5, and checked over `ℤ[ω]` by `Notes/OpenProblemsTN/checks/asym_z3_anomalous_verify.py`;
 they are verification records, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

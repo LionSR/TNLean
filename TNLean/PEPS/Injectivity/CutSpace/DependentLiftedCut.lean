@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+module
+
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import TNLean.Network.DependentBond.DependentBondCut
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
+import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
 # Lifted regional contractions with dependent alphabets
@@ -19,6 +24,8 @@ for the local range statement or its consequence for covering regions.
 
 Source: SCP10, arXiv:1001.3807, Theorem 5.4.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

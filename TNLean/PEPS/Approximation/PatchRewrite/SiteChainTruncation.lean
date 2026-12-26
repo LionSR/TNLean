@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.PatchRewrite.SiteChainNetwork
 import TNLean.Network.DependentBond.GroupTruncation
-import TNLean.PEPS.Approximation.PatchRewrite.SiteChainNetwork
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Dimension-free truncation of chains of rank-one site operators
@@ -39,6 +42,8 @@ Source text: `openai/math` at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `build/sections/05-frames.tex`. The statements and proofs here are formalized independently from
 the manuscript; no upstream Lean proof text was reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Matrix.Norms.L2Operator

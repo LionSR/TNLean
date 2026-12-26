@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Injectivity
+module
+
+public import TNLean.MPS.Tensor.Physical.TensorProduct
+public import Mathlib.RingTheory.MatrixAlgebra
 import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
-import TNLean.MPS.Tensor.Physical.TensorProduct
 
 /-!
 # Homogeneous word spans of independent tensor products
@@ -39,6 +41,8 @@ arXiv:1606.00608, equation `II_CF1`, lines 214--245.
 * Cirac--Pérez-García--Schuch--Verstraete, *Matrix Product Density Operators:
   Renormalization Fixed Points and Boundary Theories*, arXiv:1606.00608.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

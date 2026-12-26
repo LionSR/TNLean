@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Basic
-import TNLean.MPS.AreaLaw.ViableSet.SuccessiveTrimming
-import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.SuccessiveTrimming
+public import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
 import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.Channel.Schmidt.Trimming
 import QICLean.Analysis.Projection.PhaseError
 
 /-!
@@ -25,6 +24,8 @@ The operation is the bond-trimming step of Landau, Vazirani and Vidick, arXiv:13
 `(48 L)² r`, using the corrected single-cut estimate. The correction is recorded at
 <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace Kronecker
@@ -277,9 +278,7 @@ theorem bondTrimSet_witness_with_reserve [DecidableEq β] (hi : i ≤ L)
     rw [P.symm.norm_map, norm_rightApply_eq_of_isometry W hW]
     exact (norm_leftColumnwiseSchmidtTrim_le hi m u).trans_eq hu
   have hφv : 1 - 2 * (1 / 12 + 1 / 48) ≤ ‖⟪φ, v⟫_ℂ‖ :=
-    one_sub_two_mul_add_le_norm_inner hφ hv hΓ
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by rwa [norm_inner_symm]) (by rwa [norm_inner_symm])
+    one_sub_two_mul_add_le_norm_inner hφ hv hΓ (by rwa [norm_inner_symm]) (by rwa [norm_inner_symm])
   have herr := norm_inner_sub_leftColumnwiseSchmidtTrim_rightApply_le hi m u W hW v D hvrank
   rw [hu, hv, mul_one, mul_one] at herr
   have hbudget : (i - 1 : ℕ) * √((D : ℝ) / (m + 1)) ≤ 1 / 48 :=
@@ -303,8 +302,6 @@ theorem bondTrimSet_witness_with_reserve [DecidableEq β] (hi : i ≤ L)
       norm_inner_symm v w, le_div_iff₀ hw0]
     linarith only [hi, hw, hφv, herr, hbudget, htri]
   have hΓz : 7 / 12 ≤ ‖⟪Γ, z⟫_ℂ‖ := by
-    have ha1 : ‖⟪Γ, v⟫_ℂ‖ ≤ 1 := by
-      simpa only [hΓ, hv, mul_one] using norm_inner_le_norm (𝕜 := ℂ) Γ v
     have hb1 : ‖⟪z, v⟫_ℂ‖ ≤ 1 := by
       simpa only [hz, hv, mul_one] using norm_inner_le_norm (𝕜 := ℂ) z v
     have ha : 1 - ‖⟪Γ, v⟫_ℂ‖ ^ 2 ≤ 1 / 24 := by

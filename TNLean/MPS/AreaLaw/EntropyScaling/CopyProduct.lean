@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.TensorProduct.CyclicInsertion
+public import QICLean.Channel.Dilation.ChronologicalGarbage
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 import TNLean.MPS.Tensor.OpenMPS.ProductReplacement
 import QICLean.Algebra.Matrix.RankOneFactorization
-import QICLean.Analysis.TensorProduct.CyclicInsertion
 import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
 
 /-!
@@ -24,6 +28,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.IsOpenMPS.exists_unit_copy_product_overlap_ge`: MPS bond bounds for factors of
   a block product.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 

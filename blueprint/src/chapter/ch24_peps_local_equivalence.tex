@@ -1,13 +1,17 @@
+\begin{tntensors}
+    \tndeclare{\widehat A,\widehat B}{state, gray, wide=2}
+    \tndeclare{U}{gate, red}
+\end{tntensors}
+
 \begin{definition}[Normalized pure-state coefficient matrix]%
     \label{def:peps_normalized_pure_cut_matrix}
     \lean{TNLean.PEPS.normalizedPureCutMatrix}
     \leanok
     For a coefficient matrix $M$ of a pure state on
     $\mathcal H_R\otimes\mathcal H_S$, define
-    \begin{align}
+    \begin{align*}
         \widehat M & =\bigl(\operatorname{tr}(MM^\dagger)\bigr)^{-1/2}M.
-        \label{eq:peps_normalized_pure_cut}
-    \end{align}
+    \end{align*}
     The inverse is taken to be zero when $M=0$. For nonzero $M$,
     $\widehat M$ represents a normalized pure state.
 \end{definition}
@@ -27,11 +31,13 @@
         \label{eq:peps_pure_cut_reduced}
     \end{align}
     If the reduced densities on $R$ agree, there exists a unitary $U$
-    on $\mathcal H_S$ such that $\widehat B=\widehat A U^{\mathsf T}$.
-    Thus, in the finite-dimensional step of
+    on $\mathcal H_S$ such that $\widehat B=\widehat A U^{\mathsf T}$, that is, for the pure states
+    \begin{tnmath}
+        \[ \tn{ \widehat B : up_1=R, up_2=S & } = \tn[up={R,S}]{ | & U \\ \widehat A & }\,. \]
+    \end{tnmath}
+    This is the finite-dimensional step of
     \cite[Theorem~6.7 and Corollary~6.8]{Schuch2010PEPS} (local source
-    lines 1995--2025), the corresponding pure states differ by the unitary $U$
-    on $S$.
+    lines 1995--2025).
 \end{lemma}
 
 \begin{proof}\leanok
@@ -41,40 +47,4 @@
     $\widehat B^\dagger$. The isometry between their ranges extends
     to a unitary $V$ on $\mathcal H_S$. Taking adjoints gives
     $\widehat B=\widehat A V^\dagger$, so $U=(V^\dagger)^{\mathsf T}$ suffices.
-\end{proof}
-
-\begin{lemma}[Local equivalence of coherent physical torus closures]%
-    \label{thm:peps_torus_physical_local_equivalence}
-    \lean{TNLean.PEPS.IsGIsometric.torusPhysicalCut_local_equivalence_of_isSimplyConnected_and_winding}
-    \leanok
-    \uses{thm:peps_torus_physical_cut_density,def:peps_normalized_pure_cut_matrix}
-    Assume the geometric winding hypotheses of
-    \ref{thm:peps_torus_physical_cut_density}. Let $A$ and $B$ be the
-    physical coefficient matrices of any two nonzero coherent
-    superpositions of commuting torus closures. Every operator $O$ on
-    the physical region $R$ has the same normalized expectation in
-    the two states:
-    \begin{align}
-        \operatorname{tr}(O\widehat B\widehat B^\dagger)
-         & =\operatorname{tr}(O\widehat A\widehat A^\dagger).
-        \label{eq:peps_torus_local_expectation}
-    \end{align}
-    There also exists a unitary $U$ on the complementary physical
-    factor such that $\widehat B=\widehat A U^{\mathsf T}$.
-    This auxiliary statement has the fixed complementary winding
-    loops as explicit hypotheses. It does not assert the width-one
-    stripe construction of \cite[Theorem~6.7]{Schuch2010PEPS}.
-    Lemma~\ref{thm:peps_torus_simply_connected_boundary_loops}
-    derives the exterior walks for the simply connected regions
-    on tori with periods at least three.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_torus_physical_cut_density,thm:peps_pure_cut_local_equivalence}
-    The common physical reduced density of
-    \ref{thm:peps_torus_physical_cut_density} gives
-    $\widehat A\widehat A^\dagger=\widehat B\widehat B^\dagger$.
-    Multiplying by $O$ and taking traces proves
-    (\ref{eq:peps_torus_local_expectation}), and applying
-    Lemma~\ref{thm:peps_pure_cut_local_equivalence} yields the complementary unitary.
 \end{proof}

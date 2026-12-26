@@ -3,12 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
 import QICLean.Probability.Measure.FiniteProductSectionProbability
-import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 import QICLean.Analysis.Parameter.ViableRefinementParameters
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # Iterated factor-`D` sample-improve-trim macro-rounds for degenerate ground spaces
@@ -43,6 +47,8 @@ schedule of ALVV, arXiv:1602.08828v2, proof of Theorem 6.1 (`t:alg1`, lines 1801
 `c + 1` fresh factor-`D` sample-improve-trim rounds using `power = 1` soft-`Generate` MPOs; see
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open MeasureTheory
@@ -170,12 +176,6 @@ end MacroScheduleAndLoop
 
 section FactorDSamplingAndMacroStep
 
-private lemma real_log_le_half {y : ℝ} (hy : 0 < y) : Real.log y ≤ y / 2 := by
-  have h1 := Real.log_le_sub_one_of_pos (half_pos hy)
-  rw [Real.log_div hy.ne' (by norm_num : (2 : ℝ) ≠ 0)] at h1
-  have hlog2 : Real.log 2 ≤ 1 := by linarith only [Real.log_two_lt_d9]
-  linarith only [h1, hlog2]
-
 /-- **Factor-`D` sampling failure exponent bound.** For `2 ≤ D`, `1 ≤ r`, `1 ≤ s ≤ sCur`, and
 `1 ≤ Q ≤ D² sCur`, the Lemma `l:rs` failure expression is bounded by
 `exp (12 r log D + 2 r log sCur - sCur / 16)`; at the uniform sample size
@@ -189,104 +189,36 @@ theorem viable_factorD_sampling_failure_le_exp {D r sCur Q : ℕ} {beta' : ℝ}
     (if Q ≤ sCur then 0 else
       (1 + 2 / Real.sqrt ((1 - (1 / 4 : ℝ)) * (sCur : ℝ) / (8 * Q))) ^ (2 * r) * (Q : ℝ) *
         Real.exp (-(sCur / 16 : ℝ))) ≤ beta' := by
-  let A : ℝ := 1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')
-  let s := Nat.ceil (4096 * (r : ℝ) * A)
-  have hDR : (2 : ℝ) ≤ D := by exact_mod_cast hD
+  set A : ℝ := 1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')
   have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have hD0 : (0 : ℝ) < D := by linarith only [hDR]
   have hr0 : (0 : ℝ) < r := by linarith only [hrR]
   have hlogr : 0 ≤ Real.log (r : ℝ) := Real.log_nonneg hrR
-  have hlogD : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by linarith only [hDR])
+  have hlogD : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ D))
   have hlogb : 0 ≤ Real.log (1 / beta') := Real.log_nonneg ((one_le_div hbeta').2 hbeta'1)
-  have hA1 : 1 ≤ A := by dsimp only [A]; linarith only [hlogr, hlogD, hlogb]
   have hs_lo : 4096 * (r : ℝ) * A ≤ (sCur : ℝ) :=
     (Nat.le_ceil _).trans (by exact_mod_cast hsCur)
-  have hsCur1 : (1 : ℝ) ≤ sCur := by nlinarith only [hrR, hA1, hs_lo]
-  have hsCur0 : (0 : ℝ) < sCur := by linarith only [hsCur1]
+  have hrA : (r : ℝ) ≤ r * A :=
+    le_mul_of_one_le_right hr0.le (by linarith only [hlogr, hlogD, hlogb])
+  have hsCur1 : 1 ≤ sCur := by
+    exact_mod_cast (show (1 : ℝ) ≤ sCur by linarith only [hrR, hrA, hs_lo])
   by_cases hfull : Q ≤ sCur
   · rw [ite_eq_left hfull]; exact hbeta'.le
-  · rw [ite_eq_right hfull]
-    have hQ1 : 1 ≤ Q := by omega
-    have hQR : (1 : ℝ) ≤ Q := by exact_mod_cast hQ1
-    have hQ0 : (0 : ℝ) < Q := by linarith only [hQR]
-    set x : ℝ := (1 - (1 / 4 : ℝ)) * (sCur : ℝ) / (8 * Q)
-    have hx_lo : 3 / (32 * (D : ℝ) ^ 2) ≤ x := by
-      dsimp only [x]
-      rw [div_le_div_iff₀ (by positivity) (by positivity)]
-      have hdimR : (Q : ℝ) ≤ (D : ℝ) ^ 2 * (sCur : ℝ) := by exact_mod_cast hdim
-      linarith only [hdimR]
-    have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx_lo
-    have hsqrt_x : 1 / (4 * (D : ℝ)) ≤ Real.sqrt x := by
-      refine Real.le_sqrt_of_sq_le (le_trans ?_ hx_lo)
-      rw [div_pow, one_pow, mul_pow, div_le_div_iff₀ (by positivity) (by positivity)]
-      nlinarith only [pow_nonneg hD0.le 2]
-    have h2div : 2 / Real.sqrt x ≤ 8 * (D : ℝ) := by
-      rw [div_le_iff₀ (Real.sqrt_pos.mpr hx0)]
-      have := mul_le_mul_of_nonneg_left hsqrt_x (by positivity : 0 ≤ 8 * (D : ℝ))
-      have hsimp : 8 * (D : ℝ) * (1 / (4 * (D : ℝ))) = 2 := by field_simp [hD0.ne']; norm_num
-      linarith only [this, hsimp]
-    set base : ℝ := 1 + 2 / Real.sqrt x
-    have hbase_pos : 0 < base := by dsimp only [base]; positivity
-    have hbase_le : base ≤ 16 * (D : ℝ) := by dsimp only [base]; linarith only [h2div, hDR]
-    have hlog2D : Real.log 2 ≤ Real.log (D : ℝ) := Real.log_le_log (by norm_num) hDR
-    have hlog_base : Real.log base ≤ 5 * Real.log (D : ℝ) := by
-      have h1 := Real.log_le_log hbase_pos hbase_le
-      rw [Real.log_mul (by norm_num) hD0.ne',
-        show Real.log (16 : ℝ) = 4 * Real.log 2 by
-          rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]; norm_num] at h1
-      linarith only [h1, hlog2D]
-    have hlogQ : Real.log (Q : ℝ) ≤ 2 * Real.log (D : ℝ) + Real.log (sCur : ℝ) := by
-      have hdimR : (Q : ℝ) ≤ (D : ℝ) ^ 2 * (sCur : ℝ) := by exact_mod_cast hdim
-      have h1 := Real.log_le_log hQ0 hdimR
-      rw [Real.log_mul (pow_ne_zero 2 hD0.ne') hsCur0.ne', Real.log_pow] at h1
-      push_cast at h1; exact h1
-    have hlogsCur_pos : 0 ≤ Real.log (sCur : ℝ) := Real.log_nonneg hsCur1
-    have hpoly : (2 * (r : ℝ)) * Real.log base + Real.log (Q : ℝ) ≤
-        12 * (r : ℝ) * Real.log (D : ℝ) + 2 * (r : ℝ) * Real.log (sCur : ℝ) := by
-      have h1 := mul_le_mul_of_nonneg_left hlog_base (by positivity : 0 ≤ 2 * (r : ℝ))
-      nlinarith only [h1, hlogQ, hrR, hlogD, hlogsCur_pos]
-    have hlogD_term : 12 * (r : ℝ) * Real.log (D : ℝ) ≤ (sCur : ℝ) / 64 := by
-      have hDA : Real.log (D : ℝ) ≤ A := by dsimp only [A]; linarith only [hlogr, hlogb]
-      nlinarith only [hs_lo, hDA, hrR]
-    have hlogs_term : 2 * (r : ℝ) * Real.log (sCur : ℝ) ≤ (sCur : ℝ) / 32 := by
-      have hsplit : Real.log (sCur : ℝ) =
-          Real.log (64 * (r : ℝ)) + Real.log ((sCur : ℝ) / (64 * (r : ℝ))) := by
-        rw [← Real.log_mul (by positivity) (by positivity)]
-        congr 1; field_simp [hr0.ne']
-      have hlog64 : Real.log (64 : ℝ) ≤ 6 := by
-        rw [show (64 : ℝ) = 2 ^ 6 by norm_num, Real.log_pow]
-        have := Real.log_two_lt_d9; push_cast; linarith only [this]
-      have hlog64r : Real.log (64 * (r : ℝ)) ≤ 6 + Real.log (r : ℝ) := by
-        rw [Real.log_mul (by norm_num) hr0.ne']; linarith only [hlog64]
-      have hhalf := real_log_le_half (show 0 < (sCur : ℝ) / (64 * (r : ℝ)) by positivity)
-      have h1 : 2 * (r : ℝ) * Real.log (sCur : ℝ) ≤
-          2 * (r : ℝ) * (6 + Real.log (r : ℝ)) + (sCur : ℝ) / 64 := by
-        have hmul := mul_le_mul_of_nonneg_left (by linarith only [hsplit, hlog64r, hhalf] :
-          Real.log (sCur : ℝ) ≤ 6 + Real.log (r : ℝ) + (sCur : ℝ) / (64 * (r : ℝ)) / 2)
-          (by positivity : 0 ≤ 2 * (r : ℝ))
-        have hcancel : 2 * (r : ℝ) * ((sCur : ℝ) / (64 * (r : ℝ)) / 2) = (sCur : ℝ) / 64 := by
-          field_simp [hr0.ne']
-        linarith only [hmul, hcancel]
-      have h2 : 2 * (r : ℝ) * (6 + Real.log (r : ℝ)) ≤ (sCur : ℝ) / 64 := by
-        have h6r : 6 + Real.log (r : ℝ) ≤ 6 * A := by
-          dsimp only [A]; linarith only [hlogr, hlogD, hlogb]
-        nlinarith only [hs_lo, h6r, hrR]
-      linarith only [h1, h2]
-    have hterm_exp : base ^ (2 * r) * (Q : ℝ) * Real.exp (-(sCur / 16 : ℝ)) ≤
-        Real.exp (-((sCur : ℝ) / 64)) := by
-      apply (Real.log_le_iff_le_exp (by positivity)).mp
-      rw [Real.log_mul (by positivity) (Real.exp_ne_zero _),
-        Real.log_mul (pow_ne_zero _ hbase_pos.ne') hQ0.ne', Real.log_pow, Real.log_exp]
-      push_cast
-      linarith only [hpoly, hlogD_term, hlogs_term]
-    have htail : Real.exp (-((sCur : ℝ) / 64)) ≤ beta' := by
-      have hle : Real.log (1 / beta') ≤ (sCur : ℝ) / 64 := by
-        have hbA : Real.log (1 / beta') ≤ A := by dsimp only [A]; linarith only [hlogr, hlogD]
-        nlinarith only [hs_lo, hbA, hrR, hA1]
-      calc Real.exp (-((sCur : ℝ) / 64)) ≤ Real.exp (-Real.log (1 / beta')) :=
-            Real.exp_le_exp.mpr (by linarith only [hle])
-        _ = beta' := by rw [one_div, Real.log_inv, neg_neg, Real.exp_log hbeta']
-    exact hterm_exp.trans htail
+  rw [ite_eq_right hfull]
+  refine (Real.viable_node_sampling_failure_le_exp hD hr hsCur1 (by omega)
+    (hdim.trans (Nat.mul_le_mul (Nat.pow_le_pow_right (by omega) (by norm_num))
+      (Nat.le_self_pow (by norm_num) _)))).trans ?_
+  have hsplit := Real.log_le_sub_one_of_pos (show 0 < (sCur : ℝ) / (512 * r) by positivity)
+  rw [Real.log_div (by positivity) (by positivity), Real.log_mul (by norm_num) hr0.ne'] at hsplit
+  have h512 : Real.log 512 ≤ 7 := by
+    rw [show (512 : ℝ) = 2 ^ 9 by norm_num, Real.log_pow]
+    have := Real.log_two_lt_d9; push_cast; linarith only [this]
+  have hcancel : (r : ℝ) * ((sCur : ℝ) / (512 * r)) = sCur / 512 := by field_simp
+  have hbA : Real.log (1 / beta') ≤ A := by linarith only [hlogr, hlogD]
+  calc Real.exp (32 * r * Real.log D + 12 * r * Real.log sCur - sCur / 16)
+      ≤ Real.exp (-Real.log (1 / beta')) := by
+        gcongr
+        nlinarith only [hs_lo, hsplit, h512, hcancel, hrR, hlogr, hlogD, hlogb, hbA]
+    _ = beta' := by rw [one_div, Real.log_inv, neg_neg, Real.exp_log hbeta']
 
 /-- **Factor-`D` canonical Haar sampling failure bound (`Q ≤ D² sCur`, `sCur ≥ s`).** -/
 theorem rankUnitaryHaar_not_isViable_factorD_sample_le {L q p r D rDim sCur : ℕ} {beta' : ℝ}
@@ -539,7 +471,6 @@ theorem softLDTree_count_ge_pow_twenty {q : ℕ} {w etaLD : ℝ}
       _ ≤ (4 * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell)) :=
           Nat.le_mul_of_pos_left _ (by omega)
   have h1 : 1 ≤ (4 * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell)) := by
-    have : 1 ≤ 20 ^ 20 := by decide
     omega
   exact hDc.trans (by rw [sq]; exact Nat.le_mul_of_pos_right _ (by omega))
 
@@ -555,26 +486,24 @@ private lemma add_two_le_pow_twenty (m : ℕ) (hm : 1 ≤ m) : m + 2 ≤ 20 ^ m 
       omega
 
 /-- **Macro-round union-bound absorption `(c + 1) * β' ≤ β`.**
-When `20 ^ 20 ≤ D`, `1 ≤ r`, `0 < β < 1`, and `log (1 / β) ≤ 2 (L + 2)` (in particular for
-`β = 1 / L²` at `L ≥ 2`), splitting the per-node budget into `β' = β / (L + r + 10)` ensures
-`c + 1 = Nat.clog D s + 1 ≤ L + r + 10`, hence `(c + 1) * β' ≤ β`. -/
-theorem clog_add_one_mul_sub_beta_le {L r D : ℕ} {beta : ℝ}
-    (hD : 20 ^ 20 ≤ D) (hr : 1 ≤ r) (hbeta : 0 < beta) (hbeta1 : beta < 1)
-    (hlogb : Real.log (1 / beta) ≤ 2 * ((L : ℝ) + 2)) :
-    let beta' := beta / ((L : ℝ) + (r : ℝ) + 10)
+When `20 ^ 20 ≤ D`, `1 ≤ r`, `0 < β < 1`, `r + 10 ≤ M` and `log (1 / β) ≤ 2 M` (in particular for
+`β = 1 / L ^ (m + 1)` and `M = m (L + r + 10)` at `m ≥ 1`), splitting the per-node budget into
+`β' = β / M` ensures `c + 1 = Nat.clog D s + 1 ≤ M`, hence `(c + 1) * β' ≤ β`. -/
+theorem clog_add_one_mul_sub_beta_le {M r D : ℕ} {beta : ℝ}
+    (hD : 20 ^ 20 ≤ D) (hr : 1 ≤ r) (hM : r + 10 ≤ M) (hbeta : 0 < beta) (hbeta1 : beta < 1)
+    (hlogb : Real.log (1 / beta) ≤ 2 * (M : ℝ)) :
+    let beta' := beta / (M : ℝ)
     let s := Nat.ceil (4096 * (r : ℝ) *
       (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')))
     let c := Nat.clog D s
-    0 < beta' ∧ beta' < 1 ∧ c + 1 ≤ L + r + 10 ∧
+    0 < beta' ∧ beta' < 1 ∧ c + 1 ≤ M ∧
       ((c + 1 : ℕ) : ℝ) * beta' ≤ beta ∧
       ((c + 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta' ≤ ENNReal.ofReal beta := by
   intro beta' s c
-  have hden_pos : (0 : ℝ) < (L : ℝ) + (r : ℝ) + 10 := by positivity
+  have hM1 : (1 : ℝ) < M := by exact_mod_cast (show 1 < M by omega)
+  have hden_pos : (0 : ℝ) < M := one_pos.trans hM1
   have hbeta'0 : 0 < beta' := div_pos hbeta hden_pos
-  have hbeta'1 : beta' < 1 := by
-    have hL0 : (0 : ℝ) ≤ L := Nat.cast_nonneg L
-    have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg r
-    exact (div_lt_one hden_pos).mpr (by linarith only [hbeta1, hL0, hr0])
+  have hbeta'1 : beta' < 1 := (div_lt_one hden_pos).mpr (hbeta1.trans hM1)
   have hD2 : 2 ≤ D := (by decide : 2 ≤ 20 ^ 20).trans hD
   have hs_ub := (Real.viable_node_uniform_sampling_size hD2 hr hbeta'0 hbeta'1.le).2.1
   change (s : ℝ) ≤ 4097 * (r : ℝ) *
@@ -585,54 +514,51 @@ theorem clog_add_one_mul_sub_beta_le {L r D : ℕ} {beta : ℝ}
   have hlogD_le : Real.log (D : ℝ) ≤ (D : ℝ) := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < D by exact_mod_cast (by omega : 0 < D))
     linarith only [this]
-  have hlogb'_le : Real.log (1 / beta') ≤ 2 * ((L : ℝ) + 2) + ((L : ℝ) + (r : ℝ) + 10) := by
-    have heq : 1 / beta' = (1 / beta) * ((L : ℝ) + (r : ℝ) + 10) := by
+  have hlogb'_le : Real.log (1 / beta') ≤ 3 * (M : ℝ) := by
+    have heq : 1 / beta' = (1 / beta) * (M : ℝ) := by
       dsimp only [beta']; rw [one_div_div, div_eq_mul_one_div, mul_comm]
     rw [heq, Real.log_mul (by positivity) hden_pos.ne']
     have hlogden := Real.log_le_sub_one_of_pos hden_pos
     linarith only [hlogb, hlogden]
-  set M : ℕ := L + r + 10
-  have hM11 : 11 ≤ M := by omega
-  have hMR : (M : ℝ) = (L : ℝ) + (r : ℝ) + 10 := by dsimp only [M]; push_cast; ring
-  have hs_le_nat : s ≤ 4097 * 4 * M ^ 2 * D := by
+  have hrM10 : (r : ℝ) + 10 ≤ M := by exact_mod_cast hM
+  have hs_le_nat : s ≤ 4097 * 5 * M ^ 2 * D := by
     have hinner : 1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta') ≤
-        4 * (M : ℝ) * (D : ℝ) := by
+        5 * (M : ℝ) * (D : ℝ) := by
       have hDR1 : (1 : ℝ) ≤ D := by exact_mod_cast (by omega : 1 ≤ D)
       have hMR1 : (1 : ℝ) ≤ M := by exact_mod_cast (by omega : 1 ≤ M)
       have hsum : 1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta') ≤
-          3 * (M : ℝ) + (D : ℝ) := by
-        linarith only [hlogr_le, hlogD_le, hlogb'_le, hMR, Nat.cast_nonneg (α := ℝ) L,
-          Nat.cast_nonneg (α := ℝ) r]
+          4 * (M : ℝ) + (D : ℝ) := by
+        linarith only [hlogr_le, hlogD_le, hlogb'_le, hrM10]
       nlinarith only [hsum, hDR1, hMR1]
     have hrM : (r : ℝ) ≤ (M : ℝ) := by exact_mod_cast (show r ≤ M by omega)
-    have hR : (s : ℝ) ≤ ((4097 * 4 * M ^ 2 * D : ℕ) : ℝ) := by
+    have hR : (s : ℝ) ≤ ((4097 * 5 * M ^ 2 * D : ℕ) : ℝ) := by
       push_cast
-      calc (s : ℝ) ≤ 4097 * (r : ℝ) * (4 * (M : ℝ) * (D : ℝ)) :=
+      calc (s : ℝ) ≤ 4097 * (r : ℝ) * (5 * (M : ℝ) * (D : ℝ)) :=
             hs_ub.trans (mul_le_mul_of_nonneg_left hinner (by positivity))
-        _ ≤ 4097 * (M : ℝ) * (4 * (M : ℝ) * (D : ℝ)) := by gcongr
-        _ = 16388 * (M : ℝ) ^ 2 * (D : ℝ) := by ring
+        _ ≤ 4097 * (M : ℝ) * (5 * (M : ℝ) * (D : ℝ)) := by gcongr
+        _ = 20485 * (M : ℝ) ^ 2 * (D : ℝ) := by ring
     exact_mod_cast hR
-  have hs_le_pow : s ≤ D ^ (L + r + 9) := by
-    have hm1 : 1 ≤ L + r + 8 := by omega
-    have hM_le : M ≤ 20 ^ (L + r + 8) := by
-      have := add_two_le_pow_twenty (L + r + 8) hm1
-      dsimp only [M]; omega
-    have h4097 : 4097 * 4 ≤ 20 ^ 4 := by decide
-    have hbig : 4097 * 4 * M ^ 2 ≤ D ^ (L + r + 8) := by
-      calc 4097 * 4 * M ^ 2 ≤ 20 ^ 4 * (20 ^ (L + r + 8)) ^ 2 :=
+  have hs_le_pow : s ≤ D ^ (M - 1) := by
+    have hm1 : 1 ≤ M - 2 := by omega
+    have hM_le : M ≤ 20 ^ (M - 2) := by
+      have := add_two_le_pow_twenty (M - 2) hm1
+      omega
+    have h4097 : 4097 * 5 ≤ 20 ^ 4 := by decide
+    have hbig : 4097 * 5 * M ^ 2 ≤ D ^ (M - 2) := by
+      calc 4097 * 5 * M ^ 2 ≤ 20 ^ 4 * (20 ^ (M - 2)) ^ 2 :=
             Nat.mul_le_mul h4097 (Nat.pow_le_pow_left hM_le 2)
-        _ = 20 ^ (4 + 2 * (L + r + 8)) := by rw [← pow_mul, ← pow_add, mul_comm (L + r + 8) 2]
-        _ ≤ 20 ^ (20 * (L + r + 8)) := Nat.pow_le_pow_right (by decide) (by omega)
-        _ = (20 ^ 20) ^ (L + r + 8) := by rw [pow_mul]
-        _ ≤ D ^ (L + r + 8) := Nat.pow_le_pow_left hD _
-    calc s ≤ 4097 * 4 * M ^ 2 * D := hs_le_nat
-      _ ≤ D ^ (L + r + 8) * D := Nat.mul_le_mul_right D hbig
-      _ = D ^ (L + r + 9) := (pow_succ D (L + r + 8)).symm
-  have hc_le : c + 1 ≤ L + r + 10 := by
-    have hc9 : c ≤ L + r + 9 := (Nat.clog_le_iff_le_pow (by omega : 1 < D)).mpr hs_le_pow
+        _ = 20 ^ (4 + 2 * (M - 2)) := by rw [← pow_mul, ← pow_add, mul_comm (M - 2) 2]
+        _ ≤ 20 ^ (20 * (M - 2)) := Nat.pow_le_pow_right (by decide) (by omega)
+        _ = (20 ^ 20) ^ (M - 2) := by rw [pow_mul]
+        _ ≤ D ^ (M - 2) := Nat.pow_le_pow_left hD _
+    calc s ≤ 4097 * 5 * M ^ 2 * D := hs_le_nat
+      _ ≤ D ^ (M - 2) * D := Nat.mul_le_mul_right D hbig
+      _ = D ^ (M - 1) := by rw [← pow_succ]; congr 1; omega
+  have hc_le : c + 1 ≤ M := by
+    have hc9 : c ≤ M - 1 := (Nat.clog_le_iff_le_pow (by omega : 1 < D)).mpr hs_le_pow
     omega
   have hmulR : ((c + 1 : ℕ) : ℝ) * beta' ≤ beta := by
-    have hle : ((c + 1 : ℕ) : ℝ) ≤ (L : ℝ) + (r : ℝ) + 10 := by exact_mod_cast hc_le
+    have hle : ((c + 1 : ℕ) : ℝ) ≤ (M : ℝ) := by exact_mod_cast hc_le
     dsimp only [beta']
     rw [mul_div_assoc', div_le_iff₀ hden_pos]
     exact (mul_le_mul_of_nonneg_right hle hbeta.le).trans_eq (mul_comm _ _)

@@ -3,10 +3,14 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Rings.GoldenRing
+module
+
+public import TNLean.MPS.Examples.Rings.GoldenRing
+public import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.Operator.PairAlphabet
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Example F: the Fibonacci fusion `τ ⊗ τ = 1 ⊕ τ`
@@ -116,6 +120,8 @@ datum and its exact-arithmetic verification are recorded in §3.2–§3.3 of tha
 `Notes/OpenProblemsTN/checks/p5_more_examples_verify.py`. These are verification records, not the
 source.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -231,148 +237,7 @@ theorem fibOneMPS_isNormal : Kraus.IsNormal fibOne :=
 the `τ` family, of bond dimension nine (data file §3.3). -/
 def fibStack : MPOTensor 2 9 := MPOTensor.mulTensor fibTau fibTau
 
-/-- The golden matrices of the stacked product tensor, in the bond order `3 i + j`. -/
-def fibStackGolden : Fin 2 × Fin 2 → Matrix (Fin 9) (Fin 9) GoldenInt
-  | (0, 0) =>
-    !![⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 1, 0⟩,
-         ⟨0, 1, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 1, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩]
-  | (0, 1) =>
-    !![⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 1, 0⟩, ⟨0, 0, 0, 1⟩, ⟨-1, 0, 1, 0⟩,
-         ⟨0, 1, 0, 0⟩, ⟨0, 0, 1, 0⟩, ⟨0, 0, 0, -1⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩]
-  | (1, 0) =>
-    !![⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 1, 0, 0⟩,
-         ⟨0, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, -1, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩]
-  | (1, 1) =>
-    !![⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 1, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 1, 0⟩, ⟨0, 1, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨1, 0, 0, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, -1, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, 1, 0⟩, ⟨0, 0, 0, -1⟩,
-         ⟨0, 0, -1, 0⟩, ⟨0, 0, 0, -1⟩, ⟨1, 0, -1, 0⟩]
-
-/-- The stacked letters over the golden integers are the recorded ones. -/
-theorem mulGoldenTensor_eq_fibStackGolden : ∀ b, mulGoldenTensor fibTauGolden fibTauGolden b =
-    fibStackGolden b := by
-  decide_sparse
-
-theorem fibStack_eq (a : Fin 2 × Fin 2) :
-    fibStack a = complexOfGolden (fibStackGolden a) := by
-  have h : fibStack a = complexOfGolden (mulGoldenTensor fibTauGolden fibTauGolden a) :=
-    mulTensor_complexOfGolden fibTauGolden fibTauGolden a
-  rw [h, mulGoldenTensor_eq_fibStackGolden]
-
-/-! ### The gauge -/
-
-/-- The inverse change of bond coordinates, `G⁻¹ = [V_1 | V_τ | K]`: its columns are the two
-fusion tensors of the blocks followed by a basis of the four-dimensional subspace annihilated by
-every letter (data file §3.3). -/
-def fibGaugeInvGolden : Matrix (Fin 9) (Fin 9) GoldenInt :=
-  !![⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-       ⟨1, 0, 1, 0⟩, ⟨0, 1, 0, 0⟩, ⟨1, 0, 0, 0⟩;
-     ⟨0, 1, 0, 1⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, -2, 0, -1⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨-1, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-       ⟨0, 0, 0, 0⟩, ⟨0, -1, 0, 0⟩, ⟨0, 0, 1, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, -1, 0, -1⟩, ⟨-1, 0, 0, 0⟩,
-       ⟨0, -1, 0, -1⟩, ⟨0, 0, 0, 0⟩, ⟨0, -1, 0, -1⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 2, 0, 1⟩,
-       ⟨0, 0, 0, 0⟩, ⟨0, -1, 0, -1⟩, ⟨2, 0, 1, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩,
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-       ⟨1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨-1, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-       ⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩]
-
-/-- The change of bond coordinates bringing every letter of the stacked tensor to block diagonal
-form (data file §3.3). -/
-def fibGaugeGolden : Matrix (Fin 9) (Fin 9) GoldenInt :=
-  !![⟨0, 0, 1, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, -1, 0⟩, ⟨0, -1, 0, 0⟩,
-       ⟨-1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 1⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 1⟩,
-       ⟨0, 0, 1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 1, 0⟩;
-     ⟨1, 0, -2, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨-1, 0, 2, 0⟩, ⟨0, 0, 0, -1⟩,
-       ⟨1, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 1⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 1, 0, -2⟩, ⟨1, 0, -1, 0⟩,
-       ⟨0, -1, 0, 0⟩, ⟨0, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨-1, 0, 1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, -1⟩, ⟨1, 0, -2, 0⟩, ⟨0, 0, 0, 0⟩,
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, -1, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩,
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-       ⟨1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 1, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, -1, 0, 1⟩, ⟨0, 0, 1, 0⟩,
-       ⟨0, -1, 0, -1⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨1, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨-1, 0, 2, 0⟩, ⟨0, 0, 0, -1⟩,
-       ⟨0, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩]
-
-theorem fibGauge_mul_inv : fibGaugeGolden * fibGaugeInvGolden = 1 := by decide_sparse
-
-theorem fibGaugeInv_mul : fibGaugeInvGolden * fibGaugeGolden = 1 := by decide_sparse
-
-/-! ### The blocks, the slots and the block coordinates -/
+/-! ### The blocks and the fusion tensors -/
 
 /-- The bond dimensions of the two target slots: two for the trivial block, three for the `τ`
 block. -/
@@ -399,163 +264,48 @@ theorem fibTargets_eq (s : Fin 2) (a : Fin 2 × Fin 2) :
 /-- The slots of the fusion: both target blocks. -/
 abbrev fibSlots : Finset (Fin 2) := Finset.univ
 
-/-- The block ordering: the trivial block, the `τ` block, then the four zero slots. -/
-def fibOrd : BlockIndex fibSlots 4 ≃ Fin 6 where
-  toFun := Sum.elim (fun s => ![0, 1] s.val) ![2, 3, 4, 5]
-  invFun
-    | 0 => Sum.inl ⟨0, Finset.mem_univ 0⟩
-    | 1 => Sum.inl ⟨1, Finset.mem_univ 1⟩
-    | 2 => Sum.inr 0
-    | 3 => Sum.inr 1
-    | 4 => Sum.inr 2
-    | 5 => Sum.inr 3
-  left_inv := by decide +kernel
-  right_inv := by decide +kernel
+/-- The fusion tensors of the Fibonacci algebra, one for each block: `V_1` and `V_τ`
+(arXiv:1511.08090, App. D.1; data file §3.3). -/
+def fibFusionRight : (s : Fin 2) → Matrix (Fin 9) (Fin (fibBlockDim s)) GoldenInt
+  | 0 => !![0, 0;
+            ⟨0, 1, 0, 1⟩, 0;
+            0, 0;
+            0, ⟨0, 1, 0, 0⟩;
+            0, 0;
+            0, 0;
+            0, 0;
+            0, 0;
+            0, 1]
+  | 1 => !![0, 0, 0;
+            0, 0, 0;
+            ⟨-1, 0, -1, 0⟩, 0, 0;
+            0, 0, ⟨0, -1, 0, -1⟩;
+            0, 0, 0;
+            0, 0, 0;
+            0, 0, 0;
+            0, ⟨-1, 0, -1, 0⟩, 0;
+            0, 0, 1]
 
-/-- The position of the first bond coordinate of each block. -/
-def fibOffset : BlockIndex fibSlots 4 → ℕ :=
-  Sum.elim (fun s => ![0, 2] s.val) ![5, 6, 7, 8]
-
-/-- The bond coordinate attached to a graded coordinate. -/
-def fibCoordNat (x : BlockSpace fibBlockDim fibSlots 4) : ℕ := fibOffset x.1 + (x.2 : ℕ)
-
-theorem fibCoordNat_lt (x : BlockSpace fibBlockDim fibSlots 4) : fibCoordNat x < 9 := by
-  revert x
-  decide +kernel
-
-/-- The labelling of the nine bond coordinates by the graded block space. -/
-def fibCoord : BlockSpace fibBlockDim fibSlots 4 ≃ Fin 9 where
-  toFun x := ⟨fibCoordNat x, fibCoordNat_lt x⟩
-  invFun
-    | 0 => ⟨Sum.inl ⟨0, Finset.mem_univ 0⟩, ⟨0, by decide⟩⟩
-    | 1 => ⟨Sum.inl ⟨0, Finset.mem_univ 0⟩, ⟨1, by decide⟩⟩
-    | 2 => ⟨Sum.inl ⟨1, Finset.mem_univ 1⟩, ⟨0, by decide⟩⟩
-    | 3 => ⟨Sum.inl ⟨1, Finset.mem_univ 1⟩, ⟨1, by decide⟩⟩
-    | 4 => ⟨Sum.inl ⟨1, Finset.mem_univ 1⟩, ⟨2, by decide⟩⟩
-    | 5 => ⟨Sum.inr 0, ⟨0, by decide⟩⟩
-    | 6 => ⟨Sum.inr 1, ⟨0, by decide⟩⟩
-    | 7 => ⟨Sum.inr 2, ⟨0, by decide⟩⟩
-    | 8 => ⟨Sum.inr 3, ⟨0, by decide⟩⟩
-  left_inv := by decide +kernel
-  right_inv := by decide +kernel
-
-/-- The letters of the stacked tensor in the block coordinates: block diagonal, with the trivial
-block, the `τ` block and four one-by-one zero blocks on the diagonal (data file §3.3). -/
-def fibConjGolden : Fin 2 × Fin 2 → Matrix (Fin 9) (Fin 9) GoldenInt
-  | (0, 0) =>
-    !![⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩]
-  | (0, 1) =>
-    !![⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 1, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩]
-  | (1, 0) =>
-    !![⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩]
-  | (1, 1) =>
-    !![⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨1, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩,
-         ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩]
-
-/-- Every letter of the stacked tensor carries the adapted basis into itself, block by block: the
-core identity of the example, from which the compression datum and the sitewise intertwiners both
-follow. -/
-theorem fibStack_mul_gaugeInv (i : Fin 2 × Fin 2) :
-    fibStackGolden i * fibGaugeInvGolden = fibGaugeInvGolden * fibConjGolden i := by
-  revert i
-  decide_sparse
+/-- The compression maps of the Fibonacci algebra, one for each block: `W_1` and `W_τ`
+(data file §3.3). -/
+def fibFusionLeft : (s : Fin 2) → Matrix (Fin (fibBlockDim s)) (Fin 9) GoldenInt
+  | 0 => !![⟨0, 0, 1, 0⟩, ⟨0, 1, 0, 0⟩, 0, 0, ⟨1, 0, -1, 0⟩, ⟨0, -1, 0, 0⟩, -1, 0, 0;
+            0, 0, 0, ⟨0, 0, 0, 1⟩, 0, ⟨0, 0, 0, 1⟩, ⟨0, 0, 1, 0⟩, 0, ⟨0, 0, 1, 0⟩]
+  | 1 => !![⟨1, 0, -2, 0⟩, 0, ⟨0, 0, -1, 0⟩, 0, ⟨-1, 0, 2, 0⟩, ⟨0, 0, 0, -1⟩, ⟨1, 0, -1, 0⟩, 0, 0;
+            ⟨0, 0, 0, 1⟩, 0, 0, 0, ⟨0, 1, 0, -2⟩, ⟨1, 0, -1, 0⟩, ⟨0, -1, 0, 0⟩, ⟨0, 0, -1, 0⟩, 0;
+            ⟨-1, 0, 1, 0⟩, 0, 0, ⟨0, 0, 0, -1⟩, ⟨1, 0, -2, 0⟩, 0, 0, 0, ⟨1, 0, -1, 0⟩]
 
 /-! ### The compression datum -/
 
-private theorem fibStack_matched_golden (i : Fin 2 × Fin 2) (s : Fin 2)
-    (p q : Fin (fibBlockDim s)) :
-    fibConjGolden i (fibCoord ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, p⟩)
-        (fibCoord ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, q⟩) = fibTargetsGolden s i p q := by
-  revert i
-  fin_cases s <;> revert p q <;> decide_sparse
-
-private theorem fibStack_unmatched_golden (i : Fin 2 × Fin 2) (t : Fin 4) (p q : Fin 1) :
-    fibConjGolden i (fibCoord ⟨Sum.inr t, p⟩) (fibCoord ⟨Sum.inr t, q⟩) = 0 := by
-  revert i t p q
-  decide +kernel
-
-private theorem fibStack_offDiagonal_golden (i : Fin 2 × Fin 2)
-    (x y : BlockSpace fibBlockDim fibSlots 4) (h : x.1 ≠ y.1) :
-    fibConjGolden i (fibCoord x) (fibCoord y) = 0 := by
-  revert i x y
-  decide +kernel
-
 /-- **The multi-block asymmetric compression datum of the Fibonacci fusion** (P5 note,
 Theorem 7.7, clauses (i)–(iii); data file §3.3). The stacked tensor of `τ ⊗ τ` compresses onto the
-trivial block and the `τ` block, with four one-dimensional zero slots left over. -/
+trivial block and the `τ` block, with four one-dimensional zero slots left over. The fusion
+tensors satisfy `W_s V_t = δ_{st}`, and every letter of the stacked tensor is
+`V_1 B_1 W_1 + V_τ B_τ W_τ`. -/
 def fibonacci_compression : MultiBlockCompression fibStack fibSlots fibTargets :=
-  MultiBlockCompression.ofGolden 4 fibOrd fibCoord fibStackGolden fibStack_eq fibTargetsGolden
-    fibTargets_eq fibGaugeGolden fibGaugeInvGolden fibGauge_mul_inv fibGaugeInv_mul fibConjGolden
-    fibStack_mul_gaugeInv
-    (fun i => MultiBlockCompression.triangular_of_offDiag (fibStack_offDiagonal_golden i))
-    (fun i s _ p q => fibStack_matched_golden i s p q) fibStack_unmatched_golden
+  .ofRingFusionTensors goldenToComplex 4 rfl (mulGoldenTensor fibTauGolden fibTauGolden)
+    (mulTensor_complexOfRing _ _ _) fibTargetsGolden fibTargets_eq fibFusionRight fibFusionLeft
+    1 (by simp) (by decide_sparse) (by decide_sparse)
 
 /-! ### Consequences -/
 
@@ -602,100 +352,33 @@ theorem fibonacci_evalWord_remainder_eq_zero (w : List (Fin 2 × Fin 2)) (hw : 6
   change (2 : ℕ) + 4 ≤ w.length
   omega
 
-/-- **The remainder vanishes**: the conjugated letters are block diagonal, not merely block
-triangular, so the extension splits completely (data file §3.3). -/
+/-- **The remainder vanishes**: the stacked letters are block diagonal in the adapted basis, not
+merely block triangular, so the extension splits completely (data file §3.3). -/
 theorem fibonacci_remainder_eq_zero (i : Fin 2 × Fin 2) :
-    fibonacci_compression.remainder i = 0 := by
-  unfold fibonacci_compression
-  exact MultiBlockCompression.remainder_ofRing fibStack_offDiagonal_golden i
+    fibonacci_compression.remainder i = 0 :=
+  MultiBlockCompression.remainder_ofFusionTensors i
 
-/-! ### The fusion tensors -/
-
-/-- The fusion tensors of the Fibonacci algebra, one for each block: the columns of the adapted
-basis carrying the block (arXiv:1511.08090, App. D.1; data file §3.3). -/
-def fibFusionRight : (s : Fin 2) → Matrix (Fin 9) (Fin (fibBlockDim s)) GoldenInt
-  | 0 => !![⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 1, 0, 1⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 1, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩]
-  | 1 => !![⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨-1, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, -1, 0, -1⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨-1, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩]
-
-/-- The compression maps of the Fibonacci algebra, one for each block: the rows of the gauge
-carrying the block (data file §3.3). -/
-def fibFusionLeft : (s : Fin 2) → Matrix (Fin (fibBlockDim s)) (Fin 9) GoldenInt
-  | 0 => !![⟨0, 0, 1, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, -1, 0⟩, ⟨0, -1, 0, 0⟩,
-       ⟨-1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 1⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 1⟩,
-       ⟨0, 0, 1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 1, 0⟩]
-  | 1 => !![⟨1, 0, -2, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨-1, 0, 2, 0⟩, ⟨0, 0, 0, -1⟩,
-       ⟨1, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨0, 0, 0, 1⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 1, 0, -2⟩, ⟨1, 0, -1, 0⟩,
-       ⟨0, -1, 0, 0⟩, ⟨0, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩;
-     ⟨-1, 0, 1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, -1⟩, ⟨1, 0, -2, 0⟩, ⟨0, 0, 0, 0⟩,
-       ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, -1, 0⟩]
+/-! ### The fusion tensors as intertwiners -/
 
 theorem fibonacci_right_eq (s : {s // s ∈ fibSlots}) :
-    fibonacci_compression.right s = complexOfGolden (fibFusionRight s.val) := by
-  have hgolden : ∀ t : Fin 2, fibGaugeInvGolden.submatrix id
-      (fun j => fibCoord ⟨Sum.inl ⟨t, Finset.mem_univ t⟩, j⟩) = fibFusionRight t := by
-    decide +kernel
-  have h : fibonacci_compression.right s =
-      (complexOfGolden fibGaugeInvGolden).submatrix id fun j => fibCoord ⟨Sum.inl s, j⟩ :=
-    fibonacci_compression.right_gaugeOfMatrix (hG := Matrix.complexOfRing_mul_eq_one _
-        fibGauge_mul_inv)
-      (hG' := Matrix.complexOfRing_mul_eq_one _ fibGaugeInv_mul) rfl s
-  rw [h, ← hgolden]
-  rfl
+    fibonacci_compression.right s = complexOfGolden (fibFusionRight s.val) :=
+  MultiBlockCompression.right_ofFusionTensors s
 
 theorem fibonacci_left_eq (s : {s // s ∈ fibSlots}) :
-    fibonacci_compression.left s = complexOfGolden (fibFusionLeft s.val) := by
-  have hgolden : ∀ t : Fin 2, fibGaugeGolden.submatrix
-      (fun i => fibCoord ⟨Sum.inl ⟨t, Finset.mem_univ t⟩, i⟩) id = fibFusionLeft t := by
-    decide +kernel
-  have h : fibonacci_compression.left s =
-      (complexOfGolden fibGaugeGolden).submatrix (fun i => fibCoord ⟨Sum.inl s, i⟩) id :=
-    fibonacci_compression.left_gaugeOfMatrix (hG := Matrix.complexOfRing_mul_eq_one _
-        fibGauge_mul_inv)
-      (hG' := Matrix.complexOfRing_mul_eq_one _ fibGaugeInv_mul) rfl s
-  rw [h, ← hgolden s.val]
-  rfl
-
-private theorem fibStack_mul_fusionRight_golden (i : Fin 2 × Fin 2) (s : Fin 2) :
-    fibStackGolden i * fibFusionRight s = fibFusionRight s * fibTargetsGolden s i := by
-  revert i
-  fin_cases s <;> decide_sparse
-
-private theorem fusionLeft_mul_fibStack_golden (i : Fin 2 × Fin 2) (s : Fin 2) :
-    fibFusionLeft s * fibStackGolden i = fibTargetsGolden s i * fibFusionLeft s := by
-  revert i
-  fin_cases s <;> decide_sparse
+    fibonacci_compression.left s = complexOfGolden (fibFusionLeft s.val) :=
+  (MultiBlockCompression.left_ofFusionTensors s).trans (by simp)
 
 /-- **The fusion tensors are sitewise right intertwiners** (data file §3.3): each letter of the
 stacked tensor carries the fusion tensor of a block through to the same letter of that block. -/
 theorem fibStack_mul_fusionRight (i : Fin 2 × Fin 2) (s : {s // s ∈ fibSlots}) :
     fibStack i * fibonacci_compression.right s =
-      fibonacci_compression.right s * fibTargets s.val i := by
-  rw [fibonacci_right_eq, fibStack_eq, fibTargets_eq, ← complexOfGolden_mul,
-    ← complexOfGolden_mul, fibStack_mul_fusionRight_golden]
+      fibonacci_compression.right s * fibTargets s.val i :=
+  fibonacci_compression.mul_right_eq_right_mul (funext fibonacci_remainder_eq_zero) i s
 
 /-- **The compression maps are sitewise left intertwiners** (data file §3.3). -/
 theorem fusionLeft_mul_fibStack (i : Fin 2 × Fin 2) (s : {s // s ∈ fibSlots}) :
     fibonacci_compression.left s * fibStack i =
-      fibTargets s.val i * fibonacci_compression.left s := by
-  rw [fibonacci_left_eq, fibStack_eq, fibTargets_eq, ← complexOfGolden_mul,
-    ← complexOfGolden_mul, fusionLeft_mul_fibStack_golden]
+      fibTargets s.val i * fibonacci_compression.left s :=
+  fibonacci_compression.left_mul_eq_mul_left (funext fibonacci_remainder_eq_zero) i s
 
 end FibonacciCompression

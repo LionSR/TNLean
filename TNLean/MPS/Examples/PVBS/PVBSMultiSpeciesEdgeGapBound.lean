@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 
 /-!
 # Multi-Species PVBS Open-Chain Edge Bound States and Conjectured Gap Refutation
@@ -35,6 +42,8 @@ length `N ≥ 3`.
   Phys. Rev. B 86, 035149 (2012), arXiv:1112.4097, Section II, eqs. (1)–(8).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace MPSTensor
@@ -47,18 +56,7 @@ open Equiv (swap)
 open Finset (univ)
 open EuclideanSpace (single)
 
-/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
-search for this instance at every use. -/
-private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
-    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
-    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
-  map_add f := f.map_add
-  map_zero f := f.map_zero
-
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
+open scoped PVBS
 
 variable {n : ℕ}
 
@@ -248,7 +246,8 @@ private theorem pvbsMultiSiteReverseEquiv_conj_hamiltonian_apply {q : Fin n → 
         (toEuclideanLin (Hopen q η N).hamiltonian) v) σ =
       toEuclideanLin (Hopen (fun i => (q i)⁻¹) (fun i j => η j i) N).hamiltonian v σ := by
   by_cases hN : 2 ≤ N
-  · rw [pvbsMultiSiteReverseEquiv_conj_apply, Interaction.hamiltonian, Interaction.hamiltonian,
+  · rw [pvbsMultiSiteReverseEquiv_conj_apply, LocalInteraction.hamiltonian,
+      LocalInteraction.hamiltonian,
       map_sum, map_sum]
     simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
       toEuclideanLin_pvbsMultiOpenInteraction_term_apply _ hη hN,
@@ -263,7 +262,8 @@ private theorem pvbsMultiSiteReverseEquiv_conj_hamiltonian_apply {q : Fin n → 
       Fin.revPerm_apply]
     exact pvbsLocalStep_rev_eq q η (hnz _) (hnz _) _ _
   · have hH (q' : Fin n → ℂ) (η' : Fin n → Fin n → ℂ) : (Hopen q' η' N).hamiltonian = 0 := by
-      rw [Interaction.hamiltonian]; exact Finset.sum_eq_zero fun i _ => absurd i.isLt (by omega)
+      rw [LocalInteraction.hamiltonian];
+        exact Finset.sum_eq_zero fun i _ => absurd i.isLt (by omega)
     simp [hH]
 
 private theorem inner_pvbsMultiOpen_siteReverse_eq {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
@@ -591,7 +591,7 @@ theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_three (hη : IsPVBSExchangePhase 
     (⟪Ψ, toEuclideanLin (Hopen q η 3).hamiltonian Ψ⟫_ℂ).re =
       7 - 8 * ‖q a‖ * ‖q b‖ / (‖q a‖ ^ 2 + ‖q b‖ ^ 2) := by
   intro Ψ
-  rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum,
+  rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum,
     show (∑ k : Fin (3 + 1 - 2), ⟪Ψ, toEuclideanLin ((Hopen q η 3).term k) Ψ⟫_ℂ) =
       ⟪Ψ, toEuclideanLin ((Hopen q η 3).term ⟨0, by omega⟩) Ψ⟫_ℂ +
         ⟪Ψ, toEuclideanLin ((Hopen q η 3).term ⟨1, by omega⟩) Ψ⟫_ℂ by
@@ -622,7 +622,7 @@ theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_of_four_le (hη : IsPVBSExchangeP
     rw [Finset.sum_insert (by simp [k0, k1, k2, Fin.ext_iff]),
       Finset.sum_insert (by simp [k1, k2, Fin.ext_iff]), Finset.sum_singleton]; ring
   have hd : ‖q a‖ ^ 2 + ‖q b‖ ^ 2 ≠ 0 := by have := norm_pos_iff.mpr hqa; positivity
-  rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, hsum, Complex.add_re,
+  rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, hsum, Complex.add_re,
     inner_leftEdgeTriplet_bond_zero_add_one hη (by omega) hab hqa hqb,
     inner_leftEdgeTriplet_bond_two hη hN hab hqa hqb,
     norm_sq_pvbsMultiLeftEdgeTriplet hη (by omega) hab hqa hqb]

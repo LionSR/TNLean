@@ -3,12 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceFactors
+public import TNLean.MPS.MPU.Simple.SourceFactorContraction
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Tensor.Words.OneSidedInverse
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
-import TNLean.MPS.MPU.Simple.SourceFactorContraction
 import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
+import QICLean.Kraus.BlockingTransfer
+import QICLean.Kraus.NormalCommutant
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The adjoint-simple six-tensor contraction
@@ -31,6 +39,8 @@ identify raw and normalized normality by definitional equality.
 This file does not prove the four normalized source-factor equations
 `eq:MPUnice3` and `eq:MPUnice4`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -59,7 +69,6 @@ theorem IsMPUCanonicalFormII.doubleLayer_boundary_contractions
         (if i = j then (1 : ℂ) else 0) • Matrix.vecMul Φ (doubleLayerTensor U (k, l)) ∧
       (doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l)) *ᵥ ρ =
         (if k = l then (1 : ℂ) else 0) • (doubleLayerTensor U (i, j) *ᵥ ρ) := by
-  have := hU.nonempty_phys
   dsimp only
   let Φ : Fin (D * D) → ℂ := fun x ↦
     (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x)

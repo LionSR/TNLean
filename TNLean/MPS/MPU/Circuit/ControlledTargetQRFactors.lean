@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRSequence
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRSequence
+import TNLean.MPS.MPU.Circuit.ControlledTargetPivots
 import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
@@ -19,6 +22,8 @@ factor.
 Source: Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator
@@ -42,7 +47,6 @@ theorem norm_upperTriangular_sub_one_le {q : ℕ} (R : Matrix (Fin q) (Fin q) �
     ‖R - 1‖ ≤ (q : ℝ) * (2 + 4 * (q : ℝ)) ^ q * γ := by
   let C := (2 : ℝ) + 4 * (q : ℝ)
   have hC : 1 ≤ C := by
-    have := Nat.cast_nonneg (α := ℝ) q
     dsimp [C]
     linarith
   have hentries (m : ℕ) (i j : Fin q) (hi : i.val = m) : ‖(R - 1) i j‖ ≤ C ^ (m + 1) * γ := by

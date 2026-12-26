@@ -3,10 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
+public import TNLean.MPS.Tensor.DirectSum.BlockGauge
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
 import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import QICLean.Channel.Irreducible.CollatzWielandt
-import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Irreducible form II and unitary periodic Fundamental Theorems
@@ -42,6 +53,8 @@ and the unitary refinements of the proportional and equal-case Fundamental Theor
   *Irreducible forms of matrix product states: Theory and applications*,
   `arXiv:1708.00029`, Section 2.1 (lines 266--332) and Section 3 (lines 613--693).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -278,10 +291,7 @@ theorem SectorDecomposition.exists_gaugeEquiv_isIrreducibleFormII_replaceBasis
     (P : SectorDecomposition α)
     (hIrr : ∀ j, Kraus.IsIrreducibleFamily (P.basis j))
     (hRad : ∀ j,
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap
-            (Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin (P.basisDim j)) (P.basis j))) = 1)
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM (P.basis j))) = 1)
     (hNonRep : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j)) :
     ∃ (B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
       (X : (j : Fin P.basisCount) → GL (Fin (P.basisDim j)) ℂ),
@@ -319,10 +329,9 @@ Every MPS tensor `A` of bond dimension `D`, with no prior canonical-form or bloc
 premise, has the same positive-length matrix product vectors as a sector decomposition `P` in
 irreducible form II whose total bond dimension is at most `D`.
 
-The proof composes the positive-weight periodic block decomposition
-(`exists_periodic_blockDecomposition`), unitary phase-class grouping into a non-repeated
-basis (`MPVPhaseClassData.exists_unitary_sectorDecomposition`), and blockwise unitary
-fixed-point diagonalization (`exists_unitary_isIrreducibleFormII_replaceBasis`).
+The proof composes the decomposition into periodic blocks grouped into a non-repeated basis
+(`exists_periodic_sectorDecomposition`) and blockwise unitary fixed-point diagonalization
+(`exists_unitary_isIrreducibleFormII_replaceBasis`).
 
 Source: `arXiv:1708.00029`, Proposition 2.1 (`thm:irr`, lines 266--271), `eq:bdnr`
 (lines 286--305), and irreducible form II (lines 320--332). -/
@@ -331,30 +340,16 @@ theorem exists_isIrreducibleFormII_sectorDecomposition {D : ℕ} (A : MPTensor �
       P.IsIrreducibleFormII ∧
       P.totalDim ≤ D ∧
       SameMPV₂Pos A P.toTensor := by
-  obtain ⟨r, dim, μ, blocks, period, hPer, hμ, _, hSameBlocks, hDimLe⟩ :=
-    exists_periodic_blockDecomposition A
-  let classes := mpvPhaseClassData blocks
-  obtain ⟨ξ, hξ, hTotDim, hSameGroup, -⟩ :=
-    classes.exists_unitary_sectorDecomposition μ (fun k => (hμ k).ne') hPer
-  let P := classes.toSectorDecomposition μ ξ (fun k => (hμ k).ne') hξ
-  obtain ⟨period', hPer'⟩ : ∃ m : Fin P.basisCount → ℕ, ∀ j, IsPeriodic (m j) (P.basis j) :=
-    ⟨_, fun j => hPer (classes.repr j)⟩
-  have hNonRep (i j) (hij : i ≠ j) : ¬ HetRepeatedBlocks (P.basis i) (P.basis j) :=
-    classes.not_hetRepeatedBlocks i j hij
-  change P.totalDim = _ at hTotDim
-  change SameMPV₂Pos _ P.toTensor at hSameGroup
-  clear_value P
+  obtain ⟨P, period, hPer, hNonRep, hDim, hSame⟩ := exists_periodic_sectorDecomposition A
   obtain ⟨B, hFormII, -, -, W, hW⟩ :=
-    P.exists_unitary_isIrreducibleFormII_replaceBasis hPer' hNonRep
+    P.exists_unitary_isIrreducibleFormII_replaceBasis hPer hNonRep
   have hSameDiag : SameMPV₂Pos (P.replaceBasis B).toTensor P.toTensor :=
     sameMPV₂Pos_of_coisometry_reconstruction _ P.toTensor (W.val)ᴴ
       ((congrArg ((W.val)ᴴ * ·) (Matrix.conjTranspose_conjTranspose W.val)).trans
         (Matrix.mem_unitaryGroup_iff'.1 W.property))
       (fun i => (hW i).trans
         (congrArg (· * P.toTensor i * (W.val)ᴴ) (Matrix.conjTranspose_conjTranspose W.val).symm))
-  refine ⟨P.replaceBasis B, hFormII, ?_, hSameBlocks.trans (hSameGroup.trans hSameDiag.symm)⟩
-  change P.totalDim ≤ D
-  exact hTotDim.le.trans hDimLe
+  refine ⟨P.replaceBasis B, hFormII, hDim, hSame.trans hSameDiag.symm⟩
 
 /-! ## Fundamental theorems for arbitrary tensors -/
 

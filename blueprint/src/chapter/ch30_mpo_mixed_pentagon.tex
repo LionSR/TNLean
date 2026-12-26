@@ -20,17 +20,13 @@
         \label{eq:glm_auxiliary_fusion_comparison}
     \end{align}
     Here $Q$ is the inverse of the forward comparison $P$, with left-tree
-    rows and right-tree columns. The auxiliary physical alphabet may
-    already result from a common blocking; the coefficient depends only
-    on the unchanged virtual maps.
+    rows and right-tree columns.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:glm_fusion_comparison_traces,def:glm_boundary_fusion_f_matrix}
-    The normalized trace of left analysis followed by right synthesis
-    extracts $Q$. On operator labels these are the two original
-    fusion contractions defining $F$. The bond dimension and both virtual
-    maps are unchanged, so the expressions agree entry by entry.
+    Both are the normalized trace of left analysis followed by right
+    synthesis, with the same fusion maps and the same bond dimension.
 \end{proof}
 
 \begin{lemma}[Coupled pentagon of the normalized-trace coefficients]
@@ -62,12 +58,18 @@
         L_{af x}^{y}[(z,i,l),(e,m,\nu)].
         \label{eq:glm_actual_mixed_pentagon}
     \end{align}
+    These are the two paths from the leftmost to the bottom right tree of
+        \begin{tnmath}
+            \[ \diagram{ & \tree{ ((a b)_{d\eta:left} (c x)_{tk:right})_{yn} } & & \\
+                \tree{ (a (b (c x)_{tk})_{zj})_{yi} } & & & \tree{ (((a b)_{d\eta:left} c)_{e\chi:left} x)_{ym} } \\
+                & \tree{ (a ((b c)_{f\mu:left} x)_{zl:right})_{yi} } & \tree{ ((a (b c)_{f\mu})_{e\nu:left} x)_{ym} } & \\
+                L_{abt}^y \wire (1,2), (2,3) \\ L_{dcx}^y \wire (2,3), (4,2) \\ F_{abc}^e \wire (4,2), (3,1) \\ L_{bcx}^z \wire (1,2), (2,1) \\ L_{afx}^y \wire (2,1), (3,1) } \]
+        \end{tnmath}
     The left sum ranges over operator labels $d$ and
     $n\in\{0,\ldots,M_{dt}^{y}-1\}$,
     $\eta\in\{0,\ldots,N_{ab}^{d}-1\}$,
     $\chi\in\{0,\ldots,N_{dc}^{e}-1\}$; the right sum ranges over
-    $l\in\{0,\ldots,M_{fx}^{z}-1\}$. Empty multiplicity spaces are
-    included.
+    $l\in\{0,\ldots,M_{fx}^{z}-1\}$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -89,7 +91,7 @@
     \label{thm:glm_unblocked_mixed_pentagon}
     \lean{MPOTensor.actionLMatrix_mixed_pentagon}
     \uses{def:glm_boundary_decomposition,def:glm_boundary_action_l_matrix,def:glm_boundary_fusion_f_matrix}
-    Let the operator and state blocks be individually injective, have
+    Let the operator and state blocks be individually normal, have
     positive bond dimensions, and have no scalar-gauge duplicates within
     either family. Any exact biorthogonal fusion and action maps for these
     blocks satisfy (\ref{eq:glm_actual_mixed_pentagon}) with their original
@@ -100,14 +102,12 @@
     \uses{thm:glm_actual_mixed_pentagon,thm:glm_triangular_boundary_exact,thm:glm_triangular_boundary_blocking,thm:glm_triangular_boundary_inverse}
     Padding the physical letters in the upper-left corner and upper-right
     column gives cross-kind scalar-gauge separation by disjoint support,
-    while the retained letters preserve individual injectivity.
-    The derived common positive blocking then gives a simultaneous inverse.
-    Exact pairwise reconstruction survives this blocking with the same
-    rectangular maps and therefore defines a complete zipper family to which
-    Lemma~\ref{thm:glm_actual_mixed_pentagon} applies. Because all
-    coefficient contractions are virtual, they retain their original values;
-    the auxiliary physical dimension is $(d+1)^L$, and no ambient
-    identity-support premise is needed.
+    while the retained letters preserve individual normality.
+    A common positive blocking then gives a simultaneous inverse. The exact
+    decompositions survive this blocking with the same virtual maps and define
+    a complete zipper family, to which
+    Lemma~\ref{thm:glm_actual_mixed_pentagon} applies. The coefficients
+    contain only virtual maps, so they have their original values.
 \end{proof}
 
 \begin{lemma}[Boundary closedness and compatibility yield coherent maps]
@@ -121,9 +121,8 @@
     $O^n_{T,X}O^n_{T,Y}=O^n_{T,Z}$ for every $n>0$. Suppose also that
     every operator boundary $X$ and state boundary $Y$ admits a single
     state boundary $Z$ such that $O^n_{T,X}\psi^n_{B,Y}=\psi^n_{B,Z}$
-    for every $n>0$. In both assumptions the output boundary is chosen
-    before the positive length.
-    Assume the individual blocks are injective, their virtual dimensions
+    for every $n>0$. In both assumptions $Z$ does not depend on $n$.
+    Assume the individual blocks are normal, their virtual dimensions
     are positive, and no two distinct blocks within either original
     family are related by an invertible gauge and a nonzero scalar.
     Then there exist multiplicities $N,M$ and exact biorthogonal fusion
@@ -133,31 +132,19 @@
 \begin{proof}
     \leanok
     \uses{thm:glm_boundary_source_decomposition,thm:glm_unblocked_mixed_pentagon}
-    Lemma~\ref{thm:glm_boundary_source_decomposition} applies to every
-    operator pair and every operator/state pair, deriving the common word
-    span from individual injectivity and scalar-gauge separation. Choosing
-    the finite multiplicity families and their analysis/synthesis maps and
-    retaining both exact decomposition assertions,
-    Lemma~\ref{thm:glm_unblocked_mixed_pentagon} then applies directly to
-    these maps.
+    Lemma~\ref{thm:glm_boundary_source_decomposition}, for every
+    operator pair and every operator/state pair, gives the multiplicities and
+    the exact maps; the common word span follows from individual normality and
+    scalar-gauge separation. Apply
+    Lemma~\ref{thm:glm_unblocked_mixed_pentagon} to these maps.
 \end{proof}
 
-\paragraph{Source index correction and scope.}
+\paragraph{Source index correction.}
 The coupled pentagon in \cite[Section~3]{GarreRubio2023MPOSym}
 prints both multiplicity pairs of the $F$ factor in reversed order.
 The row $(d,\eta,\chi)$ and column $(f,\mu,\nu)$ in
 (\ref{eq:glm_actual_mixed_pentagon}) have the corrected ranges of
-\cite{gap:glm23_multiplicity_l_indices}. Fusion analysis and synthesis
-are denoted by $W,\widehat W$, and action analysis and synthesis by
-$V,\widehat V$. Thus $F=Q$ has the left-analysis/right-synthesis
-orientation, while the action coefficient satisfies
-\begin{align}
-    H_{\rm seq}^{z,j;y,i}S_{\rm fus}^{c,\mu;y,k}
-     & =L_{abx}^{y}[(z,i,j),(c,k,\mu)]I_{D_y}.\notag
-\end{align}
-The scalar $L$ entry is the normalized trace of this contraction.
-Individual entries may vanish. No unit, duality, gauge-covariance law,
-or group/coset specialization is asserted here.
+\cite{gap:glm23_multiplicity_l_indices}.
 % Exact source: Papers/2203.12563/REsubmission.tex, coupledpent, lines 554--562.
 % Source main fusion W/hatW and action V/hatV are analysis/synthesis;
 % the Lean names V/W consistently denote analysis/synthesis.

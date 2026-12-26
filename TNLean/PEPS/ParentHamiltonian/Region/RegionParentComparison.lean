@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Comparison of regional PEPS parent interactions
@@ -24,6 +27,8 @@ Section IV.C.1, lines 2003–2011. No bound uniform in the number of sites is as
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker ComplexOrder Matrix MatrixOrder
 
@@ -94,16 +99,6 @@ theorem hamiltonian_ofPlace_comparison (R : ι → Finset V)
     intro i hi
     simpa only [ManyBody.place_smul] using ManyBody.place_le_place (X := fun _ ↦ Fin _) (hUpper i)
 
-private theorem smul_mono_of_posSemidef {n : Type*} {P : Matrix n n ℂ}
-    (hP : P.PosSemidef) {a b : ℝ} (hab : a ≤ b) : (a : ℂ) • P ≤ (b : ℂ) • P := by
-  rw [Matrix.le_iff, ← sub_smul, ← Complex.ofReal_sub]
-  exact hP.smul (by exact_mod_cast sub_nonneg.mpr hab)
-
-private theorem smul_le_smul_of_nonneg {n : Type*} {H K : Matrix n n ℂ}
-    (hHK : H ≤ K) {a : ℝ} (ha : 0 ≤ a) : (a : ℂ) • H ≤ (a : ℂ) • K := by
-  rw [Matrix.le_iff, ← smul_sub]
-  exact hHK.smul (by exact_mod_cast ha)
-
 /-- A finite collection of positive regional parent interactions has common
 strictly positive comparison constants with the sum of canonical projectors.
 Source: CPGSV21, arXiv:2011.12127, line 2170 and lines 2003–2011. -/
@@ -128,12 +123,12 @@ theorem exists_pos_hamiltonian_ofPlace_comparison (A : Tensor Γ d)
     refine ⟨κ iMin, C iMax, hκ iMin, hC iMax, ?_⟩
     apply hamiltonian_ofPlace_comparison
     · intro i
-      exact (smul_mono_of_posSemidef (canonicalRegionParentInteraction_posSemidef A (R i))
-        (hMin i (Finset.mem_univ i))).trans (hLower i)
+      exact (smul_le_smul_of_nonneg_right (Complex.real_le_real.mpr (hMin i (Finset.mem_univ i)))
+        (canonicalRegionParentInteraction_posSemidef A (R i)).nonneg).trans (hLower i)
     · intro i
       exact (hUpper i).trans
-        (smul_mono_of_posSemidef (canonicalRegionParentInteraction_posSemidef A (R i))
-          (hMax i (Finset.mem_univ i)))
+        (smul_le_smul_of_nonneg_right (Complex.real_le_real.mpr (hMax i (Finset.mem_univ i)))
+          (canonicalRegionParentInteraction_posSemidef A (R i)).nonneg)
 
 /-- Any two positive PEPS parents on the same finite family of regions bound
 one another by strictly positive constants. Source: CPGSV21,
@@ -158,7 +153,8 @@ theorem exists_pos_hamiltonian_ofPlace_comparison_between (A : Tensor Γ d)
       ((κh / Ck : ℝ) : ℂ) • (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d) R k).hamiltonian ≤
           ((κh / Ck : ℝ) : ℂ) • ((Ck : ℂ) • (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d) R
             (fun i => canonicalRegionParentInteraction A (R i))).hamiltonian) :=
-        smul_le_smul_of_nonneg hUpperK (div_nonneg hκh.le hCk.le)
+        smul_le_smul_of_nonneg_left hUpperK
+          (Complex.zero_le_real.mpr (div_nonneg hκh.le hCk.le))
       _ = (κh : ℂ) • (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d) R
           (fun i => canonicalRegionParentInteraction A (R i))).hamiltonian := by
         rw [smul_smul, ← Complex.ofReal_mul, div_mul_cancel₀ _ hCk.ne']
@@ -172,7 +168,8 @@ theorem exists_pos_hamiltonian_ofPlace_comparison_between (A : Tensor Γ d)
         rw [smul_smul, ← Complex.ofReal_mul, div_mul_cancel₀ _ hκk.ne']
       _ ≤ ((Ch / κk : ℝ) : ℂ) •
           (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d) R k).hamiltonian :=
-        smul_le_smul_of_nonneg hLowerK (div_nonneg hCh.le hκk.le)
+        smul_le_smul_of_nonneg_left hLowerK
+          (Complex.zero_le_real.mpr (div_nonneg hCh.le hκk.le))
 
 /-- Changing the positive regional interactions leaves the full Euclidean
 ground space unchanged. Source: CPGSV21, arXiv:2011.12127, prescribed parent

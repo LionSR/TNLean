@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Nat.Basic
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Tactic.ToDual
+import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # Binary exponents for weighted transfer prefixes
@@ -24,6 +27,8 @@ the number of parameters, the chain length, and the matrix dimensions.
 
 - LVV, arXiv:1307.5143, Claim 2.7: matrix elements for boundary minimization.
 -/
+
+@[expose] public section
 
 section
 

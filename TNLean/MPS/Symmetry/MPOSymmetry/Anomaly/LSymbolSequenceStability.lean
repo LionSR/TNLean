@@ -3,7 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Projection.PosSemidefSupport
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+import QICLean.Analysis.Support.Compression
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Sequence stability of relative MPO L-symbols across varying bond dimensions
@@ -21,6 +40,8 @@ extraction (`evalWord_mul_actW_eq_inv_lSymbol_smul`).
 
 Source context: arXiv:2203.12563, Section 4, lines 1361--1390; arXiv:2502.20257, line 3970.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -117,17 +138,6 @@ private theorem tendsto_mixedAdjMapLM_entry {α : Type*} [Fintype α] {D₁ D₂
   exact tendsto_matrix_entry h1 i j
 
 open scoped Matrix.Norms.Frobenius in
-private theorem entrywise_tendsto_of_frobenius {m n : Type*} [Finite m] [Finite n]
-    {X : ℕ → Matrix m n ℂ} {X₀ : Matrix m n ℂ}
-    (h : Tendsto X atTop (𝓝 X₀)) (i : m) (j : n) :
-    Tendsto (fun k ↦ X k i j) atTop (𝓝 (X₀ i j)) := by
-  let _ : Fintype m := Fintype.ofFinite m
-  let _ : Fintype n := Fintype.ofFinite n
-  let ev : Matrix m n ℂ →ₗ[ℂ] ℂ :=
-    { toFun := fun M ↦ M i j, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-  exact (ev.continuous_of_finiteDimensional.tendsto X₀).comp h
-
-open scoped Matrix.Norms.Frobenius in
 /-- Entrywise convergence of normalized simple fixed points of a converging sequence of linear
 maps on finite-dimensional matrices. -/
 theorem tendsto_normalized_fixedPoint_matrix_entrywise
@@ -151,7 +161,7 @@ theorem tendsto_normalized_fixedPoint_matrix_entrywise
     tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ hM X i j
   have hres := tendsto_normalized_fixedPoint_of_simpleEigenvalue_one
     Mc M₀c hMc hSimple hM₀w₀ (φ₀ := φ₀c) hφ₀M₀ hpair w hw_ne hw_fix
-  exact ⟨hres.1, fun i j ↦ entrywise_tendsto_of_frobenius hres.2 i j⟩
+  exact ⟨hres.1, fun i j ↦ tendsto_matrix_entry hres.2 i j⟩
 
 private theorem idKron_mul_evalWord_actTensor_of_intertwine
     {α : Type*} [Fintype α] {D₁ k E : ℕ}
@@ -183,17 +193,6 @@ private theorem assocInvMatrix_mul_evalWord_actTensor_mulTensor
   | cons i w ih =>
     simp only [Kraus.evalWord_cons, ← Matrix.mul_assoc,
       assocInvMatrix_mul_actTensor_mulTensor M N A i]
-    rw [Matrix.mul_assoc, ih, ← Matrix.mul_assoc]
-
-private theorem evalWord_intertwine_of_letter {α : Type*} {k E : ℕ}
-    (b : MPTensor α (Fin k)) (C : MPTensor α (Fin E)) (K : Matrix (Fin k) (Fin E) ℂ)
-    (hinter : ∀ i, Kᴴ * b i = C i * Kᴴ) :
-    ∀ w : List α, Kᴴ * Kraus.evalWord b w = Kraus.evalWord C w * Kᴴ := by
-  intro w
-  induction w with
-  | nil => simp only [Kraus.evalWord_nil, Matrix.mul_one, Matrix.one_mul]
-  | cons i w ih =>
-    simp only [Kraus.evalWord_cons, ← Matrix.mul_assoc, hinter i]
     rw [Matrix.mul_assoc, ih, ← Matrix.mul_assoc]
 
 private theorem isNormal_of_gaugePhaseEquiv {α : Type*} {D : ℕ}
@@ -428,7 +427,7 @@ end MatrixLimits
 section SequenceStability
 
 private theorem exists_limit_fixed_and_conv
-    {G : Type} [Group G] {d D k : ℕ} [NeZero k]
+    {G : Type} {d D k : ℕ} [NeZero k]
     {F : GroupFamily G (Fin d)} (B : ℕ → MPSTensor d k) (b : MPSTensor d k)
     (hB : Tendsto B atTop (𝓝 b)) (hinvb : ∀ g, FixesMPV (F.tensor g) b)
     (hbsimple : (Kraus.mapLM b).charpoly.rootMultiplicity 1 = 1)
@@ -879,7 +878,8 @@ theorem eventually_relative_lSymbol_isMulCoboundary₂_of_tendsto_unital
         _ = (τC⁻¹ * τC) * (Kᴴ * Kraus.evalWord b u) := by
             rw [hKτ]; simp only [τC, Matrix.mul_assoc]
         _ = Kraus.evalWord C u * Kᴴ := by
-            rw [hτC_inv, Matrix.one_mul, evalWord_intertwine_of_letter b C K hinter u]
+            rw [hτC_inv, Matrix.one_mul,
+              Kraus.evalWord_intertwine C b Kᴴ (fun i ↦ (hinter i).symm) u]
     rw [← hLHS, ← hRHS]
     exact h2
   let _ : Fintype G := Fintype.ofFinite G

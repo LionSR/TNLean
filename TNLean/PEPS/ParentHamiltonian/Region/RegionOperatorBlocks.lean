@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
 import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 
 /-!
@@ -18,6 +21,8 @@ This is a general linear-algebra statement for regional boundary conditions;
 it does not assume a global parent-kernel equality. The regional ground-space
 construction is that of arXiv:2011.12127, Section IV.C.1, lines 2003–2011.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

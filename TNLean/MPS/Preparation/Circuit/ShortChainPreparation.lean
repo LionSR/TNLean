@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Model.Measurement
+module
+
+public import QICLean.Circuit.Model.Measurement
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import QICLean.Circuit.Geometry.Ring
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Gate.PartialIsometryDilation
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Exact preparation of the periodic state on short chains
@@ -27,6 +34,8 @@ The source does not treat chains shorter than the block length: its proof of The
 `N` "such that we have a large number of blocks".
 -/
 
+@[expose] public section
+
 open Matrix MPSTensor
 open scoped BigOperators ComplexOrder InnerProductSpace
 open QuantumCircuit
@@ -45,6 +54,12 @@ theorem sum_star_mul_self_eq_norm_sq {N : ℕ} (v : MPVSpace (Fin d) N) :
   rfl
 
 /-! ### Bounded chains -/
+
+/-- A unit vector is a nonzero function of the configurations. -/
+theorem coe_ne_zero_of_norm_eq_one {d N : ℕ} {ψ : MPVSpace (Fin d) N} (hψ : ‖ψ‖ = 1) :
+    (fun x => ψ x) ≠ 0 := fun h => by
+  rw [show ψ = 0 from by ext x; exact congrFun h x, norm_zero] at hψ
+  exact zero_ne_one hψ
 
 /-- **Unit vectors on bounded chains.** For `d ≥ 1` and every bound `n₀` there is `K` such that
 every unit vector on a ring of `N` sites, `2 ≤ N ≤ n₀`, is prepared in depth at most `K` from a

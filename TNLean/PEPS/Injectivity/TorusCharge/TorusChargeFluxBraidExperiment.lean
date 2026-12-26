@@ -3,12 +3,24 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusCharge.TorusCorrelatedChargeFluxCrossing
+module
+
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusCorrelatedChargeFluxCrossing
+public import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
 import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargeMotion
 import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
 import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairInterference
 import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+import QICLean.Algebra.Combinatorics.ZModIntCast
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
+import TNLean.PEPS.Injectivity.Charge.RegularChargeLabels
+import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
+import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
+import Mathlib.LinearAlgebra.FreeModule.PID
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Chronological closed-torus charge–flux braid experiment and return probability
@@ -24,9 +36,11 @@ Euclidean norms tracked and nonvanishing proved at every chronological stage.
 Source: SCP10, arXiv:1001.3807, Section 6.6, lines 2560–2615.
 **Scope restriction (finite simple torus and regular action):** The horizontal period is at
 least five and the vertical period at least four, with regular `G`-isometric site tensors and
-all translations and periodic seams included. Smaller torus periods and general semi-regular
-bond actions remain separate; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+all translations and periodic seams included. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 noncomputable section
@@ -38,8 +52,6 @@ section FlatRegionLifting
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 private abbrev SiteFn (Γ : SimpleGraph V) (G : Type*) (d : ℕ) :=
   (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ
 
@@ -48,7 +60,7 @@ private theorem regularWeighted_eq_untwisted_of_internal_one
     (hflat : ∀ e : Edge Γ, e.val.1 ∈ R → e.val.2 ∈ R → u e = 1)
     (F : ({e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G) → ℂ)
     (hF : ∀ η, F (regularRegionGaugeIncidentLabels R (fun _ => 1) u η) = F η)
-    (θ : RB (Γ := Γ) R → G) :
+    (θ : RegionBoundaryEdge Γ R → G) :
     regularWeightedOpenRegionWeight a R u F θ = regularWeightedOpenRegionWeight a R (fun _ => 1) F
       (regularRegionBoundaryTransport R (fun _ => 1) u θ) := by
   classical
@@ -67,8 +79,8 @@ private theorem regularWeighted_eq_untwisted_of_internal_one
   · rfl
 
 private theorem sum_openRegionWeight_correlated_twisted
-    (a : SiteFn Γ G d) (R : Finset V) (u : Edge Γ → G) (e₀ e₁ : RI (Γ := Γ) R)
-    (χ : G → ℂ) (p z : G) (θ : RB (Γ := Γ) R → G) :
+    (a : SiteFn Γ G d) (R : Finset V) (u : Edge Γ → G) (e₀ e₁ : RegionInternalEdge Γ R)
+    (χ : G → ℂ) (p z : G) (θ : RegionBoundaryEdge Γ R → G) :
     (∑ q : G, openRegionWeight (groupBondTensor (regularEdgeCharacterSite
       (regularEdgeCharacterSite (regularTwistedSite a u) e₀.val
         (fun t => χ (p * q⁻¹ * z * t)) 1)
@@ -82,7 +94,7 @@ private theorem sum_openRegionWeight_correlated_twisted
   unfold graphOpenRegionNetwork regularWeightedOpenRegionWeight
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun η _ => ?_
   split_ifs
-  · have hp (e : RI (Γ := Γ) R) (b : SiteFn Γ G d) (f : G → ℂ) :
+  · have hp (e : RegionInternalEdge Γ R) (b : SiteFn Γ G d) (f : G → ℂ) :
         (∏ w : {v : V // v ∈ R}, regularEdgeCharacterSite b e.val f 1 w.val
           (fun j => η ⟨j.val, isRegionIncidentEdge_of_regionVertex R w j⟩) (σ w)) =
         f (η ⟨e.val, Or.inl e.property.1⟩) * ∏ w : {v : V // v ∈ R},
@@ -101,11 +113,11 @@ private theorem sum_openRegionWeight_correlated_twisted
       ite_true, regularTwistedSite]
   · simp only [Finset.sum_const_zero]
 
-omit [DecidableEq G] in
+omit [Group G] [DecidableEq G] in
 private theorem place_mulVec_sum_stateCoeff_of_openColumns {I : Type*} [Fintype I]
     (R : Finset V) (a₀ : SiteFn Γ G d) (b₁ b₂ : I → SiteFn Γ G d) (c : ℂ)
     (M : Matrix (RegionPhysicalConfig (d := d) R) (RegionPhysicalConfig (d := d) R) ℂ)
-    (hcols : ∀ μ : RB (Γ := Γ) R → Fin (Fintype.card G),
+    (hcols : ∀ μ : RegionBoundaryEdge Γ R → Fin (Fintype.card G),
       M *ᵥ (∑ i, openRegionWeight (groupBondTensor (b₁ i)) R μ) =
         c • (∑ i, openRegionWeight (groupBondTensor (b₂ i)) R μ))
     (hout₁ : ∀ i v, v ∉ R → b₁ i v = a₀ v)
@@ -115,16 +127,16 @@ private theorem place_mulVec_sum_stateCoeff_of_openColumns {I : Type*} [Fintype 
   classical
   have hexp (b : I → SiteFn Γ G d) (ho : ∀ i v, v ∉ R → b i v = a₀ v) (σ τ) :
       (∑ i, stateCoeff (groupBondTensor (b i))) (assembleRegionσ R σ τ) =
-        ∑ μ : RB (Γ := Γ) R → Fin (Fintype.card G),
+        ∑ μ : RegionBoundaryEdge Γ R → Fin (Fintype.card G),
           (∑ i, openRegionWeight (groupBondTensor (b i)) R μ) σ *
           openRegionWeight (groupBondTensor a₀) (Finset.univ \ R)
             (regionComplementBoundaryConfig (groupBondTensor a₀) R μ) τ := by
     have hs (i : I) : stateCoeff (groupBondTensor (b i)) (assembleRegionσ R σ τ) =
-        ∑ μ : RB (Γ := Γ) R → Fin (Fintype.card G),
+        ∑ μ : RegionBoundaryEdge Γ R → Fin (Fintype.card G),
           openRegionWeight (groupBondTensor (b i)) R μ σ *
           openRegionWeight (groupBondTensor a₀) (Finset.univ \ R)
             (regionComplementBoundaryConfig (groupBondTensor a₀) R μ) τ := by
-      rw [stateCoeff_eq_openRegionComplement _ R (fun _ => Fintype.card_ne_zero)]
+      rw [stateCoeff_eq_openRegionComplement _ R]
       exact Finset.sum_congr rfl fun μ _ => by
         rw [openRegionWeight_groupBondTensor_congr_on (Finset.univ \ R) (b i) a₀
           (fun v hv => ho i v (Finset.mem_sdiff.mp hv).2)]; rfl
@@ -145,10 +157,10 @@ into the global closed contraction for any background `u` trivial on internal bo
 Covers both pair preparation and binary return measurement. Source: SCP10, lines 2505–2615. -/
 theorem place_mulVec_regularCorrelatedChargeState_of_internal_one
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V) (u : Edge Γ → G)
-    (hflat : ∀ e : Edge Γ, e.val.1 ∈ R → e.val.2 ∈ R → u e = 1) (e₀ e₁ : RI (Γ := Γ) R)
+    (hflat : ∀ e : Edge Γ, e.val.1 ∈ R → e.val.2 ∈ R → u e = 1) (e₀ e₁ : RegionInternalEdge Γ R)
     (χ₁ χ₂ : G → ℂ) (p₁ z₁ p₂ z₂ : G) (c : ℂ)
     (M : Matrix ({v : V // v ∈ R} → Fin d) ({v : V // v ∈ R} → Fin d) ℂ)
-    (hcols : ∀ θ : RB (Γ := Γ) R → G,
+    (hcols : ∀ θ : RegionBoundaryEdge Γ R → G,
       M *ᵥ regularWeightedOpenRegionWeight a R (fun _ => 1) (fun η =>
           χ₁ (p₁ * (η ⟨e₁.val, Or.inl e₁.property.1⟩)⁻¹ * z₁ *
             η ⟨e₀.val, Or.inl e₀.property.1⟩)) θ =
@@ -168,7 +180,7 @@ theorem place_mulVec_regularCorrelatedChargeState_of_internal_one
       show v ≠ e₁.val.val.1 from fun h => hv (h.symm ▸ e₁.property.1), ↓reduceDIte]
   apply place_mulVec_sum_stateCoeff_of_openColumns R (regularTwistedSite a u) _ _ c M
     (fun μ => ?_) (hout χ₁ p₁ z₁) (hout χ₂ p₂ z₂)
-  let θ : RB (Γ := Γ) R → G := fun f => (Fintype.equivFin G).symm (μ f)
+  let θ : RegionBoundaryEdge Γ R → G := fun f => (Fintype.equivFin G).symm (μ f)
   rw [show μ = fun f => Fintype.equivFin G (θ f) from
       funext fun f => ((Fintype.equivFin G).apply_symm_apply (μ f)).symm,
     sum_openRegionWeight_correlated_twisted, sum_openRegionWeight_correlated_twisted,
@@ -185,9 +197,9 @@ Source: SCP10, lines 2489–2507 and 2560–2615. -/
 theorem place_mulVec_regularCorrelatedChargeState_move_of_internal_one
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V) (u : Edge Γ → G)
     (hflat : ∀ e : Edge Γ, e.val.1 ∈ R → e.val.2 ∈ R → u e = 1)
-    (e_from e_to : RI (Γ := Γ) R) (e_partner : Edge Γ) (hpartner : e_partner.val.1 ∉ R)
+    (e_from e_to : RegionInternalEdge Γ R) (e_partner : Edge Γ) (hpartner : e_partner.val.1 ∉ R)
     (W : Matrix ({v : V // v ∈ R} → Fin d) ({v : V // v ∈ R} → Fin d) ℂ)
-    (hcols : ∀ (χ : G → ℂ) (p : G) (θ : RB (Γ := Γ) R → G),
+    (hcols : ∀ (χ : G → ℂ) (p : G) (θ : RegionBoundaryEdge Γ R → G),
       W *ᵥ openRegionWeight (groupBondTensor (regularEdgeCharacterSite a e_from.val χ p)) R
           (fun f => Fintype.equivFin G (θ f)) =
         openRegionWeight (groupBondTensor (regularEdgeCharacterSite a e_to.val χ p)) R
@@ -200,14 +212,14 @@ theorem place_mulVec_regularCorrelatedChargeState_move_of_internal_one
   unfold regularCorrelatedChargeState; rw [Matrix.mulVec_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
   let f : G → ℂ := fun t => χ (p * q⁻¹ * z * t)
-  let mk (e : RI (Γ := Γ) R) := regularEdgeCharacterSite
+  let mk (e : RegionInternalEdge Γ R) := regularEdgeCharacterSite
     (regularEdgeCharacterSite (regularTwistedSite a u) e.val f 1) e_partner
     (fun t => if t = q then 1 else 0) 1
   change ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor (mk e_from)) =
     stateCoeff (groupBondTensor (mk e_to))
   apply place_mulVec_stateCoeff_of_openColumns R (mk e_from) (mk e_to) W
-  · intro μ; let θ : RB (Γ := Γ) R → G := fun g => (Fintype.equivFin G).symm (μ g)
-    have hred (e : RI (Γ := Γ) R) : openRegionWeight (groupBondTensor (mk e)) R μ =
+  · intro μ; let θ : RegionBoundaryEdge Γ R → G := fun g => (Fintype.equivFin G).symm (μ g)
+    have hred (e : RegionInternalEdge Γ R) : openRegionWeight (groupBondTensor (mk e)) R μ =
         openRegionWeight (groupBondTensor (regularEdgeCharacterSite a e.val f 1)) R
           (fun g => Fintype.equivFin G (regularRegionBoundaryTransport R (fun _ => 1) u θ g)) := by
       rw [openRegionWeight_groupBondTensor_congr_on R (mk e)
@@ -227,7 +239,7 @@ theorem place_mulVec_regularCorrelatedChargeState_move_of_internal_one
       show v ≠ e_to.val.val.1 from fun h => hv (h.symm ▸ e_to.property.1), ↓reduceDIte]
 
 private theorem weighted_eq_pairOpenMatrix (a : SiteFn Γ G d) (R : Finset V)
-    (e₀ e₁ : RI (Γ := Γ) R) (χ : G → ℂ) (p : G) (θ : RB (Γ := Γ) R → G) :
+    (e₀ e₁ : RegionInternalEdge Γ R) (χ : G → ℂ) (p : G) (θ : RegionBoundaryEdge Γ R → G) :
     (fun s => regularChargePairOpenRegionMatrix a R e₀ e₁ χ p s θ) =
       regularWeightedOpenRegionWeight a R (fun _ => 1) (fun η =>
         χ (p * (η ⟨e₁.val, Or.inl e₁.property.1⟩)⁻¹ * 1 *
@@ -360,10 +372,6 @@ section TorusChargeFluxBraidExperiment
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (4 < width)] [Fact (3 < height)]
-private local instance : Fact (2 < height) := ⟨by have := Fact.out (p := 3 < height); omega⟩
-private local instance : Fact (2 < width) := ⟨by have := Fact.out (p := 4 < width); omega⟩
-private local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 3 < height); omega⟩
-private local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 4 < width); omega⟩
 local notation "TV" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
@@ -384,7 +392,7 @@ def torusChargeBraidHorizontalRegion (v : TV) (upper : Bool) : Finset TV :=
 
 /-- The initial global closed-torus flux-string state for background flux `k : G`.
 Source: SCP10, Section 6.6, lines 2560–2615. -/
-def torusChargeBraidInitialState {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
+def torusChargeBraidInitialState {G : Type*} [Group G] [Fintype G] {d : ℕ}
     (a : G → G → G → G → Fin d → ℂ) (v : TV) (k : G) : (TV → Fin d) → ℂ :=
   stateCoeff (groupBondTensor (regularTwistedSite (torusIncidentSite a)
     (torusSweptStringInitialOperators v k 1)))
@@ -452,7 +460,7 @@ private theorem pl_unitary {d : ℕ} {R : Finset TV} {W : TorusRegionOp d R}
     ← ManyBody.place_mul, ← Matrix.star_eq_conjTranspose, Matrix.mem_unitaryGroup_iff.mp hW,
     ManyBody.place_one]
 
-private theorem zmod_add_ne_add {n : ℕ} [NeZero n] (x : ZMod n) (a b : ℤ)
+private theorem zmod_add_ne_add {n : ℕ} (x : ZMod n) (a b : ℤ)
     (hab : (b - a).natAbs < n) (hne : a ≠ b) : x + a ≠ x + b :=
   fun h => hne ((ZMod.intCast_eq_intCast_iff_of_natAbs_sub_lt a b hab).mp (add_left_cancel h))
 
@@ -471,7 +479,7 @@ private theorem sweptInit_eq_one_of_snd_ne {G : Type*} [Group G] (v : TV) (k : G
       · exact h1 (by rw [he, ht, hup])
     simp [torusSweptStringInitialUp, hp]
 
-omit [NeZero width] [Fact (4 < width)] in
+omit [NeZero width] [NeZero height] [Fact (4 < width)] in
 private theorem snd_ne_add_two (v : TV) {y : ZMod height}
     (hy : y = v.2 - 1 ∨ y = v.2 ∨ y = v.2 + 1) : y ≠ v.2 + 2 := by
   have hh := Fact.out (p := 3 < height); rcases hy with rfl | rfl | rfl
@@ -479,6 +487,7 @@ private theorem snd_ne_add_two (v : TV) {y : ZMod height}
   · simpa using zmod_add_ne_add v.2 0 2 (by omega) (by decide)
   · simpa using zmod_add_ne_add v.2 1 2 (by omega) (by decide)
 
+omit [NeZero width] [NeZero height] in
 private theorem pairRegion_snd_ne_top (v : TV) :
     ∀ w ∈ torusChargeBraidPairRegion v, w.2 ≠ v.2 + 2 := fun w hw => by
   obtain ⟨i, hi⟩ := (verticalTwoPlaquetteIso (v.1 + 1, v.2 - 1)).surjective ⟨w, hw⟩
@@ -490,7 +499,7 @@ private theorem pairRegion_snd_ne_top (v : TV) :
      exact Or.inr (Or.inr (by norm_num; ring)); exact Or.inr (Or.inr (by norm_num; ring));
      exact Or.inr (Or.inl (by simp)); exact Or.inl (by simp)]
 
-omit [NeZero width] [Fact (4 < width)] in
+omit [NeZero width] [NeZero height] [Fact (4 < width)] in
 private theorem horizontalRegion_snd_ne_top (v : TV) (upper : Bool) :
     ∀ w ∈ torusChargeBraidHorizontalRegion v upper, w.2 ≠ v.2 + 2 := fun w hw => by
   apply snd_ne_add_two v
@@ -498,6 +507,7 @@ private theorem horizontalRegion_snd_ne_top (v : TV) (upper : Bool) :
     Finset.mem_insert, Finset.mem_singleton] at hw <;> rcases hw with rfl | rfl | rfl | rfl
   all_goals first | exact Or.inl rfl | exact Or.inr (Or.inr rfl)
 
+omit [NeZero width] [NeZero height] in
 private theorem plaquette_snd_ne_top (v : TV) (y : ZMod height) (hy : y = v.2 - 1 ∨ y = v.2) :
     ∀ w ∈ torusPlaquetteRegion (v.1 - 1, y), w.2 ≠ v.2 + 2 := fun w hw => by
   apply snd_ne_add_two v

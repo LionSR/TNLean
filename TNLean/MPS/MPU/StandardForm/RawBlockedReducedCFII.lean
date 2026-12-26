@@ -3,8 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSidedSourceFactors
 import TNLean.MPS.MPU.Index.RawBlockedSourceRanks
-import TNLean.MPS.MPU.StandardForm.TwoSidedSourceFactors
+import QICLean.Channel.KrausMap.KrausSupportAbsorption
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.CanonicalForm.ReducedRepresentative
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+import TNLean.MPS.MPU.Index.ReducedToHatTransport
+import TNLean.MPS.MPU.Simple.RectangularSourceRanks
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # Reduced canonical-form-II extraction and compressed Gram positivity for raw blocked MPUs
@@ -53,6 +66,8 @@ module establishes two foundational ingredients for raw two-sided source-factor 
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder
 
 namespace MPOTensor
@@ -69,7 +84,6 @@ theorem IsMPU.exists_posSemidef_trace_pair_blockOp_of_sq_le [Nonempty α]
     ∃ L R : Matrix (Fin D) (Fin D) ℂ, L.PosSemidef ∧ R.PosSemidef ∧
       ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp k)) X =
         Matrix.trace (L * X) • R := by
-  have : NeZero D := hU.neZero_bond
   obtain ⟨ρ, Φ, hpair, hE⟩ := hU.exists_transferMatrix_blockOp_eq_vecMulVec hk
   let e := Fintype.equivFin ((Fin k → α) × (Fin k → α))
   obtain ⟨L, R, hL, hR, hT⟩ :=

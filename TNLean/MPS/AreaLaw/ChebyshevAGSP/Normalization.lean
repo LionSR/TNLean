@@ -3,20 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 import QICLean.Analysis.Parameter.PolynomialFilterParameters
-import Mathlib.Data.Nat.Sqrt
-import Mathlib.Data.Finset.NoncommProd
-import QICLean.Algebra.Combinatorics.DyadicBlock
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
-import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Spectral.LowEnergy.HierarchyLevels
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+import QICLean.Spectral.Gap.PositiveGapUniqueness
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # The three energy normalizations in the AKLV geometry
@@ -42,6 +39,8 @@ the actual middle lowest energy once from the aggregate sum. A redistribution am
 its individual terms would use `s-6`. The correction and remaining robustness
 argument are recorded in `docs/paper-gaps/aklv13_two_block_robustness.tex`.
 -/
+
+@[expose] public section
 
 section Normalization
 
@@ -116,7 +115,7 @@ private theorem aklv_normalization_bond_data {L q a s : ℕ}
   apply Finset.sum_congr rfl
   intro i _
   have hi := i.isLt
-  split_ifs <;> first | (exfalso; omega) | simp only [add_zero, zero_add]
+  split_ifs <;> first | (simp only [add_zero, zero_add]; done) | (exfalso; omega)
 
 open Classical in
 /-- The original three disjoint bulk minima and a normalized ground vector of the
@@ -223,7 +222,10 @@ theorem aklv_two_block_exterior_data {L q a s : ℕ}
       a + s - 1 ≤ i.val ∧ i.val + 1 < L), Φ.term i) = Φ.term ir +
       (∑ i ∈ Finset.univ.filter (fun i : Fin (L - 1) ↦
         a + s ≤ i.val ∧ i.val + 1 < L), Φ.term i)
-    rw [hrset, Finset.sum_insert (by simp [ir]; omega)]
+    refine (congrArg (fun S ↦ ∑ i ∈ S, Φ.term i) hrset).trans (Finset.sum_insert fun h ↦ ?_)
+    have hle := (Finset.mem_filter.mp h).2.1
+    dsimp only [ir] at hle
+    omega
   have hsupport (j : Fin 3) : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q)
       (C j) (interval L ((![0, a + 2, a + s - 1, L] : Fin 4 → ℕ) j.castSucc)
         ((![0, a + 2, a + s - 1, L] : Fin 4 → ℕ) j.succ)) := by
@@ -238,40 +240,18 @@ theorem aklv_two_block_exterior_data {L q a s : ℕ}
       (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))
   exact ⟨hl, hr, fun eL eR ↦ ⟨hcenter 0 eL, hcenter 2 eR⟩⟩
 
-/-- Lower bounds for the three reference sums remain lower bounds for the enlarged
-regions, by positivity of the added bonds. AKLV, arXiv:1301.1162v1, Section 6.1,
-normalization at lines 901–925 and the two exterior truncations after equation (5). -/
-theorem aklv_normalization_le_two_block_regions {L q a s : ℕ}
-    (hs : 3 ≤ s)
+/-- Lower bounds for the three reference sums remain lower bounds for the regions of any two cuts
+`a + 1 ≤ l ≤ a + 3` and `a + s - 2 ≤ r ≤ a + s`, by positivity of the added bonds. The cuts
+`a + 1`, `a + s` give the reference arrangement, for every window width, and the cuts `a + 2`,
+`a + s - 1` the enlarged regions. AKLV, arXiv:1301.1162v1, Section 6.1, normalization at lines
+901–925 and the two exterior truncations after equation (5). -/
+theorem aklv_normalization_le_regions {L q a s l r : ℕ}
+    (hl : a + 1 ≤ l) (hl3 : l ≤ a + 3) (hr2 : a + s ≤ r + 2) (hr : r ≤ a + s)
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (e : Fin 3 → ℝ)
     (he : ∀ j, (aklvNormalizationHamiltonians a s Φ j -
       (e j : ℂ) • 1).PosSemidef) :
-    ∀ j, (e j : ℂ) • 1 ≤ ManyBody.BondInteraction.threeRegionHamiltonians
-      (a + 2) (a + s - 1) Φ j := by
-  intro j
-  apply (Matrix.le_iff.mpr (he j)).trans
-  apply Finset.sum_le_sum_of_subset_of_nonneg
-  · intro i hi
-    have hi' := (Finset.mem_filter.mp hi).2
-    apply Finset.mem_filter.mpr
-    refine ⟨Finset.mem_univ i, ?_⟩
-    clear he
-    fin_cases j <;> dsimp [aklvNormalizationEndpoints] at hi' ⊢ <;> omega
-  · intro i _ _
-    exact h0 i
-
-/-- The three reference sums are themselves the regional sums for the cuts `a+1`
-and `a+s`, except that the empty or nonempty middle reference sum lies inside the
-whole window. Their lower bounds are therefore lower bounds for this reference
-arrangement, for every window width. AKLV, arXiv:1301.1162v1, Section 6.1,
-normalization at lines 901–925. -/
-theorem aklv_normalization_le_reference_regions {L q a s : ℕ}
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (e : Fin 3 → ℝ)
-    (he : ∀ j, (aklvNormalizationHamiltonians a s Φ j -
-      (e j : ℂ) • 1).PosSemidef) :
-    ∀ j, (e j : ℂ) • 1 ≤ ManyBody.BondInteraction.threeRegionHamiltonians (a + 1) (a + s) Φ j := by
+    ∀ j, (e j : ℂ) • 1 ≤ ManyBody.BondInteraction.threeRegionHamiltonians l r Φ j := by
   intro j
   apply (Matrix.le_iff.mpr (he j)).trans
   apply Finset.sum_le_sum_of_subset_of_nonneg
@@ -370,7 +350,7 @@ theorem exists_aklv_normalized_two_block_residual {L q a s : ℕ} (hq : 0 < q)
               (H - B Finset.univ)).domRestrict G)‖ ≤
                 (64 * Real.exp (3 / 4)) * Real.exp (-(t - η) / 8) :=
   exists_aklv_normalized_cut_residual hq (by omega) ha (by omega) (by omega) Φ h0 h1
-    (fun e he ↦ aklv_normalization_le_two_block_regions hs Φ h0 e he)
+    (aklv_normalization_le_regions (by omega) (by omega) (by omega) (by omega) Φ h0)
 
 open Classical in
 /-- The same normalization and exponential residual for the reference arrangement,
@@ -402,7 +382,7 @@ theorem exists_aklv_normalized_reference_residual {L q a s : ℕ} (hq : 0 < q)
               (H - B Finset.univ)).domRestrict G)‖ ≤
                 (64 * Real.exp (3 / 4)) * Real.exp (-(t - η) / 8) :=
   exists_aklv_normalized_cut_residual hq hs ha (by omega) (by omega) Φ h0 h1
-    (fun e he ↦ aklv_normalization_le_reference_regions Φ h0 e he)
+    (aklv_normalization_le_regions (by omega) (by omega) (by omega) (by omega) Φ h0)
 
 end TNLean.MPS.AreaLaw
 
@@ -604,7 +584,7 @@ private theorem aklv_clipped_hamiltonian_formula {L q a s : ℕ}
       ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro i _
-    split_ifs <;> first | (exfalso; omega) | simp only [add_zero, zero_add]
+    split_ifs <;> first | (simp only [add_zero, zero_add]; done) | (exfalso; omega)
   change (∑ j, ((if j ∈ (Finset.univ : Finset (Fin 2)).image
       (fun j ↦ (⟨2 * j.val, by omega⟩ : Fin 3)) then F j else C j) -
       (e j : ℂ) • 1)) + _ = _
@@ -684,7 +664,8 @@ theorem aklv_clipped_hamiltonian_posSemidef_norm_le {L q a s : ℕ}
     i.val + 1 ∈ ({a + 2, a + s - 1} : Finset ℕ))
   have hC (j : Fin 3) : (C j).PosSemidef :=
     Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun i _ ↦ h0 i)
-  have heC := aklv_normalization_le_two_block_regions hs Φ h0 e he
+  have heC := aklv_normalization_le_regions (l := a + 2) (r := a + s - 1)
+    (by omega) (by omega) (by omega) (by omega) Φ h0 e he
   have hcenter := (Matrix.centered_partially_clipped_sum_posSemidef_and_mulVec_eq_zero
     C e t ({0, 2} : Finset (Fin 3)) (fun j ↦ (hC j).isHermitian) heC
     0 (fun j ↦ by simp) ht).1
@@ -727,3 +708,49 @@ theorem aklv_clipped_hamiltonian_posSemidef_norm_le {L q a s : ℕ}
 end TNLean.MPS.AreaLaw
 
 end ClippedHamiltonian
+
+section DimensionAndGap
+
+open Matrix
+open scoped InnerProductSpace ComplexOrder MatrixOrder
+
+namespace TNLean.MPS.AreaLaw
+
+/-- Two distinct spectral values force a nontrivial local dimension, and
+positive-contraction endpoint perturbations bound the actual unique-ground
+gap by one. The conclusion is independent of a fitting physical window. -/
+theorem aklv_chain_dimension_and_gap_bounds {L q : ℕ}
+    (Φ : ManyBody.BondInteraction L q)
+    (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
+    (mu g : ℝ) (Ω : EuclideanSpace ℂ (Fin L → Fin q)) (hΩ : ‖Ω‖ = 1)
+    (hground : Φ.hamiltonian *ᵥ WithLp.ofLp Ω = (mu : ℂ) • WithLp.ofLp Ω)
+    (hgap : (Φ.hamiltonian - (mu : ℂ) • 1 - (g : ℂ) •
+      (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
+    (hg : 0 < g) (hexcited : mu + g ∈ spectrum ℝ Φ.hamiltonian) :
+    0 < L ∧ 2 ≤ q ∧ g ≤ 1 := by
+  classical
+  have hH : Φ.hamiltonian.IsHermitian :=
+    (Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun j _ ↦ h0 j)).isHermitian
+  have hmu := Matrix.mem_spectrum_real_of_mulVec_eq_smul
+    (by intro hz; simp only [hz, norm_zero, zero_ne_one] at hΩ) hground
+  have hq : 2 ≤ q := hH.two_le_local_dimension_of_two_spectral_values
+    hmu hexcited (by linarith)
+  have hL : 0 < L := by
+    by_contra hnot
+    have hL0 : L = 0 := by omega
+    have hcfg : Subsingleton (Fin L → Fin q) := by subst L; infer_instance
+    let := hcfg
+    obtain ⟨i, hi⟩ := hH.spectrum_real_eq_range_eigenvalues ▸ hmu
+    obtain ⟨j, hj⟩ := hH.spectrum_real_eq_range_eigenvalues ▸ hexcited
+    have heq : mu = mu + g := hi.symm.trans
+      ((congrArg hH.eigenvalues (Subsingleton.elim i j)).trans hj)
+    linarith
+  obtain ⟨-, -, hgap, hspan⟩ := (ManyBody.isGapped_and_groundSpace_eq_span_iff hg Ω).mp
+    ⟨hΩ, by rw [← (WithLp.ofLp_injective 2).eq_iff, Matrix.ofLp_toEuclideanCLM,
+      WithLp.ofLp_smul]; exact hground, hgap⟩
+  exact ⟨hL, hq,
+    ManyBody.BondInteraction.gap_le_one_of_nonneg_of_le_one hL hq Φ h0 h1 hΩ hgap hspan⟩
+
+end TNLean.MPS.AreaLaw
+
+end DimensionAndGap

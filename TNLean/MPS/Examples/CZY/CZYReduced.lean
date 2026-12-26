@@ -3,10 +3,15 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Examples.CZY.CZYSquare
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Examples.CZY.CZYSquare
 import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # CZY: the reduced bond-three tensor `A_0`
@@ -56,6 +61,8 @@ The printed `Y_{0,0}` satisfies the one-sided fusion identity.
   F. Verstraete, K. Kato, L. Lootens, *Trading Mathematical for Physical Simplicity:
   Bialgebraic Structures in Matrix Product Operator Symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -136,68 +143,14 @@ theorem czyX11_conj (a : Fin 2 × Fin 2) :
 
 /-! ### The compression of `A_0` onto `δ` -/
 
-/-- The block ordering of `A_0`: a zero slot, the target `δ`, and a zero slot. -/
-def czyReducedOrd : BlockIndex oneSlot 2 ≃ Fin 3 where
-  toFun
-    | Sum.inl _ => 1
-    | Sum.inr t => ![0, 2] t
-  invFun
-    | 0 => Sum.inr 0
-    | 1 => Sum.inl ⟨(), Finset.mem_singleton_self ()⟩
-    | 2 => Sum.inr 1
-  left_inv := by decide
-  right_inv := by decide
-
-/-- The labelling of the three bond coordinates of `A_0` by the graded block space. -/
-def czyReducedTau : BlockSpace squareDim oneSlot 2 ≃ Fin 3 where
-  toFun x := czyReducedOrd x.1
-  invFun
-    | 0 => ⟨Sum.inr 0, 0⟩
-    | 1 => ⟨Sum.inl ⟨(), Finset.mem_singleton_self ()⟩, 0⟩
-    | 2 => ⟨Sum.inr 1, 0⟩
-  left_inv := by decide
-  right_inv := by decide
-
-/-- The identity gauge of `A_0`, relabelled along the block coordinates. -/
-def czyReducedGauge : (Fin 3 → ℂ) ≃ₗ[ℂ] (BlockSpace squareDim oneSlot 2 → ℂ) :=
-  gaugeOfRingMatrix (Int.castRingHom ℂ) czyReducedTau 1 1 (Matrix.mul_one 1) (Matrix.mul_one 1)
-
-theorem czyReduced_conjMatrix (i : Fin 2 × Fin 2) :
-    conjMatrix czyReducedGauge (czyReducedTensor i) =
-      (complexOfInt (czyReducedIntTensor i)).submatrix czyReducedTau czyReducedTau := by
-  rw [czyReducedGauge, conjMatrix_gaugeOfRingMatrix _ _ _ _ (A := czyReducedTensor i)
-    (AR := czyReducedIntTensor i) rfl, Matrix.one_mul, Matrix.mul_one]
-
-private theorem czyReduced_triangular_int (i : Fin 2 × Fin 2)
-    (x y : BlockSpace squareDim oneSlot 2) (h : czyReducedOrd y.1 < czyReducedOrd x.1) :
-    czyReducedIntTensor i (czyReducedTau x) (czyReducedTau y) = 0 := by
-  revert i x y
-  decide
-
-private theorem czyReduced_matched_int (i : Fin 2 × Fin 2) (p q : Fin 1) :
-    czyReducedIntTensor i (czyReducedTau ⟨Sum.inl oneSlotMem, p⟩)
-        (czyReducedTau ⟨Sum.inl oneSlotMem, q⟩) = identityIntTensor i p q := by
-  obtain rfl : p = 0 := Subsingleton.elim p 0
-  obtain rfl : q = 0 := Subsingleton.elim q 0
-  revert i
-  decide
-
-private theorem czyReduced_unmatched_int (i : Fin 2 × Fin 2) (t : Fin 2) (p q : Fin 1) :
-    czyReducedIntTensor i (czyReducedTau ⟨Sum.inr t, p⟩) (czyReducedTau ⟨Sum.inr t, q⟩) = 0 := by
-  revert i t p q
-  decide
-
 /-- **`A_0` as a multi-block compression onto `δ`** with one matched slot and two zero slots
 (arXiv:2509.03600, main.tex lines 223–240, read through the multi-block asymmetric compression
-theorem). -/
+theorem). The letters are upper triangular in the given basis, with `δ` on the second diagonal
+entry. -/
 def czyReduced_compression : MultiBlockCompression czyReducedTensor oneSlot czySquareTarget :=
-  MultiBlockCompression.ofRing (Int.castRingHom ℂ) czyReducedOrd czyReducedTau czyReducedGauge
-    czyReducedIntTensor czyReduced_conjMatrix (fun _ => identityIntTensor) czySquareTarget_eq
-    czyReduced_triangular_int
-    (fun i s p q => by
-      obtain rfl := eq_oneSlotMem s
-      exact czyReduced_matched_int i p q)
-    czyReduced_unmatched_int
+  .ofRingFlag (Int.castRingHom ℂ) 2 (Sum.elim (fun _ => 1) ![0, 2]) (by decide) (by decide)
+    czyReducedIntTensor (fun _ => rfl) (fun _ => identityIntTensor) czySquareTarget_eq 1 1
+    (Matrix.mul_one 1) (by decide)
 
 /-- **Nilpotency of the remainder of `A_0`**: every word of length at least `1 + 2 = 3` in the
 remainder vanishes. -/
@@ -265,11 +218,17 @@ theorem czyReduced_commutant_form (P : Matrix (Fin 3) (Fin 3) ℂ)
     (h₀ : P * czyReducedTensor (0, 0) = czyReducedTensor (0, 0) * P)
     (h₁ : P * czyReducedTensor (1, 1) = czyReducedTensor (1, 1) * P) :
     P = !![P 2 2, 0, P 0 2; 0, P 2 2, 0; 0, 0, P 2 2] := by
-  have h : ∀ i j, (P * czyReducedTensor (0, 0)) i j = (czyReducedTensor (0, 0) * P) i j ∧
-      (P * czyReducedTensor (1, 1)) i j = (czyReducedTensor (1, 1) * P) i j :=
-    fun i j => ⟨congrArg (fun M => M i j) h₀, congrArg (fun M => M i j) h₁⟩
-  norm_num [Fin.forall_fin_succ, czyReducedTensor, czyReducedIntTensor,
-    complexOfInt, Matrix.complexOfRing, Matrix.mul_apply, Fin.sum_univ_succ] at h
+  have e₀ : czyReducedTensor (0, 0) = !![0, -1, 1; 0, 1, -1; 0, 0, 0] := by
+    change complexOfInt !![0, -1, 1; 0, 1, -1; 0, 0, 0] = _
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  have e₁ : czyReducedTensor (1, 1) = !![0, 1, 1; 0, 1, 1; 0, 0, 0] := by
+    change complexOfInt !![0, 1, 1; 0, 1, 1; 0, 0, 0] = _
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  rw [e₀, Matrix.eta_fin_three P] at h₀
+  rw [e₁, Matrix.eta_fin_three P] at h₁
+  simp at h₀ h₁
   ext i j
   fin_cases i <;> fin_cases j <;> simp <;> grind
 
@@ -335,7 +294,7 @@ theorem czyY00Int_fusion (i k : Fin 2) :
     czyY00Int * mulIntTensor czyReducedIntTensor czyReducedIntTensor (i, k) =
       czyReducedIntTensor (i, k) * czyY00Int := by
   revert i k
-  decide
+  decide +kernel
 
 /-- **The one-sided fusion identity** `Y_{0,0} (∑_j A_0^{ij} ⊗ A_0^{jk}) = A_0^{ik} Y_{0,0}`
 (arXiv:2509.03600, main.tex lines 249–253, with `Y_{0,0}` from lines 700–714). -/

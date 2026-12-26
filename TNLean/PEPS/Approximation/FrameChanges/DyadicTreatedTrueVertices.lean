@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+public import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
+public import Mathlib.Topology.MetricSpace.Thickening
 import TNLean.PEPS.Approximation.Guides.DyadicLargeRepaintingGates
-import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentRewrite
 import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
 
 /-!
@@ -46,6 +50,8 @@ same before and after (`isTrueVertex_reading_homogenize_iff`).
   placeholder outside it (lines 62–67 and 82–100), the holes at true vertices (lines 109–118), the
   point treatments and the rim patterns (lines 328–351).
 -/
+
+@[expose] public section
 
 open Set Metric Filter Topology
 

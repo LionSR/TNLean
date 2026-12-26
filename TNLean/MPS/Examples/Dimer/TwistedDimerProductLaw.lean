@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.Dimer.TwistedDimerCoefficients
+public import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import TNLean.MPS.Examples.Dimer.TwistedDimerCoefficients
-import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
 
 /-!
 # The same-length product law of the twisted-dimer flag sectors
@@ -64,6 +66,8 @@ operators at the labels $f + f'$ and $f + f' + 1$.
   995--1010 (the length-dependence question motivating this project example)
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix
 
 noncomputable section
@@ -71,10 +75,6 @@ noncomputable section
 namespace MPOTensor.TwistedDimer
 
 /-! ### Sign form of the bond matrices -/
-
-/-- The flag sign $(\tau_k)_{11} = (-1)^k$ squares to one. -/
-lemma tau_one_mul_self (k : Fin 2) : tau k 1 * tau k 1 = 1 := by
-  fin_cases k <;> simp [tau]
 
 /-- The flag signs are multiplicative in the flag value:
 $(\tau_k)_{f+f', f+f'} = (\tau_k)_{ff}\,(\tau_k)_{f'f'}$. -/

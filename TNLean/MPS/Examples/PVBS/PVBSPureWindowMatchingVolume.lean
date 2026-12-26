@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSPureWindowHamiltonian
-import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSPureWindowHamiltonian
+public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
 import QICLean.Algebra.Combinatorics.IndexInduction
+import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
+import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
 
 /-!
 # The pure particle projector at its matching periodic volume
@@ -21,6 +25,8 @@ This concerns one matching periodic volume. It supplies no all-volume model
 or unrestricted counterexample to SPWC10, arXiv:0909.5347, Theorem 5.
 The PVBS coefficients are those of arXiv:1112.4097, Section II, equations (1)--(8).
 -/
+
+@[expose] public section
 
 open ManyBody.Interaction (translationInvariant)
 

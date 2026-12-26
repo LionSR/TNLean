@@ -3,8 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.DependentBondNetwork
-import TNLean.PEPS.Examples.Cluster.HoneycombCluster
+module
+
+public import TNLean.Network.DependentBond.DependentBondNetwork
+public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Data.ZMod.Basic
+import Mathlib.LinearAlgebra.Dimension.Finite
+import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # The honeycomb brick-wall cluster state on a labelled multigraph
@@ -50,6 +59,8 @@ $-\sum_i X_i Z_j Z_k Z_l$ rather than $+\sum_i X_i Z_j Z_k Z_l$. Documented in
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*, Section IV, line 1445
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open ManyBody (Edge)
@@ -516,13 +527,8 @@ theorem honeycombMultigraphStabilizer_apply (v : TorusVertex width height)
           exact hne (Subtype.ext (Prod.ext hx (eq_sub_of_add_eq hy)))
         simp [h1, h2]
       · simp
-  change (∏ u : TorusVertex width height,
-      if u = v then (-1 : ℂ) ^ (s (u.1 + 1, u.2)).val
-      else if (u.1 + 1, u.2) = v then (-1 : ℂ) ^ (s u).val else 1) *
-    (∏ u : {u : TorusVertex width height // honeycombUp width height u},
-      if u.val = v then (-1 : ℂ) ^ (s (u.val.1, u.val.2 + 1)).val
-      else if (u.val.1, u.val.2 + 1) = v then (-1 : ℂ) ^ (s u.val).val else 1) = _
-  rw [hhoriz, hvert, pow_add, pow_add]
+  rw [pow_add, pow_add]
+  exact congrArg₂ (· * ·) hhoriz hvert
 
 /-- The brick-wall honeycomb multigraph stabilizers commute pairwise for all `width ≥ 2` and
 even `height ≥ 2`. Source: arXiv:2011.12127, Section IV, line 1445. -/

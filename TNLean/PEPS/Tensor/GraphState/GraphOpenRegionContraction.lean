@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 
 /-!
 # Actual open graph coefficients with dependent physical alphabets
@@ -21,6 +24,8 @@ contraction identities. No boundary-state equivalence, Gram identity, energy,
 or parent-Hamiltonian membership statement is asserted.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -29,12 +34,10 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {X : Type*} [Fintype X]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
-private abbrev RE (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e}
 
-private def incidentSplit (R : Finset V) : RE (Γ := Γ) R ≃ RI (Γ := Γ) R ⊕ RB (Γ := Γ) R where
+/-- The bonds that touch a region are its internal bonds and its boundary bonds. -/
+def incidentSplit (R : Finset V) : RegionIncidentEdge Γ R ≃ RegionInternalEdge Γ R ⊕
+    RegionBoundaryEdge Γ R where
   toFun e := if h : e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R then .inl ⟨e.val, h⟩ else
     .inr ⟨e.val, ManyBody.IsRegionIncidentEdge.isRegionBoundaryEdge e.property h⟩
   invFun
@@ -55,7 +58,7 @@ private def incidentSplit (R : Finset V) : RE (Γ := Γ) R ≃ RI (Γ := Γ) R �
 /-- The native incident virtual labels split into internal and crossing labels.
 Source: SCP10, lines 1765–1920 and 1935–1957, and Section 7, lines 2977–3019. -/
 def graphRegionIncidentConfigEquiv (R : Finset V) :
-    (RE (Γ := Γ) R → X) ≃ (RI (Γ := Γ) R → X) × (RB (Γ := Γ) R → X) :=
+    (RegionIncidentEdge Γ R → X) ≃ (RegionInternalEdge Γ R → X) × (RegionBoundaryEdge Γ R → X) :=
   ((incidentSplit R).arrowCongr (Equiv.refl X)).trans
     (Equiv.sumArrowEquivProdArrow _ _ X)
 
@@ -64,25 +67,27 @@ open scoped Classical in
 Source: SCP10, lines 1765–1920 and 1935–1957, and Section 7, lines 2977–3019. -/
 def graphOpenRegionNetwork {P : V → Type*}
     (a : (v : V) → (IncidentEdge Γ v → X) → P v → ℂ) (R : Finset V)
-    (θ : RB (Γ := Γ) R → X) (σ : (v : RV R) → P v.val) : ℂ :=
-  ∑ η : RE (Γ := Γ) R → X,
-    if (fun e : RB (Γ := Γ) R => η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) =
+    (θ : RegionBoundaryEdge Γ R → X) (σ : (v : RegionVertex R) → P v.val) : ℂ :=
+  ∑ η : RegionIncidentEdge Γ R → X,
+    if (fun e : RegionBoundaryEdge Γ R => η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R
+      e.property⟩) =
       θ then
-      ∏ v : RV R, a v.val (fun e => η ⟨e.val, isRegionIncidentEdge_of_regionVertex R v e⟩) (σ v)
+      ∏ v : RegionVertex R, a v.val (fun e => η ⟨e.val, isRegionIncidentEdge_of_regionVertex R v e⟩)
+        (σ v)
     else 0
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype X] in
 /-- The internal factor reads the same native incident-edge label.
 Source: SCP10, lines 1765–1920 and 1935–1957, and Section 7, lines 2977–3019. -/
 @[simp] theorem graphRegionIncidentConfigEquiv_apply_internal (R : Finset V)
-    (η : RE (Γ := Γ) R → X) (e : RI (Γ := Γ) R) :
+    (η : RegionIncidentEdge Γ R → X) (e : RegionInternalEdge Γ R) :
     (graphRegionIncidentConfigEquiv R η).1 e = η ⟨e.val, Or.inl e.property.1⟩ := rfl
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype X] in
 /-- The boundary factor reads the same native crossing-edge label.
 Source: SCP10, lines 1765–1920 and 1935–1957, and Section 7, lines 2977–3019. -/
 @[simp] theorem graphRegionIncidentConfigEquiv_apply_boundary (R : Finset V)
-    (η : RE (Γ := Γ) R → X) (e : RB (Γ := Γ) R) :
+    (η : RegionIncidentEdge Γ R → X) (e : RegionBoundaryEdge Γ R) :
     (graphRegionIncidentConfigEquiv R η).2 e =
       η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩ := rfl
 
@@ -90,16 +95,16 @@ Source: SCP10, lines 1765–1920 and 1935–1957, and Section 7, lines 2977–30
 Source: SCP10, lines 1765–1920 and 1935–1957, and Section 7, lines 2977–3019. -/
 theorem graphOpenRegionNetwork_eq_sum_internal {P : V → Type*}
     (a : (v : V) → (IncidentEdge Γ v → X) → P v → ℂ) (R : Finset V)
-    (θ : RB (Γ := Γ) R → X) (σ : (v : RV R) → P v.val) :
+    (θ : RegionBoundaryEdge Γ R → X) (σ : (v : RegionVertex R) → P v.val) :
     graphOpenRegionNetwork a R θ σ =
-      ∑ ξ : RI (Γ := Γ) R → X, ∏ v : RV R,
+      ∑ ξ : RegionInternalEdge Γ R → X, ∏ v : RegionVertex R,
         a v.val (fun e => (graphRegionIncidentConfigEquiv R).symm (ξ, θ)
           ⟨e.val, isRegionIncidentEdge_of_regionVertex R v e⟩) (σ v) := by
   classical
   unfold graphOpenRegionNetwork
   rw [← (graphRegionIncidentConfigEquiv (X := X) R).symm.sum_comp, Fintype.sum_prod_type]
-  have hb (ξ : RI (Γ := Γ) R → X) (ζ : RB (Γ := Γ) R → X) :
-      (fun e : RB (Γ := Γ) R => (graphRegionIncidentConfigEquiv R).symm (ξ, ζ)
+  have hb (ξ : RegionInternalEdge Γ R → X) (ζ : RegionBoundaryEdge Γ R → X) :
+      (fun e : RegionBoundaryEdge Γ R => (graphRegionIncidentConfigEquiv R).symm (ξ, ζ)
         ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) = ζ := by
     funext e
     rw [← graphRegionIncidentConfigEquiv_apply_boundary R
@@ -111,11 +116,11 @@ theorem graphOpenRegionNetwork_eq_sum_internal {P : V → Type*}
 Source: SCP10, lines 1765–1920 and 1935–1957, and Section 7, lines 2977–3019. -/
 theorem openRegionWeight_groupBondTensor_eq_graphOpenRegionNetwork {d : ℕ}
     (a : (v : V) → (IncidentEdge Γ v → X) → Fin d → ℂ)
-    (R : Finset V) (θ : RB (Γ := Γ) R → X) (σ : RegionPhysicalConfig (d := d) R) :
+    (R : Finset V) (θ : RegionBoundaryEdge Γ R → X) (σ : RegionPhysicalConfig (d := d) R) :
     openRegionWeight (groupBondTensor a) R (fun e => Fintype.equivFin X (θ e)) σ =
       graphOpenRegionNetwork a R θ σ := by
   classical
-  let E : (RE (Γ := Γ) R → X) ≃ RegionIncidentConfig (groupBondTensor a) R :=
+  let E : (RegionIncidentEdge Γ R → X) ≃ RegionIncidentConfig (groupBondTensor a) R :=
     Equiv.piCongrRight fun _ => Fintype.equivFin X
   rw [openRegionWeight, ← E.sum_comp]
   unfold graphOpenRegionNetwork
@@ -123,9 +128,10 @@ theorem openRegionWeight_groupBondTensor_eq_graphOpenRegionNetwork {d : ℕ}
   intro η _
   have hlabel : regionIncidentBoundaryLabel (groupBondTensor a) R (E η) =
       (fun e => Fintype.equivFin X (θ e)) ↔
-      (fun e : RB (Γ := Γ) R => η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) =
+      (fun e : RegionBoundaryEdge Γ R => η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R
+        e.property⟩) =
         θ :=
-    (Equiv.piCongrRight (fun _ : RB (Γ := Γ) R => Fintype.equivFin X)).injective.eq_iff
+    (Equiv.piCongrRight (fun _ : RegionBoundaryEdge Γ R => Fintype.equivFin X)).injective.eq_iff
   simp only [hlabel]
   split_ifs
   · simp only [regionIncidentWeight, groupBondTensor, E, Equiv.piCongrRight_apply,

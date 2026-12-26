@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.KramersWannier.KramersWannier
-import TNLean.MPS.Examples.KramersWannier.KramersWannierAction
-import TNLean.MPS.Examples.KramersWannier.KramersWannierBimodule
-import TNLean.MPS.Examples.KramersWannier.KramersWannierCircuit
-import TNLean.MPS.Examples.KramersWannier.KramersWannierPhysical
-import TNLean.MPS.Examples.KramersWannier.KramersWannierSectors
-import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
-import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
+module
+
+public import TNLean.MPS.Examples.KramersWannier.KramersWannier
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierAction
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierBimodule
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierCircuit
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierPhysical
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierSectors
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
 
 /-!
 # Kramers–Wannier duality on the periodic Ising chain
@@ -31,10 +33,10 @@ transverse-field Ising Hamiltonian.
 
 * `MPOTensor.mpo_mulTensor` (operator products): the stacked tensors generate the products of
   periodic operators; arXiv:1606.00608, lines 962–993.
-* `MPSTensor.MultiBlockCompression.ofRing` and
+* `MPSTensor.MultiBlockCompression.ofRingFusionTensors` and
   `MPSTensor.MultiBlockCompression.trace_evalWord_eq_sum` (multi-block compression): the stacked
-  square compresses, by an explicit half-integer gauge, onto `2 T ⊕ 2 η T` with no zero slot and
-  block-diagonal letters, and the action tensors on the product and GHZ states compress onto
+  square compresses, by explicit integer fusion tensors, onto `2 T ⊕ 2 η T` with no zero slot and
+  vanishing remainder, and the action tensors on the product and GHZ states compress onto
   their targets.
 * `MPOTensor.mpo_mulVec_mpv` (action tensors): the compressions give `D~ P_L = 2^L G_L` and
   `D~ G_L = 2 P_L` on the product and GHZ states; arXiv:2203.12563, lines 1070–1078.

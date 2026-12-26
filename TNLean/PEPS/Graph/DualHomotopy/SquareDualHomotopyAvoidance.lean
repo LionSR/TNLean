@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopy
+module
+
+public import TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopy
+public import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
 import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Paths
 import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 
 /-!
@@ -29,6 +30,8 @@ perimeter legs and its complement-boundary decomposition.
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807v3, Definition 6.13,
 Lemma 6.14, and Theorem 6.9 exterior geometry, local source lines 1935–1990 and 2166–2214.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -204,7 +207,8 @@ section DualWalkAvoidance
 variable {W H : ℕ}
 local instance : Quiver (SquarePlaquette W H) := squareDualQuiver W H
 
-private def squareDualStepWalk {a b : SquarePlaquette W H} :
+/-- A step of the dual lattice as a walk of length one on the square lattice. -/
+def squareDualStepWalk {a b : SquarePlaquette W H} :
     SquareDualStep W H a b → (squareLatticeGraph W H).Walk a b
   | .east x hx y => .cons (squareLatticeGraph_adj_right ⟨x, by omega⟩ y hx) .nil
   | .west x hx y => .cons (squareLatticeGraph_adj_right ⟨x, by omega⟩ y hx).symm .nil
@@ -601,32 +605,24 @@ theorem connected_squareDualUncrossedGraph_compl
     cases e with
     | east x hx y =>
       rw [uncrossed_cons_eq_deleteEdges p (.east x hx y) c00 c01 rfl rfl]
-      exact hconn.preconnected.connected_deleteEdges_of_not_isBridge
-        (not_isBridge_of_four_cycle hadj_bot hadj_right hadj_top.symm
-          (by simp [Subtype.ext_iff, c00, c10, c01])
-          (by simp [Subtype.ext_iff, c00, c10, c01, c11])
-          (by simp [Subtype.ext_iff, c00, c01, c11]))
+      refine hconn.preconnected.connected_deleteEdges_of_not_isBridge
+        (not_isBridge_of_four_cycle hadj_bot hadj_right hadj_top.symm ?_ ?_ ?_) <;>
+        simp [Subtype.ext_iff, c00, c10, c01, c11]
     | west x hx y =>
       rw [uncrossed_cons_eq_deleteEdges p (.west x hx y) c10 c11 rfl rfl]
-      exact hconn.preconnected.connected_deleteEdges_of_not_isBridge
-        (not_isBridge_of_four_cycle hadj_bot.symm hadj_left hadj_top
-          (by simp [Subtype.ext_iff, c00, c10, c11])
-          (by simp [Subtype.ext_iff, c00, c10, c01, c11])
-          (by simp [Subtype.ext_iff, c10, c01, c11]))
+      refine hconn.preconnected.connected_deleteEdges_of_not_isBridge
+        (not_isBridge_of_four_cycle hadj_bot.symm hadj_left hadj_top ?_ ?_ ?_) <;>
+        simp [Subtype.ext_iff, c00, c10, c01, c11]
     | north x y hy =>
       rw [uncrossed_cons_eq_deleteEdges p (.north x y hy) c00 c10 rfl rfl]
-      exact hconn.preconnected.connected_deleteEdges_of_not_isBridge
-        (not_isBridge_of_four_cycle hadj_left hadj_top hadj_right.symm
-          (by simp [Subtype.ext_iff, c00, c10, c01])
-          (by simp [Subtype.ext_iff, c00, c10, c01, c11])
-          (by simp [Subtype.ext_iff, c00, c10, c11]))
+      refine hconn.preconnected.connected_deleteEdges_of_not_isBridge
+        (not_isBridge_of_four_cycle hadj_left hadj_top hadj_right.symm ?_ ?_ ?_) <;>
+        simp [Subtype.ext_iff, c00, c10, c01, c11]
     | south x y hy =>
       rw [uncrossed_cons_eq_deleteEdges p (.south x y hy) c01 c11 rfl rfl]
-      exact hconn.preconnected.connected_deleteEdges_of_not_isBridge
-        (not_isBridge_of_four_cycle hadj_left.symm hadj_bot hadj_right
-          (by simp [Subtype.ext_iff, c00, c01, c11])
-          (by simp [Subtype.ext_iff, c00, c10, c01, c11])
-          (by simp [Subtype.ext_iff, c10, c01, c11]))
+      refine hconn.preconnected.connected_deleteEdges_of_not_isBridge
+        (not_isBridge_of_four_cycle hadj_left.symm hadj_bot hadj_right ?_ ?_ ?_) <;>
+        simp [Subtype.ext_iff, c00, c10, c01, c11]
 
 end CrossedEdgesAndUncrossedGraph
 
@@ -658,7 +654,9 @@ def squarePerimeterSite {W H : ℕ} :
 abbrev SquareExtendedVertex (W H : ℕ) :=
   SquareLatticeVertex (W + 1) (H + 1) ⊕ SquarePerimeterLeg W H
 
-private def squareExtendedKey {W H : ℕ} :
+/-- The key that orders the plaquettes of the square lattice first and the four exterior sides after
+them. -/
+def squareExtendedKey {W H : ℕ} :
     SquareExtendedVertex W H → Lex (ℕ × Lex (ℕ × ℕ))
   | .inl (x, y) => toLex (0, toLex (x.val, y.val))
   | .inr (.left y) => toLex (1, toLex (0, y.val))   | .inr (.right y) => toLex (1, toLex (1, y.val))
@@ -681,10 +679,11 @@ private theorem squareExtendedKey_injective {W H : ℕ} :
 sharing `instDecidableEqSum`. -/
 instance instLinearOrderSquareExtendedVertex (W H : ℕ) :
     LinearOrder (SquareExtendedVertex W H) :=
-  let src := LinearOrder.lift' (squareExtendedKey (W := W) (H := H)) squareExtendedKey_injective
+  let src := LinearOrder.lift' (squareExtendedKey (W := W) (H := H))
+    (by exact squareExtendedKey_injective)
   @Function.Injective.linearOrder _ _ _ src.toLE src.toLT src.toMax src.toMin src.toOrd
     instDecidableEqSum src.toDecidableLE src.toDecidableLT
-    (squareExtendedKey (W := W) (H := H)) squareExtendedKey_injective
+    (squareExtendedKey (W := W) (H := H)) (by exact squareExtendedKey_injective)
     (le := Iff.rfl) (lt := Iff.rfl)
     (min := fun a b => by
       change squareExtendedKey (if squareExtendedKey a ≤ squareExtendedKey b then a else b) = _
@@ -741,13 +740,14 @@ def squareExtendedPhysVertexEquiv (W H : ℕ) :
 /-- Internal square-lattice edge embedded into `squareExtendedGraph W H`. -/
 def squareExtendedInternalEdge {W H : ℕ} (e : Edge (squareLatticeGraph (W + 1) (H + 1))) :
     Edge (squareExtendedGraph W H) :=
-  ⟨(.inl e.val.1, .inl e.val.2), (extended_inl_lt_inl_iff e.val.1 e.val.2).mpr e.property.1,
+  ⟨(.inl e.val.1, .inl e.val.2), by
+    exact (extended_inl_lt_inl_iff e.val.1 e.val.2).mpr e.property.1,
     e.property.2⟩
 
 /-- Dangling perimeter edge attached to a perimeter leg in `squareExtendedGraph W H`. -/
 def squareExtendedPerimeterEdge {W H : ℕ} (ℓ : SquarePerimeterLeg W H) :
     Edge (squareExtendedGraph W H) :=
-  ⟨(.inl (squarePerimeterSite ℓ), .inr ℓ), extended_inl_lt_inr _ ℓ, rfl⟩
+  ⟨(.inl (squarePerimeterSite ℓ), .inr ℓ), by exact extended_inl_lt_inr _ ℓ, rfl⟩
 
 /-- Edges of `squareExtendedGraph W H` partition into internal and perimeter edges. -/
 def squareExtendedEdgeEquiv (W H : ℕ) :
@@ -755,15 +755,15 @@ def squareExtendedEdgeEquiv (W H : ℕ) :
       Edge (squareLatticeGraph (W + 1) (H + 1)) ⊕ SquarePerimeterLeg W H where
   toFun
     | ⟨(.inl u, .inl v), hlt, hadj⟩ =>
-      .inl ⟨(u, v), (extended_inl_lt_inl_iff u v).mp hlt, hadj⟩
+      .inl ⟨(u, v), by exact (extended_inl_lt_inl_iff u v).mp hlt, hadj⟩
     | ⟨(.inl _, .inr ℓ), _, _⟩ => .inr ℓ
-    | ⟨(.inr ℓ, .inl u), hlt, _⟩ => absurd hlt (not_lt.mpr (extended_inl_lt_inr u ℓ).le)
+    | ⟨(.inr ℓ, .inl u), hlt, _⟩ => absurd hlt (not_lt.mpr (by exact (extended_inl_lt_inr u ℓ).le))
     | ⟨(.inr _, .inr _), _, hadj⟩ => False.elim hadj
   invFun | .inl e => squareExtendedInternalEdge e | .inr ℓ => squareExtendedPerimeterEdge ℓ
   left_inv
     | ⟨(.inl _, .inl _), _, _⟩ => rfl
     | ⟨(.inl _, .inr _), _, hadj⟩ => by cases hadj; rfl
-    | ⟨(.inr ℓ, .inl u), hlt, _⟩ => absurd hlt (not_lt.mpr (extended_inl_lt_inr u ℓ).le)
+    | ⟨(.inr ℓ, .inl u), hlt, _⟩ => absurd hlt (not_lt.mpr (by exact (extended_inl_lt_inr u ℓ).le))
     | ⟨(.inr _, .inr _), _, hadj⟩ => False.elim hadj
   right_inv e := by rcases e with e | ℓ <;> rfl
 
@@ -777,7 +777,7 @@ def squareExtendedPhysBoundaryEquiv (W H : ℕ) :
     | ⟨⟨(.inl _, .inl _), _, _⟩, hf⟩ =>
       absurd hf (by simp [ManyBody.IsRegionBoundaryEdge, squareExtendedPhysRegion])
     | ⟨⟨(.inr ℓ, .inl u), hlt, _⟩, _⟩ =>
-      absurd hlt (not_lt.mpr (extended_inl_lt_inr u ℓ).le)
+      absurd hlt (not_lt.mpr (by exact (extended_inl_lt_inr u ℓ).le))
     | ⟨⟨(.inr _, .inr _), _, hadj⟩, _⟩ => False.elim hadj
   invFun ℓ := ⟨squareExtendedPerimeterEdge ℓ, Or.inl ⟨by
     simp [squareExtendedPerimeterEdge, squareExtendedPhysRegion],
@@ -787,7 +787,7 @@ def squareExtendedPhysBoundaryEquiv (W H : ℕ) :
     | ⟨⟨(.inl _, .inl _), _, _⟩, hf⟩ =>
       absurd hf (by simp [ManyBody.IsRegionBoundaryEdge, squareExtendedPhysRegion])
     | ⟨⟨(.inr ℓ, .inl u), hlt, _⟩, _⟩ =>
-      absurd hlt (not_lt.mpr (extended_inl_lt_inr u ℓ).le)
+      absurd hlt (not_lt.mpr (by exact (extended_inl_lt_inr u ℓ).le))
     | ⟨⟨(.inr _, .inr _), _, hadj⟩, _⟩ => False.elim hadj
   right_inv _ := rfl
 

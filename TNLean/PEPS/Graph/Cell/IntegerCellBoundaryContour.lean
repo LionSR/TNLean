@@ -3,14 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
-import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
+module
+
+public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
 import TNLean.PEPS.Graph.Cell.IntegerCellContactConnectivity
-import Mathlib.Data.Finsupp.Basic
-import Mathlib.Algebra.BigOperators.Finsupp.Basic
-import Mathlib.Algebra.Group.Equiv.Basic
-import Mathlib.GroupTheory.Perm.Cycle.Basic
 import Mathlib.GroupTheory.Perm.Cycle.Factors
+import Mathlib.Order.SuccPred.Int
 
 /-!
 # Connectivity of the exposed integer-cell contour
@@ -38,6 +36,8 @@ arXiv:1001.3807, Theorem 6.9, lines 1935–2076. See
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -320,7 +320,7 @@ private theorem contourVertical_apply {A : Finset (ℤ × ℤ)}
     have hbk : k = b + (1, 0) ↔ b = k - (1, 0) := by
       constructor <;> intro h <;> rw [h] <;> simp
     fin_cases j <;> simp [dartVertical, Finsupp.single_apply, hbk, eq_comm]
-  simp only [contourVertical, Finsupp.finsetSum_apply, he, Finset.sum_sub_distrib,
+  simp only [contourVertical, sum_apply, he, Finset.sum_sub_distrib,
     sum_dart_indicator]
 
 private theorem contourHorizontal_apply {A : Finset (ℤ × ℤ)}
@@ -333,7 +333,7 @@ private theorem contourHorizontal_apply {A : Finset (ℤ × ℤ)}
     have hbk : k = b + (0, 1) ↔ b = k - (0, 1) := by
       constructor <;> intro h <;> rw [h] <;> simp
     fin_cases j <;> simp [dartHorizontal, Finsupp.single_apply, hbk, eq_comm]
-  simp only [contourHorizontal, Finsupp.finsetSum_apply, he, Finset.sum_sub_distrib,
+  simp only [contourHorizontal, sum_apply, he, Finset.sum_sub_distrib,
     sum_dart_indicator]
 
 private theorem contourFlow {A : Finset (ℤ × ℤ)}
@@ -351,7 +351,7 @@ private theorem contourFlow {A : Finset (ℤ × ℤ)}
       simp [dartHorizontal, dartVertical, Finsupp.single_apply, headCorner,
         tailCorner, corner, normal, Prod.ext_iff] <;>
       split_ifs <;> omega
-  simp only [contourHorizontal, contourVertical, Finsupp.finsetSum_apply,
+  simp only [contourHorizontal, contourVertical, sum_apply,
     ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, he, Finset.sum_neg_distrib]
   rw [sum_boundary_divergence I hI (fun a => if a = k then 1 else 0), neg_zero]
 

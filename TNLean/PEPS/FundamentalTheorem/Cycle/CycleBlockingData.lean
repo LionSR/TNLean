@@ -3,14 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.CycleArcRegion
-import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+module
+
+public import TNLean.PEPS.Graph.Region.CycleArcRegion
+public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+public import TNLean.PEPS.Tensor.Region.CrossingEdge
 
 /-!
 # Blocking data for normal MPS on the cycle graph
 
 The first corollary after the general normal PEPS theorem (arXiv:1804.04964,
-Section 3, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`) concerns
+Section 4, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`) concerns
 two MPS on a closed chain of `n ≥ 3L` sites such that blocking any `L`
 consecutive sites gives an injective tensor.  This file builds, from that
 arc-injectivity hypothesis, the blocking hypotheses used by the general
@@ -28,15 +31,17 @@ normal PEPS theorem on the cycle graph:
 
 Longer blocks of consecutive sites are injective as unions of length-`L`
 blocks, which is the source's use of its union lemma (arXiv:1804.04964,
-Section 3, Lemma labelled `injective_union`, lines 1322--1404).
+Section 4, Lemma labelled `injective_union`, lines 1322--1404).
 
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, first corollary after the theorem labelled `normal`, lines
+  Section 4, first corollary after the theorem labelled `normal`, lines
   1585--1622 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -51,7 +56,7 @@ variable {n : ℕ}
 consecutive sites of the cycle is injective.  This is the cycle counterpart of
 the torus `NormalTorusRectangleInjectivityHypotheses`.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`:
 "blocking any `L` consecutive sites results in an injective tensor". -/
 structure NormalCycleArcInjectivityHypotheses (L : ℕ) (κ : RegionInjectivityData (Fin n)) where
@@ -83,7 +88,7 @@ of the cycle graph: the `L` sites ending at the first endpoint when the
 second endpoint is its cyclic successor, and the `L` sites starting at the
 first endpoint otherwise.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`,
 via the edge blocking of the proof of Theorem 3 (lines 1475--1500). -/
 def cycleEdgeRed (L : ℕ) (e : Edge (SimpleGraph.cycleGraph n)) : Finset (Fin n) :=
@@ -92,7 +97,7 @@ def cycleEdgeRed (L : ℕ) (e : Edge (SimpleGraph.cycleGraph n)) : Finset (Fin n
 /-- The block of `L` consecutive sites on the second-endpoint side of an edge
 of the cycle graph, complementary to `cycleEdgeRed`.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`,
 via the edge blocking of the proof of Theorem 3 (lines 1475--1500). -/
 def cycleEdgeBlue (L : ℕ) (e : Edge (SimpleGraph.cycleGraph n)) : Finset (Fin n) :=
@@ -199,7 +204,7 @@ first-endpoint side, the `L` sites on the second-endpoint side, and the
 remaining `n - 2L ≥ L` sites, each block injective, the blocks pairwise
 disjoint and covering the chain.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`
 ("two normal MPS on `n ≥ 3L` sites with the property that blocking any `L`
 consecutive sites results in an injective tensor"), realizing the blocking
@@ -236,7 +241,7 @@ sites, so the only nearest-neighbour pair joining the blocks is the edge
 itself.  This is the single-crossing hypothesis of the general normal PEPS
 theorem.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`,
 via the edge blocking of the proof of Theorem 3 (lines 1475--1500). -/
 theorem isCrossingEdge_cycleEdge_iff {d : ℕ} (A : Tensor (SimpleGraph.cycleGraph n) d)
@@ -297,7 +302,7 @@ theorem isCrossingEdge_cycleEdge_iff {d : ℕ} (A : Tensor (SimpleGraph.cycleGra
 `L + 1` sites starting at `v` and the `L` sites starting at `v + 1` are
 injective regions with injective complements differing exactly at `v`.
 
-Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
+Source: arXiv:1804.04964, Section 4, theorem labelled `normal`, lines
 1576--1583 of `Papers/1804.04964/paper_normal.tex` ("for every site, there
 are injective regions with their complements also being injective that
 differ only in the given site"), realized on the chain of the first
@@ -328,7 +333,7 @@ def cycleOneSiteSeparation {L : ℕ} (h : NormalCycleArcInjectivityHypotheses L 
 graph, assembled from the arc-injectivity hypotheses of the source corollary:
 the per-edge three-block chains and the one-site comparison regions.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`,
 supplying the hypotheses of the theorem labelled `normal` (lines 1576--1583)
 on the closed chain. -/

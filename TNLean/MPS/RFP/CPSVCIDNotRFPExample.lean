@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+import QICLean.Kraus.Transfer
+import TNLean.MPS.Tensor.Tactic
+import QICLean.Algebra.Combinatorics.FinSum
+import TNLean.MPS.RFP.BoundaryClosure
 
 /-!
 # CPSV16 Example 3.4: correlation independence without an RFP
@@ -12,16 +18,18 @@ import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 This file formalizes the tensor displayed in arXiv:1606.00608, Example 3.4
 (`Ex:ZCL`, lines 450--465). Its positive-length MPV is
 $|0,\ldots,0\rangle+|+,\ldots,+\rangle$. The state has physical correlation
-independence because all of its diagonal word operators induce commuting
-entrywise multipliers. Its transfer map is not idempotent, so it has no
-physical blocking isometry and is not a renormalization fixed point.
+independence because its two letters are diagonal matrices, which commute. Its
+transfer map is not idempotent, so it has no physical blocking isometry and is
+not a renormalization fixed point.
 -/
+
+@[expose] public section
 
 open MPTensor
 
 open scoped Matrix BigOperators
 
-open Complex (invSqrtTwo invSqrtTwo_sq star_invSqrtTwo)
+open Complex (invSqrtTwo invSqrtTwo_sq star_invSqrt)
 
 namespace MPSTensor
 
@@ -64,37 +72,21 @@ private theorem cpsvExample34_evalWord (w : List (Fin 2)) :
 
 private theorem cpsvExample34_forall_ofFn_zero_iff {N : ℕ} (σ : Fin N → Fin 2) :
     (List.ofFn σ).Forall (· = 0) ↔ ∀ k, σ k = 0 := by
-  rw [List.forall_iff_forall_mem, List.forall_mem_iff_get]
-  have hlen : (List.ofFn σ).length = N := List.length_ofFn
-  constructor
-  · intro h k
-    have hk : k.val < (List.ofFn σ).length := hlen.symm ▸ k.isLt
-    simpa using h ⟨k.val, hk⟩
-  · intro h k
-    have hk : k.val < N := by omega
-    simpa using h ⟨k.val, hk⟩
+  rw [List.forall_iff_forall_mem, List.forall_mem_ofFn_iff]
 
 private theorem cpsvExample34_component_evalWord (a : Fin 2) (w : List (Fin 2)) :
     Kraus.evalWord (fun i : Fin 2 => fun _ _ : Fin 1 => cpsvExample34Tensor i a a) w =
       fun _ _ : Fin 1 => cpsvExample34WordDiag w a := by
   let B : MPSTensor 2 1 := fun i _ _ => cpsvExample34Tensor i a a
-  let V : Matrix (Fin 2) (Fin 1) ℂ := fun b _ => if b = a then 1 else 0
-  have hInt : ∀ i : Fin 2, cpsvExample34Tensor i * V = V * B i := by
-    intro i
-    ext b c
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_one]
-    fin_cases a <;> fin_cases i <;> fin_cases b <;> fin_cases c <;>
-      simp [B, V, cpsvExample34Tensor]
-  have hw := Kraus.evalWord_intertwine cpsvExample34Tensor B V hInt w
-  rw [cpsvExample34_evalWord] at hw
-  ext x y
-  fin_cases x
-  fin_cases y
-  have haa := congrFun (congrFun hw a) 0
-  change (∑ k : Fin 2, Matrix.diagonal (cpsvExample34WordDiag w) a k * V k 0) =
-    ∑ k : Fin 1, V a k * Kraus.evalWord B w k 0 at haa
-  rw [Fin.sum_univ_two, Fin.sum_univ_one] at haa
-  fin_cases a <;> simpa [B, V] using haa.symm
+  change Kraus.evalWord B w = _
+  induction w with
+  | nil => ext x y; fin_cases a <;> simp [cpsvExample34WordDiag, Subsingleton.elim x y]
+  | cons i w ih =>
+    rw [Kraus.evalWord_cons, ih]
+    ext x y
+    refine (Matrix.mul_apply ..).trans ?_
+    fin_cases a <;> fin_cases i <;>
+      simp [B, cpsvExample34Tensor, cpsvExample34WordDiag, pow_succ']
 
 private theorem cpsvExample34ZeroTensor_mpv {N : ℕ} (σ : Fin N → Fin 2) :
     mpv cpsvExample34ZeroTensor σ = if ∀ k, σ k = 0 then 1 else 0 := by
@@ -120,109 +112,21 @@ theorem cpsvExample34_mpv {N : ℕ} (σ : Fin N → Fin 2) :
   rw [mpv, coeff, cpsvExample34_evalWord]
   simp [Matrix.trace, cpsvExample34WordDiag, cpsvExample34_forall_ofFn_zero_iff]
 
-/-- A linear map that multiplies each matrix entry by a fixed scalar. -/
-private def IsEntrywiseMultiplier
-    (F : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ) : Prop :=
-  ∃ c : Matrix (Fin 2) (Fin 2) ℂ, ∀ X a b, F X a b = c a b * X a b
-
-private theorem isEntrywiseMultiplier_commute
-    {F G : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ}
-    (hF : IsEntrywiseMultiplier F) (hG : IsEntrywiseMultiplier G) :
-    Commute F G := by
-  obtain ⟨c, hc⟩ := hF
-  obtain ⟨e, he⟩ := hG
-  apply LinearMap.ext
-  intro X
-  ext a b
-  simp only [mul_apply_eq_comp, hc, he]
-  ring
-
-private theorem diagonal_sandwich_apply (u v : Fin 2 → ℂ)
-    (X : Matrix (Fin 2) (Fin 2) ℂ) (a b : Fin 2) :
-    (Matrix.diagonal u * (X * (Matrix.diagonal v)ᴴ)) a b =
-      u a * X a b * star (v b) := by
-  fin_cases a <;> fin_cases b <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, mul_assoc]
-
-private theorem diagonal_sandwich_apply_left (u v : Fin 2 → ℂ)
-    (X : Matrix (Fin 2) (Fin 2) ℂ) (a b : Fin 2) :
-    (Matrix.diagonal u * X * (Matrix.diagonal v)ᴴ) a b =
-      u a * X a b * star (v b) := by
-  rw [Matrix.mul_assoc]
-  exact diagonal_sandwich_apply u v X a b
-
-private theorem cpsvExample34_physicalObservableTransfer_isEntrywiseMultiplier
-    (L : ℕ) (O : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) :
-    IsEntrywiseMultiplier (physicalObservableTransfer cpsvExample34Tensor L O) := by
-  let c : Matrix (Fin 2) (Fin 2) ℂ := fun a b =>
-    ∑ σ : Fin L → Fin 2, ∑ τ : Fin L → Fin 2,
-      O τ σ * cpsvExample34WordDiag (List.ofFn σ) a *
-        star (cpsvExample34WordDiag (List.ofFn τ) b)
-  refine ⟨c, ?_⟩
-  intro X a b
-  simp only [physicalObservableTransfer, LinearMap.sum_apply, LinearMap.smul_apply,
-    LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply]
-  simp_rw [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
-  simp_rw [cpsvExample34_evalWord, diagonal_sandwich_apply]
-  dsimp only [c]
-  simpa only [Fintype.sum_prod_type, mul_comm, mul_left_comm, mul_assoc] using
-    (Fintype.sum_mul_mul_eq_mul_sum_mul (X a b)
-      (fun p : (Fin L → Fin 2) × (Fin L → Fin 2) =>
-        O p.2 p.1 * cpsvExample34WordDiag (List.ofFn p.1) a)
-      (fun p => star (cpsvExample34WordDiag (List.ofFn p.2) b)))
-
 private theorem cpsvExample34_letter_diagonal (i : Fin 2) :
     cpsvExample34Tensor i =
       Matrix.diagonal (cpsvExample34WordDiag [i]) := by
   fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
     simp [cpsvExample34Tensor, cpsvExample34WordDiag]
 
-private theorem cpsvExample34_transferMap_isEntrywiseMultiplier :
-    IsEntrywiseMultiplier (Kraus.mapLM cpsvExample34Tensor) := by
-  let c : Matrix (Fin 2) (Fin 2) ℂ := fun a b =>
-    ∑ i : Fin 2, cpsvExample34WordDiag [i] a *
-      star (cpsvExample34WordDiag [i] b)
-  refine ⟨c, ?_⟩
-  intro X a b
-  transfer_simp
-  change (∑ i : Fin 2, (cpsvExample34Tensor i * X *
-    (cpsvExample34Tensor i)ᴴ) a b) = c a b * X a b
-  simp_rw [cpsvExample34_letter_diagonal, diagonal_sandwich_apply_left]
-  dsimp only [c]
-  simpa only [mul_comm, mul_left_comm, mul_assoc] using
-    (Fintype.sum_mul_mul_eq_mul_sum_mul (X a b)
-      (fun i : Fin 2 => cpsvExample34WordDiag [i] a)
-      (fun i => star (cpsvExample34WordDiag [i] b)))
-
-private theorem cpsvExample34_transfer_commutes_physicalObservableTransfer
-    (L : ℕ) (O : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) :
-    Commute (Kraus.mapLM cpsvExample34Tensor)
-      (physicalObservableTransfer cpsvExample34Tensor L O) :=
-  isEntrywiseMultiplier_commute cpsvExample34_transferMap_isEntrywiseMultiplier
-    (cpsvExample34_physicalObservableTransfer_isEntrywiseMultiplier L O)
-
 /-- The literal physical correlation-independence claim of CPSV16,
-Example 3.4. The result uses `IsPhysicalCID`, not the stronger BNT local
-orthogonality, ZCL, or RFP predicates. -/
+Example 3.4: the two letters are diagonal, hence commute. The result uses `IsPhysicalCID`, not
+the stronger BNT local orthogonality, ZCL, or RFP predicates. -/
 theorem cpsvExample34_isPhysicalCID :
-    IsPhysicalCID cpsvExample34Tensor := by
-  intro L₁ L₂ O₁ O₂ n₁ n₂ m₁ m₂ _ _ hsum
-  let E := Kraus.mapLM cpsvExample34Tensor
-  let F₁ := physicalObservableTransfer cpsvExample34Tensor L₁ O₁
-  let F₂ := physicalObservableTransfer cpsvExample34Tensor L₂ O₂
-  have hComm₁ : Commute E F₁ :=
-    cpsvExample34_transfer_commutes_physicalObservableTransfer L₁ O₁
-  simp only [physicalTwoPointExpectation, ← Module.End.mul_eq_comp]
-  congr 1
-  calc
-    F₂ * E ^ n₂ * (F₁ * E ^ n₁) = F₂ * F₁ * (E ^ n₂ * E ^ n₁) :=
-      (hComm₁.pow_left n₂).mul_mul_mul_comm F₂ (E ^ n₁)
-    _ = F₂ * F₁ * E ^ (n₂ + n₁) := by rw [← pow_add]
-    _ = F₂ * F₁ * E ^ (m₂ + m₁) := by
-      rw [Nat.add_comm n₂ n₁, Nat.add_comm m₂ m₁, hsum]
-    _ = F₂ * F₁ * (E ^ m₂ * E ^ m₁) := by rw [← pow_add]
-    _ = F₂ * E ^ m₂ * (F₁ * E ^ m₁) :=
-      ((hComm₁.pow_left m₂).mul_mul_mul_comm F₂ (E ^ m₁)).symm
+    IsPhysicalCID cpsvExample34Tensor :=
+  isPhysicalCID_of_commute _ cpsvExample34Tensor
+    (fun i j ↦ by simp only [cpsvExample34_letter_diagonal, Commute, SemiconjBy,
+      Matrix.diagonal_mul_diagonal, mul_comm])
+    (fun _ ↦ 1) (fun _ _ σ ↦ by simp [groundSpaceMap_apply, mpv_eq, coeff_eq])
 
 private theorem cpsvExample34_invSqrtTwo_ne_half :
     invSqrtTwo ≠ (2 : ℂ)⁻¹ := by
@@ -243,7 +147,8 @@ private theorem cpsvExample34_transferMap_offDiagonalUnit :
   change (∑ i : Fin 2, (cpsvExample34Tensor i * offDiagonalUnit *
     (cpsvExample34Tensor i)ᴴ) a b) =
       (invSqrtTwo • offDiagonalUnit) a b
-  simp_rw [cpsvExample34_letter_diagonal, diagonal_sandwich_apply_left]
+  simp_rw [cpsvExample34_letter_diagonal, Matrix.diagonal_conjTranspose,
+    Matrix.mul_diagonal, Matrix.diagonal_mul]
   fin_cases a <;> fin_cases b <;>
     simp [cpsvExample34WordDiag, offDiagonalUnit]
 
@@ -268,16 +173,9 @@ private theorem cpsvExample34_blocked_overlap_sum (n : ℕ) :
       (if ∀ k, σ k = 0 then (1 : ℂ) else 0) * invSqrtTwo ^ n =
         invSqrtTwo ^ n := by
   classical
-  let zeroConfig : Fin n → Fin 2 := fun _ => 0
-  rw [Fintype.sum_eq_single zeroConfig]
-  · simp [zeroConfig]
-  · intro σ hσ
-    have hnot : ¬ ∀ k, σ k = 0 := by
-      intro hzero
-      apply hσ
-      funext k
-      exact hzero k
-    simp [hnot]
+  rw [Fintype.sum_eq_single (fun _ => 0) fun σ hσ => by
+    rw [ite_eq_right fun h => hσ (funext h), zero_mul]]
+  simp
 
 /-- The formal overlap between the two product-state components of the tensor
 in CPSV16, Example 3.4 is
@@ -287,7 +185,7 @@ theorem cpsvExample34_blocked_overlap (n : ℕ) :
       invSqrtTwo ^ n := by
   rw [mpvOverlap]
   simp_rw [cpsvExample34ZeroTensor_mpv, cpsvExample34PlusTensor_mpv,
-    star_pow, star_invSqrtTwo]
+    star_pow, star_invSqrt]
   exact cpsvExample34_blocked_overlap_sum n
 
 end MPSTensor

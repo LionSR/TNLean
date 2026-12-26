@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.CanonicalForm.BNTPresentation.SectorOverlap
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+public import TNLean.MPS.Transfer.Correlation.Correlations
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
+import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 
 /-!
 # The approximating state fails for a block of multiplicity two
@@ -62,6 +68,8 @@ fails. Documented in `docs/paper-gaps/mswc24_multiplicity_fixed_point.tex`.
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S7) and Lemma 1'(ii).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -346,7 +354,7 @@ theorem hasBNTSectorData_repeatedBlockBasisSector (m : Fin 2 → ℕ) (hm : ∀ 
   intro g hg
   have hval : ∀ i : Fin 2, ∑ j : Fin 2, g j * repeatedBlockBasis j i 0 0 ^ N = 0 := fun i => by
     have := congrArg (fun v => v (fun _ : Fin N => i)) hg
-    simpa only [Fin.isValue, Fin.sum_univ_two, mpv_of_dim_one,
+    simpa only [Fin.isValue, Fin.sum_univ_two, mpv_apply_of_bondOne,
       PiLp.continuousLinearEquiv_symm_apply, PiLp.add_apply, PiLp.smul_apply, Finset.prod_const,
       Finset.card_univ, Fintype.card_fin, smul_eq_mul, PiLp.zero_apply] using this
   have h0 : g 0 = 0 := by

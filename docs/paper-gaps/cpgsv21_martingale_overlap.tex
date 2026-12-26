@@ -1,13 +1,11 @@
 \documentclass{article}
 
 \usepackage{amsmath,amssymb}
-\usepackage{mathrsfs}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{2em}
 
 \input{./command}
-\providecommand{\Fin}[1]{\{0,\ldots,#1{-}1\}}
 
 \title{The Martingale Principal-Angle Estimate for MPS Parent Hamiltonians}
 \author{}
@@ -17,1661 +15,167 @@
 \maketitle
 \gapnote{false-source}{resolved}
 
-\section{The source assertion}
+\section{The source assertions}
 
-The martingale argument of
-Cirac--P\'erez-Garc\'ia--Schuch--Verstraete can be compared directly with the
-quantitative estimate used in the formal parent-Hamiltonian
-proof~\cite[Section~IV.C]{Cirac2021Matrix}.\footnote{The finite-row reduction
-    is tracked in
-    \href{https://github.com/LionSR/TNLean/issues/1044}{issue \#1044}.
-    The blocked MPS ground-space estimate is tracked in
-    \href{https://github.com/LionSR/TNLean/issues/5455}{issue \#5455}, and the
-    broader parent-Hamiltonian theorem is tracked in
-    \href{https://github.com/LionSR/TNLean/issues/460}{issue \#460}.}
-The relevant source paragraph is \path{sec:4:hams-gaps}, which contains the
-inequalities \path{eq:4:martingale-1} and
-\path{eq:4:martingale-2}~\cite[Section~IV.C]{Cirac2021Matrix}.
-
-Let
+Section~IV.C of Cirac--P\'erez-Garc\'ia--Schuch--Verstraete explains the gap of
+MPS parent Hamiltonians by the martingale method~\cite{Cirac2021Matrix}. For a
+frustration-free Hamiltonian $H=\sum_ih_i$ of orthogonal projections it suffices
+to prove, for every overlapping pair,
 \begin{align}
-    H & =\sum_i h_i
-    \label{eq:cpgsv21_martingale_overlap_hamiltonian_sum}
-\end{align}
-be a frustration-free Hamiltonian whose local terms $h_i$ are orthogonal
-projections. At the quadratic-form level, a gap lower bound $\gamma>0$ is
-equivalent to
-\begin{align}
-    H^2 & \geq\gamma H.
-    \label{eq:cpgsv21_martingale_overlap_gap_quadratic_form}
-\end{align}
-Because $h_i^2=h_i$, the expansion of $H^2$ contains diagonal terms,
-overlapping products, and non-overlapping products. The non-overlapping
-products are non-negative. It therefore suffices to prove, for every
-overlapping pair, the anticommutator estimate
-\begin{align}
-    h_i h_j+h_j h_i
+    h_ih_j+h_jh_i
      & \geq-c_{ij}(1-\gamma)(h_i+h_j),
     \label{eq:cpgsv21_martingale_overlap_source_anticommutator}
 \end{align}
-where the coefficients $c_{ij}$ have row sum one in
-\path{eq:4:martingale-2} of
-Ref.~\cite[Section~IV.C]{Cirac2021Matrix}. The formal row-sum argument permits
-the more general condition that every row sum is at most one.
+where every row sum of $c_{ij}$ is one; then $H^2\geq\gamma H$. The source
+relates (\ref{eq:cpgsv21_martingale_overlap_source_anticommutator}) to the
+decay of $\lVert h_ih_j-P\rVert$ in the overlap length, where $P$ projects onto
+the common ground space. The symbols in that norm must be read as the
+projections onto the ground spaces: with the excitation projections $h_i,h_j$
+the norm is at least one on the common ground space. The source gives neither
+numerical constants nor a finite blocking convention.
 
-The same source paragraph interprets
-(\ref{eq:cpgsv21_martingale_overlap_source_anticommutator}) through the
-minimum nonzero angle between ground spaces of overlapping regions. It cites
-the martingale method and the MPS parent-Hamiltonian results of
-Fannes--Nachtergaele--Werner, Nachtergaele, and Kastoryano--Lucia to conclude
-that suitable blocking gives a uniform positive gap
-\cite{Fannes1992Finitely,Nachtergaele1996Spectral,Kastoryano2018Martingale}.
-
-To distinguish ground-space and excitation projections, let $q_i$ and $q_j$
-project onto $\ker h_i$ and $\ker h_j$, respectively, and let $P$ project onto
-their common ground space. For overlap length $\ell$, define
-\begin{align}
-    \delta(\ell)
-     & :=\lVert q_iq_j-P\rVert,
-    \label{eq:cpgsv21_martingale_overlap_ground_projector_defect} \\
-    \operatorname{ran}P
-     & =\ker h_i\cap\ker h_j
-    =\ker(h_i+h_j).
-    \label{eq:cpgsv21_martingale_overlap_common_ground_space}
-\end{align}
-The symbols $h_i,h_j$ in the corresponding review display must be read as the
-ground-space projectors $q_i,q_j$, not as the excitation projections in
-(\ref{eq:cpgsv21_martingale_overlap_source_anticommutator}). Substituting the
-excitation projections into
-(\ref{eq:cpgsv21_martingale_overlap_ground_projector_defect}) would make the
-norm at least one on the common ground space. For the ground-space projectors,
-the cited result gives exponential decay of $\delta(\ell)$ with universal
-constants whenever the frustration-free Hamiltonian is gapped. This decay
-implies the martingale condition because both quantities depend on the
-relevant principal angles~\cite{Kastoryano2018Martingale}. The review does not
-state the numerical constants or the finite cyclic blocking convention needed
-below. In particular,
-(\ref{eq:cpgsv21_martingale_overlap_common_ground_space}) identifies the
-common ground space but gives no quantitative angle estimate.
-
-For finite regions $A$ and $B$, Kastoryano--Lucia define
-\begin{align}
-    \delta(A,B)
-     & :=
-    \lVert(P_A-P_{A\cup B})(P_B-P_{A\cup B})\rVert,
-    \label{eq:cpgsv21_martingale_overlap_kl_defect_definition} \\
-    \delta(A,B)
-     & =\lVert P_AP_B-P_{A\cup B}\rVert
-    \label{eq:cpgsv21_martingale_overlap_kl_defect_product}
-\end{align}
-under frustration-freeness, and identify this quantity with the cosine of the
-first principal angle between the reduced ground-space projectors
-\cite[Definition~2 and Remark~2]{Kastoryano2018Martingale}. Nachtergaele's
-conditions C3 and C3$'$ instead require
+The quantitative input is due to
+Fannes--Nachtergaele--Werner~\cite{Fannes1992Finitely} and
+Nachtergaele~\cite{Nachtergaele1996Spectral}. Let $G_\Lambda$ project onto the
+ground space of the interactions inside $\Lambda$, let $\Lambda_n$ be the first
+$n$ sites, and put $E_n=G_{\Lambda_n}-G_{\Lambda_{n+1}}$. Condition C3 of
+\cite{Nachtergaele1996Spectral}, Equation~(2.4), is
 \begin{align}
     \lVert G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}E_n\rVert
      & \leq\varepsilon_l,
      &
     \varepsilon_l
-     & <\frac{1}{\sqrt{l+1}},
-    \label{eq:cpgsv21_martingale_overlap_nachtergaele_c3} \\
-    \lVert G_{\Lambda_{n+p}\setminus\Lambda_{n-l}}E_n^{(p)}\rVert
-     & \leq\eta_l,
-     &
-    \eta_l
-     & <\frac{1}{\sqrt{2}}.
-    \label{eq:cpgsv21_martingale_overlap_nachtergaele_c3_prime}
-\end{align}
-These are Equations~(2.4)--(2.5) of
-Ref.~\cite{Nachtergaele1996Spectral}; Theorem~3 of the same reference gives
-the corresponding gap lower bounds. Section~6 verifies C3$'$ for GVBS/MPS
-Hamiltonians using projection estimates inherited from
-Ref.~\cite{Fannes1992Finitely}. The formal C3 threshold now uses this
-weighted projection estimate. A sufficient range-two estimate after physical
-blocking is also available. The source lower
-boundary constant and the conclusions of FNW Lemma~5.3 are identified by
-\leanid{MPSTensor.fnwLowerBoundaryConstant} and
-\leanid{MPSTensor.fnwLowerBoundaryConstant_mono}. Block injectivity at
-$L_0$ gives $a_-(L_0)>0$, and monotonicity gives $a_-(m)>0$ for every
-$m\geq L_0$, by
-\leanid{MPSTensor.fnwLowerBoundaryConstant_pos_of_isNBlkInjective_of_le}.
-The weighted spectator families and aggregates prove the linear contribution
-$a(m)/a_-(m)$ in Equation~(6.5), the separate quadratic contribution
-$a(m)^2/a_-(m)$, and their unfactored sum. The common-subspace projector
-geometry then gives the exact coefficient $a(m)(1+a(m))/a_-(m)$ in
-Lemma~6.2. The transfer-eigenvalue prescription also supplies the rate in
-its geometric form. The dimension-only prefactor at a prescribed rate requires
-the correction in Section~\ref{sec:fnw-dimension-prefactor-obstruction}; the
-valid eventual replacement is stated in Section~\ref{sec:fnw-prefactor-verdict}.
-
-\subsection{Lower-endpoint scope in Theorem 2.1(i)}
-
-There is a separate lower-endpoint mismatch between the hypotheses and the
-printed proof of Theorem~2.1(i) in
-Ref.~\cite{Nachtergaele1996Spectral}. Condition C1, at source
-lines~1030--1041, states for a window parameter $q$ that
-\begin{align}
-    0
-     & \leq
-    \sum_{k=q}^{N}H_{\Lambda_k\setminus\Lambda_{k-q}}
-    \leq d_q H_{\Lambda_N}.
-    \label{eq:cpgsv21_martingale_overlap_nachtergaele_c1_lower_endpoint}
-\end{align}
-In the proof of part~(i), the local term indexed by $n$ is
-$H_{\Lambda_{n+1}\setminus\Lambda_{n-l}}$. Thus applying C1 with
-$q=l+1$ controls the terms with $n\geq l$, not the terms with $0\leq n<l$.
-Condition C2, at source lines~1043--1058, gives the corresponding local gap
-only when $n+1\geq n_{l+1}$, while C3, at source lines~1083--1094,
-assumes
-\begin{align}
-    \lVert G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}E_n\rVert
-     & \leq\epsilon_l
-     &                & \text{only for }n\geq n_l.
-    \label{eq:cpgsv21_martingale_overlap_nachtergaele_c3_lower_endpoint}
-\end{align}
-
-The proof at source lines~1195--1259 first resolves an arbitrary
-$\psi\perp\operatorname{ran}G_{\Lambda_N}$ as
-\begin{align}
-    \psi
-     & =\sum_{n=0}^{N-1}E_n\psi,
-     &
-    \lVert\psi\rVert^2
-     & =\sum_{n=0}^{N-1}\lVert E_n\psi\rVert^2,
-    \label{eq:cpgsv21_martingale_overlap_nachtergaele_full_resolution}
-\end{align}
-and then applies C2 and C3 to the estimate for each $E_n\psi$ before summing
-over the same full range. The stated hypotheses do not supply these estimates
-at the omitted lower indices. The convention $G_{\Lambda_0}=I$ does not make
-the early differences $E_n$ vanish, and no padding convention for the early
-local Hamiltonians is stated.
-
-The threshold theorem
-\leanid{FrustrationFree.NestedGroundProjections.energy_lower_bound_of_nachtergaele_c1_c3_threshold}
-assumes the C1 sum and the C2--C3 estimates only for $n_0\leq n<N$. To derive
-its C1 hypothesis from source C1, choose $n_0\geq l$ as well as above the
-C2--C3 onset; for $n_0<l$, the theorem's C1 hypothesis is an independent
-stronger assumption. It pays for the omitted martingale indices with an
-explicit correction term. Writing
-\begin{align}
-    P
-     & =\sum_{n=n_0}^{N-1}\lVert E_n\psi\rVert^2,
-     &
-    S
-     & =\sum_{m=\max\{0,n_0-l\}}^{n_0-1}\lVert E_m\psi\rVert^2,
-    \label{eq:cpgsv21_martingale_overlap_threshold_masses}
-\end{align}
-the moving-window count over $n_0\leq n<N$ reaches down to
-$m=\max\{0,n_0-l\}$ and so is bounded by $(l+1)(S+P)$ rather than by
-$(l+1)P$. With the printed weights the estimate becomes
-\begin{align}
-    \frac{\gamma_{l+1}}{d_{l+1}}
-    \left(1-\epsilon_l\sqrt{l+1}\right)^2P
-     & \leq
-    \langle\psi\mid H_{\Lambda_N}\psi\rangle
-    +\frac{\gamma_{l+1}}{d_{l+1}}
-    \left(1-\epsilon_l\sqrt{l+1}\right)\epsilon_l\sqrt{l+1}\,S.
-    \label{eq:cpgsv21_martingale_overlap_threshold_estimate}
-\end{align}
-This is the source coefficient on the martingale mass above the threshold. The
-correction uses the uniform multiplicity bound $l+1$ for every term of $S$, so
-it is an upper bound rather than the exact below-threshold window count. The
-result is not the source theorem, whose conclusion is the same coefficient on
-$\lVert\psi\rVert^2$; the two agree when the martingale differences below the
-threshold vanish, in which case $S=0$ and $P=\lVert\psi\rVert^2$.
-
-The stronger full-range theorem
-\leanid{FrustrationFree.NestedGroundProjections.energy_lower_bound_of_nachtergaele_c1_c3_full_range}
-is Equation~\eqref{eq:cpgsv21_martingale_overlap_threshold_estimate} at
-$n_0=0$, where the correction is an empty sum. It therefore assumes the C1
-sum and the C2--C3 estimates on every index $0\leq n<N$. Under this stronger
-hypothesis it proves the printed coefficient
-\begin{align}
-    \frac{\gamma_{l+1}}{d_{l+1}}
-    \left(1-\epsilon_l\sqrt{l+1}\right)^2.
-    \label{eq:cpgsv21_martingale_overlap_nachtergaele_full_range_coefficient}
-\end{align}
-The associated norm theorem
-\leanid{FrustrationFree.NestedGroundProjections.forall_hasEigenvalue_of_nachtergaele_c1_c3_full_range}
-reuses the existing finite-dimensional spectral theorem. These declarations
-are not identified with the unrestricted source theorem.
-
-The source-threshold hypotheses do not justify the full-range summation, and
-no convention stated in Ref.~\cite{Nachtergaele1996Spectral} repairs this.
-A one-site chain whose leftmost interaction is weakened satisfies C1, C2, and
-C3 with constants uniform in $N$ and violates the printed conclusion of
-Theorem~2.1(i); the model, the verification of the three conditions, and the
-resulting minimal repair are in
-\url{https://sirui-lu.com/QICLean/paper-gaps/nachtergaele96_theorem_2_1_lower_endpoint.pdf}. The
-repair is exactly what
-Equation~\eqref{eq:cpgsv21_martingale_overlap_threshold_estimate} isolates,
-namely the vanishing of the martingale mass below the threshold, and the
-resulting theorem is
-\leanid{FrustrationFree.NestedGroundProjections.energy_lower_bound_of_nachtergaele_c1_c3_of_martingaleDifference_below_eq_zero}.
-The nonwrapping open MPS specialization supplies this control and
-therefore satisfies the stronger full-range assumptions. The early local
-terms in C1 vanish. The early C2 expressions also vanish because the suffix
-Hamiltonian is zero and the complementary projection $\Id-Q_n$ is zero. For
-C3, $E_n^{(N)}=0$ when $n<l$, and at $n=l$ the endpoint identity
-\begin{align}
-    Q_lE_l^{(N)}
-     & =G_{l+1}^{(N)}\bigl(\Id-G_{l+1}^{(N)}\bigr)=0
-    \label{eq:cpgsv21_martingale_overlap_lower_endpoint_open_discharge}
-\end{align}
-supplies the remaining initial index. The physical estimate controls all
-$n>l$. Hence
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_hamiltonian_parentChainInteraction_gap}
-applies the full-range theorem with $d_{l+1}=\gamma_{l+1}=1$ and preserves the
-coefficient in
-Equation~\eqref{eq:cpgsv21_martingale_overlap_nachtergaele_full_range_coefficient}.
-This does not identify the abstract full-range theorem with the unrestricted
-source statement.
-
-The scalar optimization also has a separate zero-constant case. The printed
-proof chooses
-\begin{align}
-    c_2
-     & =\frac{\epsilon_l}{\sqrt{l+1}}
-    \label{eq:cpgsv21_martingale_overlap_nachtergaele_c2_weight}
-\end{align}
-after requiring $c_2>0$. When $\epsilon_l=0$, this choice is inadmissible.
-The formal proof treats this case separately: C3 gives
-$G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}E_n=0$, so the second mixed inner
-product in the display labelled \path{Enpsi} vanishes, and the first weighted
-estimate with $c_1=1$ gives the same coefficient. This is a local repair of
-the printed proof and adds no hypothesis.
-
-\subsection{Unit bound at the full-window volume}
-
-Fix an MPS tensor $A$ and an interaction length $L>0$. Let
-$P_{\mathcal G_L^{\mathrm{ES}}(A)}$ be the orthogonal projector onto the
-length-$L$ MPS ground space, and define the excitation projector by
-\begin{align}
-    P_L^{\mathrm{ES}}(A)
-     & :=\Id-P_{\mathcal G_L^{\mathrm{ES}}(A)}.
-    \label{eq:cpgsv21_martingale_overlap_excitation_projector}
-\end{align}
-For a chain of length $N$ and $i+L\leq N$, let
-$h_{i,\mathrm{ES}}(A,L)$ be the copy of this projector on
-$[i,i+L-1]$, extended by the identity outside that window. Define
-\begin{align}
-    I_{L,N}
-     & :=
-    \{i\in\{0,\ldots,N-1\}:i+L\leq N\},
-    \label{eq:cpgsv21_martingale_overlap_compatible_starts} \\
-    H^{\mathrm{open}}_{N,L}(A)
-     & :=
-    \sum_{i\in I_{L,N}}h_{i,\mathrm{ES}}(A,L).
-    \label{eq:cpgsv21_martingale_overlap_open_hamiltonian}
-\end{align}
-At $N=L$, this Hamiltonian contains one orthogonal
-projection.\footnote{This is the Blueprint theorem ``Full-window compatible
-    interaction,'' labelled
-    \path{thm:open_parent_hamiltonian_full_window}; its formal declaration is
-    \leanid{MPSTensor.hamiltonian_parentChainInteraction_self}.}
-Consequently,
-\begin{align}
-    H^{\mathrm{open}}_{L,L}(A)
-     & =P_L^{\mathrm{ES}}(A).
-    \label{eq:cpgsv21_martingale_overlap_full_window_identity}
-\end{align}
-It preserves the norm on the orthogonal complement of its kernel. This
-identity covers only the single-window case and gives no estimate for $N>L$.
-The general-volume result also needs the open-chain ground-space intersection,
-a quantitative projector-defect estimate, and the finite-row martingale
-reduction.
-
-\subsection{Open-chain projector geometry}
-
-The open-chain geometry is independent of the later cyclic specialization.
-Inside the Hilbert space on $\Lambda_{n+1}$, the formal subspaces
-\leanid{MPSTensor.openChainLeftGroundSpaceES} and
-\leanid{MPSTensor.openChainTailGroundSpaceES} are the ranges of $G_{\Lambda_n}$ and
-$G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}$. They use the existing last-site
-and fixed-prefix restriction maps. Under $L_0$-block injectivity, with
-$n=K+L_0$ and $l=L_0$, the theorem
-\leanid{MPSTensor.openChainLeft_inf_tailGroundSpaceES} proves
-\begin{align}
-    U\cap V
-     & =\mathcal G_{K+L_0+1}^{\mathrm{ES}}(A).
-    \label{eq:cpgsv21_martingale_overlap_open_chain_intersection}
-\end{align}
-
-The theorem
-\leanid{Submodule.isFriedrichsBound_of_norm_starProjection_comp_sub_inf_starProjection_le}
-turns
-\begin{align}
-    \lVert P_UP_V-P_{U\cap V}\rVert
-     & \leq\eta
-    \label{eq:cpgsv21_martingale_overlap_friedrichs_projector_bound}
-\end{align}
-into a Friedrichs bound. Combined with the complementary-projection theorem,
-it gives
-\leanid{MPSTensor.re_inner_openChain_anticommutator_ge_neg_of_groundProjection_defect}.
-Its hypothesis is the C3 defect
-\begin{align}
-    \lVert
-    G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}G_{\Lambda_n}
-    -G_{\Lambda_{n+1}}
-    \rVert
-     & \leq\eta,
-    \label{eq:cpgsv21_martingale_overlap_open_chain_c3_defect}
-\end{align}
-using the identity following condition C3 in Equation~(2.4) of
-Ref.~\cite{Nachtergaele1996Spectral}. Equation~(2.5) of the same reference is
-the distinct batched condition C3$'$ involving $E_n^{(p)}$.
-
-The numerical open-chain step is complete. The imported FNW estimate is
-uniform in the left length, the empty prefix included, and
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_openChain_groundProjection_defect_lt_c3_threshold}
-chooses a block-injective $l>1$, measured in sites of the input tensor, and
-$\varepsilon_l\geq0$ such that
-\begin{align}
-    \varepsilon_l
      & <\frac{1}{\sqrt{l+1}}.
-    \label{eq:cpgsv21_martingale_overlap_c3_threshold}
+    \label{eq:cpgsv21_martingale_overlap_nachtergaele_c3}
 \end{align}
-The theorem
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_re_inner_openChain_anticommutator_ge_c3_threshold}
-combines Nachtergaele's projector-defect identity with the two-projection
-estimate and proves the corresponding anticommutator inequality for every left
-length, the empty prefix included. Exact blocked three-site identities then
-connect the three-block defect to the local terms of the blocked tensor. No
-excitation-compression estimate is used.
-
-\subsection{Fixed-final-volume C3 comparison}
-
-Nachtergaele's proof of Theorem~2.1(i) sums all martingale differences in one
-fixed final-volume Hilbert space.  For interaction length $l+1$, the formal
-prefix filtration now gives the two boundary cases exactly.  If $n<l$, both
-adjacent prefixes contain no local interaction and hence $E_n=0$.  At $n=l$,
-the local interval and the next prefix contain the same single interaction, so
-\begin{align}
-    Q_lE_l
-     & =G_{l+1}(\Id-G_{l+1})=0.
-    \label{eq:cpgsv21_martingale_overlap_fixed_volume_endpoint}
-\end{align}
-The formal anchors are
-\leanid{MPSTensor.fixedAmbient_martingaleDifference_eq_zero_of_lt} and
-\leanid{MPSTensor.openIntervalGroundProjectionES_comp_martingaleDifference_at_endpoint}.
-No assumption $0<\varepsilon_l$ is needed for these identities.
-
-For $n>l$, put $K=n-l$.  The local C3 theorem acts on the $(n+1)$-site space,
-whereas the prefix and interval projectors in the martingale sum act on the
-fixed $N$-site space.  The general direct-sum map
-\leanid{ContinuousLinearMap.rightFiberwiseMap} applies an operator independently
-at every right-spectator configuration.  It preserves composition and does not
-increase operator norm; when the spectator set is nonempty, its norm is exactly
-the original norm.
-
-The canonical splitting of an $(n+r)$-site configuration into its first $n$
-sites and final $r$ sites is
-\leanid{MPSTensor.rightSpectatorConfigEquiv}; its Euclidean realization is
-\leanid{MPSTensor.rightSpectatorConfigLinearIsometryEquiv}.  For every
-nonwrapping interaction, the theorem
-\leanid{MPSTensor.toEuclideanLin_parentChainInteraction_term_conj_rightSpectatorConfigLinearIsometryEquiv}
-proves that the larger-volume local term is the direct sum of the $n$-site
-local term over right-spectator configurations.  The theorems
-\leanid{MPSTensor.hamiltonian_prefix_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv}
-and
-\leanid{MPSTensor.hamiltonian_restrict_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv}
-sum this identity over the exact prefix and local-interval start sets.
-
-The smaller-volume kernels are now explicit.  Under block injectivity,
-\leanid{MPSTensor.ker_hamiltonian_prefix_parentChainInteraction_eq_openChainLeftGroundSpaceES}
-identifies the prefix kernel with
-\leanid{MPSTensor.openChainLeftGroundSpaceES}.  The full suffix window contains
-one local interaction, and
-\leanid{MPSTensor.ker_hamiltonian_restrict_parentChainInteraction_eq_openChainTailGroundSpaceES}
-identifies its kernel with
-\leanid{MPSTensor.openChainTailGroundSpaceES}.  Combining these statements with
-\leanid{ContinuousLinearMap.ker_starProjection_rightFiberwiseMap} gives the
-fixed-volume projector identities
-\leanid{MPSTensor.openPrefixGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv}
-and
-\leanid{MPSTensor.openIntervalGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv}.
-None of these comparisons uses definitional equality between ambient volumes.
-
-The next-prefix comparison is also complete.
-The theorem
-\leanid{MPSTensor.openPrefixWholeGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv}
-identifies $G_{n+1}^{(N)}$ with the right-spectator extension of the whole-ground
-projector in the $(n+1)$-site volume.  Subtracting this identity from the left
-prefix identity gives
-\leanid{MPSTensor.fixedAmbient_martingaleDifference_conj_rightSpectatorConfigLinearIsometryEquiv}.
-Fiberwise composition with the interval projector gives
-\leanid{MPSTensor.openIntervalGroundProjectionES_comp_martingaleDifference_conj_rightSpectator}.
-Isometric conjugacy preserves operator norm, while the right-fiberwise
-extension does not increase it.  Hence
-\leanid{MPSTensor.norm_openIntervalGroundProjectionES_comp_martingaleDifference_le_openChain}
-reduces the fixed-volume norm to the open-chain norm.
-
-Combining this comparison with the two boundary cases proves
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_fixedAmbient_martingaleDifference_norm_lt_c3_threshold}.
-For the same block-injective $l>1$ and the same $\varepsilon_l\geq0$ chosen by
-the open-chain theorem, every $N$ and every $n<N$ satisfy
-\begin{align}
-    \lVert G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}^{(N)}E_n^{(N)}\rVert
-     & \leq\varepsilon_l,
-     &
-    \varepsilon_l
-     & <\frac{1}{\sqrt{l+1}}.
-    \label{eq:cpgsv21_martingale_overlap_fixed_volume_c3}
-\end{align}
-The proof treats $n<l$, $n=l$, and $n>l$ separately.  Positivity of
-$\varepsilon_l$ is not assumed, and $K=n-l>0$ is used only in the third case.
-The comparison uses neither definitional equality between ambient volumes nor
-periodic coercivity.
-
-\subsection{Three-site to cyclic transport}
-
-Let $h_0,h_1$ be adjacent two-site terms on a three-site Hilbert space. Assume
-\begin{align}
-    h_0h_1+h_1h_0
-     & \geq-c(h_0+h_1)
-    \label{eq:cpgsv21_martingale_overlap_three_site_anticommutator}
-\end{align}
-in quadratic form. The theorems
-\leanid{MPSTensor.re_inner_parentRingInteraction_term_adjacent_twoSite_forward_ge_of_threeSite}
-and
-\leanid{MPSTensor.re_inner_parentRingInteraction_term_adjacent_twoSite_backward_ge_of_threeSite}
-transport
-(\ref{eq:cpgsv21_martingale_overlap_three_site_anticommutator}), with the same
-coefficient $c$, to every forward and backward adjacent cyclic pair on every
-chain of length $N\geq3$. The proof decomposes the configuration basis into a
-cyclic three-site window and its ordered complement, applies the three-site
-estimate fiberwise through cyclic restriction, and sums over the complement.
-Arbitrary window starts cover the periodic cut; the backward theorem starts
-the forward window at the cyclic predecessor.
-
-The exact identification
-\leanid{MPSTensor.blockTensor_threeSite_openChain_defect_norm_eq} equates the
-three-site open-chain projector defect of
-$B=\operatorname{block}_p(A)$ with the whole-block defect on three consecutive
-$p$-site regions of $A$. Together with
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_threeBlock_wholeIncrement_defect_le_seven_sixteenths},
-it gives
-\begin{align}
-    c & =\frac{7}{16}
-    \label{eq:cpgsv21_martingale_overlap_three_block_coefficient}
-\end{align}
-for adjacent three-site terms of $B$. The two transport theorems cover all
-overlapping off-diagonal cyclic pairs, including pairs across the periodic cut.
-This argument neither claims the source prefactor $k^2$ nor uses an
-excitation-compression surrogate.
-
-\section{Finite-row martingale reduction}
-
-The formal development separates the general finite-row algebra from the
-completed range-two blocked MPS case. Fix $L>1$ and an $N$-site periodic chain
-with $N\geq2L$. Let $p_i$ be the Hilbert-space representative of the
-length-$L$ local parent-Hamiltonian projection on the cyclic window starting at
-$i$. Write $i\sim_Lj$ when the two windows intersect and $i\neq j$. Each row
-has at most
-\begin{align}
-    m & =2(L-1)
-    \label{eq:cpgsv21_martingale_overlap_overlap_row_cardinality}
-\end{align}
-such indices. Choose
-\begin{align}
-    c_{ij}
-     & :=
-    \begin{cases}
-        \dfrac{1}{2(L-1)}, & i\sim_Lj,         \\
-        0,                 & \text{otherwise}.
-    \end{cases}
-    \label{eq:cpgsv21_martingale_overlap_uniform_row_coefficient}
-\end{align}
-Then
-\begin{align}
-    \sum_jc_{ij}
-     & \leq1.
-    \label{eq:cpgsv21_martingale_overlap_row_sum_bound}
-\end{align}
-
-Set
-\begin{align}
-    \gamma_L
-     & :=\frac{1}{4L}.
-    \label{eq:cpgsv21_martingale_overlap_special_gap_constant}
-\end{align}
-A sufficient ordered-overlap estimate is
-\begin{align}
-    \operatorname{Re}\langle p_iv,p_jv\rangle
-     & \geq
-    -\left(1-\frac{1}{4L}\right)
-    \frac{1}{2(L-1)}
-    \operatorname{Re}\langle p_iv,v\rangle
-    \label{eq:cpgsv21_martingale_overlap_ordered_cross_term}
-\end{align}
-for every $N\geq2L$, every $i\sim_Lj$, and every vector $v$. The formal
-row-sum argument then proves
-\begin{align}
-    H_{N,L}^2
-     & \geq\gamma_LH_{N,L},
-    \label{eq:cpgsv21_martingale_overlap_finite_row_gap}
-\end{align}
-and hence gives a norm lower bound with constant $\gamma_L$ on the orthogonal
-complement of the ground space.
-
-A stronger sufficient input is the directed norm-compression estimate
-\begin{align}
-    \lVert p_ip_jv\rVert
-     & \leq
-    \left(1-\frac{1}{4L}\right)
-    \frac{1}{2(L-1)}
-    \lVert p_iv\rVert.
-    \label{eq:cpgsv21_martingale_overlap_special_norm_compression}
-\end{align}
-Because $p_i$ is an orthogonal projection,
-\begin{align}
-    \operatorname{Re}\langle p_iv,p_jv\rangle
-     & =\operatorname{Re}\langle p_iv,p_ip_jv\rangle,
-    \label{eq:cpgsv21_martingale_overlap_projected_cross_term}      \\
-    \operatorname{Re}\langle p_iv,p_ip_jv\rangle
-     & \geq-\lVert p_iv\rVert\lVert p_ip_jv\rVert,
-    \label{eq:cpgsv21_martingale_overlap_cross_term_cauchy_schwarz} \\
-    \operatorname{Re}\langle p_iv,v\rangle
-     & =\lVert p_iv\rVert^2.
-    \label{eq:cpgsv21_martingale_overlap_projection_quadratic_form}
-\end{align}
-Thus
-(\ref{eq:cpgsv21_martingale_overlap_special_norm_compression}) implies
-(\ref{eq:cpgsv21_martingale_overlap_ordered_cross_term}). The formal
-development also contains the source anticommutator row-sum argument directly,
-without this stronger one-sided estimate.\footnote{The formal anchors are
-    \leanid{ProjectionGeometry.crossTerm_sum_bound_of_anticommutator_rowCol},
-    \leanid{ProjectionGeometry.quadraticForm_sum_projections_of_anticommutator_rowCol}, and
-    \leanid{MPSTensor.hamiltonian_parentRingInteraction_gap_bound_of_anticommutator_local_term_bounds}.
-    The finite-overlap reductions are
-    \leanid{ProjectionGeometry.quadraticForm_sum_projections_of_finite_overlap_anticommutator},
-    \leanid{MPSTensor.hamiltonian_parentRingInteraction_gap_bound_of_finite_overlap_anticommutator},
-    and
-    \leanid{MPSTensor.hamiltonian_parentRingInteraction_gap_bound_of_cyclic_window_overlap_anticommutator}.
-    The final gap statement is
-    \leanid{MPSTensor.hamiltonian_parentRingInteraction_gapped_of_anticommutator} in
-    \path{TNLean/MPS/ParentHamiltonian/ParentInteraction/Reduction.lean}.
-    The ordered cross-term reduction in
-    \path{TNLean/MPS/ParentHamiltonian/ParentInteraction/Reduction.lean} is
-    \leanid{MPSTensor.hamiltonian_parentRingInteraction_gap_bound_of_cyclic_window_ordered_cross_term}.
-    The cyclic-window norm-compression reductions
-    \path{MPSTensor.parentHamiltonianES_gap_bound_of_cyclic_window_overlap_norm_bound},
-    \path{MPSTensor.parentHamiltonianES_gap_bound_of_cyclic_window_overlap_norm_bound_of_le},
-    and
-    \path{MPSTensor.parentHamiltonianES_gap_bound_of_cyclic_window_overlap_norm_bound_of_lt},
-    together with the public spectral-gap reformulation
-    \path{MPSTensor.parentHamiltonian_gapped_of_overlap_norm_constant}, have
-    been removed; the anticommutator chain named above is the formal route that
-    remains.
-    The projection-geometry results are in
-    \path{QICLean/Analysis/Projection/Geometry.lean}. This note reserves
-    ``anticommutator estimate'' for the source condition and ``norm
-    compression'' for the stronger local condition, which is now discussed here
-    only as a comparison.}
-
-The finite-overlap cyclic anticommutator formulation is the formal condition
-that matches the source, and it is the only one the formal development carries.
-A flexible norm-compression variant, kept here as a comparison only, assumes
-$\eta\geq0$ and
-\begin{align}
-    2\eta(L-1)
-     & <1,
-    \label{eq:cpgsv21_martingale_overlap_eta_smallness} \\
-    \lVert p_ip_jv\rVert
-     & \leq\eta\lVert p_iv\rVert
-    \label{eq:cpgsv21_martingale_overlap_eta_norm_compression}
-\end{align}
-for all overlapping cyclic-window pairs. The row-sum argument then gives
-\begin{align}
-    \gamma
-     & =1-2\eta(L-1)>0.
-    \label{eq:cpgsv21_martingale_overlap_eta_gap}
-\end{align}
-Equation~(\ref{eq:cpgsv21_martingale_overlap_special_norm_compression}) is one
-possible specialization. The finite-row comparison only requires a compression
-constant below $1/(2(L-1))$ in the chosen blocking convention.
-
-\section{Constants and blocking conventions}
-
-The source and formal arguments agree qualitatively: both expand the
-frustration-free Hamiltonian, use positivity for non-overlapping terms, assign
-row-sum coefficients to overlapping terms, and control those terms through
-principal-angle geometry. The comparison must distinguish the chosen
-finite cyclic blocking convention from the weighted FNW estimate used by the
-open-chain C3 threshold. The latter is proved with a rate-dependent prefactor;
-the fixed dimension-only prefactor is addressed separately below.
-
-The source-matching formal theorem assumes
-\begin{align}
-    p_ip_j+p_jp_i
-     & \geq
-    -\left(1-\frac{1}{4L}\right)
-    \frac{1}{2(L-1)}(p_i+p_j)
-    \label{eq:cpgsv21_martingale_overlap_cyclic_anticommutator_target}
-\end{align}
-for every overlapping off-diagonal pair. The review states the corresponding
-criterion with general row-sum coefficients and invokes blocking and principal
-angles to obtain a gap~\cite[Section~IV.C]{Cirac2021Matrix}. It does not
-identify the estimates of
-Refs.~\cite{Fannes1992Finitely,Nachtergaele1996Spectral,Kastoryano2018Martingale}
-with this coefficient and cyclic-window convention. A proof could instead
-derive a different row-sum anticommutator estimate and adjust the final gap
-constant.
-
-The formal theorem is uniform for all $N\geq2L$ and uses length-$L$ cyclic
-windows in its finite-chain Hilbert-space model. A source proof that changes
-the blocking can still establish an existential MPS gap theorem, but it does
-not immediately imply
-(\ref{eq:cpgsv21_martingale_overlap_cyclic_anticommutator_target}) for every
-$L$.
-
-The source prefactor $k^2$ cannot hold at every prescribed admissible rate
-from the fixed intersection threshold, as shown in
-Section~\ref{sec:fnw-dimension-prefactor-obstruction}. That assertion is
-unnecessary for the proved range-two blocked theorem: the exact
-three-site identification gives $7/16$, and cyclic transport covers every
-overlap. The theorem
-\leanid{Submodule.re_inner_anticommutator_starProjection_orthogonal_ge_neg_of_friedrichs_bound}
-shows that a Friedrichs bound $\eta$ for the two ground-space ranges, after
-removing their common intersection, gives
-\begin{align}
-    h_ih_j+h_jh_i
-     & \geq-\eta(h_i+h_j)
-    \label{eq:cpgsv21_martingale_overlap_friedrichs_anticommutator}
-\end{align}
-for the complementary excitation projections. The weighted FNW estimate
-supplies the uniform numerical bound with a rate-dependent constant. A
-finite-dimensional principal-angle decomposition alone supplies no such
-uniform estimate; the additional decay input is essential.
-
-The all-vector condition
-(\ref{eq:cpgsv21_martingale_overlap_eta_norm_compression}) remains a stronger
-conditional route. If it holds for every $v$, then
-\begin{align}
-    p_iv=0
-     & \Longrightarrow p_ip_jv=0,
-    \label{eq:cpgsv21_martingale_overlap_compression_kernel_implication} \\
-    p_j(\ker p_i)
-     & \subseteq\ker p_i.
-    \label{eq:cpgsv21_martingale_overlap_compression_kernel_preservation}
-\end{align}
-This is stronger than positivity of the smallest nonzero principal angle
-between the local ground spaces. A compression proof must therefore derive the
-directed estimate
-(\ref{eq:cpgsv21_martingale_overlap_eta_norm_compression}); a source-faithful
-proof may instead target
-(\ref{eq:cpgsv21_martingale_overlap_source_anticommutator}).
-
-A symmetric operator-product route can be compared in the same way. Assume
-\begin{align}
-    \lVert p_i(p_jv)\rVert
-     & \leq\eta\lVert p_jv\rVert
-    \label{eq:cpgsv21_martingale_overlap_operator_product_bound}
-\end{align}
-for every $v$, equivalently $\lVert p_ip_j\rVert\leq\eta$. By
-(\ref{eq:cpgsv21_martingale_overlap_projected_cross_term}),
-Cauchy--Schwarz, and the arithmetic--geometric mean inequality,
-\begin{align}
-    \operatorname{Re}\langle p_iv,p_jv\rangle +\operatorname{Re}\langle p_jv,p_iv\rangle
-     & \geq
-    -\eta(\lVert p_iv\rVert^2+\lVert p_jv\rVert^2).
-    \label{eq:cpgsv21_martingale_overlap_operator_product_anticommutator}
-\end{align}
-Thus
-(\ref{eq:cpgsv21_martingale_overlap_operator_product_bound}) and
-(\ref{eq:cpgsv21_martingale_overlap_eta_smallness}) imply
-(\ref{eq:cpgsv21_martingale_overlap_eta_gap}). Unlike
-(\ref{eq:cpgsv21_martingale_overlap_eta_norm_compression}), this hypothesis
-does not force preservation of $\ker p_i$.
-
-The operator-product condition is nevertheless not the source principal-angle
-estimate. Here $p_i=h_i$ are excitation projections, whereas
-(\ref{eq:cpgsv21_martingale_overlap_ground_projector_defect}) concerns
-ground-space projectors. The quantity $\lVert p_ip_j\rVert$ is the cosine of
-the smallest principal angle between the excitation ranges. If those ranges
-share a nonzero vector, then
-\begin{align}
-    \lVert p_ip_j\rVert
-     & =1.
-    \label{eq:cpgsv21_martingale_overlap_excitation_product_unit_norm}
-\end{align}
-Consequently, the target $\eta<1/(2(L-1))$ cannot follow from a ground-space
-intersection estimate without an additional quotient or disjointness
-argument. Both norm conditions are conditional formal reductions, not
-achievable source-faithful estimates in the generic overlapping case.
-
-The abstract conversion is
-\leanid{LinearMap.IsSymmetricProjection.re_inner_anticommutator_ge_neg_of_norm_apply_le}.
-The cyclic-window entry points
-\path{MPSTensor.parentHamiltonianES_gap_bound_of_cyclic_window_overlap_operator_norm_of_le}
-and
-\path{MPSTensor.parentHamiltonianES_gap_bound_of_cyclic_window_overlap_operator_norm_of_lt},
-together with the public reformulation
-\path{MPSTensor.parentHamiltonian_gapped_of_overlap_operator_norm_constant},
-have been removed, because the hypothesis they carry is unsatisfiable in the
-generic overlapping case and no discharger for it exists. For the
-blocked range-two theorem, the exact three-site identity and the forward and
-backward transport results replace this conditional route. The theorem
-\leanid{Submodule.re_inner_anticommutator_starProjection_orthogonal_ge_neg_of_friedrichs_bound}
-uses the intersection identity
-(\ref{eq:cpgsv21_martingale_overlap_common_ground_space}), equivalently
-\leanid{MPSTensor.parentRingInteraction_term_zero_one_eq_zero_iff_mem_map_groundSpace_succ}; it does not
-require a small bound on $\lVert p_ip_j\rVert$.
-
-\section{Relation to the blueprint}
-
-The Blueprint item \path{thm:martingale_mps} in
-\path{blueprint/src/chapter/ch13_parent_hamiltonian_spectral_gap_martingale.tex}
-records the completed blocked range-two theorem. For a primitive tensor with a
-positive-definite fixed point, it chooses $p>0$, defines
-$B=\operatorname{block}_p(A)$, and proves
-\begin{align}
-    \operatorname{gap}(H_{N,2}(B))
-      & \geq\frac{1}{8},
-      &
-    N & \geq4.
-    \label{eq:cpgsv21_martingale_overlap_blocked_range_two_gap}
-\end{align}
-The preceding Blueprint item records the exact three-site projector identity
-and the transport of the $7/16$ adjacent anticommutator estimate to every
-cyclic overlap.
-
-The source-matching entry \path{thm:anticommutator_gap_bound} points to
-\leanid{MPSTensor.hamiltonian_parentRingInteraction_gap_bound_of_cyclic_window_overlap_anticommutator}
-in \path{TNLean/MPS/ParentHamiltonian/ParentInteraction/Reduction.lean}; its hypothesis
-is (\ref{eq:cpgsv21_martingale_overlap_cyclic_anticommutator_target}).
-The Blueprint entries that recorded the special and constant-$\eta$
-cyclic-window norm-compression reductions, and the entry for the
-operator-product variant, have been deleted together with the theorems they
-cited. The special reduction had used
-\begin{align}
-    \eta
-     & =
-    \left(1-\frac{1}{4L}\right)\frac{1}{2(L-1)},
-    \label{eq:cpgsv21_martingale_overlap_special_eta} \\
-    1-2\eta(L-1)
-     & =\frac{1}{4L}.
-    \label{eq:cpgsv21_martingale_overlap_special_eta_gap}
-\end{align}
-The finite-row, cyclic-window, non-overlap, anticommutator, and spectral
-reductions are formalized, and the blocked range-two MPS specialization is
-complete. Comparing the blocked Hamiltonian with an original-tensor parent
-interaction in original-site units is tracked under issue~\#5926.
-
-\section{Conclusion}
-
-The source states the martingale condition with general row-sum coefficients
-and invokes principal-angle estimates to prove a positive MPS
-parent-Hamiltonian gap~\cite[Section~IV.C]{Cirac2021Matrix}. The formal proof
-contains the direct finite-overlap anticommutator reduction for cyclic windows.
-For a suitable blocked range-two tensor, the coefficient $7/16$ gives the gap
-$1/8$. The stronger conditional norm-compression route, which assumed
-\begin{align}
-    \lVert p_ip_jv\rVert
-               & \leq\eta\lVert p_iv\rVert,
-               &
-    2\eta(L-1) & <1,
-    \label{eq:cpgsv21_martingale_overlap_conclusion_compression}
-\end{align}
-and the symmetric operator-product route are no longer carried in the formal
-development: neither hypothesis is discharged anywhere, and the
-operator-product one is unsatisfiable whenever the overlapping excitation
-ranges share a nonzero vector. The coefficient in
-(\ref{eq:cpgsv21_martingale_overlap_special_eta}) was one sufficient choice,
-not the only usable martingale coefficient.
-
-The statement of Ref.~\cite{Cirac2021Matrix} is not challenged. The formal
-development proves a sufficient explicit estimate for a range-two parent
-Hamiltonian after blocking. The separate claim that the prefactor may be
-$k^2$ at every prescribed admissible rate is refuted in
-Section~\ref{sec:fnw-dimension-prefactor-obstruction}. The weighted estimate
-with a rate-dependent prefactor and its eventual replacement remain valid.
-
-\section{Inverse-Gram identities and the weighted FNW estimate}
-
-For $n\geq1$, define
-\begin{align}
-    [n]
-     & :=\{0,\ldots,n-1\}.
-    \label{eq:cpgsv21_martingale_overlap_finite_index_notation}
-\end{align}
-Fix an MPS tensor $A=\{A^s\}_{s\in[d]}$ with
-$A^s\in\mathbb C^{D\times D}$. For $a,b\in[D]$, let $E_{ab}$ be the matrix
-unit with its unique nonzero entry in row $a$ and column $b$. Define the
-transfer map and its $L$-fold composition by
-\begin{align}
-    \mathcal E_A(X)
-     & :=\sum_{s\in[d]}A^sX(A^s)^\dagger,
-    \label{eq:cpgsv21_martingale_overlap_transfer_map}         \\
-    \mathcal E_A^L
-     & :=\underbrace{\mathcal E_A\circ\cdots\circ\mathcal E_A}
-    _{L\text{ factors}}.
-    \label{eq:cpgsv21_martingale_overlap_transfer_power}
-\end{align}
-For a linear map
-$T\colon\mathbb C^{D\times D}\to\mathbb C^{D\times D}$, use the rectangular
-Choi convention
-\begin{align}
-    J(T)_{(i,a),(j,b)}
-     & :=(T(E_{ij}))_{a,b}.
-    \label{eq:cpgsv21_martingale_overlap_rectangular_choi}
-\end{align}
-
-Define the open-chain boundary map by
-\begin{align}
-    \Gamma_L(X)(\sigma)
-     & :=\tr(A^\sigma X).
-    \label{eq:cpgsv21_martingale_overlap_boundary_map}
-\end{align}
-Let $U\colon\mathbb C^{D\times D}\to\ell^2([D]\times[D])$ be Frobenius
-vectorization, normalized by
-\begin{align}
-    U(E_{ab})
-     & =\mathbf e_{(b,a)}.
-    \label{eq:cpgsv21_martingale_overlap_frobenius_vectorization}
-\end{align}
-After the canonical physical $\ell^2$ identification, let
-$\Gamma_L^{\mathrm{ES}}$ denote the transported boundary map and set
-\begin{align}
-    \mathcal K_L
-     & :=
-    (\Gamma_L^{\mathrm{ES}})^\dagger\Gamma_L^{\mathrm{ES}}.
-    \label{eq:cpgsv21_martingale_overlap_ground_space_gram}
-\end{align}
-The finite-dimensional realization, range, and Gram operator are
-\leanid{MPSTensor.groundSpaceMapES},
-\leanid{MPSTensor.range_groundSpaceMapES}, and
-\leanid{MPSTensor.groundSpaceGram}. In the chosen coordinate order,
-\begin{align}
-    \left\langle
-    \mathbf e_{(b,a)},\mathcal K_L\mathbf e_{(e,c)}
-    \right\rangle_{\ell^2}
-     & =J(\mathcal E_A^L)_{(c,e),(a,b)},
-    \label{eq:cpgsv21_martingale_overlap_gram_choi_entry} \\
-    J(\mathcal E_A^L)_{(c,e),(a,b)}
-     & =(\mathcal E_A^L(E_{ca}))_{e,b}.
-    \label{eq:cpgsv21_martingale_overlap_gram_transfer_entry}
-\end{align}
-This is
-\leanid{MPSTensor.inner_single_groundSpaceGram_single_eq_rectangularChoi}.
-
-For a matrix endomorphism $\mathcal L$, define its Euclidean reshuffling by
-\begin{align}
-    \mathscr R(\mathcal L)_{(b,a),(e,c)}
-     & :=
-    J(\mathcal L)_{(c,e),(a,b)}.
-    \label{eq:cpgsv21_martingale_overlap_gram_reshuffling}
-\end{align}
-The corresponding algebraic matrix is
-\leanid{Matrix.gramReshuffleMatrix}, and the operator is
-\leanid{Matrix.gramReshuffle}. The theorem
-\leanid{Matrix.gramReshuffleMatrix_norm_sq_eq_rectangularChoi_norm_sq} proves
-that reshuffling preserves the entrywise Frobenius squared sum.
-
-For every finite set $I$ and $B\in\mathbb C^{I\times I}$,
-\leanid{Matrix.toEuclideanCLM_norm_sq_le_sum_norm_sq} gives
-\begin{align}
-    \lVert B\rVert_{\ell^2(I)\to\ell^2(I)}^2
-     & \leq\sum_{i,j\in I}\lvert B_{ij}\rvert^2.
-    \label{eq:cpgsv21_martingale_overlap_matrix_operator_frobenius_bound}
-\end{align}
-Together with reshuffling invariance of the entrywise sum, this gives
-\leanid{Matrix.gramReshuffle_norm_sq_le_rectangularChoi_norm_sq}:
-\begin{align}
-    \lVert\mathscr R(\mathcal L)\rVert_{
-        \ell^2(I\times I)\to\ell^2(I\times I)}^2
-     & \leq
-    \sum_{u,v\in I\times I}\lvert J(\mathcal L)_{u,v}\rvert^2.
-    \label{eq:cpgsv21_martingale_overlap_reshuffled_choi_bound}
-\end{align}
-
-Equip $\mathbb C^{I\times I}$ with its $L^2$ operator norm and denote the
-induced norm of $\mathcal L$ by
-$\lVert\mathcal L\rVert_{\mathrm{op},L^2}$. The results
-\leanid{Matrix.sum_column_norm_sq_le_norm_sq},
-\leanid{Matrix.sum_entry_norm_sq_le_card_mul_norm_sq}, and
-\leanid{Matrix.l2_opNorm_single_one} imply
-\leanid{Matrix.gramReshuffle_norm_sq_le_card_cube_mul_opNorm_sq}:
-\begin{align}
-    \lVert\mathscr R(\mathcal L)\rVert_{
-        \ell^2(I\times I)\to\ell^2(I\times I)}^2
-     & \leq
-    |I|^3\lVert\mathcal L\rVert_{\mathrm{op},L^2}^2.
-    \label{eq:cpgsv21_martingale_overlap_reshuffling_dimension_bound}
-\end{align}
-For $I=\Fin{D}$, this gives the norm factor $D^{3/2}$. It is a safe generic
-bound, not a sharp estimate or the coefficient in the FNW weighted-Gram
-argument.
-
-Reshuffling does not preserve operator norms or singular values. For the
-identity map,
-\begin{align}
-    \lVert\mathrm{id}\rVert_{\mathrm{op},L^2}
-     & =1,
-    \label{eq:cpgsv21_martingale_overlap_identity_map_norm} \\
-    \lVert\mathscr R(\mathrm{id})\rVert
-     & =D
-    \qquad(D>0).
-    \label{eq:cpgsv21_martingale_overlap_identity_reshuffling_norm}
-\end{align}
-Thus the $D^{3/2}$ factor is an upper bound rather than an invariance result.
-
-The theorem
-\leanid{MPSTensor.groundSpaceGram_eq_gramReshuffle} upgrades the coordinate
-formula to
-\begin{align}
-    \mathcal K_L
-     & =\mathscr R(\mathcal E_A^L).
-    \label{eq:cpgsv21_martingale_overlap_exact_gram_reshuffling}
-\end{align}
-The ordering is a Choi reshuffling and cannot be replaced by the generally
-false Hilbert--Schmidt expression
-$\langle E_{ab},\mathcal E_A^L(E_{ce})\rangle_{\mathrm{HS}}$. The theorem
-\leanid{Matrix.gramReshuffle_sub} proves compatibility with subtraction.
-
-Let $\rho\in\mathbb C^{D\times D}$ have nonzero trace and define
-\begin{align}
-    P_\rho(X)
-     & :=
-    \frac{\tr(X)}{\tr(\rho)}\rho.
-    \label{eq:cpgsv21_martingale_overlap_fixed_point_projection}
-\end{align}
-Assume that $\mathcal E_A$ is trace-preserving,
-$\mathcal E_A(\rho)=\rho$, and
-\begin{align}
-    \rho_{\mathrm{spec}}(\mathcal E_A-P_\rho)
-     & <1.
-    \label{eq:cpgsv21_martingale_overlap_complement_spectral_radius}
-\end{align}
-The theorem \leanid{geometric_bound_of_spectralRadius_lt_one} gives
-$C>0$ and $0<r<1$ such that
-\begin{align}
-    \lVert(\mathcal E_A-P_\rho)^n\rVert
-     & \leq Cr^n
-    \qquad(n\in\mathbb N).
-    \label{eq:cpgsv21_martingale_overlap_geometric_transfer_bound}
-\end{align}
-The transfer-power decomposition, exact reshuffling identity, subtraction
-compatibility, and dimension estimate give
-\leanid{MPSTensor.groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric}:
-\begin{align}
-    \lVert\mathcal K_n-\mathscr R(P_\rho)\rVert^2
-     & \leq D^3(Cr^n)^2
-    \qquad(n\geq1).
-    \label{eq:cpgsv21_martingale_overlap_gram_geometric_bound}
-\end{align}
-Consequently,
-\leanid{MPSTensor.groundSpaceGram_tendsto_gramReshuffle_fixedPointProj} proves
-\begin{align}
-    \mathcal K_n
-     & \longrightarrow\mathscr R(P_\rho)
-    \label{eq:cpgsv21_martingale_overlap_gram_limit}
-\end{align}
-in operator norm. These results require only nonzero trace, trace preservation,
-the fixed-point equation, and complementary spectral radius below one. They do
-not assume positivity, injectivity, or uniqueness.
-
-The limiting Gram is generally not the identity. Its action is right
-multiplication in the vectorization $U$:
-\begin{align}
-    \mathscr R(P_\rho)U(X)
-     & =
-    U\left(\frac{X\rho}{\tr\rho}\right).
-    \label{eq:cpgsv21_martingale_overlap_limiting_gram_action}
-\end{align}
-This is
-\leanid{Matrix.gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply}.
-A positive-definite $\rho$ makes the limiting Gram invertible, so perturbation
-must be centered at $\mathscr R(P_\rho)$ rather than at the identity.
-
-For an injective finite-dimensional map $T$, the generic range-projector
-identity is
-\begin{align}
-    P_{\operatorname{ran}T}
-     & =T(T^\dagger T)^{-1}T^\dagger.
-    \label{eq:cpgsv21_martingale_overlap_injective_range_projector}
-\end{align}
-It is formalized as
-\leanid{ContinuousLinearMap.injectiveRangeProjector_eq_starProjection}. The
-estimate
-\begin{align}
-    \lVert(1-t)^{-1}\rVert
-     & \leq\frac{1}{1-a}
-    \qquad
-    \text{if }\lVert t\rVert\leq a<1
-    \label{eq:cpgsv21_martingale_overlap_neumann_inverse_bound}
-\end{align}
-is \leanid{NormedRing.norm_inverse_one_sub_le}.
-
-Set
-\begin{align}
-    S_T
-     & :=(T^\dagger T)^{-1}.
-    \label{eq:cpgsv21_martingale_overlap_inverse_gram_definition}
-\end{align}
-The identities
-\leanid{ContinuousLinearMap.inverseGram_comp_adjoint_comp_self} and
-\leanid{ContinuousLinearMap.adjoint_comp_self_comp_inverseGram} show that
-$S_T$ is a two-sided inverse of $T^\dagger T$, and
-\leanid{ContinuousLinearMap.inverseGram_eq_ringInverse} identifies it with the
-ring inverse. Hence
-\leanid{ContinuousLinearMap.norm_inverseGram_le_of_norm_one_sub_adjoint_comp_self_le}
-proves
-\begin{align}
-    \lVert S_T\rVert
-     & \leq\frac{1}{1-a}
-    \qquad
-    \text{if }\lVert1-T^\dagger T\rVert\leq a<1.
-    \label{eq:cpgsv21_martingale_overlap_inverse_gram_identity_bound}
-\end{align}
-
-Assume that $L_0>0$ and $A$ is $L_0$-block injective. Then $A$ is
-$L$-block injective for every $L\geq L_0$, and
-\leanid{MPSTensor.groundSpaceMap_injective_of_isNBlkInjective} shows that
-$\Gamma_L$, hence its Euclidean form $\Gamma_L^{\mathrm{ES}}$, is injective
-for every $L\geq L_0$. Therefore
-\leanid{MPSTensor.map_groundSpace_starProjection_eq_groundSpaceMapES_comp_inverseGram_comp_adjoint}
-gives
-\begin{align}
-    P_{\mathcal G_L^{\mathrm{ES}}(A)}
-     & =
-    \Gamma_L^{\mathrm{ES}}\mathcal K_L^{-1}
-    (\Gamma_L^{\mathrm{ES}})^\dagger
-    \qquad(L\geq L_0).
-    \label{eq:cpgsv21_martingale_overlap_physical_inverse_gram_projector}
-\end{align}
-This is the projector onto
-$\operatorname{ran}\Gamma_L^{\mathrm{ES}}$. It is not
-\leanid{fixedPointProj}, which acts on the virtual matrix space.
-
-To state the source estimate, let $l\in\mathbb N$ be the overlap length. Let
-$0<\lambda<1$ satisfy $|\mu|<\lambda$ for every nonunit eigenvalue $\mu$
-of the observable transfer operator, and let $c>0$ be its prefactor.
-Nachtergaele states that one may take $c=k^2$, where $k$ is the Hilbert-space
-dimension of the minimal FNW auxiliary representation
-\cite[Section~6]{Nachtergaele1996Spectral}. Here $k^2$ is the square of that
-dimension. The physical counterexample in
-Section~\ref{sec:fnw-dimension-prefactor-obstruction} shows that this value
-cannot be combined with every prescribed admissible rate at the fixed
-intersection threshold. The proved geometric estimate instead uses a
-rate-dependent $c=C_\lambda>0$, supplied by the weighted transfer estimate.
-The source's eigenvalue prescription is sufficient for that estimate, without
-a diagonalizability assumption. Choose $l$ beyond an injective length and such that
-\begin{align}
-    c\lambda^l
-     & <1.
-    \label{eq:cpgsv21_martingale_overlap_source_transfer_smallness}
-\end{align}
-The weighted FNW projector theorem proves the quoted rational expression
-under these conditions. Any prescribed positive $c$, including $k^2$, also
-works after the additional onset described in
-Section~\ref{sec:fnw-prefactor-verdict}; this does not give the original fixed
-threshold.
-
-The inverse-Gram identities remain valid descriptions of the physical range
-projectors. The quantitative C3 estimate uses the weighted FNW argument rather
-than an inverse-Gram reconstruction. The following results record both these
-identities and the current weighted route.
-
-\begin{itemize}
-    \item The exact Choi reshuffling is
-          \leanid{MPSTensor.groundSpaceGram_eq_gramReshuffle} in
-          \path{TNLean/MPS/ParentHamiltonian/BoundaryMap/GroundSpaceGram.lean}; subtraction
-          compatibility is \leanid{Matrix.gramReshuffle_sub}.
-
-    \item The geometric power estimate is
-          \leanid{geometric_bound_of_spectralRadius_lt_one}. Under the hypotheses
-          stated before
-          (\ref{eq:cpgsv21_martingale_overlap_complement_spectral_radius}), the
-          quantitative and limiting Gram results are
-          \leanid{MPSTensor.groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric}
-          and
-          \leanid{MPSTensor.groundSpaceGram_tendsto_gramReshuffle_fixedPointProj}.
-          Their limit is $\mathscr R(P_\rho)$, and the squared estimate has factor
-          $D^3(Cr^n)^2$.
-
-    \item The quantitative inverse results are
-          \leanid{Kraus.HasComplementaryFixedPointGap.groundSpaceGram_geometric_inverse_bounds}
-          and
-          \leanid{Kraus.HasComplementaryFixedPointGap.groundSpaceMapES_geometric_inverseGram_bounds}.
-          Assume that the bond dimension is nonzero and that the primitive
-          fixed-point witness $\rho$ is positive definite. Define
-          \begin{align}
-              \mathcal K_\infty
-               & :=\mathscr R(P_\rho),
-              \label{eq:cpgsv21_martingale_overlap_limiting_gram} \\
-              \mathcal I_\infty
-               & :=\mathcal K_\infty^{-1}.
-              \label{eq:cpgsv21_martingale_overlap_limiting_inverse_gram}
-          \end{align}
-          Then there are $g,c,r>0$, with $r<1$ and
-          \begin{align}
-              c
-               & =\lVert\mathcal I_\infty\rVert g,
-              \label{eq:cpgsv21_martingale_overlap_inverse_perturbation_constant} \\
-              \lVert\mathcal K_n-\mathcal K_\infty\rVert
-               & \leq gr^n
-              \qquad(n\geq1).
-              \label{eq:cpgsv21_martingale_overlap_gram_norm_geometric_bound}
-          \end{align}
-          If $cr^n<1$, then $\mathcal K_n$ is invertible and
-          \begin{align}
-              \lVert\mathcal K_n^{-1}\rVert
-               & \leq
-              \frac{\lVert\mathcal I_\infty\rVert}{1-cr^n},
-              \label{eq:cpgsv21_martingale_overlap_inverse_gram_bound} \\
-              \lVert\mathcal K_n^{-1}-\mathcal I_\infty\rVert
-               & \leq
-              \frac{cr^n}{1-cr^n}\lVert\mathcal I_\infty\rVert.
-              \label{eq:cpgsv21_martingale_overlap_inverse_gram_difference}
-          \end{align}
-          At the same lengths, the physical boundary map is injective, its inverse
-          Gram is $\mathcal K_n^{-1}$, and it satisfies the same two bounds. Taking
-          square roots in
-          (\ref{eq:cpgsv21_martingale_overlap_gram_geometric_bound}) gives
-          $g=\sqrt{D^3}\,C$ without further dimension loss.
-
-    \item The theorem
-          \leanid{MPSTensor.geometric_smallness_at_c3_lengths} proves
-          \begin{align}
-              cr^l<1
-               & \Longrightarrow cr^{l+1}<1,
-              \label{eq:cpgsv21_martingale_overlap_smallness_l_plus_one} \\
-              cr^l<1
-               & \Longrightarrow cr^{K+l}<1,
-              \label{eq:cpgsv21_martingale_overlap_smallness_k_plus_l}   \\
-              cr^l<1
-               & \Longrightarrow cr^{K+l+1}<1
-              \qquad(K\in\mathbb N).
-              \label{eq:cpgsv21_martingale_overlap_smallness_k_plus_l_plus_one}
-          \end{align}
-          This supplies the three inverse conditions in the C3 correction telescope,
-          but it does not prove contraction of the full physical projector defect or
-          the coefficient in Equation~(6.1) of
-          Ref.~\cite{Nachtergaele1996Spectral}.
-
-    \item The operator-norm--to--entrywise-Frobenius estimate, its
-          reshuffled-Choi corollary, and the dimension conversion are
-          \leanid{Matrix.toEuclideanCLM_norm_sq_le_sum_norm_sq},
-          \leanid{Matrix.gramReshuffle_norm_sq_le_rectangularChoi_norm_sq}, and
-          \leanid{Matrix.gramReshuffle_norm_sq_le_card_cube_mul_opNorm_sq}. For
-          $I=\Fin{D}$, the last theorem gives norm factor $D^{3/2}$. This factor is
-          not claimed sharp or identified with the FNW coefficient.
-
-    \item The spectator-indexed tail and left boundary maps are defined in
-          \path{TNLean/MPS/ParentHamiltonian/BoundaryMap/SpectatorBoundary.lean}. Their Hilbert
-          realizations are \leanid{MPSTensor.tailBoundaryMapES} and
-          \leanid{MPSTensor.leftBoundaryMapES} in
-          \path{TNLean/MPS/ParentHamiltonian/BoundaryMap/SpectatorBoundaryGram.lean}. That module
-          proves their exact ranges, factorizations through
-          $\Gamma_{K+L}^{\mathrm{ES}}$, and injectivity from the local boundary map.
-          Their Grams are direct sums of $\mathcal K_L$ on tail fibers and
-          $\mathcal K_K$ on left fibers, by
-          \leanid{MPSTensor.tailBoundaryMapES_adjoint_comp_self_eq_fiberwise_groundSpaceGram}
-          and
-          \leanid{MPSTensor.leftBoundaryMapES_adjoint_comp_self_eq_fiberwise_groundSpaceGram}.
-          Their inverse Grams are fiberwise by
-          \leanid{MPSTensor.inverseGram_tailBoundaryMapES_eq_fiberwise_inverseGram}
-          and
-          \leanid{MPSTensor.inverseGram_leftBoundaryMapES_eq_fiberwise_inverseGram}.
-          These exact unweighted identities include empty spectator types and do not
-          assert a direct-sum norm estimate.
-
-    \item The C3$'$ whole-increment algebra and a prefix-uniform estimate are
-          complete. For suffix increment $Q$, let
-          $\Omega_Q=\Fin{d^Q}$ and define
-          \begin{align}
-              J_Q^{\mathrm{left}}X
-               & :=
-              (U(A^jX))_{j\in\Omega_Q}.
-              \label{eq:cpgsv21_martingale_overlap_left_virtual_map}
-          \end{align}
-          In this context, set
-          \begin{align}
-              \mathcal K_n
-               & :=
-              (\Gamma_n^{\mathrm{ES}})^\dagger\Gamma_n^{\mathrm{ES}},
-              \label{eq:cpgsv21_martingale_overlap_whole_increment_finite_gram} \\
-              \mathcal K_\infty
-               & :=
-              \mathscr R(P_\rho).
-              \label{eq:cpgsv21_martingale_overlap_whole_increment_limiting_gram}
-          \end{align}
-          The declarations
-          \leanid{MPSTensor.leftVirtualMapES_norm_map_of_leftCanonical} and
-          \leanid{MPSTensor.leftVirtualMapES_norm_le_one_of_leftCanonical} prove
-          \begin{align}
-              \lVert J_Q^{\mathrm{left}}X\rVert
-               & =\lVert X\rVert,
-              \label{eq:cpgsv21_martingale_overlap_left_virtual_isometry} \\
-              \lVert J_Q^{\mathrm{left}}\rVert
-               & \leq1.
-              \label{eq:cpgsv21_martingale_overlap_left_virtual_norm}
-          \end{align}
-
-          The common-ambient reassociation results are
-          \leanid{MPSTensor.physicalReassocES},
-          \leanid{MPSTensor.physicalReassocES_comp_groundSpaceMapES},
-          \leanid{MPSTensor.reassocTailBoundaryMapES},
-          \leanid{MPSTensor.reassocTailBoundaryMapES_comp_tailVirtualMapES}, and
-          \leanid{MPSTensor.whole_increment_injectiveRangeProjector_residual_eq}.
-          They place the tail window of length $L+Q$, the left window of length
-          $K+L$ with $Q$ spectators, and the full window of length $K+L+Q$ in one
-          Hilbert space.
-
-          The former algebraic C3-telescope prototype stack (the mixed-Gram,
-          tail-virtual-Gram, centered-overlap-factor, projector-cancellation,
-          and finite-Gram-correction modules in
-          \path{TNLean/MPS/ParentHamiltonian/BoundaryMap/}), together with the
-          earlier inverse-Gram reconstruction whose coefficient $Cr^L/(1-cr^L)$
-          carried an unidentified constant and the $D^{3/2}$ reshuffle factor,
-          has been retired. The whole-increment defect is now controlled by
-          Lemma~6.2 of Ref.~\cite{Fannes1992Finitely} in the geometric form
-          quoted by Ref.~\cite{Nachtergaele1996Spectral} via the live FNW
-          projector-defect route (\path{FNWProjectorDefect},
-          \path{FNWGeometricDefect}, \path{C3Threshold}). Write
-          \begin{align}
-              P^{\mathrm{tail}}_{K;L,Q}
-               & :=
-              P_{\operatorname{ran}
-                      (\widetilde\Gamma^{\mathrm{tail}}_{K;L,Q})},
-              \label{eq:cpgsv21_martingale_overlap_whole_increment_tail_projector} \\
-              P^{\mathrm{left}}_{K+L,Q}
-               & :=
-              P_{\operatorname{ran}
-                      (\Gamma^{\mathrm{left}}_{K+L,Q})}.
-              \label{eq:cpgsv21_martingale_overlap_whole_increment_left_projector}
-          \end{align}
-          The theorem
-          \leanid{Kraus.HasComplementaryFixedPointGap.exists_wholeIncrement_groundProjection_defect_le_fnw_geometric}
-          gives $c>0$, $0<\lambda<1$, and an injective length $L_0\geq1$ such that,
-          whenever $L\geq L_0$, $c\lambda^L<1$, $Q\geq1$, and $K\geq0$,
-          \begin{align}
-              \left\lVert
-              P^{\mathrm{tail}}_{K;L,Q}P^{\mathrm{left}}_{K+L,Q}
-              -P_{\mathcal G_{K+L+Q}^{\mathrm{ES}}(A)}
-              \right\rVert
-               & \leq\frac{c\lambda^L(1+c\lambda^L)}{1-c\lambda^L}.
-              \label{eq:cpgsv21_martingale_overlap_whole_increment_defect}
-          \end{align}
-          The prefix length is unrestricted: the estimate holds at $K=0$, so the
-          domain of the martingale difference $E_n$ is imposed only where that
-          difference itself appears. The prefactor $c$ is the existential
-          rate-dependent constant of Lemma~5.2; the source value $k^2$ is not
-          asserted.
-
-          The theorem
-          \leanid{Kraus.HasComplementaryFixedPointGap.exists_uniform_wholeIncrement_defect_le_seven_sixteenths}
-          chooses $p>0$, measured in input-tensor sites, such that $A$ is
-          $p$-block injective and the defect with $L=Q=p$ is at most $7/16$ for
-          every $K$. Its specialization
-          \leanid{Kraus.HasComplementaryFixedPointGap.exists_threeBlock_wholeIncrement_defect_le_seven_sixteenths}
-          takes $K=p$. Thus the prefix-uniform estimate and the three-block
-          coefficient $7/16$ are proved in original-site units.
-
-    \item For injective maps with common factorizations
-          \begin{align}
-              TJ_1
-               & =C,
-              \label{eq:cpgsv21_martingale_overlap_common_factorization_tail} \\
-              LJ_2
-               & =C,
-              \label{eq:cpgsv21_martingale_overlap_common_factorization_left}
-          \end{align}
-          the theorem
-          \leanid{ContinuousLinearMap.injectiveRangeProjector_comp_sub_of_factorizations}
-          factors the projector residual through
-          \begin{align}
-              T^\dagger L
-              -(T^\dagger T)J_1S_CJ_2^\dagger(L^\dagger L).
-              \label{eq:cpgsv21_martingale_overlap_projector_residual_virtual_factor}
-          \end{align}
-          The specialization
-          \leanid{MPSTensor.c3_injectiveRangeProjector_residual_eq} uses the tail
-          map at $(K,L_0+1)$, the left map at $(K+L_0,1)$, the common map
-          $\Gamma_{K+L_0+1}^{\mathrm{ES}}$, and the corresponding virtual maps. Its
-          three inverse-Gram projectors have the open-chain tail, left, and full
-          ground-space ranges. All injectivity assumptions are explicit. This is an
-          algebraic identity; a source-specific mixed-Gram estimate is still needed.
-
-    \item For injective $T$ and $S_T=(T^\dagger T)^{-1}$,
-          \leanid{ContinuousLinearMap.norm_T_comp_inverseGram_eq_sqrt} and
-          \leanid{ContinuousLinearMap.norm_inverseGram_comp_adjoint_eq_sqrt} prove
-          \begin{align}
-              \lVert TS_T\rVert
-               & =\sqrt{\lVert S_T\rVert},
-              \label{eq:cpgsv21_martingale_overlap_left_pseudoinverse_norm} \\
-              \lVert S_TT^\dagger\rVert
-               & =\sqrt{\lVert S_T\rVert}.
-              \label{eq:cpgsv21_martingale_overlap_right_pseudoinverse_norm}
-          \end{align}
-
-    \item The earlier algebraic C3-telescope prototype modules
-          (\path{MixedGram}, \path{TailVirtualGram},
-          \path{ProjectorCancellation}, \path{CenteredOverlapFactor}, and
-          \path{C3CorrectionBounds} in
-          \path{TNLean/MPS/ParentHamiltonian/BoundaryMap/})---which
-          reconstructed the centered mixed-Gram factorization, the uniform tail
-          virtual-map norm bound, and the three inverse-Gram correction
-          sandwiches $Q_1,Q_2,Q_3$ from TNLean's boundary-map identities rather
-          than from
-          Refs.~\cite{Fannes1992Finitely,Nachtergaele1996Spectral,Cirac2021Matrix}---have
-          been retired onto the live FNW projector-defect route
-          (\path{FNWProjectorDefect} $\to$ \path{FNWGeometricDefect} $\to$
-          \path{C3Threshold}). The fiberwise subtraction identity
-          \leanid{MPSTensor.boundaryFiberwiseMap_sub} remains live in
-          \path{SpectatorBoundaryGram}.
-\end{itemize}
-
-Fix $K,L_0\in\mathbb N$ and define the common ambient Hilbert space
-\begin{align}
-    \mathcal H_{K+L_0+1}
-     & :=
-    \ell^2(\Fin{d^{K+L_0+1}}).
-    \label{eq:cpgsv21_martingale_overlap_c3_common_ambient}
-\end{align}
-The tail transport theorem at $(K,L_0+1)$ identifies its range with
-$\mathcal V_{K,L_0+1}(A)$. The left transport theorem at $(K+L_0,1)$
-identifies its range with $\mathcal U_{K+L_0}(A)$; length one is the left
-boundary-map convention matching Nachtergaele's C3 condition
-\cite[Equation~(2.4)]{Nachtergaele1996Spectral}. The corresponding defect is
+Section~6 of the same paper, Equation~(6.1) and the display labelled
+\path{boundAm}, obtains it for matrix product states from the projector estimate
 \begin{align}
     \left\lVert
-    P^{\mathrm{tail}}_{K,L_0+1}(A)
-    P^{\mathrm{left}}_{K+L_0}(A)
-    -P_{\mathcal G_{K+L_0+1}^{\mathrm{ES}}(A)}
-    \right\rVert.
-    \label{eq:cpgsv21_martingale_overlap_c3_physical_defect}
-\end{align}
-Here $\mathcal U_{K+L_0}(A)$ and $\mathcal V_{K,L_0+1}(A)$ are the left and
-tail ground spaces represented by
-\leanid{MPSTensor.openChainLeftGroundSpaceES} and
-\leanid{MPSTensor.openChainTailGroundSpaceES}. Under block injectivity,
-$D\geq1$, and $L_0>0$,
-\leanid{MPSTensor.openChainLeft_inf_tailGroundSpaceES} proves
-\begin{align}
-    \mathcal U_{K+L_0}(A)\cap\mathcal V_{K,L_0+1}(A)
-     & =
-    \mathcal G_{K+L_0+1}^{\mathrm{ES}}(A).
-    \label{eq:cpgsv21_martingale_overlap_c3_ground_space_intersection}
-\end{align}
-The projectors in
-(\ref{eq:cpgsv21_martingale_overlap_c3_physical_defect}) are the orthogonal
-projectors onto these spaces.
-
-The common-ambient range identifications are
-\leanid{MPSTensor.tailBoundaryMap_range_map_symm_eq_openChainTailGroundSpaceES},
-specialized to $(K,L_0+1)$, and
-\leanid{MPSTensor.leftBoundaryMap_range_map_symm_eq_openChainLeftGroundSpaceES},
-specialized to $(K+L_0,1)$.
-
-The formal estimate controls deviation from the nonidentity limiting Gram:
-\begin{align}
-    \lVert\mathcal K_n-\mathscr R(P_\rho)\rVert^2
-     & \leq D^3(Cr^n)^2.
-    \label{eq:cpgsv21_martingale_overlap_repeated_gram_control}
-\end{align}
-It does not control $\lVert1-\mathcal K_n\rVert$ in unweighted coordinates.
-Under positive-definiteness of $\rho$, the results
-\leanid{Kraus.HasComplementaryFixedPointGap.groundSpaceGram_geometric_inverse_bounds} and
-\leanid{Kraus.HasComplementaryFixedPointGap.groundSpaceMapES_geometric_inverseGram_bounds}
-perturb around $\mathscr R(P_\rho)$ and give denominator $1-cr^n$ whenever
-$cr^n<1$. The theorem
-\leanid{MPSTensor.geometric_smallness_at_c3_lengths} supplies the three
-required lengths. The square-root conversion retains the factor
-$\sqrt{D^3}\,C$ without further dimension loss. Moreover,
-\leanid{Kraus.HasComplementaryFixedPointGap.groundSpaceGram_ringInverse_tendsto} proves
-\begin{align}
-    \mathcal K_n^{-1}
-     & \longrightarrow\mathscr R(P_\rho)^{-1}.
-    \label{eq:cpgsv21_martingale_overlap_inverse_gram_convergence}
-\end{align}
-
-The earlier reconstructed open-chain algebraic-telescope estimate (whose
-unidentified prefactor $C_*$ depended on the retired uniform tail virtual-map
-norm bound) and its five supporting modules have been retired onto the live FNW
-projector-defect route. A one-site suffix increment needs no reassociation, so
-\leanid{MPSTensor.openChain_groundProjection_defect_eq_wholeIncrement} identifies
-the open-chain defect at overlap length $l$ and prefix length $K$ with the
-whole-increment defect at $r=K$, $m=l$, and $\ell=1$. Hence
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_openChain_groundProjection_defect_le_fnw_geometric}
-proves, for every prefix length $K$ and every $l$ above an injective length
-with $c\lambda^l<1$,
-\begin{align}
-    \left\lVert
-    P^{\mathrm{tail}}_{K,l+1}
-    P^{\mathrm{left}}_{K+l}
-    -P_{\mathcal G_{K+l+1}^{\mathrm{ES}}(A)}
+    G_{[r,r+m+\ell)}G_{[0,r+m)}-G_{[0,r+m+\ell)}
     \right\rVert
-     & \leq\frac{c\lambda^l(1+c\lambda^l)}{1-c\lambda^l}.
-    \label{eq:cpgsv21_martingale_overlap_open_chain_uniform_defect}
+     & \leq c\lambda^m\,\frac{1+c\lambda^m}{1-c\lambda^m}.
+    \label{eq:cpgsv21_martingale_overlap_fnw_geometric}
 \end{align}
-This is the estimate imported by Ref.~\cite{Nachtergaele1996Spectral} from
-Ref.~\cite{Fannes1992Finitely}. No physical projector is identified with a
-transfer fixed-point projector.
+There $\lambda<1$ is any number above the moduli of the nonunit eigenvalues of
+the transfer map, $c=k^2$ for the bond dimension $k$, and $m$ is any overlap at
+least the length from which the ground spaces intersect correctly.
 
-The source coefficient suffices for Nachtergaele's C3 condition. The
-theorem
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_openChain_groundProjection_defect_lt_c3_threshold}
-uses
-\begin{align}
-    \sqrt{n+1}\,\lambda^n
-     & \longrightarrow0
-    \label{eq:cpgsv21_martingale_overlap_c3_decay_threshold}
-\end{align}
-to choose $l>1$ above a positive block-injectivity length such that
-\begin{align}
-    c\lambda^l
-     & <1,
-    \label{eq:cpgsv21_martingale_overlap_c3_chosen_smallness} \\
-    \frac{c\lambda^l(1+c\lambda^l)}{1-c\lambda^l}
-     & <\frac{1}{\sqrt{l+1}}.
-    \label{eq:cpgsv21_martingale_overlap_c3_chosen_threshold}
-\end{align}
-The same $l$ works for every prefix length $K$, including $K=0$. The theorem
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_re_inner_openChain_anticommutator_ge_c3_threshold}
-then gives the open-chain anticommutator estimate through two-projection
-geometry. The length $l$ is measured in sites of the input tensor; if that
-tensor is already blocked, one such site is one blocked-chain filtration step.
+This note records two points. The prefactor $c=k^2$ is not valid for every
+admissible rate from that length
+(Section~\ref{sec:fnw-dimension-prefactor-obstruction}); the estimate holds
+with a rate-dependent prefactor, or with any positive prefactor after an
+additional onset. The hypotheses of the abstract gap theorem of
+\cite{Nachtergaele1996Spectral} do not control the first terms of its
+martingale sum; for matrix product states these terms vanish.
 
-The weighted virtual-space foundation is formalized. For every
-positive-definite $\rho$, matrices carry the inner product
-$\langle X,Y\rangle_\rho=\operatorname{Tr}(\rho X^\dagger Y)$ from
-Equation~(5.6) of Ref.~\cite{Fannes1992Finitely}, and right multiplication by
-$\sqrt\rho$ followed by vectorization identifies this space isometrically with
-$\C^{D^2}$. The formal results also include the transfer remainder estimate
-of Lemma~5.2, the lower-boundary assertions of Lemma~5.3, the weighted
-spectator families, the two source aggregates, their middle-block
-decomposition, the spectator norm identities, and the linear estimate
-\begin{align}
-    \bigl|\langle L\Phi,R\Psi\rangle
-    -\langle A_\varphi,A_\psi\rangle_\rho\bigr|
-     & \leq\frac{a(m)}{a_-(m)}\lVert L\Phi\rVert\lVert R\Psi\rVert.
-    \label{eq:cpgsv21_martingale_overlap_fnw_linear_6_5}
-\end{align}
-This is the linear contribution in Equation~(6.5). Block injectivity at the
-interaction length $L_0$ supplies $a_-(L_0)>0$, and the recursion from
-Equation~(5.5) propagates positivity to every $m\geq L_0$ by Lemma~5.3.
+\section{The projector estimate}
 
-The linear term $a(m)/a_-(m)$ is formalized in
-Equation~\eqref{eq:cpgsv21_martingale_overlap_fnw_linear_6_5}. Testing the
-orthogonality hypotheses against the special full-ground families, using the
-boundary identities from Equations~(5.5) and~(5.8), and applying
-Equation~(5.9) gives the separate quadratic term $a(m)^2/a_-(m)$. The theorem
-\leanid{MPSTensor.wholeIncrement_groundProjection_defect_le_fnw} preserves the
-unfactored coefficient
-\begin{align}
-    \frac{a(m)}{a_-(m)}+\frac{a(m)^2}{a_-(m)}.
-    \label{eq:cpgsv21_martingale_overlap_fnw_unfactored_sum}
-\end{align}
-The two overlap ranges contain the full boundary range. After removing this
-common subspace, the overlap estimate bounds the product of the two orthogonal
-projections. Global physical reversal identifies these ranges with the two
-whole-increment ranges and the full ground space. Consequently,
-\leanid{MPSTensor.wholeIncrement_groundProjection_defect_le_fnw_factored}
-proves the coefficient in Lemma~6.2:
+Let $A$ be a primitive tensor with positive-definite fixed point $\rho$, and let
+$a(m)$ be the norm of the $m$-th power of the transfer map minus its fixed-point
+projection for the inner product
+$\langle X,Y\rangle_\rho=\operatorname{Tr}(\rho X^\dagger Y)$ of
+\cite[Equation~(5.6)]{Fannes1992Finitely}. Let $a_-(m)$ be the lower boundary
+constant of the same reference; it is nondecreasing in $m$ and positive from an
+injectivity length on.\footnote{Formal declarations:
+    \leanid{MPSTensor.fnwLowerBoundaryConstant},
+    \leanid{MPSTensor.fnwLowerBoundaryConstant_mono}, and
+    \leanid{MPSTensor.fnwLowerBoundaryConstant_pos_of_isNBlkInjective_of_le}.}
+For exterior lengths $r,\ell\geq1$ and an overlap $m$ at least a positive
+injectivity length, Lemma~6.2 of \cite{Fannes1992Finitely} holds with its exact
+coefficient:\footnote{Formal declarations:
+    \leanid{MPSTensor.wholeIncrement_groundProjection_defect_le_fnw},
+    \leanid{MPSTensor.wholeIncrement_groundProjection_defect_le_fnw_factored}, and
+    \leanid{Kraus.HasComplementaryFixedPointGap.exists_wholeIncrement_groundProjection_defect_le_fnw}.}
 \begin{align}
     \left\lVert
-    P^{\mathrm{tail}}_{r;m,\ell}P^{\mathrm{left}}_{r+m;\ell}
-    -P_{\mathcal G_{r+m+\ell}^{\mathrm{ES}}(A)}
+    G_{[r,r+m+\ell)}G_{[0,r+m)}-G_{[0,r+m+\ell)}
     \right\rVert
-     & \leq\frac{a(m)(1+a(m))}{a_-(m)}
+     & \leq\frac{a(m)(1+a(m))}{a_-(m)}.
     \label{eq:cpgsv21_martingale_overlap_fnw_projector_defect}
 \end{align}
-for $L_0,r,\ell\geq1$ and $m\geq L_0$, where $L_0$ is an injective length.
-The theorem
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_wholeIncrement_groundProjection_defect_le_fnw}
-chooses such an $L_0$ for a primitive tensor.
+For every $\lambda>0$ above the moduli of the nonunit transfer eigenvalues,
+Lemma~5.2 gives $a(m)\leq C_\lambda\lambda^m$. Since $1-a(m)\leq a_-(m)$, this
+yields (\ref{eq:cpgsv21_martingale_overlap_fnw_geometric}) with
+$c=C_\lambda$ whenever $c\lambda^m<1$, uniformly in $r$ and $\ell$. No
+diagonalizability is needed: if $\mathcal E$ is the transfer map and $P$ its
+fixed-point projection, then $P\mathcal E=P$, so an eigenvector of
+$\mathcal E-P$ with nonzero eigenvalue is annihilated by $P$ and is an
+eigenvector of $\mathcal E$ with the same eigenvalue, which is not $1$ by
+primitivity.\footnote{Formal declarations:
+    \leanid{MPSTensor.wholeIncrement_groundProjection_defect_le_fnw_geometric},
+    \leanid{Kraus.HasComplementaryFixedPointGap.exists_openChain_groundProjection_defect_le_fnw_geometric},
+    \leanid{Kraus.HasComplementaryFixedPointGap.fnwWeightedRemainderSpectralRadius_lt_of_transfer_eigenvalues}, and
+    \leanid{Kraus.HasComplementaryFixedPointGap.exists_fnwMixingQuantity_le_geometric_of_transfer_eigenvalues}.}
 
-The later prescribed-rate expression
-\begin{align}
-    c\lambda^l\frac{1+c\lambda^l}{1-c\lambda^l}
-    \label{eq:cpgsv21_martingale_overlap_optimized_fnw_expression}
-\end{align}
-quoted as \path{boundAm} in Section~6 of
-Ref.~\cite{Nachtergaele1996Spectral} is now derived from the exact FNW
-quantities above. The theorem
-\leanid{MPSTensor.wholeIncrement_groundProjection_defect_le_fnw_geometric}
-replaces the denominator $a_-(m)$ by $1-c\lambda^m$ using the inequality
-$1-a(m)\leq a_-(m)$ of Equation~(5.9), which is weaker than the identity
-$a_-(m)=1-a(m)$, and bounds the numerator $a(m)(1+a(m))$ by
-$c\lambda^m(1+c\lambda^m)$ using monotonicity. The prescribed rate is supplied
-by
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_fnwMixingQuantity_le_geometric}: any
-$\lambda$ strictly above the weighted spectral radius of the transfer
-remainder $\mathcal E_A-E_\infty^\rho$. The source instead phrases its
-condition through the transfer eigenvalues, $\lambda_i<\lambda<1$ for
-$\lambda_i\neq1$. The source eigenvalue prescription now implies this spectral-radius
-condition. Write $E=\mathcal E_A$ and $P=E_\infty^\rho$. Since
-$PE=P$ and $P^2=P$, a nonzero eigenvalue $\nu$ of $E-P$ with eigenvector
-$X$ satisfies $PX=0$, and hence $EX=\nu X$. Primitivity excludes $\nu=1$
-for the remainder. Thus, if $\lambda>0$ exceeds the moduli of all nonunit
-transfer eigenvalues, every remainder eigenvalue has modulus below
-$\lambda$. Finite dimensionality gives the required strict spectral-radius
-bound, also in the weighted norm. The declarations
-\leanid{Kraus.HasComplementaryFixedPointGap.fnwWeightedRemainderSpectralRadius_lt_of_transfer_eigenvalues}
-and
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_fnwMixingQuantity_le_geometric_of_transfer_eigenvalues}
-therefore establish the prescribed-rate estimate without a diagonalizability
-assumption.
+Because $\sqrt{m+1}\,\lambda^m\to0$, some overlap satisfies
+(\ref{eq:cpgsv21_martingale_overlap_nachtergaele_c3}) for every prefix length,
+the empty prefix included. The same bound holds for the projections of all
+shorter prefixes inside one chain of fixed length, since these act fiberwise in
+the configurations of the remaining sites.\footnote{Formal declarations:
+    \leanid{Kraus.HasComplementaryFixedPointGap.exists_openChain_groundProjection_defect_lt_c3_threshold} and
+    \leanid{Kraus.HasComplementaryFixedPointGap.exists_fixedAmbient_martingaleDifference_norm_lt_c3_threshold}.}
 
-The dimension-only prefactor requires a correction when the decay rate is
-prescribed. Section~\ref{sec:fnw-dimension-prefactor-obstruction} gives an
-explicit physical counterexample to taking $c=k^2$ at every admissible rate
-from the fixed intersection threshold. The geometric estimate used here
-retains the rate-dependent constant $C_\lambda$ of Lemma~5.2. Alternatively,
-any prescribed positive prefactor is valid after an additional onset depending
-on the state, rate, and prefactor. Neither conclusion requires a
-$D^{3/2}$ reshuffle factor, a finite Gram inverse, or periodic coercivity.
+\section{The lower endpoint of the abstract gap theorem}
 
-\subsection{Open-to-periodic finite-range conclusion}
+Theorem~2.1(i) of \cite{Nachtergaele1996Spectral} assumes condition C3 only for
+$n\geq n_l$, and conditions C1 and C2, in the form in which its proof uses them,
+control only the terms with $n\geq l$. The proof nevertheless sums over all
+$0\leq n<N$. The printed conclusion fails for a one-site chain with a weakened
+leftmost interaction; the example and the repair are in
+\url{https://sirui-lu.com/QICLean/paper-gaps/nachtergaele96_theorem_2_1_lower_endpoint.pdf}.
+The bound of the source holds when the estimates are assumed for every
+$0\leq n<N$, or when the martingale differences below the threshold vanish; in
+general it holds with a correction term for the initial
+indices.\footnote{Formal declarations:
+    \leanid{FrustrationFree.NestedGroundProjections.energy_lower_bound_of_nachtergaele_c1_c3_full_range},
+    \leanid{FrustrationFree.NestedGroundProjections.energy_lower_bound_of_nachtergaele_c1_c3_of_martingaleDifference_below_eq_zero}, and
+    \leanid{FrustrationFree.NestedGroundProjections.energy_lower_bound_of_nachtergaele_c1_c3_threshold}.}
+The proof also divides by $\varepsilon_l$; when $\varepsilon_l=0$ the
+corresponding inner product vanishes and the same coefficient follows directly.
 
-The compatible open-chain estimate now gives a periodic gap without a
-restriction to block-divisible lengths.  Let $A$ be primitive with nonzero
-bond dimension and positive-definite fixed point.  The theorem
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_hamiltonian_parentChainInteraction_gap}
-provides $l>1$, $\epsilon_l\geq0$, and the exact open coefficient
+For the open parent Hamiltonian of a matrix product state with interaction
+length $l+1$ the initial terms vanish. If $n<l$, neither $\Lambda_n$ nor
+$\Lambda_{n+1}$ contains an interaction, so $E_n=0$. If $n=l$, then
+$G_{\Lambda_{l+1}}E_l=G_{\Lambda_{l+1}}(\mathbb 1-G_{\Lambda_{l+1}})=0$. Hence
+the full-range hypotheses hold and the open chain has the gap
 \begin{align}
     \gamma_{\mathrm{open}}
-     & =\left(1-\epsilon_l\sqrt{l+1}\right)^2,
-    \label{eq:cpgsv21_martingale_overlap_open_knabe_coefficient} \\
-    \epsilon_l
-     & <\frac{1}{\sqrt{l+1}}.
-    \label{eq:cpgsv21_martingale_overlap_open_knabe_threshold}
+     & =\left(1-\varepsilon_l\sqrt{l+1}\right)^2>0
+    \label{eq:cpgsv21_martingale_overlap_open_gap}
 \end{align}
-This is the specialization of
-(\ref{eq:cpgsv21_martingale_overlap_nachtergaele_full_range_coefficient})
-with $d_{l+1}=\gamma_{l+1}=1$.  The lower-endpoint argument above is part of
-this MPS specialization.  It does not remove the stronger full-range
-hypothesis from the abstract theorem.
+at every length.\footnote{Formal declaration:
+    \leanid{Kraus.HasComplementaryFixedPointGap.exists_hamiltonian_parentChainInteraction_gap}.
+    At length $l+1$ the Hamiltonian is a single projection
+    (\leanid{MPSTensor.hamiltonian_parentChainInteraction_self}).}
 
-Set
-\begin{align}
-    R & =l+1,
-    \label{eq:cpgsv21_martingale_overlap_open_knabe_range} \\
-    W & =m+R-1=m+l.
-    \label{eq:cpgsv21_martingale_overlap_open_knabe_volume}
-\end{align}
-The cyclic local interactions are indexed by $\mathbb Z/N\mathbb Z$, and
-\leanid{ManyBody.Interaction.sum_toEuclideanLin_translationInvariant_term_finEquiv_symm} identifies their
-sum with the periodic parent Hamiltonian.  If $R\leq e$ and $e+R\leq N$, then
-\leanid{ManyBody.Interaction.commute_translationInvariant_term_finEquiv_symm_add_of_le} gives
-commutation of the interactions whose initial sites have oriented separation
-$e$.
+\section{From open chains to rings}
 
-For every cyclic initial site $s$, the $m$ consecutive interactions beginning
-at $s$ occupy exactly $W$ sites.  The isometry associated with the cyclic
-active block gives
-\begin{align}
-    U_s\left(\sum_{q=0}^{m-1}h_{s+q}^{(N,R)}\right)U_s^{-1}
-     & =\left(H^{\mathrm{open}}_{W,R}(A)\right)^{\oplus[d]^{N-W}}.
-    \label{eq:cpgsv21_martingale_overlap_cyclic_open_block}
-\end{align}
-This identity follows from
-\leanid{ManyBody.Interaction.cyclicWindowSum_toEuclideanLin_translationInvariant_term},
-which writes the sum of the $m$ interactions as the open-chain Hamiltonian
-$H^{\mathrm{open}}_{W,R}(A)$ placed on the $W$ sites beginning at $s$, and
-\leanid{MPSTensor.cyclicActiveBlock_toEuclideanLin_translationInvariant_term_apply},
-which shows that an operator placed on these $W$ sites acts independently on
-every spectator configuration in the coordinates of the cyclic active block.
-The eigenvalue gap in
-(\ref{eq:cpgsv21_martingale_overlap_open_knabe_coefficient}) implies the
-quadratic-form inequality
-\begin{align}
-    \gamma_{\mathrm{open}}
-    \operatorname{Re}\langle H^{\mathrm{open}}_{W,R}u,u\rangle
-     & \leq
-    \operatorname{Re}\langle H^{\mathrm{open}}_{W,R}u,
-    H^{\mathrm{open}}_{W,R}u\rangle.
-    \label{eq:cpgsv21_martingale_overlap_open_knabe_quadratic}
-\end{align}
-The declarations
-\leanid{LinearMap.IsPositive.quadraticForm_sq_ge_of_forall_hasEigenvalue} and
-\leanid{LinearMap.IsPositive.quadraticForm_sq_ge_rightFiberwiseMap_of_forall_hasEigenvalue}
-prove this implication and preserve it under the spectator sum in
-(\ref{eq:cpgsv21_martingale_overlap_cyclic_open_block}).
-
-Since $\gamma_{\mathrm{open}}>0$, choose $m\geq l+1$ such that
-\begin{align}
-    l^2
-     & <m\gamma_{\mathrm{open}}.
-    \label{eq:cpgsv21_martingale_overlap_open_knabe_positive_numerator}
-\end{align}
-The finite-range cyclic inequality then gives
+On a ring of $N$ sites, the interactions of range $R=l+1$ starting at $m$
+consecutive sites form the open parent Hamiltonian on $W=m+l$ sites. Knabe's
+argument for finite range therefore turns the open gap into a gap on every ring
+with $N\geq2m$, namely
 \begin{align}
     \delta
-     & =\frac{m\gamma_{\mathrm{open}}-l^2}{m-l}>0,
-    \label{eq:cpgsv21_martingale_overlap_open_knabe_delta}      \\
-    \delta\lVert v\rVert
-     & \leq\left\lVert H_{N,l+1}^{\mathrm{ES}}(A)v\right\rVert.
-    \label{eq:cpgsv21_martingale_overlap_open_knabe_periodic_gap}
+     & =\frac{m\gamma_{\mathrm{open}}-l^2}{m-l}>0
+    \qquad\text{if }m\geq l+1\text{ and }m\gamma_{\mathrm{open}}>l^2.
+    \label{eq:cpgsv21_martingale_overlap_open_knabe_delta}
 \end{align}
-for every $N\geq2m$ and every
-$v\in(\ker H_{N,l+1}^{\mathrm{ES}}(A))^\perp$.  Since $H_{N,l+1}^{\mathrm{ES}}(A)$
-is positive, this bound is equivalent to the statement that every eigenvalue
-of $H_{N,l+1}^{\mathrm{ES}}(A)$ is $0$ or at least $\delta$, and the
-declarations below state it in this eigenvalue form.  The first general
-statement is
-\leanid{MPSTensor.hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap}; the
-primitive-MPS conclusion is
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_hamiltonian_parentRingInteraction_gap_of_finiteRangeKnabe}.
-
-The gap definition and the MPS gap assertion occur at lines~1460--1500 of the
-local source for Ref.~\cite{PerezGarcia2007Matrix} and at lines~2184--2188 of
-the local source for Ref.~\cite{Cirac2021Matrix}.  The nearest-neighbor Knabe
-principle occurs at lines~1483--1489 of the first source and
-lines~2194--2197 of the second.  These passages do not state
-(\ref{eq:cpgsv21_martingale_overlap_open_knabe_delta}).  The arbitrary
-finite-range coefficient is the TNLean derivation in
-\path{docs/paper-gaps/knabe88_finite_range_coefficient.tex}.  It is not
-attributed to those papers or to Nachtergaele's martingale theorem.
+The finitely many shorter rings have their own positive gaps, so one constant
+serves all rings.\footnote{Formal declarations:
+    \leanid{MPSTensor.hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap} and
+    \leanid{MPSTensor.exists_parentRingInteraction_gap_of_parentChainInteraction_gap}.}
+The two sources state only the nearest-neighbor form of Knabe's bound; the
+finite-range coefficient is derived in
+\path{docs/paper-gaps/knabe88_finite_range_coefficient.tex}.
 
 \section{A counterexample at a prescribed rate}
 \label{sec:fnw-dimension-prefactor-obstruction}
 
 The simultaneous assertions that $c=k^2$ and that every prescribed admissible
 rate may be used in Ref.~\cite[Section~6, equation~(6.1)]{Nachtergaele1996Spectral}
-require a qualification on the overlap threshold. The following calculation concerns the physical projections themselves.
+require a qualification on the overlap threshold. The following calculation
+concerns the physical projections themselves.
 The full statement, including injectivity, primitivity, a faithful trace-one
 stationary density, and the admissible rate, is formalized by
 \leanid{MPSTensor.FNWDimensionConstant.exists_dimensionFour_counterexample}.
@@ -1753,339 +257,37 @@ the dimension-only prefactor.
 \section{Verdict}
 \label{sec:fnw-prefactor-verdict}
 
-\textbf{Verdict: false as printed for the dimension-only prefactor, with
-    scope restrictions elsewhere.} The classification of this note is
-\path{false-source}: the tensor of
-Section~\ref{sec:fnw-dimension-prefactor-obstruction} is injective and
-primitive, has a faithful trace-one stationary density and minimal auxiliary
-dimension $k=4$, and admits the rate $\lambda=1/1000$ above every nonunit
-transfer eigenvalue modulus; it therefore satisfies the hypotheses under which
-the source asserts the projector estimate with $c=k^2$ from the intersection
-threshold $\ell_0=2$, and it violates that estimate. The remaining deviations
-recorded below are scope restrictions of the formal theorems and do not
-concern the truth of the printed assertions. The exact whole-increment algebra, the
-prefix-uniform geometric C3$'$-type estimate, the three-block coefficient
-$7/16$, and the resulting cyclic range-two gap $1/8$ are proved for a suitable
-blocked tensor. Before blocking, lengths are measured in sites of the input
-tensor; the final chain length counts blocked sites. The source lower boundary
-constant, Lemma~5.3, block-injectivity positivity, the linear $a(m)/a_-(m)$
-contribution in Equation~(6.5), the quadratic $a(m)^2/a_-(m)$ contribution,
-their unfactored sum, and the common-subspace projector geometry are
-formalized, and the resulting whole-increment theorem proves the exact
-coefficient $a(m)(1+a(m))/a_-(m)$ from Lemma~6.2. The threshold that feeds the
-gap theorems now runs through that estimate and its geometric form
-$c\lambda^l(1+c\lambda^l)/(1-c\lambda^l)$; the earlier inverse-Gram
-reconstruction and its unidentified constant have been deleted. The eigenvalue-rate condition is now formalized: every positive
-$\lambda$ strictly above the moduli of the nonunit transfer eigenvalues
-satisfies the weighted remainder spectral-radius condition. The prefactor
-requires a correction: the dimension-only value $k^2$ cannot be used at
-every prescribed admissible rate from the fixed intersection threshold, as
-Section~\ref{sec:fnw-dimension-prefactor-obstruction} demonstrates. The formal
-$c$ is the rate-dependent constant of Lemma~5.2.
+\textbf{Verdict: the dimension-only prefactor is false as printed.} The tensor of
+Section~\ref{sec:fnw-dimension-prefactor-obstruction} satisfies every hypothesis
+under which the source asserts (\ref{eq:cpgsv21_martingale_overlap_fnw_geometric})
+with $c=k^2$ from the intersection threshold, and violates it.
 
-A corrected eventual statement permits any prescribed $c>0$, for every rate
-$\lambda>0$ strictly above the moduli of the nonunit transfer eigenvalues;
-the projector bound additionally requires $\lambda<1$. Choose a rate
-$\mu$ strictly between the remainder spectral radius and $\lambda$. The bound
-$a(n)\leq C_\mu\mu^n$ implies $a(n)\leq c\lambda^n$ for all sufficiently
-large $n$, since $(\mu/\lambda)^n\to0$. Increasing this onset to exceed an
-injectivity length and to ensure $c\lambda^n<1$ gives the same rational
-projector bound, uniformly in both exterior interval lengths. The two
-formal statements are
-\leanid{Kraus.HasComplementaryFixedPointGap.eventually_fnwMixingQuantity_le_of_pos_prefactor}
-and
-\leanid{Kraus.HasComplementaryFixedPointGap.eventually_projector_defect_le_of_pos_prefactor}.
-The onset depends on the state, rate, and prefactor. For no value of $c$,
-including $c=k^2$, is this onset shown to equal the injectivity threshold. The
-printed assertion, with prefactor $k^2$ at every admissible rate from that
-threshold, is refuted by
-Section~\ref{sec:fnw-dimension-prefactor-obstruction}.
+The corrected statement permits any prescribed $c>0$ and any rate
+$\lambda\in(0,1)$ above the moduli of the nonunit transfer eigenvalues, from an
+onset that depends on the state, the rate, and $c$. Choose $\mu$ strictly between
+the spectral radius of the transfer remainder and $\lambda$. Then
+$a(m)\leq C_\mu\mu^m\leq c\lambda^m$ for all large $m$, since
+$(\mu/\lambda)^m\to0$, and the bound follows as before, uniformly in both
+exterior lengths.\footnote{Formal declarations:
+    \leanid{Kraus.HasComplementaryFixedPointGap.eventually_fnwMixingQuantity_le_of_pos_prefactor} and
+    \leanid{Kraus.HasComplementaryFixedPointGap.eventually_projector_defect_le_of_pos_prefactor}.}
 
-An earlier blocked comparison derived the bound
-$\operatorname{gap}(H_{Np,2p}(A))\geq1/8$ for $N\geq4$, on periodic lengths
-divisible by the chosen block length.  Its engine was a finite cyclic
-sparse-sum domination obtained by discarding the local terms whose start is not
-block-aligned.  Ref.~\cite{Nachtergaele1996Spectral} instead argues
-the corresponding statement by rescaling to the increasing sequence of finite
-volumes
-$\tilde\Lambda_n=\Lambda_{ln}$ and applying part~(i) of its Theorem~2.1 with
-$l=1$, so the finite cyclic domination was a reconstruction rather than the
-printed route.  That theorem and its sparse-sum engine are no longer needed to
-obtain an all-length periodic gap, and both have been deleted.  The removed
-declarations are
-\path{Kraus.HasComplementaryFixedPointGap.exists_parentHamiltonianES_gap_eighth_mul},
-which carried the divisible-length bound; its engine
-\path{MPSTensor.blockTensor_parentHamiltonianES_conj_le}, which carried the
-sparse aligned-sum domination; the pair of exact conjugation identities
-\path{MPSTensor.parentInteractionES_blockTensor_conj} and
-\path{MPSTensor.localTermES_blockTensor_conj_aligned}, which related the
-blocked parent interaction and the blocked range-two local terms to their
-original range-$2p$ counterparts at block-aligned starts; and the private
-helpers serving them.  The replacement for the first is
-\leanid{Kraus.HasComplementaryFixedPointGap.exists_hamiltonian_parentRingInteraction_gap_of_finiteRangeKnabe},
-whose compatible open-chain estimate, cyclic active-block identity, and
-finite-range inequality give
-(\ref{eq:cpgsv21_martingale_overlap_open_knabe_periodic_gap}) for every
-$N\geq2m$, with no divisibility restriction on the chain length.  The two
-conjugation identities had no consumer once the sparse-sum domination was gone,
-so they needed no replacement and were deleted with the rest; nothing survives
-from that development.  The dated audit note
-\path{docs/audits/2026-08-29_fbc25_local_orthogonality_rg_scope.md} was amended
-in the same change so that it cites the surviving theorem rather than the
-removed one.  No periodic boundary coercivity, comparison of unequal kernels,
-periodic uniqueness argument, divisibility substitution, or replacement by a
-different cyclic tensor is used.
-
-The finite threshold $N\geq2m$ can also be removed without comparing
-Hamiltonians with different kernels. For each fixed $N$, the restriction of
-$H_{N,L}(A)$ to $(\ker H_{N,L}(A))^\perp$ is injective on a finite-dimensional
-space, hence has a positive lower norm bound $\delta_N$; equivalently, every
-nonzero eigenvalue of the positive operator $H_{N,L}(A)$ is at least
-$\delta_N$. Taking the minimum
-of the large-length bound and the finitely many $\delta_N$ for $N<2m$
-gives a uniform positive constant at every length. The fixed-length bound,
-in eigenvalue form, holds for every positive semidefinite matrix by
-\leanid{ManyBody.exists_pos_forall_hasEigenvalue}; the minimum is taken in
-\leanid{MPSTensor.hamiltonian_parentRingInteraction_gap_of_eventual_gap}.
-The normalized primitive gauge of an arbitrary normal tensor preserves its
-parent Hamiltonian. Consequently
-\leanid{MPSTensor.exists_hamiltonian_parentRingInteraction_uniform_gap_of_isNormal}
-gives the uniform gap at a suitable range $L=l+1$ for every $N$,
-without a normalization hypothesis on the tensor. The resulting constant
-need not equal the explicit Knabe coefficient.
-
-The block-injective assertion is also proved at its prescribed admissible
-range. Let $A^0,\ldots,A^{r-1}$ have positive physical and bond dimensions,
-let every $\mu_j$ be nonzero, and set $B=\bigoplus_j\mu_j A^j$. Suppose that
-$S>0$ and the simultaneous length-$S$ word tuples span the product matrix
-algebra. Then, for every $R\geq S+1$, there is $\gamma_R>0$ such that
-\begin{align}
-    \gamma_R\lVert v\rVert
-      &\leq\lVert H_{N,R}^{\mathrm{ES}}(B)v\rVert
-    \label{eq:cpgsv21_martingale_overlap_block_prescribed_gap}
-\end{align}
-for every $N\in\mathbb N$ and every
-$v\perp\ker H_{N,R}^{\mathrm{ES}}(B)$. No normalization or separate
-inequivalence hypothesis is imposed on the original blocks. The declaration
-states the bound in the equivalent form that every eigenvalue of
-$H_{N,R}^{\mathrm{ES}}(B)$ is $0$ or at least $\gamma_R$; it is
-\leanid{MPSTensor.exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_uniform_gap_of_wordTupleSpanTop}.
-Independent primitive normalization preserves $S$ and all local spaces;
-the grouped open-chain estimate and positive comparison between periodic
-interaction ranges give the gap at the original range $R$. The local
-interaction convention and this comparison are documented in
-\path{docs/paper-gaps/cpgsv21_block_parent_interaction_range.tex}.
-
-For a canonical tensor $A$ of positive bond dimension $D$ and positive
-physical dimension, the representatives admit $S>0$ with $S+1\leq3D^5$.
-Consequently every $R\geq3D^5$ satisfies
-(\ref{eq:cpgsv21_martingale_overlap_block_prescribed_gap}) for the original
-canonical tensor, with no supplied simultaneous span. This is
-\leanid{MPTensor.IsCanonicalForm.exists_parentRingInteraction_uniform_gap_of_three_bondDim_pow_five_le}.
-For every fixed positive interaction $h$ on $R$ sites with $\ker h=G_R(A)$,
-there is likewise $\gamma_h>0$ such that
-\begin{align}
-    \gamma_h\lVert v\rVert
-      &\leq\lVert H_N(h)v\rVert
-    \label{eq:cpgsv21_martingale_overlap_canonical_positive_gap}
-\end{align}
-for every $N\in\mathbb N$ and every $v\perp\ker H_N(h)$. This is
-\leanid{MPTensor.IsCanonicalForm.exists_parentInteraction_uniform_gap_of_three_bondDim_pow_five_le}.
-The constants may depend on the tensor, range, and fixed interaction, but not
-on $N$. The dimension bound is sufficient and need not be optimal. Neither
-statement removes the admissible-range condition from a claim about an
-arbitrary shorter interaction; Subsection~\ref{subsec:short_range_sharpness}
-refutes that unrestricted shorter-range assertion and establishes exact
-sharpness of $R\geq S+1$ at $S=2$.
-
-The conditional norm-compression and operator-product branch has been
-removed.  It consisted of
-\path{MPSTensor.parentHamiltonian_gapped},
-\path{MPSTensor.parentHamiltonian_gapped_of_overlap_norm_constant},
-\path{MPSTensor.parentHamiltonian_gapped_of_overlap_operator_norm_constant},
-\path{MPSTensor.parentHamiltonianES_quadratic_form_of_finite_overlap_norm_bound}
-and its constant-$\eta$ companion,
-\path{MPSTensor.parentHamiltonianES_gap_bound_of_cyclic_window_overlap_norm_bound}
-with its two constant-$\eta$ companions, and the two operator-product
-reductions
-\path{MPSTensor.parentHamiltonianES_gap_bound_of_cyclic_window_overlap_operator_norm_of_le}
-and
-\path{MPSTensor.parentHamiltonianES_gap_bound_of_cyclic_window_overlap_operator_norm_of_lt}.
-The replacement for all of them is the source-anchored anticommutator route,
-whose public statement is
-\leanid{MPSTensor.hamiltonian_parentRingInteraction_gapped_of_anticommutator} and whose
-cyclic-window reduction is
-\leanid{MPSTensor.hamiltonian_parentRingInteraction_gap_bound_of_cyclic_window_overlap_anticommutator}.
-None of the removed theorems had a consumer, the all-vector estimate they
-assume has no discharger, and the operator-product form is unsatisfiable
-whenever the overlapping excitation ranges share a nonzero vector.  The nine
-Blueprint entries that stated them were deleted with them, and the Blueprint
-entry \path{thm:parent_hamiltonian_gapped} now states the anticommutator
-hypothesis alone.
-
-The abstract caveat is now settled against the source.  The printed
-hypotheses of \cite[Theorem~2.1(i)]{Nachtergaele1996Spectral} do not control
-the initial indices in the full martingale sum, and the printed conclusion is
-false without such control; the counterexample and the minimal repair are in
-\url{https://sirui-lu.com/QICLean/paper-gaps/nachtergaele96_theorem_2_1_lower_endpoint.pdf}.  The
-primitive MPS theorem applies because the compatible open-chain Hamiltonians
-make the early C1 and C2 terms vanish and the boundary C3 product is zero.
-Thus the MPS specialization is complete, while the unrestricted abstract
-full-range identification is not asserted.
-
-\subsection{Short-range gaplessness and sharpness of the range threshold}
-\label{subsec:short_range_sharpness}
-
-The unrestricted range-free gap claim of
-\cite[Section~IV.C, lines~2183--2187]{Cirac2021Matrix} is false, and the
-simultaneous-spanning threshold $R\geq S+1$ of
-(\ref{eq:cpgsv21_martingale_overlap_block_prescribed_gap}) is exact at $S=2$
-for both periodic and open canonical parent Hamiltonians. A complete witness is
-a three-block canonical-form qubit tensor (see also
-\path{docs/paper-gaps/cpgsv21_short_range_parent_gap.tex}).
-
-Let $|0\rangle,|1\rangle$ be the standard orthonormal basis of $\mathbb{C}^2$,
-set $\alpha:=1/\sqrt{2}$ and $|+\rangle:=\alpha(|0\rangle+|1\rangle)$, and
-define the three bond-dimension-one qubit blocks $A^0=(1,0)$, $A^1=(0,1)$, and
-$A^+=(\alpha,\alpha)$ with unit weights $\mu_0=\mu_1=\mu_2=1$. Their weighted
-direct sum $B:=A^0\oplus A^1\oplus A^+$ has bond dimension $3$ and physical
-matrices
-\begin{align}
-    B^0 & =\operatorname{diag}(1,0,\alpha),
-    \label{eq:cpgsv21_martingale_overlap_witness_b0} \\
-    B^1 & =\operatorname{diag}(0,1,\alpha).
-    \label{eq:cpgsv21_martingale_overlap_witness_b1}
-\end{align}
-Each block $A^j$ ($j\in\{0,1,2\}$) has unit transfer normalization, so it is
-left-canonical, normal, and primitive with positive-definite fixed point $I_1$
-and zero complementary transfer map; no two blocks are gauge-phase equivalent.
-Accordingly $B$ is in weight-normalized CPSV canonical form and canonical
-form~II (\leanid{MPSTensor.shortRangeHeisenbergTensor_isCanonicalForm},
-\leanid{MPSTensor.shortRangeHeisenbergTensor_isCanonicalFormII}, and
-\leanid{MPSTensor.shortRangeHeisenbergBlock_hasComplementaryFixedPointGap} in
-\doclink{TNLean/MPS/Preparation/BlockSum/ShortRangeGaplessCounterexample}).
-
-The simultaneous word-tuple spanning threshold of the three blocks is exactly
-$S=2$. At length $1$, two physical words cannot span the three-dimensional
-product algebra $\mathbb{C}^3$
-(\leanid{MPSTensor.not_wordTupleSpanTop_shortRangeHeisenbergBlock_one}). At
-length $2$, the word tuples for $00$, $11$, and $01$ are
-\begin{align}
-    w_{00} & =(1,0,1/2),
-    \label{eq:cpgsv21_martingale_overlap_witness_w00} \\
-    w_{11} & =(0,1,1/2),
-    \label{eq:cpgsv21_martingale_overlap_witness_w11} \\
-    w_{01} & =(0,0,1/2),
-    \label{eq:cpgsv21_martingale_overlap_witness_w01}
-\end{align}
-which span $\mathbb{C}^3$
-(\leanid{MPSTensor.wordTupleSpanTop_shortRangeHeisenbergBlock_two} in
-\doclink{TNLean/MPS/Preparation/BlockSum/ShortRangeHeisenbergTensor}). Write
-$G_R(B)$ for the $R$-site local ground space, $h_R(B):=I-P_{G_R(B)}$ for the
-canonical range-$R$ parent interaction, $H_{N,R}^{\mathrm{ES}}(B)$ for the
-periodic parent Hamiltonian on $N$ sites, and $H_{N,R}^{\mathrm{open}}(B)$ for
-the open-chain parent Hamiltonian on $N$ sites. The interaction ranges split
-into three exact regimes:
-\begin{enumerate}
-    \item \emph{Trivial range $R=1$:} because $|0\rangle$ and $|1\rangle$ span
-          $\mathbb{C}^2$, one has $G_1(B)=\mathbb{C}^2$ and hence
-          \begin{align}
-              h_1(B) & =0,
-              \label{eq:cpgsv21_martingale_overlap_witness_h1}
-          \end{align}
-          so $H_{N,1}^{\mathrm{ES}}(B)=0$ and $H_{N,1}^{\mathrm{open}}(B)=0$
-          for every $N$, and range $R=1$ is vacuously uniformly gapped for
-          every $\gamma>0$
-          (\leanid{MPSTensor.parentInteraction_shortRangeHeisenbergTensor_one_eq_zero},
-          \leanid{MPSTensor.shortRangeHeisenbergTensor_one_vacuous_uniform_gap}).
-    \item \emph{Sufficient ranges $R\geq S+1=3$:} simultaneous spanning at
-          $S=2$ yields a uniform positive spectral gap for both
-          $H_{N,R}^{\mathrm{ES}}(B)$ (all $N\geq1$) and
-          $H_{N,R}^{\mathrm{open}}(B)$ (all $N\geq R$) via
-          \leanid{MPSTensor.exists_hamiltonian_parentRingInteraction_shortRangeHeisenbergTensor_uniform_gap}
-          and
-          \leanid{MPSTensor.exists_hamiltonian_parentChainInteraction_shortRangeHeisenbergTensor_uniform_gap}.
-    \item \emph{Critical boundary $R=S=2$:} the two-site boundary vectors span
-          $|00\rangle$, $|11\rangle$, and $|++\rangle$, so
-          $G_2(B)=\operatorname{Sym}^2(\mathbb{C}^2)$. Letting
-          $|\psi^-\rangle:=\alpha(|01\rangle-|10\rangle)$ and letting $F$
-          exchange the two physical sites, the canonical parent interaction is
-          the nonzero singlet projection
-          \begin{align}
-              h_2(B) & =|\psi^-\rangle\langle\psi^-|=\frac{I-F}{2}\neq0,
-              \label{eq:cpgsv21_martingale_overlap_witness_h2}
-          \end{align}
-          which is the spin-$1/2$ isotropic ferromagnetic Heisenberg bond
-          interaction~\cite[equations~(2.1)--(2.3)]{Koma1997Spectral}
-          (\leanid{MPSTensor.toEuclideanLin_toMatrix'_parentInteraction_shortRangeHeisenbergTensor_two_apply},
-          \leanid{MPSTensor.parentInteraction_shortRangeHeisenbergTensor_two_ne_zero}).
-\end{enumerate}
-
-For $N\geq2$, let $|j\rangle$ ($j\in\Fin{N}$) denote the basis vector with a
-single spin in state $1$ at site $j$ and all other spins in state $0$, and
-write $|f\rangle:=\sum_{j=0}^{N-1}f(j)|j\rangle$ for any amplitude function
-$f:\Fin{N}\to\mathbb{C}$. On the periodic ring indexed by
-$\mathbb{Z}/N\mathbb{Z}$, (\ref{eq:cpgsv21_martingale_overlap_witness_h2})
-gives $H_{N,2}^{\mathrm{ES}}(B)|f\rangle=|L_N^{\mathrm{cyc}}f\rangle$ with
-$(L_N^{\mathrm{cyc}}f)(x):=f(x)-(f(x+1)+f(x-1))/2$. Taking the first Fourier
-character $f_N^{\mathrm{per}}(x):=e^{2\pi ix/N}$, the vector
-$v_N:=|f_N^{\mathrm{per}}\rangle$ has unit amplitude at $x=0$, hence
-$v_N\neq0$, and satisfies
-\begin{align}
-    H_{N,2}^{\mathrm{ES}}(B)\,v_N
-     & =\varepsilon_N^{\mathrm{per}}\,v_N,
-    \label{eq:cpgsv21_martingale_overlap_witness_ring_eig} \\
-    \varepsilon_N^{\mathrm{per}}
-     & =1-\cos(2\pi/N)>0.
-    \label{eq:cpgsv21_martingale_overlap_witness_ring_gap}
-\end{align}
-On the open chain of length $N\geq2$, summing
-(\ref{eq:cpgsv21_martingale_overlap_witness_h2}) over the $N-1$ adjacent pairs
-gives $H_{N,2}^{\mathrm{open}}(B)|f\rangle=|L_N^{\mathrm{open}}f\rangle$, where
-\begin{align}
-    (L_N^{\mathrm{open}}f)(j)
-     & :=\frac{1}{2}\Bigl(\mathbf{1}_{j+1<N}\bigl(f(j)-f(j+1)\bigr)
-        +\mathbf{1}_{j>0}\bigl(f(j)-f(j-1)\bigr)\Bigr),
-    \label{eq:cpgsv21_martingale_overlap_witness_open_lap}
-\end{align}
-matching \cite[Lemma~4, equation~(3.13)]{Koma1997Spectral}. Taking the Neumann
-cosine mode $f_N^{\mathrm{open}}(j):=\cos(\pi(2j+1)/(2N))$, the vector
-$w_N:=|f_N^{\mathrm{open}}\rangle$ has $f_N^{\mathrm{open}}(0)=\cos(\pi/(2N))>0$,
-hence $w_N\neq0$, and satisfies
-\begin{align}
-    H_{N,2}^{\mathrm{open}}(B)\,w_N
-     & =\varepsilon_N^{\mathrm{open}}\,w_N,
-    \label{eq:cpgsv21_martingale_overlap_witness_open_eig} \\
-    \varepsilon_N^{\mathrm{open}}
-     & =1-\cos(\pi/N)>0.
-    \label{eq:cpgsv21_martingale_overlap_witness_open_gap}
-\end{align}
-By positivity of (\ref{eq:cpgsv21_martingale_overlap_witness_ring_gap}) and
-(\ref{eq:cpgsv21_martingale_overlap_witness_open_gap}) together with
-self-adjointness, the eigenvectors satisfy
-$v_N\in(\ker H_{N,2}^{\mathrm{ES}}(B))^\perp$ and
-$w_N\in(\ker H_{N,2}^{\mathrm{open}}(B))^\perp$. Since both
-$\varepsilon_N^{\mathrm{per}}\to0$ and $\varepsilon_N^{\mathrm{open}}\to0$ as
-$N\to\infty$, neither $H_{N,2}^{\mathrm{ES}}(B)$ nor
-$H_{N,2}^{\mathrm{open}}(B)$ admits an eventual uniform positive spectral gap
-in either eigenvalue or kernel-complement norm form
-(\leanid{MPSTensor.not_exists_eventual_uniform_gap_shortRangeHeisenbergTensor_two}
-in \doclink{TNLean/MPS/Preparation/BlockSum/ShortRangeHeisenbergGap}, and
-\leanid{MPSTensor.not_exists_uniform_norm_gap_parentRingInteraction_shortRangeHeisenbergTensor_two},
-\leanid{MPSTensor.not_exists_eventual_uniform_gap_parentChainInteraction_shortRangeHeisenbergTensor_two},
-\leanid{MPSTensor.not_exists_uniform_norm_gap_parentChainInteraction_shortRangeHeisenbergTensor_two}
-in \doclink{TNLean/MPS/Preparation/BlockSum/ShortRangeGaplessCounterexample}).
-The combined sharpness and refutation theorems are
-\leanid{MPSTensor.exists_canonicalForm_wordTupleSpanTop_sharp_parentGap},
-\leanid{MPSTensor.not_forall_canonicalForm_parentRingInteraction_uniform_gap},
-and
-\leanid{MPSTensor.not_forall_canonicalForm_parentChainInteraction_uniform_gap}.
-Thus every remaining question in this note is settled: the dimension-only FNW
-prefactor $k^2$, the unrestricted lower-endpoint martingale claim, and the
-range-free canonical-form parent-Hamiltonian gap claim are all formally
-refuted, while the corrected eventual FNW estimate, the range-qualified
-$R\geq S+1$ gap theorems (shown sharp at $S=2$), and the $R\geq3D^5$ canonical
-dimension bounds are formally proved. This note is therefore resolved.
+The gap theorem itself holds in the following range. Let
+$B=\bigoplus_j\mu_jA^j$ with nonzero weights and positive dimensions, and suppose
+that the simultaneous length-$S$ word tuples of the blocks span the product of
+the matrix algebras for some $S>0$. For every $R\geq S+1$ the parent Hamiltonian
+of range $R$ has a gap uniform in the length of the ring. For a canonical tensor
+of bond dimension $D$ every $R\geq3D^5$ is sufficient, also for an arbitrary
+positive interaction with the kernel of the parent
+interaction.\footnote{Formal declarations:
+    \leanid{MPSTensor.exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop},
+    \leanid{MPTensor.IsCanonicalForm.exists_parentRingInteraction_gap_of_three_bondDim_pow_five_le}, and
+    \leanid{MPTensor.IsCanonicalForm.exists_parentInteraction_gap_of_three_bondDim_pow_five_le}.}
+The comparison between interaction ranges is documented in
+\path{docs/paper-gaps/cpgsv21_block_parent_interaction_range.tex}. The gap
+theorem is stated in \cite{Cirac2021Matrix} without a condition on the range and
+is false in that generality; see
+\path{docs/paper-gaps/cpgsv21_short_range_parent_gap.tex}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+module
+
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Group matrix product operators from a three-cocycle: fusion tensors and the inverse cocycle
@@ -54,6 +56,8 @@ source's fusion tensors.
 - [arXiv:2502.20257](https://arxiv.org/abs/2502.20257) -- the anomaly three-cochain of a
   group of matrix product operators
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -133,7 +137,7 @@ theorem fusionV_mul_mulTensor {ω : G × G × G → ℂˣ} (hω : groupCohomolog
   simp only [mulTensor_apply, pairLabel, Matrix.submatrix_apply, Equiv.symm_apply_apply,
     Matrix.sum_apply, Matrix.kroneckerMap_apply, tensor_apply]
   obtain ⟨a, b⟩ := p
-  rw [Finset.sum_eq_single a (fun c _ hc ↦ by simp [Ne.symm hc]) (by simp)]
+  rw [Fintype.sum_eq_single a (fun c hc ↦ by simp [Ne.symm hc])]
   by_cases hb : b = j
   · subst hb
     by_cases ha : a = siteShift e h b

@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductState
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductState
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
 import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.Filter.Stationarity
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # Expectations in the product of the two marginals across a cut
@@ -22,14 +23,14 @@ factorizes as `⟨O_L⟩ ⟨O_R⟩`.
 ## Main results
 
 * `trace_cutProductState_mul_mul`: `tr(σ O_L O_R) = ⟨Ω, O_L Ω⟩ ⟨Ω, O_R Ω⟩`.
-* `trace_cutProductState_mul_of_isSupportedOn_left`, `..._right`: `tr(σ O) = ⟨Ω, O Ω⟩` for an
-  operator `O` supported on one side.
 
 ## References
 
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4, `References/0705.2024/law16.tex`, lines 440–446.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder InnerProductSpace Kronecker Matrix.Norms.L2Operator MatrixOrder
@@ -79,20 +80,6 @@ theorem trace_cutProductState_mul_mul (c : ℕ) (Ω : EuclideanSpace ℂ (Fin L 
     Matrix.one_mul, ← mul_kronecker_mul, trace_kronecker, trace_partialTraceRight_mul,
     trace_partialTraceLeft_mul, ← hOL, ← hOR, trace_cutPureState_mul_cutOperator,
     trace_cutPureState_mul_cutOperator]
-
-/-- **Expectation of a left operator.** For a unit vector `Ω` and an operator `O_L`
-supported on the sites to the left of the cut after `c` sites, the expectation of `O_L` in
-the product of the two marginals of `Ω` equals its expectation `⟨Ω, O_L Ω⟩` in `Ω`. -/
-theorem trace_cutProductState_mul_of_isSupportedOn_left (c : ℕ)
-    {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
-    {OL : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
-    (hL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OL (interval L 0 c)) :
-    (cutProductState L q c Ω * OL).trace = ⟪Ω, toEuclideanLin OL Ω⟫_ℂ := by
-  have h := trace_cutProductState_mul_mul c Ω hL
-      (one_mem (ManyBody.supportedOperators (fun _ : Fin L ↦ Fin q) _))
-  rw [Matrix.mul_one] at h
-  rw [h, Matrix.inner_toEuclideanLin_eq_trace 1 Ω, Matrix.mul_one, trace_vecMulVec_self_star,
-    hΩ, Complex.ofReal_one, one_pow, mul_one]
 
 /-- **The expectation in the product of the marginals.** Let `O_L` and `O_R` be
 orthogonal projections, `O_L` supported on the sites to the left of the cut after `c` sites and

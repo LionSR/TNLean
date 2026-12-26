@@ -3,15 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
-import QICLean.Analysis.Projection.Geometry
-import QICLean.Analysis.TraceNorm.TraceNormAbs
-import TNLean.MPS.Operator.Simple.CommutingForm
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Cyclic restrictions, the local parent interaction and the parent interaction on the ring
@@ -49,6 +50,8 @@ It also contains the following results.
   `MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_apply_of_singlet_parentInteraction`:
   coordinate identities on periodic chains with the two-qubit singlet parent interaction.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -98,7 +101,7 @@ theorem CyclicWindowsDisjoint.of_not_cyclicWindowsOverlap {N L : ℕ}
 attribute [local instance] Classical.propDecidable
 
 omit [DecidableEq α] [Fintype α] in
-@[simp] private theorem withLpMap_cyclicRestrictₗ_apply {N : ℕ} (L : ℕ)
+@[simp] theorem withLpMap_cyclicRestrictₗ_apply {N : ℕ} (L : ℕ)
     (i : Fin N) (τ : (Fin N → α)) (v : EuclideanSpace ℂ (Fin N → α)) (ω : (Fin L → α)) :
     LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v ω = v (replaceWindow L i τ ω) := rfl
 
@@ -340,7 +343,7 @@ theorem isStarProjection_toMatrix'_parentInteraction (A : MPTensor α (Fin D)) (
     IsStarProjection (LinearMap.toMatrix' (parentInteraction A L)) := by
   have h := isSymmetricProjection_toEuclideanLin_toMatrix'_parentInteraction A L
   refine ⟨Matrix.toEuclideanLin.injective ?_, ?_⟩
-  · rw [Matrix.toEuclideanLin_mul]
+  · rw [Matrix.toLpLin_mul_same]
     exact h.isIdempotentElem.eq
   · exact (Matrix.isSymmetric_toEuclideanLin_iff.mp h.isSymmetric).isSelfAdjoint
 
@@ -366,12 +369,10 @@ theorem toEuclideanLin_toMatrix'_parentInteraction_apply_eq_zero_iff (A : MPTens
 /-- A term of the parent interaction on the ring acts at a configuration \(σ\) as the local
 parent interaction on the cyclic restriction to its window, read at the window of \(σ\). -/
 theorem toEuclideanLin_parentRingInteraction_term_apply (A : MPTensor α (Fin D)) {L N : ℕ}
-    (hLN : L ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) (σ : (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+    [NeZero N] (hLN : L ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) (σ : (Fin N → α)) :
     Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v σ =
       Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A L))
         (LinearMap.withLpMap 2 (cyclicRestrictₗ L i σ) v) (extractWindow L i σ) := by
-  have : NeZero N := NeZero.of_pos i.pos
   have h1 : Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v σ =
       ((parentRingInteraction A L N).term i *ᵥ v.ofLp) σ :=
     rfl
@@ -381,14 +382,12 @@ theorem toEuclideanLin_parentRingInteraction_term_apply (A : MPTensor α (Fin D)
   rfl
 
 private theorem withLpMap_cyclicRestrictₗ_toEuclideanLin_parentRingInteraction_term
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) (i : Fin N) (τ : (Fin N → α))
+    (A : MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N) (i : Fin N) (τ : (Fin N → α))
         (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
     LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ)
         (Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v) =
       Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A L))
         (LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v) := by
-  have : NeZero N := NeZero.of_pos i.pos
   ext ω
   rw [withLpMap_cyclicRestrictₗ_apply,
     toEuclideanLin_parentRingInteraction_term_apply A hLN i v (replaceWindow L i τ ω)]
@@ -405,13 +404,11 @@ private theorem withLpMap_cyclicRestrictₗ_toEuclideanLin_parentRingInteraction
 boundary-filled cyclic restriction of the vector to the window of the term lies in the local
 ground space \(G_L(A)\). -/
 theorem toEuclideanLin_parentRingInteraction_term_eq_zero_iff (A : MPTensor α (Fin D)) {L N : ℕ}
-    (hLN : L ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+    [NeZero N] (hLN : L ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) :
     Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v = 0 ↔
       ∀ τ : (Fin N → α), LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v ∈
           ((groundSpace A
           L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-  have : NeZero N := NeZero.of_pos i.pos
   constructor
   · intro hv τ
     rw [← toEuclideanLin_toMatrix'_parentInteraction_apply_eq_zero_iff,
@@ -426,12 +423,11 @@ theorem toEuclideanLin_parentRingInteraction_term_eq_zero_iff (A : MPTensor α (
 /-- If a term of the parent interaction on the ring annihilates a vector, every cyclic
 restriction of the vector to the window of the term lies in the local ground space. -/
 theorem withLpMap_cyclicRestrictₗ_mem_map_groundSpace_of_parentRingInteraction_term_eq_zero
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) (i : Fin N) {v : EuclideanSpace ℂ (Fin N → α)}
-    (hv : haveI : NeZero N := NeZero.of_pos i.pos;
-      Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v = 0) (τ : (Fin N → α)) :
+    (A : MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N) (i : Fin N)
+    {v : EuclideanSpace ℂ (Fin N → α)}
+    (hv : Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v = 0) (τ : (Fin N → α)) :
     LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v ∈ ((groundSpace A L).map
         (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
-  haveI : NeZero N := NeZero.of_pos i.pos
   (toEuclideanLin_parentRingInteraction_term_eq_zero_iff A hLN i v).1 hv τ
 
 /-- **Adjacent terms.** On a chain of \(L+1\) sites, if the two terms of the parent interaction on
@@ -490,35 +486,36 @@ theorem parentRingInteraction_term_zero_one_eq_zero_iff_mem_map_groundSpace_succ
   ⟨fun h ↦ mem_map_groundSpace_succ_of_parentRingInteraction_term_zero_one_eq_zero hA hL h.1 h.2,
     parentRingInteraction_term_zero_one_eq_zero_of_mem_map_groundSpace_succ A (by omega)⟩
 
-/-- Every term of the parent interaction on the ring is an orthogonal projection. -/
-theorem isStarProjection_parentRingInteraction_term (A : MPTensor α (Fin D)) (L : ℕ) {N : ℕ}
-    (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
-    IsStarProjection ((parentRingInteraction A L N).term i) := by
-  have : NeZero N := NeZero.of_pos i.pos
-  have hP := isStarProjection_toMatrix'_parentInteraction A L
+/-- The terms of the translates of an orthogonal projection on the ring are orthogonal
+projections. -/
+theorem _root_.ManyBody.Interaction.isStarProjection_translationInvariant_term
+    {R N : ℕ} [NeZero N] {P : Matrix (Fin R → α) (Fin R → α) ℂ} (hP : IsStarProjection P)
+    (i : Fin N) : IsStarProjection ((ManyBody.Interaction.translationInvariant N P).term i) := by
   refine ManyBody.Interaction.forall_translationInvariant_term (P := IsStarProjection)
     ⟨IsIdempotentElem.zero, IsSelfAdjoint.zero _⟩ (fun hLN i ↦ ⟨?_, ?_⟩) i
   · rw [IsIdempotentElem, ← ManyBody.placeAlong_mul, hP.isIdempotentElem.eq]
   · rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, ← ManyBody.placeAlong_conjTranspose,
       ← Matrix.star_eq_conjTranspose, hP.isSelfAdjoint.star_eq]
 
+/-- Every term of the parent interaction on the ring is an orthogonal projection. -/
+theorem isStarProjection_parentRingInteraction_term (A : MPTensor α (Fin D)) (L : ℕ)
+    {N : ℕ} [NeZero N] (i : Fin N) :
+    IsStarProjection ((parentRingInteraction A L N).term i) :=
+  ManyBody.Interaction.isStarProjection_translationInvariant_term
+    (isStarProjection_toMatrix'_parentInteraction A L) i
+
 /-- The operator of every term of the parent interaction on the ring is a symmetric
 projection. -/
 theorem isSymmetricProjection_toEuclideanLin_parentRingInteraction_term (A : MPTensor α (Fin D))
-    (L : ℕ) {N : ℕ} (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+    (L : ℕ) {N : ℕ} [NeZero N] (i : Fin N) :
     (Matrix.toEuclideanLin ((parentRingInteraction A L N).term i)).IsSymmetricProjection :=
-  haveI : NeZero N := NeZero.of_pos i.pos
   Matrix.isSymmetricProjection_toEuclideanLin_iff.mpr
     (isStarProjection_parentRingInteraction_term A L i)
 
 /-- Every term of the parent interaction on the ring is positive semidefinite. -/
-theorem posSemidef_parentRingInteraction_term (A : MPTensor α (Fin D)) (L : ℕ) {N : ℕ}
-    (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+theorem posSemidef_parentRingInteraction_term (A : MPTensor α (Fin D)) (L : ℕ)
+    {N : ℕ} [NeZero N] (i : Fin N) :
     ((parentRingInteraction A L N).term i).PosSemidef :=
-  haveI : NeZero N := NeZero.of_pos i.pos
   Matrix.isPositive_toEuclideanLin_iff.mp
     (isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A L i).isPositive
 
@@ -538,44 +535,13 @@ theorem hamiltonian_parentRingInteraction_eq_of_groundSpace_eq {A B : MPTensor �
 no common site commute. This is the non-overlap commutation input for the finite-overlap
 martingale reduction. -/
 theorem commute_parentRingInteraction_term_of_cyclic_windows_disjoint (A : MPTensor α (Fin D))
-    {L N : ℕ} (hLN : L ≤ N) {i j : Fin N} (hij : CyclicWindowsDisjoint L i j) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+    {L N : ℕ} [NeZero N] (hLN : L ≤ N) {i j : Fin N} (hij : CyclicWindowsDisjoint L i j) :
     Commute ((parentRingInteraction A L N).term i) ((parentRingInteraction A L N).term j) := by
-  have : NeZero N := NeZero.of_pos i.pos
   rw [ManyBody.Interaction.translationInvariant_term_of_le _ hLN,
     ManyBody.Interaction.translationInvariant_term_of_le _ hLN]
   refine ManyBody.commute_placeAlong_of_disjoint (X := fun _ ↦ α) _
     (Finset.disjoint_left.mpr fun k hki hkj ↦ ?_) _ _
   exact hij k ((mem_map_ringWindow_iff hLN i k).mp hki) ((mem_map_ringWindow_iff hLN j k).mp hkj)
-
-/-- **Non-overlap positivity.** For terms of the parent interaction on the ring whose cyclic
-windows have no common site, the ordered cross term is nonnegative:
-\(0 ≤ \operatorname{Re}\langle h_i v, h_j v\rangle\). -/
-theorem re_inner_parentRingInteraction_term_nonneg_of_cyclic_windows_disjoint
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) {i j : Fin N}
-    (hij : CyclicWindowsDisjoint L i j) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
-    0 ≤ (⟪Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v,
-      Matrix.toEuclideanLin ((parentRingInteraction A L N).term j) v⟫_ℂ).re :=
-  haveI : NeZero N := NeZero.of_pos i.pos
-  LinearMap.IsSymmetricProjection.re_inner_apply_apply_nonneg_of_commute
-    (isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A L i)
-    (isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A L j)
-    (fun w ↦ by
-      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, Module.End.mul_eq_comp,
-        Module.End.mul_eq_comp, ← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul,
-        (commute_parentRingInteraction_term_of_cyclic_windows_disjoint A hLN hij).eq]) v
-
-/-- Non-overlap positivity for the cyclic-window overlap predicate: when the windows of the
-terms based at `i` and `j` do not overlap, their ordered cross term is nonnegative. -/
-theorem re_inner_parentRingInteraction_term_nonneg_of_not_cyclicWindowsOverlap
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) {i j : Fin N}
-    (hij : ¬ cyclicWindowsOverlap N L i j) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
-    0 ≤ (⟪Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v,
-      Matrix.toEuclideanLin ((parentRingInteraction A L N).term j) v⟫_ℂ).re :=
-  re_inner_parentRingInteraction_term_nonneg_of_cyclic_windows_disjoint A hLN
-    (CyclicWindowsDisjoint.of_not_cyclicWindowsOverlap hij) v
 
 /-- **The parent interaction on the ring is frustration free** whenever the periodic MPS vector
 on \(N\) sites is nonzero: its terms are positive semidefinite and annihilate that vector. This
@@ -676,7 +642,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 one, as do the projector local terms of arXiv:1010.3732, Section II.B. -/
 theorem parentInteraction_toMatrix'_norm_le_one (A : MPTensor α (Fin D)) (L : ℕ) :
     ‖LinearMap.toMatrix' (parentInteraction A L)‖ ≤ 1 :=
-  (isStarProjection_toMatrix'_parentInteraction A L).norm_le _
+  (isStarProjection_toMatrix'_parentInteraction A L).norm_le
 
 end MPSTensor
 
@@ -692,15 +658,13 @@ namespace MPSTensor
 coefficient with the two spins exchanged: the term of the parent interaction on the ring at
 `i`. -/
 theorem toEuclideanLin_parentRingInteraction_term_apply_of_singlet_parentInteraction {D N : ℕ}
-    (A : MPSTensor 2 D)
+    [NeZero N] (A : MPSTensor 2 D)
     (hA : ∀ (v : EuclideanSpace ℂ (Cfg 2 2)) (σ : Cfg 2 2),
       Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A 2)) v σ =
         (v σ - v (σ ∘ Fin.rev)) / 2)
     (hN : 2 ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Cfg 2 N)) (σ : Cfg 2 N) :
-    haveI : NeZero N := ⟨by omega⟩;
     Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i) v σ =
       (v σ - v (σ ∘ Equiv.swap i (cyclicForwardSite i 1))) / 2 := by
-  have : NeZero N := ⟨by omega⟩
   rw [toEuclideanLin_parentRingInteraction_term_apply A hN i, hA]
   have hrev : (Fin.rev : Fin 2 → Fin 2) = Equiv.swap 0 1 := by
     funext j
@@ -714,16 +678,14 @@ theorem toEuclideanLin_parentRingInteraction_term_apply_of_singlet_parentInterac
 /-- The Hamiltonian of the parent interaction on the ring with a singlet parent interaction is
 the sum of nearest-neighbour singlet projections. -/
 theorem toEuclideanLin_hamiltonian_parentRingInteraction_apply_of_singlet_parentInteraction
-    {D N : ℕ} (A : MPSTensor 2 D)
+    {D N : ℕ} [NeZero N] (A : MPSTensor 2 D)
     (hA : ∀ (v : EuclideanSpace ℂ (Cfg 2 2)) (σ : Cfg 2 2),
       Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A 2)) v σ =
         (v σ - v (σ ∘ Fin.rev)) / 2)
     (hN : 2 ≤ N) (v : EuclideanSpace ℂ (Cfg 2 N)) (σ : Cfg 2 N) :
-    haveI : NeZero N := ⟨by omega⟩;
     Matrix.toEuclideanLin (parentRingInteraction A 2 N).hamiltonian v σ =
       (∑ i : Fin N, (v σ - v (σ ∘ Equiv.swap i (cyclicForwardSite i 1)))) / 2 := by
-  have : NeZero N := ⟨by omega⟩
-  rw [ManyBody.Interaction.hamiltonian, map_sum]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
   simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
     toEuclideanLin_parentRingInteraction_term_apply_of_singlet_parentInteraction A hA hN,
     Finset.sum_div]

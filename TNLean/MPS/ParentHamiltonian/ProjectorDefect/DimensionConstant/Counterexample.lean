@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Tactic.NormNum
-import Mathlib.Basic.Real.Basic
+module
+
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovChannel
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.ProjectorWitness
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovPrimitive
 
@@ -24,6 +27,8 @@ The four-dimensional weighted matrix-unit tensor has projection defect at least
 prefactor and rate assertions following Nachtergaele, arXiv:cond-mat/9410110,
 Section 6, equation `boundAm`; see `docs/paper-gaps/cpgsv21_martingale_overlap.tex`.
 -/
+
+@[expose] public section
 
 section
 

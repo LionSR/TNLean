@@ -1,71 +1,6 @@
-\begin{definition}[Edge-blocked insertion algebra correspondence]%
-    \label{def:peps_edgeBlockedInsertionAlgebraIsomorphism_property}
-    \lean{TNLean.PEPS.IsEdgeBlockedInsertionAlgebraIsomorphism}
-    \leanok
-    \uses{def:peps_edgeInsertedCoeff}
-    For two PEPS tensors $A$ and $B$ and an edge $e$, this property is
-    \begin{align}
-        \exists \Phi_e:\MN{D_A(e)}
-        \simeq_{\mathrm{alg}}
-        \MN{D_B(e)},\qquad
-        \forall \sigma,\ \forall X\in\MN{D_A(e)},\quad
-        C_A(e,\sigma,X)=C_B(e,\sigma,\Phi_e(X)).
-        \label{eq:peps_edge_blocked_insertion_alg_iso}
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Edge-blocked insertion algebra isomorphism]%
-    \label{thm:peps_edgeBlockedInsertionAlgebraIsomorphism}
-    \lean{TNLean.PEPS.isEdgeBlockedInsertionAlgebraIsomorphism}
-    \leanok
-    \uses{def:peps_edgeBlockedInsertionAlgebraIsomorphism_property,thm:peps_edgeBlockedThreeSiteInjective,thm:peps_virtualInsertionPhysicalRealization,thm:peps_edgeInsertedCoeff_endpointPhysicalRealization,thm:peps_edgeInsertedCoeff_injective,thm:peps_physical_to_virtual_insertion,thm:peps_sameState_edgeBlockedCoeff_eq,def:peps_edgeInsertedCoeff}
-    If the edge-blocked three-site chains of $A$ and $B$ at $e$ are injective, $D_A,D_B>0$, and $A$ and $B$ define the same PEPS state, then (\ref{eq:peps_edge_blocked_insertion_alg_iso}) holds.
-    % Scope restriction: the unrestricted Section 3 statement requires deriving
-    % positive bond dimensions from injectivity; see
-    % docs/paper-gaps/peps_injective_ft_section3_route.tex.
-    This is the edge-blocked form of the algebra isomorphism $X\mapsto Y$ in
-    \cite[Section~3]{Molnar2018NormalPEPS}:
-    % Formula: C_A(e,X;sigma)=C_B(e,Y;sigma) for the corresponding three-site
-    % blocked chains.  Ink-to-index: X and Y split the distinguished (1,2) bond;
-    % the periodic return closes the remaining virtual contraction, and the three
-    % upper legs are sigma_1,sigma_2,sigma_3.
-    % Boundary signature: both panels have (V,P)=(0,3).  Source verdict: exact
-    % reproduction of paper_normal.tex:255--274 and 565--580 in house style.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=4, boundary=periodic]
-            \tn[label pos=s, ports={90:physical:$\sigma_1$}]{A_1} &
-            \tn[skin=ring]{X} &
-            \tn[label pos=s, ports={90:physical:$\sigma_2$}]{A_2} &
-            \tn[label pos=s, ports={90:physical:$\sigma_3$}]{A_3}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire}, cols=4, boundary=periodic]
-            \tn[label pos=s, ports={90:physical:$\sigma_1$}]{B_1} &
-            \tn[skin=ring]{Y} &
-            \tn[label pos=s, ports={90:physical:$\sigma_2$}]{B_2} &
-            \tn[label pos=s, ports={90:physical:$\sigma_3$}]{B_3}
-        \end{tenkz}
-    \end{center}
-\end{lemma}
-\begin{proof}\leanok
-    For $X\in\MN{D_A(e)}$, realize the insertion of $X$ at the endpoints $u,v$ of $A$'s edge-blocked chain by physical operators $O_1,O_2$ (Lemma~\ref{thm:peps_edgeInsertedCoeff_endpointPhysicalRealization}). With open middle weights $C_{\mathrm{mid}}^A,C_{\mathrm{mid}}^B$, equality of PEPS states (Lemma~\ref{thm:peps_sameState_edgeBlockedCoeff_eq}) gives
-    \begin{align}
-        C_A(e,\sigma,X)
-         & =\sum_{\beta}O_1(B_u(\beta_u))_{\sigma_u}C_{\mathrm{mid}}^B(\sigma;\beta_{\mathrm{L}},\beta_{\mathrm{R}})(B_v(\beta_v))_{\sigma_v}
-        =\sum_{\beta}(B_u(\beta_u))_{\sigma_u}C_{\mathrm{mid}}^B(\sigma;\beta_{\mathrm{L}},\beta_{\mathrm{R}})O_2(B_v(\beta_v))_{\sigma_v}.
-        \notag
-    \end{align}
-    Lemma~\ref{thm:peps_physical_to_virtual_insertion} on $B$'s chain yields $Y=T(X)\in\MN{D_B(e)}$ with $C_A(e,\sigma,X)=C_B(e,\sigma,T(X))$. Linearity and two-endpoint realization give
-    \begin{align}
-        C_B(e,\sigma,T(X+X')) & =C_B(e,\sigma,T(X)+T(X')), &
-        C_B(e,\sigma,T(XX'))  & =C_B(e,\sigma,T(X)T(X')),  &
-        C_B(e,\sigma,T(1))    & =C_B(e,\sigma,1),
-        \notag
-    \end{align}
-    and $T(cX)=cT(X)$ by Lemma~\ref{thm:peps_edgeInsertedCoeff_injective}; exchanging $A$ and $B$ supplies $T^{-1}$.
-\end{proof}
-
+\begin{tntensors}
+    \tndeclare{Y,Z_e,\phi_{h_e}(X)}{matrix, red}
+\end{tntensors}
 \begin{lemma}[Matrix-algebra isomorphisms preserve size]%
     \label{thm:matrixAlgEquiv_fin_eq}
     \lean{Matrix.matrixAlgEquiv_fin_eq}
@@ -92,25 +27,13 @@
     \lean{TNLean.PEPS.edgeGaugeFromInsertionAlgebraIsomorphism}
     \leanok
     \uses{thm:matrixAlgEquiv_inner_of_fin}
-    In \cite[Section~3]{Molnar2018NormalPEPS}, if the edge insertion correspondence on $e$ is a $\C$-algebra isomorphism $\MN{D_A(e)}\simeq_{\mathrm{alg}}\MN{D_B(e)}$, then $h_e:D_A(e)=D_B(e)$ and there exists $Z_e\in\GL(D_B(e))$ such that, with the induced isomorphism $\phi_{h_e}:\MN{D_A(e)}\to\MN{D_B(e)}$, the correspondence takes the form
-    % Formula/source: Papers/1804.04964/paper_normal.tex, lines 254--279
-    % and 576--582, identifies the bond insertion map as an algebra
-    % isomorphism and writes its inner-conjugation form Y=ZXZ^{-1}.
-    $Y=Z_e\phi_{h_e}(X)Z_e^{-1}$.
+    In \cite[Section~3]{Molnar2018NormalPEPS}, if the edge insertion correspondence on $e$ is a $\C$-algebra isomorphism $\MN{D_A(e)}\simeq_{\mathrm{alg}}\MN{D_B(e)}$, then $h_e:D_A(e)=D_B(e)$ and there exists $Z_e\in\GL(D_B(e))$ such that, with the induced isomorphism $\phi_{h_e}:\MN{D_A(e)}\to\MN{D_B(e)}$, the correspondence $X\mapsto Y$ is
+    \begin{tnmath}
+        \[ \tn{ Y } = \tn{ Z_e & \phi_{h_e}(X) & Z_e^{-1} }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Apply Lemma~\ref{thm:matrixAlgEquiv_inner_of_fin} to the bond matrix algebras on $e$.
-\end{proof}
-
-\begin{lemma}[Per-edge gauge family from insertion algebra isomorphisms]%
-    \label{thm:peps_exists_edgeGaugeFamily}
-    \lean{TNLean.PEPS.exists_edgeGaugeFamily}
-    \leanok
-    \uses{thm:peps_edgeBlockedThreeSiteInjective,thm:peps_edgeBlockedInsertionAlgebraIsomorphism,thm:peps_edgeGaugeFromInsertionAlgebraIsomorphism}
-    Let $A$ and $B$ be vertex-injective PEPS tensors defining the same state with $D_A=D_B>0$. Then there exist $X_e\in\GL(D_A(e))$ and $\C$-algebra isomorphisms $\Phi_e:\MN{D_A(e)}\to\MN{D_B(e)}$ for every edge $e$ such that $C_A(e,\sigma,M)=C_B(e,\sigma,\Phi_e(M))$ and $\Phi_e(M)=\phi_{h_e}(X_eMX_e^{-1})$ for all $\sigma$ and $M$, where $\phi_{h_e}$ is induced by $h_e:D_A(e)=D_B(e)$.
-\end{lemma}
-\begin{proof}\leanok
-    Combine Lemma~\ref{thm:peps_edgeBlockedThreeSiteInjective}, Lemma~\ref{thm:peps_edgeBlockedInsertionAlgebraIsomorphism}, and Lemma~\ref{thm:peps_edgeGaugeFromInsertionAlgebraIsomorphism} on each edge $e$.
 \end{proof}
 
 % Specializations of the per-edge gauge to the translated interior edges of the

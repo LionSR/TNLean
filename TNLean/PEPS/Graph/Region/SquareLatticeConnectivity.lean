@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Hasse
+module
 
-import QICLean.ManyBody.Sites.Lattice.Square
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+
+public import QICLean.ManyBody.Sites.Lattice.Square
 
 /-!
 # Connectivity of finite rectangular square lattices
@@ -19,6 +21,8 @@ These are geometric facts about the rectangular lattice used in
 arXiv:1804.04964, Section 3, Theorem 3. They also supply the connectivity
 hypotheses for exact finite-graph PEPS constructions.
 -/
+
+@[expose] public section
 
 open ManyBody (SquareLatticeVertex squareLatticeGraph squareLatticeGraph_adj
   squareLatticeHorizontalNeighbor squareLatticeVerticalNeighbor)

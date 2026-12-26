@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
+module
+
+public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # A candidate two-label coefficient family
@@ -43,6 +47,8 @@ $\beta = 1/10$, which is the abstract instance formalized here.
   Theorem 4.14 and lines 995--1010 (the length-dependence question; the
   coefficient family is a project example)
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

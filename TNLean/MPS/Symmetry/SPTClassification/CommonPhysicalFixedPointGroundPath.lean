@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+module
+
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 
 /-!
 # Exact MPS ground states of the common-space bond interpolation
@@ -13,6 +19,8 @@ The bond dimension of the injective representative is the occupied endpoint
 summand at the endpoints and the full direct sum in the open interval.
 Source: arXiv:1010.3732, Section II.F.2, equation `eq:sym:omega-gamma`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -161,24 +169,17 @@ noncomputable def exactMPSGroundPath_commonPhysicalNormalizedBondInteraction
   nonzero γ _ N hN := mpv_rotatePhysical_isometry_ne_zero _
     (commonFixedPointInclusion_isometry _ _ _) _
     (mpv_weightedMatrixUnitInterpolation_ne_zero hD₀ hD₁ γ hN)
-  ground_line := by
-    intro γ _ N hN
-    have : NeZero N := ⟨by omega⟩
-    simp only [hP γ]
-    refine ⟨0, commonPhysicalNormalizedBondInteraction_zero_mem_spectrum
-      hD₀ hD₁ d₀ d₁ γ hN, ?_, ?_⟩
-    · intro z hz
-      have hpos : (ManyBody.Interaction.translationInvariant N
-          (commonPhysicalNormalizedBondInteraction D₀ D₁ d₀ d₁ γ)).hamiltonian.PosSemidef :=
-        ManyBody.Interaction.posSemidef_hamiltonian fun _ ↦
-          Matrix.LE.le.posSemidef (ManyBody.Interaction.translationInvariant_term_nonneg
-            (commonPhysicalNormalizedBondInteraction_isStarProjection hD₀ hD₁ d₀ d₁ γ).nonneg _)
-      have hznonneg : (0 : ℂ) ≤ z :=
-        (Matrix.posSemidef_iff_isHermitian_and_spectrum_nonneg.mp hpos).2 hz
-      simpa only [RCLike.re_eq_complex_re] using (RCLike.nonneg_iff.mp hznonneg).1
-    · simpa only [Complex.ofReal_zero,
-        zero_smul, sub_zero, WithLp.coe_symm_linearEquiv] using
-        commonPhysicalNormalizedBondInteraction_groundSpace_eq_span_mpv hD₀ hD₁ d₀ d₁ γ hN
+  ground_line γ _ := by
+    rw [hP γ]
+    exact IsUniqueGroundLine.of_posSemidef
+      (Matrix.nonneg_iff_posSemidef.mp
+        (commonPhysicalNormalizedBondInteraction_isStarProjection hD₀ hD₁ d₀ d₁ γ).nonneg) _
+      (fun _ hN ↦ commonPhysicalNormalizedBondInteraction_groundSpace_eq_span_mpv
+        hD₀ hD₁ d₀ d₁ γ hN)
+      fun N hN h0 ↦ mpv_rotatePhysical_isometry_ne_zero _
+        (commonFixedPointInclusion_isometry _ _ _) _
+        (mpv_weightedMatrixUnitInterpolation_ne_zero hD₀ hD₁ γ (by omega : 0 < N))
+        (congrArg WithLp.ofLp h0)
 
 /-- The symmetric common-space normalized bond path carries its explicit
 continuous exact MPS ground-state realization. Source: arXiv:1010.3732,

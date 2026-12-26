@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausGauge
+module
+
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.Definitions
+public import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 
 /-!
 # Literal CPSV canonical forms under positive physical blocking
@@ -41,6 +46,8 @@ letterwise reconstruction, not only equality of closed-chain coefficients.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Section 2.3,
   lines 214--245 and eq. `II_CF1`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

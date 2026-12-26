@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
+import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
 # The four-block plaquette term in the clockwise quantum double
@@ -18,6 +21,8 @@ invariance under the incident coherent top-bond action and shows that it
 fixes the actual four-tensor contraction. It does not identify a periodic
 ground space with a single trivial-holonomy contraction.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

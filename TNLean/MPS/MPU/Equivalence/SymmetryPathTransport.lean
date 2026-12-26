@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Equivalence.Equivalence
+module
+
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
-import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # Physical left actions on symmetry-preserving MPU paths
@@ -26,12 +28,14 @@ dimension, and the endpoints may have different bond dimensions.
 strict equivalence, before and after common positive blocking, without
 adjoining identity ancillas. The source definition of equivalence under a
 symmetry also permits identity ancillas (arXiv:1703.09188, Definition
-`def:equivalent-symmetry`, lines 1356--1366), and transporting the symmetry
-action to the enlarged physical dimension is not determined by the source.
+`def:equivalent-symmetry`, lines 1356--1366); on an ancilla the retained matrix
+acts as `Q ⊗ I`, which is `EquivalentUnderPhysicalMatrixSymmetry`.
 See `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`.
 
 Source: arXiv:1703.09188, Lemma `lemma:sym-trafo-swap`, lines 2065--2085.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

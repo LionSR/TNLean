@@ -3,15 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
 import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
-import Mathlib.Analysis.CStarAlgebra.Spectrum
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
 import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
 import TNLean.MPS.MPU.QuasiLocal.FiniteChainAdjoint
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance
-import TNLean.QCA.Automorphism.IsQCA
 
 /-!
 # The actual quasi-local QCA of a matrix product unitary
@@ -44,6 +43,8 @@ It also contains the following results.
   canonical-form-II MPU.
 -/
 
+@[expose] public section
+
 section CanonicalQuasiLocalAction
 
 /-!
@@ -66,6 +67,8 @@ bare-MPU statement through the existing reduced representative; see
 -/
 
 namespace SpinChain
+
+open SpinSystem
 
 /-- Two isometries of the quasi-local algebra which agree on local observables are equal. -/
 private theorem eq_of_isometry_of_eq_on_local {d : ℕ} [NeZero d]
@@ -123,7 +126,7 @@ private theorem leftInverse_of_finiteChainConjugation
       hV l hl T K b N hN hK hKbuffer B
     have hmatrix : localInclusion hK B =
         finiteChainConjugation hU hN b (localInclusion hΛ A) := by
-      apply quasiLocalObservable_injective (Fin d) (finiteChainRegion b N)
+      apply quasiLocalObservable_injective (fun _ ↦ Fin d) (finiteChainRegion b N)
       rw [quasiLocalObservable_localInclusion, hB]
       exact hUeval
     rw [← hB, hVeval, hmatrix, hfinite, quasiLocalObservable_localInclusion]
@@ -220,6 +223,8 @@ section
 
 namespace SpinChain
 
+open SpinSystem
+
 /-- Every MPU with positive physical dimension induces an actual QCA
 with the source radius and original-site finite-chain formula. Bond
 positivity is derived from the MPU property. The reduced representative
@@ -252,7 +257,7 @@ theorem exists_isQCA_of_isMPU {d D : ℕ} [NeZero d] {U : MPOTensor d D}
     omega
   refine ⟨ω, hQCA, hprop.mono hneighbourhood, ?_⟩
   intro Λ b N hN hΛ hbuffer A
-  have hbufferRed := (regionSumset_mono_right Λ hneighbourhood).trans hbuffer
+  have hbufferRed := (Finset.add_subset_add_left hneighbourhood).trans hbuffer
   have h := heval Λ b N hN hΛ hbufferRed A
   have hmatrix : finiteChainMPOMatrix Ured N b = finiteChainMPOMatrix U N b := by
     unfold finiteChainMPOMatrix
@@ -266,10 +271,6 @@ Source: arXiv:1703.09188, eq:appendix-1, lines 2292--2306. -/
 noncomputable def mpuQuasiLocalEquiv {d D : ℕ} [NeZero d] {U : MPOTensor d D}
     (hU : MPOTensor.IsMPU U) : QuasiLocalAlgebra (Fin d) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (Fin d) :=
   Classical.choose (exists_isQCA_of_isMPU hU)
-
-private theorem isometry_mpuQuasiLocalEquiv {d D : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : MPOTensor.IsMPU U) : Isometry (mpuQuasiLocalEquiv hU) :=
-  StarAlgEquiv.isometry (mpuQuasiLocalEquiv hU)
 
 /-- The constructed quasi-local MPU action is a QCA, with covariance
 and finite propagation derived from the actual tensor.
@@ -332,7 +333,7 @@ theorem mpuQuasiLocalEquiv_apply_eq_bufferedMPUQuasiLocalAction
       exact hbuffer x (Finset.mem_union_left Γ hx)
     exact (mpuQuasiLocalEquiv_finiteChainConjugation hU Λ b N hN hΛ hfull A).trans
       (bufferedMPUQuasiLocalAction_finiteChainConjugation hU k hk S Λ b N hN hΛ hb A).symm
-  exact eq_of_isometry_of_eq_on_local (isometry_mpuQuasiLocalEquiv hU)
+  exact eq_of_isometry_of_eq_on_local (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hU))
     (bufferedMPUQuasiLocalAction_isometry hU k hk S) hlocal X
 
 end SpinChain
@@ -342,6 +343,8 @@ end
 section
 
 namespace SpinChain
+
+open SpinSystem
 
 /-- Equality of the actual positive-length periodic MPO family implies
 equality of the actual induced quasi-local automorphisms. No source
@@ -377,8 +380,8 @@ theorem mpuQuasiLocalEquiv_eq_of_mpo_eq
     simp only [finiteChainConjugation_apply, hmatrix]
   apply DFunLike.ext
   intro X
-  exact eq_of_isometry_of_eq_on_local (isometry_mpuQuasiLocalEquiv hU)
-    (isometry_mpuQuasiLocalEquiv hV) hlocal X
+  exact eq_of_isometry_of_eq_on_local (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hU))
+    (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hV)) hlocal X
 
 /-- Any supplied standard form of a positive block gives the actual named
 MPU automorphism, as an equality of star-algebra equivalences.

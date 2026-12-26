@@ -3,9 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
 import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPartition
 
 /-!
 # Fusion and action multiplicities from arbitrary-boundary tensors
@@ -26,6 +38,8 @@ All coefficient identities concern the original unblocked tensors.
   `fusiontensors`, `eq:compatible`, `fusiontensors2`, Appendix A,
   and the multiplicity equations at lines 564--568.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -115,16 +129,18 @@ theorem isMPOSymmetricFamily_of_biorthogonalDecompositions
 /-- State-block separation turns the periodic fusion and action expansions
 into the NIM relation for the specified natural coefficients. The positive
 independent length is derived from the source block assumptions. -/
-theorem isNIMRep_of_periodic_expansions_of_isInjective
+theorem isNIMRep_of_periodic_expansions_of_isNormal
     (hfus : IsMPOFusionAlgebra O N)
     (hact : IsMPOSymmetricFamily O A (fun a x y ↦ (M a x y : ℂ)))
-    (hInj : ∀ x, Kraus.IsInjective (A x)) (hD : ∀ x, 0 < D x)
+    (hNormal : ∀ x, Kraus.IsNormal (A x)) (hD : ∀ x, 0 < D x)
     (hne : MPSTensor.BlocksNotGaugePhaseEquiv A) : IsNIMRep N M := by
-  obtain ⟨L, hL, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInj hD hne
+  obtain ⟨L, -, hSpan⟩ :=
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNormal hD hne
   intro a b x y
-  have he := sum_fusion_mul_eq_sum_mul_of_isMPOSymmetricFamily hfus hact hL
-    (hSpan.linearIndependent_mpv hD) a b x y
+  have he := sum_fusion_mul_eq_sum_mul_of_isMPOSymmetricFamily hfus hact
+    (fun x ↦ .of_isNormal (hNormal x) (hD x))
+    (MPSTensor.pairwise_not_isGaugeRelated_of_linearIndependent (hSpan.linearIndependent_mpv hD))
+    a b x y
   exact_mod_cast he
 
 /-- A simultaneous span on the pair alphabet gives linear
@@ -167,14 +183,14 @@ theorem IsMPOFusionAlgebra.associative_of_linearIndependent
 
 /-- The source block assumptions derive the separating positive length used
 to read fusion associativity from physical matrix associativity. -/
-theorem IsMPOFusionAlgebra.associative_of_isInjective
+theorem IsMPOFusionAlgebra.associative_of_isNormal
     (hfus : IsMPOFusionAlgebra O N)
-    (hInj : ∀ a, Kraus.IsInjective (O a)) (hχ : ∀ a, 0 < χ a)
+    (hNormal : ∀ a, Kraus.IsNormal (O a)) (hχ : ∀ a, 0 < χ a)
     (hne : MPSTensor.BlocksNotGaugePhaseEquiv O)
     (a b c q : Fin r) :
     ∑ e, N a b e * N e c q = ∑ f, N b c f * N a f q := by
-  obtain ⟨L, hL, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective
-    hInj hχ hne
+  obtain ⟨L, hL, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal
+    hNormal hχ hne
   exact hfus.associative_of_linearIndependent hL
     (linearIndependent_mpo_of_wordTupleSpanTop hSpan hχ) a b c q
 
@@ -190,9 +206,9 @@ theorem IsBoundaryClosed.exists_isNIMRep_of_isBoundaryCompatible
     (O : ∀ a, MPOTensor d (χ a)) (A : ∀ x, MPSTensor d (D x))
     (hOp : T = MPTensor.toTensorFromBlocks (fun _ ↦ 1) O)
     (hState : B = MPTensor.toTensorFromBlocks (fun _ ↦ 1) A)
-    (hInjOp : ∀ a, Kraus.IsInjective (O a)) (hχ : ∀ a, 0 < χ a)
+    (hNormalOp : ∀ a, Kraus.IsNormal (O a)) (hχ : ∀ a, 0 < χ a)
     (hneOp : MPSTensor.BlocksNotGaugePhaseEquiv O)
-    (hInjState : ∀ x, Kraus.IsInjective (A x)) (hD : ∀ x, 0 < D x)
+    (hNormalState : ∀ x, Kraus.IsNormal (A x)) (hD : ∀ x, 0 < D x)
     (hneState : MPSTensor.BlocksNotGaugePhaseEquiv A) :
     ∃ (N : Fin r → Fin r → Fin r → ℕ) (M : Fin r → Fin s → Fin s → ℕ),
       IsMPOFusionAlgebra O N ∧
@@ -200,15 +216,15 @@ theorem IsBoundaryClosed.exists_isNIMRep_of_isBoundaryCompatible
       ∀ a b c q, ∑ e, N a b e * N e c q = ∑ f, N b c f * N a f q := by
   classical
   choose N VF WF hF using
-    fun a b ↦ hT.exists_blockFusionDecomposition_of_isInjective
-      O hOp hInjOp hχ hneOp a b
+    fun a b ↦ hT.exists_blockFusionDecomposition_of_isNormal
+      O hOp hNormalOp hχ hneOp a b
   choose M VA WA hA using
-    fun a x ↦ hB.exists_blockActionDecomposition_of_isInjective
-      O A hOp hState hInjState hD hneState a x
+    fun a x ↦ hB.exists_blockActionDecomposition_of_isNormal
+      O A hOp hState hNormalState hD hneState a x
   have hfus := isMPOFusionAlgebra_of_biorthogonalDecompositions VF WF hF
   have hact := isMPOSymmetricFamily_of_biorthogonalDecompositions VA WA hA
   exact ⟨N, M, hfus, hact,
-    isNIMRep_of_periodic_expansions_of_isInjective hfus hact hInjState hD hneState,
-    hfus.associative_of_isInjective hInjOp hχ hneOp⟩
+    isNIMRep_of_periodic_expansions_of_isNormal hfus hact hNormalState hD hneState,
+    hfus.associative_of_isNormal hNormalOp hχ hneOp⟩
 
 end MPOTensor

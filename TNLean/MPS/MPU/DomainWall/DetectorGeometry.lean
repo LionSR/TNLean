@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.DomainWall.TruncatedWallCreation
+module
+
+public import TNLean.MPS.MPU.DomainWall.TruncatedWallCreation
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Line-2108 detector geometry, list slices, and intermediate states
@@ -16,6 +20,8 @@ operators (`correctedForwardOp`, `correctedUndoOp`), non-dependent list-slice op
 `undoFinalState`) used to prove the unconditional line-2108 anomaly detection theorem in
 `FiniteGroupDetectorCorrected`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix BigOperators
@@ -300,18 +306,6 @@ noncomputable def wordSlice {D' : ℕ} (B : MPSTensor d D')
     (w : List (Fin d)) (pos len : ℕ) : Matrix (Fin D') (Fin D') ℂ :=
   Kraus.evalWord B ((w.drop pos).take len)
 
-theorem ofFn_fin_snoc {K : ℕ} (μ : Fin K → Fin d) (b : Fin d) :
-    List.ofFn (Fin.snoc μ b) = List.ofFn μ ++ [b] := by
-  refine List.ext_getElem (by simp) fun idx hidx _ ↦ ?_
-  simp only [List.length_ofFn] at hidx
-  by_cases hlt : idx < K
-  · rw [List.getElem_ofFn, List.getElem_append_left (by simp [hlt]), List.getElem_ofFn]
-    simpa [Fin.castSucc] using Fin.snoc_castSucc (α := fun _ ↦ Fin d) b μ ⟨idx, hlt⟩
-  · have heq : idx = K := by omega
-    subst heq
-    rw [List.getElem_ofFn, List.getElem_append_right (by simp)]
-    simpa [Fin.last] using Fin.snoc_last (α := fun _ ↦ Fin d) b μ
-
 theorem wordSlice_add {D' : ℕ} (B : MPSTensor d D') (w : List (Fin d)) (pos a b : ℕ) :
     wordSlice B w pos (a + b) = wordSlice B w pos a * wordSlice B w (pos + a) b := by
   simp only [wordSlice, ← Kraus.evalWord_append]
@@ -391,7 +385,7 @@ theorem sliceFn_snoc_mid_of_eq (hd : 0 < d) {K : ℕ}
     {pos : ℕ} (hpos : pos = u.length) :
     sliceFn hd (K + 1) (u ++ List.ofFn μ ++ [b] ++ v) pos = Fin.snoc μ b := by
   have heq : u ++ List.ofFn μ ++ [b] ++ v = u ++ List.ofFn (Fin.snoc μ b) ++ v := by
-    rw [ofFn_fin_snoc]
+    rw [List.ofFn_snoc]
     simp [List.append_assoc]
   rw [heq]
   exact sliceFn_mid_ofFn_of_eq hd u (Fin.snoc μ b) v hpos

@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.Chain.BlockTensor
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.Chain.Defs
 
 /-!
 # Periodic chains with bond dimensions at most `D`
@@ -30,6 +30,8 @@ for matrix product states "with bond dimension at most `D`".
 
 * arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS".
 -/
+
+@[expose] public section
 
 open MPTensor
 

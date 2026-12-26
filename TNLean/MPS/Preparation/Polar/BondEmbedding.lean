@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.BlockSum
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Embedding virtual bonds in a common space
@@ -18,6 +20,8 @@ These identities are shared by the direct-sum and varying-bond constructions.
 * arXiv:2307.01696, Supplemental Material, eqs. (S2) and (S7), and the paragraph
   "Inhomogeneous short-range correlated MPS".
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker

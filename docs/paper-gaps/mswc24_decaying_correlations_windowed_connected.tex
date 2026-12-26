@@ -216,39 +216,20 @@ consecutive values of $a\,e^{it\theta}+\bar a\,e^{-it\theta}$ one has modulus
 at least a fixed $c_0>0$. The statement uses Hermitian observables because
 the proof of Theorem~1 below controls variances of Hermitian operators; for
 such observables the window is necessary, by the example
-(\ref{eq:mswc24_decaying_correlations_example}). The connected correlator
-makes the bound independent of the one-point functions; it does not correct
-the source, whose choice
-(\ref{eq:mswc24_decaying_correlations_source_choice}) makes them vanish
-exactly. For injective $A$ and $L=1$ the hypotheses are those of the source.\footnote{Formal declaration:
+(\ref{eq:mswc24_decaying_correlations_example}). For injective $A$ and $L=1$ the hypotheses are those of the source.\footnote{Formal declaration:
     \leanid{MPSTensor.exists_decayingCorrelations} in
     \doclink{TNLean/MPS/Preparation/Correlations/DecayingCorrelationBound}.}
 
-\section{Verdict}
-The printed Lemma~2 is false as printed: the qubit tensor above is injective
-and nondegenerate, satisfies the source's hypotheses, and violates the printed
-inequality at every odd $s$. More generally the inequality fails as a real
-inequality when $\lambda_2$ is not real or is negative, and fails for Hermitian
-observables in general. The repair is nevertheless local: the modulus form (\ref{eq:mswc24_decaying_correlations_modulus}) holds
-for the source's own observables, and the source's Theorem~1 is true. The
-formal statement (\ref{eq:mswc24_decaying_correlations_corrected}) is the
-Hermitian variant; its proof is the source's spectral argument together with
-the Vandermonde bound, and it suffices for Theorem~1: that proof needs one
-separation $s'$ of order $T_N+L$ for each $N$, and moving $s'$ by at most
-$K-1\le1$ sites preserves $s'=o(\log N)$ and $N\ge3s'$.
-
-The proof of Theorem~1 in the blueprint replaces the source's product-fidelity
-step by the concentration of averages of translated observables. Tracking its
-constants, a state prepared in depth $T$ with overlap at least $\eta$ with
-$\phi_N$ requires
-\begin{align}
-    T
-     & \ge\frac\xi4\bigl(\ln N-\ln\ln N\bigr)-\xi\ln\frac1\eta-C_A,
-    \label{eq:mswc24_decaying_correlations_depth_constant}
-\end{align}
-with $C_A$ depending only on $A$. The same constant $\xi/4$ is implicit in the
-source's final inequality, which compares $N/\ln N$ with a multiple of
-$e^{4T/\xi}$; only its explicit statement is new.
+The statement suffices for Theorem~1: that proof needs one separation $s'$ of
+order $T_N+L$ for each $N$, and moving $s'$ by at most one site preserves
+$s'=o(\log N)$ and $N\ge3s'$. The modulus form
+(\ref{eq:mswc24_decaying_correlations_modulus}) for the source's own pair and
+the two example tensors above are not formalized.
+Theorem~1 itself is formalized.\footnote{Formal declaration:
+    \leanid{MPSTensor.eventually_one_half_lt_infidelity_of_isNormalTensor} in
+    \doclink{TNLean/MPS/Preparation/Normal/DepthLowerBound}.}
+The constant $\xi/4$ in its depth bound is discussed in
+\path{docs/paper-gaps/mswc24_depth_lower_bound_constant.tex}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

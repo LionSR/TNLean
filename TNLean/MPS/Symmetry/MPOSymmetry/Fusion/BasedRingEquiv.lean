@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRing
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRing
 
 /-!
 # Universal property and representation equivalences of integer fusion rings
@@ -30,6 +32,8 @@ This universal property yields canonical equivalences:
 * `MPOTensor.FusionRing.regularHom`: the faithful regular representation of `F.Carrier` into
   `Matrix ι ι ℤ`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -86,12 +90,12 @@ theorem sum_apply {α : Type*} (F : FusionRing ι) (s : Finset α) (f : α → F
 @[simp]
 theorem basis_apply (F : FusionRing ι) (a b : ι) :
     F.basis a b = if a = b then 1 else 0 :=
-  Finsupp.single_apply
+  Finsupp.single_apply.trans (if_congr eq_comm rfl rfl)
 
 @[simp]
 theorem one_apply (F : FusionRing ι) (a : ι) :
     (1 : F.Carrier) a = if F.unit = a then 1 else 0 :=
-  Finsupp.single_apply
+  Finsupp.single_apply.trans (if_congr eq_comm rfl rfl)
 
 /-- Multiplication of distinguished basis elements reproduces the fusion structure constants. -/
 theorem basis_mul (F : FusionRing ι) (a b : ι) :

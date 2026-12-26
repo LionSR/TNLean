@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
-import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
 
 /-!
 # Spectator-indexed boundary maps for overlapping MPS windows
@@ -72,6 +73,8 @@ both C3 subspaces as boundary-map ranges in this common ambient space.
 * B. Nachtergaele, arXiv:cond-mat/9410110, eqs. (2.4)--(2.5), Theorem 3,
   and Section 6.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

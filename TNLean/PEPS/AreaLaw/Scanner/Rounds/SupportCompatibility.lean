@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TerminalSplits
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.SupportClassification
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
 
 /-!
 # Actual charge supports satisfy finite-tree transport compatibility
@@ -29,6 +31,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `06-transport.tex`, lines 336–352, and `08-scanner.tex`, Lemma 9.1(1),
 at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 
@@ -102,20 +106,34 @@ theorem IsTerminalSplit.augmented {K : ℕ} {σ : Fin K → PhysicalPartition V}
 
 namespace CollarScan
 
+omit [Fintype I] [LinearOrder I] in
+/-- A designated support embedded in the physical factors is compatible with the
+augmented partitions of a status: it lies in one part of a band, or it is split
+there and lies in one part of each other band. -/
+private theorem augmented_support_compatible
+    {Λ T : Finset (ℤ × ℤ)} {hT : T.Nonempty} {S : CollarScan ↥Λ I} {t L : ℕ}
+    (hS : S.PrefixGeometry hT L) (ht : t ≤ S.n * S.m)
+    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
+      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
+    {offset : Fin S.K → Fin S.m} {σ : Fin S.K → PhysicalPartition ↥Λ}
+    (hσ : ∀ g, S.IsBandStatus g (offset g) t (σ g)) (i : I) (g : Fin S.K) :
+    let B := (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).map
+      ⟨Sum.inl, Sum.inl_injective⟩
+    (augmentedPartition (σ g)).Contains B ∨
+      (((augmentedPartition (σ g)).SplitsToP B ∨ (augmentedPartition (σ g)).SplitsToF B) ∧
+        ∀ g' ≠ g, (augmentedPartition (σ g')).Contains B) :=
+  (designatedSupport_classification_planeDomainGraph hS ht hclear hσ g i).imp
+    (augmentedPartition_contains_of_constant _ _) fun ⟨_, hs⟩ ↦ hs.augmented
+
 /-- Every terminal support of an actual charge round satisfies the transport
 compatibility condition. The only support identification is its physical
 embedding; compatibility is derived from the source geometric margins. -/
 theorem chargeTransportData_supportCompatible_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ}
+    {Λ T : Finset (ℤ × ℤ)} {hT : T.Nonempty}
+    (S : CollarScan ↥Λ I) {k L : ℕ} (hS : S.PrefixGeometry hT L)
     (histTree : Matrix.MeanTree (History S.K S.m S.M k))
     (choiceTree : History S.K S.m S.M k → Matrix.MeanTree (ChargeChoices S.K S.M))
-    (hn : 0 < S.n) (hk : k + 1 ≤ S.n * S.m)
-    (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+    (hk : k + 1 ≤ S.n * S.m)
     (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
       ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
     (n : ↥Λ ⊕ Bool → ℕ) (E : EnergyTerms (↥Λ ⊕ Bool) n I)
@@ -123,51 +141,18 @@ theorem chargeTransportData_supportCompatible_planeDomainGraph
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).map
         ⟨Sum.inl, Sum.inl_injective⟩) :
     (S.chargeTransportData histTree choiceTree).SupportCompatible E := by
-  rintro ⟨h, c⟩ i g
-  simp only [hsupport]
-  cases c with
-  | none =>
-    change (augmentedPartition (S.oldChargeState h g)).Contains _ ∨ _
-    rcases old_designatedSupport_classification_planeDomainGraph hT S hgraph hdepth h
-      hn hk hr hDpos hD hL hrows hclear g i with hc | ⟨side, hs⟩
-    · exact Or.inl (augmentedPartition_contains_of_constant _ _ hc)
-    · exact Or.inr hs.augmented
-  | some c =>
-    simp only [TransportData.leafPart, chargeTransportData_new]
-    rcases state_designatedSupport_classification_planeDomainGraph hT S hgraph hdepth
-      (extendHistory h c) hn hk hr hDpos hD hL hrows hclear g i with hc | ⟨side, hs⟩
-    · exact Or.inl (augmentedPartition_contains_of_constant _ _ hc)
-    · exact Or.inr hs.augmented
-
-end CollarScan
-end TNLean.PEPS.AreaLaw.Scan
-
-end
-
-section
-
-open ManyBody (ambientDilation planeDomainGraph ambientDepth supDist)
-
-namespace TNLean.PEPS.AreaLaw.Scan
-
-open TensorPower.ReplicaTransport
-
-variable {I : Type*} [Fintype I] [LinearOrder I]
-
-namespace CollarScan
+  intro j i g
+  obtain ⟨_, σ, hσ, hj⟩ := S.chargeTransportData_leaf_status histTree choiceTree j
+  simp only [hsupport, hj]
+  exact augmented_support_compatible hS hk hclear hσ i g
 
 /-- Both endpoints of an actual fill satisfy designated-support compatibility,
 derived from the geometric scanner hypotheses rather than supplied as a premise. -/
 theorem fillTransportData_supportCompatible_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ}
+    {Λ T : Finset (ℤ × ℤ)} {hT : T.Nonempty}
+    (S : CollarScan ↥Λ I) {k L : ℕ} (hS : S.PrefixGeometry hT L)
     (histTree : Matrix.MeanTree (History S.K S.m S.M k))
-    (hn : 0 < S.n) (hk : k + 1 ≤ S.n * S.m)
-    (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+    (hk : k + 1 ≤ S.n * S.m)
     (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
       ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
     (n : ↥Λ ⊕ Bool → ℕ) (E : EnergyTerms (↥Λ ⊕ Bool) n I)
@@ -175,21 +160,10 @@ theorem fillTransportData_supportCompatible_planeDomainGraph
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).map
         ⟨Sum.inl, Sum.inl_injective⟩) :
     (S.fillTransportData histTree).SupportCompatible E := by
-  rintro ⟨h, c⟩ i g
-  simp only [hsupport]
-  cases c with
-  | none =>
-    change (augmentedPartition (S.state h g)).Contains _ ∨ _
-    rcases state_designatedSupport_classification_planeDomainGraph hT S hgraph hdepth h
-      hn (Nat.le_of_succ_le hk) hr hDpos hD hL hrows hclear g i with hc | ⟨side, hs⟩
-    · exact Or.inl (augmentedPartition_contains_of_constant _ _ hc)
-    · exact Or.inr hs.augmented
-  | some c =>
-    simp only [TransportData.leafPart, fillTransportData_new]
-    rcases old_designatedSupport_classification_planeDomainGraph hT S hgraph hdepth h
-      hn hk hr hDpos hD hL hrows hclear g i with hc | ⟨side, hs⟩
-    · exact Or.inl (augmentedPartition_contains_of_constant _ _ hc)
-    · exact Or.inr hs.augmented
+  intro j i g
+  obtain ⟨_, ht, _, σ, hσ, hj⟩ := S.fillTransportData_leaf_status histTree j
+  simp only [hsupport, hj]
+  exact augmented_support_compatible hS (ht.trans hk) hclear hσ i g
 
 end CollarScan
 end TNLean.PEPS.AreaLaw.Scan

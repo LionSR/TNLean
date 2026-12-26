@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Fin
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Blocks of prescribed lengths on a ring
@@ -32,6 +33,8 @@ description.
 * `MPSPreparation.prod_ofFn_blockSite` — an ordered product along the ring is the ordered
   product of the ordered products along the blocks.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -91,13 +94,15 @@ theorem blockOffset_const (q : ℕ) {n : ℕ} (h : n ≤ M) :
 
 variable {ℓ : Fin M → ℕ}
 
+/-- The block `k` ends inside the chain. -/
+theorem blockOffset_add_le (hN : ∑ k, ℓ k = N) (k : Fin M) :
+    blockOffset ℓ k.val + ℓ k ≤ N := by
+  have h := blockOffset_mono ℓ k.isLt
+  rwa [blockOffset_of_le ℓ le_rfl, hN, blockOffset_succ ℓ k] at h
+
 theorem blockOffset_add_lt (hN : ∑ k, ℓ k = N) (k : Fin M) (j : Fin (ℓ k)) :
-    blockOffset ℓ k.val + j.val < N := by
-  have h1 := blockOffset_succ ℓ k
-  have h2 := blockOffset_mono ℓ (show k.val + 1 ≤ M from k.isLt)
-  rw [blockOffset_of_le ℓ le_rfl, hN] at h2
-  have := j.isLt
-  omega
+    blockOffset ℓ k.val + j.val < N :=
+  (Nat.add_lt_add_left j.isLt _).trans_le (blockOffset_add_le hN k)
 
 /-- The site `j` of the block `k`, that is `∑_{i < k} ℓ i + j`. -/
 def blockSite (hN : ∑ k, ℓ k = N) (k : Fin M) (j : Fin (ℓ k)) : Fin N :=

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Square
-import Mathlib.Combinatorics.Quiver.Symmetric
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Square
+public import Mathlib.Combinatorics.Quiver.Symmetric
 import Mathlib.Tactic.Abel
 
 /-!
@@ -34,6 +36,8 @@ Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807v3, Definition
 Lemma 6.14, and Theorem 6.15, local source lines 2166–2267 (bulk open-boundary
 geometry).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+module
+
+public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # The unnormalized structural Strong-RFP relation
@@ -41,6 +47,8 @@ not the trace-preserving-CP-map predicate `MPOTensor.IsRFPViaTS` of Definition
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Appendix D,
   lines 2109--2116, figure `APPE_Fig2.png` (paper label `Strong-RFP`).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

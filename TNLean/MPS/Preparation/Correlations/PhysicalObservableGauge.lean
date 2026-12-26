@@ -3,11 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+module
+
+public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+public import TNLean.MPS.CanonicalForm.Definitions
 import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
 import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationDecay
 import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationJordan
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import QICLean.Channel.KrausMap.KrausMap
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 
 /-!
 # Physical correlations with left and right fixed matrices
@@ -43,6 +51,8 @@ factors. The decay bound uses a strictly larger rate without assuming diagonaliz
 Jordan expansions retain polynomial weights and finite zero-eigenvalue transients; see
 `docs/paper-gaps/cpgsv21_correlator_diagonalizable_expansion.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -297,10 +307,8 @@ theorem _root_.MPTensor.IsNormalTensor.exists_physicalLeftRightCorrelation_decay
   obtain ⟨B, ρB, ℓ, ρ, -, hNormalB, hTP, hρB, hFix, hTr,
     hℓ, hρ, hLeft, hRight, hPair, hCorr⟩ := hNormal.exists_physicalCorrelation_normalGauge
   obtain ⟨rate, hRate, hRate1, hBound⟩ :=
-    exists_rate_physicalConnectedCorrelator_le_geometric hNormalB hTP hρB.posSemidef hTr hFix
-  have hRate0 : 0 < rate := by
-    have h : (0 : ℝ≥0∞) < (rate : ℝ≥0∞) := lt_of_le_of_lt bot_le hRate
-    exact_mod_cast h
+    exists_rate_physicalConnectedCorrelator_le_geometric hNormalB hTP hTr hFix
+  have hRate0 : 0 < rate := ENNReal.coe_pos.mp (lt_of_le_of_lt bot_le hRate)
   refine ⟨ℓ, ρ, hℓ, hρ, hLeft, hRight, hPair, rate, hRate0, hRate1, ?_⟩
   intro L₁ L₂ X Y
   obtain ⟨C, hC, hCn⟩ := hBound L₁ L₂ X Y
@@ -335,19 +343,10 @@ private theorem transfer_eigenvalue_of_complement_ne_zero {d D : ℕ}
     (hEig : Module.End.HasEigenvalue (Kraus.mapLM A - fixedPointProj ρ htr) μ) :
     Module.End.HasEigenvalue (Kraus.mapLM A) μ := by
   obtain ⟨v, hv⟩ := hEig.exists_hasEigenvector
-  have hEv := Module.End.mem_eigenspace_iff.mp hv.1
-  have hPtr : Matrix.trace (fixedPointProj ρ htr v) = Matrix.trace v := by
-    change Matrix.trace ((Matrix.trace v / Matrix.trace ρ) • ρ) = Matrix.trace v
-    rw [Matrix.trace_smul, smul_eq_mul, div_mul_cancel₀ _ htr]
-  have ht := congrArg Matrix.trace hEv
-  rw [LinearMap.sub_apply, Matrix.trace_sub,
-    Kraus.isTracePreservingMap_mapLM_of_isTP A hTP v, hPtr, sub_self,
-    Matrix.trace_smul, smul_eq_mul] at ht
-  have hvtr : Matrix.trace v = 0 := (mul_eq_zero.mp ht.symm).resolve_left hμ
-  have hAev : Kraus.mapLM A v = μ • v := by
-    change Kraus.mapLM A v - (Matrix.trace v / Matrix.trace ρ) • ρ = μ • v at hEv
-    simpa only [hvtr, zero_div, zero_smul, sub_zero] using hEv
-  exact hasEigenvalue_of_eigenvector_eq _ μ v hAev hv.2
+  exact hasEigenvalue_of_eigenvector_eq _ μ v
+    (trace_eq_zero_and_eq_smul_of_sub_fixedPointProj_eq_smul
+      (Kraus.isTracePreservingMap_mapLM_of_isTP A hTP) htr hμ
+      (Module.End.mem_eigenspace_iff.mp hv.1)).2 hv.2
 
 /-- In trace-preserving gauge, a normal tensor has an all-separation physical
 Jordan expansion whose nonzero frequencies are genuine subleading transfer
@@ -388,11 +387,8 @@ theorem physicalConnectedCorrelator_exists_normal_jordan_expansion {d D : ℕ}
         (Kraus.isChannel_mapLM A hTP)
         (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hNormal.no_invariant_proj)
         ρ hFix hρ0 htr hNormal.primitive_transfer μ (hs μ hμ)⟩
-  · intro n hn
-    apply ht n
-    have hk : T.maxGenEigenspaceIndex 0 ≤ D ^ 2 := by
-      simpa [Module.finrank_matrix, pow_two] using T.maxUnifEigenspaceIndex_le_finrank 0
-    exact hk.trans hn
+  · refine fun n hn => ht n (le_trans ?_ hn)
+    simpa [Module.finrank_matrix, pow_two] using T.maxUnifEigenspaceIndex_le_finrank 0
 
 /-- Every normal tensor with leading transfer eigenvalue one admits positive
 normalized left/right fixed matrices
@@ -432,12 +428,10 @@ theorem _root_.MPTensor.IsNormalTensor.exists_physicalLeftRightCorrelation_jorda
     physicalConnectedCorrelator_exists_normal_jordan_expansion
       hNormalB hTP hTr hFix L₁ L₂ X Y
   refine ⟨s, p, t, hs0, ?_, hp, ht, ?_⟩
-  · intro μ hμ
-    exact ⟨(hasEigenvalue_transferMap_iff_of_gaugeEquiv hG μ).mpr (hs μ hμ).1,
+  · exact fun μ hμ => ⟨(hasEigenvalue_transferMap_iff_of_gaugeEquiv hG μ).mpr (hs μ hμ).1,
       (hs μ hμ).2⟩
   · intro n
-    rw [hCorr, physicalLeftRightConnectedCorrelator_one B ρB hTr hTP hFix]
-    exact hsum n
+    rw [hCorr, physicalLeftRightConnectedCorrelator_one B ρB hTr hTP hFix, hsum n]
 
 end MPSTensor
 

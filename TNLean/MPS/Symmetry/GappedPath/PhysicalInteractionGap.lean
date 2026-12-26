@@ -3,13 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.BondProductSpectralGap
-import QICLean.Analysis.Projection.MatrixStarProjection
-import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-import Mathlib.Analysis.Matrix.Order
-import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.SectorBondInteraction
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
+import QICLean.Analysis.Projection.Geometry
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Spectral gaps for sector-decomposed bond interactions
@@ -34,6 +40,8 @@ space. This identifies the canonical endpoint projections with the local
 extensions used in the common physical space of arXiv:1010.3732,
 Section II.F.2, equation eq:1d-sym:jointsym.
 -/
+
+@[expose] public section
 
 section
 
@@ -112,40 +120,6 @@ private theorem sectorBondBlock_isStarProjection {p q : ℕ} {ι : Type*}
           ((1 : Matrix (Fin p) (Fin p) ℂ) ⊗ₖ M) ⊗ₖ
             (1 : Matrix (Fin q) (Fin q) ℂ)) hA.isSelfAdjoint.star_eq
 
-/-- Assemble a neighboring interaction from its sector matrices, with
-identity on the two exterior registers. Source context: arXiv:1010.3732,
-Sections II.D.2 and II.F.2; the sector-coordinate formula is the neighboring
-operator decomposition of Beigi, J. Phys. A 45 (2012) 025306, Section III,
-equations (2)–(3). -/
-noncomputable def sectorBondInteraction {K d : ℕ} (dl dr : Fin K → ℕ)
-    (e : Matrix.EtaSiteIndex K dl dr ≃ Fin d)
-    (η : (q h : Fin K) →
-      Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ) :
-    MPOTensor.ChainOperator d 2 :=
-  Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
-    (finTwoArrowEquiv (Fin d)).symm
-    (Matrix.reindex (Matrix.etaPairSpatialBlockEquiv e)
-      (Matrix.etaPairSpatialBlockEquiv e)
-      (Matrix.blockDiagonal' fun qh : Fin K × Fin K =>
-        ((1 : Matrix (Fin (dl qh.1)) (Fin (dl qh.1)) ℂ) ⊗ₖ
-          η qh.1 qh.2) ⊗ₖ
-            (1 : Matrix (Fin (dr qh.2)) (Fin (dr qh.2)) ℂ)))
-
-/-- Every pair of periodic translates of a sector-decomposed bond
-interaction commutes, including sectors carrying unused physical states.
-Source context: arXiv:1010.3732, Section II.F.2; Beigi, J. Phys. A 45 (2012)
-025306, Section III, equations (2)–(3). -/
-theorem sectorBondInteraction_translate_commute {K d N : ℕ}
-    (dl dr : Fin K → ℕ) (e : Matrix.EtaSiteIndex K dl dr ≃ Fin d)
-    (η : (q h : Fin K) →
-      Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
-    (hN : 2 ≤ N) (i j : Fin N) :
-    Commute (placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) (sectorBondInteraction dl dr e η))
-      (placeAlong (X := fun _ ↦ Fin d) (ringWindow hN j) (sectorBondInteraction dl dr e η)) := by
-  apply MPOTensor.placeAlong_ringWindow_commute_of_etaPair_decomposition hN dl dr e η
-  exact (Matrix.reindex (Matrix.etaPairSpatialBlockEquiv e)
-    (Matrix.etaPairSpatialBlockEquiv e)).symm_apply_apply _
-
 /-- Projection-valued neighboring matrices give a projection-valued
 sector interaction. In particular, unused sectors may carry the identity
 penalty. Source context: arXiv:1010.3732, Section II.F.2; Beigi,
@@ -185,8 +159,6 @@ theorem sectorBondInteraction_eigenvalue_gap_one {K d N : ℕ}
     ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
         (Interaction.translationInvariant N (sectorBondInteraction dl dr e η)).hamiltonian) μ →
       μ = 0 ∨ (1 : ℂ) ≤ μ := by
-  have : NeZero N := ⟨by omega⟩
-  let : NeZero N := ⟨by omega⟩
   exact hamiltonian_translationInvariant_eigenvalue_gap_one_of_commuting_projection _
     (sectorBondInteraction_isStarProjection dl dr e η hη) hN
     (sectorBondInteraction_translate_commute dl dr e η hN)
@@ -286,7 +258,6 @@ theorem isometricInteractionExtension_zero_mode {d m N : ℕ}
     haveI : NeZero N := ⟨by omega⟩; (Matrix.piKronecker fun _ : Fin N ↦ E).mulVec ψ ≠ 0 ∧
       (Interaction.translationInvariant N (isometricInteractionExtension E A)).hamiltonian.mulVec
         ((Matrix.piKronecker fun _ : Fin N ↦ E).mulVec ψ) = 0 := by
-  have : NeZero N := ⟨by omega⟩
   have h := congrArg (fun M => M.mulVec ψ)
     (hamiltonian_translationInvariant_isometricInteractionExtension_intertwiner E hE A hA hN)
   simp only [← Matrix.mulVec_mulVec, hzero, Matrix.mulVec_zero] at h
@@ -308,7 +279,6 @@ theorem isometricInteractionExtension_zero_mem_spectrum {d m N : ℕ}
       (Interaction.translationInvariant N A).hamiltonian.mulVec ψ = 0) :
     haveI : NeZero N := ⟨by omega⟩; (0 : ℂ) ∈ spectrum ℂ
       (Interaction.translationInvariant N (isometricInteractionExtension E A)).hamiltonian := by
-  have : NeZero N := ⟨by omega⟩
   obtain ⟨hne, hz⟩ := isometricInteractionExtension_zero_mode E hE A hA hN ψ hψ hzero
   simpa only [spectrum.mem_iff, map_zero, zero_sub, IsUnit.neg_iff,
     Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] using

@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-import TNLean.MPS.CanonicalForm.Periodic.CyclicWordSpan
+module
+
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicWordSpan
 
 /-!
 # Word spanning through an isometric sector decomposition
@@ -23,6 +24,8 @@ intertwiners are stated explicitly.
 Source: arXiv:1708.00029, Lemma bdcf; Nachtergaele,
 arXiv:cond-mat/9410110, equations (3.10)--(3.11) and Section 6.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 namespace MPSTensor
@@ -110,7 +113,7 @@ word spanning of the degree-zero cyclic corners at a multiple of the period.
 The supports may be assigned arbitrary cyclic labels.
 Source: arXiv:1708.00029, Lemma bdcf; Nachtergaele,
 arXiv:cond-mat/9410110, Section 6. -/
-theorem wordSpan_eq_cyclicMatrixSubspace_of_blocked_sector_span [Finite α] [NeZero r]
+theorem wordSpan_eq_cyclicMatrixSubspace_of_blocked_sector_span [Finite α]
     (A : MPTensor α (Fin D)) (P : ZMod r → Matrix (Fin D) (Fin D) ℂ)
     (B : (j : Fin r) → MPTensor (Fin r → α) (Fin (dim j)))
     (V : (j : Fin r) → Matrix (Fin D) (Fin (dim j)) ℂ)
@@ -131,4 +134,3 @@ theorem wordSpan_eq_cyclicMatrixSubspace_of_blocked_sector_span [Finite α] [NeZ
   simpa only [hu, Nat.cast_mul, ZMod.natCast_self, mul_zero, add_zero] using hX u
 
 end MPSTensor
-

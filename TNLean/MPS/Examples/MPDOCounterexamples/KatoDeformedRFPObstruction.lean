@@ -3,13 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
+module
+
+public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
-import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+import TNLean.MPS.Examples.IdentityPlusZString.MaximallyMixedMarginals
 import TNLean.MPS.CanonicalForm.PhysicalReindex
+import QICLean.Kraus.Transfer
+import QICLean.Algebra.Combinatorics.FinSum
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # A tensor-changing renormalization flow outside the fixed-scale condition
@@ -58,6 +63,8 @@ A completely positive coarse-graining map cannot send the former to the latter.
   lines 645--659.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder
 
 namespace MPOTensor.KatoDeformedRFPObstruction
@@ -79,20 +86,20 @@ noncomputable def tensor : MPOTensor 2 2 :=
     Matrix.diagonal ![(1 / 2 : ℂ), (1 / 4 : ℂ) * siteSign i]
   else 0
 
-@[simp] private lemma tensor_zero_zero :
+@[simp] lemma tensor_zero_zero :
     tensor (0, 0) = !![(1 / 2 : ℂ), 0; 0, (1 / 4 : ℂ)] := by
   ext a b
   fin_cases a <;> fin_cases b <;> norm_num [tensor, siteSign, pauliZ]
 
-@[simp] private lemma tensor_one_one :
+@[simp] lemma tensor_one_one :
     tensor (1, 1) = !![(1 / 2 : ℂ), 0; 0, -(1 / 4 : ℂ)] := by
   ext a b
   fin_cases a <;> fin_cases b <;> norm_num [tensor, siteSign, pauliZ]
 
-@[simp] private lemma tensor_zero_one : tensor (0, 1) = 0 := by
+@[simp] lemma tensor_zero_one : tensor (0, 1) = 0 := by
   simp [tensor]
 
-@[simp] private lemma tensor_one_zero : tensor (1, 0) = 0 := by
+@[simp] lemma tensor_one_zero : tensor (1, 0) = 0 := by
   simp [tensor]
 
 /-! ### Closed operators at arbitrary length -/
@@ -375,85 +382,14 @@ private noncomputable def katoCFBlock1 : MPSTensor 4 1 :=
 private noncomputable def katoCFBlocks : Fin 2 → MPSTensor 4 1 :=
   fun k => match k with | 0 => katoCFBlock0 | 1 => katoCFBlock1
 
-private lemma one_by_one_mul_apply (A B : Matrix (Fin 1) (Fin 1) ℂ) :
-    (A * B) 0 0 = (A 0 0) * (B 0 0) := by
-  rw [Matrix.mul_apply]
-  have huniv : (Finset.univ : Finset (Fin 1)) = {(0 : Fin 1)} := by decide
-  rw [huniv, Finset.sum_singleton]
-
-private lemma one_by_one_mul_conj_apply (A X : Matrix (Fin 1) (Fin 1) ℂ) :
-    (A * X * Aᴴ) 0 0 = (A 0 0) * (X 0 0) * star (A 0 0) := by
-  calc
-    (A * X * Aᴴ) 0 0 = ((A * X) * Aᴴ) 0 0 := rfl
-    _ = (A * X) 0 0 * (Aᴴ) 0 0 := by rw [one_by_one_mul_apply]
-    _ = ((A 0 0) * (X 0 0)) * (Aᴴ) 0 0 := by rw [one_by_one_mul_apply]
-    _ = (A 0 0) * (X 0 0) * star (A 0 0) := by rw [Matrix.conjTranspose_apply]
-
-/-- Both Kato CF blocks have transfer map equal to the identity.
-The common computation is factored through this helper, parameterized
-by the two nonzero entries of the block (entries 1 and 2 are zero). -/
-private lemma katoCFBlock_transferMap_eq_id_aux (s : ℂ) (B : MPSTensor 4 1)
-    (hB0 : (B 0) 0 0 = blockLetterAmplitude) (hB1 : (B 1) 0 0 = 0)
-    (hB2 : (B 2) 0 0 = 0) (hB3 : (B 3) 0 0 = s)
-    (hs_sum : blockLetterAmplitude * star blockLetterAmplitude +
-              s * star s = 1) :
-    Kraus.mapLM B = LinearMap.id := by
-  apply LinearMap.ext; intro X
-  ext i j
-  have hi : i = (0 : Fin 1) := Subsingleton.elim _ _
-  have hj : j = (0 : Fin 1) := Subsingleton.elim _ _
-  rw [hi, hj]
-  rw [Kraus.transferMap_apply]
-  calc
-    (∑ p : Fin 4, (B p * X * (B p)ᴴ)) 0 0
-        = ∑ p : Fin 4, ((B p * X * (B p)ᴴ) 0 0) := rfl
-    _ = ∑ p : Fin 4, ((B p 0 0) * (X 0 0) * star (B p 0 0)) := by
-      refine Finset.sum_congr rfl (fun p _ => ?_)
-      rw [one_by_one_mul_conj_apply (B p) X]
-    _ = (X 0 0) * (∑ p : Fin 4, (B p 0 0) * star (B p 0 0)) := by
-      simpa only [mul_comm, mul_left_comm, mul_assoc] using
-        Fintype.sum_mul_mul_eq_mul_sum_mul (X 0 0)
-          (fun p => B p 0 0) (fun p => star (B p 0 0))
-    _ = (X 0 0) * (1 : ℂ) := by
-      have hsum : (∑ p : Fin 4, (B p 0 0) * star (B p 0 0)) = (1 : ℂ) := by
-        rw [Fin.sum_univ_four, hB0, hB1, hB2, hB3]
-        simp
-        simpa using hs_sum
-      rw [hsum]
-    _ = X 0 0 := by simp
-
-private lemma katoCFBlock0_transferMap_eq_id :
-    Kraus.mapLM katoCFBlock0 = LinearMap.id :=
-  katoCFBlock_transferMap_eq_id_aux blockLetterAmplitude katoCFBlock0
-    (by simp [katoCFBlock0]) (by simp [katoCFBlock0])
-    (by simp [katoCFBlock0]) (by simp [katoCFBlock0])
-    (by
-      have hstar : star blockLetterAmplitude = blockLetterAmplitude := by
-        rw [blockLetterAmplitude]; simp
-      rw [hstar, ← pow_two, blockLetterAmplitude_sq]
-      norm_num)
-
-private lemma katoCFBlock1_transferMap_eq_id :
-    Kraus.mapLM katoCFBlock1 = LinearMap.id :=
-  katoCFBlock_transferMap_eq_id_aux (-blockLetterAmplitude) katoCFBlock1
-    (by simp [katoCFBlock1]) (by simp [katoCFBlock1])
-    (by simp [katoCFBlock1]) (by simp [katoCFBlock1])
-    (by
-      have hstar_amp : star blockLetterAmplitude = blockLetterAmplitude := by
-        rw [blockLetterAmplitude]; simp
-      have hstar_neg : star (-blockLetterAmplitude) = -blockLetterAmplitude := by
-        simp [hstar_amp]
-      rw [hstar_amp, hstar_neg]
-      ring_nf
-      rw [blockLetterAmplitude_sq]
-      norm_num)
-
 private lemma katoCFBlocks_normal (k : Fin 2) : MPTensor.IsNormalTensor (katoCFBlocks k) := by
-  fin_cases k
-  · exact MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id
-      katoCFBlock0 katoCFBlock0_transferMap_eq_id
-  · exact MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id
-      katoCFBlock1 katoCFBlock1_transferMap_eq_id
+  have hsum : star blockLetterAmplitude * blockLetterAmplitude +
+      star blockLetterAmplitude * blockLetterAmplitude = 1 := by
+    rw [show star blockLetterAmplitude = blockLetterAmplitude by simp [blockLetterAmplitude]]
+    linear_combination 2 * blockLetterAmplitude_sq
+  refine MPSTensor.isNormalTensor_of_dim_one _ ?_
+  fin_cases k <;>
+    simpa [Fin.sum_univ_four, katoCFBlocks, katoCFBlock0, katoCFBlock1] using hsum
 
 private lemma eq_zero_or_eq_three_of_divNat_eq_modNat {p : Fin (2 * 2)}
     (hp_diag : p.divNat = p.modNat) : p = 0 ∨ p = 3 := by
@@ -558,133 +494,6 @@ which forces $S_L = L \log 2$ and cancels the $N$-dependence.
 **All entropy computations in this section are project derivations,
 not stated by Kato or CPSV16.** -/
 
-/-- When the unnormalized MPO has unit trace the normalized MPO collapses
-to the bare MPO.  This relies on `trace_mpo_tensor` giving trace 1. -/
-private lemma normalizedMPO_tensor_eq_mpo (N : ℕ) (hN : 0 < N) :
-    normalizedMPO tensor N = mpo tensor N := by
-  rw [normalizedMPO, trace_mpo_tensor N hN, inv_one, one_smul]
-
-/-- The $(u,v)$ entry of the reduced block state of the Kato tensor.
-
-When $u = v$ the entry is the constant $(1/2)^L$ plus the sign term
-(which vanishes when the complement is nonempty, i.e. $L < N$).
-When $u \neq v$ the entry is zero because the MPO is diagonal.
-
-(project derivation) -/
-private lemma reducedBlockState_tensor_apply_eq {N L : ℕ} (hL : L ≤ N) (hNpos : 0 < N)
-    (u v : Fin L → Fin 2) :
-    reducedBlockState tensor N L hL u v =
-      if u = v then ((1 / 2 : ℂ) ^ L)
-                   + ((1 / 4 : ℂ) ^ N) * (configurationSign u) *
-                       (∑ w : Fin (N - L) → Fin 2, configurationSign w)
-      else 0 := by
-  set M := N - L with hM
-  have hNM : N = L + M := by omega
-  have hcard_fun : Fintype.card (Fin M → Fin 2) = 2 ^ M := by
-    simp
-  rw [MPOTensor.reducedBlockState_eq_sum tensor hL u v,
-    normalizedMPO_tensor_eq_mpo N hNpos,
-    mpo_tensor_eq_diagonal N]
-  by_cases huv : u = v
-  · subst huv
-    simp only [Matrix.diagonal_apply_eq]
-    -- ∑ w, ((1/2)^N + (1/4)^N * configurationSign (Fin.append u w ∘ Fin.cast hNM))
-    rw [Finset.sum_add_distrib]
-    congr 1
-    · -- ∑ w, (1/2)^N = (1/2)^L
-      rw [Finset.sum_const, Finset.card_univ, hcard_fun, hNM]
-      -- Goal: (2 ^ M : ℕ) • ((1 / 2 : ℂ) ^ (L + M)) = (1 / 2 : ℂ) ^ L
-      -- Convert ℕ-scalar multiplication to ℂ multiplication
-      simpa [nsmul_eq_mul] using calc
-        ((2 : ℂ) ^ M) * (((1 : ℂ) / 2) ^ (L + M))
-            = ((2 : ℂ) ^ M) * (((1 : ℂ) / 2) ^ L * ((1 : ℂ) / 2) ^ M) := by rw [pow_add]
-        _ = (((2 : ℂ) ^ M) * ((1 / 2 : ℂ) ^ M)) * ((1 / 2 : ℂ) ^ L) := by ring
-        _ = (((2 : ℂ) * (1 / 2 : ℂ)) ^ M) * ((1 / 2 : ℂ) ^ L) := by rw [mul_pow]
-        _ = (1 ^ M) * ((1 / 2 : ℂ) ^ L) := by ring
-        _ = (1 : ℂ) * ((1 / 2 : ℂ) ^ L) := by simp
-        _ = (1 / 2 : ℂ) ^ L := by simp
-    · -- ∑ w, (1/4)^N * configurationSign (Fin.append u w ∘ Fin.cast hNM)
-      -- = (1/4)^N * configurationSign u * (∑ w, configurationSign w)
-      calc
-        (∑ w : Fin M → Fin 2,
-            ((1 / 4 : ℂ) ^ N *
-              configurationSign (Fin.append u w ∘ Fin.cast hNM)))
-            = (∑ w : Fin M → Fin 2,
-                ((1 / 4 : ℂ) ^ N *
-                  (configurationSign u * configurationSign w))) := by
-          refine Finset.sum_congr rfl (fun w _ => ?_)
-          rw [configurationSign_append_cast hNM u w]
-        _ = ((1 / 4 : ℂ) ^ N) * (configurationSign u) *
-            (∑ w : Fin M → Fin 2, configurationSign w) := by
-          simp [Finset.mul_sum, mul_assoc]
-  · -- u ≠ v: each term in the sum is zero because the MPO is diagonal
-    have hterm_zero : ∀ w : Fin M → Fin 2,
-        (Matrix.diagonal fun σ : Fin N → Fin 2 =>
-          (1 / 2 : ℂ) ^ N + (1 / 4 : ℂ) ^ N * configurationSign σ)
-        (Fin.append u w ∘ Fin.cast hNM) (Fin.append v w ∘ Fin.cast hNM) = 0 := by
-      intro w
-      have hne : Fin.append u w ∘ Fin.cast hNM ≠ Fin.append v w ∘ Fin.cast hNM := by
-        intro heq
-        apply huv
-        -- Cancelling Fin.cast hNM (which is an Equiv, hence surjective)
-        have hcast_eq_fun : (Fin.cast hNM : Fin N → Fin (L + M)) = (finCongr hNM) := by
-          ext i; simp
-        have heq' : Fin.append u w = Fin.append v w := by
-          ext i
-          have h_eq_val : Fin.append u w i = Fin.append v w i := by
-            obtain ⟨j, hj⟩ := (finCongr hNM).surjective i
-            calc
-              Fin.append u w i = Fin.append u w ((finCongr hNM) j) := by rw [hj]
-              _ = Fin.append u w ((Fin.cast hNM) j) := by rw [hcast_eq_fun]
-              _ = (Fin.append u w ∘ Fin.cast hNM) j := rfl
-              _ = (Fin.append v w ∘ Fin.cast hNM) j := by rw [heq]
-              _ = Fin.append v w ((Fin.cast hNM) j) := rfl
-              _ = Fin.append v w ((finCongr hNM) j) := by rw [hcast_eq_fun]
-              _ = Fin.append v w i := by rw [hj]
-          exact congrArg Fin.val h_eq_val
-        funext i
-        have hi := congrArg (fun f : Fin (L + M) → Fin 2 => f (Fin.castAdd M i)) heq'
-        simpa [Fin.append_left] using hi
-      rw [Matrix.diagonal_apply_ne _ hne]
-    have hsum : (∑ w : Fin M → Fin 2,
-        (Matrix.diagonal fun σ : Fin N → Fin 2 =>
-          (1 / 2 : ℂ) ^ N + (1 / 4 : ℂ) ^ N * configurationSign σ)
-        (Fin.append u w ∘ Fin.cast hNM) (Fin.append v w ∘ Fin.cast hNM)) = 0 := by
-      apply Finset.sum_eq_zero
-      intro w _
-      rw [hterm_zero w]
-    rw [hsum]
-    simp [huv]
-
-/-- When $1 \le L < N$ the reduced block state of the Kato tensor on
-$L$ spins is maximally mixed:
-$\rho_L = 2^{-L} \cdot \mathbf{1}$.
-(project derivation) -/
-private lemma reducedBlockState_tensor_eq_scaled_one {N L : ℕ}
-    (hLpos : 1 ≤ L) (hLN : L < N) (hL : L ≤ N := Nat.le_of_lt hLN) :
-    reducedBlockState tensor N L hL =
-      ((2 : ℂ)⁻¹ ^ L : ℂ) •
-      (1 : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) := by
-  ext u v
-  rw [reducedBlockState_tensor_apply_eq hL (by omega) u v]
-  by_cases huv : u = v
-  · subst huv
-    have hsum_zero : (∑ w : Fin (N - L) → Fin 2, configurationSign w) = 0 :=
-      sum_configurationSign_eq_zero (Nat.sub_pos_of_lt hLN)
-    simp [hsum_zero, Matrix.one_apply_eq,
-      show ((1 : ℂ) / 2) = (2 : ℂ)⁻¹ by norm_num]
-  · simp [huv, Matrix.one_apply_ne huv]
-
-/-- The block entropy $S_L$ for the Kato tensor equals $L \log 2$
-whenever $1 \le L < N$ (so the block is a proper subsystem).
-(project derivation; the maximally-mixed computation above
-and the entropy of a scalar matrix are not in Kato or CPSV16.) -/
-private lemma blockEntropy_tensor_eq {N L : ℕ} (hLpos : 1 ≤ L) (hLN : L < N)
-    (hL : L ≤ N) (hM : (mpo tensor N).PosSemidef) :
-    blockEntropy tensor N L hL hM = L * Real.log 2 :=
-  blockEntropy_eq_of_reducedBlockState_eq_smul_one tensor hL hM
-    (reducedBlockState_tensor_eq_scaled_one hLpos hLN)
-
 /-- Kato's $p=1/2$ tensor saturates the area law (arXiv:1606.00608,
 Definition 4.6, line 811): the mutual information $I_L$ is constant
 in the block size $L$ for $1 \le L < \lfloor N/2\rfloor$.
@@ -693,45 +502,9 @@ The proof: for a proper subsystem, the reduced state is maximally mixed,
 so $S_L = L \log 2$ (project derivation).  Therefore
 $I_L = L\log 2 + (N-L)\log 2 - c_N = N\log 2 - c_N$
 which is independent of $L$. -/
-theorem tensor_isSAL : IsSAL tensor := by
-  refine ⟨tensor_isMPDO, ?_, ?_⟩
-  · -- ∀ N, 0 < N → (mpo tensor N).trace ≠ 0
-    intro N hN
-    rw [trace_mpo_tensor N hN]
-    norm_num
-  · -- ∀ N L, 1 ≤ L → (hL : L < N / 2) →
-    --   mutualInfoChain ... L ... = mutualInfoChain ... (L+1) ...
-    intro N L hLpos hL_lt_half
-    have hM : (mpo tensor N).PosSemidef :=
-      tensor_isMPDO N (by omega)
-    -- `mutualInfoChain_eq` expands to blockEntropy with specific hL proofs.
-    -- We use `apply` with blockEntropy_tensor_eq so Lean unifies the proof terms.
-    simp only [mutualInfoChain_eq]
-    have hL_val : blockEntropy tensor N L
-        (Nat.le_of_lt (hL_lt_half.trans_le (Nat.div_le_self N 2))) hM =
-        (L : ℝ) * Real.log 2 := by
-      apply blockEntropy_tensor_eq hLpos (by omega) _ hM
-    have hNL_val : blockEntropy tensor N (N - L) (Nat.sub_le N L) hM =
-        ((N - L : ℕ) : ℝ) * Real.log 2 := by
-      apply blockEntropy_tensor_eq (by omega) (by omega) _ hM
-    have hLp1_val : blockEntropy tensor N (L + 1)
-        (hL_lt_half.trans_le (Nat.div_le_self N 2)) hM =
-        ((L + 1 : ℕ) : ℝ) * Real.log 2 := by
-      apply blockEntropy_tensor_eq (by omega) (by omega) _ hM
-    have hNLp1_val : blockEntropy tensor N (N - (L + 1))
-        (Nat.sub_le N (L + 1)) hM =
-        ((N - (L + 1) : ℕ) : ℝ) * Real.log 2 := by
-      apply blockEntropy_tensor_eq (by omega) (by omega) _ hM
-    rw [hL_val, hNL_val, hLp1_val, hNLp1_val]
-    -- Cancel the S_N term (blockEntropy N N) from both sides
-    -- Then simplify L*log2 + (N-L)*log2 = (L+1)*log2 + (N-(L+1))*log2
-    -- Both sides equal N*log2
-    have hcast1 : ((N - L : ℕ) : ℝ) = (N : ℝ) - (L : ℝ) := Nat.cast_sub (by omega)
-    have hcast2 : ((N - (L + 1) : ℕ) : ℝ) = (N : ℝ) - ((L + 1 : ℕ) : ℝ) :=
-      Nat.cast_sub (by omega)
-    have hcast3 : ((L + 1 : ℕ) : ℝ) = (L : ℝ) + 1 := by simp
-    rw [hcast1, hcast2, hcast3]
-    ring
+theorem tensor_isSAL : IsSAL tensor :=
+  isSAL_of_mpo_eq_diagonal tensor_isMPDO (fun N => pow_ne_zero N (by norm_num))
+    mpo_tensor_eq_diagonal
 
 /-- Kato's $p=1/2$ tensor is in CPSV canonical form, generates MPDO,
 has idempotent physical-trace transfer, saturates the area law, but

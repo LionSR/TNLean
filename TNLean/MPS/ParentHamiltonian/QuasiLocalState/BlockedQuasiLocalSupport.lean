@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+module
+
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryCrossObservableCompression
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # MPS support on aligned blocked intervals
@@ -22,6 +27,8 @@ Nachtergaele, arXiv:cond-mat/9410110, Section 3, and the local ground-space
 restriction property used in equation (3.12).
 -/
 
+@[expose] public section
+
 open SpinChain
 open scoped Matrix MatrixOrder ComplexOrder
 open ManyBody (placeAlong chainWindow)
@@ -36,36 +43,11 @@ theorem placeAlong_chainWindow_groundSpaceProjection_mul
     (A : MPTensor α (Fin D)) {k N b : ℕ} (hb : b + k ≤ N) :
     placeAlong (X := fun _ ↦ α) (chainWindow b hb) (groundSpaceProjectionMatrix A k) *
       groundSpaceProjectionMatrix A N = groundSpaceProjectionMatrix A N := by
-  have hP : 1 - groundSpaceProjectionMatrix A k = LinearMap.toMatrix' (parentInteraction A k) := by
-    apply Matrix.toEuclideanLin.injective
-    rw [toEuclideanLin_toMatrix'_parentInteraction]
-    change (Matrix.toEuclideanCLM (n := Fin k → α) (𝕜 := ℂ)
-      (1 - groundSpaceProjectionMatrix A k)).toLinearMap = _
-    rw [map_sub, map_one, groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply,
-      Submodule.starProjection_orthogonal]
-    rfl
-  have hkill : (parentChainInteraction A k N).term ⟨b, by omega⟩ *
-      groundSpaceProjectionMatrix A N = 0 := by
-    apply Matrix.toEuclideanLin.injective
-    rw [Matrix.toEuclideanLin_mul, map_zero]
-    ext1 v
-    have hmem : Matrix.toEuclideanLin (groundSpaceProjectionMatrix A N) v ∈ ((groundSpace A N).map
-        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-      change (Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ)
-        (groundSpaceProjectionMatrix A N)) v ∈ _
-      rw [groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply]
-      exact ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection_apply_mem v
-    have hv := map_groundSpace_le_ker_hamiltonian_parentChainInteraction A k N hmem
-    rw [LinearMap.comp_apply, LinearMap.zero_apply]
-    generalize Matrix.toEuclideanLin (groundSpaceProjectionMatrix A N) v = w at hv ⊢
-    rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero]
-    exact (parentChainInteraction_term_mulVec_eq_zero_iff A _ _).mpr fun τ ↦
-      contiguousRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChainInteraction A hv
-        b hb τ
-  rw [ManyBody.Interaction.ofPlaceAlong_term, ← hP, ManyBody.placeAlong_sub,
-    ManyBody.placeAlong_one, Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at hkill
-  exact hkill.symm
+  refine EquivLike.injective (Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ)) ?_
+  rw [map_mul, groundSpaceProjectionMatrix, groundSpaceProjectionMatrix,
+    StarAlgEquiv.apply_symm_apply]
+  exact toEuclideanCLM_placeAlong_chainWindow_comp_groundSpaceProjection A hb
+
 variable [Nonempty α]
 
 /-- Support in an MPS interval implies support in every contained

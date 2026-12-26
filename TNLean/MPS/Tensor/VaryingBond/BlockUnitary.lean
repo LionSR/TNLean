@@ -3,6 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.Unitary
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 import QICLean.Circuit.Compile.SwapRouting
 import TNLean.MPS.Tensor.VaryingBond.Staircase
 
@@ -22,6 +29,8 @@ The result (`MPSPreparation.exists_blockUnitary`) is a unitary `U` on `q ≥ 3 r
 whose last bond is `D²`, and `U` is a product of at most `C q` gates on neighbouring sites
 with `C` depending only on `d`, `D` and `r₁`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open MPSChainTensor (eval)
@@ -130,7 +139,7 @@ theorem inputCfg_comp_routePerm (hd : 0 < d) {r₁ q : ℕ} (hq : 3 * r₁ ≤ q
   funext p
   have hτ := routePerm_apply (n := q) (a := q - (r₁ + r₁)) r₁ (by omega) (by omega) p
   simp only [Function.comp_apply, inputCfg, blockInputCfg, twoCfg]
-  set t := routePerm q (q - (r₁ + r₁)) r₁ p with ht
+  set t := routePerm q (q - (r₁ + r₁)) r₁ p
   by_cases h1 : p.val < r₁
   · rw [ite_eq_left h1] at hτ
     rw [dite_eq_left (by omega), dite_eq_left (by omega), dite_eq_left h1]

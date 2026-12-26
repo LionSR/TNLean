@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.Classical
-import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
-import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
-import TNLean.PEPS.Examples.GHZ
-import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+module
+
+public import TNLean.PEPS.Examples.Classical
+public import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+public import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
+public import TNLean.PEPS.Examples.GHZ
+public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
 
 /-!
 # Small-torus multigraph PEPS: GHZ, cluster, CZX, and classical models
@@ -53,6 +55,8 @@ virtual pairs of `czxSiteTensor` are reversed (`czxSwappedSiteTensor`) so each b
   *Two-dimensional symmetry-protected topological orders and their protected gapless edge
   excitations*
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexConjugate Matrix
 open TNLean.Network.DependentBondNetwork
@@ -186,37 +190,7 @@ theorem labelledTorusStateCoeff_cluster (σ : TorusVertex width height → Fin 2
         (-1 : ℂ) ^ ((σ (torusLabelledBondTail e)).val * (σ (torusLabelledBondHead e)).val)) =
       ∏ v, (-1 : ℂ) ^ ((σ v).val * (σ (v.1 + 1, v.2)).val +
         (σ v).val * (σ (v.1, v.2 + 1)).val) from graphCircuitSign_torusLabelledBond σ]
-  rw [labelledTorusStateCoeff_eq_sum, Fintype.sum_eq_single σ, Fintype.sum_eq_single σ]
-  · have hsite : ∀ v : TorusVertex width height,
-        clusterSiteTensor (σ v) (σ v) (σ (v.1, v.2 - 1)) (σ (v.1 - 1, v.2)) (σ v) =
-          2⁻¹ * ((-1) ^ ((σ v).val * (σ (v.1, v.2 - 1)).val) *
-            (-1) ^ ((σ v).val * (σ (v.1 - 1, v.2)).val)) := by
-      intro v
-      rw [clusterSiteTensor, ite_eq_left (show σ v = σ v ∧ σ v = σ v from ⟨rfl, rfl⟩),
-        ← Complex.invSqrtTwo_mul_self]
-      ring
-    simp only [hsite, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, pow_add]
-    have hcard : Fintype.card (TorusVertex width height) = width * height := by
-      simp [TorusVertex, ZMod.card]
-    have hdown :
-        ∏ v : TorusVertex width height, (-1 : ℂ) ^ ((σ v).val * (σ (v.1, v.2 - 1)).val) =
-        ∏ v : TorusVertex width height, (-1 : ℂ) ^ ((σ v).val * (σ (v.1, v.2 + 1)).val) :=
-      (prod_torus_sub_snd fun a b => (-1 : ℂ) ^ ((σ a).val * (σ b).val)).trans
-        (Finset.prod_congr rfl fun v _ => by rw [mul_comm])
-    have hleft :
-        ∏ v : TorusVertex width height, (-1 : ℂ) ^ ((σ v).val * (σ (v.1 - 1, v.2)).val) =
-        ∏ v : TorusVertex width height, (-1 : ℂ) ^ ((σ v).val * (σ (v.1 + 1, v.2)).val) :=
-      (prod_torus_sub_fst fun a b => (-1 : ℂ) ^ ((σ a).val * (σ b).val)).trans
-        (Finset.prod_congr rfl fun v _ => by rw [mul_comm])
-    rw [hcard, hdown, hleft]
-    ring
-  · intro vb hvb
-    obtain ⟨v, hv⟩ := Function.ne_iff.mp hvb
-    exact Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h => hv h.1)
-  · intro hb hhb
-    obtain ⟨v, hv⟩ := Function.ne_iff.mp hhb
-    exact Finset.sum_eq_zero fun vb _ =>
-      Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h => hv h.2)
+  rw [labelledTorusStateCoeff_eq_sum, sum_prod_clusterSiteTensor]
 
 /-- Equivalent vertex-indexed form of the labelled-multigraph cluster contraction for all
 positive `width` and `height`. -/
@@ -328,26 +302,8 @@ theorem labelledTorusStateCoeff_czx (σ : TorusVertex width height → Fin 16) :
       ∏ v, if czxTopRight (σ v) = czxTopLeft (σ (v.1 + 1, v.2)) ∧
           czxTopRight (σ v) = czxBottomRight (σ (v.1, v.2 + 1)) ∧
           czxTopRight (σ v) = czxBottomLeft (σ (v.1 + 1, v.2 + 1)) then 1 else 0 := by
-  rw [labelledTorusStateCoeff_eq_sum,
-    Fintype.sum_eq_single (fun v => czxBond (czxTopRight (σ v), czxBottomRight (σ v))),
-    Fintype.sum_eq_single (fun v => czxBond (czxTopLeft (σ v), czxTopRight (σ v)))]
-  · simp only [czxSwappedSiteTensor, czxSiteTensor, czxBondSwap_czxBond,
-      EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq, true_and, Finset.prod_boole,
-      Finset.mem_univ, forall_const]
-    have key := czx_bond_iff_plaquette (fun v => czxTopLeft (σ v)) (fun v => czxTopRight (σ v))
-      (fun v => czxBottomRight (σ v)) (fun v => czxBottomLeft (σ v))
-    split_ifs with h1 h2 h2
-    · rfl
-    · exact absurd (key.mp h1) h2
-    · exact absurd (key.mpr h2) h1
-    · rfl
-  · intro vb hvb
-    obtain ⟨v, hv⟩ := Function.ne_iff.mp hvb
-    exact Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h => hv h.1)
-  · intro hb hhb
-    obtain ⟨v, hv⟩ := Function.ne_iff.mp hhb
-    exact Finset.sum_eq_zero fun vb _ =>
-      Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h => hv h.2.1)
+  rw [labelledTorusStateCoeff_eq_sum, ← sum_prod_czxSiteTensor]
+  rfl
 
 /-- The labelled-multigraph CZX state is nonzero for all positive `width` and `height`: the
 all-zero corner-qubit configuration has coefficient `1`. -/
@@ -403,26 +359,7 @@ theorem labelledTorusStateCoeff_classical (β : ℝ) (h : Fin q → Fin q → �
     (σ : TorusVertex width height → Fin q) :
     labelledTorusStateCoeff (classicalSiteTensor β h) σ =
       (Real.exp (-(β / 2 * classicalEnergy h σ)) : ℂ) := by
-  rw [labelledTorusStateCoeff_eq_sum, Fintype.sum_eq_single σ, Fintype.sum_eq_single σ]
-  · have hsite : ∀ v : TorusVertex width height,
-        classicalSiteTensor β h (σ v) (σ v) (σ (v.1, v.2 - 1)) (σ (v.1 - 1, v.2)) (σ v) =
-          (Real.exp (-(β / 2 * (h (σ v) (σ (v.1 - 1, v.2)) +
-            h (σ v) (σ (v.1, v.2 - 1))))) : ℂ) := by
-      intro v
-      rw [classicalSiteTensor, ite_eq_left (show σ v = σ v ∧ σ v = σ v from ⟨rfl, rfl⟩),
-        classicalBondMatrix, classicalBondMatrix, ← Complex.ofReal_mul, ← Real.exp_add]
-      congr 2
-      ring
-    simp only [hsite]
-    rw [← Complex.ofReal_prod, ← Real.exp_sum, classicalEnergy, Finset.mul_sum,
-      ← Finset.sum_neg_distrib]
-  · intro vb hvb
-    obtain ⟨v, hv⟩ := Function.ne_iff.mp hvb
-    exact Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h' => hv h'.1)
-  · intro hb hhb
-    obtain ⟨v, hv⟩ := Function.ne_iff.mp hhb
-    exact Finset.sum_eq_zero fun vb _ =>
-      Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h' => hv h'.2)
+  rw [labelledTorusStateCoeff_eq_sum, sum_prod_classicalSiteTensor]
 
 /-- For a symmetric interaction `h`, the classical energy equals the sum of
 `h (σ (tail e)) (σ (head e))` over all labelled torus bonds `e`, for all positive `width` and

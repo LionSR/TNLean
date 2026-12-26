@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.Selection
-import TNLean.MPS.AreaLaw.ViableSet.BondTrimming
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BondTrimmingBound
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.Selection
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BondTrimmingBound
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ViabilityStability
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Size and bond trimming before the ground vector is supplied
@@ -41,6 +42,8 @@ It also contains the following results.
 * `ManyBody.ChainInteraction.exists_rational_size_bond_trimmed_family`: rational approximation after
   independent bond trimming.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Matrix

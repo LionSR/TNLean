@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.WState
+module
+
+public import TNLean.MPS.Examples.PVBS.WState
 import TNLean.MPS.Tensor.Words.Basic
 import QICLean.Algebra.Polynomial.NewtonGirard
+import QICLean.Kraus.Blocking
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # W state: periodic (trace) boundary conditions
@@ -47,6 +51,8 @@ resolving `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
   Verstraete, *Matrix product states and projected entangled pair states: Concepts,
   symmetries, theorems*
 -/
+
+@[expose] public section
 
 open MPTensor
 

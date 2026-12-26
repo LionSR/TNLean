@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{U,U_j}{mps, orange}            % its physical leg is a pair of bond indices up to an isometry
+    \tndeclare{V}{coisometry, yellow}         % from two indices to one
+    \tndeclare{X,X^{-1},X_{j,q},X_{j,q}^{-1},Y,Y^{-1},YX,(YX)^{-1}}{matrix, red}
+    \tndeclare{\Lambda,\sqrt\rho,\sqrt\sigma,\sqrt{\rho_0},\sqrt{\rho_j}}{matrix, green}
+\end{tntensors}
+
 \section{Normal tensors and fixed-point isometries}
 
 \begin{lemma}[RFP normal tensor is injective]\label{thm:rfp_nt_injective}
@@ -7,18 +16,12 @@
     If $A$ is a normal RFP tensor, then $A$ is injective.
 \end{lemma}
 \begin{proof}\leanok
-    The RFP condition $\E_A^2=\E_A$ gives coefficients $V_{i_1i_2,j}$
-    such that
-    \begin{align}
-        A^{i_1}A^{i_2}
-         & =\sum_j V_{i_1i_2,j}A^j.
-        \notag
-    \end{align}
-    Induction on the word length gives
-    $A^{i_1}\cdots A^{i_n}\in\spn\{A^j:0\le j<d\}$ for $n\ge 1$.
-    Normality implies that products of some length $N$ span $\MN{D}$, so
-    the one-site matrices $\{A^j\}_{j=0}^{d-1}$ already span $\MN{D}$,
-    establishing injectivity.
+    The RFP condition $\E_A^2=\E_A$ gives $V$ with
+    \begin{tnmath}
+        \[ \tn{ A : up=i_1 & A : up=i_2 } = \tn{ V : isometry, up={i_1,i_2} & \\ \coarse{2} A } \]
+    \end{tnmath}
+    By induction, $A^{i_1}\cdots A^{i_n}\in\spn\{A^j:0\le j<d\}$ for $n\ge 1$. By normality the products of some
+    length span $\MN{D}$, and hence so do the matrices $A^j$.
 \end{proof}
 
 \begin{lemma}[Unitary diagonal fixed point for a left-canonical normal RFP]%
@@ -30,18 +33,19 @@
     $\sum_i (A^i)^\dagger A^i = \Id$.
     As in the diagonal fixed-point reduction of
     \cite[Appendix~B]{Cirac2016MPDO_arXiv}, there exist a unitary $U$ and a
-    diagonal positive definite matrix $\Lambda$ such that, for
-    $B^i := U^\dagger A^i U$, $\sum_i (B^i)^\dagger B^i = \Id$ and
-    $\E_B(\Lambda) = \Lambda$.
+    diagonal positive definite matrix $\Lambda$ such that
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ U^\dagger : matrix, red & A & U : matrix, red } \qquad\quad
+            \tn{ ( & B \\ & \bar B } = \tn{ ( \\ } \qquad\quad
+            \tn{ B & \Lambda) \\ \bar B & } = \tn{ \Lambda) \\ } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:rfp_nt_injective,thm:injective_irreducible,thm:form_II}
+    \uses{thm:rfp_nt_injective, thm:form_II}
     Lemma~\ref{thm:rfp_nt_injective} shows that $A$ is
-    injective, and Lemma~\ref{thm:injective_irreducible} implies that its
+    injective, and Theorem~\cite[``Injectivity implies irreducibility'']{QICLean2026Blueprint} implies that its
     transfer map $\E_A$ is irreducible. Canonical form~II
-    (Lemma~\ref{thm:form_II}) then yields a unitary matrix $U$ preserving the
-    left-canonical condition and a diagonal positive-definite matrix $\Lambda$
-    satisfying $\E_B(\Lambda) = \Lambda$ for $B^i = U^\dagger A^i U$.
+    (Lemma~\ref{thm:form_II}) then yields $U$ and $\Lambda$.
 \end{proof}
 
 \begin{lemma}[Traceless fixed points of an injective channel]
@@ -53,10 +57,9 @@
     $\E_A(Y)=Y$ and $\tr(Y)=0$, then $Y=0$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:injective_irreducible,thm:transfer_channel}
     Injectivity makes $\E_A$ irreducible
-    (Lemma~\ref{thm:injective_irreducible}), and the left-canonical
-    normalization makes it a channel (Theorem~\ref{thm:transfer_channel}).
+    (Theorem~\cite[``Injectivity implies irreducibility'']{QICLean2026Blueprint}), and the left-canonical
+    normalization makes it a channel (Theorem~\cite[``Transfer map is a channel'']{QICLean2026Blueprint}).
     Apply the traceless fixed-point theorem for irreducible channels
     \cite[Traceless fixed points of an irreducible channel]{QICLean2026Blueprint}.
     Its argument uses the Cesàro fixed-point theorem
@@ -80,10 +83,12 @@
     \lean{MPSTensor.transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
     \leanok
     \uses{def:mps_transfer_idempotence,def:injective,def:left_canonical_tensor}
-    Let $A$ be an injective left-canonical RFP tensor with positive-definite
-    fixed point $\rho$ of the transfer map $\E_A$. Then
-    $\E_A = P_\rho$, where $P_\rho(X) = \frac{\tr(X)}{\tr(\rho)} \rho$
-    is the rank-one fixed-point projection.
+    Let $D>0$ and let $A$ be an injective left-canonical RFP tensor with positive-definite
+    fixed point $\rho$ of the transfer map $\E_A$. Then $\E_A$ is the rank-one fixed-point projection
+    $P_\rho(X) = \frac{\tr(X)}{\tr(\rho)} \rho$:
+    \begin{tnmath}
+        \[ \tn{ A \\ \bar A } = \frac{1}{\tr(\rho)}\;\tn{ \rho) & ( \\ & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:rfp_injective_traceless_fixed_point}
@@ -100,71 +105,46 @@
     \label{thm:rfp_nt_structural_full}
     \lean{MPSTensor.rfp_nt_structural_full}
     \leanok
-    \uses{thm:rfp_nt_injective,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
-    A normal left-canonical renormalization fixed-point tensor $A$ admits a
-    decomposition $A^i=X\Lambda U^iX^{-1}$, where
+    Let $D>0$. A normal left-canonical renormalization fixed-point tensor $A$
+    admits a decomposition
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ X & \Lambda & U & X^{-1} } \]
+    \end{tnmath}
+    where
     $\Lambda$ is diagonal positive, $\sum_i (U^i)^\dagger U^i=I$, and
-    \begin{align}
-        \sum_i \overline{(U^i)_{\alpha,\beta}}
-        (U^i)_{\alpha',\beta'}
-         & =
-        D^{-1}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[left={\alpha',\alpha}, right={\beta',\beta}]{ U \\ \bar U }
+            = D^{-1}\;\tn[left={\alpha',\alpha}, right={\beta',\beta}]{ ) & ( \\ & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    After the diagonal fixed-point reduction, write the conjugated tensor as
-    $B$ and its positive diagonal fixed point as $\rho$. The rank-one
-    classification gives
-    $\E_B(Y)=P_\rho(Y)=\frac{\tr(Y)}{\tr(\rho)}\rho$.
-    Setting
-    \begin{align}
-        \Lambda_\alpha
-         & =\sqrt{\frac{D\rho_{\alpha,\alpha}}{\tr(\rho)}},
-        \notag                                              \\
-        E_{\alpha,\beta}
-         & =D^{-1/2}e_{\alpha,\beta},
-        \notag                                              \\
-        K_{\alpha,\beta}
-         & =\Lambda E_{\alpha,\beta},
-        \notag
-    \end{align}
-    direct multiplication of matrix units yields
-    \begin{align}
-        \sum_{\alpha,\beta}K_{\alpha,\beta}Y
-        K_{\alpha,\beta}^{\dagger}
-         & =P_\rho(Y).
-        \notag
-    \end{align}
-    Kraus freedom therefore gives an isometry $V$ such that
-    $B^i=\sum_{\alpha,\beta}V_{i,(\alpha,\beta)}K_{\alpha,\beta}$.
-    With
-    $U^i=\sum_{\alpha,\beta}V_{i,(\alpha,\beta)}E_{\alpha,\beta}$,
-    one has $B^i=\Lambda U^i$ and
-    \begin{align}
-        U^i_{\alpha,\beta}
-         & =D^{-1/2}V_{i,(\alpha,\beta)},
-        \notag                                                  \\
-        \sum_i\overline{U^i_{\alpha,\beta}}U^i_{\alpha',\beta'}
-         & =D^{-1}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
-    Conjugating back gives $A^i=X\Lambda U^iX^{-1}$.
+    \uses{thm:isometry_canonical_form_of_rfp_nt}
+    Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt} gives
+    $A^i=X\sqrt{\rho_0}\,V^iX^{-1}$ with $\rho_0=\diag(\lambda_\alpha)$ and a
+    unit pair-index isometry $V$. Set $\Lambda=\sqrt D\,\sqrt{\rho_0}$ and
+    $U^i=D^{-1/2}V^i$. Then
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ X & \sqrt{\rho_0} & V : mps, orange & X^{-1} } = \tn{ X & \Lambda & U & X^{-1} } \]
+    \end{tnmath}
+    and closing the left bonds of the relation for $U$ gives
+    \begin{tnmath}
+        \[ \tn{ ( & U \\ & \bar U } = D^{-1}\,\tn[trace]{ - }\;\tn{ ( \\ } = \Id \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Diagonal Kraus form with square-sum normalization]%
     \label{thm:rfp_nt_structural_full_sq_sum}
     \lean{MPSTensor.rfp_nt_structural_full_sqSum}
     \leanok
-    \uses{thm:rfp_nt_injective,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
+    \uses{thm:rfp_nt_structural_full}
     In the decomposition of Lemma~\ref{thm:rfp_nt_structural_full}, the
     diagonal weights satisfy $\sum_\alpha \Lambda_\alpha^2 = D$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:rfp_nt_injective,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
-    From $\Lambda_\alpha = \sqrt{D\,\rho_{\alpha,\alpha}/\tr\rho}$, squaring
-    and summing over $\alpha$ gives
-    $\sum_\alpha \Lambda_\alpha^2 = \frac{D}{\tr\rho}\sum_\alpha \rho_{\alpha,\alpha} = D$.
+    \uses{thm:isometry_canonical_form_of_rfp_nt,thm:rfp_nt_structural_full}
+    The weights in the proof of Lemma~\ref{thm:rfp_nt_structural_full} are
+    $\Lambda_\alpha=\sqrt{D\lambda_\alpha}$ with $\sum_\alpha\lambda_\alpha=1$,
+    so $\sum_\alpha\Lambda_\alpha^2=D\sum_\alpha\lambda_\alpha=D$.
 \end{proof}
 
 \begin{lemma}[Unit pair-index form for a normal fixed point]%
@@ -172,25 +152,19 @@
     \lean{MPSTensor.rfp_nt_structural_full_unit_pair}
     \leanok
     \uses{thm:rfp_nt_structural_full}
-    Under the unit pair-index convention of
+    Let $D>0$. Under the unit pair-index convention of
     \cite[Section~3]{Cirac2016MPDO_arXiv}, a normal left-canonical
-    renormalization fixed-point tensor $A$ admits a decomposition
-    $A^i=X\Lambda U^iX^{-1}$, where $\Lambda$ is diagonal positive and
-    \begin{align}
-        \sum_i \overline{(U^i)_{\alpha,\beta}}
-        (U^i)_{\alpha',\beta'}
-         & =
-        \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
+    renormalization fixed-point tensor $A$ admits a decomposition with $\Lambda$ diagonal positive,
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ X & \Lambda & U & X^{-1} } \qquad\qquad
+            \tn[left={\alpha',\alpha}, right={\beta',\beta}]{ U \\ \bar U }
+            = \tn[left={\alpha',\alpha}, right={\beta',\beta}]{ ) & ( \\ & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:isometry_canonical_form_of_rfp_nt}
     Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt} gives
-    $A^i = X\sqrt{\Lambda}\,U^i X^{-1}$ with $U$ a unit pair-index isometry;
-    setting $\widetilde\Lambda_\alpha = \sqrt{\Lambda_\alpha}$ yields
-    $A^i = X\widetilde\Lambda\,U^i X^{-1}$ with $\widetilde\Lambda$ diagonal
-    positive.
+    $A^i = X\sqrt{\rho_0}\,U^i X^{-1}$ with $U$ a unit pair-index isometry; set $\Lambda=\sqrt{\rho_0}$.
 \end{proof}
 
 \begin{definition}[Square-root fixed-point form]%
@@ -198,32 +172,30 @@
     \lean{MPSTensor.IsIsometryCanonicalForm}
     \leanok
     Let $\lambda_\alpha>0$ satisfy $\sum_\alpha\lambda_\alpha=1$, and set
-    $\rho=\diag(\lambda_\alpha)$. A normal tensor $A$ has the
+    $\rho=\diag(\lambda_\alpha)$. A tensor $A$ has the
     \emph{square-root fixed-point form} if there exist an invertible matrix
     $X$ and a tensor $U$ satisfying the unit pair-index isometry
-    \begin{align}
-        \sum_i \overline{(U^i)_{\alpha,\beta}}\,(U^i)_{\alpha',\beta'}
-         & = \delta_{\alpha,\alpha'}\delta_{\beta,\beta'},
-        \notag
-    \end{align}
+    \cite[Appendix~B, lines~1281--1283]{Cirac2016MPDO_arXiv}
+    \begin{tnmath}
+        \[ \tn[left={\alpha',\alpha}, right={\beta',\beta}]{ U \\ \bar U }
+            = \tn[left={\alpha',\alpha}, right={\beta',\beta}]{ ) & ( \\ & } \]
+    \end{tnmath}
     such that
-    \begin{align}
-        A^i & =X\sqrt{\rho}\,U^iX^{-1}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ X & \sqrt\rho & U & X^{-1} } \]
+    \end{tnmath}
     \textbf{Local fix (square-root factor in canonical form):}
     The definition uses the square-root diagonal $\sqrt{\rho}$ rather than the
     bare diagonal printed in \cite[line~1278]{Cirac2016MPDO_arXiv}, as required
     by the unit pair-index isometry and reference-tensor construction; documented
     in \cite{gap:cpsv16_rfp_isometry_scope}.
 
-    Explicitly, the reference tensor is
-    \begin{align}
-        \widehat A^{(\alpha',\beta')}_{\alpha,\beta}
-         & = \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}
-        \sqrt{\lambda_\alpha}.
-        \notag
-    \end{align}
+    The reference tensor is
+    \begin{tnmath}
+        \[ \tn{ \widehat A : mps, gray, up*2={\alpha',\beta'}, left=\alpha, right=\beta }
+            = \tn[up={\alpha',\beta'}, left=\alpha, right=\beta]{ \sqrt\rho & \lrcorner & \llcorner }
+            = \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}\sqrt{\lambda_\alpha} \]
+    \end{tnmath}
     In the $j=j'$ sector of
     \cite[Appendix~B, lines~1278, 1281--1283, 1300]{Cirac2016MPDO_arXiv},
     $\rho=\diag(\lambda_\alpha)$ is therefore the trace-one diagonal fixed
@@ -238,85 +210,58 @@
     If $A \sim_{\mathrm{gauge}} B$ (so $B^i = Y A^i Y^{-1}$ for invertible $Y$), then $A$ has the square-root fixed-point form if and only if $B$ does.
 \end{lemma}
 \begin{proof}\leanok
-    Writing $A^i=X\sqrt\rho\,U^iX^{-1}$ and
-    $B^i=Y A^iY^{-1}$ gives
-    \begin{align}
-        B^i & =(YX)\sqrt\rho\,U^i(YX)^{-1},
-        \notag
-    \end{align}
-    leaving the diagonal weight and pair-index isometry unchanged; the inverse
-    gauge proves the converse.
+    The gauge changes only $X$,
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ Y & X & \sqrt\rho & U & X^{-1} & Y^{-1} } = \tn{ YX & \sqrt\rho & U & (YX)^{-1} } \]
+    \end{tnmath}
+    and the inverse gauge gives the converse.
 \end{proof}
 
 \begin{lemma}[Trace-normalized square-root form for a normal fixed point]%
     \label{thm:isometry_canonical_form_of_rfp_nt}
     \lean{MPSTensor.isIsometryCanonicalForm_of_rfp_nt}
     \leanok
-    \uses{def:is_isometry_canonical_form,thm:rfp_nt_structural_full_sq_sum}
-    Every normal left-canonical renormalization fixed-point tensor has the
+    \uses{def:is_isometry_canonical_form}
+    Every normal left-canonical renormalization fixed-point tensor of positive
+    bond dimension has the
     square-root fixed-point form (Definition~\ref{def:is_isometry_canonical_form}),
     establishing the normal-tensor characterization of
     \cite[Appendix~B, lines~1278--1300]{Cirac2016MPDO_arXiv} with the
-    square-root weight correction: setting
+    square-root weight correction: with
     $\lambda_\alpha=\rho_{\alpha,\alpha}/\tr\rho$ and
     $\rho_0=\diag(\lambda_\alpha)$, there exist an invertible matrix $X$ and
     a unit pair-index isometry $U$ such that
-    \begin{align}
-        A^i & =X\sqrt{\rho_0}\,U^iX^{-1}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ X & \sqrt{\rho_0} & U & X^{-1} } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:rfp_nt_structural_full_sq_sum}
-    By Lemma~\ref{thm:rfp_nt_structural_full_sq_sum}, $A$ admits a
-    decomposition $A^i = X\widetilde\Lambda U_0^i X^{-1}$ with
-    $\sum_\alpha \widetilde\Lambda_\alpha^2 = D$. Rescaling to the unit
-    pair-index convention via $U^i = \sqrt{D}\,U_0^i$ and setting
+    \uses{thm:rfp_nt_injective,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective,lem:isometry_canonical_form_gauge_invariant}
+    By Lemma~\ref{thm:rfp_nt_cfii_diagonal_fixed_point} there is a unitary $X$
+    such that $B^i=X^\dagger A^iX$ is left-canonical and $\E_B$ has a positive
+    diagonal fixed point $\rho$. By
+    Lemma~\ref{lem:isometry_canonical_form_gauge_invariant} it suffices to
+    treat $B$, which is injective by Lemma~\ref{thm:rfp_nt_injective}. The
+    rank-one classification gives $\E_B(Y)=\frac{\tr(Y)}{\tr(\rho)}\rho$.
+    With $\rho_0=\rho/\tr(\rho)$, which has trace one, and matrix units
+    $e_{\alpha,\beta}$,
     \begin{align}
-        \rho_0
-         & =\diag\left(\left(\frac{\widetilde\Lambda_\alpha}{\sqrt D}\right)^2\right),
+        \sum_{\alpha,\beta}\bigl(\sqrt{\rho_0}\,e_{\alpha,\beta}\bigr)Y
+        \bigl(\sqrt{\rho_0}\,e_{\alpha,\beta}\bigr)^\dagger
+         & =\sqrt{\rho_0}\,\tr(Y)\Id\,\sqrt{\rho_0}
+        =\E_B(Y).
         \notag
     \end{align}
-    one has
-    $\tr(\rho_0)
-        = D^{-1}\sum_\alpha \widetilde\Lambda_\alpha^2
-        = D^{-1}\cdot D = 1$, while
-    $\sqrt{(\rho_0)_{\alpha,\alpha}}
-        =\widetilde\Lambda_\alpha/\sqrt D$ recovers the decomposition
-    $A^i = X\sqrt{\rho_0}\,U^i X^{-1}$.
+    Injectivity gives $d\ge D^2$, so Kraus freedom provides an isometry $V$
+    with
+    $B^i=\sum_{\alpha,\beta}V_{i,(\alpha,\beta)}\sqrt{\rho_0}\,e_{\alpha,\beta}$.
+    Hence $B^i=\sqrt{\rho_0}\,U^i$ with
+    $(U^i)_{\alpha,\beta}=V_{i,(\alpha,\beta)}$, and $V^\dagger V=\Id$ is the
+    unit pair-index isometry condition.
 \end{proof}
 
-\begin{figure}[ht]
-    \centering
-    $A=X\sqrt\rho\,U\,X^{-1}$
-    \begin{center}
-        \tenkzkernel
-        % A^i = X sqrt(rho) U^i X^{-1} (the corrected local packaging of
-        % eq_III_NT_RFP, CPSV16 Lemma lem:charact-NT-pure-RFP, lines
-        % 1275-1289; docs/paper-gaps/cpsv16_rfp_isometry_scope.tex):
-        % X and X^{-1} are plain gauge matrices on the wire (no physical
-        % leg); sqrt(rho) is the diagonal weight, also a matrix on the wire;
-        % U carries the physical leg i and both bond legs alpha
-        % (west, into sqrt(rho)) and beta (east, into X^{-1}).  Both
-        % sides carry the same boundary signature
-        % (virtual-west=1 | virtual-east=1 | physical-up=1).
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open]
-            \tn[label pos=s, ports={90:physical:$i$}]{A}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={wire}, cols=4, west=open, east=open]
-            \tn[skin=ring]{X} & \tn[skin=ring]{\sqrt\rho} &
-            \tn[label pos=s, ports={90:physical:$i$}]{U} & \tn[skin=ring]{X^{-1}}
-        \end{tenkz}
-    \end{center}
-    \caption{The square-root form of a normal renormalization fixed point
-        \cite[Appendix~B]{Cirac2016MPDO_arXiv}: $\rho=\diag(\lambda_\alpha)$ and
-        $A^i=X\sqrt\rho\,U^iX^{-1}$, where $U$ satisfies the pair-index
-        isometry of lines~1281--1283 and the square-root weight matches the
-        reference tensor at line~1300.}
-    \label{fig:rfp_isometry_canonical_form}
-\end{figure}
-% The source expression carries a bare $\Lambda$; the square root is the
+
+% The source expression for the square-root form carries a bare $\Lambda$; the square root is the
 % corrected weight, recorded in docs/paper-gaps/cpsv16_rfp_isometry_scope.tex.
 
 \begin{lemma}[Reference-tensor transfer identity for a unit pair-index isometry]%
@@ -325,24 +270,20 @@
     \leanok
     Let $U$ be a family of bond matrices satisfying the unit pair-index isometry
     condition
-    \begin{align}
-        \sum_i \overline{(U^i)_{\alpha,\beta}}\,(U^i)_{\alpha',\beta'}
-         & = \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[left={\alpha',\alpha}, right={\beta',\beta}]{ U \\ \bar U }
+            = \tn[left={\alpha',\alpha}, right={\beta',\beta}]{ ) & ( \\ & } \]
+    \end{tnmath}
     Then for every bond matrix $Z$,
-    \begin{align}
-        \sum_i U^i\,Z\,(U^i)^\dagger
-         & = \tr(Z)\,I.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ U & Z) \\ \bar U & } = \tr(Z)\;\tn{ ) \\ } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Reading off the $(x,y)$ entry, the pair-index condition gives
-    $\sum_i (U^i)_{x,\alpha} \overline{(U^i)_{y,\beta}}
-        = \delta_{x,y} \delta_{\alpha,\beta}$, so the entry collapses to
-    $\delta_{x,y}\sum_\alpha Z_{\alpha,\alpha}
-        = \delta_{x,y} \tr(Z)$, which is the $(x,y)$ entry of $\tr(Z)\,I$.
+    By the pair-index condition,
+    \begin{tnmath}
+        \[ \tn{ U & Z) \\ \bar U & } = \tn{ ) & ( & Z) \\ & & } = \tr(Z)\;\tn{ ) \\ } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The square-root form implies the fixed-point property]%
@@ -350,29 +291,24 @@
     \lean{MPSTensor.isTransferIdempotent_of_isIsometryCanonicalForm}
     \leanok
     \uses{def:is_isometry_canonical_form,def:mps_transfer_idempotence}
-    If an MPS tensor $A$ has the square-root fixed-point form, then its transfer map $\E_A$ is idempotent:
-    \begin{align}
-        \E_A^2 = \E_A.
-        \notag
-    \end{align}
+    If an MPS tensor $A$ has the square-root fixed-point form, then its transfer map is idempotent, $\E_A^2=\E_A$.
     In particular, $A$ is a renormalization fixed point \cite[Section~3]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:unit_pair_isometry_transfer}
-    Writing $A^i = X\sqrt\rho\,U^i X^{-1}$ and pulling the index-independent
-    factors $X\sqrt\rho$ and $\sqrt\rho\,X^\dagger$ outside the transfer sum,
-    Lemma~\ref{lem:unit_pair_isometry_transfer} gives the rank-one form
-    \begin{align}
-        \E_A(Y)
-         & = \tr\!(X^{-1} Y (X^{-1})^\dagger)\,R,
-        \notag                                    \\
-        R
-         & = X\,\rho\,X^\dagger.
-        \notag
-    \end{align}
-    Idempotence then reduces to the trace normalization
-    $\tr\!(X^{-1} R (X^{-1})^\dagger) = \tr(\rho) = 1$, so
-    $\E_A \circ \E_A = \E_A$.
+    With $R = X\,\rho\,X^\dagger$, Lemma~\ref{lem:unit_pair_isometry_transfer} gives the rank-one form
+    \begin{tnmath}
+        \begin{align*}
+            \E_A(Y) & = \tn{ X & \sqrt\rho & U & X^{-1} & Y) \\ \bar X & \sqrt\rho & \bar U & \bar X^{-1} & }
+                = \tn{ X & \sqrt\rho & ) & ( & X^{-1} & Y) \\ \bar X & \sqrt\rho & & & \bar X^{-1} & } \\
+                & = \tn{ R) & ( & X^{-1} & Y) \\ & & \bar X^{-1} & }
+        \end{align*}
+    \end{tnmath}
+    and $\tr\!(X^{-1} R (X^{-1})^\dagger) = \tr(\rho) = 1$ gives $\E_A \circ \E_A = \E_A$:
+    \begin{tnmath}
+        \[ \tn{ R) & ( & X^{-1} & R) & ( & X^{-1} \\ & & \bar X^{-1} & & & \bar X^{-1} }
+            = \tr(\rho)\;\tn{ R) & ( & X^{-1} \\ & & \bar X^{-1} } = \tn{ R) & ( & X^{-1} \\ & & \bar X^{-1} } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Normal-tensor fixed-point characterization]%
@@ -384,119 +320,60 @@
     \cite[Lemma~B.1, lines~1274--1301]{Cirac2016MPDO_arXiv}, its transfer map
     satisfies $\E_A^2 = \E_A$ if and only if $A$ has the square-root
     fixed-point form
-    \begin{align}
-        A^i = X\sqrt\rho\, U^i X^{-1},
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ X & \sqrt\rho & U & X^{-1} } \]
+    \end{tnmath}
     and in particular the bond dimension of $A$ is positive.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_bond_dim_pos,thm:cpsv_normal_tp_gauge,thm:cpsv_normal_eventually_injective,thm:gauge_invariance_normal,lem:rfp_parent_gauge_invariance,lem:isometry_canonical_form_gauge_invariant,thm:isometry_canonical_form_of_rfp_nt,thm:is_rfp_of_isometry_canonical_form}
-    Lemma~\ref{thm:cpsv_normal_bond_dim_pos} first gives positive bond
-    dimension from normality. For the forward implication,
-    Lemma~\ref{thm:cpsv_normal_tp_gauge} places $A$ in trace-preserving
-    Perron gauge while preserving idempotence and normality;
-    Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt} then puts the gauged
-    tensor in square-root form, and
-    Lemma~\ref{lem:isometry_canonical_form_gauge_invariant} transfers that
-    decomposition back to $A$. Conversely,
-    Lemma~\ref{thm:is_rfp_of_isometry_canonical_form} shows that the
-    square-root form implies transfer idempotence.
+    The bond dimension is positive by Lemma~\ref{thm:cpsv_normal_bond_dim_pos}. If $\E_A^2=\E_A$,
+    Lemma~\ref{thm:cpsv_normal_tp_gauge} gives a left-canonical gauge of $A$, again idempotent and normal. It has the
+    square-root form by Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt}, and so has $A$ by
+    Lemma~\ref{lem:isometry_canonical_form_gauge_invariant}. The converse is
+    Lemma~\ref{thm:is_rfp_of_isometry_canonical_form}.
 \end{proof}
 
-Across all blocks, the repaired trace-normalized decomposition has the following
-representation.
-\begin{figure}[ht]
-    \centering
-    \begin{center}
-        % Formula: CPSV16 equation III_CFI_RFP, with the square-root correction
-        % recorded in docs/paper-gaps/cpsv16_rfp_isometry_scope.tex, is
-        % A^i = \bigoplus_{j=1}^g\bigoplus_{q=1}^{r_j}
-        % \mu_{j,q}X_{j,q}\sqrt{\rho_j}\,U_j^iX_{j,q}^{-1}.
-        % Here M is the scalar \mu_{j,q}; X, X^{-1}, and M depend on both
-        % selectors (j,q), while sqrt(rho) and U depend only on j.  The q-rail
-        % selects a repeated representation inside the current j-sector.
-        % Thus the drawn q-join into M supplies q, while its j-dependence is
-        % implicit in that current-sector context rather than a second drawn
-        % join.
-        % Ink-to-index map: on the upper coefficient rail, the west boundary
-        % is the free virtual input alpha, the east boundary is the free
-        % virtual output beta, and the north boundary of U is the free
-        % physical index i.  The internal upper joins contract the successive
-        % matrix indices in X_{j,q} sqrt(rho_j) U_j^i X_{j,q}^{-1}.  The lower
-        % j- and q-rails display the direct-sum selectors; the preceding
-        % current-sector convention accounts for the implicit j-dependence at
-        % M.  These rails are selectors, not extra free tensor indices.
-        % Contraction and boundary signature: after the direct sums over j and
-        % q, both sides have
-        % (virtual-west=1 | virtual-east=1 | physical-up=1).
-        % Source verdict: CPSV16 Theorem 3.11 and its graphical explanation,
-        % Papers/1606.00608/MPDO-22-12-17-2.tex:543--562.
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open]
-            \tn[skin=box, ports={90:physical}]{A}
-        \end{tenkz}
-        $ = $
-        % TENKZ-II-RFP-BEGIN
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire,wire}, cols=5, bonds=none]
-            \tn[at=(1,1), skin=box, name=X,
-                ports={180:virtual, 0:virtual, 270:virtual}]{X}
-            \tn[at=(1,2), skin=box, name=rho,
-                ports={180:virtual, 0:virtual, 270:virtual}]{\sqrt\rho}
-            \tn[at=(1,3), name=mid, ports={90:virtual, 0:virtual, 270:virtual}]{}
-            \tn[at=(1,4), skin=box, name=M,
-                ports={180:virtual, 0:virtual, 270:virtual}]{M}
-            \tn[at=(1,5), skin=box, name=Xinv,
-                ports={180:virtual, 0:virtual, 135:virtual, 270:virtual}]{X^{-1}}
-            \tn[at={1 n of (1,3)}, skin=box, name=U,
-                ports={225:virtual, 270:virtual, 315:virtual, 90:physical}]{U}
-            \tn[at=(2,1), name=jX, ports={180:virtual, 0:virtual, 90:virtual, 270:virtual}]{}
-            \tn[at=(2,2), name=jrho, ports={180:virtual, 0:virtual, 90:virtual}]{}
-            \tn[at=(2,3), name=jU, ports={180:virtual, 0:virtual, 90:virtual}]{}
-            \tn[at=(2,5), name=jXinv, ports={180:virtual, 0:virtual, 90:virtual, 270:virtual}]{}
-            \tn[at=(3,1), name=qX, ports={180:virtual, 0:virtual, 90:virtual}]{}
-            \tn[at=(3,4), name=qM, ports={180:virtual, 0:virtual, 90:virtual}]{}
-            \tn[at=(3,5), name=qXinv, ports={180:virtual, 0:virtual, 90:virtual}]{}
-            \tnwire{X.180}{open w}
-            \tnwire{X.0}{rho.180}
-            \tnwire{U.225}{rho.0}
-            \tnwire{U.270}{mid.90}
-            \tnwire{U.315}{Xinv.135}
-            \tnwire{mid.0}{M.180}
-            \tnwire{M.0}{Xinv.180}
-            \tnwire{Xinv.0}{open e}
-            \tnwire{U.90}{open n}
-            \tnwire{X.270}{jX.90}
-            \tnwire{rho.270}{jrho.90}
-            \tnwire{mid.270}{jU.90}
-            \tnwire{Xinv.270}{jXinv.90}
-            \tnwire{jX.270}{qX.90}
-            \tnwire[crossing=over]{M.270}{qM.90}
-            \tnwire{jXinv.270}{qXinv.90}
-            \tnwire[name=jw]{jX.180}{open w}
-            \tnwire{jX.0}{jrho.180}
-            \tnwire{jrho.0}{jU.180}
-            \tnwire{jU.0}{jXinv.180}
-            \tnwire{jXinv.0}{open e}
-            \tnwire[name=qw]{qX.180}{open w}
-            \tnwire{qX.0}{qM.180}
-            \tnwire{qM.0}{qXinv.180}
-            \tnwire{qXinv.0}{open e}
-            \tnmark[form=label, label pos=w]{on jw 0.8}{$j$}
-            \tnmark[form=label, label pos=w]{on qw 0.8}{$q$}
-        \end{tenkz}
-        % TENKZ-II-RFP-END
-    \end{center}
-    \caption{Block and multiplicity indices in the fixed-point decomposition
-        \cite[Section~3.4, lines~543--563]{Cirac2016MPDO_arXiv}. The independent
-        rails $j$ and $q$ pass through the coefficient network without being
-        fused: $X$ and $X^{-1}$ depend on both, $\sqrt\rho$ and $U$ carry the
-        block label $j$, $M$ carries the multiplicity label $q$, and the upper
-        leg of $U$ is the physical index.}
-    \label{fig:rfp_block_multiplicity_routing}
-\end{figure}
-Here $j$ indexes the distinct normal blocks and $q$ their repeated copies;
+\begin{theorem}[Normal fixed points are products of entangled pairs]%
+    \label{thm:normal_rfp_iff_pair_product}
+    \lean{MPTensor.IsNormalTensor.isTransferIdempotent_iff_exists_pairProductState}
+    \leanok
+    \uses{def:nt_cpsv,def:mps_transfer_idempotence,def:prep_pair_product_state}
+    Let $A$ be a normal tensor. Then $\E_A^2=\E_A$ if and only if there are a
+    positive definite $\sigma\in\MN{D}$ with $\tr\sigma=1$ and an isometry
+    $V\colon\C^D\otimes\C^D\to\C^d$ such that for every $N\ge1$
+    \begin{tnmath}
+        \[ \ket{V^{(N)}(A)} = \tn[trace]{ & V & & & V & & & & V & \\ \sqrt\sigma & \lrcorner & \llcorner & \sqrt\sigma & \lrcorner & \llcorner & \cdots & \sqrt\sigma & \lrcorner & \llcorner }, \]
+    \end{tnmath}
+    the image under $V^{\otimes N}$ of entangled pairs $\sum_{a,b}(\sqrt\sigma)_{ab}\ket{a,b}$
+    shared by neighbouring sites \cite[Section~II.E]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:normal_rfp_iff_isometry_canonical_form,thm:prep_mpv_fixed_point_tensor,lem:rfp_parent_gauge_invariance}
+    By Lemma~\ref{thm:normal_rfp_iff_isometry_canonical_form}, idempotence gives, with the
+    isometry $V_{i,(l,r)}=U^i_{lr}$,
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ X & \sqrt\rho & U & X^{-1} } = \tn{ & & V & & \\ X & \sqrt\rho & \lrcorner & \llcorner & X^{-1} } \]
+    \end{tnmath}
+    and $X$ cancels on every bond of the ring
+    (Lemma~\ref{thm:prep_mpv_fixed_point_tensor}). Conversely, let $B$ be $V$
+    applied to the fixed-point tensor of $\sigma$. Its transfer map
+    $Y\mapsto\tr(Y)\sigma$ is idempotent. Since $A$ is normal and has the states
+    and the bond dimension of $B$, the two tensors are gauge equivalent, so
+    $\E_A$ is idempotent.
+\end{proof}
+
+Across all blocks, the repaired trace-normalized decomposition
+\cite[Section~3.4, lines~543--563]{Cirac2016MPDO_arXiv} is
+\begin{tnmath}
+    \[ \tn{ A } = \bigoplus_{j=1}^g\bigoplus_{q=1}^{r_j}\mu_{j,q}\;\tn{ X_{j,q} & \sqrt{\rho_j} & U_j & X_{j,q}^{-1} } \]
+\end{tnmath}
+where $j$ indexes the distinct normal blocks and $q$ their repeated copies. A bond index of $A$ is $j$, $q$ and an
+index of the bond space of the $j$-th block; the labels are lines of their own, read off at every dot:
+\begin{tnmath}
+    \[ \tn{ A } = \tn[left={,j,q}]{ X : mps, down, wide=2 & & \sqrt\rho : mps, down & U : mps, up, down & \mu : mps, violet, down, wide=2 & & X^{-1} : mps, down, wide=2 & \\
+        \bullet & + & \bullet & \bullet : down=none & \bullet & + & \bullet & + \\ - & \bullet & - & - & - & \bullet & - & \bullet } \]
+\end{tnmath}
 Lemma~\ref{thm:residual_isometry_of_rfp_direct_sum} establishes the joint
 isometry condition across distinct blocks.
 % Scope restriction: cross-block orthogonality omitted here; see

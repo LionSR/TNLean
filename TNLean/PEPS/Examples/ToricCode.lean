@@ -3,18 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.ToricCode.IsingBoundaryInteraction
-import TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking
-import TNLean.PEPS.Examples.ToricCode.KitaevGlobalCheckerboardBlocking
-import TNLean.PEPS.Examples.ToricCode.KitaevGlobalPhysicalSupportTiling
-import TNLean.PEPS.Examples.ToricCode.KitaevNativeBoundaryCNOT
-import TNLean.PEPS.Examples.ToricCode.KitaevNativeCheckerboardBlocking
-import TNLean.PEPS.Examples.ToricCode.KitaevNativeGlobalBlocking
-import TNLean.PEPS.Examples.ToricCode.KitaevPhysicalSupportReduction
-import TNLean.PEPS.Examples.ToricCode.ToricCodeFluxBasis
-import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
-import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes
-import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
+module
+
+public import TNLean.PEPS.Examples.ToricCode.IsingBoundaryInteraction
+public import TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking
+public import TNLean.PEPS.Examples.ToricCode.KitaevGlobalCheckerboardBlocking
+public import TNLean.PEPS.Examples.ToricCode.KitaevGlobalPhysicalSupportTiling
+public import TNLean.PEPS.Examples.ToricCode.KitaevNativeBoundaryCNOT
+public import TNLean.PEPS.Examples.ToricCode.KitaevNativeCheckerboardBlocking
+public import TNLean.PEPS.Examples.ToricCode.KitaevNativeGlobalBlocking
+public import TNLean.PEPS.Examples.ToricCode.KitaevPhysicalSupportReduction
+public import TNLean.PEPS.Examples.ToricCode.KitaevUnblockedState
+public import TNLean.PEPS.Examples.ToricCode.ToricCodeFluxBasis
+public import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
+public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes
+public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
 
 /-!
 # The toric code
@@ -23,7 +26,8 @@ The toric code, the quantum double of `ℤ₂` (Kitaev, arXiv:quant-ph/9707021, 
 two PEPS forms: the primal tensor of the review arXiv:2011.12127 (Appendix A, equation
 `eq:app:tcode-rep-primal`, lines 2451–2465) and Kitaev's binary tensor of SCP10
 (arXiv:1001.3807, equations `eq:ex:kitaev-tens` and `eq:ex:kitaev-colordiff-rep`,
-lines 2718–2827). The primal tensor `P` satisfies `P†P = 2 Π_even` for the virtual parity
+lines 2718–2827), whose network on the unblocked torus is a ground state of Kitaev's Hamiltonian.
+The primal tensor `P` satisfies `P†P = 2 Π_even` for the virtual parity
 `Z^{⊗4}`, so it is `ℤ₂`-isometric with factor `2`; on every positive rectangular torus its four
 closures with `I` or `Z` on the two seams have explicit seam-parity amplitudes and are linearly
 independent. The four-site checkerboard blocking of Kitaev's tensor is computed exactly on one

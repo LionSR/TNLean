@@ -87,10 +87,11 @@ mathematical obstruction.
   operators, which give injectivity and SAL. An exact positive test-matrix
   estimate puts the Perron normalization coefficient strictly between zero
   and one and supplies the required normal representative.
-- Universal obstruction: the scalar slice and two simple-spectrum slices
-  force the left and right factors in every possible sector decomposition to
-  be one-dimensional. The resulting neighboring trace matrix has a nonzero
-  two-by-two minor and therefore cannot be of the form $(a_kb_h)_{k,h}$.
+- Universal obstruction: a factorization with normalized rank-one neighboring
+  traces makes the two-site blocking a renormalization fixed point, hence gives
+  a channel from the two-site to the four-site closures. For one virtual
+  boundary the trace norms of these closures are $337/250$ and $27/20$, so no
+  such channel exists.
 - Prepared pair: a project-derived five-dimensional extension adjoins a
   bond-one terminal block. The two blocks form a normalized BNT decomposition
   with one copy per block, raw weights $(\mu,1)$, and disjoint physical
@@ -99,14 +100,14 @@ mathematical obstruction.
   biCF. The weighted direct sum is an MPDO with positive normalization at every
   positive length, SAL, literal physical-trace ZCL, and simple canonical form.
   The terminal coefficient is one and all coefficient norms are at most one.
-  Virtual-gauge invariance followed by isometric physical descent carries any
-  factorization of the absorbed obstruction back
-  to the four-letter tensor, contradicting its universal obstruction. Thus the
+  By virtual-gauge invariance a factorization of the absorbed obstruction is one
+  of the embedded tensor, and the resulting channel descends through the sitewise
+  embedding to the four-letter tensor, where it does not exist. Thus the
   source-context representativewise assertion is false.
 
 ### SAL and ZCL do not imply the Proposition C.15 blocking channels
 
-- Locations: `TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelEmbeddedCounterexample.lean`,
+- Locations: `TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelObstruction.lean`,
   `TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelEmbeddedCounterexample.lean`, and
   `TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelAmbientCounterexample.lean`
 - Main declaration:
@@ -173,6 +174,50 @@ mathematical obstruction.
 - Relevance: block separation needs canonical-form normalization or a stronger
   selector theorem.
 
+## Fundamental theorem for arbitrary tensors
+
+### Proportional states need not have matching composition factors
+
+- Location: `TNLean/MPS/Examples/MultiBlock/ArbitraryCounterexamples.lean`
+- Main declaration: `MPSTensor.not_exists_pow_of_nonzeroProportionalMPV₂_example`
+- Statement refuted: if $V_N(A)=c_N V_N(B)$ with $c_N\ne0$ at every positive
+  length, then $c_N=\mu^N$ for some $\mu$.
+- Witness: $A=C\oplus2C$ and $B=C\oplus3C$ with $C$ normal of bond dimension
+  two; here $c_N=(1+2^N)/(1+3^N)$.
+- Relevance: `MPSTensor.exists_pow_of_card_classWeights_eq_one` needs one
+  weight per class. The factor-by-factor comparison needs $c_N=\lambda^N$.
+
+### Weights of dependent states need not have a common factor
+
+- Location: `TNLean/MPS/Examples/MultiBlock/WeightedCounterexamples.lean`
+- Main declarations: `MPSTensor.ArbitraryExamples.commonA_commonB_proportional`,
+  `MPSTensor.ArbitraryExamples.not_exists_common_factor`
+- Statement refuted: if the states of $A$ and $B$ are dependent at every length,
+  then the weights factor as $a_j=U G_j$, $b_j=U'G_j$ with multisets $U$, $U'$
+  that do not depend on the class $j$.
+- Witness: $A=C\oplus2C\oplus D\oplus8D$ and
+  $B=C\oplus2C\oplus4C\oplus D\oplus4D\oplus16D$, with $C$, $D$ irreducible and
+  in different classes.
+- Relevance: the cross products of weights in
+  `MPSTensor.eventually_statesDependentAt_iff_classWeights` cannot be replaced
+  by a common factor.
+
+### A block must be last in both reductions
+
+- Location: `TNLean/MPS/Examples/MultiBlock/ArbitraryCounterexamples.lean`
+- Main declaration:
+  `MultiBlockExamples.Worked.not_exists_left_mul_evalWord_eq_smul_of_last_in_one_reduction`
+- Statement refuted: if a block occurs once up to gauge and is the last block of
+  one of two reductions, then $\widetilde W_sB^w=\lambda W_sB^w$ for some
+  $\lambda\ne0$ and all long words $w$.
+- Witness: the two-letter tensor on $\mathbb C^4$ of Example 6.16 of *The
+  asymmetric fundamental theorem of matrix product states*, with a second
+  reduction in which $C_2$ is followed by $C_1$.
+- Relevance: the hypothesis on the second reduction in
+  `MPSTensor.MultiBlockCompression.exists_left_mul_evalWord_eq_smul_of_last`,
+  and hence in `MPSTensor.MultiBlockCompression.exists_left_eq_smul_of_last`,
+  cannot be dropped.
+
 ## Multiplicative Domain
 
 ### Corner support does not imply multiplicative-domain membership
@@ -211,7 +256,7 @@ mathematical obstruction.
 
 ### PEPS gauge uniqueness is not global-scalar uniqueness
 
-- Locations: `TNLean/PEPS/FundamentalTheorem/Injective/FundamentalTheorem.lean`,
+- Locations: `TNLean/PEPS/FundamentalTheorem/Injective/Uniqueness.lean`,
   `blueprint/src/chapter/ch23_algebraic_ft.tex`
 - Statement refuted: two PEPS gauge families differ by one global scalar.
 - Witness: the connected triangle, bond-dimension-`1` counterexample from

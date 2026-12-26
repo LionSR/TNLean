@@ -3,9 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
-import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 import QICLean.Algebra.Matrix.DependentBlockDiagonal
 
 /-!
@@ -50,6 +51,8 @@ The compression theorem is Theorem 7.7 (`thm:p5-asymmetric-compression`, §7.5) 
 `Notes/OpenProblemsTN/problems/p5_asymmetric_fundamental_theorem.tex`, lines 495–569.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPSTensor
@@ -71,9 +74,6 @@ noncomputable def ofTargetEq (P : MultiBlockCompression B S C) (h : ∀ s i, C s
   triangular := P.triangular
   matched i s := (P.matched i s).trans (h s.val i)
   unmatched := P.unmatched
-
-@[simp] theorem ofTargetEq_z (P : MultiBlockCompression B S C) (h : ∀ s i, C s i = C' s i) :
-    (P.ofTargetEq h).z = P.z := rfl
 
 /-- Changing the target family to an equal one does not change the remainder. -/
 @[simp] theorem remainder_ofTargetEq (P : MultiBlockCompression B S C)

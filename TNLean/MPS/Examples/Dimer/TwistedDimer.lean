@@ -3,9 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
+public import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
 import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
 
@@ -82,8 +85,8 @@ flag sector `MPOTensor.TwistedDimer.flagMPO f`.
 * `P6Compression.dimer_letter_int`: the integer letter identity of the fusion of the zero sector
   with itself, its two exhaustive checks carried out.
 * `P6Compression.dimerM_isNormal`: each sector is normal at blocking length one.
-* `P6Compression.dimerM_not_gaugeEquiv`, `P6Compression.dimerBlocks_not_gaugeEquiv`: the two
-  sectors, hence the two targets of every fusion, are not gauge equivalent.
+* `P6Compression.dimerM_not_gaugeEquiv`: the two sectors, hence the two targets of every fusion,
+  are not gauge equivalent.
 
 ## Provenance
 
@@ -94,6 +97,8 @@ The construction and its exact data were first recorded in
 `Notes/OpenProblemsTN/checks/p6_examples_compression_data.md`, §1, with the exact-arithmetic
 check `checks/round44_p6_z2_twisted_dimer.py`; they are verification records, not the source.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -357,7 +362,7 @@ private theorem dimer_hB_of_letter_int (f f' : Fin 2)
 
 /-- **The multi-block asymmetric compression datum of a fusion of two sectors** (P5 note,
 Theorem 7.7(i)–(iii)), from the integer letter identity of the pair: the two normal sectors
-`f + f'` and `f + f' + 1` (not gauge equivalent by `dimerBlocks_not_gaugeEquiv`) with the weights
+`f + f'` and `f + f' + 1` (not gauge equivalent by `dimerM_not_gaugeEquiv`) with the weights
 `7/16` and `1/16`, and eight zero slots (`p6_examples_compression_data.md`, §1.2–1.3). -/
 noncomputable def dimerCompressionOfLetterIdentity (f f' : Fin 2)
     (hint : ∀ a, (2 : ℤ) • dimerStackedInt f f' a =
@@ -365,7 +370,7 @@ noncomputable def dimerCompressionOfLetterIdentity (f f' : Fin 2)
     MultiBlockCompression (D := fun _ : Fin 2 => 4) (dimerStacked f f') pairSlots
       fun s => dimerWeights s • dimerBlocks f f' s :=
   MultiBlockCompression.ofProjectorSum (zz := 2) pairU_mul_pairUinv pairUinv_mul_pairU
-    pairRho pairReorder pairRho_inl (dimer_hB_of_letter_int f f' hint)
+    pairRho pairReorder pairRho_inl (by exact dimer_hB_of_letter_int f f' hint)
 
 /-- **The remainder of a dimer compression vanishes** (P5 note, Theorem 7.7(vi)): the conjugated
 tensor is block diagonal, so the extension splits. -/
@@ -489,11 +494,5 @@ theorem dimerM_not_gaugeEquiv (f : Fin 2) :
     Matrix.trace_smul, Matrix.trace_smul, trace_complexOfInt, trace_complexOfInt] at h
   exact dimerTargetInt_trace_nine f
     (by exact_mod_cast (smul_right_injective ℂ (by norm_num) h).symm)
-
-/-- **The two targets of every fusion are not gauge equivalent**: the sectors `f + f'` and
-`f + f' + 1` are the two distinct sectors, in some order. -/
-theorem dimerBlocks_not_gaugeEquiv (f f' : Fin 2) :
-    ¬ GaugeEquiv (dimerBlocks f f' 0) (dimerBlocks f f' 1) := by
-  simpa [dimerBlocks] using dimerM_not_gaugeEquiv (f + f')
 
 end P6Compression

@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.Tensor.OpenBoundary
+module
 
-import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.LinearAlgebra.Pi
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.OpenBoundary
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Ground space for parent Hamiltonians
@@ -17,6 +17,8 @@ For a tensor \(A\) and block length \(L\), the local ground space is
 \(G_L(A) = \operatorname{range} Γ_L\), where
 \(X ↦ (σ ↦ \operatorname{tr}(A^σ X))\).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -158,6 +160,18 @@ theorem groundSpace_smul_eq (A : MPTensor α (Fin D)) (ζ : ℂ) (hζ : ζ ≠ 0
     rw [hMap]
     congr 1
     rw [smul_smul, mul_inv_cancel₀ (pow_ne_zero L hζ), one_smul]
+
+/-- Gauge-phase equivalent tensors have identical local ground spaces at every length.
+
+Sources: arXiv:1606.00608, Theorem thm1, gauge relation; Nachtergaele,
+arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
+theorem _root_.MPTensor.GaugePhaseEquiv.groundSpace_eq {A B : MPTensor α (Fin D)}
+    (h : GaugePhaseEquiv A B) (L : ℕ) : groundSpace A L = groundSpace B L := by
+  obtain ⟨X, ζ, hζ, hX⟩ := h
+  have hC : GaugeEquiv A fun i ↦ (X : Matrix (Fin D) (Fin D) ℂ) * A i *
+      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) := ⟨X, fun _ ↦ rfl⟩
+  rw [hC.groundSpace_eq, ← groundSpace_smul_eq _ ζ hζ, funext hX]
+  rfl
 
 /-- The span of the periodic MPS vectors associated to a finite family of BNT
 components.

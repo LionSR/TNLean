@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import QICLean.ManyBody.Sites.Product.ProductVector
+module
+
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
 # Pinned qubit chains with affine transfer matrices
@@ -19,6 +21,8 @@ For transfer matrices of rank-one two-qubit constraints see N. de Beaudrap and
 S. Gharibian, *A Linear Time Algorithm for Quantum 2-SAT*, Section 2.2,
 <https://doi.org/10.4230/LIPIcs.CCC.2016.27>.
 -/
+
+@[expose] public section
 
 namespace AffineQubitChain
 
@@ -44,7 +48,7 @@ noncomputable def propagatedParameter {n : ℕ} (input : ℂ) (s r : Fin n → �
 noncomputable def productState {n : ℕ} (z : Fin n → ℂ) : (Fin n → Fin 2) → ℂ :=
   productVector fun i b ↦ if b = 0 then 1 else z i
 
-@[simp] private theorem productState_cons {n : ℕ} (z : Fin (n + 1) → ℂ)
+@[simp] theorem productState_cons {n : ℕ} (z : Fin (n + 1) → ℂ)
     (b : Fin 2) (w : Fin n → Fin 2) :
     productState z (Fin.cons b w) =
       (if b = 0 then 1 else z 0) * productState (Fin.tail z) w := by
@@ -74,7 +78,7 @@ theorem IsPinned.tail {n : ℕ} {s r : Fin (n + 1) → ℂ} {z : ℂ}
   rw [hb.1 w, hp (Fin.cons 0 w)]
   ring
 
-@[simp] private theorem cons_zero_zero {n : ℕ} :
+@[simp] theorem cons_zero_zero {n : ℕ} :
     Fin.cons (α := fun _ : Fin (n + 1) ↦ Fin 2) 0 0 = 0 := by
   ext i
   refine Fin.cases ?_ (fun j ↦ ?_) i <;> simp
@@ -144,7 +148,7 @@ theorem pinned_bonds_iff_mem_span_productState {n : ℕ} (input : ℂ) (s r : Fi
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp h
     simpa only [z, propagatedParameter_zero] using pinned_bonds_smul_productState z s r hz c
 
-@[simp] private theorem productState_zero {n : ℕ} (z : Fin n → ℂ) :
+@[simp] theorem productState_zero {n : ℕ} (z : Fin n → ℂ) :
     productState z 0 = 1 := by
   simp [productState, productVector]
 

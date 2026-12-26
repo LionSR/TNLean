@@ -28,12 +28,23 @@ symmetry-protected context is~\cite[Section~III.B.1]{Cirac2021Matrix}. The
 group matrix product operators of~\cite{GarreRubio2023MPOSym} and the
 anomalous representations of~\cite{GarreRubioSchuch2024DomainWall} are exact representations, whereas the
 tensors defined below compose only projectively on odd rings, built from the CZX
-letters of Section~\ref{sec:asymex_czx}. The sum
-$\mathcal C_L = \sum_{g\in\Z_2\times\Z_2} U_{g,L}$ over the group is a
+letters of Section~\ref{sec:asymex_czx}. The sum over the group,
+$\mathcal C_L = \sum_{g\in\Z_2\times\Z_2} U_{g,L}$, is a
 condensation defect in the sense of~\cite{Roumpedakis2023Condensation}.
-Throughout this section the chain length is written $L$ rather than $N$,
-because $N$ denotes the direct-sum tensor that generates the condensation defect.
+The chain length is written $L$, and $N$ is the direct-sum tensor that
+generates the condensation defect.
 
+\begin{tntensors}
+    \tndeclare{M}{mpo, blue}                                              % the symmetry tensors
+    \tndeclare{N,B}{mpo, gray}                                            % the defect and its square
+    \tndeclare{C}{mpo, blue, bond[blue,heavy]}                            % targets
+    \tndeclare{R}{mpo, violet}
+    \tndeclare{Z}{gate, red}
+    \tndeclare{W_s}{matrix, taper-left, blue, left[blue,heavy]}
+    \tndeclare{V_s}{matrix, taper-right, blue, right[blue,heavy]}
+    \tndeclare{W}{matrix, taper-left, left=none}                          % a row and a column
+    \tndeclare{V}{matrix, taper-right, right=none}
+\end{tntensors}
 On a periodic chain of $L>0$ two-qubit sites, define
 \begin{align}
     U_{g,L}\ket{t}
@@ -54,36 +65,29 @@ on the input bits.
 
 Let $X_n^{(r)}$ flip qubit $r$ at site $n$, and define the diagonal
 operator $D_{2,L}$ by
-\begin{align}
-    D_{2,L}\ket{t} & =(-1)^{\sum_n t_{n,2}t_{n+1,2}}\ket{t}.
-    \notag
-\end{align}
+\[
+    D_{2,L}\ket{t} =(-1)^{\sum_n t_{n,2}t_{n+1,2}}\ket{t}.
+\]
 Then
-\begin{align}
+\[
     U_{g,L}
-     & =\left(\prod_{n=0}^{L-1}
+        =\left(\prod_{n=0}^{L-1}
     (X_n^{(1)})^{g_1}(X_n^{(2)})^{g_2}\right)D_{2,L}^{\,g_1}.
-    \label{eq:asymex_z2z2_gates}
-\end{align}
+\]
 For $L\geq3$, $D_{2,L}$ is the product of controlled-$Z$ gates
 between neighboring second qubits.
 Thus $U_{x,L}$ flips the first bits and applies a controlled phase
-to the second bits; it does not flip the second bits and is not
-the CZX operator on those qubits.
-The operator $U_{xy,L}$ flips both bits, with the diagonal phase
-acting first. Operator products act from right to left.
+to the second bits, and
+$U_{xy,L}$ flips both bits after the diagonal phase.
 
-The cyclic convention in~(\ref{eq:asymex_z2z2_action}) also specifies
-the short rings. For $L=1$, the phase exponent is
+For $L=1$, the phase exponent is
 $t_{0,2}^2=t_{0,2}$, so $D_{2,1}=Z^{(2)}$ and
 $U_{xy,1}=X^{(1)}X^{(2)}Z^{(2)}$, where
 $Z\ket{b}=(-1)^b\ket{b}$.
 For $L=2$, the exponent is $2t_{0,2}t_{1,2}$, so $D_{2,2}=\Id$.
-There is one self-loop at length one and two cyclic bonds at length
-two; these are not replaced by the edges of a simple graph.
 
-The local tensors are matrix product operator tensors whose first
-physical index is the output, or matrix row, and whose second is the
+In the local tensors the first
+physical index is the output, or matrix row, and the second the
 input, or matrix column.
 
 \begin{definition}[The four symmetry tensors]%
@@ -109,61 +113,25 @@ input, or matrix column.
     $\delta_{o,y\oplus i}$, respectively.
     Each tensor has four nonzero physical-index pairs.
     For the bond-two tensors, the nonzero matrix is $T_{i_2}$, where
-    \begin{align}
-        T_0 & =\begin{pmatrix}1&0\\1&0\end{pmatrix}, \notag \\
+    \begin{align*}
+        T_0 & =\begin{pmatrix}1&0\\1&0\end{pmatrix}, \\
         T_1 & =\begin{pmatrix}0&1\\0&-1\end{pmatrix}.
-        \label{eq:asymex_z2z2_local_matrices}
-    \end{align}
+    \end{align*}
     Pairing the physical indices gives an MPS tensor on the
     sixteen-letter alphabet indexed by $4o+i$, using the integer
     encodings of $o$ and $i$.
 \end{definition}
 
-Every entry lies in $\{0,\pm1\}$.
 The matrices $T_0,T_1$ are those of the bond-two symmetry tensor in
-Section~\ref{sec:asymex_czx}, but the physical output constraints
-are different.
-The tensor $M_{xy}$ is obtained from $M_x$ by relabeling the outgoing
-physical index as $o\mapsto o\oplus y$.
-The boundary convention is the ordinary, unnormalized trace:
-\begin{align}
-    \rho^{(L)}(M_g)_{s,t}
-     & =\tr\left(M_g^{(s_0,t_0)}\cdots
-    M_g^{(s_{L-1},t_{L-1})}\right).
-    \label{eq:asymex_z2z2_trace_boundary}
-\end{align}
-There are no open boundary vectors.
-
-Lemma~\ref{thm:asymex_z2z2_normal} establishes the word spans, with
-one-site injectivity for the bond-one tensors and two-site injectivity
-for the bond-two tensors. The multiplication phases are retained in
-Lemma~\ref{thm:asymex_z2z2_fusion}. The dressed exact representation
-is given in Lemma~\ref{thm:asymex_z2z2_exact}, and its nontrivial
-anomaly detectors in Lemma~\ref{thm:asymex_z2z2_anomaly_class}.
-Lemma~\ref{lem:asymex_z2z2_blocked_anomaly} identifies the class of the
-original family after two-site blocking, retaining its odd-ring obstruction.
-
-\begin{center}
-    \tenkzkernel
-    % Formula: M_g^{(o,i)}[\alpha,\beta] for g in {e,x,y,xy}, one periodic
-    % ring per symmetry element, drawn once with a generic label.
-    % Ink/index correspondence: every horizontal virtual index is
-    % contracted, including the return bond; the upper legs carry the free
-    % outgoing physical indices o_1,...,o_L and the lower legs carry the
-    % free incoming physical indices i_1,...,i_L. The skin=dots atom
-    % abbreviates the omitted cells, so the drawn and logged physical
-    % arities are necessarily schematic rather than L. Boundary signature
-    % (virtual-west,virtual-east,physical-up,physical-down) = (0,0,L,L).
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$o_1$, 270:physical:$i_1$}]{M_g} &
-        \tn[skin=mpo, ports={90:physical:$o_2$, 270:physical:$i_2$}]{M_g} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$o_L$, 270:physical:$i_L$}]{M_g}
-    \end{tenkz}
-\end{center}
-
-The first property is that the periodic contraction of each tensor
-reproduces the operator of~(\ref{eq:asymex_z2z2_action}).
+Section~\ref{sec:asymex_czx}, with other physical output constraints, and
+$M_{xy}$ is $M_x$ with the outgoing index relabeled $o\mapsto o\oplus y$.
+The periodic operators are
+\begin{tnmath}
+    \begin{equation}
+        \rho^{(L)}(M_g)_{s,t} = \tn[trace]{ M_g : up=s_0, down=t_0 & M_g : up=s_1, down=t_1 & \cdots & M_g : up=s_{L-1}, down=t_{L-1} }\,.
+        \label{eq:asymex_z2z2_trace_boundary}
+    \end{equation}
+\end{tnmath}
 
 \begin{lemma}[Periodic contraction and unitarity]%
     \label{thm:asymex_z2z2_physical}
@@ -190,25 +158,23 @@ reproduces the operator of~(\ref{eq:asymex_z2z2_action}).
     \leanok
     Expanding the trace in~(\ref{eq:asymex_z2z2_trace_boundary})
     over bond indices $b_n\in\{0,\ldots,D_g-1\}$, with $b_L=b_0$, gives
-    \begin{align}
+    \[
         \rho^{(L)}(M_g)_{s,t}
-         & =\sum_{b_0,\ldots,b_{L-1}}
+        =\sum_{b_0,\ldots,b_{L-1}}
         \prod_{n=0}^{L-1}
         M_g^{(s_n,t_n)}[b_n,b_{n+1}].
-        \label{eq:asymex_z2z2_cyclic}
-    \end{align}
+    \]
     If $s\neq g\oplus t$, the physical constraints make every summand
     zero. Otherwise the bond constraints force
     $b_{n+1}=\pi_g(t_n)$, leaving exactly one bond configuration.
     For $g_1=0$ its weight is one. For $g_1=1$ its weight is
     $\prod_n(-1)^{t_{n-1,2}t_{n,2}}$.
     Reindexing the cyclic sum therefore yields
-    \begin{align}
+    \[
         \rho^{(L)}(M_g)_{s,t}
-         & =\delta_{s,g\oplus t}
+        =\delta_{s,g\oplus t}
         (-1)^{g_1\sum_n t_{n,2}t_{n+1,2}}.
-        \label{eq:asymex_z2z2_kernel}
-    \end{align}
+    \]
     This is~(\ref{eq:asymex_z2z2_action}), including its self-loop
     convention at $L=1$.
 
@@ -235,11 +201,6 @@ reproduces the operator of~(\ref{eq:asymex_z2z2_action}).
 Equation~(\ref{eq:asymex_z2z2_flip_phase}) also fixes the gate order:
 $D_{2,L}\prod_nX_n^{(1)}X_n^{(2)}
     =(-1)^LU_{xy,L}$.
-At length zero, the trace of the empty product is $D_g$.
-The bond-one tensors therefore give the scalar $1$, while the
-bond-two tensors give $2$, not a unitary operator.
-All unitarity and group-multiplication assertions here concern
-positive lengths.
 
 The basis action also determines multiplication. For $g,h\in G$,
 \begin{align}
@@ -254,12 +215,6 @@ fact that the parity of $g_1+h_1$ is the first bit of $gh$.
 Thus $\lambda(g,h)=(-1)^{g_1h_2}$ gives a length-dependent
 scalar factor, reflecting the non-trivial projective 2-cocycle class of
 $\Z_2\times\Z_2$~\cite{ChenGuWen2011,GarreRubio2023MPOSym}.
-The tensor proof of this law, through word traces,
-is given in Lemma~\ref{thm:asymex_z2z2_fusion}.
-
-The second property concerns the word spans of the four tensors,
-which the compression results of
-Section~\ref{sec:asymex_z2z2_pairs} require.
 
 \begin{lemma}[Injectivity after blocking of the four symmetry tensors]%
     \label{thm:asymex_z2z2_normal}
@@ -288,13 +243,12 @@ Section~\ref{sec:asymex_z2z2_pairs} require.
     For each bond-two tensor, all four products $T_aT_b$ occur as
     length-two words. If $E_{ab}$ denotes a matrix unit, direct
     multiplication gives
-    \begin{align}
-        2E_{00} & =T_0T_0+T_1T_0, \notag \\
-        2E_{10} & =T_0T_0-T_1T_0, \notag \\
-        2E_{01} & =T_0T_1-T_1T_1, \notag \\
+    \begin{align*}
+        2E_{00} & =T_0T_0+T_1T_0, \\
+        2E_{10} & =T_0T_0-T_1T_0, \\
+        2E_{01} & =T_0T_1-T_1T_1, \\
         2E_{11} & =T_0T_1+T_1T_1.
-        \notag
-    \end{align}
+    \end{align*}
     These integer linear combinations span $\MN{2}$.
     At length one, $T_0,T_1$ are linearly independent, but the
     functional $Q\mapsto Q_{00}-Q_{10}$ vanishes on both and takes
@@ -310,21 +264,6 @@ It is generated by the direct-sum tensor
 $N=M_e\oplus M_x\oplus M_y\oplus M_{xy}$ of
 Definition~\ref{def:mpo_direct_sum}, with bond dimension six.
 
-\begin{center}
-    \tenkzkernel
-    % Formula: the periodic ring of the direct-sum tensor N, generating
-    % A = U_e + U_x + U_y + U_xy by Lemma~\ref{thm:mpo_direct_sum_additive}
-    % applied three times.
-    % Ink/index correspondence: as in the ring above, with the node
-    % renamed N; boundary signature (0,0,L,L).
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$o_1$, 270:physical:$i_1$}]{N} &
-        \tn[skin=mpo, ports={90:physical:$o_2$, 270:physical:$i_2$}]{N} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$o_L$, 270:physical:$i_L$}]{N}
-    \end{tenkz}
-\end{center}
-
 \begin{definition}[The condensation defect tensor]%
     \label{def:asymex_z2z2_defect}
     \lean{Z2Z2Condensation.condensationTensor,
@@ -335,12 +274,13 @@ Definition~\ref{def:mpo_direct_sum}, with bond dimension six.
     $N=((M_e\oplus M_x)\oplus M_y)\oplus M_{xy}$ of bond dimension six.
     Its periodic operator is the sum of the four periodic operators of
     Definition~\ref{def:asymex_z2z2_tensors}:
-    \begin{align}
-        \rho^{(L)}(N)
-         & =\rho^{(L)}(M_e)+\rho^{(L)}(M_x)
-        +\rho^{(L)}(M_y)+\rho^{(L)}(M_{xy}).
-        \label{eq:asymex_z2z2_defect_sum}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace]{ N : up=o_1, down=i_1 & \cdots & N : up=o_L, down=i_L }
+            = \sum_{g\in\{e,x,y,xy\}} \tn[trace]{ M_g : up=o_1, down=i_1 & \cdots & M_g : up=o_L, down=i_L }\,.
+            \label{eq:asymex_z2z2_defect_sum}
+        \end{equation}
+    \end{tnmath}
     This identity holds at every system size, including length zero.
     For $L>0$, it reads $\rho^{(L)}(N)=A_L$.
 \end{definition}
@@ -353,9 +293,8 @@ Definition~\ref{def:mpo_direct_sum}, with bond dimension six.
     of the four periodic operators.
 \end{proof}
 
-The multiplication law~(\ref{eq:asymex_z2z2_basis_product}) of the
-four operators is now derived from the tensors themselves, through
-word traces of their stacked products.
+The tensors give the multiplication law~(\ref{eq:asymex_z2z2_basis_product})
+through word traces of their stacked products.
 
 \begin{lemma}[The periodic fusion table]%
     \label{thm:asymex_z2z2_fusion}
@@ -367,20 +306,20 @@ word traces of their stacked products.
     \uses{def:asymex_z2z2_tensors,lem:asym_mpo_trace_eq}
     For every $L\geq1$ and every $g,h\in\Z_2\times\Z_2$, the periodic
     operators satisfy
-    \begin{align}
-        \rho^{(L)}(M_g)\rho^{(L)}(M_h)
-         & =\lambda(g,h)^L\rho^{(L)}(M_{gh}),
-        \label{eq:asymex_z2z2_fusion}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace]{ M_g & \cdots & M_g \\ M_h & \cdots & M_h } = \lambda(g,h)^L\; \tn[trace]{ M_{gh} & \cdots & M_{gh} }\,,
+            \label{eq:asymex_z2z2_fusion}
+        \end{equation}
+    \end{tnmath}
     where
-    \begin{align}
+    \begin{align*}
         \lambda(g,h)
          & =\begin{cases}
                 -1 & \text{if }g\in\{x,xy\}\text{ and }h\in\{y,xy\}, \\
                 +1 & \text{otherwise}.
             \end{cases}
-        \notag
-    \end{align}
+    \end{align*}
     On odd rings, $\lambda(x,y)\lambda(y,x)=-1$, so
     $\rho^{(L)}(M_x)\rho^{(L)}(M_y)=-\rho^{(L)}(M_y)\rho^{(L)}(M_x)$.
     The four operators form a projective representation of
@@ -391,9 +330,10 @@ word traces of their stacked products.
 \begin{proof}
     \leanok
     \uses{lem:asym_mpo_trace_eq}
-    The stacked tensor is defined by
-    $(M_g\cdot M_h)^{(o,i)}
-        =\sum_{j=0}^3M_g^{(o,j)}\otimes M_h^{(j,i)}$.
+    The stacked tensor is
+    \begin{tnmath}
+        \[ (M_g\cdot M_h)^{(o,i)} = \tn{ M_g : up=o \\ M_h : down=i }. \]
+    \end{tnmath}
     For each of the sixteen pairs, the pair-block compression gives
     \begin{align}
         \tr((M_g\cdot M_h)^w)
@@ -447,11 +387,10 @@ ring of $L$ sites.
     of the labels $2i_1+i_2$ is the group law of $\Z_2\times\Z_2$. On
     that support, Lemma~\ref{thm:asymex_group_cocycle_klein} gives the
     sign of the right side as $(-1)^e$ with
-    \begin{align}
+    \[
         e
-         & =g_1\sum_n\bigl(t_{n+1,2}(t_{n,2}-t_{n+1,2})+t_{n,2}\bigr).
-        \notag
-    \end{align}
+        =g_1\sum_n\bigl(t_{n+1,2}(t_{n,2}-t_{n+1,2})+t_{n,2}\bigr).
+    \]
     Reindexing $\sum_nt_{n,2}=\sum_nt_{n+1,2}$ cyclically and using
     $t_{n+1,2}^2=t_{n+1,2}$ gives
     $e\equiv g_1\sum_nt_{n,2}t_{n+1,2}\pmod2$, which is the sign
@@ -473,7 +412,11 @@ ring of $L$ sites.
     \uses{def:asymex_z2z2_tensors,def:asymex_group_cocycle_klein,def:mpug_anomaly_three_cochain}
     For $g\in\Z_2\times\Z_2$ let $M'_g$ be the tensor $M_g$ of
     Definition~\ref{def:asymex_z2z2_tensors} with the letter of input label
-    $i$ multiplied by $(-1)^{g_1i_2}$. It has the bond dimension of $M_g$,
+    $i$ multiplied by $(-1)^{g_1i_2}$:
+    \begin{tnmath}
+        \[ \tn{ M'_g : up=o, down=i } = \tn{ M_g : up=o \\ Z_2^{g_1} : down=i } \qquad\qquad Z_2\ket{i_1,i_2}=(-1)^{i_2}\ket{i_1,i_2} \]
+    \end{tnmath}
+    It has the bond dimension of $M_g$,
     its doubled-index tensor is normal, and its periodic operator on every
     ring of $L>0$ sites is $U^{\omega}_{g,L}$. In particular the tensors
     $M'_g$ form an exact representation of $\Z_2\times\Z_2$ by normal
@@ -484,7 +427,11 @@ ring of $L$ sites.
     \leanok
     \uses{thm:asymex_z2z2_group_cocycle,thm:asymex_z2z2_normal,thm:asymex_group_cocycle_klein,thm:mpo_diagonal_dressing}
     By Lemma~\ref{thm:mpo_diagonal_dressing} the periodic operator
-    of $M'_g$ is $U_{g,L}Z_{2,L}^{\,g_1}$, which is $U^{\omega}_{g,L}$ by
+    of $M'_g$ is
+    \begin{tnmath}
+        \[ \tn[trace]{ M'_g & \cdots & M'_g } = \tn[trace]{ M_g & \cdots & M_g \\ Z_2^{g_1} & & Z_2^{g_1} } = U_{g,L}Z_{2,L}^{\,g_1}, \]
+    \end{tnmath}
+    which is $U^{\omega}_{g,L}$ by
     (\ref{eq:asymex_z2z2_group_cocycle}) and $Z_{2,L}^2=\Id$. The
     operators $U^{\omega}_{g,L}$ multiply as the group by
     Lemma~\ref{thm:asymex_group_cocycle_klein}. The letters of $M'_g$
@@ -519,24 +466,22 @@ ring of $L$ sites.
     In the expansion of the square by Lemma~\ref{thm:asymex_z2z2_fusion},
     the four pairs satisfying $gh=k$ for each $k\in G$ contribute
     three weights $+1$ and one weight $(-1)^L$. Hence
-    \begin{align}
+    \begin{align*}
         A_L^2
          & =\sum_{k\in G}
         \left(\sum_{\substack{g,h\in G \\gh=k}}
         \lambda(g,h)^L\right)U_{k,L}
         =(3+(-1)^L)A_L.
-        \notag
-    \end{align}
+    \end{align*}
     At the all-zero physical-index pair, $M_e^{(0,0)}=1$ and
     $M_x^{(0,0)}=M_y^{(0,0)}=M_{xy}^{(0,0)}=0$.
     Since $L>0$, only the identity tensor contributes to the all-zero
     diagonal entry, giving $1$ and proving $A_L\neq0$.
     Finally,
-    \begin{align}
+    \[
         (A_L/4)^2-A_L/4
-         & =\frac{(-1)^L-1}{16}A_L.
-        \label{eq:asymex_z2z2_quarter_difference}
-    \end{align}
+        =\frac{(-1)^L-1}{16}A_L.
+    \]
     Nonvanishing of $A_L$ reduces idempotence to $(-1)^L=1$.
 \end{proof}
 
@@ -559,11 +504,10 @@ ring of $L$ sites.
     \leanok
     \uses{thm:asymex_z2z2_physical,thm:asymex_z2z2_defect_sq}
     Equation~(\ref{eq:asymex_z2z2_inverse}) gives
-    \begin{align}
+    \[
         A_L^\dagger
-         & =\Id+U_{x,L}+U_{y,L}+(-1)^LU_{xy,L}.
-        \label{eq:asymex_z2z2_defect_adjoint}
-    \end{align}
+        =\Id+U_{x,L}+U_{y,L}+(-1)^LU_{xy,L}.
+    \]
     For even $L$, this equals $A_L$, and
     (\ref{eq:asymex_z2z2_defect_square}) gives $(A_L/4)^2=A_L/4$.
     A self-adjoint idempotent is an orthogonal projector.
@@ -575,49 +519,14 @@ ring of $L$ sites.
 \subsection{The sixteen pair blocks of the stacked defect}%
 \label{sec:asymex_z2z2_pairs}
 
-The operator identities of the fusion table have word-trace
-counterparts, to which the multi-block compression theorem applies.
-The stacked product $B=N\cdot N$ has local matrices
-\begin{align}
-    B^{(o,i)}
-     & =\sum_{j=0}^3N^{(o,j)}\otimes N^{(j,i)}.
-    \label{eq:asymex_z2z2_stack}
-\end{align}
-Its bond dimension is thirty-six, and its periodic operator is $A_L^2$
-for $L>0$.
-After grouping bond indices by $(g,h)\in G^2$, it is block diagonal
+The stacked product $B=N\cdot N$,
+\begin{tnmath}
+    \[ \tn{ B : up=o, down=i } = \tn{ N : up=o \\ N : down=i }\,, \]
+\end{tnmath}
+has bond dimension thirty-six, and its periodic operator is $A_L^2$
+for $L>0$. After grouping bond indices by $(g,h)\in G^2$, it is block diagonal
 with sixteen blocks
 $B_{g,h}=M_g\cdot M_h$, each generating $U_{g,L}U_{h,L}$.
-
-\begin{center}
-    \tenkzkernel
-    % Formula: B = N.N, stacked as two periodic rings of N contracted
-    % against the sum \sum_m N^{(o,m)} (x) N^{(m,i)}, equal to one
-    % periodic ring of the bond-36 tensor B (Definition~\ref{def:mpdo_operator_product}).
-    % Ink/index correspondence: the two rows share the virtual bond of the
-    % top ring with the physical-down legs of the bottom ring stacked
-    % against the physical-up legs (contracted middle index m, drawn as
-    % the shared column). Boundary signature of each side: (0,0,L,L).
-    % Each row has its own cyclic virtual contraction. The contraction
-    % between rows is physical, through the intermediate index m.
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$o_1$, 270:physical}]{N} &
-        \tn[skin=mpo, ports={90:physical:$o_2$, 270:physical}]{N} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$o_L$, 270:physical}]{N} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$i_1$}]{N} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$i_2$}]{N} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$i_L$}]{N}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$o_1$, 270:physical:$i_1$}]{B} &
-        \tn[skin=mpo, ports={90:physical:$o_2$, 270:physical:$i_2$}]{B} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$o_L$, 270:physical:$i_L$}]{B}
-    \end{tenkz}
-\end{center}
 
 \begin{definition}[The stacked defect tensor and its sixteen target tensors]%
     \label{def:asymex_z2z2_pairs}
@@ -639,29 +548,10 @@ $\lambda(g,h)=+1$, are equal to their targets.
 The two pairs $(x,y)$ and $(xy,y)$ have weight $-1$ and are conjugate
 to $-M_{xy}$ and $-M_x$, respectively, by
 $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$.
-In the following diagram, $B$ denotes one such pair block and
-$s=(g,h)$.
-
-\begin{center}
-    \tenkzkernel
-    % Formula: W_s B^{oi} V_s = C_s^{oi} = lambda(g,h) M_{gh}^{oi}, the
-    % exact (zero-remainder) compression pair of a split pair block.
-    % Ink/index correspondence: the rings W_s, V_s are the compression
-    % maps; contracting them against B along the shared virtual bond and
-    % against C_s on the right-hand side leaves the same free physical
-    % legs o, i on both sides. Boundary signature both sides: (0,0,1,1).
-    % The local matrix equality also has one open virtual input and one
-    % open virtual output on each side, so its full signature is (1,1,1,1).
-    \begin{tenkz}[rows={wire}, cols=3, west=open, east=open]
-        \tn[skin=ring]{W_s} &
-        \tn[skin=mpo, ports={90:physical:$o$, 270:physical:$i$}]{B} &
-        \tn[skin=ring]{V_s}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=1, west=open, east=open]
-        \tn[skin=mpo, ports={90:physical:$o$, 270:physical:$i$}]{C_s}
-    \end{tenkz}
-\end{center}
+If $B$ denotes one such pair block and $s=(g,h)$, then
+\begin{tnmath}
+    \[ \tn{ W_s & B : up=o, down=i & V_s } = \tn{ C_s : up=o, down=i } = \lambda(g,h)\; \tn{ M_{gh} : up=o, down=i }. \]
+\end{tnmath}
 
 \begin{lemma}[The twelve split pair blocks]%
     \label{thm:asymex_z2z2_split}
@@ -708,8 +598,11 @@ $s=(g,h)$.
     Lemma~\ref{thm:asymex_explicit_gauge} gives the compression
     maps $W=S^{-1}$ and $V=S$ in these two cases, and identity maps
     in the other ten.
-    In every case $B^{(o,i)}=VC_s^{(o,i)}W$ on the entire bond
-    space. Thus there are no zero diagonal blocks and the remainder
+    In every case, on the entire bond space,
+    \begin{tnmath}
+        \[ \tn{ B : up=o, down=i } = \tn{ V_s & C_s : up=o, down=i & W_s }. \]
+    \end{tnmath}
+    Thus there are no zero diagonal blocks and the remainder
     vanishes identically.
 \end{proof}
 
@@ -722,7 +615,11 @@ bond directions.
     \label{thm:asymex_z2z2_nonsplit}
     \lean{Z2Z2Condensation.xXCompression, Z2Z2Condensation.xXyCompression,
         Z2Z2Condensation.xyXCompression, Z2Z2Condensation.xyXyCompression,
+        Z2Z2Condensation.xX_left_eq, Z2Z2Condensation.xX_right_eq,
+        Z2Z2Condensation.xX_isReduction,
         Z2Z2Condensation.xX_evalWord_remainder_eq_zero,
+        Z2Z2Condensation.xXy_isReduction,
+        Z2Z2Condensation.xyX_isReduction,
         Z2Z2Condensation.xXy_evalWord_remainder_eq_zero,
         Z2Z2Condensation.xyX_evalWord_remainder_eq_zero,
         Z2Z2Condensation.xyXy_evalWord_remainder_eq_zero}
@@ -739,17 +636,22 @@ bond directions.
     For the block $(x,x)$, write
     $\delta^{ij}=\delta_{i,j}$ for the scalar entries of $M_e$.
     Its compression pair is
-    \begin{align}
-        W & =(0,0,0,1),
-        \notag                        \\
+    \begin{align*}
+        W & =(0,0,0,1), \\
         V & =(1,-1,-1,1)^{\mathsf T},
-        \notag
-    \end{align}
-    with $WV=1$ and $WB^{ij}V=\delta^{ij}$ for every physical-index
-    pair. The remainder $R^{ij}=B^{ij}-V\delta^{ij}W$ satisfies
-    $R^{i_1j_1}R^{i_2j_2}R^{i_3j_3}R^{i_4j_4}=0$.
+    \end{align*}
+    with, for every physical-index pair,
+    \begin{tnmath}
+        \[ \tn{ W & V } = 1 \qquad\qquad \tn{ W & B : up=i, down=j & V } = \tn{ | : up=i, down=j } \]
+    \end{tnmath}
+    The remainder $R^{ij}=B^{ij}-V\delta^{ij}W$ satisfies
+    \begin{tnmath}
+        \[ \tn{ R : up=i_1, down=j_1 & R : up=i_2, down=j_2 & R : up=i_3, down=j_3 & R : up=i_4, down=j_4 } = 0. \]
+    \end{tnmath}
     The other three blocks admit the same construction, each with its
-    own gauge.
+    own gauge. The compression pairs are $W=(0,0,1,0)$,
+    $V=(-1,-1,1,1)^{\mathsf T}$ for $(x,xy)$ and $W=(-1,0,0,0)$,
+    $V=(-1,-1,-1,-1)^{\mathsf T}$ for $(xy,x)$.
 \end{lemma}
 
 \begin{proof}
@@ -831,14 +733,14 @@ the full stacked tensor.
         Z2Z2Condensation.condensationSquare_compression_z}
     \leanok
     \uses{def:asymex_z2z2_pairs,thm:asym_multiblock,thm:asymex_z2z2_split,thm:asymex_z2z2_nonsplit}
-    For every nonempty word $w$, the stacked defect tensor $B=N\cdot N$
-    satisfies
-    \begin{align}
-        \tr(B^w)
-         & =\sum_{g,h\in\Z_2\times\Z_2}
-        \lambda(g,h)^{|w|}\tr(M_{gh}^w).
-        \label{eq:asymex_z2z2_assembled_trace}
-    \end{align}
+    For every length $L\geq1$ and all physical indices, the stacked defect
+    tensor $B=N\cdot N$ satisfies
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace]{ B & \cdots & B } = \sum_{g,h\in\Z_2\times\Z_2}\lambda(g,h)^L\; \tn[trace]{ M_{gh} & \cdots & M_{gh} }\,.
+            \label{eq:asymex_z2z2_assembled_trace}
+        \end{equation}
+    \end{tnmath}
     Consequently $B$ admits a multi-block compression, in the sense of
     Theorem~\ref{thm:asym_multiblock}, onto the sixteen weighted
     targets $\lambda(g,h)M_{gh}$.
@@ -886,7 +788,6 @@ the full stacked tensor.
         Z2Z2Condensation.condensationSquare_eq_blockDiagonal,
         Z2Z2Condensation.pairCompression,
         Z2Z2Condensation.condensationSquare_compression,
-        Z2Z2Condensation.condensationSquare_compression_z_eq,
         Z2Z2Condensation.xX_remainder_triple_mul_eq_zero,
         Z2Z2Condensation.xXy_remainder_triple_mul_eq_zero,
         Z2Z2Condensation.xyX_remainder_triple_mul_eq_zero,
@@ -959,9 +860,8 @@ According to~\cite{GarreRubio2023MPOSym}, the values
 $\omega(g,g,g)$ in a normalized gauge at the three elements of order two
 distinguish the eight classes of
 $H^3(\Z_2\times\Z_2,\C^\times)\cong\Z_2^3$, and the type-II class has the
-values $(+1,+1,-1)$ at $x$, $y$ and $xy$. The theorem below states these
-detector values for the dressed representation.
-Lemma~\ref{thm:asymex_klein_complete_classification} proves that the three
+values $(+1,+1,-1)$ at $x$, $y$ and $xy$.
+Lemma~\cite[``Complete classification of Klein three-cocycles'']{QICLean2026Blueprint} proves that the three
 products distinguish all cohomology classes. The distinction between the dressed
 representation and the original odd-ring projective family remains as described
 in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
@@ -1029,11 +929,10 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     tensors of the representation $g\mapsto M'_g$ of
     Lemma~\ref{thm:asymex_z2z2_exact}. For every
     $g\in\Z_2\times\Z_2$,
-    \begin{align}
+    \[
         \omega(g,e,g)\,\omega(g,g,g)
-         & =(-1)^{g_1g_2},
-        \notag
-    \end{align}
+        =(-1)^{g_1g_2},
+    \]
     which is the same product for the cocycle $(-1)^{a_1b_2c_2}$. It equals
     $+1$ at $x$ and $y$ and $-1$ at $xy$. In particular $\omega$ is not
     a three-coboundary, so
@@ -1044,7 +943,9 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_z2z2_split,thm:asymex_z2z2_nonsplit,thm:mpug_anomaly_three_cochain_spec,thm:mpug_family_restriction_omega,thm:mpug_cyclic_invariant_gauge,thm:mpug_omega_integer_certificate,thm:asymex_klein_complete_classification,thm:mpug_h3_group_cohomology}
+    \uses{thm:asymex_z2z2_split, thm:asymex_z2z2_nonsplit, thm:mpug_anomaly_three_cochain_spec,
+        thm:mpug_family_restriction_omega, thm:mpug_omega_integer_certificate,
+        thm:mpug_h3_group_cohomology}
     Since $g^2=e$, the product $\omega(g,e,g)\,\omega(g,g,g)$ does not
     depend on the fusion tensors and can be computed on the restriction of
     the family along an embedding of $\Z_2$ onto $\{e,g\}$, by
@@ -1065,13 +966,20 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     $(V\otimes\Id)R^a=\pm(\Id\otimes V)R^a$, with the sign $+$ for $x$ and
     $-$ for $xy$. These are integer identities over the few distinct
     letters, and induction on the word gives $\omega(g,g,g)=+1$ for $x$
-    and $-1$ for $xy$. By Lemma~\ref{thm:mpug_cyclic_invariant_gauge}, the
+    and $-1$ for $xy$. By Lemma~\cite[``Cohomology invariance of the cyclic invariant'']{QICLean2026Blueprint}, the
     value $-1$ at $xy$ shows that the class is nontrivial, and
-    Lemma~\ref{thm:asymex_klein_complete_classification} identifies its
+    Lemma~\cite[``Complete classification of Klein three-cocycles'']{QICLean2026Blueprint} identifies its
     class from these three products.
 \end{proof}
 
-
+\begin{tntensors}
+    \tndeclare{M}{mpo, blue}
+    \tndeclare{B}{mpo, gray}
+    \tndeclare{V}{split, orange, left=none}                               % the row that fuses the left bonds
+    \tndeclare{A}{mpo, gray}                                              % the tensors on qubits
+    \tndeclare{\widehat T}{mpo, green}
+    \tndeclare{X}{gate, red}
+\end{tntensors}
 \begin{definition}[The original family blocked by two sites]
     \label{def:asymex_z2z2_blocked}
     \lean{Z2Z2Condensation.blockedTensor, Z2Z2Condensation.blockedFamily}
@@ -1079,7 +987,10 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     \uses{def:asymex_z2z2_tensors}
     Pair adjacent physical sites of the original tensors, with ket and bra
     labels paired separately. For $O=(o_0,o_1)$ and $I=(i_0,i_1)$, put
-    $B_g^{(O,I)}=M_g^{(o_0,i_0)}M_g^{(o_1,i_1)}$. The physical dimension
+    \begin{tnmath}
+        \[ \tn{ B_g : up[heavy]=O, down[heavy]=I } = \tn{ M_g : up=o_0, down=i_0 & M_g : up=o_1, down=i_1 } \]
+    \end{tnmath}
+    The physical dimension
     is sixteen; the bond dimensions remain $D_g$.
 \end{definition}
 
@@ -1131,7 +1042,8 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
         Z2Z2Condensation.H3π_omega_blockedFamily_eq_kleinCocycle,
         Z2Z2Condensation.not_isMulCoboundary₃_omega_blockedFamily}
     \leanok
-    \uses{lem:asymex_z2z2_blocked_exact,thm:asymex_z2z2_split,thm:asymex_z2z2_nonsplit,thm:asymex_z2z2_anomaly_class,thm:mpug_family_restriction_omega,thm:asymex_klein_complete_classification}
+    \uses{lem:asymex_z2z2_blocked_exact, thm:asymex_z2z2_split, thm:asymex_z2z2_nonsplit,
+        thm:asymex_z2z2_anomaly_class, thm:mpug_family_restriction_omega}
     For every choice of fusion tensors of $g\mapsto B_g$, its anomaly
     three-cocycle $\omega_B$ satisfies
     $\omega_B(g,e,g)\omega_B(g,g,g)=(-1)^{g_1g_2}$.
@@ -1150,19 +1062,16 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     three generators are $V_g\otimes\Id$ and $\Id\otimes V_g$.
     For the raw triple tensor $T_g=(M_g\cdot M_g)\cdot M_g$,
     direct integer multiplication gives, for every doubled letter $a$,
-    \begin{align}
-        (V_g\otimes\Id)T_g^a
-               & =s_g(\Id\otimes V_g)T_g^a, &
-        s_x    & =1,                        &
-        s_{xy} & =-1.
-        \label{eq:asymex_z2z2_raw_tree_comparison}
-    \end{align}
+    $(V_g\otimes\Id)T_g^a=s_g(\Id\otimes V_g)T_g^a$, that is
+    \begin{tnmath}
+        \[ \tn{ V_g & M_g \\ & M_g \\ - & M_g } = s_g\; \tn{ - & M_g \\ V_g & M_g \\ & M_g } \qquad\qquad s_x=1, \quad s_{xy}=-1. \]
+    \end{tnmath}
     Right multiplication extends this equality
     to every nonempty word. The blocked triple tensor is the two-site
     block of $T_g$, so it has the same tree comparison. Thus the three
     detectors are $(+1,+1,-1)$. Fusion-gauge invariance makes them valid
     for every fusion choice, and
-    Lemma~\ref{thm:asymex_klein_complete_classification} identifies the
+    Lemma~\cite[``Complete classification of Klein three-cocycles'']{QICLean2026Blueprint} identifies the
     class. The value $-1$ proves nontriviality.
 \end{proof}
 
@@ -1174,276 +1083,14 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     \leanok
     \uses{def:mpug_scalar_cochains}
     For $p,q,r\in\Z_2$ and $a,b,c\in\Z_2^2$, set
-    \begin{align}
+    \[
         \omega_{pqr}(a,b,c)
         =(-1)^{p a_1b_1c_1+q a_2b_2c_2+r a_1b_2c_2}.
-    \end{align}
+    \]
     These are the representatives in the $\Z_2\times\Z_2$ table
     of~\cite[Section~6]{GarreRubio2023MPOSym}. The exponent is evaluated in $\Z_2$.
     This is~\cite[``Klein-four cocycle representatives'']{QICLean2026Blueprint}.
 \end{definition}
-
-\begin{lemma}[Cocycle equation and restriction signs]
-    \label{thm:asymex_klein_cocycle_restrictions}
-    \lean{ScalarCohomology.kleinCocycleFamily_isMulCocycle₃,
-        ScalarCohomology.kleinCocycleFamily_isNormalized₃,
-        ScalarCohomology.kleinCocycleFamily_signs,
-        ScalarCohomology.kleinCocycleFamily_restriction_iff,
-        ScalarCohomology.kleinCocycleFamily_one_subgroup_iff,
-        ScalarCohomology.kleinCocycleFamily_zero_zero_one}
-    \leanok
-    \uses{def:asymex_klein_cocycle_family,def:mpug_scalar_cochains,def:mpug_three_cocycle,def:asymex_group_cocycle_klein}
-    Each $\omega_{pqr}$ is a normalized three-cocycle. At
-    $a=(1,0)$, $b=(0,1)$, and $a+b=(1,1)$ its diagonal values are
-    \begin{align}
-        \bigl(\omega_{pqr}(a,a,a),\omega_{pqr}(b,b,b),
-        \omega_{pqr}(a+b,a+b,a+b)\bigr)
-        =\bigl((-1)^p,(-1)^q,(-1)^{p+q+r}\bigr).
-    \end{align}
-    Its restriction to the subgroup generated by $(x,y)$ is identically one
-    if and only if $px+qy+rxy=0$ in $\Z_2$. In particular, for every subgroup
-    $H\leq\Z_2\times\Z_2$, $\omega_{111}|_H=1$ if and only if $H=\{0\}$.
-    The representative $\omega_{001}$ is the cocycle
-    $(-1)^{a_1b_2c_2}$ of Definition~\ref{def:asymex_group_cocycle_klein}.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:asymex_klein_cocycle_family}
-    This is~\cite[``Cocycle equation and restriction
-        signs'']{QICLean2026Blueprint}.
-    The exponent is additive in each argument, which gives the cocycle equation,
-    and vanishes if any argument is zero. Substitution gives the three signs.
-    On the subgroup generated by $g=(x,y)$, normalization leaves only the value
-    at $(g,g,g)$ to check. Since $x^2=x$ and $y^2=y$, this value is
-    $(-1)^{px+qy+rxy}$. For $p=q=r=1$, the exponent is nonzero at every
-    nonzero $g$. Hence any subgroup on which the restriction is one contains
-    only zero.
-\end{proof}
-
-
-\begin{lemma}[Distinct Klein-four classes and the last-row restriction]
-    \label{thm:asymex_klein_distinct_classes}
-    \lean{ScalarCohomology.kleinCocycleFamily_diagonal_eq_of_H3π_eq,
-        ScalarCohomology.H3π_kleinCocycleFamily_eq_iff,
-        ScalarCohomology.kleinCocycleFamily_one_isMulCoboundary₃_comap_iff}
-    \leanok
-    \uses{def:asymex_klein_cocycle_family,thm:asymex_klein_cocycle_restrictions,thm:mpug_h3_group_cohomology,thm:mpug_cochain_restriction}
-    As in the classification and last-row subgroup analysis
-    of~\cite[Section~6]{GarreRubio2023MPOSym}, the representatives
-    $\omega_{pqr}$ and $\omega_{p'q'r'}$ define the same class in
-    $H^3(\Z_2^2,\C^\times_{\mathrm{triv}})$ if and only if
-    $(p,q,r)=(p',q',r')$, and for every subgroup $H\leq\Z_2^2$ the restriction
-    $\omega_{111}|_H$ is a three-coboundary if and only if $H=\{0\}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:asymex_klein_cocycle_restrictions,thm:asymex_klein_subgroup_table,thm:mpug_cyclic_invariant_gauge}
-    This is~\cite[``Distinct Klein-four classes and the last-row
-        restriction'']{QICLean2026Blueprint}.
-    For an element $g$ of order dividing two, the cyclic product
-    $\omega(g,0,g)\omega(g,g,g)$ depends only on the cohomology class.
-    Normalization reduces it to $\omega(g,g,g)$, so the three signs recover
-    $p$, $q$, and then $r$. Conversely, equal parameters give the same
-    cocycle. If $\omega_{111}|_H$ is a coboundary,
-    Lemma~\ref{thm:asymex_klein_subgroup_table} gives diagonal value $1$ at
-    every $g\in H$. The last row has diagonal value $-1$ at every nonzero
-    element, so $H=\{0\}$. On the trivial subgroup the cocycle is identically
-    one.
-\end{proof}
-
-
-\begin{lemma}[Four-block orbits for the last Klein-four class]
-    \label{thm:asymex_klein_four_blocks}
-    \lean{PermutationCochains.stabilizer_eq_bot_of_kleinCocycleFamily_one,
-        PermutationCochains.card_orbit_of_kleinCocycleFamily_one,
-        PermutationCochains.card_of_kleinCocycleFamily_one}
-    \leanok
-    \uses{def:mpug_l_symbols,def:asymex_klein_cocycle_family}
-    Let $G=\Z_2^2$ act on a set $X$, and let $F$ be a permutation $2$-cochain
-    with $d^2F=\operatorname{const}(\omega_{111})$. For each $x\in X$, the
-    stabilizer $G_x$ is trivial and $|Gx|=4$. In particular, as in the block
-    count for the last class in~\cite[Section~6]{GarreRubio2023MPOSym}, if
-    $X$ is nonempty and the action is transitive, then $|X|=4$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpug_fixed_block_trivializes,thm:asymex_klein_distinct_classes}
-    Compatibility implies $\omega_{111}|_{G_x}$ is a three-coboundary,
-    forcing $G_x=\{0\}$.
-    The orbit--stabilizer identity gives $|Gx|\,|G_x|=|G|=4$.
-    For a transitive action, $Gx=X$.
-\end{proof}
-
-
-\begin{lemma}[L-symbols on a free transitive action]
-    \label{thm:asymex_free_action_l_symbols}
-    \lean{PermutationCochains.sub_mem_coboundaries₂_of_bijective_smul,
-        PermutationCochains.d₂₃_regular_eq_const}
-    \leanok
-    \uses{def:mpug_l_symbols,thm:mpug_l_gauge_preservation,def:mpug_three_cocycle}
-    Let $G$ act freely and transitively on a nonempty set $X$.
-    Any two permutation $2$-cochains $F_1,F_2$ satisfying
-    $d^2F_1=d^2F_2=\operatorname{const}(\omega)$ for the same scalar
-    $3$-cochain $\omega$ differ by a permutation $2$-coboundary. In the
-    compatibility convention of Definition~\ref{def:mpug_l_symbols} for the
-    trivial-stabilizer case of \cite[Section~4.1]{GarreRubio2023MPOSym}, if
-    $\omega$ is a three-cocycle then the regular action of $G$ on itself
-    admits the solution with label coordinates
-    $L^x_{g,h}=\omega(g,h,x)^{-1}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Fix $x_0\in X$, and write each $x\in X$ uniquely as $k\cdot x_0$.
-    Define the permutation $1$-cochain $c$ with label coordinates
-    $\gamma_{g,k\cdot x_0}=L_1^{x_0}(g,k)/L_2^{x_0}(g,k)$, where $L_i$ are
-    the label coordinates of $F_i$. Compatibility gives, for $i=1,2$,
-    \begin{align}
-        \label{eq:asymex_free_gauge}
-        L_i^{k\cdot x_0}(g,h)
-        =\frac{L_i^{x_0}(g,hk)L_i^{x_0}(h,k)}
-        {\omega(g,h,k)L_i^{x_0}(gh,k)}.
-    \end{align}
-    Taking the ratio in~(\ref{eq:asymex_free_gauge}) yields
-    $F_1-F_2=d^1c$. For the regular action, the cocycle equation directly
-    verifies $d^2F=\operatorname{const}(\omega)$ for
-    $L^x_{g,h}=\omega(g,h,x)^{-1}$.
-\end{proof}
-
-\begin{lemma}[Unique four-block L-symbol class]
-    \label{thm:asymex_klein_four_block_uniqueness}
-    \lean{PermutationCochains.exists_regular_sub_mem_coboundaries₂_of_kleinCocycleFamily_one}
-    \leanok
-    \uses{thm:asymex_klein_four_blocks,thm:asymex_free_action_l_symbols,thm:mpug_l_gauge_preservation,def:asymex_klein_cocycle_family,def:mpug_three_cocycle}
-    Let $G=\Z_2^2$ act transitively on a nonempty set $X$, and let $F$ be a
-    permutation $2$-cochain with $d^2F=\operatorname{const}(\omega_{111})$.
-    There is an equivariant bijection $e:G\to X$ under which $F$ differs by a
-    permutation $2$-coboundary from the regular solution with label
-    coordinates $L_0^k(g,h)=\omega_{111}(g,h,k)$. As in the L-symbol
-    uniqueness assertion of \cite[Section~6]{GarreRubio2023MPOSym} for the
-    $(1,1,1)$ class, there is therefore exactly one solution class up to
-    equivariant relabeling and permutation $2$-coboundaries, and it has four
-    blocks.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:asymex_klein_four_blocks,thm:asymex_free_action_l_symbols,thm:asymex_klein_cocycle_restrictions}
-    All stabilizers are trivial, so $e(k)=k\cdot x_0$ is an equivariant
-    bijection. Pulling back $F$ along $e$ and applying
-    Lemma~\ref{thm:asymex_free_action_l_symbols} reduces $F$ to the regular
-    action. Every value of $\omega_{111}$ is $\pm1$, so its inverse equals
-    itself, and the regular solution also proves existence.
-\end{proof}
-
-\begin{lemma}[Normalization and involution signs]
-    \label{thm:asymex_l_symbol_normalization}
-    \lean{PermutationCochains.isNormalized₂_sub_d₁₂_of_d₂₃_eq_const,
-        PermutationCochains.apply_involution_of_d₂₃_eq_const}
-    \leanok
-    \uses{def:mpug_l_symbols,thm:mpug_l_gauge_preservation,def:mpug_l_normalized}
-    Let $d^2F=\operatorname{const}(\omega)$ with $\omega$ normalized, and
-    write $L^x_{g,h}$ for the label coordinates of $F$. Taking the
-    permutation $1$-cochain $c$ with label coordinates
-    $\gamma_{g,x}=L^x_{e,e}$ makes $F-d^1c$ normalized. As in the
-    normalization and sign relations used in
-    \cite[Section~6]{GarreRubio2023MPOSym}, for every scalar $3$-cochain
-    $\omega$, every normalized permutation $2$-cochain $F$ with
-    $d^2F=\operatorname{const}(\omega)$, every $x\in X$, and every $g\in G$
-    with $g^2=e$, one has $L^x_{g,g}=\omega(g,g,g)L^{g\cdot x}_{g,g}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpug_l_gauge_preservation,thm:mpug_block_factorization,thm:mpug_relative_block_character}
-    This is~\cite[``Normalization and involution
-        signs'']{QICLean2026Blueprint}.
-    Compatibility at $(g,e,e)$ and $(e,e,g)$ gives
-    $L^x_{g,e}=L^x_{e,e}/\omega(g,e,e)$ and
-    $L^x_{e,g}=\omega(e,e,g)L^{g\cdot x}_{e,e}$. Since $\omega$ is normalized,
-    these are $L^x_{g,e}=L^x_{e,e}$ and $L^x_{e,g}=L^{g\cdot x}_{e,e}$.
-    The gauge $F-d^1c$ then makes both identity-axis values equal to one.
-    Compatibility at $(g,g,g)$ reduces to the stated sign relation.
-\end{proof}
-
-\begin{lemma}[Diagonal L-symbols for the Klein-four representatives]
-    \label{thm:asymex_klein_l_symbol_signs}
-    \lean{PermutationCochains.apply_self_of_kleinCocycleFamily}
-    \leanok
-    \uses{def:asymex_klein_cocycle_family,def:mpug_l_symbols,def:mpug_l_normalized}
-    Let $F$ be a normalized permutation $2$-cochain with label coordinates
-    $L^x_{g,h}$ satisfying $d^2F=\operatorname{const}(\omega_{pqr})$, with
-    $p,q,r\in\Z_2$. For $g=(u,v)\in\Z_2^2$ and every block $x$,
-    \begin{align}
-        \label{eq:asymex_klein_l_sign}
-        L^x_{g,g}=(-1)^{pu+qv+ruv}L^{g\cdot x}_{g,g}.
-    \end{align}
-    In particular, for the type-II representative $\omega_{001}$ and
-    $c=(1,1)$, one has $L^x_{c,c}=-L^{c\cdot x}_{c,c}$.
-    If $c$ exchanges two blocks $x,y$, this is
-    $L^x_{c,c}=-L^y_{c,c}$, the relation for the element $ab$ in
-    \cite[Section~6]{GarreRubio2023MPOSym}.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:asymex_l_symbol_normalization,def:asymex_klein_cocycle_family}
-    Every element of $\Z_2^2$ squares to the identity, so substituting
-    $\omega_{pqr}(g,g,g)=(-1)^{pu+qv+ruv}$ into
-    Lemma~\ref{thm:asymex_l_symbol_normalization} and using $u^2=u$ and
-    $v^2=v$ in $\Z_2$ yields the sign relation.
-\end{proof}
-
-\begin{lemma}[Trivial restrictions of all Klein-four representatives]
-    \label{thm:asymex_klein_subgroup_table}
-    \lean{ScalarCohomology.kleinCocycleFamily_isMulCoboundary₃_comap_iff,
-        ScalarCohomology.kleinCocycleFamily_isMulCoboundary₃_comap_iff_generators}
-    \leanok
-    \uses{def:asymex_klein_cocycle_family,thm:mpug_cochain_restriction}
-    Let $H\leq\Z_2^2$, with $a=(1,0)$ and $b=(0,1)$.
-    The restriction of $\omega_{pqr}$ to $H$ is a three-coboundary if and only
-    if $pu+qv+ruv=0$ for every $(u,v)\in H$.
-    Equivalently, $H$ must avoid precisely the elements in the right column:
-    \begin{center}
-        \begin{tabular}{c@{\qquad}c}
-            $(p,q,r)$ & forbidden elements of $H$ \\[2pt]
-            $(0,0,0)$ & none                      \\
-            $(1,0,0)$ & $a,ab$                    \\
-            $(0,1,0)$ & $b,ab$                    \\
-            $(1,1,0)$ & $a,b$                     \\
-            $(0,0,1)$ & $ab$                      \\
-            $(0,1,1)$ & $b$                       \\
-            $(1,0,1)$ & $a$                       \\
-            $(1,1,1)$ & $a,b,ab$
-        \end{tabular}
-    \end{center}
-    This gives the subgroup restrictions in
-    \cite[Section~6]{GarreRubio2023MPOSym}, allowing arbitrary coboundaries.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:asymex_klein_cocycle_restrictions,thm:mpug_cyclic_invariant_gauge}
-    This is~\cite[``Trivial restrictions of all Klein-four
-        representatives'']{QICLean2026Blueprint}.
-    If the restricted class is a coboundary, its cyclic invariant at every
-    element of $H$ is one. Since each element has square equal to the
-    identity and the representative is normalized, this invariant is
-    $\omega_{pqr}(g,g,g)$; hence $pu+qv+ruv=0$.
-    Conversely, write $Q(x)=px_1+qx_2+rx_1x_2$. A check over the finitely
-    many $p,q,r\in\Z_2$ and $g,h,k\in\Z_2^2$ gives
-    \begin{align}
-        Q(g)=Q(h)=Q(k)=Q(g+h)=Q(g+k)=Q(h+k)=0
-        \implies pg_1h_1k_1+qg_2h_2k_2+rg_1h_2k_2=0.
-        \notag
-    \end{align}
-    Subgroup closure therefore makes
-    the entire restriction identically one.
-    Testing the identity and the three nonidentity elements gives the table.
-\end{proof}
 
 \begin{definition}[The one-qubit Klein-four symmetry]
     \label{def:asymex_klein_spin_symmetry}
@@ -1460,9 +1107,11 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     Thus $U_a=\prod_i CZ_{i,i+1}Z_i$ and $U_b=\prod_i X_i$, as in
     \cite[Section~6]{GarreRubio2023MPOSym}. Define
     $U_{a^p b^q}=U_a^pU_b^q$ for $p,q\in\{0,1\}$.
-    If $\widehat T^{ij}$ is the decorated CZX tensor, the tensors
-    $A^{ij}=\widehat T^{i,1-j}$ and $B^{ij}=\delta_{i,1-j}$ have bond dimensions
-    two and one, respectively.
+    With $\widehat T$ the decorated CZX tensor, the tensors
+    $A$ and $B$, of bond dimensions two and one, are
+    \begin{tnmath}
+        \[ \tn{ A : up=i, down=j } = \tn{ \widehat T : up=i \\ X : down=j } \qquad\qquad B^{ij} = \tn{ X : up=i, down=j } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The printed Klein-four representation]
@@ -1522,14 +1171,13 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     \uses{def:asymex_klein_spin_spaces}
     Both $S_z$ and $S_c$ are invariant under $U_a$ and $U_b$. More precisely,
     for $j\in\{0,1\}$,
-    \begin{align}
-        \label{eq:asymex_klein_spin_actions}
-        U_a z_j & =z_j,           \\
-        U_b z_j & =z_{1-j},\notag \\
-        U_a v   & =u,\notag       \\
-        U_b u   & =u,\notag       \\
-        U_b v   & =v.\notag
-    \end{align}
+    \begin{align*}
+        U_a z_j & =z_j, \\
+        U_b z_j & =z_{1-j}, \\
+        U_a v   & =u, \\
+        U_b u   & =u, \\
+        U_b v   & =v.
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -1542,119 +1190,6 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     all-zero and all-one configurations, giving $U_bz_j=z_{1-j}$.
     Since $v=U_au$, the identities $U_a^2=I$ and $U_bU_a=U_aU_b$ then give $U_av=u$ and $U_bv=v$.
     Linearity proves invariance of both spans.
-\end{proof}
-
-\begin{lemma}[Normalization of scalar three-cocycles]
-    \label{thm:asymex_three_cocycle_normalization}
-    \lean{ScalarCohomology.exists_isNormalized₃_H3π_eq}
-    \leanok
-    \uses{def:mpug_three_cocycle,def:mpug_scalar_cochains,thm:mpug_h3_group_cohomology}
-    Every scalar $3$-cocycle $\omega\colon G^3\to\C^\times$ has a normalized
-    representative in the same class of $H^3(G,\C^\times_{\mathrm{triv}})$.
-    Explicitly, with $\beta(g,h)=\omega(g,e,e)/\omega(e,e,h)$, the cocycle
-    $(d\beta)\omega$ is normalized and defines the same class as $\omega$,
-    where $d\beta(g,h,k)=\beta(g,hk)\beta(h,k)/(\beta(g,h)\beta(gh,k))$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is~\cite[``Normalization of scalar
-        three-cocycles'']{QICLean2026Blueprint}.
-    The cocycle equation gives $\omega(e,e,e)=1$ and
-    \begin{align}
-        \label{eq:asymex_three_cocycle_axes}
-        \omega(g,h,e) & =\frac{\omega(gh,e,e)}{\omega(h,e,e)},       \\
-        \omega(e,g,h) & =\frac{\omega(e,e,gh)}{\omega(e,e,g)},\notag \\
-        \omega(g,e,h) & =\omega(g,e,e)\omega(e,e,h).\notag
-    \end{align}
-    Substitution of (\ref{eq:asymex_three_cocycle_axes}) into $d\beta$
-    makes each identity-axis value of $(d\beta)\omega$ equal to one.
-\end{proof}
-
-\begin{lemma}[Triviality from the Klein diagonal signs]
-    \label{thm:asymex_klein_trivial_diagonal}
-    \lean{ScalarCohomology.H3π_eq_zero_of_klein_diagonal_eq_one}
-    \leanok
-    \uses{def:mpug_three_cocycle,def:mpug_scalar_cochains,thm:mpug_h3_group_cohomology}
-    In the trivial-class case of the classification in
-    \cite[Section~6]{GarreRubio2023MPOSym}, a normalized three-cocycle on
-    $G=\{e,a,b,c=ab\}\cong\Z_2^2$ whose diagonal values $\omega(g,g,g)$ are
-    all one defines the zero class in $H^3(\Z_2^2,\C^\times_{\mathrm{triv}})$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is~\cite[``Triviality from the Klein diagonal
-        signs'']{QICLean2026Blueprint}.
-    Set $(s_1,s_2,s_3,s_4,s_5,s_6)=
-        (\omega(a,a,b),\omega(a,b,a),\omega(a,b,b),\omega(a,b,c),
-        \omega(b,a,a),\omega(b,a,b))$.
-    Choose $t\in\C^\times$ with $t^2=s_1s_5/s_2$ and define a normalized
-    two-cochain by its values on $\{a,b,c\}^2$:
-    \begin{align}
-        \label{eq:asymex_klein_trivial_gauge}
-        (\beta(g,h))_{g,h\in\{a,b,c\}}
-         & =\begin{pmatrix}
-                ts_4/(s_3s_6)   & 1/s_3 & ts_1s_4/s_6 \\
-                1/(ts_3)        & 1     & s_6/t       \\
-                s_1s_4/(s_2s_6) & 1     & 1
-            \end{pmatrix}.
-    \end{align}
-    The six corresponding values of $d\beta$ are $s_1,\ldots,s_6$.
-    Hence $\eta=\omega/(d\beta)$ has those six values equal to one.
-    Its diagonal values remain one because $g^2=e$ and $\beta$ is normalized.
-    Applying the cocycle equation successively to the remaining triples
-    gives one for all eighteen other nonidentity entries. Thus $\eta=1$
-    and $\omega=d\beta$.
-\end{proof}
-
-\begin{lemma}[Complete classification of Klein three-cocycles]
-    \label{thm:asymex_klein_complete_classification}
-    \lean{ScalarCohomology.H3π_eq_of_klein_diagonal_eq,
-        ScalarCohomology.H3π_eq_iff_klein_cyclicInvariant_eq,
-        ScalarCohomology.H3π_eq_iff_klein_three_cyclicInvariants,
-        ScalarCohomology.exists_H3π_eq_kleinCocycleFamily,
-        ScalarCohomology.existsUnique_H3π_eq_kleinCocycleFamily,
-        ScalarCohomology.kleinCocycleFamily_add,
-        ScalarCohomology.kleinAnomalyClass,
-        ScalarCohomology.kleinAnomalyClass_bijective,
-        ScalarCohomology.kleinH3Equiv}
-    \leanok
-    \uses{def:asymex_klein_cocycle_family,thm:mpug_h3_group_cohomology,def:mpug_three_cocycle,def:mpug_scalar_cochains}
-    Every three-cocycle on $\Z_2^2$ represents the same class in
-    $H^3(\Z_2\times\Z_2,\C^\times_{\mathrm{triv}})$ as a unique
-    $\omega_{pqr}$. The correspondence $[\omega_{pqr}]\mapsto(p,q,r)$ is
-    an isomorphism $H^3(\Z_2\times\Z_2,\C^\times_{\mathrm{triv}})\cong\Z_2^3$.
-    Two arbitrary three-cocycles $\omega,\nu$ satisfy $[\omega]=[\nu]$ if and
-    only if
-    \begin{align}
-        \label{eq:asymex_klein_complete_detectors}
-        \omega(g,e,g)\omega(g,g,g) & =\nu(g,e,g)\nu(g,g,g)
-    \end{align}
-    at $g=a,b,c$. For normalized cocycles these products reduce to the
-    diagonal values. This is the classification and detector assertion
-    of \cite[Section~6]{GarreRubio2023MPOSym} with $\C^\times$ coefficients;
-    the source states it for $U(1)$, and the degree-three comparison of the
-    two coefficient groups is not formalized
-    here~\cite{gap:glm23_klein_h3_circle_coefficients}.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:asymex_three_cocycle_normalization,thm:asymex_klein_trivial_diagonal,thm:asymex_klein_distinct_classes,thm:mpug_cyclic_invariant_gauge,thm:mpug_h3_group_cohomology}
-    This is~\cite[``Complete classification of Klein
-        three-cocycles'']{QICLean2026Blueprint}.
-    After normalizing both cocycles, their quotient has trivial diagonal
-    precisely when their three signs agree, so
-    Lemma~\ref{thm:asymex_klein_trivial_diagonal} proves sufficiency of
-    (\ref{eq:asymex_klein_complete_detectors}). Necessity follows from
-    invariance of the cyclic products under coboundaries.
-    The cocycle equation at $(g,g,g,g)$ makes each normalized diagonal
-    value a sign. If the signs are $(-1)^p,(-1)^q,(-1)^t$, the matching
-    representative is $\omega_{p,q,p+q+t}$.
-    Lemma~\ref{thm:asymex_klein_distinct_classes} proves uniqueness.
-    Finally $\omega_{pqr}\omega_{p'q'r'}=\omega_{p+p',q+q',r+r'}$, so
-    this bijection of cohomology classes is a group isomorphism.
 \end{proof}
 
 \begin{definition}[The four printed tensors]
@@ -1694,7 +1229,9 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_klein_spin_representation,thm:asymex_czx_decorated_normal,thm:asymex_czx_decorated_anomaly_class,thm:mpug_cyclic_invariant_gauge,thm:asymex_three_cocycle_normalization,thm:mpug_h3_group_cohomology,thm:mpug_family_restriction_omega}
+    \uses{thm:asymex_klein_spin_representation, thm:asymex_czx_decorated_normal,
+        thm:asymex_czx_decorated_anomaly_class, thm:mpug_h3_group_cohomology,
+        thm:mpug_family_restriction_omega}
     The equalities $O_N(T_g)=U_g$ are
     Lemma~\ref{thm:asymex_klein_spin_representation} for $g=a,b,ab$ and
     the identity tensor for $g=e$. On the physical alphabet
@@ -1710,12 +1247,11 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     $ab$ also for the generator of $\{e,ab\}$. Restricting the fusion
     tensors (Lemma~\ref{thm:mpug_family_restriction_omega}) and using
     invariance of the cyclic product under a change of fusion tensors
-    (Lemma~\ref{thm:mpug_cyclic_invariant_gauge}) gives
-    \begin{align}
+    (Lemma~\cite[``Cohomology invariance of the cyclic invariant'']{QICLean2026Blueprint}) gives
+    \[
         \omega(ab,e,ab)\,\omega(ab,ab,ab)
-         & =\omega_{\mathrm{CZX}}(ab,e,ab)\,\omega_{\mathrm{CZX}}(ab,ab,ab)=-1,
-        \notag
-    \end{align}
+        =\omega_{\mathrm{CZX}}(ab,e,ab)\,\omega_{\mathrm{CZX}}(ab,ab,ab)=-1,
+    \]
     the last value by Lemma~\ref{thm:asymex_czx_decorated_anomaly_class}.
     This proves (\ref{eq:asymex_klein_printed_anomaly}). A three-coboundary
     would have cyclic product one, so $\omega$ is not a coboundary; by
@@ -1739,11 +1275,10 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     \leanok
     \uses{def:asymex_klein_printed_family,def:asymex_klein_cocycle_family,def:mpug_anomaly_three_cochain,thm:mpug_h3_group_cohomology}
     For every choice of fusion tensors of the four printed tensors,
-    \begin{align}
-        \label{eq:asymex_klein_printed_cyclic}
+    \begin{align*}
         \omega(a,e,a)\,\omega(a,a,a) & =1, &
         \omega(b,e,b)\,\omega(b,b,b) & =1.
-    \end{align}
+    \end{align*}
     Hence $[\omega]=[\omega_{001}]$ in
     $H^3(\Z_2\times\Z_2,\C^\times_{\mathrm{triv}})$, its class corresponds to
     $(0,0,1)$ under $H^3(\Z_2\times\Z_2,\C^\times_{\mathrm{triv}})\cong\Z_2^3$,
@@ -1762,7 +1297,8 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_klein_printed_anomaly,thm:asymex_z2z2_anomaly_class,thm:mpug_family_restriction_omega,thm:mpug_cyclic_invariant_gauge,thm:asymex_klein_complete_classification}
+    \uses{thm:asymex_klein_printed_anomaly, thm:asymex_z2z2_anomaly_class,
+        thm:mpug_family_restriction_omega}
     As in the proof of Lemma~\ref{thm:asymex_klein_printed_anomaly},
     each cyclic product is computed on a restriction of the family with
     chosen fusion tensors. On $\{e,b\}$ all tensors have bond dimension one,
@@ -1783,7 +1319,7 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     the step used in Lemma~\ref{thm:asymex_z2z2_anomaly_class}. Together with
     (\ref{eq:asymex_klein_printed_anomaly}), the three cyclic products are
     those of $\omega_{001}$, and
-    Lemma~\ref{thm:asymex_klein_complete_classification} identifies the
+    Lemma~\cite[``Complete classification of Klein three-cocycles'']{QICLean2026Blueprint} identifies the
     class. For normalized $\nu$ the cyclic products are the diagonal values.
 \end{proof}
 
@@ -1797,12 +1333,11 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     permutation $2$-cochain with label coordinates $L^x_{g,h}$ satisfying
     $d^2F=\operatorname{const}(\nu)$ for an action of $\Z_2\times\Z_2$ on a
     set of blocks. For every block $x$,
-    \begin{align}
-        \label{eq:asymex_klein_printed_l_signs}
+    \begin{align*}
         L^x_{ab,ab} & =-L^{ab\cdot x}_{ab,ab}, &
         L^x_{a,a}   & =L^{a\cdot x}_{a,a},     &
         L^x_{b,b}   & =L^{b\cdot x}_{b,b}.
-    \end{align}
+    \end{align*}
     In the two-block phases with unbroken subgroup $H_a$ or $H_b$, the element
     $ab$ exchanges the blocks, which is the relation
     $L^x_{ab,ab}=-L^y_{ab,ab}$ of \cite[Section~6]{GarreRubio2023MPOSym}. The
@@ -1813,9 +1348,9 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_klein_printed_anomaly_class,thm:asymex_l_symbol_normalization}
+    \uses{thm:asymex_klein_printed_anomaly_class}
     Each nonidentity element is an involution, so
-    Lemma~\ref{thm:asymex_l_symbol_normalization} gives
+    Lemma~\cite[``Normalization and involution signs'']{QICLean2026Blueprint} gives
     $L^x_{g,g}=\nu(g,g,g)L^{g\cdot x}_{g,g}$, and substituting the diagonal
     values (\ref{eq:asymex_klein_printed_diagonal}) yields the three relations.
 \end{proof}

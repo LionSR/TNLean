@@ -3,11 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeClass
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousRateObstruction
+public import QICLean.Channel.Choi.Rectangular
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
-import QICLean.Channel.KrausMap.KrausRepresentation
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeClass
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousRateObstruction
 import TNLean.MPS.Preparation.Inhomogeneous.WindowMixing
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
+import TNLean.Algebra.InstanceShortcuts
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Kraus.Transfer
 
 /-!
 # Local fixed-window criterion and concrete witness for inhomogeneous long-range MPS
@@ -33,16 +41,17 @@ that `InhomogeneousRateObstruction` proves cannot be prepared by unitary circuit
 `O(log(N / ε))` belongs to this class and is therefore prepared with measurements in
 double-logarithmic depth `O(log(log(N / ε) + 1))`.
 
-**Scope restriction (local multi-sector window criterion):** these local fixed-window
-conditions are explicit quantitative sufficient hypotheses specifying a concrete subclass of
-inhomogeneous long-range correlated MPS, not consequences of the single concluding remark of
-arXiv:2307.01696. See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
+These conditions are sufficient for the coherent-pair approximation that defines the
+inhomogeneous long-range class of arXiv:2307.01696, and give it a rate; they are not necessary.
+See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 
 ## References
 
 * arXiv:2307.01696v2, eq. (19) and concluding remark of "Long-range MPS using measurements".
 * Wolf, *Quantum Channels & Operations*, Theorem 8.17 and eq. (8.86).
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Kronecker
@@ -219,11 +228,8 @@ private theorem norm_mixedMapLM_interval_le_of_window_contraction {d D₁ D₂ N
         | cons T Ts ihL =>
           intro hT
           simp only [List.prod_cons, List.length_cons, pow_succ']
-          have hcomp : LinearMap.toContinuousLinearMap (T * Ts.prod) =
-              (LinearMap.toContinuousLinearMap T).comp (LinearMap.toContinuousLinearMap Ts.prod) :=
-            rfl
-          rw [hcomp]
-          refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+          refine (ContinuousLinearMap.opNorm_comp_le (LinearMap.toContinuousLinearMap T)
+            (LinearMap.toContinuousLinearMap Ts.prod)).trans ?_
           exact mul_le_mul (hT T (by simp)) (ihL fun S hS => hT S (by simp [hS]))
             (norm_nonneg _) hM0
       have hlen := hprod (List.ofFn fun i : Fin n =>
@@ -251,35 +257,14 @@ private theorem norm_mixedMapLM_interval_le_of_window_contraction {d D₁ D₂ N
           rw [← List.drop_drop, ← List.take_add (l := Es.drop a) (i := s) (j := n - s),
             Nat.add_sub_of_le hge]
         exact heq
-      rw [hsplit]
-      have hcomp : LinearMap.toContinuousLinearMap
-            (Kraus.mixedMapLM (MPSChainTensor.eval (X.interval a s (by omega)))
-                (MPSChainTensor.eval (Y.interval a s (by omega))) *
-              Kraus.mixedMapLM (MPSChainTensor.eval (X.interval (a + s) (n - s) (by omega)))
-                (MPSChainTensor.eval (Y.interval (a + s) (n - s) (by omega)))) =
-          (LinearMap.toContinuousLinearMap
-              (Kraus.mixedMapLM (MPSChainTensor.eval (X.interval a s (by omega)))
-                (MPSChainTensor.eval (Y.interval a s (by omega))))).comp
-            (LinearMap.toContinuousLinearMap
-              (Kraus.mixedMapLM (MPSChainTensor.eval (X.interval (a + s) (n - s) (by omega)))
-                (MPSChainTensor.eval (Y.interval (a + s) (n - s) (by omega))))) := rfl
-      rw [hcomp]
       have hdiv : n / s = (n - s) / s + 1 := by
         conv_lhs => rw [← Nat.sub_add_cancel hge]
         exact Nat.add_div_right (n - s) hs
-      rw [hdiv, pow_succ']
-      calc ‖(LinearMap.toContinuousLinearMap _).comp (LinearMap.toContinuousLinearMap _)‖
-          ≤ ‖LinearMap.toContinuousLinearMap
-                (Kraus.mixedMapLM (MPSChainTensor.eval (X.interval a s (by omega)))
-                  (MPSChainTensor.eval (Y.interval a s (by omega))))‖ *
-            ‖LinearMap.toContinuousLinearMap
-                (Kraus.mixedMapLM (MPSChainTensor.eval (X.interval (a + s) (n - s) (by omega)))
-                  (MPSChainTensor.eval (Y.interval (a + s) (n - s) (by omega))))‖ :=
-            ContinuousLinearMap.opNorm_comp_le _ _
-        _ ≤ ρ * (M ^ s * ρ ^ ((n - s) / s)) :=
-            mul_le_mul (hwin a (by omega)) (ih (n - s) hsub_lt (a + s) (by omega))
-              (ContinuousLinearMap.opNorm_nonneg _) hρ0
-        _ = M ^ s * (ρ * ρ ^ ((n - s) / s)) := by ring
+      rw [hsplit, hdiv, pow_succ']
+      refine (ContinuousLinearMap.opNorm_comp_le (LinearMap.toContinuousLinearMap _)
+        (LinearMap.toContinuousLinearMap _)).trans ?_
+      exact (mul_le_mul (hwin a (by omega)) (ih (n - s) hsub_lt (a + s) (by omega))
+        (ContinuousLinearMap.opNorm_nonneg _) hρ0).trans_eq (by ring)
 
 end MixedIntervalPeeling
 
@@ -405,16 +390,7 @@ theorem exists_isInhomogeneousLongRangeSectorMixing_of_windowClass
               (τ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) := by
     intro j a ha
     obtain ⟨τ, hτ, htr, hc⟩ := hwin j a ha
-    refine ⟨τ, hτ, htr, le_trans ?_ hc⟩
-    apply Matrix.le_iff.mpr
-    rw [← sub_smul]
-    apply (hτ.kronecker Matrix.PosSemidef.one).smul
-    have heq : (η : ℂ) / (Dj j) - ((η / 2 : ℝ) : ℂ) / (Dj j) =
-        ((η / (2 * (Dj j : ℝ)) : ℝ) : ℂ) := by
-      push_cast; ring
-    rw [heq]
-    have hDj_pos : (0 : ℝ) < Dj j := Nat.cast_pos.mpr (hDj j)
-    exact Complex.zero_le_real.mpr (by positivity)
+    exact ⟨τ, hτ, htr, (Matrix.smul_kronecker_one_le_of_le hτ (by linarith)).trans hc⟩
   have hsect_dom : ∀ j : Fin b, ∃ σ : ℕ → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ,
       (∀ i, (σ i).PosSemidef ∧ (σ i).trace = 1) ∧ σ N = σ 0 ∧
       ∀ a n (h : a + n ≤ N),
@@ -501,6 +477,11 @@ end LocalWindowClass
 
 section SkewedGHZWitness
 
+private lemma norm_toContinuousLinearMap_eq_zero {D₁ D₂ : ℕ}
+    {T : Matrix (Fin D₁) (Fin D₂) ℂ →ₗ[ℂ] Matrix (Fin D₁) (Fin D₂) ℂ} (hT : T = 0) :
+    ‖LinearMap.toContinuousLinearMap T‖ = 0 := by
+  rw [hT, map_zero, norm_zero]
+
 /-- Every skewed GHZ inhomogeneous chain `skewedGHZChainTensor N s` with `0 ≤ s ≤ 1` belongs
 to the concrete local window class with `s_win = 1`, `η = 1`, and `c₀ = 1`. -/
 theorem isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor
@@ -540,6 +521,12 @@ theorem isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor
   have htp : ∀ j k, IsTracePreservingMap (Kraus.mapLM (Aj j k)) := fun j k X => by
     rw [Kraus.transferMap_apply, Fin.sum_univ_two]
     fin_cases j <;> simp [Aj]
+  have heval : ∀ r a (ha : a + 1 ≤ N) σ,
+      MPSChainTensor.eval ((Aj r).interval a 1 ha) σ =
+        if σ 0 = r then (1 : Matrix (Fin 1) (Fin 1) ℂ) else 0 := fun r a ha σ => by
+    rw [MPSChainTensor.eval_eq_prod_ofFn, List.ofFn_succ, List.ofFn_zero, List.prod_cons,
+      List.prod_nil, Matrix.mul_one]
+    simp [MPSChainTensor.interval, Aj]
   have hwin : ∀ j a (ha : a + 1 ≤ N), ∃ τ : Matrix (Fin 1) (Fin 1) ℂ,
       τ.PosSemidef ∧ τ.trace = 1 ∧
       ChoiRectangular.choiMatrix (Kraus.mapLM
@@ -554,14 +541,8 @@ theorem isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor
       rw [Kraus.transferMap_apply, LinearMap.id_apply]
       let e : Fin 2 ≃ (Fin 1 → Fin 2) := (Equiv.funUnique (Fin 1) (Fin 2)).symm
       rw [← e.sum_comp, Fin.sum_univ_two]
-      have heval : ∀ b : Fin 2,
-          MPSChainTensor.eval ((Aj j).interval a 1 ha) (e b) =
-            if b = j then (1 : Matrix (Fin 1) (Fin 1) ℂ) else 0 := fun b => by
-        rw [MPSChainTensor.eval_eq_prod_ofFn, List.ofFn_succ, List.ofFn_zero, List.prod_cons,
-          List.prod_nil, Matrix.mul_one]
-        simp [MPSChainTensor.interval, Aj, e]
-      rw [heval 0, heval 1]
-      fin_cases j <;> simp
+      rw [heval j a ha, heval j a ha]
+      fin_cases j <;> simp [e]
     rw [hT]
     simp only [Complex.ofReal_one, Nat.cast_one, div_one, one_smul]
     apply Matrix.le_iff.mpr
@@ -574,30 +555,22 @@ theorem isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor
         Matrix.kroneckerMap_apply]
     rw [hchoi, sub_self]
     exact Matrix.PosSemidef.zero
-  have hmix_win : ∀ j j', j ≠ j' → ∀ a (ha : a + 1 ≤ N),
-      ‖LinearMap.toContinuousLinearMap (Kraus.mixedMapLM
-          (MPSChainTensor.eval ((Aj j).interval a 1 ha))
-          (MPSChainTensor.eval ((Aj j').interval a 1 ha)))‖ ≤ 1 - 1 := by
-    intro j j' hjj' a ha
-    have hzero : Kraus.mixedMapLM
-        (MPSChainTensor.eval ((Aj j).interval a 1 ha))
+  have hzero : ∀ j j', j ≠ j' → ∀ a (ha : a + 1 ≤ N),
+      Kraus.mixedMapLM (MPSChainTensor.eval ((Aj j).interval a 1 ha))
         (MPSChainTensor.eval ((Aj j').interval a 1 ha)) = 0 := by
-      ext X : 1
-      rw [Kraus.mixedMapLM_apply, LinearMap.zero_apply]
-      refine Finset.sum_eq_zero fun σ _ => ?_
-      have heval : ∀ r : Fin 2,
-          MPSChainTensor.eval ((Aj r).interval a 1 ha) σ =
-            if σ 0 = r then (1 : Matrix (Fin 1) (Fin 1) ℂ) else 0 := fun r => by
-        rw [MPSChainTensor.eval_eq_prod_ofFn, List.ofFn_succ, List.ofFn_zero, List.prod_cons,
-          List.prod_nil, Matrix.mul_one]
-        simp [MPSChainTensor.interval, Aj]
-      rw [heval j, heval j']
-      by_cases h0 : σ 0 = j
-      · simp [h0, hjj']
-      · simp [h0]
-    rw [hzero, map_zero, norm_zero, sub_self]
-  exact ⟨2, fun _ => 1, Aj, ι, μ, heq, fun _ => Nat.zero_lt_one,
-    fun _ _ _ _ => Subsingleton.elim _ _, fun j j' h _ _ => h, hμ_le, hsum_w, htp, hwin, hmix_win⟩
+    intro j j' hjj' a ha
+    ext X : 1
+    rw [Kraus.mixedMapLM_apply, LinearMap.zero_apply]
+    refine Finset.sum_eq_zero fun σ _ => ?_
+    rw [heval j a ha, heval j' a ha]
+    by_cases h0 : σ 0 = j
+    · simp [h0, hjj']
+    · simp [h0]
+  refine ⟨2, fun _ => 1, Aj, ι, μ, heq, fun _ => Nat.zero_lt_one,
+    fun _ _ _ _ => Subsingleton.elim _ _, fun j j' h _ _ => h, hμ_le, hsum_w, htp, hwin,
+    fun j j' h a ha => ?_⟩
+  rw [sub_self]
+  exact (norm_toContinuousLinearMap_eq_zero (hzero j j' h a ha)).le
 
 /-- **Double-logarithmic measurement preparation for every skewed GHZ family.**
 For any sequence of amplitudes `s : ℕ → ℝ` with `0 ≤ s N ≤ 1` (in particular

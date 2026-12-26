@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 import TNLean.MPS.ParentHamiltonian.Interaction.PrimeLengthBondDimensionDichotomy
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
+import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
 
 /-!
 # The finite-prefix ground-state construction for the product branch
@@ -28,6 +35,8 @@ line or supplied as an all-volume nonvanishing condition.
 
 Source: SPWC10, arXiv:0909.5347, Theorem 5 and proof, main.tex lines 850--880.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 
@@ -54,13 +63,11 @@ theorem exists_cyclic_ground_of_normal_bondOne_local_kernel
     (h : Matrix (Cfg d L) (Cfg d L) ℂ) (B : MPSTensor d 1)
     (hB : Kraus.IsNormal B) (hker : ((groundSpace B L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) ≤ LinearMap.ker (Matrix.toEuclideanLin h))
-    (M : ℕ) (hM : 0 < M) (hLM : L ≤ M) :
-    haveI : NeZero M := ⟨by omega⟩;
+    (M : ℕ) [NeZero M] (hLM : L ≤ M) :
     ∃ ψ : MPVSpace (Fin d) M, ψ ≠ 0 ∧
       Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M h).hamiltonian ψ = 0 ∧
       ∀ (s : Fin M) (σ : Fin M → Fin d), ψ (fun k ↦ σ (k + s)) = ψ σ := by
-  have : NeZero M := ⟨by omega⟩
-  exact ⟨mpvState B M, mpvState_ne_zero_of_normal_bondOne B hB M hM,
+  exact ⟨mpvState B M, mpvState_ne_zero_of_normal_bondOne B hB M (NeZero.pos M),
     toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_of_map_groundSpace_le_ker
       B h hker hLM,
     mpvState_cyclic_invariant B⟩
@@ -77,12 +84,11 @@ theorem uniform_bondOne_ground_family_translationInvariant_of_normal_local_kerne
     (B : MPSTensor d 1) (hB : Kraus.IsNormal B)
     (hker : ((groundSpace B L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ LinearMap.ker
         (Matrix.toEuclideanLin h)) :
-    ∀ M (hM : 0 < M), L ≤ M → haveI : NeZero M := ⟨by omega⟩; mpvState B M ≠ 0 ∧
+    ∀ M [NeZero M], L ≤ M → mpvState B M ≠ 0 ∧
       LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState B M := by
-  intro M hM hLM
-  have : NeZero M := ⟨by omega⟩
-  have hnonzero := mpvState_ne_zero_of_normal_bondOne B hB M hM
+  intro M _ hLM
+  have hnonzero := mpvState_ne_zero_of_normal_bondOne B hB M (NeZero.pos M)
   have hzero :=
     toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_of_map_groundSpace_le_ker
       B h hker hLM
@@ -98,12 +104,11 @@ theorem exists_uniform_bondOne_ground_family_of_prime_length_bound
     (hUnique : ∀ M [NeZero M], L ≤ M →
       Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant M h).hamiltonian)) = 1)
-    {N : ℕ} (A : MPSTensor d 1) (hPrime : N.Prime) (hBound : L + 4 ≤ N)
+    {N : ℕ} [NeZero N] (A : MPSTensor d 1) (hPrime : N.Prime) (hBound : L + 4 ≤ N)
     (hA : mpvState A N ≠ 0)
-    (hzero : haveI : NeZero N := ⟨hPrime.ne_zero⟩;
-      Matrix.toEuclideanLin
+    (hzero : Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant N h).hamiltonian (mpvState A N) = 0) :
-    ∃ B : MPSTensor d 1, ∀ M (hM : 0 < M), L ≤ M → haveI : NeZero M := ⟨by omega⟩;
+    ∃ B : MPSTensor d 1, ∀ M [NeZero M], L ≤ M →
       mpvState B M ≠ 0 ∧
       LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState B M := by

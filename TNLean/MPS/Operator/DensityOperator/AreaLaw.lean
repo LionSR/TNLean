@@ -3,12 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Logic.Equiv.Fin.Rotate
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
 import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.Tensor.Words.CyclicRotation
 import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Algebra.Combinatorics.IndexInduction
 
 /-!
 # Saturation of the area law for MPDO and MPS tensors
@@ -58,6 +62,8 @@ SAL** when `I_1 = I_2 = ⋯` (Definition 4.6, line 811). Equivalently
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Definition 4.6
   (line 811), Definition 3.13 (line 600), eq. line 797.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import TNLean.MPS.CanonicalForm.BNT.Construction
+import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Structural form of RFP tensors
@@ -22,11 +28,13 @@ that are renormalization fixed points, following arXiv:1606.00608 Section 3.4
 
 ## Proof strategy
 
-The full Appendix B decomposition `A i = X * Λ * U i * X⁻¹` is now formalized in
-`TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull`. What *is* formalized here is
-the span-collapse step: `E² = E` implies every nonempty blocked word lies in the one-site Kraus
+The full Appendix B decomposition `A i = X * Λ * U i * X⁻¹` is in
+`TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull`. This file contains the
+span-collapse step: `E² = E` implies every nonempty blocked word lies in the one-site Kraus
 span, so a normal RFP tensor is automatically injective.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kraus
 

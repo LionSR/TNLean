@@ -1,6 +1,10 @@
 \section{Removing finitely many exceptional sizes}
 \label{sec:peps_exact_finite_exception}
 
+\begin{tntensors}
+    \tndeclare{A}{peps, gray}
+\end{tntensors}
+
 For $q,L\in\N$, $C,c\in\R$, and $\Omega\in(\mathbb C^q)^{\otimes L^2}$ on the
 open $L\times L$ square, write $\mathcal A_{C,c}(L,\Omega)$ if there exist a
 nonzero PEPS $\Phi$ on the square graph with bond dimensions
@@ -9,6 +13,10 @@ $1\le D_e\le CL^c$ and $\theta\in\R$ such that (with $0^{-1}=0$)
     \bigl\|\|\Phi\|^{-1}\Phi-e^{i\theta}\Omega\bigr\|\le L^{-1}.
     \label{eq:peps_finite_error}
 \end{align}
+For $L=3$,
+\begin{tnmath}
+    \[ \Phi = \tn[peps, closed]{ A : label=none \for x=1..3, y=1..3 }\,, \qquad 1\le D_e\le C3^c \text{ on every edge } e. \]
+\end{tnmath}
 
 For $J,\Delta\in\R$, let $\mathcal G_{q,J,\Delta}(L)$ be the set of triples
 $(H,E_0,\Omega)$ where $H=H^\dagger=\sum_X h_X$ is a sum of site and
@@ -62,7 +70,7 @@ $\mathcal F_{q,J,\Delta}(L)=\{\Omega:\exists H,E_0,\,(H,E_0,\Omega)\in\mathcal G
     (\texttt{07-assembly.tex}, lines 203--214), fix $q\ge1$, $L_0\ge0$, a
     unit-state family $\mathcal F$, $C\in\R$, and $c\ge0$. If
     $\mathcal A_{C,c}(L,\Omega)$ holds for all $L\ge\max\{2,L_0\}$ and
-    $\Omega\in\mathcal F(L)$, then there exists $C'\ge\max\{C,q^{L_0^2}\}>0$
+    $\Omega\in\mathcal F(L)$, then there exists $C'>0$ with $C'\ge C$
     (independent of $L$ and $\Omega$) such that $\mathcal A_{C',c}(L,\Omega)$
     holds for all $L\ge2$ and $\Omega\in\mathcal F(L)$.
 \end{lemma}
@@ -104,10 +112,6 @@ $\mathcal F_{q,J,\Delta}(L)=\{\Omega:\exists H,E_0,\,(H,E_0,\Omega)\in\mathcal G
     (\ref{eq:peps_finite_uniform}).
 \end{proof}
 
-% The equivalence does not prove either existence assertion on its own.
-% The sufficiently-large-size theorem remains an explicit open dependency.
-% No claim that the manuscript's main theorem has been formalized is made.
-
 \subsection{Approximation from a compressed dyadic operator network}
 \label{sec:peps_ground_state_assembly}
 
@@ -115,8 +119,8 @@ For large $L$, \cite[Section~8.1]{OpenAI2026PolynomialPEPS}
 (\texttt{07-assembly.tex}, lines 9--63) combines Proposition~7.1 and the
 compression theorem to obtain a party operator network with polynomial link
 dimensions within $CL^{-5}$ of $|\Omega\rangle\langle\Omega|$ in trace norm.
-The statements below derive the large-size approximation from this network
-assumption as one step toward Theorem~\ref{thm:openai_polynomial_peps}.
+Such networks give the large-size approximation, one step toward
+Theorem~\ref{thm:openai_polynomial_peps}.
 
 \begin{lemma}[Increasing the polynomial exponent]
     \label{thm:peps_exponent_monotone}
@@ -179,24 +183,22 @@ assumption as one step toward Theorem~\ref{thm:openai_polynomial_peps}.
     $k\chi+1>0$.
 \end{proof}
 
-The next three statements derive
-Definition~\ref{def:peps_large_size_dyadic_operator_network} from the protocol
-bounds of Definition~\ref{def:peps_dyadic_protocol}
-(supplied by Lemma~\ref{prop:peps_dyadic_protocol}) and
+The networks come from the protocol
+bounds of Definition~\ref{def:peps_dyadic_protocol}, which
+Lemma~\ref{prop:peps_dyadic_protocol} supplies
 \cite[Proposition~7.1, Theorem~5.2, and Section~8.1]{OpenAI2026PolynomialPEPS}.
 
 \begin{lemma}[Operator party networks from compressed protocol densities]
     \label{lem:peps_protocol_compressed_party_network}
     \lean{TNLean.PEPS.Approximation.DyadicProtocol.exists_partyNetwork_of_contractedOperator,
         TNLean.PEPS.Approximation.DyadicProtocol.toDistributedConstruction,
-        TNLean.PEPS.Approximation.DyadicProtocol.toDistributedConstruction_circuit_induction,
         TNLean.PEPS.Approximation.DyadicProtocol.physicalDensity_toDistributedConstruction,
         TNLean.PEPS.Approximation.DyadicProtocol.physicalOut_foldVertex}
     \leanok
     \uses{def:peps_dyadic_protocol,def:peps_dyadic_hv_routing,def:compression_operator_finite_coordinates}
     Let a protocol for a unit vector $\Omega$ on the $L\times L$ square
     ($L\ge1$) satisfy Definition~\ref{def:peps_dyadic_protocol} with constants
-    $C_N$, $C_E\ge0$, and $b$, and final state $\Psi_n$. If $\tau$ is a
+    $C_N$, $C_E$, and $b$, and final state $\Psi_n$. If $\tau$ is a
     distributed operator contraction on the protocol parties with
     $\lVert\tau-\Tr_{\rm private}|\Psi_n\rangle\langle\Psi_n|\rVert_1\le\varepsilon$,
     link dimensions at most $C_1L^\alpha$, degree at most $\Delta_0$, and links
@@ -264,15 +266,15 @@ bounds of Definition~\ref{def:peps_dyadic_protocol}
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_distributed_construction_compression_of_le,def:peps_compression_constants,lem:peps_protocol_compressed_party_network,lem:peps_protocol_circuit_bounds}
+    \uses{thm:peps_separate_arity_compression,def:peps_compression_constants,lem:peps_protocol_compressed_party_network,lem:peps_protocol_circuit_bounds}
     By Lemma~\ref{lem:peps_protocol_circuit_bounds}, the composed circuits for
     $L\ge\max\{2,L_0\}$ and $\Omega\in\mathcal F(L)$ have at most $bC_NL^3$
     nonprivate gates, $\le b$ parties per gate, $\le b$ gates per party,
     physical dimensions $\le q$, and gate expansions with $\le C_KL^k$
     monomials, coefficient sum $\le C_KL^k$, and $\le r$ pair effects per
     monomial. Applying
-    Lemma~\ref{thm:peps_distributed_construction_compression_of_le} with
-    $p=5$ and $s=k$ produces a contraction $\tau$ within $\varepsilon=L^{-5}$
+    Theorem~\ref{thm:peps_separate_arity_compression} with $a=b$,
+    $p=5$ and coefficient-sum exponent $k$ produces a contraction $\tau$ within $\varepsilon=L^{-5}$
     of the physical density with link size $\le C_pL^\alpha$ and degree
     $\le 2b(b-1)$, where
     $C_p=C_\Sigma(r,b,\max\{C_N,0\}b,q,\max\{C_K,0\},C_K)$ and

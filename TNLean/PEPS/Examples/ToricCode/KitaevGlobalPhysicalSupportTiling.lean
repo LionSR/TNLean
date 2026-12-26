@@ -3,13 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import QICLean.Algebra.Kronecker.PiKronecker
-import TNLean.PEPS.Examples.ToricCode.KitaevNativeGlobalBlocking
-import TNLean.PEPS.Examples.ToricCode.KitaevPhysicalSupportReduction
-import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
-import TNLean.PEPS.Injectivity.TorusSector.RegularTorusSectors
+module
+
+public import TNLean.PEPS.Examples.ToricCode.KitaevNativeGlobalBlocking
+public import TNLean.PEPS.Examples.ToricCode.KitaevPhysicalSupportReduction
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Global twisted-sector checkerboard blocking and depth-1 parity-disentangler tiling
@@ -26,9 +30,11 @@ physical RG footnote lines 2772–2776) and Theorems 5.7, 5.9 (lines 1526–1621
    exact orthogonal projector conjugation.
 
 **Scope restriction (binary even-period checkerboard):** Parts 1–3 hold for `w, h ≥ 1`; Part 4
-for `w, h ≥ 2`. Odd periods and non-binary `G` remain in
+for `w, h ≥ 2`. Odd periods admit no proper two-colouring of the squares; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker
@@ -57,11 +63,6 @@ private theorem isIsometry_dotProduct {ι κ : Type*} [Fintype ι] [Fintype κ] 
     {M : Matrix ι κ ℂ} (hM : M.IsIsometry) (x y : κ → ℂ) :
     star (M *ᵥ x) ⬝ᵥ (M *ᵥ y) = star x ⬝ᵥ y := by
   rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, hM, Matrix.one_mulVec]
-
-private theorem norm_sq_toLp_eq_re_dotProduct {ι : Type*} [Fintype ι] (ψ : ι → ℂ) :
-    ‖WithLp.toLp 2 ψ‖ ^ 2 = (star ψ ⬝ᵥ ψ).re := by
-  rw [EuclideanSpace.norm_sq_eq]; simp only [dotProduct, Pi.star_apply, Complex.re_sum,
-    Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
 
 private theorem torusBondNetwork_closure_perm {α : Type*} [Fintype α] [DecidableEq α] {w h : ℕ}
     [NeZero w] [NeZero h] (rep : G₂ →* Matrix α α ℂ) (φ : G₂ → Equiv.Perm α)
@@ -110,7 +111,8 @@ def kitaevBlockSplitEquiv : KitaevBlockSpins ≃ KitaevReducedSpins × KitaevBit
   left_inv _ := by funext i; fin_cases i <;> rfl
   right_inv _ := Prod.ext (by funext i; fin_cases i <;> rfl) rfl
 
-private def kitaevColorTupleEquiv : (G₂ × G₂ × G₂ × G₂) ≃ (Fin 4 → KitaevBit) where
+/-- Four elements of the group of order two as four bits. -/
+def kitaevColorTupleEquiv : (G₂ × G₂ × G₂ × G₂) ≃ (Fin 4 → KitaevBit) where
   toFun c := ![Multiplicative.toAdd c.1, Multiplicative.toAdd c.2.1,
     Multiplicative.toAdd c.2.2.1, Multiplicative.toAdd c.2.2.2]
   invFun p := (Multiplicative.ofAdd (p 0), Multiplicative.ofAdd (p 1),
@@ -263,7 +265,8 @@ local notation "Ψ_finRed" =>
 local notation "Ψ_avg" =>
   torusGClosure (width := width) (height := height) Ureg (averagingSite Ureg)
 
-private def zeroAncillaEmb : (TV → Fin 8) ↪ (TV → Fin 8) × (TV → KitaevBit) :=
+/-- The spin configurations with all ancillas in the state zero. -/
+def zeroAncillaEmb : (TV → Fin 8) ↪ (TV → Fin 8) × (TV → KitaevBit) :=
   ⟨fun s => (s, 0), fun _ _ h => congrArg Prod.fst h⟩
 
 private theorem doubleCoordinate_eq_zero_iff (n : ℕ) [NeZero n] (x : ZMod n) (b : Fin 2) :
@@ -613,7 +616,7 @@ theorem norm_kitaevPeriodicFineTwistedState_eq_rpow_mul_averagingClosure (g h : 
   have hsq : ‖WithLp.toLp 2 (Ψ_fine g h)‖ ^ 2 = (α * ‖WithLp.toLp 2 (Ψ_avg g h)‖) ^ 2 := by
     rw [mul_pow, ← Real.rpow_natCast α, ← Real.rpow_mul zero_le_two, Nat.cast_ofNat,
       div_mul_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0), Real.rpow_natCast,
-      norm_sq_toLp_eq_re_dotProduct, norm_sq_toLp_eq_re_dotProduct,
+      EuclideanSpace.norm_toLp_sq_eq_re, EuclideanSpace.norm_toLp_sq_eq_re,
       kitaevPeriodicFineTwistedState_dotProduct_eq_averagingClosure,
       show (2 : ℂ) ^ (width * height) = (((2 : ℝ) ^ (width * height) : ℝ) : ℂ) by norm_cast,
       Complex.re_ofReal_mul]
@@ -719,19 +722,6 @@ local notation "P_coarse" =>
   kitaevCoarseReducedGroundProjector (width := width) (height := height)
 local notation "P₀" => kitaevZeroAncillaProjector (width := width) (height := height)
 
-private theorem orthogonalProjector_eq_of_range_eq {ι : Type*} [Fintype ι]
-    {P Q : Matrix ι ι ℂ} (hPH : P.IsHermitian) (hPI : P * P = P)
-    (hQH : Q.IsHermitian) (hQI : Q * Q = Q)
-    (hrange : (Matrix.mulVecLin P).range = (Matrix.mulVecLin Q).range) : P = Q := by
-  have hmul : ∀ {A B : Matrix ι ι ℂ}, B * B = B →
-      (Matrix.mulVecLin A).range ≤ (Matrix.mulVecLin B).range → B * A = A :=
-    fun hBI hle => matrix_eq_of_mulVec fun x => by
-      obtain ⟨y, hy⟩ := hle ⟨x, rfl⟩; simp only [Matrix.mulVecLin_apply] at hy
-      rw [← Matrix.mulVec_mulVec, ← hy, Matrix.mulVec_mulVec, hBI]
-  calc P = (Q * P)ᴴ := by rw [hmul hQI hrange.le, hPH.eq]
-    _ = P * Q := by rw [Matrix.conjTranspose_mul, hPH.eq, hQH.eq]
-    _ = Q := hmul hPI hrange.ge
-
 private theorem sum_vecMulVec_projector_props {ι α : Type*} [Fintype ι] [Fintype α]
     [DecidableEq α] (v : α → ι → ℂ) (c : ℝ) (hc : 0 < c)
     (hdot : ∀ a b, star (v a) ⬝ᵥ v b = if a = b then (c : ℂ) else 0) :
@@ -764,13 +754,6 @@ private theorem sum_vecMulVec_projector_props {ι α : Type*} [Fintype ι] [Fint
           Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, rfl⟩))
       (Submodule.span_le.mpr fun _ ⟨a, ha⟩ => ha ▸ ⟨v a, hfix a⟩)⟩
 
-private theorem mul_vecMulVec_conjTranspose {m n : Type*} [Fintype n]
-    (A : Matrix m n ℂ) (v : n → ℂ) :
-    A * Matrix.vecMulVec v (star v) * Aᴴ = Matrix.vecMulVec (A *ᵥ v) (star (A *ᵥ v)) := by
-  ext x y; simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.conjTranspose_apply,
-    Matrix.mulVec, dotProduct, Pi.star_apply, star_sum, star_mul', Finset.sum_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-
 /-- `P_fine` is Hermitian, idempotent, and has range `S_fine` (`w, h ≥ 1`). Source: SCP10. -/
 theorem kitaevFineTwistedSectorProjector_props :
     Matrix.IsHermitian P_fine ∧ P_fine * P_fine = P_fine ∧
@@ -795,7 +778,7 @@ theorem kitaevGlobalDisentanglerFin_conj_fineTwistedSectorProjector :
   rw [← hI]; simp only [kitaevFineTwistedSectorProjector, kitaevCoarseReducedGroundProjector,
     Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sum, Matrix.sum_mul]
   congr 1; refine Finset.sum_congr rfl fun p _ => ?_
-  rw [mul_vecMulVec_conjTranspose, mul_vecMulVec_conjTranspose,
+  rw [Matrix.mul_vecMulVec_mul_conjTranspose, Matrix.mul_vecMulVec_mul_conjTranspose,
     kitaevGlobalDisentanglerFin_mulVec_fineTwistedState]
 
 private theorem parentKernel_eq_span_reducedColorFin [Fact (1 < width)] [Fact (1 < height)]
@@ -867,8 +850,8 @@ theorem kitaevGlobalDisentanglerFin_conj_groundProjector_of_parentKernel
     kitaevFineTwistedSectorProjector_props (width := width) (height := height)
   obtain ⟨hPcH, hPcI, hPcR⟩ := kitaevCoarseReducedGroundProjector_props_of_parentKernel P hP
   have hconj : U_fin * Q_fine * U_finᴴ = Q_coarse ⊗ₖ P₀ := by
-    rw [orthogonalProjector_eq_of_range_eq hQfH hQfI hPfH hPfI (hQfR.trans hPfR.symm),
-      orthogonalProjector_eq_of_range_eq hQcH hQcI hPcH hPcI (hQcR.trans hPcR.symm)]
+    rw [Matrix.hermitian_idempotent_eq_of_range_eq _ _ hQfH hQfI hPfH hPfI (hQfR.trans hPfR.symm),
+      Matrix.hermitian_idempotent_eq_of_range_eq _ _ hQcH hQcI hPcH hPcI (hQcR.trans hPcR.symm)]
     exact kitaevGlobalDisentanglerFin_conj_fineTwistedSectorProjector
   refine ⟨hconj, ?_⟩
   let e := kitaevGlobalAncillaSplitFinEquiv (width := width) (height := height)

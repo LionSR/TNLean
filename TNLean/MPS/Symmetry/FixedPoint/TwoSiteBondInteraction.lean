@@ -3,13 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.BondRegrouping
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.BondProductPhysicalParentHamiltonian
 import QICLean.Analysis.Projection.MatrixStarProjection
-import TNLean.MPS.Symmetry.FixedPoint.BondProductPhysicalParentHamiltonian
-import TNLean.MPS.Operator.Interaction.GappedInteractionPath
 import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
-import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
-import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Two-site interaction of an independent virtual bond
@@ -19,6 +17,8 @@ the left register of the second, with identities on the two exterior
 registers. This is the local interaction of Schuch–Pérez-García–Cirac,
 arXiv:1010.3732, Section II.D.2, `eq:phase-nosym:iso-hamiltonian`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker Matrix.Norms.L2Operator
 
@@ -85,13 +85,6 @@ theorem twoSiteBondInteraction_isStarProjection {D : ℕ}
   simp only [IsSelfAdjoint, Matrix.star_eq_conjTranspose,
     Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
     hK.isSelfAdjoint.isHermitian.eq]
-
-/-- A projection-valued bond interaction has operator norm at most one,
-as required in arXiv:1010.3732, `sec:phases-definition-no-sym`, line 422. -/
-theorem twoSiteBondInteraction_norm_le_one {D : ℕ}
-    (K : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) (hK : IsStarProjection K) :
-    ‖twoSiteBondInteraction K‖ ≤ 1 :=
-  IsStarProjection.norm_le _ (twoSiteBondInteraction_isStarProjection K hK)
 
 private def singleSectorRegisterEquiv (D : ℕ) :
     Matrix.EtaSiteIndex 1 (fun _ => D) (fun _ => D) ≃ Fin (D * D) where

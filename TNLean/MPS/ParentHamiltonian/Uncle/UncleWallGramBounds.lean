@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGram
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
 import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 import QICLean.Channel.OperatorMean.PowerDerivative
-import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Analysis.Order.LoewnerInverse
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Linear bounds for the moving-wall Gram matrix
@@ -20,6 +24,8 @@ Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1230–1310.
 These are bounds on the single-wall coefficient matrices used by
 pinned endpoint terms, not assumed estimates on the two-wall trial.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder TNOperatorSpace Topology
 open Filter
@@ -39,43 +45,15 @@ theorem uncleWallGramWeight_norm_le_mul
     (hA : Kraus.adjointMap A ρ = ρ) (hB : Kraus.mapLM B 1 = 1)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ‖uncleWallGramWeight A B R ρ n‖ ≤ C * n := by
-  classical
-  have hlim := (uncleWallGramWeight_normalized_tendsto A B R ρ hρ hA hB hSpect).norm
-  let B₀ := ‖uncleWallNormSlope A B R ρ‖ + 1
-  have hB₀ : 0 < B₀ := by dsimp [B₀]; positivity
-  have hev : ∀ᶠ n : ℕ in atTop,
-      ‖((n : ℝ)⁻¹) • uncleWallGramWeight A B R ρ n‖ < B₀ :=
-    hlim.eventually (eventually_lt_nhds (by dsimp [B₀]; linarith))
-  obtain ⟨N, hN⟩ := eventually_atTop.mp hev
-  let S := ∑ k ∈ Finset.range N, ‖uncleWallGramWeight A B R ρ k‖
-  let C := B₀ + S
-  have hS : 0 ≤ S := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
-  have hC : 0 < C := by dsimp [C]; linarith
-  refine ⟨C, hC, fun n ↦ ?_⟩
-  by_cases hn0 : n = 0
-  · subst n
-    simp [uncleWallGramWeight]
-  have hnpos : 0 < n := Nat.pos_of_ne_zero hn0
-  have hnreal : 0 < (n : ℝ) := Nat.cast_pos.mpr hnpos
-  by_cases hn : N ≤ n
-  · have hscaled : (n : ℝ)⁻¹ * ‖uncleWallGramWeight A B R ρ n‖ ≤ B₀ := by
-      simpa only [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hnreal.le)] using
-        (hN n hn).le
-    have hmain : ‖uncleWallGramWeight A B R ρ n‖ ≤ B₀ * (n : ℝ) := by
-      calc
-        ‖uncleWallGramWeight A B R ρ n‖ =
-            (n : ℝ) * ((n : ℝ)⁻¹ * ‖uncleWallGramWeight A B R ρ n‖) := by
-              rw [← mul_assoc, mul_inv_cancel₀ hnreal.ne', one_mul]
-        _ ≤ (n : ℝ) * B₀ := mul_le_mul_of_nonneg_left hscaled hnreal.le
-        _ = B₀ * (n : ℝ) := mul_comm _ _
-    exact hmain.trans (mul_le_mul_of_nonneg_right (by dsimp [C]; linarith) hnreal.le)
-  · have hsmall : ‖uncleWallGramWeight A B R ρ n‖ ≤ S :=
-      Finset.single_le_sum (fun _ _ ↦ norm_nonneg _)
-        (Finset.mem_range.mpr (Nat.lt_of_not_ge hn))
-    have hBC : S ≤ C := by dsimp [C]; linarith
-    have hone : (1 : ℝ) ≤ n := by exact_mod_cast (Nat.succ_le_iff.mpr hnpos)
-    exact hsmall.trans (hBC.trans (by
-      simpa only [mul_one] using mul_le_mul_of_nonneg_left hone hC.le))
+  obtain ⟨C, hC⟩ := (Metric.isBounded_range_of_tendsto _
+    (uncleWallGramWeight_normalized_tendsto A B R ρ hρ hA hB hSpect)).exists_norm_le
+  refine ⟨max C 1, by positivity, fun n ↦ ?_⟩
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [uncleWallGramWeight]
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have h := hC _ ⟨n, rfl⟩
+  rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hn'.le), inv_mul_le_iff₀ hn'] at h
+  exact h.trans ((mul_comm _ _).trans_le (mul_le_mul_of_nonneg_right (le_max_left _ _) hn'.le))
 
 omit [DecidableEq α] in
 /-- A faithful density uniformly controls the unweighted wall Gram

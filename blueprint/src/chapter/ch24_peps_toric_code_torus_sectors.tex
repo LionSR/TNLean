@@ -1,8 +1,11 @@
 \subsection{Four twisted sectors of the primal toric code}
 \label{sec:peps_toric_code_torus_sectors}
 
-The local parity symmetry of the primal tensor gives four distinct states
-on a torus. The construction uses the tensor of
+\begin{tntensors}
+    \tndeclare{A}{peps, gray}
+\end{tntensors}
+
+The tensor is that of
 \cite[Appendix A]{Cirac2021Matrix}, with its unnormalized entries zero and
 one, and the two seam insertions of
 \cite[Definition 5.6 and Theorem 5.9]{Schuch2010PEPS}.
@@ -15,15 +18,18 @@ Write the group additively as $G=\mathbb Z_2$.
     \leanok
     \uses{def:peps_toric_code_primal_virtual_symmetry}
     On one virtual bond set
-    \begin{align}
+    \begin{align*}
         U_g=\operatorname{diag}_{a\in\mathbb Z_2}(-1)^{ga},
         \qquad U_0=I,\quad U_1=Z.
-    \end{align}
+    \end{align*}
     For a torus with positive periods $L,M$, let $\Psi_{g,h}$ be the
     contraction of the primal tensor with $U_h$ on each horizontal bond
     crossing the seam from the last column to the first, and $U_g$ on
     each vertical bond crossing the seam from the last row to the first.
-    Horizontal edges point right and vertical edges point down.
+    Horizontal edges point right and vertical edges point down:
+    \begin{tnmath}
+        \[ \Psi_{g,h} = \tn[lattice, periodic=xy]{ A \for x=1..4, y=1..3 \\ Z^h : blue \along (4.55,.4), (4.55,3.6) \\ Z^g : red \along (.4,.45), (4.6,.45) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The parity action is semi-regular]
@@ -36,7 +42,7 @@ Write the group additively as $G=\mathbb Z_2$.
     representation. The one-bond representation is semi-regular.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:peps_toric_code_primal_virtual_symmetry,thm:peps_semiregular_group_algebra}
+    \uses{def:peps_toric_code_primal_virtual_symmetry}
     On the identity element both actions are the identity. On the
     nontrivial element, $Z^{-1}=Z=Z^{\mathsf T}$, so the four-leg action
     is $Z^{\otimes4}$. If $aI+bZ=0$, its two diagonal entries give
@@ -53,10 +59,10 @@ Write the group additively as $G=\mathbb Z_2$.
     For every positive pair of torus periods, the vectors
     $\Psi_{0,0},\Psi_{0,1},\Psi_{1,0},\Psi_{1,1}$ are linearly independent.
     In particular,
-    \begin{align}
+    \begin{align*}
         \dim_{\mathbb C}\operatorname{span}
         \{\Psi_{g,h}:g,h\in\mathbb Z_2\}=4.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:toric_code_bond_semiregular,thm:peps_toric_code_primal_g_isometric,thm:peps_semiregular_g_injective_closure_independence,thm:peps_abelian_pair_classes}
@@ -74,15 +80,15 @@ Write the group additively as $G=\mathbb Z_2$.
     For a physical configuration $s$, write
     $f(s_v)=(t_v,r_v,b_v,l_v)$ for the four virtual labels fixed by the
     primal tensor. Call $s$ compatible when every site $v=(x,y)$ satisfies
-    \begin{align}
+    \begin{align*}
         l_{(x+1,y)}=r_{(x,y)},\qquad b_{(x,y+1)}=t_{(x,y)}.
-    \end{align}
+    \end{align*}
     Its seam phase is
-    \begin{align}
+    \begin{align*}
         \chi_{g,h}(s)=
         \prod_{x+1=0}(-1)^{h r_{(x,y)}}
         \prod_{y+1=0}(-1)^{g t_{(x,y)}},
-    \end{align}
+    \end{align*}
     where coordinates are periodic and each product includes all sites
     on the indicated seam.
 \end{definition}
@@ -95,13 +101,12 @@ Write the group additively as $G=\mathbb Z_2$.
     \leanok
     \uses{def:toric_code_torus_states,def:toric_code_physical_seam_signs}
     For every physical configuration $s$,
-    \begin{align}
+    \begin{align*}
         \langle s\mid\Psi_{g,h}\rangle
         =\mathbf1_{\{s\text{ is compatible}\}}\chi_{g,h}(s).
-    \end{align}
+    \end{align*}
     Thus all four vectors have the same physical support and differ by
-    relative seam signs. The untwisted coefficient is exactly the
-    compatibility indicator; no scalar normalization is suppressed.
+    relative seam signs.
 \end{lemma}
 \begin{proof}\leanok
     Each physical tensor fixes its four bond-end indices uniquely.
@@ -114,10 +119,9 @@ Write the group additively as $G=\mathbb Z_2$.
 
 The contractions keep distinct oriented bonds, including when a period
 is one or two. On tori with both periods at least three they agree with
-the four-leg simple-graph convention of the PEPS examples. The small
-periods are algebraic extensions, as in the general closure construction.
-The four-dimensional span here is not identified with a parent-Hamiltonian
-kernel; that additional ground-space assertion remains separate.
+the four-leg simple-graph convention of the PEPS examples.
+For periods at least three, parent ground spaces of semi-regular tensors are identified
+in Lemma~\ref{thm:peps_native_uniform_semiregular_parent_spanning}.
 
 \begin{definition}[Flux sectors of the primal tensor]
     \label{def:toric_code_primal_flux_basis}
@@ -127,16 +131,16 @@ kernel; that additional ground-space assertion remains separate.
     \uses{def:toric_code_torus_states,def:toric_code_physical_seam_signs}
     For a physical configuration $s$, define its seam parities
     $k(s)=(k_1(s),k_2(s))\in\mathbb Z_2^2$ by
-    \begin{align}
+    \begin{align*}
         k_1(s)=\sum_{y+1=0}t_{(x,y)},\qquad
         k_2(s)=\sum_{x+1=0}r_{(x,y)}.
-    \end{align}
+    \end{align*}
     The sums run over sites on the vertical and horizontal closures,
     respectively, with addition in $\mathbb Z_2$. With $\chi_g(a)=(-1)^{ga}$, set
-    \begin{align}
+    \begin{align*}
         \Phi_p=\tfrac14\sum_{g,h\in\mathbb Z_2}
         \chi_g(p_1)\chi_h(p_2)\Psi_{g,h}.
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Fourier inversion and diagonal weights]
@@ -152,19 +156,19 @@ kernel; that additional ground-space assertion remains separate.
     For every physical configuration $s$, $\braket{s}{\Phi_p}=\mathbf1_{S_p}(s)$.
     Each $S_p$ is nonempty, and $\Psi_{g,h}=\sum_p\chi_g(p_1)\chi_h(p_2)\Phi_p$.
     For any diagonal weight $W\ket{s}=w(s)\ket{s}$,
-    \begin{align}
+    \begin{align*}
         \braket{W\Phi_p}{W\Phi_q}
         =\delta_{pq}\sum_{s\in S_p}|w(s)|^2.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:toric_code_torus_amplitudes,thm:toric_code_four_torus_sectors}
     The seam sign factors as $\chi_g(k_1(s))\chi_h(k_2(s))$.
     For $a,b\in\mathbb Z_2$ the two character values give
-    \begin{align}
+    \begin{align*}
         \sum_{g\in\mathbb Z_2}\chi_g(a)\chi_g(b)
         =1+(-1)^{a+b}=2\mathbf1_{\{a=b\}}.
-    \end{align}
+    \end{align*}
     Applying this identity to both seam sums in the amplitudes of
     Lemma~\ref{thm:toric_code_torus_amplitudes} gives a factor of four
     when $k(s)=p$ and zero otherwise. The factor of four cancels the

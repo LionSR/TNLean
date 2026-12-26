@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import TNLean.MPS.Examples.CZX.CZXDecoratedFusion
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+public import TNLean.MPS.Examples.CZX.CZXDecoratedFusion
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import QICLean.Algebra.Combinatorics.ZModIntCast
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 
 /-!
 # The anomaly class of the decorated CZX representation
@@ -54,6 +57,8 @@ Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` line 570 (an anomalous
 symmetry has no invariant injective matrix product state) and lines 1128--1136;
 arXiv:2502.20257, `main.tex` line 1545.
 -/
+
+@[expose] public section
 
 section
 

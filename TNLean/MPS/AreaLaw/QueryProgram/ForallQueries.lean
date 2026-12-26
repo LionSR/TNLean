@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Cslib.Algorithms.Lean.Query.Bounds
-import Cslib.Algorithms.Lean.Query.FreeM
-import Mathlib.Data.Finset.Union
+module
+
+public import Cslib.Algorithms.Lean.Query.Bounds
+public import Cslib.Algorithms.Lean.Query.FreeM
 
 /-!
 # Properties of the queries issued by a program
@@ -24,6 +25,8 @@ number of queries with a weighted cost, and iterates a program over a finite fam
 * `TNLean.MPS.AreaLaw.countQueries_le_cost`, `TNLean.MPS.AreaLaw.cost_le_countQueries_mul_max`:
   the number of queries against the cost, when each query costs at least one, or at most `M`.
 -/
+
+@[expose] public section
 
 open Cslib
 

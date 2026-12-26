@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Network.Blocking
-import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
-import TNLean.PEPS.Tensor.Network.VirtualInsertion
-import Mathlib.LinearAlgebra.LinearIndependent.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import TNLean.PEPS.Tensor.Network.EdgeInsertedCoefficient
+public import TNLean.PEPS.Tensor.Network.VirtualInsertion
 
 /-!
 # Gauge action for the injective PEPS Fundamental Theorem
@@ -15,7 +17,7 @@ import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 The edge-gauge action used throughout the proof of the injective PEPS
 Fundamental Theorem (arXiv:1804.04964, Section 3): the oriented endpoint gauge
 matrices (`edgeGaugeAt`), the gauge action on a vertex tensor (`gaugeVertex`),
-the gauge applied to a whole PEPS (`applyGauge`, `absorbEdgeGauges`), the
+the gauge applied to a whole PEPS (`applyGauge`), the
 gauge-equivalence relation (`GaugeEquiv`), gauge invariance of the generated
 state (`applyGauge_stateCoeff`), and the open-edge gauge action on edge-inserted
 coefficients.
@@ -25,6 +27,8 @@ coefficients.
 * [Molnár, Schuch, Verstraete, Cirac, *Fundamental Theorem for injective PEPS*,
   arXiv:1804.04964, Section 3](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -76,50 +80,6 @@ noncomputable def applyGauge (A : Tensor G d)
   bondDim := A.bondDim
   component v := gaugeVertex A X v
 
-/-- The tensor family obtained by absorbing an oriented edge-gauge family into
-the second PEPS tensor.
-
-Source: arXiv:1804.04964, Section 3, lines 1037--1038, where the tensors
-$\widetilde B_i$ are defined by absorbing into $B_i$ the edge gauges obtained
-from the injective-chain isomorphism lemma; the translationally invariant
-version is repeated in lines 1500--1519. This definition records only the
-absorption construction. The post-absorption insertion equality labelled
-eq:inj_equal_edge in the paper is a separate statement. -/
-noncomputable def absorbEdgeGauges (B : Tensor G d)
-    (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) : Tensor G d :=
-  applyGauge B X
-
-/-- Absorbing edge gauges does not change the bond spaces.
-
-Source: arXiv:1804.04964, Section 3, lines 1037--1038. -/
-@[simp] theorem absorbEdgeGauges_bondDim (B : Tensor G d)
-    (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) :
-    (absorbEdgeGauges B X).bondDim = B.bondDim := rfl
-
-/-- The local component formula for absorbing oriented edge gauges.
-
-Source: arXiv:1804.04964, Section 3, lines 1037--1038, and lines 1500--1519
-for the normal translationally invariant absorption picture. -/
-theorem absorbEdgeGauges_component (B : Tensor G d)
-    (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
-    (v : V) (η : (ie : IncidentEdge G v) → Fin (B.bondDim ie.val)) (σ : Fin d) :
-    (absorbEdgeGauges B X).component v η σ = gaugeVertex B X v η σ := rfl
-
-/-- Edge-gauge absorption produces a modified tensor family $\widetilde B$ whose local
-components are obtained from $B$ by the oriented endpoint gauge action.
-
-Source: arXiv:1804.04964, Section 3, lines 1037--1038: after applying
-the injective-chain isomorphism lemma around every edge, the resulting edge
-gauges are absorbed into the tensors $B_i$ to form $\widetilde B_i$. This
-result constructs $\widetilde B$; it does not assert the later
-equality labelled eq:inj_equal_edge in the paper. -/
-theorem edge_gauge_absorption (B : Tensor G d)
-    (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) :
-    (absorbEdgeGauges B X).bondDim = B.bondDim ∧
-      ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (B.bondDim ie.val)) (σ : Fin d),
-        (absorbEdgeGauges B X).component v η σ = gaugeVertex B X v η σ := by
-  exact ⟨rfl, absorbEdgeGauges_component B X⟩
-
 /-! ### Gauge equivalence -/
 
 /-- Two PEPS tensors are gauge-equivalent if they have the same bond dimensions
@@ -135,13 +95,6 @@ def GaugeEquiv (A B : Tensor G d) : Prop :=
         gaugeVertex A X v η σ
 
 /-! ### Gauge invariance of PEPS state -/
-
-/-- A vertex-indexed assignment of virtual indices to each incident edge, before
-imposing any edge compatibility. This is the per-vertex local data summed over in
-the gauged contraction; on the open edge the two endpoints may carry different
-indices. -/
-abbrev OpenLocalConfig (A : Tensor G d) : Type _ :=
-  (v : V) → (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)
 
 /-- Contracting a matrix with its inverse over the shared virtual index gives the
 Kronecker delta on the remaining indices. -/
@@ -410,105 +363,6 @@ gauges on the open edge survive and conjugate the inserted matrix. This realizes
 the open-edge analog of the closed contraction, used in the post-absorption
 edge-insertion identity (arXiv:1804.04964, Section 3, `eq:inj_equal_edge`). -/
 
-/-- Inserted-edge boundary data together with a compatible open-middle
-configuration are the same finite data as the two distinguished edge indices and
-a free virtual configuration on every other edge.
-
-The two distinguished indices are the open left and right bond indices; the
-complement configuration supplies all remaining edges, and the endpoint residual
-families are read off it. This is the open-edge analog of
-`virtualConfigEquivEdgeBoundary`. -/
-noncomputable def insertedOpenConfigEquiv (A : Tensor G d) (e : Edge G) :
-    (Σ β : EdgeInsertedBoundaryConfig (G := G) A e,
-      EdgeOpenMiddleConfig (G := G) A e β.leftResidual β.rightResidual) ≃
-      (Fin (A.bondDim e) × Fin (A.bondDim e) × EdgeComplementConfig (G := G) A e) where
-  toFun x := (x.1.leftEdgeIndex, x.1.rightEdgeIndex, x.2.val)
-  invFun y :=
-    ⟨{ leftEdgeIndex := y.1
-       rightEdgeIndex := y.2.1
-       leftResidual := fun ie => y.2.2 ⟨ie.val.val, otherLeft_edge_ne (G := G) e ie⟩
-       rightResidual := fun ie => y.2.2 ⟨ie.val.val, otherRight_edge_ne (G := G) e ie⟩ },
-      ⟨y.2.2, by constructor <;> intro ie <;> rfl⟩⟩
-  left_inv x := by
-    rcases x with ⟨β, ζ⟩
-    rcases ζ with ⟨ζ, hζ⟩
-    obtain ⟨hL, hR⟩ := hζ
-    refine Sigma.subtype_ext ?_ ?_
-    · rcases β with ⟨li, ri, lr, rr⟩
-      dsimp
-      congr 1
-      · funext ie; exact hL ie
-      · funext ie; exact hR ie
-    · dsimp
-  right_inv _ := rfl
-
-/-- Global open form of the inserted-edge coefficient: a sum over the two open
-edge indices, the inserted-matrix weight, and a free complement configuration on
-all other edges, with the two endpoint tensors and the open middle tensor
-contracted against the complement data. -/
-theorem edgeInsertedCoeff_eq_sum_complement (A : Tensor G d) (e : Edge G)
-    (σ : V → Fin d) (N : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
-    edgeInsertedCoeff (G := G) A e σ N =
-      ∑ x : Fin (A.bondDim e) × Fin (A.bondDim e) × EdgeComplementConfig (G := G) A e,
-          N x.1 x.2.1 *
-          A.component e.val.1
-            (edgeInsertedLeftLocalConfig (G := G) A e
-              { leftEdgeIndex := x.1, rightEdgeIndex := x.2.1,
-                leftResidual := fun ie => x.2.2 ⟨ie.val.val, otherLeft_edge_ne (G := G) e ie⟩,
-                rightResidual := fun ie => x.2.2 ⟨ie.val.val, otherRight_edge_ne (G := G) e ie⟩ })
-            (σ e.val.1) *
-          (∏ v : {v : V // v ∈ edgeMiddleVertices e},
-            A.component v.val (fun ie => edgeComplementValue (G := G) A e x.2.2 v.property ie)
-              (σ v.val)) *
-          A.component e.val.2
-            (edgeInsertedRightLocalConfig (G := G) A e
-              { leftEdgeIndex := x.1, rightEdgeIndex := x.2.1,
-                leftResidual := fun ie => x.2.2 ⟨ie.val.val, otherLeft_edge_ne (G := G) e ie⟩,
-                rightResidual := fun ie => x.2.2 ⟨ie.val.val, otherRight_edge_ne (G := G) e ie⟩ })
-            (σ e.val.2) := by
-  classical
-  rw [edgeInsertedCoeff]
-  set F : (Σ β : EdgeInsertedBoundaryConfig (G := G) A e,
-      EdgeOpenMiddleConfig (G := G) A e β.leftResidual β.rightResidual) → ℂ := fun p =>
-    N p.1.leftEdgeIndex p.1.rightEdgeIndex *
-      A.component e.val.1 (edgeInsertedLeftLocalConfig (G := G) A e p.1) (σ e.val.1) *
-      (∏ v : {v : V // v ∈ edgeMiddleVertices e},
-        A.component v.val (fun ie => edgeComplementValue (G := G) A e p.2.val v.property ie)
-          (σ v.val)) *
-      A.component e.val.2 (edgeInsertedRightLocalConfig (G := G) A e p.1) (σ e.val.2)
-    with hF
-  have hstep :
-      (∑ β : EdgeInsertedBoundaryConfig (G := G) A e,
-        A.component e.val.1 (edgeInsertedLeftLocalConfig (G := G) A e β) (σ e.val.1) *
-          N β.leftEdgeIndex β.rightEdgeIndex *
-          edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-          A.component e.val.2 (edgeInsertedRightLocalConfig (G := G) A e β) (σ e.val.2)) =
-      ∑ p, F p := by
-    have hsig : (∑ p, F p) = ∑ β, ∑ ζ, F ⟨β, ζ⟩ :=
-      Fintype.sum_sigma' (fun β ζ => F ⟨β, ζ⟩)
-    rw [hsig]
-    refine Finset.sum_congr rfl ?_
-    intro β _
-    rw [edgeOpenMiddleWeight]
-    simp only [Finset.sum_mul, Finset.mul_sum]
-    refine Finset.sum_congr rfl ?_
-    intro ζ _
-    simp only [hF]
-    ring
-  rw [hstep]
-  refine Fintype.sum_equiv (insertedOpenConfigEquiv (G := G) A e) F _ ?_
-  intro p
-  rcases p with ⟨β, ζ⟩
-  rcases β with ⟨li, ri, lr, rr⟩
-  rcases ζ with ⟨ζ, hζ⟩
-  obtain ⟨hL, hR⟩ := hζ
-  have hlr : lr = fun ie => ζ ⟨ie.val.val, otherLeft_edge_ne (G := G) e ie⟩ :=
-    funext fun ie => (hL ie).symm
-  have hrr : rr = fun ie => ζ ⟨ie.val.val, otherRight_edge_ne (G := G) e ie⟩ :=
-    funext fun ie => (hR ie).symm
-  subst hlr hrr
-  rfl
-
 omit [DecidableRel G.Adj] in
 /-- A local configuration is *consistent off `e`* when the two endpoints of every
 edge other than `e` agree on its virtual index. -/
@@ -528,16 +382,6 @@ private theorem localConfig_value_eq_left (A : Tensor G d) (e : Edge G)
   rcases hf with hL | hR
   · subst hL; rfl
   · subst hR; exact (hξ f hne).symm
-
-/-- Rebuild a local configuration from the two open edge indices and a free
-configuration on every other edge. -/
-noncomputable def localOfDoubled (A : Tensor G d) (e : Edge G)
-    (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e) :
-    OpenLocalConfig (G := G) A :=
-  fun v ie =>
-    if h : ie.val = e then
-      if v = e.val.1 then Fin.cast (by rw [h]) i else Fin.cast (by rw [h]) k
-    else ζ ⟨ie.val, h⟩
 
 omit [Fintype V] in
 /-- The rebuilt configuration reads the left open index at the left incidence of
@@ -699,66 +543,6 @@ theorem sum_off_delta_eq_sum_consistentOff (A : Tensor G d) (e : Edge G)
             (p := IsConsistentOff (G := G) A e)]
           simp
 
-omit [Fintype V] in
-/-- The left endpoint local configuration of a complement-built boundary datum is
-the rebuilt local configuration at the left endpoint. -/
-private theorem edgeInsertedLeftLocalConfig_eq_localOfDoubled (A : Tensor G d) (e : Edge G)
-    (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e) :
-    edgeInsertedLeftLocalConfig (G := G) A e
-      { leftEdgeIndex := i, rightEdgeIndex := k,
-        leftResidual := fun ie => ζ ⟨ie.val.val, otherLeft_edge_ne (G := G) e ie⟩,
-        rightResidual := fun ie => ζ ⟨ie.val.val, otherRight_edge_ne (G := G) e ie⟩ } =
-      localOfDoubled (G := G) A e i k ζ e.val.1 := by
-  funext ie
-  by_cases hie : ie = edgeLeftIncident (G := G) e
-  · subst hie
-    rw [edgeInsertedLeftLocalConfig_edgeIndex]
-    unfold localOfDoubled edgeLeftIncident
-    simp
-  · have hne : ie.val ≠ e := fun h => hie (Subtype.ext h)
-    rw [edgeInsertedLeftLocalConfig_residual (G := G) A e _ ⟨ie, hie⟩]
-    unfold localOfDoubled
-    simp [hne]
-
-omit [Fintype V] in
-/-- The right endpoint local configuration of a complement-built boundary datum is
-the rebuilt local configuration at the right endpoint. -/
-private theorem edgeInsertedRightLocalConfig_eq_localOfDoubled (A : Tensor G d) (e : Edge G)
-    (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e) :
-    edgeInsertedRightLocalConfig (G := G) A e
-      { leftEdgeIndex := i, rightEdgeIndex := k,
-        leftResidual := fun ie => ζ ⟨ie.val.val, otherLeft_edge_ne (G := G) e ie⟩,
-        rightResidual := fun ie => ζ ⟨ie.val.val, otherRight_edge_ne (G := G) e ie⟩ } =
-      localOfDoubled (G := G) A e i k ζ e.val.2 := by
-  funext ie
-  by_cases hie : ie = edgeRightIncident (G := G) e
-  · subst hie
-    rw [edgeInsertedRightLocalConfig_edgeIndex]
-    unfold localOfDoubled edgeRightIncident
-    have hvne : ¬ e.val.2 = e.val.1 := (edgeLeft_ne_edgeRight e).symm
-    simp [hvne]
-  · have hne : ie.val ≠ e := fun h => hie (Subtype.ext h)
-    rw [edgeInsertedRightLocalConfig_residual (G := G) A e _ ⟨ie, hie⟩]
-    unfold localOfDoubled
-    simp [hne]
-
-/-- The middle complement value of a configuration agrees with the rebuilt local
-configuration at any middle vertex. -/
-private theorem edgeComplementValue_eq_localOfDoubled (A : Tensor G d) (e : Edge G)
-    (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e)
-    (v : {v : V // v ∈ edgeMiddleVertices e}) (ie : IncidentEdge G v.val) :
-    edgeComplementValue (G := G) A e ζ v.property ie = localOfDoubled (G := G) A e i k ζ v.val ie :=
-      by
-  unfold edgeComplementValue localOfDoubled
-  have hvne : v.val ≠ e.val.1 ∧ v.val ≠ e.val.2 :=
-      (mem_edgeMiddleVertices_iff e v.val).mp v.property
-  have hie_ne : ie.val ≠ e := by
-    intro h
-    rcases ie.property with hl | hr
-    · exact hvne.1 (hl.symm.trans (congrArg (fun f : Edge G => f.val.1) h))
-    · exact hvne.2 (hr.symm.trans (congrArg (fun f : Edge G => f.val.2) h))
-  rw [dite_eq_right hie_ne]
-
 /-- Local-configuration form of the inserted-edge coefficient: a sum over all
 local configurations, with consistency deltas forcing agreement on every edge
 other than `e`, the inserted-matrix weight on the two open indices of `e`, and the
@@ -778,7 +562,6 @@ theorem edgeInsertedCoeff_eq_sum_local (A : Tensor G d) (e : Edge G)
             (ξ e.val.2 (edgeRightIncident (G := G) e)) *
           ∏ v : V, A.component v (ξ v) (σ v) := by
   classical
-  rw [edgeInsertedCoeff_eq_sum_complement]
   -- Collapse the delta product to the consistency-off-`e` filter, restrict the
   -- sum to consistent configurations, and reindex them to the doubled data.
   set F : OpenLocalConfig (G := G) A → ℂ := fun ξ =>
@@ -807,25 +590,6 @@ theorem edgeInsertedCoeff_eq_sum_local (A : Tensor G d) (e : Edge G)
   subst hξeq
   simp only [hF]
   rw [localOfDoubled_left_e (G := G) A e i k ζ, localOfDoubled_right_e (G := G) A e i k ζ]
-  rw [prod_univ_splitAtEdge e
-    (fun v => A.component v (localOfDoubled (G := G) A e i k ζ v) (σ v))]
-  rw [edgeInsertedLeftLocalConfig_eq_localOfDoubled,
-    edgeInsertedRightLocalConfig_eq_localOfDoubled]
-  have hmid :
-      (∏ v ∈ edgeMiddleVertices e,
-          A.component v (localOfDoubled (G := G) A e i k ζ v) (σ v)) =
-      ∏ v : {v : V // v ∈ edgeMiddleVertices e},
-        A.component v.val (fun ie => edgeComplementValue (G := G) A e ζ v.property ie) (σ v.val) :=
-          by
-    rw [← Finset.prod_coe_sort (edgeMiddleVertices e)
-      (fun v => A.component v (localOfDoubled (G := G) A e i k ζ v) (σ v))]
-    refine Finset.prod_congr rfl ?_
-    intro v _
-    congr 1
-    funext ie
-    exact (edgeComplementValue_eq_localOfDoubled (G := G) A e i k ζ v ie).symm
-  rw [hmid]
-  ring
 
 /-- The product over vertices of gauged local tensors, evaluated at a per-vertex
 local configuration, expands into a sum over inner local configurations with one

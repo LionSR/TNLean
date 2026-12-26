@@ -3,24 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Arbitrary.ClassWeights
-import TNLean.MPS.Examples.MultiBlock.ArbitraryCounterexamples
+module
+
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.ClassWeights
+public import TNLean.MPS.Examples.MultiBlock.ArbitraryCounterexamples
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
 
 /-!
-# Sharpness of the theorems on dependent states
+# Dependent states whose weights have no common factor
 
-Two examples.
-
-**The clause on zero states.** For `A = C ⊕ C` and `B = C ⊕ (-C)` the states
-`V_N(A) = 2 V_N(C)` and `V_N(B) = (1 + (-1) ^ N) V_N(C)` are dependent at every length, but
-`V_N(A) = γ_N V_N(B)` fails at every odd `N`. So dependent states need not be proportional, and
-dependence does not determine the factors.
-
-**No common factor.** For `A = C ⊕ 2C ⊕ D ⊕ 8D` and `B = C ⊕ 2C ⊕ 4C ⊕ D ⊕ 4D ⊕ 16D`, with `C`, `D`
+For `A = C ⊕ 2C ⊕ D ⊕ 8D` and `B = C ⊕ 2C ⊕ 4C ⊕ D ⊕ 4D ⊕ 16D`, with `C`, `D`
 irreducible and in different classes, `(1 + 2 ^ N + 4 ^ N) V_N(A) = (1 + 2 ^ N) V_N(B)` at every
 length, yet the weights do not factor through a common family: there are no multisets `U`, `U'`,
 `G₁`, `G₂` with `U G₁ = {1, 2}`, `U G₂ = {1, 8}`, `U' G₁ = {1, 2, 4}`, `U' G₂ = {1, 4, 16}`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -29,68 +27,6 @@ open Filter
 namespace MPSTensor
 
 namespace ArbitraryExamples
-
-/-! ### The clause on zero states -/
-
-/-- `A = C ⊕ C`. -/
-noncomputable def depA : MPSTensor 2 (∑ _k : Fin 2, 2) :=
-  toTensorFromBlocks (α := Fin 2) (dim := fun _ => 2) ![1, 1] fun _ => propC
-
-/-- `B = C ⊕ (-C)`. -/
-noncomputable def depB : MPSTensor 2 (∑ _k : Fin 2, 2) :=
-  toTensorFromBlocks (α := Fin 2) (dim := fun _ => 2) ![1, -1] fun _ => propC
-
-private theorem mpv_depA {N : ℕ} (σ : Fin N → Fin 2) : mpv depA σ = 2 * mpv propC σ := by
-  rw [depA, mpv_toTensorFromBlocks_eq_sum, Fin.sum_univ_two]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, one_pow, smul_eq_mul]
-  ring
-
-private theorem mpv_depB {N : ℕ} (σ : Fin N → Fin 2) :
-    mpv depB σ = (1 + (-1) ^ N) * mpv propC σ := by
-  rw [depB, mpv_toTensorFromBlocks_eq_sum, Fin.sum_univ_two]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, one_pow, smul_eq_mul]
-  ring
-
-private theorem evalWord_propC_replicate (N : ℕ) :
-    Kraus.evalWord propC (List.replicate N 0) = !![1, 2 ^ N - 1; 0, 2 ^ N] := by
-  induction N with
-  | zero =>
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp
-  | succ N ih =>
-      rw [List.replicate_succ, Kraus.evalWord_cons, ih]
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [propC, Matrix.mul_apply, Fin.sum_univ_two, pow_succ]
-      all_goals ring
-
-private theorem mpv_propC_const (N : ℕ) :
-    mpv propC (fun _ : Fin N => (0 : Fin 2)) = 1 + 2 ^ N := by
-  simp only [mpv_eq, coeff_eq, List.ofFn_const]
-  rw [evalWord_propC_replicate]
-  simp [Matrix.trace_fin_two]
-
-/-- **Example, the clause on zero states.** `V_N(A)` and `V_N(B)` are dependent at every length, but
-`V_N(A) = γ_N V_N(B)` fails at every odd `N`. -/
-theorem statesDependentAt_depA_depB_and_not_exists_of_odd :
-    (∀ N, StatesDependentAt depA depB N) ∧
-      ∀ N, Odd N → ¬ ∃ c : ℂ, ∀ σ : Fin N → Fin 2, mpv depA σ = c * mpv depB σ := by
-  constructor
-  · intro N
-    refine ⟨1 + (-1) ^ N, 2, Or.inr two_ne_zero, fun σ => ?_⟩
-    rw [mpv_depA, mpv_depB]
-    ring
-  · rintro N hodd ⟨c, hc⟩
-    have h1 := hc fun _ => 0
-    rw [mpv_depA, mpv_depB, mpv_propC_const] at h1
-    rw [hodd.neg_one_pow] at h1
-    have h2 : (1 + 2 ^ N : ℂ) = ((1 + 2 ^ N : ℕ) : ℂ) := by push_cast; rfl
-    have h3 : (1 + 2 ^ N : ℂ) ≠ 0 := by
-      rw [h2]
-      exact Nat.cast_ne_zero.2 (by positivity)
-    have h4 : (2 : ℂ) * (1 + 2 ^ N) = 0 := by
-      rw [h1]
-      ring
-    exact (mul_ne_zero two_ne_zero h3) h4
 
 /-! ### No common factor -/
 

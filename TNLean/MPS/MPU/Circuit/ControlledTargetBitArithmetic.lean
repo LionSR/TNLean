@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Operations.Mul
-import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Operations.Udiv
-import Mathlib.Init
+module
+
+public import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Operations.Mul
+public import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Operations.Udiv
+public import Mathlib.Init
+import all Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Impl.Operations.Udiv
 
 /-!
 # Boolean gate counts for fixed-width arithmetic
@@ -22,8 +25,10 @@ Source: the finite-precision arithmetic of Proposition `prop:controlled-approx`
 in `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
-open Std.Sat
-open scoped Std.Sat.AIG
+@[expose] public section
+
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 open Std.Tactic.BVDecide (BVPred)
 open Std.Tactic.BVDecide.BVExpr.bitblast
 

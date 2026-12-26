@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
-import TNLean.MPS.Transfer.Scaling
+module
+
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+import QICLean.Kraus.Transfer
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Spectral.Radius.SpectralRadius
 
 /-!
 # Cross-block orthogonality of the renormalization fixed-point isometry
@@ -40,6 +46,8 @@ idempotent operator with spectral radius `< 1` is `0`.  The diagonal lemma
 `transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective` does *not* compose across
 blocks and is not used here.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -161,6 +169,12 @@ noncomputable def directSumTensor (B : (k : Fin r) → MPSTensor d (dim k)) :
   Matrix.reindex (finSigmaFinEquiv (n := dim)) (finSigmaFinEquiv (n := dim))
     (Matrix.blockDiagonal' (fun k => B k i))
 
+/-- The unit-weight block tensor is the direct-sum tensor. -/
+theorem toTensorFromBlocks_one_eq_directSumTensor (B : (k : Fin r) → MPSTensor d (dim k)) :
+    toTensorFromBlocks (α := Fin d) (fun _ ↦ 1) B = directSumTensor B := by
+  funext i
+  simp [toTensorFromBlocks, directSumTensor]
+
 /-- The transfer map of the direct-sum tensor equals the block-diagonal transfer
 sum conjugated by the `Σ ≃ Fin` reindexing. -/
 theorem transferMap_directSumTensor_reindex
@@ -171,7 +185,7 @@ theorem transferMap_directSumTensor_reindex
       Matrix.reindex (finSigmaFinEquiv (n := dim)) (finSigmaFinEquiv (n := dim))
         (blockTransferSum B Y) := by
   classical
-  set e := finSigmaFinEquiv (m := r) (n := dim) with he
+  set e := finSigmaFinEquiv (m := r) (n := dim)
   rw [Kraus.transferMap_apply, blockTransferSum]
   simp only [Matrix.reindex_apply]
   rw [Matrix.submatrix_sum]
@@ -460,7 +474,7 @@ private lemma mixedMapLM_eq_zero_of_isIdempotentElem
 left-canonical blocks of equal bond dimension that are not gauge-phase
 equivalent, the rectangular mixed transfer spectral radius is `< 1`. -/
 private lemma mixedTransferSpectralRadius₂_lt_one_of_dim_eq
-    [NeZero D₁] [NeZero D₂]
+    [NeZero D₂]
     (A : MPSTensor d D₁) (B : MPSTensor d D₂)
     (hA_irr : Kraus.IsIrreducibleFamily A) (hB_irr : Kraus.IsIrreducibleFamily B)
     (hA_left : ∑ i : Fin d, (A i)ᴴ * A i = 1)
@@ -493,7 +507,7 @@ This is the $\delta_{j,j'}$ (cross-block) content of the isometry condition
 at arXiv:1606.00608, line 551, used toward the local-orthogonality conclusion
 at line 584.
 
-The load-bearing hypothesis is whole-tensor RFP of the direct sum (the source's
+The hypothesis is whole-tensor RFP of the direct sum (the source's
 "`A` in CF is RFP"), strictly stronger than per-block RFP.  The diagonal
 `j = j'` case is `IsIsometryCanonicalForm`. -/
 theorem isBNTLocallyOrthogonal_of_isTransferIdempotent_directSum
@@ -514,43 +528,6 @@ theorem isBNTLocallyOrthogonal_of_isTransferIdempotent_directSum
     · exact mixedTransferSpectralRadius₂_lt_one_of_dim_ne_of_irreducible_TP (B j) (B j')
         (hirr j) (hirr j') (hleft j) (hleft j') hdim
   exact mixedMapLM_eq_zero_of_isIdempotentElem (B j) (B j') hidem hsr
-
-/-- **Canonical direct-sum RFP tensors have positive-gap BNT zero correlation
-length.**
-
-Let `B` be a basis of normal tensors consisting of nonzero-dimensional,
-irreducible, left-canonical, pairwise gauge-phase-distinct blocks.  If its
-direct-sum tensor has idempotent transfer map, then it has positive-gap
-physical CID and, for all distinct BNT components $j \ne j'$,
-\[
-  \mathcal E_{j,j'}=0.
-\]
-
-This is the positive-gap part of the forward implication at
-arXiv:1606.00608, lines 498--502 and 1248--1250, for the explicit unweighted
-direct-sum representative. The physical CID part follows from
-$\mathcal E_A^n=\mathcal E_A$ for $n\geq 1$ in the two-observable transfer
-formula at lines 490--496; the local-orthogonality part is
-`isBNTLocallyOrthogonal_of_isTransferIdempotent_directSum`.
-
-**Scope restriction (positive gaps and explicit direct sum):** the source CID
-definition includes adjacent regions, whereas the predicate below assumes both
-complementary gaps are positive.  The source also allows scalar multiplicities
-and a possible bond gauge.  Both restrictions are recorded in
-`docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
-theorem isPositiveGapBNTZCL_of_isTransferIdempotent_directSum
-    (B : (k : Fin r) → MPSTensor d (dim k))
-    [∀ k, NeZero (dim k)]
-    (hBNT : IsBasisOfNormalTensors (directSumTensor B)
-      (fun k => ⟨dim k, B k⟩))
-    (hirr : ∀ k, Kraus.IsIrreducibleFamily (B k))
-    (hleft : ∀ k, ∑ i : Fin d, (B k i)ᴴ * B k i = 1)
-    (hdist : ∀ j k : Fin r, j ≠ k → ∀ h : dim j = dim k,
-      ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) (B j)) (B k))
-    (hRFP : IsTransferIdempotent (directSumTensor B)) :
-    IsPositiveGapBNTZCL (directSumTensor B) B := by
-  refine ⟨hBNT, isPositiveGapPhysicalCID_of_isTransferIdempotent (directSumTensor B) hRFP, ?_⟩
-  exact isBNTLocallyOrthogonal_of_isTransferIdempotent_directSum B hirr hleft hdist hRFP
 
 end Main
 

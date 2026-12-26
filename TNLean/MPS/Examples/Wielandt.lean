@@ -3,11 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Wielandt.CyclicIndex
-import TNLean.MPS.Examples.Wielandt.CyclicMatrix
-import TNLean.MPS.Examples.Wielandt.CyclicObstruction
-import TNLean.MPS.Examples.Wielandt.CyclicSpanning
-import TNLean.MPS.Examples.Wielandt.PauliWielandt
+module
+
+public import TNLean.MPS.Examples.Wielandt.CyclicIndex
+public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
+public import TNLean.MPS.Examples.Wielandt.CyclicObstruction
+public import TNLean.MPS.Examples.Wielandt.CyclicSpanning
+public import TNLean.MPS.Examples.Wielandt.GenericInjectivityLength
+public import TNLean.MPS.Examples.Wielandt.GenericInjectivityTwoLetters
+public import TNLean.MPS.Examples.Wielandt.GenericNormal
+public import TNLean.MPS.Examples.Wielandt.PauliWielandt
 
 /-!
 # Quantum Wielandt examples
@@ -27,6 +32,6 @@ index two.
   letter, companion library): fullness before length `D(D-1)` would persist to the predecessor
   length, which the two-entry obstruction excludes; arXiv:0909.5347, Theorem 1 case (2), and
   Wolf, Theorem 6.9.
-* `Kraus.pow_mem_wordSpan'` and `Submodule.eq_top_of_forall_single_mem` (companion library): the
+* `Kraus.pow_mem_wordSpan` and `Submodule.eq_top_of_forall_single_mem` (companion library): the
   full word span at length `D(D-1)` from powers of the shift and every matrix unit.
 -/

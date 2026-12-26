@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Gate.UniformSuccessAttenuation
-import QICLean.Circuit.Gate.UniformPostselection
-import QICLean.Circuit.Gate.ExactAmplificationBudget
-import Mathlib.Tactic.Linarith
+module
+
+public import QICLean.Circuit.Gate.UniformSuccessAttenuation
+public import QICLean.Circuit.Gate.UniformPostselection
+public import QICLean.Circuit.Gate.ExactAmplificationBudget
 
 /-!
 # Exact merging at inverse-integer success amplitude
@@ -24,6 +25,8 @@ feasibility are derived, rather than assumed. Source: Section 5 of
 the finite-dimensional merging operation; the complete recursive circuit
 and its gate bound are separate assertions.
 -/
+
+@[expose] public section
 
 open QuantumCircuit
 

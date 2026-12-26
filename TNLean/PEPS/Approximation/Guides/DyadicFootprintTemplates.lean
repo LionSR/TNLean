@@ -3,17 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
-import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
+public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
+import Mathlib.Analysis.Normed.Module.Basic
 
 /-!
 # Templates of the guides near a mark
 
 The patch ratio `ν` of the point covers must not depend on the scale, the block, its labels, the
 guide or the mark. The source argues that in units of `t` the old and new guides near a mark come
-from a finite family of ray patterns, with or without the square clearing, so that the
-compactness observation gives one ratio for all of them. This file proves this for the unmodified
-guides of a large-scale repainting and their point treatments:
+from a finite family of ray patterns, with or without the square clearing, so that one ratio serves
+all of them. This file proves the reduction to finitely many patterns for the unmodified guides of a
+large-scale repainting and their point treatments:
 
 * scaling a repainting of a block of side `n` to the block `(0, 0)` of side one carries every
   unmodified guide to an unmodified guide composed with the scaling;
@@ -27,18 +30,13 @@ guides of a large-scale repainting and their point treatments:
   finitely many unmodified guides of a reference repainting labelled by the `3 × 3` window of
   blocks, about one of four corners, scaled from `t` to `1/32`, with one of finitely many
   homogenizing labels and label-equality types;
-* with `exists_footprintRatio`, one ratio `ν > 0` gives the two-owner condition at footprint
-  radius `ν t` near every corner of the repainted block, for every unmodified guide, point-treated
-  or not, at every scale;
 * homogenizing on the treated squares about several corners at once does not change a guide near
-  any one of them, so the same ratio serves the simultaneous point treatment of an operation.
+  any one of them, so a ratio that serves one point treatment serves the simultaneous point
+  treatment of an operation.
 
 The unmodified guides are those of `RepaintingBaseline.IsUnmodifiedGuide`, which include the
-auxiliary guide after the lens exchange. The same ratios for the source's guides sampled after a
-small displacement are in `TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints`.
-
-The direct repaintings and the resizings, whose guides are block guides in units of `n`, are in
-`TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints`.
+auxiliary guide after the lens exchange. The footprint ratios for the source's guides sampled
+after a small displacement are in `TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints`.
 
 Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
@@ -48,6 +46,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   (lines 301–302), the point treatment (lines 330–338), the compactness observation and its
   uniformity (lines 447–479), and the point covers (lines 481–505).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 
@@ -142,21 +142,6 @@ theorem bandUpdate_comp {ι κ : Type*} (σ : ι → κ) (n : ℝ) (e : SquareEd
 section Words
 
 variable {ι κ : Type*} (σ : ι → κ) (A B C : ι)
-
-/-- Relabelling carries main words to main words of the relabelled labels. -/
-theorem comp_mainWords {W : ℝ → ι} (hW : W ∈ mainWords A B C) :
-    σ ∘ W ∈ mainWords (σ A) (σ B) (σ C) := by
-  simp only [mainWords, mem_insert_iff, mem_singleton_iff] at hW ⊢
-  rcases hW with rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp [edgeStartWord, mainWordOne, mainWordTwo, mainWordThree, mainWordFour, mainWordFive,
-      comp_bandWord]
-
-/-- Relabelling carries auxiliary words to auxiliary words of the relabelled labels. -/
-theorem comp_auxWords {W : ℝ → ι} (hW : W ∈ auxWords A B C) :
-    σ ∘ W ∈ auxWords (σ A) (σ B) (σ C) := by
-  simp only [auxWords, mem_insert_iff, mem_singleton_iff] at hW ⊢
-  rcases hW with rfl | rfl | rfl | rfl | rfl <;>
-    simp [auxWordOne, auxWordTwo, auxWord, auxWordExchanged, comp_bandWord]
 
 /-- Every main word of relabelled labels is the relabelling of a main word. -/
 theorem exists_mainWords_comp {W' : ℝ → κ} (hW : W' ∈ mainWords (σ A) (σ B) (σ C)) :
@@ -824,40 +809,6 @@ end Instantiation
 
 universe u
 
-/-- **One footprint ratio for the point treatment at every scale.** Fix `ε₀ > 0`. There is a ratio
-`ν > 0` such that for every repainting of a block of side `n`, every scale `t` with `8 t < n`,
-every unmodified guide, every corner `v` of the block and every homogenizing label among the final
-label and the labels of the `3 × 3` window of blocks around and including the repainted one (or
-none), the guide point-treated
-on the open square of radius `t` about `v` has the two-owner condition with working set the closed
-square of radius `2 t` about `v`, holes at its true vertices within `3 t` of `v`, inner radius
-`ε₀ t` and footprint radius `ν t`. For `ε₀ ≤ 1` holes centered farther than `3 t` from `v` do not
-meet the working set. So the patch ratio `ν` near a mark does not depend on the scale, the block,
-its labels, the guide or the mark.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:464–479, 481–505`. -/
-theorem exists_pointTreatment_footprintRatio {ε₀ : ℝ} (hε : 0 < ε₀) :
-    ∃ ν > 0, ∀ {ι : Type u} {n t : ℝ} (hn : 0 < n), 0 < t → 8 * t < n →
-      ∀ {lab : ℤ × ℤ → ι} {S : ℤ × ℤ} {B : ι} {g : ℝ × ℝ → ι},
-      (blockBaseline hn lab S B).IsUnmodifiedGuide g → ∀ {Q : ℤ × ℤ}, IsBlockCornerOf S Q →
-      ∀ P : Option ι, (∀ x ∈ P, x = B ∨ ∃ R ∈ blockWindow 1, x = lab (R + S)) →
-      HasTwoOwnerFootprints (pointTreated (blockCorner n Q) t P (shiftGuide (blockCorner n S) g))
-        (closedBall (blockCorner n Q) (2 * t))
-        {c | c ∈ closedBall (blockCorner n Q) (3 * t) ∧
-          IsTrueVertex (pointTreated (blockCorner n Q) t P (shiftGuide (blockCorner n S) g)) c}
-        (ε₀ * t) (ν * t) := by
-  obtain ⟨ν, hν, H⟩ := exists_footprintRatio.{0, 0, u} (I := TemplateIndex) (g := footprintTemplate)
-    (fun _ => Set.toFinite _) (W := fun _ => closedBall 0 2) (fun _ => isCompact_closedBall 0 2)
-    (H := fun i => {u | u ∈ closedBall (0 : ℝ × ℝ) 3 ∧ IsTrueVertex (footprintTemplate i) u})
-    (r₀ := ε₀) (r₁ := ε₀) (fun _ c hc htv =>
-      ⟨c, ⟨closedBall_subset_closedBall (by norm_num) hc, htv⟩, mem_ball_self hε⟩)
-  refine ⟨ν, hν, fun {ι n t} hn ht htn {lab S B g} hg {Q} hQ P hP => ?_⟩
-  obtain ⟨i, hinj, heq⟩ := exists_template_injOn hn hg hQ ht htn P hP
-  have key := HasTwoOwnerFootprints.of_template (ρ₁ := 2) (ρ₂ := 3) (ρ₃ := 4) hinj ht
-    (by norm_num) (by norm_num) (fun q hq => heq q (by rwa [mul_comm] at hq))
-    (H i _ (blockCorner n Q) ht ε₀ ⟨le_rfl, le_rfl⟩)
-  rwa [mul_comm t 2, mul_comm t 3, mul_comm t ε₀] at key
-
 /-- **Simultaneous treatment near one corner.** For `8 t < n`, homogenizing on the open squares of
 radius `t` about all the grid corners of a finite set `M` agrees, on the open square of radius
 `4 t` about one of them, with homogenizing on its square alone: the other treated squares are
@@ -883,46 +834,5 @@ theorem homogenize_iUnion_eq_of_mem_ball {ι : Type*} {n t : ℝ} (hn : 0 < n) (
   by_cases h : q ∈ ball (blockCorner n Q) t
   · rw [homogenize_of_mem h, homogenize_of_mem (key.2 h)]
   · rw [homogenize_of_notMem h, homogenize_of_notMem fun h' => h (key.1 h')]
-
-/-- **One footprint ratio for the simultaneous point treatment.** With one ratio `ν > 0`, for every
-repainting of a block of side `n`, every scale `t` with `8 t < n`, every unmodified guide, every
-finite set `M` of grid corners and every homogenizing label as in
-`exists_pointTreatment_footprintRatio`, the guide homogenized on the open squares of radius `t`
-about all corners of `M` has, about each corner of `M` that is a corner of the block, the two-owner
-condition with working set the closed square of radius `2 t`, holes at its true vertices within
-`3 t`, inner radius `ε₀ t` and footprint radius `ν t`.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:330–333, 464–479, 481–505`. -/
-theorem exists_pointTreatment_footprintRatio_iUnion {ε₀ : ℝ} (hε : 0 < ε₀) :
-    ∃ ν > 0, ∀ {ι : Type u} {n t : ℝ} (hn : 0 < n), 0 < t → 8 * t < n →
-      ∀ {lab : ℤ × ℤ → ι} {S : ℤ × ℤ} {B : ι} {g : ℝ × ℝ → ι},
-      (blockBaseline hn lab S B).IsUnmodifiedGuide g → ∀ (M : Finset (ℤ × ℤ)) {Q : ℤ × ℤ},
-      Q ∈ M → IsBlockCornerOf S Q → ∀ P : ι, (P = B ∨ ∃ R ∈ blockWindow 1, P = lab (R + S)) →
-      HasTwoOwnerFootprints
-        (homogenize (⋃ Q' ∈ M, ball (blockCorner n Q') t) P (shiftGuide (blockCorner n S) g))
-        (closedBall (blockCorner n Q) (2 * t))
-        {c | c ∈ closedBall (blockCorner n Q) (3 * t) ∧ IsTrueVertex
-          (homogenize (⋃ Q' ∈ M, ball (blockCorner n Q') t) P (shiftGuide (blockCorner n S) g)) c}
-        (ε₀ * t) (ν * t) := by
-  obtain ⟨ν, hν, H⟩ := exists_pointTreatment_footprintRatio.{u} hε
-  refine ⟨ν, hν, fun {ι n t} hn ht htn {lab S B g} hg M {Q} hQM hQ P hP => ?_⟩
-  set f := homogenize (⋃ Q' ∈ M, ball (blockCorner n Q') t) P (shiftGuide (blockCorner n S) g)
-  set f₁ := pointTreated (blockCorner n Q) t (some P) (shiftGuide (blockCorner n S) g)
-  have heq (q : ℝ × ℝ) (hq : q ∈ ball (blockCorner n Q) (4 * t)) : f q = f₁ q :=
-    homogenize_iUnion_eq_of_mem_ball hn htn M hQM P _ hq
-  have hH := H hn ht htn hg hQ (some P) fun x hx => by
-    rw [Option.mem_def, Option.some_inj] at hx
-    exact hx ▸ hP
-  have hTV : {c | c ∈ closedBall (blockCorner n Q) (3 * t) ∧ IsTrueVertex f₁ c} =
-      {c | c ∈ closedBall (blockCorner n Q) (3 * t) ∧ IsTrueVertex f c} := by
-    ext c
-    refine and_congr_right fun hc => ?_
-    have hc4 : c ∈ ball (blockCorner n Q) (4 * t) := closedBall_subset_ball (by linarith) hc
-    have hloc : f₁ =ᶠ[𝓝 c] f := by
-      filter_upwards [isOpen_ball.mem_nhds hc4] with q hq
-      exact (heq q hq).symm
-    exact isTrueVertex_congr (incidentLabels_congr hloc)
-  rw [hTV] at hH
-  exact hH.congr fun q hq => (heq q (closedBall_subset_ball (by linarith) hq)).symm
 
 end TNLean.PEPS.Approximation

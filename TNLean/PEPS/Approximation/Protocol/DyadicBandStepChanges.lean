@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedFrameDescriptions
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrames
 import TNLean.PEPS.Approximation.Protocol.DyadicBulkFrames
 
 /-!
@@ -17,8 +21,10 @@ guides before and after it, conditional on Proposition 3.4 through `IsAngularSca
 
 * `BandOperation.treated_mem` : near the closed changed region the two treated guides take only
   the surrounding label and the inserted label, and the surrounding guide is `P∘`;
+* `treatedFrame_birth_and_death` : the frames before and after a birth, and the circuits in both
+  directions;
 * `bandBirth_hasFrameChange` : a birth;
-* `bandDeath_hasFrameChange` : a death.
+* `bandDeath_hasFrameChange` : a death, which is a birth read backwards.
 
 ## References
 
@@ -27,6 +33,8 @@ guides before and after it, conditional on Proposition 3.4 through `IsAngularSca
   point treatment and the bulk operations (lines 328–387 and 440–445); Lemma 6.5 `lem:birth`,
   `05-frames.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)
@@ -200,6 +208,110 @@ theorem BandOperation.treated_frame_facts {op : BandOperation GuideLabel} {Q : G
     have := dist_le_of_mem_closedEdgeBand (by norm_num) (by norm_num) (hsub p hp) (hsub p' hp')
     rwa [dist_sub_right] at this
 
+/-- **The treated frames before and after a birth.** In the setting of `bandBirth_hasFrameChange`,
+the treated frame after the birth is the treated frame `F` before it with a set `T` of sites given
+to the party of `Q`. An allowed word with at most one pair source passes from `F` to the changed
+frame, and an allowed monomial with at most one gate, a pair effect, passes back, each with error
+`L⁻³⁰`.
+
+Polynomial-PEPS manuscript, `06-geometry.tex`, lines 183–221, 328–387 and 440–445. -/
+theorem treatedFrame_birth_and_death (hD : IsAngularScale q G a A₀ m₀ 60 D L₀') (hLL : L₀' ≤ L)
+    (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hm₀ : 2 ≤ m₀) (hA₀ : 1 ≤ A₀)
+    (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hk2 : 2 ^ k < 2 * L)
+    (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
+    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ))
+    (done : Set (ℤ × ℤ)) {op : BandOperation GuideLabel} {Q : GuideLabel} (hop : op.InsertsOne Q)
+    (hbirth : op.surrounding = op.before) (e : SquareEdge) {g₀ : ℝ × ℝ → GuideLabel}
+    (hgb : (blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
+      (protocolLevelLabels k R.val.1 done) R.val.index
+      (newParty Sum.inl R.val.1 R.val.index)).IsUnmodifiedGuide
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.before g₀))
+    (hga : (blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
+      (protocolLevelLabels k R.val.1 done) R.val.index
+      (newParty Sum.inl R.val.1 R.val.index)).IsUnmodifiedGuide
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.after g₀)) :
+    ∃ (F : Frame (cellCenterPos L) q (ProtocolParty k)) (T : Finset (SquareLatticeVertex L L)),
+      treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
+        (e.endpointBlocks R.val.index) op.label
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.before g₀) = F ∧
+      treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
+        (e.endpointBlocks R.val.index) op.label
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.after g₀) =
+          F.changeOwner T (labelParty R Q) ∧
+      (∃ w : Word F.system (F.changeOwner T (labelParty R Q)).system,
+        w.IsAllowed ∧ w.UsesOnly {labelParty R op.label, labelParty R Q} ∧ w.sourceCount ≤ 1 ∧
+        ‖Matrix.toEuclideanLin w.op (F.regRef Ω) - (F.changeOwner T (labelParty R Q)).regRef Ω‖ ≤
+          (L : ℝ) ^ (-30 : ℤ)) ∧
+      ∃ M : PartyCircuit (ChainGate (P := ProtocolParty k))
+          (F.changeOwner T (labelParty R Q)).system F.system,
+        M.IsAllowed chainEv ChainGate.IsAllowed ∧
+        M.UsesOnly {labelParty R op.label, labelParty R Q} ∧
+        M.ForallGate (fun _ _ _ g ↦ Sum.isRight g) ∧ M.numGates ≤ 1 ∧
+        ‖Matrix.toEuclideanLin (M.op chainEv) ((F.changeOwner T (labelParty R Q)).regRef Ω) -
+          F.regRef Ω‖ ≤ (L : ℝ) ^ (-30 : ℤ) := by
+  have hr := hc.treatedRadius_bounds hL
+  classical
+  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ)
+  set t := D * Real.log L with ht_def
+  set d := blockCorner n R.val.index with hd_def
+  have hn : 0 < n := by positivity
+  have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)
+  have ht : 0 < t := mul_pos hc.D_pos hℓ
+  have htn : t ≤ n := by nlinarith only [hc.twenty_le_K₀, hc, hlarge, hn, ht]
+  have hε2 : 2 * ε₀ ≤ angularConstant / 2 := by
+    have := hc.ε₀_small; have := hc.ε₀_pos; nlinarith [angularConstant_pos]
+  obtain ⟨hfb, hmb, hdb, hFb⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done hgb
+    (e.endpointBlocks R.val.index) op.label
+  obtain ⟨hfa, hma, hda, hFa⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done hga
+    (e.endpointBlocks R.val.index) op.label
+  rw [homogenize_endpointBlocks] at hfb hfa
+  set fb := treatedGuide R.val.1 R.val.index t (e.endpointBlocks R.val.index) op.label
+    (bandUpdate n e op.before g₀)
+  set fa := treatedGuide R.val.1 R.val.index t (e.endpointBlocks R.val.index) op.label
+    (bandUpdate n e op.after g₀)
+  obtain ⟨hV, hinc, hTfar, hTdiam⟩ := op.treated_frame_facts (ε₀ := ε₀) hop ht htn
+    (by linarith [angularConstant_pos]) e g₀ d hfb hfa
+  have hfs : IsDisplacedReading fb (shiftGuide d (homogenize (edgeTreated n e t) op.label
+      (bandUpdate n e op.surrounding g₀))) ((1 : ℝ), (1 : ℝ)) := by rw [hbirth]; exact hfb
+  have hkey : ∀ p, fb p ≠ fa p → fb p = op.label ∧ fa p = Q := fun p hp => by
+    obtain ⟨h1, -, h3⟩ := op.readings_of_ne hop ht htn e g₀ d hfb hfa hfs hp
+    refine ⟨h1, ?_⟩
+    rcases h3 with h3 | h3
+    · exact absurd (h1.trans h3.symm) hp
+    · exact h3
+  set Vb := treatedVertices k R.val.1 t (e.endpointBlocks R.val.index) fb
+  set Va := treatedVertices k R.val.1 t (e.endpointBlocks R.val.index) fa
+  have hVV : Va = Vb := Finset.ext fun z => by rw [hma, hmb, hV]
+  set T : Finset (SquareLatticeVertex L L) :=
+    Finset.univ.filter fun x => fb (cellCenterPos L x) ≠ fa (cellCenterPos L x)
+  have hT : ∀ x ∈ T, fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := fun x hx =>
+    (Finset.mem_filter.1 hx).2
+  have hafter : guideFrame (cellCenterPos L) q fa (labelParty R) guidePlaceholder rank Va
+      (suppliedPatch P _ hr) hda =
+      (guideFrame (cellCenterPos L) q fb (labelParty R) guidePlaceholder rank Vb
+        (suppliedPatch P _ hr) hdb).changeOwner T (labelParty R Q) :=
+    guideFrame_eq_changeOwner_of_ne (fun x => by simp only [ne_eq, Finset.mem_filter,
+        Finset.mem_univ, true_and, T]) hVV (fun x hx => (hkey _ hx).2)
+      fun z hz => (hinc z ((hmb z).1 hz)).symm
+  rw [hFb, hFa, hafter]
+  with_reducible_and_instances
+    have hstep := band_step_guideFrame (L := L) (hole := suppliedPatch P _ hr)
+      (V := Vb) (hV := hdb) (own := labelParty R) (ph := guidePlaceholder) (rank := rank)
+      hD hLL hΩ hΩ₁ (fun v => cellCenterPos_eq_sitePosition_add v) hm₀ hc.a_le op e g₀ d
+      ((1 : ℝ), (1 : ℝ)) ht.le htn
+      (le_mul_of_one_le_left (by positivity) hA₀ |>.trans' (R.side_le hk2))
+      hε2 hfs hfb hfa (fun z hz => (hmb z).1 hz)
+      (fun z _ => ⟨suppliedPatch_center P hr z, by simp [ht_def]⟩) (T := T) (Q := labelParty R Q)
+      (fun x hx => by rw [(hkey _ (hT x hx)).1])
+      (disjoint_outerHoles_guideFrame (g := fb) (V := Vb) (hV := hdb)
+        (T := T) fun z hz x hx => by
+        simpa only [suppliedPatch_center, suppliedPatch_scale, mul_assoc] using
+          hTfar z ((hmb z).1 hz) _ (hT x hx))
+      (fun x hx y hy => (hTdiam _ _ (hT x hx) (hT y hy)).trans
+        (le_mul_of_one_le_left hn.le hA₀))
+      hT
+  exact ⟨_, T, rfl, rfl, hstep⟩
+
 /-- **A birth along an edge as a change of a treated sheet, conditional on Proposition 3.4.** Assume
 `q ≥ 1`, a unit state of the family `G`, and the angular-scale hypothesis with `m₀ ≥ 2`,
 `A₀ ≥ 1`, `L ≥ max 2 L₀′` and `2 ^ k < 2 * L`. Fix an adaptive patch supply of exponent `60`,
@@ -242,69 +354,11 @@ theorem bandBirth_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
       (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
         (e.endpointBlocks R.val.index) op.label
         (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.after g₀)) S r K rs ((L : ℝ) ^ (-30 : ℤ)) := by
-  have hr := hc.treatedRadius_bounds hL
   classical
-  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ)
-  set t := D * Real.log L with ht_def
-  set d := blockCorner n R.val.index with hd_def
-  have hn : 0 < n := by positivity
-  have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)
-  have ht : 0 < t := mul_pos hc.D_pos hℓ
-  have htn : t ≤ n := by nlinarith only [hc.twenty_le_K₀, hc, hlarge, hn, ht]
-  have hε2 : 2 * ε₀ ≤ angularConstant / 2 := by
-    have := hc.ε₀_small; have := hc.ε₀_pos; nlinarith [angularConstant_pos]
-  obtain ⟨hfb, hmb, hdb, hFb⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done hgb
-    (e.endpointBlocks R.val.index) op.label
-  obtain ⟨hfa, hma, hda, hFa⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done hga
-    (e.endpointBlocks R.val.index) op.label
-  rw [homogenize_endpointBlocks] at hfb hfa
-  set fb := treatedGuide R.val.1 R.val.index t (e.endpointBlocks R.val.index) op.label
-    (bandUpdate n e op.before g₀)
-  set fa := treatedGuide R.val.1 R.val.index t (e.endpointBlocks R.val.index) op.label
-    (bandUpdate n e op.after g₀)
-  obtain ⟨hV, hinc, hTfar, hTdiam⟩ := op.treated_frame_facts (ε₀ := ε₀) hop ht htn
-    (by linarith [angularConstant_pos]) e g₀ d hfb hfa
-  have hfs : IsDisplacedReading fb (shiftGuide d (homogenize (edgeTreated n e t) op.label
-      (bandUpdate n e op.surrounding g₀))) ((1 : ℝ), (1 : ℝ)) := by rw [hbirth]; exact hfb
-  have hkey : ∀ p, fb p ≠ fa p → fb p = op.label ∧ fa p = Q := fun p hp => by
-    obtain ⟨h1, -, h3⟩ := op.readings_of_ne hop ht htn e g₀ d hfb hfa hfs hp
-    refine ⟨h1, ?_⟩
-    rcases h3 with h3 | h3
-    · exact absurd (h1.trans h3.symm) hp
-    · exact h3
-  set Vb := treatedVertices k R.val.1 t (e.endpointBlocks R.val.index) fb
-  set Va := treatedVertices k R.val.1 t (e.endpointBlocks R.val.index) fa
-  have hVV : Va = Vb := Finset.ext fun z => by rw [hma, hmb, hV]
-  set T : Finset (SquareLatticeVertex L L) :=
-    Finset.univ.filter fun x => fb (cellCenterPos L x) ≠ fa (cellCenterPos L x)
-  have hafter : guideFrame (cellCenterPos L) q fa (labelParty R) guidePlaceholder rank Va
-      (suppliedPatch P _ hr) hda =
-      (guideFrame (cellCenterPos L) q fb (labelParty R) guidePlaceholder rank Vb
-        (suppliedPatch P _ hr) hdb).changeOwner T (labelParty R Q) :=
-    guideFrame_eq_changeOwner_of_ne (fun x => by simp only [ne_eq, Finset.mem_filter,
-        Finset.mem_univ, true_and, T]) hVV (fun x hx => (hkey _ hx).2)
-      fun z hz => (hinc z ((hmb z).1 hz)).symm
-  rw [hFb, hFa, hafter]
-  obtain ⟨w, hw, hu, hs, herr⟩ := bandBirth_step_guideFrame (L := L) (hole := suppliedPatch P _ hr)
-    (V := Vb) (hV := hdb) (own := labelParty R) (ph := guidePlaceholder) (rank := rank)
-    hD hLL hΩ hΩ₁ (fun v => cellCenterPos_eq_sitePosition_add v) hm₀ hc.a_le op e g₀ d
-    ((1 : ℝ), (1 : ℝ)) ht.le htn
-    (le_mul_of_one_le_left (by positivity) hA₀ |>.trans' (R.side_le hk2))
-    hε2 hfs hfb hfa (fun z hz => (hmb z).1 hz)
-    (fun z _ => ⟨suppliedPatch_center P hr z, by simp [ht_def]⟩) (T := T) (Q := labelParty R Q)
-    (fun x hx => by
-      have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
-      rw [(hkey _ hx').1])
-    (disjoint_outerHoles_guideFrame (g := fb) (V := Vb) (hV := hdb)
-      (T := T) fun z hz x hx => by
-      have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
-      simpa only [suppliedPatch_center, suppliedPatch_scale, mul_assoc] using
-        hTfar z ((hmb z).1 hz) _ hx')
-    (fun x hx y hy => by
-      have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
-      have hy' : fb (cellCenterPos L y) ≠ fa (cellCenterPos L y) := by simpa [T] using hy
-      exact (hTdiam _ _ hx' hy').trans (le_mul_of_one_le_left hn.le hA₀))
-    (fun x hx => by simpa [T] using hx)
+  obtain ⟨F, T, hF, hF', ⟨w, hw, hu, hs, herr⟩, -⟩ := treatedFrame_birth_and_death hD hLL hΩ hΩ₁
+      hm₀ hA₀ hc hL hk2 P
+    rank R hlarge done hop hbirth e hgb hga
+  rw [hF, hF']
   refine ⟨w.toOriginalCircuit hw, (Word.isBoundedChange_toOriginalCircuit hw hu hs hK
     (by exact herr)).mono ?_ le_rfl le_rfl le_rfl,
     w.isSourceBounded_toOriginalCircuit_of_one_le hw hrs⟩
@@ -353,72 +407,13 @@ theorem bandDeath_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
       (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
         (e.endpointBlocks R.val.index) op.label
         (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.after g₀)) S r K rs ((L : ℝ) ^ (-30 : ℤ)) := by
-  have hr := hc.treatedRadius_bounds hL
   classical
-  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ)
-  set t := D * Real.log L with ht_def
-  set d := blockCorner n R.val.index with hd_def
-  have hn : 0 < n := by positivity
-  have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)
-  have ht : 0 < t := mul_pos hc.D_pos hℓ
-  have htn : t ≤ n := by nlinarith only [hc.twenty_le_K₀, hc, hlarge, hn, ht]
-  have hε2 : 2 * ε₀ ≤ angularConstant / 2 := by
-    have := hc.ε₀_small; have := hc.ε₀_pos; nlinarith [angularConstant_pos]
-  obtain ⟨hfb, hmb, hdb, hFb⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done hgb
-    (e.endpointBlocks R.val.index) op.label
-  obtain ⟨hfa, hma, hda, hFa⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done hga
-    (e.endpointBlocks R.val.index) op.label
-  rw [homogenize_endpointBlocks] at hfb hfa
-  set fb := treatedGuide R.val.1 R.val.index t (e.endpointBlocks R.val.index) op.label
-    (bandUpdate n e op.before g₀)
-  set fa := treatedGuide R.val.1 R.val.index t (e.endpointBlocks R.val.index) op.label
-    (bandUpdate n e op.after g₀)
-  obtain ⟨hV, hinc, hTfar, hTdiam⟩ := op.treated_frame_facts (ε₀ := ε₀) hop ht htn
-    (by linarith [angularConstant_pos]) e g₀ d hfb hfa
-  have hfs : IsDisplacedReading fa (shiftGuide d (homogenize (edgeTreated n e t) op.label
-      (bandUpdate n e op.surrounding g₀))) ((1 : ℝ), (1 : ℝ)) := by rw [hdeath]; exact hfa
-  have hkey : ∀ p, fb p ≠ fa p → fa p = op.label ∧ fb p = Q := fun p hp => by
-    obtain ⟨h1, h2, -⟩ := op.readings_of_ne hop ht htn e g₀ d hfb hfa hfs hp
-    refine ⟨h1, ?_⟩
-    rcases h2 with h2 | h2
-    · exact absurd (h2.trans h1.symm) hp
-    · exact h2
-  set Vb := treatedVertices k R.val.1 t (e.endpointBlocks R.val.index) fb
-  set Va := treatedVertices k R.val.1 t (e.endpointBlocks R.val.index) fa
-  have hVV : Vb = Va := Finset.ext fun z => by rw [hma, hmb, hV]
-  set T : Finset (SquareLatticeVertex L L) :=
-    Finset.univ.filter fun x => fb (cellCenterPos L x) ≠ fa (cellCenterPos L x)
-  have hbefore : guideFrame (cellCenterPos L) q fb (labelParty R) guidePlaceholder rank Vb
-      (suppliedPatch P _ hr) hdb =
-      (guideFrame (cellCenterPos L) q fa (labelParty R) guidePlaceholder rank Va
-        (suppliedPatch P _ hr) hda).changeOwner T (labelParty R Q) :=
-    guideFrame_eq_changeOwner_of_ne (fun x => by
-        rw [Finset.mem_filter]
-        exact (and_iff_right (Finset.mem_univ x)).trans ne_comm) hVV
-      (fun x hx => (hkey _ (Ne.symm hx)).2) fun z hz => hinc z ((hV z).2 ((hma z).1 hz))
-  rw [hFb, hFa, hbefore]
-  with_reducible_and_instances
-    obtain ⟨M, hM, hu, -, hn, herr⟩ := bandDeath_step_guideFrame (L := L)
-      (hole := suppliedPatch P _ hr)
-      (V := Va) (hV := hda) (own := labelParty R) (ph := guidePlaceholder) (rank := rank)
-      hD hLL hΩ hΩ₁ (fun v => cellCenterPos_eq_sitePosition_add v) hm₀ hc.a_le op e g₀ d
-      ((1 : ℝ), (1 : ℝ)) ht.le htn
-      (le_mul_of_one_le_left (by positivity) hA₀ |>.trans' (R.side_le hk2))
-      hε2 hfs hfb hfa (fun z hz => (hma z).1 hz)
-      (fun z _ => ⟨suppliedPatch_center P hr z, by simp [ht_def]⟩) (T := T) (Q := labelParty R Q)
-      (fun x hx => by
-        have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
-        rw [(hkey _ hx').1])
-      (disjoint_outerHoles_guideFrame (g := fa) (V := Va) (hV := hda)
-        (T := T) fun z hz x hx => by
-        have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
-        simpa only [suppliedPatch_center, suppliedPatch_scale, mul_assoc] using
-          hTfar z ((hV z).2 ((hma z).1 hz)) _ hx')
-      (fun x hx y hy => by
-        have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
-        have hy' : fb (cellCenterPos L y) ≠ fa (cellCenterPos L y) := by simpa [T] using hy
-        exact (hTdiam _ _ hx' hy').trans (le_mul_of_one_le_left hn.le hA₀))
-      (fun x hx => by simpa [T] using hx)
+  obtain ⟨F, T, hF, hF', -, M, hM, hu, -, hn, herr⟩ := treatedFrame_birth_and_death hD hLL hΩ hΩ₁
+      hm₀ hA₀ hc hL hk2 P
+    rank R hlarge done hop.reverse hdeath e hga hgb
+  convert_to HasFrameChange Ω (F.changeOwner T (labelParty R Q)) F S r K rs _
+  · exact hF'
+  · exact hF
   refine ⟨Monomial.toOriginalCircuit M hM, (Monomial.isBoundedChange_toOriginalCircuit hM hu hn hr1
     hK (by exact herr)).mono ?_ le_rfl le_rfl le_rfl,
     Monomial.isSourceBounded_toOriginalCircuit_of_one_le M hM hrs⟩

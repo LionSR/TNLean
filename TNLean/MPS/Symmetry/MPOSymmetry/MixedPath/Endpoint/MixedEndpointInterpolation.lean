@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
-import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
-import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Mixed interpolation between arbitrary injective endpoint tensors
@@ -25,6 +27,8 @@ No symmetry, chosen action tensors, parent-Hamiltonian gap, or conclusion
 about phase equivalence is assumed or asserted here. The mixed MPO
 construction and the limiting parent interactions are separate arguments.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

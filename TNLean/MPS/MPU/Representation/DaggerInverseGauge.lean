@@ -3,14 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.BondReindex
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
 import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
-import TNLean.MPS.Tensor.BondReindex
 import TNLean.MPS.Transfer.ReductionExistence
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.Gauge.FiniteLength
+import QICLean.Kraus.Transfer
 
 /-!
 # Virtual gauges relating physical adjoints and group inverses
@@ -36,6 +42,8 @@ It also contains the following results.
   `MPOTensor.GroupFamily.IsRepresentation.sameMPV₂Pos_physicalAdjointTensor_inv`: physical adjoints
   and inverses in MPU representations.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -171,7 +179,8 @@ private theorem reindex_dependent_eq {ι : Type*} (D : ι → ℕ)
   subst hh
   rfl
 
-private noncomputable def unitaryReindex {D₁ D₂ : ℕ} (h : D₁ = D₂)
+/-- A unitary matrix transported along an equality of dimensions. -/
+noncomputable def unitaryReindex {D₁ D₂ : ℕ} (h : D₁ = D₂)
     (U : Matrix.unitaryGroup (Fin D₁) ℂ) :
     Matrix.unitaryGroup (Fin D₂) ℂ :=
   ⟨Matrix.reindex (finCongr h) (finCongr h) U,
@@ -186,7 +195,7 @@ private theorem unitaryReindex_dependent_eq {ι : Type*} (D : ι → ℕ)
   subst hh
   rfl
 
-@[simp] private theorem unitaryReindex_self {D : ℕ} (h : D = D)
+@[simp] theorem unitaryReindex_self {D : ℕ} (h : D = D)
     (U : Matrix.unitaryGroup (Fin D) ℂ) :
     unitaryReindex h U = U := by
   have hh : h = rfl := Subsingleton.elim _ _
@@ -210,9 +219,6 @@ private theorem exists_unitaryConj_of_gaugeEquiv_of_smul_leftCanonical
     MPTensor.isInjective_of_gaugeEquiv hA ⟨X, hX⟩
   have hAc : Kraus.IsInjective (fun i ↦ c • A i) := hA.smul hc
   have hBc : Kraus.IsInjective (fun i ↦ c • B i) := hB.smul hc
-  have hAc_irr : Kraus.IsIrreducibleFamily (fun i ↦ c • A i) :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
-      (Kraus.injective_implies_irreducibleCP _ hAc)
   have hBc_irr : Kraus.IsIrreducibleFamily (fun i ↦ c • B i) :=
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
       (Kraus.injective_implies_irreducibleCP _ hBc)
@@ -222,9 +228,9 @@ private theorem exists_unitaryConj_of_gaugeEquiv_of_smul_leftCanonical
     intro i
     simpa only [one_smul, mul_smul_comm, smul_mul_assoc] using
       congrArg (c • ·) (hX i)
-  obtain ⟨U, _hOne, hU⟩ :=
+  obtain ⟨U, -, -, -, -, hU⟩ :=
     MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
-      X 1 one_ne_zero hcGauge hAleft hBleft hAc_irr hBc_irr
+      X 1 one_ne_zero hcGauge hAleft hBleft hBc_irr
   refine ⟨U, fun i ↦ ?_⟩
   have hi : c • B i = c • ((U : Matrix (Fin D) (Fin D) ℂ) * A i *
       (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
@@ -500,7 +506,7 @@ theorem IsRepresentation.exists_daggerInverseScalar [Group G]
           Matrix (Fin (F.bondDim g)) (Fin (F.bondDim g)) ℂ) := by
     intro i
     simpa [Y] using hY' i
-  obtain ⟨u, hu⟩ := MPSTensor.gauge_unique_up_to_scalar hA hX hY
+  obtain ⟨u, hu⟩ := MPSTensor.gauge_unique_up_to_scalar hA.isNormal hX hY
   refine ⟨(u : ℂ), ?_⟩
   have hu' :
       (Matrix.UnitaryGroup.map_star S :

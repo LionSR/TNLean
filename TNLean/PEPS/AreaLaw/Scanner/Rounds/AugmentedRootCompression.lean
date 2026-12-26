@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
 import QICLean.ManyBody.Replica.BandMetric.Energy
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Channel.OperatorMean.FilteringIntertwine
+import QICLean.ManyBody.Replica.BandMetric.States
 
 /-!
 # The actual transport root in the original site coordinates
@@ -21,6 +27,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `comparator:metrics`, lines 80--110, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Entropy
 open TensorPower TensorPower.ReplicaTransport

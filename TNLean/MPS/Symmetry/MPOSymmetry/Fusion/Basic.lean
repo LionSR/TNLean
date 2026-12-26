@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Block
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Block
+import TNLean.MPS.Operator.Defs
+import Mathlib.Algebra.Order.Star.Basic
 
 /-!
 # Duality and direct summands of nonnegative integer representations
@@ -38,6 +41,8 @@ both classifications use.
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 
@@ -164,11 +169,6 @@ theorem eq_zero_of_sum_le_three {f : κ → ℕ} {a b c : κ} (hab : a ≠ b) (h
     (by simp [hua, hub, huc])
 
 end Squares
-
-/-- Two distinct blocks form an injective family. -/
-theorem injective_vecCons_two {a b : κ} (hab : a ≠ b) : Function.Injective ![a, b] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
 
 /-- Four pairwise distinct blocks form an injective family. -/
 theorem injective_vecCons_four {a b c d : κ} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)

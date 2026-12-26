@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Boundary.Boundary
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
 import TNLean.MPS.Transfer.ReductionExistence
 import TNLean.MPS.Operator.Periodic.BondSimilarity
-import TNLean.MPS.Operator.Boundary.Boundary
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
 import TNLean.MPS.Operator.PairAlphabet
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+import Mathlib.RingTheory.FiniteType
 
 /-!
 # Arbitrary-boundary adjoints from normal periodic dual blocks
@@ -31,6 +35,8 @@ entrywise complex conjugation, without transposing its virtual indices.
 * Molnár--Ge--Schuch--Cirac, arXiv:1706.07329v2, Proposition 20:
   the normal-target rectangular reduction theorem used below.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,8 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicFootprintTemplates
+public import TNLean.PEPS.Approximation.Guides.DyadicWallSlopes
+public import Mathlib.Topology.Algebra.Monoid.Defs
+public import Mathlib.Topology.Algebra.MulAction
 import TNLean.PEPS.Approximation.Guides.DyadicConicalGuides
-import TNLean.PEPS.Approximation.Guides.DyadicFootprintTemplates
+import Mathlib.Analysis.Normed.MulAction
+import Mathlib.Topology.MetricSpace.IsometricSMul
+import Mathlib.Analysis.Normed.Group.Continuity
+import Mathlib.Analysis.RCLike.Basic
 
 /-!
 # An explicit footprint ratio near a mark
@@ -44,6 +53,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   (lines 69–80, 142–221), the straight-ray charts (lines 301–302), the point treatment (lines
   330–338), the compactness observation (lines 447–479) and the point covers (lines 481–505).
 -/
+
+@[expose] public section
 
 open Set Metric Filter Topology
 

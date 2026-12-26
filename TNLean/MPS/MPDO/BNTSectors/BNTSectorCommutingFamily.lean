@@ -3,18 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
-import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTMarkovSectorProjectors
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+import TNLean.MPS.MPDO.BNTSectors.UncompressedSupportedBond
+import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
 
 /-!
 # Commuting products on the BNT physical sectors
 
-The positive commuting bond of Proposition C.8 may be constructed on the
-injective restriction of each absorbed BNT representative and then included
-in the original physical space. The included bonds remain supported on their
-pairwise orthogonal BNT sectors and realize the sector MPOs exactly on every
-periodic chain of length at least two.
+An injective tensor satisfying saturation of the area law has a positive physical-sector
+factorization on the whole one-site space.  Its commuting bond, cut down to the supports of the
+factors, lies in the two-site sector of every projection which absorbs the tensor.  For injective
+tensors with pairwise orthogonal absorbing projections, such as the absorbed BNT representatives,
+the bonds realize the sector MPOs exactly on every periodic chain of length at least two.
 
 ## References
 
@@ -23,64 +28,20 @@ periodic chain of length at least two.
   `prop3to4`, lines 1733--1792
 -/
 
+@[expose] public section
+
 namespace MPOTensor
 
 open scoped ComplexOrder
 
 variable {d D : ℕ}
 
-/-- Pairwise orthogonal physical restrictions carrying positive physical-sector
-factorizations determine an orthogonal family of positive commuting bonds. Each
-sector MPO is the exact periodic product of its bond.
+/-- Injective tensors which satisfy saturation of the area law and are absorbed on both sides by
+pairwise orthogonal projections have positive commuting bonds supported on these projections.
 
-Source: arXiv:1606.00608, Appendix C.2, equations `AppUkU=rl`, `Appetakhetc`,
-`PjKiPj`, and `generateMPDO`, lines 1383--1450 and 1680--1770. -/
-theorem nonempty_orthogonalCommutingSectorFamily_of_restrictedPhysicalSectorFactorization
-    {g : ℕ} {dim : Fin g → ℕ}
-    (K : (s : Fin g) → MPOTensor d (dim s))
-    (P : Fin g → Matrix (Fin d) (Fin d) ℂ)
-    (hP : ∀ s, IsOrthogonalProjection (P s))
-    (hPorth : ∀ {s t}, s ≠ t → P s * P t = 0)
-    (restriction : (s : Fin g) → PhysicalSupportRestrictionData (P s) (K s))
-    (G : (s : Fin g) → PhysicalSectorFactorization
-      (PhysicalSectorFactorization.changePhysicalBasis
-        (Matrix.conjTranspose ((restriction s).inclusion)) (K s)))
-    (hη : ∀ s k h, ((G s).neighboringOperator k h).PosSemidef) :
-    Nonempty (OrthogonalCommutingSectorFamily K) := by
-  classical
-  let data : (s : Fin g) → CommutingForm (K s) :=
-    fun s ↦ Classical.choose
-      ((restriction s).exists_commutingForm_lifted_supported_of_physicalSectorFactorization
-        (G s) (hη s))
-  have hdata : ∀ s : Fin g,
-      twoSiteSectorProjection (P s) * (data s).bond *
-          twoSiteSectorProjection (P s) = (data s).bond ∧
-        ∀ N (hN : 2 ≤ N),
-          mpo (K s) N = (data s).product hN :=
-    fun s ↦ Classical.choose_spec
-      ((restriction s).exists_commutingForm_lifted_supported_of_physicalSectorFactorization
-        (G s) (hη s))
-  exact ⟨{
-    projection := P
-    projection_isOrthogonal := hP
-    projection_orthogonal := fun hst ↦ hPorth hst
-    bondData := fun s ↦ (data s).toCommutingBond
-    bond_supported := fun s ↦ (hdata s).left
-    realizes_mpo := fun s N hN ↦ ⟨1, zero_lt_one, by simpa using (hdata s).right N hN⟩ }⟩
-
-/-- Pairwise orthogonal projections that absorb each injective sector tensor on
-both sides give an orthogonal commuting sector family once the restricted
-tensors have positive physical-sector factorizations.
-
-Source: arXiv:1606.00608, Appendix C.2, equations `AppUkU=rl`, `Appetakhetc`,
-`PjKiPj`, and `generateMPDO`, lines 1383--1450 and 1680--1770.
-
-**Scope restriction (factorization after restriction):** The positive
-physical-sector factorization is assumed on the range of each projection. The
-remaining theorem must derive it from the ambient factorization
-in `AppUkU=rl`; see
-`docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`. -/
-theorem nonempty_orthogonalCommutingSectorFamily_of_twoSidedPhysicalSlice
+Source: arXiv:1606.00608, Appendix C.2, Proposition `3to4`, lines 1570--1594, and equations
+`PjKiPj` and `generateMPDO`, lines 1680--1770. -/
+theorem nonempty_orthogonalCommutingSectorFamily_of_isSAL
     {g : ℕ} {dim : Fin g → ℕ}
     (K : (s : Fin g) → MPOTensor d (dim s))
     (P : Fin g → Matrix (Fin d) (Fin d) ℂ)
@@ -90,20 +51,11 @@ theorem nonempty_orthogonalCommutingSectorFamily_of_twoSidedPhysicalSlice
     (hSupport : ∀ s β α,
       P s * physicalSlice (K s) β α = physicalSlice (K s) β α ∧
         physicalSlice (K s) β α * P s = physicalSlice (K s) β α)
-    (G : (s : Fin g) → PhysicalSectorFactorization
-      (PhysicalSectorFactorization.changePhysicalBasis
-        (Matrix.conjTranspose
-          ((physicalSupportRestrictionDataOfTwoSidedPhysicalSlice
-            (P s) (K s) (hP s) (hInjective s)
-              (hSupport s)).inclusion))
-        (K s)))
-    (hη : ∀ s k h, ((G s).neighboringOperator k h).PosSemidef) :
+    (hSAL : ∀ s, IsSAL (K s)) :
     Nonempty (OrthogonalCommutingSectorFamily K) := by
-  let restriction : (s : Fin g) → PhysicalSupportRestrictionData (P s) (K s) :=
-    fun s ↦ physicalSupportRestrictionDataOfTwoSidedPhysicalSlice
-      (P s) (K s) (hP s) (hInjective s) (hSupport s)
-  exact nonempty_orthogonalCommutingSectorFamily_of_restrictedPhysicalSectorFactorization
-    K P hP hPorth restriction G hη
+  choose F hF using fun s ↦
+    exists_positive_physicalSectorFactorization_of_isSAL (K s) (hInjective s) (hSAL s)
+  exact nonempty_orthogonalCommutingSectorFamily_uncompressed K P hP hPorth hInjective hSupport F hF
 
 /-- Saturation of the area law for every absorbed BNT representative gives a
 family of positive commuting bond products supported on the corresponding
@@ -122,8 +74,6 @@ Appendix C.2, Proposition `prop3to4`, lines 1786--1796.  See
 `docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`. -/
 theorem nonempty_orthogonalCommutingSectorFamily_of_bntSectorSAL
     (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q')
     {R : (s : Fin S.basisCount) →
       Matrix (Fin (S.basisDim s)) (Fin (S.basisDim s)) ℂ}
     {ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ}
@@ -134,42 +84,17 @@ theorem nonempty_orthogonalCommutingSectorFamily_of_bntSectorSAL
     (hη : EtaStructure ρ) (hR : ∀ s : Fin S.basisCount, R s ≠ 0)
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hSectorSAL : ∀ s : Fin S.basisCount,
-      IsSAL (S.commonWeightAbsorbedBasis hWeight s)) :
+      IsSAL (S.commonWeightAbsorbedBasis s)) :
     Nonempty (OrthogonalCommutingSectorFamily
-      (fun s ↦ S.commonWeightAbsorbedBasis hWeight s)) := by
-  classical
-  let restriction : (s : Fin S.basisCount) →
-      PhysicalSupportRestrictionData
-        (bntSectorProjection hC hρ hη hR s)
-        (S.commonWeightAbsorbedBasis hWeight s) :=
-    fun s ↦ Classical.choice
-      (nonempty_physicalSupportRestrictionData_commonWeightAbsorbedBasis
-        S hWeight hC hρ hη hR hSpan s)
-  let data : (s : Fin S.basisCount) → CommutingForm
-      (S.commonWeightAbsorbedBasis hWeight s) :=
-    fun s ↦ Classical.choose
-      ((restriction s).exists_commutingForm_lifted_supported
-        (hSectorSAL s))
-  have hdata : ∀ s : Fin S.basisCount,
-      twoSiteSectorProjection (bntSectorProjection hC hρ hη hR s) *
-          (data s).bond *
-          twoSiteSectorProjection (bntSectorProjection hC hρ hη hR s) =
-            (data s).bond ∧
-        ∀ N (hN : 2 ≤ N),
-          mpo (S.commonWeightAbsorbedBasis hWeight s) N =
-            (data s).product hN :=
-    fun s ↦ Classical.choose_spec
-      ((restriction s).exists_commutingForm_lifted_supported
-        (hSectorSAL s))
-  exact ⟨{
-    projection := fun s ↦ bntSectorProjection hC hρ hη hR s
-    projection_isOrthogonal := fun s ↦
-      bntSectorProjection_isOrthogonal hC hρ hη hR s
-    projection_orthogonal := fun hst ↦
-      bntSectorProjection_mul_eq_zero hC hρ hη hR hst
-    bondData := fun s ↦ (data s).toCommutingBond
-    bond_supported := fun s ↦ (hdata s).left
-    realizes_mpo := fun s N hN ↦ ⟨1, zero_lt_one, by simpa using (hdata s).right N hN⟩ }⟩
+      (fun s ↦ S.commonWeightAbsorbedBasis s)) :=
+  nonempty_orthogonalCommutingSectorFamily_of_isSAL _
+    (fun s ↦ bntSectorProjection hC hρ hη hR s)
+    (fun s ↦ bntSectorProjection_isOrthogonal hC hρ hη hR s)
+    (fun hst ↦ bntSectorProjection_mul_eq_zero hC hρ hη hR hst)
+    (fun s ↦ commonWeightAbsorbedBasis_isInjective S hSpan s)
+    (fun s ↦ bntSectorProjection_twoSided_physicalSlice_commonWeightAbsorbedBasis
+      S hC hρ hη hR s)
+    hSectorSAL
 
 /-- Once the absorbed BNT representatives satisfy SAL, their supported
 commuting products assemble with the natural BNT multiplicities to give the
@@ -198,11 +123,11 @@ theorem hasGSNNCHForm_of_bntSectorSAL
     (hη : EtaStructure ρ) (hR : ∀ s : Fin S.basisCount, R s ≠ 0)
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hSectorSAL : ∀ s : Fin S.basisCount,
-      IsSAL (S.commonWeightAbsorbedBasis hWeight s)) :
+      IsSAL (S.commonWeightAbsorbedBasis s)) :
     HasGSNNCHForm M := by
   obtain ⟨F⟩ :=
     nonempty_orthogonalCommutingSectorFamily_of_bntSectorSAL
-      S hWeight hC hρ hη hR hSpan hSectorSAL
+      S hC hρ hη hR hSpan hSectorSAL
   exact hasGSNNCHForm_of_commonWeightAbsorbedBasis
     M S hM hWeight F
 

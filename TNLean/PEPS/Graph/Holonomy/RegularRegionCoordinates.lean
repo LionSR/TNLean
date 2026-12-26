@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.InjectiveRegion
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+public import TNLean.PEPS.Graph.Region.InjectiveRegion
 import Mathlib.Tactic.Group
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Subtype
 
 /-!
 # Spanning-tree coordinates for regular physical half-edge labels
@@ -27,6 +29,8 @@ region isometry, or entropy formula is assumed.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -111,38 +115,42 @@ section Region
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 
-private abbrev Boundary (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
-private abbrev Internal (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 
-private def boundaryVertex (R : Finset V) (e : Boundary (Γ := Γ) R) : {v // v ∈ R} :=
+/-- The endpoint of a boundary bond in the region. -/
+def boundaryVertex (R : Finset V) (e : RegionBoundaryEdge Γ R) : {v // v ∈ R} :=
   if h : e.val.val.1 ∈ R then ⟨e.val.val.1, h⟩ else
     ⟨e.val.val.2, by
       rcases e.property with h' | h'
       · exact False.elim (h h'.1)
       · exact h'.2⟩
 
-private def boundaryHalfEdge (R : Finset V) (e : Boundary (Γ := Γ) R) :
+/-- A boundary bond as a half-bond at its endpoint in the region. -/
+def boundaryHalfEdge (R : Finset V) (e : RegionBoundaryEdge Γ R) :
     (v : {v // v ∈ R}) × IncidentEdge Γ v.val :=
   ⟨boundaryVertex R e, e.val, by
     unfold boundaryVertex
     split_ifs <;> simp⟩
 
-private def internalTail (R : Finset V) (e : Internal (Γ := Γ) R) : {v // v ∈ R} :=
+/-- The first endpoint of an internal bond. -/
+def internalTail (R : Finset V) (e : RegionInternalEdge Γ R) : {v // v ∈ R} :=
   ⟨e.val.val.1, e.property.1⟩
 
-private def internalHead (R : Finset V) (e : Internal (Γ := Γ) R) : {v // v ∈ R} :=
+/-- The second endpoint of an internal bond. -/
+def internalHead (R : Finset V) (e : RegionInternalEdge Γ R) : {v // v ∈ R} :=
   ⟨e.val.val.2, e.property.2⟩
 
-private def halfEdgeIndex (R : Finset V) :
-    Boundary (Γ := Γ) R ⊕ (Internal (Γ := Γ) R ⊕ Internal (Γ := Γ) R) →
+/-- The half-bonds of a region: one for each boundary bond and two for each internal bond. -/
+def halfEdgeIndex (R : Finset V) :
+    RegionBoundaryEdge Γ R ⊕ (RegionInternalEdge Γ R ⊕ RegionInternalEdge Γ R) →
       (v : {v // v ∈ R}) × IncidentEdge Γ v.val
   | .inl e => boundaryHalfEdge R e
   | .inr (.inl e) => ⟨internalTail R e, e.val, Or.inl rfl⟩
   | .inr (.inr e) => ⟨internalHead R e, e.val, Or.inr rfl⟩
 
-private def halfEdgeIndexInverse (R : Finset V)
+/-- The boundary bond, or the internal bond with one of its ends, that belongs to a half-bond. -/
+def halfEdgeIndexInverse (R : Finset V)
     (s : (v : {v // v ∈ R}) × IncidentEdge Γ v.val) :
-    Boundary (Γ := Γ) R ⊕ (Internal (Γ := Γ) R ⊕ Internal (Γ := Γ) R) :=
+    RegionBoundaryEdge Γ R ⊕ (RegionInternalEdge Γ R ⊕ RegionInternalEdge Γ R) :=
   if h : s.2.val.val.1 ∈ R ∧ s.2.val.val.2 ∈ R then
     if ht : s.2.val.val.1 = s.1.val then .inr (.inl ⟨s.2.val, h⟩)
     else .inr (.inr ⟨s.2.val, h⟩)
@@ -157,7 +165,7 @@ private def halfEdgeIndexInverse (R : Finset V)
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 private theorem halfEdgeIndex_left_inv (R : Finset V)
-    (s : Boundary (Γ := Γ) R ⊕ (Internal (Γ := Γ) R ⊕ Internal (Γ := Γ) R)) :
+    (s : RegionBoundaryEdge Γ R ⊕ (RegionInternalEdge Γ R ⊕ RegionInternalEdge Γ R)) :
     halfEdgeIndexInverse R (halfEdgeIndex R s) = s := by
   rcases s with e | e | e
   · have hn : ¬ (e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R) := by
@@ -202,21 +210,22 @@ private theorem halfEdgeIndex_right_inv (R : Finset V)
       simp only [halfEdgeIndex, boundaryHalfEdge]
       rw [hv])).mpr rfl
 
-private def halfEdgeIndexEquiv (R : Finset V) :
-    Boundary (Γ := Γ) R ⊕ (Internal (Γ := Γ) R ⊕ Internal (Γ := Γ) R) ≃
+/-- The half-bonds of a region are the boundary bonds and two copies of the internal bonds. -/
+def halfEdgeIndexEquiv (R : Finset V) :
+    RegionBoundaryEdge Γ R ⊕ (RegionInternalEdge Γ R ⊕ RegionInternalEdge Γ R) ≃
       (v : {v // v ∈ R}) × IncidentEdge Γ v.val where
   toFun := halfEdgeIndex R
   invFun := halfEdgeIndexInverse R
-  left_inv := halfEdgeIndex_left_inv R
-  right_inv := halfEdgeIndex_right_inv R
+  left_inv := by exact halfEdgeIndex_left_inv R
+  right_inv := by exact halfEdgeIndex_right_inv R
 
 /-- The native region incidences regroup as boundary registers, internal tail
 registers, and internal head registers. Source: SCP10, regional coordinates,
 lines 1765–1920, and the bond-endpoint argument in Section 7, lines 2977–3019. -/
 def regionHalfEdgeLabelEquiv (R : Finset V) :
     ((v : {v // v ∈ R}) → IncidentEdge Γ v.val → G) ≃
-      (Boundary (Γ := Γ) R → G) ×
-        (Internal (Γ := Γ) R → G) × (Internal (Γ := Γ) R → G) :=
+      (RegionBoundaryEdge Γ R → G) ×
+        (RegionInternalEdge Γ R → G) × (RegionInternalEdge Γ R → G) :=
   ((Equiv.piCurry fun (_ : {v // v ∈ R}) (_ : IncidentEdge Γ _) => G).symm.trans
     ((halfEdgeIndexEquiv R).symm.arrowCongr (Equiv.refl G))).trans
     ((Equiv.sumArrowEquivProdArrow _ _ G).trans
@@ -241,23 +250,22 @@ regional coordinates, lines 1765–1920, and Section 7, lines 2977–3019. -/
       α ⟨e.val.val.2, e.property.2⟩ (edgeRightIncident e.val) := rfl
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Group G] [Fintype G] in
+private theorem regionHalfEdgeLabelEquiv_apply_boundary (R : Finset V)
+    (α : (v : {v : V // v ∈ R}) → IncidentEdge Γ v.val → G) (e : RegionBoundaryEdge Γ R)
+    {v : {v : V // v ∈ R}} (hv : boundaryVertex R e = v)
+    (he : e.val.val.1 = v.val ∨ e.val.val.2 = v.val) :
+    (regionHalfEdgeLabelEquiv R α).1 e = α v ⟨e.val, he⟩ := by
+  subst hv; rfl
+
+omit [Fintype V] [DecidableRel Γ.Adj] [Group G] [Fintype G] in
 /-- A crossing bond leaving the region reads its tail physical register.
 Source: SCP10, regional coordinates, lines 1765–1920, and Section 7, lines 2977–3019. -/
 @[simp] theorem regionHalfEdgeLabelEquiv_apply_boundary_tail (R : Finset V)
     (α : (v : {v : V // v ∈ R}) → IncidentEdge Γ v.val → G)
     (e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) (ht : e.val.val.1 ∈ R) :
     (regionHalfEdgeLabelEquiv R α).1 e =
-      α ⟨e.val.val.1, ht⟩ (edgeLeftIncident e.val) := by
-  change Sigma.uncurry α (boundaryHalfEdge R e) =
-    Sigma.uncurry α ⟨⟨e.val.val.1, ht⟩, edgeLeftIncident e.val⟩
-  apply congrArg (Sigma.uncurry α)
-  have hv : boundaryVertex R e = ⟨e.val.val.1, ht⟩ := by
-    unfold boundaryVertex
-    rw [dite_eq_left ht]
-  apply Sigma.ext hv
-  exact (Subtype.heq_iff_coe_eq (fun f => by
-    change (f.val.1 = (boundaryVertex R e).val ∨ f.val.2 = (boundaryVertex R e).val) ↔ _
-    rw [hv])).mpr rfl
+      α ⟨e.val.val.1, ht⟩ (edgeLeftIncident e.val) :=
+  regionHalfEdgeLabelEquiv_apply_boundary R α e (dite_eq_left ht) _
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Group G] [Fintype G] in
 /-- A crossing bond entering the region reads its head physical register.
@@ -266,36 +274,26 @@ Source: SCP10, regional coordinates, lines 1765–1920, and Section 7, lines 297
     (α : (v : {v : V // v ∈ R}) → IncidentEdge Γ v.val → G)
     (e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) (hh : e.val.val.2 ∈ R) :
     (regionHalfEdgeLabelEquiv R α).1 e =
-      α ⟨e.val.val.2, hh⟩ (edgeRightIncident e.val) := by
-  have ht : e.val.val.1 ∉ R := by
-    rcases e.property with h | h
-    · exact False.elim (h.2 hh)
-    · exact h.1
-  change Sigma.uncurry α (boundaryHalfEdge R e) =
-    Sigma.uncurry α ⟨⟨e.val.val.2, hh⟩, edgeRightIncident e.val⟩
-  apply congrArg (Sigma.uncurry α)
-  have hv : boundaryVertex R e = ⟨e.val.val.2, hh⟩ := by
-    unfold boundaryVertex
-    rw [dite_eq_right ht]
-  apply Sigma.ext hv
-  exact (Subtype.heq_iff_coe_eq (fun f => by
-    change (f.val.1 = (boundaryVertex R e).val ∨ f.val.2 = (boundaryVertex R e).val) ↔ _
-    rw [hv])).mpr rfl
+      α ⟨e.val.val.2, hh⟩ (edgeRightIncident e.val) :=
+  regionHalfEdgeLabelEquiv_apply_boundary R α e
+    (dite_eq_right (e.property.elim (fun h => absurd hh h.2) And.left)) _
 
-private def regionTreeEdgeEquiv (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
+/-- The bonds of a tree in a region are the internal bonds that belong to the tree. -/
+def regionTreeEdgeEquiv (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
     (hT : T ≤ Γ.induce (R : Set V)) :
-    Edge T ≃ {e : Internal (Γ := Γ) R // T.Adj (internalTail R e) (internalHead R e)} where
+    Edge T ≃ {e : RegionInternalEdge Γ R // T.Adj (internalTail R e) (internalHead R e)} where
   toFun e := ⟨⟨⟨(e.val.1.val, e.val.2.val), e.property.1, hT e.property.2⟩, e.val.1.property,
     e.val.2.property⟩, e.property.2⟩
   invFun e := ⟨(internalTail R e.val, internalHead R e.val), e.val.val.property.1, e.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
-private noncomputable def regionTreeGradientEquiv (R : Finset V)
+/-- The vertex labels that are one at the root correspond to the labels of the tree bonds. -/
+noncomputable def regionTreeGradientEquiv (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ R}) :
     RootedGroupLabels (G := G) o ≃
-      ({e : Internal (Γ := Γ) R // T.Adj (internalTail R e) (internalHead R e)} → G) :=
+      ({e : RegionInternalEdge Γ R // T.Adj (internalTail R e) (internalHead R e)} → G) :=
   (rootedTreeGradientEquiv T htree o).trans
     ((regionTreeEdgeEquiv R T hT).arrowCongr (Equiv.refl G))
 
@@ -304,7 +302,7 @@ private theorem regionTreeGradientEquiv_apply (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ R})
     (r : RootedGroupLabels (G := G) o)
-    (e : {e : Internal (Γ := Γ) R // T.Adj (internalTail R e) (internalHead R e)}) :
+    (e : {e : RegionInternalEdge Γ R // T.Adj (internalTail R e) (internalHead R e)}) :
     regionTreeGradientEquiv R T hT htree o r e =
       r.val (internalHead R e.val) * (r.val (internalTail R e.val))⁻¹ := rfl
 
@@ -318,11 +316,12 @@ abbrev RegularRegionCoordinates (R : Finset V)
     ({e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} //
       ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩} → G)
 
-private noncomputable def decodeCoordinates (R : Finset V)
+/-- The coordinates of a regular region from the labels of its half-bonds. -/
+noncomputable def decodeCoordinates (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ R})
-    (β : (Boundary (Γ := Γ) R → G) ×
-      (Internal (Γ := Γ) R → G) × (Internal (Γ := Γ) R → G)) :
+    (β : (RegionBoundaryEdge Γ R → G) ×
+      (RegionInternalEdge Γ R → G) × (RegionInternalEdge Γ R → G)) :
     RegularRegionCoordinates (Γ := Γ) (G := G) R T o :=
   let r := (regionTreeGradientEquiv R T hT htree o).symm
     (fun e => β.2.2 e.val * (β.2.1 e.val)⁻¹)
@@ -331,11 +330,12 @@ private noncomputable def decodeCoordinates (R : Finset V)
     r, fun e => (r.val (internalHead R e.val))⁻¹ * β.2.2 e.val *
       ((r.val (internalTail R e.val))⁻¹ * β.2.1 e.val)⁻¹)
 
-private def encodeCoordinates (R : Finset V)
+/-- The labels of the half-bonds of a regular region from its coordinates. -/
+def encodeCoordinates (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj] (o : {v // v ∈ R})
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
-    (Boundary (Γ := Γ) R → G) ×
-      (Internal (Γ := Γ) R → G) × (Internal (Γ := Γ) R → G) :=
+    (RegionBoundaryEdge Γ R → G) ×
+      (RegionInternalEdge Γ R → G) × (RegionInternalEdge Γ R → G) :=
   (fun e => c.2.2.1.val (boundaryVertex R e) * c.1 e,
     fun e => c.2.2.1.val (internalTail R e) * c.2.1 e,
     fun e => c.2.2.1.val (internalHead R e) *
@@ -377,12 +377,12 @@ omit [Fintype V] [DecidableRel Γ.Adj] in
 private theorem encode_decodeCoordinates (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ R})
-    (β : (Boundary (Γ := Γ) R → G) ×
-      (Internal (Γ := Γ) R → G) × (Internal (Γ := Γ) R → G)) :
+    (β : (RegionBoundaryEdge Γ R → G) ×
+      (RegionInternalEdge Γ R → G) × (RegionInternalEdge Γ R → G)) :
     encodeCoordinates R T o (decodeCoordinates R T hT htree o β) = β := by
   let r := (regionTreeGradientEquiv R T hT htree o).symm
     (fun e => β.2.2 e.val * (β.2.1 e.val)⁻¹)
-  have hr (e : Internal (Γ := Γ) R)
+  have hr (e : RegionInternalEdge Γ R)
       (he : T.Adj (internalTail R e) (internalHead R e)) :
       r.val (internalHead R e) * (r.val (internalTail R e))⁻¹ =
         β.2.2 e * (β.2.1 e)⁻¹ := by
@@ -417,33 +417,34 @@ noncomputable def regularRegionCoordinatesEquiv (R : Finset V)
   (regionHalfEdgeLabelEquiv R).trans
     { toFun := decodeCoordinates R T hT htree o
       invFun := encodeCoordinates R T o
-      left_inv := encode_decodeCoordinates R T hT htree o
-      right_inv := decode_encodeCoordinates R T hT htree o }
+      left_inv := by exact encode_decodeCoordinates R T hT htree o
+      right_inv := by exact decode_encodeCoordinates R T hT htree o }
 
 omit [Group G] [Fintype G] [Fintype V] [DecidableRel Γ.Adj] in
 private theorem regionHalfEdgeLabelEquiv_symm_tail (R : Finset V)
-    (β : (Boundary (Γ := Γ) R → G) ×
-      (Internal (Γ := Γ) R → G) × (Internal (Γ := Γ) R → G))
-    (e : Internal (Γ := Γ) R) :
+    (β : (RegionBoundaryEdge Γ R → G) ×
+      (RegionInternalEdge Γ R → G) × (RegionInternalEdge Γ R → G))
+    (e : RegionInternalEdge Γ R) :
     (regionHalfEdgeLabelEquiv R).symm β (internalTail R e) ⟨e.val, Or.inl rfl⟩ = β.2.1 e :=
   congrArg (fun γ => γ.2.1 e) ((regionHalfEdgeLabelEquiv R).apply_symm_apply β)
 
 omit [Group G] [Fintype G] [Fintype V] [DecidableRel Γ.Adj] in
 private theorem regionHalfEdgeLabelEquiv_symm_head (R : Finset V)
-    (β : (Boundary (Γ := Γ) R → G) ×
-      (Internal (Γ := Γ) R → G) × (Internal (Γ := Γ) R → G))
-    (e : Internal (Γ := Γ) R) :
+    (β : (RegionBoundaryEdge Γ R → G) ×
+      (RegionInternalEdge Γ R → G) × (RegionInternalEdge Γ R → G))
+    (e : RegionInternalEdge Γ R) :
     (regionHalfEdgeLabelEquiv R).symm β (internalHead R e) ⟨e.val, Or.inr rfl⟩ = β.2.2 e :=
   congrArg (fun γ => γ.2.2 e) ((regionHalfEdgeLabelEquiv R).apply_symm_apply β)
 
 omit [Group G] [Fintype G] [Fintype V] [DecidableRel Γ.Adj] in
 private theorem regionHalfEdgeLabelEquiv_symm_boundary (R : Finset V)
-    (β : (Boundary (Γ := Γ) R → G) ×
-      (Internal (Γ := Γ) R → G) × (Internal (Γ := Γ) R → G))
-    (e : Boundary (Γ := Γ) R) :
-    (regionHalfEdgeLabelEquiv R).symm β (boundaryHalfEdge R e).1 (boundaryHalfEdge R e).2 =
-      β.1 e :=
-  congrArg (fun γ => γ.1 e) ((regionHalfEdgeLabelEquiv R).apply_symm_apply β)
+    (β : (RegionBoundaryEdge Γ R → G) ×
+      (RegionInternalEdge Γ R → G) × (RegionInternalEdge Γ R → G))
+    (e : RegionBoundaryEdge Γ R) {v : {v : V // v ∈ R}} (hv : boundaryVertex R e = v)
+    (he : e.val.val.1 = v.val ∨ e.val.val.2 = v.val) :
+    (regionHalfEdgeLabelEquiv R).symm β v ⟨e.val, he⟩ = β.1 e :=
+  (regionHalfEdgeLabelEquiv_apply_boundary R _ e hv he).symm.trans
+    (congrArg (fun γ => γ.1 e) ((regionHalfEdgeLabelEquiv R).apply_symm_apply β))
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- Reconstruction at the smaller endpoint of an internal edge. -/
@@ -483,23 +484,9 @@ theorem regularRegionCoordinatesEquiv_symm_boundary_tail (R : Finset V)
     (regularRegionCoordinatesEquiv R T hT htree o).symm c
         ⟨e.val.1, ht⟩ ⟨e, Or.inl rfl⟩ =
       c.2.2.1.val ⟨e.val.1, ht⟩ * c.1 ⟨e, Or.inl ⟨ht, hh⟩⟩ := by
-  have h := regionHalfEdgeLabelEquiv_symm_boundary R (encodeCoordinates R T o c)
-    ⟨e, Or.inl ⟨ht, hh⟩⟩
-  have hv : boundaryVertex R ⟨e, Or.inl ⟨ht, hh⟩⟩ = ⟨e.val.1, ht⟩ := by
-    unfold boundaryVertex
-    exact dite_eq_left ht
-  have hs : boundaryHalfEdge R ⟨e, Or.inl ⟨ht, hh⟩⟩ =
-      ⟨⟨e.val.1, ht⟩, ⟨e, Or.inl rfl⟩⟩ := by
-    apply Sigma.ext hv
-    exact (Subtype.heq_iff_coe_eq (fun f => by
-      simp only [boundaryHalfEdge]
-      rw [hv])).mpr rfl
-  have hval := congrArg (fun s => (regionHalfEdgeLabelEquiv R).symm
-    (encodeCoordinates R T o c) s.1 s.2) hs
-  calc
-    _ = _ := hval.symm
-    _ = _ := h
-    _ = _ := by change c.2.2.1.val (boundaryVertex R _) * _ = _; rw [hv]
+  have hv : boundaryVertex R ⟨e, Or.inl ⟨ht, hh⟩⟩ = ⟨e.val.1, ht⟩ := dite_eq_left ht
+  exact (regionHalfEdgeLabelEquiv_symm_boundary R (encodeCoordinates R T o c) _ hv _).trans
+    (congrArg (c.2.2.1.val · * _) hv)
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- Reconstruction on a boundary edge whose larger endpoint lies in the region. -/
@@ -511,23 +498,9 @@ theorem regularRegionCoordinatesEquiv_symm_boundary_head (R : Finset V)
     (regularRegionCoordinatesEquiv R T hT htree o).symm c
         ⟨e.val.2, hh⟩ ⟨e, Or.inr rfl⟩ =
       c.2.2.1.val ⟨e.val.2, hh⟩ * c.1 ⟨e, Or.inr ⟨ht, hh⟩⟩ := by
-  have h := regionHalfEdgeLabelEquiv_symm_boundary R (encodeCoordinates R T o c)
-    ⟨e, Or.inr ⟨ht, hh⟩⟩
-  have hv : boundaryVertex R ⟨e, Or.inr ⟨ht, hh⟩⟩ = ⟨e.val.2, hh⟩ := by
-    unfold boundaryVertex
-    exact dite_eq_right ht
-  have hs : boundaryHalfEdge R ⟨e, Or.inr ⟨ht, hh⟩⟩ =
-      ⟨⟨e.val.2, hh⟩, ⟨e, Or.inr rfl⟩⟩ := by
-    apply Sigma.ext hv
-    exact (Subtype.heq_iff_coe_eq (fun f => by
-      simp only [boundaryHalfEdge]
-      rw [hv])).mpr rfl
-  have hval := congrArg (fun s => (regionHalfEdgeLabelEquiv R).symm
-    (encodeCoordinates R T o c) s.1 s.2) hs
-  calc
-    _ = _ := hval.symm
-    _ = _ := h
-    _ = _ := by change c.2.2.1.val (boundaryVertex R _) * _ = _; rw [hv]
+  have hv : boundaryVertex R ⟨e, Or.inr ⟨ht, hh⟩⟩ = ⟨e.val.2, hh⟩ := dite_eq_right ht
+  exact (regionHalfEdgeLabelEquiv_symm_boundary R (encodeCoordinates R T o c) _ hv _).trans
+    (congrArg (c.2.2.1.val · * _) hv)
 
 end Region
 

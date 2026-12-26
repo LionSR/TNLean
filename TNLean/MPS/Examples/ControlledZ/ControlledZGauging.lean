@@ -3,20 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.Algebra.ComplexOfInt
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import TNLean.MPS.Examples.Cluster.ClusterReview
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import QICLean.Algebra.Combinatorics.ZModIntCast
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.Algebra.ComplexOfInt
-import QICLean.Algebra.Matrix.MonomialMatrix
 import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 import TNLean.MPS.Tensor.Words.SplitIndexTrace
-import TNLean.MPS.Examples.Cluster.ClusterReview
-import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 
 /-!
 # The non-onsite `ℤ₂` controlled-`Z` symmetry and its gauging
@@ -54,13 +53,11 @@ symmetry `∏_j Z_j`, implemented on `A` by the bond matrix `diag(1, -1, -1)`. O
 bond the two symmetries are implemented by `Z` and `X`, which anticommute; they form the
 projective representation of `ℤ₂ × ℤ₂` whose class in `H²(ℤ₂ × ℤ₂, ℂˣ)` is nontrivial.
 
-**Scope restriction (split-index invariant):** the source states that the state belongs to
-the nontrivial symmetry-protected phase of the combined `ℤ₂ × ℤ₂` symmetry, citing
-arXiv:2404.15883. What is proved here is the invariant: the projective class of the
-implementation of `ℤ₂ × ℤ₂` on the split-index bond is nontrivial. That this class labels
-the phase of a state protected by a symmetry that is not on-site is the result of
-arXiv:2404.15883, which is not formalized here; documented in
-`docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
+The source concludes that the state belongs to the nontrivial symmetry-protected phase of the
+combined `ℤ₂ × ℤ₂` symmetry, citing arXiv:2404.15883, where a phase is an orbit under finite-depth
+circuits of symmetric gates. This file proves that the projective class is nontrivial;
+`ControlledZPhaseSeparation` proves that no such circuit joins the state to a symmetric product
+state. See `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 
 ## Main definitions
 
@@ -101,6 +98,8 @@ arXiv:2404.15883, which is not formalized here; documented in
   `ℤ₂ × ℤ₂` symmetry is implemented by anticommuting matrices `Z` and `X`, whose projective
   class is nontrivial.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -587,8 +586,8 @@ private theorem stateZGaugeInt_conj (i : Fin 2) :
 inverse. -/
 def stateZGauge : GL (Fin 3) ℂ :=
   ⟨complexOfInt stateZGaugeInt, complexOfInt stateZGaugeInt,
-    Matrix.complexOfRing_mul_eq_one _ stateZGaugeInt_mul_self,
-    Matrix.complexOfRing_mul_eq_one _ stateZGaugeInt_mul_self⟩
+    Matrix.complexOfRing_mul_eq_one _ (by exact stateZGaugeInt_mul_self),
+    Matrix.complexOfRing_mul_eq_one _ (by exact stateZGaugeInt_mul_self)⟩
 
 /-- **`Z` acts on the letters of `A` by a sign**: `∑_j Z_{ij} A^j = (-1)^i A^i`. -/
 theorem twistedTensor_stateTensor_zAction (i : Fin 2) :

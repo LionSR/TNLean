@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.RegionBlock
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Splitting the region vertex product across an inserted site
@@ -11,7 +15,7 @@ import TNLean.PEPS.Tensor.Region.RegionBlock
 For a region `R` and a vertex `v ∉ R`, the inserted region `insert v R` carries
 one extra physical site. This file isolates the single algebraic step that the
 block-granularity one-site quotient of the normal PEPS Fundamental Theorem rests
-on (arXiv:1804.04964, Section 3, proof of Theorem 3, the comparison of the
+on (arXiv:1804.04964, Section 4, proof of Theorem 3, the comparison of the
 one-site-different regions `R` and `S`, lines 1407--1443 and 1544 of
 `Papers/1804.04964/paper_normal.tex`): the product of the tensors over the
 vertices of `insert v R` factors as the tensor at the inserted site `v` times the
@@ -30,10 +34,12 @@ obstruction of the per-vertex relation in
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1407--1544 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -89,7 +95,7 @@ This is the vertex-product half of the block-granularity one-site quotient: the
 inserted site `v` is isolated from the residual region product, which is exactly
 the vertex product of `R`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem prod_region_insert_split (A : Tensor G d) (R : Finset V) {v : V} (hv : v ∉ R)
     (ζ : VirtualConfig A)
@@ -128,7 +134,7 @@ through `R`'s own crossing edges, identifying the residual vertex product as a
 blocked-region weight of `R`; that bookkeeping is recorded as the remaining
 obstruction in `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedWeight_insert_eq_sum_split (A : Tensor G d) (R : Finset V)
     {v : V} (hv : v ∉ R)
@@ -206,7 +212,7 @@ This is the boundary-configuration half of the block-granularity one-site
 quotient: it folds the `insert v R` boundary label and the local configuration at
 `v` into the boundary label of `R`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBoundaryLabel_eq_boundaryLabelOfInsert (A : Tensor G d) (R : Finset V)
     {v : V} (hv : v ∉ R) (ζ : VirtualConfig A)

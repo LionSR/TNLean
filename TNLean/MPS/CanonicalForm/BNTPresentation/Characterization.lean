@@ -3,10 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
+public import TNLean.MPS.CanonicalForm.Definitions
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.BNT.Basic
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Characterization of a basis of normal tensors
@@ -30,6 +36,8 @@ This module constructs a basis of normal tensors from literal CPSV canonical-for
 choosing one representative from each MPV phase-equivalence class of the displayed blocks.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 section
@@ -41,70 +49,69 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ} {A : MPTensor α (Fin D)}
 
-/-- Every sector of a full-support sector decomposition is represented in any
-basis of normal tensors for the same matrix product vectors.
+/-- **Matching by comparison of coefficients.** Let the basis tensors of a sector decomposition `P`
+and the tensors `B k` be normal, with no two basis tensors of `P` and no two of the `B k` related
+by a gauge and a scalar. If the vectors of `P` are combinations of those of the `B k` at all large
+lengths, then every basis tensor of `P` is phase equivalent to some `B k`.
 
-The nonzero copy weights make each sector coefficient nonzero infinitely
-often, excluding the unused-candidate counterexample to unrestricted BNT
-uniqueness.  This is the full-support direction used in the sector matching
-argument of CPSV16, Appendix A, lines 1135--1148 and 1182.
+A basis tensor of `P` equivalent to no `B k` would be linearly independent of the others at large
+lengths, and its coefficient, a sum of powers of nonzero weights, does not vanish eventually.
 
-Source: arXiv:1606.00608, Proposition 2.7 and Appendix A, lines 1135--1148
-and 1182 of `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
-theorem SectorDecomposition.exists_phase_match_of_isBasisOfNormalTensors
-    {g : ℕ} {dimB : Fin g → ℕ} [∀ j, NeZero (dimB j)]
-    {P : SectorDecomposition (α)} [∀ j, NeZero (P.basisDim j)]
-    (B : (j : Fin g) → MPTensor α (Fin (dimB j)))
-    (hPNormal : ∀ j, IsNormalTensor (P.basis j))
-    (hPDistinct : BlocksNotGaugePhaseEquiv (α := α) P.basis)
-    (hBNormal : ∀ j, IsNormalTensor (B j))
-    (hBNT : IsBasisOfNormalTensors P.toTensor (fun j => ⟨dimB j, B j⟩))
-    (j₀ : Fin P.basisCount) :
-    ∃ k : Fin g, MPVBlockPhaseEquiv (P.basis j₀) (B k) := by
-  have hCross : ∀ {D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂] {A : MPTensor α (Fin D₁)}
-      {A' : MPTensor α (Fin D₂)}, IsNormalTensor A → IsNormalTensor A' →
-      (∀ h : D₁ = D₂, ¬ GaugePhaseEquiv (cast (congr_arg (fun n => MPTensor α (Fin n)) h) A) A') →
-      Tendsto (fun N => mpvOverlap A A' N) atTop (𝓝 0) := fun hA hA' h =>
-    overlap_tendsto_zero_of_not_mpvBlockPhaseEquiv hA hA' fun hPhase =>
-      let ⟨hdim, hGPE⟩ := hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor hA hA'
-      h hdim hGPE
+Source: arXiv:1606.00608, Proposition 2.7 and Appendix A, lines 1135--1148 and 1182. -/
+theorem SectorDecomposition.exists_mpvBlockPhaseEquiv_of_mpvState_eq_sum
+    {κ : Type*} [Fintype κ] {dimB : κ → ℕ} {P : SectorDecomposition α}
+    {B : (k : κ) → MPTensor α (Fin (dimB k))}
+    (hP : ∀ j, IsNormalTensor (P.basis j)) (hPd : BlocksNotGaugePhaseEquiv P.basis)
+    (hB : ∀ k, IsNormalTensor (B k)) (hBd : BlocksNotGaugePhaseEquiv B)
+    (h : ∀ᶠ N in atTop, ∃ b : κ → ℂ, mpvState P.toTensor N = ∑ k, b k • mpvState (B k) N)
+    (j : Fin P.basisCount) : ∃ k, MPVBlockPhaseEquiv (P.basis j) (B k) := by
   refine P.exists_rel_of_mpvState_eq_sum (p := 1)
     (fun j k => MPVBlockPhaseEquiv (P.basis j) (B k)) (fun N k => mpvState (B k) N)
-    (fun j k ⟨ζ, hζ, hmpv⟩ N hN => ⟨(ζ ^ N)⁻¹, PiLp.ext fun σ => ?_⟩) one_pos ?_ ?_ j₀
+    (fun j k ⟨ζ, hζ, hmpv⟩ N hN => ⟨(ζ ^ N)⁻¹, PiLp.ext fun σ => ?_⟩) one_pos ?_ h j
   · simp only [mpvState_apply, PiLp.smul_apply, smul_eq_mul, hmpv N hN σ,
       inv_mul_cancel_left₀ (pow_ne_zero N hζ)]
   · exact (eventually_linearIndependent_of_two_family_overlap_tendsto_orthonormal
       (fun j : {j // ∀ k, ¬ MPVBlockPhaseEquiv (P.basis j) (B k)} => P.basis j) B
-      (fun j => (hPNormal j).selfOverlap_tendsto_one)
-      (fun i j hij => hCross (hPNormal i) (hPNormal j)
-        (hPDistinct i j fun h => hij (Subtype.ext h)))
-      (fun k => (hBNormal k).selfOverlap_tendsto_one)
-      (fun k l hkl => hCross (hBNormal k) (hBNormal l) (hBNT.blocks_not_gaugePhaseEquiv k l hkl))
-      (fun j k => overlap_tendsto_zero_of_not_mpvBlockPhaseEquiv (hPNormal j) (hBNormal k)
+      (fun j => (hP j).selfOverlap_tendsto_one)
+      (fun i j hij => (hP i).mpvOverlap_tendsto_zero (hP j)
+        (hPd i j fun h => hij (Subtype.ext h)))
+      (fun k => (hB k).selfOverlap_tendsto_one)
+      (fun k l hkl => (hB k).mpvOverlap_tendsto_zero (hB l) (hBd k l hkl))
+      (fun j k => overlap_tendsto_zero_of_not_mpvBlockPhaseEquiv (hP j) (hB k)
         (j.property k))).mono fun _ h _ => h
-  · filter_upwards [eventually_gt_atTop 0] with N hN
-    obtain ⟨c, hc⟩ := hBNT.spans_mpv N hN
-    exact ⟨c, mpvState_eq_sum_of_decomp P.toTensor B c hc⟩
 
-/-- Two families of pairwise inequivalent normal tensors, in which every member of either family is
-phase equivalent to a member of the other, are matched by a bijection. -/
-theorem exists_equiv_of_forall_exists_mpvBlockPhaseEquiv
-    {r s : ℕ} {dimA : Fin r → ℕ} {dimB : Fin s → ℕ}
-    [∀ j, NeZero (dimA j)] [∀ k, NeZero (dimB k)]
-    {A : (j : Fin r) → MPTensor α (Fin (dimA j))} {B : (k : Fin s) → MPTensor α (Fin (dimB k))}
-    (hA : ∀ j, IsNormalTensor (A j)) (hB : ∀ k, IsNormalTensor (B k))
-    (hAd : BlocksNotGaugePhaseEquiv A) (hBd : BlocksNotGaugePhaseEquiv B)
-    (hAB : ∀ j, ∃ k, MPVBlockPhaseEquiv (A j) (B k))
-    (hBA : ∀ k, ∃ j, MPVBlockPhaseEquiv (B k) (A j)) :
-    ∃ e : Fin r ≃ Fin s, ∀ j, MPVBlockPhaseEquiv (A j) (B (e j)) := by
-  refine exists_equiv_of_forall_exists_rel hAB (fun k => (hBA k).imp fun _ h => h.symm)
-    (fun {i j k} hi hj => ?_) (fun {i k l} hk hl => ?_) <;> by_contra hne
-  · obtain ⟨hdim, h⟩ :=
-      (hi.trans hj.symm).dim_eq_and_gaugePhaseEquiv_of_isNormalTensor (hA i) (hA j)
-    exact hAd i j hne hdim h
-  · obtain ⟨hdim, h⟩ :=
-      (hk.symm.trans hl).dim_eq_and_gaugePhaseEquiv_of_isNormalTensor (hB k) (hB l)
-    exact hBd k l hne hdim h
+/-- **Uniqueness of the basis tensors.** If two sector decompositions with normal, pairwise
+gauge-phase inequivalent basis tensors generate eventually proportional nonzero matrix product
+vectors, then a bijection matches their basis tensors up to phase equivalence.
+
+Source: arXiv:1606.00608, Proposition 2.7, lines 1135--1148, and the proof of Theorem 2.10 at
+line 1182. -/
+theorem SectorDecomposition.exists_equiv_mpvBlockPhaseEquiv {P Q : SectorDecomposition α}
+    (hP : ∀ j, IsNormalTensor (P.basis j)) (hPd : BlocksNotGaugePhaseEquiv P.basis)
+    (hQ : ∀ k, IsNormalTensor (Q.basis k)) (hQd : BlocksNotGaugePhaseEquiv Q.basis)
+    (hProp : EventuallyNonzeroProportionalMPV₂ P.toTensor Q.toTensor) :
+    ∃ β : Fin Q.basisCount ≃ Fin P.basisCount, ∀ k,
+      MPVBlockPhaseEquiv (P.basis (β k)) (Q.basis k) := by
+  have hsum : ∀ {P Q : SectorDecomposition α},
+      EventuallyNonzeroProportionalMPV₂ P.toTensor Q.toTensor → ∀ᶠ N in atTop,
+        ∃ b : Fin Q.basisCount → ℂ, mpvState P.toTensor N = ∑ k, b k • mpvState (Q.basis k) N :=
+    fun {P Q} h => h.mono fun N ⟨c, _, hEq⟩ => ⟨fun k => c * Q.coeff N k, by
+      have h : mpvState P.toTensor N = c • mpvState Q.toTensor N :=
+        PiLp.ext fun σ => by simpa using hEq σ
+      simp only [h, Q.mpvState_toTensor_eq_sum_coeff, Finset.smul_sum, smul_smul]⟩
+  have hinj : ∀ {R : SectorDecomposition α}, (∀ j, IsNormalTensor (R.basis j)) →
+      BlocksNotGaugePhaseEquiv R.basis → ∀ {i j}, MPVBlockPhaseEquiv (R.basis i) (R.basis j) →
+        i = j := by
+    intro R hR hRd i j h
+    by_contra hne
+    obtain ⟨hdim, h⟩ := h.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor (hR i) (hR j)
+    exact hRd i j hne hdim h
+  exact exists_equiv_of_forall_exists_rel
+    (R := fun k j => MPVBlockPhaseEquiv (P.basis j) (Q.basis k))
+    (fun k => (exists_mpvBlockPhaseEquiv_of_mpvState_eq_sum hQ hQd hP hPd (hsum hProp.symm) k).imp
+      fun _ h => h.symm)
+    (exists_mpvBlockPhaseEquiv_of_mpvState_eq_sum hP hPd hQ hQd (hsum hProp))
+    (fun h₁ h₂ => hinj hQ hQd (h₁.symm.trans h₂)) (fun h₁ h₂ => hinj hP hPd (h₁.trans h₂.symm))
 
 /-- Characterization of a basis of normal tensors by coverage of the normal
 canonical-form summands and minimality under gauge-phase equivalence.
@@ -139,117 +146,45 @@ theorem isBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal
   classical
   constructor
   · intro hBNT
-    have hBasisNormal := hBNT.blocks_normal
-    have hBasisDistinct := hBNT.blocks_not_gaugePhaseEquiv
-    refine ⟨hBasisNormal, ?_, ?_⟩
-    · let classes := mpvPhaseClassData blocks
-      let P := collapsedBntSectorDecomp (α := α) μ blocks hμne
-      have hPBasis : ∀ j : Fin P.basisCount,
-          P.basis j = blocks (classes.repr j) := by
-        intro j
-        rfl
-      have hPBasisDim : ∀ j : Fin P.basisCount,
-          P.basisDim j = dimCF (classes.repr j) := by
-        intro j
-        rfl
-      let : ∀ j : Fin P.basisCount, NeZero (P.basisDim j) := fun j => by
-        rw [hPBasisDim j]
-        infer_instance
-      have hPNormal : ∀ j : Fin P.basisCount, IsNormalTensor (P.basis j) := by
-        intro j
-        rw [hPBasis j]
-        exact hBlocksNormal (classes.repr j)
-      have hPDistinct : BlocksNotGaugePhaseEquiv (α := α) P.basis := by
-        simpa [P, classes, collapsedBntSectorDecomp] using classes.blocks_not_equiv
-      have hPA : SameMPV₂Pos P.toTensor A :=
-        (collapsedBntSectorDecomp_sameMPV₂Pos (α := α) μ blocks hμne).trans hCF.symm
-      have hPBNT :
-          IsBasisOfNormalTensors P.toTensor
-            (fun j => ⟨dimB j, basis j⟩) := by
-        refine {
-          blocks_normal := hBNT.blocks_normal
-          spans_mpv := ?_
-          eventually_li := hBNT.eventually_li
-        }
-        · intro N hN
-          obtain ⟨c, hc⟩ := hBNT.spans_mpv N hN
-          refine ⟨c, fun σ => ?_⟩
-          rw [hPA N hN σ]
-          exact hc σ
-      intro k
-      obtain ⟨jClass, q, hEnum⟩ := classes.exists_enum_eq k
-      obtain ⟨jBasis, hRepBasis⟩ :=
-        P.exists_phase_match_of_isBasisOfNormalTensors basis
-          hPNormal hPDistinct hBasisNormal hPBNT jClass
-      have hBasisRep : MPVBlockPhaseEquiv (basis jBasis) (blocks (classes.repr jClass)) := by
-        rw [← hPBasis jClass]
-        exact hRepBasis.symm
-      have hRepBlock : MPVBlockPhaseEquiv (blocks (classes.repr jClass)) (blocks k) := by
-        rw [← hEnum]
-        exact classes.enum_phase jClass q
-      have hBasisBlock : MPVBlockPhaseEquiv (basis jBasis) (blocks k) :=
-        hBasisRep.trans hRepBlock
-      obtain ⟨hdim, hGPE⟩ :=
-        hBasisBlock.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-          (hBasisNormal jBasis) (hBlocksNormal k)
-      obtain ⟨X, ζ, hζ, hrel⟩ := hGPE
-      have hζnorm : ‖ζ‖ = 1 :=
-        norm_eq_one_of_gaugePhase_cast_of_isNormalTensor
-          (hBasisNormal jBasis) (hBlocksNormal k) hdim hrel
-      exact ⟨jBasis, hdim, X, ζ, hζnorm, hrel⟩
-    · intro j k hjk hdim hUnit
-      obtain ⟨X, ζ, hζnorm, hrel⟩ := hUnit
-      exact hBasisDistinct j k hjk hdim
-        ⟨X, ζ, Complex.ne_zero_of_norm_eq_one hζnorm, hrel⟩
-  · rintro ⟨hBasisNormal, hCover, hUnitDistinct⟩
-    have hDistinct : BlocksNotGaugePhaseEquiv (α := α) basis := by
-      intro j k hjk hdim hGPE
-      obtain ⟨X, ζ, _hζ, hrel⟩ := hGPE
-      apply hUnitDistinct j k hjk hdim
-      exact ⟨X, ζ,
-        norm_eq_one_of_gaugePhase_cast_of_isNormalTensor
-          (hBasisNormal j) (hBasisNormal k) hdim hrel,
-        hrel⟩
-    choose jOf hdimOf XOf ζOf hζnormOf hrelOf using hCover
-    have hGPE : ∀ k : Fin r,
-        GaugePhaseEquiv
-          (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) (hdimOf k)) (basis (jOf k)))
-          (blocks k) := fun k =>
-      ⟨XOf k, ζOf k,
-        Complex.ne_zero_of_norm_eq_one (hζnormOf k), hrelOf k⟩
-    have hPhase : ∀ k : Fin r,
-        MPVBlockPhaseEquiv (basis (jOf k)) (blocks k) := fun k =>
-      MPVBlockPhaseEquiv.of_gaugePhaseEquiv_cast
-        (basis (jOf k)) (blocks k) (hdimOf k) (hGPE k)
-    choose ζ hζ hmpv using hPhase
-    refine {
-      blocks_normal := hBasisNormal
-      spans_mpv := ?_
-      eventually_li :=
-        exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv
-          basis hBasisNormal hDistinct
-    }
-    intro N hN
-    let c : Fin g → ℂ := fun j =>
-      ∑ k : Fin r, if jOf k = j then (μ k * ζ k) ^ N else 0
-    refine ⟨c, ?_⟩
-    intro σ
-    calc
-      mpv A σ = mpv (toTensorFromBlocks (α := α) μ blocks) σ := hCF N hN σ
-      _ = ∑ k : Fin r, (μ k) ^ N * mpv (blocks k) σ := by
-        simpa [smul_eq_mul] using mpv_toTensorFromBlocks_eq_sum μ blocks σ
-      _ = ∑ k : Fin r, (μ k * ζ k) ^ N * mpv (basis (jOf k)) σ := by
-        refine Finset.sum_congr rfl ?_
-        intro k _
-        rw [hmpv k N hN σ, mul_pow]
-        ring
-      _ = ∑ j : Fin g, c j * mpv (basis j) σ := by
-        have hGroup :=
-          Fintype.sum_fiber_smul (φ := jOf)
-            (a := fun k : Fin r => (μ k * ζ k) ^ N)
-            (v := fun j : Fin g => mpvState (α := α) (basis j) N)
-        have hComponent := congrArg (fun v : MPVSpace (α) N => v σ) hGroup
-        simpa [c, mpvState_apply, PiLp.smul_apply, smul_eq_mul] using hComponent
+    have hN := hBNT.blocks_normal
+    have hD := hBNT.blocks_not_gaugePhaseEquiv
+    refine ⟨hN, fun k => ?_, fun j k hjk hdim ⟨X, ζ, hζ, hrel⟩ =>
+      hD j k hjk hdim ⟨X, ζ, Complex.ne_zero_of_norm_eq_one hζ, hrel⟩⟩
+    -- The representative of the phase class of `blocks k` is a basis tensor up to phase.
+    let classes := mpvPhaseClassData blocks
+    let P := collapsedBntSectorDecomp (α := α) μ blocks hμne
+    have : ∀ j, NeZero (P.basisDim j) := fun j => inferInstanceAs (NeZero (dimCF (classes.repr j)))
+    obtain ⟨l, q, rfl⟩ := classes.exists_enum_eq k
+    obtain ⟨j, hj⟩ := SectorDecomposition.exists_mpvBlockPhaseEquiv_of_mpvState_eq_sum (P := P)
+      (fun j => hBlocksNormal (classes.repr j)) classes.blocks_not_equiv hN hD
+      ((eventually_gt_atTop 0).mono fun N hN => (hBNT.spans_mpv N hN).imp fun c hc =>
+        mpvState_eq_sum_of_decomp P.toTensor basis c fun σ =>
+          (((collapsedBntSectorDecomp_sameMPV₂Pos μ blocks hμne).trans hCF.symm) N hN σ).trans
+            (hc σ)) l
+    have hjk : MPVBlockPhaseEquiv (basis j) (blocks (classes.enum l q)) :=
+      hj.symm.trans (classes.enum_phase l q)
+    obtain ⟨hdim, X, ζ, -, hrel⟩ :=
+      hjk.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor (hN j) (hBlocksNormal _)
+    exact ⟨j, hdim, X, ζ, norm_eq_one_of_gaugePhase_cast_of_isNormalTensor (hN j)
+      (hBlocksNormal _) hdim hrel, hrel⟩
+  · rintro ⟨hN, hCover, hMin⟩
+    choose jOf hdim X ζ hζ hrel using hCover
+    choose ξ _ hξ using fun k => MPVBlockPhaseEquiv.of_gaugePhaseEquiv_cast (basis (jOf k))
+      (blocks k) (hdim k) ⟨X k, ζ k, Complex.ne_zero_of_norm_eq_one (hζ k), hrel k⟩
+    refine
+      { blocks_normal := hN
+        spans_mpv := fun N hNpos =>
+          ⟨fun j => ∑ k, if jOf k = j then (μ k * ξ k) ^ N else 0, fun σ => ?_⟩
+        eventually_li := exists_eventually_linearIndependent_of_isNormal basis
+          (fun j => (hN j).isNormal) fun j k hjk hdim ⟨X, ζ, _, hrel⟩ => hMin j k hjk hdim
+            ⟨X, ζ, norm_eq_one_of_gaugePhase_cast_of_isNormalTensor (hN j) (hN k) hdim hrel,
+              hrel⟩ }
+    rw [hCF N hNpos σ, mpv_toTensorFromBlocks_eq_sum]
+    simp only [Finset.sum_mul, ite_mul, zero_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _), hξ k N hNpos σ, smul_eq_mul, mul_pow,
+      mul_assoc]
 
 /-- Characterization of a basis of normal tensors for literal CPSV canonical-form data.
 
@@ -303,8 +238,6 @@ theorem _root_.MPTensor.CanonicalFormData.exists_isBasisOfNormalTensors
         (∀ j, 0 < dimB j) ∧
         IsBasisOfNormalTensors A (fun j ↦ ⟨dimB j, basis j⟩) := by
   classical
-  let : ∀ k, NeZero (data.dim k) :=
-    fun k ↦ ⟨Nat.ne_of_gt (data.dim_pos k)⟩
   let classes := mpvPhaseClassData data.blocks
   let dimB : Fin classes.g → ℕ := fun j ↦ data.dim (classes.repr j)
   let basis : (j : Fin classes.g) → MPTensor α (Fin (dimB j)) :=

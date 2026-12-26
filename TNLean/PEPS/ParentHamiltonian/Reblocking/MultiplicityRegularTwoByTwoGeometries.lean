@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularOpenRectangle
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularOpenRectangle
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
 
 /-!
 # Parent ground spaces and twisted cylinders for `L_G^{⊕ r}`
@@ -36,6 +40,8 @@ Theorems 5.7, 5.9, and 6.9 (`Papers/1001.3807/paper_v3.tex`, lines 1515–1621, 
 See `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix InnerProductSpace ComplexOrder
@@ -137,17 +143,10 @@ theorem exists_multRegTwoByTwoAmbientUnitary_parentGroundSpace {d : ℕ}
     exact ⟨fun h0 ↦ congrArg WithLp.ofLp h0, fun h0 ↦ congrArg (WithLp.toLp 2) h0⟩
   have hmap : Submodule.map Uren.toLinearMap Gf =
       Submodule.map (physicalStateProductRight Ω) Gc := by
-    rw [show Gf = _ from hGf, show Gc = _ from hGc, Submodule.map_span, Submodule.map_span,
-      ← Set.range_comp, ← Set.range_comp]
-    refine le_antisymm (Submodule.span_le.mpr fun _ ⟨p, hp⟩ ↦ hp ▸ ?_)
-      (Submodule.span_le.mpr fun _ ⟨p, hp⟩ ↦ hp ▸ ?_)
-    · change Uren _ ∈ _; rw [(hcl p.val.1 p.val.2).2.2.1]
-      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨p, rfl⟩)
-    · change physicalStateProductRight Ω _ ∈ _
-      rw [show physicalStateProductRight Ω _ = (R : ℂ)⁻¹ • Uren _ from by
-        change physicalStateProduct _ Ω = _; rw [(hcl p.val.1 p.val.2).2.2.1, smul_smul,
-          inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]]
-      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨p, rfl⟩)
+    rw [show Gf = _ from hGf, show Gc = _ from hGc,
+      Submodule.map_span (physicalStateProductRight Ω), ← Set.range_comp]
+    exact map_span_range_eq_of_smul Uren.toLinearMap (Complex.ofReal_ne_zero.mpr hRpos.ne')
+      fun p ↦ (hcl p.val.1 p.val.2).2.2.1
   obtain ⟨hpsd, hconj_ker, hproj, Φ, hΦ_apply⟩ := unitary_conjugate_kernel_and_projector
     Uren M (LinearEquiv.apply_symm_apply Matrix.toEuclideanLin _) Hf hHf_psd Hc Ω hω hmap
   refine ⟨c, hc, ι, Uloc, hω, hmap, hpsd, hconj_ker, hproj, hdimf.trans hdimc.symm, hdimf,
@@ -216,7 +215,6 @@ theorem multRegCyl_renorm [Fintype P] [DecidableEq P]
         physicalStateProduct
           (multRegOpenNetState (cylLegEquiv w h) (cylTwist w h g) a (Prod.fst ∘ β))
           (multRegOpenNetEmbeddedAncilla (cylLegEquiv w h) ι (multRegBoundarySurplus β)) := by
-  have hh := NeZero.pos h
   have hc0 : kitaevCornerEquiv 0 = (1, 1) := rfl; have hc1 : kitaevCornerEquiv 1 = (1, 0) := rfl
   have hc2 : kitaevCornerEquiv 2 = (0, 0) := rfl; have hc3 : kitaevCornerEquiv 3 = (0, 1) := rfl
   refine multRegOpenNet_renorm (cylLegEquiv w h) (cylLegEquiv (w * 2) (h * 2))
@@ -414,43 +412,11 @@ theorem exists_multRegTwoByTwoAmbientUnitary_cylinder [Fintype P] [DecidableEq P
     finrank_multRegCylBoundaryImage_one w h a ha⟩
   obtain ⟨hne_c, _, hdim_c⟩ := multRegCyl_gram_and_dim w h a ha g
   obtain ⟨hne_f, _, hdim_f⟩ := multRegCyl_gram_and_dim (w * 2) (h * 2) a ha g
-  have hstep (β) := multRegCyl_renorm (w := w) (h := h) a ι c Uloc hU g β
-  have hrange : Set.range (fun β ↦ multRegOpenNetState (cylLegEquiv (w * 2) (h * 2))
-        (cylTwist (w * 2) (h * 2) g) a (multRegSplitBoundary (cylFineBoundaryEquiv w) β)) =
-      Set.range (multRegOpenNetState (cylLegEquiv (w * 2) (h * 2))
-        (cylTwist (w * 2) (h * 2) g) a) := by
-    ext ψ; refine ⟨fun ⟨β, hβ⟩ ↦ ⟨_, hβ⟩, fun ⟨βf, hβf⟩ ↦ ⟨fun e ↦
-      (βf (cylFineBoundaryEquiv w (e, 0)), βf (cylFineBoundaryEquiv w (e, 1))), ?_⟩⟩
-    rw [← hβf]; dsimp only; congr 1; funext b
-    obtain ⟨⟨e, k⟩, rfl⟩ := (cylFineBoundaryEquiv w).surjective b
-    fin_cases k <;> simp [multRegSplitBoundary]
-  have hmap : Submodule.map (openNetRenormUnitary (cylTilingEquiv w h) Uloc).toLinearMap
-        (multRegCylBoundaryImage (w * 2) (h * 2) a g) =
-      physicalSubspaceProduct (multRegCylBoundaryImage w h a g)
-        (Submodule.span ℂ (Set.range (multRegOpenNetEmbeddedAncilla (cylLegEquiv w h) ι))) := by
-    rw [multRegCylBoundaryImage, ← hrange]
-    exact multRegOpenNet_subspace_map _ _ _ _ hRpos hstep
-  refine ⟨fun β ↦ ?_, fun z ↦ ?_, hmap,
-    ⟨submoduleIsometryEquiv (openNetRenormUnitary (cylTilingEquiv w h) Uloc) _ _ hmap,
-      fun _ ↦ rfl⟩,
-    hdim_c, by simpa only [Nat.card_eq_fintype_card,
-      show 2 * (w * 2) = 4 * w by omega] using hdim_f,
-    by rw [(submoduleIsometryEquiv (openNetRenormUnitary (cylTilingEquiv w h) Uloc)
-        _ _ hmap).toLinearEquiv.finrank_eq, finrank_physicalSubspaceProduct]⟩
-  · have hfwd := hstep β
-    have hnorm := LinearIsometry.normalized_physicalStateProduct
-      (openNetRenormUnitary (cylTilingEquiv w h) Uloc).toLinearIsometry _ _ _ hRpos
-      (hOC.1 _) hfwd
-    refine ⟨hne_f _, hne_c _, hfwd,
-      (openNetRenormUnitary (cylTilingEquiv w h) Uloc).injective ?_, hnorm,
-      (openNetRenormUnitary (cylTilingEquiv w h) Uloc).injective ?_,
-      fun k ↦ funext fun e ↦ Prod.ext (by simp [multRegBoundarySurplus, multRegPairAct,
-        multRegAct, mul_inv_rev, mul_assoc]) rfl⟩
-    · rw [LinearIsometryEquiv.apply_symm_apply, map_smul, hfwd, smul_smul,
-        inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]
-    · rw [LinearIsometryEquiv.apply_symm_apply]; exact hnorm.symm
-  · rw [map_sum, Finset.smul_sum]
-    exact Finset.sum_congr rfl fun β _ ↦ by rw [map_smul, hstep β, smul_comm]
+  obtain ⟨hstate, hsum, hmap, hΦ, hdim⟩ := multRegOpenNet_factorization
+    (cylFineBoundaryEquiv w) (openNetRenormUnitary (cylTilingEquiv w h) Uloc)
+    _ _ _ hRpos hOC.1 hne_f hne_c (multRegCyl_renorm (w := w) (h := h) a ι c Uloc hU g)
+  exact ⟨hstate, hsum, hmap, hΦ, hdim_c,
+    by simpa only [show 2 * (w * 2) = 4 * w by omega] using hdim_f, hdim⟩
 
 end MultiplicityRegularOpenAndCylinder
 end TNLean.PEPS

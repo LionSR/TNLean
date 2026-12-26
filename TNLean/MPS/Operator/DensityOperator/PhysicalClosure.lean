@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Operator.DensityOperator.ZCL
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # Physical closures of MPO tensors
@@ -30,6 +32,8 @@ idempotence of the physical-trace transfer, source zero correlation length
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   lines 638--657 and Proposition C.7
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

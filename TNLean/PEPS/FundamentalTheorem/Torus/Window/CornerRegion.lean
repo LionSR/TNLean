@@ -3,11 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
 import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugedWeightCovariance
-import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
+import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
 
 /-!
 # Corner comparison regions at the minimal torus sizes
@@ -34,6 +39,8 @@ it does not assume these data as part of the normal-tensor hypotheses.
 The argument is the final comparison in arXiv:1804.04964, proof of Theorem 3,
 lines 1544–1571, and applies to all positive window lengths.
 -/
+
+@[expose] public section
 
 section
 

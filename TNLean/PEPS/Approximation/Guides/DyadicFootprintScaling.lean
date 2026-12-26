@@ -3,7 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
+public import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
+public import Mathlib.Topology.Algebra.ConstMulAction
+public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Analysis.Normed.Group.Real
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Topology.Algebra.Ring.Real
 import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+import Mathlib.Analysis.Normed.MulAction
+import Mathlib.Topology.MetricSpace.IsometricSMul
+import Mathlib.Analysis.Normed.Module.Basic
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Footprint ratios uniform in the scale
@@ -15,8 +29,9 @@ outer squares of radius at most `2 u`, so the source's inner patch radius is `u 
 `ν n / 2`) for the ratio `ν` of this file. The source obtains `ν` from the compactness observation:
 the scaled old and new guides form finitely many label-equality types, the radius parameters
 range over compact intervals bounded away from zero, and the joint sets of a radius and a point
-are closed because being outside an open square is a non-strict distance inequality. This file
-proves this argument in the following form:
+are closed. Here the ratios are explicit and no compactness is used
+(`TNLean.PEPS.Approximation.Guides.DyadicConicalFootprints`). This file
+proves the transport of the condition between guides that the reduction to templates needs:
 
 * the two-owner condition for a guide, a working set, hole centers, an inner radius and a
   footprint radius; it survives shrinking the footprint and identifying labels;
@@ -24,23 +39,14 @@ proves this argument in the following form:
   holes have been resized;
 * it is invariant under the similarities `u ↦ v + s u`, `s > 0`, of the sup metric, which scale
   all radii by `s`;
-* for one guide with finitely many values whose true vertices in a compact working set lie strictly
-  inside the smallest inner holes, the joint sets of a radius in `[r₀, r₁]`, `0 < r₀`, and a point
-  are compact, and one footprint radius works for every inner radius in that interval;
-* consequently, for finitely many template guides, one ratio `ν > 0` works for every template,
-  every relabelling, every scale `s > 0`, every center and every inner radius in `s [r₀, r₁]`, with
-  footprint radius `ν s`.
 * injective relabellings and homeomorphisms preserve true vertices, so a guide that agrees near a
   center with an injective relabelling of a similar image of a template inherits the template's
   two-owner condition, with holes at its own true vertices;
 * a representative map of each label-equality type of a relabelling, through which the relabelling
-  is injective;
-* a block guide near a grid corner, in units of its side, is a relabelling of a block guide of side
-  one labelled by the slots of a square window of blocks.
+  is injective.
 
 The guides of the protocol are identified with relabelled similar images of finitely many
-templates in `TNLean.PEPS.Approximation.Guides.DyadicFootprintTemplates` (near a mark) and
-`TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints` (direct repaintings and resizings).
+templates in `TNLean.PEPS.Approximation.Guides.DyadicFootprintTemplates`.
 
 Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
@@ -50,6 +56,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   and its uniformity (lines 447–479), the point covers (lines 481–505), the direct repainting
   (lines 507–527) and the resizing (lines 529–541).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 
@@ -152,97 +160,6 @@ theorem HasTwoOwnerFootprints.image_similarity {ι : Type*} {g : ℝ × ℝ → 
       exact mul_lt_mul_of_pos_left hd hs
   intro x p₁ p₂ p₃ h₁ h₂ h₃
   exact h _ _ _ _ (key h₁) (key h₂) (key h₃)
-
-/-! ### Closed joint sets and the radius parameter -/
-
-/-- **The joint sets of a radius and a point are compact.** For a guide `f`, a compact working set
-`W`, hole centers `H` and a label `c`, the pairs `(r, y)` with `r ∈ [r₀, r₁]`, `y` in the closure of
-the region of `c` and in `W`, and `y` outside every open inner hole `ball h r` form a compact set:
-being outside an open square is the non-strict inequality `r ≤ dist y h`.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:464–469`. -/
-theorem isCompact_footprintJointSet {ι : Type*} (f : ℝ × ℝ → ι) {W : Set (ℝ × ℝ)}
-    (hW : IsCompact W) (H : Set (ℝ × ℝ)) (r₀ r₁ : ℝ) (c : ι) :
-    IsCompact {q : ℝ × (ℝ × ℝ) | q.1 ∈ Icc r₀ r₁ ∧ q.2 ∈ closure (f ⁻¹' {c}) ∩ W ∧
-      ∀ h ∈ H, q.1 ≤ dist q.2 h} := by
-  refine (isCompact_Icc.prod (hW.inter_left isClosed_closure)).of_isClosed_subset ?_
-    fun q hq => ⟨hq.1, hq.2.1⟩
-  have h1 : IsClosed {q : ℝ × (ℝ × ℝ) | q.1 ∈ Icc r₀ r₁} := isClosed_Icc.preimage continuous_fst
-  have h2 : IsClosed {q : ℝ × (ℝ × ℝ) | q.2 ∈ closure (f ⁻¹' {c}) ∩ W} :=
-    (isClosed_closure.inter hW.isClosed).preimage continuous_snd
-  have h3 : IsClosed {q : ℝ × (ℝ × ℝ) | ∀ h ∈ H, q.1 ≤ dist q.2 h} := by
-    simp only [ofPred_forall]
-    exact isClosed_iInter fun h => isClosed_iInter fun _ =>
-      isClosed_le continuous_fst (continuous_snd.dist continuous_const)
-  exact h1.inter (h2.inter h3)
-
-/-- **The two-owner condition uniform in the inner radius.** Let a guide take finitely many values,
-let `W` be compact, `0 < r₀`, and let every true vertex of the guide in `W` lie in an open inner
-hole `ball h r₀`, `h ∈ H`, of the smallest radius. Then one footprint radius `δ > 0` gives the
-two-owner condition for every inner radius `r ∈ [r₀, r₁]`.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:453–469`. -/
-theorem exists_hasTwoOwnerFootprints_Icc {ι : Type*} {f : ℝ × ℝ → ι} (hfin : (range f).Finite)
-    {W : Set (ℝ × ℝ)} (hW : IsCompact W) {H : Set (ℝ × ℝ)} {r₀ r₁ : ℝ}
-    (hH : ∀ c ∈ W, IsTrueVertex f c → ∃ h ∈ H, c ∈ ball h r₀) :
-    ∃ δ > 0, ∀ r ∈ Icc r₀ r₁, HasTwoOwnerFootprints f W H r δ := by
-  have : Finite (range f) := hfin.to_subtype
-  let F : range f → Set (ℝ × (ℝ × ℝ)) := fun c =>
-    {q | q.1 ∈ Icc r₀ r₁ ∧ q.2 ∈ closure (f ⁻¹' {c.val}) ∩ W ∧ ∀ h ∈ H, q.1 ≤ dist q.2 h}
-  have hF : ∀ c, IsCompact (F c) := fun c => isCompact_footprintJointSet f hW H r₀ r₁ c.val
-  have h3 : ∀ c₁ c₂ c₃ : range f, c₁ ≠ c₂ → c₁ ≠ c₃ → c₂ ≠ c₃ →
-      F c₁ ∩ F c₂ ∩ F c₃ = ∅ := by
-    intro c₁ c₂ c₃ h12 h13 h23
-    refine eq_empty_of_forall_notMem ?_
-    rintro ⟨r, y⟩ ⟨⟨⟨hr, ⟨hy₁, hyW⟩, hyH⟩, ⟨-, ⟨hy₂, -⟩, -⟩⟩, ⟨-, ⟨hy₃, -⟩, -⟩⟩
-    obtain ⟨h, hh, hyh⟩ := hH y hyW ⟨c₁.val, c₂.val, c₃.val, Subtype.coe_ne_coe.2 h12,
-      Subtype.coe_ne_coe.2 h13, Subtype.coe_ne_coe.2 h23, hy₁, hy₂, hy₃⟩
-    exact absurd ((hr.1.trans (hyH h hh)).trans_lt (mem_ball.1 hyh)) (lt_irrefl _)
-  obtain ⟨δ, hδ, Hδ⟩ := exists_footprint_two_owners_param hF h3
-  refine ⟨δ, hδ, fun r hr x p₁ p₂ p₃ ⟨⟨b₁, w₁⟩, o₁⟩ ⟨⟨b₂, w₂⟩, o₂⟩ ⟨⟨b₃, w₃⟩, o₃⟩ => ?_⟩
-  have mem (p : ℝ × ℝ) (hw : p ∈ W) (ho : p ∉ ⋃ h ∈ H, ball h r) :
-      (r, p) ∈ F ⟨f p, p, rfl⟩ := by
-    refine ⟨hr, ⟨subset_closure rfl, hw⟩, fun h hh => ?_⟩
-    by_contra hlt
-    exact ho (mem_biUnion hh (mem_ball.2 (not_le.1 hlt)))
-  by_contra hne
-  push Not at hne
-  exact Hδ r x ⟨f p₁, p₁, rfl⟩ ⟨f p₂, p₂, rfl⟩ ⟨f p₃, p₃, rfl⟩
-    (fun h => hne.1 (congrArg Subtype.val h)) (fun h => hne.2.1 (congrArg Subtype.val h))
-    (fun h => hne.2.2 (congrArg Subtype.val h))
-    ⟨⟨p₁, mem p₁ w₁ o₁, by rw [mem_closedBall] at b₁; exact b₁⟩,
-      ⟨p₂, mem p₂ w₂ o₂, by rw [mem_closedBall] at b₂; exact b₂⟩,
-      ⟨p₃, mem p₃ w₃ o₃, by rw [mem_closedBall] at b₃; exact b₃⟩⟩
-
-/-! ### One ratio for finitely many templates -/
-
-/-- **One footprint ratio for all scales.** Let finitely many template guides `g i`, each with
-finitely many values, compact working sets `W i` and hole centers `H i`, have all their true
-vertices in `W i` inside the open inner holes of radius `r₀ > 0`. Then there is one ratio `ν > 0`
-such that, for every template, every relabelling `σ`, every scale `s > 0`, every center `v` and
-every inner radius `r ∈ [r₀, r₁]`, the relabelled image `q ↦ σ (g i (s⁻¹ (q - v)))` satisfies the
-two-owner condition with the image working set and hole centers, inner radius `s r` and footprint
-radius `ν s`. In the source the templates are the finitely many label-equality types of the scaled
-old and new guides, and `s` is `t` near a mark and `n` at a direct repainting or a resizing.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:464–479, 486–491, 515–520,
-534–538`. -/
-theorem exists_footprintRatio {I κ : Type*} [Finite I] {g : I → ℝ × ℝ → κ}
-    (hfin : ∀ i, (range (g i)).Finite) {W H : I → Set (ℝ × ℝ)} (hW : ∀ i, IsCompact (W i))
-    {r₀ r₁ : ℝ} (hH : ∀ i, ∀ c ∈ W i, IsTrueVertex (g i) c → ∃ h ∈ H i, c ∈ ball h r₀) :
-    ∃ ν > 0, ∀ (i : I) {ι : Type*} (σ : κ → ι) (v : ℝ × ℝ) {s : ℝ}, 0 < s →
-      ∀ r ∈ Icc r₀ r₁, HasTwoOwnerFootprints (fun q => σ (g i (s⁻¹ • (q - v))))
-        (similarity v s '' W i) (similarity v s '' H i) (s * r) (ν * s) := by
-  choose δ hδ hδr using fun i => exists_hasTwoOwnerFootprints_Icc (r₁ := r₁) (hfin i) (hW i) (hH i)
-  obtain ⟨ν, hν0, hν⟩ : ∃ ν > 0, ∀ i, ν ≤ δ i := by
-    rcases isEmpty_or_nonempty I with hI | hI
-    · exact ⟨1, one_pos, fun i => hI.elim i⟩
-    · obtain ⟨i₀, hi₀⟩ := Finite.exists_min δ
-      exact ⟨δ i₀, hδ i₀, hi₀⟩
-  refine ⟨ν, hν0, fun i ι σ v s hs r hr => ?_⟩
-  have := (((hδr i r hr).mono (hν i)).image_similarity v hs).relabel σ
-  rw [mul_comm ν s]
-  exact this
 
 /-! ### True vertices under relabelling and similarities -/
 
@@ -430,41 +347,5 @@ def blockSlotLabel {ι : Type*} {M : ℕ} (lab : ℤ × ℤ → ι) (b : ι) : B
 theorem blockSlotLabel_blockSlot {ι : Type*} {M : ℕ} (lab : ℤ × ℤ → ι) (b : ι) {Q : ℤ × ℤ}
     (hQ : Q ∈ blockWindow M) : blockSlotLabel lab b (blockSlot M Q) = lab Q := by
   simp [blockSlot, hQ, blockSlotLabel]
-
-/-- **A block guide in units of its side.** Near a grid corner `blockCorner s Q`, at points
-`blockCorner s Q + s u` with `‖u‖ < M`, a block guide of side `s` is the relabelling of the block
-guide of side one labelled by the slots of the window of radius `M`.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:464–471, 515–520`. -/
-theorem blockGuide_eq_blockSlot {ι : Type*} {s : ℝ} (hs : 0 < s) (lab : ℤ × ℤ → ι)
-    (Q : ℤ × ℤ) (M : ℕ) {u : ℝ × ℝ} (hu : ‖u‖ < M) :
-    blockGuide s lab (blockCorner s Q + s • u) =
-      blockSlotLabel (fun R => lab (Q + R)) (lab Q) (blockGuide 1 (blockSlot M) u) := by
-  rw [Prod.norm_def, max_lt_iff, Real.norm_eq_abs, Real.norm_eq_abs, abs_lt, abs_lt] at hu
-  have hmem : (⌊u.1⌋, ⌊u.2⌋) ∈ blockWindow M :=
-    Finset.mem_product.2 ⟨floor_mem_Icc (by push_cast; linarith) (by push_cast; linarith),
-      floor_mem_Icc (by push_cast; linarith) (by push_cast; linarith)⟩
-  have h1 : (s * Q.1 + s * u.1) / s = u.1 + Q.1 := by field_simp; ring
-  have h2 : (s * Q.2 + s * u.2) / s = u.2 + Q.2 := by field_simp; ring
-  simp only [blockGuide, blockIndex, blockCorner, div_one, Prod.fst_add, Prod.snd_add,
-    Prod.smul_fst, Prod.smul_snd, smul_eq_mul, h1, h2, Int.floor_add_intCast, blockSlot, hmem,
-    dite_true, blockSlotLabel]
-  congr 1
-  exact Prod.ext (add_comm _ _) (add_comm _ _)
-
-/-- On the open square of radius `s M` about a block corner, a block guide of side `s` is the
-block guide of side one labelled by the slots of the window of radius `M`, read through the
-similarity and relabelled first by the class representatives and then by the labels of the
-blocks around the corner.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:464–471, 515–520`. -/
-theorem blockGuide_eq_classRep {ι : Type*} {s : ℝ} (hs : 0 < s) (lab : ℤ × ℤ → ι)
-    (Q : ℤ × ℤ) (M : ℕ) {q : ℝ × ℝ} (hq : q ∈ ball (blockCorner s Q) (s * M)) :
-    blockGuide s lab q = blockSlotLabel (fun R => lab (Q + R)) (lab Q)
-      (classRep (blockSlotLabel (fun R => lab (Q + R)) (lab Q))
-        (blockGuide 1 (blockSlot M) (s⁻¹ • (q - blockCorner s Q)))) := by
-  rw [classRep_spec (blockSlotLabel (fun R => lab (Q + R)) (lab Q)),
-    ← blockGuide_eq_blockSlot hs lab Q M ((norm_smul_inv_sub_lt_iff _ q hs _).2 hq)]
-  exact congrArg _ (similarity_inv _ hs.ne' q).symm
 
 end TNLean.PEPS.Approximation

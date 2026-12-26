@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.CZX.CZXReviewTensor
+module
+
+public import TNLean.MPS.Examples.CZX.CZXReviewTensor
+public import TNLean.MPS.CanonicalForm.SimpleMPO.Vectorized
+public import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
 import TNLean.MPS.Examples.CZX.Gauging.CZXPermutedBlocks
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PhysicalTwistAnomaly
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # CZX: the boundary symmetry of the CZX PEPS carries the nontrivial three-cocycle
@@ -59,6 +66,8 @@ boundary. Documented in `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
 * `TNLean.PEPS.mpo_reviewCZXTensor_eq_reindex`: identification of `O_{2n}(A)` with the `n`-site
   blocked generator.
 -/
+
+@[expose] public section
 
 noncomputable section
 

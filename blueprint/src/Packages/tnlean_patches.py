@@ -4,8 +4,7 @@ The shared patch layer lives in the ``texra_blueprint`` plugin; this shim
 carries the repair map entry for a ``\\lean`` declaration observed mangled
 in #398 and dependency-graph preparation for pinned plastexdepgraph 0.0.5.
 Large graphs use fresh build-time default-quality layout with its bundled
-WASM; smaller graphs retain the live browser worker. The ``\\tenkzkernel`` declaration is registered by
-``tenkz_pic``.
+WASM; smaller graphs retain the live browser worker.
 """
 
 from collections import Counter

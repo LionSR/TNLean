@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridHamiltonian
-import QICLean.ManyBody.Sites.Lattice.ChainBlocks
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridHamiltonian
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 import QICLean.ManyBody.Dynamics.GraphLocalization
 
 /-!
@@ -33,6 +35,8 @@ Hamiltonian and local positive-contraction assumptions preceding the viable-set 
 Huang, arXiv:1406.6355v6, Section 5.4, Lemmas 18--19. This identification changes neither
 the physical operator nor the spectral hypotheses used by the two constructions.
 -/
+
+@[expose] public section
 
 section
 

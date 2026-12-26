@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Tactic.Attr
+module
+
+public import QICLean.Kraus.Tactic.Attr
 
 /-!
 # Tactics for tensor-network proofs
@@ -22,6 +24,8 @@ The tactics are intentionally simple. They do not search; when the normal form d
 not apply, they leave clear unsolved goals. Each macro expands to a `simp` call over
 the `kraus_transfer` simp set, which is registered in `QICLean.Kraus.Tactic.Attr`.
 -/
+
+@[expose] public section
 
 open Lean Elab Tactic Meta
 

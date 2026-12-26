@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Phases.RangeThreeDiagonalPath
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.RangeThreeDiagonalPath
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Counterexample to the unblocked forward symmetry path criterion
@@ -39,6 +46,8 @@ See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 * `MPOTensor.exists_counterexample_unblocked_symmetry_path_criterion`: packaged existential
   refutation of unblocked Lemma `lem:equivalent-symmetry` for general symmetries.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

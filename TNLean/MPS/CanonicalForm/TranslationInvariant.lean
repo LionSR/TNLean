@@ -3,21 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.IsDiag
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Kraus.Injectivity
-import QICLean.Channel.Irreducible.InvariantProjection
-import QICLean.Kraus.Transfer
+module
+
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.CanonicalForm.BNT.Separation
 import QICLean.Kraus.Wielandt.QuantumWielandt
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.CanonicalForm.BNT.PhaseCover
 import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Kraus.Transfer
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # The translation-invariant canonical form of PGVWC07 as a predicate
@@ -57,6 +59,8 @@ of its unique block.
 * MPSTensor.isPGVWC07CanonicalForm_toTensorFromBlocks - the weighted direct
   sum produced by the existence theorem is in canonical form.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -420,22 +424,9 @@ theorem exists_normal_blocks_of_no_small_divisor {d D N : ℕ}
     rw [hmpvB k N σ] at h0
     exact (mul_eq_zero.mp h0).resolve_left (pow_ne_zero _ (hζ k))
   -- A block of period `1` satisfies condition C1 at `(D^2 + 1)^2`.
-  have hC1 : ∀ k, m k = 1 → Kraus.IsNBlkInjective (Blk k) ((D ^ 2 + 1) ^ 2) := fun k hk => by
-    have := hNZ k
-    have hP1 : IsPeriodic 1 (Bp k) := hk ▸ hPer k
-    obtain ⟨hIrrB, hTP, hPrim⟩ := (IsPeriodic.one_iff_primitive _).mp hP1
-    have hIrrMap := Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _ hIrrB
-    have hq := Kraus.wielandtIndex_le_general _ hTP hIrrMap hPrim
-    have hFrom := Kraus.hasFullWordSpanFrom_wielandtIndex _
-      (Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive _ hTP hIrrMap hPrim)
-    have hd : dim k ^ 2 ≤ D ^ 2 := Nat.pow_le_pow_left (hdimD k) 2
-    have hB : Kraus.IsNBlkInjective (Bp k) ((D ^ 2 + 1) ^ 2) := by
-      refine hFrom _ (hq.trans ?_)
-      calc (dim k ^ 2 - Kraus.krausRank (Bp k) + 1) * dim k ^ 2
-          ≤ (D ^ 2 + 1) * D ^ 2 := Nat.mul_le_mul (by omega) hd
-        _ ≤ (D ^ 2 + 1) ^ 2 := by nlinarith only
-    exact (isNBlkInjective_smul_iff (hζ k) (Blk k) _).mp
-      (isNBlkInjective_of_gaugeEquiv hB (hGauge k).symm)
+  have hC1 : ∀ k, m k = 1 → Kraus.IsNBlkInjective (Blk k) ((D ^ 2 + 1) ^ 2) := fun k hk =>
+    (isNBlkInjective_smul_iff (hζ k) (Blk k) _).mp (isNBlkInjective_of_gaugeEquiv
+      (IsPeriodic.isNBlkInjective_of_period_one (hk ▸ hPer k) (hdimD k)) (hGauge k).symm)
   -- Group the blocks whose states agree up to a phase power.
   let cls := mpvPhaseClassData Blk
   have hphase : ∀ j q, ∃ ξ : ℂ, ξ ≠ 0 ∧ ∀ σ : Cfg d N,

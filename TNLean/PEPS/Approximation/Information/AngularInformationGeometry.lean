@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.AngularCellGeometry
-import TNLean.PEPS.Approximation.Information.AngularInformationBound
-import TNLean.PEPS.Approximation.Information.InformationReset
+module
+
+public import TNLean.PEPS.Approximation.Information.AngularInformationBound
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
 
 /-!
 # Geometric identities for angular information decay
@@ -23,6 +24,8 @@ lines 168–175, 334–353, and 694–745, revision
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (SquareLatticeVertex)
 

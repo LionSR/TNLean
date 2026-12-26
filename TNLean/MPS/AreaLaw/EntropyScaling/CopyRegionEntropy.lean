@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.EntropyScaling.CopyProduct
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import TNLean.MPS.AreaLaw.EntropyScaling.CopyProduct
 import QICLean.ManyBody.Entropy.Cut.RegionSplit
-import QICLean.ManyBody.Entropy.MovementEtaRegional
 import QICLean.Algebra.Combinatorics.OrderedSetFunction
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # Regional entropy of consecutive block products
@@ -19,6 +20,8 @@ region by the contributions of its at most two partially intersected copies.
 Source: Schuch, Wolf, Verstraete, and Cirac, arXiv:0705.0292v2,
 `paper_v2.tex`, lines 421–479.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 
@@ -43,7 +46,8 @@ private theorem mem_copyRegion (i j : Fin K) (k : Fin L) (R : Finset (Fin L)) :
 def copyRegionConfigurationEquiv (i : Fin K) (R : Finset (Fin L)) :
     (ManyBody.RegionConfig (fun _ ↦ Fin q) (copyRegion i R)) ≃
       (ManyBody.RegionConfig (fun _ ↦ Fin q) R) where
-  toFun σ j := σ ⟨finProdFinEquiv (i, j.val), (mem_copyRegion i i j.val R).mpr ⟨rfl, j.property⟩⟩
+  toFun σ j := σ ⟨finProdFinEquiv (i, j.val), by
+    exact (mem_copyRegion i i j.val R).mpr ⟨rfl, j.property⟩⟩
   invFun τ s := τ ⟨(finProdFinEquiv.symm s.val).2,
     (Finset.mem_filter.mp s.property).2.2⟩
   left_inv σ := by

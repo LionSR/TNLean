@@ -3,11 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.CocycleCohomology
-import QICLean.Analysis.Cohomology.CircleCohomology
-import Mathlib.LinearAlgebra.UnitaryGroup
-import QICLean.Analysis.Cohomology.ProjectiveUnitary
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
 
 /-!
 # Rephasing virtual projective representations
@@ -18,6 +16,8 @@ systems have the same cohomology class are rephased to have a common factor
 system. The following results establish this algebraic step for the concrete
 matrix-valued projective representations used in TNLean.
 -/
+
+@[expose] public section
 
 open scoped Matrix ScalarCohomology
 

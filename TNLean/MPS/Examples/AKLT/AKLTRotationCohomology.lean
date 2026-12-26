@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SO3ProjectiveCohomology
-import TNLean.MPS.Examples.AKLT.AKLTRotation
+module
+
+public import QICLean.Representation.SO3ProjectiveCohomology
+public import TNLean.MPS.Examples.AKLT.AKLTRotation
 
 /-!
 # Continuous `SO(3)` projective representation and SPT phase of the AKLT tensor
@@ -44,16 +46,18 @@ continuously to `SO(3) →* U(4)`.
   lines 1158–1160.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open SpinCover
 
 namespace MPSTensor
 
-private abbrev SU (D : ℕ) := Matrix.specialUnitaryGroup (Fin D) ℂ
-private abbrev UGroup (D : ℕ) := Matrix.unitaryGroup (Fin D) ℂ
-private abbrev SO3 := Matrix.specialOrthogonalGroup (Fin 3) ℝ
-private abbrev PU (D : ℕ) := SpinCover.ProjectiveUnitaryGroup D
+local notation "SU" D:max => Matrix.specialUnitaryGroup (Fin D) ℂ
+local notation "UGroup" D:max => Matrix.unitaryGroup (Fin D) ℂ
+local notation "SO3" => Matrix.specialOrthogonalGroup (Fin 3) ℝ
+local notation "PU" D:max => SpinCover.ProjectiveUnitaryGroup D
 
 /-! ### The AKLT virtual spin-`½` representation and its nontrivial `SO(3)` phase -/
 

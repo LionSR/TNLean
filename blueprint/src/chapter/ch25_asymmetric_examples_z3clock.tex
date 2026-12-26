@@ -12,88 +12,43 @@
 The anomalous symmetry of Section~\ref{sec:asymex_z3anomalous} is an exact
 representation of $\Z_3$, and its condensation defect satisfies
 $A^2=3A$ at every length
-(Lemma~\ref{thm:asymex_z3anomalous_defect_square}). This section
-treats a second family of $\Z_3$ symmetry operators whose representatives
-multiply only up to phases depending on the length, and shows that the
-structure constants of its condensation defect then genuinely depend on the
-length. The length dependence comes from the per-site phases of the chosen
-representatives. The trivial cocycle in
-Lemma~\ref{thm:asymex_z3clock_kernels} alone does not identify the
-Else--Nayak class of these dressed operators; after a rescaling of every site
-that makes them an exact representation, this class is computed and shown to
-vanish in Lemma~\ref{thm:asymex_z3clock_anomaly}.
+(Lemma~\ref{thm:asymex_z3anomalous_defect_square}). The clock operators
+multiply only up to phases per site, and the
+structure constants of their condensation defect genuinely depend on the
+length. Rescaled at every site they form an exact representation, whose
+Else--Nayak class vanishes (Lemma~\ref{thm:asymex_z3clock_anomaly}).
 
 As in Section~\ref{sec:asymex_z3anomalous}, let
 $\omega=\exp(2\pi\mathrm{i}/3)$, let $X\ket{s}=\ket{s+1}$ on a qutrit, and
 let $CZ\ket{a,b}=\omega^{ab}\ket{a,b}$ and $Z\ket{a}=\omega^a\ket{a}$. On a
 periodic chain of $N>0$ qutrits the clock operators are
-\begin{align}
+\begin{align*}
     U_N & =X^{\otimes N}\prod_{k}CZ_{k,k+1},                    &
     V_N & =(X^{2})^{\otimes N}\prod_{k}CZ^{2}_{k,k+1}Z^{2}_{k}.
-\end{align}
+\end{align*}
 
+\begin{tntensors}
+    \tndeclare{T,U,V}{mpo, blue}                                          % the clock tensors
+    \tndeclare{X}{gate, red}
+    \tndeclare{\omega^f}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[The clock tensors]
     \label{def:asymex_z3clock_tensors}
     \lean{Z3Clock.phaseChar, Z3Clock.clockTensor, Z3Clock.uTensor, Z3Clock.vTensor}
     \leanok
     For $g\in\Z_3$ and a weight $f\colon\Z_3\times\Z_3\to\Z_3$, the clock
-    tensor of bond dimension three has the entries
-    \begin{align}
-        \bigl(T_{g,f}^{o,i}\bigr)_{l,r} & =
-        \begin{cases}
-            \omega^{f(l,i)} & \text{if } o=i+g \text{ and } r=i, \\
-            0               & \text{otherwise},
-        \end{cases}
-    \end{align}
-    with output label $o$, input label $i$ and bond labels $l,r$. The
+    tensor of bond dimension three is
+    \begin{tnmath}
+        \[ \tn{ T_{g,f} : up=o, down=i } = \tn{ & X^g : up=o \\ \omega^f & \bullet : left, right, up, down=i }\,, \]
+    \end{tnmath}
+    where the dot copies a label and $\omega^f$ is the matrix with the entries
+    $\omega^{f(l,i)}$, with $l$ the left bond label. The
     tensor $U$ is $T_{1,f_U}$ with $f_U(l,i)=li$, and the tensor $V$ is
     $T_{2,f_V}$ with $f_V(l,i)=2li+2i$.
 \end{definition}
 
 The clock tensor has the shape of the group tensor of
-Definition~\ref{def:asymex_group_cocycle_tensor}: it copies the input $i$ to
-the outgoing bond, weights the pair formed by the incoming bond and the input
-by $\omega^{f(l,i)}$, and applies $X^g$ to the input to give the output.
-
-\begin{center}
-    % Formula: (T_{g,f}^{o,i})_{l,r}=\omega^{f(l,i)}\delta_{o,i+g}\delta_{r,i},
-    % Definition~\ref{def:asymex_z3clock_tensors}.
-    % Ink-to-index map: on the left, the upper leg is the output o, the lower
-    % leg the input i, the west leg the incoming bond l and the east leg the
-    % outgoing bond r. On the right, the two dots are copy tensors, whose legs
-    % all carry one label; the lower dot sends the input i to the outgoing bond
-    % r, the box \omega^f carries the weight \omega^{f(l,i)}, and the box X^g
-    % maps i to the output o=i+g.
-    % Contraction set: on the right, the three internal wires (X^g to the upper
-    % dot, \omega^f to the upper dot, and the vertical wire between the dots).
-    % Boundary signature: (virtual-west=1 | virtual-east=1 | physical-up=1 |
-    % physical-down=1) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[cols=1, bonds=none]
-        \tn[at=(1,1), skin=mpo, size=l,
-            ports={90:physical:$o$, 270:physical:$i$, 180:virtual:$l$, 0:virtual:$r$}]{T_{g,f}}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire,wire,wire}, cols=2, bonds=none]
-        \tn[at=(1,2), name=X, skin=box, ports={90:physical:$o$, 270:physical}]{X^g}
-        \tn[at=(2,1), name=w, skin=box, ports={180:virtual:$l$, 0:physical}]{\omega^f}
-        \tn[at=(2,2), name=c, skin=dot, ports={90:physical, 270:physical, 180:physical}]{}
-        \tn[at=(3,2), name=d, skin=dot, ports={90:physical, 270:physical:$i$, 0:virtual:$r$}]{}
-        \tnwire{X.270}{c.90}
-        \tnwire{w.0}{c.180}
-        \tnwire{c.270}{d.90}
-    \end{tenkz}
-\end{center}
-
-Both tensors use the ordinary trace on rings of $N>0$ sites.
-Lemma~\ref{thm:asymex_z3clock_kernels} identifies their kernels and proves
-unitarity, while Lemma~\ref{thm:asymex_z3clock_table} shows that the
-multiplication table retains its length-dependent phases.
-Lemmas~\ref{thm:asymex_z3clock_defect_square}
-and~\ref{thm:asymex_z3clock_not_fusion_algebra} then compute the square of the
-condensation defect and establish the obstruction to length-independent fusion
-constants, leaving the anomaly-class question separate from these operator
-identities.
+Definition~\ref{def:asymex_group_cocycle_tensor}.
 
 \begin{lemma}[Kernels and the trivial cocycle]
     \label{thm:asymex_z3clock_kernels}
@@ -105,10 +60,10 @@ identities.
     \uses{def:asymex_z3clock_tensors,def:asymex_group_cocycle_tensor,def:asymex_group_cocycle_cyclic,thm:asymex_group_cocycle_kernel}
     On a periodic chain of $N>0$ qutrits, the periodic operator of
     $T_{g,f}$ is monomial:
-    \begin{align}
-        \bra{s}O_N(T_{g,f})\ket{t} & =
-        \prod_k\delta_{s_k,t_k+g}\,\omega^{f(t_k,t_{k+1})}.
-    \end{align}
+    \begin{tnmath}
+        \[ \bra{s}O_N(T_{g,f})\ket{t} = \tn[trace]{ T_{g,f} : up=s_0, down=t_0 & \cdots & T_{g,f} : up=s_{N-1}, down=t_{N-1} }
+            = \prod_k\delta_{s_k,t_k+g}\,\omega^{f(t_k,t_{k+1})}. \]
+    \end{tnmath}
     In particular the periodic operators of $U$ and $V$ are $U_N$ and
     $V_N$. The tensor $T_{g,f}$ is, entrywise, the group tensor of
     Definition~\ref{def:asymex_group_cocycle_tensor} for the trivial
@@ -128,42 +83,6 @@ identities.
     diagonal matrix of unit-modulus phases is unitary.
 \end{proof}
 
-The first relation of the next theorem, $U_N^2=\omega^NV_N$, reads as
-follows on a ring of $N$ sites.
-\begin{center}
-    % Formula: U_N^2=\omega^NV_N (Lemma~\ref{thm:asymex_z3clock_table}), as
-    % the entry (s,t) of both sides.
-    % Ink-to-index map: on the left, both rows are the clock tensor U, the
-    % upper row with output s_k and the lower row with input t_k, and the
-    % vertical wire at site k is the summed intermediate label; on the right,
-    % the single row is the clock tensor V with output s_k and input t_k.
-    % Contraction set: every vertical wire between the rows, every horizontal
-    % virtual bond of each row, and the periodic return bond of each ring.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 | physical-up=N |
-    % physical-down=N) on both sides; three sites are drawn and the ellipsis
-    % stands for the others.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic, bonds=none]
-        \tn[at=(1,1), name=a1, skin=mpo, ports={90:physical:$s_0$, 270:physical, 180:virtual, 0:virtual}]{U}
-        \tn[at=(1,2), name=a2, skin=mpo, ports={90:physical:$s_1$, 270:physical, 180:virtual, 0:virtual}]{U}
-        \tn[at=(1,3), name=a3, skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(1,4), name=a4, skin=mpo, ports={90:physical:$s_{N-1}$, 270:physical, 180:virtual, 0:virtual}]{U}
-        \tn[at=(2,1), name=b1, skin=mpo, ports={90:physical, 270:physical:$t_0$, 180:virtual, 0:virtual}]{U}
-        \tn[at=(2,2), name=b2, skin=mpo, ports={90:physical, 270:physical:$t_1$, 180:virtual, 0:virtual}]{U}
-        \tn[at=(2,3), name=b3, skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(2,4), name=b4, skin=mpo, ports={90:physical, 270:physical:$t_{N-1}$, 180:virtual, 0:virtual}]{U}
-        \tnwire{a1.0}{a2.180} \tnwire{a2.0}{a3.180} \tnwire{a3.0}{a4.180}
-        \tnwire{b1.0}{b2.180} \tnwire{b2.0}{b3.180} \tnwire{b3.0}{b4.180}
-        \tnwire{a1.270}{b1.90} \tnwire{a2.270}{b2.90} \tnwire{a4.270}{b4.90}
-    \end{tenkz}
-    \quad $=\;\omega^N$ \quad
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$s_0$, 270:physical:$t_0$}]{V} &
-        \tn[skin=mpo, ports={90:physical:$s_1$, 270:physical:$t_1$}]{V} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$s_{N-1}$, 270:physical:$t_{N-1}$}]{V}
-    \end{tenkz}
-\end{center}
 
 \begin{lemma}[Multiplication with length-dependent phases]
     \label{thm:asymex_z3clock_table}
@@ -171,13 +90,14 @@ follows on a ring of $N$ sites.
         Z3Clock.mpo_v_mul_u, Z3Clock.mpo_v_mul_v, Z3Clock.mpo_u_mul_u_mul_u}
     \leanok
     \uses{thm:asymex_z3clock_kernels}
-    On every periodic chain of $N>0$ qutrits,
-    \begin{align}
-        U_N^2  & =\omega^N V_N,       &
-        U_NV_N & =V_NU_N=\omega^N\Id, &
-        V_N^2  & =U_N,                &
-        U_N^3  & =\omega^{2N}\Id.
-    \end{align}
+    On every periodic chain of $N>0$ qutrits, $U_N^3=\omega^{2N}\Id$ and
+    \begin{tnmath}
+        \begin{gather*}
+            \tn[trace]{ U & \cdots & U \\ U & \cdots & U } = \omega^N\; \tn[trace]{ V & \cdots & V }\,, \qquad
+            \tn[trace]{ V & \cdots & V \\ V & \cdots & V } = \tn[trace]{ U & \cdots & U }\,, \\
+            \tn[trace]{ U & \cdots & U \\ V & \cdots & V } = \tn[trace]{ V & \cdots & V \\ U & \cdots & U } = \omega^N\; \tn{ | & \cdots & | }\,.
+        \end{gather*}
+    \end{tnmath}
     When $3\mid N$ these are the relations of $\Z_3$; otherwise the
     representatives multiply only up to the phases $\omega^N$.
 \end{lemma}
@@ -185,9 +105,12 @@ follows on a ring of $N$ sites.
 \begin{proof}
     \leanok
     The product of $O_N(T_{g,f})$ and $O_N(T_{h,f'})$ is the shift by
-    $g+h$ with phase
-    $\omega^{\sum_k (f(t_k+h,t_{k+1}+h)+f'(t_k,t_{k+1}))}$. If
-    $f(a+h,b+h)+f'(a,b)=f''(a,b)+c+\kappa(a)-\kappa(b)$ for all $a,b$, the
+    $g+h$ with phase $\omega^s$, where
+    $s=\sum_k (f(t_k+h,t_{k+1}+h)+f'(t_k,t_{k+1}))$. If
+    \[
+        f(a+h,b+h)+f'(a,b) =f''(a,b)+c+\kappa(a)-\kappa(b)
+    \]
+    for all $a,b$, the
     terms $\kappa(t_k)-\kappa(t_{k+1})$ cancel around the chain and the
     product is $\omega^{cN}O_N(T_{g+h,f''})$. For $U\cdot U$ one has
     $(a+1)(b+1)+ab=(2ab+2b)+1+(a-b)$; for $U\cdot V$ and $V\cdot U$ the
@@ -235,9 +158,9 @@ follows on a ring of $N$ sites.
     \leanok
     \uses{def:asymex_z3clock_defect,thm:asymex_z3clock_table}
     On every periodic chain of length $N>0$,
-    \begin{align}
-        O_N(A)^2 & =(1+2\omega^N)\,\Id+3\,U_N+(2+\omega^N)\,V_N,
-    \end{align}
+    \[
+        O_N(A)^2 =(1+2\omega^N)\,\Id+3\,U_N+(2+\omega^N)\,V_N,
+    \]
     and the operators $\Id$, $U_N$ and $V_N$ are linearly independent, so
     these coefficients are the unique ones. The coefficients are the power
     sums of the weight multisets $\{1,\omega,\omega\}$, $\{1,1,1\}$ and
@@ -278,11 +201,6 @@ follows on a ring of $N$ sites.
     the lengths $1$ and $3$ give $\omega=1$.
 \end{proof}
 
-% The stacked square A.A has bond dimension 49 and, by the verification
-% record, the block triangular form of the multi-block compression theorem
-% with nine targets and 28 zero diagonal blocks. That compression is not
-% formalized; the fusion identity above is proved at the level of periodic
-% operators.
 
 \begin{definition}[The rescaled clock representation and its invariant state]
     \label{def:asymex_z3clock_rescaled}
@@ -296,10 +214,10 @@ follows on a ring of $N$ sites.
     of the identity tensor of bond dimension one and the tensors $\alpha U$
     and $\alpha^2\omega V$ of Definition~\ref{def:asymex_z3clock_tensors},
     attached to the residues $0$, $1$ and $2$ of $\Z_3$. Let
-    \begin{equation}
+    \[
         p=\begin{pmatrix}0&0&1\\0&0&0\\1&0&1\end{pmatrix},
         \qquad a(l,s)=\alpha^{s}\omega^{p(l,s)},
-    \end{equation}
+    \]
     with $s\in\{0,1,2\}$ read as an integer in the exponent of $\alpha$. The
     invariant state is the bond-three tensor whose letter $s$ has the single
     nonzero column $s$, with entries $a(l,s)$; its amplitude on a periodic
@@ -325,11 +243,11 @@ follows on a ring of $N$ sites.
     \uses{def:asymex_z3clock_rescaled,thm:asymex_z3clock_table,thm:mpug_anomaly_obstruction,def:mpug_anomaly_class,def:mpug_cyclic_invariant}
     For every cube root $\alpha$ of $\omega$ the rescaled clock operators
     $U'_N=\alpha^NU_N$ and $V'_N=(\alpha^2\omega)^NV_N$ satisfy
-    \begin{align}
+    \begin{align*}
         U_N'^2   & =V'_N,         &
         U'_NV'_N & =V'_NU'_N=\Id, &
         V_N'^2   & =U'_N
-    \end{align}
+    \end{align*}
     on every periodic chain of $N>0$ qutrits, and the three tensors of the
     rescaled representation are normal. The invariant state of
     Definition~\ref{def:asymex_z3clock_rescaled} is normal and fixed by

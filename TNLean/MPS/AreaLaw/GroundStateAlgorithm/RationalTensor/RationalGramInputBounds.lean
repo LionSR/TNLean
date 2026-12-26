@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContraction
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContraction
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalStorage
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBounds
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBinaryBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
 
 /-!
 # Common denominators for the actual weighted-contraction inputs
@@ -16,6 +19,8 @@ Clear the finitely many scalar caps, local tensor entries, and one-site
 weights together. The denominator exponent depends on the stored input
 dimensions. It is independent of the number of physical configurations.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

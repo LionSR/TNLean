@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
 import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
 import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
 import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # The fundamental theorem for tensors in irreducible form, equal case
@@ -40,6 +47,8 @@ blocks form one similarity `Y` with `Z A^i = Y B^i Y⁻¹`.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, theorem `thm:bdequal`, lines 643--693.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -303,16 +312,10 @@ theorem fundamentalTheorem_periodic_equalCase_irreducibleForm
     (P Q : SectorDecomposition α)
     (hIrrP : ∀ j, Kraus.IsIrreducibleFamily (P.basis j))
     (hRadP : ∀ j,
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap
-            (Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin (P.basisDim j)) (P.basis j))) = 1)
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM (P.basis j))) = 1)
     (hIrrQ : ∀ k, Kraus.IsIrreducibleFamily (Q.basis k))
     (hRadQ : ∀ k,
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap
-            (Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin (Q.basisDim k)) (Q.basis k))) = 1)
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM (Q.basis k))) = 1)
     (hNonRepP : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j))
     (hNonRepQ : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (Q.basis i) (Q.basis j))
     (hSame : SameMPV₂Pos P.toTensor Q.toTensor) :

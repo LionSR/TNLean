@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundaryCosetMPS
+module
+
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundaryCosetMPS
+import QICLean.Algebra.Cohomology.LSymbol
+import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
 
 /-!
 # Physical block distinctness and exact stabilizer for group-cocycle coset MPS
@@ -49,6 +54,8 @@ every positive chain length and whose identity-coset physical stabilizer is exac
   injectivity, `O_g`-covariance, pairwise non-proportionality at every `N ≥ 1`, exact and
   projective physical stabilizer `H`, and L-symbol `-L`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -108,21 +115,8 @@ private theorem mpv_of_gaugePhaseEquiv {α : Type*} {β : Type*} [Fintype β] [D
     ∀ (N : ℕ) [NeZero N], ∃ c : ℂ, c ≠ 0 ∧
       (fun s : Fin N → α ↦ MPTensor.mpv B s) = c • (fun s ↦ MPTensor.mpv A s) := by
   obtain ⟨S, ζ, hζ, hS⟩ := h
-  have hword : ∀ w : List α, Kraus.evalWord B w =
-      ζ ^ w.length •
-        ((S : Matrix β β ℂ) * Kraus.evalWord A w *
-          ((S⁻¹ : GL β ℂ) : Matrix β β ℂ)) := by
-    intro w
-    induction w with
-    | nil => simp [Kraus.evalWord]
-    | cons a w ih =>
-      simp only [Kraus.evalWord, List.length_cons, pow_succ, hS a, ih,
-        Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.mul_assoc]
-      simp
-  intro N _
-  refine ⟨ζ ^ N, pow_ne_zero N hζ, funext fun s ↦ ?_⟩
-  simp only [Pi.smul_apply, smul_eq_mul, MPTensor.mpv, MPTensor.coeff, hword,
-    List.length_ofFn, Matrix.trace_smul, Kraus.trace_conj_eq]
+  exact fun N _ ↦ ⟨ζ ^ N, pow_ne_zero N hζ,
+    funext fun s ↦ MPSTensor.mpv_eq_pow_mul_of_gaugePhase A B S ζ hS N s⟩
 
 private theorem prod_ratio_eq_one_of_mpv_halfSiteConfig {N : ℕ} [NeZero N]
     {L : G × G → representation G X ℂˣ} {x y : X} {c : ℂ} (b : Fin N → G)
@@ -547,8 +541,7 @@ theorem exists_distinct_cosetMPS_of_isMulCoboundary₃_comap {ω : G × G × G �
             (fun s ↦ MPTensor.mpv (cosetMPSTensor e L ((1 : G) : G ⧸ H)) s) =
           c • (fun s ↦ MPTensor.mpv (cosetMPSTensor e L ((1 : G) : G ⧸ H)) s)) ∧
       (cosetBlockActionData e hL).lSymbol (boundaryFusionData e hω) = -L := by
-  obtain ⟨L₀, hL₀⟩ := exists_d₂₃_eq_constCochain_quotient hω H htriv 1
-    ((ScalarCohomology.isMulCocycle₂_iff _).mpr fun _ _ _ ↦ by simp)
+  obtain ⟨L₀, hL₀⟩ := exists_d₂₃_eq_constCochain_quotient hω H htriv
   let L := separatingLSymbol H L₀
   have hL : groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
       constCochain (G := G) (X := G ⧸ H) ω :=

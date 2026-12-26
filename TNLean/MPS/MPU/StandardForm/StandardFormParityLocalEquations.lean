@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.StandardFormParityCounterexample
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-import TNLean.MPS.Operator.Unitary.StaircaseGates
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.StandardFormParityCounterexample
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
+public import TNLean.MPS.Operator.Unitary.StandardForm
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 
 /-!
 # Local standard-form equations for the parity witness and the chiral witness
@@ -18,7 +23,7 @@ even-length convention in the local chirality criterion
 (arXiv:1703.09188, Proposition `PropChiral`, lines 1209--1252).
 
 1. For `U = I` and `V = -I` on `ℂ²` (`StandardFormParityCounterexample.lean`),
-   we prove `U^(N) = I` and `V^(N) = (-1)^N I` at all lengths `N`, construct
+   where `U^(N) = I` and `V^(N) = (-1)^N I` at all lengths `N`, we construct
    the note's source factors `X'₁ = X'₂ = -I₂`, `Y'₁ = Y'₂ = Z'₁ = Z'₂ = I₂` and
    two-site standard-form data, and verify that `(x, y, z) = (-I₂, -I₂, 1)`
    satisfies both printed local equations `(SFuu)` and `(SFvv)` (in half-factor
@@ -33,42 +38,12 @@ even-length convention in the local chirality criterion
    relation with `σ = -1` (and impossibility of `σ = +1`).
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators ComplexOrder
 open Matrix
 
 namespace MPOTensor
-
-/-! ### All-length periodic operators for the parity witness -/
-
-/-- On every periodic chain of length `N`, `parityIdentityTensor` generates the
-identity operator (`docs/paper-gaps/mpu_standard_form_parity_gap.tex`). -/
-theorem mpo_parityIdentityTensor (N : ℕ) : mpo parityIdentityTensor N = 1 :=
-  mpo_idTensor 2 N
-
-/-- On every periodic chain of length `N`, `parityNegativeIdentityTensor`
-generates `(-1)^N I` (`docs/paper-gaps/mpu_standard_form_parity_gap.tex`,
-equation `eq:mpu_standard_form_parity_closed`). -/
-theorem mpo_parityNegativeIdentityTensor (N : ℕ) :
-    mpo parityNegativeIdentityTensor N = ((-1 : ℂ) ^ N) • 1 := by
-  rw [parityNegativeIdentityTensor, mpo_smul, mpo_parityIdentityTensor]
-
-/-- The periodic operators of `parityNegativeIdentityTensor` and
-`parityIdentityTensor` agree at every even length
-(`docs/paper-gaps/mpu_standard_form_parity_gap.tex`). -/
-theorem mpo_parityNegativeIdentityTensor_eq_of_even {N : ℕ} (hN : Even N) :
-    mpo parityNegativeIdentityTensor N = mpo parityIdentityTensor N := by
-  rw [mpo_parityNegativeIdentityTensor, mpo_parityIdentityTensor, hN.neg_one_pow, one_smul]
-
-/-- The periodic operators of `parityNegativeIdentityTensor` and
-`parityIdentityTensor` disagree at every odd length
-(`docs/paper-gaps/mpu_standard_form_parity_gap.tex`). -/
-theorem mpo_parityNegativeIdentityTensor_ne_of_odd {N : ℕ} (hN : Odd N) :
-    mpo parityNegativeIdentityTensor N ≠ mpo parityIdentityTensor N := by
-  rw [mpo_parityNegativeIdentityTensor, mpo_parityIdentityTensor, hN.neg_one_pow]
-  intro h
-  have h00 := congrArg
-    (fun M : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ ↦ M (fun _ ↦ 0) (fun _ ↦ 0)) h
-  norm_num at h00
 
 /-! ### Explicit note source factors and local `(SFuu)` and `(SFvv)` equations -/
 
@@ -84,13 +59,6 @@ noncomputable def parityRightRankEquiv :
     Fin r[parityIdentityTensor] ≃ Fin r[parityNegativeIdentityTensor] :=
   finCongr (rightRank_parityIdentityTensor.trans rightRank_parityNegativeIdentityTensor.symm)
 
-/-- Multiplication of two reindexed matrices across a shared equivalence. -/
-private theorem reindex_mul_reindex_eq {l m n l' m' n' : Type*}
-    [Fintype m] [Fintype m'] (el : l ≃ l') (em : m ≃ m') (en : n ≃ n')
-    (A : Matrix l m ℂ) (B : Matrix m n ℂ) :
-    Matrix.reindex el em A * Matrix.reindex em en B = Matrix.reindex el en (A * B) :=
-  Matrix.reindexLinearEquiv_mul ℂ ℂ el em en A B
-
 /-- The source factors of `parityNegativeIdentityTensor` from
 `docs/paper-gaps/mpu_standard_form_parity_gap.tex` (equation
 `eq:mpu_standard_form_parity_gap_3`): `X'₁ = X'₂ = -I₂` and
@@ -104,18 +72,18 @@ noncomputable def parityNegativeNoteSourceFactors :
   Y₂ := Matrix.reindex parityLeftRankEquiv (Equiv.refl _) parityIdentitySourceFactors.Y₂
   Z₂ := Matrix.reindex (Equiv.refl _) parityLeftRankEquiv parityIdentitySourceFactors.Z₂
   sourceCutM₁_eq := by
-    rw [Matrix.neg_mul, reindex_mul_reindex_eq, ← parityIdentitySourceFactors.sourceCutM₁_eq,
+    rw [Matrix.neg_mul, Matrix.reindex_mul_reindex, ← parityIdentitySourceFactors.sourceCutM₁_eq,
       sourceCutM₁_parityNegativeIdentityTensor, sourceCutM₁_parityIdentityTensor]
     ext ⟨i, β⟩ ⟨α, j⟩; rfl
   sourceCutM₂_eq := by
-    rw [Matrix.neg_mul, reindex_mul_reindex_eq, ← parityIdentitySourceFactors.sourceCutM₂_eq,
+    rw [Matrix.neg_mul, Matrix.reindex_mul_reindex, ← parityIdentitySourceFactors.sourceCutM₂_eq,
       sourceCutM₂_parityNegativeIdentityTensor, sourceCutM₂_parityIdentityTensor]
     ext ⟨α, i⟩ ⟨j, β⟩; rfl
   X₁_weighted_isometry := by
     rw [Matrix.conjTranspose_neg, Matrix.neg_mul, Matrix.neg_mul, Matrix.mul_neg, neg_neg,
       Matrix.conjTranspose_reindex,
       ← Matrix.reindex_refl_refl (sourceWeight (α := Fin 2) (1 : Matrix (Fin 1) (Fin 1) ℂ)),
-      reindex_mul_reindex_eq, reindex_mul_reindex_eq,
+      Matrix.reindex_mul_reindex, Matrix.reindex_mul_reindex,
       parityIdentitySourceFactors.X₁_weighted_isometry]
     simp
   X₂_isometry := by
@@ -123,9 +91,9 @@ noncomputable def parityNegativeNoteSourceFactors :
     exact Matrix.IsIsometry.reindex _ parityIdentitySourceFactors.X₂_isometry
       (Equiv.refl _) parityLeftRankEquiv
   Y₁_mul_Z₁ := by
-    rw [reindex_mul_reindex_eq, parityIdentitySourceFactors.Y₁_mul_Z₁]; simp
+    rw [Matrix.reindex_mul_reindex, parityIdentitySourceFactors.Y₁_mul_Z₁]; simp
   Y₂_mul_Z₂ := by
-    rw [reindex_mul_reindex_eq, parityIdentitySourceFactors.Y₂_mul_Z₂]; simp
+    rw [Matrix.reindex_mul_reindex, parityIdentitySourceFactors.Y₂_mul_Z₂]; simp
 
 /-- Reindexed identification of `sourceU` for `parityNegativeNoteSourceFactors`. -/
 private theorem sourceU_parityNegativeNote_eq_reindex :
@@ -210,8 +178,8 @@ noncomputable def parityIdentityStandardFormData :
   right_pos := by rw [rightRank_parityIdentityTensor]; decide
   X₁ := parityIdentitySourceFactors.X₁
   X₂ := parityIdentitySourceFactors.X₂
-  u_unitary := sourceUV_parityIdentity_isUnitaryBetween.1
-  v_unitary := sourceUV_parityIdentity_isUnitaryBetween.2
+  u_unitary := by exact sourceUV_parityIdentity_isUnitaryBetween.1
+  v_unitary := by exact sourceUV_parityIdentity_isUnitaryBetween.2
   v_apply _ _ _ _ := rfl
   W_apply i j a c := SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁
     parityIdentityTensor parityIdentitySourceFactors i j a c
@@ -381,7 +349,7 @@ theorem exists_simple_canonicalFormII_SFuu_SFvv_mpo_three_ne :
     isMPUSimple_parityIdentityTensor, isMPUSimple_parityNegativeIdentityTensor,
     ⟨parityIdentityStandardFormData⟩, ⟨parityNegativeNoteStandardFormData⟩,
     parity_local_SFuu, parity_local_SFvv_X₂, parity_local_SFvv_X₁, parity_local_SFvv_gate,
-    Ne.symm mpo_parityNegativeIdentityTensor_three_ne,
+    (mpo_parityNegativeIdentityTensor_ne_of_odd (by decide)).symm,
     fun N hN ↦ Ne.symm (mpo_parityNegativeIdentityTensor_ne_of_odd hN)⟩
 
 /-! ### One-dimensional scalar witness for `PropChiral` -/
@@ -454,7 +422,7 @@ theorem leftRank_chiralPhaseTensor : ℓ[chiralPhaseTensor] = 1 := by
     Matrix.rank_one]; simp
 
 /-- Constant `1 × 1` matrix on subsingleton index types. -/
-private def chiralConst (α β : Type*) (c : ℂ) : Matrix α β ℂ := fun _ _ ↦ c
+def chiralConst (α β : Type*) (c : ℂ) : Matrix α β ℂ := fun _ _ ↦ c
 
 /-- Multiplication of `(1 × 1) × 1` by `1 × (1 × 1)` constant matrices. -/
 private theorem chiralConst_mul_chiralConst (c₁ c₂ : ℂ) :
@@ -487,15 +455,15 @@ noncomputable def chiralPhaseSourceFactors :
   Z₂ := Matrix.reindex (Equiv.refl _) (finCongr leftRank_chiralPhaseTensor.symm)
     (chiralConst _ _ chiralPhase⁻¹)
   sourceCutM₁_eq := by
-    rw [sourceCuts_chiralPhaseTensor.1, reindex_mul_reindex_eq,
+    rw [sourceCuts_chiralPhaseTensor.1, Matrix.reindex_mul_reindex,
       chiralConst_mul_chiralConst, one_mul]; rfl
   sourceCutM₂_eq := by
-    rw [sourceCuts_chiralPhaseTensor.2, reindex_mul_reindex_eq,
+    rw [sourceCuts_chiralPhaseTensor.2, Matrix.reindex_mul_reindex,
       chiralConst_mul_chiralConst, one_mul]; rfl
   X₁_weighted_isometry := by
     rw [Matrix.conjTranspose_reindex,
       ← Matrix.reindex_refl_refl (sourceWeight (α := Fin 1) (1 : Matrix (Fin 1) (Fin 1) ℂ)),
-      reindex_mul_reindex_eq, reindex_mul_reindex_eq,
+      Matrix.reindex_mul_reindex, Matrix.reindex_mul_reindex,
       show sourceWeight (α := Fin 1) (1 : Matrix (Fin 1) (Fin 1) ℂ) = 1 from
         Matrix.one_kronecker_one, Matrix.mul_one,
       show (chiralConst (Fin 1 × Fin 1) (Fin 1) 1)ᴴ = chiralConst _ _ 1 by
@@ -507,10 +475,10 @@ noncomputable def chiralPhaseSourceFactors :
     rw [show (chiralConst (Fin 1 × Fin 1) (Fin 1) 1)ᴴ = chiralConst _ _ 1 by
       ext a b; simp [chiralConst], chiralConst_mul_chiralConst_scalar, one_mul, one_smul]
   Y₁_mul_Z₁ := by
-    rw [reindex_mul_reindex_eq, chiralConst_mul_chiralConst_scalar,
+    rw [Matrix.reindex_mul_reindex, chiralConst_mul_chiralConst_scalar,
       mul_inv_cancel₀ chiralPhase_ne_zero, one_smul]; simp
   Y₂_mul_Z₂ := by
-    rw [reindex_mul_reindex_eq, chiralConst_mul_chiralConst_scalar,
+    rw [Matrix.reindex_mul_reindex, chiralConst_mul_chiralConst_scalar,
       mul_inv_cancel₀ chiralPhase_ne_zero, one_smul]; simp
 
 /-- The source gate `u` of `chiralPhaseSourceFactors` equals `i`

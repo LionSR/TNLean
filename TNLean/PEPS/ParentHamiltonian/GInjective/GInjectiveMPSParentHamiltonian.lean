@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPS
 import QICLean.Representation.Character.Twirl
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPSIntersection
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
+import Mathlib.Algebra.Group.ConjFinite
 
 /-!
 # Parent Hamiltonians of G-injective matrix product states
@@ -65,6 +71,8 @@ both ways, without the completeness of characters.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 universe u
 
@@ -220,7 +228,6 @@ theorem chainGroundSpace_le_groundSpace_of_isGInjective
   · have : ψ = 0 := funext fun σ => (σ ⟨0, hN0⟩).elim0
     rw [this]
     exact zero_mem _
-  have : NeZero d := ⟨hd.ne'⟩
   rw [chainGroundSpace, ite_eq_left hLN] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
   refine contiguous_mem_of_restriction_intersection_submodules (groundSpace A) (L := L)

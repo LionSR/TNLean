@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
-import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-import QICLean.Entropy.Renyi.FlatDensityEntropy
+module
+
+public import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
+public import QICLean.Entropy.Renyi.Smooth
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Entropy.Renyi.Tail
-import QICLean.Entropy.Renyi.Smooth
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 import QICLean.Spectral.Eigenvalue.TailTraceNorm
 
 /-!
@@ -31,6 +32,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.norm_sequentialTruncation_leadingEigenprojection_sub_sq_le_of_smoothing`:
   approximation from separately smoothed marginal states.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 
@@ -98,16 +101,9 @@ private theorem exists_normalized_isOpenMPS_of_sq_error {L q D : ℕ}
       IsOpenMPS L q D (fun x ↦ χ x) ∧
       traceNorm (euclideanOuterProduct ψ ψ - euclideanOuterProduct χ χ) ≤ δ := by
   have he : ‖Φ - ψ‖ ≤ δ / 4 := (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp herr
-  have hpos : 0 < ‖Φ‖ := by
-    have hn := norm_sub_norm_le ψ Φ
-    rw [hψ, norm_sub_rev] at hn
-    linarith
-  let χ : EuclideanSpace ℂ (Fin L → Fin q) := (‖Φ‖ : ℂ)⁻¹ • Φ
-  have hχ : ‖χ‖ = 1 := norm_smul_inv_norm (𝕜 := ℂ) (norm_pos_iff.mp hpos)
-  have hdist : ‖χ - ψ‖ ≤ δ / 2 :=
-    (norm_inv_norm_smul_sub_le_two_mul hψ (norm_pos_iff.mp hpos)).trans (by linarith)
-  refine ⟨χ, hχ, hΦ.smul (‖Φ‖ : ℂ)⁻¹,
-    (traceNorm_pure_density_sub_le_two ψ χ hψ.le hχ.le).trans ?_⟩
+  obtain ⟨χ, hχ, hmps, hdist⟩ := hΦ.exists_norm_eq_one hψ (ε := δ / 2) (by linarith)
+    (by rw [norm_sub_rev]; linarith)
+  refine ⟨χ, hχ, hmps, (traceNorm_pure_density_sub_le_two ψ χ hψ.le hχ.le).trans ?_⟩
   linarith [norm_sub_rev ψ χ]
 
 /-- Finite-chain consequence of Verstraete–Cirac Lemmas 1 and 2, with normalized

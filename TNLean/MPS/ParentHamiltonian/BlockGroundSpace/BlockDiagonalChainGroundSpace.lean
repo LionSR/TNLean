@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
 # Chain constraints for block-diagonal tensors
@@ -17,6 +20,8 @@ import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 * `MPSTensor.bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks`: the periodic
   vectors of the blocks have zero energy.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -50,7 +55,7 @@ cyclic-local part of the proof of PGVWC07, Theorem 12, before the
 periodic-boundary comparison. -/
 theorem chainGroundSpace_le_of_local_le_restriction_intersection_submodules [Finite α]
     (A : MPTensor α (Fin D)) (S : (M : ℕ) → Submodule ℂ (NSiteSpace α M))
-    {L N : ℕ} (hL : 0 < L) (hLN : L ≤ N) [Nonempty α]
+    {L N : ℕ} (hL : 0 < L) (hLN : L ≤ N)
     (hlocal : groundSpace A L ≤ S L)
     (hstep : ∀ M : ℕ, L ≤ M →
       ((⨅ b : α, (S M).comap (restrictLastₗ b)) ⊓
@@ -112,8 +117,7 @@ theorem bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
-    {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {L N : ℕ} [NeZero N] (hLN : L ≤ N) :
     bntMPSVectorSpan A N ≤
       LinearMap.ker
         (Matrix.toLin'
@@ -122,14 +126,13 @@ theorem bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks
   rw [bntMPSVectorSpan]
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨j, rfl⟩
-  have : NeZero N := ⟨by omega⟩
   refine LinearMap.mem_ker.mpr ?_
-  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ManyBody.Interaction.hamiltonian,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ManyBody.LocalInteraction.hamiltonian,
     Matrix.sum_mulVec]
   refine Finset.sum_eq_zero fun i _ => ?_
   exact ManyBody.Interaction.mem_zeroSpace_iff.mp
     (toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace
-      (toTensorFromBlocks (μ := μ) A) hN hLN
+      (toTensorFromBlocks (μ := μ) A) hLN
       ((chainGroundSpace_block_le_toTensorFromBlocks μ A (hμ j) hLN)
         (mpv_mem_chainGroundSpace (A j) L N hLN))) i
 

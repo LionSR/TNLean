@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
+module
+
+public import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Topology.Instances.Matrix
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Algebra.PreBialgebra
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Weak-Hopf representations realized by boundary operators
@@ -47,6 +52,8 @@ not needed and are not recorded.
 * Molnár et al., arXiv:2204.05940v1, Section 4, Proposition 5.4, and
   Section 6.
 -/
+
+@[expose] public section
 
 open scoped Matrix TensorProduct
 open WithConv

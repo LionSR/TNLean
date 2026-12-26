@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-import TNLean.MPS.Operator.Product.OperatorProduct
+import QICLean.Analysis.Topology.OrthogonalGroupJoined
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Case I even-rank sign-flip path under complex conjugation
@@ -17,6 +24,8 @@ bond-`ℓ²` real unitary commutator path (`exists_caseISignFlipPath`) that flip
 See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators
 
 namespace MPOTensor
@@ -24,23 +33,6 @@ namespace MPOTensor
 section SandwichAndCommutatorToolkit
 
 variable {α β : Type*}
-
-/-- Right-multiplying the bra physical index of an MPO tensor by `P` multiplies every periodic MPO
-by the sitewise tensor power `P^{\otimes N}`. -/
-theorem mpo_braRightMul_piKronecker [Fintype β] {D : ℕ}
-    (T : MPTensor (β × β) (Fin D)) (P : Matrix β β ℂ) (N : ℕ) :
-    mpo (braRightMul T P) N = mpo T N * Matrix.piKronecker (fun _ : Fin N ↦ P) := by
-  have hev : ∀ (A : MPTensor (β × β) (Fin D)) (is js : List β), is.length = js.length →
-      evalWord (fun (i, j) ↦ A (j, i)) is js = evalWord A js is := by
-    intro A is; induction is with
-    | nil => intro js h; cases js <;> simp_all [evalWord]
-    | cons i is ih => intro js h; cases js with
-      | nil => simp at h | cons j js => simp [evalWord_cons, ih js (by simpa using h)]
-  have hTr (A : MPTensor (β × β) (Fin D)) : mpo (fun (i, j) ↦ A (j, i)) N = (mpo A N)ᵀ := by
-    ext σ τ; simp only [mpo_apply, mpoMatrixEntry, Matrix.transpose_apply]; rw [hev A _ _ (by simp)]
-  have heq : braRightMul T P = fun (i, j) ↦ ketLeftMul (fun (a, b) ↦ T (b, a)) Pᵀ (j, i) := by
-    funext ⟨i, j⟩; simp [braRightMul, ketLeftMul]
-  rw [heq, hTr, mpo_ketLeftMul, hTr, Matrix.transpose_mul, Matrix.transpose_transpose]; congr 1
 
 /-- Continuity of the MPO product tensor `mulTensor`. -/
 theorem continuous_mulTensor [Fintype β] {T : Type*} [TopologicalSpace T] {D₁ D₂ : ℕ}
@@ -67,7 +59,7 @@ theorem mpo_diagBondTensor [DecidableEq β] {D : ℕ} (idx : β → Fin D) (w : 
     MPSTensor.trace_evalWord_eq_sum_cyclic, Matrix.diagonal_apply]
   by_cases hστ : σ = τ
   · subst hστ
-    rw [ite_eq_left rfl, Finset.sum_eq_single (fun x ↦ idx (σ x)) (fun g _ hg ↦ ?_) (by simp)]
+    rw [ite_eq_left rfl, Fintype.sum_eq_single (fun x ↦ idx (σ x)) (fun g hg ↦ ?_)]
     · exact Finset.prod_congr rfl fun x _ ↦ by simp [diagBondTensor]
     · obtain ⟨x, hx⟩ := Function.ne_iff.mp hg
       exact Finset.prod_eq_zero (Finset.mem_univ x) (by simp [diagBondTensor, Ne.symm hx])
@@ -124,7 +116,7 @@ theorem mpo_twoSiteSandwich [Fintype α] [DecidableEq α] [Nonempty α] {ℓ r :
       Matrix.reindex eN (Equiv.refl _) (twoSiteUnshiftedLayer (N := N) u) := by
     ext i j; simp [Matrix.reindex_apply, Matrix.piKronecker_apply, twoSitePairConfigEquiv,
       twoSiteUnshiftedLayer, eN]
-  rw [twoSiteSandwich, mpo_mulTensor, mpo_braRightMul_piKronecker, Matrix.reindex_apply,
+  rw [twoSiteSandwich, mpo_mulTensor, mpo_braRightMul, Matrix.reindex_apply,
     ← Matrix.submatrix_mul_equiv _ _ _ (twoSitePairConfigEquiv α N) _,
     ← Matrix.submatrix_mul_equiv _ _ _ (twoSitePairConfigEquiv α N) _]
   change Matrix.reindex (twoSitePairConfigEquiv α N).symm (twoSitePairConfigEquiv α N).symm
@@ -138,8 +130,8 @@ theorem mpo_twoSiteSandwich [Fintype α] [DecidableEq α] [Nonempty α] {ℓ r :
     Matrix.mul_assoc]; congr 1
   ext i j; simp only [Matrix.mul_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
     Equiv.refl_symm, Equiv.refl_apply, Matrix.one_apply]
-  rw [Finset.sum_eq_single (eN i) (fun k _ hk ↦ by
-    simp [show i ≠ eN.symm k from fun h ↦ hk (by simp [h])]) (by simp)]
+  rw [Fintype.sum_eq_single (eN i) (fun k hk ↦ by
+    simp [show i ≠ eN.symm k from fun h ↦ hk (by simp [h])])]
   simp only [Equiv.symm_apply_apply, ↓reduceIte, one_mul]; rw [← Equiv.sum_comp eN]; simp
 
 /-- When `u, v` are real unitaries and `Z` generates a real unitary MPO at every positive length,
@@ -214,7 +206,7 @@ def shiftPair {ℓ r N : ℕ} [NeZero N] :
 
 /-- Right-multiplying the shifted gate `v` by `A` factors out the shifted tensor power of `A` on
 the right of `twoSiteShiftedLayer v`. -/
-theorem twoSiteShiftedLayer_mul_gen {ℓ r N : ℕ} [NeZero ℓ] [NeZero r] [NeZero N]
+theorem twoSiteShiftedLayer_mul_gen {ℓ r N : ℕ} [NeZero N]
     (v v' : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (A : Matrix (Fin r × Fin ℓ) (Fin r × Fin ℓ) ℂ)
     (hv' : ∀ i k, v' i k = ∑ j, v i j * A j k) :
     twoSiteShiftedLayer (N := N) v' = twoSiteShiftedLayer (N := N) v *
@@ -226,7 +218,7 @@ theorem twoSiteShiftedLayer_mul_gen {ℓ r N : ℕ} [NeZero ℓ] [NeZero r] [NeZ
 
 /-- Left-multiplying the unshifted gate `u` by `B` factors out `B^{\otimes N}` on the left of
 `twoSiteUnshiftedLayer u`. -/
-theorem twoSiteUnshiftedLayer_mul_gen {ℓ r N : ℕ} [NeZero ℓ] [NeZero r] [NeZero N]
+theorem twoSiteUnshiftedLayer_mul_gen {ℓ r N : ℕ}
     (u u' : Matrix (Fin ℓ × Fin r) (α × α) ℂ) (B : Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ)
     (hu' : ∀ i j, u' i j = ∑ k, B i k * u k j) :
     twoSiteUnshiftedLayer (N := N) u' =
@@ -237,14 +229,14 @@ theorem twoSiteUnshiftedLayer_mul_gen {ℓ r N : ℕ} [NeZero ℓ] [NeZero r] [N
 /-- If `A` and `B` generate real unitary MPOs and `M` is a real unitary site matrix, then the
 commutator-shaped product `A M^{\otimes N} B (M^\dagger)^{\otimes N}` is a real unitary MPO. -/
 theorem commutator_mpo_real_unitary [Fintype β] [DecidableEq β] {D : ℕ}
-    (A B : MPTensor (β × β) (Fin D)) (M : Matrix β β ℂ) (N : ℕ) [NeZero N]
+    (A B : MPTensor (β × β) (Fin D)) (M : Matrix β β ℂ) (N : ℕ)
     (hA : mpo A N ∈ Matrix.unitaryGroup _ ℂ ∧ (mpo A N).map (starRingEnd ℂ) = mpo A N)
     (hB : mpo B N ∈ Matrix.unitaryGroup _ ℂ ∧ (mpo B N).map (starRingEnd ℂ) = mpo B N)
     (hMu : M.IsUnitaryBetween) (hMr : M.map (starRingEnd ℂ) = M) :
     mpo (mulTensor (braRightMul A M) (braRightMul B Mᴴ)) N ∈ Matrix.unitaryGroup _ ℂ ∧
     (mpo (mulTensor (braRightMul A M) (braRightMul B Mᴴ)) N).map (starRingEnd ℂ) =
       mpo (mulTensor (braRightMul A M) (braRightMul B Mᴴ)) N := by
-  rw [mpo_mulTensor, mpo_braRightMul_piKronecker, mpo_braRightMul_piKronecker]
+  rw [mpo_mulTensor, mpo_braRightMul, mpo_braRightMul]
   have hMH : Mᴴ.IsUnitaryBetween :=
     ⟨by unfold Matrix.IsIsometry; rw [Matrix.conjTranspose_conjTranspose]; exact hMu.2,
      by unfold Matrix.IsCoisometry; rw [Matrix.conjTranspose_conjTranspose]; exact hMu.1⟩
@@ -278,7 +270,7 @@ theorem mpo_diagConj_real_unitary [Fintype β] [DecidableEq β] {D N : ℕ} [NeZ
   have hmpo : mpo T N = (Matrix.piKronecker fun _ : Fin N ↦ U) *
       (Matrix.diagonal fun σ : Fin N → β ↦ ∏ x : Fin N, w (σ x) (idx (σ (x + 1)))) *
       (Matrix.piKronecker fun _ : Fin N ↦ U)ᴴ := by
-    rw [mpo_ketLeftMul, mpo_braRightMul_piKronecker, mpo_diagBondTensor,
+    rw [mpo_ketLeftMul, mpo_braRightMul, mpo_diagBondTensor,
       ← Matrix.conjTranspose_piKronecker, Matrix.mul_assoc]
   have hPU := (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mp
     (Matrix.IsUnitaryBetween.piKronecker fun _ : Fin N ↦ hUu)
@@ -413,9 +405,8 @@ theorem exists_caseISignFlipPath [NeZero ℓ] [NeZero r] (hr : Even r) :
     by_cases h1 : a' = π a <;> by_cases h2 : b = b' <;> simp [h1, h2]
   have hMu : M.IsUnitaryBetween := (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr <| by
     rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose]; ext p q
-    rw [Matrix.mul_apply, Matrix.one_apply, Finset.sum_eq_single (σp p)
-      (fun x _ hx ↦ by simp [M, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Ne.symm hx])
-      (by simp)]
+    rw [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_eq_single (σp p)
+      (fun x hx ↦ by simp [M, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Ne.symm hx])]
     simp [M, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Matrix.conjTranspose_apply, eq_comm]
   have hMr : M.map (starRingEnd ℂ) = M := by
     ext p q; simp only [M, Matrix.map_apply, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
@@ -451,7 +442,7 @@ theorem exists_caseISignFlipPath [NeZero ℓ] [NeZero r] (hr : Even r) :
     exact commutator_mpo_real_unitary _ _ (γM t) N (hT N) (hT N) (hγM t).1 (hγM t).2
   · intro N hN; have : NeZero N := ⟨hN.ne'⟩
     rw [show X 0 = mulTensor (braRightMul caseISignFlipT 1) (braRightMul caseISignFlipT 1) by
-      simp [X, γM.source], mpo_mulTensor, mpo_braRightMul_piKronecker, Matrix.piKronecker_one,
+      simp [X, γM.source], mpo_mulTensor, mpo_braRightMul, Matrix.piKronecker_one,
       Matrix.mul_one, caseISignFlipT, mpo_diagBondTensor, Matrix.diagonal_mul_diagonal,
       ← Matrix.diagonal_one]
     congr; funext σ; rw [← Finset.prod_mul_distrib]
@@ -466,7 +457,7 @@ theorem exists_caseISignFlipPath [NeZero ℓ] [NeZero r] (hr : Even r) :
       simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.diagonal_apply,
         Equiv.symm_symm, (shiftPair (ℓ := ℓ) (r := r) (N := N)).injective.eq_iff]; rfl
     rw [show X 1 = mulTensor (braRightMul caseISignFlipT M) (braRightMul caseISignFlipT Mᴴ) by
-      simp [X, γM.target], mpo_mulTensor, mpo_braRightMul_piKronecker, mpo_braRightMul_piKronecker,
+      simp [X, γM.target], mpo_mulTensor, mpo_braRightMul, mpo_braRightMul,
       caseISignFlipT, mpo_diagBondTensor, ← Matrix.conjTranspose_piKronecker, Matrix.mul_assoc,
       ← Matrix.mul_assoc (Matrix.piKronecker _), piKronecker_perm_conj_diag σp, hD_V,
       caseISignFlipDiagU, Matrix.piKronecker_diagonal, Matrix.diagonal_mul_diagonal,

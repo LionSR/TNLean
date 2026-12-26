@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # The printed gates for arbitrary physical blocking
@@ -22,12 +23,15 @@ Reduction from a general rectangular standard form is separate; see
 `docs/paper-gaps/mpu_printed_blocking_square_scope.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators
 open Matrix QuantumCircuit
 
 namespace MPOTensor
 
-private def spinWindow (n p m : ℕ) (h : p + m ≤ n) : Fin m ↪ Fin n :=
+/-- The window of `m` consecutive sites starting at site `p`. -/
+def spinWindow (n p m : ℕ) (h : p + m ≤ n) : Fin m ↪ Fin n :=
   (Fin.natAddEmb p).trans (Fin.castLEEmb h)
 
 /-- Place a two-spin matrix on consecutive original spins `p,p+1`.
@@ -57,7 +61,6 @@ theorem printedPairGate_apply {d : ℕ} (n p : ℕ) (h : p + 2 ≤ n)
       intro j hj
       have hv := congrArg Fin.val hj
       change p + j.val = i.val at hv
-      have := j.isLt
       rcases hi with hi | hi <;> omega
     · intro hxy i hi
       apply hxy i
@@ -103,7 +106,6 @@ theorem printedPairGate_commute {d n p q : ℕ} (hp : p + 2 ≤ n) (hq : q + 2 �
   rintro _ ⟨i, rfl⟩ ⟨j, hij⟩
   have hval := congrArg Fin.val hij
   change q + j.val = p + i.val at hval
-  have hi := i.isLt
   have hj := j.isLt
   rcases hdisj with hdisj | hdisj <;> omega
 
@@ -451,7 +453,6 @@ private theorem consecutive_pair_product_apply {d n p m : ℕ} (hp : p + 2 * m �
     · intro h i hi
       apply h i
       by_contra hnot
-      have hr : p ≤ i.val ∧ i.val < p + 2 * m := by omega
       exact hi ⟨(i.val - p) / 2, by omega⟩ (Finset.mem_univ _) ⟨(i.val - p) % 2, by omega⟩
         (Fin.ext (by dsimp only [e]; omega))
   by_cases hx : ∀ i : Fin n, (∀ j ∈ (Finset.univ : Finset (Fin m)), ∀ t, e j t ≠ i) →

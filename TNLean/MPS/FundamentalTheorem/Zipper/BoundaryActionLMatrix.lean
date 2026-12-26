@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.BoundaryActionComparison
+module
+
+public import TNLean.MPS.Operator.BoundaryActionComparison
+public import TNLean.MPS.CanonicalForm.BNT.Separation
 import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
 import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+import QICLean.Kraus.NormalCommutant
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Fixed-final multiplicity L matrices from the exact action trees
@@ -30,6 +36,8 @@ assert that coherence theorem.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `eq:F_symbol2`,
   `1Fsymbol`, and `coupledpent`, lines 517--562.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 
@@ -219,7 +227,7 @@ theorem sequentialToFusionComparison_eq_blockDiagonal (a b : Fin r) (x : Fin s)
     rw [hzero, Matrix.blockDiagonal'_apply_ne _ _ _ hyz]
     rfl
 
-include hF hA hNormal hD in
+include hF hA hD in
 /-- The constructed L matrices and their reverse comparisons are inverse
 on both multiplicity spaces. Zero entries and zero-dimensional multiplicity
 spaces are allowed. Source: GLM23 `eq:F_symbol2` and `1Fsymbol`. -/
@@ -227,6 +235,8 @@ theorem actionLMatrix_inverse (a b : Fin r) (x y : Fin s)
     {L : ℕ} (hL : 0 < L) (hSpan : MPSTensor.WordTupleSpanTop A L) :
     actionLMatrix WF VA WA a b x y * inverseActionLMatrix VF VA WA a b x y = 1 ∧
       inverseActionLMatrix VF VA WA a b x y * actionLMatrix WF VA WA a b x y = 1 := by
+  have hNormal y : Kraus.IsNormal (A y) :=
+    ⟨L, hL, MPSTensor.isNBlkInjective_of_wordTupleSpanTop A hSpan y⟩
   have hFull := fullActionComparison_spec VF WF VA WA hF hA a b x hL hSpan
   have hforward :
       Matrix.blockDiagonal' (fun z ↦ actionLMatrix WF VA WA a b x z ⊗ₖ
@@ -258,7 +268,7 @@ theorem actionLMatrix_inverse (a b : Fin r) (x y : Fin s)
       Matrix.blockDiag'_one, Pi.one_apply] using
       congrArg (fun Z ↦ Matrix.blockDiag' Z y) hbackward
 
-include hF hA hNormal hD in
+include hF hA hD in
 /-- The actual L matrices carry fusion-then-action analysis to sequential
 analysis, with the final bond identity explicit. This is the source
 `eq:F_symbol2` in collected coordinate form. -/
@@ -270,6 +280,8 @@ theorem actionLMatrix_analysis (a b : Fin r) (x : Fin s)
         (fusionActionCoordinateEquiv (D := D) a b x) id =
       (MPSTensor.decompositionAnalysis (sequentialActionAnalysis VA a b x)).submatrix
         (sequentialActionCoordinateEquiv (D := D) a b x) id := by
+  have hNormal y : Kraus.IsNormal (A y) :=
+    ⟨L, hL, MPSTensor.isNBlkInjective_of_wordTupleSpanTop A hSpan y⟩
   rw [← fusionToSequentialComparison_eq_blockDiagonal VF WF VA WA hF hA hNormal hD
       a b x hSpan, Matrix.submatrix_mul_equiv]
   exact congrArg
@@ -277,16 +289,15 @@ theorem actionLMatrix_analysis (a b : Fin r) (x : Fin s)
     (fusionToSequentialComparison_mul_analysis VF WF VA WA hF hA a b x hL hSpan)
 
 include hF hA hD in
-/-- The source's individual state-block assumptions already give inverse
+/-- Individually normal, scalar-gauge-separated state blocks already give inverse
 L matrices; the simultaneous positive word span is derived internally. -/
-theorem actionLMatrix_inverse_of_isInjective
-    (hInj : ∀ y, Kraus.IsInjective (A y))
+theorem actionLMatrix_inverse_of_isNormal
+    (hNormal : ∀ y, Kraus.IsNormal (A y))
     (hne : MPSTensor.BlocksNotGaugePhaseEquiv A) (a b : Fin r) (x y : Fin s) :
     actionLMatrix WF VA WA a b x y * inverseActionLMatrix VF VA WA a b x y = 1 ∧
       inverseActionLMatrix VF VA WA a b x y * actionLMatrix WF VA WA a b x y = 1 := by
   obtain ⟨L, hL, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInj hD hne
-  exact actionLMatrix_inverse VF WF VA WA hF hA (fun y ↦ (hInj y).isNormal) hD
-    a b x y hL hSpan
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNormal hD hne
+  exact actionLMatrix_inverse VF WF VA WA hF hA hD a b x y hL hSpan
 
 end MPOTensor

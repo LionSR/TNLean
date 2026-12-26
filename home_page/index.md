@@ -8,12 +8,12 @@ theory, built on [Mathlib](https://github.com/leanprover-community/mathlib4).
 Its first released part is the **fundamental theorem of matrix product
 states**: two tensors generate the same quantum states at every system size
 exactly when an invertible gauge transformation on the bond indices relates
-them. Chapters 1&ndash;12 of the blueprint contain this theorem, the theory
-its proof rests on (quantum channels, Perron&ndash;Frobenius theory, the
+them. The first chapters of the blueprint contain this theorem, the theory
+its proof rests on (Perron&ndash;Frobenius theory of the transfer map, the
 quantum Wielandt inequality, canonical forms), and a first application to
 symmetry-protected topological phases. This part is available as a separate
 PDF via the "FT&ndash;MPS Blueprint" button above. The quantum-channel
-theory itself now lives in the companion library
+theory lives in the companion library
 [QICLean](https://github.com/LionSR/QICLean), with its own blueprint and
 documentation at [sirui-lu.com/QICLean](https://sirui-lu.com/QICLean/);
 TNLean depends on it as an ordinary Lake package.

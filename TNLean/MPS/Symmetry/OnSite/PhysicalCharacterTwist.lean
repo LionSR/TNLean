@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+module
+
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import TNLean.MPS.Tensor.Words.ScaledNormality
-import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Scalar character changes of physical symmetry
@@ -15,6 +18,8 @@ representation. This is the endpoint phase-gauge freedom allowed in
 Schuch–Pérez-García–Cirac, arXiv:1010.3732, Section II.C.2,
 lines 440–453, and Appendix B, lines 2614–2632.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -37,7 +42,7 @@ noncomputable def physicalCharacterTwist {G : Type} [Group G] {d : ℕ}
     G →* Matrix.unitaryGroup (Fin d) ℂ := by
   refine {
     toFun := fun g => ⟨χ g • (U g : Matrix (Fin d) (Fin d) ℂ),
-      Unitary.smul_mem_of_mem (scalar_mem_unitary_of_norm_eq_one _ (hχ g))
+      Unitary.smul_mem_of_mem (by exact scalar_mem_unitary_of_norm_eq_one _ (hχ g))
         (SetLike.coe_mem (U g))⟩
     map_one' := ?_
     map_mul' := ?_
@@ -95,6 +100,19 @@ theorem twistedTensor_physicalCharacterUntwist {G : Type} [Group G] {d D : ℕ}
       (physicalCharacterUntwist χ hχ U)) g =
       (χ g)⁻¹ • twistedTensor A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U) g :=
   twistedTensor_physicalCharacterTwist (invMonoidHom.comp χ) _ U A g
+
+/-- If the twisted tensor is `χ g` times `M g`, then removing the character `χ` from the physical
+action leaves `M g`. -/
+theorem twistedTensor_physicalCharacterUntwist_of_eq_smul {G : Type} [Group G] {d D : ℕ}
+    (χ : G →* ℂ) (hχ : ∀ g, ‖χ g‖ = 1)
+    {U : G →* Matrix.unitaryGroup (Fin d) ℂ} {A : MPSTensor d D}
+    {M : G → Fin d → Matrix (Fin D) (Fin D) ℂ}
+    (h : ∀ g i, twistedTensor A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U) g i =
+      χ g • M g i) (g : G) (i : Fin d) :
+    twistedTensor A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp
+      (physicalCharacterUntwist χ hχ U)) g i = M g i := by
+  have hχne : χ g ≠ 0 := norm_ne_zero_iff.mp (by rw [hχ g]; exact one_ne_zero)
+  rw [twistedTensor_physicalCharacterUntwist, Pi.smul_apply, h, inv_smul_smul₀ hχne]
 
 /-- Scalar MPV symmetry becomes exact tensor symmetry after the permitted
 physical phase-gauge change. Source: arXiv:1010.3732, Section II.C.2,

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorFamily
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorFamily
+import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
 
 /-!
 # Common blocked cyclic-sector construction
@@ -22,6 +25,8 @@ It also contains the following results.
 * `MPSTensor.unconditional_commonPrimitiveIrreducibleBlocks`: common-sector transport after
   canonical-form blocking.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -70,66 +75,22 @@ theorem exists_commonBlockedCyclicSectorFamily_of_commonMultiple
     (p : ℕ) (hp : 0 < p)
     (hperiod_dvd : ∀ k, (hcyc k).choose ∣ p) :
     Nonempty { F : CommonBlockedCyclicSectorFamily blocks // F.p = p } := by
-  classical
-  let period : Fin r → ℕ := fun k => (hcyc k).choose
-  have period_pos : ∀ k, 0 < period k := fun k => (hcyc k).choose_spec.1
-  let sectorDim : (k : Fin r) → Fin (period k) → ℕ :=
-    fun k => (hcyc k).choose_spec.2.choose
-  let sectorBlocks : (k : Fin r) → (s : Fin (period k)) →
-      MPTensor (Fin (period k) → α) (Fin (sectorDim k s)) :=
-    fun k => (hcyc k).choose_spec.2.choose_spec.choose
-  have hSector : ∀ k,
-      (∀ s, ∑ i : (Fin (period k) → α),
-        (sectorBlocks k s i)ᴴ * sectorBlocks k s i = 1) ∧
-      SameMPV (Kraus.block (blocks k) (period k))
-        (toTensorFromBlocks (α := (Fin (period k) → α))
-          (μ := fun _ : Fin (period k) => (1 : ℂ)) (sectorBlocks k)) ∧
-      (∀ s, _root_.IsPrimitive
-        (Kraus.mapLM (ι := (Fin (period k) → α)) (n := Fin (sectorDim k s))
-          (sectorBlocks k s))) ∧
-      (∀ s, Kraus.IsIrreducibleFamily (sectorBlocks k s)) ∧
-      (∀ s, 0 < sectorDim k s) := by
-    intro k
-    exact (hcyc k).choose_spec.2.choose_spec.choose_spec
-  have sector_tp : ∀ k s,
-      ∑ i : (Fin (period k) → α),
-        (sectorBlocks k s i)ᴴ * sectorBlocks k s i = 1 := fun k => (hSector k).1
-  have sector_same : ∀ k,
-      SameMPV (Kraus.block (blocks k) (period k))
-        (toTensorFromBlocks (α := (Fin (period k) → α))
-          (μ := fun _ : Fin (period k) => (1 : ℂ)) (sectorBlocks k)) :=
-    fun k => (hSector k).2.1
-  have sector_primitive : ∀ k s,
-      _root_.IsPrimitive
-        (Kraus.mapLM (ι := (Fin (period k) → α)) (n := Fin (sectorDim k s))
-          (sectorBlocks k s)) := fun k => (hSector k).2.2.1
-  have sector_irreducible : ∀ k s, Kraus.IsIrreducibleFamily (sectorBlocks k s) :=
-    fun k => (hSector k).2.2.2.1
-  have sector_dim_pos : ∀ k s, 0 < sectorDim k s :=
-    fun k => (hSector k).2.2.2.2
-  let extra : Fin r → ℕ := fun k => (hperiod_dvd k).choose
-  have p_eq_period_mul_extra : ∀ k, p = period k * extra k :=
-    fun k => (hperiod_dvd k).choose_spec
-  have extra_pos : ∀ k, 0 < extra k := by
-    intro k
-    have hmul_pos : 0 < period k * extra k := by
-      simpa [p_eq_period_mul_extra k] using hp
-    exact Nat.pos_of_mul_pos_left hmul_pos
+  have h k := (hcyc k).choose_spec.2.choose_spec.choose_spec
   exact ⟨⟨{
     p := p
     p_pos := hp
-    period := period
-    period_pos := period_pos
-    extra := extra
-    extra_pos := extra_pos
-    p_eq_period_mul_extra := p_eq_period_mul_extra
-    sectorDim := sectorDim
-    sectorBlocks := sectorBlocks
-    sector_tp := sector_tp
-    sector_same := sector_same
-    sector_primitive := sector_primitive
-    sector_irreducible := sector_irreducible
-    sector_dim_pos := sector_dim_pos }, rfl⟩⟩
+    period := fun k => (hcyc k).choose
+    period_pos := fun k => (hcyc k).choose_spec.1
+    extra := fun k => (hperiod_dvd k).choose
+    extra_pos := fun k => Nat.pos_of_mul_pos_left ((hperiod_dvd k).choose_spec ▸ hp)
+    p_eq_period_mul_extra := fun k => (hperiod_dvd k).choose_spec
+    sectorDim := fun k => (hcyc k).choose_spec.2.choose
+    sectorBlocks := fun k => (hcyc k).choose_spec.2.choose_spec.choose
+    sector_tp := fun k => (h k).1
+    sector_same := fun k => (h k).2.1
+    sector_primitive := fun k => (h k).2.2.1
+    sector_irreducible := fun k => (h k).2.2.2.1
+    sector_dim_pos := fun k => (h k).2.2.2.2 }, rfl⟩⟩
 
 /-- A finite family of nonzero-weight blocks with per-block primitive irreducible cyclic sectors
 admits one common physical blocking length for all those sectors.
@@ -145,14 +106,8 @@ theorem exists_commonBlockedCyclicSectorFamily_of_hasPrimitiveIrreducibleCyclicS
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hcyc : ∀ k, HasPrimitiveIrreducibleCyclicSectors (blocks k)) :
     Nonempty (CommonBlockedCyclicSectorFamily blocks) := by
-  classical
-  let period : Fin r → ℕ := fun k => (hcyc k).choose
-  have period_pos : ∀ k, 0 < period k := fun k => (hcyc k).choose_spec.1
-  obtain ⟨F, _hFp⟩ :=
-    exists_commonBlockedCyclicSectorFamily_of_commonMultiple
-      blocks hcyc (lcmPeriod period) (lcmPeriod_pos period_pos) (by
-        intro k
-        simpa [period] using (dvd_lcmPeriod period k))
+  obtain ⟨F, -⟩ := exists_commonBlockedCyclicSectorFamily_of_commonMultiple blocks hcyc _
+    (lcmPeriod_pos fun k => (hcyc k).choose_spec.1) (dvd_lcmPeriod _)
   exact ⟨F⟩
 
 end CommonBlockedConstruction
@@ -241,26 +196,18 @@ theorem afterBlocking_perBlockCyclicData_of_sameMPV₂Pos
   obtain ⟨rB, dimB, μB, blocksB,
       hIrrB, hTPB, hμPosB, hDimB, hBPos, _hDimBoundB⟩ :=
     exists_tp_gauge_from_arbitrary B
-  have hμA : ∀ k, μA k ≠ 0 := fun k => ne_of_gt (hμPosA k)
-  have hμB : ∀ k, μB k ≠ 0 := fun k => ne_of_gt (hμPosB k)
+  have hcyc {r : ℕ} {dim : Fin r → ℕ} {blocks : (k : Fin r) → MPTensor α (Fin (dim k))}
+      (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
+      (hTP : ∀ k, ∑ i : α, (blocks k i)ᴴ * blocks k i = 1) (hdim : ∀ k, 0 < dim k) (k : Fin r) :
+      HasPrimitiveIrreducibleCyclicSectors (blocks k) := by
+    have : NeZero (dim k) := ⟨(hdim k).ne'⟩
+    simpa [HasPrimitiveIrreducibleCyclicSectors] using
+      exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducibleFamily
+        (blocks k) (hTP k) (hIrr k)
   -- The two nonzero parts agree at positive length: chain through the common MPV family.
-  have hBook : SameMPV₂Pos
-      (toTensorFromBlocks (α := α) (μ := μA) blocksA)
-      (toTensorFromBlocks (α := α) (μ := μB) blocksB) :=
-    (hAPos.symm.trans hSame).trans hBPos
-  refine ⟨rA, dimA, μA, blocksA, rB, dimB, μB, blocksB,
-    hIrrA, hIrrB, hTPA, hTPB, hμA, hμB, hDimA, hDimB, hAPos, hBPos,
-    hBook, ?_, ?_⟩
-  · intro k
-    let : NeZero (dimA k) := ⟨Nat.ne_of_gt (hDimA k)⟩
-    simpa [HasPrimitiveIrreducibleCyclicSectors] using
-      exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducibleFamily
-        (α := α) (D := dimA k) (blocksA k) (hTPA k) (hIrrA k)
-  · intro k
-    let : NeZero (dimB k) := ⟨Nat.ne_of_gt (hDimB k)⟩
-    simpa [HasPrimitiveIrreducibleCyclicSectors] using
-      exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducibleFamily
-        (α := α) (D := dimB k) (blocksB k) (hTPB k) (hIrrB k)
+  exact ⟨rA, dimA, μA, blocksA, rB, dimB, μB, blocksB, hIrrA, hIrrB, hTPA, hTPB,
+    fun k => (hμPosA k).ne', fun k => (hμPosB k).ne', hDimA, hDimB, hAPos, hBPos,
+    (hAPos.symm.trans hSame).trans hBPos, hcyc hIrrA hTPA hDimA, hcyc hIrrB hTPB hDimB⟩
 
 /-- **Two-sided common-length relabeled cyclic-sector theorem.**
 
@@ -323,91 +270,28 @@ theorem afterBlocking_commonLengthCommonSectorData_of_sameMPV₂Pos
       _hIrrA, _hIrrB, _hTPA, _hTPB, hμA, hμB, _hDimA, _hDimB,
       hAPos, hBPos, hPos, hCycA, hCycB⟩ :=
     afterBlocking_perBlockCyclicData_of_sameMPV₂Pos A B hSame
-  let periodA : Fin rA → ℕ := fun k => (hCycA k).choose
-  let periodB : Fin rB → ℕ := fun k => (hCycB k).choose
-  have periodA_pos : ∀ k, 0 < periodA k := fun k => (hCycA k).choose_spec.1
-  have periodB_pos : ∀ k, 0 < periodB k := fun k => (hCycB k).choose_spec.1
-  let pA : ℕ := lcmPeriod periodA
-  let pB : ℕ := lcmPeriod periodB
-  let p : ℕ := Nat.lcm pA pB
-  have hpA : 0 < pA := lcmPeriod_pos periodA_pos
-  have hpB : 0 < pB := lcmPeriod_pos periodB_pos
-  have hp : 0 < p := Nat.lcm_pos hpA hpB
-  have hDvdA : ∀ k, (hCycA k).choose ∣ p := by
-    intro k
-    have h₁ : periodA k ∣ pA := dvd_lcmPeriod periodA k
-    have h₂ : periodA k ∣ p :=
-      Nat.dvd_trans h₁ (Nat.dvd_lcm_left pA pB)
-    simpa [periodA] using h₂
-  have hDvdB : ∀ k, (hCycB k).choose ∣ p := by
-    intro k
-    have h₁ : periodB k ∣ pB := dvd_lcmPeriod periodB k
-    have h₂ : periodB k ∣ p :=
-      Nat.dvd_trans h₁ (Nat.dvd_lcm_right pA pB)
-    simpa [periodB] using h₂
+  let pA := lcmPeriod fun k => (hCycA k).choose
+  let pB := lcmPeriod fun k => (hCycB k).choose
+  have hp : 0 < pA.lcm pB := Nat.lcm_pos (lcmPeriod_pos fun k => (hCycA k).choose_spec.1)
+    (lcmPeriod_pos fun k => (hCycB k).choose_spec.1)
   obtain ⟨⟨familyA, hFamilyA⟩⟩ :=
-    exists_commonBlockedCyclicSectorFamily_of_commonMultiple
-      blocksA hCycA p hp hDvdA
+    exists_commonBlockedCyclicSectorFamily_of_commonMultiple blocksA hCycA _ hp
+      fun k => (dvd_lcmPeriod _ k).trans (Nat.dvd_lcm_left pA pB)
   obtain ⟨⟨familyB, hFamilyB⟩⟩ :=
-    exists_commonBlockedCyclicSectorFamily_of_commonMultiple
-      blocksB hCycB p hp hDvdB
-  have hAPosCanon :=
-    sameMPV₂Pos_block_toTensorFromBlocks
-      (α := α) A μA blocksA hAPos p hp
-  have hBPosCanon :=
-    sameMPV₂Pos_block_toTensorFromBlocks
-      (α := α) B μB blocksB hBPos p hp
-  have hBook :=
-    sameMPV₂Pos_toTensorFromBlocks_blockPower
-      (α := α) μA blocksA μB blocksB hPos p hp
-  refine ⟨p, hp, rA, dimA, μA, blocksA,
-    rB, dimB, μB, blocksB, familyA, familyB,
-    hFamilyA, hFamilyB, hAPosCanon, hBPosCanon, hBook, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_⟩
-  · intro x
-    exact pow_ne_zero familyA.p (hμA (familyA.flatKey x).1)
-  · intro x
-    exact pow_ne_zero familyB.p (hμB (familyB.flatKey x).1)
-  · intro x
-    let y := familyA.flatKey x
-    change ∑ i : (Fin familyA.p → α),
-      (familyA.commonSectorBlock y.1 y.2 i)ᴴ * familyA.commonSectorBlock y.1 y.2 i = 1
-    exact (familyA.derived_properties y.1 y.2).1
-  · intro x
-    let y := familyB.flatKey x
-    change ∑ i : (Fin familyB.p → α),
-      (familyB.commonSectorBlock y.1 y.2 i)ᴴ * familyB.commonSectorBlock y.1 y.2 i = 1
-    exact (familyB.derived_properties y.1 y.2).1
-  · intro x
-    let y := familyA.flatKey x
-    change _root_.IsPrimitive
-      (Kraus.mapLM (ι := (Fin familyA.p → α))
-        (n := Fin (familyA.sectorDim y.1 y.2))
-        (familyA.commonSectorBlock y.1 y.2))
-    exact (familyA.derived_properties y.1 y.2).2.1
-  · intro x
-    let y := familyB.flatKey x
-    change _root_.IsPrimitive
-      (Kraus.mapLM (ι := (Fin familyB.p → α))
-        (n := Fin (familyB.sectorDim y.1 y.2))
-        (familyB.commonSectorBlock y.1 y.2))
-    exact (familyB.derived_properties y.1 y.2).2.1
-  · intro x
-    let y := familyA.flatKey x
-    change Kraus.IsIrreducibleFamily (familyA.commonSectorBlock y.1 y.2)
-    exact (familyA.derived_properties y.1 y.2).2.2.1
-  · intro x
-    let y := familyB.flatKey x
-    change Kraus.IsIrreducibleFamily (familyB.commonSectorBlock y.1 y.2)
-    exact (familyB.derived_properties y.1 y.2).2.2.1
-  · intro x
-    let y := familyA.flatKey x
-    change 0 < familyA.sectorDim y.1 y.2
-    exact (familyA.derived_properties y.1 y.2).2.2.2
-  · intro x
-    let y := familyB.flatKey x
-    change 0 < familyB.sectorDim y.1 y.2
-    exact (familyB.derived_properties y.1 y.2).2.2.2
+    exists_commonBlockedCyclicSectorFamily_of_commonMultiple blocksB hCycB _ hp
+      fun k => (dvd_lcmPeriod _ k).trans (Nat.dvd_lcm_right pA pB)
+  exact ⟨_, hp, rA, dimA, μA, blocksA, rB, dimB, μB, blocksB, familyA, familyB,
+    hFamilyA, hFamilyB,
+    sameMPV₂Pos_block_toTensorFromBlocks A μA blocksA hAPos _ hp,
+    sameMPV₂Pos_block_toTensorFromBlocks B μB blocksB hBPos _ hp,
+    sameMPV₂Pos_toTensorFromBlocks_blockPower μA blocksA μB blocksB hPos _ hp,
+    fun _ => pow_ne_zero _ (hμA _), fun _ => pow_ne_zero _ (hμB _),
+    fun _ => (familyA.derived_properties _ _).1, fun _ => (familyB.derived_properties _ _).1,
+    fun _ => (familyA.derived_properties _ _).2.1, fun _ => (familyB.derived_properties _ _).2.1,
+    fun _ => (familyA.derived_properties _ _).2.2.1,
+    fun _ => (familyB.derived_properties _ _).2.2.1,
+    fun _ => (familyA.derived_properties _ _).2.2.2,
+    fun _ => (familyB.derived_properties _ _).2.2.2⟩
 
 /-!
 ### The full Fundamental Theorem of arXiv:1606.00608
@@ -494,92 +378,31 @@ theorem unconditional_commonPrimitiveIrreducibleBlocks
   obtain ⟨p, hp, rA₀, dimA₀, μA₀, blocksA₀,
       rB₀, dimB₀, μB₀, blocksB₀, familyA, familyB,
       hFamilyA, hFamilyB, hAPosCanon, hBPosCanon, hPosCanon,
-      hμA, hμB, hTPA, hTPB, hPrimA, hPrimB, hIrrA, hIrrB, hDimA, hDimB⟩ :=
+      hμA, hμB, -⟩ :=
     afterBlocking_commonLengthCommonSectorData_of_sameMPV₂Pos A B hSame
-  have hFlatA_raw := familyA.reindexed_nonzero_part μA₀
-  have hFlatB_raw := familyB.reindexed_nonzero_part μB₀
-  let flatBlocksA : (x : Fin (∑ k : Fin rA₀, familyA.period k)) →
-      MPTensor (Fin p → α) (Fin (familyA.commonFlatDim x)) :=
-    fun x => cast (congr_arg (fun q => MPTensor (Fin q → α)
-      (Fin (familyA.commonFlatDim x))) hFamilyA) (familyA.commonFlatBlocks x)
-  let flatBlocksB : (x : Fin (∑ k : Fin rB₀, familyB.period k)) →
-      MPTensor (Fin p → α) (Fin (familyB.commonFlatDim x)) :=
-    fun x => cast (congr_arg (fun q => MPTensor (Fin q → α)
-      (Fin (familyB.commonFlatDim x))) hFamilyB) (familyB.commonFlatBlocks x)
-  let nonzeroA := toTensorFromBlocks (α := (Fin p → α))
-    (μ := familyA.commonFlatWeight μA₀) flatBlocksA
-  let nonzeroB := toTensorFromBlocks (α := (Fin p → α))
-    (μ := familyB.commonFlatWeight μB₀) flatBlocksB
-  have hFlatA : SameMPV
-      (toTensorFromBlocks (α := (Fin p → α))
-        (μ := fun k : Fin rA₀ => (μA₀ k) ^ p)
-        (fun k => Kraus.block (blocksA₀ k) p))
-      nonzeroA := by
-    cases hFamilyA
-    simpa [flatBlocksA, nonzeroA] using hFlatA_raw
-  have hFlatB : SameMPV
-      (toTensorFromBlocks (α := (Fin p → α))
-        (μ := fun k : Fin rB₀ => (μB₀ k) ^ p)
-        (fun k => Kraus.block (blocksB₀ k) p))
-      nonzeroB := by
-    cases hFamilyB
-    simpa [flatBlocksB, nonzeroB] using hFlatB_raw
-  have hAPos : SameMPV₂Pos (Kraus.block A p) nonzeroA := by
-    intro N hN σ
-    exact (hAPosCanon N hN σ).trans (hFlatA N σ)
-  have hBPos : SameMPV₂Pos (Kraus.block B p) nonzeroB := by
-    intro N hN σ
-    exact (hBPosCanon N hN σ).trans (hFlatB N σ)
-  have hNonzeroPos : SameMPV₂Pos nonzeroA nonzeroB := by
-    intro N hN σ
-    calc
-      mpv nonzeroA σ =
-          mpv (toTensorFromBlocks (α := (Fin p → α))
-            (fun k : Fin rA₀ => (μA₀ k) ^ p)
-            (fun k => Kraus.block (blocksA₀ k) p)) σ :=
-        (hFlatA N σ).symm
-      _ = mpv (toTensorFromBlocks (α := (Fin p → α))
-            (fun k : Fin rB₀ => (μB₀ k) ^ p)
-            (fun k => Kraus.block (blocksB₀ k) p)) σ :=
-        hPosCanon N hN σ
-      _ = mpv nonzeroB σ := hFlatB N σ
-  have hTPA' : ∀ x,
-      ∑ i : (Fin p → α), (flatBlocksA x i)ᴴ * flatBlocksA x i = 1 := by
-    intro x
-    cases hFamilyA
-    simpa [flatBlocksA] using hTPA x
-  have hTPB' : ∀ x,
-      ∑ i : (Fin p → α), (flatBlocksB x i)ᴴ * flatBlocksB x i = 1 := by
-    intro x
-    cases hFamilyB
-    simpa [flatBlocksB] using hTPB x
-  have hPrimA' : ∀ x, _root_.IsPrimitive
-      (Kraus.mapLM (ι := (Fin p → α)) (n := Fin (familyA.commonFlatDim x))
-        (flatBlocksA x)) := by
-    intro x
-    cases hFamilyA
-    simpa [flatBlocksA] using hPrimA x
-  have hPrimB' : ∀ x, _root_.IsPrimitive
-      (Kraus.mapLM (ι := (Fin p → α)) (n := Fin (familyB.commonFlatDim x))
-        (flatBlocksB x)) := by
-    intro x
-    cases hFamilyB
-    simpa [flatBlocksB] using hPrimB x
-  have hIrrA' : ∀ x, Kraus.IsIrreducibleFamily (flatBlocksA x) := by
-    intro x
-    cases hFamilyA
-    simpa [flatBlocksA] using hIrrA x
-  have hIrrB' : ∀ x, Kraus.IsIrreducibleFamily (flatBlocksB x) := by
-    intro x
-    cases hFamilyB
-    simpa [flatBlocksB] using hIrrB x
-  refine ⟨p, hp,
-    (∑ k : Fin rA₀, familyA.period k), familyA.commonFlatDim, familyA.commonFlatWeight μA₀,
-    flatBlocksA,
-    (∑ k : Fin rB₀, familyB.period k), familyB.commonFlatDim, familyB.commonFlatWeight μB₀,
-    flatBlocksB,
-    hAPos, hBPos, hNonzeroPos,
-    hμA, hμB, hTPA', hTPB', hPrimA', hPrimB', hIrrA', hIrrB', hDimA, hDimB⟩
+  -- At the common length each flattened family is a family on the common blocked alphabet.
+  have side {r : ℕ} {dim : Fin r → ℕ} {blocks : (k : Fin r) → MPTensor α (Fin (dim k))}
+      (F : CommonBlockedCyclicSectorFamily blocks) (hF : F.p = p) (μ : Fin r → ℂ)
+      (hμ : ∀ x, F.commonFlatWeight μ x ≠ 0) :
+      ∃ (r' : ℕ) (dim' : Fin r' → ℕ) (μ' : Fin r' → ℂ)
+        (blocks' : (x : Fin r') → MPTensor (Fin p → α) (Fin (dim' x))),
+        SameMPV (toTensorFromBlocks (fun k => μ k ^ p) fun k => Kraus.block (blocks k) p)
+          (toTensorFromBlocks μ' blocks') ∧
+        (∀ x, μ' x ≠ 0) ∧ (∀ x, ∑ i, (blocks' x i)ᴴ * blocks' x i = 1) ∧
+        (∀ x, _root_.IsPrimitive (Kraus.mapLM (blocks' x))) ∧
+        (∀ x, Kraus.IsIrreducibleFamily (blocks' x)) ∧ ∀ x, 0 < dim' x := by
+    subst hF
+    exact ⟨_, _, F.commonFlatWeight μ, F.commonFlatBlocks, F.reindexed_nonzero_part μ, hμ,
+      fun _ => (F.derived_properties _ _).1, fun _ => (F.derived_properties _ _).2.1,
+      fun _ => (F.derived_properties _ _).2.2.1, fun _ => (F.derived_properties _ _).2.2.2⟩
+  obtain ⟨rA, dimA, μA, blocksA, hA, hA'⟩ := side familyA hFamilyA μA₀ hμA
+  obtain ⟨rB, dimB, μB, blocksB, hB, hB'⟩ := side familyB hFamilyB μB₀ hμB
+  exact ⟨p, hp, rA, dimA, μA, blocksA, rB, dimB, μB, blocksB,
+    fun N hN σ => (hAPosCanon N hN σ).trans (hA N σ),
+    fun N hN σ => (hBPosCanon N hN σ).trans (hB N σ),
+    fun N hN σ => ((hA N σ).symm.trans (hPosCanon N hN σ)).trans (hB N σ),
+    hA'.1, hB'.1, hA'.2.1, hB'.2.1, hA'.2.2.1, hB'.2.2.1, hA'.2.2.2.1, hB'.2.2.2.1,
+    hA'.2.2.2.2, hB'.2.2.2.2⟩
 
 end CommonSectorTransport
 

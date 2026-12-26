@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Examples.Shift.ShiftStrictEquivalence
-import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
 import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+import TNLean.MPS.Operator.Periodic.BondSimilarity
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import TNLean.MPS.Operator.Simple.SectorEtaPositivity
 
 /-!
 # Time-reversal and transposition phases of the swap-transformed shifts
@@ -30,12 +35,13 @@ source keeps the swap-combined invariance because the swap commutes with `𝕊(x
 
 ## Main results
 
-* `MPOTensor.mpo_braRightMul`: right multiplication on the input leg at every site.
 * `MPOTensor.shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapDagger`,
   `MPOTensor.shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapTranspose`.
 * `MPOTensor.shiftExampleTildeU₂_strictlyEquivalentUnderSymmetry_dagger`,
   `MPOTensor.shiftExampleTildeU₂_strictlyEquivalentUnderSymmetry_transpose`: the proposition.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Matrix
@@ -43,27 +49,6 @@ open Matrix
 namespace MPOTensor
 
 variable {d D : ℕ}
-
-/-! ### Physical multiplication on the input leg -/
-
-/-- Right multiplication on the input leg is left multiplication of the physical transpose. -/
-private theorem braRightMul_eq (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ) :
-    braRightMul M P =
-      physicalTransposeTensor (ketLeftMul (physicalTransposeTensor M) Pᵀ) := by
-  funext ⟨i, j⟩
-  ext β α
-  simp [braRightMul, ketLeftMul, physicalTransposeTensor, physicalAdjointTensor, mapStar,
-    Matrix.sum_apply]
-
-/-- Multiplying the input leg at every site by `P` right-multiplies the periodic operator by
-`P^{⊗N}`.
-
-Source context: arXiv:1703.09188, lines 2138--2151 (the path `𝕊(x) 𝒰 𝕊(x)^T`). -/
-theorem mpo_braRightMul (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ) (N : ℕ) :
-    mpo (braRightMul M P) N = mpo M N * (Matrix.piKronecker fun _ : Fin N ↦ P) := by
-  rw [braRightMul_eq, mpo_physicalTransposeTensor, mpo_ketLeftMul,
-    mpo_physicalTransposeTensor, Matrix.transpose_mul, Matrix.transpose_transpose]
-  congr 1
 
 /-- Physical conjugation multiplies the output leg by `U` and the input leg by `U†`. -/
 private theorem conjugatePhysical_eq_ketLeftMul_braRightMul (K : MPOTensor d D)

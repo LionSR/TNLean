@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
+public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
 import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
-import TNLean.PEPS.Tensor.Region.OpenRegionContraction
 
 /-!
 # Graph-generic six-site hexagonal face of the graph-state PEPS
@@ -28,6 +31,8 @@ These graph-generic results are instantiated on brick-wall honeycomb tori in
   Concepts, symmetries, theorems*, Section IV, lines 1445--1452
 - `docs/paper-gaps/rmp_honeycomb_cluster_injectivity.tex`
 -/
+
+@[expose] public section
 
 open ManyBody (Edge IsRegionBoundaryEdge IsRegionIncidentEdge isRegionBoundaryEdge_touches)
 open scoped BigOperators
@@ -176,15 +181,16 @@ theorem eq_outer_of_boundary (e : Edge G) (hb : IsRegionBoundaryEdge F.region e)
 /-- Bijection between `Fin 6` and the crossing boundary edges of `F.region`. -/
 noncomputable def boundaryEquiv :
     Fin 6 ≃ {e : Edge G // IsRegionBoundaryEdge F.region e} :=
-  Equiv.ofBijective (fun i => ⟨F.outer i, F.outer_isBoundary i⟩)
-    ⟨fun _ _ h => F.outer_injective (congrArg Subtype.val h),
+  Equiv.ofBijective (fun i => ⟨F.outer i, by exact F.outer_isBoundary i⟩)
+    ⟨fun _ _ h => by exact F.outer_injective (congrArg Subtype.val h),
      fun ⟨e, hb⟩ => by
        obtain ⟨i, hi⟩ := F.eq_outer_of_boundary e hb
        exact ⟨i, Subtype.ext hi⟩⟩
 
-private def incidentIndex : Fin 6 ⊕ Fin 6 → {e : Edge G // IsRegionIncidentEdge F.region e}
+/-- The six inner and the six outer bonds of a hexagonal face as bonds incident to it. -/
+def incidentIndex : Fin 6 ⊕ Fin 6 → {e : Edge G // IsRegionIncidentEdge F.region e}
   | .inl i => ⟨F.inner i, Or.inl (F.inner_mem_region i).1⟩
-  | .inr i => ⟨F.outer i, isRegionBoundaryEdge_touches _ (F.outer_isBoundary i)⟩
+  | .inr i => ⟨F.outer i, isRegionBoundaryEdge_touches _ (by exact F.outer_isBoundary i)⟩
 
 /-- Bijection between `Fin 6 ⊕ Fin 6` and all edges incident to `F.region`. -/
 noncomputable def incidentEquiv :
@@ -355,6 +361,11 @@ noncomputable def configEquiv :
   (Equiv.arrowCongr F.incidentEquiv.symm (Equiv.refl (Fin 2))).trans
     (Equiv.sumArrowEquivProdArrow _ _ _)
 
+/-- The configuration assembled from internal bits `x` and boundary bits `y` has these values. -/
+theorem configEquiv_symm_apply_incidentEquiv (x y : Fin 6 → Fin 2) (i : Fin 6 ⊕ Fin 6) :
+    F.configEquiv.symm (x, y) (F.incidentEquiv i) = Sum.elim x y i :=
+  congrArg (Sum.elim x y) (F.incidentEquiv.symm_apply_apply i)
+
 /-- Reindexing `openRegionWeight` on a hexagonal face as a sum over its six internal bond bits. -/
 theorem openRegionWeight_eq_sum_internal
     (b : RegionBoundaryConfig (graphStatePEPS G) F.region)
@@ -368,10 +379,8 @@ theorem openRegionWeight_eq_sum_internal
   refine Finset.sum_congr rfl fun x _ => ?_
   let t : Fin 6 → Fin 2 := fun i => b (F.boundaryEquiv i)
   have readOuter (y : Fin 6 → Fin 2) (i : Fin 6) :
-      regionIncidentBoundaryLabel _ _ (F.configEquiv.symm (x, y)) (F.boundaryEquiv i) = y i := by
-    change Sum.elim x y (F.incidentEquiv.symm (F.incidentEquiv (.inr i))) = y i
-    rw [Equiv.symm_apply_apply]
-    rfl
+      regionIncidentBoundaryLabel _ _ (F.configEquiv.symm (x, y)) (F.boundaryEquiv i) = y i :=
+    F.configEquiv_symm_apply_incidentEquiv x y (.inr i)
   have h (y : Fin 6 → Fin 2) :
       regionIncidentBoundaryLabel _ _ (F.configEquiv.symm (x, y)) = b ↔ y = t := by
     constructor
@@ -395,16 +404,6 @@ private theorem openRegionCoefficientMatrix_eq_sixBondContraction
   unfold sixBondContraction
   refine Finset.sum_congr rfl fun x _ => ?_
   let t : Fin 6 → Fin 2 := fun i => b (F.boundaryEquiv i)
-  have hreadIn (i : Fin 6) :
-      F.configEquiv.symm (x, t) (F.incidentEquiv (.inl i)) = x i := by
-    change Sum.elim x t (F.incidentEquiv.symm (F.incidentEquiv (.inl i))) = x i
-    rw [Equiv.symm_apply_apply]
-    rfl
-  have hreadOut (i : Fin 6) :
-      F.configEquiv.symm (x, t) (F.incidentEquiv (.inr i)) = t i := by
-    change Sum.elim x t (F.incidentEquiv.symm (F.incidentEquiv (.inr i))) = t i
-    rw [Equiv.symm_apply_apply]
-    rfl
   let f (p : (w : {w : V // w ∈ F.region}) × IncidentEdge G w.val) : ℂ :=
     graphStateLeg G p.1.val p.2.val
       (F.configEquiv.symm (x, t) ⟨p.2.val, isRegionIncidentEdge_of_regionVertex _ p.1 p.2⟩)
@@ -423,7 +422,7 @@ private theorem openRegionCoefficientMatrix_eq_sixBondContraction
         (F.configEquiv.symm (x, t) (F.incidentEquiv (.inl i))) (F.faceSpin s (F.inner i).val.2))) *
       (∏ i, graphStateLeg G (F.vertex i) (F.outer i)
         (F.configEquiv.symm (x, t) (F.incidentEquiv (.inr i))) (F.faceSpin s (F.vertex i))) = _
-  simp_rw [hreadIn, hreadOut]
+  simp_rw [F.configEquiv_symm_apply_incidentEquiv]
   rfl
 
 /-- **Column Gram matrix of any six-site hexagonal face of `graphStatePEPS G`.**

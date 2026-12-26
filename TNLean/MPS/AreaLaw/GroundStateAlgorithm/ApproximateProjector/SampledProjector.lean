@@ -3,12 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.PowerProjector
-import QICLean.Analysis.Norm.MatrixL2Contraction
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.PowerProjector
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Probability.Concentration.MatrixBernstein
+import QICLean.Spectral.Filter.PhysicalPowerFilterLowerGap
 import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.Probability.UniformOn
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # The sampled approximate ground-state projector
@@ -77,6 +81,8 @@ see `docs/paper-gaps/lvv13_power_expansion_padding.tex`.
   (2012), Theorem 1.6.
 -/
 
+@[expose] public section
+
 open ManyBody (interval)
 
 open Matrix MeasureTheory ProbabilityTheory
@@ -112,7 +118,7 @@ instance (ℓ m L : ℕ) [NeZero L] : IsProbabilityMeasure (sampleMeasure ℓ m 
   infer_instance
 
 /-- Every word of length `m` has probability `n^{-m}`. -/
-lemma measureReal_wordMeasure_singleton (m L : ℕ) [NeZero L] (I : Fin m → Fin L) :
+lemma measureReal_wordMeasure_singleton (m L : ℕ) (I : Fin m → Fin L) :
     (wordMeasure m L).real {I} = ((L : ℝ) ^ m)⁻¹ := by
   simp only [wordMeasure, measureReal_def, Measure.pi_singleton, uniformOn_univ,
     MeasurableSpace.measurableSet_top, Measure.count_singleton', Fintype.card_fin, one_div,
@@ -323,7 +329,7 @@ def letterCount {m : ℕ} (I : Fin m → Fin L) (j : Fin L) : ℕ :=
 private noncomputable def centredIndicator (L : ℕ) (j x : Fin L) : ℝ :=
   (if x = j then 1 else 0) - (L : ℝ)⁻¹
 
-private theorem measureReal_uniformOn_singleton [NeZero L] (x : Fin L) :
+private theorem measureReal_uniformOn_singleton (x : Fin L) :
     (uniformOn (Set.univ : Set (Fin L))).real {x} = (L : ℝ)⁻¹ := by
   simp [measureReal_def, uniformOn_univ]
 
@@ -546,7 +552,6 @@ theorem one_sub_le_measureReal_sampledProjector [NeZero L]
     refine (measureReal_le_norm_sampledProjector_sub_le Φ h0 h1 hΩ hgap hspan hΔ ℓ m hη).trans ?_
     rcases Nat.eq_zero_or_pos q with rfl | hq
     · simp [zero_pow (NeZero.ne L)]
-    have hqL : (1 : ℝ) ≤ (q : ℝ) ^ L := one_le_pow₀ (Nat.one_le_cast.mpr hq)
     have hpos : (0 : ℝ) < 8 * (q : ℝ) ^ L * (L : ℝ) ^ 3 := by positivity
     have ha : Real.log (8 * (q : ℝ) ^ L * (L : ℝ) ^ 3) ≤ ℓ * η ^ 2 / D := by
       rw [le_div_iff₀ hD]
@@ -575,7 +580,6 @@ theorem one_sub_le_measureReal_sampledProjector [NeZero L]
   set B₂ := {I : Fin ℓ → Fin m → Fin L | ∃ k j, (m : ℝ) / L + t ≤ letterCount (I k) j}
   have hB₂ : μ.real B₂ ≤ 1 / (4 * (L : ℝ) ^ 3) := by
     refine (measureReal_exists_le_letterCount_le ℓ m ht0.le).trans ?_
-    have hden : 0 < (m : ℝ) / L + t / 3 := by positivity
     have hexp : a ≤ t ^ 2 / 2 / ((m : ℝ) / L + t / 3) := by
       rw [div_div, le_div_iff₀ (by positivity)]
       nlinarith only [ha0, hmL, ht]

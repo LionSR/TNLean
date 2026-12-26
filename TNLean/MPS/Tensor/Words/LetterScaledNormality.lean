@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Words.ScaledNormality
+module
+
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
 
 /-!
 # Rescaling each letter of a tensor by its own scalar
@@ -20,6 +23,8 @@ invariant under such a rescaling. With a constant `c` this is `MPSTensor.isNorma
 * `MPSTensor.isNBlkInjective_letterSmul_iff`, `MPSTensor.isNormal_letterSmul_iff`: block
   injectivity and normality are invariant.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

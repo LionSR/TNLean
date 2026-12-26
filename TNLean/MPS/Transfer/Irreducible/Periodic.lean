@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Defs
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
+module
+
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Kraus.BlockingTransfer
 import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
@@ -26,6 +27,8 @@ It also contains the following result.
 * `MPSTensor.IsPeriodic.physDim_ne_zero`: positive physical dimension of a normalized periodic
   tensor.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -53,9 +56,7 @@ structure IsSpectrallyPeriodic (m : ℕ) (A : MPTensor α (Fin D)) : Prop where
   /-- The transfer map has spectral radius one, following the rescaling in
   arXiv:1708.00029, lines 248--255 and the definition at lines 260--261. -/
   spectral_radius_one :
-    spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.mapLM (ι := α) (n := Fin D) A)) = 1
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) = 1
   /-- The period is positive, as in the periodic-block description of
   arXiv:1708.00029, lines 257--258. -/
   period_pos : 0 < m
@@ -309,10 +310,10 @@ This is the spectral content of the last clause of arXiv:1708.00029,
 proposition `equal-or-orthogonal-generalized`, lines 602--604: blocks related
 by the repeated-block condition can only have the same period. -/
 theorem IsSpectrallyPeriodic.period_eq_of_peripheralEigenvalues_eq
-    {m n : ℕ} {A B : MPTensor α (Fin D)}
+    {m n D' : ℕ} {A : MPTensor α (Fin D)} {B : MPTensor α (Fin D')}
     (hA : IsSpectrallyPeriodic m A) (hB : IsSpectrallyPeriodic n B)
     (hSpec : peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) =
-      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) B)) :
+      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D') B)) :
     m = n :=
   period_eq_of_setOf_pow_eq_one hA.period_pos hB.period_pos
     (by rw [← hA.peripheral_eq, ← hB.peripheral_eq]; exact hSpec)

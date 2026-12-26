@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
-import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+module
+
+public import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
 import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
 
 /-!
 # Conjugation transport of the actual source cuts and half factors
@@ -36,6 +40,8 @@ of `prop1conj` (lines 1030–1033), using the source cuts and factors of
 `eq:sf-svd`, `Y1Y1X1X1`, and `YZ=1`, lines 479–506. No new choice of source
 decomposition or assumed existence of local conjugation gauges is introduced.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder BigOperators
 

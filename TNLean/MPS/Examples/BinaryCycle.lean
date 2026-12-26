@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.BinaryCycle.Ambient
-import TNLean.MPS.Examples.BinaryCycle.BinarySupport
-import TNLean.MPS.Examples.BinaryCycle.Entropy
-import TNLean.MPS.Examples.BinaryCycle.SourceZCL
-import TNLean.MPS.Examples.BinaryCycle.Spectrum
+module
+
+public import TNLean.MPS.Examples.BinaryCycle.Ambient
+public import TNLean.MPS.Examples.BinaryCycle.BinarySupport
+public import TNLean.MPS.Examples.BinaryCycle.Entropy
+public import TNLean.MPS.Examples.BinaryCycle.SourceZCL
+public import TNLean.MPS.Examples.BinaryCycle.Spectrum
 
 /-!
 # The binary cycle density operator

@@ -1,417 +1,34 @@
-\section{Constancy of the virtual class along gapped paths}
+\section{Matrix product ground lines along gapped paths}
 
-\subsection{Uniform rigidity of virtual projective classes}
-
-The following finite-dimensional results provide local class constancy when
-continuous tensor data and exact unitary covariance are given. They apply
-to arbitrary topological parameter spaces, including convergent sequences.
-Their source context is the varying-support discussion of
-\cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}; no continuous
-canonical realization is inferred from a physical spectral gap here.
-
-\begin{definition}[Adjoint action in Hilbert--Schmidt coordinates]
-    \label{def:spc_aux_adjoint_coordinates}
-    \lean{Matrix.conjugationEuclideanCLM}
-    \leanok
-    Let $\mathcal H_D=\MN{D}$ have the Hilbert--Schmidt inner product, and
-    let $e_D:\mathcal H_D\to\C^{D^2}$ be column vectorization. For
-    $V\in\MN{D}$, define the linear operator
-    $\beta_V=e_D\circ(X\mapsto VXV^\dagger)\circ e_D^{-1}$.
-\end{definition}
-
-\begin{lemma}[Evaluation of the adjoint action]
-    \label{thm:spc_aux_adjoint_evaluation}
-    \lean{Matrix.conjugationEuclideanCLM_apply}
-    \leanok
-    \uses{def:spc_aux_adjoint_coordinates}
-    For $V,X\in\MN{D}$, one has
-    $\beta_V(e_DX)=e_D(VXV^\dagger)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:spc_aux_adjoint_coordinates}
-    Substitute the definitions of vectorization and the adjoint action.
-\end{proof}
-
-\begin{definition}[Euclidean coefficient operator]
-    \label{def:spc_aux_coefficient_operator}
-    \lean{MPSTensor.coefficientEuclideanMap}
-    \leanok
-    For a tensor $C=\{C^i\}_{i=0}^{d-1}$ with bond dimension $D$, let
-    $\Phi_C:\C^d\to\C^{D^2}$ be the operator with matrix entries
-    $(\Phi_C)_{(a,b),i}=C^i_{b,a}$.
-\end{definition}
-
-\begin{lemma}[Evaluation of the coefficient operator]
-    \label{thm:spc_aux_coefficient_evaluation}
-    \lean{MPSTensor.coefficientEuclideanMap_apply}
-    \leanok
-    \uses{def:spc_aux_coefficient_operator}
-    For $x\in\C^d$, one has
-    $\Phi_Cx=e_D(\sum_i x_i C^i)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:spc_aux_coefficient_operator}
-    Each coordinate is $\sum_i C^i_{b,a}x_i$.
-\end{proof}
-
-\begin{lemma}[Continuity of the coefficient operator]
-    \label{thm:spc_aux_coefficient_continuity}
-    \lean{MPSTensor.continuous_coefficientEuclideanMap}
-    \leanok
-    \uses{def:spc_aux_coefficient_operator}
-    For fixed $d,D$, the map $C\mapsto\Phi_C$ is continuous in the
-    operator norm.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:spc_aux_coefficient_operator}
-    The map is linear between finite-dimensional complex vector spaces.
-\end{proof}
-
-\begin{lemma}[Surjectivity of the injective coefficient operator]
-    \label{thm:spc_aux_coefficient_surjective}
-    \lean{MPSTensor.coefficientEuclideanMap_surjective_of_isInjective}
-    \leanok
-    \uses{def:spc_aux_coefficient_operator}
-    If $\spn_{\C}\{C^i\}=\MN{D}$, then $\Phi_C$ is surjective.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spc_aux_coefficient_evaluation}
-    Every matrix is a linear combination of the letters. Apply vectorization
-    to that combination.
-\end{proof}
-
-\begin{definition}[Gram right inverse of the coefficient operator]
-    \label{def:spc_aux_coefficient_inverse}
-    \lean{MPSTensor.coefficientRightInverse}
-    \leanok
-    \uses{def:spc_aux_coefficient_operator}
-    Define $\Psi_C=\Phi_C^\dagger(\Phi_C\Phi_C^\dagger)^{-1}$.
-    Here the inverse is assigned the value zero when the operator is not
-    invertible.
-\end{definition}
-
-\begin{lemma}[Right-inverse identity at an injective tensor]
-    \label{thm:spc_aux_coefficient_inverse_identity}
-    \lean{MPSTensor.coefficientEuclideanMap_comp_rightInverse_of_isInjective}
-    \leanok
-    \uses{def:spc_aux_coefficient_inverse}
-    If $\spn_{\C}\{C^i\}=\MN{D}$, then $\Phi_C\Psi_C=I$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spc_aux_coefficient_surjective,def:spc_aux_coefficient_inverse}
-    Surjectivity makes $\Phi_C^\dagger$ injective. Thus
-    $\Phi_C\Phi_C^\dagger$ is invertible, and $\Phi_C\Psi_C=I$ by
-    inverse cancellation.
-\end{proof}
-
-\begin{lemma}[Continuity of the Gram right inverse]
-    \label{thm:spc_aux_coefficient_inverse_continuity}
-    \lean{MPSTensor.continuousAt_coefficientRightInverse_of_isInjective}
-    \leanok
-    \uses{def:spc_aux_coefficient_inverse}
-    If $\spn_{\C}\{C^i\}=\MN{D}$, the map $B\mapsto\Psi_B$ is
-    continuous at $B=C$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spc_aux_coefficient_continuity,thm:spc_aux_coefficient_surjective,def:spc_aux_coefficient_inverse}
-    The Gram operator $\Phi_B\Phi_B^\dagger$ is continuous in $B$ and
-    invertible at $C$. Inversion is continuous at invertible operators,
-    so its product with $\Phi_B^\dagger$ is continuous at $C$.
-\end{proof}
-
-\begin{lemma}[Coefficient form of exact covariance]
-    \label{thm:spc_aux_coefficient_covariance}
-    \lean{MPSTensor.coefficientEuclideanMap_covariance}
-    \leanok
-    \uses{def:spc_aux_adjoint_coordinates,def:spc_aux_coefficient_operator}
-    Let $U\in\MN{d}$ and $V\in\MN{D}$ satisfy
-    $\sum_j U_{ij}C^j=VC^iV^\dagger$ for every $i$. Then
-    $\Phi_C U^{\mathsf T}=\beta_V\Phi_C$.
-    Neither matrix is required to be unitary or invertible.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spc_aux_coefficient_evaluation,thm:spc_aux_adjoint_evaluation}
-    For $x\in\C^d$, expand the two sums to obtain
-    \begin{align}
-        \sum_j (U^{\mathsf T}x)_j C^j
-         & =\sum_i x_i\sum_j U_{ij}C^j
-        =V\Bigl(\sum_i x_iC^i\Bigr)V^\dagger.\notag
-    \end{align}
-    Apply vectorization.
-\end{proof}
-
-\begin{lemma}[Adjoint action determined by the physical action]
-    \label{thm:spc_aux_adjoint_coefficient_formula}
-    \lean{MPSTensor.conjugationEuclideanCLM_eq_coefficients_of_isInjective}
-    \leanok
-    \uses{def:spc_aux_adjoint_coordinates,def:spc_aux_coefficient_inverse}
-    Suppose $C$ is one-site injective and
-    $\sum_j U_{ij}C^j=VC^iV^\dagger$ for every $i$, with
-    $U\in\MN{d}$ and $V\in\MN{D}$ arbitrary. Then
-    $\beta_V=\Phi_C U^{\mathsf T}\Psi_C$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spc_aux_coefficient_covariance,thm:spc_aux_coefficient_inverse_identity}
-    Multiply the coefficient covariance identity on the right by
-    $\Psi_C$ and use $\Phi_C\Psi_C=I$.
-\end{proof}
-
-\begin{lemma}[Uniform adjoint estimate near an injective tensor]
-    \label{thm:spc_aux_uniform_adjoint_estimate}
-    \lean{MPSTensor.eventually_uniform_conjugationEuclideanCLM_of_covariance}
-    \leanok
-    \uses{def:spc_aux_adjoint_coordinates,def:spc_aux_coefficient_operator}
-    Let $C_0$ be one-site injective, let $\mathcal I$ be an arbitrary set,
-    and let $U_g\in\mathrm U(d)$ and $V_g^0\in\MN{D}$ satisfy
-    $\sum_j(U_g)_{ij}C_0^j=V_g^0C_0^i(V_g^0)^\dagger$ for all $g,i$.
-    For every $\varepsilon>0$ there is a neighborhood of $C_0$ such that,
-    for each tensor $C$ in that neighborhood, every $g\in\mathcal I$ and
-    every $V\in\MN{D}$ satisfying
-    $\sum_j(U_g)_{ij}C^j=VC^iV^\dagger$ obey
-    $\|\beta_V-\beta_{V_g^0}\|<\varepsilon$.
-    No continuity or unitarity of the virtual matrices is assumed.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spc_aux_coefficient_continuity,thm:spc_aux_coefficient_inverse_continuity,thm:spc_aux_coefficient_surjective,thm:spc_aux_coefficient_covariance,thm:spc_aux_adjoint_coefficient_formula}
-    Nearby Gram operators remain invertible. Exact covariance gives
-    $\beta_V=\Phi_CU_g^{\mathsf T}\Psi_C$ there. Since
-    $\|U_g^{\mathsf T}\|\leq1$, the difference has the bound
-    \begin{align}
-        \|\Phi_CU_g^{\mathsf T}\Psi_C-
-        \Phi_{C_0}U_g^{\mathsf T}\Psi_{C_0}\|
-         & \leq \|\Phi_C-\Phi_{C_0}\|\,\|\Psi_C\|
-        +\|\Phi_{C_0}\|\,\|\Psi_C-\Psi_{C_0}\|.\notag
-    \end{align}
-    Continuity of the coefficient operator and its right inverse makes
-    this bound uniformly smaller than $\varepsilon$.
-\end{proof}
-
-\begin{lemma}[Cancellation of a unitary projective factor]
-    \label{thm:spc_aux_unitary_factor_cancel}
-    \lean{ProjectiveRepresentation.factor_mul_star_eq_one_of_unitary}
-    \leanok
-    \uses{def:projective_rep}
-    Let $\rho:G\to\mathrm{GL}(D,\C)$ be a projective representation
-    with factor $\omega$, where $D>0$. If every $\rho(g)$ is unitary,
-    then $\omega(g,h)\overline{\omega(g,h)}=1$ for every $g,h$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spt_unitary_factor_alignment}
-    Unitary projective factors have modulus one. Hence
-    $\omega(g,h)\overline{\omega(g,h)}=|\omega(g,h)|^2=1$.
-\end{proof}
-
-\begin{definition}[Projective action on the intertwiner space]
-    \label{def:spc_aux_projective_hom_action}
-    \lean{ProjectiveRepresentation.homMatrix}
-    \leanok
-    \uses{def:projective_rep}
-    For projective representations $\rho_0:G\to\mathrm{GL}(D_0,\C)$
-    and $\rho_1:G\to\mathrm{GL}(D_1,\C)$, set
-    $S_g=\overline{\rho_0(g)}\otimes\rho_1(g)$ on
-    $\C^{D_0}\otimes\C^{D_1}$. Under column vectorization this is
-    $X\mapsto\rho_1(g)X\rho_0(g)^\dagger$ on rectangular matrices.
-\end{definition}
-
-\begin{lemma}[Unitarity on the intertwiner space]
-    \label{thm:spc_aux_projective_hom_unitary}
-    \lean{ProjectiveRepresentation.homMatrix_mem_unitaryGroup}
-    \leanok
-    \uses{def:spc_aux_projective_hom_action}
-    If all matrices of $\rho_0$ and $\rho_1$ are unitary, then every
-    $S_g$ is unitary. The dimensions $D_0,D_1$ may be zero.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:spc_aux_projective_hom_action}
-    Entrywise conjugation preserves unitarity, as does the tensor product.
-\end{proof}
-
-\begin{lemma}[Multiplication on the intertwiner space]
-    \label{thm:spc_aux_projective_hom_product}
-    \lean{ProjectiveRepresentation.homMatrix_mul}
-    \leanok
-    \uses{def:spc_aux_projective_hom_action}
-    If $\rho_a$ has factor $\omega_a$, then
-    $S_gS_h=\overline{\omega_0(g,h)}\omega_1(g,h)S_{gh}$ for all $g,h$.
-    Unitarity is not required.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:spc_aux_projective_hom_action}
-    Use multiplicativity of entrywise conjugation and
-    $(A\otimes B)(C\otimes D)=AC\otimes BD$, then substitute the two
-    projective multiplication laws.
-\end{proof}
-
-\begin{lemma}[Exact composition of conjugations on intertwiners]
-    \label{thm:spc_aux_projective_hom_conjugation}
-    \lean{ProjectiveRepresentation.homMatrix_conjugation_mul}
-    \leanok
-    \uses{def:spc_aux_projective_hom_action}
-    Suppose $D_0,D_1>0$ and both projective representations are unitary.
-    For every $g,h\in G$ and matrix $M$ on the intertwiner space,
-    $S_g(S_hMS_h^\dagger)S_g^\dagger=S_{gh}MS_{gh}^\dagger$.
-    The two factor systems need not agree.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spc_aux_projective_hom_product,thm:spc_aux_unitary_factor_cancel}
-    Substitute $S_gS_h=\lambda_{g,h}S_{gh}$, where
-    $\lambda_{g,h}=\overline{\omega_0(g,h)}\omega_1(g,h)$.
-    The scalar cancels because $\lambda_{g,h}\overline{\lambda_{g,h}}=1$.
-\end{proof}
-
-\begin{lemma}[Uniform rigidity of a unitary projective class]
-    \label{thm:spc_aux_uniform_projective_rigidity}
-    \lean{ProjectiveRepresentation.exists_uniform_adjoint_rigidity_radius}
-    \leanok
-    \uses{def:spc_aux_adjoint_coordinates,def:projective_rep,def:cohomologous_to}
-    For every $D>0$ there is $\delta_D>0$ such that the following holds
-    for any group $G$. Let $\rho_0,\rho_1$ be unitary projective
-    representations on $\C^D$, with factors $\omega_0,\omega_1$.
-    If $\|\beta_{\rho_1(g)}-\beta_{\rho_0(g)}\|<\delta_D$ for every $g$,
-    then $\omega_1$ is cohomologous to $\omega_0$.
-    No topology on $G$ or continuity of either representation is required.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:spc_aux_projective_hom_action,thm:spc_aux_projective_hom_unitary,thm:spc_aux_projective_hom_conjugation,thm:spt_local_spectral_support,thm:spt_virtual_class_gauge_preparation}
-    Let $J_0$ span the normalized vectorization of the identity matrix
-    and let $P_0=J_0J_0^\dagger$. The linear rearrangement of matrix entries
-    which takes an adjoint operator to its rank-one Choi matrix shows that
-    uniformly close adjoint actions give uniformly close conjugates
-    $S_gP_0S_g^\dagger$. The operators $S_g$ are unitary and their
-    conjugations compose exactly. In the closed convex hull of the orbit
-    of $P_0$, the unique least-norm element $R$ is therefore fixed by every
-    conjugation. It is Hermitian and remains close to $P_0$.
-
-    Choose the radius so that the spectral line of $R$ continuing the
-    range of $P_0$ has a unit vector $J$ whose decoded matrix $W$ is
-    invertible. Every $S_g$ preserves this line, giving
-    $\rho_1(g)W=c(g)W\rho_0(g)$. Invertibility implies $c(g)\neq0$.
-    Comparing multiplication at $g,h$ gives
-    $\omega_1(g,h)=c(g)c(h)c(gh)^{-1}\omega_0(g,h)$, as required.
-\end{proof}
-
-\begin{lemma}[Local constancy from continuous tensors and exact covariance]
-    \label{thm:spc_aux_local_tensor_class}
-    \lean{MPSTensor.eventually_cohomologousTo_of_continuousAt_exact_unitary_covariance}
-    \leanok
-    \uses{def:projective_rep,def:cohomologous_to}
-    Let $T$ be a topological space, let $t_0\in T$, and let
-    $C:T\to(\MN{D})^d$ be continuous at $t_0$, with $D>0$ and $C(t_0)$
-    one-site injective. Fix a group $G$ and matrices $U_g\in\mathrm U(d)$.
-    For each $t$, let $\rho_t$ be a unitary projective representation with
-    factor $\omega_t$, and suppose
-    \begin{align}
-        \sum_j(U_g)_{ij}C^j(t)
-         & =\rho_t(g^{-1})C^i(t)\rho_t(g^{-1})^\dagger.\notag
-    \end{align}
-    Then $\omega_t$ is cohomologous to $\omega_{t_0}$ throughout some
-    neighborhood of $t_0$. No continuity of $\rho_t$ or $\omega_t$,
-    injectivity away from $t_0$, or connectedness of $T$ is assumed.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spc_aux_uniform_adjoint_estimate,thm:spc_aux_uniform_projective_rigidity}
-    Use the uniform adjoint estimate at $C(t_0)$ with tolerance
-    $\delta_D$, and pull its tensor neighborhood back along $C$.
-    Reindex by $g^{-1}$ to obtain
-    $\|\beta_{\rho_t(g)}-\beta_{\rho_{t_0}(g)}\|<\delta_D$ for every $g$.
-    Apply uniform projective rigidity at each parameter in that neighborhood.
-\end{proof}
-
-\begin{lemma}[Local class constancy from stationary support data]
-    \label{thm:spc_aux_topological_stationary_support_class}
-    \lean{MPSTensor.eventually_cohomologousTo_of_continuousAt_unital_supported_family}
-    \leanok
-    \uses{def:projective_rep,def:cohomologous_to,def:transfer_map}
-    Let $T$ be a topological space and $t_0\in T$. Let $B(t)$ be a unital
-    tensor family of fixed physical dimension $d$ and ambient bond
-    dimension $k$, continuous at $t_0$. Suppose that for every $t$ there
-    are a positive semidefinite matrix $\sigma_t$, a dimension $D_t$,
-    and an isometry $K_t:\C^{D_t}\to\C^k$ satisfying
-    \begin{align}
-        \tr\sigma_t                   & =1,                                   &
-        \mathcal E_{B(t)}^*(\sigma_t) & =\sigma_t,                            &
-        K_tK_t^\dagger                & =\operatorname{supp}(\sigma_t).\notag
-    \end{align}
-    Put $A_t^i=K_t^\dagger B(t)^iK_t$. Let $U_g$ be a fixed unitary
-    physical representation, and let $V_{t,g}$ be unitary projective
-    representations on $\C^{D_t}$, with factor systems $\omega_t$, such that
-    \begin{align}
-        \sum_j(U_g)_{ij}A_t^j
-         & =V_{t,g^{-1}}A_t^iV_{t,g^{-1}}^\dagger.\notag
-    \end{align}
-    If $A_{t_0}$ is one-site injective and
-    $\dim\ker(I-\mathcal E_{B(t_0)}^*)=1$, then
-    $[\omega_t]=[\omega_{t_0}]$ for all $t$ in some neighborhood of $t_0$.
-    The stationary matrices, full support frames, and virtual
-    representations are not required to be continuous. The ambient
-    tensors and their supported covariance are assumed;
-    this statement does not construct them from a physical gap.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spt_local_unique_stationary_class}
-    Refine the topology of $T$ by the topology induced by $B$.
-    Then $B$ is continuous everywhere, and continuity at $t_0$ implies
-    that the neighborhood filter at $t_0$ is unchanged. It therefore
-    suffices to prove the assertion in this finer topology.
-
-    The normalized stationary equation is invertible near $t_0$.
-    Uniqueness identifies the given matrices $\sigma_t$ with the
-    continuous normalized stationary branch there. Choose positive
-    spectral cutoffs retaining exactly the support of $\sigma_{t_0}$.
-    The resulting spectral projections have a continuous isometric
-    frame $J_t:\C^{D_{t_0}}\to\C^k$, with $J_{t_0}=K_{t_0}$.
-
-    Uniqueness of the normalized stationary matrix on the full support
-    implies that every $V_{t,g}$ commutes with
-    $K_t^\dagger\sigma_tK_t$. Extending each such matrix by the identity
-    on the orthogonal complement shows that it preserves the selected
-    ambient spectral corner. This extension is used individually;
-    no projective representation on the ambient complement is needed.
-    Since the corner is contained in the full support, $K_t^\dagger J_t$
-    is an invariant isometry. Restriction along this isometry retains
-    the factor system $\omega_t$ and gives exact unitary covariance for
-    $C_t^i=J_t^\dagger B(t)^iJ_t$. The tensor letters need not preserve
-    the corner for this covariance identity.
-
-    The family $C_t$ is continuous near $t_0$, and
-    $C_{t_0}=A_{t_0}$ is injective. Local rigidity under exact unitary
-    covariance gives the required equality of cohomology classes.
-    Transfer back through the unchanged neighborhood filter at $t_0$.
-\end{proof}
+\begin{tntensors}
+    \tndeclare{A,A_n}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{C}{mps, gray, bond[red]}                                   % the compression of B to a support
+    \tndeclare{R}{mps, orange}                                            % the complementary corner
+    \tndeclare{K}{matrix, taper-right, right[red]}                        % an isometry onto the support of a density
+    \tndeclare{K^\dagger}{matrix, taper-left, left[red]}
+    \tndeclare{P,P^\perp}{matrix}
+    \tndeclare{X,X^{-1}}{matrix, red}
+\end{tntensors}
 
 \subsection{Compact limits and transient periodic components}
 
-The following auxiliary results apply when a uniform bound below one on
-nonunit transfer eigenvalues is given. They permit a limiting stationary
-density to lose rank, and control the periodic contribution of the
-complementary corner. The derivation of this transfer bound from a physical
-Hamiltonian gap remains separate
-\cite{gap:spc11_spt_interpolation_upper_range}.
+The lemmas below assume a uniform bound below one on the nonunit transfer
+eigenvalues, which a physical Hamiltonian gap gives by
+Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}. The limiting
+stationary density may lose rank.
 
 \begin{lemma}[Compactness of unital tensors]
     \label{thm:spc_aux_compact_unital_tensors}
     \lean{MPSTensor.isCompact_setOf_isUnital}
     \leanok
     \uses{def:mps_tensor}
-    For fixed $d,D\geq 0$, the set of tensors $A=(A^i)_{i=1}^d$ satisfying
-    $\sum_i A^i(A^i)^\dagger=I_D$ is compact in the topology of their
-    matrix entries. No injectivity or stationary-density assumption is needed.
+    For fixed $d,D\geq 0$, the set of tensors $A=(A^i)_{i=1}^d$ of bond
+    dimension $D$ satisfying
+    \begin{tnmath}
+        \[ \tn{ A & ) \\ \bar A & } = \tn{ ) } \]
+    \end{tnmath}
+    is compact in the topology of their matrix entries.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -428,8 +45,9 @@ Hamiltonian gap remains separate
     \uses{def:transfer_map}
     Let $A_n$ be unital tensors of fixed physical dimension $d$ and bond
     dimension $D$. Suppose that $\sigma_n\geq 0$, $\tr\sigma_n=1$, and
-    $\mathcal E_{A_n}^*(\sigma_n)=\sigma_n$, where
-    $\mathcal E_A^*(X)=\sum_i(A^i)^\dagger X A^i$.
+    \begin{tnmath}
+        \[ \mathcal E_{A_n}^*(\sigma_n) = \tn{ (\sigma_n & A_n \\ & \bar A_n } = \tn{ (\sigma_n } \]
+    \end{tnmath}
     There exist a strictly increasing sequence of indices $n_k$, a unital
     tensor $B$, and a density matrix $\tau$ such that
     $A_{n_k}\to B$, $\sigma_{n_k}\to\tau$, and
@@ -439,10 +57,8 @@ Hamiltonian gap remains separate
 
 \begin{proof}\leanok
     \uses{thm:spc_aux_compact_unital_tensors}
-    Take a convergent subsequence in the product of the compact set of
-    unital tensors and the compact set of density matrices. Matrix
-    multiplication and adjoints are continuous, so stationarity passes
-    to the limit.
+    The unital tensors and the density matrices form compact sets, and
+    stationarity is a continuous condition.
 \end{proof}
 
 \begin{lemma}[Convergence on a fixed invariant quotient]
@@ -457,10 +73,9 @@ Hamiltonian gap remains separate
 \end{lemma}
 
 \begin{proof}\leanok
-    Choose a representative in $V$ of each quotient basis vector. Each
-    matrix entry is a fixed linear functional applied to the image of
-    one representative under the operator. These functionals are
-    continuous in finite dimension, so their values converge.
+    Choose a representative in $V$ of each quotient basis vector. Each matrix
+    entry is a fixed linear functional of the image of one representative,
+    hence continuous in the operator.
 \end{proof}
 
 \begin{lemma}[Stability of a fixed line under spectral contraction]
@@ -473,7 +88,6 @@ Hamiltonian gap remains separate
     If there exists $q<1$ such that every eigenvalue $\lambda\neq 1$ of
     every $f_n$ satisfies $|\lambda|\leq q$, then
     $\ker(f_\infty-I)=\spn_{\C}\{v\}$.
-    The common spectral bound is an assumption of this statement.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -491,7 +105,7 @@ Hamiltonian gap remains separate
     \end{align}
     Quotient coordinates and determinants converge, so $I-Q_\infty$ is
     invertible. Every fixed vector of $f_\infty$ therefore has zero
-    image in $V/W$, proving the assertion. No diagonalizability is used.
+    image in $V/W$.
 \end{proof}
 
 \begin{lemma}[A nontrivial spectral bound in the limit]
@@ -504,49 +118,20 @@ Hamiltonian gap remains separate
     Let $q\in\mathbb R$ satisfy $|\lambda|\leq q$ for every eigenvalue
     $\lambda\neq 1$ of every $f_n$. Then every eigenvalue
     $\lambda\neq 1$ of $f_\infty$ also satisfies $|\lambda|\leq q$.
-    Neither $q<1$ nor algebraic simplicity of $1$ at the limit is required.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:spc_aux_quotient_operator_limit}
-    Pass to the fixed quotient by $\spn_{\C}\{v\}$, as in the preceding
-    fixed-line argument. Its operators $Q_n$ have all eigenvalues in
-    the closed disc of radius $q$. For $|z|>q$, their characteristic
-    polynomials give
+    The operators $Q_n$ on the quotient by $\spn_{\C}\{v\}$ have all
+    eigenvalues in the closed disc of radius $q$, as in the preceding proof.
+    For $|z|>q$, their characteristic polynomials give
     \begin{align}
         |\det(zI-Q_n)|\geq(|z|-q)^{\dim(V/\spn_{\C}\{v\})}>0.\notag
     \end{align}
     This lower bound survives the limit, so $z$ is absent from the
     quotient spectrum of $f_\infty$. An eigenvector of $f_\infty$ with
-    eigenvalue different from $1$ has nonzero image in this quotient.
-    Its eigenvalue therefore lies in the closed disc as asserted.
-\end{proof}
-
-\begin{lemma}[Equality of nonzero limiting periodic lines]
-    \label{thm:spc_aux_periodic_line_limit}
-    \lean{MPSTensor.mpv_span_eq_of_tendsto}
-    \leanok
-    \uses{def:mpv}
-    Fix a physical dimension $d$, bond dimensions $D,E$, and a length
-    $N\geq 0$. Let $A_x\to A$ and $B_x\to B$ along a nontrivial filter,
-    with bond dimensions $D$ and $E$, respectively. Suppose that,
-    eventually along this filter,
-    $\spn_{\C}\{\ket{V^{(N)}(A_x)}\}
-        =\spn_{\C}\{\ket{V^{(N)}(B_x)}\}$.
-    If both limiting periodic vectors are nonzero, then
-    $\spn_{\C}\{\ket{V^{(N)}(A)}\}
-        =\spn_{\C}\{\ket{V^{(N)}(B)}\}$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:eval_word}
-    Periodic-vector coordinates are traces of finite products, hence
-    are continuous in the tensor entries. Equality of the two lines
-    forces all two-by-two minors of the pair of coordinate vectors to
-    vanish. These identities pass to the limit. Choosing a nonzero
-    coordinate of the first limiting vector shows that the second is
-    a scalar multiple of it; nonvanishing of the second vector makes
-    that scalar nonzero.
+    eigenvalue different from $1$ has nonzero image in this quotient, so its
+    eigenvalue lies in the disc.
 \end{proof}
 
 \begin{lemma}[Deviation of the periodic MPS norm]
@@ -575,7 +160,9 @@ Hamiltonian gap remains separate
     $|\operatorname{Tr}(\overline{\E}_A^N)|\leq(\dim W)q^N$,
     with eigenvalues counted according to algebraic multiplicity.
     The periodic overlap identity gives
-    $\|\ket{V^{(N)}(A)}\|^2=\operatorname{Tr}(\E_A^N)$.
+    \begin{tnmath}
+        \[ \|\ket{V^{(N)}(A)}\|^2 = \tn[trace]{ A & \cdots & A \\ \bar A & \cdots & \bar A } = \operatorname{Tr}(\E_A^N) \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Lower bound for the periodic MPS norm]
@@ -589,8 +176,7 @@ Hamiltonian gap remains separate
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spt_compact_periodic_norm_deviation}
-    Take the lower half of the absolute-value bound
-    (\ref{eq:spt_compact_norm_deviation}).
+    This is the lower half of (\ref{eq:spt_compact_norm_deviation}).
 \end{proof}
 
 \begin{lemma}[A uniform lower bound on sufficiently long rings]
@@ -623,10 +209,8 @@ Hamiltonian gap remains separate
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spt_compact_uniform_long_norm}
-    Physical blocking gives $\E_{A_t^{[L]}}=\E_{A_t}^L$, hence the
-    transfer-trace identity identifies the squared blocked norm at length
-    $N$ with the original squared norm at length $LN\geq L$.
-    Its positive lower bound implies nonvanishing.
+    Since $\E_{A_t^{[L]}}=\E_{A_t}^L$, the squared blocked norm at length $N$
+    is the original squared norm at length $LN\geq L$.
 \end{proof}
 
 \begin{lemma}[Transfer spectrum of a complementary diagonal corner]
@@ -634,21 +218,25 @@ Hamiltonian gap remains separate
     \lean{MPSTensor.spectrum_transferMap_transientCorner_norm_le}
     \leanok
     Let $A$ have dimensions $d$ and $D>0$, with $\E_A$ unital and
-    $\dim\ker(\E_A-\Id)=1$. Let $P$ be a nonzero orthogonal projection
-    such that $P A^i(\Id-P)=0$ for each physical index $i$.
-    Put $R^i=(\Id-P)A^i(\Id-P)$. Suppose that $q\geq0$ and that
+    $\dim\ker(\E_A-\Id)=1$. Let $P$ be a nonzero orthogonal projection and
+    $P^\perp=\Id-P$, with
+    \begin{tnmath}
+        \[ \tn{ P & A & P^\perp } = 0, \qquad \tn{ R } = \tn{ P^\perp & A & P^\perp } \]
+    \end{tnmath}
+    Suppose that $q\geq0$ and that
     every eigenvalue of $\E_A$ other than $1$ has modulus at most $q$.
     Then every eigenvalue of $\E_R$ has modulus at most $q$.
 \end{lemma}
 \begin{proof}\leanok
-    Set $Q=\Id-P$. If $\E_R(X)=\lambda X$ with $\lambda\ne0$,
-    then $QXQ=X$, since the range of $\E_R$ lies in the $Q$-corner.
+    If $\E_R(X)=\lambda X$ with $\lambda\ne0$,
+    then $P^\perp XP^\perp=X$, since the range of $\E_R$ lies in the
+    $P^\perp$-corner.
     The triangular condition gives $\E_A(X)=\E_R(X)$, so $\lambda$
     belongs to the ambient transfer spectrum. If $\lambda=1$, then
     $X=c\Id$ because the ambient fixed space is one-dimensional.
-    The support identity forces $cQ=c\Id$, contradicting $P\ne0$
+    The support identity forces $cP^\perp=c\Id$, contradicting $P\ne0$
     and $X\ne0$. Thus $\lambda\ne1$; the zero eigenvalue obeys the
-    bound because $q\geq0$. The corner decomposition is the one used in
+    bound because $q\geq0$. The corner decomposition is that of
     \cite[proof of the TI canonical-form theorem]{PerezGarcia2007Matrix}.
 \end{proof}
 
@@ -680,8 +268,8 @@ Hamiltonian gap remains separate
     $\ket{V^{(N)}(B)}=\ket{V^{(N)}(C)}+\ket{V^{(N)}(R)}$ for all sufficiently large $N$.
     If $\|\ket{V^{(N)}(R)}\|\to0$, then
     $O_{AB}(N)-O_{AC}(N)\to0$.
-    This is an auxiliary asymptotic statement for the varying-support
-    argument of \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
+    This serves the varying-support argument of
+    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -694,8 +282,6 @@ Hamiltonian gap remains separate
          & \leq \|\ket{V^{(N)}(A)}\|\,\|\ket{V^{(N)}(R)}\|
         \leq M\|\ket{V^{(N)}(R)}\|.\notag
     \end{align}
-    The last expression tends to zero. The squeeze theorem proves the
-    asserted complex limit.
 \end{proof}
 
 \begin{lemma}[Preservation of a unit overlap modulus]
@@ -709,8 +295,6 @@ Hamiltonian gap remains separate
     $\ket{V^{(N)}(B)}=\ket{V^{(N)}(C)}+\ket{V^{(N)}(R)}$ eventually.
     Assume $\|\ket{V^{(N)}(R)}\|\to0$.
     Convergence $|O_{AB}(N)|\to1$ then implies $|O_{AC}(N)|\to1$.
-    Neither positivity nor a relation between the bond dimensions is
-    required; the decomposition need not hold at length zero.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -732,15 +316,16 @@ Hamiltonian gap remains separate
     Let $B$ be a tensor with bond dimension $k$, and suppose
     $\sigma\geq0$, $\tr\sigma=1$, and $\mathcal E_B^*(\sigma)=\sigma$.
     Suppose $\sigma$ is the unique trace-one matrix fixed by
-    $\mathcal E_B^*$, with uniqueness among all such complex matrices,
-    not merely positive semidefinite ones.
+    $\mathcal E_B^*$ among all complex matrices.
     Let $K:\C^D\to\C^k$ be an isometry with $D>0$ and
     $KK^\dagger=\operatorname{supp}\sigma$, and put
-    $A^i=K^\dagger B^iK$. If $A$ is unital, then its primal transfer
+    \begin{tnmath}
+        \[ \tn{ A : bond[red] } = \tn{ K^\dagger & B & K } \]
+    \end{tnmath}
+    If $A$ is unital, then its primal transfer
     map $\mathcal E_A$ is irreducible.
-    This is an auxiliary preparation result for
-    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, using the
-    channel criterion of \cite[Theorem~6.3]{Wolf2012Quantum}.
+    This prepares \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, using
+    the channel criterion of \cite[Theorem~6.3]{Wolf2012Quantum}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -754,9 +339,8 @@ Hamiltonian gap remains separate
     $Z+(1-\tr Z)\rho$ is a trace-one fixed matrix. Uniqueness gives
     $Z+(1-\tr Z)\rho=\rho$, hence $Z=(\tr Z)\rho$.
     A channel with a faithful fixed point and a one-dimensional fixed
-    space is irreducible. Finally, irreducibility of a positive matrix
-    map is equivalent to irreducibility of its trace adjoint, so
-    $\mathcal E_A$ is irreducible as well.
+    space is irreducible, and a positive matrix map is irreducible exactly
+    when its trace adjoint is.
 \end{proof}
 
 \subsection{Reduction to the stationary support}
@@ -770,19 +354,17 @@ Hamiltonian gap remains separate
     $\mathcal E_B^*(\sigma)=\sigma$. Let $K:\C^D\to\C^k$ be an isometry
     onto the support of $\sigma$, and put $A^i=K^\dagger B^iK$.
     Then, for every $D\times D$ matrix $Z$,
-    \begin{align}
-        \mathcal E_B^*(KZK^\dagger)
-         & =K\mathcal E_A^*(Z)K^\dagger.\notag
-    \end{align}
-    Neither unitality nor normalization of $\sigma$ is required.
+    $\mathcal E_B^*(KZK^\dagger)=K\mathcal E_A^*(Z)K^\dagger$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:transfer_map}
-    Stationarity makes the support invariant under every adjoint letter.
-    Thus the adjoint transfer of $KZK^\dagger$ remains supported there.
-    Compression gives $\mathcal E_A^*(Z)$, and expansion along the
-    isometry recovers the original supported matrix.
+    Stationarity makes the support invariant under every adjoint letter, so
+    $K^\dagger B^i=K^\dagger B^iKK^\dagger=A^iK^\dagger$, and $K^\dagger$ passes the letters in both rows:
+    \begin{tnmath}
+        \[ \mathcal E_B^*(KZK^\dagger) = \tn{ (Z & K^\dagger & B \\ & \bar K^\dagger & \bar B }
+            = \tn{ (Z & A : bond[red] & K^\dagger \\ & \bar A : bond[red] & \bar K^\dagger } = K\mathcal E_A^*(Z)K^\dagger \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Preparation on the full stationary support]
@@ -799,8 +381,7 @@ Hamiltonian gap remains separate
     Then $A$ is unital, $\mathcal E_A$ is irreducible, and
     $\rho>0$, $\tr\rho=1$, and $\mathcal E_A^*(\rho)=\rho$.
     In particular, $D>0$ follows from these hypotheses.
-    This is an auxiliary preparation result for
-    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, using
+    This prepares \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, using
     \cite[Lemma~6.4 and Theorem~6.3]{Wolf2012Quantum}.
 \end{lemma}
 
@@ -808,16 +389,16 @@ Hamiltonian gap remains separate
     \uses{thm:spt_stationary_density_compression,thm:spc_aux_supported_compression_irreducible}
     Write $P=KK^\dagger$. Stationarity gives
     $(I-P)(B^i)^\dagger P=0$, hence $PB^i(I-P)=0$.
-    Thus $K^\dagger B^iP=K^\dagger B^i$, and
-    \begin{align}
-        \sum_i A^i(A^i)^\dagger
-         & =K^\dagger\Bigl(\sum_i B^iP(B^i)^\dagger\Bigr)K
-        =K^\dagger\Bigl(\sum_i B^i(B^i)^\dagger\Bigr)K=I.\notag
-    \end{align}
+    Thus $K^\dagger B^iP=K^\dagger B^i$, and $\sum_i A^i(A^i)^\dagger=I$:
+    \begin{tnmath}
+        \[ \tn{ A : bond[red] & ) \\ \bar A : bond[red] & } = \tn{ K^\dagger & B & K & ) \\ \bar K^\dagger & \bar B & \bar K & }
+            = \tn{ K^\dagger & B & ) \\ \bar K^\dagger & \bar B & } = \tn{ K^\dagger & ) \\ \bar K^\dagger & } = \tn{ ) } \]
+    \end{tnmath}
     Compression to the full support makes $\rho$ positive definite;
     stationary support compression gives its trace and fixed-point equation.
-    The irreducibility criterion for a uniquely stationary support compression
-    now applies. The trace-one condition excludes an empty support.
+    Irreducibility is
+    Lemma~\ref{thm:spc_aux_supported_compression_irreducible}. The trace-one
+    condition excludes an empty support.
 \end{proof}
 
 \begin{lemma}[Normality from an ambient transfer bound]
@@ -832,9 +413,8 @@ Hamiltonian gap remains separate
     $\lambda\neq1$ satisfies $|\lambda|\leq q$.
     Then $A$ is a normal tensor: its Kraus family is irreducible,
     $r(\mathcal E_A)=1$, and its unit-modulus spectrum is $\{1\}$.
-    The transfer bound is an explicit hypothesis.
-    This auxiliary consequence uses the normal-tensor definition of
-    \cite[lines~231--235]{Cirac2016MPDO_arXiv} in the support setting of
+    The normal-tensor definition is that of
+    \cite[lines~231--235]{Cirac2016MPDO_arXiv}, the support setting that of
     \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
 \end{lemma}
 
@@ -844,21 +424,15 @@ Hamiltonian gap remains separate
     $\mathcal E_A(I)=I$ give spectral radius one by
     \cite[Proposition~6.1]{Wolf2012Quantum}.
     Stationary support invariance gives
-    \begin{align}
-        \mathcal E_B^*(KZK^\dagger)
-         & =K\mathcal E_A^*(Z)K^\dagger.\notag
-    \end{align}
-    The expansion $Z\mapsto KZK^\dagger$ is injective, since compression
-    recovers $Z$. Therefore every eigenvalue of $\mathcal E_A^*$ is an
+    $\mathcal E_B^*(KZK^\dagger)=K\mathcal E_A^*(Z)K^\dagger$, and
+    $Z\mapsto KZK^\dagger$ is injective. Therefore every eigenvalue of
+    $\mathcal E_A^*$ is an
     eigenvalue of $\mathcal E_B^*$. The bilinear trace adjoint has the
     same characteristic polynomial as the original endomorphism, so
     $\sigma(\mathcal E_A)\subseteq\sigma(\mathcal E_B)$.
     The bound $q<1$ excludes every peripheral eigenvalue other than one,
     while the identity has eigenvalue one.
 \end{proof}
-
-% Finite-dimensional auxiliaries for the stationary-support reduction.
-% These entries do not identify a physical Hamiltonian gap with transfer contraction.
 
 \begin{lemma}[Equality of transfer and adjoint fixed-space dimensions]
     \label{thm:spc_aux_adjoint_fixed_dimension}
@@ -868,17 +442,14 @@ Hamiltonian gap remains separate
     For any finite-dimensional tensor $B$, the complex dimensions of the
     fixed spaces of $\E_B$ and its trace adjoint $\E_B^*$ agree:
     $\dim_{\C}\ker(\Id-\E_B^*)=\dim_{\C}\ker(\E_B-\Id)$.
-    Positivity, normalization, irreducibility and positive bond dimension
-    are not required. This is a finite-dimensional auxiliary identity for
+    This identity serves
     \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
     In the matrix-unit basis and the corresponding transposed basis,
     the matrix of the trace adjoint of $\Id-\E_B$ is the transpose of
-    the matrix of $\Id-\E_B$. Transposition preserves rank.
-    The rank--nullity identity therefore gives equal kernel dimensions;
-    replacing $\Id-\E_B$ by its negative does not change its kernel.
+    the matrix of $\Id-\E_B$, which has the same rank.
 \end{proof}
 
 \begin{lemma}[Positive-length decomposition along a triangular support]
@@ -887,11 +458,15 @@ Hamiltonian gap remains separate
     \leanok
     \uses{def:mpv_state}
     Let $K:\C^D\to\C^k$ be an isometry, put $P=KK^\dagger$ and
-    $Q=\Id-P$, and let $C^i=K^\dagger B^iK$.
-    Suppose $PB^iQ=0$ for every physical letter $i$.
-    With $R^i=QB^iQ$, every $N>0$ satisfies
-    $\ket{V^{(N)}(B)}=\ket{V^{(N)}(C)}+\ket{V^{(N)}(R)}$.
-    No normalization or nonzero bond dimension is required.
+    $P^\perp=\Id-P$, and suppose
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ P & B & P^\perp } = 0, \qquad \tn{ C } = \tn{ K^\dagger & B & K },
+            \qquad \tn{ R } = \tn{ P^\perp & B & P^\perp } \\
+            \text{Then for every $N>0$}\qquad
+            \tn[trace]{ B & \cdots & B } = \tn[trace]{ C & \cdots & C } + \tn[trace]{ R & \cdots & R }
+        \end{gather*}
+    \end{tnmath}
     This is the triangular trace decomposition used in
     \cite[proof of Theorem~TIcanonical, lines~785--815]{PerezGarcia2007Matrix},
     and in \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
@@ -905,8 +480,7 @@ Hamiltonian gap remains separate
     The triangular condition shows that removing the off-diagonal block
     does not change word traces. Since $L^iR^j=R^iL^j=0$, induction on
     the nonempty word gives $(L+R)^w=L^w+R^w$.
-    Taking the trace proves the asserted decomposition.
-    Length zero is excluded because its coefficient is the bond dimension.
+    At length zero the coefficient is the bond dimension, which is why $N>0$.
 \end{proof}
 
 \begin{lemma}[Identification after removal of a vanishing periodic remainder]
@@ -923,9 +497,10 @@ Hamiltonian gap remains separate
     If $\|\ket{V^{(N)}(R)}\|\to0$ and $|O_{AB}(N)|\to1$, then $D=E$.
     After this identification there exist $X\in\GL_D(\C)$ and
     $\zeta\in\C\setminus\{0\}$ such that
-    $C^i=\zeta XA^iX^{-1}$ for every $i$.
-    This is a conditional auxiliary reduction for
-    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, using
+    \begin{tnmath}
+        \[ \tn{ C : bond[black] } = \zeta\, \tn{ X & A & X^{-1} } \]
+    \end{tnmath}
+    This serves \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, using
     \cite[Lemma~equalMPS]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
@@ -937,8 +512,7 @@ Hamiltonian gap remains separate
     all periodic coefficients unchanged.
     The rectangular overlap theorem first gives $D=E$.
     Its equal-dimension counterpart then gives gauge equivalence up to a
-    nonzero scalar. Composing with the inverse normalization gauges
-    proves the statement for the original tensors.
+    nonzero scalar. Compose with the inverse normalization gauges.
 \end{proof}
 
 \begin{lemma}[Identification of a stationary support by its limiting overlap]
@@ -959,9 +533,7 @@ Hamiltonian gap remains separate
     $|O_{AB}(N)|\to1$, then $C$ is normal and $D=E$.
     After identifying the bond dimensions, there exist $X\in\GL_D(\C)$ and
     $\zeta\in\C\setminus\{0\}$ with $C^i=\zeta XA^iX^{-1}$ for every $i$.
-    The spectral bound and overlap limit are explicit assumptions in this
-    auxiliary reduction for
-    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
+    This serves \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -983,9 +555,7 @@ Hamiltonian gap remains separate
 
 \subsection{Propagation on finite periodic chains}
 
-% Auxiliary finite-volume results. These do not assert exponential clustering.
 % Source context: Hastings--Koma, arXiv:math-ph/0507008, Appendix A, Theorem A.2.
-% The unrestricted interaction theorem is not identified with these specializations.
 
 \paragraph{Finite periodic chains.}
 Let $\Lambda=\mathbb Z/N\mathbb Z$, with $N\geq1$, and let
@@ -996,235 +566,15 @@ are counted separately, even when their supports agree. All operator norms
 below are Hilbert-space operator norms. For an operator $H$, put
 $\tau_t(A)=e^{itH}Ae^{-itH}$. The restricted commutator norm $C_B(X,t)$, its
 local recursion, and the weighted integral comparison are stated for an
-arbitrary finite set of sites in Section~\ref{sec:qc_lieb_robinson}.
-
-\begin{definition}[Ring support distance]
-    \label{aux:ring-support-distance}
-    \lean{ManyBody.ringSupportDistance}\leanok
-    For nonempty $X,Y\subseteq\Lambda$, let $d(X,Y)$ be the least integer $r\geq0$
-    for which there exist $x\in X$, $y\in Y$, and $m\in\mathbb Z$ such that
-    $|m|\leq r$ and $y=x+m\pmod N$.
-    This is~\cite[``Distance on the ring'']{QICLean2026Blueprint}.
-\end{definition}
-
-\begin{lemma}[Displacement characterization]
-    \label{aux:ring-support-distance-separation}
-    \lean{ManyBody.isGraphSeparated_iff_lt_ringSupportDistance}\leanok
-    \uses{aux:ring-support-distance,aux:ring-support-distance-cycle}
-    For nonempty supports and $r\in\mathbb N$, every site of $X$ is at distance
-    larger than $r$ from every site of $Y$ in the cycle graph on $\Lambda$ if and
-    only if $r<d(X,Y)$.
-\end{lemma}
-\begin{proof}\leanok
-    A minimizing displacement joins a site of $X$ to a site of $Y$ by a walk of
-    length $d(X,Y)$ in the cycle graph; conversely $d(X,Y)$ is at most the
-    cycle-graph distance of any two such sites.
-\end{proof}
-
-\begin{lemma}[Ring distance and cycle-graph distance]
-    \label{aux:ring-support-distance-cycle}
-    \lean{ManyBody.ringSupportDistance_le_edist}\leanok
-    \uses{aux:ring-support-distance}
-    For nonempty supports, $x\in X$ and $y\in Y$, the ring distance $d(X,Y)$ is at most
-    the distance from $x$ to $y$ in the cycle graph on $\Lambda$.
-\end{lemma}
-\begin{proof}\leanok
-    Each edge of the cycle graph changes a site by $\pm1$ modulo $N$, so a walk of length
-    $\ell$ from $x$ to $y$ gives a displacement $m$ with $|m|\le\ell$ and $y=x+m$.
-\end{proof}
-
-\begin{lemma}[Finite-ring Lieb--Robinson estimate]
-    \label{aux:finite-ring-lieb-robinson}
-    \lean{ManyBody.norm_heisenberg_commutator_le_ringSupportDistance}\leanok
-    \uses{aux:ring-support-distance}
-    Let $H=\sum_j h_j$, with Hermitian $h_j\in\mathcal A_{e_j}$ and
-    $\|h_j\|\leq1$. Suppose $A\in\mathcal A_X$ and $B\in\mathcal A_Y$,
-    where $X,Y$ are nonempty and disjoint. For every $a\geq0$ and $t\in\mathbb R$,
-    \[
-        \|[\tau_t(A),B]\|
-        \leq2\|A\|\|B\|\,|X|e^{-a d(X,Y)}
-        \bigl(e^{8e^a|t|}-1\bigr).
-    \]
-    The constants are independent of $N$ and $d$. This is a nearest-neighbor
-    finite-periodic specialization of Hastings--Koma, Appendix A, Theorem A.2;
-    it is not the unrestricted interaction theorem.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:qc_lr_disjoint,aux:ring-support-distance-cycle}
-    Apply Lemma~\ref{thm:qc_lr_disjoint} on the cycle graph with $\mu=a$ and
-    $n=d(X,Y)$, which is at most the cycle-graph distance between the supports by
-    Lemma~\ref{aux:ring-support-distance-cycle}. Each bond $e_j$ has at most two sites
-    and diameter at most one, and at most two bonds meet a site, so the site budget is at
-    most $s=4e^a$ and $2s=8e^a$.
-\end{proof}
-
-\begin{lemma}[Contractivity of cyclic local embedding]
-    \label{aux:cyclic-local-embedding-norm}
-    \lean{ManyBody.Interaction.norm_translationInvariant_term_le}
-    \leanok
-    \uses{lem:qc_placement_norm}
-    Embedding an operator on $L$ consecutive sites into an $N$-site ring,
-    where $L\leq N$, does not increase its Hilbert-space operator norm.
-\end{lemma}
-\begin{proof}\leanok
-    The embedding is a star algebra homomorphism and is therefore contractive.
-\end{proof}
-
-\begin{lemma}[Support under a site permutation]
-    \label{aux:permuted-operator-support}
-    \lean{ManyBody.submatrix_comp_perm_mem_supportedOperators}\leanok
-    A permutation $p$ of the sites sends an operator supported on $X$ to an
-    operator supported on $p(X)$.
-\end{lemma}
-\begin{proof}\leanok
-    Check the assertion for elementary tensor-product operators, then extend by
-    linearity to their span.
-\end{proof}
-
-\begin{lemma}[Support of a cyclic two-site embedding]
-    \label{aux:cyclic-two-site-embedding-support}
-    \lean{ManyBody.placeAlong_mem_supportedOperators, ManyBody.map_ringWindow_two}\leanok
-    \uses{aux:permuted-operator-support}
-    For $N\geq2$, the cyclic embedding of a two-site operator at $j$ belongs to
-    $\mathcal A_{e_j}$, including the bond crossing from the last site to the first.
-\end{lemma}
-\begin{proof}\leanok
-    The initial two-site window has the stated support. Translate it around the
-    ring and use covariance of support under a permutation of sites.
-\end{proof}
-
-\begin{lemma}[Translation-invariant finite-ring propagation bound]
-    \label{aux:interaction-hamiltonian-lieb-robinson}
-    \lean{ManyBody.Interaction.norm_hamiltonian_translationInvariant_commutator_le_exp_abs_of_disjoint}\leanok
-    \uses{aux:finite-ring-lieb-robinson,aux:cyclic-local-embedding-norm,aux:cyclic-two-site-embedding-support}
-    Let $h$ be a Hermitian two-site interaction with $\|h\|\leq1$, and let
-    $H_N=\sum_j h_{j,j+1}$ on the periodic chain of length $N\geq2$.
-    For nonempty disjoint supports $X,Y$ and $A\in\mathcal A_X$, $B\in\mathcal A_Y$,
-    the estimate
-    \[
-        \|[e^{itH_N}Ae^{-itH_N},B]\|
-        \leq2\|A\|\|B\|\,|X|e^{-a d(X,Y)}
-        \bigl(e^{8e^a|t|}-1\bigr)
-    \]
-    holds for every $a\geq0$ and $t\in\mathbb R$.
-\end{lemma}
-\begin{proof}\leanok
-    Cyclic embedding preserves Hermiticity, has the indicated bond support,
-    and is contractive. Apply the preceding finite-ring estimate.
-\end{proof}
-
-\begin{lemma}[Gaussian-filtered finite-ring commutators]
-    \label{lem:spt_finite_ring_gaussian_commutator}
-    \lean{ManyBody.Interaction.isHermitian_translationInvariant_term,
-        ManyBody.Interaction.norm_gaussianFilteredTerm_hamiltonian_translationInvariant_commutator_le,
-        ManyBody.Interaction.norm_gaussianFilteredTerm_hamiltonian_translationInvariant_commutator_le_exp}
-    \leanok
-    \discussion{9879}
-    \uses{aux:interaction-hamiltonian-lieb-robinson}
-    Let $H_N$ be the periodic Hamiltonian of a Hermitian two-site interaction
-    of norm at most one. Let $A\in\mathcal A_X$ and $B\in\mathcal A_Y$ for
-    nonempty disjoint $X,Y$. For $q,T,a\geq0$ and $\Delta\in\mathbb R$, let
-    $\widetilde A$ be the Gaussian average of $e^{itH_N}Ae^{-itH_N}$ with
-    variance $\max(q/\Delta^2,0)$. Then
-    \begin{align}
-        \|[\widetilde A,B]\|
-         & \leq 2\|A\|\|B\|\,|X|e^{-a d(X,Y)}
-        \bigl(e^{8e^aT}-1\bigr)
-        +2\|A\|\|B\|e^{-(T\Delta)^2/(2q)}.
-        \label{eq:spt_gaussian_commutator}
-    \end{align}
-    The constants are independent of the ring length and physical dimension.
-    At $q=0$, the final exponential is read as $1$.
-    This is the periodic specialization of the Gaussian locality estimate
-    of \cite[equation \texttt{lbnd}]{Hastings2006Solving}.
-    For $0<\ell\leq d(X,Y)$ and $\Delta>0$, the choice
-    $T=\ell/(16e)$ and $q=T\Delta$ gives
-    \begin{align}
-        \|[\widetilde A,B]\|
-         & \leq 2\|A\|\|B\|\,|X|e^{-\ell/2}
-        +2\|A\|\|B\|e^{-\ell\Delta/(32e)}.
-        \label{eq:spt_gaussian_commutator_exp}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    On $|t|\leq T$, monotonicity replaces the time factor in the periodic
-    propagation estimate by $e^{8e^aT}-1$. On the remaining times use
-    $\|[e^{itH_N}Ae^{-itH_N},B]\|\leq2\|A\|\|B\|$.
-    The Gaussian mass outside $[-T,T]$ is at most
-    $e^{-(T\Delta)^2/(2q)}$. Splitting the integral gives
-    (\ref{eq:spt_gaussian_commutator}).
-    For the stated parameter choice, $8eT=\ell/2$ and
-    $(T\Delta)^2/(2q)=\ell\Delta/(32e)$. Also
-    $e^{-d(X,Y)}(e^{\ell/2}-1)\leq e^{-\ell/2}$, which yields
-    (\ref{eq:spt_gaussian_commutator_exp}).
-\end{proof}
-
-\begin{definition}[Zero-padded matrix product tensor]
-    \label{def:spt_pad_zero_tensor}
-    \lean{MPSTensor.padZeroTensor,
-        MPSTensor.mpv_padZeroTensor,
-        MPSTensor.samePositiveMpvRay_padZeroTensor}
-    \leanok
-    Given a tensor $A$ of bond dimension $D\le M$, its zero-padded tensor of
-    bond dimension $M$ places each matrix $A^i$ in the top-left $D\times D$
-    block and sets all remaining entries to zero. For every positive ring
-    length $N\ge 1$, zero-padding preserves the periodic matrix product vector
-    verbatim and hence preserves the positive-length periodic ray family.
-\end{definition}
-
-\begin{lemma}[Variational closedness and eigenvalue constancy of continuous Hermitian ground lines]
-    \label{lem:hermitian_ground_line_limit}
-    \lean{TNLean.MPS.HermitianGroundLineLimit.mul_norm_sq_le_re_inner_of_isHermitian,
-        TNLean.MPS.HermitianGroundLineLimit.mem_ker_of_re_inner_le_groundEnergy,
-        TNLean.MPS.HermitianGroundLineLimit.mem_groundSpace_of_tendsto_isHermitian,
-        TNLean.MPS.HermitianGroundLineLimit.span_eq_of_tendsto_groundSpace,
-        TNLean.MPS.HermitianGroundLineLimit.eigenvalue_constant_of_continuous_unique_groundLine,
-        TNLean.MPS.HermitianGroundLineLimit.exists_constant_character_of_continuous_unique_groundLine}
-    \leanok
-    Let $H_n\to H$ be Hermitian matrices on a finite-dimensional inner-product
-    space with least spectral values $E_n$ and $E$ respectively.
-    \begin{enumerate}
-        \item Every vector $x$ obeys $E\|x\|^2\le\operatorname{Re}\langle x,Hx\rangle$,
-              with equality (and hence $x\in\ker(H-E\Id)$) whenever
-              $\operatorname{Re}\langle x,Hx\rangle\le E\|x\|^2$.
-        \item If $u_n\in\ker(H_n-E_n\Id)$ converges to $u$, then
-              $u\in\ker(H-E\Id)$. When $u\neq 0$ and $\ker(H-E\Id)=\C v$, the
-              lines $\C v$ and $\C u$ coincide.
-        \item Along a continuous family $t\mapsto H(t)$ ($t\in[0,1]$) of
-              Hermitian matrices whose least-energy eigenspace at each $t$ is a
-              unique line $\C v(t)$, any fixed operator $W$ commuting with
-              every $H(t)$ acts on every $v(t)$ by a single scalar $\lambda\in\C$
-              independent of $t$ (without assuming continuity of $v(t)$). In
-              particular, any unitary group representation $g\mapsto V_g$
-              commuting with every $H(t)$ acts on every $v(t)$ by a single
-              unit-modulus character $c:G\to\C$ independent of $t$.
-    \end{enumerate}
-\end{lemma}
-\begin{proof}\leanok
-    Expanding in an orthonormal eigenbasis of $H$ proves the Rayleigh-quotient
-    lower bound and the equality characterization of $\ker(H-E\Id)$. For item~2,
-    picking a unit vector $w\in\ker(H-E\Id)$ gives
-    $E_n\le\operatorname{Re}\langle w,H_n w\rangle\to E$, and passing to the
-    limit in $\operatorname{Re}\langle u_n,H_n u_n\rangle=E_n\|u_n\|^2$ gives
-    $\operatorname{Re}\langle u,Hu\rangle\le E\|u\|^2$, hence
-    $u\in\ker(H-E\Id)$. For item~3, commutation makes each line $\C v(t)$
-    $W$-invariant with eigenvalue $\lambda(t)$. If $t_n\to t$, normalizing
-    $u_n=v(t_n)/\|v(t_n)\|$ and extracting a convergent subsequence on the
-    compact unit sphere sends $u_{n_k}\to u\in\ker(H(t)-E(t)\Id)\setminus\{0\}$
-    by item~2, so $\lambda(t_{n_k})=\langle u_{n_k},Wu_{n_k}\rangle\to\langle u,Wu\rangle=\lambda(t)$.
-    Thus $\lambda$ is continuous on $[0,1]$ while taking values in the finite
-    spectrum of $W$, hence constant on $[0,1]$. Applying this to each $V_g$
-    yields a unit-modulus multiplicative character.
-\end{proof}
+arbitrary finite set of sites in~\cite[``Local commutator recursion'' and
+    ``Weighted Volterra comparison'']{QICLean2026Blueprint}.
 
 \begin{lemma}[Uniform Gaussian ground estimates along an exact MPS path]
     \label{lem:spt_exact_ground_gaussian_bounds}
     \lean{MPSTensor.GappedMPSGroundLinePath,
         MPSTensor.ExactMPSGroundPath.toGappedMPSGroundLinePath,
         MPSTensor.GappedMPSGroundLinePath.exists_uniform_ground_line_spectral_gap,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_ground_line_spectral_gap,
-        MPSTensor.GappedMPSGroundLinePath.exists_uniform_gaussian_ground_bounds,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_gaussian_ground_bounds}
+        MPSTensor.GappedMPSGroundLinePath.exists_uniform_gaussian_ground_bounds}
     \leanok
     \discussion{9879}
     \uses{def:spt_exact_mps_gapped_phase}
@@ -1260,73 +610,39 @@ arbitrary finite set of sites in Section~\ref{sec:qc_lieb_robinson}.
     eigenspace is $\mathbb C\psi_N$. Apply the Gaussian spectral estimate
     to obtain (\ref{eq:spt_gaussian_excited_ground}). For centered $W$,
     $W\psi_N$ is orthogonal to that whole line; the commutator estimate gives
-    (\ref{eq:spt_gaussian_centered_ground}). No normalization of $\psi_N$
-    is needed.
+    (\ref{eq:spt_gaussian_centered_ground}).
 \end{proof}
 
 \begin{lemma}[Negative-frequency identity along the actual MPS path]
     \label{cor:spt_exact_ground_negative_frequency_identity}
-    \lean{MPSTensor.ExactMPSGroundPath.negativeFrequency_connected_identity}
+    \lean{MPSTensor.GappedMPSGroundLinePath.negativeFrequency_connected_identity}
     \leanok
     \discussion{9879}
     \uses{lem:spt_exact_ground_gaussian_bounds}
     At each parameter and every ring length $N\ge2$ of an exact MPS
-    ground path, the ordinary connected correlation of its actual
-    periodic vector equals the actual negative-frequency commutator
-    above. No transfer, correlation-decay or continuous-gauge input is
-    required.
+    ground path, the ordinary connected correlation of its
+    periodic vector equals the negative-frequency commutator of
+    Lemma~\cite[``Exact separation of the connected correlation'']{QICLean2026Blueprint}.
 \end{lemma}
 \begin{proof}\leanok
-    The physical path supplies the least ground energy and the actual
-    full ground line. Apply the preceding lemma to its Hamiltonian
-    and periodic MPS vector.
+    The physical path supplies the least ground energy and the
+    full ground line. Apply
+    Lemma~\cite[``Exact separation of the connected correlation'']{QICLean2026Blueprint}.
 \end{proof}
 
-The sharp energy-lowering part need not be local. The following lemmas
-replace it by a Gaussian regularization, control that regularization by a
-time integral of local commutators, and derive ordinary exponential
-clustering.
-
-The following regularized time-integral argument identifies this actual
-Gaussian selector. The operator locality estimates are proved after it.
-
-The bound retains its dependence on $\varepsilon$. It is not a uniform
-regularizer-limit estimate. The next lemma interchanges the two integrals,
-identifies the Gaussian selector, and passes to the regularizer limit.
-
-The scalar frequency selector and its integral representation supply
-the regularized observable, ground-vector comparison, and locality
-argument below.
-
-\begin{lemma}[Actual finite-ring regularized-frequency locality]
-    \label{cor:spt_finite_ring_regularized_frequency_locality}
-    \lean{ManyBody.Interaction.norm_negativeFrequency_hamiltonian_translationInvariant_commutator_le}
-    \leanok
-    \discussion{9879}
-    \uses{aux:interaction-hamiltonian-lieb-robinson}
-    For an actual periodic nearest-neighbour Hamiltonian with Hermitian
-    interaction of norm at most one and disjoint nonempty supports $X,Y$,
-    the preceding bound holds with
-    \[
-        C=2\|A\|\|B\|\,|X|e^{-a d(X,Y)},
-        \qquad v=8e^a,\qquad a\ge0.
-    \]
-    There is no supplied propagation or correlation estimate.
-\end{lemma}
-\begin{proof}\leanok
-    The actual finite-ring Lieb--Robinson bound supplies exactly the
-    required short-time increment. Apply the preceding lemma.
-\end{proof}
+The sharp energy-lowering part need not be local. Replacing it by a Gaussian
+regularization, which is controlled by a time integral of local commutators
+(Lemmas~\cite[``The Gaussian negative-frequency selector'']{QICLean2026Blueprint}
+and~\cite[``Uniform locality after cancelling the Cauchy singularity'']{QICLean2026Blueprint}),
+gives ordinary exponential clustering.
 
 \begin{lemma}[Ordinary connected Gaussian bound for the physical path]
     \label{cor:spt_exact_ground_connected_gaussian_bound}
     \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_centered_correlation_gaussian_bound,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_centered_correlation_gaussian_bound,
-        MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_correlation_gaussian_bound,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_connected_correlation_gaussian_bound}
+        MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_correlation_gaussian_bound}
     \leanok
     \discussion{9879}
-    \uses{lem:spt_exact_ground_gaussian_bounds,aux:interaction-hamiltonian-lieb-robinson}
+    \uses{lem:spt_exact_ground_gaussian_bounds}
     Along an exact MPS ground-state path there is one $\Delta>0$ such that,
     at every parameter and ring length $N\ge2$, arbitrary observables
     supported on disjoint nonempty sets $X,Y$ satisfy
@@ -1342,17 +658,16 @@ argument below.
     where $q,T>0$, $a\ge0$, $h=q/\Delta^2$, and $v=8e^a$.
 \end{lemma}
 \begin{proof}\leanok
-    The actual physical gap supplies the full ground line and the common
-    spectral gap. The actual finite-ring propagation estimate supplies
-    the time increment. Center the first observable at the actual
+    The physical gap supplies the full ground line and the common
+    spectral gap, and the finite-ring propagation estimate the time
+    increment. Center the first observable at the
     nonzero periodic MPS vector, preserve its support, and divide the
     preceding estimate by the squared vector norm.
 \end{proof}
 
 \begin{lemma}[Ordinary connected exponential clustering along the physical path]
     \label{thm:spt_exact_ground_connected_exponential_clustering}
-    \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_exponential_clustering,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_connected_exponential_clustering}
+    \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_exponential_clustering}
     \leanok
     \discussion{9879}
     \uses{cor:spt_exact_ground_connected_gaussian_bound}
@@ -1388,27 +703,32 @@ argument below.
     scalar normalizations may differ.
 \end{lemma}
 \begin{proof}\leanok
-    Equal singleton spans differ by an invertible scalar, including when
-    both vectors vanish. The scalar and its complex conjugate cancel in
-    the ratio defining the normalized expectation. Apply this identity
-    to the three expectations defining the connected correlator; the centered form of the
-    correlator is~\cite[``Centering an observable at an unnormalized
+    Equal spans differ by an invertible scalar, including when
+    both vectors vanish. It cancels with its complex conjugate in
+    the ratio defining the normalized expectation, hence in the three
+    expectations of the connected correlator, whose centered form
+    is~\cite[``Centering an observable at an unnormalized
         vector'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Physical clustering for the actual two-window correlator]
     \label{cor:spt_physical_window_clustering}
     \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_window_correlation_bound,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_window_correlation_bound,
-        MPSTensor.GappedMPSGroundLinePath.exists_uniform_ray_window_correlation_bound,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_ray_window_correlation_bound}
+        MPSTensor.GappedMPSGroundLinePath.exists_uniform_ray_window_correlation_bound}
     \leanok
     \discussion{9879}
     \uses{thm:spt_exact_ground_connected_exponential_clustering,lem:spt_positive_ray_expectations}
-    There are common $K,\kappa>0$ such that for any tensor representing
+    There are common $K,\kappa>0$ such that for any tensor $A$ representing
     a periodic ray family along the physical path, length-$L$ observables
     $X,Y$ with $L>0$, and $n\ge t\ge1$, their connected correlator on
-    the ring of length $L+t+L+n$ satisfies
+    the ring of length $L+t+L+n$,
+    \begin{tnmath}
+        \[ \tn[trace]{ X : gate, green, wide=3 & & & | & & | & Y : gate, green, wide=3 & & & | & & | \\
+                A & \cdots & A & A & \cdots & A & A & \cdots & A & A & \cdots & A \\
+                L : brace, below \on (1,2)..(3,2) \\ t : brace, below \on (4,2)..(6,2) \\
+                L : brace, below \on (7,2)..(9,2) \\ n : brace, below \on (10,2)..(12,2) } \]
+    \end{tnmath}
+    satisfies
     \[
         |G_{L+t+L+n}(X,Y;L+t+1)|
         \le K(L+1)\|X\|\|Y\|e^{-\kappa t}.
@@ -1431,7 +751,7 @@ argument below.
     \uses{def:physical_connected_correlator,lem:spt_transfer_rate_from_correlations}
     Let $A$ be trace preserving and injective after blocking $L>0$ sites,
     with a faithful stationary density $\rho$ of trace one. For fixed
-    $t\ge1$ and length-$L$ observables $X,Y$, the actual finite connected
+    $t\ge1$ and length-$L$ observables $X,Y$, the finite connected
     correlator on $L+t+L+n$ sites converges, as $n\to\infty$, to the
     limiting fixed-point contraction. Every eventual bound on the
     finite correlator therefore bounds this contraction. In particular,
@@ -1439,13 +759,12 @@ argument below.
     transfer eigenvalue different from one by $r$.
 \end{lemma}
 \begin{proof}\leanok
-    Block injectivity gives pointwise primitivity. The complementary
-    transfer operator has spectral radius less than one, so its powers
-    tend to zero. Substitute this in the exact finite-ring contraction
-    formula; its denominator tends to one. Pass the finite bound through
+    Block injectivity gives pointwise primitivity, so some $s<1$ bounds
+    the transfer eigenvalues different from one. For $s<r<1$, the powers of
+    the complementary transfer operator decay at the rate $r$, and the exact
+    finite-ring contraction formula shows that the correlator differs from
+    the limiting contraction by at most $Cr^n$. Pass the finite bound through
     the norm limit and use the transfer eigenvalue observables.
-    The auxiliary decay rate may depend on the tensor; no common transfer
-    bound is used to prove convergence.
 \end{proof}
 
 \begin{lemma}[A common transfer bound for trace-preserving representatives]
@@ -1487,8 +806,12 @@ argument below.
     For the gauge, derive the faithful adjoint fixed point $\Lambda$ of
     the unital transfer map and set
     $B^i=\Lambda^{1/2}A^i\Lambda^{-1/2}$.
-    The adjoint fixed-point identity gives trace preservation. Invertible
-    bond conjugation preserves injectivity, the periodic vectors, and
+    The adjoint fixed-point identity gives trace preservation:
+    \begin{tnmath}
+        \[ \tn{ ( & B \\ & \bar B } = \tn{ (\Lambda & A & \Lambda^{-1/2} \\ & \bar A & \bar\Lambda^{-1/2} }
+            = \tn{ (\Lambda & \Lambda^{-1/2} \\ & \bar\Lambda^{-1/2} } = \tn{ ( } \]
+    \end{tnmath}
+    Bond conjugation preserves injectivity, the periodic vectors, and
     the transfer spectrum.
 \end{proof}
 
@@ -1502,8 +825,7 @@ argument below.
     Along an exact physical MPS ground-state path there is a common
     $0<r<1$ bounding the modulus of every transfer eigenvalue different
     from one of every unital injective representative of a periodic ray
-    family on the path. No transfer bound or canonical gauge is an
-    additional hypothesis.
+    family on the path.
 \end{lemma}
 \begin{proof}\leanok
     Derive a trace-preserving gauge and its faithful fixed density.
@@ -1526,212 +848,11 @@ argument below.
 \end{lemma}
 \begin{proof}\leanok
     The eigenvalue observables give $C_{\mathrm{phys}}(X,Y;n)=\lambda^n$. If
-    $|\lambda|>r$, the ratio $|\lambda|/r$ is greater than one and its
-    powers are unbounded. The assumed estimate at $n+n_0$ bounds these
-    powers by $C$, a contradiction. The prefactors and starting
-    separations need not be uniform over the observables.
+    $|\lambda|>r$, the powers of $|\lambda|/r$ are unbounded, while the
+    assumed estimate at $n+n_0$ bounds them by $C$.
 \end{proof}
 
-\subsection{Virtual classes at a compact limit}
-
-\begin{lemma}[Virtual class of an injective periodic ray]
-    \label{lem:spt_periodic_ray_virtual_class}
-    \lean{MPSTensor.bondDimension_eq_of_samePositiveMpvRay,
-        MPSTensor.cohomologousTo_of_samePositiveMpvRay,
-        MPSTensor.cohomologousTo_of_samePositiveMpvRay_character_covariance}
-    \leanok
-    \uses{thm:spt_positive_ray_finite_traces}
-    Let $A$ and $B$ be injective tensors of positive bond dimensions with
-    the same positive-length periodic rays. Their bond dimensions agree.
-    Prescribed virtual actions for the same physical representation have
-    equal cohomology classes, including when the actions remove separately
-    chosen unit-modulus physical characters.
-\end{lemma}
-\begin{proof}\leanok
-    The nonzero two- and three-site trace normalizations determine the
-    common bond dimension and a scalar bond gauge. Transport the first
-    virtual action through this gauge. On the second tensor, injective
-    gauge-phase uniqueness forces the ratio of the physical characters
-    to be one. Gauge independence then identifies the factor systems.
-\end{proof}
-
-\begin{lemma}[Cohomology obstruction to an exact MPS gapped phase]
-    \label{cor:spt_exact_phase_cohomology_obstruction}
-    \lean{MPSTensor.IsSameExactMPSGappedPhase.cohomologousTo}
-    \leanok
-    \uses{def:spt_exact_mps_gapped_phase,def:spt_pointwise_exact_mps_gapped_phase,thm:spt_classification}
-    Let $A_0,A_1$ be one-site injective tensors of positive bond dimensions
-    with prescribed virtual projective actions implementing their exact
-    on-site symmetries. If they satisfy the independent exact MPS gapped
-    phase condition, their virtual factor systems have equal cohomology
-    classes. The common blocking, endpoint physical character changes,
-    and orthogonal physical inclusions are those permitted by the phase
-    condition.
-\end{lemma}
-\begin{proof}\leanok
-    Forgetting the continuous ambient tensor realization passes to the
-    pointwise exact MPS gapped phase condition
-    (Definition~\ref{def:spt_pointwise_exact_mps_gapped_phase}), to which the
-    converse direction of Theorem~\ref{thm:spt_classification} applies
-    directly.
-\end{proof}
-
-\begin{theorem}[Classification for injective endpoints with exact virtual covariance]
-    \label{thm:spt_exact_phase_injective_classification}
-    \lean{MPSTensor.isSameExactMPSGappedPhase_iff_cohomologous}
-    \leanok
-    \uses{cor:spt_exact_phase_cohomology_obstruction,thm:spt_exact_phase_forward}
-    Let $A_0,A_1$ be one-site injective tensors of positive bond dimensions,
-    with prescribed virtual projective representations implementing their
-    exact on-site symmetries. They satisfy the independent exact MPS gapped
-    phase condition if and only if the prescribed factor systems determine
-    the same cohomology class. The endpoint domain is the standard-form
-    convention of \cite[Section~II.F]{Schuch2011Phases}. The phase condition
-    includes a continuous tensor realization of the ground states along the
-    path, which the source derives from the gap instead of assuming; this
-    continuous-realization restriction is removed in
-    Theorem~\ref{thm:spt_classification}
-    \cite{gap:spc11_spt_classification_continuous_realization}.
-    Endpoints whose symmetry carries a scalar character are treated in
-    Corollary~\ref{cor:spt_exact_phase_injective_character_classification}
-    \cite{gap:spc11_spt_interpolation_upper_range}.
-\end{theorem}
-\begin{proof}\leanok
-    The forward construction for cohomologous virtual actions gives the
-    physical phase condition. The converse is
-    Lemma~\ref{cor:spt_exact_phase_cohomology_obstruction}.
-\end{proof}
-
-\begin{lemma}[Endpoint character changes preserve the exact MPS gapped phase]
-    \label{lem:spt_exact_phase_endpoint_character_change}
-    \lean{MPSTensor.IsSameExactMPSGappedPhase.of_smul_left}
-    \leanok
-    \uses{def:spt_exact_mps_gapped_phase}
-    Let $\chi$ be a unit-modulus character of $G$. If $A_0,A_1$ satisfy the
-    independent exact MPS gapped phase condition for the physical actions
-    $U^0,U^1$, they satisfy it for $\chi(g)U^0_g$ and $U^1_g$.
-\end{lemma}
-\begin{proof}\leanok
-    The phase condition allows a unit-modulus character at each endpoint
-    inclusion. After blocking $k$ sites, the $k$-fold tensor power of
-    $\chi(g)U^0_g$ is $\chi(g)^kU^{0\otimes k}_g$. Multiplying the first
-    endpoint character by $\chi^{-k}$ therefore keeps the same blocking,
-    inclusions, interaction path and exact MPS realization.
-\end{proof}
-
-\begin{corollary}[Classification for injective endpoints with a symmetry character]
-    \label{cor:spt_exact_phase_injective_character_classification}
-    \lean{MPSTensor.isSameExactMPSGappedPhase_iff_cohomologous_of_character}
-    \leanok
-    \uses{thm:spt_exact_phase_injective_classification,lem:spt_exact_phase_endpoint_character_change}
-    Let $A_0,A_1$ be one-site injective tensors of positive bond dimensions,
-    let $\chi_0,\chi_1$ be unit-modulus characters of $G$, and let
-    $V^0,V^1$ be virtual projective representations with
-    \begin{align}
-        \sum_j\bigl(U^p_g\bigr)_{ij}A_p^j
-         & =\chi_p(g)\,V^p_{g^{-1}}A_p^i\bigl(V^p_{g^{-1}}\bigr)^{-1},
-        \qquad p=0,1,
-        \notag
-    \end{align}
-    for all $g$ and $i$, the tensor form of the symmetry relation with a
-    character in \cite[Appendix~B]{Schuch2011Phases}. They satisfy the independent
-    exact MPS gapped phase condition for $U^0,U^1$ if and only if the factor
-    systems of $V^0$ and $V^1$ determine the same cohomology class.
-\end{corollary}
-\begin{proof}\leanok
-    Following \cite[Section~II.C.2 and Appendix~B]{Schuch2011Phases},
-    replace $U^p_g$ by the phase gauge $\chi_p(g)^{-1}U^p_g$. The virtual
-    covariance then holds without a character, and
-    Lemma~\ref{lem:spt_exact_phase_endpoint_character_change}, applied at
-    both endpoints, shows that the phase condition is the same for the two
-    gauges. Theorem~\ref{thm:spt_exact_phase_injective_classification}
-    concludes.
-\end{proof}
-
-\begin{definition}[Pointwise exact MPS ground path and phase equivalence]
-    \label{def:spt_pointwise_exact_mps_gapped_phase}
-    \lean{MPSTensor.PointwiseExactMPSGroundPath,
-        MPSTensor.PointwiseExactMPSGroundPath.reverse,
-        MPSTensor.ExactMPSGroundPath.toPointwise,
-        MPSTensor.IsSamePointwiseExactMPSGappedPhase,
-        MPSTensor.IsSameExactMPSGappedPhase.toPointwise,
-        MPSTensor.IsSamePointwiseExactMPSGappedPhase.symm,
-        MPSTensor.IsSamePointwiseExactMPSGappedPhase.of_smul_left}
-    \leanok
-    \uses{def:spt_exact_mps_gapped_phase}
-    A \emph{pointwise exact MPS ground path} for a symmetric uniformly gapped
-    nearest-neighbour interaction path $P$ on $[0,1]$ consists of a positive
-    bond-dimension bound $M>0$ such that, for every parameter
-    $\gamma\in[0,1]$, there exist a positive bond dimension $0<D_\gamma\le M$
-    and a one-site injective tensor $A_\gamma$ of bond dimension $D_\gamma$
-    whose periodic matrix product vector spans the unique least-energy
-    eigenspace of the periodic Hamiltonian of $P(\gamma)$ at every ring length
-    $N\ge 2$. No ambient tensor family and no continuity in $\gamma$ are
-    assumed. Two tensors $A_0,A_1$ with unitary actions $U^0,U^1$ satisfy the
-    \emph{pointwise exact MPS gapped phase condition} if, after a common
-    blocking $k>0$, orthogonal isometric inclusions into a common unitary
-    representation $U$, and endpoint unit-modulus characters $\chi_0,\chi_1$,
-    the canonical two-site parents of the blocked included endpoints are joined
-    by a symmetric uniformly gapped interaction path admitting a pointwise
-    exact MPS ground path. Every continuous exact MPS ground path forgets to a
-    pointwise one, and the pointwise phase relation is symmetric and invariant
-    under endpoint character rephasing.
-\end{definition}
-
-\begin{theorem}[One virtual class along a pointwise exact MPS ground path]
-    \label{thm:spt_pointwise_ground_physical_class}
-    \lean{MPSTensor.PointwiseExactMPSGroundPath.exists_constant_virtual_class}
-    \leanok
-    \uses{def:spt_pointwise_exact_mps_gapped_phase}
-    Let $P$ be a symmetric uniformly gapped nearest-neighbour interaction path
-    on $[0,1]$ admitting a pointwise exact MPS ground path $Q$ of bond bound
-    $M>0$. Then there exist a single unit-modulus physical character $\chi$,
-    pointwise unital one-site injective ground-line representatives $A_t$ of
-    positive bond dimensions $0<D_t\le M$, and pointwise unitary projective
-    virtual representations with factor systems $\omega_t$ implementing the
-    untwisted symmetry $\chi(g)^{-1}U_g$ on $A_t$, such that $[\omega_s]=[\omega_t]$
-    in $H^2(G,\C^\times)$ for all $s,t\in[0,1]$. No continuous ambient tensor
-    family is assumed.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{def:spt_pointwise_exact_mps_gapped_phase,def:spt_pad_zero_tensor,lem:hermitian_ground_line_limit,cor:spt_physical_window_clustering,lem:spt_actual_finite_ring_correlation_limit,lem:spt_injective_tp_gauge}
-    Normalize each pointwise one-site injective representative $A_t$ to a
-    unital injective gauge $B_t$ of the same bond dimension $D_t\le M$.
-    Zero-padding $B_t$ into dimension $M$ (Definition~\ref{def:spt_pad_zero_tensor})
-    produces a symmetry-free gapped ground-line path, whose uniform window
-    clustering (Lemma~\ref{cor:spt_physical_window_clustering}) gives a common
-    bound $q<1$ on the nonunit transfer spectrum of every $B_t$ via
-    Lemmas~\ref{lem:spt_actual_finite_ring_correlation_limit}
-    and~\ref{lem:spt_injective_tp_gauge}. At every fixed ring length $N\ge 2$,
-    Lemma~\ref{lem:hermitian_ground_line_limit}(3) extracts a constant
-    unit-modulus character $c_N$ for $U^{\otimes N}$ on the ground lines along
-    $[0,1]$ without assuming vector continuity; one-site injectivity at $t=0$
-    identifies $c_N(g)=\chi(g)^N$ for a single site character $\chi$, giving
-    exact symmetry of every $B_t$ under $\chi(g)^{-1}U_g$ and pointwise unitary
-    virtual projective representations $\rho_t$. For any sequence $t_n\to t_0$,
-    pigeonhole passes to a constant bond dimension $k\le M$, compactness of
-    unital tensors and stationary states extracts a convergent subsequence
-    $(B_{t_{n_j}},\sigma_{t_{n_j}})\to(b,\tau)$ with simple eigenvalue $1$ and
-    spectral bound $q<1$, and Lemma~\ref{lem:hermitian_ground_line_limit}(2)
-    identifies the periodic ground lines of $b$ and $B_{t_0}$ for all large
-    $N$. Local constancy of $[\omega_t]$ follows from sequence stability under
-    support compression, and connectedness of $[0,1]$ yields equality of all
-    classes.
-\end{proof}
-
-\begin{lemma}[Bounded bond dimension and common physical blocking]
-    \label{lem:spc_aux_bounded_normal_fourth_power_blocking}
-    \lean{MPTensor.IsNormalTensor.isNBlkInjective_of_bondDim_le}\leanok
-    \uses{thm:normality_equivalent_forms}
-    As used in arXiv:1606.00608, lines 318--344, if a normalized normal tensor
-    has bond dimension $D\le M$, then products of length $M^4$ span the full
-    matrix algebra; equivalently, its $M^4$-site blocked tensor is injective.
-\end{lemma}
-\begin{proof}\leanok
-    By the quantum Wielandt bound, products of length $D^4$ span the full
-    matrix algebra (Theorem~\ref{thm:normality_equivalent_forms}), and the
-    spanning property persists at every larger length.
-\end{proof}
+\subsection{Normalization and overlaps at a compact limit}
 
 \begin{lemma}[Algebraic simplicity of the fixed eigenvalue]
     \label{lem:spc_aux_positive_unital_simple_fixed_eigenvalue}
@@ -1747,186 +868,22 @@ argument below.
     multiplicity equals that space's dimension.
 \end{proof}
 
-\begin{lemma}[Compactness and class stability for periodic-ray sequences]
-    \label{thm:spc_aux_compact_minimal_sequence_class}
-    \lean{MPSTensor.eventually_cohomologousTo_of_tendsto_periodic_ray_sequence}
-    \leanok
-    Let $A$ be an injective unital tensor, and let $B_n$ be unital irreducible
-    tensors of one fixed bond dimension. Suppose that their periodic rays are
-    represented by tensors $Q_n$ in one fixed ambient dimension, with
-    $Q_n\to Q_0$, and that $Q_0$ has the same positive-length periodic rays as
-    $A$. Assume $0\le q<1$, and that every transfer eigenvalue different from
-    $1$, for $A$ and all $B_n$, has modulus at most $q$. Suppose that one
-    physical unitary action has exact inverse-index virtual covariance on
-    these tensors, with pointwise unitary projective representatives having
-    factor systems $\omega_0$ and $\omega_n$. Then $\omega_n$ is cohomologous
-    to $\omega_0$ for all sufficiently large $n$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:spc_aux_convergent_unital_sequence_class,thm:spc_aux_compact_unital_tensors,thm:spc_aux_fixed_line_limit,thm:spc_aux_periodic_line_limit}
-    If the conclusion fails, choose a subsequence on which every class differs
-    from the reference class. Compactness gives a convergent subsequence of
-    the unital tensors and their normalized stationary densities. The common
-    spectral bound preserves simplicity of the fixed eigenvalue in the limit.
-    Nonvanishing and continuity identify the limiting periodic rays with those
-    of $A$. The stationary-support sequence theorem gives the contradiction.
-\end{proof}
-
-\begin{lemma}[Bounded bond dimensions and local virtual class]
-    \label{thm:spc_aux_bounded_minimal_local_class}
-    \lean{MPSTensor.eventually_cohomologousTo_of_continuousAt_bounded_unital_periodic_rays}
-    \leanok
-    Let $T$ be first countable. At each $t\in T$, let $A_t$ be an irreducible
-    unital tensor of positive bond dimension $D(t)\le M$. Suppose that fixed
-    ambient tensors $Q_t$ represent their positive-length periodic rays and
-    vary continuously at $t_0$, and that $A_{t_0}$ is injective. Under one
-    exact physical unitary covariance, with pointwise unitary virtual
-    representatives, assume a common bound $0\le q<1$ for every nonunit
-    transfer eigenvalue. Then the virtual factor systems are cohomologous to
-    that at $t_0$ throughout some neighborhood of $t_0$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:spc_aux_compact_minimal_sequence_class}
-    A sequence approaching $t_0$ on which the conclusion fails has a
-    subsequence with constant bond dimension; transferring both tensors and
-    virtual matrices to that fixed dimension and applying the preceding
-    theorem gives the contradiction.
-\end{proof}
-
-\begin{lemma}[Positive-length rays under physical blocking]
-    \label{lem:spc_aux_positive_ray_blocking}
-    \lean{MPSTensor.SamePositiveMpvRay.block}
-    \leanok
-    If two tensors have equal periodic rays at every positive length, then
-    their $L$-site blocked tensors have equal periodic rays at every positive
-    length, for every $L>0$.
-\end{lemma}
-\begin{proof}\leanok
-    Reindexing configurations and applying the original ray equality at
-    length $NL$ yields the blocked ray equality.
-\end{proof}
-
-\begin{lemma}[Normal realizations of bounded dimension]
-    \label{thm:spc_aux_bounded_normal_local_class}
-    \lean{MPSTensor.eventually_cohomologousTo_of_continuousAt_bounded_normal_periodic_rays}
-    \leanok
-    Let $T$ be first countable, and let normal unital tensors $A_t$ have
-    bounded bond dimensions $D(t)\le M$. Suppose that fixed ambient tensors
-    $Q_t$ represent their positive-length periodic rays and vary continuously
-    at $t_0$. Assume exact covariance under a common physical unitary action,
-    pointwise unitary virtual representatives, and a common bound
-    $0\le q<1$ on all transfer eigenvalues different from $1$. Then their
-    virtual factor systems are locally cohomologous to that at $t_0$.
-    Neither minimal tensors nor stationary densities need be chosen
-    continuously. The uniform transfer bound is an explicit hypothesis.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:spc_aux_bounded_minimal_local_class,lem:spc_aux_bounded_normal_fourth_power_blocking,lem:spc_aux_positive_ray_blocking,thm:spc_aux_blocked_unitary_covariance}
-    Blocking $M^4$ sites, normality and the quantum Wielandt bound imply
-    injectivity at every parameter. Blocking preserves the virtual factor
-    system and unitality, and changes the spectral bound to $q^{M^4}<1$, so
-    the bounded-dimension local theorem applies.
-\end{proof}
-
-% Auxiliary preparation for compact-sequence class stability.
-% The transfer contraction bound is supplied throughout.
-
 \begin{lemma}[Uniqueness of a normalized adjoint stationary matrix]
     \label{thm:spc_aux_normalized_stationary_unique}
     \lean{MPSTensor.normalized_adjoint_fixed_unique_of_transfer_fixed_finrank_one}
     \leanok
     \uses{def:transfer_map}
-    As an auxiliary identity for
-    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, let $B$ have
+    Let $B$ have
     arbitrary finite bond dimension and $\dim_{\C}\ker(\E_B-\Id)=1$.
     If $\E_B^*(\sigma)=\sigma$, $\E_B^*(Z)=Z$, and
-    $\tr\sigma=\tr Z=1$, then $Z=\sigma$, without requiring positivity or
-    unitality.
+    $\tr\sigma=\tr Z=1$, then $Z=\sigma$. This serves
+    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spc_aux_adjoint_fixed_dimension}
     Trace duality makes the adjoint fixed space one-dimensional.
     Since $\tr\sigma=1$, the matrix $\sigma$ is nonzero and spans that space.
     Thus $Z=c\sigma$; taking traces gives $c=1$.
-\end{proof}
-
-\begin{lemma}[Virtual class under gauge equivalence up to a scalar]
-    \label{thm:spc_aux_injective_gauge_class}
-    \lean{MPSTensor.cohomologousTo_of_injective_gaugePhaseEquiv}
-    \leanok
-    \uses{def:gauge_phase_equiv,def:projective_rep,def:cohomologous_to}
-    Following \cite[Section~II.F.2 and Appendix~C]{Schuch2011Phases}, let
-    $A,B$ have the same positive bond dimension, with $A$ injective,
-    and suppose $B^i=cXA^iX^{-1}$ for $c\ne0$ and $X$ invertible.
-    Let a physical group representation $U$ have virtual projective
-    representations $V_A,V_B$ with factors $\omega_A,\omega_B$ satisfying
-    $\sum_jU(g)_{ij}A^j=V_A(g^{-1})A^iV_A(g^{-1})^{-1}$ and the
-    corresponding identity for $B$. Then $\omega_B\sim\omega_A$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:spt_virtual_class_gauge_preparation}
-    The scalar and gauge preserve injectivity. Conjugating $V_A$ by $X$
-    retains its factor and implements the symmetry of $B$.
-    Gauge independence on the injective tensor $B$ compares that action with
-    $V_B$ and gives the asserted cohomology relation.
-\end{proof}
-
-\begin{lemma}[Unitary virtual transfer between unital tensors]
-    \label{thm:spc_aux_unitary_gauge_virtual_transport}
-    \lean{MPSTensor.exists_unitary_virtualRep_of_unital_gaugePhaseEquiv}
-    \leanok
-    \uses{def:gauge_phase_equiv,def:projective_rep}
-    Following \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, let
-    $A,B$ have the same positive bond dimension, be unital, and be
-    gauge equivalent up to a nonzero scalar, with $A$ injective.
-    Suppose a unitary physical group representation $U$ has a unitary
-    projective virtual action $V$ on $A$, with factor $\omega$, satisfying
-    $\sum_jU(g)_{ij}A^j=V(g^{-1})A^iV(g^{-1})^\dagger$.
-    Then $B$ admits a unitary projective virtual action with exactly the
-    factor $\omega$ and the same covariance identity.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:pgvwc07_intertwiner_unitary,thm:spt_virtual_class_gauge_preparation}
-    The scalar and gauge make $B$ injective. The unital intertwiner theorem
-    replaces the bond gauge by a unitary $W$, giving
-    $B^i=cWA^iW^\dagger$. The representation $WV(g)W^\dagger$ is unitary,
-    retains the factor $\omega$, and satisfies the required covariance
-    under the scalar and bond gauge.
-\end{proof}
-
-\begin{definition}[Unitary on-site action after blocking]
-    \label{def:spc_aux_block_unitary_action}
-    \lean{MPSTensor.blockUnitaryPhysicalAction}
-    \leanok
-    \uses{def:block_kron_action}
-    Let $U$ be a monoid representation by unitary matrices on $\C^d$.
-    For $L\geq0$, its unitary action on the blocked physical space is
-    $U^{[L]}(g)=U(g)^{\otimes L}$, in the coordinates of length-$L$ words.
-\end{definition}
-\begin{proof}\leanok
-    \uses{lem:on_site_tensor_pow_mul}
-    Tensor powers preserve multiplication and identity. They commute with
-    adjoints, so $U^{[L]}(g)U^{[L]}(g)^\dagger=\Id$.
-\end{proof}
-
-\begin{lemma}[Unchanged virtual factor under common blocking]
-    \label{thm:spc_aux_blocked_unitary_covariance}
-    \lean{MPSTensor.rotatePhysical_block_of_unitary_virtual_covariance}
-    \leanok
-    \uses{def:spc_aux_block_unitary_action,def:blocked_tensor,def:projective_rep}
-    Following \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}, suppose
-    a unitary physical group representation $U$ and a unitary
-    projective virtual representation $V$, with factor $\omega$, satisfy
-    $\sum_jU(g)_{ij}A^j=V(g^{-1})A^iV(g^{-1})^\dagger$.
-    For every $L\geq0$, the same $V$ implements the covariance of $A^{[L]}$
-    under $U^{[L]}$. In particular, its factor remains exactly $\omega$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:twisted_tensor_block_gauge}
-    Twisting commutes with blocking. Word evaluation of the virtual gauge
-    telescopes, leaving $V(g^{-1})A^wV(g^{-1})^{-1}$.
-    Unitarity replaces the last inverse by the adjoint. The representation
-    itself has not changed, so neither has its factor.
 \end{proof}
 
 \begin{lemma}[Overlap modulus of equal periodic spans]
@@ -1958,15 +915,12 @@ argument below.
     Suppose $0\leq q<1$ and $|z|\leq q$ for every
     $z\in\operatorname{spec}(\E_A)$ with $z\ne1$.
     Then $\|\ket{V^{(N)}(A)}\|\to1$.
-    The spectral bound is an explicit auxiliary assumption in the setting
-    of \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
+    This serves \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spt_compact_periodic_norm_deviation}
-    The periodic norm estimate gives
-    $|\|\ket{V^{(N)}(A)}\|^2-1|\leq(D^2-1)q^N$.
-    Since $q^N\to0$, the squared norms tend to one. Continuity of the square
-    root and nonnegativity of the norms finish the proof.
+    By Lemma~\ref{thm:spt_compact_periodic_norm_deviation},
+    $|\|\ket{V^{(N)}(A)}\|^2-1|\leq(D^2-1)q^N\to0$.
 \end{proof}
 
 \begin{lemma}[Unit overlap limit from eventual periodic-line equality]
@@ -1982,60 +936,6 @@ argument below.
 \begin{proof}\leanok
     \uses{thm:spc_aux_periodic_span_overlap}
     Eventually the overlap modulus is the product of the two state norms.
-    That product tends to one. No proportionality scalars are chosen
-    simultaneously across the chain lengths.
-\end{proof}
-
-\begin{lemma}[Virtual class along a convergent unital sequence]
-    \label{thm:spc_aux_convergent_unital_sequence_class}
-    \lean{MPSTensor.eventually_cohomologousTo_of_tendsto_unital_periodic_lines}
-    \leanok
-    \uses{def:projective_rep,def:transfer_map,def:mpv_state,def:cohomologous_to}
-    Let $A$ be a unital injective tensor with positive bond dimension $D$.
-    Let $B_n$ be unital tensors of a fixed bond dimension $k$, converging to
-    a unital tensor $b$ with $\dim_{\C}\ker(\E_b-\Id)=1$.
-    Suppose $B_n$ has a positive-definite adjoint stationary matrix $\sigma_n$
-    of trace one. Let $\tau$ be a positive semidefinite adjoint stationary
-    matrix for $b$, with trace one, and let $K:\C^E\to\C^k$ be an isometry
-    whose range is the support of $\tau$.
-    Write $C^i=K^\dagger b^iK$.
-
-    Suppose $0\leq q<1$ bounds the modulus of every nonunit eigenvalue of
-    both $\E_A$ and $\E_b$. Suppose also that the periodic coefficient spans
-    of $A$ and $b$ agree for all sufficiently large lengths.
-    Let the same unitary physical group representation $U$ act covariantly
-    on $A$ and every $B_n$, through pointwise unitary projective virtual
-    representations with respective factors $\omega_0$ and $\omega_n$:
-    $\sum_j U(g)_{ij}A^j=V_0(g^{-1})A^iV_0(g^{-1})^\dagger$, and likewise
-    for $B_n$ and $V_n$.
-    Then $\omega_n\sim\omega_0$ for all sufficiently large $n$.
-    No continuity of the virtual representations or of $\sigma_n$ is required.
-    The transfer bound and periodic-span equality are explicit hypotheses;
-    this is an auxiliary reduction for
-    \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:injective_irreducible,thm:spt_unitary_virtual_covariance_unital,thm:spc_aux_periodic_norm_one,thm:spc_aux_periodic_line_unit_overlap,thm:spc_aux_stationary_support_identification,thm:spc_aux_normalized_stationary_unique,thm:spc_aux_stationary_support_preparation,thm:spc_aux_unitary_gauge_virtual_transport,thm:spc_aux_adjoint_fixed_dimension,thm:spc_aux_topological_stationary_support_class}
-    Injectivity makes $\E_A$ irreducible. Since $\E_A(I)=I$,
-    Perron--Frobenius theory makes its fixed space one-dimensional,
-    and unital normalization gives a positive definite matrix
-    $\Lambda$ with $\E_A^\dagger(\Lambda)=\Lambda$.
-    The two periodic norms tend to one. Equality of their eventual spans
-    therefore gives a unit overlap limit. Stationary-support identification,
-    applied with the irreducible family $A$ and the fixed point $\Lambda$,
-    shows that $E=D$ and that $C$ is gauge equivalent to $A$ up to a nonzero
-    scalar. In particular, $C$ is injective. The fixed-space hypothesis gives
-    uniqueness of the normalized adjoint stationary matrix, and support
-    preparation makes $C$ unital. Unitary gauge transfer gives a virtual
-    action on $C$ with exactly the factor $\omega_0$.
-
-    Adjoin the limiting point to the sequence. The ambient tensors form a
-    continuous family on this one-point compactification. At the finite points,
-    their stationary support is the full bond space; at the limiting point
-    it is the range of $K$. The local stationary-support theorem applies
-    without continuous support frames or continuous virtual representatives.
-    Its conclusion at the limiting point is precisely the asserted eventual
-    cohomology relation.
 \end{proof}
 
 \begin{lemma}[Locally constant cohomology classes]

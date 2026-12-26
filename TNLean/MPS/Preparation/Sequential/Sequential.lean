@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 
 /-!
 # Sequential generation of matrix product states with an ancilla
@@ -88,6 +90,8 @@ generation without ancilla (lines 1580--1616) is in
 * Schön, Solano, Verstraete, Cirac, Wolf, *Sequential generation of entangled
   multiqubit states*, arXiv:quant-ph/0501096, eqs. `MPSiso`, `MPS`, `induction`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

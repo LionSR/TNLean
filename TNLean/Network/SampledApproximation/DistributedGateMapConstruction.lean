@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Compression.Construction
-import TNLean.Network.SampledApproximation.UniformApproximateSampledNetwork
+module
+
+public import TNLean.Network.SampledApproximation.UniformApproximateSampledNetwork
+public import QICLean.Circuit.Party.Compression.GateExpansion.MessageGateLists
+public import QICLean.Circuit.Party.Effect.Resources
+public import Aesop
 import QICLean.Analysis.Real.ExplicitThresholds
 
 /-!
@@ -42,15 +46,14 @@ In `QuantumCircuit.Party.DistributedConstruction`:
 * `toGateMapConstruction`: a distributed construction read with the operators of its own gate
   expansions.
 * `physicalDensity_toGateMapConstruction`: this reading keeps the physical density.
-* `uniform_sampled_network_of_sum_le_of_arity_lifetime`: Theorem 5.2 without messages for
-  separate arity `a` and lifetime `b` (`a ≤ b`), with explicit polynomial constants and
-  degree at most `2 b (a - 1)`.
-* `uniform_sampled_network_of_sum_le`, `exists_uniform_sampled_network`, and
-  `exists_uniform_sampled_network_sub_pure_le`: the equal-bound (`a = b`) specializations and
-  Remark 5.3 for a family of distributed constructions.
-* `exists_uniform_sampled_network_of_arity_lifetime` and
-  `exists_uniform_sampled_network_sub_pure_le_of_arity_lifetime`: the separate-arity
-  existential and Remark 5.3 forms.
+* `uniform_sampled_network_of_sum_le`: Theorem 5.2 without messages for gate arity `a` and
+  party lifetime `b` (`a ≤ b`), with explicit polynomial constants and degree at most
+  `2 b (a - 1)`.
+* `exists_uniform_sampled_network`: Theorem 5.2 as printed, with one bound for arity and
+  lifetime and a bound on each coefficient.
+* `HasSampledOperatorNetwork.toPure`: Remark 5.3, for a single construction.
+* `exists_uniform_sampled_network_sub_pure_le_of_arity_lifetime`: the theorem and the remark
+  together.
 
 ## References
 
@@ -67,6 +70,8 @@ Manuscript revision: openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Independently formalized; no upstream Lean proof text reused.
 -/
 
+@[expose] public section
+
 noncomputable section
 open scoped Matrix NNReal Matrix.Norms.L2Operator
 
@@ -77,58 +82,10 @@ section FixedParty
 
 variable {P : Type} [DecidableEq P]
 
-namespace SourceCircuit
-
-open GateIncidence
-
-variable {X Y : P → Type}
-
-open Classical in
-/-- The actual source-density network inherits separate participant and
-participation bounds from its nonempty gate occurrences.
-Source: polynomial-PEPS Theorem 5.2, `04-compression.tex:140–142,581–588`. -/
-theorem card_incidentSourceDensityLinks_le_of_arity_lifetime
-    (w : SourceCircuit X Y) (arity lifetime : ℕ)
-    (harity : ∀ g : w.nonemptyGateLocations, (w.participants g.val).card ≤ arity)
-    (hlifetime : ∀ p, w.participationCount p ≤ lifetime) (p : P) :
-    (incidentDistributedLinks (Finset.univ : Finset w.nonemptyGateLocations)
-      (fun g ↦ w.participants g.val) (sourceGateRoot w) p).card ≤
-        2 * lifetime * (arity - 1) := by
-  apply card_incidentDistributedLinks_le_of_arity_lifetime
-    (Finset.univ : Finset w.nonemptyGateLocations)
-    (fun g ↦ w.participants g.val) (sourceGateRoot w) arity lifetime
-    (fun g _ ↦ sourceGateRoot_mem w g) (fun g _ ↦ harity g) p
-  rw [card_incidentNonemptyGates_eq_participationCount]
-  exact hlifetime p
-
-end SourceCircuit
-
 namespace OriginalCircuit
 
 variable {X Y : P → Type} [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)]
   [∀ p, DecidableEq (Y p)]
-
-open Classical in
-/-- The actual replacement used for the physical density has the original
-participant bound and lifetime bound, independently of its precision.
-Source: polynomial-PEPS Theorem 5.2, `04-compression.tex:199–229,581–588`. -/
-theorem card_incidentPhysicalFirstDensityLinks_le_of_arity_lifetime (w : OriginalCircuit X Y)
-    {r arity lifetime : ℕ} {S δ : ℝ} (hδ : 0 < δ)
-    (hb : w.IsExpansionBounded r S)
-    (harity : ∀ g : w.nonprivateLocations, (w.participants g).card ≤ arity)
-    (hlifetime : ∀ p, w.participation p ≤ lifetime) :
-    let R := w.replacement hδ hb
-    ∀ p, (incidentDistributedLinks (Finset.univ : Finset R.nonemptyGateLocations)
-      (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R) p).card ≤
-        2 * lifetime * (arity - 1) := by
-  intro R p
-  apply R.card_incidentSourceDensityLinks_le_of_arity_lifetime arity lifetime
-  · intro g
-    have hpart := w.participants_replacementLocationsEquiv hδ hb
-      ((w.replacementLocationsEquiv hδ hb).symm g.val)
-    rw [Equiv.apply_symm_apply] at hpart
-    exact (congrArg Finset.card hpart).trans_le (harity _)
-  · exact w.participationCount_replacement_le hδ hb hlifetime
 
 omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
 /-- Reading an original circuit as its effect circuit keeps the bound
@@ -323,7 +280,13 @@ abbrev HasSampledPureNetwork (C : DistributedConstruction P X d V)
           ∃ g : C.circuit.nonprivateLocations,
             j ∈ C.circuit.participants g ∧ l ∈ C.circuit.participants g)
 
-private theorem HasSampledOperatorNetwork.toPure
+/-- **Remark 5.3.** If the physical density of the construction lies within `η` in trace norm
+of the pure state of a unit vector `Ω`, every sampled operator network within `ε` of that
+density approximates the pure state within `ε + η`, and the retained norm is at least `1 - η`.
+The density is not renormalized, and the network need be neither positive nor Hermitian.
+Source: polynomial-PEPS Remark 5.3 (`rem:compression-retained-norm`), `04-compression.tex`,
+lines 602–611. -/
+theorem HasSampledOperatorNetwork.toPure
     {C : DistributedConstruction P X d V} {ε η dimBound : ℝ} {degBound : ℕ}
     (h : C.HasSampledOperatorNetwork ε dimBound degBound)
     (Ω : EuclideanSpace ℂ ((j : P) → Fin (d j))) (hΩ : ‖Ω‖ = 1)
@@ -365,7 +328,7 @@ common-original-gate link locality.
 Source: polynomial-PEPS Theorem 5.2 (`thm:compression`), `04-compression.tex`, lines
 137–175, 199–208 and 565–600; one-dimensional note, Part II, `thm:B`,
 `part2b_mps_protocol.tex:594–614`. -/
-theorem uniform_sampled_network_of_sum_le_of_arity_lifetime
+theorem uniform_sampled_network_of_sum_le
     (a b n d r u s : ℕ) (hab : a ≤ b) (C_N C_D C_K C_S : ℝ)
     (hN₀ : ∀ L, ((C₀ L).circuit.nonprivateCount : ℝ) ≤ C_N * size L ^ n)
     (hphysical₀ : ∀ L j, (physicalDim L j : ℝ) ≤ C_D * size L ^ d)
@@ -388,14 +351,13 @@ theorem uniform_sampled_network_of_sum_le_of_arity_lifetime
     exact hlifetime₀ L j
   have hfamily :=
     GateMapConstruction.uniform_approximate_sampled_network_of_sum_le size hsize P X physicalDim
-      V (fun L ↦ (C₀ L).toGateMapConstruction) b n d C_N C_D
+      V (fun L ↦ (C₀ L).toGateMapConstruction) a b n d hab C_N C_D
       (fun L ↦ by
         change ((C₀ L).circuit.toEffectCircuit.numGates : ℝ) ≤ _
         rw [OriginalCircuit.numGates_toEffectCircuit]
         exact hN₀ L)
       hphysical₀
-      (fun L g ↦ ((C₀ L).circuit.card_participants_toEffectCircuit_le_of_arity (harity₀ L)
-        g).trans hab)
+      (fun L ↦ (C₀ L).circuit.card_participants_toEffectCircuit_le_of_arity (harity₀ L))
       hlifetime
       r C_K C_S u s p
       (fun L ↦ by
@@ -411,83 +373,17 @@ theorem uniform_sampled_network_of_sum_le_of_arity_lifetime
             (PartyCircuit.forallGate_card_ne_one_mapGates _)⟩)
       hC hα
   intro L
-  obtain ⟨lists, B, hB, hb, happrox, T, herror, hdim, _hinc, hlocal⟩ := hfamily L
+  obtain ⟨lists, B, hB, hb, happrox, T, herror, hdim, hinc, hlocal⟩ := hfamily L
   rw [physicalDensity_toGateMapConstruction] at herror
-  refine ⟨_, _, _, _, _, _, _, _, _, _, T, herror, hdim, ?_, ?_⟩
-  · intro j
-    apply OriginalCircuit.card_incidentPhysicalFirstDensityLinks_le_of_arity_lifetime
-      (arity := a) (lifetime := b)
-    · intro g
-      rw [EffectCircuit.participants_rescaledOriginal, EffectCircuit.participants_reexpand]
-      exact (C₀ L).circuit.card_participants_toEffectCircuit_le_of_arity (harity₀ L) _
-    · intro j
-      rw [EffectCircuit.participation_rescaledOriginal, PartyCircuit.natCard_participants_mem,
-        EffectCircuit.participationCount_reexpand]
-      exact hlifetime L j
-  · intro e j l hj hl
-    obtain ⟨g, hjg, hlg⟩ := hlocal e j l hj hl
-    change (C₀ L).circuit.toEffectCircuit.gateLocations at g
-    change j ∈ (C₀ L).circuit.toEffectCircuit.participants g at hjg
-    change l ∈ (C₀ L).circuit.toEffectCircuit.participants g at hlg
-    refine ⟨(C₀ L).circuit.toEffectCircuitLocationsEquiv.symm g, ?_⟩
-    rw [← OriginalCircuit.participants_toEffectCircuitLocationsEquiv, Equiv.apply_symm_apply]
-    exact ⟨hjg, hlg⟩
-
-/-- **Theorem 5.2 without messages, from coefficient-sum bounds (equal arity and lifetime).**
-Specializes `uniform_sampled_network_of_sum_le_of_arity_lifetime` to `a = b`.
-Source: polynomial-PEPS Theorem 5.2 (`thm:compression`), `04-compression.tex`, lines
-137–175, 199–208 and 565–588. -/
-theorem uniform_sampled_network_of_sum_le
-    (b n d r u s : ℕ) (C_N C_D C_K C_S : ℝ)
-    (hN₀ : ∀ L, ((C₀ L).circuit.nonprivateCount : ℝ) ≤ C_N * size L ^ n)
-    (hphysical₀ : ∀ L j, (physicalDim L j : ℝ) ≤ C_D * size L ^ d)
-    (harity₀ : ∀ L g, ((C₀ L).circuit.participants g).card ≤ b)
-    (hlifetime₀ : ∀ L j, (C₀ L).circuit.participation j ≤ b)
-    (hmonomial₀ : ∀ L, ∃ K : ℕ, (C₀ L).circuit.IsMonomialBounded K ∧
-      (K : ℝ) ≤ C_K * size L ^ u)
-    (hexpansion₀ : ∀ L, (C₀ L).circuit.IsExpansionBounded r (C_S * size L ^ s))
-    (p : ℝ) {C_p : ℝ} {α : ℕ}
-    (hC : sumCompressionPrefactor r b C_N C_D C_K C_S ≤ C_p)
-    (hα : sampledNetworkExponent r b n d u s p ≤ α) :
-    ∀ L, (C₀ L).HasSampledOperatorNetwork (size L ^ (-p)) (C_p * size L ^ α)
-      (2 * b * (b - 1)) :=
-  uniform_sampled_network_of_sum_le_of_arity_lifetime size hsize P X physicalDim V C₀
-    b b n d r u s le_rfl C_N C_D C_K C_S hN₀ hphysical₀ harity₀ hlifetime₀
-    hmonomial₀ hexpansion₀ p hC hα
-
-/-- **Theorem 5.2 without messages, with explicit constants.** Under the hypotheses of
-`exists_uniform_sampled_network`, every member of the family admits a literal operator tensor
-network within `size L ^ (-p)` of its physical density, whose link alphabets are at most
-`C_p * size L ^ α` for every `C_p ≥ compressionPrefactor r b C_N C_D C_K C_C` and every
-`α ≥ compressionExponent r b n d u v p`. The incidence and link-locality bounds are those of
-the compression theorem.
-Source: polynomial-PEPS Theorem 5.2 (`thm:compression`), `04-compression.tex`, lines
-137–175 and 565–588. -/
-theorem uniform_sampled_network_of_le
-    (b n d r u v : ℕ) (C_N C_D C_K C_C : ℝ)
-    (hN₀ : ∀ L, ((C₀ L).circuit.nonprivateCount : ℝ) ≤ C_N * size L ^ n)
-    (hphysical₀ : ∀ L j, (physicalDim L j : ℝ) ≤ C_D * size L ^ d)
-    (harity₀ : ∀ L g, ((C₀ L).circuit.participants g).card ≤ b)
-    (hlifetime₀ : ∀ L j, (C₀ L).circuit.participation j ≤ b)
-    (hmonomial₀ : ∀ L, ∃ K : ℕ, (C₀ L).circuit.IsMonomialBounded K ∧
-      (K : ℝ) ≤ C_K * size L ^ u)
-    (htermwise₀ : ∀ L, (C₀ L).circuit.IsTermwiseBounded r (C_C * size L ^ v))
-    (p : ℝ) {C_p : ℝ} {α : ℕ}
-    (hC : compressionPrefactor r b C_N C_D C_K C_C ≤ C_p)
-    (hα : compressionExponent r b n d u v p ≤ α) :
-    ∀ L, (C₀ L).HasSampledOperatorNetwork (size L ^ (-p)) (C_p * size L ^ α)
-      (2 * b * (b - 1)) :=
-  uniform_sampled_network_of_sum_le size hsize P X physicalDim V C₀ b n d r u (u + v) C_N C_D
-    C_K (max C_K 0 * max C_C 0) hN₀ hphysical₀ harity₀ hlifetime₀ hmonomial₀
-    (fun L ↦ by
-      obtain ⟨K, hK, hKb⟩ := hmonomial₀ L
-      have hL0 : 0 ≤ size L := by linarith [hsize L]
-      exact (C₀ L).circuit.isExpansionBounded_of_termwise_power_bounds (size L) (max C_K 0)
-        (max C_C 0) u v hL0 (le_max_right _ _) hK
-        (EffectCircuit.IsTermwiseBounded.mono_coefficient (htermwise₀ L)
-          (mul_pow_le_max_zero_mul_pow C_C hL0 v))
-        (hKb.trans (mul_pow_le_max_zero_mul_pow C_K hL0 u)))
-    p (by rwa [compressionPrefactor_eq_sumCompressionPrefactor] at hC) hα
+  refine ⟨_, _, _, _, _, _, _, _, _, _, T, herror, hdim, hinc, ?_⟩
+  intro e j l hj hl
+  obtain ⟨g, hjg, hlg⟩ := hlocal e j l hj hl
+  change (C₀ L).circuit.toEffectCircuit.gateLocations at g
+  change j ∈ (C₀ L).circuit.toEffectCircuit.participants g at hjg
+  change l ∈ (C₀ L).circuit.toEffectCircuit.participants g at hlg
+  refine ⟨(C₀ L).circuit.toEffectCircuitLocationsEquiv.symm g, ?_⟩
+  rw [← OriginalCircuit.participants_toEffectCircuitLocationsEquiv, Equiv.apply_symm_apply]
+  exact ⟨hjg, hlg⟩
 
 /-- **Theorem 5.2 without messages, for distributed constructions.** Consider a
 family of distributed constructions, indexed by `ι` with sizes `size L ≥ 2`, whose nonprivate
@@ -502,8 +398,8 @@ density `ρ`. Its link alphabets are uniformly polynomial, each party meets at m
 `2 b (b - 1)` links, and each link joins two parties of a common original nonprivate gate.
 
 The actual expansions are exact, so they serve at every inverse-power accuracy. The constants
-are `compressionPrefactor r b C_N C_D C_K C_C` and `compressionExponent r b n d u v p`, as in
-`uniform_sampled_network_of_le`.
+are those of `uniform_sampled_network_of_sum_le` at the coefficient-sum bound obtained by
+multiplying the monomial count by the termwise bound.
 Source: polynomial-PEPS Theorem 5.2 (`thm:compression`), `04-compression.tex`, lines
 137–175. -/
 theorem exists_uniform_sampled_network
@@ -518,66 +414,20 @@ theorem exists_uniform_sampled_network
     (p : ℝ) (hp : 0 < p) :
     ∃ (C_p : ℝ) (α : ℕ), 0 ≤ C_p ∧ 0 < α ∧ ∀ L,
       (C₀ L).HasSampledOperatorNetwork (size L ^ (-p)) (C_p * size L ^ α) (2 * b * (b - 1)) :=
-  ⟨compressionPrefactor r b C_N C_D C_K C_C, compressionExponent r b n d u v p,
-    (compressionPrefactor_pos r b C_N C_D C_K C_C).le, compressionExponent_pos r b n d u v hp,
-    uniform_sampled_network_of_le size hsize P X physicalDim V C₀ b n d r u v C_N C_D C_K C_C hN₀
-      hphysical₀ harity₀ hlifetime₀ hmonomial₀ htermwise₀ p le_rfl le_rfl⟩
-
-/-- **Remark 5.3 for a family of distributed constructions.** Under the hypotheses of the
-compression theorem, suppose that the actual physical density `ρ_L` of every member lies within
-`η_L` in trace norm of the pure state of a unit vector `Ω_L`. Then for every `p > 0` there are
-constants, chosen before the family member, such that every member admits a literal operator
-tensor network `σ_L` with the resource bounds of the compression theorem and
-`‖σ_L - |Ω_L⟩⟨Ω_L|‖₁ ≤ size L ^ (-p) + η_L`, while the retained norm satisfies
-`1 - η_L ≤ Re Tr ρ_L ≤ 1`. The density `ρ_L` is not renormalized, and `σ_L` need be neither
-positive nor Hermitian. No bound on private dimensions or Schmidt ranks is assumed.
-Source: polynomial-PEPS Remark 5.3 (`rem:compression-retained-norm`), `04-compression.tex`,
-lines 602–611, with Theorem 5.2, lines 137–175. -/
-theorem exists_uniform_sampled_network_sub_pure_le
-    (b n d r u v : ℕ) (C_N C_D C_K C_C : ℝ)
-    (hN₀ : ∀ L, ((C₀ L).circuit.nonprivateCount : ℝ) ≤ C_N * size L ^ n)
-    (hphysical₀ : ∀ L j, (physicalDim L j : ℝ) ≤ C_D * size L ^ d)
-    (harity₀ : ∀ L g, ((C₀ L).circuit.participants g).card ≤ b)
-    (hlifetime₀ : ∀ L j, (C₀ L).circuit.participation j ≤ b)
-    (hmonomial₀ : ∀ L, ∃ K : ℕ, (C₀ L).circuit.IsMonomialBounded K ∧
-      (K : ℝ) ≤ C_K * size L ^ u)
-    (htermwise₀ : ∀ L, (C₀ L).circuit.IsTermwiseBounded r (C_C * size L ^ v))
-    (Ω : ∀ L, EuclideanSpace ℂ ((j : P L) → Fin (physicalDim L j)))
-    (hΩ : ∀ L, ‖Ω L‖ = 1) (η : ι → ℝ)
-    (hpure : ∀ L, Matrix.traceNorm
-      ((C₀ L).physicalDensity - Matrix.euclideanOuterProduct (Ω L) (Ω L)) ≤ η L)
-    (p : ℝ) (hp : 0 < p) :
-    ∃ (C_p : ℝ) (α : ℕ), 0 ≤ C_p ∧ 0 < α ∧ ∀ L,
-      (C₀ L).HasSampledPureNetwork (Ω L) (size L ^ (-p)) (η L)
-        (C_p * size L ^ α) (2 * b * (b - 1)) := by
-  obtain ⟨C_p, α, hC, hα, hfamily⟩ := exists_uniform_sampled_network size hsize P X physicalDim V C₀
-    b n d r u v C_N C_D C_K C_C hN₀ hphysical₀ harity₀ hlifetime₀ hmonomial₀ htermwise₀ p hp
-  exact ⟨C_p, α, hC, hα, fun L ↦ (hfamily L).toPure (Ω L) (hΩ L) (hpure L)⟩
-
-/-- Uniform compression with separate participant and lifetime bounds, from an absolute
-coefficient-sum bound at every nonprivate gate.
-The larger bound `b` is used for sampling; the same actual sampled network
-has incidence at most `2 * b * (a - 1)`. No numerical degree is supplied as a premise.
-Source: polynomial-PEPS Theorem 5.2, `04-compression.tex:137–175,565–600`;
-one-dimensional note, Part II, `thm:B`, `part2b_mps_protocol.tex:594–614`. -/
-theorem exists_uniform_sampled_network_of_arity_lifetime
-    (a b n d r u s : ℕ) (hab : a ≤ b) (C_N C_D C_K C_S : ℝ)
-    (hN₀ : ∀ L, ((C₀ L).circuit.nonprivateCount : ℝ) ≤ C_N * size L ^ n)
-    (hphysical₀ : ∀ L j, (physicalDim L j : ℝ) ≤ C_D * size L ^ d)
-    (harity₀ : ∀ L g, ((C₀ L).circuit.participants g).card ≤ a)
-    (hlifetime₀ : ∀ L j, (C₀ L).circuit.participation j ≤ b)
-    (hmonomial₀ : ∀ L, ∃ K : ℕ, (C₀ L).circuit.IsMonomialBounded K ∧
-      (K : ℝ) ≤ C_K * size L ^ u)
-    (hexpansion₀ : ∀ L, (C₀ L).circuit.IsExpansionBounded r (C_S * size L ^ s))
-    (p : ℝ) (hp : 0 < p) :
-    ∃ (C_p : ℝ) (α : ℕ), 0 ≤ C_p ∧ 0 < α ∧ ∀ L,
-      (C₀ L).HasSampledOperatorNetwork (size L ^ (-p)) (C_p * size L ^ α) (2 * b * (a - 1)) :=
-  ⟨sumCompressionPrefactor r b C_N C_D C_K C_S, sampledNetworkExponent r b n d u s p,
-    by rw [sumCompressionPrefactor]; exact (sampledNetworkPrefactor_pos _ _ _ _ _ _).le,
+  ⟨sumCompressionPrefactor r b C_N C_D C_K (max C_K 0 * max C_C 0),
+    sampledNetworkExponent r b n d u (u + v) p, (sampledNetworkPrefactor_pos _ _ _ _ _ _).le,
     sampledNetworkExponent_pos _ _ _ _ _ _ hp,
-    uniform_sampled_network_of_sum_le_of_arity_lifetime size hsize P X physicalDim V C₀
-      a b n d r u s hab C_N C_D C_K C_S hN₀ hphysical₀ harity₀ hlifetime₀
-      hmonomial₀ hexpansion₀ p le_rfl le_rfl⟩
+    uniform_sampled_network_of_sum_le size hsize P X physicalDim V C₀ b b n d r u (u + v) le_rfl
+      C_N C_D C_K (max C_K 0 * max C_C 0) hN₀ hphysical₀ harity₀ hlifetime₀ hmonomial₀
+      (fun L ↦ by
+        obtain ⟨K, hK, hKb⟩ := hmonomial₀ L
+        have hL0 : 0 ≤ size L := by linarith [hsize L]
+        exact (C₀ L).circuit.isExpansionBounded_of_termwise_power_bounds (size L) (max C_K 0)
+          (max C_C 0) u v hL0 (le_max_right _ _) hK
+          (EffectCircuit.IsTermwiseBounded.mono_coefficient (htermwise₀ L)
+            (mul_pow_le_max_zero_mul_pow C_C hL0 v))
+          (hKb.trans (mul_pow_le_max_zero_mul_pow C_K hL0 u)))
+      p le_rfl le_rfl⟩
 
 /-- The same sampled network approximates a nearby pure state, retaining the
 actual separate participant and lifetime incidence bound.
@@ -600,11 +450,11 @@ theorem exists_uniform_sampled_network_sub_pure_le_of_arity_lifetime
     ∃ (C_p : ℝ) (α : ℕ), 0 ≤ C_p ∧ 0 < α ∧ ∀ L,
       (C₀ L).HasSampledPureNetwork (Ω L) (size L ^ (-p)) (η L)
         (C_p * size L ^ α) (2 * b * (a - 1)) := by
-  obtain ⟨C_p, α, hC, hα, hfamily⟩ :=
-    exists_uniform_sampled_network_of_arity_lifetime size hsize P X physicalDim V C₀
-      a b n d r u s hab C_N C_D C_K C_S hN₀ hphysical₀ harity₀ hlifetime₀
-      hmonomial₀ hexpansion₀ p hp
-  exact ⟨C_p, α, hC, hα, fun L ↦ (hfamily L).toPure (Ω L) (hΩ L) (hpure L)⟩
+  exact ⟨sumCompressionPrefactor r b C_N C_D C_K C_S, sampledNetworkExponent r b n d u s p,
+    (sampledNetworkPrefactor_pos _ _ _ _ _ _).le, sampledNetworkExponent_pos _ _ _ _ _ _ hp,
+    fun L ↦ (uniform_sampled_network_of_sum_le size hsize P X physicalDim V C₀
+      a b n d r u s hab C_N C_D C_K C_S hN₀ hphysical₀ harity₀ hlifetime₀ hmonomial₀
+      hexpansion₀ p le_rfl le_rfl L).toPure (Ω L) (hΩ L) (hpure L)⟩
 
 end UniformCompression
 
@@ -652,7 +502,7 @@ theorem exists_uniform_message_sampled_network
               lists (C₀ L).gateMaps)
     (p : ℝ) (hp : 0 < p) :
     ∃ (r : ℕ) (C_p : ℝ) (α : ℕ), 0 ≤ C_p ∧ 0 < α ∧ ∀ L,
-      (C₀ L).HasReexpandedSampledNetwork (size L) (hsize L) b n d C_N C_D (hN₀ L) r p C_p α := by
+      (C₀ L).HasReexpandedSampledNetwork (size L) (hsize L) b b n d C_N C_D (hN₀ L) r p C_p α := by
   classical
   have hExpandedAvailability : ∀ q : ℕ, ∃ (r : ℕ) (C_K C_C : ℝ) (u v : ℕ), ∀ L,
         ∃ (lists : (C₀ L).circuit.GateLists) (K : ℕ),
@@ -710,43 +560,8 @@ theorem exists_uniform_message_sampled_network
         _ = _ := by dsimp [C, D, Ccoeff]; rw [mul_pow, pow_add, pow_add, pow_mul]; ring
     exact ⟨expanded, K', hterm.mono_coefficient hcoeffPower, hcount,
       hceilPower, w.isGateApproximation_expandMessageGateLists lists (C₀ L).gateMaps happrox⟩
-  exact exists_uniform_approximate_sampled_network size hsize P X physicalDim V C₀ b n d C_N C_D
-    hN₀ hphysical₀ harity₀ hlifetime₀ hExpandedAvailability p hp
-
-/-- Exact original message-containing expansions yield uniform literal operator
-networks for the original physical density. The resource constants and the
-original exact expansions are fixed independently of the requested accuracy.
-Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 32–43,
-137–175 and 565–588. -/
-theorem exists_uniform_exact_message_sampled_network
-    (r₀ m₀ : ℕ) (C_K C_C C_M : ℝ) (u v z : ℕ)
-    (hExactMessageExpansion : ∀ L,
-      ∃ (lists : (C₀ L).circuit.MessageGateLists) (K : ℕ),
-        (C₀ L).circuit.IsMessageResourceBounded r₀ m₀ K
-          (C_M * (size L) ^ z) (C_C * (size L) ^ v) lists ∧
-        (K : ℝ) ≤ C_K * (size L) ^ u ∧
-        (C₀ L).circuit.IsMessageGateApproximation 0 lists (C₀ L).gateMaps)
-    (p : ℝ) (hp : 0 < p) :
-    ∃ (r : ℕ) (C_p : ℝ) (α : ℕ), 0 ≤ C_p ∧ 0 < α ∧ ∀ L,
-      (C₀ L).HasReexpandedSampledNetwork (size L) (hsize L) b n d C_N C_D (hN₀ L) r p C_p α := by
-  classical
-  have hAvailability : ∀ q : ℕ,
-      ∃ (r m : ℕ) (C_K C_C C_M : ℝ) (u v z : ℕ), ∀ L,
-          ∃ (lists : (C₀ L).circuit.MessageGateLists) (K : ℕ),
-            (C₀ L).circuit.IsMessageResourceBounded r m K
-              (C_M * (size L) ^ z) (C_C * (size L) ^ v) lists ∧
-            (K : ℝ) ≤ C_K * (size L) ^ u ∧
-            (C₀ L).circuit.IsMessageGateApproximation ((size L) ^ q)⁻¹
-              lists (C₀ L).gateMaps := by
-    intro q
-    refine ⟨r₀, m₀, C_K, C_C, C_M, u, v, z, ?_⟩
-    intro L
-    obtain ⟨lists, K, hresources, hK, hExact⟩ := hExactMessageExpansion L
-    have hL0 : 0 ≤ (size L) := (by norm_num : (0 : ℝ) ≤ 2).trans (hsize L)
-    exact ⟨lists, K, hresources, hK,
-      hExact.mono (inv_nonneg.mpr (pow_nonneg hL0 q))⟩
-  exact exists_uniform_message_sampled_network size hsize P X physicalDim V C₀ b n d C_N C_D
-    hN₀ hphysical₀ harity₀ hlifetime₀ hAvailability p hp
+  exact exists_uniform_approximate_sampled_network size hsize P X physicalDim V C₀ b b n d le_rfl
+    C_N C_D    hN₀ hphysical₀ harity₀ hlifetime₀ hExpandedAvailability p hp
 
 end QuantumCircuit.Party.GateMapConstruction
 

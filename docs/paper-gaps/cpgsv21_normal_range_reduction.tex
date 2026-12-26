@@ -19,18 +19,7 @@
 
 Section~IV.C of Cirac--P\'erez-Garc\'ia--Schuch--Verstraete proves a
 range-reduction result for normal matrix product states
-\cite{Cirac2021Matrix}.\footnote{For traceability, this note corresponds to
-\href{https://github.com/LionSR/TNLean/issues/1042}{issue \#1042}. The principal
-range-reduction comparison is recorded in
-\href{https://github.com/LionSR/TNLean/issues/588}{issue \#588}; the
-periodic-boundary comparison is recorded in
-\href{https://github.com/LionSR/TNLean/issues/2368}{issue \#2368}; its current
-coordinate form was tracked by
-\href{https://github.com/LionSR/TNLean/issues/2405}{issue \#2405}, now closed
-after the length-$L_0$ trace-probe step isolated in
-\href{https://github.com/LionSR/TNLean/issues/2929}{issue \#2929}; and the
-parent-Hamiltonian consequences are recorded in
-\href{https://github.com/LionSR/TNLean/issues/460}{issue \#460}.}
+\cite{Cirac2021Matrix}.
 
 Let $A$ be a normal MPS tensor, and let $L_0>0$ be an injectivity length for
 $A$: blocking $L_0$ consecutive sites gives an injective tensor. For a
@@ -72,12 +61,8 @@ periodic-boundary closure-property sentence, and
 For a ring of length $N$ and interaction range $L$, write
 $\mathcal G_{N,L}(A)$ for the periodic-boundary ground space, and write
 $\Omega_N(A)$ for the periodic MPS vector. The formal theorem assumes that
-$A$ is normal and injective after blocking $L_0>0$ sites, with
+$A$ is injective after blocking $L_0>0$ sites, with
 \begin{align}
-    2 &\leq N,
-    \label{eq:cpgsv21_normal_range_reduction_ring_lower_bound}\\
-    L_0+1 &\leq N,
-    \label{eq:cpgsv21_normal_range_reduction_source_endpoint}\\
     L_0 &< L\leq N.
     \label{eq:cpgsv21_normal_range_reduction_interaction_range}
 \end{align}
@@ -87,26 +72,17 @@ It proves
         &= \mathbb C\,\Omega_N(A).
     \label{eq:cpgsv21_normal_range_reduction_periodic_ground_space}
 \end{align}
-Thus the formal statement retains the source endpoint $L_0+1\leq N$. The
-difficult inclusion in
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_periodic_ground_space} combines a
-complementary-word argument for $L_0+1<N$ with a full-ring cyclic change of cut
-for $N=L_0+1$.\footnote{Formal locations:
-\path{TNLean/MPS/Tensor/GroundSpace/UniqueGroundState.lean}:738 for
-\leanid{MPSTensor.chainGroundSpace_le_mpvSubmodule_of_normal_range_reduction},
-and
-\path{TNLean/MPS/Tensor/GroundSpace/UniqueGroundState.lean}:776 for
-\leanid{MPSTensor.chainGroundSpace_eq_mpvSubmodule_normal}. The formal
-hypotheses are named \leanid{Kraus.IsNormal A} and
-\leanid{Kraus.IsNBlkInjective A L0}, together with
-\path{0 < L0}, \path{2 <= N}, \path{L0 + 1 <= N}, and
-\path{L0 < L <= N}.}
+Thus the formal statement retains the source endpoint $L_0+1\leq N$.\footnote{Formal
+locations:
+\leanid{MPSTensor.chainGroundSpace_le_mpvSubmodule_of_normal_range_reduction}
+and \leanid{MPSTensor.chainGroundSpace_eq_mpvSubmodule_normal} in
+\path{TNLean/MPS/Tensor/GroundSpace/UniqueGroundState.lean}.}
 
-The blueprint records the closure-property step in
-\path{blueprint/src/chapter/ch13_parent_hamiltonian_normal_closing_reverse.tex}
-under the label \path{thm:normal_range_reduction_containment}. Its proof sketch
-separates the open-chain iteration from the periodic-boundary comparison, as
-does the source argument \cite{Cirac2021Matrix}.
+The blueprint records the argument in
+\path{blueprint/src/chapter/ch13_parent_hamiltonian_periodic_closing.tex}
+under the label \path{thm:chain_ground_space_eq_mpv_normal}. It separates the
+open-chain iteration from the comparison of cuts, as does the source argument
+\cite{Cirac2021Matrix}.
 
 The first formal mismatch concerns the proof through the middle region. The
 available intersection theorem applies to a tensor that is already injective
@@ -114,11 +90,9 @@ at one site. Its proof writes the identity as a linear combination of the
 one-site matrices $A_j$ and iterates the resulting single-letter intersection
 property through contiguous windows.\footnote{Formal locations:
 \path{TNLean/MPS/Tensor/GroundSpace/IntersectionProperty.lean}:343 for
-\leanid{MPSTensor.groundSpace_intersection},
+\leanid{MPSTensor.groundSpace_intersection} and
 \path{TNLean/MPS/Tensor/Words/OneSidedInverse.lean}:67 for
-\leanid{Kraus.decompositionMap hA 1}, and
-\path{TNLean/MPS/Tensor/GroundSpace/CyclicWindow.lean}:220--257 for the
-contiguous iteration.}
+\leanid{Kraus.decompositionMap hA 1}.}
 For a normal tensor with injectivity length $L_0$, the available inverse acts
 on words of length $L_0$, not on individual letters. This does not contradict
 the source; it shows that the diagrammatic region-by-region proof is not a
@@ -131,223 +105,66 @@ chain belongs to its full MPS ground space. Cyclic-window monotonicity derives
 this conclusion from the cyclic length-$L$ constraints. This formalizes the
 iterated open-boundary argument without using the single-site intersection
 lemma.\footnote{Formal locations:
-\path{TNLean/MPS/Tensor/GroundSpace/UniqueGroundState.lean}:107 for
+\path{TNLean/MPS/Tensor/GroundSpace/RingBoundaryCommutation.lean} for
 \leanid{MPSTensor.contiguous_mem_groundSpace_of_isNBlkInjective}, and
-\path{TNLean/MPS/Tensor/GroundSpace/UniqueGroundState.lean}:169 for
+\path{TNLean/MPS/Tensor/GroundSpace/RingBoundaryCommutation.lean} for
 \leanid{MPSTensor.chainGroundSpace_le_groundSpace_of_isNBlkInjective}.}
 
-\section{The boundary block-window identity}
+\section{Closing the ring}
+\label{sec:cpgsv21_normal_range_reduction_closing}
 
 For a word $\omega$, let $A^\omega$ denote the ordered product of its tensor
-matrices. After open-boundary range reduction, a periodic-boundary ground
-state has a trace-form representation with a matrix $X$. The boundary
-comparison must provide, for every word $\alpha$ of length $L_0$ and every
-nonempty complementary word $\nu$, a matrix $Y_\nu$ satisfying
-\begin{align}
-    XA^\alpha A^\nu
-        &= A^\alpha Y_\nu.
-    \label{eq:cpgsv21_normal_range_reduction_block_window_matrix_identity}
-\end{align}
-The block-injective commutation lemma then gives
-\begin{align}
-    XA^k
-        &= A^kX
-        \qquad\text{for every physical letter $k$}.
-    \label{eq:cpgsv21_normal_range_reduction_one_site_commutation}
-\end{align}
-Block injectivity finally forces $X$ to be scalar, so the state belongs to
-$\mathbb C\,\Omega_N(A)$.
-
-Define the length-$N$ trace-form vector $\Gamma_N(X)$ by
+matrices, and define the length-$N$ trace-form vector $\Gamma_N(X)$ by
 \begin{align}
     \Gamma_N(X)_\omega
         &= \tr(A^\omega X).
     \label{eq:cpgsv21_normal_range_reduction_trace_form_vector}
 \end{align}
-Membership of $\Gamma_N(X)$ in the open-chain space does not imply membership
-in the periodic-boundary ground space. For a boundary-crossing window, the
-restricted coefficients have the form
+The periodic constraints are invariant under translation. After open-boundary
+range reduction, a periodic ground state $\psi$ therefore has a boundary matrix
+at every cyclic cut: there are matrices $Y_i$, $i\in\mathbb Z/N\mathbb Z$, such
+that $\Gamma_N(Y_i)$ is the state $\psi$ translated by $i$ sites, and
+$\psi=\Gamma_N(Y_0)$. Translating by $N-1$ further sites moves one letter through
+the cut. By cyclicity of the trace,
 \begin{align}
-    \tr\!\left(A^{\omega_{\mathrm{tail}}}X
-        A^{\omega_{\mathrm{head}}}A^\rho\right).
-    \label{eq:cpgsv21_normal_range_reduction_boundary_crossing_coefficient}
+    \Gamma_{N-1}(Y_iA^j)
+        &= \Gamma_{N-1}(A^jY_{i+N-1})
+        \qquad\text{for every cut $i$ and every physical letter $j$}.
+    \label{eq:cpgsv21_normal_range_reduction_change_of_cut}
 \end{align}
-Membership in the length-$L$ local ground space instead requires matrices
-$Y_\rho$, depending only on labels outside the window, such that these
-coefficients equal
+Block injectivity persists at every length at least $L_0$, and $N-1\geq L_0$.
+Hence $\Gamma_{N-1}$ is injective and
 \begin{align}
-    \tr\!\left(A^{\omega_{\mathrm{tail}}}
-        A^{\omega_{\mathrm{head}}}Y_\rho\right).
-    \label{eq:cpgsv21_normal_range_reduction_local_ground_space_coefficient}
+    Y_iA^j
+        &= A^jY_{i+N-1}.
+    \label{eq:cpgsv21_normal_range_reduction_cyclic_cut_step}
 \end{align}
-The periodic closure-property comparison moves $X$ through the
-boundary-crossing word and supplies this equality.
+Iterating Eq.~\ref{eq:cpgsv21_normal_range_reduction_cyclic_cut_step} along a
+word of length $N$ returns to the starting cut, because $N(N-1)\equiv0$ modulo
+$N$. Hence $Y_0$ commutes with every word of length $N$. These words span the
+full matrix algebra, so $Y_0$ is scalar and $\psi\in\mathbb C\,\Omega_N(A)$.
+This includes the minimal ring $N=L_0+1$.\footnote{Formal locations:
+\leanid{MPSTensor.groundSpaceMap_mul_eq_of_cyclicTranslate_groundSpaceMap_eq} and
+\leanid{MPSTensor.boundary_commutes_evalWord_of_cyclic_intertwining} in
+\path{TNLean/MPS/Tensor/GroundSpace/RingBoundaryCommutation.lean}, and
+\leanid{MPSTensor.chainGroundSpace_le_mpvSubmodule_of_normal_range_reduction} in
+\path{TNLean/MPS/Tensor/GroundSpace/UniqueGroundState.lean}.}
 
-In the coordinate proof, $\mu$ is the nonempty word outside the two cyclic
-windows, and $\eta$ is the letter on the remaining outside sites. This realizes
-the closure-property statement in Section~IV.C, lines~2078--2079, of
-Ref.~\cite{Cirac2021Matrix}. Choose boundary-restriction matrices $W_\eta$ and
-$V_\eta$ for the two boundary-crossing restrictions. The one-sided
-boundary-product lemma gives
-\begin{align}
-    W_\eta A^j
-        &= A^\mu A^jX,
-    \label{eq:cpgsv21_normal_range_reduction_left_boundary_product}\\
-    XA^jA^\mu
-        &= A^jV_\eta
-        \qquad\text{for every physical letter $j$}.
-    \label{eq:cpgsv21_normal_range_reduction_right_boundary_product}
-\end{align}
-Here $W_\eta$ corresponds to the restriction beginning at the last site, and
-$V_\eta$ corresponds to the second boundary-crossing restriction.\footnote{
-Formal locations:
-\path{TNLean/MPS/Tensor/GroundSpace/BoundaryClosingStripping.lean} for
-\leanid{MPSTensor.closure_property_boundary_restrictions_eq_of_groundSpaceMap},
-and
-\path{TNLean/MPS/Tensor/GroundSpace/BoundaryClosing.lean} for
-\leanid{MPSTensor.closure_property_boundary_one_sided_products_of_groundSpaceMap}.}
-The block-injective commutation lemma applied to this local comparison yields
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_one_site_commutation}.\footnote{In
-the proof of
-\leanid{MPSTensor.closure_property_boundary_restrictions_eq_of_groundSpaceMap},
-the commutation identity follows from
-\leanid{MPSTensor.boundary_matrix_commutes_of_isNBlkInjective_of_block_matEq}.}
-
-For an $N$-site vector $\psi$, let
-$\operatorname{Res}^{\tau}_{i,L}(\psi)$ denote the $L$-site vector whose
-$\sigma$-coordinate is obtained by placing $\sigma$ in the cyclic window of
-length $L$ beginning at $i$ and placing $\tau$ on the remaining sites. Once
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_one_site_commutation} is available,
-the boundary-restriction equality lemma proves
-\begin{align}
-    W_\eta A^j
-        &= V_\eta A^j
-        \qquad\text{for every $\eta$ and $j$}.
-    \label{eq:cpgsv21_normal_range_reduction_boundary_first_letter_products}
-\end{align}
-The first-letter restriction lemma then gives
-\begin{align}
-    \operatorname{Res}^{\tau^+_\eta(\mu)}_{M,L_0+1}(\psi)
-        &=
-    \operatorname{Res}^{\tau^-_\eta(\mu)}_{M+1-L_0,L_0+1}(\psi).
-    \label{eq:cpgsv21_normal_range_reduction_boundary_restriction_equality}
-\end{align}
-Thus Eq.~\ref{eq:cpgsv21_normal_range_reduction_boundary_restriction_equality}
-follows from the one-sided products and the commutation identity; it is not
-the primitive comparison.\footnote{Formal locations:
-\path{TNLean/MPS/Tensor/GroundSpace/BoundaryClosingTraceReconstruction.lean} for
-\leanid{MPSTensor.boundary_restrictions_eq_of_commutes_and_one_sided}, and
-\path{TNLean/MPS/Tensor/GroundSpace/BoundaryClosingStripping.lean} for its use in
-\leanid{MPSTensor.closure_property_boundary_restrictions_eq_of_groundSpaceMap}.}
-
-The block-injective commutation lemma reduces
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_one_site_commutation} to
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_block_window_matrix_identity}.
-\footnote{Formal location:
-\path{TNLean/MPS/Tensor/GroundSpace/BoundaryClosingTraceReconstruction.lean} for
-\leanid{MPSTensor.boundary_matrix_commutes_of_isNBlkInjective_of_block_matEq}.}
-The last cyclic window first yields only
-\begin{align}
-    \tr\!\left(A^jXA^\alpha A^\nu\right)
-        &=
-    \tr\!\left(A^jA^\alpha Y_\nu\right).
-    \label{eq:cpgsv21_normal_range_reduction_single_letter_trace_rotation}
-\end{align}
-Single-letter probes do not separate matrices for a general
-$L_0$-block-injective tensor. The same cyclic-window comparison therefore
-establishes, for all length-$L_0$ words $\alpha,\beta$ and every nonempty
-complementary word $\nu$,
-\begin{align}
-    \tr\!\left(A^\beta XA^\alpha A^\nu\right)
-        &=
-    \tr\!\left(A^\beta A^\alpha Y_\nu\right).
-    \label{eq:cpgsv21_normal_range_reduction_block_word_trace_identity}
-\end{align}
-These identities are formalized by
-\leanid{MPSTensor.closure_property_boundary_block_window_trace_evalWord_mul_eq_of_groundSpaceMap}.
-Because the products $A^\beta$ span the full matrix algebra, trace separation
-turns Eq.~\ref{eq:cpgsv21_normal_range_reduction_block_word_trace_identity}
-into
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_block_window_matrix_identity}.
-\footnote{Formal location:
-\path{TNLean/MPS/Tensor/GroundSpace/BoundaryClosingStripping.lean} for
-\leanid{MPSTensor.block_window_matrix_equation_of_trace_evalWord_mul_eq_of_isNBlkInjective}.}
-The source-labelled formal statement is
-\leanid{MPSTensor.closure_property_boundary_block_window_equation_of_groundSpaceMap}.
-
-The same comparison has a coordinate form:
-\begin{align}
-    \tau^{+}_{\eta}(\mu)_i
-        &=
-        \begin{cases}
-            \mu_{i-L_0}, & L_0\leq i<N-1,\\
-            \eta, & \text{otherwise},
-        \end{cases}
-    \label{eq:cpgsv21_normal_range_reduction_positive_boundary_word}\\
-    \tau^{-}_{\eta}(\mu)_i
-        &=
-        \begin{cases}
-            \mu_{i-1}, & 1\leq i<N-L_0,\\
-            \eta, & \text{otherwise}.
-        \end{cases}
-    \label{eq:cpgsv21_normal_range_reduction_negative_boundary_word}
-\end{align}
-The direct comparison of the corresponding restrictions, and the
-left-multiplied comparison obtained from first-letter restrictions, follow
-from Eq.~\ref{eq:cpgsv21_normal_range_reduction_one_site_commutation}.
-
-\section{Resolved endpoint: the minimal ring}
-\label{sec:cpgsv21_normal_range_reduction_minimal_ring}
-
-The source theorem includes $N=L_0+1$ \cite{Cirac2021Matrix}. This case has no
-nonempty complementary word and is proved separately. Write a vector in the
-full-ring ground space as $\Gamma_{L_0+1}(X)$. Moving the cut by $L_0$ sites
-and expressing the translated state as $\Gamma_{L_0+1}(Y)$ gives
-\begin{align}
-    XA^j
-        &= A^jY
-        \qquad\text{for every physical letter $j$}.
-    \label{eq:cpgsv21_normal_range_reduction_full_ring_intertwining}
-\end{align}
-Repeating this comparison around all $L_0+1$ cuts shows that $X$ commutes with
-every full-ring word. Block injectivity persists at length $L_0+1$, so these
-words span the full matrix algebra. Hence $X$ is scalar and
-\begin{align}
-    \mathcal G_{L_0+1,L_0+1}(A)
-        &= \mathbb C\,\Omega_{L_0+1}(A).
-    \label{eq:cpgsv21_normal_range_reduction_minimal_ring_ground_space}
-\end{align}
-This result also removes the extra strict bound from the range-$2L_0$
-corollary. In particular, it covers $L_0=1$ and $N=2$ directly.
-
-The formal proof applies
-\leanid{MPSTensor.full_ring_boundary_intertwines_of_chainGroundSpace} and then
-\leanid{MPSTensor.chainGroundSpace_le_mpvSubmodule_of_isNBlkInjective_full_ring}.
-The public theorems
-\leanid{MPSTensor.chainGroundSpace_le_mpvSubmodule_of_normal_range_reduction},
-\leanid{MPSTensor.chainGroundSpace_eq_mpvSubmodule_normal},
-\leanid{MPSTensor.parentHamiltonian_unique_gs}, and
-\leanid{MPSTensor.parentHamiltonian_unique_gs_injective} now use the
-non-strict source bound.
-
-\subsection{Provenance of the two periodic routes}
+\subsection{Relation to the printed argument}
 \label{sec:cpgsv21_normal_range_reduction_route_provenance}
 
-The minimal-ring argument above is a TNLean reconstruction; the source
-prints no proof of the endpoint $N=L_0+1$. Ref.~\cite{Cirac2021Matrix}
-states the range-$(L_0+1)$ uniqueness theorem after its closure-property
-sentence, which says only that, once the iterated range reaches $2L_0$, one
-may resort to the range-$2L_0$ theorem or apply a similar argument when
-closing the boundaries.\footnote{Source location:
+Ref.~\cite{Cirac2021Matrix} states the range-$(L_0+1)$ uniqueness theorem after
+its closure-property sentence, which says only that, once the iterated range
+reaches $2L_0$, one may resort to the range-$2L_0$ theorem or apply a similar
+argument when closing the boundaries.\footnote{Source location:
 \path{Papers/2011.12127/TN-Review-main.tex}:2078--2079 for the sentence and
 \path{Papers/2011.12127/TN-Review-main.tex}:2087--2090 for the theorem.} The
 printed periodic argument is the uniqueness theorem with translation
 invariance and periodic boundary conditions of
 Ref.~\cite{PerezGarcia2007Matrix}, stated under the hypothesis $N\geq 2L_0$.
 It writes a ground state as $\Gamma_N(X)$, moves the cut past a word of
-length $L_0$ to write the same state as
-$\tr(A^{i_1}\cdots A^{i_{L_0}}\,Y\,A^{i_{L_0+1}}\cdots A^{i_N})$, and uses
-injectivity of the complementary word of length $N-L_0$ to obtain
+length $L_0$, and uses injectivity of the complementary word of length $N-L_0$
+to obtain
 \begin{align}
     XA^{i_1}\cdots A^{i_{L_0}}
         &= A^{i_1}\cdots A^{i_{L_0}}Y.
@@ -359,92 +176,116 @@ commutation.\footnote{Source location:
 \path{Papers/quant-ph_0608197/MPSarchive.tex}:1267--1291, the hypothesis,
 the theorem labelled \path{uniqueGS}, and its proof.} The complementary word
 must have length at least $L_0$, which is the printed hypothesis
-$N\geq 2L_0$. For $L_0\geq 2$ the minimal ring has $N=L_0+1<2L_0$: the
-complement of a length-$L_0$ word is a single site, on which the tensor need
-not be injective, so the printed route does not apply there.
+$N\geq 2L_0$. For the shorter rings $L_0+1\leq N<2L_0$, which exist when
+$L_0\geq2$, the printed derivation does not apply.
 
-The reconstruction reverses the roles of word and complement. On the ring
-of length $L_0+1$, the word moved through the cut is a single letter and the
-complement is a word of length $L_0$, so one move yields only the
-intertwining
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_full_ring_intertwining} between
-two different matrices. To recover a commutation, choose a matrix $Y_i$ at
-every cyclic cut $i\in\mathbb Z/(L_0+1)$, with $\Gamma_{L_0+1}(Y_i)$ the
-state translated by $i$ sites and $Y_0=X$. Translating by $L_0$ sites moves
-one letter through the cut and gives
+The formal argument exchanges the roles of the word and its complement. The
+word moved through the cut is one letter, so its complement has length $N-1$ and
+is injective on every ring with $N\geq L_0+1$. One letter does not determine a
+matrix, so one move yields only the relation
+Eq.~\ref{eq:cpgsv21_normal_range_reduction_cyclic_cut_step} between two
+different matrices, and the commutation is recovered after a full circuit. On
+the short rings this is a TNLean reconstruction; for $N\geq2L_0$ it is an
+alternative to the printed proof.
+
+\section{The clause for projected entangled pair states}
+
+The second part of the same theorem concerns a normal PEPS on the square lattice
+that becomes injective upon blocking $H_0\times V_0$ sites. It asserts that the
+parent Hamiltonian on $(H_0+1)\times V_0$ and $H_0\times(V_0+1)$ sites has a
+unique ground state, without translation invariance. The source displays the
+initial equality in two dimensions and refers to the one-dimensional argument for
+the rest.\footnote{Source location:
+\path{Papers/2011.12127/TN-Review-main.tex}:2080--2095.}
+
+The formal theorems cover both boundary conditions:
+\begin{itemize}
+    \item on the $N_1\times N_2$ torus for $N_1\geq H_0+1$ and
+        $N_2\geq V_0+1$;
+    \item on the open $N_1\times N_2$ lattice for $N_1\geq H_0$ and
+        $N_2\geq V_0$, with one inequality strict.
+\end{itemize}
+In both cases the common ground space is spanned by the PEPS, and the PEPS is not
+zero.\footnote{Formalization:
+\leanid{TNLean.PEPS.IsNormalTorusArcWindowPEPS.ker_hamiltonian_eq_span} in
+\path{TNLean/PEPS/ParentHamiltonian/Normal/TorusUniqueness.lean} and
+\leanid{TNLean.PEPS.regionParentGroundSpace_squareLattice_eq_span} in
+\path{TNLean/PEPS/ParentHamiltonian/Normal/OpenBoundaryUniqueness.lean}.}
+
+Two steps are reconstructions. First, the corner of a rectangle is reached by
+gluing two L-shaped regions whose overlap is a union of two injective rectangles.
+Secondly, the torus is closed one direction at a time. For the rows
+$C_0,\ldots,C_{N-1}$ of a band, let $X_k$ be a boundary coefficient of the ground
+state on the band without $C_k$. The band without $C_k$ and $C_{k+1}$ is injective,
+which relates $X_k$ to $X_{k+1}$. The composed relation between $X_0$ and
+$X_{N-1}$ keeps separate labels on the bonds joining $C_{N-1}$ to $C_0$, and it
+shows that $X_0$ lies in the range of the tensor of $C_0$. This is the condition of
+the whole band. The argument needs no shift of the cut around the ring, unlike the
+one-dimensional proof above.
+
+The following conventions apply.
+\begin{itemize}
+    \item All bond dimensions are positive.
+    \item A regional ground space contracts every bond with both ends in the
+        region, so a rectangle as long as the period contains the bonds that wind
+        around the torus. The source defines the interactions on blocks with open
+        ends. The two readings agree for $N_1\geq H_0+2$ and $N_2\geq V_0+2$. At
+        $N_1=H_0+1$ or $N_2=V_0+1$ the block with open ends has the larger ground
+        space, and there is one interaction for each position of the cut. The
+        theorem is proved for these interactions as well, for $N_1,N_2\geq3$; see
+        below.
+    \item The torus is a simple graph. For periods at least three this is the
+        square lattice of the source. For period two, neighbouring sites are
+        joined here by one bond, not by two. The source does not specify the
+        size of the lattice. A period of two can occur only for $H_0=1$ or
+        $V_0=1$, and the theorem for blocks with open ends does not include it.
+\end{itemize}
+
+For blocks with open ends, let the rows (or columns) $C_0,\ldots,C_{N-1}$ of a band
+$W$ run once around the torus, and let the band without any one row be injective.
+Suppose that $\psi$ satisfies the condition of $W$ cut open between $C_{k-1}$ and
+$C_k$ for every $k$, with boundary coefficient $X_k$. The coefficient has separate
+labels for the two ends of the cut bonds. Injectivity of $W\setminus C_k$ gives
+$X_kw_{C_k}\equiv w_{C_k}X_{k+1}$, and composition gives
 \begin{align}
-    Y_iA^j
-        &= A^jY_{i+L_0}
-        \qquad\text{for every cut $i$ and every physical letter $j$}.
-    \label{eq:cpgsv21_normal_range_reduction_cyclic_cut_step}
+    X_0\,w_{C_0\cup\cdots\cup C_{N-2}}
+     & \equiv w_{C_0\cup\cdots\cup C_{N-2}}\,X_{N-1}.
+    \label{eq:cpgsv21_normal_range_reduction_open_ends}
 \end{align}
-Iterating Eq.~\ref{eq:cpgsv21_normal_range_reduction_cyclic_cut_step} along
-a full-ring word of length $L_0+1$ returns to the starting cut, because
-$(L_0+1)L_0\equiv 0$ modulo $L_0+1$. Hence $X$ commutes with every full-ring
-word, and block injectivity at length $L_0+1$ makes $X$ scalar. The formal
-argument is
-\leanid{MPSTensor.full_ring_boundary_intertwines_of_chainGroundSpace}.
-
-The boundary comparison for $L_0+1<N$ splits into the printed range
-$N\geq 2L_0$ and the short rings $L_0+1<N<2L_0$. The formal statement
-\leanid{MPSTensor.wrapped_mirror_witness_agree_of_chainGroundSpace} records
-the shifted-cut matrix $Y$ of Ref.~\cite{PerezGarcia2007Matrix} as two
-families $Y^+$ and $Y^-$ indexed by full ring configurations, one for each
-boundary-crossing window, and compares them through the fixed background
-letter $\eta$ and complementary word $\mu$ of
-Eqs.~\ref{eq:cpgsv21_normal_range_reduction_positive_boundary_word}
-and~\ref{eq:cpgsv21_normal_range_reduction_negative_boundary_word}. The
-equality $Y^+_{\tau^+_\eta(\mu)}=Y^-_{\tau^-_\eta(\mu)}$ is the printed
-comparison of the boundary matrices at two cuts, read at the two windows
-that cross the cut.
-
-The formal derivation of this equality does not follow the printed one. The
-printed derivation moves a length-$L_0$ word through the cut and needs the
-complementary word of length $N-L_0$ to be injective, which is the
-hypothesis $N\geq 2L_0$. The formal derivation moves a single letter through
-the cut, as in the minimal-ring reconstruction above: the two
-boundary-crossing windows give the one-sided equations
-Eqs.~\ref{eq:cpgsv21_normal_range_reduction_left_boundary_product}
-and~\ref{eq:cpgsv21_normal_range_reduction_right_boundary_product}, the
-shifted-cut matrix is transported along adjacent windows of length $L_0+1$ to
-the block-window identity
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_block_window_matrix_identity},
-the block-injective commutation lemma turns that identity into
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_one_site_commutation}, and the
-right-products $Y^+A^j=Y^-A^j$ are cancelled by the spanning length-$L_0$
-words. Every injectivity step uses a word of length $L_0$ inside one window;
-no step uses a word of length $N-L_0$, and the derivation is uniform in $N$.
-
-For $N\geq 2L_0$ the printed hypothesis holds, the printed derivation through
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_printed_change_of_cut} applies,
-and the formal derivation is an alternative proof of the same comparison on
-the printed range. For the short rings $L_0+1<N<2L_0$ the complementary word
-of a length-$L_0$ word has length $N-L_0<L_0$, on which the tensor need not
-be injective, so the printed derivation does not apply, and the single-letter
-derivation is a TNLean reconstruction. It differs from the minimal-ring
-reconstruction only in how the commutation is recovered: the complementary
-word $\mu$ is nonempty, so the boundary-crossing windows already yield
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_block_window_matrix_identity},
-and Eq.~\ref{eq:cpgsv21_normal_range_reduction_one_site_commutation} follows
-from block injectivity without comparing all $N$ cyclic cuts.
+Since $C_0\cup\cdots\cup C_{N-2}$ is injective, $X_0$ vanishes unless the labels at
+the two ends of the cut agree, and its remaining entries do not depend on them.
+Hence $\psi$ satisfies the condition of $W$ with all bonds contracted, and the
+theorem above applies. For matrix product states this is the relation
+$X_kA^i=A^iX_{k+1}$ on the ring of length $L_0+1$.\footnote{Formalization:
+\leanid{TNLean.PEPS.satisfiesRegionCondition_of_seams} in
+\path{TNLean/PEPS/ParentHamiltonian/Normal/CyclicSeam.lean} and
+\leanid{TNLean.PEPS.IsNormalTorusArcWindowPEPS.ker_openedHamiltonian_eq_span} in
+\path{TNLean/PEPS/ParentHamiltonian/Normal/TorusOpenedUniqueness.lean}.}
 
 \section{Conclusion}
 
 The source argument is not refuted. Ref.~\cite{Cirac2021Matrix} compresses two
 steps that the formal proof separates: the open-chain range reduction obtained
-by inverting and restoring the middle region, and the movement of the
-trace-form matrix $X$ through a boundary-crossing word.
+by inverting and restoring the middle region, and the comparison of the
+boundary matrices at different cuts. For translation-invariant matrix product
+states the formal theorem covers the full source range $L_0+1\leq N$. The clause for
+PEPS is proved on the open square lattice and on the torus, under the conventions
+above.
 
-For $L_0+1<N$, the cyclic constraints give
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_block_word_trace_identity}. Trace
-separation yields
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_block_window_matrix_identity}, and
-the block-injective commutation lemma yields
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_one_site_commutation}. The verified
-boundary-restriction equality completes the periodic comparison. At
-$N=L_0+1$, the cyclic change-of-cut argument proves
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_minimal_ring_ground_space}.
-Therefore the formal theorem covers the full source range $L_0+1\leq N$.
+The source theorem holds independent of translational
+invariance.\footnote{Source location:
+\path{Papers/2011.12127/TN-Review-main.tex}:2087--2095.} The matrix product
+state clause is formalized in this generality: on a ring of $N$ sites with
+tensors $A_1,\ldots,A_N$, alphabets and bond dimensions varying from site to
+site, if the products over every window of $L_0>0$ consecutive sites span the
+full matrix space, then for $L_0<L\leq N$ the kernel of every parent
+Hamiltonian of range $L$ is the line of the matrix product vector, which is
+nonzero.\footnote{Formal location:
+\leanid{MPSTensor.ker_hamiltonian_ringWindow_eq_span} in
+\path{TNLean/MPS/ParentHamiltonian/Periodic/VaryingRingUniqueness.lean}.} Both
+steps above apply with the tensors carrying their site labels, and
+Eq.~\ref{eq:cpgsv21_normal_range_reduction_cyclic_cut_step} becomes
+$Y_iA_i^j=A_i^jY_{i+1}$.
 
 \bibliographystyle{alpha}
 \bibliography{references}

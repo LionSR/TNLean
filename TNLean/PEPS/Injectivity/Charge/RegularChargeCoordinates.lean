@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.RepresentationTheory.Character
 import QICLean.Representation.Character.TranslatedOrthogonality
-import Mathlib.Data.Matrix.Basis
+import QICLean.Representation.Character.Projector
 
 /-!
 # Actual two-site charge coordinates
@@ -17,6 +21,8 @@ Source: SCP10, arXiv:1001.3807, charge detection, lines 2464–2486. These are
 auxiliary accessible-coordinate identities; no original-spin measurement is
 asserted here.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 namespace TNLean.PEPS

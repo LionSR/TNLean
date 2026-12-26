@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Local.SparseGeometry
+public import QICLean.Analysis.Norm.SchattenNorm
 import Mathlib.Algebra.Order.Field.GeomSum
-import TNLean.PEPS.Approximation.Local.SparseGeometry
 
 /-!
 # Average over distances to physical cuts
@@ -12,6 +15,8 @@ import TNLean.PEPS.Approximation.Local.SparseGeometry
 Increasing the exclusion distance by one adds at most four shifts per tested site.
 Sum a geometric clustering estimate over these layers after a chosen initial distance.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped BigOperators ComplexConjugate InnerProductSpace

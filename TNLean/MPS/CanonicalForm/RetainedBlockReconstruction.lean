@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Definitions
+module
+
+public import TNLean.MPS.CanonicalForm.Definitions
 
 /-!
 # Inclusions of retained canonical blocks
@@ -16,6 +18,8 @@ the canonical form used for matrix product unitaries.
 Source: arXiv:1606.00608, eq. `II_CF1`, lines 214--245, and
 arXiv:1703.09188, canonical form, lines 259--265.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

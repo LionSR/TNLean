@@ -45,12 +45,10 @@ label $C$ on both sheets before the exchange, and the obstructing set is
 replaced by the boundary $\partial Y$ of the lens $Y=\{-7<x<-7/2\}$, so that
 $\operatorname{dist}(y,\partial Y)\ge a_0\min\{n,d_{\mathcal V}(y)\}$.
 
-\section{What is proved}
+\section{The hidden hypotheses}
 
-An initial formalization proved the clearance bound
-(\ref{eq:openai26_dyadic_geometry_guide_properties_clearance}) with
-$a_0=1/5000$ on $S=[0,n]^2$ by taking as hypotheses the local guide properties
-that the paper's proof derives at lines 227--241:
+The proof of (\ref{eq:openai26_dyadic_geometry_guide_properties_clearance}) uses
+local properties of the guides, which the source derives at lines 227--241:
 \begin{itemize}
     \item for an edge birth or death, the guides before, after, and surrounding
     the step carry the prescribed normal words on the edge band $\{-8<x<2\}$,
@@ -61,42 +59,23 @@ that the paper's proof derives at lines 227--241:
     $\{-8<x<0\}$, while the auxiliary guide carries the auxiliary word on
     $\{-8<x<2\}$ and equals $C$ outside it.
 \end{itemize}
-The pairwise disjointness of the bands $\{-8<x<2\}$ along distinct edges of $S$
-was also proved.\footnote{Initial clearance and band-disjointness declarations:
-\leanid{TNLean.PEPS.Approximation.BandOperation.clearance},
-\leanid{TNLean.PEPS.Approximation.centralBirth_clearance},
-\leanid{TNLean.PEPS.Approximation.lensExchange_clearance}, and
-\leanid{TNLean.PEPS.Approximation.disjoint_edgeBand}.}
-
-The full repainting schedule of guides is now constructed in Lean, and
-Lemma~7.2 is proved for the schedule on every translated dyadic square
-$S=(nr,ns)+[0,n]^2$ with $a_0=1/5000$ under the sole hypothesis $n>0$. Starting
-from any plane labelling that equals $A$ on the open square and equals a
-constant label $C_e$ on each open exterior neighboring square across edge $e$,
-the schedule defines the guide after the central birth, the guide after
-completing any subset of edges, and the main and auxiliary guides during each
-edge sequence.\footnote{Guide schedule declarations:
-\leanid{TNLean.PEPS.Approximation.RepaintingBaseline},
-\leanid{TNLean.PEPS.Approximation.RepaintingBaseline.completedGuide},
-\leanid{TNLean.PEPS.Approximation.RepaintingBaseline.mainGuide}, and
-\leanid{TNLean.PEPS.Approximation.RepaintingBaseline.auxGuide}.}
-Because the four edge bands are disjoint, on any edge $e$ not yet completed the
-completed guide carries the starting word $C_e\mid A\mid B$ with transitions at
-$x=0,1$, the lens exchange produces the main word, consecutive steps on each
-sheet match, and after all four edges are completed the open square carries $B$
-while the exterior of the closed square retains its initial labels. Translation
-invariance of the $\ell_\infty$-distance transports the clearance bounds with
-$a_0=1/5000$ to every dyadic square $(nr,ns)+[0,n]^2$.\footnote{Schedule
-verification and translated block-repainting declarations:
-\leanid{TNLean.PEPS.Approximation.RepaintingBaseline.completedGuide_eq_edgeStartWord},
-\leanid{TNLean.PEPS.Approximation.RepaintingBaseline.lensExchange_mainGuide},
+They hold for the constructed schedule. Start from any plane labelling that equals
+$A$ on the open square and a constant label $C_e$ on the open neighboring square
+across each edge $e$. The bands $\{-8<x<2\}$ of distinct edges are disjoint, so on
+an edge $e$ not yet treated the guide carries the word $C_e\mid A\mid B$ with
+transitions at $x=0,1$; the lens exchange produces the main word, consecutive
+steps on each sheet match, and after the four edges the open square carries $B$
+while the exterior of the closed square keeps its labels. Hence Lemma~7.2 holds on
+every square $(nr,ns)+[0,n]^2$ with $a_0=1/5000$, under the sole hypothesis
+$n>0$.\footnote{The four kinds of step are
 \leanid{TNLean.PEPS.Approximation.blockRepainting_central},
 \leanid{TNLean.PEPS.Approximation.blockRepainting_auxStep},
 \leanid{TNLean.PEPS.Approximation.blockRepainting_mainStep}, and
-\leanid{TNLean.PEPS.Approximation.blockRepainting_exchange}.}
+\leanid{TNLean.PEPS.Approximation.blockRepainting_exchange}, for the data
+\leanid{TNLean.PEPS.Approximation.RepaintingBaseline}.}
 
-To connect the plane labellings to the paper's chamber-sampling convention
-(lines 62--80), the formalization establishes three further properties:
+The source reads a guide through chamber sampling (lines 62--80). Three facts
+connect this convention with the plane labellings.
 
 \paragraph{1. Boundary curves and lattice sites.}
 Twice during a repainting---when initializing an edge $e$ and when passing from
@@ -107,13 +86,8 @@ cell center $(i+\tfrac12,j+\tfrac12)$, its normal distance $d$ to any integer
 grid line is a half-odd integer, so $1000d$ is a nonzero integer while
 $1000w(s)=\min(s,n-s)$ is a half-odd integer. Consequently, no cell center lies
 on $\partial S$ or on the curves $x=0$ or $x=1$, and both replacements leave
-the party assignment of every lattice site unchanged.\footnote{Boundary-curve
-and cell-center declarations:
-\leanid{TNLean.PEPS.Approximation.RepaintingBaseline.completedGuide_eq_mainGuide_start},
-\leanid{TNLean.PEPS.Approximation.blockRepainting_final},
-\leanid{TNLean.PEPS.Approximation.IsCellCenter.mem_openSquare_or_notMem_closedSquare},
-\leanid{TNLean.PEPS.Approximation.IsCellCenter.notMem_edgeInterface},
-\leanid{TNLean.PEPS.Approximation.blockRepainting_start_site}, and
+the party assignment of every lattice site unchanged.\footnote{%
+\leanid{TNLean.PEPS.Approximation.blockRepainting_start_site} and
 \leanid{TNLean.PEPS.Approximation.blockRepainting_final_site}.}
 
 \paragraph{2. Displaced readings.}
@@ -128,13 +102,8 @@ labellings to their displaced readings along any vector $v$. Moreover, because
 the band boundaries and squares are defined by piecewise affine inequalities,
 every schedule guide is eventually constant along every ray $p+\varepsilon v$,
 so its displaced reading exists, is unique, and preserves the disjointness of
-the outer holes of temporary guides.\footnote{Displaced-reading declarations:
+the outer holes of temporary guides.\footnote{%
 \leanid{TNLean.PEPS.Approximation.IsDisplacedReading.closure_ne_subset},
-\leanid{TNLean.PEPS.Approximation.blockRepainting_central_of_reading},
-\leanid{TNLean.PEPS.Approximation.blockRepainting_auxStep_of_reading},
-\leanid{TNLean.PEPS.Approximation.blockRepainting_mainStep_of_reading},
-\leanid{TNLean.PEPS.Approximation.blockRepainting_exchange_of_reading},
-\leanid{TNLean.PEPS.Approximation.isRayConstant_blockSchedule},
 \leanid{TNLean.PEPS.Approximation.IsRayConstant.exists_isDisplacedReading},
 \leanid{TNLean.PEPS.Approximation.IsDisplacedReading.unique}, and
 \leanid{TNLean.PEPS.Approximation.homogenize_reading_outerHoles_disjoint}.}
@@ -148,39 +117,19 @@ $v=(1,1)$). For every generic $v$, the ray $p+\varepsilon v$ immediately enters
 an open chamber (the interior of a constant-label region, so labels confined to
 boundaries are never sampled, as line 77 requires), and the chamber-sampled
 guide coincides with the displaced reading and satisfies Lemma~7.2 with
-$a_0=1/5000$.\footnote{Chamber-sampling declarations:
-\leanid{TNLean.PEPS.Approximation.IsChamberSampling},
-\leanid{TNLean.PEPS.Approximation.HasLineWalls},
-\leanid{TNLean.PEPS.Approximation.hasLineWalls_schedule},
-\leanid{TNLean.PEPS.Approximation.IsLocallyInLines.eventually_notMem},
-\leanid{TNLean.PEPS.Approximation.isChamberSampling_schedule},
-\leanid{TNLean.PEPS.Approximation.exists_isChamberSampling_blockRepainting},
-\leanid{TNLean.PEPS.Approximation.isChamberSampling_pointTreated},
+$a_0=1/5000$.\footnote{%
+\leanid{TNLean.PEPS.Approximation.isChamberSampling_schedule} and
+\leanid{TNLean.PEPS.Approximation.exists_isChamberSampling_blockRepainting}; the
+four clearance bounds are
 \leanid{TNLean.PEPS.Approximation.blockRepainting_central_of_chamberSampling},
 \leanid{TNLean.PEPS.Approximation.blockRepainting_auxStep_of_chamberSampling},
 \leanid{TNLean.PEPS.Approximation.blockRepainting_mainStep_of_chamberSampling}, and
 \leanid{TNLean.PEPS.Approximation.blockRepainting_exchange_of_chamberSampling}.}
-Furthermore, because two generic vectors $v$ and $w$ that lie on the same side
-of each of the finitely many wall directions produce the same displaced reading
-on every template, each template admits only finitely many generic displaced
-readings. Consequently, a single footprint ratio $\nu$ serves all generic
+Furthermore, a single explicit footprint ratio $\nu$ serves all generic
 displacements simultaneously, matching the paper's parameter order in which
 $\nu$ is fixed at lines 559--563 before the generic displacement is chosen at
-lines 73--77.\footnote{Uniform footprint-ratio declarations:
-\leanid{TNLean.PEPS.Approximation.HasLineWalls.eventually_eq_of_sameSide},
-\leanid{TNLean.PEPS.Approximation.HasLineWalls.finite_genericReadings},
-\leanid{TNLean.PEPS.Approximation.exists_pointTreatment_footprintRatio_reading},
-\leanid{TNLean.PEPS.Approximation.exists_pointTreatment_footprintRatio_iUnion_reading},
-\leanid{TNLean.PEPS.Approximation.exists_blockGuide_footprintRatio_reading},
-\leanid{TNLean.PEPS.Approximation.exists_directRepainting_footprintRatio_reading},
-\leanid{TNLean.PEPS.Approximation.exists_resizing_footprintRatio_reading}, and
-\leanid{TNLean.PEPS.Approximation.exists_resizing_footprintRatio_mixed_reading}.}
-
-\section{Effect on the paper and what remains}
-
-The initial restriction to unconstructed guides satisfying assumed local band
-properties is resolved. Lemma~7.2 and the chamber-sampling properties hold for
-the constructed dyadic repainting schedule with $a_0=1/5000$ under $n>0$ alone,
-and nothing in Lemma~7.2 remains open.
+lines 73--77.\footnote{%
+\leanid{TNLean.PEPS.Approximation.template_footprintRatio_reading_of_le} and
+\leanid{TNLean.PEPS.Approximation.resizing_footprintRatio_mixed_reading_of_le}.}
 
 \end{document}

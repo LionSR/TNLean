@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftParentEnergy
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
 import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 
 /-!
 # One-sided energy updates on the same word family
@@ -35,6 +40,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.exists_regional_central_energy_estimate`: a one-sided
   center for the middle of a parent interval.
 -/
+
+@[expose] public section
 
 section RegionalEnergyMergePhysical
 
@@ -293,7 +300,7 @@ theorem exists_soft_word_node_energy_update_of_precision
     {L q l u v r ell D N : ℕ} {tau loss : ℝ}
     (hq : 0 < q) (hlu : l ≤ u) (huv : u ≤ v) (hvr : v ≤ r) (hrL : r ≤ L)
     (hleft : u - l ≤ 2 * ell) (hright : r - v ≤ 2 * ell)
-    (hell : 21 ≤ ell) (hD : 2 ≤ D) (hcount : 50 * ell ^ 2 ≤ D)
+    (hell : 21 ≤ ell) (hcount : 50 * ell ^ 2 ≤ D)
     (htau0 : 0 < tau) (htau : tau ≤ 1 / (1024 * ((D : ℝ) + 1)))
     (hloss0 : 0 < loss) (hloss : loss ≤ 1 / (100 * ((D : ℝ) + 1)))
     (Φ : ManyBody.BondInteraction L q)
@@ -327,20 +334,16 @@ theorem exists_soft_word_node_energy_update_of_precision
       HasSoftWordNodeEnergyUpdate (u := u) (v := v) hq hlk hkr Φ F S1 S2 := by
   classical
   intro config H hH G J coords hdimT hGT hword k hlk hkr S1 S2 hS1 hS2
-  let : Nonempty (Fin L → Fin q) := config
   obtain ⟨hrho0, hrho, eP, eM, xP, xM, hxP, hPxP, hPmin,
     hxM, hMxM, hMmin, hsoft⟩ :=
     exists_native_soft_word_compressed_energy_estimate_of_precision hq hlu huv hvr hrL
-      hleft hright hell hD hcount htau0 htau hloss0 hloss Φ h0 h1 T F
+      hleft hright hell hcount htau0 htau hloss0 hloss Φ h0 h1 T F
       (by with_reducible exact hdimT) (by with_reducible exact hGT) (by with_reducible exact hword)
   obtain ⟨eLeft, eMiddle, eRight, eParent, xLeft, xMiddle, xRight, xParent,
     hxLeft, hLeft, hLeftMin, hxMiddle, hMiddle, hMiddleMin,
     hxRight, hRight, hRightMin, hxParent, hParent, hParentMin,
     _hThreeLower, _hThreeUpper, hcenter⟩ :=
     exists_regional_central_energy_estimate hq hlu huv hvr hrL Φ h0 h1
-  have heP : eP = eParent := groundEnergy_eq_of_normalized_eigenvectors
-    (ManyBody.BondInteraction.threeRegionHamiltonians l r Φ 1) eP eParent xP xParent
-    hPxP hxP hParent hxParent hPmin hParentMin
   have heM : eM = eMiddle := groundEnergy_eq_of_normalized_eigenvectors
     (ManyBody.BondInteraction.threeRegionHamiltonians u v Φ 1) eM eMiddle xM xMiddle
     hMxM hxM hMiddle hxMiddle hMmin hMiddleMin
@@ -361,11 +364,9 @@ theorem exists_soft_word_node_energy_update_of_precision
   have he2 : e2 = eB := groundEnergy_eq_of_normalized_eigenvectors
     (ManyBody.BondInteraction.threeRegionHamiltonians k r Φ 1) e2 eB y2 x hBy2 hy2
       hBx hx hB2min hBmin
-  have hsumLower : eParent - 8 ≤ p1 + p2 := by
-    linarith only [hMergeUpper, heMerge, he1, he2, hp1l, hp2l]
-  have hsumUpper : p1 + p2 ≤ eParent := by
-    linarith only [hMergeLower, heMerge, he1, he2, hp1u, hp2u]
-  obtain ⟨hcenterLower, hcenterUpper⟩ := hcenter (p1 + p2) hsumLower hsumUpper
+  obtain ⟨hcenterLower, hcenterUpper⟩ := hcenter (p1 + p2)
+    (by linarith only [hMergeUpper, heMerge, he1, he2, hp1l, hp2l])
+    (by linarith only [hMergeLower, heMerge, he1, he2, hp1u, hp2u])
   rw [← heM] at hcenterLower hcenterUpper
   obtain ⟨hKraw, eSoft, w, _hLift, _hw, _hRw, _hKlower, _heSoft, _hshift, hcompressed⟩ :=
     hsoft (p1 + p2 - eLeft - eRight - 2) hcenterLower hcenterUpper
@@ -373,8 +374,7 @@ theorem exists_soft_word_node_energy_update_of_precision
     hplower, hpupper⟩ := hcompressed k hlk hkr S1 S2 hS1 hS2
   refine ⟨⟨eM, xM, hxM, hMxM, hMmin, hcenterLower, hcenterUpper⟩,
     energy (Fin.last n) - 3, ?_, ?_⟩
-  · refine ⟨eP, xP, hxP, hPxP, hPmin, ?_, hpupper⟩
-    linarith only [hplower, hrho]
+  · exact ⟨eP, xP, hxP, hPxP, hPmin, by linarith only [hplower, hrho], hpupper⟩
   · exact ⟨hKraw, n, b, energy, hdim, heigen, hanti, rfl⟩
 
 end TNLean.MPS.AreaLaw.ALVV

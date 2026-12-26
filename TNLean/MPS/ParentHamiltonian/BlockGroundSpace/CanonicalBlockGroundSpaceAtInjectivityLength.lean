@@ -3,11 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
-import TNLean.MPS.CanonicalForm.BlockSeparation.SharpBlocking
-import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # Canonical tensors at a supplied simultaneous injectivity length
@@ -34,6 +42,8 @@ injectivity length plus one, as in the preceding intersection argument.
 * `MPTensor.CanonicalFormData.ker_parentHamiltonian_eq_of_wordTupleSpanTop`: the
   periodic kernel at a supplied simultaneous injectivity length.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -102,8 +112,7 @@ This is the unblocked form of equation `II_CF1` and the BNT regrouping in
 equations `eq:II_ABasicTensors` and `decBSV`, arXiv:1606.00608, lines
 237--301. -/
 theorem _root_.MPTensor.CanonicalFormData.groundSpace_eq_iSup_representatives
-    {d : ℕ} {A : MPTensor α (Fin d)} (data : CanonicalFormData A)
-    (ref : data.BNTRefinement) {L : ℕ} (hL : 0 < L) :
+    {d : ℕ} {A : MPTensor α (Fin d)} (data : CanonicalFormData A) {L : ℕ} (hL : 0 < L) :
     groundSpace A L =
       ⨆ j : Fin data.phaseClasses.g,
         groundSpace (data.blocks (data.representativeIndex j)) L := by
@@ -111,27 +120,10 @@ theorem _root_.MPTensor.CanonicalFormData.groundSpace_eq_iSup_representatives
   have hCopy (k : Fin data.r) :
       groundSpace (data.blocks k) L =
         groundSpace (data.blocks (data.representativeIndex (data.classCopy k).1)) L := by
-    have hGauge : GaugeEquiv (ref.regroupedBlocks k) (data.blocks k) :=
-      ⟨ref.listedGauge k, ref.blocksEqListedGaugeConj k⟩
-    have hPhaseNe : ref.copyPhase k ≠ 0 := by
-      intro hk
-      simpa [hk] using ref.copyPhaseNorm k
-    calc
-      groundSpace (data.blocks k) L = groundSpace (ref.regroupedBlocks k) L :=
-        (hGauge.groundSpace_eq L).symm
-      _ = groundSpace
-          (ref.copyPhase k •
-            cast (congr_arg (fun n ↦ MPTensor α (Fin n)) (ref.copyDimEq k))
-              (data.blocks (data.representativeIndex (data.classCopy k).1))) L := by
-        rw [ref.regroupedBlocksEq]
-        rfl
-      _ = groundSpace
-          (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) (ref.copyDimEq k))
-            (data.blocks (data.representativeIndex (data.classCopy k).1))) L :=
-        groundSpace_smul_eq _ _ hPhaseNe L
-      _ = groundSpace
-          (data.blocks (data.representativeIndex (data.classCopy k).1)) L :=
-        groundSpace_cast_bond_dim (ref.copyDimEq k) _ L
+    obtain ⟨hdim, X, ζ, hζ, h⟩ := data.exists_gaugePhase_representative k
+    rw [← groundSpace_cast_bond_dim hdim]
+    exact (GaugePhaseEquiv.groundSpace_eq
+      ⟨X, ζ, Complex.ne_zero_of_norm_eq_one hζ, h⟩ L).symm
   have hCopies :
       (⨆ k : Fin data.r, groundSpace (data.blocks k) L) =
         ⨆ j : Fin data.phaseClasses.g,
@@ -184,23 +176,20 @@ theorem _root_.MPTensor.CanonicalFormData.groundSpace_eq_toTensorFromBlocks_repr
       (toTensorFromBlocks (fun _ ↦ 1)
         (fun j ↦ data.blocks (data.representativeIndex j))) L := by
   classical
-  exact (data.groundSpace_eq_iSup_representatives data.bntRefinement hL).trans
+  exact (data.groundSpace_eq_iSup_representatives hL).trans
       (groundSpace_toTensorFromBlocks_eq_iSup (fun _ ↦ 1)
         (fun j ↦ data.blocks (data.representativeIndex j)) (by simp) L).symm
-
-variable [Nonempty α]
 
 /-- The original canonical tensor, including all repeated block copies, has
 the periodic ground space of its distinct normal representatives. The
 supplied simultaneous injectivity length is retained. Source: CPGSV21,
 arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
 theorem _root_.MPTensor.CanonicalFormData.ker_parentHamiltonian_eq_of_wordTupleSpanTop
-    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S L N : ℕ}
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S L N : ℕ} [NeZero N]
     (hS : 0 < S)
     (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S)
     (hSL : S + 1 ≤ L) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian) =
       bntMPSVectorSpan (fun j ↦ data.blocks (data.representativeIndex j)) N := by
   let B := fun j ↦ data.blocks (data.representativeIndex j)
@@ -209,7 +198,7 @@ theorem _root_.MPTensor.CanonicalFormData.ker_parentHamiltonian_eq_of_wordTupleS
   have hGS : groundSpace A L =
       groundSpace (toTensorFromBlocks (fun _ ↦ 1) B) L :=
     data.groundSpace_eq_toTensorFromBlocks_representatives (by omega)
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hLN,
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hLN,
     chainGroundSpace_eq_of_groundSpace_eq hGS]
   exact chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop
     (fun _ ↦ 1) B (by simp) hS hSpan hSL hLN
@@ -219,22 +208,21 @@ kernel for the original canonical tensor, including repeated copies.
 Source: CPGSV21, arXiv:2011.12127, parent interactions at lines 1995--2007
 and the block-injective closure theorem at lines 2126--2129. -/
 theorem _root_.MPTensor.CanonicalFormData.ker_sum_eq_of_wordTupleSpanTop
-    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S L N : ℕ}
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S L N : ℕ} [NeZero N]
     (hS : 0 < S)
     (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S)
     (hSL : S + 1 ≤ L) (hLN : L ≤ N)
     (H : Fin N → EuclideanSpace ℂ (Fin N → α) →ₗ[ℂ] EuclideanSpace ℂ (Fin N → α))
     (hH : ∀ i, (H i).IsPositive)
-    (hker : haveI : NeZero N := ⟨by omega⟩; ∀ i, LinearMap.ker (H i) =
+    (hker : ∀ i, LinearMap.ker (H i) =
       LinearMap.ker (Matrix.toEuclideanLin ((parentRingInteraction A L N).term i))) :
     LinearMap.ker (∑ i, H i) =
       (bntMPSVectorSpan (fun j ↦ data.blocks (data.representativeIndex j)) N).map
         (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm.toLinearMap := by
-  have : NeZero N := ⟨by omega⟩
   have hEq : LinearMap.ker (∑ i, H i) =
       LinearMap.ker (Matrix.toEuclideanLin (parentRingInteraction A L N).hamiltonian) := by
-    rw [ManyBody.Interaction.hamiltonian, map_sum, WeightedPositiveKernel.ker_sum_eq_iInf hH,
+    rw [ManyBody.LocalInteraction.hamiltonian, map_sum, WeightedPositiveKernel.ker_sum_eq_iInf hH,
       WeightedPositiveKernel.ker_sum_eq_iInf (fun i ↦ Matrix.isPositive_toEuclideanLin_iff.mpr
         (posSemidef_parentRingInteraction_term A _ i))]
     simp only [hker]
@@ -251,8 +239,7 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_ker_sum_eq_of_wordTupleSpanTo
     {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) :
     ∃ (g : ℕ) (dim : Fin g → ℕ) (B : (j : Fin g) → MPTensor α (Fin (dim j))),
       IsBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
-      ∀ {S L N : ℕ}, 0 < S → WordTupleSpanTop B S → ∀ (hSL : S + 1 ≤ L) (hLN : L ≤ N),
-        haveI : NeZero N := ⟨by omega⟩;
+      ∀ {S L N : ℕ} [NeZero N], 0 < S → WordTupleSpanTop B S → S + 1 ≤ L → L ≤ N →
         ∀ H : Fin N → EuclideanSpace ℂ (Fin N → α) →ₗ[ℂ] EuclideanSpace ℂ (Fin N → α),
           (∀ i, (H i).IsPositive) →
           (∀ i, LinearMap.ker (H i) =
@@ -262,8 +249,8 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_ker_sum_eq_of_wordTupleSpanTo
   let data := Classical.choice hA
   refine ⟨data.phaseClasses.g, (fun j ↦ data.dim (data.representativeIndex j)),
     (fun j ↦ data.blocks (data.representativeIndex j)),
-    data.bntRefinement.representativesBNT, ?_⟩
-  intro S L N hS hSpan hSL hLN H hH hker
+    data.isBasisOfNormalTensors_representatives, ?_⟩
+  intro S L N _ hS hSpan hSL hLN H hH hker
   exact data.ker_sum_eq_of_wordTupleSpanTop hS hSpan hSL hLN H hH hker
 
 end MPSTensor

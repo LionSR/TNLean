@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWProjectorDefect
+import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # Geometric form of the FNW projector estimate
@@ -49,6 +54,8 @@ This correction is documented in `docs/paper-gaps/cpgsv21_martingale_overlap.tex
 * `Kraus.HasComplementaryFixedPointGap.exists_openChain_groundProjection_defect_le_fnw_geometric`
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped BigOperators ComplexOrder ENNReal Matrix NNReal
@@ -69,8 +76,7 @@ mixing quantity, the FNW Lemma 6.2 coefficient \(a(m)(1+a(m))/a_-(m)\) is at mos
 \(c\lambda^m(1+c\lambda^m)/(1-c\lambda^m)\). -/
 theorem wholeIncrement_groundProjection_defect_le_fnw_geometric [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
-    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.mapLM A ρ = ρ) {L m : ℕ}
+    (A : MPTensor α (Fin D)) (hρfix : Kraus.mapLM A ρ = ρ) {L m : ℕ}
     (hInj : Kraus.IsNBlkInjective A L) (hLm : L ≤ m)
     {c lam : ℝ}
     (hmix : fnwMixingQuantity ρ hρ A m ≤ c * lam ^ m)
@@ -101,7 +107,7 @@ theorem wholeIncrement_groundProjection_defect_le_fnw_geometric [NeZero D]
         fnwMixingQuantity ρ hρ A m * (1 + fnwMixingQuantity ρ hρ A m) /
           fnwLowerBoundaryConstant ρ hρ A m :=
       wholeIncrement_groundProjection_defect_le_fnw_factored
-        ρ hρ htr A hA hρfix hInj hLm r ℓ
+        ρ hρ htr A hρfix hInj hLm r ℓ
     _ ≤ c * lam ^ m * (1 + c * lam ^ m) / (1 - c * lam ^ m) := by gcongr
 
 end
@@ -156,7 +162,7 @@ theorem exists_wholeIncrement_groundProjection_defect_le_fnw_geometric
   obtain ⟨L, hL, hInj⟩ := isNormal_of_hasComplementaryFixedPointGap_with_posDef hP hρ
   refine ⟨c, (rate : ℝ), L, hc, hrate_pos, hrate_lt, hL, hInj,
     fun m hLm hsmall r ℓ hℓ ↦ ?_⟩
-  exact wholeIncrement_groundProjection_defect_le_fnw_geometric σ hσ htr A hP.norm
+  exact wholeIncrement_groundProjection_defect_le_fnw_geometric σ hσ htr A
     hPσ.fixedPoint_is_fixed hInj hLm (hbound m (le_trans hL hLm)) hsmall r ℓ
 
 end Kraus.HasComplementaryFixedPointGap
@@ -223,4 +229,3 @@ theorem exists_openChain_groundProjection_defect_le_fnw_geometric
   exact hDefect l hLl hsmall K 1 one_pos
 
 end Kraus.HasComplementaryFixedPointGap
-

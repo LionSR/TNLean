@@ -3,10 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Proportional
+import TNLean.Algebra.TracePowers
 import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
+import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import QICLean.Kraus.Transfer
 
 /-!
 # Weighted states and dependent states
@@ -30,10 +47,15 @@ fundamental theorem for equal states:
 * `MPSTensor.eventually_mpv_eq_pow_mul_iff_exists_equiv_isGaugeRelated_smul`.
 * `MPSTensor.tfae_statesDependent`: equivalent forms of linear dependence of the states.
 * `MPSTensor.exists_mpv_eq_mul_iff`, `MPSTensor.eq_trace_mixedTransfer_div`: the constant.
-* `MPSTensor.forall_exists_isGaugeRelated_smul_of_eventually_statesDependentAt`.
+* `MPSTensor.forall_exists_isGaugeRelated_smul_of_eventually_statesDependentAt`,
+  `MPSTensor.forall_exists_isGaugeRelated_smul_of_eventuallyNonzeroProportionalMPV₂`: every factor
+  of either tensor is, up to gauge, a nonzero multiple of a factor of the other. Multiplicities and
+  weights are not determined: `C ⊕ 2C` and `C` are proportional with constants `1 + 2 ^ N`.
 * `MPSTensor.fundamentalTheorem_irreducibleForm_of_statesDependent`: the classical proportional
   theorems from dependent states.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -67,12 +89,6 @@ noncomputable def nonzeroSpectrum {m : ℕ} (M : Matrix (Fin m) (Fin m) ℂ) : M
 def StatesDependentAt {D₁ D₂ : ℕ} (A : MPSTensor d D₁) (B : MPSTensor d D₂) (N : ℕ) : Prop :=
   ∃ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) ∧ ∀ σ : Fin N → Fin d, a * mpv A σ = b * mpv B σ
 
-private theorem trace_reindex {n k : ℕ} (e : Fin n × Fin k ≃ Fin (n * k))
-    (M : Matrix (Fin n × Fin k) (Fin n × Fin k) ℂ) :
-    Matrix.trace (Matrix.reindex e e M) = Matrix.trace M := by
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.reindex_apply, Matrix.submatrix_apply]
-  exact Equiv.sum_comp e.symm fun x => M x x
-
 /-- Word evaluation in `A ⊗ M`. -/
 theorem evalWord_weightTensor {D m : ℕ} (A : MPSTensor d D) (M : Matrix (Fin m) (Fin m) ℂ)
     (w : List (Fin d)) :
@@ -90,7 +106,7 @@ theorem trace_evalWord_weightTensor {m D : ℕ} (A : MPSTensor d D)
     (M : Matrix (Fin m) (Fin m) ℂ) (w : List (Fin d)) :
     Matrix.trace (Kraus.evalWord (weightTensor A M) w) =
       Matrix.trace (Kraus.evalWord A w) * Matrix.trace (M ^ w.length) := by
-  rw [evalWord_weightTensor, trace_reindex, Matrix.trace_kronecker]
+  rw [evalWord_weightTensor, Matrix.trace_reindex, Matrix.trace_kronecker]
 
 /-- The states of `A ⊗ M`: `V_N(A ⊗ M) = tr M^N · V_N(A)`. -/
 theorem mpv_weightTensor {m D : ℕ} (A : MPSTensor d D) (M : Matrix (Fin m) (Fin m) ℂ) {N : ℕ}
@@ -102,16 +118,8 @@ theorem mpv_weightTensor {m D : ℕ} (A : MPSTensor d D) (M : Matrix (Fin m) (Fi
 /-- The trace powers of `M` at positive exponents are the power sums of its nonzero eigenvalues. -/
 theorem trace_pow_eq_sum_nonzeroSpectrum {m : ℕ} (M : Matrix (Fin m) (Fin m) ℂ) {k : ℕ}
     (hk : 0 < k) :
-    Matrix.trace (M ^ k) = ((nonzeroSpectrum M).map (· ^ k)).sum := by
-  rw [trace_pow_eq_sum_roots_charpoly, nonzeroSpectrum]
-  conv_lhs => rw [← Multiset.filter_add_not (· ≠ 0) M.charpoly.roots]
-  rw [Multiset.map_add, Multiset.sum_add]
-  have h0 : ((M.charpoly.roots.filter fun a => ¬ a ≠ 0).map (· ^ k)).sum = 0 := by
-    refine Multiset.sum_eq_zero fun x hx => ?_
-    obtain ⟨a, ha, rfl⟩ := Multiset.mem_map.mp hx
-    have : a = 0 := by simpa using (Multiset.mem_filter.mp ha).2
-    simp [this, hk.ne']
-  rw [h0, add_zero]
+    Matrix.trace (M ^ k) = ((nonzeroSpectrum M).map (· ^ k)).sum :=
+  Matrix.trace_pow_eq_sum_filter_roots_charpoly M hk
 
 private theorem evalWord_sum_pow {n : ℕ} (T : Fin d → Matrix (Fin n) (Fin n) ℂ) (N : ℕ) :
     (∑ i, T i) ^ N = ∑ σ : Fin N → Fin d, Kraus.evalWord T (List.ofFn σ) := by
@@ -146,7 +154,7 @@ theorem trace_mixedTransfer_pow {D₁ D₂ : ℕ} (X : MPSTensor d D₁) (Y : MP
     Matrix.trace (mixedTransfer X Y ^ N) = ∑ σ : Fin N → Fin d, star (mpv X σ) * mpv Y σ := by
   rw [mixedTransfer, evalWord_sum_pow, Matrix.trace_sum]
   refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [evalWord_mixed, trace_reindex, Matrix.trace_kronecker]
+  rw [evalWord_mixed, Matrix.trace_reindex, Matrix.trace_kronecker]
   simp only [mpv_eq, coeff_eq, Matrix.trace, Matrix.diag_apply, Matrix.map_apply, star_sum]
 
 /-! ### Weighted states -/
@@ -165,7 +173,7 @@ theorem sameMPV₂Pos_weightTensor_iff {A : MPSTensor d DA} {B : MPSTensor d DB}
 
 /-- **Weighted states, equivalent forms.** The identity `tr V^N V_N(A) = tr U^N V_N(B)` for large
 `N`, the same for every `N ≥ 1`, equal states of `A ⊗ V` and `B ⊗ U`, and reductions of these two
-tensors onto one family of nonzero irreducible tensors, are equivalent. -/
+tensors onto one family of admissible tensors, are equivalent. -/
 theorem tfae_weightedStates (A : MPSTensor d DA) (B : MPSTensor d DB)
     (V : Matrix (Fin m) (Fin m) ℂ) (U : Matrix (Fin n) (Fin n) ℂ) :
     List.TFAE
@@ -175,7 +183,7 @@ theorem tfae_weightedStates (A : MPSTensor d DA) (B : MPSTensor d DB)
           Matrix.trace (V ^ N) * mpv A σ = Matrix.trace (U ^ N) * mpv B σ,
         SameMPV₂Pos (weightTensor A V) (weightTensor B U),
         ∃ (r : ℕ) (D : Fin r → ℕ) (C : ∀ k, MPSTensor d (D k)),
-          (∀ k, Matrix.IsIrreducibleAction (C k)) ∧ (∀ k, ∃ i, C k i ≠ 0) ∧
+          (∀ k, IsAdmissible (C k)) ∧
             Nonempty (MultiBlockCompression (weightTensor A V) Finset.univ C) ∧
             Nonempty (MultiBlockCompression (weightTensor B U) Finset.univ C)] := by
   tfae_have 1 → 3 := fun h => by
@@ -222,8 +230,8 @@ theorem forall_trace_pow_mul_mpv_eq_iff_exists_equiv_isGaugeRelated
     {D : ι → ℕ} {D' : κ → ℕ} {S : Finset ι} {T : Finset κ}
     {C : ∀ s, MPSTensor d (D s)} {C' : ∀ t, MPSTensor d (D' t)}
     (hP : Nonempty (MultiBlockCompression A S C)) (hQ : Nonempty (MultiBlockCompression B T C'))
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
-    (hirr' : ∀ t ∈ T, Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ T, ∃ i, C' t i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
+    (hadm' : ∀ t ∈ T, IsAdmissible (C' t))
     {μ : K → ℂ} {ν : L → ℂ} (hμ : Finset.univ.val.map μ = nonzeroSpectrum V)
     (hν : Finset.univ.val.map ν = nonzeroSpectrum U) :
     (∀ N, 0 < N → ∀ σ : Fin N → Fin d,
@@ -236,8 +244,8 @@ theorem forall_trace_pow_mul_mpv_eq_iff_exists_equiv_isGaugeRelated
     (C := fun x : {s // s ∈ S} × K => C x.1.val)
     (C' := fun y : {t // t ∈ T} × L => C' y.1.val)
     (μ := fun x => μ x.2) (ν := fun y => ν y.2)
-    (fun x => hirr _ x.1.property) (fun x => hlet _ x.1.property)
-    (fun y => hirr' _ y.1.property) (fun y => hlet' _ y.1.property)
+    (fun x => hadm _ x.1.property)
+    (fun y => hadm' _ y.1.property)
     (fun x => ne_zero_of_map_eq_nonzeroSpectrum hμ x.2)
     (fun y => ne_zero_of_map_eq_nonzeroSpectrum hν y.2)]
   refine forall₂_congr fun N hN => forall_congr' fun σ => ?_
@@ -358,13 +366,12 @@ theorem eventually_mpv_eq_pow_mul_iff_exists_equiv_isGaugeRelated_smul
     {ι κ : Type*} [DecidableEq ι] [DecidableEq κ] {D : ι → ℕ} {D' : κ → ℕ} {S : Finset ι}
     {T : Finset κ} {C : ∀ s, MPSTensor d (D s)} {C' : ∀ t, MPSTensor d (D' t)}
     (hP : Nonempty (MultiBlockCompression A S C)) (hQ : Nonempty (MultiBlockCompression B T C'))
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
-    (hirr' : ∀ t ∈ T, Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ T, ∃ i, C' t i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
+    (hadm' : ∀ t ∈ T, IsAdmissible (C' t))
     {lam : ℂ} (hlam : lam ≠ 0) :
     (∀ᶠ N in atTop, ∀ σ : Fin N → Fin d, mpv A σ = lam ^ N * mpv B σ) ↔
       ∃ τ : {s // s ∈ S} ≃ {t // t ∈ T}, ∀ s, IsGaugeRelated (C s.val) (lam • C' (τ s).val) := by
-  refine ⟨exists_equiv_isGaugeRelated_smul_of_eventually_mpv_eq_pow_mul hP hQ hirr hlet hirr'
-    hlet' hlam, ?_⟩
+  refine ⟨exists_equiv_isGaugeRelated_smul_of_eventually_mpv_eq_pow_mul hP hQ hadm hadm' hlam, ?_⟩
   rintro ⟨τ, hτ⟩
   obtain ⟨P⟩ := hP
   obtain ⟨Q⟩ := hQ
@@ -382,7 +389,7 @@ theorem eventually_mpv_eq_pow_mul_iff_exists_equiv_isGaugeRelated_smul
 private theorem exists_mpv_ne_zero_of_multiBlockCompression {κ : Type*} [DecidableEq κ]
     {D' : κ → ℕ} {T : Finset κ} {C' : ∀ t, MPSTensor d (D' t)} {B : MPSTensor d DB}
     (Q : MultiBlockCompression B T C')
-    (hirr' : ∀ t ∈ T, Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ T, ∃ i, C' t i ≠ 0)
+    (hadm' : ∀ t ∈ T, IsAdmissible (C' t))
     (hT : T.Nonempty) : ∃ (N : ℕ) (σ : Fin N → Fin d), 0 < N ∧ mpv B σ ≠ 0 := by
   by_contra hno
   push Not at hno
@@ -395,8 +402,8 @@ private theorem exists_mpv_ne_zero_of_multiBlockCompression {κ : Type*} [Decida
     exact hno N σ hN
   obtain ⟨τ, -⟩ := (forall_sum_pow_mul_mpv_eq_iff_exists_equiv_isGaugeRelated
     (C := fun t : {t // t ∈ T} => C' t.val) (C' := fun e : Empty => e.elim) (μ := fun _ => 1)
-    (ν := fun _ => 1) (fun t => hirr' _ t.property) (fun t => hlet' _ t.property) (fun e => e.elim)
-    (fun e => e.elim) (fun _ => one_ne_zero) (fun e => e.elim)).mp hE
+    (ν := fun _ => 1) (fun t => hadm' _ t.property) (fun e => e.elim)
+    (fun _ => one_ne_zero) (fun e => e.elim)).mp hE
   obtain ⟨t, ht⟩ := hT
   exact (τ ⟨t, ht⟩).elim
 
@@ -418,20 +425,25 @@ private theorem exists_enumeration (s : Multiset ℂ) :
   rw [Fin.univ_val_map, List.ofFn_get, Multiset.coe_toList]
 
 /-- **Dependent states, classes of factors.** If the states of `A` and `B` are linearly dependent at
-all large lengths and both tensors have nonzero factors, then every factor of either tensor is gauge
-related to a nonzero multiple of a factor of the other. -/
+all large lengths and neither or both tensors have nonzero factors, then every factor of either
+tensor is gauge related to a nonzero multiple of a factor of the other. -/
 theorem forall_exists_isGaugeRelated_smul_of_eventually_statesDependentAt
     {A : MPSTensor d DA} {B : MPSTensor d DB}
     {ι κ : Type*} [DecidableEq ι] [DecidableEq κ] {D : ι → ℕ} {D' : κ → ℕ} {S : Finset ι}
     {T : Finset κ} {C : ∀ s, MPSTensor d (D s)} {C' : ∀ t, MPSTensor d (D' t)}
     (hP : Nonempty (MultiBlockCompression A S C)) (hQ : Nonempty (MultiBlockCompression B T C'))
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
-    (hirr' : ∀ t ∈ T, Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ T, ∃ i, C' t i ≠ 0)
-    (hS : S.Nonempty) (hT : T.Nonempty)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
+    (hadm' : ∀ t ∈ T, IsAdmissible (C' t))
+    (hST : S.Nonempty ↔ T.Nonempty)
     (h : ∀ᶠ N in atTop, StatesDependentAt A B N) :
     (∀ s ∈ S, ∃ t ∈ T, ∃ c : ℂ, c ≠ 0 ∧ IsGaugeRelated (C s) (c • C' t)) ∧
       ∀ t ∈ T, ∃ s ∈ S, ∃ c : ℂ, c ≠ 0 ∧ IsGaugeRelated (C' t) (c • C s) := by
   classical
+  rcases S.eq_empty_or_nonempty with rfl | hS
+  · obtain rfl : T = ∅ :=
+      Finset.not_nonempty_iff_eq_empty.1 (hST.not.1 Finset.not_nonempty_empty)
+    simp
+  have hT := hST.1 hS
   obtain ⟨Q'⟩ := id hQ
   obtain ⟨K, _, μ, hμ⟩ := exists_enumeration (nonzeroSpectrum (mixedTransfer B B))
   obtain ⟨L, _, ν, hν⟩ := exists_enumeration (nonzeroSpectrum (mixedTransfer B A))
@@ -440,9 +452,9 @@ theorem forall_exists_isGaugeRelated_smul_of_eventually_statesDependentAt
       Matrix.trace (mixedTransfer B B ^ N) * mpv A σ =
         Matrix.trace (mixedTransfer B A ^ N) * mpv B σ := fun N hN =>
     (statesDependentAt_iff_trace_mixedTransfer A B N).1 (hdep N hN)
-  obtain ⟨τ, hτ⟩ := (forall_trace_pow_mul_mpv_eq_iff_exists_equiv_isGaugeRelated hP hQ hirr hlet
-    hirr' hlet' hμ hν).1 hall
-  obtain ⟨N, σ, hN, hσ⟩ := exists_mpv_ne_zero_of_multiBlockCompression Q' hirr' hlet' hT
+  obtain ⟨τ, hτ⟩ := (forall_trace_pow_mul_mpv_eq_iff_exists_equiv_isGaugeRelated hP hQ hadm
+    hadm' hμ hν).1 hall
+  obtain ⟨N, σ, hN, hσ⟩ := exists_mpv_ne_zero_of_multiBlockCompression Q' hadm' hT
   have hK : Nonempty K := nonempty_of_trace_pow_ne_zero hμ hN (by
     rw [trace_mixedTransfer_pow]
     intro h0
@@ -468,6 +480,40 @@ theorem forall_exists_isGaugeRelated_smul_of_eventually_statesDependentAt
     refine ⟨s.val, s.property, (ν l₀)⁻¹ * μ k, mul_ne_zero (inv_ne_zero (hν0 l₀)) (hμ0 _), ?_⟩
     have := hg.symm.smul (ν l₀)⁻¹
     simpa [smul_smul, inv_mul_cancel₀ (hν0 l₀)] using this
+
+/-- **Proportional states, classes of factors.** If the states of two arbitrary tensors are
+eventually proportional with nonzero constants, every factor of either tensor is gauge related to a
+nonzero multiple of a factor of the other. -/
+theorem forall_exists_isGaugeRelated_smul_of_eventuallyNonzeroProportionalMPV₂
+    {A : MPSTensor d DA} {B : MPSTensor d DB}
+    {ι κ : Type*} [DecidableEq ι] [DecidableEq κ] {D : ι → ℕ} {D' : κ → ℕ} {S : Finset ι}
+    {T : Finset κ} {C : ∀ s, MPSTensor d (D s)} {C' : ∀ t, MPSTensor d (D' t)}
+    (hP : Nonempty (MultiBlockCompression A S C)) (hQ : Nonempty (MultiBlockCompression B T C'))
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
+    (hadm' : ∀ t ∈ T, IsAdmissible (C' t))
+    (h : EventuallyNonzeroProportionalMPV₂ A B) :
+    (∀ s ∈ S, ∃ t ∈ T, ∃ c : ℂ, c ≠ 0 ∧ IsGaugeRelated (C s) (c • C' t)) ∧
+      ∀ t ∈ T, ∃ s ∈ S, ∃ c : ℂ, c ≠ 0 ∧ IsGaugeRelated (C' t) (c • C s) := by
+  refine forall_exists_isGaugeRelated_smul_of_eventually_statesDependentAt hP hQ hadm hadm' ?_
+    (h.mono fun N ⟨c, _, hc⟩ => ⟨1, c, Or.inl one_ne_zero, fun σ => by rw [one_mul, hc]⟩)
+  -- If one tensor has no factor, both states vanish at large lengths and are therefore equal.
+  have hz : (S = ∅ ∨ T = ∅) → ∀ᶠ N in atTop, ∀ σ : Fin N → Fin d,
+      mpv A σ = (1 : ℂ) ^ N * mpv B σ := fun h0 => by
+    obtain ⟨⟨P⟩, ⟨Q⟩⟩ := And.intro hP hQ
+    filter_upwards [h, eventually_gt_atTop 0] with N ⟨c, hc, hAB⟩ hN σ
+    rcases h0 with rfl | rfl
+    · have hA := mpv_eq_sum_coe_sort_of_multiBlockCompression P hN σ
+      have hB := hAB σ
+      simp_all
+    · have hB := mpv_eq_sum_coe_sort_of_multiBlockCompression Q hN σ
+      have hA := hAB σ
+      simp_all
+  by_cases h0 : S = ∅ ∨ T = ∅
+  · obtain ⟨τ, -⟩ := exists_equiv_isGaugeRelated_smul_of_eventually_mpv_eq_pow_mul hP hQ hadm hadm'
+      one_ne_zero (hz h0)
+    simpa only [Finset.nonempty_coe_sort] using τ.nonempty_congr
+  · push Not at h0
+    exact ⟨fun _ => h0.2, fun _ => h0.1⟩
 
 end
 
@@ -520,29 +566,24 @@ private theorem exists_ne_zero_of_spectralRadius_eq_one {n : ℕ} {C : MPSTensor
 /-- A sector decomposition with nonzero irreducible basis blocks reduces onto its weighted
 blocks. -/
 private theorem nonempty_multiBlockCompression_toTensor (P : SectorDecomposition (Fin d))
-    (hirr : ∀ j, Matrix.IsIrreducibleAction (P.basis j)) (hlet : ∀ j, ∃ i, P.basis j i ≠ 0) :
+    (hadm : ∀ j, IsAdmissible (P.basis j)) :
     Nonempty (MultiBlockCompression (D := fun x : (Σ j, Fin (P.copies j)) => P.basisDim x.1)
       P.toTensor Finset.univ (fun x => P.weight x.1 x.2 • P.basis x.1)) := by
   classical
-  obtain ⟨Q, -⟩ := exists_multiBlockCompression_z_eq_of_isIrreducibleAction Finset.univ
-    (D := fun x : (Σ j, Fin (P.copies j)) => P.basisDim x.1)
-    (fun x => P.weight x.1 x.2 • P.basis x.1)
-    (fun x _ => isIrreducibleAction_smul (hirr x.1) (P.weight_ne_zero _ _))
-    (fun x _ => exists_smul_apply_ne_zero (hlet x.1) (P.weight_ne_zero _ _)) P.toTensor
-    (fun w _ => by
-      have h := P.mpv_toTensor_eq_sum_sectors w.get
-      simp only [mpv_eq, coeff_eq, List.ofFn_get] at h
-      rw [h, Fintype.sum_sigma]
-      refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun q _ => ?_
-      rw [trace_evalWord_smul])
-  exact ⟨Q⟩
+  refine (nonempty_multiBlockCompression_iff fun x _ =>
+    (hadm x.1).smul (P.weight_ne_zero _ _)).2 fun w _ => ?_
+  have h := P.mpv_toTensor_eq_sum_sectors w.get
+  simp only [mpv_eq, coeff_eq, List.ofFn_get] at h
+  rw [h, Fintype.sum_sigma]
+  exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun q _ =>
+    (trace_evalWord_smul _ _ w).symm
 
 /-- Under dependent states, every basis block of one decomposition is a repeated block of a basis
 block of the other, when all gauge scalars between basis blocks have modulus one. -/
 private theorem forall_exists_hetRepeatedBlocks_of_statesDependent
     (P Q : SectorDecomposition (Fin d))
-    (hirrP : ∀ j, Matrix.IsIrreducibleAction (P.basis j)) (hletP : ∀ j, ∃ i, P.basis j i ≠ 0)
-    (hirrQ : ∀ k, Matrix.IsIrreducibleAction (Q.basis k)) (hletQ : ∀ k, ∃ i, Q.basis k i ≠ 0)
+    (hadmP : ∀ j, IsAdmissible (P.basis j))
+    (hadmQ : ∀ k, IsAdmissible (Q.basis k))
     (hP0 : 0 < P.basisCount) (hQ0 : 0 < Q.basisCount)
     (hnorm : ∀ j k (c : ℂ), IsGaugeRelated (P.basis j) (c • Q.basis k) → ‖c‖ = 1)
     (hdep : ∀ᶠ N in atTop, StatesDependentAt P.toTensor Q.toTensor N) :
@@ -554,12 +595,10 @@ private theorem forall_exists_hetRepeatedBlocks_of_statesDependent
   have hT : (Finset.univ : Finset (Σ k, Fin (Q.copies k))).Nonempty :=
     ⟨⟨⟨0, hQ0⟩, ⟨0, Q.copies_pos _⟩⟩, Finset.mem_univ _⟩
   obtain ⟨h1, h2⟩ := forall_exists_isGaugeRelated_smul_of_eventually_statesDependentAt
-    (nonempty_multiBlockCompression_toTensor P hirrP hletP)
-    (nonempty_multiBlockCompression_toTensor Q hirrQ hletQ)
-    (fun x _ => isIrreducibleAction_smul (hirrP x.1) (P.weight_ne_zero _ _))
-    (fun x _ => exists_smul_apply_ne_zero (hletP x.1) (P.weight_ne_zero _ _))
-    (fun x _ => isIrreducibleAction_smul (hirrQ x.1) (Q.weight_ne_zero _ _))
-    (fun x _ => exists_smul_apply_ne_zero (hletQ x.1) (Q.weight_ne_zero _ _)) hS hT hdep
+    (nonempty_multiBlockCompression_toTensor P hadmP)
+    (nonempty_multiBlockCompression_toTensor Q hadmQ)
+    (fun x _ => (hadmP x.1).smul (P.weight_ne_zero _ _))
+    (fun x _ => (hadmQ x.1).smul (Q.weight_ne_zero _ _)) ⟨fun _ => hT, fun _ => hS⟩ hdep
   constructor
   · intro j
     obtain ⟨t, -, c, -, hg⟩ := h1 ⟨j, ⟨0, P.copies_pos j⟩⟩ (Finset.mem_univ _)
@@ -615,10 +654,10 @@ theorem fundamentalTheorem_irreducibleForm_of_statesDependent
   choose periodQ hPerQ using fun k =>
     exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one (hIrrQ k) (hRadQ k)
   obtain ⟨hf, hg⟩ := forall_exists_hetRepeatedBlocks_of_statesDependent P Q
-    (fun j => Kraus.isIrreducibleAction_of_isIrreducibleFamily _ (hIrrP j))
-    (fun j => exists_ne_zero_of_spectralRadius_eq_one (hRadP j))
-    (fun k => Kraus.isIrreducibleAction_of_isIrreducibleFamily _ (hIrrQ k))
-    (fun k => exists_ne_zero_of_spectralRadius_eq_one (hRadQ k)) hP0 hQ0
+    (fun j => ⟨Kraus.isIrreducibleAction_of_isIrreducibleFamily _ (hIrrP j),
+      exists_ne_zero_of_spectralRadius_eq_one (hRadP j)⟩)
+    (fun k => ⟨Kraus.isIrreducibleAction_of_isIrreducibleFamily _ (hIrrQ k),
+      exists_ne_zero_of_spectralRadius_eq_one (hRadQ k)⟩) hP0 hQ0
     (fun j k _ h => norm_eq_one_of_isGaugeRelated_smul (hRadP j) (hRadQ k) h) hdep
   obtain ⟨perm, hperm⟩ := exists_equiv_of_forall_exists_hetRepeatedBlocks hNonRepP hNonRepQ hf
     fun k => (hg k).imp fun _ => HetRepeatedBlocks.symm

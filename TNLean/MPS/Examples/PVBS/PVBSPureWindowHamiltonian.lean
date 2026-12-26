@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Examples.PVBS.PVBS
 import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
 import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # The pure one-particle projector on adjacent windows
@@ -18,6 +24,8 @@ This is a component of the finite-prefix investigation of SPWC10,
 arXiv:0909.5347, Theorem 5, lines 850--880. It makes no assertion about a
 full model with a unique ground state at every volume.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder
 open ManyBody.Interaction (translationInvariant)
@@ -140,7 +148,7 @@ theorem eq_zero_of_pvbsPureWindowHamiltonian_eq_zero
         (translationInvariant M (pvbsPureWindowInteraction q (N + 2))).hamiltonian ψ = 0) :
     ψ = 0 := by
   have : NeZero M := ⟨by omega⟩
-  rw [ManyBody.Interaction.hamiltonian, map_sum] at hzero
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum] at hzero
   have hterms := (WeightedPositiveKernel.apply_sum_eq_zero_iff
     (fun i : Fin M ↦ Matrix.isPositive_toEuclideanLin_iff.mpr (Matrix.nonneg_iff_posSemidef.mp
       (ManyBody.Interaction.translationInvariant_term_nonneg (Matrix.nonneg_iff_posSemidef.mpr

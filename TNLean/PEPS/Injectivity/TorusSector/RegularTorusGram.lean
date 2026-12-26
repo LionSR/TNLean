@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 import QICLean.Algebra.Combinatorics.DependentProducts
 import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-import TNLean.PEPS.Graph.Holonomy.RegularTorusBondCounting
-import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 
 /-!
 # Overlaps of actual regular torus closure states
@@ -29,6 +30,8 @@ is a separate assertion.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -118,7 +121,6 @@ theorem sum_star_torusBondNetwork_regularClosure_mul
     split_ifs <;> simp
   simp only [hif, ← Finset.mul_sum]
   rw [sum_torusClosureCompatible_eq_sum_intertwiner]
-  have hcard : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   rw [two_mul, pow_add]
   simp only [div_eq_mul_inv, mul_assoc]
   field_simp

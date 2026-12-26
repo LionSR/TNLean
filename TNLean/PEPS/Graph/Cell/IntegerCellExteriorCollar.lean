@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
-import Mathlib.Analysis.Convex.PathConnected
-import Mathlib.Combinatorics.SimpleGraph.Cayley
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+module
+
+public import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
 import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Convex.PathConnected
+import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
@@ -33,6 +34,8 @@ see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Pointwise unitInterval
@@ -104,7 +107,6 @@ private theorem integer_endpoint_of_unit_combination (q r a : ℤ) (hr : q + 1 =
     (m n : ℝ) (hm : 0 ≤ m) (hn : 0 ≤ n) (hmn : m + n = 1)
     (ha : |m * (q : ℝ) + n * (r : ℝ) - (a : ℝ)| ≤ 1 / 2) :
     a = q ∨ a = r := by
-  have hn1 : n ≤ 1 := by linarith
   have hq : m * (q : ℝ) + n * (r : ℝ) = (q : ℝ) + n := by
     rw [← hr, show m = 1 - n by linarith]
     push_cast

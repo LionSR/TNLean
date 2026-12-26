@@ -1,0 +1,965 @@
+\section{Symmetric quasi-local unitaries preserve the virtual class}
+\label{sec:spt_quasilocal_flow}
+%% ---------------------------------------------------------
+
+The class in $H^2(G,\C^\times)$ of a normal
+matrix product state is the same for two states that symmetric quasi-local
+unitaries carry into each other on arbitrarily long rings, up to errors that
+tend to zero (Theorem~\ref{thm:spt_quasilocal_invariance}). So
+symmetric circuits of bounded depth do not prepare a
+state of nontrivial class from a product state
+(Corollary~\ref{cor:spt_no_symmetric_preparation}). The class is also defined for the unique ground
+states of a gapped symmetric interaction, which need not be matrix product
+states (Theorem~\ref{thm:spt_ground_state_class}), and it is constant along gapped symmetric paths
+(Theorem~\ref{thm:spt_gapped_path_class}). The reason is that the symmetry on an arc of
+the ring acts on the state by operators at the two ends of the arc, whose
+multiplication law is the factor system.
+
+The formulation on finite rings with errors differs from that of the
+literature. The class is shown to be constant along gapped paths of matrix
+product states in \cite[Section~II.F]{Schuch2011Phases}, symmetric local
+unitary circuits are treated in \cite{ChenGuWen2011}, and for split states of
+the infinite chain with a finite on-site symmetry group the class is invariant
+under symmetric automorphisms that factorize at a cut up to an inner
+automorphism~\cite{Ogata2018Z2Index}. The spectral flow, which gives such
+automorphisms along gapped paths, is constructed
+in~\cite{BachmannMichalakisNachtergaeleSims2012} and, on finite graphs with
+uniform constants, in the companion
+volume~\cite[``Quasi-local spectral flow'']{QICLean2026Blueprint}.
+
+Throughout, $u:G\to\MN{d}$ is a unitary representation of a group $G$, the
+sites of the ring of length $N$ are $0,\ldots,N-1$, and for a region $I$ of
+the ring $u_I(g)$ is the product of the operators $u(g)$ over the sites of
+$I$. The ball $B_r(a)$ consists of the sites at distance at most $r$ from $a$,
+and $\varphi_N(A)=\ket{V^{(N)}(A)}/\|\ket{V^{(N)}(A)}\|$ is the normalized
+periodic state of a tensor $A$.
+
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{u(g)}{gate, yellow}
+    \tndeclare{L_g,L_h,L_{gh},R_g}{gate, green}
+    \tndeclare{U_0}{gate, yellow, wide=8}                                 % the unitary on the arc I and its complement
+    \tndeclare{K_1,K_2}{gate, green, wide=2}                              % unitaries at the ends of I
+\end{tntensors}
+A tensor $A$ is \emph{symmetric with virtual
+    representation $\rho$ and character $\chi$} when, for all $g$,
+\begin{tnmath}
+    \begin{equation}
+        \tn{ u(g) \\ A } = \chi(g)\,\tn{ R & A & R^{-1} }, \qquad R=\rho(g^{-1}). \label{eq:spt_flow_covariance}
+    \end{equation}
+\end{tnmath}
+
+\begin{lemma}[Edge operators of a symmetric normal tensor]
+    \label{lem:spt_edge_operators}
+    \lean{MPSTensor.exists_isLeftEdgeOp, MPSTensor.exists_isRightEdgeOp,
+        MPSTensor.regionOp_Icc_mulVec_mpv,
+        MPSTensor.rotatePhysical_piKronecker_block,
+        MPSTensor.regionOp_conj_placeAlong_mul_mulVec_mpv}
+    \leanok
+    \uses{def:l_blk_injective,def:twisted_tensor,def:projective_rep}
+    Let the products $A^\sigma=A^{\sigma_1}\cdots A^{\sigma_S}$ of $S\geq1$
+    letters span $\MN{D}$, and let
+    $\widetilde A_g^i=\chi(g)V_gA^iV_g^{-1}$ and
+    $V_hV_g=\omega(g,h)V_{gh}$. There are operators $L_g$ and $R_g$ on $S$
+    consecutive sites, independent of $N$, with
+    \begin{tnmath}
+        \[ \tn{ L_g : wide=3 & & \\ A & \cdots & A } = \tn{ V_g & A & \cdots & A } \qquad
+            \tn{ R_g : wide=3 & & \\ A & \cdots & A } = \tn{ A & \cdots & A & V_g^{-1} } \]
+    \end{tnmath}
+    For an arc
+    $I=\{a,\ldots,b\}$ of at least $2S$ sites, with $L_g$ acting on the first
+    $S$ sites of $I$ and $R_g$ on the last $S$ sites,
+    \begin{align}
+        u_I(g)\ket{V^{(N)}(A)}
+         & =\chi(g)^{|I|}\,L_gR_g\ket{V^{(N)}(A)},
+        \label{eq:spt_edge_action} \\
+        u_I(g)L_hu_I(g)^\dagger L_g\ket{V^{(N)}(A)}
+         & =\omega(g,h)\,L_{gh}\ket{V^{(N)}(A)}.
+        \label{eq:spt_edge_law}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    The products $A^\sigma$ span $\MN{D}$, so every family of matrices of the
+    same size indexed by the words $\sigma$ is
+    $\sum_\tau M_{\sigma\tau}A^\tau$ for some matrix $M$. This gives $L_g$ and
+    $R_g$. On $I$ the matrices $V_g$ cancel on every inner bond, which is
+    (\ref{eq:spt_edge_action}):
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ u(g) & \cdots & u(g) \\ A & \cdots & A } & = \chi(g)^{|I|}\,\tn{ V_g & A & \cdots & A & V_g^{-1} } \\
+             & = \chi(g)^{|I|}\,\tn{ L_g : wide=2 & & & R_g : wide=2 & \\ A & A & \cdots & A & A }
+        \end{align*}
+    \end{tnmath}
+    For (\ref{eq:spt_edge_law}), only the first $S$ sites matter. After $L_g$ has put $V_g$ on
+    the left, $u(g)^\dagger$ moves it to the right, $L_h$ puts $V_h$ on the left, and
+    $u(g)$ brings $V_g$ back:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ u(g) & \cdots & u(g) \\ L_h : wide=3 & & \\ u(g)^\dagger & \cdots & u(g)^\dagger \\ L_g : wide=3 & & \\ A & \cdots & A }
+             & = \chi(g)^{-S}\,\tn{ u(g) & \cdots & u(g) & \\ L_h : wide=3 & & & \\ A & \cdots & A & V_g } \\
+             & = \chi(g)^{-S}\,\tn{ & u(g) & \cdots & u(g) & \\ V_h & A & \cdots & A & V_g } \\
+             & = \tn{ V_h & V_g & A & \cdots & A } = \omega(g,h)\,\tn{ V_{gh} & A & \cdots & A } \\
+             & = \omega(g,h)\,\tn{ L_{gh} : wide=3 & & \\ A & \cdots & A }
+        \end{align*}
+    \end{tnmath}
+\end{proof}
+
+\begin{lemma}[Clustering between two balls]
+    \label{lem:spt_ball_clustering}
+    \lean{MPSTensor.exists_norm_mpvExpectation_mul_sub_mul_le_graphBall}
+    \leanok
+    \uses{def:normal}
+    Let $A$ be normal with $D\geq1$. There are $C>0$ and $0<q<1$ such that,
+    for all $N$ and $k$, all $\ell\geq1$, all sites $a,b$ whose balls of radius
+    $k$ have at least $\ell$ sites between them on both sides, and all
+    operators $P$ on $B_k(a)$ and $Q$ on $B_k(b)$, the expectations in $\varphi_N(A)$ satisfy
+    \begin{align*}
+        \bigl|\langle PQ\rangle-\langle P\rangle\langle Q\rangle\bigr|
+         & \leq C\,q^{\ell}\,\|P\|\,\|Q\|.
+    \end{align*}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:ldp_window_averages}
+    Multiplying $A$ by a scalar and an invertible gauge transformation change
+    neither side, so $A$ may be taken in the trace-preserving gauge. The state
+    is invariant under rotations of the ring. Rotate the ring so that the two
+    balls lie in windows of $2k+1$ sites that do not wrap around it. The
+    expectations are then
+    \begin{tnmath}
+        \[ \langle PQ\rangle = \frac1{Z_N}\,\tn[trace]{ A & A & A & \cdots & A & A & A & A & \cdots & A \\
+                P : gate, green, wide=2 & & | & & | & Q : gate, green, wide=2 & & | & & | \\
+                \bar A & \bar A & \bar A & \cdots & \bar A & \bar A & \bar A & \bar A & \cdots & \bar A }, \]
+    \end{tnmath}
+    where $Z_N$ is the ring without $P$ and $Q$, and the powers of $\E_A$ between them converge exponentially
+    to the projection onto the fixed point.
+    \ifftmpsvolume
+        This gives the bound for operators of norm at most one,
+    \else
+        For operators of norm at most one the bound is
+        Lemma~\ref{lem:ldp_window_averages}(3),
+    \fi
+    and the general case follows by linearity.
+\end{proof}
+
+\begin{lemma}[Uniqueness of the factors of an approximate product]
+    \label{lem:spt_factor_uniqueness}
+    \lean{norm_sub_inner_smul_sq_mul_le,
+        norm_sub_smul_apply_sq_mul_le_of_clustering,
+        IsClusteringFamily.exists_approxEq_smul}
+    \leanok
+    Let $\varphi$ be a unit vector and let $\mc S_1$, $\mc S_2$ be commuting
+    $*$-algebras of operators with
+    $|\langle\varphi,PQ\varphi\rangle
+        -\langle\varphi,P\varphi\rangle\langle\varphi,Q\varphi\rangle|
+        \leq\delta\|P\|\|Q\|$ for $P\in\mc S_1$ and $Q\in\mc S_2$. Let
+    $L,L'\in\mc S_1$ and $R,R'\in\mc S_2$ have norm at most $C$ and satisfy
+    $\|LR\varphi-L'R'\varphi\|\leq\delta C^4$. If $L\varphi\neq0$ and
+    $c=\langle L\varphi,L'\varphi\rangle/\|L\varphi\|^2$, then
+    \begin{align}
+        \|L\varphi\|^2\|R\varphi\|^2\|R'\varphi\|^2\,
+        \|L'\varphi-c\,L\varphi\|^2
+         & \leq4C^8\delta+(C^4+1)C^8\delta^2.
+        \notag
+    \end{align}
+    Consequently, along a sequence of such data with $\delta\to0$, with $C$
+    fixed, and with $LR\varphi$ and $L'R'\varphi$ within $o(1)$ of the same
+    unit vectors, for every ultrafilter on the sequence there is one scalar
+    $c\neq0$ with $L'\varphi-c\,L\varphi\to0$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The assumption on correlations makes
+    $\langle LR\varphi,L'R'\varphi\rangle$ equal to
+    $\langle L\varphi,L'\varphi\rangle\langle R\varphi,R'\varphi\rangle$ up to
+    $\delta C^4$, and likewise for the two norms. Since $LR\varphi$ and
+    $L'R'\varphi$ are close, the Cauchy--Schwarz inequality for them is nearly
+    an equality, and hence so is the one for $L\varphi$ and $L'\varphi$. The
+    left side is the defect in the latter. Along a sequence the norms of
+    $L\varphi$, $R\varphi$ and $R'\varphi$ are bounded below, because the
+    products are close to unit vectors, and $c$ is the limit of the bounded
+    coefficients along the ultrafilter.
+\end{proof}
+
+\begin{lemma}[Rescaled factor systems have one class]
+    \label{lem:spt_rescaled_factor_class}
+    \lean{MPSTensor.H2π_eq_of_mul_eq}
+    \leanok
+    Let $\omega,\omega'\colon G\times G\to\C^\times$ be multiplicative two-cocycles.
+    If $c\colon G\to\C$ has no zeros and
+    $c(g)c(k)\,\omega(g,k)=\omega'(g,k)\,c(gk)$ for all $g,k\in G$, then
+    $[\omega]=[\omega']$ in $H^2(G,\C^\times)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The quotient $\omega/\omega'$ is the coboundary of $c^{-1}$.
+\end{proof}
+
+\begin{lemma}[Edge operators under unitaries]
+    \label{lem:spt_edge_transport_estimates}
+    \lean{norm_dress_apply_sub_le, norm_dress_mul_sub_le,
+        norm_apply_sub_smul_apply_le, norm_conj_conj_sub_conj,
+        norm_apply_sub_apply_conj_le,
+        abs_norm_apply_apply_sq_sub_le_of_clustering,
+        MPSTensor.exists_mem_ballAlgebra_norm_conj_sub_le}
+    \leanok
+    Let $\mc S_1$ and $\mc S_2$ be commuting $*$-algebras of operators, let $u$
+    and $v$ be unitaries that preserve both under conjugation, and let
+    $L,L',L''\in\mc S_1$ and $R\in\mc S_2$.
+    \begin{enumerate}
+        \item Let $K_1\in\mc S_1$ and $K_2\in\mc S_2$ be unitaries, and put
+              $\chi=K_1K_2\psi$. For a unitary $x$ write
+              $L^{x}=xK_1x^\dagger LK_1^\dagger$ and
+              $R^{x}=xK_2x^\dagger RK_2^\dagger$. Then
+              \begin{align}
+                  \|u\chi-L^{u}R^{u}\chi\| & \leq\|u\psi-LR\psi\|,\notag \\
+                  \|u(L')^{v}u^\dagger L^{u}\chi-c\,(L'')^{uv}\chi\|
+                                           & \leq\|uL'u^\dagger L\psi-c\,L''\psi\|
+                  \qquad(c\in\C).\notag
+              \end{align}
+        \item If $W$ is a unitary and $\theta\in\C$, then for all operators
+              $X,X'$ and vectors $\psi,\varphi$
+              \begin{align}
+                  \|WX\psi-\theta X'\varphi\|
+                  \leq\|WXW^\dagger-X'\|\,\|\psi\|
+                  +\|X'\|\,\|W\psi-\theta\varphi\|.\notag
+              \end{align}
+              If $W$ commutes with $u$, then
+              $\|W(uXu^\dagger)W^\dagger-uX'u^\dagger\|=\|WXW^\dagger-X'\|$.
+        \item For $T\in\mc S_1$,
+              $\|uT\psi-R\,uTu^\dagger L\psi\|\leq\|T\|\,\|u\psi-LR\psi\|$.
+        \item If the correlations of $\varphi$ between $\mc S_1$ and $\mc S_2$ are
+              at most $\delta$ as in Lemma~\ref{lem:spt_factor_uniqueness}, and
+              $P\in\mc S_1$ and $Q\in\mc S_2$ have norm at most $C$, then
+              $\bigl|\|QP\varphi\|^2-\|P\varphi\|^2\|Q\varphi\|^2\bigr|
+                  \leq\delta C^4$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    For (1), the operators of $\mc S_1$ commute with those of $\mc S_2$, so
+    \begin{tnmath}
+        \[ u\chi = \tn{ u : gate, yellow, wide=6 & & & & & \\ K_1 & & | & | & K_2 & \\ u^\dagger : gate, yellow, wide=6 & & & & & \\ u : gate, yellow, wide=6 & & & & & \\ \psi : state, gray, wide=6 & & & & & }, \qquad
+            L^{u}R^{u}\chi = \tn{ u : gate, yellow, wide=6 & & & & & \\ K_1 & & | & | & K_2 & \\ u^\dagger : gate, yellow, wide=6 & & & & & \\ L : gate, green, wide=2 & & | & | & R : gate, green, wide=2 & \\ \psi : state, gray, wide=6 & & & & & }: \]
+    \end{tnmath}
+    the difference is the image of $u\psi-LR\psi$ under a unitary. In the second estimate this
+    unitary is $uvK_1(uv)^\dagger K_2$. For (2), write
+    $WX\psi-\theta X'\varphi=(WXW^\dagger-X')W\psi+X'(W\psi-\theta\varphi)$. For
+    (3), the vector on the left is the image of $u\psi-LR\psi$ under
+    $uTu^\dagger$. For (4), $\|QP\varphi\|^2$ is the expectation of
+    $P^\dagger P\,Q^\dagger Q$.
+\end{proof}
+
+\begin{definition}[Symmetric quasi-local transformation]
+    \label{def:spt_quasilocal_transform}
+    \lean{MPSTensor.IsSymmetricCutFactorization,
+        MPSTensor.IsSymmetricQuasiLocalTransform}
+    \leanok
+    \uses{def:mps_tensor}
+    Let $a<b$ be sites of the ring of length $N$, let $I=\{a,\ldots,b\}$, and
+    let $r,r'\geq0$ and $\varepsilon\geq0$. A \emph{symmetric unitary
+    factorized at the ends of $I$} consists of unitaries $U_I$ on $I$ and
+    $U_{I^c}$ on the complement, both commuting with $u(g)^{\otimes N}$ for
+    every $g$, and unitaries $K_1$ on $B_r(a)$ and $K_2$ on $B_r(b)$, such
+    that for $U_0=U_IU_{I^c}$ and $c\in\{a,b\}$ every operator $O$ on $B_r(c)$
+    has an operator $O'$ on $B_{r'}(c)$ with
+    \begin{align}
+        \|U_0OU_0^\dagger-O'\| & \leq\varepsilon\|O\|.
+        \label{eq:spt_cut_quasilocal}
+    \end{align}
+    Symmetric quasi-local unitaries \emph{transform $A$ into $B$} if for all
+    $\varepsilon>0$ and $\ell$ there are $N$, $a<b$ and $\ell\leq r\leq r'$
+    such that $B_{r'}(a)$ and $B_{r'}(b)$ have at least $\ell$ sites between them on
+    both sides, and a symmetric unitary factorized at the ends of $I$ with
+    these data and a phase $\theta$ satisfying
+    \begin{tnmath}
+        \begin{equation}
+            \Biggl\|\ \tn{ U_0 & & & & & & & \\ | & K_1 & & | & | & K_2 & & | \\
+                \varphi_N(A) : state, gray, wide=8 & & & & & & & } - \theta\,
+            \tn{ \varphi_N(B) : state, gray, wide=8 & & & & & & & }\ \Biggr\| \leq\varepsilon.
+            \label{eq:spt_quasilocal_transform}
+        \end{equation}
+    \end{tnmath}
+    The operators $K_1$ and $K_2$ need not commute with the symmetry.
+\end{definition}
+
+\begin{theorem}[Invariance of the class under symmetric quasi-local unitaries]
+    \label{thm:spt_quasilocal_invariance}
+    \lean{MPSTensor.IsSymmetricQuasiLocalTransform.cohomologousTo,
+        MPSTensor.IsSymmetricQuasiLocalTransform.exists_factor_eq}
+    \leanok
+    \uses{def:spt_quasilocal_transform,def:normal,def:h2_cx,def:projective_rep}
+    Let $A$ and $B$ be normal tensors of positive bond dimension with the
+    same physical space, symmetric under $u$ in the sense of
+    (\ref{eq:spt_flow_covariance}) with virtual representations $\rho_A$,
+    $\rho_B$ and characters $\chi_A$, $\chi_B$. If symmetric quasi-local
+    unitaries transform $A$ into $B$, then the factor systems of $\rho_A$ and
+    $\rho_B$ have the same class in $H^2(G,\C^\times)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:spt_edge_operators,lem:spt_ball_clustering,lem:spt_factor_uniqueness,
+        lem:spt_edge_transport_estimates}
+    Choose rings with $\varepsilon_n\to0$ and $\ell_n\to\infty$, and let
+    $L_g$, $R_g$ be the edge operators of $A$ from
+    Lemma~\ref{lem:spt_edge_operators}, with the factor $\chi_A(g)^{|I|}$, of
+    modulus one, absorbed in $L_g$. For large $n$ the balls $B_r(a)$ and
+    $B_r(b)$ contain the $S$ sites on which they act. Put
+    \begin{align}
+        L_g'' & =u_I(g)K_1u_I(g)^\dagger L_gK_1^\dagger,
+              &
+        R_g'' & =u_I(g)K_2u_I(g)^\dagger R_gK_2^\dagger.
+        \notag
+    \end{align}
+    These are operators on $B_r(a)$ and $B_r(b)$, and they satisfy
+    (\ref{eq:spt_edge_action}) and (\ref{eq:spt_edge_law}), without the
+    character, for the vector $K_1K_2\varphi_N(A)$ and the same function
+    $\omega$. The unitary $U_0$ commutes with $u_I(g)$, because $U_I$ commutes
+    with $u_I(g)u_{I^c}(g)$ and with $u_{I^c}(g)$. Conjugation by $U_0$ and
+    (\ref{eq:spt_cut_quasilocal}) therefore give uniformly bounded operators
+    $L'_g$ on $B_{r'}(a)$ and $R'_g$ on $B_{r'}(b)$ satisfying
+    (\ref{eq:spt_edge_action}) and (\ref{eq:spt_edge_law}) for $\varphi_N(B)$
+    up to errors that tend to zero, by (\ref{eq:spt_quasilocal_transform}).
+
+    The edge operators $L^B_g$, $R^B_g$ of $B$ satisfy the same relations with
+    the factor system $\omega_B$. By Lemma~\ref{lem:spt_ball_clustering} for
+    $B$ and Lemma~\ref{lem:spt_factor_uniqueness}, there are scalars
+    $c(g)\neq0$ with $L^B_g\varphi_N(B)-c(g)L'_g\varphi_N(B)\to0$ along an
+    ultrafilter, for all $g$ at once. Inserting this in (\ref{eq:spt_edge_law})
+    for both families gives
+    $c(g)c(h)\,\omega_A(g,h)=\omega_B(g,h)\,c(gh)$.
+\end{proof}
+
+\begin{definition}[Circuits of symmetric gates]
+    \label{def:spt_symmetric_circuit}
+    \lean{MPSTensor.IsSymmetricGateList, MPSTensor.IsSymmetricCircuit}
+    \leanok
+    A \emph{layer of symmetric gates of range $r$} on a ring is a product of
+    unitaries on pairwise disjoint regions of diameter at most $r$, each
+    commuting with $u(g)^{\otimes N}$ for every $g$. A \emph{circuit of
+    symmetric gates of range $s$} is a product of layers whose ranges sum to
+    $s$. A circuit of depth $T$ with gates of diameter at most $r$ thus has
+    range at most $Tr$.
+\end{definition}
+
+\begin{lemma}[A symmetric circuit at the ends of an arc]
+    \label{lem:spt_circuit_cut}
+    \lean{MPSTensor.IsSymmetricCircuit.exists_isSymmetricCutFactorization,
+        MPSTensor.isSymmetricQuasiLocalTransform_of_isSymmetricCircuit,
+        MPSTensor.isSymmetricCircuit_op}
+    \leanok
+    \uses{def:spt_symmetric_circuit,def:spt_quasilocal_transform}
+    Let $M$ be a circuit of symmetric gates of range $s$ and let $a,b$ be
+    sites with $B_{2s}(a)\cap B_{2s}(b)=\emptyset$. Then
+    $M=U_IU_{I^c}K_1K_2$ for a symmetric unitary factorized at the ends of
+    $I=\{a,\ldots,b\}$ with radii $r=2s$, $r'=3s$ and $\varepsilon=0$. A
+    unitary circuit of depth $T$ whose gates and one-site unitaries commute
+    with the symmetry, on cells of diameter at most $r$ that all count towards
+    the depth, is a circuit of symmetric gates of range $Tr$.
+\end{lemma}
+
+\begin{proof}\leanok
+    By induction on the number of layers. In each layer collect the gates
+    inside $I$, those inside $I^c$, and the remaining ones, which lie in
+    $B_{2r}(a)$ or $B_{2r}(b)$, where $r$ is the range of the layer. The
+    first two products are multiplied to $U_I$ and $U_{I^c}$. The others are
+    moved to the right through $U_IU_{I^c}$, which enlarges their supports by
+    the range of the previous layers, and are multiplied to $K_1$ and $K_2$.
+    One-site unitaries form a layer of range zero, and a global phase is a
+    gate on the empty region.
+\end{proof}
+
+\begin{corollary}[Symmetric circuits of bounded depth preserve the class]
+    \label{cor:spt_symmetric_circuit_invariance}
+    \lean{MPSTensor.cohomologousTo_of_isSymmetricCircuit}
+    \leanok
+    \uses{def:spt_symmetric_circuit,def:normal,def:h2_cx,def:projective_rep}
+    Let $A$ and $B$ be as in Theorem~\ref{thm:spt_quasilocal_invariance},
+    without the assumption that symmetric quasi-local unitaries transform one
+    into the other, and let $s\geq0$. If for every $\varepsilon>0$ there are
+    arbitrarily long rings with a circuit $M$ of symmetric gates of range $s$
+    and a phase $\theta$ such that
+    $\|M\varphi_N(A)-\theta\varphi_N(B)\|\leq\varepsilon$, then the factor
+    systems of $\rho_A$ and $\rho_B$ have the same class in
+    $H^2(G,\C^\times)$. Compare \cite{ChenGuWen2011}.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{lem:spt_circuit_cut,thm:spt_quasilocal_invariance}
+    By Lemma~\ref{lem:spt_circuit_cut}, on long rings the circuits are
+    symmetric unitaries factorized at the ends of an arc, with radii $2s'$ and
+    $3s'$ for every $s'\geq s$ and without error, so
+    Theorem~\ref{thm:spt_quasilocal_invariance} applies.
+\end{proof}
+
+\begin{lemma}[A product state close to a symmetric state is symmetric]
+    \label{lem:spt_product_eigenvector}
+    \lean{MPSTensor.toEuclideanCLM_eq_inner_smul_of_commute}
+    \leanok
+    \uses{def:normal,def:twisted_tensor}
+    Let $B$ be normal of positive bond dimension, let $w$ be a unitary on
+    $\C^d$ with $\sum_jw_{ij}B^j=\chi VB^iV^{-1}$, and let $v\in\C^d$ be a unit
+    vector. Suppose that on arbitrarily long rings there are unitaries $M$
+    commuting with $w^{\otimes N}$ and phases $\theta$ with
+    $\|Mv^{\otimes N}-\theta\varphi_N(B)\|\leq\tfrac18$. Then
+    $wv=\langle v,wv\rangle v$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The vector $\varphi_N(B)$ is an eigenvector of $w^{\otimes N}$ with
+    eigenvalue $\chi^N$, and $|\chi|=1$. Since $M$ is unitary and commutes with
+    $w^{\otimes N}$, this gives
+    $\|w^{\otimes N}v^{\otimes N}-\chi^Nv^{\otimes N}\|\leq\tfrac14$, and hence
+    $|\langle v,wv\rangle^N-\chi^N|\leq\tfrac14$. If $|\langle v,wv\rangle|<1$,
+    the first term tends to zero, a contradiction. So
+    $|\langle v,wv\rangle|=1$, and the Cauchy--Schwarz inequality is an
+    equality.
+\end{proof}
+
+\begin{corollary}[No symmetric preparation of a nontrivial class]
+    \label{cor:spt_no_symmetric_preparation}
+    \lean{MPSTensor.exists_lt_norm_sub_of_isSymmetricCircuit,
+        MPSTensor.exists_lt_norm_sub_of_unitaryCircuit}
+    \leanok
+    \uses{def:spt_symmetric_circuit,def:normal,def:h2_cx,def:projective_rep}
+    Let $B$ be a normal tensor of positive bond dimension, symmetric under
+    $u$ in the sense of (\ref{eq:spt_flow_covariance}), whose virtual
+    representation has a nontrivial class in $H^2(G,\C^\times)$. For every unit
+    vector $v\in\C^d$ and every $s$ there are $\varepsilon>0$ and $N_0$ such
+    that for all $N\geq N_0$, all circuits $M$ of symmetric gates of range $s$
+    on the ring of length $N$, and all phases $\theta$,
+    $\|Mv^{\otimes N}-\theta\varphi_N(B)\|>\varepsilon$.
+    In particular this holds for symmetric circuits of depth at most $T$ with
+    gates of diameter at most $r$, with $\varepsilon$ and $N_0$ depending only
+    on $B$, $u$, $v$, $T$ and $r$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{lem:spt_product_eigenvector,cor:spt_symmetric_circuit_invariance,lem:spt_circuit_cut}
+    Otherwise there are such circuits on arbitrarily long rings with
+    arbitrarily small error. By Lemma~\ref{lem:spt_product_eigenvector},
+    $u(g)v=\kappa(g)v$ for a character $\kappa$. So $v^{\otimes N}$ is the
+    periodic state of the injective tensor of bond dimension one with letters
+    $v_i$, which is symmetric with the trivial virtual representation.
+    Corollary~\ref{cor:spt_symmetric_circuit_invariance} then shows that the
+    class of $B$ is trivial.
+\end{proof}
+
+The next statements concern interactions. Let $h$ be a Hermitian two-site
+operator with $\|h\|\leq J$, and let $H_N$ be the sum of its translates on the
+ring of length $N$. A unit vector $\psi$ is a \emph{gapped ground state} of $h$
+on the ring if it spans the lowest eigenspace of $H_N$ and all other
+eigenvalues lie at least $\delta$ above the lowest one. The interaction is
+\emph{symmetric} if $H_N$ commutes with $u(g)^{\otimes N}$ for all $g$ and
+$N\geq2$. Constants depend only on $d$, $J$ and $\delta$. In
+\cite{Schuch2011Phases} the ground states are matrix product states; for the
+infinite chain the class of a gapped ground state is that
+of~\cite{Ogata2018Z2Index}.
+
+\begin{lemma}[Symmetries of a unique ground state]
+    \label{lem:unique_ground_state_symmetry}
+    \lean{ManyBody.exists_apply_eq_smul_of_finrank_groundSpace_eq_one,
+        ManyBody.star_dotProduct_conj_mulVec_of_finrank_groundSpace_eq_one}
+    \leanok
+    Let $\psi$ span the eigenspace of a Hamiltonian $H$ for some energy. If $[H,V]=0$, then
+    $V\psi=\chi\psi$ for some $\chi\in\C$. If $V$ is in addition unitary, then
+    $\langle\psi,V^\dagger OV\psi\rangle=\langle\psi,O\psi\rangle$ for every operator $O$. In
+    particular, the local reduced density matrices of the unique ground state of a translation
+    invariant Hamiltonian do not depend on the position \cite[Section~II.A]{Cirac2021Matrix}.
+\end{lemma}
+
+\begin{proof}\leanok
+    $V$ preserves the eigenspace, which is a line. For unitary $V$ and $\psi\neq0$, comparing the
+    norms of $V\psi$ and $\psi$ gives $|\chi|=1$.
+\end{proof}
+
+\begin{lemma}[Entropy and correlations of ground states on a ring]
+    \label{lem:spt_ring_area_law}
+    \lean{TNLean.MPS.AreaLaw.exists_regionEntropy_blockPreimage_le,
+        TNLean.MPS.AreaLaw.exists_regionEntropy_ring_le,
+        MPSTensor.IsGappedRingState,
+        MPSTensor.exists_projection_regionState_le,
+        MPSTensor.exists_le_norm_regionState,
+        MPSTensor.exists_hasCorrelationsLE}
+    \leanok
+    Let $\psi$ be a gapped ground state on a ring of length $N$, with $N$ even
+    in (1)--(3).
+    \begin{enumerate}
+        \item The entropy of every arc in $\psi$ is at most a constant $S$.
+        \item For every arc and every $w\geq0$ there is a projection of rank at
+              most $e^{S+w}$ on the arc outside which the reduced state of the
+              arc has weight at most $Ce^{-cw}$.
+        \item The norm of the reduced state of every arc is at least a constant
+              $p>0$.
+        \item The correlations of $\psi$ between two regions at distance at
+              least $r$ are at most $C(N+1)e^{-cr}\|P\|\|Q\|$ for operators
+              $P$, $Q$ on them.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:hastings_area_law}
+    Fold the ring in the middle of the arc, so that each site is paired with
+    its reflection. The pairs form an open chain of local dimension $d^2$ with
+    nearest-neighbour interactions, and the arc is an initial segment of it.
+    This gives (1) by \ifftmpsvolume the area law for gapped
+    chains~\cite{Hastings2007AreaLaw}\else
+        Lemma~\ref{thm:hastings_area_law}\fi. A state of entropy at
+    most $S$ has an eigenvalue at least $e^{-S}$, which is (3). For (2),
+    take the spectral projection onto the eigenvalues at least $e^{-(S+w)}$. An
+    arc is crossed by a bounded number of terms, so the weight of the
+    eigenvalues below $e^{-(s+w)}$, with $s$ the entropy, decays exponentially in
+    $w$ in the ground state of a gapped Hamiltonian~\cite[``Marginal moment and tail
+    bounds'']{QICLean2026Blueprint}.
+    Statement (4) is the decay of correlations in a gapped ground
+    state~\cite{QICLean2026Blueprint}.
+\end{proof}
+
+\begin{theorem}[Edge operators of a gapped symmetric ground state]
+    \label{thm:spt_ground_edge_operators}
+    \lean{MPSTensor.exists_unitary_norm_sub_regionOp_le,
+        MPSTensor.exists_edgeOperators}
+    \leanok
+    \uses{lem:spt_ring_area_law}
+    There are $C,c>0$ and $K$ such that the following holds. Let $\psi$ be a
+    gapped ground state on a ring of even length $N$, and let $v$ be a unitary
+    of one site with $v^{\otimes N}\psi=\chi\psi$. Let $I=\{a,\ldots,b\}$ be an
+    arc such that $I$ and its complement have at least $K(r+1)$ sites. Then
+    there are operators $L$ on $B_r(a)$ and $R$ on $B_r(b)$ of norm at most one
+    with
+    \begin{align}
+        \|v_I\psi-LR\psi\| & \leq C(N+1)e^{-cr}.
+        \label{eq:spt_ground_edge_action}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:spt_ring_area_law}
+    The complement of $B_r(a)\cup B_r(b)$ has a component $P$ inside $I$ and a
+    component $Q$ outside $I$. On $P$ the operator $v_I$ acts as $v^{\otimes N}$
+    and on $Q$ as the identity, so $\psi$ and $v_I\psi$ have the same reduced state
+    on $P$ and the same on $Q$. By the decay of correlations their expectations of
+    products $A\otimes B$ of operators on $P$ and $Q$ nearly agree. A subspace of
+    small dimension carries most of the state on $P$, by part~(2) of
+    Lemma~\ref{lem:spt_ring_area_law}, so the two reduced states on $P\cup Q$ are
+    close in trace norm. Hence Uhlmann's theorem gives a unitary on $B_r(a)\cup B_r(b)$ that
+    carries $\psi$ nearly to $v_I\psi$~\cite[``Two vectors that agree on
+    products'']{QICLean2026Blueprint}. The unitary $v_I$ is a product over the
+    sites, and the correlations between the two balls are small. Hence the
+    unitary may be replaced by a product $LR$~\cite[``Operators near two far
+    regions are products'']{QICLean2026Blueprint}, where part~(3) bounds the
+    norms of the reduced states from below; a ball that crosses the last site is
+    the complement of an arc, and the reduced states of a vector on a region and
+    on its complement have the same norm.
+\end{proof}
+
+\begin{definition}[Factor systems up to an error]
+    \label{def:spt_factor_close}
+    \lean{FactorClose, HasCorrelations, IsEdgeFamily, MPSTensor.IsEdgeFactor,
+        MPSTensor.arcSymmetry}
+    \leanok
+    A function $\omega:G\times G\to\C$ with $|\omega|=1$ is a \emph{factor
+    system of $\psi$ up to $\varepsilon$}, for the arc $I=\{a,\ldots,b\}$ and the
+    radius $r$, if there are operators $L_g$ on $B_r(a)$ and $R_g$ on $B_r(b)$ of
+    norm at most one with
+    \begin{align}
+        \|u_I(g)\psi-L_gR_g\psi\| & \leq\varepsilon,
+                                  &
+        \|u_I(g)L_hu_I(g)^\dagger L_g\psi-\omega(g,h)L_{gh}\psi\|
+                                  & \leq\varepsilon.
+        \label{eq:spt_edge_factor}
+    \end{align}
+    Two functions $\omega$, $\omega'$ are \emph{cohomologous up to $e$} if there
+    are $c(g)$ of modulus one with
+    $|c(g)c(h)\omega(g,h)-\omega'(g,h)c(gh)|\leq e$ for all $g,h$.
+\end{definition}
+
+\begin{lemma}[Existence, uniqueness and transport of factor systems]
+    \label{lem:spt_factor_system_estimates}
+    \lean{MPSTensor.exists_isEdgeFactor, IsEdgeFamily.factorClose,
+        HasCorrelations.exists_norm_sub_smul_le, HasCorrelations.exists_factor,
+        IsEdgeFamily.transport, FactorClose.trans,
+        MPSTensor.exists_hasCorrelations_ballAlgebra}
+    \leanok
+    \uses{def:spt_factor_close}
+    \begin{enumerate}
+        \item There are $C,c>0$ and $K$ such that every gapped ground state of a
+              symmetric interaction on a ring of even length $N$ has a factor
+              system up to $C(N+1)e^{-cr}$ on every arc $I$ such that $I$ and
+              its complement have at least $K(r+1)$ sites.
+        \item If the correlations of $\psi$ between the two balls are at most
+              $\eta$, two factor systems of $\psi$ up to $\varepsilon$ are
+              cohomologous up to $58\sqrt{\eta+2\varepsilon}$.
+        \item Let a symmetric unitary factorized at the ends of $I$, with error
+              $\beta$ in (\ref{eq:spt_cut_quasilocal}), carry $\psi$ to
+              $\theta\psi'$ up to $\beta$. Then a factor system of $\psi$ up to
+              $\varepsilon$ is one of $\psi'$ up to $\varepsilon+O(\beta)$, for
+              the larger radius.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:spt_ground_edge_operators,def:spt_quasilocal_transform,lem:spt_edge_transport_estimates}
+    The ground state is unique, so $u(g)^{\otimes N}$ acts on it by a scalar and
+    Theorem~\ref{thm:spt_ground_edge_operators} gives $L_g$ and $R_g$. Both
+    $u_I(g)L_hu_I(g)^\dagger L_g$ and $L_{gh}$, together with the corresponding
+    operators at $b$, carry $\psi$ nearly to $u_I(gh)\psi$. If
+    $LR\psi$ and $L'R'\psi$ are close to the same unit vector and the
+    correlations are small, equality nearly holds in the Cauchy--Schwarz
+    inequality for $L\psi$ and $L'\psi$, so $L'\psi$ is close to a multiple of
+    $L\psi$ by a phase. This gives $\omega$, and (2) by comparing
+    (\ref{eq:spt_edge_factor}) for the two families. For (3) proceed as in
+    Theorem~\ref{thm:spt_quasilocal_invariance}, keeping the errors of
+    Lemma~\ref{lem:spt_edge_transport_estimates}.
+\end{proof}
+
+\begin{lemma}[The flow between two nearby interactions]
+    \label{lem:spt_short_flow}
+    \lean{MPSTensor.IsSymmetricInteraction,
+        MPSTensor.exists_isSymmetricCutFactorization_of_norm_sub_le,
+        ManyBody.isUniformlyLocal_translationInvariant,
+        ManyBody.exists_continuousLinearMap_translationInvariant_term}
+    \leanok
+    \uses{def:spt_quasilocal_transform}
+    There are $C,c,\alpha>0$ such that the following holds. Let $h$ and $h'$ be
+    symmetric interactions of norm at most $J$ with a gap $\delta$ on the ring of
+    length $N$, with $4N\|h'-h\|\leq\delta$, and let $\psi$ be the gapped ground
+    state of $h$. Then $h'$ has a gapped ground state $\psi'$, and for every arc
+    $I$ whose ends have disjoint balls of radius $l$ a symmetric unitary
+    factorized at the ends of $I$ with radii $l$ and $2l$ carries $\psi$ to a
+    phase times $\psi'$, with error $\beta=(2l+1)Ce^{-cl^\alpha}$ here and in
+    (\ref{eq:spt_cut_quasilocal}).
+\end{lemma}
+
+\begin{proof}\leanok
+    The Hamiltonians on the ring differ by at most $N\|h'-h\|\leq\delta/4$ in
+    norm, so the segment from $h$ to $h'$ has a unique ground state and a gap
+    $\delta/2$. The segment consists of symmetric interactions, but its elements
+    need not commute with $u(g)\otimes u(g)$. There is a linear map $S$ on
+    two-site operators such that $S(h)$ has the same ring Hamiltonians as $h$,
+    is Hermitian if $h$ is, and commutes with $u(g)\otimes u(g)$ if $h$ is
+    symmetric~\cite[``A symmetric local operator for symmetric
+    Hamiltonians'']{QICLean2026Blueprint}. Apply $S$ to the segment, and take the
+    spectral flow, which factorizes at the ends of an
+    arc~\cite[``The spectral flow on a ring, cut at the ends of an
+    arc'']{QICLean2026Blueprint}. Its generator is bounded because $h'-h$ is
+    bounded, uniformly in $N$.
+\end{proof}
+
+\begin{theorem}[Factor systems along a continuous path on one ring]
+    \label{thm:spt_factor_system_path}
+    \lean{MPSTensor.exists_factorClose_of_continuousOn}
+    \leanok
+    \uses{def:spt_factor_close}
+    There are $C,c,\alpha>0$ and $m,K$ such that the following holds on every
+    ring of even length $N$. Let $h_\gamma$, $0\leq\gamma\leq1$, be a continuous
+    path of symmetric interactions of norm at most $J$ with a gap $\delta$ on the
+    ring, and let $h_0$ have the gapped ground state $\psi$. Then $h_1$ has a
+    gapped ground state. If $\omega$ and $\omega'$ are factor systems up to
+    $\varepsilon$ of $\psi$ and of a gapped ground state of $h_1$, for an arc $I$
+    such that $I$ and its complement have at least $K(r+1)$ sites, then they are
+    cohomologous up to
+    \begin{align}
+        C(N+1)^m\sqrt{\varepsilon+e^{-cr^\alpha}}.
+        \label{eq:spt_factor_system_path}
+    \end{align}
+    The path may have infinite length.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:spt_factor_system_estimates,lem:spt_short_flow}
+    The path lies in a ball of a space of dimension $m$, the two-site operators.
+    So there are at most $(CN)^m$ points of the path, starting at $h_0$ and ending
+    at $h_1$, whose consecutive distances are at most
+    $\delta/4N$~\cite[``Short chains along a continuous
+    path'']{QICLean2026Blueprint}. The points need not follow the order of the
+    path. For two consecutive points apply Lemma~\ref{lem:spt_short_flow} and
+    parts (3) and (2) of Lemma~\ref{lem:spt_factor_system_estimates}: any factor
+    systems of the two ground states are cohomologous up to
+    $C\sqrt{\varepsilon+(N+1)e^{-cr^\alpha}}$. At each point choose a factor system
+    by part (1), so that the errors of the transport do not accumulate. Add the
+    errors of all steps.
+\end{proof}
+
+\begin{definition}[Arc sequences and the class of a sequence of states]
+    \label{def:spt_edge_class}
+    \lean{MPSTensor.IsArcSequence, MPSTensor.isArcSequence_sqrt,
+        MPSTensor.IsEdgeClass, IsApproxEdgeFamily, IsClusteringFamily}
+    \leanok
+    \uses{def:h2_cx,def:spt_factor_close}
+    An \emph{arc sequence} consists of rings of even lengths $N_n$, arcs
+    $I_n=\{a_n,\ldots,b_n\}$ and radii $r_n$ such that the balls
+    $B_{r_n}(a_n)$ and $B_{r_n}(b_n)$ are disjoint for every $n$ and, along a
+    given filter, the length of $I_n$ and that of its complement exceed every
+    multiple of $r_n+1$ and $N_n^me^{-cr_n^\alpha}\to0$ for all $m$ and $c,\alpha>0$. For
+    example $N_n=4(n+1)$, $a_n=0$, $b_n=2(n+1)$ and $r_n=\lfloor\sqrt n\rfloor$.
+    A class $x\in H^2(G,\C^\times)$ is a \emph{class of the states $\psi_n$}
+    along an ultrafilter if there are a cocycle $\omega$ in $x$ and uniformly
+    bounded operators $L_g$ on $B_{r_n}(a_n)$ and $R_g$ on $B_{r_n}(b_n)$ that
+    satisfy (\ref{eq:spt_edge_factor}) with errors that tend to zero along the
+    ultrafilter.
+\end{definition}
+
+\begin{theorem}[The class of a gapped symmetric ground state]
+    \label{thm:spt_ground_state_class}
+    \lean{MPSTensor.IsArcSequence.existsUnique_isEdgeClass,
+        MPSTensor.IsArcSequence.isEdgeClass_eq_of_continuousOn,
+        MPSTensor.IsArcSequence.isClusteringFamily,
+        MPSTensor.IsArcSequence.exists_isApproxEdgeFamily,
+        MPSTensor.IsArcSequence.exists_factor_eq_of_continuousOn,
+        IsApproxEdgeFamily.factor_mul_eq,
+        IsApproxEdgeFamily.exists_factor_eq}
+    \leanok
+    \uses{def:spt_edge_class}
+    Fix an arc sequence and an ultrafilter.
+    \begin{enumerate}
+        \item The gapped ground states of a symmetric interaction on the rings of
+              the sequence have exactly one class in $H^2(G,\C^\times)$.
+        \item Let $h_\gamma$, $0\leq\gamma\leq1$, be a continuous path of symmetric
+              interactions with a gap $\delta>0$ for all $\gamma$ on all rings of
+              the sequence. If $h_0$ and $h_1$ have unique ground states on
+              these rings, the classes of the ground states agree.
+    \end{enumerate}
+    The class in (1) may depend on the arc sequence and the
+    ultrafilter.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:spt_factor_system_estimates,thm:spt_factor_system_path,lem:spt_factor_uniqueness,lem:spt_ring_area_law}
+    On each ring take a factor system $\omega_n$ from
+    Lemma~\ref{lem:spt_factor_system_estimates}. The numbers $\omega_n(g,h)$
+    have modulus one and converge along the ultrafilter to $\omega(g,h)$. Put
+    $\alpha_g(T)=u_I(g)Tu_I(g)^\dagger$. Up to errors that tend to zero,
+    \begin{align}
+        \alpha_{gh}(L_k)\alpha_g(L_h)L_g\psi
+         & =\omega(g,h)\,\omega(gh,k)\,L_{ghk}\psi,
+        \notag \\
+        R_g\,\alpha_g\bigl(\alpha_h(L_k)L_h\bigr)L_g\psi
+         & =u_I(g)\,\alpha_h(L_k)L_h\psi
+        =\omega(h,k)\,\omega(g,hk)\,R_gL_{ghk}\psi.
+        \notag
+    \end{align}
+    The left sides agree after multiplication of the first by $R_g$, and
+    $R_gL_{ghk}\psi$ does not tend to zero because the correlations between the
+    two ends do. So $\omega$ is a cocycle. Its class is unique by
+    Lemma~\ref{lem:spt_factor_uniqueness}. For (2), the bound
+    (\ref{eq:spt_factor_system_path}) tends to zero along the arc sequence, so the
+    limits of the phases $c_n(g)$ along the ultrafilter relate the two limiting
+    factor systems by a coboundary.
+\end{proof}
+
+\begin{theorem}[The class is constant along a gapped symmetric path]
+    \label{thm:spt_gapped_path_class}
+    \lean{MPSTensor.cohomologousTo_of_gappedPath,
+        MPSTensor.SymmetricGappedInteractionPath.cohomologousTo,
+        MPSTensor.IsEventuallyUniqueGroundLine,
+        MPSTensor.IsUniqueGroundLine.isEventuallyUniqueGroundLine}
+    \leanok
+    \uses{def:normal,def:h2_cx,def:projective_rep,def:spt_common_space_gapped_path}
+    Let $A$ and $B$ be normal tensors of positive bond dimension, symmetric
+    under $u$ in the sense of (\ref{eq:spt_flow_covariance}) with virtual
+    representations $\rho_A$, $\rho_B$ and characters $\chi_A$, $\chi_B$. Let
+    $h_\gamma$, $0\leq\gamma\leq1$, be a continuous path of symmetric Hermitian
+    two-site interactions. Let $\delta>0$ and $N_0$ be such that for $N\geq N_0$
+    and all $\gamma$ every eigenvalue of $H_N(\gamma)$ other than the lowest one
+    lies at least $\delta$ above it. If for all sufficiently large $N$ the lowest
+    eigenspaces of $H_N(0)$ and $H_N(1)$ are spanned by the nonzero vectors
+    $\ket{V^{(N)}(A)}$ and $\ket{V^{(N)}(B)}$, then the factor systems of
+    $\rho_A$ and $\rho_B$ have the same class in $H^2(G,\C^\times)$. In
+    particular this holds for the symmetric gapped paths of
+    Definition~\ref{def:spt_common_space_gapped_path}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:spt_ground_state_class,lem:spt_edge_operators,lem:spt_ball_clustering}
+    The operators of Lemma~\ref{lem:spt_edge_operators} at the ends of the arcs
+    of an arc sequence satisfy (\ref{eq:spt_edge_factor}) for the periodic states
+    of $A$ with $\omega=\omega_A$, and likewise for $B$. Apply
+    Theorem~\ref{thm:spt_ground_state_class}(2).
+\end{proof}
+
+The converse holds as well, by the path of
+\cite[Section~II.F.2]{Schuch2011Phases} between two tensors with cohomologous
+virtual representations.
+
+\begin{definition}[The same symmetric gapped phase]
+    \label{def:spt_symmetric_gapped_phase}
+    \lean{MPSTensor.IsSameSymmetricGappedPhase}
+    \leanok
+    \uses{def:spt_common_physical_relation,def:spt_common_space_gapped_path,def:parent_interaction,def:injective}
+    Two tensors with on-site symmetries are \emph{in the same symmetric gapped
+    phase} if, in a common physical space
+    (Definition~\ref{def:spt_common_physical_relation}), the blocked tensors
+    are injective and their two-site parent interactions are joined by a
+    continuous symmetric gapped path
+    (Definition~\ref{def:spt_common_space_gapped_path}). There is no
+    condition on the lowest eigenspaces inside the path. This is the notion of
+    \cite[Section~II.C]{Schuch2011Phases}, for tensors blocked to the standard
+    form of its Section~II.A.
+\end{definition}
+
+\begin{theorem}[Classification of symmetric gapped phases]
+    \label{thm:spt_gapped_phase_classification}
+    \lean{MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous,
+        MPSTensor.isSameSymmetricGappedPhase_of_cohomologous,
+        MPSTensor.IsSameSymmetricGappedPhase.cohomologousTo,
+        MPSTensor.IsSameSymmetricGappedPhase.symm}
+    \leanok
+    \uses{def:spt_symmetric_gapped_phase,def:normal,def:h2_cx,def:projective_rep}
+    Let $A_0,A_1$ be normal tensors of positive bond dimension, symmetric
+    under $U^0,U^1$ in the sense of (\ref{eq:spt_flow_covariance}) with virtual
+    representations $V^0,V^1$ and characters $\chi_0,\chi_1$ of modulus one.
+    Then $A_0$ and $A_1$ are in the same symmetric gapped phase if and only if
+    the factor systems of $V^0$ and $V^1$ have the same class in
+    $H^2(G,\C^\times)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:spt_gapped_path_class,thm:spt_common_physical_injective_path,lem:spt_common_physical_relation,lem:spt_common_physical_blocking,thm:spt_exact_phase_forward,thm:spt_exact_phase_gauge_invariance,thm:spt_canonical_injective_ground_path}
+    By Lemma~\ref{lem:spt_common_physical_relation} the characters may be
+    removed from the on-site representations. Suppose the classes agree. By
+    Lemma~\ref{lem:spt_common_physical_blocking} the tensors may be replaced by
+    blocked tensors, with the same virtual representations, which are injective
+    for a suitable length. Then Lemma~\ref{thm:spt_exact_phase_forward} reduces the claim to unitary
+    virtual representations with the same factor system, which is
+    Definition~\ref{thm:spt_common_physical_injective_path}. Conversely, blocking and
+    isometric inclusion preserve the virtual representations, up to a
+    character. The lowest eigenspaces of the parent Hamiltonians on the
+    rings of $N\geq2$ sites are spanned by the periodic states of the included
+    tensors, so Theorem~\ref{thm:spt_gapped_path_class} applies to the path.
+\end{proof}
+
+\begin{corollary}[A nontrivial class is not in the phase of a product state]
+    \label{cor:spt_not_product_phase}
+    \lean{MPSTensor.not_isSameSymmetricGappedPhase_productTensor,
+        MPSTensor.twistedTensor_productTensor}
+    \leanok
+    \uses{def:spt_symmetric_gapped_phase,def:normal,def:h2_cx,def:projective_rep}
+    Let $A$ be a normal tensor of positive bond dimension, symmetric in the
+    sense of (\ref{eq:spt_flow_covariance}) with a character of modulus one,
+    whose virtual representation has a nontrivial class in $H^2(G,\C^\times)$.
+    Let $v\neq0$ be a vector of a site with a unitary representation $U$ of $G$
+    and $U(g)v=\kappa(g)v$ for a character $\kappa$ of modulus one. Then $A$
+    and the tensor of bond dimension one with letters $v_i$ are not in the same
+    symmetric gapped phase.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:spt_gapped_phase_classification}
+    The product state is symmetric with the trivial virtual
+    representation and the character $\kappa$, so its class is trivial. Apply
+    Theorem~\ref{thm:spt_gapped_phase_classification}.
+\end{proof}
+
+\begin{corollary}[Several copies of any two states are in the same phase]
+    \label{cor:spt_copies_same_phase}
+    \lean{MPSTensor.isSameSymmetricGappedPhase_copies,
+        MPSTensor.isSameSymmetricGappedPhase_of_isMulCoboundary₂,
+        MPSTensor.copies, MPSTensor.copiesAction, MPSTensor.mpv_copies,
+        MPSTensor.isNormal_copies}
+    \leanok
+    \uses{def:spt_symmetric_gapped_phase,def:normal}
+    Let $A_0,A_1$ be normal tensors of bond dimensions $D_0,D_1\geq1$ whose states
+    are invariant, up to phases, under on-site unitary representations $U^0,U^1$ of
+    a group $G$. Then $D_0$ copies of the first state and $D_1$ copies of the second,
+    with the actions $(U^0)^{\otimes D_0}$ and $(U^1)^{\otimes D_1}$, are in the same
+    symmetric gapped phase \cite[Section~IV.C]{Schuch2011Phases}.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:spt_gapped_phase_classification,thm:projective_tensor_power_linear}
+    Copies of a normal tensor are normal, because the products of words of length $N$
+    span a tensor product of full matrix algebras. If $V$ is the virtual
+    representation of one copy, with factor system $\omega$, then $V^{\otimes D}$ has
+    the factor system $\omega^D$, which is the coboundary of $\det V$. So both
+    classes are trivial.
+\end{proof}
+
+\begin{remark}[Comparison with the classification by matrix product states]
+    \label{rem:spt_gapped_path_class}
+    Theorems~\ref{thm:spt_gapped_path_class}
+    and~\ref{thm:spt_gapped_phase_classification} assume nothing about the
+    lowest eigenspaces of $H_N(\gamma)$ for $0<\gamma<1$. The separation of
+    phases in \cite[Section~II.F.2]{Schuch2011Phases} and in
+    Theorem~\ref{thm:spt_classification} assumes that they are spanned by
+    injective matrix product states of bounded bond dimension;
+    \cite{Schuch2011Phases} expects cohomology classes to label gapped phases
+    beyond matrix product states.
+\end{remark}
+
+The definition of a phase allows arbitrary representations of the symmetry
+along the path. For a finite group this is no more than what blocking provides,
+by the following statement.
+
+\begin{tntensors}
+    \tndeclare{U}{gate, yellow}
+    \tndeclare{W}{matrix, orange}
+    \tndeclare{J}{block, green, wide=3, up*3, down}
+    \tndeclare{a}{block, blue, up[heavy], down}
+    \tndeclare{\psi}{state, gray}
+    \tndeclare{V}{gate, yellow}
+\end{tntensors}
+\begin{theorem}[Tensor powers of a faithful representation]
+    \label{thm:spt_faithful_tensor_power}
+    \lean{TNLean.exists_injective_intertwiner_tensorPower,
+        TNLean.exists_injective_intertwiner_tensorPower_of_trace_nonneg}
+    \leanok
+    Let $U$ be a unitary representation of a finite group $G$ on a space of
+    dimension at least two, such that $U(g)$ is a multiple of $\mathbb 1$ only
+    for $g=1$. This holds in particular if $U$ is faithful and
+    $\operatorname{tr}U(g)\ge0$ for all $g$, as for a faithful
+    $V\otimes\bar V$. Then for every finite-dimensional representation $W$ of
+    $G$ and all large $N$ there is an injective linear map $J$ with
+    \begin{tnmath}
+        \[ \tn{ U(g) & \cdots & U(g) \\ J & & } = \tn{ J & & \\ & W(g) & }\,,\qquad g\in G \]
+    \end{tnmath}
+    \cite[Section~IV.C]{Schuch2011Phases},
+    \cite{gap:spc11_faithful_power_finite_group}.
+\end{theorem}
+
+\begin{proof}\leanok
+    The eigenspaces of the finitely many $U(g)$, $g\ne1$, are proper subspaces
+    and do not cover the space. Hence there is a unit vector $\psi$ that is an
+    eigenvector of no $U(g)$, $g\ne1$, and
+    $|\langle\psi,U(g)\psi\rangle|<1$. Let $e_i$ be the basis vectors of the
+    space of $W$, let $a_i$ be distinct product basis vectors of $s$ factors, and
+    let $Xe_i=a_i\otimes\psi^{\otimes M}$. The map
+    \begin{tnmath}
+        \[ J=\sum_{g\in G}\,\tn{ U(g)^{\otimes s} : up[heavy], down[heavy] & U(g) & \cdots & U(g) \\ a & \psi & \cdots & \psi \\ W(g^{-1}) & & & } \]
+    \end{tnmath}
+    intertwines, and
+    \begin{align}
+        X^\dagger J=\sum_{g\in G}\langle\psi,U(g)\psi\rangle^M\,
+        \bigl(\langle a_i,U(g)^{\otimes s}a_j\rangle\bigr)_{i,j}W(g^{-1})
+        \longrightarrow\mathbb 1\qquad(M\to\infty).
+        \notag
+    \end{align}
+    For large $M$ the determinant of $X^\dagger J$ is nonzero, so $J$ is
+    injective.
+\end{proof}
+
+\begin{lemma}[An ancilla qubit with trivial action]
+    \label{lem:spt_symmetric_ancilla}
+    \lean{TNLean.adjacentPairs, TNLean.nestedPairs,
+        TNLean.conj_kronecker_mulVec_pairs, TNLean.linearIndependent_pairs}
+    \leanok
+    Let $\ket{\omega}=\sum_i\ket{i,i}$ in $\C^D\otimes\C^D$. For every unitary $V$
+    the vectors $\ket\omega_{12}\ket\omega_{34}$ and
+    $\ket\omega_{14}\ket\omega_{23}$ are fixed by
+    $\bar V\otimes V\otimes\bar V\otimes V$:
+    \begin{tnmath}
+        \[ \tn{ \bar V & V & \bar V & V \\ \cup & & \cup & } = \tn{ \cup & & \cup & }, \qquad\qquad
+            \tn{ \bar V & V & \bar V & V \\ \cup : wide=4 & & & } = \tn{ \cup : wide=4 & & & }. \]
+    \end{tnmath}
+    For $D\ge2$ they are linearly independent. Hence the two bonds in the middle of three blocked isometric
+    sites contain a qubit on which the symmetry acts trivially
+    \cite[Section~IV.B]{Schuch2011Phases}.
+\end{lemma}
+
+\begin{proof}\leanok
+    Each arc joins a $\bar V$ to a $V$, and
+    $(\bar V\otimes V)\ket\omega=\ket\omega$ because $VV^\dagger=\mathbb 1$. For
+    $x\ne y$ the component $\ket{x,x,y,y}$ occurs only in the first vector and
+    $\ket{x,y,y,x}$ only in the second.
+\end{proof}

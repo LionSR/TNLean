@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
+module
+
+public import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
 import QICLean.Analysis.Real.ComplexSqrt
-import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Normalized adjoints on the physical support of G-isometric tensors
@@ -27,6 +28,8 @@ G-isometry whenever the virtual permutation intertwines the representations
 Source: SCP10, arXiv:1001.3807, Definition 6.1, Observation 6.4, and
 Observations 6.5–6.6, lines 1692–1700, 1765–1820, and 1825–1920.
 -/
+
+@[expose] public section
 
 section
 

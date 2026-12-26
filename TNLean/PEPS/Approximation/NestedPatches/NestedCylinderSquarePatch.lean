@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
-import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
-import QICLean.ManyBody.Sites.Lattice.Rectangle
-import TNLean.PEPS.Injectivity.Normal.NormalBlocking
-import QICLean.ManyBody.Sites.Lattice.ClosedSquare
+module
+
+public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
+public import QICLean.ManyBody.Sites.Lattice.ClosedSquare
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Square patches from nested cylinder spaces
@@ -45,6 +45,8 @@ lines 53–54, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (coordinateRangeProjector_dependentRegionCylinder dependentRegionCylinder
   mem_dependentRegionCylinder nestedCylinderInnovation
@@ -156,13 +158,6 @@ theorem exists_squarePatch_of_mem_iSup_dependentRegionCylinder
     · subst j
       exact hsame i hi hj (fun h ↦ hss' (congrArg (Sigma.mk i) h))
     · exact hcross i j hi hj hij
-  have hFB (j : Fin m) (ℓ : Fin (d j)) :
-      B j ℓ = ManyBody.place (X := fun _ ↦ Fin _) (R j) (rankOne (b j ℓ)) :=
-    rfl
-  have horth (s s' : (j : Fin m) × Fin (d j)) (hss' : s ≠ s') :
-      ManyBody.place (X := fun _ ↦ Fin _) (R s.1) (rankOne (b s.1 s.2)) *
-        ManyBody.place (X := fun _ ↦ Fin _) (R s'.1) (rankOne (b s'.1 s'.2)) = 0 := by
-    exact hBorth s s' hss'
   let P : SquarePatch pos q :=
     { center := z
       scale := u
@@ -175,7 +170,7 @@ theorem exists_squarePatch_of_mem_iSup_dependentRegionCylinder
       dim := d
       vec := b
       norm_vec := hb
-      orthogonal := horth }
+      orthogonal := hBorth }
   refine ⟨P, rfl, rfl, rfl, fun _ ↦ rfl, ?_, ?_⟩
   · simpa only [P, d, finrank_coordinateSubspaceES] using
       sum_finrank_nestedCylinderInnovation_le (Out := fun _ : V ↦ Fin q) R hR S
@@ -196,27 +191,12 @@ theorem exists_squarePatch_of_mem_iSup_dependentRegionCylinder
       exact (nestedCylinderInnovation_projector_sum (Out := fun _ : V ↦ Fin q) R hR S).symm
     have hPsum : P.cylSum = coordinateRangeProjector W := by
       rw [← hsum]
-      simp only [hFB, SquarePatch.cylSum, SquarePatch.sample, P, R]
+      rfl
     let U := coordinateSubspaceES W
-    have hvU : v ∈ U := by
-      exact ⟨v.ofLp, hv, rfl⟩
-    have hres : ‖Ω - U.starProjection Ω‖ ≤ ‖Ω - v‖ := by
-      calc
-        ‖Ω - U.starProjection Ω‖ = ‖Uᗮ.starProjection (Ω - v)‖ := by
-          rw [map_sub, U.starProjection_orthogonal_apply_eq_zero hvU, sub_zero,
-            U.starProjection_orthogonal_val]
-        _ ≤ ‖Ω - v‖ := Uᗮ.norm_starProjection_apply_le _
-    have hproj : WithLp.toLp 2 (coordinateRangeProjector W *ᵥ Ω.ofLp) =
-        U.starProjection Ω := by
-      let : DecidableEq ((v : V) → Fin q) := Classical.decEq _
-      change Matrix.toEuclideanLin (coordinateRangeProjector W) Ω = _
-      rw [coordinateRangeProjector, LinearEquiv.apply_symm_apply]
-      rfl
-    have hact : Matrix.toEuclideanLin (coordinateRangeProjector W) Ω = U.starProjection Ω := by
-      rw [← hproj]
-      rfl
-    rw [hPsum, map_sub, LinearMap.sub_apply, Matrix.toEuclideanLin_one_apply, hact]
-    exact hres
+    rw [hPsum, map_sub, LinearMap.sub_apply, Matrix.toEuclideanLin_one_apply,
+      Matrix.toEuclideanLin_coordinateRangeProjector]
+    exact (U.starProjection_minimal Ω).trans_le
+      (ciInf_le ⟨0, Set.forall_mem_range.mpr fun _ ↦ norm_nonneg _⟩ (⟨v, v.ofLp, hv, rfl⟩ : U))
 
 end TNLean.PEPS.EncodedFrame
 
@@ -296,7 +276,7 @@ theorem exists_squarePatch_integerCoordinates_of_radius_le_four
     simp only [Fin.sum_univ_one, finrank_top, Module.finrank_fintype_fun_eq_card,
       Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
     simpa only [squareSample_integerCoordinates] using
-      pow_le_pow_right' hq
+      pow_le_pow_right hq
         (ManyBody.card_closedSquareSample_le_eightyOne Λ z hu.le hu4)
   · exact le_antisymm (by simpa only [sub_self, norm_zero] using he) (norm_nonneg _)
 

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Simple.SectorEtaOperator
+public import TNLean.MPS.Operator.Simple.SectorFactorization
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Operator.Simple.SectorEtaOperator
 
 /-!
 # Positivity of the neighboring operators of a simple MPDO
@@ -32,6 +35,8 @@ hypotheses of the source.
 - [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1434--1455
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 
@@ -130,12 +135,7 @@ theorem cyclicEtaTensorProduct_posSemidef
       Matrix (Fin (hη.dL q)) (Fin (hη.dL q)) ℂ)
     (r : (q : Fin hη.m) → Fin D →
       Matrix (Fin (hη.dR q)) (Fin (hη.dR q)) ℂ)
-    (hfactor : ∀ β α,
-      Matrix.reindex hη.decompB hη.decompB
-          ((hη.U_B : Matrix (Fin d) (Fin d) ℂ) * physicalSlice K β α *
-            (hη.U_B : Matrix (Fin d) (Fin d) ℂ)ᴴ)
-        = Matrix.blockDiagonal' fun q =>
-            Matrix.kroneckerMap (· * ·) (l q β) (r q α))
+    (hfactor : IsSectorFactorization K hη l r)
     {N : ℕ} [NeZero N] (hN : (mpo K N).PosSemidef)
     (k : Fin N → Fin hη.m) :
     (cyclicEtaTensorProduct hη (etaOfSectorTensors hη l r) k).PosSemidef := by

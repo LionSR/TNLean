@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import TNLean.MPS.Operator.Fusion.CompleteZipperFusionSupport
 
 /-!
 # Gauge covariance of the complete zipper F-matrices
@@ -47,6 +51,8 @@ in the local mirror of arXiv:1511.08090v2.
 * arXiv:2203.12563, `REsubmission.tex`, lines 415--422 (the induced transformation of the
   $F$-symbols).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix
@@ -183,12 +189,6 @@ family are syntactically those of the original family. -/
   analysis_mul_synthesis a b := by
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc (Fus.fusionAnalysis a b),
       Fus.analysis_mul_synthesis, Matrix.one_mul, pairGaugeInv_mul_pairGauge]
-  pairLetter_mul_synthesis a b i k := by
-    rw [← Matrix.mul_assoc, Fus.pairLetter_mul_synthesis, Matrix.mul_assoc, Matrix.mul_assoc,
-      pairGauge, blockDiagonal_gauge_comm]
-  analysis_mul_pairLetter a b i k := by
-    rw [Matrix.mul_assoc, Fus.analysis_mul_pairLetter, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-      pairGaugeInv, blockDiagonal_gauge_comm]
   pairLetter_eq_synthesis_mul_directSum_mul_analysis a b i k := by
     have hcomm := blockDiagonal_gauge_comm
       (fun c => ((Y a b c : GL (Fin (Fus.fusionMultiplicity a b c)) ℂ) :

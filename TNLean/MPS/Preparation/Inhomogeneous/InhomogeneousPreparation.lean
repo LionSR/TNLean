@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.VaryingBondBlocks
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-import TNLean.MPS.Preparation.Inhomogeneous.VaryingBondBlocks
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Inhomogeneous short-range correlated matrix product states
@@ -34,11 +39,10 @@ depending only on `d` and `D`, and its error against `|φ_N⟩` is exactly `ε(�
 partial isometry and the block unitaries implement isometric extensions of it; that case, and
 the preparation under the approximation hypothesis, are in
 `TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation`. The source states a total depth
-`O(log(N/ε))`; the bound `C L` gives this depth when `L = O(log(N/ε))`. The choice of block
-lengths for a requested accuracy is not formalized.
-`TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence` proves depth `O(L_N)` with errors
-tending to zero for sequences with a positive logarithmic lower bound on block lengths, preparing
-the finitely many short rings exactly.
+`O(log(N/ε))`; the bound `C L` gives this depth when `L = O(log(N/ε))`. Sequences with
+`L_N = O(log N)` and errors tending to zero are treated in
+`TNLean.MPS.Preparation.Inhomogeneous.OptimalBlockThreshold`, and a requested accuracy under a
+uniform decay rate in `TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence`.
 
 The error is `ε(φ, ψ) = 1 - |⟨φ|ψ⟩|` of normalized vectors, as displayed in arXiv:2307.01696,
 paragraph "Preliminaries".
@@ -66,6 +70,8 @@ varying along the ring. Documented in `docs/paper-gaps/mswc24_inhomogeneous_scop
   (with its footnote) and "Inhomogeneous short-range correlated MPS", eq. `eq:phi_pos`, and
   Supplemental Material, "Proof of Lemma 1 and extension to non-normal tensors".
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators InnerProductSpace

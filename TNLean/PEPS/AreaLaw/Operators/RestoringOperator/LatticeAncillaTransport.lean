@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AncillaTransport
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
-import QICLean.Algebra.PartialTrace
-import QICLean.Analysis.Isometry.RestoringVectors
-import QICLean.Entropy.Typical.Density
+module
+
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AncillaTransport
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
+import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.Analysis.Norm.RootChannel
 
@@ -58,6 +58,8 @@ read on `e'` and a blank on the physical target.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder MatrixOrder InnerProductSpace Matrix.Norms.L2Operator
@@ -290,7 +292,7 @@ theorem restoringTransport_estimates (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
   intro 𝒲 p E T Q ψ I R B φ η
   obtain ⟨hU, hU'⟩ := restoringEigenbasis_unitary Ω X
   obtain ⟨-, h𝒲⟩ := restoringTransport_unitary Ω X Y hXY
-  set U := restoringEigenbasis Ω X with hUdef
+  set U := restoringEigenbasis Ω X
   set rs := restoringSplit q X Y hXY with hrs
   obtain ⟨hψ, hRn, hBn, hground, hadj⟩ := restoringOperator_estimates Ω hΩ X Y hXY w δ hδX hδY
     hδS sBlank xBlank eBlank hs hx he

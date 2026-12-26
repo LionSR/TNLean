@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Circulant
-import TNLean.PEPS.Graph.Region.InjectiveRegion
+module
+
+public import TNLean.PEPS.Graph.Region.InjectiveRegion
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
 # Arcs of consecutive sites on the cycle graph
 
 The first corollary after the general normal PEPS theorem (arXiv:1804.04964,
-Section 3, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`) is set on
+Section 4, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`) is set on
 a closed chain of `n` sites: the sites are labelled `1, …, n` with
 `n + 1 ≡ 1`, and the hypothesis is that blocking any `L` consecutive sites
 gives an injective tensor.  The closed chain is the cycle graph on `Fin n`
@@ -31,9 +33,11 @@ analogues of the torus rectangle lemmas of
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, first corollary after the theorem labelled `normal`, lines
+  Section 4, first corollary after the theorem labelled `normal`, lines
   1585--1622 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 namespace TNLean
 namespace PEPS
@@ -75,7 +79,7 @@ private theorem val_add_cases (u v : Fin n) :
 whose cyclic distance from `s` is less than `len`.  This is the block of `len`
 consecutive sites of the source corollary, read clockwise from `s`.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`. -/
 def cycleArcFrom (s : Fin n) (len : ℕ) : Finset (Fin n) :=
   Finset.univ.filter fun w => (w - s).val < len
@@ -87,7 +91,7 @@ def cycleArcFrom (s : Fin n) (len : ℕ) : Finset (Fin n) :=
 /-- The arc of `len` consecutive vertices ending at `t`: the vertices `w`
 whose cyclic distance to `t` is less than `len`.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`. -/
 def cycleArcTo (t : Fin n) (len : ℕ) : Finset (Fin n) :=
   Finset.univ.filter fun w => (t - w).val < len
@@ -131,7 +135,7 @@ theorem compl_cycleArcFrom {s : Fin n} {len : ℕ} (hlen : len < n) :
 subarcs.  This realizes a longer block of consecutive sites as a union of
 length-`L` blocks, the shape to which the source's union lemma applies.
 
-Source: arXiv:1804.04964, Section 3, Lemma labelled `injective_union` and the
+Source: arXiv:1804.04964, Section 4, Lemma labelled `injective_union` and the
 examples following it, lines 1322--1430 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem cycleArcFrom_eq_biUnion {s : Fin n} {L len : ℕ} (hL : 0 < L) (hlen : L ≤ len)
@@ -153,7 +157,6 @@ theorem cycleArcFrom_eq_biUnion {s : Fin n} {L len : ℕ} (hL : 0 < L) (hlen : L
       simp only [val_sub_eq_ite, Fin.val_add_eq_ite] at hmem hsmall ⊢
       split_ifs at hmem hsmall ⊢ <;> omega
   · rintro ⟨c, hc, hwc⟩
-    have hclt := c.isLt
     simp only [val_sub_eq_ite, Fin.val_add_eq_ite] at hwc ⊢
     split_ifs at hwc ⊢ <;> omega
 
@@ -167,7 +170,7 @@ consecutive blocks injective. -/
 /-- Every arc of length between `L` and `n` is injective when every length-`L`
 arc is injective and injectivity is closed under unions.
 
-Source: arXiv:1804.04964, Section 3, Lemma labelled `injective_union`, lines
+Source: arXiv:1804.04964, Section 4, Lemma labelled `injective_union`, lines
 1322--1404 of `Papers/1804.04964/paper_normal.tex`, applied to blocks of
 consecutive sites. -/
 theorem isInjective_cycleArcFrom_of_le {κ : RegionInjectivityData (Fin n)}
@@ -183,7 +186,7 @@ theorem isInjective_cycleArcFrom_of_le {κ : RegionInjectivityData (Fin n)}
 /-- Every length-`L` arc described from its last vertex is injective when
 every length-`L` arc is injective.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem isInjective_cycleArcTo {κ : RegionInjectivityData (Fin n)} {L : ℕ}
     (harc : ∀ s : Fin n, κ.IsInjective (cycleArcFrom s L)) (hL : 0 < L)
@@ -260,7 +263,7 @@ theorem compl_cycleArcTo_union_cycleArcFrom_add_one {a : Fin n} {L : ℕ} (hL : 
 at least `3L` sites the far ends of the two arcs are separated by the
 remaining `n - 2L ≥ L` sites.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`,
 via the blocking of the proof of Theorem 3 (lines 1475--1500). -/
 theorem eq_of_adj_mem_cycleArcTo_mem_cycleArcFrom {a u w : Fin n} {L : ℕ} (hL : 0 < L)

@@ -160,7 +160,7 @@ That document covers:
 
 These rules apply to ALL reader-facing text — blueprint `.tex` files AND Lean
 docstrings, sectioning comments, and `section`/`namespace` names — and are
-enforced by the dedicated `Blueprint Sync & Prose Review` CI workflow.
+part of the pull-request review (`.github/prompts/review.md`).
 
 ## `\uses` Dependency Guidelines
 - **Statement `\uses`**: list only what's needed to *state* the result (typically definitions of the objects involved). Keep minimal — transitive deps are automatic.
@@ -358,12 +358,109 @@ label. Redirect genuine dependencies to the retained parent result, and keep
 all declaration links on that result so that formalization coverage remains
 visible.
 
-Tensor-network diagram conventions are recorded in the
-[tenkz](https://github.com/LionSR/tenkz) manual. The blueprint loads `tenkz`
-directly after `python3 scripts/tenkz/fetch_tenkz.py`. Chapter sources write
-native picture bodies beside the mathematics they depict; there is no
-central figure catalogue. The generic web bridge captures those same bodies
-verbatim and compiles them against the pinned package.
+The pictures are formulas in the language of [tenkz](https://github.com/LionSR/tenkz) 2
+(`.deps/tenkz/v2/README.md` after `python3 scripts/tenkz/fetch_tenkz.py`), written
+beside the mathematics they depict; there is no central figure catalogue. Print and
+web set the same formulas (`.deps/tenkz/v2/blueprint/README.md`).
+
+### Draw it instead of describing it
+
+The blueprint is read by people. Where a tensor network or a circuit can be drawn, the picture is the statement, and
+nothing repeats it. The rules are those of Edward Tufte.
+
+1. **The picture replaces the formula.** A sum over indices, a product of traces or a list of gates that a picture shows is
+   deleted, and its label moves to the picture. `\label{eq:...}` within a `tnmath` is an equation of the text like any other.
+   Only `ch02_mps.tex` keeps both, where the pictures are explained.
+2. **Names stand in the picture**, at the tensor, leg, wire or region that has them. No sentence tells what is red.
+3. **A picture as small as a word stands in the sentence**: "the tensor `\tninline{\tn{ A }}` is normal". So do a row, a gate,
+   a product. Where a letter says as much, the letter stays.
+4. **What is compared stands side by side**, drawn alike, and colour marks only what changes. A proof is a chain of such
+   pictures with its reason over the equality sign.
+5. **Every sentence earns its place.** Left are the hypotheses, the choices, the estimates, the theorem that a step cites,
+   and one line that says why the result is true. What goes: the formula in words, the plan of a proof that the proof then
+   repeats, "note that", "in other words", "is a conclusion rather than an assumption", three adjectives where a number would do.
+6. **No picture is decoration.** Each says exactly one formula or one geometry.
+
+The statement keeps every hypothesis, `\label`, `\lean`, `\leanok`, `\uses`, source citation and paper-gap note.
+
+Before:
+
+```tex
+The \emph{transfer map} of $A$ is the linear map $\E_A:\MN{D}\to\MN{D}$ defined by
+\begin{align} \E_A(X) = \sum_{i=0}^{d-1} A^i X (A^i)^\dagger. \label{eq:mps_transfer_map} \end{align}
+In pictures, the two copies of $A$ are joined by their physical legs, and $X$ closes the bonds on the right:
+\begin{tnmath} \[ \E_A(X) = \tn{ A & X) \\ \bar A & } \] \end{tnmath}
+```
+
+After:
+
+```tex
+The \emph{transfer map} of $A$ is the linear map on $\MN{D}$
+\begin{tnmath}
+    \begin{equation} \E_A(X) = \tn{ A & X) \\ \bar A & } \label{eq:mps_transfer_map} \end{equation}
+\end{tnmath}
+```
+
+The first section of the chapter on the Fundamental Theorem for arbitrary tensors (`chapter/ch25_asymmetric_ft_pictures.tex`)
+is the model of a proof in pictures.
+
+Pictures are symbols in formulas, in the language of tenkz 2:
+
+```tex
+\begin{tntensors}                       % the tensors of the formulas that follow; equations are counted anew
+    \tndeclare{B}{mps, gray}
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}
+\end{tntensors}
+\begin{tnmath}                          % displays and proofs
+    \begin{tnproof}
+        \tn{ B & V } \by{\eqref{one}} \tn{ V & W & B & V } + \tn{ V' & W' & B & V } \by{\eqref{block}} \tn{ V & C }
+    \end{tnproof}
+\end{tnmath}
+```
+
+A `tnmath` stands on its own line and holds displays; `\tninline{ \tn{ A } }` is a formula within a sentence. A label `eq:...`
+in either is an equation of the blueprint, with its number, and both the text and the pictures cite it. Any other label is a
+letter, (a), for the steps of a proof, known up to the next `tntensors`. Print and web set the same source with LuaLaTeX,
+and the web build fails if a step does not follow from the equations it cites. Check a chapter before committing it:
+
+```bash
+texlua .deps/tenkz/v2/tex/tn.lua check --strict blueprint/src/chapter/ch25_asymmetric_ft_pictures.tex
+```
+
+The words used most, in the order of a chapter on matrix product states:
+
+| Formula | Picture |
+|---|---|
+| $A^i$, $A^w$ for a word $w$ | `\tn{ A }`, `\tn{ A : up[heavy]=w }` |
+| $\sum_\sigma\tr(A^{\sigma_1}\cdots A^{\sigma_N})\ket\sigma$ | `\tn[trace]{ A & A & \cdots & A }` |
+| $\sum_i A^i X (A^i)^\dagger$, $\sum_i (A^i)^\dagger X A^i$ | `\tn{ A & X) \\ \bar A & }`, `\tn{ (X & A \\ & \bar A }` |
+| $\sum_i (A^i)^\dagger A^i=\Id$, $\sum_i A^i(A^i)^\dagger=\Id$ | `\tn{ ( & A \\ & \bar A } = \tn{ ( }`, `\tn{ A & ) \\ \bar A & } = \tn{ ) }` |
+| $\E(\rho)=\rho$ | `\tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ }` |
+| $\tr(XY)$ | `\tn[trace]{ X & Y }` |
+| $\tr_2\rho$ | `\tn[trace=y_2]{ \rho : gate, wide=2 & }` |
+| an isometry $V:\C^{D_k}\to\C^D$, $V^\dagger V=\Id$ | `\tndeclare{V}{matrix, taper-right, right[blue]}`, `\tn{ V^\dagger & V } = \tn[bond[blue]]{ - }` |
+| $B^i=XA^iX^{-1}$ | `\tn{ B } = \tn{ X & A & X^{-1} }` |
+| $\sum_j u_{ij}A^j$ | `\tn{ u \\ A }` with `\tndeclare{u}{gate, yellow}` |
+| a vector at the end of a chain | `\tn{ A & \|\varphi\rangle }` |
+
+* A `tntensors` begins anew: the declarations of an earlier one are not known in the formulas after it.
+* A name declared by `\tndeclare` keeps its look under indices, `\bar`, `\tilde` and `^\dagger`: declare `P`, not `P_k`.
+* Where nobody cites a formula, use `\[ \]`, `gather*` and `align*`, which have no number.
+* A formula wider than the text is an error: leave out a tensor of a long row, or take two lines.
+* A proof that is a computation is a chain of pictures. A proof that chooses, counts or estimates stays in words.
+
+Two scripts of tenkz help:
+
+```bash
+python3 .deps/tenkz/v2/blueprint/check_pictures.py                   # labels, and formulas within formulas
+.deps/tenkz/v2/blueprint/typeset_chapter.sh /tmp/out ch03_single     # a chapter as in print: /tmp/out/chapter.pdf
+```
+
+One tensor has one look within a section: the same colour for a block and for the bonds that belong to it. Use the
+standard terms: *irreducible block*, *invariant subspace*, *gauge transformation*. Do not call blocks "pieces", and do
+not call the passage to an invariant subspace "cutting".
+
+### Other diagrams
 
 Quantum circuit diagrams are drawn with quantikz (the TikZ library
 `quantikz2`, loaded in `blueprint/src/macros/diagrams.tex`): write a
@@ -434,13 +531,10 @@ python3 scripts/add_blueprint_search.py --web-root blueprint/web  # search index
 ## Fact-Check Lessons
 - **Chapter 2**: `mpv` in Lean returns a scalar (the σ-component), NOT a ket vector. The ket is `mpvState`. Blueprint presents the ket form (standard physics) but `\lean{MPTensor.mpv}` points to the component function — this is acceptable as long as it's clear.
 - **Chapter 2**: Overlap and inner product differ by conjugation. Lean: `mpvOverlap A B N = star (mpvInner A B N)`. The overlap sums $V_\sigma \overline{W_\sigma}$; the inner product sums $\overline{V_\sigma} W_\sigma$.
-- **Chapter 4**: KS inequality is for UNITAL maps, not TP. HS contraction requires BOTH.
-- **Chapter 4**: `kraus_commute_of_ks_equality` proves $X K_i^\dagger = K_i^\dagger E(X)$, not Kraus commutation with a unitary.
-- **Chapter 4**: Wolf citations (verified against the PDF, 2026-06): Equation (5.2) = Kadison–Schwarz; Proposition 6.1 = spectral radius; Theorem 6.2(1) = irreducibility definition; Theorem 6.7 = primitive maps; Proposition 6.8 = positive (Hermitian) fixed points; Theorem 6.11 = stationary states (Brouwer); Theorem 6.12 = fixed-point $*$-algebra; Theorem 6.13 = fixed points and Kraus commutant.
 
 ## Citing external sources (verified conventions)
 
-External theorem/equation numbers were cross-checked against the **PDF-converted text** (never the LaTeX source, which can be inaccurate). Wolf per-chapter PDFs live in `Notes/WolfNotePDF/`; paper sources are the arXiv PDFs.
+External theorem/equation numbers were cross-checked against the **PDF-converted text** (never the LaTeX source, which can be inaccurate). Paper sources are the arXiv PDFs.
 
 - **Wolf** (`Wolf2012Quantum`): sub-parts use a **parenthetical** form with no word — `Theorem~6.2(1)`, `Corollary~7.2(3)`, `Theorem~2.1(4)`, `Lemma~6.3(b)` — matching Wolf's bare `1. 2. 3.` enumeration. Spell out environment words (`Lemma~`, `Equations~`; never `Lem.`/`Eqs.`). Implications: `Proposition~7.6, (1)$\Rightarrow$(3)` / `$\Leftrightarrow$`.
 - **MPDO paper** is cited on the **arXiv preprint** key `Cirac2016MPDO_arXiv` with **Arabic** numbers (Theorem 2.10 = proportional FT, Corollary 2.11 = equal FT, Theorem 4.14(ii) = MPDO structure, Section 2.3 = canonical forms). The published-Annals key `Cirac2017MPDO_AnnPhys` (Roman II.1/IV.13) is **not** used in citations — its numbering is not locally verifiable.

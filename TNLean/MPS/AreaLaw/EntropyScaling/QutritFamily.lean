@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
 import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 import QICLean.Channel.Schmidt.MaximalOverlap
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-import Mathlib.Tactic.Positivity
 
 /-!
 # The qutrit family for entropy scaling
@@ -22,6 +23,8 @@ the latter repeated `2^N` times. The qutrit family in the source takes `p = 1/N`
 Schuch, Wolf, Verstraete and Cirac, arXiv:0705.0292v2,
 `paper_v2.tex`, equation `eq:magicstate`, lines 380–386.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators InnerProductSpace

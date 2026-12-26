@@ -1,17 +1,21 @@
 \subsection{Site-dependent chains}
 
-The source states its Lemma~5 for site-dependent tensors: five sites
-carrying tensors $A_1, \ldots, A_5$ whose two-site windows are injective.
-The chains considered here carry a distinct tensor per site with arbitrary
-site-dependent physical dimensions $d_k$ and positive bond dimensions $D_k$.
-Windows are arcs of consecutive sites, and the closed-chain theorem derives
-bond-dimension equality $D_A(k)=D_B(k)$ unconditionally at $n\ge 2L+1$ and
-delivers one gauge per bond, unique up to one constant. For the Applications-section translational-invariance
-corollary, the cycle-graph formulation instead retains one dimension $D_e$ per
-bond, derives their equality from the injective Fundamental Theorem, and then
-identifies the virtual spaces to construct the repeated tensor in the source's
-standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_site_bond_uniformity_counterexample}
-(\cite{gap:peps_cyclic_mps_two_site_bond_uniformity}) shows that the two-site case of the printed corollary is false.
+\begin{tntensors}
+    \tndeclare{A,A_s,A_k,A_v,A_{(r)}}{mps, gray}
+    \tndeclare{B,B_k,B_{v+1},\widetilde B}{mps, blue}
+    \tndeclare{C}{mps, yellow}
+    \tndeclare{F,W_1,W_2,G}{mps, gray}
+    \tndeclare{X,X^{-1},Y,Z,\varphi_k(X),P}{matrix, red}
+    \tndeclare{K}{matrix, green}
+    \tndeclare{C_k,C_{k+1}}{matrix, yellow}
+\end{tntensors}
+
+Every site $k$ carries its own tensor, with physical dimension $d_k$ and positive bond dimensions $D_k$; the source
+states its Lemma~5 for five sites whose two-site windows are injective. For $n\ge2L+1$ the states determine the bond
+dimensions and one gauge per bond, up to one constant. The translation-invariant description of an injective state
+holds on at least three sites; on two sites the printed corollary is false
+(Lemma~\ref{thm:peps_cycle_two_site_bond_uniformity_counterexample},
+\cite{gap:peps_cyclic_mps_two_site_bond_uniformity}).
 
 \begin{definition}[Arc products and window injectivity of a site-dependent
         chain]%
@@ -23,11 +27,9 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     Let $A=(A_0, \ldots, A_{n-1})$ be a closed chain on $n \ge 1$ sites with
     $A_s\in\MN{D}^d$. The \emph{arc product} of $x=x_1\cdots x_\ell$ from site
     $s$ (indices modulo $n$) is
-    \begin{align}
-        A_{(s)}^{x}
-         & =A_s^{x_1}A_{s+1}^{x_2}\cdots A_{s+\ell-1}^{x_\ell}.
-        \label{eq:peps_chain_arc_product}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} A_{(s)}^{x} = \tn{ A_s : up=x_1 & A_{s+1} : up=x_2 & \cdots & A_{s+\ell-1} : up=x_\ell }\,. \label{eq:peps_chain_arc_product} \end{equation}
+    \end{tnmath}
     Extending \cite[Section~``Normal MPS: alternative proof'']{Molnar2018NormalPEPS}
     to window length $L$, the chain is \emph{window injective at length $L$}
     when $\spn\{A_{(s)}^x:|x|=L\}=\MN{D}$ for every site $s$.
@@ -65,18 +67,17 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     $i\in\Fin{d_k}$. For a starting site $s\in\Fin{n}$, length $m\in\N$, and
     arc word $w=(w_0,\ldots,w_{m-1})$ with $w_j\in\Fin{d_{s+j}}$, the
     \emph{arc product} is
-    \begin{align}
-        A_{(s)}^{w}
-         & = A_s^{w_0} A_{s+1}^{w_1}\cdots A_{s+m-1}^{w_{m-1}}
-        \in M_{D_s\times D_{s+m}}(\C),
-        \label{eq:peps_varying_chain_arc_product}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} A_{(s)}^{w} = \tn{ A_s : up=w_0 & A_{s+1} : up=w_1 & \cdots & A_{s+m-1} : up=w_{m-1} } \in M_{D_s\times D_{s+m}}(\C), \label{eq:peps_varying_chain_arc_product} \end{equation}
+    \end{tnmath}
     with empty product $\Id_{D_s}\in\MN{D_s}$ at $m=0$. At length $m=n$,
     identifying $D_{s+n}=D_s$ gives the square full-cycle product
     $A_{(s)}^w\in\MN{D_s}$, and the closed-chain state coefficient on a
-    configuration $\sigma=(\sigma_0,\ldots,\sigma_{n-1})$ with
-    $\sigma_k\in\Fin{d_k}$ is $\Coeff_A(\sigma)=\tr(A_{(0)}^{\sigma})$. The
-    chain $A$ is \emph{window injective at length $L$} when
+    configuration $\sigma=(\sigma_0,\ldots,\sigma_{n-1})$ with $\sigma_k\in\Fin{d_k}$ is
+    \begin{tnmath}
+        \[ \Coeff_A(\sigma) = \tn[trace]{ A_0 : up=\sigma_0 & A_1 : up=\sigma_1 & \cdots & A_{n-1} : up=\sigma_{n-1} }\,. \]
+    \end{tnmath}
+    The chain $A$ is \emph{window injective at length $L$} when
     \begin{align}
         \spn\bigl\{A_{(s)}^{w} : |w|=L\bigr\}
          & = M_{D_s\times D_{s+L}}(\C)
@@ -107,23 +108,15 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:varying_chain_arc_window_injective}
-    We argue by induction on $m\ge L$. The base case $m=L$ is
-    (\ref{eq:peps_varying_window_injective}). For the step $m\to m+1$, by
-    nondegeneracy of the rectangular trace pairing
-    $(N,R)\mapsto\tr(NR)$ between $M_{D_s\times D_{s+m+1}}(\C)$ and
-    $M_{D_{s+m+1}\times D_s}(\C)$, it suffices to show that any
-    $R\in M_{D_{s+m+1}\times D_s}(\C)$ satisfying
-    $\tr(A_{(s)}^w R)=0$ for all $|w|=m+1$ vanishes. Splitting $w=i\cdot u$
-    with $i\in\Fin{d_s}$ and $|u|=m$ gives $\tr(A_s^i A_{(s+1)}^u R)=0$; by
-    the induction hypothesis at site $s+1$, $\tr(A_{(s+1)}^u (R A_s^i))=0$
-    extends to $\tr(M R A_s^i)=0$ for all
-    $M\in M_{D_{s+1}\times D_{s+m+1}}(\C)$, forcing $R A_s^i=0$ for every $i$.
-    Multiplying on the right by $A_{(s+1)}^v$ ($|v|=L-1$) gives
-    $R A_{(s)}^y=0$ for every length-$L$ word $y$. Window injectivity
-    (\ref{eq:peps_varying_window_injective}) then yields $R N=0$ for all
-    $N\in M_{D_s\times D_{s+L}}(\C)$, and testing $N=E_{\alpha,0}$ (valid
-    since $D_{s+L}>0$) gives $R_{\gamma,\alpha}=(R E_{\alpha,0})_{\gamma,0}=0$
-    for all $\gamma,\alpha$, so $R=0$.
+    By induction on $m$; the case $m=L$ is (\ref{eq:peps_varying_window_injective}). For the step $m\to m+1$ let
+    $R\in M_{D_{s+m+1}\times D_s}(\C)$ have $\tr(A_{(s)}^wR)=0$ for all $|w|=m+1$. By the induction hypothesis
+    the words $A_{(s+1)}^u$ with $|u|=m$ span all matrices, so
+    \begin{tnmath}
+        \[ \tn[trace]{ A_s & A_{(s+1)} : physical[heavy] & R : matrix, green } = 0 \quad\Longrightarrow\quad \tn{ R : matrix, green & A_s } = 0
+            \quad\Longrightarrow\quad R\,A_{(s)}^y = 0 \quad(|y|=L)\,. \]
+    \end{tnmath}
+    By (\ref{eq:peps_varying_window_injective}) $RN=0$ for all $N\in M_{D_s\times D_{s+L}}(\C)$, and $R=0$ because
+    $D_{s+L}>0$. The trace pairing is nondegenerate, so the words $A_{(s)}^w$ with $|w|=m+1$ span.
 \end{proof}
 
 \begin{lemma}[Rectangular spanning cancellation and intertwining]%
@@ -144,18 +137,13 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
               $X=Y$.
         \item If $F:\iota\to M_{p\times q}(\C)$ and
               $G:\kappa\to M_{q\times r}(\C)$ satisfy
-              \begin{align}
-                  F(a) W_2(b) & = W_1(a) G(b)
-                  \qquad (a\in\iota,\ b\in\kappa),
-                  \label{eq:peps_rect_intertwining}
-              \end{align}
+        \begin{tnmath}
+            \begin{equation} \tn{ F : mps, yellow, up=a & W_2 : up=b } = \tn{ W_1 : up=a & G : mps, yellow, up=b } \qquad (a\in\iota,\ b\in\kappa), \label{eq:peps_rect_intertwining} \end{equation}
+        \end{tnmath}
               then there exists a unique $X\in\MN{q}$ such that
-              \begin{align}
-                  F(a) & = W_1(a) X, &
-                  G(b) & = X W_2(b)
-                  \qquad (a\in\iota,\ b\in\kappa).
-                  \label{eq:peps_rect_bond_operator}
-              \end{align}
+        \begin{tnmath}
+            \begin{equation} \tn{ F : mps, yellow, up=a } = \tn{ W_1 : up=a & X }\,, \qquad \tn{ G : mps, yellow, up=b } = \tn{ X & W_2 : up=b } \qquad (a\in\iota,\ b\in\kappa). \label{eq:peps_rect_bond_operator} \end{equation}
+        \end{tnmath}
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
@@ -201,39 +189,34 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     at length $L$, and fix a site $r\in\Fin{n}$. Let
     $C_j(w)\in M_{D_{r+j}\times D_{r+L+j}}(\C)$ ($0\le j\le L$, $|w|=L$)
     satisfy, for all $0\le j<L$, $|p|=j$, $|u|=L+1$, and $|s|=n-L-j-1$,
-    \begin{align}
-         & \tr\bigl(A_{(r)}^p C_j(u_0\cdots u_{L-1})
-        A_{r+L+j}^{u_L} A_{(r+L+j+1)}^s\bigr)
-        \notag                                       \\
-         & \qquad
-        = \tr\bigl(A_{(r)}^p A_{r+j}^{u_0}
-        C_{j+1}(u_1\cdots u_L) A_{(r+L+j+1)}^s\bigr).
-        \notag
-    \end{align}
-    Then there exists a unique $X\in\MN{D_{r+L}}$ such that
-    \begin{align}
-        C_0(a) & = A_{(r)}^a X,  &
-        C_L(b) & = X A_{(r+L)}^b
-        \qquad (|a|=|b|=L),
-        \label{eq:peps_varying_chain_bond_operator}
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            & \tn[trace]{ A_{(r)} : up[heavy]=p & C_j : wide=3, up*3={u_0,\cdots,u_{L-1}} & & & A_{r+L+j} : up=u_L & A_{(r+L+j+1)} : up[heavy]=s } \\
+            & \qquad = \tn[trace]{ A_{(r)} : up[heavy]=p & A_{r+j} : up=u_0 & C_{j+1} : wide=3, up*3={u_1,\cdots,u_L} & & & A_{(r+L+j+1)} : up[heavy]=s }\,.
+        \end{align*}
+    \end{tnmath}
+    Then there exists $X\in\MN{D_{r+L}}$ such that
+    \begin{tnmath}
+        \begin{equation} \tn{ C_0 : up[heavy]=a } = \tn{ A_{(r)} : up[heavy]=a & X }\,, \qquad \tn{ C_L : up[heavy]=b } = \tn{ X & A_{(r+L)} : up[heavy]=b } \qquad (|a|=|b|=L), \label{eq:peps_varying_chain_bond_operator} \end{equation}
+    \end{tnmath}
     establishing \cite[Lemma~5]{Molnar2018NormalPEPS} without uniform
     physical- or bond-dimension restrictions.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:varying_isWindowInjective_arc_span,lem:varying_exists_bondOperator_of_intertwine_span_rect}
-    For each $0\le j<L$, cyclicity of trace pairs the difference
-    $C_j(u_0\cdots u_{L-1})A_{r+L+j}^{u_L} - A_{r+j}^{u_0}C_{j+1}(u_1\cdots u_L)$
-    against the complementary arc product $A_{(r+L+j+1)}^s A_{(r)}^p$, which
-    ranges over all arc words of length $n-L-1\ge L$ from site $r+L+j+1$.
-    Lemma~\ref{lem:varying_isWindowInjective_arc_span} and
+    In the assumed equation the rest of the ring, $A_{(r+L+j+1)}^s A_{(r)}^p$, is
+    an arbitrary arc word of length $n-L-1\ge L$ from site $r+L+j+1$. These words span
+    (Lemma~\ref{lem:varying_isWindowInjective_arc_span}), and
     Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(1)
-    strip the complement to yield
+    removes them:
     $C_j(u_0\cdots u_{L-1})A_{r+L+j}^{u_L} = A_{r+j}^{u_0}C_{j+1}(u_1\cdots u_L)$.
-    Telescoping $j=0,\ldots,L-1$ gives $C_0(a)A_{(r+L)}^b = A_{(r)}^a C_L(b)$
-    for all $|a|=|b|=L$, and
+    Telescoping $j=0,\ldots,L-1$ gives $C_0(a)A_{(r+L)}^b = A_{(r)}^a C_L(b)$ for all $|a|=|b|=L$; for $L=2$,
+    \begin{tnmath}
+        \[ \tn{ C_0 : wide=2, up*2 & & A_{r+2} & A_{r+3} } = \tn{ A_r & C_1 : wide=2, up*2 & & A_{r+3} } = \tn{ A_r & A_{r+1} & C_2 : wide=2, up*2 & }\,. \]
+    \end{tnmath}
+    Now
     Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(2)
-    extracts the unique $X\in\MN{D_{r+L}}$ satisfying
+    extracts $X\in\MN{D_{r+L}}$ satisfying
     (\ref{eq:peps_varying_chain_bond_operator}).
 \end{proof}
 
@@ -259,14 +242,11 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
               $\Lambda(A_{(s)}^x)=B_{(s)}^x$ for all $|x|=k$.
         \item For every bond $k\in\Fin{n}$, there exists a unique unital
               $\C$-algebra isomorphism
-              $\varphi_k:\MN{D_A(k)}\xrightarrow{\sim}\MN{D_B(k)}$ such that
-              \begin{align}
-                  \tr\bigl(X A_{(k)}^w\bigr)
-                   & = \tr\bigl(\varphi_k(X) B_{(k)}^w\bigr)
-                  \qquad \bigl(X\in\MN{D_A(k)},\ |w|=n\bigr).
-                  \label{eq:peps_varying_insertion_alg_equiv}
-              \end{align}
-        \item Unconditionally, $D_A(k)=D_B(k)$ at every bond $k\in\Fin{n}$
+              $\varphi_k:\MN{D_A(k)}\xrightarrow{\sim}\MN{D_B(k)}$ such that for all $X\in\MN{D_A(k)}$
+        \begin{tnmath}
+            \begin{equation} \tn[trace]{ X & A_k & A_{k+1} & \cdots & A_{k-1} } = \tn[trace]{ \varphi_k(X) & B_k & B_{k+1} & \cdots & B_{k-1} } \label{eq:peps_varying_insertion_alg_equiv} \end{equation}
+        \end{tnmath}
+    \item $D_A(k)=D_B(k)$ at every bond $k\in\Fin{n}$
               \cite[Section~3 and Lemma~5]{Molnar2018NormalPEPS}.
     \end{enumerate}
 \end{lemma}
@@ -283,9 +263,10 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     Lemma~\ref{lem:varying_isWindowInjective_arc_span} at complementary length
     $n-L\ge L+1$ to obtain window transfers $\Lambda_j$ ($0\le j\le L$) on
     length-$L$ arcs starting at $r+j$. Given $X\in\MN{D_A(k)}$, define
-    $C_j(u):=\Lambda_j(A_{(r+j)}^{u_0\cdots u_{L-j-1}} X
-        A_{(k)}^{u_{L-j}\cdots u_{L-1}})$; linearity of $\Lambda_j$ and
-    state equality verify the trace identity of
+    \begin{tnmath}
+        \[ C_j(u) = \Lambda_j\Bigl( \tn{ A_{(r+j)} : up[heavy]=u_0\cdots u_{L-j-1} & X & A_{(k)} : up[heavy]=u_{L-j}\cdots u_{L-1} } \Bigr)\,. \]
+    \end{tnmath}
+    Linearity of $\Lambda_j$ and state equality verify the trace identity of
     Lemma~\ref{lem:varying_overlapWindow_exists_bondOperator}, extracting
     $\Phi_k(X)\in\MN{D_B(k)}$ with $\Lambda_0(A_{(r)}^a X)=B_{(r)}^a\Phi_k(X)$.
     Left cancellation
@@ -321,11 +302,9 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     $D_A(k)=D_B(k)$ at every bond $k\in\Fin{n}$, and there exist invertible
     matrices $Z_k\in\GL_{D_A(k)}(\C)$ ($Z_n\equiv Z_0$) such that, upon
     identifying $\Fin{D_A(k)}$ with $\Fin{D_B(k)}$,
-    \begin{align}
-        B_k^i & = Z_k A_k^i Z_{k+1}^{-1}
-        \qquad \bigl(k\in\Fin{n},\ i\in\Fin{d_k}\bigr)
-        \label{eq:peps_varying_chain_gauge}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ B_k } = \tn{ Z_k & A_k & Z_{k+1}^{-1} } \qquad (k\in\Fin{n}) \label{eq:peps_varying_chain_gauge} \end{equation}
+    \end{tnmath}
     \cite[Section~``Normal MPS: alternative proof'', Lemma~5 and
         Theorem~\textup{thm:1d\_normal\_alt}]{Molnar2018NormalPEPS}.
 \end{theorem}
@@ -337,22 +316,25 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     automorphisms $\varphi_k$ of $\MN{D_k}$ satisfying
     (\ref{eq:peps_varying_insertion_alg_equiv}). By Skolem--Noether
     (Theorem~\cite[``Skolem--Noether'']{QICLean2026Blueprint}),
-    $\varphi_k(X)=Z_k^{-1} X Z_k$ for some $Z_k\in\GL_{D_k}(\C)$, and trace
+    $\varphi_k(X)=Z_k X Z_k^{-1}$ for some $Z_k\in\GL_{D_k}(\C)$, and trace
     nondegeneracy yields $B_{(k)}^w=Z_k A_{(k)}^w Z_k^{-1}$ for all $|w|=n$.
-    For any site $p$ and length $m$ with $L\le m\le n-L$, putting $q:=n-m\ge L$
-    gives $(Z_p^{-1} B_{(p)}^u)(B_{(p+m)}^v Z_p) = A_{(p)}^u A_{(p+m)}^v$ for
-    all $|u|=m$ and $|v|=q$. Since $\{A_{(p)}^u\}$ and $\{B_{(p+m)}^v Z_p\}$
-    span $M_{D_p\times D_{p+m}}(\C)$ and $M_{D_{p+m}\times D_p}(\C)$
-    (Lemma~\ref{lem:varying_isWindowInjective_arc_span}),
-    Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(2)
-    extracts $X\in\MN{D_{p+m}}$ with $B_{(p)}^u=Z_p A_{(p)}^u X$ and
-    $X B_{(p+m)}^v Z_p = A_{(p+m)}^v$; left multiplication by $X$ maps onto a
-    spanning rectangular family with $D_p>0$, so $X\in\GL_{D_{p+m}}(\C)$.
-    Recombining $B_{(p+m)}^v B_{(p)}^u$ shows that
-    $X^{-1} A_{(p+m)}^w X = Z_{p+m} A_{(p+m)}^w Z_{p+m}^{-1}$ for all $|w|=n$,
-    so $X Z_{p+m}$ commutes with the spanning family $\{A_{(p+m)}^w:|w|=n\}$
-    and is therefore a nonzero scalar $c_{p,m}\Id_{D_{p+m}}$, yielding
-    $B_{(p)}^u = c_{p,m} Z_p A_{(p)}^u Z_{p+m}^{-1}$. Comparing $m=L+1$ with
+    Cut the ring at a site $p$ into arcs of lengths $m$ and $n-m$, both at least $L$. All arcs span
+    (Lemma~\ref{lem:varying_isWindowInjective_arc_span}), so
+    Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(2) gives $X\in\MN{D_{p+m}}$ with
+    \begin{tnmath}
+        \begin{gather*}
+            \tn[physical[heavy]]{ Z_p^{-1} & B_{(p)} & B_{(p+m)} & Z_p } = \tn[physical[heavy]]{ A_{(p)} & A_{(p+m)} } \\
+            \Longrightarrow\quad \tn[physical[heavy]]{ B_{(p)} } = \tn[physical[heavy]]{ Z_p & A_{(p)} & X }\,, \quad
+            \tn[physical[heavy]]{ A_{(p+m)} } = \tn[physical[heavy]]{ X & B_{(p+m)} & Z_p }\,.
+        \end{gather*}
+    \end{tnmath}
+    By the second equation left multiplication by $X$ maps onto a spanning family, and $D_p>0$, so
+    $X\in\GL_{D_{p+m}}(\C)$. Read from $p+m$, the ring $B_{(p+m)}B_{(p)}$ is
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ Z_{p+m} & A_{(p+m)} & A_{(p)} & Z_{p+m}^{-1} } = \tn[physical[heavy]]{ X^{-1} & A_{(p+m)} & A_{(p)} & X }\,. \]
+    \end{tnmath}
+    So $XZ_{p+m}$ commutes with a spanning family and is a nonzero scalar $c_{p,m}\Id$, whence
+    $B_{(p)}^u = c_{p,m} Z_p A_{(p)}^u Z_{p+m}^{-1}$ for $|u|=m$. Comparing $m=L+1$ with
     $m=L$ strips one site by right cancellation
     (Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(1))
     to give $B_k^i=\mu_k Z_k A_k^i Z_{k+1}^{-1}$ with
@@ -376,11 +358,9 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     window injective at length $L$, generating the same closed-chain state.
     Then there exist invertible matrices $(Z_v)_{v=0}^{n-1}$ ($Z_n\equiv Z_0$)
     such that
-    \begin{align}
-        B_v^i = Z_v A_v^i Z_{v+1}^{-1}
-        \qquad (0\le v<n,\ 0\le i<d)
-        \label{eq:peps_site_dependent_chain_gauge}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ B_v } = \tn{ Z_v & A_v & Z_{v+1}^{-1} } \qquad (0\le v<n) \label{eq:peps_site_dependent_chain_gauge} \end{equation}
+    \end{tnmath}
     \cite[Section~``Normal MPS: alternative proof'']{Molnar2018NormalPEPS}.
 \end{corollary}
 \begin{proof}\leanok
@@ -398,10 +378,12 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     \leanok
     \uses{def:varying_chain_arc_window_injective}
     Let $0<L$ and let $A$ be a varying-dimension periodic chain on $n\ge1$ sites
-    with positive bond dimensions $D_k$, window injective at length $L$. If
-    matrices $C_k\in\MN{D_k}$ ($C_n\equiv C_0$) satisfy
-    $C_kA_k^i=A_k^iC_{k+1}$ for all $k$ and $i$, then there is $c\in\C$ with
-    $C_k=c\,\Id$ for every $k$.
+    with positive bond dimensions $D_k$, window injective at length $L$. If matrices $C_k\in\MN{D_k}$
+    ($C_n\equiv C_0$) satisfy for all $k$
+    \begin{tnmath}
+        \[ \tn{ C_k : matrix, yellow & A_k } = \tn{ A_k & C_{k+1} : matrix, yellow }\,, \]
+    \end{tnmath}
+    then there is $c\in\C$ with $C_k=c\,\Id$ for every $k$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:varying_isWindowInjective_arc_span}
@@ -446,11 +428,9 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     Let $0 < L$, $2L + 1 \le n$, $D>0$, and let $A,B\in\MN{D}^d$ be $L$-block
     injective with $V^{(n)}(A) = V^{(n)}(B)$. Then there exist an invertible
     matrix $Z\in\GL_D(\C)$ and $\lambda\in\C$ with $\lambda^n = 1$ such that
-    \begin{align}
-        B^i = \lambda\, Z^{-1} A^i Z
-        \qquad (0\le i<d)
-        \label{eq:peps_normal_mps_ti_gauge}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ B } = \lambda\; \tn{ Z^{-1} & A & Z } \label{eq:peps_normal_mps_ti_gauge} \end{equation}
+    \end{tnmath}
     \cite[Section~``Normal MPS: alternative proof'']{Molnar2018NormalPEPS}.
 \end{corollary}
 \begin{proof}\leanok
@@ -497,8 +477,14 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     $\tr(B_{(0)}^w)=\tr(A_{(0)}^w)$ for all $|w|=n$.
 \end{lemma}
 \begin{proof}\leanok
-    Telescoping $B_v^i=Z_v A_v^i Z_{v+1}^{-1}$ along (\ref{eq:peps_chain_arc_product})
-    gives $B_{(s)}^x = Z_s A_{(s)}^x Z_{s+\ell}^{-1}$; at $\ell=n$,
+    The inner gauges cancel along (\ref{eq:peps_chain_arc_product}):
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ B_s & B_{s+1} & \cdots } &= \tn{ Z_s & A_s & Z_{s+1}^{-1} & Z_{s+1} & A_{s+1} & Z_{s+2}^{-1} & \cdots } \\
+            &= \tn{ Z_s & A_s & A_{s+1} & \cdots & A_{s+\ell-1} & Z_{s+\ell}^{-1} }\,.
+        \end{align*}
+    \end{tnmath}
+    At $\ell=n$,
     $Z_n\equiv Z_0$ and cyclicity of trace give $\tr(B_{(0)}^w)=\tr(A_{(0)}^w)$.
 \end{proof}
 
@@ -599,11 +585,9 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     dimension $D>0$ on $n\ge 3$ sites. If its state is cyclic-shift invariant
     (Definition~\ref{def:mps_chain_cyclic_shift}), then there exist
     $Z_0,\ldots,Z_{n-1}\in\GL_D(\C)$ such that
-    \begin{align}
-        A_{v+1}^i = Z_v A_v^i Z_{v+1}^{-1}
-        \qquad (0\le v<n,\ 0\le i<d)
-        \label{eq:peps_cyclic_shift_gauge}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ A_{v+1} } = \tn{ Z_v & A_v & Z_{v+1}^{-1} } \qquad (0\le v<n) \label{eq:peps_cyclic_shift_gauge} \end{equation}
+    \end{tnmath}
     \cite[lines~1807--1824]{Molnar2018NormalPEPS}.
 \end{lemma}
 \begin{proof}\leanok
@@ -622,20 +606,20 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     put $P_0=\Id$, $P_{m+1}=Z_mP_m$ for $m\ge0$, with the index of $Z_m$ read
     modulo $n$. Then, for all $m,s\ge0$, all $i$ and all words $x$ of length
     $\ell$,
-    \begin{align}
-        A_m^i
-         & =P_m\,\bigl(A_0^iZ_0\bigr)\,P_{m+1}^{-1},
-         &
-        A_{(s)}^x
-         & =P_s\,\bigl(A_0Z_0\bigr)^x\,P_{s+\ell}^{-1}
-        \label{eq:peps_cyclic_shift_telescoping}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ A_m } = \tn{ P_m & A_0 & Z_0 & P_{m+1}^{-1} }\,, \qquad A_{(s)}^x =P_s\,\bigl(A_0Z_0\bigr)^x\,P_{s+\ell}^{-1} \label{eq:peps_cyclic_shift_telescoping} \end{equation}
+    \end{tnmath}
     \cite[lines~1828--1889]{Molnar2018NormalPEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    The first identity holds at $m=0$, and (\ref{eq:peps_cyclic_shift_gauge})
-    carries it from $m$ to $m+1$. In the product along an arc the inner factors
-    $P_{m}^{-1}P_{m}$ cancel.
+    The first identity holds at $m=0$, and (\ref{eq:peps_cyclic_shift_gauge}) carries it from $m$ to $m+1$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ A_{m+1} } &= \tn{ Z_m & A_m & Z_{m+1}^{-1} } = \tn{ Z_m & P_m & A_0 & Z_0 & P_{m+1}^{-1} & Z_{m+1}^{-1} } \\
+            &= \tn{ P_{m+1} & A_0 & Z_0 & P_{m+2}^{-1} }\,.
+        \end{align*}
+    \end{tnmath}
+    In the product along an arc the inner factors $P_{m}^{-1}P_{m}$ cancel.
 \end{proof}
 
 \begin{lemma}[Translation-invariant description of an injective closed MPS chain,
@@ -648,26 +632,24 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     with physical dimension $d$ and bond dimension $D>0$. If its state is
     cyclic-shift invariant, then there exists an injective tensor
     $B\in\MN{D}^d$ such that, for every $\sigma$,
-    \begin{align}
-        \tr\!\left(A_0^{\sigma_0}\cdots A_{n-1}^{\sigma_{n-1}}\right)
-         & =
-        \tr\!\left(B^{\sigma_0}\cdots B^{\sigma_{n-1}}\right)
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ A_0 : up=\sigma_0 & A_1 : up=\sigma_1 & \cdots & A_{n-1} : up=\sigma_{n-1} } = \tn[trace]{ B : up=\sigma_0 & B : up=\sigma_1 & \cdots & B : up=\sigma_{n-1} } \]
+    \end{tnmath}
     \cite[lines~1803--1890]{Molnar2018NormalPEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{cor:fundamentalTheorem_injectiveMPSChain_cyclicShift,lem:peps_cyclic_shift_telescoping,lem:varying_intertwiner_scalar}
     By Lemma~\ref{cor:fundamentalTheorem_injectiveMPSChain_cyclicShift},
-    $A_{v+1}^i=Z_v A_v^i Z_{v+1}^{-1}$. Put $\widetilde B^i=A_0^i Z_0$. By
+    $A$ satisfies (\ref{eq:peps_cyclic_shift_gauge}). Put $\widetilde B^i=A_0^i Z_0$. By
     Lemma~\ref{lem:peps_cyclic_shift_telescoping} at $s=0$, $\ell=n$,
-    $\tr(A_0^{\sigma_0}\cdots A_{n-1}^{\sigma_{n-1}})=\tr(\widetilde B^{\sigma_0}\cdots\widetilde B^{\sigma_{n-1}}P_n^{-1})$.
+    \begin{tnmath}
+        \[ \tn[trace]{ A_0 : up=\sigma_0 & A_1 : up=\sigma_1 & \cdots & A_{n-1} : up=\sigma_{n-1} } = \tn[trace]{ \widetilde B : up=\sigma_0 & \widetilde B : up=\sigma_1 & \cdots & \widetilde B : up=\sigma_{n-1} & P_n^{-1} }\,. \]
+    \end{tnmath}
     At $m=n$, where $A_n\equiv A_0$ and $P_{n+1}=Z_0P_n$, the same lemma gives
     $\widetilde B^i=P_n\widetilde B^iP_n^{-1}$. Since
     $\spn\{\widetilde B^i\}=\MN{D}$, $P_n=\lambda\Id$ with
     $\lambda\in\C^\times$. Choosing $c\in\C^\times$
-    with $c^n=\lambda^{-1}$, $B:=c\widetilde B$ is injective and satisfies
-    $\tr(B^{\sigma_0}\cdots B^{\sigma_{n-1}})=\tr(A_0^{\sigma_0}\cdots A_{n-1}^{\sigma_{n-1}})$.
+    with $c^n=\lambda^{-1}$, $B:=c\widetilde B$ is injective and generates the state of $A$.
 \end{proof}
 
 \begin{corollary}[Translation-invariant description of an injective closed MPS chain,
@@ -686,13 +668,9 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     $n\ge 3$ sites with bond dimensions $D_e>0$. If $\Coeff_{r^*A}=\Coeff_A$
     \cite[lines~1803--1890]{Molnar2018NormalPEPS}, then there exist $D>0$ and an
     injective tensor $B\in\MN{D}^d$ such that $D_e=D$ for every bond $e$ and
-    \begin{align}
-        \Coeff_A(\sigma)
-         & =
-        \tr\!\left(B^{\sigma_0}\cdots B^{\sigma_{n-1}}\right)
-        \qquad (\forall\,\sigma)
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \Coeff_A(\sigma) = \tn[trace]{ B : up=\sigma_0 & B : up=\sigma_1 & \cdots & B : up=\sigma_{n-1} } \qquad\text{for all }\sigma \]
+    \end{tnmath}
     (the $n=2$ case is false by
     Lemma~\ref{thm:peps_cycle_two_site_bond_uniformity_counterexample};
     \cite{gap:peps_cyclic_mps_two_site_bond_uniformity}).
@@ -702,16 +680,7 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     Reindexing each bond $e_v=(v,v+1)$ to $\{0,\ldots,D-1\}$ via
     $\iota_v(\xi)=(\xi(e_{v-1}),\xi(e_v))$ and setting
     $C_v^i(a,b)=A_v^{\prime\,i}(\iota_v^{-1}(a,b))$ gives an injective uniform
-    chain $C$ with
-    \begin{align}
-        \Coeff_A(\sigma)
-         & =\sum_{g:\{0,\ldots,n-1\}\to\{0,\ldots,D-1\}}
-        \prod_{v=0}^{n-1}
-        C_v^{\sigma_v}\!\left(g(v-1),g(v)\right)
-        =\Coeff_C(\sigma)
-        \notag
-    \end{align}
-    and $\Coeff_{\mathrm{shift}(C)}(\sigma)=\Coeff_C(\sigma\circ r^{-1})=\Coeff_C(\sigma)$.
+    chain $C$ with $\Coeff_C=\Coeff_A$ and $\Coeff_{\mathrm{shift}(C)}(\sigma)=\Coeff_C(\sigma\circ r^{-1})=\Coeff_C(\sigma)$.
     Applying Lemma~\ref{cor:exists_constant_injectiveMPS_of_cyclicShiftInvariantState}
     to $C$ yields $B$.
 \end{proof}
@@ -742,51 +711,6 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     $D_A(\tau_{a,b}(e))=D_A(e)$ for all $(a,b)$, and translations act
     transitively on horizontal and vertical edges
     (Lemma~\ref{thm:peps_torusUniformBondDim_of_translationInvariant}).
-\end{proof}
-
-\begin{lemma}[Uniqueness of finite product factors]%
-    \label{thm:peps_product_factor_uniqueness}
-    \lean{Fintype.exists_scalars_of_prod_eq}
-    \leanok
-    Let $I$ be finite, let $\mathbb K$ be a field, and let
-    $f_i,g_i:X_i\to\mathbb K$. Suppose there is $a^0\in\prod_iX_i$
-    with $\prod_i f_i(a_i^0)\ne0$, and
-    $\prod_i f_i(a_i)=\prod_i g_i(a_i)$ for every $a\in\prod_iX_i$.
-    Then there are $c_i\ne0$ with $\prod_i c_i=1$ and
-    $g_i(x)=c_i f_i(x)$ for every $i$ and $x\in X_i$.
-\end{lemma}
-\begin{proof}\leanok
-    This is~\cite[``Uniqueness of finite product
-        factors'']{QICLean2026Blueprint}.
-    All $f_i(a_i^0)$ and $g_i(a_i^0)$ are nonzero. Put
-    $c_i=g_i(a_i^0)/f_i(a_i^0)$; equality at $a^0$ gives
-    $\prod_i c_i=1$. Varying only coordinate $i$ and cancelling the
-    other nonzero factors gives $g_i(x)=c_i f_i(x)$.
-\end{proof}
-
-\begin{lemma}[Proportionality of directional matrix factors]%
-    \label{thm:peps_directional_product_factors}
-    \lean{Matrix.GeneralLinearGroup.exists_directional_scalars_of_prod_translate_eq}
-    \leanok
-    Let $I$ be finite and $P$ a finite additive monoid. Let
-    $D_r>0$ and $E_{r,p}\in\GL(D_r,\C)$ for $r\in I$ and $p\in P$.
-    Suppose that for every $t\in P$ and every independent family of pairs
-    $(a_{r,p},b_{r,p})$,
-    \begin{align}
-        \prod_{r,p} E_{r,p}(a_{r,p},b_{r,p})
-         & =\prod_{r,p} E_{r,p+t}(a_{r,p},b_{r,p}).\notag
-    \end{align}
-    Then $E_{r,p}=\alpha_{r,p}E_{r,0}$ for nonzero scalars $\alpha_{r,p}$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_product_factor_uniqueness}
-    This is~\cite[``Proportionality of directional matrix
-        factors'']{QICLean2026Blueprint}.
-    Each invertible matrix on a nonzero space has a nonzero entry.
-    Choosing one such entry for each factor gives a nonzero reference product.
-    Lemma~\ref{thm:peps_product_factor_uniqueness}, applied to the
-    translation by $t$, gives proportionality of its factors. Take $t=p$
-    and inspect the factor at position zero.
 \end{proof}
 
 \begin{lemma}[Reindexing physical product maps]%
@@ -833,9 +757,9 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     space. Give the two endpoints of every edge independent virtual labels.
     If $u<v$ are the stored endpoints of $e$, put
     $E_e=K_{u,e}^{\mathsf T}K_{v,e}$ and
-    $R_K(\xi)=\prod_e E_e(\xi_{u,e},\xi_{v,e})$.
-    The factor of $e$ is
-    $\sum_jK_{u,e}(j,\xi_{u,e})K_{v,e}(j,\xi_{v,e})$.
+    \begin{tnmath}
+        \[ R_K(\xi)=\prod_e E_e(\xi_{u,e},\xi_{v,e}), \qquad E_e(\xi_{u,e},\xi_{v,e}) = \tn{ K_{u,e}^{\mathsf T} : left=\xi_{u,e} & K_{v,e} : right=\xi_{v,e} }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Independence of the stored endpoint order]%
@@ -846,18 +770,13 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     Let $\xi$ be any independent incidence configuration and let $u,v$ be
     the distinct endpoints of an edge $e$, in either order. The edge factor
     $\mathcal K_e(\xi)$ in $R_K$ satisfies
-    \begin{align}
-        \mathcal K_e(\xi)
-         & =\sum_jK_{u,e}(j,\xi_{u,e})K_{v,e}(j,\xi_{v,e})\notag  \\
-         & =\sum_jK_{v,e}(j,\xi_{v,e})K_{u,e}(j,\xi_{u,e}).\notag
-    \end{align}
-    No invertibility assumption on the incidence matrices is needed.
+    \begin{tnmath}
+        \[ \mathcal K_e(\xi) = \tn{ K_{u,e}^{\mathsf T} : left=\xi_{u,e} & K_{v,e} : right=\xi_{v,e} } = \tn{ K_{v,e}^{\mathsf T} : left=\xi_{v,e} & K_{u,e} : right=\xi_{u,e} }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_independent_leg_coefficient}
-    In the stored endpoint order the first equality is matrix multiplication.
-    Reversing the endpoints exchanges the two complex factors in each
-    summand, which leaves the scalar unchanged.
+    One product is the transpose of the other.
 \end{proof}
 
 \begin{lemma}[The state as a common physical product image]%
@@ -878,10 +797,9 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_independent_leg_coefficient,thm:peps_physical_product_reindex}
-    Expand the local arrays in the state coefficient and exchange the finite
-    sums. Each original bond index contracts its two incidence matrices
-    into $K_{u,e}^{\mathsf T}K_{v,e}$. Reindex each remaining local
-    configuration by $\mathcal E_v$.
+    Contract each original bond first: its two incidence matrices give
+    $K_{u,e}^{\mathsf T}K_{v,e}$. Reindex the remaining local
+    configurations by $\mathcal E_v$.
 \end{proof}
 
 \begin{lemma}[Injectivity after invertible changes of virtual legs]%
@@ -894,10 +812,8 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     $x\mapsto\rho\sum_y\prod_iP_i(x_i,y_i)F(y)$ is linearly independent.
 \end{lemma}
 \begin{proof}\leanok
-    The product matrix with entries $\prod_iP_i(x_i,y_i)$ is invertible:
-    its inverse is the product matrix of the $P_i^{-1}$.
-    Recombining a linearly independent family by an invertible matrix,
-    then multiplying it by a nonzero scalar, preserves linear independence.
+    The matrix with entries $\rho\prod_iP_i(x_i,y_i)$ is invertible, with inverse
+    $\rho^{-1}\bigotimes_iP_i^{-1}$.
 \end{proof}
 
 \begin{definition}[Canonical four-leg coordinates on an anisotropic torus]%
@@ -922,6 +838,10 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     The same coordinates can be written as $x_{r,b}$, where $r=h,v$ and
     $b=0,1$ means incoming or outgoing: top is $(v,0)$, right $(h,1)$,
     down $(v,1)$ and left $(h,0)$.
+    \begin{tnmath}
+        \[ A_p(\mathcal E_px,\sigma) = \tn[lattice]{ A_p : peps, gray, up=\sigma, back=x_0, right=x_1, front=x_2, left=x_3 }
+            = \tn[lattice]{ A_p : peps, gray, up=\sigma, back=x_{v,0}, right=x_{h,1}, front=x_{v,1}, left=x_{h,0} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Linear independence in common four-leg coordinates]%
@@ -935,9 +855,7 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_common_four_leg_coordinates,def:peps_injective_tensor}
-    Injectivity makes the family of actual local components at $p$ linearly
-    independent. Composing its index with the bijection $\mathcal E_p$
-    preserves linear independence.
+    The family $A_p$ is linearly independent, and $\mathcal E_p$ is a bijection of its index set.
 \end{proof}
 
 \begin{definition}[A repeated tensor in four-leg coordinates]%
@@ -963,9 +881,7 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     Definition~\ref{def:peps_repeated_four_leg_tensor} is injective.
 \end{lemma}
 \begin{proof}\leanok
-    Each $\mathcal E_p$ is a bijection. Composing a linearly independent
-    family with $\mathcal E_p^{-1}$ preserves linear independence, and the
-    bond dimensions retain their positivity.
+    Each $B_p=F\circ\mathcal E_p^{-1}$ is a linearly independent family, because $\mathcal E_p$ is a bijection.
 \end{proof}
 
 \begin{lemma}[Translation invariance of a repeated four-leg tensor]%
@@ -978,11 +894,8 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     under each torus translation.
 \end{lemma}
 \begin{proof}\leanok
-    Translation preserves horizontal and vertical edges and their dimensions.
-    It also preserves the four incidence labels. Thus pullback of a local
-    configuration has the same four-leg coordinates as its dimension-cast
-    configuration at the translated vertex. Evaluating $F$ gives equality
-    of the transported and original local arrays.
+    Translation preserves the direction and the dimension of every edge and the four incidence labels at every vertex,
+    and every vertex carries the same array $F$ in these labels.
 \end{proof}
 
 \begin{lemma}[Scalar homogeneity of a repeated tensor state]%
@@ -994,8 +907,7 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     then $\Coeff_{B_{\rho F}}=\rho^N\Coeff_{B_F}$.
 \end{lemma}
 \begin{proof}\leanok
-    Each product in the state coefficient contains one copy of $\rho$ per
-    vertex. Factor $\rho^N$ out of the finite sum.
+    The state coefficient contains one factor $\rho$ per vertex.
 \end{proof}
 
 \begin{lemma}[The local translation orbit of an injective torus tensor]%
@@ -1013,8 +925,7 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
          & =\sum_\xi\left(\prod_{e\ni p}K_{p,e}(\eta_e,\xi_e)\right)
         F(\mathcal E_p^{-1}\xi,\sigma).\notag
     \end{align}
-    This comparison follows from the injective Fundamental Theorem and
-    gives a step toward the translation-invariant description stated
+    This is a step toward the translation-invariant description
     in~\cite[lines~1891--1894]{Molnar2018NormalPEPS}.
 \end{lemma}
 \begin{proof}\leanok
@@ -1054,9 +965,7 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     \uses{def:peps_native_outgoing_edges}
     For invertible incidence matrices $K_{p,e}$, define
     $E_{r,p}=K_{p,e_{r,p}}^{\mathsf T}K_{p+\delta_r,e_{r,p}}$ in the
-    direction-$r$ reference coordinates. Its entries are the finite sums
-    $E_{r,p}(a,b)=\sum_jK_{p,e_{r,p}}(j,a)
-        K_{p+\delta_r,e_{r,p}}(j,b)$, with the canonical dimension
+    direction-$r$ reference coordinates, with the canonical dimension
     identifications understood.
 \end{definition}
 
@@ -1080,11 +989,7 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     Let the incidence matrices $K_{p,e}$ be invertible and let $E_{r,p}$
     be their native matrices. For any independent port assignment $x$, put
     $\widehat x_p=(x_{p,v,0},x_{p,h,1},x_{p,v,1},x_{p,h,0})$. Then
-    \begin{align}
-        R_K\bigl((\mathcal E_p\widehat x_p)_p\bigr)=R_E(x).\notag
-    \end{align}
-    All endpoint labels remain independent; they are not restricted to
-    equal labels on the two ends of an edge.
+    $R_K\bigl((\mathcal E_p\widehat x_p)_p\bigr)=R_E(x)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_independent_leg_endpoint_order,def:peps_native_outgoing_edges}
@@ -1109,7 +1014,6 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
         \prod_{r,p}E_{r,p}(a_{r,p},b_{r,p})
         =\prod_{r,p}E_{r,p+t}(a_{r,p},b_{r,p}).\notag
     \end{align}
-    This assertion needs neither finite alphabets nor invertible arrays.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_independent_port_product}
@@ -1130,10 +1034,13 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     \leanok
     \uses{def:peps_repeated_four_leg_tensor,def:peps_native_incidence_matrices}
     For $P_i\in\GL(D_i,\C)$ define
-    $(\mathcal P F)(x,\sigma)=\sum_y\prod_iP_i(x_i,y_i)F(y,\sigma)$.
-    Write $P_{r,1}$ and $P_{r,0}$ for its outgoing and incoming matrices.
+    $(\mathcal P F)(x,\sigma)=\sum_y\prod_iP_i(x_i,y_i)F(y,\sigma)$,
+    with the outgoing and incoming matrices $P_{r,1}$ and $P_{r,0}$ in direction $r$.
     For invertible directional matrices $Q_h,Q_v$, the uniform-bond choice is
-    $(P_0,P_1,P_2,P_3)=(1,Q_h^{\mathsf T},Q_v^{\mathsf T},1)$.
+    $(P_0,P_1,P_2,P_3)=(1,Q_h^{\mathsf T},Q_v^{\mathsf T},1)$. For this choice
+    \begin{tnmath}
+        \[ (\mathcal PF)(x,\sigma) = \tn[lattice]{ F : peps, gray, up=\sigma, back=x_0, left=x_3 & Q_h : matrix, red, right=x_1 \\ Q_v : matrix, red, front=x_2 & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The common leg transformation on actual incidences]%
@@ -1168,12 +1075,8 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_common_four_leg_transformation,def:peps_native_incidence_matrices}
-    Write the native contraction in the common directional coordinates.
-    Its two incidence factors are the outgoing and incoming matrices;
-    their sum over the common bond label is
-    $P_{r,1}^{\mathsf T}P_{r,0}$.
-    For the uniform-bond choice this is
-    $(Q_r^{\mathsf T})^{\mathsf T}\Id=Q_r$.
+    The incidence matrices of the edge are $P_{r,1}$ at its tail and $P_{r,0}$ at its head. For the uniform-bond choice
+    $E_{r,p}=(Q_r^{\mathsf T})^{\mathsf T}\Id=Q_r$.
 \end{proof}
 
 \begin{lemma}[Uniform directional bonds for a common origin tensor]%
@@ -1186,10 +1089,15 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     array in canonical coordinates. There are
     $Q_h\in\GL(D_h,\C)$, $Q_v\in\GL(D_v,\C)$ and $\Gamma\ne0$ such that
     $\Coeff_A=\Gamma F^{\otimes V}R_Q$, where $R_Q$ has the same factor
-    $Q_r$ on every edge of direction $r$.
+    $Q_r$ on every edge of direction $r$. On three by three sites
+    \begin{tnmath}
+        \[ \Coeff_A = \Gamma\; \tn[lattice, periodic=xy, gap=2]{ F : peps, gray \for x=1..3, y=1..3 \\ Q_h : matrix, red, pad=0 \at (x+.5,y) \for x=1..3, y=1..3 \\ Q_v : matrix, red, pad=0 \at (x,y+.5) \for x=1..3, y=1..3 } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_common_local_translation_orbit,thm:peps_independent_leg_physical_image,thm:peps_common_map_reflects_invariance,thm:peps_independent_port_coefficient,thm:peps_independent_port_translation,thm:peps_directional_product_factors}
+    \uses{thm:peps_common_local_translation_orbit, thm:peps_independent_leg_physical_image,
+        thm:peps_common_map_reflects_invariance, thm:peps_independent_port_coefficient,
+        thm:peps_independent_port_translation}
     The local translation orbit and independent-leg contraction give
     $\Coeff_A=F^{\otimes V}R_E$. Since $F$ is injective, reflection through
     this common product map makes $R_E$ translation invariant. Reindexing
@@ -1233,45 +1141,22 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     translation-invariant torus tensor $B$ with the same bond-dimension
     function and the same represented state as $A$.
 \end{lemma}
-Together with
-Corollary~\ref{cor:peps_state_translation_bond_uniform}, which shows that
-the bond dimensions of $A$ are orientation-uniform with positive horizontal
-and vertical values, this is the two-dimensional Applications-section
-corollary of \cite[lines~1891--1894]{Molnar2018NormalPEPS}.
+Together with Corollary~\ref{cor:peps_state_translation_bond_uniform} this is the two-dimensional corollary of
+\cite[lines~1891--1894]{Molnar2018NormalPEPS}.
 \begin{proof}\leanok
     \uses{cor:peps_state_translation_bond_uniform,thm:peps_uniform_edge_representation,thm:peps_uniform_bond_absorption,thm:peps_invertible_leg_injectivity,thm:peps_repeated_four_leg_injective,thm:peps_repeated_four_leg_translation_invariant,thm:peps_repeated_four_leg_scaling}
     The bond dimensions are orientation-uniform by
     Corollary~\ref{cor:peps_state_translation_bond_uniform}.
-    Write $F$ for the tensor at the origin in the order top, right, down, left.
-    Applying the injective Fundamental Theorem to each translate gives
-    invertible matrices $K_{p,i}$ such that
-    $A_p(x,\sigma)=\sum_y\prod_iK_{p,i}(x_i,y_i)F(y,\sigma)$.
-    Contracting the original bond indices pairs these matrices into
-    $E_{r,p}=K_{\mathrm{tail}}^{\mathsf T}K_{\mathrm{head}}$, where
-    $r$ denotes the rightward or downward direction.
-
-    Since $F$ is injective, choose a linear left inverse $L$ of $F$.
-    Applying the tensor product of $L$ over all sites recovers the coefficient
-    tensor whose two virtual indices on each bond vary independently.
-    This operation commutes with translations. State translation invariance
-    therefore makes $\prod_{r,p}E_{r,p}(a_{r,p},b_{r,p})$ invariant under
-    simultaneous translation of the factors, with the pairs
-    $(a_{r,p},b_{r,p})$ independent. These product functions are nonzero:
-    the bond spaces have positive dimension and every $E_{r,p}$ is invertible.
-    Equality of two nonzero product functions implies proportionality of
-    their individual factors. Thus
-    $E_{r,p}=\alpha_{r,p}E_{r,0}$ with $\alpha_{r,p}\ne0$.
-    Put $\Gamma=\prod_{r,p}\alpha_{r,p}$.
-
-    Apply $E_{h,0}^{\mathsf T}$ to the right leg of $F$ and
-    $E_{v,0}^{\mathsf T}$ to its down leg, leaving the top and left legs
-    unchanged. The resulting repeated tensor $C$ satisfies
-    $\Coeff_A=\Gamma\Coeff_C$ and is injective because all leg changes are
-    invertible. If $N=nm$, choose $\rho\ne0$ with $\rho^N=\Gamma$.
-    Repeating $\rho C$ gives the required tensor $B$:
-    $\Coeff_B=\rho^N\Coeff_C=\Coeff_A$.
-    Its bond dimensions are those of $A$, and its identical four-leg arrays
-    make it invariant under every lattice translation.
+    With the tensor $F$ at the origin,
+    $\Coeff_A=\Gamma F^{\otimes V}R_Q$ for invertible $Q_h,Q_v$ and $\Gamma\ne0$
+    (Lemma~\ref{thm:peps_uniform_edge_representation}).
+    Absorb $Q_h$ into the right leg of $F$ and $Q_v$ into its down leg. The repeated tensor $C$ of this array has
+    $\Coeff_C=F^{\otimes V}R_Q$ (Lemma~\ref{thm:peps_uniform_bond_absorption}) and is injective, because the leg
+    changes are invertible (Lemmas~\ref{thm:peps_invertible_leg_injectivity}
+    and~\ref{thm:peps_repeated_four_leg_injective}).
+    Choose $\rho$ with $\rho^{nm}=\Gamma$. Repeating $\rho$ times the array of $C$ gives $B$ with
+    $\Coeff_B=\rho^{nm}\Coeff_C=\Coeff_A$ (Lemma~\ref{thm:peps_repeated_four_leg_scaling}), with the bond dimensions
+    of $A$ and translation invariant (Lemma~\ref{thm:peps_repeated_four_leg_translation_invariant}).
 \end{proof}
 
 \begin{lemma}[Uniqueness of the injective closed-chain gauge]%

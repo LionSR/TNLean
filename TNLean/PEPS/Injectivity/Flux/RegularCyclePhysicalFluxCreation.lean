@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Flux.RegularFluxCreationState
+module
+
+public import TNLean.PEPS.Injectivity.Flux.RegularFluxCreationState
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionCoordinateTranslation
 import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
-import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-
-
 import QICLean.Algebra.Matrix.MonomialMatrix
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
 /-!
 # Coherent flux creation in an actual regular region
@@ -38,6 +39,8 @@ coherent contraction identity, without an energy or parent-Hamiltonian claim;
 see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -46,23 +49,26 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) := RegionCycleEdge (Γ := Γ) R T
-private abbrev Rest (R : Finset V) (T : SimpleGraph (RV R)) (o : RV R)
-    (e : RC (Γ := Γ) R T) :=
+abbrev RemainingCycleLabels (R : Finset V) (T : SimpleGraph (RegionVertex R))
+    (o : RegionVertex R)
+    (e : RegionCycleEdge Γ R T) :=
   ({f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G) ×
   ({f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G) ×
-  RootedGroupLabels (G := G) o × ({f : RC (Γ := Γ) R T // f ≠ e} → G)
-variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
-private def restCoordinates (o : RV R) (e : RC (Γ := Γ) R T)
-    (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) : Rest (G := G) R T o e :=
+  RootedGroupLabels (G := G) o × ({f : RegionCycleEdge Γ R T // f ≠ e} → G)
+variable (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
+
+/-- The coordinates of a regular region other than the label of the bond `e`. -/
+def restCoordinates (o : RegionVertex R) (e : RegionCycleEdge Γ R T)
+    (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) : RemainingCycleLabels (G := G) R T o e
+      :=
   (c.1, c.2.1, c.2.2.1, fun f => c.2.2.2 f)
-private def cycleSplit (o : RV R) (e : RC (Γ := Γ) R T) :
-    RegularRegionCoordinates (Γ := Γ) (G := G) R T o ≃ G × Rest (G := G) R T o e where
+private def cycleSplit (o : RegionVertex R) (e : RegionCycleEdge Γ R T) :
+    RegularRegionCoordinates (Γ := Γ) (G := G) R T o ≃ G × RemainingCycleLabels (G := G) R T o e
+      where
   toFun c := (c.2.2.2 e, restCoordinates R T o e c)
   invFun c := (c.2.1, c.2.2.1, c.2.2.2.1, (Equiv.funSplitAt e G).symm (c.1,c.2.2.2.2))
   left_inv c :=
-    congrArg (fun z : RC (Γ := Γ) R T → G => (c.1,c.2.1,c.2.2.1,z))
+    congrArg (fun z : RegionCycleEdge Γ R T → G => (c.1,c.2.1,c.2.2.1,z))
       ((Equiv.funSplitAt e G).symm_apply_apply c.2.2.2)
   right_inv c := by
     rcases c with ⟨t,y,a,r,z⟩
@@ -80,8 +86,9 @@ private theorem creation_conjugation_entry (g x t s : G) :
     Matrix.one_apply, Matrix.vecMulVec_apply, Pi.sub_apply, Pi.star_apply,
     Pi.single_apply, normalizedRegularFluxClassVector_conjugation, hinj.eq_iff, hone]
 
-private def restTranslation (o : RV R) (e : RC (Γ := Γ) R T) (ℓ : RV R → G) :
-    Equiv.Perm (Rest (G := G) R T o e) where
+private def restTranslation (o : RegionVertex R) (e : RegionCycleEdge Γ R T)
+    (ℓ : RegionVertex R → G) :
+    Equiv.Perm (RemainingCycleLabels (G := G) R T o e) where
   toFun c := (fun f => ℓ o * c.1 f, fun f => ℓ o * c.2.1 f,
     ⟨fun v => ℓ v * c.2.2.1.val v * (ℓ o)⁻¹, by simp [c.2.2.1.property]⟩,
     fun f => ℓ o * c.2.2.2 f * (ℓ o)⁻¹)
@@ -106,7 +113,9 @@ private def restTranslation (o : RV R) (e : RC (Γ := Γ) R T) (ℓ : RV R → G
         · funext f; dsimp; group
 
 omit [Fintype V] [DecidableRel Γ.Adj] [DecidableRel T.Adj] in
-private def coordinateCreation (o : RV R) (e : RC (Γ := Γ) R T) (g : G) :
+/-- The flux creation matrix of `g` acting on the label of the bond `e`, with the identity on the
+remaining coordinates. -/
+def coordinateCreation (o : RegionVertex R) (e : RegionCycleEdge Γ R T) (g : G) :
     Matrix (RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
       (RegularRegionCoordinates (Γ := Γ) (G := G) R T o) ℂ := by
   classical
@@ -114,10 +123,9 @@ private def coordinateCreation (o : RV R) (e : RC (Γ := Γ) R T) (g : G) :
     (@ite ℂ (restCoordinates R T o e c = restCoordinates R T o e d)
       (Classical.propDecidable _) 1 0)
 
-
 omit [Fintype V] [DecidableRel Γ.Adj] [DecidableRel T.Adj] in
-private theorem coordinateCreation_translation (o : RV R) (e : RC (Γ := Γ) R T)
-    (g : G) (ℓ : RV R → G)
+private theorem coordinateCreation_translation (o : RegionVertex R) (e : RegionCycleEdge Γ R T)
+    (g : G) (ℓ : RegionVertex R → G)
     (c d : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
     coordinateCreation R T o e g (regularRegionCoordinateTranslation R T o ℓ c)
         (regularRegionCoordinateTranslation R T o ℓ d) = coordinateCreation R T o e g c d := by
@@ -136,11 +144,10 @@ private theorem coordinateCreation_translation (o : RV R) (e : RC (Γ := Γ) R T
     (@if_congr ℂ _ _ (Classical.propDecidable _) (Classical.propDecidable _)
       1 0 1 0 hi rfl rfl)
 
-
 /-- Apply the equivariant class creation matrix to one actual cycle coordinate.
 Source: SCP10, Theorem 6.17, lines 2304–2340. -/
 def regularRegionFluxCreationMatrix (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree)
-    (o : RV R) (e : RC (Γ := Γ) R T) (g : G) :
+    (o : RegionVertex R) (e : RegionCycleEdge Γ R T) (g : G) :
     Matrix (RegionHalfEdgeConfig (Γ := Γ) G R) (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ :=
   (coordinateCreation R T o e g).submatrix
     (regularRegionCoordinatesEquiv R T hT htree o)
@@ -150,15 +157,15 @@ def regularRegionFluxCreationMatrix (hT : T ≤ Γ.induce (R : Set V)) (htree : 
 Source: SCP10, Theorem 6.17, lines 2304–2340. -/
 theorem regularRegionFluxCreationMatrix_mem_unitaryGroup
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree)
-    (o : RV R) (e : RC (Γ := Γ) R T) (g : G) :
+    (o : RegionVertex R) (e : RegionCycleEdge Γ R T) (g : G) :
     regularRegionFluxCreationMatrix R T hT htree o e g ∈
       Matrix.unitaryGroup (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ := by
   classical
   let _ := Fintype.ofFinite (RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
-  let _ := Fintype.ofFinite (Rest (G := G) R T o e)
+  let _ := Fintype.ofFinite (RemainingCycleLabels (G := G) R T o e)
   have h := Matrix.reindex_mem_unitaryGroup (cycleSplit R T o e).symm _
     (Matrix.kronecker_mem_unitary (regularFluxCreationMatrix_mem_unitaryGroup g)
-      (Matrix.unitaryGroup (Rest (G := G) R T o e) ℂ).one_mem)
+      (Matrix.unitaryGroup (RemainingCycleLabels (G := G) R T o e) ℂ).one_mem)
   have hcoord : coordinateCreation R T o e g ∈
       Matrix.unitaryGroup (RegularRegionCoordinates (Γ := Γ) (G := G) R T o) ℂ := by
     convert h using 1
@@ -174,7 +181,7 @@ theorem regularRegionFluxCreationMatrix_mem_unitaryGroup
 Source: SCP10, Theorem 6.17, lines 2304–2340. -/
 theorem regularRegionFluxCreationMatrix_commute_vertexTranslation
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree)
-    (o : RV R) (e : RC (Γ := Γ) R T) (g : G) (ℓ : RV R → G) :
+    (o : RegionVertex R) (e : RegionCycleEdge Γ R T) (g : G) (ℓ : RegionVertex R → G) :
     Commute (regularRegionFluxCreationMatrix R T hT htree o e g)
       (regularRegionVertexTranslationMatrix (Γ := Γ) R ℓ) := by
   classical
@@ -202,7 +209,7 @@ theorem regularRegionFluxCreationMatrix_commute_vertexTranslation
 Source: SCP10, Theorem 6.17, lines 2304–2340. -/
 theorem regularRegionFluxCreationMatrix_commute_localProjector
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree)
-    (o : RV R) (e : RC (Γ := Γ) R T) (g : G) :
+    (o : RegionVertex R) (e : RegionCycleEdge Γ R T) (g : G) :
     Commute (regularRegionFluxCreationMatrix R T hT htree o e g)
       (regionPhysicalProductMatrix R
         (fun v => regularLegProjector (G := G) (IncidentEdge Γ v))) := by
@@ -211,7 +218,7 @@ theorem regularRegionFluxCreationMatrix_commute_localProjector
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G]
   [DecidableRel T.Adj] in
-private theorem conjugated_single_split (e : RC (Γ := Γ) R T) (x t : G) :
+private theorem conjugated_single_split (e : RegionCycleEdge Γ R T) (x t : G) :
     Equiv.funSplitAt e G (fun f => x * (if f = e then t else 1) * x⁻¹) =
       (x*t*x⁻¹, fun _ => 1) := by
   classical
@@ -221,8 +228,8 @@ private theorem conjugated_single_split (e : RC (Γ := Γ) R T) (x t : G) :
     simp [Equiv.funSplitAt, Equiv.piSplitAt, f.property]
 
 private theorem column_split
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RC (Γ := Γ) R T) (t s : G) (b : Rest (G := G) R T o e)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionCycleEdge Γ R T) (t s : G) (b : RemainingCycleLabels (G := G) R T o e)
     (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G) :
     regularProjectorTwistedRegionMatrix R
       (regularTreeCycleAssignment R T (fun f => if f = e then t else 1))
@@ -248,16 +255,17 @@ private theorem column_split
     simp only [Prod.mk.injEq]
   have hy : ((cycleSplit R T o e).symm (s,b)).1 = b.1 := rfl
   simp only [hy, hcycle]
-  split_ifs <;> simp_all
+  by_cases hs : s = x*t*x⁻¹ <;> simp only [hs, true_and, false_and, and_false, ite_true, ite_false,
+    mul_one, mul_zero]
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 open scoped Classical in
 private theorem creation_eq_kronecker
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RC (Γ := Γ) R T) (g : G) :
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionCycleEdge Γ R T) (g : G) :
     regularRegionFluxCreationMatrix R T hT htree o e g =
-      (regularFluxCreationMatrix g ⊗ₖ (1 : Matrix (Rest (G := G) R T o e)
-        (Rest (G := G) R T o e) ℂ)).submatrix
+      (regularFluxCreationMatrix g ⊗ₖ (1 : Matrix (RemainingCycleLabels (G := G) R T o e)
+        (RemainingCycleLabels (G := G) R T o e) ℂ)).submatrix
         ((regularRegionCoordinatesEquiv R T hT htree o).trans (cycleSplit R T o e))
         ((regularRegionCoordinatesEquiv R T hT htree o).trans (cycleSplit R T o e)) := by
   classical
@@ -265,8 +273,8 @@ private theorem creation_eq_kronecker
   rfl
 
 private theorem creation_slice
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RC (Γ := Γ) R T) (g s : G) (b : Rest (G := G) R T o e)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionCycleEdge Γ R T) (g s : G) (b : RemainingCycleLabels (G := G) R T o e)
     (ψ : RegionHalfEdgeConfig (Γ := Γ) G R → ℂ) :
     (regularRegionFluxCreationMatrix R T hT htree o e g *ᵥ ψ)
       (((regularRegionCoordinatesEquiv R T hT htree o).trans
@@ -275,12 +283,12 @@ private theorem creation_slice
         ψ (((regularRegionCoordinatesEquiv R T hT htree o).trans
           (cycleSplit R T o e)).symm (t,b)) := by
   classical
-  let _ := Fintype.ofFinite (Rest (G := G) R T o e)
+  let _ := Fintype.ofFinite (RemainingCycleLabels (G := G) R T o e)
   let E := (regularRegionCoordinatesEquiv (G := G) R T hT htree o).trans
     (cycleSplit R T o e)
   rw [creation_eq_kronecker]
-  change (∑ α, (regularFluxCreationMatrix g ⊗ₖ (1 : Matrix (Rest (G := G) R T o e)
-    (Rest (G := G) R T o e) ℂ)) (E (E.symm (s,b))) (E α) * ψ α) = _
+  change (∑ α, (regularFluxCreationMatrix g ⊗ₖ (1 : Matrix (RemainingCycleLabels (G := G) R T o e)
+    (RemainingCycleLabels (G := G) R T o e) ℂ)) (E (E.symm (s,b))) (E α) * ψ α) = _
   rw [← Equiv.sum_comp E.symm, Fintype.sum_prod_type]
   simp only [Equiv.apply_symm_apply, Matrix.kronecker_apply, Matrix.one_apply,
     mul_ite, mul_one, mul_zero, ite_mul, zero_mul]
@@ -294,8 +302,8 @@ private theorem creation_slice
     exact (hb (Finset.mem_univ b)).elim
 
 private theorem column_initial_split
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RC (Γ := Γ) R T) (s : G) (b : Rest (G := G) R T o e)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionCycleEdge Γ R T) (s : G) (b : RemainingCycleLabels (G := G) R T o e)
     (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G) :
     regularProjectorTwistedRegionMatrix R
       (regularTreeCycleAssignment R T (fun _ => 1))
@@ -305,7 +313,7 @@ private theorem column_initial_split
         ((Fintype.card G : ℂ)⁻¹ ^ R.card * ∑ x : G,
           if b.1 = (fun f => x * θ f) ∧ b.2.2.2 = (fun _ => 1) then (1 : ℂ) else 0) := by
   classical
-  have hω : (fun f : RC (Γ := Γ) R T => if f = e then (1 : G) else 1) =
+  have hω : (fun f : RegionCycleEdge Γ R T => if f = e then (1 : G) else 1) =
       (fun _ => 1) := by funext f; simp
   have h := column_split R T hT htree o e 1 s b θ
   rw [hω] at h
@@ -324,8 +332,8 @@ private theorem conjugated_class_sum (g x s : G) :
   simp only [Equiv.coe_mulLeft, he]
 
 private theorem column_class_sum
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RC (Γ := Γ) R T) (g s : G) (b : Rest (G := G) R T o e)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionCycleEdge Γ R T) (g s : G) (b : RemainingCycleLabels (G := G) R T o e)
     (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G) :
     (∑ z : G, regularProjectorTwistedRegionMatrix R
       (regularTreeCycleAssignment R T (fun f => if f = e then z*g*z⁻¹ else 1))
@@ -351,8 +359,8 @@ private theorem column_class_sum
 /-- The actual canonical identity column becomes the normalized coherent class sum.
 Source: SCP10, Theorem 6.17, lines 2304–2340. -/
 theorem regularProjectorTwistedRegionMatrix_fluxCreation
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RC (Γ := Γ) R T) (g : G)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionCycleEdge Γ R T) (g : G)
     (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G) :
     regularRegionFluxCreationMatrix R T hT htree o e g *ᵥ
       (fun α => regularProjectorTwistedRegionMatrix R
@@ -388,10 +396,10 @@ theorem exists_unitary_regularCyclePhysicalFluxCreation
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RC (Γ := Γ) R T) (g : G) :
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionCycleEdge Γ R T) (g : G) :
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
       ∀ (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G),
         W *ᵥ openRegionWeight (groupBondTensor (regularTwistedSite a
           (regularTreeCycleAssignment R T (fun _ => 1)))) R

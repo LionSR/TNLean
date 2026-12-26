@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
-import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalBondRegrouping
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalBondRegrouping
 
 /-!
 # Product physical maps on coherent finite sums
@@ -14,6 +15,8 @@ product vector separately. The identity applies to arbitrary coherent sums;
 it does not assume an equality of PEPS coefficients. Source: SCP10,
 arXiv:1001.3807, lines 1765–1820 and Section 7, lines 2977–3019.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

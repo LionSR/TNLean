@@ -3,9 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.Examples.CZY.CZYReduced
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import QICLean.Algebra.Combinatorics.GeneralizeDecide
-import TNLean.MPS.Examples.CZY.CZYReduced
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # CZY fusion maps
@@ -20,6 +23,8 @@ the images of the three-layer physical letters, is proved in
 `TNLean/MPS/Examples/CZY/CZYFusionAssociativity.lean`. The source assertion, counterexample and
 corrected formulation are recorded in `docs/paper-gaps/lmsvkl25_czy_associator.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

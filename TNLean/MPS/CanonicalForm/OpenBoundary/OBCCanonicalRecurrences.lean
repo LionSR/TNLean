@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
 import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalEndpoints
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
 import TNLean.MPS.CanonicalForm.OpenBoundary.OBCPrefixFactors
 
 /-!
@@ -26,6 +27,8 @@ It also contains the following results.
   `OBCChainTensor.exists_canonical_coeff_eq_rectangular_maps`: simultaneous Schmidt canonical form
   of an open-boundary MPS.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

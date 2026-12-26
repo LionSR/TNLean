@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.RegionConfigSplit
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
+public import TNLean.PEPS.Tensor.Network.VirtualInsertion
 
 /-!
 # Piecewise calculus for PEPS virtual configurations
@@ -28,6 +31,8 @@ boundary (`regionInteriorBondProd`, `stateCoeff_eq_regionComplement`,
 `sum_regionBlockedWeight_mul_complement`). Source: arXiv:1804.04964, Section 3,
 Lemma `inj_isomorph`, lines 254--582 of `Papers/1804.04964/paper_normal.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -360,31 +365,6 @@ theorem regionProd_p2_eq_merge_of_compl {T B : Finset V} (hBT : B ⊆ Finset.uni
     simpa [regionBoundaryLabel] using this.symm
   · rw [regionMerge_of_not_incident (G := G) A _ p hinc]
 
-/-! ### Blocked-weight config-sum expansion -/
-
-open scoped Classical in
-/-- The blocked-region weight grouped over the configurations realizing a boundary label: a
-boundary-indicator config sum collapses the blocked-region weight to a sum over the global
-configurations, grouping by the boundary label. -/
-theorem blockedWeight_as_configSum (R : Finset V)
-    (σ : RegionPhysicalConfig (V := V) (d := d) R)
-    (f : RegionBoundaryConfig (G := G) A R → ℂ) :
-    (∑ μ : RegionBoundaryConfig (G := G) A R,
-        f μ * regionBlockedWeight (G := G) A R μ σ) =
-      ∑ ζ : VirtualConfig A,
-        f (regionBoundaryLabel (G := G) A R ζ) *
-          ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w) := by
-  classical
-  rw [← Finset.sum_fiberwise (Finset.univ : Finset (VirtualConfig A))
-    (fun ζ => regionBoundaryLabel (G := G) A R ζ)
-    (fun ζ => f (regionBoundaryLabel (G := G) A R ζ) *
-      ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w))]
-  refine Finset.sum_congr rfl (fun μ _ => ?_)
-  rw [regionBlockedWeight, Finset.mul_sum]
-  refine Finset.sum_congr ?_ (fun ζ hζ => ?_)
-  · ext ζ; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  · rw [Finset.mem_filter] at hζ; rw [hζ.2]
-
 /-! ### Constant-cardinality fiber sums -/
 
 /-- Collapse a sum whose summand factors through a map to virtual configurations, when all
@@ -417,10 +397,7 @@ blocked-region weight of `R` is a sum over *all* global virtual configurations
 restricting to a given boundary configuration -- including free values on the
 edges internal to the complement, which the region vertex product ignores -- the
 contraction overcounts the closed state coefficient by the product of the bond
-dimensions over the edges *not* crossing the boundary of `R`. This is the
-region analogue of `stateCoeff_eq_vertexComplement`, where the single-vertex
-star contraction has no such overcounting because its complement product reads
-every edge. -/
+dimensions over the edges *not* crossing the boundary of `R`. -/
 
 /-- The global vertex product of the assembled physical configuration splits as
 the region vertex product (reading `σ`) times the complement vertex product

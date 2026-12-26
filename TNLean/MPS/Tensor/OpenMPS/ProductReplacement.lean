@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Dilation.ChronologicalGarbage
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import QICLean.Analysis.Projection.ProductOverlapReplacement
-import QICLean.Channel.Dilation.ChronologicalGarbage
 import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
 import QICLean.ManyBody.Entropy.Cut.RightLocalLift
-import QICLean.Channel.Schmidt.Rank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Product replacement without increasing the MPS bond dimension
@@ -41,6 +46,8 @@ Source: Schuch, Wolf, Verstraete, and Cirac, arXiv:0705.0292v2,
 replacement argument, before specializing to identical copies.
 -/
 
+@[expose] public section
+
 open ManyBody (interval mem_interval)
 
 section
@@ -52,15 +59,6 @@ open ManyBody (cutMatrix)
 namespace TNLean.MPS.AreaLaw
 
 variable {L q : ℕ}
-
-private theorem cutMatrix_localLift (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ)
-    (K : Matrix (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))
-      (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k)) ℂ) :
-    cutMatrix (interval L 0 k) (toEuclideanLin (ManyBody.place (interval L 0 k) K) ψ) =
-      K * cutMatrix (interval L 0 k) ψ := by
-  rw [cutMatrix_toEuclideanLin, ManyBody.cutOperator_place,
-    Matrix.schmidtCoeffMatrix_kronecker_one_mulVec]
-  rfl
 
 private theorem exists_left_supported_product
     (ψ χ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ)
@@ -75,7 +73,9 @@ private theorem exists_left_supported_product
     ManyBody.place_mem_supportedOperators _, ?_⟩
   apply cutMatrix_injective k
   dsimp only
-  rw [cutMatrix_localLift ψ k (vecMulVec u z), hχ, vecMulVec_mul, ← mulVec_transpose, hv]
+  refine (ManyBody.cutMatrix_place_mulVec _ _).trans ?_
+  rw [hχ, vecMulVec_mul, ← mulVec_transpose]
+  exact congrArg _ hv
 
 private noncomputable def rightCutLift (k : ℕ)
     (R : Matrix ((i : {i : Fin L // i ∉ interval L 0 k}) → Fin q)

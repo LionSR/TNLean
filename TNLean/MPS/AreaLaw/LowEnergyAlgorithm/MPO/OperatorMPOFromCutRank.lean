@@ -3,22 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+public import TNLean.MPS.CanonicalForm.VerticalForm.Purity
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Analysis.ClusterExpansion.Truncation
+public import QICLean.Analysis.Real.SoftTruncation
+import QICLean.ManyBody.Sites.NearbyUnitary
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import TNLean.MPS.Operator.Periodic.TraceChainOperator
-import TNLean.MPS.CanonicalForm.VerticalForm.Purity
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Analysis.ClusterExpansion.Path
-import QICLean.ManyBody.Sites.OperatorSchmidtRank
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Entropy.Filter.Stationarity
-import QICLean.Algebra.OperatorSchmidt.Bounds
-import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
 import QICLean.Spectral.Filter.SoftTruncationHeatExpansion
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.ManyBody.Hamiltonian.ClusterExpansion.NearestNeighbor
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.Analysis.ClusterExpansion.Path
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
 
 /-!
 # An actual site-dependent operator chain from the operator cut ranks
@@ -68,6 +72,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.operatorSchmidtRank_cluster_truncation_all_cuts_le`: all chain cuts of the
   actual label truncation.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 
@@ -313,6 +319,7 @@ theorem operatorSchmidtRank_cutOperator_conjTranspose_le
   simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, star_sum, star_mul,
     Matrix.conjTranspose_apply, mul_comm]
 
+open scoped Kronecker in
 /-- Placing an operator along an embedding that respects a bipartition does not
 increase its operator Schmidt rank across that cut. Supporting ALVV,
 arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
@@ -325,90 +332,40 @@ theorem operatorSchmidtRank_cutOperator_placeAlong_le
           (ManyBody.placeAlong (X := fun _ ↦ Fin q) w M)) ≤
       operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q) A M) := by
   classical
-  let wL : {u : κ // u ∈ A} ↪ {v : V // v ∈ B} :=
-    ⟨fun u ↦ ⟨w u.val, (hw u.val).mpr u.property⟩,
-      fun u₁ u₂ h ↦ Subtype.ext (w.injective (congrArg Subtype.val h))⟩
-  let wR : {u : κ // u ∉ A} ↪ {v : V // v ∉ B} :=
-    ⟨fun u ↦ ⟨w u.val, mt (hw u.val).mp u.property⟩,
-      fun u₁ u₂ h ↦ Subtype.ext (w.injective (congrArg Subtype.val h))⟩
+  let φ := Matrix.reindexAlgEquiv ℂ ℂ (ManyBody.cutEquiv (fun _ : κ ↦ Fin q) A)
+  let ψ := Matrix.reindexAlgEquiv ℂ ℂ (ManyBody.cutEquiv (fun _ : V ↦ Fin q) B)
   obtain ⟨U, V', hM⟩ := hasOperatorSchmidtDecomposition_operatorSchmidtRank
     (ManyBody.cutOperator (X := fun _ ↦ Fin q) A M)
-  apply operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition
-  refine ⟨fun t ↦ ManyBody.placeAlong (X := fun _ ↦ Fin q) wL (U t),
-    fun t ↦ ManyBody.placeAlong (X := fun _ ↦ Fin q) wR (V' t), ?_⟩
-  ext ⟨σL, σR⟩ ⟨τL, τR⟩
-  let σ : V → Fin q := (ManyBody.cutEquiv (fun _ ↦ Fin q) B).symm (σL, σR)
-  let τ : V → Fin q := (ManyBody.cutEquiv (fun _ ↦ Fin q) B).symm (τL, τR)
-  have hσL (v : V) (hv : v ∈ B) : σ v = σL ⟨v, hv⟩ := by simp [σ, ManyBody.cutEquiv, hv]
-  have hτL (v : V) (hv : v ∈ B) : τ v = τL ⟨v, hv⟩ := by simp [τ, ManyBody.cutEquiv, hv]
-  have hσR (v : V) (hv : v ∉ B) : σ v = σR ⟨v, hv⟩ := by simp [σ, ManyBody.cutEquiv, hv]
-  have hτR (v : V) (hv : v ∉ B) : τ v = τR ⟨v, hv⟩ := by simp [τ, ManyBody.cutEquiv, hv]
-  have hcond :
-      (∀ v : V, (∀ u : κ, w u ≠ v) → σ v = τ v) ↔
-        (∀ v : {v : V // v ∈ B}, (∀ u : {u : κ // u ∈ A}, wL u ≠ v) → σL v = τL v) ∧
-        (∀ v : {v : V // v ∉ B}, (∀ u : {u : κ // u ∉ A}, wR u ≠ v) → σR v = τR v) := by
-    constructor
-    · intro h
-      refine ⟨fun ⟨v, hv⟩ hno ↦ ?_, fun ⟨v, hv⟩ hno ↦ ?_⟩
-      · rw [← hσL v hv, ← hτL v hv]
-        exact h v fun u hu ↦ hno ⟨u, (hw u).mp (hu.symm ▸ hv)⟩ (Subtype.ext hu)
-      · rw [← hσR v hv, ← hτR v hv]
-        exact h v fun u hu ↦ hno ⟨u, mt (hw u).mpr (hu.symm ▸ hv)⟩ (Subtype.ext hu)
-    · rintro ⟨hL, hR⟩ v hno
-      by_cases hv : v ∈ B
-      · rw [hσL v hv, hτL v hv]
-        exact hL ⟨v, hv⟩ fun u hu ↦ hno u.val (congrArg Subtype.val hu)
-      · rw [hσR v hv, hτR v hv]
-        exact hR ⟨v, hv⟩ fun u hu ↦ hno u.val (congrArg Subtype.val hu)
-  have hcompσ :
-      (ManyBody.cutEquiv (fun _ ↦ Fin q) A).symm (σL ∘ wL, σR ∘ wR) = fun u ↦ σ (w u) := by
-    funext u
-    by_cases hu : u ∈ A
-    · simp only [ManyBody.cutEquiv, Equiv.piEquivPiSubtypeProd_symm_apply, hu,
-        ↓reduceDIte, Function.comp_apply]
-      exact (hσL (w u) ((hw u).mpr hu)).symm
-    · simp only [ManyBody.cutEquiv, Equiv.piEquivPiSubtypeProd_symm_apply, hu,
-        ↓reduceDIte, Function.comp_apply]
-      exact (hσR (w u) (mt (hw u).mp hu)).symm
-  have hcompτ :
-      (ManyBody.cutEquiv (fun _ ↦ Fin q) A).symm (τL ∘ wL, τR ∘ wR) = fun u ↦ τ (w u) := by
-    funext u
-    by_cases hu : u ∈ A
-    · simp only [ManyBody.cutEquiv, Equiv.piEquivPiSubtypeProd_symm_apply, hu,
-        ↓reduceDIte, Function.comp_apply]
-      exact (hτL (w u) ((hw u).mpr hu)).symm
-    · simp only [ManyBody.cutEquiv, Equiv.piEquivPiSubtypeProd_symm_apply, hu,
-        ↓reduceDIte, Function.comp_apply]
-      exact (hτR (w u) (mt (hw u).mp hu)).symm
-  simp only [ManyBody.cutOperator, Matrix.reindex_apply, Matrix.submatrix_apply,
-    Matrix.sum_apply, Matrix.kroneckerMap_apply]
-  change ManyBody.placeAlong (X := fun _ ↦ Fin q) w M σ τ =
-    ∑ t, ManyBody.placeAlong (X := fun _ ↦ Fin q) wL (U t) σL τL *
-      ManyBody.placeAlong (X := fun _ ↦ Fin q) wR (V' t) σR τR
-  rw [ManyBody.placeAlong_apply]
-  by_cases h : ∀ v : V, (∀ u : κ, w u ≠ v) → σ v = τ v
-  · obtain ⟨hL, hR⟩ := hcond.mp h
-    rw [ite_eq_left h]
-    have hentry := congrFun (congrFun hM (σL ∘ wL, σR ∘ wR)) (τL ∘ wL, τR ∘ wR)
-    have hcut : ManyBody.cutOperator (X := fun _ ↦ Fin q) A M
-        (σL ∘ wL, σR ∘ wR) (τL ∘ wL, τR ∘ wR) = M (fun u ↦ σ (w u)) (fun u ↦ τ (w u)) := by
-      simp only [ManyBody.cutOperator, Matrix.reindex_apply, Matrix.submatrix_apply,
-        hcompσ, hcompτ]
-    rw [← hcut, hentry]
-    simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply]
-    refine Finset.sum_congr rfl fun t _ ↦ ?_
-    rw [ManyBody.placeAlong_apply, ManyBody.placeAlong_apply, ite_eq_left hL, ite_eq_left hR]
-    rfl
-  · rw [ite_eq_right h]
-    symm
-    refine Finset.sum_eq_zero fun t _ ↦ ?_
-    rw [ManyBody.placeAlong_apply, ManyBody.placeAlong_apply]
-    by_cases hL : ∀ v : {v : V // v ∈ B}, (∀ u : {u : κ // u ∈ A}, wL u ≠ v) → σL v = τL v
-    · have hR : ¬∀ v : {v : V // v ∉ B},
-          (∀ u : {u : κ // u ∉ A}, wR u ≠ v) → σR v = τR v :=
-        fun hR ↦ h (hcond.mpr ⟨hL, hR⟩)
-      rw [ite_eq_left hL, ite_eq_right hR, mul_zero]
-    · rw [ite_eq_right hL, zero_mul]
+  -- Each term is a product of operators supported on the two sides of the cut.
+  have hterm : M = ∑ t, φ.symm (U t ⊗ₖ 1) * φ.symm (1 ⊗ₖ V' t) := by
+    apply φ.injective
+    simp only [map_sum, map_mul, AlgEquiv.apply_symm_apply, ← Matrix.mul_kronecker_mul,
+      Matrix.mul_one, Matrix.one_mul]
+    exact hM
+  have hU t : operatorSchmidtRank
+      (ψ (ManyBody.placeAlong (X := fun _ ↦ Fin q) w (φ.symm (U t ⊗ₖ 1)))) ≤ 1 := by
+    have h : φ.symm (U t ⊗ₖ 1) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) A :=
+      ManyBody.place_mem_supportedOperators (U t)
+    refine ManyBody.IsSupportedOn.operatorSchmidtRank_cutOperator_le_one
+      (ManyBody.placeAlong_mem_supportedOperators_map w h) (.inl fun v hv ↦ ?_)
+    obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp hv
+    exact (hw u).mpr hu
+  have hV t : operatorSchmidtRank
+      (ψ (ManyBody.placeAlong (X := fun _ ↦ Fin q) w (φ.symm (1 ⊗ₖ V' t)))) ≤ 1 := by
+    refine ManyBody.IsSupportedOn.operatorSchmidtRank_cutOperator_le_one
+      (ManyBody.placeAlong_mem_supportedOperators_map w
+        (ManyBody.reindex_one_kronecker_mem_supportedOperators (V' t)))
+      (.inr (Finset.disjoint_left.mpr fun v hv ↦ ?_))
+    obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp hv
+    exact mt (hw u).mp (Finset.mem_compl.mp hu)
+  change operatorSchmidtRank (ψ _) ≤ _
+  conv_lhs => rw [hterm]
+  rw [ManyBody.placeAlong_sum, map_sum]
+  refine (operatorSchmidtRank_sum_le _ _).trans
+    ((Finset.sum_le_card_nsmul _ _ 1 fun t _ ↦ ?_).trans_eq
+      (by rw [Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one]))
+  rw [ManyBody.placeAlong_mul, map_mul]
+  exact (operatorSchmidtRank_mul_le _ _).trans (Nat.mul_le_mul (hU t) (hV t))
 
 end MPOTensor
 

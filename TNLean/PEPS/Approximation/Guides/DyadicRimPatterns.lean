@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
+import Mathlib.Analysis.Normed.Group.Constructions
+import Mathlib.Analysis.Normed.Group.Real
+import Mathlib.Analysis.Normed.Group.Uniform
+import Mathlib.Analysis.Normed.Order.Lattice
+import Mathlib.Analysis.Normed.Ring.Basic
 
 /-!
 # Rim patterns of the point treatment
@@ -37,6 +44,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   (lines 142–241), the separation of unmodified true vertices (lines 321–326), the point treatment
   (lines 330–338), and the choice of `K₀` and `ε₀` (lines 341–351).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

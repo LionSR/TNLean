@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.Tensor.Reduction.Reduction
-import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # Explicit fusion reductions for the combined controlled-Z symmetry
@@ -14,6 +16,8 @@ The fusion reductions for the combined `ℤ₂ × ℤ₂` symmetry of arXiv:2502
 given by finite rational matrices. Their local compression identities imply the reduction
 equations on every word.
 -/
+
+@[expose] public section
 
 noncomputable section
 

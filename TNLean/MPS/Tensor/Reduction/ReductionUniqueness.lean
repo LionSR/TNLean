@@ -3,8 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.Reduction.Reduction
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
 import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Boundary-dressed uniqueness of rectangular reductions
@@ -17,6 +25,8 @@ assert equalities between the rectangular boundary matrices themselves.
 Source: Molnár--Ge--Schuch--Cirac, arXiv:1706.07329v2, Theorem 22,
 `cornerproblem.tex` lines 3156--3162 and proof at lines 4007--4035.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -208,131 +218,38 @@ theorem exists_boundary_dressed_proportional
       exact Fin.elim0 j
   obtain ⟨z, hz⟩ := exists_cross_scalar hD hNormal h h' hBound hBound'
   obtain ⟨μ, hμ⟩ := exists_cross_scalar hD hNormal h' h hBound' hBound
+  -- Split `w = p c q` with `p`, `q` of length `N₀` and use `B_w = B_p W' A_c V' B_q`.
+  have key (w : List α) (hw : 2 * N₀ < w.length) :
+      V * Kraus.evalWord B w = z • (V' * Kraus.evalWord B w) ∧
+        Kraus.evalWord B w * W = μ • (Kraus.evalWord B w * W') := by
+    obtain ⟨p, c, q, rfl, hp, hq, hc⟩ : ∃ p c q : List α, w = p ++ c ++ q ∧ p.length = N₀ ∧
+        q.length = N₀ ∧ c ≠ [] := by
+      refine ⟨w.take N₀, (w.drop N₀).take (w.length - 2 * N₀), (w.drop N₀).drop
+        (w.length - 2 * N₀), by simp only [List.take_append_drop, List.append_assoc],
+        by simp; omega, by simp; omega, List.ne_nil_of_length_pos (by simp; omega)⟩
+    rw [← h'.evalWord_mul_reduced_exterior_eq_evalWord_append hBound' p c q hc (by omega)
+      (by omega)]
+    constructor
+    · simp only [← Matrix.mul_assoc]
+      rw [hz p (by omega), h'.evalWord p]
+      simp only [Matrix.smul_mul]
+    · simp only [Matrix.mul_assoc]
+      rw [← Matrix.mul_assoc V', hμ q (by omega), ← Matrix.mul_assoc V', h'.evalWord q]
+      simp only [Matrix.mul_smul]
   have hzμ : z * μ = 1 := by
     obtain ⟨L, hLpos, hL⟩ := hNormal
-    let m := N₀ + 1
-    have hm : 0 < m := by simp [m]
-    have htotal := isNBlkInjective_mul_of_isNBlkInjective A
-      (show 0 < 2 * m + 1 by omega) hL
-    obtain ⟨σ, hσ⟩ := exists_evalWord_ne_zero_of_isNBlkInjective hD htotal
-    let word := List.ofFn σ
-    let p := word.take (m * L)
-    let r := word.drop (m * L)
-    let c := r.take L
-    let q := r.drop L
-    have hsplit : p ++ c ++ q = word := by
-      simp only [p, c, q, r, List.take_append_drop, List.append_assoc]
-    have htotalLen : (2 * m + 1) * L = m * L + (m + 1) * L := by ring
-    have hpLen : p.length = m * L := by
-      simp [p, word, List.length_take, htotalLen]
-    have hrLen : r.length = (m + 1) * L := by
-      simp [r, word, List.length_drop, htotalLen]
-    have hcLen : c.length = L := by simp [c, hrLen, hLpos]
-    have hqLen : q.length = m * L := by simp [q, hrLen, Nat.add_mul]
-    have hp : N₀ ≤ p.length + 1 := by rw [hpLen]; dsimp [m]; nlinarith only [hLpos]
-    have hq : N₀ ≤ q.length + 1 := by rw [hqLen]; dsimp [m]; nlinarith only [hLpos]
-    have hc : c ≠ [] := by
-      intro hc0
-      rw [hc0] at hcLen
-      simp at hcLen
-      omega
-    have hext := h'.evalWord_mul_reduced_exterior_eq_evalWord_append
-      hBound' p c q hc hp hq
-    have hpCross : V * Kraus.evalWord B p * W' = z • Kraus.evalWord A p := hz p hp
-    have hqCross : V' * Kraus.evalWord B q * W = μ • Kraus.evalWord A q := hμ q hq
-    have hword : Kraus.evalWord A (p ++ c ++ q) ≠ 0 := by
-      simpa [hsplit, word] using hσ
-    have hscalar : (z * μ) • Kraus.evalWord A (p ++ c ++ q) =
-        Kraus.evalWord A (p ++ c ++ q) := by
-      calc
-        _ = (z • Kraus.evalWord A p) * Kraus.evalWord A c *
-              (μ • Kraus.evalWord A q) := by
-            simp only [Kraus.evalWord_append, Matrix.smul_mul, Matrix.mul_smul,
-              smul_smul, Matrix.mul_assoc]
-            rw [mul_comm μ z]
-        _ = (V * Kraus.evalWord B p * W') * Kraus.evalWord A c *
-              (V' * Kraus.evalWord B q * W) := by rw [hpCross, hqCross]
-        _ = V * (Kraus.evalWord B p * W' * Kraus.evalWord A c * V' *
-              Kraus.evalWord B q) * W := by simp only [Matrix.mul_assoc]
-        _ = V * Kraus.evalWord B (p ++ c ++ q) * W :=
-          congrArg (fun X ↦ V * X * W) hext
-        _ = _ := h.evalWord (p ++ c ++ q)
-    by_contra hne
-    apply hword
-    have : (z * μ - 1) • Kraus.evalWord A (p ++ c ++ q) = 0 := by
-      rw [sub_smul, one_smul, hscalar, sub_self]
-    exact (smul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hne)
-  have hzne : z ≠ 0 := by
-    intro hzero
-    simp [hzero] at hzμ
-  refine ⟨z, hzne, fun w hw ↦ ?_⟩
-  let p := w.take N₀
-  let r := w.drop N₀
-  let c := r.take (r.length - N₀)
-  let q := r.drop (r.length - N₀)
-  have hpLen : p.length = N₀ := by simp [p, List.length_take]; omega
-  have hrLen : r.length = w.length - N₀ := by simp [r, List.length_drop]
-  have hcLen : c.length = w.length - 2 * N₀ := by
-    simp [c, hrLen, List.length_take]
-    omega
-  have hqLen : q.length = N₀ := by
-    simp [q, hrLen]
-    omega
-  have hsplit : p ++ c ++ q = w := by
-    simp only [p, r, c, q, List.take_append_drop, List.append_assoc]
-  have hc : c ≠ [] := by
-    intro hc0
-    rw [hc0] at hcLen
-    simp at hcLen
-    omega
-  have hp : N₀ ≤ p.length + 1 := by omega
-  have hq : N₀ ≤ q.length + 1 := by omega
-  have hext := h'.evalWord_mul_reduced_exterior_eq_evalWord_append
-    hBound' p c q hc hp hq
-  have hext' := h.evalWord_mul_reduced_exterior_eq_evalWord_append
-    hBound p c q hc hp hq
-  constructor
-  · have hpCross : V * Kraus.evalWord B p * W' =
-        z • Kraus.evalWord A p := hz p hp
-    have hleft : V * Kraus.evalWord B w =
-        z • (Kraus.evalWord A p * Kraus.evalWord A c * V' *
-          Kraus.evalWord B q) := by
-      calc
-        _ = V * (Kraus.evalWord B p * W' * Kraus.evalWord A c * V' *
-              Kraus.evalWord B q) := by rw [← hsplit, ← hext]
-        _ = (V * Kraus.evalWord B p * W') * Kraus.evalWord A c * V' *
-              Kraus.evalWord B q := by simp only [Matrix.mul_assoc]
-        _ = _ := by rw [hpCross]; simp only [Matrix.smul_mul, Matrix.mul_assoc]
-    have hright : V' * Kraus.evalWord B w =
-        Kraus.evalWord A p * Kraus.evalWord A c * V' * Kraus.evalWord B q := by
-      calc
-        _ = V' * (Kraus.evalWord B p * W' * Kraus.evalWord A c * V' *
-              Kraus.evalWord B q) := by rw [← hsplit, ← hext]
-        _ = _ := by
-          rw [← h'.evalWord p]
-          simp only [Matrix.mul_assoc]
-    rw [hleft, hright]
-  · have hqCross : V * Kraus.evalWord B q * W' =
-        z • Kraus.evalWord A q := hz q hq
-    have hforward : Kraus.evalWord B w * W' =
-        z • (Kraus.evalWord B w * W) := by
-      calc
-        _ = (Kraus.evalWord B p * W * Kraus.evalWord A c * V *
-              Kraus.evalWord B q) * W' := by rw [← hsplit, ← hext']
-        _ = Kraus.evalWord B p * W * Kraus.evalWord A c *
-              (V * Kraus.evalWord B q * W') := by simp only [Matrix.mul_assoc]
-        _ = z • (Kraus.evalWord B p * W * Kraus.evalWord A c *
-              Kraus.evalWord A q) := by rw [hqCross]; simp only [Matrix.mul_smul]
-        _ = z • ((Kraus.evalWord B p * W * Kraus.evalWord A c * V *
-              Kraus.evalWord B q) * W) := by
-          congr 1
-          rw [← h.evalWord q]
-          simp only [Matrix.mul_assoc]
-        _ = _ := by rw [hext', hsplit]
-    calc
-      Kraus.evalWord B w * W = z⁻¹ • (z • (Kraus.evalWord B w * W)) := by
-        rw [smul_smul, inv_mul_cancel₀ hzne, one_smul]
-      _ = z⁻¹ • (Kraus.evalWord B w * W') := by rw [hforward]
+    obtain ⟨σ, hσ⟩ := exists_evalWord_ne_zero_of_isNBlkInjective hD
+      (isNBlkInjective_mul_of_isNBlkInjective A (Nat.succ_pos (2 * N₀)) hL)
+    obtain ⟨h₁, h₂⟩ := key (List.ofFn σ) (by rw [List.length_ofFn]; nlinarith only [hLpos])
+    refine smul_left_injective ℂ hσ ?_
+    change (z * μ) • _ = (1 : ℂ) • _
+    rw [one_smul]
+    nth_rw 2 [← h.evalWord]
+    rw [h₁, Matrix.smul_mul, Matrix.mul_assoc, h₂, Matrix.mul_smul, smul_smul, ← Matrix.mul_assoc,
+      h'.evalWord]
+  refine ⟨z, left_ne_zero_of_mul_eq_one hzμ, fun w hw ↦ ?_⟩
+  rw [inv_eq_of_mul_eq_one_right hzμ]
+  exact key w hw
 
 /-- Source-form boundary-dressed uniqueness, phrased using the least residual
 nilpotency lengths of the two selected reductions.  Positive-length MPV

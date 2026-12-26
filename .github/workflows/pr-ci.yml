@@ -27,10 +27,11 @@ jobs:
       - name: Check source policies
         run: scripts/check_policies.sh
 
-      - name: Lint tenkz pictures
+      - name: Check the formulas with pictures
         run: |
           python3 scripts/tenkz/fetch_tenkz.py
-          python3 .deps/tenkz/scripts/tenkz_lint.py 'blueprint/src/chapter/*.tex' 'blueprint/src/figures/*.tex'
+          python3 .deps/tenkz/scripts/tenkz_lint.py 'blueprint/src/figures/*.tex'
+          python3 .deps/tenkz/v2/blueprint/check_pictures.py
 
       - uses: ./.github/actions/setup-lean
 

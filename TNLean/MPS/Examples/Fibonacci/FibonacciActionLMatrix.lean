@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciActionDecomposition
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciActionDecomposition
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+public import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+import TNLean.MPS.Operator.BoundaryActionTreeEntries
 
 /-!
 # The multiplicity L matrix of the Fibonacci regular module equals F
@@ -23,6 +27,9 @@ these are the existing explicit tensors of this development. The MPO-entry
 provenance restriction is recorded in
 `docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
 -/
+
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker
 open MPSTensor MPOTensor GoldenInt
 namespace FibonacciCompression.Boundary
@@ -146,6 +153,10 @@ private theorem action_crossGolden : ∀ (a b x y : Fin 2)
         fusionActionSynthesisGolden a b x ⟨⟨q.1, q.2.2⟩, y, q.2.1⟩ =
       fibFSymbolGolden a b x y q.1 p.1 •
         (1 : Matrix (Fin (fibNimDim y)) (Fin (fibNimDim y)) GoldenInt) := by
+  intro a b x y p q
+  rw [← Matrix.tabulate_eq (sequentialAnalysisGolden _ _ _ _),
+    ← Matrix.tabulate_eq (fusionActionSynthesisGolden _ _ _ _)]
+  revert a b x y p q
   delta sequentialAnalysisGolden fusionActionSynthesisGolden
   decide_sparse [fusionSyn_tab, actionAna_tab, actionSyn_tab]
 
@@ -156,6 +167,10 @@ private theorem action_inverseCrossGolden : ∀ (a b x y : Fin 2)
         sequentialSynthesisGolden a b x ⟨⟨p.1, p.2.2⟩, y, p.2.1⟩ =
       fibFSymbolGolden a b x y q.1 p.1 •
         (1 : Matrix (Fin (fibNimDim y)) (Fin (fibNimDim y)) GoldenInt) := by
+  intro a b x y q p
+  rw [← Matrix.tabulate_eq (fusionActionAnalysisGolden _ _ _ _),
+    ← Matrix.tabulate_eq (sequentialSynthesisGolden _ _ _ _)]
+  revert a b x y q p
   delta fusionActionAnalysisGolden sequentialSynthesisGolden
   decide_sparse [fusionAna_tab, actionAna_tab, actionSyn_tab]
 
@@ -166,6 +181,12 @@ private theorem action_crossFinalGolden : ∀ (a b x y v : Fin 2), y ≠ v →
         fusionActionSynthesisGolden a b x ⟨⟨q.1, q.2.2⟩, v, q.2.1⟩ = 0 ∧
       fusionActionAnalysisGolden a b x ⟨⟨q.1, q.2.2⟩, v, q.2.1⟩ *
         sequentialSynthesisGolden a b x ⟨⟨p.1, p.2.2⟩, y, p.2.1⟩ = 0 := by
+  intro a b x y v hyv p q
+  rw [← Matrix.tabulate_eq (sequentialAnalysisGolden _ _ _ _),
+    ← Matrix.tabulate_eq (fusionActionSynthesisGolden _ _ _ _),
+    ← Matrix.tabulate_eq (fusionActionAnalysisGolden _ _ _ _),
+    ← Matrix.tabulate_eq (sequentialSynthesisGolden _ _ _ _)]
+  revert a b x y v hyv p q
   delta sequentialAnalysisGolden sequentialSynthesisGolden
     fusionActionAnalysisGolden fusionActionSynthesisGolden
   decide_sparse [fusionAna_tab, fusionSyn_tab, actionAna_tab, actionSyn_tab]
@@ -182,10 +203,10 @@ theorem actionTrees_cross_final (a b x y v : Fin 2) (hyv : y ≠ v)
           ⟨⟨q.1, q.2.2⟩, v, q.2.1⟩ *
         sequentialActionSynthesis actionSynthesis a b x ⟨⟨p.1, p.2.2⟩, y, p.2.1⟩ = 0 := by
   constructor
-  · rw [sequentialAnalysis_eq, fusionActionSynthesis_eq, ← complexOfGolden_mul,
-      (action_crossFinalGolden a b x y v hyv p q).1, complexOfGolden_zero]
-  · rw [fusionActionAnalysis_eq, sequentialSynthesis_eq, ← complexOfGolden_mul,
-      (action_crossFinalGolden a b x y v hyv p q).2, complexOfGolden_zero]
+  · rw [sequentialAnalysis_eq, fusionActionSynthesis_eq, ← Matrix.complexOfRing_mul,
+      (action_crossFinalGolden a b x y v hyv p q).1, Matrix.complexOfRing_zero]
+  · rw [fusionActionAnalysis_eq, sequentialSynthesis_eq, ← Matrix.complexOfRing_mul,
+      (action_crossFinalGolden a b x y v hyv p q).2, Matrix.complexOfRing_zero]
 
 private theorem inv_dim_trace {D : ℕ} (hD : 0 < D) (z : ℂ) :
     (D : ℂ)⁻¹ * Matrix.trace (z • (1 : Matrix (Fin D) (Fin D) ℂ)) = z := by
@@ -202,7 +223,7 @@ private theorem inv_dim_trace_golden {D : ℕ} (hD : 0 < D) (z : GoldenInt) :
       complexOfGolden (z • (1 : Matrix (Fin D) (Fin D) GoldenInt)) =
           goldenToComplex z • complexOfGolden (1 : Matrix (Fin D) (Fin D) GoldenInt) :=
         Matrix.complexOfRing_smul goldenToComplex z _
-      _ = goldenToComplex z • 1 := by rw [complexOfGolden_one]
+      _ = goldenToComplex z • 1 := congrArg _ (Matrix.complexOfRing_one _)
   rw [hm]
   exact inv_dim_trace hD _
 
@@ -222,7 +243,7 @@ theorem actionLMatrix_eq_fSymbol (a b x y : Fin 2)
   change (fibNimDim y : ℂ)⁻¹ * Matrix.trace
     (complexOfGolden (sequentialAnalysisGolden a b x ⟨⟨p.1, p.2.2⟩, y, p.2.1⟩) *
       complexOfGolden (fusionActionSynthesisGolden a b x ⟨⟨q.1, q.2.2⟩, y, q.2.1⟩)) = _
-  rw [← complexOfGolden_mul]
+  rw [← Matrix.complexOfRing_mul]
   have hc := action_crossGolden a b x y p q
   rw [hc]
   exact inv_dim_trace_golden (state_dim_pos y) _
@@ -239,7 +260,7 @@ theorem inverseActionLMatrix_eq_fSymbol (a b x y : Fin 2)
   change (fibNimDim y : ℂ)⁻¹ * Matrix.trace
     (complexOfGolden (fusionActionAnalysisGolden a b x ⟨⟨q.1, q.2.2⟩, y, q.2.1⟩) *
       complexOfGolden (sequentialSynthesisGolden a b x ⟨⟨p.1, p.2.2⟩, y, p.2.1⟩)) = _
-  rw [← complexOfGolden_mul]
+  rw [← Matrix.complexOfRing_mul]
   have hc := action_inverseCrossGolden a b x y q p
   rw [hc]
   exact inv_dim_trace_golden (state_dim_pos y) _
@@ -292,10 +313,10 @@ theorem actionLMatrix_inverse (a b x y : Fin 2) :
     ext q p
     exact inverseActionLMatrix_eq_fSymbol a b x y q p
   constructor
-  · rw [hL, hI, ← complexOfGolden_mul, (printedL_inverseGolden a b x y).1,
-      complexOfGolden_one]
-  · rw [hL, hI, ← complexOfGolden_mul, (printedL_inverseGolden a b x y).2,
-      complexOfGolden_one]
+  · rw [hL, hI, ← Matrix.complexOfRing_mul, (printedL_inverseGolden a b x y).1,
+      Matrix.complexOfRing_one]
+  · rw [hL, hI, ← Matrix.complexOfRing_mul, (printedL_inverseGolden a b x y).2,
+      Matrix.complexOfRing_one]
 
 /-- Left-associated fusion analysis over the golden integers. -/
 def fusionLeftAnalysisGolden (a b x y : Fin 2)
@@ -315,14 +336,27 @@ def fusionRightSynthesisGolden (a b x y : Fin 2)
     fusionSynthesisGolden b x p.1 p.2.1 (finProdFinEquiv (v.1.2, v.2)) t *
       fusionSynthesisGolden a p.1 y p.2.2 (finProdFinEquiv (v.1.1, t)) u
 
+/-- A product over an index with three factors, with the entries of both matrices tabulated. -/
+private theorem mul_eq_tabulate_mul {l m n k o : ℕ}
+    (A : Matrix (Fin l) ((Fin m × Fin n) × Fin k) GoldenInt)
+    (B : Matrix ((Fin m × Fin n) × Fin k) (Fin o) GoldenInt) :
+    let e := finProdFinEquiv.symm.trans
+      (Equiv.prodCongr (finProdFinEquiv (m := m) (n := n)).symm (Equiv.refl (Fin k)))
+    A * B = Matrix.tabulate (A.submatrix id e) * Matrix.tabulate (B.submatrix e id) := by
+  intro e
+  rw [Matrix.tabulate_eq, Matrix.tabulate_eq, Matrix.submatrix_mul_equiv, Matrix.submatrix_id_id]
+
 private theorem fusion_crossGolden : ∀ (a b x y : Fin 2)
     (q : FusionLeftMultiplicity fibMult a b x y)
     (p : FusionRightMultiplicity fibMult a b x y),
     fusionLeftAnalysisGolden a b x y q * fusionRightSynthesisGolden a b x y p =
       fibFSymbolGolden a b x y q.1 p.1 •
         (1 : Matrix (Fin (fibBlockDim y)) (Fin (fibBlockDim y)) GoldenInt) := by
+  intro a b x y q p
+  rw [mul_eq_tabulate_mul]
+  revert a b x y q p
   delta fusionLeftAnalysisGolden fusionRightSynthesisGolden
-  decide_sparse [fusionAna_tab, fusionSyn_tab, Matrix.mul_eq_sum_sparseMulEntry]
+  decide_sparse [fusionAna_tab, fusionSyn_tab]
 
 /-- The same fusion gauge gives the printed Fibonacci F symbols, using
 `fusionFMatrix`'s left-analysis/right-synthesis orientation. -/
@@ -351,7 +385,7 @@ theorem fusionFMatrix_eq_fSymbol (a b x y : Fin 2)
   rcases q with ⟨c, μ, k⟩
   rcases p with ⟨z, j, i⟩
   change (fibBlockDim y : ℂ)⁻¹ * Matrix.trace (_ * _) = _
-  rw [hH, hS, ← complexOfGolden_mul, fusion_crossGolden]
+  rw [hH, hS, ← Matrix.complexOfRing_mul, fusion_crossGolden]
   apply inv_dim_trace_golden
   fin_cases y <;> decide
 

@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.AngularGridCells
+module
+
+public import TNLean.PEPS.Approximation.Cells.AngularGridCells
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import TNLean.PEPS.Approximation.Cells.AngularResetWidth
 
 /-!
@@ -22,6 +25,8 @@ These are original Lean proofs of the manuscript's geometry; no upstream
 Lean proof text was reused. No conditional-information or reset theorem
 is assumed or proved here.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation.AngularGrid
 
@@ -128,7 +133,6 @@ theorem near_core_clearance {A : Set (ℝ × ℝ)} {r t : ℝ}
     t - r < dist x y := by
   obtain ⟨z, hz, hxz⟩ := hx
   by_contra h
-  have hxy : dist x y ≤ t - r := le_of_not_gt h
   apply hy
   refine ⟨z, hz, ?_⟩
   have htri := dist_triangle y x z
@@ -222,18 +226,5 @@ theorem angular_exterior_core_clearance {a' s : ℝ}
     a' * s / 2 < dist x y := by
   have h := near_core_clearance hx.2 hy.2
   linarith
-
-/-- The accepted uniform numerical estimate fits the geometric choice `a'/3`.
-The slope and threshold are chosen before every system size and annular scale.
-This does not assert the physical information-reset theorem. -/
-theorem exists_angular_cell_reset_width (K C₃ C₄ a' : ℝ) (ha' : 0 < a') :
-    ∃ D : ℝ, 1 ≤ D ∧ 4 * C₄ / (a' / 3) ≤ D ∧
-      ∃ L₀ : ℝ, 2 ≤ L₀ ∧ ∀ L : ℝ, L₀ ≤ L →
-        ∀ s : ℝ, D * Real.log L ≤ s →
-          C₃ * (1 + Real.log s) ^ K + C₄ * Real.log L < (a' / 3) * s := by
-  obtain ⟨D, hD, hCD, L₀, hL₀, hbound⟩ :=
-    exists_angular_reset_width_bound K C₃ C₄ (a' / 3) (by positivity)
-  refine ⟨D, hD, hCD, L₀, hL₀, fun L hL s hs ↦ ?_⟩
-  exact ((hbound L hL).2 s hs).1.trans_lt ((hbound L hL).2 s hs).2
 
 end TNLean.PEPS.Approximation.AngularGrid

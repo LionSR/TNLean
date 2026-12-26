@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteExpansion
-import TNLean.PEPS.Approximation.PatchRewrite.SiteChainTruncation
+module
+
+public import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteExpansion
+public import TNLean.PEPS.Approximation.PatchRewrite.SiteChainTruncation
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Branch networks of a small-patch rewrite
@@ -60,6 +65,8 @@ Source text: `openai/math` at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `build/sections/05-frames.tex`. The statements and proofs here are formalized independently from
 the manuscript; no upstream Lean proof text was reused.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator
@@ -587,7 +594,7 @@ theorem exists_branch_truncation (hR : R.Conditions) (β : R.Branch) (k : ℕ) (
 omit [NeZero q] in
 theorem norm_liftBranch_le (β : R.Branch) (Y : Matrix (ι → Fin q) (ι → Fin q) ℂ) :
     ‖R.liftBranch β Y‖ ≤ ‖Y‖ :=
-  (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_kronecker_one_le _).trans
+  (l2_opNorm_reindex _ _ _).le.trans ((l2_opNorm_kronecker_one_le _).trans
     (norm_tagLift_le _ _ _))
 
 /-- **Lemma 6.3, approximation of the rewrite by product terms.** Under the four conditions of

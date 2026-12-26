@@ -3,13 +3,14 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Examples.Ising.IsingGauge
-import TNLean.MPS.Examples.Ising.Zsqrt2OperatorFusion
-import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+module
+
+public import TNLean.MPS.Examples.Ising.IsingTensors
+public import TNLean.MPS.FundamentalTheorem.Compression.MatrixUnitSums
+import TNLean.MPS.Operator.Periodic.BondSimilarity
 
 /-!
-# Ising anyon chain: closed-path kernels and the gauges of the fusion products
+# Ising anyon chain: closed-path kernels and the letters as matrix units
 
 **Source.** Bultinck, Mariën, Williamson, Sahinoglu, Haegeman, Verstraete 2017
 (arXiv:1511.08090), Appendix D.2 "Ising string-net",
@@ -29,9 +30,8 @@ the defect operators of the Ising lattice model acting on spin and dual-spin con
 `IsingTensors`: the closed-path kernels of the periodic operators `O_1` and `O_ψ` (the vacuum
 operator is the projector onto admissible closed fusion paths, the fermion operator moves every
 label by the fusion with `ψ` and carries the sign `F^{ψσψ}_σ = -1` once per site with the label
-`(σ, ψ, σ)`), and the signed-permutation gauges that prove the fusion rules with at most one
-factor `σ` in `IsingFusionAlgebraOnePsi`, `IsingFusionAlgebraOneSigma` and
-`IsingFusionAlgebraPsiSigma`. The rule `O_σ O_σ = O_1 + O_ψ` is in `IsingFusionAlgebraSigma`.
+`(σ, ψ, σ)`), and the letters of the three tensors as scaled matrix units. The fusion rules of the
+operators are in `IsingFusionRules`.
 
 **Local fix (sigma scaling):** the tensors carry the physical index `(x', ρ, x)` and bond pairs of
 the source, omit the factors `v_e v_f` of the `G`-symbols (lines 1257–1260), and store the `σ`
@@ -40,24 +40,16 @@ for these `v`-free tensors and transfer to the source's `G`-symbol tensors, whic
 to them (`IsingGSymbol`). Documented in
 `docs/paper-gaps/bmwshv17_ising_boundary_tensor_normalization.tex`.
 
-Every product is proved in the same way (`MPSTensor.mpo_mul_eq_of_zsqrt2_conj`): the stacked
-tensor `X ⋆ Y` of the two factors is conjugated, letter by letter, by an explicit signed
-permutation of its bond coordinates into the direct sum of the target tensor and a zero tensor;
-the letter identities are decided over `ℤ[√2]`, and the zero summand contributes nothing to the
-periodic operator at positive length.
-
 ## Main definitions
 
 * `IsingTwist.isingLeft`, `IsingTwist.isingRight`: the outer labels `x'` and `x` of a fusion-tree
   label `(x', ρ, x)`.
 * `IsingTwist.IsAdmissiblePath`: a periodic configuration of labels is a closed fusion path.
 * `IsingTwist.isingPsiFuse`: the fusion of a label with `ψ` on both outer legs.
-* `IsingTwist.isingSigmaCoefZ`, `IsingTwist.isingSigmaRow`, `IsingTwist.isingSigmaCol`,
-  `IsingTwist.isingSigmaNext`: the letters of `√2 A_σ` as scaled matrix units.
-* `IsingTwist.isingGaugeOneOneZ`, `IsingTwist.isingGaugePsiPsiZ`,
-  `IsingTwist.isingGaugeOneSigmaZ`, `IsingTwist.isingGaugeSigmaOneZ`,
-  `IsingTwist.isingGaugePsiSigmaZ`, `IsingTwist.isingGaugeSigmaPsiZ`: the gauges of the
-  stacked tensors.
+* `IsingTwist.isingSigmaCoefZ`, `IsingTwist.isingSigmaRow`, `IsingTwist.isingSigmaCol`: the
+  letters of `√2 A_σ` as scaled matrix units.
+* `IsingTwist.isingOneUnits`, `IsingTwist.isingPsiUnits`, `IsingTwist.isingSigmaUnits`: the lists
+  of the scaled matrix units of the letters.
 
 ## Main results
 
@@ -66,8 +58,6 @@ periodic operator at positive length.
   operators are self-adjoint.
 * `IsingTwist.isingOneZ_eq_smul_single`, `IsingTwist.isingPsiZ_eq_smul_single`,
   `IsingTwist.isingSigmaZ_eq_smul_single`: every letter is a scaled matrix unit.
-* `IsingTwist.isingConj_of_rho_eq`: a letter identity of a stacked tensor reduces to the letters
-  within one sector of the middle label `ρ`.
 
 ## References
 - [arXiv:1511.08090](https://arxiv.org/abs/1511.08090) -- N. Bultinck, M. Mariën,
@@ -77,10 +67,11 @@ periodic operator at positive length.
   *Topological defects on the lattice I: the Ising model*
 
 ## Provenance
-The tensors were first recorded in `Notes/OpenProblemsTN/checks/asym_ising_action_data.md`;
-the signed permutations were found by solving the intertwiner equations numerically. These are
-verification records, not the source.
+The tensors were first recorded in `Notes/OpenProblemsTN/checks/asym_ising_action_data.md`, a
+verification record, not the source.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -118,6 +109,9 @@ physical labels. -/
 theorem isingOneZ_eq_smul_single : ∀ h h' : Fin 10,
     isingOneZ (h, h') =
       (if h' = h then 1 else 0 : ℤ√2) • Matrix.single (isingLeft h) (isingRight h) 1 := by
+  intro h h'
+  rw [Matrix.smul_single, smul_eq_mul, mul_one]
+  revert h h'
   decide +kernel
 
 /-- Every letter of `A_ψ` over `ℤ√2` is a signed matrix unit between the label and its fusion
@@ -125,14 +119,16 @@ with `ψ`. -/
 theorem isingPsiZ_eq_smul_single : ∀ h h' : Fin 10,
     isingPsiZ (h, h') = (if h' = isingPsiFuse h then (if h = 7 then -1 else 1) else 0 : ℤ√2) •
       Matrix.single (isingPsiFlip (isingLeft h)) (isingPsiFlip (isingRight h)) 1 := by
+  intro h h'
+  rw [Matrix.smul_single, smul_eq_mul, mul_one]
+  revert h h'
   decide +kernel
 
 /-! ### The letters as scaled matrix units
 
-Each tensor has, for each left label `h`, at most two right labels `h'` with a nonzero letter;
-the lists `isingOneNext`, `isingPsiNext`, `isingSigmaNext` enumerate them. With these, the
-conjugated stacked letters of the fusion products are short explicit sums
-(`MPSTensor.mul_mulTensorR_mul_transpose_eq_list`).
+The lists `isingOneUnits`, `isingPsiUnits`, `isingSigmaUnits` record each letter by its scaled
+matrix unit, if any. With them the letter identities of the stacked tensors are compared only at a
+few positions (`MPSTensor.MultiBlockCompression.ofUnits`).
 -/
 
 /-- The coefficient of the letter `(h, h')` of `√2 A_σ` over `ℤ√2`. -/
@@ -157,150 +153,47 @@ def isingSigmaCol : Fin 10 → Fin 10 → Fin 4
 theorem isingSigmaZ_eq_smul_single : ∀ h h' : Fin 10,
     isingSigmaZ (h, h') =
       isingSigmaCoefZ h h' • Matrix.single (isingSigmaRow h h') (isingSigmaCol h h') 1 := by
+  intro h h'
+  rw [Matrix.smul_single, smul_eq_mul, mul_one]
+  revert h h'
   decide +kernel
 
-/-- The right labels with a nonzero letter of `A_1`. -/
-def isingOneNext (h : Fin 10) : List (Fin 10) := [h]
+/-- The letters of `A_1` as lists of scaled matrix units. -/
+def isingOneUnits (a : Fin 10 × Fin 10) : List (ℤ√2 × Fin 3 × Fin 3) :=
+  Matrix.singleUnit (if a.2 = a.1 then 1 else 0) (isingLeft a.1) (isingRight a.1)
 
-/-- The right labels with a nonzero letter of `A_ψ`. -/
-def isingPsiNext (h : Fin 10) : List (Fin 10) := [isingPsiFuse h]
+/-- The letters of `A_ψ` as lists of scaled matrix units. -/
+def isingPsiUnits (a : Fin 10 × Fin 10) : List (ℤ√2 × Fin 3 × Fin 3) :=
+  Matrix.singleUnit (if a.2 = isingPsiFuse a.1 then (if a.1 = 7 then -1 else 1) else 0)
+    (isingPsiFlip (isingLeft a.1)) (isingPsiFlip (isingRight a.1))
 
-/-- The right labels with a nonzero letter of `√2 A_σ`. -/
-def isingSigmaNext : Fin 10 → List (Fin 10) :=
-  ![[6], [7], [8, 9], [6], [7], [8, 9], [0, 3], [1, 4], [2, 5], [2, 5]]
+/-- The letters of `√2 A_σ` as lists of scaled matrix units. -/
+def isingSigmaUnits (a : Fin 10 × Fin 10) : List (ℤ√2 × Fin 4 × Fin 4) :=
+  Matrix.singleUnit (isingSigmaCoefZ a.1 a.2) (isingSigmaRow a.1 a.2) (isingSigmaCol a.1 a.2)
 
-theorem isingOneNext_nodup (h : Fin 10) : (isingOneNext h).Nodup := List.nodup_singleton h
+theorem isingOneZ_eq_ofUnits (a : Fin 10 × Fin 10) :
+    isingOneZ a = Matrix.ofUnits (isingOneUnits a) :=
+  (isingOneZ_eq_smul_single a.1 a.2).trans (Matrix.smul_single_eq_ofUnits _ _ _)
 
-theorem isingPsiNext_nodup (h : Fin 10) : (isingPsiNext h).Nodup := List.nodup_singleton _
+theorem isingOne_eq_ofUnits (a : Fin 10 × Fin 10) :
+    isingOne a = complexOfZsqrt2 (Matrix.ofUnits (isingOneUnits a)) :=
+  congrArg complexOfZsqrt2 (isingOneZ_eq_ofUnits a)
 
-theorem isingSigmaNext_nodup : ∀ h : Fin 10, (isingSigmaNext h).Nodup := by decide
+theorem isingPsiZ_eq_ofUnits (a : Fin 10 × Fin 10) :
+    isingPsiZ a = Matrix.ofUnits (isingPsiUnits a) :=
+  (isingPsiZ_eq_smul_single a.1 a.2).trans (Matrix.smul_single_eq_ofUnits _ _ _)
 
-theorem isingOneCoef_eq_zero : ∀ h h' : Fin 10, h' ∉ isingOneNext h →
-    (if h' = h then 1 else 0 : ℤ√2) = 0 := by
-  decide
+theorem isingPsi_eq_ofUnits (a : Fin 10 × Fin 10) :
+    isingPsi a = complexOfZsqrt2 (Matrix.ofUnits (isingPsiUnits a)) :=
+  congrArg complexOfZsqrt2 (isingPsiZ_eq_ofUnits a)
 
-theorem isingPsiCoef_eq_zero : ∀ h h' : Fin 10, h' ∉ isingPsiNext h →
-    (if h' = isingPsiFuse h then (if h = 7 then -1 else 1) else 0 : ℤ√2) = 0 := by
-  decide
+theorem isingSigmaZ_eq_ofUnits (a : Fin 10 × Fin 10) :
+    isingSigmaZ a = Matrix.ofUnits (isingSigmaUnits a) :=
+  (isingSigmaZ_eq_smul_single a.1 a.2).trans (Matrix.smul_single_eq_ofUnits _ _ _)
 
-theorem isingSigmaCoef_eq_zero : ∀ h h' : Fin 10, h' ∉ isingSigmaNext h →
-    isingSigmaCoefZ h h' = 0 := by
-  decide +kernel
-
-/-- **Sector reduction of a letter identity.** For tensors whose letters vanish across the
-middle label `ρ`, a letter identity of the stacked tensor holds for all letters once it holds for
-the letters whose two labels carry the same `ρ`. -/
-theorem isingConj_of_rho_eq {D₁ D₂ k z : ℕ}
-    {XZ : Fin 10 × Fin 10 → Matrix (Fin D₁) (Fin D₁) (ℤ√2)}
-    {YZ : Fin 10 × Fin 10 → Matrix (Fin D₂) (Fin D₂) (ℤ√2)}
-    {TZ : Fin 10 × Fin 10 → Matrix (Fin k) (Fin k) (ℤ√2)}
-    (hX : ∀ h h', isingRho h ≠ isingRho h' → XZ (h, h') = 0)
-    (hY : ∀ h h', isingRho h ≠ isingRho h' → YZ (h, h') = 0)
-    (hT : ∀ h h', isingRho h ≠ isingRho h' → TZ (h, h') = 0)
-    {G : Matrix (Fin (k + z)) (Fin (D₁ * D₂)) (ℤ√2)}
-    {H : Matrix (Fin (D₁ * D₂)) (Fin (k + z)) (ℤ√2)}
-    {c : ℤ√2}
-    (hdiag : ∀ h h', isingRho h' = isingRho h →
-      G * mulZsqrt2Tensor XZ YZ (h, h') * H = c • padZsqrt2 z (TZ (h, h')))
-    (h h' : Fin 10) : G * mulZsqrt2Tensor XZ YZ (h, h') * H = c • padZsqrt2 z (TZ (h, h')) := by
-  by_cases hr : isingRho h' = isingRho h
-  · exact hdiag h h' hr
-  · have hne : isingRho h ≠ isingRho h' := fun e => hr e.symm
-    rw [mulZsqrt2Tensor, mulTensorR_eq_zero_of_ne isingRho XZ YZ hX hY hne, hT h h' hne]
-    simp [padZsqrt2]
-
-/-- **A fusion rule from a signed-permutation gauge.** For three tensors whose letters are scaled
-matrix units that vanish across the middle label `ρ`, an orthogonal gauge `G` over `ℤ√2` that
-conjugates, within every sector of `ρ`, the stacked letters `X ⋆ Y` into the letters of `T` padded
-by a zero block gives `O_L(X) O_L(Y) = O_L(T)` at every positive length. The stacked letters are
-the short sums of `MPSTensor.mul_mulTensorR_mul_transpose_eq_list`, so the sector identity
-`hdiag` is decided over `ℤ√2`. -/
-theorem isingFusion_of_signedPerm {DX DY k z : ℕ}
-    (XZ : Fin 10 × Fin 10 → Matrix (Fin DX) (Fin DX) (ℤ√2))
-    (YZ : Fin 10 × Fin 10 → Matrix (Fin DY) (Fin DY) (ℤ√2))
-    (TZ : Fin 10 × Fin 10 → Matrix (Fin k) (Fin k) (ℤ√2)) {a b t : Fin 10 → Fin 10 → ℤ√2}
-    {l r : Fin 10 → Fin 10 → Fin DX} {l' r' : Fin 10 → Fin 10 → Fin DY}
-    {lt rt : Fin 10 → Fin 10 → Fin k}
-    (hX : ∀ h h', XZ (h, h') = a h h' • Matrix.single (l h h') (r h h') 1)
-    (hY : ∀ h h', YZ (h, h') = b h h' • Matrix.single (l' h h') (r' h h') 1)
-    (hT : ∀ h h', TZ (h, h') = t h h' • Matrix.single (lt h h') (rt h h') 1)
-    (next : Fin 10 → List (Fin 10)) (hnext : ∀ h, (next h).Nodup)
-    (hzero : ∀ h h', h' ∉ next h → a h h' = 0)
-    (hXρ : ∀ h h', isingRho h ≠ isingRho h' → XZ (h, h') = 0)
-    (hYρ : ∀ h h', isingRho h ≠ isingRho h' → YZ (h, h') = 0)
-    (hTρ : ∀ h h', isingRho h ≠ isingRho h' → TZ (h, h') = 0)
-    (G : Matrix (Fin (k + z)) (Fin (DX * DY)) (ℤ√2)) (hGG : G * Gᵀ = 1) (hGG' : Gᵀ * G = 1)
-    (hdiag : ∀ h h', isingRho h' = isingRho h →
-      (Matrix.of fun x y => ((next h).map fun j =>
-        a h j * b j h' * G x (finProdFinEquiv (l h j, l' j h')) *
-          G y (finProdFinEquiv (r h j, r' j h'))).sum) =
-        t h h' • Matrix.single (Fin.castAdd z (lt h h')) (Fin.castAdd z (rt h h')) 1)
-    {L : ℕ} (hL : 0 < L) :
-    MPOTensor.mpo (fun hh => complexOfZsqrt2 (XZ hh)) L *
-        MPOTensor.mpo (fun hh => complexOfZsqrt2 (YZ hh)) L =
-      MPOTensor.mpo (fun hh => complexOfZsqrt2 (TZ hh)) L :=
-  mpo_mul_eq_of_zsqrt2_conj XZ YZ TZ G Gᵀ 1 one_ne_zero (by rw [one_smul, hGG])
-    (by rw [one_smul, hGG'])
-    (isingConj_of_rho_eq hXρ hYρ hTρ fun h h' hρ => by
-      rw [one_smul, hT h h', padZsqrt2_smul_single, ← hdiag h h' hρ]
-      exact mul_mulTensorR_mul_transpose_eq_list _ _ _ _ _ _ _ _ hX hY next hnext hzero G h h')
-    hL
-
-private theorem list_sum_map_eq_sum_filter {ι : Type*} (L : List ι) (c g : ι → ℤ√2)
-    (hg : ∀ p, c p = 0 → g p = 0) :
-    (L.map g).sum = ((L.filter fun p => c p ≠ 0).map g).sum := by
-  induction L with
-  | nil => rfl
-  | cons p L ih =>
-    by_cases hp : c p = 0
-    · simp [hp, hg p hp, ih]
-    · simp [hp, ih]
-
-/-- **The sector identity from the positions of the matrix units.** If each column `u` of the
-gauge has one nonzero entry, `c u` in the row `σ u`, a conjugated stacked letter is a sum of
-matrix units with explicit positions and coefficients. The hypothesis `hdiag` of
-`isingFusion_of_signedPerm` holds when, for each pair of labels in one sector, the summands with
-a nonzero coefficient are exactly the target matrix unit, or none if the target vanishes. -/
-theorem signedPerm_stackedLetter_eq {DX DY k z : ℕ} {a b t : Fin 10 → Fin 10 → ℤ√2}
-    {l r : Fin 10 → Fin 10 → Fin DX} {l' r' : Fin 10 → Fin 10 → Fin DY}
-    {lt rt : Fin 10 → Fin 10 → Fin k} {next : Fin 10 → List (Fin 10)}
-    {G : Matrix (Fin (k + z)) (Fin (DX * DY)) (ℤ√2)} (σ : Fin (DX * DY) → Fin (k + z))
-    (c : Fin (DX * DY) → ℤ√2) (hG : G = Matrix.of fun x u => if σ u = x then c u else 0)
-    (hlist : ∀ h h', isingRho h' = isingRho h →
-      ((next h).map fun j =>
-        (a h j * b j h' * c (finProdFinEquiv (l h j, l' j h')) *
-            c (finProdFinEquiv (r h j, r' j h')),
-          σ (finProdFinEquiv (l h j, l' j h')), σ (finProdFinEquiv (r h j, r' j h')))).filter
-            (fun p => p.1 ≠ 0) =
-        if t h h' = 0 then []
-        else [(t h h', Fin.castAdd z (lt h h'), Fin.castAdd z (rt h h'))])
-    (h h' : Fin 10) (hρ : isingRho h' = isingRho h) :
-    (Matrix.of fun x y => ((next h).map fun j =>
-      a h j * b j h' * G x (finProdFinEquiv (l h j, l' j h')) *
-        G y (finProdFinEquiv (r h j, r' j h'))).sum) =
-      t h h' • Matrix.single (Fin.castAdd z (lt h h')) (Fin.castAdd z (rt h h')) 1 := by
-  refine Matrix.ext fun x y => ?_
-  let g : ℤ√2 × Fin (k + z) × Fin (k + z) → ℤ√2 :=
-    fun p => if p.2.1 = x ∧ p.2.2 = y then p.1 else 0
-  let f : Fin 10 → ℤ√2 × Fin (k + z) × Fin (k + z) := fun j =>
-    (a h j * b j h' * c (finProdFinEquiv (l h j, l' j h')) * c (finProdFinEquiv (r h j, r' j h')),
-      σ (finProdFinEquiv (l h j, l' j h')), σ (finProdFinEquiv (r h j, r' j h')))
-  have hf : ((next h).map fun j => a h j * b j h' * G x (finProdFinEquiv (l h j, l' j h')) *
-      G y (finProdFinEquiv (r h j, r' j h'))) = ((next h).map f).map g := by
-    rw [List.map_map]
-    refine List.map_congr_left fun j _ => ?_
-    simp only [hG, f, g, Matrix.of_apply, Function.comp_apply, mul_ite, ite_mul, mul_zero,
-      zero_mul, ite_and]
-    split_ifs <;> rfl
-  rw [Matrix.of_apply, hf, list_sum_map_eq_sum_filter _ (·.1) g
-    (fun p hp => by simp only [g, hp, ite_self]), hlist h h' hρ, Matrix.smul_apply,
-    Matrix.single_apply]
-  split_ifs with h0 h1 h1
-  · rw [h0, zero_smul]; rfl
-  · rw [h0, zero_smul]; rfl
-  · simp only [List.map_cons, List.map_nil, List.sum_singleton, g, h1, and_self, ite_true,
-      smul_eq_mul, mul_one]
-  · simp only [List.map_cons, List.map_nil, List.sum_singleton, g, h1, ite_false, smul_zero]
+theorem isingSigma_eq_ofUnits (a : Fin 10 × Fin 10) :
+    isingSigma a = complexOfZsqrt2 (Matrix.ofUnits (isingSigmaUnits a)) :=
+  congrArg complexOfZsqrt2 (isingSigmaZ_eq_ofUnits a)
 
 private theorem isingPsiFlip_eq_iff : ∀ a b : Fin 3, isingPsiFlip a = isingPsiFlip b ↔ a = b := by
   decide
@@ -310,7 +203,7 @@ theorem isingOne_eq_smul_single (h h' : Fin 10) :
     isingOne (h, h') = (if h' = h then 1 else 0 : ℂ) •
       Matrix.single (isingLeft h) (isingRight h) 1 := by
   ext a b
-  simp only [isingOne, isingOneZ_eq_smul_single h h', complexOfZsqrt2_apply, Matrix.smul_apply,
+  simp only [isingOne, isingOneZ_eq_smul_single h h', Matrix.complexOfRing_apply, Matrix.smul_apply,
     Matrix.single_apply, smul_eq_mul]
   split_ifs <;> simp
 
@@ -319,7 +212,7 @@ theorem isingPsi_eq_smul_single (h h' : Fin 10) :
     isingPsi (h, h') = (if h' = isingPsiFuse h then (if h = 7 then -1 else 1) else 0 : ℂ) •
       Matrix.single (isingPsiFlip (isingLeft h)) (isingPsiFlip (isingRight h)) 1 := by
   ext a b
-  simp only [isingPsi, isingPsiZ_eq_smul_single h h', complexOfZsqrt2_apply, Matrix.smul_apply,
+  simp only [isingPsi, isingPsiZ_eq_smul_single h h', Matrix.complexOfRing_apply, Matrix.smul_apply,
     Matrix.single_apply, smul_eq_mul]
   split_ifs <;> simp
 
@@ -413,42 +306,5 @@ theorem mpo_isingPsi_conjTranspose {N : ℕ} (hN : 0 < N) :
       rw [h'.1]; funext k; exact (isingPsiFuse_involutive _).symm
     have h'' : ¬ (τ = isingPsiFuse ∘ σ ∧ IsAdmissiblePath σ) := fun h'' => h h''.1
     simp only [h', h'', ↓reduceIte, star_zero]
-
-/-! ### The fusion rules with at most one factor `σ`
-
-Each gauge is a signed permutation of the stacked bond coordinates: its first rows pick out the
-coordinates on which the stacked tensor is the target tensor, and the remaining rows the
-coordinates of the zero block.
--/
-
-/-- The gauge of `A_1 ⋆ A_1`: the diagonal bond pairs `(x, x)` first. -/
-def isingGaugeOneOneZ : Matrix (Fin 9) (Fin 9) (ℤ√2) :=
-  signedPermMatrix ![0, 4, 8, 1, 2, 3, 5, 6, 7] fun _ => 1
-
-/-- The gauge of `A_ψ ⋆ A_ψ`: the bond pairs `(ψ × x, x)` first. -/
-def isingGaugePsiPsiZ : Matrix (Fin 9) (Fin 9) (ℤ√2) :=
-  signedPermMatrix ![3, 1, 8, 0, 2, 4, 5, 6, 7] fun _ => 1
-
-/-- The gauge of `A_1 ⋆ (√2 A_σ)`. -/
-def isingGaugeOneSigmaZ : Matrix (Fin 12) (Fin 12) (ℤ√2) :=
-  signedPermMatrix ![8, 9, 2, 7, 0, 1, 3, 4, 5, 6, 10, 11] fun _ => 1
-
-/-- The gauge of `(√2 A_σ) ⋆ A_1`. -/
-def isingGaugeSigmaOneZ : Matrix (Fin 12) (Fin 12) (ℤ√2) :=
-  signedPermMatrix ![0, 4, 8, 11, 1, 2, 3, 5, 6, 7, 9, 10] fun _ => 1
-
-/-- The signs of the gauge of `A_ψ ⋆ (√2 A_σ)`: the F-symbol `-1` of the `ψ` line. -/
-def isingSignPsiSigma : Fin 12 → ℤ√2 := ![1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-
-/-- The gauge of `A_ψ ⋆ (√2 A_σ)`. -/
-def isingGaugePsiSigmaZ : Matrix (Fin 12) (Fin 12) (ℤ√2) :=
-  signedPermMatrix ![8, 9, 7, 2, 0, 1, 3, 4, 5, 6, 10, 11] isingSignPsiSigma
-
-/-- The signs of the gauge of `(√2 A_σ) ⋆ A_ψ`: the F-symbol `-1` of the `ψ` line. -/
-def isingSignSigmaPsi : Fin 12 → ℤ√2 := ![1, 1, 1, -1, 1, 1, 1, 1, 1, 1, 1, 1]
-
-/-- The gauge of `(√2 A_σ) ⋆ A_ψ`. -/
-def isingGaugeSigmaPsiZ : Matrix (Fin 12) (Fin 12) (ℤ√2) :=
-  signedPermMatrix ![3, 1, 8, 11, 0, 2, 4, 5, 6, 7, 9, 10] isingSignSigmaPsi
 
 end IsingTwist

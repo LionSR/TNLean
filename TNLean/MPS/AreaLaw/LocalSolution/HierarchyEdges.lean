@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Intervals
-import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
+module
+
+public import QICLean.Algebra.Combinatorics.DyadicBlock
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.Spectral.LowEnergy.HierarchyEnergy
 
 /-!
 # The edges of the binary hierarchy
@@ -17,6 +20,8 @@ The additional edge closing the periodic chain is treated separately.
 This is the grouping of Hastings, arXiv:cond-mat/0508554v3, Section II,
 lines 609–628 and 668–720.
 -/
+
+@[expose] public section
 
 open Matrix
 

@@ -3,10 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.LinearAlgebra.Dimension.Constructions
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import TNLean.PEPS.Tensor.Network.VirtualInsertion
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Dimension.Finite
-import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # The honeycomb cluster state as a PEPS
@@ -58,6 +66,8 @@ width at least three. Documented in `docs/paper-gaps/rmp_peps_examples_small_tor
   Concepts, symmetries, theorems*, Section IV, line 1445
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators
@@ -92,58 +102,6 @@ theorem graphStatePEPS_component (v : V)
     (η : (ie : IncidentEdge G v) → Fin ((graphStatePEPS G).bondDim ie.val)) (s : Fin 2) :
     (graphStatePEPS G).component v η s = ∏ ie : IncidentEdge G v, graphStateLeg G v ie.val
       (η ie) s :=
-  rfl
-
-omit [Fintype V] in
-/-- An edge incident to `v` determines the other endpoint. -/
-def IncidentEdge.other {v : V} (ie : IncidentEdge G v) : V :=
-  if ie.val.val.1 = v then ie.val.val.2 else ie.val.val.1
-
-omit [Fintype V] [DecidableRel G.Adj] in
-theorem IncidentEdge.adj_other {v : V} (ie : IncidentEdge G v) : G.Adj v ie.other := by
-  rcases ie with ⟨⟨⟨a, b⟩, hab, hadj⟩, hv⟩
-  unfold IncidentEdge.other
-  dsimp only
-  split_ifs with h
-  · subst h
-    exact hadj
-  · rcases hv with h' | h'
-    · exact absurd h' h
-    · subst h'
-      exact hadj.symm
-
-/-- Edges incident to `v` correspond to the neighbours of `v`. -/
-def incidentEdgeEquivNeighborFinset (v : V) :
-    IncidentEdge G v ≃ {w // w ∈ G.neighborFinset v} where
-  toFun ie := ⟨ie.other, (G.mem_neighborFinset v _).mpr ie.adj_other⟩
-  invFun w := ⟨ManyBody.Edge.ofAdj ((G.mem_neighborFinset v w).mp w.property), by
-    rcases ManyBody.Edge.ofAdj_endpoints ((G.mem_neighborFinset v w).mp w.property) with h | h
-    · exact Or.inl h.1
-    · exact Or.inr h.2⟩
-  left_inv ie := by
-    apply Subtype.ext
-    refine ManyBody.Edge.ofAdj_eq_of_endpoints (IncidentEdge.adj_other G ie) ie.val ?_
-    rcases ie with ⟨⟨⟨a, b⟩, hab, hadj⟩, hv⟩
-    unfold IncidentEdge.other
-    dsimp only
-    split_ifs with h
-    · exact Or.inl ⟨h.symm, rfl⟩
-    · rcases hv with h' | h'
-      · exact absurd h' h
-      · exact Or.inr ⟨h'.symm, rfl⟩
-  right_inv w := by
-    apply Subtype.ext
-    have hadj := (G.mem_neighborFinset v w).mp w.property
-    change IncidentEdge.other G ⟨ManyBody.Edge.ofAdj hadj, _⟩ = w
-    unfold IncidentEdge.other
-    rcases ManyBody.Edge.ofAdj_endpoints hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · simp [h1, h2]
-    · have hne : (w : V) ≠ v := (G.ne_of_adj hadj).symm
-      simp [h1, hne]
-
-/-- The degree of a vertex counts its incident edges. -/
-theorem card_incidentEdge (v : V) : Fintype.card (IncidentEdge G v) = G.degree v := by
-  rw [Fintype.card_congr (incidentEdgeEquivNeighborFinset G v), Fintype.card_coe]
   rfl
 
 /-- A product over vertices of products over incident edges is the product over edges of
@@ -234,7 +192,7 @@ end GraphState
 
 section Honeycomb
 
-variable (width height : ℕ) [NeZero width] [NeZero height]
+variable (width height : ℕ)
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- A site of the brick wall whose vertical bond points up: the coordinate sum is even. -/
@@ -295,7 +253,7 @@ theorem honeycombStabilizer_apply (v : TorusVertex width height)
 def honeycombVertical (v : TorusVertex width height) : TorusVertex width height :=
   if honeycombUp width height v then (v.1, v.2 + 1) else (v.1, v.2 - 1)
 
-omit [NeZero width] [Fact (1 < width)] in
+omit [Fact (1 < width)] in
 lemma honeycombUp_add_one [Fact (Even height)] (x : ZMod width) (y : ZMod height) :
     honeycombUp width height (x, y + 1) ↔ ¬ honeycombUp width height (x, y) := by
   have hdvd : 2 ∣ height := even_iff_two_dvd.mp (Fact.out : Even height)
@@ -307,7 +265,7 @@ lemma honeycombUp_add_one [Fact (Even height)] (x : ZMod width) (y : ZMod height
 /-- On a torus of even height and width at least three, every site of the brick wall has
 exactly the three nearest neighbours of the honeycomb lattice: its two horizontal neighbours
 and its vertical neighbour. Source: arXiv:2011.12127, line 1445. -/
-theorem honeycombGraph_neighborFinset [Fact (Even height)] [Fact (2 < width)]
+theorem honeycombGraph_neighborFinset [Fact (Even height)]
     (v : TorusVertex width height) :
     (honeycombGraph width height).neighborFinset v =
       {(v.1 + 1, v.2), (v.1 - 1, v.2), honeycombVertical width height v} := by

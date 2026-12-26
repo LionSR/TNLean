@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
+public import TNLean.PEPS.Approximation.Routing.GroundStateApproximation
+public import TNLean.Network.SampledApproximation.UniformApproximateSampledNetwork
 import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
-import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
-import TNLean.PEPS.Approximation.Routing.GroundStateApproximation
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Compression of the dyadic distribution protocol
@@ -33,8 +38,7 @@ The hypothesis `LargeSizeDyadicProtocolConsequences` is Proposition 7.1, proved 
 The main theorem `dyadicOperatorNetworkAt_of_dyadicProtocolBoundsAt` assumes the protocol bounds
 of Proposition 7.1 (`06-geometry.tex:12–53`) for a family of unit states at given constants.
 Each nonprivate gate `G` equals its recorded expansion `∑ ξ, c ξ • M ξ`, so the error
-`‖G - ∑ ξ, c ξ • M ξ‖ = 0` meets every accuracy of Theorem 5.2.
-The former scope restriction is resolved in
+`‖G - ∑ ξ, c ξ • M ξ‖ = 0` meets every accuracy of Theorem 5.2. See
 `docs/paper-gaps/polypeps_prop71_consequences_interface.tex`.
 
 ## Main results
@@ -56,6 +60,8 @@ The former scope restriction is resolved in
   `00-introduction.tex:36–57`; immutable revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
   These are original proofs; no OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)
@@ -132,20 +138,6 @@ def toDistributedConstruction (hL : 0 < L) :
   initialVector := D.initialVector
   norm_initialVector := D.norm_initialVector
   circuit := (D.chain D.changes).comp (OriginalCircuit.relabel fun p ↦ (D.finalSystemEquiv p).symm)
-
-/-- Every property of the composed changes that passes to a relabelling of the bases of the
-output holds for the circuit of the protocol read as a distributed construction, which only
-relabels its final memory as the physical and private registers.
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `07-assembly.tex:45–49`. -/
-theorem toDistributedConstruction_circuit_induction (hL : 0 < L)
-    (Q : ∀ (X Y : P → Type) [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-      [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)], OriginalCircuit X Y → Prop)
-    (hrel : ∀ (X Y Z : P → Type) [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-      [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] [∀ p, Fintype (Z p)]
-      [∀ p, DecidableEq (Z p)] (w : OriginalCircuit X Y) (e : ∀ p, Z p ≃ Y p), Q X Y w →
-        Q X Z (w.comp (OriginalCircuit.relabel e)))
-    (h : Q _ _ (D.chain D.changes)) : Q _ _ (D.toDistributedConstruction hL).circuit :=
-  hrel _ _ _ _ _ h
 
 /-- Every nonprivate gate of the protocol circuit has the participating set of a nonprivate gate
 of one change.
@@ -301,6 +293,16 @@ theorem physicalOut_foldVertex (hL : 0 < L) (x : Config (Qudits (SquareLatticeVe
   ext
   simp [physicalOut, D.physicalDimension_site, Nat.mod_eq_of_lt (x v).isLt]
 
+/-- The error constant of a protocol is nonnegative: the norm of the private vector lies between
+`1 - C_E L⁻⁵⁷` and `1`. -/
+private theorem IsDistributionProtocol.error_nonneg
+    {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
+    {C_N C_K C_E : ℝ} {b k r : ℕ} (h : D.IsDistributionProtocol Ω C_N C_K C_E b k r)
+    (hL : 0 < L) : 0 ≤ C_E := by
+  obtain ⟨Ξ, hΞ, hlower, -⟩ := h.reference_changes
+  simpa using (le_div_iff₀ (by positivity : (0 : ℝ) < (L : ℝ) ^ 57)).mp
+    (show 0 ≤ C_E / (L : ℝ) ^ 57 by linarith)
+
 open DistributedOperatorContraction TNLean.Network.DistributedOperatorContraction in
 /-- **From a compressed density to an operator party network on dyadic anchors.** Let a
 distributed operator contraction on the parties of a protocol be within `ε` of the physical
@@ -317,7 +319,7 @@ estimate `eq:protocol-density`, `07-assembly.tex:33–41`. -/
 theorem exists_partyNetwork_of_contractedOperator (hL : 0 < L)
     {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
     {C_N C_K C_E : ℝ} {b k r : ℕ} (h : D.IsDistributionProtocol Ω C_N C_K C_E b k r)
-    (hC : 0 ≤ C_E) (hΩ : ‖Ω‖ = 1) {Gate : Type} {_ : DecidableEq Gate} (gates : Finset Gate)
+    (hΩ : ‖Ω‖ = 1) {Gate : Type} {_ : DecidableEq Gate} (gates : Finset Gate)
     (participants : Gate → Finset P) (root : Gate → P)
     (hroot : ∀ g ∈ gates, root g ∈ participants g) (Label : Gate → Type)
     [∀ g, Fintype (Label g)] (m : ℕ) (c : (g : Gate) → Label g → ℂ)
@@ -383,8 +385,7 @@ theorem exists_partyNetwork_of_contractedOperator (hL : 0 < L)
     refine (Matrix.traceNorm_add_le _ _).trans (add_le_add ?_ ?_)
     · rw [Matrix.traceNorm_reindex]
       exact herr
-    · exact h.traceNorm_physicalDensity_sub_le (Nat.one_le_iff_ne_zero.mpr hL.ne')
-        hC hΩ
+    · exact h.traceNorm_physicalDensity_sub_le hL (h.error_nonneg D hL) hΩ
 
 end TNLean.PEPS.Approximation.DyadicProtocol
 
@@ -492,8 +493,8 @@ theorem dyadicOperatorNetworkAt_of_dyadicProtocolBoundsAt {q : ℕ} (hq : 2 ≤ 
       (by have := i.two_le; omega)
   have hfam := DistributedConstruction.uniform_sampled_network_of_sum_le size hsize
     (fun i ↦ i.Party) (fun i ↦ i.protocol.system 0) (fun i ↦ i.protocol.physicalDimension)
-    (fun i ↦ i.protocol.privateOutput) C₀ b 3 0 r k k (max C_N 0 * b) q (max C_K 0) C_K hN₀
-    hphysical₀ harity₀ hlifetime₀ hmonomial₀ hexpansion₀ 5 le_rfl le_rfl
+    (fun i ↦ i.protocol.privateOutput) C₀ b b 3 0 r k k le_rfl (max C_N 0 * b) q (max C_K 0) C_K
+    hN₀ hphysical₀ harity₀ hlifetime₀ hmonomial₀ hexpansion₀ 5 le_rfl le_rfl
   intro L hL hL₀ Ω hΩ
   have hΩ₁ : ‖Ω‖ = 1 := hG L Ω hΩ
   obtain ⟨P, hP, hPd, D, hD⟩ := hall L hL hL₀ Ω hΩ
@@ -501,18 +502,10 @@ theorem dyadicOperatorNetworkAt_of_dyadicProtocolBoundsAt {q : ℕ} (hq : 2 ≤ 
   obtain ⟨_, _, _, _, _, _, _, _, _, _, T, herr, hdim, hinc, hloc⟩ := hfam i
   have hL0 : 0 < L := by omega
   have hCN : 0 ≤ C_N := by
-    have h1 : (1 : ℝ) ≤ Fintype.card P := by
-      exact_mod_cast Fintype.card_pos_iff.mpr ⟨D.site (⟨0, hL0⟩, ⟨0, hL0⟩)⟩
-    by_contra hneg
-    have := mul_nonpos_of_nonpos_of_nonneg (not_le.mp hneg).le (sq_nonneg (L : ℝ))
-    linarith [hD.card_le]
-  have hC : 0 ≤ C_E := by
-    obtain ⟨Ξ, hΞ, hlower, -⟩ := hD.reference_changes
-    by_contra hneg
-    have := div_neg_of_neg_of_pos (not_le.mp hneg) (by positivity : (0 : ℝ) < (L : ℝ) ^ 57)
-    linarith
+    exact nonneg_of_mul_nonneg_left ((Nat.cast_nonneg _).trans hD.card_le) (by positivity)
+  have hC : 0 ≤ C_E := hD.error_nonneg D hL0
   obtain ⟨Λ, _, _, N, hdeg, hsep, hdimN, hnorm⟩ :=
-    D.exists_partyNetwork_of_contractedOperator hL0 hD hC hΩ₁ _ _ _ _ _ _ _ T
+    D.exists_partyNetwork_of_contractedOperator hL0 hD hΩ₁ _ _ _ _ _ _ _ T
       (D.physicalDensity_toDistributedConstruction hL0) herr hdim hinc fun e j l hj hl ↦ by
         obtain ⟨g, hjg, hlg⟩ := hloc e j l hj hl
         obtain ⟨t, ht, g', hg'⟩ := D.exists_participants_toDistributedConstruction_circuit hL0 g

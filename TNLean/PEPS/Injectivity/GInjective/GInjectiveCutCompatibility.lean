@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.GInjective.GInjectiveCutRange
+module
+
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveCutRange
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
 
 /-!
 # Compatibility of virtual comparisons across a regular cut
@@ -24,6 +27,8 @@ boundary; factorization into individual bond maps requires further work.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

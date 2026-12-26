@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
-import Mathlib.Analysis.InnerProductSpace.SingularValues
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWBoundaryEstimate
+module
+
+public import Mathlib.Analysis.InnerProductSpace.SingularValues
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWBoundaryEstimate
 import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+import QICLean.Kraus.Transfer
 
 /-!
 # FNW lower boundary constant
@@ -25,6 +27,8 @@ least squared singular value indexed by the finite virtual domain. Stationarity
 of the faithful density and the exact boundary recursion show that \(a_-(N)\)
 is nondecreasing. No coordinate Gram or periodic-chain estimate is used here.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Matrix
 
@@ -129,14 +133,14 @@ theorem fnwBoundaryNormRatio_eq_gram_rayleighQuotient
 
 /-- The lower boundary constant \(a_-(N)\) from FNW 1992, Lemma 5.3. It is the
 infimum of the boundary norm-square ratio over nonzero virtual matrices. -/
-noncomputable def fnwLowerBoundaryConstant [NeZero D]
+noncomputable def fnwLowerBoundaryConstant
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) : ℝ :=
   ⨅ B : {B : Mat // B ≠ 0}, fnwBoundaryNormRatio ρ hρ A N B
 
 omit [DecidableEq α] in
 /-- The source infimum is the infimum of the Rayleigh quotient of the weighted
 Gram operator. -/
-theorem fnwLowerBoundaryConstant_eq_gram_rayleigh_iInf [NeZero D]
+theorem fnwLowerBoundaryConstant_eq_gram_rayleigh_iInf
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
     fnwLowerBoundaryConstant ρ hρ A N =
@@ -193,7 +197,7 @@ private theorem fnwBoundaryNormRatio_bddBelow
 omit [DecidableEq α] in
 /-- The lower boundary constant is at most every nonzero boundary norm-square
 ratio. -/
-theorem fnwLowerBoundaryConstant_le_ratio [NeZero D]
+theorem fnwLowerBoundaryConstant_le_ratio
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ)
     (B : Mat) (hB : B ≠ 0) :
     fnwLowerBoundaryConstant ρ hρ A N ≤
@@ -206,7 +210,7 @@ omit [DecidableEq α] in
 \(a_-(N)\). Together with
 `fnwLowerBoundaryConstant_mem_spectrum_fnwBoundaryGram`, this is the ordered
 meaning of \(a_-(N)=\inf\operatorname{spec}(F_N^*F_N)\). -/
-theorem fnwLowerBoundaryConstant_le_re_of_mem_spectrum_fnwBoundaryGram [NeZero D]
+theorem fnwLowerBoundaryConstant_le_re_of_mem_spectrum_fnwBoundaryGram
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ)
     (z : ℂ) (hz : z ∈ spectrum ℂ (fnwBoundaryGram ρ hρ A N)) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
@@ -306,7 +310,7 @@ theorem fnwLowerBoundaryConstant_pos_of_isNBlkInjective [NeZero D]
 omit [DecidableEq α] in
 /-- The source constant gives its universal quadratic lower bound, including at
 the zero matrix. -/
-theorem fnwLowerBoundaryConstant_mul_norm_sq_le [NeZero D]
+theorem fnwLowerBoundaryConstant_mul_norm_sq_le
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) (B : Mat) :
     letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     fnwLowerBoundaryConstant ρ hρ A N * ‖B‖ ^ 2 ≤

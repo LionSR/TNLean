@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Character.Delta
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.Algebra.GInjective
+module
+
+public import QICLean.Representation.Character.Delta
+public import TNLean.Algebra.GInjective
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import QICLean.Representation.Permutation.FiniteGroupCommutant
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Analysis.Complex.Order
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # G-injective matrix product states and stability under concatenation
@@ -64,6 +67,8 @@ Theorem 4.12 on.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 section GInjectiveMPS
 

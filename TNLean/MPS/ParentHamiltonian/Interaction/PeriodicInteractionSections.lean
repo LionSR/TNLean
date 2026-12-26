@@ -3,12 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import TNLean.MPS.Tensor.Overlap
 import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
@@ -24,6 +22,8 @@ lines 869--880 of `Papers/0909.5347/main.tex`.
 The facts are stated for the terms and the Hamiltonian of the translation-invariant
 interaction of a local matrix (`ManyBody.Interaction.translationInvariant`).
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 
@@ -43,12 +43,11 @@ open ManyBody.Interaction (translationInvariant)
 /-- Restricting a term of the translates of `h` to its own window gives `h` applied to that same
 section. Source: SPWC10, Theorem 5 proof, lines 869--880. -/
 theorem withLpMap_cyclicRestrictₗ_toEuclideanLin_translationInvariant_term (hRN : R ≤ N)
-    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N) (τ : (Fin N → α)) (ψ : MPVSpace α N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+    [NeZero N] (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N) (τ : (Fin N → α))
+    (ψ : MPVSpace α N) :
     LinearMap.withLpMap 2 (cyclicRestrictₗ R i τ)
         (Matrix.toEuclideanLin ((translationInvariant N h).term i) ψ) =
       Matrix.toEuclideanLin h (LinearMap.withLpMap 2 (cyclicRestrictₗ R i τ) ψ) := by
-  have : NeZero N := NeZero.of_pos i.pos
   ext ω
   change Matrix.toEuclideanLin ((translationInvariant N h).term i) ψ
     (replaceWindow R i τ ω) = _
@@ -64,13 +63,11 @@ theorem withLpMap_cyclicRestrictₗ_toEuclideanLin_translationInvariant_term (hR
 /-- A term of the translates of `h` annihilates a vector precisely when `h` kills every actual
 coefficient section on its window. Source: SPWC10, Theorem 5 proof, lines 869--880. -/
 theorem toEuclideanLin_translationInvariant_term_eq_zero_iff_sections (hRN : R ≤ N)
-    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N) (ψ : MPVSpace α N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+    [NeZero N] (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N) (ψ : MPVSpace α N) :
     Matrix.toEuclideanLin ((translationInvariant N h).term i) ψ = 0 ↔
       ∀ τ : (Fin N → α), Matrix.toEuclideanLin h
           (LinearMap.withLpMap 2 (cyclicRestrictₗ R i
           τ) ψ) = 0 := by
-  have : NeZero N := NeZero.of_pos i.pos
   constructor
   · intro hzero τ
     rw [← withLpMap_cyclicRestrictₗ_toEuclideanLin_translationInvariant_term hRN h i τ ψ, hzero,
@@ -94,7 +91,7 @@ theorem toEuclideanLin_hamiltonian_translationInvariant_eq_zero_iff_sections [Ne
     Matrix.isPositive_toEuclideanLin_iff.mpr (Matrix.nonneg_iff_posSemidef.mp
       (ManyBody.Interaction.translationInvariant_term_nonneg
         (Matrix.nonneg_iff_posSemidef.mpr hh) i))
-  rw [ManyBody.Interaction.hamiltonian, map_sum, WeightedPositiveKernel.apply_sum_eq_zero_iff
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum, WeightedPositiveKernel.apply_sum_eq_zero_iff
     hterm ψ]
   exact forall_congr' fun i ↦
     toEuclideanLin_translationInvariant_term_eq_zero_iff_sections hRN h i ψ
@@ -104,17 +101,15 @@ section of an active interval containing its window, the corresponding term of t
 of `h` on that interval annihilates the section. The interaction range stays fixed. Source:
 finite-range identity extension in Nachtergaele, arXiv:cond-mat/9410110, equation (3.12). -/
 theorem toEuclideanLin_translationInvariant_term_rightFiber_eq_zero_of_eq_zero
-    {W : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hWN : W ≤ N) (s : Fin N) (q : Fin W)
+    [NeZero N] {W : ℕ} [NeZero W] (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hWN : W ≤ N) (s : Fin N)
+    (q : Fin W)
     (hqR : q.val + R ≤ W) (ψ : MPVSpace α N)
-    (hzero : haveI : NeZero N := ⟨by omega⟩; Matrix.toEuclideanLin ((translationInvariant N h).term
+    (hzero : Matrix.toEuclideanLin ((translationInvariant N h).term
       (cyclicForwardSite s q.val)) ψ = 0)
     (τ : (Fin (N - W) → α)) :
-    haveI : NeZero W := ⟨by omega⟩;
     Matrix.toEuclideanLin ((translationInvariant W h).term q)
       (ContinuousLinearMap.rightFiber
         (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s ψ) τ) = 0 := by
-  have : NeZero W := ⟨by omega⟩
-  have : NeZero N := ⟨by omega⟩
   rw [toEuclideanLin_translationInvariant_term_eq_zero_iff_sections (by omega : R ≤ N)] at hzero
   rw [toEuclideanLin_translationInvariant_term_eq_zero_iff_sections (by omega : R ≤ W)]
   intro σ

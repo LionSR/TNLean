@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.InverseCompatibleSourceFactors
+module
+
+public import TNLean.MPS.MPU.Representation.InverseCompatibleSourceFactors
 import TNLean.MPS.MPU.Simple.SourceXPhysicalNormalization
 import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.MPU.Simple.SourceYOneNormalization
+import TNLean.MPS.MPU.Simple.SourceYPhysicalContractions
+import TNLean.MPS.MPU.Simple.SourceYTwoNormalization
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Normalizations and physical closures of inverse-compatible source factors
@@ -48,6 +55,8 @@ chosen. This result supplies only `eq:MPUnice2`, `eq:MPUnice3`, and `eq:MPUnice4
 via the transport at lines 5486–5487, not the full Appendix proposition or the
 truncated-symmetry complement identity.
 -/
+
+@[expose] public section
 
 section
 

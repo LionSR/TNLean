@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.TorusDirectedBondUpdate
-import TNLean.PEPS.Injectivity.FluxString.TorusSweptPhysicalEndpointRoute
-import TNLean.PEPS.Injectivity.FluxString.TorusSweptStringDeformation
+module
+
+public import TNLean.PEPS.Graph.Holonomy.TorusDirectedBondUpdate
+public import TNLean.PEPS.Injectivity.FluxString.TorusSweptPhysicalEndpointRoute
+public import TNLean.PEPS.Injectivity.FluxString.TorusSweptStringDeformation
 import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
 import QICLean.Algebra.Combinatorics.ZModIntCast
 import TNLean.PEPS.Graph.Holonomy.RegularConnectorHolonomy
 import QICLean.Algebra.MonoidAux
-import Mathlib.GroupTheory.Commutator.Basic
+
 /-!
 # Literal ordered-bond assignments along the twelve-step endpoint route
 
@@ -25,27 +27,13 @@ are allowed. The results concern the displayed endpoint route and its original
 physical contractions. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 noncomputable section
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (7 < width)] [Fact (6 < height)]
-local instance routeBondsWidthSix : Fact (6 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance routeBondsHeightFive : Fact (5 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
-local instance routeBondsWidthFour : Fact (4 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance routeBondsHeightThree : Fact (3 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
-local instance routeBondsWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance routeBondsHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
-local instance routeBondsWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance routeBondsHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G]

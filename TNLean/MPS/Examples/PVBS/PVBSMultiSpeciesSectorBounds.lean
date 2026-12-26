@@ -3,7 +3,14 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
 
 /-!
 # Active-Volume Subspaces, Suffix Projections, and Duplicate-Sector Bounds for Multi-Species PVBS
@@ -22,6 +29,8 @@ overlap bound on every duplicate-species sector (`norm_sq_starProjection_tailGro
   Gapped Phases", Comm. Math. Phys. 329, 509-544 (2014), arXiv:1212.3718, Section 3.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace MPSTensor
@@ -32,17 +41,7 @@ open Matrix (toEuclideanLin)
 open LinearMap (ker)
 open Finset (univ)
 
-/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
-search for this instance at every use. -/
-private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
-    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
-    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
-  map_add f := f.map_add
-  map_zero f := f.map_zero
-
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "ψOpen" => pvbsMultiOpenGroundState
+open scoped PVBS
 
 variable {n : ℕ}
 
@@ -72,26 +71,79 @@ theorem pvbsMultiC3Const_nonneg (q : Fin n → ℂ) : 0 ≤ pvbsMultiC3Const q :
   have := pvbsGapDenomSum_nonneg q; have := (pvbsBoundaryScale_pos q).le
   unfold pvbsMultiC3Const; positivity
 
+private theorem pvbsBoundaryScale_le_multiC3Const (q : Fin n → ℂ) :
+    pvbsBoundaryScale q ≤ pvbsMultiC3Const q := by
+  have := pvbsGapDenomSum_nonneg q; have := (pvbsBoundaryScale_pos q).le
+  unfold pvbsMultiC3Const
+  exact (le_add_of_nonneg_left (by positivity)).trans (le_add_of_nonneg_right (by positivity))
+
+private theorem gapDenomSum_mul_boundaryScale_le_multiC3Const (q : Fin n → ℂ) :
+    pvbsGapDenomSum q * pvbsBoundaryScale q ≤ pvbsMultiC3Const q := by
+  have := pvbsGapDenomSum_nonneg q; have := (pvbsBoundaryScale_pos q).le
+  unfold pvbsMultiC3Const
+  exact le_add_of_nonneg_left (by positivity)
+
 /-- Weighted Cauchy-Schwarz inequality `‖∑ a_i d_i‖^2 ≤ (∑ a_i)(∑ a_i ‖d_i‖^2)` for nonnegative
 real weights `a_i`. -/
 theorem pvbsMulti_norm_sum_real_mul_sq_le {ι : Type*} (s : Finset ι) {a : ι → ℝ}
     (ha : ∀ i ∈ s, 0 ≤ a i) (d : ι → ℂ) :
     ‖∑ i ∈ s, (a i : ℂ) * d i‖ ^ 2 ≤ (∑ i ∈ s, a i) * (∑ i ∈ s, a i * ‖d i‖ ^ 2) := by
-  have h1 : ‖∑ i ∈ s, (a i : ℂ) * d i‖ ≤
-      ∑ i ∈ s, Real.sqrt (a i) * (Real.sqrt (a i) * ‖d i‖) := by
-    refine (norm_sum_le s _).trans (Finset.sum_le_sum fun i hi => ?_)
-    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (ha i hi), ← mul_assoc,
-      Real.mul_self_sqrt (ha i hi)]
-  have h2 := Finset.sum_mul_sq_le_sq_mul_sq s (fun i => Real.sqrt (a i))
-    (fun i => Real.sqrt (a i) * ‖d i‖)
-  calc ‖∑ i ∈ s, (a i : ℂ) * d i‖ ^ 2
-      ≤ (∑ i ∈ s, Real.sqrt (a i) * (Real.sqrt (a i) * ‖d i‖)) ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) h1 2
-    _ ≤ (∑ i ∈ s, Real.sqrt (a i) ^ 2) * ∑ i ∈ s, (Real.sqrt (a i) * ‖d i‖) ^ 2 := h2
-    _ = (∑ i ∈ s, a i) * ∑ i ∈ s, a i * ‖d i‖ ^ 2 := by
-        congr 1
-        · exact Finset.sum_congr rfl fun i hi => Real.sq_sqrt (ha i hi)
-        · exact Finset.sum_congr rfl fun i hi => by rw [mul_pow, Real.sq_sqrt (ha i hi)]
+  refine (pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le s _) 2).trans ?_
+  refine Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul s ha
+    (fun i hi => mul_nonneg (ha i hi) (sq_nonneg _)) fun i _ => ?_
+  rw [norm_mul, Complex.norm_real, mul_pow, Real.norm_eq_abs, sq_abs]
+  exact le_of_eq (by ring)
+
+/-- Fiberwise characterization of the ground space of the bonds inside a block `φ` of consecutive
+sites: every slice obtained by fixing the other sites is an open-chain ground state. Here
+`glue u τ` is the configuration equal to `τ` on the block and to `u` outside it. -/
+private theorem mem_ker_restrict_iff_forall_slice {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
+    (hη : IsPVBSExchangePhase η) {N L a : ℕ} {ι : Type*} {φ : Fin L → Fin N}
+    (hφ : ∀ x, (φ x).val = a + x.val) {glue : ι → Cfg (n + 1) L → Cfg (n + 1) N}
+    (hglue : ∀ u τ x, glue u τ (φ x) = τ x)
+    (hout : ∀ u τ τ' y, y ∉ Set.range φ → glue u τ y = glue u τ' y)
+    (hsurj : ∀ σ, ∃ u τ, glue u τ = σ) (p : Fin (N + 1 - 2) → Prop) [DecidablePred p]
+    (hp : ∀ k, p k ↔ a ≤ k.val ∧ k.val + 1 < a + L) (v : MSpace n N) :
+    v ∈ ker (toEuclideanLin ((Hopen q η N).restrict p).hamiltonian) ↔
+      ∀ u, WithLp.toLp 2 (fun τ => v (glue u τ)) ∈
+        ker (toEuclideanLin (Hopen q η L).hamiltonian) := by
+  have hinj : Function.Injective φ := fun x y h => Fin.ext (by
+    have := congrArg Fin.val h; rw [hφ, hφ] at this; omega)
+  have hswap (u : ι) (τ : Cfg (n + 1) L) (i j : Fin L) :
+      glue u τ ∘ Equiv.swap (φ i) (φ j) = glue u (τ ∘ Equiv.swap i j) := by
+    funext y
+    by_cases hy : y ∈ Set.range φ
+    · obtain ⟨x, rfl⟩ := hy
+      rw [Function.comp_apply, hinj.swap_apply, hglue, hglue, Function.comp_apply]
+    · rw [Function.comp_apply, Equiv.swap_apply_of_ne_of_ne (fun h => hy ⟨i, h.symm⟩)
+        (fun h => hy ⟨j, h.symm⟩)]
+      exact hout u _ _ y hy
+  -- The bond term at `a + j` acts on `glue u τ` as the bond term at `j` acts on `τ`.
+  have hterm (k : Fin (N + 1 - 2)) (j : Fin (L + 1 - 2)) (hk : k.val = a + j.val) (u : ι)
+      (τ : Cfg (n + 1) L) : toEuclideanLin ((Hopen q η N).term k) v (glue u τ) =
+        toEuclideanLin ((Hopen q η L).term j) (WithLp.toLp 2 fun τ => v (glue u τ)) τ := by
+    have h0 : (⟨k.val, by omega⟩ : Fin N) = φ ⟨j.val, by omega⟩ := Fin.ext (by rw [hφ, hk])
+    have h1 : (⟨k.val + 1, by omega⟩ : Fin N) = φ ⟨j.val + 1, by omega⟩ :=
+      Fin.ext (by rw [hφ]; dsimp only; omega)
+    rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη (by omega),
+      toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη (by omega), h0, h1, hswap, hglue,
+      hglue]
+  rw [Interaction.mem_ker_toEuclideanLin_hamiltonian_restrict_iff
+    (posSemidef_pvbsMultiOpenInteraction_term q η N)]
+  simp_rw [Interaction.mem_ker_toEuclideanLin_hamiltonian_iff
+    (posSemidef_pvbsMultiOpenInteraction_term q η L)]
+  constructor
+  · intro hv u j
+    have hN : a + L ≤ N := by
+      have h := j.isLt
+      have := (φ ⟨L - 1, by omega⟩).isLt; rw [hφ] at this; dsimp only at this; omega
+    ext τ
+    let k : Fin (N + 1 - 2) := ⟨a + j.val, by omega⟩
+    rw [← hterm k j rfl u τ, hv k ((hp k).mpr (by dsimp only [k]; omega))]; rfl
+  · intro hv k hk
+    have hk' := (hp k).mp hk
+    ext σ; obtain ⟨u, τ, rfl⟩ := hsurj σ
+    rw [hterm k ⟨k.val - a, by omega⟩ (by dsimp only; omega) u τ, hv u]; rfl
 
 /-- Fiberwise characterization of `pvbsMultiOpenLeftGroundSpace`: a vector belongs to
 `ker H_{[0, M)}` iff every slice at a fixed last-site state `c` belongs to `ker H_M`. -/
@@ -99,66 +151,11 @@ theorem mem_pvbsMultiOpenLeftGroundSpace_iff {q : Fin n → ℂ} {η : Fin n →
     (hη : IsPVBSExchangePhase η) (M : ℕ) (v : MSpace n (M + 1)) :
     v ∈ pvbsMultiOpenLeftGroundSpace q η M ↔
       ∀ c : Fin (n + 1), WithLp.toLp 2 (fun τ : Cfg (n + 1) M => v (Fin.snoc τ c)) ∈
-        ker (toEuclideanLin (Hopen q η M).hamiltonian) := by
-  have hpsd : ∀ k, ((Hopen q η (M + 1)).term k).PosSemidef := fun k =>
-    Matrix.nonneg_iff_posSemidef.mp <| Interaction.ofPlaceAlong_term_nonneg _
-      (fun _ => (posSemidef_pvbsMultiLocalMatrix q η).nonneg) k
-  have hpsdM : ∀ k, ((Hopen q η M).term k).PosSemidef := fun k =>
-    Matrix.nonneg_iff_posSemidef.mp <| Interaction.ofPlaceAlong_term_nonneg _
-      (fun _ => (posSemidef_pvbsMultiLocalMatrix q η).nonneg) k
-  rw [pvbsMultiOpenLeftGroundSpace,
-    Interaction.mem_ker_toEuclideanLin_hamiltonian_restrict_iff hpsd]
-  simp_rw [Interaction.mem_ker_toEuclideanLin_hamiltonian_iff hpsdM]
-  have hsw (τ : Cfg (n + 1) M) (c : Fin (n + 1)) {j : ℕ} (hj : j + 1 < M) :
-      Fin.snoc τ c ∘ Equiv.swap (⟨j, by omega⟩ : Fin (M + 1)) ⟨j + 1, by omega⟩ =
-        Fin.snoc (τ ∘ Equiv.swap (⟨j, by omega⟩ : Fin M) ⟨j + 1, hj⟩) c := by
-    have h1 : (⟨j, by omega⟩ : Fin (M + 1)) = (⟨j, by omega⟩ : Fin M).castSucc := rfl
-    have h2 : (⟨j + 1, by omega⟩ : Fin (M + 1)) = (⟨j + 1, hj⟩ : Fin M).castSucc := rfl
-    funext x; refine Fin.lastCases ?_ (fun a => ?_) x
-    · simp only [Function.comp_apply, Fin.snoc_last]
-      rw [Equiv.swap_apply_of_ne_of_ne (Fin.ne_of_val_ne (by simp; omega))
-        (Fin.ne_of_val_ne (by simp; omega)), Fin.snoc_last]
-    · simp only [Function.comp_apply, Fin.snoc_castSucc, Equiv.swap_apply_def]
-      rw [h1, h2]
-      by_cases ha1 : a = ⟨j, by omega⟩
-      · subst ha1; rw [ite_eq_left rfl, ite_eq_left rfl, Fin.snoc_castSucc]
-      · by_cases ha2 : a = ⟨j + 1, hj⟩
-        · subst ha2
-          have hc1 : (⟨j + 1, hj⟩ : Fin M).castSucc ≠ (⟨j, by omega⟩ : Fin M).castSucc :=
-            fun h => ha1 (Fin.castSucc_injective M h)
-          rw [ite_eq_right hc1, ite_eq_left rfl, ite_eq_right ha1, ite_eq_left rfl,
-            Fin.snoc_castSucc]
-        · have hc1 : a.castSucc ≠ (⟨j, by omega⟩ : Fin M).castSucc :=
-            fun h => ha1 (Fin.castSucc_injective M h)
-          have hc2 : a.castSucc ≠ (⟨j + 1, hj⟩ : Fin M).castSucc :=
-            fun h => ha2 (Fin.castSucc_injective M h)
-          rw [ite_eq_right hc1, ite_eq_right hc2, ite_eq_right ha1, ite_eq_right ha2,
-            Fin.snoc_castSucc]
-  constructor
-  · intro hv c k
-    have hM : 2 ≤ M := by have := k.isLt; omega
-    have hk := hv ⟨k.val, by omega⟩ (by dsimp; omega)
-    ext τ
-    have hσ := congrArg (fun w : MSpace n (M + 1) => w (Fin.snoc τ c)) hk
-    rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη (by omega)] at hσ
-    rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hM]
-    have ha0 : (⟨k.val, by omega⟩ : Fin (M + 1)) = (⟨k.val, by omega⟩ : Fin M).castSucc := rfl
-    have ha1 : (⟨k.val + 1, by omega⟩ : Fin (M + 1)) = (⟨k.val + 1, by omega⟩ : Fin M).castSucc :=
-      rfl
-    rw [hsw τ c (j := k.val) (by omega), ha0, ha1, Fin.snoc_castSucc, Fin.snoc_castSucc] at hσ
-    simpa only [PiLp.zero_apply] using hσ
-  · intro hv k hk
-    have hM : 2 ≤ M := by omega
-    ext σ; obtain ⟨⟨c, τ⟩, rfl⟩ := (Fin.snocEquiv fun _ : Fin (M + 1) => Fin (n + 1)).surjective σ
-    have hτ := congrArg (fun w : MSpace n M => w τ) (hv c ⟨k.val, by omega⟩)
-    rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hM] at hτ
-    rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη (by omega)]
-    rw [Fin.snocEquiv_apply]
-    have ha0 : (⟨k.val, by omega⟩ : Fin (M + 1)) = (⟨k.val, by omega⟩ : Fin M).castSucc := rfl
-    have ha1 : (⟨k.val + 1, by omega⟩ : Fin (M + 1)) = (⟨k.val + 1, by omega⟩ : Fin M).castSucc :=
-      rfl
-    rw [hsw τ c (j := k.val) (by omega), ha0, ha1, Fin.snoc_castSucc, Fin.snoc_castSucc]
-    simpa only [PiLp.zero_apply] using hτ
+        ker (toEuclideanLin (Hopen q η M).hamiltonian) :=
+  mem_ker_restrict_iff_forall_slice hη (a := 0) (φ := Fin.castSucc)
+    (glue := fun c τ => Fin.snoc τ c) (by simp) (by simp)
+    (fun c τ τ' y => Fin.lastCases (by simp) (fun x h => (h ⟨x, rfl⟩).elim) y)
+    (fun σ => ⟨σ (Fin.last M), Fin.init σ, Fin.snoc_init_self σ⟩) _ (by simp) v
 
 /-- Fiberwise characterization of the suffix ground subspace `pvbsMultiOpenTailGroundSpace`: a
 vector belongs to `ker H_{[K, K + L)}` iff every suffix slice at a fixed prefix `u` belongs to
@@ -167,79 +164,21 @@ theorem mem_pvbsMultiOpenTailGroundSpace_iff {q : Fin n → ℂ} {η : Fin n →
     (hη : IsPVBSExchangePhase η) (K L : ℕ) (v : MSpace n (K + L)) :
     v ∈ pvbsMultiOpenTailGroundSpace q η K L ↔
       ∀ u : Cfg (n + 1) K, WithLp.toLp 2 (fun τ : Cfg (n + 1) L => v (Fin.append u τ)) ∈
-        ker (toEuclideanLin (Hopen q η L).hamiltonian) := by
-  have hpsd : ∀ k, ((Hopen q η (K + L)).term k).PosSemidef := fun k =>
-    Matrix.nonneg_iff_posSemidef.mp <| Interaction.ofPlaceAlong_term_nonneg _
-      (fun _ => (posSemidef_pvbsMultiLocalMatrix q η).nonneg) k
-  have hpsdL : ∀ k, ((Hopen q η L).term k).PosSemidef := fun k =>
-    Matrix.nonneg_iff_posSemidef.mp <| Interaction.ofPlaceAlong_term_nonneg _
-      (fun _ => (posSemidef_pvbsMultiLocalMatrix q η).nonneg) k
-  rw [pvbsMultiOpenTailGroundSpace,
-    Interaction.mem_ker_toEuclideanLin_hamiltonian_restrict_iff hpsd]
-  simp_rw [Interaction.mem_ker_toEuclideanLin_hamiltonian_iff hpsdL]
-  have hsw (u : Cfg (n + 1) K) (τ : Cfg (n + 1) L) {j : ℕ} (hj : j + 1 < L) :
-      Fin.append u τ ∘ Equiv.swap (⟨K + j, by omega⟩ : Fin (K + L)) ⟨K + j + 1, by omega⟩ =
-        Fin.append u (τ ∘ Equiv.swap (⟨j, by omega⟩ : Fin L) ⟨j + 1, hj⟩) := by
-    have h1 : (⟨K + j, by omega⟩ : Fin (K + L)) = Fin.natAdd K ⟨j, by omega⟩ := rfl
-    have h2 : (⟨K + j + 1, by omega⟩ : Fin (K + L)) = Fin.natAdd K ⟨j + 1, hj⟩ :=
-      Fin.ext (by simp [Nat.add_assoc])
-    funext x; refine Fin.addCases (fun a => ?_) (fun b => ?_) x
-    · simp only [Function.comp_apply, Fin.append_left]
-      rw [Equiv.swap_apply_of_ne_of_ne (Fin.ne_of_val_ne (by simp; omega))
-        (Fin.ne_of_val_ne (by simp; omega)), Fin.append_left]
-    · simp only [Function.comp_apply, Fin.append_right, Equiv.swap_apply_def]
-      rw [h1, h2]
-      by_cases hb1 : b = ⟨j, by omega⟩
-      · subst hb1; rw [ite_eq_left rfl, ite_eq_left rfl, Fin.append_right]
-      · by_cases hb2 : b = ⟨j + 1, hj⟩
-        · subst hb2
-          have hc1 : Fin.natAdd K (⟨j + 1, hj⟩ : Fin L) ≠ Fin.natAdd K ⟨j, by omega⟩ :=
-            fun h => hb1 (Fin.natAdd_injective L K h)
-          rw [ite_eq_right hc1, ite_eq_left rfl, ite_eq_right hb1, ite_eq_left rfl,
-            Fin.append_right]
-        · have hc1 : Fin.natAdd K b ≠ Fin.natAdd K ⟨j, by omega⟩ :=
-            fun h => hb1 (Fin.natAdd_injective L K h)
-          have hc2 : Fin.natAdd K b ≠ Fin.natAdd K ⟨j + 1, hj⟩ :=
-            fun h => hb2 (Fin.natAdd_injective L K h)
-          rw [ite_eq_right hc1, ite_eq_right hc2, ite_eq_right hb1, ite_eq_right hb2,
-            Fin.append_right]
-  constructor
-  · intro hv u j
-    have hL : 2 ≤ L := by have := j.isLt; omega
-    have hj := hv ⟨K + j.val, by omega⟩ ⟨by dsimp; omega, by dsimp; omega⟩
-    ext τ
-    have hσ := congrArg (fun w : MSpace n (K + L) => w (Fin.append u τ)) hj
-    rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη (by omega)] at hσ
-    rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hL]
-    have ha0 : (⟨K + j.val, by omega⟩ : Fin (K + L)) = Fin.natAdd K ⟨j.val, by omega⟩ := rfl
-    have ha1 : (⟨K + j.val + 1, by omega⟩ : Fin (K + L)) = Fin.natAdd K ⟨j.val + 1, by omega⟩ :=
-      Fin.ext (by simp [Nat.add_assoc])
-    rw [hsw u τ (j := j.val) (by omega), ha0, ha1, Fin.append_right, Fin.append_right] at hσ
-    simpa only [PiLp.zero_apply] using hσ
-  · intro hv k hk
-    have hL : 2 ≤ L := by omega
-    ext σ; obtain ⟨⟨u, τ⟩, rfl⟩ := (Fin.appendEquiv K L).surjective σ
-    have hτ := congrArg (fun w : MSpace n L => w τ) (hv u ⟨k.val - K, by omega⟩)
-    rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hL] at hτ
-    rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη (by omega)]
-    have hApp : (Fin.appendEquiv K L) (u, τ) = Fin.append u τ := rfl
-    rw [hApp]
-    have hkEq : K + (k.val - K) = k.val := by omega
-    have ha0 : (⟨k.val, by omega⟩ : Fin (K + L)) = Fin.natAdd K ⟨k.val - K, by omega⟩ :=
-      Fin.ext (by simp [hkEq])
-    have ha1 : (⟨k.val + 1, by omega⟩ : Fin (K + L)) = Fin.natAdd K ⟨k.val - K + 1, by omega⟩ :=
-      Fin.ext (by simp; omega)
-    have hsw' :
-        Fin.append u τ ∘ Equiv.swap (⟨k.val, by omega⟩ : Fin (K + L)) ⟨k.val + 1, by omega⟩ =
-        Fin.append u (τ ∘ Equiv.swap (⟨k.val - K, by omega⟩ : Fin L) ⟨k.val - K + 1, by omega⟩) :=
-      by
-      have h0 : (⟨k.val, by omega⟩ : Fin (K + L)) = ⟨K + (k.val - K), by omega⟩ :=
-        Fin.ext (by simp [hkEq])
-      have h1 : (⟨k.val + 1, by omega⟩ : Fin (K + L)) = ⟨K + (k.val - K) + 1, by omega⟩ :=
-        Fin.ext (by simp [hkEq])
-      rw [h0, h1]; exact hsw u τ (j := k.val - K) (by omega)
-    rw [hsw', ha0, ha1, Fin.append_right, Fin.append_right]
-    simpa only [PiLp.zero_apply] using hτ
+        ker (toEuclideanLin (Hopen q η L).hamiltonian) :=
+  mem_ker_restrict_iff_forall_slice hη (φ := Fin.natAdd K) (glue := Fin.append) (by simp)
+    (by simp)
+    (fun u τ τ' y => Fin.addCases (by simp) (fun x h => (h ⟨x, rfl⟩).elim) y)
+    (fun σ => ⟨_, _, Fin.append_castAdd_natAdd⟩) _ (fun _ => Iff.rfl) v
+
+/-- Every open-chain ground state is a combination of the states `ψ_M(T)`. -/
+theorem exists_sum_smul_pvbsMultiOpenGroundState_eq {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
+    (hq0 : ∀ i, q i ≠ 0) (hη : IsPVBSExchangePhase η) {M : ℕ} {y : MSpace n M}
+    (hy : y ∈ ker (toEuclideanLin (Hopen q η M).hamiltonian)) :
+    ∃ a : Finset (Fin n) → ℂ, ∑ T, a T • ψOpen q η M T = y := by
+  rw [ker_pvbsMultiOpenInteraction_eq_span hq0 hη] at hy
+  refine (Submodule.mem_span_range_iff_exists_fun ℂ).mp (Submodule.span_mono ?_ hy)
+  rintro _ ⟨T, rfl⟩
+  exact ⟨T.val, rfl⟩
 
 /-- Action of the suffix ground projection on a product state `pvbsMultiAppendVec f g`. -/
 theorem starProjection_tailGroundSpace_appendVec {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
@@ -278,9 +217,6 @@ theorem starProjection_tailGroundSpace_appendVec {q : Fin n → ℂ} {η : Fin n
   simp only [PiLp.inner_apply, RCLike.inner_apply]
   rw [← (Fin.appendEquiv K L).sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_eq_zero fun u _ => ?_
-  have hzu : WithLp.toLp 2 (fun τ => z (Fin.append u τ)) ∈
-      Submodule.span ℂ (Set.range fun S : {S : Finset (Fin n) // S.card ≤ L} =>
-        ψOpen q η L S.val) := ker_pvbsMultiOpenInteraction_eq_span hq hη L ▸ hz u
   have hinner : ∑ τ : Cfg (n + 1) L,
       pvbsMultiAppendVec f r (Fin.append u τ) * (starRingEnd ℂ) (z (Fin.append u τ)) =
       f u * ⟪WithLp.toLp 2 (fun τ => z (Fin.append u τ)), r⟫_ℂ := by
@@ -289,12 +225,8 @@ theorem starProjection_tailGroundSpace_appendVec {q : Fin n → ℂ} {η : Fin n
   change ∑ τ : Cfg (n + 1) L,
       pvbsMultiAppendVec f r (Fin.append u τ) * (starRingEnd ℂ) (z (Fin.append u τ)) = 0
   rw [hinner]
-  have hzr : ⟪WithLp.toLp 2 (fun τ => z (Fin.append u τ)), r⟫_ℂ = 0 := by
-    refine Submodule.span_induction (p := fun y _ => ⟪y, r⟫_ℂ = 0) ?_ (by simp)
-      (fun _ _ _ _ hx hy => by simp [inner_add_left, hx, hy])
-      (fun _ _ _ hx => by simp [inner_smul_left, hx]) hzu
-    rintro _ ⟨C, rfl⟩; exact hr_orth C.val
-  rw [hzr, mul_zero]
+  obtain ⟨a, ha⟩ := exists_sum_smul_pvbsMultiOpenGroundState_eq hq hη (hz u)
+  simp [← ha, sum_inner, inner_smul_left, hr_orth]
 
 /-- Exact suffix projection of `pvbsMultiSnocVec (ψOpen q η (K + l) S) 0`. -/
 theorem starProjection_tailGroundSpace_snoc_zero {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
@@ -403,45 +335,30 @@ theorem pvbsMulti_stepGt_bound {q : Fin n → ℂ} {K l : ℕ} (hl : n ≤ l)
       (pvbsGapDenomSum q * pvbsBoundaryScale q) * pvbsMultiDecayRate q ^ (2 * l) *
         ((‖q b‖ ^ 2) ^ K * pvbsPartitionFn q K (A.erase b) *
           pvbsPartitionFn q l (insert b B)) := by
-  have hqb0 : 0 < ‖q b‖ := zero_lt_one.trans hqb
   have hA1 : pvbsPartitionFn q K A ≤
       (‖q b‖ ^ 2) ^ K / (‖q b‖ ^ 2 - 1) * pvbsPartitionFn q K (A.erase b) := by
     have h1 := pvbsPartitionFn_insert_le q K (Finset.notMem_erase b A)
     rw [Finset.insert_erase hbA] at h1
     exact h1.trans (mul_le_mul_of_nonneg_right (geom_sum_le_of_one_lt (by nlinarith only [hqb]) K)
       (pvbsPartitionFn_nonneg q K _))
-  have hB1 : (‖q b‖ ^ 2) ^ (l - n) * pvbsPartitionFn q l B ≤
-      pvbsPartitionFn q l (insert b B) := pvbsPartitionFn_insert_ge_right hbB hqb hl
-  have hB2 : pvbsPartitionFn q l B ≤
-      ‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l * pvbsPartitionFn q l (insert b B) := by
-    have hpow : (‖q b‖ ^ 2) ^ (l - n) * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l) = 1 := by
-      rw [inv_pow, inv_pow, ← pow_mul, ← pow_mul, mul_comm 2 (l - n), mul_comm 2 l,
-        show l * 2 = (l - n) * 2 + 2 * n by omega, pow_add]; field_simp [hqb0.ne']
-    calc pvbsPartitionFn q l B
-        = ((‖q b‖ ^ 2) ^ (l - n) * pvbsPartitionFn q l B) *
-            (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l) := by
-          rw [mul_right_comm, hpow, one_mul]
-      _ ≤ pvbsPartitionFn q l (insert b B) * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l) :=
-          mul_le_mul_of_nonneg_right hB1 (by positivity)
-      _ = _ := by ring
+  have hB2 := pvbsPartitionFn_le_mul_insert_right hbB hqb hl
   have hDq0 := pvbsGapDenomSum_nonneg q
   have hCgt0 : 0 ≤ pvbsGapDenomSum q * pvbsBoundaryScale q :=
     mul_nonneg hDq0 (pvbsBoundaryScale_pos q).le
-  have hcoef : (‖q b‖ ^ 2 - 1)⁻¹ * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l) ≤
+  have hcoef : (‖q b‖ ^ 2 - 1)⁻¹ * (‖q b‖ ^ (2 * n) * ‖q b‖⁻¹ ^ (2 * l)) ≤
       pvbsGapDenomSum q * pvbsBoundaryScale q * pvbsMultiDecayRate q ^ (2 * l) := by
     rw [← mul_assoc]
     refine mul_le_mul (mul_le_mul (inv_sub_one_le_pvbsGapDenomSum q hqb)
         (norm_pow_le_pvbsBoundaryScale q b) (by positivity) hDq0) ?_ (by positivity) hCgt0
-    rw [← pow_mul]
     exact pow_le_pow_left₀ (by positivity) (norm_inv_le_pvbsMultiDecayRate q hqb) _
   have hsub_pos : 0 < ‖q b‖ ^ 2 - 1 := by nlinarith only [hqb]
   have hZK := pvbsPartitionFn_nonneg q K (A.erase b)
   have hZl := pvbsPartitionFn_nonneg q l (insert b B)
   calc pvbsPartitionFn q K A * pvbsPartitionFn q l B
       ≤ ((‖q b‖ ^ 2) ^ K / (‖q b‖ ^ 2 - 1) * pvbsPartitionFn q K (A.erase b)) *
-          (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l * pvbsPartitionFn q l (insert b B)) :=
+          (‖q b‖ ^ (2 * n) * ‖q b‖⁻¹ ^ (2 * l) * pvbsPartitionFn q l (insert b B)) :=
         mul_le_mul hA1 hB2 (pvbsPartitionFn_nonneg q l B) (by positivity)
-    _ = ((‖q b‖ ^ 2 - 1)⁻¹ * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l)) *
+    _ = ((‖q b‖ ^ 2 - 1)⁻¹ * (‖q b‖ ^ (2 * n) * ‖q b‖⁻¹ ^ (2 * l))) *
           ((‖q b‖ ^ 2) ^ K * pvbsPartitionFn q K (A.erase b) *
             pvbsPartitionFn q l (insert b B)) := by rw [div_eq_mul_inv]; ring
     _ ≤ pvbsGapDenomSum q * pvbsBoundaryScale q * pvbsMultiDecayRate q ^ (2 * l) *
@@ -456,19 +373,8 @@ theorem pvbsMulti_stepLt_bound {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠ 0) {l :
     (‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B ≤
       pvbsBoundaryScale q * pvbsMultiDecayRate q ^ (2 * l) *
         pvbsPartitionFn q (l + 1) (insert a B) := by
-  have hqa0 : 0 < ‖q a‖ := norm_pos_iff.mpr (hq0 a)
-  have h1 := pvbsPartitionFn_insert_ge_left (L := l + 1) haB hqa (by omega)
-  have h2 : pvbsPartitionFn q l B ≤ pvbsPartitionFn q (l + 1) B := pvbsPartitionFn_le_succ q l B
-  have h3 : pvbsPartitionFn q l B ≤
-      ‖q a‖⁻¹ ^ (2 * n) * pvbsPartitionFn q (l + 1) (insert a B) := by
-    have hpow : (‖q a‖ ^ 2) ^ n * ‖q a‖⁻¹ ^ (2 * n) = 1 := by
-      rw [← pow_mul, inv_pow]; field_simp [hqa0.ne']
-    calc pvbsPartitionFn q l B ≤ pvbsPartitionFn q (l + 1) B := h2
-      _ = ((‖q a‖ ^ 2) ^ n * pvbsPartitionFn q (l + 1) B) * ‖q a‖⁻¹ ^ (2 * n) := by
-          rw [mul_right_comm, hpow, one_mul]
-      _ ≤ pvbsPartitionFn q (l + 1) (insert a B) * ‖q a‖⁻¹ ^ (2 * n) :=
-          mul_le_mul_of_nonneg_right h1 (by positivity)
-      _ = _ := by ring
+  have h3 := (pvbsPartitionFn_le_succ q l B).trans
+    (pvbsPartitionFn_le_mul_insert_left (L := l + 1) haB (hq0 a) hqa (by omega))
   calc (‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B
       ≤ (‖q a‖ ^ 2) ^ l * (‖q a‖⁻¹ ^ (2 * n) * pvbsPartitionFn q (l + 1) (insert a B)) :=
         mul_le_mul_of_nonneg_left h3 (by positivity)
@@ -479,6 +385,28 @@ theorem pvbsMulti_stepLt_bound {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠ 0) {l :
           (by positivity) (pvbsBoundaryScale_pos q).le) (pvbsPartitionFn_nonneg q _ _)
         rw [← pow_mul]
         exact pow_le_pow_left₀ (norm_nonneg _) (norm_le_pvbsMultiDecayRate q hqa) _
+
+/-- Squared norm of a combination of the orthogonal states `ψ_K(S \ B) ⊗ ψ_L(f B)`, whose
+coefficients are those produced by the suffix projection. -/
+theorem norm_sq_sum_smul_pvbsMultiAppendVec {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
+    (hq0 : ∀ i, q i ≠ 0) (hη : IsPVBSExchangePhase η) {K L : ℕ} (hL : n ≤ L)
+    (S : Finset (Fin n)) {R : Finset (Finset (Fin n))} {f : Finset (Fin n) → Finset (Fin n)}
+    (hf : Set.InjOn f R) (z : Finset (Fin n) → ℂ) :
+    ‖∑ B ∈ R, (pvbsSplitCoeff q η K (S \ B) B * z B / (pvbsPartitionFn q L (f B) : ℂ)) •
+        pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η L (f B))‖ ^ 2 =
+      ∑ B ∈ R, (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * ‖z B‖ ^ 2 /
+        pvbsPartitionFn q L (f B) := by
+  rw [norm_sq_sum_of_inner_eq_zero fun B hB C hC hne => by
+    rw [inner_smul_left, inner_smul_right, inner_pvbsMultiAppendVec,
+      inner_pvbsMultiOpenGroundState_eq_zero q η L fun h => hne (hf hB hC h),
+      mul_zero, mul_zero, mul_zero]]
+  refine Finset.sum_congr rfl fun B _ => ?_
+  have hZ : 0 < pvbsPartitionFn q L (f B) :=
+    pvbsPartitionFn_pos hq0 ((by simpa using (f B).card_le_univ : (f B).card ≤ n).trans hL)
+  rw [norm_smul, mul_pow, norm_pvbsMultiAppendVec, mul_pow, norm_sq_pvbsMultiOpenGroundState q hη,
+    norm_sq_pvbsMultiOpenGroundState q hη, norm_div, norm_mul, Complex.norm_real,
+    Real.norm_of_nonneg hZ.le, div_pow, mul_pow, norm_pvbsSplitCoeff hη]
+  field_simp [hZ.ne']
 
 /-- **Duplicate-sector exponential C3 bound.** For any species set `S`, any duplicate species
 `a ∈ S`, and any scalar `c : ℂ`, the suffix ground projection contracts `c • (ψ_M(S) ⊗ |a⟩)` by
@@ -491,171 +419,70 @@ theorem norm_sq_starProjection_tailGroundSpace_dup_le {q : Fin n → ℂ} {η : 
       pvbsMultiC3Const q * pvbsMultiDecayRate q ^ (2 * l) *
         ‖c • pvbsMultiSnocVec (ψOpen q η (K + l) S) a.succ‖ ^ 2 := by
   classical
-  let M := K + l
-  let r := pvbsMultiDecayRate q
-  let Pq := pvbsBoundaryScale q
-  let Cgt := pvbsGapDenomSum q * Pq
-  let Ctot := pvbsMultiC3Const q
-  have hDq0 := pvbsGapDenomSum_nonneg q
-  have hPq0 := pvbsBoundaryScale_pos q
-  have hCgt0 : 0 ≤ Cgt := mul_nonneg hDq0 hPq0.le
-  have hr0 := pvbsMultiDecayRate_nonneg q
-  have hZpos (L : ℕ) (hL : n ≤ L) (T : Finset (Fin n)) : 0 < pvbsPartitionFn q L T :=
-    pvbsPartitionFn_pos hq0 ((by simpa using T.card_le_univ : T.card ≤ n).trans hL)
+  let R := pvbsMultiDecayRate q ^ (2 * l)
+  have hR : 0 ≤ R := pow_nonneg (pvbsMultiDecayRate_nonneg q) _
+  have hZpos (T : Finset (Fin n)) : 0 < pvbsPartitionFn q (l + 1) T :=
+    pvbsPartitionFn_pos hq0 ((by simpa using T.card_le_univ : T.card ≤ n).trans (by omega))
+  -- The weight of the splitting of `S` into `S \ B` on the prefix and `B` on the suffix.
+  let W (B : Finset (Fin n)) : ℝ :=
+    (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B
+  have hW (B) : 0 ≤ W B := mul_nonneg (mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
+    (pvbsPartitionFn_nonneg q K _)) (pvbsPartitionFn_nonneg q l _)
   rw [map_smul, norm_smul, norm_smul, mul_pow, mul_pow, ← mul_assoc,
-    mul_comm (Ctot * r ^ (2 * l)), mul_assoc]
+    mul_comm (pvbsMultiC3Const q * _), mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
   rw [starProjection_tailGroundSpace_snoc_succ hq0 hη hl S a]
-  have horth : ∀ B₁ ∈ (S.erase a).powerset, ∀ B₂ ∈ (S.erase a).powerset, B₁ ≠ B₂ →
-      ⟪((pvbsSplitCoeff q η K (S \ B₁) B₁ *
-          (star (pvbsSplitCoeff q η l B₁ {a}) * (pvbsPartitionFn q l B₁ : ℂ)) /
-            (pvbsPartitionFn q (l + 1) (insert a B₁) : ℂ)) •
-          pvbsMultiAppendVec (ψOpen q η K (S \ B₁)) (ψOpen q η (l + 1) (insert a B₁))),
-        ((pvbsSplitCoeff q η K (S \ B₂) B₂ *
-          (star (pvbsSplitCoeff q η l B₂ {a}) * (pvbsPartitionFn q l B₂ : ℂ)) /
-            (pvbsPartitionFn q (l + 1) (insert a B₂) : ℂ)) •
-          pvbsMultiAppendVec (ψOpen q η K (S \ B₂)) (ψOpen q η (l + 1) (insert a B₂)))⟫_ℂ = 0 := by
-    intro B₁ hB₁ B₂ hB₂ hne
-    have hne' : insert a B₁ ≠ insert a B₂ := fun h => by
-      have h1 : a ∉ B₁ := (Finset.subset_erase.mp (Finset.mem_powerset.mp hB₁)).2
-      have h2 : a ∉ B₂ := (Finset.subset_erase.mp (Finset.mem_powerset.mp hB₂)).2
-      have heq := congrArg (·.erase a) h
-      rw [Finset.erase_insert h1, Finset.erase_insert h2] at heq
-      exact hne heq
-    rw [inner_smul_left, inner_smul_right, inner_pvbsMultiAppendVec,
-      inner_pvbsMultiOpenGroundState_eq_zero q η (l + 1) hne', mul_zero, mul_zero, mul_zero]
-  have hnorm_sum : ‖∑ B ∈ (S.erase a).powerset,
-        (pvbsSplitCoeff q η K (S \ B) B *
-          (star (pvbsSplitCoeff q η l B {a}) * (pvbsPartitionFn q l B : ℂ)) /
-            (pvbsPartitionFn q (l + 1) (insert a B) : ℂ)) •
-          pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) (insert a B))‖ ^ 2 =
-      ∑ B ∈ (S.erase a).powerset,
-        (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B *
-          ((‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B / pvbsPartitionFn q (l + 1) (insert a B)) := by
-    rw [norm_sq_sum_of_inner_eq_zero horth]
-    refine Finset.sum_congr rfl fun B _ => ?_
-    have hZ1 : 0 < pvbsPartitionFn q (l + 1) (insert a B) := hZpos (l + 1) (by omega) _
-    have hmn : ‖pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) (insert a B))‖ ^ 2 =
-        pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q (l + 1) (insert a B) := by
-      have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ)
-        (pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) (insert a B)))
-      rw [inner_pvbsMultiAppendVec, inner_pvbsMultiOpenGroundState_self q hη,
-        inner_pvbsMultiOpenGroundState_self q hη] at h
-      exact Complex.ofReal_injective (by push_cast; exact h.symm)
-    rw [norm_smul, mul_pow, hmn, norm_div, norm_mul, norm_mul, norm_star, Complex.norm_real,
-      Complex.norm_real, Real.norm_of_nonneg (pvbsPartitionFn_nonneg q l B),
-      Real.norm_of_nonneg hZ1.le, div_pow, mul_pow, mul_pow, norm_pvbsSplitCoeff hη,
-      norm_pvbsSplitCoeff hη, Finset.prod_singleton]
-    have hZ := hZ1.ne'
-    generalize pvbsPartitionFn q (l + 1) (insert a B) = Z₁ at hZ ⊢
-    generalize pvbsPartitionFn q l B = Z₂
-    generalize pvbsPartitionFn q K (S \ B) = Z₃
-    field_simp
-  have hsnoc_norm : ‖pvbsMultiSnocVec (ψOpen q η M S) a.succ‖ ^ 2 = pvbsPartitionFn q M S := by
-    have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (pvbsMultiSnocVec (ψOpen q η M S) a.succ)
-    rw [inner_pvbsMultiSnocVec, ite_eq_left rfl, inner_pvbsMultiOpenGroundState_self q hη] at h
-    exact Complex.ofReal_injective (by push_cast; exact h.symm)
-  rw [hnorm_sum, hsnoc_norm]
+  have hinj : Set.InjOn (fun B : Finset (Fin n) => insert a B) (S.erase a).powerset :=
+    fun B₁ h₁ B₂ h₂ h => by
+      have ha {B} (hB : B ∈ ((S.erase a).powerset : Set (Finset (Fin n)))) : a ∉ B :=
+        (Finset.subset_erase.mp (Finset.mem_powerset.mp hB)).2
+      simpa [Finset.erase_insert (ha h₁), Finset.erase_insert (ha h₂)] using congrArg (·.erase a) h
+  have hnorm_sum : ∑ B ∈ (S.erase a).powerset, (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) *
+      pvbsPartitionFn q K (S \ B) *
+        ‖star (pvbsSplitCoeff q η l B {a}) * (pvbsPartitionFn q l B : ℂ)‖ ^ 2 /
+          pvbsPartitionFn q (l + 1) (insert a B) =
+      ∑ B ∈ (S.erase a).powerset, W B * ((‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B /
+        pvbsPartitionFn q (l + 1) (insert a B)) := Finset.sum_congr rfl fun B _ => by
+    rw [norm_mul, norm_star, Complex.norm_real, mul_pow, norm_pvbsSplitCoeff hη,
+      Finset.prod_singleton, Real.norm_eq_abs, sq_abs]
+    dsimp only [W]; ring
+  rw [norm_sq_sum_smul_pvbsMultiAppendVec hq0 hη (by omega) S hinj]
+  rw [hnorm_sum, norm_pvbsMultiSnocVec, norm_sq_pvbsMultiOpenGroundState q hη, pvbsPartitionFn_add]
+  -- Pair each `B` not containing `a` with `insert a B`.
+  have hpair : ∑ B ∈ S.powerset, W B = ∑ B ∈ (S.erase a).powerset, (W B + W (insert a B)) := by
+    conv_lhs => rw [← Finset.insert_erase haS, Finset.sum_powerset_insert (Finset.notMem_erase a S)]
+    exact Finset.sum_add_distrib.symm
+  change _ ≤ _ * ∑ B ∈ S.powerset, W B
+  rw [hpair, Finset.mul_sum]
+  refine Finset.sum_le_sum fun B hB => ?_
+  have haB : a ∉ B := (Finset.subset_erase.mp (Finset.mem_powerset.mp hB)).2
+  have hC3 : 0 ≤ pvbsMultiC3Const q * R :=
+    mul_nonneg ((pvbsBoundaryScale_pos q).le.trans (pvbsBoundaryScale_le_multiC3Const q)) hR
+  rw [mul_add]
   rcases lt_or_gt_of_ne (hq1 a) with hlt | hgt
-  · calc ∑ B ∈ (S.erase a).powerset,
-          (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B *
-            ((‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B / pvbsPartitionFn q (l + 1) (insert a B))
-        ≤ ∑ B ∈ (S.erase a).powerset,
-            (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B *
-              (Pq * r ^ (2 * l)) := by
-          refine Finset.sum_le_sum fun B hB => mul_le_mul_of_nonneg_left ?_
-            (mul_nonneg (mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
-              (pvbsPartitionFn_nonneg q K _)) (pvbsPartitionFn_nonneg q l _))
-          rw [div_le_iff₀ (hZpos (l + 1) (by omega) (insert a B))]
-          exact pvbsMulti_stepLt_bound hq0 hl
-            (Finset.subset_erase.mp (Finset.mem_powerset.mp hB)).2 hlt
-      _ ≤ Pq * r ^ (2 * l) * pvbsPartitionFn q M S := by
-          rw [← Finset.sum_mul, mul_comm, show M = K + l from rfl, pvbsPartitionFn_add]
-          refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg
-            (Finset.powerset_mono.mpr (Finset.erase_subset a S)) fun _ _ _ =>
-              mul_nonneg (mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
-                (pvbsPartitionFn_nonneg q K _)) (pvbsPartitionFn_nonneg q l _)) (by positivity)
-      _ ≤ Ctot * r ^ (2 * l) * pvbsPartitionFn q M S := by
-          have hle : Pq ≤ Ctot := by
-            dsimp [Ctot, pvbsMultiC3Const]
-            have : 0 ≤ (2 : ℝ) ^ n * Cgt := by positivity
-            have : 0 ≤ 34 * (n : ℝ) * Pq := by positivity
-            have : 0 ≤ (32 : ℝ) * ((2 : ℝ) ^ n * Cgt +
-                2 * (2 * (n : ℝ) ^ 2 * pvbsGapDenomSum q * Pq ^ 2)) ^ 2 := by positivity
-            have : 0 ≤ (16 : ℝ) * (2 * (n : ℝ) ^ 2 * pvbsGapDenomSum q * Pq ^ 2) ^ 2 := by
-              positivity
-            linarith
-          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hle (by positivity))
-            (pvbsPartitionFn_nonneg q M S)
-  · calc ∑ B ∈ (S.erase a).powerset,
-          (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B *
-            ((‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B / pvbsPartitionFn q (l + 1) (insert a B))
-        ≤ ∑ B ∈ (S.erase a).powerset,
-            (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B := by
-          refine Finset.sum_le_sum fun B hB => mul_le_of_le_one_right
-            (mul_nonneg (mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
-              (pvbsPartitionFn_nonneg q K _)) (pvbsPartitionFn_nonneg q l _)) ?_
-          rw [div_le_one (hZpos (l + 1) (by omega) (insert a B)), pvbsPartitionFn_succ]
-          have haB : a ∉ B := (Finset.subset_erase.mp (Finset.mem_powerset.mp hB)).2
-          have hle := Finset.single_le_sum
-            (f := fun b => (‖q b‖ ^ 2) ^ l * pvbsPartitionFn q l ((insert a B).erase b))
-            (fun _ _ => mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q l _))
-            (Finset.mem_insert_self a B)
-          rw [Finset.erase_insert haB] at hle
-          linarith only [pvbsPartitionFn_nonneg q l (insert a B), hle]
-      _ ≤ ∑ B ∈ (S.erase a).powerset, Cgt * r ^ (2 * l) *
-            ((∏ j ∈ insert a B, (‖q j‖ ^ 2) ^ K) *
-              pvbsPartitionFn q K (S \ insert a B) * pvbsPartitionFn q l (insert a B)) := by
-          refine Finset.sum_le_sum fun B hB => ?_
-          have haB : a ∉ B := (Finset.subset_erase.mp (Finset.mem_powerset.mp hB)).2
-          have haSB : a ∈ S \ B := Finset.mem_sdiff.mpr ⟨haS, haB⟩
-          have hsdiff : (S \ B).erase a = S \ insert a B := by ext x; simp; tauto
-          have hst := pvbsMulti_stepGt_bound (K := K) hl haSB haB hgt
-          rw [hsdiff] at hst
-          calc (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B
-              = (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) *
-                  (pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B) := by ring
-            _ ≤ (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * (Cgt * r ^ (2 * l) *
-                  ((‖q a‖ ^ 2) ^ K * pvbsPartitionFn q K (S \ insert a B) *
-                    pvbsPartitionFn q l (insert a B))) :=
-                mul_le_mul_of_nonneg_left hst (Finset.prod_nonneg fun _ _ => by positivity)
-            _ = Cgt * r ^ (2 * l) * ((∏ j ∈ insert a B, (‖q j‖ ^ 2) ^ K) *
-                  pvbsPartitionFn q K (S \ insert a B) * pvbsPartitionFn q l (insert a B)) := by
-                rw [Finset.prod_insert haB]; ring
-      _ ≤ Cgt * r ^ (2 * l) * pvbsPartitionFn q M S := by
-          rw [← Finset.mul_sum, show M = K + l from rfl, pvbsPartitionFn_add]
-          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-          calc ∑ B ∈ (S.erase a).powerset, (∏ j ∈ insert a B, (‖q j‖ ^ 2) ^ K) *
-                  pvbsPartitionFn q K (S \ insert a B) * pvbsPartitionFn q l (insert a B)
-              = ∑ C ∈ (S.erase a).powerset.image (insert a), (∏ j ∈ C, (‖q j‖ ^ 2) ^ K) *
-                  pvbsPartitionFn q K (S \ C) * pvbsPartitionFn q l C :=
-                (Finset.sum_image (f := fun C => (∏ j ∈ C, (‖q j‖ ^ 2) ^ K) *
-                    pvbsPartitionFn q K (S \ C) * pvbsPartitionFn q l C) fun B₁ h1 B₂ h2 heq => by
-                  have ha1 := (Finset.subset_erase.mp (Finset.mem_powerset.mp h1)).2
-                  have ha2 := (Finset.subset_erase.mp (Finset.mem_powerset.mp h2)).2
-                  simpa [Finset.erase_insert ha1, Finset.erase_insert ha2] using
-                    congrArg (·.erase a) heq).symm
-            _ ≤ ∑ C ∈ S.powerset, (∏ j ∈ C, (‖q j‖ ^ 2) ^ K) *
-                  pvbsPartitionFn q K (S \ C) * pvbsPartitionFn q l C :=
-                Finset.sum_le_sum_of_subset_of_nonneg
-                  (fun C hC => by
-                    obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hC
-                    exact Finset.mem_powerset.mpr (Finset.insert_subset haS
-                      ((Finset.mem_powerset.mp hB).trans (Finset.erase_subset a S))))
-                  (fun _ _ _ => mul_nonneg (mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
-                    (pvbsPartitionFn_nonneg q K _)) (pvbsPartitionFn_nonneg q l _))
-      _ ≤ Ctot * r ^ (2 * l) * pvbsPartitionFn q M S := by
-          have hle : Cgt ≤ Ctot := by
-            dsimp [Ctot, pvbsMultiC3Const]
-            have : 0 ≤ (2 : ℝ) ^ n * Cgt := by positivity
-            have : 0 ≤ 34 * (n : ℝ) * Pq := by positivity
-            have : 0 ≤ (32 : ℝ) * ((2 : ℝ) ^ n * Cgt +
-                2 * (2 * (n : ℝ) ^ 2 * pvbsGapDenomSum q * Pq ^ 2)) ^ 2 := by positivity
-            have : 0 ≤ (16 : ℝ) * (2 * (n : ℝ) ^ 2 * pvbsGapDenomSum q * Pq ^ 2) ^ 2 := by
-              positivity
-            linarith
-          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hle (by positivity))
-            (pvbsPartitionFn_nonneg q M S)
+  · refine le_add_of_le_of_nonneg ?_ (mul_nonneg hC3 (hW _))
+    rw [mul_comm (W B)]
+    refine mul_le_mul_of_nonneg_right ?_ (hW B)
+    rw [div_le_iff₀ (hZpos _)]
+    exact (pvbsMulti_stepLt_bound hq0 hl haB hlt).trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (pvbsBoundaryScale_le_multiC3Const q) hR) (hZpos _).le)
+  · refine le_add_of_nonneg_of_le (mul_nonneg hC3 (hW _)) ?_
+    have hle : (‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B ≤
+        pvbsPartitionFn q (l + 1) (insert a B) := by
+      rw [pvbsPartitionFn_succ, Finset.sum_insert haB, Finset.erase_insert haB]
+      exact (le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ =>
+        mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q l _))).trans
+          (le_add_of_nonneg_left (pvbsPartitionFn_nonneg q l _))
+    have hst := pvbsMulti_stepGt_bound (K := K) hl (Finset.mem_sdiff.mpr ⟨haS, haB⟩) haB hgt
+    rw [← Finset.sdiff_insert] at hst
+    calc _ ≤ W B := mul_le_of_le_one_right (hW B) ((div_le_one (hZpos _)).mpr hle)
+      _ ≤ pvbsGapDenomSum q * pvbsBoundaryScale q * R * W (insert a B) := by
+          have := mul_le_mul_of_nonneg_left hst
+            (Finset.prod_nonneg fun j (_ : j ∈ B) => pow_nonneg (sq_nonneg ‖q j‖) K)
+          simp only [W, Finset.prod_insert haB]
+          linarith
+      _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+            (gapDenomSum_mul_boundaryScale_le_multiC3Const q) hR) (hW _)
 
 /-- General vector in the single-occupancy sector `S ⊆ Fin n` of the prefix ground space
 `G_M ⊗ ℂ^{n+1}` on `M + 1` sites. -/
@@ -684,11 +511,8 @@ theorem norm_sq_pvbsMultiSingleSectorVec {q : Fin n → ℂ} {η : Fin n → Fin
   have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ h0
   rw [← sq, ← sq, ← sq] at hpy
   have hn0 : ‖c₀ • pvbsMultiSnocVec (ψOpen q η M S) 0‖ ^ 2 = w none * ‖d none‖ ^ 2 := by
-    have h1 : ‖pvbsMultiSnocVec (ψOpen q η M S) 0‖ ^ 2 = pvbsPartitionFn q M S := by
-      have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (pvbsMultiSnocVec (ψOpen q η M S) 0)
-      rw [inner_pvbsMultiSnocVec, ite_eq_left rfl, inner_pvbsMultiOpenGroundState_self q hη] at h
-      exact Complex.ofReal_injective (by push_cast; exact h.symm)
-    rw [norm_smul, mul_pow, h1]; dsimp [w, d]; ring
+    rw [norm_smul, mul_pow, norm_pvbsMultiSnocVec, norm_sq_pvbsMultiOpenGroundState q hη]
+    dsimp [w, d]; ring
   have hnsum : ‖∑ a ∈ S, c a • pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ‖ ^ 2 =
       ∑ a ∈ S, w (some a) * ‖d (some a)‖ ^ 2 := by
     have horth : ∀ a ∈ S, ∀ b ∈ S, a ≠ b →
@@ -698,15 +522,10 @@ theorem norm_sq_pvbsMultiSingleSectorVec {q : Fin n → ℂ} {η : Fin n → Fin
         ite_eq_right (fun h => hab (Fin.succ_injective n h)), mul_zero, mul_zero]
     rw [norm_sq_sum_of_inner_eq_zero horth]
     refine Finset.sum_congr rfl fun a ha => ?_
-    have hna : ‖pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ‖ ^ 2 =
-        pvbsPartitionFn q M (S.erase a) := by
-      have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ)
-        (pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ)
-      rw [inner_pvbsMultiSnocVec, ite_eq_left rfl, inner_pvbsMultiOpenGroundState_self q hη] at h
-      exact Complex.ofReal_injective (by push_cast; exact h.symm)
     have hγsq : ‖pvbsSplitCoeff q η M (S.erase a) {a}‖ ^ 2 = (‖q a‖ ^ 2) ^ M := by
       simpa using norm_pvbsSplitCoeff hη M (S.erase a) {a}
-    rw [norm_smul, mul_pow, hna]; dsimp [w, d]
+    rw [norm_smul, mul_pow, norm_pvbsMultiSnocVec, norm_sq_pvbsMultiOpenGroundState q hη]
+    dsimp [w, d]
     rw [ite_eq_left ha, ite_eq_left ha, norm_div, div_pow, hγsq]
     have hqpos : 0 < (‖q a‖ ^ 2) ^ M := pow_pos (sq_pos_of_pos (norm_pos_iff.mpr (hq0 a))) M
     field_simp [hqpos.ne']

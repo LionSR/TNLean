@@ -24,7 +24,7 @@
     $C,c,\varepsilon>0$ and $p\ge0$ satisfying
     $\max\{0,\log(C/\varepsilon)\}+p+c\le cM$, one has
     $C\exp(-c(\ell-g))\le\varepsilon g^p$.
-    This is a supporting scalar estimate for the parameter choice
+    This is the parameter choice
     in~\cite[lines 1010--1024]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
@@ -89,11 +89,11 @@
 \begin{proof}
     \leanok
     \uses{thm:chain_polynomial_filter_parameters}
-    Apply the joint scalar parameter theorem with boundary constant $4$
-    and lower threshold $M_*$. Its simultaneous tail estimate applies with
+    Lemma~\ref{thm:chain_polynomial_filter_parameters} with boundary constant $4$
+    and lower threshold $M_*$ gives the estimates; its tail property applies with
     $C=C_*$, $c=1/8$, error $10^{-6}$ and power $1$ by the definition of
     $M_*$. The ceiling lower bound gives $\ell\ge21$ and $\mathcal D\ge2$.
-    This is the scalar choice used for the physical specialization of
+    This is the choice for
     \cite[Theorem t:ais, lines 1010--1024]{Arad2016RigorousRG}.
 \end{proof}
 
@@ -165,10 +165,8 @@
     The scalar tail estimate with coefficient $C_+$ gives
     $C_+e^{-(\ell_m-g')/8}\le10^{-6}g'$.
     Since $g-g'\le1$, the desired tail with coefficient $C_*$ is no larger.
-    The ceiling and logarithmic estimates are those of the joint scalar
-    choice. The separate integer identity follows from $\ell_m>0$.
-    This is a numerical refinement for the physical interval families;
-    it does not change the on-site Hilbert space.
+    The other estimates are those of
+    Lemma~\ref{thm:chain_polynomial_filter_parameters}.
 \end{proof}
 
 \begin{lemma}[A collar count with a larger numerical base]
@@ -180,13 +178,10 @@
     \begin{align}
         nq^{2d}\le((m\ell^2)^{22\ell})^2.
     \end{align}
-    Only the numerical bound uses $m$; the physical collar still has $q$
-    states per site.
+    The physical collar still has $q$ states per site.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:physical_dg_collar_budget}
-    First absorb the collar using the bound with base $q$.
-    Then increase this numerical base from $q$ to $m$ in its nonnegative
-    integer power.
+    Absorb the collar with base $q$, and then increase the base from $q$ to $m$.
 \end{proof}

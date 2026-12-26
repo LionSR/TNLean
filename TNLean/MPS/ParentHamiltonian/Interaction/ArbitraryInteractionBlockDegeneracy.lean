@@ -3,16 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-import TNLean.MPS.Tensor.Overlap
-import QICLean.Spectral.Gap.WeightedPositiveKernel
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceMapContinuity
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
 # Periodic MPS vectors in cyclic active-block coordinates
@@ -58,6 +55,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 11 (`2blocks.1`),
 lines 1407–1422 and its standing hypotheses at lines 1314–1330 of
 `Papers/quant-ph_0608197/MPSarchive.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -158,16 +157,14 @@ translates of a local matrix on the ring into annihilation of every virtual boun
 weighted block. Source: PGVWC07, Theorem 11, `2blocks.1`, proof lines 1418–1422; SPWC10,
 arXiv:0909.5347, Theorem 5 proof, lines 869–880. -/
 theorem weighted_boundary_eq_zero_of_toEuclideanLin_translationInvariant_term_eq_zero
-    (A : (j : Fin r) → MPTensor α (Fin (dim j))) (c : Fin r → ℂ)
+    [NeZero N] (A : (j : Fin r) → MPTensor α (Fin (dim j))) (c : Fin r → ℂ)
     (h : Matrix (Fin L → α) (Fin L → α) ℂ)
     (hLN : L ≤ N) (hSpan : WordTupleSpanTop A (N - L)) (i : Fin N)
-    (hzero : haveI : NeZero N := NeZero.of_pos i.pos;
-      Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i)
+    (hzero : Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i)
       (∑ j, c j • mpvState (A j) N) = 0) :
     ∀ j (X : Matrix (Fin (dim j)) (Fin (dim j)) ℂ),
       c j • Matrix.toEuclideanLin h ((WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm
         (groundSpaceMap (A j) L X)) = 0 := by
-  have : NeZero N := NeZero.of_pos i.pos
   classical
   let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) L hLN i
   let e := (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm
@@ -218,16 +215,13 @@ blocks kills each weighted summand, provided complementary words span the block 
 No parent-interaction or positivity assumption is used at this local step.
 Source: PGVWC07, Theorem 11, `2blocks.1`, proof lines 1418–1422. -/
 theorem toEuclideanLin_translationInvariant_term_smul_mpvState_eq_zero_of_wordTupleSpanTop
-    (A : (j : Fin r) → MPTensor α (Fin (dim j))) (c : Fin r → ℂ)
+    [NeZero N] (A : (j : Fin r) → MPTensor α (Fin (dim j))) (c : Fin r → ℂ)
     (h : Matrix (Fin L → α) (Fin L → α) ℂ)
     (hLN : L ≤ N) (hSpan : WordTupleSpanTop A (N - L)) (i : Fin N)
-    (hzero : haveI : NeZero N := NeZero.of_pos i.pos;
-      Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i)
+    (hzero : Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i)
       (∑ j, c j • mpvState (A j) N) = 0) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
     ∀ j, Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i)
       (c j • mpvState (A j) N) = 0 := by
-  have : NeZero N := NeZero.of_pos i.pos
   classical
   let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) L hLN i
   let e := (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm
@@ -276,7 +270,7 @@ theorem toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_of_word
     rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero]
     exact (ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff hpos).mp hzero i
   intro j
-  rw [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply]
   apply Finset.sum_eq_zero
   intro i _
   have hblock :=
@@ -297,6 +291,19 @@ namespace MPSTensor
 
 variable {d D : ℕ} {A : MPSTensor d D}
 
+/-- Two or more separated canonical blocks, each injective at length `L₀ > 0`, are simultaneously
+injective at every length `N ≥ 3(r-1)(L₀+1)`. Source: PGVWC07, Lemma 5 and Theorem 11, lines
+1328–1400. -/
+private theorem PGVWC07CanonicalFormData.wordTupleSpanTop_of_isNBlkInjective
+    (data : PGVWC07CanonicalFormData A) (hr : 2 ≤ data.r)
+    (hDistinct : BlocksNotGaugePhaseEquiv data.blocks) {L₀ N : ℕ} (hL₀ : 0 < L₀)
+    (hC1 : ∀ j, Kraus.IsNBlkInjective (data.blocks j) L₀)
+    (hN : 3 * (data.r - 1) * (L₀ + 1) ≤ N) : WordTupleSpanTop data.blocks N := by
+  have : ∀ j, NeZero (data.dim j) := fun j => ⟨(data.dim_pos j).ne'⟩
+  have : L₀ + 1 ≤ (data.r - 1) * (L₀ + 1) := Nat.le_mul_of_pos_left _ (by omega)
+  exact wordTupleSpanTop_of_ge_of_isNBlkInjective data.blocks hL₀ hC1 hDistinct
+    (max_le (by nlinarith) hN)
+
 /-- At the source volume bound, the Hamiltonian of the translates on the ring of any positive
 semidefinite local matrix annihilating the original canonical vector annihilates every block
 vector. The simultaneous span and all individual local annihilation equations are derived.
@@ -306,40 +313,19 @@ theorem PGVWC07CanonicalFormData.toEuclideanLin_hamiltonian_translationInvariant
     (data : PGVWC07CanonicalFormData A)
     (hr : 2 ≤ data.r)
     (hDistinct : BlocksNotGaugePhaseEquiv data.blocks)
-    {L₀ L N : ℕ} (hL₀ : 0 < L₀)
+    {L₀ L N : ℕ} [NeZero N] (hL₀ : 0 < L₀)
     (hC1 : ∀ j, Kraus.IsNBlkInjective (data.blocks j) L₀)
     (hN : 3 * (data.r - 1) * (L₀ + 1) + L ≤ N)
     (h : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ) (hh : h.PosSemidef)
-    (hzero : haveI : NeZero N := ⟨by
-      have := Nat.mul_pos (Nat.mul_pos three_pos (Nat.sub_pos_of_lt hr)) (Nat.add_one_pos L₀)
-      omega⟩;
-      Matrix.toEuclideanLin
+    (hzero : Matrix.toEuclideanLin
       (ManyBody.Interaction.translationInvariant N h).hamiltonian
         (mpvState A N) = 0) :
-    haveI : NeZero N := ⟨by
-      have := Nat.mul_pos (Nat.mul_pos three_pos (Nat.sub_pos_of_lt hr)) (Nat.add_one_pos L₀)
-      omega⟩;
     ∀ j, Matrix.toEuclideanLin
       (ManyBody.Interaction.translationInvariant N h).hamiltonian
         (mpvState (data.blocks j) N) = 0 := by
-  have : NeZero N := ⟨by
-    have := Nat.mul_pos (Nat.mul_pos three_pos (Nat.sub_pos_of_lt hr)) (Nat.add_one_pos L₀)
-    omega⟩
-  classical
-  have hpred : 1 ≤ data.r - 1 := by omega
-  have hL₀Bound : L₀ ≤ 3 * (data.r - 1) * (L₀ + 1) := by
-    have hm : L₀ + 1 ≤ (data.r - 1) * (L₀ + 1) := by
-      simpa only [one_mul] using Nat.mul_le_mul_right (L₀ + 1) hpred
-    linarith
   have hSpan : WordTupleSpanTop data.blocks (N - L) :=
-    data.wordTupleSpanTop_of_ge hL₀ hC1 hDistinct (by omega)
-  have hsum : mpvState A N =
-      ∑ j, (data.weight j : ℂ) ^ N • mpvState (data.blocks j) N := by
-    apply PiLp.ext
-    intro σ
-    simpa only [mpvState_apply, WithLp.ofLp_sum, Finset.sum_apply,
-      PiLp.smul_apply, smul_eq_mul] using data.mpv_eq_sum σ
-  rw [hsum] at hzero
+    data.wordTupleSpanTop_of_isNBlkInjective hr hDistinct hL₀ hC1 (by omega)
+  rw [mpvState_eq_sum_of_decomp A data.blocks _ data.mpv_eq_sum] at hzero
   exact toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_of_wordTupleSpanTop
     data.blocks (fun j => (data.weight j : ℂ) ^ N)
     (fun j => pow_ne_zero N (by exact_mod_cast (data.weight_pos j).ne'))
@@ -353,33 +339,18 @@ theorem PGVWC07CanonicalFormData.blockCount_le_finrank_ker_hamiltonian_translati
     (data : PGVWC07CanonicalFormData A)
     (hr : 2 ≤ data.r)
     (hDistinct : BlocksNotGaugePhaseEquiv data.blocks)
-    {L₀ L N : ℕ} (hL₀ : 0 < L₀)
+    {L₀ L N : ℕ} [NeZero N] (hL₀ : 0 < L₀)
     (hC1 : ∀ j, Kraus.IsNBlkInjective (data.blocks j) L₀)
     (hN : 3 * (data.r - 1) * (L₀ + 1) + L ≤ N)
     (h : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ) (hh : h.PosSemidef)
-    (hzero : haveI : NeZero N := ⟨by
-      have := Nat.mul_pos (Nat.mul_pos three_pos (Nat.sub_pos_of_lt hr)) (Nat.add_one_pos L₀)
-      omega⟩;
-      Matrix.toEuclideanLin
+    (hzero : Matrix.toEuclideanLin
       (ManyBody.Interaction.translationInvariant N h).hamiltonian
         (mpvState A N) = 0) :
-    haveI : NeZero N := ⟨by
-      have := Nat.mul_pos (Nat.mul_pos three_pos (Nat.sub_pos_of_lt hr)) (Nat.add_one_pos L₀)
-      omega⟩;
     data.r ≤ Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin
       (ManyBody.Interaction.translationInvariant N h).hamiltonian)) := by
-  have : NeZero N := ⟨by
-    have := Nat.mul_pos (Nat.mul_pos three_pos (Nat.sub_pos_of_lt hr)) (Nat.add_one_pos L₀)
-    omega⟩
   classical
-  let : ∀ j, NeZero (data.dim j) := fun j => ⟨(data.dim_pos j).ne'⟩
-  have hpred : 1 ≤ data.r - 1 := by omega
-  have hL₀Bound : L₀ ≤ 3 * (data.r - 1) * (L₀ + 1) := by
-    have hm : L₀ + 1 ≤ (data.r - 1) * (L₀ + 1) := by
-      simpa only [one_mul] using Nat.mul_le_mul_right (L₀ + 1) hpred
-    linarith
   have hSpan : WordTupleSpanTop data.blocks N :=
-    data.wordTupleSpanTop_of_ge hL₀ hC1 hDistinct (by omega)
+    data.wordTupleSpanTop_of_isNBlkInjective hr hDistinct hL₀ hC1 (by omega)
   have hIndependent := linearIndependent_mpvState_of_wordTupleSpanTop data.blocks hSpan
   have hblocks := data.toEuclideanLin_hamiltonian_translationInvariant_blocks_eq_zero
     hr hDistinct hL₀ hC1 hN h hh hzero

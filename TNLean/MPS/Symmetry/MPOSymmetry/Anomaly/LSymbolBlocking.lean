@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 
 /-!
 # Physical blocking invariance of MPO action L-symbols
@@ -24,6 +26,8 @@ by any positive block length `L` preserves:
 Source context: arXiv:2203.12563, Section 4; arXiv:2502.20257, line 3970.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open MPTensor MPOTensor MPOTensor.GroupFamily TNLean.Algebra ScalarCohomology
@@ -33,26 +37,6 @@ namespace TNLean.MPS.LSymbolBlocking
 
 section RawBlocking
 
-/-- Blocking an action tensor equals the action of the blocked operator on the blocked state. -/
-theorem actTensor_blockOp_block {α : Type*} [Fintype α] {D₁ D : ℕ}
-    (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D)) (L : ℕ) :
-    actTensor (T.blockOp L) (Kraus.block A L) = Kraus.block (actTensor T A) L := by
-  funext x
-  rw [actTensor_apply, Kraus.block_apply, evalWord_actTensor]
-  congr 1
-  refine Finset.sum_congr rfl fun y _ ↦ ?_
-  rw [MPOTensor.blockOp_apply_eq_evalWord, Kraus.block_apply]
-
-/-- Blocking a product of MPO tensors commutes with `mulTensor`. -/
-theorem mulTensor_blockOp {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
-    (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂)) (L : ℕ) :
-    mulTensor (M.blockOp L) (N.blockOp L) = (mulTensor M N).blockOp L := by
-  funext ⟨x, z⟩
-  rw [mulTensor_apply, MPOTensor.blockOp_apply_eq_evalWord, evalWord_mulTensor]
-  congr 1
-  refine Finset.sum_congr rfl fun y _ ↦ ?_
-  rw [MPOTensor.blockOp_apply_eq_evalWord, MPOTensor.blockOp_apply_eq_evalWord]
-
 /-- Positive physical blocking preserves `FixesMPV`. -/
 theorem fixesMPV_blockOp_block {α : Type*} [Fintype α] {D₁ D : ℕ}
     {T : MPTensor (α × α) (Fin D₁)} {A : MPTensor α (Fin D)}
@@ -61,7 +45,7 @@ theorem fixesMPV_blockOp_block {α : Type*} [Fintype α] {D₁ D : ℕ}
   intro N hN
   ext σ
   rw [congrFun (mpo_mulVec_mpv (T.blockOp L) (Kraus.block A L) N) σ,
-    actTensor_blockOp_block, MPSTensor.mpv_block_eq_mpv_blockConfig,
+    ← blockOp_actTensor, MPSTensor.mpv_block_eq_mpv_blockConfig,
     MPSTensor.mpv_block_eq_mpv_blockConfig,
     ← congrFun (mpo_mulVec_mpv T A (N * L)) (Kraus.blockConfigEquiv α N L σ),
     congrFun (hfix (N * L) (Nat.mul_pos hN hL)) (Kraus.blockConfigEquiv α N L σ)]
@@ -153,7 +137,7 @@ theorem isNormal_tensorBlockFin {d D : ℕ} {A : MPSTensor d D}
   exact hinj.block_reindexPhysical _
 
 /-- `FixesMPV` transfers to `groupFamilyBlockFin` and `tensorBlockFin`. -/
-theorem fixesMPV_blockFin {G : Type} [Group G] {d D : ℕ}
+theorem fixesMPV_blockFin {G : Type} {d D : ℕ}
     {F : GroupFamily G (Fin d)} {A : MPSTensor d D} {g : G}
     (hfix : FixesMPV (F.tensor g) A) {L : ℕ} (hL : 0 < L) :
     FixesMPV ((groupFamilyBlockFin F L).tensor g) (tensorBlockFin A L) := by
@@ -161,14 +145,14 @@ theorem fixesMPV_blockFin {G : Type} [Group G] {d D : ℕ}
   ext σ
   rw [congrFun (mpo_mulVec_mpv ((groupFamilyBlockFin F L).tensor g) (tensorBlockFin A L) N) σ]
   simp only [groupFamilyBlockFin, tensorBlockFin, actTensor_reindexPhysical_prodCongr,
-    actTensor_blockOp_block, MPTensor.mpv_reindexPhysical]
+    ← blockOp_actTensor, MPTensor.mpv_reindexPhysical]
   have h1 := congrFun (fixesMPV_blockOp_block hfix hL N hN) ((blockFinEquiv d L).symm ∘ σ)
   rw [congrFun (mpo_mulVec_mpv ((F.tensor g).blockOp L) (Kraus.block A L) N) _,
-    actTensor_blockOp_block] at h1
+    ← blockOp_actTensor] at h1
   exact h1
 
 /-- `ActionData` transfers across `blockFin` with identical boundary matrices. -/
-def actionDataBlockFin {G : Type} [Group G] {d D : ℕ}
+def actionDataBlockFin {G : Type} {d D : ℕ}
     {F : GroupFamily G (Fin d)} {A : MPSTensor d D} (ad : ActionData F A) (L : ℕ) :
     ActionData (groupFamilyBlockFin F L) (tensorBlockFin A L) where
   V := ad.V
@@ -181,7 +165,7 @@ def actionDataBlockFin {G : Type} [Group G] {d D : ℕ}
           ((F.tensor g).blockOp L))
         (Kraus.reindexPhysical (blockFinEquiv d L).symm (Kraus.block A L))) w * ad.W g =
       Kraus.evalWord (Kraus.reindexPhysical (blockFinEquiv d L).symm (Kraus.block A L)) w
-    rw [actTensor_reindexPhysical_prodCongr, actTensor_blockOp_block,
+    rw [actTensor_reindexPhysical_prodCongr, ← blockOp_actTensor,
       Kraus.evalWord_reindexPhysical, Kraus.evalWord_reindexPhysical, Kraus.evalWord_block,
       Kraus.evalWord_block]
     exact (ad.isReduction g).evalWord _
@@ -206,7 +190,7 @@ def fusionDataBlockFin {G : Type} [Group G] {d : ℕ}
         (Kraus.reindexPhysical
           (Equiv.prodCongr (blockFinEquiv d L).symm (blockFinEquiv d L).symm)
           ((F.tensor (g * h)).blockOp L)) w
-    rw [mulTensor_reindexPhysical_prodCongr, mulTensor_blockOp,
+    rw [mulTensor_reindexPhysical_prodCongr, ← MPOTensor.blockOp_mulTensor,
       Kraus.evalWord_reindexPhysical, Kraus.evalWord_reindexPhysical,
       MPTensor.blockOp_eq_reindexPhysical_block, MPTensor.blockOp_eq_reindexPhysical_block,
       Kraus.evalWord_reindexPhysical, Kraus.evalWord_reindexPhysical, Kraus.evalWord_block,
@@ -249,8 +233,8 @@ theorem lSymbol_actionDataBlockFin {G : Type} [Group G] {d D : ℕ}
               (Equiv.prodCongr (blockFinEquiv d L).symm (blockFinEquiv d L).symm)
               ((F.tensor h).blockOp L)))
           (Kraus.reindexPhysical (blockFinEquiv d L).symm (Kraus.block A L))) w = _
-      rw [mulTensor_reindexPhysical_prodCongr, mulTensor_blockOp,
-        actTensor_reindexPhysical_prodCongr, actTensor_blockOp_block,
+      rw [mulTensor_reindexPhysical_prodCongr, ← MPOTensor.blockOp_mulTensor,
+        actTensor_reindexPhysical_prodCongr, ← blockOp_actTensor,
         Kraus.evalWord_reindexPhysical, Kraus.evalWord_block]
     rw [hact, hfuse, hword]
     refine hN₀ _ ?_

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
+module
+
+public import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
 
 /-!
 # The general union-of-injective-regions lemma: the two-step inverse application
@@ -11,7 +13,7 @@ import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
 This file completes `TNLean.PEPS.Injectivity.Region.DisjointUnionSetup`: from the blue
 and complement fiber-collapse factorizations over a bare `ThreeBlockGeometry`, it
 re-derives the source's two-step inverse application of Lemma `injective_union`
-(arXiv:1804.04964, Section 3, lines 1324--1400 of
+(arXiv:1804.04964, Section 4, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`) and specializes it to the disjoint two-region
 union lemma `regionBlockedTensorInjective_union_disjoint`, the source-faithful
 statement assuming injectivity of the two unioned regions only.
@@ -19,10 +21,12 @@ statement assuming injectivity of the two unioned regions only.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Lemma
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Lemma
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -106,7 +110,7 @@ This is the structural identity isolating the host residual configuration from t
 blue and complement coupling data: a global configuration's host residual is determined
 by its blue and complement residuals.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.regionBoundaryLabel_host_eq_hostLabelFrom
     (q : VirtualConfig A) :
@@ -144,7 +148,7 @@ and applying the blue smul-factorization
 the complement-coupling combination of the blue blocked-region weights; the blue
 block's chosen left inverse then reads off the complement coupling row.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.complCoeff_combination_eq_zero
     (hblue : RegionBlockedTensorInjective (G := G) A g.blue)
@@ -156,80 +160,24 @@ theorem ThreeBlockGeometry.complCoeff_combination_eq_zero
     ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
         c bdry • g.threeBlockComplCoeff bdry σcompl bβ = 0 := by
   classical
-  -- The σblue-function obtained by `c`-combining the fused host weights.
-  set F : RegionPhysicalConfig (V := V) (d := d) g.blue → ℂ :=
-    fun σblue => ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-      c bdry • regionBlockedWeight (G := G) A (Finset.univ \ g.red) bdry
-        (g.complPhysical σblue σcompl) with hF
-  -- The host annihilation makes `F` vanish identically.
-  have hFzero : F = 0 := by
+  -- Scaled by the blue interior bond product, the vanishing host combination is the
+  -- complement-coupling combination of the blue blocked-region weights.
+  have hblue0 : regionBlockedTensorMap (G := G) A g.blue
+      (fun bβ' => ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
+        c bdry • g.threeBlockComplCoeff bdry σcompl bβ') = 0 := by
     funext σblue
-    rw [hF]
-    have := congrFun hc (g.complPhysical σblue σcompl)
-    simpa [Finset.sum_apply, Pi.smul_apply] using this
-  -- Scaling `F` by the blue interior bond product is the complement-coupling
-  -- combination of the blue blocked-region weights.
-  have hbluefac :
-      (regionInteriorBondProd (G := G) A g.blue : ℂ) • F =
-        regionBlockedTensorMap (G := G) A g.blue
-          (fun bβ' => ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-            c bdry • g.threeBlockComplCoeff bdry σcompl bβ') := by
-    rw [hF]
-    funext σblue
-    rw [Pi.smul_apply, regionBlockedTensorMap_apply]
-    -- Distribute the bond multiple through the `c`-combination and apply the blue
-    -- smul-factorization to each fused host weight.
-    rw [Finset.smul_sum]
-    rw [show (∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-          (regionInteriorBondProd (G := G) A g.blue : ℂ) •
-            c bdry • regionBlockedWeight (G := G) A (Finset.univ \ g.red) bdry
-              (g.complPhysical σblue σcompl)) =
-        ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-          c bdry • ((regionInteriorBondProd (G := G) A g.blue : ℂ) •
-            regionBlockedWeight (G := G) A (Finset.univ \ g.red) bdry
-              (g.complPhysical σblue σcompl)) from
-        Finset.sum_congr rfl (fun bdry _ => by rw [smul_comm])]
-    rw [show (∑ μ : RegionBoundaryConfig (G := G) A g.blue,
-          (fun bβ' => ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-            c bdry • g.threeBlockComplCoeff bdry σcompl bβ') μ •
-              regionBlockedWeight (G := G) A g.blue μ σblue) =
-        ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-          c bdry • ∑ bβ' : RegionBoundaryConfig (G := G) A g.blue,
-            g.threeBlockComplCoeff bdry σcompl bβ' •
-              regionBlockedWeight (G := G) A g.blue bβ' σblue from ?_]
-    · refine Finset.sum_congr rfl (fun bdry _ => ?_)
-      congr 1
-      rw [g.regionInteriorBondProd_smul_regionBlockedWeight_complPhysical_blue
-        bdry σblue σcompl]
-    · -- Beta-reduce, distribute the `bβ'`-sum out of each `c bdry` scalar, and swap
-      -- the `bdry`/`bβ'` summation order.
-      simp only []
-      rw [show (∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-            c bdry • ∑ bβ' : RegionBoundaryConfig (G := G) A g.blue,
-              g.threeBlockComplCoeff bdry σcompl bβ' •
-                regionBlockedWeight (G := G) A g.blue bβ' σblue) =
-          ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-            ∑ bβ' : RegionBoundaryConfig (G := G) A g.blue,
-              (c bdry * g.threeBlockComplCoeff bdry σcompl bβ') •
-                regionBlockedWeight (G := G) A g.blue bβ' σblue from
-        Finset.sum_congr rfl (fun bdry _ => by
-          rw [Finset.smul_sum]
-          exact Finset.sum_congr rfl (fun bβ' _ => by rw [smul_smul]))]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl (fun bβ' _ => ?_)
-      rw [Finset.sum_smul]
-      refine Finset.sum_congr rfl (fun bdry _ => ?_)
-      simp only [smul_eq_mul, mul_assoc]
-  -- The left side is zero, so the blue blocked map kills the complement coupling row;
-  -- injectivity of the blue block forces that row to vanish.
-  rw [hFzero, smul_zero] at hbluefac
-  have hrow := regionBlockedTensorMap_injective_of_injective (G := G) A g.blue
-    (hblue)
-    (a₁ := fun bβ' => ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-      c bdry • g.threeBlockComplCoeff bdry σcompl bβ')
-    (a₂ := 0) (by rw [← hbluefac, map_zero])
-  have := congrFun hrow bβ
-  simpa using this
+    have h := congrArg ((regionInteriorBondProd (G := G) A g.blue : ℂ) • ·)
+      (congrFun hc (g.complPhysical σblue σcompl))
+    simp only [Finset.sum_apply, Pi.smul_apply, Pi.zero_apply, smul_zero, Finset.smul_sum] at h
+    rw [regionBlockedTensorMap_apply, Pi.zero_apply, ← h]
+    simp only [Finset.sum_smul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun bdry _ => ?_
+    rw [smul_comm, g.regionInteriorBondProd_smul_regionBlockedWeight_complPhysical_blue
+      bdry σblue σcompl, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun bβ' _ => smul_assoc _ _ _
+  exact congrFun (regionBlockedTensorMap_injective_of_injective (G := G) A g.blue hblue
+    (hblue0.trans (map_zero _).symm)) bβ
 
 /-! ### The blue/red crossing multiplicity collapse of the complement coupling
 
@@ -402,111 +350,61 @@ theorem ThreeBlockGeometry.regionBlockedWeight_complement_eq_smul_constrained
           ∏ w : {w : V // w ∈ g.complement},
             A.component w.val (fun ie => q ie.val) (σcompl w) := by
   classical
-  -- `ζ` agrees with `q₀` on every red boundary edge whose far endpoint avoids the blue
-  -- block: those are complement boundary edges (`isComplBoundary`), pinned by `bc'`.
-  have hagree_compl : ∀ ζ : VirtualConfig A,
-      regionBoundaryLabel (G := G) A g.complement ζ = bc' →
-      ∀ eg : Edge G, ManyBody.IsRegionBoundaryEdge (G := G) g.complement eg → ζ eg = q₀ eg := by
+  -- Overwrite the red/blue crossing indices of `ζ` with those of `q₀`.
+  let proj : VirtualConfig A → VirtualConfig A :=
+    fun ζ eg => if g.IsBlueRedCrossingEdge A eg then q₀ eg else ζ eg
+  -- The result agrees with `q₀` on the crossing edges and on the complement boundary.
+  have hproj : ∀ ζ : VirtualConfig A, regionBoundaryLabel (G := G) A g.complement ζ = bc' →
+      ∀ eg : Edge G, (¬ g.IsBlueRedCrossingEdge A eg →
+        ManyBody.IsRegionBoundaryEdge (G := G) g.complement eg) → proj ζ eg = q₀ eg := by
     intro ζ hζ eg hg
-    have h1 := congrFun hζ ⟨eg, hg⟩
-    have h2 := congrFun hq0compl ⟨eg, hg⟩
-    rw [regionBoundaryLabel_apply] at h1 h2
-    rw [h1, h2]
-  -- Expand the complement weight and group its configurations by the projection.
-  rw [regionBlockedWeight]
-  set proj : VirtualConfig A → VirtualConfig A :=
-    fun ζ eg => if g.IsBlueRedCrossingEdge A eg then q₀ eg else ζ eg with hproj
-  set Sζ := Finset.univ.filter
-    (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A g.complement ζ = bc') with hSζ
-  set Sq := Finset.univ.filter
-    (fun q : VirtualConfig A =>
-      regionBoundaryLabel (G := G) A (Finset.univ \ g.red) q = bdry ∧
-        regionBoundaryLabel (G := G) A g.blue q = bβ ∧
-          regionBoundaryLabel (G := G) A g.complement q = bc') with hSq
-  -- The projection maps `Sζ` into `Sq`.
-  have hmaps : ∀ ζ ∈ Sζ, proj ζ ∈ Sq := by
+    by_cases hcross : g.IsBlueRedCrossingEdge A eg
+    · exact ite_eq_left hcross
+    · exact (ite_eq_right hcross).trans (congrFun (hζ.trans hq0compl.symm) ⟨eg, hg hcross⟩)
+  have hmaps : ∀ ζ ∈ Finset.univ.filter
+      (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A g.complement ζ = bc'),
+      proj ζ ∈ Finset.univ.filter (fun q : VirtualConfig A =>
+        regionBoundaryLabel (G := G) A (Finset.univ \ g.red) q = bdry ∧
+          regionBoundaryLabel (G := G) A g.blue q = bβ ∧
+            regionBoundaryLabel (G := G) A g.complement q = bc') := by
     intro ζ hζ
-    rw [hSζ, Finset.mem_filter] at hζ
-    rw [hSq, Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_, ?_, ?_⟩
-    · -- Host label.
-      funext f
-      rw [regionBoundaryLabel_apply, hproj]
-      simp only
-      by_cases hcross : g.IsBlueRedCrossingEdge A f.val
-      · rw [ite_eq_left hcross]; exact congrFun hq0host f
-      · rw [ite_eq_right hcross]
-        -- `f` is a host boundary edge, not crossing, so a complement boundary edge.
-        have hcompl := g.isComplBoundary_of_hostBoundary_not_crossing f.property hcross
-        rw [hagree_compl ζ hζ.2 f.val hcompl]
-        exact congrFun hq0host f
-    · -- Blue label.
-      funext f
-      rw [regionBoundaryLabel_apply, hproj]
-      simp only
-      by_cases hcross : g.IsBlueRedCrossingEdge A f.val
-      · rw [ite_eq_left hcross]; exact congrFun hq0blue f
-      · rw [ite_eq_right hcross]
-        -- A blue boundary edge that is not a crossing edge is a complement boundary edge:
-        -- its blue-side endpoint's neighbour lies in the complement, not red.
-        have hred : ¬ ManyBody.IsRegionBoundaryEdge (G := G) g.red f.val :=
-            fun hr => hcross ⟨hr, f.property⟩
-        have hcompl : ManyBody.IsRegionBoundaryEdge (G := G) g.complement f.val := by
-          have h2 := f.property
-          have := @Finset.disjoint_left.mp g.red_disjoint_blue
-          unfold ManyBody.IsRegionBoundaryEdge at h2 hred ⊢
-          grind [g.mem_complement_iff]
-        rw [hagree_compl ζ hζ.2 f.val hcompl]
-        exact congrFun hq0blue f
-    · -- Complement label unchanged.
-      funext f
-      rw [regionBoundaryLabel_apply, hproj]
-      simp only
-      by_cases hcross : g.IsBlueRedCrossingEdge A f.val
-      · exact absurd (ManyBody.isRegionBoundaryEdge_touches (G := G) g.complement f.property)
-          (g.not_isRegionIncidentEdge_complement_of_blueRedCrossing hcross)
-      · rw [ite_eq_right hcross]
-        have := congrFun hζ.2 f; rwa [regionBoundaryLabel_apply] at this
+    have hζ' := (Finset.mem_filter.mp hζ).2
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_, ?_⟩
+    · rw [← hq0host]
+      exact funext fun f => hproj ζ hζ' f.val fun hcross =>
+        g.isComplBoundary_of_hostBoundary_not_crossing f.property hcross
+    · rw [← hq0blue]
+      -- A blue boundary edge that is not a crossing edge is a complement boundary edge:
+      -- its blue-side endpoint's neighbour lies in the complement, not red.
+      refine funext fun f => hproj ζ hζ' f.val fun hcross => ?_
+      have hred : ¬ ManyBody.IsRegionBoundaryEdge (G := G) g.red f.val :=
+        fun hr => hcross ⟨hr, f.property⟩
+      have h2 := f.property
+      have := @Finset.disjoint_left.mp g.red_disjoint_blue
+      unfold ManyBody.IsRegionBoundaryEdge at h2 hred ⊢
+      grind [g.mem_complement_iff]
+    · rw [← hq0compl]
+      exact funext fun f => hproj ζ hζ' f.val fun _ => f.property
   -- Group the complement-labelled sum fiberwise over the projection.
-  rw [← Finset.sum_fiberwise_of_maps_to hmaps
-    (fun ζ => ∏ w : {w : V // w ∈ g.complement},
-      A.component w.val (fun ie => ζ ie.val) (σcompl w))]
-  rw [Finset.smul_sum]
-  refine Finset.sum_congr rfl (fun q hq => ?_)
-  rw [hSq, Finset.mem_filter] at hq
-  -- On the fiber over `q`, the complement product is constant `∏compl(q)`.
+  rw [regionBlockedWeight, ← Finset.sum_fiberwise_of_maps_to hmaps, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun q hq => ?_
+  obtain ⟨-, hqhost, -, hqcompl⟩ := Finset.mem_filter.mp hq
+  -- On the fiber over `q`, the complement product is the one of `q`.
   rw [Finset.sum_congr rfl (g := fun _ => ∏ w : {w : V // w ∈ g.complement},
-        A.component w.val (fun ie => q ie.val) (σcompl w))
-    (fun ζ hζ => by
-      rw [Finset.mem_filter] at hζ
-      rw [hSζ, Finset.mem_filter] at hζ
-      refine g.complProd_overwrite_blueRedCrossing_eq σcompl ζ q
-        (fun eg hg => ?_)
-      have := congrFun hζ.2 eg
-      rw [hproj] at this; simp only at this; rwa [ite_eq_right hg] at this)]
-  rw [Finset.sum_const]
-  -- `q` and `q₀` agree on the red/blue crossing edges, which are host boundary edges
-  -- where both carry the host label `bdry`.
+      A.component w.val (fun ie => q ie.val) (σcompl w)) fun ζ hζ =>
+        g.complProd_overwrite_blueRedCrossing_eq σcompl ζ q fun eg hg =>
+          (ite_eq_right hg).symm.trans (congrFun (Finset.mem_filter.mp hζ).2 eg),
+    Finset.sum_const, Finset.filter_filter]
+  -- `q` and `q₀` agree on the crossing edges, which are host boundary edges.
   have hqcross : ∀ eg : Edge G, g.IsBlueRedCrossingEdge A eg → q eg = q₀ eg := by
     intro eg hg
-    -- A crossing edge is a red boundary edge, hence a host boundary edge.
     have hhost : ManyBody.IsRegionBoundaryEdge (G := G) (Finset.univ \ g.red) eg := by
-      rcases hg.1 with ⟨h1red, h2notred⟩ | ⟨h1notred, h2red⟩
-      · exact Or.inr ⟨by rw [Finset.mem_sdiff]; push Not; exact fun _ => h1red,
-          by rw [Finset.mem_sdiff]; exact ⟨Finset.mem_univ _, h2notred⟩⟩
-      · exact Or.inl ⟨by rw [Finset.mem_sdiff]; exact ⟨Finset.mem_univ _, h1notred⟩,
-          by rw [Finset.mem_sdiff]; push Not; exact fun _ => h2red⟩
-    have h1 := congrFun hq.2.1 ⟨eg, hhost⟩
-    have h2 := congrFun hq0host ⟨eg, hhost⟩
-    rw [regionBoundaryLabel_apply] at h1 h2
-    rw [h1, ← h2]
-  -- The fiber cardinality is the red/blue crossing bond product.
-  rw [show (Finset.filter (fun ζ => proj ζ = q) Sζ) =
-        Finset.univ.filter (fun ζ : VirtualConfig A =>
-          regionBoundaryLabel (G := G) A g.complement ζ = bc' ∧
-            (fun eg => if g.IsBlueRedCrossingEdge A eg then q₀ eg else ζ eg) = q)
-      from by rw [hSζ, hproj, Finset.filter_filter],
-    g.blueRedCrossing_fiber_card bc' q₀ q hq.2.2.2 hqcross]
+      have := hg.1
+      unfold ManyBody.IsRegionBoundaryEdge at this ⊢
+      simp only [Finset.mem_sdiff, Finset.mem_univ, true_and]
+      tauto
+    exact congrFun (hqhost.trans hq0host.symm) ⟨eg, hhost⟩
+  exact congrArg (· • _) (g.blueRedCrossing_fiber_card bc' q₀ q hqcompl hqcross)
 
 open scoped Classical in
 /-- **The complement coupling collapse.** The red/blue crossing bond multiple of the
@@ -521,7 +419,7 @@ collapsing each group through the per-fiber identity
 combination of complement blocked-region weights with the prescribed indicator
 coefficients.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.blueRedCrossingBondProd_smul_threeBlockComplCoeff_eq
     (bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red))
@@ -591,7 +489,7 @@ open scoped Classical in
 host boundary configuration `bdry` is the host boundary label of some global virtual
 configuration: read `bdry` on the host boundary edges and an arbitrary index elsewhere.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.exists_regionBoundaryLabel_host_eq
     (bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red))
@@ -607,7 +505,7 @@ theorem ThreeBlockGeometry.exists_regionBoundaryLabel_host_eq
 /-! ### The union of the blue and complement blocks is injective
 
 Assembling the blue inversion, the complement coupling collapse, and the host boundary
-surjectivity into the source's `injective_union` for the load-bearing instance: the
+surjectivity into the source's `injective_union` for the instance used: the
 host block `univ \ red`, the union of the blue and complement blocks, is blocked-tensor
 injective. -/
 
@@ -626,7 +524,7 @@ boundary configuration realized by a global configuration, the host residual coe
 reconstructed from them to vanish. Surjectivity of the host boundary label
 (`exists_regionBoundaryLabel_host_eq`) makes every host residual realized, so `c = 0`.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.regionBlockedTensorInjective_union
     (hblue : RegionBlockedTensorInjective (G := G) A g.blue)
@@ -655,62 +553,16 @@ theorem ThreeBlockGeometry.regionBlockedTensorInjective_union
     intro bβ
     -- The complement-blocked map of the coupling row is the crossing multiple of the
     -- stripped coupling combination, which vanishes.
-    have hmap : regionBlockedTensorMap (G := G) A g.complement
-        (fun bc' => ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-          c bdry •
-            (if ∃ q : VirtualConfig A,
-                regionBoundaryLabel (G := G) A (Finset.univ \ g.red) q = bdry ∧
-                  regionBoundaryLabel (G := G) A g.blue q = bβ ∧
-                    regionBoundaryLabel (G := G) A g.complement q = bc'
-              then (1 : ℂ) else 0)) = 0 := by
-      funext σcompl
-      rw [regionBlockedTensorMap_apply, Pi.zero_apply]
-      -- Distribute each coefficient sum over the weight, then swap the summation order.
-      rw [Finset.sum_congr rfl (g := fun bc' =>
-            ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-              (c bdry •
-                  (if ∃ q : VirtualConfig A,
-                      regionBoundaryLabel (G := G) A (Finset.univ \ g.red) q = bdry ∧
-                        regionBoundaryLabel (G := G) A g.blue q = bβ ∧
-                          regionBoundaryLabel (G := G) A g.complement q = bc'
-                    then (1 : ℂ) else 0)) •
-                regionBlockedWeight (G := G) A g.complement bc' σcompl)
-          (fun bc' _ => Finset.sum_smul)]
-      rw [Finset.sum_comm]
-      rw [show (∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-            ∑ bc' : RegionBoundaryConfig (G := G) A g.complement,
-              (c bdry •
-                  (if ∃ q : VirtualConfig A,
-                      regionBoundaryLabel (G := G) A (Finset.univ \ g.red) q = bdry ∧
-                        regionBoundaryLabel (G := G) A g.blue q = bβ ∧
-                          regionBoundaryLabel (G := G) A g.complement q = bc'
-                    then (1 : ℂ) else 0)) •
-                regionBlockedWeight (G := G) A g.complement bc' σcompl) =
-          ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-            c bdry •
-              ((g.blueRedCrossingBondProd A : ℂ) •
-                g.threeBlockComplCoeff bdry σcompl bβ) from ?_]
-      · -- The `c`-combination of the crossing multiples of the coupling vanishes.
-        rw [Finset.sum_congr rfl (g := fun bdry =>
-              (g.blueRedCrossingBondProd A : ℂ) •
-                (c bdry • g.threeBlockComplCoeff bdry σcompl bβ))
-            (fun bdry _ => smul_comm _ _ _),
-          ← Finset.smul_sum, hstrip σcompl bβ, smul_zero]
-      · refine Finset.sum_congr rfl (fun bdry _ => ?_)
-        rw [g.blueRedCrossingBondProd_smul_threeBlockComplCoeff_eq bdry bβ σcompl,
-          Finset.smul_sum]
-        refine Finset.sum_congr rfl (fun bc' _ => ?_)
-        rw [smul_assoc]
-    have := regionBlockedTensorMap_injective_of_injective (G := G) A g.complement hcompl
-      (a₁ := fun bc' => ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-        c bdry •
-          (if ∃ q : VirtualConfig A,
-              regionBoundaryLabel (G := G) A (Finset.univ \ g.red) q = bdry ∧
-                regionBoundaryLabel (G := G) A g.blue q = bβ ∧
-                  regionBoundaryLabel (G := G) A g.complement q = bc'
-            then (1 : ℂ) else 0))
-      (a₂ := 0) (by rw [hmap, map_zero])
-    exact this
+    refine regionBlockedTensorMap_injective_of_injective (G := G) A g.complement hcompl ?_
+    rw [map_zero]
+    funext σcompl
+    rw [regionBlockedTensorMap_apply, Pi.zero_apply]
+    simp only [Finset.sum_smul, smul_assoc]
+    rw [Finset.sum_comm]
+    simp only [← Finset.smul_sum]
+    rw [Finset.sum_congr rfl fun bdry _ => (congrArg (c bdry • ·)
+        (g.blueRedCrossingBondProd_smul_threeBlockComplCoeff_eq bdry bβ σcompl)).symm.trans
+          (smul_comm _ _ _), ← Finset.smul_sum, hstrip σcompl bβ, smul_zero]
   -- Extract `c` at every host residual realized by a global configuration.
   intro bdry
   obtain ⟨q, hq⟩ := g.exists_regionBoundaryLabel_host_eq bdry hpos
@@ -723,18 +575,11 @@ theorem ThreeBlockGeometry.regionBlockedTensorInjective_union
   · rw [ite_eq_left ⟨q, rfl, rfl, rfl⟩, smul_eq_mul, mul_one] at hq0
     rw [← hq]; exact hq0
   · intro bdry' _ hne
-    -- Any global configuration realizing the blue and complement labels of `q` has host
-    -- residual `host q`, so the indicator at `bdry' ≠ host q` is zero.
-    rw [ite_eq_right ?_, smul_zero]
+    -- The blue and complement labels determine the host residual.
+    refine (congrArg _ (ite_eq_right ?_)).trans (smul_zero _)
     rintro ⟨q', hh', hb', hc'⟩
-    apply hne
-    have e1 := g.regionBoundaryLabel_host_eq_hostLabelFrom q'
-    have e2 := g.regionBoundaryLabel_host_eq_hostLabelFrom q
-    rw [hh', hb', hc'] at e1
-    rw [e2]
-    -- `host q' = hostLabelFrom (blue q) (compl q) = host q`, and `host q' = bdry'`.
-    rw [← e1] at e2
-    rw [← e1]
+    exact hne (by rw [← hh', g.regionBoundaryLabel_host_eq_hostLabelFrom q', hb', hc',
+      ← g.regionBoundaryLabel_host_eq_hostLabelFrom q])
   · intro h; exact absurd (Finset.mem_univ _) h
 
 /-- **Every block has an injective complement.** When all three blocks of the
@@ -743,7 +588,7 @@ the other two, is blocked-tensor injective. This applies
 `regionBlockedTensorInjective_union` to the geometry and to its two cyclic
 rotations.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.regionBlockedTensorInjective_compl
     (hred : RegionBlockedTensorInjective (G := G) A g.red)
@@ -767,7 +612,7 @@ disjoint regions, with neither the red block's injectivity nor a distinguished e
 /-- The three-block geometry of two disjoint regions `S`, `T`: the blue block is `S`,
 the complement block is `T`, and the red block is the set complement of their union.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def twoRegionGeometry (S T : Finset V) (hST : Disjoint S T) : ThreeBlockGeometry V where
   red := Finset.univ \ (S ∪ T)
@@ -814,7 +659,7 @@ source-faithful statement of Lemma `injective_union`: it assumes injectivity of 
 two unioned regions only, with no injectivity hypothesis on the complement and no
 distinguished edge.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedTensorInjective_union_disjoint
     {S T : Finset V} (hST : Disjoint S T)
@@ -826,35 +671,6 @@ theorem regionBlockedTensorInjective_union_disjoint
     (A := A) (by rw [twoRegionGeometry_blue]; exact hS)
     (by rw [twoRegionGeometry_complement]; exact hT) hpos
   rwa [twoRegionGeometry_univ_sdiff_red] at h
-
-/-- **The finite disjoint union of injective regions is injective.** For a nonempty
-finite family of pairwise-disjoint regions whose blocked tensors are each injective,
-and with every virtual bond dimension positive, the blocked tensor of their union is
-injective. This is the finite iteration of the disjoint union lemma, the disjoint
-analogue used when a region is presented as a union of disjoint injective blocks.
-
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union` and the examples
-following it, lines 1322--1430 of `Papers/1804.04964/paper_normal.tex`. -/
-theorem regionBlockedTensorInjective_biUnion_disjoint {ι : Type*}
-    {s : Finset ι} (hs : s.Nonempty) (R : ι → Finset V)
-    (hdisj : (s : Set ι).Pairwise (fun i j => Disjoint (R i) (R j)))
-    (hR : ∀ i ∈ s, RegionBlockedTensorInjective (G := G) A (R i))
-    (hpos : ∀ eg : Edge G, 0 < A.bondDim eg) :
-    RegionBlockedTensorInjective (G := G) A (s.biUnion R) := by
-  classical
-  induction hs using Finset.Nonempty.cons_induction with
-  | singleton i => simpa using hR i (by simp)
-  | cons i t hi ht ih =>
-      rw [Finset.cons_eq_insert, Finset.biUnion_insert]
-      have hdisj_it : Disjoint (R i) (t.biUnion R) := by
-        rw [Finset.disjoint_biUnion_right]
-        intro j hj
-        exact hdisj (by simp) (by simp [hj])
-          (by rintro rfl; exact hi hj)
-      refine regionBlockedTensorInjective_union_disjoint hdisj_it
-        (hR i (by simp)) (ih ?_ ?_) hpos
-      · exact hdisj.mono (by simp [Set.subset_insert])
-      · exact fun j hj => hR j (by simp [hj])
 
 end PEPS
 end TNLean

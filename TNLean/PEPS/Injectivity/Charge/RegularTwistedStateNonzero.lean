@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
@@ -29,6 +32,8 @@ Arbitrary inserted group elements are allowed algebraically. No assertion of
 parent-Hamiltonian ground-state membership is made; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -120,10 +125,8 @@ theorem stateCoeff_regularTwistedSite_ne_zero_of_isGInjective
   rw [openRegionWeight_univ_apply, hz]
   rfl
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
   [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 /-- Every actual native regular G-isometric torus state with inserted bond
 operators is nonzero. This includes all four plaquette flux-string attachment sides.
 Source: auxiliary nonvanishing for SCP10, Theorem 6.15, lines 2217–2267. -/

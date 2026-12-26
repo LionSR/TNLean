@@ -1,10 +1,18 @@
 \section{Prescribed middle factors of polynomial coefficients}
 
-The algebraic statements in this section describe the ordered
-products used in \cite[Proposition~5.7]{Arad2016RigorousRG}.
-The middle operators are specified before the coefficients on the exterior
-factor. All products retain their order.
+The ordered products used in \cite[Proposition~5.7]{Arad2016RigorousRG}, with
+the middle operators specified before the coefficients on the exterior
+factor.
 An interval $\{0,\ldots,h-1\}$ is empty when $h=0$.
+
+\begin{tntensors}
+    \tndeclare{M}{gate, gray, wide=2}
+    \tndeclare{L}{gate, blue, right}
+    \tndeclare{C}{gate, orange, left}
+    \tndeclare{A^{g_0},A^{g_1},A^{g_2},D^{g_0},D^{g_1},D^{g_2}}{matrix, gray}
+    \tndeclare{U_s,U}{matrix, blue}
+    \tndeclare{V_t,V}{matrix, orange}
+\end{tntensors}
 
 For a matrix $M$ indexed by a product $m\times n$, use the right operator
 blocks and left coefficient slices
@@ -23,11 +31,14 @@ and the left slices by $m$.
     Let $\mathcal I$ be finite, let $m,n$ be arbitrary sets, and let
     $C_\alpha$ be complex matrices indexed by $n$. Suppose that
     $M^{\mathrm R}_{ab}\in\spn_{\C}\{C_\alpha:\alpha\in\mathcal I\}$ for every $a,b\in m$.
-    There are matrices $L_\alpha$ indexed by $m$ such that
-    \begin{align}
-        M=\sum_{\alpha\in\mathcal I}L_\alpha\otimes C_\alpha.
-        \label{eq:two_marker_prescribed_span}
-    \end{align}
+    There are matrices $L_\alpha$ indexed by $m$ such that, with $\alpha$ on the bond,
+    \begin{tnmath}
+        \begin{equation}
+            \tn[up={a,x}, down={b,y}]{ M & } = \tn[up={a,x}, down={b,y}]{ L & C },
+            \qquad M=\sum_{\alpha\in\mathcal I}L_\alpha\otimes C_\alpha .
+            \label{eq:two_marker_prescribed_span}
+        \end{equation}
+    \end{tnmath}
     For the opposite orientation, let $C_\alpha\in\C^{m\times m}$ for
     $\alpha\in\mathcal I$. If
     $M^{\mathrm L}_{xy}\in\spn_{\C}\{C_\alpha:\alpha\in\mathcal I\}$
@@ -74,7 +85,10 @@ and the left slices by $m$.
         \label{eq:two_marker_middle_product}
     \end{align}
     The product over $h$ is in increasing order; an empty product is the
-    identity.
+    identity. For matrices, $i=j=1$ and the word $w=(\operatorname{inl}s,\operatorname{inr}t)$,
+    \begin{tnmath}
+        \[ \Phi_{w,g}(A,U,V) = \tn{ A^{g_0} & U_s & A^{g_1} & V_t & A^{g_2} } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Two distinguished frequencies]
@@ -88,93 +102,10 @@ and the left slices by $m$.
         \label{eq:two_marker_coefficient}
     \end{align}
     The variable $x$ counts $U$ and $y$ counts $V$; the coefficients $D,U,V$
-    need not commute.
+    need not commute. For matrices and $i=j=1$, the sum running over $g_0+g_1+g_2=r-2$,
+    \begin{tnmath}
+        \[ C_{r,1,1} = \sum_{g}\Bigl( \tn{ D^{g_0} & U & D^{g_1} & V & D^{g_2} }
+            + \tn{ D^{g_0} & V & D^{g_1} & U & D^{g_2} } \Bigr) . \]
+    \end{tnmath}
 \end{definition}
 
-\begin{lemma}[Operator blocks of sums and tensor products]
-    \label{thm:two_marker_block_identities}
-    \lean{Matrix.operatorBlock_sum,Matrix.operatorBlock_kronecker_eq_smul}
-    \leanok
-    For a finite family of matrices $M_\alpha$ indexed by $m\times n$, and
-    matrices $E$ and $W$ indexed by $m$ and $n$, respectively,
-    \begin{align}
-        \left(\sum_\alpha M_\alpha\right)^{\mathrm R}_{ab}
-                                      & =\sum_\alpha(M_\alpha)^{\mathrm R}_{ab},\notag \\
-        (E\otimes W)^{\mathrm R}_{ab} & =E_{ab}W.
-        \label{eq:two_marker_block_identities}
-    \end{align}
-    No finiteness assumption on $m$ or $n$ is required.
-\end{lemma}
-\begin{proof}\leanok
-    Both identities follow by comparing the entry indexed by $x,y\in n$.
-\end{proof}
-
-\begin{lemma}[A common prescribed middle family through a degree bound]
-    \label{thm:two_marker_common_middle}
-    \lean{Matrix.exists_sum_twoMarkerCoefficient_decomposition}
-    \leanok
-    \uses{def:two_marker_middle_index,def:two_marker_middle_product,def:two_marker_coefficient}
-    Let $m,n$ be finite sets. Choose complex matrices $E,E_s^U,E_t^V$ indexed
-    by $m$ and $A,U_s^M,V_t^M$ indexed by $n$, with $0\le s<u$ and $0\le t<v$.
-    Put
-    \begin{align}
-        D & =E\otimes I+I\otimes A,\notag              \\
-        U & =\sum_{s=0}^{u-1}E_s^U\otimes U_s^M,\notag \\
-        V & =\sum_{t=0}^{v-1}E_t^V\otimes V_t^M.
-        \label{eq:two_marker_split_letters}
-    \end{align}
-    For all nonnegative integers $k,i,j$ and all complex numbers
-    $c_0,\ldots,c_k$, there are matrices $B_{w,g}$ indexed by $m$ such that
-    \begin{align}
-        \sum_{r=0}^k c_r C_{r,i,j}(D,U,V)
-        =\sum_{(w,g)\in\mathcal I_{k,i,j}^{u,v}}
-        B_{w,g}\otimes\Phi_{w,g}(A,U^M,V^M).
-        \label{eq:two_marker_common_middle}
-    \end{align}
-    The displayed middle family depends only on $A,U^M,V^M,k,i,j$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:two_marker_prescribed_span,thm:two_marker_block_identities,def:two_marker_middle_index,def:two_marker_middle_product,def:two_marker_coefficient}
-    Induction on $r$ shows that every right operator block of
-    $C_{r,i,j}(D,U,V)$ belongs to the span of the products indexed by
-    $\mathcal I_{r,i,j}^{u,v}$. At degree zero, the coefficient is $I$ for
-    $i=j=0$ and zero otherwise. The positive-frequency recurrence is
-    \begin{align}
-        C_{r+1,i+1,j+1}
-        =C_{r,i+1,j+1}D+C_{r,i+1,j}V+C_{r,i,j+1}U.
-        \label{eq:two_marker_right_recurrence}
-    \end{align}
-    When one frequency vanishes, the corresponding last-letter term is absent.
-    Right multiplication by $E\otimes I$ preserves a middle word and enlarges
-    its degree bound. Right multiplication by $I\otimes A$ increases its final
-    ordinary run. The $U$ and $V$ terms append the corresponding crossing
-    letter, retaining the order in (\ref{eq:two_marker_middle_product}).
-    Lemma~\ref{thm:two_marker_prescribed_span} and
-    (\ref{eq:two_marker_block_identities}) justify these span operations.
-
-    If $r\le k$, the same crossing letters and run lengths define an element
-    of $\mathcal I_{k,i,j}^{u,v}$ with the same ordered product. Thus all the
-    right operator blocks in the left side of
-    (\ref{eq:two_marker_common_middle}) belong to the span of the one displayed
-    middle family. Apply Lemma~\ref{thm:two_marker_prescribed_span} once more
-    to obtain the matrices $B_{w,g}$.
-\end{proof}
-
-\begin{lemma}[Number of prescribed middle factors]
-    \label{thm:two_marker_middle_cardinality}
-    \lean{WordMultiplicity.card_twoMarkerMiddleIndex_square_le}
-    \leanok
-    \uses{def:two_marker_middle_index}
-    For all nonnegative integers $r,i,j,q$,
-    \begin{align}
-        |\mathcal I_{r,i,j}^{q^2,q^2}|
-        \le 2^{i+j}q^{2(i+j)}(r+1)^{i+j+1}.
-        \label{eq:two_marker_middle_cardinality}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:two_marker_middle_index}
-    There are at most $(2q^2)^{i+j}$ choices for the decorated word and
-    $(r+1)^{i+j+1}$ choices for its run lengths. Discarding the frequency and
-    total-length restrictions gives their product as an upper bound.
-\end{proof}

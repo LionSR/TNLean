@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.SymmetryParity
+module
+
+public import QICLean.Algebra.Cohomology.SymmetryParity
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Algebra.Word.OrderedProduct
 import TNLean.MPS.Tensor.Words.CyclicTrace
+import Mathlib.Algebra.Algebra.Rat
 
 /-!
 # Mixed on-site, time-reversal and reflection actions
@@ -18,6 +22,8 @@ whereas the virtual matrices compose at the sum of the two parities.
 Source: arXiv:2011.12127, Section III.A, `Papers/2011.12127/TN-Review-main.tex`
 lines 1120–1130 and 1147–1157.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -33,8 +39,8 @@ The associated ordered contraction reverses sites when the reflection parity
 is odd, by `SymmetryParity.symmetryLetter_list_prod`.
 Algebraic form of the physical tensor action in arXiv:2011.12127,
 `Papers/2011.12127/TN-Review-main.tex`, lines 1088–1090 and 1116–1120. -/
-noncomputable def mixedTensorAction (A : MPSTensor d D)
-    (U : Matrix (Fin d) (Fin d) ℂ) (t r : SymmetryParity) : MPSTensor d D :=
+noncomputable def mixedTensorAction {α : Type*} [Fintype α] (A : MPTensor α (Fin D))
+    (U : Matrix α α ℂ) (t r : SymmetryParity) : MPTensor α (Fin D) :=
   fun i => ∑ j, U i j • symmetryLetter t r (A j)
 
 /-- Physical coefficients compose with the time-reversal conjugation, while
@@ -122,8 +128,8 @@ This predicate asserts only the displayed equality; it does not require the
 supplied matrices to be unitary.
 Algebraic symmetry relation from arXiv:2011.12127,
 `Papers/2011.12127/TN-Review-main.tex`, lines 1119–1120 and 1145. -/
-def IsMixedSymmetric {G : Type*} (A : MPSTensor d D)
-    (t r : G → SymmetryParity) (U : G → Matrix (Fin d) (Fin d) ℂ)
+def IsMixedSymmetric {α : Type*} [Fintype α] {G : Type*} (A : MPTensor α (Fin D))
+    (t r : G → SymmetryParity) (U : G → Matrix α α ℂ)
     (φ : G → ℂ) (X : G → Matrix (Fin D) (Fin D) ℂ) : Prop :=
   ∀ g i, mixedTensorAction A (U g) (t g) (r g) i = φ g • ((X g)ᴴ * A i * X g)
 
