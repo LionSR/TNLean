@@ -235,7 +235,7 @@
     \lean{MPSTensor.parentRingInteraction_term_zero_one_eq_zero_of_mem_map_groundSpace_succ}
     \lean{MPSTensor.parentRingInteraction_term_zero_one_eq_zero_iff_mem_map_groundSpace_succ}
     \leanok
-    \uses{thm:ground_space_intersection,lem:local_term_es_kernel_restrictions,lem:mem_ground_space_es}
+    \uses{thm:ground_space_intersection,lem:local_term_es_kernel_restrictions,def:ground_space_es}
     If $A$ is injective and $L\ge2$, then on an $(L+1)$-site chain the kernels
     of the two adjacent Hilbert-space $L$-site local terms have common kernel
     equal to the Hilbert-space $(L+1)$-site MPS ground space:
@@ -247,7 +247,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:ground_space_intersection,lem:local_term_es_kernel_restrictions,lem:mem_ground_space_es}
+    \uses{thm:ground_space_intersection,lem:local_term_es_kernel_restrictions,def:ground_space_es}
     By Lemma~\ref{lem:local_term_es_kernel_restrictions} these are the left and right $L$-site ground
     conditions; apply Lemma~\ref{thm:ground_space_intersection}.
 \end{proof}

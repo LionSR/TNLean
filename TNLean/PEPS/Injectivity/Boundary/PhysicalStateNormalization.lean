@@ -121,6 +121,31 @@ theorem LinearIsometry.coherent_physicalStateProduct
     exact and_iff_right hr.ne'
   simpa only [norm_ne_zero_iff] using hiff
 
+omit [Fintype ι] [Fintype κ] in
+/-- If a unitary sends each `x p` to `r` times `y p` with one `r > 0`, then for every coherent
+sum it acts in the same way, its inverse divides by `r`, and it matches the normalized
+vectors. -/
+theorem LinearIsometryEquiv.coherent_sum_smul
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+    (U : E ≃ₗᵢ[ℂ] F) {x : S → E} {y : S → F} {r : ℝ} (hr : 0 < r)
+    (h : ∀ p, U (x p) = (r : ℂ) • y p) (c : S → ℂ) :
+    U (∑ p, c p • x p) = (r : ℂ) • ∑ p, c p • y p ∧
+      U.symm (∑ p, c p • y p) = (r : ℂ)⁻¹ • ∑ p, c p • x p ∧
+      U ((‖∑ p, c p • x p‖ : ℂ)⁻¹ • ∑ p, c p • x p) =
+        (‖∑ p, c p • y p‖ : ℂ)⁻¹ • ∑ p, c p • y p := by
+  have hr' : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
+  have hU : U (∑ p, c p • x p) = (r : ℂ) • ∑ p, c p • y p := by
+    rw [map_sum, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun p _ ↦ by rw [map_smul, h p, smul_comm]
+  have hn : ‖∑ p, c p • x p‖ = r * ‖∑ p, c p • y p‖ := by
+    rw [← U.norm_map, hU, norm_smul, Complex.norm_real, Real.norm_of_nonneg hr.le]
+  refine ⟨hU, U.injective ?_, ?_⟩
+  · rw [LinearIsometryEquiv.apply_symm_apply, map_smul, hU, smul_smul, inv_mul_cancel₀ hr',
+      one_smul]
+  · rw [map_smul, hU, hn, smul_smul, Complex.ofReal_mul, mul_inv, mul_right_comm,
+      inv_mul_cancel₀ hr', one_mul]
+
 end TNLean.PEPS
 end
 

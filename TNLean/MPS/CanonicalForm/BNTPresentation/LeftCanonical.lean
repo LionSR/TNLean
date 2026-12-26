@@ -38,8 +38,7 @@ line 246) is imposed.
 
 ## Main results
 
-* `isPrimitive_and_isNormal_of_irreducible_leftCanonical_selfOverlap_tendsto_one`,
-  `isNormal_of_irreducible_leftCanonical_selfOverlap_tendsto_one`: normalized
+* `isPrimitive_and_isNormal_of_irreducible_leftCanonical_selfOverlap_tendsto_one`: normalized
   self-overlap implies primitivity and normality.
 * `IsLeftCanonicalBNTPresentation`: a presentation of `P.toTensor` by `P` with
   left-canonical basis tensors.
@@ -99,20 +98,6 @@ theorem isPrimitive_and_isNormal_of_irreducible_leftCanonical_selfOverlap_tendst
       (hSelf.comp (tendsto_id.const_mul_atTop' hm))
   have hPrim := ((IsPeriodic.one_iff_primitive A).1 (hmOne ▸ hPeriodic)).2.2
   exact ⟨hPrim, isNormal_of_tp_primitive_irreducible A hLeft hPrim hIrr⟩
-
-/-- An irreducible left-canonical tensor whose self-overlap converges to one is
-normal.
-
-Source context: arXiv:2011.12127, lines 1815--1837; arXiv:1708.00029,
-Appendix A; Wolf Theorem 6.6. -/
-theorem isNormal_of_irreducible_leftCanonical_selfOverlap_tendsto_one
-    [NeZero D] (A : MPTensor α (Fin D))
-    (hIrr : Kraus.IsIrreducibleFamily A)
-    (hLeft : IsLeftCanonical A)
-    (hSelf : Tendsto (fun N : ℕ ↦ mpvOverlap (α := α) A A N) atTop (nhds 1)) :
-    Kraus.IsNormal A :=
-  (isPrimitive_and_isNormal_of_irreducible_leftCanonical_selfOverlap_tendsto_one
-    A hIrr hLeft hSelf).2
 
 end NormalizedSelfOverlap
 

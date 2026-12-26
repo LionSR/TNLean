@@ -88,9 +88,7 @@ theorem continuous_map_groundSpace_starProjection_family
   classical
   have hT := continuous_groundSpaceMapES_family A hA L
   have hTinj (x : X) : Function.Injective (groundSpaceMapES (A x) L) :=
-    (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm.injective.comp
-      ((groundSpaceMap_injective_of_isNBlkInjective (hInj x)).comp
-        (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm.injective)
+    groundSpaceMapES_injective_of_isNBlkInjective (hInj x)
   have hproj := ContinuousLinearMap.continuous_injectiveRangeProjector
     (fun x => groundSpaceMapES (A x) L) hT hTinj
   have heq :

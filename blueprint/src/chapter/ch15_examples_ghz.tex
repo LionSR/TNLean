@@ -171,28 +171,17 @@ The rest of this section is about two levels.
 \end{definition}
 
 \begin{lemma}[GHZ transfer map is idempotent]\label{thm:ghz_transfer_idempotent}
-    \lean{MPSTensor.ghz_transferMap_idempotent}
+    \lean{MPSTensor.ghz_transferMap_idempotent,
+        MPSTensor.ghz_isTransferIdempotent}
     \leanok
-    \uses{def:ghz_tensor,def:transfer_map}
-    The transfer map of the GHZ tensor satisfies $\E_A^2 = \E_A$.
+    \uses{def:ghz_tensor,def:transfer_map,def:mps_transfer_idempotence}
+    The transfer map of the GHZ tensor satisfies $\E_A^2 = \E_A$. Hence the
+    GHZ tensor is a renormalization fixed point.
 \end{lemma}
 
 \begin{proof}
     \leanok
     It extracts the diagonal, $\E_A(X)_{ij} = \delta_{ij} X_{ij}$.
-\end{proof}
-
-\begin{lemma}[GHZ tensor is a renormalization fixed point]\label{thm:ghz_is_rfp}
-    \lean{MPSTensor.ghz_isTransferIdempotent}
-    \leanok
-    \uses{def:ghz_tensor,def:mps_transfer_idempotence,thm:ghz_transfer_idempotent}
-    The GHZ tensor is a renormalization fixed point.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:ghz_transfer_idempotent}
-    The condition is $\E_A^2=\E_A$, Lemma~\ref{thm:ghz_transfer_idempotent}.
 \end{proof}
 
 \begin{lemma}[GHZ tensor is not injective]\label{thm:ghz_not_injective}
@@ -280,15 +269,15 @@ The rest of this section is about two levels.
 \begin{lemma}[GHZ virtual-insertion distance independence]\label{thm:ghz_zcl}
     \lean{MPSTensor.ghz_isVirtualCID}
     \leanok
-    \uses{def:is_cid,thm:ghz_is_rfp,thm:isTransferIdempotent_isVirtualCID}
+    \uses{def:is_cid,thm:ghz_transfer_idempotent,thm:isTransferIdempotent_isVirtualCID}
     The GHZ tensor satisfies virtual-insertion correlator independence of
     distance. The AKLT state has the correlation length $1/\log 3$ (Lemma~\ref{thm:aklt_correlation_length}).
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:isTransferIdempotent_isVirtualCID,thm:ghz_is_rfp}
-    The transfer map is idempotent (Lemma~\ref{thm:ghz_is_rfp}), and this suffices
+    \uses{thm:isTransferIdempotent_isVirtualCID,thm:ghz_transfer_idempotent}
+    The transfer map is idempotent (Lemma~\ref{thm:ghz_transfer_idempotent}), and this suffices
     (Lemma~\ref{thm:isTransferIdempotent_isVirtualCID}).
 \end{proof}
 

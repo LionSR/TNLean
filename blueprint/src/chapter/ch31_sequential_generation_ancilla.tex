@@ -585,8 +585,11 @@ Section~\ref{sec:seqanc_cut_ranks}
 \begin{proof}
     \leanok
     \uses{thm:seqanc_left_canonical,thm:seqanc_bond_pow}
-    Lemma~\ref{thm:seqanc_bond_pow} applies to the chain of
-    Lemma~\ref{thm:seqanc_left_canonical}.
+    The chain $A'$ of Lemma~\ref{thm:seqanc_left_canonical} satisfies
+    $D'_k\le D_k$ for every $k$ and $\sum_i(A'^i_p)^\dagger A'^i_p=\Id$ for every
+    site $p<n$. The second property is the hypothesis of
+    Lemma~\ref{thm:seqanc_bond_pow}, which gives $D'_k\le d^k$. Finally,
+    $D_k\le D$.
 \end{proof}
 
 \begin{definition}[Reversed open chain]
@@ -1088,8 +1091,12 @@ representation~\cite{Schoen2005Sequential}.
 \begin{proof}
     \leanok
     \uses{thm:seqanc_generated_cut_rank}
-    By Lemma~\ref{thm:seqanc_generated_cut_rank} the dimensions that work
-    are exactly those at least every cut rank.
+    By Lemma~\ref{thm:seqanc_generated_cut_rank}, a $D$-dimensional ancilla
+    generates $\psi$ probabilistically if and only if
+    $\operatorname{rank}_k\psi\le D$ for every $k\le N$, that is, if and only if
+    $D\ge\max_{k\le N}\operatorname{rank}_k\psi$. When $d\ge1$ and
+    $\sum_\sigma|\psi(\sigma)|^2=1$, the condition for deterministic generation is
+    the same.
 \end{proof}
 
 \begin{lemma}[Every state is sequentially generated]
@@ -1109,10 +1116,14 @@ representation~\cite{Schoen2005Sequential}.
 \begin{proof}
     \leanok
     \uses{thm:seqanc_cut_rank_bounds,thm:seqanc_obc_cut_rank,thm:seqanc_generated_cut_rank}
-    Every cut rank is at most $d^{\lfloor N/2\rfloor}$ by
-    Lemma~\ref{thm:seqanc_cut_rank_bounds}; apply
-    Lemmas~\ref{thm:seqanc_obc_cut_rank}
-    and~\ref{thm:seqanc_generated_cut_rank}.
+    Put $D=d^{\lfloor N/2\rfloor}\ge1$. By
+    Lemma~\ref{thm:seqanc_cut_rank_bounds}, $\operatorname{rank}_k\psi\le D$ for
+    every $k$. This is the condition for an open-boundary representation with bond
+    dimension at most $D$ in Lemma~\ref{thm:seqanc_obc_cut_rank}, and for
+    probabilistic generation with a $D$-dimensional ancilla in
+    Lemma~\ref{thm:seqanc_generated_cut_rank}. If in addition
+    $\sum_\sigma|\psi(\sigma)|^2=1$, the last lemma gives deterministic
+    generation.
 \end{proof}
 
 \begin{remark}
