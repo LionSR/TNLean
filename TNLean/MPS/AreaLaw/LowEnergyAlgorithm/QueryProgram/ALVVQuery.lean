@@ -60,7 +60,7 @@ floating-point rounding are outside the model, as in ALVV. See
 
 open ManyBody (interval)
 open Cslib
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -331,7 +331,8 @@ theorem exists_ff_half_scale_mpo_family {L q p r : ℕ} (hpr : p ≤ r) (hrL : r
   have hH : Φ.hamiltonian.IsHermitian :=
     (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
   have hGeq : Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues 0 = ℂ ∙ Γ :=
-    hH.spectralSpanLE_zero_eq_span_singleton hγ Γ hΓ huniq hgap
+    hH.spectralSpanLE_zero_eq_span_singleton
+      (fun z hz ↦ (hgap z hz).elim (·.ge) (hγ.le.trans ·)) Γ hΓ huniq
   refine ⟨n, W, hn, fun i ↦ isIntervalOpenMPO_of_ff_operatorSchmidtRank_le hpr hrL _ (hrank i),
     Δ, hΔ, hbudget, ?_⟩
   simpa only [hGeq] using himprove

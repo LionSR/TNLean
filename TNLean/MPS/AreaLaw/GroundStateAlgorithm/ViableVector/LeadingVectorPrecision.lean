@@ -279,6 +279,7 @@ variable {L q k : ℕ} [NeZero q] (h : ChainInteraction L q 1)
 include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan hW hwx hwE hX hZ x₀
   hτtrace hσpsd hclose hτenergy hτboundary
 
+omit x₀ in
 /-- A positive approximate solution of the compressed boundary program yields a physical
 LVV viable vector.  If the compressed trace-norm error is `ε`, normalization and expansion
 produce objective error `2 ‖Zᴴ H_L Z‖ ε` and additional boundary error `2 ε`.
@@ -316,7 +317,7 @@ theorem exists_leading_vector_of_approximate_compressed_boundary_solution
         23 / 24 ≤ μ := by
   classical
   obtain ⟨σ₀, hσ₀, hσ₀trace, hσ₀energy, hσ₀boundary⟩ :=
-    exists_normalizedPositiveMatrix_approximate_program x₀ Z hZ τ σ _ X _ _ ε
+    exists_normalizedPositiveMatrix_approximate_program Z hZ τ σ _ X _ _ ε
       hτtrace hσpsd hclose hτenergy hτboundary
   have hε : 0 ≤ ε := (traceNorm_nonneg _).trans hclose
   have hK := mul_le_mul_of_nonneg_right ((l2_opNorm_isometricCompression_le Z hZ _).trans
@@ -391,7 +392,7 @@ theorem exists_viable_vector_of_approximate_density_and_eigenresidual
   obtain ⟨σ₀, ρ, u, z₀, μ, hσ₀, hσ₀tr, hρexpand, hz₀, hz₀eig, hZz₀, hρ, hρtr, -, -, hu, huρ, -,
       -, -, hv, -, -, -, hE, ha, -, hμ⟩ :=
     h.exists_leading_vector_of_approximate_compressed_boundary_solution hh hhJ hL hq hΔ
-      HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ x₀ τ σ
+      HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ τ σ
       hτtrace hσpsd hclose hτenergy hτboundary hZZ
       ((le_add_of_nonneg_right (by positivity)).trans hcombined)
   let P : EuclideanSpace ℂ (Fin n) → Prop := fun z ↦

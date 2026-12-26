@@ -170,7 +170,7 @@ theorem norm_polarPos_sub_mul_sum_le (hiso : ∀ j, (L j)ᴴ * L j = 1)
     simpa only [isoSum, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
       Finset.sum_sub_distrib, ← Finset.smul_sum] using h1
   have hPrn : ‖isoSum L fun j => (1 : Matrix (κ j) (κ j) ℂ)‖ ≤ 1 :=
-    IsStarProjection.norm_le _ ⟨by simp only [IsIdempotentElem, mul, Matrix.one_mul],
+    IsStarProjection.norm_le ⟨by simp only [IsIdempotentElem, mul, Matrix.one_mul],
       by simp only [IsSelfAdjoint, star_eq_conjTranspose, conjTranspose_isoSum, conjTranspose_one]⟩
   have hG₀h : (isoSum L g).IsHermitian :=
     (posSemidef_isoSum fun j => by

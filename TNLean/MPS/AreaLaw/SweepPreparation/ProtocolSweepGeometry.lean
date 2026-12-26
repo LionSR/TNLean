@@ -158,7 +158,7 @@ Source: Part II, `prop:sweep`, item 3, lines 355–360. -/
 theorem physicalDimension_le (L w q : ℕ) (hw : 1 ≤ w) (hq : 1 ≤ q)
     (hL : 3 * (20 * w) ≤ L) (p : Party L w) :
     physicalDimension L w q p ≤ q ^ (4 * (20 * w)) := by
-  apply pow_le_pow_right' hq
+  apply pow_le_pow_right hq
   rcases p with j | j
   · exact (card_mainSites_inl_lt L w hw hL j).le
   · have h := card_mainSites_inr_le L w hw j

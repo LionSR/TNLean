@@ -28,7 +28,7 @@ per-step leakage budget `ξ_R √((L - 1) Dref²) + √ε ≤ 2 * ldAffinePerSte
 @[expose] public section
 
 open ManyBody (interval)
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

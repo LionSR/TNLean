@@ -101,7 +101,7 @@ theorem exists_exact_square_tensor_bounded {q L L₀ : ℕ} (hq : 0 < q)
       (∀ e, A.bondDim e ≤ q ^ (L₀ * L₀)) ∧ stateCoeff A = ψ := by
   obtain ⟨A, hpos, hbound, hstate⟩ := exists_exact_square_tensor hq hL ψ
   refine ⟨A, hpos, fun e => (hbound e).trans ?_, hstate⟩
-  exact pow_le_pow_right' hq (Nat.mul_le_mul hsmall hsmall)
+  exact pow_le_pow_right hq (Nat.mul_le_mul hsmall hsmall)
 
 /-- Enlarging any existing prefactor to the maximum with the finite-size bound
 preserves every nonnegative polynomial exponent and covers all smaller sizes.

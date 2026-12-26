@@ -53,7 +53,7 @@ interval of two or more sites carries explicit open-boundary MPO families with s
 @[expose] public section
 
 open ManyBody (interval)
-open scoped MatrixOrder ENNReal
+open scoped MatrixOrder ComplexOrder ENNReal
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
