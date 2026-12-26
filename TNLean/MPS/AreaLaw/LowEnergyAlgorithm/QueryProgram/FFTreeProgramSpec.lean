@@ -89,7 +89,10 @@ theorem ffHalfScale_parameter_bounds {q : ℕ} {γ : ℝ} (hq : 2 ≤ q) (hγ : 
     exact Nat.one_le_pow _ _ (by omega)
   exact ⟨hell1, hD2, hleaf, hBop1⟩
 
-private lemma minEigenvalue_eq_zero_of_ff {L q : ℕ} (hq : 2 ≤ q)
+/-- For a nonnegative nearest-neighbour Hamiltonian whose kernel is spanned by `Γ ≠ 0` and whose
+spectrum is contained in `{0} ∪ [γ, ∞)`, the least eigenvalue is `0` and its eigenspace is the line
+of `Γ`. Auxiliary to ALVV, arXiv:1602.08828v2, Theorem `t:unique`. -/
+theorem minEigenvalue_eq_zero_of_ff {L q : ℕ} (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
     {γ : ℝ} (hγ : 0 < γ) (Γ : EuclideanSpace ℂ (Fin L → Fin q))
     (hΓ0 : Γ ≠ 0) (hΓ : Matrix.mulVec Φ.hamiltonian Γ.ofLp = 0)

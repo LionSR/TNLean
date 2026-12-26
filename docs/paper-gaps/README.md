@@ -351,7 +351,7 @@ notes, are in the QICLean repository and are published at
 - [`alvv16_approximation_parameters`](alvv16_approximation_parameters.tex) (scope restriction, open): Independent Parameters in the ALVV Ground-State Approximation
 - [`alvv16_chebyshev_middle_bond`](alvv16_chebyshev_middle_bond.tex) (false source, resolved): The bond dimension of the middle factors of the efficient Chebyshev projector
 - [`alvv16_cluster_approximation`](alvv16_cluster_approximation.tex) (false source, resolved): Support Size and Negative Local Terms in the ALVV Cluster Approximation
-- [`alvv16_cost_model`](alvv16_cost_model.tex) (scope restriction, open): The Cost Model of the Running Time in Arad, Landau, Vazirani and Vidick
+- [`alvv16_cost_model`](alvv16_cost_model.tex) (scope restriction, resolved): The Cost Model of the Running Time in Arad, Landau, Vazirani and Vidick
 - [`alvv16_efficient_low_density_agsp`](alvv16_efficient_low_density_agsp.tex) (false source, resolved): The efficient approximate ground-space projector under (LD)
 - [`alvv16_ff_rank`](alvv16_ff_rank.tex) (false source, resolved): The regional rank bound in ALVV
 - [`alvv16_ff_truncated_norm`](alvv16_ff_truncated_norm.tex) (local correction, resolved): The norm of the frustration-free three-region replacement in ALVV
@@ -362,16 +362,16 @@ notes, are in the QICLean repository and are published at
 - [`alvv16_soft_regional_energy_centering`](alvv16_soft_regional_energy_centering.tex) (false source, resolved): Energy centers and the central soft regional operator
 - [`alvv16_soft_regional_residuals`](alvv16_soft_regional_residuals.tex) (scope restriction, resolved): Corrected regional soft-truncation residuals and parameter bounds
 - [`alvv16_soft_truncation_energy_estimate`](alvv16_soft_truncation_energy_estimate.tex) (false source, resolved): The First Uniform Energy Estimate for ALVV Soft Truncation
-- [`alvv16_unique_ground_state_tree`](alvv16_unique_ground_state_tree.tex) (scope restriction, open): The ALVV Merge Tree for a Unique Frustration-Free Ground State
+- [`alvv16_unique_ground_state_tree`](alvv16_unique_ground_state_tree.tex) (false source, open): The ALVV Merge Tree for a Unique Frustration-Free Ground State
 - [`lvv13_bond_dimension_zero`](lvv13_bond_dimension_zero.tex) (local correction, resolved): Bond Dimension Zero in the Viable Sets of Landau, Vazirani and Vidick
-- [`lvv13_constant_bond`](lvv13_constant_bond.tex) (scope restriction, open): The Constant Bond Dimension in the Algorithm of Landau, Vazirani and Vidick
-- [`lvv13_cost_model`](lvv13_cost_model.tex) (scope restriction, open): The Cost Model of the Running Time in Landau, Vazirani and Vidick
+- [`lvv13_constant_bond`](lvv13_constant_bond.tex) (scope restriction, resolved): The Constant Bond Dimension in the Algorithm of Landau, Vazirani and Vidick
+- [`lvv13_cost_model`](lvv13_cost_model.tex) (scope restriction, resolved): The Cost Model of the Running Time in Landau, Vazirani and Vidick
 - [`lvv13_error_reduction_witness_norm`](lvv13_error_reduction_witness_norm.tex) (local correction, resolved): Normalization in the LVV error-reduction step
 - [`lvv13_leading_net_point`](lvv13_leading_net_point.tex) (open gap, resolved): The Net Point in the Leading-Eigenvector Lemma of Landau, Vazirani and Vidick
 - [`lvv13_mpsapprox_log_factor`](lvv13_mpsapprox_log_factor.tex) (local correction, resolved): The Logarithmic Factor in the Matrix Product State Approximation Quoted by Landau, Vazirani and Vidick
 - [`lvv13_nontrivial_chain`](lvv13_nontrivial_chain.tex) (scope restriction, resolved): Nontrivial Chains in the Viable Leading Step of Landau, Vazirani and Vidick
 - [`lvv13_power_expansion_padding`](lvv13_power_expansion_padding.tex) (local correction, resolved): The Padding Letter in the Power Expansion of Landau, Vazirani and Vidick
-- [`lvv13_runtime_ground_energy`](lvv13_runtime_ground_energy.tex) (false source, open): The Ground Energy in the Number of Sampled Words of Landau, Vazirani and Vidick
+- [`lvv13_runtime_ground_energy`](lvv13_runtime_ground_energy.tex) (false source, resolved): The Ground Energy in the Number of Sampled Words of Landau, Vazirani and Vidick
 - [`lvv13_sampling_ground_energy`](lvv13_sampling_ground_energy.tex) (false source, resolved): Ground-Energy Dependence in the Sampled Projection of Landau, Vazirani and Vidick
 
 ## Approximation by matrix product states in one dimension: Schuch, Wolf, Verstraete, Cirac, *Entropy scaling and simulability by matrix product states*, arXiv:0705.0292; the manuscript *A one-dimensional area law and matrix product state approximation from a global gap*

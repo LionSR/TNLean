@@ -88,9 +88,11 @@ use that the ground state of a gapped chain can be trimmed across one cut to
 a bond dimension independent of the length of the chain, and that trimming a
 vector of low energy keeps its energy low. The bond dimension they state,
 $\exp(O(\varepsilon^{-1}\log^3d\log(1/\delta)))$, comes from Arad, Kitaev,
-Landau and Vazirani~\cite{Arad2013AreaLaw}; the one below comes from the
-area law of Chapter~\ref{ch:one_dimensional_chain} and has different constants
-\cite{gap:lvv13_constant_bond}. The energy bound after trimming is the
+Landau and Vazirani~\cite{Arad2013AreaLaw}. The explicit one below comes from
+the tail estimate of the area law of Chapter~\ref{ch:one_dimensional_chain}, and
+Lemma~\ref{thm:chain_constant_bond_growth} shows that it has the stated size.
+In the estimate through the polynomial filter of~\cite{Arad2013AreaLaw} an
+additional logarithm of the gap appears~\cite{gap:lvv13_constant_bond}. The energy bound after trimming is the
 corrected one of~\cite{gap:lvv13_trimming_energy}. For the ground state, a
 smaller trimming error recovers the energy bound of the source's corollary.
 
@@ -126,9 +128,7 @@ smaller trimming error recovers the energy bound of the source's corollary.
     the vector $v=\operatorname{trim}^k_P\Omega/
         \|\operatorname{trim}^k_P\Omega\|$ satisfies
     $\operatorname{Re}\langle v,\Omega\rangle\ge1-\delta$, and the overlap is
-    real and nonnegative. This is the statement of the source with the bond
-    dimension of Definition~\ref{def:chain_constant_bond} in place of the
-    stated one \cite{gap:lvv13_constant_bond}.
+    real and nonnegative.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_prefix_spectral_bounds}
@@ -137,6 +137,55 @@ smaller trimming error recovers the energy bound of the source's corollary.
     $\delta$. By Ky Fan's maximum principle $\|\operatorname{trim}^k_P\Omega\|^2$, the sum of the $B_\delta$
     largest eigenvalues, is at least $1-\delta$, and
     $\langle v,\Omega\rangle=\|\operatorname{trim}^k_P\Omega\|\ge\sqrt{1-\delta}\ge1-\delta$.
+\end{proof}
+
+\begin{lemma}[Growth of the constant bond dimension]
+    \label{thm:chain_constant_bond_growth}
+    \lean{TNLean.MPS.AreaLaw.exists_log_constantCutBond_le_add,
+        TNLean.MPS.AreaLaw.exists_log_constantCutBond_le}
+    \leanok
+    \uses{def:chain_constant_bond}
+    For every range $R$ there are $K,K'>0$ such that, for all $q\ge2$,
+    $J\ge0$, $\Delta>0$ and $0<\delta\le1/2$,
+    \begin{align}
+        \log B_\delta & \le K\Bigl(\bigl(1+\tfrac J\Delta\bigr)\log^3q
+        +\sqrt{1+\tfrac J\Delta}\,\log q\,\log\tfrac1\delta\Bigr),\notag \\
+        \log B_\delta & \le K'\bigl(1+\tfrac J\Delta\bigr)\log^3q\,
+        \log\tfrac1\delta.\notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    The area law bounds $C_{\mathrm{int}}$ by a constant times
+    $(1+J/\Delta)\log^3q$. The cut budget $B_R$ is at most a constant times
+    $\log^2q$, so $s$ is at most a constant times
+    $\sqrt{1+J/\Delta}\,\log q$. This is the first bound; the accuracy is paid
+    for with the square root of the inverse gap only. The second follows
+    because $\log q$ and $\log(1/\delta)$ are at least $\log2$.
+\end{proof}
+
+\begin{theorem}[The constant bond dimension of Landau, Vazirani and Vidick]
+    \label{thm:chain_constant_bond_printed}
+    \lean{TNLean.MPS.AreaLaw.exists_constant_bond_overlap}
+    \leanok
+    \uses{def:chain_trim}
+    There is a universal constant $K>0$ such that, for all $d\ge2$,
+    $\varepsilon>0$ and $0<\delta\le1/2$, some
+    \begin{align}
+        B\le\exp\Bigl(\frac K\varepsilon\log^3d\,\log\frac1\delta\Bigr) \notag
+    \end{align}
+    has the following property. Let $H=\sum_iH_i$ be a nearest-neighbour
+    Hamiltonian with $0\le H_i\le I$ on a chain of $n\ge1$ sites of dimension
+    $d$, with a unique ground state $\Gamma$ and gap $\varepsilon$. For every
+    cut and every trimming projection of $\Gamma$ at $B$ across that cut, the
+    normalized trimmed vector $v$ satisfies
+    $\operatorname{Re}\langle v,\Gamma\rangle\ge1-\delta$. This is
+    \cite[Lemma~1.7, source lines 342--345]{Landau2015Polynomial}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:chain_constant_bond_overlap,thm:chain_constant_bond_growth}
+    The gap of such a chain is at most $1$, so $1+1/\varepsilon\le
+        2/\varepsilon$. Apply Lemmas~\ref{thm:chain_constant_bond_overlap}
+    and~\ref{thm:chain_constant_bond_growth} at $R=J=1$.
 \end{proof}
 
 \begin{lemma}[The energy after trimming]

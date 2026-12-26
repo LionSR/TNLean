@@ -32,9 +32,8 @@ least energy of the final convex program into the overlap bound.
 `bondTrimmingRadius` recorded at
 <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.
 
-**Scope restriction (quantitative constants):** the size and bond budgets use the library
-constant-cut bond `constantCutBond` and the corrected net exponent, not the printed quantitative
-bounds; see `docs/paper-gaps/lvv13_constant_bond.tex`.
+**Local fix (net exponent):** the size budget uses the corrected exponent `2 (q D)²` of the
+boundary net, recorded at <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trace_norm_net.pdf>.
 
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, proof of Theorem 1, lines 652--678.
 -/

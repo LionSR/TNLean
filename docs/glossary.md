@@ -3157,7 +3157,8 @@ chosen honest construction. The cost model is recorded in
   `exists_groundStateProgram_cost_polynomial_of_valid`, and on the sampled route
   `cost_sampledGroundStateProgram_le_of_valid` and
   `exists_sampledGroundStateProgram_success_cost_polynomial_of_valid`; Theorem 1
-  with explicit accuracy `exists_theorem_one_of_valid`.
+  with explicit accuracy `exists_theorem_one_of_valid`, and with the printed
+  exponent `exists_theorem_one_exponent_of_valid`.
 - **Caveat:** feasibility answers must equal the honest ones, and optimal convex
   solutions are exact; numerical tolerance in the solver is not modelled.
 
