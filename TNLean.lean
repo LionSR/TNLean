@@ -3317,6 +3317,9 @@ public import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExtraction
 public import TNLean.PEPS.ParentHamiltonian.Cycle.CycleGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Cycle.CycleParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Cycle.CyclePhysicalDeformation
+public import TNLean.PEPS.ParentHamiltonian.Filtered.Bell
+public import TNLean.PEPS.ParentHamiltonian.Filtered.GroundSpace
+public import TNLean.PEPS.ParentHamiltonian.Filtered.Local
 public import TNLean.PEPS.ParentHamiltonian.GInjective.GInjectiveMPSParentHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.GInjective.GInjectiveStripParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.GInjective.GIsometricParentHamiltonian
