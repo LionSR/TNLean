@@ -118,3 +118,11 @@ An [unweighted per-site bound](../../TNLean/PEPS/Approximation/Local/SquareClust
 suffices after multiplying $J$ by $5^r$. With distinct supports, the
 [termwise norm variant](../../TNLean/PEPS/Approximation/Local/SparsePEPS.lean#L154)
 applies directly.
+
+## Ordered transverse ferromagnets
+
+[An entanglement area law for ordered transverse ferromagnets](ferromagnetic-mtp2-area-law.md)
+proves a uniform edge bound for every cut of a finite box or rectangular
+torus in fixed dimension, including three, under a unique ground state
+and a uniform full-system gap. See the [box and explicit spin theorems](../../TNLean/PEPS/AreaLaw/Ferromagnet/Box.lean)
+and the [periodic theorem](../../TNLean/PEPS/AreaLaw/Ferromagnet/Torus.lean).
