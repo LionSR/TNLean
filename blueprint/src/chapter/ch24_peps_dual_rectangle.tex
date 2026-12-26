@@ -69,10 +69,9 @@
     and $cp\sim_R cq$ implies $p\sim_R q$.
 \end{lemma}
 \begin{proof}\leanok
-    Write $e_{i,j}:(i,j)\to(i+1,j)$ and $n_{i,j}:(i,j)\to(i,j+1)$, and let
-    $\gamma_i^j=n_{i,0}n_{i,1}\cdots n_{i,j-1}$ be the column at $i$.
-    For $i<W$ and $j\leq H$, the square moves (\ref{eq:peps_dual_square_move}) at $s_j,\ldots,s_1$, where
-    $s_k=\kappa(i+1,k)\in R$, take the east step from the top of the column to its bottom,
+    Write $e_{i,j}:(i,j)\to(i+1,j)$, $n_{i,j}:(i,j)\to(i,j+1)$ and
+    $\gamma_i^j=n_{i,0}n_{i,1}\cdots n_{i,j-1}$. For $i<W$ and $j\leq H$, the square moves
+    (\ref{eq:peps_dual_square_move}) at $s_j,\ldots,s_1$, $s_k=\kappa(i+1,k)\in R$, give
     $\gamma_i^je_{i,j}\sim_Re_{i,0}\gamma_{i+1}^j$; for $j=2$,
     \begin{tnmath}
         \[ \tn[lattice, gap=1.3]{ s_1 \at (0,0) \\ s_2 \at (0,1) \\ \wire (-.5,-.5), (-.5,1.5), (.5,1.5) : red, dashes, -> } \quad\sim_R\quad
@@ -86,9 +85,8 @@
         \qquad
         C_{i,j}n_{i,j}=C_{i,j+1}.
     \end{align*}
-    If $ce\sim_R d$, then backtrack removal gives
-    $de^{-1}\sim_R cee^{-1}\sim_R c$; this yields the west and south edges.
-    If $cp\sim_R cq$, removing the backtracks of $c^{-1}c$ one by one gives
+    If $ce\sim_R d$, then $de^{-1}\sim_R cee^{-1}\sim_R c$; this yields the west and south edges.
+    If $cp\sim_R cq$, the backtracks of $c^{-1}c$ give
     \begin{align*}
         p\sim_R c^{-1}cp\sim_R c^{-1}cq\sim_R q.
     \end{align*}
@@ -112,10 +110,8 @@
     \cite[Lemma~6.14]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_dual_rectangle_comb}, $C_a e\sim_R C_b$ for every step $e:a\to b$ in $D$, so
-    $C_a p\sim_R C_b\sim_RC_a q$ by induction on the steps of $p,q:a\to b$, and $C_a$ cancels. By
-    Lemma~\ref{thm:peps_dual_rectangle_injective}, the bounds $W<w$
-    and $H<h$ make $\kappa$ injective on $D$.
+    By Lemma~\ref{thm:peps_dual_rectangle_comb} and induction on the steps, $C_a p\sim_R C_b\sim_RC_a q$, and
+    $C_a$ cancels. By Lemma~\ref{thm:peps_dual_rectangle_injective}, $\kappa$ is injective on $D$.
 \end{proof}
 
 \begin{lemma}[Rectangular bulk deformation with a fixed exterior]%

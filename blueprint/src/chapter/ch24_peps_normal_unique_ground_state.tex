@@ -40,8 +40,7 @@ two regions, and the bonds and the sites outside the regions are not drawn.
     labels outside $s$ may be prescribed in it.
 \end{lemma}
 \begin{proof}\leanok
-    Exchange the labels on $t$ between two independent configurations, and take
-    the factors that do not depend on the averaged labels out of the sum.
+    Exchange the labels on $t$ between two independent configurations; take factors without averaged labels out.
 \end{proof}
 
 \begin{lemma}[Contraction of two regions]%
@@ -60,9 +59,7 @@ two regions, and the bonds and the sites outside the regions are not drawn.
     of bonds that do not leave $M$.
 \end{lemma}
 \begin{proof}\leanok
-    The first two assertions regroup the sums over the labels of internal bonds.
-    For the last, average $f$ and $g$ over $s$, on which $w_M$ does not depend,
-    and use that the open tensors of $M$ are linearly independent.
+    For the last assertion average over $s$, on which $w_M$ does not depend, and use that the open tensors of $M$ are independent.
 \end{proof}
 
 \begin{lemma}[Boundary coefficients]%
@@ -114,15 +111,10 @@ two regions, and the bonds and the sites outside the regions are not drawn.
     conditions of $R$ and of $S$ satisfies the condition of $R\cup S$.
 \end{lemma}
 \begin{proof}\leanok
-    View $w_S$ as a matrix whose columns are the labels of the bonds joining $S$
-    to $R\cup M$, and let $X'$ be the projection of $X$ onto its range along a
-    complement. By Eq.~\ref{eq:peps_closing_relation} the difference $D=X-X'$
-    satisfies $\mathbb E(Dw_R)=0$, where the average is over the bonds of $s$
-    outside $c(R,S)$. Multiplying by $w_M$ and averaging over $c(R,M)$ gives
-    $\mathbb E(Dw_{R\cup M})=0$, hence $D=0$ since $R\cup M$ is injective. So
-    $X=\sum w_SZ$ for some $Z$, and $\psi=\sum Xw_{R\cup M}$ is a contraction of
-    $S\cup R\cup M$ with the coefficient $Z$. If $c(R\setminus S,S\setminus R)$
-    is empty, Eq.~\ref{eq:peps_closing_relation} is
+    Let $D$ be the component of $X$ orthogonal to the range of $w_S$, a matrix with columns labelled by the bonds joining $S$ to
+    $R\cup M$. By Eq.~\ref{eq:peps_closing_relation} $\mathbb E(Dw_R)=0$, averaged over the bonds of $s$ outside $c(R,S)$. Multiply by
+    $w_M$ and average over $c(R,M)$: $\mathbb E(Dw_{R\cup M})=0$, so $D=0$ by injectivity, and
+    $\psi=\sum Xw_{R\cup M}$ with $X=\sum w_SZ$. If $c(R\setminus S,S\setminus R)=\emptyset$, use
     Lemma~\ref{lem:peps_boundary_coefficient} with $M=R\cap S$.
 \end{proof}
 
@@ -138,28 +130,23 @@ two regions, and the bonds and the sites outside the regions are not drawn.
     the condition of $W$.
 \end{lemma}
 \begin{proof}\leanok
-    Let $X_k$ be a boundary coefficient of $\psi$ on $W\setminus C_k$, so that
-    $X_k$ takes the place of $C_k$ in the ring. By
-    Lemma~\ref{lem:peps_boundary_coefficient} the other regions can be inverted:
+    Let $X_k$ be a boundary coefficient of $\psi$ on $W\setminus C_k$. By Lemma~\ref{lem:peps_boundary_coefficient}
     \begin{tnmath}
         \begin{align*}
             \psi = \tn[trace]{ X_k & C_{k+1} & \cdots & C_{k-1} } & = \tn[trace]{ C_k & X_{k+1} & \cdots & C_{k-1} } \\
-            \Longrightarrow\quad \tn{ X_k & C_{k+1} } & = \tn{ C_k & X_{k+1} },
+            \Longrightarrow\quad \tn{ X_k & C_{k+1} } & = \tn{ C_k & X_{k+1} }.
         \end{align*}
     \end{tnmath}
-    that is, $X_kw_{C_{k+1}}\equiv X_{k+1}w_{C_k}$. By induction,
+    By induction,
     \begin{tnmath}
         \begin{equation} \tn{ X_0 & C_1 & \cdots & C_k } = \tn{ C_0 & \cdots & C_{k-1} & X_k }
             \qquad(1\le k\le N-2),
             \label{eq:peps_transported_coefficient} \end{equation}
     \end{tnmath}
-    where the average is over the bonds that touch $C_0\cup\dots\cup C_k$ and do
-    not leave $C_{k+1}\cup\dots\cup C_{N-1}$. The bonds joining $C_{N-1}$ to
-    $C_0$ are therefore not averaged. Take $k=N-2$, prescribe the labels
-    $\zeta_0$ on these bonds, multiply by $w_{C_{N-1}}$ with the labels $\xi$, and
-    use the relation between $X_{N-2}$ and $X_{N-1}$. Injectivity of
-    $C_1\cup\dots\cup C_{N-2}$ then gives Eq.~\ref{eq:peps_closing_relation} for
-    $R=C_{N-1}$, $S=C_0$, and $Y=X_{N-1}$.
+    averaged over the bonds at $C_0\cup\dots\cup C_k$ that do not lead to $C_{k+1}\cup\dots\cup C_{N-1}$. For $k=N-2$ prescribe
+    labels $\zeta_0$ on the bonds between $C_{N-1}$ and $C_0$, multiply by $w_{C_{N-1}}$ with labels $\xi$, and use the relation of
+    $X_{N-2}$ and $X_{N-1}$. As $C_1\cup\dots\cup C_{N-2}$ is injective, this is Eq.~\ref{eq:peps_closing_relation} for $R=C_{N-1}$,
+    $S=C_0$, $Y=X_{N-1}$.
 \end{proof}
 
 \begin{lemma}[Growing rectangles]%
@@ -181,8 +168,7 @@ two regions, and the bonds and the sites outside the regions are not drawn.
     two coordinates exchanged.
 \end{lemma}
 \begin{proof}\leanok
-    Apply Lemma~\ref{lem:peps_region_condition_union} twice. In the picture the
-    intersection is violet:
+    Apply Lemma~\ref{lem:peps_region_condition_union} twice, with violet intersections:
     \begin{tnmath}
         \[ \graph[gap=1.2]{ : face, blue \face (0,0)..(4,2) \\ : face, orange \face (0,0)..(3,3) \\ : face, violet \face (0,0)..(3,2) \\ \sites{3}{1} \\ : dot, gray, label=none \at (x+.5,2.5) \for x=0..2 \\ "$H+1$" : brace, below \on (0,-.4)..(4,-.4) \\ "$K$" : brace, right \on (4.4,0)..(4.4,2) \\ "$H$" : brace, above \on (0,3.4)..(3,3.4) \\ "$K+1$" : brace, left \on (-.4,0)..(-.4,3) }
             \quad\longrightarrow\quad
@@ -190,10 +176,8 @@ two regions, and the bonds and the sites outside the regions are not drawn.
             \quad\longrightarrow\quad
             \graph[gap=1.2]{ : face, violet \face (0,0)..(4,3) \\ \sites{3}{2} } \]
     \end{tnmath}
-    The first step gives the $(H+1)\times(K+1)$ rectangle without one corner. In
-    the second step two such regions with opposite missing corners intersect in a
-    union of two $H\times K$ rectangles, and the two missing corners are not
-    adjacent. For the second assertion, glue two translates by one column.
+    The first step leaves out one corner. In the second the two missing corners are not adjacent, and the intersection is a union of two
+    $H\times K$ rectangles. Then glue two translates by one column.
 \end{proof}
 
 \begin{theorem}[Unique ground state with open boundary]%
@@ -209,9 +193,7 @@ two regions, and the bonds and the sites outside the regions are not drawn.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:peps_rectangle_growth,thm:peps_full_region_range}
-    By Lemma~\ref{lem:peps_rectangle_growth} a common ground state satisfies the
-    condition of the whole lattice, whose ground space is spanned by the PEPS.
-    The whole lattice is injective, so the PEPS is not zero.
+    By Lemma~\ref{lem:peps_rectangle_growth} a ground state satisfies the condition of the whole lattice, whose tensor is injective.
 \end{proof}
 
 \begin{theorem}[Unique ground state on the torus, contracted bonds]%
@@ -231,10 +213,8 @@ two regions, and the bonds and the sites outside the regions are not drawn.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:peps_rectangle_growth,lem:peps_cyclic_closure,thm:peps_full_region_range,thm:peps_region_parent_common_kernel}
-    Lemma~\ref{lem:peps_rectangle_growth} gives the conditions of the
-    $(H+1)\times(K+1)$ rectangles and then, if $N_2>K+1$, of the
-    $(H+1)\times(N_2-1)$ rectangles. The rest closes this rectangle to a band
-    and the band to the torus:
+    Lemma~\ref{lem:peps_rectangle_growth} gives the conditions of the $(H+1)\times(K+1)$ and then, if $N_2>K+1$, of the
+    $(H+1)\times(N_2-1)$ rectangles.
     \begin{tnmath}
         \[ \graph[gap=.75]{ : face, blue \face (1,0)..(4,5) \\ \wire (0,0)..(7,6) : dashes, gray \\ \sites{6}{5} \\ "$H+1$" : brace, below \on (1,-.5)..(4,-.5) \\ "$N_2-1$" : brace, left \on (-.5,0)..(-.5,5) }
             \quad\longrightarrow\quad
@@ -242,13 +222,9 @@ two regions, and the bonds and the sites outside the regions are not drawn.
             \quad\longrightarrow\quad
             \graph[gap=.75]{ : face, blue \face (0,0)..(7,6) \\ \wire (0,0)..(7,6) : dashes, gray \\ \sites{6}{5} \\ "$N_1$" : brace, below \on (0,-.5)..(7,-.5) } \]
     \end{tnmath}
-    The rows of a band of width $H+1$ around
-    the torus form a cyclic arrangement: the band without one row is an
-    $(H+1)\times(N_2-1)$ rectangle, and without two consecutive rows it is an
-    injective rectangle of height $N_2-2\ge K$. Lemma~\ref{lem:peps_cyclic_closure}
-    gives the condition of the band. The same two steps in the other direction
-    give the condition of the whole torus. Its ground space is spanned by the
-    PEPS, and the whole torus is injective, so the PEPS is not zero.
+    The rows of a band of width $H+1$ are a cyclic arrangement, since without two consecutive ones it is an injective rectangle of
+    height $N_2-2\ge K$. Lemma~\ref{lem:peps_cyclic_closure} gives the condition of the band and, in the other direction, of the
+    torus, which is injective.
 \end{proof}
 
 If $N_1=H+1$, the $(H+1)\times K$ rectangle contains the bonds that wind around
@@ -286,8 +262,7 @@ interactions too.
     satisfies the condition of $W$.
 \end{lemma}
 \begin{proof}\leanok
-    Let $X_k$ be a boundary coefficient of $\psi$ on $W$ cut open before $C_k$.
-    It joins the two ends of the cut, and $W\setminus C_k$ can be inverted:
+    Let $X_k$ be a boundary coefficient of $\psi$ on $W$ cut open before $C_k$. As $W\setminus C_k$ is injective,
     \begin{tnmath}
         \begin{align*}
             \psi = \tn[trace]{ X_k : matrix & C_k & C_{k+1} & \cdots & C_{k-1} }
@@ -300,10 +275,8 @@ interactions too.
         \begin{equation} \tn{ X_0 : matrix & C_0 & \cdots & C_{N-2} } = \tn{ C_0 & \cdots & C_{N-2} & X_{N-1} : matrix, orange }.
             \label{eq:peps_open_ends_transport} \end{equation}
     \end{tnmath}
-    Since $C_0\cup\dots\cup C_{N-2}$ is injective, Eq.~\ref{eq:peps_open_ends_transport}
-    determines the coefficients entrywise: $X_0$ vanishes unless the labels at the
-    two ends of each cut bond agree, and its other entries do not depend on these
-    labels. Contracting the cut bonds then gives the condition of $W$.
+    As $C_0\cup\dots\cup C_{N-2}$ is injective, $X_0$ vanishes unless the labels at both ends of each cut bond agree, and else does not
+    depend on them.
 \end{proof}
 
 \begin{theorem}[Unique ground state of a normal PEPS on the torus]%
@@ -329,12 +302,7 @@ interactions too.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:peps_cyclic_closure_open_ends,thm:peps_normal_unique_ground_state_torus,thm:peps_regionInjectivityUnionClosure_of_overlap}
-    If $N_1\ge H+2$, no bond of an $(H+1)\times K$ rectangle is cut. If
-    $N_1=H+1$, the rectangle is a band divided into its $N_1$ columns, and without
-    one column it is an injective $H\times K$ rectangle.
-    Lemma~\ref{lem:peps_cyclic_closure_open_ends} gives the condition with all
-    bonds contracted. The same holds for the $H\times(K+1)$ rectangles, and
-    Theorem~\ref{thm:peps_normal_unique_ground_state_torus} applies. Conversely,
-    the condition of a rectangle with contracted bonds implies its condition with
-    open ends, so the PEPS is a ground state.
+    Only the $(H+1)\times K$ rectangles for $N_1=H+1$ are cut open, and those of the other direction alike. They are bands, injective
+    without one column, so by Lemma~\ref{lem:peps_cyclic_closure_open_ends} the open conditions at all seams imply the contracted
+    one, which implies them. Apply Theorem~\ref{thm:peps_normal_unique_ground_state_torus}.
 \end{proof}

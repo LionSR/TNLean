@@ -54,16 +54,11 @@
         \label{eq:al_actual_sharp_remainder}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_scan_band_nesting,thm:al_scan_receiving_regions,thm:al_augmented_root_compression,thm:al_scan_nested_band_metrics,thm:al_scan_actual_fill_admission,thm:al_scan_actual_charge_admissible}
-    Combine all completed and pre-charge partitions up to $nm$ into one finite
-    family; terminal maps preserve the partitions and mean-tree weights, and
-    Lemma~\ref{thm:al_scan_band_nesting} provides the common band order.
-    Applying the sharp upper comparison of
-    \cite[Section~8, lines~383--418]{OpenAI2026AreaLaw} in symmetric
-    coordinates with exponent $1/4$ gives the prefactors $2(1/4)a=a/2$,
-    $24(1/4)K K_{\mathrm{mom}}a^2=6K K_{\mathrm{mom}}a^2$, and $2(1/4)K=K/2$ in
-    (\ref{eq:al_actual_sharp_rate})--(\ref{eq:al_actual_sharp_remainder}).
+    Combine all partitions up to $nm$ into one finite family, with the band order of
+    Lemma~\ref{thm:al_scan_band_nesting}. The comparison of
+    \cite[Section~8, lines~383--418]{OpenAI2026AreaLaw} in symmetric coordinates with exponent $1/4$ has the
+    prefactors $2(1/4)a=a/2$, $24(1/4)K K_{\mathrm{mom}}a^2=6K K_{\mathrm{mom}}a^2$, $2(1/4)K=K/2$.
 \end{proof}
 

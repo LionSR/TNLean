@@ -82,12 +82,8 @@ additions below are periodic, including across either seam.
 
 \begin{proof}\leanok
     \uses{def:peps_qd_lattice_gauge}
-    On a simple torus with periods at least three, east edges are indexed
-    injectively by their west endpoints, north edges by their south endpoints,
-    and no east edge equals a north edge. Substituting $u=\delta_e(s)$ into
-    (\ref{eq:qd_lattice_gauge}) therefore yields
-    (\ref{eq:qd_lattice_horizontal}) and (\ref{eq:qd_lattice_vertical}), and
-    every other block receives four identity factors.
+    For periods at least three the west endpoint determines an east edge, the south endpoint a north edge,
+    and none coincide. Substitute $u=\delta_e(s)$ into (\ref{eq:qd_lattice_gauge}).
 \end{proof}
 
 \begin{definition}[The periodic hole holonomy]%
@@ -125,11 +121,8 @@ additions below are periodic, including across either seam.
 
 \begin{proof}\leanok
     \uses{def:peps_qd_lattice_gauge,def:peps_qd_lattice_hole}
-    In the local product, the three adjacent pairs $u_{E_v}^{-1}u_{E_v}$,
-    $u_{S_v}^{-1}u_{S_v}$, and $u_{W_v}^{-1}u_{W_v}$ cancel. For the hole
-    product, the four successive edge labels are
-    $E_{v+(0,1)},N_v,E_v,N_{v+(1,0)}$ and again $E_{v+(0,1)}$, so the three
-    intervening inverse pairs cancel, yielding (\ref{eq:qd_lattice_covariance}).
+    In $A_v$ the pairs $u_{E_v}^{-1}u_{E_v}$, $u_{S_v}^{-1}u_{S_v}$, $u_{W_v}^{-1}u_{W_v}$ cancel. In $B_v$ the
+    successive edges $E_{v+(0,1)},N_v,E_v,N_{v+(1,0)},E_{v+(0,1)}$ leave three such pairs.
 \end{proof}
 
 \begin{definition}[Physical spins of a periodic bond coloring]%

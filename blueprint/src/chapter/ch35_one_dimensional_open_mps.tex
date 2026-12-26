@@ -89,10 +89,8 @@ Chapter~\ref{ch:one_dimensional_chain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_open_mps}
-    Take the scalar and all virtual dimensions to be one, and
-    $A_i(s)_{0,0}=f_i(s)$. For tensor products of operators take
-    $f_i(x_i,y_i)=(M_i)_{x_i,y_i}$; an operator supported on one site has
-    identities at the other sites.
+    Take the scalar and all virtual dimensions one and $A_i(s)_{0,0}=f_i(s)$. For operators
+    $f_i(x_i,y_i)=(M_i)_{x_i,y_i}$, with identities at the other sites if one site is given.
 \end{proof}
 
 \begin{lemma}[Bond-one states are scalar multiples of site products]
@@ -121,11 +119,9 @@ Chapter~\ref{ch:one_dimensional_chain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_open_mps,thm:chain_site_product_mps}
-    Choose an open-boundary representation. If one virtual bond has
-    dimension zero, then $\psi=0$; take $c=0$ and all $f_i=1$. Otherwise every
-    virtual dimension is one, and $f_i(s)=A_i(s)_{0,0}$. The converse is
-    Lemma~\ref{thm:chain_site_product_mps}. For operators, pair the two physical
-    labels at each site and take $(M_i)_{a,b}=f_i(a,b)$.
+    If a virtual bond has dimension zero, then $\psi=0$; take $c=0$. Otherwise every virtual dimension is one,
+    and $f_i(s)=A_i(s)_{0,0}$. The converse is Lemma~\ref{thm:chain_site_product_mps}. For operators take
+    $(M_i)_{a,b}=f_i(a,b)$.
 \end{proof}
 
 \begin{lemma}[Bounded internal cut ranks give a matrix product state]
@@ -150,28 +146,15 @@ Chapter~\ref{ch:one_dimensional_chain}.
     of bond dimension at most $D$. In particular, the conclusion holds
     when every cut matrix has rank at most $D$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_open_mps}
-    Suppose first that $L\geq2$ and $D\geq1$. The two boundary cut matrices
-    have rank at most $1\leq D$. Let $V_k$ be the column space of the cut
-    matrix at $k$, and choose a spanning family $u_k$ of $D$ vectors.
-    Slicing at a fixed value of site $k$ maps $V_{k+1}$ into $V_k$.
-    Expressing these slices in the chosen spanning families, with the bond
-    labelling the members of a family,
+    Let $L\geq2$ and $D\geq1$. Let a family $u_k$ of $D$ vectors span the column space of the cut matrix at
+    $k$. A slice of $u_{k+1}$ at a fixed value of site $k$ lies in the span of $u_k$, so
     \begin{tnmath}
         \[ \tn[left=none]{ u_{k+1} : wide=3 & & } = \tn[left=none]{ u_k : wide=2 & & A_k } \]
     \end{tnmath}
-    gives square matrices $A_k(s)$ and boundary vectors $v_L,v_R$ with
-    $\psi(x)=v_L^{\mathsf T}A_0(x_0)\cdots A_{L-1}(x_{L-1})v_R$.
-    Absorb $v_L^{\mathsf T}$ into the first matrix and $v_R$ into the last;
-    these are distinct matrices because $L\geq2$. Their rectangular
-    dimensions have singleton endpoints and internal dimensions $D$.
-    If $L\geq2$ and $D=0$, the cut matrix at $1$ vanishes, hence $\psi=0$.
-    Set every internal bond dimension to zero and take zero site matrices
-    and $c=0$. If $L=0$, take $c=\psi(\varnothing)$. If $L=1$, take
-    $c=1$ and the $1\times1$ matrices $A_0(s)_{0,0}=\psi(s)$.
-    The assertion about all cuts follows by restricting to internal cuts.
+    with square matrices $A_k(s)$, and $\psi(x)=v_L^{\mathsf T}A_0(x_0)\cdots A_{L-1}(x_{L-1})v_R$. Absorb the boundary vectors
+    into the end matrices. For $L\geq2$ and $D=0$, $\psi=0$; for $L\le1$ take $c=\psi(\varnothing)$ or $A_0(s)_{0,0}=\psi(s)$.
 \end{proof}
 
 \begin{theorem}[Cut ranks characterize open-boundary matrix product states]
@@ -197,18 +180,14 @@ Chapter~\ref{ch:one_dimensional_chain}.
     lower bound of~\cite{Schuch2008EntropyScaling}; see also the sequential
     truncation proposition in~\cite[Part IIa]{TNLean2026OneDimensional}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_open_mps,thm:chain_mps_of_cut_rank}
-    Split the contraction at bond $k$, which has $d_k$ values:
+    Split the contraction at bond $k$:
     \begin{tnmath}
         \[ \psi = c\;\tn[left=none, right=none, gap=1.2, up={0,\ldots,k-1,k,\ldots,L-1}]{ U_k : wide=3 & & & V_k : wide=3 & & } . \]
     \end{tnmath}
-    So $M_k=c\,U_kV_k$ factors through $\mathbb C^{d_k}$, also when $d_k=0$, and
-    its rank is at most $d_k$. At the endpoints,
-    $d_0=d_L=1$. The converse is
-    Lemma~\ref{thm:chain_mps_of_cut_rank}, which includes empty and
-    one-site chains.
+    So $M_k=c\,U_kV_k$ factors through $\mathbb C^{d_k}$, and $d_0=d_L=1$. The converse is
+    Lemma~\ref{thm:chain_mps_of_cut_rank}.
 \end{proof}
 
 \begin{lemma}[Reduced states at a chain cut]
@@ -229,15 +208,11 @@ Chapter~\ref{ch:one_dimensional_chain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_cut_rank_of_mps}
-    In cut coordinates the reduced state is $CC^\dagger$, where $C$ is
-    the coefficient matrix of $\phi$, with the sites after the cut as columns:
+    With the coefficient matrix $C$ of $\phi$, whose columns are the sites after the cut,
     \begin{tnmath}
         \[ \sigma_k = \tn[left=none, gap=1.2, up={1,\ldots,k}, down={1,\ldots,k}]{ C : wide=3 & & & \urcorner \\ C^\dagger : wide=3 & & & \lrcorner } = CC^\dagger \]
     \end{tnmath}
-    Hence
-    $\operatorname{rank}\sigma_k=\operatorname{rank}C\le D$.
-    Partial trace contracts the trace norm of
-    $|\psi\rangle\langle\psi|-|\phi\rangle\langle\phi|$.
+    so $\operatorname{rank}\sigma_k=\operatorname{rank}C\le D$. Partial trace contracts the trace norm.
 \end{proof}
 
 \begin{lemma}[Spectral-tail lower bound for MPS approximation]
@@ -260,14 +235,9 @@ Chapter~\ref{ch:one_dimensional_chain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_reduced_state_rank_error}
-    Denote the trace error in (\ref{eq:chain_spectral_tail_lower_bound}) by $E$.
-    The prefix reduction of $\phi$ has rank at most $D$.
-    If $E<1$, the optimized pure-state error and Ky Fan overlap estimates
-    bound the discarded mass by $E/2\le E$; see
-    \cite[``Discarded marginal spectrum at small pure-state error'']{QICLean2026Blueprint}.
-    If $E\ge1$, positivity and $\operatorname{tr}\rho_k=1$ bound the
-    discarded mass by $1\le E$. This proves
-    (\ref{eq:chain_spectral_tail_lower_bound}) in both cases.
+    Let $E$ be the trace error in (\ref{eq:chain_spectral_tail_lower_bound}). As the prefix reduction of
+    $\phi$ has rank at most $D$, \cite[``Discarded marginal spectrum at small pure-state error'']{QICLean2026Blueprint}
+    bounds the discarded mass by $E/2$ for $E<1$. For $E\ge1$ use $\operatorname{tr}\rho_k=1$.
 \end{proof}
 
 \begin{lemma}[Growth of chain cut ranks]
@@ -303,19 +273,9 @@ Chapter~\ref{ch:one_dimensional_chain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_open_mps}
-    Regard the coefficients at two adjacent cuts as two flattenings of a
-    tensor with factors corresponding to the left sites, one site, and
-    the right sites. A rank factorization of the first flattening through
-    a space of dimension $r$ gives a factorization of the second through
-    a space of dimension $qr$: retain the one-site coordinate together
-    with the factorization index. Thus moving one site to the left
-    factor increases the rank by at most a factor $q$. Transposition gives
-    the same estimate when moving it to the right factor. Iterating proves
-    the first two inequalities, including zero-dimensional factors.
-    Applying them from the nearer endpoint gives the minimum-exponent
-    estimate. Finally,
-    $\min\{k-a,b-k\}\leq40w$ because the two distances sum to $b-a\leq80w$.
-    Monotonicity of $q^n$ for $q\geq1$ gives the last bound.
+    Moving one site across the cut multiplies the rank by at most $q$: in a rank factorization, keep the
+    one-site coordinate together with the factorization index. Iterate; from the nearer endpoint this gives the
+    minimum exponent. Finally, $\min\{k-a,b-k\}\leq40w$, as the two distances sum to $b-a\leq80w$.
 \end{proof}
 
 \section{Sequential truncation}
@@ -351,19 +311,12 @@ Chapter~\ref{ch:one_dimensional_chain}.
     eigenbases of the reduced states of a unit vector
     (Lemma~\ref{thm:chain_sequential_truncation_eigen}).
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_open_mps,thm:chain_mps_of_cut_rank,lem:chain_sequential_truncation}
-    Each $P_k$ is an orthogonal projection, hence a contraction. Telescoping
-    gives
-    $\Phi-\psi=\sum_k P_1\cdots P_{k-1}(P_k-1)\psi$,
-    and $\|(1-P_k)\psi\|^2=\epsilon_k$, proving the error bound.
-    At cut $k$, the vector $P_k\cdots P_{L-1}\psi$ lies in
-    $\operatorname{ran}\Pi_k\otimes\mathcal H_{[k,L)}$, so its cut rank
-    is at most $\min\{D,N_k\}\le D$. The remaining factors act on the
-    left of that cut and cannot increase this rank.
-    Lemma~\ref{thm:chain_mps_of_cut_rank} gives the stated representation
-    of $\Phi$.
+    Each $P_k$ is a contraction, $\Phi-\psi=\sum_k P_1\cdots P_{k-1}(P_k-1)\psi$ and
+    $\|(1-P_k)\psi\|^2=\epsilon_k$. At cut $k$ the vector $P_k\cdots P_{L-1}\psi$ has rank at most $D$, which
+    the remaining factors, acting left of the cut, do not increase. Apply
+    Lemma~\ref{thm:chain_mps_of_cut_rank}.
 \end{proof}
 
 \begin{lemma}[Sequential truncation onto leading eigenvectors]
@@ -392,22 +345,12 @@ Chapter~\ref{ch:one_dimensional_chain}.
         \[ \Phi = \tn[upward, up={0,1,2,3,4}]{ P_1 & & & & \\ P_2 : wide=2 & & & & \\ P_3 : wide=3 & & & & \\ P_4 : wide=4 & & & & \\ \psi : wide=5 & & & & } \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_open_mps,thm:chain_mps_of_cut_rank,lem:chain_sequential_truncation}
-    Each $\Pi_k$ is an orthogonal projection of rank
-    $\min\{D,N_k\}\le D$, and the trace of $(1-\Pi_k)\rho_k$ is
-    $\operatorname{tr}\rho_k$ minus the sum of the $\min\{D,N_k\}$ largest
-    eigenvalues, that is $\epsilon_k(D)$, since
-    $\operatorname{tr}\rho_k=\|\psi\|^2=1$. The estimates of
-    Lemma~\ref{lem:chain_sequential_truncation} hold for any orthogonal
-    projections on the first $k$ sites: the cut rank of $\Phi$ at cut $k$ is
-    at most the rank of $\Pi_k$, and
-    $\|\Phi-\psi\|\le\sum_k\sqrt{\operatorname{tr}((1-\Pi_k)\rho_k)}$,
-    because $\|(1-P_k)\psi\|^2=\operatorname{tr}((1-\Pi_k)\rho_k)$.
-    Lemma~\ref{thm:chain_mps_of_cut_rank} turns the rank bound into the
-    stated representation, and substituting $\epsilon_k(D)$ for each trace
-    gives the error bound.
+    Lemma~\ref{lem:chain_sequential_truncation} holds for any orthogonal projections on the first $k$ sites:
+    the rank of $\Phi$ at cut $k$ is at most that of $\Pi_k$, hence $D$, and
+    $\|\Phi-\psi\|\le\sum_k\sqrt{\operatorname{tr}((1-\Pi_k)\rho_k)}$, where the trace is $\epsilon_k(D)$.
+    Apply Lemma~\ref{thm:chain_mps_of_cut_rank}.
 \end{proof}
 
 \begin{theorem}[Squared error of sequential truncation]
@@ -424,22 +367,14 @@ Chapter~\ref{ch:one_dimensional_chain}.
     Verstraete and Cirac~\cite{VerstraeteCirac2006Faithfully} state this
     bound with a factor $2$ on the right; the form here implies theirs.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Write $\Phi_0=\psi$ and $\Phi_j=P_{L-j}\Phi_{j-1}$, so that
-    $\Phi=\Phi_{L-1}$. For an orthogonal projection $P$,
+\begin{proof}\leanok
+    Put $\Phi_0=\psi$ and $\Phi_j=P\Phi_{j-1}$ with $P=P_{L-j}$. Then
     \begin{align}
         \psi-P\Phi_{j-1} & =P(\psi-\Phi_{j-1})+(1-P)\psi, \notag
     \end{align}
-    and the two terms are orthogonal, since $P^*=P=P^2$ gives
-    \begin{align}
-        \langle P(\psi-\Phi_{j-1}),(1-P)\psi\rangle
-         & =\langle\psi-\Phi_{j-1},(P-P^2)\psi\rangle=0. \notag
-    \end{align}
-    Hence
-    $\|\psi-\Phi_j\|^2\le\|\psi-\Phi_{j-1}\|^2+\|(1-P_{L-j})\psi\|^2$,
-    and $\|(1-P_k)\psi\|^2=\operatorname{tr}((1-\Pi_k)\rho_k)=\epsilon_k(D)$.
-    Summing over the steps gives the bound.
+    and the two terms are orthogonal, so
+    $\|\psi-\Phi_j\|^2\le\|\psi-\Phi_{j-1}\|^2+\|(1-P_{L-j})\psi\|^2$, where
+    $\|(1-P_k)\psi\|^2=\epsilon_k(D)$. Sum over $j$.
 \end{proof}
 
 \begin{theorem}[Fidelity of a matrix product approximation]
@@ -487,14 +422,11 @@ Chapter~\ref{ch:one_dimensional_chain}.
     normalization of the terms and the phase stated
     \cite{gap:pgvwc07_printed_statements}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    The reduced states on $T_i$ have equal traces, so
-    $\langle\psi,K_i\psi\rangle-\langle\Omega,K_i\Omega\rangle\le\delta/2$.
-    Hence $\langle\psi,H\psi\rangle$ exceeds the ground energy by at most
-    $N\delta/2$. By the gap it exceeds it by at least $\Delta(1-o^2)$, where
-    $o=|\langle\Omega,\psi\rangle|$. For the phase with
-    $\zeta\langle\Omega,\psi\rangle=o$ this gives
+\begin{proof}\leanok
+    The reduced states have equal traces, so
+    $\langle\psi,K_i\psi\rangle-\langle\Omega,K_i\Omega\rangle\le\delta/2$. With
+    $o=|\langle\Omega,\psi\rangle|$, the gap gives $\Delta(1-o^2)\le N\delta/2$, and for the phase with
+    $\zeta\langle\Omega,\psi\rangle=o$,
     $\|\Omega-\zeta\psi\|^2=2(1-o)\le2(1-o^2)\le N\delta/\Delta$.
 \end{proof}
 
@@ -543,23 +475,12 @@ Chapter~\ref{ch:one_dimensional_chain}.
     Lemma~\ref{thm:chain_sequential_truncation_full}, need not give the same
     projectors; see \cite{gap:tnlean_one_dimensional_threshold_truncation}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_open_mps,thm:area_law_regional_state_identities}
-    Write $M_k(\psi)$ for the cut matrix of $\psi$ at $k$, with the
-    configurations of the first $k$ sites as rows. For an operator $\Pi$ on
-    the first $k$ sites, the extension $\Pi\otimes1$ acts on it by left
-    multiplication,
+    An operator on the first $k$ sites acts on the cut matrix from the left,
     \begin{align}
         M_k\bigl((\Pi\otimes1)\psi\bigr)=\Pi\,M_k(\psi),
     \end{align}
-    so the cut rank of $(\Pi\otimes1)\psi$ is at most the rank of $\Pi$. The
-    projector on the smallest block is
-    applied last, and the product of the projectors on blocks of size at most
-    $k$ is one extension of an operator on the first $k$ sites ending in
-    $\Pi_k$. The distance follows by induction from
-    $\psi-P_k\Phi'=(1-P_k)\psi+P_k(\psi-\Phi')$ and the contraction property
-    of a projector, and $\|(1-P_k)\psi\|^2$ is the trace of $1-\Pi_k$ against
-    the reduced state, the mass of the eigenvalues below the threshold, which
-    is at most the surprisal tail.
+    so $P_1\cdots P_k=(X\Pi_k)\otimes1$ leaves cut rank at most $\operatorname{rank}\Pi_k$. The distance follows by induction from
+    $\psi-P_k\Phi'=(1-P_k)\psi+P_k(\psi-\Phi')$.
 \end{proof}

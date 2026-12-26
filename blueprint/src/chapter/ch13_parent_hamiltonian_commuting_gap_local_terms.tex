@@ -155,14 +155,12 @@
     a ring if its local terms commute.
 \end{theorem}
 \begin{proof}\leanok
-    Let $C$ be the union of the supports of the terms that meet the region of $A$, and $P_C$ the
-    projection onto the common kernel of the terms supported in $C$. On a chain, with the terms drawn
-    as bars:
+    Let $C$ be the union of the supports of the terms that meet the region of $A$, and $P_C$ the projection onto the common kernel of the
+    terms in $C$:
     \begin{tnmath}
         \[ \graph[gap=1.2]{ : face, violet \face (1.5,-.35)..(7.5,1.35) \\ : face, blue \face (2.6,0)..(6.4,1) \\ : face, orange \face (9.6,0)..(12.4,1) \\ : dot, gray, label=none \at (x,.3) \for x=0..14 \\ A : text \at (4.5,.72) \\ B : text \at (11,.72) \\ C : text \at (2.05,.72) \\ \wire (x-.3,-.8), (x+1.3,-.8) : gray, heavy \for x={0,8,10,12} \\ \wire (x-.3,-1.15), (x+1.3,-1.15) : gray, heavy \for x={7,9,11,13} \\ \wire (x-.3,-.8), (x+1.3,-.8) : violet, heavy \for x={2,4,6} \\ \wire (x-.3,-1.15), (x+1.3,-1.15) : violet, heavy \for x={3,5} } \]
-    \end{tnmath} The other terms commute with $A$
-    and with $P_C$, so $P_CAP$ has its range in $\ker H$, and $P_CAP=PAP$. The adjoint equation is
-    $PAP_C=PAP$. The region $C$ does not meet that of $B$, so $P_C$ commutes with $B$, and
+    \end{tnmath}
+    The other terms commute with $A$ and $P_C$, so $\ran P_CAP\subseteq\ker H$ and $P_CAP=PAP=PAP_C$. As $[P_C,B]=0$,
     \begin{align*}
         PABP=PABP_CP=PAP_CBP=PAPBP.
     \end{align*}
@@ -299,14 +297,11 @@
     equations: for every site $i$, one has $h_i(A,L)\psi=0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Let $R_{i,\eta}\psi$ be the cyclic length-$L$ restriction of $\psi$ at
-    site $i$ with the outside configuration fixed by $\eta$. Membership in
-    $G_L^{(N)}(A)$ means
-    $R_{i,\eta}\psi\in G_L(A)=\ker h_L(A)$ for every $i$ and $\eta$. Hence
+\begin{proof}\leanok
+    For the cyclic length-$L$ restriction $R_{i,\eta}\psi$ at site $i$ with outside configuration $\eta$, membership means
+    $R_{i,\eta}\psi\in G_L(A)=\ker h_L(A)$, so
     \begin{tnmath}
         \[ h_L(A)\,R_{i,\eta}\psi = \tn{ \langle\eta_1| & h_L(A) & & & \langle\eta_2| \\ \psi & & & & } = 0 \]
     \end{tnmath}
-    for every $\eta$, which is $h_i(A,L)\psi=0$.
+    which is $h_i(A,L)\psi=0$.
 \end{proof}

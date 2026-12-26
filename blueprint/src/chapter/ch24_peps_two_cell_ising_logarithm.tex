@@ -21,8 +21,7 @@
     proper subset of $V$.
 \end{lemma}
 \begin{proof}\leanok
-    Pair each configuration with the one obtained by flipping one
-    spin outside $S$: the values of $f$ agree and the signs are opposite. The coefficient $C$ is linear.
+    Flipping a spin outside $S$ preserves $f$ and reverses the sign, and $C$ is linear.
 \end{proof}
 
 \begin{definition}[Two-cell Ising boundary weight]
@@ -62,13 +61,10 @@
     of the four central spins.
 \end{theorem}
 \begin{proof}\leanok
-    Summing $x$ gives $2e^E\cosh(au)$. The constant and the single-spin
-    contributions in $E$ have zero coefficient. Among the sixteen central
-    sign configurations, two give $|u|=4$ with positive parity, eight give
-    $|u|=2$ with negative parity, and six give $u=0$.
-    For $a\ne0$, let $v=\cosh(2a)>1$. Then
+    Summing $x$ gives $2e^E\cosh(au)$, and the constant and single-spin terms of $E$ have zero coefficient.
+    Of the sixteen central configurations two have $|u|=4$ and positive parity, eight $|u|=2$ and negative
+    parity, and six $u=0$. For $a\ne0$ and $v=\cosh(2a)>1$,
     $v^4-\cosh(4a)=v^4-2v^2+1=(v^2-1)^2>0$.
-    Taking logarithms proves the strict inequality.
 \end{proof}
 
 \begin{lemma}[Two-spin coefficient of one eliminated-spin factor]
@@ -105,14 +101,13 @@
     $s|_D$. The expectation commutes with finite sums of operators.
 \end{lemma}
 \begin{proof}\leanok
-    Write the expectation in matrix entries as
+    In
     \[
         E_A(s)=\tfrac12\operatorname{Re}
-        (A_{s,s}+A_{s,\bar s}+A_{\bar s,s}+A_{\bar s,\bar s}).
+        (A_{s,s}+A_{s,\bar s}+A_{\bar s,s}+A_{\bar s,\bar s}),
     \]
-    For $i\notin D$, the identity factor on $i$ and $s_i\ne\bar s_i$
-    give $A_{s,\bar s}=A_{\bar s,s}=0$. The two remaining diagonal
-    entries depend only on $s|_D$. The formula is additive in $A$.
+    the identity factor at $i\notin D$ and $s_i\ne\bar s_i$ make $A_{s,\bar s}=A_{\bar s,s}=0$, and the
+    diagonal entries depend only on $s|_D$.
 \end{proof}
 
 \begin{theorem}[Obstruction to an exact few-site sector logarithm]
@@ -127,10 +122,9 @@
     three legs.
 \end{theorem}
 \begin{proof}\leanok
-    For fixed outer signs, each orbit expectation depends only on
-    the central spins in the support of its term
-    (Lemma~\ref{lem:peps_even_ising_orbit_support}), so $C(E_H-c)=0$ by Lemma~\ref{lem:peps_ising_spin_parity_support},
-    while $C(\log W)<0$ by Theorem~\ref{thm:peps_two_cell_ising_log_walsh}.
+    By Lemma~\ref{lem:peps_even_ising_orbit_support} every term of $E_H$ misses a central spin, so
+    $C(E_H-c)=0$ by Lemma~\ref{lem:peps_ising_spin_parity_support}, while $C(\log W)<0$ by
+    Theorem~\ref{thm:peps_two_cell_ising_log_walsh}.
 \end{proof}
 
 \begin{lemma}[Pair energy from two reflected log-cosh terms]
@@ -146,8 +140,6 @@
     \]
 \end{lemma}
 \begin{proof}\leanok
-    If the last three spins agree, their sum is $\pm3$, the two
-    arguments are $2|a|$ and $4|a|$ in absolute value, and the bracket is $4$.
-    Otherwise their sum is $\pm1$, the arguments are $0$ and
-    $2|a|$, and the bracket is $0$.
+    If the last three spins agree, the arguments are $2|a|$ and $4|a|$ in absolute value and the bracket is
+    $4$. Otherwise they are $0$ and $2|a|$, and the bracket is $0$.
 \end{proof}

@@ -43,14 +43,10 @@ source and physical input coordinates, following
     \end{align}
 \end{definition}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_source_preparation_sums}
-    Induction on the ordered slots shows that tensoring the endpoint bases of
-    the first slot with the inductive basis on the remaining slots preserves
-    orthonormality under $\Phi$, giving~(\ref{eq:peps_source_slot_basis});
-    tensoring with $(f_j)_{j\in N}$ and applying
-    Lemma~\ref{thm:peps_source_preparation_sums} yields~(\ref{eq:peps_source_input_basis}).
+    By induction on the slots $\Phi$ keeps the product bases orthonormal. Tensor with $(f_j)_{j\in N}$ and apply
+    Lemma~\ref{thm:peps_source_preparation_sums}.
 \end{proof}
 
 \begin{definition}[Source columns on a prescribed pure input]

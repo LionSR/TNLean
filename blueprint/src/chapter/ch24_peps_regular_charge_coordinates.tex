@@ -38,11 +38,8 @@
     Thus different relative translations have disjoint matrix support.
 \end{lemma}
 \begin{proof}\leanok
-    At a row $r$, only $g=x^{-1}r$ contributes to the matrix-unit sum.
-    The surviving column is $yx^{-1}r$. Different relative translations
-    give distinct surviving columns at every row, so their support pairing
-    vanishes; when they agree, summing the surviving entries gives the
-    displayed formula.
+    At row $r$ only $g=x^{-1}r$ contributes, in the column $yx^{-1}r$. These columns differ for different
+    relative translations; otherwise sum the entries.
 \end{proof}
 
 \begin{lemma}[Orthogonality and norm of the accessible charge matrices]
@@ -63,11 +60,8 @@
     the original spins is Lemma~\ref{thm:peps_torus_edge_physical_charge_measurement}.
 \end{lemma}
 \begin{proof}\leanok
-    For equal relative translations, translated character orthogonality
-    with parameters $px^{-1}$ and $q(x')^{-1}$ gives the vanishing inner
-    product. For the norm,
-    the same character appears on both sides and its translated squared norm
-    is $|G|$.
+    Apply translated character orthogonality with parameters $px^{-1}$ and $q(x')^{-1}$; the translated
+    squared norm is $|G|$.
 \end{proof}
 
 \begin{lemma}[The internal label is absorbed by unknown vertex translations]

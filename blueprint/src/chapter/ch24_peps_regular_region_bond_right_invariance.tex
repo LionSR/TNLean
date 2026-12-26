@@ -44,22 +44,14 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Because left group translation commutes with legwise right multiplication,
-    $\Pi_v(\alpha\cdot r,\eta\cdot r)=\Pi_v(\alpha,\eta)$. Reindexing each summed internal bond variable
-    $\eta_e\mapsto\eta_e r_e$ while keeping $r_e=1$ on $\partial E_R$ preserves the contraction sum. For two sites and
-    the bond between them,
+    Left translation commutes with right multiplication, so
+    $\Pi_v(\alpha\cdot r,\eta\cdot r)=\Pi_v(\alpha,\eta)$. Reindex the internal bonds
+    $\eta_e\mapsto\eta_er_e$; for two sites
     \begin{tnmath}
         \[ \tn{ | : up & r_e & r_e & | : up \\ \Pi_1 : up*2, down*2 & & \Pi_2 : up*2, down*2 \\ | : down & \llcorner & \lrcorner & | : down }
             = \tn{ \Pi_1 : up*2, down*2 & & \Pi_2 : up*2, down*2 \\ | & r_e & r_e & | \\ | : down & \llcorner & \lrcorner & | : down }
-            = \tn{ \Pi_1 : up*2, down*2 & & \Pi_2 : up*2, down*2 \\ | : down & \llcorner & \lrcorner & | : down }\,. \]
+            = \tn{ \Pi_1 : up*2, down*2 & & \Pi_2 : up*2, down*2 \\ | : down & \llcorner & \lrcorner & | : down }\, \]
     \end{tnmath}
-    For the twisted contraction, associativity
-    $(u_e\eta_e)r_e=u_e(\eta_e r_e)$ gives
-    $(\Pi_R^u\ket{\theta})\circ R_r=\Pi_R^u\ket{\theta}$.
-
-    By~(\ref{eq:peps_regular_bond_local_inverse}), $F_R$ maps each physical
-    open column $T_R(\theta;\cdot)$ to $\Pi_R\ket{\theta}$, so linearity over
-    $\mathcal G_R=\spn\{T_R(\theta;\cdot):\theta\}$ yields
-    $(F_R\phi)\circ R_r=F_R\phi$. Finally, $h_R^{\mathrm{global}}\Psi=0$
-    implies $\Psi(\cdot,\tau)\in\mathcal G_R$ for every $\tau$.
+    and twists change nothing, as $(u_e\eta_e)r_e=u_e(\eta_er_e)$. The $T_R(\theta;\cdot)$ span $\mathcal G_R$, and
+    by~(\ref{eq:peps_regular_bond_local_inverse}) $F_R$ maps them to the $\Pi_R\ket{\theta}$.
 \end{proof}

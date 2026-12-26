@@ -58,12 +58,8 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Conjugating each coefficient in
-    (\ref{eq:peps_parent_support_mixed_product}) gives the adjoint
-    formula, and interchanging
-    the finite sum over $a$ with the input-coordinate sums gives~(\ref{eq:peps_parent_support_mixed_action}). For each
-    fixed $a$, the independent coordinate sums factor into the products
-    defining $F_bx_{b,a}$ and $K_fy_{f,a}$.
+    Conjugate each coefficient in (\ref{eq:peps_parent_support_mixed_product}). For fixed $a$ the sums over the
+    input coordinates factor into the $F_bx_{b,a}$ and $K_fy_{f,a}$.
 \end{proof}
 
 \begin{lemma}[Product ranges from one-coordinate slices]%
@@ -88,13 +84,9 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     $P^{\otimes S}\psi=\psi$.
 \end{lemma}
 \begin{proof}\leanok
-    Each slice $(F^{\otimes S}\chi)_{v,\tau}=F(\sum_{\sigma_{S\setminus\{v\}}}\chi(\sigma)\prod_{w\ne v}F_{\tau_w,\sigma_w})$
-    lies in $\operatorname{im}F$. Conversely, choose $L:\C^Y\to\C^X$ with
-    $FL|_{\operatorname{im}F}=\mathrm{id}$; then $(FL)\psi_{v,\tau}=\psi_{v,\tau}$
-    for all $v,\tau$, so induction over finite subsets of $S$ gives
-    $F^{\otimes S}(L^{\otimes S}\psi)=(FL)^{\otimes S}\psi=\psi$. The same
-    coordinate induction proves $P^{\otimes S}\psi=\psi$ from
-    $P\psi_{v,\tau}=\psi_{v,\tau}$.
+    $(F^{\otimes S}\chi)_{v,\tau}=F(\sum_{\sigma_{S\setminus\{v\}}}\chi(\sigma)\prod_{w\ne v}F_{\tau_w,\sigma_w})$
+    lies in $\operatorname{im}F$. Conversely, let $FL|_{\operatorname{im}F}=\mathrm{id}$. Then $P=FL$ fixes every
+    $\psi_{v,\tau}$, so $P^{\otimes S}\psi=\psi$ by induction over the coordinates.
 \end{proof}
 
 \begin{definition}[Endpoint labels and equal-copy amplitudes]%
@@ -224,14 +216,9 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     $(M_\lambda)_{x,r}=\lambda_{i(x)}M_{x,r}=\lambda_{i(r)}M_{x,r}$.
 \end{lemma}
 \begin{proof}\leanok
-    In $\sum_r(B_z^\lambda)_{r,x}M^{[m]}_{r,y}$, the Kronecker deltas in
-    (\ref{eq:peps_parent_support_boundary_filter}) and $I_{M_i}$ force
-    $b(r)=x$ and $c(r)=c(y)$, leaving $\lambda_{i(y)}a(y,z)(T_i)_{a(x),a(y)}=a(y,z)(M_\lambda)_{x,b(y)}$;
-    transposing $T_i$ gives the second line of~(\ref{eq:peps_parent_support_boundary_contraction}).
-    Summing $\delta_{b(y),x}$ in~(\ref{eq:peps_parent_support_boundary_filter})
-    gives $(B_z^\lambda\phi)(y)$, real entries of $B_z$ give
-    $B_z^\dagger=B_z^{\mathsf T}$, and block diagonality $i(x)=i(r)$ gives the
-    weight identity.
+    By (\ref{eq:peps_parent_support_boundary_filter}) only $b(r)=x$, $c(r)=c(y)$ contributes, with
+    $\lambda_{i(y)}a(y,z)(T_i)_{a(x),a(y)}=a(y,z)(M_\lambda)_{x,b(y)}$; transpose for the second line. $B_z$ is
+    real and $M$ block diagonal.
 \end{proof}
 
 \begin{lemma}[Adjoint boundary and internal factors]%
@@ -375,11 +362,8 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     $\mathcal P_{\mathcal R}(A)=\{\psi:\forall i,\sigma,\ S_{R_i,\sigma}\psi\in\mathcal G_{R_i}(A)\}$.
 \end{lemma}
 \begin{proof}\leanok
-    Splitting the global sum over $(x,\sigma)$ yields~(\ref{eq:peps_parent_support_block_slice}),
-    and conjugate transposition exchanges $(y,\tau)$ with $(x,\sigma)$. If
-    $\psi\in\mathcal P_{\mathcal R}(A)$, then $S_{R_i,\sigma}\psi\in\mathcal G_{R_i}(A)$
-    for every $\sigma$, so each summand in~(\ref{eq:peps_parent_support_block_slice})
-    lies in the subspace $\mathcal G_{R_i}(B)$.
+    Split the global sum over $(x,\sigma)$. For $\psi\in\mathcal P_{\mathcal R}(A)$ the summands
+    of~(\ref{eq:peps_parent_support_block_slice}) lie in $\mathcal G_{R_i}(B)$.
 \end{proof}
 
 \begin{definition}[Crossing and exterior factors of a bond operator]%
@@ -494,9 +478,8 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_graph_open_region_contraction}
-    Reindexing the virtual boundary sum and fixing $\sigma$ preserves every
-    internal slice; the regional range identity is proved in full orientation
-    generality in Lemma~\ref{thm:peps_oriented_open_range}.
+    Numbering reindexes the boundary sum at fixed $\sigma$; for the range see
+    Lemma~\ref{thm:peps_oriented_open_range}.
 \end{proof}
 
 \begin{lemma}[Edge coverage promotes internal support to global support]%
@@ -527,15 +510,10 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_parent_support_product_range}
-    Updating $f\in E_R$ modifies only its two inside incidences in $R$,
-    leaving $\sigma$ and $\tau$ fixed and proving~(\ref{eq:peps_parent_support_slice_update}).
-    For each $f\in E$, pick $R_i$ with $f\in E_{R_i}$. For
-    $\psi\in\mathcal P_{\mathcal R}(A)$, $S_{R_i,\tau}\psi\in\mathcal G_{R_i}(A)$,
-    so~(\ref{eq:peps_parent_support_internal_hypothesis}),~(\ref{eq:peps_parent_support_slice_update}),
-    and the forward direction of~(\ref{eq:peps_parent_support_product_range})
-    place every $f$-slice of $J_e\psi$ in $\operatorname{im}F$; the converse
-    of~(\ref{eq:peps_parent_support_product_range}) then gives
-    $J_e\psi\in\operatorname{im}F^{\otimes E}$.
+    Updating $f\in E_R$ changes only its two incidences in $R$, which
+    is~(\ref{eq:peps_parent_support_slice_update}). For $f\in E_{R_i}$
+    hypothesis~(\ref{eq:peps_parent_support_internal_hypothesis}) then puts every $f$-slice of $J_e\psi$ in
+    $\operatorname{im}F$; apply~(\ref{eq:peps_parent_support_product_range}).
 \end{proof}
 
 For arbitrary native edge orientations $o$, the single-bond factor support and

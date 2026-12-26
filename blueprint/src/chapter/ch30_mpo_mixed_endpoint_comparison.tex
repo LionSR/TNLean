@@ -72,19 +72,15 @@ Definition~\ref{def:mpo_mixed_extended_support}.
     carries boundary spaces, parent interactions, and their translates to
     those of the relabeled tensor.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_mixed_endpoint_swap,def:mpo_mixed_extended_support}
-    With $\Phi$ the simultaneous virtual basis exchange, each
-    mixed letter of the reversed pair is $\Phi(A^{ij})$, and its
-    first-endpoint insertion is $\Phi(W(1))$. Hence
+    With the virtual basis exchange $\Phi$ the reversed pair has the mixed letters $\Phi(A^{ij})$ and the
+    first-endpoint insertion $\Phi(W(1))$, so
     \begin{align}
         U_2\Gamma_{\mathrm{rev},0}(\Phi(X))=\Gamma_{A,W(1)}(X).
     \end{align}
-    The boundary exchange is bijective, so the supports are isometric
-    images, and conjugation by an isometry carries orthogonal projections to
-    orthogonal projections. Relabeling every site commutes with the
-    restriction to a window, which gives the statement for translates.
+    As $\Phi$ is bijective, supports and projections are conjugate. Relabeling commutes with restriction to a
+    window.
 \end{proof}
 
 \begin{lemma}[Endpoint states of the mixed interpolation]
@@ -98,12 +94,10 @@ Definition~\ref{def:mpo_mixed_extended_support}.
     $\ket{V^{(N)}(A(0))}=\ket{V^{(N)}(B_0)}$ and
     $\ket{V^{(N)}(A(1))}=\ket{V^{(N)}(B_1)}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asymex_absorbing_compression,thm:mpo_mixed_first_support}
-    At zero every bond carries $W(0)=V_0V_0^*$, so the trace of a nonempty
-    product is that of its compression by $V_0$, the product of the letters of
-    $B_0$. Sector exchange gives the identity at one.
+    At zero every bond carries $W(0)=V_0V_0^*$, and compression by $V_0$ gives $B_0$. The other endpoint is
+    symmetric.
 \end{proof}
 
 \begin{lemma}[Boundary factors at the first endpoint]
@@ -172,11 +166,9 @@ Definition~\ref{def:mpo_mixed_extended_support}.
     $\|F\|$ and $\|F^{-1}\|$; the composition of two such changes is bounded
     by the products of their bounds, at every chain length.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The $D^2$ letters of an injective $A$ form a basis of $\MN{D}$.
-    Extension by the identity applies $F$ to each exterior fiber, and the
-    squared norm is the sum over the fibers.
+\begin{proof}\leanok
+    The $D^2$ letters of an injective $A$ form a basis of $\MN{D}$. The extended $F$ acts on each exterior fiber,
+    and squared norms add.
 \end{proof}
 
 \begin{lemma}[Constraint projections under a change of coordinates]
@@ -203,12 +195,9 @@ Definition~\ref{def:mpo_mixed_extended_support}.
     If every nonzero eigenvalue of $\sum_iP_i$ is at least $\eta$,
     every nonzero eigenvalue of $\sum_iQ_i$ is at least $\eta/(B^2C^2)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The positive operator $F^*P_iF$ has the kernel $F^{-1}\ker P_i$ of $Q_i$;
-    on its orthogonal complement the bounds on $F$ and $F^{-1}$ compare its
-    quadratic form with the norm. Summing gives the comparison, and the
-    variational form of the gap transfers through $F$ and the comparison.
+\begin{proof}\leanok
+    The operator $F^*P_iF\geq0$ has the kernel $F^{-1}\ker P_i$ of $Q_i$; off it the bounds on $F$ and $F^{-1}$
+    compare its quadratic form with the norm. The gap follows by its variational form.
 \end{proof}
 
 \begin{lemma}[Translates of an interaction]

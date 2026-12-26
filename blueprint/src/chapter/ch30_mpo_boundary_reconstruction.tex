@@ -63,14 +63,9 @@ length one.
     \end{align}
     The map $\rho$ need not preserve the ambient identity.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Nondegeneracy of the trace pairing and
-    (\ref{eq:glm_boundary_dual}) give the word identity.
-    For length-$L$ words $u,v$, concatenation gives
-    $\rho(A^uA^v)=B^{uv}=B^uB^v=\rho(A^u)\rho(A^v)$.
-    Bilinearity and simultaneous spanning extend this equality to every
-    $M,N\in\mathcal D$. Length one gives the local-letter identity.
+\begin{proof}\leanok
+    The word identity is (\ref{eq:glm_boundary_dual}) with the nondegenerate trace pairing. For words $u,v$ of
+    length $L$, $\rho(A^uA^v)=B^{uv}=B^uB^v=\rho(A^u)\rho(A^v)$, and these $A^u$ span $\mathcal D$.
 \end{proof}
 
 \begin{lemma}[Biorthogonal matrix-algebra representations]
@@ -97,17 +92,11 @@ length one.
     \end{tnmath}
     Zero-dimensional factors and zero multiplicities are allowed.
 \end{lemma}
-\begin{proof}
-    \leanok
-    For a nonzero factor, put $E_{ij}=\rho(e_{c,ij})$ and choose
-    $E_{00}=CH$ with $HC=I$. The identities
-    $E_{ij}E_{kl}=\delta_{jk}E_{il}$ give
-    $(HE_{0i})(E_{j0}C)=\delta_{ij}I$ and
-    $(E_{i0}C)(HE_{0j})=E_{ij}$. Separate the common coordinate into
-    multiplicity indices and expand an arbitrary matrix in matrix units.
-    Distinct factors have annihilating support idempotents, so their
-    rectangular factors are mutually biorthogonal. Summing the factor
-    expansions gives (\ref{eq:glm_boundary_matrix_reconstruct}).
+\begin{proof}\leanok
+    For a nonzero factor let $E_{ij}=\rho(e_{c,ij})$ and $E_{00}=CH$ with $HC=I$. Then
+    $E_{ij}E_{kl}=\delta_{jk}E_{il}$ gives $(HE_{0i})(E_{j0}C)=\delta_{ij}I$ and
+    $(E_{i0}C)(HE_{0j})=E_{ij}$, with the common coordinate as multiplicity index. Distinct factors have
+    annihilating supports, so their maps are biorthogonal; sum over the factors.
 \end{proof}
 
 \begin{theorem}[Exact reconstruction from a boundary map]
@@ -132,14 +121,10 @@ length one.
     of $TT$, and arbitrary-boundary compatibility gives one of $T\cdot A$,
     when the target tensor is the unweighted direct sum of these blocks.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_representation,thm:glm_boundary_matrix_blocks,thm:glm_boundary_linear}
-    Restricting the output boundary to its diagonal blocks and taking the
-    trace dual produces a multiplicative map that splits as in
-    (\ref{eq:glm_boundary_matrix_reconstruct}); evaluating this splitting on
-    the local-letter identity of (\ref{eq:glm_boundary_representation}) yields
-    the exact decomposition.
+    Restricted to the diagonal blocks of the output, the trace dual is multiplicative and splits as in
+    (\ref{eq:glm_boundary_matrix_reconstruct}); evaluate at the letters by (\ref{eq:glm_boundary_representation}).
 \end{proof}
 
 \begin{lemma}[Restriction to incoming bond blocks]
@@ -167,21 +152,18 @@ length one.
     relations. Only the target block family requires a simultaneous
     spanning length.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_reverse}
-    The matrix $W$ moves around the ring and through every letter until it meets $V$:
-        \begin{tnmath}
+    The matrix $W$ moves around the ring until it meets $V$:
+    \begin{tnmath}
             \begin{align*}
                 \tn[trace]{ W & X & V & B & \cdots & B } & = \tn[trace]{ X & V & B & \cdots & B & W } \\
                  & = \tn[trace]{ X & V & W & C & \cdots & C } \\
                  & = \tn[trace]{ X & C & \cdots & C }.
             \end{align*}
         \end{tnmath}
-    Since tensor products of the incoming coordinate inclusions intertwine
-    the stacked or acted-on letters, composing the original boundary map with
-    $X\mapsto WXV$ and applying exact reconstruction yields the blockwise
-    decompositions.
+    The incoming coordinate inclusions intertwine the stacked or acted-on letters; apply
+    Theorem~\ref{thm:glm_boundary_reverse}.
 \end{proof}
 
 \begin{lemma}[Fusion and action tensors from source block hypotheses]
@@ -215,16 +197,11 @@ length one.
     These are the existence and orthogonality assertions of
     \cite[Appendix~A]{GarreRubio2023MPOSym}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_incoming_blocks}
-    Finitely many injective blocks of positive dimension, no two of them
-    related by a gauge and a scalar, have a common length $L>0$ at which the
-    tuples $(A_c^w)_c$, $|w|=L$, span $\prod_c\MN{D_c}$. This is the spanning
-    hypothesis of Lemma~\ref{thm:glm_boundary_incoming_blocks}, applied to the
-    blocks $T_c$ for fusion and to the blocks $A_y$ for the action. No
-    injectivity of the operator blocks is needed in the second case, since only
-    the target family has to span.
+    Normal, positive-dimensional, pairwise inequivalent blocks have a common length $L>0$ at which the tuples
+    $(A_c^w)_c$ span $\prod_c\MN{D_c}$. Apply Lemma~\ref{thm:glm_boundary_incoming_blocks} with the target blocks
+    $T_c$ for fusion and $A_y$ for the action.
 \end{proof}
 
 \begin{definition}[Collected fusion coordinates]
@@ -258,13 +235,9 @@ length one.
     \end{tnmath}
     The product $S_{ab}H_{ab}$ may be a proper, non-self-adjoint idempotent.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Collecting the separate biorthogonality equations and summing the exact
-    letter decompositions gives (\ref{eq:glm_boundary_zipper_reconstruction});
-    multiplying the second identity on the right by $S_{ab}$ or on the left by
-    $H_{ab}$ and cancelling $H_{ab}S_{ab}=I$ then yields both zipper
-    identities.
+\begin{proof}\leanok
+    The exact decompositions, collected, are (\ref{eq:glm_boundary_zipper_reconstruction}). Multiply the second
+    identity by $S_{ab}$ on the right or $H_{ab}$ on the left, and use $H_{ab}S_{ab}=I$.
 \end{proof}
 
 \begin{definition}[Complete fusion family]
@@ -302,14 +275,10 @@ length one.
     blocks with no scalar-gauge duplicates, some common positive blocking
     gives a complete zipper fusion family with these same maps.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_decomposition,def:glm_boundary_zipper_family,thm:mpdo_complete_zipper_of_compression_blocked}
-    Induction on each nonempty word cancels intermediate analysis-synthesis
-    pairs, while physical blocking commutes with stacking the two MPOs.
-    A common simultaneous word span then provides the labelled block left
-    inverse after blocking, so Definition~\ref{def:glm_boundary_zipper_family}
-    yields the complete zipper fusion family with the same rectangular maps.
+    Within a word the analysis-synthesis pairs cancel, and blocking commutes with stacking. A common word span
+    gives the block left inverse of Definition~\ref{def:glm_boundary_zipper_family}.
 \end{proof}
 
 \begin{lemma}[Complete fusion family from arbitrary-boundary closedness]
@@ -324,13 +293,10 @@ length one.
     the blocked source tensors, and its synthesis, analysis, and
     multiplicities are the original unblocked ones.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_source_decomposition,thm:glm_boundary_zipper_blocking}
-    Choosing the exact decomposition for each incoming pair and applying
-    Lemma~\ref{thm:glm_boundary_zipper_blocking} at one common blocking
-    length produces the complete zipper fusion family with the original
-    synthesis, analysis, and multiplicities.
+    Apply Lemma~\ref{thm:glm_boundary_zipper_blocking} at one common blocking length to the exact decompositions
+    of all incoming pairs.
 \end{proof}
 
 The fusion-symbol conventions of the two sources differ. In
@@ -399,15 +365,10 @@ The common final-bond identity factor is suppressed in these formulas.
             \tn{ B & \tilde W_{c\kappa} } = \sum_\nu(Y_c^{-1})_{\nu\kappa}\, \tn{ B & W_{c\nu} }. \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:glm_boundary_existing_zipper,thm:asym_zipper_uniqueness}
-    An intertwiner between distinct blocks intertwines every simultaneous
-    word tuple. By spanning it intertwines a tuple that is the identity
-    in one block and zero in the other, so the intertwiner vanishes.
-    Lemma~\ref{thm:asym_zipper_uniqueness} now gives the unique
-    invertible multiplicity gauges. No adjoint relation or ambient
-    identity is required.
+    An intertwiner between distinct blocks intertwines, by spanning, the tuple that is the identity in one block
+    and zero in the other, so it vanishes. Apply Lemma~\ref{thm:asym_zipper_uniqueness}.
 \end{proof}
 
 \begin{lemma}[Periodic expansions with the exact multiplicities]
@@ -445,12 +406,9 @@ The common final-bond identity factor is suppressed in these formulas.
     are linearly independent at $L$. On the doubled physical alphabet,
     the same conclusion gives independent periodic block operators.
 \end{lemma}
-\begin{proof}
-    \leanok
-    A relation $\sum_c z_c\tr(A_c^w)=0$ for every word of length $L$
-    pairs the tuple $(z_cI_{D_c})_c$ to zero against the whole product
-    matrix algebra. Nondegeneracy gives $z_cI_{D_c}=0$, and $D_c>0$
-    gives $z_c=0$. Vectorizing operator entries preserves these relations.
+\begin{proof}\leanok
+    If $\sum_c z_c\tr(A_c^w)=0$ for all words of length $L$, then $(z_cI_{D_c})_c$ is orthogonal to the
+    product algebra, so $z_c=0$. For operators vectorize the entries.
 \end{proof}
 
 \begin{lemma}[Associativity of the exact fusion multiplicities]
@@ -467,12 +425,10 @@ The common final-bond identity factor is suppressed in these formulas.
         \label{eq:glm_boundary_fusion_associative}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_periodic_independence}
-    At a positive length where the periodic block operators are linearly
-    independent, expanding both sides of $(O_aO_b)O_c=O_a(O_bO_c)$ and
-    comparing coefficients of each $O_q$ yields the associativity relation.
+    At a length with independent periodic block operators, compare the coefficients of $O_q$ in
+    $(O_aO_b)O_c=O_a(O_bO_c)$.
 \end{proof}
 
 \begin{lemma}[The exact action multiplicities form a NIM-rep]
@@ -489,16 +445,12 @@ The common final-bond identity factor is suppressed in these formulas.
         \label{eq:glm_boundary_action_nimrep}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_periodic_independence,thm:mpo_symmetric_nimrep}
-    Choose a positive length with independent periodic state blocks.
-    Expand the associativity identity
+    At a length with independent periodic state blocks, compare the coefficients of $\ket{\psi_y}$ in
     \begin{align*}
-        (O_aO_b)\ket{\psi_x} & =O_a(O_b\ket{\psi_x})
+        (O_aO_b)\ket{\psi_x} & =O_a(O_b\ket{\psi_x}).
     \end{align*}
-    and compare the coefficients of each $\ket{\psi_y}$. The equality of complex
-    coefficients is an equality of their natural-number multiplicities.
 \end{proof}
 
 \begin{lemma}[Fusion and action laws from arbitrary boundaries]
@@ -514,11 +466,8 @@ The common final-bond identity factor is suppressed in these formulas.
     (\ref{eq:glm_boundary_fusion_associative}), and the NIM relation
     (\ref{eq:glm_boundary_action_nimrep}).
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_source_decomposition,thm:glm_boundary_periodic_expansions,thm:glm_boundary_fusion_associative,thm:glm_boundary_action_nimrep}
-    Taking traces in the exact pairwise fusion and action decompositions gives
-    the periodic expansions, and comparing coefficients at an independent
-    length establishes fusion associativity and the NIM relation for the
-    resulting natural-number multiplicities.
+    Traces of the exact decompositions give the periodic expansions; then apply
+    Lemmas~\ref{thm:glm_boundary_fusion_associative} and~\ref{thm:glm_boundary_action_nimrep}.
 \end{proof}

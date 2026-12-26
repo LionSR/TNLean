@@ -57,14 +57,10 @@ coordinates are
     \end{align}
     Here $P_L=(L^*L)^{1/2}$ and $P_R=(R^*R)^{1/2}$. The family may be empty.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_joint_mixed_span,def:mpo_joint_boundary_columns}
-    The family $C_x$ spans simultaneously, so by nondegeneracy of the joint
-    trace pairing the columns $i\mapsto C_x^i[a,b]$ are linearly independent.
-    Those of $L$ are the ones with index $(x,a,V_xb)$, those of $R$ the ones
-    with index $(x,V_xc,e)$; both index maps are injective. Take the polar
-    decomposition of the injective matrices $L$ and $R$.
+    By simultaneous spanning and the joint trace pairing, the columns $i\mapsto C_x^i[a,b]$ are linearly
+    independent. Those of $L$ have the distinct indices $(x,a,V_xb)$, those of $R$ the indices $(x,V_xc,e)$.
 \end{proof}
 
 \begin{lemma}[The Gram matrices retain cross-label entries]
@@ -85,12 +81,10 @@ coordinates are
     \end{tnmath}
     So simultaneous spanning does not make these matrices block diagonal in $x$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_joint_boundary_columns,thm:mpo_joint_mixed_compression}
-    The first two are the definition. When both exterior rows lie in the first
-    sector, only the shared $00$ physical alphabet contributes, and there
-    $V_x^*C_xV_x$ is $A_x^0$.
+    For exterior rows in the first sector only the shared $00$ alphabet contributes, and there $V_x^*C_xV_x$ is
+    $A_x^0$.
 \end{proof}
 
 \begin{lemma}[The original endpoint remains at every interior site]

@@ -44,14 +44,9 @@ in the September 24, 2026 polynomial-PEPS manuscript.
         \end{align}
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Each complementary slice of $(A\otimes I)x$ is $A$ applied to the
-    corresponding slice of $x$. Conversely, choose a preimage under $A$ for
-    each complementary slice and join these slices into one vector.
-    This proves~(\ref{eq:peps_cylinder_range}). The identity extension of
-    $P_S$ is self-adjoint and idempotent, with the required range, proving
-    (\ref{eq:peps_cylinder_projector}).
+\begin{proof}\leanok
+    A slice of $(A\otimes I)x$ is $A$ applied to that of $x$; conversely, join preimages of all slices. $P_S\otimes I$ is self-adjoint and
+    idempotent with range $\mathcal C_R(S)$ by~(\ref{eq:peps_cylinder_range}), which is~(\ref{eq:peps_cylinder_projector}).
 \end{proof}
 
 \begin{lemma}[Sums and images of cylinders]
@@ -73,14 +68,10 @@ in the September 24, 2026 polynomial-PEPS manuscript.
         \label{eq:peps_cylinder_containing}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_cylinder_projector}
-    Decompose each complementary slice to prove the sum identity for two
-    subspaces, then use finite induction. For images, use
-    $AS=\operatorname{ran}(AP_S)$ and~(\ref{eq:peps_cylinder_range}).
-    For containing regions, extend $P_S$ first to $U$ and then to $V$;
-    the composite extension is $P_S\otimes I_{V\setminus R}$.
+    For sums decompose each slice. For images use $AS=\operatorname{ran}(AP_S)$ and~(\ref{eq:peps_cylinder_range}). For
+    (\ref{eq:peps_cylinder_containing}) extend $P_S$ first to $U$, then to $V$.
 \end{proof}
 
 \begin{definition}[Projected images at nested regions]
@@ -120,17 +111,12 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     \end{align}
     If $S_j\subseteq W_j$, then $\widetilde S_j=0$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_cylinder_operations,thm:peps_cylinder_projector}
-    Equations~(\ref{eq:peps_cylinder_sum}) and
-    (\ref{eq:peps_cylinder_containing}) identify the cylinder of $W_j$ with
-    $\sum_{i<j}\mathcal C_i$. By~(\ref{eq:peps_cylinder_image}),
-    the cylinder of $(I-P_{W_j})S_j$ is the image of $\mathcal C_j$ under
-    $(I-P_{W_j})\otimes I_{V\setminus R_j}$.
-    Equation~(\ref{eq:peps_cylinder_projector}) identifies this operator
-    with $I_V-P_{\mathcal E_{j-1}}$.
-    If $S_j\subseteq W_j$, then $I-P_{W_j}$ vanishes on $S_j$.
+    (\ref{eq:peps_cylinder_sum}) and (\ref{eq:peps_cylinder_containing}) give (\ref{eq:peps_cylinder_earlier_span}), and
+    (\ref{eq:peps_cylinder_image}) gives (\ref{eq:peps_cylinder_global_image}), as
+    $(I-P_{W_j})\otimes I_{V\setminus R_j}=I_V-P_{\mathcal E_{j-1}}$ by~(\ref{eq:peps_cylinder_projector}). On $S_j\subseteq W_j$,
+    $I-P_{W_j}$ vanishes.
 \end{proof}
 
 \begin{lemma}[Orthogonal cylinders with the same prefix spans]
@@ -155,19 +141,16 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     Each inside rank satisfies $\dim\widetilde S_j\leq\dim S_j$, and hence
     $\sum_j\dim\widetilde S_j\leq\sum_j\dim S_j$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_nested_cylinder_images}
-    For $x\in\mathcal C_j$, decompose
-    $x=P_{\mathcal E_{j-1}}x+(I-P_{\mathcal E_{j-1}})x$. By~(\ref{eq:peps_cylinder_global_image}) this gives
+    Split $x\in\mathcal C_j$ by $P_{\mathcal E_{j-1}}$; by~(\ref{eq:peps_cylinder_global_image})
     \begin{align}
         \mathcal E_{j-1}+\mathcal C_j
          & =\mathcal E_{j-1}\mathbin{\oplus}\widetilde{\mathcal C}_j,
         \label{eq:peps_cylinder_global_split}
     \end{align}
-    an orthogonal sum. Induction on $j$ gives~(\ref{eq:peps_cylinder_prefix}). For $i<j$ the space
-    $\widetilde{\mathcal C}_i$ lies in $\mathcal E_{j-1}$ and is therefore orthogonal to $\widetilde{\mathcal C}_j$.
-    By~(\ref{eq:peps_cylinder_innovation}), $\widetilde S_j$ is a linear image of $S_j$, whence the ranks.
+    orthogonally. Induct on $j$ for~(\ref{eq:peps_cylinder_prefix}). For $i<j$, $\widetilde{\mathcal C}_i\subseteq\mathcal E_{j-1}$ is
+    orthogonal to $\widetilde{\mathcal C}_j$. By~(\ref{eq:peps_cylinder_innovation}) $\widetilde S_j$ is a linear image of $S_j$.
 \end{proof}
 
 \begin{lemma}[Sum of the orthogonal cylinder projectors]
@@ -187,15 +170,10 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     $\sum_j\mathcal C_j$ is supported on $U$: there is an orthogonal
     projector $B$ on $\mathcal H_U$ whose identity extension is that projector.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_nested_cylinder_orthogonalization,thm:peps_cylinder_projector,thm:peps_cylinder_operations}
-    Orthogonal subspaces have mutually annihilating orthogonal projectors.
-    Their sum is therefore the orthogonal projector onto their direct sum;
-    apply~(\ref{eq:peps_cylinder_prefix}) with $k=n$.
-    For support, write each original cylinder over $U$ using
-    (\ref{eq:peps_cylinder_containing}), take the sum of its inside spaces,
-    and apply~(\ref{eq:peps_cylinder_projector}).
+    Projectors onto orthogonal subspaces annihilate each other and add up; use~(\ref{eq:peps_cylinder_prefix}) with $k=n$. For the support,
+    write each cylinder over $U$ by (\ref{eq:peps_cylinder_containing}) and apply~(\ref{eq:peps_cylinder_projector}).
 \end{proof}
 
 \begin{samepage}

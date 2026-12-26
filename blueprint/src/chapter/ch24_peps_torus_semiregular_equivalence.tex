@@ -33,9 +33,8 @@
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Since the product of $C_Q$ is an isometry, removing it from the overlap
-    and applying overlap preservation for the product of $F$ on the
-    matching-sector support gives the identity.
+    The product of $C_Q$ is an isometry, and that of $F$ preserves overlaps with vectors of the
+    matching-sector support.
 \end{proof}
 
 \begin{lemma}[The weighted torus state under a chosen Fourier intertwiner]%
@@ -63,11 +62,8 @@
  in \cite[Section~7]{Schuch2010PEPS} for given $D_i$ and $Q$.
 \end{lemma}
 \begin{proof}\leanok
-    The weighted contraction has matching-sector support, and
-    the product of $F$ sends it to the averaging-site state of $L$.
-    Because the product of $C_Q$ sends that state to the regular state
-    by the matrix intertwining identity, composing the two equalities gives
-    the stated transformation.
+    The weighted contraction has matching-sector support. The product of $F$ maps it to the
+    averaging-site state of $L$, and that of $C_Q$ this one to the regular state.
 \end{proof}
 
 \begin{lemma}[An ambient physical isometry for the chosen block construction]%
@@ -88,11 +84,9 @@
     The overlap identity holds for all vectors in the original physical space.
 \end{lemma}
 \begin{proof}\leanok
-    Extending $F$ to an isometry $T$ satisfying $TE_V=FE_V$, multiplicativity
-    of product matrices shows that their products agree on
-    $\operatorname{ran}\bigotimes_e E_V$. Because the weighted state lies
-    in this range, it retains the chosen Fourier state equality, and
-    both physical product maps in $\mathcal U$ are isometries.
+    Extend $F$ to an isometry $T$ with $TE_V=FE_V$. The products of $T$ and $F$ agree on
+    $\operatorname{ran}\bigotimes_e E_V$, which contains the weighted state, and both products in
+    $\mathcal U$ are isometries.
 \end{proof}
 
 \begin{theorem}[Finite-torus equivalence from a multiplicity-one semi-regular representation]%
@@ -121,10 +115,7 @@
  in \cite[Section~7]{Schuch2010PEPS} on finite tori.
 \end{theorem}
 \begin{proof}\leanok
-    From the orthonormal Fourier basis of the regular representation, with
-    each irreducible repeated by its dimension, the associated single-copy
-    block representation is unitary and semi-regular with character
-    multiplicity one in every sector. Changing to the original group basis
-    gives $Q$ and the matrix intertwining relation, and applying the ambient
-    physical isometry theorem to these derived data completes the proof.
+    The orthonormal Fourier basis of the regular representation repeats each irreducible by its
+    dimension. One copy of each gives $U$, and the change to the group basis $Q$. Apply
+    Lemma~\ref{thm:peps_torus_semiregular_isometric_extension}.
 \end{proof}

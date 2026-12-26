@@ -36,17 +36,14 @@ spaces and the sampling histories, which say more than the viability of the fina
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:balanced_interval_joint_failure_ancestry,thm:balanced_interval_merge_bounds}
-    Fix $\omega$ outside the union. Strengthen the interval property to
+    Let $\omega\notin\bigcup_JE_J$. The stronger property
     \begin{align*}
-        Q(a,b,S)=P(a,b,S)\land(b-a>w\Longrightarrow\omega\in H_{(a,b)}).
+        Q(a,b,S)=P(a,b,S)\land(b-a>w\Longrightarrow\omega\in H_{(a,b)})
     \end{align*}
-    It holds at every short full leaf. Apply joint failure ancestry to
-    $Q$. A guarded $Q$-failure has two $P$-good children, so
-    nonmembership in $E_J$ gives $\omega\in H_J$.
-    By (\ref{eq:interval_history_local_implication}) the parent also has
-    property $P$, contradicting its $Q$-failure. Thus $Q$ holds at the
-    root and all listed nodes. Every listed node is long, so it also
-    satisfies its history event. This excludes $\omega\in F$.
+    holds at short full leaves. By joint failure ancestry a failure of $Q$ gives a listed $J$ that fails $Q$
+    with two $P$-good children. As $\omega\notin E_J$, $\omega\in H_J$, and
+    (\ref{eq:interval_history_local_implication}) gives $P$ at $J$, a contradiction. Listed nodes are long, so
+    $\omega\notin F$.
 \end{proof}
 
 \begin{lemma}[One product-law bound for the strong joint event]
@@ -73,9 +70,6 @@ spaces and the sampling histories, which say more than the viability of the fina
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:balanced_interval_joint_history_ancestry,lem:balanced_interval_merge_count}
-    Integrate each update-section bound and sum over the root's
-    merge list. This bounds the measure of the guarded union by
-    $|\mathcal I_w(p,r)|\beta\le\max\{r-p-1,0\}\beta$.
-    The deterministic inclusion bounds the outer measure of $F$ by that
-    same union measure.
+    Integrate the section bounds and sum over the merge list: the union of the $E_J$, which contains $F$, has
+    measure at most $|\mathcal I_w(p,r)|\beta\le\max\{r-p-1,0\}\beta$.
 \end{proof}

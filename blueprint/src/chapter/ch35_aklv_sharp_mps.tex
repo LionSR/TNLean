@@ -32,12 +32,10 @@
         \log D_0 & \le C_0(A)u^3/g.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The ceiling is at least $Au^2/g$ and at most $Au^2/g+1$.
-    Since $u\ge1$ and $g\le1$, the latter is at most $(A+1)u^2/g$.
-    Apply the logarithm to the base of $D_0$, use $\log u\le u$,
-    and multiply by its exponent $32(2s_0+1)$.
+\begin{proof}\leanok
+    As $u\ge1$ and $g\le1$, $s_0\le Au^2/g+1\le(A+1)u^2/g$. Take the logarithm of the base of $D_0$, with $\log u\le
+    u$, and multiply
+    by the exponent $32(2s_0+1)$.
 \end{proof}
 
 \begin{lemma}[The two degree regimes]
@@ -56,14 +54,11 @@
         s_0\le z & \implies m<z+1\ \text{ and }\ \ell\le66m^2.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Write $r=(z^3/g)^{1/4}$ and $W=2t+s$. In the first regime,
-    $r\le s_0$, hence $m\le s_0$, and $W\le4225s_0$.
-    Therefore $z\sqrt{W/g}\le65s_0^2$.
-    In the second regime, $r\le z$, hence $m<z+1$, and
-    $W\le4225z$. The identity $r^4=z^3/g$ gives
-    $z\sqrt{W/g}\le65m^2$. Taking ceilings gives both bounds.
+\begin{proof}\leanok
+    Let $r=(z^3/g)^{1/4}$ and $W=2t+s$. If $z\le s_0$, then $r\le s_0$, $m\le s_0$ and $W\le4225s_0$, so
+    $z\sqrt{W/g}\le65s_0^2$. If $s_0\le z$, then $r\le z$, $m<z+1$ and $W\le4225z$, so $r^4=z^3/g$ gives
+    $z\sqrt{W/g}\le65m^2$. Take
+    ceilings.
 \end{proof}
 
 \begin{lemma}[Logarithmic costs of a quadratic degree]
@@ -82,12 +77,9 @@
     If also $z\ge1$ and $n\le z+1$, then
     $\log F\le400000n(1+\log q+\log(z+1))$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The quotient is at most $66n$ and the square root at most $9n$.
-    Bound $q(\ell+1)$ by $67q(n^2+1)$ for the first comparison,
-    and by $67q(z+1)^2$ for the second. The inequality
-    $\log q\ge\log2\ge1/2$ absorbs the numerical constants.
+\begin{proof}\leanok
+    The quotient is at most $66n$, the root at most $9n$. Bound $q(\ell+1)$ by $67q(n^2+1)$, or by $67q(z+1)^2$ for the second
+    comparison, and absorb constants by $\log q\ge\log2\ge1/2$.
 \end{proof}
 
 \begin{lemma}[The uniform fourth-root logarithmic rank bound]
@@ -114,21 +106,12 @@
         \log B & \le 11C(A)\frac{u^3}{g}z.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Split at $z=s_0$. Below that scale, absorb the filter cost into
-    $10000\log D_0$. Above it, use the fourth-root increment in the
-    second quadratic-degree estimate. The exact boundary rank costs at
-    most $s_0\log q+2m\log q$. The first term is absorbed by
-    $\log D_0$. Finally $r\ge1$ and $m<r+1\le2r$.
-    The degree remains $\lceil z\sqrt{(2t+s)/g}\rceil$ throughout.
-    For the final estimate use
-    $\log(z+1)\le4(z+1)^{1/4}$ and $z+1\le2z$ for $z\ge1$.
-    Taking fourth powers gives
-    $(z^3/g)^{1/4}\le(2/g)^{1/4}z$ and
-    $(z^3/g)^{1/4}(z+1)^{1/4}\le(2/g)^{1/4}z$.
-    Since $u\ge1$, $g\le1$ and $z\ge1$, the constant term and the
-    remaining coefficient are absorbed into $11u^3z/g$.
+\begin{proof}\leanok
+    For $z\le s_0$ the filter costs at most $10000\log D_0$; otherwise use the second quadratic-degree estimate. The
+    boundary rank
+    costs $s_0\log q+2m\log q$, with first term below $\log D_0$, and $m<r+1\le2r$. For the last two bounds,
+    $\log(z+1)\le4(z+1)^{1/4}$ and $z+1\le2z$ give $(z^3/g)^{1/4}\le(2/g)^{1/4}z$ and
+    $(z^3/g)^{1/4}(z+1)^{1/4}\le(2/g)^{1/4}z$; as $u,z\ge1$ and $g\le1$, $11u^3z/g$ absorbs all terms.
 \end{proof}
 
 \begin{lemma}[The separated logarithmic rank budget]
@@ -153,14 +136,9 @@
     These estimates are numerical; the shrinking--rank inequality of the
     projectors is not claimed at the smaller width $s_0$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The ceiling estimate gives $s_0\le(A+1)v^2/g$.  Taking the logarithm of
-    $q(s_0^2+1)$ retains the term $2\log(1/g)$, which yields
-    $v^3+v^2w$.  The two degree regimes and the fourth-root comparison are
-    unchanged.  Since $v^3/g\le(v^3+v^2w)/g$, the last estimate follows by
-    the same linear-accuracy absorption as in
-    Lemma~\ref{thm:aklv_accuracy_fourth_root_log_rank}.
+\begin{proof}\leanok
+    Here $s_0\le(A+1)v^2/g$, and $\log(q(s_0^2+1))$ retains $2\log(1/g)$, which yields $v^3+v^2w$. The rest is as for
+    Lemma~\ref{thm:aklv_accuracy_fourth_root_log_rank}, with $v^3/g\le(v^3+v^2w)/g$ for the last estimate.
 \end{proof}
 
 \begin{lemma}[Cubic local-dimension cost at fixed gap]
@@ -223,17 +201,10 @@
         \log B\le 11C(A)\frac{u^3}{g}\log\frac{128}{\rho}.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The two distinct spectral values force $q\ge2$ and a nonempty chain.
-    An endpoint unitary orthogonalizes the unique ground vector while
-    changing the energy by at most one, giving $g\le1$.
-    Apply the accuracy-window construction and its uniform rank
-    comparison. The failed-window case retains the ground vector itself.
-    For unit vectors,
-    $1-\operatorname{Re}\langle y,\Omega\rangle
-        =\|y-\Omega\|^2/2$, and the modulus of the overlap is at least its
-    real part.
+\begin{proof}\leanok
+    Two spectral values force $q\ge2$. A unitary at an endpoint maps $\Omega$ to an orthogonal vector and changes the energy by at
+    most one, so $g\le1$. Apply the accuracy-window construction and its rank comparison, or keep $\Omega$ if the window fails. The overlap
+    is at least $\operatorname{Re}\langle y,\Omega\rangle=1-\|y-\Omega\|^2/2$.
 \end{proof}
 
 \begin{lemma}[Physical per-cut approximation at fixed gap]
@@ -277,13 +248,10 @@
     and $\operatorname{SR}_k(y)\le D$, then the mass beyond the $D$
     leading eigenvalues of the left marginal of $\Omega$ is at most $\rho$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Expanding the squared distance gives
-    $|\langle\Omega,y\rangle|^2\ge1-\rho$.
-    The variational Schmidt-overlap inequality bounds that overlap by
-    the sum of the $D$ largest marginal eigenvalues. If $D$ exceeds the
-    marginal dimension, its discarded mass is zero.
+\begin{proof}\leanok
+    As $|\langle\Omega,y\rangle|^2\ge1-\rho$, the $D$ largest marginal eigenvalues have sum at least $1-\rho$ by the
+    variational Schmidt inequality. If $D$ exceeds the
+    dimension, nothing is discarded.
 \end{proof}
 
 \begin{definition}[The sequential spectral approximant]
@@ -324,15 +292,10 @@
     \end{align*}
     The constants do not depend on the chain, the gap or the accuracy.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Each discarded mass is at most $\rho$. The general sequential
-    projection inequality gives
-    $\|\Phi_0-\Omega\|^2\le(L-1)\rho\le\epsilon^2/16$.
-    Thus $\Phi_0\ne0$, and normalization at most doubles its distance
-    to the unit vector $\Omega$. The same ordered product has every
-    internal cut rank at most $D$ and hence a matrix product
-    representation. Its scalar normalization preserves that bound.
+\begin{proof}\leanok
+    By the sequential projection inequality $\|\Phi_0-\Omega\|^2\le(L-1)\rho\le\epsilon^2/16$, so $\Phi_0\ne0$, and
+    normalization at
+    most doubles the distance. The internal cut ranks are at most $D$, which gives the matrix product representation.
 \end{proof}
 
 \begin{lemma}[Sequential matrix product approximation at fixed gap]

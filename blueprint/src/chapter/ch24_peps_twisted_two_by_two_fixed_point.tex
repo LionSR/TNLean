@@ -48,11 +48,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_twisted_two_by_two_coordinates}
-    Each $2\times2$ block has four internal bonds, whose labels are summed in the four-site tensor, and
-    each coarse bond consists of two fine ones. For
-    a doubled periodic coordinate $2x+b$, the outgoing bond crosses the seam
-    iff $b=1$ and $x$ is the final coarse coordinate, so exactly the two
-    crossing bonds receive each seam insertion.
+    The bond leaving $2x+b$ crosses the seam iff $b=1$ and $x$ is the final coarse coordinate, so exactly
+    the two fine bonds of a crossing coarse bond are twisted.
 \end{proof}
 
 \begin{lemma}[Nonvanishing of all four-leg regular native closures]%
@@ -67,10 +64,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_g_isometry_coordinate_equiv,thm:peps_regular_torus_closure_independence}
-    Reindexing the four regular labels transfers $G$-isometry to the native
-    four-leg site map, and the closure self-overlap is a positive site
-    factor times a positive power of $|G|$ times
-    $|\{k\in G:kg_0=g_0k,\ kh_0=h_0k\}|\ge1$.
+    Reindexing transfers $G$-isometry to the native site map, and the closure self-overlap is a positive
+    multiple of $|\{k\in G:kg_0=g_0k,\ kh_0=h_0k\}|\ge1$.
 \end{proof}
 
 \begin{lemma}[Coherent superpositions under physical tensor-product isometries]%
@@ -121,13 +116,10 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_two_by_two_isometry,thm:peps_twisted_two_by_two_geometry,lem:peps_multigraph_g_isometric_transport,lem:peps_regular_multigraph_support_tools}
-    The four-leg and eight-leg incidence bijections intertwine simultaneous left
-    translation with the regular incident actions on $\mathcal T_{w,h}$,
-    which gives local $G$-isometry. The contractions are equal by
-    Lemmas~\ref{thm:peps_twisted_two_by_two_geometry}
-    and~\ref{lem:peps_multigraph_g_isometric_transport}, and
-    Lemma~\ref{lem:peps_regular_multigraph_support_tools} places every grouped
-    contraction in $\operatorname{ran}(\bigotimes_vT_{B,v})$.
+    The incidence bijections intertwine left translation with the regular incident actions, which gives
+    local $G$-isometry. The contractions are equal by Lemmas~\ref{thm:peps_twisted_two_by_two_geometry}
+    and~\ref{lem:peps_multigraph_g_isometric_transport}, and in the support by
+    Lemma~\ref{lem:peps_regular_multigraph_support_tools}.
 \end{proof}
 
 \begin{theorem}[All-period uniform twisted $2\times2$ fixed point and coherent superpositions]%
@@ -158,12 +150,10 @@
 
 \begin{proof}\leanok
     \uses{lem:peps_two_by_two_multigraph_support,lem:peps_regular_multigraph_surplus_transport,thm:peps_twisted_two_by_two_support,thm:peps_physical_state_normalization,thm:peps_twisted_two_by_two_fixed_point}
-    Apply Lemma~\ref{lem:peps_regular_multigraph_surplus_transport} on
-    $\mathcal T_{w,h}$ with the single-bond original tensors and bundled
-    $2\times2$ tensors from Lemma~\ref{lem:peps_two_by_two_multigraph_support},
-    and compose with the restricted physical grouping unitary. The closures are nonzero by
-    Lemma~\ref{thm:peps_twisted_two_by_two_support}; normalize by
-    Lemma~\ref{thm:peps_physical_state_normalization}. Superpositions are
+    Apply Lemma~\ref{lem:peps_regular_multigraph_surplus_transport} to the tensors of
+    Lemma~\ref{lem:peps_two_by_two_multigraph_support}, after the physical grouping unitary. The closures
+    are nonzero by Lemma~\ref{thm:peps_twisted_two_by_two_support}; normalize them by
+    Lemma~\ref{thm:peps_physical_state_normalization}, and combine them by
     Lemma~\ref{thm:peps_twisted_two_by_two_fixed_point}.
 \end{proof}
 
@@ -238,19 +228,11 @@ Section~\ref{sec:peps_nonregular_two_by_two_rg}.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    Unitarity of $U$ gives $U^{-1}=U^\dagger$, hence $M^\dagger$ represents
-    $U^{-1}$. Since $\|\ket{\omega}\|=1$,
-    $\braket{\eta\otimes\omega}{\varphi\otimes\xi-\braket{\omega}{\xi}(\Pi_K\varphi)\otimes\omega}
-        =0$ for all $\ket{\eta}\in K$, establishing
-    (\ref{eq:peps_product_right_projector}) on products and on standard basis
-    vectors. Unitary covariance of positive semidefiniteness, kernels, and
-    orthogonal projections yields (2). Bilinearity of $\otimes$ gives generator
-    spanning, and products of orthonormal bases of $K$ and $L$ form an
-    orthonormal basis of $K\otimes L$, giving $\dim(K\otimes L)=(\dim K)(\dim L)$.
-    In (4), a linear map carrying one family to nonzero multiples of another
-    carries span onto span, and the products $g(j)\otimes\omega(k)$ over all
-    pairs of labels span the tensor product; the rest is linearity and
-    $\|f(s_i)\|=R\,\|g(j_i)\|$.
+    As $\|\ket{\omega}\|=1$,
+    $\braket{\eta\otimes\omega}{\varphi\otimes\xi-\braket{\omega}{\xi}(\Pi_K\varphi)\otimes\omega}=0$ for
+    $\ket{\eta}\in K$, which is (\ref{eq:peps_product_right_projector}) on products. Unitary covariance
+    gives (2), products of orthonormal bases give (3). In (4), $U$ carries $f$ to nonzero multiples of
+    the $g(j)\otimes\omega(k)$, which span the tensor product.
 \end{proof}
 
 \begin{definition}[Four-valent tiling geometries and unified depth-1 ambient unitaries]%

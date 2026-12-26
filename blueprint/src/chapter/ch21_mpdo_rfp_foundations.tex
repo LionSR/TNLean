@@ -304,33 +304,23 @@
     physical site.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpdo_trace_loop_chain,def:cpsv_example412_site_sign,def:cpsv_example412_configuration_sign}
-    Since the two virtual sectors are diagonal, set $z_0=1$ and $z_1=-1$.
-    A physical configuration $\sigma$ has weight
+    With $z_0=1$, $z_1=-1$, a configuration $\sigma$ has the nonnegative weight
     \begin{align}
         2^{-N}+4^{-N}\prod_{k=0}^{N-1}z_{\sigma_k}.
         \notag
     \end{align}
-    This proves the closed-operator formula. Each diagonal entry is either
-    $2^{-N}+4^{-N}$ or $2^{-N}-4^{-N}$ and is nonnegative. Contracting the
-    physical indices gives $\mathcal T_K=\operatorname{diag}(1,0)$, whence
-    $\tr\rho_N(K)=\tr(\mathcal T_K^N)=1$ for $N\geq1$ and
-    $\mathcal T_K^2=\mathcal T_K$.
-
-    Direct contraction with a virtual matrix $X$ gives the two closure
-    formulas. Set $X_* = \operatorname{diag}(2,8)$. Then
+    Contraction gives the two closures and $\mathcal T_K=\operatorname{diag}(1,0)$, hence
+    $\tr\rho_N(K)=\tr(\mathcal T_K^N)=1$. For $X_*=\operatorname{diag}(2,8)$,
     \begin{align}
         K_2(X_*) & =\frac12(I\otimes I+Z\otimes Z)\geq0,
         \notag                                               \\
         K_1(X_*) & =I+2Z=\operatorname{diag}(3,-1)\not\geq0.
         \notag
     \end{align}
-    If the coarse-graining channel $\mathcal S$ of
-    Definition~\ref{def:is_rfp_via_ts} existed, complete positivity would give
-    $\mathcal S[K_2(X_*)]\geq0$, whereas its intertwining identity would give
-    $\mathcal S[K_2(X_*)]=K_1(X_*)$. This is a contradiction.
+    So no completely positive map sends $K_2(X_*)$ to $K_1(X_*)$, as $\mathcal S$ in
+    Definition~\ref{def:is_rfp_via_ts} would.
 \end{proof}
 
 \begin{lemma}[Marginals of combinations of the identity and the Pauli $Z$ string]
@@ -351,11 +341,9 @@
     have this form at every length $N\geq0$, then $K$ saturates the area law.
 \end{lemma}
 \begin{proof}\leanok
-    Since $\tr\sigma_z=0$, the trace of $\rho^{(N)}(K)$ is $2^Na_N$, and tracing
-    out the $N-L\geq1$ remaining sites leaves $2^{N-L}a_N\,I^{\otimes L}$. Their
-    quotient is $2^{-L}I^{\otimes L}$, of entropy $L\log2$. For $1\leq L<N$ the
-    entropies of the blocks of lengths $L$ and $N-L$ therefore add to $N\log2$,
-    so the mutual information does not depend on $L$.
+    Since $\tr\sigma_z=0$, tracing out $N-L\geq1$ sites leaves $2^{N-L}a_N\,I^{\otimes L}$; normalized it is
+    $2^{-L}I^{\otimes L}$, of entropy $L\log2$. For $1\leq L<N$ the entropies of the two blocks add to
+    $N\log2$, independently of $L$.
 \end{proof}
 
 \begin{lemma}[A canonical-form, area-law-saturating MPDO without
@@ -404,30 +392,18 @@
     \cite[Section~2.3, lines~214--245]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:identity_plus_z_string_marginals,thm:kato_deformed_mpdo_fixed_tensor_obstruction,def:cpsv_canonical_form,def:is_sal,lem:bond_dimension_one_identity_transfer_normal}
-    Every letter of $A_K$ is diagonal and the block letters are scalars, so
-    the weighted direct sum is the entrywise check
+    The letters with $i\ne j$ vanish, and
     \begin{align}
         \mu_0A_0^{(i,i)} & =\frac12,        &
         \mu_1A_1^{(i,i)} & =\frac{(-1)^i}4,
         \notag
     \end{align}
-    whose right-hand sides are the two virtual diagonal entries of $K^{ii}$;
-    the letters with $i\ne j$ vanish on both sides. Each block satisfies
-    $\sum_{i,j}A_k^{(i,j)}\,\overline{A_k^{(i,j)}}=1$, hence has identity
-    transfer map and is a normal tensor by
-    Lemma~\ref{lem:bond_dimension_one_identity_transfer_normal}. The
-    weighted direct sum of positive-dimensional normal blocks is in
-    CPSV canonical form by Definition~\ref{def:cpsv_canonical_form}.
-
-    Since $\rho_N(K)=2^{-N}I+4^{-N}Z^{\otimes N}$,
-    Lemma~\ref{lem:identity_plus_z_string_marginals} gives
-    $\rho_L^{(N)}(K)=2^{-L}I$ and $S_L^{(N)}(K)=L\log2$ for $1\leq L<N$, and
-    saturation of the area law.
-
-    The remaining properties are those of
+    are the virtual diagonal entries of $K^{ii}$. As
+    $\sum_{i,j}A_k^{(i,j)}\,\overline{A_k^{(i,j)}}=1$, each block has identity transfer map and is normal by
+    Lemma~\ref{lem:bond_dimension_one_identity_transfer_normal}. For the reduced states and the area law apply
+    Lemma~\ref{lem:identity_plus_z_string_marginals} to $\rho_N(K)=2^{-N}I+4^{-N}Z^{\otimes N}$. The rest is
     Lemma~\ref{thm:kato_deformed_mpdo_fixed_tensor_obstruction}.
 \end{proof}
 
@@ -600,16 +576,9 @@
 
 % Counterexample analysed in docs/paper-gaps/cpsv16_zcl_canonical_form_normalization.tex.
 \begin{proof}\leanok
-    Consider the diagonal purification at $d=d_K=2$ and $D=D'=1$ with
-    amplitudes $A=[\tfrac{1}{\sqrt2},0,0,\tfrac{1}{\sqrt2}]$. The purifying
-    tensor is a pure-state renormalization fixed point, since $\sum|A|^2=1$
-    makes its transfer map the identity. The ancilla contraction
-    $M^{ij}=\sum_k A^{(i,k)} \overline{A^{(j,k)}}$
-    gives the scalar entries $M^{00}=M^{11}=\tfrac12$ (off-diagonal $0$), so the
-    induced transfer map is $\tfrac12\cdot\id$ and
-    $\E_M\circ\E_M=\tfrac14\cdot\id\neq\E_M$: the trace contraction has
-    dropped the leading eigenvalue from $1$ to $\tfrac12$. The
-    physical-trace transfer is $1$ and idempotent.
+    Let $d=d_K=2$, $D=D'=1$ and $A=[\tfrac{1}{\sqrt2},0,0,\tfrac{1}{\sqrt2}]$. As $\sum|A|^2=1$, the transfer
+    map of $A$ is the identity. The ancilla contraction has $M^{00}=M^{11}=\tfrac12$ and zeros elsewhere, so
+    $\E_M=\tfrac12\id$ is not idempotent, although the physical-trace transfer is $1$.
 \end{proof}
 
 \begin{lemma}[Physical-trace transfer of the maximally mixed tensor]
@@ -658,22 +627,18 @@
     purification theorem in \cite[lines~744--786]{Cirac2016MPDO_arXiv} are equivalent.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Closing the physical legs of the purification gives
+\begin{proof}\leanok
+    Closing the physical legs gives
     \begin{tnmath}
         \[ \mathcal T_M = \tn{ M : trace } = \tn[trace=y]{ e & A & e^{-1} \\ & \bar A & }, \qquad\qquad
             \mathcal T_M^2 = \tn[trace=y]{ e & A & A & e^{-1} \\ & \bar A & \bar A & }. \]
     \end{tnmath}
-    The identification $e$ is
-    bijective, so
+    As $e$ is bijective,
     \begin{tnmath}
         \[ \mathcal T_M^2=\mathcal T_M \qquad\Longleftrightarrow\qquad
             \tn[trace=y]{ A & A \\ \bar A & \bar A } = \tn[trace=y]{ A \\ \bar A }. \]
     \end{tnmath}
-    On the right stands the transfer matrix of $\widehat A$, up to the exchange
-    of its two Kronecker factors, so it says that
-    $\E_{\widehat A}\circ\E_{\widehat A}=\E_{\widehat A}$.
+    The right side is, up to the exchange of the Kronecker factors, idempotence of $\E_{\widehat A}$.
 \end{proof}
 
 \begin{theorem}[A purification RFP has idempotent physical-trace transfer]
@@ -855,15 +820,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The canonical representative expansion writes the purifying vector
-    as a sum with coefficients $m_j(N)$. Forming the outer product and
-    tracing the ancillas gives the stated coefficients for each pair of
-    representatives. The square-root isometry form gives each representative
-    vector by applying the common residual isometry at the sites of the
-    virtual ring. The virtual similarities cancel around the ring. Tracing
-    the ancillas after these isometries applies $\mathcal E$ at each site.
-    The isometry identity makes this channel trace-preserving, and its
-    ancillary matrix elements give a Kraus representation.
+    The canonical representative expansion has the coefficients $m_j(N)$, and by the square-root isometry form
+    its vectors are the $\ket{\Phi_j^{(N)}}$ under the residual isometry at every site, as the
+    virtual similarities cancel around the ring. The ancillary trace then applies $\mathcal E$, trace-preserving by the
+    isometry identity; its Kraus operators are the ancillary matrix elements.
 \end{proof}
 
 \begin{lemma}[A locally purified product state with nonidempotent transfer]
@@ -880,11 +840,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Use a one-dimensional ancilla and let the two purifier letters be
-    $Q=E_{00}+E_{12}$ and $0$ on a three-dimensional virtual space. The
-    only word with a nonzero trace is the all-zero word, with trace one
-    at every positive length. The one-site ancillary contraction therefore
-    gives the stated product operators. The purifier transfer sends
-    $E_{22}$ to $E_{11}$ and sends $E_{11}$ to zero. Hence the purifier
-    transfer is nonidempotent, as is the physical-trace transfer of $M$.
+    Take a one-dimensional ancilla and the letters $Q=E_{00}+E_{12}$ and $0$ on a three-dimensional virtual
+    space. Only the all-zero word has a nonzero trace, $\tr Q^N=1$. As the purifier transfer sends
+    $E_{22}\mapsto E_{11}\mapsto0$, it is not idempotent, and neither is that of $M$.
 \end{proof}

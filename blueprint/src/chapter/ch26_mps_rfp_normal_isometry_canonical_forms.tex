@@ -57,25 +57,11 @@
     $\E_A(Y)=Y$ and $\tr(Y)=0$, then $Y=0$.
 \end{lemma}
 \begin{proof}\leanok
-    Injectivity makes $\E_A$ irreducible
-    (Theorem~\cite[``Injectivity implies irreducibility'']{QICLean2026Blueprint}), and the left-canonical
-    normalization makes it a channel (Theorem~\cite[``Transfer map is a channel'']{QICLean2026Blueprint}).
-    Apply the traceless fixed-point theorem for irreducible channels
-    \cite[Traceless fixed points of an irreducible channel]{QICLean2026Blueprint}.
-    Its argument uses the Cesàro fixed-point theorem
-    \cite[Cesàro fixed-point theorem]{QICLean2026Blueprint} to choose
-    $\rho\geq0$, $\rho\neq0$, with $\E_A(\rho)=\rho$.
-    The positive fixed-point decomposition
-    \cite[Positive fixed-point decomposition]{QICLean2026Blueprint}
-    gives $H=H_+-H_-$ with $H_\pm\geq0$ and $\E_A(H_\pm)=H_\pm$
-    for every traceless Hermitian fixed point $H$.
-    Positive-eigenvector uniqueness at eigenvalue $1$
-    \cite[PSD eigenvector uniqueness for irreducible CP maps]{QICLean2026Blueprint}
-    gives $H_\pm=c_\pm\rho$. Since $\tr(\rho)>0$,
-    $0=\tr(H)=(c_+-c_-)\tr(\rho)$ implies $H=0$.
-    For arbitrary $Y$, the Hermitian matrices $Y+Y^\dagger$ and
-    $i(Y-Y^\dagger)$ are fixed and traceless. Both vanish, hence
-    $Y+Y^\dagger=Y-Y^\dagger=0$ and $2Y=0$.
+    By injectivity $\E_A$ is an irreducible \cite[``Injectivity implies irreducibility'']{QICLean2026Blueprint}
+    channel \cite[``Transfer map is a channel'']{QICLean2026Blueprint}, so this
+    is~\cite[Traceless fixed points of an irreducible channel]{QICLean2026Blueprint}: Hermitian fixed points are
+    differences of positive ones \cite[Positive fixed-point decomposition]{QICLean2026Blueprint}, which are multiples
+    of one~$\rho$ \cite[PSD eigenvector uniqueness for irreducible CP maps]{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Rank-one classification for RFP transfer maps]%
@@ -237,14 +223,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:rfp_nt_injective,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective,lem:isometry_canonical_form_gauge_invariant}
-    By Lemma~\ref{thm:rfp_nt_cfii_diagonal_fixed_point} there is a unitary $X$
-    such that $B^i=X^\dagger A^iX$ is left-canonical and $\E_B$ has a positive
-    diagonal fixed point $\rho$. By
-    Lemma~\ref{lem:isometry_canonical_form_gauge_invariant} it suffices to
-    treat $B$, which is injective by Lemma~\ref{thm:rfp_nt_injective}. The
-    rank-one classification gives $\E_B(Y)=\frac{\tr(Y)}{\tr(\rho)}\rho$.
-    With $\rho_0=\rho/\tr(\rho)$, which has trace one, and matrix units
-    $e_{\alpha,\beta}$,
+    Lemmas~\ref{thm:rfp_nt_cfii_diagonal_fixed_point} and~\ref{lem:isometry_canonical_form_gauge_invariant} reduce to a
+    left-canonical unitary gauge $B^i=X^\dagger A^iX$ with a positive diagonal fixed point $\rho$, injective by
+    Lemma~\ref{thm:rfp_nt_injective}. The rank-one classification gives $\E_B(Y)=\tr(Y)\rho_0$, $\rho_0=\rho/\tr(\rho)$,
+    and
     \begin{align}
         \sum_{\alpha,\beta}\bigl(\sqrt{\rho_0}\,e_{\alpha,\beta}\bigr)Y
         \bigl(\sqrt{\rho_0}\,e_{\alpha,\beta}\bigr)^\dagger
@@ -252,12 +234,8 @@
         =\E_B(Y).
         \notag
     \end{align}
-    Injectivity gives $d\ge D^2$, so Kraus freedom provides an isometry $V$
-    with
-    $B^i=\sum_{\alpha,\beta}V_{i,(\alpha,\beta)}\sqrt{\rho_0}\,e_{\alpha,\beta}$.
-    Hence $B^i=\sqrt{\rho_0}\,U^i$ with
-    $(U^i)_{\alpha,\beta}=V_{i,(\alpha,\beta)}$, and $V^\dagger V=\Id$ is the
-    unit pair-index isometry condition.
+    As $d\ge D^2$ by injectivity, Kraus freedom gives an isometry $V$ with
+    $B^i=\sum_{\alpha,\beta}V_{i,(\alpha,\beta)}\sqrt{\rho_0}\,e_{\alpha,\beta}=\sqrt{\rho_0}\,U^i$.
 \end{proof}
 
 
@@ -327,10 +305,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_bond_dim_pos,thm:cpsv_normal_tp_gauge,thm:cpsv_normal_eventually_injective,thm:gauge_invariance_normal,lem:rfp_parent_gauge_invariance,lem:isometry_canonical_form_gauge_invariant,thm:isometry_canonical_form_of_rfp_nt,thm:is_rfp_of_isometry_canonical_form}
-    The bond dimension is positive by Lemma~\ref{thm:cpsv_normal_bond_dim_pos}. If $\E_A^2=\E_A$,
-    Lemma~\ref{thm:cpsv_normal_tp_gauge} gives a left-canonical gauge of $A$, again idempotent and normal. It has the
-    square-root form by Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt}, and so has $A$ by
-    Lemma~\ref{lem:isometry_canonical_form_gauge_invariant}. The converse is
+    If $\E_A^2=\E_A$, then $D>0$ (Lemma~\ref{thm:cpsv_normal_bond_dim_pos}), a left-canonical gauge
+    (Lemma~\ref{thm:cpsv_normal_tp_gauge}) has the square-root form
+    (Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt}), and so has $A$
+    (Lemma~\ref{lem:isometry_canonical_form_gauge_invariant}). The converse is
     Lemma~\ref{thm:is_rfp_of_isometry_canonical_form}.
 \end{proof}
 
@@ -350,17 +328,13 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:normal_rfp_iff_isometry_canonical_form,thm:prep_mpv_fixed_point_tensor,lem:rfp_parent_gauge_invariance}
-    By Lemma~\ref{thm:normal_rfp_iff_isometry_canonical_form}, idempotence gives, with the
-    isometry $V_{i,(l,r)}=U^i_{lr}$,
+    By Lemma~\ref{thm:normal_rfp_iff_isometry_canonical_form}, idempotence gives, with $V_{i,(l,r)}=U^i_{lr}$,
     \begin{tnmath}
         \[ \tn{ A } = \tn{ X & \sqrt\rho & U & X^{-1} } = \tn{ & & V & & \\ X & \sqrt\rho & \lrcorner & \llcorner & X^{-1} } \]
     \end{tnmath}
-    and $X$ cancels on every bond of the ring
-    (Lemma~\ref{thm:prep_mpv_fixed_point_tensor}). Conversely, let $B$ be $V$
-    applied to the fixed-point tensor of $\sigma$. Its transfer map
-    $Y\mapsto\tr(Y)\sigma$ is idempotent. Since $A$ is normal and has the states
-    and the bond dimension of $B$, the two tensors are gauge equivalent, so
-    $\E_A$ is idempotent.
+    and $X$ cancels on the ring (Lemma~\ref{thm:prep_mpv_fixed_point_tensor}). Conversely, the states come from a
+    tensor with idempotent transfer map $Y\mapsto\tr(Y)\sigma$, gauge equivalent to the normal $A$ of the same bond
+    dimension.
 \end{proof}
 
 Across all blocks, the repaired trace-normalized decomposition

@@ -25,13 +25,10 @@
             \tn{ ( & B \\ & \bar B } = \tn{ ( } \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{lem:trace_mul_transfer_map_adjoint,lem:irreducible_transfer_perron_pair,thm:posDef_adjoint_eigenvector,thm:tp_gauge_from_adjoint_fixed,lem:tp_gauge_equiv}
-    \leanok
-    Positive-definite right and left Perron eigenvectors have the same positive eigenvalue by the trace pairing, and it is one
-    since the spectral radius is one. Thus the left Perron eigenvector $\sigma$ is a fixed point of the adjoint map, and
-    Lemma~\ref{thm:tp_gauge_from_adjoint_fixed} applies.
-    A similarity preserves irreducibility.
+    By the trace pairing the positive-definite right and left Perron eigenvectors have the same eigenvalue, the
+    spectral radius one. Apply Lemma~\ref{thm:tp_gauge_from_adjoint_fixed} to the left one, $\sigma$.
 \end{proof}
 
 \begin{lemma}[Spectral normality gives a pure trace-preserving gauge]
@@ -85,14 +82,10 @@
 
 \begin{proof}\leanok
     \uses{thm:normal_irreducible_tensor,thm:normal_tensor_nonzero_matrix,thm:tp_data_irreducible,thm:normality_rescaling_invariance,thm:gauge_invariance_normal,thm:gauge_invariance,lem:eval_word_smul,thm:is_normal_tensor_of_is_normal_left_canonical}
-    The tensor $A$ is irreducible by Lemma~\ref{thm:normal_irreducible_tensor}
-    and has a nonzero matrix by Lemma~\ref{thm:normal_tensor_nonzero_matrix}, so
-    Lemma~\ref{thm:tp_data_irreducible} gives $r>0$ and a left-canonical tensor
-    $B$ gauge equivalent to $\zeta A$, where $\zeta=r^{-1/2}$. So $V^{(N)}(B)=\zeta^NV^{(N)}(A)$. Rescaling and gauge
-    preserve normality
-    (Lemmas~\ref{thm:normality_rescaling_invariance}
-    and~\ref{thm:gauge_invariance_normal}), so $B$ is normal, and in the spectral sense by
-    Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical}.
+    By Lemmas~\ref{thm:normal_irreducible_tensor}, \ref{thm:normal_tensor_nonzero_matrix}
+    and~\ref{thm:tp_data_irreducible} some $\zeta A$, $\zeta=r^{-1/2}$, is gauge equivalent to a left-canonical $B$,
+    which is normal by Lemmas~\ref{thm:normality_rescaling_invariance} and~\ref{thm:gauge_invariance_normal}, and in
+    the spectral sense by Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical}.
 \end{proof}
 
 \begin{lemma}[Non-decaying rectangular overlap determines the bond dimension]
@@ -162,12 +155,9 @@
 
 \begin{proof}\leanok
     \uses{lem:mpv_phase_unit_modulus,thm:cpsv_normal_tp_gauge,thm:rect_overlap_norm_one_dim_eq,thm:nt_overlap_norm_one_gauge}
-    In the gauges of Lemma~\ref{thm:cpsv_normal_tp_gauge} the vectors are the same, and
-    $|\zeta|=1$ by Lemma~\ref{lem:mpv_phase_unit_modulus}. So the
-    cross-overlap has norm tending to one, the bond dimensions agree by
-    Lemma~\ref{thm:rect_overlap_norm_one_dim_eq}, and
-    Lemma~\ref{thm:nt_overlap_norm_one_gauge} gives a gauge-phase equivalence between the
-    trace-preserving representatives. Conjugate by the two Perron gauges.
+    In the gauges of Lemma~\ref{thm:cpsv_normal_tp_gauge} $|\zeta|=1$ by Lemma~\ref{lem:mpv_phase_unit_modulus}, so the
+    overlap tends to one in norm. Apply Lemmas~\ref{thm:rect_overlap_norm_one_dim_eq}
+    and~\ref{thm:nt_overlap_norm_one_gauge}.
 \end{proof}
 
 \begin{lemma}[Normal-tensor overlap dichotomy]
@@ -190,9 +180,8 @@
 
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_tp_gauge,thm:overlap_decay_rect_irr_tp,thm:overlap_decay_irr_tp,thm:gauge_invariance,thm:gauge_phase_mpv_scaling,thm:cpsv_normal_mpv_phase_gauge}
-    In their pure trace-preserving gauges, $O_{AB}(N)\to0$ if the bond dimensions of $A$ and $B$ differ, by rectangular overlap
-    decay, and also if their dimensions agree but they are not gauge-phase equivalent. In the remaining case
-    $B^i=\zeta X A^iX^{-1}$, with $|\zeta|=1$ by Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge}, and
+    In trace-preserving gauges $O_{AB}(N)\to0$ by overlap decay, unless the tensors are gauge-phase equivalent. Then
+    $|\zeta|=1$ by Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge}, and
     \begin{tnmath}
         \[ \tn[trace]{ A & \cdots & A \\ \bar B & \cdots & \bar B } = \bar\zeta^N\,\tn[trace]{ A & \cdots & A \\ \bar A & \cdots & \bar A },
             \qquad |O_{AB}(N)| = |O_{AA}(N)| \longrightarrow 1. \]
@@ -232,11 +221,8 @@
 
 \begin{proof}\leanok
     \uses{thm:normal_left_canonical_multiple,thm:cpsv_normal_overlap_dichotomy,lem:bnt_finite_index_overlap_orthonormal_li}
-    By Lemma~\ref{thm:normal_left_canonical_multiple} each $A_j$ may be replaced
-    by a tensor normal in the spectral sense whose vectors are nonzero multiples
-    of those of $A_j$. The replaced tensors are again pairwise not related by a
-    gauge and a scalar. By Lemma~\ref{thm:cpsv_normal_overlap_dichotomy} their
-    self-overlaps tend to $1$ and their mutual overlaps to $0$, and
+    Rescale by Lemma~\ref{thm:normal_left_canonical_multiple} to tensors normal in the spectral sense. By
+    Lemma~\ref{thm:cpsv_normal_overlap_dichotomy} their self-overlaps tend to $1$ and their mutual overlaps to $0$, and
     Lemma~\ref{lem:bnt_finite_index_overlap_orthonormal_li} applies.
 \end{proof}
 
@@ -259,12 +245,9 @@
 
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_separated_eventually_li,thm:gauge_phase_mpv_scaling}
-    Were $A$ and $B$ not related by a gauge and a scalar, their vectors would be
-    linearly independent at every large length by
-    Theorem~\ref{thm:cpsv_normal_separated_eventually_li}. For the second claim,
-    let $\eta$ be the scalar of the gauge relation. Then
-    $\eta^NV^{(N)}(A)=\zeta^NV^{(N)}(A)$ for every large $N$, and $V^{(N)}(A)\neq0$
-    for every large $N$. Comparing two consecutive lengths gives $\eta=\zeta$.
+    Otherwise the vectors are independent at every large length by
+    Theorem~\ref{thm:cpsv_normal_separated_eventually_li}. If $\eta$ is the scalar of the relation,
+    $\eta^NV^{(N)}(A)=\zeta^NV^{(N)}(A)\neq0$ for every large $N$, so $\eta=\zeta$.
 \end{proof}
 
 \begin{lemma}[Geometric proportionality phase for normal tensors]

@@ -33,14 +33,12 @@ parameter and the input set, and not on the ground state.
     vector or viability witness.
 \end{lemma}
 \begin{proof}\leanok
-    Choose an equivalent open-chain representation with scalar cap and
-    local entries of modulus at most one. Round its parameters at mesh
-    $\delta=2^{-t}$. The contraction estimate gives error at most
-    $q^kD^{k+1}((1+\delta)^{k+1}-1)$. Since $0\le\delta\le1$,
+    Take an equivalent open-chain representation with scalar cap and entries of modulus at most one, and round at mesh
+    $\delta=2^{-t}$. The error is at most $q^kD^{k+1}((1+\delta)^{k+1}-1)$, and
     \[
-        (1+\delta)^{k+1}-1\le\delta(k+1)2^k.
+        (1+\delta)^{k+1}-1\le\delta(k+1)2^k,
     \]
-    The choice of $t$ gives $K2^{-t}\le\epsilon$, as required.
+    as $0\le\delta\le1$, so it is at most $K2^{-t}\le\epsilon$.
 \end{proof}
 
 \begin{lemma}[Viability under rounding of subnormalized columns]
@@ -65,11 +63,8 @@ parameter and the input set, and not on the ground state.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Replace the columns independently. Their joint Euclidean error is at
-    most $\sqrt m\,\theta$. Extend by $W$ and divide by the original
-    norm, losing at most a factor $c^{-1}$. Normalizing the perturbed
-    witness costs at most twice this distance in overlap. The displayed
-    mesh bounds the total overlap loss by $1/12$.
+    Replacing the columns costs at most $\sqrt m\,\theta$ in norm, extension by $W$ and division by $\|u\|$ a factor $c^{-1}$, and
+    normalization a factor two in overlap. The last mesh bounds the loss by $1/12$.
 \end{proof}
 
 \begin{lemma}[Bit bound for the tensor precision]
@@ -93,12 +88,8 @@ parameter and the input set, and not on the ground state.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The dimension bounds and $k+1\le2^{k+1}$ give
-    $K\le2^{ak+c(k+1)+(k+1)+k}$. Dividing by $\epsilon\ge2^{-r}$
-    adds at most $r$ to this exponent. Taking the natural ceiling and
-    then the ceiling binary logarithm preserves the bound.
-    Finally $C\le2^{\ell_2(C)}$ and $L\le2^{\ell_2(L)}$ bound the
-    polynomial bond dimension by the required power of two.
+    As $k+1\le2^{k+1}$, $K\le2^{ak+c(k+1)+(k+1)+k}$, and dividing by $\epsilon\ge2^{-r}$ adds at most $r$ to the exponent, an
+    integer, so the ceilings keep the bound. For $D\le CL^p$ use $C\le2^{\ell_2(C)}$ and $L\le2^{\ell_2(L)}$.
 \end{proof}
 
 \begin{lemma}[Uniform quadratic bound for the tensor precision]
@@ -132,20 +123,14 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:lvv_tensor_dyadic_precision}
-    Since $L\ge1$ and $v\le CL^p$, one has
-    $v+1\le(C+1)L^p$. The choice of $r_0$ gives
-    $2(C+1)\le\alpha2^{r_0}$, and $L\le2^L$ therefore yields
-    $2^{-r_0-(a+p)L}\le\theta$.
-    Also $\max\{1,B\}\le(D+1)L^s$.
-    Lemma~\ref{thm:lvv_tensor_dyadic_precision} now bounds $t$ by
+    As $v+1\le(C+1)L^p$, $2(C+1)\le\alpha2^{r_0}$ and $L\le2^L$, $2^{-r_0-(a+p)L}\le\theta$. As
+    $\max\{1,B\}\le(D+1)L^s$, Lemma~\ref{thm:lvv_tensor_dyadic_precision} bounds $t$ by
     \begin{align}
         \ell_2(q)L+
         \bigl(\ell_2(D+1)+s\ell_2(L)\bigr)(L+1)
-        +2L+1+r_0+(a+p)L.\notag
+        +2L+1+r_0+(a+p)L,\notag
     \end{align}
-    Using $\ell_2(L)\le L$, each summand is bounded by its constant
-    coefficient times $(L+1)^2$. Their sum is at most $E(L+1)^2$.
-    Finally $2t+5\le(2E+5)(L+1)^2$, giving the stated height bound.
+    which is at most $E(L+1)^2$ by $\ell_2(L)\le L$. Hence $2t+5\le(2E+5)(L+1)^2$.
 \end{proof}
 
 \begin{lemma}[Enlarging the bounds on rational tensor data]
@@ -200,13 +185,8 @@ parameter and the input set, and not on the ground state.
     $M\max\{1,\lceil R\rceil\}$.
 \end{lemma}
 \begin{proof}\leanok
-    Multiply the reduced positive denominators of all real and imaginary
-    coordinates. Each divides the resulting product, which is at most
-    $H^{2P}$. The Gaussian integers are closed under addition and
-    multiplication, proving the sum and product assertions.
-    For the height assertion, write $Mz=a+ib$ with integers $a,b$.
-    Then $|a|,|b|\le M\lceil R\rceil$, and reducing $a/M$ and $b/M$
-    can only decrease their numerator magnitudes and denominators.
+    Let $M$ be the product of the reduced denominators of all real and imaginary coordinates, at most $H^{2P}$. Gaussian integers
+    form a ring. If $Mz=a+ib$, then $|a|,|b|\le M\lceil R\rceil$, and reducing $a/M$ and $b/M$ does not increase heights.
 \end{proof}
 
 \begin{lemma}[Common denominators in open-chain contractions]
@@ -227,11 +207,8 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_common_rational_denominator}
-    Each virtual path contributes a product of $k$ local entries, hence
-    has denominator $M^k$. Summing these products preserves that
-    denominator. Multiplication by the scalar cap adds one factor of
-    $M$. Apply Lemma~\ref{lem:lvv_common_rational_denominator} to the
-    scalar and all stored local entries simultaneously.
+    A virtual path contributes a product of $k$ entries, with denominator $M^k$, and the cap a factor $M$. Apply
+    Lemma~\ref{lem:lvv_common_rational_denominator} to all of them together.
 \end{proof}
 
 \begin{definition}[Physical-coordinate height of a rational tensor]
@@ -267,15 +244,9 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_common_rational_denominator,lem:lvv_open_chain_common_denominator}
-    Fix a physical configuration. Only the selected matrix at each site
-    contributes to its coefficient. These matrices and the scalar have
-    at most $P=1+kD^2$ complex entries. Clear their denominators with
-    $M\le H^{2P}$. The contracted coefficient has denominator $M^{k+1}$.
-    Each local entry and the scalar have norm at most $2H$, while there
-    are at most $D^{k+1}$ virtual paths. Hence the coefficient norm is
-    at most $(2HD)^{k+1}$. The denominator and norm estimates give
-    $\mathcal H(H,b,k)$.
-    Finally $B\le2^B$ and $H\le2^h$ imply the displayed binary bound.
+    The matrices of a physical configuration and the scalar have at most $P=1+kD^2$ entries, of norm at most $2H$, with a common
+    denominator $M\le H^{2P}$. So the coefficient has denominator $M^{k+1}$ and, with at most $D^{k+1}$ paths, norm at most
+    $(2HD)^{k+1}$, which gives $\mathcal H(H,b,k)$. Insert $B\le2^B$ and $H\le2^h$.
 \end{proof}
 
 \begin{definition}[Sequential rational row contraction]
@@ -332,8 +303,7 @@ parameter and the input set, and not on the ground state.
     boundary indices. For $n=0$ the returned coefficient is $c$.
 \end{lemma}
 \begin{proof}\leanok
-    Rational complex arithmetic agrees with complex arithmetic. Induct along the
-    list of matrices with $(uA)B=u(AB)$. Padding with zeros does not change the
+    Rational and complex arithmetic agree. Induct along the matrices with $(uA)B=u(AB)$. Padding with zeros keeps the
     $(0,0)$ entry of the product, which is $1$ for $n=0$.
 \end{proof}
 
@@ -404,9 +374,7 @@ parameter and the input set, and not on the ground state.
     multiplication is performed.
 \end{lemma}
 \begin{proof}\leanok
-    Each term of the scalar product costs six operations for the product and two
-    for the sum, which gives $8D$, then $8D^2$ for the $D$ coordinates of a row and
-    $8nD^2$ for $n$ rows. The scalar cap adds six.
+    Each of the $D$ terms costs $6+2$ operations, and a row has $D$ coordinates. The cap adds six.
 \end{proof}
 
 \begin{lemma}[Heights of computed rational coordinates]
@@ -426,12 +394,8 @@ parameter and the input set, and not on the ground state.
     $6(\lfloor\log_2\mathcal H(H,b,k)\rfloor+1)$.
 \end{lemma}
 \begin{proof}\leanok
-    Equality of complex values gives equality of real and imaginary
-    coordinates. Injectivity of the rational-to-real inclusion then
-    identifies the stored reduced fractions with the coordinates in the
-    height certificate. Apply Lemma~\ref{lem:lvv_contracted_coordinate_height}
-    and correctness of the sequential evaluator. Each signed fraction
-    has length at most twice the height's binary length, plus one sign bit.
+    Real and imaginary parts are unique, so Lemma~\ref{lem:lvv_contracted_coordinate_height} bounds the
+    computed fractions. A signed one has at most twice the binary length of the height, plus one.
 \end{proof}
 
 \begin{tntensors}
@@ -517,11 +481,9 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_rational_contraction_correct,lem:lvv_weighted_transfer_product}
-    Rational arithmetic and zero-padding commute with the passage to complex
-    numbers, so the row contraction gives the entry of $E_0\cdots E_{n-1}$ at the
-    paired zero coordinates, which
-    Lemma~\ref{lem:lvv_weighted_transfer_product} evaluates. The bijection between
-    numbered and left-block configurations is an isometry.
+    The row contraction gives the entry of $E_0\cdots E_{n-1}$ at the paired zero coordinates, which
+    Lemma~\ref{lem:lvv_weighted_transfer_product} evaluates. The numbering of left-block configurations is
+    an isometry.
 \end{proof}
 
 \begin{definition}[Counted weighted overlap contraction]
@@ -577,15 +539,9 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_rational_contraction_arithmetic_count}
-    A weighted term uses one conjugation and two complex products,
-    with count $1+6+6=13$. Adding it to the accumulated sum costs two
-    further operations, giving $15q^2$ for the $q^2$ physical pairs.
-    Evaluating the $M^2$ matrix entries adds their counts, and the stored
-    row update costs $8M^2$ by
-    Lemma~\ref{lem:lvv_rational_contraction_arithmetic_count}.
-    Induction along the sites gives $n(15q^2+8)M^2$.
-    The final conjugation and two scalar multiplications add thirteen,
-    and their computed value includes exactly the two scalar caps.
+    A term costs $1+6+6$ for one conjugation and two products, and $2$ for the sum, which gives $15q^2$ per
+    entry. The row update costs $8M^2$ by
+    Lemma~\ref{lem:lvv_rational_contraction_arithmetic_count}, and the two caps $1+6+6=13$.
 \end{proof}
 
 \begin{lemma}[Expansion of a two-site operator into product operators]
@@ -622,10 +578,9 @@ parameter and the input set, and not on the ground state.
     coordinates of $K$.
 \end{lemma}
 \begin{proof}\leanok
-    If the exterior labels agree, the support of $X$ identifies its matrix element
-    with the entry of $K$ at the labels of $p,r$; if they disagree, it vanishes.
-    The matrix element of $\bigotimes_jF_j^{abcd}$ is one at exactly these labels
-    and zero otherwise.
+    By its support, $X$ is $K$ where the exterior labels agree and vanishes elsewhere, and
+    $\bigotimes_jF_j^{abcd}$ is one at the labels $(a,c),(b,d)$ of $p,r$ with equal exterior labels and
+    zero elsewhere.
 \end{proof}
 
 \begin{lemma}[Rational matrix elements of a sum of local operators]
@@ -701,9 +656,8 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_rational_weighted_overlap_arithmetic_count}
-    A weighted overlap costs $C$ operations, multiplication by the local
-    coefficient six, and the sum two, for each of the $q^4$ labels. The outer sum
-    adds two for each of the $m$ terms.
+    Each of the $q^4$ labels costs $C+6+2$, for the overlap, the coefficient and the sum. Each of the $m$
+    terms adds two.
 \end{proof}
 
 \begin{lemma}[Bounds at every sequential contraction prefix]
@@ -730,11 +684,8 @@ parameter and the input set, and not on the ground state.
     denominator times the larger of one and the norm bound.
 \end{lemma}
 \begin{proof}\leanok
-    A product multiplies denominators and norms, while a partial sum
-    preserves a common denominator and has norm at most the sum of the
-    term norms. Induct along the list of matrices. Apply the same sum
-    estimate to every initial segment of the next scalar product, then
-    use the common-denominator height estimate.
+    Induct along the sites: denominators and norms multiply, and a partial sum of $a$ terms has $a$ times the
+    norm bound. Apply the common-denominator height estimate.
 \end{proof}
 
 \begin{lemma}[Heights inside elementary complex arithmetic]
@@ -757,11 +708,8 @@ parameter and the input set, and not on the ground state.
     $2^{2(e_x+e_y)+1}$.
 \end{lemma}
 \begin{proof}\leanok
-    The reduced height of a rational product is at most the product of
-    the input heights. The height of a sum or difference is at most
-    twice their product. Apply these facts to the four multiplications
-    and the final two operations of complex multiplication. Changing
-    the sign of the imaginary coordinate preserves its reduced height.
+    A rational product has height at most the product of the heights, a sum or difference at most twice
+    that. Conjugation changes only a sign.
 \end{proof}
 
 \begin{lemma}[Intermediate weighted-transfer bounds]
@@ -785,11 +733,9 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_contraction_intermediate_bounds}
-    Zero and complex conjugation preserve a common denominator.
-    Each transfer entry sums $q^2$ products of three entries. Its
-    denominator and norm estimates follow immediately. Apply
-    Lemma~\ref{lem:lvv_contraction_intermediate_bounds} to the
-    paired boundary row, whose denominator and norm bound are one.
+    Each transfer entry sums $q^2$ products of three entries. Apply
+    Lemma~\ref{lem:lvv_contraction_intermediate_bounds} to the boundary row, of denominator and norm bound
+    one.
 \end{proof}
 
 \begin{lemma}[Polynomial binary precision at every weighted prefix]
@@ -819,13 +765,9 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_common_rational_denominator,lem:lvv_weighted_transfer_intermediate_bounds}
-    The caps and local entries form a finite family of at most
-    $P$ complex parameters. Clear their denominators together, and
-    use the entry norm bound $2H$ in
-    Lemma~\ref{lem:lvv_weighted_transfer_intermediate_bounds}.
-    The common-denominator contribution is at most $H^{6Pt}$.
-    Finally $s\le2^s$ for natural $s$ gives
-    $Q\le2^{D_aD_b+2q+3h+3}$, which yields the stated bound.
+    Clear the denominators of the at most $P$ parameters together, so that $M^{3t}\le H^{6Pt}$, and use the
+    norm bound $2H$ in Lemma~\ref{lem:lvv_weighted_transfer_intermediate_bounds}. From $s\le2^s$ one has
+    $Q\le2^{D_aD_b+2q+3h+3}$.
 \end{proof}
 
 \begin{lemma}[Common denominator of partial sums]
@@ -843,10 +785,8 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_common_rational_denominator}
-    Induction identifies the computed value with the finite sum of the
-    computed summands. Sums preserve a common denominator, and the
-    triangle inequality gives the norm bound. Apply the
-    common-denominator coordinate-height estimate.
+    Induct on the number of terms. The triangle inequality bounds the norm, and the common-denominator
+    estimate the heights.
 \end{proof}
 
 \begin{lemma}[Bounds for the capped weighted overlap]
@@ -866,9 +806,8 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_weighted_transfer_intermediate_bounds}
-    The final stored row has denominator $M^{3n}$ and entry norm
-    at most $Q^n$. The two caps add two powers of the denominator and a factor
-    $C^2$ to the norm.
+    The final row has denominator $M^{3n}$ and entry norms at most $Q^n$. The caps contribute $M^2$ and
+    $C^2$.
 \end{proof}
 
 \begin{lemma}[Partial sums within a weighted transfer entry]
@@ -888,10 +827,8 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_rational_accumulation_bounds}
-    Conjugation preserves the denominator and norm. Apply the product
-    denominator formula twice, then apply
-    Lemma~\ref{lem:lvv_rational_accumulation_bounds} to the computed
-    weighted summands in their physical-pair order.
+    Denominators and norms multiply. Apply Lemma~\ref{lem:lvv_rational_accumulation_bounds} to the weighted
+    summands.
 \end{proof}
 
 \begin{lemma}[A common denominator for all local-energy inputs]
@@ -912,10 +849,8 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_common_rational_denominator}
-    There are at most $nqD_a^2$ and $nqD_b^2$ local entries in the
-    two tensor families, two caps, and $mq^4$ local coefficient
-    entries. Apply the finite common-denominator bound to this one
-    family of at most $P$ complex numbers.
+    Apply the finite common-denominator bound to the at most $P$ tensor entries, caps and coefficients as
+    one family.
 \end{proof}
 
 \begin{lemma}[Partial sums in local-energy evaluation]
@@ -946,12 +881,9 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_capped_weighted_overlap_bounds,lem:lvv_rational_accumulation_bounds}
-    Matrix-unit factors have entries zero or one, so their denominators
-    divide $M$ and their norms are at most $C$. The capped overlap
-    bound gives denominator $M^{3n+2}$ and norm at most $C^2Q^n$.
-    Multiplication by the local coefficient contributes one power of
-    $M$ and one factor $C$. Apply the partial-sum bound first to the
-    $q^4$ matrix-unit contributions, then to the $m$ local terms.
+    By Lemma~\ref{lem:lvv_capped_weighted_overlap_bounds}, the capped overlap with matrix units has
+    denominator $M^{3n+2}$ and norm at most $C^2Q^n$; the coefficient adds a factor $M$ and a factor~$C$.
+    Sum twice by Lemma~\ref{lem:lvv_rational_accumulation_bounds}.
 \end{proof}
 
 \begin{lemma}[Polynomial binary precision in local-energy evaluation]
@@ -976,19 +908,14 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_local_energy_common_input_denominator,lem:lvv_local_energy_partial_sum_bounds}
-    Coordinate height at most $H$ gives entry norm at most $2H$.
-    Use the one common denominator for all terms and the bounds of
-    Lemma~\ref{lem:lvv_local_energy_partial_sum_bounds} with $C=2H$.
-    For every $a\le m$, the resulting coordinate height is at most
+    With one common denominator and $C=2H$, Lemma~\ref{lem:lvv_local_energy_partial_sum_bounds} bounds the
+    heights by
     \[
         H^{2P(3n+3)}\max\{1,mq^4(2H)^3Q^n\},\qquad
         Q=D_aD_bq^2(2H)^3.
     \]
-    The denominator factor is at most $2^{6hP(n+1)}$.
-    The inequalities $s\le2^s$ for natural $s$ give
-    $mq^4(2H)^3\le2^{mq^2+2q+3h+3}$ and
-    $Q\le2^{D_aD_b+2q+3h+3}$. Multiplying these estimates proves
-    the stated bound, including the empty sum.
+    Here $H^{2P(3n+3)}\le2^{6hP(n+1)}$, and $s\le2^s$ gives $mq^4(2H)^3\le2^{mq^2+2q+3h+3}$ and
+    $Q\le2^{D_aD_b+2q+3h+3}$.
 \end{proof}
 
 \begin{definition}[Records of elementary rational operations]
@@ -1072,12 +999,8 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_rational_operation_records_correct}
-    The rational-coordinate hypothesis implies $S\ge1$. Products of
-    input coordinates have height at most $S^2$, and the final
-    subtraction and addition have height at most $2S^4$.
-    Inspect the six recorded operations, including the intermediate
-    products used by the final two operations. The two addition
-    records and the single conjugation record give the other bounds.
+    As $S\ge1$, products of coordinates have height at most $S^2$, their sums and differences at most
+    $2S^4$, and sums of coordinates at most $2S^2$.
 \end{proof}
 
 \begin{definition}[Schoolbook charge of an operation list]
@@ -1113,10 +1036,8 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:lvv_recorded_arithmetic_schoolbook_charge}
-    The operation-height maximum bounds each reduced rational
-    height. Monotonicity of the binary logarithm bounds the three
-    bit lengths. Apply monotonicity of the schoolbook charge and
-    sum over the $N$ operations.
+    The height bounds all bit lengths, so each of the $N$ operations costs at most
+    $8(\lfloor\log_2H\rfloor+2)^2$.
 \end{proof}
 
 \begin{lemma}[Recorded sequential coefficient contraction]
@@ -1152,12 +1073,9 @@ parameter and the input set, and not on the ground state.
     the scalar cap times $A(\sigma)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:lvv_rational_operation_records_correct}
-    Forgetting records commutes with finite vector evaluation and
-    sequential composition. Induction through the scalar products
-    and stored row updates identifies the recorded computation with
-    the existing counted contraction. Its value and list length
-    follow from that contraction's correctness and arithmetic count.
+    \uses{lem:lvv_rational_operation_records_correct, lem:lvv_rational_contraction_arithmetic_count}
+    Forgetting the records commutes with composition, so by induction it gives the counted contraction of
+    Lemma~\ref{lem:lvv_rational_contraction_arithmetic_count}.
 \end{proof}
 
 \begin{lemma}[Height of the complete coefficient record]
@@ -1178,16 +1096,10 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_weighted_transfer_intermediate_bounds,lem:lvv_contraction_intermediate_bounds,lem:lvv_recorded_complex_operation_heights,lem:lvv_recorded_coefficient_contraction}
-    Zero padding preserves the denominator and norm bounds. The initial
-    basis row has denominator and norm bound one. After $t$ sites the
-    stored row has denominator $M^t$ and entry norms at most $(DC)^t$.
-    In the next row update, every scalar-product prefix has denominator
-    $M^{t+1}$ and norm at most $a(DC)^t C$ after $a\le D$ summands.
-    These bounds control the coordinates entering each multiplication and
-    prefix addition, giving height at most $2S^4$ throughout the row
-    updates. The final row coordinates have height at most $(MDC)^n$.
-    Multiplication by the cap satisfies the same bound, including for
-    the empty chain.
+    By Lemma~\ref{lem:lvv_contraction_intermediate_bounds}, the row after $t$ sites has denominator $M^t$
+    and entry norms at most $(DC)^t$, and a prefix of $a\le D$ summands in the next update $M^{t+1}$ and
+    $a(DC)^tC$. So every coordinate that enters an operation has height at most $S$. Apply
+    Lemma~\ref{lem:lvv_recorded_complex_operation_heights}.
 \end{proof}
 
 \begin{lemma}[Schoolbook charge of the complete coefficient record]
@@ -1204,11 +1116,9 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_rational_tensor_storage,lem:lvv_common_rational_denominator,lem:lvv_recorded_coefficient_max_height,lem:lvv_recorded_coefficient_contraction,lem:lvv_recorded_arithmetic_schoolbook_charge_bound}
-    Take a common parameter denominator $M\le 2^b$ and the complex norm
-    bound $C=2^{h+1}$. Since $D\le 2^D$, the height lemma applies with
-    $S\le 2^k$, giving operation height at most $2^{4k+1}$.
-    Apply the schoolbook charge bound to the $8nD^2+6$ operations,
-    including the final cap.
+    Take $M\le2^b$ and $C=2^{h+1}$ in Lemma~\ref{lem:lvv_recorded_coefficient_max_height}. As $D\le2^D$,
+    $S\le2^k$ and the heights are at most $2^{4k+1}$. Apply
+    Lemma~\ref{lem:lvv_recorded_arithmetic_schoolbook_charge_bound} to the $8nD^2+6$ operations.
 \end{proof}
 
 \begin{definition}[Binary length of a rational coordinate]
@@ -1250,13 +1160,8 @@ parameter and the input set, and not on the ground state.
     This counts the rational coordinates on the specified virtual spaces.
 \end{lemma}
 \begin{proof}\leanok
-    At each site there are at most $qD^2$ entries. A rational coordinate
-    of height $H$ has binary length at most
-    $2(\lfloor\log_2H\rfloor+1)+1$. Thus the real and imaginary
-    coordinates of one complex entry require at most
-    $6(\lfloor\log_2H\rfloor+1)$ bits. Sum this bound over the scalar
-    and local entries. Substitute the bounds for $k,b,H$ to obtain the
-    final estimate.
+    A rational of height $H$ has binary length at most $2(\lfloor\log_2H\rfloor+1)+1$, so a complex entry
+    has at most $6(\lfloor\log_2H\rfloor+1)$ bits. Sum over the scalar and at most $kqD^2$ local entries.
 \end{proof}
 
 \begin{lemma}[Rounding an orthonormal retained family]
@@ -1277,12 +1182,8 @@ parameter and the input set, and not on the ground state.
     $(\delta+2r\theta)$-viable.
 \end{lemma}
 \begin{proof}\leanok
-    Expand every right column in the orthonormal left family and replace
-    each $e_j$ by $w_j$, keeping its coefficient. The triangle inequality
-    and Cauchy--Schwarz bound the error of each column by $r\theta$
-    times its norm. Summing squared column norms gives the asserted
-    chain-vector bound, independently of the right-block dimension.
-    Normalize the replacement to obtain the viability bound.
+    Replace $e_j$ by $w_j$ in the expansion of every column of $\phi$. By Cauchy--Schwarz the error is at
+    most $r\theta$ times the norm of the column. Normalize for the viability bound.
 \end{proof}
 
 \begin{lemma}[Rational approximation of a finite retained subspace]
@@ -1301,13 +1202,9 @@ parameter and the input set, and not on the ground state.
     $\delta$-viability of $V$ implies $(\delta+\epsilon)$-viability of $T$.
 \end{lemma}
 \begin{proof}\leanok
-    Choose an orthonormal basis of $\operatorname{Span}(V)$. It has at
-    most $|V|$ members, and the finite-span estimate bounds each bond
-    dimension by $b'$. Approximate its unit vectors at mesh $\theta$.
-    Lemma~\ref{thm:lvv_orthonormal_family_rounding} gives the conclusion
-    since $2r\theta\le\epsilon$. This construction uses the retained
-    subspace alone and imposes no condition on the original family's
-    norms or linear dependence.
+    Approximate an orthonormal basis of $\operatorname{Span}(V)$, whose $r\le|V|$ vectors have bond
+    dimension at most $b'$, at mesh $\theta$. As $2r\theta\le\epsilon$,
+    Lemma~\ref{thm:lvv_orthonormal_family_rounding} applies.
 \end{proof}
 
 \begin{definition}[The family of minimizing boundary states]
@@ -1373,11 +1270,8 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_gluing_left_projection,thm:lvv_finite_left_columns}
-    At every $X\in F$, the choices are those of the minimizing-density selection
-    theorem~\cite[``A minimizing density matrix and a leading eigenvector'']{QICLean2026Blueprint}.
-    Its positive eigenvalue gives $Qu_X=u_X$. Joining the left coordinates
-    transports this identity to $(P_S\otimes I_m)u_X=u_X$.
-    Lemma~\ref{thm:lvv_finite_left_columns} gives
+    At every $X\in F$ this is~\cite[``A minimizing density matrix and a leading eigenvector'']{QICLean2026Blueprint}.
+    As $\mu_X>0$, $Qu_X=u_X$, and Lemma~\ref{thm:lvv_finite_left_columns} gives
     $T\subseteq\operatorname{Span}(S)$ and $|T|\le m|F|\le m|N|$.
 \end{proof}
 
@@ -1393,12 +1287,9 @@ parameter and the input set, and not on the ground state.
     singleton $T\subseteq S$ is $(k,0)$-viable and its member has bond
     dimension at most $b$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The left Hilbert space at every cut is one-dimensional.  Since the unit
-    viable witness is not zero, $S$ contains a nonzero vector, and any such
-    vector spans the left Hilbert space.  Hence the normalized chain vector
-    itself is a witness for the family $T$ with this vector as its sole member.
+\begin{proof}\leanok
+    The witness is not zero, so some vector of $S$ spans the one-dimensional left Hilbert space, and the
+    chain vector is its own witness.
 \end{proof}
 
 \begin{lemma}[Size trimming for the empty chain]
@@ -1411,13 +1302,8 @@ parameter and the input set, and not on the ground state.
     bond dimension at most $b$, then some singleton $T\subseteq S$ is exactly
     viable and its member has bond dimension at most $b$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The configuration space of every left block of the empty chain consists of
-    one point.  Hence the left Hilbert space is one-dimensional.  Viability supplies a nonzero member of
-    $\operatorname{Span}(S)$, so $S$ contains a nonzero vector.  Its singleton
-    spans the left Hilbert space and is exactly viable.  This formulation
-    avoids the quotients by the chain length used for nonempty chains.
+\begin{proof}\leanok
+    The left Hilbert space is one-dimensional, so a nonzero member of $S$ spans it.
 \end{proof}
 
 \begin{definition}[Solutions of the convex program and admissible solvers]
@@ -1513,40 +1399,17 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_gluing_hamiltonian_decomposition,thm:chain_boundary_trace_norm_net,thm:lvv_finite_boundary_selection,thm:lvv_uniform_leading_bounds_library_bond,thm:chain_gluing_left_extension,thm:lvv_left_columns_right_extension}
-    The decomposition $H=H_L+B$ of the left and boundary parts has the stated
-    supports and $\|B\|\le2L$. Each net $N_m$ has at most $K$ points, so
+    Each net $N_m$ has at most $K$ points, so
     \begin{align}
         |T| & \le\sum_{m=0}^{D}|T_m|
         \le\sum_{m=0}^{D}m|N_m|\le(D+1)DK,\notag
     \end{align}
-    and every $T_m$ lies in $\operatorname{Span}(S)$ by
-    Lemma~\ref{thm:lvv_finite_boundary_selection}.
+    and $T\subseteq\operatorname{Span}(S)$ by Lemma~\ref{thm:lvv_finite_boundary_selection}.
 
-    Now fix a ground-state pair $E_0,\Gamma$ for which $S$ is
-    $(k,c/L)$-viable. Lemma~\ref{thm:lvv_uniform_leading_bounds_library_bond}
-    supplies a bond $m\le D$, an isometry $W$ and a unit left
-    state $x$ fixed by the left support projection. Write $\mathcal A$
-    for the Hilbert space on $\lbrack0,\max\{k-1,0\})$, intersected with the chain. For
-    $\rho_x=|x\rangle\langle x|$ and its boundary state $Y$, one has
-    \begin{align}
-        \rho_x                 & \ge0,\notag                                      \\
-        \tr\rho_x              & =\|x\|^2=1,\notag                                \\
-        (P_S\otimes I_m)\rho_x & =\rho_x,\notag                                   \\
-        Y                      & =\operatorname{tr}_{\mathcal A}\rho_x\ge0,\notag \\
-        \|Y\|_1                & =\tr Y=1.\notag
-    \end{align}
-    Choose $X\in N_m$ with $\|Y-X\|_1\le\eta$. The density $\rho_x$ is
-    feasible at $X$, so $X$ is a feasible point of $N_m$.
-    The same uniform theorem applies to the chosen minimizer and its chosen
-    leading eigenvector $u_{m,X}$. It gives
-    a unit physical extension $v=(I\otimes W)u_{m,X}$ with
-    $|\langle\Gamma,v\rangle|\ge11/12$.
-    Joining the left coordinates and extending the right factor places
-    $v$ in $\operatorname{Span}(T_m)\otimes\mathcal H_R$, hence in
-    $\operatorname{Span}(T)\otimes\mathcal H_R$. Thus $v$ witnesses the
-    asserted viability. The same chosen eigenvector $u_{m,X}$, after
-    joining the left coordinates, has all its columns in $T_m\subseteq T$;
-    its norm is one and the original right extension $W$ is an isometry.
+    If $S$ is viable, Lemma~\ref{thm:lvv_uniform_leading_bounds_library_bond} supplies $m\le D$, an isometry $W$ and a unit vector
+    $x=(P_S\otimes I_m)x$. The density $|x\rangle\langle x|$ is feasible at a point $X\in N_m$ within $\eta$ of its boundary state,
+    so the same lemma gives $|\langle\Gamma,(I\otimes W)u_{m,X}\rangle|\ge11/12$ for the chosen leading eigenvector
+    $u_{m,X}$, whose columns belong to $T_m\subseteq T$.
 \end{proof}
 
 \begin{lemma}[Dimension of the boundary optimization]
@@ -2378,37 +2241,18 @@ parameter and the input set, and not on the ground state.
               boundary tolerance $\eta+2\epsilon$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The projection onto $\operatorname{Span}(S)$ has rank at most $|S|$, reindexing
-    does not change rank, and tensoring with $I_m$ multiplies it by $m$. The rank of
-    $\rho=Q\rho$ is at most that of $Q$. Factor $Q=ZZ^*$ with $Z^*Z=1$; comparison of
-    ranks bounds $n$. For a positive semidefinite $\rho=Q\rho$, taking adjoints gives
-    $\rho Q=\rho$, so $\tau=Z^*\rho Z$ is positive semidefinite and
-    $Z\tau Z^*=Q\rho Q=\rho$. Cyclicity gives
-    $\operatorname{tr}(\rho H)=\operatorname{tr}(\tau Z^*HZ)$ and, for $H=1$, the
-    trace. The map $\mathcal B_Z$ is the expansion $\tau\mapsto Z\tau Z^*$ followed by
-    the partial trace; it preserves Hermiticity. The Jordan decomposition of the
-    Hermitian residual gives $P,N$, and conversely
-    $\lVert P-N\rVert_1\le\operatorname{tr}P+\operatorname{tr}N$, with an additive
-    $\delta$ for an inexact residual.
+\begin{proof}\leanok
+    As $\operatorname{Span}(S)$ has dimension at most $|S|$, $Q=ZZ^*$ has rank $n\le|S|m$. A positive semidefinite
+    $\rho=Q\rho$ is $Z\tau Z^*$ with $\tau=Z^*\rho Z$, and $\mathcal B_Z$ is this expansion followed by the partial
+    trace, a contraction in trace norm. The positive and negative parts of the Hermitian residual are $P,N$; conversely
+    $\lVert P-N\rVert_1\le\operatorname{tr}P+\operatorname{tr}N$.
 
-    If the least eigenvalue of $\tau$ is at least $-\epsilon$, adding $\epsilon I$
-    restores positivity at trace cost $n\epsilon$, and normalization costs at most
-    $\kappa+n\epsilon$. The same shift of $P$ and $N$ leaves their difference
-    unchanged and adds $2r\epsilon_b$ to the budget. By trace-norm duality an error
-    $\epsilon$ in trace norm changes the trace by at most $\epsilon$ and the energy by
-    at most $\lVert K\rVert\epsilon$, and the boundary map is a contraction, since
-    isometric expansion and partial trace are. Under the displayed targets, the repair
-    radius is at most twice the common target and the boundary enlargement at most four
-    times it, which fits the margin because $64896=32\cdot2028$. The leading-vector
-    theorem then gives the physical vector.
+    To repair a certificate, add $\epsilon I$ to $\tau$ and normalize, at trace-norm distance at most $\kappa+2n\epsilon$;
+    the shift of $P$ and $N$ adds $2r\epsilon_b$ to the budget. At the displayed targets the losses fit the margin, as
+    $64896=32\cdot2028$, and the leading-vector theorem gives the physical vector.
 
-    Multiplying an eigenvalue equation in the support by $Z^*$ gives the compressed
-    one, $ZZ^*=Q$ reconstructs the vector, and $Z$ preserves the norm of the residual.
-    For a positive matrix the trace norm is the trace, so normalization costs exactly
-    the trace defect, which is at most $\epsilon$; the triangle inequality gives the
-    factor two.
+    Multiplication by $Z^*$ compresses an eigenvalue equation in the support and keeps the residual norm. In the last bound the factor two comes from
+    the trace defect of the normalization, at most $\epsilon$.
 \end{proof}
 
 \begin{lemma}[Stability of the leading vector under objective error]
@@ -2575,34 +2419,23 @@ parameter and the input set, and not on the ground state.
               centre are added.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The gluing estimate adds at most $\lVert K\rVert\tau$ to the energy, and the
-    imperfect minimization adds $\xi$; the spectral leading-vector estimate applies to
-    the sum. Reindexing by the three-part cut preserves the norm, the inner product and
-    the gap. For a nearby unit vector, polarization and Cauchy--Schwarz give the energy
-    loss $2\lVert H\rVert\zeta$, with $\lVert H\rVert\le2L$ for a range-one chain, and
-    the triangle inequality the overlap loss $\zeta$. The right-bond map and the change
-    of coordinates are isometries that intertwine the support projections.
+\begin{proof}\leanok
+    \uses{thm:lvv_boundary_support_rank}
+    Gluing adds at most $\lVert K\rVert\tau$ to the energy and the imperfect minimization $\xi$; apply the spectral
+    leading-vector estimate. A unit vector at distance $\zeta$ loses at most $2\lVert H\rVert\zeta\le4L\zeta$ in energy and
+    $\zeta$ in overlap.
 
-    The unused margin is $\Delta/12-14\Delta/169=\Delta/2028$. Normalizing the trace of
-    the compressed approximation costs at most $2\epsilon$, so its expansion has
-    objective error $2\lVert Z^*H_LZ\rVert\epsilon$ and boundary error $2\epsilon$. Here
-    $\lVert Z^*H_LZ\rVert\le\lVert H_L\rVert\le4L$, since $H_L=H-K$ and
-    $\lVert H\rVert,\lVert K\rVert\le2L$, and restriction to the cut and tensoring with
-    an identity do not increase the norm. The sum is at most $24L\epsilon$.
+    The unused margin is $\Delta/12-14\Delta/169=\Delta/2028$. Normalizing the compressed approximation costs at most
+    $2\epsilon$, so $\delta\le2\epsilon$, $\xi\le2\lVert Z^*H_LZ\rVert\epsilon\le8L\epsilon$, as $H_L=H-K$ with
+    $\lVert H\rVert,\lVert K\rVert\le2L$, and $2(\xi+\lVert K\rVert\delta)\le24L\epsilon$.
 
-    For the rational output, the pullback of the eigenvector preserves its norm, and the
-    approximation of its columns enlarges the viability error by at most
-    $2\xi_{\mathrm{rat}}$. An approximate certificate is first repaired to a positive
-    matrix of trace one, with the losses in the stated budgets, and the search supplies
-    such a certificate; $\lVert Z^*H_LZ\rVert\le4L$ and $\lVert K\rVert\le2L$ convert its
-    budgets. The canonical thresholds use only $\Delta/2704$ of the overlap numerator,
-    and
+    Approximating the columns of the pulled-back eigenvector costs at most $2\xi_{\mathrm{rat}}$; an approximate certificate is
+    first repaired as in Lemma~\ref{thm:lvv_boundary_support_rank}. The canonical thresholds use only $\Delta/2704$ of the
+    overlap numerator, and
     \[
         \frac1{12}-\frac{14}{169}-\frac1{2704}=\frac1{8112},
     \]
-    so that $\xi_{\mathrm{rat}}=1/16224$ is available for the columns.
+    so that $\xi_{\mathrm{rat}}=1/16224$ is available.
 \end{proof}
 
 \begin{lemma}[Polynomial number of boundary minimizations]
@@ -2689,9 +2522,8 @@ parameter and the input set, and not on the ground state.
     Lemma~\ref{thm:lvv_size_trimmed_family} holds.
 \end{lemma}
 \begin{proof}\leanok
-    The proof of Lemma~\ref{thm:lvv_size_trimmed_family} uses of the chosen
-    data only that the net covers the boundary contraction of the witness and
-    that the chosen triple is a solution, which the uniform leading bounds of
-    Lemma~\ref{thm:lvv_uniform_leading_bounds_library_bond} accept for every solution.
+    The proof of Lemma~\ref{thm:lvv_size_trimmed_family} uses only that the net covers the boundary
+    contraction of the witness and that the chosen triple is a solution, as
+    Lemma~\ref{thm:lvv_uniform_leading_bounds_library_bond} holds for every solution.
 \end{proof}
 

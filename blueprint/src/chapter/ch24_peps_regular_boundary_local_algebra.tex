@@ -35,24 +35,17 @@ local source lines 2043--2076?
 \end{lemma}
 
 \begin{proof}\leanok
-    For $c\in G^I$, the vector
+    For $c\in G^I$ the invariant vector
     \[
         v_c=\sum_{g\in G}|gc\rangle\otimes|g,\ldots,g\rangle
     \]
-    is globally invariant, and, with the legs of $I$ on the left and those of $J$ on the right,
+    has the image
     \begin{tnmath}
-        \[ (A\otimes I)v_c=\sum_{g\in G}\ \tn[down={gc,{(g,\ldots,g)}}]{ A & | : heavy }\,. \]
+        \[ (A\otimes I)v_c=\sum_{g\in G}\ \tn[down={gc,{(g,\ldots,g)}}]{ A & | : heavy }\,, \]
     \end{tnmath}
-    The coefficient of
-    $(A\otimes I)v_c$ at $(a,(g,\ldots,g))$ is $A(a,gc)$:
-    the nonempty complementary set distinguishes the common
-    translation $g$. If this image is invariant, comparison of
-    its coefficients at $(a,(1,\ldots,1))$ and
-    $(ga,(g,\ldots,g))$ gives $A(ga,gc)=A(a,c)$.
-    Conversely, this matrix identity and a change of summation
-    variable show that $A\otimes I$ preserves every invariant
-    vector. Comparing the two compositions on coordinate vectors
-    identifies the same matrix identity with commutation.
+    whose coefficient at $(a,(g,\ldots,g))$ is $A(a,gc)$, as $J\ne\varnothing$. If the image is invariant,
+    comparing $(a,(1,\ldots,1))$ and $(ga,(g,\ldots,g))$ gives $A(ga,gc)=A(a,c)$. This identity is
+    commutation with $L_I(g)$ in coordinates, and implies invariance by a change of summation variable.
 \end{proof}
 
 \begin{corollary}[A local matrix-unit obstruction]%
@@ -69,7 +62,6 @@ local source lines 2043--2076?
 \end{corollary}
 
 \begin{proof}\leanok
-    For any $g\ne1$, the projector has diagonal entry one at the
-    identity configuration and zero at its common translate by $g$, so the
-    preceding classification rules out invariance.
+    For $g\ne1$ the diagonal entry is one at the identity configuration and zero at its translate by $g$,
+    against Lemma~\ref{thm:peps_regular_boundary_local_algebra}(3).
 \end{proof}

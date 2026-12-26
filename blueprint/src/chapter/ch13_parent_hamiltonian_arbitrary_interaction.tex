@@ -71,26 +71,20 @@ not the canonical local MPS space, by the cyclic-cut argument of
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:cyclic_mpv_active_boundary,lem:cyclic_active_local_interaction,lem:local_weighted_boundary_annihilation}
-    In the cyclic coordinates at $i$, compose the weighted joint boundary map
-    with $h$: for boundaries $X=(X_1,\ldots,X_b)$ in the product algebra put
+    For boundaries $X=(X_1,\ldots,X_b)$ put
     \begin{tnmath}
         \[ T(X) = h\Bigl(\sum_jc_j\,\Gamma_L^{A_j}(X_j)\Bigr) = \sum_jc_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & X_j } \]
     \end{tnmath}
-    By (\ref{eq:cyclic_mpv_active_boundary}) and
-    (\ref{eq:cyclic_active_local_interaction}), the hypothesis
-    $h_i\sum_jc_jV^{(N)}(A_j)=0$ says $T(A_1^\tau,\ldots,A_b^\tau)=0$ for
-    every complementary word $\tau$:
+    By (\ref{eq:cyclic_mpv_active_boundary}) and (\ref{eq:cyclic_active_local_interaction}) the hypothesis says that for every
+    complementary word $\tau$
     \begin{tnmath}
         \[ T(A_1^\tau,\ldots,A_b^\tau) = \sum_jc_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & A_j : up[heavy]=\tau } = 0 \]
     \end{tnmath}
-    These tuples span the product algebra, so
-    $T=0$. Evaluating on the boundary $\delta_{jk}X$ supported in block $j$
-    gives, for every $X$,
+    These tuples span, so $T=0$. The boundary $X$ in block $j$ alone gives
     \begin{tnmath}
         \[ c_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & X } = 0 \]
     \end{tnmath}
-    which at $X=A_j^\tau$ is the local annihilation equation
-    $h_i\,c_jV^{(N)}(A_j)=0$ of that block.
+    and $X=A_j^\tau$ gives $h_i\,c_jV^{(N)}(A_j)=0$.
 \end{proof}
 
 \begin{lemma}[Arbitrary positive interactions preserve all block ground states]
@@ -124,9 +118,7 @@ not the canonical local MPS space, by the cyclic-cut argument of
     $V^{(N)}(A_j)$ are linearly independent.
 \end{lemma}
 \begin{proof}\leanok
-    A relation with coefficients $c_j$ says that the trace pairing against
-    every word tuple vanishes for the boundary $(c_j I)_j$. The span forces
-    each $c_jI=0$, and the positive block dimensions give $c_j=0$.
+    If $\sum_jc_jV^{(N)}(A_j)=0$, the boundary $(c_j I)_j$ pairs to zero with every word tuple, so $c_jI=0$ by the span.
 \end{proof}
 
 \begin{theorem}[Degeneracy for separated canonical blocks and arbitrary interactions]
@@ -160,11 +152,7 @@ not the canonical local MPS space, by the cyclic-cut argument of
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:pgvwc07_block_tuple_span,lem:arbitrary_positive_block_ground_states,lem:periodic_block_linear_independence}
-    Canonical normalization, its positive dual fixed points and common
-    injectivity derive the simultaneous spans at lengths $N-L$ and $N$.
-    The original vector is the sum of the block vectors with nonzero
-    coefficients $\lambda_j^N$. Apply
-    Lemma~\ref{lem:arbitrary_positive_block_ground_states}; then
-    Lemma~\ref{lem:periodic_block_linear_independence} gives $b$ independent
-    vectors in $\ker H$.
+    The canonical blocks have simultaneous spans at lengths $N-L$ and $N$, and $V^{(N)}(A)=\sum_j\lambda_j^NV^{(N)}(A_j)$ with
+    $\lambda_j\neq0$. Apply Lemmas~\ref{lem:arbitrary_positive_block_ground_states}
+    and~\ref{lem:periodic_block_linear_independence}.
 \end{proof}

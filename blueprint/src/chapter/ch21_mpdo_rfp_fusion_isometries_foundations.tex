@@ -124,15 +124,13 @@ All dimensions may vanish. This is the site-dependent
     \cite[Section~4.5]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 \begin{proof}\leanok
-    Since $(F\otimes G)(F'\otimes G')=FF'\otimes GG'$ and
-$\tr(X\otimes Y)=\tr(X)\tr(Y)$, both sides of
-(\ref{eq:rfp_sitewise_product}) are the contraction
+    Both sides of (\ref{eq:rfp_sitewise_product}) are the contraction
     \begin{tnmath}
         \[ \tn[trace]{ C_1 & A_0 : up=\sigma_0 & A_1 : up=\sigma_1 & \cdots & A_{L-1} : up=\sigma_{L-1} \\
                 C_2 & B_0 : down=\tau_0 & B_1 : down=\tau_1 & \cdots & B_{L-1} : down=\tau_{L-1} } \]
     \end{tnmath}
-    read by columns, the product tensors (\ref{eq:rfp_product_tensor}), on the
-left, and by rows on the right; $\rho$ is the word on the vertical wires.
+    read by columns, which are (\ref{eq:rfp_product_tensor}), and by rows; $\rho$ is the word on the vertical
+    wires.
 \end{proof}
 
 \begin{definition}[Canonical reassociation of three bond spaces]%
@@ -191,8 +189,7 @@ N : down=\tau_1 & N : down=\tau_2 & \cdots & N : down=\tau_L }
 \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Read the picture by columns and by rows, using the mixed-product property of
-the tensor product; $\rho$ is the word on the vertical wires.
+    Read the picture by columns and by rows; $\rho$ is the word on the vertical wires.
 \end{proof}
 
 \begin{lemma}[The operator family is multiplicative]%
@@ -301,9 +298,7 @@ the Kronecker product is multiplicative.
     relabelling of the columns of the first factor and the rows of the second.
 \end{lemma}
 \begin{proof}\leanok
-    The product is the direct sum of the products $G_kH_k=I$, and relabelling
-    the rows and columns of the identity by the same bijection leaves it
-    unchanged.
+    The product is $\bigoplus_kG_kH_k=I$, which the common relabelling leaves unchanged.
 \end{proof}
 
 \begin{definition}[Fusion isometries on the full product bond space]%
@@ -487,14 +482,10 @@ $\chi$, which requires length-independent coefficients.
     discussed in \cite[line~1010]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 \begin{proof}\leanok
-    Length independence makes every positive diagonal entry of
-    $\chi_{\alpha,\beta,\gamma}$ equal to one; substituting the resulting
-    identity matrices into
-    Lemma~\ref{thm:mpdo_bnt_weighted_zipper} gives the two zipper
-    identities. For reconstruction, inserting
-    $U_{\alpha,\beta}^\dagger U_{\alpha,\beta}=1$ on both sides of the product
-    letter and applying the fusion identity between the two inserted factors
-    yields (\ref{eq:rfp_unweighted_reconstruction}).
+    Length independence makes $\chi_{\alpha,\beta,\gamma}$ the identity, and
+    Lemma~\ref{thm:mpdo_bnt_weighted_zipper} gives the zipper identities. For
+    (\ref{eq:rfp_unweighted_reconstruction}) insert $U_{\alpha,\beta}^\dagger U_{\alpha,\beta}=1$ on both sides
+    of the product letter and use the fusion identity.
 \end{proof}
 
 \begin{lemma}[Common positive blocking of BNT fusion isometries]
@@ -552,23 +543,17 @@ the two blocked zipper identities
 \end{lemma}
 
 \begin{proof}\leanok
-    At the positive block length $L$ given by simultaneous BNT blocking,
-    the canonical pairing of the blocked ket and bra words transfers the
-    one-letter product-algebra span to the blocked MPO tensors, and projection
-    to each labelled factor gives injectivity. Along a nonempty block, the
-    products of the conjugated fusion letters telescope using only
-    $U_{\alpha,\beta}^\dagger U_{\alpha,\beta}=1$; for two letters,
+    At the length $L$ of simultaneous BNT blocking the letters of the blocked MPO tensors span the product
+    algebra, hence each factor. The conjugated letters telescope by
+    $U_{\alpha,\beta}^\dagger U_{\alpha,\beta}=1$:
     \begin{tnmath}
         \[ \tn{ U_{\alpha,\beta} & M_\alpha & U_{\alpha,\beta}^\dagger & U_{\alpha,\beta} & M_\alpha & U_{\alpha,\beta}^\dagger \\
                 & M_\beta & & & M_\beta & }
             = \tn{ U_{\alpha,\beta} & M_\alpha & M_\alpha & U_{\alpha,\beta}^\dagger \\ & M_\beta & M_\beta & } \]
     \end{tnmath}
-    Length independence
-    replaces every $\chi_{\alpha,\beta,\gamma}$ by the identity on its
-    multiplicity space. The two zipper identities and reconstruction then
-    follow by multiplying the blocked fusion
-    identity (\ref{eq:rfp_blocked_fusion}) by
-    $U_{\alpha,\beta}$ or $U_{\alpha,\beta}^\dagger$ on the appropriate side.
+    By length independence $\chi_{\alpha,\beta,\gamma}$ is the identity, which gives
+    (\ref{eq:rfp_blocked_fusion}). Multiply by $U_{\alpha,\beta}$ or $U_{\alpha,\beta}^\dagger$ for the other
+    identities.
 \end{proof}
 
 

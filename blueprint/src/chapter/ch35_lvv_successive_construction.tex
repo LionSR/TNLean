@@ -53,13 +53,10 @@ sampler~\cite{gap:lvv13_runtime_ground_energy}.
     at most $P(L+1)^d$ as well. The size $C_sL^p$ of the size-trimming
     selection and $\max\{1,m_L\}$ also have bounds of this form.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     The energy count, the filter rank and the trimming radius
-    (Lemma~\ref{lem:lvv_bond_trimming_radius_polynomial}) have uniform
-    polynomial bounds with natural coefficients. Bounds of the form $P(L+1)^d$ are closed under
-    sums, products and maxima with one, so each of the five quantities has such a bound, and so
-    has their sum, which dominates each of them.
+    (Lemma~\ref{lem:lvv_bond_trimming_radius_polynomial}) have uniform polynomial bounds, and such bounds are
+    closed under sums, products and maxima. Bound the sum of the five quantities.
 \end{proof}
 
 \begin{tntensors}
@@ -138,13 +135,10 @@ sampler~\cite{gap:lvv13_runtime_ground_energy}.
     $S\otimes\{|1\rangle,\ldots,|q\rangle\}$ is
     $(i,C_sL^p,m_L,1/2)$-viable for $\Gamma$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:lvv_viable_extension,thm:lvv_size_trimmed_family_polynomial,thm:lvv_size_trimmed_family_bond_trim_set}
-    Extension preserves viability. The selection of the extended family has
-    at most $C_sL^p$ members, trimming does not increase their number and
-    bounds their bond dimension by $m_L$, and
-    Lemma~\ref{thm:lvv_size_trimmed_family_bond_trim_set} gives the viability.
+    Extension preserves viability. The selection has at most $C_sL^p$ members, trimming bounds their bond
+    dimension by $m_L$, and Lemma~\ref{thm:lvv_size_trimmed_family_bond_trim_set} applies.
 \end{proof}
 
 \begin{lemma}[One step of the sweep preserves viability]
@@ -157,12 +151,10 @@ sampler~\cite{gap:lvv13_runtime_ground_energy}.
     $(i,c_\Delta/L)$-viability of $S$ implies $(i+1,c_\Delta/L)$-viability
     of the step of the sweep applied to $S$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    By Lemma~\ref{lem:lvv_half_viable_trimming}, the trimmed size-trimming
-    selection of the extended family is half-viable. The Gaussian filter factors then
-    restore viability precision $c_\Delta/L$ on the family of factors applied
-    to the trimmed family, which is the step.
+\begin{proof}\leanok
+    The trimmed selection of the extended family is half-viable by
+    Lemma~\ref{lem:lvv_half_viable_trimming}, and the Gaussian filter factors restore the precision
+    $c_\Delta/L$.
 \end{proof}
 
 \begin{lemma}[A complete successive step]
@@ -181,13 +173,10 @@ sampler~\cite{gap:lvv13_runtime_ground_energy}.
     This is the existence form of
     Lemma~\ref{thm:lvv_complete_successive_step_factors}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Take $T$ to be the step of
-    Lemma~\ref{thm:lvv_complete_successive_step_factors}. Its cardinality
-    is at most $E_LR_L$ times the polynomial size of the selection, and its
-    individual bond multiplier is $R_L$, by
-    Definition~\ref{def:lvv_successive_step}.
+\begin{proof}\leanok
+    Take the step of Lemma~\ref{thm:lvv_complete_successive_step_factors}. By
+    Definition~\ref{def:lvv_successive_step}, it multiplies the size of the selection by at most $E_LR_L$
+    and the bonds by $R_L$.
 \end{proof}
 
 \begin{definition}[The sweep]
@@ -216,12 +205,9 @@ sampler~\cite{gap:lvv13_runtime_ground_energy}.
     For every unit ground vector $\Gamma$ with projector gap $\Delta$, the
     family $S_i$ is $(i,c_\Delta/L)$-viable.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Induct on the cut. At the empty cut the scalar singleton has one member,
-    whose only internal cut has rank one, and $\Gamma$ is its own witness. At a
-    positive cut, the cardinality and bond bounds are those of the step, and
-    viability is Lemma~\ref{thm:lvv_complete_successive_step_factors}.
+\begin{proof}\leanok
+    Induct on the cut; $\Gamma$ is its own witness at the empty one. The step gives the bounds and, by
+    Lemma~\ref{thm:lvv_complete_successive_step_factors}, viability.
 \end{proof}
 
 \begin{lemma}[One recursively chosen viable sequence]
@@ -268,12 +254,9 @@ sampler~\cite{gap:lvv13_runtime_ground_energy}.
     \end{align}
     This $\psi$ is an open-boundary MPS with bond dimension at most $P(L+1)^d$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Choose $P,d$ from Lemma~\ref{thm:lvv_successive_polynomial_budgets}.
-    At the final cut, the right configuration space is one-dimensional, so a
-    normalized viable witness belongs to the span of $S_L$, and reading it on the
-    chain preserves norm and overlap. The finite-span rank estimate bounds its MPS
-    bond by $s_L\max\{1,b_L\}$.
+\begin{proof}\leanok
+    Choose $P,d$ from Lemma~\ref{thm:lvv_successive_polynomial_budgets}. At the final cut the right space is
+    one-dimensional, so a normalized viable witness lies in the span of $S_L$, with bond at most
+    $s_L\max\{1,b_L\}$.
 \end{proof}
 

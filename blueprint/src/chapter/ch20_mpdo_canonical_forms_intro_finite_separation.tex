@@ -121,19 +121,14 @@ $X_{j,q}$ depend on both block indices.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:cf_bnt_is_bnt_split}
-    The first assertion is a multiplication by $U$ and $U^\dagger$. For the
-    second one,
+    Part~(1) is multiplication by $U$ and $U^\dagger$. For~(2),
     \begin{tnmath}
         \[ \tn{ \widetilde M \\ \widetilde M } = \tn{ U^\dagger \\ B \\ U \\ U^\dagger \\ B \\ U } = \tn{ U^\dagger \\ B \\ B \\ U } \]
     \end{tnmath}
-    so that the trace of a nonempty word of $\widetilde M$ is that of the
-    corresponding word of $B$, which is block diagonal. For the third
-    one, $W_{\alpha,k}^\dagger$ is the block of rows of $U$ belonging to $(\alpha,k)$: the identity $UU^\dagger=\Id$ is
-    the orthonormality of these blocks, and
-    (\ref{eq:mpdo_vertical_sectors}) is the reconstruction identity. By
-    Lemma~\ref{lem:cf_bnt_is_bnt_split} inequivalent normal tensors are a
-    basis of normal tensors of their weighted direct sum, and by
-    (\ref{eq:mpdo_vertical_vectors}) also of $\widetilde M$.
+    so words of $\widetilde M$ and $B$ have equal traces. For~(3), $W_{\alpha,k}^\dagger$ is the block of rows
+    $(\alpha,k)$ of $U$, and $UU^\dagger=\Id$ says that these are orthonormal. By
+    Lemma~\ref{lem:cf_bnt_is_bnt_split} and (\ref{eq:mpdo_vertical_vectors}) the inequivalent $M_\alpha$ are a
+    basis of normal tensors of $\widetilde M$.
 \end{proof}
 
 The inverse tensor of a block-injective canonical form satisfies

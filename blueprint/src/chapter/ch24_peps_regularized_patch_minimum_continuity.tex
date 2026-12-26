@@ -22,15 +22,10 @@ follows from compactness.
     \uses{def:peps_regularized_patch_minimum}
     For arbitrary real weights $a_j$, the function $N:\R\to\R$ is continuous.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:peps_regularized_patch_compact_continuous}
-    For every feasible tuple $x$ and real $R$, the matrix
-    $x_j+e^{-R}I_{X_j}$ is positive definite. Its fixed real power varies
-    jointly continuously with $(R,x)$. Identity extension, ordered
-    multiplication, evaluation on $\Omega$, and the norm preserve this
-    continuity. Since $\mathcal D$ is a fixed compact nonempty set, the
-    minimum of the jointly continuous objective varies continuously with $R$.
+    As $x_j+e^{-R}I_{X_j}$ is positive definite, its real power, and so the objective, is jointly continuous in
+    $(R,x)$. The minimum over the compact $\mathcal D$ is continuous.
 \end{proof}
 
 \begin{corollary}[Continuity of the logarithmic minimum]

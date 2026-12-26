@@ -116,16 +116,12 @@ and a unitary turns the two sites.
     formula for the periodic operators $\rho^{(k)}(M)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_global_renormalization_maps,def:finite_tuple_regroupings,lem:mpdo_localized_first_site_preparation,lem:phys_close_identity}
-    Apply Lemma~\ref{thm:mpdo_global_renormalization_maps} to the local map
-    $Y\mapsto U(Y\otimes P)U^\dagger$ and to
-    (\ref{eq:mpdo_strong_rfp_closure}). In the regroupings $R_1$ and $R_2$ the
-    localized conjugation is that by $U\otimes\Id$, and
-    Lemma~\ref{lem:mpdo_localized_first_site_preparation} gives the middle
-    factor. The identity closure of
-    Lemma~\ref{lem:phys_close_identity} gives the periodic formula.
+    Apply Lemma~\ref{thm:mpdo_global_renormalization_maps} to $Y\mapsto U(Y\otimes P)U^\dagger$ and
+    (\ref{eq:mpdo_strong_rfp_closure}); the regroupings give $U\otimes\Id$ and, by
+    Lemma~\ref{lem:mpdo_localized_first_site_preparation}, the middle factor. For the periodic formula use
+    Lemma~\ref{lem:phys_close_identity}.
 \end{proof}
 
 \begin{lemma}[Rank invariance under unitary conjugation]
@@ -161,13 +157,8 @@ and a unitary turns the two sites.
     $P$ whose matrix rank is the factor in both formulas.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_strong_rfp_phys_close,thm:mpdo_strong_rfp_global_operator_identity,lem:mpdo_localized_first_site_preparation,thm:mpu_kronecker_rank}
-    Unitary conjugation and relabelling of matrix coordinates preserve rank,
-    and rank is multiplicative under Kronecker products, so
-    (\ref{eq:mpdo_strong_rfp_global_closure}) gives the recurrence, and induction
-    from chain length one the geometric formula. By
-    Lemma~\ref{thm:mpdo_strong_rfp_phys_close} the operator $P$ is that of the
-    fixed-point relation.
+    By (\ref{eq:mpdo_strong_rfp_global_closure}), as rank is multiplicative under Kronecker products. The
+    operator $P$ is that of Lemma~\ref{thm:mpdo_strong_rfp_phys_close}.
 \end{proof}

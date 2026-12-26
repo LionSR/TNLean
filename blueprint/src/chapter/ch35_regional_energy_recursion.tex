@@ -33,10 +33,8 @@
     \cite[Figure~\texttt{fig:algo1}, line 1631]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    Recurse on interval length. At a short interval take the attained
-    minimum. At a long interval first construct the estimates of the two shorter
-    children, then a parent estimate from the node hypothesis. Extend the function by
-    zero to invalid endpoint pairs.
+    Recurse on interval length: short intervals take the attained minimum, and at a long one the node hypothesis
+    applies to its children.
 \end{proof}
 
 \begin{lemma}[A node relation on one balanced root subdivision]
@@ -68,8 +66,6 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:regional_energy_node_relation_assignment}
-    Outside $\mathcal B$ take the relation that $p$ is the attained original minimum.
-    Then the node hypothesis holds at all long intervals. Apply
-    Lemma~\ref{thm:regional_energy_node_relation_assignment} and restrict its
-    conclusion to the root, the listed parents and their short children.
+    Apply Lemma~\ref{thm:regional_energy_node_relation_assignment}, where outside $\mathcal B$ the relation is
+    that $p$ is the attained minimum.
 \end{proof}

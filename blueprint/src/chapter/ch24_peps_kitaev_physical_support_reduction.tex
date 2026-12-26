@@ -44,16 +44,12 @@
     the physical implementation in the footnote to the blocking
     construction of \cite[Section~7]{Schuch2010PEPS}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The parity permutation is involutive over the binary field, and
-    $R(p_0+p_1,p_1+p_2,p_2+p_3,p_3+p_0)=(F(p),0)$.
+\begin{proof}\leanok
+    The parity permutation is an involution, and $R(p_0+p_1,p_1+p_2,p_2+p_3,p_3+p_0)=(F(p),0)$:
     \begin{tnmath}
         \[ \tn{ R : wide=4 \\ K : wide=4, up*4, down*4 } = \tn{ K_3 : wide=4, up_{1..3}, up_4=none, down*4 }\ \tn{ |0\rangle : up } \]
     \end{tnmath}
-    The color-coordinate bijection shows that every retained physical word has
-    exactly two color preimages. Summing the coefficients therefore gives
-    $K_3K_3^\dagger=2I$ and the stated normalization.
+    By the color-coordinate bijection every retained word has exactly two color preimages, so $K_3K_3^\dagger=2I$.
 \end{proof}
 
 \begin{definition}[Native physical and virtual support inclusions]
@@ -99,16 +95,11 @@
     Odd fine periods admit no proper two-colouring of
     the squares \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_kitaev_physical_support,thm:peps_kitaev_native_boundary_cnot}
-    Conjugate the physical parity permutation through the four-vertex
-    bijection. The already derived native identity $A_vC_v=K_vE_{V,v}^\dagger$
-    and $RK=E_PK_3$ give (\ref{eq:peps_kitaev_physical_reduction}).
-    Since $J=2^{-1/2}K_3^\dagger$, this gives
-    (\ref{eq:peps_kitaev_support_factorization}). The support action and both
-    Gram matrices follow by multiplying this factorization and using
-    $E_{P,v}^\dagger E_{P,v}=J_v^\dagger J_v=I$.
+    Conjugate the parity permutation by the four-vertex bijection. Then $A_vC_v=K_vE_{V,v}^\dagger$ and $RK=E_PK_3$ give
+    (\ref{eq:peps_kitaev_physical_reduction}), and $J=2^{-1/2}K_3^\dagger$ gives (\ref{eq:peps_kitaev_support_factorization}).
+    Multiply it and use $E_{P,v}^\dagger E_{P,v}=J_v^\dagger J_v=I$.
 \end{proof}
 
 \begin{definition}[Global twisted checkerboard states and depth-$1$ parity disentangler]
@@ -209,30 +200,18 @@
     with the dual toric-code quantum-double torus closure at the same twists
     $(g,h)$ \cite[Section~7.1]{Schuch2010PEPS}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_kitaev_periodic_tiling,
         thm:peps_kitaev_global_blocking,
         thm:peps_kitaev_checkerboard_map_identity}
-    Under the doubled-coordinate bijection $T_C\times\{0,1,2,3\}\simeq T_F$ of
-    Lemma~\ref{thm:peps_kitaev_periodic_tiling}, every internal bond of a
-    $2\times 2$ block avoids both fine seams, while the two fine bonds crossing
-    any coarse horizontal (respectively vertical) seam edge both lie on the
-    fine horizontal (respectively vertical) seam and receive the same shift $h$
-    (respectively $g$). Summing the internal variables gives
+    Under $T_C\times\{0,1,2,3\}\simeq T_F$ (Lemma~\ref{thm:peps_kitaev_periodic_tiling}) only the two fine bonds across a coarse
+    seam edge are shifted, by $h$ (horizontal) or $g$ (vertical). Sum the internal variables:
     \begin{align}
         \Psi_{\mathrm{fine}}(g,h)_\sigma=\mathcal{B}(g,h)_{B\sigma}.
         \label{eq:peps_kitaev_twisted_block}
     \end{align}
-    Because $(b_1+g)+(b_2+g)=b_1+b_2$ in $\Z_2$, twisting both fine bonds of a
-    seam-crossing pair preserves the equality constraint $b_1=b_2$ imposed by
-    the checkerboard block while shifting the retained coarse color by $g$ (or
-    $h$). Every mismatched boundary pair therefore vanishes in
-    (\ref{eq:peps_kitaev_twisted_block}), and the surviving equal-pair sum is
-    $\mathcal{M}(K\mid g,h)_{B\sigma}$, proving
-    (\ref{eq:peps_kitaev_twisted_blocking}). Applying
-    Lemma~\ref{thm:peps_kitaev_checkerboard_map_identity} at every coarse site
-    gives the dual quantum-double identification.
+    The block vanishes unless $b_1=b_2$, which a common shift preserves, and else is $K$ at the coarse color. For the dual tensor use
+    Lemma~\ref{thm:peps_kitaev_checkerboard_map_identity} at every site.
 \end{proof}
 
 \begin{lemma}[Depth-$1$ parity unitarity and reduced site $G$-isometry]
@@ -261,26 +240,15 @@
     Consequently, both $K_3$ and $K_3^{(8)}$ are $G$-isometric with local
     factor $2$ and hence $G$-injective.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_kitaev_physical_support,thm:peps_kitaev_global_physical_blocking}
-    Since $U_{\mathrm{par}}$ is the permutation matrix of the global blockwise
-    parity permutation, it is unitary and equals
-    $B^\dagger(\bigotimes_{v\in T_C}R)B$ on every basis vector; composing with
-    bijective coordinate inclusions makes $U_{\mathrm{blk}}$ and
-    $U_{\mathrm{fin}}$ unitary, while $I_0$ is an injective coordinate
-    inclusion and therefore isometric. For any virtual tuples
-    $\eta,\theta\in G^4$, the color-coordinate bijection of
-    Lemma~\ref{thm:peps_kitaev_physical_support} gives
-    $\sum_s\overline{(K_3)^s_\eta}(K_3)^s_\theta=\sum_{z\in G}\delta_{\eta,z\theta}$,
-    and since $J_G=2^{-1/2}K_3^\dagger$ while
-    $(A_0)^\eta_\theta=\frac{1}{2}\sum_{z\in G}\delta_{\eta,z\theta}$,
-    multiplying yields (\ref{eq:peps_kitaev_support_avg}). Since
-    $J_G^\dagger J_G=I$, every invariant vector $z$ satisfies
-    $J_G\mathcal{P}(K_3)z=\sqrt{2}\,z$, giving injectivity on invariants and
-    $\langle\mathcal{P}(K_3)x,\mathcal{P}(K_3)y\rangle=2\langle x,y\rangle$;
-    reindexing by $\Z_2^3\simeq\{0,\dots,7\}$ transfers $G$-isometry and
-    $G$-injectivity to $K_3^{(8)}$.
+    $U_{\mathrm{par}}$ is the permutation matrix $B^\dagger(\bigotimes_{v\in T_C}R)B$, so $U_{\mathrm{blk}}$ and
+    $U_{\mathrm{fin}}$ are unitary; $I_0$ is a coordinate inclusion. By Lemma~\ref{thm:peps_kitaev_physical_support}
+    $\sum_s\overline{(K_3)^s_\eta}(K_3)^s_\theta=\sum_{z\in G}\delta_{\eta,z\theta}$, while $J_G=2^{-1/2}K_3^\dagger$ and
+    $(A_0)^\eta_\theta=\frac{1}{2}\sum_{z\in G}\delta_{\eta,z\theta}$, which gives (\ref{eq:peps_kitaev_support_avg}). As
+    $J_G^\dagger J_G=I$ and $J_G\mathcal{P}(K_3)z=\sqrt{2}\,z$ for invariant $z$,
+    $\langle\mathcal{P}(K_3)x,\mathcal{P}(K_3)y\rangle=2\langle x,y\rangle$ for invariant $x,y$. For $K_3^{(8)}$ reindex by
+    $\Z_2^3\simeq\{0,\dots,7\}$.
 \end{proof}
 
 \begin{theorem}[Global ancilla disentangling, norm scaling, and four-dimensional orthogonality]
@@ -333,33 +301,19 @@
     and linearly independent over $\C$, and $\dim_{\C}S_{\mathrm{fine}}=4$
     for all $w,\ell\ge 1$ \cite[Theorem~5.9 and Section~7.1]{Schuch2010PEPS}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_kitaev_global_twisted_blocking,
         lem:peps_kitaev_global_parity_unitary,
         thm:peps_torus_physical_map_contraction,
         thm:peps_regular_torus_closure_overlap}
-    By Theorem~\ref{thm:peps_kitaev_global_twisted_blocking} and
-    Lemma~\ref{lem:peps_kitaev_global_parity_unitary}, applying
-    $R^{\otimes w\ell}$ to
-    $B\ket{\Psi_{\mathrm{fine}}(g,h)}=\ket{\mathcal{M}(K\mid g,h)}$ and
-    commuting the sitewise physical map through the torus contraction via
-    Lemma~\ref{thm:peps_torus_physical_map_contraction} yields
-    $R^{\otimes w\ell}\ket{\mathcal{M}(K\mid g,h)}=E_P^{\otimes w\ell}\ket{\Psi_{\mathrm{red}}(g,h)}$
-    from $RK=E_PK_3$. Reordering each four-bit block into active and ancilla
-    coordinates gives (\ref{eq:peps_kitaev_disentangle}),
-    (\ref{eq:peps_kitaev_disentangle_sum}) by linearity, and
-    (\ref{eq:peps_kitaev_disentangle_fin}) by composing with
-    $\Z_2^3\simeq\{0,\dots,7\}$. Similarly, commuting $J_G^{\otimes w\ell}$
-    through the coarse contraction using (\ref{eq:peps_kitaev_support_avg})
-    yields (\ref{eq:peps_kitaev_support_scale}). Unitarity of
-    $U_{\mathrm{blk}}$ and isometry of $J_G^{\otimes w\ell}$ preserve inner
-    products, giving the first equality of (\ref{eq:peps_kitaev_fine_overlap});
-    taking square roots gives (\ref{eq:peps_kitaev_norm_scale}). Applying
-    Lemma~\ref{thm:peps_regular_torus_closure_overlap} to $K_3$ (with $c=2$,
-    $|G|=2$, and $N=w\ell$) evaluates the overlap to
-    $2^{w\ell}\cdot 2^{w\ell}\cdot 2\delta_{(g,h),(g',h')}=2^{2w\ell+1}\delta_{(g,h),(g',h')}$,
-    whence orthogonality, linear independence, and
+    Apply $R^{\otimes w\ell}$ to $B\ket{\Psi_{\mathrm{fine}}(g,h)}=\ket{\mathcal{M}(K\mid g,h)}$
+    (Theorem~\ref{thm:peps_kitaev_global_twisted_blocking}). As $RK=E_PK_3$, by Lemma~\ref{thm:peps_torus_physical_map_contraction}
+    $R^{\otimes w\ell}\ket{\mathcal{M}(K\mid g,h)}=E_P^{\otimes w\ell}\ket{\Psi_{\mathrm{red}}(g,h)}$. Reorder active and ancilla
+    coordinates, with $\Z_2^3\simeq\{0,\dots,7\}$ for (\ref{eq:peps_kitaev_disentangle_fin}). Likewise
+    (\ref{eq:peps_kitaev_support_avg}) gives (\ref{eq:peps_kitaev_support_scale}). $U_{\mathrm{blk}}$ and $J_G^{\otimes w\ell}$ preserve inner
+    products (Lemma~\ref{lem:peps_kitaev_global_parity_unitary}), and Lemma~\ref{thm:peps_regular_torus_closure_overlap} for $K_3$, with
+    $c=2$, $|G|=2$ and $N=w\ell$, gives
+    $2^{w\ell}\cdot 2^{w\ell}\cdot 2\delta_{(g,h),(g',h')}=2^{2w\ell+1}\delta_{(g,h),(g',h')}$, so
     $\dim_{\C}S_{\mathrm{fine}}=|G|^2=4$.
 \end{proof}
 
@@ -405,35 +359,18 @@
     $Q_{\mathrm{coarse}}\otimes\ketbra{0}{0}^{\otimes w\ell}$ to the fine spin
     space \cite[Theorems~5.7, 5.9, and Section~7.1]{Schuch2010PEPS}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_kitaev_global_ancilla_disentangling,
         thm:peps_torus_labelled_parent_ground_space,
         cor:peps_torus_labelled_projector_and_closure_iff}
-    By (\ref{eq:peps_kitaev_fine_overlap}), the four fine twisted states are
-    pairwise orthogonal with common squared norm $2^{2w\ell+1}$, so
-    $P_{\mathrm{fine}}$ is Hermitian, idempotent, and has range
-    $S_{\mathrm{fine}}$. Applying (\ref{eq:peps_kitaev_disentangle_fin}) to
-    every rank-one summand in (\ref{eq:peps_kitaev_fine_proj}) gives
-    $U_{\mathrm{fin}}P_{\mathrm{fine}}U_{\mathrm{fin}}^\dagger
-        =I_0 P_{\mathrm{coarse}} I_0^\dagger
-        =P_{\mathrm{coarse}}\otimes\ketbra{0}{0}^{\otimes w\ell}$, proving
-    (\ref{eq:peps_kitaev_proj_conj}). For $w,\ell\ge 2$, $K_3^{(8)}$ is
-    $G$-injective by Lemma~\ref{lem:peps_kitaev_global_parity_unitary} and
-    $G=\Z_2$ is abelian, so
-    Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} identifies
-    $\ker H_{\mathrm{coarse}}$ with the span of
-    $\{\ket{\mathcal{M}(K_3^{(8)}\mid g,h)}:(g,h)\in G^2\}$. Applying
-    (\ref{eq:peps_kitaev_disentangle_fin}) to the spanning generators yields
-    (\ref{eq:peps_kitaev_kernel_conj}) (and its specialization to the canonical
-    plaquette projector parent Hamiltonian via
-    Corollary~\ref{cor:peps_torus_labelled_projector_and_closure_iff}). Since
-    $U_{\mathrm{fin}}$ and $I_0$ preserve inner products, the four coarse
-    generators also have Gram matrix $2^{2w\ell+1}I$, so $P_{\mathrm{coarse}}$
-    is the unique orthogonal projector onto $\ker H_{\mathrm{coarse}}$. By
-    uniqueness of orthogonal projectors with prescribed range,
-    $Q_{\mathrm{fine}}=P_{\mathrm{fine}}$ and
-    $Q_{\mathrm{coarse}}=P_{\mathrm{coarse}}$, yielding
-    (\ref{eq:peps_kitaev_uncond_proj_conj}) and the ambient conjugation
-    identity for $U_{\mathrm{par}}$.
+    By (\ref{eq:peps_kitaev_fine_overlap}) the four fine states are orthogonal with squared norm $2^{2w\ell+1}$, so
+    $P_{\mathrm{fine}}$ projects onto $S_{\mathrm{fine}}$, and (\ref{eq:peps_kitaev_disentangle_fin}) in every summand of
+    (\ref{eq:peps_kitaev_fine_proj}) gives (\ref{eq:peps_kitaev_proj_conj}).
+
+    For $w,\ell\ge 2$, $K_3^{(8)}$ is $G$-injective (Lemma~\ref{lem:peps_kitaev_global_parity_unitary}) with $G=\Z_2$ abelian. By
+    Theorem~\ref{thm:peps_torus_labelled_parent_ground_space}, and
+    Corollary~\ref{cor:peps_torus_labelled_projector_and_closure_iff} for the canonical projectors, the
+    $\ket{\mathcal{M}(K_3^{(8)}\mid g,h)}$, of Gram matrix $2^{2w\ell+1}I$, span $\ker H_{\mathrm{coarse}}$. So $P_{\mathrm{coarse}}$
+    projects onto it, and (\ref{eq:peps_kitaev_disentangle_fin}) gives (\ref{eq:peps_kitaev_kernel_conj}). Finally
+    $Q_{\mathrm{fine}}=P_{\mathrm{fine}}$ and $Q_{\mathrm{coarse}}=P_{\mathrm{coarse}}$.
 \end{proof}

@@ -186,10 +186,10 @@ with marginals taken in the final normalized vector of
     and the objective is $F(x)=\|P_b(\mathcal L(x))\Omega\|$, identifying the two descriptions of the ordered output in the
     \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L68-L99}{regularized patch problem}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_patch_factor_chain_list}
-    By Lemma~\ref{thm:peps_patch_factor_chain_list}, the filters of $\mathcal L(x)$ are $K_{m-1},\ldots,K_0$ on $X_{m-1},\ldots,X_0$, so both sides are the same ordered product of identity extensions applied to $\Omega$; taking norms gives the objective.
+    By Lemma~\ref{thm:peps_patch_factor_chain_list}, the filters of $\mathcal L(x)$ are $K_{m-1},\ldots,K_0$ on
+    $X_{m-1},\ldots,X_0$.
 \end{proof}
 
 % Source: polynomial-PEPS Proposition 4.1, 03-patches.tex, lines 68--99 and 130--205.
@@ -295,19 +295,15 @@ with marginals taken in the final normalized vector of
     \cite[Proposition~4.1]{OpenAI2026PolynomialPEPS}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_patch_marginal_expectation}
-    If $F=0$, both sides of (\ref{eq:peps_patch_insertion_trace}) vanish. Assume $F>0$.
-    Since $L_k$ is invertible, setting $A=L_{m-1}\cdots L_{j+1}$ and
-    $Y=\widehat{H K_j^{-1}}_{X_j}$ gives $\mathcal I_j(H)=A Y A^{-1}\Psi(x)$ and
-    $\langle\Psi(x),\mathcal I_j(H)\rangle=F^2\langle\phi,A Y A^{-1}\phi\rangle$.
-    For any $T\in\operatorname{End}(\mathcal H_{X_k})$ with $k>j$, (\ref{eq:peps_complex_expectation}) and $[K_k,\rho_k]=0$ give
+    Let $F>0$. With $A=L_{m-1}\cdots L_{j+1}$ and $Y=\widehat{H K_j^{-1}}_{X_j}$,
+    $\mathcal I_j(H)=AYA^{-1}\Psi(x)$. For $k>j$, (\ref{eq:peps_complex_expectation}) and $[K_k,\rho_k]=0$ give
     \begin{tnmath}
         \[ \langle\phi,L_k\widehat T_{X_k}L_k^{-1}\phi\rangle = \tn[trace]{ \rho_k & K_k & T & K_k^{-1} } = \tn[trace]{ \rho_k & T } = \langle\phi,\widehat T_{X_k}\phi\rangle. \]
     \end{tnmath}
-    Since $X_j\subseteq\cdots\subseteq X_k$, descending induction on $k=m-1,\ldots,j+1$ gives
-    $\langle\phi,A Y A^{-1}\phi\rangle=\langle\phi,Y\phi\rangle=\operatorname{Tr}(\rho_j H K_j^{-1})$.
+    Descending induction on $k$ gives
+    $\langle\phi,AYA^{-1}\phi\rangle=\langle\phi,Y\phi\rangle=\operatorname{Tr}(\rho_jHK_j^{-1})$.
 \end{proof}
 
 \begin{lemma}[Logarithmic radius derivative under outer commutations]
@@ -391,13 +387,16 @@ with marginals taken in the final normalized vector of
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_ordered_patch_minimizer,thm:peps_ordered_patch_marginal_coordinates,thm:peps_patch_marginal_expectation}
-    By Lemmas~\ref{thm:peps_ordered_patch_minimizer} and~\ref{thm:peps_ordered_patch_marginal_coordinates}, $x$ minimizes the ordered-list objective and shares the normalized marginals $\rho_j$. Stationarity and the first-order inequalities in~\cite[``Stationarity of the ordered patch objective'' and ``First-order inequalities for normalized patch outputs'']{QICLean2026Blueprint} yield $[x_j,\rho_j]=0$ and, for every density matrix $y$ commuting with $x_j$,
+    By Lemmas~\ref{thm:peps_ordered_patch_minimizer} and~\ref{thm:peps_ordered_patch_marginal_coordinates}, $x$
+    minimizes the ordered-list objective with the same $\rho_j$. By
+    \cite[``Stationarity of the ordered patch objective'' and ``First-order inequalities for normalized patch outputs'']{QICLean2026Blueprint}
+    $[x_j,\rho_j]=0$ and, for every density matrix $y$ commuting with $x_j$,
     \begin{align}
         \operatorname{Re}\tr\bigl(\rho_j(x_j+bI)^{-1}y\bigr)
          & \leq \operatorname{Re}\tr\bigl(\rho_j(x_j+bI)^{-1}x_j\bigr).
         \label{eq:peps_minimum_density_variation}
     \end{align}
-    Applying~\cite[``Clipped joint eigenvalues'']{QICLean2026Blueprint} to $x_j,\rho_j\ge0$ of trace $1$ and~(\ref{eq:peps_minimum_density_variation}) gives (\ref{eq:peps_minimum_clipped}) with $0<\lambda_j\le1$.
+    Apply~\cite[``Clipped joint eigenvalues'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Logarithmic filter ratios at a patch minimum]
@@ -454,12 +453,8 @@ with marginals taken in the final normalized vector of
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_patch_minimum_filter_log_ratio,thm:peps_ordered_patch_normalized_coordinates,thm:peps_patch_factor_chain_list,thm:peps_gap_marginal_one_sixteenth,thm:peps_regional_basis_relabelling}
-    Item~1 converts the minimizing patch output into the ordered chain filter
-    state, invokes the log-ratio bound of Lemma~\ref{thm:peps_patch_minimum_filter_log_ratio},
-    and applies the sharp single-crossing chain energy inequality. Item~2
-    combines unit normalization of $\widehat\Psi(x)$ with
-    Lemma~\ref{thm:peps_gap_marginal_one_sixteenth} and the identity-relabelling
-    marginal identification.
+    (1) follows from the log-ratio bound of Lemma~\ref{thm:peps_patch_minimum_filter_log_ratio} and the
+    single-crossing chain energy inequality, (2) from Lemma~\ref{thm:peps_gap_marginal_one_sixteenth}.
 \end{proof}
 
 \begin{lemma}[Energy of a minimizing nested patch output]
@@ -481,17 +476,19 @@ with marginals taken in the final normalized vector of
     This is the energy bound in the
     \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L213-L336}{proof of Proposition 4.1}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_regularized_patch_minimum,thm:peps_nested_patch_sizes,thm:peps_patch_minimum_filter_log_ratio,thm:peps_ordered_patch_normalized_coordinates,thm:peps_patch_factor_chain_list,thm:square_nearest_neighbor_terms,thm:rectangular_domain_hamiltonian,thm:peps_nested_patch_crossing,thm:area_law_nearest_neighbor_budget,thm:area_law_crossing_support_count,thm:peps_nested_patch_quadratic_sum}
-    Here $0<a_j\le1$ and $\|\phi\|=1$. By Lemmas~\ref{thm:square_nearest_neighbor_terms} and~\ref{thm:peps_nested_patch_crossing}, $H_{\mathrm{int}}=\sum_i T_i$ with $\|T_i\|\le J$, where each support $D_i$ crosses at most one $X_j$. With $d_{ij}=q^{|D_i\cap X_j|}$, (\ref{eq:peps_patch_filter_log_ratio}) and $a_j\le1$ yield
+    By Lemmas~\ref{thm:square_nearest_neighbor_terms} and~\ref{thm:peps_nested_patch_crossing},
+    $H_{\mathrm{int}}=\sum_iT_i$ with $\|T_i\|\le J$, each support $D_i$ crossing at most one $X_j$. With
+    $d_{ij}=q^{|D_i\cap X_j|}$, (\ref{eq:peps_patch_filter_log_ratio}) and $a_j\le1$ give
     \begin{align}
         \operatorname{Re}\langle\phi,H_{\mathrm{int}}\phi\rangle-E_0
          & \le\sum_{j=0}^{m-1}a_j^2
         \sum_{T_i\text{ crossing }X_j}d_{ij}^2J.
         \label{eq:peps_nested_patch_single_crossing_energy}
     \end{align}
-    Every crossing edge has $|D_i\cap X_j|=1$, so $d_{ij}=q$ and the inner sum is $q^2J|\partial_\Lambda X_j|$ by Lemma~\ref{thm:area_law_nearest_neighbor_budget}. Applying (\ref{eq:peps_nested_patch_quadratic_sum}) bounds (\ref{eq:peps_nested_patch_single_crossing_energy}) by $36q^2J\kappa^2$.
+    Here $d_{ij}=q$, so the inner sum is $q^2J|\partial_\Lambda X_j|$ by
+    Lemma~\ref{thm:area_law_nearest_neighbor_budget}; apply (\ref{eq:peps_nested_patch_quadratic_sum}).
 \end{proof}
 
 The source treats on-site and nearest-neighbour interactions; the next three

@@ -63,17 +63,10 @@ The two moving intervals enter the norm through rectangular Gram maps; compare
         \label{eq:uncle_source_trial_norm_trace}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Expand each transfer map in its actual Kraus words. Composition
-    multiplies the Kraus matrices in physical order. The operator trace
-    of $X\mapsto\sum_z C_zXC_z^*$ is
-    $\sum_z\operatorname{tr}(C_z)\overline{\operatorname{tr}(C_z)}$,
-    which is the squared coefficient norm after joining the five physical
-    configurations. With
-    $M=\mathcal G_R^{(r)}\circ\E_B^q\circ\mathcal G_L^{(s)}$, cyclicity
-    $\operatorname{Tr}(XY)=\operatorname{Tr}(YX)$ of the operator trace
-    combines the two exterior powers of $\E_A$:
+\begin{proof}\leanok
+    In Kraus words composition is multiplication in physical order, and the trace of
+    $X\mapsto\sum_zC_zXC_z^*$ is $\sum_z\lvert\operatorname{tr}(C_z)\rvert^2$, the squared norm of the coefficients.
+    With $M=\mathcal G_R^{(r)}\circ\E_B^q\circ\mathcal G_L^{(s)}$
     \begin{align}
         \operatorname{Tr}(\E_A^p\circ M\circ\E_A^t)
         =\operatorname{Tr}(\E_A^t\circ\E_A^p\circ M)

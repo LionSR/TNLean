@@ -117,19 +117,16 @@
 \end{lemma}
 % Current source-comparison status: docs/paper-gaps/peps_normal_ft_section3_route.tex.
 \begin{proof}\leanok
-    Under the margin bounds, $A_3$ (Lemma~\ref{lem:peps_normalSquareEdgeComplementRegion})
-    is the union of four full-length rectangular bands (below, above, left, and
-    right of the bounding box of the two removed blocks) and two $2\times 3$ /
-    $3\times 2$ filler rectangles inside that box. Each band is injective by
-    Lemma~\ref{lem:peps_normalSquareWideRectangle_injective} and each filler by
-    Lemma~\ref{lem:peps_squareLatticeRectangleInjectivity_rectangles}, so union
-    closure gives $\inj(A_3)$ (and transposed for $A_3^{\mathrm v}$). For $x_0=y_0=2$ and $n=m=10$ the bands and the
-    fillers are
+    By Lemma~\ref{lem:peps_normalSquareEdgeComplementRegion}, $A_3$ is the union of four full-length bands around the box of
+    the removed blocks and of a $2\times 3$ and a $3\times 2$ filler inside it, injective by
+    Lemmas~\ref{lem:peps_normalSquareWideRectangle_injective}
+    and~\ref{lem:peps_squareLatticeRectangleInjectivity_rectangles}. For $x_0=y_0=2$ and $n=m=10$,
     \begin{tnmath}
         \[ \tn[lattice, closed]{ : region, gray, label=none \on (1,1)..(10,3), (1,8)..(10,10), (1,1)..(2,10), (8,1)..(10,10) \\ \removed \\ \sites{10}{10} \\ \wire (4,5), (5,5) : red, heavy }
             \qquad
             \tn[lattice, closed]{ : region, orange, label=none \on (3,2)..(4,4) \\ : region, orange, label=none \on (5,6)..(7,7) \\ \removed \\ \sites{10}{10} \\ \wire (4,5), (5,5) : red, heavy } \]
     \end{tnmath}
+    and $A_3^{\mathrm v}$ is the transposed case.
 \end{proof}
 
 \begin{definition}[Edges with interior margins]%
@@ -224,18 +221,10 @@
         1407--1500]{Molnar2018NormalPEPS}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData,lem:peps_normalSquareVerticalTranslatedEdge_blockingData,thm:peps_bondDim_eq_of_normalBlocking}
-    For horizontal $e$ at $(x_e,y_e)$ (the vertical case is rotated via
-    Lemma~\ref{lem:peps_normalSquareVerticalTranslatedEdge_blockingData}),
-    set $(x_0,y_0)=(x_e-1,y_e-2)$, so $2\le x_0,y_0$, $x_0+8\le n$, and
-    $y_0+8\le m$. By
-    Lemma~\ref{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData},
-    both $A$ and $B$ share the injective blocking partition
-    $(R_{x_0,y_0},B_{x_0,y_0},C_{x_0,y_0})$ with unique crossing edge
-    $\{g\in E:g\text{ joins }R_{x_0,y_0}\text{ and }B_{x_0,y_0}\}=\{e'\}$,
-    where $e'=e_{x_0,y_0}=e$. Applying the one-edge form of
-    Lemma~\ref{thm:peps_bondDim_eq_of_normalBlocking} yields
-    $D_A(e)=D_A(e')=D_B(e')=D_B(e)$.
+    Put $(x_0,y_0)=(x_e-1,y_e-2)$ for horizontal $e$ at $(x_e,y_e)$, so $2\le x_0,y_0$, $x_0+8\le n$ and $y_0+8\le m$. By
+    Lemma~\ref{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData}, $A$ and $B$ share the injective blocking
+    $(R_{x_0,y_0},B_{x_0,y_0},C_{x_0,y_0})$, crossed by $e$ alone; use Lemma~\ref{thm:peps_bondDim_eq_of_normalBlocking}. For
+    vertical $e$ use Lemma~\ref{lem:peps_normalSquareVerticalTranslatedEdge_blockingData}.
 \end{proof}

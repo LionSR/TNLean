@@ -33,15 +33,9 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
 \begin{proof}\leanok
     \uses{thm:peps_semiregular_remove_copies}
     In the orthonormal irreducible rows of
-    Lemma~\cite[``Character multiplicities of orthonormal rows'']{QICLean2026Blueprint}, the matrices of the
-    action on one row of each component give $D_i$, while the common action on
-    its $m_i$ rows gives $D_i\otimes I_{m_i}$ after exchanging the row
-    and matrix indices. Changing between these orthonormal coordinates
-    and the original basis via $Q$ yields
-    (\ref{eq:peps_semiregular_matrix_blocks}), with the character multiplicity
-    equal to the number of rows.
-    Lemma~\ref{thm:peps_semiregular_remove_copies} then gives semi-regularity,
-    and the direct sum of the unitary $D_i$ is unitary.
+    \cite[``Character multiplicities of orthonormal rows'']{QICLean2026Blueprint} the action on one row is $D_i$,
+    and on the $m_i$ rows $D_i\otimes I_{m_i}$ after exchanging row and matrix indices. $Q$ is the change of
+    basis. For semi-regularity use Lemma~\ref{thm:peps_semiregular_remove_copies}.
 \end{proof}
 
 \begin{lemma}[Removing copies preserves semi-regularity]%
@@ -85,12 +79,9 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\cite[``Trace duality for a semi-regular representation'']{QICLean2026Blueprint}, traces are additive under
-    $\bigoplus$ and multiplicative under $\otimes$, and character
-    orthogonality with semi-regularity identifies $\{\chi_{D_i}:i\in I\}$ as
-    the complete set of irreducible characters of $G$. Hence
-    $\chi_{D^{[d]}}=\sum_id_i\chi_{D_i}=\chi_{\mathrm{reg}}$, and evaluating
-    at $g=1$ gives $\sum_i d_i^2=\chi_{D^{[d]}}(1)=|G|$.
+    By trace duality \cite[``Trace duality for a semi-regular representation'']{QICLean2026Blueprint} and
+    orthogonality the $\chi_{D_i}$ are all irreducible characters of $G$, so
+    $\chi_{D^{[d]}}=\sum_id_i\chi_{D_i}=\chi_{\mathrm{reg}}$. Evaluate at $g=1$.
 \end{proof}
 
 \begin{definition}[Fourier coefficient matrices]%
@@ -126,19 +117,15 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_semiregular_regular_character}
-    Multiplicativity $D_i(gh)=D_i(g)D_i(h)$ gives $TL(g)=D^{[d]}(g)T$
-    (Lemma~\cite[``Twirled representation operators'']{QICLean2026Blueprint}). If $Tc=0$, then
-    $\sum_gc_gD(g)=0$, so semi-regularity forces $c=0$; $\sum_i d_i^2=|G|$
-    in~(\ref{eq:peps_semiregular_regular_character}) then makes $T$
-    bijective. When each $D_i$ is unitary,
-    (\ref{eq:peps_semiregular_regular_character}) gives
+    $TL(g)=D^{[d]}(g)T$ by multiplicativity
+    \cite[``Twirled representation operators'']{QICLean2026Blueprint}. If $Tc=0$, then $\sum_gc_gD(g)=0$, so
+    $c=0$; as $\sum_id_i^2=|G|$, $T$ is bijective. For unitary $D_i$,
     \begin{align*}
         (\widehat T^\dagger\widehat T)_{g,h}
         =|G|^{-1}\sum_id_i\tr D_i(g^{-1}h)
         =|G|^{-1}\chi_{D^{[d]}}(g^{-1}h)
         =\delta_{g,h},
     \end{align*}
-    and $\sum_i d_i^2=|G|$ gives $\widehat T\widehat T^\dagger=I$. Since the
-    row weights $\sqrt{d_i/|G|}$ commute with $D^{[d]}(g)$,
-    $\widehat TL(g)=D^{[d]}(g)\widehat T$, yielding~(\ref{eq:peps_semiregular_unitary_fourier}).
+    by (\ref{eq:peps_semiregular_regular_character}), and the weights $\sqrt{d_i/|G|}$ commute with
+    $D^{[d]}(g)$.
 \end{proof}

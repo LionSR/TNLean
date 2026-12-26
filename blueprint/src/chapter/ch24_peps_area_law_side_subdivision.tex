@@ -39,9 +39,6 @@ Opposing cells have a common dyadic origin and lie in neighboring layers (\cite[
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_cell_corner,def:area_law_cell_fan,thm:area_law_dyadic_closures,thm:area_law_fine_cell_containment,thm:area_law_local_layer_indices,thm:area_law_adjacent_fine_meshes,def:area_law_affine_mesh,thm:area_law_cell_fan_mark_vertices,thm:area_law_belt_marks_closed_cell}
-    Because $x$ belongs to both closed layers, $|h-k|\le1$, and thus the fine
-    exponents satisfy $\ell_k\le\ell_h+1$. Put $t=2^{\ell_k}$. The corner $x$
-    lies in $o+(t/2)\mathbb Z^2$, so its coordinate along $[a,b]$, measured
-    from $a$ in units of $t/2$, is an integer in $\{0,1,2\}$, giving $a$,
-    $(a+b)/2$, or $b$.
+    As $x$ lies in both closed layers, $|h-k|\le1$, so $\ell_k\le\ell_h+1$. With $t=2^{\ell_k}$, $x\in o+(t/2)\mathbb Z^2$, so
+    its distance from $a$ along $[a,b]$ is $0$, $t/2$, or $t$.
 \end{proof}

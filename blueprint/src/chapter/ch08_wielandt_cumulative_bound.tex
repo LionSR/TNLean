@@ -100,12 +100,8 @@ $\E_K$ be its Kraus map.
 \end{lemma}
 
 \begin{proof}\leanok
-    The three sets of admissible positive lengths coincide:
-    the normalized Choi matrix of $\E_K^n$ is diagonal with entries
-    $(a^n)_{ij}/D$, so full word span is equivalent to strict positivity
-    of $a^n$. Full vector spreading is equivalent to the same condition,
-    as seen by applying the channel to the coordinate rank-one states.
-    Taking the minima gives the equalities.
+    The normalized Choi matrix of $\E_K^n$ is diagonal with entries $(a^n)_{ij}/D$, so full word span at length
+    $n$ means $a^n>0$ entrywise. So does full vector spreading, by the coordinate rank-one states.
 \end{proof}
 
 \begin{lemma}[Primitive stochastic embedding]
@@ -170,13 +166,9 @@ $\E_K$ be its Kraus map.
     whereas $S_2(A)=M_2(\mathbb C)$.
 \end{lemma}
 \begin{proof}\leanok
-    Write $\varphi=(a,b)$. The combinations
-    $(\sigma_x+\mathrm i\sigma_y)\varphi=(2b,0)$ and
-    $(\sigma_x-\mathrm i\sigma_y)\varphi=(0,2a)$, together with
-    $\sigma_z\varphi=(a,-b)$, span both coordinate axes since $a$ and $b$
-    do not both vanish. The common nonzero scalar $1/\sqrt3$ does not
-    change this span. Every one-letter matrix has trace zero, so their span
-    excludes the identity. The two-letter products satisfy
+    For $\varphi=(a,b)\ne0$ the vectors $(\sigma_x+\mathrm i\sigma_y)\varphi=(2b,0)$,
+    $(\sigma_x-\mathrm i\sigma_y)\varphi=(0,2a)$ and $\sigma_z\varphi=(a,-b)$ span $\mathbb C^2$. Every letter has
+    trace zero, so $\Id\notin S_1(A)$. By
     \begin{align}
         \sigma_x^2=\sigma_y^2=\sigma_z^2=\Id,\quad
         \sigma_x\sigma_y=\mathrm i\sigma_z,\quad
@@ -184,8 +176,7 @@ $\E_K$ be its Kraus map.
         \sigma_z\sigma_x=\mathrm i\sigma_y,
         \notag
     \end{align}
-    so $\Id,\sigma_x,\sigma_y,\sigma_z\in S_2(A)$, and these four matrices
-    span $M_2(\mathbb C)$.
+    $\Id,\sigma_x,\sigma_y,\sigma_z\in S_2(A)$.
 \end{proof}
 
 \begin{lemma}[Strict inequality between the two channel indices]
@@ -244,36 +235,21 @@ $\E_K$ be its Kraus map.
 
 \begin{proof}\leanok
     \uses{thm:paper_primitive_of_full_kraus_rank,thm:primitive_from_strongly_irred}
-    Lemma~\ref{thm:paper_primitive_of_full_kraus_rank} is
-    (2)$\Rightarrow$(1).
-
-    For (1)$\Rightarrow$(3), apply to the finite Kraus family of $A$
-    Theorems~\cite[``Positive-definite fixed point from vector spreading'']{QICLean2026Blueprint},
+    (2)$\Rightarrow$(1) is Lemma~\ref{thm:paper_primitive_of_full_kraus_rank}. Under (1) $\E_A$ is irreducible
+    with only the peripheral eigenvalue $1$
+    \cite[``Positive-definite fixed point from vector spreading'']{QICLean2026Blueprint}
     \cite[``Primitivity from vector spreading'']{QICLean2026Blueprint}
-    and~\cite[``Irreducibility from vector spreading'']{QICLean2026Blueprint}:
-    $\E_A$ is irreducible and $1$ is its only peripheral eigenvalue.
-    Lemma~\ref{thm:primitive_from_strongly_irred} then gives a fixed point
-    $\rho>0$ with a complementary spectral gap, and the gap makes every fixed
-    point a multiple of $\rho$.
+    \cite[``Irreducibility from vector spreading'']{QICLean2026Blueprint}, and (3) is
+    Lemma~\ref{thm:primitive_from_strongly_irred}.
 
-    For (3)$\Rightarrow$(2), first let $P\neq0,\Id$ be an orthogonal
-    projection with $\E_A(P\MN{D}P)\subseteq P\MN{D}P$. The restriction of
-    $\E_A$ to this corner is positive and trace preserving, so it fixes a
-    density matrix $\sigma=P\sigma P$. Simplicity of the fixed eigenspace
-    gives $\sigma=c\rho$ with $c\neq0$, hence
-    $(\Id-P)\rho(\Id-P)=c^{-1}(\Id-P)\sigma(\Id-P)=0$,
-    contradicting $\rho>0$. Thus $\E_A$ is irreducible, and
-    $\E_A^m=P_\rho+(\E_A-P_\rho)^m$ with $(\E_A-P_\rho)^m\to0$.
-    If $S_m(A)\neq\MN{D}$ for every $m$, take a matrix $B\neq0$ orthogonal to
-    $S_m(A)$:
+    Under (3) an invariant corner $P\MN{D}P$ with $P\neq0,\Id$ would contain a fixed density matrix, a multiple
+    of $\rho$, against $\rho>0$. So $\E_A$ is irreducible, and
+    $\E_A^m=P_\rho+(\E_A-P_\rho)^m$ with $(\E_A-P_\rho)^m\to0$. For $B\neq0$ orthogonal to $S_m(A)$
     \begin{tnmath}
         \[ 0 = \sum_{|w|=m}\bigl|\tr(B^\dagger A^w)\bigr|^2
             = \tn[trace]{ B^\dagger & A & \cdots & A \\ \bar B^\dagger & \bar A & \cdots & \bar A } \]
     \end{tnmath}
-    By positive
-    definiteness of $\rho$, the term $P_\rho$ of the $m$ columns contributes at least $c\lVert B\rVert^2$ with $c>0$,
-    and the complementary term is $o(\lVert B\rVert^2)$, a contradiction for
-    large $m$.
+    but $P_\rho$ contributes at least $c\lVert B\rVert^2$ with $c>0$, and the rest $o(\lVert B\rVert^2)$.
 \end{proof}
 
 \begin{lemma}[Spectral consequences of normality]
@@ -291,19 +267,14 @@ $\E_K$ be its Kraus map.
     Definition~\ref{def:primitive_mps}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:paper_primitive_of_full_kraus_rank,thm:primitive_from_strongly_irred}
-    Lemma~\ref{thm:paper_primitive_of_full_kraus_rank} gives a positive
-    length at which every nonzero vector is spread to $\C^D$.
-    Theorem~\cite[``Irreducibility from vector spreading'']{QICLean2026Blueprint}
-    then gives irreducibility of $\E_A$, with no normalization. Under the
-    normalization,
-    Theorems~\cite[``Positive-definite fixed point from vector spreading'']{QICLean2026Blueprint}
-    and~\cite[``Primitivity from vector spreading'']{QICLean2026Blueprint}
-    give a positive-definite fixed point and show that $1$ is the only
-    peripheral eigenvalue, and
-    Lemma~\ref{thm:primitive_from_strongly_irred} gives the primitive pair.
+    By Lemma~\ref{thm:paper_primitive_of_full_kraus_rank} some length spreads every nonzero vector to $\C^D$, so
+    $\E_A$ is irreducible \cite[``Irreducibility from vector spreading'']{QICLean2026Blueprint}. Normalized, it
+    has a positive-definite fixed point
+    \cite[``Positive-definite fixed point from vector spreading'']{QICLean2026Blueprint} and only the
+    peripheral eigenvalue $1$ \cite[``Primitivity from vector spreading'']{QICLean2026Blueprint}. Apply
+    Lemma~\ref{thm:primitive_from_strongly_irred}.
 \end{proof}
 
 \begin{lemma}[Comparison of the two channel indices]
@@ -355,16 +326,10 @@ $\E_K$ be its Kraus map.
 
 \begin{proof}\leanok
     \uses{thm:normalized_normal_strongly_irreducible,lem:fixedpoint_unique_spectral}
-    By Lemma~\ref{thm:normalized_normal_strongly_irreducible}, $\E_A$ is irreducible, has a positive definite fixed
-    point $\rho_0$, and has $1$ as its only peripheral eigenvalue. By
-    Lemma~\ref{lem:fixedpoint_unique_spectral} the
-    restriction of $\E_A$ off the fixed-point
-    projection at $\rho_0$ then has spectral radius strictly less than one, so every fixed point of $\E_A$ is a scalar
-    multiple of $\rho_0$. Take $\rho=\rho_0/\tr\rho_0$.
-
-    The source shows instead that $\E_A^n(\ket\psi\!\bra\psi)$
-    has full rank for each pure state and rules out multidimensional fixed
-    spaces by Corollary~6.5 of~\cite{Wolf2012Quantum}.
+    By Lemma~\ref{thm:normalized_normal_strongly_irreducible} $\E_A$ is irreducible, with a fixed point
+    $\rho_0>0$ and only the peripheral eigenvalue $1$. Off the fixed-point projection its spectral radius is less
+    than one by Lemma~\ref{lem:fixedpoint_unique_spectral}, so $\C\rho_0$ is the fixed space. Take
+    $\rho=\rho_0/\tr\rho_0$.
 \end{proof}
 
 \begin{lemma}[Monotonicity of cumulative span]\label{lem:cumulative_mono}
@@ -444,13 +409,10 @@ $\E_K$ be its Kraus map.
     $T_{D^2}(A)=\MN{D}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:cumulative_mono,thm:cumulative_stable,lem:cumulative_finrank_le}
-    By Lemma~\ref{lem:cumulative_mono} every step with $T_n\neq T_{n+1}$ raises the dimension,
-    which is at most $D^2$ by Lemma~\ref{lem:cumulative_finrank_le}. Hence
-    after at most $D^2$ steps either $T_n=\MN{D}$ or $T_n$ has stabilised.
-    It cannot stabilise before reaching $\MN{D}$, since $T_{L_0}\supseteq S_{L_0}=\MN{D}$ for some $L_0$ by normality.
+    By Lemmas~\ref{lem:cumulative_mono} and~\ref{lem:cumulative_finrank_le} $T_n$ is constant for $n\ge D^2$, and
+    $T_{L_0}\supseteq S_{L_0}=\MN{D}$ for some $L_0$ by normality.
 \end{proof}
 
 \begin{lemma}[Cumulative span reaches $\MN{D}$ --- sharp bound]%
@@ -489,16 +451,9 @@ $\E_K$ be its Kraus map.
 \end{lemma}
 
 \begin{proof}\leanok
-    For $b=D^2-\krausrk(A)+1$, let
-    $V_n$ be the span of $A^w$ with $1\le|w|\le n$. Then
-    $S_1(A)\subseteq V_1$, so $\dim V_1\ge\krausrk(A)$. If
-    $V_n=V_{n+1}$ for some $n\ge1$, then $V_n$ is closed under left
-    multiplication by every $A^i$ and therefore contains every positive-length
-    word product, so normality forces $V_n=\MN{D}$. Thus, until the full matrix
-    algebra is reached, the dimensions increase strictly, and the bound on
-    $\dim\MN{D}$ gives $V_b=\MN{D}$. Since $\Id\in V_b$ is a linear
-    combination of the positive-length words defining $V_b$ and
-    $\tr(\Id)=D\neq0$, at least one such word has nonzero trace.
+    Let $V_n$ be the span of $A^w$ with $1\le|w|\le n$. Its dimension is at least $\krausrk(A)$ for $n=1$ and
+    grows until $V_n=V_{n+1}$, which is $\MN{D}$ by normality. So $\Id\in V_b$ for $b=D^2-\krausrk(A)+1$, and as
+    $\tr(\Id)\neq0$ one of its words has nonzero trace.
 \end{proof}
 
 \section{Eigenvector spreading}
@@ -524,19 +479,11 @@ $\E_K$ be its Kraus map.
     \cite[Lemma~2(a)]{Sanz2010Quantum}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:vector_span_from_matrix,thm:vector_span_stable}
-    The spaces $K_n$ increase with $n$, and $K_0=\C\varphi$ has dimension one.
-    By Lemma~\ref{lem:vector_span_from_matrix}, $K_N(A,\varphi)=\C^D$. If
-    $K_n=K_{n+1}$, then $K_m=K_n$ for all $m\ge n$ by
-    Lemma~\ref{thm:vector_span_stable}, so $K_n=\C^D$. Hence $\dim K_n$ grows
-    by at least one at each step until it equals $D$, which happens by step
-    $D-1$. If $\varphi$ is an eigenvector of $A^{i_0}$ with eigenvalue
-    $\mu\neq0$, then
-    $A^w\varphi=\mu^{-k}A^w(A^{i_0})^k\varphi$, so every word of length at
-    most $D-1$ applied to $\varphi$ is a multiple of a word of length exactly
-    $D-1$ applied to $\varphi$.
+    By Lemmas~\ref{lem:vector_span_from_matrix} and~\ref{thm:vector_span_stable} the dimension of $K_n$ grows from
+    $\dim K_0=1$ at each step until it is $D$, by step $D-1$. If $A^{i_0}\varphi=\mu\varphi$ with $\mu\neq0$, then
+    $A^w\varphi=\mu^{-k}A^w(A^{i_0})^k\varphi$ lengthens each word to $D-1$ letters.
 \end{proof}
 
 \section{Quantum Wielandt bounds}
@@ -577,15 +524,10 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:one_step_augment_word_span,thm:wielandt_case2_normal_generator}
-    Adjoining $X$ as an extra first Kraus operator produces an augmented tensor
-    $\widetilde A$, which is again normal and has the same Kraus rank
-    and the same exact word spans as $A$. Since the first Kraus operator of $\widetilde A$
-    is invertible, Lemma~\ref{thm:wielandt_case2_normal_generator} gives
-    $S_{D^2-\krausrk(\widetilde A)+1}(\widetilde A)=\MN{D}$, which transfers
-    directly back to $A$.
+    Adjoin $X$ to $A$ as a first Kraus operator, which preserves normality, Kraus rank and word spans, and apply
+    Lemma~\ref{thm:wielandt_case2_normal_generator}.
 \end{proof}
 
 \begin{corollary}[Wielandt case (2), index bound]%
@@ -621,25 +563,19 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     $\ketbra{\varphi}{\psi}\in S_{D^2-D+1}(A)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Let $\mathcal L(M)=A^{i_0}M$, and choose $r$ so that
-    $\mathcal L^r$ annihilates the generalized zero-eigenspace of $\mathcal L$;
-    equivalently, $\range(\mathcal L^r)$ is its stabilized nonzero-spectral
-    part. The dimension-growth argument gives a level $n_0$ with
-    $r+n_0\le D^2-D+1$ for which
+\begin{proof}\leanok
+    Choose $r$ so that $\mathcal L^r$, for $\mathcal L(M)=A^{i_0}M$, annihilates the generalized
+    zero-eigenspace of $\mathcal L$. By dimension growth there is $n_0$ with $r+n_0\le D^2-D+1$ and
     \begin{align*}
         (A^{i_0})^rS_{n_0}(A)
-         & =\{(A^{i_0})^rM:M\in\MN{D}\}.
+         & =\{(A^{i_0})^rM:M\in\MN{D}\},
     \end{align*}
-    Since $\varphi=\mu^{-r}(A^{i_0})^r\varphi$, the matrix $\ketbra{\varphi}{\psi}$ is of this form, and
-    $\ketbra{\varphi}{\psi}\in S_{r+n_0}(A)$ for every $\psi\in\C^D$. Finally
+    which contains $\ketbra{\varphi}{\psi}=\mu^{-r}(A^{i_0})^r\ketbra{\varphi}{\psi}$. By
     \begin{tnmath}
         \[ \tn{ - & |\varphi\rangle & \langle\psi| & - }
             = \frac1\mu\,\tn{ A : up=i_0 & |\varphi\rangle & \langle\psi| & - } \]
     \end{tnmath}
-    so $\ketbra{\varphi}{\psi}\in S_k(A)$ implies
-    $\ketbra{\varphi}{\psi}\in S_{k+1}(A)$. Iterate from $k=r+n_0$ to $D^2-D+1$.
+    it lies in $S_k(A)$ for every $k\ge r+n_0$.
 \end{proof}
 
 \begin{lemma}[Wielandt case (3), one-step element with a nonzero eigenvalue]%
@@ -655,24 +591,18 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     \cite[Theorem~6.9(3)]{Wolf2012Quantum}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:one_step_augment,lem:one_step_augment_word_span,thm:wielandt_case2_one_step_span,thm:eigenvector_spreading,lem:rank_one_noninvertible_eigenvector,thm:lemma2b_assembly}
-    If $X$ is invertible, then $S_{D^2-\krausrk(A)+1}(A)=\MN{D}$ by
-    Lemma~\ref{thm:wielandt_case2_one_step_span}, and
-    $D^2-\krausrk(A)+1\le D^2$; multiplication by $X$ carries a full word span
-    to the next length. Otherwise adjoin $X$ to $A$ as an extra Kraus
-    operator, which changes no exact word span. For an eigenvector $\varphi$
-    of $X$ with nonzero eigenvalue and every $\chi,\psi\in\C^D$,
+    If $X$ is invertible, use Lemma~\ref{thm:wielandt_case2_one_step_span} and multiply by $X$ up to length $D^2$.
+    Otherwise adjoin $X$ to $A$, which changes no word span. For $X\varphi=\mu\varphi$ with $\varphi,\mu\neq0$,
+    $\ketbra{\varphi}{\psi}\in S_{D^2-D+1}$ by Lemma~\ref{lem:rank_one_noninvertible_eigenvector} and
     \begin{tnmath}
         \[ \tn{ - & |\chi\rangle & \langle\psi| & - }
             = \tn{ & c : wide=3 & & \\ - & A & \cdots & A & |\varphi\rangle & \langle\psi| & - \\
                 D-1 : brace, below \on (2,1)..(4,1) } \]
     \end{tnmath}
-    by Lemma~\ref{thm:eigenvector_spreading}, and
-    $\ketbra{\varphi}{\psi}\in S_{D^2-D+1}$ by
-    Lemma~\ref{lem:rank_one_noninvertible_eigenvector}. So
-    $\ketbra{\chi}{\psi}\in S_{D^2}$ by Lemma~\ref{thm:lemma2b_assembly}.
+    by Lemma~\ref{thm:eigenvector_spreading}. So $\ketbra{\chi}{\psi}\in S_{D^2}$ by
+    Lemma~\ref{thm:lemma2b_assembly}.
 \end{proof}
 
 \begin{corollary}[Wielandt case (3), index bound]%
@@ -721,17 +651,12 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     Then $\iota(A)\le(D^2-\krausrk(A)+1)D^2$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:nonzero_trace_word_sharp_pos,thm:isNormal_blockTensor,lem:kraus_mem_word_span_one,thm:wielandt_case3_one_step_span,lem:word_span_le_blockTensor}
-    By Lemma~\ref{thm:nonzero_trace_word_sharp_pos} there is a word~$w$ of
-    length $1\le n\le D^2-\krausrk(A)+1$ with $\tr(A^w)\neq0$. A matrix with
-    nonzero trace has a nonzero eigenvalue. The blocked tensor $A^{[n]}$ is
-    normal by Lemma~\ref{thm:isNormal_blockTensor}, and $A^w$ is one of its
-    letters, so $S_{D^2}(A^{[n]})=\MN{D}$ by
-    Lemma~\ref{thm:wielandt_case3_one_step_span}. By
-    Lemma~\ref{lem:word_span_le_blockTensor} this space is $S_{D^2n}(A)$, and
-    $\iota(A)\le D^2n\le(D^2-\krausrk(A)+1)D^2$.
+    By Lemma~\ref{thm:nonzero_trace_word_sharp_pos} some $A^w$ of length $1\le n\le D^2-\krausrk(A)+1$ has nonzero
+    trace, hence a nonzero eigenvalue. It is a letter of $A^{[n]}$, normal by
+    Lemma~\ref{thm:isNormal_blockTensor}, so $\MN{D}=S_{D^2}(A^{[n]})=S_{D^2n}(A)$ by
+    Lemmas~\ref{thm:wielandt_case3_one_step_span} and~\ref{lem:word_span_le_blockTensor}.
 \end{proof}
 
 \begin{remark}[Quantitative and qualitative Wielandt bounds]%
@@ -792,11 +717,8 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{proof}\leanok
     \uses{thm:cyclic_wielandt_identities}
-    Induct by prepending a letter. Prepending $S$ increments $k$,
-    carrying a full turn into $m$. Prepending $R$ to a shifted jump
-    survives precisely when $k=D-2$, resets $k$ to zero, and increases
-    $n$ by one. Prepending $R$ to a pure shift reduces its exponent
-    modulo $D$.
+    Induct on the first letter. $S$ raises $k$, and a full turn goes into $m$. $R$ before a shifted jump survives
+    precisely for $k=D-2$, sets $k=0$ and raises $n$; it reduces the exponent of a pure shift modulo $D$.
 \end{proof}
 
 \begin{lemma}[Full span at the cyclic length]
@@ -814,12 +736,9 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{proof}\leanok
     \uses{thm:cyclic_wielandt_identities}
-    Return blocks give $R\in S_{1+n(D-1)}(A)$ and full turns give
-    $I\in S_{mD}(A)$. For $s=k+l\le D-2$, choose $n=s+1$ and
-    $m=D-s-2$. For $D-1\le s\le2D-3$, choose $n=s+1-D$ and
-    $m=2D-s-3$. Thus every matrix unit except $\ketbra{0}{0}$ belongs
-    to $S_N(A)$. Since $S^N=I$, subtraction of the other diagonal units
-    gives $\ketbra{0}{0}\in S_N(A)$.
+    $R\in S_{1+n(D-1)}(A)$ by return blocks and $I\in S_{mD}(A)$ by full turns. With $s=k+l$, take $n=s+1$ and
+    $m=D-s-2$ for $s\le D-2$, and $n=s+1-D$ and $m=2D-s-3$ for $D-1\le s\le2D-3$. Only $\ketbra{0}{0}$ is
+    missing: subtract the other diagonal units from $S^N=I$.
 \end{proof}
 
 \begin{lemma}[The predecessor entry obstruction]
@@ -835,13 +754,9 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{proof}\leanok
     \uses{thm:cyclic_wielandt_word_normal_form,thm:cyclic_wielandt_identities}
-    A shifted-jump word having a nonzero entry at either position
-    requires $k+l=2D-3$. Its length constraint would give
-    $D(D-1)=(n+m+2)(D-1)+m+1$, which forces $m+1<D-1$ and
-    $n+m+2<D$ and is therefore impossible. Such words vanish at both
-    positions; pure shifts have equal entries there. The equality
-    persists under linear combinations, whereas $\ketbra{D-1}{0}$
-    violates it.
+    A shifted-jump word nonzero at either position has $k+l=2D-3$, so its length gives
+    $D(D-1)=(n+m+2)(D-1)+m+1$, which forces $m+1<D-1$ and is impossible modulo $D-1$. Pure shifts have equal
+    entries there, unlike $\ketbra{D-1}{0}$.
 \end{proof}
 
 \begin{lemma}[Exact index of the cyclic example]
@@ -858,10 +773,8 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{proof}\leanok
     \uses{thm:cyclic_wielandt_full_span,thm:cyclic_wielandt_predecessor,thm:cyclic_wielandt_identities,thm:normal_irreducible_tensor}
-    Full span holds at $D(D-1)$ and fails at its predecessor. Since
-    $S$ is invertible, fullness at any earlier length would persist
-    to the predecessor length, a contradiction. The index difference
-    from the classical exponent is $D-2$.
+    The span is full at $D(D-1)$, not at $D(D-1)-1$, and so not earlier, as $S$ is invertible;
+    $D(D-1)-(D^2-2D+2)=D-2$.
 \end{proof}
 
 \begin{theorem}[A generic tensor is injective on logarithmically many sites]
@@ -880,26 +793,18 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     \cite[Section~II]{Schuch2010PEPS} is not proved \cite{gap:spc11_generic_injectivity_length}.
 \end{theorem}
 \begin{proof}\leanok
-    Let the words of length $N$ in $A_0$ span $\MN{D}$, and choose
-    combinations $b_q(A)=\sum_{|w|=N}c_{q,w}A^w$ with $b_q(A_0)$ equal to the matrix units. The
-    determinant $p(A)$ of the $D^2\times D^2$ matrix of the entries of the $b_q(A)$ is a polynomial
-    with $p(A_0)=1$. If $p(A)\ne0$, the $b_q(A)$ span $\MN{D}$.
+    For $p$ take the determinant of $D^2$ words that are a basis for one tensor.
 
-    For $D\le q^k$ let $S_i\ket x=\ket{qx+i}$ for $0\le i<q$, with value $0$ if $qx+i\ge D$, and let
-    $A_0$ consist of the $S_i$, the $S_i^T$ and zeros. A word $w$ of length $k$ has a value $v(w)<q^k$
-    in base $q$, and $S_w\ket x=\ket{q^kx+v(w)}$. Since $D\le q^k$, only $x=0$ contributes to
-    $S_wS_{w'}^T=\ket{v(w)}\bra{v(w')}$, and every number below $D$ is such a value.
+    For $D\le q^k$ such a tensor consists of $S_i\ket x=\ket{qx+i}$, $0\le i<q$, with $\ket y=0$ for $y\ge D$,
+    the transposes and zeros: words of length $k$ with values $v$, $v'$ in base $q$ give
+    $S_wS_{w'}^T=\ket{v}\bra{v'}$.
 
-    For $d\ge2$ and $D\ge2$ let $K=2^k\le D<2K$ and $r=D-K$. Let $g$ be the bijection of
-    $\{0,\ldots,K-1\}$ with $g(x)=2x+1$ for $2x<K$ and $g(x)=2x-K$ otherwise. The first matrix of
-    $A_0$ maps $\ket x$ to $\ket{2x}$ if $2x<K$ and to $0$ otherwise. The second maps $\ket x$ to
-    $\ket{K+x}$ for $x<r$, to $\ket{g(x)}$ for $r\le x<K$, and $\ket{K+x}$ to $\ket{g(x)}$. The
-    other matrices are zero. Both matrices are partial injections of the basis, and so are their
-    words. The first matrix to the power $k$ is $\ket0\bra0$. Following the binary digits, each
-    $\ket y$ is reached from $\ket0$ in at most $2k+1$ steps. Doubling modulo $K$ leads from each
-    $\ket x$ to $\ket0$ in at most $2k+1$ steps. The first matrix fixes $\ket0$, so both numbers of
-    steps can be made equal to $2k+1$. Hence $\ket y\bra x$ is a word of length
-    $(2k+1)+k+(2k+1)=5k+2$. For $D=1$ the assertion is clear.
+    For $d,D\ge2$ let $K=2^k\le D<2K$, $r=D-K$, and for $x<K$ let $g(x)=2x+1$ if $2x<K$ and $g(x)=2x-K$ otherwise.
+    Take the partial injections
+    \[ \ket x\mapsto\begin{cases}\ket{2x}&2x<K,\\0&2x\ge K,\end{cases}\qquad
+    \ket x\mapsto\begin{cases}\ket{K+x}&x<r,\\\ket{g(x)}&r\le x<K,\\\ket{g(x-K)}&x\ge K.\end{cases} \]
+    The first has $k$-th power $\ket0\bra0$. In $2k+1$ steps binary digits lead from $\ket0$ to $\ket y$, and
+    doubling modulo $K$ from $\ket x$ to $\ket0$, so $\ket y\bra x$ is a word of length $(2k+1)+k+(2k+1)=5k+2$.
 \end{proof}
 
 \begin{theorem}[A generic tensor is normal]
@@ -916,12 +821,7 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:generic_injectivity_length,thm:normal_irreducible_tensor}
-    By Theorem~\ref{thm:generic_injectivity_length} a generic tensor is injective on blocks of
-    $5\lfloor\log_2D\rfloor+2$ sites, so it is normal.
-
-    Let $A$ be normal. Its transfer map $E$ is irreducible, so $E(R)=rR$ and $E^*(L)=rL$ for
-    positive definite $R,L$, with one $r>0$, and the eigenspace at $r$ is $\C R$. If
-    $E(Y)-rY=cR$, pairing with $L$ gives $c\operatorname{tr}(LR)=0$, so $c=0$. Hence there is no
-    Jordan block. By positivity $r$ is the spectral radius. After a gauge transformation and a
-    rescaling $E$ is primitive, so $r$ is the only eigenvalue of this modulus.
+    Normality is Theorem~\ref{thm:generic_injectivity_length}. The transfer map $E$ of a normal tensor is
+    irreducible, so $\ker(E-r)=\C R$ and $E^*(L)=rL$ with $R,L>0$. If $E(Y)-rY=cR$, then $c=0$ by pairing with
+    $L$, so $r$ is simple. Gauged and rescaled, $E$ is primitive, so all other eigenvalues have smaller modulus.
 \end{proof}

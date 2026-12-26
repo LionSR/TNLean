@@ -15,13 +15,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_local_imaginary_time}
-    The original-bond imaginary-time estimate bounds the conjugated
-    boundary operator and its forcing term by $C$. Restriction to the
-    high projection range and the low spectral space gives
-    the weighted Sylvester equation of
-    \cite[``The Sylvester equation between projection ranges'']{QICLean2026Blueprint},
-    with lower and upper quadratic bounds $u$ and $e$ and a perturbation of norm at
-    most $C$.
+    The original-bond imaginary-time estimate bounds the conjugated boundary operator and its forcing term by
+    $C$. Apply \cite[``The Sylvester equation between projection ranges'']{QICLean2026Blueprint}
+    with quadratic bounds $u$ and $e$.
 \end{proof}
 
 \begin{lemma}[Exponential moment above a projection threshold]
@@ -87,15 +83,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:five_region_bond_partition,lem:consecutive_regional_truncation_residual,lem:regional_exp_low_of_barrier}
-    Use repeated cuts to realize the three intervals as a consecutive
-    five-region partition with two empty regions. Its crossing
-    set $J_{\mathrm{cross}}$ has at most two bonds, so
-    Lemma~\ref{lem:consecutive_regional_truncation_residual} gives the attained
-    minima and $0\le E_0\le2$. The centered sum
-    $X=\sum_i(A_i-e_i\Id)$ commutes with $A_J$ and satisfies
-    $u\,\mathbf1_{[e_J+u,\infty)}(A_J)\le X$ for $u\ge0$.
-    Apply Lemma~\ref{lem:regional_exp_low_of_barrier} with $r=e_J$,
-    $e=E_0+\eta$ and $C=2|J_{\mathrm{cross}}|\le4$. Then $u\le7+\eta$ and
-    $e_J-\varepsilon'_J\le10$, so~(\ref{eq:regional_exp_low_of_barrier}) is at
-    most the right side of~(\ref{eq:interval_regional_exponential_moment}).
+    Lemma~\ref{lem:consecutive_regional_truncation_residual}, with two empty regions added and at most two
+    crossing bonds $J_{\mathrm{cross}}$, gives the minima and $0\le E_0\le2$. As $X=\sum_i(A_i-e_i\Id)$ commutes
+    with $A_J$ and $u\,\mathbf1_{[e_J+u,\infty)}(A_J)\le X$ for $u\ge0$,
+    (\ref{eq:regional_exp_low_of_barrier}) applies with $r=e_J$, $e=E_0+\eta$ and
+    $C=2|J_{\mathrm{cross}}|\le4$. Here $u\le7+\eta$ and $e_J-\varepsilon'_J\le10$.
 \end{proof}

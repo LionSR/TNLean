@@ -74,12 +74,10 @@
     a fixed point of $\E_A$ and $\tr(\Lambda R)=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:stationary_density_factorization}
-    Positivity and the rank bound follow from $\varrho_N=P_NKP_N^\dagger$
-    with $K\geq0$ on a space of dimension $D^2$. Its trace is
-    $\tr(\Lambda\E_A^N(\Id))=1$. The last and the first letter are summed with
+    $\varrho_N=P_NKP_N^\dagger$ with $K\geq0$ on a space of dimension $D^2$, and $\tr\varrho_N=\tr(\Lambda\E_A^N(\Id))=1$. The end
+    letters are summed with
     \begin{tnmath}
         \[ \tn{ A & ) \\ \bar A & } = \tn{ ) } \qquad\qquad \tn{ (\Lambda & A \\ & \bar A } = \tn{ (\Lambda \\ } \]
     \end{tnmath}
@@ -153,15 +151,13 @@
     $\varrho_N(B,\Lambda)=\varrho_N(A,\Lambda)$ for every $N$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     Physical rotation acts on every site:
     \begin{tnmath}
         \[ \varrho_N(B,\Lambda) = \tn{ (\Lambda & B : up, down=none & \cdots & B : up, down=none & ) \\ & \bar B : down, up=none & \cdots & \bar B : down, up=none & }
             = \tn{ & u & \cdots & u & \\ (\Lambda & A & \cdots & A & ) \\ & \bar A & \cdots & \bar A & \\ & u^\dagger & \cdots & u^\dagger & } \]
     \end{tnmath}
-    In the virtual-gauge case $B_s=\mu^NVA_sV^\dagger$, so the phases cancel in $B_sB_t^\dagger$; then $V^\dagger V=\Id$ and
-    $V^\dagger\Lambda V=\Lambda$ remove the gauge at the two ends:
+    For a virtual gauge $B_s=\mu^NVA_sV^\dagger$, the phases cancel in $B_sB_t^\dagger$, and
     \begin{tnmath}
         \[ \varrho_N(B,\Lambda) = \tn{ (\Lambda & V & A^{[N]} : up, down=none & V^\dagger & ) \\ & \bar V & \bar A^{[N]} : down, up=none & \bar V^\dagger & }
             = \tn{ (\Lambda & A^{[N]} : up, down=none & ) \\ & \bar A^{[N]} : down, up=none & } = \varrho_N(A,\Lambda) \]
@@ -208,13 +204,12 @@ $\mathcal E^*(L)=L$ and $\tr(LR)=1$. No gauge is fixed. This is the assumption o
     \cite[Section~II.D]{Cirac2021Matrix}.
 \end{theorem}
 \begin{proof}\leanok
-    Let $P$ be the matrix with the entries $P_{s,(\alpha,\beta)}=(A_s)_{\alpha\beta}$. Then
-    $\varrho_N=P(L^T\otimes R)P^\dagger$ and $G_N=P^\dagger P$, and $XY$ and $YX$ have the same nonzero
-    eigenvalues. By the assumption on the spectrum
+    With $P_{s,(\alpha,\beta)}=(A_s)_{\alpha\beta}$, $\varrho_N=P(L^T\otimes R)P^\dagger$ and $G_N=P^\dagger P$, and $XY$ and $YX$
+    have the same nonzero eigenvalues. By the assumption on the spectrum
     \begin{tnmath}
         \[ \mathcal E^N = \tn{ A & \cdots & A \\ \bar A & \cdots & \bar A } \longrightarrow \tn{ R) & (L \\ & }\,, \]
     \end{tnmath}
-    so that $G_N\to R^T\otimes L$.
+    so $G_N\to R^T\otimes L$.
 \end{proof}
 
 \begin{theorem}[Schmidt coefficients of a cut]
@@ -267,10 +262,7 @@ $\mathcal E^*(L)=L$ and $\tr(LR)=1$. No gauge is fixed. This is the assumption o
     the entanglement spectrum of one cut.
 \end{theorem}
 \begin{proof}\leanok
-    The state of $n$ sites of the ring is $PG'P^\dagger$ up to normalization, where $G'$ is the Gram
-    matrix of the other $N-n$ sites and converges to $L^T\otimes R$. With
-    $K=\sqrt L^{\,T}\otimes\sqrt R$ the entropy of $\varrho_n=(PK)(PK)^\dagger$ is that of
-    $(PK)^\dagger PK=KG_nK$, a density matrix of the fixed size $D^2$, which converges to
-    $(\sqrt LR\sqrt L)^T\otimes\sqrt RL\sqrt R$. The entropy is continuous on density matrices and
-    additive on tensor products, and both factors have the same entropy.
+    Up to normalization the ring state is $PG'P^\dagger$, with the Gram matrix $G'\to L^T\otimes R$ of the other $N-n$ sites. The
+    entropy of $\varrho_n=(PK)(PK)^\dagger$, $K=\sqrt L^{\,T}\otimes\sqrt R$, is that of $KG_nK$, of fixed size $D^2$, which converges to
+    $(\sqrt LR\sqrt L)^T\otimes\sqrt RL\sqrt R$ with factors of equal entropy.
 \end{proof}

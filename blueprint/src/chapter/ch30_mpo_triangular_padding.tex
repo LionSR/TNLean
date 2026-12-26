@@ -76,11 +76,9 @@ single physical alphabet.
     If $O$ is normal on its doubled physical alphabet, then so is $E(O)$.
     If $A$ is normal, then so is $J(A)$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:glm_triangular_padding,def:normal}
-    Every original letter is a padded letter, so at each length the
-    span of the original words is contained in the span of the padded words.
+    Every original letter is a padded letter, so padded words span at least as much.
 \end{proof}
 
 \begin{lemma}[Padding exact decompositions]
@@ -135,12 +133,8 @@ single physical alphabet.
     If $O$ is normal on its doubled physical alphabet, no such $X,\zeta$
     satisfy $E(O)^{ij}=\zeta X J(A)^{ij}X^{-1}$ for every physical pair.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:glm_triangular_padding,def:normal}
-    In the first direction, the last column gives $A^i=0$ for every $i$.
-    In the second direction, the retained corner gives $O^{ij}=0$ for
-    every $i,j$. Each conclusion makes every word of positive length in the
-    target zero, contradicting normality since the identity matrix has a nonzero
-    diagonal entry when $D>0$.
+    The last column gives $A^i=0$ in the first direction, and the retained corner $O^{ij}=0$ in the second. A
+    zero tensor is not normal, as $D>0$.
 \end{proof}

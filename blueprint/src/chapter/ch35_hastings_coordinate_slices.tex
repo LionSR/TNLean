@@ -31,9 +31,8 @@ logarithm of the number of sites
     If every term assigned to edge $j$ acts on $S_j$, so does $A_j$.
 \end{definition}
 \begin{proof}\leanok
-    The fibres of $f$ partition the physical terms, and expectation is
-    additive. Apply the triangle inequality to each fibre sum. Finally
-    $|c_j'|\le\|A_j\|$, so centring costs at most a factor of two.
+    The fibres of $f$ partition the terms; apply the triangle inequality to each fibre. As $|c_j'|\le\|A_j\|$,
+    centring costs at most a factor of two.
 \end{proof}
 
 \begin{lemma}[The geometry of coordinate slices]
@@ -80,12 +79,9 @@ logarithm of the number of sites
     The implication also holds for physical metrics dominating that metric.
 \end{lemma}
 \begin{proof}\leanok
-    The coordinate interval of a term lies between
-    $\max\{0,z(i)-\ell\}$ and this lower endpoint plus $2\ell$.
-    Division by $2\ell$ gives precisely the two stated slices.
-    The coordinate extent excludes a slice numbered $B$, which gives the
-    boundary assertion. Projection to one coordinate does not increase
-    maximum-metric distance.
+    The coordinates of the support of $M_i$ lie between $\max\{0,z(i)-\ell\}$ and this number plus $2\ell$; divide
+    by $2\ell$. If $z(v)<2\ell B$, no slice has number $B$. Projection to one coordinate does not increase the
+    maximum distance.
 \end{proof}
 
 \begin{lemma}[The complete coordinate-slice construction]
@@ -125,12 +121,9 @@ logarithm of the number of sites
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    The edge residual is at most $nJe^{-r}\le Ke^{-r}$ and its centred
-    norm is at most $K$. Apply the explicit finite hierarchy to these
-    constructed edges. The closing window retains all descendant spaces.
-    The physical gap gives the count after the approximation error and
-    the radius sum are included. The cubic logarithmic bound follows from
-    $B\le n$ and the effective coupling $J_{\mathrm{eff}}=2nJ$.
+    Each edge residual is at most $nJe^{-r}\le Ke^{-r}$ and each centred norm at most $K$, so the explicit finite
+    hierarchy applies; its closing window retains all descendant spaces. The physical gap gives the count,
+    $B\le n$ the cubic bound.
 \end{proof}
 
 \begin{lemma}[Full boxes in arbitrary dimension]
@@ -151,7 +144,6 @@ logarithm of the number of sites
     bound in the physical number of sites, in every dimension.
 \end{lemma}
 \begin{proof}\leanok
-    Vary coordinate $a$ while fixing the other coordinates at zero to
-    inject its side into the full box. Also $z(v)<L_a\le2\ell L_a$.
-    The coordinate projection decreases maximum-metric distance.
+    Varying coordinate $a$ with the others at zero gives $B\le|\Lambda|$. Moreover $z(v)<L_a\le2\ell L_a$, and the
+    coordinate projection decreases the maximum distance.
 \end{proof}

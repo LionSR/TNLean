@@ -162,13 +162,10 @@ At every positive length
     for $s=1$, with coordinates numbered from zero.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_explicit_gauge}
-    The matrices $B^0,B^1$ are upper triangular, and their diagonals $(0,0,1,0)$ and $(1,0,0,0)$ are those of the four
-    slots, so no change of basis is needed. Clauses~(iv), (v), and~(vii) of
-    Theorem~\ref{thm:asym_multiblock} give the
-    compression pairs and the dimension count.
+    $B^0$ and $B^1$ are upper triangular with the diagonals $(0,0,1,0)$ and $(1,0,0,0)$ of the four slots.
+    Use clauses~(iv), (v), and~(vii) of Theorem~\ref{thm:asym_multiblock}.
 \end{proof}
 
 \begin{lemma}[Periodic traces of the source]
@@ -198,14 +195,9 @@ At every positive length
     $C_0$ therefore vanish, although the words of $B$ compress to those of $C_0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The last row of $B^0$ vanishes, so the last coordinate of $B^0v=v$
-    gives $v_3=0$; the second coordinate of $B^1v=0$ gives $v_2=0$; and the
-    second and first coordinates of $B^0v=v$ then force $v_1=0$ and
-    $v_0=0$. For the covector, the first and third coordinates of $uB^1=0$
-    give $u_0=0$ and $u_1=0$, its last coordinate gives $u_2=0$, and the
-    last coordinate of $uB^0=u$ gives $u_3=0$.
+\begin{proof}\leanok
+    The last coordinate of $B^0v=v$ gives $v_3=0$, the second of $B^1v=0$ gives $v_2=0$, and the second and
+    first of $B^0v=v$ then $v_1=v_0=0$. Likewise $uB^1=0$ gives $u_0=u_1=u_2=0$, and $uB^0=u$ gives $u_3=0$.
 \end{proof}
 
 \section{A product state from a repeated block}%
@@ -319,13 +311,10 @@ transformation.
     Also, $\tr(B^w)=2\tr(A^w)$ for every nonempty word.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{prop:asym_compression_trace}
-    Both matrices are upper triangular with both diagonal entries equal to
-    the corresponding scalar of $A$. Clauses~(iv) and~(v) of
-    Theorem~\ref{thm:asym_multiblock} give the
-    compression pairs, and Lemma~\ref{prop:asym_compression_trace} the trace.
+    Both matrices are upper triangular with the scalar of $A$ twice on the diagonal; use clauses~(iv)
+    and~(v) of Theorem~\ref{thm:asym_multiblock} and Lemma~\ref{prop:asym_compression_trace}.
 \end{proof}
 
 \begin{lemma}[No invertible gauge onto the repeated target]

@@ -49,12 +49,8 @@ localization errors of the amplification stage.
 \end{lemma}
 
 \begin{proof}\leanok
-    For positive terms the common kernel of the $h_X$ is the kernel of $H$,
-    which is the ground space at energy zero; so it is $\mathbb C\Omega$, and
-    $h_X\Omega=0$ for every $X$ and $H\Omega=0$. For $\Delta>0$, an operator with ground space
-    $\mathbb C\Omega$ at energy zero and the rest of its spectrum at least
-    $\Delta$ satisfies $H\ge\Delta(I-|\Omega\rangle\langle\Omega|)$, and
-    conversely. A positive operator below $J$ has norm at most $J$. Finally
+    The common kernel of the positive $h_X$ is $\ker H=\mathbb C\Omega$. For $\Delta>0$,
+    $H\ge\Delta(I-|\Omega\rangle\langle\Omega|)$ says that the rest of the spectrum is at least $\Delta$. Finally
     $H\le J\sum_X\Pi_X$ termwise by
     Lemma~\cite[``Range projections of positive local terms'']{QICLean2026Blueprint}.
 \end{proof}
@@ -73,9 +69,8 @@ localization errors of the amplification stage.
 
 \begin{proof}\leanok
     \uses{thm:frustration_free_area_law_model_gapped,thm:openai_uniform_area_law}
-    By Lemma~\ref{thm:frustration_free_area_law_model_gapped} every instance satisfies the
-    hypotheses of the general area law \cite[Theorem~1.1]{OpenAI2026AreaLaw}
-    at energy zero. The following sections give the shorter proof of the note.
+    Every instance satisfies the hypotheses of \cite[Theorem~1.1]{OpenAI2026AreaLaw} at energy zero
+    (Lemma~\ref{thm:frustration_free_area_law_model_gapped}). The next sections give the shorter proof of the note.
 \end{proof}
 
 \section{The exact light cone of the sweep}
@@ -126,10 +121,8 @@ localization errors of the amplification stage.
     \begin{tnmath}
         \[ \tn{ f & | & | \\ | & B & \\ \Omega & & \xi } = \tn{ | & B & \\ f & | & | \\ \Omega & & \xi } = \tn{ | & B & \\ \Omega & & \xi } \]
     \end{tnmath}
-    The blocks of $(f_k\otimes I)B$ are
-    $f_kB_{ab}$, which act on $T_k\cup U$. Induct on the word. For the second
-    claim, a factor of a disjoint layer that meets the current region meets
-    $U$, because it is disjoint from the other kept factors.
+    The blocks $f_kB_{ab}$ of $(f_k\otimes I)B$ act on $T_k\cup U$. Induct on the word. In a disjoint layer a factor
+    that meets the current region meets $U$.
 \end{proof}
 
 \begin{lemma}[The light cone of $t$ sweeps]
@@ -176,10 +169,8 @@ localization errors of the amplification stage.
 \end{lemma}
 
 \begin{proof}\leanok
-    The range projections are projections annihilating $\Omega$, a pair of
-    them fails to commute only when their supports meet, and their sum is at
-    least $(\Delta/J)(I-|\Omega\rangle\langle\Omega|)$
-    (Lemma~\ref{thm:frustration_free_area_law_model_gapped}). Apply
+    The $\Pi_X$ annihilate $\Omega$, fail to commute only when the supports meet, and have sum at least
+    $(\Delta/J)(I-|\Omega\rangle\langle\Omega|)$ (Lemma~\ref{thm:frustration_free_area_law_model_gapped}). Apply
     Theorem~\cite[``One sweep of projections contracts'']{QICLean2026Blueprint} with $d=d_R$ and
     Lemma~\ref{thm:frustration_free_area_law_sweep_light_cone}.
 \end{proof}
@@ -238,17 +229,12 @@ localization errors of the amplification stage.
 \end{lemma}
 
 \begin{proof}\leanok
-    We find the operator $L$ of Lemma~\ref{thm:al_amp_local_approximation} for a given
-    $\zeta=B(\Omega\otimes\xi)$, with $K=4(M+2)$. Take $t$ as in
-    Lemma~\ref{thm:frustration_free_area_law_radius}, $r=R\chi t$, and the
-    sweep $D$ of Lemma~\ref{thm:frustration_free_area_law_sweep}. The ground part of
-    $\zeta$ is fixed by $D^t$ and the excited part is at most
-    $\theta^tM_0\le n^{-K}$ after $D^t$, by
-    Lemma~\ref{thm:frustration_free_area_law_spectator}. Since $B$ acts on $S_0$,
-    the light cone gives $D^t\zeta=L\zeta$ exactly, with $L$ acting on
-    $N_{R\chi t}(S_0)\subseteq N_{2r}(S_0)$ and $L^\dagger\Omega=\Omega$. So $L\zeta$
-    is within $n^{-K}$ of the ground part of $\zeta$, and
-    Lemma~\ref{thm:al_amp_local_approximation} applies.
+    We find the operator $L$ of Lemma~\ref{thm:al_amp_local_approximation} for $\zeta=B(\Omega\otimes\xi)$ and
+    $K=4(M+2)$. Take $t$ of Lemma~\ref{thm:frustration_free_area_law_radius}, $r=R\chi t$, and $D$ of
+    Lemma~\ref{thm:frustration_free_area_law_sweep}. By that lemma $D^t\zeta=L\zeta$, with $L$ acting on
+    $N_{R\chi t}(S_0)\subseteq N_{2r}(S_0)$ and $L^\dagger\Omega=\Omega$. The sweeps $D^t$ fix the ground part of $\zeta$ and
+    leave at most $\theta^tM_0\le n^{-K}$ of the excited part
+    (Lemma~\ref{thm:frustration_free_area_law_spectator}).
 \end{proof}
 
 \begin{lemma}[The area law at one Hamiltonian and one cut]
@@ -282,9 +268,8 @@ localization errors of the amplification stage.
 \end{lemma}
 
 \begin{proof}\leanok
-    Combine the sublinear collar bound, which holds for every gapped instance
-    and in particular for the frustration-free model, with
-    Lemma~\ref{thm:frustration_free_area_law_amplification} at $M=100$ and the two-family
-    decomposition in Lemma~\ref{thm:frustration_free_area_law_assembly_at}. The collar bound is the
-    general one, not that of \cite[eq.~(identity)]{TNLean2026FrustrationFreeNote}.
+    Use Lemma~\ref{thm:frustration_free_area_law_assembly_at} with
+    Lemma~\ref{thm:frustration_free_area_law_amplification} at $M=100$, the two-family decomposition, and the
+    sublinear collar bound for general gapped instances, not that of
+    \cite[eq.~(identity)]{TNLean2026FrustrationFreeNote}.
 \end{proof}

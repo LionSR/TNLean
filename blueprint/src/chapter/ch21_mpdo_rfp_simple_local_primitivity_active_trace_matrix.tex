@@ -17,12 +17,9 @@
     primitive.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Choose a positive path between every ordered pair of indices, and let $L$ be the
-    sum of their lengths. For a chosen path of length $m\leq L$ write
-    $2L+2-m=2a+3b$ with $a,b\geq0$ and append these returns at its end. All pairs
-    are then joined by positive paths of the common length $2L+2$.
+\begin{proof}\leanok
+    Take positive paths for all ordered pairs, with total length $L$. To one of length $m\leq L$ append $a$
+    returns of length two and $b$ of length three, $2L+2-m=2a+3b$. So $T^{2L+2}$ is positive.
 \end{proof}
 
 \begin{definition}[Nonzero-weight sector trace matrix]%
@@ -82,12 +79,9 @@
     ${\cal A}_S{\cal A}_C=0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The two sets of generators together are the entire active family, and any
-    nonempty sector set contains a nonzero generator. A product of a generator from
-    $S$ and one from $C$ has the entries of $\eta_{k,h}=0$ on its middle bond.
-    Extend by bilinearity.
+\begin{proof}\leanok
+    Together the generators are the whole active family, and every sector has a nonzero one. Products from
+    $S$ and $C$ have $\eta_{k,h}=0$ on the middle bond.
 \end{proof}
 
 \begin{lemma}[Strong connectivity of the active neighboring support]%
@@ -105,15 +99,11 @@
     has an outgoing nonzero neighboring operator.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Let $S$ be the set of sectors reachable from $k$. If $S\ne I_*$, every
-    neighboring operator from $S$ to its complement vanishes, so the two nonzero
-    matrix spaces sum to the full space with zero products in one direction, contrary
-    to Lemma~\ref{lem:matrix_one_sided_product_obstruction}.
-    If all outgoing operators of $k$ vanished, a nonzero matrix in
-    sector $k$ would annihilate the spanning family on its right, and with it the
-    identity.
+\begin{proof}\leanok
+    If the set $S$ reachable from $k$ were not $I_*$, the matrices of $S$ and of its complement would span
+    nonzero spaces with full sum and zero products in one direction, contrary to
+    Lemma~\ref{lem:matrix_one_sided_product_obstruction}. Without an outgoing edge a nonzero matrix of sector
+    $k$ would annihilate $\MN{D}$.
 \end{proof}
 
 The local-orthogonality contraction of
@@ -165,12 +155,9 @@ projectors.
     $(T^{*2})_{k,k}>0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Choose a nonzero matrix $A$ in sector $k$. Nondegeneracy of the trace
-    pairing and active spanning give a generator $B$ in some active sector
-    $h$ with $\tr(AB)\ne0$. Then $AB\neq0$ and $BA\neq0$, so both neighboring
-    operators are nonzero. Under positivity
+\begin{proof}\leanok
+    For $A\ne0$ in sector $k$ the span gives a generator $B$ in an active sector $h$ with $\tr(AB)\ne0$. So
+    $AB,BA\neq0$, and both operators are nonzero. Under positivity
     $(T^{*2})_{k,k}\geq T^*_{k,h}T^*_{h,k}>0$.
 \end{proof}
 
@@ -184,12 +171,9 @@ projectors.
     nonzero such matrix. Then the non-negative matrix $T^*$ is irreducible.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The positive entries of $T^*$ are the edges of the neighboring support, which is
-    strongly connected. Every vertex has an outgoing edge, and following a path back
-    gives a return of positive length. Products along these paths are positive
-    entries of powers of $T^*$.
+\begin{proof}\leanok
+    The positive entries of $T^*$ are the edges of the neighboring support, which is strongly connected and
+    has an edge from every vertex.
 \end{proof}
 
 % **Local fix (periodicity):** the source blocks to remove periodic
@@ -237,15 +221,11 @@ projectors.
     sector, every inactive left tensor vanishes, and $I_*$ is nonempty.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_eta_coherent_positive_choice,thm:mpdo_zero_weight_reparameterized_neighboring_operator,lem:mpdo_sector_tensor_left_zero_of_weight_zero,thm:mpdo_sector_virtual_matrix_spanning,thm:mpdo_active_one_site_matrix_spanning,thm:mpdo_sector_support_triangle_closure,thm:mpdo_physical_sector_rephasing_invariance}
-    Injectivity gives the full virtual matrix span, and the zero-weight
-    reparameterization removes the inactive summands from it. Every active sector
-    contains a nonzero virtual matrix, and the recurrence of the neighboring support
-    gives the three-edge return. The coherent rephasing preserves the nonzero edges.
-    Inactive left tensors vanish by construction, and $\sum_kp_k=1$ gives a nonempty
-    $I_*$.
+    Injectivity gives the full span; the zero-weight reparameterization removes the inactive summands and
+    left tensors. Every active sector has a nonzero virtual matrix, recurrence gives the three-edge return,
+    and coherent rephasing keeps the nonzero edges. As $\sum_kp_k=1$, $I_*$ is nonempty.
 \end{proof}
 
 % The effective-sector restriction, including the zero rows and columns on
@@ -269,17 +249,12 @@ projectors.
 
 \end{lemma}
 
-\begin{proof}
+\begin{proof}\leanok
     \uses{def:mpdo_normalized_four_site_tail,def:mpdo_zero_weight_reparameterized_inverse_map_factorization,thm:mpdo_four_site_sal_eta_structure,thm:mpdo_normalized_four_site_tail_entry_ne_zero,thm:mpdo_three_site_closure_reduced,thm:mpdo_inverse_map_active_sector_witnesses,thm:mpdo_active_sector_three_step_return_and_primitivity}
-    \leanok
-    Lemma~\ref{thm:mpdo_four_site_sal_eta_structure} gives the four-site
-    Hayashi decomposition, and
-    Lemma~\ref{thm:mpdo_normalized_four_site_tail_entry_ne_zero}
-    nonzero outer indices of the normalized four-site tail, which closes the
-    three-site state. The hypotheses of
-    Lemma~\ref{thm:mpdo_active_sector_three_step_return_and_primitivity}
-    are then the conclusions of
-    Lemma~\ref{thm:mpdo_inverse_map_active_sector_witnesses}.
+    Apply Lemmas~\ref{thm:mpdo_inverse_map_active_sector_witnesses}
+    and~\ref{thm:mpdo_active_sector_three_step_return_and_primitivity}, with the Hayashi decomposition of
+    Lemma~\ref{thm:mpdo_four_site_sal_eta_structure} and the outer indices of
+    Lemma~\ref{thm:mpdo_normalized_four_site_tail_entry_ne_zero}.
 \end{proof}
 
 \begin{lemma}[Zero-correlation-length relations on the primitive active trace matrix]%
@@ -307,17 +282,11 @@ projectors.
     $\tr((\widehat T^*)^N)=\tr(\widehat T^*)$ for every positive integer $N$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_inverse_map_active_sector_witnesses,thm:mpdo_active_sector_three_step_return_and_primitivity,lem:mpo_source_zcl_normalized_idempotent}
-    Lemma~\ref{thm:mpdo_inverse_map_active_sector_witnesses} gives a
-    rephased factorization with positive neighboring operators and vanishing
-    left tensors on the zero-weight sectors, whose active trace matrix is
-    primitive by
-    Lemma~\ref{thm:mpdo_active_sector_three_step_return_and_primitivity}.
-    Lemma~\ref{lem:mpo_source_zcl_normalized_idempotent} gives normalized
-    idempotence of the physical-trace transfer, hence the two identities for this
-    active trace matrix.
+    The factorization of Lemma~\ref{thm:mpdo_inverse_map_active_sector_witnesses} has a primitive active trace
+    matrix by Lemma~\ref{thm:mpdo_active_sector_three_step_return_and_primitivity}. For the identities use
+    Lemma~\ref{lem:mpo_source_zcl_normalized_idempotent}.
 \end{proof}
 
 \begin{lemma}[SAL makes the physical-trace transfer nonzero]
@@ -510,20 +479,17 @@ projectors.
     \cite[Appendix~C.2, Lemma~C.5, lines~1473--1499]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    On the active sectors, put
+\begin{proof}\leanok
+    On the active sectors let
     \[
         L_{\beta,h}=\tr\!\left((l_h)_\beta\right),
         \qquad
         Q_{k,\alpha}=\tr\!\left((r_k)_\alpha\right).
     \]
-    The other sectors do not contribute to the physical trace, so
-    $LQ=\mathcal T_{\cal K}$. Since the neighboring operators are positive,
-    their traces are real, and $QL=T^*$. Idempotence of $c\,LQ$ gives
+    The other sectors do not contribute to the trace, so $LQ=\mathcal T_{\cal K}$ and, by positivity, $QL=T^*$.
+    Hence
     \[ (c\,QL)^2 =c\,Q(c\,LQ)L=c\,Q(c\,LQ)(c\,LQ)L=(c\,QL)^3, \]
-    and cyclicity of the trace gives
-    $\tr((c\,QL)^N)=\tr((c\,LQ)^N)=\tr(c\,LQ)=\tr(c\,QL)$.
+    and $\tr((c\,QL)^N)=\tr((c\,LQ)^N)=\tr(c\,LQ)=\tr(c\,QL)$.
 \end{proof}
 
 \begin{lemma}[Indicator-path expansion of a matrix power]
@@ -618,12 +584,10 @@ projectors.
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpdo_active_sector_trace_matrix}
-    A neighboring operator whose target sector is inactive vanishes with the left
-    tensor of that sector, and every sector of a cyclic labeling is the target of an
-    edge.
+    In a cyclic labeling every sector is the target of an edge, and $\eta_{k,h}=0$ for inactive $h$, as its left
+    tensor vanishes.
 \end{proof}
 
 \begin{lemma}[The overlap formula]
@@ -643,12 +607,11 @@ projectors.
     \cite[Appendix~C.2, Lemma~C.5, lines~1473--1499]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpdo_active_sector_trace_sq_matrix,thm:mpdo_doubled_overlap_hilbert_schmidt,thm:mpdo_trace_pow_cyclic_product,thm:mpdo_cyclic_neighboring_trace_products,lem:mpdo_trace_conjugate_physical_invariant,lem:mpdo_sum_prod_traceSq_active}
-    Write $\rho=\rho^{(N)}({\cal K})$, $\widetilde\rho=\rho^{(N)}(\widetilde{\cal K})$
-    for the physically conjugated MPO, and $\Omega_k$ for the cyclic
-    neighboring product. Then
+    Let $\rho=\rho^{(N)}({\cal K})$, $\widetilde\rho=\rho^{(N)}(\widetilde{\cal K})$ for the physically conjugated
+    MPO, and $\Omega_k$ the cyclic neighboring product. As the $\eta_{k,h}$ are Hermitian, so is $\rho$, and
+    $S^*_{k,h}=\tr(\eta_{k,h}^2)$:
     \begin{align*}
         O_{{\cal K}^{\mathrm{MPS}}{\cal K}^{\mathrm{MPS}}}(N)
          & =\tr(\rho\,\rho)
@@ -665,8 +628,6 @@ projectors.
          & =\tr\!\left((S^*)^N\right)
          &                                           & \text{(Lemma~\ref{thm:mpdo_trace_pow_cyclic_product})}.
     \end{align*}
-    The operators $\eta_{k,h}$ are Hermitian, hence so is $\rho$, and
-    $\tr(\eta_{k,h}^2)$ is the real number $S^*_{k,h}$.
 \end{proof}
 
 \begin{lemma}[Trace powers below the entrywise square of a primitive matrix]
@@ -679,18 +640,13 @@ projectors.
     $N\to\infty$, then $|I|=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:matrix_primitive_pow_two_rank_one}
-    By Lemma~\ref{thm:matrix_primitive_pow_two_rank_one} there are strictly
-    positive vectors $a,b$ with $T^2=a\,b^{\mathsf T}$ and
-    $\sum_ia_ib_i=1$, and $T^N=T^2$ for $N\geq2$. For nonnegative matrices the
-    diagonal entries of the $N$-th power of the entrywise square are at most
-    the squares of those of $T^N$, so for $N\geq2$
+    By Lemma~\ref{thm:matrix_primitive_pow_two_rank_one} $T^N=T^2=a\,b^{\mathsf T}$ for $N\geq2$, with positive
+    $a,b$ and $\sum_ia_ib_i=1$. The diagonal of the $N$-th power of the entrywise square is at most the square
+    of that of $T^N$, so
     \[ \tr(S^N)\leq\sum_i\left((T^N)_{i,i}\right)^2=\sum_i(a_ib_i)^2. \]
-    Hence $\sum_i(a_ib_i)^2\geq1=\sum_ia_ib_i$. If $I$ had two elements, every
-    $a_ib_i$ would lie strictly between $0$ and $1$, and the sum of the squares
-    would be strictly smaller than one.
+    Hence $\sum_i(a_ib_i)^2\geq1=\sum_ia_ib_i$, which is false if $|I|\geq2$, as then $0<a_ib_i<1$.
 \end{proof}
 
 \begin{lemma}[A normal tensor has one active sector]
@@ -756,17 +712,12 @@ projectors.
     for unscaled zero correlation length.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_inverse_map_active_sector_witnesses,thm:mpdo_active_sector_three_step_return_and_primitivity,thm:mpdo_active_sector_singleton,thm:mpdo_rephased_zero_weight_incident_vanish,thm:mpdo_four_site_sal_eta_structure,thm:mpdo_normalized_four_site_tail_entry_ne_zero,thm:mpdo_three_site_closure_reduced}
-    Saturation of the area law provides the four-site Hayashi decomposition,
-    and Lemma~\ref{thm:mpdo_inverse_map_active_sector_witnesses} a rephased
-    factorization with positive neighboring operators, vanishing left tensors
-    on the zero-weight sectors, and at least one active sector; its active
-    trace matrix is primitive by
-    Lemma~\ref{thm:mpdo_active_sector_three_step_return_and_primitivity}.
-    By Lemma~\ref{thm:mpdo_active_sector_singleton} there is exactly one active
-    sector $k_0$, and $\tr(\eta_{k_0,k_0})=1$. By
-    Lemma~\ref{thm:mpdo_rephased_zero_weight_incident_vanish} every
-    neighboring operator with another sector as an index vanishes.
+    With the Hayashi decomposition from SAL the factorization of
+    Lemma~\ref{thm:mpdo_inverse_map_active_sector_witnesses} has a primitive active trace matrix by
+    Lemma~\ref{thm:mpdo_active_sector_three_step_return_and_primitivity}. By
+    Lemma~\ref{thm:mpdo_active_sector_singleton} there is one active sector $k_0$, and
+    $\tr(\eta_{k_0,k_0})=1$; the other operators vanish by
+    Lemma~\ref{thm:mpdo_rephased_zero_weight_incident_vanish}.
 \end{proof}

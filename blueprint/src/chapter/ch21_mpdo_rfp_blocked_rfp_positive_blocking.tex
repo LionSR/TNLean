@@ -207,16 +207,13 @@ separately~\cite[Theorem~4.9, lines~851--856]{Cirac2016MPDO_arXiv}.
 
 \begin{proof}\leanok
     \uses{def:mpdo_physical_blocking,def:mpdo_two_site_blocking,thm:mpdo_blocking_doubled_index,thm:mpdo_block_two_as_positive_blocking,thm:cpsv_physical_reindexing,thm:cpsv_literal_canonical_form_positive_blocking}
-    The doubled-index tensor of $M^{[L]}$ is, under the canonical pairing of
-    ket and bra words, a physical relabeling of $A_M^{[L]}$:
+    In the canonical pairing of ket and bra words
     \begin{align}
         A_{M^{[L]}}
          & =\psi_L^*(A_M^{[L]}).
         \notag
     \end{align}
-    Lemma~\ref{thm:cpsv_literal_canonical_form_positive_blocking} gives
-    CPSV canonical form for $A_M^{[L]}$, and
-    Lemma~\ref{thm:cpsv_physical_reindexing} carries it across
-    $\psi_L$. For two-site blocking one takes $L=2$ and uses the concrete
-    identification of Lemma~\ref{thm:mpdo_block_two_as_positive_blocking}.
+    Apply Lemmas~\ref{thm:cpsv_literal_canonical_form_positive_blocking}
+    and~\ref{thm:cpsv_physical_reindexing}. The blocking $M^{[2]}$ is the case $L=2$ by
+    Lemma~\ref{thm:mpdo_block_two_as_positive_blocking}.
 \end{proof}

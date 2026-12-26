@@ -89,10 +89,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Expand both kernels as sums over virtual configurations. The contraction over $\partial S$ identifies the assignments at the common boundary.
-    Lemma~\ref{lem:peps_two_block_merge_collapse} merges them into a single
-    configuration, with $P_{V\setminus S}$ preimages. The product of
-    the two vertex factors contracts exactly the vertices in $P\setminus R$.
+    The contraction over $\partial S$ identifies the labels at the common boundary, and by
+    Lemma~\ref{lem:peps_two_block_merge_collapse} the two virtual configurations merge into one, with
+    $P_{V\setminus S}$ preimages.
 \end{proof}
 
 \begin{lemma}[Linearity and transitivity of corner extension]
@@ -171,13 +170,10 @@
     blocked-tensor injective, $\Ext_{R\subseteq S}(C)=0\implies C=0$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $P_{V\setminus S}\ne0$, $\overline{\Ext}_{R\subseteq S}(C)=0$. Fix
-    $\sigma_R$, let $\rho:\partial R\simeq\partial(V\setminus R)$ and
-    $\tau:\partial S\simeq\partial(V\setminus S)$ be the complement-boundary
-    bijections, and set $c_\eta=C_{\rho^{-1}(\eta),\sigma_R}$. Evaluating
-    $\overline{\Ext}_{R\subseteq S}(C)=0$ at
-    $\operatorname{As}_{R,S}(\sigma_R,\sigma_Q)$ (Lemma~\ref{thm:peps_assemble_subregion_physical_config_restricts})
-    gives, for all $\sigma_Q$ and $\omega\in\partial(V\setminus S)$,
+    Since $P_{V\setminus S}\ne0$, $\overline{\Ext}_{R\subseteq S}(C)=0$. Let
+    $\rho:\partial R\simeq\partial(V\setminus R)$, $\tau:\partial S\simeq\partial(V\setminus S)$ and
+    $c_\eta=C_{\rho^{-1}(\eta),\sigma_R}$. At $\operatorname{As}_{R,S}(\sigma_R,\sigma_Q)$
+    (Lemma~\ref{thm:peps_assemble_subregion_physical_config_restricts}),
     \begin{align}
         \sum_{\eta\in\partial(V\setminus R)}
         c_\eta\,\Phi_{R,S}(\rho^{-1}(\eta),\sigma_Q,\tau^{-1}(\omega))=0.
@@ -190,8 +186,7 @@
         c_\eta\mathbf 1_{\{\exists q:\partial_{V\setminus R}q=\eta,\,\partial_{V\setminus S}q=\omega,\,\partial_Qq=\beta\}}.
         \notag
     \end{align}
-    With crossing-bond product $\Gamma>0$ and blocked weights $W_Q$ of $Q$,
-    unfolding $\Phi_{R,S}$ and using~(\ref{eq:peps_bare_ext_zero_eval}) yields
+    With crossing-bond product $\Gamma>0$ and blocked weights $W_Q$,
     \begin{align}
         (T_Q f_\omega)(\sigma_Q)
         =\sum_{\beta\in\partial Q} f_\omega(\beta)\,W_Q(\beta,\sigma_Q)
@@ -199,9 +194,8 @@
         c_\eta\,\Phi_{R,S}(\rho^{-1}(\eta),\sigma_Q,\tau^{-1}(\omega))=0,
         \notag
     \end{align}
-    so injectivity of $T_Q$ gives $f_\omega=0$. For any $\mu\in\partial R$,
-    choosing a global $q$ with $\partial_{V\setminus R}q=\rho(\mu)$ and setting
-    $\omega=\partial_{V\setminus S}q$, $\beta=\partial_Q q$ gives
+    so $f_\omega=0$. For $\mu\in\partial R$ take $q$ with $\partial_{V\setminus R}q=\rho(\mu)$,
+    $\omega=\partial_{V\setminus S}q$ and $\beta=\partial_Q q$; then
     $0=f_\omega(\beta)=c_{\rho(\mu)}=C_{\mu,\sigma_R}$.
 \end{proof}
 

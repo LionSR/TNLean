@@ -43,13 +43,10 @@ Section~\ref{sec:asymex_ising_boundary}.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_ising_sigma_fusion,thm:asymex_ising_sigma_square}
-    The periodic operator of a direct sum is the sum of the periodic
-    operators of its summands, to which the fusion rules
-    $1\otimes\sigma=\sigma$, $\psi\otimes\sigma=\sigma$, and
-    $\sigma\otimes\sigma=1\oplus\psi$ apply.
+    Periodic operators add over direct sums; use the fusion rules $1\otimes\sigma=\sigma$,
+    $\psi\otimes\sigma=\sigma$ and $\sigma\otimes\sigma=1\oplus\psi$.
 \end{proof}
 
 \begin{lemma}[A split four-channel Ising compression]%
@@ -74,18 +71,11 @@ Section~\ref{sec:asymex_ising_boundary}.
     size one, $40=4+4+3+3+26$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    \uses{lem:asymex_fusion_tensors,thm:asymex_ising_compression,thm:asymex_ising_sigma_square,prop:asym_split_intertwiners}
-    The fusion tensors of the two $\sigma$ channels are those of
-    Lemma~\ref{thm:asymex_ising_compression}, and those of the channels $1$
-    and $\psi$ are the matrices $V_1$ and $V_\psi$ in the proof of
-    Lemma~\ref{thm:asymex_ising_sigma_square}, placed on the last sixteen of
-    the forty coordinates. Take $W_s=2V_s^{\mathsf T}$ on the first two
-    channels and $W_s=V_s^{\mathsf T}$ on the last two. Then
-    $W_sV_t=2\delta_{st}\Id$ and $2B_3^a=\sum_sV_sC_s^aW_s$, compared entry
-    by entry over $\Z[\sqrt2]$. Lemma~\ref{lem:asymex_fusion_tensors} gives
-    the compression, its vanishing remainder and $40-14=26$ zero blocks, and
-    Corollary~\ref{prop:asym_split_intertwiners} the two intertwining
-    identities.
+\begin{proof}\leanok
+    \uses{lem:asymex_fusion_tensors,thm:asymex_ising_compression,thm:asymex_ising_sigma_square,prop:asym_split_intertwiners, thm:asymex_ising_fusion_isometries}
+    Take the fusion tensors of Lemma~\ref{thm:asymex_ising_compression} for the $\sigma$ channels, and for $1$ and
+    $\psi$ the isometries of Lemma~\ref{thm:asymex_ising_fusion_isometries} times $\sqrt2$, on the last
+    sixteen of the forty coordinates. With $W_s=2V_s^{\mathsf T}$ for $\sigma$ and $W_s=V_s^{\mathsf T}$ for
+    $1,\psi$, $W_sV_t=2\delta_{st}\Id$ and $2B_3^a=\sum_sV_sC_s^aW_s$ over $\Z[\sqrt2]$. Apply
+    Lemma~\ref{lem:asymex_fusion_tensors}, with $40-14=26$, and Corollary~\ref{prop:asym_split_intertwiners}.
 \end{proof}

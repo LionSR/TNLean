@@ -22,12 +22,10 @@ term $h$.
     a neighbouring pair in $B$, and every nonzero eigenvalue of $H_N(h)$ is at least $\gamma$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Let $n(\sigma)$ be the number of neighbouring pairs of $\sigma$ that lie in $B$. The assumption gives
-    $H_N(h)\ge\gamma\sum_\sigma n(\sigma)\ketbra{\sigma}{\sigma}$, and $H_N(h)\ket\sigma=0$ if
-    $n(\sigma)=0$. On the span of the $\ket\sigma$ with $n(\sigma)\ge1$ the operator is therefore at
-    least $\gamma$, and it vanishes on the orthogonal complement.
+\begin{proof}\leanok
+    Let $n(\sigma)$ count the neighbouring pairs of $\sigma$ in $B$. Then
+    $H_N(h)\ge\gamma\sum_\sigma n(\sigma)\ketbra{\sigma}{\sigma}$, with $H_N(h)\ket\sigma=0$ if $n(\sigma)=0$, and
+    $n(\sigma)\ge1$ otherwise.
 \end{proof}
 
 \begin{theorem}[A letter that hops along the chain]\label{thm:hopping_letter}
@@ -48,18 +46,16 @@ term $h$.
     nonzero eigenvalues on all long chains.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    For coefficients $g_j$,
+\begin{proof}\leanok
+    For coefficients $g_j$
     \begin{align}
         H_N(h)\sum_j(-1)^jg_j\ket{c_j}
          & =\kappa\sum_{i=1}^{N-1}(-1)^i(g_i-g_{i+1})(\ket{c_i}+\ket{c_{i+1}}).
         \notag
     \end{align}
-    For $g=1$ this vanishes. In general the coefficient of $(-1)^j\ket{c_j}$ is
-    $\kappa(2g_j-g_{j-1}-g_{j+1})$ with $g_0=g_1$ and $g_{N+1}=g_N$. These equations hold with the
-    eigenvalue $2\kappa(1-\cos\theta)$ for $g_j=\cos\bigl((j-\frac12)\theta\bigr)$ and $\theta=\pi/N$, and
-    $g_1\ne0$. The eigenvalue is positive and tends to zero as $N\to\infty$.
+    The coefficient of $(-1)^j\ket{c_j}$ is $\kappa(2g_j-g_{j-1}-g_{j+1})$ with $g_0=g_1$ and $g_{N+1}=g_N$. It
+    vanishes for $g=1$, and is $2\kappa(1-\cos\theta)g_j$ for $g_j=\cos\bigl((j-\frac12)\theta\bigr)$ with
+    $\theta=\pi/N$, where $g_1\ne0$.
 \end{proof}
 
 \begin{lemma}[Amplitudes fixed by exchange relations]\label{lem:exchange_relations}
@@ -79,11 +75,9 @@ term $h$.
     vanishes at all $\sigma_j$ is zero, then the $\xi_i$ form a basis of the kernel.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A sum of positive operators annihilates $\psi$ only if each of them does, which gives the relations.
-    Both statements about $s$ follow by induction on the position of the right-most $s$ considered. For
-    the last statement subtract from $\psi$ the combination $\sum_i\psi(\sigma_i)\xi_i(\sigma_i)^{-1}\xi_i$.
+\begin{proof}\leanok
+    Every positive term of the sum annihilates $\psi$. The statements about $s$ follow by induction on the
+    position of the right-most $s$, the last by subtracting $\sum_i\psi(\sigma_i)\xi_i(\sigma_i)^{-1}\xi_i$.
 \end{proof}
 
 \begin{definition}[The two families]\label{def:critical_vbs_terms}
@@ -142,13 +136,11 @@ term $h$.
     $\min(1-\lambda,2\lambda)$ \cite[Example~2]{Nachtergaele1996Spectral}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:diagonal_bound_kernel_gap,lem:critical_vbs_elements}
-    By Lemma~\ref{lem:critical_vbs_elements} the term vanishes on $\ket{+-}$ and $\ket{-+}$, and on the
-    span of the other pairs its eigenvalues are $1\pm\lambda$, $1+\lambda$ and $2\lambda$. Apply
-    Theorem~\ref{thm:diagonal_bound_kernel_gap}. A configuration all of whose neighbouring pairs are $+-$
-    or $-+$ is antiferromagnetic.
+    By Lemma~\ref{lem:critical_vbs_elements} $h$ vanishes on $\ket{+-}$ and $\ket{-+}$ and has the eigenvalues
+    $1\pm\lambda$, $1+\lambda$ and $2\lambda$ on the other pairs. Apply
+    Theorem~\ref{thm:diagonal_bound_kernel_gap}.
 \end{proof}
 
 \begin{theorem}[Antiferromagnetic model, $\lambda=1$]\label{thm:neel_vbs_critical}
@@ -171,20 +163,16 @@ term $h$.
     eigenvalues on all long chains.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:hopping_letter,lem:exchange_relations,lem:critical_vbs_elements}
     At $\lambda=1$ the letter $0$ hops,
     \begin{tnmath}
         \[ \tn{ h^{\mathrm N}_1 : wide=2 & \\ 0 & s }=\tn{ h^{\mathrm N}_1 : wide=2 & \\ s & 0 }
         =\tn{ 0 & s }+\tn{ s & 0 }, \]
     \end{tnmath}
-    so Theorem~\ref{thm:hopping_letter} with $\kappa=1$ gives the vectors and the eigenvalue. For a vector
-    $\psi$ in the kernel, $\psi$ vanishes on configurations with a neighbouring pair $00$, $++$ or $--$ and
-    changes sign when a $0$ is exchanged with a neighbour. By Lemma~\ref{lem:exchange_relations} it vanishes
-    on configurations with two zeros, and those with one zero are reduced to a zero at the first site.
-    The remaining letters then alternate, so $\psi$ is determined by its amplitudes at the two
-    antiferromagnetic configurations and at $d^\pm_1$.
+    so Theorem~\ref{thm:hopping_letter} with $\kappa=1$ gives the vectors and the eigenvalue. A vector in the kernel
+    changes sign when a $0$ hops, and vanishes on $++$, $--$ and two zeros (Lemma~\ref{lem:exchange_relations}). Its
+    amplitudes at the two antiferromagnetic configurations and at $d^\pm_1$ determine it.
 \end{proof}
 
 \begin{theorem}[Model with a product ground state, $\lambda<1$]\label{thm:zero_vbs_gap}
@@ -223,21 +211,17 @@ term $h$.
     $\gamma>0$ is a lower bound for the nonzero eigenvalues on all long chains.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:hopping_letter,lem:exchange_relations,lem:critical_vbs_elements,thm:neel_vbs_critical}
-    At $\lambda=1$ any two different letters are exchanged,
+    At $\lambda=1$ different letters are exchanged,
     \begin{tnmath}
         \[ \tn{ h^0_1 : wide=2 & \\ a & b }
         =\tfrac12\Bigl(\tn{ a & b }+\tn{ b & a }\Bigr)\qquad(a\ne b). \]
     \end{tnmath}
-    Theorem~\ref{thm:hopping_letter} with $\kappa=\frac12$ gives the second and third vector and the
-    eigenvalue. The local terms annihilate the fourth vector because its amplitudes change sign when two
-    different neighbouring letters are exchanged. A vector $\psi$ in the kernel has this property too, and
-    vanishes on configurations with a neighbouring pair $++$ or $--$. By
-    Lemma~\ref{lem:exchange_relations} it vanishes if one of $+$, $-$ occurs twice, and it is determined by
-    its amplitudes at $\ket{0\cdots0}$, $\ket{+_1}$, $\ket{-_1}$ and $\ket{+_1-_2}$. The last statement
-    follows as in Theorem~\ref{thm:neel_vbs_critical}.
+    Theorem~\ref{thm:hopping_letter} with $\kappa=\frac12$ gives the second and third vector and the eigenvalue. A vector in
+    the kernel changes sign, as the fourth does, when different neighbours are exchanged, and vanishes on pairs $++$, $--$. By
+    Lemma~\ref{lem:exchange_relations} its amplitudes at $\ket{0\cdots0}$, $\ket{+_1}$, $\ket{-_1}$ and
+    $\ket{+_1-_2}$ determine it.
 \end{proof}
 
 \begin{remark}

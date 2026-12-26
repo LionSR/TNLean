@@ -19,14 +19,11 @@
     \cite[proof of Proposition~9.5, lines~707--729]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
-    Since $\ell>0$, both $n^{-\ell}\to0$ and $(\log n)^2/n\to0$, so
+    As $\ell>0$,
     \begin{align*}
         \frac{4n^{1-\ell}+20(C_r\log^2n+1)}{n} & \longrightarrow0.
     \end{align*}
-    For $s\ge1$, rounding gives $C_2s\le n\le(C_2+1)s$.
-    Choosing the threshold so that the ratio is less than $1/(C_2+1)$
-    and applying the floor and ceiling estimates then gives $4L+20r_0<s$.
-    Since $n\ge1$ and $1-\ell>0$ imply $L\ge1$, these inequalities imply
-    both stated bounds for every $D_0\ge1$.
+    Choose $S$ so that this ratio is less than $1/(C_2+1)$. As $C_2s\le n\le(C_2+1)s$, rounding gives
+    $4L+20r_0<s$, which with $L\ge1$ implies both bounds.
 \end{proof}
 

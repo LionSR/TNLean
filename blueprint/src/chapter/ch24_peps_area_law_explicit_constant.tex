@@ -40,15 +40,22 @@ The proof of \cite[Theorem~1.1]{OpenAI2026AreaLaw} produces the area-law constan
         \label{eq:area_law_conditional_assembly}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_law_zero_boundary,thm:area_law_boundary_assembly,thm:area_law_uniform_collar_threshold}
-    If $|\partial_\Lambda A|=0$, $S_\Omega(A)=0$ by Lemma~\ref{thm:area_law_zero_boundary}. Otherwise apply the two-family decomposition with $(C_3,n_*)$. By Lemma~\ref{thm:area_law_uniform_collar_threshold}, $N_3\ge2$ and $L_n+2r<n^\beta$ for $n\ge N_3$ and $r\le C_2n^{(1-\varepsilon)/\alpha}$. Since $n_i\ge n_*\ge\max\{2,N_1,N_2,N_3\}$, the collar bound applies to $T_i$, and $\operatorname{dist}_\infty(T_i,Z)>2n_i^\beta>L_{n_i}$ implies $N_{2r_i}^\Lambda(S_i)\subseteq A$ and $\operatorname{dist}_\infty(N_{2r_i}^\Lambda(S_i),T_i)\le L_{n_i}+2r_i<n_i^\beta$. Thus $J_i=(\Lambda\setminus A)\cup\bigcup_{j<i,\,f_j=f_i}X_j$ is disjoint from $N_{2r_i}^\Lambda(S_i)$; along the distance from $T_i$,
+    If $|\partial_\Lambda A|=0$, use Lemma~\ref{thm:area_law_zero_boundary}. Otherwise take the two-family
+    decomposition with $(C_3,n_*)$. By Lemma~\ref{thm:area_law_uniform_collar_threshold}, $L_n+2r<n^\beta$ for
+    $n\ge N_3\ge2$ and $r\le C_2n^{(1-\varepsilon)/\alpha}$. As $n_i\ge n_*\ge\max\{2,N_1,N_2,N_3\}$, the collar bound
+    applies to $T_i$, and $\operatorname{dist}_\infty(T_i,Z)>2n_i^\beta>L_{n_i}$ gives
+    $N_{2r_i}^\Lambda(S_i)\subseteq A$ and
+    $\operatorname{dist}_\infty(N_{2r_i}^\Lambda(S_i),T_i)\le L_{n_i}+2r_i<n_i^\beta$. So
+    $J_i=(\Lambda\setminus A)\cup\bigcup_{j<i,\,f_j=f_i}X_j$ is disjoint from $N_{2r_i}^\Lambda(S_i)$; along the
+    distance from $T_i$,
     \begin{tnmath}
         \[ \graph[gap=1.5]{ : face, red \face (-3,0)..(0,1) \\ : face, blue \face (0,0)..(3,1) \\ : face, violet \face (3,0)..(5,1) \\ : face, orange \face (12,0)..(15,1) \\ \wire (-3,0), (15,0) \\ T_i : text \at (-1.5,.5) \\ S_i : text \at (1.5,.5) \\ J_i : text \at (13.5,.5) \\
             L_{n_i} : span, above, pad=0 \on (0,1.2)..(3,1.2) \\ {2r_i} : span, above, pad=0 \on (3,1.2)..(5,1.2) \\ n_i^\beta : span, above, pad=0 \on (0,2.8)..(6,2.8) \\ {>2n_i^\beta} : span, below, pad=0 \on (0,-.2)..(12,-.2) } \]
     \end{tnmath}
-    So amplification yields $I_\Omega(X_i:J_i)\le c_Mn_i^{-100}$, and Lemma~\ref{thm:area_law_boundary_assembly} with $|D|\le c_Db$ and $\sum_i c_Mn_i^{-100}\le c_Mc_Db$ gives (\ref{eq:area_law_conditional_assembly}).
+    Amplification gives $I_\Omega(X_i:J_i)\le c_Mn_i^{-100}$. Apply Lemma~\ref{thm:area_law_boundary_assembly} with
+    $|D|\le c_Db$ and $\sum_i c_Mn_i^{-100}\le c_Mc_Db$.
 \end{proof}
 
 The constants of Lemma~\ref{thm:area_law_conditional_assembly_constants}
@@ -88,10 +95,13 @@ depend on the scanner's truncation constants (explicit functions of $R,J,\Delta$
         \label{eq:area_law_transport_bound_ineq}
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_law_conditional_assembly_constants,thm:area_law_sublinear_collar_explicit,thm:area_law_amplification,thm:area_law_two_family_explicit_constant,thm:arealaw-physical-box-fixed-exponent}
-    By Theorem~\ref{thm:arealaw-physical-box-fixed-exponent} and Lemma~\ref{thm:area_law_sublinear_collar_explicit}, the collar bound holds with $(C_1,N_1)$ at $D_0=2R+11$ and $C_{\rm tpl}=24$. Theorem~\ref{thm:area_law_amplification} gives the amplification bound at $(C_0,100)$ with $(C_2,N_2)$, and Theorem~\ref{thm:area_law_two_family_explicit_constant} gives the two-family decomposition with $C_3$ at $n_*$. Apply Lemma~\ref{thm:area_law_conditional_assembly_constants}.
+    Apply Lemma~\ref{thm:area_law_conditional_assembly_constants} to the collar bound $(C_1,N_1)$ at $D_0=2R+11$,
+    $C_{\rm tpl}=24$ (Theorem~\ref{thm:arealaw-physical-box-fixed-exponent},
+    Lemma~\ref{thm:area_law_sublinear_collar_explicit}), amplification at $(C_0,100)$ with $(C_2,N_2)$
+    (Theorem~\ref{thm:area_law_amplification}), and the two-family decomposition with $C_3$ at $n_*$
+    (Theorem~\ref{thm:area_law_two_family_explicit_constant}).
 \end{proof}
 
 The next entries bound the safe-box recursion $C_{\rm box}$ of Definition~\ref{def:area_law_closed_constant} without iteration and restate the area law at any upper bound for $C_{\rm box}$.
@@ -422,8 +432,12 @@ The next entries bound the safe-box recursion $C_{\rm box}$ of Definition~\ref{d
     \end{align*}
     In particular, Definition~\ref{def:polynomial_peps_range} holds.
 \end{corollary}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:square_area_law_range_constant,thm:peps_angular_information_range_closed,thm:peps_range_adaptive_patch_supply,thm:polynomial_peps_of_patch_supply,thm:square_ground_states_range_one,lem:peps_remove_small_sizes_named}
-    Combine Corollary~\ref{thm:square_area_law_range_constant} (area-law constant $C_A$), Lemma~\ref{thm:peps_angular_information_range_closed} at $(a_0/2,1,4,60)$ (angular parameters $(D,L_{\rm ang})$), and Lemma~\ref{thm:peps_range_adaptive_patch_supply} at $(20D,60)$ (patch exponent $c_R$). Since $\|\Omega\|=1$ by Lemma~\ref{thm:square_ground_states_range_one}, Lemma~\ref{thm:polynomial_peps_of_patch_supply} gives the bound for $L\ge L_0$ with $C_{\rm large}$, and Lemma~\ref{lem:peps_remove_small_sizes_named} extends it to all $L\ge2$ with $C_{{\rm PEPS},R}$.
+    Take $C_A$ from Corollary~\ref{thm:square_area_law_range_constant}, $(D,L_{\rm ang})$ from
+    Lemma~\ref{thm:peps_angular_information_range_closed} at $(a_0/2,1,4,60)$, and the patch exponent $c_R$ from
+    Lemma~\ref{thm:peps_range_adaptive_patch_supply} at $(20D,60)$. As $\|\Omega\|=1$
+    (Lemma~\ref{thm:square_ground_states_range_one}), Lemma~\ref{thm:polynomial_peps_of_patch_supply} gives the bound
+    for $L\ge L_0$ with $C_{\rm large}$, and Lemma~\ref{lem:peps_remove_small_sizes_named} for $L\ge2$ with
+    $C_{{\rm PEPS},R}$.
 \end{proof}

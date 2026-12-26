@@ -71,15 +71,14 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{def:mpu_source_uv,thm:mpu_source_factorizations,thm:mpu_source_factor_normalizations}
-    The first cut has rows $(i,\beta)$ and columns $(\alpha,j)$. Its weighted normalization $X_1^\dagger(I_d\otimes\rho)X_1=\Id$ and
-    the unweighted one $X_2^\dagger X_2=\Id$ of the second cut give the two Gram matrices
+    The normalizations $X_1^\dagger(I_d\otimes\rho)X_1=\Id$ and $X_2^\dagger X_2=\Id$ of the two cuts give
     \begin{tnmath}
         \[ \tn{ Y_1^\dagger : up=p_2, left=\alpha \\ Y_1 : down=q_2, left=\alpha' }
             = \tn{ \mathcal U^\sharp : up=p_2, left=\alpha & \rho) \\ \mathcal U : down=q_2, left=\alpha' & }, \qquad
             \tn{ Y_2^\dagger : up=p_1, right=\alpha \\ Y_2 : down=q_1, right=\alpha' }
             = \tn{ ( & \mathcal U^\sharp : up=p_1, right=\alpha \\ & \mathcal U : down=q_1, right=\alpha' }. \]
     \end{tnmath}
-    Since $u=Y_2\mathbin{-}Y_1$, join the two pictures along $\alpha$ and $\alpha'$.
+    Join these along $\alpha$ and $\alpha'$, as $u=Y_2\mathbin{-}Y_1$.
 \end{proof}
 
 \begin{lemma}[Transpose fixed-pair trace closure]
@@ -105,11 +104,10 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_source_u_staggered_gram,thm:mpu_source_v_four_u_expansions}
-    The first equality is Lemma~\ref{thm:mpu_source_u_staggered_gram}. By cyclicity of the trace the right-hand side is
-    $(\Phi\rvert W^{p_1q_1}W^{p_2q_2}\lvert\rho^{\mathsf T})$. Enumerate each doubled-bond coordinate as
-    $\operatorname{flat}(\beta,\beta')$ with the starred coordinate~$\beta$ first. The row $(\Phi\rvert$ joins the two layers at the
-    left end, and the entry of $\lvert\rho^{\mathsf T})$ is $(\rho^{\mathsf T})_{\beta',\beta}=\rho_{\beta,\beta'}$, which is
-    $\rho$ on the line that joins them at the right end.
+    The first equality is Lemma~\ref{thm:mpu_source_u_staggered_gram}. The trace is
+    $(\Phi\rvert W^{p_1q_1}W^{p_2q_2}\lvert\rho^{\mathsf T})$. With the starred coordinate $\beta$ first, $(\Phi\rvert$
+    joins the layers at the left end, and $\lvert\rho^{\mathsf T})$ has the entry
+    $(\rho^{\mathsf T})_{\beta',\beta}=\rho_{\beta,\beta'}$, which is $\rho$ at the right end.
 \end{proof}
 
 \begin{lemma}[Retained-interior source-$u$ closure]
@@ -210,16 +208,13 @@ the starred layer of a picture with two layers. The factors of the two source ma
 \begin{proof}\leanok
     \uses{thm:mpug_simple_canonical_boundary_contractions,thm:mpu_source_v_complete_contraction,thm:mpu_source_v_dressed_gram_cancel}
     By Lemma~\ref{thm:mpug_simple_canonical_boundary_contractions},
-    $W^{ij}W^{k\ell}=W^{ij}\lvert\rho)(\Phi\rvert W^{k\ell}$ for the recorded canonical boundaries:
     \begin{tnmath}
         \[ \tn{ \mathcal U^\sharp : up=i & \mathcal U^\sharp : up=k \\ \mathcal U : down=j & \mathcal U : down=\ell }
             = \tn{ \mathcal U^\sharp : up=i & \rho) & ( & \mathcal U^\sharp : up=k \\ \mathcal U : down=j & & & \mathcal U : down=\ell }. \]
     \end{tnmath}
-    Since $\rho^{\mathsf T}=\rho$ is diagonal,
-    Lemma~\ref{thm:mpu_source_v_complete_contraction} gives the dressed Gram
-    equation for the factors built from $\rho$, and
-    Lemma~\ref{thm:mpu_source_v_dressed_gram_cancel} cancels the dressing. As an isometry on
-    $\C^r\otimes\C^\ell$, the map $v$ is injective, so $r\ell\le d^2$.
+    As $\rho^{\mathsf T}=\rho$, Lemma~\ref{thm:mpu_source_v_complete_contraction} gives the dressed Gram equation, and
+    Lemma~\ref{thm:mpu_source_v_dressed_gram_cancel} cancels the dressing. The isometry $v$ on $\C^r\otimes\C^\ell$ is
+    injective, so $r\ell\le d^2$.
 \end{proof}
 
 \begin{lemma}[Source-$v$ isometry after positive blocking]
@@ -238,10 +233,8 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_canonical_form_ii_positive_blocking,thm:mpu_simple_source_v_isometry,thm:mpu_bounded_simple_blocking,thm:mpu_canonical_form_ii_positive_dimensions}
-    The blocked tensor retains canonical form II with the same
-    $\rho$ (Lemma~\ref{thm:mpu_canonical_form_ii_positive_blocking}), so
-    Lemma~\ref{thm:mpu_simple_source_v_isometry} applies to it. The blocking
-    length $D^2$ gives a simple tensor for every MPU, including in bond dimension one.
+    By Lemma~\ref{thm:mpu_canonical_form_ii_positive_blocking} blocking keeps canonical form II and $\rho$; apply
+    Lemma~\ref{thm:mpu_simple_source_v_isometry}. Length $D^2$ always gives a simple tensor.
 \end{proof}
 
 \begin{lemma}[Simplicity from the source-$v$ isometry]
@@ -258,15 +251,10 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_source_v_dressed_gram_cancel,thm:mpu_source_v_complete_contraction,thm:mpu_all_later_simple_blockings}
-    By Lemma~\ref{thm:mpu_source_v_dressed_gram_cancel}, $v^\dagger v=\Id$
-    gives the dressed Gram equation, and
-    Lemma~\ref{thm:mpu_source_v_complete_contraction} turns it into
-    $W^{ij}W^{k\ell}=W^{ij}\lvert\rho^{\mathsf T})(\Phi\rvert W^{k\ell}$.
-    The boundary-vector implication in
-    Lemma~\ref{thm:mpu_all_later_simple_blockings} gives
-    $(\Phi\rvert W^{ij}\lvert\rho^{\mathsf T})=\delta_{ij}$ from unitarity,
-    so both simple contractions hold with the boundary vectors
-    $(\Phi\rvert$ and $\lvert\rho^{\mathsf T})$.
+    By Lemmas~\ref{thm:mpu_source_v_dressed_gram_cancel} and~\ref{thm:mpu_source_v_complete_contraction},
+    $W^{ij}W^{k\ell}=W^{ij}\lvert\rho^{\mathsf T})(\Phi\rvert W^{k\ell}$, and then
+    $(\Phi\rvert W^{ij}\lvert\rho^{\mathsf T})=\delta_{ij}$ by Lemma~\ref{thm:mpu_all_later_simple_blockings}: the two
+    simple contractions.
 \end{proof}
 
 \begin{lemma}[The source operator $u$ is an isometry]
@@ -285,12 +273,9 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{lem:mpu_admissible_source_u_isometry,thm:mpu_canonical_form_ii_transfer_stabilization}
-    The convention records a positive diagonal ambient weight $\rho$ and,
-    by Lemma~\ref{thm:mpu_canonical_form_ii_transfer_stabilization}, the
-    stabilized power $E^J=\lvert\rho)(\Phi\rvert$ at the positive exponent
-    $J=\max(D^2-1,1)$. Lemma~\ref{lem:mpu_admissible_source_u_isometry},
-    applied to the source factors built from that same weight, gives
-    $u^\dagger u=\Id$ and $d^2\le r\ell$.
+    The convention gives a positive diagonal $\rho$ with $E^J=\lvert\rho)(\Phi\rvert$, $J=\max(D^2-1,1)$
+    (Lemma~\ref{thm:mpu_canonical_form_ii_transfer_stabilization}). Apply
+    Lemma~\ref{lem:mpu_admissible_source_u_isometry} to the source factors built from $\rho$.
 \end{proof}
 
 \begin{lemma}[Fixed-pair source-$u$ isometry]
@@ -356,21 +341,16 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{lemuisometry,thm:mpu_simple_source_v_isometry,thm:mpu_source_gates_two_site_factorization,thm:mpu_simple_of_source_v_isometry}
-    By Lemma~\ref{lemuisometry}, $u^\dagger u=\Id$ and
-    $d^2\leq r\ell$ without any of the four conditions. We show $1\to2\to3\to4\to1$.
-
-    If $\mathcal U$ is simple, Lemma~\ref{thm:mpu_simple_source_v_isometry} gives
-    $r\ell\leq d^2$, hence
-    $r\ell=d^2$. This equality makes the isometry $u$
-    square, hence unitary. The two-site factorization gives
+    Always $u^\dagger u=\Id$ and $d^2\leq r\ell$ (Lemma~\ref{lemuisometry}). For simple $\mathcal U$, $r\ell\leq d^2$ by
+    Lemma~\ref{thm:mpu_simple_source_v_isometry}, so $r\ell=d^2$. Then the isometry $u$ is square, hence unitary, and so
+    is $v$ in
     \begin{tnmath}
         \[ \operatorname{reindex}(U^{(2)}) = v\,\operatorname{swap}_{r,\ell}(u)
             = \tn[trace]{ X_1 & X_2 \\ Y_1 & Y_2 }
             = \tn[trace]{ \gatev & \\ Y_1 & Y_2 }, \]
     \end{tnmath}
-    where the bond that closes the ring joins $Y_2$ to $Y_1$ and makes them~$u$.
-    Since $U^{(2)}$ and $u$ are unitary, so is $v$. Finally, $v^\dagger v=\Id$ makes
-    $\mathcal U$ simple by Lemma~\ref{thm:mpu_simple_of_source_v_isometry}.
+    where the closing bond joins $Y_2$ to $Y_1$. Unitary $v$ makes $\mathcal U$ simple by
+    Lemma~\ref{thm:mpu_simple_of_source_v_isometry}.
 \end{proof}
 
 \begin{lemma}[Three-legged decomposition of a simple tensor]
@@ -555,7 +535,7 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{def:mpu_supplied_two_site_standard_form,def:mpu_two_site_circuit_layers}
-    Each bond of the ring joins an $X_1$ and an $X_2$ to a gate $v$, also the bond that closes it. For $N=3$,
+    Every bond of the ring joins $X_1$ and $X_2$ to $v$. For $N=3$,
     \begin{tnmath}
         \begin{align*}
             U^{(3)}(W) = \tn[trace]{ W & & W & & W & }
@@ -563,8 +543,7 @@ the starred layer of a picture with two layers. The factors of the two source ma
              & = \tn[trace]{ X_2 & \gatev & & \gatev & & X_1 \\ \gateu & & \gateu & & \gateu & }.
         \end{align*}
     \end{tnmath}
-    The gate on the bond between $x$ and $x+1$ is $v_{(i_{x,2},i_{x+1,1}),(h_{x,2},h_{x+1,1})}$, so the upper row is
-    $C_{v,N}$ and the lower one $C_{u,N}$.
+    With $v_{(i_{x,2},i_{x+1,1}),(h_{x,2},h_{x+1,1})}$ between $x$ and $x+1$, the rows are $C_{v,N}$ and $C_{u,N}$.
 \end{proof}
 
 \begin{lemma}[Positive-length unitarity of a given standard form]
@@ -719,11 +698,8 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_normalized_transfer_trace,thm:mpu_shifted_transfer_trace_single_block,thm:mpu_transfer_eigenvalue_one,thm:mpu_ambient_block_isometry_intertwining,thm:mpu_unique_full_support_geometry}
-    The normalized transfer traces satisfy $\tr(E^N)=1$ for $N>1$. Hence the
-    canonical form has one retained block $B$, with coefficient $\mu$
-    satisfying $|\mu|^2=1$. Let $W$ be its inclusion into the ambient bond
-    space. Full support gives $W^\dagger W=\Id$ and $WW^\dagger=\Id$, while
-    the reconstruction gives $A^{ij}W=W(\mu B^{ij})$. Therefore
+    As $\tr(E^N)=1$ for $N>1$, the canonical form has one block $B$, with $|\mu|^2=1$. By full support its inclusion
+    $W$ is unitary, and $A^{ij}W=W(\mu B^{ij})$, so
     \begin{align*}
         \sum_{i,j}A^{ij\dagger}A^{ij}
          & =W\left(\sum_{i,j}(\mu B^{ij})^\dagger(\mu B^{ij})\right)W^\dagger
@@ -756,26 +732,11 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_canonical_form_ii_normal,thm:normal_proportional_mpv_geometric_phase,thm:cpsv_normal_mpv_phase_gauge,thm:mpu_cfii_left_canonical,lem:left_canonical_irreducible_same_phase_unitary_gauge}
-    The rescaled flattenings $A_{\mathcal U}^{ij}=d^{-1/2}U^{ij}$ and
-    $A_{\mathcal V}^{ij}=d^{-1/2}V^{ij}$ are both normal tensors. Equality
-    of periodic operators for $N>1$ makes their matrix product vectors
-    equal at these lengths. The normal-tensor phase alternative gives a unit
-    scalar $a$ such that
-    \begin{align*}
-        V^{(N)}(A_{\mathcal U})_\sigma
-         & =a^N V^{(N)}(A_{\mathcal V})_\sigma
-    \end{align*}
-    at every positive length. At $N=2,3$ the normalized states are nonzero,
-    so the given equality yields $a^2=a^3=1$, hence $a=1$. Gauge recovery for
-    normal tensors now gives equal bond dimensions and an invertible $X$ and
-    nonzero scalar $\zeta$ satisfying
-    $A_{\mathcal V}^{ij}=\zeta XA_{\mathcal U}^{ij}X^{-1}$. Applying this
-    relation to lengths two and three, where the common states are nonzero,
-    gives $\zeta^2=\zeta^3=1$, so $\zeta=1$.
-    Lemma~\ref{thm:mpu_cfii_left_canonical} makes both tensors
-    left-canonical, so the irreducible unitary-gauge theorem replaces $X$
-    by a unitary $z$. Cancelling the common factor $d^{-1/2}$ gives the
-    asserted relation for $U^{ij}$ and $V^{ij}$.
+    The normal tensors $A_{\mathcal U}^{ij}=d^{-1/2}U^{ij}$ and $A_{\mathcal V}^{ij}=d^{-1/2}V^{ij}$ have the same
+    matrix product vectors for $N>1$, so by the phase alternative $V^{(N)}(A_{\mathcal U})=a^NV^{(N)}(A_{\mathcal V})$
+    for $N>0$, with $|a|=1$. These are nonzero, so $a^2=a^3=1$ and $a=1$. Gauge recovery gives equal bond dimensions and
+    $A_{\mathcal V}^{ij}=\zeta XA_{\mathcal U}^{ij}X^{-1}$, with $\zeta=1$ likewise. As both are irreducible and
+    left-canonical (Lemma~\ref{thm:mpu_cfii_left_canonical}), $X$ may be a unitary $z$.
 \end{proof}
 
 \begin{definition}[Open standard form from source cuts]
@@ -802,9 +763,8 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{ThmFund1,thm:mpu_source_u_open_two_site,thm:mpu_canonical_form_ii_positive_dimensions}
-    Lemma~\ref{thm:mpu_source_u_open_two_site} gives the first contraction, and the definition of $v$ the second.
-    Theorem~\ref{ThmFund1} makes both gates unitary, and its rank identity $r\ell=d^2$ makes the two
-    intermediate dimensions positive.
+    Lemma~\ref{thm:mpu_source_u_open_two_site} and the definition of $v$ give the contractions. By
+    Theorem~\ref{ThmFund1} the gates are unitary and $r\ell=d^2>0$.
 \end{proof}
 
 \begin{lemma}[Source circuit on the original even chain]
@@ -839,10 +799,8 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{def:mpu_source_open_two_site_standard_form,thm:mpu_supplied_two_site_periodic_circuit,thm:mpdo_block_two_as_positive_blocking,thm:mpdo_closed_chain_physical_blocking}
-    Apply Lemma~\ref{thm:mpu_supplied_two_site_periodic_circuit} to the two-site block of $\mathcal U$;
-    the two physical-blocking identities identify its length-$N$ periodic
-    operator with $U^{(2N)}(\mathcal U)$ under $\Phi_N$. For $N=2$, the two
-    shifted pairs are $(2,3)$ and $(4,1)$.
+    Apply Lemma~\ref{thm:mpu_supplied_two_site_periodic_circuit} to the two-site block, whose periodic operator is
+    $U^{(2N)}(\mathcal U)$ under $\Phi_N$. For $N=2$ the shifted pairs are $(2,3)$ and $(4,1)$.
 \end{proof}
 
 \begin{lemma}[Bounded block with an open source standard form]
@@ -870,13 +828,9 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{def:mpu_source_open_two_site_standard_form,thm:mpu_bounded_simple_blocking,thm:mpu_canonical_form_ii_positive_blocking,thm:mpu_canonical_form_ii_positive_dimensions,thm:mpdo_block_two_as_positive_blocking,lem:mpu_iterated_physical_blocking}
-    At the simple blocking length $k=D^2$,
-    canonical form II persists under positive blocking with the same
-    fixed matrix, so Definition~\ref{def:mpu_source_open_two_site_standard_form} applies to
-    $\mathcal U^{[k]}$. Two-site blocking is direct blocking by $2k$ after
-    the displayed relabeling: first identify the ordinary two-site block
-    with length-two blocking, then group the direct word into consecutive
-    length-$k$ subwords and use $k\cdot2=2k$.
+    At $k=D^2$ the block is simple and keeps canonical form II and the fixed matrix: use
+    Definition~\ref{def:mpu_source_open_two_site_standard_form}. Its two-site block groups a word of length $2k$ into
+    two of length $k$.
 \end{proof}
 
 \begin{lemma}[Original-site residual words around two-site blocks]
@@ -970,10 +924,9 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{lem:mpu_original_site_residual_two_site_word,lem:mpo_eval_word_append,lem:mpu_two_site_open_three_block_buffers}
-    In the trace of Lemma~\ref{lem:mpu_original_site_residual_two_site_word}, two word concatenations split the middle
-    product into the left complete-block word, the three window letters
-    and the right complete-block word, which is~(\ref{eq:mpu_orig_coeff_pq}). Then
-    Lemma~\ref{lem:mpu_two_site_open_three_block_buffers} gives~(\ref{eq:mpu_orig_coeff_intertwiner}).
+    The middle product in Lemma~\ref{lem:mpu_original_site_residual_two_site_word} splits into left word, window letters
+    and right word, which is~(\ref{eq:mpu_orig_coeff_pq}). Lemma~\ref{lem:mpu_two_site_open_three_block_buffers}
+    gives~(\ref{eq:mpu_orig_coeff_intertwiner}).
 \end{proof}
 
 \begin{theorem}[Fundamental Theorem of MPU]
@@ -1019,23 +972,14 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{lem:mpu_even_family_virtual_sign_gauge,lem:mpu_source_factors_scalar_transport,thm:mpu_source_factors_virtual_unitary_gauge,thm:mpu_source_factors_change_of_svd,thm:mpu_fundamental_half_factors}
-    Suppose that the operators agree on even rings. The normal tensors
-    $\mathcal U$ and $\mathcal V$ then agree up to a unitary bond gauge and a
-    sign, $\eta\mathcal V=z\,\mathcal U\,z^\dagger$ with $\eta=\pm1$. Factor the
-    cuts of $\eta\mathcal V$ as $X_1\cdot\eta Y_1$ and $X_2\cdot\eta Y_2$. The
-    half factors $X_1,X_2$ are those of $\mathcal V$, and the gate, which
-    contracts $\eta Y_2$ with $\eta Y_1$, is $\eta^2u_{\mathcal V}=u_{\mathcal
-            V}$. The factors of $z\,\mathcal U\,z^\dagger$ and the transported factors
-    of $\mathcal U$ differ by unitaries on the two rank spaces, because the
-    normalizations $X_1^\dagger(I\otimes\rho)X_1=I$ and $X_2^\dagger X_2=I$ and
-    the unitarity of the gates leave no other freedom. These unitaries are
-    $x^\dagger$ and $y^\dagger$.
+    If the operators agree on even rings, the normal tensors agree up to a unitary bond gauge and a sign,
+    $\eta\mathcal V=z\,\mathcal U\,z^\dagger$ with $\eta=\pm1$. The sign changes neither the half factors, as the cuts
+    are $X_1\cdot\eta Y_1$ and $X_2\cdot\eta Y_2$, nor the gate $\eta^2u_{\mathcal V}=u_{\mathcal V}$. By
+    $X_1^\dagger(I\otimes\rho)X_1=I$, $X_2^\dagger X_2=I$ and unitarity of the gates, the half factors of
+    $\mathcal V$ and $z\,\mathcal U\,z^\dagger$ differ by unitaries $x^\dagger$, $y^\dagger$.
 
-    Conversely, the two-site block is the contraction of $X_2$, $u$ and $X_1$.
-    By (\ref{eq:mpu_fundamental_sfuu}), (\ref{eq:mpu_fundamental_sfvv_left})
-    and (\ref{eq:mpu_fundamental_sfvv_right}) the unitaries $x$ and $y$ cancel
-    and $\mathcal V_2=z\,\mathcal U_2\,z^\dagger$, so the operators agree on
-    every ring of two-site blocks.
+    Conversely, $x$ and $y$ cancel in the two-site block $X_2$--$u$--$X_1$, so
+    $\mathcal V_2=z\,\mathcal U_2\,z^\dagger$.
 \end{proof}
 
 \begin{lemma}[Fundamental theorem of MPU, letters]
@@ -1108,16 +1052,13 @@ the starred layer of a picture with two layers. The factors of the two source ma
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_standard_form_parity_obstruction,lem:mpdo_tensor_power_laws}
-    Using Lemma~\ref{lem:mpdo_tensor_power_laws}, express both operators as
-    the two-layer circuits of their standard forms. Around each gate $v_{\mathcal V}$, with $u$ and $v$ the gates of
-    $\mathcal U$ and with the first and last adjoints from the two neighbouring gates $v_{\mathcal V}$,
+    By Lemma~\ref{lem:mpdo_tensor_power_laws} both operators are the two-layer circuits of their standard forms. Around
+    each $v_{\mathcal V}$, with $u,v$ those of $\mathcal U$ and the first and last adjoints from its neighbours,
     \begin{tnmath}
         \[ \tn{ & v_{\mathcal V} : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy] & & \\ u_{\mathcal V} : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy] & & u_{\mathcal V} : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy] & }
             = \tn{ & \gatev & & \\ x^\dagger & y^\dagger & x^\dagger & y^\dagger \\ x & y & x & y \\ \gateu & & \gateu & }
             = \tn{ & \gatev & & \\ \gateu & & \gateu & }. \]
     \end{tnmath}
-    The relabelling of the rank spaces is
-    carried through the standard-form data.
 \end{proof}
 
 \begin{lemma}[Fundamental theorem for supplied standard forms]
@@ -1145,24 +1086,16 @@ the starred layer of a picture with two layers. The factors of the two source ma
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_supplied_two_site_periodic_circuit,thm:mpu_fundamental_gates_sufficiency}
-    Both operators are two-layer circuits. Put $M=uu'^\dagger$, a unitary on
-    $\mathbb C^\ell\otimes\mathbb C^r$. On a ring of two blocks the circuit
-    identity gives
+    Put $M=uu'^\dagger$ and $K=v^\dagger v'$. On a ring of two blocks
     \begin{align*}
         M_{(a,b),(a',b')}M_{(c,e),(c',e')}
-         & =K_{(b,c),(b',c')}K_{(e,a),(e',a')},
+         & =K_{(b,c),(b',c')}K_{(e,a),(e',a')}.
     \end{align*}
-    with $K=v^\dagger v'$. Fixing an index with $M_{(c,e),(c',e')}\neq0$
-    shows $M=X\otimes Y$, and unitarity of $M$ rescales $X^\dagger$ and
-    $Y^\dagger$ to unitaries $x$ and $y$ with $x\otimes y=M^\dagger$, so
-    $u'=(x\otimes y)u$. The circuit identity on a ring of $N$ blocks then
-    gives the same shifted layer for $v'$ and for $w=v(y^\dagger\otimes
-        x^\dagger)$. Evaluated at constant configurations this gives
-    $v'_{pq}{}^N=w_{pq}{}^N$ for $N=2,3$, hence $v'_{pq}=w_{pq}$ for an
-    entry with $w_{pq}\neq0$, and the ring of two blocks at mixed
-    configurations then gives $v'=w$. The converse is
-    Lemma~\ref{thm:mpu_fundamental_gates_sufficiency}. The ring of two blocks
-    alone does not suffice, since $(u,v)$ and $(u,-v)$ agree there.
+    Fixing $M_{(c,e),(c',e')}\neq0$ shows $M=X\otimes Y$, and unitarity rescales $X^\dagger$, $Y^\dagger$ to unitaries
+    with $x\otimes y=M^\dagger$, so $u'=(x\otimes y)u$. So $v'$ and $w=v(y^\dagger\otimes x^\dagger)$ have the same
+    shifted layers. Constant configurations give $v'_{pq}{}^N=w_{pq}{}^N$ for $N=2,3$, so $v'_{pq}=w_{pq}$ at an entry
+    $w_{pq}\neq0$, and mixed ones on two blocks give $v'=w$. The converse is
+    Lemma~\ref{thm:mpu_fundamental_gates_sufficiency}.
 \end{proof}
 
 \begin{lemma}[Half factors determine the two-site tensor]
@@ -1223,14 +1156,11 @@ the starred layer of a picture with two layers. The factors of the two source ma
     % gate statements, lines 545--622 and 624--648, for every choice.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpu_source_factors_change_of_svd}
-    The gates of any choice are those of the fixed choice multiplied by the
-    unitaries $x_2\otimes x_1$ and $x_1^\dagger\otimes x_2^\dagger$; isometry and
-    unitarity are preserved, the standard-form data transform along the gauge,
-    and the gate relation of the fundamental theorem composes with the
-    change-of-decomposition unitaries of each tensor.
+    Another choice multiplies the gates by unitaries $x_2\otimes x_1$ and $x_1^\dagger\otimes x_2^\dagger$, which
+    preserve isometry and unitarity, transform standard-form data, and compose with the gate relation of the fundamental
+    theorem.
 \end{proof}
 
 \begin{lemma}[Scalar invariance of the double layer]
@@ -1283,11 +1213,8 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{def:mpu_simple,def:mpo_family,def:mpo_stacked_layers,thm:mpu_double_layer_scalar_invariance,thm:mpu_identity_tensor_simple,thm:mpdo_block_tensor_scalar_scaling,thm:mpdo_mpo_scalar_scaling}
-    Let $\mathcal U^{ij}=\delta_{ij}$ on its one-dimensional bond space and
-    set $\mathcal V^{ij}=-\mathcal U^{ij}$. Their double-layer letters are
-    both $\delta_{ij}$, so the simplicity contractions hold with unit
-    boundary vectors. Two-site blocking removes the pair of minus signs,
-    whereas closing a chain of length three leaves one minus sign:
+    In bond dimension one let $\mathcal U^{ij}=\delta_{ij}$ and $\mathcal V^{ij}=-\delta_{ij}$. Both double layers are
+    $\delta_{ij}$, so both tensors are simple. Two signs cancel, three do not:
     \begin{align*}
         \mathcal V_2 & =\mathcal U_2, &
         U^{(3)}      & =I_8,          & V^{(3)} & =-I_8.
@@ -1373,16 +1300,10 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_parity_gates_coincide,thm:mpdo_mpo_scalar_scaling,def:mpu_supplied_two_site_standard_form}
-    Scalar scaling of the periodic operator gives $U^{(N)}=I_{2^N}$ and
-    $V^{(N)}=(-1)^N I_{2^N}$, yielding equality at even $N$ and inequality at
-    odd $N$ by comparing diagonal entries. Negating $X_1$ and $X_2$ in the
-    factors of $\mathcal U$ flips both source cuts to $-I_2$ while leaving the
-    isometry conditions, right-inverse identities, and both gates unchanged,
-    because $(-1)(-1)=1$. Since $(-I_2)\otimes(-I_2)=I_4$ and $z=1$, the
-    gate equations~(\ref{eq:mpu_parity_local_sf_gates}) reduce to the
-    coincidence of the gates, and the half-factor
-    equations~(\ref{eq:mpu_parity_local_sf_halves}) reduce to
-    $\widetilde X_k=-X_k$.
+    Scalar scaling gives $U^{(N)}=I_{2^N}$ and $V^{(N)}=(-1)^N I_{2^N}$. Negating $X_1$ and $X_2$ turns both source cuts
+    into $-I_2$ and leaves isometry conditions, right inverses and gates unchanged. As $(-I_2)\otimes(-I_2)=I_4$ and
+    $z=1$, (\ref{eq:mpu_parity_local_sf_gates}) says that the gates coincide and (\ref{eq:mpu_parity_local_sf_halves})
+    that $\widetilde X_k=-X_k$.
 \end{proof}
 
 \begin{lemma}[Scalar witness for even standard-form lengths in the chirality criterion]
@@ -1442,16 +1363,11 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_double_layer_scalar_invariance,thm:mpu_identity_tensor_simple,thm:mpdo_block_tensor_scalar_scaling,thm:mpdo_mpo_scalar_scaling,def:mpu_supplied_two_site_standard_form}
-    Since $|e^{i\pi/4}|=1$, Lemma~\ref{thm:mpu_double_layer_scalar_invariance}
-    identifies the double layer of $\mathcal U$ with that of the bond-one
-    identity tensor, giving simplicity by
-    Lemma~\ref{thm:mpu_identity_tensor_simple} and canonical form II with
-    $\rho=1$. Since $(e^{i\pi/4})^2=i$, two-site blocking gives $W=i\mathcal I_2$
-    and scalar scaling yields $W^{(N)}=i^N$, so $W^{(2n)}=(-1)^n$ is real while
-    $W^{(2n+1)}=(-1)^n i$ is purely imaginary and nonzero. Finally,
-    $v(u\otimes u)=i^2=-1=-v^\dagger$ verifies~(\ref{eq:mpu_chiral_phase_four_spin})
-    with $x=1$ and $\sigma=-1$, whereas for any one-dimensional unitary $x$ one
-    has $x\otimes x^\dagger=x\overline x=1\ne -1$, ruling out $\sigma=+1$.
+    As $|e^{i\pi/4}|=1$, $\mathcal U$ has the double layer of the identity tensor
+    (Lemma~\ref{thm:mpu_double_layer_scalar_invariance}), so it is simple (Lemma~\ref{thm:mpu_identity_tensor_simple})
+    and in canonical form II with $\rho=1$. As $(e^{i\pi/4})^2=i$, $W=i\mathcal I_2$ and $W^{(N)}=i^N$, real exactly for
+    even $N$. Finally, $v(u\otimes u)=i^2=-1=-v^\dagger$ is (\ref{eq:mpu_chiral_phase_four_spin}) with $x=1$, and
+    $\sigma=+1$ is impossible since $x\otimes x^\dagger=x\overline x=1$.
 \end{proof}
 
 \begin{definition}[Specified-tensor source-index value]
@@ -1643,9 +1559,8 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_cfii_equal_periodic_virtual_unitary,thm:mpu_virtual_sandwich_source_ranks,lem:mpu_common_simple_blocking_finite,prop:mpu_admissible_index_well_defined}
-    Equality of the periodic operators gives a unitary virtual similarity,
-    which preserves both source-cut ranks. The same holds for the $k$-site blocks at a common positive simple
-    blocking length $k$ of $U$ and $V$: $r_k(U)=r_k(V)$ and $\ell_k(U)=\ell_k(V)$. Hence the indices agree.
+    Equal periodic operators give a unitary virtual similarity, which preserves both source-cut ranks, also at a common
+    simple blocking length.
 \end{proof}
 
 \begin{definition}[Index through a reduced canonical representative]
@@ -1700,16 +1615,12 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_reduced_cfii_representative,thm:mpu_reduced_representative_index_invariance,prop:mpu_admissible_index_well_defined,thm:mpu_cfii_index_physical_adjoint,thm:mpdo_closed_chain_physical_blocking,def:mpdo_physical_adjoint}
-    Let $U_{\mathrm{red}}$ be a reduced canonical-form-II representative.
-    Under the standard identification of blocked configurations with
-    concatenated configurations, the periodic operators satisfy
+    A reduced canonical-form-II representative $U_{\mathrm{red}}$ satisfies, like $U$,
     \begin{align*}
         (U_p)^{(N)}      & = U^{(Np)},          &
-        (U^\sharp)^{(N)} & = (U^{(N)})^\dagger.
+        (U^\sharp)^{(N)} & = (U^{(N)})^\dagger,
     \end{align*}
-    Hence $(U_{\mathrm{red}})_p$ and $U_{\mathrm{red}}^\sharp$ represent $U_p$ and $U^\sharp$, and
-    $\operatorname{ind}((U_{\mathrm{red}})_p)=\operatorname{ind}(U_{\mathrm{red}})$,
-    $\operatorname{ind}(U_{\mathrm{red}}^\sharp)=-\operatorname{ind}(U_{\mathrm{red}})$ by
+    so $(U_{\mathrm{red}})_p$ and $U_{\mathrm{red}}^\sharp$ represent $U_p$ and $U^\sharp$. Apply
     Lemmas~\ref{prop:mpu_admissible_index_well_defined} and~\ref{thm:mpu_cfii_index_physical_adjoint}.
 \end{proof}
 
@@ -1776,15 +1687,9 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_canonical_form_ii_positive_blocking,ThmFund1,thm:mpu_source_cut_rank_blocking_saturation,thm:mpu_specified_source_index_blocking_invariance,lem:mpu_iterated_physical_blocking}
-    Each simple block retains canonical form II, so $r_j\ell_j=d^{2j}$ at $j=k_0,k$ by
-    Theorem~\ref{ThmFund1}, and both ranks are
-    positive. With the source-rank blocking bounds these products
-    force the displayed equalities when $k\geq k_0$, and the common
-    factor $d^{k-k_0}$ cancels from the logarithmic difference. The same
-    calculation compares either block with the one that defines the index.
-    A further physical block is the corresponding direct block after the
-    canonical reindexing. Two canonical-form-II
-    presentations of the same tensor are compared at a common simple block.
+    Simple blocks keep canonical form II, so $r_j\ell_j=d^{2j}>0$ at $j=k_0,k$ (Theorem~\ref{ThmFund1}). So the source-rank
+    blocking bounds are equalities for $k\geq k_0$, and $d^{k-k_0}$ cancels in the index. A further block is a reindexed
+    direct block; compare two presentations at a common simple block.
 \end{proof}
 
 \begin{lemma}[Index under physical adjunction in canonical form II]
@@ -1858,11 +1763,9 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{def:mpo_eval_word,def:mpo_rotate_config,lem:eval_word_of_fn_prod,thm:trace_eval_word_eq_sum_cyclic,def:mpu,thm:mpu_physical_adjoint_identities}
-    In the ring of Definition~\ref{def:mpu_shift_tensors} each line leads from the input of site $n$ to the output of
-    site $n+1$. So $\langle\sigma\vert T^{(N)}\vert\tau\rangle=1$ if $\sigma_{n+1}=\tau_n$ for every $n$ modulo $N$, and $0$
-    otherwise: the output configuration is
-    $(\tau_{N-1},\tau_0,\ldots,\tau_{N-2})$. This permutation matrix is unitary, and
-    physical adjunction gives its conjugate transpose, the left shift.
+    Each line leads from the input of site $n$ to the output of $n+1$, so
+    $\langle\sigma\vert T^{(N)}\vert\tau\rangle=1$ if $\sigma_{n+1}=\tau_n$ for all $n$ modulo $N$, and $0$ otherwise: a
+    permutation matrix. Physical adjunction gives its adjoint.
 \end{proof}
 
 \begin{definition}[Three topological-insulator shift MPUs]
@@ -1905,12 +1808,8 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{def:mpo_stacked_layers,thm:mpu_finite_tensor_product,thm:mpu_shift_tensor_formulas,thm:mpu_tensor_product,def:mpu}
-    The bond-one identity tensor generates the identity at every length. By Lemma~\ref{thm:mpu_finite_tensor_product} the
-    finite-chain operator of an independent tensor product is the Kronecker
-    product of the two finite-chain operators, after the sitewise identification
-    $(\mathbb C^d\otimes\mathbb C^d)^{\otimes N}
-        \cong(\mathbb C^d)^{\otimes N}\otimes(\mathbb C^d)^{\otimes N}$. Tensor products preserve
-    unitarity.
+    The bond-one identity tensor generates the identity. By Lemma~\ref{thm:mpu_finite_tensor_product} a tensor product
+    generates the Kronecker product of the two unitaries, after regrouping the sites.
 \end{proof}
 
 \begin{lemma}[Index of the bond-one identity tensor]
@@ -1934,12 +1833,8 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_canonical_form_ii_stabilization_converse,ThmFund1,def:mpu_admissible_index,def:mpu_physical_reindexing}
-    In bond dimension one the normalized transfer matrix is the identity;
-    the positive fixed matrix $\rho=1$ therefore gives a canonical-form-II
-    presentation. Both source ranks of the identity tensor equal $d$, so the
-    source-gate criterion makes it simple, and the index is
-    $\frac12(\log_2d-\log_2d)=0$ for any
-    canonical-form-II presentation.
+    The normalized transfer matrix is $1$, and $\rho=1$. Both source ranks equal $d$, so the tensor is simple by the
+    source-gate criterion, with index $\frac12(\log_2d-\log_2d)=0$.
 \end{proof}
 
 \begin{lemma}[Tensor-product additivity]
@@ -1996,18 +1891,14 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_canonical_form_ii_tensor_product,lem:mpu_common_simple_blocking_finite,thm:mpu_block_tensor_product,thm:mpu_tensor_product_source_ranks,thm:mpu_specified_source_index_identities,prop:mpu_admissible_index_well_defined,thm:mpu_identity_index}
-    At a common positive simple blocking length $k$ for $\mathcal U$,
-    $\mathcal V$, and their tensor product, blocking commutes with the independent tensor product
-    up to a physical relabeling, so their source ranks satisfy
+    At a common simple blocking length $k$, blocking commutes with the tensor product up to relabeling, so
     \begin{align*}
         r((\mathcal U\boxtimes\mathcal V)_k)
          & =r(\mathcal U_k)r(\mathcal V_k),       \\
         \ell((\mathcal U\boxtimes\mathcal V)_k)
-         & =\ell(\mathcal U_k)\ell(\mathcal V_k).
+         & =\ell(\mathcal U_k)\ell(\mathcal V_k)
     \end{align*}
-    The logarithms add, and at this $k$ they give the three indices.
-    The bond-one identity has index zero by
-    Lemma~\ref{thm:mpu_identity_index}, giving the last assertion.
+    and the logarithms add. The last assertion is Lemma~\ref{thm:mpu_identity_index}.
 \end{proof}
 
 \begin{lemma}[Tensor-product additivity of the representative index]
@@ -2030,19 +1921,15 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_reduced_cfii_representative,thm:mpu_reduced_representative_index_invariance,thm:mpu_admissible_index_tensor,thm:mpu_identity_index,thm:mpu_finite_tensor_product}
-    For reduced canonical-form-II representatives $U_{\mathrm{red}}$ and
-    $V_{\mathrm{red}}$, Lemma~\ref{thm:mpu_finite_tensor_product} gives, for every $N>0$,
-    the periodic factorization
+    For reduced representatives Lemma~\ref{thm:mpu_finite_tensor_product} gives
     \begin{align*}
         (U_{\mathrm{red}}\boxtimes V_{\mathrm{red}})^{(N)}
          & \cong U_{\mathrm{red}}^{(N)}\otimes V_{\mathrm{red}}^{(N)}
         = U^{(N)}\otimes V^{(N)}
-        \cong (U\boxtimes V)^{(N)}.
+        \cong (U\boxtimes V)^{(N)},
     \end{align*}
-    By Lemma~\ref{thm:mpu_reduced_representative_index_invariance},
-    $\operatorname{ind}(U\boxtimes V)=\operatorname{ind}(U_{\mathrm{red}}\boxtimes V_{\mathrm{red}})$, and
-    Lemma~\ref{thm:mpu_admissible_index_tensor} gives additivity.
-    The identity tensor itself is a canonical representative of index zero.
+    so $U_{\mathrm{red}}\boxtimes V_{\mathrm{red}}$ has the index of $U\boxtimes V$
+    (Lemma~\ref{thm:mpu_reduced_representative_index_invariance}). Apply Lemma~\ref{thm:mpu_admissible_index_tensor}.
 \end{proof}
 
 \begin{lemma}[Physical identity ancillas and the MPU index]
@@ -2075,11 +1962,8 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_finite_tensor_product,thm:threeMPU_chain_formulas,thm:mpu_reduced_representative_index_invariance,thm:mpu_representative_index_tensor_product,thm:mpu_identity_ancilla_reduced_cfii,thm:mpu_cfii_index_periodic_comparison,thm:mpu_admissible_index_tensor}
-    Both constructions give the displayed Kronecker product in the same
-    sitewise coordinates. Equality of the periodic operators identifies
-    their indices (both for canonical-form-II presentations via
-    Lemma~\ref{thm:mpu_identity_ancilla_reduced_cfii} and for reduced
-    representatives), and the bond-one identity factor has index zero.
+    Both constructions give the displayed Kronecker product, hence the same index, in canonical form II by
+    Lemma~\ref{thm:mpu_identity_ancilla_reduced_cfii}. The identity factor has index zero.
 \end{proof}
 
 \begin{lemma}[Source ranks under rectangular reduction]
@@ -2120,19 +2004,15 @@ the starred layer of a picture with two layers. The factors of the two source ma
 \end{lemma}
 
 \begin{proof}\leanok
-    The two cuts of $\mathcal V$ are
+    Of the two cuts
     \begin{tnmath}
         \[ M_1(\mathcal V)_{(i,\beta),(\alpha,j)}
             = \tn{ A : left=\alpha & \mathcal U : up=i, down=j & B : right=\beta \\ : cut, blue \on (1.7,1.3)..(2.3,.7) }, \qquad
             M_2(\mathcal V)_{(\alpha,i),(j,\beta)}
-            = \tn{ A : left=\alpha & \mathcal U : up=i, down=j & B : right=\beta \\ : cut, orange \on (1.7,.7)..(2.3,1.3) }. \]
+            = \tn{ A : left=\alpha & \mathcal U : up=i, down=j & B : right=\beta \\ : cut, orange \on (1.7,.7)..(2.3,1.3) }, \]
     \end{tnmath}
-    The first cut has the right bond in its rows, hence the two transposes. Multiplication on either
-    side cannot increase the rank.
-    For a rectangular reduction, its single-letter word identity gives
-    $\mathcal V^{ij}=A\mathcal U^{ij}B$.
-    Its all-word identity gives the same relation for the blocked tensors,
-    with the same matrices $A,B$, so the inequalities apply at every length.
+    the first has the right bond in its rows, hence the transposes. Multiplication cannot increase the rank. A rectangular
+    reduction gives the same relation, with the same $A,B$, for blocked tensors.
 \end{proof}
 
 \begin{lemma}[Four-site composition source-rank bounds]
@@ -2155,9 +2035,7 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_source_v_open_two_site,thm:mpu_source_u_open_two_site,thm:mpdo_blocking_product,thm:mpdo_block_two_as_positive_blocking,thm:mpu_source_ranks_physical_reindexing,lem:mpu_iterated_physical_blocking}
-    The canonical physical reindexing identifies iterated two-site
-    blocking with direct four-site blocking. Write each two-site block of $\mathcal U$ and of $\mathcal V$ in the $v$--$Y_1$--$Y_2$ form for the right cut and in the
-    $X_2$--$u$--$X_1$ form for the left cut, on the first two sites or on the last two:
+    Cut the two-site blocks $v$--$Y_1$--$Y_2$ and $X_2$--$u$--$X_1$ of both tensors along the broken lines:
     \begin{tnmath}
         \[ \tn{ \gatev & & | & | \\ Y_1 & Y_2 & \mathcal U & \mathcal U \\ | & | & \gatev & \\ \mathcal V & \mathcal V & Y_1 & Y_2 \\
                 \wire (.5,3.5), (1.5,3.5), (1.5,2.5), (2.5,2.5), (2.5,1.5), (3.5,1.5), (3.5,.5), (4.5,.5) : red, dashes }
@@ -2165,24 +2043,9 @@ the starred layer of a picture with two layers. The factors of the two source ma
             \tn{ \mathcal U & \mathcal U & X_2 & X_1 \\ | & | & \gateu & \\ X_2 & X_1 & \mathcal V & \mathcal V \\ \gateu & & | & | \\
                 \wire (.5,1.5), (1.5,1.5), (1.5,2.5), (2.5,2.5), (2.5,3.5), (3.5,3.5), (3.5,4.5), (4.5,4.5) : red, dashes } \]
     \end{tnmath}
-    The first broken line separates the four outputs and the right bonds from the four inputs and the left bonds, so it factors
-    $M_1((\mathcal U\mathbin{\cdot}\mathcal V)_4)$ through the space of the lines that it crosses, one physical leg
-    and one line of range $r$ from each tensor:
-    \begin{align*}
-        r[(\mathcal U\mathbin{\cdot}\mathcal V)_4]
-         & \leq\dim\bigl((\mathbb C^d\otimes\mathbb C^{r[\mathcal U]})
-        \otimes(\mathbb C^d\otimes\mathbb C^{r[\mathcal V]})\bigr)
-        =d^2r[\mathcal U]r[\mathcal V].
-    \end{align*}
-    The second one separates the outputs and the left bonds from the inputs and the right bonds and crosses
-    one physical leg and one line of range $\ell$ from each tensor, so
-    \begin{align*}
-        \ell[(\mathcal U\mathbin{\cdot}\mathcal V)_4]
-         & \leq\dim\bigl((\mathbb C^d\otimes\mathbb C^{\ell[\mathcal U]})
-        \otimes(\mathbb C^d\otimes\mathbb C^{\ell[\mathcal V]})\bigr)
-        =d^2\ell[\mathcal U]\ell[\mathcal V].
-    \end{align*}
-    Both ranks are unchanged by the canonical physical relabeling.
+    The first separates outputs and right bonds from inputs and left bonds, and crosses two physical legs and one line
+    each of dimension $r[\mathcal U]$ and $r[\mathcal V]$. The second does the same for the left cut, with
+    $\ell[\mathcal U]$ and $\ell[\mathcal V]$.
 \end{proof}
 
 \begin{lemma}[Reduction to a canonical representative]
@@ -2204,9 +2067,7 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mps_equality_reduction_exists,def:mpu_canonical_form_ii,thm:mpu_canonical_form_ii_normal}
-    The normalized flattening of $\mathcal V$ is normal, and so is its multiple by
-    $\sqrt d$, the flattening of $\mathcal V$. Equality of the periodic operators gives
-    equality of all positive-length word traces, so
+    The flattening of $\mathcal V$ is normal, and all word traces of positive length agree, so
     Lemma~\ref{thm:mps_equality_reduction_exists} gives $A$ and $B$.
 \end{proof}
 
@@ -2227,15 +2088,14 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{lem:mpu_rectangular_reduction_source_ranks,lem:mpu_four_site_composition_source_rank_bounds,prop:mpu_admissible_index_well_defined,ThmFund1}
-    Lemmas~\ref{lem:mpu_rectangular_reduction_source_ranks} and~\ref{lem:mpu_four_site_composition_source_rank_bounds} give the
-    two upper bounds. Simplicity gives
+    Lemmas~\ref{lem:mpu_rectangular_reduction_source_ranks} and~\ref{lem:mpu_four_site_composition_source_rank_bounds}
+    give upper bounds, whose product is $d^8$ by simplicity,
     \begin{align*}
         r[\mathcal U]\ell[\mathcal U]
                                           & =r[\mathcal V]\ell[\mathcal V]=d^2, \\
         r[\mathcal R_4]\ell[\mathcal R_4] & =d^8.
     \end{align*}
-    The product of the two upper bounds is therefore $d^8$. Since both ranks
-    of $\mathcal R_4$ are positive, neither inequality can be strict.
+    The ranks are positive, so neither inequality is strict.
 \end{proof}
 
 \begin{lemma}[Composition additivity]
@@ -2268,21 +2128,14 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_reduced_cfii_representative,thm:mpu_reduced_representative_index_invariance,thm:mpu_canonical_representative_reduction,lem:mpu_common_simple_blocking_finite,thm:mpu_composition_rank_saturation,thm:mpu_specified_source_index_identities,prop:mpu_admissible_index_well_defined}
-    For reduced canonical representatives of the two factors and their
-    composition, the positive-length periodic operators still satisfy the
-    composition identity. Lemma~\ref{thm:mpu_canonical_representative_reduction}
-    gives a rectangular reduction from the product tensor to its
-    representative $\mathcal R$. At a common positive blocking length $k$
-    where the three representatives are simple, with $d_k=d^k$, the
-    rectangular reduction persists under blocking. Rank saturation
-    (Lemma~\ref{thm:mpu_composition_rank_saturation}) gives
+    Take reduced canonical representatives. By Lemma~\ref{thm:mpu_canonical_representative_reduction} the product tensor
+    reduces to $\mathcal R$, also after blocking. So at a common simple length $k$, with $d_k=d^k$,
+    Lemma~\ref{thm:mpu_composition_rank_saturation} gives
     \begin{align*}
         r[\mathcal R_{4k}]    & =d_k^2r[\mathcal U_k]r[\mathcal V_k],       \\
-        \ell[\mathcal R_{4k}] & =d_k^2\ell[\mathcal U_k]\ell[\mathcal V_k].
+        \ell[\mathcal R_{4k}] & =d_k^2\ell[\mathcal U_k]\ell[\mathcal V_k]
     \end{align*}
-    The factor $d_k^2$ cancels from the difference of the logarithms, and the two indices add.
-    Independence of positive blocking and of the chosen canonical
-    representatives gives both assertions.
+    and $d_k^2$ cancels in the index, which depends neither on blocking nor on the representative.
 \end{proof}
 
 \begin{definition}[Strict equivalence]
@@ -2336,15 +2189,10 @@ the starred layer of a picture with two layers. The factors of the two source ma
     adjoined unused directions, the path ends at that tensor.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For $s\in\mathbb C$ multiply the entry $(\beta,\alpha)$ of every letter by
-    $s^{w(\beta)-w(\alpha)}$, a polynomial in $s$ because the entries
-    with $w(\beta)<w(\alpha)$ vanish. For $s\neq0$ this is the conjugation of
-    every letter by $\operatorname{diag}(s^{w(\beta)})$, which leaves
-    every $W^{(N)}$ unchanged. By continuity they are unchanged at
-    $s=0$, where the scaled tensor is $\mathcal W_0$. The path is $s=1-t$,
-    $t\in[0,1]$.
+\begin{proof}\leanok
+    Multiply the entry $(\beta,\alpha)$ of every letter by $s^{w(\beta)-w(\alpha)}$, a polynomial in $s$ as entries with
+    $w(\beta)<w(\alpha)$ vanish. For $s\neq0$ this is conjugation by $\operatorname{diag}(s^{w(\beta)})$, so every $W^{(N)}$
+    is preserved, by continuity also at $s=0$, where the tensor is $\mathcal W_0$. Take $s=1-t$.
 \end{proof}
 
 \begin{lemma}[Normalized transfer data, canonical form II, and simplicity under identity ancillas]
@@ -2383,14 +2231,9 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{def:mpu_physical_reindexing,def:mpu_canonical_form_ii,def:mpu_simple}
-    Only the $x$ diagonal ancilla letters are nonzero, each with coefficient
-    $x^{-1/2}$, so they contribute $x\left(x^{-1/2}\right)^2=1$ to the transfer map.
-    The transfer map, each diagonal positive fixed matrix, the block count, the retained bond dimensions, the weights
-    and the ambient coisometry are therefore unchanged. With the displayed physical reindexing and
-    the unitarity of $\mathcal U^{(x)}$ this preserves canonical form II with the
-    same ambient fixed matrix $\rho$. In the double layer, the ancilla
-    Kronecker deltas force all three ancilla indices to
-    agree, so $W(\mathcal U^{(x)})=W(\mathcal U)^{(x)}$, and both simplicity conditions hold with the
+    The $x$ diagonal ancilla letters, with coefficients $x^{-1/2}$, contribute $x\left(x^{-1/2}\right)^2=1$, so transfer map,
+    fixed matrices, weights, $D_k$ and coisometry are unchanged, and the MPU $\mathcal U^{(x)}$ is in canonical form II with
+    the same $\rho$. In the double layer the ancilla indices agree, so $W(\mathcal U^{(x)})=W(\mathcal U)^{(x)}$, with the
     same boundary vectors.
 \end{proof}
 
@@ -2413,16 +2256,9 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_normalized_full_support_normal,thm:mpu_identity_ancilla_reduced_cfii}
-    By Lemma~\ref{thm:mpu_normalized_full_support_normal}, the normalized
-    tensor $d^{-1/2}\mathcal U$ is normal. Attaching the identity ancilla
-    replaces it by a physical reindexing of its normalized diagonal lift,
-    which is normal: the transfer map is unchanged, and an invariant
-    projection for the lift is invariant for the original letters. Blocking
-    $k>0$ sites and reindexing the physical legs preserve normality. Hence
-    the normalized tensor of $(\mathcal U^{(p)})_k$ is normal and in
-    canonical form with one block, and multiplying its weight by the square
-    root of the physical dimension gives canonical form of
-    $(\mathcal U^{(p)})_k$ itself.
+    By Lemma~\ref{thm:mpu_normalized_full_support_normal}, $d^{-1/2}\mathcal U$ is normal. So is its normalized diagonal
+    lift for the ancilla, with the same transfer map and no new invariant projections. Blocking preserves normality, so
+    $(\mathcal U^{(p)})_k$ is one normal block, weighted by the square root of the physical dimension.
 \end{proof}
 
 \begin{definition}[Equivalence after blocking and ancillas]
@@ -2519,14 +2355,12 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{def:mpu_two_projection_compression_spectral_data,thm:mpu_two_projection_angle_block}
-    The finite-dimensional spectral theorem applied to the self-adjoint compression
-    of $Q$ to $\operatorname{ran}P$ diagonalizes $PQP|_{\operatorname{ran}P}$. For a unit compression eigenvector $x$ with
-    eigenvalue $\mu$, the angle-defect identity gives
+    Diagonalize $PQP|_{\operatorname{ran}P}$. For a unit eigenvector $x$ with eigenvalue $\mu$ the angle-defect identity
+    gives
     \begin{align*}
         \lVert Qx-\mu x\rVert^2 & =\mu(1-\mu),
     \end{align*}
-    hence $0\leq\mu\leq1$. At $\mu=0$ or $1$ the defect vanishes, giving the two
-    common one-dimensional blocks. For $0<\mu<1$, apply
+    so $0\leq\mu\leq1$, and $Qx=\mu x$ for $\mu=0$ or $1$. For $0<\mu<1$ apply
     Lemma~\ref{thm:mpu_two_projection_angle_block}.
 \end{proof}
 
@@ -2572,30 +2406,26 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{def:mpu_two_projection_angle_defect_block,thm:mpu_two_projection_compression_spectrum,thm:mpu_two_projection_angle_block}
-    Since $Px_i=x_i$, symmetry of $P$ and the compression eigenvalue equation give
+    As $Px_i=x_i$,
     \begin{align*}
         \langle x_i,d_j\rangle
          & =\langle Px_i,Qx_j\rangle-\mu_j\langle x_i,x_j\rangle
         =\langle x_i,PQx_j\rangle-\mu_j\langle x_i,x_j\rangle=0,
     \end{align*}
-    and $\langle d_i,x_j\rangle=0$ by conjugate symmetry. Symmetry of $Q$ and
-    $Qd_j=\mu_j(1-\mu_j)x_j+(1-\mu_j)d_j$ give
+    and $\langle d_i,x_j\rangle=0$ by conjugate symmetry. With $Qd_j=\mu_j(1-\mu_j)x_j+(1-\mu_j)d_j$,
     \begin{align*}
         \langle d_i,d_j\rangle
          & =\langle Qx_i,d_j\rangle-\mu_i\langle x_i,d_j\rangle
         =\langle x_i,Qd_j\rangle
         =\mu_j(1-\mu_j)\langle x_i,x_j\rangle.
     \end{align*}
-    Orthogonality of the generated spans follows by linearity. The action formulas
+    So the spans $B_i=\operatorname{span}\{x_i,d_i\}$ are orthogonal, and invariant by
     \begin{align*}
         Px_i & =x_i,                           \\
         Pd_i & =0,                             \\
         Qx_i & =\mu_i x_i+d_i,                 \\
-        Qd_i & =\mu_i(1-\mu_i)x_i+(1-\mu_i)d_i
+        Qd_i & =\mu_i(1-\mu_i)x_i+(1-\mu_i)d_i.
     \end{align*}
-    show that both projections preserve
-    $B_i=\operatorname{span}\{x_i,d_i\}$. Its dimension bound follows from
-    its two generators.
 \end{proof}
 \begin{definition}[Defect-block sum and complementary summand]
     \label{def:mpu_two_projection_angle_defect_sum}
@@ -2648,16 +2478,9 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{proof}\leanok
     \uses{thm:mpu_two_projection_angle_block_orthogonality}
-    The blocks are pairwise orthogonal, hence independent, and their
-    supremum is $B$ by definition; $E=B\mathbin{\perp\!\oplus}B^\perp$.
-
-    The local action formulas show that each $B_i$ is invariant under both
-    projections, hence so is $B$. Symmetry of each projection then makes
-    $K=B^\perp$ invariant. The compression eigenvectors form a basis of
-    $\operatorname{ran}P$, and each lies in its block $B_i$; therefore
-    $\operatorname{ran}P\subseteq B$. Thus $P$ vanishes on $K$. Since $Qz\in K$
-    whenever $z\in K$, both $P(Qz)$ and $Q(Pz)$ vanish. The two restricted
-    projections therefore commute.
+    The blocks are pairwise orthogonal and span $B$. Each is invariant under both projections, hence so are $B$ and
+    $K=B^\perp$. A basis of $\operatorname{ran}P$, the compression eigenvectors, lies in the blocks, so $P$ vanishes on $K$.
+    As $Qz\in K$, $P(Qz)=0=Q(Pz)$.
 \end{proof}
 \begin{definition}[Reduced projection]
     \label{def:mpu_two_projection_reduced_projection}
@@ -2698,22 +2521,18 @@ the starred layer of a picture with two layers. The factors of the two source ma
 \end{lemma}
 
 \begin{proof}\leanok
-    With $A=QP$, the standard range identity for $A^\dagger A$ gives
+    With $A=QP$,
     \begin{align*}
         \operatorname{ran}(PQP)
          & =\operatorname{ran}(A^\dagger A)
         =\operatorname{ran}(A^\dagger)
         =\operatorname{ran}(PQ).
     \end{align*}
-    By definition, $\operatorname{ran}(\widetilde P)=\operatorname{ran}(PQ)$,
-    which also gives $P\widetilde P=\widetilde P$. For all $x$ and $z$,
+    This is $\operatorname{ran}(\widetilde P)$, so $P\widetilde P=\widetilde P$. For all $x$ and $z$,
     \begin{align*}
-        \left\langle Qx-PQx,\,PQz\right\rangle & =0.
+        \left\langle Qx-PQx,\,PQz\right\rangle & =0,
     \end{align*}
-    Hence $Qx-PQx\in\operatorname{ran}(PQ)^\perp$, so orthogonal projection
-    onto this range yields $\widetilde P Q=PQ$. Taking adjoints gives
-    $Q\widetilde P=QP$. Finally,
-    $\operatorname{ran}(\widetilde P Q)=\operatorname{ran}(PQ)=\operatorname{ran}(\widetilde P)$.
+    so $Qx-PQx\in\operatorname{ran}(PQ)^\perp$ and $\widetilde P Q=PQ$. Take adjoints and ranges.
 \end{proof}
 
 \begin{lemma}[Transversality of the reduced range]
@@ -2900,9 +2719,8 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 \end{lemma}
 
 \begin{proof}\leanok
-    If the quadratic form of $V^\dagger\rho V$ vanished at a nonzero vector $x$,
-    positive semidefiniteness would give $\rho Vx=0$. The support projection would
-    then annihilate $Vx$, contrary to the hypothesis.
+    If $x^\dagger V^\dagger\rho Vx=0$ with $x\ne0$, then $\rho Vx=0$ by positivity, so
+    $\operatorname{supp}(\rho)(Vx)=0$.
 \end{proof}
 
 \begin{lemma}[Reduced representative under a given positive fixed pair]
@@ -2942,26 +2760,22 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 \end{lemma}
 
 \begin{proof}\leanok
-    By $T^2=T$ one $T$ is left on every bond of the ring. It
-    disappears, since $PT=T$ and $TQ=PQ$ by~(\ref{eq:mpu_reduced_projection_coordinate_identities}):
+    As $T^2=T$, one $T$ is left on every bond of the ring. It disappears, since $PT=T$ and $TQ=PQ$
+    by~(\ref{eq:mpu_reduced_projection_coordinate_identities}):
     \begin{tnmath}
         \[ \tn{ W & T & W } = \tn{ W & P & T & Q & W } = \tn{ W & P & Q & W } = \tn{ W & W }. \]
     \end{tnmath}
-    Length zero is immediate.
-    Lemma~\ref{lem:mpu_transfer_map_virtual_sandwich}, with $A=B=T$ and
-    $T^\dagger=T$, gives
+    Lemma~\ref{lem:mpu_transfer_map_virtual_sandwich} with $A=B=T$ gives
     \begin{align*}
         E_{\widetilde W}(X)
          & =\operatorname{tr}(LTXT)\,TRT
         =\operatorname{tr}((TLT)X)\,TRT.
     \end{align*}
-    Since $P$ and $Q$ are the support projections of $L$ and $R$, respectively,
+    The support projections satisfy
     \begin{align*}
-        PL & =LP=L, & QR & =RQ=R.
+        PL & =LP=L, & QR & =RQ=R,
     \end{align*}
-    Combining these absorptions with
-    (\ref{eq:mpu_reduced_projection_coordinate_identities}), $T^2=T$, and
-    cyclicity of the trace gives
+    so
     \begin{align*}
         \operatorname{tr}\!\bigl((TLT)(TRT)\bigr)
          & =\operatorname{tr}(LTRT)
@@ -2971,15 +2785,13 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
         =\operatorname{tr}(LR)
         =1.
     \end{align*}
-    Let $x\neq0$ and set $u=Vx$. Since $V^\dagger V=I$, one has $u\neq0$;
-    since $VV^\dagger=T$, one has $Tu=u$. Equation
-    (\ref{eq:mpu_reduced_projection_coordinate_identities}) gives $Pu=u$, and
-    (\ref{eq:mpu_reduced_projection_transversality}) gives $Qu\neq0$. Thus
+    For $x\neq0$ put $u=Vx\neq0$, so $Tu=u$. By (\ref{eq:mpu_reduced_projection_coordinate_identities})
+    and~(\ref{eq:mpu_reduced_projection_transversality}),
     \begin{align*}
         \operatorname{supp}(L)u & =Pu=u\neq0, &
-        \operatorname{supp}(R)u & =Qu\neq0.
+        \operatorname{supp}(R)u & =Qu\neq0
     \end{align*}
-    Applying Lemma~\ref{lem:mpu_support_compression_posdef} to $L$ and $R$ yields
+    and Lemma~\ref{lem:mpu_support_compression_posdef} gives
     \begin{align*}
         x^\dagger(V^\dagger LV)x & =u^\dagger Lu>0, &
         x^\dagger(V^\dagger RV)x & =u^\dagger Ru>0.
@@ -3002,17 +2814,10 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{def:mpu_simple}
-    With $\mathcal A=\overline A\otimes A$ and
-    $\mathcal B=\overline B\otimes B$ in the doubled bond coordinates,
-    the double-layer letters $F^{ij}$ of $W$ transform to
-    $\mathcal A F^{ij}\mathcal B$, and $\mathcal B\mathcal A=I$.
-    If $(a|,|b)$ are simplicity boundary vectors for $W$, then
-    $(a|\mathcal B,\mathcal A|b)$ are boundary vectors for the included tensor.
-    Conversely, boundary vectors $(a|,|b)$ for the included tensor give
-    $(a|\mathcal A,\mathcal B|b)$ for $W$. Substitution in
-    (\ref{eq:mpu_simple1}) and (\ref{eq:mpu_simple2}) proves both claims.
-    For the assertion about support coordinates, use
-    $V(V^\dagger W^{ij}V)V^\dagger=TW^{ij}T$.
+    With $\mathcal A=\overline A\otimes A$ and $\mathcal B=\overline B\otimes B$, $\mathcal B\mathcal A=I$, the
+    double-layer letters become $\mathcal A F^{ij}\mathcal B$. In (\ref{eq:mpu_simple1}) and (\ref{eq:mpu_simple2})
+    boundary vectors $(a|,|b)$ of $W$ give $(a|\mathcal B,\mathcal A|b)$, and those of the included tensor
+    $(a|\mathcal A,\mathcal B|b)$ for $W$. For the last claim use $V(V^\dagger W^{ij}V)V^\dagger=TW^{ij}T$.
 \end{proof}
 
 \begin{lemma}[Simplicity under reduced support compression]
@@ -3029,27 +2834,20 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_matrix_reduced_projection,thm:mpu_reduced_representative,thm:mpu_supplied_projector_simple2,thm:mpu_all_later_simple_blockings,thm:mpu_simple_is_mpu}
-    With $F^{ij}$ denoting the double-layer letters and
-    $\mathcal P=\overline P\otimes P$,
-    $\mathcal Q=\overline Q\otimes Q$, and $H=\overline T\otimes T$,
-    the letterwise support identities also hold for their normalized diagonal
-    $E$. Since $TQ=PQ$, they give
+    Let $\mathcal P=\overline P\otimes P$, $\mathcal Q=\overline Q\otimes Q$ and $H=\overline T\otimes T$. For $X,Y$
+    double-layer letters $F^{ij}$ or $E$, the support identities and $TQ=PQ$ give
     \begin{align}
-        XHY & =XH\mathcal QY=X\mathcal P\mathcal QY=XY
+        XHY & =XH\mathcal QY=X\mathcal P\mathcal QY=XY.
         \label{eq:mpu_simple_support_insertion}
     \end{align}
-    whenever $X,Y$ are double-layer letters or $E$.
-    The projector identity is $F^{ij}F^{k\ell}=F^{ij}EF^{k\ell}$.
-    Using (\ref{eq:mpu_simple_support_insertion}) and $H^2=H$ therefore yields
+    As $F^{ij}F^{k\ell}=F^{ij}EF^{k\ell}$ and $H^2=H$,
     \begin{align*}
         (HF^{ij}H)(HF^{k\ell}H)
          & =(HF^{ij}H)(HEH)(HF^{k\ell}H).
     \end{align*}
-    These are the double-layer letters of the compressed tensor, and
-    $HEH=|H\rho)(\Phi H|$ gives its two simplicity boundary vectors.
-    Support compression preserves the periodic operators, so the compressed
-    tensor still generates an MPU. Its two-letter insertion identity then
-    implies the first simplicity contraction with the same boundary vectors.
+    These are the letters of the compressed tensor, and $HEH=|H\rho)(\Phi H|$ gives the boundary vectors. Compression
+    preserves the periodic operators, hence unitarity, so the insertion identity implies the first simplicity
+    contraction.
 \end{proof}
 
 \begin{lemma}[Invertible factor for a reduced projection]
@@ -3064,9 +2862,8 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 \end{lemma}
 
 \begin{proof}\leanok
-    Extend the inverses on the supports by the identity on their orthogonal
-    complements, and choose an invertible right factor for the reduced
-    projection.
+    Extend the inverses on the supports by the identity on their complements, and take an invertible right factor of the
+    reduced projection.
 \end{proof}
 
 \begin{lemma}[Source-rank comparison of the hatted and reduced tensors]
@@ -3113,13 +2910,11 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{def:mpu_virtual_sandwich,thm:mpu_matrix_reduced_projection,thm:mpu_virtual_sandwich_source_ranks,thm:mpu_ambient_support_inverse_extension}
-    The equalities use, in this order, $XL=P$ and $RZ=Q$; the absorptions $W^{ij}=QW^{ij}=W^{ij}P$; and $PQY=\widetilde P$
-    with $PQW^{ij}=\widetilde P QW^{ij}=\widetilde P W^{ij}$. If $X$ and $ZY$ are invertible,
-    Lemma~\ref{thm:mpu_virtual_sandwich_source_ranks} gives
-    (\ref{eq:mpu_reduced_hat_right_rank}) and
-    (\ref{eq:mpu_reduced_hat_left_rank}). For positive semidefinite $L$ and
-    $R$, their ambient support-inverse extensions give $X$ and $Z$; the
-    invertible right-factor identity for $\widetilde P Q$ gives $Y$.
+    Use $XL=P$ and $RZ=Q$, then $W^{ij}=QW^{ij}=W^{ij}P$, then $PQY=\widetilde P$ and
+    $PQW^{ij}=\widetilde P QW^{ij}=\widetilde P W^{ij}$. For invertible $X$ and $ZY$
+    Lemma~\ref{thm:mpu_virtual_sandwich_source_ranks} gives (\ref{eq:mpu_reduced_hat_right_rank}) and
+    (\ref{eq:mpu_reduced_hat_left_rank}). The support-inverse extensions of $L$ and $R$ are $X$ and $Z$, and the
+    invertible right factor for $\widetilde P Q$ is $Y$.
 \end{proof}
 
 \begin{lemma}[Lower semicontinuity of finite matrix rank]
@@ -3153,20 +2948,18 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 \end{lemma}
 
 \begin{proof}\leanok
-    For any $x\in X$, since $c>0$, both $r(x)$ and $\ell(x)$ are positive. Lower
-    semicontinuity gives a neighborhood $U$ of $x$ on which
+    Lower semicontinuity gives, near any $x$,
     \begin{align*}
-        r(y) & \geq r(x), & \ell(y) & \geq\ell(x).
+        r(y) & \geq r(x), & \ell(y) & \geq\ell(x),
     \end{align*}
-    For $y\in U$,
+    so
     \begin{align*}
         r(x)\ell(x)
          & \leq r(y)\ell(x)
         \leq r(y)\ell(y)
         =r(x)\ell(x).
     \end{align*}
-    Positivity permits cancellation, first of $\ell(x)$ and then of $r(x)$, so
-    $r(y)=r(x)$ and $\ell(y)=\ell(x)$.
+    As $c>0$, both factors are positive and cancel.
 \end{proof}
 
 \begin{lemma}[Fixed positive product on a preconnected set]
@@ -3186,9 +2979,7 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_fixed_product_locally_constant}
-    A locally constant function has open fibers. A preconnected set cannot meet
-    two disjoint nonempty open fibers, so each of $r$ and $\ell$ has one value
-    on $S$. The unit interval is connected, hence preconnected.
+    A preconnected set cannot meet two disjoint nonempty open fibers of a locally constant function.
 \end{proof}
 
 \begin{lemma}[Blocking, simplicity and ranks under a bond similarity]
@@ -3207,12 +2998,12 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 \end{lemma}
 
 \begin{proof}\leanok
-    The letters of a blocking are products, and $BA=I$ telescopes,
+    On the letters of a blocking $BA=I$ telescopes,
     \begin{tnmath}
         \[ \tn{ A & \mathcal U & B & A & \mathcal U & B & A & \mathcal U & B } = \tn{ A & \mathcal U & \mathcal U & \mathcal U & B }; \]
     \end{tnmath}
-    the trace is cyclic; the double layer is conjugated by $\bar A\otimes A$, which carries
-    the boundary vectors along; the ranks agree by Lemma~\ref{thm:mpu_virtual_sandwich_source_ranks}.
+    $\bar A\otimes A$ conjugates the double layer and carries the boundary vectors along, and the ranks agree by
+    Lemma~\ref{thm:mpu_virtual_sandwich_source_ranks}.
 \end{proof}
 
 \begin{lemma}[Source factors under a unitary virtual conjugation]
@@ -3248,26 +3039,12 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_virtual_sandwich_source_cuts,thm:mpu_virtual_sandwich_source_ranks,thm:mpu_source_factorizations,thm:mpu_source_factor_normalizations,thm:mpu_source_factor_right_inverses,ThmFund1,cor:mpug_normalized_source_decomposition_gauges}
-    The two cut identities of
-    Lemma~\ref{thm:mpu_virtual_sandwich_source_cuts}, applied to the
-    factorizations of Lemma~\ref{thm:mpu_source_factorizations},
-    give transformed factorizations with the four exterior matrices
-    displayed in the statement. The right exterior matrices are unitary, so
-    the transformed right factors retain the right inverses of
-    Lemma~\ref{thm:mpu_source_factor_right_inverses}. The left exterior
-    matrix of the second cut is unitary, so its transformed left factor
-    remains an isometry. The contraction defining $u$ is unchanged: its
-    interior virtual product is $z^\dagger z=I_D$. Rank preservation,
-    Lemma~\ref{thm:mpu_virtual_sandwich_source_ranks}, identifies the
-    transformed factors with the selected source-rank spaces. Simplicity and
-    the source-gate equivalence of Theorem~\ref{ThmFund1} give unitarity of
-    both $u$ contractions. The factors have left inverses from their
-    weighted first-cut and ordinary second-cut normalizations in
-    Lemma~\ref{thm:mpu_source_factor_normalizations}. The normalized
-    source-decomposition comparison of
-    Corollary~\ref{cor:mpug_normalized_source_decomposition_gauges} now
-    gives the two unitary changes $W_1,W_2$ and the four displayed
-    equalities.
+    By Lemma~\ref{thm:mpu_virtual_sandwich_source_cuts} the factorizations of
+    Lemma~\ref{thm:mpu_source_factorizations} for $\mathcal U$ give ones for $\mathcal V$ with the exterior matrices of the
+    statement. As $z$ is unitary, they keep the right inverses (Lemma~\ref{thm:mpu_source_factor_right_inverses}),
+    $X_2^\dagger X_2=\Id$, the ranks (Lemma~\ref{thm:mpu_virtual_sandwich_source_ranks}) and $u$, which is unitary
+    (Theorem~\ref{ThmFund1}). The left factors have left inverses (Lemma~\ref{thm:mpu_source_factor_normalizations}), so
+    Corollary~\ref{cor:mpug_normalized_source_decomposition_gauges} gives $W_1$, $W_2$.
 \end{proof}
 
 \begin{remark}
@@ -3399,20 +3176,14 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 \end{lemma}
 
 \begin{proof}\leanok
-    Set $R=\mathcal E(I)=\sum_aA_aA_a^\dagger\succeq0$. Every output of
-    $\mathcal E$ is a multiple of the matrix whose vectorization is $\rho$, and
-    $R\neq0$: otherwise every $A_a$ vanishes, contrary to $(\Phi|\rho)=1$.
-    Hence $\operatorname{tr}R>0$ and
-    $\mathcal E(X)=\operatorname{tr}\mathcal E(X)\,(\operatorname{tr}R)^{-1}R$.
-    Since $\operatorname{tr}\mathcal E(X)=\operatorname{tr}\bigl(
-        (\sum_aA_a^\dagger A_a)X\bigr)$, the matrix
-    $L=(\operatorname{tr}R)^{-1}\sum_aA_a^\dagger A_a\succeq0$ works.
+    Let $R=\mathcal E(I)=\sum_aA_aA_a^\dagger\succeq0$. All outputs of $\mathcal E$ are multiples of one matrix, and
+    $R\neq0$, since $A_a=0$ for all $a$ contradicts $(\Phi|\rho)=1$. So
+    $\mathcal E(X)=\operatorname{tr}\mathcal E(X)\,(\operatorname{tr}R)^{-1}R=\operatorname{tr}(LX)R$ with
+    $L=(\operatorname{tr}R)^{-1}\sum_aA_a^\dagger A_a\succeq0$.
 
-    For the absorptions, $L(I-P)=0$ gives
-    $\sum_a\bigl(A_a(I-P)\bigr)\bigl(A_a(I-P)\bigr)^\dagger
-        =\mathcal E(I-P)=0$, so $A_a(I-P)=0$. Similarly $(I-Q)R=0$ gives
-    $\sum_a\bigl((I-Q)A_a\bigr)\bigl((I-Q)A_a\bigr)^\dagger
-        =(I-Q)\mathcal E(I)(I-Q)=0$, so $(I-Q)A_a=0$.
+    As $L(I-P)=0$,
+    $\sum_a\bigl(A_a(I-P)\bigr)\bigl(A_a(I-P)\bigr)^\dagger=\mathcal E(I-P)=0$, so $A_a(I-P)=0$. Similarly
+    $(I-Q)\mathcal E(I)(I-Q)=0$ gives $(I-Q)A_a=0$.
 \end{proof}
 
 \begin{lemma}[Simultaneous congruence of two positive definite matrices]
@@ -3450,35 +3221,22 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{lem:mpu_rank_one_transfer_trace_pair,lem:mpu_posdef_congruence_diagonal,thm:mpu_reduced_representative,thm:mpu_reduced_to_hat_source_ranks,thm:reduced_projection_invertible_factor,lem:mpu_rectangular_reduction_source_ranks,thm:mpu_canonical_form_ii_stabilization_converse}
-    Let $P,Q$ be the support projections of $L,R$ and let $\widetilde P$ be
-    their reduced projection. By
-    Lemma~\ref{lem:mpu_rank_one_transfer_trace_pair}, the letters satisfy
-    $W^{ij}P=W^{ij}=QW^{ij}$. Choose an isometry $J$ with
-    $JJ^\dagger=\widetilde P$. By
-    Lemma~\ref{thm:mpu_reduced_representative}, $J^\dagger LJ$ and
-    $J^\dagger RJ$ are positive definite; let $S$ be the congruence of
-    Lemma~\ref{lem:mpu_posdef_congruence_diagonal} and put
-    $\Lambda=S(J^\dagger RJ)S^\dagger$. Define
+    Let $\widetilde P=JJ^\dagger$, $J$ isometric, be the reduced projection of the support projections $P,Q$ of $L,R$. Then
+    $W^{ij}P=W^{ij}=QW^{ij}$ (Lemma~\ref{lem:mpu_rank_one_transfer_trace_pair}) and $J^\dagger LJ,J^\dagger RJ>0$
+    (Lemma~\ref{thm:mpu_reduced_representative}). With $S$ of Lemma~\ref{lem:mpu_posdef_congruence_diagonal} put
+    $\Lambda=S(J^\dagger RJ)S^\dagger$ and
     \begin{tnmath}
         \[ B^{ij} = \tn{ S & J^\dagger & \mathcal W : up=i, down=j & J & S^{-1} }. \]
     \end{tnmath}
     Between two letters stands
     \begin{tnmath}
-        \[ \tn{ J & S^{-1} & S & J^\dagger } = \tn{ J & J^\dagger } = \tn{ \widetilde P }. \]
+        \[ \tn{ J & S^{-1} & S & J^\dagger } = \tn{ J & J^\dagger } = \tn{ \widetilde P } \]
     \end{tnmath}
-    Since the letters of
-    $\widetilde W=\widetilde PW\widetilde P$ absorb $\widetilde P$ on the
-    right, nonempty words of $\mathcal B$ are compressions of words of
-    $\widetilde{\mathcal W}$ with the same trace, so $\mathcal B$ and
-    $\mathcal W$ generate the same periodic operators. The tensors
-    $\mathcal B$ and $\widetilde{\mathcal W}$ are rectangular compressions of
-    each other, so they have the same source ranks, and
-    Lemma~\ref{thm:mpu_reduced_to_hat_source_ranks} identifies these with the
-    ranks of $L\mathcal WR$. Finally
-    $(S^{-1})^\dagger J^\dagger LJS^{-1}=I$, so the normalized transfer map of
-    $\mathcal B$ is $X\mapsto\operatorname{tr}(X)\Lambda$ with $\Lambda$
-    positive definite and diagonal. Lemma~\ref{thm:mpu_canonical_form_ii_stabilization_converse}
-    puts $\mathcal B$ in canonical form II.
+    absorbed by $\widetilde W=\widetilde PW\widetilde P$, so the periodic operators are those of $\mathcal W$. As $\mathcal
+    B$ and $\widetilde{\mathcal W}$ compress into each other, their source ranks are those of $L\mathcal WR$
+    (Lemma~\ref{thm:mpu_reduced_to_hat_source_ranks}). By $(S^{-1})^\dagger J^\dagger LJS^{-1}=I$ the transfer map
+    is $X\mapsto\operatorname{tr}(X)\Lambda$, $\Lambda>0$ diagonal; apply
+    Lemma~\ref{thm:mpu_canonical_form_ii_stabilization_converse}.
 \end{proof}
 
 \begin{lemma}[Blocked transfer matrices of an MPU are rank one]
@@ -3496,13 +3254,9 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_blocked_double_layer_diagonal,thm:mpu_normalized_transfer_stabilization}
-    Write $E_{\mathcal W}$ for the normalized transfer matrix of
-    $\mathcal W$. The normalized transfer matrix of the block is the
-    normalized physical diagonal of its double layer, so
-    Lemma~\ref{thm:mpu_blocked_double_layer_diagonal} gives
-    $E_{\mathcal W_k}=E_{\mathcal W}^k$. For $D>1$ every power of exponent at least $D^2-1$ equals the
-    stabilized rank-one projector. For $D=1$ the normalized transfer matrix is
-    the identity of a one-dimensional space.
+    By Lemma~\ref{thm:mpu_blocked_double_layer_diagonal} the normalized physical diagonal of the double layer gives
+    $E_{\mathcal W_k}=E_{\mathcal W}^k$. For $D>1$ all powers from $D^2-1$ on equal the stabilized rank-one projector;
+    for $D=1$, $E_{\mathcal W}=1$.
 \end{proof}
 
 \begin{lemma}[Canonical source ranks from the factor-free sandwich]
@@ -3527,18 +3281,11 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_reduced_cfii_representative,thm:mpu_cfii_equal_periodic_virtual_unitary,thm:mpu_bounded_simple_blocking,prop:mpu_admissible_index_well_defined,lem:mpu_blocked_transfer_rank_one,lem:mpu_rank_one_transfer_trace_pair,lem:mpu_rank_one_transfer_canonical_form,thm:mpu_cfii_index_periodic_comparison,thm:mpu_canonical_form_ii_positive_blocking,thm:mpu_factor_free_sandwich_continuous}
-    Canonical-form-II tensors generating the same MPU are related by a unitary
-    virtual gauge, so $D'$ equals the bond dimension of the reduced
-    representative, which is at most $D$. Hence $D'^2\leq k$ and
-    $\mathcal U_k$ is simple. By Lemmas~\ref{lem:mpu_blocked_transfer_rank_one}
-    and~\ref{lem:mpu_rank_one_transfer_trace_pair}, the normalized transfer map
-    of $\mathcal W_k$ is $X\mapsto\operatorname{tr}(LX)R$ with $L,R\succeq0$,
-    and $\widehat{\mathcal W}_{k,\mathrm{ff}}=L\mathcal W_kR$.
-    Lemma~\ref{lem:mpu_rank_one_transfer_canonical_form} gives a
-    canonical-form-II tensor $\mathcal B$ with the ranks of $L\mathcal W_kR$
-    and the periodic operators of $\mathcal W_k$, which are those of
-    $\mathcal U_k$. Canonical-form-II tensors with equal periodic operators
-    have equal source ranks.
+    A unitary gauge relates $\mathcal U$ to the reduced representative, so $D'\le D$, $D'^2\leq k$ and $\mathcal U_k$ is
+    simple. By Lemmas~\ref{lem:mpu_blocked_transfer_rank_one} and~\ref{lem:mpu_rank_one_transfer_trace_pair}
+    $\mathcal W_k$ has the normalized transfer map $X\mapsto\operatorname{tr}(LX)R$, $L,R\succeq0$, and
+    $\widehat{\mathcal W}_{k,\mathrm{ff}}=L\mathcal W_kR$. Lemma~\ref{lem:mpu_rank_one_transfer_canonical_form} gives a
+    canonical-form-II tensor with these ranks and the periodic operators of $\mathcal U_k$, hence with its source ranks.
 \end{proof}
 
 \begin{lemma}[Source ranks along a path with fixed rank product]
@@ -3557,9 +3304,8 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_rank_lower_semicontinuous,thm:mpu_fixed_product_preconnected}
-    The source cuts are coordinate rearrangements of the tensor, so they vary
-    continuously and their ranks are lower semicontinuous. The fixed positive
-    product makes both ranks constant on the connected interval.
+    The source cuts rearrange coordinates, so the ranks are lower semicontinuous; with a fixed positive product they are
+    constant on an interval.
 \end{proof}
 
 \begin{lemma}[Common simple blocking along a continuous MPU path]
@@ -3582,9 +3328,7 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_bounded_simple_blocking,thm:mpu_all_later_simple_blockings}
-    Every tensor is simple after blocking any $k\geq D^2$ sites, in
-    particular after blocking $D^4\geq D^2$ sites.
-    Every entry of the blocked tensor is a polynomial in the entries of the original tensor, hence continuous.
+    Blocks of at least $D^2$ sites are simple, and $D^4\geq D^2$. Their entries are polynomials in the original ones.
 \end{proof}
 
 \begin{lemma}[Constancy of the source ranks]
@@ -3607,16 +3351,10 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{lem:mpu_canonical_ranks_factor_free,lem:mpu_path_fixed_product_source_ranks,thm:mpu_factor_free_sandwich_continuous,thm:mpu_canonical_form_similar_cfii,thm:mpu_reduced_cfii_representative}
-    A tensor in canonical form is similar to one in canonical form II, and
-    blocking commutes with this similarity without changing the source ranks,
-    so it suffices to take $\mathcal U(x)$ in canonical form II. Fix
-    $k\geq D^2$. By Lemma~\ref{lem:mpu_canonical_ranks_factor_free}, the source
-    ranks of $\mathcal U(x)_k$ are those of the factor-free sandwich of
-    $\mathcal W(x)_k$, which is a continuous function of $x$. Applying the same
-    lemma to a reduced representative shows that the product of these ranks is
-    $d^{2k}$ at every point. Lemma~\ref{lem:mpu_path_fixed_product_source_ranks}
-    makes both ranks constant. The blocking length $D^4$ satisfies
-    $D^4\geq D^2$.
+    Up to a similarity, which commutes with blocking and keeps the source ranks, $\mathcal U(x)$ is in canonical form II.
+    For $k\geq D^2$, Lemma~\ref{lem:mpu_canonical_ranks_factor_free} gives $\mathcal U(x)_k$ the rank product $d^{2k}$ and
+    the ranks of the factor-free sandwich of $\mathcal W(x)_k$, continuous in $x$. They are constant by
+    Lemma~\ref{lem:mpu_path_fixed_product_source_ranks}.
 \end{proof}
 
 \begin{lemma}[Index along an arbitrary continuous path]
@@ -3631,10 +3369,7 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{prop:continuity-index,thm:mpu_reduced_representative_index_invariance,prop:mpu_admissible_index_well_defined,thm:mpu_reduced_cfii_representative}
-    The index of $\mathcal W(x)$ is the index of a reduced canonical-form-II
-    representative $\mathcal U(x)$, computed from the source ranks of its
-    simple block of $D^2$ sites as
-    $\tfrac12(\log_2r-\log_2\ell)$. These ranks are constant by
+    The index is $\tfrac12(\log_2r-\log_2\ell)$ for the simple block of $D^2$ sites of a reduced representative; use
     Lemma~\ref{prop:continuity-index}.
 \end{proof}
 
@@ -3665,22 +3400,16 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{def:mpu_right_rank,def:mpu_left_rank,def:mpu_weighted_source_factors}
-    Write the compact singular value decomposition of the first source cut of
-    $B$ as $M_1(B)=V^\dagger(DU)$ through $\mathbb C^{r[B]}$. Let $F$ be the upper row and $G$ the lower row of
+    Let $M_1(B)=V^\dagger(DU)$ be the compact singular value decomposition, and $F$ the upper and $G$ the lower row of
     \begin{tnmath}
         \[ M_1(T)_{((i_L,i_M,i_R),b),(a,(j_L,j_M,j_R))}
             = \tn{ | : up=i_L & V^\dagger : outputright, blue, up=i_M, down[blue, heavy] & A_R : mpo, gray, up=i_R, right=b \\
                 A_L : mpo, gray, left=a, down=j_L & DU : outputleft, blue, up[blue, heavy], down=j_M & | : down=j_R }. \]
     \end{tnmath}
-    The lines between the rows carry the output of $A_L$, the index of $\mathbb C^{r[B]}$ and the input of~$A_R$. This
-    yields $M_1(T)=FG$ through the intermediate space
-    $(\alpha_L\times\alpha_R)\times\{1,\ldots,r[B]\}$, whence
-    $r[T]\leq |\alpha_L|\,|\alpha_R|\,r[B]$. Taking the physical adjoint
-    reverses physical pairs and conjugates entries without reversing virtual
-    matrix multiplication, giving $T^\sharp=\operatorname{concat}_3(A_L^\sharp,
-        B^\sharp,A_R^\sharp)$, so the right-rank bound applied to $T^\sharp$
-    gives $\ell[T]=r[T^\sharp]\leq |\alpha_L|\,|\alpha_R|\,r[B^\sharp]
-        =|\alpha_L|\,|\alpha_R|\,\ell[B]$.
+    The lines between the rows carry the output of $A_L$, the index of $\mathbb C^{r[B]}$ and the input of~$A_R$, so
+    $M_1(T)=FG$ has rank at most $|\alpha_L|\,|\alpha_R|\,r[B]$. As
+    $T^\sharp=\operatorname{concat}_3(A_L^\sharp,B^\sharp,A_R^\sharp)$,
+    $\ell[T]=r[T^\sharp]\leq |\alpha_L|\,|\alpha_R|\,r[B^\sharp]=|\alpha_L|\,|\alpha_R|\,\ell[B]$.
 \end{proof}
 
 \begin{theorem}[Raw blocked source-rank stabilization]
@@ -3706,15 +3435,10 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{lem:mpu_concat3_source_rank_bounds,lem:mpu_blocked_transfer_rank_one,lem:mpu_rank_one_transfer_trace_pair,lem:mpu_canonical_ranks_factor_free,thm:mpu_matrix_reduced_projection,thm:mpu_reduced_to_hat_source_ranks,thm:reduced_projection_invertible_factor,thm:mpu_source_cut_rank_blocking_saturation,lem:mpu_rectangular_reduction_source_ranks}
-    Set $m=D^2$ and $k_M=k-2m\geq m$. By
-    Lemmas~\ref{lem:mpu_blocked_transfer_rank_one}
-    and~\ref{lem:mpu_rank_one_transfer_trace_pair}, all blocks of $\mathcal U$
-    of length at least $m$ share the same rank-one normalized transfer map
-    $X\mapsto\operatorname{tr}(LX)R$ with $L,R\succeq0$. Let $P$ and $Q$ be
-    the support projections of $L$ and $R$, and let
-    $T=\widetilde P(P,Q)$ be their reduced projection, satisfying $TQ=PQ$.
-    Every letter of $\mathcal U_m$ and $\mathcal U_{k_M}$ absorbs $P$ on the
-    right and $Q$ on the left. With $k=m+k_M+m$,
+    Let $m=D^2$ and $k_M=k-2m\geq m$. By Lemmas~\ref{lem:mpu_blocked_transfer_rank_one}
+    and~\ref{lem:mpu_rank_one_transfer_trace_pair}, all blocks of length at least $m$ have one normalized transfer map
+    $X\mapsto\operatorname{tr}(LX)R$ with $L,R\succeq0$. With the support projections $P,Q$ and the reduced projection $T$,
+    $TQ=PQ$,
     \begin{tnmath}
         \begin{align*}
             \tn[physical[heavy]]{ \mathcal U_m & \mathcal U_{k_M} & \mathcal U_m }
@@ -3722,22 +3446,16 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
              & = \tn[physical[heavy]]{ \mathcal U_m & T & \mathcal U_{k_M} & T & \mathcal U_m }.
         \end{align*}
     \end{tnmath}
-    By Lemma~\ref{lem:mpu_concat3_source_rank_bounds},
-    Lemma~\ref{thm:mpu_reduced_to_hat_source_ranks},
-    Lemma~\ref{lem:mpu_canonical_ranks_factor_free}, and the exact blocking
-    growth of $\mathcal V$ from $k_M$ to $k=k_M+2m$,
+    By Lemmas~\ref{lem:mpu_concat3_source_rank_bounds}, \ref{thm:mpu_reduced_to_hat_source_ranks},
+    \ref{lem:mpu_canonical_ranks_factor_free} and the exact blocking growth of $\mathcal V$,
     \begin{align*}
         r[\mathcal U_k]
          & \leq d^{2m}r[T\mathcal U_{k_M}T]
-        =d^{2m}r[\mathcal V_{k_M}]=r[\mathcal V_k],
+        =d^{2m}r[\mathcal V_{k_M}]=r[\mathcal V_k].
     \end{align*}
-    and identically $\ell[\mathcal U_k]\leq\ell[\mathcal V_k]$. Conversely,
-    Lemma~\ref{lem:mpu_canonical_ranks_factor_free} and
-    Lemma~\ref{lem:mpu_rectangular_reduction_source_ranks} give
-    $r[\mathcal V_k]=r[L\mathcal U_k R]\leq r[\mathcal U_k]$ and
-    $\ell[\mathcal V_k]=\ell[L\mathcal U_k R]\leq\ell[\mathcal U_k]$.
-    For $k=D^4$, if $D\geq2$ then $3D^2\leq D^4$; if $D=1$ then $\mathcal V$
-    also has bond dimension $1$ and $V^{(1)}=U^{(1)}$ implies $\mathcal V=\mathcal U$.
+    Conversely, $r[\mathcal V_k]=r[L\mathcal U_k R]\leq r[\mathcal U_k]$ by
+    Lemmas~\ref{lem:mpu_canonical_ranks_factor_free} and~\ref{lem:mpu_rectangular_reduction_source_ranks}; $\ell$ is
+    identical. If $D\geq2$, $3D^2\leq D^4$; if $D=1$, $V^{(1)}=U^{(1)}$ gives $\mathcal V=\mathcal U$.
 \end{proof}
 
 \begin{corollary}[Unconditional raw blocked rank product and index formula]
@@ -3758,12 +3476,8 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_raw_blocked_source_rank_stabilization,thm:mpu_reduced_cfii_representative,lem:mpu_canonical_ranks_factor_free,thm:mpu_reduced_representative_index_invariance,prop:mpu_admissible_index_well_defined}
-    Choose a reduced canonical-form-II representative $\mathcal V$ of
-    $\mathcal U$. Theorem~\ref{thm:mpu_raw_blocked_source_rank_stabilization}
-    identifies $r[\mathcal U_k]$ and $\ell[\mathcal U_k]$ with
-    $r[\mathcal V_k]$ and $\ell[\mathcal V_k]$, from which both identities
-    follow via Lemma~\ref{lem:mpu_canonical_ranks_factor_free} and the
-    logarithmic formula for the simple block $\mathcal V_k$.
+    By Theorem~\ref{thm:mpu_raw_blocked_source_rank_stabilization} the ranks are those of $\mathcal V_k$ for a reduced
+    representative $\mathcal V$; use Lemma~\ref{lem:mpu_canonical_ranks_factor_free} and the logarithmic formula.
 \end{proof}
 
 \begin{corollary}[Raw blocked source-rank constancy along continuous paths]
@@ -3806,17 +3520,10 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_raw_blocked_source_rank_stabilization,cor:mpu_raw_blocked_index,lem:mpu_index_composition,thm:mpu_specified_source_index_identities}
-    The composition $\mathcal U_1\cdot\mathcal U_2$ is an MPU of bond dimension
-    $D_1D_2$, so Theorem~\ref{thm:mpu_raw_blocked_source_rank_stabilization}
-    identifies its raw $k$-site source ranks with those of $\mathcal V_k$.
-    Since $k\geq 3D_1^2,3D_2^2$, Corollary~\ref{cor:mpu_raw_blocked_index}
-    writes the indices of $\mathcal U_1$, $\mathcal U_2$, and
-    $\mathcal U_1\cdot\mathcal U_2$ as $\log_2(r_k/d^k)$. Composition
-    additivity (Lemma~\ref{lem:mpu_index_composition}) and injectivity of
-    $\log_2$ on $(0,\infty)$ give
-    $d^k r[(\mathcal U_1\cdot\mathcal U_2)_k]=r[(\mathcal U_1)_k]r[(\mathcal U_2)_k]$,
-    and multiplying by $d^k\ell[(\mathcal U_1\cdot\mathcal U_2)_k]$ using
-    $r_k\ell_k=d^{2k}$ yields the left-rank identity.
+    Apply Theorem~\ref{thm:mpu_raw_blocked_source_rank_stabilization} to $\mathcal U_1\cdot\mathcal U_2$, of bond dimension
+    $D_1D_2$. As $k\geq 3D_1^2,3D_2^2$, Corollary~\ref{cor:mpu_raw_blocked_index} writes the three indices as
+    $\log_2(r_k/d^k)$, so Lemma~\ref{lem:mpu_index_composition} gives the first identity, and $r_k\ell_k=d^{2k}$ the
+    second.
 \end{proof}
 
 \begin{lemma}[Wrong index from unblocked raw source ranks]
@@ -3833,17 +3540,11 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_reduced_representative_index_invariance,thm:mpu_canonical_form_ii_stabilization_converse}
-    Border the bond-$2$ qubit right shift $S^{(i,j)}=E_{i,j}$ by setting
-    $U^{(i,j)}=E_{i,j}+\delta_{i,1}\delta_{j,0}E_{0,2}$ for $i,j\in\{0,1\}$.
-    Row $2$ of every $U^{(i,j)}$ vanishes, so the bordering entry does not
-    contribute to a periodic trace, and the periodic operators and the index
-    are those of $S$. Moreover $M_1(U)$ is supported on the four columns
-    $(a,j)\in\{0,1\}^2$ and restricts to $I_4$ on rows $(i,b)\in\{0,1\}^2$, so
-    $r[U]=4$; and
-    $M_2(U)_{(a,i),(j,b)}=\delta_{a,i}\delta_{b,j}
-        +\delta_{a,0}\delta_{i,1}\delta_{j,0}\delta_{b,2}$
-    is a sum of two outer products and restricts to $I_2$ on rows
-    $\{(0,0),(0,1)\}$ and columns $\{(0,0),(0,2)\}$, so $\ell[U]=2$.
+    Border the right shift $S^{(i,j)}=E_{i,j}$ to $U^{(i,j)}=E_{i,j}+\delta_{i,1}\delta_{j,0}E_{0,2}$, $i,j\in\{0,1\}$. Row
+    $2$ of every letter vanishes, so periodic operators and index are those of $S$. $M_1(U)$ is supported on the
+    columns $(a,j)\in\{0,1\}^2$ and is $I_4$ on the rows $(i,b)\in\{0,1\}^2$, so $r[U]=4$. And
+    $M_2(U)_{(a,i),(j,b)}=\delta_{a,i}\delta_{b,j}+\delta_{a,0}\delta_{i,1}\delta_{j,0}\delta_{b,2}$ has rank at most two and
+    is $I_2$ on rows $\{(0,0),(0,1)\}$ and columns $\{(0,0),(0,2)\}$, so $\ell[U]=2$.
 \end{proof}
 
 \begin{lemma}[Arbitrary-length nilpotent transient obstruction]
@@ -3863,14 +3564,10 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_identity_index}
-    Place the bond-$1$ qubit identity on virtual coordinate $0$ and an
-    $m\times m$ nilpotent Jordan shift $J_m$ on virtual coordinates
-    $\{1,\ldots,m\}$ at the single physical letter $(0,0)$. For every
-    $k\geq1$, the $k$-site block equals $\delta_{\sigma,\tau}E_{0,0}
-        +\delta_{\sigma,0}\delta_{\tau,0}J_m^k$, whose periodic trace is
-    $\delta_{\sigma,\tau}$ because $J_m^k$ is strictly upper triangular. Both
-    source cuts of $\mathcal U_k$ are partial permutation matrices with exactly
-    $2^k+(m-k)$ nonzero ones, whereas those of $\mathcal V_k$ have rank $2^k$.
+    Put the bond-one identity on coordinate $0$ and, at the letter $(0,0)$ only, a nilpotent $m\times m$ Jordan shift $J_m$
+    on $\{1,\ldots,m\}$. The $k$-site block $\delta_{\sigma,\tau}E_{0,0}+\delta_{\sigma,0}\delta_{\tau,0}J_m^k$ has trace
+    $\delta_{\sigma,\tau}$, and its source cuts are partial permutation matrices with $2^k+(m-k)$ ones; those of
+    $\mathcal V_k$ have rank $2^k$.
 \end{proof}
 
 \begin{definition}[Two-sided weighted source factors and gates]
@@ -3995,26 +3692,15 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_virtual_sandwich_source_cuts,lem:mpu_raw_cut_two_letter_contraction,thm:mpu_source_factors_change_of_svd}
-    By Lemma~\ref{thm:mpu_virtual_sandwich_source_cuts},
-    $M_1(L\mathcal U R)=(I_d\otimes R^{\mathsf T})V_1^\dagger D_1
-        U_1(L^{\mathsf T}\otimes I_d)$, so equality of ranks forces
-    $(I_d\otimes R^{\mathsf T})V_1^\dagger$ to have full column rank $r$. For
-    any $x\in\mathbb C^r$, $x^\dagger G_1 x=0$ implies
-    $(I_d\otimes R^{\mathsf T})V_1^\dagger x=0$ by positive semidefiniteness of
-    $I_d\otimes R^{\mathsf T}$, hence $x=0$; the argument for $G_2$ is
-    identical. The first open-chain factorization follows from
-    Lemma~\ref{lem:mpu_raw_cut_two_letter_contraction} and the second by
-    contracting $M_1(\mathcal U)=X_1Y_1$ and $M_2(\mathcal U)=X_2Y_2$ in the
-    opposite order; when $d>0$, $D>0$, and both gates are unitary, these
-    identities directly verify the two-site standard-form axioms. When
-    $L=I_D$ and $R^{\mathsf T}=R>0$, one has $G_2=V_2V_2^\dagger=I_\ell$ (so
-    $G_2^{\pm 1/2}=I_\ell$) while $R^{\mathsf T}=R$ identifies $G_1$ with the
-    one-sided Gram matrix $V_1(I_d\otimes R)V_1^\dagger$, recovering the
-    one-sided construction. Under $(L,R)\mapsto(c^{-1}L,cR)$ ($c>0$), the
-    factors $c^{\pm 1/2}$ cancel pairwise in both gate contractions. By
-    Lemma~\ref{thm:mpu_source_factors_change_of_svd}, any two compact SVDs of a
-    cut differ by a unitary on the rank space, which conjugates $G_i^{\pm 1/2}$
-    by the same unitary.
+    By Lemma~\ref{thm:mpu_virtual_sandwich_source_cuts}, $M_1(L\mathcal U R)=(I_d\otimes R^{\mathsf T})V_1^\dagger D_1
+    U_1(L^{\mathsf T}\otimes I_d)$. So for equal ranks $(I_d\otimes R^{\mathsf T})V_1^\dagger$ is injective, and
+    $x^\dagger G_1x=0$ forces $x=0$; $G_2$ is identical.
+
+    The first factorization is Lemma~\ref{lem:mpu_raw_cut_two_letter_contraction}, the second contracts
+    $M_1(\mathcal U)=X_1Y_1$ and $M_2(\mathcal U)=X_2Y_2$ in the opposite order; with unitary gates they are the
+    standard-form axioms. For $L=I_D$, $R^{\mathsf T}=R>0$, $G_2=I_\ell$ and $G_1=V_1(I_d\otimes R)V_1^\dagger$ is one-sided.
+    The factors $c^{\pm 1/2}$ cancel in both gates. Compact SVDs of a cut differ by a unitary on the rank space
+    (Lemma~\ref{thm:mpu_source_factors_change_of_svd}), which conjugates $G_i^{\pm 1/2}$.
 \end{proof}
 
 \begin{lemma}[Stabilized trace pair, compressed Gram positivity, and reduced canonical-form-II extraction]
@@ -4063,41 +3749,25 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{lem:mpu_blocked_transfer_rank_one,lem:mpu_rank_one_transfer_trace_pair,thm:mpu_reduced_cfii_representative,thm:mpu_raw_blocked_source_rank_stabilization,lem:mpu_canonical_ranks_factor_free,lem:mpu_two_sided_source_factor_properties,thm:mpu_matrix_reduced_projection,thm:mpu_reduced_representative,lem:mpu_posdef_congruence_diagonal,lem:mpu_rank_one_transfer_canonical_form,thm:mpu_canonical_form_ii_stabilization_converse,thm:reduced_projection_invertible_factor,lem:mpu_rectangular_reduction_source_ranks,thm:mpu_reduced_to_hat_source_ranks,thm:mpu_cfii_index_periodic_comparison,thm:mpu_canonical_form_ii_positive_blocking,ThmFund1}
-    Clause~(1) combines Lemma~\ref{lem:mpu_blocked_transfer_rank_one} and
-    Lemma~\ref{lem:mpu_rank_one_transfer_trace_pair}. Clause~(2) combines
-    Lemma~\ref{thm:mpu_reduced_cfii_representative},
-    Theorem~\ref{thm:mpu_raw_blocked_source_rank_stabilization},
-    Lemma~\ref{lem:mpu_canonical_ranks_factor_free}, and
-    Lemma~\ref{lem:mpu_two_sided_source_factor_properties}. For Clause~(3),
-    Lemma~\ref{lem:mpu_rank_one_transfer_trace_pair} gives letterwise support
-    absorption $\mathcal U_k P=\mathcal U_k$ and $Q\mathcal U_k=\mathcal U_k$.
-    Choose an isometry $J\in M_{D\times m}(\mathbb C)$ ($J^\dagger J=I_m$) with
-    $JJ^\dagger=T$. By Lemma~\ref{thm:mpu_reduced_representative},
-    $J^\dagger LJ>0$ and $J^\dagger RJ>0$; simultaneous congruence
-    (Lemma~\ref{lem:mpu_posdef_congruence_diagonal}) gives invertible $S$ with
-    $S^\dagger S=J^\dagger LJ$ and positive-definite diagonal
-    $\rho_B=S(J^\dagger RJ)S^\dagger$. Setting $L_f=SJ^\dagger$ and
-    $R_t=JS^{-1}$ yields $R_t L_f=T$, so
-    Lemma~\ref{lem:mpu_rank_one_transfer_canonical_form} and
-    Lemma~\ref{thm:mpu_reduced_representative} give periodic-operator equality
-    $\operatorname{MPO}_N(B)=\operatorname{MPO}_N(\mathcal U_k)$ ($N>0$), and
-    $B$ has normalized transfer map $X\mapsto\operatorname{tr}(X)\rho_B$, hence
-    canonical form II with fixed point $\rho_B$ by
-    Lemma~\ref{thm:mpu_canonical_form_ii_stabilization_converse}. Mutual
-    rectangular compression between $B$ and $T\mathcal U_k T$
-    (Lemma~\ref{lem:mpu_rectangular_reduction_source_ranks}), combined with
-    Lemma~\ref{thm:reduced_projection_invertible_factor} and
-    Lemma~\ref{thm:mpu_reduced_to_hat_source_ranks}, gives
-    $r[B]=r[\mathcal U_k]$ and $\ell[B]=\ell[\mathcal U_k]$. Comparing $B$ with
-    the $k$-site block of a reduced canonical-form-II representative of
-    $\mathcal U$ via Lemma~\ref{thm:mpu_reduced_cfii_representative},
-    Lemma~\ref{thm:mpu_canonical_form_ii_positive_blocking},
-    Lemma~\ref{thm:mpu_cfii_index_periodic_comparison}, and
-    Lemma~\ref{lem:mpu_canonical_ranks_factor_free} yields
-    $r[B]\ell[B]=d^{2k}$, hence simplicity of $B$ by Theorem~\ref{ThmFund1}.
-    Finally, $R_t\rho_B R_t^\dagger=TRT=PRP$,
-    $(L_f Q)^\dagger(L_f Q)=QTLTQ=QLQ$, and $R_t(L_f Q)=TQ=PQ$ by
-    Lemma~\ref{thm:mpu_matrix_reduced_projection}.
+    (1) is Lemmas~\ref{lem:mpu_blocked_transfer_rank_one} and~\ref{lem:mpu_rank_one_transfer_trace_pair}, which also gives
+    the absorptions in~(3); (2) is Theorem~\ref{thm:mpu_raw_blocked_source_rank_stabilization} with
+    Lemmas~\ref{thm:mpu_reduced_cfii_representative}, \ref{lem:mpu_canonical_ranks_factor_free}
+    and~\ref{lem:mpu_two_sided_source_factor_properties}.
+
+    For~(3) let $T=JJ^\dagger$ with $J$ isometric. As $J^\dagger LJ,J^\dagger RJ>0$
+    (Lemma~\ref{thm:mpu_reduced_representative}), Lemma~\ref{lem:mpu_posdef_congruence_diagonal} gives $S$ with
+    $S^\dagger S=J^\dagger LJ$ and diagonal $\rho_B=S(J^\dagger RJ)S^\dagger>0$. Put $L_f=SJ^\dagger$, $R_t=JS^{-1}$. By
+    Lemmas~\ref{lem:mpu_rank_one_transfer_canonical_form} and~\ref{thm:mpu_reduced_representative} $B$ has the periodic
+    operators of $\mathcal U_k$ and the transfer map $X\mapsto\operatorname{tr}(X)\rho_B$, hence canonical form
+    II (Lemma~\ref{thm:mpu_canonical_form_ii_stabilization_converse}), and the source ranks of $T\mathcal U_k T$ and
+    $\mathcal U_k$ (Lemmas~\ref{lem:mpu_rectangular_reduction_source_ranks},
+    \ref{thm:reduced_projection_invertible_factor}, \ref{thm:mpu_reduced_to_hat_source_ranks}).
+
+    Comparison with a reduced representative (Lemmas~\ref{thm:mpu_reduced_cfii_representative},
+    \ref{thm:mpu_canonical_form_ii_positive_blocking}, \ref{thm:mpu_cfii_index_periodic_comparison},
+    \ref{lem:mpu_canonical_ranks_factor_free}) gives $r[B]\ell[B]=d^{2k}$, so $B$ is simple (Theorem~\ref{ThmFund1}).
+    Finally, $R_t\rho_B R_t^\dagger=TRT=PRP$, $(L_f Q)^\dagger(L_f Q)=QTLTQ=QLQ$ and $R_t(L_f Q)=TQ=PQ$
+    (Lemma~\ref{thm:mpu_matrix_reduced_projection}).
 \end{proof}
 
 \begin{theorem}[Unconditional two-sided raw blocked source-factor and gate transport]
@@ -4143,40 +3813,25 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{lem:mpu_raw_blocked_reduced_cfii_and_grams,thm:mpu_virtual_sandwich_source_cuts,lem:mpu_rectangular_reduction_source_ranks,thm:mpu_canonical_form_ii_positive_blocking,lem:mpu_canonical_ranks_factor_free,thm:mpu_bounded_simple_blocking,thm:mpu_cfii_equal_periodic_virtual_unitary,thm:mpu_source_factors_virtual_unitary_gauge,thm:mpu_fundamental_half_factors}
-    Let $P$ be the orthogonal support projection of $L$, and extract the simple
-    canonical-form-II tensor $B=L_f\mathcal U_k R_t$ of
-    Lemma~\ref{lem:mpu_raw_blocked_reduced_cfii_and_grams}. Because
-    $\mathcal U_k P=\mathcal U_k$ and $Q\mathcal U_k=\mathcal U_k$,
-    Lemma~\ref{thm:mpu_virtual_sandwich_source_cuts} implies that the raw
-    factors absorb $P$ and $Q$ on their virtual legs. Since $\rho_B$ is
-    diagonal (hence $\rho_B^{\mathsf T}=\rho_B$), taking the transpose of
-    $PRP=R_t\rho_B R_t^\dagger$ yields
-    $(R_t^{\mathsf T})^\dagger\rho_B R_t^{\mathsf T}=P^{\mathsf T}R^{\mathsf T}P^{\mathsf T}$;
-    together with $QLQ=(L_f Q)^\dagger(L_f Q)$ and
-    Lemma~\ref{lem:mpu_rectangular_reduction_source_ranks}, the compressed raw
-    factors form weighted-isometric factorizations of $M_1(B)$ and $M_2(B)$
-    matching the selected canonical factors of $B$ up to unitaries
-    $W_{1,B},W_{2,B}$. In both gate contractions the intermediate product
-    $R_t(L_f Q)=PQ$ is absorbed by $P$ and $Q$ on the raw factors,
+    Let $P$ be the support projection of $L$ and $B=L_f\mathcal U_k R_t$ the simple tensor of
+    Lemma~\ref{lem:mpu_raw_blocked_reduced_cfii_and_grams}. By $\mathcal U_k P=\mathcal U_k=Q\mathcal U_k$ the raw factors
+    absorb $P$ and $Q$ (Lemma~\ref{thm:mpu_virtual_sandwich_source_cuts}). As
+    $(R_t^{\mathsf T})^\dagger\rho_B R_t^{\mathsf T}=P^{\mathsf T}R^{\mathsf T}P^{\mathsf T}$ and
+    $(L_f Q)^\dagger(L_f Q)=QLQ$, their compressions are weighted-isometric factorizations of $M_1(B)$ and $M_2(B)$
+    (Lemma~\ref{lem:mpu_rectangular_reduction_source_ranks}), equal to the selected ones up to unitaries
+    $W_{1,B},W_{2,B}$. Both gates absorb $R_t(L_f Q)=PQ$,
     \begin{tnmath}
         \begin{align*}
             \tn{ Y_2 & R_t & L_f & Q & Y_1 } &= \tn{ Y_2 & P & Q & Y_1 } = \tn{ Y_2 & Y_1 }, \\
             \tn{ X_1 & R_t & L_f & Q & X_2 } &= \tn{ X_1 & P & Q & X_2 } = \tn{ X_1 & X_2 },
         \end{align*}
     \end{tnmath}
-    identifying
-    the raw gates with those of $B$ up to $W_{2,B}\otimes W_{1,B}$ and
-    $W_{1,B}^\dagger\otimes W_{2,B}^\dagger$. Finally,
-    Lemma~\ref{lem:mpu_canonical_ranks_factor_free} gives $E\le D$, so
-    $\mathcal V_k$ is in canonical form II and simple by
-    Lemma~\ref{thm:mpu_canonical_form_ii_positive_blocking} and
-    Theorem~\ref{thm:mpu_bounded_simple_blocking}; by
-    Lemma~\ref{thm:mpu_cfii_equal_periodic_virtual_unitary}, $\mathcal V_k$ is
-    virtually unitarily equivalent to $B$, and composing with the
-    selected-factor virtual unitary gauge of
-    Lemma~\ref{thm:mpu_source_factors_virtual_unitary_gauge} and the
-    gate-factor contractions of Lemma~\ref{thm:mpu_fundamental_half_factors}
-    transports the relation directly onto $\mathcal V_k$.
+    so they are those of $B$ up to $W_{2,B}\otimes W_{1,B}$ and $W_{1,B}^\dagger\otimes W_{2,B}^\dagger$.
+
+    As $E\le D$ (Lemma~\ref{lem:mpu_canonical_ranks_factor_free}), $\mathcal V_k$ is simple in canonical form II
+    (Lemma~\ref{thm:mpu_canonical_form_ii_positive_blocking}, Theorem~\ref{thm:mpu_bounded_simple_blocking}). So a unitary
+    gauge (Lemma~\ref{thm:mpu_cfii_equal_periodic_virtual_unitary}) carries factors and gates of $B$ to it
+    (Lemmas~\ref{thm:mpu_source_factors_virtual_unitary_gauge}, \ref{thm:mpu_fundamental_half_factors}).
 \end{proof}
 
 \begin{theorem}[Unconditional raw two-site standard form, cross-bond gate transport, and composition transport]
@@ -4229,26 +3884,12 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_raw_blocked_two_sided_source_factor_transport,lem:mpu_two_sided_source_factor_properties,lem:mpu_raw_blocked_reduced_cfii_and_grams,thm:mpu_reduced_cfii_representative,thm:mpu_canonical_form_ii_positive_blocking,thm:mpu_bounded_simple_blocking,ThmFund1,thm:mpu_composition}
-    Let $\mathcal V$ be a reduced canonical-form-II representative of
-    $\mathcal U$ (Lemma~\ref{thm:mpu_reduced_cfii_representative}). Since
-    $\mathcal V_k$ is in canonical form II and simple
-    (Lemma~\ref{thm:mpu_canonical_form_ii_positive_blocking} and
-    Theorem~\ref{thm:mpu_bounded_simple_blocking}), its canonical gates
-    $u(\mathcal V_k)$ and $v(\mathcal V_k)$ are unitary by
-    Theorem~\ref{ThmFund1}, so left/right multiplication by the unitary
-    Kronecker gauges in
-    Theorem~\ref{thm:mpu_raw_blocked_two_sided_source_factor_transport}
-    transfers unitarity directly to $u^{(L,R)}(\mathcal U_k)$ and
-    $v^{(L,R)}(\mathcal U_k)$;
-    Lemma~\ref{lem:mpu_raw_blocked_reduced_cfii_and_grams} and
-    Lemma~\ref{lem:mpu_two_sided_source_factor_properties} then yield the
-    literal two-site standard form. Clause~(2) compares both $\mathcal U_{1,k}$
-    and $\mathcal U_{2,k}$ to a common reduced canonical-form-II representative
-    $\mathcal V_k$ via
-    Theorem~\ref{thm:mpu_raw_blocked_two_sided_source_factor_transport} and
-    composes the two unitary gate gauges. Clause~(3) applies Clause~(1) and
-    Theorem~\ref{thm:mpu_raw_blocked_two_sided_source_factor_transport} to the
-    MPU tensor $\mathcal U_1\cdot\mathcal U_2$ of bond dimension $D_1D_2$
+    For a reduced representative $\mathcal V$ (Lemma~\ref{thm:mpu_reduced_cfii_representative}), $\mathcal V_k$ is simple in
+    canonical form II (Lemma~\ref{thm:mpu_canonical_form_ii_positive_blocking},
+    Theorem~\ref{thm:mpu_bounded_simple_blocking}), so its gates are unitary (Theorem~\ref{ThmFund1}), and by
+    Theorem~\ref{thm:mpu_raw_blocked_two_sided_source_factor_transport} so are the raw ones. The standard form is
+    Lemmas~\ref{lem:mpu_raw_blocked_reduced_cfii_and_grams} and~\ref{lem:mpu_two_sided_source_factor_properties}. For~(2)
+    compare both blocks with a common $\mathcal V_k$; for~(3) apply that theorem and~(1) to $\mathcal U_1\cdot\mathcal U_2$
     (Lemma~\ref{thm:mpu_composition}).
 \end{proof}
 
@@ -4272,15 +3913,10 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_path_index_constant,thm:mpu_representative_index_blocking_adjoint,thm:mpu_physical_ancilla_index,thm:mpu_reduced_representative_index_invariance}
-    Suppose first that $\mathcal U$ and $\mathcal V$ are strictly equivalent,
-    with a path $\mathcal W(p)$ of MPU tensors of bond dimension $D'$ from
-    $\mathcal U_{\uparrow D'}$ to $\mathcal V_{\uparrow D'}$. Adjoining unused
-    bond directions changes no periodic operator of positive length, hence
-    not the index, and the index is constant along the path by Lemma~\ref{thm:mpu_path_index_constant}.
-    In general, $(\mathcal U^{(p_a)})_k$ and $(\mathcal V^{(p_b)})_k$ are
-    strictly equivalent, and attaching an identity ancilla and blocking do not
-    change the index (Lemmas~\ref{thm:mpu_physical_ancilla_index}
-    and~\ref{thm:mpu_representative_index_blocking_adjoint}).
+    Along a strict equivalence, unused bond directions change no periodic operator, hence not the index, which is constant
+    on the path (Lemma~\ref{thm:mpu_path_index_constant}). In general, $(\mathcal U^{(p_a)})_k$ and
+    $(\mathcal V^{(p_b)})_k$ are strictly equivalent, with the original indices by
+    Lemmas~\ref{thm:mpu_physical_ancilla_index} and~\ref{thm:mpu_representative_index_blocking_adjoint}.
 \end{proof}
 
 \begin{lemma}[A blocked tensor and the tensor of its gates]
@@ -4310,14 +3946,10 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_canonical_form_similar_cfii,lem:mpu_gauge_padding_paths,lem:mpu_standard_form_interpolation,prop:mpu_admissible_index_well_defined}
-    Write $W=X^{-1}YX$ with $Y$ in canonical form~II, and join $W_{2m}$ to
-    $Y_{2m}$ by a path of gauges. Since $m\geq D^2$, the block $Y_m$ is
-    simple, and $Y_{2m}$ is its two-site block, in standard form with the
-    gates $u,v$ of $Y_m$. The tensor built from $u,v$ is in standard form with
-    the same gates, and Lemma~\ref{lem:mpu_standard_form_interpolation} joins
-    the two presentations. The ranks of $Y_m$ satisfy $r\ell=c^{2m}$ and give
-    the index of $Y$, which is the index of $W$; see
-    \cite{gap:mpu_index_classification_tensor_to_gates}.
+    Write $W=X^{-1}YX$ with $Y$ in canonical form~II; a path of gauges joins $W_{2m}$ to $Y_{2m}$. As $m\geq D^2$, $Y_m$ is
+    simple, with $r\ell=c^{2m}$ and the index of $W$ \cite{gap:mpu_index_classification_tensor_to_gates}. Its two-site block
+    $Y_{2m}$ and the tensor built from its gates have standard forms with the same gates;
+    Lemma~\ref{lem:mpu_standard_form_interpolation} joins them.
 \end{proof}
 
 \begin{lemma}[Tensors with the same index are equivalent]
@@ -4339,18 +3971,11 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_blocked_tensor_joined_to_gates,lem:mpu_tensor_from_gates_path,thm:mpu_canonical_form_ancilla_blocking,thm:mpu_physical_ancilla_index,thm:mpu_equivalence_index_eq}
-    Let the physical dimensions be $d_a$ and $d_b$, with greatest common divisor
-    $g$, and put $p_a=d_b/g$ and $p_b=d_a/g$. These are coprime and
-    $p_ad_a=p_bd_b$. The tensors $\mathcal U^{(p_a)}$ and $\mathcal V^{(p_b)}$
-    are in canonical form and have the indices of $\mathcal U$ and
-    $\mathcal V$. Apply Lemma~\ref{thm:mpu_blocked_tensor_joined_to_gates} to
-    both at a common $m$. The gates have rank products $r\ell=r'\ell'$ and
-    equal values of $\log_2r-\log_2\ell$, so $r=r'$ and $\ell=\ell'$. By
-    Lemma~\ref{lem:mpu_tensor_from_gates_path}, the two tensors built from the
-    gates are joined, which joins the two blocked tensors with ancilla after
-    adjoining unused bond directions up to a common bond dimension. Their
-    canonical form is Lemma~\ref{thm:mpu_canonical_form_ancilla_blocking}. The
-    converse is Lemma~\ref{thm:mpu_equivalence_index_eq}.
+    Coprime ancillas $p_a=d_b/\gcd(d_a,d_b)$, $p_b=d_a/\gcd(d_a,d_b)$ make the physical dimensions $d_a$, $d_b$ equal and
+    keep canonical form (Lemma~\ref{thm:mpu_canonical_form_ancilla_blocking}) and index. At a common $m$,
+    Lemma~\ref{thm:mpu_blocked_tensor_joined_to_gates} gives gates with $r\ell=r'\ell'$ and $r/\ell=r'/\ell'$, so
+    $r=r'$ and $\ell=\ell'$. Lemma~\ref{lem:mpu_tensor_from_gates_path} joins the tensors built from them, and so, after
+    padding, the blocked ones. The converse is Lemma~\ref{thm:mpu_equivalence_index_eq}.
 \end{proof}
 
 \begin{theorem}[Index Theorem]
@@ -4409,12 +4034,9 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 \end{lemma}
 
 \begin{proof}\leanok
-    The blocked tensor $\mathcal U_{k_0}(p)$ is simple, so it has a simple
-    canonical representative with a standard form whose gate dimensions are
-    its source ranks $\ell(p)$ and $r(p)$. These satisfy
-    $\ell(p)r(p)=d'^2$ and $\operatorname{ind}=\log_2(r(p)/d')$. The index is
-    unchanged by blocking and is constant along the path, so $r(p)$, and hence
-    $\ell(p)$, does not depend on $p$.
+    A simple canonical representative of $\mathcal U_{k_0}(p)$ has a standard form with its source ranks as gate dimensions,
+    $\ell(p)r(p)=d'^2$ and $\operatorname{ind}=\log_2(r(p)/d')$. The index is unchanged by blocking and constant along the
+    path.
 \end{proof}
 
 \begin{corollary}[Continuous choice of standard form]
@@ -4432,19 +4054,13 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{lem:mpu_path_fixed_gate_dims, lem:mpu_standard_form_gates_continuous_mod_local}
-    Take $k_0=D^4$. By Lemma~\ref{lem:mpu_path_fixed_gate_dims} the blocked
-    tensors have standard forms with gates $u(p)$, $v(p)$ of dimensions
-    independent of $p$, and by
-    Lemma~\ref{lem:mpu_standard_form_gates_continuous_mod_local} the first gate
-    is continuous modulo local unitaries. In place of the slice theorem used by
-    the source, Lemma~\cite[``Lifting paths continuous modulo local unitaries'']{QICLean2026Blueprint} gives local unitaries
-    $x(p)$, $y(p)$ with $\hat u(p)=(x(p)\otimes y(p))u(p)$ continuous, and
+    Take $k_0=D^4$. By Lemmas~\ref{lem:mpu_path_fixed_gate_dims} and~\ref{lem:mpu_standard_form_gates_continuous_mod_local}
+    the gates have constant dimensions and $u(p)$ is continuous modulo local unitaries. So some
+    $\hat u(p)=(x(p)\otimes y(p))u(p)$ with unitary $x(p)$, $y(p)$ is continuous
+    \cite[``Lifting paths continuous modulo local unitaries'']{QICLean2026Blueprint}, and
     $\hat v(p)=v(p)(y(p)^\dagger\otimes x(p)^\dagger)$ completes a standard form
-    of the same blocked tensor \cite{gap:mpu_standard_form_path_cross_section}.
-    The entries of $\hat v(p)$ are quotients of entries of its products over the
-    shifted pairs on rings of two and three blocks, which are continuous because
-    the operators on these rings and $\hat u(p)$ are, so $\hat v(p)$ is
-    continuous.
+    \cite{gap:mpu_standard_form_path_cross_section}. Its entries are quotients of entries of its shifted layers on two and
+    three blocks, continuous with the ring operators and $\hat u$.
 \end{proof}
 
 \begin{lemma}[Standard-form gates along a path are continuous modulo local unitaries]
@@ -4470,17 +4086,12 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
     % docs/paper-gaps/mpu_standard_form_path_cross_section.tex, last paragraph.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{SF,thm:mpu_fundamental_gates_supplied}
-    Unitary gates form a compact set. If gates $u(q_n)$ with $q_n\to p$
-    stayed outside $(x\otimes y)u(p)+W$ for all unitaries $x,y$, a subsequence
-    of $(u(q_n),v(q_n))$ would converge to a unitary pair $(u^*,v^*)$. The
-    circuits on rings of two and three blocks depend continuously on the gates,
-    and those of $(u(q_n),v(q_n))$ are periodic operators of the blocked path,
-    which converge to those at $p$. So $(u^*,v^*)$ has the circuits of
-    $(u(p),v(p))$, and the Fundamental Theorem for gate pairs gives
-    $u^*=(x\otimes y)u(p)$, a contradiction for large $n$.
+    Otherwise some $q_n\to p$ have $u(q_n)$ outside $(x\otimes y)u(p)+W$ for all unitaries $x,y$. By compactness we may assume
+    $(u(q_n),v(q_n))\to(u^*,v^*)$, a unitary pair. Its circuits on two and three blocks are limits of periodic operators of
+    the blocked path, hence those of $(u(p),v(p))$, so the Fundamental Theorem for gate pairs gives
+    $u^*=(x\otimes y)u(p)$, a contradiction.
 \end{proof}
 
 \subsection{Simple reduced representatives at the original scale}
@@ -4530,14 +4141,12 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{def:mpu_simple}
-    Let $a,b$ be the simplicity vectors and put $R=|b)(a|$. Since
-    $(a|E^{qq}|b)=1$, we have $RE^{qq}R=R$, and two insertions of $R$ give
+    Let $R=|b)(a|$ for simplicity vectors $a,b$. As $(a|E^{qq}|b)=1$, $RE^{qq}R=R$, so
     \begin{align*}
         E^{ij}E^{qq}E^{kl} & =E^{ij}RE^{qq}RE^{kl}=E^{ij}RE^{kl}=E^{ij}E^{kl}.
     \end{align*}
-    Averaging over $q$ gives the first identity. For the converse, expanding
-    the last copy of $E$ gives $E^{ij}E^2=E^{ij}E$, so induction permits
-    inserting every positive power, in particular $E^J=\rho\Phi$.
+    Average over $q$. Conversely, expanding the last $E$ gives $E^{ij}E^2=E^{ij}E$, so every positive power can be inserted,
+    also $E^J=\rho\Phi$.
 \end{proof}
 
 \begin{lemma}[Doubled open words under a rectangular reduction]
@@ -4558,10 +4167,8 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{lem:mpu_doubled_rectangular_bond_map,lem:mpu_rectangular_reduction_source_ranks,thm:mpu_double_layer_blocking}
-    The open-word identities of length $N$ say that the $N$-site blocks
-    satisfy $V_N^{IJ}=AU_N^{IJ}B$. Apply Lemma~\ref{lem:mpu_doubled_rectangular_bond_map} to these
-    blocks; the double layer of an $N$-site block at the pair of words
-    $(\sigma,\tau)$ is the product $E^{\sigma_1\tau_1}\cdots E^{\sigma_N\tau_N}$.
+    Apply Lemma~\ref{lem:mpu_doubled_rectangular_bond_map} to the $N$-site blocks, $V_N^{IJ}=AU_N^{IJ}B$, whose double layer at
+    $(\sigma,\tau)$ is $E^{\sigma_1\tau_1}\cdots E^{\sigma_N\tau_N}$.
 \end{proof}
 
 \begin{lemma}[Simplicity descends to a canonical reduction]
@@ -4581,10 +4188,8 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{lem:mpu_doubled_open_word_reduction,lem:mpu_normalized_diagonal_insertions,thm:mpu_canonical_form_ii_transfer_stabilization,thm:mpu_all_later_simple_blockings}
-    Write $E_U$ and $E_V$ for the normalized diagonals. The three- and
-    two-letter cases of Lemma~\ref{lem:mpu_doubled_open_word_reduction},
-    averaged over the middle letter, and the insertion identity for $U$
-    give
+    Lemma~\ref{lem:mpu_doubled_open_word_reduction} for three letters, averaged over the middle one, and for two, with the
+    insertion identity for $U$, gives
     \begin{tnmath}
         \begin{align*}
             E_V^{ij}E_VE_V^{kl}
@@ -4593,13 +4198,8 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
             = E_V^{ij}E_V^{kl}.
         \end{align*}
     \end{tnmath}
-    This is the first assertion. If $V$ is in canonical form II, its
-    normalized diagonal has a rank-one power $E_V^J=\rho'\Phi'$ with
-    $J>0$. The converse part of
-    Lemma~\ref{lem:mpu_normalized_diagonal_insertions} then gives
-    $E_V^{ij}E_V^{kl}=E_V^{ij}\rho'\Phi'E_V^{kl}$,
-    which makes the MPU tensor $V$ simple.
-    % This argument does not replace V by a further physical block.
+    In canonical form II $E_V^J=\rho'\Phi'$ for some $J>0$, so by Lemma~\ref{lem:mpu_normalized_diagonal_insertions}
+    $E_V^{ij}E_V^{kl}=E_V^{ij}\rho'\Phi'E_V^{kl}$, which makes the MPU tensor $V$ simple.
 \end{proof}
 
 \begin{lemma}[Simple reduced canonical representative]
@@ -4614,9 +4214,8 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
 
 \begin{proof}\leanok
     \uses{thm:mpu_reduced_cfii_representative,thm:mpu_canonical_representative_reduction,lem:mpu_simple_canonical_reduction}
-    Take the reduced canonical-form-II representative $V$ of $U$. It is normal, so
-    Lemma~\ref{thm:mpu_canonical_representative_reduction} gives a rectangular reduction of all open words of $U$ onto it,
-    and Lemma~\ref{lem:mpu_simple_canonical_reduction} makes $V$ simple.
+    The reduced representative $V$ is normal, so Lemma~\ref{thm:mpu_canonical_representative_reduction} reduces all open words
+    of $U$ to it. Apply Lemma~\ref{lem:mpu_simple_canonical_reduction}.
 \end{proof}
 
 \begin{lemma}[Literal standard form of a reduced simple MPU]

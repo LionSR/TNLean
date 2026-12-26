@@ -51,13 +51,9 @@ direct.
     $\phi_j\in G_n(A^j)$ and $\sum_j\phi_j=0$, then $\phi_j=0$ for every $j$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Write $\phi_j(\sigma)=\tr(A^j_\sigma X_j)$. Then
-    $\sum_j\tr(X_jA^j_w)=0$ on each word $w$ of length $n$, and by the product
-    span $\sum_j\tr(X_jM_j)=0$ for every $(M_1,\ldots,M_r)\in\prod_j\MN{D_j}$.
-    Taking only the $j$-th component nonzero and using nondegeneracy of the
-    trace pairing yields $X_j=0$ and hence $\phi_j=0$.
+\begin{proof}\leanok
+    For $\phi_j(\sigma)=\tr(A^j_\sigma X_j)$ with $\sum_j\phi_j=0$ the product span gives $\sum_j\tr(X_jM_j)=0$ for all
+    $(M_1,\ldots,M_r)\in\prod_j\MN{D_j}$, so $X_j=0$ by nondegeneracy of the trace pairing.
 \end{proof}
 
 \begin{lemma}[Normalization for words]

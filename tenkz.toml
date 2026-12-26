@@ -1,4 +1,4 @@
 [tenkz]
 git = "https://github.com/LionSR/tenkz.git"
-rev = "5caf4af4f57d61278c905f956545f5a2fbdb05b7"
-sha = "5caf4af4f57d61278c905f956545f5a2fbdb05b7"
+rev = "tikz-tensor-networks-v0.9.9"
+sha = "689ad36c9ecbe534e214cf722429e76c26e1097e"

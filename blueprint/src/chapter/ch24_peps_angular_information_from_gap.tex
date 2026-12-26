@@ -79,10 +79,13 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
     \uses{def:peps_family_cell_reset_bounds,def:square_range_ground_states,def:peps_closed_information_constants,def:peps_reset_width_range}
     Fix $q\ge1$, $R\ge0$, $J\ge0$, and $\Delta>0$. Unit ground vectors with gap $\Delta$ of range-$R$ Hamiltonians with term bound $J$ on the square satisfy Definition~\ref{def:peps_family_cell_reset_bounds} with $(C_1,K)=(C_{\rm cell}(q,R,J,\Delta,c),K_{\rm cell}(q,R,J,\Delta,c))$ for every $c>0$ and $(C_p,L_0)=(C_{p,R}(J,\Delta,p),L_{0,R}(q,J,\Delta,p))$ for every $p>0$. At $R=1$ this contains the unit ground vectors of the square-grid model.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_cell_information_range_closed,thm:peps_information_reset_range,thm:peps_square_state_relabel_information}
-    Place the state on $\{1,\ldots,L\}^2$ by the shift by $(1,1)$. There Lemma~\ref{thm:peps_cell_information_range_closed} gives the cell bound, and Lemma~\ref{thm:peps_information_reset_range} gives the reset bound for $L\ge L_0$, since the domain has $L^2$ sites. The shift preserves distances and mutual informations and moves the origin of the cells, which is arbitrary (Lemma~\ref{thm:peps_square_state_relabel_information}), so both bounds hold for the original state. A site or nearest-neighbor term has a support of diameter at most $1$, which gives the statement at $R=1$.
+    Shift the state to $\{1,\ldots,L\}^2$, preserving distances and mutual informations
+    (Lemma~\ref{thm:peps_square_state_relabel_information}), and use
+    Lemma~\ref{thm:peps_cell_information_range_closed}, where the origin of the cells is arbitrary, and
+    Lemma~\ref{thm:peps_information_reset_range} for $L\ge L_0$. Site and nearest-neighbor terms have diameter at
+    most $1$.
 \end{proof}
 
 \begin{lemma}[Cell information from the original spectral gap]
@@ -113,13 +116,18 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
     \]
     form an angular scale for $\mathcal G$ (Definition~\ref{def:peps_angular_scale}), extending \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_scaled_cell_clearance,thm:peps_annular_information_induction,thm:peps_annular_cutoff,thm:peps_annular_separation,thm:peps_annular_cell_clearance,thm:peps_selected_region_information_of_cell_bounds,thm:peps_angular_reset_width_of_cell_information_explicit,lem:peps_angular_scale_of_site_position,def:peps_angular_single_scale_constants}
-    Set $M=N_{\rm cell}(a,A_0,m_0)$. For $D\ge D_{\rm cell}(C_p,a',d)\ge1$ and $L\ge L_1\ge e$, $t=D\log L\in[1,n]$ gives dyadic scales $s_j=2^{-j}n\ge t$ ($0\le j\le m$) with $t\le s_m<2t$ (Lemma~\ref{thm:peps_annular_cutoff}). At scale $s_j$, the cumulative set $A_j$ adds at most $M$ cells with $\operatorname{dist}_\infty(A_j,E)\ge as_j/2$ (Lemma~\ref{thm:peps_annular_separation}). The cell bound at $c_{\rm ang}(a,a',d)$ (Lemma~\ref{thm:peps_selected_region_information_of_cell_bounds}) bounds the information they add, and the reset bound of width $C_p$ (Lemma~\ref{thm:peps_angular_reset_width_of_cell_information_explicit}) restores
+    Put $M=N_{\rm cell}(a,A_0,m_0)$ and $t=D\log L\in[1,n]$, as $D\ge D_{\rm cell}(C_p,a',d)\ge1$ and
+    $L\ge L_1\ge e$, and $s_j=2^{-j}n$, $0\le j\le m$, with $t\le s_m<2t$ (Lemma~\ref{thm:peps_annular_cutoff}).
+    The set $A_j$ adds at most $M$ cells, with $\operatorname{dist}_\infty(A_j,E)\ge as_j/2$
+    (Lemma~\ref{thm:peps_annular_separation}). By the cell bound at $c_{\rm ang}(a,a',d)$
+    (Lemma~\ref{thm:peps_selected_region_information_of_cell_bounds}) and the reset bound of width $C_p$
+    (Lemma~\ref{thm:peps_angular_reset_width_of_cell_information_explicit})
     \[ I_\Omega\bigl(\Lambda_L\cap A_j^{+a's_j}:
         \Lambda_L\cap E^{+a's_j}\bigr)\le L^{-p}. \]
-    Lemma~\ref{thm:peps_annular_information_induction} is the induction; at $j=m$, $A_m=X$, and monotonicity of mutual information gives $I_\Omega(X:E)\le L^{-p}$. Lemma~\ref{lem:peps_angular_scale_of_site_position} extends this to arbitrary common translations of $\Lambda_L$.
+    Apply Lemma~\ref{thm:peps_annular_information_induction}, with $A_m=X$, and
+    Lemma~\ref{lem:peps_angular_scale_of_site_position} for translations.
 \end{proof}
 
 \begin{theorem}[Information under angular separation]
@@ -154,7 +162,8 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_angular_information_of_bounds,thm:peps_range_cell_reset_bounds,thm:peps_cell_information_range_closed,thm:peps_information_reset_explicit}
-    By the proof of Theorem~\ref{thm:peps_angular_information_from_gap}, the ground vectors satisfy the cell bound and the reset bound with the constants from which $D_{\rm ang}$ and $L_{\rm ang}$ are formed. Apply Lemma~\ref{thm:peps_angular_information_of_bounds}.
+    Apply Lemma~\ref{thm:peps_angular_information_of_bounds} with the constants of the cell and reset bounds in
+    the proof of Theorem~\ref{thm:peps_angular_information_from_gap}.
 \end{proof}
 
 \subsection{Angular information at interaction range $R$}

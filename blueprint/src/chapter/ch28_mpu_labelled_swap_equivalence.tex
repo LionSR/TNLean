@@ -88,20 +88,15 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The blocked matrix $Q^{\otimes k}$ is again a unitary involution
-    with the required adjunction, transposition or reality property.
-    If $A=(Q^{\otimes k})^{\otimes N}$, then $A^2=I$. For self-adjoint $A$, the invariance of $X$ is the
-    self-adjointness of $AX$,
+    The involution $A=(Q^{\otimes k})^{\otimes N}$ has the symmetry of $Q$. For self-adjoint $A$, $X$ is invariant when $AX$
+    is self-adjoint,
     \begin{tnmath}
         \[ \tn{ A : gate, green, wide=3 & & \\ X^\dagger : gate, gray, wide=3 & & \\ A : gate, green, wide=3 & & } = \tn{ X : gate, gray, wide=3 & & }
             \quad\Longleftrightarrow\quad
             \tn{ X^\dagger : gate, gray, wide=3 & & \\ A : gate, green, wide=3 & & } = \tn{ A : gate, green, wide=3 & & \\ X : gate, gray, wide=3 & & }; \]
     \end{tnmath}
-    the transpose calculation is identical.
-    For real $A$, $\overline{AX}=A\overline X$. Output multiplication
-    therefore identifies the invariant tensors at every virtual
-    dimension. Its continuous involutive action transports the paths,
-    preserves endpoint canonical form and commutes with virtual padding.
+    the transpose is identical, and $\overline{AX}=A\overline X$ for real $A$. So output multiplication, a continuous
+    involution, matches the invariant tensors. It preserves endpoint canonical form and commutes with virtual padding.
 \end{proof}
 
 \begin{lemma}[Canonical blocking of physical-matrix actions]
@@ -188,13 +183,11 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $Q$ is unitary and $Q^2=I$, $U$ is an MPU if and only if $QU$ is, and the same holds for $V$. After attaching an identity
-    ancilla, the matrix $Q\otimes I_x$ has the same required properties:
+    As $Q$ is a unitary involution, $U$ is an MPU if and only if $QU$ is. Since
     \begin{tnmath}
         \[ \tn{ Q & | \\ Q & | } = \tn{ | & | }, \qquad \tn{ Q & | \\ \mathcal U & + } = \tn{ Q\mathcal U & + }. \]
     \end{tnmath}
-    Apply the full blocked-path comparison at each $x,k>0$ and quantify
-    over those unchanged witnesses.
+    $Q\otimes I_x$ has the same properties; apply the blocked-path comparison at each $x,k>0$.
 \end{proof}
 
 \begin{lemma}[Labelled-spin swap comparison with arbitrary common stabilization]
@@ -222,13 +215,11 @@
 
 \begin{proof}\leanok
     \uses{lem:mpu_common_ancilla_swap_comparison,lem:mpu_physical_matrix_canonical_blocking,lem:mpu_blocked_physical_positive_action_identities,lem:mpu_ancilla_output_action,lem:on_site_tensor_pow_mul,thm:mpu_continuous_involutive_left_action,thm:mpu_one_sided_swap_invariance,thm:threeMPU2_chain_formulas}
-    Apply Lemma~\ref{lem:mpu_common_ancilla_swap_comparison} to the
-    common positive ancilla and blocking witnesses. Since $\mathbb S$ is unitary and
+    Use Lemma~\ref{lem:mpu_common_ancilla_swap_comparison}. As $\mathbb S$ is unitary and
     \begin{tnmath}
         \[ \tn{ \times & \\ \times & } = \tn{ | & | }, \]
     \end{tnmath}
-    $\mathcal U$ is an MPU if and only if $\widetilde{\mathcal U}$ is, and the same holds for $\mathcal V$. These are the
-    remaining endpoint conditions of the labelled equivalence.
+    $\mathcal U$ is an MPU if and only if $\widetilde{\mathcal U}$ is; so for $\mathcal V$.
 \end{proof}
 
 \begin{definition}[Finite families of the three source examples]

@@ -18,14 +18,12 @@
 
 \begin{proof}\leanok
     \uses{thm:mpu_reduced_cfii_representative,thm:mps_equality_reduction_exists,thm:mps_rectangular_reduction_identities}
-    A reduced canonical representative $\mathcal V$ has bond dimension
-    $E\leq D$ and the same periodic operators as $\mathcal U$, hence the same doubled-index matrix product vectors.
-    Since $\mathcal U$ is injective, there are
-    $P\in\C^{D\times E}$ and $Q\in\C^{E\times D}$ with
+    A reduced representative $\mathcal V$ has bond dimension $E\leq D$ and the doubled-index matrix product vectors of the
+    injective $\mathcal U$, so there are $P\in\C^{D\times E}$ and $Q\in\C^{E\times D}$ with
     \begin{tnmath}
         \[ \tn{ P & Q } = \tn{ - }, \qquad\qquad \tn{ P & \mathcal V : up=i, down=j & Q } = \tn{ \mathcal U : up=i, down=j }. \]
     \end{tnmath}
-    The first equation gives $D\leq E$, so $D=E$ and $QP=I_D$, and the second one becomes
+    Hence $D\leq E$, so $D=E$, $QP=I_D$ and
     \begin{tnmath}
         \[ \tn{ \mathcal V : up=i, down=j } = \tn{ Q & \mathcal U : up=i, down=j & P }, \qquad X=Q. \]
     \end{tnmath}
@@ -50,9 +48,6 @@
 
 \begin{proof}\leanok
     \uses{thm:mpu_injective_cfii_representative,thm:mpu_simple_rectangular_inclusion,thm:mpu_virtual_sandwich_source_ranks,thm:mpu_reduced_representative_index_invariance,thm:mpu_bounded_simple_blocking,thm:mpu_source_ranks_physical_reindexing,ThmFund1,prop:mpu_admissible_index_well_defined}
-    The canonical representative
-    $\mathcal V^{ij}=X\mathcal U^{ij}X^{-1}$ of Lemma~\ref{thm:mpu_injective_cfii_representative} is simple and has the
-    same source ranks, so $r\ell=d^2$. Its one-site blocking only relabels
-    the physical alphabet, so its index is
-    $\frac12(\log_2 r-\log_2\ell)$. The periodic operators are equal, and so are the indices.
+    The representative $\mathcal V^{ij}=X\mathcal U^{ij}X^{-1}$ of Lemma~\ref{thm:mpu_injective_cfii_representative} is
+    simple with the same index and source ranks, so $r\ell=d^2$. One-site blocking only relabels, which gives the index.
 \end{proof}

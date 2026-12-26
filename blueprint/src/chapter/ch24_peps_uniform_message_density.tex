@@ -100,16 +100,20 @@ The gate operators, private operations, and physical output are fixed. Expanding
     (\cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}).
     % Source: 04-compression.tex, lines 132--175 and 590--600.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_uniform_approximate_operator_network,
         thm:peps_message_expand_gate_approximation, thm:peps_message_expand_monomial_count,
         thm:peps_message_expand_termwise_bound, thm:peps_message_gate_bounds_mono}
-    Writing $C_+=\max\{C,0\}$, fix $q=n+\lceil p\rceil+\lceil16(1+(C_N)_+)\rceil$ and replace $C_K(q),C_C(q),C_M(q)$ by their positive parts via Lemma~\ref{thm:peps_message_gate_bounds_mono}. With $D_M=(1+C_M(q))L^{z(q)}\ge1$ and $K=C_K(q)L^{u(q)}$, expanding all messages preserves local tolerance $L^{-q}$ (Lemma~\ref{thm:peps_message_expand_gate_approximation}) and yields pair-effect lists with term cap and coefficient bound (Lemmas~\cite[``Elementary monotonicity and ceiling bounds'']{QICLean2026Blueprint}, \ref{thm:peps_message_expand_monomial_count}, and~\ref{thm:peps_message_expand_termwise_bound})
+    Write $C_+=\max\{C,0\}$, fix $q=n+\lceil p\rceil+\lceil16(1+(C_N)_+)\rceil$, and replace
+    $C_K(q),C_C(q),C_M(q)$ by their positive parts (Lemma~\ref{thm:peps_message_gate_bounds_mono}). Put
+    $D_M=(1+C_M(q))L^{z(q)}\ge1$ and $K=C_K(q)L^{u(q)}$. Expanding all messages preserves the tolerance
+    $L^{-q}$ (Lemma~\ref{thm:peps_message_expand_gate_approximation}) and gives pair-effect lists with
+    (Lemmas~\cite[``Elementary monotonicity and ceiling bounds'']{QICLean2026Blueprint},
+    \ref{thm:peps_message_expand_monomial_count}, and~\ref{thm:peps_message_expand_termwise_bound})
     \begin{align*}
         K'=\left\lceil KD_M^{m_q}\right\rceil
            & \le\bigl(1+C_K(q)(1+C_M(q))^{m_q}\bigr)L^{u(q)+z(q)m_q}, \\
         C' & =C_K(q)C_C(q)(1+C_M(q))^{m_q}L^{u(q)+v(q)+z(q)m_q}.
     \end{align*}
-    Applying Lemma~\ref{thm:peps_uniform_approximate_operator_network} to these expanded lists gives (\ref{eq:peps_uniform_msg_compression_bound}).
+    Apply Lemma~\ref{thm:peps_uniform_approximate_operator_network}.
 \end{proof}

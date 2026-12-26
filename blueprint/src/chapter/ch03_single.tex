@@ -86,17 +86,15 @@ for one normal block at a time.
     $T:\MN{D}\to\MN{D}$ with $T(A^i)=B^i$ for all~$i$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:trace_pairing_injective,lem:same_mpv_trace,lem:injectivity_transfer}
-    The rings of two tensors agree:
+    Since
     \begin{tnmath}
         \[ \Phi_A(A^i)_j = \tn[trace]{ A : up=i & A : up=j } = \tn[trace]{ B : up=i & B : up=j } = \Phi_B(B^i)_j \]
     \end{tnmath}
-    The $A^i$ span $\MN{D}$, so $\range\Phi_A\subseteq\range\Phi_B$. Since $\ker\Phi_A=\{0\}$
-    (Lemma~\ref{thm:trace_pairing_injective}), Lemma~\ref{lem:injectivity_transfer} gives $\ker\Phi_B=\{0\}$. Let $g$ be a
-    left inverse of~$\Phi_B$ and $T=g\circ\Phi_A$. Then $T(A^i)=g(\Phi_A(A^i))=g(\Phi_B(B^i))=B^i$. The map $T$ is unique
-    because the $A^i$ span $\MN{D}$.
+    and the $A^i$ span $\MN{D}$, $\range\Phi_A\subseteq\range\Phi_B$, so $\ker\Phi_B=\ker\Phi_A=\{0\}$ by
+    Lemmas~\ref{thm:trace_pairing_injective} and~\ref{lem:injectivity_transfer}. With a left inverse $g$
+    of~$\Phi_B$, $T=g\circ\Phi_A$ has $T(A^i)=g(\Phi_B(B^i))=B^i$, which determines it.
 \end{proof}
 
 \begin{lemma}[The linear extension is multiplicative]\label{thm:linear_ext_mul}
@@ -130,12 +128,8 @@ for one normal block at a time.
     A nonzero multiplicative $\C$-linear endomorphism of $\MN{D}$ is bijective.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The kernel of a multiplicative linear map is a two-sided ideal. The algebra
-    $\MN{D}$ is simple, so the kernel is $\{0\}$ or all of $\MN{D}$; the latter
-    forces the map to be zero. Hence the map is injective, and surjective by
-    finite-dimensionality.
+\begin{proof}\leanok
+    The kernel is a two-sided ideal of the simple algebra $\MN{D}$, hence $\{0\}$.
 \end{proof}
 
 \begin{lemma}[A surjective multiplicative map preserves the unit]\label{lem:linear_map_to_alg}
@@ -177,16 +171,11 @@ for one normal block at a time.
     \end{tnmath}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:linear_ext,thm:linear_ext_mul,thm:simplicity,lem:trace_ne_zero,lem:linear_map_to_alg}
-    The linear map $T$ of Lemma~\ref{thm:linear_ext}, with $T(A^i) = B^i$, is multiplicative by
-    Lemma~\ref{thm:linear_ext_mul} and not zero by
-    Lemma~\ref{lem:trace_ne_zero}. By Lemma~\ref{thm:simplicity} it is
-    bijective, and by Lemma~\ref{lem:linear_map_to_alg} it fixes~$\Id$, so $T$
-    is a $\C$-algebra automorphism. The Skolem--Noether theorem
-    \cite[``Skolem--Noether'']{QICLean2026Blueprint} gives
-    $X \in \GL_D(\C)$ with $T(M) = X M X^{-1}$.
+    By Lemmas~\ref{thm:linear_ext_mul}, \ref{lem:trace_ne_zero}, \ref{thm:simplicity}
+    and~\ref{lem:linear_map_to_alg} the map $T$ of Lemma~\ref{thm:linear_ext} is a $\C$-algebra automorphism,
+    so $T(M)=XMX^{-1}$ by the Skolem--Noether theorem \cite[``Skolem--Noether'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{theorem}[Fundamental Theorem for one normal tensor, up to a scalar]\label{thm:ft_single_phase}
@@ -209,28 +198,21 @@ for one normal block at a time.
     If $c_N=1$ for every $N\ge1$, one can take $\lambda=1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_unblocked_coefficients}
     \ifftmpsvolume
-        Expanding $B$ over the single normal tensor $A$ gives nonzero
-        $\mu_1,\ldots,\mu_n$ with
-        $\ket{V^{(N)}(B)}=\left(\sum_k\mu_k^N\right)\ket{V^{(N)}(A)}$ for every
-        $N\ge1$ and $nD\le D$.
+    Expanding $B$ over the single normal tensor $A$,
     \else
-        Lemma~\ref{thm:asym_unblocked_coefficients}, applied to $B$ and the single
-        normal tensor $A$, gives nonzero $\mu_1,\ldots,\mu_n$ with
-        $\ket{V^{(N)}(B)}=\left(\sum_k\mu_k^N\right)\ket{V^{(N)}(A)}$ for every
-        $N\ge1$ and $nD\le D$.
+    By Lemma~\ref{thm:asym_unblocked_coefficients},
     \fi
-    Since some vector of $B$ is nonzero, $n=1$; put $\lambda=\mu_1$. Then $B$ and
-    the normal tensor $\lambda A$ have the same matrix product vectors at every
-    positive length, so there is a reduction from $B$ to $\lambda A$: matrices
-    $V,W$ with $VW=\Id$ and
+    $\ket{V^{(N)}(B)}=\left(\sum_{k=1}^n\mu_k^N\right)\ket{V^{(N)}(A)}$ with $\mu_k\ne0$ and $nD\le D$. As some vector of $B$
+    is nonzero, $n=1$; put $\lambda=\mu_1$. As $B$ and the normal tensor $\lambda A$ have the same vectors, a reduction
+    gives $V,W$ with $VW=\Id$ and
     \begin{tnmath}
         \[ \tn{ V & B & W } = \lambda\,\tn{ A } \]
     \end{tnmath}
-    Both bond spaces have dimension $D$, so $W=V^{-1}$, and $X=W$.
+    As the bond dimensions agree, $X=W=V^{-1}$. If every $c_N=1$, then $\lambda^N=1$ for all large $N$, where
+    $\ket{V^{(N)}(A)}\ne0$, so $\lambda=1$.
 \end{proof}
 
 \begin{lemma}[Unimodular proportionality constants are powers]\label{lem:unimodular_constants_powers}

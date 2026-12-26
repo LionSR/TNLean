@@ -122,21 +122,14 @@ $o'=o+t(a,b)$. The count below is the primary count in
     
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_law_primary_boundary_count,thm:area_law_fine_belt_scales,thm:area_law_polynomial_finite_sums,thm:area_law_exponent_gaps}
-    The scale order gives $k\le p_k$, so the primary count is at most
-    $32(2C_0+1)^2b$, where $b=|\partial_\Lambda A|$.
-    Since $2^k\ge1$ and $1+2\delta_0\ge1$, the ceiling satisfies
-    $n_k\ge C_P(2^k)^{1+2\delta_0}\ge C_P2^k>0$.
-    The inequality $100\ge\delta_0/2$ and $k\ge0$ give
+    As $k\le p_k$, $|\mathcal P_k|\le32(2C_0+1)^2|\partial_\Lambda A|$. As $n_k\ge C_P2^k$ and $100\ge\delta_0/2$,
     \begin{align*}
         \bigl(n_k^{100}\bigr)^{-1}
          & \le\bigl(C_P^{100}\bigr)^{-1}2^{-100k}
         \le\bigl(C_P^{100}\bigr)^{-1}2^{-\delta_0 k/2}.
     \end{align*}
-    Apply the uniform finite-sum estimate at exponent zero, obtaining
-    $B_0>0$ before $F$. Multiplication by the nonnegative count bound
-    and summation give the conclusion with
-    $M=32\bigl(C_P^{100}\bigr)^{-1}B_0>0$.
+    Take $M=32\bigl(C_P^{100}\bigr)^{-1}B_0$, with $B_0>0$, independent of $F$, of the uniform finite-sum estimate at
+    exponent zero.
 \end{proof}

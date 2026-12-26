@@ -28,35 +28,24 @@
     in~\cite[lines 1010--1024]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    Since $\log(A+1)=o(\sqrt A)$, one may choose $A$ above all the prescribed
-    lower bounds so that
+    As $\log(A+1)=o(\sqrt A)$, choose $A$ above the prescribed bounds with
     \begin{align}
         264\bigl(6+2\log(A+1)\bigr)+1
          & \le4\sqrt{\frac{2A}{5C_H}}.\notag
     \end{align}
-    The ceiling bounds follow from $u\ge1$ and $g\le1$. They imply
-    $\log\ell\le\log(A+1)+2\log u+\log(1/g)$. Since $\log u\le u$,
-    one obtains $\log(d\ell^2)\le c_Au$ and
-    $12\log \mathcal D\le264\ell c_Au$.
-    The upper ceiling bound gives the asserted bound on $\log\mathcal D$.
-    Separately, since $\ell>0$, integer division gives
-    $\lfloor\ell^2/\ell\rfloor=\ell$, proving the stated exponent identity.
-
-    From $g\ell\ge Au^2$ and $R\le2C_H\ell$, comparison of nonnegative
-    squares gives
-    $u\sqrt{2A/(5C_H)}\le\ell\sqrt{(4g/5)/R}$. Consequently
+    As $u\ge1$ and $g\le1$, $\log\ell\le\log(A+1)+2\log u+\log(1/g)$, so $\log(d\ell^2)\le c_Au$ and
+    $12\log\mathcal D\le264\ell c_Au$. From $g\ell\ge Au^2$ and $R\le2C_H\ell$,
+    $u\sqrt{2A/(5C_H)}\le\ell\sqrt{(4g/5)/R}$, so
     \begin{align}
         12\log \mathcal D-4\ell^2\sqrt{\frac{4g/5}{R}}
                               & \le-\ell u\le-A,\notag                            \\
         \mathcal D^{12}\Delta & \le4e^{-A}\le\frac4{400000}=\frac1{100000}.\notag
     \end{align}
-    Finally put $B=\max\{0,\log(C/\varepsilon)\}$. The threshold condition,
-    $\ell\ge Au$, and $u\ge1+\log(1/g)$ give
+    For the tail put $B=\max\{0,\log(C/\varepsilon)\}$. As $\ell\ge Au$ and $u\ge1+\log(1/g)$,
     \begin{align}
         c(\ell-g) & \ge cAu-c\ge(B+p+c)u-c\notag                             \\
                   & \ge B+p\log(1/g)\ge\log(C/\varepsilon)+p\log(1/g).\notag
     \end{align}
-    Exponentiation proves the tail estimate with the same $A$.
 \end{proof}
 
 \begin{lemma}[One parameter choice for contraction and the physical tail]
@@ -86,14 +75,10 @@
     \end{align}
     The same $A$ gives both estimates for all $d,g,R$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_polynomial_filter_parameters}
-    Lemma~\ref{thm:chain_polynomial_filter_parameters} with boundary constant $4$
-    and lower threshold $M_*$ gives the estimates; its tail property applies with
-    $C=C_*$, $c=1/8$, error $10^{-6}$ and power $1$ by the definition of
-    $M_*$. The ceiling lower bound gives $\ell\ge21$ and $\mathcal D\ge2$.
-    This is the choice for
+    Apply Lemma~\ref{thm:chain_polynomial_filter_parameters} with boundary constant $4$, threshold $M_*$, and
+    $C=C_*$, $c=1/8$, $\varepsilon=10^{-6}$, $p=1$ in its tail, as for
     \cite[Theorem t:ais, lines 1010--1024]{Arad2016RigorousRG}.
 \end{proof}
 
@@ -156,17 +141,11 @@
     One also has $20\ell_m+2\lfloor\ell_m^2/\ell_m\rfloor=22\ell_m$.
     The same $A$ works for all $m,g,R$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_polynomial_filter_parameters}
-    Apply the joint scalar theorem with boundary constant $4$ and threshold
-    $M_+$. To obtain the accuracy factor, put $g'=g/m$. Then
-    $1+\log(1/g')=u_m$, $Au_m\le\ell_m$ and $0<g'\le1$.
-    The scalar tail estimate with coefficient $C_+$ gives
-    $C_+e^{-(\ell_m-g')/8}\le10^{-6}g'$.
-    Since $g-g'\le1$, the desired tail with coefficient $C_*$ is no larger.
-    The other estimates are those of
-    Lemma~\ref{thm:chain_polynomial_filter_parameters}.
+    Apply Lemma~\ref{thm:chain_polynomial_filter_parameters} with boundary constant $4$ and threshold $M_+$. For
+    $g'=g/m\le1$, $1+\log(1/g')=u_m$, and its tail gives $C_+e^{-(\ell_m-g')/8}\le10^{-6}g'$, which suffices as
+    $g-g'\le1$.
 \end{proof}
 
 \begin{lemma}[A collar count with a larger numerical base]

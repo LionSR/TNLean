@@ -61,7 +61,12 @@ The proof of \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} adds grid cells to
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_cell_information_constants,thm:peps_coarse_information_of_collar_explicit,thm:peps_cell_two_family_partition_explicit,def:peps_cell_partition_constants,thm:peps_cell_generation_count,lem:peps_coarse_exponent_lt_one,thm:peps_cell_partition_constants_bounds,thm:peps_two_family_partition_inverse_image,cor:peps_cell_information_counting_form}
-    Lemma~\ref{thm:peps_coarse_information_of_collar_explicit} (for at most $66^2$ boxes of diameter $\le u$) bounds each tile by $C_2=\max\{C_a,0\}$ for $u\ge u_0$ and separation $u^{\beta_0}$. The partition of Lemma~\ref{thm:peps_cell_two_family_partition_explicit} at $(\beta_0,u_{\rm cell})$ has all tile scales $u\ge u_{\rm cell}$, so $u\ge u_0$ and $2u^{\beta_0}\le cu$ (giving $u^{\beta_0}<cs\le\operatorname{dist}_\infty(\overline{Q_{i_0}},E)$). Restrict to $\Lambda$ by Lemma~\ref{thm:peps_two_family_partition_inverse_image}; then Lemma~\ref{cor:peps_cell_information_counting_form} with $N_{\rm t}$ tiles, residual $D$, and $M=\max\{1,2\log q,C_2\}$ gives
+    The tiles of Lemma~\ref{thm:peps_cell_two_family_partition_explicit} at $(\beta_0,u_{\rm cell})$, restricted to
+    $\Lambda$ (Lemma~\ref{thm:peps_two_family_partition_inverse_image}), have $u\ge u_{\rm cell}\ge u_0$ and
+    $2u^{\beta_0}\le cu$, so $u^{\beta_0}<cs\le\operatorname{dist}_\infty(\overline{Q_{i_0}},E)$. By
+    Lemma~\ref{thm:peps_coarse_information_of_collar_explicit}, for at most $66^2$ boxes of diameter $\le u$, each
+    tile has information at most $C_2=\max\{C_a,0\}$. For $N_{\rm t}$ tiles, residual $D$ and $M=\max\{1,2\log q,C_2\}$,
+    Lemma~\ref{cor:peps_cell_information_counting_form} gives
     \[
         I_\Omega(G:E\mid B)
         \le 2|D|\log q+N_{\rm t}C_2
@@ -87,7 +92,9 @@ The proof of \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} adds grid cells to
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_selected_cell_owner,thm:peps_selected_cell_closure_clearance}
-    Add the cells of $S$ to $R_{\rm old}$ one after the other. By Lemmas~\ref{thm:peps_selected_cell_owner} and~\ref{thm:peps_selected_cell_closure_clearance}, each intermediate conditioning set is a union of cells $G_j$ ($j\ne i$) disjoint from $E$, with $\operatorname{dist}_\infty(\overline{Q_i},E)\ge cs$, so the chain rule for mutual information adds at most $k$ for each cell.
+    Add the cells of $S$ one by one. Each conditioning set is a union of $G_j$, $j\ne i$, disjoint from $E$, with
+    $\operatorname{dist}_\infty(\overline{Q_i},E)\ge cs$ (Lemmas~\ref{thm:peps_selected_cell_owner}
+    and~\ref{thm:peps_selected_cell_closure_clearance}), so by the chain rule each cell adds at most $k$.
 \end{proof}
 
 \begin{definition}[Slope and threshold of the cell reset]
@@ -148,7 +155,12 @@ The proof of \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} adds grid cells to
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_cumulative_layer_identities,thm:peps_annular_separation,thm:peps_dyadic_scale_bounds,thm:peps_annular_cell_count,thm:peps_annular_cell_clearance}
-    By Lemmas~\ref{thm:peps_annular_separation} and~\ref{thm:peps_annular_cell_count}, the padded regions are disjoint and the new-cell count at each scale $j$ is at most $N$. At $j=0$, $A_{\mathrm{old}}=\varnothing$ gives mutual information $0\le\varepsilon$, so (\ref{eq:peps_annular_reset_step}) holds. For $j>0$, the old selected union and $\Lambda\cap E^{+3a's_j/2}$ lie in the scale-$(j-1)$ padded regions, so monotonicity and (\ref{eq:peps_annular_reset_step}) propagate the bound to $j=m$, where $X\subseteq\Lambda\cap A_m^{+a's_m}$ and $E\subseteq\Lambda\cap E^{+a's_m}$ by Lemma~\ref{thm:peps_cumulative_layer_identities}.
+    The padded regions are disjoint and $|S|\le N$ at each scale (Lemmas~\ref{thm:peps_annular_separation}
+    and~\ref{thm:peps_annular_cell_count}). Start (\ref{eq:peps_annular_reset_step}) with
+    $A_{\mathrm{old}}=\varnothing$ at $j=0$. The old selected union and $\Lambda\cap E^{+3a's_j/2}$ lie in the padded
+    regions of scale $j-1$, so by monotonicity (\ref{eq:peps_annular_reset_step}) passes from $j-1$ to $j$. At $j=m$,
+    $X\subseteq\Lambda\cap A_m^{+a's_m}$ and $E\subseteq\Lambda\cap E^{+a's_m}$
+    (Lemma~\ref{thm:peps_cumulative_layer_identities}).
 \end{proof}
 
 \begin{definition}[Clearance of a selected cell]

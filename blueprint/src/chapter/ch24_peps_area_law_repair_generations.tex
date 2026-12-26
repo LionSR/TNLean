@@ -393,17 +393,12 @@ generation to the next, and counts sites and identifiers in finitely many genera
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:area_law_repair_region_sites_finite,thm:area_law_repair_current_disjoint,thm:area_law_repair_final_lattice_partition_empty,thm:area_law_repair_final_current_empty,thm:area_law_repair_current_terminal_empty}
-    By Lemma~\ref{thm:area_law_repair_current_disjoint} and
-    Lemma~\ref{lem:area_law_repair_region_sites_finite}, $I_A^{(N)}$ is finite; choose a bijection
-    $e:\{0,\ldots,m-1\}\to I_A^{(N)}$ with $\operatorname{rk}_N\circ e$ nondecreasing.
-    Lemmas~\ref{thm:area_law_repair_final_current_empty},
-    \ref{thm:area_law_repair_current_terminal_empty}, and
-    \ref{thm:area_law_repair_final_lattice_partition_empty} then show that $(X_i)_{0\le i<m}$ and
-    $D=D_N(A)$ form an ordered two-family partition of $A$ satisfying
-    (\ref{eq:area_law_repair_ordered_partition_empty}).
+    Order the finite set $I_A^{(N)}$ (Lemmas~\ref{thm:area_law_repair_current_disjoint},
+    \ref{lem:area_law_repair_region_sites_finite}) by nondecreasing $\operatorname{rk}_N$, and apply
+    Lemmas~\ref{thm:area_law_repair_final_current_empty}, \ref{thm:area_law_repair_current_terminal_empty},
+    and~\ref{thm:area_law_repair_final_lattice_partition_empty}.
 \end{proof}
 
 % Source: 10-geometry.tex, birth classes, lines 565--568;
