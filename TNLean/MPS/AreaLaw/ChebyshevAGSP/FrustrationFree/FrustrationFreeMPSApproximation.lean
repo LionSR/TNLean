@@ -278,6 +278,48 @@ theorem exists_aklv_frustrationFree_per_cut_approximation :
         _ ≤ rho := by linarith only [hrho2, hrho]
     · exact ⟨Ω, hΩ, by simpa using hrho.le, hexact.trans (le_max_right _ _)⟩
 
+/-- The approximation theorem below for a projector lower bound `0 < g ≤ 1` on the gap, which need
+not be attained, and local dimension at least two. AKLV, arXiv:1301.1162v1, Section 5,
+lines 851–870, with the rate of the module's local fix. -/
+theorem exists_aklv_frustrationFree_sequential_mps_approximation_of_le_one :
+    ∃ C : ℝ, 0 < C ∧ ∀ (L q : ℕ)
+      (Φ : ManyBody.BondInteraction L q)
+      (g : ℝ) (Ω : EuclideanSpace ℂ (Fin L → Fin q)),
+      2 ≤ q → (∀ j, 0 ≤ Φ.term j) → (∀ j, Φ.term j ≤ 1) → ‖Ω‖ = 1 →
+      Ω ∈ Φ.zeroSpace →
+      (Φ.hamiltonian - (g : ℂ) •
+        (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef →
+      0 < g → g ≤ 1 →
+      ∀ epsilon : ℝ, 0 < epsilon → epsilon ≤ 1 →
+      let rho := epsilon ^ 2 / (16 * ((L : ℝ) + 1))
+      let u := 1 + log (q : ℝ) + log (1 / g)
+      let z := aklvAccuracyLog rho
+      ∃ D : ℕ, log (D : ℝ) ≤
+          C * (u ^ 3 / g + (z ^ 2 / g) ^ ((1 : ℝ) / 3) * (u + log (z + 1))) ∧
+        aklvSpectralTruncation Ω D ≠ 0 ∧
+        ‖aklvNormalizedSpectralTruncation Ω D‖ = 1 ∧
+        IsOpenMPS L q D (fun x ↦ aklvNormalizedSpectralTruncation Ω D x) ∧
+        ‖aklvNormalizedSpectralTruncation Ω D - Ω‖ ≤ epsilon := by
+  obtain ⟨C, hC, hcut⟩ := exists_aklv_frustrationFree_per_cut_approximation
+  refine ⟨C, hC, ?_⟩
+  intro L q Φ g Ω hq h0 h1 hΩ hzero hgap hg hg1 epsilon hepsilon hepsilon1 rho u z
+  have hrho : 0 < rho := by dsimp only [rho]; positivity
+  have hrho1 : rho ≤ 1 := by
+    dsimp only [rho]
+    apply (div_le_iff₀ (by positivity : 0 < 16 * ((L : ℝ) + 1))).2
+    have hL : (0 : ℝ) ≤ L := Nat.cast_nonneg _
+    have he2 : epsilon ^ 2 ≤ 1 := pow_le_one₀ hepsilon.le hepsilon1
+    linarith only [hL, he2]
+  obtain ⟨D, hlog, hcuts⟩ := hcut L q Φ g Ω hq h0 h1 hΩ hzero hgap hg hg1 rho hrho hrho1
+  refine ⟨D, hlog, ?_⟩
+  have htail (k : ℕ) (hk : k ≤ L) :
+      1 - (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q)
+        (interval L 0 k) Ω).kyFanNorm D ≤ rho := by
+    obtain ⟨y, hy, herror, hrank⟩ := hcuts k hk
+    exact one_sub_kyFanNorm_le_of_unit_cut_rank_approximation Ω y hΩ hy herror hrank
+  exact aklvNormalizedSpectralTruncation_spec Ω hΩ hepsilon hepsilon1 fun k hk ↦
+    htail k (Finset.mem_Ico.mp hk).2.le
+
 /-- A frustration-free unit ground vector with gap `g`, the actual first excited energy,
 is within `ε` of a normalized open-boundary matrix product state of bond dimension `D`
 with `log D ≤ C[u³/g + (z²/g)^{1/3}(u + log(z+1))]`, where `u = 1 + log q + log(1/g)`
@@ -304,27 +346,11 @@ theorem exists_aklv_frustrationFree_sequential_mps_approximation :
         ‖aklvNormalizedSpectralTruncation Ω D‖ = 1 ∧
         IsOpenMPS L q D (fun x ↦ aklvNormalizedSpectralTruncation Ω D x) ∧
         ‖aklvNormalizedSpectralTruncation Ω D - Ω‖ ≤ epsilon := by
-  obtain ⟨C, hC, hcut⟩ := exists_aklv_frustrationFree_per_cut_approximation
-  refine ⟨C, hC, ?_⟩
-  intro L q Φ g Ω h0 h1 hΩ hzero hgap hg hexcited epsilon hepsilon hepsilon1 rho u z
+  obtain ⟨C, hC, hbound⟩ := exists_aklv_frustrationFree_sequential_mps_approximation_of_le_one
+  refine ⟨C, hC, fun L q Φ g Ω h0 h1 hΩ hzero hgap hg hexcited ↦ ?_⟩
   obtain ⟨hq, hg1⟩ :=
     aklv_frustrationFree_dimension_and_gap_bounds Φ h0 h1 g Ω hΩ hzero hgap hg hexcited
-  have hrho : 0 < rho := by dsimp only [rho]; positivity
-  have hrho1 : rho ≤ 1 := by
-    dsimp only [rho]
-    apply (div_le_iff₀ (by positivity : 0 < 16 * ((L : ℝ) + 1))).2
-    have hL : (0 : ℝ) ≤ L := Nat.cast_nonneg _
-    have he2 : epsilon ^ 2 ≤ 1 := pow_le_one₀ hepsilon.le hepsilon1
-    linarith only [hL, he2]
-  obtain ⟨D, hlog, hcuts⟩ := hcut L q Φ g Ω hq h0 h1 hΩ hzero hgap hg hg1 rho hrho hrho1
-  refine ⟨D, hlog, ?_⟩
-  have htail (k : ℕ) (hk : k ≤ L) :
-      1 - (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q)
-        (interval L 0 k) Ω).kyFanNorm D ≤ rho := by
-    obtain ⟨y, hy, herror, hrank⟩ := hcuts k hk
-    exact one_sub_kyFanNorm_le_of_unit_cut_rank_approximation Ω y hΩ hy herror hrank
-  exact aklvNormalizedSpectralTruncation_spec Ω hΩ hepsilon hepsilon1 fun k hk ↦
-    htail k (Finset.mem_Ico.mp hk).2.le
+  exact hbound L q Φ g Ω hq h0 h1 hΩ hzero hgap hg hg1
 
 end TNLean.MPS.AreaLaw
 

@@ -108,6 +108,7 @@ public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNetPolynomial
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingCoordinates
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingGroundState
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantCutBondGrowth
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRankCut
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
@@ -130,6 +131,7 @@ public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.PhysicalPro
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.ViableFilter
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.OrthonormalRounding
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Cost
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.CostExponent
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Query
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SampledCost
@@ -204,7 +206,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGMixedEntr
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGOrthonormalMPSBasis
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGSampleOnceParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FactorDMacroStep
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.GapAtMostTwo
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison
@@ -223,13 +225,16 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.RestrictedReg
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftParentEnergy
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftRegionalEnergy
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.DetectabilityRefinement
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFHalfScaleParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFReferenceVector
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeImprovingFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeRank
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeThreeRegion
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalDetectability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.RelativeRefinement
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.TruncationRankCounterexample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityFamily
@@ -264,6 +269,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFam
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.PrintedFilterGainCounterexample
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.RelativeTrimming
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LogScale
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimConvergence
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimCore
@@ -312,6 +318,10 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgramSp
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyTreeProgram
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyTreeSpec
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ExpGrowth
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFDetectabilityCost
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFDetectabilityProgram
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFRelativeRefinementCost
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFRelativeRefinementProgram
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeCost
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeCostBounds
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeMergeCostBounds
@@ -323,6 +333,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCost
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCostBounds
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgramSpec
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.MatrixMultiplicationCost
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.UntrimmedMergeBond
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices

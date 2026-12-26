@@ -23,9 +23,8 @@ outputs a good approximation in polynomial time", for every solver of the convex
 cost model of the query type (`docs/paper-gaps/lvv13_cost_model.tex`) and the documented scope of
 the ground-energy ratio (`docs/paper-gaps/lvv13_runtime_ground_energy.tex`).
 
-**Scope restriction (constant-cut bond):** the step budget `stepCostBound` uses the
-library bound `constantCutBond q 1 1 Δ c` in place of the quantitative AKLV bond, and the
-corrected net exponent `2 (q D')²`; see `docs/paper-gaps/lvv13_constant_bond.tex`.
+**Local fix (net exponent):** the size budget uses the corrected exponent `2 (q D)²` of the
+boundary net, recorded at <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trace_norm_net.pdf>.
 
 **Local fix (trimming radius):** the bond-trimming budget uses the corrected quadratic
 radius recorded at <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.

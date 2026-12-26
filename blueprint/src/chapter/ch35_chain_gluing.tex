@@ -417,9 +417,8 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     Here $B_c$ is the bound of Definition~\ref{def:chain_constant_bond} at
     $R=J=1$. The energy and support conclusions are those of
     \cite[Lemma~2.6, source lines 509--515]{Landau2015Polynomial}; the
-    dependence of $B_c$ on $q$ and $\Delta$ differs from the bound in
-    \cite[Lemma~1.7, source lines 342--345]{Landau2015Polynomial};
-    see~\cite{gap:lvv13_constant_bond}.
+    dependence of $B_c$ on $q$ and $\Delta$ is that of
+    Lemma~\ref{thm:chain_constant_bond_growth}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_range_one_gap_upper,thm:chain_range_one_overlap_energy,thm:chain_range_one_cut_decomposition,thm:chain_constant_bond_overlap,thm:lvv_viable_projection,thm:chain_trimmed_witness,thm:chain_numerical_trim_bound,thm:chain_numerical_trim_constant,thm:chain_trim_energy}
@@ -497,9 +496,10 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     at $R=J=1$. This is the leading-vector conclusion of
     \cite[Lemma~2.5, source lines 493--505]{Landau2015Polynomial}, with a
     derived witness and an arbitrary sufficiently close boundary point.
-    For the quantitative AKLV bound on $B_c$
-    see~\cite{gap:lvv13_constant_bond}, and for the size of a finite net of boundary points
-    see~\cite{gap:lvv13_leading_net_point}.
+    The size of $B_c$ is given by
+    Lemma~\ref{thm:chain_constant_bond_growth}. The source's bound on the
+    cardinality of a finite net of boundary points is not part of this
+    statement; see~\cite{gap:lvv13_leading_net_point}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_gluing_hamiltonian_decomposition,thm:lvv_uniform_leading_bounds_library_bond}
@@ -546,8 +546,8 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     The quantification over $X$ is on the bond space
     $\mathbb C^m$, with $m\le B_c$. This is an auxiliary form of
     \cite[Lemma~2.5, source lines 493--505]{Landau2015Polynomial} using
-    this bond bound; its relation to the quantitative AKLV bound
-    is recorded in~\cite{gap:lvv13_constant_bond}.
+    this bond bound, whose size is given by
+    Lemma~\ref{thm:chain_constant_bond_growth}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:lvv_viable_trimmed_witness_library_bond,thm:chain_glued_vector,thm:lvv_leading_objective_slack}

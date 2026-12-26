@@ -14,7 +14,7 @@
 
 \title{The Inverse-Gap Logarithm in the Area Law of Arad, Kitaev, Landau and Vazirani}
 \author{}
-\date{2026-11-15}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
@@ -144,7 +144,8 @@ mechanism, not a different choice of parameters.
 
 These are statements about the two upper-bound certificates. They give no
 lower bound on the actual operator Schmidt rank of $K$ and do not refute the
-printed entropy bound, which may hold by another argument.
+printed entropy bound, which holds by another argument; see
+Section~\ref{sec:igl_formal}.
 
 \section{What is formalized}
 \label{sec:igl_formal}
@@ -173,14 +174,33 @@ records that $u^3$ is not a bounded multiple of $\log^32$, and
 \leanid{TNLean.MPS.AreaLaw.aklv_cubic_cost_of_fixed_gap} gives the printed rate
 with a constant depending on a lower bound $g_0\le g$.
 
+The printed rate itself is a theorem. For a chain with interactions of range $R$
+and norm at most $J$, a unique ground state and gap $\Delta$, the energy
+argument of the one-dimensional area law, which uses no approximate
+ground-state projector, gives
+\begin{align}
+    S(A)\le K_R\Bigl(1+\frac J\Delta\Bigr)\log^3d\;|\partial A|
+    \label{eq:aklv13_igl_printed_rate}
+\end{align}
+for every set $A$ of sites, with $K_R$ depending on the range
+only.\footnote{\leanid{TNLean.MPS.AreaLaw.regionEntropy_le_log_cube_mul_card_boundaryEdges}
+in \doclink{TNLean/MPS/AreaLaw/Entropy/LogarithmicAreaLaw}.}
+At a cut $|\partial A|=1$, and with $J=1$ and $\Delta=\varepsilon\le1$ the
+right side is at most $2K_1\log^3d/\varepsilon$. A frustration-free chain with
+terms in $[0,\Id]$ has $\varepsilon\le2$, so Theorem~4.3 follows for every gap,
+with $3K_1$ in place of $2K_1$.
+
 \section{Verdict}
 
-A local correction, resolved. Within the source's argument the entropy bound is
-$O((\log d+\log(1/\varepsilon))^3/\varepsilon)$, and this is formalized. The
-printed $O(\log^3d/\varepsilon)$ of Theorem~4.3, of the general theorem of
-Section~6 and of Lemma~6.3 is not formalized: it drops the factor $\log(s^2+s)$
-at lines~840--843, and no parameter choice in the source's certificates
-recovers it. The tilde in the introduction (line~214) covers the factor.
+A local correction, resolved. The entropy bound $O(\log^3d/\varepsilon)$ of
+Theorem~4.3 and of the general theorem of Section~6 is true and is formalized
+as~(\ref{eq:aklv13_igl_printed_rate}), by a different argument. The source's
+argument gives $O((\log d+\log(1/\varepsilon))^3/\varepsilon)$, which is also
+formalized: it drops the factor $\log(s^2+s)$ at lines~840--843, and no
+parameter choice in its certificates recovers it. The tilde in the introduction
+(line~214) covers the factor. The rate $\log R_0=O(\log^3d/\varepsilon)$ of
+Lemma~6.3 concerns the projectors of the source and is not covered
+by~(\ref{eq:aklv13_igl_printed_rate}).
 
 \bibliographystyle{plain}
 \bibliography{references}

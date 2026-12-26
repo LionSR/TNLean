@@ -196,7 +196,8 @@ estimate, which is retained here \cite{gap:aklv13_frustration_free_mps_rate}.
 
 \begin{theorem}[Frustration-free matrix product approximation]
     \label{thm:aklv_frustration_free_mps}
-    \lean{TNLean.MPS.AreaLaw.exists_aklv_frustrationFree_sequential_mps_approximation}
+    \lean{TNLean.MPS.AreaLaw.exists_aklv_frustrationFree_sequential_mps_approximation,
+        TNLean.MPS.AreaLaw.exists_aklv_frustrationFree_sequential_mps_approximation_of_le_one}
     \leanok
     \uses{def:aklv_sequential_spectral_approximant}
     There is a universal $C>0$ with the following property. Let $0\le h_j\le I$
@@ -220,6 +221,9 @@ estimate, which is retained here \cite{gap:aklv13_frustration_free_mps_rate}.
     $\exp(O(g^{-1/3}\log^{2/3}L))$ of \cite[Section~5]{Arad2013AreaLaw}
     omits the factor $\log\ell$ of the polynomial rank
     estimate \cite{gap:aklv13_frustration_free_mps_rate}.
+    The same bound holds for $q\ge2$ and every $0<g\le1$ with
+    $H\ge g(I-|\Omega\rangle\langle\Omega|)$, whether or not $g$ is an eigenvalue
+    of $H$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:aklv_ff_per_cut,lem:aklv_ff_dimension_gap,thm:aklv_cut_approximation_tail,thm:aklv_sharp_sequential_mps}

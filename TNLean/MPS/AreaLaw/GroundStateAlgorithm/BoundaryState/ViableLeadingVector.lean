@@ -21,11 +21,9 @@ Trimming preserves the viable left support and gives energy at most `E₀ + 6√
 The construction retains an isometry from the actual bond space and the corresponding left
 state, whose left factor remains in the span of the viable set.
 
-**Scope restriction (nontrivial chains and bond bound):** Both theorems assume `0 < L` and
-`2 ≤ q`, as recorded in `docs/paper-gaps/lvv13_nontrivial_chain.tex`, and use the library
-bound `constantCutBond q 1 1 Δ c`. Its dependence on dimension and gap is documented in
-`docs/paper-gaps/lvv13_constant_bond.tex`; the source's quantitative AKLV dependence
-`exp(O(Δ⁻¹ log³ q log(1/c)))` remains separate.
+**Scope restriction (nontrivial chains):** Both theorems assume `0 < L` and `2 ≤ q`, as recorded
+in `docs/paper-gaps/lvv13_nontrivial_chain.tex`. The bond bound is `constantCutBond q 1 1 Δ c`,
+which is `exp(O(Δ⁻¹ log³ q log(1/c)))` by `exists_log_constantCutBond_le`.
 
 This is an auxiliary version of Landau, Vazirani and Vidick, arXiv:1307.5143v1,
 `References/1307.5143/algo53.tex`, Lemma `l:within`, lines 509–515.

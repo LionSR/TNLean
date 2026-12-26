@@ -14,44 +14,25 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 ALVV, arXiv:1602.08828v2, the merge of lines 1662–1677 and Theorem `t:alg1`, lines 1777–1818,
 apply `k` rounds of an improving family of at most `D²` operators after sampling `s` vectors of
-the merged space. This file records the arithmetic shared by the merge trees of the
-degenerate-gap case and of the frustration-free unique-ground-state case: the least integer `k`
-with `D^{2k} ≥ s`, the overlap of the sample, and the error of the filtered sample.
+the merged space. This file records the arithmetic shared by all merge trees: the number of rounds,
+the overlap of the sample, and the error of the filtered sample.
 
 **Local fix (rounding of the number of rounds):** the source, line 1797, takes
-`k = ⌈log_D s⌉ / 2`, which is not an integer when `⌈log_D s⌉` is odd. The least integer `k` with
-`D^{2k} ≥ s` gives `s ≤ D^{2k} ≤ D² s`, one factor of `D` above the source's `D^{2k} ≤ D s` in
-that case. See `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`.
+`k = ⌈log_D s⌉ / 2`, which is not an integer when `⌈log_D s⌉` is odd, and then no integer attains
+the printed node bound `D s²` (`merge_rounds_lt_of_odd`). A family of at most `D` operators applied
+`⌈log_D s⌉` times attains it (`merge_single_base_printed_node_bounds`). See
+`docs/paper-gaps/alvv16_unique_ground_state_tree.tex`.
 -/
 
 @[expose] public section
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
-/-- The least number of rounds `k` with `D^{2k} ≥ s`, namely `k = ⌈⌈log_D s⌉ / 2⌉`, satisfies
-`1 ≤ k` and `s ≤ D^{2k} ≤ D² s`. The source takes `k = ⌈log_D s⌉ / 2`, which need not be an
-integer, and then has `D^{2k} ≤ D s`; rounding up costs one factor of `D`. Auxiliary to ALVV,
-arXiv:1602.08828v2, the merge, lines 1662–1677, and Theorem `t:alg1`, lines 1777–1817. -/
-theorem merge_rounds_bounds {D s : ℕ} (hD : 2 ≤ D) (hs : 2 ≤ s) :
-    let k := (Nat.clog D s + 1) / 2
-    1 ≤ k ∧ s ≤ D ^ (2 * k) ∧ D ^ (2 * k) ≤ D ^ 2 * s := by
-  intro k
-  have hD1 : 1 < D := hD
-  have hc : 0 < Nat.clog D s := Nat.clog_pos hD1 hs
-  have hup : s ≤ D ^ Nat.clog D s := Nat.le_pow_clog hD1 s
-  have hlow : D ^ (Nat.clog D s - 1) < s := by
-    simpa only [Nat.pred_eq_sub_one] using Nat.pow_pred_clog_lt_self D hs
-  have hk1 : Nat.clog D s ≤ 2 * k := by omega
-  have hk2 : 2 * k ≤ 2 + (Nat.clog D s - 1) := by omega
-  refine ⟨by omega, hup.trans (Nat.pow_le_pow_right (by omega) hk1), ?_⟩
-  calc D ^ (2 * k) ≤ D ^ (2 + (Nat.clog D s - 1)) := Nat.pow_le_pow_right (by omega) hk2
-    _ = D ^ 2 * D ^ (Nat.clog D s - 1) := pow_add D 2 _
-    _ ≤ D ^ 2 * s := Nat.mul_le_mul_left _ hlow.le
-
 /-- When `⌈log_D s⌉` is odd and `s` is not a power of `D`, no integer number of rounds `j`
 attains the source's bound `D^{2j} ≤ D s` together with the condition `s ≤ D^{2j}` of the merge
 error estimate: the first forces `D^{2j} < s`. This is why the printed node bound `D s²` of
-ALVV, arXiv:1602.08828v2, Theorem `t:alg1`, line 1797, is replaced by `D² s²` in that case. -/
+ALVV, arXiv:1602.08828v2, Theorem `t:alg1`, line 1797, needs a family of at most `D` operators
+instead of `D²`. -/
 theorem merge_rounds_lt_of_odd {D s j : ℕ} (hD : 2 ≤ D) (hs : 2 ≤ s)
     (hodd : Odd (Nat.clog D s)) (hpow : s ≠ D ^ Nat.clog D s) (hj : D ^ (2 * j) ≤ D * s) :
     D ^ (2 * j) < s := by
@@ -127,10 +108,9 @@ theorem merge_single_base_printed_node_bounds {B s : ℕ} (hB : 2 ≤ B) (hs : 2
 
 /-- With `k` rounds such that `s ≤ B^k`, a merged space of dimension at most `(B^k s)²`,
 and a family whose `k`-fold products improve by `Δ^k` with `B⁶ Δ ≤ 10⁻⁵`, the error after
-sampling and filtering is at most `(1024/9) · 10⁻⁵`. Taking `B = D²` recovers `merge_power_error_le`
-for a family of size `D²`; taking `B = D` applies to a half-scale family of size `≤ D`. Auxiliary
-to ALVV, arXiv:1602.08828v2, Lemmas `l:rs` and `l:er`, lines 530–558 and 597–622, and
-Theorem `t:alg1`, lines 1777–1817. -/
+sampling and filtering is at most `(1024/9) · 10⁻⁵`. Auxiliary to ALVV,
+arXiv:1602.08828v2, Lemmas `l:rs` and `l:er`, lines 530–558 and 597–622, and Theorem
+`t:alg1`, lines 1777–1817. -/
 theorem merge_single_base_power_error_le {B s k Q : ℕ} (hB : 2 ≤ B) (hk : 1 ≤ k) (hsk : s ≤ B ^ k)
     (hQ0 : 0 < Q) (hQ : Q ≤ (B ^ k * s) ^ 2) {Delta : ℝ} (hDelta : 0 ≤ Delta)
     (hbase : (B : ℝ) ^ 6 * Delta ≤ 1 / 100000) :
@@ -177,21 +157,5 @@ theorem merge_single_base_power_error_le {B s k Q : ℕ} (hB : 2 ≤ B) (hk : 1 
     _ ≤ (1024 / 9 : ℝ) * (Delta ^ k * (B : ℝ) ^ (6 * k)) := by
         gcongr
     _ ≤ (1024 / 9 : ℝ) * (1 / 100000) := by gcongr
-
-/-- With `k` rounds such that `s ≤ D^{2k}`, a merged space of dimension at most `(D^{2k} s)²`,
-and a family whose `k`-fold products improve by `Δ^k` with `D¹² Δ ≤ 10⁻⁵`, the error after
-sampling and filtering is at most `(1024/9) · 10⁻⁵`. Auxiliary to ALVV, arXiv:1602.08828v2,
-Lemmas `l:rs` and `l:er`, lines 530–558 and 597–622, and Theorem `t:alg1`, lines 1777–1817. -/
-theorem merge_power_error_le {D s k Q : ℕ} (hD : 2 ≤ D) (hk : 1 ≤ k) (hsk : s ≤ D ^ (2 * k))
-    (hQ0 : 0 < Q) (hQ : Q ≤ (D ^ (2 * k) * s) ^ 2) {Delta : ℝ} (hDelta : 0 ≤ Delta)
-    (hbase : (D : ℝ) ^ 12 * Delta ≤ 1 / 100000) :
-    let c := (1 - (1 / 4 : ℝ)) * (min s Q : ℕ) / (8 * Q)
-    0 < c ∧ Delta ^ k / c ^ 2 ≤ (1024 / 9 : ℝ) * (1 / 100000) := by
-  have hB : 2 ≤ D ^ 2 := by nlinarith only [hD]
-  have hsk' : s ≤ (D ^ 2) ^ k := by rwa [← pow_mul]
-  have hQ' : Q ≤ ((D ^ 2) ^ k * s) ^ 2 := by rwa [← pow_mul]
-  have hbase' : ((D ^ 2 : ℕ) : ℝ) ^ 6 * Delta ≤ 1 / 100000 := by
-    simpa [Nat.cast_pow, ← pow_mul] using hbase
-  exact merge_single_base_power_error_le hB hk hsk' hQ0 hQ' hDelta hbase'
 
 end TNLean.MPS.AreaLaw.ALVV

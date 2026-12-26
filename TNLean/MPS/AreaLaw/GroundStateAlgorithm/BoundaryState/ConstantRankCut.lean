@@ -42,14 +42,13 @@ Third (Corollary `c:1`), taking `w = Ω` and trimming at accuracy
 `δ₀ = min δ (1/12)` gives, for every `δ > 0`, a unit vector of rank at most `B_δ₀` across the
 cut, with overlap at least `1 - δ` with `Ω` and energy at most `E₀ + 6 √δ`.
 
-**Local fix (constant B_δ):** the source states `B_δ = exp (O (1/ε log³ d log 1/δ))`, quoting
-Hastings and Arad, Kitaev, Landau and Vazirani. The theorems here hold under the source's
-hypotheses with the bond dimension `⌊exp (C + 32 s log (2 e^{e/2} / δ))⌋` in its place, where
-`C` is the interval entropy bound and `s = √((1 + J/Δ) b)` comes from the area law of this
-library. It has the same structure: it is independent of `L` and of the cut, and it is the
-exponential of an affine function of `log 1/δ`. Only the constants differ. The source's
+The source states `B_δ = exp (O (1/ε log³ d log 1/δ))`, quoting Hastings and Arad, Kitaev,
+Landau and Vazirani. The theorems here use the explicit bond dimension
+`⌊exp (C + 32 s log (2 e^{e/2} / δ))⌋`, where `C` is the interval entropy bound and
+`s = √((1 + J/Δ) b)` comes from the area law of this library. The module
+`BoundaryState.ConstantCutBondGrowth` proves that it has the printed size. The source's
 nearest-neighbour Hamiltonian with `0 ≤ H_i ≤ 1` is the case `R = 1`, `J = 1` of the chain
-Hamiltonians used here. Documented in `docs/paper-gaps/lvv13_constant_bond.tex`.
+Hamiltonians used here.
 
 **Local fix (energy after trimming):** the proof of Lemma `l:2` in the source drops three
 constants and the printed bound `ε₀ + 6 √δ` does not follow from it. The bound here is
