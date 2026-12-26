@@ -200,12 +200,6 @@ theorem mpo_physicalAdjointTensor (K : MPTensor (α × α) (Fin D)) (N : ℕ)
     ← AddMonoidHom.map_trace (starRingEnd ℂ)]
   rfl
 
-/-- Physical adjoint is an involution. -/
-@[simp] theorem physicalAdjointTensor_physicalAdjointTensor (U : MPTensor (α × α) (Fin D)) :
-    physicalAdjointTensor (physicalAdjointTensor U) = U := by
-  ext ⟨i, j⟩ a b
-  simp only [physicalAdjointTensor_apply, star_star]
-
 /-- The periodic MPO of the physical adjoint is the conjugate transpose. -/
 theorem mpo_physicalAdjointTensor_eq_conjTranspose (U : MPTensor (α × α) (Fin D)) (N : ℕ) :
     mpo (physicalAdjointTensor U) N = (mpo U N)ᴴ := by

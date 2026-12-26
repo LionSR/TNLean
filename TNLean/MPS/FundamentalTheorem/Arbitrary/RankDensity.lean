@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Operator.RankDensity.Extension
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # The rank density is a function of the periodic operators

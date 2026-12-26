@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.LeftCanonicalGauge
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.RankDensity
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Boundary vectors on which an operator tensor ends

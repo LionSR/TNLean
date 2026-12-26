@@ -126,3 +126,18 @@ proves a uniform edge bound for every cut of a finite box or rectangular
 torus in fixed dimension, including three, under a unique ground state
 and a uniform full-system gap. See the [box and explicit spin theorems](../../TNLean/PEPS/AreaLaw/Ferromagnet/Box.lean)
 and the [periodic theorem](../../TNLean/PEPS/AreaLaw/Ferromagnet/Torus.lean).
+
+## Matrix product operator symmetries up to quantum cellular automata
+
+[Weak integrality and index homogeneity for matrix product operator symmetries](mpo-symmetry-weak-integrality.md)
+proves that for periodic matrix product symmetries on a tensor-product spin
+chain closing up to arbitrary matrix product unitaries (with $O_e = \mathbf{1}$
+and adjoint closure), all fusion channels of a product share the same index
+(`MPOTensor.IsMPOFusionUpToQCA.index_mul`), every squared quantum dimension
+$d_a^2 = \rho(O_a)\rho(O_a^\dagger)$ is a natural number
+(`MPOTensor.IsMPOFusionUpToQCA.exists_nat_eq_sq_perronFrobeniusDim`), and every
+prime dividing $d_a^2$ to an odd power divides the on-site dimension $d$
+(`MPOTensor.IsMPOFusionUpToQCA.dvd_of_odd_multiplicity`). It also gives a short
+rank-density proof of integrality $d_a \in \mathbb{N}$ when all channel automata
+have index one, together with near-group and Fibonacci exclusions and the
+Kramers--Wannier example (`KWExample.two_dvd_of_isingFusion`).

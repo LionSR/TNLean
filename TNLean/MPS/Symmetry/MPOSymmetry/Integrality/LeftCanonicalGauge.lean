@@ -11,6 +11,10 @@ public import TNLean.MPS.FundamentalTheorem.Arbitrary.WeightedStates
 public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 public import TNLean.MPS.Transfer.Irreducible.PerronGauge
 public import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import QICLean.Kraus.IrreducibleAction
+import TNLean.Algebra.TracePowers
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # The canonical gauge of an operator tensor of bounded growth
@@ -39,7 +43,7 @@ theorem trace_aeval_eq_sum_roots_charpoly {n : ℕ} (M : Matrix (Fin n) (Fin n) 
   induction p using Polynomial.induction_on' with
   | add p q hp hq => simp [hp, hq, Multiset.sum_map_add]
   | monomial k a =>
-    simp [aeval_monomial, Algebra.algebraMap_eq_smul_one, MPSTensor.trace_pow_eq_sum_roots_charpoly,
+    simp [aeval_monomial, Algebra.algebraMap_eq_smul_one, Matrix.trace_pow_eq_sum_roots_charpoly,
       Multiset.sum_map_mul_left]
 
 /-- **Isolating one eigenvalue.** For a matrix `M` and a number `μ` there is a polynomial `g` that

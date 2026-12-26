@@ -71,15 +71,6 @@ theorem rank_mul_add_rank_mul_le (A : Matrix l m K) (B : Matrix m n K) (C : Matr
       fun x y h => Subtype.ext (Submodule.inclusion_injective hle (congrArg Subtype.val h))
   lia
 
-/-- The rank of a sum of matrices is at most the sum of the ranks. -/
-theorem rank_add_le {m : Type*} [Finite l] [Finite m] (A B : Matrix l m K) :
-    (A + B).rank ≤ A.rank + B.rank := by
-  have := Fintype.ofFinite m
-  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin,
-    ← Matrix.finrank_range_mulVecLin, Matrix.mulVecLin_add]
-  exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
-    (Submodule.finrank_add_le_finrank_add_finrank _ _)
-
 /-- The matrix `M ⊗ 1` on `Z ≃ S × T`: `M` acts on the factor `S` and the identity on `T`. -/
 def ampliate {Z S T : Type*} [DecidableEq T] (e : Z ≃ S × T) (M : Matrix S S K) : Matrix Z Z K :=
   (M ⊗ₖ (1 : Matrix T T K)).submatrix e e

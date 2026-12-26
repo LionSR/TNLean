@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.ZigzagProduct
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
 
 /-!
 # Ends of the strings of an operator and of its adjoint

@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Optimization.SemidefiniteProgram
 public import QICLean.Kraus.Word
 public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Intertwiners from fixed points

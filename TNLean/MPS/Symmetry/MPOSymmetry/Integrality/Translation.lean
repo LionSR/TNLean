@@ -9,6 +9,7 @@ public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.Operator.Product.PhysicalAdjoint
 public import TNLean.MPS.Tensor.Words.CyclicTrace
 public import Mathlib.LinearAlgebra.Matrix.Permutation
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Lattice translations as matrix product operators

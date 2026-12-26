@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Tightness
+import QICLean.Kraus.Transfer
 
 /-!
 # The zigzag identity of an operator string

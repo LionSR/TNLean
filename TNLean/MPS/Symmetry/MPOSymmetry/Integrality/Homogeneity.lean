@@ -9,6 +9,10 @@ public import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Intertwiner
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.StringEnds
 public import Mathlib.Dynamics.BirkhoffSum.NormedSpace
+import QICLean.Analysis.Norm.RootChannel
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.IrreducibleAction
 
 /-!
 # The zigzag constants of the constituents
@@ -61,9 +65,10 @@ theorem _root_.LinearMap.exists_fixed_of_bounded_orbit {E F : Type*} [NormedAddC
   obtain ⟨y, -, φ, hφ, hy⟩ := (isCompact_closedBall (0 : E) C).tendsto_subseq hbd
   have hΦ : Continuous Φ := Φ.continuous_of_finiteDimensional
   refine ⟨y, ?_, ?_⟩
-  · have h1 := tendsto_birkhoffAverage_apply_sub_birkhoffAverage ℂ (f := Φ) (g := _root_.id)
-      (x := x) (isBounded_iff_forall_norm_le.2 ⟨C, by
-        rintro _ ⟨n, rfl⟩; simpa [horb] using hC n⟩)
+  · have h1 := tendsto_birkhoffAverage_apply_sub_birkhoffAverage ℂ (f := Φ)
+      (x := fun _ : ℕ => x) (g := _root_.id) (u := _root_.id) (F := atTop)
+      (isBounded_iff_forall_norm_le.2 ⟨C, by
+        rintro _ ⟨⟨n, _⟩, rfl⟩; simpa [horb] using hC n⟩) tendsto_id
     have h2 := (h1.comp (tendsto_add_atTop_nat 1)).comp hφ.tendsto_atTop
     have h3 : Tendsto (fun n => Φ (a (φ n)) - a (φ n)) atTop (𝓝 (Φ y - y)) :=
       ((hΦ.tendsto y).comp hy).sub hy

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Homogeneity
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.RankDensity
 public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Regular operator tensors and the homogeneity of the index

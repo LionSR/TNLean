@@ -6,6 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.OpenRank
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Tightness from the Hilbert–Schmidt norms

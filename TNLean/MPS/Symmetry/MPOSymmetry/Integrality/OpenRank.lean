@@ -10,6 +10,8 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Localization
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.NormBound
 public import TNLean.MPS.Operator.ReductionComposition
 public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Rational rank densities

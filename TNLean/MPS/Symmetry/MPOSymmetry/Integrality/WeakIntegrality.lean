@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.QCAFusion
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.RingTheory.Polynomial.RationalRoot
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
 # Weak integrality of matrix product operator symmetries

@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Ising.IsingFusion
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierBimodule
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.TranslationFusion
 
 /-!
