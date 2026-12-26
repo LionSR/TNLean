@@ -40,10 +40,8 @@ radius `bondTrimmingRadius` documented at
 error-reduction step uses the corrected direct estimate against the ground projection
 recorded in `docs/paper-gaps/lvv13_error_reduction_witness_norm.tex`.
 
-**Scope restriction (quantitative constants):** the size and final bond budgets use
-`lvvSizeTrimmingCoefficient` and `lvvSizeTrimmingDegree`, built from the library constant-cut
-bond and corrected net exponent recorded in `docs/paper-gaps/lvv13_constant_bond.tex`, not the
-printed quantitative bounds.
+**Local fix (net exponent):** the size budget uses the corrected exponent `2 (q D)²` of the
+boundary net, recorded at <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trace_norm_net.pdf>.
 
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, lines 213--216 (Theorem 1), 611
 (`d:sagsp`), 626--649 (`c:agsp`), 652--678 (the induction and the success probability).

@@ -146,98 +146,28 @@ theorem ffStep3Cost_le_mul_pow {L q count BrefIn Bout τ : ℕ} {X Z P C1 C_τ C
       (C_τ * ((1 + C1 * (q : ℝ) ^ 2 * ((q ^ 2 + 2 : ℕ) : ℝ) ^ 2 * CrefIn ^ 2) +
           (1 + (q : ℝ) * (C1 * ((q ^ 2 + 2 : ℕ) : ℝ) * CrefIn) ^ 3)) +
         (1 + (q : ℝ) ^ 2 * Cout ^ 2 * C1 ^ 3)) * (P ^ 6 * X ^ 18) := by
-  have h1_16 : (1 : ℝ) ≤ P ^ 6 * X ^ 16 * Z ^ 21 := by
-    have h12 : (1 : ℝ) ≤ P ^ 6 * X ^ 16 := by
-      nlinarith only [one_le_pow₀ hP1 (n := 6), one_le_pow₀ hX1 (n := 16)]
-    nlinarith only [h12, one_le_pow₀ hZ1 (n := 21)]
-  have h1_18 : (1 : ℝ) ≤ P ^ 6 * X ^ 18 := by
-    nlinarith only [one_le_pow₀ hP1 (n := 6), one_le_pow₀ hX1 (n := 18)]
-  have hZ22 : Z ^ 22 ≤ X := (pow_le_pow_right₀ hZ1 (by decide : 22 ≤ 44)).trans_eq hZ44
-  have hpow16 {a b c : ℕ} (ha : a ≤ 6) (hb : b ≤ 16) (hc : c ≤ 21) :
-      P ^ a * X ^ b * Z ^ c ≤ P ^ 6 * X ^ 16 * Z ^ 21 :=
-    mul_le_mul (mul_le_mul (pow_le_pow_right₀ hP1 ha) (pow_le_pow_right₀ hX1 hb)
-      (by positivity) (by positivity)) (pow_le_pow_right₀ hZ1 hc) (by positivity) (by positivity)
-  have bL := natCast_nonneg_le hL
-  have bq := natCast_nonneg_le (le_refl (q : ℝ))
-  have bq2 := natCast_nonneg_le (le_refl ((q ^ 2 + 2 : ℕ) : ℝ))
-  have bc := natCast_nonneg_le hcnt
-  have bR := natCast_nonneg_le hBref
-  have bO := natCast_nonneg_le hBout
-  have hAff : (applyAffineFilterCost L q (q ^ 2 + 2) count BrefIn : ℝ) ≤
-      (1 + C1 * (q : ℝ) ^ 2 * ((q ^ 2 + 2 : ℕ) : ℝ) ^ 2 * CrefIn ^ 2) *
-        (P ^ 6 * X ^ 16 * Z ^ 21) := by
-    dsimp only [applyAffineFilterCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat]
-    have hcast : (q : ℝ) ^ 2 + 2 = ((q ^ 2 + 2 : ℕ) : ℝ) := by push_cast; rfl
-    rw [hcast]
-    have h1 : (count : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * ((q ^ 2 + 2 : ℕ) : ℝ) ^ 2 * (BrefIn : ℝ) ^ 2 ≤
-        (C1 * (q : ℝ) ^ 2 * ((q ^ 2 + 2 : ℕ) : ℝ) ^ 2 * CrefIn ^ 2) *
-          (P ^ 4 * X ^ 11 * Z ^ 13) := by
-      calc (count : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * ((q ^ 2 + 2 : ℕ) : ℝ) ^ 2 * (BrefIn : ℝ) ^ 2
-          ≤ (C1 * Z) * X * (q : ℝ) ^ 2 * ((q ^ 2 + 2 : ℕ) : ℝ) ^ 2 *
-              (CrefIn * P ^ 2 * X ^ 5 * Z ^ 6) ^ 2 :=
-                  (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bc bL) (pow_nonneg_le
-                    bq 2)) (pow_nonneg_le bq2 2)) (pow_nonneg_le bR 2)).2
-        _ = (C1 * (q : ℝ) ^ 2 * ((q ^ 2 + 2 : ℕ) : ℝ) ^ 2 * CrefIn ^ 2) *
-              (P ^ 4 * X ^ 11 * Z ^ 13) := by ring
-    have h2 := h1.trans (mul_le_mul_of_nonneg_left
-      (hpow16 (by decide) (by decide) (by decide)) (by positivity))
-    linarith only [h1_16, h2]
-  have hTrim : (collectiveTrimCost L q count ((q ^ 2 + 2) * BrefIn) : ℝ) ≤
-      (1 + (q : ℝ) * (C1 * ((q ^ 2 + 2 : ℕ) : ℝ) * CrefIn) ^ 3) * (P ^ 6 * X ^ 16 * Z ^ 21) := by
-    dsimp only [collectiveTrimCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat]
-    have hcast : (q : ℝ) ^ 2 + 2 = ((q ^ 2 + 2 : ℕ) : ℝ) := by push_cast; rfl
-    rw [hcast]
-    have h1 : (L : ℝ) * (q : ℝ) * ((count : ℝ) * (((q ^ 2 + 2 : ℕ) : ℝ) * (BrefIn : ℝ))) ^ 3 ≤
-        ((q : ℝ) * (C1 * ((q ^ 2 + 2 : ℕ) : ℝ) * CrefIn) ^ 3) * (P ^ 6 * X ^ 16 * Z ^ 21) := by
-      calc (L : ℝ) * (q : ℝ) * ((count : ℝ) * (((q ^ 2 + 2 : ℕ) : ℝ) * (BrefIn : ℝ))) ^ 3
-          ≤ X * (q : ℝ) * ((C1 * Z) * (((q ^ 2 + 2 : ℕ) : ℝ) *
-              (CrefIn * P ^ 2 * X ^ 5 * Z ^ 6))) ^ 3 :=
-                  (mul_nonneg_le (mul_nonneg_le bL bq) (pow_nonneg_le (mul_nonneg_le bc
-                    (mul_nonneg_le bq2 bR)) 3)).2
-        _ = ((q : ℝ) * (C1 * ((q ^ 2 + 2 : ℕ) : ℝ) * CrefIn) ^ 3) * (P ^ 6 * X ^ 16 * Z ^ 21) := by
-            ring
-    linarith only [h1_16, h1]
-  have hLoop : ((τ * (applyAffineFilterCost L q (q ^ 2 + 2) count BrefIn +
-      collectiveTrimCost L q count ((q ^ 2 + 2) * BrefIn)) : ℕ) : ℝ) ≤
-      (C_τ * ((1 + C1 * (q : ℝ) ^ 2 * ((q ^ 2 + 2 : ℕ) : ℝ) ^ 2 * CrefIn ^ 2) +
-        (1 + (q : ℝ) * (C1 * ((q ^ 2 + 2 : ℕ) : ℝ) * CrefIn) ^ 3))) * (P ^ 6 * X ^ 18) := by
-    rw [Nat.cast_mul, Nat.cast_add]
-    set K := (1 + C1 * (q : ℝ) ^ 2 * ((q ^ 2 + 2 : ℕ) : ℝ) ^ 2 * CrefIn ^ 2) +
-      (1 + (q : ℝ) * (C1 * ((q ^ 2 + 2 : ℕ) : ℝ) * CrefIn) ^ 3)
-    have hK0 : 0 ≤ K := by dsimp only [K]; positivity
-    have hsum : (applyAffineFilterCost L q (q ^ 2 + 2) count BrefIn : ℝ) +
-        (collectiveTrimCost L q count ((q ^ 2 + 2) * BrefIn) : ℝ) ≤
-        K * (P ^ 6 * X ^ 16 * Z ^ 21) := by dsimp only [K]; linarith only [hAff, hTrim]
-    calc (τ : ℝ) * ((applyAffineFilterCost L q (q ^ 2 + 2) count BrefIn : ℝ) +
-            (collectiveTrimCost L q count ((q ^ 2 + 2) * BrefIn) : ℝ))
-        ≤ (C_τ * X * Z) * (K * (P ^ 6 * X ^ 16 * Z ^ 21)) :=
-          mul_le_mul hτ hsum (by positivity) (by positivity)
-      _ = (C_τ * K) * (P ^ 6 * X ^ 17 * Z ^ 22) := by ring
-      _ ≤ (C_τ * K) * (P ^ 6 * X ^ 17 * X) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hZ22 (by positivity))
-            (mul_nonneg hCτ hK0)
-      _ = (C_τ * K) * (P ^ 6 * X ^ 18) := by ring
-  have hRitz : (ritzExtractCost L q count Bout : ℝ) ≤
-      (1 + (q : ℝ) ^ 2 * Cout ^ 2 * C1 ^ 3) * (P ^ 6 * X ^ 18) := by
-    dsimp only [ritzExtractCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have hZ15 : Z ^ 15 ≤ X := (pow_le_pow_right₀ hZ1 (by decide : 15 ≤ 44)).trans_eq hZ44
-    have hP46 : P ^ 4 ≤ P ^ 6 := pow_le_pow_right₀ hP1 (by decide : 4 ≤ 6)
-    have hX1117 : X ^ 11 ≤ X ^ 17 := pow_le_pow_right₀ hX1 (by decide : 11 ≤ 17)
-    have h1 : (L : ℝ) * (q : ℝ) ^ 2 * (Bout : ℝ) ^ 2 * (count : ℝ) ^ 3 ≤
-        ((q : ℝ) ^ 2 * Cout ^ 2 * C1 ^ 3) * (P ^ 6 * X ^ 18) := by
-      calc (L : ℝ) * (q : ℝ) ^ 2 * (Bout : ℝ) ^ 2 * (count : ℝ) ^ 3
-          ≤ X * (q : ℝ) ^ 2 * (Cout * P ^ 2 * X ^ 5 * Z ^ 6) ^ 2 * (C1 * Z) ^ 3 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bL (pow_nonneg_le bq 2)) (pow_nonneg_le
-                bO 2)) (pow_nonneg_le bc 3)).2
-        _ = ((q : ℝ) ^ 2 * Cout ^ 2 * C1 ^ 3) * (P ^ 4 * X ^ 11 * Z ^ 15) := by ring
-        _ ≤ ((q : ℝ) ^ 2 * Cout ^ 2 * C1 ^ 3) * (P ^ 6 * X ^ 17 * X) := by gcongr
-        _ = ((q : ℝ) ^ 2 * Cout ^ 2 * C1 ^ 3) * (P ^ 6 * X ^ 18) := by ring
-    linarith only [h1_18, h1]
-  rw [Nat.cast_add]
-  linarith only [hLoop, hRitz]
+  simp only [applyAffineFilterCost, collectiveTrimCost, ritzExtractCost]
+  push_cast
+  set Q := (q : ℝ) ^ 2 + 2
+  -- The powers of `Z` cost one factor `X`.
+  have hZX {a : ℕ} (ha : a ≤ 22) : Z ^ a ≤ X := (pow_le_pow_right₀ hZ1 (by omega)).trans_eq hZ44
+  have h {a b c : ℕ} (ha : a ≤ 6) (hb : b ≤ 17) (hc : c ≤ 22) {k : ℝ} (hk : 0 ≤ k) :
+      k * (P ^ a * X ^ b * Z ^ c) ≤ k * (P ^ 6 * X ^ 18) := by
+    calc k * (P ^ a * X ^ b * Z ^ c) ≤ k * (P ^ 6 * X ^ 17 * X) := by gcongr; exact hZX hc
+      _ = _ := by ring
+  calc _ ≤ C_τ * X * Z * ((1 + C1 * Z * X * q ^ 2 * Q ^ 2 *
+            (CrefIn * P ^ 2 * X ^ 5 * Z ^ 6) ^ 2) +
+          (1 + X * q * (C1 * Z * (Q * (CrefIn * P ^ 2 * X ^ 5 * Z ^ 6))) ^ 3)) +
+          (1 + X * q ^ 2 * (Cout * P ^ 2 * X ^ 5 * Z ^ 6) ^ 2 * (C1 * Z) ^ 3) := by gcongr
+    _ ≤ _ := by
+      linarith only [h (a := 0) (b := 1) (c := 1) (by decide) (by decide) (by decide) hCτ,
+        h (a := 4) (b := 12) (c := 14) (by decide) (by decide) (by decide)
+          (by positivity : 0 ≤ C_τ * (C1 * (q : ℝ) ^ 2 * Q ^ 2 * CrefIn ^ 2)),
+        h (a := 6) (b := 17) (c := 22) (by decide) (by decide) (by decide)
+          (by positivity : 0 ≤ C_τ * ((q : ℝ) * (C1 * Q * CrefIn) ^ 3)),
+        h (a := 0) (b := 0) (c := 0) (by decide) (by decide) (by decide) zero_le_one,
+        h (a := 4) (b := 11) (c := 15) (by decide) (by decide) (by decide)
+          (by positivity : 0 ≤ (q : ℝ) ^ 2 * Cout ^ 2 * C1 ^ 3)]
 
 /-- **Universal `(q, γ)`-independent polynomial degree bounds for `ffAlgorithmProgram`
 (ALVV Theorem `t:unique`).** At fixed `K' > 0`, `q ≥ 2`, `γ > 0`, and polynomial inverse precision

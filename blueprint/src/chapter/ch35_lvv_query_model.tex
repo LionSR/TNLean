@@ -383,8 +383,8 @@ required radius and some cut decomposition of the filters.
     $P\,(L+2R^2+1)^d$. With $R^2$ of order $L/(\Delta\eta)$ this is the bound
     $n^{c}\,\mathrm{poly}(n/\eta)$ of Theorem~1 of
     \cite{Landau2015Polynomial}, with $c$ depending on $q$ and $\Delta$ through
-    $P$ and $d$; the printed form $c=2^{O(\log^3 d/\varepsilon)}$ of the exponent
-    is not reproduced, as explained in~\cite{gap:lvv13_cost_model}.
+    $P$ and $d$; Theorem~\ref{thm:lvv_theorem_one_exponent} gives the printed
+    size $2^{O(\log^3 d/\varepsilon)}$ of the exponent.
 \end{theorem}
 \begin{proof}\leanok
     An operation costs at least one unit. The step budget is bounded by a polynomial fixed before the chain, by
@@ -425,6 +425,122 @@ required radius and some cut decomposition of the filters.
     and Theorem~\ref{thm:lvv_ground_state_program_spec} gives the overlap; and
     $R\le\sqrt{4n/(\Delta\eta)}+1$ gives $n+2R^2+1\le17n/(\Delta\eta)+5n$, so
     Theorem~\ref{thm:lvv_polynomial_running_time} gives the cost.
+\end{proof}
+
+\subsection{The exponent of Theorem 1}
+\label{sec:lvv_theorem_one_exponent}
+
+The exponent printed in~\cite{Landau2015Polynomial} is
+$c(d,\varepsilon)=2^{O(\log^3d/\varepsilon)}$. The cost budget is a long
+expression in the chain length, the local dimension and the gap, but it is
+built from few operations, and two classes of functions are closed under them.
+
+\begin{definition}[Exponent size and cost size]
+    \label{def:lvv_exponent_cost_size}
+    \lean{TNLean.MPS.AreaLaw.IsExponentSize,TNLean.MPS.AreaLaw.IsCostSize}
+    \leanok
+    A nonnegative function $g(q,\Delta)$ of a local dimension $q\ge2$ and a gap
+    $0<\Delta\le1$ has exponent size if there is a constant $K$ with
+    $g(q,\Delta)\le\exp(K\log^3q/\Delta)$ for all $q,\Delta$. A nonnegative
+    function $f(q,\Delta,N)$ of $q$, $\Delta$ and a length $N\ge1$ has cost
+    size if $f(q,\Delta,N)\le(N+1)^{g(q,\Delta)}$ for some $g$ of exponent
+    size.
+\end{definition}
+
+\begin{lemma}[Closure of the two classes]
+    \label{lem:lvv_exponent_cost_size_closure}
+    \lean{TNLean.MPS.AreaLaw.IsExponentSize.const,
+        TNLean.MPS.AreaLaw.IsExponentSize.mul,
+        TNLean.MPS.AreaLaw.IsExponentSize.add,
+        TNLean.MPS.AreaLaw.IsExponentSize.pow,
+        TNLean.MPS.AreaLaw.IsExponentSize.localDimension,
+        TNLean.MPS.AreaLaw.IsExponentSize.one_div_gap,
+        TNLean.MPS.AreaLaw.IsCostSize.exp,
+        TNLean.MPS.AreaLaw.IsCostSize.of_exponent,
+        TNLean.MPS.AreaLaw.IsCostSize.length,
+        TNLean.MPS.AreaLaw.IsCostSize.mul,
+        TNLean.MPS.AreaLaw.IsCostSize.add,
+        TNLean.MPS.AreaLaw.IsCostSize.rpow,
+        TNLean.MPS.AreaLaw.IsCostSize.ceil}
+    \leanok
+    \uses{def:lvv_exponent_cost_size}
+    Functions of exponent size contain the nonnegative constants, $q$ and
+    $1/\Delta$, and are closed under sums, products and fixed powers. If $g$
+    has exponent size, then $g$ and $e^g$ have cost size. The length has cost
+    size, and functions of cost size are closed under sums, products, rounding
+    up, and powers whose exponent has exponent size.
+\end{lemma}
+\begin{proof}\leanok
+    The scale $\log^3q/\Delta$ is at least $\log^32$, so a constant factor is
+    absorbed by enlarging $K$. This gives the closure of exponent size, and
+    $q$ and $1/\Delta$ are below the exponential of a multiple of the scale.
+    Since $N+1\ge2$, one has $e^g\le(N+1)^{g/\log2}$. A product adds exponents,
+    a sum is at most twice the larger term, and
+    $((N+1)^{g})^{h}=(N+1)^{gh}$.
+\end{proof}
+
+\begin{lemma}[The cost budget has cost size]
+    \label{lem:lvv_cost_budget_cost_size}
+    \lean{TNLean.MPS.AreaLaw.isExponentSize_constantCutBond,
+        TNLean.MPS.AreaLaw.isExponentSize_lvvSizeTrimmingDegree,
+        TNLean.MPS.AreaLaw.isCostSize_lvvSizeTrimmingCoefficient,
+        TNLean.MPS.AreaLaw.isCostSize_bondTrimmingRadius,
+        TNLean.MPS.AreaLaw.isCostSize_huangEnergyCount,
+        TNLean.MPS.AreaLaw.isCostSize_huangFilterRankBound,
+        TNLean.MPS.AreaLaw.isCostSize_lvvSuccessiveCardBound,
+        TNLean.MPS.AreaLaw.isCostSize_lvvSuccessiveBondBound,
+        TNLean.MPS.AreaLaw.isCostSize_sweepStepCostBound,
+        TNLean.MPS.AreaLaw.isCostSize_groundStateCostBound}
+    \leanok
+    \uses{def:lvv_exponent_cost_size,def:lvv_cost_budgets,def:lvv_successive_budgets}
+    The constant bond dimension at accuracy $(\Delta/169)^2$ and the degree of
+    the size-trimming budget have exponent size. The size-trimming
+    coefficient, the bond-trimming radius, the count and rank of the Gaussian
+    filter factors, the cardinality and bond budgets of the sweep, the budget
+    of one step, and the budget of the ground-state computation have cost size.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:lvv_exponent_cost_size_closure,thm:chain_constant_bond_growth}
+    By Lemma~\ref{thm:chain_constant_bond_growth} the logarithm of the constant
+    bond dimension is at most a constant times
+    $\log^3q/\Delta+\Delta^{-1/2}\log q\,(1+\log(1/\Delta))$, and
+    $\Delta^{-1/2}\log(1/\Delta)$ is at most a constant times $1/\Delta$.
+    The rank of a Gaussian filter is $q$ to a power linear in the filter time
+    and in the logarithm of the inverse precision, both logarithmic in the
+    length with coefficients of exponent size, so it has cost size. All other
+    budgets are assembled from these by the operations of
+    Lemma~\ref{lem:lvv_exponent_cost_size_closure}.
+\end{proof}
+
+\begin{theorem}[Theorem 1 with its exponent]
+    \label{thm:lvv_theorem_one_exponent}
+    \lean{TNLean.MPS.AreaLaw.IsCostSize.exists_padded_le,
+        TNLean.MPS.AreaLaw.exists_theorem_one_exponent_of_valid}
+    \leanok
+    \uses{thm:lvv_ground_state_program_spec,def:lvv_cost_budgets}
+    There is a universal constant $K\ge0$ such that, for all $d\ge2$ and
+    $\varepsilon>0$, with $c=\exp(K\log^3d/\varepsilon)$, the following holds
+    for every valid oracle, every $n\ge2$ and every $0<\eta\le1$. For every
+    chain of $n$ sites of dimension $d$ with nearest-neighbour terms
+    $0\le H_i\le I$, a unique ground state $\Gamma$ and gap $\varepsilon$, the
+    ground-state computation at the accuracy parameter of
+    Theorem~\ref{thm:lvv_theorem_one_accuracy} outputs a unit vector $\psi$
+    with $|\langle\Gamma,\psi\rangle|\ge1-\eta$, an open-boundary matrix
+    product state of bond dimension at most $(n/\eta)^c$, and its cost is at
+    most $(n/\eta)^c$. The computation is deterministic, and $c$ does not
+    depend on the ground energy. This is Theorem~1
+    of~\cite{Landau2015Polynomial} in the cost model
+    of~\cite{gap:lvv13_cost_model}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:lvv_cost_budget_cost_size,thm:lvv_program_cost,thm:lvv_theorem_one_accuracy}
+    The gap of the chain is at most $1$. The accuracy parameter pads the chain
+    to a length at most $17n/(\varepsilon\eta)+5n$. Since $n/\eta\ge2$ and
+    $1/\varepsilon$ has exponent size, this length plus one is at most
+    $(n/\eta)^{g}$ with $g$ of exponent size, and by
+    Lemma~\ref{lem:lvv_cost_budget_cost_size} the cost and bond budgets on the
+    padded chain are at most a further power of exponent size. The overlap is
+    that of Theorem~\ref{thm:lvv_theorem_one_accuracy}.
 \end{proof}
 
 \subsection{The sampled route and its success probability}

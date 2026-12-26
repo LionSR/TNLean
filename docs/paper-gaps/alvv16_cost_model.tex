@@ -13,11 +13,11 @@
 
 \title{The Cost Model of the Running Time in Arad, Landau, Vazirani and Vidick}
 \author{}
-\date{2026-12-07}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source statement}
 
@@ -33,8 +33,8 @@ lines~1620--1645, and Figure~\path{fig:merge-prime}) assert respectively that:
     \item for a frustration-free chain with a unique ground state $\Gamma$ and
           spectral gap $\gamma$, running the merge tree with the
           length-independent improving family of Theorem~\path{t:aisff} returns
-          an approximating matrix product state in universal polynomial time
-          whose degree is independent of $(q,\gamma)$; and
+          an approximating matrix product state in time $O(n^{1+o(1)}M(n))$,
+          where $M(n)$ is the time to multiply two $n\times n$ matrices; and
     \item under Assumption~(LD), the low-density algorithm
           $\mathrm{LOW}(H,\delta,(\eta,\mu))$ returns, with probability at
           least $1-1/n$, an orthonormal family of low-energy matrix product
@@ -134,8 +134,7 @@ this is the bound $2^{\mathrm{polylog}(n)}$ of Theorem~6.3. For a margin bounded
 below by a constant the exponent is $\widetilde O(\log^3 L)$, the rate named in
 the text before that theorem.
 
-Two polynomial-cost headline theorems sit in the exact same valid-oracle
-bond-certified query model:
+Two polynomial-cost theorems hold in the same query model:
 \begin{itemize}
     \item \emph{Degenerate gapped ground spaces (Theorem~6.1, \path{t:alg1}).}
           Using $R=c+1$ sequential factor-$D$ sample--improve--trim
@@ -155,70 +154,66 @@ bond-certified query model:
               in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost};
               see \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_approximation_parameters.pdf}{the approximation-parameters note}.}
     \item \emph{Unique frustration-free ground states (Theorem~6.2, \path{t:unique}).}
-          Using the length-independent half-scale frustration-free
-          \textsc{Generate} query constructor, at fixed $q\ge 2$, $\gamma>0$,
-          and $1/\delta\le C_\delta(L+1)^{p_\delta}$, the merge tree achieves
-          MPS bond $O((L+2)^{1+\varepsilon})$ and declared cost
-          $O((L+2)^{5+\varepsilon})$ for every $\varepsilon>0$, while the full
-          program achieves unconditional bond certification, output MPS bond
-          $B_{\mathrm{out}}\le C_{\mathrm{out}}(L+2)^{2p_\delta+6}$,
-          merge-tree cost at most $C_{\mathrm{tr}}(L+2)^6$, total declared cost
-          at most $C_{\mathrm{cost}}(L+2)^{6p_\delta+18}$ (universal degrees
-          independent of $q$ and $\gamma$), and high-probability ($>1-1/L$)
-          unit open-MPS output $z$ with overlap $|\langle z,\Gamma\rangle|\ge 1-\delta$,
-          mutual $\delta/2$-closeness to $\mathbb C\Gamma$, and energy at most
-          $\delta$ for every valid
-          oracle.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ffMergeTree_bond_and_cost_le_rpow}
-              and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost}
-              in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFTreeMergeCostBounds}
-              and \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFTreeCost};
-              see \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_unique_ground_state_tree.pdf}{the unique frustration-free tree note}.}
+          Here the cost is charged as in the source, with one matrix
+          multiplication for each tensor that is multiplied or
+          decomposed.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ALVVQuery.matMulCost}
+              in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/MatrixMultiplicationCost}.}
+          If $b\times b$ matrices are multiplied at cost at most $C_Mb^\omega$
+          with $\omega\ge2$, and $1/\delta\le C_\delta(L+2)^p$ with fixed $p$, then
+          for every $\varepsilon>0$ the total cost is at most
+          $C_{\mathrm{cost}}(L+2)^{1+\omega+\varepsilon}$ and the output
+          bond at most $C_{\mathrm{out}}(L+2)^{1+\varepsilon}$, with overlap
+          $|\langle z,\Gamma\rangle|\ge1-\delta$ with probability greater than
+          $1-1/L$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffRelativeRefinement_success_matMulCost_of_poly}
+              in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFRelativeRefinementCost}.}
+          The change to the last step of the algorithm that this needs, and the
+          range of $\delta$ that it does not reach, are the subject of
+          \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_unique_ground_state_tree.pdf}{the unique frustration-free tree note}.
 \end{itemize}
 
-\section{The restriction}
+\section{The convention}
 
-Four aspects are declared or scoped rather than derived at the bit level.
+The three theorems are read as statements about declared costs. The following
+is declared rather than derived, in the formalization as in the source.
 
 \begin{enumerate}
-\item \emph{Declared polynomial costs.} Each query is charged a declared
-    polynomial cost in its dimension and MPS/MPO bond budgets in exact
-    arithmetic. No Turing-machine or circuit implementation of the nine
-    subroutines is verified; the source makes the same high-level cost count.
-\item \emph{Valid oracles.} Correctness and bond certification hold for every
-    valid oracle: one that performs the deterministic linear-algebra primitives
-    exactly, returns any admissible fourth-order soft-truncated or half-scale
-    frustration-free \textsc{Generate} matrix product operator family
-    respecting the certified cardinality and open-MPO bond bounds, and returns
-    any orthonormal basis of the compressed Ritz subspace on the full chain.
-    The honest oracle is valid. The declared cost bound holds unconditionally
-    for every oracle because each program fixes all loop bounds and budgets
-    deterministically from its problem parameters.
-\item \emph{Sampling as input law.} As in the sampled route
-    of~\cite{Landau2015Polynomial}, the Haar random unitaries on the long
-    intervals of the merge tree are passed as a deterministic coordinate input
-    drawn from the product Haar probability measure rather than generated by a
-    pseudorandom bit-stream inside the query monad.
-\item \emph{Exact arithmetic and inherited tree scope.} Bit complexity and
-    floating-point rounding error are outside the model, as they are outside
-    the paper. The modified merge-tree conventions recorded in the low-energy
-    family scope and efficient low-density projector notes (one final collective
-    trim per node, one-sided
-    lower-estimate convention $e_j-10\le p_j\le e_j$, exact-margin state count
-    $\dim G(\eta_{\mathrm{LD}}-\mu)$ in place of the false-source full-window
-    count $\dim G(\eta_{\mathrm{LD}})$, and $q\ge 2$) are inherited. The
-    programs for Theorems~6.1 and~6.3 start, as the source does, at single
-    sites; the program for Theorem~6.2 keeps the full space on intervals of at
-    most $4\ell$ sites.
+\item \emph{The costs.} A query is charged the cost of the textbook algorithm
+    for it on data of the stated dimensions, in exact arithmetic. The source
+    makes the same count in prose: the operations ``can all be computed in time
+    $\tilde O(n\,M(B))$'' (lines~1848--1853).
+\item \emph{The oracle.} Correctness and bond certification are proved for
+    every \emph{valid} oracle: one that performs the deterministic operations
+    exactly, returns an admissible \textsc{Generate} family with the certified
+    cardinality and bond, and returns an orthonormal basis of the compressed
+    Ritz subspace. The honest oracle is valid. The cost bounds hold for every
+    oracle, because each program fixes its loop bounds and budgets from the
+    parameters of the problem.
+\item \emph{The randomness.} The Haar unitaries on the long intervals are an
+    input with the product Haar law. The source also samples from the Haar
+    measure and does not discuss a finite source of random bits.
+\item \emph{Arithmetic.} Bit complexity and rounding errors are outside the
+    model, as they are outside the paper. The programs for Theorems~6.1
+    and~6.3 start, as the source does, at single sites; the program for
+    Theorem~6.2 keeps the full space on intervals of at most $4\ell$ sites.
 \end{enumerate}
 
-\section{Elimination plan}
+\section{Why the convention is not a missing step}
 
-The declared polynomial query-cost model matches the level of abstraction of
-the source's running-time claim and mirrors the companion model
-for~\cite{Landau2015Polynomial}; it is not expected to be replaced by a bit-level
-numerical-analysis formalization. The remaining structural differences between
-the formalized merge tree and the printed description are tracked in the
-companion low-energy family scope note.
+The source bounds the number of tensor-network operations and the size of the
+data on which they act, and cites the operations as standard. The formalized
+theorems prove these bounds with the operations and their costs written out. A
+theorem about an implementation in finite precision would be a different and
+stronger result, which the source does not state.
+
+The convention does not cover differences between the formalized merge tree and
+the printed one, such as the full leaves of length at most $4\ell$, the single
+trimming at the end of a merge, or the dimension of the space returned under
+Assumption~(LD). Nor does it cover the use of \textsc{Generate} as one
+operation where its construction is not formalized. These are recorded, with
+their own status, in the notes on
+\href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_low_energy_family_scope.pdf}{the low-energy family},
+\href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_efficient_low_density_agsp.pdf}{the efficient low-density projector} and
+\href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_approximation_parameters.pdf}{the approximation parameters}.
 
 \bibliographystyle{alpha}
 \bibliography{references}
