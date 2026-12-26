@@ -126,3 +126,22 @@ proves a uniform edge bound for every cut of a finite box or rectangular
 torus in fixed dimension, including three, under a unique ground state
 and a uniform full-system gap. See the [box and explicit spin theorems](../../TNLean/PEPS/AreaLaw/Ferromagnet/Box.lean)
 and the [periodic theorem](../../TNLean/PEPS/AreaLaw/Ferromagnet/Torus.lean).
+
+## Rapid preparation of injective PEPS and Gibbs states
+
+[Reflection-based and block-switched preparation of injective PEPS and Gibbs states](rapid-peps-gibbs-preparation.md)
+strengthens the polylogarithmic adiabatic bounds of
+[Ge, Molnár and Cirac](https://arxiv.org/abs/1508.00570v2) by replacing
+adiabatic stages with localized ground-state reflections and block switches.
+With $\Lambda(x) = (1+\log x)/\sqrt{\delta}$ on a $D$-dimensional lattice, this
+gives explicit gap and logarithmic exponents ($O(N\Lambda^{D+1})$ gates and
+$O(\Lambda^{D+1}(1+\log\Lambda))$ depth), improves the depth to
+$O(\sqrt{\Lambda^D/\delta}\,\Lambda(1+\log\Lambda))$ under an all-values gap on
+doubling lattices (and unconditionally to $O(L^{D/2+1}(1+\log L))$ at high
+temperature with $L=1+\log(N/\varepsilon)$), and gives $N$-independent depth and
+influence radius $O(\log(m/(\delta\varepsilon))/\sqrt{\delta})$ for observables
+on $m$ sites. See
+[`ReflectionPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/ReflectionPreparation.lean),
+[`LocalPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/LocalPreparation.lean),
+[`BlockPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockPreparation.lean),
+and [`BlockStates.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockStates.lean).
