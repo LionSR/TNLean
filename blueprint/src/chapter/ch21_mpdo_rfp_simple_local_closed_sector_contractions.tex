@@ -246,7 +246,8 @@
 \begin{proof}
     \leanok
     \uses{lem:mpdo_eta_of_sector_tensors_apply}
-    No bond joins $l_{k_n}$ to $r_{k_n}$, so the ring is a product over its bonds:
+    No bond joins $l_{k_n}$ to $r_{k_n}$, so the ring is a product over its bonds, up to a permutation
+    of the physical factors:
     \begin{tnmath}
         \[ \tn[trace]{ l_{k_0} & r_{k_0} & l_{k_1} & r_{k_1} & \cdots & l_{k_{N-1}} & r_{k_{N-1}} }
             = \tn{ r_{k_0} & l_{k_1} }\otimes\cdots\otimes\tn{ r_{k_{N-1}} & l_{k_0} } \]
