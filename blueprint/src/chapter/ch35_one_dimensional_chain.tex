@@ -78,17 +78,11 @@ Theorem~B a second way, by a sequential preparation protocol.
                 \mathcal B_A}}\Bigr)\Bigr\}.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_model}
-    These are the log-moment and tail bounds of Lemma~3.1 of
-    \cite{OpenAI2026AreaLaw}, valid on any finite tensor product for terms that act
-    as the identity off their supports.
-
-    The moments are norms of filtered vectors: for $F=\rho_A^{-u/2}$, taken on the
-    support of $\rho_A$ and acting on $A$, one has
-    $M(u)=\mathbb E e^{uK}=\Tr\rho_A^{1-u}=\|F\Omega\|^2$, and with
-    $\sigma=\rho_A^{1-u}/M(u)$,
+    This is Lemma~3.1 of \cite{OpenAI2026AreaLaw}, valid on any finite tensor product for terms that act as
+    the identity off their supports. The moments are norms: with $F=\rho_A^{-u/2}$ on the support of
+    $\rho_A$, $M(u)=\mathbb E e^{uK}=\Tr\rho_A^{1-u}=\|F\Omega\|^2$, and with $\sigma=\rho_A^{1-u}/M(u)$,
     \begin{tnmath}
         \[ \frac1{M(u)}\;\tn[up=A, down=A]{ F & \ulcorner & \urcorner \\ \Omega : wide=2 & & | \\
                 \bar\Omega : wide=2 & & | \\ F^\dagger & \llcorner & \lrcorner \\ "$I\setminus A$" \on (3,2.5) }
@@ -123,13 +117,9 @@ Theorem~B a second way, by a sequential preparation protocol.
     This is the two-copy construction in the paragraph ``Two-sided Gaussian
     filtering'' of \cite{TNLean2026OneDimensional}.
 \end{definition}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:qc_local_circuit}
-    By the matrix-entry characterization, $h_X\otimes\mathbb 1$ and
-    $\mathbb 1\otimes h_X$ are supported on $X$. Adjoints commute with relabelling.
-    Relabelling preserves the operator norm, and tensoring with an identity
-    does not increase it. Hence
+    Both terms are supported on $X$. Relabelling preserves adjoints and the norm, so
     \begin{align}
         \|\widehat h_X\|
         \le\|h_X\otimes\mathbb 1\|+\|\mathbb 1\otimes h_X\|
@@ -187,19 +177,14 @@ Theorem~B a second way, by a sequential preparation protocol.
         \[ \Phi = F_D\Psi = \tn[upward, up={C,Q,D,D,Q,C}]{ & & \times & & & \\ \Omega : wide=3 & & & \Omega : wide=3 & & } \]
     \end{tnmath}
 \end{definition}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_doubled_hamiltonian, thm:peps_sheet_swap_conjugate_support,
         thm:peps_frame_sheet_swap_norm}
-    The support identity for the conjugated doubled interaction gives
-    support on $X$, and taking adjoints preserves Hermiticity.
-    Since $\|F\|\le1$, the doubled interaction estimate gives
+    The support identity for conjugated doubled interactions gives the support $X$, and $\|F\|\le1$ gives
     \begin{align}
         \|F\widehat h_XF^\dagger\|
         \le\|\widehat h_X\|\le2J.
     \end{align}
-    Distributing left and right multiplication over the finite sum proves
-    (\ref{eq:chain_swapped_doubled_operator}).
 \end{proof}
 
 \begin{lemma}[The ground vectors of the doubled and swapped chains]
@@ -222,21 +207,12 @@ Theorem~B a second way, by a sequential preparation protocol.
     arbitrary finite induced domains
     see~\cite{gap:tnlean_one_dimensional_connected_domain_scope}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:chain_doubled_operator,def:chain_swapped_doubled_hamiltonian,thm:permutation_matrix_unitary,thm:mpu_reindex_unitary}
-    The eigenvalues of $H\otimes\mathbb 1+\mathbb 1\otimes H$ are the sums
-    $\lambda+\mu$ of two eigenvalues of $H$. Such a sum equals $2E_0$ only
-    when $\lambda=\mu=E_0$, and is otherwise at least $2E_0+\Delta$; the
-    eigenspace at $2E_0$ is the tensor product of the two ground spaces, the
-    line through $\Omega\otimes\Omega$, and
-    $\|\Omega\otimes\Omega\|=\|\Omega\|^2=1$. Pairing coordinates is
-    unitary, so the same holds for $\widehat H$ and $\Psi$.
-    The regional swap is a permutation matrix; after pairing it remains
-    unitary, $F^\dagger F=\mathbb 1$. Since $\widehat H'=F\widehat HF^\dagger$
-    is unitarily equivalent to $\widehat H$, it has the same spectrum, its
-    ground space is the image of that of $\widehat H$ under $F$, the line
-    through $\Phi=F\Psi$, and $\|\Phi\|=\|\Psi\|=1$.
+    The eigenvalues of $H\otimes\mathbb 1+\mathbb 1\otimes H$ are the sums $\lambda+\mu$ of two eigenvalues
+    of $H$. The value $2E_0$ occurs only for $\lambda=\mu=E_0$, on the line through $\Omega\otimes\Omega$,
+    and the others are at least $2E_0+\Delta$. Pairing coordinates and $F$ are unitary, and
+    $\widehat H'=F\widehat HF^\dagger$, $\Phi=F\Psi$.
 \end{proof}
 
 \begin{lemma}[Supports contained in a prescribed set]
@@ -292,16 +268,12 @@ Theorem~B a second way, by a sequential preparation protocol.
                 "$2R$ sites" : brace, below \on (3,1)..(6,1) \\ "$2R$ sites" : brace, below \on (8,1)..(11,1) } \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_model}
-    A split support contains a site $v$ in $X$ and a site $w$ outside $X$
-    with $|v-w|\le R$. If $w<a$ then every site $x$ of the support satisfies
-    $a-R\le v-R\le x\le w+R<a+R$; if $w\ge b$ then $b-R\le w-R\le x\le v+R<b+R$.
-    A window of at most $2R$ sites has at most $2^{2R}$ subsets. The budget
-    bound follows from the crossing count and the dimension bound $q^{R+1}$. If
-    a support met the shell with index $j$ and left the shell with index
-    $j'>j$, two of its sites would be at distance at least $R+1$.
+    Let a support contain $v\in X$ and $w\notin X$. If $w<a$, its sites $x$ satisfy
+    $a-R\le v-R\le x\le w+R<a+R$; if $w\ge b$, then $b-R\le w-R\le x\le v+R<b+R$. A window has at most
+    $2^{2R}$ subsets, and a support dimension at most $q^{R+1}$. A support split by two shells would have
+    diameter at least $R+1$.
 \end{proof}
 
 % Source: part1_arealaw.tex:706--709, with eq:theta and eq:mgf:152--166.
@@ -322,16 +294,10 @@ Theorem~B a second way, by a sequential preparation protocol.
     This is the consecutive-window counting refinement in the remark on
     sharper constants of~\cite[Part~I]{TNLean2026OneDimensional}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_model}
-    A full window is determined by its least site $a$. If it crosses the cut
-    at position $c$, then $a<c\le a+R$, so its start belongs to $[c-R,c)$,
-    which has at most $R$ sites. A window split by $A$ crosses at least one
-    of the cuts at $l$ and $r$. Its start therefore lies in
-    $[l-R,l)\cup{[r-R,r)}$, a set of at most $2R$ sites. All intervals are
-    clipped to the chain, and natural subtraction is truncated at zero.
-    When $R=0$, or when $A$ is empty, no window is split.
+    If the window $[a,a+R+1)$ crosses the cut at $c$, then $c-R\le a<c$, which leaves at most $R$ starts. A
+    window split by $A$ crosses the cut at $l$ or at $r$.
 \end{proof}
 
 \begin{lemma}[The cut budget for consecutive-window interactions]
@@ -384,16 +350,11 @@ Theorem~B a second way, by a sequential preparation protocol.
     from the remark on sharper constants of
     \cite[Part~I]{TNLean2026OneDimensional}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_model,thm:chain_consecutive_window_count,lem:chain_crossing_count,lem:chain_marginal_tail}
-    Restrict the interaction sum to $h_X\ne0$. The sum remains exactly $H$,
-    and its terms retain their supports, Hermiticity and norm bound $J$.
-    The same unit eigenvector and projector gap therefore apply.
-    The crossing count and $\dim\mathcal H_X\le q^{R+1}$ bound the budget
-    for this restricted family by $B$. Apply the marginal moment estimate
-    to that family. Since $J/\Delta\ge0$, replacing its budget by $B$
-    decreases the allowed radius and increases the quadratic error.
+    Dropping the zero terms changes neither $H$ nor its gap, and the budget is then at most $B$ by
+    Lemma~\ref{thm:chain_consecutive_window_count} and $\dim\mathcal H_X\le q^{R+1}$. Apply
+    Lemma~\ref{lem:chain_marginal_tail}; a larger budget only decreases the radius and increases the error.
 \end{proof}
 
 % Source: part1_arealaw.tex:388--403, single-splitting lemma.
@@ -428,19 +389,14 @@ Theorem~B a second way, by a sequential preparation protocol.
                 X_2 : span, label=above \on (2,3)..(12,3) \\ Y : region, blue, label=below \on (3,1)..(5,1) \\ \sites{14} } \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Choose $v\in Y\cap X_j$ and $w\in Y\setminus X_j$.
-    If $i>j$, then $iR\ge jR+R$. For every $y\in Y$,
+\begin{proof}\leanok
+    Let $v\in Y\cap X_j$ and $w\in Y\setminus X_j$. If $i>j$, then for every $y\in Y$
     \begin{align}
         l-iR & \le l-jR-R\le v-R\le y,\notag \\
         y    & \le v+R<r+jR+R\le r+iR.\notag
     \end{align}
-    Thus $Y\subseteq X_i$. If $i<j$ and $z\in Y\cap X_i$, the same
-    comparison with $z$ in place of $v$ and the indices $i,j$ exchanged
-    would give $Y\subseteq X_j$, contradicting $w\notin X_j$.
-    Hence $Y\cap X_i=\varnothing$. An interval that contains $Y$ or is disjoint
-    from it does not split it.
+    If $i<j$ and $Y$ met $X_i$, the same comparison would give $Y\subseteq X_j$, contradicting
+    $w\notin X_j$.
 \end{proof}
 
 \begin{lemma}[Logarithmic dependence of the interval cut budget]
@@ -503,33 +459,22 @@ Theorem~B a second way, by a sequential preparation protocol.
     This is the near-one Rényi bound in Part~I of
     \cite{TNLean2026OneDimensional}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Write $p_i$ for the eigenvalues of $\rho_X$ and set
-    $M(u)=\sum_i p_i\exp(-u\log p_i)$, with zero terms interpreted as zero.
-    Since $p_i\ge0$ and $\sum_i p_i=1$, Jensen's inequality gives
-    \begin{align}
-        \exp(uS(X))\le M(u).\notag
-    \end{align}
-    The physical log-moment estimate, with the interval cut budget bounded
-    by $B_R$, gives
+\begin{proof}\leanok
+    Let $p_i$ be the positive eigenvalues of $\rho_X$ and
+    $M(u)=\sum_ip_i\exp(-u\log p_i)=\operatorname{Tr}(\rho_X^{1-u})$. Jensen's inequality and
+    Lemma~\ref{lem:chain_marginal_tail}, with cut budget at most $B_R$, give
     \begin{align}
         uS(X)\le\log M(u)
         \le uS(X)+512e\vartheta B_Ru^2
         \qquad(0\le u\le u_0).\notag
     \end{align}
-    Put $s=\sqrt{(1+\vartheta)B_R}\ge1$. Then $u_0\le1/32$, so the
-    orders in the statement are positive. For $u=1-\alpha>0$,
-    $M(u)=\operatorname{Tr}(\rho_X^\alpha)$, including when $\rho_X$
-    has a kernel. Dividing by $u$ proves the first pair of inequalities.
-    Moreover,
+    Divide by $u=1-\alpha>0$. With $s=\sqrt{(1+\vartheta)B_R}$,
     \begin{align}
         512e\vartheta B_Ru
         \le16e\frac{\vartheta B_R}{s}
         \le16es,\notag
     \end{align}
-    which proves the absolute bound. At $u=0$, all conclusions follow
-    from $S_1(X)=S(X)$.
+    which is the absolute bound.
 \end{proof}
 
 \begin{lemma}[Supports split by an arbitrary region of a chain]
@@ -558,21 +503,14 @@ Theorem~B a second way, by a sequential preparation protocol.
     equation~\textup{(count)}, and of the paragraph ``Two-sided Gaussian
     filtering'' of \cite{TNLean2026OneDimensional}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_model,lem:chain_entropy_inequalities,lem:chain_crossing_count}
-    Choose two sites of $X$ with different membership in $D$, and order
-    their coordinates as $a<b$. Along the integer interval from $a$ to
-    $b$, the indicator of $D$ must change at two consecutive sites
-    $p,p+1$. Thus $a\le p<p+1\le b<L$ and $p\in\partial D$.
-
-    For every $x\in X$, the diameter bound gives
-    $x\le a+R$ and $b\le x+R$. Hence
+    Between two sites $a<b$ of $X$ with different membership in $D$ there is a $p\in\partial D$ with
+    $a\le p<p+1\le b$. Every $x\in X$ satisfies $x\le a+R$ and $b\le x+R$, so
     \begin{align}
         \max\{0,p+1-R\}\le x<p+1+R,
     \end{align}
-    so $X\subseteq W_p$. Each window has at most $2R$ sites and hence at most
-    $2^{2R}$ subsets; sum over $p\in\partial D$.
+    and $X\subseteq W_p$. Each window has at most $2^{2R}$ subsets; sum over $p$.
 \end{proof}
 
 \begin{lemma}[The boundary perturbation of a doubled chain]
@@ -615,54 +553,19 @@ Theorem~B a second way, by a sequential preparation protocol.
     \cite{TNLean2026OneDimensional} on a contiguous chain; see
     also~\cite{gap:tnlean_one_dimensional_connected_domain_scope}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_doubled_hamiltonian, thm:peps_sheet_swap_conjugate_support,
         thm:peps_frame_sheet_swap_norm, thm:peps_sheet_swap_doubled_cancellation,
         lem:chain_boundary_crossing_count}
-    The swap exchanges the two copies of a term inside $D$ and fixes a term
-    outside $D$, so only the terms crossing the boundary survive in the difference.
-
-    The support reduction for a conjugated tensor product in paired
-    coordinates shows that $FT_{X,b}F^\dagger$ is supported on $X$.
-    The same is true of $T_{X,b}$, so subtraction preserves its support.
-    Taking adjoints proves Hermiticity. Pairing coordinates preserves
-    the operator norm, and the regional swap satisfies $\|F\|\le1$.
-    Tensoring with an identity does not increase the operator norm, hence
-    \begin{align}
-        \|T_{X,b}\|           & \le\|h_X\|\le J,\notag \\
-        \|FT_{X,b}F^\dagger\| & \le J,\notag           \\
-        \|K_{X,b}\|           & \le J+J=2J.
-    \end{align}
-
-    Swapping exchanges the two replica terms of a support inside $D$: on the two
-    copies of $D$,
+    The swap exchanges the two replica terms of a support inside $D$,
     \begin{tnmath}
         \[ FT_{X,0}F^\dagger = \tn{ \times & \\ h_X & | \\ \times & } = \tn{ | & h_X } = T_{X,1}, \qquad
             FT_{X,1}F^\dagger = T_{X,0} \qquad (X\subseteq D), \]
     \end{tnmath}
-    and it fixes those of a support disjoint from $D$, $FT_{X,b}F^\dagger=T_{X,b}$
-    for $X\cap D=\varnothing$.
-    Adding the two replica terms gives, for every support
-    outside $\mathcal C$,
-    \begin{align}
-        F(T_{X,0}+T_{X,1})F^\dagger=T_{X,0}+T_{X,1}.
-    \end{align}
-    Since $\widehat H=\sum_X(T_{X,0}+T_{X,1})$, only the crossing supports
-    contribute to $F\widehat HF^\dagger-\widehat H$. Finally, Lemma~\ref{lem:chain_boundary_crossing_count}
-    gives $|\mathcal C|\le2^{2R}|\partial D|$; counting the two replica
-    labels for each support gives the stated bound.
-
-    Each term in the resulting expansion is supported on some
-    $X\subseteq Z$, so their finite sum is supported on $Z$. If $z\in Z$,
-    choose a crossing support $X$ containing it. The boundary-window
-    inclusion gives $a+1-R\le z<a+1+R$ for a boundary position
-    $a$, whence $|z-a|\le R$.
-    If $L=0$, the boundary and the crossing family are empty and
-    $\Delta H=0$. Otherwise, a singleton interaction implies
-    $0\le\|h_{\{x\}}\|\le J$ at a site $x$, so $J\ge0$.
-    The triangle inequality and the bound on the number of replica labels
-    now give
+    and fixes those of a support disjoint from $D$, so only $\mathcal C$ contributes. By
+    Lemma~\ref{lem:chain_boundary_crossing_count} $|\mathcal C|\le2^{2R}|\partial D|$, and every $z\in Z$ has
+    $a+1-R\le z<a+1+R$ for some $a\in\partial D$. By the support reduction for conjugated tensor products
+    $FT_{X,b}F^\dagger$ is supported on $X$. As $\|T_{X,b}\|\le\|h_X\|\le J$, $\|K_{X,b}\|\le2J$ and
     \begin{align}
         \|\Delta H\|\le 2J(2|\mathcal C|)\le 2J N_R|\partial D|.
     \end{align}
@@ -685,13 +588,10 @@ Theorem~B a second way, by a sequential preparation protocol.
     A site also forces $J\ge0$. This is the per-site estimate assumed before the
     Lieb--Robinson lemma in Section~1 of~\cite{TNLean2026OneDimensional}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_model,lem:chain_crossing_count}
-    The singleton $\{x\}$ is an admissible support, so
-    $0\le\lVert h_{\{x\}}\rVert\le J$. Every support containing $x$ lies in
-    the clipped interval $[x-R,x+R+1)$, which has at most $2R+1$ sites and hence at
-    most $2^{2R+1}$ subsets.
+    The admissible support $\{x\}$ forces $J\ge0$. A support containing $x$ is one of the at most $2^{2R+1}$
+    subsets of $[x-R,x+R+1)$.
 \end{proof}
 
 \section{The buffered discount with a constant-width buffer}
@@ -716,16 +616,11 @@ Theorem~B a second way, by a sequential preparation protocol.
         \le|\mathcal C|\cdot2a(R+1)^2\varepsilon\,e^{v|t|-\ell/2}.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    For one index $c$ put $A=e^{itH}P_ce^{-itH}$, and let $A_0$ be its
-    expectation on the balls of radius $\lfloor\ell\rfloor$ about $U_c$. The
-    localization estimate gives
-    $\|A-A_0\|\le a|U_c|^2\|P_c\|e^{v|t|-\ell/2}\le a(R+1)^2\varepsilon
-        e^{v|t|-\ell/2}$. Since $U_c\subseteq Z$, the operator $A_0$ is
-    supported on $B$ and fixed by $E_B$, so
-    $\|A-E_B(A)\|=\|(A-A_0)-E_B(A-A_0)\|\le2\|A-A_0\|$. Conjugation and the
-    expectation are linear; summing over $\mathcal C$ proves the claim.
+\begin{proof}\leanok
+    For $c\in\mathcal C$ put $A=e^{itH}P_ce^{-itH}$, and let $A_0$ be its expectation on the balls of radius
+    $\lfloor\ell\rfloor$ about $U_c$. The localization estimate gives
+    $\|A-A_0\|\le a(R+1)^2\varepsilon e^{v|t|-\ell/2}$. As $U_c\subseteq Z$, $E_B$ fixes $A_0$, so
+    $\|A-E_B(A)\|\le2\|A-A_0\|$. Sum over $\mathcal C$.
 \end{proof}
 
 \begin{lemma}[Localization of the relative-evolution generator]
@@ -763,32 +658,27 @@ Theorem~B a second way, by a sequential preparation protocol.
     of~\cite{TNLean2026OneDimensional}, on a contiguous chain; see
     also~\cite{gap:tnlean_one_dimensional_connected_domain_scope}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_swapped_doubled_hamiltonian,thm:chain_partial_swap_boundary,lem:chain_site_norm_budget,lem:graph_evolved_perturbation_localization}
-    The swapped doubled interactions have range $R$ and bound $2J$.
-    Their per-site norm sum is at most $b_0$. The chain localization
-    estimate therefore has constants $a,v$ as displayed.
-    By Lemma~\ref{thm:chain_partial_swap_boundary},
+    The swapped doubled interactions have range $R$, bound $2J$ and per-site norm sum at most $b_0$. By
+    Lemma~\ref{thm:chain_partial_swap_boundary},
     \begin{align}
         K'-K            & =\sum_{X\in\mathcal C_D}\sum_{b\in\{0,1\}}A_{X,b},\notag \\
         \|A_{X,b}\|     & \le2J\le2|J|,\notag                                      \\
         2|\mathcal C_D| & \le N_R|\partial D|\le N_R L.
     \end{align}
-    Each $A_{X,b}$ is supported on $X$, with $|X|\le R+1$.
-    For one such term put $A=e^{itK'}A_{X,b}e^{-itK'}$ and
-    $A_0=E_{N_\ell(X)}(A)$. The chain estimate gives
+    Put $A=e^{itK'}A_{X,b}e^{-itK'}$ and $A_0=E_{N_\ell(X)}(A)$. As $|X|\le R+1$,
+    Lemma~\ref{thm:chain_lieb_robinson} gives
     \begin{align}
         \|A-A_0\|\le2|J|a(R+1)^2e^{v|t|-\ell/2}.
     \end{align}
-    Since $X\subseteq Z$, the operator $A_0$ is supported on $B$ and is
-    fixed by $E_B$. Hence
+    Since $X\subseteq Z$, $E_B$ fixes $A_0$, so
     \begin{align}
         A-E_B(A)     & =(A-A_0)-E_B(A-A_0),\notag \\
         \|A-E_B(A)\| & \le2\|A-A_0\|
         \le4|J|a(R+1)^2e^{v|t|-\ell/2}.
     \end{align}
-    Sum over the crossing replica labels.
+    Sum over the labels $X,b$.
 \end{proof}
 
 \begin{lemma}[A supported Gaussian integral on a graph]
@@ -813,13 +703,10 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:qc_supported_gaussian_projection_bounds}
-    Apply Lemma~\ref{thm:qc_supported_gaussian_projection_bounds} with
-    $B_g=N(Z)$, $B_o=N(Q)$ and output region $B=N(Q\cup Z)$; the path is
-    chosen from $K,K',N(Z)$ before $Q,W,\eta,T$. The generator hypothesis
-    and the localization estimate, with $|Q|\le|V|$, give
-    $\varepsilon_g=d|V|e^{vT-\ell/2}$ and $\varepsilon_o=a|V|^2e^{vT-\ell/2}$.
-    Since $|V|\le|V|^2$ and $a,d,T\ge0$,
-    $a|V|^2+d|V|T\le(a+d)|V|^2(1+T)$, and substitution gives the error.
+    Apply Lemma~\ref{thm:qc_supported_gaussian_projection_bounds} with $B_g=N(Z)$, $B_o=N(Q)$ and
+    $B=N(Q\cup Z)$; the path is chosen from $K,K',N(Z)$ before $Q,W,\eta,T$. Here
+    $\varepsilon_g=d|V|e^{vT-\ell/2}$, $\varepsilon_o=a|V|^2e^{vT-\ell/2}$ and
+    $a|V|^2+d|V|T\le(a+d)|V|^2(1+T)$.
 \end{proof}
 
 \begin{lemma}[A supported Gaussian integral on a contiguous chain]
@@ -874,22 +761,18 @@ Theorem~B a second way, by a sequential preparation protocol.
 \begin{proof}\leanok
     \uses{def:chain_swapped_doubled_hamiltonian, thm:chain_relative_generator_localization,
         lem:graph_supported_gaussian_integral, lem:chain_site_norm_budget}
-    Let $a,v$ be the localization constants, put
-    $d=4|J|a(R+1)^2N_R$ and $C=a+d>0$.
-    Apply Lemma~\ref{thm:qc_supported_gaussian_projection_bounds} with
-    $B_g=N(Z)$, $B_o=N(Q)$ and output region $B=N(Q\cup Z)$.
-    The path is chosen from $K,K',N(Z)$ before $Q,W,\eta,T$.
-    The physical generator and observable estimates, with $|Q|\le L$, give
+    Let $a,v$ be the constants of Lemma~\ref{thm:chain_relative_generator_localization}, and put
+    $d=4|J|a(R+1)^2N_R$ and $C=a+d$. Apply Lemma~\ref{thm:qc_supported_gaussian_projection_bounds} with
+    $B_g=N(Z)$, $B_o=N(Q)$ and $B=N(Q\cup Z)$; the path is chosen from $K,K',N(Z)$ before $Q,W,\eta,T$. By
+    Lemmas~\ref{thm:chain_relative_generator_localization} and~\ref{thm:chain_lieb_robinson}, with $|Q|\le L$, its hypotheses hold for
     \begin{align}
         \varepsilon_g & =dLe^{vT-\ell/2},\notag   \\
         \varepsilon_o & =aL^2e^{vT-\ell/2}.\notag
     \end{align}
-    Since $L\le L^2$ for every natural $L$ and $a,d,T\ge0$,
+    Insert this in (\ref{eq:qc_gaussian_projection_error}) and use
     \begin{align}
         aL^2+dLT & \le(a+d)L^2(1+T).\notag
     \end{align}
-    Substitution in (\ref{eq:qc_gaussian_projection_error}) gives the stated
-    error. The same theorem gives the support and norm bounds.
 \end{proof}
 
 \begin{lemma}[Information reset from a supported localization]
@@ -917,13 +800,11 @@ Theorem~B a second way, by a sequential preparation protocol.
     $N_\ell(Q\cup Z)$ is disjoint from $R_0\cup C_0$ whenever
     $\ell+R\le w$. Then $I(R_0:C_0)_\Omega\le L^{-p}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_reset_regional_filter, thm:peps_reset_polar_step,
         thm:regional_reset_cores_entropy}
-    This is the argument of Lemma~\ref{thm:chain_information_reset} below,
-    with the supported Gaussian integral and the separation of the reset
-    support from the cores taken as the two hypotheses.
+    The proof of Lemma~\ref{thm:chain_information_reset} below uses of the chain only the supported Gaussian
+    integral and the separation, which are the hypotheses.
 \end{proof}
 
 \begin{lemma}[Information reset on a contiguous chain]
@@ -955,90 +836,62 @@ Theorem~B a second way, by a sequential preparation protocol.
     lemma in Part~II of~\cite{TNLean2026OneDimensional} on a contiguous chain; see
     also~\cite{gap:tnlean_one_dimensional_connected_domain_scope}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:information_reset_of_supported_localization, thm:chain_supported_gaussian_integral}
-    The gap gives a filter that takes $\Psi=\Omega\otimes\Omega$ approximately to the
-    state $\Phi$ with the two copies of $D$ exchanged. Localized and corrected to a
-    unitary, it does not touch the cores, so it cannot change their joint marginal,
-    and in $\Phi$ the two cores are independent.
+    The gap gives a filter that takes $\Psi=\Omega\otimes\Omega$ approximately to $\Phi=F_D\Psi$, in which
+    the two cores are independent. Localized and corrected to a unitary, it does not touch the cores and
+    keeps their joint marginal.
 
-    Set $r=2p+10$. Choose the Gaussian constants $A,T_0>0$ from
-    Corollary~\ref{thm:peps_reset_regional_filter} once, and choose the locality
-    constants $C,v>0$ from Lemma~\ref{thm:chain_supported_gaussian_integral}.
-    Put
+    Set $r=2p+10$, take $A,T_0>0$ from Corollary~\ref{thm:peps_reset_regional_filter} and $C,v>0$ from
+    Lemma~\ref{thm:chain_supported_gaussian_integral}, and put
     \begin{align}
         P                & =C(1+T_0),\notag       \\
         K_{\mathrm{loc}} & =4(vT_0+15+r+P),\notag \\
         C_p              & =K_{\mathrm{loc}}+R+4.
     \end{align}
-    Choose a natural $L_0\ge\max\{1,8\sqrt8(1+\log q)\}$.
-    Nonnegativity of mutual information gives $b\ge0$. Hence, for
-    $B_*=1+b+\log L$, one has $B_*\ge1$.
-
-    Put $Q=I\setminus(D\cup C)$, let $Z$ be the union of the supports
-    crossing $D$, and put $\Psi=\Omega\otimes\Omega$, $\Phi=F_D\Psi$.
-    The regional Gaussian theorem constructs the buffer contraction
-    $W$ and a real overlap $z\ge e^{-2b}$; its truncated two-sided integral
-    $M_T$, of variance $AB_*$ and cutoff $T=T_0B_*$, satisfies
+    Take a natural $L_0\ge\max\{1,8\sqrt8(1+\log q)\}$ and put $B_*=1+b+\log L\ge1$. The corollary gives a contraction $W$ on the buffer
+    $Q=I\setminus(D\cup C)$ and $z\ge e^{-2b}$ whose truncated integral $M_T$, of variance $AB_*$ and cutoff
+    $T=T_0B_*$, satisfies
     \begin{align}
         \|M_T\Psi-z\Phi\|,\quad\|M_T^*\Phi-z\Psi\|
         \le3\varepsilon,\qquad
         \varepsilon=e^{-10b}L^{-r}.
     \end{align}
-    Behind $W$ is an isometry $V$ on the buffer that splits the ground vector
-    approximately, into purifications of its reduced states on $D$ and on $C$:
+    Behind $W$ is an isometry $V$ that approximately splits the ground vector on the buffer:
     \begin{tnmath}
         \[ \tn[up={D,\mathcal B_D,\mathcal B_C,C}]{ | & V & & | \\ \Omega : block, wide=4 & & & }
             \approx \tn[up={D,\mathcal B_D,\mathcal B_C,C}]{ s & & s' & } \]
     \end{tnmath}
-    Take $\ell=\lceil K_{\mathrm{loc}}B_*\rceil$.
-    Lemma~\ref{thm:chain_supported_gaussian_integral} gives its supported
-    approximation $M_{\mathrm{loc}}$ on
-    $S=N_\ell(Q\cup Z)$.
-    The elementary exponential estimate, reserving a factor
-    $e^{-\ell/4}$ to absorb $P$, gives
+
+    Let $\ell=\lceil K_{\mathrm{loc}}B_*\rceil$ and $Z$ the union of the supports crossing $D$.
+    Lemma~\ref{thm:chain_supported_gaussian_integral} gives $M_{\mathrm{loc}}$ on $S=N_\ell(Q\cup Z)$ with
     \begin{align}
         \|M_{\mathrm{loc}}-M_T\|
          & \le C L^2(1+T_0B_*)e^{vT_0B_*-\ell/2}
-        \le\varepsilon.
+        \le\varepsilon,
     \end{align}
-    Indeed $\ell/4\ge P$, $P e^{-P}\le1$, and the remaining quarter-decay
-    absorbs $L^4(1+T_0B_*)$, with coefficient $P$; here $L^2\le L^4$.
-    The two normalized ground vectors therefore have residuals at most
-    $4\varepsilon$ for $M_{\mathrm{loc}}$.
-    The same-support polar correction of
-    Lemma~\ref{thm:peps_reset_polar_step} constructs a unitary $V$ on $S$
-    satisfying
+    as one factor $e^{-\ell/4}\le e^{-P}$ absorbs $P$, the other $L^4(1+T_0B_*)$. Its residuals are at most
+    $4\varepsilon$, so Lemma~\ref{thm:peps_reset_polar_step} gives a unitary $V$ on $S$ with
     \begin{align}
         \delta:=\|V\Psi-\Phi\|\le8L^{-r}.
     \end{align}
 
-    The ceiling bound and $B_*\ge1$ give
-    $\ell+R<C_pB_*=w$.
-    In the path graph of the chain the graph distance is $|x-y|$, so the
-    margins give $N_{\ell+R}(R_0)\subseteq D$ and $N_{\ell+R}(C_0)\subseteq C$
-    by Lemma~\cite[``Neighbourhoods of crossing supports avoid cores'']{QICLean2026Blueprint}, and
-    Lemma~\cite[``Neighbourhoods of crossing supports avoid cores'']{QICLean2026Blueprint} makes $S=N_\ell(Q\cup Z)$
-    disjoint from both cores. For $R=\ell=1$ and margins of three sites:
+    As $\ell+R<C_pB_*=w$, $S$ avoids both cores by
+    Lemma~\cite[``Neighbourhoods of crossing supports avoid cores'']{QICLean2026Blueprint}; for $R=\ell=1$
+    and margins of three sites:
     \begin{tnmath}
         \[ \tn[gap=.55]{ S : region, orange, label=above \on (1,1)..(4,1) \\ S : region, orange, label=above \on (10,1)..(14,1) \\
                 R_0 : region, blue, label=above \on (6,1)..(8,1) \\ C_0 : region, blue, label=above \on (17,1)..(22,1) \\ \sites{22} \\
                 Q : brace, below \on (1,1)..(2,1) \\ D : brace, below \on (3,1)..(11,1) \\ Q : brace, below \on (12,1)..(13,1) \\
                 C : brace, below \on (14,1)..(22,1) } \]
     \end{tnmath}
-    Hence $V$ acts trivially on their joint marginal in each
-    replica. The entropy comparison of
-    Lemma~\ref{thm:regional_reset_cores_entropy}, applied to the unitary
-    $V$ supported on $S$, yields
+    Lemma~\ref{thm:regional_reset_cores_entropy} yields
     \begin{align}
         I_\Omega(R_0:C_0)
          & \le8\sqrt\delta\,\log(e q^{|R_0|})\notag \\
-         & \le8\sqrt\delta\,(1+L\log q).
+         & \le8\sqrt\delta\,(1+L\log q),
     \end{align}
-    Since $L\ge L_0$, Theorem~\cite[``The entropy cost of the reset'']{QICLean2026Blueprint}, with
-    $r=2p+10$, bounds the last expression by $L^{-p}$.
-    Empty cores cause no exception: their mutual information is zero.
+    which is at most $L^{-p}$ by Theorem~\cite[``The entropy cost of the reset'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[The size of a coordinate enlargement]
@@ -1096,36 +949,25 @@ Theorem~B a second way, by a sequential preparation protocol.
               and the last term is at most $m\log2$ when $E\le\Delta/2$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The filters $L_j$ are positive, act on the regions $D_j$, here
-    $D_0\subset D_1\subset D_2$, satisfy $\Tr L_j^m=1$, and maximize the norm
+\begin{proof}\leanok
+    The filters $L_j\ge0$ on the regions $D_j$, with $\Tr L_j^m=1$, maximize the norm
     \begin{tnmath}
         \[ \|L_2L_1L_0\Omega\|=\Biggl\|\;\tn[upward]{ L_2 : wide=7 & & & & & & \\ & L_1 : wide=5 & & & & & \\ & & L_0 : wide=3 & & & & \\
                 \Omega : wide=7 & & & & & & }\;\Biggr\| \]
     \end{tnmath}
-    The first two parts are the quadratic and the logarithmic energy
-    estimates for filter prefixes, summed over $m$ regions of weight $2/m$.
-    The logarithmic estimate needs
-    $(4/m)\log(e\dim\mathcal H_{S_i})\le1$ for every split support, which
-    holds because $\log(e\dim\mathcal H_{S_i})\le\sqrt B\le m/128$.
-    For the third part apply the finite-dimensional buffered discount to
-    the shells $D_j\setminus X$. Their weights are at most $1/2$ and sum to
-    two; $m\ge128\sqrt{(1+\vartheta)B}$ is the tail-radius condition, and
-    the error terms sum to at most
-    $m\cdot1024e\vartheta B(2/m)^2=4096e\vartheta B/m$.
-
-    The energy estimates concern a single filter for each support. Let
-    $\phi$ be the maximizing vector divided by its norm, and let $K$ be the
-    product of all filters. If $D_j$ splits $S_i$, the filters outside $D_j$ drop
-    out, since each commutes with the reduced state of $\phi$ on its shell, and
-    those inside commute with $h_i$. On $D_{j-1}$, $D_j\setminus D_{j-1}$ and
-    the other sites, from top to bottom,
+    Let $\phi$ be the normalized maximizing vector and $K$ the product of all filters. If $D_j$ splits $S_i$, only $L_j$
+    matters for $h_i$: the filters outside $D_j$ commute with the reduced state of $\phi$ on their shells and
+    those inside with $h_i$. On $D_{j-1}$, $D_j\setminus D_{j-1}$ and the other sites, from top to bottom,
     \begin{tnmath}
         \[ \langle\phi,Kh_iK^{-1}\phi\rangle = \langle\phi,L_jh_iL_j^{-1}\phi\rangle
             = \circuit{ \phi : tall=3, left=none & L_j^{-1} : tall=2 & & L_j : tall=2 & \bar\phi : tall=3, right=none, gray \\
                 & & h_i : tall=2 & & \\ & & & & } \]
     \end{tnmath}
+    Parts 1 and 2 are the quadratic and the logarithmic estimate of this energy, summed over $m$ regions of weight $2/m$; the
+    latter needs $\frac4m\log(e\dim\mathcal H_{S_i})\le\frac4m\sqrt B\le\frac1{32}$.
+
+    Part 3 is the finite-dimensional buffered discount for the shells $D_j\setminus X$, whose errors sum to at most
+    $m\cdot1024e\vartheta B(2/m)^2=4096e\vartheta B/m$.
 \end{proof}
 
 \begin{lemma}[Buffered discount from a common shell budget]
@@ -1162,16 +1004,13 @@ Theorem~B a second way, by a sequential preparation protocol.
          & \le S_\Omega(X)+\frac{4096\,e\,\vartheta B}{m}+m\log2.\notag
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_single_splitting,lem:uniform_shell_discount}
-    Apply Lemma~\ref{lem:uniform_shell_discount} to the regions
-    $D_j=[l-(j+1)R,r+(j+1)R)\cap I$ and $Z=[l-mR,r+mR)\cap I$. The diameter
-    bound implies that each support is split by at most one $D_j$. The
-    energy is at most $16Nq^{2(R+1)}J/m$ by the squared-dimension estimate
-    with $\kappa=4$ and at most $32\,e\,N\ell_R^2J/m$ by the logarithmic
-    estimate of \cite[Part~I, Remark~6.3]{TNLean2026OneDimensional}; the
-    choice of $m$ makes the smaller of the two bounds at most $\Delta/2$.
+    Apply Lemma~\ref{lem:uniform_shell_discount} to $D_j=[l-(j+1)R,r+(j+1)R)\cap I$ and
+    $Z=[l-mR,r+mR)\cap I$; a support is split by at most one $D_j$. The energy is at most
+    $16Nq^{2(R+1)}J/m$ by part~1 with $\kappa=4$ and at most $32\,e\,N\ell_R^2J/m$ by part~2
+    \cite[Part~I, Remark~6.3]{TNLean2026OneDimensional}, and the choice of $m$ makes one of these at most
+    $\Delta/2$.
 \end{proof}
 
 % Source: part1_arealaw.tex, eq:CE, lem:buffer and eq:final,
@@ -1206,29 +1045,16 @@ Theorem~B a second way, by a sequential preparation protocol.
     These are the constants in Lemma~4.2 of
     \cite{TNLean2026OneDimensional}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_single_splitting,lem:chain_crossing_count,lem:uniform_shell_discount}
-    Apply Lemma~\ref{lem:uniform_shell_discount} with $\kappa=2$ and
-    the coordinate shells of radius $(j+1)R$ and weights
-    $a_j=2/m_{\mathrm{pol}}$. Each support is split at most once,
-    each interval splits at most $N_R$ supports, and every support
-    has dimension at most $q^{R+1}$. The quadratic interaction
-    estimate in the proof of Lemma~4.2 of
-    \cite{TNLean2026OneDimensional} therefore gives total energy
-    increase at most $C_E^{\mathrm{pol}}/m_{\mathrm{pol}}$.
-    The second threshold bounds this by $\Delta/4$.
-    The first and third thresholds give the admissible marginal
-    tail radius, while the fourth bounds the total tail error by one.
-    Finally,
+    Apply Lemma~\ref{lem:uniform_shell_discount} with $\kappa=2$ to the shells of radius $(j+1)R$, each of which splits at most
+    $N_R$ supports, of dimension at most $q^{R+1}$. By the second threshold the energy increases by at most
+    $C_E^{\mathrm{pol}}/m_{\mathrm{pol}}\le\Delta/4$; the fourth bounds the tail error by one, and
     \begin{align}
         -m_{\mathrm{pol}}\log\left(
         1-\frac{C_E^{\mathrm{pol}}}{m_{\mathrm{pol}}\Delta}\right)
-         & \le\frac{2C_E^{\mathrm{pol}}}{\Delta},\notag
+         & \le\frac{2C_E^{\mathrm{pol}}}{\Delta}.\notag
     \end{align}
-    since $0\le C_E^{\mathrm{pol}}/(m_{\mathrm{pol}}\Delta)\le1/4$.
-    Substituting these estimates into the weighted entropy comparison
-    proves (\ref{eq:chain_polynomial_discount}).
 \end{proof}
 
 \begin{lemma}[The interval bound with the printed constants]
@@ -1301,25 +1127,19 @@ Theorem~B a second way, by a sequential preparation protocol.
     $64\,e\,N_R\ell_R^2$ of $E_R$ is the logarithmic energy estimate of
     Remark~6.3 of \cite{TNLean2026OneDimensional}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:chain_crossing_count,def:chain_model,thm:chain_family_budget_discount}
-    This is Lemma~\ref{thm:chain_family_budget_discount} for all supports, with
-    $N=N_R$ and $B=B_R$ by Lemma~\ref{lem:chain_crossing_count}: the buffered
-    discount of Lemma~3.2 of \cite{OpenAI2026AreaLaw} for the nested shells
-    $X_j=X^{+(j+1)R}$, $0\le j<m$, with the weights $a_j=2/m$, and with the
-    three-lines estimate of Remark~6.3 of \cite{TNLean2026OneDimensional} for the
-    energy.
+    This is Lemma~\ref{thm:chain_family_budget_discount} with $N=N_R$ and $B=B_R$, by
+    Lemma~\ref{lem:chain_crossing_count}: the buffered discount of Lemma~3.2 of \cite{OpenAI2026AreaLaw} for
+    the shells $X_j=X^{+(j+1)R}$.
 
-    Schmidt pinning bounds the maximal norm from below. Let $X_0\subset X_1$ be
-    two shells and $T_j=X_j\setminus X$, and decompose
+    There Schmidt pinning bounds the maximal norm from below. For two shells and $T_j=X_j\setminus X$,
     \begin{tnmath}
         \[ \tn[gap=1.8, up={X,T_0,T_1\setminus T_0,I\setminus X_1}]{ \Omega : wide=4 & & & }
             =\sum_i\sqrt{p_i}\;\tn[gap=1.8, up={X,T_0,T_1\setminus T_0,I\setminus X_1}]{ u_i & w_i : wide=3 & & } \]
     \end{tnmath}
-    into orthonormal families $u_i$ and $w_i$. The filters
-    $|u_i\rangle\langle u_i|\otimes M_j$, with $M_j\ge0$ on $T_j$, give (the
-    projection is drawn once)
+    with orthonormal families, and the filters $|u_i\rangle\langle u_i|\otimes M_j$, $M_j\ge0$ on $T_j$, give
+    (the projection is drawn once)
     \begin{tnmath}
         \[ \tn[upward]{ & M_1 : wide=2 & & \\ {|u_i\rangle\langle u_i|} : gate, blue & M_0 & & \\ \Omega : wide=4 & & & }
             = \sqrt{p_i}\;\tn[upward]{ & M_1 : wide=2 & & \\ & M_0 & & \\ u_i & w_i : wide=3 & & } \]
@@ -1353,22 +1173,14 @@ Theorem~B a second way, by a sequential preparation protocol.
     If every interval has entropy at most
     $C\ge0$, then every subset $A$ has entropy at most $C\,|\partial A|$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_model}
-    Subadditivity and purity are the finite-product entropy inequalities of the
-    companion library; the Araki--Lieb inequality is purity,
-    $S(X)=S(\Lambda\setminus X)$, followed by subadditivity for the disjoint
-    union $\Lambda\setminus X=(\Lambda\setminus(X\cup T))\cup T$. The dimension
-    bound is the entropy bound $\log\dim$ for a trace-one positive state. For
-    the last claim, induct on the number of sites of $A$. If $A$ is empty or
-    the whole chain its entropy vanishes. Otherwise split off the maximal run
-    $I$ of consecutive sites starting at the least position of $A$.
-    Subadditivity gives $S(A)\le S(I)+S(A\setminus I)\le C+S(A\setminus I)$,
-    every boundary edge of $A\setminus I$ is a boundary edge of $A$, and $A$
-    has at least one more boundary edge (the edge at the right end of $I$ when
-    $A\setminus I$ is nonempty, and an edge at an end of $I$ otherwise, since
-    $I$ is then a proper nonempty subset of the chain).
+    The first inequality is subadditivity, the second its case
+    $S(X)=S(\Lambda\setminus X)\le S(\Lambda\setminus(X\cup T))+S(T)=S(X\cup T)+S(T)$ for a pure state.
+
+    For the last claim, induct on the size of $A$, nonempty and proper. If $I$ is its first maximal run of consecutive sites,
+    $S(A)\le C+S(A\setminus I)$, and $A$ has at least one boundary edge more than $A\setminus I$: at the right end of $I$ if
+    $A\ne I$, at an end of $I$ otherwise.
 \end{proof}
 
 \begin{lemma}[Entropy at local dimension one]
@@ -1381,12 +1193,9 @@ Theorem~B a second way, by a sequential preparation protocol.
     dimension-one case of the entropy dimension bound used in
     \cite[Part~I]{TNLean2026OneDimensional}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:rank_one_entropy_zero}
-    The reduced state on $A$ is positive semidefinite with trace one.
-    Its space has dimension one, so its rank is at most one and its
-    von Neumann entropy vanishes.
+    A density matrix on a one-dimensional space has entropy zero.
 \end{proof}
 
 \begin{theorem}[The one-dimensional area law on a chain]
@@ -1435,17 +1244,13 @@ Theorem~B a second way, by a sequential preparation protocol.
     This is the connected case of Theorem~A; the general case is
     Theorem~\ref{thm:domain_area_law}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:chain_buffer_discount,lem:chain_entropy_inequalities}
-    The discount of Lemma~\ref{lem:chain_buffer_discount} and the Araki--Lieb
-    inequality of Lemma~\ref{lem:chain_entropy_inequalities} give
-    $S(X)-2S(T)\le S(X\cup T)-S(T)\le\frac12S(X)+\frac12C_{\mathrm{disc}}$,
-    hence $S(X)\le4S(T)+C_{\mathrm{disc}}$, and $S(T)\le|T|\log q\le
-        2mR\log q$. The linear bound uses
-    $m\le(5+E_R+128B_R)(1+\vartheta)$, which follows from
-    $\sqrt{(1+\vartheta)B_R}\le(1+\vartheta)B_R$, and $m\ge4$. The subset
-    bound is the second part of Lemma~\ref{lem:chain_entropy_inequalities}.
+    Lemmas~\ref{lem:chain_buffer_discount} and~\ref{lem:chain_entropy_inequalities} give
+    $S(X)-2S(T)\le S(X\cup T)-S(T)\le\frac12S(X)+\frac12C_{\mathrm{disc}}$, hence
+    $S(X)\le4S(T)+C_{\mathrm{disc}}$, with $S(T)\le2mR\log q$. The linear bound uses $m\ge4$ and
+    $m\le(5+E_R+128B_R)(1+\vartheta)$, as $\sqrt{(1+\vartheta)B_R}\le(1+\vartheta)B_R$. For subsets use
+    Lemma~\ref{lem:chain_entropy_inequalities}.
 \end{proof}
 
 \begin{corollary}[Cubic logarithmic dependence on the local dimension]
@@ -1479,22 +1284,14 @@ Theorem~B a second way, by a sequential preparation protocol.
     Here $K_R$ is fixed before all other data. This is the fixed-range logarithmic
     dependence in \cite[Part~I, Remark~6.3]{TNLean2026OneDimensional}.
 \end{corollary}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_budget_log_sq,thm:chain_area_law,thm:chain_entropy_dim_one}
-    For $q\ge2$, put $t=\log q/\log2\ge1$. Since
-    $\log(e\,q^{R+1})=1+(R+1)\log q\le t\log(e\,2^{R+1})$, the energy entry
-    satisfies $E_R(q)\le64\,e\,N_R\log^2(e\,q^{R+1})\le
-        64\,e\,N_R\log^2(e\,2^{R+1})\,t^2$, and
-    Lemma~\ref{thm:chain_budget_log_sq} gives $B_R(q)\le B_R(2)t^2$. Hence
-    the factor $5+E_R+128B_R$ of $C_0(q,R)$ is at most $t^2$ times the
-    factor $5+64\,e\,N_R\log^2(e\,2^{R+1})+128B_R(2)$ of $K_R$. Also
-    $8R\log q+\log2\le(8R\log2+\log2)t$ and $B_R(q)\le B_R(2)t^3$. Summing
-    proves (\ref{eq:chain_log_cube_coefficient}). Combine this with
-    Theorem~\ref{thm:chain_area_law} to obtain
-    (\ref{eq:chain_log_cube_entropy}) for $q\ge2$.
-    At $q=1$, Lemma~\ref{thm:chain_entropy_dim_one} gives $S(A)=0$,
-    which equals the right-hand side of~(\ref{eq:chain_log_cube_entropy}).
+    For $q\ge2$, put $t=\log q/\log2\ge1$. From $\log(e\,q^{R+1})\le t\log(e\,2^{R+1})$ and
+    Lemma~\ref{thm:chain_budget_log_sq},
+    $E_R(q)\le64\,e\,N_R\log^2(e\,2^{R+1})\,t^2$ and $B_R(q)\le B_R(2)t^2\le B_R(2)t^3$, and
+    $8R\log q+\log2\le(8R\log2+\log2)t$. This is (\ref{eq:chain_log_cube_coefficient}), and
+    Theorem~\ref{thm:chain_area_law} gives (\ref{eq:chain_log_cube_entropy}). At $q=1$, $S(A)=0$ by
+    Lemma~\ref{thm:chain_entropy_dim_one}.
 \end{proof}
 
 % Source: part1_arealaw.tex:706--745, combining the count and energy refinements.
@@ -1544,27 +1341,22 @@ Theorem~B a second way, by a sequential preparation protocol.
     \cite[Part~I, Remark~6.3]{TNLean2026OneDimensional} with the constants of
     Theorem~\ref{thm:chain_area_law}.
 \end{corollary}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_window_cut_budget,thm:chain_family_budget_discount,thm:chain_interval_enlargement_size,lem:chain_entropy_inequalities}
-    Restrict the interaction sum to its nonzero terms. The sum is still
-    the original $H$, and each term retains its support, Hermiticity
-    and norm bound $J$. At most $2R$ nonzero terms cross an interval, and
-    Lemma~\ref{thm:chain_window_cut_budget} bounds every interval cut budget
-    by $B_{\mathrm{win}}$. Choose
-    $m=\lceil\max\{4,\min\{64Rq^{2(R+1)},128\,e\,R\ell_R^2\}\vartheta,
-        128\sqrt{(1+\vartheta)B_{\mathrm{win}}}\}\rceil$.
-    Lemma~\ref{thm:chain_family_budget_discount}, Araki--Lieb and
-    Lemma~\ref{thm:chain_interval_enlargement_size} give
+    Drop the zero terms. At most $2R$ others cross an interval, and Lemma~\ref{thm:chain_window_cut_budget}
+    bounds its cut budget by $B_{\mathrm{win}}$. With
+    \[
+        m=\bigl\lceil\max\bigl\{4,\ \min\{64Rq^{2(R+1)},128\,e\,R\ell_R^2\}\vartheta,\
+        128\sqrt{(1+\vartheta)B_{\mathrm{win}}}\bigr\}\bigr\rceil,
+    \]
+    Lemmas~\ref{thm:chain_family_budget_discount}
+    and~\ref{thm:chain_interval_enlargement_size} give, as for Theorem~\ref{thm:chain_area_law},
     \begin{align}
         S(X)
          & \le8mR\log q+\frac{4096\,e\,\vartheta B_{\mathrm{win}}}{m}+m\log2\notag \\
          & \le C_{0,\mathrm{win}}(q,R)(1+\vartheta)\notag
     \end{align}
-    for every interval $X$, as in the proof of
-    Theorem~\ref{thm:chain_area_law}. The interval-to-subset
-    inequality of Lemma~\ref{lem:chain_entropy_inequalities} proves
-    (\ref{eq:chain_window_area_law}).
+    for every interval $X$. For subsets use Lemma~\ref{lem:chain_entropy_inequalities}.
 \end{proof}
 
 \begin{corollary}[Polynomial dependence on the interaction range]
@@ -1593,23 +1385,13 @@ Theorem~B a second way, by a sequential preparation protocol.
     dependence in \cite[Part~I, Remark~6.3]{TNLean2026OneDimensional} for
     consecutive windows.
 \end{corollary}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_window_area_law,thm:chain_range_zero_entropy,thm:chain_entropy_dim_one}
-    If $R=0$, Lemma~\ref{thm:chain_range_zero_entropy} gives
-    $S_\Omega(A)=0$.
-    If $q=1$, Lemma~\ref{thm:chain_entropy_dim_one} gives the same
-    conclusion. The right-hand side of
-    (\ref{eq:chain_window_range_entropy}) vanishes in both cases.
-
-    It remains to consider $R\ge1$ and $q\ge2$. Put $x=R\log q\ge c$
-    and abbreviate $B=B_{\mathrm{win}}(q,R)\ge1$.
-    The energy entry of $C_{1,\mathrm{win}}$ is at most
-    $128\,e\,R\ell_R^2\le64eB$, so $C_{1,\mathrm{win}}\le(133+64e)B$; also
-    $8x+c\le9x$ and $1024eB\le(1024e/c)Bx$. Formula
-    (\ref{eq:chain_window_area_constant}) therefore gives
-    $C_{0,\mathrm{win}}\le CBx$. Also $R+1\le2R$ and
-    $1\le c^{-2}Rx^2$, so
+    For $R=0$ or $q=1$ both sides vanish, by Lemmas~\ref{thm:chain_range_zero_entropy}
+    and~\ref{thm:chain_entropy_dim_one}. Otherwise put $x=R\log q\ge c$ and $B=B_{\mathrm{win}}(q,R)\ge1$. As
+    $128\,e\,R\ell_R^2\le64eB$, $C_{1,\mathrm{win}}\le(133+64e)B$; also $8x+c\le9x$ and
+    $1024eB\le(1024e/c)Bx$, so $C_{0,\mathrm{win}}\le CBx$ by (\ref{eq:chain_window_area_constant}). With
+    $R+1\le2R$ and $1\le c^{-2}Rx^2$,
     \begin{align}
         B
          & =1+2R\bigl[1+(R+1)\log q\bigr]^2\notag       \\
@@ -1618,8 +1400,7 @@ Theorem~B a second way, by a sequential preparation protocol.
         C_{0,\mathrm{win}}(q,R)
          & \le CKRx^3=CKR\bigl[\log(q^R)\bigr]^3.\notag
     \end{align}
-    Substitution in~(\ref{eq:chain_window_area_law}) proves
-    (\ref{eq:chain_window_range_entropy}).
+    Substitute in~(\ref{eq:chain_window_area_law}).
 \end{proof}
 
 \section{Finite sets of integers}
@@ -1686,11 +1467,8 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:domain_model,lem:chain_site_norm_budget}
-    The singleton $\{x\}$ is admissible, so
-    $0\le\|h_{\{x\}}\|\le J$.
-    Extend the interactions by zero to the chain of increasing labels. The
-    inclusion of domain supports into chain supports is injective and preserves the
-    terms and membership of $x$, so Lemma~\ref{lem:chain_site_norm_budget} applies.
+    The singleton $\{x\}$ is admissible, so $J\ge0$. Extend the interactions by zero to the chain of increasing
+    labels and apply Lemma~\ref{lem:chain_site_norm_budget}.
 \end{proof}
 
 \begin{lemma}[Crossing count on a finite integer domain]
@@ -1711,9 +1489,8 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:domain_model,lem:domain_site_norm_budget,lem:chain_boundary_crossing_count}
-    As in the proof of Lemma~\ref{lem:domain_site_norm_budget}, the inclusion
-    into chain supports is injective and preserves both crossing witnesses. Apply Lemma~\ref{lem:chain_boundary_crossing_count}, then use
-    $|\partial_{\mathrm{ch}}D|\le |\Lambda|$ and multiply by two.
+    Embed the domain supports into the chain supports as for Lemma~\ref{lem:domain_site_norm_budget} and apply
+    Lemma~\ref{lem:chain_boundary_crossing_count}. Then use $|\partial_{\mathrm{ch}}D|\le |\Lambda|$.
 \end{proof}
 
 For an admissible domain Hamiltonian $H=\sum_Xh_X$ of
@@ -1751,16 +1528,12 @@ allowed. These are the two-replica operators in
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_swapped_doubled_hamiltonian,thm:chain_partial_swap_boundary,thm:peps_sheet_swap_doubled_cancellation,lem:domain_crossing_count}
-    The per-replica support, Hermiticity and norm estimates follow from
-    the corresponding chain estimates at the same original support.
-    If $X\subseteq D$ or $X\cap D=\varnothing$, then
+    Support, Hermiticity and norm of $K_{X,b}$ are the chain estimates at the same support. If $X\subseteq D$
+    or $X\cap D=\varnothing$, then
     \begin{align*}
         F(T_{X,0}+T_{X,1})F^\dagger=T_{X,0}+T_{X,1}.
     \end{align*}
-    Thus $K_{X,0}+K_{X,1}=0$ for every noncrossing support.
-    Restrict the finite sum to crossing supports, then distribute conjugation
-    over the two replica terms. Lemma~\ref{lem:domain_crossing_count} gives
-    the displayed count.
+    So only the crossing supports remain, which Lemma~\ref{lem:domain_crossing_count} counts.
 \end{proof}
 
 \begin{lemma}[Relative-generator localization on a finite integer domain]
@@ -1792,19 +1565,13 @@ allowed. These are the two-replica operators in
 \begin{proof}\leanok
     \uses{thm:domain_partial_swap_crossing, lem:domain_site_norm_budget, thm:domain_graph_spheres,
         lem:graph_evolved_perturbation_localization}
-    The swapped domain family has interaction bound $2J$, so its per-site
-    norm budget is $b_0$. Every distance sphere of the induced graph has at most
-    two sites, so the localization estimate of
-    Lemma~\cite[``Lieb--Robinson estimates on a one-dimensional graph'']{QICLean2026Blueprint} gives an error
-    $a|X|^2\|A_{X,b}\|e^{v|t|-m/2}$ for each evolved replica perturbation
-    at its own neighborhood $N_m(X)$.
-    Since $X\subseteq Z$, that approximant is supported on $B$.
-    Theorem~\cite[``The region expectation is a conditional expectation'']{QICLean2026Blueprint},
-    $|X|\le R+1$ and $\|A_{X,b}\|\le2J\le2|J|$ bound its projection error by
-    $4|J|a(R+1)^2e^{v|t|-m/2}$.
-    Linearity of evolution and expectation permits summing over the exact
-    crossing decomposition. The bound
-    $2|\mathcal C_D|\le N_R|\Lambda|$ finishes the estimate.
+    The swapped terms have per-site norm budget $b_0$, and the spheres of the induced graph at most two sites.
+    By Lemma~\cite[``Lieb--Robinson estimates on a one-dimensional graph'']{QICLean2026Blueprint}, an evolved
+    $A_{X,b}$ is within $a|X|^2\|A_{X,b}\|e^{v|t|-m/2}$ of an operator on $N_m(X)\subseteq B$. As
+    $|X|\le R+1$ and $\|A_{X,b}\|\le2|J|$, its projection error is at most
+    $4|J|a(R+1)^2e^{v|t|-m/2}$, by
+    Theorem~\cite[``The region expectation is a conditional expectation'']{QICLean2026Blueprint}. Sum over
+    $2|\mathcal C_D|\le N_R|\Lambda|$ terms.
 \end{proof}
 
 \begin{lemma}[Supported Gaussian averaging on a finite integer domain]
@@ -1841,29 +1608,22 @@ allowed. These are the two-replica operators in
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_swapped_doubled_hamiltonian,lem:graph_supported_gaussian_integral,thm:domain_relative_generator_localization,lem:domain_site_norm_budget}
-    Use the constants $a,v$ from the domain generator estimate and put
-    $d=4|J|a(R+1)^2N_R$, $C=a+d$. The doubled and swapped operators
-    are Hermitian because their terms are Hermitian.
-    Lemma~\ref{thm:qc_supported_gaussian_projection_bounds} constructs $U$
-    before the observable and averaging data.
-    Put
+    Take $a,v$ from Lemma~\ref{thm:domain_relative_generator_localization}, $d=4|J|a(R+1)^2N_R$ and
+    $C=a+d$. Lemma~\ref{thm:qc_supported_gaussian_projection_bounds} constructs $U$ before the observable
+    and averaging data. For $|t|\le T$ the projection errors of observable and generator are at most
+    $\|W\|\varepsilon_o$ and $\varepsilon_g$, where
     \begin{align*}
         \varepsilon_g=d|\Lambda|e^{vT-m/2}, \\
         \varepsilon_o=a|\Lambda|^2e^{vT-m/2}.
     \end{align*}
-    On $|t|\le T$, the observable projection error is at most
-    $\|W\|\varepsilon_o$ and the generator projection error is at most
-    $\varepsilon_g$. Both projection regions lie in $N_m(Q\cup Z)$.
-    The common averaging theorem gives support, contraction and
+    Both regions lie in $N_m(Q\cup Z)$, so the lemma gives support, contraction and
     \begin{align*}
         \|M-M_0\|\le\|W\|(\varepsilon_o+T\varepsilon_g).
     \end{align*}
-    Since $|\Lambda|\le|\Lambda|^2$ for every finite domain and $a,d,T\ge0$,
+    Finally,
     \begin{align*}
         a|\Lambda|^2+d|\Lambda|T\le(a+d)|\Lambda|^2(1+T).
     \end{align*}
-    This proves the stated estimate with $C=a+d$.
-    The restricted Gaussian measure is not renormalized.
 \end{proof}
 
 \begin{lemma}[Entropy comparison after a regional replica swap]
@@ -1885,22 +1645,9 @@ allowed. These are the two-replica operators in
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lattice_supported_unitary_entropy,thm:peps_reset_exchanged_cores,thm:peps_reset_paired_support}
-    Both replicas are normalized, and $F_D$ is unitary. The first-replica
-    marginal of $\Phi$ on $R_0\cup C_0$ is a product, by
-    Lemma~\ref{thm:peps_reset_exchanged_cores}.
-    Put $E=\{0,\ldots,q-1\}$. Let
-    $P:E^V\times E^V\to(E\times E)^V$ be the pairing bijection
-    $P(c_1,c_2)(v)=(c_1(v),c_2(v))$. Write $\psi$ and $F$ for the
-    paired-coordinate forms of $\Psi$ and $F_D$, respectively. Then
-    \begin{align}
-        \Psi(c_1,c_2) & =\psi(P(c_1,c_2))=\Omega(c_1)\Omega(c_2),\notag \\
-        \Phi(c_1,c_2) & =(F\psi)(P(c_1,c_2)).\notag
-    \end{align}
-    The support assumption means that $U$ acts trivially on both cores.
-    The supported-unitary entropy comparison of
-    Lemma~\ref{lem:lattice_supported_unitary_entropy}, and the first core dimension
-    $q^{|R_0|}$, give the assertion. Nonnegativity of the norm bound implies
-    $\delta\ge0$.
+    The first-replica marginal of $\Phi$ on $R_0\cup C_0$ is a product, by
+    Lemma~\ref{thm:peps_reset_exchanged_cores}. As $U$ does not act on the cores,
+    Lemma~\ref{lem:lattice_supported_unitary_entropy} applies, with first core dimension $q^{|R_0|}$.
 \end{proof}
 
 \begin{lemma}[Information reset on a finite integer domain]
@@ -1929,50 +1676,29 @@ allowed. These are the two-replica operators in
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:information_reset_of_supported_localization, thm:domain_supported_gaussian_integral}
-    As in Lemma~\ref{thm:chain_information_reset}, a localized filter, corrected to a
-    unitary, exchanges the two replicas on $D$ without touching the cores, and in
-    the exchanged state the cores belong to different replicas.
-
-    Set $r=2p+10$. Choose the filter constants $A,T_0>0$ and the domain
-    locality constants $C,v>0$, and put
+    Argue as for Lemma~\ref{thm:chain_information_reset}, with neighbourhoods in the distance $d_\Lambda$. Set $r=2p+10$, let
+    $A,T_0>0$ be the filter constants and $C,v>0$ the domain locality constants, and put
     \begin{align}
         P                & =C(1+T_0),\notag                                \\
         K_{\mathrm{loc}} & =4(vT_0+15+r+P),\notag                          \\
         C_p              & =K_{\mathrm{loc}}+R+4,\notag                    \\
         L_0              & =\max\{1,\lceil8\sqrt8(1+\log q)\rceil\}.\notag
     \end{align}
-    Write $B_*=1+b+\log L$, $\varepsilon=e^{-10b}L^{-r}$ and
-    $\ell=\lceil K_{\mathrm{loc}}B_*\rceil$.
-    Nonnegativity of mutual information gives $b\ge0$ and $B_*\ge1$.
-    For $Q=\Lambda\setminus(D\cup C)$, put
-    $\Psi=\Omega\otimes\Omega$ and $\Phi=F_D\Psi$.
-    The regional filter theorem, applied directly to the original global gap,
-    constructs a contraction $W$ supported on $Q$ and a real $z\ge e^{-2b}$.
-    Its truncated Gaussian integral $M_0$, with variance $AB_*$ and cutoff
-    $T_0B_*$, has both residuals at most $3\varepsilon$:
+    Write $B_*=1+b+\log L$, $\varepsilon=e^{-10b}L^{-r}$, $\ell=\lceil K_{\mathrm{loc}}B_*\rceil$ and
+    $\Phi=F_D\Psi$ with $\Psi=\Omega\otimes\Omega$. The regional filter theorem on $Q=\Lambda\setminus(D\cup C)$ gives
+    $z\ge e^{-2b}$ and a truncated Gaussian integral $M_0$ of variance $AB_*$ and cutoff $T_0B_*$ with
     \begin{align}
         \|M_0\Psi-z\Phi\|   & \le3\varepsilon,\notag \\
         \|M_0^*\Phi-z\Psi\| & \le3\varepsilon.\notag
     \end{align}
-    Let $Z$ be the union of the original supports crossing $D$.
-    Domain Gaussian localization gives $M$ supported on
-    $S=N_\ell(Q\cup Z)$ with $\|M-M_0\|\le\varepsilon$.
-    Indeed, reserve one quarter of the exponential decay to absorb $P$,
-    using $\ell/4\ge P$ and $Pe^{-P}\le1$; the remaining decay absorbs the
-    polynomial prefactor as in the contiguous-chain estimate.
-    The two residuals for $M$ are at most $4\varepsilon$.
-    The same-support polar correction gives a unitary $U$ supported on $S$
-    with $\|U\Psi-\Phi\|\le8L^{-r}$.
+    Let $Z$ be the union of the supports crossing $D$. Lemma~\ref{thm:domain_supported_gaussian_integral} replaces $M_0$ by an
+    operator on $S=N_\ell(Q\cup Z)$ within $\varepsilon$, which the polar correction turns into a unitary $U$ on $S$ with
+    $\|U\Psi-\Phi\|\le8L^{-r}$.
 
-    The ceiling bound gives $\ell+R<w$. Each closed graph ball of radius
-    $\ell+R$ about a core site therefore lies in its outer region, by
-    Lemma~\cite[``Neighbourhoods of crossing supports avoid cores'']{QICLean2026Blueprint}.
-    Every interaction support has intrinsic diameter at most $R$, so
-    Lemma~\cite[``Neighbourhoods of crossing supports avoid cores'']{QICLean2026Blueprint} gives
-    $S\cap(R_0\cup C_0)=\varnothing$.
-    Apply Lemma~\ref{thm:regional_reset_cores_entropy} and then
-    Theorem~\cite[``The entropy cost of the reset'']{QICLean2026Blueprint}. The choice of $L_0$ and
-    $r=2p+10$ bounds the resulting entropy error by $L^{-p}$.
+    As $\ell+R<w$, $S\cap(R_0\cup C_0)=\varnothing$ by
+    Lemma~\cite[``Neighbourhoods of crossing supports avoid cores'']{QICLean2026Blueprint}. Apply
+    Lemma~\ref{thm:regional_reset_cores_entropy} and
+    Theorem~\cite[``The entropy cost of the reset'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Intrinsic neighborhoods of order intervals]
@@ -1993,19 +1719,11 @@ allowed. These are the two-replica operators in
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:domain_model,def:chain_model}
-    Every edge of the induced graph joins consecutive labels. Induction on
-    a walk therefore shows that it visits every label between its endpoints.
-    If $d_\Lambda(x,y)\le m$ and $z$ lies between $x$ and $y$, the initial
-    segment of a shortest walk ending at $z$ gives $d_\Lambda(x,z)\le m$.
+    Edges join consecutive labels, so a walk visits every label between its endpoints. Hence, if
+    $d_\Lambda(x,y)\le m$, then $d_\Lambda(x,z)\le m$ for every $z$ between $x$ and $y$.
 
-    Let $u\le z\le v$ with $u,v\in N_m(I)$, and choose $x,y\in I$ with
-    $d_\Lambda(x,u)\le m$ and $d_\Lambda(y,v)\le m$.
-    If $z<x$, use the walk from $x$ to $u$.
-    Otherwise, if $z\le y$, order convexity gives $z\in I$.
-    In the remaining case $y<z$, use the walk from $y$ to $v$.
-    Thus $N_m(I)$ is order-convex. If it is nonempty, take $a$ to be its
-    least label and $b$ one plus its greatest label; if it is empty, take
-    $a=b=0$.
+    Let $u\le z\le v$ with $d_\Lambda(x,u)\le m$, $d_\Lambda(y,v)\le m$ and $x,y\in I$. If $z<x$, use the walk
+    from $x$ to $u$; if $z>y$, that from $y$ to $v$; otherwise $z\in I$. So $N_m(I)$ is order-convex.
 \end{proof}
 
 \begin{lemma}[Entropy of intrinsic neighborhoods of interval unions]
@@ -2031,23 +1749,14 @@ allowed. These are the two-replica operators in
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:domain_interval_neighborhood,thm:chain_area_law,lem:chain_entropy_inequalities,lem:zero_entropy_flip,def:domain_model}
-    Submodularity and nonnegativity of reduced-state entropy give
-    $S_\Omega(X\cup Y)\le S_\Omega(X)+S_\Omega(Y)$.
-    Since $S_\Omega(\varnothing)=0$, finite subadditivity gives
+    Neighborhoods commute with unions, and each $N_m(I_\alpha)$ is a relative interval by
+    Lemma~\ref{thm:domain_interval_neighborhood}. By subadditivity,
     \begin{align}
         S_\Omega\left(\bigcup_{\alpha\in s}N_m(I_\alpha)\right)
          & \le\sum_{\alpha\in s}S_\Omega(N_m(I_\alpha))\le |s|c.\notag
     \end{align}
-    Each $N_m(I_\alpha)$ is itself a relative interval by
-    Lemma~\ref{thm:domain_interval_neighborhood}, and
-    \begin{align}
-        N_m\left(\bigcup_{\alpha\in s}I_\alpha\right)
-         & =\bigcup_{\alpha\in s}N_m(I_\alpha).\notag
-    \end{align}
-    For a domain Hamiltonian, extend its terms by zero to the
-    chain of increasing labels. Its operator and original ground vector
-    are unchanged, so Theorem~\ref{thm:chain_area_law} supplies the interval
-    entropy bound.
+    For a domain Hamiltonian, extended by zero to the chain of labels, Theorem~\ref{thm:chain_area_law}
+    supplies $c$.
 \end{proof}
 
 \begin{lemma}[Information at logarithmic physical separation on a finite domain]
@@ -2073,35 +1782,19 @@ allowed. These are the two-replica operators in
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:domain_information_reset,thm:domain_interval_neighborhood_entropy,lem:domain_site_norm_budget}
-    Put $c=\max\{0,C_{\mathrm{int}}\}$ and $b=4k_0c$, where
-    $C_{\mathrm{int}}$ is the interval entropy bound.
-    Choose $C_p,L_{\mathrm{reset}}$ from
+    Put $c=\max\{0,C_{\mathrm{int}}\}$ and $b=4k_0c$, choose $C_p,L_{\mathrm{reset}}$ from
     Lemma~\ref{thm:domain_information_reset}, and take
     \begin{align}
         D_p & =3C_p(2+b)+4,\notag                               \\
         L_0 & =\max\{L_{\mathrm{reset}},\lceil e\rceil\}.\notag
     \end{align}
-    Write $w=C_p(1+b+\log L)$ and $n=\lceil w+1\rceil$.
-    Then $w+1\le n<w+2$ and $2n+w<3w+4\le D_p\log L$.
-    Use intrinsic natural-radius neighborhoods to define
-    $D=N_n(T)$ and $C=\Lambda\setminus N_{2n}(T)$.
-    We have $D\cap C=\varnothing$ and $T\subseteq D$.
+    With $w=C_p(1+b+\log L)$ and $n=\lceil w+1\rceil$, $2n+w<3w+4\le D_p\log L$. Let $D=N_n(T)$ and
+    $C=\Lambda\setminus N_{2n}(T)$ in the intrinsic distance, which is at least $|x-y|$; so $E\subseteq C$.
 
-    Whenever $d_\Lambda(x,y)\le m<\infty$, a shortest walk gives
-    $|x-y|\le m$ in the original integer coordinates.
-    This comparison and physical separation give $E\subseteq C$.
-    If $x\in T$, $y\notin D$, and $d_\Lambda(x,y)=d<\infty$, then $d>n>w$.
-    If $e\in E$, $y\notin C$, and $d_\Lambda(e,y)=d<\infty$, choose
-    $x\in T$ with $d_\Lambda(x,y)\le2n$. The triangle inequality gives
-    $|x-e|\le2n+d$. Thus $d\le w$ would contradict
-    $2n+w<D_p\log L\le|x-e|$.
-    Both strict reset margins follow, including pairs at infinite distance.
-
-    The size threshold supplies a site, whose singleton interaction implies
-    $J\ge0$. Lemma~\ref{thm:domain_interval_neighborhood_entropy} gives
-    $S_\Omega(D)\le k_0c$, and hence
-    $I_\Omega(D:C)\le2S_\Omega(D)\le b$.
-    Applying Lemma~\ref{thm:domain_information_reset} proves the claim.
+    The margin of $T$ is $n>w$. If $e\in E$, $y\notin C$ and $d_\Lambda(e,y)\le w$, some $x\in T$ would have
+    $|x-e|\le2n+w<D_p\log L$. A singleton term gives $J\ge0$, so
+    Lemma~\ref{thm:domain_interval_neighborhood_entropy} gives
+    $I_\Omega(D:C)\le2S_\Omega(D)\le2k_0c\le b$. Apply Lemma~\ref{thm:domain_information_reset}.
 \end{proof}
 
 \begin{lemma}[Distance spheres in a finite integer domain]
@@ -2120,17 +1813,12 @@ allowed. These are the two-replica operators in
     So the sphere-growth coefficient is $2$ with exponent zero, for any number and
     lengths of the components, as in \cite[Part~I]{TNLean2026OneDimensional}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:chain_path_metric_spheres}
-    The enumeration preserves adjacency because it records the original
-    integer coordinates. A vertex at finite distance from $x$ belongs to
-    its connected component. This component is a finite path by
-    Lemma~\cite[``Connected components of an induced integer graph'']{QICLean2026Blueprint}, and both its inclusion
-    and its path isomorphism preserve extended distance by
-    Lemma~\cite[``Extended distance under graph maps'']{QICLean2026Blueprint}. Its sphere therefore has at
-    most two vertices. At distance zero there is just $x$; vertices in
-    other components have infinite distance and are not counted.
+    The component of $x$ is a finite path by
+    Lemma~\cite[``Connected components of an induced integer graph'']{QICLean2026Blueprint}, with the same
+    distances by Lemma~\cite[``Extended distance under graph maps'']{QICLean2026Blueprint}, so its spheres
+    have at most two vertices. The other components are at infinite distance.
 \end{proof}
 
 \begin{lemma}[A cut that splits no term]
@@ -2141,17 +1829,12 @@ allowed. These are the two-replica operators in
     Hermitian terms on a finite tensor product, each supported inside a set $B$
     of sites or inside its complement. Then $S_\Omega(B)=0$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_law_product_ground_state}
-    In the coordinates of the cut $B\,|\,B^c$ the sum is
-    $H_1\otimes1+1\otimes H_2$ with Hermitian $H_1$ and $H_2$. With least
-    eigenvalues $a$, $b$ and unit eigenvectors $u$, $v$, the inequality
-    $H\ge a+b$ gives $E_0\ge a+b$, and the gap inequality evaluated on
-    $u\otimes v$ gives $\Delta(1-|\langle\Omega,u\otimes v\rangle|^2)\le
-        a+b-E_0\le0$. Hence $\Omega$ is a multiple of $u\otimes v$, and its
-    reduced state on $B$ is pure; this is
-    Theorem~\ref{thm:area_law_product_ground_state}.
+    Across the cut the sum is $H_1\otimes1+1\otimes H_2$. For unit eigenvectors $u,v$ of the least
+    eigenvalues $a,b$, $E_0\ge a+b$, and the gap inequality on $u\otimes v$ gives
+    $\Delta(1-|\langle\Omega,u\otimes v\rangle|^2)\le a+b-E_0\le0$. So $\Omega$ is a multiple of
+    $u\otimes v$ (Theorem~\ref{thm:area_law_product_ground_state}).
 \end{proof}
 
 \begin{lemma}[Zero entropy for on-site interactions]
@@ -2192,20 +1875,13 @@ allowed. These are the two-replica operators in
     entropy, every $A$ has a set of sites $A'$ with $S(A')=S(A)$ whose boundary
     edges are those of $A$ toggled exactly at the edges of $G$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:chain_entropy_inequalities}
-    For $X\subseteq P$ the Araki--Lieb inequality gives
-    $S(X)\le S(P)+S(P\setminus X)=S(P\setminus X)$ and symmetrically, so
-    $S(X)=S(P\setminus X)$. For $X\subseteq P$ and $Y$ disjoint from $P$,
-    strong subadditivity in the form
-    $S(P\cup Y)+S(X)\le S(P)+S(X\cup Y)$ and the Araki--Lieb inequality
-    $S(Y)\le S(P\cup Y)+S(P)$ give $S(X)+S(Y)\le S(X\cup Y)$, and
-    subadditivity gives the reverse. Writing $A=(A\cap P)\cup(A\setminus P)$
-    and $A\triangle P=(P\setminus(A\cap P))\cup(A\setminus P)$, both entropies
-    equal $S(A\cap P)+S(A\setminus P)$. Flipping $[0,p+1)$ reverses membership
-    at every site up to $p$, so it changes the status of the edge
-    $\{p,p+1\}$ only. The last claim follows by induction on $G$.
+    For $X\subseteq P$, the Araki--Lieb inequality $S(X)\le S(P)+S(P\setminus X)$ gives
+    $S(X)=S(P\setminus X)$. For $Y$ disjoint from $P$, strong subadditivity
+    $S(P\cup Y)+S(X)\le S(P)+S(X\cup Y)$ and $S(Y)\le S(P\cup Y)+S(P)$ give $S(X\cup Y)=S(X)+S(Y)$. So both
+    entropies equal $S(A\cap P)+S(A\setminus P)$. Flipping $[0,p+1)$ changes the status of $\{p,p+1\}$ only;
+    induct on $G$.
 \end{proof}
 
 % Source: the one-dimensional note, part1_arealaw.tex, lines 64--93
@@ -2244,19 +1920,12 @@ allowed. These are the two-replica operators in
     \end{align}
     Here $\partial A'$ is the edge boundary in the chain of labels.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:zero_entropy_cut,lem:zero_entropy_flip}
-    Put $A_0=\{j:x_j\in A\}$. At a gap $x_{j+1}>x_j+1$, every
-    support lies on one side of the prefix $[0,j+1)$, since its
-    diameter in the induced path graph is finite. Thus this prefix
-    has zero entropy by Lemma~\ref{lem:zero_entropy_cut}.
-    Apply Lemma~\ref{lem:zero_entropy_flip} to the prefixes at precisely
-    those gaps whose label edges lie in $\partial A_0$. The resulting
-    set $A'$ has the same entropy as $A_0$, and its boundary consists
-    exactly of the edges of $\partial A_0$ joining consecutive integers
-    of $\Lambda$. These edges are in bijection with
-    $\partial_\Lambda A$.
+    Put $A_0=\{j:x_j\in A\}$. At a gap $x_{j+1}>x_j+1$ the prefix $[0,j+1)$ splits no support, as supports
+    have finite diameter, so Lemma~\ref{lem:zero_entropy_cut} gives it zero entropy. Flip the prefixes at the
+    gaps in $\partial A_0$ by Lemma~\ref{lem:zero_entropy_flip}. The edges of $\partial A_0$ joining
+    consecutive integers remain, which are $\partial_\Lambda A$.
 \end{proof}
 
 \begin{theorem}[Theorem A: the one-dimensional area law]
@@ -2275,14 +1944,10 @@ allowed. These are the two-replica operators in
         |\partial_\Lambda A|\le C_0(q,R)\,(1+J/\Delta)\,|\partial_\Lambda A|$,
     with the constants of Theorem~\ref{thm:chain_area_law}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:domain_model,thm:chain_area_law,thm:domain_entropy_boundary_reduction}
-    Regard the Hamiltonian as one on the chain of $|\Lambda|$ labels, as in
-    Definition~\ref{def:domain_model}, with the same ground vector and gap.
-    Apply Theorem~\ref{thm:chain_area_law} to the set $A'$ of
-    Lemma~\ref{thm:domain_entropy_boundary_reduction}, with
-    (\ref{eq:domain_entropy_boundary_reduction}).
+    On the chain of labels of Definition~\ref{def:domain_model}, apply Theorem~\ref{thm:chain_area_law} to the
+    set $A'$ of Lemma~\ref{thm:domain_entropy_boundary_reduction}.
 \end{proof}
 
 % Source: TNLean one-dimensional note, Part I, the remark on sharper constants,
@@ -2326,16 +1991,11 @@ allowed. These are the two-replica operators in
     (\ref{eq:domain_full_window}) is that of
     \cite[Part~I, the remark on sharper constants]{TNLean2026OneDimensional}.
 \end{corollary}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:domain_model,thm:chain_full_support_window,thm:domain_entropy_boundary_reduction,thm:chain_window_polynomial_range}
-    Order the sites of $\Lambda$ as the chain of $L$ labels. Every
-    nonzero interaction has $R+1$ sites and label diameter at most $R$, so by
-    Lemma~\ref{thm:chain_full_support_window} its labels form a full window. Put
-    zero on the other chain supports, as in Definition~\ref{def:domain_model}.
-    Apply Corollary~\ref{thm:chain_window_polynomial_range} to the set $A'$ of
-    Lemma~\ref{thm:domain_entropy_boundary_reduction}, which has the same entropy and
-    the same number of boundary edges.
+    A nonzero interaction has $R+1$ sites and label diameter at most $R$, so its labels form a full window by
+    Lemma~\ref{thm:chain_full_support_window}. Apply Corollary~\ref{thm:chain_window_polynomial_range} to the
+    set $A'$ of Lemma~\ref{thm:domain_entropy_boundary_reduction}.
 \end{proof}
 
 \begin{lemma}[Neighborhoods of intervals and their entropy]
@@ -2379,27 +2039,16 @@ allowed. These are the two-replica operators in
     Hamiltonian is assumed. These are the interval-neighborhood and entropy steps in
     Part~II of~\cite{TNLean2026OneDimensional}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_model,lem:chain_entropy_inequalities}
-    If the interval is nonempty, its first and last
-    sites are $a$ and $\min\{z,L\}-1$, and a site lies within distance $d$
-    of it precisely when it belongs to the displayed clipped interval. If it is
-    empty, so is its neighborhood, whatever its endpoints.
-
-    The entropy of the empty interval is zero, so the interval bound
-    at $[0,0)_I$ gives $c\ge0$.
-    Each interval neighborhood has entropy at most $c$: it is either
-    an interval or the empty set. Moreover,
+    A nonempty interval has first site $a$ and last site $\min\{z,L\}-1$, so its neighborhood is the clipped
+    interval. The empty interval gives $c\ge0$. So every $N_\rho([a_i,z_i)_I)$ has entropy at most $c$.
+    Submodularity and nonnegativity give $S_\Omega(A\cup B)\le S_\Omega(A)+S_\Omega(B)$, also for
+    overlapping sets, which bounds the entropy of
     \begin{align}
         N_\rho\Bigl(\bigcup_{i\in s}[a_i,z_i)_I\Bigr)
         =\bigcup_{i\in s}N_\rho([a_i,z_i)_I).
     \end{align}
-    Entropy submodularity and nonnegativity imply
-    $S_\Omega(A\cup B)\le S_\Omega(A)+S_\Omega(B)$ even when $A,B$
-    overlap. Induction on the finite index set therefore bounds the
-    entropy of this union by the sum of its component entropies,
-    which is at most $|s|c$. The empty-family case is $S_\Omega(\varnothing)=0$.
 \end{proof}
 
 \begin{lemma}[Information at logarithmic separation on a contiguous chain]
@@ -2431,66 +2080,44 @@ allowed. These are the two-replica operators in
     lemma in Part~II of~\cite{TNLean2026OneDimensional} on a contiguous chain;
     see also~\cite{gap:tnlean_one_dimensional_connected_domain_scope}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_information_reset,thm:chain_area_law,thm:chain_interval_neighborhood_entropy}
-    Surround $T$ by a neighbourhood $D$ of width proportional to $\log L$, and let
-    $C$ be the complement of a larger one. The area law bounds
-    $I_\Omega(D:C)$ by a constant, and the information reset reduces this constant
-    to $L^{-p}$ on the cores $T\subseteq D$ and $E\subseteq C$.
+    Let $D$ be a neighbourhood of $T$ of width proportional to $\log L$, and $C$ the complement of a larger
+    one. The area law bounds $I_\Omega(D:C)$ by a constant, and the information reset reduces it to $L^{-p}$
+    on the cores.
 
-    Put $\overline C=\max\{0,C_{\mathrm{int}}(q,R,J,\Delta)\}$ and
-    $b=4k_0\overline C$. Choose $C_p$ and the length threshold from
-    Lemma~\ref{thm:chain_information_reset}, and set
+    Put $\overline C=\max\{0,C_{\mathrm{int}}(q,R,J,\Delta)\}$ and $b=4k_0\overline C$, take $C_p$ and the
+    threshold, with $\log L\ge1$, from Lemma~\ref{thm:chain_information_reset}, and set
     \begin{align}
         D_p=3C_p(2+b)+4.
     \end{align}
-    Enlarge the threshold so that $\log L\ge1$.
-    These choices use only the fixed parameters.
-    A singleton term gives $0\le\|h_{\{x\}}\|\le J$, so
-    Theorem~\ref{thm:chain_area_law} applies.
-    Put $s=\log L$ and $w=C_p(1+b+s)>0$. Then
+    With $s=\log L$ and $w=C_p(1+b+s)$,
     \begin{align}
         D_p s-(3w+4)
         =\bigl(3C_p(1+b)+4\bigr)(s-1)\ge0.
     \end{align}
-
-    The rest of the argument is that of
-    Lemma~\ref{thm:domain_logarithmic_separation}, for the path graph on $I$.
-    Let $n=\lceil w+1\rceil$, so that $w+1\le n<w+2$, and write
-    \begin{align}
-        N_n(T)=\{y\in I:\ \exists x\in T,\ |x-y|\le n\}.
-    \end{align}
-    Choose the regions
+    Let $n=\lceil w+1\rceil<w+2$ and
     \begin{align}
         D=N_n(T),\qquad C=I\setminus N_{2n}(T),
         \qquad R_0=T,\quad C_0=E.
     \end{align}
-    The regions $D,C$ are disjoint, $T\subseteq D$, and $E\subseteq C$:
+    Then $E\subseteq C$:
     \begin{tnmath}
         \[ \tn[gap=.7]{ E : region, blue, label=above \on (1,1)..(2,1) \\ T : region, blue, label=above \on (8,1)..(10,1) \\
                 E : region, blue, label=above \on (17,1)..(18,1) \\ \sites{18} \\ C : brace, below \on (1,1)..(3,1) \\
                 D : brace, below \on (6,1)..(12,1) \\ C : brace, below \on (15,1)..(18,1) \\
                 "$\ge D_p\log L$" : span, label=above \on (2,1.3)..(8,1.3) } \]
     \end{tnmath}
-    If $y\notin D$, then $|x-y|>n>w$ for every $x\in T$.
-    If $y\notin C$, choose $x\in T$ with $|x-y|\le2n$.
-    For every $e\in E$, the separation hypothesis and the triangle
-    inequality give
+    The margin of $T$ is $n>w$. If $y\notin C$, some $x\in T$ has $|x-y|\le2n$, so for every $e\in E$
     \begin{align}
         |e-y|\ge D_p\log L-2n>(3w+4)-(2w+4)=w.
     \end{align}
-    These are the two strict margins required by the reset theorem.
 
-    The interval area law bounds every interval entropy by
-    $\overline C$. Lemma~\ref{thm:chain_interval_neighborhood_entropy},
-    applied at radius $n$, therefore gives $S(D)\le k_0\overline C$.
-    The Araki--Lieb inequality now gives
+    By Theorem~\ref{thm:chain_area_law} and Lemma~\ref{thm:chain_interval_neighborhood_entropy}
+    $S(D)\le k_0\overline C$, so
     \begin{align}
         I_\Omega(D:C)\le2S(D)\le2k_0\overline C\le b.
     \end{align}
-    Applying Lemma~\ref{thm:chain_information_reset} to these regions
-    and cores proves the assertion.
 \end{proof}
 
 \section{Matrix product state approximation}
@@ -2517,21 +2144,11 @@ allowed. These are the two-replica operators in
     \end{align}
     The constants are independent of $L$ and $k$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_area_law,lem:chain_marginal_tail,lem:chain_crossing_count,lem:chain_sequential_truncation}
-    The eigenvalues retained by $P$ are at least
-    $e^{-(C_{\mathrm{int}}+w)}$, and their sum is at most
-    $\operatorname{Tr}\rho_X=1$, giving the rank bound.
-    Write $S=S(X)\le C_{\mathrm{int}}$ and
-    $v=C_{\mathrm{int}}+w-S\ge w\ge0$.
-    The discarded mass is at most the surprisal tail beyond $v$ centred
-    at $S$, because $S+v=C_{\mathrm{int}}+w$.
-    The marginal tail estimate with the uniform interval budget $B_R$ gives
-    $\operatorname{Tr}((1-P)\rho_X)\le2e^{e/2}e^{-v/(32s)}
-        \le2e^{e/2}e^{-w/(32s)}$.
-    This is the prefix-cut estimate used in the argument for Theorem~B
-    of \cite[Part~IIa]{TNLean2026OneDimensional}.
+    The retained eigenvalues are at least $e^{-(C_{\mathrm{int}}+w)}$ and sum to at most one. For
+    $v=C_{\mathrm{int}}+w-S(X)\ge w$, the discarded mass is at most the surprisal tail beyond $v$, hence
+    $2e^{e/2}e^{-v/(32s)}\le2e^{e/2}e^{-w/(32s)}$, as in \cite[Part~IIa]{TNLean2026OneDimensional}.
 \end{proof}
 
 \begin{corollary}[Matrix product state approximation at a prescribed accuracy]
@@ -2554,29 +2171,18 @@ allowed. These are the two-replica operators in
     in \cite[Part~IIa]{TNLean2026OneDimensional}; the stated theorem there
     has error $1/L$.
 \end{corollary}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_area_law,lem:chain_marginal_tail,lem:chain_sequential_truncation,thm:chain_mps_of_cut_rank,lem:chain_crossing_count}
-    The entropy of each left block is at most $C_{\mathrm{int}}$, and its
-    surprisal tail beyond $w$ is at most $c_0^2e^{-w/(32s)}$.
-    Set $w=64s\log(2Lc_0/\varepsilon)$. Since $s>0$ and
-    $2Lc_0/\varepsilon>1$, the sequential truncation produces a vector
-    $\widetilde\Phi$ whose cut ranks are at most
-    $\lfloor e^{C_{\mathrm{int}}+w}\rfloor$ and for which
+    Set $w=64s\log(2Lc_0/\varepsilon)$. The surprisal tail of each left block beyond $w$ is at most
+    $c_0^2e^{-w/(32s)}$, so sequential truncation gives a $\widetilde\Phi$ with cut ranks at most
+    $\lfloor e^{C_{\mathrm{int}}+w}\rfloor$ and
     \begin{align}
         \|\widetilde\Phi-\Omega\|
          & \le (L-1)\sqrt{c_0^2e^{-w/(32s)}}
         =(L-1)\frac{\varepsilon}{2L}
         \le\frac{\varepsilon}{2}\le\frac12. \notag
     \end{align}
-    Thus $\widetilde\Phi\ne0$. Normalize this same vector by setting
-    $\Phi=\widetilde\Phi/\|\widetilde\Phi\|$.
-    The reverse triangle inequality gives
-    $\|\Phi-\widetilde\Phi\|=|1-\|\widetilde\Phi\||
-        \le\|\widetilde\Phi-\Omega\|$, hence
-    $\|\Phi-\Omega\|\le\varepsilon$.
-    Bounded cut ranks give the matrix product representation, which is
-    preserved by this scalar normalization.
+    Normalization at most doubles the error; apply Lemma~\ref{thm:chain_mps_of_cut_rank}.
 \end{proof}
 
 \begin{corollary}[Matrix product approximation for consecutive-window interactions]
@@ -2610,33 +2216,23 @@ allowed. These are the two-replica operators in
     Theorem~B in \cite[Part~IIa]{TNLean2026OneDimensional}, with the
     consecutive-window constants from Part~I, Remark~6.3.
 \end{corollary}
-\begin{proof}
-    \leanok
-    \uses{thm:chain_window_area_law,thm:chain_window_cut_budget,lem:chain_entropy_inequalities,lem:chain_marginal_tail,lem:chain_sequential_truncation,thm:chain_mps_of_cut_rank}
-    A prefix $[0,k)$ has at most one boundary edge, so
-    Corollary~\ref{thm:chain_window_area_law} gives $S_\Omega([0,k))\le C$.
-    Restrict the interaction sum to its nonzero terms, preserving its
-    sum $H$ and the original projector gap. By
-    Lemma~\ref{thm:chain_window_cut_budget}, its cut budget
-    $B_k$ satisfies $1\le B_k\le B_{\mathrm{win}}$. The two-sided
-    marginal tail estimate gives, for $w\ge0$,
+\begin{proof}\leanok
+    \uses{thm:chain_window_area_law,thm:chain_window_cut_budget,lem:chain_entropy_inequalities,lem:chain_marginal_tail,lem:chain_sequential_truncation,thm:chain_mps_of_cut_rank, thm:chain_mps_approximation_error}
+    A prefix has at most one boundary edge, so its entropy is at most $C$ by
+    Corollary~\ref{thm:chain_window_area_law}. Its cut budget is at most $B_{\mathrm{win}}$ by
+    Lemma~\ref{thm:chain_window_cut_budget}, so the marginal tail estimate gives
     \begin{align}
         \operatorname{tail}_k(w)
          & \le 2e^{e/2}\exp\left(-\frac{w}{32s}\right).\notag
     \end{align}
-    Indeed, the concentration bound with $B_k$ is at most its exponential
-    part, and replacing $B_k$ by $B_{\mathrm{win}}$ increases that part.
-    Set $w=64s\log(2Lc_0/\varepsilon)$. Sequential truncation gives a vector
-    $\widetilde\Phi$ with cut ranks at most $\lfloor e^{C+w}\rfloor$ and
+    For $w=64s\log(2Lc_0/\varepsilon)$, sequential truncation gives cut ranks at most
+    $\lfloor e^{C+w}\rfloor$ and
     \begin{align}
         \|\widetilde\Phi-\Omega\|
          & \le\sum_{k=1}^{L-1}\sqrt{\operatorname{tail}_k(w)}
         \le(L-1)\frac{\varepsilon}{2L}\le\frac\varepsilon2.\notag
     \end{align}
-    Thus $\widetilde\Phi\ne0$. Its normalization
-    $\Phi=\widetilde\Phi/\|\widetilde\Phi\|$ has the same cut ranks, and
-    the reverse triangle inequality gives $\|\Phi-\Omega\|\le\varepsilon$.
-    The cut-rank criterion yields the required matrix product state.
+    Normalize as in Corollary~\ref{thm:chain_mps_approximation_error}.
 \end{proof}
 
 \begin{theorem}[Theorem B: polynomial matrix product state approximation]
@@ -2695,21 +2291,16 @@ allowed. These are the two-replica operators in
     in \cite[Part~IIa]{TNLean2026OneDimensional}.
     The source states the case $\varepsilon=1/L$.
 \end{corollary}
-\begin{proof}
-    \leanok
-    \uses{thm:chain_polynomial_interval_entropy,lem:chain_marginal_tail,lem:chain_sequential_truncation,thm:chain_mps_of_cut_rank}
-    Every prefix entropy is at most $C_{\mathrm{int}}^{\mathrm{pol}}$.
-    For $w=64s\log(2Lc_0/\varepsilon)$, the marginal tail beyond $w$
-    has square root at most $\varepsilon/(2L)$. Sequential truncation
-    therefore gives a vector $\widetilde\Phi$ with all cut ranks at most
-    $D_\varepsilon$ and
+\begin{proof}\leanok
+    \uses{thm:chain_polynomial_interval_entropy,lem:chain_marginal_tail,lem:chain_sequential_truncation,thm:chain_mps_of_cut_rank, thm:chain_mps_approximation_error}
+    Every prefix entropy is at most $C_{\mathrm{int}}^{\mathrm{pol}}$, and the marginal tail beyond
+    $w=64s\log(2Lc_0/\varepsilon)$ has square root at most $\varepsilon/(2L)$. Sequential truncation gives
+    cut ranks at most $D_\varepsilon$ and
     \begin{align}
         \|\widetilde\Phi-\Omega\|
          & \le\frac{(L-1)\varepsilon}{2L}\le\frac\varepsilon2.\notag
     \end{align}
-    Hence $\widetilde\Phi\ne0$. Normalization preserves its cut ranks
-    and increases the error by at most another $\varepsilon/2$.
-    The cut-rank criterion gives the asserted matrix product state.
+    Normalize as in Corollary~\ref{thm:chain_mps_approximation_error}.
 \end{proof}
 
 \begin{corollary}[Theorem B with the printed constants]
@@ -2826,16 +2417,11 @@ allowed. These are the two-replica operators in
         \le \sqrt{2a}\bigl(\log(2b)+6\bigr)L.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_law_tail_parameter}
-    A boundary edge between distinct rows is determined by its column:
-    along each column, membership in the prefix decreases with the row
-    index. A boundary edge inside one row joins consecutive positions
-    of the snake, so at most one such edge crosses the prefix. The
-    tail-parameter bound then gives the stated bound on
-    $\mathcal B_{A_k}$. Finally, $\log L\le2\sqrt L$,
-    $\sqrt L\le L$ and $L+2\le2L$ give the displayed inequality.
+    Membership in the prefix decreases along a column, which thus has at most one boundary edge. Edges inside
+    rows join consecutive positions, so at most one crosses. Lemma~\ref{thm:area_law_tail_parameter} bounds
+    $\mathcal B_{A_k}$. Finally use $\log L\le2\sqrt L$, $\sqrt L\le L$ and $L+2\le2L$.
 \end{proof}
 
 \begin{corollary}[Exponential matrix product approximation on an open square]
@@ -2856,19 +2442,12 @@ allowed. These are the two-replica operators in
     \end{align}
     A vector on a one-site square already has a bond-one representation.
 \end{corollary}
-\begin{proof}
-    \leanok
-    Let $C_0$ be the uniform area-law constant,
-    $a=(1+J/\Delta)C_{\mathrm{tail}}(q,R)$, $b=\sqrt{2e^{e/2}}$ and
-    $s=\sqrt{a(L+2)}$. Choose
-    $w=64s\log(2L^3b)$. At each cut, the spectral projection above
-    $e^{-S(A_k)-w}$ has rank at most $e^{C_0(L+1)+w}$, and the square
-    root of its discarded mass is at most $1/(2L^3)$. The
-    reverse-prefix product has error at most
-    $(L^2-1)/(2L^3)\le1/(2L)$. It is nonzero, and normalization at
-    most doubles the error without changing the bond bound. Taking
-    $D=\lfloor e^{C_0(L+1)+w}\rfloor$ and
-    $C=2C_0+64\sqrt{2a}(\log(2b)+6)$ completes the proof.
+\begin{proof}\leanok
+    Let $C_0$ be the area-law constant, $a=(1+J/\Delta)C_{\mathrm{tail}}(q,R)$, $b=\sqrt{2e^{e/2}}$,
+    $s=\sqrt{a(L+2)}$ and $w=64s\log(2L^3b)$. At each cut the spectral projection above $e^{-S(A_k)-w}$ has
+    rank at most $e^{C_0(L+1)+w}$ and discards a mass of square root at most $1/(2L^3)$. The total error is at
+    most $(L^2-1)/(2L^3)\le1/(2L)$, at most doubled by normalization. Take
+    $C=2C_0+64\sqrt{2a}(\log(2b)+6)$.
 \end{proof}
 
 \section{Extension to strips of bounded width}
@@ -2920,20 +2499,12 @@ $H-E_0I\ge\Delta(I-\ketbra{\Omega}{\Omega})$.
     least $R$. A region between the whole-column prefixes of lengths $c$
     and $c+1$ has at most $(R+1)\mu_Rw$ crossing supports.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:strip_column_model,thm:area_diamond_count,thm:area_law_crossing_supports,thm:area_law_buffer_contours,thm:area_law_initial_buffer}
-    The bounds on the size of a support and on the number of supports
-    containing a site are the lattice support counts, since $v_R-1=2R(R+1)$.
-    A crossing support has an inside site in the two bands
-    $\lbrack a,a+R)\times\lbrack 0,w)$ and $\lbrack b-R,b)\times\lbrack 0,w)$, after clipping by
-    $\Lambda$. There are at most $2Rw$ such sites, each contained in at
-    most $\mu_R$ supports. For a partial-column prefix an inside site of
-    a crossing support lies in $\lbrack c-R,c+1)\times\lbrack 0,w)$.
-    The diameter bound also forces every support meeting an earlier
-    shell to lie inside any later shell whose radius is at least $R$
-    larger. The two end intervals of the enlargement contain at most
-    $2dw$ sites, including clipped or reversed intervals.
+    The first two bounds are the lattice support counts, as $v_R-1=2R(R+1)$. A crossing support has an inside
+    site in the columns $\lbrack a,a+R)\cup\lbrack b-R,b)$, at most $2Rw$ sites, each in at most $\mu_R$ supports; for a
+    partial-column prefix, in $\lbrack c-R,c+1)$. By its diameter, a support that meets one enlargement lies inside
+    those of radius at least $R$ larger.
 \end{proof}
 
 \begin{lemma}[Logarithmic buffered discount on a strip]
@@ -2964,13 +2535,11 @@ $H-E_0I\ge\Delta(I-\ketbra{\Omega}{\Omega})$.
                 "$mR$ columns" : brace, below \on (2,1)..(4,1) \\ "$mR$ columns" : brace, below \on (9,1)..(11,1) } \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:strip_column_geometry,lem:uniform_shell_discount}
-    Apply Lemma~\ref{lem:uniform_shell_discount} to the column intervals
-    $D_j=X_{a-(j+1)R,b+(j+1)R}$ and $Z=X_{a-mR,b+mR}$. The cut budget of
-    each $D_j$ is at most $B$, so the logarithmic estimate with $W=BJ$ bounds
-    the energy by $32eJB/m\le\Delta/2$.
+    Apply Lemma~\ref{lem:uniform_shell_discount} to $D_j=X_{a-(j+1)R,b+(j+1)R}$ and $Z=X_{a-mR,b+mR}$. The cut
+    budgets are at most $B$, so the logarithmic estimate with $W=BJ$ bounds the energy by
+    $32eJB/m\le\Delta/2$.
 \end{proof}
 
 \begin{theorem}[Area law for column intervals of a strip]
@@ -3036,23 +2605,18 @@ $H-E_0I\ge\Delta(I-\ketbra{\Omega}{\Omega})$.
     cut budget at most $b'w$. Its marginal satisfies
     $\Pr\{|K-S(P)|>u\}\le2e^{e/2}e^{-u/(32s)}$ for $u\ge0$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:strip_area_law,lem:strip_column_geometry,def:strip_snake,thm:area_law_initial_buffer,lem:chain_marginal_tail}
-    A prefix lies between two consecutive whole-column prefixes; its
-    additional region has at most $w$ sites. Subadditivity gives the entropy
-    estimate, and the partial-column crossing count gives the cut budget.
-    Apply the finite-site marginal tail theorem to the original Hamiltonian.
-    Under the site bijection $e$ the reduced state $\rho'_P$ along the snake
-    is the reindexed lattice reduced state $\rho_P$:
+    A prefix adds at most $w$ sites to a whole-column prefix, so subadditivity gives the entropy, and
+    Lemma~\ref{lem:strip_column_geometry} the cut budget. The site bijection $e$ along the snake keeps the eigenvalues of the
+    reduced state,
     \begin{align}
         \rho'_P(x,y) & =\rho_P(e(x),e(y)),
                      & \det(\lambda I-\rho'_P)
-                     & =\det(\lambda I-\rho_P).
+                     & =\det(\lambda I-\rho_P),
         \label{eq:strip_snake_reindexed_state}
     \end{align}
-    By \eqref{eq:strip_snake_reindexed_state} the two reduced states have the
-    same eigenvalues with multiplicity, hence the same spectral tail sums.
+    so the finite-site marginal tail theorem applies.
 \end{proof}
 
 \begin{theorem}[Normalized matrix product approximation on a strip]
@@ -3075,15 +2639,10 @@ $H-E_0I\ge\Delta(I-\ketbra{\Omega}{\Omega})$.
     $C=C_0+\log q+64\sqrt{b'}(\log(2A)+1)$, where
     $A=\sqrt{2e^{e/2}}$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:strip_prefix_tails,def:strip_snake,lem:chain_sequential_truncation}
-    Sequentially truncate all $Lw-1$ internal cuts with slack
-    $64s\log(2L^2wA)$. The sum of square roots of the discarded
-    masses is at most $1/(2L)$. The truncated vector is nonzero, and
-    normalization at most doubles the error and preserves
-    the bond bound. Since $\sqrt w\le w$, $\log w\le w$,
-    and $\sqrt t\le t$, the width logarithm is absorbed into $Ctw^2$,
-    while the length term is at most $c\sqrt t\,w\log L$.
-    The site bijection is an isometry.
+    Truncate the $Lw-1$ internal cuts with slack $64s\log(2L^2wA)$. The roots of the discarded masses sum to
+    at most $1/(2L)$, and normalization at most doubles the error. As $\sqrt w\le w$, $\log w\le w$ and
+    $\sqrt t\le t$, $Ctw^2$ absorbs the width logarithm, and the length term is at most
+    $c\sqrt t\,w\log L$.
 \end{proof}

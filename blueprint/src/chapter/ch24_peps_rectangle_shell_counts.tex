@@ -80,16 +80,15 @@ and $N_0=24$ of side $1$ (white):
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_rectangle_dilate_size,thm:area_law_rectangle_mixed_count,thm:area_law_mixed_dyadic_boolean,thm:area_law_capped_mixed_parents}
-    Set $u=2^{k+1}$. The mixed-square count for a difference, the rectangle
-    count and Lemma~\ref{thm:area_law_rectangle_dilate_size} give
+    Let $u=2^{k+1}$. By the counts for differences and rectangles and
+    Lemma~\ref{thm:area_law_rectangle_dilate_size},
     \begin{align*}
         u\,\#M_{k+1}(S_j)
          & \le u\,\#M_{k+1}(Q^{+j})+u\,\#M_{k+1}(Q) \\
          & \le4(s+2j)+8u+4s+8u                      \\
          & \le32s.
     \end{align*}
-    Each selected square below the cap has a mixed parent, and a parent
-    has four children. Hence
+    A selected square below the cap has a mixed parent with four children, so
     \begin{align*}
         2^kN_k\le2u\,\#M_{k+1}(S_j)\le64s.
     \end{align*}

@@ -143,8 +143,12 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \lean{ManyBody.cast_supDist}
     \uses{lem:area_law_template_dyadic_clearance,thm:area_law_template_weighted_core_cover,thm:area_template_weighted_shell,thm:area_template_partial_row,thm:area_template_dyadic_rectangle,thm:area_law_capped_dyadic_partition,thm:area_law_capped_dyadic_entropy_cover_of_forall}
-    For any square $Q\subseteq T_j$ ($j\le s_0$) of side $u\le s_0$ in the capped dyadic partitions of $T$ (capped at $2^K\le s_0$) or $T_j\setminus T$ (capped at $2^K\le L\le s_0$), Lemma~\ref{lem:area_law_template_dyadic_clearance} gives $\operatorname{dist}_\infty(Q,Z)\ge\operatorname{dist}_\infty(T_j,Z)>4D_0s_0-j>D_0s_0\ge D_0u$, so $S_\Omega(A\cap Q)\le C_+u^{1+e}$.
-    Combining Lemma~\ref{thm:area_law_capped_dyadic_entropy_cover_of_forall} with (\ref{eq:template_core_cover}) and (\ref{eq:template_shell_cover}) yields (\ref{eq:tpl_entropy_core})--(\ref{eq:tpl_entropy_shell}), and adding (\ref{eq:template_partial_row}) to (\ref{eq:tpl_entropy_shell}) at $j-1$ yields (\ref{eq:tpl_entropy_prefix}).
+    \lean{ManyBody.cast_supDist}
+    A square $Q\subseteq T_j$ of side $u\le s_0$ in the partition of $T$ (cap $2^K\le s_0$) or $T_j\setminus T$ (cap
+    $2^K\le L$) has $\operatorname{dist}_\infty(Q,Z)>4D_0s_0-j>D_0s_0\ge D_0u$
+    (Lemma~\ref{lem:area_law_template_dyadic_clearance}), so $S_\Omega(A\cap Q)\le C_+u^{1+e}$. Apply
+    Lemma~\ref{thm:area_law_capped_dyadic_entropy_cover_of_forall} with (\ref{eq:template_core_cover}) and
+    (\ref{eq:template_shell_cover}); for (\ref{eq:tpl_entropy_prefix}) add (\ref{eq:template_partial_row}) to
+    (\ref{eq:tpl_entropy_shell}) at $j-1$.
 \end{proof}

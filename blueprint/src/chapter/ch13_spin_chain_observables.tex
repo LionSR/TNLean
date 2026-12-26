@@ -342,15 +342,12 @@
 \end{definition}
 
 \begin{proof}\leanok
-    If $A_\Lambda$ and $A_\Gamma$ represent the same local observable, then
-    the defining relation for the inductive limit gives a finite region
-    $\Delta\supseteq\Lambda\cup\Gamma$ such that
+    Two representatives agree in some finite region $\Delta\supseteq\Lambda\cup\Gamma$,
     \begin{align}
         \iota_{\Lambda,\Delta}(A_\Lambda)
          & =\iota_{\Gamma,\Delta}(A_\Gamma).
     \end{align}
-    Both inclusions preserve the operator norm, so
-    $\lVert A_\Lambda\rVert=\lVert A_\Gamma\rVert$.
+    The inclusions preserve the norm.
 \end{proof}
 
 \begin{definition}[Normed star algebra of local observables]
@@ -365,11 +362,8 @@
 \end{definition}
 
 \begin{proof}\leanok
-    Taking finite-region representatives of the local observables and enlarging
-    their regions to a common finite region reduces the claims to a single matrix algebra: the norm axioms, the product
-    inequality, and compatibility with complex scalar multiplication then
-    follow from the corresponding properties of the finite-region matrix
-    algebra.
+    Finitely many local observables have representatives in one finite region, and the claims hold in its
+    matrix algebra.
 \end{proof}
 
 \begin{lemma}[C-star identity for local observables]
@@ -416,10 +410,7 @@
 
 \begin{proof}\leanok
     \uses{def:qca_algebraic_local_operator_norm}
-    The norm of $\iota_\Lambda(A)$ is defined to be the operator norm of its
-    representative $A\in\mathcal A_\Lambda$.  Hence
-    $\lVert\iota_\Lambda(A)\rVert=\lVert A\rVert$; applying this equality to
-    differences proves preservation of distance.
+    By definition $\lVert\iota_\Lambda(A)\rVert=\lVert A\rVert$, and $\iota_\Lambda$ is linear.
 \end{proof}
 
 \begin{lemma}[Star-algebra universal property]
@@ -442,12 +433,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Define $g$ on a local observable represented by
-    $A\in\mathcal A_\Lambda$ as $g_\Lambda(A)$.  Compatibility makes this
-    independent of the representing region.  Since each $g_\Lambda$ preserves
-    addition, multiplication, the unit, scalar multiplication, and the star
-    operation, so does $g$.  Every element of the direct limit has a
-    finite-region representative, which also proves uniqueness.
+    Every local observable is some $\iota_\Lambda(A)$, so $g(\iota_\Lambda(A))=g_\Lambda(A)$ is the only choice.
+    Compatibility makes it independent of the region, and $g$ inherits the algebraic laws from the
+    $g_\Lambda$.
 \end{proof}
 
 \begin{definition}[Support of a local observable]
@@ -480,15 +468,9 @@
 
 \begin{proof}\leanok
     \uses{def:qca_algebraic_local_algebra,lem:qca_local_inclusion_injective}
-    Enlarge representatives by tensoring with the identity on the added sites.
-    Two representatives can therefore be moved to the finite union of their
-    regions, where sums and products are formed.  The canonical inclusions are
-    unital star-algebra homomorphisms, so they preserve the adjoint, zero, and
-    the unit.  For $d>0$, every transition map between finite-region algebras is
-    injective; the canonical map from each member of such a directed system to
-    its direct limit is therefore injective.  Finally, every element of an
-    algebraic direct limit has a representative in one member of the directed
-    system.
+    Every element of the direct limit comes from some finite region, and two of them, tensored with the identity, from the
+    union of their regions. The inclusions are unital star homomorphisms, injective for $d>0$, and so are the maps into the
+    limit.
 \end{proof}
 
 \begin{definition}[Algebraic-local translation homomorphism]
@@ -537,18 +519,15 @@
 
 \begin{proof}\leanok
     \uses{def:qca_translate_region,def:qca_algebraic_local_algebra,lem:qca_finite_translation_action,thm:qca_algebraic_local_algebra_universal}
-    On a representative $A\in\mathcal A_\Lambda$, the two sides of the
-    composition law are represented on the equal finite regions
-    $(\Lambda+a)+b$ and $\Lambda+(a+b)$. The finite-region action identity
-    therefore gives
+    For $A\in\mathcal A_\Lambda$ the finite-region law, on the equal regions $(\Lambda+a)+b$ and $\Lambda+(a+b)$,
+    gives
     \begin{align}
         \tau_b(\tau_a(\iota_\Lambda(A)))
          & =\iota_{\Lambda+(a+b)}
         (\tau_{a+b,\Lambda}(A))
         =\tau_{a+b}(\iota_\Lambda(A)).
     \end{align}
-    The zero law is proved in the same way. Equality on all finite-region
-    representatives determines equality on the algebraic direct limit.
+    The zero law is similar.
 \end{proof}
 
 \begin{definition}[Translation of algebraic-local observables]
@@ -654,9 +633,7 @@
 \end{definition}
 
 \begin{proof}\leanok
-    Extend the isometric involution continuously. The algebraic identities and
-    the C-star identity hold on the dense canonical image and hence on the
-    completion.
+    The involution is isometric, so it extends, and the identities extend by density.
 \end{proof}
 
 \begin{definition}[Quasi-local observable algebra]
@@ -680,16 +657,12 @@
 \end{definition}
 
 \begin{proof}\leanok
-    The involution is isometric on $\mathcal A_{\mathrm{loc}}$, hence extends
-    continuously to the completion.  The identities
-    $(A+B)^*=A^*+B^*$, $(AB)^*=B^*A^*$, and $(A^*)^*=A$
-    hold on the dense subalgebra $j(\mathcal A_{\mathrm{loc}})$ and therefore
-    on $\mathcal A$.  The conjugate-linear identity
-    $(cA)^*=\overline cA^*$ extends by the same argument.  Density also extends
+    The involution of $\mathcal A_{\mathrm{loc}}$ is isometric, so it extends to $\mathcal A$. By density its
+    algebraic laws extend, and with them
     \begin{align}
         \lVert A^*A\rVert & =\lVert A\rVert^2,
     \end{align}
-    so the completed algebra satisfies the C-star identity.
+    the C-star identity.
 \end{proof}
 
 \begin{definition}[Finite-region quasi-local observable]
@@ -722,9 +695,7 @@
 
 \begin{proof}\leanok
     \uses{def:qca_quasi_local_observable,def:qca_algebraic_local_operator_norm,def:qca_algebraic_local_algebra}
-    The algebraic inclusion $\iota_\Lambda$ and the completion map $j$ both
-    preserve the norm.  Their composite is therefore an isometry and hence
-    injective.  Compatibility follows from
+    Both $\iota_\Lambda$ and $j$ preserve the norm, and
     $\iota_\Gamma\circ\iota_{\Lambda,\Gamma}=\iota_\Lambda$.
 \end{proof}
 
@@ -788,16 +759,12 @@ algebra.
 \end{definition}
 
 \begin{proof}\leanok
-    Applying the completion functor to $f$ and $f^{-1}$ shows that on the dense canonical
-    images their composites satisfy
+    On the dense images the continuous extensions satisfy
     \begin{align}
         \widehat{f^{-1}}\bigl(\widehat f(j_A(x))\bigr) & =j_A(x), &
         \widehat f\bigl(\widehat{f^{-1}}(j_B(y))\bigr) & =j_B(y).
     \end{align}
-    Continuity gives the two inverse identities on the completions.
-    Multiplication, addition, scalar multiplication, and the star operation
-    commute with the extension because the corresponding identities hold on
-    the canonical images and both sides are continuous.
+    By continuity they are inverse to each other and preserve the star-algebra operations.
 \end{proof}
 
 \begin{definition}[Translation of quasi-local observables]
@@ -826,11 +793,8 @@ algebra.
 
 \begin{proof}\leanok
     \uses{def:completion_star_alg_equiv,def:qca_algebraic_local_translation,def:qca_quasi_local_algebra,def:qca_quasi_local_observable,lem:qca_algebraic_local_translation_action,lem:qca_algebraic_local_translation_isometry}
-    Algebraic-local translation and its inverse translation by $-a$ are
-    operator-norm isometries, hence continuous.  Extend this equivalence to the
-    norm completion to obtain~(\ref{eq:qca_trans_dense}).
-    Substituting $A=\iota_\Lambda(A_\Lambda)$ and applying the finite-region
-    translation formula yields~(\ref{eq:qca_trans_finite}).
+    Apply Definition~\ref{def:completion_star_alg_equiv} to the isometry $\tau_a$ with inverse $\tau_{-a}$. This
+    is~(\ref{eq:qca_trans_dense}), and~(\ref{eq:qca_trans_finite}) for $A=\iota_\Lambda(A_\Lambda)$.
 \end{proof}
 
 \section{Grouping sites into blocks}
@@ -869,11 +833,8 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{def:completion_star_alg_equiv}
-    By compatibility, the $e_\Lambda$ define a star homomorphism on the union
-    of the local algebras. It is isometric, since each $e_\Lambda$ is, and
-    surjective, since every finite region of $W$ lies in some $R(\Lambda)$ and
-    $e_\Lambda$ is onto. Both it and its inverse are continuous, so it extends
-    to the completions.
+    The isometric $e_\Lambda$ define an isometric star homomorphism on the union of the local algebras. It is
+    onto, as every finite region of $W$ lies in some $R(\Lambda)$, and extends to the completions.
 \end{proof}
 
 \begin{lemma}[Sites as fibres of a map]
@@ -901,14 +862,9 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{lem:qca_equiv_of_local}
-    A configuration on $\Lambda$ is a choice of an element of
-    $\prod_{w\in\pi^{-1}(v)}Y_w$ for every $v\in\Lambda$, that is, a
-    configuration on $\pi^{-1}(\Lambda)$. Two configurations on $\Gamma$ agree
-    outside $\Lambda$ exactly when the corresponding ones on
-    $\pi^{-1}(\Gamma)$ agree outside $\pi^{-1}(\Lambda)$, which gives the
-    compatibility with inclusions. Every finite region $\Delta$ of $W$ lies in
-    $\pi^{-1}(\pi(\Delta))$, so
-    Lemma~\ref{lem:qca_equiv_of_local} applies.
+    Configurations on $\Lambda$ are configurations on $\pi^{-1}(\Lambda)$, and agreement outside $\Lambda$ is
+    agreement outside $\pi^{-1}(\Lambda)$. Every finite $\Delta\subset W$ lies in $\pi^{-1}(\pi(\Delta))$; apply
+    Lemma~\ref{lem:qca_equiv_of_local}.
 \end{proof}
 
 \begin{definition}[Expansion of a blocked region]
@@ -949,10 +905,7 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{def:qca_expanded_region}
-    Under Euclidean division by the positive integer $L$, the quotient and
-    residue are unique, the residue lies in $\{0,\ldots,L-1\}$, and taking the
-    inverse coordinates gives $Lx+r$.  Monotonicity follows by retaining the
-    same quotient and residue.
+    This is Euclidean division: $z=Lx+r$ with a unique quotient $x$ and residue $0\leq r<L$.
 \end{proof}
 
 \begin{definition}[Blocking equivalence for finite configurations]
@@ -981,9 +934,7 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{def:qca_configuration_blocking,thm:qca_expanded_region_coordinates}
-    The two evaluation formulas are the inverse laws for the ordered word
-    encoding.  Restriction preserves the quotient block coordinate and residue,
-    so both sides have the same value at every expanded site.
+    These are the inverse laws of the word encoding, and restriction preserves quotient and residue.
 \end{proof}
 
 \begin{definition}[Finite local-algebra blocking equivalence]
@@ -1060,12 +1011,8 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{def:qca_block_hull,thm:qca_expanded_region_coordinates}
-    The quotient coordinate of each $z\in\Delta$ belongs to the image defining
-    the hull, which proves containment after expansion.  Monotonicity follows
-    by retaining the same point $z$ in the larger region.  Finally, every
-    expanded site has quotient in $\Lambda$, while for each $x\in\Lambda$ the
-    site $Lx$ belongs to $\widehat\Lambda_L$ and has quotient $x$.  Hence
-    $\operatorname{Hull}_L(\widehat\Lambda_L)=\Lambda$.
+    A site $z\in\Delta$ has its quotient in the hull, which gives the containment and the monotonicity. The
+    sites of $\widehat\Lambda_L$ have quotients in $\Lambda$, and $Lx$ has quotient $x$.
 \end{proof}
 
 \begin{lemma}[Blocking commutes with finite local inclusions]
@@ -1087,10 +1034,8 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{thm:qca_local_blocking_formulas,thm:qca_configuration_blocking_formulas}
-    Decoding commutes with restriction and identifies $\Gamma\setminus\Lambda$ with
-    the original sites in $\widehat\Gamma_L\setminus\widehat\Lambda_L$. Both sides
-    are therefore $A$ on the sites of $\widehat\Lambda_L$ and the identity on the
-    added sites.
+    Decoding identifies $\Gamma\setminus\Lambda$ with $\widehat\Gamma_L\setminus\widehat\Lambda_L$, so both sides are
+    $A$ on $\widehat\Lambda_L$ and the identity on the added sites.
 \end{proof}
 
 \begin{definition}[Algebraic-local site-blocking equivalence]
@@ -1109,10 +1054,8 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{lem:qca_equiv_of_local,lem:qca_block_hull_properties,lem:qca_local_blocking_inclusion}
-    The finite blocking maps commute with the inclusions, and every finite
-    region $\Delta$ lies in the expansion of its block hull.
-    Lemma~\ref{lem:qca_equiv_of_local} with $R(\Lambda)=\widehat\Lambda_L$
-    gives $\mathcal B_L$.
+    Apply Lemma~\ref{lem:qca_equiv_of_local} with $R(\Lambda)=\widehat\Lambda_L$, using
+    Lemmas~\ref{lem:qca_block_hull_properties} and~\ref{lem:qca_local_blocking_inclusion}.
 \end{proof}
 
 \begin{lemma}[Algebraic-local blocking formulas and norm]
@@ -1149,14 +1092,9 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{lem:qca_block_hull_properties,thm:qca_local_blocking_formulas,def:qca_algebraic_local_operator_norm}
-    The first formula is the definition of the map induced on the direct limit.
-    Applying $\mathcal B_L$ to the right-hand sides of the other two and using
-    the first formula gives the representative $C$, enlarged to
-    $\widehat{\operatorname{Hull}_L(\Delta)}_L$ in the second.  On a
-    finite representative, forward norm preservation reduces to norm
-    preservation by finite blocking and by the canonical local inclusion;
-    distance preservation follows by applying the norm identity to
-    differences.  The inverse of an isometry is an isometry.
+    The first formula defines $\mathcal B_L$. Applied to the right sides of the other two it gives $C$, in the
+    second enlarged to $\widehat{\operatorname{Hull}_L(\Delta)}_L$. Finite blocking and the local inclusions
+    preserve the norm, hence so do $\mathcal B_L$ and its inverse.
 \end{proof}
 
 \begin{definition}[Quasi-local site-blocking equivalence]
@@ -1175,9 +1113,7 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{lem:qca_algebraic_blocking_formulas,def:completion_star_alg_equiv}
-    The algebraic blocking equivalence and its inverse are isometries, hence
-    continuous.  Extending both maps to the operator-norm completions gives
-    mutually inverse star-algebra homomorphisms.
+    Both $\mathcal B_L$ and its inverse are isometries; apply Definition~\ref{def:completion_star_alg_equiv}.
 \end{proof}
 
 \begin{lemma}[Quasi-local blocking evaluation and norm]
@@ -1237,10 +1173,10 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{def:completion_star_alg_equiv,def:qca_quasi_local_observable,lem:qca_algebraic_blocking_formulas,lem:qca_block_hull_properties}
-    Equalities~(\ref{eq:qca_blocking_dense_fwd}) and~(\ref{eq:qca_blocking_dense_rev}) are the defining continuous extensions of the algebraic equivalence and its inverse.
-    Composing them with the finite-region canonical maps gives~(\ref{eq:qca_blocking_fin_fwd}) and~(\ref{eq:qca_blocking_fin_rev}).
-    The exact formula~(\ref{eq:qca_blocking_fin_exact}) uses $\operatorname{Hull}_L(\widehat\Lambda_L)=\Lambda$.
-    Because a star-algebra equivalence of C-star algebras preserves the norm, (\ref{eq:qca_blocking_norm}) holds, and applying it to $X-Y$ gives~(\ref{eq:qca_blocking_dist}).
+    Formulas~(\ref{eq:qca_blocking_dense_fwd}) and~(\ref{eq:qca_blocking_dense_rev}) define the extensions, and
+    give~(\ref{eq:qca_blocking_fin_fwd}) and~(\ref{eq:qca_blocking_fin_rev}) on finite regions;
+    (\ref{eq:qca_blocking_fin_exact}) uses $\operatorname{Hull}_L(\widehat\Lambda_L)=\Lambda$. Star isomorphisms of
+    C-star algebras are isometric, which is~(\ref{eq:qca_blocking_norm}) and~(\ref{eq:qca_blocking_dist}).
 \end{proof}
 
 \begin{lemma}[Expansion of a translated blocked region]
@@ -1265,10 +1201,7 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{thm:qca_expanded_region_coordinates}
-    Each original site has the unique form $xL+r$ with $0\leq r<L$.
-    Translation of the blocked coordinate by $a$ sends this site to
-    $(x+a)L+r=xL+r+aL$.  The argument is unchanged when $x$ or $a$ is
-    negative.
+    Translation by $a$ sends the site $xL+r$, $0\leq r<L$, to $(x+a)L+r=xL+r+aL$, for all signs of $x$ and $a$.
 \end{proof}
 
 \begin{definition}[Carry-aware blocked neighborhood]
@@ -1319,11 +1252,8 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{def:qca_blocked_neighborhood,def:qca_block_hull,thm:qca_expanded_region_coordinates}
-    An element of $\widehat{\{0\}}_L+\mathcal N$ has the form $r+n$ with
-    $0\leq r<L$ and $n\in\mathcal N$.  Taking its block coordinate gives the
-    first equivalence.  Euclidean division writes $r+n=bL+s$ with the unique
-    remainder $0\leq s<L$, which gives the second equivalence without any sign
-    restriction on $n$.
+    The elements of $\widehat{\{0\}}_L+\mathcal N$ are the $r+n$ with $0\leq r<L$ and $n\in\mathcal N$; take block
+    coordinates. Euclidean division $r+n=bL+s$ holds for both signs of $n$.
 \end{proof}
 
 \begin{lemma}[Exact block hull after adding a neighborhood]
@@ -1343,15 +1273,13 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{lem:qca_blocked_neighborhood_membership,thm:qca_expanded_region_coordinates}
-    Every expanded site has the form $xL+r$ with $x\in\Lambda$ and $0\leq r<L$.
-    For $n\in\mathcal N$, Euclidean division gives
+    For $x\in\Lambda$, $0\leq r<L$ and $n\in\mathcal N$
     \begin{align}
         \left\lfloor\frac{xL+r+n}{L}\right\rfloor
          & =x+\left\lfloor\frac{r+n}{L}\right\rfloor.
     \end{align}
-    The second summand ranges over exactly $\mathcal C_L(\mathcal N)$ by
-    Lemma~\ref{lem:qca_blocked_neighborhood_membership}.  This proves both
-    inclusions, including for negative $x$ and $n$.
+    The last term ranges over $\mathcal C_L(\mathcal N)$ by
+    Lemma~\ref{lem:qca_blocked_neighborhood_membership}.
 \end{proof}
 
 \begin{lemma}[Carry-aware expansion containment]
@@ -1370,10 +1298,8 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{lem:qca_block_hull_region_sumset,lem:qca_block_hull_properties}
-    Every finite original region is contained in the expansion of its block
-    hull; applying this containment to
-    $\widehat\Lambda_L+\mathcal N$ and using
-    Lemma~\ref{lem:qca_block_hull_region_sumset} identifies that hull.
+    Apply Lemmas~\ref{lem:qca_block_hull_properties} and~\ref{lem:qca_block_hull_region_sumset} to
+    $\widehat\Lambda_L+\mathcal N$.
 \end{proof}
 
 \begin{lemma}[Algebraic-local blocking intertwines scaled translations]
@@ -1392,10 +1318,8 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{lem:qca_expanded_region_translation,lem:qca_algebraic_blocking_formulas,def:qca_algebraic_local_translation}
-    On a representative supported in a finite blocked region $\Lambda$, both
-    sides apply the same matrix reindexing, on the equal regions
-    $\widehat{\Lambda+a}_L=\widehat\Lambda_L+aL$. Equality on all representatives
-    proves the identity on the algebraic direct limit.
+    For an observable of $\Lambda$ both sides are the same reindexing on the region
+    $\widehat{\Lambda+a}_L=\widehat\Lambda_L+aL$.
 \end{proof}
 
 \begin{lemma}[Quasi-local blocking intertwines scaled translations]
@@ -1414,10 +1338,7 @@ $\mathcal A^X$ for the norm completion of their union.
 
 \begin{proof}\leanok
     \uses{lem:qca_algebraic_blocking_translation,lem:qca_quasi_local_blocking_formulas,def:qca_quasi_local_translation}
-    The two sides are continuous maps on the quasi-local algebra.  On the dense
-    algebraic-local subalgebra their values agree by
-    Lemma~\ref{lem:qca_algebraic_blocking_translation}.  They therefore agree
-    on the completion.
+    By Lemma~\ref{lem:qca_algebraic_blocking_translation} the two continuous maps agree on a dense subalgebra.
 \end{proof}
 
 \section{States of the quasi-local algebra}
@@ -1458,9 +1379,8 @@ $\mathcal A^X$ for the norm completion of their union.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:local_interval_coordinates,def:qca_local_inclusion}
-    Restriction to $I$ selects the middle $N$ coordinates. Equality of the
-    two configurations on $J\setminus I$ is equality on all added sites.
-    Substituting these identifications into the local inclusion formula gives the matrix entry.
+    Restriction to $I$ selects the middle $N$ coordinates, and agreement on $J\setminus I$ is agreement on
+    the added sites.
 \end{proof}
 
 \begin{theorem}[Consecutive observables in the quasi-local algebra]
@@ -1534,14 +1454,10 @@ $\mathcal A^X$ for the norm completion of their union.
     $A\in\mathcal A_{\mathrm{loc}}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:qca_compatible_state_algebraic_extension,def:qca_algebraic_local_operator_norm}
-    The direct-limit property gives the stated values. Every algebraic local
-    observable has a finite-region representative, and its norm is the norm
-    of that representative. Thus
-    $|f_{\mathrm{loc}}(\iota_\Lambda(X))|
-        =|f_\Lambda(X)|\leq\lVert X\rVert=\lVert\iota_\Lambda(X)\rVert$.
+    The direct limit gives the values, and
+    $|f_{\mathrm{loc}}(\iota_\Lambda(X))|=|f_\Lambda(X)|\leq\lVert X\rVert=\lVert\iota_\Lambda(X)\rVert$.
 \end{proof}
 
 \begin{definition}[Continuous extension to the quasi-local algebra]
@@ -1588,17 +1504,11 @@ $\mathcal A^X$ for the norm completion of their union.
     $|\omega(A)|\leq\lVert A\rVert$ and $\omega(A^\dagger A)\geq0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:qca_compatible_state_evaluation,thm:qca_compatible_state_algebraic_bound,def:qca_quasi_local_algebra,def:qca_algebraic_local_algebra}
-    The sets defined by $|\omega(A)|\leq\lVert A\rVert$ and
-    $\omega(A^\dagger A)\geq0$ are closed, since multiplication, involution,
-    and $\omega$ are continuous. These inequalities hold on the dense
-    algebraic local subalgebra, hence on its completion. Evaluation at a
-    finite-region identity gives $\omega(I)=1$ and
-    $1\leq\lVert\omega\rVert$; contractivity gives the reverse inequality.
-    Two continuous extensions agree on all finite-region observables,
-    then on the algebraic local algebra, and therefore on its completion.
+    The contraction $f_{\mathrm{loc}}$ of Lemma~\ref{thm:qca_compatible_state_algebraic_bound} extends uniquely by
+    density, and the closed conditions $|\omega(A)|\leq\lVert A\rVert$ and $\omega(A^\dagger A)\geq0$ extend with it.
+    A finite-region identity gives $\omega(I)=1$, so $\lVert\omega\rVert=1$.
 \end{proof}
 
 \begin{definition}[States and pure states of the quasi-local algebra]
@@ -1625,12 +1535,10 @@ $\mathcal A^X$ for the norm completion of their union.
     If $\omega$ is a state, $P=P^*=P^2$, and $\omega(P)=1$, then
     $\phi(P)=1$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:qca_state_space_purity}
-    Positivity gives two nonnegative real numbers whose strictly positive
-    weighted sum is zero, so both numbers vanish; applied to $I-P$,
-    $(I-P)^*(I-P)=I-P$ and normalization gives the projection assertion.
+    A vanishing sum of two nonnegative numbers with positive weights has both equal to zero. For the
+    second claim take $X=I-P=(I-P)^*(I-P)$.
 \end{proof}
 
 \begin{lemma}[Purity from unique supported-state determination]
@@ -1642,13 +1550,10 @@ $\mathcal A^X$ for the norm completion of their union.
     Suppose every state $\phi$ satisfying $\phi(P_i)=1$ for every $i\in J$
     equals $\omega$. Then $\omega$ is pure.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:qca_state_convex_support,def:qca_state_space_purity}
-    In a nontrivial convex decomposition of $\omega$, each constituent
-    has expectation one on every $P_i$. The uniqueness hypothesis forces
-    the left constituent to equal $\omega$, which is the extreme-point
-    condition.
+    By Lemma~\ref{thm:qca_state_convex_support} each constituent of a nontrivial convex decomposition of $\omega$
+    has value one on every $P_i$, hence equals $\omega$.
 \end{proof}
 
 \begin{lemma}[Convexity of the quasi-local state space]
@@ -1660,11 +1565,8 @@ $\mathcal A^X$ for the norm completion of their union.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:qca_state_space_purity}
-    If $\varphi,\psi$ are states and $a,b\geq0$ satisfy $a+b=1$, then
-    $\|a\varphi+b\psi\|\leq a+b=1$ and $(a\varphi+b\psi)(I)=1$.
-    Since $\|I\|=1$, evaluation at the identity gives the reverse norm bound.
-    Positivity follows by taking the same convex combination of their
-    nonnegative values on adjoint squares.
+    For $a,b\geq0$ with $a+b=1$, $\|a\varphi+b\psi\|\leq1=(a\varphi+b\psi)(I)$, so the norm is one. Positivity is
+    preserved.
 \end{proof}
 
 \begin{theorem}[Extremal marginals belong to ground states]
@@ -1683,13 +1585,9 @@ $\mathcal A^X$ for the norm completion of their union.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:quasi_local_state_space_convex}
-    The marginal is linear, and the translation-invariant states form a convex set. An extreme point
-    of a convex set with another point is not in the interior relative to the affine span, so there is
-    a tangent plane at this point that does not contain the set: a real linear functional $f$ on the
-    dual of the algebra $\mathcal A_\Lambda$, minimal on $K_\Lambda$ at the marginal of $\omega$ and
-    not constant on $K_\Lambda$. The algebra has finite dimension, so
-    $f(\varphi)=\operatorname{Re}\varphi(a)$ for some $a\in\mathcal A_\Lambda$, and for a state this is
-    $\varphi(h)$ with $h=\tfrac12(a+a^*)$; the factor is irrelevant.
+    An extreme point of a convex set with another point is not in its relative interior. So some real linear functional on
+    $\mathcal A_\Lambda^*$, $\varphi\mapsto\operatorname{Re}\varphi(a)$ with $a\in\mathcal A_\Lambda$, is minimal at the
+    marginal of $\omega$ and not constant on $K_\Lambda$. Take $h=\tfrac12(a+a^*)$.
 \end{proof}
 
 \begin{lemma}[Pure states in finite convex decompositions]
@@ -1703,10 +1601,8 @@ $\mathcal A^X$ for the norm completion of their union.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:quasi_local_state_space_convex,def:qca_state_space_purity}
-    The state $\varphi$ belongs to the convex hull of the $\omega_i$.
-    This hull is contained in the full state space, so extremality in the
-    state space implies extremality in the smaller hull. Every extreme
-    point of the convex hull of a finite set belongs to that set.
+    As an extreme point of the state space, $\varphi$ is extreme in the convex hull of the $\omega_i$. Extreme
+    points of the hull of a finite set belong to it.
 \end{proof}
 
 \begin{lemma}[Expansion of a consecutive blocked interval]
@@ -1750,9 +1646,7 @@ $\mathcal A^X$ for the norm completion of their union.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:qca_blocking_interval_region,def:local_interval_coordinates,def:qca_configuration_blocking,thm:qca_local_blocking_formulas}
-    The site $L(a+i)+r$ has interval coordinate $Li+r$ relative to $aL$.
-    Thus decoding followed by consecutive numbering agrees with flattening
-    the blocked configurations on both matrix indices.
+    The site $L(a+i)+r$ has coordinate $Li+r$ relative to $aL$, which is the numbering of $e_{N,L}$.
 \end{proof}
 
 \begin{lemma}[Blocking of quasi-local interval observables]
@@ -1800,12 +1694,8 @@ $\mathcal A^X$ for the norm completion of their union.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:qca_functional_star_equivalence,def:qca_state_space_purity}
-    A star-algebra isomorphism of complex C-star algebras is isometric.
-    Inverse precomposition therefore preserves the dual norm. It also
-    preserves the identity and adjoint squares, so it maps the state spaces
-    onto one another. Its restriction to real scalars is a linear
-    equivalence, and linear equivalences carry extreme points to extreme
-    points.
+    Star isomorphisms of C-star algebras are isometric, so $T_e$ preserves the norm. It is a linear bijection
+    that preserves positivity and the value at the identity, hence states and extreme points.
 \end{proof}
 
 \begin{definition}[A blocked-chain functional on the original lattice]
@@ -1884,24 +1774,21 @@ $\mathcal A^X$ for the norm completion of their union.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:eval_word_append}
-    Let $\delta(w)$ be the derivative of $A^w$ in the direction $B$, so
-    $\delta(uv)=\delta(u)A^v+A^u\delta(v)$, and suppose $\operatorname{tr}\delta(w)=0$ for all $w$
-    of length $N$. If $\sum_uc_uA^u=0$ over words of length $L$, then
-    $\operatorname{tr}\bigl(\sum_uc_u\delta(u)A^v\bigr)=0$ for all $v$ of length $N-L$, so
-    $\sum_uc_u\delta(u)=0$. Hence $\delta(u)=\Delta(A^u)$ for a linear map $\Delta$ on $\MN{D}$. In
-    the same way the remaining $N-2L\ge L$ sites show that $\Delta(X)Y+X\Delta(Y)$ depends only on
-    $XY$, so
+    Let $\delta(w)$ be the derivative of $A^w$ in the direction $B$, with $\operatorname{tr}\delta(w)=0$ for
+    $|w|=N$. If $\sum_uc_uA^u=0$ over words of length $L$, then
+    $\operatorname{tr}\bigl(\sum_uc_u\delta(u)A^v\bigr)=0$ for $|v|=N-L$, so $\sum_uc_u\delta(u)=0$. Hence
+    $\delta(u)=\Delta(A^u)$ with $\Delta$ linear. Likewise, by the remaining $N-2L\ge L$ sites,
+    $\Delta(X)Y+X\Delta(Y)$ depends only on $XY$, so
     \begin{align*}
         \Delta(X)Y+X\Delta(Y) & =\Delta(XY)+XY\Delta(1).
     \end{align*}
-    With $X=1$, $\Delta(1)$ is central, $\Delta(1)=c$, and $\Delta-c$ is a derivation, so
-    $\Delta(X)=cX+KX-XK$ for some $K$. Replace $B$ by $B-[K,A]$, which does not change the
-    hypothesis. Now $\delta(u)=cA^u$ for $|u|=L$ and $\delta(u)=2cA^u$ for $|u|=2L$. Computing
-    $\delta(iqj)$ for $|q|=2L-1$ in two ways gives $B^iA^qA^j=A^iA^qB^j$, so $B^iA^j=A^iB^j$ for
-    all $i,j$, and $B=eA$. Then $0=\mathrm d_A(B)=eN\psi_N(A)$ and $e=0$.
+    With $X=1$, $\Delta(1)=c$ is central and $\Delta-c$ is a derivation, so $\Delta(X)=cX+KX-XK$.
 
-    The kernel of $K\mapsto[K,A]$ consists of the scalars, so the gauge directions have dimension
-    $D^2-1$, and $dD^2-(D^2-1)=(d-1)D^2+1$.
+    Replace $B$ by $B-[K,A]$. Then $\delta(u)$ is $cA^u$ for $|u|=L$ and $2cA^u$ for $|u|=2L$. Computing $\delta(iqj)$ for
+    $|q|=2L-1$ in two ways gives $B^iA^qA^j=A^iA^qB^j$, so $B^iA^j=A^iB^j$ and $B=eA$. Then
+    $0=\mathrm d_A(B)=eN\psi_N(A)$ and $e=0$.
+
+    As $[K,A]=0$ only for scalars $K$, the dimension is $dD^2-(D^2-1)=(d-1)D^2+1$.
 \end{proof}
 
 \begin{theorem}[Variational evolution of matrix product states]

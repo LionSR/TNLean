@@ -83,20 +83,15 @@
                        & \le\|W\|CL^2(1+8JL^2T)e^{vT-c\ell}.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_physical_buffer_coordinates,thm:peps_swapped_doubled_boundary_bound,thm:swapped_square_hamiltonian_interaction,thm:area_supported_gaussian_integral,def:peps_square_localization_constants}
-    Lemma~\ref{thm:swapped_square_hamiltonian_interaction} realizes $K'$ via
-    a range-$1$ interaction family of local dimension $q^2$ and term bound
-    $2J\ge0$ using the Hermitian parts of the terms of $H$. By
-    Lemma~\ref{thm:peps_physical_buffer_coordinates}, $V$ is supported on
-    $a(Q)$ with $\|V\|\le\|W\|$; by
-    Lemma~\ref{thm:peps_swapped_doubled_boundary_bound}, $K'-K$ is supported
-    on $a(Z_R)$ with $\|K'-K\|\le8JL^2$. Applying
-    Lemma~\ref{thm:area_supported_gaussian_integral} on $B$ with $|\Lambda|=L^2$
-    and the constants (\ref{eq:peps_square_localization_constants}) yields $U$
-    solving (\ref{eq:peps_supported_buffer_unitary_ode}) independently of
-    $\eta,T$, the bound $\|M_{\eta,T}\|\le\|V\|\le\|W\|$, and
+    By Lemma~\ref{thm:swapped_square_hamiltonian_interaction}, $K'$ is a range-$1$ interaction of local
+    dimension $q^2$ and term bound $2J$. The operator $V$ is supported on $a(Q)$ with $\|V\|\le\|W\|$
+    (Lemma~\ref{thm:peps_physical_buffer_coordinates}), and $K'-K$ on $a(Z_R)$ with $\|K'-K\|\le8JL^2$
+    (Lemma~\ref{thm:peps_swapped_doubled_boundary_bound}).
+    Lemma~\ref{thm:area_supported_gaussian_integral} on $B$ with $|\Lambda|=L^2$ and the constants
+    (\ref{eq:peps_square_localization_constants}) gives $U$ with
+    (\ref{eq:peps_supported_buffer_unitary_ode}), independent of $\eta,T$, $\|M_{\eta,T}\|\le\|V\|$, and
     \[
         \|M_{\eta,T}-\widetilde M_{\eta,T}\|
         \le\|V\|CL^2(1+\|K'-K\|T)e^{vT-c\ell}
@@ -134,14 +129,11 @@ on a finite domain $\Lambda$.
     Every $z\in Z_R(A)$ is joined by walks of length at most $R$ to $A$ and to
     $A^c$, and there are at most $\mu_R|\Lambda|$ supports of range $R$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_law_crossing_supports}
-    Any $z\in Z_R(A)$ belongs to a range-$R$ support $X$ containing some
-    $x\in A$ and $y\notin A$, so walks of length at most $R$ join $z$ to $x$
-    and $y$. Each support is nonempty and at most $\mu_R$ supports contain any
-    given site by Lemma~\ref{thm:area_law_crossing_supports}, giving at most
-    $\mu_R|\Lambda|$ supports in total.
+    Such a $z$ lies in a range-$R$ support with some $x\in A$ and $y\notin A$, hence within $R$ steps of
+    both. Supports are nonempty, and at most $\mu_R$ contain a given site by
+    Lemma~\ref{thm:area_law_crossing_supports}.
 \end{proof}
 
 \begin{lemma}[The partially swapped Hamiltonian at range $R$]
@@ -165,14 +157,11 @@ on a finite domain $\Lambda$.
         \label{eq:peps_swapped_local_hamiltonian_bound}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:peps_crossing_supports_near_and_few}
-    Swap conjugation preserves support, scales doubled term norms by at most $2$,
-    and commutes with terms supported inside $A$ or $A^c$. By
-    Lemma~\ref{lem:peps_crossing_supports_near_and_few}, at most
-    $\mu_R|\Lambda|$ crossing supports remain, each contributing at most $4J$
-    to $\|K'-K\|$, yielding (\ref{eq:peps_swapped_local_hamiltonian_bound}).
+    Swap conjugation preserves supports and the norm bound $2J$ of the doubled terms, and fixes those inside
+    $A$ or $A^c$. The at most $\mu_R|\Lambda|$ crossing ones
+    (Lemma~\ref{lem:peps_crossing_supports_near_and_few}) contribute at most $4J$ each.
 \end{proof}
 
 \begin{lemma}[Supported Gaussian approximation of the physical buffer at range $R$]

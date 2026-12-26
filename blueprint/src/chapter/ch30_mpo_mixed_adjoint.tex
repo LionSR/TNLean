@@ -65,10 +65,8 @@ metric on them. Here
     two-site boundary range is not. The mixed operator tensor is itself
     one-site injective after combining its physical indices.
 \end{lemma}
-\begin{proof}
-    \leanok
-    That $Q^2=\Id$ and that $u_0$ acts as drawn is a direct
-    multiplication. Write $P=S\otimes S^{-1}$. The identities
+\begin{proof}\leanok
+    For $P=S\otimes S^{-1}$,
     \begin{align}
         P^{-1} & =\begin{pmatrix}
                       2 & 1 & -2 & -1 \\1&1&-1&-1\\-2&-1&4&2\\-1&-1&2&2
@@ -79,21 +77,14 @@ metric on them. Here
                   \end{pmatrix}
         \label{eq:mpo_endpoint_adjoint_gram}
     \end{align}
-    express every matrix unit in the span of the letters and prove
-    positivity. The endpoint adjoint boundary is $\overline X$.
-    For mixed words $a=((0,0),(0,2))$, $b=((0,0),(1,2))$ and
-    $B_Y=O^2_{T_{\rm mix},Y}$,
-    the matrix
+    express the matrix units in the letters and prove positivity. The endpoint adjoint boundary is $\overline X$.
+    For the mixed words $a=((0,0),(0,2))$, $b=((0,0),(1,2))$ the matrix $B_Y=O^2_{T_{\rm mix},Y}$,
     \begin{tnmath}
         \[ (B_Y)_{ab} = \tn[trace]{ Y & T_{\mathrm{mix}} : up=a_1, down=b_1 & T_{\mathrm{mix}} : up=a_2, down=b_2 } \]
     \end{tnmath}
-    has the entries $(B_Y)_{aa}
-=3Y_{10}$, $(B_Y)_{ab}=2Y_{10}$ and $(B_Y)_{ba}=-4Y_{10}$.
-    If
-$B_Y=B_{E_{10}}^\dagger$, these entries require both
-    $3Y_{10}=3$ and $2Y_{10}=-4$, a contradiction. The mixed letters
-    with equal output and input labels $0,2,6,8$ are respectively
-    $E_{00},3E_{01},3E_{10},E_{11}$, which span the virtual matrix algebra.
+    has $(B_Y)_{aa}=3Y_{10}$, $(B_Y)_{ab}=2Y_{10}$, $(B_Y)_{ba}=-4Y_{10}$, so $B_Y=B_{E_{10}}^\dagger$ would need
+    $3Y_{10}=3$ and $2Y_{10}=-4$. The mixed letters with equal output and input labels $0,2,6,8$ are
+    $E_{00},3E_{01},3E_{10},E_{11}$.
 \end{proof}
 
 \begin{lemma}[Periodic obstruction for the prescribed mixed ground line]
@@ -115,16 +106,11 @@ $B_Y=B_{E_{10}}^\dagger$, these entries require both
     commuting with $O_N$ for which $\psi_{t,N}$ is an eigenvector
     has an eigenspace of dimension at least two at that eigenvalue.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Number the mixed letters $(i,j)$ by $3i+j$ starting at zero and
-    write $m=N-3$. At the word $8^m 888$ both vectors have coefficient
-    $t^{m+3}$. At $8^m 602$ their coefficients are respectively
-    $56t^{m+1}(1-t)^2$ and $2t^{m+1}(1-t)^2$, in the order
-    $O_N^\dagger\psi_{t,N},\psi_{t,N}$. The first comparison fixes a
-    putative proportionality constant at one, and the second excludes it.
-    A Hermitian matrix commuting with $O_N$ also commutes with
-    $O_N^\dagger$, so the two vectors belong to the same eigenspace.
+\begin{proof}\leanok
+    Number the mixed letters $(i,j)$ by $3i+j$; let $m=N-3$. In the order $O_N^\dagger\psi_{t,N}$, $\psi_{t,N}$ the
+    coefficients are equal, $t^{m+3}$, at the word $8^m 888$, but $56t^{m+1}(1-t)^2$ and $2t^{m+1}(1-t)^2$ at
+    $8^m 602$. A Hermitian matrix commuting with $O_N$ commutes with $O_N^\dagger$, so the vectors share an
+    eigenspace.
 \end{proof}
 
 \begin{lemma}[Polar compression preserves the mixed adjoint obstruction]
@@ -154,30 +140,20 @@ $B_Y=B_{E_{10}}^\dagger$, these entries require both
     $O^N_{T_{\rm mix},Y}$ for every $N\ge 0$, and the two-site boundary
     range of $\widetilde T$ is not adjoint-closed.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_mixed_endpoint_adjoint_obstruction,def:mpo_arbitrary_mixed_operator,thm:ldp_polar_uniqueness}
-    Direct determinant expansion gives $\det R=1$, and
-    $R^\dagger R=P$ together with injectivity of $A_0$ makes $P$ positive
-    definite. By uniqueness of the polar decomposition
-    (Lemma~\ref{thm:ldp_polar_uniqueness}), the polar isometry
-    of $A_0$ (and likewise of the scalar endpoint $A_1=1$) is $\Id$, so for
-    $p=0,1$
+    As $R^\dagger R=P>0$, the polar isometry of $A_0$, as of $A_1=1$, is $\Id$
+    (Lemma~\ref{thm:ldp_polar_uniqueness}). So for $p=0,1$
     \begin{tnmath}
         \[ \tn{ F_p^\dagger \\ T_p \\ F_p } = \tn{ T_p }, \qquad \tn{ \widetilde T } = \tn{ J \\ T_{\mathrm{mix}} \\ J^\dagger }, \]
     \end{tnmath}
-    where $J:\C^9\to\C^{14}$ is
-    the coordinate inclusion matrix induced by the index embedding
-    $\iota:\{0,\dots,8\}\hookrightarrow\{0,\dots,13\}$ onto the first
-    nine basis indices. Since $J^\dagger J=\Id$, for every boundary $Y$ and
-    length $N$
+    with $J:\C^9\to\C^{14}$ the inclusion of the first nine coordinates. As $J^\dagger J=\Id$,
     \begin{tnmath}
         \[ \tn[trace]{ & J^\dagger & \cdots & J^\dagger \\ Y & \widetilde T & \cdots & \widetilde T \\ & J & \cdots & J }
             = \tn[trace]{ Y & T_{\mathrm{mix}} & \cdots & T_{\mathrm{mix}} }. \]
     \end{tnmath}
     So $(O^2_{\widetilde T,X})^\dagger=O^2_{\widetilde T,Y}$ would give
-    $(O^2_{T_{\rm mix},X})^\dagger=O^2_{T_{\rm mix},Y}$, and a $Y$ for every
-    $X$ would contradict
+    $(O^2_{T_{\rm mix},X})^\dagger=O^2_{T_{\rm mix},Y}$; a $Y$ for every $X$ would contradict
     Lemma~\ref{lem:mpo_mixed_endpoint_adjoint_obstruction}.
 \end{proof}
 

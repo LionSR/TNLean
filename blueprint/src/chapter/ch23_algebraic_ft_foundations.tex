@@ -215,14 +215,12 @@ open chains with varying bonds.
     The intermediate dimensions may vanish.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_coeff_sum_cyclic,thm:pi_fin_sum_zero_extension,def:varying_bond_obc_coeff,def:varying_bond_obc_zero_pad}
-    Expand the ring by~(\ref{eq:chain_coeff_sum_cyclic}) and extend the
-    sum in~(\ref{eq:varying_bond_obc_coeff}) to the common dimension
-    $D$ by Lemma~\ref{thm:pi_fin_sum_zero_extension}. A path
-    outside the rectangular ranges has a zero matrix entry, and on the others the
-    one-dimensional end spaces identify the last virtual index with the first.
+    Expand the ring by~(\ref{eq:chain_coeff_sum_cyclic}), and the sum
+    in~(\ref{eq:varying_bond_obc_coeff}) to the common dimension $D$ by
+    Lemma~\ref{thm:pi_fin_sum_zero_extension}. A path outside the rectangular ranges has a zero entry, and the
+    one-dimensional end spaces identify the last index with the first.
 \end{proof}
 
 \begin{lemma}[Padded coefficient with a zero virtual dimension]
@@ -274,11 +272,10 @@ open chains with varying bonds.
     \cite[Theorem~3]{PerezGarcia2007Matrix}, by cyclicity of the trace.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:chain_cyclic_block_tensor,def:non_ti_chain,lem:eval_word_smul}
-    The block coordinate runs once around the ring and is shifted by one at every site,
-    so its value~$k$ at the first site determines all the others, and $P^N=I$:
+    The block coordinate is shifted by one at every site, so its value~$k$ at the first site determines all
+    others, and $P^N=I$:
     \begin{tnmath}
         \begin{align*}
             V^{(N)}(B)_\sigma
@@ -307,14 +304,11 @@ open chains with varying bonds.
     at this ring length.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_coeff_sum_cyclic,thm:varying_bond_obc_zero_pad_coeff,thm:chain_cyclic_block_average}
-    The cyclic rotation of the padded square chain satisfies
-    $c_{(\widetilde A)^{(k)},\sigma}=c_A(\tau_{-k}\sigma)$ with
-    $(\tau_s\sigma)_j=\sigma_{j+s}$, since rotating the matrices of a ring is rotating
-    the configuration back. By translation invariance all $N$ terms in the average of
-    Lemma~\ref{thm:chain_cyclic_block_average} are equal to $c_A(\sigma)$.
+    Rotating the matrices of a ring rotates the configuration back:
+    $c_{(\widetilde A)^{(k)},\sigma}=c_A(\tau_{-k}\sigma)$ with $(\tau_s\sigma)_j=\sigma_{j+s}$. By translation
+    invariance all terms in Lemma~\ref{thm:chain_cyclic_block_average} equal $c_A(\sigma)$.
 \end{proof}
 
 \begin{theorem}[Symmetric and real matrices]
@@ -328,17 +322,15 @@ open chains with varying bonds.
     amplitudes, then it has one with real matrices of size $2D$ \cite[Section~3.2]{PerezGarcia2007Matrix}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Let $\tilde A^i=(A^i)^{\mathsf T}$ in the first case and $\tilde A^i=\overline{A^i}$ in the second.
-    By hypothesis $\tilde A$ also represents $\psi$, so $c\,(A^i\oplus\tilde A^i)$ represents $\psi$ if
-    $2c^N=1$. In the basis given by the unitary
-    $\frac1{\sqrt2}\begin{pmatrix}1&i\\1&-i\end{pmatrix}$ the matrix $A^i\oplus\tilde A^i$ becomes
+\begin{proof}\leanok
+    Let $\tilde A^i=(A^i)^{\mathsf T}$ in the first case and $\tilde A^i=\overline{A^i}$ in the second. Then
+    $\tilde A$ also represents $\psi$, and so does $c\,(A^i\oplus\tilde A^i)$ if $2c^N=1$. The unitary
+    $\frac1{\sqrt2}\begin{pmatrix}1&i\\1&-i\end{pmatrix}$ transforms $A^i\oplus\tilde A^i$ into
     \begin{align}
         \frac12\begin{pmatrix}A^i+\tilde A^i&i(A^i-\tilde A^i)\\-i(A^i-\tilde A^i)&A^i+\tilde A^i\end{pmatrix},
         \notag
     \end{align}
-    which is symmetric in the first case and real in the second, where $c$ is taken real.
+    which is symmetric or real; in the second case take $c$ real.
 \end{proof}
 
 \begin{lemma}[Cyclic gauge equivalence is an equivalence relation]
@@ -449,23 +441,17 @@ whose size does not depend on the chain length.
     $T(Y)=\tfrac1x S(Y)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The coefficients satisfy $\mu_0=\lambda_0 x$ and the recurrence
-    $\mu_{j+1}=x(\lambda_{j+1}+\mu_j)$, and
-    (\ref{eq:chain_combination_polynomial}) states $\mu_{n-1}=1$. Applying
-    $T$ termwise and using the chain relation,
+\begin{proof}\leanok
+    Here $\mu_0=\lambda_0 x$, $\mu_{j+1}=x(\lambda_{j+1}+\mu_j)$, and
+    (\ref{eq:chain_combination_polynomial}) states $\mu_{n-1}=1$. With $\mu_{-1}=0$,
+    (\ref{eq:chain_combination_dependence}) gives
     \[
         T(Y)
         =\sum_{k=0}^{n-1}\mu_k S(Y_{k+1})
         =S\Bigl(\sum_{k=0}^{n-2}\mu_k Y_{k+1}+Y_n\Bigr)
         =S\Bigl(\sum_{j=0}^{n-1}(\lambda_j+\mu_{j-1})Y_j\Bigr),
     \]
-    with the convention $\mu_{-1}=0$, where the last equality substitutes
-    (\ref{eq:chain_combination_dependence}). By the recurrence each
-    coefficient equals $\mu_j/x$, so the right-hand side is
-    $\tfrac1x S(Y)$. Since $\mu_{n-1}=1$ and $Y_0,\ldots,Y_{n-1}$ are
-    linearly independent, $Y\neq0$.
+    which is $\tfrac1x S(Y)$ by the recurrence. Since $\mu_{n-1}=1$, $Y\neq0$.
 \end{proof}
 
 \begin{lemma}[Amplified intertwiners factor through the multiplicity]
@@ -562,19 +548,14 @@ whose size does not depend on the chain length.
     count of $D^4+1$ cuts \cite{gap:pgvwc07_intertwiner_chain_off_by_one}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Since $\MN{D^2}$ has dimension $D^4$, there is a first index $n\ge1$
-    such that $W_0,\ldots,W_{n-1}$ are linearly independent and
-    $W_n=\sum_{k<n}\lambda_kW_k$; some $\lambda_k$ is nonzero because
-    $W_n\neq0$, so the polynomial equation
-    (\ref{eq:chain_combination_polynomial}) has positive degree and a nonzero
-    root $x$. Lemma~\ref{lem:pgvwc07_chain_combination}, applied to right
-    multiplication by $C_i\otimes\Id$ and left multiplication by
-    $B_i\otimes\Id$, gives a nonzero combination $W$ of $W_0,\ldots,W_{n-1}$
-    with $W(C_i\otimes\Id)=(\tfrac1xB_i\otimes\Id)W$ for every $i$, and
-    Lemma~\ref{lem:pgvwc07_kronecker_intertwiner} extracts a nonzero
-    multiplicity slice $R$.
+\begin{proof}\leanok
+    As $\dim\MN{D^2}=D^4$, there is a first $n\ge1$ with $W_0,\ldots,W_{n-1}$ independent and
+    $W_n=\sum_{k<n}\lambda_kW_k$. Since $W_n\neq0$, some $\lambda_k\ne0$, so
+    (\ref{eq:chain_combination_polynomial}) has a nonzero root $x$.
+    Lemma~\ref{lem:pgvwc07_chain_combination}, for right multiplication by $C_i\otimes\Id$ and left
+    multiplication by $B_i\otimes\Id$, gives $W\ne0$ with
+    $W(C_i\otimes\Id)=(\tfrac1xB_i\otimes\Id)W$, and Lemma~\ref{lem:pgvwc07_kronecker_intertwiner} extracts a
+    nonzero multiplicity slice $R$.
 \end{proof}
 
 \begin{lemma}[Obtaining the translation-invariant canonical form]
@@ -624,38 +605,22 @@ whose size does not depend on the chain length.
     correction \cite{gap:pgvwc07_quadratic_reconstruction_phase}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:quadratic_original_canonical_obc_window,lem:quadratic_prescribed_prefix_basis,lem:quadratic_actual_physical_window_solution,lem:pgvwc07_quadratic_system_units,lem:quadratic_window_spanning_length,lem:quadratic_gauged_endpoint,lem:quadratic_gauged_complete_chain,lem:pgvwc07_intertwiner_unitary,lem:quadratic_solution_rephasing}
-    Part~1 is Lemma~\ref{lem:quadratic_original_canonical_obc_window}: the
-    bonds of the open-boundary form are the physical cut ranks, condition C1 forces rank
-    $D^2$ at every cut of the window, and the physical cut bases supply the two gauges.
-    The rank bound is thus derived, and uniqueness of the open-boundary form is not used.
+    Part~1 is Lemma~\ref{lem:quadratic_original_canonical_obc_window}: condition C1 forces rank $D^2$ at every
+    cut of the window.
 
-    For part~2, fix a solution $(B,Y_j,Z_j)$ over the window, with sites
-    $0\le j\le m-1$ and $m=D^4$, and write $\lambda A$ for the canonical
-    tensor of weight $\lambda$. By
+    For part~2 let $(B,Y_j,Z_j)$ be a solution over the sites $0\le j\le m-1$, $m=D^4$. By
     Lemmas~\ref{lem:quadratic_prescribed_prefix_basis}
-    and~\ref{lem:quadratic_actual_physical_window_solution}, the window
-    matrices are $A^{[j]}_i=P_j^{-1}(\lambda A_i\otimes\Id)P_{j+1}$ with
-    invertible $P_0,\ldots,P_m$. The matrices $Q_j=\lambda^{j}P_j$ satisfy
-    $A^{[j]}_i=Q_j^{-1}(A_i\otimes\Id)Q_{j+1}$, since
-    $\lambda^{j}\cdot\lambda\cdot\lambda^{-j-1}=1$; we write $P_j$ for $Q_j$
-    from now on. Put $G_j=Y_jP_j^{-1}$ and
-    $H_j=P_{j+1}Z_j$. The system
-    becomes
+    and~\ref{lem:quadratic_actual_physical_window_solution}, and after the weight is absorbed in the $P_j$,
+    $A^{[j]}_i=P_j^{-1}(A_i\otimes\Id)P_{j+1}$. With $G_j=Y_jP_j^{-1}$ and $H_j=P_{j+1}Z_j$ the system becomes
     \begin{align}
         B_i\otimes\Id & =G_j(A_i\otimes\Id)H_j &  & \forall\,i,j,
         \label{eq:pgvwc07_quadratic_reconstruction_gauged}             \\
         G_{j+1}H_j    & =\Id                   &  & \forall\,j\le m-2, \notag
     \end{align}
-    so by Lemma~\ref{lem:pgvwc07_quadratic_system_units} the matrices
-    $G_1,\ldots,G_{m-1}$ are invertible and $H_j=G_{j+1}^{-1}$ for
-    $j\le m-2$. Only the endpoint gauges $G_0$ and $H_{m-1}$ are not
-    constrained by an inversion equation. Multiplying
-    (\ref{eq:pgvwc07_quadratic_reconstruction_gauged}) along consecutive
-    sites telescopes: a word $w$ of length $\ell$ placed at the sites
-    $a,\ldots,a+\ell-1$ satisfies
+    so by Lemma~\ref{lem:pgvwc07_quadratic_system_units} $G_1,\ldots,G_{m-1}$ are invertible and
+    $H_j=G_{j+1}^{-1}$ for $j\le m-2$. For words of length $\ell$ at the sites $a,\ldots,b$,
     \begin{tnmath}
         \begin{equation}
             \tn{ B & B & \cdots & B \\ - & - & - & - } = \tn{ G_a & A & A & \cdots & A & H_b \\ & - & - & - & - & }
@@ -663,59 +628,38 @@ whose size does not depend on the chain length.
         \end{equation}
     \end{tnmath}
 
-    Suppose that the words of length $\ell$ in $A$ span $\MN{D}$ for some
-    $1\le\ell\le m-2$. Choose coefficients $c_w$ with
-    $\sum_wc_wA_w=\Id$ and put $X=\sum_wc_wB_w$. Placing the words at the
-    sites $1,\ldots,\ell$ and at the sites $0,\ldots,\ell-1$ in
-    (\ref{eq:pgvwc07_quadratic_reconstruction_words}) gives
+    To invert $G_0$, let the words of length $\ell$ in $A$ span $\MN{D}$, $1\le\ell\le m-2$, and take
+    $\sum_wc_wA_w=\Id$ and $X=\sum_wc_wB_w$ at the sites $1,\ldots,\ell$ and $0,\ldots,\ell-1$
+    (Lemma~\ref{lem:quadratic_gauged_endpoint}):
     \[ X\otimes\Id=G_1G_{\ell+1}^{-1}=G_0G_\ell^{-1}. \]
-    The first expression is invertible, so $G_0$ is invertible
-    (Lemma~\ref{lem:quadratic_gauged_endpoint}). Such a spanning length
-    exists when $D\ge2$ by Lemma~\ref{lem:quadratic_window_spanning_length}.
-    If $D=1$ the window has one site and $G_0$ is a nonzero scalar, because
-    $B_i\otimes\Id=G_0(A_i\otimes\Id)H_0$ and some $B_i$ is nonzero by the
-    normalization (\ref{eq:quadratic_system_normalization}).
+    For $D\ge2$ such an $\ell$ exists by Lemma~\ref{lem:quadratic_window_spanning_length}. For $D=1$ the window
+    has one site, and $G_0\ne0$ because some $B_i\otimes\Id=G_0(A_i\otimes\Id)H_0$ is nonzero by
+    (\ref{eq:quadratic_system_normalization}).
 
-    Every $H_j$ is nonzero for the same reason. With $K_0=G_0^{-1}$ and
-    $K_{k+1}=H_k$, all $D^4+1$ cuts of the window carry nonzero matrices
-    satisfying
+    Likewise every $H_j\ne0$. With $K_0=G_0^{-1}$ and $K_{k+1}=H_k$ all cuts carry nonzero matrices with
     \begin{align}
         K_k(B_i\otimes\Id) & =(A_i\otimes\Id)K_{k+1}
-        \qquad(0\le k\le m-1).
+        \qquad(0\le k\le m-1),
         \label{eq:pgvwc07_quadratic_reconstruction_full_chain}
     \end{align}
-    Lemma~\ref{lem:pgvwc07_complete_chain_intertwiner} gives a nonzero
-    matrix $R$ and a scalar $x\neq0$ with $RB_i=x^{-1}A_iR$ for every $i$
-    (Lemma~\ref{lem:quadratic_gauged_complete_chain}).
+    so Lemmas~\ref{lem:pgvwc07_complete_chain_intertwiner} and~\ref{lem:quadratic_gauged_complete_chain} give
+    $R\ne0$ and $x\neq0$ with $RB_i=x^{-1}A_iR$.
 
     Let $\Lambda>0$ satisfy $\sum_iA_i^{\dagger}\Lambda A_i=\Lambda$. Then
     \begin{tnmath}
         \[ \tn{ (\Lambda & R & B \\ & \bar R & \bar B } = \frac1{|x|^2}\;\tn{ (\Lambda & A & R \\ & \bar A & \bar R }
             = \frac1{|x|^2}\;\tn{ (\Lambda & R \\ & \bar R }. \]
     \end{tnmath}
-    By (\ref{eq:quadratic_system_normalization}) the map
-    $Y\mapsto\sum_iB_i^{\dagger}YB_i$ is trace preserving, and
+    By (\ref{eq:quadratic_system_normalization}) $Y\mapsto\sum_iB_i^{\dagger}YB_i$ preserves the trace, and
     $\operatorname{tr}(R^{\dagger}\Lambda R)>0$, so $|x|=1$. Next
     \begin{tnmath}
         \[ \tn{ A & R & ) \\ \bar A & \bar R & } = |x|^2\;\tn{ R & B & ) \\ \bar R & \bar B & } = \tn{ R & ) \\ \bar R & }, \]
     \end{tnmath}
-    and condition C1 makes the fixed-point space of
-    $Y\mapsto\sum_iA_iYA_i^{\dagger}$ one-dimensional, spanned by $\Id$,
-    so $RR^{\dagger}=c\Id$ with $c>0$. Thus $U=c^{-1/2}R$ is unitary and
-    $A_i=xUB_iU^{\dagger}$ (Lemma~\ref{lem:pgvwc07_intertwiner_unitary});
-    take $\xi=x$. Unitary conjugation preserves the
-    traces of products, so $V^{(N)}(A)=\xi^NV^{(N)}(B)$, which gives the
-    final assertion because $V^{(N)}(A)\neq0$.
-
-    The rephased tensor $\widehat B_i=\xi B_i$ is the tensor of the rephased
-    solution of Lemma~\ref{lem:quadratic_solution_rephasing}, and
-    $A_i=U\widehat B_iU^{\dagger}$.
-
-    When the solution tensor is known to represent the given state, the
-    endpoint matrices of (\ref{eq:pgvwc07_quadratic_reconstruction_full_chain})
-    also follow from comparing the two representations at the
-    endpoint cuts, over an arbitrary window; then $\xi^N=1$
-    (Lemma~\ref{lem:quadratic_same_state_unitary_phase}).
+    and by condition C1 the fixed points of $Y\mapsto\sum_iA_iYA_i^{\dagger}$ are the multiples of $\Id$, so
+    $RR^{\dagger}=c\Id$ with $c>0$. Thus $U=c^{-1/2}R$ is unitary and $A_i=\xi UB_iU^{\dagger}$ with $\xi=x$
+    (Lemma~\ref{lem:pgvwc07_intertwiner_unitary}), so $0\ne V^{(N)}(A)=\xi^NV^{(N)}(B)$. The tensor $\xi B$
+    belongs to the rephased solution of Lemma~\ref{lem:quadratic_solution_rephasing}, and $\xi^N=1$ if the
+    solution represents the state (Lemma~\ref{lem:quadratic_same_state_unitary_phase}).
 \end{proof}
 
 %% ---------------------------------------------------------
@@ -785,16 +729,12 @@ up to an $N$th root of unity
     $L'\ge L$, so both statements hold at every length at least $L$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    If $\sum_{\alpha,\beta}c_{\alpha,\beta}\lvert\Phi_{\alpha,\beta}\rangle=0$, the
-    functional $M\mapsto\sum_{\alpha,\beta}c_{\alpha,\beta}M_{\alpha\beta}$ annihilates
-    every product of $L$ matrices of $A$. These products span $M_D(\C)$, so
-    $c=0$. For the right cut vectors take the transposed functional.
-    For the propagation, let $S^n$ be the span of the products of $n$
-    matrices of $A$. If $S^n=\MD$ with $n\ge1$,
-    then $\MD=S^{n-1}S^1\subseteq\MD S^1$, hence
-    $S^{n+1}=\MD S^1=\MD$.
+\begin{proof}\leanok
+    If $\sum_{\alpha,\beta}c_{\alpha,\beta}\lvert\Phi_{\alpha,\beta}\rangle=0$, the functional
+    $M\mapsto\sum_{\alpha,\beta}c_{\alpha,\beta}M_{\alpha\beta}$ annihilates all products of $L$ matrices of
+    $A$. These span $M_D(\C)$, so $c=0$. For the right cut vectors transpose the functional. For the
+    propagation let $S^n$ be the span of the products of $n$ matrices. If $S^n=\MD$ with $n\ge1$, then
+    $\MD=S^{n-1}S^1\subseteq\MD S^1=S^{n+1}$.
 \end{proof}
 
 \begin{lemma}[Intertwiners at the cuts]
@@ -826,23 +766,16 @@ up to an $N$th root of unity
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pgvwc07_cut_vectors_linearIndependent,thm:peps_existsUnique_virtualOperation_of_endPair}
-    Both decompositions (\ref{eq:pgvwc07_cut_resolution}) of the same
-    coefficients have $D^2$ terms. The dual functionals of the linearly
-    independent right cut vectors of $B$ read off a matrix $G$ with
-    $\Phi^{B}_{\mu}=\sum_\nu G_{\mu\nu}\Phi^{C}_{\nu}$; linear independence of
-    the left cut vectors of $B$ shows that no nonzero row vector annihilates
-    $G$, so $G$ is invertible, and $W=(G^{-1})^{\mathsf T}$ satisfies
-    (\ref{eq:pgvwc07_cut_intertwiner}). For the chain relation, extend the
-    left words by one site:
+    Apply the dual functionals of the right cut vectors of $B$ to the decompositions
+    (\ref{eq:pgvwc07_cut_resolution}): $\Phi^{B}_{\mu}=\sum_\nu G_{\mu\nu}\Phi^{C}_{\nu}$. As the left cut vectors
+    of $B$ are independent, $G$ is invertible, and $W=(G^{-1})^{\mathsf T}$. For the chain relation cancel the
+    independent left cut vectors of length $k$ in
     \begin{tnmath}
         \[ \tn{ ( & B : up[heavy] & W & C \\ & - & & - } \by{\eqref{eq:pgvwc07_cut_intertwiner}} \tn{ ( & C : up[heavy] & C \\ & - & - }
-            = \tn{ ( & B : up[heavy] & B & W' \\ & - & - & }, \]
+            = \tn{ ( & B : up[heavy] & B & W' \\ & - & - & }. \]
     \end{tnmath}
-    where the second step is (\ref{eq:pgvwc07_cut_intertwiner}) at the cut after $k+1$
-    sites, and the left cut vectors of $B$ of length $k$ are independent.
 \end{proof}
 
 \begin{lemma}[Condition C1 at longer lengths]
@@ -853,12 +786,10 @@ up to an $N$th root of unity
     If some $A_i$ is nonzero and the words of length $L$ in $A$ span $\MN{D}$, then the words of
     every length $m\ge L$ span $\MN{D}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Let $L\ge1$. A word of length $L+1$ is a word of length $L$ followed by a letter, and
-    $\MN{D}\,A_i$ summed over $i$ is $\MN{D}$ because every matrix is a combination of products
-    whose last factor is a letter. For $L=0$ every matrix is scalar, so a nonzero letter is
-    invertible.
+\begin{proof}\leanok
+    Let $L\ge1$. Every matrix is a combination of products whose last factor is a letter, so
+    $\sum_i\MN{D}\,A_i=\MN{D}$ and the words of length $L+1$ span $\MN{D}$. For $L=0$ every matrix is scalar,
+    so a nonzero letter is invertible.
 \end{proof}
 
 \begin{lemma}[Fixed-length intertwiner]
@@ -882,17 +813,12 @@ up to an $N$th root of unity
     \cite{gap:pgvwc07_intertwiner_chain_off_by_one}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pgvwc07_c1_longer_lengths,lem:pgvwc07_cut_vectors_linearIndependent,lem:pgvwc07_cut_intertwiner,lem:pgvwc07_complete_chain_intertwiner}
-    The cuts after $L_0,\ldots,L_0+D^4$ sites leave
-    at least $L_0$ sites on both sides, and $B$ is block injective at all these lengths by
-    Lemma~\ref{lem:pgvwc07_c1_longer_lengths}. By
-    Lemma~\ref{lem:pgvwc07_cut_vectors_linearIndependent} the cut vectors of
-    $B$ are linearly independent there, and
-    Lemma~\ref{lem:pgvwc07_cut_intertwiner} gives invertible matrices
-    $W_0,\ldots,W_{D^4}$ with
-    $W_k(C_i\otimes\Id)=(B_i\otimes\Id)W_{k+1}$; apply
+    The cuts after $L_0,\ldots,L_0+D^4$ sites leave at least $L_0$ sites on both sides. There the cut vectors
+    of $B$ are independent by Lemmas~\ref{lem:pgvwc07_c1_longer_lengths}
+    and~\ref{lem:pgvwc07_cut_vectors_linearIndependent}, so Lemma~\ref{lem:pgvwc07_cut_intertwiner} gives
+    invertible $W_0,\ldots,W_{D^4}$ with $W_k(C_i\otimes\Id)=(B_i\otimes\Id)W_{k+1}$. Apply
     Lemma~\ref{lem:pgvwc07_complete_chain_intertwiner}.
 \end{proof}
 
@@ -913,17 +839,13 @@ up to an $N$th root of unity
     Consequently $V^{(N)}(B)=x^NV^{(N)}(C)$ for every $N$, and $|x|=1$ when $b=c=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:unital_irreducible_unitary_gauge}
-    The range of $R$ is invariant under every $B_i$. Block injectivity leaves no
-    nontrivial invariant subspace, so $R$ is invertible, and the transfer map of $B$ is
-    irreducible. Since
-    $B_i=x\,RC_iR^{-1}$,
-    Lemma~\ref{lem:unital_irreducible_unitary_gauge} replaces $R$ by a unitary
-    and gives $|x|^2c=b$. In \cite[Theorem~7]{PerezGarcia2007Matrix}
-    $|x|=1$ comes from the dual fixed point of $B$ and $RR^\dagger=\Id$
-    from the single-block property. Conjugation by $U$ does not change traces.
+    The range of $R$ is invariant under every $B_i$, so by block injectivity $R$ is invertible and the
+    transfer map of $B$ is irreducible. Since $B_i=x\,RC_iR^{-1}$,
+    Lemma~\ref{lem:unital_irreducible_unitary_gauge} replaces $R$ by a unitary and gives $|x|^2c=b$. In
+    \cite[Theorem~7]{PerezGarcia2007Matrix} instead the dual fixed point of $B$ gives $|x|=1$ and the
+    single-block property $RR^\dagger=\Id$.
 \end{proof}
 
 \begin{definition}[Translation-invariant canonical representation]
@@ -991,15 +913,11 @@ up to an $N$th root of unity
     $\sum_iA_iA_i^\dagger=\lambda^2\,\Id$ with $0<\lambda\le1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The first two statements follow from
-    (\ref{eq:pgvwc07_ti_canonical_representation_block_form}) and the first block
-    condition. If $\alpha$ lies in one block and
-    $\beta$ in another, the entry $(\alpha,\beta)$ of every product
-    vanishes, so the products of any length do not span
-    $M_D(\C)$. When $D\ge1$ there is at least one block, hence exactly one, and
-    (\ref{eq:pgvwc07_ti_canonical_representation_sum}) is its scalar $\lambda^2$.
+\begin{proof}\leanok
+    The first two statements follow from (\ref{eq:pgvwc07_ti_canonical_representation_block_form}) and the
+    first block condition. The entries between distinct blocks vanish in every product, so then the products
+    of no length span $M_D(\C)$. With one block (\ref{eq:pgvwc07_ti_canonical_representation_sum}) is its scalar
+    $\lambda^2$.
 \end{proof}
 
 \begin{lemma}[Uniqueness for a single block]
@@ -1063,23 +981,14 @@ up to an $N$th root of unity
     \cite{gap:pgvwc07_quadratic_reconstruction_phase}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pgvwc07_ti_canonical_representation_single_block,thm:pgvwc07_fixed_length_intertwiner,lem:pgvwc07_intertwiner_unitary,lem:pgvwc07_ti_uniqueness_single_block}
-    The state is nonzero, so $D\ge1$, and
-    Lemma~\ref{lem:pgvwc07_ti_canonical_representation_single_block} leaves
-    $B$ with a single block: $\sum_iB_iB_i^\dagger=\lambda_B^2\,\Id$ with
-    $0<\lambda_B\le1$. By Lemma~\ref{thm:pgvwc07_fixed_length_intertwiner} there are
-    $R\neq0$ and $x\neq0$ with $RC_i=\tfrac1xB_iR$,
-    and $R$ is invertible by Lemma~\ref{lem:pgvwc07_intertwiner_unitary}.
-    Hence $C_i=\tfrac1xR^{-1}B_iR$ is conjugate to a nonzero multiple of
-    $B_i$, so $C$ is $L_0$-block injective, and
-    Lemma~\ref{lem:pgvwc07_ti_canonical_representation_single_block} leaves
-    $C$ with a single block as well:
-    $\sum_iC_iC_i^\dagger=\lambda_C^2\,\Id$ with $0<\lambda_C\le1$.
-    Lemma~\ref{lem:pgvwc07_ti_uniqueness_single_block} now gives $U$ and
-    $\xi$, and rephasing $C$ by $\xi$ multiplies every length-$N$ coefficient by
-    $\xi^N=1$.
+    The state is nonzero, so $D\ge1$. By Lemma~\ref{lem:pgvwc07_ti_canonical_representation_single_block}
+    $B$ has a single block: $\sum_iB_iB_i^\dagger=\lambda_B^2\,\Id$ with $0<\lambda_B\le1$.
+    Lemma~\ref{thm:pgvwc07_fixed_length_intertwiner} gives $R\neq0$ and $x\neq0$ with $RC_i=\tfrac1xB_iR$, and
+    $R$ is invertible by Lemma~\ref{lem:pgvwc07_intertwiner_unitary}. So $C_i=\tfrac1xR^{-1}B_iR$ is also
+    $L_0$-block injective, hence has a single block: $\sum_iC_iC_i^\dagger=\lambda_C^2\,\Id$ with
+    $0<\lambda_C\le1$. Lemma~\ref{lem:pgvwc07_ti_uniqueness_single_block} gives $U$ and $\xi$ with $\xi^N=1$.
 \end{proof}
 
 \begin{lemma}[Uniqueness for nondegenerate fixed points]
@@ -1103,25 +1012,16 @@ up to an $N$th root of unity
     \cite{gap:pgvwc07_ti_uniqueness_scope}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:pgvwc07_ti_uniqueness,lem:pgvwc07_ti_canonical_representation_single_block}
-    By Lemma~\ref{thm:pgvwc07_ti_uniqueness}, $B_i=\xi UC_iU^\dagger$ with $U$
-    unitary, and
-    $\sum_iB_iB_i^\dagger=\sum_iC_iC_i^\dagger=\lambda^2\,\Id$. Hence the
-    weights of all blocks are equal to $\lambda$, and the diagonal matrices
-    $\Lambda_B$ and $\Lambda_C$ of the two representations satisfy
-    $\sum_iB_i^\dagger\Lambda_BB_i=\lambda^2\Lambda_B$ and
-    $\sum_iC_i^\dagger\Lambda_CC_i=\lambda^2\Lambda_C$. The first equation also
-    holds for the positive definite matrix $U\Lambda_CU^\dagger$. The map
-    $X\mapsto\sum_iB_i^\dagger XB_i$ is irreducible, since $B$ is block
-    injective, so its positive eigenmatrix is unique up to a factor:
-    $\Lambda_B=c\,U\Lambda_CU^\dagger$. Therefore
-    $\Lambda_BU=U(c\Lambda_C)$, that is,
-    $\bigl((\Lambda_B)_{aa}-c(\Lambda_C)_{bb}\bigr)U_{ab}=0$. Because $B$ has one
-    block, the entries $(\Lambda_B)_{aa}$ are distinct, and each column of $U$
-    has one nonzero entry. So $U$ is a permutation matrix times a diagonal
-    unitary matrix.
+    By Lemma~\ref{thm:pgvwc07_ti_uniqueness}, $B_i=\xi UC_iU^\dagger$ with $U$ unitary, and
+    $\sum_iB_iB_i^\dagger=\sum_iC_iC_i^\dagger=\lambda^2\,\Id$. The diagonal matrices of the two
+    representations satisfy
+    $\sum_iB_i^\dagger\Lambda_BB_i=\lambda^2\Lambda_B$ and $\sum_iC_i^\dagger\Lambda_CC_i=\lambda^2\Lambda_C$,
+    so $U\Lambda_CU^\dagger$ satisfies the first equation as well. As $B$ is block injective,
+    $X\mapsto\sum_iB_i^\dagger XB_i$ is irreducible, so $\Lambda_B=c\,U\Lambda_CU^\dagger$, that is,
+    $\bigl((\Lambda_B)_{aa}-c(\Lambda_C)_{bb}\bigr)U_{ab}=0$. The $(\Lambda_B)_{aa}$ are distinct, so $U$ is a
+    permutation times a diagonal unitary.
 \end{proof}
 
 %% ---------------------------------------------------------
@@ -1211,19 +1111,16 @@ local tensors are proportional.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:decomposition_map,lem:center_scalar}
-    The trace pairing is non-degenerate, so (\ref{eq:internal_bond})
-    and (\ref{eq:external_bond}) give
+    The trace pairing is non-degenerate, so (\ref{eq:internal_bond}) and (\ref{eq:external_bond}) give
     \begin{tnmath}
         \begin{gather}
             \tn{ A_2 & A_1 } = \tn{ B_2 & B_1 }, \label{eq:aft_product_identities_a} \\
             \tn{ A_1 & A_2 } = \tn{ B_1 & B_2 }. \label{eq:aft_product_identities_b}
         \end{gather}
     \end{tnmath}
-    By Lemma~\ref{lem:exists_decomposition} some $c$ has the first property below;
-    define $Z$ by the second:
+    Take $c$ from Lemma~\ref{lem:exists_decomposition} and define $Z$ by
     \begin{tnmath}
         \begin{gather}
             \tn{ A_2 \\ c } = \tn{ - }, \label{eq:aft_unit} \\
@@ -1237,13 +1134,9 @@ local tensors are proportional.
             \tn{ A_1 } & \by{\eqref{eq:aft_unit}} \tn{ A_1 & A_2 \\ & c } \by{\eqref{eq:aft_product_identities_b}} \tn{ B_1 & B_2 \\ & c } \by{\eqref{eq:aft_z}} \tn{ B_1 & Z }.
         \end{align*}
     \end{tnmath}
-    Hence $Z$ commutes with every $B_1^i$, and these span
-    $\MN{D}$. By Lemma~\ref{lem:center_scalar}, $Z=\lambda\Id_D$, with
-    $\lambda\ne0$ since $A_1\ne0$.
-    Thus $A_1^i=\lambda B_1^i$, and
-    (\ref{eq:aft_product_identities_a}) gives
-    $A_2^jB_1^i=\lambda^{-1}B_2^jB_1^i$ for all $i$, that is
-    $A_2^j=\lambda^{-1}B_2^j$.
+    So $Z$ commutes with every $B_1^i$, and $Z=\lambda\Id_D$ by Lemma~\ref{lem:center_scalar}, with
+    $\lambda\ne0$ since $A_1\ne0$. Thus $A_1^i=\lambda B_1^i$, and (\ref{eq:aft_product_identities_a}) gives
+    $A_2^jB_1^i=\lambda^{-1}B_2^jB_1^i$ for all $i$, that is $A_2^j=\lambda^{-1}B_2^j$.
 \end{proof}
 
 %% ---------------------------------------------------------

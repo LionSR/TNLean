@@ -30,15 +30,11 @@ the sum of its singular values and $\lVert M\rVert_2$ its Hilbert--Schmidt norm.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $(w_i)$ be an orthonormal basis of right singular vectors of
-    $M=AB^{\mathsf T}$, and let $u_i=Mw_i/\lVert Mw_i\rVert$ when $Mw_i\ne0$.
-    The $i$th singular value of $M$ satisfies
-    $s_i(M)=\langle u_i,A(B^{\mathsf T}w_i)\rangle
-        =\langle A^{*}u_i,B^{\mathsf T}w_i\rangle
-        \le\lVert A^{*}u_i\rVert\,\lVert B^{\mathsf T}w_i\rVert$,
-    and Cauchy--Schwarz over $i$ gives
+    For an orthonormal basis $(w_i)$ of right singular vectors of $M=AB^{\mathsf T}$ and $u_i=Mw_i/\lVert Mw_i\rVert$ when
+    $Mw_i\ne0$, $s_i(M)=\langle u_i,A(B^{\mathsf T}w_i)\rangle=\langle A^{*}u_i,B^{\mathsf T}w_i\rangle
+    \le\lVert A^{*}u_i\rVert\,\lVert B^{\mathsf T}w_i\rVert$. By Cauchy--Schwarz
     $\lVert M\rVert_1\le(\sum_i\lVert A^{*}u_i\rVert^2)^{1/2}(\sum_i\lVert B^{\mathsf T}w_i\rVert^2)^{1/2}
-        \le\lVert A\rVert_2\lVert B\rVert_2$.
+    \le\lVert A\rVert_2\lVert B\rVert_2$.
 \end{proof}
 
 \begin{lemma}[Truncation to leading singular directions]
@@ -92,11 +88,8 @@ the sum of its singular values and $\lVert M\rVert_2$ its Hilbert--Schmidt norm.
 \end{lemma}
 
 \begin{proof}\leanok
-    By induction on $|T|$: the empty subset has norm $1$, a single loopless
-    vertex has norm $\lVert A_v\rVert\le1$, and contracting shared edges
-    between disjoint vertex subsets multiplies their reshaped partial
-    contractions, preserving the bound by
-    $\lVert AB\rVert_2\le\lVert A\rVert_2\lVert B\rVert_2$.
+    Induct on $|T|$: a loopless vertex has norm $\lVert A_v\rVert\le1$, and contracting the edges between disjoint subsets
+    multiplies the reshaped contractions, with $\lVert AB\rVert_2\le\lVert A\rVert_2\lVert B\rVert_2$.
 \end{proof}
 
 \begin{lemma}[Whole-group tensor bound, nuclear part]
@@ -114,12 +107,9 @@ the sum of its singular values and $\lVert M\rVert_2$ its Hilbert--Schmidt norm.
 
 \begin{proof}\leanok
     \uses{thm:peps_group_contraction_norm,lem:peps_group_nuclear_holder}
-    By Lemma~\ref{thm:peps_group_contraction_norm}, the partial contractions
-    $A$ on $T$ and $B$ on $V\setminus T$ satisfy $\lVert A\rVert_2,\lVert B\rVert_2\le1$,
-    and grouping the edges between $T$ and $V\setminus T$ gives
-    $Z_T=AB^{\mathsf T}$, so Lemma~\ref{lem:peps_group_nuclear_holder} yields
-    $\lVert Z_T\rVert_1\le\lVert A\rVert_2\lVert B\rVert_2\le1$. For a cycle
-    of four vertices and $T=\{1,2\}$,
+    By Lemma~\ref{thm:peps_group_contraction_norm} the partial contractions $A$ on $T$ and $B$ on $V\setminus T$ have
+    $\lVert A\rVert_2,\lVert B\rVert_2\le1$; use Lemma~\ref{lem:peps_group_nuclear_holder} for $Z_T=AB^{\mathsf T}$. On a
+    cycle of four vertices, $T=\{1,2\}$,
     \begin{tnmath}
         \[ Z_T = \tn[left={\sigma_1,\sigma_2},right={\sigma_3,\sigma_4}]{ A_1 : left, right, down & A_3 : right, down \\ A_2 : left, right & A_4 : right } = \tn[left={\sigma_1,\sigma_2},right={\sigma_3,\sigma_4}]{ A : left*2, right*2 & B : right*2 \\ & }\,. \]
     \end{tnmath}
@@ -145,19 +135,16 @@ the sum of its singular values and $\lVert M\rVert_2$ its Hilbert--Schmidt norm.
 
 \begin{proof}\leanok
     \uses{lem:peps_group_orthonormal_truncation}
-    For each $v\in V$, Lemma~\ref{lem:peps_group_orthonormal_truncation}
-    provides an orthogonal projection $Q_v$ on $\C^{P_v}$ of rank at most $k$
-    with $\lVert Z-Q_v Z\rVert\le1/\sqrt{k+1}\le1/\sqrt{k}$ and $Q_v Z=Z$ when
-    $|P_v|\le1$. Telescope over $v\in G$; for three groups,
+    Lemma~\ref{lem:peps_group_orthonormal_truncation} gives projections $Q_v$ of rank at most $k$ with
+    $\lVert Z-Q_v Z\rVert\le1/\sqrt{k+1}\le1/\sqrt{k}$, and $Q_v Z=Z$ when $|P_v|\le1$. Telescope over $v\in G$; for three
+    groups,
     \begin{tnmath}
         \[ Z-Z_k = \Bigl(\tn[gap=.25]{ | & | & | \\ Z & & } - \tn[gap=.25]{ Q_1 & | & | \\ Z & & }\Bigr)
             + \Bigl(\tn[gap=.25]{ Q_1 & | & | \\ Z & & } - \tn[gap=.25]{ Q_1 & Q_2 & | \\ Z & & }\Bigr)
             + \Bigl(\tn[gap=.25]{ Q_1 & Q_2 & | \\ Z & & } - \tn[gap=.25]{ Q_1 & Q_2 & Q_3 \\ Z & & }\Bigr). \]
     \end{tnmath}
-    The $j$th bracket is $\bigl(\prod_{i<j}Q_i\bigr)(Z-Q_jZ)$, of norm at most $1/\sqrt k$ because
-    $\lVert Q_i\rVert\le1$, so $\lVert Z-Z_k\rVert\le|G|/\sqrt k$. Finally
-    $\lVert Z_k\rVert\le\lVert Z\rVert\le1$ bounds each product-basis
-    coefficient by $1$.
+    The $j$th bracket is $\bigl(\prod_{i<j}Q_i\bigr)(Z-Q_jZ)$, of norm at most $1/\sqrt k$. Coefficients are at most
+    $\lVert Z_k\rVert\le\lVert Z\rVert\le1$.
 \end{proof}
 
 \begin{lemma}[Whole-group tensor bound]
@@ -180,11 +167,8 @@ the sum of its singular values and $\lVert M\rVert_2$ its Hilbert--Schmidt norm.
 
 \begin{proof}\leanok
     \uses{thm:peps_group_contraction_norm,thm:peps_group_contraction_nuclear,lem:peps_group_truncation_abstract}
-    Lemmas~\ref{thm:peps_group_contraction_norm} and
-    \ref{thm:peps_group_contraction_nuclear} give $\lVert Z\rVert\le1$ and
-    $\lVert Z_T\rVert_1\le1$. Since $|P_v|=1$ when $v$ has no open legs, the
-    set $G$ of vertices with nonempty open-leg groups contains every $v$ with
-    $|P_v|>1$, and Lemma~\ref{lem:peps_group_truncation_abstract} gives $Z_k$.
+    The bounds are Lemmas~\ref{thm:peps_group_contraction_norm} and~\ref{thm:peps_group_contraction_nuclear}. As $|P_v|=1$ if
+    $v$ has no open legs, apply Lemma~\ref{lem:peps_group_truncation_abstract} to $G$.
 \end{proof}
 
 \begin{corollary}[Whole-group tensor bound for networks with edge matrices]

@@ -117,11 +117,8 @@
     that of $M$ is.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Every word of the doubled-index tensor is multiplied by the product of
-    the scalars of its letters, which is nonzero, so the span of the words
-    of each length is unchanged.
+\begin{proof}\leanok
+    A word is multiplied by the scalars of its letters. If these are nonzero, the spans are unchanged.
 \end{proof}
 
 \begin{definition}[Direct sum of MPO tensors]\label{def:mpo_direct_sum}
@@ -251,15 +248,13 @@
     and the adjoint tensor is again an MPDO.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The adjoint of a product reverses the factors:
+\begin{proof}\leanok
+    The adjoint reverses products:
     \begin{tnmath}
         \[ \tn[trace]{ M^\dagger : up=\sigma_1, down=\tau_1 & \cdots & M^\dagger : up=\sigma_N, down=\tau_N }
             = \overline{\tn[trace]{ M : up=\tau_N, down=\sigma_N & \cdots & M : up=\tau_1, down=\sigma_1 }} \]
     \end{tnmath}
-    For an MPDO, $\rho^{(N)}(M)$ is Hermitian, which is~(\ref{eq:mpdo_adjoint_mpdo}), and the same permutation
-    of rows and columns keeps it positive semidefinite.
+    For an MPDO, $\rho^{(N)}(M)$ is Hermitian, and the permutation of rows and columns keeps it positive.
 \end{proof}
 
 \section{Transfer maps}

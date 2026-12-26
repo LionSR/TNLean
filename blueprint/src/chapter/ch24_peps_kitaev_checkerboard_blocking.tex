@@ -42,10 +42,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    A flip of all labels preserves the three equations in the definition. The
-    function on the labels that is $0$ if the first pair of legs agrees and $1$
-    otherwise is nonzero, invariant under the flip, and orthogonal to all
-    entries of the tensor.
+    A flip of all labels preserves the three equations. The function that is $0$ if the first pair agrees and $1$ otherwise is
+    flip-invariant and orthogonal to all entries.
 \end{proof}
 
 \begin{theorem}[The network of Kitaev's code state]%
@@ -79,12 +77,9 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The tensors force the four bonds at a vertex $v$ to agree. If $c_v$ is their
-    value, the spin of an edge is the sum of the values at its two ends. This is
-    the formula for $\ket\psi$; the term $c=0$ shows that the amplitude of
-    $\ket{0,\dots,0}$ is positive. The operator $X_{\partial v}$ shifts $c_v$ by
-    one. The number of edges shared by a star and a plaquette is even, so
-    $Z_{\partial p}$ acts trivially on every term.
+    The bonds at $v$ share one value $c_v$, and the spin of an edge is the sum of the values at its ends. The amplitude of
+    $\ket{0,\dots,0}$ is positive, $X_{\partial v}$ shifts $c_v$, and $Z_{\partial p}$ fixes every term, as stars and plaquettes
+    share an even number of edges.
 \end{proof}
 
 \begin{definition}[The four-site checkerboard contraction]%
@@ -146,10 +141,8 @@
     \begin{tnmath}
         \[ \tn[lattice, gap=1.4]{ : wires={back-right, front-left}, back=N_0, left=W_1 &  : wires={back-left, front-right}, back=N_1, right=E_0 \\  : wires={back-left, front-right}, left=W_0, front=S_1 &  : wires={back-right, front-left}, right=E_1, front=S_0 }\,, \]
     \end{tnmath}
-    so a nonzero summand forces
-    $x_0=N_0=N_1$, $x_1=E_0=E_1$, $x_2=S_0=S_1$ and $x_3=W_0=W_1$.
-    The four physical spins of this only summand are $F(N_0,E_0,S_0,W_0)$. Substituting the boundary
-    CNOTs gives the second identity, since $a+b=a$ exactly when $b=0$.
+    so a nonzero summand has $x_0=N_0=N_1$, $x_1=E_0=E_1$, $x_2=S_0=S_1$, $x_3=W_0=W_1$ and spins $F(N_0,E_0,S_0,W_0)$. Moreover
+    $a+b=a$ exactly when $b=0$.
 \end{proof}
 
 \begin{definition}[Matrices of the blocked tensor and the retained colors]%
@@ -192,12 +185,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    A permutation of an orthonormal basis is unitary, and fixing four
-    registers at zero takes distinct color basis vectors to distinct boundary
-    basis vectors. The coefficient formula of
-    Lemma~\ref{thm:peps_kitaev_checkerboard_blocking} gives the matrix
-    identity: $E^\dagger$ kills every boundary configuration with a nonzero
-    second register and retains the first registers otherwise. The cyclic
-    reordering follows from the four differences
-    $(p+s,q+p,q+r,r+s)$ of the dual binary tensor.
+    $\mathsf C$ permutes an orthonormal basis, and $E$ maps basis vectors to distinct ones. $E^\dagger$ kills configurations with a nonzero
+    second register; use Lemma~\ref{thm:peps_kitaev_checkerboard_blocking}. The differences $(p+s,q+p,q+r,r+s)$ of the dual tensor give the
+    reordering.
 \end{proof}

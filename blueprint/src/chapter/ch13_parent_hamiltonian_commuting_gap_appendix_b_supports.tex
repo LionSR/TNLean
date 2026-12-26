@@ -110,10 +110,9 @@
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    By (\ref{eq:appendixB_virtual_bond_projector}) each placement acts on one bond and is the identity on the
-    other legs. The two legs of the middle site belong to one sector, so only terms with the same $j$ meet:
+\begin{proof}\leanok
+    The two legs of the middle site lie in one sector, so in (\ref{eq:appendixB_virtual_bond_projector}) only terms with the same $j$
+    meet:
     \begin{tnmath}
         \[ Q_{01}Q_{12} = \sum_j\; \tn{ | & w_j & & | & | & | \\ | & \bar w_j & & | & | & | \\ | & | & | & w_j & & | \\ | & | & | & \bar w_j & & | }
             = \sum_j\; \tn{ | & | & | & w_j & & | \\ | & | & | & \bar w_j & & | \\ | & w_j & & | & | & | \\ | & \bar w_j & & | & | & | } = Q_{12}Q_{01}. \]
@@ -131,21 +130,16 @@
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The map $I_w$ satisfies $I_wI_w^*=Q$, and $I_w^*I_w=1$ because
-    $\sum_bw_{j,b}^2=1$. Hence $T=(V\otimes V)I_w$ is an isometry, and
-    $TT^*=(V\otimes V)Q(V\otimes V)^*$ is the orthogonal projector onto its
-    range. Up to a nonzero factor, the coefficient of $T\ket{j,a,c}$ at
-    $(i,i')$ is
+\begin{proof}\leanok
+    As $I_wI_w^*=Q$ and $\sum_bw_{j,b}^2=1$, $T=(V\otimes V)I_w$ is an isometry with $TT^*=(V\otimes V)Q(V\otimes V)^*$. Up to a nonzero
+    factor $T\ket{j,a,c}$ has the coefficients
     \begin{tnmath}
-        \[ \tn{ U_j : up=i, left=a & \Lambda_j & U_j : up=i', right=c }. \]
+        \[ \tn{ U_j : up=i, left=a & \Lambda_j & U_j : up=i', right=c } \]
     \end{tnmath}
-    On the other hand, $G_2(B_j)$ consists of the vectors with coefficients
+    and $G_2(B_j)$ consists of the vectors
     \begin{tnmath}
         \[ \tn[trace]{ B_j : up=i & B_j : up=i' & Y }
             = \tn[trace]{ U_j : up=i & \Lambda_j & U_j : up=i' & X_j^{-1} & Y & X_j & \Lambda_j }, \]
     \end{tnmath}
-    and $X_j^{-1}YX_j\Lambda_j$ runs through all matrices. Thus the range of $T$
-    is $\sum_jG_2(B_j)$.
+    where $X_j^{-1}YX_j\Lambda_j$ runs through all matrices.
 \end{proof}

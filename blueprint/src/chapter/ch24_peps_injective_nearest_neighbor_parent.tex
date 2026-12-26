@@ -109,10 +109,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $R$ is connected, only the configurations in which all bonds of $R$ carry labels of the
-    same block contribute. If the labels of the crossing bonds belong to the block $k$, the
-    contraction is a nonzero multiple of that of $A_k$ with these labels; if they belong to different
-    blocks, it vanishes.
+    As $R$ is connected, only labels of one block on all its bonds contribute. Crossing labels in the block $k$ give a nonzero multiple of the
+    contraction of $A_k$, labels in different blocks zero.
 \end{proof}
 
 \begin{theorem}[Parent Hamiltonian of a GHZ-type PEPS]%
@@ -144,14 +142,10 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    At every vertex $v$ there are operators $Q_{v,k}$ with
-    $Q_{v,k}(A_j)_v(\eta)=\delta_{jk}(A_k)_v(\eta)$. On $\sum_j\mathcal G_R(A_j)$ the operator
-    $Q_{v,k}$ is the projection onto the summand $k$, for every $v\in R$. So for a ground state $\psi$
-    the vector $\psi_k=Q_{v,k}\psi$ is the same for the two ends of every edge, hence for all $v$,
-    and $\psi=\sum_k\psi_k$. Each $\psi_k$ satisfies the conditions of $A_k$ on every region, so it is
-    a multiple of $\Psi(A_k)$ by Theorem~\ref{thm:peps_injective_covering_parent_ground_space}.
-    Applying $Q_{v,k}$ to a linear relation between the nonzero vectors $\Psi(A_j)$ shows that they
-    are linearly independent.
+    Take $Q_{v,k}$ with $Q_{v,k}(A_j)_v(\eta)=\delta_{jk}(A_k)_v(\eta)$. For $v\in R$ it projects $\sum_j\mathcal G_R(A_j)$ onto the summand
+    $k$. So for a ground state $\psi$ the vector $\psi_k=Q_{v,k}\psi$ agrees along edges and does not depend on $v$, and
+    $\psi=\sum_k\psi_k$, where $\psi_k$ is a multiple of $\Psi(A_k)$ by Theorem~\ref{thm:peps_injective_covering_parent_ground_space}. Apply
+    $Q_{v,k}$ to a linear relation.
 \end{proof}
 
 \begin{theorem}[The GHZ state has no local topological order]\label{thm:peps_ghz_no_local_order}
@@ -186,16 +180,15 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_coherent_sum_region} the space $\mathcal G_{R_e}(T)$ is spanned by the vectors
-    $\ket{kk}$. The $h_e$ are diagonal, so they commute; for two edges with a common vertex,
+    By Lemma~\ref{lem:peps_coherent_sum_region} the $\ket{kk}$ span $\mathcal G_{R_e}(T)$. The $h_e$ are diagonal; for two edges
+    with a common vertex,
     \begin{tnmath}
         \[ \tn{ \link & | \\ | & \link }
         =\tn{ \bullet : up, down, right, left=none & \bullet : up, down, left, right & \bullet : up, down, left, right=none }
         =\tn{ | & \link \\ \link & | }. \]
     \end{tnmath}
-    For $O=\ketbra00$ on one site and any number $z$, the
-    operator $POP-zP$ multiplies $\ket{0\cdots0}$ by $1-z$ and $\ket{1\cdots1}$ by $-z$. Its norm is at
-    least $\max(|1-z|,|z|)\ge\frac12$. The energies in the field are read off from the diagonal.
+    For $O=\ketbra00$ on one site and any number $z$, $POP-zP$ multiplies $\ket{0\cdots0}$ by $1-z$ and $\ket{1\cdots1}$ by $-z$, and
+    $\max(|1-z|,|z|)\ge\frac12$. The energies are diagonal entries.
 \end{proof}
 
 \begin{definition}[Isometric PEPS]\label{def:peps_isometric}
@@ -227,26 +220,20 @@
 
 \begin{proof}\leanok
     \uses{lem:peps_edge_bell_iff_region,thm:peps_region_vertex_image_support,thm:peps_vertex_virtual_parent_transport}
-    Let $W=\bigotimes_vA_v$, so $W^\dagger W=\Id$. Let $P$ be the projection onto the common kernel of the
-    $h_e$, $e\in F$, where the edges in $F$ cover the region $B$ and lie in it. By
-    Lemma~\ref{lem:peps_edge_bell_iff_region}, $PW=W\omega_F$, where $\omega_F$ is the product of the
-    Bell projections on the edges in $F$. Let $p_B$ be the product of the projections $A_vA_v^\dagger$,
-    $v\in B$. Then $p_BP=P=Pp_B$.
+    Let $W=\bigotimes_vA_v$, and let $P$ project onto the common kernel of the $h_e$ for edges $F$ inside the region $B$ that cover it. By
+    Lemma~\ref{lem:peps_edge_bell_iff_region} $PW=W\omega_F$, with $\omega_F$ the product of the Bell projections, and $P=p_BPp_B$ for
+    $p_B=\prod_{v\in B}A_vA_v^\dagger$. An operator $C=p_BCp_B$ on $B$ with $W^\dagger CW=0$ is zero, as
+    $C\otimes p_{B^c}=WW^\dagger CWW^\dagger$.
 
-    If an operator $C$ on $B$ satisfies $p_BC=C=Cp_B$ and $W^\dagger CW=0$, then $C=0$: we have
-    $C\otimes p_{B^c}=WW^\dagger CWW^\dagger=0$ and $p_{B^c}\ne0$. Apply this to $C=[1-h_e,1-h_f]$,
-    for which $W^\dagger CW=[\omega_e,\omega_f]=0$. So the $h_e$ commute. For the ball $B$ of radius
-    $r+\ell$, every edge that meets the ball of radius $r$ is in $F$, so $W^\dagger OW$ acts on the edges
-    in $F$. Since the product of all Bell projections has rank one,
-    $\omega_FW^\dagger OW\omega_F=z\omega_F$ for some $z$; on a line, with $O$ on two vertices,
+    For $C=[1-h_e,1-h_f]$, $W^\dagger CW=[\omega_e,\omega_f]=0$. For $C=POP-zP$ on the larger ball, $W^\dagger OW$ acts on
+    edges in $F$, and the product of all Bell projections has rank one, so $\omega_FW^\dagger OW\omega_F=z\omega_F$; on a line,
     \begin{tnmath}
         \[ \tn{ \cup & & \cup & & \cup & \\ \cap & & \cap & & \cap & \\
             | & W^\dagger OW : wide=4 & & & & | \\
             \cup & & \cup & & \cup & \\ \cap & & \cap & & \cap & }
         \;\propto\; \tn{ \cup & & \cup & & \cup & \\ \cap & & \cap & & \cap & }. \]
     \end{tnmath}
-    Apply the statement above to
-    $C=POP-zP$. For the set of all edges, $\tr P=\tr\omega_F=1$.
+    For all edges, $\tr P=\tr\omega_F=1$.
 \end{proof}
 
 \begin{theorem}[Stability of isometric PEPS]\label{thm:peps_isometric_stability}
@@ -279,9 +266,8 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_isometric_local_order}
-    By Theorem~\ref{thm:peps_isometric_local_order} the terms of $H_0$ are commuting projections with a
-    common kernel vector, and they have local topological order without error. At most $2^kK$ edges
-    contain a given vertex. The stability theorem for commuting projections applies.
+    By Theorem~\ref{thm:peps_isometric_local_order} the terms of $H_0$ are commuting projections with a common kernel vector and exact local
+    topological order, at most $2^kK$ at each vertex. Apply the stability theorem.
 \end{proof}
 
 \begin{theorem}[Gap of PEPS close to an isometric one]\label{thm:peps_near_isometric_gap}

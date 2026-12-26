@@ -30,8 +30,7 @@ of~\cite{Malz2024Preparation} does not yield them.
     families is the trace of their ordered mixed-transfer product.
 \end{lemma}
 \begin{proof}\leanok
-    The tensor $F_j$ is $\sqrt{\sigma_j}$ next to a cut of the bond. The two layers of
-    an overlap, read column by column, are the mixed-transfer product.
+    The tensor $F_j$ is $\sqrt{\sigma_j}$ next to a cut of the bond. Read the layers of an overlap column by column.
 \end{proof}
 
 Each pair has squared norm
@@ -55,13 +54,8 @@ $\operatorname{Tr}(\sigma_j)=1$, even when $\sigma_j$ is singular.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_rectangular_gram_pairs, thm:ldp_rectangular_error}
-    These are the estimates for corner references
-    (Lemmas~\ref{thm:ldp_rectangular_gram_pairs}
-    and~\ref{thm:ldp_rectangular_error}) when every bond has the full dimension
-    $D$, so that every corner projection is the identity. In that proof, the
-    global square-root H\"older bound for the reshuffled Gram matrices bounds the
-    positive polar factor uniformly over all density matrices, and no minimum
-    eigenvalue is assumed.
+    These are Lemmas~\ref{thm:ldp_rectangular_gram_pairs} and~\ref{thm:ldp_rectangular_error} for bonds of full dimension
+    $D$, where the corner projections are the identity. The H\"older bound there needs no minimum eigenvalue.
 \end{proof}
 
 \begin{lemma}[Eventual preparation from varying-reference mixing]

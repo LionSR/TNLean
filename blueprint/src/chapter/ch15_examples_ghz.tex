@@ -327,13 +327,10 @@ GHZ state to arbitrary groups.
     idempotent and therefore has $1$ as its only nonzero eigenvalue.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:transfer_idempotent_eigenvalue_eq_one}
-    The term $A^{ij}X(A^{ij})^\dagger$ has entries
-    $|G|^{-2}X_{\alpha i^{-1}j,\beta i^{-1}j}$; summing over $j$ and then $i$
-    gives the formula. Applying it twice averages over $k$ and then over
-    $k'$, and the substitution $k'\mapsto kk'$ returns the single average.
+    Sum the entries $|G|^{-2}X_{\alpha i^{-1}j,\beta i^{-1}j}$ of $A^{ij}X(A^{ij})^\dagger$ over $i$, $j$. An average
+    over $G$ is idempotent.
 \end{proof}
 
 \begin{lemma}[$G$-injectivity]\label{thm:ghz_g_injective}
@@ -435,7 +432,5 @@ GHZ state to arbitrary groups.
 \end{theorem}
 
 \begin{proof}\leanok
-    The tensor is block diagonal with one block for each $g$, so the trace over the bonds is a sum
-    over $g$ of the products of the entries of $U_g$. The other statements follow from the
-    substitution $g\mapsto hg$.
+    The tensor has the blocks $U_g$, so the trace is a sum over $g$. For the rest substitute $g\mapsto hg$.
 \end{proof}

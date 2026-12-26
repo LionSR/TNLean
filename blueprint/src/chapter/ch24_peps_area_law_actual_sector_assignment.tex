@@ -106,29 +106,20 @@ This local construction appears in
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_belt_marks_closed_cell,thm:area_law_fine_cell_containment,thm:area_law_fine_belt_scales,thm:area_law_dyadic_layer_distance,thm:area_law_initial_closed_cover,thm:area_law_initial_birth_regularity,thm:area_law_initial_open_disjoint,thm:area_law_initial_frontier_near_mark,thm:area_law_cell_fan_regularity,thm:area_law_cell_fan_cover,thm:area_law_cell_fan_sector_directions,thm:area_law_concentric_fan_restriction,thm:area_law_dyadic_closures,thm:area_law_adjacent_fine_meshes,def:area_law_cell_fan}
-    The point $v$ lies in the closed layer $\overline{D_k}$, so $Z\ne\varnothing$ and the closed initial regions $X_i^0$
-    cover $\mathbb R^2$.
+    As $v\in\overline{D_k}$, $Z\ne\varnothing$ and the $X_i^0$ cover $\mathbb R^2$. Set
+    $S_s=\operatorname{int}(P_s^{\rm L})$ and $W=B_\infty(v,2r)$. Within $2r=t_k/32$ of $v$ every
+    $\partial X_i^0$ lies on the four allowed lines through $v$, which miss the connected set $S_s$, so
+    $S_s\subseteq U_{\sigma(s)}$ for a unique $\sigma(s)$.
 
-    Set $S_s=\operatorname{int}(P_s^{\rm L})$ and $W=B_\infty(v,2r)$, so $S_s\subseteq W$. Each $S_s$ is nonempty and connected.
-
-    Within distance $2r=t_k/32$ of $v$, every boundary $\partial X_i^0$ lies on the four allowed lines through $v$, which miss
-    the open triangle $S_s$. So the disjoint open sets $U_i$ cover the connected set $S_s$, and $S_s\subseteq U_{\sigma(s)}$
-    for a unique $\sigma(s)\in\mathcal I$.
-
-    Put $D=\bigcup_sS_s$, so $\overline D=\bigcup_sP_s^{\rm L}=\overline B_\infty(v,2r)$.
-    For $i\in\mathcal I$, the finite union $E_i=\bigcup_{\sigma(s)=i}P_s^{\rm L}$
-    is closed and satisfies $U_i\cap D\subseteq E_i$. Since $U_i$ and $W$ are
-    open and $W\subseteq\overline D$,
+    With $D=\bigcup_sS_s$, $\overline D=\overline B_\infty(v,2r)\supseteq W$, and the closed set
+    $E_i=\bigcup_{\sigma(s)=i}P_s^{\rm L}\supseteq U_i\cap D$,
     \begin{align*}
         U_i\cap W   & \subseteq\overline{U_i\cap D}\subseteq E_i, \\
         X_i^0\cap W & =\overline{U_i}\cap W
-        \subseteq\overline{U_i\cap W}\subseteq E_i.
+        \subseteq\overline{U_i\cap W}\subseteq E_i
     \end{align*}
-    Conversely, taking closures of $S_s\subseteq U_i$ gives $E_i\subseteq X_i^0$.
-    Since $\overline B_\infty(v,r)\subseteq W$, intersecting with
-    $\overline B_\infty(v,r)$ and applying
-    $P_s^{\rm L}\cap\overline B_\infty(v,r)=P_s^{\rm S}$ yields the stated
-    decomposition.
+    and $E_i\subseteq X_i^0$. Intersect with $\overline B_\infty(v,r)$, where
+    $P_s^{\rm L}\cap\overline B_\infty(v,r)=P_s^{\rm S}$.
 \end{proof}
 
 \begin{definition}[Initial sector assignment]

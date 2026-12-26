@@ -105,10 +105,8 @@
 
 \begin{proof}\leanok
     \uses{thm:transfer_map_rotate_physical,thm:irreducible_tensor_rotate_physical,thm:rotate_physical_blocks}
-    On the doubled physical alphabet, the output action is the unitary
-    rotation $Q\otimes I$. Applying this rotation to every canonical block
-    preserves irreducibility and the transfer map, hence its spectral
-    normalization, and distributes over the canonical block decomposition.
+    On the doubled alphabet this is the unitary rotation $Q\otimes I$, which preserves the irreducibility and the
+    transfer map of every canonical block.
 \end{proof}
 
 \begin{lemma}[Symmetry-preserving paths under a physical involution]
@@ -137,15 +135,10 @@
 
 \begin{proof}\leanok
     \uses{thm:mpu_continuous_involutive_left_action,thm:threeMPU2_chain_formulas,thm:mpu_canonical_form_physical_left_action}
-    If $p\mapsto\mathcal W(p)$ is the first path, then
-    $p\mapsto Q\mathcal W(p)$ is continuous and has the required
-    endpoints and symmetry; its periodic operators
-    $Q^{\otimes N}W^{(N)}(p)$ are unitary. The converse is the same
-    involution. For strict equivalence, apply this to the paths between the enlarged
-    tensors: the action of $Q$ commutes with adjoining unused
-    virtual directions, and
-    Lemma~\ref{thm:mpu_canonical_form_physical_left_action} preserves
-    canonical form at both endpoints.
+    The involution $Q$ takes a path to one with the required endpoints and symmetry and unitary operators
+    $Q^{\otimes N}W^{(N)}(p)$. For strict equivalence apply this to the enlarged tensors, since $Q$ commutes with
+    adjoining unused directions and preserves canonical form
+    (Lemma~\ref{thm:mpu_canonical_form_physical_left_action}).
 \end{proof}
 
 \begin{lemma}[Physical left actions commute with blocking]
@@ -221,14 +214,8 @@
     \uses{thm:mpu_positive_block_symmetry_path_transport,
         thm:mpu_pointwise_symmetry_invariance_comparison, thm:mpu_one_sided_swap_invariance,
         thm:threeMPU2_chain_formulas}
-    Blocking identifies the sitewise swap with
-    $B_N=(\mathbb S^{\otimes k})^{\otimes N}$, which satisfies
-    $B_N^2=I$, $B_N^\dagger=B_N^{\mathsf T}=B_N$, and
-    $\overline{B_N}=B_N$; reindexing the
-    $Nk$ physical sites preserves adjunction, transposition, and
-    entrywise conjugation. So the one-sided involution gives the three correspondences of
-    invariance on every blocked tensor. Apply
-    Lemma~\ref{thm:mpu_positive_block_symmetry_path_transport} with
+    Blocking turns the sitewise swap into the real symmetric involution $B_N=(\mathbb S^{\otimes k})^{\otimes N}$
+    and preserves the three operations. Apply Lemma~\ref{thm:mpu_positive_block_symmetry_path_transport} with
     $Q=\mathbb S$.
 \end{proof}
 

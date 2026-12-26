@@ -183,25 +183,22 @@ the same tensor is not the W state.
     \cite{gap:pgvwc07_w_state_bond_dimension_two}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:w_state_periodic_rep}
     For $N=2$ take $B^0=\ket0\bra1$, $B^1=\ket1\bra0$. For $N=3$ take
     $B^0=\operatorname{diag}(1,-1)$ and
-    $B^1=\begin{pmatrix}\frac12&1\\-\frac1{12}&\frac12\end{pmatrix}$. Let $N\geq4$. Since
-    $\tr(B^0)^N=0$ and $(B^0)^{N-1}\ne0$, the eigenvalues of $B^0$ are different and nonzero. In a
-    suitable basis and after a common rescaling $B^0=\operatorname{diag}(r,1)$ with $r^N=-1$. Write
-    $B^1=\begin{pmatrix}a&b\\c&e\end{pmatrix}$. The amplitudes with two excitations give
+    $B^1=\begin{pmatrix}\frac12&1\\-\frac1{12}&\frac12\end{pmatrix}$. Let $N\geq4$. As
+    $\tr(B^0)^N=0$ and $(B^0)^{N-1}\ne0$, up to basis and scale $B^0=\operatorname{diag}(r,1)$,
+    $r^N=-1$. Write $B^1=\begin{pmatrix}a&b\\c&e\end{pmatrix}$. Two excitations give
     \begin{align}
         a^2r^{N-2}+e^2+bc\,(r^k+r^{N-2-k}) & =0,
         \qquad 0\le k\le N-2.
         \label{eq:w_state_two_excitations}
     \end{align}
-    If $bc=0$, then $a^2=r^2e^2$, and the word $1110\cdots0$ gives $a^3=r^3e^3$. So $a=re$, and the
-    amplitude $r^{N-1}a+e$ of a single excitation vanishes. If $bc\neq0$, the cases $k=0,1$ of
-    (\ref{eq:w_state_two_excitations}) give $r^{N-3}=1$, hence $r^3=-1$, and the cases $k=0,2$ give
-    $r=-1$. Then $a=e\neq0$, the word $1110\cdots0$ gives $a^2=-3bc$, and the word $010110\cdots0$
-    gives $a^2=bc$. This is a contradiction.
+    If $bc=0$, then $a^2=r^2e^2$, and $1110\cdots0$ gives $a^3=r^3e^3$, so $a=re$ and the amplitude
+    $r^{N-1}a+e$ of one excitation vanishes. If $bc\neq0$, $k=0,1$ give $r^{N-3}=1$, hence $r^3=-1$, and
+    $k=0,2$ give $r=-1$. Then $a=e\neq0$, but $1110\cdots0$ gives $a^2=-3bc$ and $010110\cdots0$ gives
+    $a^2=bc$.
 \end{proof}
 
 \begin{theorem}[Representations with diagonal matrices]%
@@ -218,20 +215,16 @@ the same tensor is not the W state.
     \cite[Section~3 and Appendix~A]{PerezGarcia2007Matrix}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    A representation with diagonal matrices is a sum of tensor powers, and conversely:
+\begin{proof}\leanok
+    As coefficients are $N$-th powers, diagonal matrices give the sums of tensor powers:
     \begin{tnmath}
         \[ \tn[trace]{ D & D & \cdots & D } = \sum_n\ \tn{ x_n & x_n & \cdots & x_n }, \qquad
             x_n=\sum_i(D_i)_{nn}\ket i. \]
     \end{tnmath}
-    A coefficient in front of $x_n^{\otimes N}$ is an $N$-th power and can be absorbed in $x_n$. So one has to show that the tensor powers span the
-    invariant vectors. Let the functional $\varphi=\sum_\sigma c_\sigma\sigma^*$ vanish on all
-    tensor powers. Then the polynomial $\sum_\sigma c_\sigma\prod_jX_{\sigma_j}$ vanishes everywhere,
-    so the sum of $c_\sigma$ over all $\sigma$ with given multiplicities is zero, and $\varphi$
-    vanishes on every vector that depends on the multiplicities only. For $N=2$ the cyclicity of the
-    trace is the invariance. For $\ket{W_N}$ let $\omega$ be a primitive root of unity of order
-    $N+1$; then
+    These span the invariant vectors: if $\varphi=\sum_\sigma c_\sigma\sigma^*$ vanishes on them, the
+    polynomial $\sum_\sigma c_\sigma\prod_jX_{\sigma_j}$ is zero, so the $c_\sigma$ with given
+    multiplicities add to zero. For $N=2$ the trace is cyclic. For $\ket{W_N}$ let $\omega$ be a primitive
+    root of unity of order $N+1$:
     \begin{align}
         \ket{W_N} & =\frac1{N+1}\sum_{n=0}^{N}\omega^{-n}\bigl(\ket0+\omega^n\ket1\bigr)^{\otimes N}.
         \notag
@@ -256,16 +249,11 @@ the same tensor is not the W state.
     dimension is a periodic representation of $\ket{W_N}$ for every $N\geq 1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:w_state_periodic_rep}
-    The vacuum amplitudes give $\operatorname{tr}((B^0)^k)=0$ for
-    $1\leq k\leq D$. By the Newton--Girard identities the characteristic
-    polynomial of $B^0$ is $x^D$, and the Cayley--Hamilton theorem gives
-    $(B^0)^D=0$. For $N>D$ the configuration $\ket{10\cdots0}$ then has
-    amplitude $\operatorname{tr}(B^1(B^0)^{N-1})=0$, whereas its W-state
-    amplitude is $1$. If $B$ represented every $\ket{W_N}$ with
-    $1\leq N\leq D+1$, the case $N=D+1$ would contradict this.
+    As $\operatorname{tr}((B^0)^k)=0$ for $1\leq k\leq D$, the Newton--Girard identities and the
+    Cayley--Hamilton theorem give $(B^0)^D=0$. So for $N>D$ the amplitude
+    $\operatorname{tr}(B^1(B^0)^{N-1})$ of $\ket{10\cdots0}$ is $0$ and not $1$.
 \end{proof}
 
 \begin{definition}[Excitation-number indicator]\label{def:weight_indicator}
@@ -314,13 +302,11 @@ the same tensor is not the W state.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:w_state_one_sided_cut_rank}
-    The linear map sending $(X_j)_j\in\bigoplus_j\MN{D_j}$ to
-    $\sigma\mapsto\sum_jc_j\tr(A^j_\sigma X_j)$ is injective, because the word
-    tuples at length $R$ span and the trace pairing is nondegenerate. Its image
-    lies in $V$, because the word tuples at length $R'$ span as well.
+    The map $(X_j)_j\mapsto\bigl(\sigma\mapsto\sum_jc_j\tr(A^j_\sigma X_j)\bigr)$ on
+    $\bigoplus_j\MN{D_j}$ is injective, as the word tuples at length $R$ span, and has its image in $V$, as
+    those at length $R'$ span.
 \end{proof}
 
 \begin{lemma}[At most two product states]\label{thm:w_state_two_product_states}
@@ -349,14 +335,10 @@ the same tensor is not the W state.
     treats as immediate.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For $r=0$ the case $m=1$ gives $c=0$. For $r=1$, combining the cases $m=1$
-    and $m=2$ gives $c\,y_0=0$, so $y_0=0$ and again $c=0$. For $r=2$ both
-    sequences $m\mapsto a_ky_k^mx_k^{N-m}$ are annihilated by the recurrence with
-    characteristic polynomial $(x_0S-y_0)(x_1S-y_1)$; applied to the cases
-    $m=1,2,3$ it gives $c\,y_0y_1=0$. Hence one of the $y_k$ vanishes, and the
-    remaining single product state is excluded as for $r=1$.
+\begin{proof}\leanok
+    For $r=0$, $c=0$. For $r=1$, $m=1,2$ give $c\,y_0=0$, so $y_0=0$ and $c=0$. For $r=2$ both sequences
+    $m\mapsto a_ky_k^mx_k^{N-m}$ obey the recurrence with characteristic polynomial
+    $(x_0S-y_0)(x_1S-y_1)$, and $m=1,2,3$ give $c\,y_0y_1=0$, which leads back to $r=1$.
 \end{proof}
 
 \begin{lemma}[Single-length bound under a canonical form with condition C1]%
@@ -392,24 +374,15 @@ the same tensor is not the W state.
     bound~\cite{Shitov2026Growth}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:w_state_cut_rank,lem:pgvwc07_block_tuple_span,lem:pgvwc07_cut_rank_lower_bound,thm:w_state_two_product_states,cor:shitov_quadratic_block_injectivity}
-    Cut the chain into two intervals of at least
-    $n_0=\max(L_0,3(b-1)(L_0+1))$ sites. The reduced state of
-    the first has rank at least $\sum_j D_j^2$
-    (Lemmas~\ref{lem:pgvwc07_block_tuple_span}
-    and~\ref{lem:pgvwc07_cut_rank_lower_bound}) and at most two
-    (Lemma~\ref{lem:w_state_cut_rank}). Hence there are at
-    most two blocks, each of size one by one, with scalar letters $A^j_0=x_j$ and
-    $A^j_1=y_j$, so that the amplitude of $1^m0^{N-m}$ is
-    $\sum_jc_j\,y_j^mx_j^{N-m}$.
-    By Lemma~\ref{thm:w_state_two_product_states}, a linear combination of at
-    most two translation-invariant product states is not a nonzero multiple of
-    $\ket{W_N}$ for $N\geq3$, a contradiction when $N\geq2n_0$. For the second
-    item, an invertible letter gives condition C1 at $L_0=D^2+1$ by the fixed-length Wielandt theorem; for the third, Shitov's quadratic quantum Wielandt bound
-    (Corollary~\ref{cor:shitov_quadratic_block_injectivity}) gives
-    $L_0=\max\{1,D^2+2D-3\}$.
+    If $N\geq2n_0$, $n_0=\max(L_0,3(b-1)(L_0+1))$, cut the chain into two intervals of at least $n_0$
+    sites. The cut rank is at least $\sum_j D_j^2$
+    (Lemmas~\ref{lem:pgvwc07_block_tuple_span} and~\ref{lem:pgvwc07_cut_rank_lower_bound}) and at most two
+    (Lemma~\ref{lem:w_state_cut_rank}), so there are at most two blocks, of size one, against
+    Lemma~\ref{thm:w_state_two_product_states}. For~(2) take $L_0=D^2+1$ from the
+    fixed-length Wielandt theorem, and for~(3) $L_0=\max\{1,D^2+2D-3\}$ from
+    Corollary~\ref{cor:shitov_quadratic_block_injectivity}.
 \end{proof}
 
 \input{chapter/ch15_examples_w_state_sharper}
@@ -446,13 +419,10 @@ the same tensor is not the W state.
     under every $A_i$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    If $(\Id-P)A_iP=0$ for an orthogonal projection $P$, then
-    $P-\sum_iA_iPA_i^\dagger=\sum_iB_iB_i^\dagger$ with $B_i=PA_i(\Id-P)$ is
-    positive, and its pairing with the positive definite dual fixed point
-    vanishes. Hence $P$ is a fixed point, a multiple of the identity, so $P$ is
-    $0$ or $\Id$.
+\begin{proof}\leanok
+    If $(\Id-P)A_iP=0$, then $P-\sum_iA_iPA_i^\dagger=\sum_iB_iB_i^\dagger$ with $B_i=PA_i(\Id-P)$ is
+    positive and pairs to zero with the positive definite dual fixed point. So $P$ is a fixed point, that
+    is $0$ or $\Id$.
 \end{proof}
 
 \begin{lemma}[Periodic representative of an irreducible block]%
@@ -468,13 +438,9 @@ the same tensor is not the W state.
     channel is primitive.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Rescaling by the inverse square root of the spectral radius of the
-    transfer map and gauging by its positive definite eigenvector yields a
-    trace-preserving irreducible channel whose peripheral spectrum is the
-    group of $m$-th roots of unity. Period one means that $1$ is the only
-    peripheral eigenvalue, which is primitivity.
+\begin{proof}\leanok
+    Rescale by the inverse square root of the spectral radius of the transfer map and gauge by its positive
+    definite eigenvector. The peripheral spectrum is then the group of $m$-th roots of unity.
 \end{proof}
 
 \begin{lemma}[Single-length bound without small divisors]%
@@ -492,21 +458,15 @@ the same tensor is not the W state.
     so $D=\Omega(N^{1/3})$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:normal_blocks_no_small_divisor,cor:shitov_quadratic_block_injectivity,thm:w_state_canonical_bound}
-    By Lemma~\ref{lem:normal_blocks_no_small_divisor}, there are at most $D$
-    unital irreducible normal blocks $B_j$ of bond dimension at most $D$ with
-    positive definite dual fixed points, no two of them related by a gauge
-    transformation and a phase, and nonzero coefficients $c_j$ with
+    By Lemma~\ref{lem:normal_blocks_no_small_divisor},
     \begin{align*}
-        \sum_jc_j\ket{\phi_{B_j}} & =\ket{\phi_A}=c\ket{W_N}.
+        \sum_jc_j\ket{\phi_{B_j}} & =\ket{\phi_A}=c\ket{W_N}
     \end{align*}
-    By Corollary~\ref{cor:shitov_quadratic_block_injectivity}, every $B_j$ is
-    $L_D$-block injective at $L_D=\max\{1,D^2+2D-3\}$. The generalized first
-    item of Lemma~\ref{thm:w_state_canonical_bound} with $L_0=L_D$ gives
-    $N<2\max\bigl(L_D,\,3(b-1)(L_D+1)\bigr)$ for the number $b\le D$ of
-    blocks, which implies~(\ref{eq:w_state_no_small_divisor_bound}).
+    for $b\le D$ normal blocks of bond dimension at most $D$, no two related by a gauge and a phase, and
+    $c_j\ne0$. By Corollary~\ref{cor:shitov_quadratic_block_injectivity} they are $L_D$-block injective,
+    so the general form of Lemma~\ref{thm:w_state_canonical_bound}(1) applies with $L_0=L_D$.
 \end{proof}
 
 \begin{lemma}[Single-length bound at prime length]%
@@ -569,17 +529,10 @@ the same tensor is not the W state.
     blocked length $k$, then every other sector $u\neq u_0$ has full word span at
     blocked length $k+1$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Write $r\in\{1,\ldots,m-1\}$ for the residue of $u-u_0$ modulo $m$. By
-    Burnside's theorem the words $A_w$ of an irreducible tensor span $\MN{d}$.
-    Since $P_{v+|w|}A_w=A_wP_v$, the compression $V_{v'}^\dagger A_wV_v$
-    vanishes unless $v+|w|=v'$; hence the matrices $V_{v'}^\dagger A_wV_v$ with
-    $v+|w|=v'$ span all matrices from sector $v$ to sector $v'$.
-
-    Let $u_0+|w_1|=u$ and $u+|w_3|=u_0$, so that $|w_1|\equiv r$ and
-    $|w_3|\equiv m-r$ modulo $m$. Write $w_1=ac$ and $w_3=c'b$ with $|a|=r$ and
-    $|b|=m-r$. The words $c$ and $c'$ map sector $u_0$ to itself, so
+\begin{proof}\leanok
+    By Burnside's theorem and $P_{v+|w|}A_w=A_wP_v$, the matrices $V_{v'}^\dagger A_wV_v$ with $v+|w|=v'$
+    span. Let $r\in\{1,\ldots,m-1\}$, $r\equiv u-u_0$,
+    $|w_1|\equiv r$, $|w_3|\equiv m-r$ modulo $m$, and split $w_1=ac$, $w_3=c'b$ with $|a|=r$, $|b|=m-r$:
     \begin{tnmath}
         \begin{align*}
              & \tn{ V_u^\dagger & A : up[heavy]=w_1 & V_{u_0} & V_{u_0}^\dagger & A : up[heavy]=w_3 & V_u } \\
@@ -588,14 +541,9 @@ the same tensor is not the W state.
              & \qquad = \tn{ V_u^\dagger & A : up[heavy]=a & V_{u_0} & M & V_{u_0}^\dagger & A : up[heavy]=b & V_u },
         \end{align*}
     \end{tnmath}
-    where $M=V_{u_0}^\dagger A_cV_{u_0}V_{u_0}^\dagger A_{c'}V_{u_0}$ is a
-    matrix on sector $u_0$. By hypothesis $M$ is a combination of words of
-    length $k$ of $B_{u_0}$, that is, of compressions of words of $A$ of length
-    $km$. The right-hand side is therefore a combination of compressions
-    $V_u^\dagger A_wV_u$ with $|w|=r+km+(m-r)=(k+1)m$, which are words of length
-    $k+1$ of $B_u$. By bilinearity every product of a matrix from sector $u_0$
-    to sector $u$ with a matrix from $u$ to $u_0$ lies in this word span, and
-    since $d_{u_0}>0$ such products span $\MN{d_u}$.
+    where $M=V_{u_0}^\dagger A_cV_{u_0}V_{u_0}^\dagger A_{c'}V_{u_0}$.
+    By hypothesis $M$ is a combination of words of $A$ of length $km$, so the product is one of words of
+    length $r+km+(m-r)=(k+1)m$, that is, $k+1$ for $B_u$. As $d_{u_0}>0$, such products span $\MN{d_u}$.
 \end{proof}
 
 \begin{lemma}[Cyclic word-span saturation for periodic blocks]
@@ -627,29 +575,17 @@ the same tensor is not the W state.
     $\mathcal G_{L+1}(B)\le\mathcal G_{L+1}(A)$ at $L=L_{\mathrm{cyc}}(D)$, then
     $\mathcal G_N(B)\le\mathcal G_N(A)$ for all $N\ge L+1$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity,lem:periodic_smallest_sector_propagation,thm:boundary_injectivity_adjoint_span,thm:cyclic_boundary_intersection}
-    Blocking $A$ by its period $m$ splits the tensor into $m$ pairwise
-    inequivalent primitive left-canonical blocks supported on the orthogonal
-    ranges of the constructed sector projections, with positive bond dimensions
-    $d_u\ge1$ summing to $d\le D$. For $m=1$, Shitov's bound gives injectivity at
-    $L_D=\max\{1,D^2+2D-3\}\le 6D^2$. For $m\ge2$, pick a smallest sector
-    $j_*$ minimizing $d_u$ and set $s_*=d_{j_*}\ge1$, so that
-    $m s_*\le\sum_u d_u=d\le D$. Applying Shitov's quadratic quantum Wielandt
-    bound (Corollary~\ref{cor:shitov_quadratic_block_injectivity}) solely to
-    $B_{j_*}$ gives full word span at $k_*=s_*^2+2s_*-3$ (where $k_*=0$ for
-    $s_*=1$) and at $L_0=k_*+1$. By
-    Lemma~\ref{lem:periodic_smallest_sector_propagation}, every other sector
-    $B_u$ also has full word span at $L_0=k_*+1\ge1$. Since $L_0+1\le 2s_*^2$
-    for every $s_*\ge1$, simultaneous $m$-block separation saturates at block
-    length $q=3(m-1)(L_0+1)$, hence at site length
-    $qm=3m(m-1)(L_0+1)\le 6(ms_*)^2\le 6D^2$. Left-canonicality then
-    propagates saturation to all lengths $L\ge 6D^2$ while shifting the sector
-    label by $L\pmod m$. For $X$ of the opposite degree, $X^\dagger$ lies in
-    the word span, so $\operatorname{tr}(XX^\dagger)=0$ and $X=0$. The one-step
-    intersection of Lemma~\ref{thm:cyclic_boundary_intersection} propagates
-    ground-space inclusions inductively in the chain length.
+    Blocking by $m$ splits $A$ into $m$ inequivalent primitive left-canonical blocks on the sectors, with
+    $\sum_ud_u=d\le D$. The smallest, of dimension $s_*$ with $ms_*\le D$, has full word span at
+    $k_*=s_*^2+2s_*-3$ and $L_0=k_*+1$ by Corollary~\ref{cor:shitov_quadratic_block_injectivity}, and the others at $L_0$ by
+    Lemma~\ref{lem:periodic_smallest_sector_propagation}. As
+    $L_0+1\le 2s_*^2$, for $m=1$ this is the span at $L_0\le6D^2$, and for $m\ge2$ the blocks separate at $3m(m-1)(L_0+1)\le 6(ms_*)^2\le 6D^2$ sites. By
+    left-canonicality the same holds at all $L\ge 6D^2$, with sectors shifted by $L$.
+
+    If $X\in\mathcal C^*(Q,L)$ pairs to zero with all words, $\operatorname{tr}(XX^\dagger)=0$.
+    Lemma~\ref{thm:cyclic_boundary_intersection} propagates ground-space inclusions.
 \end{proof}
 
 \begin{lemma}[Direct periodic multi-block cyclic separation without lcm blocking]
@@ -678,30 +614,18 @@ the same tensor is not the W state.
         \notag
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:periodic_cyclic_word_span,thm:periodic_boundary_overlap_decay}
-    For a pair of distinct blocks $(B_j,B_k)$ of periods $m_j,m_k\le D$, the
-    common-length cyclic word spans $\mathcal C(Q^{(j)},L)$ and
-    $\mathcal C(Q^{(k)},L)$ saturate at $L_0=6D^2$. Suppose a nonzero pair
-    $(X,Y)\in\mathcal C^*(Q^{(j)},S)\times\mathcal C^*(Q^{(k)},S)$ annihilates
-    all length-$S$ word tuples at $S=3L_0+D+1$. Factoring words as
-    $w=w_1 w_2 w_3$ of lengths $(L_0, L_0+D+1, L_0)$ extracts an inclusion of
-    one cyclic sector ground space of $B_j$ into the full open-chain ground
-    space of $B_k$ at length $L_0+D+1$. Left-canonicality shifts the cyclic
-    sector one step to the left. A positive-definite eigenvector $\rho$ of the
-    transfer map, $\sum_i B_j^i\rho(B_j^i)^\dagger=r\rho$ with $r>0$, gives the
-    matrices $C_i=r^{-1}\rho(B_j^i)^\dagger\rho^{-1}$ with $\sum_iB_j^iC_i=\Id$,
-    which shift the length down at fixed sector; sweeping through all $m_j\le D$
-    sectors gives $\mathcal G_L(B_j)\le\mathcal G_L(B_k)$ for
-    $L\in\{L_0+1,L_0+2\}$, which Lemma~\ref{lem:periodic_cyclic_word_span}
-    propagates to every length $N\ge L_0+1$. This contradicts
-    Lemma~\ref{thm:periodic_boundary_overlap_decay}: the overlaps between the two ground spaces tend to zero,
-    whereas $\mathcal G_N(B_j)\ne0$. By trace duality, length-$S$ words span
-    $\mathcal C(Q^{(j)},S)\oplus\mathcal C(Q^{(k)},S)$, and induction over the
-    $b$ blocks adds at most $L_{\mathrm{pair}}(D)$ sites per additional block
-    by taking products of separating words, avoiding any
-    $\operatorname{lcm}(m_1,\ldots,m_b)$ blocking factor.
+    The cyclic word spans of a pair $B_j,B_k$ saturate at $L_0=6D^2$. If a nonzero
+    $(X,Y)\in\mathcal C^*(Q^{(j)},S)\times\mathcal C^*(Q^{(k)},S)$ annihilates all words of length
+    $S=3L_0+D+1$, splitting off $L_0$ sites on either side puts one sector ground space of $B_j$ into
+    $\mathcal G_{L_0+D+1}(B_k)$. Left-canonicality shifts the sector, and $\sum_iB_j^iC_i=\Id$ with
+    $C_i=r^{-1}\rho(B_j^i)^\dagger\rho^{-1}$, $\rho>0$ an eigenvector of the transfer map, lowers the length. The
+    $m_j\le D$ sectors give $\mathcal G_L(B_j)\le\mathcal G_L(B_k)$ for $L\in\{L_0+1,L_0+2\}$, and
+    Lemma~\ref{lem:periodic_cyclic_word_span} for all $L\ge L_0+1$, against
+    Lemma~\ref{thm:periodic_boundary_overlap_decay}.
+
+    So pairs separate at $S$, and products of separating words add at most $L_{\mathrm{pair}}(D)$ sites per block.
 \end{proof}
 
 \begin{theorem}[Unconditional all-length cubic W-state bound]
@@ -722,22 +646,13 @@ the same tensor is not the W state.
     \end{align}
     In particular $D=\Omega(N^{1/3})$ \cite{gap:rmp_w_state_ti_bound}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_positive_decomposition,def:mpv_phase_class_data,lem:periodic_block_separation,lem:w_state_cut_rank,thm:w_state_two_product_states}
-    Decompose $A$ into positive-weight left-canonical periodic blocks, regroup
-    by phase-equivalence classes using
-    Definition~\ref{def:mpv_phase_class_data}, and discard blocks with zero
-    net coefficient or period not dividing $N$. The surviving $b\le D$
-    representatives $B_1,\ldots,B_b$ have periods $m_j\mid N$ with
-    $m_j\le d_j\le D$ and are pairwise not gauge-phase equivalent. Suppose for
-    contradiction that $N\ge 2L_{\mathrm{sep}}(D,D)$, and cut $N=R+R'$ with
-    $R=L_{\mathrm{sep}}(D,b)\le R'$. By
-    Lemma~\ref{lem:periodic_block_separation}, word tuples at both lengths $R$
-    and $R'$ span $\bigoplus_j\mathcal C(Q^{(j)},R)$ and
-    $\bigoplus_j\mathcal C(Q^{(j)},R')$. Nondegeneracy of the trace pairing
-    on the dual cyclic spaces together with Lemma~\ref{lem:w_state_cut_rank}
-    yields
+    Decompose $A$ into left-canonical periodic blocks, group them by phase
+    (Definition~\ref{def:mpv_phase_class_data}), and drop those with zero coefficient or period not
+    dividing $N$: $b\le D$ inequivalent $B_j$ with $m_j\mid N$, $m_j\le d_j\le D$ remain. If
+    $N\ge 2L_{\mathrm{sep}}(D,D)$, cut $N=R+R'$ with $R=L_{\mathrm{sep}}(D,b)\le R'$. By
+    Lemmas~\ref{lem:periodic_block_separation} and~\ref{lem:w_state_cut_rank},
     \begin{align}
         \sum_{j=1}^b \sum_{u\in\Z/m_j\Z}
         \dim(\operatorname{im}Q^{(j)}_u)\,
@@ -745,20 +660,11 @@ the same tensor is not the W state.
          & \le \sum_{j=1}^b \dim\mathcal C^*(Q^{(j)},R) \le 2.
         \notag
     \end{align}
-    Every cyclic sector of each surviving block has positive dimension, and
-    $xy\ge x+y-1$ for integers $x,y\ge1$. Summing over $u$ with
-    $\sum_u\dim(\operatorname{im}Q^{(j)}_u)=d_j$ shows that the left-hand side
-    is at least $\sum_{j=1}^b(2(d_j-m_j)+m_j)$. Since $m_j\ge1$, this forces
-    $d_j=m_j$, so every sector is one-dimensional, and
-    $\sum_{j=1}^bm_j\le2$. Hence all $m_j$ divide $L=1$, or one of them
-    equals $2$ and all divide $L=2$; in both cases $L\mid N$, and $N=Lk$ with
-    $k\ge3$ because $N\ge6$. The products $X=(A^0)^L$ and $Y=A^1(A^0)^{L-1}$
-    of length $L$ in the block $B_j$ commute with each $Q^{(j)}_u$ and therefore
-    act on its one-dimensional range as scalars $x_{j,u}$ and $y_{j,u}$. With
-    the nonzero coefficients $c_j$ of the blocks, the amplitude of the word
-    $(10^{L-1})^t(0^L)^{k-t}$, which contains the letter $1$ exactly $t$ times, is
-    $\sum_{j,u}c_j\,y_{j,u}^tx_{j,u}^{k-t}$. This sum has $\sum_jm_j\le2$
-    terms, so the values for $t=1,2,3$ contradict
-    Lemma~\ref{thm:w_state_two_product_states}. Thus
-    $N<2L_{\mathrm{sep}}(D,D)\le 36D^3$.
+    As $xy\ge x+y-1$ for integers $x,y\ge1$, the left side is at least
+    $\sum_{j=1}^b(2(d_j-m_j)+m_j)$. So $d_j=m_j$ and $\sum_{j=1}^bm_j\le2$.
+
+    All $m_j$ divide some $L\in\{1,2\}$ with $N=Lk$, $k\ge3$. On the sectors, of dimension one,
+    $(A^0)^L$ and $A^1(A^0)^{L-1}$ are scalars $x_{j,u}$, $y_{j,u}$, and
+    $(10^{L-1})^t(0^L)^{k-t}$ has the amplitude $\sum_{j,u}c_j\,y_{j,u}^tx_{j,u}^{k-t}$ with at most two
+    terms, which $t=1,2,3$ exclude by Lemma~\ref{thm:w_state_two_product_states}.
 \end{proof}

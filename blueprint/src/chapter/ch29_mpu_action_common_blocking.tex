@@ -25,14 +25,12 @@
 
 \begin{proof}\leanok
     \uses{def:mpug_action_tensor,thm:mps_reduction_exterior_buffer}
-    Decode a blocked input index as a word of length $L$ and reindex
-    the contracted input sum:
+    A blocked index is a word of length $L$:
     \begin{tnmath}
         \[ \tn[physical[heavy]]{ T^{[L]} : up=I \\ A^{[L]} } = \tn{ T : up=i_1 & T : up=i_2 & \cdots & T : up=i_L \\ A & A & \cdots & A }. \]
     \end{tnmath}
-    A word of blocked letters is the flattened word of
-    original letters, so the reduction equations and the periodic action law
-    apply at the flattened lengths.
+    So a word of blocked letters is a word of original letters, and the reduction equations and the action law hold at the
+    flattened lengths.
 \end{proof}
 
 \begin{definition}[A common action buffer]
@@ -96,14 +94,9 @@
 
 \begin{proof}\leanok
     \uses{def:mpug_action_buffer,lem:mpug_action_blocking,thm:mpug_permuted_block_l_symbol_spec,thm:mps_reduction_exterior_buffer}
-    Choose the action reductions and the common length of
-    Definition~\ref{def:mpug_action_buffer}. Their residual bounds follow
-    from equality of the positive-length periodic vectors, and
-    $N_0(g,x)-1\leq L$, so one exterior block is a sufficient buffer
-    for every pair. The interior identity holds on all words by the
-    reduction equations. If $\mathsf X$ is nonempty and the action is
-    transitive, $g\mapsto gx_0$ is onto, so $\mathsf X$ is finite. Positive blocking preserves
-    injectivity and the MPU representation laws.
+    Take the reductions and length of Definition~\ref{def:mpug_action_buffer}; equal periodic vectors bound the residuals.
+    As $N_0(g,x)-1\leq L$, one exterior block is a sufficient buffer; the interior identity is the reduction equations. In a
+    transitive action $g\mapsto gx_0$ is onto. Blocking preserves injectivity and the MPU representation laws.
 \end{proof}
 
 \begin{lemma}[Reciprocal scalar action gauge]

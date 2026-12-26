@@ -159,21 +159,14 @@ tensors have the same normal tensors with the same total multiplicities.
 \end{lemma}
 
 \begin{proof}\leanok
-
-    The map $\mathcal D_\rho$ factors as state preparation, interchange of
-    the two tensor factors, and partial trace.  The map
-    $X\mapsto(I-P)X(I-P)^\dagger$ has a single Kraus operator.  Thus the two
-    maps in~(\ref{eq:matrix_support_complement_map}) are completely positive.
-    Since $P=P^\dagger=P^2$,
+    The maps in~(\ref{eq:matrix_support_complement_map}) are composed of state preparation, partial trace
+    and the Kraus operator $I-P$, so they are completely positive. As $P=P^\dagger=P^2$,
     \begin{align}
         \tr\bigl(\mathcal C_{P,\rho}(X)\bigr)
          & =\tr((I-P)X).
         \notag
     \end{align}
-    Adding this identity to~(\ref{eq:matrix_support_map_trace}) gives
-    $\tr(\widehat{\mathcal E}(X))=\tr(X)$.  Finally, $PXP=X$ implies
-    $(I-P)X(I-P)=0$, which proves
-    (\ref{eq:matrix_support_completion_agreement}).
+    Add (\ref{eq:matrix_support_map_trace}) for the trace. If $PXP=X$, then $(I-P)X(I-P)=0$.
 \end{proof}
 
 \begin{lemma}[Channels on orthogonal sectors]
@@ -191,11 +184,9 @@ tensors have the same normal tensors with the same total multiplicities.
 
 \begin{proof}\leanok
     \uses{thm:matrix_support_completion_cptp}
-    The map $X\mapsto\sum_p\mathcal T_p(V_p^\dagger XV_p)$ is completely positive
-    and has the trace $\tr(PX)$, where $P=\sum_pV_pV_p^\dagger$ is the projection
-    onto the sum of the ranges. Its completion in
-    Lemma~\ref{thm:matrix_support_completion_cptp} is trace preserving and has the
-    same values on the matrices supported by $P$.
+    The map $X\mapsto\sum_p\mathcal T_p(V_p^\dagger XV_p)$ is completely positive with trace $\tr(PX)$,
+    $P=\sum_pV_pV_p^\dagger$. Its completion in Lemma~\ref{thm:matrix_support_completion_cptp} agrees with it
+    on matrices supported by $P$.
 \end{proof}
 
 \begin{theorem}[The channel between matched decompositions]
@@ -214,11 +205,10 @@ tensors have the same normal tensors with the same total multiplicities.
     \uses{lem:vertical_decomposition_sectors,lem:channel_on_orthogonal_sectors}
     By Lemma~\ref{lem:vertical_decomposition_sectors},
     $\widetilde M=\sum_{\alpha,k}W_{\alpha,k}\,\omega_{\alpha,k}M_\alpha
-        W_{\alpha,k}^\dagger$ with isometries $W_{\alpha,k}$ of pairwise orthogonal
-    ranges, and similarly
+    W_{\alpha,k}^\dagger$ and
     $\widetilde N=\sum_{\beta,l}W'_{\beta,l}\,\eta_{\beta,l}N_\beta
-        W_{\beta,l}'^\dagger$, where $\nu_\beta=\diag(\eta_{\beta,l})_l$. For
-    $\beta=\sigma(\alpha)$ the map
+    W_{\beta,l}'^\dagger$ with isometries of pairwise orthogonal ranges and
+    $\nu_\beta=\diag(\eta_{\beta,l})_l$. For $\beta=\sigma(\alpha)$ the map
     \begin{align}
         \mathcal T_{\alpha,k}(X)
          & =\sum_l\frac{\eta_{\beta,l}}{\tr\nu_\beta}\,
@@ -232,8 +222,7 @@ tensors have the same normal tensors with the same total multiplicities.
             = \sum_l\eta_{\beta,l}\;\tn{ W'_{\beta,l} \\ U_\alpha \\ M_\alpha \\ U_\alpha^\dagger \\ W_{\beta,l}'^\dagger }
             = \sum_l\eta_{\beta,l}\;\tn{ W'_{\beta,l} \\ N_\beta \\ W_{\beta,l}'^\dagger } \]
     \end{tnmath}
-    Lemma~\ref{lem:channel_on_orthogonal_sectors} combines the maps
-    $\mathcal T_{\alpha,k}$ into $\Phi$.
+    Lemma~\ref{lem:channel_on_orthogonal_sectors} combines these maps into $\Phi$.
 \end{proof}
 
 \subsection{Reversible channels match decompositions}
@@ -252,24 +241,15 @@ tensors have the same normal tensors with the same total multiplicities.
 \end{theorem}
 
 \begin{proof}\leanok
-    Extend $F$ to a trace-preserving completely positive map $G$ on the full
-    matrix algebra which first removes the off-diagonal blocks. Its fixed points
-    lie in $\mathcal A$. Since $\Id$ is a combination of products of fixed points,
-    $G$ has a positive definite fixed point $\rho$. The fixed points of the trace
-    adjoint $G^*$ therefore form an algebra $\mathcal B$ contained in the
-    multiplicative domain of $G^*$, so that $G(YX)=YG(X)$ and $G(XY)=G(X)Y$ for
-    $Y\in\mathcal B$. In particular $\rho^k\mathcal B$ has the dimension of
-    $\mathcal B$ for every $k$, and this is also the dimension of the space
-    $\mathcal V$ of fixed points of $G$, since $G-\mathrm{id}$ and its trace
-    adjoint have kernels of the same dimension. Hence
-    $\mathcal V=\rho\mathcal B$, and $\rho^{-1}X\rho\in\mathcal B$ for
-    $X\in\mathcal B$. A product of $L$ fixed points thus lies in
-    $\rho^L\mathcal B$. By hypothesis $\mathcal A\subseteq\rho^L\mathcal B$, and
+    Let $G$ be $F$ after the removal of the off-diagonal blocks. As $\Id$ is a combination of products of fixed points, the
+    channel $G$ has a fixed point $\rho>0$. So the fixed points of $G^*$ form an algebra $\mathcal B$ with $G(YX)=YG(X)$,
+    $G(XY)=G(X)Y$ for $Y\in\mathcal B$, and by dimension those of $G$ are $\mathcal V=\rho\mathcal B$, with
+    $\rho^{-1}\mathcal B\rho\subseteq\mathcal B$. By hypothesis products of $L$ fixed points span $\mathcal A$, so
+    $\mathcal A\subseteq\rho^L\mathcal B$ and
     \begin{align}
         \dim\mathcal V\leq\dim\mathcal A
         \leq\dim\rho^L\mathcal B=\dim\mathcal V. \notag
     \end{align}
-    Therefore $\mathcal V=\mathcal A$.
 \end{proof}
 
 \begin{lemma}[Removal of the multiplicity spaces]
@@ -305,19 +285,13 @@ tensors have the same normal tensors with the same total multiplicities.
 
 \begin{proof}\leanok
     \uses{lem:vertical_decomposition_sectors,thm:matched_decompositions_channel,thm:normal_blocks_simultaneous_span}
-    If a label existed for $\widetilde M=0$, the compression
-    $\omega_{\alpha,k}M_\alpha=W_{\alpha,k}^\dagger\widetilde MW_{\alpha,k}$
-    would vanish, whereas a normal tensor is nonzero; the converse is
-    (\ref{eq:mpdo_vertical_sectors}). The direct sum
-    $\bigoplus_\alpha m_\alpha M_\alpha$ has the vertical canonical
-    decomposition with the normal tensors $M_\alpha$ and one-dimensional
-    multiplicity spaces, which is matched with the given one, so the second
-    assertion follows from Theorem~\ref{thm:matched_decompositions_channel},
-    applied in both directions. The third one is
-    Theorem~\ref{thm:normal_blocks_simultaneous_span}, as the factors
-    $m_\alpha$ do not change the span. In the fourth one, the removal of the
-    off-diagonal blocks is $X\mapsto\sum_\alpha P_\alpha XP_\alpha$ with the
-    projections $P_\alpha$ onto the blocks.
+    Part~(1) is (\ref{eq:mpdo_vertical_sectors}), as
+    $W_{\alpha,k}^\dagger\widetilde MW_{\alpha,k}=\omega_{\alpha,k}M_\alpha\ne0$. The sum
+    $\bigoplus_\alpha m_\alpha M_\alpha$ has a vertical canonical decomposition with one-dimensional
+    multiplicity spaces, matched with the given one, so
+    Theorem~\ref{thm:matched_decompositions_channel} in both directions gives~(2). Part~(3) is
+    Theorem~\ref{thm:normal_blocks_simultaneous_span}, as $m_\alpha\ne0$. In~(4) the off-diagonal blocks are
+    removed by $X\mapsto\sum_\alpha P_\alpha XP_\alpha$.
 \end{proof}
 
 \begin{theorem}[Reversible channels match vertical decompositions]
@@ -335,26 +309,16 @@ tensors have the same normal tensors with the same total multiplicities.
 
 \begin{proof}\leanok
     \uses{lem:channel_removes_multiplicities,thm:channel_fixed_points_generate_algebra,thm:cpsv_normal_mpv_phase_gauge}
-    If one of the decompositions has no label, then
-    $\widetilde M=\widetilde N=0$, and the other one has no label either.
-    Otherwise composition with the channels of
-    Lemma~\ref{lem:channel_removes_multiplicities} and restriction to the diagonal
-    blocks give trace-preserving completely positive maps $T'$ and $S'$ between
-    $\bigoplus_\alpha\MN{n_\alpha}$ and $\bigoplus_\beta\MN{n'_\beta}$ which
-    exchange the matrices $\bigoplus_\alpha m_\alpha M_\alpha^{ab}$ and
-    $\bigoplus_\beta m'_\beta N_\beta^{ab}$, where $m'_\beta=\tr\nu_\beta$. Both
-    $S'T'$ and $T'S'$ fix these matrices, whose products span the respective
-    direct sums, and are therefore identities by
-    Theorem~\ref{thm:channel_fixed_points_generate_algebra}. An invertible
-    trace-preserving completely positive map with such an inverse permutes the
-    blocks and acts on them by unitary
-    conjugations~\cite[``Unitary action of an invertible CPTP
-        map'']{QICLean2026Blueprint}. This gives a bijection $\sigma$ and unitaries
-    $U_\alpha$ with
+    If $\widetilde M=\widetilde N=0$, neither decomposition has a label. Otherwise
+    Lemma~\ref{lem:channel_removes_multiplicities} turns $T$ and $S$ into channels $T'$ and $S'$ between
+    $\bigoplus_\alpha\MN{n_\alpha}$ and $\bigoplus_\beta\MN{n'_\beta}$ that exchange
+    $\bigoplus_\alpha m_\alpha M_\alpha^{ab}$ and $\bigoplus_\beta m'_\beta N_\beta^{ab}$,
+    $m'_\beta=\tr\nu_\beta$. By Theorem~\ref{thm:channel_fixed_points_generate_algebra}, $S'T'$ and $T'S'$
+    are identities, so $T'$ permutes the blocks and acts by unitary
+    conjugations~\cite[``Unitary action of an invertible CPTP map'']{QICLean2026Blueprint}:
     $m'_{\sigma(\alpha)}N_{\sigma(\alpha)}^{ab}
-        =U_\alpha m_\alpha M_\alpha^{ab}U_\alpha^\dagger$. Two normal tensors which are
-    related by a gauge and the positive scalar $m_\alpha/m'_{\sigma(\alpha)}$
-    have transfer maps of spectral radius one, so this scalar is $1$.
+    =U_\alpha m_\alpha M_\alpha^{ab}U_\alpha^\dagger$. The transfer maps of normal tensors have spectral radius
+    one, so $m_\alpha=m'_{\sigma(\alpha)}$.
 \end{proof}
 
 \begin{theorem}[Renormalization fixed points and matched decompositions]
@@ -374,14 +338,10 @@ tensors have the same normal tensors with the same total multiplicities.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_one_site_closure_two_site_blocking,thm:reversible_channels_matched,thm:matched_decompositions_channel}
-    The one-site operators are
-    $M_1(X)=\sum_{a,b}X_{ba}\widetilde M^{ab}$, and after the identification of
-    Lemma~\ref{thm:mpdo_one_site_closure_two_site_blocking} the two-site
-    operators are the one-site operators of $M^{[2]}$. The maps $\mathcal S$ and
-    $\mathcal T$ of Definition~\ref{def:is_rfp_via_ts} are therefore channels
-    exchanging the letters of the vertical tensors of $M$ and $M^{[2]}$. Apply
-    Theorem~\ref{thm:reversible_channels_matched} in one direction and
-    Theorem~\ref{thm:matched_decompositions_channel} in the other.
+    The one-site operators are $M_1(X)=\sum_{a,b}X_{ba}\widetilde M^{ab}$, and the two-site ones those of
+    $M^{[2]}$ by Lemma~\ref{thm:mpdo_one_site_closure_two_site_blocking}. So $\mathcal S$ and $\mathcal T$ of
+    Definition~\ref{def:is_rfp_via_ts} exchange the vertical letters. Apply
+    Theorems~\ref{thm:reversible_channels_matched} and~\ref{thm:matched_decompositions_channel}.
 \end{proof}
 
 \section{Products of the normal tensors}
@@ -440,13 +400,9 @@ tensors have the same normal tensors with the same total multiplicities.
             = \tn{ W_{\alpha,k}^\dagger \\ \widetilde M \\ X : gate, violet, taper-down, down[green] }
             = c\;\tn{ W_{\alpha,k}^\dagger \\ X : gate, violet, taper-down, down[green] \\ B } \]
     \end{tnmath}
-    and $W_{\alpha,k}^\dagger X\neq0$ for some
-    $(\alpha,k)$, since otherwise $B=0$. An intertwiner of two irreducible
-    families is zero or invertible: its kernel and its range are invariant
-    subspaces. Hence $M_\alpha$ and $B$ are related by a gauge and a scalar, and
-    generate the same vectors up to the powers of a scalar. Both are slice
-    positive for $M$, as compressions of $\widetilde M$, so
-    Lemma~\ref{thm:vertical_normal_compressions_unitary} gives the unitary.
+    and $W_{\alpha,k}^\dagger X\neq0$ for some $(\alpha,k)$, as $B\ne0$. An intertwiner of irreducible families
+    is zero or invertible, so $M_\alpha$ and $B$ are related by a gauge and a scalar. Both are compressions of
+    $\widetilde M$, hence slice positive. Apply Lemma~\ref{thm:vertical_normal_compressions_unitary}.
 \end{proof}
 
 \begin{theorem}[Positive fusion decomposition]
@@ -473,17 +429,11 @@ tensors have the same normal tensors with the same total multiplicities.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_blocked_vertical_operator_representations,lem:vertical_compression_normal_sectors,lem:vertical_isometric_intertwiner,thm:mpdo_literal_cpsv_positive_blocking,thm:mpdo_closed_chain_physical_blocking}
-    By (\ref{eq:mpdo_product_compression}) the product $M_\alpha M_\beta$ is, up
-    to a positive scalar, a compression of $\widetilde{M^{[2]}}$ to an invariant
-    subspace, so Lemma~\ref{lem:vertical_compression_normal_sectors} writes it
-    as $\sum_sV_s(\lambda_sB_s)V_s^\dagger$ with normal tensors $B_s$, numbers
-    $\lambda_s>0$ and isometries $V_s$ of pairwise orthogonal ranges. Each $B_s$
-    has an isometric intertwiner into $\widetilde{M^{[2]}}$. As $M^{[2]}$ is in
-    canonical form and generates matrix product density operators, $B_s$ is by
-    Lemma~\ref{lem:vertical_isometric_intertwiner} unitarily equivalent to a
-    normal tensor of the decomposition of $M^{[2]}$, and by the matching to
-    exactly one $M_{\gamma(s)}$. Let $\chi_{\alpha,\beta,\gamma}$ be the diagonal
-    matrix of the $\lambda_s$ with $\gamma(s)=\gamma$, and let
-    $U_{\alpha,\beta}^\dagger$ have the columns of the isometries $V_s$ composed
-    with these unitaries.
+    By (\ref{eq:mpdo_product_compression}), $M_\alpha M_\beta$ is up to a positive scalar a compression of
+    $\widetilde{M^{[2]}}$ to an invariant subspace, so it is $\sum_sV_s(\lambda_sB_s)V_s^\dagger$ with normal
+    $B_s$, $\lambda_s>0$ and isometries $V_s$ of orthogonal ranges
+    (Lemma~\ref{lem:vertical_compression_normal_sectors}). By
+    Lemma~\ref{lem:vertical_isometric_intertwiner} for $M^{[2]}$ and the matching, $B_s$ is unitarily
+    equivalent to exactly one $M_{\gamma(s)}$. The $\lambda_s$ with $\gamma(s)=\gamma$ form
+    $\chi_{\alpha,\beta,\gamma}$, and the $V_s$ with these unitaries $U_{\alpha,\beta}^\dagger$.
 \end{proof}

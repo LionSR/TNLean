@@ -37,12 +37,10 @@
     endpoint Gram matrices are then the scalar $1$, and the endpoint suffix factors
     are also row coisometries.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since $D_k^{-1}V_kF_k=I$, the columns of $F_k$ are independent, and
-    $F_k=M_kU_k^\dagger$ places them in the column space of $M_k$, whose
-    dimension is $r_k$. The coordinates of $M_k$ in them are $U_k$. The endpoint
-    spaces are one-dimensional; choose $1$ and $\psi$ there.
+\begin{proof}\leanok
+    Since $D_k^{-1}V_kF_k=I$, the columns of $F_k$ are independent, and $F_k=M_kU_k^\dagger$ places them in the
+    column space of $M_k$, of dimension $r_k$. The coordinates are $U_k$. In the one-dimensional endpoint
+    spaces choose $1$ and $\psi$.
 \end{proof}
 
 \begin{lemma}[Physical configuration bijections and endpoint Grams]
@@ -66,11 +64,9 @@
     and in the Gram identities at adjacent cuts run over every configuration
     exactly once.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Restricting a configuration away from the cut site and recording the
-    letter there is the inverse. At the endpoints the empty configuration
-    spaces are singletons.
+\begin{proof}\leanok
+    The inverse restricts a configuration away from the cut site and records the letter there. At the
+    endpoints the empty configuration is unique.
 \end{proof}
 
 \begin{lemma}[Canonical equations from adjacent physical cut factors]
@@ -98,17 +94,13 @@
     $\sum_i A_k^i(A_k^i)^\dagger=I$ and
     $\operatorname{tr}\Lambda_{k+1}=\operatorname{tr}\Lambda_k$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The second equation squares the recursion of $G_k$. For the first,
+\begin{proof}\leanok
+    Square the recursion of $G_k$, and
     \begin{tnmath}
         \[ \tn{ (\Lambda_k & A_k \\ & \bar A_k } = \tn{ F_k & A_k \\ \bar F_k & \bar A_k }
-            = \tn{ F_{k+1} \\ \bar F_{k+1} : left=none, down[heavy], gray } = \tn{ (\Lambda_{k+1} \\ }. \]
+            = \tn{ F_{k+1} \\ \bar F_{k+1} : left=none, down[heavy], gray } = \tn{ (\Lambda_{k+1} \\ }, \]
     \end{tnmath}
-    The sums over the physical legs are those of
-    Lemma~\ref{lem:obc_canonical_configurations_endpoints}.
-    Cyclicity of the trace and $\sum_i A_k^i(A_k^i)^\dagger=I$
-    give $\operatorname{tr}\Lambda_{k+1}=\operatorname{tr}\Lambda_k$.
+    with the physical sums of Lemma~\ref{lem:obc_canonical_configurations_endpoints}. Take traces.
 \end{proof}
 
 \begin{theorem}[Simultaneous OBC Schmidt canonical form]
@@ -135,15 +127,12 @@
     normalized-state OBC canonical form of
     \cite[Theorem~1, conditions~1--3]{PerezGarcia2007Matrix}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Take the bases of Lemma~\ref{lem:obc_weighted_schmidt_cut_bases} at all cuts, and
-    the coordinate matrices between them. The endpoint vectors $1$ and $\psi$
-    give $c_A=\psi$, phase included, and
-    Lemma~\ref{lem:obc_canonical_cut_recurrences} both equations. The diagonal of
-    $\Lambda_k$ consists of the squares of the positive singular values. The
-    initial trace is one and is preserved at every site. A cut rank is at most
-    $d^{\min(k,N-k)}$.
+\begin{proof}\leanok
+    Take the bases of Lemma~\ref{lem:obc_weighted_schmidt_cut_bases}, with endpoint vectors $1$ and $\psi$, and
+    for $A_k$ the coordinate matrices between them, so that $c_A=\psi$, phase included.
+    Lemma~\ref{lem:obc_canonical_cut_recurrences} gives the equations, and
+    $\Lambda_k$ has the squared singular values on its diagonal; its trace starts at one and is preserved. A cut
+    rank is at most $d^{\min(k,N-k)}$.
 \end{proof}
 
 \begin{lemma}[Original OBC prefix and suffix factors]
@@ -170,11 +159,9 @@
     \end{tnmath}
     The initial prefix is the scalar $1$, and the final prefix is the state itself.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Split the ordered product at the cut, and split off the last site of a prefix.
-    The prefix has zero columns outside the $k$th bond space, so the contraction may be
-    restricted to that bond.
+\begin{proof}\leanok
+    Split the product at the cut, and the last site off a prefix, whose columns outside the $k$th bond space
+    vanish.
 \end{proof}
 
 \begin{lemma}[Local rectangular maps to any physical cut bases]
@@ -194,11 +181,9 @@
     Here $Y_0=1$ and $Z_N=1$ are scalars. The representation $B$ need not have
     full-rank bonds.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The column space of $M_k$ lies in the range of $P_k$, so there is $Z_k$ with
-    $P_kZ_k=F_k$; choose $Z_N=1$. The columns of $F_k$ are independent, so there is
-    $T_k$ with $T_kF_k=I$. Set $Y_k=T_kP_k$; then $Y_kZ_k=I$, and $Y_0=1$. Multiply
+\begin{proof}\leanok
+    The range of $P_k$ contains the independent columns of $F_k$: $P_kZ_k=F_k$ with $Z_N=1$, and $T_kF_k=I$ for
+    some $T_k$. Set $Y_k=T_kP_k$, so $Y_kZ_k=I$ and $Y_0=1$, and multiply
     \begin{tnmath}
         \[ \tn{ F_k & A_k } = \tn{ F_{k+1} } = \tn{ P_{k+1} & Z_{k+1} } = \tn{ P_k & B_k & Z_{k+1} } \]
     \end{tnmath}

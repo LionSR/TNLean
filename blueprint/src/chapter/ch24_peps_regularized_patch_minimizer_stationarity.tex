@@ -34,17 +34,10 @@ at the original norm minimum.
     \]
     Regions at different indices may coincide, each with its own density.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_ordered_patch_minimizer,thm:peps_ordered_patch_marginal_coordinates}
-    The reversed list of factors is a descending nested list with positive
-    exponents and feasible density matrices. The canonical coordinate
-    identification preserves its ordered output and norm-minimization
-    comparison. Stationarity of the ordered patch list therefore gives
-    commutation of each $x_j$ with its final marginal and the displayed
-    density order. The coordinate identity for normalized marginals makes
-    this marginal exactly $\rho_j$. Finally, $x_j+bI_{X_j}$ is positive
-    definite. Since it commutes with $\rho_j$, its real powers commute
-    with $\rho_j$ as well, giving the assertion for $K_j$.
+    Reversed, the factors form a descending nested list with positive exponents and the same output.
+    Stationarity of the ordered patch list gives commutation and density order for the final marginal, which is
+    $\rho_j$ in canonical coordinates. The powers of $x_j+bI_{X_j}>0$ then commute with $\rho_j$.
 \end{proof}
 

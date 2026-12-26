@@ -48,14 +48,10 @@
 
 \begin{proof}\leanok
     \uses{lem:sector_decomposition_coeff_not_eventually_zero,thm:normal_blocks_simultaneous_span,lem:block_matrices_zero_from_trace_pairings}
-    By Theorem~\ref{thm:normal_blocks_simultaneous_span} there is a length
-    $L_0$ from which on the words of the tensors $A_j$ span
-    $\prod_j\MN{D_j}$ simultaneously. Fix $j$. By
-    Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero} the coefficient $c_j^{(N)}$ is nonzero for
-    arbitrarily large $N$; choose such an $N=k+n$ with $n>L_0$. The
-    hypothesis at the length $n$ and the simultaneous span give
-    $c_i^{(N)}C_i=0$ for every $i$, and for $i=j$ the coefficient may be
-    cancelled.
+    By Theorem~\ref{thm:normal_blocks_simultaneous_span} the words of the $A_j$ of every length from some
+    $L_0$ on span $\prod_j\MN{D_j}$. By
+    Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero}, choose $N=k+n$ with $n>L_0$ and
+    $c_j^{(N)}\ne0$. The hypothesis at $n$ gives $c_j^{(N)}C_j=0$.
 \end{proof}
 
 \begin{lemma}[Lemma L for the representatives of a sector decomposition]
@@ -86,15 +82,12 @@
 
 \begin{proof}\leanok
     \uses{lem:paper_decomp_formula,lem:representative_weighted_trace_separation}
-    Grouping the copies of each representative, the hypothesis at the length
-    $L$ reads
+    Group the copies of each representative: for every word $w$ of length $L$,
     \begin{tnmath}
-        \[ \sum_jc_j^{(L+1)}\;\tn[trace]{ c & \\ A_j & A_j : up[heavy]=w } = 0 \]
+        \[ \sum_jc_j^{(L+1)}\;\tn[trace]{ c & \\ A_j & A_j : up[heavy]=w } = 0. \]
     \end{tnmath}
-    for every word $w$ of length $L$. This is the hypothesis of
-    Lemma~\ref{lem:representative_weighted_trace_separation} for $k=1$ and
-    $C_j=\sum_ic_iA_j^i$. The statement on $Y$ and $Z$ is the case
-    $c_i=Y_{si}-Z_{si}$ for each $s$.
+    Apply Lemma~\ref{lem:representative_weighted_trace_separation} with $k=1$ and $C_j=\sum_ic_iA_j^i$. For
+    $Y$ and $Z$ take $c_i=Y_{si}-Z_{si}$.
 \end{proof}
 
 \begin{lemma}[Lemma L]
@@ -119,12 +112,10 @@
 
 \begin{proof}\leanok
     \uses{thm:cpsv_representative_sector_decomposition,thm:representative_grouped_insert_eq}
-    By Lemma~\ref{thm:cpsv_representative_sector_decomposition}, $A$ has the
-    matrix product vectors of a weighted direct sum of inequivalent normal
-    representatives, and Lemma~\ref{thm:representative_grouped_insert_eq} gives
-    $\sum_ic_iA_j^i=0$ for each of them. Every block of the canonical form is a
-    scalar multiple of a conjugate of its representative, so the same linear
-    combination vanishes on every block and hence on $A$.
+    By Lemma~\ref{thm:cpsv_representative_sector_decomposition}, $A$ has the vectors of a weighted sum of
+    inequivalent normal tensors $A_j$, so $\sum_ic_iA_j^i=0$ by
+    Lemma~\ref{thm:representative_grouped_insert_eq}. Every block of $A$ is a multiple of a conjugate of some
+    $A_j$.
 \end{proof}
 
 For one block $A_k$ of the canonical form, the proof of Lemma~L in
@@ -238,13 +229,11 @@ On a chain of $N+1$ sites these are the operators of
 
 \begin{proof}\leanok
     \uses{lem:first_site_slice_letters,thm:cpsv_lemma_l,lem:mpdo_three_first_site_contraction_coefficients}
-    It suffices to consider a linear functional $\lambda$ which vanishes on
-    all slices. By Lemma~\ref{lem:mpdo_three_first_site_contraction_coefficients}
-    this says that $\sum_{i,j}\lambda_{ij}\tr(M^{ij}M^w)=0$ for every nonempty
-    word $w$, where $\lambda_{ij}$ is the value of $\lambda$ on the matrix unit
-    $\ketbra{i}{j}$. By Lemma~\ref{thm:cpsv_lemma_l},
-    $\sum_{i,j}\lambda_{ij}M^{ij}=0$, and the $(a,b)$ entry of this identity is
-    $\lambda(\widetilde M_{ab})=0$.
+    Let the linear functional $\lambda$ vanish on all slices, and $\lambda_{ij}=\lambda(\ketbra{i}{j})$. By
+    Lemma~\ref{lem:mpdo_three_first_site_contraction_coefficients},
+    $\sum_{i,j}\lambda_{ij}\tr(M^{ij}M^w)=0$ for every nonempty word $w$, so
+    $\sum_{i,j}\lambda_{ij}M^{ij}=0$ by Lemma~\ref{thm:cpsv_lemma_l}. Its entries are
+    $\lambda(\widetilde M_{ab})$.
 \end{proof}
 
 \begin{lemma}[Slices of density operators]
@@ -274,11 +263,8 @@ On a chain of $N+1$ sites these are the operators of
 
 \begin{proof}\leanok
     \uses{lem:vertical_letters_from_slices}
-    The first assertion is $H^{(N+1)\dagger}=H^{(N+1)}$, and the block matrix
-    of the second one is
-    $(V\otimes\Id)^\dagger H^{(N+1)}(V\otimes\Id)$. If the sums in the third
-    assertion vanish for all $N$, then these positive semidefinite matrices
-    have trace zero and vanish, so $V^\dagger H_{\sigma\tau}V=0$ for all
-    slices, and Lemma~\ref{lem:vertical_letters_from_slices} gives
-    $V^\dagger\widetilde M_{ab}V=0$ for all $a,b$.
+    Part~(1) is $H^{(N+1)\dagger}=H^{(N+1)}$, and the matrix in~(2) is
+    $(V\otimes\Id)^\dagger H^{(N+1)}(V\otimes\Id)$. If the sums in~(3) vanish for all $N$, these positive
+    matrices are zero, and Lemma~\ref{lem:vertical_letters_from_slices} gives
+    $V^\dagger\widetilde M_{ab}V=0$.
 \end{proof}

@@ -101,16 +101,10 @@ norm of matrices, rectangular ones included.
 \end{lemma}
 
 \begin{proof}\leanok
-    If $Q^+(c,h)\cap\Lambda=\emptyset$, $K_{c,h}$ is the identity encoding and all
-    three claims hold. Otherwise, each $(\ket{v_{j\ell}}\bra{v_{j\ell}})_{D_j}\otimes\id$ is Hermitian
-    and idempotent since $\lVert v_{j\ell}\rVert=1$, and products of distinct cylinder projectors vanish by
-    orthogonality, so $P_{c,h}^2=P_{c,h}=P_{c,h}^\dagger$. Orthonormality
-    of $\{\ket{j,\ell}\}$ in~(\ref{eq:peps_frame_hole_encoder}) gives
-    $K_{c,h}^\dagger K_{c,h}=\sum_{j,\ell}
-        (\ket{v_{j\ell}}\braket{0^{\otimes D_j}}{0^{\otimes D_j}}\bra{v_{j\ell}})_{D_j}
-        \otimes\id=P_{c,h}$, whence
-    $\lVert K_{c,h}\rVert^2=\lVert K_{c,h}^\dagger K_{c,h}\rVert
-        =\lVert P_{c,h}\rVert\le1$.
+    If $Q^+(c,h)\cap\Lambda=\emptyset$, $K_{c,h}$ is the identity encoding. Otherwise $P_{c,h}$ is a sum of
+    mutually orthogonal projectors $(\ket{v_{j\ell}}\bra{v_{j\ell}})_{D_j}\otimes\id$, and
+    by~(\ref{eq:peps_frame_hole_encoder}) $K_{c,h}^\dagger K_{c,h}=\sum_{j,\ell}
+    (\ket{v_{j\ell}}\braket{0^{\otimes D_j}}{0^{\otimes D_j}}\bra{v_{j\ell}})_{D_j}\otimes\id=P_{c,h}$.
 \end{proof}
 
 \begin{definition}[Encoded frame]
@@ -152,10 +146,8 @@ norm of matrices, rectangular ones included.
 \end{lemma}
 
 \begin{proof}\leanok
-    The site part on a tag configuration is a product of operators supported
-    in the outer footprints of the holes in the list, so the two products
-    have disjoint supports and commute; the factorization on $(s,t)$ follows by
-    induction on the first list.
+    The site parts are products of operators on disjoint outer footprints; for the pairs $(s,t)$ induct on the
+    first list.
 \end{proof}
 
 \begin{lemma}[Frame Gram identity]
@@ -172,11 +164,10 @@ norm of matrices, rectangular ones included.
 \end{lemma}
 
 \begin{proof}\leanok
-    Proceeding by induction on $r$, write the site part on the tags $(s,t)$ as
-    $B_sR_t$, with $B_s$ from the first hole. By Lemma~\ref{lem:peps_frame_encoder_contraction} and Lemma~\ref{lem:peps_frame_commute},
-    $\sum_s R_t^\dagger B_s^\dagger B_sR_t=R_t^\dagger P_1R_t=P_1 R_t^\dagger R_t$; summing over $t$
-    then gives $P_1\cdots P_r$ by the induction hypothesis. Because $P_1,\dots,P_r$
-    commute pairwise, $P_1\cdots P_r$ is an orthogonal projection and $\lVert K_{\mathcal F}\rVert\le1$.
+    Induct on $r$: the site part on $(s,t)$ is $B_sR_t$ with $B_s$ from the first hole, and by
+    Lemmas~\ref{lem:peps_frame_encoder_contraction} and~\ref{lem:peps_frame_commute}
+    $\sum_s R_t^\dagger B_s^\dagger B_sR_t=R_t^\dagger P_1R_t=P_1 R_t^\dagger R_t$; sum over $t$. The projectors
+    $P_i$ commute.
 \end{proof}
 
 \begin{lemma}[Telescoping on a vector]
@@ -290,12 +281,8 @@ norm of matrices, rectangular ones included.
 
 \begin{proof}\leanok
     \uses{lem:lattice_site_register_coordinates}
-    A configuration of the tag registers of a list of holes is, by induction
-    on the list, one tag for each hole, since the one-dimensional factors at
-    the other parties carry a single configuration. A configuration of the
-    raw registers is one configuration of $[q]^\Lambda$ by
-    Lemma~\ref{lem:lattice_site_register_coordinates}. Combining the two
-    factors at every party gives the bijection.
+    By induction on the list, the tag registers carry one tag for each hole, the one-dimensional factors nothing;
+    the raw registers carry $[q]^\Lambda$ by Lemma~\ref{lem:lattice_site_register_coordinates}.
 \end{proof}
 
 \begin{definition}[Data and conditions of a small-patch rewrite]
@@ -403,9 +390,8 @@ norm of matrices, rectangular ones included.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $U$ be the encoding of the untouched holes, with tags in $\mathcal J$. By
-    condition~(1) and Lemma~\ref{lem:peps_frame_commute}, the site parts of $U$ commute with
-    those of $K_{\rm old}^\dagger$ and $K_{\rm new}$, with $P_i$ and with $Q_t$, so $U$ moves to the left, and
+    Let $U$ encode the untouched holes. By condition~(1) and Lemma~\ref{lem:peps_frame_commute}, its site parts
+    commute with those of $K_{\rm old}^\dagger$, $K_{\rm new}$, $P_i$ and $Q_t$, and
     $K_{\rm old}^\dagger K_{\rm old}=Q_1\cdots Q_{r_{\rm old}}$ by Lemma~\ref{lem:peps_frame_gram}:
     \begin{tnmath}
         \begin{align*}
@@ -440,8 +426,10 @@ norm of matrices, rectangular ones included.
 \begin{proof}\leanok
     By Lemma~\ref{lem:peps_frame_rewrite_intertwining},
     $M\Omega_{\mathcal F_{\rm old}}-\Omega_{\mathcal F_{\rm new}}
-        =K_{\mathcal F_{\rm new}}(P_m\cdots P_1Q_1\cdots Q_{r_{\rm old}}-\id)\Omega$;
-    since $\lVert K_{\mathcal F_{\rm new}}\rVert\le1$ (Lemma~\ref{lem:peps_frame_gram}), Lemma~\ref{lem:peps_frame_telescoping} yields~(\ref{eq:peps_frame_small_rewrite_err}). By Lemma~\ref{lem:peps_frame_commute}, permuting the tag order relabels the tag basis by a unitary that intertwines the encodings and preserves norms.
+    =K_{\mathcal F_{\rm new}}(P_m\cdots P_1Q_1\cdots Q_{r_{\rm old}}-\id)\Omega$; use
+    $\lVert K_{\mathcal F_{\rm new}}\rVert\le1$ (Lemma~\ref{lem:peps_frame_gram}) and
+    Lemma~\ref{lem:peps_frame_telescoping}. By Lemma~\ref{lem:peps_frame_commute} a tag permutation is a unitary
+    that intertwines the encodings.
 \end{proof}
 
 \begin{lemma}[Branch expansion]
@@ -491,7 +479,10 @@ norm of matrices, rectangular ones included.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each selected square lies between its inner and outer sample (both empty when the outer sample is empty), so condition~(2) gives (i) and (iii). By condition~(1), any site of $Q^+(c_i,u_i)\cap H^-(\mathcal F_{\rm old})$ lies in the inner sample (hence in $D^{\rm old}_t$) of some affected old hole, so $E_i\setminus\bigcup_t D^{\rm old}_t\subseteq (Q^+(c_i,u_i)\cap\Lambda)\setminus H^-(\mathcal F_{\rm old})$, which has at most two old owners by condition~(3); the new-owner case is symmetric, and condition~(4) gives (iv).
+    Selected squares lie between inner and outer samples, so condition~(2) gives (i) and (iii). By condition~(1),
+    a site of $Q^+(c_i,u_i)\cap H^-(\mathcal F_{\rm old})$ lies in some $D^{\rm old}_t$, so
+    $E_i\setminus\bigcup_t D^{\rm old}_t\subseteq (Q^+(c_i,u_i)\cap\Lambda)\setminus H^-(\mathcal F_{\rm old})$,
+    which has at most two old owners by~(3); new owners are symmetric. Condition~(4) gives (iv).
 \end{proof}
 
 \begin{lemma}[Rescaled branchwise approximation]
@@ -565,8 +556,8 @@ norm of matrices, rectangular ones included.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding $L_0\cdots L_{n-1}$ over intermediate site configurations,
-    any path of nonzero weight preserves the configuration at each site across factors $L_j$ with $x\notin S_j$; thus nonzero paths are in bijection with labellings of the internal edges, and each path weight is the product of the vertex tensors.
+    On a path of nonzero weight over intermediate configurations, the value at $x$ changes only at factors with
+    $x\in S_j$. So such paths label the internal edges, weighted by the vertex tensors.
 \end{proof}
 
 \begin{lemma}[Whole-group truncation of a chain]
@@ -590,8 +581,8 @@ norm of matrices, rectangular ones included.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $\lVert k_j\rVert,\lVert b_j\rVert\le1$, Lemma~\ref{thm:peps_group_tensor}
-    approximates the network tensor $Z$ by $Z_k$ with $\lVert Z-Z_k\rVert\le\lvert G\rvert/\sqrt k$. Reshaping $W=Z-Z_k$ into an operator on $\mathcal H_{\bigcup_j S_j}$ tensored with $\id$ on $\Lambda\setminus\bigcup_j S_j$ gives an operator norm bounded by the Hilbert--Schmidt norm $\lVert Z-Z_k\rVert\le\lvert G\rvert/\sqrt k$.
+    Lemma~\ref{thm:peps_group_tensor} gives $Z_k$ with $\lVert Z-Z_k\rVert\le\lvert G\rvert/\sqrt k$ in
+    Hilbert--Schmidt norm, which bounds the operator norm of $Z-Z_k$, tensored with $\id$.
 \end{proof}
 
 \begin{lemma}[Network of a branch]
@@ -627,7 +618,10 @@ norm of matrices, rectangular ones included.
 \end{lemma}
 
 \begin{proof}\leanok
-    Equation~(\ref{eq:peps_frame_branch_factors}) follows from~(\ref{eq:peps_frame_patch_proj}) and~(\ref{eq:peps_frame_hole_encoder}). By Lemma~\ref{lem:peps_frame_wires}(i), every site of $D^{\rm old}_t$ or $D^{\rm new}_r$ lies in some $E_i$, so $\ket{u_t}$ and $\bra{u'_r}$ have no open legs and the zero factors have only fixed legs. By Lemma~\ref{lem:peps_frame_wires}(ii) and (iv), the open input legs of $\bra{w_i}$ (which lie in $E_i\setminus\bigcup_t D^{\rm old}_t$) have at most two old owners in the specified list, and symmetrically for $\ket{w_i}$.
+    The factorization is~(\ref{eq:peps_frame_patch_proj}) and~(\ref{eq:peps_frame_hole_encoder}). By
+    Lemma~\ref{lem:peps_frame_wires}(i), $D^{\rm old}_t,D^{\rm new}_r\subseteq\bigcup_iE_i$, so $\ket{u_t}$ and
+    $\bra{u'_r}$ have no open legs and the zero factors only fixed ones. The open input legs of $\bra{w_i}$ lie in
+    $E_i\setminus\bigcup_t D^{\rm old}_t$; use (ii) and (iv), symmetrically for $\ket{w_i}$.
 \end{proof}
 
 \begin{lemma}[Small-patch rewrite: approximation by product terms]
@@ -658,8 +652,9 @@ norm of matrices, rectangular ones included.
 \end{lemma}
 
 \begin{proof}\leanok
-    Applying Lemma~\ref{lem:peps_frame_chain_truncation} to each branch network from Lemma~\ref{lem:peps_frame_branch_network} with the at most $2m$ patch vertices as $G$, and combining with Lemma~\ref{lem:peps_frame_rescale} via
-    $N\cdot 2m/\sqrt k\le\tfrac12\delta$, gives both bounds.
+    Apply Lemma~\ref{lem:peps_frame_chain_truncation} to each branch network of
+    Lemma~\ref{lem:peps_frame_branch_network}, with the at most $2m$ patch vertices as $G$, and
+    Lemma~\ref{lem:peps_frame_rescale} with $N\cdot 2m/\sqrt k\le\tfrac12\delta$.
 \end{proof}
 
 \begin{lemma}[Small-patch rewrite: polynomial approximation]
@@ -687,7 +682,12 @@ norm of matrices, rectangular ones included.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_frame_branches}, $M=\sum_\beta M_\beta$ has $N\le((C+1)L^c)^{3b}$ branches $\beta=(a,s,b)$, each of the form $M_\beta=\ket a\bra b\otimes B_aC_sA_b^\dagger$ with $B_aC_sA_b^\dagger$ factored as in~(\ref{eq:peps_frame_branch_factors}) of Lemma~\ref{lem:peps_frame_branch_network}. By Lemma~\ref{thm:peps_frame_small_rewrite_product_terms} (which applies Lemma~\ref{thm:peps_group_tensor} and Lemma~\ref{lem:peps_frame_rescale} to the residual network $Z$ of Lemma~\ref{lem:peps_frame_branch_network}) and Lemma~\ref{thm:peps_frame_small_rewrite_monomials}, for $\delta=L^{-a}$ the rescaled contraction $M_a$ satisfies $\lVert M_a-M\rVert\le L^{-a}$ and expands into at most $Nk^{2m}$ allowed monomials, bounded by~(\ref{eq:peps_frame_poly_monomial_count}), each with at most $2m\le 2b$ pair sources and $2m\le 2b$ pair effects and using only the specified parties (where condition~(4) bounds the owners on the hole squares $D^{\rm old}_t$ and $D^{\rm new}_r$ that condition~(3) leaves unrestricted inside inner holes~\cite{gap:polypeps_small_rewrite_monomials}). Finally, Lemma~\ref{lem:peps_frame_approx_reference} with $a=30$ and $\varepsilon=L^{-60}$ gives $\lVert M_{30}\Omega_{\mathcal F_{\rm old}}-\Omega_{\mathcal F_{\rm new}}\rVert\le L^{-30}+2bL^{-60}\le(2b+1)L^{-20}$.
+    By Lemma~\ref{lem:peps_frame_branches} there are $N\le((C+1)L^c)^{3b}$ branches.
+    Lemmas~\ref{thm:peps_frame_small_rewrite_product_terms} and~\ref{thm:peps_frame_small_rewrite_monomials} at $\delta=L^{-a}$
+    give $M_a$ with $\lVert M_a-M\rVert\le\delta$ and at most $Nk^{2m}$ allowed monomials, bounded
+    by~(\ref{eq:peps_frame_poly_monomial_count}), with at most $2m\le 2b$ pair sources and effects; condition~(4) bounds the owners
+    that condition~(3) leaves unrestricted inside inner holes~\cite{gap:polypeps_small_rewrite_monomials}.
+    Lemma~\ref{lem:peps_frame_approx_reference} with $a=30$ and $\varepsilon=L^{-60}$ gives $L^{-30}+2bL^{-60}\le(2b+1)L^{-20}$.
 \end{proof}
 
 \subsection{Pair sources of the rewrite gates}
@@ -745,7 +745,8 @@ messages in every monomial of every gate expansion
 \end{lemma}
 
 \begin{proof}\leanok
-    Restricting each $M_\xi$ to the registers of $S$ and relabelling owners into $S$ preserves or reduces the number of pair sources (turning a pair source with coincided relabelled owners into a local preparation), while the factor exchanges bringing the registers of $S$ to the front and back contain no nonprivate gates.
+    Restricting $M_\xi$ to $S$ and relabelling into $S$ add no pair source (coinciding owners make a local
+    preparation), and the exchanges that move $S$ to the front contain no nonprivate gates.
 \end{proof}
 
 \begin{lemma}[The small-patch rewrite as one gate]
@@ -766,7 +767,8 @@ messages in every monomial of every gate expansion
     coefficients of total modulus at most $K L^e$, where $K L^e$ is the bound~(\ref{eq:peps_frame_poly_monomial_count}) of
     Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    By conditions~(2) and~(4) of Definition~\ref{def:peps_frame_rewrite_data}, the registers held by parties outside $S$ are identical in $\mathcal F_{\rm old}$ and $\mathcal F_{\rm new}$, and each monomial of $M_{30}$ from Lemma~\ref{thm:peps_frame_small_rewrite_polynomial} acts as $\id$ on them, moves only registers of $S$, and has at most $2b$ pair sources and at most $2b$ pair effects. Lemma~\ref{lem:peps_party_gate_source_bound} therefore forms a single gate on $S$ with these bounds.
+\begin{proof}\leanok
+    By conditions~(2) and~(4) of Definition~\ref{def:peps_frame_rewrite_data}, parties outside $S$ hold the same registers in $\mathcal F_{\rm old}$ and
+    $\mathcal F_{\rm new}$, and the monomials of Lemma~\ref{thm:peps_frame_small_rewrite_polynomial} act on them
+    as $\id$; Lemma~\ref{lem:peps_party_gate_source_bound} gives one gate.
 \end{proof}

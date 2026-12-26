@@ -72,14 +72,10 @@ $T$~\cite[lines 433--440]{Arad2016RigorousRG}.
     cut after $j$ sites.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The coordinates are a relabelling of the configurations, so they preserve
-    inner products, and $\psi$ lies in $\operatorname{Span}(S)\otimes
-        \mathcal H_R$ exactly when every column of $M_i(\psi)$ lies in $S$. Both
-    bipartitions in the second claim put the first $j$ sites on the left and
-    the rest on the right, so the two coefficient matrices differ only by a
-    relabelling of rows and columns.
+\begin{proof}\leanok
+    The coordinates relabel the configurations, so they preserve inner products, and
+    $\psi\in\operatorname{Span}(S)\otimes\mathcal H_R$ exactly when all columns of $M_i(\psi)$ lie in $S$. Both
+    cuts of the second claim have the first $j$ sites on the left.
 \end{proof}
 
 \begin{theorem}[Trimming a viable subspace on the chain]
@@ -103,52 +99,36 @@ $T$~\cite[lines 433--440]{Arad2016RigorousRG}.
     factor $2$~\cite{gap:alvv16_trimming_constant}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    In the coordinates of the previous theorem this is the trimming lemma for
-    a subspace of a block of sites with the remaining sites as environment.
-    Write $m=i-1$ and $\varepsilon=\xi\sqrt{mb}$. Let $t\in T$, let $w$ be
-    the projection of $t$ onto $\operatorname{Span}(S)\otimes\mathcal H_R$,
-    so that $\langle w,t\rangle=\|w\|^2\ge(1-\delta)\|t\|^2$, and let
-    $Q_j=(P^1\otimes1)\cdots(P^j\otimes1)$, with $Q_0=1$. The part
-    $(Q_{j-1}-Q_j)w$ removed at the cut after $j$ sites has Schmidt
-    coefficients at most $\xi\|w\|$ there, and $(Q_{j-1}-Q_j)t$ has
-    Schmidt rank at most $b$, so by the Cauchy--Schwarz inequality on the
-    Schmidt coefficients
+\begin{proof}\leanok
+    Use the coordinates of Lemma~\ref{thm:alvv_collective_trim_coordinates}, $m=i-1$,
+    $\varepsilon=\xi\sqrt{mb}$, $Q_j=(P^1\otimes1)\cdots(P^j\otimes1)$ and $Q_0=1$. For a unit $t\in T$
+    let $w$ be its projection onto $\operatorname{Span}(S)\otimes\mathcal H_R$, so
+    $\langle w,t\rangle=\|w\|^2\ge1-\delta$. At the cut after $j$ sites $(Q_{j-1}-Q_j)w$ has Schmidt coefficients
+    at most $\xi\|w\|$ and $(Q_{j-1}-Q_j)t$ rank at most $b$, so
     \begin{align}
         |\langle(Q_{j-1}-Q_j)w,t\rangle|\le\xi\sqrt b\,\|w\|\,\|t_j\|,
         \qquad t_j=(Q_{j-1}-Q_j)t. \notag
     \end{align}
-    The projections $Q_{j-1}-Q_j$ are mutually orthogonal, so
-    $\sum_j\|t_j\|^2=q^2$ with $q=\|(1-Q_m)t\|$. Summing the telescoping
-    differences and using the Cauchy--Schwarz inequality,
+    The $Q_{j-1}-Q_j$ are mutually orthogonal, so $\sum_j\|t_j\|^2=q^2$ with $q=\|(1-Q_m)t\|$, and
     \begin{align}
         |\langle(1-Q_m)w,t\rangle|
         \le\xi\sqrt b\,\|w\|\sum_{j=1}^{m}\|t_j\|
         \le\varepsilon\,\|w\|\,q. \notag
     \end{align}
-    Let $\|t\|=1$, let $P$ be the projection onto
-    $\operatorname{Trim}_\xi(S)\otimes\mathcal H_R$, and put
-    $\mu=\min(\|Q_mt\|,\|Pt\|)$, so that $\mu^2+q^2\le1$. The vector $Q_mw$
-    lies in the ranges of $Q_m$ and of $P$, hence
-    $|\langle Q_mw,t\rangle|\le\|Q_mw\|\,\mu$. If $w=0$, then $\delta\ge1$ and
-    there is nothing to prove. Otherwise put
-    $\sigma=\min(\|(1-Q_m)w\|/\|w\|,\varepsilon)$ and $c=\sqrt{1-\sigma^2}$.
-    Then $\|Q_mw\|\le c\,\|w\|$, and $|\langle(1-Q_m)w,t\rangle|\le
-        \sigma\,\|w\|\,q$ by the last estimate and by
-    $(1-Q_m)w\perp Q_mt$. Therefore
-    $\|w\|^2=\langle w,t\rangle\le\|w\|\,(c\mu+\sigma q)$, and
+
+    Let $P$ project onto $\operatorname{Trim}_\xi(S)\otimes\mathcal H_R$ and
+    $\mu=\min(\|Q_mt\|,\|Pt\|)$, so $\mu^2+q^2\le1$ and $|\langle Q_mw,t\rangle|\le\|Q_mw\|\,\mu$. If $w=0$, then
+    $\delta\ge1$. Otherwise, for
+    $\sigma=\min(\|(1-Q_m)w\|/\|w\|,\varepsilon)$ and $c=\sqrt{1-\sigma^2}$, $\|w\|\le c\mu+\sigma q$ and
     \begin{align}
         \|w\|^2-\mu^2
         \le(c\mu+\sigma q)^2-\mu^2
         =\sigma\big(2c\mu q+\sigma(q^2-\mu^2)\big)
         \le\sigma(\mu^2+q^2)\le\varepsilon, \notag
     \end{align}
-    where the second inequality is the Cauchy--Schwarz inequality for the
-    vectors $(c,\sigma)$ and $(2\mu q,q^2-\mu^2)$, of lengths $1$ and
-    $\mu^2+q^2$. Hence
+    by the Cauchy--Schwarz inequality for $(c,\sigma)$ and $(2\mu q,q^2-\mu^2)$. Hence
     $\|Pt\|^2\ge\mu^2\ge\|w\|^2-\varepsilon\ge1-\delta-\varepsilon$.
-    The rank bound holds because
-    $\psi=\sum_ku_k\otimes|k\rangle$ has norm $\sqrt s$, hence at most
-    $s/\xi^2$ Schmidt coefficients at least $\xi$ across each cut.
+
+    As $\psi=\sum_ku_k\otimes|k\rangle$ has norm $\sqrt s$, it has at most $s/\xi^2$ Schmidt coefficients at least
+    $\xi$ at each cut, which bounds the ranks.
 \end{proof}

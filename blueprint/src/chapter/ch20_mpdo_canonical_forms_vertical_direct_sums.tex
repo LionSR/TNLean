@@ -38,14 +38,13 @@ $\widetilde M$, as the fusion identities of
 
 \begin{proof}\leanok
     The tensor $K^i=r^{-1/2}\rho^{-1/2}B^i\rho^{1/2}$ is irreducible and
-    unital, and $\gamma=\mu/r$ is a peripheral eigenvalue of $\E_K$. By
-    \cite[Theorem~6.6]{Wolf2012Quantum} there is a unitary $U$ with
-    $K^iU=\gamma UK^i$ for all $i$. Hence
+    unital with the peripheral eigenvalue $\gamma=\mu/r$, so by
+    \cite[Theorem~6.6]{Wolf2012Quantum} there is a unitary $U$ with $K^iU=\gamma UK^i$ and
     \begin{tnmath}
         \[ \tn[trace]{ K : up=i } = \tn[trace]{ U^\dagger : matrix, green, bond[ink] & K : up=i & U : matrix, green, bond[ink] }
-            = \gamma\;\tn[trace]{ U^\dagger : matrix, green, bond[ink] & U : matrix, green, bond[ink] & K : up=i } = \gamma\;\tn[trace]{ K : up=i }, \]
+            = \gamma\;\tn[trace]{ U^\dagger : matrix, green, bond[ink] & U : matrix, green, bond[ink] & K : up=i } = \gamma\;\tn[trace]{ K : up=i }. \]
     \end{tnmath}
-    and $\gamma\neq1$ gives $\tr K^i=0$. The trace of $B^i$ is $r^{1/2}\tr K^i$.
+    As $\gamma\neq1$, $\tr B^i=r^{1/2}\tr K^i=0$.
 \end{proof}
 
 \begin{definition}[Vertical compression]
@@ -83,31 +82,19 @@ $\widetilde M$, as the fusion identities of
 
 \begin{proof}\leanok
     \uses{lem:first_site_slice_letters,lem:first_site_slice_positivity,lem:vertical_letters_from_slices,lem:periodic_traceless_letters}
-    Let $V^\dagger\widetilde MV=aT$ and write
+    Let $V^\dagger\widetilde MV=aT$ and
     \begin{tnmath}
         \[ S_{\sigma\tau} = \tn[trace]{ V^\dagger & & & \\ M & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N \\ V & & & }
             = a\;\tn[trace]{ T & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N }. \]
     \end{tnmath}
-    By
-    Lemma~\ref{lem:first_site_slice_letters}, $PT=PTP$ gives
-    $PS_{\sigma\tau}=PS_{\sigma\tau}P$ for all slices. Since
-    $S_{\sigma\tau}^\dagger=S_{\tau\sigma}$, taking adjoints gives
-    $S_{\sigma\tau}P=PS_{\sigma\tau}P$, and
-    Lemma~\ref{lem:vertical_letters_from_slices} gives $TP=PTP$.
+    If $PT=PTP$, then $PS_{\sigma\tau}=PS_{\sigma\tau}P$ (Lemma~\ref{lem:first_site_slice_letters}), hence
+    $S_{\sigma\tau}P=PS_{\sigma\tau}P$ by $S_{\sigma\tau}^\dagger=S_{\tau\sigma}$, and $TP=PTP$
+    (Lemma~\ref{lem:vertical_letters_from_slices}).
 
-    Suppose that $T$ has a nontrivial periodic vector: there are an isometry
-    $W$ and an irreducible tensor $B$ with $TW=WB$ and $\E_B(\rho)=r\rho$,
-    $\rho>0$, $r>0$, such that $\E_B$ has an eigenvalue $\mu\neq r$ of modulus
-    $r$. By Lemma~\ref{lem:periodic_traceless_letters} the letters of
-    $B=W^\dagger TW$ have trace zero. With $X=VW$ this gives
-    $\tr(X^\dagger H_{\sigma\sigma}X)=0$ for all $\sigma$, so
-    $X^\dagger\widetilde MX=0$ by
-    Lemma~\ref{lem:first_site_slice_positivity}. Hence $B=0$, contrary to
-    $\E_B(\rho)=r\rho$. In
-    \cite[lines~1888--1893]{Cirac2016MPDO_arXiv} the contradiction is instead
-    derived from a projector that commutes with a power of the density operator
-    but not with the density operator itself; see
-    \cite{gap:cpgsv17_periodic_sector_projector}.
+    A nontrivial periodic vector gives $TW=WB$ with an isometry $W$ and an irreducible $B$ such that $\E_B$, of spectral radius
+    $r>0$, has an eigenvalue $\mu\neq r$ of modulus $r$. Then the letters of $B=W^\dagger TW$ are traceless
+    (Lemma~\ref{lem:periodic_traceless_letters}), so with $X=VW$ all $\tr(X^\dagger H_{\sigma\sigma}X)=0$, and $B=0$
+    (Lemma~\ref{lem:first_site_slice_positivity}), against $r>0$. The source argues differently \cite{gap:cpgsv17_periodic_sector_projector}.
 \end{proof}
 
 \begin{lemma}[Normal sectors of a vertical compression]
@@ -148,12 +135,8 @@ $\widetilde M$, as the fusion identities of
 \end{lemma}
 
 \begin{proof}\leanok
-    Commutation with the matrices of $A$ extends to all word evaluations, and
-    the words of some length span the full matrix algebra, so the commuting
-    matrix is central and hence scalar. The Gram matrix $X^\dagger X$ is
-    positive semidefinite and nonzero, so its scalar value is a positive real
-    $\omega$, and dividing $X$ by $\sqrt\omega$ makes the Gram matrix the
-    identity.
+    The words of some length span the full matrix algebra, so a matrix that commutes with $A$ is central,
+    hence scalar. For the positive nonzero matrix $X^\dagger X$ the scalar is $\omega>0$.
 \end{proof}
 
 \begin{definition}[Slice positivity]
@@ -189,12 +172,9 @@ $\widetilde M$, as the fusion identities of
 
 \begin{proof}\leanok
     \uses{lem:first_site_slice_letters,lem:first_site_slice_positivity}
-    If $V^\dagger\widetilde MV=aT$, then
-    $S_{\sigma\tau}(T)=a^{-1}V^\dagger H_{\sigma\tau}V$ by
-    Lemma~\ref{lem:first_site_slice_letters}, and
-    Lemma~\ref{lem:first_site_slice_positivity} applies. A chain of $N$
-    blocked sites is a chain of $Np$ sites. The last two assertions are the
-    Hermiticity of the block matrix and its positivity for $N=0$.
+    If $V^\dagger\widetilde MV=aT$, then $S_{\sigma\tau}(T)=a^{-1}V^\dagger H_{\sigma\tau}V$ by
+    Lemma~\ref{lem:first_site_slice_letters}; apply Lemma~\ref{lem:first_site_slice_positivity}. A chain of
+    $N$ blocked sites has $Np$ sites. The last claim is positivity at $N=0$.
 \end{proof}
 
 \begin{lemma}[Unitary equivalence of copies]
@@ -219,27 +199,17 @@ $\widetilde M$, as the fusion identities of
 
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_mpv_phase_gauge,lem:slice_positive_properties,lem:vertical_letters_from_slices,thm:normal_tensor_gram_rigidity}
-    By Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge},
-    $B_{ab}=\zeta XA_{ab}X^{-1}$ with $|\zeta|=1$, and therefore
+    By Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge}, $B_{ab}=\zeta XA_{ab}X^{-1}$ with $|\zeta|=1$, so
     \begin{tnmath}
         \[ S_{\sigma\tau}(B) = \zeta\;\tn[trace]{ X & & & \\ A & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N \\ X^{-1} & & & }
             = \zeta XS_{\sigma\tau}(A)X^{-1}. \]
     \end{tnmath}
-    The numbers
-    $\sum_\sigma\tr S_{\sigma\sigma}(A)$ and
-    $\sum_\sigma\tr S_{\sigma\sigma}(B)=\zeta\sum_\sigma\tr S_{\sigma\sigma}(A)$
-    are nonnegative. If the first one vanished for all $N$, then all
-    $S_{\sigma\tau}(A)$ would vanish, and $A=0$ by
-    Lemma~\ref{lem:vertical_letters_from_slices}. Hence $\zeta>0$, that is,
-    $\zeta=1$.
-
-    Taking the adjoint of
-    $S_{\tau\sigma}(B)=XS_{\tau\sigma}(A)X^{-1}$ and comparing it with
-    $S_{\sigma\tau}(B)=XS_{\sigma\tau}(A)X^{-1}$ shows that $X^\dagger X$
-    commutes with every $S_{\sigma\tau}(A)$. By
-    Lemma~\ref{lem:vertical_letters_from_slices} it commutes with every
-    $A_{ab}$, and by Lemma~\ref{thm:normal_tensor_gram_rigidity} a positive
-    multiple $U$ of $X$ is unitary.
+    The sums $\sum_\sigma\tr S_{\sigma\sigma}(A)$ and
+    $\sum_\sigma\tr S_{\sigma\sigma}(B)=\zeta\sum_\sigma\tr S_{\sigma\sigma}(A)$ are nonnegative, and by
+    Lemma~\ref{lem:vertical_letters_from_slices} not zero for all $N$, so $\zeta=1$. As
+    $S_{\tau\sigma}^\dagger=S_{\sigma\tau}$ for both, $X^\dagger X$ commutes with every $S_{\sigma\tau}(A)$, hence
+    with every $A_{ab}$. By Lemma~\ref{thm:normal_tensor_gram_rigidity} a positive multiple $U$ of $X$ is
+    unitary.
 \end{proof}
 
 For two copies of $M_\alpha$ with gauges
@@ -280,22 +250,16 @@ In the proof above $Y_\alpha=\Id$, since one of the copies is the representative
 
 \begin{proof}\leanok
     \uses{lem:vertical_compression_normal_sectors,thm:vertical_normal_compressions_unitary,def:mpv_phase_class_data,lem:slice_positive_properties,lem:vertical_decomposition_sectors}
-    Lemma~\ref{lem:vertical_compression_normal_sectors}, applied to
-    $T=\widetilde M$, gives normal tensors $B_k$, numbers $\mu_k>0$ and
-    isometries $V_k$ with pairwise orthogonal ranges. Group the $B_k$ into classes
-    according to their matrix product vectors up to the powers of a scalar, and
-    let $M_\alpha$ be the representative of the class $\alpha$. By
-    Lemma~\ref{thm:vertical_normal_compressions_unitary}, a member $B_k$ of the
-    class $\alpha$ satisfies $B_k=U_kM_\alpha U_k^\dagger$ with a unitary $U_k$.
-    The isometries $W_k=V_kU_k$ again have pairwise orthogonal ranges, and with
-    the representative $M_{\alpha(k)}$ of the class of $B_k$
+    Lemma~\ref{lem:vertical_compression_normal_sectors} for $T=\widetilde M$ gives normal tensors $B_k$,
+    $\mu_k>0$ and isometries $V_k$ with pairwise orthogonal ranges. Let $M_\alpha$ represent the $B_k$ with
+    the same vectors up to the powers of a scalar. By
+    Lemma~\ref{thm:vertical_normal_compressions_unitary}, $B_k=U_kM_{\alpha(k)} U_k^\dagger$ with $U_k$
+    unitary, so for $W_k=V_kU_k$
     \begin{tnmath}
         \[ \tn{ \widetilde M } = \sum_k\mu_k\;\tn{ V_k : up[ink] \\ B_k \\ V_k^\dagger : down[ink] }
             = \sum_k\mu_k\;\tn{ W_k \\ M_{\alpha(k)} : mpo, blue, physical[blue] \\ W_k^\dagger } \]
     \end{tnmath}
-    By
-    Lemma~\ref{lem:vertical_decomposition_sectors} this is a vertical canonical
-    decomposition.
+    and Lemma~\ref{lem:vertical_decomposition_sectors} applies.
 \end{proof}
 
 \begin{lemma}[Normal tensors of a vertical canonical decomposition]

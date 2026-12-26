@@ -55,37 +55,27 @@ inequivalence excludes gauge equivalence up to any nonzero scalar, not only up t
     multisets are allowed.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_grouped_decomposition, thm:periodic_multiplicity_nondecaying_overlap,
         thm:cpsv_normal_separated_eventually_li}
-    By Lemma~\ref{thm:periodic_grouped_decomposition} there are pairwise
-    non-repeated left-canonical periodic tensors $A_j$ of dimensions $d_j$,
-    positive multiplicities $r_j$ and nonzero weights $a_{jq}$ such that, for
-    every $N>0$,
+    By Lemma~\ref{thm:periodic_grouped_decomposition}, for every $N>0$,
     \begin{tnmath}
         \[ \tn[trace]{ B & \cdots & B } = \sum_j \Bigl(\sum_{q=0}^{r_j-1}a_{jq}^{N}\Bigr) \tn[trace]{ A_j & \cdots & A_j }
             \qquad\qquad \sum_j r_jd_j \leq D_B \]
     \end{tnmath}
-    A gauge and a nonzero scalar carry each $M_\gamma$ to a left-canonical normal
-    tensor $C_\gamma$, which is periodic of period one; the $C_\gamma$ are
-    pairwise non-repeated. By~(\ref{eq:asym_unblocked_span}) the vectors of $B$
-    lie in the span of those of the $C_\gamma$ at every length. Hence
-    Lemma~\ref{thm:periodic_multiplicity_nondecaying_overlap} shows that every
-    $A_j$ is repeated with some $C_{\gamma(j)}$, so that $d_j=D_{\gamma(j)}$ and, for a nonzero
-    scalar $\theta_j$ and every $N$,
+    with $a_{jq}\neq0$ and pairwise non-repeated left-canonical periodic tensors $A_j$ of dimensions
+    $d_j$. Up to gauges and nonzero scalars the $M_\gamma$ are such tensors too, of period one. So, by
+    (\ref{eq:asym_unblocked_span}) and Lemma~\ref{thm:periodic_multiplicity_nondecaying_overlap}, every
+    $A_j$ is repeated with one of them:
     \begin{tnmath}
         \[ \tn[trace]{ A_j & \cdots & A_j }
             = \theta_j^N\, \tn[trace]{ M_{\gamma(j)} & \cdots & M_{\gamma(j)} } \]
     \end{tnmath}
-
-    Collecting the weights $\theta_ja_{jq}$ over the pairs $(j,q)$ with
-    $\gamma(j)=\gamma$ gives~(\ref{eq:asym_unblocked_expansion}) and the dimension
-    bound. The vectors of the $M_\gamma$ are linearly independent at every large
-    length by Theorem~\ref{thm:cpsv_normal_separated_eventually_li}, so any
-    expansion coefficients $c_\gamma^{(N)}$ equal these power sums beyond a
-    positive threshold $N_0$, and Lemma~\cite[``Uniqueness of nonzero weights from tail power sums'']{QICLean2026Blueprint} applied for
-    each $\gamma$ gives the uniqueness of the nonzero weight multisets.
+    with $d_j=D_{\gamma(j)}$, $\theta_j\neq0$. This is (\ref{eq:asym_unblocked_expansion}) with the
+    weights $\theta_ja_{jq}$, $\gamma(j)=\gamma$. For $N\geq N_0$ the vectors of the $M_\gamma$ are
+    linearly independent (Theorem~\ref{thm:cpsv_normal_separated_eventually_li}), so all coefficients are
+    these power sums, which determine the weights \cite[``Uniqueness of nonzero weights from tail power
+    sums'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{tntensors}
@@ -131,14 +121,13 @@ inequivalence excludes gauge equivalence up to any nonzero scalar, not only up t
     including multiplicities.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_operator_product_mpo,thm:asym_unblocked_coefficients}
-    The stacked product tensor of bond dimension $D_\alpha D_\beta$,
+    The stacked product tensor
     \begin{tnmath}
         \[ \tn{ P : up=i, down=j } = \tn{ M_\alpha : up=i \\ M_\beta : down=j } \]
     \end{tnmath}
-    generates $O_L(P)=O_L(M_\alpha)O_L(M_\beta)$ by Lemma~\ref{thm:mpdo_operator_product_mpo}. Read the pair $(i,j)$ as
-    one physical index and apply Lemma~\ref{thm:asym_unblocked_coefficients} to $P$; the weights
-    $\{\mu_{\gamma k}\}_{k=0}^{n_\gamma-1}$ are the diagonal entries of $\chi_{\alpha,\beta,\gamma}$.
+    generates $O_L(M_\alpha)O_L(M_\beta)$ by Lemma~\ref{thm:mpdo_operator_product_mpo}. Apply
+    Lemma~\ref{thm:asym_unblocked_coefficients} to $P$ on the pair alphabet; the weights $\mu_{\gamma
+    k}$ are the diagonal entries of $\chi_{\alpha,\beta,\gamma}$.
 \end{proof}

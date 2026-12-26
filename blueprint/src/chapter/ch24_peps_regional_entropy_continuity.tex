@@ -18,10 +18,6 @@
     form of \cite[Lemma~2.1]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
-    Partial trace contracts trace distance, so the reduced states on $A$ have
-    trace distance at most $\delta$. Since each reduced state has trace one, the
-    subsystem space of dimension $q^{|A|}$ is nontrivial. Applying the
-    Fannes--Audenaert continuity bound on a space of dimension $q^{|A|}$ bounds
-    the entropy difference by
-    $4\sqrt\delta\log(e q^{|A|}) = 4\sqrt\delta\,(1+|A|\log q)$.
+    Partial trace contracts trace distance, so the Fannes--Audenaert bound in dimension $q^{|A|}$ gives
+    $4\sqrt\delta\log(e q^{|A|})=4\sqrt\delta\,(1+|A|\log q)$.
 \end{proof}

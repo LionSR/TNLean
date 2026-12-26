@@ -24,16 +24,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_arc_rectangle_complement,thm:peps_arc_rectangle_injective,thm:peps_regionInjectivityUnionClosure_of_overlap}
-    The complement is the union of a full-height band with $w-L-1\geq L$ columns and an $(L+1)$-column band with
-    $h-K\geq K$ rows, here for $L=2$, $K=3$, $w=5$ and $h=7$:
+    The complement is the union of a full-height band with $w-L-1\geq L$ columns and an $(L+1)$-column band
+    with $h-K\geq K$ rows, both unions of windows; for $L=2$, $K=3$, $w=5$ and $h=7$:
     \begin{tnmath}
         \[ \tn[lattice, periodic=xy]{ : region, orange \on (1,1)..(3,3) \\ : region, blue \on (4,1)..(5,7) \\ : region, green \on (1,4)..(3,7) \\ \sites{5}{7} } \]
     \end{tnmath}
-    Each band is a union of cyclic $L\times K$
-    windows, so each belongs to $\mathcal I$, and union closure places the
-    complement in $\mathcal I$. For blocked-tensor injectivity, discharge union
-    closure by
-    Lemma~\ref{thm:peps_regionInjectivityUnionClosure_of_overlap}.
+    Injectivity passes to unions by Lemma~\ref{thm:peps_regionInjectivityUnionClosure_of_overlap}.
 \end{proof}
 
 \begin{lemma}[Complement of a vertical consecutive-window union]%
@@ -49,10 +45,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_arc_rectangle_complement,thm:peps_arc_rectangle_injective,thm:peps_regionInjectivityUnionClosure_of_overlap}
-    The complement is the union of a full-height band with
-    $w-L\geq L$ columns and an $L$-column band with
-    $h-K-1\geq K$ rows. Both bands are unions of injective windows; for
-    blocked-tensor injectivity, union closure follows from
+    The complement is the union of a full-height band with $w-L\geq L$ columns and an $L$-column band with
+    $h-K-1\geq K$ rows, both unions of windows. Injectivity passes to unions by
     Lemma~\ref{thm:peps_regionInjectivityUnionClosure_of_overlap}.
 \end{proof}
 
@@ -76,12 +70,11 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_positive_window_complements,thm:peps_corner_extension_state_preserves}
-    Corner extension preserves
-    the deformed state, so with the blocked tensor $T$ of $U_j^c$
+    Corner extension preserves the deformed state, so with the blocked tensor $T$ of $U_j^c$
     \begin{tnmath}
         \[ \tn{ C_j & \Phi_{W_j,U_j} & T } = \tn{ C_{j+1} & \Phi_{W_{j+1},U_j} & T }\,. \]
     \end{tnmath}
-    The union $U_j$ is a cyclic $(L+1)\times K$ rectangle, so $T$ is injective and can be removed.
+    As $U_j$ is a cyclic $(L+1)\times K$ rectangle, $T$ is injective.
 \end{proof}
 
 \begin{lemma}[Vertical consecutive staircase windows]%

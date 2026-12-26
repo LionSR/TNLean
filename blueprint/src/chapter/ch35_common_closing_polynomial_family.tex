@@ -54,23 +54,11 @@ representation with internal bond dimensions at most $B$.
         \label{eq:common_closing_matrix_decomposition}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:physical_aeval_fin_middle_family}
-    For each of the $mk+1$ fixed integer nodes, apply the common physical
-    family construction to the corresponding closing matrix. Take the
-    disjoint union of these families. The count adds, whereas each member
-    retains its original matrix product representation.
-
-    Hold $P_L,P_R$ fixed. Linearity in the closing matrix makes every
-    entry of $H_z$ a polynomial in $z$ of degree at most $m$, independently
-    of the number of sites. Every entry of $P(H_z)$ therefore has degree
-    at most $mk$, even though the coefficient matrices need not commute.
-    Lagrange interpolation expresses $P(H_z)$ as a scalar linear
-    combination of its values at the fixed nodes. Absorb these scalar
-    weights into the complementary factors $M_i$. This gives
-    (\ref{eq:common_closing_matrix_decomposition}) with the unchanged
-    middle family.
+    The entries of $P(H_z)$ are polynomials in $z$ of degree at most $mk$, as $H_z$ is linear in the closing matrix, of degree
+    at most $m$. By Lagrange interpolation $P(H_z)$ is a combination of its values at $mk+1$ integer nodes. Take the union of
+    the common physical families there and absorb the weights into the $M_i$.
 \end{proof}
 
 By Lemma~\ref{thm:physical_polynomial_tensor_family}, the same matrices also

@@ -21,12 +21,9 @@
     $a_kb_h=0$ implies $\Omega_{k,h}=0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The normalization $\sum_l a_lb_l=1$ gives a sector $l$, and the neighboring
-    subspin spaces through $l$ are nonempty. Each block
-    $\eta_{k,l}\otimes\eta_{l,h}$ of $\Omega_{k,h}$ is positive. If $a_kb_h=0$, the
-    trace of $\Omega_{k,h}$ is zero, so it vanishes.
+\begin{proof}\leanok
+    By $\sum_l a_lb_l=1$ there is a sector $l$, with nonempty neighboring subspin spaces. The blocks
+    $\eta_{k,l}\otimes\eta_{l,h}$ are positive. If $a_kb_h=0$, then $\tr\Omega_{k,h}=0$.
 \end{proof}
 
 \begin{definition}[The three-site neighboring-state preparation $\mathcal T_1$]
@@ -70,11 +67,9 @@
     controlled maps prepare these densities on their diagonal summands.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    On an active pair $a_kb_h>0$ is the trace of $\Omega_{k,h}$. On an inactive pair,
-    the normalized identity is positive definite with trace one because the space is
-    nonempty. The formulas for the maps are their diagonal summands.
+\begin{proof}\leanok
+    On an active pair $\tr\Omega_{k,h}=a_kb_h>0$; on an inactive one take the normalized identity. The maps
+    are given by their diagonal summands.
 \end{proof}
 
 \begin{lemma}[$\mathcal T_1$ is trace-preserving completely positive]
@@ -88,11 +83,9 @@
     The same holds for their orthogonally controlled direct sum.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Preparation by a positive operator of trace one is trace-preserving and
-    completely positive. The orthogonal control discards coherences between distinct
-    outer-sector pairs and applies the preparations on the diagonal summands.
+\begin{proof}\leanok
+    Preparation of a density matrix is a channel, and the orthogonal control discards coherences between
+    distinct outer-sector pairs.
 \end{proof}
 
 \begin{definition}[The refinement channel $\mathcal T$]
@@ -162,11 +155,9 @@
     The map $\mathcal S_1$ is trace-preserving and completely positive.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Tensoring with a density is trace-preserving and completely positive on each
-    outer-sector pair, and $\mathcal S_1$ is the sum of these maps after the
-    projection of the input onto its diagonal sectors.
+\begin{proof}\leanok
+    After the projection onto the diagonal sectors, $\mathcal S_1$ tensors every outer-sector pair with a
+    density.
 \end{proof}
 
 \begin{definition}[The coarse-graining channel $\mathcal S$]

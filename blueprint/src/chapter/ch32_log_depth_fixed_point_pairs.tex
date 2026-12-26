@@ -207,16 +207,12 @@ nearest-neighbor entangled pairs.
     $\E_{A^{[q]}}(X)\to\E_{P_\infty}(X)$ as $q\to\infty$ for every
     $X\in\MN{D}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:prep_transfer_fixed_point_tensor,thm:blocked_transfer_map}
-    With $P=\E_{P_\infty}$, the projection $X\mapsto\tr(X)\,\sigma$ of
-    Lemma~\ref{thm:prep_transfer_fixed_point_tensor}, the powers of an
-    operator of spectral radius less than one tend to zero, so
-    $(\E_A-P)^q(X)\to0$. Since $\E_A$ is trace preserving and fixes
-    $\sigma$, $\E_A^q=P+(\E_A-P)^q$ for $q\ge1$. Finally
-    $\E_{A^{[q]}}=\E_A^q$ for every tensor by
-    Lemma~\ref{thm:blocked_transfer_map}.
+    Let $P=\E_{P_\infty}$, the map $X\mapsto\tr(X)\,\sigma$ by
+    Lemma~\ref{thm:prep_transfer_fixed_point_tensor}. As $\E_A$ is trace preserving and fixes $\sigma$,
+    $\E_{A^{[q]}}=\E_A^q=P+(\E_A-P)^q$ for $q\ge1$ (Lemma~\ref{thm:blocked_transfer_map}), and the last term
+    tends to zero.
 \end{proof}
 
 \begin{lemma}[Convergence of the blocked transfer map of a normal tensor]
@@ -233,14 +229,11 @@ nearest-neighbor entangled pairs.
     $\E_{A^{[q]}}(X)\to\E_{P_\infty}(X)$ as $q\to\infty$, for every
     $X\in\MN{D}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:prep_blocked_transfer_limit_gap,thm:prep_transfer_fixed_point_tensor}
-    The transfer map of a left-canonical tensor is a channel, and it is
-    irreducible because $A$ is. By the complementary transfer-map gap for
-    primitive maps~\cite[``Complementary transfer-map gap for primitive maps'']{QICLean2026Blueprint},
-    $\E_A$ minus the projection $X\mapsto\tr(X)\,\sigma$ has spectral radius
-    less than one. That projection is $\E_{P_\infty}$ by
-    Lemma~\ref{thm:prep_transfer_fixed_point_tensor}, and
-    Lemma~\ref{thm:prep_blocked_transfer_limit_gap} applies.
+    As $\E_A$ is an irreducible channel with $1$ its only eigenvalue of modulus one, it is primitive, and $\E_A$ minus
+    the projection $X\mapsto\tr(X)\,\sigma$ has spectral
+    radius less than one~\cite[``Complementary transfer-map gap for primitive maps'']{QICLean2026Blueprint}.
+    That projection is $\E_{P_\infty}$ by Lemma~\ref{thm:prep_transfer_fixed_point_tensor}; apply
+    Lemma~\ref{thm:prep_blocked_transfer_limit_gap}.
 \end{proof}

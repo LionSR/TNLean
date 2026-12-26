@@ -17,19 +17,15 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:qutrit_entropy_scaling_orthonormal,thm:qutrit_entropy_scaling_marginal,thm:qutrit_entropy_scaling_normalization}
-    Write $a=1-p$ and $x_i=\langle w_i,Pw_i\rangle$.
-    The explicit marginal gives
-    $\operatorname{Re}\tr(P\rho)=a x_\star+t\sum_{i\ne\star}x_i$.
-    Since the words are distinct computational-basis vectors,
-    $0\le x_i\le1$ and $\sum_i x_i\le\tr P=r$. Hence
+    Put $a=1-p$ and $x_i=\langle w_i,Pw_i\rangle\in[0,1]$. As the $w_i$ are distinct basis vectors,
+    $\sum_ix_i\le\tr P=r$ and
     \begin{align}
         \operatorname{Re}\tr(P\rho)
         =t\sum_i x_i+(a-t)x_\star
         \le t r+a-t.
         \label{eq:qutrit_middle_projection_estimate}
     \end{align}
-    Positivity follows from $\rho=CC^\dagger$, and its trace is the sum
-    of the Schmidt weights, namely one.
+    The marginal is $\rho=CC^\dagger$, with trace the sum of the Schmidt weights.
 \end{proof}
 
 \begin{lemma}[Discarded middle-cut mass]
@@ -59,11 +55,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:qutrit_middle_projection_bound}
-    A maximizing spectral projection has rank $\min(D,3^N)$ and
-    captures $\|\rho\|_{(D)}$. Apply
-    (\ref{eq:qutrit_middle_projection_bound}) and use $t\ge0$.
-    Subtract from one to obtain~(\ref{eq:qutrit_middle_tail_bound}).
-    For $N\ge2$, one has $1/N\le1/2$ and
-    $1/(N2^N)\le1/N\le1-1/N$, so the flag weight is largest.
-    The empty eigenvalue sum is zero, giving the stated $D=0$ value.
+    A spectral projection of rank $\min(D,3^N)$ captures $\|\rho\|_{(D)}$. Apply
+    (\ref{eq:qutrit_middle_projection_bound}). For $N\ge2$ and $p=1/N$ its hypothesis is
+    $1/(N2^N)\le1/N\le1-1/N$.
 \end{proof}

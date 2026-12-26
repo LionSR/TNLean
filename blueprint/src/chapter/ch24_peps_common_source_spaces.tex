@@ -44,11 +44,8 @@
 
 \begin{proof}\leanok
     \uses{def:peps_source_expansion,thm:peps_source_expansion_operations}
-    By induction on $R$ using Lemma~\ref{thm:peps_source_expansion_operations},
-    move the unique source in $S$ matching the first unordered pair of $R$ to
-    the front, apply the swap $U\otimes V\to V\otimes U$ if its endpoint
-    orientation is reversed, and apply the induction hypothesis to the remaining
-    pairs.
+    Induct on $R$ (Lemma~\ref{thm:peps_source_expansion_operations}): move the source of $S$ on the first pair of $R$ to the
+    front, swap $U\otimes V\to V\otimes U$ if its orientation is reversed, and treat the remaining pairs.
 \end{proof}
 
 \begin{definition}[Orthogonal sums of branch spaces]
@@ -151,10 +148,8 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_source_cons_mapL,thm:peps_source_expansion_operations}
-    Induct on the list: apply $f_e$ and $g_e$ at the first slot by
-    Lemma~\ref{thm:peps_source_cons_mapL} and the induction hypothesis to the
-    remaining slots, and compose by
-    Lemma~\ref{thm:peps_source_expansion_operations}.
+    Induct on the list: apply $f_e$ and $g_e$ at the first slot (Lemma~\ref{thm:peps_source_cons_mapL}) and compose with the
+    remaining ones (Lemma~\ref{thm:peps_source_expansion_operations}).
 \end{proof}
 
 \begin{lemma}[Common spaces for normalized source lists]
@@ -208,12 +203,9 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_complete_pair_sources,thm:peps_complete_prepared_party_maps,thm:peps_common_source_lists,thm:peps_party_factorization}
-    Complete the sources of each $F_\xi$ to all unordered pairs in $P$ by
-    Lemmas~\ref{thm:peps_complete_pair_sources}
-    and~\ref{thm:peps_complete_prepared_party_maps}, embed into common
-    halfspaces by Lemma~\ref{thm:peps_common_source_lists}, and factor the
-    resulting source-free composition by party via
-    Lemma~\ref{thm:peps_party_factorization}.
+    Complete the sources of each $F_\xi$ to all unordered pairs in $P$ (Lemmas~\ref{thm:peps_complete_pair_sources},
+    \ref{thm:peps_complete_prepared_party_maps}), embed them into common halfspaces
+    (Lemma~\ref{thm:peps_common_source_lists}), and factor by party (Lemma~\ref{thm:peps_party_factorization}).
 \end{proof}
 
 \begin{lemma}[The source-gate expansion in finite coordinates]

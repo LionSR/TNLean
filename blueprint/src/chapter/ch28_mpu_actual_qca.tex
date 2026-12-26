@@ -48,23 +48,16 @@
     derived from the canonical datum, as in
     \cite[lines~378--427, 563--622 and~2292--2306]{Cirac2017MPU}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The simple-block construction supplies a positive block
-    length $k\le D^2$ and its standard form. Physical adjunction
-    preserves the canonical datum, so the adjoint has a block and a
-    standard form as well. For a finite input $A$ on $\Lambda$, let $B$ on $K$ be its image under the completed forward
-    map, and choose one chain $\Gamma$ buffering both $\Lambda$ and $K$:
+\begin{proof}\leanok
+    The simple-block construction gives standard forms at block lengths $k\le D^2$ for the tensor and its adjoint. Let
+    $B$ be the image of a finite input $A$, in a chain buffering both:
     \begin{tnmath}
         \[ \tn{ | & \cdots & B : wide=4 & & & & \cdots & | }
             = \tn[trace]{ U & \cdots & U & U & U & U & \cdots & U \\ | & \cdots & | & A : wide=2 & & | & \cdots & | \\ U^\sharp & \cdots & U^\sharp & U^\sharp & U^\sharp & U^\sharp & \cdots & U^\sharp } \]
     \end{tnmath}
-    By Lemma~\ref{lem:mpu_actual_finite_adjoint_inverse} the conjugation with the adjoint takes this back to $A$ on
-    $\Gamma$, and the inclusion of finite regions is faithful, so the two forward maps are inverse to each other on finite
-    observables. Density extends this to the completion. The
-    resulting star-automorphism is covariant and propagates within $4k$ sites. Finally $k\le D^2\le D^4$ for $D>0$
-    gives the stated neighbourhood, and the finite-chain formula
-    holds on every fully buffered interval.
+    Conjugation with the adjoint returns $A$ (Lemma~\ref{lem:mpu_actual_finite_adjoint_inverse}), so the two forward maps
+    are inverse on finite observables and, by density, everywhere. The automorphism propagates within
+    $4k\le4D^2\le4D^4$ sites.
 \end{proof}
 
 \begin{theorem}[The actual QCA of a matrix product unitary]
@@ -97,13 +90,9 @@
     \cite[lines~2292--2306]{Cirac2017MPU}. The proof is outlined in
     \cite{gap:mpu_qca_complete_block_heisenberg_scope}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_actual_qca_canonical,thm:mpu_reduced_cfii_representative}
-    The reduced canonical representative has bond dimension
-    $0<D_{\mathrm{red}}\le D$ and the same periodic
-    operator at every positive length. Finite conjugation depends only on this operator, so
-    Lemma~\ref{lem:mpu_actual_qca_canonical} for the representative gives the finite-chain formula of $U$, and
-    $4D_{\mathrm{red}}^4\le4D^4$ gives the neighbourhood. For two standard forms, compare the
-    finite conjugations on a common buffer.
+    The reduced representative has bond dimension $0<D_{\mathrm{red}}\le D$ and the same periodic operators, which
+    determine finite conjugation. Apply Lemma~\ref{lem:mpu_actual_qca_canonical} to it, and compare two standard forms
+    on a common buffer.
 \end{proof}

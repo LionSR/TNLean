@@ -26,9 +26,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    By the ordered-cycle formula the dimension is a weighted-cycle sum. It is eventually constant, so
-    by Lemma~\cite[``Eventually constant weighted cycle sums'']{QICLean2026Blueprint}
-    it is the loop number at every positive length.
+    The ordered-cycle formula gives a weighted-cycle sum. If eventually constant, it is always the loop
+    number~\cite[``Eventually constant weighted cycle sums'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{tntensors}
@@ -128,9 +127,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The columns of $Y_a$ and the rows of $X_a$ each span $\C^{r_a}$, so their outer products, which are the
-    letters of $\widetilde C_a$ in the loop sector, span $M_{r_a}(\C)$. A unitary change of physical coordinates
-    preserves this span. One-site injectivity implies normality.
+    The columns of $Y_a$ and the rows of $X_a$ span $\C^{r_a}$, so their outer products, the letters of $\widetilde C_a$, span
+    $M_{r_a}(\C)$, also after a physical unitary.
 \end{proof}
 
 \begin{lemma}[Transfer fixed point of a normalized Beigi loop tensor]
@@ -162,17 +160,14 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The Kraus sum runs over the loop-sector coordinates:
+    Summed over the loop-sector coordinates,
     \begin{tnmath}
         \[ \mathcal E_a(Z) = \tn{ \widetilde C_a & Z) \\ \bar{\widetilde C}_a & }
             = \tn{ Y_a & ) & ( & X_a & Z) \\ \bar Y_a & & & \bar X_a & }
             = \tr(X_a^*X_aZ)\;Y_aY_a^* \]
     \end{tnmath}
-     Cyclicity of the trace and $\Phi_a=X_aY_a$ give
-    $\tr(X_a^*X_aY_aY_a^*)=\tr(\Phi_a^*\Phi_a)=\nu_a^2$. Scaling every
-    letter by $\nu_a^{-1}$ scales the transfer map by $\nu_a^{-2}$, which
-    makes it idempotent. A unitary change of physical coordinates leaves the
-    transfer map invariant, and the nonzero scalar preserves injectivity.
+    where $\tr(X_a^*X_aY_aY_a^*)=\tr(\Phi_a^*\Phi_a)=\nu_a^2$ as $\Phi_a=X_aY_a$. Scaling by $\nu_a^{-1}$ makes the map idempotent
+    and preserves injectivity; a physical unitary leaves the map invariant.
 \end{proof}
 
 \begin{lemma}[Periodic vector of a positive Beigi loop]
@@ -195,21 +190,17 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $D_a^{\mathrm L}$ be the left-factor dimension of sector~$a$. On a sector configuration
-    $((r_n,l_n))_{n=0}^{N-1}$, read cyclically,
+    On a sector configuration $((r_n,l_n))_{n=0}^{N-1}$, read cyclically,
     \begin{tnmath}
         \[ \tn[trace, up={l_0,r_0,l_1,r_1,l_{N-1},r_{N-1}}]{ \lrcorner & \llcorner & \Phi_a & \lrcorner & \llcorner & \Phi_a & \cdots & \lrcorner & \llcorner & \Phi_a }
             = \prod_{n=0}^{N-1}\varphi_a(r_n,l_{n+1}). \]
     \end{tnmath}
-
-    For the minimal tensor, $\Phi_a=X_aY_a$ gives
+    For $\Phi_a=X_aY_a$
     \begin{tnmath}
         \[ \tn{ C_a } = \tn[up={l,r}]{ \lrcorner & \llcorner & X_a & Y_a }, \qquad
             \tn{ \widetilde C_a } = \tn[up={l,r}]{ Y_a & \lrcorner & \llcorner & X_a } \]
     \end{tnmath}
-    On a ring with at least one site the two differ only by where the ring begins, so their periodic vectors are
-    equal. The physical tensors carry in addition the one-site unitary on the physical leg, which acts on every
-    site of the periodic vector.
+    differ on a ring only by where it begins, so their periodic vectors are equal. The physical unitary acts on every site.
 \end{proof}
 
 \begin{lemma}[Spatial conjugation of complementary interaction products]
@@ -243,9 +234,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Under the Euclidean identification $E$ the terms become orthogonal projections $h_n^{\mathrm{E}}$, which
-    commute because $A$ has Beigi sector data. For commuting orthogonal projections, $\prod_n(\Id-P_n)$ is the
-    projection onto $\bigcap_n\ker P_n$. Hence
+    Under the Euclidean identification $E$ the terms are orthogonal projections, commuting by the sector data, so
     \begin{align}
         E^{-1}Q_NE
          & =
@@ -255,9 +244,8 @@
         \bigcap_{n=0}^{N-1}\ker h_n^{\mathrm{E}}
          & =
         \ker\!\left(\sum_{n=0}^{N-1}h_n^{\mathrm{E}}\right) =
-        \ker H_N^{\mathrm{E}}, \notag
+        \ker H_N^{\mathrm{E}}. \notag
     \end{align}
-    and $Q_Nv=v$ gives $v\in\ker H_N$.
 \end{proof}
 
 \begin{lemma}[A positive Beigi loop gives a parent ground state]
@@ -273,18 +261,14 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    In sector coordinates the product $\widetilde Q_N$ of the complementary two-site interactions is block
-    diagonal over cyclic sector sequences, and the cyclic product $\Phi_a^{(N)}$ of the $\varphi_a$ lies in the
-    block $(a,\ldots,a)$. There
-    each edge projector meets the vector $\varphi_a\in\ran P_{a,a}$ of its own bond:
+    In sector coordinates the product $\widetilde Q_N$ of the complementary interactions acts on the cyclic product $\Phi_a^{(N)}$ of
+    $\varphi_a\in\ran P_{a,a}$ by
     \begin{tnmath}
         \[ \tn{ P_{a,a} & & P_{a,a} & & \cdots & P_{a,a} & \\ \varphi_a & & \varphi_a & & \cdots & \varphi_a & }
             = \tn{ \varphi_a & & \varphi_a & & \cdots & \varphi_a & } \]
     \end{tnmath}
-    Thus $\widetilde Q_N\Phi_a^{(N)}=\Phi_a^{(N)}$. With the one-site spatial unitary $U$, the physical loop state
-    $\Psi_a^{(N)}=U^{\otimes N}\Phi_a^{(N)}$ satisfies
-    $Q_N\Psi_a^{(N)}=U^{\otimes N}\widetilde Q_N\Phi_a^{(N)}=\Psi_a^{(N)}$, and
-    Lemma~\ref{thm:beigi_complement_product_fixed_vector} gives $\Psi_a^{(N)}\in\ker H_N$.
+    So $Q_N$ fixes $\Psi_a^{(N)}=U^{\otimes N}\Phi_a^{(N)}$, with the one-site unitary $U$. Apply
+    Lemma~\ref{thm:beigi_complement_product_fixed_vector}.
 \end{proof}
 
 \begin{lemma}[Positive Beigi loops span the parent ground space]
@@ -311,15 +295,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $\Phi_a^{(N)}$ be the cyclic product in sector coordinates, so that
-    $\Psi_a^{(N)}=U^{\otimes N}\Phi_a^{(N)}$ with the one-site spatial unitary $U$. For an index $q$ with
-    $\varphi_a(q)\ne0$, $\Phi_a^{(N)}(q,\ldots,q)=\varphi_a(q)^N\ne0$, so $\Psi_a^{(N)}\ne0$. For $a\ne b$ the
-    states $\Phi_a^{(N)}$ and $\Phi_b^{(N)}$ live on different sectors, so they are orthogonal, and $U^{\otimes N}$
-    preserves this. Thus the loop states are linearly independent. By
-    Lemma~\ref{thm:beigi_loop_product_state_ground_state} and
-    Lemma~\ref{cor:beigi_parent_ground_space_loop_number}, their span is
-    contained in $\ker H_N$ and has dimension equal to the number of positive
-    loops, which equals $\dim\ker H_N$, so the inclusion is an equality.
+    For some $q$ we have $\Phi_a^{(N)}(q,\ldots,q)=\varphi_a(q)^N\ne0$, so $\Psi_a^{(N)}=U^{\otimes N}\Phi_a^{(N)}\ne0$. For $a\ne b$ the
+    $\Phi_a^{(N)}$ live on different sectors, so the $\Psi_a^{(N)}$ are orthogonal. By
+    Lemmas~\ref{thm:beigi_loop_product_state_ground_state} and~\ref{cor:beigi_parent_ground_space_loop_number} their span lies in
+    $\ker H_N$ and has the same dimension.
 \end{proof}
 
 \begin{lemma}[All-chain nearest-neighbor commuting parent-Hamiltonian ground spaces imply a renormalization fixed point]
@@ -343,23 +322,17 @@
     copies and general weights.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The commuting interaction determines Beigi's finite sector graph. Its
-    positive loops span the parent ground space, and the normalized minimal
-    loop tensors $L_j$ are normal renormalization fixed points. For the normal
-    representative $B$,
+\begin{proof}\leanok
+    The positive loops of Beigi's sector graph span the parent ground space, and their normalized minimal tensors $L_j$ are normal
+    fixed points. So
     \begin{align}
         \forall^\infty N,\quad
         V^{(N)}(B)
          & \in
         \spn\{V^{(N)}(L_j):j=1,\ldots,g\}. \notag
     \end{align}
-    Normal-tensor orthogonality applied to this eventual-span relation first
-    identifies the bond dimensions and then gives an index $j$, an invertible
-    matrix $X$, and a scalar $\zeta$ with $|\zeta|=1$ such that
-    $L_j^i = \zeta X B^i X^{-1}$.
-    Transfer idempotence is preserved by these transformations.
+    Normal-tensor orthogonality gives equal bond dimensions and $L_j^i=\zeta X B^i X^{-1}$ for some $j$, invertible $X$ and $|\zeta|=1$, which
+    preserves idempotence.
 \end{proof}
 
 \begin{lemma}[Common physical unitaries preserve mixed transfer maps]
@@ -422,13 +395,9 @@
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    In sector coordinates, every physical letter of $L_a$ is supported in
-    sector $a$ and every physical letter of $L_b$ in sector
-    $b$, so $L_a^i Z (L_b^i)^\dagger=0$ for every physical index $i$ and every rectangular matrix $Z$.
-    By Lemma~\ref{lem:mixed_transfer_common_physical_unitary}, the common
-    one-site physical unitary does not change the mixed transfer map.
+\begin{proof}\leanok
+    In sector coordinates the letters of $L_a$ and $L_b$ live in different sectors, so $L_a^i Z (L_b^i)^\dagger=0$. For the common physical
+    unitary see Lemma~\ref{lem:mixed_transfer_common_physical_unitary}.
 \end{proof}
 
 \begin{lemma}[Multi-sector NNCPH ground spaces imply a fixed point for the basis direct sum]
@@ -453,19 +422,11 @@
     representatives, $B$ is then a renormalization fixed point.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Beigi's positive-loop product states span each parent ground space.
-    Consequently every normal basis tensor $A_j$ agrees, up to a unit-modulus
-    scalar and an invertible virtual change of basis, with a normalized
-    minimal loop tensor $L_{\ell(j)}$. Distinctness of the BNT basis makes
-    $j\mapsto\ell(j)$ injective. Thus there are $\zeta_j\ne 0$ and invertible
-    $X_j$ with $L_{\ell(j)}^i = \zeta_j X_j A_j^i X_j^{-1}$.
-    Each $L_{\ell(j)}$ has an idempotent transfer map. If $j\ne k$, then
-    $L_{\ell(j)}$ and $L_{\ell(k)}$ have disjoint sector support, so their
-    mixed transfer map vanishes, and by Lemma~\ref{lem:mixed_transfer_gauge_phase_zero}
-    $\mathcal E_{A_j,A_k}=0$. Hence $\mathcal E_{A_j,A_k}$ is idempotent for all $j,k$, which is the blockwise
-    form of $\mathcal E_B\circ\mathcal E_B=\mathcal E_B$.
+\begin{proof}\leanok
+    As the positive-loop states span the parent ground spaces, $L_{\ell(j)}^i = \zeta_j X_j A_j^i X_j^{-1}$ with $|\zeta_j|=1$ for
+    normalized minimal loop tensors $L_{\ell(j)}$, and $\ell$ is injective as the $A_j$ are distinct. The $L_{\ell(j)}$, hence the $A_j$, have
+    idempotent transfer maps, and for $j\ne k$ the sectors are disjoint, so $\mathcal E_{A_j,A_k}=0$
+    (Lemma~\ref{lem:mixed_transfer_gauge_phase_zero}). This is $\mathcal E_B\circ\mathcal E_B=\mathcal E_B$ blockwise.
 \end{proof}
 
 \begin{lemma}[Local spaces of a presented tensor]
@@ -482,14 +443,10 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ph_canonical_representative_local_spaces,thm:cpsv_representative_sector_decomposition,thm:cpsv_normal_mpv_phase_gauge,thm:block_sum_local_ground_space}
-    By Lemma~\ref{thm:ph_canonical_representative_local_spaces}, $G_L(A)$ is the
-    sum of the spaces $G_L(C_k)$ of the representatives $C_k$ of the canonical
-    form. Two bases of normal tensors of the same tensor correspond to each
-    other bijectively up to a nonzero scalar and a virtual change of basis,
-    neither of which changes $G_L$. Hence the sum equals $\sum_jG_L(A_j)$.
+    By Lemma~\ref{thm:ph_canonical_representative_local_spaces} $G_L(A)=\sum_kG_L(C_k)$ for the canonical representatives $C_k$, which are the
+    $A_j$ up to order, nonzero scalars and gauge.
 \end{proof}
 
 \begin{theorem}[Fixed points and commuting parent Hamiltonians]
@@ -510,15 +467,9 @@
     \cite{gap:cpsv16_nncph_ground_state_scope}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ground_space_basis_direct_sum,lem:bnt_presentation_left_canonical_gauge,thm:rfp_multiplicity_one_bnt_has_nncph_ground_spaces,thm:nncph_implies_rfp_basis_direct_sum}
-    The parent interactions of $A$ depend only on $G_2(A)$, which is
-    $G_2(\bigoplus_jA_j)$ by Lemma~\ref{lem:ground_space_basis_direct_sum}. Both
-    conditions are therefore statements about $\bigoplus_jA_j$. Neither changes
-    when each $A_j$ is brought into left-canonical gauge
-    (Lemma~\ref{lem:bnt_presentation_left_canonical_gauge}). For left-canonical
-    basis tensors, one implication is
-    Lemma~\ref{thm:rfp_multiplicity_one_bnt_has_nncph_ground_spaces} and the
-    other is Lemma~\ref{thm:nncph_implies_rfp_basis_direct_sum}.
+    The parent interactions depend only on $G_2(A)$, so by Lemma~\ref{lem:ground_space_basis_direct_sum} both conditions concern
+    $\bigoplus_jA_j$. Take the $A_j$ in left-canonical gauge (Lemma~\ref{lem:bnt_presentation_left_canonical_gauge}) and apply
+    Lemmas~\ref{thm:rfp_multiplicity_one_bnt_has_nncph_ground_spaces} and~\ref{thm:nncph_implies_rfp_basis_direct_sum}.
 \end{proof}

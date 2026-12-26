@@ -276,12 +276,9 @@ In pictures the output index of a tensor is the upper leg.
 
 \begin{proof}\leanok
     \uses{thm:mpug_physical_adjoint_inverse,lem:mpdo_three_first_site_contraction_coefficients}
-    For a doubled physical configuration $\rho$, decoding each site as a pair of
-    ket and bra indices $(\sigma_n,\tau_n)$ identifies the corresponding matrix
-    product vector coefficient with the $(\sigma,\tau)$ matrix entry of the
-    periodic operator. Equality
-    (\ref{eq:mpug_physical_adjoint_inverse}) therefore gives equality of every
-    coefficient in (\ref{eq:mpug_physical_adjoint_inverse_mpv}).
+    The coefficient at the ket and bra indices $(\sigma_n,\tau_n)$ is the $(\sigma,\tau)$ entry of the
+    periodic operator, so (\ref{eq:mpug_physical_adjoint_inverse}) gives
+    (\ref{eq:mpug_physical_adjoint_inverse_mpv}).
 \end{proof}
 
 \begin{definition}[Exchange of product bond factors]
@@ -366,16 +363,9 @@ normalized flattening of every $\mathcal U_g$ is left-canonical.
         thm:mps_rectangular_reduction_identities, thm:ft_single,
         lem:left_canonical_irreducible_same_phase_unitary_gauge,
         thm:mpu_physical_adjoint_normalized_flattening}
-    Applying the equality-case reduction theorem first to
-    $\mathcal U_g^\dagger$ and $\mathcal U_{g^{-1}}$, and then with $g$ and
-    $g^{-1}$ exchanged, gives $D_{g^{-1}}\leq D_g$ and $D_g\leq D_{g^{-1}}$,
-    which proves (\ref{eq:mpug_dagger_inverse_bond_dimension}). Since their
-    positive-length matrix product vectors agree and this bond-dimension
-    identification matches their length-zero values as well, the single-block
-    Fundamental Theorem produces an invertible gauge. Because both normalized
-    flattenings are left-canonical and injectivity implies irreducibility, the
-    canonical-form unitary-gauge theorem refines this gauge to a unitary one,
-    whose reversed orientation gives (\ref{eq:mpug_dagger_inverse_gauge}).
+    The equality-case reduction theorem gives $D_{g^{-1}}\leq D_g\leq D_{g^{-1}}$. So the
+    matrix product vectors agree at every length, and the single-block Fundamental Theorem gives a gauge,
+    unitary by the canonical-form theorem, as the flattenings are left-canonical and irreducible.
 \end{proof}
 
 For a complex matrix $A$, write
@@ -416,20 +406,13 @@ not the Hermitian adjoint $A^\dagger=(A^*)^{\mathsf T}$.
 \begin{proof}\leanok
     \uses{thm:mpug_dagger_inverse_gauge, thm:mpu_physical_adjoint_identities,
         lem:gauge_unique_up_to_scalar}
-    Applying physical adjunction to (\ref{eq:mpug_dagger_inverse_gauge}) for
-    $g^{-1}$, and using its involutivity and unitarity, produces a second gauge
-    $T_{g^{-1}}^*$ from $\mathcal U_{g^{-1}}$ to $\mathcal U_g^\dagger$. By
-    injective gauge uniqueness, $T_{g^{-1}}^*$ is a nonzero scalar multiple of
-    $T_g^\dagger$, and left-multiplication by $T_g$ yields
-    (\ref{eq:mpug_dagger_inverse_scalar}) with the displayed orientation.
+    The physical adjoint of (\ref{eq:mpug_dagger_inverse_gauge}) for $g^{-1}$ gives a second gauge
+    $T_{g^{-1}}^*$ from $\mathcal U_{g^{-1}}$ to $\mathcal U_g^\dagger$, a nonzero multiple of
+    $T_g^\dagger$ by injective gauge uniqueness; this is (\ref{eq:mpug_dagger_inverse_scalar}).
     Lemmas~\cite[``Scalar phase from a unitary relation'']{QICLean2026Blueprint}
-    and~\cite[``Reciprocal scalars in the paired relations'']{QICLean2026Blueprint} then give the
-    unit-modulus and inverse-pair identities. When $g^{-1}=g$, rewriting the
-    chosen gauge along this equality gives $T_g$ in the current bond
-    coordinates, so substituting into (\ref{eq:mpug_dagger_inverse_scalar})
-    gives $T_gT_g^*=\sigma_g\mathbf 1$ and
-    Lemma~\cite[``Sign dichotomy in the self relation'']{QICLean2026Blueprint} forces
-    $\sigma_g\in\{1,-1\}$.
+    and~\cite[``Reciprocal scalars in the paired relations'']{QICLean2026Blueprint} give
+    $|\sigma_g|=1$ and $\sigma_g\sigma_{g^{-1}}=1$. For $g^{-1}=g$ use
+    Lemma~\cite[``Sign dichotomy in the self relation'']{QICLean2026Blueprint}.
 \end{proof}
 
 The first-cut factorization in
@@ -793,14 +776,11 @@ via their one-sided inverses, with inverse comparison matrix $J$.
     \uses{thm:mpug_inverse_cut_factorization, thm:mpug_inverse_cut_left_inverse,
         thm:mpug_inverse_cut_right_inverse, thm:mpu_source_factorizations,
         thm:mpu_source_factor_normalizations, thm:mpu_source_factor_right_inverses}
-    The two first-cut factorizations give $XY=\widetilde X\widetilde Y$, with the
-    one-sided inverses $\widetilde L\widetilde X=I_r$,
+    The first-cut factorizations give $XY=\widetilde X\widetilde Y$, with $\widetilde L\widetilde X=I_r$,
     $LX=I_\ell$, $YR=I_\ell$, and $\widetilde Y\widetilde Z=I_r$.
     Lemma~\cite[``Comparison of factorizations from one-sided inverses'']{QICLean2026Blueprint},
-    first with $\widetilde L,R$ and then in the reverse direction with
-    $L,\widetilde Z$, gives the factor relations, and
-    $KJ=KY\widetilde Z=\widetilde Y\widetilde Z=I_r$,
-    $JK=J\widetilde YR=YR=I_\ell$.
+    with $\widetilde L,R$ and in the reverse direction with $L,\widetilde Z$, gives the factor relations, and
+    $KJ=KY\widetilde Z=\widetilde Y\widetilde Z=I_r$, $JK=J\widetilde YR=YR=I_\ell$.
 \end{proof}
 \begin{lemma}[The second source factor from the adjoint comparison]
     \label{thm:mpug_inverse_cut_adjoint_comparison}
@@ -894,15 +874,12 @@ via their one-sided inverses, with inverse comparison matrix $J$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lemuisometry, ThmFund1, thm:mpug_inverse_cut_gate_identity}
-    Canonical form gives $d,D>0$, and Lemma~\ref{lemuisometry} gives
-    $d^2\leq r\ell$, so both rank spaces are nonempty. By
+    By Lemma~\ref{lemuisometry}, $r\ell\geq d^2>0$, and by
     Lemma~\cite[``Scalar phase from a unitary relation'']{QICLean2026Blueprint},
-    $\sigma\overline\sigma=1$. Theorem~\ref{ThmFund1} gives unitary
-    source gates $u,v$, constructed with the recorded $\rho$, and
-    Lemma~\ref{thm:mpug_inverse_cut_gate_identity} gives
-    $u=\sigma Hv^\dagger$ with $H=K^\dagger\otimes K$. So $H$ is unitary, and
-    Lemma~\cite[``Unitarity from an adjoint Kronecker product'']{QICLean2026Blueprint}
-    implies that $K$ is unitary.
+    $\sigma\overline\sigma=1$. With the unitary source gates $u,v$ of Theorem~\ref{ThmFund1} for $\rho$,
+    Lemma~\ref{thm:mpug_inverse_cut_gate_identity} gives $u=\sigma Hv^\dagger$ with $H=K^\dagger\otimes K$. So
+    $H$ is unitary, and $K$ by
+    Lemma~\cite[``Unitarity from an adjoint Kronecker product'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Adjoint inverse and weighted normalization]
@@ -1036,13 +1013,9 @@ unitary gates satisfying the factor and phase identities.
 \end{definition}
 \begin{proof}\leanok
     \uses{def:mpug_inverse_cut_rank_equiv,def:mpug_inverse_cut_factors,def:mpu_weighted_source_factors,thm:mpug_inverse_cut_factorization,thm:mpug_inverse_cut_unitary_consequences,thm:mpug_inverse_cut_right_inverse}
-    The second factors and their identities are unchanged. With
-    $W=I_d\otimes\rho$, the candidates satisfy
-    $XY=M_1(\mathcal U)$, $X^\dagger WX=I_\ell$, and $YY^\dagger=I_\ell$;
-    the last holds because the right inverse $B^\dagger X_2$ of $Y$, with
-    $B=T^{\mathsf T}\otimes I_d$,
-    is $Y^\dagger$. Since $P_e$ is a permutation matrix, these identities pass to
-    $\widehat X_1$, $\widehat Y_1$ and $\widehat Z_1$.
+    With $W=I_d\otimes\rho$, $XY=M_1(\mathcal U)$, $X^\dagger WX=I_\ell$, and $YY^\dagger=I_\ell$, because the
+    right inverse $B^\dagger X_2$ of $Y$, with $B=T^{\mathsf T}\otimes I_d$, is $Y^\dagger$. The permutation
+    matrix $P_e$ preserves these identities; the second factors are unchanged.
 \end{proof}
 
 \begin{lemma}[Unitary change of basis for the first source factors]
@@ -1341,14 +1314,10 @@ unitary gates satisfying the factor and phase identities.
     \uses{thm:mpug_inverse_new_u_transport, thm:mpug_inverse_new_v_transport,
         thm:mpug_inverse_cut_comparison_unitary, thm:mpug_inverse_cut_unitary_consequences,
         ThmFund1, thm:mpug_inverse_cut_gate_identity}
-    For the old source gates $u,v$ at the recorded weight $\rho$, the
-    comparison results give $J=K^\dagger$ and $K^\dagger K=I_\ell$, so
-    $u_{\mathrm{new}}=(I_\ell\otimes K^\dagger)u$ and
-    $v_{\mathrm{new}}=v(K\otimes I_\ell)$.
-    By Theorem~\ref{ThmFund1}, $u,v$ are unitary, and with
-    Lemma~\cite[``Kronecker product of unitary maps'']{QICLean2026Blueprint} so are the two
-    compositions. Lemma~\ref{thm:mpug_inverse_cut_gate_identity} and
-    $K^\dagger K=I_\ell$ give
+    For the old source gates $u,v$ at the weight $\rho$, $J=K^\dagger$ and $K^\dagger K=I_\ell$, so
+    $u_{\mathrm{new}}=(I_\ell\otimes K^\dagger)u$ and $v_{\mathrm{new}}=v(K\otimes I_\ell)$, unitary by
+    Theorem~\ref{ThmFund1} and Lemma~\cite[``Kronecker product of unitary maps'']{QICLean2026Blueprint}.
+    By Lemma~\ref{thm:mpug_inverse_cut_gate_identity},
     \begin{tnmath}
         \[ \tn{ u_{\mathrm{new}} & } = \tn{ | & K^\dagger \\ \gateu & }
             = \sigma\, \tn{ | & K^\dagger \\ K^\dagger & K \\ \gatevdag & }
@@ -1424,19 +1393,13 @@ unitary gates satisfying the factor and phase identities.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_involutive_adjoint_gauge,thm:mpug_dagger_inverse_scalar,thm:mpug_inverse_source_y_physical,thm:mpug_inverse_source_y_rank,thm:mpug_inverse_source_x_physical,ThmFund1,thm:mpu_physical_adjoint_source_ranks,def:mpug_adjoint_canonical_boundaries}
-    The representation gives simplicity of $\mathcal U_g$, and
-    Lemmas~\ref{thm:mpug_involutive_adjoint_gauge}
-    and~\ref{thm:mpug_dagger_inverse_scalar} give
+    By Lemmas~\ref{thm:mpug_involutive_adjoint_gauge} and~\ref{thm:mpug_dagger_inverse_scalar},
     $(\mathcal U_g^\dagger)^{ij}=T_g^\dagger\mathcal U_g^{ij}T_g$ and
-    $T_g\overline{T_g}=\sigma_gI_{D_g}$. By
-    Theorem~\ref{ThmFund1}, $r\ell=d^2$. The adjoint carries the
-    canonical boundaries of Definition~\ref{def:mpug_adjoint_canonical_boundaries},
-    and Lemma~\ref{thm:mpu_physical_adjoint_source_ranks} exchanges the
-    two source-cut ranks, so $\mathcal U_g^\dagger$ is simple by
-    Theorem~\ref{ThmFund1}. The three pairs are then
+    $T_g\overline{T_g}=\sigma_gI_{D_g}$, and $r\ell=d^2$ by Theorem~\ref{ThmFund1}. The adjoint has the
+    boundaries of Definition~\ref{def:mpug_adjoint_canonical_boundaries} and exchanged ranks
+    (Lemma~\ref{thm:mpu_physical_adjoint_source_ranks}), so it is simple by that theorem. Apply
     Lemmas~\ref{thm:mpug_inverse_source_y_physical},
-    \ref{thm:mpug_inverse_source_y_rank},
-    and~\ref{thm:mpug_inverse_source_x_physical} at $\mathcal U_g,T_g$.
+    \ref{thm:mpug_inverse_source_y_rank}, and~\ref{thm:mpug_inverse_source_x_physical}.
 \end{proof}
 
 \begin{lemma}[The adjoint gauge along a word]
@@ -1537,11 +1500,9 @@ unitary gates satisfying the factor and phase identities.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_inverse_word_gauge,thm:mpug_inverse_endpoint_recovery,def:mpug_inverse_word_endpoints,def:mpug_inverse_cut_factors,def:mpug_inverse_cut_gauges,def:mpdo_physical_adjoint,def:mpo_eval_word}
-    Physical adjunction conjugates each letter and exchanges its two
-    physical indices, so Lemma~\ref{thm:mpug_inverse_word_gauge} gives
-    $\overline{\mathcal U[q,p]}=(\mathcal U^\dagger)[p,q]
-        =T^\dagger\mathcal U[p,q]T$, and the phase relation
-    gives $\overline T=\sigma T^\dagger$. With
+    By Lemma~\ref{thm:mpug_inverse_word_gauge},
+    $\overline{\mathcal U[q,p]}=(\mathcal U^\dagger)[p,q]=T^\dagger\mathcal U[p,q]T$, and
+    $\overline T=\sigma T^\dagger$. With
     $Y_2=X^\dagger(I_d\otimes\overline T)$ (Lemma~\ref{thm:mpug_inverse_endpoint_recovery})
     and $Y=X_2^\dagger(T^{\mathsf T}\otimes I_d)$,
     \begin{tnmath}
@@ -1549,11 +1510,10 @@ unitary gates satisfying the factor and phase identities.
             A_N &= \tn{ Y_2 & \mathcal U & \cdots & \mathcal U & Y }
             = \tn{ X^\dagger & \overline T & \mathcal U & \cdots & \mathcal U & T & X_2^\dagger } \\
             &= \sigma\, \tn{ X^\dagger & \mathcal U^\dagger & \cdots & \mathcal U^\dagger & X_2^\dagger }
-            = \sigma B_N^\dagger.
+            = \sigma B_N^\dagger,
         \end{align*}
     \end{tnmath}
-    The adjoint of $B_N$ has every tensor conjugated and its upper and lower legs
-    exchanged, with the spatial order unchanged.
+    as the adjoint conjugates each tensor and exchanges its legs in the same spatial order.
 \end{proof}
 \begin{definition}[Common positive physical blocking]
     \label{def:mpug_common_blocking}
@@ -1600,13 +1560,10 @@ unitary gates satisfying the factor and phase identities.
 
 \begin{proof}\leanok
     \uses{thm:mpug_positive_mpu_blocking,thm:mpdo_blocking_doubled_index,thm:mpu_bounded_simple_blocking,thm:mpdo_closed_chain_physical_blocking,thm:mpdo_blocking_product}
-    Physical blocking preserves nonempty-chain unitarity, injectivity, and
-    simplicity. By (\ref{eq:mpug_blocked_operator}), the blocked periodic operator is
-    the original operator at the positive length $NL$ up to a simultaneous
-    reindexing, which preserves identities and products, so
-    (\ref{eq:mpug_rep_identity}) and (\ref{eq:mpug_rep_multiplication}) give
-    (\ref{eq:mpug_blocked_identity}) and
-    (\ref{eq:mpug_blocked_multiplication}). Expanding one blocked letter gives
+    Physical blocking preserves unitarity, injectivity and simplicity, and by
+    (\ref{eq:mpug_blocked_operator}) the laws (\ref{eq:mpug_rep_identity}) and
+    (\ref{eq:mpug_rep_multiplication}) at length $NL$ are (\ref{eq:mpug_blocked_identity}) and
+    (\ref{eq:mpug_blocked_multiplication}). Expand one blocked letter for
     (\ref{eq:mpug_block_product_tensor}).
 \end{proof}
 
@@ -1653,12 +1610,8 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
 
 \begin{proof}\leanok
     \uses{thm:mpug_positive_mpu_blocking,thm:mpug_positive_mpu_to_mpu,thm:mpu_common_pow_four_simple_blocking,thm:mpu_all_later_simple_blockings,thm:mpdo_blocking_doubled_index,thm:mpdo_closed_chain_physical_blocking,thm:mpug_common_blocking_representation}
-    Positivity of the bond dimensions gives $L_*>0$. For each $g$, the
-    block of length $D_g^4\leq L_*$ is simple, and simplicity holds at every later
-    blocking, hence at $L_*$. Nonempty-chain unitarity and
-    injectivity are preserved by physical blocking, and reindexing the closed chain
-    at length $NL_*$ carries over the identity and multiplication laws. For every
-    further positive blocking apply
+    The block of length $D_g^4\leq L_*$ is simple, as is every later one, and blocking preserves unitarity,
+    injectivity and both laws. For further blocks apply
     Lemma~\ref{thm:mpug_common_blocking_representation}.
 \end{proof}
 
@@ -1728,13 +1681,11 @@ written above it.
     selected reductions.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpug_product_tensor_operator,thm:mps_equality_reduction_exists}
     By (\ref{eq:mpug_product_tensor_positive_chain}), $B_{g,h}$ and $A_{g,h}$
     have the same positive-length matrix product vectors, and $A_{g,h}$ is
-    injective with $D_{gh}>0$.  Lemma~\ref{thm:mps_equality_reduction_exists}
-    gives a reduction for each pair; choose one for every pair.
+    injective with $D_{gh}>0$. Apply Lemma~\ref{thm:mps_equality_reduction_exists} to each pair.
 \end{proof}
 
 \begin{lemma}[Exterior buffers from the nilpotency lengths]
@@ -1821,21 +1772,12 @@ written above it.
     \cite{gap:mgsc18_nilpotency_length_one_terminology}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpug_pair_reductions_exterior,thm:mps_reduction_blocking,thm:mpdo_blocking_doubled_index,thm:mpdo_blocking_product,thm:mpug_common_blocking_representation,thm:mpug_pair_reductions_exist}
-    By Lemma~\ref{lem:mpug_pair_reductions_exterior}, $N_0(g,h)-1$ is an
-    exterior buffer length for the pair $(g,h)$, and $N_0(g,h)-1\leq L$.
-    Lemma~\ref{thm:mps_reduction_blocking} with $k=1$ makes $1$ an
-    exterior buffer length for $(V_{g,h},W_{g,h})$ as a reduction from
-    $B_{g,h}^{[L]}$ to $A_{g,h}^{[L]}$, and the pairing
-    (\ref{eq:mpug_pair_tensors_block}), obtained from the commutation of
-    blocking with the doubled-index view and with the product tensor,
-    transfers it to the blocked representation.  For the last assertion,
-    choose a family of selected reductions by
-    Lemma~\ref{thm:mpug_pair_reductions_exist}, take $L$ to be its common
-    buffer length, and apply
-    Lemma~\ref{thm:mpug_common_blocking_representation}.
+    By Lemma~\ref{lem:mpug_pair_reductions_exterior}, $N_0(g,h)-1\leq L$ is an exterior buffer length, so $1$ is
+    one after blocking (Lemma~\ref{thm:mps_reduction_blocking} with $k=1$, and (\ref{eq:mpug_pair_tensors_block})).
+    For finite $G$ let $L$ be the common buffer length of the reductions of
+    Lemma~\ref{thm:mpug_pair_reductions_exist} and apply Lemma~\ref{thm:mpug_common_blocking_representation}.
 \end{proof}
 
 \begin{definition}[Fusion tensors of a pair]
@@ -1897,15 +1839,10 @@ written above it.
     length $L$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mps_rectangular_reduction_identities}
-    In each identity $V$ and $W$ occur once each, so the scalars multiply to
-    $\beta^{-1}\beta=1$. The residual letters and the exterior
-    identity are therefore unchanged, and so are the residual-word nilpotency bounds
-    and their infimum. The
-    statements for a family follow pair by pair, and blocking leaves $V_{g,h}$ and
-    $W_{g,h}$ untouched.
+    As $V$ and $W$ occur once each in every identity, the scalars cancel, and residual letters, nilpotency bounds
+    and exterior identity do not change. Blocking leaves $V_{g,h}$, $W_{g,h}$ untouched.
 \end{proof}
 
 \begin{lemma}[Zero specified source-index value determines the source ranks]
@@ -2017,21 +1954,16 @@ written above it.
 
 \begin{proof}\leanok
     \uses{def:decomposition_map, lem:mpug_inverse_contraction_open_alternating_network}
-    Applying Lemma~\ref{lem:mpug_inverse_contraction_open_alternating_network}
-    to both sides of (\ref{eq:mpug_alternating_network_equality}) with matrix
-    units that prescribe arbitrary entries of all $B_i$ gives
+    Matrix units for arbitrary entries of all $B_i$ in
+    Lemma~\ref{lem:mpug_inverse_contraction_open_alternating_network} turn
+    (\ref{eq:mpug_alternating_network_equality}) into
     \begin{align}
         \bigotimes_{i=0}^{n-1}B_i
          & =\bigotimes_{i=0}^{n-1}B'_i.
         \label{eq:mpug_alternating_network_pure_tensor_equality}
     \end{align}
-    Applying Lemma~\cite[``Factor scalars from a product tensor identity'']{QICLean2026Blueprint} to
-    (\ref{eq:mpug_alternating_network_pure_tensor_equality}) with global scalar
-    $1$ and the nonzero reference entries of the $B_i$ then gives the
-    factorwise proportionalities and
-    (\ref{eq:mpug_alternating_network_scalar_product}), and inverting the
-    resulting nonzero scalars gives the orientation
-    (\ref{eq:mpug_alternating_network_proportionality}).
+    By Lemma~\cite[``Factor scalars from a product tensor identity'']{QICLean2026Blueprint}, as the $B_i$ are
+    nonzero, the factors are proportional with scalars of product $1$; invert them.
 \end{proof}
 
 The nonvanishing hypothesis of
@@ -2153,9 +2085,7 @@ for the intermediate indices $r$ (blue) and $l$ (orange).
 
 \begin{proof}\leanok
     \uses{thm:mpu_source_u_open_two_site,thm:mpu_source_v_open_two_site}
-    Insert the crossed contractions. The two open factorizations join the factors at
-    the second and at the third site to $\mathcal U$, in one order on the left and in
-    the other order on the right:
+    By the two open factorizations at the second and third site,
     \begin{tnmath}
         \begin{align*}
             & \tn{ \gatewl & & \gatewr & \\ | & \gateu & & | }
@@ -2305,18 +2235,12 @@ for the intermediate indices $r$ (blue) and $l$ (orange).
 \begin{proof}\leanok
     \uses{ThmFund1, thm:mpug_staircase_first_network_isometry,
         thm:mpug_staircase_second_network_isometry}
-    Theorem~\ref{ThmFund1} gives unitary $u,v$ and $d_rd_l=d^2>0$.
-    Lemma~\ref{thm:mpug_staircase_first_network_isometry} gives
-    $(w_L^\dagger w_L)\otimes(w_R^\dagger w_R)=I$.
-    By Lemma~\cite[``Scalar factors of an identity Kronecker product'']{QICLean2026Blueprint}, the two Gram
-    matrices are $\delta I$ and $\delta^{-1}I$ for a nonzero scalar
-    $\delta$, and $\delta>0$ by positivity.
-    Each of the two layers of
-    $K=(w_L\otimes I_d)(I_d\otimes w_L)$ has Gram matrix $\delta I$,
-    so $K^\dagger K=\delta^2 I$, which is $I$ by
-    Lemma~\ref{thm:mpug_staircase_second_network_isometry}. Hence
-    $\delta=1$. Both gates are isometries between spaces of equal
-    dimension, hence unitary.
+    By Theorem~\ref{ThmFund1} and Lemma~\ref{thm:mpug_staircase_first_network_isometry}, $d_rd_l=d^2>0$ and
+    $(w_L^\dagger w_L)\otimes(w_R^\dagger w_R)=I$, so the Gram matrices are $\delta I$ and $\delta^{-1}I$ with
+    $\delta>0$ (Lemma~\cite[``Scalar factors of an identity Kronecker product'']{QICLean2026Blueprint}). For
+    $K=(w_L\otimes I_d)(I_d\otimes w_L)$, $K^\dagger K=\delta^2 I$ is $I$ by
+    Lemma~\ref{thm:mpug_staircase_second_network_isometry}, so $\delta=1$. Isometries between
+    spaces of equal dimension are unitary.
 \end{proof}
 
 \subsection{Endpoint contraction and growth of truncated symmetries}
@@ -2493,14 +2417,11 @@ for the intermediate indices $r$ (blue) and $l$ (orange).
 \begin{proof}\leanok
     \uses{ThmFund1, thm:mpug_staircase_gates_unitary, thm:mpug_truncated_symmetry_zero,
         thm:mpug_truncated_symmetry_left_growth, def:mpug_truncated_symmetry}
-    Theorem~\ref{ThmFund1} gives unitary $u$, and
-    Lemma~\ref{thm:mpug_staircase_gates_unitary} gives unitary $w_L$. At $N=0$,
-    $U^2=u$ by Lemma~\ref{thm:mpug_truncated_symmetry_zero}. By
+    By Lemma~\ref{thm:mpug_truncated_symmetry_zero}, $U^2=u$, unitary by Theorem~\ref{ThmFund1}. By
     Lemma~\ref{thm:mpug_truncated_symmetry_left_growth},
-    $U^{N+3}=(w_L\otimes I)(I_d\otimes U^{N+2})$ after splitting off the first bulk
-    letter. By
-    Lemma~\cite[``Kronecker product of unitary maps'']{QICLean2026Blueprint} both
-    factors are unitary, and induction on $N$ covers every bulk length.
+    $U^{N+3}=(w_L\otimes I)(I_d\otimes U^{N+2})$, where $w_L$ is unitary by
+    Lemma~\ref{thm:mpug_staircase_gates_unitary}; use induction and
+    Lemma~\cite[``Kronecker product of unitary maps'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Unitary coordinate change for the endpoint contraction]
@@ -2702,9 +2623,8 @@ the disjoint complement of the first.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_source_periodic_arcs,def:mpu_source_matrix_one,def:mpu_source_matrix_two,def:mpo_eval_word,def:mpo_family}
-    At the first marked site insert $M_1(\mathcal U)=X_1Y_1$ and at the second
-    $M_2(\mathcal U)=X_2Y_2$. The ring separates into $X_1$ and $X_2$ with the first
-    bulk word between them, and $Y_2$ and $Y_1$ with the second one.
+    With $M_1(\mathcal U)=X_1Y_1$ at the first marked site and $M_2(\mathcal U)=X_2Y_2$ at the second, the ring
+    separates into $X_1,X_2$ with the first bulk word between them and $Y_2,Y_1$ with the second.
 \end{proof}
 
 \begin{definition}[Grouped periodic coordinates and the complementary arc]
@@ -2749,13 +2669,9 @@ the disjoint complement of the first.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_source_periodic_sewing,def:mpug_inverse_periodic_grouping,def:mpug_inverse_word_endpoints,def:mpug_inverse_cut_factors,thm:mpug_inverse_cut_factorization,thm:mpu_source_factorizations}
-    In Lemma~\ref{thm:mpug_source_periodic_sewing} with the
-    factorization $M_1=XY$ of
-    Lemma~\ref{thm:mpug_inverse_cut_factorization} and $M_2=X_2Y_2$ of
-    Lemma~\ref{thm:mpu_source_factorizations}, the two arcs of
-    Definition~\ref{def:mpug_source_periodic_arcs}
-    are $B_n$ and $A_m$, and the identities on the two bulks turn
-    (\ref{eq:mpug_source_periodic_sewing}) into
+    With $M_1=XY$ (Lemma~\ref{thm:mpug_inverse_cut_factorization}) and $M_2=X_2Y_2$
+    (Lemma~\ref{thm:mpu_source_factorizations}), the arcs of Definition~\ref{def:mpug_source_periodic_arcs}
+    are $B_n$ and $A_m$, and Lemma~\ref{thm:mpug_source_periodic_sewing} is
     (\ref{eq:mpug_inverse_periodic_factorization}). For $n=m=1$,
     \begin{tnmath}
         \[ \tn[trace]{ \mathcal U & \mathcal U & \mathcal U & \mathcal U }
@@ -2812,18 +2728,14 @@ the disjoint complement of the first.
 
 \begin{proof}\leanok
     \uses{thm:mpug_simple_canonical_boundary_contractions,thm:mpu_all_later_simple_blockings}
-    Lemma~\ref{thm:mpug_simple_canonical_boundary_contractions}
-    gives the two-letter insertion identity with the recorded canonical
-    boundaries $(\Phi|_{(a,b)}=\delta_{a,b}$ and
-    $|\rho)_{(a,b)}=\rho_{ba}$. Applying
-    Lemma~\ref{thm:mpu_all_later_simple_blockings} to this fixed pair
-    gives the one-letter contraction: the pair of boundaries can be inserted
-    between two letters,
+    By Lemmas~\ref{thm:mpug_simple_canonical_boundary_contractions}
+    and~\ref{thm:mpu_all_later_simple_blockings} the boundaries $(\Phi|_{(a,b)}=\delta_{a,b}$ and
+    $|\rho)_{(a,b)}=\rho_{ba}$ can be inserted between two letters,
     \begin{tnmath}
         \[ \tn{ \mathcal U^\dagger & \mathcal U^\dagger \\ \mathcal U & \mathcal U }
             = \tn{ \mathcal U^\dagger & \rho) & ( & \mathcal U^\dagger \\ \mathcal U & & & \mathcal U }, \]
     \end{tnmath}
-    and the letter between $(\Phi|$ and $|\rho)$ is $\delta_{p,q}$.
+    and the letter between them is $\delta_{p,q}$.
 \end{proof}
 
 \begin{lemma}[Physical closures of the two source factors]
@@ -2857,7 +2769,7 @@ the disjoint complement of the first.
 \begin{proof}\leanok
     \uses{thm:mpug_one_letter_physical_contraction,thm:mpu_source_y_two_rotated_gram,thm:mpu_source_v_four_u_expansions}
     Lemma~\ref{thm:mpu_source_y_two_rotated_gram} at $a=\alpha,b=\beta$ and
-    Lemma~\ref{thm:mpu_source_v_four_u_expansions} at the diagonal case
+    Lemma~\ref{thm:mpu_source_v_four_u_expansions} at
     $a_1=b_1=\alpha$, $p_1=p$, $q_1=q$, summed over $\alpha$, give
     \begin{tnmath}
         \[ \tn{ Y_2^\dagger : up=p, right=\alpha \\ Y_2 : down=q, right=\beta }
@@ -2865,10 +2777,8 @@ the disjoint complement of the first.
             \tn{ ( & Y_1^\dagger : up=p \\ & Y_1 : down=q }
             = \tn{ ( & \mathcal U^\dagger : up=p & \rho) \\ & \mathcal U : down=q & }. \]
     \end{tnmath}
-    With $\rho$ on the bond the first identity becomes the one-letter contraction of
-    Lemma~\ref{thm:mpug_one_letter_physical_contraction}. In the second the
-    matrix is read from $\mathcal U^\dagger$ to $\mathcal U$; as $\rho$ is diagonal,
-    this is the same contraction. Both therefore equal $\delta_{p,q}$, as in
+    With $\rho$ on the bond of the first, both are the contraction of
+    Lemma~\ref{thm:mpug_one_letter_physical_contraction}, as $\rho$ is diagonal
     \cite[lines~1030--1050]{FrancoRubio2025MPUGauging}.
 \end{proof}
 
@@ -2940,14 +2850,11 @@ the disjoint complement of the first.
 \end{lemma}
 
 \begin{proof}\leanok
-    The gates and the dimension identity are
-    Lemma~\ref{thm:mpu_three_legged_decomposition}; the staircase gates are
-    unitary by Lemma~\ref{thm:mpug_staircase_gates_unitary}, and the closures
-    of the $Y$ factors by Lemma~\ref{thm:mpug_source_y_physical_contractions}.
-    The adjoint is simple by Lemma~\ref{thm:mpug_canonical_adjoint_simple},
-    so the normalizations of $Y_1$, $Y_2$ and the closures of $X_1$, $X_2$
-    hold by Lemmas~\ref{thm:mpug_source_y_one_normalization},
-    \ref{thm:mpug_source_y_two_normalization},
+    The gates and the dimension identity are Lemma~\ref{thm:mpu_three_legged_decomposition}, the staircase gates
+    Lemma~\ref{thm:mpug_staircase_gates_unitary}, the closures of $Y_1$, $Y_2$
+    Lemma~\ref{thm:mpug_source_y_physical_contractions}, and, as the adjoint is simple
+    (Lemma~\ref{thm:mpug_canonical_adjoint_simple}), the rest is
+    Lemmas~\ref{thm:mpug_source_y_one_normalization}, \ref{thm:mpug_source_y_two_normalization},
     \ref{thm:mpug_source_x_one_physical_normalization} and
     \ref{thm:mpug_source_x_two_physical_normalization}.
 \end{proof}
@@ -2964,9 +2871,8 @@ the disjoint complement of the first.
 \end{lemma}
 
 \begin{proof}\leanok
-    The first-cut factors of the inverse-compatible source factors are the
-    candidate factors with their intermediate coordinate identified, and the
-    second-cut factors are unchanged, so both contractions agree entrywise.
+    The first-cut factors are the candidates with their intermediate coordinate identified, and the second-cut
+    factors are unchanged.
 \end{proof}
 
 \begin{definition}[The complementary truncated symmetry]
@@ -3023,12 +2929,9 @@ the disjoint complement of the first.
 
 \begin{proof}\leanok
     \uses{thm:mpug_inverse_periodic_one_phase,thm:mpug_inverse_word_unitary}
-    The first-cut factors of the inverse-compatible source factors are the
-    candidates with their intermediate index identified along $e$, so
-    $(A_N)_{(l,p,s),x}=(U^{N+2})_{(l,p,e(s)),x}$ for the endpoint matrices of
-    Definition~\ref{def:mpug_inverse_word_endpoints}. Hence both sides are
-    the corresponding entries of $\widehat A_{n,m}M_{n,m}=\sigma C_{n,m}$
-    (Lemma~\ref{thm:mpug_inverse_periodic_one_phase}) at the row
+    The first-cut factors are the candidates with intermediate index identified along $e$, so
+    $(A_N)_{(l,p,s),x}=(U^{N+2})_{(l,p,e(s)),x}$, and both sides are the entries of
+    $\widehat A_{n,m}M_{n,m}=\sigma C_{n,m}$ (Lemma~\ref{thm:mpug_inverse_periodic_one_phase}) at the row
     $((l,p,e^{-1}(t)),q)$.
 \end{proof}
 
@@ -3070,23 +2973,14 @@ the disjoint complement of the first.
 \end{lemma}
 
 \begin{proof}\leanok
-    Take the inverse-compatible source factors; the modified compatibility
-    relations hold by construction. By
-    Lemma~\ref{thm:mpug_inverse_record_gates} their gates are the gates on the
-    common second-cut space, unitary by
-    Lemma~\ref{thm:mpug_inverse_new_gates_unitary_phase}; the dimension
-    identity concerns only $\mathcal U$. The staircase gates are unitary by
-    Lemma~\ref{thm:mpug_inverse_movement_unitary}, and the closures and
-    normalizations of the four factors transfer by
-    Lemmas~\ref{thm:mpug_inverse_source_y_physical},
-    \ref{thm:mpug_inverse_source_y_rank} and
-    \ref{thm:mpug_inverse_source_x_physical}, using
-    Lemma~\ref{thm:mpug_canonical_adjoint_simple} for the simplicity of the
-    adjoint. At an involutive element of a representation, the gauge
-    equation and the sign equation are
-    Lemmas~\ref{thm:mpug_involutive_adjoint_gauge} and
-    \ref{thm:mpug_dagger_inverse_scalar}. The relation between truncated
-    symmetries is Lemma~\ref{thm:mpug_inverse_complementary_truncation}.
+    The compatibility relations define the inverse-compatible source factors. Their gates
+    (Lemma~\ref{thm:mpug_inverse_record_gates}) and staircase gates are unitary by
+    Lemmas~\ref{thm:mpug_inverse_new_gates_unitary_phase} and~\ref{thm:mpug_inverse_movement_unitary}, and the adjoint
+    is simple by Lemma~\ref{thm:mpug_canonical_adjoint_simple}. So
+    Lemmas~\ref{thm:mpug_inverse_source_y_physical}, \ref{thm:mpug_inverse_source_y_rank} and
+    \ref{thm:mpug_inverse_source_x_physical} give the closures and normalizations,
+    Lemma~\ref{thm:mpug_inverse_complementary_truncation} the truncated symmetries. For
+    $g=g^{-1}$ use Lemmas~\ref{thm:mpug_involutive_adjoint_gauge} and \ref{thm:mpug_dagger_inverse_scalar}.
 \end{proof}
 
 \subsection{Physical-space truncated symmetries, interior action, and complementary relation}
@@ -3113,14 +3007,10 @@ resolving
 \end{lemma}
 \begin{proof}\leanok
     \uses{prop:mpu_admissible_index_well_defined,thm:mpug_zero_specified_source_index_ranks}
-    Canonical form II gives $d>0$, and simplicity gives
-    $r[\mathcal U]\ell[\mathcal U]=d^2$, so both ranks are positive. Blocking
-    by one site preserves simplicity and leaves both source ranks unchanged, so
-    Lemma~\ref{prop:mpu_admissible_index_well_defined} identifies
-    $\operatorname{ind}(\mathcal U)$ with
-    $\frac12(\log_2 r[\mathcal U]-\log_2\ell[\mathcal U])$. Vanishing of this
-    index and Lemma~\ref{thm:mpug_zero_specified_source_index_ranks} yield
-    (\ref{eq:mpug_zero_index_ranks}).
+    By simplicity $r[\mathcal U]\ell[\mathcal U]=d^2>0$. Blocking by one site preserves simplicity and both ranks,
+    so $\operatorname{ind}(\mathcal U)=\frac12(\log_2 r[\mathcal U]-\log_2\ell[\mathcal U])$ by
+    Lemma~\ref{prop:mpu_admissible_index_well_defined}. Apply
+    Lemma~\ref{thm:mpug_zero_specified_source_index_ranks}.
 \end{proof}
 
 \begin{lemma}[Finite-order periodic operators have vanishing index]
@@ -3135,15 +3025,10 @@ resolving
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_representative_index_tensor_product,lem:mpu_index_composition}
-    Iterated operator-product composition of $\mathcal U$ produces for every
-    $k\geq0$ an MPU tensor $\mathcal U_k$ generating
-    $O_N(\mathcal U_k)=(O_N(\mathcal U))^k$ on all nonempty chains with
-    $\operatorname{ind}(\mathcal U_k)=k\operatorname{ind}(\mathcal U)$ by
-    Lemma~\ref{lem:mpu_index_composition} and
-    Lemma~\ref{thm:mpu_representative_index_tensor_product}. At $k=m$, the
-    periodic operators of $\mathcal U_m$ agree with those of the identity MPU
-    tensor for all $N>1$, so $m\operatorname{ind}(\mathcal U)=0$, and
-    $m>0$ gives $\operatorname{ind}(\mathcal U)=0$.
+    The $k$-fold composition $\mathcal U_k$ of $\mathcal U$ generates $(O_N(\mathcal U))^k$ and has
+    $\operatorname{ind}(\mathcal U_k)=k\operatorname{ind}(\mathcal U)$ by Lemmas~\ref{lem:mpu_index_composition}
+    and~\ref{thm:mpu_representative_index_tensor_product}. The periodic operators of $\mathcal U_m$ are the
+    identity for all $N>1$, so $m\operatorname{ind}(\mathcal U)=0$.
 \end{proof}
 
 \begin{lemma}[Finite-order simple MPUs have physical-dimension source ranks]
@@ -3309,33 +3194,23 @@ resolving
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mpug_source_periodic_sewing,thm:mpug_truncated_symmetry_unitary,lem:mpu_normalized_physical_adjoint_source_factors}
-    Expand each matrix entry of the left-hand side on the ring $(a,p,b,q)$ by
-    applying Lemma~\ref{thm:mpug_source_periodic_sewing} to
-    $O_H(\mathcal U^\sharp)$ at the two marked sites $a$ and $b$. With the
-    canonical rank-swap bijections
+    Apply Lemma~\ref{thm:mpug_source_periodic_sewing} to $O_H(\mathcal U^\sharp)$ at $a$ and $b$. With
+    the rank-swap bijections
     $e_{r_0}\colon\{0,\ldots,\ell[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,r[\mathcal U^\sharp]-1\}$
     and
     $e_{\ell_0}\colon\{0,\ldots,r[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,\ell[\mathcal U^\sharp]-1\}$,
-    the definition of $S^\sharp$ gives the pointwise adjoint identity
+    the definition of $S^\sharp$ gives
     \begin{align*}
         \bigl(B^{\mathrm{sew}}_n(\mathcal U^\sharp)\bigr)_{(a'',p'',b''),\,(t,p',s)}
          & = \bigl((U^{n+2})^\dagger\bigr)_{(a'',p'',b''),\,(e_{r_0}^{-1}(t),\,p',\,e_{\ell_0}^{-1}(s))}.
     \end{align*}
-    Hence the truncated symmetry stands above its own adjoint. Their product
-    $U^{n+2}(U^{n+2})^\dagger$ is the identity by
-    Lemma~\ref{thm:mpug_truncated_symmetry_unitary}. For $n=m=1$ and up to the
-    bijections of the end indices,
+    So the truncated symmetry cancels its own adjoint
+    (Lemma~\ref{thm:mpug_truncated_symmetry_unitary}): for $n=m=1$, up to bijections of the end indices,
     \begin{tnmath}
         \[ \tn[trace]{ Y_2 & \mathcal U & Y_1 & | \\ \mathcal U^\sharp & \mathcal U^\sharp & \mathcal U^\sharp & \mathcal U^\sharp }
             = \tn[trace]{ Y_2 & \mathcal U & Y_1 & | \\ X_1^\sharp & \mathcal U^\sharp & X_2^\sharp & | \\ Y_1^\sharp & | & Y_2^\sharp & \mathcal U^\sharp }
             = \tn[trace]{ Y_1^\sharp & | & Y_2^\sharp & \mathcal U^\sharp }. \]
     \end{tnmath}
-    In general the Kronecker delta of the coisometry product, taken at the row
-    $(e_l^{-1}(a),p,e_r^{-1}(b))$ and the column
-    $(e_{r_0}^{-1}(t),p',e_{\ell_0}^{-1}(s))$, collapses the sum onto
-    $p=p'$ and the matched endpoint legs of the complementary arc
-    $A^{\mathrm{sew}}_m$, yielding
-    (\ref{eq:mpug_physical_complementary_adjoint}).
 \end{proof}
 
 \begin{theorem}[Complementary finite-chain relation in a finite-group representation]
@@ -3363,25 +3238,18 @@ resolving
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mpug_dagger_inverse_gauge,thm:mpug_physical_adjoint_inverse,thm:mpug_canonical_adjoint_simple,def:mpug_adjoint_canonical_boundaries,lem:mpu_normalized_physical_adjoint_source_factors,thm:mpu_source_factors_virtual_unitary_gauge,thm:mpug_physical_complementary_adjoint,def:mpu}
-    Let $T_g$ be the unitary virtual gauge of
-    Lemma~\ref{thm:mpug_dagger_inverse_gauge} relating $\mathcal U_g^\sharp$ to
-    $\mathcal U_{g^{-1}}$ after matching bond dimensions $D_g=D_{g^{-1}}$.
-    Conjugating the physical-adjoint source factors $S_g^\sharp$ by $T_g$ via
-    Lemma~\ref{thm:mpu_source_factors_virtual_unitary_gauge} yields source
-    factors $S_{g^{-1}}$ for $\mathcal U_{g^{-1}}$ with induced rank bijections
-    $\tilde e_\ell\colon\{0,\ldots,\ell[\mathcal U_g^\sharp]-1\}\xrightarrow{\sim}\{0,\ldots,\ell[\mathcal U_{g^{-1}}]-1\}$
-    and
+    Conjugating $S_g^\sharp$ by the unitary gauge $T_g$ of Lemma~\ref{thm:mpug_dagger_inverse_gauge} gives, by
+    Lemma~\ref{thm:mpu_source_factors_virtual_unitary_gauge}, source factors $S_{g^{-1}}$ of
+    $\mathcal U_{g^{-1}}$ and bijections
+    $\tilde e_\ell\colon\{0,\ldots,\ell[\mathcal U_g^\sharp]-1\}\xrightarrow{\sim}\{0,\ldots,\ell[\mathcal U_{g^{-1}}]-1\}$,
     $\tilde e_r\colon\{0,\ldots,r[\mathcal U_g^\sharp]-1\}\xrightarrow{\sim}\{0,\ldots,r[\mathcal U_{g^{-1}}]-1\}$
-    whose endpoint contractions satisfy the pointwise reindexing identity
+    with
     \begin{align*}
         \bigl(U^{m+2}_{g^{-1}}\bigr)_{(l,q,r),\,(b',q',a')}
          & = \bigl(U^{m+2}(S_g^\sharp)\bigr)_{(\tilde e_\ell^{-1}(l),\,q,\,\tilde e_r^{-1}(r)),\,(b',q',a')}.
     \end{align*}
-    Setting $n=0$ in Theorem~\ref{thm:mpug_physical_complementary_adjoint} and
-    using unitarity of $O_{m+2}(\mathcal U_g)$ proves that every
-    $U^{m+2}_{g^{-1}}$ is unitary; combining
-    Lemma~\ref{thm:mpug_physical_adjoint_inverse} with
-    Theorem~\ref{thm:mpug_physical_complementary_adjoint} yields
+    Theorem~\ref{thm:mpug_physical_complementary_adjoint} at $n=0$ and unitarity of $O_{m+2}(\mathcal U_g)$ make
+    every $U^{m+2}_{g^{-1}}$ unitary; the same theorem with Lemma~\ref{thm:mpug_physical_adjoint_inverse} is
     (\ref{eq:mpug_group_physical_complementary}).
 \end{proof}
 
@@ -3415,10 +3283,7 @@ resolving
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mpug_truncated_symmetry_unitary,thm:mpug_source_periodic_sewing}
-    For any operator $W$ factoring (up to coordinate reindexing) as a two-layer
-    composition $W=(I_{E_2}\otimes B^{\mathrm{sew}}_k)(A\otimes I_k)$ with a
-    coisometric lower exterior layer $A$ ($A A^\dagger=I_{E_2\times E_3}$),
-    associativity gives the exact cancellation
+    If $W=(I_{E_2}\otimes B^{\mathrm{sew}}_k)(A\otimes I_k)$ with $A A^\dagger=I_{E_2\times E_3}$, then
     \begin{align*}
         (A\otimes I_k)(I_{E_1}\otimes O)(A\otimes I_k)^\dagger
          & =(A A^\dagger)\otimes O
@@ -3426,22 +3291,15 @@ resolving
         W\,(I_{E_1}\otimes O)\,W^\dagger
          & =I_{E_2}\otimes\bigl(B^{\mathrm{sew}}_k(I_{r\ell}\otimes O)(B^{\mathrm{sew}}_k)^\dagger\bigr).
     \end{align*}
-    Splitting the truncated symmetry at the two bulk sites immediately flanking
-    the support of $O$ via the source-cut factorizations
-    $M_1(\mathcal U)=X_1Y_1$ and $M_2(\mathcal U)=X_2Y_2$ puts
-    $U_{\mathrm{trunc}}$ in this two-layer form with exterior layer
-    $A=U^{p+2}\otimes U^{q+2}$ (coisometric by
-    Lemma~\ref{thm:mpug_truncated_symmetry_unitary}). Applying
-    Lemma~\ref{thm:mpug_source_periodic_sewing} to $O_H(\mathcal U)$ at the
-    same two flanking sites produces the same upper layer $B^{\mathrm{sew}}_k$
-    above the single complementary truncated symmetry $A=U^{H-k}$ (again
-    coisometric by Lemma~\ref{thm:mpug_truncated_symmetry_unitary}), so both
-    conjugations reduce to the identical placed $(k+2)$-site operator
+    Factoring $M_1(\mathcal U)=X_1Y_1$ and $M_2(\mathcal U)=X_2Y_2$ at the two bulk sites that flank $O$ puts
+    $U_{\mathrm{trunc}}$ in this form with $A=U^{p+2}\otimes U^{q+2}$, and, by
+    Lemma~\ref{thm:mpug_source_periodic_sewing}, $O_H(\mathcal U)$ with the same $B^{\mathrm{sew}}_k$ and
+    $A=U^{H-k}$; both $A$ are coisometric by Lemma~\ref{thm:mpug_truncated_symmetry_unitary}. So both conjugations
+    give the $(k+2)$-site operator
     $B^{\mathrm{sew}}_k(I_{r\ell}\otimes O)(B^{\mathrm{sew}}_k)^\dagger$, for $k=2$
     \begin{tnmath}
-        \[ \tn{ X_1 & \mathcal U & \mathcal U & X_2 \\ | & O & & | \\ X_1^\dagger & \mathcal U^\dagger & \mathcal U^\dagger & X_2^\dagger }, \]
+        \[ \tn{ X_1 & \mathcal U & \mathcal U & X_2 \\ | & O & & | \\ X_1^\dagger & \mathcal U^\dagger & \mathcal U^\dagger & X_2^\dagger }. \]
     \end{tnmath}
-    proving (\ref{eq:mpug_interior_forward}).
 \end{proof}
 
 \begin{theorem}[Backward interior local operator action]
@@ -3470,25 +3328,16 @@ resolving
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mpug_physical_truncated_symmetry_conj_interior,thm:mpug_physical_complementary_adjoint,lem:mpu_normalized_physical_adjoint_source_factors,thm:mpug_source_periodic_sewing,lem:mpug_physical_truncated_symmetry_unitary,def:mpu}
-    The endpoint bijections $e_l,e_r$ force $\ell[\mathcal U]=r[\mathcal U]=d$,
-    so the physical-adjoint source factors $S^\sharp$ of
-    Lemma~\ref{lem:mpu_normalized_physical_adjoint_source_factors} exist and
-    their truncated symmetries are unitary by setting $n=0$ in
-    Theorem~\ref{thm:mpug_physical_complementary_adjoint}. Since
-    $O_H(\mathcal U^\sharp)=O_H(\mathcal U)^\dagger$, the periodic lightcone
-    factorization of Lemma~\ref{thm:mpug_source_periodic_sewing} applied to
-    $S^\sharp$ shows that
-    $Q=O_H(\mathcal U)^\dagger\iota(O)O_H(\mathcal U)$ is supported on the
-    $(k+2)$-site dilated window starting at offset $e_L+p+2$, which still lies
-    at least one bulk site inside each endpoint of $U_{\mathrm{trunc}}$.
-    Theorem~\ref{thm:mpug_physical_truncated_symmetry_conj_interior} applied to
-    $Q$ gives
+    As $\ell[\mathcal U]=r[\mathcal U]=d$, the source factors $S^\sharp$ of
+    Lemma~\ref{lem:mpu_normalized_physical_adjoint_source_factors} exist, with unitary truncated symmetries
+    (Theorem~\ref{thm:mpug_physical_complementary_adjoint} at $n=0$). By
+    Lemma~\ref{thm:mpug_source_periodic_sewing} for $S^\sharp$,
+    $Q=O_H(\mathcal U)^\dagger\iota(O)O_H(\mathcal U)$ lives on the $(k+2)$-site window at offset
+    $e_L+p+2$, at least one bulk site inside $U_{\mathrm{trunc}}$. So
+    Theorem~\ref{thm:mpug_physical_truncated_symmetry_conj_interior} gives
     $U_{\mathrm{trunc}}QU_{\mathrm{trunc}}^\dagger
-        =O_H(\mathcal U)QO_H(\mathcal U)^\dagger=\iota(O)$, and multiplying on the
-    left by $U_{\mathrm{trunc}}^\dagger$ and on the right by
-    $U_{\mathrm{trunc}}$ (using unitarity from
-    Lemma~\ref{lem:mpug_physical_truncated_symmetry_unitary}) yields
-    (\ref{eq:mpug_interior_backward}).
+    =O_H(\mathcal U)QO_H(\mathcal U)^\dagger=\iota(O)$, and $U_{\mathrm{trunc}}$ is unitary
+    (Lemma~\ref{lem:mpug_physical_truncated_symmetry_unitary}).
 \end{proof}
 
 \begin{theorem}[Interior local operator action in a finite-group representation]

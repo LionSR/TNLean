@@ -231,23 +231,19 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_injective_normal_pair,thm:fundamentalTheorem_normalPEPS}
-    By Lemma~\ref{thm:peps_injective_normal_pair} this is
-    Theorem~\ref{thm:fundamentalTheorem_normalPEPS} for the blocks $\{u\}$, $\{v\}$,
-    $V\setminus\{u,v\}$ around each edge. Written out, with $A_{uv}^c$ and
-    $B_{uv}^c$ the blocks on $V\setminus\{u,v\}$, an operator $O$ on the vector
-    at $u$ that realizes a matrix $X$ on $e$ for $A$ realizes one for $B$, because the
-    two states agree:
+    By Lemma~\ref{thm:peps_injective_normal_pair} this is Theorem~\ref{thm:fundamentalTheorem_normalPEPS} for the blocks
+    $\{u\}$, $\{v\}$, $V\setminus\{u,v\}$. An operator $O$ at $u$ that realizes $X$ on $e$ for $A$ realizes a matrix $Y$ for
+    $B$:
     \begin{tnmath}
         \begin{align*}
             \tn[trace]{ A_u & X & A_v & A_{uv}^c } &= \tn[trace]{ O & & \\ A_u & A_v & A_{uv}^c } \\
             &= \tn[trace]{ O & & \\ B_u & B_v & B_{uv}^c } = \tn[trace]{ B_u & Y & B_v & B_{uv}^c }
         \end{align*}
     \end{tnmath}
-    The map $X\mapsto Y$ is an algebra isomorphism of the bond matrices, hence
-    given by a gauge $Z_e$:
+    The algebra isomorphism $X\mapsto Y$ is a gauge transformation:
     \begin{tnmath}
         \[ \tn{ Y } = \tn{ Z_e & X & Z_e^{-1} } \]
-    \end{tnmath} With the gauges absorbed, the comparison of $v$ with its
-    complement gives $A_v=\lambda_v\widetilde B_v$, and since $\prod_v\lambda_v=1$
-    and the graph is connected, the scalars are absorbed into the gauges.
+    \end{tnmath}
+    With the gauges absorbed, $A_v=\lambda_v\widetilde B_v$ and $\prod_v\lambda_v=1$, so on a connected graph the gauges
+    absorb the scalars.
 \end{proof}

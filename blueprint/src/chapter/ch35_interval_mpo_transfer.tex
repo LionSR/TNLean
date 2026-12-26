@@ -40,10 +40,8 @@ use the paired row and column alphabet, in increasing site order.
     in the new interval. The overlap length $l$ may be zero.
 \end{lemma}
 \begin{proof}\leanok
-    Take the increasing coordinates of $E\cap J$. Extend the supplied old
-    and new outside configurations to full natural configurations, using
-    $q\ge1$ for unused entries. Evaluation of the prescribed regional
-    matrix gives (\ref{eq:interval_transfer_entry_coordinates}).
+    Take the increasing coordinates of $E\cap J$, extend the outside configurations to full ones, as $q\ge1$ allows, and
+    evaluate the regional matrix.
 \end{proof}
 
 \begin{lemma}[Transfer of a common middle family between intervals]
@@ -100,15 +98,10 @@ use the paired row and column alphabet, in increasing site order.
     for \cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    Closing sites with basis vectors does not increase the open bond bound, and
-    adding matrix units gives the bound $\max(1,D_t)$. Since $q$ is positive, there
-    is a fixed configuration on the common interval, and the endpoint inequalities
-    give the increasing coordinates of the overlap, also if it is empty.
-
-    The configuration spaces have $q^{|A|}$ and $q^{|B|}$ elements, giving
-    (\ref{eq:interval_mpo_transfer_count}). Expanding $M_t\otimes V_t$ in matrix
-    units on $A$ and on $B$, Lemma~\ref{thm:regional_middle_exterior_transfer} gives
-    (\ref{eq:interval_mpo_transfer_decomposition}).
+    Closing sites with basis vectors keeps the bond bound, and adding matrix units gives $\max(1,D_t)$. The endpoint
+    inequalities make the overlap an interval, possibly empty. As $A$ and $B$ have $q^{|A|}$ and $q^{|B|}$ configurations,
+    (\ref{eq:interval_mpo_transfer_count}) holds. For (\ref{eq:interval_mpo_transfer_decomposition}) expand
+    $M_t\otimes V_t$ in matrix units on $A$ and $B$ (Lemma~\ref{thm:regional_middle_exterior_transfer}).
 \end{proof}
 
 
@@ -146,10 +139,8 @@ use the paired row and column alphabet, in increasing site order.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:interval_mpo_common_family_transfer}
-    Apply Lemma~\ref{thm:interval_mpo_common_family_transfer} to $E\subseteq J$.
-    Since $E\setminus J$ is empty, the labels are pairs of configurations on
-    $J\setminus E$, and there are $nq^{2|J\setminus E|}$ members. The exchange of
-    the factors gives the second identity.
+    Apply Lemma~\ref{thm:interval_mpo_common_family_transfer} to $E\subseteq J$, where the labels are pairs of
+    configurations on $J\setminus E$. Exchange the factors for the second identity.
 \end{proof}
 
 \begin{lemma}[Collar count within the fixed soft-family parameter]

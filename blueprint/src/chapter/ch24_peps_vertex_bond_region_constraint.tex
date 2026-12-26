@@ -29,11 +29,8 @@ uses the Bell condition on each edge. It follows from the regional virtual bond 
 \end{lemma}
 
 \begin{proof}\leanok
-    Each incident-edge assignment uses one common label at the two
-    endpoints of $e$, so no assignment contributes to a coefficient
-    with unequal labels. A permutation of this common internal label
-    is a bijection of the incident assignments, leaves every boundary
-    label fixed, and permutes the two endpoint labels together. Both properties are linear.
+    Every assignment has one label at both ends of $e$. Permuting this internal label is a bijection of the
+    assignments that fixes the boundary labels.
 \end{proof}
 
 \begin{lemma}[An internal edge satisfies every Bell slice condition]%
@@ -60,11 +57,8 @@ uses the Bell condition on each edge. It follows from the regional virtual bond 
 \end{lemma}
 
 \begin{proof}\leanok
-    Restrict a global configuration to $R$ and its complement.
-    The regional support condition gives vanishing off the diagonal.
-    Jointly permuting the two endpoint labels leaves the complementary
-    configuration fixed because both endpoints belong to $R$.
-    For a permutation $\pi$ of the bond alphabet,
+    By Lemma~\ref{thm:peps_region_virtual_internal_bond} the coefficients vanish off the diagonal, and every
+    permutation $\pi$ of the bond alphabet satisfies
     \begin{tnmath}
         \[ \tn{ | : heavy & \pi & \pi \\ y & & } = \tn{ y }\,. \]
     \end{tnmath}
@@ -83,10 +77,9 @@ uses the Bell condition on each edge. It follows from the regional virtual bond 
 \end{lemma}
 
 \begin{proof}\leanok
-    One direction is Lemma~\ref{thm:peps_region_virtual_bell_slice}. For the other, $e$ is the only
-    edge with both ends in $R$. So a slice of $x$ on $R$ depends on the labels of the edges that leave
-    $R$ and on the two labels of $e$; it vanishes if the latter differ and does not depend on their
-    common value. This is the contraction over $e$ with a boundary vector.
+    For the converse of Lemma~\ref{thm:peps_region_virtual_bell_slice}, $e$ is the only edge inside $R$. So
+    a slice of $x$ is $\delta_{ab}$, for the labels $a,b$ of $e$, times a function of the labels leaving
+    $R$, which is a contraction over $e$.
 \end{proof}
 
 \begin{lemma}[Regional virtual conditions imply all bond conditions]%

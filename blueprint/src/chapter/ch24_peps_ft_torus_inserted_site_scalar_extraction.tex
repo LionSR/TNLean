@@ -42,20 +42,18 @@ the others.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    With $m>0$ the interior bond multiplicity, contraction over the bonds between $R$ and $v$ gives
+    With $m>0$ the interior bond multiplicity,
     \begin{tnmath}
         \[ m\; \tn{ A_S : left=\mu|_{\partial R}, up=\sigma, right=\mu|_{\partial v} }
             = \tn[gap=1.3]{ A_R : left=\mu|_{\partial R}, up=\sigma|_R & A_v : up=\sigma(v), right=\mu|_{\partial v} \\ \eta : below \wire A_R, A_v }\,, \]
     \end{tnmath}
-    and similarly for $C$. By the two proportionalities,
+    and similarly for $C$. So
     \begin{tnmath}
         \[ c_R\; \tn{ C_R & A_v : up, right[heavy] } = \tn{ A_R & A_v : up } = m\; \tn{ A_S } = c_S\,m\; \tn{ C_S } = c_S\; \tn{ C_R & C_v : up }\,, \]
     \end{tnmath}
-    that is, $\sum_{\eta}(c_RA_v(\eta,\sigma(v))-c_SC_v(\eta,\sigma(v)))C_R(b(\mu,\eta),\sigma|_R)=0$.
-    Since $\eta\mapsto b(\mu,\eta)$ is injective by
-    Lemma~\ref{lem:peps_localConfig_eq_of_insertConsistent} and $T_{C,R}$ is
-    linearly independent, each coefficient vanishes, giving
-    (\ref{eq:peps_inserted_ratio}).
+    that is, $\sum_{\eta}(c_RA_v(\eta,\sigma(v))-c_SC_v(\eta,\sigma(v)))C_R(b(\mu,\eta),\sigma|_R)=0$. As
+    $\eta\mapsto b(\mu,\eta)$ is injective (Lemma~\ref{lem:peps_localConfig_eq_of_insertConsistent}) and $T_{C,R}$
+    linearly independent, each coefficient vanishes.
 \end{proof}
 
 \begin{lemma}[Per-vertex gauge relation from two two-block proportionalities]%

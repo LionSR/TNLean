@@ -347,11 +347,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_semiregular_alphabet_nonempty,thm:peps_three_core_localization,thm:peps_lifted_cut_intersection,thm:peps_three_block_cut_intersection,thm:peps_three_block_extended_injectivity,thm:peps_three_block_open_boundary_exact}
-    By Lemmas~\ref{thm:peps_semiregular_alphabet_nonempty}
-    and~\ref{thm:peps_three_block_extended_injectivity}, all bond alphabets are
-    nonempty, $\widetilde T_v$ is $G$-injective on $V$ and surjective on
-    $V\setminus T$, and $R\cup S=T$. Lemma~\ref{thm:peps_lifted_cut_intersection}
-    and~(\ref{eq:peps_three_block_cut_intersection}) give
+    By Lemmas~\ref{thm:peps_semiregular_alphabet_nonempty} and~\ref{thm:peps_three_block_extended_injectivity},
+    $\widetilde T_v$ is $G$-injective on $V$ and surjective on $V\setminus T$. By
+    Lemma~\ref{thm:peps_lifted_cut_intersection}, with $R\cup S=T$, and~(\ref{eq:peps_three_block_cut_intersection}),
     \begin{align*}
         \widehat{\mathcal S}_{\widetilde A,R,C_L}\cap
         \widehat{\mathcal S}_{\widetilde A,S,C_R}
@@ -359,9 +357,8 @@
         =\mathcal S_{\widetilde A,C_0}
         =\widehat{\mathcal S}_{\widetilde A,T,C_0}.
     \end{align*}
-    Applying $J_T^{-1}$ via~(\ref{eq:peps_three_core_localization}) and
-    $\mathcal K_{\widetilde A,T,C_0}=\mathcal O_{\widetilde A}$ from
-    Lemma~\ref{thm:peps_three_block_open_boundary_exact} yields~(\ref{eq:peps_three_block_core_lifted_intersection}).
+    Apply $J_T^{-1}$ (\ref{eq:peps_three_core_localization}) and
+    $\mathcal K_{\widetilde A,T,C_0}=\mathcal O_{\widetilde A}$ (Lemma~\ref{thm:peps_three_block_open_boundary_exact}).
 \end{proof}
 
 \begin{lemma}[Open-boundary intersection for $G$-injective tensors]%
@@ -396,12 +393,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_semiregular_alphabet_nonempty,thm:peps_three_block_regional_boundary_exact,thm:peps_three_block_core_lifted_intersection}
-    Semi-regularity yields one complementary virtual configuration for
-    each region, so Lemma~\ref{thm:peps_three_block_regional_boundary_exact}
-    identifies the two six-leg ranges with
-    $\mathcal K_{\widetilde A,R,C_L}$ and
-    $\mathcal K_{\widetilde A,S,C_R}$ without restricting their joint
-    boundaries. By (\ref{eq:peps_three_block_core_lifted_intersection}),
-    their intersection is the range of the eight-leg regional-boundary map
-    of Definition~\ref{def:peps_three_block_regional_boundary}, which is~$\zeta$.
+    By semi-regularity each region has a complementary virtual configuration, so by
+    Lemma~\ref{thm:peps_three_block_regional_boundary_exact} the six-leg ranges are $\mathcal K_{\widetilde A,R,C_L}$ and
+    $\mathcal K_{\widetilde A,S,C_R}$. By~(\ref{eq:peps_three_block_core_lifted_intersection}) they meet in the range
+    of~$\zeta$ (Definition~\ref{def:peps_three_block_regional_boundary}).
 \end{proof}

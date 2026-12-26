@@ -96,17 +96,9 @@ $\{-1,0,1\}$, that is, the axis and diagonal directions.
     isolated star of the initial open regions with their colors.
 \end{lemma}
 \begin{proof}\leanok
-    Put $r=t_k/64$, so that $t_k/128=r/2$. Take $\sigma$ to be the
-    sector assignment. Each scaled triangle $W_s(v,r/2)$ lies in
-    the working triangle of half-side $2r$, which lies in its assigned
-    open region. Each birth region is the closure of its open region and
-    meets $Q_r(v)$ in its assigned triangles $W_s(v,r)$, hence meets
-    $Q_{r/2}(v)$ in the triangles $W_s(v,r/2)$. Birth and open regions
-    have the same frontier. In the closed square $Q_{r/2}(v)$ these
-    frontiers are exactly the directed rays at changes of identifier.
-    Neighboring sectors have equal colors exactly when their identifiers
-    agree. Without a change, the whole square $Q_r(v)$ lies in one open
-    region.
+    Let $r=t_k/64$. Each $W_s(v,r/2)$ lies in the working triangle of half-side $2r$, hence in its assigned open region, so a
+    birth region meets $Q_{r/2}(v)$ in its triangles $W_s(v,r/2)$. The common frontiers are the rays at changes of identifier,
+    and neighboring sectors have equal colors only for equal identifiers. Without a change, $Q_r(v)$ lies in one open region.
 \end{proof}
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 325--349, with
@@ -135,9 +127,6 @@ $\{-1,0,1\}$, that is, the axis and diagonal directions.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_initial_mark_isolated_star,thm:area_law_fine_layer_mark_separation,thm:area_law_uniform_separated_initial_marks}
-    Let $S_v=t_k$ be realized by a selected belt cell of layer $k$. The
-    star is given by Lemma~\ref{thm:area_law_initial_mark_isolated_star} for that cell, since
-    $a_0S_v=t_k/128$. For the separation, distinct marks of fine
-    cells satisfy $\operatorname{dist}(v,w)\ge\max(S_v,S_w)/4$, which
-    exceeds $a_0\max(S_v,S_w)$.
+    Apply Lemma~\ref{thm:area_law_initial_mark_isolated_star} to a belt cell of side $S_v=t_k$, as $a_0S_v=t_k/128$.
+    Distinct marks have $\operatorname{dist}(v,w)\ge\max(S_v,S_w)/4$.
 \end{proof}

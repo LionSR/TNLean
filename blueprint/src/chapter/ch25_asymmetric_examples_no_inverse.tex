@@ -28,13 +28,11 @@ in a fusion algebra.
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_mpo_invertible_permutes,thm:asymex_kw_plus}
-    An operator with a matrix product inverse preserves the number of blocks of
-    a state (Theorem~\ref{thm:asym_mpo_invertible_permutes}). The state $p_N$
-    has one block. The states $K_Np_N=2^Ng_N$ and $g_N$ have two, one for each
-    ferromagnetic product state:
+    An operator with a matrix product inverse preserves the number of blocks of a state
+    (Theorem~\ref{thm:asym_mpo_invertible_permutes}). The state $p_N$ has one block, $K_Np_N=2^Ng_N$ and $g_N$
+    have two:
     \begin{tnmath}
         \[ \tn[trace]{ W & \cdots & W \\ A_+ & \cdots & A_+ }
             = 2^N\, \tn[trace]{ \bullet : left, right, up, down=none & \cdots & \bullet : left, right, up, down=none }

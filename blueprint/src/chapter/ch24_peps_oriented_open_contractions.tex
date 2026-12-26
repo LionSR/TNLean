@@ -142,18 +142,13 @@ of a torus.
 \begin{proof}\leanok
     \uses{thm:peps_graph_open_incidence_product, thm:peps_graph_open_region_contraction,
         lem:peps_region_half_edge_label_endpoints}
-    Expanding $|G|^{-1}\sum_{g\in G}$ in~(\ref{eq:peps_oriented_site}) at each
-    $v\in R$ gives $|G|^{-|R|}\sum_{q:R\to G}$ and factors over
-    $\partial E_R\sqcup E_R$. Summing the internal virtual index on $e=(t,h)\in E_R$ joins the factor at its native
-    head to the one at its native tail. Since $WU_g=U_gW$, for $o_e=0$ this gives
+    Expand the averages in~(\ref{eq:peps_oriented_site}). The sum over $q:R\to G$ factors over $\partial E_R\sqcup E_R$, and on
+    $e=(t,h)\in E_R$ with $o_e=0$, as $WU_g=U_gW$,
     \begin{tnmath}
         \[ \tn{ U_{q_h} : left=x_h & W & W & U_{q_t^{-1}} : right=x_t }
-            = \tn{ W^2 : left=x_h & U_{q_hq_t^{-1}} : right=x_t } \]
+            = \tn{ W^2 : left=x_h & U_{q_hq_t^{-1}} : right=x_t }. \]
     \end{tnmath}
-    and for $o_e=1$ the same with $h$ and $t$ exchanged, which is~(\ref{eq:peps_oriented_internal}), while crossing
-    edges retain $B_e(q;\theta_e,x_e)$,
-    proving~(\ref{eq:peps_oriented_open}) and~(\ref{eq:peps_oriented_regroup}).
-    Spanning over $\theta\in X^{\partial E_R}$ gives~(\ref{eq:peps_oriented_range}).
+    For $o_e=1$ exchange $h$ and $t$; this is~(\ref{eq:peps_oriented_internal}). Crossing edges retain $B_e(q;\theta_e,x_e)$.
 \end{proof}
 
 \begin{definition}[Oriented incident representation]%
@@ -201,10 +196,8 @@ of a torus.
     $E_v^{-1}\rho_v^o E_v$, without assuming unitarity or semi-regularity of $U$.
 \end{lemma}
 \begin{proof}\leanok
-    Comparing~(\ref{eq:peps_oriented_site}) at $W=1$ with~(\ref{eq:peps_oriented_incident})
-    identifies the local map as $\Pi_v$. Since $\Pi_v\rho_v^o(g)=\Pi_v$ and
-    $\Pi_v$ acts as the identity on the $\rho_v^o$-invariant subspace, $\Pi_v$
-    and its conjugate-multiplied form $P_v\Pi_v E_v$ are $G$-injective.
+    By~(\ref{eq:peps_oriented_site}) at $W=1$ and~(\ref{eq:peps_oriented_incident}) the local map is $\Pi_v$. Moreover
+    $\Pi_v\rho_v^o(g)=\Pi_v$, and $\Pi_v$ is the identity on invariant vectors.
 \end{proof}
 
 \subsection{Internal support and regional blocks}
@@ -236,14 +229,11 @@ of a torus.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_oriented_open_range,thm:peps_parent_support_open_coordinates,thm:peps_parent_support_internal_slices,thm:peps_parent_support_product_range}
-    By~(\ref{eq:peps_oriented_internal}), $I_e(q)\in\{\operatorname{vec}(W^2U_g),\operatorname{vec}((W^2U_g)^{\mathsf T})\}\subseteq\operatorname{im}F$.
-    Choosing $F$-preimages of each $I_e(q)$ yields~(\ref{eq:peps_oriented_internal_support}),
-    and Lemma~\ref{thm:peps_oriented_open_range} extends this by linearity to
-    $\operatorname{im}\mathcal C_R$. If $\mathcal R$ covers $E$, each edge $e$
-    is internal to some $R\in\mathcal R$, so every $e$-slice of a regrouped
-    vector in $\mathcal P_{\mathcal R}(A^{U,W,o})$ lies in $\operatorname{im}F$;
-    Lemma~\ref{thm:peps_parent_support_product_range} then gives membership
-    in $\operatorname{im}F^{\otimes E}$.
+    By~(\ref{eq:peps_oriented_internal})
+    $I_e(q)\in\{\operatorname{vec}(W^2U_g),\operatorname{vec}((W^2U_g)^{\mathsf T})\}\subseteq\operatorname{im}F$, which
+    gives~(\ref{eq:peps_oriented_internal_support}) and by Lemma~\ref{thm:peps_oriented_open_range} the claim for
+    $\operatorname{im}\mathcal C_R$. Under coverage every $e$-slice of a parent vector lies in $\operatorname{im}F$; use
+    Lemma~\ref{thm:peps_parent_support_product_range}.
 \end{proof}
 
 \begin{definition}[Products of edge-dependent physical maps]%

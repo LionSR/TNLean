@@ -82,23 +82,17 @@ in~\cite{gap:mswc24_inhomogeneous_long_range}.
     state by one measurement round followed by a local unitary circuit of total
     depth at most $CL$. No blocked tensor is assumed injective.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Use registers of $r=b+D+2$ sites and $L_0=3r$. Prepare the coherent label
-    state $\sum_{j=0}^{b-1}\alpha_j\ket j^{\otimes M}$ on the registers by
-    Lemma~\ref{thm:ldp_window_ghz_measurement}. On window $k$, orthonormality
-    allows a unitary sending the encoded label $j$ to $\omega_j^k$. Apply these
-    unitaries in parallel and then the block unitaries implementing $X_k$ from
-    Lemma~\ref{thm:ldp_isometric_extension_unitary}, which are the same for all
-    labels. By linearity
-    (Lemma~\ref{lem:ldp_inhomogeneous_long_range_linear}) the result is
+\begin{proof}\leanok
+    Take registers of $r=b+D+2$ sites and $L_0=3r$. Lemma~\ref{thm:ldp_window_ghz_measurement} prepares
+    $\sum_{j=0}^{b-1}\alpha_j\ket j^{\otimes M}$, a unitary on window $k$ sends the encoded $j$ to
+    $\omega_j^k$, and Lemma~\ref{thm:ldp_isometric_extension_unitary} implements $X_k$ for all labels.
+    By Lemma~\ref{lem:ldp_inhomogeneous_long_range_linear}
     \begin{tnmath}
         \[ \ket\psi = \sum_{j=0}^{b-1}\alpha_j\;
             \tn[trace]{ & X_0 & & & X_1 & & & & X_{M-1} & \\
                 \omega_j^{M-1} & \lrcorner & \llcorner & \omega_j^0 & \lrcorner & \llcorner & \cdots & \omega_j^{M-2} & \lrcorner & \llcorner } \]
     \end{tnmath}
-    The three depths
-    are bounded by $C_gL$, $K_w$ and $C_bL$, independently of $N$ and $M$.
+    in depth at most $C_gL+K_w+C_bL$.
 \end{proof}
 
 The label state is measured on sites between the pair windows, so this
@@ -137,10 +131,9 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    For (i), the first $r$ sites of a block read the left index, a matrix with
-    all entries one then replaces it by an arbitrary right index, and the
-    remaining sites read zeros and the right index; the last site carries
-    $Z_k$. Items (ii) and (iii) expand the trace and regroup an ordered product.
+    (i) The first $r$ sites of a block read the left index, a matrix of ones then frees the right index, read by
+    the other sites after zeros, and the last site carries $Z_k$. (ii) Expand the trace. (iii) Regroup the ordered
+    product.
 \end{proof}
 
 \begin{lemma}[Merged blocks are orthonormal]
@@ -160,8 +153,8 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The entries of each $E_{\ell_a}$ are orthonormal, since distinct pairs of
-    bond indices are placed as distinct configurations. Hence, for $m=3$,
+    The entries of each $E_{\ell_a}$ are orthonormal, as distinct pairs are placed as distinct
+    configurations. For $m=3$,
     \begin{tnmath}
         \begin{align*}
              & \tn{ E_{\ell_0} & \Omega_0^j & E_{\ell_1} & \Omega_1^j & E_{\ell_2} \\
@@ -170,7 +163,7 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
             = \delta_{ij}\, \tn{ ) & ( \\ & }
         \end{align*}
     \end{tnmath}
-    and the general case follows by induction on $m$.
+    and one uses induction on $m$.
 \end{proof}
 
 \begin{lemma}[One-round preparation from coherent products of inhomogeneous pairs]
@@ -196,40 +189,23 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
     No blocked tensor is assumed injective.
 \end{lemma}
 \begin{proof}\leanok
-    Let $D\ge2$ and encode the bond indices in $r=\lceil\log_dD\rceil$ sites.
-    By Lemma~\ref{thm:ldp_isometric_extension_unitary}, every block of $q\ge2r$
-    sites has a unitary of at most $C_bq$ gates on neighbouring sites which
-    sends the placed input $\ket{l,0\cdots0,r'}$ to $X_k\ket{l,r'}$. It
-    remains to prepare the placed state
+    By Lemma~\ref{thm:ldp_isometric_extension_unitary} at most $C_bq$ gates on a block of $q\ge2r$ sites,
+    $r=\lceil\log_dD\rceil\ge1$, send $\ket{l,0\cdots0,r'}$ to $X_k\ket{l,r'}$. It remains to prepare
     \begin{align*}
         \Phi=\sum_{j=0}^{b-1}\alpha_j\Bigl(\bigotimes_{k=0}^{M-1}E_{\ell_k}\Bigr)
         \bigotimes_{k=0}^{M-1}\omega_j^k.
     \end{align*}
 
-    Let $L_0$ be the constant of
-    Lemma~\ref{lem:ldp_inhomogeneous_long_range_long_blocks} for bond dimension
-    $Db$ and $b$ labels, and let $m_0=L_0+2$. If $M<m_0$, then $\Phi$ is a
-    chain state of bond dimension $Db$ on $N\le m_0L$ sites by
-    Lemma~\ref{lem:ldp_placed_pairs_chain}, and is prepared exactly in depth
-    $O(L)$ by Lemma~\ref{thm:ldp_inhomogeneous_exact}.
+    Let $L_0$ be the constant of Lemma~\ref{lem:ldp_inhomogeneous_long_range_long_blocks} for bond dimension
+    $Db$ and $b$ labels, and $m_0=L_0+2$. If $M<m_0$, $\Phi$ is a chain state of bond dimension $Db$ on
+    $N\le m_0L$ sites (Lemma~\ref{lem:ldp_placed_pairs_chain}); use Lemma~\ref{thm:ldp_inhomogeneous_exact}.
 
-    If $M\ge m_0$, merge the blocks into groups of at least $m_0$ and at most
-    $2m_0$ consecutive ones. The merged blocks have at least $L_0$ and at most
-    $2m_0L$ sites. On merged block $K$, let $R_K^j$ be the product of
-    Lemma~\ref{lem:ldp_merged_blocks_orthonormal} for the pairs $\omega_j^k$ on
-    its inner cuts. The tensors $\bigoplus_jR_K^j$ are the blocked tensors of
-    one chain of bond dimension $Db$. By
-    Lemma~\ref{lem:ldp_merged_blocks_orthonormal} the matrix of
-    $\bigoplus_jR_K^j$ from bond pairs to physical configurations is a partial
-    isometry whose initial space consists of the pairs with equal labels, so it
-    is its own polar isometric factor. The pairs on the outer cuts,
-    supplemented by the label $j$ on both sides, are orthonormal in $j$, and
-    their coherent sum is carried to $\Phi$ by these partial isometries.
-    Lemma~\ref{lem:ldp_inhomogeneous_long_range_long_blocks} prepares it in
-    depth $O(L)$.
+    If $M\ge m_0$, merge the blocks into groups of $m_0$ to $2m_0$. For group $K$ let $R_K^j$
+    be the product of Lemma~\ref{lem:ldp_merged_blocks_orthonormal} over its inner cuts. By that lemma
+    $\bigoplus_jR_K^j$, of bond dimension $Db$, is a partial isometry on the pairs of equal
+    labels, hence its own polar factor. These isometries carry the pairs on the outer cuts, labelled by $j$, to
+    $\Phi$; apply Lemma~\ref{lem:ldp_inhomogeneous_long_range_long_blocks}.
 
-    For $D=1$ the pairs span one dimension and $\psi$ is a product state by
-    Lemma~\ref{thm:ldp_isometric_extension_depth}. The norm and the overlap follow from
-    Lemmas~\ref{lem:ldp_inhomogeneous_long_range_norm}
-    and~\ref{thm:ldp_isometric_extension_overlap}.
+    For $D=1$ use Lemma~\ref{thm:ldp_isometric_extension_depth}. Norm and overlap are
+    Lemmas~\ref{lem:ldp_inhomogeneous_long_range_norm} and~\ref{thm:ldp_isometric_extension_overlap}.
 \end{proof}

@@ -62,13 +62,10 @@ That $A(\gamma)$ is injective for $\gamma\in(0,1)$ is asserted in
     The unweighted letters span $\End(V)$. The tensor $A(\gamma)$ depends
     continuously on $\gamma\in\R$ and is injective for $0<\gamma<1$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_mixed_endpoint_tensor,def:injective,thm:spt_normalized_bond_interpolation}
-    Endpoint injectivity gives every matrix in each diagonal block, and
-    the mixed letters give every off-diagonal matrix unit. In
-    (\ref{eq:mpo_mixed_weight}) the weight $W(\gamma)$ is continuous, and
-    invertible in the open interval, so it preserves the span.
+    Endpoint injectivity gives the diagonal blocks, the mixed letters the rest. The weight $W(\gamma)$ in
+    (\ref{eq:mpo_mixed_weight}) is continuous, and invertible for $0<\gamma<1$.
 \end{proof}
 
 \begin{definition}[Extended two-site support]
@@ -102,16 +99,12 @@ That $A(\gamma)$ is injective for $\gamma\in(0,1)$ is asserted in
     If $B$ is injective and $W\neq0$, then $\Gamma_{B,W}$ is injective
     and $\dim\mathcal S'_{B,W}=D^2$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:one_block_injective_of_injective,lem:block_injective_two_sided_word_span,def:mpo_mixed_extended_support,def:eval_word}
-    The products $B^iWB^j$ span the full matrix algebra by
-    Lemmas~\ref{lem:one_block_injective_of_injective}
-    and~\ref{lem:block_injective_two_sided_word_span}:
-    injectivity of $B$ extends their span to every $RWS$, and if $W_{ab}\neq0$,
-    then $|i\rangle\langle a|W|b\rangle\langle j|
-        =W_{ab}|i\rangle\langle j|$ gives every matrix unit.
-    So $\Gamma_{B,W}(X)=0$ gives $\tr(YX)=0$ for all $Y$, hence $X=0$.
+    By Lemmas~\ref{lem:one_block_injective_of_injective} and~\ref{lem:block_injective_two_sided_word_span} the span
+    of the $B^iWB^j$ contains every $RWS$, hence, if $W_{ab}\neq0$, every
+    $|i\rangle\langle a|W|b\rangle\langle j|=W_{ab}|i\rangle\langle j|$. So $\Gamma_{B,W}(X)=0$ gives $\tr(YX)=0$ for
+    all $Y$.
 \end{proof}
 
 \begin{lemma}[Continuous extension of the parent terms]
@@ -134,27 +127,19 @@ That $A(\gamma)$ is injective for $\gamma\in(0,1)$ is asserted in
     the canonical local parent interaction continuously to both endpoints
     $p=0,1$, with the limits $I-\Pi_{\mathcal S'_p}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_mixed_interior,thm:mpo_inserted_boundary_injective,thm:spt_normalized_bond_interpolation,lem:uncle_local_projector_continuity,lem:mem_ground_space_es,lem:ground_space_map_apply,def:mpo_mixed_extended_support,def:eval_word,rem:euclidean_local_projector_ingredients}
-    Since both endpoint bond dimensions are positive,
-    $W(\gamma)\neq0$ for every real $\gamma$.
-    Lemmas~\ref{thm:mpo_mixed_interior}
-    and~\ref{thm:mpo_inserted_boundary_injective} give injectivity of
-    $\Gamma_\gamma$.
-    Its entries are continuous, and the inverse-Gram expression
+    As $W(\gamma)\neq0$, $\Gamma_\gamma$ is injective (Lemmas~\ref{thm:mpo_mixed_interior}
+    and~\ref{thm:mpo_inserted_boundary_injective}), and by Lemma~\ref{lem:uncle_local_projector_continuity}
     \begin{align}
         \Pi_{\mathcal S'_\gamma}
          & =\Gamma_\gamma(\Gamma_\gamma^*\Gamma_\gamma)^{-1}
         \Gamma_\gamma^*
     \end{align}
-    is continuous by Lemma~\ref{lem:uncle_local_projector_continuity}.
-    In the open interval, $W(\gamma)$ is invertible, so the substitution
-    $X\mapsto W(\gamma)X$ in
-        \begin{tnmath}
-            \[ \tn[trace]{ A(\gamma) & A(\gamma) & X } \by{\eqref{eq:mpo_mixed_weight}} \tn[trace]{ A & W(\gamma) & A & W(\gamma) & X } \]
+    is continuous. For $0<\gamma<1$ substitute $X\mapsto W(\gamma)X$, a bijection, in
+    \begin{tnmath}
+            \[ \tn[trace]{ A(\gamma) & A(\gamma) & X } \by{\eqref{eq:mpo_mixed_weight}} \tn[trace]{ A & W(\gamma) & A & W(\gamma) & X }. \]
         \end{tnmath}
-        gives the equality of supports.
 \end{proof}
 
 \subsection{The first endpoint}

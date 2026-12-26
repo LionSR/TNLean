@@ -48,17 +48,12 @@ combinations of nonempty words.
     for every $j$. If moreover every $C_j$ has a nonzero letter, $a$ can be chosen in $F_+$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_separation}
-    By Burnside's theorem the words act on $\C^{D_j}$ as the full matrix algebra, so there is
-    $b_j\in F_+$ with $b_j(C_j)=Y_j$ whenever $C_j$ has a nonzero letter. The word-algebra modules
-    of the $C_j$ are simple and pairwise non-isomorphic, and Lemma~\ref{thm:asym_separation} gives
-    $p_j\in F_+$ with $p_j(C_k)=\delta_{jk}\Id$ for every $C_j$ with a nonzero letter. An
-    irreducible tensor of positive bond dimension whose letters all vanish has $D=1$, and two such
-    are gauge related, so there is at most one, $C_{j_0}$. Then
-    $a=\sum_jb_jp_j+Y_{j_0}\bigl(1-\sum_jp_j\bigr)$, the second term present only when $C_{j_0}$
-    exists, satisfies $a(C_j)=Y_j$ for every $j$, and lies in $F_+$ when there is no $C_{j_0}$.
+    For $C_j$ with a nonzero letter Burnside's theorem gives $b_j\in F_+$ with $b_j(C_j)=Y_j$, and
+    Lemma~\ref{thm:asym_separation} $p_j\in F_+$ with $p_j(C_k)=\delta_{jk}\Id$. An irreducible tensor
+    with zero letters has $D=1$, so there is at most one, $C_{j_0}$. Take
+    $a=\sum_jb_jp_j+Y_{j_0}\bigl(1-\sum_jp_j\bigr)$, the second term only if $C_{j_0}$ exists.
 \end{proof}
 
 \begin{lemma}[Independence of the word traces]
@@ -96,16 +91,11 @@ combinations of nonempty words.
     compression whose order is the order of the labels.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:asym_flag_data}
-    Block upper triangular matrices map $E_k$ into $E_k$, so $B^iM_k=G^{-1}(GB^iG^{-1})E_k\subseteq M_k$;
-    the letters induced on $E_k/E_{k-1}$ by $GB^iG^{-1}$ are the diagonal blocks, which are $C_s^i$
-    on a block slot and zero on a one-dimensional zero slot. Conversely, choose a complement of
-    $M_{k-1}$ in $M_k$ for every $k$ and a basis of it in which the induced letters are $C_s^i$
-    (the label provides one); the matrix $G$ whose rows are the dual basis of the union of these
-    bases is block upper triangular with the prescribed diagonal blocks. The flag of the
-    compression so obtained is the given flag.
+    The upper triangular $GB^iG^{-1}$ preserve $E_k$ and induce the diagonal blocks on $E_k/E_{k-1}$.
+    Conversely, extend a basis of $M_{k-1}$ to one of $M_k$, for every $k$, by vectors in which the
+    induced letters are those of the label; $G$ has the dual basis as rows.
 \end{proof}
 
 \begin{lemma}[The compression maps in terms of the flag]
@@ -125,13 +115,11 @@ combinations of nonempty words.
     $W_bV_{b'}=0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For $x=G^{-1}e$ with $e\in E_k$, $W_bx$ is the $k$-th block of $e$, which vanishes exactly when
-    $e\in E_{k-1}$; the $k$-th block of $(GB^iG^{-1})e$ is the diagonal block times the $k$-th block
-    of $e$ because the row $k$ of a block upper triangular matrix meets only the columns $q\geq k$
-    and $e$ has no component beyond $k$. The column block $V_b$ of $G^{-1}$ places a vector in the
-    $k$-th block, and $W_bV_{b'}$ is the block of $GG^{-1}=1$ at $(b,b')$.
+\begin{proof}\leanok
+    For $x=G^{-1}e$ with $e\in E_k$, $W_bx$ is the $k$-th block of $e$, which vanishes exactly on
+    $E_{k-1}$. As $e$ has no component beyond $k$, the $k$-th block of $(GB^iG^{-1})e$ is the diagonal
+    block times that of $e$. $V_b$ places a vector in the $k$-th block, and $W_bV_{b'}$ is a block of
+    $GG^{-1}=1$.
 \end{proof}
 
 \subsection{The matching of two flags}
@@ -155,17 +143,13 @@ combinations of nonempty words.
     letters, where $K=P\wedge Q'=Q\wedge P'$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    $P\vee(Q\wedge P')$ and $P\vee U$ lie between $P$ and $Q$ with the first strictly below the
-    second, so the first is $P$ and the second is $Q$, since nothing lies strictly between $P$ and
-    $Q$. Then $P'\vee U$ equals $P'$ or $Q'$, and the first case gives $U\leq Q\wedge P'\leq P$, so
-    $P\vee U=P\neq Q$; hence $P'\vee U=Q'$. Next $P'\vee(Q'\wedge P)$ equals $P'$ or $Q'$; in the
-    second case $Q'\leq P\vee P'$ and the modular law gives
-    $U\leq Q\wedge(P\vee P')=P\vee(Q\wedge P')=P$, again contradicting $P\vee U=Q$. The two
-    inclusions $Q\wedge P'\leq P\wedge Q'$ and $Q'\wedge P\leq Q\wedge P'$ give the equality, and
-    the exchanged inequality is $P'<Q'$. The isomorphisms are the second isomorphism theorem for
-    $U$ against $P$ and against $P'$.
+\begin{proof}\leanok
+    $P\vee(Q\wedge P')<P\vee U$ lie between $P$ and $Q$, so they equal $P$ and $Q$, and $U\not\leq P$.
+    If $P'\vee U=P'$, then $U\leq Q\wedge P'\leq P$. If $P'\vee(Q'\wedge P)=Q'$, then $Q'\leq P\vee P'$
+    and by the modular law $U\leq Q\wedge(P\vee P')=P\vee(Q\wedge P')=P$. Both are false, so $P'\vee
+    U=Q'$ and $P'\vee(Q'\wedge P)=P'$. Hence $Q'\wedge P\leq P'$, so $P\wedge Q'=Q\wedge P'$, and the
+    exchanged inequality is $P'<Q'$. The isomorphisms are the second isomorphism theorem for $U$ against
+    $P$ and $P'$.
 \end{proof}
 
 \begin{lemma}[The matching]
@@ -195,13 +179,11 @@ combinations of nonempty words.
     $U=M_k\cap\widetilde M_{\pi(k)}$ and $K=M_{k-1}\cap\widetilde M_{\pi(k)}=M_k\cap\widetilde M_{\pi(k)-1}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asym_uniq_step}
-    The subspaces $M_{k-1}+(M_k\cap\widetilde M_j)$ increase with $j$ from $M_{k-1}$ to $M_k$, each
-    equal to one of the two since $M_k/M_{k-1}$ is irreducible, so exactly one step is strict.
-    Lemma~\ref{lem:asym_uniq_step} applied to the two covering pairs shows that the rule for the
-    exchanged flags sends $k'$ back to $k$, and gives the identities and the isomorphisms.
+    The subspaces $M_{k-1}+(M_k\cap\widetilde M_j)$ increase with $j$ from $M_{k-1}$ to $M_k$, and
+    $M_k/M_{k-1}$ is irreducible, so exactly one step is strict. Lemma~\ref{lem:asym_uniq_step} gives
+    the identities and isomorphisms, and that the rule for the exchanged flags sends $k'$ back to $k$.
 \end{proof}
 
 \begin{lemma}[The blocks are unique]
@@ -218,14 +200,11 @@ combinations of nonempty words.
     $\widetilde C_{\tau(s)}$ gauge related to $C_s$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{prop:asym_uniq_matching}
-    The matching pairs steps with gauge related induced letters. On a zero step every letter is
-    zero; on a block step some letter is nonzero, because a normal tensor of positive bond
-    dimension has words of some positive length spanning a nonzero matrix algebra. Gauge related
-    tensors have zero letters together, so zero steps are paired with zero steps, which gives
-    $z=\widetilde z$, and block steps with block steps, which gives $\tau$.
+    The matching pairs steps with gauge related letters. These vanish on a zero step, but not on a block
+    step, as the long words of a normal tensor span a nonzero matrix algebra. So $z=\widetilde z$, and
+    $\tau$ pairs the block steps.
 \end{proof}
 
 \begin{lemma}[The matching as a rank test]
@@ -249,13 +228,11 @@ combinations of nonempty words.
     $\mathrm{rank}(G_{\leq k-1}\ \widetilde G_{\leq k'})=\mathrm{rank}(G_{\leq k}\ \widetilde G_{\leq k'})$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{prop:asym_uniq_matching}
-    The columns of $G^{-1}$ at the positions $1,\ldots,k$ span $G^{-1}E_k=M_k$. The two ranks agree
-    exactly when $M_k\subseteq M_{k-1}+\widetilde M_{k'}$, that is, when
-    $M_{k-1}+(M_k\cap\widetilde M_{k'})=M_k$ by the modular law; by
-    Lemma~\ref{prop:asym_uniq_matching} the least such $k'$ is $\pi(k)$.
+    The columns of $G^{-1}$ at the positions $1,\ldots,k$ span $G^{-1}E_k=M_k$. By the modular law the
+    ranks agree exactly when $M_{k-1}+(M_k\cap\widetilde M_{k'})=M_k$; apply
+    Lemma~\ref{prop:asym_uniq_matching}.
 \end{proof}
 
 \subsection{Uniqueness of the compression maps}
@@ -289,19 +266,15 @@ combinations of nonempty words.
     given labelled flag are therefore a single orbit of the group of such matrices, acting freely.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asym_uniq_maps,lem:asym_normal_intertwiner}
-    $h$ preserves every $E_k$, hence is block upper triangular, and so is $h^{-1}$. The diagonal
-    block of $h(GB^iG^{-1})h^{-1}$ at a block slot $s$ is $h_{ss}C_s^ih_{ss}^{-1}$ and must equal
-    $C_s^i$, that is,
+    $h$ and $h^{-1}$ preserve every $E_k$, so they are block upper triangular. At a block slot
     \begin{tnmath}
         \[ \tn{ h_{ss} & C_s } = \tn{ C_s & h_{ss} }, \]
     \end{tnmath}
-    so $h_{ss}$ commutes with every letter of the normal tensor $C_s$ and is a scalar; on a
-    zero slot it is a nonzero number. The displayed formulas are the rows of $hG$ and the columns of
-    $G^{-1}h^{-1}$. For the converse, conjugating a block upper triangular matrix by $h$ keeps it
-    block upper triangular and keeps the diagonal blocks, and $(hG)^{-1}E_k=G^{-1}E_k$.
+    so $h_{ss}$ is a scalar, as $C_s$ is normal. The formulas are the rows of $hG$ and the columns of
+    $G^{-1}h^{-1}$. Conversely, conjugation by $h$ keeps the triangular form and its diagonal blocks,
+    and $(hG)^{-1}E_k=G^{-1}E_k$.
 \end{proof}
 
 \begin{lemma}[The compressions with one labelled flag form a torsor]
@@ -351,27 +324,20 @@ combinations of nonempty words.
     two labelled flags coincide, $U=M_k$ and $\mathcal N=M_{k-1}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{prop:asym_uniq_matching,lem:asym_uniq_maps}
-    By Lemma~\ref{prop:asym_uniq_matching}, $M_{k-1}+U=M_k$, $\widetilde M_{k'-1}+U=\widetilde M_{k'}$
-    and $U\cap M_{k-1}=K=U\cap\widetilde M_{k'-1}$. By Lemma~\ref{lem:asym_uniq_maps}, $W_b$
-    restricted to $U$ intertwines the letters with $C_b$, is onto $\C^{n_k}$ since
-    $W_b(U)=W_b(M_{k-1}+U)=W_b(M_k)$, and has kernel $K$; the same for $\widetilde W_{b'}$. Define
-    $Xv=\widetilde W_{b'}u$ for any $u\in U$ with $W_bu=v$; the choice does not matter since
-    $\widetilde W_{b'}$ kills $K$. Then $X$ is bijective and intertwines: for $u\in U$ with $W_bu=v$,
+    By Lemmas~\ref{prop:asym_uniq_matching} and~\ref{lem:asym_uniq_maps} $W_b$ and $\widetilde W_{b'}$
+    are surjective on $U$ with the same kernel $K=U\cap M_{k-1}=U\cap\widetilde M_{k'-1}$. So
+    $XW_bu=\widetilde W_{b'}u$, $u\in U$, defines one bijective $X$, and for $v=W_bu$
     \begin{tnmath}
         \begin{align*}
             \tn{ X & C_b & |v\rangle } &= \tn{ X & W_b & B & |u\rangle } = \tn{ \widetilde W_{b'} & B & |u\rangle } \\
-            &= \tn{ \widetilde C_{b'} & \widetilde W_{b'} & |u\rangle } = \tn{ \widetilde C_{b'} & X & |v\rangle },
+            &= \tn{ \widetilde C_{b'} & \widetilde W_{b'} & |u\rangle } = \tn{ \widetilde C_{b'} & X & |v\rangle }.
         \end{align*}
     \end{tnmath}
-    since $B^iu\in U$. It is unique because
-    $W_b$ maps $U$ onto $\C^{n_k}$. For the injections, decompose $\widetilde V_{b'}v=y+u$ with
-    $y\in\widetilde M_{k'-1}$, $u\in U$ and $V_bX^{-1}v=y'+u'$ with $y'\in M_{k-1}$, $u'\in U$; applying
-    $\widetilde W_{b'}$ and $W_b$ gives $W_b(u-u')=0$, so $u-u'\in K\subseteq M_{k-1}$, and the
-    difference lies in $\mathcal N$. On a zero slot $X$ is $1\times1$; when the two diagonal blocks
-    are the same normal tensor, $X$ commutes with every letter and is a scalar by
+    As $\widetilde M_{k'}=\widetilde M_{k'-1}+U$ and $M_k=M_{k-1}+U$, write $\widetilde V_{b'}v=y+u$ and
+    $V_bX^{-1}v=y'+u'$ with $u,u'\in U$. Then $W_bu=X^{-1}v=W_bu'$, so $u-u'\in K$ and the difference
+    lies in $\mathcal N$. For $\widetilde C_{b'}=C_b$, $X$ is a scalar by
     Lemma~\ref{lem:asym_normal_intertwiner}.
 \end{proof}
 
@@ -387,13 +353,11 @@ combinations of nonempty words.
     $\widetilde V_{b'}-V_bX^{-1}=(G_{\leq k-1}\ \widetilde G_{\leq\pi(k)-1})\,R$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_uniq_different_flags,lem:asym_uniq_rank_test}
-    Apply Lemma~\ref{thm:asym_uniq_different_flags} to every column of $Y_U$, and to every column of
-    $\widetilde V_{b'}-V_bX^{-1}$, which therefore lies in
-    $\mathcal N=M_{k-1}+\widetilde M_{\pi(k)-1}$, which is the column span of
-    $(G_{\leq k-1}\ \widetilde G_{\leq\pi(k)-1})$ by Lemma~\ref{lem:asym_uniq_rank_test}.
+    Apply Lemma~\ref{thm:asym_uniq_different_flags} to the columns of $Y_U$ and of $\widetilde
+    V_{b'}-V_bX^{-1}$. The latter lie in $\mathcal N$, the column span of $(G_{\leq k-1}\ \widetilde
+    G_{\leq\pi(k)-1})$ by Lemma~\ref{lem:asym_uniq_rank_test}.
 \end{proof}
 
 \begin{lemma}[A basis adapted to both flags]
@@ -447,16 +411,13 @@ combinations of nonempty words.
     Lemma~\ref{thm:asym_uniq_different_flags}; hence $\widetilde GG^{-1}=\widetilde{\mathsf A}P_X\mathsf A^{-1}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_uniq_different_flags,prop:asym_uniq_matching,lem:asym_uniq_maps}
-    $U_k/K_k$ is isomorphic to $M_k/M_{k-1}$, so $\dim L_k$ is the size of the slot at $k$, and
-    $M_k=M_{k-1}+U_k=M_{k-1}+K_k+L_k=M_{k-1}\oplus L_k$ since $K_k\subseteq M_{k-1}$ and $L_k\cap M_{k-1}\subseteq K_k$;
-    induction on $k$, and the same for the second flag through $\pi$. $\Gamma$ is invertible because
-    $W_{\sigma(j)}$ is injective on $L_j$. Both $G$ and $\Gamma$ map $M_k$ onto $E_k$, so $G\Gamma^{-1}$ is
-    block upper triangular, with identity diagonal blocks because both read the step through
-    $W_{\sigma(k)}$; reading the $L_j$ through $\widetilde W$ instead gives $X_j$ times the reading
-    through $W$, by Lemma~\ref{thm:asym_uniq_different_flags}, which is $P_X\Gamma$.
+    As $K_k\subseteq M_{k-1}$ and $L_k\cap M_{k-1}\subseteq K_k$, $M_k=M_{k-1}+U_k=M_{k-1}\oplus L_k$;
+    induct on $k$, for the second flag through $\pi$. $\Gamma$ is invertible, as $W_{\sigma(j)}$ is
+    injective on $L_j$. Both $G$ and $\Gamma$ map $M_k$ onto $E_k$ and read the step through
+    $W_{\sigma(k)}$, so $G\Gamma^{-1}$ has the stated form. By Lemma~\ref{thm:asym_uniq_different_flags}
+    $\widetilde W$ reads $L_j$ as $X_jW$, which gives $P_X\Gamma$.
 \end{proof}
 
 \begin{lemma}[Unipotent changes of two compressions]
@@ -487,15 +448,14 @@ combinations of nonempty words.
     and $\widetilde u$ for which the factors are $\mathsf A_1$ and $\widetilde{\mathsf A}_1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_uniq_common_basis,thm:asym_uniq_same_flag}
-    By Lemma~\ref{thm:asym_uniq_same_flag} the two changes keep the flags, hence the matching, the
-    subspaces $U_k$ and $K_k$ and the complements $L_k$. The row of $uG$ at the slot of position $j$
-    is $W_{\sigma(j)}+\sum_{c\text{ after }j}u_{jc}W_c$, and every $W_c$ with $c$ after $j$ vanishes
-    on $L_j\subseteq M_j$, so $\Gamma$ is unchanged; likewise for $\widetilde u\widetilde G$, so $P_X$
-    is unchanged. Then $uG=u\mathsf A\Gamma$ and $\widetilde u\widetilde G=\widetilde u\widetilde{\mathsf A}P_X\Gamma$.
-    For the converse take $u=\mathsf A_1\mathsf A^{-1}$ and $\widetilde u=\widetilde{\mathsf A}_1\widetilde{\mathsf A}^{-1}$.
+    By Lemma~\ref{thm:asym_uniq_same_flag} the changes keep the flags, hence $\pi$, $U_k$, $K_k$ and
+    $L_k$. The row of $uG$ at the position $j$ is $W_{\sigma(j)}+\sum_{c\text{ after }j}u_{jc}W_c$,
+    where the $W_c$ vanish on $L_j\subseteq M_j$, so $\Gamma$ and likewise $P_X$ are unchanged, and
+    $uG=u\mathsf A\Gamma$, $\widetilde u\widetilde G=\widetilde u\widetilde{\mathsf A}P_X\Gamma$.
+    Conversely, take $u=\mathsf A_1\mathsf A^{-1}$ and $\widetilde u=\widetilde{\mathsf
+    A}_1\widetilde{\mathsf A}^{-1}$.
 \end{proof}
 
 \begin{theorem}[The set of all compressions]
@@ -535,13 +495,11 @@ combinations of nonempty words.
     invariant flags $F$, of the $T_{\sigma_F}$-orbits of $(\sigma_F,G_F)$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{prop:asym_uniq_dictionary,thm:asym_uniq_torsor}
-    Lemma~\ref{prop:asym_uniq_dictionary} gives the first statement and the choice $F\mapsto(\sigma_F,G_F)$. Given a
-    compression, $F$ must be its labelled flag; it then has
-    the number of zero slots, the order and the flag of $(\sigma_F,G_F)$, and
-    Lemma~\ref{thm:asym_uniq_torsor} gives exactly one $h$.
+    Lemma~\ref{prop:asym_uniq_dictionary} gives the first statement and the $(\sigma_F,G_F)$. For a
+    given compression, $F$ must be its labelled flag, and Lemma~\ref{thm:asym_uniq_torsor} gives exactly
+    one $h$.
 \end{proof}
 
 \subsection{Long words and the one-block case}
@@ -561,10 +519,8 @@ combinations of nonempty words.
     $M_{k_{\min}-1}$, where $k_{\min}$ and $k_{\max}$ are the first and last positions of block slots.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The block $(p,q)$ of a product of $n$ block upper triangular matrices is a sum over
-    non-decreasing chains of positions from $p$ to $q$,
+\begin{proof}\leanok
+    The block $(p,q)$ of a product of $n$ letters is
     \begin{tnmath}
         \begin{align*}
             & \tn{ W_p & B & B & \cdots & B & V_q } \\
@@ -572,9 +528,8 @@ combinations of nonempty words.
             \tn[gap=.6]{ W_p & B & V_{k_1} & W_{k_1} & B & V_{k_2} & \cdots & W_{k_{n-1}} & B & V_q }.
         \end{align*}
     \end{tnmath}
-    If no block slot lies between $p$ and $q$,
-    every chain runs through at most $z$ positions, so for $n\geq z$ it has an equal step whose
-    factor is the diagonal block of a zero slot, which is zero.
+    If no block slot lies between $p$ and $q$ and $n\geq z$, a chain among at most $z$ positions has an
+    equal step, whose factor is the zero diagonal block of a zero slot.
 \end{proof}
 
 \begin{lemma}[Bare uniqueness at the ends of the flag; the one-block theorem]
@@ -605,19 +560,17 @@ combinations of nonempty words.
     for every word with $|w|\geq D_B-D_s$; for every $z\geq1$ this bound cannot be lowered in either identity.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_uniq_different_flags,lem:asym_uniq_long_words}
-    Since $C_s$ occurs once, the matching pairs the two $s$-steps. If both are last, $U$ is the
-    whole space; if both are first, $\mathcal N=0$. For the identities with words attached,
-    Lemma~\ref{lem:asym_uniq_long_words} gives $B^w\C^{D_B}\subseteq U$ and $B^w\mathcal N=0$ for
-    $|w|\geq z$, and Lemma~\ref{thm:asym_uniq_different_flags} applies to every $B^wx$. For the
-    sharpness, the tensor with one letter acting on $\C^{1+z}$ by $e_0\mapsto e_0$, $e_j\mapsto e_{j-1}$
-    has the compressions with the block first (identity gauge, $W=e_0^{\mathsf T}$) and with the
-    block last (basis $e_{j-1}-e_j$, $e_0$; $\widetilde W=e_0^{\mathsf T}+\cdots+e_z^{\mathsf T}$), and
-    $WB^n=e_0^{\mathsf T}+\cdots+e_{\min(n,z)}^{\mathsf T}$ is proportional to $\widetilde WB^n=\widetilde W$
-    exactly when $n\geq z$. Transposing this tensor and its compression pairs exchanges projections
-    and embeddings and gives the sharpness of the second identity.
+    The matching pairs the two $s$-steps, with $U=\C^{D_B}$ if both are last and $\mathcal N=0$ if both
+    are first. For $|w|\geq z$, $B^w\C^{D_B}\subseteq U$ and $B^w\mathcal N=0$ by
+    Lemma~\ref{lem:asym_uniq_long_words}. Apply Lemma~\ref{thm:asym_uniq_different_flags}.
+
+    For sharpness let one letter on $\C^{1+z}$ map $e_0\mapsto e_0$, $e_j\mapsto e_{j-1}$, with the block
+    first ($W=e_0^{\mathsf T}$) or last (basis $e_{j-1}-e_j$, $e_0$; $\widetilde W=e_0^{\mathsf
+    T}+\cdots+e_z^{\mathsf T}$). Then $WB^n=e_0^{\mathsf T}+\cdots+e_{\min(n,z)}^{\mathsf T}$ is
+    proportional to $\widetilde WB^n=\widetilde W$ exactly when $n\geq z$. Transpose for the second
+    identity.
 \end{proof}
 
 \subsection{Split compressions}
@@ -652,13 +605,10 @@ combinations of nonempty words.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:asym_normal_intertwiner}
-    The off-class and block-to-zero vanishing follow directly from
-    irreducibility and Lemma~\ref{lem:asym_normal_intertwiner}. Expanding the
-    row product $P_{t'}XN$ over all slots drops every zero slot and every
-    outside-class slot, leaving the weighted class sum after substituting
-    $X_{t's}=\mu_{t's}(X)Y_{t'}Y_s^{-1}$ and cancelling $Y_{t'}^{-1}Y_{t'}=1$.
-    Multiplicativity of $\mu$ and of the zero-slot block follows by applying
-    this expansion to a product $XY$ of intertwiners.
+    Between distinct gauge classes, or a block and a zero slot, $X$ vanishes by irreducibility and
+    Lemma~\ref{lem:asym_normal_intertwiner}. So only the class remains in $P_{t'}XN$; substitute
+    $X_{t's}=\mu_{t's}(X)Y_{t'}Y_s^{-1}$. For multiplicativity apply this to a product $XY$ of
+    intertwiners.
 \end{proof}
 
 \begin{lemma}[Uniqueness of split compressions, bare form]
@@ -691,23 +641,19 @@ combinations of nonempty words.
     compressions of Theorem~\ref{thm:asym_multiblock}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asym_normal_intertwiner}
-    In the two coordinate systems the letters are block diagonal, so $h$ intertwines two block
-    diagonal tensors and each block $h_{b'b}=\widetilde W_{b'}V_b$ intertwines the diagonal block at $b$ with that at
-    $b'$,
+    Each block $h_{b'b}=\widetilde W_{b'}V_b$ is an intertwiner:
     \begin{tnmath}
         \begin{align*}
             \tn{ h_{b'b} & C_b } &= \tn{ \widetilde W_{b'} & V_b & C_b } = \tn{ \widetilde W_{b'} & B & V_b } \\
-            &= \tn{ C_{b'} & \widetilde W_{b'} & V_b } = \tn{ C_{b'} & h_{b'b} };
+            &= \tn{ C_{b'} & \widetilde W_{b'} & V_b } = \tn{ C_{b'} & h_{b'b} }.
         \end{align*}
     \end{tnmath}
-    Lemma~\ref{lem:asym_normal_intertwiner} makes it zero unless the two are gauge related,
-    and between a block slot and a zero slot a nonzero intertwiner would give a nonzero vector
-    killed by every letter of a normal tensor. Without repetition the row of $h$ at $s$ has the
-    single nonzero block $\lambda_s1$, and likewise the column of $h^{-1}$, which intertwines in the
-    reverse direction, with $\lambda_s\lambda'_s=1$ from $\widetilde W_s\widetilde V_s=1$.
+    So it vanishes unless the diagonal blocks are gauge related
+    (Lemma~\ref{lem:asym_normal_intertwiner}), and between a block slot and a zero slot, as no nonzero
+    vector is killed by every letter of a normal tensor. Without repetition the invertible $h$ keeps
+    only a scalar $\lambda_s\neq0$ at $s$.
 \end{proof}
 
 \begin{lemma}[Split compressions, subspace form]

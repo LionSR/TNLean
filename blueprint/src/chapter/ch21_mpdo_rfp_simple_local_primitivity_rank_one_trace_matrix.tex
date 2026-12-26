@@ -16,10 +16,8 @@
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    An idempotent has trace equal to its rank, so the range of $T$ is spanned by
-    one vector $a\neq0$. Every column of $T$ is $b_j a$ for a scalar $b_j$.
+\begin{proof}\leanok
+    The rank of an idempotent is its trace, so the columns of $T$ are multiples $b_ja$ of one vector.
 \end{proof}
 
 \begin{lemma}[Rank of a strictly positive idempotent]
@@ -31,14 +29,11 @@
     $i,j\in I$. Then $\rank(P)=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Every coordinate of $u=P\mathbf 1$ is positive, and $Pu=u$. For a fixed vector
-    $x$, let $k$ be an index at which $x_i/u_i$ is maximal and set $c=x_k/u_k$. Then
-    $y=cu-x$ is non-negative, $y_k=0$, and $Py=y$, so
+\begin{proof}\leanok
+    The vector $u=P\mathbf 1$ is positive and fixed. For a fixed $x$ let $c=\max_ix_i/u_i$, attained at $k$.
+    Then $y=cu-x\geq0$ is fixed with $y_k=0$, and
     \[ 0=y_k=(Py)_k=\sum_jP_{k,j}y_j \]
-    with every $P_{k,j}>0$. Hence $y=0$: every fixed vector is proportional to $u$,
-    and the range of an idempotent is its fixed space.
+    gives $y=0$. So $u$ spans the fixed space, the range of $P$.
 \end{proof}
 
 \begin{lemma}[Rank and factorization of a stationary primitive square]
@@ -57,17 +52,14 @@
     \cite[Appendix~C.2, line~1613]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:matrix_positive_idempotent_rank_one,thm:matrix_idempotent_trace_one_rank_one}
-    Primitivity gives $m\geq1$ with $(T^m)_{i,j}>0$ for every $i,j$, and $T^2=T^3$
-    gives $T^N=T^2$ for every $N\geq2$. Hence $T^2=T^{2m}$ is idempotent, and for
-    every $i,j$
+    For some $m\geq1$ all entries of $T^m$ are positive, and $T^N=T^2$ for $N\geq2$. So $T^2=T^{2m}$ is
+    idempotent, and
     \begin{tnmath}
         \[ \tn{ T^2 : left=i, right=j } = \tn{ T^m : left=i & T^m : right=j } = \sum_k(T^m)_{i,k}(T^m)_{k,j}>0. \]
     \end{tnmath}
-    By Lemma~\ref{thm:matrix_positive_idempotent_rank_one},
-    $\rank(T^2)=1$, so $T^2=ab^{\mathsf T}$. The trace of an idempotent is its rank:
+    By Lemma~\ref{thm:matrix_positive_idempotent_rank_one} $T^2=ab^{\mathsf T}$ has rank one, which is its trace:
     \begin{tnmath}
         \[ 1 = \tn[trace]{ T^2 } = \tn[trace]{ a & b } = \tn{ b & a }. \]
     \end{tnmath}

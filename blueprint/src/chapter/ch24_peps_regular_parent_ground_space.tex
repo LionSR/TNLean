@@ -25,14 +25,9 @@
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The four-step plaquette walk has support $R_v$, so its induced graph
-    is connected. Translation by $v$ carries the closed-cell realization
-    of $R_0$ homeomorphically onto that of $R_v$.
-    The realization of $R_0$ is the image of
-    $[-\tfrac12,\tfrac32]^2$ under the quotient map.
-    Since $2<m,n$, this restriction of the quotient map is injective.
-    The compact rectangle is therefore homeomorphic to its image;
-    its convexity gives simple connectedness.
+    The four-step plaquette walk connects $R_v$. Translate to $v=0$: the realization is the image of
+    $[-\tfrac12,\tfrac32]^2$ under the quotient map, injective there since $2<m,n$, hence homeomorphic to this
+    compact convex set.
 \end{proof}
 
 \begin{lemma}[Full regular torus parent ground space]%
@@ -54,23 +49,15 @@
     to the regular representation and the indicated torus periods.
 \end{lemma}
 \begin{proof}\leanok
-    Each plaquette is connected with simply connected realization,
-    so every commuting closure is annihilated by every $P_v$.
-    Conversely, reconstruction from regular inverse coordinates and
-    flat-connection reduction express every vector in $\ker H$
-    as a linear combination of commuting closures.
-    On a $3\times3$ torus the closure is, with
-    $L_q(\beta,\alpha)=\mathbf1_{\{\beta=q\alpha\}}$, where $\beta$ is the left or
-    bottom leg of a site in the first column or row and $\alpha$ the right or top leg of
-    the site in the last one that it is joined to,
+    \uses{thm:peps_torus_plaquette_realization}
+    By Lemma~\ref{thm:peps_torus_plaquette_realization} every $P_v$ annihilates every commuting closure.
+    Conversely, regular inverse coordinates and flat-connection reduction write every vector in $\ker H$ as a
+    combination of commuting closures. On a $3\times3$ torus, with
+    $L_q(\beta,\alpha)=\mathbf1_{\{\beta=q\alpha\}}$ from the right or top leg $\alpha$ across the seam to $\beta$,
     \begin{tnmath}
         \[ \lvert A;(g,h)\rangle = \tn[lattice, periodic=xy, gap=1.5]{ A : peps \for x=1..3, y=1..3 \\ L_h : pad=0 \at (3.65,y) \for y=1..3 \\ L_{g^{-1}} : pad=0 \at (x,3.65) \for x=1..3 }\,. \]
     \end{tnmath}
-    In the ordered-edge convention the seam edges are reversed and carry
-    $h^{-1}$ and $g$.
-    Closures in the same simultaneous conjugacy class coincide,
-    and one closure per commuting class forms a linearly independent
-    family. These statements give both the equality and its dimension.
+    Conjugate pairs have equal closures; those of different classes are linearly independent.
 \end{proof}
 
 \begin{definition}[Plaquette exterior bond cuts on a labelled torus]%
@@ -143,17 +130,9 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_labelled_dependent_parent_classification,def:peps_labelled_dependent_closure,def:peps_labelled_dependent_plaquette_parent}
-    Take $D_e=V$ and $U_e=U$ on every labelled bond and $A_v=A$ at every
-    site. The native four-leg identification makes $A_v$ $G$-injective for
-    the incident representation, and
-    $\zeta_A^{\mathrm{lab}}(g,h)=\lvert A;(g,h)\rangle$. The eight outer
-    half-edges of a plaquette, listed by corner, are distinct because
-    $w,h\ge2$, so the open plaquette contractions for these data are exactly
-    the generators of $\mathcal G_q^{\mathrm{lab}}$, and $P_q$ is a plaquette
-    parent for them. Theorem~\ref{thm:peps_labelled_dependent_parent_classification}
-    gives (\ref{eq:peps_labelled_parent_kernel}) and
-    (\ref{eq:peps_labelled_parent_dimension}). Specializing $U$ to the left
-    regular representation yields the regular statements.
+    Apply Theorem~\ref{thm:peps_labelled_dependent_parent_classification} to $D_e=V$, $U_e=U$, $A_v=A$. As
+    $w,h\ge2$, the eight outer half-edges of a plaquette are distinct, so its open contractions are the
+    generators of $\mathcal G_q^{\mathrm{lab}}$, and $P_q$ is a plaquette parent.
 \end{proof}
 
 \begin{corollary}[Canonical projector Hamiltonian and $G$-injective commuting-closure criterion]%
@@ -187,12 +166,7 @@
 \end{corollary}
 \begin{proof}\leanok
     \uses{lem:peps_torus_labelled_plaquette_projector,thm:peps_torus_labelled_parent_ground_space,thm:peps_labelled_dependent_parent_classification}
-    Part~(1) follows from
-    Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} because each
-    $\Pi_q^{\mathrm{lab}}$ is a labelled plaquette parent operator by
-    Lemma~\ref{lem:peps_torus_labelled_plaquette_projector}. Part~(2) is
-    (\ref{eq:peps_labelled_dependent_iff}) of
-    Theorem~\ref{thm:peps_labelled_dependent_parent_classification} for the
-    data $D_e=V$, $U_e=U$, $A_v=A$ used in the proof of
-    Theorem~\ref{thm:peps_torus_labelled_parent_ground_space}.
+    For~(1) apply Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} to the $\Pi_q^{\mathrm{lab}}$, which
+    are parent operators by Lemma~\ref{lem:peps_torus_labelled_plaquette_projector}. Part~(2) is
+    (\ref{eq:peps_labelled_dependent_iff}) for $D_e=V$, $U_e=U$, $A_v=A$.
 \end{proof}

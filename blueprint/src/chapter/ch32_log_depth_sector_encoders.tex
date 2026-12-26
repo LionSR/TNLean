@@ -73,9 +73,7 @@ in~\cite{Malz2024Preparation}.
     The common register encoder satisfies $J^\dagger J=I_b$.
 \end{lemma}
 \begin{proof}\leanok
-    Reading any one register recovers its word, so distinct labels give
-    distinct physical basis configurations. The corresponding columns
-    of the identity matrix are orthonormal.
+    Any one register determines its word, so distinct labels give distinct, hence orthonormal, basis vectors.
 \end{proof}
 
 \begin{lemma}[A unitary implements the whole block encoder]
@@ -136,12 +134,9 @@ in~\cite{Malz2024Preparation}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldpolar_decomposition, thm:ldpolar_injective}
-    The square-root Lipschitz bound at $I$ gives the first inequality.
-    Since $V=F(V^\dagger V)^{1/2}$ and $\|F\|\le1$, it follows that
-    $\|F-V\|\le\eta$. In addition,
-    $(V-W)^\dagger(V-W)=(V^\dagger V-I)-(W^\dagger V-I)-(W^\dagger V-I)^\dagger$,
-    so $\|V-W\|^2\le\eta+2\zeta$, and adding these two distances gives
-    the second bound.
+    The first inequality is the Lipschitz bound for the square root at $I$. As $V=F(V^\dagger V)^{1/2}$,
+    $\|F-V\|\le\eta$, and
+    $(V-W)^\dagger(V-W)=(V^\dagger V-I)-(W^\dagger V-I)-(W^\dagger V-I)^\dagger$ gives $\|V-W\|^2\le\eta+2\zeta$.
 \end{proof}
 
 \begin{lemma}[Coherent local conversion through a common seed]
@@ -195,12 +190,8 @@ in~\cite{Malz2024Preparation}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_polar_frame_bound,thm:ldp_common_encoder_conversion}
-    Both $U_AJ$ and $U_BJ$ are isometries. Applying
-    Lemma~\ref{thm:ldp_polar_frame_bound} to each family, using the
-    monotonicity of the square root in (\ref{eq:ldp_encoder_defects}),
-    and combining the two bounds through
-    Lemma~\ref{thm:ldp_common_encoder_conversion} yields
-    the stated conversion bound.
+    Apply Lemma~\ref{thm:ldp_polar_frame_bound} to the isometries $U_AJ$ and $U_BJ$, and
+    Lemma~\ref{thm:ldp_common_encoder_conversion}.
 \end{proof}
 
 For every finite reference $\C^k$ and every input

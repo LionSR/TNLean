@@ -32,11 +32,9 @@ Runs that share a boundary segment of positive length have opposite labels (\cit
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_primary_fine_cell_cover,thm:area_law_fan_other_cell_contact,thm:area_law_belt_fan_nonbelt_color,thm:area_law_fan_run_color}
-    The primary birth region is a finite union of closed non-belt fine cells of layer $h$, and the run region is the finite
-    union of its fan triangles. Since $[u,v]$ is infinite, a triangle $P_e$ of $R$ and one of these cells share two
-    distinct points. A belt cell is not a non-belt cell, so the two cells are distinct, and the triangle-base contact lemma
-    places both points on the base of $P_e$. The non-belt contact rule then shows that $J$ is retained and gives $P_e$ the
-    label $h+1\pmod2$, which is constant along $R$.
+    Both regions are finite unions of cells and triangles, so a closed non-belt fine cell of layer $h$ and a
+    triangle $P_e$ of $R$ share two distinct points, on the base of $P_e$ by the triangle-base contact lemma. The
+    non-belt contact rule shows that $J$ is retained and labels $P_e$ by $h+1\pmod2$, constant along $R$.
 \end{proof}
 
 \begin{lemma}[Opposite labels across a shared boundary of distinct belt cells]
@@ -59,8 +57,6 @@ Runs that share a boundary segment of positive length have opposite labels (\cit
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fan_other_cell_contact,thm:area_law_belt_fan_contact_colors,thm:area_law_fan_run_color,thm:area_law_cell_fan_cover}
-    The infinite segment $[u,v]$ is covered by the finitely many intersections
-    of a triangle in $R$ with a triangle in $T$, so some pair of triangles
-    shares two distinct points. By the triangle-base contact lemma, used in both directions, these lie on the bases of both
-    triangles. The belt-belt contact rule gives the two triangles opposite labels, which are constant along $R$ and $T$.
+    Some triangle in $R$ and some triangle in $T$ share two distinct points of $[u,v]$, on both bases by the
+    triangle-base contact lemma. The belt-belt contact rule gives opposite labels, constant along $R$ and $T$.
 \end{proof}

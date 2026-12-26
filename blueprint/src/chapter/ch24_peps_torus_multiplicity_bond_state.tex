@@ -38,14 +38,11 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    In the coherent expansion of $H$, each bond factor is $W^2U(r_e(q))$.
-    Matching-sector inclusion reconstructs each weighted block
-    matrix, and multiplicity restoration sends it to $L(r_e(q))$:
+    In the coherent expansion of $H$ each bond factor $W^2U(r_e(q))$ lies in the range of $E$, and
     \begin{tnmath}
         \[ \tn{ F & & \\ \llcorner & W^2U(r_e(q)) & \lrcorner } = \tn{ \llcorner & L(r_e(q)) & \lrcorner }\,. \]
     \end{tnmath}
-    Applying these identities to every term of the finite vertex-label sum
-    gives both relations, as both contractions have the same normalization $|G|^{-N}$.
+    Sum over the vertex labels; both contractions have the normalization $|G|^{-N}$.
 \end{proof}
 
 \begin{lemma}[Multiplicity restoration of the torus state]%
@@ -95,15 +92,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding the dressed site contraction after physical bond regrouping
-    shows that each relative group element contributes a matrix
-    $W^2U(g)=\bigoplus_i\sqrt{d_i}D_i(g)$.
-    Matching-sector inclusion reconstructs this matrix from its diagonal
-    blocks, proving the product support assertion, and on every such bond vector
-    multiplicity restoration gives $\bigoplus_iD_i(g)\otimes I_{d_i}=L(g)$.
-    The coherent-sum identity follows by interchanging the finite sums and
-    factoring the independent sums over bond labels; applying it to the vertex
-    group-label expansion of the torus state gives
-    the regrouped averaging-site contraction of $L$, with the same normalization
-    $|G|^{-N}$ on both sides.
+    After bond regrouping a relative group element $g$ contributes $W^2U(g)=\bigoplus_i\sqrt{d_i}D_i(g)$, which lies in
+    the range of $E$, and $T$ maps it to $\bigoplus_iD_i(g)\otimes I_{d_i}=L(g)$. The coherent-sum identity is
+    multilinearity; for the vertex-label expansion it gives the contraction of $L$, with the same normalization
+    $|G|^{-N}$.
 \end{proof}

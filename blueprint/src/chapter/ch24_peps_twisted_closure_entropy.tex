@@ -65,11 +65,9 @@ boundary of the complement is connected by untwisted bonds.
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_twisted_gram_expansion}
-    The tail constraint gives $\eta_e=q_{s(e)}\theta_e$, while cancellation
-    in the head constraint gives $u_eq_{s(e)}=q_{t(e)}w_e$.
-    Along each common identity bond this equates the endpoint translations,
-    so connectedness makes them constant; since crossing bonds carry the identity,
-    every crossing label has the same translation.
+    The tail constraint gives $\eta_e=q_{s(e)}\theta_e$, then the head constraint
+    $u_eq_{s(e)}=q_{t(e)}w_e$. So $q$ is constant along the common identity bonds, which connect the
+    region.
 \end{proof}
 
 \begin{lemma}[Counting with a restricted common translation]%
@@ -170,18 +168,10 @@ boundary of the complement is connected by untwisted bonds.
 
 \begin{proof}\leanok
     \uses{thm:peps_labelled_twisted_density,thm:peps_connected_untwisted_cut_entropy,thm:peps_open_region_cut}
-    Take the edges of the graph as bonds, directed to the larger endpoint, in
-    Lemma~\ref{thm:peps_labelled_twisted_density}, and let $U$ be the set of bond
-    assignments that are the identity on the edges incident to $R$ and on the given
-    connected spanning subgraph of $R^c$. The first condition holds with $\kappa=1$. For
-    $u,u'\in U$, an assignment $k$ on $R^c$ with $u_ek_{s(e)}=k_{t(e)}u'_e$ on the edges
-    inside $R^c$ is constant, because it is constant along the spanning subgraph; its
-    constant extension to $R$ satisfies the second condition. Hence all nonzero
-    superpositions have one normalized reduced density. It is that of the untwisted
-    state, since the identity assignment lies in $U$ and the untwisted state is nonzero.
-    For the untwisted state, the Gram matrices of the two connected sides give
-    $\rho_R=T_RPT_R^\dagger/(c_R|G|^n)$, and the rank, spectrum and entropy follow from
-    $T_R^\dagger T_R=c_RP$.
+    Apply Lemma~\ref{thm:peps_labelled_twisted_density} to the edges, directed to the larger endpoint, and
+    the bond assignments that are the identity on the edges incident to $R$ ($\kappa=1$) and on the spanning subgraph of $R^c$.
+    Along this subgraph the $k$ of the second condition is constant, so it extends. Hence all nonzero superpositions have the density
+    of the untwisted state, $\rho_R=T_RPT_R^\dagger/(c_R|G|^n)$ by the Gram matrices of the two sides.
 \end{proof}
 
 \input{chapter/ch24_peps_rectangle_realization}
@@ -202,9 +192,8 @@ boundary of the complement is connected by untwisted bonds.
 
 \begin{proof}\leanok
     \uses{thm:peps_torus_rectangle_cut_connectivity}
-    A wrap bond joins the coordinates $0$ and $w-1$, or $0$ and $\ell-1$, whose
-    difference is not one for a circumference at least three;
-    neither endpoint lies in the interior rectangle.
+    A wrap bond joins the coordinates $0$ and $w-1$, or $0$ and $\ell-1$, which differ by more than one
+    and are not in the interior rectangle.
 \end{proof}
 
 \begin{lemma}[Regular isometry in incident-edge coordinates]%
@@ -226,10 +215,9 @@ boundary of the complement is connected by untwisted bonds.
 
 \begin{proof}\leanok
     \uses{thm:peps_torus_interior_rectangle_seam_exclusion}
-    The four incident-edge labels determine the four virtual coordinates
-    bijectively and intertwine simultaneous left multiplication, so
-    their group-average Gram matrices agree. The closure assignments are supported on wrap bonds, which
-    Lemma~\ref{thm:peps_torus_interior_rectangle_seam_exclusion} excludes.
+    The incident-edge labels determine the four virtual coordinates bijectively and intertwine left
+    multiplication, so the Gram matrices agree. Wrap bonds are excluded by
+    Lemma~\ref{thm:peps_torus_interior_rectangle_seam_exclusion}.
 \end{proof}
 
 \begin{lemma}[Entropy of closure superpositions on interior rectangles]%
@@ -269,14 +257,9 @@ boundary of the complement is connected by untwisted bonds.
 
 \begin{proof}\leanok
     \uses{thm:peps_torus_rectangle_cut_connectivity,thm:peps_regular_twisted_cut_entropy,thm:peps_regular_torus_incident_isometry}
-    The coordinate bounds give connected $R$, a nonempty boundary, and
-    connected $R^c$ after removing all wrap bonds, and the closure assignments
-    are the identity on this complementary grid and on all edges incident
-    to $R$. Write the local regular isometry in incident-edge
-    coordinates and the closure superposition as a
-    twisted graph contraction. Then
-    Lemma~\ref{thm:peps_regular_twisted_cut_entropy} applies, with the same region map and constant
-    for every choice of coefficients.
+    Without the wrap bonds $R^c$ is still connected, and there, as on the edges incident to $R$, the
+    closure assignments are the identity. Apply Lemma~\ref{thm:peps_regular_twisted_cut_entropy} in
+    incident-edge coordinates.
 \end{proof}
 
 \begin{lemma}[Open-region Gram equality for central insertions]%
@@ -292,18 +275,16 @@ boundary of the complement is connected by untwisted bonds.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_twisted_gram_expansion}
-    Write $\theta_v^u,\eta_v^u$ for the configurations after the local edge twists.
-    Centrality gives
+    By centrality the twisted configurations satisfy
     \[
         \eta_v^u=g\cdot\theta_v^u\quad\Longleftrightarrow\quad
-        \eta_v=g\cdot\theta_v.
+        \eta_v=g\cdot\theta_v,
     \]
-    The regular-isometric site kernel therefore satisfies
+    so the site kernels in the open-region Gram expansion are unchanged:
     \[
         \sum_s\overline{a_v(\eta_v^u)_s}a_v(\theta_v^u)_s
         =\sum_s\overline{a_v(\eta_v)_s}a_v(\theta_v)_s.
     \]
-    Substitute these identities into the open-region cross Gram expansion.
 \end{proof}
 
 \begin{lemma}[Vacuum reduced matrix for central complementary insertions]%
@@ -325,9 +306,8 @@ boundary of the complement is connected by untwisted bonds.
 \begin{proof}\leanok
     \uses{lem:peps_central_twist_open_gram,
         thm:peps_regular_twisted_cut_entropy,thm:peps_regular_open_region_projector}
-    In $M=T_R T_{R^c}^{\mathsf T}$ the matrix $T_R$ is unchanged, because every incident
-    insertion is the identity, and the Gram matrix of $T_{R^c}$ is
-    unchanged by the preceding lemma.
+    In $M=T_R T_{R^c}^{\mathsf T}$ the matrix $T_R$ is unchanged, and so is the Gram matrix of $T_{R^c}$
+    by Lemma~\ref{lem:peps_central_twist_open_gram}.
 \end{proof}
 
 \begin{lemma}[Vacuum density of a native central flux pair]%
@@ -352,19 +332,15 @@ boundary of the complement is connected by untwisted bonds.
         lem:peps_central_twist_reduced_matrix,
         thm:peps_dual_flux_deformation,
         lem:peps_torus_labelled_regular_nonzero}
-    Replace $p$ by a detour $q$ with identity insertions on all bonds incident to $R$:
+    Take a detour $q$ with identity insertions on the bonds incident to $R$:
     \begin{tnmath}
         \[ \tn[lattice]{ : region, blue, label=none \on (3,2)..(5,4) \\ "$R$" : blue \at (4.5,2.5) \\ \sites{8}{5} \\ p : red \along (1.5,3.5), (7.5,3.5) \\ "$b$" : red \at (7.75,3.5) }
             \;\longrightarrow\;
             \tn[lattice]{ : region, blue, label=none \on (3,2)..(5,4) \\ "$R$" : blue \at (4.5,2.5) \\ \sites{8}{5} \\ q : red \along (1.5,3.5), (1.5,5.4), (6.5,5.4), (6.5,3.5), (7.5,3.5) \\ "$b$" : red \at (7.75,3.5) } \]
     \end{tnmath}
-    The lifted displacements agree, $d(q)=d(p)$, so $q\sim_Xp$ by full-support completeness, and
-    $M_q=M_p$ by virtual invariance. Integer powers and inverses of $g$ are central, so the preceding
-    lemma applies to $q$:
-    \[
-        M_pM_p^\dagger=M_qM_q^\dagger=M_0M_0^\dagger.
-    \]
-    Both cuts are nonzero by regular injectivity.
+    As $d(q)=d(p)$, full-support completeness gives $q\sim_Xp$ and virtual invariance $M_q=M_p$, and
+    Lemma~\ref{lem:peps_central_twist_reduced_matrix} applies to $q$. The cuts are nonzero by regular
+    injectivity.
 \end{proof}
 
 \begin{lemma}[A tree gauge fixed on an untwisted component]%
@@ -379,11 +355,8 @@ boundary of the complement is connected by untwisted bonds.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_region_tree_gauge,thm:peps_tree_gauge_transport}
-    Take a spanning forest of the untwisted subgraph with the same
-    components, and extend it to a spanning tree of the
-    region graph. Normalize the tree gauge at the root; it removes all tree operators. On a forest
-    edge $(v,w)$ it satisfies
-    $1=u_{vw}=k_wk_v^{-1}$, so it is constant on the root component.
+    Extend a spanning forest of the untwisted subgraph to a spanning tree, and normalize its tree gauge
+    at the root. On a forest edge $1=u_{vw}=k_wk_v^{-1}$, so $k$ is constant on the root component.
 \end{proof}
 
 \begin{lemma}[A complementary gauge fixing incident operators]%
@@ -402,14 +375,12 @@ boundary of the complement is connected by untwisted bonds.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_anchored_tree_gauge,thm:peps_regular_closed_gauge}
-    Extend the gauge of the preceding lemma in the complement
-    by the identity over the observation region. By local invariance and a change of labels,
+    Extend the gauge of Lemma~\ref{lem:peps_anchored_tree_gauge} by the identity over the observation
+    region; then it is the identity at both ends of incident edges. By local invariance
     \[
         u'_e=k_{t(e)}^{-1}u_ek_{s(e)},\qquad
         \Psi(a,u')=\Psi(a,u).
     \]
-    Every complementary boundary endpoint lies in the root component, so both endpoint gauges
-    are the identity on incident edges, and $u'_e=u_e=1$ there.
 \end{proof}
 
 \begin{lemma}[Noncentral vacuum density from an untwisted boundary component]%
@@ -430,14 +401,9 @@ boundary of the complement is connected by untwisted bonds.
     \uses{lem:peps_anchored_complement_gauge,thm:peps_regular_twisted_state_nonzero,
         thm:peps_regular_twisted_cut_entropy,thm:peps_regular_boundary_normalization,
         thm:peps_regular_boundary_physical_realization}
-    By the gauge of Lemma~\ref{lem:peps_anchored_complement_gauge}, which leaves the physical vector unchanged,
-    the inserted and the vacuum state have a common connected untwisted
-    spanning tree in the complement. The Gram calculation of
-    Lemma~\ref{thm:peps_regular_twisted_cut_entropy} then gives a common density $\rho$ with $\operatorname{tr}\rho=1$ and
-    nonzero scalars $c,c_0$ such that
-    $MM^\dagger=c\rho$ and $M_0M_0^\dagger=c_0\rho$.
-    Thus $c=\operatorname{tr}(MM^\dagger)$ and
-    $c_0=\operatorname{tr}(M_0M_0^\dagger)$. Both states are nonzero by
+    In the gauge of Lemma~\ref{lem:peps_anchored_complement_gauge} the inserted and the vacuum state share
+    an untwisted spanning tree of the complement, so both cuts have one density by
+    Lemma~\ref{thm:peps_regular_twisted_cut_entropy}. They are nonzero by
     Lemma~\ref{thm:peps_regular_twisted_state_nonzero}.
 \end{proof}
 
@@ -467,11 +433,8 @@ boundary of the complement is connected by untwisted bonds.
 \begin{proof}\leanok
     \uses{def:peps_physical_forbidden_dual_plaquettes,
         def:peps_integer_exterior_collar_graph}
-    Both unoccupied endpoints of a safe collar edge are near one common
-    occupied center. This center is a corner of one of the two dual
-    plaquettes adjacent to the physical bond, so this
-    plaquette is forbidden. The path does not cross
-    that bond, and its transport is $g^0=1$.
+    One of the two dual plaquettes at the physical bond has the common occupied center of the collar edge
+    as a corner. It is forbidden, so the path does not cross the bond.
 \end{proof}
 
 \begin{lemma}[The exterior collar supplies an untwisted boundary component]%
@@ -489,13 +452,10 @@ boundary of the complement is connected by untwisted bonds.
         thm:peps_torus_integer_cell_lift,
         thm:peps_integer_boundary_contour_connected,
         thm:peps_torus_region_boundary_lift}
-    Choose a planar integer-cell lift with simply connected occupied
-    union whose exterior collar projects outside the physical region.
-    Its safe exterior graph is connected. The subgraph is the projection of this graph into the
-    physical complement, and the root is any of its vertices. Each complementary
-    boundary endpoint has a lift in the same collar,
-    so projected collar walks connect it to the root, and every projected edge is untwisted by the
-    preceding lemma.
+    Choose a planar integer-cell lift with simply connected occupied union whose exterior collar projects
+    outside the region. Project its connected safe exterior graph, which is untwisted by
+    Lemma~\ref{lem:peps_flux_safe_collar_untwisted}. The collar contains lifts of all complementary
+    boundary endpoints.
 \end{proof}
 
 \begin{lemma}[Native avoiding noncentral flux has the vacuum local density]%
@@ -514,11 +474,9 @@ boundary of the complement is connected by untwisted bonds.
         lem:peps_flux_avoiding_incident_identity,
         lem:peps_anchored_twist_density,
         thm:peps_torus_simply_connected_complement,def:peps_dual_flux_cut}
-    The exterior collar is an untwisted component joining all
-    complementary boundary endpoints, the path is untwisted
-    on the observed incident bonds, and simple connectedness
-    gives a connected complement and a nonempty boundary. Apply
-    Lemma~\ref{lem:peps_anchored_twist_density} to the incident-edge form of the tensor.
+    Apply Lemma~\ref{lem:peps_anchored_twist_density} with the component of
+    Lemma~\ref{lem:peps_flux_untwisted_boundary_component}. The path is untwisted on the incident bonds,
+    and simple connectedness gives a connected complement and a nonempty boundary.
 \end{proof}
 
 \begin{lemma}[Native noncentral open-pair vacuum density under collar geometry]%
@@ -537,10 +495,9 @@ boundary of the complement is connected by untwisted bonds.
     \uses{lem:peps_native_avoiding_flux_density,
         lem:peps_dual_full_support_classification,
         lem:peps_simply_connected_dual_avoidance,thm:peps_dual_flux_deformation}
-    There is a dual detour $q$ avoiding the forbidden plaquettes
-    with the same lifted displacement as the path $p$. Full-support
-    homotopy completeness gives $q\sim_Xp$, virtual invariance gives equal cuts,
-    and the preceding lemma applies to $q$.
+    A dual detour $q$ avoiding the forbidden plaquettes has the lifted displacement of $p$. So $q\sim_Xp$
+    by full-support homotopy completeness, the cuts agree, and
+    Lemma~\ref{lem:peps_native_avoiding_flux_density} applies to $q$.
 \end{proof}
 
 \begin{definition}[Physical coefficient cut]%
@@ -566,9 +523,8 @@ boundary of the complement is connected by untwisted bonds.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_region_physical_cut}
-    The entries of $M_R$ are the coefficients of $\psi$, and the entries of $M_RM_R^\dagger$ are those of the
-    partial trace. For $R\subseteq S$, trace over $S\setminus R$; this preserves the full trace, so
-    the normalization is the same.
+    The entries of $M_RM_R^\dagger$ are those of the partial trace. For $R\subseteq S$ trace over
+    $S\setminus R$, which preserves the full trace.
 \end{proof}
 
 \begin{lemma}[Vacuum flux density in subregions of an admissible envelope]%
@@ -660,19 +616,11 @@ boundary of the complement is connected by untwisted bonds.
         thm:peps_regular_twisted_state_nonzero,
         thm:peps_regular_torus_incident_isometry,
         def:peps_dual_flux_cut}
-    By Lemma~\ref{thm:peps_closed_walk_class_physical_measurement}, the
-    complete observed closed-walk measurement has a projector $Q$ onto the
-    holonomy class of $u$. Applying
-    Lemma~\ref{thm:peps_physical_cut_column_action} to every open boundary
-    column gives $QM=M$ and $QN=0$. Regular injectivity
-    (Lemma~\ref{thm:peps_regular_twisted_state_nonzero}) ensures $M\ne0$ and
-    $N\ne0$. Multiplying an assumed equality of the normalized row Gram
-    matrices on the left by $Q$ yields
-    $\operatorname{tr}(MM^\dagger)^{-1}MM^\dagger=0$, contradicting $M\ne0$.
-    On a native torus with periods at least three,
-    Lemma~\ref{thm:peps_regular_torus_incident_isometry} and
-    Definition~\ref{def:peps_dual_flux_cut} identify the native cuts entrywise
-    with the ordered-edge cuts.
+    Lemma~\ref{thm:peps_closed_walk_class_physical_measurement} gives a projector $Q$ onto the holonomy
+    class of $u$; by Lemma~\ref{thm:peps_physical_cut_column_action} $QM=M$ and $QN=0$, and both cuts are
+    nonzero (Lemma~\ref{thm:peps_regular_twisted_state_nonzero}). Equal normalized Gram matrices,
+    multiplied by $Q$, would give $MM^\dagger=0$. Native cuts are ordered-edge cuts by
+    Lemma~\ref{thm:peps_regular_torus_incident_isometry} and Definition~\ref{def:peps_dual_flux_cut}.
 \end{proof}
 
 \begin{definition}[An observed ring and a native flux crossing it]%
@@ -713,13 +661,8 @@ boundary of the complement is connected by untwisted bonds.
     \uses{def:peps_annular_flux_observation,
         lem:peps_wilson_density_obstruction,
         thm:peps_dual_flux_orientation}
-    Finite verification checks that all eight physical corners of $(1,1)$ and
-    $(5,1)$ lie outside $R$. The support of $w$ induces a connected subgraph of
-    the $7\times 7$ torus. The path $p$ crosses only the four downward bonds
-    based at $(2,1),(3,1),(4,1),(5,1)$, of which only $(3,1)$ lies on $w$,
-    where Lemma~\ref{thm:peps_dual_flux_orientation} gives upward transport
-    $g^{-1}$. Hence the perimeter holonomy is $g^{-1}$ for the flux string and
-    $1$ for the vacuum, in different conjugacy classes, and
-    Lemma~\ref{lem:peps_wilson_density_obstruction} yields
-    (\ref{eq:peps_annular_flux_density_obstruction}) with both cuts nonzero.
+    Of the downward bonds that $p$ crosses, based at $(2,1),(3,1),(4,1),(5,1)$, only $(3,1)$ lies on the
+    connected $w$, with upward transport $g^{-1}$ by Lemma~\ref{thm:peps_dual_flux_orientation}. So the
+    perimeter holonomy is $g^{-1}$, and $1$ for the vacuum;
+    Lemma~\ref{lem:peps_wilson_density_obstruction} gives (\ref{eq:peps_annular_flux_density_obstruction}).
 \end{proof}

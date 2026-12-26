@@ -217,17 +217,17 @@
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}\leanok\uses{thm:ft_single_phase,lem:gauge_phase_unique_normal,lem:twisted_tensor_mul,lem:twisted_tensor_gauge_conjugation}
-    The operators $U(g)^{\otimes N}$ are invertible, so the vectors of $\widetilde A_g$ do not all vanish, and
-    Theorem~\ref{thm:ft_single_phase} gives (\ref{eq:symmetry_virtual_equation})
-    for some $X(g)$ and $\varphi(g)\neq0$. Twisting by $h$ and then by $g$,
+\begin{proof}\leanok
+    \uses{thm:ft_single_phase,lem:gauge_phase_unique_normal,lem:twisted_tensor_mul,lem:twisted_tensor_gauge_conjugation}
+    As $U(g)^{\otimes N}$ is invertible, Theorem~\ref{thm:ft_single_phase} gives (\ref{eq:symmetry_virtual_equation}) with
+    $\varphi(g)\neq0$. Twisting by $h$ and then by $g$,
     \begin{tnmath}
         \begin{align*}
             \varphi(gh)\,\tn{ X(gh) & A & X(gh)^{-1} } & = \tn{ U(g) \\ U(h) \\ A } \\
              & = \varphi(g)\varphi(h)\,\tn{ X(h) & X(g) & A & X(g)^{-1} & X(h)^{-1} }
         \end{align*}
     \end{tnmath}
-    and Lemma~\ref{lem:gauge_phase_unique_normal} gives $\varphi(gh)=\varphi(g)\varphi(h)$.
+    so $\varphi(gh)=\varphi(g)\varphi(h)$ by Lemma~\ref{lem:gauge_phase_unique_normal}.
 \end{proof}
 
 \begin{lemma}[Gauge-phase uniqueness]\label{lem:gauge_phase_unique}
@@ -242,17 +242,15 @@
 
 \begin{proof}\leanok
     \uses{lem:center_scalar}
-    The matrix $Z=YX^{-1}$ satisfies
+    For $Z=YX^{-1}$
     \begin{tnmath}
         \begin{gather*}
             \tn{ X^{-1} & A & X } = c\,\tn{ Y^{-1} & A & Y } \\
             \Longrightarrow\qquad \tn{ Y & X^{-1} & A } = c\,\tn{ A & Y & X^{-1} }
         \end{gather*}
     \end{tnmath}
-    that is $ZA^i=c\,A^iZ$, hence
-    $ZM=c\,MZ$ for every matrix $M$.  For $M=\Id$ this gives
-    $c=1$, because $Z$ is invertible.  Then $Z$ commutes with
-    $\MN{D}$ and is a nonzero scalar by Lemma~\ref{lem:center_scalar}.
+    that is $ZA^i=c\,A^iZ$, so $ZM=c\,MZ$ for every $M$. For $M=\Id$ this gives $c=1$, and $Z$ is a nonzero scalar by
+    Lemma~\ref{lem:center_scalar}.
 \end{proof}
 
 \begin{lemma}[Gauge phases on words]\label{lem:gauge_phase_words}
@@ -288,11 +286,8 @@
 
 \begin{proof}\leanok
     \uses{lem:gauge_phase_words,lem:gauge_phase_unique,thm:normal_tensor_nonzero_matrix,lem:isNBlkInjective_iff_blockTensor_isInjective}
-    By Lemma~\ref{lem:gauge_phase_words} the relation holds for words of
-    length $N$ with the scalar $c^N$.  For an
-    injective blocking length $N$, Lemma~\ref{lem:gauge_phase_unique} for
-    the blocked tensor gives $X=u\,Y$.  Hence
-    $(1-c)\,Y^{-1}A^iY=0$ for every $i$, and some $A^i$ is nonzero, so $c=1$.
+    At an injective blocking length Lemmas~\ref{lem:gauge_phase_words} and~\ref{lem:gauge_phase_unique} give $X=u\,Y$. Hence
+    $(1-c)\,Y^{-1}A^iY=0$ with some $A^i\neq0$, so $c=1$.
 \end{proof}
 
 \begin{lemma}[Gauge uniqueness up to scalar]\label{lem:gauge_unique_up_to_scalar}
@@ -374,9 +369,8 @@
 
 \begin{proof}\leanok
     \uses{lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul}
-    By Lemma~\ref{lem:twisted_tensor_mul}, $X_hX_g$ and $X_{gh}$ implement the same
-    twist, so they differ by a nonzero scalar (Lemma~\ref{lem:gauge_unique_up_to_scalar}). Replace $g,h$ by their
-    inverses. A character is absorbed by passing to the representation $\varphi^{-1}U$.
+    $X_hX_g$ and $X_{gh}$ implement the same twist (Lemma~\ref{lem:twisted_tensor_mul}), so they differ by a nonzero scalar
+    (Lemma~\ref{lem:gauge_unique_up_to_scalar}); invert $g,h$. For a character pass to $\varphi^{-1}U$.
 \end{proof}
 
 \begin{theorem}[Virtual representation theorem]%
@@ -402,14 +396,10 @@
     (Lemma~\ref{lem:cocycle_of_assoc}).
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:virtual_symmetry_eq,lem:gauge_equiv_twisted,lem:projective_rep_from_virtual_covariance}
-    Lemma~\ref{thm:virtual_symmetry_eq} gives the character $\varphi$ and invertible
-    matrices $X(g)$ that satisfy (\ref{eq:symmetry_virtual_gauge}). Replacing $U$ by
-    $\varphi^{-1}U$, one can assume $\varphi=1$; for an on-site symmetric tensor this
-    case is Lemma~\ref{lem:gauge_equiv_twisted}. Then
-    Lemma~\ref{lem:projective_rep_from_virtual_covariance} gives $\rho$ and $\omega$.
+    Lemma~\ref{thm:virtual_symmetry_eq} gives $\varphi$ and $X(g)$; for on-site symmetric $A$ take $\varphi=1$ and
+    Lemma~\ref{lem:gauge_equiv_twisted}. Lemma~\ref{lem:projective_rep_from_virtual_covariance} gives $\rho$ and $\omega$.
 \end{proof}
 
 \begin{theorem}[A projective symmetry of a normal tensor is linear]%
@@ -431,15 +421,13 @@
     \cite[Appendix~B]{Schuch2011Phases}.
 \end{theorem}
 \begin{proof}\leanok
-    Let $c_N(g)$ be the eigenvalue of $U(g)^{\otimes N}$ on a nonzero
-    $\ket{V^{(N)}(A)}$. It is nonzero, and
+    By
     \begin{tnmath}
         \[ \tn[trace]{ U(g) & U(g) & \cdots & U(g) \\ U(h) & U(h) & \cdots & U(h) \\ A & A & \cdots & A }
             = \omega(g,h)^N\, \tn[trace]{ U(gh) & U(gh) & \cdots & U(gh) \\ A & A & \cdots & A } \]
     \end{tnmath}
-    gives $c_N(g)c_N(h)=\omega(g,h)^Nc_N(gh)$. Dividing the equation for $N+1$ by the one
-    for $N$ gives the assertion with $b=c_{N+1}/c_N$. The vectors of a normal tensor
-    are nonzero for all large $N$.
+    the eigenvalues $c_N(g)\neq0$ of $U(g)^{\otimes N}$ on $\ket{V^{(N)}(A)}\neq0$ satisfy $c_N(g)c_N(h)=\omega(g,h)^Nc_N(gh)$. Divide the
+    equations for $N+1$ and $N$; $b=c_{N+1}/c_N$. For normal $A$ the vectors are nonzero for large $N$.
 \end{proof}
 
 \begin{lemma}[The factor system to the power of the dimension]%
@@ -504,19 +492,17 @@ second cohomology group $H^2(G,\C^{\times})$ of cocycles modulo coboundaries.
 
 \begin{proof}\leanok
     \uses{thm:virtual_rep_injective,lem:gauge_unique_up_to_scalar,def:cohomologous_to}
-    For each fixed $g$ the two local gauges describe the same twisted tensor,
+    Both gauges describe the same twisted tensor,
     \begin{tnmath}
         \[ \tn{ X_1(g^{-1}) & A & X_1(g^{-1})^{-1} } = \tn{ U(g^{-1}) \\ A } = \tn{ X_2(g^{-1}) & A & X_2(g^{-1})^{-1} } \]
     \end{tnmath}
-    so gauge uniqueness gives nonzero scalars $\alpha(g)$ with $\rho_2(g)=\alpha(g)\rho_1(g)$, where
-    $\rho_a(g)=X_a(g^{-1})$. The projective law
-    (\ref{eq:symmetry_projective_law}) then gives
+    so by gauge uniqueness $\rho_2(g)=\alpha(g)\rho_1(g)$ with $\rho_a(g)=X_a(g^{-1})$ and $\alpha(g)\neq0$. By
+    (\ref{eq:symmetry_projective_law})
     \begin{align*}
         \omega_2(g,h)
          & =\alpha(g)\alpha(h)\alpha(gh)^{-1}\omega_1(g,h),
     \end{align*}
-    which is (\ref{eq:symmetry_cohomologous}) for $\omega_2\sim\omega_1$. The inverse cochain gives
-    $\omega_1\sim\omega_2$.
+    and $\alpha^{-1}$ gives the converse.
 \end{proof}
 
 \begin{definition}[Multiplicative 2-cocycle condition]\label{def:is_cocycle}
@@ -555,18 +541,14 @@ second cohomology group $H^2(G,\C^{\times})$ of cocycles modulo coboundaries.
 \end{theorem}
 
 \begin{proof}\leanok
-    For a $2$-cocycle $\omega$ set $\varphi(g)=\prod_{k\in G}\omega(g,k)$. Taking the
-    product over $k$ of the cocycle equation
-    $\omega(gh,k)\,\omega(g,h)={}^g\omega(h,k)\,\omega(g,hk)$ gives
+    For a $2$-cocycle $\omega$ and $\varphi(g)=\prod_{k\in G}\omega(g,k)$ the product of
+    $\omega(gh,k)\,\omega(g,h)={}^g\omega(h,k)\,\omega(g,hk)$ over $k$ is
     \begin{align}
         \omega(g,h)^{|G|} & ={}^g\varphi(h)\,\varphi(gh)^{-1}\varphi(g).
         \notag
     \end{align}
-    Choose $\psi$ with $\psi(g)^{|G|}=\varphi(g)$. Dividing $\omega$ by the coboundary of
-    $\psi$ gives a cocycle in the same class whose values satisfy $m^{|G|}=1$. There are finitely
-    many functions from $G\times G$ to this finite set, hence finitely many classes. For a
-    $1$-cocycle $f$ the same argument applies, since $f^{|G|}$ is the coboundary of
-    $\prod_k f(k)^{-1}$.
+    With $\psi(g)^{|G|}=\varphi(g)$, $\omega$ over the coboundary of $\psi$ takes values in the finite set $\{m:m^{|G|}=1\}$. For a
+    $1$-cocycle $f$ likewise, as $f^{|G|}$ is the coboundary of $\prod_k f(k)^{-1}$.
 \end{proof}
 
 \subsection{Non-triviality via the commutator phase}
@@ -656,15 +638,13 @@ establishes non-triviality of the class.
 \end{theorem}
 
 \begin{proof}\leanok
-    The first item is $(ag)h=a(gh)$. It gives $E^{h_1}\cdots E^{h_N}=E^{h_1\cdots h_N}$, whose trace
-    is the number of $a$ with $a=ah_1\cdots h_N$; the Abelian formula is the orthogonality of
-    characters. For the third item,
+    (1) is $(ag)h=a(gh)$. So $E^{h_1}\cdots E^{h_N}=E^{h_1\cdots h_N}$ has trace $|\{a:a=ah_1\cdots h_N\}|$; for Abelian $G$ use
+    orthogonality of characters. For~(3),
     \begin{align}
         K^{(i,hg)}                       & =K^{(i,h)}(\Id\otimes E^g),       &
         \sum_{j'}U_g^{jj'}K^{(j',g^{-1}k)} & =(\Id\otimes E^{g^{-1}})K^{(j,k)},
         \notag
     \end{align}
-    because $U_gU_{a^{-1}}=U_{(ag^{-1})^{-1}}$. The two factors on the common bond cancel. For $h=1$
-    the matrices of the coupled tensor are block diagonal with blocks $\sum_jU_{a^{-1}}^{ij}A^j$, and
-    the state of each block is the state of $A$.
+    as $U_gU_{a^{-1}}=U_{(ag^{-1})^{-1}}$, and the factors on the common bond cancel. For $h=1$ each block
+    $\sum_jU_{a^{-1}}^{ij}A^j$ of the coupled tensor has the state of $A$.
 \end{proof}
