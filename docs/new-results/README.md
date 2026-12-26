@@ -126,6 +126,7 @@ proves a uniform edge bound for every cut of a finite box or rectangular
 torus in fixed dimension, including three, under a unique ground state
 and a uniform full-system gap. See the [box and explicit spin theorems](../../TNLean/PEPS/AreaLaw/Ferromagnet/Box.lean)
 and the [periodic theorem](../../TNLean/PEPS/AreaLaw/Ferromagnet/Torus.lean).
+
 ## Simple MPDO fixed points: SAL $\Leftrightarrow$ GSNNCH and the $n \ge 3$ blocking threshold
 
 [Simple MPDO fixed points: SAL $\Leftrightarrow$ GSNNCH and the sharp $n \ge 3$ blocking threshold](mpdo-sal-gsnnch-and-three-site-rfp.md)
@@ -154,3 +155,38 @@ prime dividing $d_a^2$ to an odd power divides the on-site dimension $d$
 rank-density proof of integrality $d_a \in \mathbb{N}$ when all channel automata
 have index one, together with near-group and Fibonacci exclusions and the
 Kramers--Wannier example (`KWExample.two_dvd_of_isingFusion`).
+
+## Frustration-free ground states at matrix-multiplication cost, universal chain gap bound, and LVV exponent
+
+[Frustration-free ground states at matrix-multiplication cost, universal chain gap bound, and LVV exponent](frustration-free-matrix-multiplication-cost.md)
+repairs three defects in the unique frustration-free ground-state algorithm of
+ALVV (arXiv:1602.08828, Theorem 6.2) via the detectability filter, relative
+trimming, and the frustration-free area law, achieving cost
+$O(n^{1+\omega+\varepsilon})$ for all accuracies
+$\log(1/\delta) \le C_\delta \log^a(n+2)$ with $a < 3/2$
+(`TNLean.MPS.AreaLaw.ALVV.exists_ffRelativeRefinement_success_matMulCost`),
+alongside an analytic Motzkin-chain counterexample refuting the unrestricted
+$\delta = n^{-\omega(1)}$ claim for $a > 2$. It also records the sharp
+universal upper bound $\gamma \le 2$ for arbitrary nearest-neighbour chains
+with $0 \le h_i \le \mathbf{1}$ (`TNLean.MPS.AreaLaw.ALVV.gap_le_two`) and the
+explicit $2^{O(\log^3 d/\varepsilon)}$ running-time exponent of LVV Theorem 1
+(`TNLean.MPS.AreaLaw.exists_theorem_one_exponent_of_valid`).
+
+## Rapid preparation of injective PEPS and Gibbs states
+
+[Reflection-based and block-switched preparation of injective PEPS and Gibbs states](rapid-peps-gibbs-preparation.md)
+strengthens the polylogarithmic adiabatic bounds of
+[Ge, Molnár and Cirac](https://arxiv.org/abs/1508.00570v2) by replacing
+adiabatic stages with localized ground-state reflections and block switches.
+With $\Lambda(x) = (1+\log x)/\sqrt{\delta}$ on a $D$-dimensional lattice, this
+gives explicit gap and logarithmic exponents ($O(N\Lambda^{D+1})$ gates and
+$O(\Lambda^{D+1}(1+\log\Lambda))$ depth), improves the depth to
+$O(\sqrt{\Lambda^D/\delta}\,\Lambda(1+\log\Lambda))$ under an all-values gap on
+doubling lattices (and unconditionally to $O(L^{D/2+1}(1+\log L))$ at high
+temperature with $L=1+\log(N/\varepsilon)$), and gives $N$-independent depth and
+influence radius $O(\log(m/(\delta\varepsilon))/\sqrt{\delta})$ for observables
+on $m$ sites. See
+[`ReflectionPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/ReflectionPreparation.lean),
+[`LocalPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/LocalPreparation.lean),
+[`BlockPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockPreparation.lean),
+and [`BlockStates.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockStates.lean).

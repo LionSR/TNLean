@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IntervalSamplingChoices
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ALVVQuery
-public import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
+public import TNLean.Algebra.QueryProgram.ForallQueries
 public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgramSpec
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeCostBounds
@@ -42,6 +42,10 @@ statements in the CSLib `FreeM` query-program framework:
 **Scope restriction (cost model):** bounds are on the declared textbook polynomial oracle cost
 `FreeM.cost o ALVVQuery.queryCost` in exact arithmetic rather than bit-level running time; see
 `docs/paper-gaps/alvv16_cost_model.tex` and `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`.
+
+The degree `6 p_δ + 18` is that of the printed affine last step. The module `FFDetectabilityCost`
+replaces that step by the detectability operator and bounds the cost of the same overlap by the
+exponent `1 + ω (1 + 2 p_δ) + ε` of matrix multiplication; it does not bound the energy.
 
 Source: ALVV, arXiv:1602.08828v2, Theorem `t:aisff` (lines 1580–1609) and Theorem `t:unique`
 (lines 1829–1855).

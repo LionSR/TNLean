@@ -11,6 +11,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDInterv
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFHalfScaleParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.IntegerEnergyRecursion
 public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import TNLean.Algebra.QueryProgram.ForallQueries
 public import QICLean.Analysis.Order.LowEnergyPerturbation
 public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness

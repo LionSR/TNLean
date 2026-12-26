@@ -21,9 +21,9 @@ budgets are polynomial uniformly before the chain length is chosen.
 
 **Local fix (trimming radius):** The construction uses the corrected quadratic radius
 recorded at <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.
-The size coefficient uses the library constant-cut bond and corrected net exponent,
-as documented in `docs/paper-gaps/lvv13_constant_bond.tex`; the Gaussian parameters have
-the conservative quantitative scope of Huang, arXiv:1406.6355v6, Section 5.4.
+The size coefficient uses the constant-cut bond `constantCutBond` and the corrected net
+exponent; the Gaussian parameters have the conservative quantitative scope of Huang,
+arXiv:1406.6355v6, Section 5.4.
 
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, Claims `c:2`, `c:trim`,
 `c:errorreduction`, lines 520--592, and the final induction, lines 652--678.
